@@ -3,6 +3,9 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 - 2026-09-26 — npm cache lives in the gitignored `.npm-cache/` in the repo — `/tmp` is a 256 MB tmpfs and fills up during installs.
 > Format: YYYY-MM-DD — decision — why.
+- 2026-09-26 — Team state is stored as one jsonb `team_state.state` (the engine's `TeamState`) instead of columns per field; `inventory_items` table dropped. The engine is pure and its state shape will evolve with every gimmick ticket — one column avoids a migration per rule change; `chest_openings(event, room)` with a unique index implements the race rule atomically.
+- 2026-09-26 — WS pushes only **nudges** (`{type:'update'}`); clients refetch `GET /api/game`. Every payload therefore passes through `buildTeamView` (fog) — no second code path that could leak hidden rooms or chest contents.
+- 2026-09-26 — Token positions of all teams are public (the board is shared, per PROJECT); what stays fogged is room detail. Door key *types* are visible on known edges (you can see a bronze door); chest *contents* never are.
 - 2026-09-26 — **Locked doors are shortcuts only.** The validator requires that from every room the final boss is reachable without any key (one-way edges honoured). Because chests race (first team empties them), a key is never guaranteed for every team, so a door on the only route would be a soft-lock for whoever comes second.
 - 2026-09-26 — Engine rules and types live in `shared/src/game/` (pure, importable by the client for rendering/UX); **board definitions live in `server/src/game/boards/`** — a board contains chest contents and the full layout, which must never ship in the client bundle.
 - 2026-09-26 — Labyrinths connect only through boss gates (an open edge boss → next entry); rooms have kinds start/task/chest/boss; drop matching is case-insensitive on the exact Dink item name; task progress resets when the team moves on.

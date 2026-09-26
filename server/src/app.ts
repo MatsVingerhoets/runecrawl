@@ -3,6 +3,7 @@ import { APP_NAME, type HealthResponse } from '@runecrawl/shared';
 import { authPlugin } from './auth/plugin.js';
 import type { AuthProvider } from './auth/provider.js';
 import type { DbHandle } from './db/index.js';
+import { gameRoutes } from './game/routes.js';
 import { wsPlugin } from './ws.js';
 
 export interface AppOptions {
@@ -26,6 +27,7 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
   if (db && auth) {
     await app.register(authPlugin, { provider: auth, db: db.db });
     await app.register(wsPlugin);
+    await app.register(gameRoutes, { db: db.db });
   }
 
   app.addHook('onClose', async () => {

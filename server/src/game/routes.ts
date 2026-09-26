@@ -1,0 +1,29 @@
+import type { FastifyInstance } from 'fastify';
+import type { Db } from '../db/index.js';
+import { contextForUser, moveTeam, teamTokens, viewForTeam } from './service.js';
+
+/** Player-facing game API. Every handler goes through the fogged view: raw state never leaves here. */
+export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promise<void> {
+  const { db } = opts;
+
+  app.get('/api/game', { preHandler: app.requireUser }, async (req) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return { event: null };
+    return {
+      event: { id: ctx.event.id, name: ctx.event.name, endsAt: ctx.event.endsAt },
+      team: { id: ctx.team.id, name: ctx.team.name, color: ctx.team.color },
+      view: await viewForTeam(db, ctx),
+      teams: await teamTokens(db, ctx.event.id),
+    };
+  });
+
+  app.post<{ Body: { to?: string } }>('/api/game/move', { preHandler: app.requireUser }, async (req, reply) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
+    const to = typeof req.body?.to === 'string' ? req.body.to : '';
+    const outcome = await moveTeam(db, ctx, to);
+    if (!outcome.ok) return reply.code(400).send({ error: outcome.reason });
+    app.live.broadcast({ type: 'update', eventId: ctx.event.id });
+    return { view: outcome.view, teams: await teamTokens(db, ctx.event.id) };
+  });
+}

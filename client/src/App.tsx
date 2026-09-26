@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { APP_NAME, type Me, type MeResponse } from '@runecrawl/shared';
+import { TextBoard } from './game/TextBoard';
+import { useGame } from './game/useGame';
 
 type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'user'; me: Me };
 
@@ -32,6 +34,7 @@ function NotInvited() {
 
 export function App() {
   const auth = useMe();
+  const { game, error, move } = useGame(auth.kind === 'user');
   if (window.location.pathname === '/not-invited') return <NotInvited />;
 
   return (
@@ -51,6 +54,7 @@ export function App() {
             {auth.me.isAdmin && <span className="badge">admin</span>}
           </p>
           <p className="status">RSN: {auth.me.rsn ?? 'not set yet'}</p>
+          {game ? <TextBoard game={game} error={error} onMove={move} /> : <p className="status">Loading the dungeon...</p>}
           <form method="post" action="/api/auth/logout">
             <button type="submit">Log out</button>
           </form>

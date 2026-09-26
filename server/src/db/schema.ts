@@ -11,6 +11,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import type { TeamState } from '@runecrawl/shared';
 
 const id = () => uuid('id').primaryKey().defaultRandom();
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
@@ -104,19 +105,30 @@ export const teamMembers = pgTable(
   (t) => [uniqueIndex('team_members_pk').on(t.teamId, t.userId), index('team_members_user_idx').on(t.userId)],
 );
 
-/** Authoritative per-team game state. Hidden info lives here and never leaves the server unfiltered. */
+/** Authoritative per-team game state (the engine's TeamState). Hidden info lives here and never leaves the server unfiltered. */
 export const teamState = pgTable('team_state', {
   teamId: uuid('team_id')
     .primaryKey()
     .references(() => teams.id, { onDelete: 'cascade' }),
-  currentTile: text('current_tile').notNull(),
-  /** Whether the current tile's drop task is complete (movement allowed). */
-  currentTileDone: boolean('current_tile_done').notNull().default(false),
-  visitedTiles: jsonb('visited_tiles').$type<string[]>().notNull().default([]),
-  /** Doors unlocked, chests opened, discovered warps, shield/sabotage flags, … */
-  flags: jsonb('flags').$type<Record<string, unknown>>().notNull().default({}),
+  state: jsonb('state').$type<TeamState>().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Race rule: the first team to open a chest empties it for the whole event. */
+export const chestOpenings = pgTable(
+  'chest_openings',
+  {
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    roomId: text('room_id').notNull(),
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    openedAt: timestamp('opened_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('chest_openings_event_room_idx').on(t.eventId, t.roomId)],
+);
 
 export const dropSource = pgEnum('drop_source', ['dink', 'manual', 'admin']);
 export const dropStatus = pgEnum('drop_status', ['counted', 'pending', 'rejected', 'undone']);
@@ -158,17 +170,3 @@ export const uploads = pgTable('uploads', {
   sizeBytes: integer('size_bytes').notNull(),
   createdAt: createdAt(),
 });
-
-/** Team inventory: keys, shield, dash, skip, … Quantity-based. */
-export const inventoryItems = pgTable(
-  'inventory_items',
-  {
-    id: id(),
-    teamId: uuid('team_id')
-      .notNull()
-      .references(() => teams.id, { onDelete: 'cascade' }),
-    itemType: text('item_type').notNull(),
-    quantity: integer('quantity').notNull().default(0),
-  },
-  (t) => [uniqueIndex('inventory_team_item_idx').on(t.teamId, t.itemType)],
-);

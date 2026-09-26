@@ -6,7 +6,8 @@
     "dev": "tsx watch --clear-screen=false --exclude \"../client/node_modules/**\" src/index.ts",
     "build": "tsup",
     "start": "node dist/index.js",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "seed:dev": "tsx src/dev/seed.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.2",

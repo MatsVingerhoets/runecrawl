@@ -11,7 +11,7 @@
 | 2 | Postgres schema + migrations on startup (Drizzle) | done | Users, teams, events, boards, team state, drops, inventory; migrates on boot |
 | 3 | Keycloak OIDC auth + admin role | done | Every API/WS call verifies the token; admin endpoints require the admin role; users mapped by Keycloak sub |
 | 4 | Board model + game engine (pure, test-first) | done | Multi-labyrinth graph with boss gates; placeholder board; move one tile by choice after completing current tile; never through locked doors; soft-lock validator |
-| 5 | Fog of war | planned | Only visited + adjacent rooms sent to a team; hidden rooms/chest contents never leave the server |
+| 5 | Fog of war | done | Only visited + adjacent rooms sent to a team; hidden rooms/chest contents never leave the server |
 | 6 | Drop-only tile tasks | planned | Each tile has a drop requirement (item(s), count) |
 | 7 | Dink webhook auto-detection | planned | Drops matched to player RSN → team's current tile; counts immediately; pre-event drops ignored |
 | 8 | Manual screenshot fallback | planned | Upload stored under DAEDALUS_DATA_DIR; daily event password must be visible; admin approves before the team can continue; metadata read but never trusted |

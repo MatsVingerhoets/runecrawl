@@ -4,9 +4,10 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-Doing: `fog-of-war` (team_state persistence, per-team view, /api/game routes, WS nudges).
+Next ticket: `drop-tasks-dink` (webhook → `applyDrop` → WS nudge) — makes the loop playable end-to-end. Then `chests-keys-doors`, `admin-panel`, `live-board-pixi`.
 
 ## Done recently
+- `fog-of-war` done: per-team view (`shared/src/game/view.ts`), `server/src/game/{service,routes}.ts`, WS hub + nudges (`server/src/ws.ts`), client text board with live refresh (`client/src/game/`). Schema regenerated (team_state jsonb, chest_openings; inventory_items dropped) → dev DB was reset: **owner must log in again**, then run `npm run seed:dev -w server` to get a running event + team.
 - `game-engine-core` done: pure engine + soft-lock validator in `shared/src/game/` (15 tests), placeholder 3-labyrinth board in `server/src/game/boards/placeholder.ts` (validates). 39 tests green.
 - `keycloak-auth` done: BFF login via `openid-client` (`server/src/auth/`), DB sessions + httpOnly cookie, `requireUser`/`requireAdmin`, `/api/ws` cookie+Origin auth (`server/src/ws.ts`), `/api/auth/me` returns `{ me }`, login/logout/not-invited UI. Owner logged in for real on the dev URL. Dev script excludes `client/node_modules/**` (Vite temp file restart loop).
 - `database-schema-migrations` done: Drizzle schema in `server/src/db/schema.ts` (users, sessions, events, event_passwords, teams, team_members, team_state, drops, uploads, inventory_items), SQL migrations in `server/drizzle/` (regenerate with `npm run db:generate -w server` after schema edits), run on boot via `initDb()`; `/api/health` reports `db: ok|unavailable|not-configured` (503 when unavailable). RSN lock rule (`users/rsn.ts`) + DB integration test that self-skips without DATABASE_* (CI).
@@ -17,7 +18,7 @@ Doing: `fog-of-war` (team_state persistence, per-team view, /api/game routes, WS
 - Nothing half-done.
 
 ## Next steps
-1. `fog-of-war`: persist `TeamState` in `team_state` (currentTile/visitedTiles/flags), per-team view (visited + adjacent rooms, no chest contents), `/api/game/state` + WS push.
+1. After the owner re-logs in: `npm run seed:dev -w server`, then `daedalus-browse` cannot log in (httpOnly cookie) — ask the owner to check the text board.
 2. `drop-tasks-dink`: webhook with secret, RSN → team, `applyDrop`, WS update.
 
 ## Open questions / blockers

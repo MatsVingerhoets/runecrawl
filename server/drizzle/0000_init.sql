@@ -1,6 +1,13 @@
 CREATE TYPE "public"."drop_source" AS ENUM('dink', 'manual', 'admin');--> statement-breakpoint
 CREATE TYPE "public"."drop_status" AS ENUM('counted', 'pending', 'rejected', 'undone');--> statement-breakpoint
 CREATE TYPE "public"."event_status" AS ENUM('draft', 'running', 'finished');--> statement-breakpoint
+CREATE TABLE "chest_openings" (
+	"event_id" uuid NOT NULL,
+	"room_id" text NOT NULL,
+	"team_id" uuid NOT NULL,
+	"opened_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "drops" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"event_id" uuid NOT NULL,
@@ -33,13 +40,6 @@ CREATE TABLE "events" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "inventory_items" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"team_id" uuid NOT NULL,
-	"item_type" text NOT NULL,
-	"quantity" integer DEFAULT 0 NOT NULL
-);
---> statement-breakpoint
 CREATE TABLE "sessions" (
 	"id" text PRIMARY KEY NOT NULL,
 	"user_id" uuid NOT NULL,
@@ -58,10 +58,7 @@ CREATE TABLE "team_members" (
 --> statement-breakpoint
 CREATE TABLE "team_state" (
 	"team_id" uuid PRIMARY KEY NOT NULL,
-	"current_tile" text NOT NULL,
-	"current_tile_done" boolean DEFAULT false NOT NULL,
-	"visited_tiles" jsonb DEFAULT '[]'::jsonb NOT NULL,
-	"flags" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	"state" jsonb NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
@@ -95,11 +92,12 @@ CREATE TABLE "users" (
 	CONSTRAINT "users_keycloak_sub_unique" UNIQUE("keycloak_sub")
 );
 --> statement-breakpoint
+ALTER TABLE "chest_openings" ADD CONSTRAINT "chest_openings_event_id_events_id_fk" FOREIGN KEY ("event_id") REFERENCES "public"."events"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "chest_openings" ADD CONSTRAINT "chest_openings_team_id_teams_id_fk" FOREIGN KEY ("team_id") REFERENCES "public"."teams"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "drops" ADD CONSTRAINT "drops_event_id_events_id_fk" FOREIGN KEY ("event_id") REFERENCES "public"."events"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "drops" ADD CONSTRAINT "drops_team_id_teams_id_fk" FOREIGN KEY ("team_id") REFERENCES "public"."teams"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "drops" ADD CONSTRAINT "drops_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "event_passwords" ADD CONSTRAINT "event_passwords_event_id_events_id_fk" FOREIGN KEY ("event_id") REFERENCES "public"."events"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "inventory_items" ADD CONSTRAINT "inventory_items_team_id_teams_id_fk" FOREIGN KEY ("team_id") REFERENCES "public"."teams"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "team_members" ADD CONSTRAINT "team_members_team_id_teams_id_fk" FOREIGN KEY ("team_id") REFERENCES "public"."teams"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "team_members" ADD CONSTRAINT "team_members_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -107,10 +105,10 @@ ALTER TABLE "team_state" ADD CONSTRAINT "team_state_team_id_teams_id_fk" FOREIGN
 ALTER TABLE "teams" ADD CONSTRAINT "teams_event_id_events_id_fk" FOREIGN KEY ("event_id") REFERENCES "public"."events"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "uploads" ADD CONSTRAINT "uploads_drop_id_drops_id_fk" FOREIGN KEY ("drop_id") REFERENCES "public"."drops"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "uploads" ADD CONSTRAINT "uploads_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "chest_openings_event_room_idx" ON "chest_openings" USING btree ("event_id","room_id");--> statement-breakpoint
 CREATE INDEX "drops_team_idx" ON "drops" USING btree ("team_id");--> statement-breakpoint
 CREATE INDEX "drops_event_status_idx" ON "drops" USING btree ("event_id","status");--> statement-breakpoint
 CREATE UNIQUE INDEX "event_passwords_event_day_idx" ON "event_passwords" USING btree ("event_id","day");--> statement-breakpoint
-CREATE UNIQUE INDEX "inventory_team_item_idx" ON "inventory_items" USING btree ("team_id","item_type");--> statement-breakpoint
 CREATE INDEX "sessions_user_idx" ON "sessions" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "sessions_expires_idx" ON "sessions" USING btree ("expires_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "team_members_pk" ON "team_members" USING btree ("team_id","user_id");--> statement-breakpoint

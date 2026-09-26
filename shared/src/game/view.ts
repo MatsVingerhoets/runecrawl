@@ -1,0 +1,87 @@
+import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
+import type { Board, DropTask, Room, RoomId, TeamState } from './types.js';
+
+/** A room as a team is allowed to see it. Never carries chest contents. */
+export interface RoomView {
+  id: RoomId;
+  labyrinth: string;
+  kind: Room['kind'];
+  name: string;
+  x: number;
+  y: number;
+  visited: boolean;
+  task?: DropTask;
+  /** Chest present (contents unknown until opened); emptied = already taken by some team. */
+  chest?: { emptied: boolean };
+}
+
+export interface EdgeView {
+  from: RoomId;
+  to: RoomId;
+  oneWay?: boolean;
+  door?: { key: string; open: boolean };
+}
+
+export interface TeamToken {
+  teamId: string;
+  name: string;
+  color: string;
+  room: RoomId;
+  finished: boolean;
+  roomsVisited: number;
+}
+
+export interface TeamView {
+  /** Labyrinth names only: entry/boss room ids would reveal unexplored rooms. */
+  board: { id: string; name: string; labyrinths: { id: string; name: string }[] };
+  rooms: RoomView[];
+  edges: EdgeView[];
+  state: {
+    currentRoom: RoomId;
+    currentRoomDone: boolean;
+    progress: Record<string, number>;
+    inventory: Record<string, number>;
+    finished: boolean;
+    moves: MoveOption[];
+  };
+}
+
+/** Rooms a team knows about: everything visited plus every room adjacent to a visited one. */
+export function visibleRooms(board: Board, state: TeamState): Set<RoomId> {
+  const seen = new Set<RoomId>(state.visited);
+  for (const id of state.visited) for (const e of exits(board, id)) seen.add(otherEnd(e, id));
+  return seen;
+}
+
+/** Fog-of-war projection of the authoritative state. This is the ONLY shape that may leave the server. */
+export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[]): TeamView {
+  const visible = visibleRooms(board, state);
+  const rooms: RoomView[] = [...visible].map((id) => {
+    const r = board.rooms[id]!;
+    const view: RoomView = { id, labyrinth: r.labyrinth, kind: r.kind, name: r.name, x: r.x, y: r.y, visited: state.visited.includes(id) };
+    if (r.task) view.task = r.task;
+    if (r.chest) view.chest = { emptied: emptiedChests.includes(id) };
+    return view;
+  });
+  const edges: EdgeView[] = board.edges
+    .filter((e) => visible.has(e.from) && visible.has(e.to))
+    .map((e) => {
+      const v: EdgeView = { from: e.from, to: e.to };
+      if (e.oneWay) v.oneWay = true;
+      if (e.door) v.door = { key: e.door.key, open: state.openedDoors.includes(edgeKey(e.from, e.to)) };
+      return v;
+    });
+  return {
+    board: { id: board.id, name: board.name, labyrinths: board.labyrinths.map(({ id, name }) => ({ id, name })) },
+    rooms,
+    edges,
+    state: {
+      currentRoom: state.currentRoom,
+      currentRoomDone: state.currentRoomDone,
+      progress: state.progress,
+      inventory: state.inventory,
+      finished: state.finished,
+      moves: availableMoves(board, state),
+    },
+  };
+}
