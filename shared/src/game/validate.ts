@@ -1,0 +1,88 @@
+import { exits, otherEnd } from './engine.js';
+import type { Board, RoomId } from './types.js';
+
+export interface ValidationResult {
+  ok: boolean;
+  problems: string[];
+}
+
+/**
+ * No-soft-lock guarantee. Chests race (first team empties them), so keys are never guaranteed:
+ * every room must reach the final boss through edges WITHOUT locked doors, honouring one-way edges.
+ * Locked doors may only ever be shortcuts.
+ */
+export function validateBoard(board: Board): ValidationResult {
+  const problems: string[] = [];
+  const rooms = Object.values(board.rooms);
+
+  if (board.labyrinths.length === 0) problems.push('board has no labyrinths');
+  for (const room of rooms) {
+    if (room.id !== board.rooms[room.id]?.id) problems.push(`room key/id mismatch for ${room.id}`);
+    if (!board.labyrinths.some((l) => l.id === room.labyrinth)) problems.push(`room ${room.id} belongs to unknown labyrinth ${room.labyrinth}`);
+    if ((room.kind === 'task' || room.kind === 'boss') && !room.task) problems.push(`room ${room.id} (${room.kind}) has no task`);
+    if (room.kind === 'chest' && !room.chest) problems.push(`chest room ${room.id} has no chest`);
+    if (room.task && room.task.requires.length === 0) problems.push(`room ${room.id} task requires nothing`);
+  }
+  for (const e of board.edges) {
+    if (!board.rooms[e.from]) problems.push(`edge from unknown room ${e.from}`);
+    if (!board.rooms[e.to]) problems.push(`edge to unknown room ${e.to}`);
+    if (e.from === e.to) problems.push(`edge ${e.from} loops to itself`);
+  }
+  if (problems.length) return { ok: false, problems };
+
+  board.labyrinths.forEach((lab, i) => {
+    const entry = board.rooms[lab.entry];
+    const boss = board.rooms[lab.boss];
+    if (!entry || entry.labyrinth !== lab.id) problems.push(`labyrinth ${lab.id} entry ${lab.entry} missing or elsewhere`);
+    if (!boss || boss.labyrinth !== lab.id) problems.push(`labyrinth ${lab.id} boss ${lab.boss} missing or elsewhere`);
+    if (boss && boss.kind !== 'boss') problems.push(`labyrinth ${lab.id} boss room ${lab.boss} is kind ${boss.kind}`);
+    if (i === 0 && entry && entry.kind !== 'start') problems.push(`first room ${lab.entry} must be kind start`);
+    const bossCount = rooms.filter((r) => r.labyrinth === lab.id && r.kind === 'boss').length;
+    if (bossCount !== 1) problems.push(`labyrinth ${lab.id} has ${bossCount} boss rooms, expected 1`);
+    const next = board.labyrinths[i + 1];
+    if (next) {
+      const gate = board.edges.find((e) => e.from === lab.boss && e.to === next.entry && !e.door);
+      if (!gate) problems.push(`boss ${lab.boss} has no open edge to next labyrinth entry ${next.entry}`);
+    }
+    // Rooms only connect within their labyrinth, except the boss → next entry gate.
+    for (const e of board.edges) {
+      const a = board.rooms[e.from]!;
+      const b = board.rooms[e.to]!;
+      if (a.labyrinth === lab.id && a.labyrinth !== b.labyrinth && !(e.from === lab.boss && e.to === next?.entry)) {
+        problems.push(`edge ${e.from}→${e.to} crosses labyrinths outside a boss gate`);
+      }
+    }
+  });
+  if (problems.length) return { ok: false, problems };
+
+  const start = board.labyrinths[0]!.entry;
+  const finalBoss = board.labyrinths[board.labyrinths.length - 1]!.boss;
+
+  // Everything must be reachable from the start (keys allowed: unreachable rooms are wasted design).
+  const reachableWithKeys = flood(board, start, true);
+  for (const room of rooms) if (!reachableWithKeys.has(room.id)) problems.push(`room ${room.id} is unreachable from the start`);
+
+  // Soft-lock check: from every room, the final boss is reachable without keys.
+  for (const room of rooms) {
+    if (!flood(board, room.id, false).has(finalBoss)) problems.push(`soft-lock: from ${room.id} the final boss is unreachable without a key`);
+  }
+
+  return { ok: problems.length === 0, problems };
+}
+
+function flood(board: Board, from: RoomId, throughDoors: boolean): Set<RoomId> {
+  const seen = new Set<RoomId>([from]);
+  const queue = [from];
+  while (queue.length) {
+    const cur = queue.shift()!;
+    for (const edge of exits(board, cur)) {
+      if (edge.door && !throughDoors) continue;
+      const next = otherEnd(edge, cur);
+      if (!seen.has(next)) {
+        seen.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return seen;
+}

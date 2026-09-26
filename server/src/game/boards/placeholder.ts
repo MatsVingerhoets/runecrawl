@@ -1,0 +1,79 @@
+import type { Board, DropTask, Room } from '@runecrawl/shared';
+
+/**
+ * Placeholder board: three small labyrinths so the engine, fog and UI have something real to chew on.
+ * Real content is brainstormed later; keep the SHAPE interesting (dead-end chests, locked shortcuts, a trapdoor).
+ * Lives on the server on purpose: chest contents are hidden information.
+ */
+const task = (title: string, item: string, count = 1): DropTask => ({ title, requires: [{ item, count }] });
+
+type R = [id: string, lab: string, kind: Room['kind'], name: string, x: number, y: number, extra?: Partial<Room>];
+const rows: R[] = [
+  // Labyrinth 1: The Sewers
+  ['s0', 'sewers', 'start', 'Manhole', 0, 1],
+  ['s1', 'sewers', 'task', 'Rat tunnels', 1, 1, { task: task('Giant rat drop', 'Giant rat bones', 3) }],
+  ['s2', 'sewers', 'task', 'Slime pool', 2, 0, { task: task('Green slime', 'Swamp tar', 10) }],
+  ['s3', 'sewers', 'task', 'Flooded hall', 2, 2, { task: task('Sewer pike', 'Raw pike', 5) }],
+  ['s4', 'sewers', 'chest', 'Rusty grate', 1, 0, { chest: { contents: ['key:bronze'] } }],
+  ['s5', 'sewers', 'task', 'Spider nest', 3, 2, { task: task('Spider silk', 'Spider silk', 2) }],
+  ['s6', 'sewers', 'chest', 'Forgotten cache', 3, 3, { chest: { contents: ['shield'] } }],
+  ['sB', 'sewers', 'boss', 'Moss giant', 4, 1, { task: task('Moss giant drop', 'Mossy key') }],
+  // Labyrinth 2: The Catacombs
+  ['c0', 'catacombs', 'task', 'Bone stairs', 5, 1, { task: task('Big bones', 'Big bones', 5) }],
+  ['c1', 'catacombs', 'task', 'Ossuary', 6, 0, { task: task('Skeleton drop', 'Bone key') }],
+  ['c2', 'catacombs', 'task', 'Ghoul pit', 6, 2, { task: task('Ghoul drop', 'Ghoul bones', 4) }],
+  ['c3', 'catacombs', 'chest', 'Sealed niche', 7, 0, { chest: { contents: ['key:iron', 'dash'] } }],
+  ['c4', 'catacombs', 'task', 'Ankou crypt', 7, 2, { task: task('Ankou drop', 'Left skull half') }],
+  ['c5', 'catacombs', 'task', 'Shade tomb', 8, 3, { task: task('Shade remains', 'Loar remains', 3) }],
+  ['cB', 'catacombs', 'boss', 'Vampyre lord', 9, 1, { task: task('Vampyre drop', 'Vampyre dust') }],
+  // Labyrinth 3: The Volcano
+  ['v0', 'volcano', 'task', 'Ash vents', 10, 1, { task: task('Volcanic ash', 'Volcanic ash', 20) }],
+  ['v1', 'volcano', 'task', 'Lava maze', 11, 0, { task: task('Fire giant drop', 'Fire rune', 50) }],
+  ['v2', 'volcano', 'task', 'Obsidian cave', 11, 2, { task: task('TzHaar drop', 'Obsidian shard') }],
+  ['v3', 'volcano', 'chest', 'Cooled chamber', 12, 3, { chest: { contents: ['skip'] } }],
+  ['v4', 'volcano', 'task', 'Dragon roost', 12, 1, { task: task('Dragon bones', 'Dragon bones', 2) }],
+  ['vB', 'volcano', 'boss', 'Elder dragon', 13, 1, { task: task('Draconic visage', 'Draconic visage') }],
+];
+
+const rooms: Room[] = rows.map(([id, labyrinth, kind, name, x, y, extra]) => ({ id, labyrinth, kind, name, x, y, ...extra }));
+
+export const placeholderBoard: Board = {
+  id: 'placeholder-v1',
+  name: 'Placeholder dungeon',
+  labyrinths: [
+    { id: 'sewers', name: 'The Sewers', entry: 's0', boss: 'sB' },
+    { id: 'catacombs', name: 'The Catacombs', entry: 'c0', boss: 'cB' },
+    { id: 'volcano', name: 'The Volcano', entry: 'v0', boss: 'vB' },
+  ],
+  rooms: Object.fromEntries(rooms.map((r) => [r.id, r])),
+  edges: [
+    // Sewers: two routes to the boss, chest dead ends, a locked shortcut past the flooded hall
+    { from: 's0', to: 's1' },
+    { from: 's1', to: 's4' }, // dead-end chest (bronze key)
+    { from: 's1', to: 's2' },
+    { from: 's1', to: 's3' },
+    { from: 's2', to: 'sB' },
+    { from: 's3', to: 's5' },
+    { from: 's5', to: 's6' }, // dead-end chest (shield)
+    { from: 's5', to: 'sB' },
+    { from: 's1', to: 'sB', door: { key: 'key:bronze' } }, // shortcut
+    { from: 'sB', to: 'c0' }, // boss gate
+    // Catacombs: trapdoor from the ossuary drops you into the ghoul pit (one-way, still has a way on)
+    { from: 'c0', to: 'c1' },
+    { from: 'c0', to: 'c2' },
+    { from: 'c1', to: 'c3' }, // dead-end chest (iron key + dash)
+    { from: 'c1', to: 'c2', oneWay: true }, // trapdoor
+    { from: 'c2', to: 'c4' },
+    { from: 'c4', to: 'c5' },
+    { from: 'c5', to: 'cB' },
+    { from: 'c4', to: 'cB', door: { key: 'key:iron' } }, // shortcut around the shade tomb
+    { from: 'cB', to: 'v0' }, // boss gate
+    // Volcano
+    { from: 'v0', to: 'v1' },
+    { from: 'v0', to: 'v2' },
+    { from: 'v2', to: 'v3' }, // dead-end chest (skip)
+    { from: 'v1', to: 'v4' },
+    { from: 'v2', to: 'v4' },
+    { from: 'v4', to: 'vB' },
+  ],
+};

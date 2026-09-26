@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { applyDrop, availableMoves, initialState, move, openChest, useKey } from './engine.js';
+import { tinyBoard } from './fixtures.js';
+import type { TeamState } from './types.js';
+
+const board = tinyBoard();
+const ok = (r: { ok: boolean; state?: TeamState; reason?: string }): TeamState => {
+  if (!r.ok) throw new Error(r.reason);
+  return r.state!;
+};
+
+describe('movement', () => {
+  it('starts at the entrance, free to move (no task there)', () => {
+    const s = initialState(board);
+    expect(s.currentRoom).toBe('start');
+    expect(s.currentRoomDone).toBe(true);
+    expect(availableMoves(board, s)).toEqual([{ to: 'a' }]);
+  });
+
+  it('moves exactly one adjacent room by choice', () => {
+    const s = ok(move(board, initialState(board), 'a'));
+    expect(s.currentRoom).toBe('a');
+    expect(s.visited).toEqual(['start', 'a']);
+    expect(move(board, initialState(board), 'boss1')).toMatchObject({ ok: false });
+  });
+
+  it('cannot leave a room until its task is complete', () => {
+    const s = ok(move(board, initialState(board), 'a'));
+    expect(s.currentRoomDone).toBe(false);
+    expect(availableMoves(board, s).every((o) => o.blocked === 'task-incomplete')).toBe(true);
+    expect(move(board, s, 'chest')).toEqual({ ok: false, reason: 'task-incomplete' });
+  });
+
+  it('completing the task unlocks movement and resets progress on the next move', () => {
+    let s = ok(move(board, initialState(board), 'a'));
+    expect(applyDrop(board, s, 'Rune scimitar')).toMatchObject({ ok: false });
+    s = ok(applyDrop(board, s, 'goblin MAIL'));
+    expect(s.currentRoomDone).toBe(true);
+    expect(applyDrop(board, s, 'Goblin mail')).toMatchObject({ ok: false, reason: 'current room already complete' });
+    s = ok(move(board, s, 'chest'));
+    expect(s.progress).toEqual({});
+    expect(s.currentRoomDone).toBe(true); // chest rooms have no task
+  });
+
+  it('counts multi-item requirements', () => {
+    let s: TeamState = { ...initialState(board), currentRoom: 'entry2', currentRoomDone: false };
+    s = ok(applyDrop(board, s, 'Big bones'));
+    expect(s.currentRoomDone).toBe(false);
+    s = ok(applyDrop(board, s, 'Big bones'));
+    expect(s.currentRoomDone).toBe(true);
+  });
+});
+
+describe('doors, keys and chests', () => {
+  const atEntry2 = (): TeamState => ({ ...initialState(board), currentRoom: 'entry2', currentRoomDone: true });
+
+  it('never passes a locked door without the key', () => {
+    const s = atEntry2();
+    expect(availableMoves(board, s)).toContainEqual({ to: 'boss2', blocked: 'locked', door: 'key:bronze' });
+    expect(move(board, s, 'boss2')).toEqual({ ok: false, reason: 'locked' });
+    expect(useKey(board, s, 'boss2')).toEqual({ ok: false, reason: 'needs key:bronze' });
+  });
+
+  it('a chest gives its contents once; a key opens the door and is consumed', () => {
+    let s: TeamState = { ...initialState(board), currentRoom: 'chest', currentRoomDone: true };
+    expect(openChest(board, s, ['chest'])).toEqual({ ok: false, reason: 'chest is empty' });
+    s = ok(openChest(board, s, []));
+    expect(s.inventory).toEqual({ 'key:bronze': 1 });
+
+    s = { ...s, currentRoom: 'entry2' };
+    s = ok(useKey(board, s, 'boss2'));
+    expect(s.inventory).toEqual({ 'key:bronze': 0 });
+    expect(useKey(board, s, 'boss2')).toEqual({ ok: false, reason: 'door already open' });
+    expect(availableMoves(board, s)).toContainEqual({ to: 'boss2', door: 'key:bronze' });
+    s = ok(move(board, s, 'boss2'));
+    expect(s.currentRoom).toBe('boss2');
+  });
+
+  it('finishing the final boss ends the run', () => {
+    let s: TeamState = { ...initialState(board), currentRoom: 'boss2', currentRoomDone: false };
+    s = ok(applyDrop(board, s, 'Crown'));
+    expect(s.finished).toBe(true);
+    expect(availableMoves(board, s).every((o) => o.blocked === 'finished')).toBe(true);
+  });
+});
+
+describe('one-way tunnels', () => {
+  it('can only be taken in their direction', () => {
+    const b = tinyBoard();
+    b.edges.push({ from: 'a', to: 'entry2', oneWay: true });
+    const fromA: TeamState = { ...initialState(b), currentRoom: 'a', currentRoomDone: true };
+    expect(availableMoves(b, fromA).map((o) => o.to)).toContain('entry2');
+    const fromEntry2: TeamState = { ...initialState(b), currentRoom: 'entry2', currentRoomDone: true };
+    expect(availableMoves(b, fromEntry2).map((o) => o.to)).not.toContain('a');
+  });
+});

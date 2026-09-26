@@ -1,0 +1,106 @@
+import type { Board, DropTask, Edge, EngineResult, ItemType, Room, RoomId, TeamState } from './types.js';
+
+export const edgeKey = (a: RoomId, b: RoomId): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
+
+export function initialState(board: Board): TeamState {
+  const entry = board.labyrinths[0]?.entry;
+  if (!entry) throw new Error('board has no labyrinths');
+  const room = board.rooms[entry]!;
+  return {
+    currentRoom: entry,
+    currentRoomDone: !room.task,
+    visited: [entry],
+    progress: {},
+    inventory: {},
+    openedDoors: [],
+    finished: false,
+  };
+}
+
+/** Edges leaving `room`, honouring one-way tunnels. */
+export function exits(board: Board, room: RoomId): Edge[] {
+  return board.edges.filter((e) => e.from === room || (e.to === room && !e.oneWay));
+}
+
+export const otherEnd = (edge: Edge, from: RoomId): RoomId => (edge.from === from ? edge.to : edge.from);
+
+export interface MoveOption {
+  to: RoomId;
+  /** Present when the move is currently not allowed. */
+  blocked?: 'task-incomplete' | 'locked' | 'finished';
+  door?: ItemType;
+}
+
+/** Every adjacent room, with why it is (not) enterable right now. Locked doors are enterable once opened by this team. */
+export function availableMoves(board: Board, state: TeamState): MoveOption[] {
+  return exits(board, state.currentRoom).map((edge) => {
+    const to = otherEnd(edge, state.currentRoom);
+    const option: MoveOption = { to };
+    if (edge.door) option.door = edge.door.key;
+    if (state.finished) option.blocked = 'finished';
+    else if (!state.currentRoomDone) option.blocked = 'task-incomplete';
+    else if (edge.door && !state.openedDoors.includes(edgeKey(edge.from, edge.to))) option.blocked = 'locked';
+    return option;
+  });
+}
+
+/** Move exactly one room, by choice, only after completing the current one and never through a locked door. */
+export function move(board: Board, state: TeamState, to: RoomId): EngineResult {
+  const option = availableMoves(board, state).find((o) => o.to === to);
+  if (!option) return { ok: false, reason: `${to} is not adjacent to ${state.currentRoom}` };
+  if (option.blocked) return { ok: false, reason: option.blocked };
+  const room = board.rooms[to]!;
+  return {
+    ok: true,
+    state: {
+      ...state,
+      currentRoom: to,
+      currentRoomDone: !room.task,
+      progress: {},
+      visited: state.visited.includes(to) ? state.visited : [...state.visited, to],
+    },
+  };
+}
+
+const norm = (s: string) => s.trim().toLowerCase();
+
+export function taskComplete(task: DropTask, progress: Record<string, number>): boolean {
+  return task.requires.every((r) => (progress[norm(r.item)] ?? 0) >= r.count);
+}
+
+/** Records a drop against the current room's task. Drops for items the task does not need are ignored. */
+export function applyDrop(board: Board, state: TeamState, item: string, quantity = 1): EngineResult {
+  const room = board.rooms[state.currentRoom]!;
+  if (!room.task) return { ok: false, reason: 'current room has no task' };
+  if (state.currentRoomDone) return { ok: false, reason: 'current room already complete' };
+  const key = norm(item);
+  if (!room.task.requires.some((r) => norm(r.item) === key)) return { ok: false, reason: `${item} is not needed here` };
+  const progress = { ...state.progress, [key]: (state.progress[key] ?? 0) + quantity };
+  const done = taskComplete(room.task, progress);
+  const isFinalBoss = room.kind === 'boss' && board.labyrinths[board.labyrinths.length - 1]?.boss === room.id;
+  return { ok: true, state: { ...state, progress, currentRoomDone: done, finished: done && isFinalBoss } };
+}
+
+/** Spend a key to open the door on the edge to `to`; the door stays open for this team. */
+export function useKey(board: Board, state: TeamState, to: RoomId): EngineResult {
+  const edge = exits(board, state.currentRoom).find((e) => otherEnd(e, state.currentRoom) === to);
+  if (!edge?.door) return { ok: false, reason: 'no door there' };
+  const k = edgeKey(edge.from, edge.to);
+  if (state.openedDoors.includes(k)) return { ok: false, reason: 'door already open' };
+  const have = state.inventory[edge.door.key] ?? 0;
+  if (have < 1) return { ok: false, reason: `needs ${edge.door.key}` };
+  return {
+    ok: true,
+    state: { ...state, inventory: { ...state.inventory, [edge.door.key]: have - 1 }, openedDoors: [...state.openedDoors, k] },
+  };
+}
+
+/** Empties the chest in the current room into the team inventory. The caller enforces the board-wide race rule. */
+export function openChest(board: Board, state: TeamState, alreadyEmptied: readonly RoomId[]): EngineResult {
+  const room: Room = board.rooms[state.currentRoom]!;
+  if (!room.chest) return { ok: false, reason: 'no chest here' };
+  if (alreadyEmptied.includes(room.id)) return { ok: false, reason: 'chest is empty' };
+  const inventory = { ...state.inventory };
+  for (const item of room.chest.contents) inventory[item] = (inventory[item] ?? 0) + 1;
+  return { ok: true, state: { ...state, inventory } };
+}

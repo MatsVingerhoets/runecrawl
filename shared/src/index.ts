@@ -23,3 +23,5 @@ export interface Me {
 export interface MeResponse {
   me: Me | null;
 }
+
+export * from './game/index.js';
