@@ -23,4 +23,5 @@ Next ticket: `database-schema-migrations` (then `game-engine-core`, which can ru
 - Discord bot token / app ID / guild ID — needed before `discord-bot`.
 - Event start date; real board content (brainstorm later — placeholders for now).
 - Which Discord commands (if any) are admin-only.
+- Owner's Keycloak is 26.3.3: `PKCE Method` lives on the client Settings tab; `Assign role` is a dropdown (`Client roles` / `Realm roles`).
 - Environment note: install with `npm_config_cache=$PWD/.npm-cache` — `/tmp` is only 256 MB.
