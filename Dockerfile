@@ -21,6 +21,7 @@ COPY server/package.json server/
 COPY client/package.json client/
 RUN npm ci --omit=dev -w server --include-workspace-root=false && npm cache clean --force
 COPY --from=build /app/server/dist server/dist
+COPY --from=build /app/server/drizzle server/drizzle
 COPY --from=build /app/client/dist client/dist
 RUN mkdir -p /data && chown node /data
 USER node
