@@ -19,7 +19,7 @@ Next ticket: `database-schema-migrations` (then `game-engine-core`, which can ru
 3. `keycloak-auth`: needs the user's Keycloak env vars (see open questions).
 
 ## Open questions / blockers
-- Keycloak details for the Environment tab: `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, admin role name. Needed before `keycloak-auth`.
+- Keycloak: proposed public OIDC client + PKCE (S256), Authorization off, client role `admin`, audience mapper; waiting for user to add `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID` (dev). Needed before `keycloak-auth`.
 - Discord bot token / app ID / guild ID — needed before `discord-bot`.
 - Event start date; real board content (brainstorm later — placeholders for now).
 - Which Discord commands (if any) are admin-only.
