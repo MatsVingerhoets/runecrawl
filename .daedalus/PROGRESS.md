@@ -4,7 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-Next ticket: `database-schema-migrations` (then `game-engine-core`, which can run in parallel since it's pure logic).
+Doing: `database-schema-migrations` (Drizzle schema + boot migrations). Then `keycloak-auth` (unblocked: env vars present), then `game-engine-core`.
 
 ## Done recently
 - Planning conversation distilled into PROJECT / FEATURES / STANDARDS / DECISIONS; Step 1 tickets created.
