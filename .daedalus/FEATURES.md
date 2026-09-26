@@ -3,6 +3,42 @@
 > The WHAT. Each feature has a status: planned / in-progress / done / dropped.
 > Keep the status current — this is the shared to-do list for you and Daedalus.
 
+## v1 — Step 1: playable core
+
 | # | Feature | Status | Notes / acceptance criteria |
 |---|---------|--------|------------------------------|
-| 1 | <feature> | planned | <how we know it is done> |
+| 1 | Monorepo scaffold (client + server + shared), Dockerfile, CI | in-progress | `npm test`/`lint` green in CI; Docker image serves client + API on PORT |
+| 2 | Postgres schema + migrations on startup (Drizzle) | planned | Users, teams, events, boards, team state, drops, inventory; migrates on boot |
+| 3 | Keycloak OIDC auth + admin role | planned | Every API/WS call verifies the token; admin endpoints require the admin role; users mapped by Keycloak sub |
+| 4 | Board model + game engine (pure, test-first) | planned | Multi-labyrinth graph with boss gates; placeholder board; move one tile by choice after completing current tile; never through locked doors; soft-lock validator |
+| 5 | Fog of war | planned | Only visited + adjacent rooms sent to a team; hidden rooms/chest contents never leave the server |
+| 6 | Drop-only tile tasks | planned | Each tile has a drop requirement (item(s), count) |
+| 7 | Dink webhook auto-detection | planned | Drops matched to player RSN → team's current tile; counts immediately; pre-event drops ignored |
+| 8 | Manual screenshot fallback | planned | Upload stored under DAEDALUS_DATA_DIR; daily event password must be visible; admin approves before the team can continue; metadata read but never trusted |
+| 9 | Admin panel | planned | Users + RSNs, teams, event + daily passwords, approve uploads, undo drops, fix team position/state |
+| 10 | Live shared board (PixiJS) | planned | All team tokens, live via WebSocket, pixel-art dungeon look, mobile-friendly |
+| 11 | Dead-end chests, keys, locked doors | planned | Chest contents hidden until opened; keys unlock doors |
+| 12 | Team inventory | planned | Items held per team, used via server-validated actions |
+| 13 | Discord bot with commands | planned | Posts key moments; `/status`, `/board`, `/team`, `/stats`, `/time` |
+| 14 | Themed Keycloak login (Keycloakify) | planned | Login theme matches the app's pixel-dungeon style |
+
+## v1 — Step 2: done before the first event
+
+| # | Feature | Status | Notes / acceptance criteria |
+|---|---------|--------|------------------------------|
+| 15 | Random events | planned | Genie (bonus), Evil Chicken (lose a turn), Freaky Forester (side task), … |
+| 16 | Warps (fairy rings / spirit trees) | planned | Possibly hidden until discovered |
+| 17 | Light sabotage + shield | planned | Sabotage never extremely punishing; shield blocks one sabotage |
+| 18 | Dash + Skip items | planned | Dash: move 2 tiles after completing one; Skip: leave current tile without completing (rare) |
+| 19 | Mimic chests | planned | Chest that is a mini-task before the loot |
+| 20 | One-way tunnels / trapdoors | planned | Must not create soft-locks |
+| 21 | Agility shortcuts | planned | Harder tile that skips part of the map |
+| 22 | Secret "???" tiles | planned | Mentioned in rules as "secrets exist", never explained |
+| 23 | Rulebook page | planned | Explains every tile type and item openly (locations/contents stay hidden) |
+
+## Later
+
+| # | Feature | Status | Notes |
+|---|---------|--------|-------|
+| 24 | In-app board editor | planned | |
+| 25 | Stats, timeline, past events | planned | |
