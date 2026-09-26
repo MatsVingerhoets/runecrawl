@@ -77,7 +77,7 @@ describe.skipIf(!handle)('auth flow', () => {
 
   it('rejects API and WS without a session', async () => {
     expect((await app.inject({ method: 'GET', url: '/api/secret' })).statusCode).toBe(401);
-    expect((await app.inject({ method: 'GET', url: '/api/auth/me' })).statusCode).toBe(401);
+    expect((await app.inject({ method: 'GET', url: '/api/auth/me' })).json()).toEqual({ me: null });
     expect((await app.inject({ method: 'GET', url: '/api/secret', cookies: { [SESSION_COOKIE]: 'forged' } })).statusCode).toBe(401);
     expect(await wsStatus({})).toBe(401);
   });
@@ -103,7 +103,7 @@ describe.skipIf(!handle)('auth flow', () => {
 
     const me = await app.inject({ method: 'GET', url: '/api/auth/me', cookies: { [SESSION_COOKIE]: sid } });
     expect(me.statusCode).toBe(200);
-    expect(me.json()).toMatchObject({ username: 'zezima', displayName: 'Zezima', roles: ['user'], isAdmin: false, rsn: null });
+    expect(me.json().me).toMatchObject({ username: 'zezima', displayName: 'Zezima', roles: ['user'], isAdmin: false, rsn: null });
     expect(JSON.stringify(me.json())).not.toContain('id.player');
 
     expect((await app.inject({ method: 'GET', url: '/api/secret', cookies: { [SESSION_COOKIE]: sid } })).statusCode).toBe(200);
@@ -145,6 +145,6 @@ describe.skipIf(!handle)('auth flow', () => {
     const out = await app.inject({ method: 'POST', url: '/api/auth/logout', cookies: { [SESSION_COOKIE]: sid } });
     expect(out.statusCode).toBe(302);
     expect(out.headers.location).toContain('https://kc.example/logout?post=http%3A%2F%2Flocalhost%3A80%2F&hint=id.player');
-    expect((await app.inject({ method: 'GET', url: '/api/auth/me', cookies: { [SESSION_COOKIE]: sid } })).statusCode).toBe(401);
+    expect((await app.inject({ method: 'GET', url: '/api/auth/me', cookies: { [SESSION_COOKIE]: sid } })).json()).toEqual({ me: null });
   });
 });

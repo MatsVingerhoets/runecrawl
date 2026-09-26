@@ -103,10 +103,11 @@ async function authPluginImpl(app: FastifyInstance, opts: AuthPluginOptions): Pr
     return reply.redirect('/', 302);
   });
 
-  app.get('/api/auth/me', async (req, reply) => {
-    if (!req.auth) return reply.code(401).send({ error: 'login required' });
+  /** 200 with `me: null` when anonymous, so a normal page load logs no console errors. */
+  app.get('/api/auth/me', async (req) => {
+    if (!req.auth) return { me: null };
     const { userId, username, displayName, rsn, roles, isAdmin } = req.auth;
-    return { userId, username, displayName, rsn, roles, isAdmin };
+    return { me: { userId, username, displayName, rsn, roles, isAdmin } };
   });
 
   app.post('/api/auth/logout', async (req, reply) => {

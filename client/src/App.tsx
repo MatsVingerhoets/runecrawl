@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { APP_NAME, type Me } from '@runecrawl/shared';
+import { APP_NAME, type Me, type MeResponse } from '@runecrawl/shared';
 
 type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'user'; me: Me };
 
@@ -7,7 +7,10 @@ function useMe(): AuthState {
   const [state, setState] = useState<AuthState>({ kind: 'loading' });
   useEffect(() => {
     fetch('/api/auth/me')
-      .then(async (res) => (res.ok ? { kind: 'user' as const, me: (await res.json()) as Me } : { kind: 'anonymous' as const }))
+      .then(async (res) => {
+        const body = res.ok ? ((await res.json()) as MeResponse) : { me: null };
+        return body.me ? { kind: 'user' as const, me: body.me } : { kind: 'anonymous' as const };
+      })
       .then(setState)
       .catch(() => setState({ kind: 'anonymous' }));
   }, []);

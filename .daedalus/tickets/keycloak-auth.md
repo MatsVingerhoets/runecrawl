@@ -1,6 +1,6 @@
 ---
 title: Add Keycloak login with server-side sessions
-status: doing
+status: done
 created: 2026-09-26
 updated: 2026-09-26
 ---
@@ -14,6 +14,6 @@ Acceptance criteria:
 - [x] Users without the `user` client role get no session (sent to `/not-invited`); admin endpoints require `admin`
 - [x] WS upgrade requires the session cookie and a matching `Origin`; state-changing API calls check `Origin`/`Sec-Fetch-Site`
 - [x] Session outlives Keycloak's SSO session (no daily re-login during the event); logout clears our session and hits Keycloak end-session
-- [ ] Users outside the group get a themed "not on the guest list" page (page exists; screenshot check pending)
+- [x] Users outside the group get a themed "not on the guest list" page (screenshot verified)
 - [x] Auth flow tests against the real DB with a fake OIDC provider (openid-client owns token validation); roles/origin unit tests
-- [ ] Owner completes a real login on the dev URL (needs their Keycloak credentials)
+- [x] Owner completed a real login on the dev URL (2026-09-26)

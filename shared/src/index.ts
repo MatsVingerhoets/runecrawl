@@ -10,7 +10,7 @@ export interface HealthResponse {
   auth: boolean;
 }
 
-/** What `/api/auth/me` returns for the logged-in player. */
+/** `/api/auth/me` returns `{ me: Me | null }`. */
 export interface Me {
   userId: string;
   username: string;
@@ -18,4 +18,8 @@ export interface Me {
   rsn: string | null;
   roles: string[];
   isAdmin: boolean;
+}
+
+export interface MeResponse {
+  me: Me | null;
 }
