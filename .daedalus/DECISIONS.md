@@ -3,6 +3,7 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 - 2026-09-26 — npm cache lives in the gitignored `.npm-cache/` in the repo — `/tmp` is a 256 MB tmpfs and fills up during installs.
 > Format: YYYY-MM-DD — decision — why.
+- 2026-09-26 — Access via Keycloak **groups**, not client roles: `runecrawl-players` may use the app, `runecrawl-admins` are admins; delivered in a `groups` claim (Group Membership mapper, full path off) plus an Audience mapper; public client + PKCE, Authorization off. The server enforces group membership on every request/WS; a Keycloak-side deny flow is optional — the user wants these users limited to this app, and the server check is what actually protects the API.
 
 - 2026-09-26 — Dev: a single Fastify process on 5173 serves the API and mounts Vite in middleware mode — one published port in dev; same origin for API/WS in every tier.
 - 2026-09-26 — Manual screenshot uploads need admin approval before the team can continue; the **daily event password** must be visible in the in-game chat — image metadata is unreliable/editable, the password proves the drop happened during the event.

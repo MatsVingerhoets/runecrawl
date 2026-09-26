@@ -11,6 +11,6 @@ Blocked by: database-schema-migrations. Needs env vars from the user (e.g. KEYCL
 
 Acceptance criteria:
 - [ ] Missing/invalid token gets 401; WS rejects without token
-- [ ] Admin endpoints require the admin role (403 otherwise)
-- [ ] Keycloak users not added by the admin get a clear "not invited" state
+- [ ] Requests without the `runecrawl-players` group get 403; admin endpoints require `runecrawl-admins`
+- [ ] Users outside the group get a themed "not on the guest list" page
 - [ ] Tests with a locally signed test JWKS
