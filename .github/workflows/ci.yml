@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install, lint and test (Node projects)
+        run: |
+          if [ -f package.json ]; then
+            npm ci || npm install
+            npm run lint --if-present
+            npm run test --if-present
+          else
+            echo "no package.json - skipping Node checks"
+          fi
+      - name: Docker build (what actually deploys)
+        run: |
+          if [ -f Dockerfile ]; then
+            docker build -t ci-image .
+          else
+            echo "no Dockerfile - skipping docker build"
+          fi
