@@ -4,7 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-Next ticket: `fog-of-war` (per-team view built from engine state; unlocks `live-board-pixi`) or `drop-tasks-dink` (Dink webhook → `applyDrop`); both only depend on the engine now. Engine and auth are done but not yet joined: no API/WS routes expose game state yet — that is the fog-of-war ticket.
+Doing: `fog-of-war` (team_state persistence, per-team view, /api/game routes, WS nudges).
 
 ## Done recently
 - `game-engine-core` done: pure engine + soft-lock validator in `shared/src/game/` (15 tests), placeholder 3-labyrinth board in `server/src/game/boards/placeholder.ts` (validates). 39 tests green.
