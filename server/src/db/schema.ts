@@ -39,7 +39,8 @@ export const sessions = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     /** Keycloak client roles at login time (`user`, `admin`). */
     roles: jsonb('roles').$type<string[]>().notNull().default([]),
-    refreshToken: text('refresh_token'),
+    /** Kept only as the `id_token_hint` for Keycloak's end-session endpoint on logout. */
+    idToken: text('id_token'),
     keycloakSessionId: text('keycloak_session_id'),
     createdAt: createdAt(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),

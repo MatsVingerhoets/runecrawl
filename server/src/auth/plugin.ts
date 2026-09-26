@@ -1,0 +1,120 @@
+import fastifyCookie from '@fastify/cookie';
+import fp from 'fastify-plugin';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { randomBytes } from 'node:crypto';
+import type { Db } from '../db/index.js';
+import { isSameOrigin, UNSAFE_METHODS } from './origin.js';
+import type { AuthProvider, LoginTransaction } from './provider.js';
+import { isPlayer } from './roles.js';
+import { createSession, deleteSession, purgeExpiredSessions, resolveSession, SESSION_TTL_MS, type AuthContext } from './sessions.js';
+
+export const SESSION_COOKIE = 'rc_session';
+const LOGIN_COOKIE = 'rc_login';
+const LOGIN_TTL_MS = 10 * 60 * 1000;
+export const NOT_INVITED_PATH = '/not-invited';
+
+export interface AuthPluginOptions {
+  provider: AuthProvider;
+  db: Db;
+}
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    auth: AuthContext | null;
+  }
+  interface FastifyInstance {
+    requireUser: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    requireAdmin: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
+  }
+}
+
+/** Public base URL of this deployment: APP_URL if set, else derived from the (proxied) request. */
+export function publicOrigin(req: FastifyRequest): string {
+  return process.env.APP_URL?.replace(/\/$/, '') ?? `${req.protocol}://${req.host}`;
+}
+
+const cookieOpts = { path: '/', httpOnly: true, sameSite: 'lax' as const, secure: 'auto' as const };
+
+/** Registered with fastify-plugin so the session hook and require* decorators apply app-wide. */
+export const authPlugin = fp(authPluginImpl, { name: 'runecrawl-auth' });
+
+async function authPluginImpl(app: FastifyInstance, opts: AuthPluginOptions): Promise<void> {
+  const { provider, db } = opts;
+  await app.register(fastifyCookie);
+
+  /** In-flight logins, keyed by a random id held in a short-lived cookie (single process is fine here). */
+  const pending = new Map<string, LoginTransaction & { createdAt: number }>();
+  const takeTransaction = (id: string | undefined): LoginTransaction | null => {
+    if (!id) return null;
+    const txn = pending.get(id);
+    pending.delete(id);
+    if (!txn || Date.now() - txn.createdAt > LOGIN_TTL_MS) return null;
+    return txn;
+  };
+
+  app.decorateRequest('auth', null);
+
+  // Resolve the session on every request; CSRF-check cookie-authenticated mutations.
+  app.addHook('onRequest', async (req, reply) => {
+    const sid = req.cookies[SESSION_COOKIE];
+    req.auth = sid ? await resolveSession(db, sid) : null;
+    if (req.auth && UNSAFE_METHODS.has(req.method) && !isSameOrigin(req.headers, publicOrigin(req))) {
+      return reply.code(403).send({ error: 'cross-site request rejected' });
+    }
+  });
+
+  app.decorate('requireUser', async (req: FastifyRequest, reply: FastifyReply) => {
+    if (!req.auth) return reply.code(401).send({ error: 'login required' });
+    if (!isPlayer(req.auth.roles)) return reply.code(403).send({ error: 'not on the guest list' });
+  });
+  app.decorate('requireAdmin', async (req: FastifyRequest, reply: FastifyReply) => {
+    if (!req.auth) return reply.code(401).send({ error: 'login required' });
+    if (!req.auth.isAdmin) return reply.code(403).send({ error: 'admin only' });
+  });
+
+  app.get('/api/auth/login', async (req, reply) => {
+    const origin = publicOrigin(req);
+    const redirectUri = `${origin}/api/auth/callback`;
+    const start = await provider.startLogin(redirectUri);
+    const id = randomBytes(16).toString('base64url');
+    pending.set(id, { state: start.state, nonce: start.nonce, verifier: start.verifier, redirectUri, createdAt: Date.now() });
+    reply.setCookie(LOGIN_COOKIE, id, { ...cookieOpts, maxAge: LOGIN_TTL_MS / 1000 });
+    return reply.redirect(start.url, 302);
+  });
+
+  app.get('/api/auth/callback', async (req, reply) => {
+    const txn = takeTransaction(req.cookies[LOGIN_COOKIE]);
+    reply.clearCookie(LOGIN_COOKIE, cookieOpts);
+    if (!txn) return reply.code(400).send({ error: 'login expired, please try again' });
+
+    const callbackUrl = new URL(req.url, txn.redirectUri);
+    let identity;
+    try {
+      identity = await provider.completeLogin(callbackUrl, txn);
+    } catch (err) {
+      req.log.warn({ err }, 'login failed');
+      return reply.code(400).send({ error: 'login failed' });
+    }
+    if (!isPlayer(identity.roles)) return reply.redirect(NOT_INVITED_PATH, 302);
+
+    await purgeExpiredSessions(db);
+    const sid = await createSession(db, identity);
+    reply.setCookie(SESSION_COOKIE, sid, { ...cookieOpts, maxAge: SESSION_TTL_MS / 1000 });
+    return reply.redirect('/', 302);
+  });
+
+  app.get('/api/auth/me', async (req, reply) => {
+    if (!req.auth) return reply.code(401).send({ error: 'login required' });
+    const { userId, username, displayName, rsn, roles, isAdmin } = req.auth;
+    return { userId, username, displayName, rsn, roles, isAdmin };
+  });
+
+  app.post('/api/auth/logout', async (req, reply) => {
+    const origin = publicOrigin(req);
+    let idToken: string | null = null;
+    if (req.auth) idToken = await deleteSession(db, req.auth.sessionId);
+    reply.clearCookie(SESSION_COOKIE, cookieOpts);
+    const end = provider.endSessionUrl(idToken, `${origin}/`);
+    return reply.redirect(end ?? '/', 302);
+  });
+}

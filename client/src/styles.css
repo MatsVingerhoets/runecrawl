@@ -22,3 +22,23 @@ body { margin: 0; }
   margin: 0 0 1rem;
 }
 .status { color: #8a7a5a; }
+.button, button {
+  display: inline-block;
+  font: inherit;
+  padding: 0.6rem 1.4rem;
+  background: #ffb000;
+  color: #14110f;
+  border: 0;
+  box-shadow: 4px 4px 0 #5a2d0c;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+.button:hover, button:hover { background: #ffc94d; }
+.badge {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.75em;
+  background: #5a2d0c;
+  color: #ffb000;
+}

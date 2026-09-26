@@ -12,10 +12,10 @@ Doing: `keycloak-auth`. Then `game-engine-core` (pure logic, can run in parallel
 - `scaffold-monorepo` done: npm workspaces (shared/server/client), Fastify + Vite middleware on one port in dev, static serving in prod, `/api/health`, Vitest, ESLint + typecheck, multi-stage Dockerfile. Dev command registered (`npm run dev`).
 
 ## In progress / where we left off
-- Nothing half-done.
+- `keycloak-auth` nearly done: server BFF flow (`server/src/auth/*`), `/api/ws` (`server/src/ws.ts`), minimal login/logout UI in `client/src/App.tsx`, 21 tests green, real Keycloak redirect verified with curl. Left: dev server was restarted with the new dev script — verify with `daedalus-browse shot /` + `console` (should be free of the reconnect loop), screenshot `/not-invited`, and have the owner do one real login on https://runecrawl-dev.matsv.me. Then mark the ticket done + FEATURES row 3.
 
 ## Next steps
-1. `keycloak-auth`: openid-client code flow, sessions table, cookie, role checks, WS auth.
+1. Finish `keycloak-auth` verification (see above).
 2. `game-engine-core`: test-first engine + placeholder board + soft-lock validator.
 
 ## Open questions / blockers

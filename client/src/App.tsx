@@ -1,21 +1,58 @@
 import { useEffect, useState } from 'react';
-import { APP_NAME, type HealthResponse } from '@runecrawl/shared';
+import { APP_NAME, type Me } from '@runecrawl/shared';
+
+type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'user'; me: Me };
+
+function useMe(): AuthState {
+  const [state, setState] = useState<AuthState>({ kind: 'loading' });
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then(async (res) => (res.ok ? { kind: 'user' as const, me: (await res.json()) as Me } : { kind: 'anonymous' as const }))
+      .then(setState)
+      .catch(() => setState({ kind: 'anonymous' }));
+  }, []);
+  return state;
+}
+
+function NotInvited() {
+  return (
+    <main className="splash">
+      <h1>{APP_NAME}</h1>
+      <p>You are not on the guest list, adventurer.</p>
+      <p className="status">Ask the dungeon master to add you to the players group, then try again.</p>
+      <form method="post" action="/api/auth/logout">
+        <button type="submit">Log out</button>
+      </form>
+    </main>
+  );
+}
 
 export function App() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json() as Promise<HealthResponse>)
-      .then(setHealth)
-      .catch(() => setHealth(null));
-  }, []);
+  const auth = useMe();
+  if (window.location.pathname === '/not-invited') return <NotInvited />;
 
   return (
     <main className="splash">
       <h1>{APP_NAME}</h1>
       <p>The dungeon is being dug. Come back soon, adventurer.</p>
-      <p className="status">Server: {health ? health.status : '...'}</p>
+      {auth.kind === 'loading' && <p className="status">...</p>}
+      {auth.kind === 'anonymous' && (
+        <a className="button" href="/api/auth/login">
+          Log in
+        </a>
+      )}
+      {auth.kind === 'user' && (
+        <>
+          <p>
+            Welcome, <strong>{auth.me.displayName ?? auth.me.username}</strong>
+            {auth.me.isAdmin && <span className="badge">admin</span>}
+          </p>
+          <p className="status">RSN: {auth.me.rsn ?? 'not set yet'}</p>
+          <form method="post" action="/api/auth/logout">
+            <button type="submit">Log out</button>
+          </form>
+        </>
+      )}
     </main>
   );
 }

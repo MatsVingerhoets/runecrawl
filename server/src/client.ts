@@ -26,7 +26,7 @@ export async function mountClient(app: FastifyInstance): Promise<void> {
   await app.register(middie);
   const vite = await createServer({
     root: clientRoot,
-    server: { middlewareMode: true, hmr: { server: app.server } },
+    server: { middlewareMode: true, ws: { server: app.server } },
     appType: 'spa',
   });
   app.use((req, res, next) => {

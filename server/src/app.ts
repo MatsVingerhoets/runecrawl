@@ -1,22 +1,32 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import { APP_NAME, type HealthResponse } from '@runecrawl/shared';
+import { authPlugin } from './auth/plugin.js';
+import type { AuthProvider } from './auth/provider.js';
 import type { DbHandle } from './db/index.js';
+import { wsPlugin } from './ws.js';
 
 export interface AppOptions {
   db?: DbHandle | null;
+  auth?: AuthProvider | null;
 }
 
 export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> {
-  const app = Fastify({ logger: process.env.NODE_ENV !== 'test' });
+  const app = Fastify({ logger: process.env.NODE_ENV !== 'test', trustProxy: true });
   const db = opts.db ?? null;
+  const auth = opts.auth ?? null;
 
   app.decorate('db', db);
 
   app.get('/api/health', async (_req, reply): Promise<HealthResponse> => {
     const dbStatus = db ? ((await db.ping()) ? 'ok' : 'unavailable') : 'not-configured';
     if (dbStatus === 'unavailable') reply.code(503);
-    return { status: dbStatus === 'unavailable' ? 'degraded' : 'ok', name: APP_NAME, db: dbStatus };
+    return { status: dbStatus === 'unavailable' ? 'degraded' : 'ok', name: APP_NAME, db: dbStatus, auth: !!auth };
   });
+
+  if (db && auth) {
+    await app.register(authPlugin, { provider: auth, db: db.db });
+    await app.register(wsPlugin);
+  }
 
   app.addHook('onClose', async () => {
     await db?.close();

@@ -44,7 +44,7 @@ CREATE TABLE "sessions" (
 	"id" text PRIMARY KEY NOT NULL,
 	"user_id" uuid NOT NULL,
 	"roles" jsonb DEFAULT '[]'::jsonb NOT NULL,
-	"refresh_token" text,
+	"id_token" text,
 	"keycloak_session_id" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"last_seen_at" timestamp with time zone DEFAULT now() NOT NULL,

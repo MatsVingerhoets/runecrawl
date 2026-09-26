@@ -1,5 +1,5 @@
 {
-  "id": "f73738a5-e3a5-444b-97a5-da6f6ede8803",
+  "id": "d3915851-2295-4e03-8f05-de8bf6d3e963",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -402,8 +402,8 @@
           "notNull": true,
           "default": "'[]'::jsonb"
         },
-        "refresh_token": {
-          "name": "refresh_token",
+        "id_token": {
+          "name": "id_token",
           "type": "text",
           "primaryKey": false,
           "notNull": false

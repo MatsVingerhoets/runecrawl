@@ -10,9 +10,10 @@ BFF (RFC 10017): confidential OIDC client with PKCE S256; server runs the code f
 Blocked by: database-schema-migrations. Env vars KEYCLOAK_URL, KEYCLOAK_REALM, KEYCLOAK_CLIENT_ID, KEYCLOAK_CLIENT_SECRET are present (dev).
 
 Acceptance criteria:
-- [ ] Missing/invalid session gets 401; WS rejects without a session cookie; tokens never sent to the browser
-- [ ] Users without the `user` client role get 403; admin endpoints require `admin`
-- [ ] WS upgrade requires the session cookie and a matching `Origin`; state-changing API calls check `Origin`/`Sec-Fetch-Site`
-- [ ] Session outlives Keycloak's SSO session (no daily re-login during the event); logout clears our session and hits Keycloak end-session
-- [ ] Users outside the group get a themed "not on the guest list" page
-- [ ] Tests with a locally signed test JWKS + session cookie
+- [x] Missing/invalid session gets 401; WS rejects without a session cookie; tokens never sent to the browser
+- [x] Users without the `user` client role get no session (sent to `/not-invited`); admin endpoints require `admin`
+- [x] WS upgrade requires the session cookie and a matching `Origin`; state-changing API calls check `Origin`/`Sec-Fetch-Site`
+- [x] Session outlives Keycloak's SSO session (no daily re-login during the event); logout clears our session and hits Keycloak end-session
+- [ ] Users outside the group get a themed "not on the guest list" page (page exists; screenshot check pending)
+- [x] Auth flow tests against the real DB with a fake OIDC provider (openid-client owns token validation); roles/origin unit tests
+- [ ] Owner completes a real login on the dev URL (needs their Keycloak credentials)

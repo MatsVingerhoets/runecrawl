@@ -10,7 +10,7 @@ describe('GET /api/health', () => {
     const app = await buildApp();
     const res = await app.inject({ method: 'GET', url: '/api/health' });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ status: 'ok', name: 'RuneCrawl', db: 'not-configured' });
+    expect(res.json()).toEqual({ status: 'ok', name: 'RuneCrawl', db: 'not-configured', auth: false });
     await app.close();
   });
 
