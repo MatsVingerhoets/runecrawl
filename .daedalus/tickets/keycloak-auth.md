@@ -1,6 +1,6 @@
 ---
 title: Add Keycloak login with server-side sessions
-status: todo
+status: doing
 created: 2026-09-26
 updated: 2026-09-26
 ---
