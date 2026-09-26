@@ -5,12 +5,14 @@ created: 2026-09-26
 updated: 2026-09-26
 ---
 
-Confidential OIDC client: server runs the code flow (`/api/auth/login`, `/api/auth/callback`, `/api/auth/logout`), stores sessions in the DB, sets an httpOnly SameSite cookie. Maps Keycloak sub to our users table.
+BFF (RFC 10017): confidential OIDC client with PKCE S256; server runs the code flow with `openid-client` (`/api/auth/login`, `/api/auth/callback`, `/api/auth/logout` → Keycloak end-session), stores sessions (opaque id, tokens, roles, expiry ~30 days) in a `sessions` table, sets an httpOnly Secure SameSite=Lax cookie. Maps Keycloak sub to our users table. Roles read from `resource_access.<client>.roles` (`player`/`admin`); per-request game authorization (team, active) comes from our DB.
 
 Blocked by: database-schema-migrations. Needs env vars: KEYCLOAK_URL, KEYCLOAK_REALM, KEYCLOAK_CLIENT_ID, KEYCLOAK_CLIENT_SECRET.
 
 Acceptance criteria:
 - [ ] Missing/invalid session gets 401; WS rejects without a session cookie; tokens never sent to the browser
-- [ ] Requests without the `runecrawl-players` group get 403; admin endpoints require `runecrawl-admins`
+- [ ] Users without the `player` client role get 403; admin endpoints require `admin`
+- [ ] WS upgrade requires the session cookie and a matching `Origin`; state-changing API calls check `Origin`/`Sec-Fetch-Site`
+- [ ] Session outlives Keycloak's SSO session (no daily re-login during the event); logout clears our session and hits Keycloak end-session
 - [ ] Users outside the group get a themed "not on the guest list" page
 - [ ] Tests with a locally signed test JWKS + session cookie

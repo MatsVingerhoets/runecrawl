@@ -19,7 +19,7 @@ Next ticket: `database-schema-migrations` (then `game-engine-core`, which can ru
 3. `keycloak-auth`: needs the user's Keycloak env vars (see open questions).
 
 ## Open questions / blockers
-- Keycloak: confidential client (secret server-side, session cookie), groups `runecrawl-players` / `runecrawl-admins` via `groups` claim + audience mapper. Waiting for `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET` (dev). Open: auto-create user record on first login of a `runecrawl-players` member (admin then only sets RSN + team)?
+- Keycloak (researched 2026-09-26, see DECISIONS): BFF — confidential client + PKCE, DB-backed 30-day session cookie decoupled from Keycloak SSO; groups `runecrawl-players`/`runecrawl-admins` with client roles `player`/`admin` mapped on them (no extra mappers needed). Waiting for `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET` (dev) and the user's OK on roles-on-groups. Open: auto-create user record on first login of a `player` (admin then only sets RSN + team)? Later option: Discord login via a Keycloak Discord IdP extension (ClashbotApp fork supports KC 26).
 - Discord bot token / app ID / guild ID — needed before `discord-bot`.
 - Event start date; real board content (brainstorm later — placeholders for now).
 - Which Discord commands (if any) are admin-only.
