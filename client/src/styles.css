@@ -1,0 +1,24 @@
+:root {
+  color-scheme: dark;
+  font-family: ui-monospace, 'Courier New', monospace;
+  background: #14110f;
+  color: #e8d9b0;
+}
+body { margin: 0; }
+.splash {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem;
+}
+.splash h1 {
+  font-size: clamp(2rem, 8vw, 4rem);
+  color: #ffb000;
+  text-shadow: 4px 4px 0 #5a2d0c;
+  letter-spacing: 0.1em;
+  margin: 0 0 1rem;
+}
+.status { color: #8a7a5a; }

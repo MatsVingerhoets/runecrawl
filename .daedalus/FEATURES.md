@@ -7,7 +7,7 @@
 
 | # | Feature | Status | Notes / acceptance criteria |
 |---|---------|--------|------------------------------|
-| 1 | Monorepo scaffold (client + server + shared), Dockerfile, CI | in-progress | `npm test`/`lint` green in CI; Docker image serves client + API on PORT |
+| 1 | Monorepo scaffold (client + server + shared), Dockerfile, CI | done | `npm test`/`lint` green in CI; Docker image serves client + API on PORT |
 | 2 | Postgres schema + migrations on startup (Drizzle) | planned | Users, teams, events, boards, team state, drops, inventory; migrates on boot |
 | 3 | Keycloak OIDC auth + admin role | planned | Every API/WS call verifies the token; admin endpoints require the admin role; users mapped by Keycloak sub |
 | 4 | Board model + game engine (pure, test-first) | planned | Multi-labyrinth graph with boss gates; placeholder board; move one tile by choice after completing current tile; never through locked doors; soft-lock validator |

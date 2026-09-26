@@ -1,6 +1,7 @@
 # Decision log
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
+- 2026-09-26 — npm cache lives in the gitignored `.npm-cache/` in the repo — `/tmp` is a 256 MB tmpfs and fills up during installs.
 > Format: YYYY-MM-DD — decision — why.
 
 - 2026-09-26 — Dev: a single Fastify process on 5173 serves the API and mounts Vite in middleware mode — one published port in dev; same origin for API/WS in every tier.

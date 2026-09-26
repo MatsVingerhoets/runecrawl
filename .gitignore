@@ -3,3 +3,7 @@ dist
 build
 .env
 .env.*
+.npm-cache
+coverage
+test-results
+playwright-report

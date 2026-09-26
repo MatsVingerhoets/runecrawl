@@ -2,19 +2,25 @@
 
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
-> A fresh Daedalus session reads this (and the other .daedalus files) and continues from here.
 
 ## Current focus
-<the one feature or task in flight right now>
+Next ticket: `database-schema-migrations` (then `game-engine-core`, which can run in parallel since it's pure logic).
 
 ## Done recently
-- <what was just finished>
+- Planning conversation distilled into PROJECT / FEATURES / STANDARDS / DECISIONS; Step 1 tickets created.
+- `scaffold-monorepo` done: npm workspaces (shared/server/client), Fastify + Vite middleware on one port in dev, static serving in prod, `/api/health`, Vitest, ESLint + typecheck, multi-stage Dockerfile. Dev command registered (`npm run dev`).
 
 ## In progress / where we left off
-- <exact state: which file, what is half-done, the next concrete step>
+- Nothing half-done.
 
 ## Next steps
-1. <next action>
+1. `database-schema-migrations`: add drizzle-orm + postgres driver, schema, migrations on boot, DB check in `/api/health`.
+2. `game-engine-core`: test-first engine + placeholder board + soft-lock validator.
+3. `keycloak-auth`: needs the user's Keycloak env vars (see open questions).
 
 ## Open questions / blockers
-- <anything waiting on the user>
+- Keycloak details for the Environment tab: `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, admin role name. Needed before `keycloak-auth`.
+- Discord bot token / app ID / guild ID — needed before `discord-bot`.
+- Event start date; real board content (brainstorm later — placeholders for now).
+- Which Discord commands (if any) are admin-only.
+- Environment note: install with `npm_config_cache=$PWD/.npm-cache` — `/tmp` is only 256 MB.
