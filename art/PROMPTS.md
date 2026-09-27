@@ -87,6 +87,31 @@ Style: `rd_tile__tile_object` first (cheap); redo a piece in `rd_pro__topdown` o
 | `item_clairvoyance.png` | crystal ball on a small stand, glowing blue |
 | `item_steal.png` | black leather gloved hand grabbing a small coin pouch |
 
+## Batch 4 — room decor (32×32 cut-outs, `rd_tile__tile_object`, ~$0.40)
+
+Scattered per room from a fixed seed (1–3 per visited cell, in slots that avoid the art zone and
+the label band; some sit on the back wall's face). This is what stops every room looking the same
+before the per-task boss art exists.
+
+| file | prompt |
+|---|---|
+| `decor_bones.png` | a few scattered old bones and a rib cage on the ground |
+| `decor_skulls.png` | a small pile of three skulls |
+| `decor_rubble.png` | a heap of broken grey stone rubble |
+| `decor_puddle.png` | a shallow dark water puddle with a faint reflection, seen from above |
+| `decor_crack.png` | a long crack in a stone floor, seen from above |
+| `decor_web.png` | a dusty cobweb in a corner |
+| `decor_barrel.png` | an old wooden barrel with iron hoops |
+| `decor_crate.png` | a broken wooden crate |
+| `decor_torch.png` | a wall-mounted iron torch with a small flame (goes on the back wall face) |
+| `decor_banner.png` | a torn red cloth banner hanging from an iron rod (back wall face) |
+| `decor_chains.png` | rusty iron chains and a shackle hanging from a wall (back wall face) |
+| `decor_mushrooms.png` | a small cluster of pale cave mushrooms |
+| `decor_sand.png` | a low drift of golden sand (ToA only) |
+| `decor_moss.png` | a patch of green moss with tiny ferns (CoX only) |
+| `decor_blood.png` | a dark dried blood stain on stone (ToB only) |
+| `decor_candles.png` | three melted candles on the floor with small flames |
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid
