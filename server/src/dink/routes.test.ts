@@ -60,8 +60,8 @@ describe.skipIf(!handle)('Dink webhook', () => {
 
   afterAll(async () => {
     const db = handle!.db;
-    await db.delete(schema.events).where(eq(schema.events.id, eventId));
     for (const id of pausedEvents) await db.update(schema.events).set({ status: 'running' }).where(eq(schema.events.id, id));
+    if (eventId) await db.delete(schema.events).where(eq(schema.events.id, eventId));
     await db.delete(schema.users).where(eq(schema.users.keycloakSub, player.sub));
     await app.close();
   });

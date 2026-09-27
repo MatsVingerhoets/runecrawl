@@ -27,9 +27,10 @@ describe.skipIf(!handle)('setRsn against the database', () => {
   });
 
   afterAll(async () => {
-    await db().delete(schema.events).where(eq(schema.events.id, eventId));
+    // restore first: nothing below may leave the dev event paused if a step throws
     for (const id of pausedEvents) await db().update(schema.events).set({ status: 'running' }).where(eq(schema.events.id, id));
-    await db().delete(schema.users).where(eq(schema.users.id, userId));
+    if (eventId) await db().delete(schema.events).where(eq(schema.events.id, eventId));
+    if (userId) await db().delete(schema.users).where(eq(schema.users.id, userId));
     await handle!.close();
   });
 

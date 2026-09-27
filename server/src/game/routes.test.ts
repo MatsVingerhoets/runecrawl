@@ -54,8 +54,8 @@ describe.skipIf(!handle)('game API', () => {
 
   afterAll(async () => {
     const db = handle!.db;
-    await db.delete(schema.events).where(eq(schema.events.id, eventId));
     for (const id of pausedEvents) await db.update(schema.events).set({ status: 'running' }).where(eq(schema.events.id, id));
+    if (eventId) await db.delete(schema.events).where(eq(schema.events.id, eventId));
     for (const id of Object.values(ids)) await db.delete(schema.users).where(eq(schema.users.keycloakSub, id.sub));
     await app.close();
   });
