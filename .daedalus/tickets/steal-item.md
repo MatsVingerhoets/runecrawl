@@ -13,5 +13,5 @@ Acceptance criteria:
 - [ ] Server picks uniformly among the target's items (count-weighted), moves exactly one, consumes the Steal (test)
 - [ ] Target with an empty inventory: Steal consumed, no change (test)
 - [ ] Cannot target your own team; other teams' inventories are never exposed by the response (test)
-- [ ] Open: does a Shield block Steal? (Shield blocks one sabotage per DECISIONS — confirm with the owner)
+- [ ] A Shield on the target team blocks the Steal: Shield and Steal are both consumed, nothing moves (test)
 - [ ] Both teams get a WS nudge; Discord post later

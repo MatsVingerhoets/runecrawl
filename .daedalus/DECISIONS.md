@@ -3,6 +3,7 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 - 2026-09-26 — npm cache lives in the gitignored `.npm-cache/` in the repo — `/tmp` is a 256 MB tmpfs and fills up during installs.
 > Format: YYYY-MM-DD — decision — why.
+- 2026-09-27 — **Shield blocks Steal** (owner). Steal is sabotage, and Shield blocks one sabotage: the target's Shield is consumed, the Steal is consumed too, nothing moves.
 - 2026-09-27 — Two more items from the owner: **Clairvoyance** (reveal a 3x3 grid area permanently, visibility only — no visited/move effect) and **Steal** (one random item from a chosen team; consumed even when the target is empty, so it is a gamble). Rooms already carry grid x/y, so "area" = grid cells, which keeps reveal a pure engine rule. Steal is sabotage; whether Shield blocks it is still open.
 - 2026-09-26 — Team state is stored as one jsonb `team_state.state` (the engine's `TeamState`) instead of columns per field; `inventory_items` table dropped. The engine is pure and its state shape will evolve with every gimmick ticket — one column avoids a migration per rule change; `chest_openings(event, room)` with a unique index implements the race rule atomically.
 - 2026-09-26 — WS pushes only **nudges** (`{type:'update'}`); clients refetch `GET /api/game`. Every payload therefore passes through `buildTeamView` (fog) — no second code path that could leak hidden rooms or chest contents.
