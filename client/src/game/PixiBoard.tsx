@@ -1,20 +1,27 @@
 import { useEffect, useRef } from 'react';
-import { Application, Container, Graphics, Sprite, Text, TextStyle } from 'pixi.js';
-import type { RoomView, TeamToken, TeamView } from '@runecrawl/shared';
-import { loadSheet, pick, T, tile, TILE } from './tiles';
+import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
+import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
+import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, heroFor, loadArt, mobFor, pick, sprite, THEMES, TILE } from './art';
 
 /**
- * Grid renderer: each labyrinth is a cols×rows grid of cells drawn side by side. Unknown cells are
- * fog (dark), known cells show floor + task, visited cells show their walls/doorways, the boss room
- * hangs off the right edge. Rebuilt from scratch on every view change (boards are small).
+ * Grid renderer at a 32px native tile scale. Each labyrinth sits on a themed background plate
+ * (frame, title band, boss alcove to the right); cells are 5×4 tiles with an art zone above a
+ * label band; walls/doorways are drawn from the edges the team knows. Three fog states: unknown
+ * (dark stone, no label), known-but-unvisited (dim, doorway + label + ?), visited (full).
+ * Rebuilt from scratch on every view change — boards are small and correctness of fog wins.
  */
-const SCALE = 2;
-const TP = TILE * SCALE; // 32px tile
-const CELL = 3 * TP; // 96px cell
-const WALL = TP; // wall band thickness (one tile)
-const GAP = 40; // doorway width
-const LAB_GAP = 2.5 * CELL; // space between labyrinths (boss room lives in it)
-const TITLE_H = 48;
+const CW = 5 * TILE; // 160 cell width
+const CH = 4 * TILE; // 128 cell height
+const WALL = TILE; // wall band, centred on cell borders
+const DOOR = 48; // doorway opening
+const PAD = 48; // plate padding around the grid
+const TITLE_H = 48; // title band on top of the plate
+const CORRIDOR = 48; // grid → boss alcove
+const ALCOVE_W = CW;
+const PLATE_GAP = 32;
+const WIN_W = 220;
+const LABEL_Y = CH - WALL / 2 - 4; // label baseline (just above the bottom wall band)
+const FEET_Y = CH - WALL / 2 - 2 * FONT_SIZE - 10; // where cell art stands
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -31,10 +38,6 @@ interface Scene {
   layer: Container;
 }
 
-const font = 'ui-monospace, "Courier New", monospace';
-const style = (size: number, fill = '#e8d9b0', extra: Partial<ConstructorParameters<typeof TextStyle>[0] & object> = {}) =>
-  new TextStyle({ fontFamily: font, fontSize: size, fill, fontWeight: 'bold', stroke: { color: '#14110f', width: 3 }, ...extra });
-
 export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
@@ -48,7 +51,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false }: 
     (async () => {
       const app = new Application();
       await app.init({ background: '#0b0908', resizeTo: host, antialias: false, roundPixels: true, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true });
-      await loadSheet();
+      await loadArt();
       if (cancelled) {
         app.destroy(true, { children: true });
         return;
@@ -81,268 +84,419 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false }: 
   return <div ref={hostRef} className="pixi-host" />;
 }
 
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 interface LabLayout {
   id: string;
   name: string;
+  theme: LabyrinthTheme;
   cols: number;
   rows: number;
   ox: number;
   oy: number;
+  plate: Rect;
+  alcove: Rect;
 }
 
-function layouts(view: TeamView): Map<string, LabLayout> {
-  const map = new Map<string, LabLayout>();
-  let ox = 0;
+function layouts(view: TeamView): LabLayout[] {
+  const list: LabLayout[] = [];
+  let ox = PAD;
+  const oy = PAD + TITLE_H;
   for (const lab of view.board.labyrinths) {
     const cols = lab.grid?.cols ?? 7;
     const rows = lab.grid?.rows ?? 7;
-    map.set(lab.id, { id: lab.id, name: lab.name, cols, rows, ox, oy: TITLE_H });
-    ox += cols * CELL + LAB_GAP;
+    const plate = { x: ox - PAD, y: oy - PAD - TITLE_H, w: cols * CW + CORRIDOR + ALCOVE_W + 2 * PAD, h: rows * CH + 2 * PAD + TITLE_H };
+    const alcove = { x: ox + cols * CW + CORRIDOR, y: oy + CH / 2, w: ALCOVE_W, h: (rows - 1) * CH };
+    list.push({ id: lab.id, name: lab.name, theme: lab.theme ?? DEFAULT_THEME, cols, rows, ox, oy, plate, alcove });
+    ox = plate.x + plate.w + PLATE_GAP + PAD;
   }
-  return map;
+  return list;
 }
 
-const cellOrigin = (lab: LabLayout, x: number, y: number) => ({ x: lab.ox + x * CELL, y: lab.oy + y * CELL });
+const text = (str: string, font: string, opts: { size?: number; wrap?: number; align?: 'left' | 'center' | 'right' } = {}) =>
+  new BitmapText({
+    text: str,
+    style: { fontFamily: font, fontSize: opts.size ?? FONT_SIZE, wordWrap: opts.wrap !== undefined, wordWrapWidth: opts.wrap ?? 0, align: opts.align ?? 'center', lineHeight: (opts.size ?? FONT_SIZE) + 2 },
+  });
+
+/** A run of wall tiles from (x,y) along one axis; the last tile is cropped so any length works. */
+function wallStrip(x: number, y: number, length: number, horizontal: boolean, tint: number): Container {
+  const c = new Container();
+  const name = horizontal ? 'wall_h' : 'wall_v';
+  let pos = 0;
+  while (pos < length) {
+    const len = Math.min(TILE, length - pos);
+    const s = horizontal ? sprite(name, len, TILE) : sprite(name, TILE, len);
+    s.tint = tint;
+    s.position.set(horizontal ? x + pos : x - WALL / 2, horizontal ? y - WALL / 2 : y + pos);
+    c.addChild(s);
+    pos += len;
+  }
+  return c;
+}
+
+/** Floor tiles covering a rect (tile-aligned to the rect origin). */
+function floorFill(r: Rect, seed: string, tint: number): Container {
+  const c = new Container();
+  for (let ty = 0; ty < r.h; ty += TILE) {
+    for (let tx = 0; tx < r.w; tx += TILE) {
+      const f = sprite(pick(FLOORS, `${seed}:${tx}:${ty}`), Math.min(TILE, r.w - tx), Math.min(TILE, r.h - ty));
+      f.tint = tint;
+      f.position.set(r.x + tx, r.y + ty);
+      c.addChild(f);
+    }
+  }
+  return c;
+}
+
+/** Dark arched opening drawn over a wall band. */
+function arch(cx: number, cy: number, horizontal: boolean, frame: number): Graphics {
+  const g = new Graphics();
+  const w = horizontal ? DOOR : WALL;
+  const h = horizontal ? WALL : DOOR;
+  g.roundRect(cx - w / 2, cy - h / 2, w, h, 6).fill({ color: 0x0b0907 }).stroke({ width: 2, color: frame });
+  return g;
+}
+
+/** Code-drawn gravestone: what a completed task cell shows instead of its boss. */
+function gravestone(): Container {
+  const c = new Container();
+  const g = new Graphics();
+  g.roundRect(-12, -30, 24, 30, 10).fill({ color: 0x8c8c8c }).stroke({ width: 2, color: 0x2a2a2a });
+  g.rect(-16, -2, 32, 5).fill({ color: 0x5a5a5a }).stroke({ width: 2, color: 0x2a2a2a });
+  g.rect(-2, -24, 4, 14).fill({ color: 0x4a4a4a });
+  g.rect(-6, -20, 12, 4).fill({ color: 0x4a4a4a });
+  c.addChild(g);
+  return c;
+}
+
+const darken = (color: number, f: number) => {
+  const r = Math.round(((color >> 16) & 0xff) * f);
+  const g = Math.round(((color >> 8) & 0xff) * f);
+  const b = Math.round((color & 0xff) * f);
+  return (r << 16) | (g << 8) | b;
+};
 
 function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: boolean }) {
   const { view, teams, myTeamId, onMove, revealAll } = props;
   const { layer, app, world } = scene;
   layer.removeChildren().forEach((c) => c.destroy({ children: true }));
   const labs = layouts(view);
-  const byId = new Map(view.rooms.map((r) => [r.id, r]));
   const byPos = new Map(view.rooms.map((r) => [`${r.labyrinth}:${r.x},${r.y}`, r]));
   const moves = new Map(view.state.moves.map((m) => [m.to, m]));
+  const cur = view.state.currentRoom;
   const edgeBetween = (a: string, b: string) => view.edges.find((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
+  const known = (r: RoomView | undefined) => !!r && (r.visited || !!revealAll);
+  const cellOrigin = (lab: LabLayout, x: number, y: number) => ({ x: lab.ox + x * CW, y: lab.oy + y * CH });
+  const completed = (r: RoomView) => r.visited && (r.id !== cur || view.state.currentRoomDone);
 
-  // --- fog + outer walls per labyrinth
-  for (const lab of labs.values()) {
-    const title = new Text({ text: lab.name, style: style(22, '#ffb000') });
-    title.position.set(lab.ox, 8);
-    layer.addChild(title);
-    const fog = new Graphics();
-    for (let y = 0; y < lab.rows; y++) {
-      for (let x = 0; x < lab.cols; x++) {
-        const o = cellOrigin(lab, x, y);
-        fog.rect(o.x, o.y, CELL, CELL).fill({ color: 0x120e0b }).stroke({ width: 1, color: 0x1f1813 });
-      }
-    }
-    layer.addChild(fog);
-  }
+  const plates = new Container();
+  const floors = new Container();
+  const walls = new Container();
+  const contents = new Container();
+  const frames = new Graphics();
+  const tokens = new Container();
+  const chrome = new Container();
+  layer.addChild(plates, floors, walls, contents, frames, tokens, chrome);
+  const anchors = new Map<string, { x: number; y: number; w: number; h: number }>(); // room → screen rect (for frames/tokens)
 
-  // --- known cells
-  const roomContainers = new Map<string, Container>();
-  for (const r of view.rooms) {
-    const lab = labs.get(r.labyrinth);
-    if (!lab) continue;
-    const isBoss = r.kind === 'boss';
-    const o = cellOrigin(lab, r.x, r.y);
-    if (isBoss) o.x += CELL * 0.5; // boss room floats in the gap right of the grid
-    const g = new Container();
-    g.position.set(o.x, o.y);
-    // floor: 3×3 stone tiles
-    for (let ty = 0; ty < 3; ty++) {
-      for (let tx = 0; tx < 3; tx++) {
-        const f = new Sprite(tile(pick(T.floor, `${r.id}:${tx}:${ty}`)));
-        f.scale.set(SCALE);
-        f.position.set(tx * TP, ty * TP);
-        g.addChild(f);
-      }
-    }
-    if (isBoss) {
-      const tint = new Graphics();
-      tint.rect(0, 0, CELL, CELL).fill({ color: 0x8b1a1a, alpha: 0.25 });
-      g.addChild(tint);
-    }
-    // centrepiece
-    const centre = r.kind === 'chest' ? (r.chest?.emptied ? T.chestOpen : T.chestClosed) : isBoss ? T.boss : r.kind === 'start' ? T.stairs : null;
-    if (centre !== null) {
-      const c = new Sprite(tile(centre));
-      c.scale.set(SCALE);
-      c.anchor.set(0.5, 0.5);
-      c.position.set(CELL / 2, isBoss ? CELL * 0.4 : CELL * 0.36);
-      g.addChild(c);
-    }
-    // label
-    // every known cell shows its name: the server only sends cells the team is allowed to know
-    const label = new Text({
-      text: r.name,
-      style: style(12, '#e8d9b0', { wordWrap: true, wordWrapWidth: CELL - 8, align: 'center', lineHeight: 14 }),
-    });
-    label.anchor.set(0.5, 1);
-    label.position.set(CELL / 2, CELL - WALL / 2 - 2);
-    g.addChild(label);
-    if (!r.visited && !revealAll) {
-      const q = new Text({ text: '?', style: style(30, '#ffb000') });
-      q.anchor.set(0.5);
-      q.position.set(CELL / 2, CELL * 0.3);
-      g.addChild(q);
-    }
-    if (r.task && r.visited && r.id !== view.state.currentRoom) {
-      const tick = new Text({ text: '✓', style: style(20, '#8fd18f') });
-      tick.anchor.set(0.5);
-      tick.position.set(CELL / 2, CELL * 0.3);
-      g.addChild(tick);
-    }
-    g.alpha = r.visited || revealAll ? 1 : 0.7;
+  const makeInteractive = (c: Container, r: RoomView) => {
     const move = moves.get(r.id);
-    if (move) {
-      g.eventMode = 'static';
-      g.cursor = move.blocked ? 'not-allowed' : 'pointer';
-      g.on('pointertap', () => {
-        if (!move.blocked) onMove(r.id);
-      });
-    }
-    layer.addChild(g);
-    roomContainers.set(r.id, g);
-  }
-
-  // --- walls and doorways (drawn above floors) as tile bands centred on cell borders
-  const wallLayer = new Container();
-  const doorSprites: Container[] = [];
-  /** A wall band from (x1,y1) to (x2,y2) (axis-aligned), made of wall cap tiles. */
-  const band = (x1: number, y1: number, x2: number, y2: number) => {
-    const horizontal = y1 === y2;
-    const len = horizontal ? x2 - x1 : y2 - y1;
-    if (len <= 0) return;
-    const n = Math.max(1, Math.round(len / TP));
-    for (let i = 0; i < n; i++) {
-      const sp = new Sprite(tile(T.wallCap));
-      sp.scale.set(SCALE);
-      sp.anchor.set(0.5);
-      if (horizontal) sp.position.set(x1 + (i + 0.5) * (len / n), y1);
-      else {
-        sp.position.set(x1, y1 + (i + 0.5) * (len / n));
-        sp.rotation = Math.PI / 2;
-      }
-      wallLayer.addChild(sp);
-    }
+    if (!move) return;
+    c.eventMode = 'static';
+    c.cursor = move.blocked ? 'not-allowed' : 'pointer';
+    c.on('pointertap', () => {
+      if (!move.blocked) onMove(r.id);
+    });
   };
-  const knownWall = (lab: LabLayout, x: number, y: number) => revealAll || byPos.get(`${lab.id}:${x},${y}`)?.visited;
-  for (const lab of labs.values()) {
-    const w = lab.cols * CELL;
-    const h = lab.rows * CELL;
-    // outer boundary
-    band(lab.ox, lab.oy, lab.ox + w, lab.oy);
-    band(lab.ox, lab.oy + h, lab.ox + w, lab.oy + h);
-    band(lab.ox, lab.oy, lab.ox, lab.oy + h);
-    band(lab.ox + w, lab.oy, lab.ox + w, lab.oy + h);
+
+  labs.forEach((lab, li) => {
+    const th = THEMES[lab.theme];
+    const bossRoom = view.rooms.find((r) => r.labyrinth === lab.id && r.kind === 'boss');
+    const exitRow = bossRoom?.y;
+
+    // --- plate: frame + title band (placeholder for the generated plate art)
+    const p = lab.plate;
+    const plate = new Graphics();
+    plate.roundRect(p.x, p.y, p.w, p.h, 12).fill({ color: th.plate }).stroke({ width: 6, color: th.frame });
+    plate.roundRect(p.x + 10, p.y + 10, p.w - 20, p.h - 20, 8).stroke({ width: 2, color: darken(th.frame, 0.6) });
+    plates.addChild(plate);
+    const title = text(lab.name.toUpperCase(), FONT.title, { size: FONT_SIZE * 2 });
+    title.anchor.set(0.5, 0.5);
+    title.position.set(p.x + p.w / 2, p.y + TITLE_H / 2 + PAD / 2);
+    plates.addChild(title);
+    const sub = text(`${li + 1} / ${labs.length}`, FONT.dim);
+    sub.anchor.set(1, 0.5);
+    sub.position.set(p.x + p.w - PAD / 2, p.y + TITLE_H / 2 + PAD / 2);
+    plates.addChild(sub);
+
+    // --- cells: floor per fog state
     for (let y = 0; y < lab.rows; y++) {
       for (let x = 0; x < lab.cols; x++) {
         const r = byPos.get(`${lab.id}:${x},${y}`);
-        if (!r || !(revealAll || r.visited)) continue; // walls are only known for visited cells
         const o = cellOrigin(lab, x, y);
-        // right and bottom sides only: the left/top ones are drawn by the neighbour or the boundary
+        const state = !r ? 'unknown' : known(r) ? 'visited' : 'known';
+        const tint = state === 'unknown' ? th.fog : state === 'known' ? darken(th.floor, 0.5) : th.floor;
+        const floor = floorFill({ x: o.x, y: o.y, w: CW, h: CH }, `${lab.id}:${x},${y}`, tint);
+        floors.addChild(floor);
+        if (!r) continue;
+        anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
+        const cell = new Container();
+        cell.position.set(o.x, o.y);
+        cell.hitArea = { contains: (px, py) => px >= WALL / 2 && py >= WALL / 2 && px <= CW - WALL / 2 && py <= CH - WALL / 2 };
+        // art zone
+        if (state === 'known') {
+          const q = text('?', FONT.title, { size: FONT_SIZE * 2 });
+          q.anchor.set(0.5, 1);
+          q.position.set(CW / 2, FEET_Y);
+          cell.addChild(q);
+        } else if (r.kind === 'start') {
+          const s = sprite('stairs');
+          s.anchor.set(0.5, 1);
+          s.position.set(CW / 2, FEET_Y);
+          cell.addChild(s);
+        } else if (r.kind === 'chest') {
+          const s = sprite(r.chest?.emptied ? 'chest_open' : 'chest_closed');
+          s.anchor.set(0.5, 1);
+          s.position.set(CW / 2, FEET_Y);
+          cell.addChild(s);
+        } else if (r.task) {
+          if (completed(r)) {
+            const g = gravestone();
+            g.position.set(CW / 2, FEET_Y);
+            cell.addChild(g);
+          } else {
+            const m = sprite(mobFor(r.task.title));
+            m.anchor.set(0.5, 1);
+            m.position.set(CW / 2, FEET_Y);
+            cell.addChild(m);
+          }
+        }
+        // label band
+        const label = text(r.name, FONT.label, { wrap: CW - WALL - 8 });
+        label.anchor.set(0.5, 1);
+        label.position.set(CW / 2, LABEL_Y);
+        cell.addChild(label);
+        makeInteractive(cell, r);
+        contents.addChild(cell);
+      }
+    }
+
+    // --- walls: outer boundary + known cells' sides
+    const w = lab.cols * CW;
+    const h = lab.rows * CH;
+    const wallTint = th.wall;
+    const band = (x: number, y: number, length: number, horizontal: boolean) => walls.addChild(wallStrip(x, y, length, horizontal, wallTint));
+    band(lab.ox, lab.oy, w, true);
+    band(lab.ox, lab.oy + h, w, true);
+    band(lab.ox, lab.oy, h, false);
+    band(lab.ox + w, lab.oy, h, false);
+    const overlays: Container[] = [];
+    for (let y = 0; y < lab.rows; y++) {
+      for (let x = 0; x < lab.cols; x++) {
+        const r = byPos.get(`${lab.id}:${x},${y}`);
+        if (!r || !known(r)) continue; // walls are only known for visited cells
+        const o = cellOrigin(lab, x, y);
         const sides: [dx: number, dy: number, x1: number, y1: number, x2: number, y2: number][] = [
-          [1, 0, o.x + CELL, o.y, o.x + CELL, o.y + CELL],
-          [0, 1, o.x, o.y + CELL, o.x + CELL, o.y + CELL],
-          [-1, 0, o.x, o.y, o.x, o.y + CELL],
-          [0, -1, o.x, o.y, o.x + CELL, o.y],
+          [1, 0, o.x + CW, o.y, o.x + CW, o.y + CH],
+          [0, 1, o.x, o.y + CH, o.x + CW, o.y + CH],
+          [-1, 0, o.x, o.y, o.x, o.y + CH],
+          [0, -1, o.x, o.y, o.x + CW, o.y],
         ];
         for (const [dx, dy, x1, y1, x2, y2] of sides) {
           const nx = x + dx;
           const ny = y + dy;
           const inside = nx >= 0 && ny >= 0 && nx < lab.cols && ny < lab.rows;
-          // a side shared with a visited neighbour is drawn once (by the right/bottom owner)
-          if (inside && knownWall(lab, nx, ny) && (dx < 0 || dy < 0)) continue;
+          if (inside && known(byPos.get(`${lab.id}:${nx},${ny}`)) && (dx < 0 || dy < 0)) continue; // shared side drawn once
           const neighbour = byPos.get(`${lab.id}:${nx},${ny}`);
           const edge = neighbour ? edgeBetween(r.id, neighbour.id) : undefined;
-          const isBossExit = dx === 1 && nx === lab.cols && view.edges.some((e) => (e.from === r.id || e.to === r.id) && byId.get(e.from === r.id ? e.to : e.from)?.kind === 'boss');
+          const isBossExit = dx === 1 && nx === lab.cols && !!bossRoom && !!edgeBetween(r.id, bossRoom.id);
+          const horizontal = y1 === y2;
           if (!edge && !isBossExit) {
-            if (inside) band(x1, y1, x2, y2);
+            if (inside) band(x1, y1, horizontal ? x2 - x1 : y2 - y1, horizontal);
             continue;
           }
-          // doorway: wall with a gap in the middle
           const mx = (x1 + x2) / 2;
           const my = (y1 + y2) / 2;
-          if (y1 === y2) {
-            band(x1, y1, mx - GAP / 2, y1);
-            band(mx + GAP / 2, y1, x2, y1);
+          if (horizontal) {
+            band(x1, y1, mx - DOOR / 2 - x1, true);
+            band(mx + DOOR / 2, y1, x2 - mx - DOOR / 2, true);
           } else {
-            band(x1, y1, x1, my - GAP / 2);
-            band(x1, my + GAP / 2, x1, y2);
+            band(x1, y1, my - DOOR / 2 - y1, false);
+            band(x1, my + DOOR / 2, y2 - my - DOOR / 2, false);
           }
+          overlays.push(arch(mx, my, horizontal, darken(th.frame, 0.8)));
           if (isBossExit) {
-            // corridor to the boss room: re-open the boundary and lay floor
-            const corridor = new Graphics();
-            corridor.rect(x1 - WALL / 2, my - GAP / 2, CELL * 0.5 + WALL, GAP).fill({ color: 0x2b2118 });
-            wallLayer.addChild(corridor);
+            // corridor to the alcove: floor + wall strips above and below
+            const corridor = floorFill({ x: x1, y: my - DOOR / 2, w: lab.alcove.x - x1, h: DOOR }, `${lab.id}:corridor`, th.floor);
+            floors.addChild(corridor);
+            band(x1 + WALL / 2, my - DOOR / 2 - WALL / 2, lab.alcove.x - x1 - WALL / 2, true);
+            band(x1 + WALL / 2, my + DOOR / 2 + WALL / 2, lab.alcove.x - x1 - WALL / 2, true);
           }
           if (edge?.door) {
-            const sp = new Sprite(tile(edge.door.open ? T.doorOpen : T.doorClosed));
-            sp.scale.set(1.5);
-            sp.anchor.set(0.5);
-            sp.position.set(mx, my);
-            if (y1 !== y2) sp.rotation = Math.PI / 2;
-            doorSprites.push(sp);
-            const l = new Text({ text: edge.door.open ? 'open' : `${edge.door.key.replace('key:', '')} key`, style: style(10, edge.door.open ? '#8fd18f' : '#ffb000') });
+            const d = sprite(edge.door.open ? 'door_open' : 'door_closed');
+            d.anchor.set(0.5);
+            d.position.set(mx, my);
+            if (!horizontal) d.rotation = Math.PI / 2;
+            overlays.push(d);
+            const l = text(edge.door.open ? 'open' : `${edge.door.key.replace('key:', '')} key`, edge.door.open ? FONT.dim : FONT.plain);
             l.anchor.set(0.5, 0);
-            l.position.set(mx, my + 26);
-            doorSprites.push(l);
+            l.position.set(mx, my + WALL / 2 + 2);
+            overlays.push(l);
           }
           if (edge?.oneWay) {
             const a = new Graphics();
-            a.moveTo(-8, -7).lineTo(8, 0).lineTo(-8, 7).closePath().fill({ color: 0xffb000 });
+            a.moveTo(-9, -8).lineTo(9, 0).lineTo(-9, 8).closePath().fill({ color: 0xffff00 }).stroke({ width: 2, color: 0x000000 });
             a.position.set(mx, my);
             a.rotation = Math.atan2(dy, dx) + (edge.from === r.id ? 0 : Math.PI);
-            doorSprites.push(a);
+            overlays.push(a);
           }
         }
       }
     }
-  }
-  layer.addChild(wallLayer);
-  for (const d of doorSprites) layer.addChild(d);
+    for (const ov of overlays) contents.addChild(ov);
+
+    // --- boss alcove (structure always visible; content once the boss room is known)
+    const a = lab.alcove;
+    floors.addChild(floorFill(a, `${lab.id}:alcove`, bossRoom ? th.alcove : th.fog));
+    band(a.x, a.y, a.w, true);
+    band(a.x, a.y + a.h, a.w, true);
+    band(a.x + a.w, a.y, a.h, false);
+    if (exitRow !== undefined) {
+      const my = lab.oy + exitRow * CH + CH / 2;
+      band(a.x, a.y, my - DOOR / 2 - a.y, false);
+      band(a.x, my + DOOR / 2, a.y + a.h - my - DOOR / 2, false);
+    } else band(a.x, a.y, a.h, false);
+    const alc = new Container();
+    alc.position.set(a.x, a.y);
+    const bossTitle = text('! BOSS !', FONT.title, { size: FONT_SIZE * 2 });
+    bossTitle.anchor.set(0.5, 0);
+    bossTitle.position.set(a.w / 2, WALL);
+    alc.addChild(bossTitle);
+    if (bossRoom) {
+      anchors.set(bossRoom.id, a);
+      const feet = a.h * 0.45;
+      if (known(bossRoom) && completed(bossRoom)) {
+        const g = gravestone();
+        g.position.set(a.w / 2, feet);
+        alc.addChild(g);
+      } else if (known(bossRoom)) {
+        const b = sprite('boss');
+        b.anchor.set(0.5, 1);
+        b.position.set(a.w / 2, feet);
+        alc.addChild(b);
+      } else {
+        const q = text('?', FONT.title, { size: FONT_SIZE * 3 });
+        q.anchor.set(0.5, 1);
+        q.position.set(a.w / 2, feet);
+        alc.addChild(q);
+      }
+      const name = text(bossRoom.name, FONT.label, { wrap: a.w - WALL - 8 });
+      name.anchor.set(0.5, 0);
+      name.position.set(a.w / 2, feet + 12);
+      alc.addChild(name);
+      if (bossRoom.task) {
+        const task = text(bossRoom.task.title, FONT.plain, { wrap: a.w - WALL - 8 });
+        task.anchor.set(0.5, 0);
+        task.position.set(a.w / 2, feet + 12 + name.height + 8);
+        alc.addChild(task);
+      }
+      alc.hitArea = { contains: (px, py) => px >= WALL / 2 && py >= WALL / 2 && px <= a.w - WALL / 2 && py <= a.h - WALL / 2 };
+      makeInteractive(alc, bossRoom);
+    }
+    const next = text(li + 1 < labs.length ? 'then on to the\nnext labyrinth >' : 'then claim\nthe prize >', FONT.dim);
+    next.anchor.set(0.5, 1);
+    next.position.set(a.w / 2, a.h - WALL);
+    alc.addChild(next);
+    contents.addChild(alc);
+
+    // --- chrome: start marker on the first labyrinth, prize after the last
+    if (li === 0) {
+      const start = text('START HERE >', FONT.title, { size: FONT_SIZE * 2 });
+      start.anchor.set(0, 0.5);
+      start.position.set(p.x + PAD / 2, p.y + TITLE_H / 2 + PAD / 2);
+      chrome.addChild(start);
+    }
+    if (li === labs.length - 1) {
+      const wx = p.x + p.w + PLATE_GAP;
+      const wy = lab.oy + h / 2;
+      const chest = sprite(view.state.finished ? 'win_chest_open' : 'win_chest_closed');
+      chest.anchor.set(0.5, 1);
+      chest.position.set(wx + WIN_W / 2, wy);
+      chrome.addChild(chest);
+      const gz = text('GZ YOU WIN!', FONT.title, { size: FONT_SIZE * 2 });
+      gz.anchor.set(0.5, 0);
+      gz.position.set(wx + WIN_W / 2, wy + 8);
+      chrome.addChild(gz);
+    }
+  });
 
   // --- frames for current / enterable / locked
-  const frames = new Graphics();
   for (const r of view.rooms) {
-    const g = roomContainers.get(r.id);
-    if (!g) continue;
+    const a = anchors.get(r.id);
+    if (!a) continue;
     const move = moves.get(r.id);
-    const isCurrent = r.id === view.state.currentRoom;
+    const isCurrent = r.id === cur;
     if (!isCurrent && !move) continue;
     const color = isCurrent ? 0xffb000 : move && !move.blocked ? 0x8fd18f : move?.blocked === 'locked' ? 0xc0392b : 0x5a4632;
-    frames.rect(g.position.x + 5, g.position.y + 5, CELL - 10, CELL - 10).stroke({ width: isCurrent ? 5 : 3, color });
+    frames.roundRect(a.x + WALL / 2 + 4, a.y + WALL / 2 + 4, a.w - WALL - 8, a.h - WALL - 8, 4).stroke({ width: isCurrent ? 4 : 3, color });
   }
-  layer.addChild(frames);
 
-  // --- tokens (only in cells we know)
+  // --- tokens (only in rooms we know)
   const perRoom = new Map<string, TeamToken[]>();
-  for (const t of teams) if (roomContainers.has(t.room)) perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
+  for (const t of teams) if (anchors.has(t.room)) perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
   for (const [roomId, list] of perRoom) {
-    const g = roomContainers.get(roomId)!;
+    const a = anchors.get(roomId)!;
+    const feet = a.h === CH ? FEET_Y + 6 : a.h * 0.45 + 40;
     list.forEach((t, i) => {
       const token = new Container();
-      const off = (i - (list.length - 1) / 2) * 30;
-      token.position.set(g.position.x + CELL / 2 + off, g.position.y + CELL * 0.32);
-      const ring = new Graphics();
-      ring.circle(0, 0, 13).fill({ color: parseInt(t.color.replace('#', ''), 16) || 0x888888 }).stroke({ width: 3, color: t.teamId === myTeamId ? 0xffffff : 0x14110f });
-      token.addChild(ring);
-      const letter = new Text({ text: t.name.replace(/^team\s+/i, '').slice(0, 1).toUpperCase(), style: style(14, '#14110f', { stroke: { color: '#ffffff', width: 0 } }) });
-      letter.anchor.set(0.5);
-      token.addChild(letter);
-      layer.addChild(token);
+      const off = (i - (list.length - 1) / 2) * 44;
+      token.position.set(a.x + a.w / 2 + off, a.y + feet);
+      const color = parseInt(t.color.replace('#', ''), 16) || 0x888888;
+      const shadow = new Graphics();
+      shadow.ellipse(0, 0, 16, 6).fill({ color: 0x000000, alpha: 0.45 });
+      if (t.teamId === myTeamId) shadow.ellipse(0, 0, 18, 8).stroke({ width: 2, color: 0xffb000 });
+      token.addChild(shadow);
+      const hero: Sprite = sprite(heroFor(t.teamId));
+      hero.anchor.set(0.5, 1);
+      hero.position.set(0, 2);
+      token.addChild(hero);
+      tokens.addChild(token);
+      // name plate pinned to the top of the room (never over the label band or the cell above)
+      const name = text(t.name.replace(/^team\s+/i, ''), FONT.plain);
+      name.anchor.set(0.5, 0);
+      const plateBg = new Graphics();
+      plateBg.roundRect(-name.width / 2 - 5, -3, name.width + 10, name.height + 6, 3).fill({ color, alpha: 0.9 }).stroke({ width: 2, color: 0x000000 });
+      const plateC = new Container();
+      plateC.position.set(a.x + a.w / 2 + off, a.y + WALL / 2 + 4);
+      plateC.addChild(plateBg, name);
+      tokens.addChild(plateC);
     });
   }
 
+  // --- initial camera
   if (!centeredOnce.current && revealAll) {
-    // fit every labyrinth into the viewport
     let maxX = 0;
     let maxY = 0;
-    for (const lab of labs.values()) {
-      maxX = Math.max(maxX, lab.ox + lab.cols * CELL + LAB_GAP);
-      maxY = Math.max(maxY, lab.oy + lab.rows * CELL);
+    for (const lab of labs) {
+      maxX = Math.max(maxX, lab.plate.x + lab.plate.w + PLATE_GAP + WIN_W);
+      maxY = Math.max(maxY, lab.plate.y + lab.plate.h);
     }
-    const s = Math.min(app.screen.width / (maxX + 40), app.screen.height / (maxY + 40), 2.5);
+    const s = Math.min(app.screen.width / (maxX + PAD), app.screen.height / (maxY + PAD), 2.5);
     world.scale.set(s);
-    world.position.set((app.screen.width - maxX * s) / 2 + 10, (app.screen.height - maxY * s) / 2);
+    world.position.set((app.screen.width - maxX * s) / 2, (app.screen.height - maxY * s) / 2);
     centeredOnce.current = true;
   } else if (!centeredOnce.current) {
-    const cur = roomContainers.get(view.state.currentRoom);
-    if (cur) {
-      const s = 0.8;
+    const a = anchors.get(cur);
+    if (a) {
+      const s = 1;
       world.scale.set(s);
-      world.position.set(app.screen.width / 2 - (cur.position.x + CELL / 2) * s, app.screen.height / 2 - (cur.position.y + CELL / 2) * s);
+      world.position.set(app.screen.width / 2 - (a.x + a.w / 2) * s, app.screen.height / 2 - (a.y + a.h / 2) * s);
       centeredOnce.current = true;
     }
   }
@@ -357,7 +511,7 @@ function installPanZoom(app: Application, world: Container) {
   let moved = false;
   canvas.style.touchAction = 'none';
   const zoomAt = (factor: number, cx: number, cy: number) => {
-    const s = Math.min(2.5, Math.max(0.25, world.scale.x * factor));
+    const s = Math.min(3, Math.max(0.15, world.scale.x * factor));
     const wx = (cx - world.position.x) / world.scale.x;
     const wy = (cy - world.position.y) / world.scale.y;
     world.scale.set(s);

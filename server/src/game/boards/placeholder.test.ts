@@ -16,13 +16,14 @@ describe('placeholder board', () => {
     ]);
     const rooms = Object.values(placeholderBoard.rooms);
     expect(rooms.filter((r) => r.kind === 'chest').length).toBe(9);
-    expect(rooms.filter((r) => r.kind === 'boss').map((r) => r.name)).toEqual(['Chambers of Xeric', 'Theatre of Blood', 'Tombs of Amascut']);
+    expect(rooms.filter((r) => r.kind === 'boss').map((r) => r.name)).toEqual(['Tombs of Amascut', 'Chambers of Xeric', 'Theatre of Blood']);
     expect(placeholderBoard.edges.filter((e) => e.door).length).toBe(3);
     // every key type behind a door exists in a chest of the same labyrinth
     for (const lab of placeholderBoard.labyrinths) {
       const { key } = lockedDoor(placeholderBoard, lab.id);
       expect(chestCell(placeholderBoard, key, lab.id)).toBeTruthy();
     }
+    expect(placeholderBoard.labyrinths.map((l) => l.theme)).toEqual(['toa', 'cox', 'tob']);
     expect(rooms.length).toBe(3 * 50);
   });
 

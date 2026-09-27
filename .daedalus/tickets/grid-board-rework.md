@@ -1,6 +1,6 @@
 ---
 title: Rework board into linked 7x7 grid labyrinths
-status: doing
+status: done
 created: 2026-09-27
 updated: 2026-09-27
 ---
@@ -12,4 +12,4 @@ Acceptance criteria:
 - [x] Tasks support alternatives ("A or B"), any-of sets ("2x Nex uniques") and points ("100p Zilyana") (tests)
 - [x] Placeholder board: three 7x7 grids (seeded maze generator `boards/grid.ts`) with dead-end chests, locked shortcuts, raid boss rooms; passes the validator
 - [x] Renderer: full grid outline always visible, fogged cells dark, walls/doorways drawn, boss room beside the grid, tokens on cells, tap-to-move
-- [ ] Owner approves the /preview screenshot before the live board is switched
+- [x] Owner approves the /preview screenshot before the live board is switched (2026-09-27: grid layout approved; the look itself is redone in board-32px-foundation and the art tickets)

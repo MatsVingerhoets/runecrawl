@@ -1,4 +1,4 @@
-import type { Board, DropTask, Edge, ItemType, Labyrinth, Room } from '@runecrawl/shared';
+import type { Board, DropTask, Edge, ItemType, Labyrinth, LabyrinthTheme, Room } from '@runecrawl/shared';
 
 /**
  * Generates one N×N grid labyrinth: a perfect maze (recursive backtracker) plus a few loops,
@@ -8,6 +8,7 @@ import type { Board, DropTask, Edge, ItemType, Labyrinth, Room } from '@runecraw
 export interface GridSpec {
   id: string;
   name: string;
+  theme?: LabyrinthTheme;
   cols: number;
   rows: number;
   seed: number;
@@ -161,7 +162,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
   for (const d of doors) edges.push({ from: cellId(id, ...d.a), to: cellId(id, ...d.b), door: { key: d.key } });
   edges.push({ from: cellId(id, cols - 1, exitRow), to: bossId });
 
-  return { labyrinth: { id, name: spec.name, entry: cellId(id, 0, 0), boss: bossId, grid: { cols, rows } }, rooms, edges };
+  return { labyrinth: { id, name: spec.name, ...(spec.theme ? { theme: spec.theme } : {}), entry: cellId(id, 0, 0), boss: bossId, grid: { cols, rows } }, rooms, edges };
 }
 
 /** Chains grid labyrinths into a board: boss(i) → entry(i+1). */

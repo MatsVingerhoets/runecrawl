@@ -1,5 +1,5 @@
 import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
-import type { Board, DropTask, Room, RoomId, TeamState } from './types.js';
+import type { Board, DropTask, LabyrinthTheme, Room, RoomId, TeamState } from './types.js';
 
 /** A room as a team is allowed to see it. Never carries chest contents. */
 export interface RoomView {
@@ -33,7 +33,7 @@ export interface TeamToken {
 
 export interface TeamView {
   /** Labyrinth names + grid size only: entry/boss room ids would reveal unexplored rooms. */
-  board: { id: string; name: string; labyrinths: { id: string; name: string; grid?: { cols: number; rows: number } }[] };
+  board: { id: string; name: string; labyrinths: { id: string; name: string; theme?: LabyrinthTheme; grid?: { cols: number; rows: number } }[] };
   rooms: RoomView[];
   edges: EdgeView[];
   state: {
@@ -76,7 +76,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       return v;
     });
   return {
-    board: { id: board.id, name: board.name, labyrinths: board.labyrinths.map(({ id, name, grid }) => (grid ? { id, name, grid } : { id, name })) },
+    board: { id: board.id, name: board.name, labyrinths: board.labyrinths.map(({ id, name, theme, grid }) => ({ id, name, ...(theme ? { theme } : {}), ...(grid ? { grid } : {}) })) },
     rooms,
     edges,
     state: {

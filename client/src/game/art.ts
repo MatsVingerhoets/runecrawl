@@ -1,0 +1,147 @@
+import { Assets, BitmapFont, Rectangle, Sprite, Texture, type TextureSource } from 'pixi.js';
+import type { LabyrinthTheme } from '@runecrawl/shared';
+
+/**
+ * Board art at a 32px native tile scale. The renderer only knows tile NAMES (the vocabulary the
+ * generated tileset will ship with). Until that set lands (`board-tileset-32px`), every name is a
+ * stand-in cut from the 0x72 16px sheet and scaled to its native size — swapping the atlas never
+ * touches PixiBoard.
+ */
+export const TILE = 32;
+
+const SHEET_URL = '/tiles/dungeon-ii.png';
+const LIST_URL = '/tiles/dungeon-ii-tiles.txt';
+const FONT_URL = '/fonts/Tiny5-Regular.ttf';
+
+/** Per-labyrinth palette: plate/frame behind the grid, tints for the grey stand-in tiles. */
+export const THEMES: Record<LabyrinthTheme, { plate: number; frame: number; floor: number; wall: number; alcove: number; fog: number }> = {
+  toa: { plate: 0x2c2214, frame: 0x8a6a2a, floor: 0xd8b978, wall: 0xcfb07a, alcove: 0x6a4a22, fog: 0x3a3020 },
+  cox: { plate: 0x161e18, frame: 0x4d6a4a, floor: 0x9cb397, wall: 0x93a893, alcove: 0x3c5a44, fog: 0x2a342c },
+  tob: { plate: 0x220f1a, frame: 0x7a2a3a, floor: 0xb58aa0, wall: 0xa8809a, alcove: 0x5a2434, fog: 0x36222e },
+};
+export const DEFAULT_THEME: LabyrinthTheme = 'cox';
+
+/** Bitmap fonts installed by loadArt(). Tiny5 has 8 units per pixel, so 16px = crisp 2× pixels. */
+export const FONT = { label: 'rc-label', title: 'rc-title', plain: 'rc-plain', dim: 'rc-dim' } as const;
+export const FONT_SIZE = 16;
+
+interface StandIn {
+  src: string;
+  w: number;
+  h: number;
+}
+
+/** Final tile vocabulary → 0x72 stand-in + native size. */
+const STANDIN: Record<string, StandIn> = {
+  floor_1: { src: 'floor_1', w: 32, h: 32 },
+  floor_2: { src: 'floor_2', w: 32, h: 32 },
+  floor_3: { src: 'floor_3', w: 32, h: 32 },
+  floor_4: { src: 'floor_4', w: 32, h: 32 },
+  floor_5: { src: 'floor_5', w: 32, h: 32 },
+  floor_6: { src: 'floor_6', w: 32, h: 32 },
+  wall_h: { src: 'wall_mid', w: 32, h: 32 },
+  wall_v: { src: 'wall_mid', w: 32, h: 32 },
+  door_closed: { src: 'doors_leaf_closed', w: 32, h: 32 },
+  door_open: { src: 'doors_leaf_open', w: 32, h: 32 },
+  chest_closed: { src: 'chest_full_open_anim_f0', w: 32, h: 32 },
+  chest_open: { src: 'chest_empty_open_anim_f2', w: 32, h: 32 },
+  chest_mimic: { src: 'chest_mimic_open_anim_f0', w: 32, h: 32 },
+  win_chest_closed: { src: 'chest_full_open_anim_f0', w: 64, h: 64 },
+  win_chest_open: { src: 'chest_empty_open_anim_f2', w: 64, h: 64 },
+  stairs: { src: 'floor_ladder', w: 32, h: 32 },
+  boss: { src: 'big_demon_idle_anim_f0', w: 64, h: 72 },
+  // task-cell monster stand-ins (the real boss art comes with cell-task-illustrations)
+  mob_goblin: { src: 'goblin_idle_anim_f0', w: 32, h: 32 },
+  mob_imp: { src: 'imp_idle_anim_f0', w: 32, h: 32 },
+  mob_skeleton: { src: 'skelet_idle_anim_f0', w: 32, h: 32 },
+  mob_swampy: { src: 'swampy_anim_f0', w: 32, h: 32 },
+  mob_muddy: { src: 'muddy_anim_f0', w: 32, h: 32 },
+  mob_ice: { src: 'ice_zombie_anim_f0', w: 32, h: 32 },
+  mob_wogol: { src: 'wogol_idle_anim_f0', w: 32, h: 46 },
+  mob_chort: { src: 'chort_idle_anim_f0', w: 32, h: 46 },
+  mob_shaman: { src: 'orc_shaman_idle_anim_f0', w: 32, h: 46 },
+  mob_orc: { src: 'masked_orc_idle_anim_f0', w: 32, h: 46 },
+  mob_necro: { src: 'necromancer_anim_f0', w: 32, h: 46 },
+  mob_slug: { src: 'slug_anim_f0', w: 32, h: 46 },
+  // team character stand-ins (the roster comes with team-tokens-pixellab)
+  hero_knight: { src: 'knight_m_idle_anim_f0', w: 32, h: 56 },
+  hero_elf: { src: 'elf_m_idle_anim_f0', w: 32, h: 56 },
+  hero_wizard: { src: 'wizzard_m_idle_anim_f0', w: 32, h: 56 },
+  hero_dwarf: { src: 'dwarf_m_idle_anim_f0', w: 32, h: 56 },
+};
+
+export const FLOORS = ['floor_1', 'floor_1', 'floor_1', 'floor_1', 'floor_2', 'floor_3', 'floor_4', 'floor_5', 'floor_6'] as const;
+const MOBS = Object.keys(STANDIN).filter((k) => k.startsWith('mob_'));
+const HEROES = Object.keys(STANDIN).filter((k) => k.startsWith('hero_'));
+
+let source: TextureSource | null = null;
+const rects = new Map<string, Rectangle>();
+const cache = new Map<string, Texture>();
+let loading: Promise<void> | null = null;
+
+export function loadArt(): Promise<void> {
+  loading ??= (async () => {
+    const [tex, list] = await Promise.all([
+      Assets.load<Texture>(SHEET_URL),
+      fetch(LIST_URL).then((r) => r.text()),
+      Assets.load({ src: FONT_URL, data: { family: 'Tiny5' } }),
+    ]);
+    tex.source.scaleMode = 'nearest';
+    source = tex.source;
+    for (const line of list.split('\n')) {
+      const [name, x, y, w, h] = line.trim().split(/\s+/);
+      if (name && x && y && w && h) rects.set(name, new Rectangle(Number(x), Number(y), Number(w), Number(h)));
+    }
+    installFonts();
+  })();
+  return loading;
+}
+
+function installFonts() {
+  const base = { fontFamily: 'Tiny5', fontSize: FONT_SIZE, stroke: { color: '#000000', width: 2 } };
+  const opts = { resolution: 1, padding: 2, chars: [[' ', '~']] as string[][], textureStyle: { scaleMode: 'nearest' as const } };
+  BitmapFont.install({ name: FONT.label, style: { ...base, fill: '#ffff00' }, ...opts });
+  BitmapFont.install({ name: FONT.title, style: { ...base, fill: '#ff981f' }, ...opts });
+  BitmapFont.install({ name: FONT.plain, style: { ...base, fill: '#ffffff' }, ...opts });
+  BitmapFont.install({ name: FONT.dim, style: { ...base, fill: '#9a8f7a' }, ...opts });
+}
+
+function standin(name: string): StandIn {
+  return STANDIN[name] ?? STANDIN.floor_1!;
+}
+
+/** Texture for a tile name, optionally cropped to a smaller native size (for partial wall tiles). */
+export function tex(name: string, w?: number, h?: number): Texture {
+  if (!source) throw new Error('art not loaded');
+  const si = standin(name);
+  const key = `${name}:${w ?? si.w}:${h ?? si.h}`;
+  let t = cache.get(key);
+  if (!t) {
+    const r = rects.get(si.src) ?? rects.get('floor_1')!;
+    const sx = si.w / r.width;
+    const sy = si.h / r.height;
+    const frame = new Rectangle(r.x, r.y, Math.max(1, Math.round((w ?? si.w) / sx)), Math.max(1, Math.round((h ?? si.h) / sy)));
+    t = new Texture({ source, frame });
+    cache.set(key, t);
+  }
+  return t;
+}
+
+/** A sprite sized to the tile's native size (w×h), optionally cropped. */
+export function sprite(name: string, w?: number, h?: number): Sprite {
+  const si = standin(name);
+  const s = new Sprite(tex(name, w, h));
+  s.width = w ?? si.w;
+  s.height = h ?? si.h;
+  return s;
+}
+
+/** Deterministic pick so a cell always shows the same variant. */
+export function pick<Tn extends readonly string[]>(variants: Tn, seed: string): Tn[number] {
+  let h = 0;
+  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return variants[h % variants.length]!;
+}
+
+export const mobFor = (seed: string): string => pick(MOBS, seed);
+export const heroFor = (seed: string): string => pick(HEROES, seed);

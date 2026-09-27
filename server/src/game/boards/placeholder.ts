@@ -2,7 +2,7 @@ import { simpleTask as t, type DropTask } from '@runecrawl/shared';
 import { gridBoard } from './grid.js';
 
 /**
- * Placeholder board: three 7×7 grid labyrinths, raid-gated. Real content is brainstormed later.
+ * Placeholder board: three 7×7 grid labyrinths, raid-gated in the order ToA → CoX → ToB (themes toa/cox/tob). Real content is brainstormed later.
  * Item names are exact in-game names from https://oldschool.runescape.wiki/ (what Dink reports).
  */
 const anyOf = (title: string, items: string[], count = 1): DropTask => ({ title, options: [[{ items, count }]] });
@@ -14,7 +14,8 @@ const toaUniques = ["Osmumten's fang", 'Lightbearer', "Elidinis' ward", 'Masori 
 export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon', [
   {
     id: 'sewers',
-    name: 'The Sewers',
+    name: 'The Sunken Tombs',
+    theme: 'toa',
     cols: 7,
     rows: 7,
     seed: 1101,
@@ -28,14 +29,16 @@ export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon
       t('Moss giants: 3 Big bones', 'Big bones', 3),
       t('Skeletons: 5 Bones', 'Bones', 5),
       t('Ghouls: 4 Bones', 'Bones', 4),
+      { title: 'Fang + Lightbearer, or a Shadow', options: [[{ items: ["Osmumten's fang"], count: 1 }, { items: ['Lightbearer'], count: 1 }], [{ items: ["Tumeken's shadow (uncharged)"], count: 1 }]] },
     ],
     chests: [['key:bronze'], ['shield'], ['dash']],
     doorKeys: ['key:bronze'],
-    boss: { name: 'Chambers of Xeric', task: anyOf('Chambers of Xeric: any unique', coxUniques) },
+    boss: { name: 'Tombs of Amascut', task: anyOf('Tombs of Amascut: any unique', toaUniques) },
   },
   {
     id: 'catacombs',
-    name: 'The Catacombs',
+    name: 'The Mossy Chambers',
+    theme: 'cox',
     cols: 7,
     rows: 7,
     seed: 2202,
@@ -54,11 +57,12 @@ export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon
     ],
     chests: [['key:iron', 'dash'], ['clairvoyance'], ['shield']],
     doorKeys: ['key:iron'],
-    boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: any unique', tobUniques) },
+    boss: { name: 'Chambers of Xeric', task: anyOf('Chambers of Xeric: any unique', coxUniques) },
   },
   {
     id: 'volcano',
-    name: 'The Volcano',
+    name: 'The Blood Crypts',
+    theme: 'tob',
     cols: 7,
     rows: 7,
     seed: 3303,
@@ -68,10 +72,10 @@ export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon
       t('King Black Dragon: Kbd heads', 'Kbd heads'),
       t('Fire giants: Rune scimitar', 'Rune scimitar'),
       t('TzHaar: 500 Tokkul', 'Tokkul', 500),
-      { title: 'Fang + Lightbearer, or a Shadow', options: [[{ items: ["Osmumten's fang"], count: 1 }, { items: ['Lightbearer'], count: 1 }], [{ items: ["Tumeken's shadow (uncharged)"], count: 1 }]] },
+      t('Vampyre juvinates: Vampyre dust', 'Vampyre dust'),
     ],
     chests: [['skip'], ['steal'], ['key:steel']],
     doorKeys: ['key:steel'],
-    boss: { name: 'Tombs of Amascut', task: anyOf('Tombs of Amascut: any unique', toaUniques) },
+    boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: any unique', tobUniques) },
   },
 ]);

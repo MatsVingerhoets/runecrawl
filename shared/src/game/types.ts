@@ -56,11 +56,15 @@ export interface Edge {
   oneWay?: boolean;
 }
 
+/** Visual theme of a labyrinth: the raid that gates it (sandstone / mossy stone / vampyre gothic). */
+export type LabyrinthTheme = 'toa' | 'cox' | 'tob';
+
 export interface Labyrinth {
   id: LabyrinthId;
   name: string;
   entry: RoomId;
   boss: RoomId;
+  theme?: LabyrinthTheme;
   /** Grid labyrinths: cells fill x∈[0,cols), y∈[0,rows); the boss room sits outside (x = cols). */
   grid?: { cols: number; rows: number };
 }
