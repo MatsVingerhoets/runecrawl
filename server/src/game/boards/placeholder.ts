@@ -3,7 +3,7 @@ import type { Board, DropTask, Room } from '@runecrawl/shared';
 /**
  * Placeholder board: three small labyrinths so the engine, fog and UI have something real to chew on.
  * Real content is brainstormed later; keep the SHAPE interesting (dead-end chests, locked shortcuts, a trapdoor).
- * Item names must be the exact in-game names Dink reports (giant rats drop 'Bones', not 'Giant rat bones').
+ * Item names are the exact in-game names from https://oldschool.runescape.wiki/ (what Dink reports); all verified 2026-09-27.
  * Lives on the server on purpose: chest contents are hidden information.
  */
 const task = (title: string, item: string, count = 1): DropTask => ({ title, requires: [{ item, count }] });
@@ -21,7 +21,7 @@ const rows: R[] = [
   ['sB', 'sewers', 'boss', 'Moss giant', 4, 1, { task: task('Moss giants: 3 Big bones', 'Big bones', 3) }],
   // Labyrinth 2: The Catacombs
   ['c0', 'catacombs', 'task', 'Bone stairs', 5, 1, { task: task('Skeletons: 5 Bones', 'Bones', 5) }],
-  ['c1', 'catacombs', 'task', 'Ossuary', 6, 0, { task: task('Zombies: Iron dagger', 'Iron dagger') }],
+  ['c1', 'catacombs', 'task', 'Ossuary', 6, 0, { task: task('Zombies: 10 Fishing bait', 'Fishing bait', 10) }],
   ['c2', 'catacombs', 'task', 'Ghoul pit', 6, 2, { task: task('Ghouls: 4 Bones', 'Bones', 4) }],
   ['c3', 'catacombs', 'chest', 'Sealed niche', 7, 0, { chest: { contents: ['key:iron', 'dash'] } }],
   ['c4', 'catacombs', 'task', 'Ankou crypt', 7, 2, { task: task('Ankou: Left skull half', 'Left skull half') }],
@@ -33,7 +33,7 @@ const rows: R[] = [
   ['v2', 'volcano', 'task', 'Obsidian cave', 11, 2, { task: task('TzHaar: 500 Tokkul', 'Tokkul', 500) }],
   ['v3', 'volcano', 'chest', 'Cooled chamber', 12, 3, { chest: { contents: ['skip'] } }],
   ['v4', 'volcano', 'task', 'Dragon roost', 12, 1, { task: task('Green dragons: 2 Dragon bones', 'Dragon bones', 2) }],
-  ['vB', 'volcano', 'boss', 'Elder dragon', 13, 1, { task: task('Elder dragon: Draconic visage', 'Draconic visage') }],
+  ['vB', 'volcano', 'boss', 'King Black Dragon', 13, 1, { task: task('King Black Dragon: Kbd heads', 'Kbd heads') }],
 ];
 
 const rooms: Room[] = rows.map(([id, labyrinth, kind, name, x, y, extra]) => ({ id, labyrinth, kind, name, x, y, ...extra }));
