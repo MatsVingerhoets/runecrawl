@@ -12,6 +12,7 @@
 - **Themed login:** Keycloakify
 - **Tests:** Vitest (unit + API), Playwright (end-to-end); run in **GitHub Actions** (`.github/workflows/ci.yml`)
 - **Art:** CC0 pixel-art dungeon tileset + OSRS wiki item/boss images + code-drawn effects (fog, glows, tokens)
+- **Game data:** the Old School RuneScape Wiki (https://oldschool.runescape.wiki/) is the only source for monster names, drop tables and exact item names. Never guess a drop: open the monster page, copy the item name exactly as written (that is what Dink reports).
 
 ## Conventions
 - **Server-authoritative:** the client only sends intents ("move north", "use key"). The server validates everything and never sends hidden rooms, chest contents or other secrets to the client.
