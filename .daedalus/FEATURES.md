@@ -35,6 +35,8 @@
 | 21 | Agility shortcuts | planned | Harder tile that skips part of the map |
 | 22 | Secret "???" tiles | planned | Mentioned in rules as "secrets exist", never explained |
 | 23 | Rulebook page | planned | Explains every tile type and item openly (locations/contents stay hidden) |
+| 26 | Clairvoyance item | planned | Click a map spot: rooms in the 3x3 cells around it are permanently revealed (not visited) for that team |
+| 27 | Steal item | planned | Take one random item from a chosen team; consumed even if they hold nothing; counts as sabotage |
 
 ## Later
 

@@ -18,7 +18,7 @@ Next ticket: `drop-tasks-dink` (webhook → `applyDrop` → WS nudge) — makes 
 - Nothing half-done.
 
 ## Next steps
-1. After the owner re-logs in: `npm run seed:dev -w server`, then `daedalus-browse` cannot log in (httpOnly cookie) — ask the owner to check the text board.
+1. Owner re-logged in 2026-09-27, seed ran (team created) — owner to confirm the text board shows.
 2. `drop-tasks-dink`: webhook with secret, RSN → team, `applyDrop`, WS update.
 
 ## Open questions / blockers
