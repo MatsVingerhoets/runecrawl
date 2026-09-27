@@ -4,7 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-Next: `manual-upload-approval` (screenshot fallback + admin review), then `discord-bot` (needs DISCORD_* env vars), `keycloakify-login-theme`. Then Step 1 is complete → Step 2 gimmicks.
+Doing: `grid-board-rework` — the owner rejected the room-and-corridor look; target = three linked 7x7 grid labyrinths (see ticket + reference image described in DECISIONS).
 
 ## Done recently
 - `live-board-pixi` done: PixiJS board with Kenney CC0 tileset, fog (unknown rooms absent, adjacent dimmed with ?), corridors, doors with key labels, one-way arrows, chest/boss/start icons, team tokens, click-to-move, pan/zoom/pinch; dev-only `/preview`. Owner to try pinch on a phone.

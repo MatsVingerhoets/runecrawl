@@ -3,6 +3,7 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 - 2026-09-26 — npm cache lives in the gitignored `.npm-cache/` in the repo — `/tmp` is a 256 MB tmpfs and fills up during installs.
 > Format: YYYY-MM-DD — decision — why.
+- 2026-09-27 — **Board layout = linked N×N grids** (7×7), not free-form rooms and corridors: the owner showed a reference board (three 5×5 dungeon grids side by side, walls/doorways between task cells, boss room attached to each grid gated by raid uniques, start top-left, portals/keys/powerups as extras). The room+edge engine model stays underneath (a cell is a room, an open side is an edge); walls are just missing edges. Art must be original tiles, not the reference's.
 - 2026-09-27 — Tileset: **Kenney "Tiny Dungeon" (CC0)**, 16px tiles scaled ×3, committed under `client/public/tiles/` with its licence. Rooms are 3×3 tile blocks on the board's grid coordinates, corridors are drawn lines; a pixel artist can replace the sheet without touching the renderer (indices live in `tiles.ts`).
 - 2026-09-27 — Other teams' tokens are drawn only in rooms the viewing team knows; the text panel still lists every team with rooms-visited, so the "shared board" promise holds without leaking room coordinates.
 - 2026-09-27 — The Pixi scene is rebuilt from scratch on every view change (no diffing) — boards have ~20 rooms, and correctness of fog beats render micro-optimisation. Dev-only `/preview` route renders a fixture view so the board can be screenshot-tested without a Keycloak session.
