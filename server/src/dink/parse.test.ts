@@ -10,7 +10,7 @@ describe('parseDinkPayload', () => {
     expect(r.loot.playerName).toBe('TheMatss');
     expect(r.loot.source).toBe('Giant rat');
     expect(r.loot.items).toEqual([
-      { name: 'Giant rat bones', quantity: 1, id: 2860 },
+      { name: 'Bones', quantity: 1, id: 526 },
       { name: 'Coins', quantity: 12, id: 995 },
     ]);
   });
