@@ -176,3 +176,12 @@ export const uploads = pgTable('uploads', {
   sizeBytes: integer('size_bytes').notNull(),
   createdAt: createdAt(),
 });
+
+/** Audit trail of everything an admin changes (who, what, details). */
+export const adminLog = pgTable('admin_log', {
+  id: id(),
+  adminUserId: uuid('admin_user_id').references(() => users.id, { onDelete: 'set null' }),
+  action: text('action').notNull(),
+  details: jsonb('details').$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: createdAt(),
+});

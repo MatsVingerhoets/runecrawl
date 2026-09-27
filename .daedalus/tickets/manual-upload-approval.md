@@ -14,3 +14,4 @@ Acceptance criteria:
 - [ ] Pending until an admin approves; the team cannot move on before approval
 - [ ] Admin sees the image next to that day's password; approve / reject
 - [ ] Image metadata shown when present, never trusted
+- [ ] Review/approve/reject uploads from the admin panel (moved here from admin-panel)

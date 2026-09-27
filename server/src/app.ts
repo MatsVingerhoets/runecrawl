@@ -4,6 +4,7 @@ import { authPlugin } from './auth/plugin.js';
 import type { AuthProvider } from './auth/provider.js';
 import type { DbHandle } from './db/index.js';
 import fastifyMultipart from '@fastify/multipart';
+import { adminRoutes } from './admin/routes.js';
 import { dinkRoutes } from './dink/routes.js';
 import { gameRoutes } from './game/routes.js';
 import { wsPlugin } from './ws.js';
@@ -32,6 +33,7 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
     await app.register(gameRoutes, { db: db.db });
     await app.register(fastifyMultipart, { limits: { fileSize: 8 * 1024 * 1024, files: 1 } });
     await app.register(dinkRoutes, { db: db.db });
+    await app.register(adminRoutes, { db: db.db });
   }
 
   app.addHook('onClose', async () => {

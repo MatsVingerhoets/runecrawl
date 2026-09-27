@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { APP_NAME, type Me, type MeResponse } from '@runecrawl/shared';
+import { AdminPage } from './admin/AdminPage';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
 
@@ -43,6 +44,11 @@ export function App() {
     [act],
   );
   if (window.location.pathname === '/not-invited') return <NotInvited />;
+  if (window.location.pathname === '/admin') {
+    if (auth.kind === 'loading') return <main className="splash">…</main>;
+    if (auth.kind !== 'user' || !auth.me.isAdmin) return <main className="splash"><p>Admins only.</p><a className="button" href="/">Back</a></main>;
+    return <AdminPage />;
+  }
 
   return (
     <main className="splash">
@@ -60,6 +66,13 @@ export function App() {
             Welcome, <strong>{auth.me.displayName ?? auth.me.username}</strong>
             {auth.me.isAdmin && <span className="badge">admin</span>}
           </p>
+          {auth.me.isAdmin && (
+            <p>
+              <a className="button" href="/admin">
+                Dungeon master panel
+              </a>
+            </p>
+          )}
           <p className="status">RSN: {auth.me.rsn ?? 'not set yet'}</p>
           <details className="dink">
             <summary>Dink setup</summary>

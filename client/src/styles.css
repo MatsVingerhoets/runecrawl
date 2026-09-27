@@ -58,3 +58,16 @@ body { margin: 0; }
 .dink summary { cursor: pointer; color: #e8d9b0; }
 .dink code { display: block; padding: 0.5rem; background: #221c16; color: #e8d9b0; word-break: break-all; user-select: all; }
 .loot { color: #ffb000; }
+.admin { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+.admin h1 { color: #ffb000; text-shadow: 3px 3px 0 #5a2d0c; }
+.admin section { border: 2px solid #5a2d0c; padding: 1rem; margin-bottom: 1rem; }
+.admin h2 { margin-top: 0; color: #ffb000; font-size: 1.1rem; }
+.admin h3 { font-size: 1rem; margin-bottom: 0.3rem; }
+.admin input, .admin select { font: inherit; background: #221c16; color: #e8d9b0; border: 1px solid #5a2d0c; padding: 0.3rem; }
+.admin button { padding: 0.3rem 0.7rem; margin: 0.1rem 0.2rem; }
+.admin button.danger { background: #8b2020; color: #fff; }
+.admin table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.admin th, .admin td { text-align: left; padding: 0.3rem; border-bottom: 1px solid #3a2a1a; }
+.admin .team { border-top: 1px solid #3a2a1a; padding-top: 0.5rem; }
+.admin .msg { color: #ffb000; margin-left: 1rem; }
+.admin a { color: #ffb000; }

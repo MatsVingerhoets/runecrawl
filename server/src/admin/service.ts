@@ -1,0 +1,224 @@
+import { and, desc, eq, inArray, ne } from 'drizzle-orm';
+import { normalizeState, taskComplete, type TeamState } from '@runecrawl/shared';
+import { schema, type Db } from '../db/index.js';
+import { getBoard } from '../game/boards/index.js';
+import { placeholderBoard } from '../game/boards/placeholder.js';
+import { loadState, saveState } from '../game/service.js';
+import { setRsn } from '../users/service.js';
+
+export const MAX_TEAMS = 4;
+export const MAX_TEAM_SIZE = 3;
+
+export class AdminError extends Error {
+  constructor(
+    message: string,
+    public readonly status = 400,
+  ) {
+    super(message);
+  }
+}
+
+export async function logAdmin(db: Db, adminUserId: string, action: string, details: Record<string, unknown> = {}): Promise<void> {
+  await db.insert(schema.adminLog).values({ adminUserId, action, details });
+}
+
+/** The event being prepared or played (at most one that is not finished). */
+export async function currentEvent(db: Db) {
+  return db.query.events.findFirst({ where: ne(schema.events.status, 'finished'), orderBy: desc(schema.events.createdAt) });
+}
+
+export async function overview(db: Db) {
+  const event = await currentEvent(db);
+  const users = await db.select().from(schema.users).orderBy(schema.users.username);
+  const teams = event ? await db.select().from(schema.teams).where(eq(schema.teams.eventId, event.id)).orderBy(schema.teams.createdAt) : [];
+  const members = teams.length ? await db.select().from(schema.teamMembers).where(inArray(schema.teamMembers.teamId, teams.map((t) => t.id))) : [];
+  const passwords = event ? await db.select().from(schema.eventPasswords).where(eq(schema.eventPasswords.eventId, event.id)).orderBy(schema.eventPasswords.day) : [];
+  const drops = event ? await db.select().from(schema.drops).where(eq(schema.drops.eventId, event.id)).orderBy(desc(schema.drops.createdAt)).limit(50) : [];
+  const states = teams.length ? await db.select().from(schema.teamState).where(inArray(schema.teamState.teamId, teams.map((t) => t.id))) : [];
+  const board = event ? getBoard(event.boardId) : placeholderBoard;
+  return {
+    event,
+    users: users.map((u) => ({ id: u.id, username: u.username, displayName: u.displayName, rsn: u.rsn, isAdmin: u.isAdmin, lastLoginAt: u.lastLoginAt })),
+    teams: teams.map((t) => ({
+      ...t,
+      members: members.filter((m) => m.teamId === t.id).map((m) => m.userId),
+      state: states.find((s) => s.teamId === t.id)?.state ?? null,
+    })),
+    passwords: passwords.map((p) => ({ day: p.day, password: p.password })),
+    drops,
+    /** Admins see the whole board: needed to fix positions. Never reuse this shape for players. */
+    board: { id: board.id, rooms: Object.values(board.rooms).map((r) => ({ id: r.id, name: r.name, labyrinth: r.labyrinth, kind: r.kind })) },
+    limits: { maxTeams: MAX_TEAMS, maxTeamSize: MAX_TEAM_SIZE },
+  };
+}
+
+export async function updateUserRsn(db: Db, userId: string, rsn: string | null): Promise<void> {
+  const user = await db.query.users.findFirst({ where: eq(schema.users.id, userId) });
+  if (!user) throw new AdminError('unknown user', 404);
+  const clean = rsn?.trim() || null;
+  if (clean && clean.length > 12) throw new AdminError('RSN is at most 12 characters');
+  try {
+    await setRsn(db, userId, clean);
+  } catch (err) {
+    throw new AdminError((err as Error).message, 409);
+  }
+}
+
+export async function createEvent(db: Db, input: { name?: string; boardId?: string }) {
+  if (await currentEvent(db)) throw new AdminError('an event is already being prepared or played', 409);
+  const name = input.name?.trim();
+  if (!name) throw new AdminError('name is required');
+  const boardId = input.boardId ?? placeholderBoard.id;
+  getBoard(boardId); // throws on unknown board
+  const [event] = await db.insert(schema.events).values({ name, boardId, status: 'draft' }).returning();
+  return event!;
+}
+
+export async function updateEvent(db: Db, eventId: string, patch: { name?: string; startsAt?: string | null; endsAt?: string | null; status?: 'running' | 'finished' }) {
+  const event = await db.query.events.findFirst({ where: eq(schema.events.id, eventId) });
+  if (!event) throw new AdminError('unknown event', 404);
+  const set: Partial<typeof schema.events.$inferInsert> = {};
+  if (patch.name !== undefined) {
+    if (!patch.name.trim()) throw new AdminError('name is required');
+    set.name = patch.name.trim();
+  }
+  const date = (v: string | null | undefined) => (v ? new Date(v) : null);
+  if (patch.startsAt !== undefined) set.startsAt = date(patch.startsAt);
+  if (patch.endsAt !== undefined) set.endsAt = date(patch.endsAt);
+  if (patch.status !== undefined) {
+    if (patch.status === 'running') {
+      if (event.status !== 'draft') throw new AdminError('only a draft event can be started', 409);
+      const teams = await db.select().from(schema.teams).where(eq(schema.teams.eventId, eventId));
+      if (teams.length === 0) throw new AdminError('add at least one team before starting', 409);
+      set.status = 'running';
+      if (!event.startsAt && patch.startsAt === undefined) set.startsAt = new Date();
+    } else if (patch.status === 'finished') {
+      if (event.status !== 'running') throw new AdminError('only a running event can be finished', 409);
+      set.status = 'finished';
+      if (!event.endsAt && patch.endsAt === undefined) set.endsAt = new Date();
+    }
+  }
+  const [updated] = await db.update(schema.events).set(set).where(eq(schema.events.id, eventId)).returning();
+  return updated!;
+}
+
+export async function setPassword(db: Db, eventId: string, day: string, password: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new AdminError('day must be YYYY-MM-DD');
+  if (!password.trim()) throw new AdminError('password is required');
+  await db
+    .insert(schema.eventPasswords)
+    .values({ eventId, day, password: password.trim() })
+    .onConflictDoUpdate({ target: [schema.eventPasswords.eventId, schema.eventPasswords.day], set: { password: password.trim() } });
+}
+
+export async function createTeam(db: Db, eventId: string, input: { name?: string; color?: string }) {
+  const event = await db.query.events.findFirst({ where: eq(schema.events.id, eventId) });
+  if (!event) throw new AdminError('unknown event', 404);
+  const name = input.name?.trim();
+  if (!name) throw new AdminError('name is required');
+  const color = input.color && /^#[0-9a-f]{6}$/i.test(input.color) ? input.color : '#888888';
+  const existing = await db.select().from(schema.teams).where(eq(schema.teams.eventId, eventId));
+  if (existing.length >= MAX_TEAMS) throw new AdminError(`at most ${MAX_TEAMS} teams`, 409);
+  if (existing.some((t) => t.name.toLowerCase() === name.toLowerCase())) throw new AdminError('team name already used', 409);
+  const [team] = await db.insert(schema.teams).values({ eventId, name, color }).returning();
+  return team!;
+}
+
+export async function deleteTeam(db: Db, teamId: string) {
+  const team = await db.query.teams.findFirst({ where: eq(schema.teams.id, teamId) });
+  if (!team) throw new AdminError('unknown team', 404);
+  const event = (await db.query.events.findFirst({ where: eq(schema.events.id, team.eventId) }))!;
+  if (event.status !== 'draft') throw new AdminError('teams can only be removed before the event starts', 409);
+  await db.delete(schema.teams).where(eq(schema.teams.id, teamId));
+}
+
+export async function addMember(db: Db, teamId: string, userId: string) {
+  const team = await db.query.teams.findFirst({ where: eq(schema.teams.id, teamId) });
+  if (!team) throw new AdminError('unknown team', 404);
+  if (!(await db.query.users.findFirst({ where: eq(schema.users.id, userId) }))) throw new AdminError('unknown user', 404);
+  const teams = await db.select({ id: schema.teams.id }).from(schema.teams).where(eq(schema.teams.eventId, team.eventId));
+  const memberships = await db
+    .select()
+    .from(schema.teamMembers)
+    .where(inArray(schema.teamMembers.teamId, teams.map((t) => t.id)));
+  if (memberships.some((m) => m.userId === userId)) throw new AdminError('user is already on a team in this event', 409);
+  if (memberships.filter((m) => m.teamId === teamId).length >= MAX_TEAM_SIZE) throw new AdminError(`a team has at most ${MAX_TEAM_SIZE} players`, 409);
+  await db.insert(schema.teamMembers).values({ teamId, userId });
+}
+
+export async function removeMember(db: Db, teamId: string, userId: string) {
+  await db.delete(schema.teamMembers).where(and(eq(schema.teamMembers.teamId, teamId), eq(schema.teamMembers.userId, userId)));
+}
+
+/** Marks a drop undone and recomputes the team's progress if it concerns the room they are in. */
+export async function undoDrop(db: Db, dropId: string) {
+  const drop = await db.query.drops.findFirst({ where: eq(schema.drops.id, dropId) });
+  if (!drop) throw new AdminError('unknown drop', 404);
+  if (drop.status !== 'counted') throw new AdminError(`drop is ${drop.status}`, 409);
+  await db.update(schema.drops).set({ status: 'undone', resolvedAt: new Date() }).where(eq(schema.drops.id, dropId));
+
+  const event = (await db.query.events.findFirst({ where: eq(schema.events.id, drop.eventId) }))!;
+  const team = (await db.query.teams.findFirst({ where: eq(schema.teams.id, drop.teamId) }))!;
+  const board = getBoard(event.boardId);
+  const state = await loadState(db, { event, team, board });
+  if (state.currentRoom !== drop.tileId) return { recomputed: false, state };
+
+  const counted = await db
+    .select()
+    .from(schema.drops)
+    .where(and(eq(schema.drops.teamId, team.id), eq(schema.drops.tileId, drop.tileId), eq(schema.drops.status, 'counted')));
+  const progress: Record<string, number> = {};
+  for (const d of counted) {
+    const k = d.itemName.trim().toLowerCase();
+    progress[k] = (progress[k] ?? 0) + d.quantity;
+  }
+  const room = board.rooms[drop.tileId]!;
+  const done = room.task ? taskComplete(room.task, progress) : true;
+  const next: TeamState = {
+    ...state,
+    progress,
+    currentRoomDone: done,
+    completed: done ? state.completed : state.completed.filter((r) => r !== room.id),
+    finished: done ? state.finished : false,
+  };
+  await saveState(db, team.id, next);
+  return { recomputed: true, state: next };
+}
+
+/** Admin override of a team's position/state. Everything is validated against the board. */
+export async function fixTeamState(db: Db, teamId: string, patch: { currentRoom?: string; currentRoomDone?: boolean; inventory?: Record<string, number> }) {
+  const team = await db.query.teams.findFirst({ where: eq(schema.teams.id, teamId) });
+  if (!team) throw new AdminError('unknown team', 404);
+  const event = (await db.query.events.findFirst({ where: eq(schema.events.id, team.eventId) }))!;
+  const board = getBoard(event.boardId);
+  const state = await loadState(db, { event, team, board });
+  let next: TeamState = { ...state };
+  if (patch.currentRoom !== undefined) {
+    const room = board.rooms[patch.currentRoom];
+    if (!room) throw new AdminError('unknown room');
+    next = {
+      ...next,
+      currentRoom: room.id,
+      visited: next.visited.includes(room.id) ? next.visited : [...next.visited, room.id],
+      progress: {},
+      currentRoomDone: !room.task || next.completed.includes(room.id),
+    };
+  }
+  if (patch.currentRoomDone !== undefined) {
+    next.currentRoomDone = patch.currentRoomDone;
+    const room = board.rooms[next.currentRoom]!;
+    if (patch.currentRoomDone && room.task && !next.completed.includes(room.id)) next.completed = [...next.completed, room.id];
+    if (!patch.currentRoomDone) next.completed = next.completed.filter((r) => r !== room.id);
+  }
+  if (patch.inventory !== undefined) {
+    const inv: Record<string, number> = {};
+    for (const [item, n] of Object.entries(patch.inventory)) {
+      if (typeof n !== 'number' || n < 0 || !Number.isInteger(n)) throw new AdminError(`bad quantity for ${item}`);
+      if (n > 0) inv[item.trim()] = n;
+    }
+    next.inventory = inv;
+  }
+  next = normalizeState(board, next);
+  await saveState(db, teamId, next);
+  return next;
+}
