@@ -73,6 +73,13 @@ export function crop(img, x, y, w, h) {
   return out;
 }
 
+/** Nearest-neighbour upscale by an integer factor. */
+export function upscale(img, k) {
+  const out = blank(img.width * k, img.height * k);
+  for (let y = 0; y < out.height; y++) for (let x = 0; x < out.width; x++) px(img, Math.floor(x / k), Math.floor(y / k)).copy(out.data, (y * out.width + x) * 4);
+  return out;
+}
+
 /** Rotate 90° clockwise. */
 export function rotate90(img) {
   const out = blank(img.height, img.width);
@@ -143,10 +150,11 @@ export function buildAtlas(opts) {
     const path = join(opts.genDir, file);
     if (!existsSync(path)) return null;
     const raw = readPng(path);
-    const { img, factor, uniform } = toNative(raw, entry.w, entry.h);
+    const scale = entry.scale ?? 1; // authored at a smaller size, shown chunkier
+    const { img, factor, uniform } = toNative(raw, entry.w / scale, entry.h / scale);
     if (factor > 1) log(`${file}: downsampled ${factor}× (${Math.round(uniform * 100)}% clean blocks)`);
     if (uniform < 0.98) warnings.push(`${file}: only ${Math.round(uniform * 100)}% of ${factor}×${factor} blocks are uniform — was it resampled/smoothed? re-export at native size`);
-    return img;
+    return scale > 1 ? upscale(img, scale) : img;
   };
 
   const emit = (entryName, img, entry, theme) => {
@@ -181,7 +189,8 @@ export function buildAtlas(opts) {
     if (entry.themed) {
       for (const [theme, spec] of themes) {
         const custom = load(join(theme, entry.file), entry);
-        emit(entry.name, custom ?? colorize(img, spec.ramp), entry, theme);
+        const ramp = entry.ramp === 'floor' ? (spec.floorRamp ?? spec.ramp) : spec.ramp;
+        emit(entry.name, custom ?? colorize(img, ramp), entry, theme);
       }
     }
   }

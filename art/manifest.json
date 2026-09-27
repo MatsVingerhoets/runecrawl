@@ -1,5 +1,5 @@
 {
-  "$comment": "Tile vocabulary of the board (see art/PROMPTS.md). Generated PNGs go in art/gen/<file> (or art/gen/<theme>/<file> for a hand-made theme variant); `npm run art:build` validates, downsamples upscaled exports, recolours themed entries per theme and packs client/public/tiles/runecrawl-32.{png,json}.",
+  "$comment": "Tile vocabulary of the board (see art/PROMPTS.md). Generated PNGs go in art/gen/<file> (or art/gen/<theme>/<file> for a hand-made theme variant); `npm run art:build` validates, downsamples upscaled exports, recolours themed entries per theme and packs client/public/tiles/runecrawl-32.{png,json}. Entry options: themed (recolour per theme), ramp:'floor' (use the theme's darker floorRamp), split/as (cut a texture into named tiles), scale (file is authored at w/scale \u00d7 h/scale and upscaled nearest, for chunkier pixels), fallbackRotate, optional.",
   "tile": 32,
   "themes": {
     "toa": {
@@ -10,6 +10,13 @@
         "#9a7a48",
         "#c9a86e",
         "#e8d3a2"
+      ],
+      "floorRamp": [
+        "#160e06",
+        "#33230f",
+        "#4f3819",
+        "#6a4d24",
+        "#7e5e2f"
       ]
     },
     "cox": {
@@ -20,6 +27,13 @@
         "#4a574c",
         "#75827a",
         "#a0aa9c"
+      ],
+      "floorRamp": [
+        "#080c09",
+        "#171f19",
+        "#272f28",
+        "#363f36",
+        "#454f44"
       ]
     },
     "tob": {
@@ -30,6 +44,13 @@
         "#5f3140",
         "#8a5062",
         "#b07a8a"
+      ],
+      "floorRamp": [
+        "#0c0507",
+        "#1f0e15",
+        "#301820",
+        "#40222c",
+        "#4e2c37"
       ]
     }
   },
@@ -47,7 +68,8 @@
         "floor_2",
         "floor_3",
         "floor_4"
-      ]
+      ],
+      "ramp": "floor"
     },
     {
       "name": "floor_b",
@@ -63,7 +85,8 @@
         "floor_7",
         "floor_8"
       ],
-      "optional": true
+      "optional": true,
+      "ramp": "floor"
     },
     {
       "name": "wall_h",
@@ -81,6 +104,15 @@
       "themed": true,
       "tile": "y",
       "fallbackRotate": "wall_h"
+    },
+    {
+      "name": "wall_face",
+      "file": "wall_face.png",
+      "w": 64,
+      "h": 24,
+      "themed": true,
+      "tile": "x",
+      "optional": true
     },
     {
       "name": "arch_h",

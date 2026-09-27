@@ -12,8 +12,10 @@ import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, load
  */
 const CW = 5 * TILE; // 160 cell width
 const CH = 4 * TILE; // 128 cell height
-const WALL = TILE; // wall band, centred on cell borders
-const DOOR = 48; // doorway opening
+const WALL = TILE; // wall cap band, centred on cell borders
+const FACE = 24; // wall face hanging below every horizontal cap (3/4 perspective)
+const DOOR = 48; // doorway opening in a horizontal wall
+const DOOR_V = 64; // doorway opening in a vertical wall (the end face of the wall above takes FACE of it)
 const PAD = 48; // plate padding around the grid
 const TITLE_H = 48; // title band on top of the plate
 const CORRIDOR = 48; // grid → boss alcove
@@ -21,7 +23,7 @@ const ALCOVE_W = CW;
 const PLATE_GAP = 32;
 const WIN_W = 220;
 const LABEL_Y = CH - WALL / 2 - 4; // label baseline (just above the bottom wall band)
-const FEET_Y = CH - WALL / 2 - 2 * FONT_SIZE - 10; // where cell art stands
+const FEET_Y = CH - WALL / 2 - 2 * FONT_SIZE - 6; // where cell art stands (tall sprites overlap the back wall's face)
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -144,6 +146,57 @@ function wallStrip(x: number, y: number, length: number, horizontal: boolean, ti
   return c;
 }
 
+/**
+ * The face of a horizontal wall: a brick band hanging FACE px below the cap, plus a shadow
+ * gradient on the floor beneath it. Uses the generated `wall_face` tile when present.
+ */
+function wallFace(x: number, y: number, length: number, th: (typeof THEMES)[LabyrinthTheme], theme: LabyrinthTheme): Container {
+  const c = new Container();
+  const top = y + WALL / 2;
+  if (hasArt('wall_face', theme)) {
+    const period = size('wall_face', theme).w;
+    let pos = 0;
+    while (pos < length) {
+      const off = (((x + pos) % period) + period) % period;
+      const len = Math.min(period - off, length - pos);
+      const s = sprite('wall_face', len, FACE, theme, off, 0);
+      if (!isThemed('wall_face', theme)) s.tint = th.wall;
+      s.position.set(x + pos, top);
+      c.addChild(s);
+      pos += len;
+    }
+  } else {
+    const g = new Graphics();
+    const base = darken(th.wall, 0.62);
+    g.rect(x, top, length, FACE).fill({ color: base });
+    const mortar = darken(th.wall, 0.38);
+    for (let row = 0; row < 3; row++) {
+      const ry = top + row * 8;
+      g.rect(x, ry + 7, length, 1).fill({ color: mortar });
+      const stagger = row % 2 ? 16 : 0;
+      for (let bx = ((stagger - (((x % 32) + 32) % 32)) % 32) - 32; bx < length; bx += 32) {
+        const jx = x + bx;
+        if (jx > x && jx < x + length) g.rect(jx, ry, 1, 7).fill({ color: mortar });
+      }
+      g.rect(x, ry, length, 1).fill({ color: darken(th.wall, 0.72) });
+    }
+    g.rect(x, top + FACE - 3, length, 3).fill({ color: darken(th.wall, 0.22) });
+    c.addChild(g);
+  }
+  // shadow on the floor below the face
+  const sh = new Graphics();
+  [0.32, 0.2, 0.1].forEach((alpha, i) => sh.rect(x, top + FACE + i * 4, length, 4).fill({ color: 0x000000, alpha }));
+  c.addChild(sh);
+  return c;
+}
+
+/** Drop shadow under a prop or character standing at (0,0). */
+function dropShadow(rx = 14, ry = 5): Graphics {
+  const g = new Graphics();
+  g.ellipse(0, 0, rx, ry).fill({ color: 0x000000, alpha: 0.4 });
+  return g;
+}
+
 /** Floor tiles covering a rect (tile-aligned to the rect origin). */
 function floorFill(r: Rect, seed: string, tint: number, theme: LabyrinthTheme, dim = 1): Container {
   const c = new Container();
@@ -163,20 +216,40 @@ function floorFill(r: Rect, seed: string, tint: number, theme: LabyrinthTheme, d
   return c;
 }
 
-/** Arched opening over a wall band: the generated tile when present, else code-drawn. */
-function arch(cx: number, cy: number, horizontal: boolean, frame: number, theme: LabyrinthTheme): Container {
-  const name = horizontal ? 'arch_h' : 'arch_v';
-  if (hasArt(name, theme)) {
-    const s = sprite(name, undefined, undefined, theme);
-    s.anchor.set(0.5);
-    s.position.set(cx, cy);
-    return s;
+/**
+ * Doorway. Horizontal wall: a dark arch cut through cap and face (the generated `arch_h` tile
+ * when present). Vertical wall: the wall above the gap ends with a small face, then the opening.
+ */
+function arch(cx: number, cy: number, horizontal: boolean, th: (typeof THEMES)[LabyrinthTheme], theme: LabyrinthTheme): Container {
+  const c = new Container();
+  if (horizontal) {
+    if (hasArt('arch_h', theme)) {
+      const s = sprite('arch_h', undefined, undefined, theme);
+      s.anchor.set(0.5, 0);
+      s.position.set(cx, cy - WALL / 2);
+      c.addChild(s);
+      return c;
+    }
+    const g = new Graphics();
+    const top = cy - WALL / 2;
+    g.roundRect(cx - DOOR / 2, top, DOOR, WALL + FACE, 14).fill({ color: 0x0b0907 });
+    g.rect(cx - DOOR / 2, top + WALL, DOOR, FACE).fill({ color: 0x0b0907 });
+    g.roundRect(cx - DOOR / 2 + 1, top + 1, DOOR - 2, WALL + FACE - 2, 13).stroke({ width: 2, color: darken(th.wall, 0.45) });
+    c.addChild(g);
+  } else {
+    const g = new Graphics();
+    const top = cy - DOOR_V / 2;
+    // end face of the wall segment above the gap
+    g.rect(cx - WALL / 2, top, WALL, FACE).fill({ color: darken(th.wall, 0.62) });
+    g.rect(cx - WALL / 2, top + 7, WALL, 1).fill({ color: darken(th.wall, 0.38) });
+    g.rect(cx - WALL / 2, top + 15, WALL, 1).fill({ color: darken(th.wall, 0.38) });
+    g.rect(cx - WALL / 2, top + FACE - 3, WALL, 3).fill({ color: darken(th.wall, 0.22) });
+    // the opening
+    g.rect(cx - WALL / 2, top + FACE, WALL, DOOR_V - FACE).fill({ color: 0x0b0907 });
+    g.rect(cx - WALL / 2 + 1, top + FACE + 1, WALL - 2, DOOR_V - FACE - 2).stroke({ width: 2, color: darken(th.wall, 0.45) });
+    c.addChild(g);
   }
-  const g = new Graphics();
-  const w = horizontal ? DOOR : WALL;
-  const h = horizontal ? WALL : DOOR;
-  g.roundRect(cx - w / 2, cy - h / 2, w, h, 6).fill({ color: 0x0b0907 }).stroke({ width: 2, color: frame });
-  return g;
+  return c;
 }
 
 /** Code-drawn gravestone: what a completed task cell shows instead of its boss. */
@@ -219,12 +292,13 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
 
   const plates = new Container();
   const floors = new Container();
+  const faces = new Container();
   const walls = new Container();
   const contents = new Container();
   const frames = new Graphics();
   const tokens = new Container();
   const chrome = new Container();
-  layer.addChild(plates, floors, walls, contents, frames, tokens, chrome);
+  layer.addChild(plates, floors, faces, walls, contents, frames, tokens, chrome);
   const anchors = new Map<string, { x: number; y: number; w: number; h: number }>(); // room → screen rect (for frames/tokens)
 
   const makeInteractive = (c: Container, r: RoomView) => {
@@ -264,7 +338,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const o = cellOrigin(lab, x, y);
         const state = !r ? 'unknown' : known(r) ? 'visited' : 'known';
         const tint = state === 'unknown' ? th.fog : state === 'known' ? darken(th.floor, 0.5) : th.floor;
-        const dim = state === 'unknown' ? 0.22 : state === 'known' ? 0.5 : 1;
+        const dim = state === 'unknown' ? 0.34 : state === 'known' ? 0.55 : 1;
         const floor = floorFill({ x: o.x, y: o.y, w: CW, h: CH }, `${lab.id}:${x},${y}`, tint, lab.theme, dim);
         floors.addChild(floor);
         if (!r) continue;
@@ -280,11 +354,13 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           cell.addChild(q);
         } else if (r.kind === 'start') {
           const s = sprite('stairs');
+          cell.addChild(Object.assign(dropShadow(), { position: { x: CW / 2, y: FEET_Y } }) as Graphics);
           s.anchor.set(0.5, 1);
           s.position.set(CW / 2, FEET_Y);
           cell.addChild(s);
         } else if (r.kind === 'chest') {
           const s = sprite(r.chest?.emptied ? 'chest_open' : 'chest_closed');
+          cell.addChild(Object.assign(dropShadow(), { position: { x: CW / 2, y: FEET_Y } }) as Graphics);
           s.anchor.set(0.5, 1);
           s.position.set(CW / 2, FEET_Y);
           cell.addChild(s);
@@ -295,6 +371,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
             cell.addChild(g);
           } else {
             const m = sprite(mobFor(r.task.title));
+            cell.addChild(Object.assign(dropShadow(), { position: { x: CW / 2, y: FEET_Y } }) as Graphics);
             m.anchor.set(0.5, 1);
             m.position.set(CW / 2, FEET_Y);
             cell.addChild(m);
@@ -314,7 +391,11 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const w = lab.cols * CW;
     const h = lab.rows * CH;
     const wallTint = th.wall;
-    const band = (x: number, y: number, length: number, horizontal: boolean) => walls.addChild(wallStrip(x, y, length, horizontal, wallTint, lab.theme));
+    const band = (x: number, y: number, length: number, horizontal: boolean) => {
+      if (length <= 0) return;
+      walls.addChild(wallStrip(x, y, length, horizontal, wallTint, lab.theme));
+      if (horizontal) faces.addChild(wallFace(x, y, length, th, lab.theme));
+    };
     band(lab.ox, lab.oy, w, true);
     band(lab.ox, lab.oy + h, w, true);
     band(lab.ox, lab.oy, h, false);
@@ -350,10 +431,10 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
             band(x1, y1, mx - DOOR / 2 - x1, true);
             band(mx + DOOR / 2, y1, x2 - mx - DOOR / 2, true);
           } else {
-            band(x1, y1, my - DOOR / 2 - y1, false);
-            band(x1, my + DOOR / 2, y2 - my - DOOR / 2, false);
+            band(x1, y1, my - DOOR_V / 2 - y1, false);
+            band(x1, my + DOOR_V / 2, y2 - my - DOOR_V / 2, false);
           }
-          overlays.push(arch(mx, my, horizontal, darken(th.frame, 0.8), lab.theme));
+          overlays.push(arch(mx, my, horizontal, th, lab.theme));
           if (isBossExit) {
             // corridor to the alcove: floor + wall strips above and below
             const corridor = floorFill({ x: x1, y: my - DOOR / 2, w: lab.alcove.x - x1, h: DOOR }, `${lab.id}:corridor`, th.floor, lab.theme);
@@ -363,13 +444,13 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           }
           if (edge?.door) {
             const d = sprite(edge.door.open ? 'door_open' : 'door_closed');
-            d.anchor.set(0.5);
-            d.position.set(mx, my);
-            if (!horizontal) d.rotation = Math.PI / 2;
+            d.anchor.set(0.5, 1);
+            // a door stands in the arch: at the bottom of the face for horizontal walls
+            d.position.set(mx, horizontal ? my + WALL / 2 + FACE - 2 : my + DOOR_V / 2 - 4);
             overlays.push(d);
             const l = text(edge.door.open ? 'open' : `${edge.door.key.replace('key:', '')} key`, edge.door.open ? FONT.dim : FONT.plain);
             l.anchor.set(0.5, 0);
-            l.position.set(mx, my + WALL / 2 + 2);
+            l.position.set(mx, horizontal ? my + WALL / 2 + FACE + 2 : my + DOOR_V / 2 + 2);
             overlays.push(l);
           }
           if (edge?.oneWay) {
@@ -386,14 +467,14 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
 
     // --- boss alcove (structure always visible; content once the boss room is known)
     const a = lab.alcove;
-    floors.addChild(floorFill(a, `${lab.id}:alcove`, bossRoom ? th.alcove : th.fog, lab.theme, bossRoom ? 0.6 : 0.22));
+    floors.addChild(floorFill(a, `${lab.id}:alcove`, bossRoom ? th.alcove : th.fog, lab.theme, bossRoom ? 0.7 : 0.34));
     band(a.x, a.y, a.w, true);
     band(a.x, a.y + a.h, a.w, true);
     band(a.x + a.w, a.y, a.h, false);
     if (exitRow !== undefined) {
       const my = lab.oy + exitRow * CH + CH / 2;
-      band(a.x, a.y, my - DOOR / 2 - a.y, false);
-      band(a.x, my + DOOR / 2, a.y + a.h - my - DOOR / 2, false);
+      band(a.x, a.y, my - DOOR_V / 2 - a.y, false);
+      band(a.x, my + DOOR_V / 2, a.y + a.h - my - DOOR_V / 2, false);
     } else band(a.x, a.y, a.h, false);
     const alc = new Container();
     alc.position.set(a.x, a.y);
@@ -410,6 +491,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         alc.addChild(g);
       } else if (known(bossRoom)) {
         const b = sprite('boss');
+        alc.addChild(Object.assign(dropShadow(26, 8), { position: { x: a.w / 2, y: feet } }) as Graphics);
         b.anchor.set(0.5, 1);
         b.position.set(a.w / 2, feet);
         alc.addChild(b);
