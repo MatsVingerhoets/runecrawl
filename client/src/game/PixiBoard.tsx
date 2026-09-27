@@ -13,15 +13,16 @@ import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, load
 const CW = 5 * TILE; // 160 cell width
 const CH = 4 * TILE; // 128 cell height
 const WALL = TILE; // wall cap band, centred on cell borders
-const FACE = 32; // wall face hanging below every horizontal cap (3/4 perspective)
+const FACE = 24; // wall face hanging below every horizontal cap (3/4 perspective)
 const DOOR = 48; // doorway opening in a horizontal wall
-const DOOR_V = 64; // doorway opening in a vertical wall (the end face of the wall above takes FACE of it)
+const DOOR_V = 80; // doorway opening in a vertical wall (the end face of the wall above takes FACE of it)
 const PAD = 48; // plate padding around the grid
 const TITLE_H = 48; // title band on top of the plate
 const CORRIDOR = 48; // grid → boss alcove
 const ALCOVE_W = CW;
 const PLATE_GAP = 32;
 const WIN_W = 220;
+const PASSAGE = 0x15100b; // inside of a doorway: dark passage floor, not pure black
 const LABEL_Y = CH - WALL / 2 - 4; // label baseline (just above the bottom wall band)
 const FEET_Y = CH - WALL / 2 - 2 * FONT_SIZE - 6; // where cell art stands (tall sprites overlap the back wall's face)
 
@@ -216,9 +217,9 @@ function decorate(cell: Container, roomId: string, theme: LabyrinthTheme) {
     cell.addChild(s);
   };
   const left = (h >> 4) & 1;
-  place(floorPool[(h >> 5) % floorPool.length]!, left ? 22 : CW - 22, FEET_Y - 2);
-  if (n >= 2) place(DECOR_WALL[(h >> 9) % DECOR_WALL.length]!, left ? CW - 28 : 28, WALL / 2 + FACE - 3);
-  if (n >= 3) place(floorPool[(h >> 13) % floorPool.length]!, left ? CW - 22 : 22, FEET_Y - 2);
+  place(floorPool[(h >> 5) % floorPool.length]!, left ? 40 : CW - 40, FEET_Y - 2);
+  if (n >= 2) place(DECOR_WALL[(h >> 9) % DECOR_WALL.length]!, left ? CW - 40 : 40, WALL / 2 + FACE - 4);
+  if (n >= 3) place(floorPool[(h >> 13) % floorPool.length]!, left ? CW - 40 : 40, FEET_Y - 2);
 }
 
 /** Drop shadow under a prop or character standing at (0,0). */
@@ -263,20 +264,27 @@ function arch(cx: number, cy: number, horizontal: boolean, th: (typeof THEMES)[L
     }
     const g = new Graphics();
     const top = cy - WALL / 2;
-    g.roundRect(cx - DOOR / 2, top, DOOR, WALL + FACE, 14).fill({ color: 0x0b0907 });
-    g.rect(cx - DOOR / 2, top + WALL, DOOR, FACE).fill({ color: 0x0b0907 });
+    g.roundRect(cx - DOOR / 2, top, DOOR, WALL + FACE, 14).fill({ color: PASSAGE });
+    g.rect(cx - DOOR / 2, top + WALL, DOOR, FACE).fill({ color: PASSAGE });
     g.roundRect(cx - DOOR / 2 + 1, top + 1, DOOR - 2, WALL + FACE - 2, 13).stroke({ width: 2, color: darken(th.wall, 0.45) });
     c.addChild(g);
   } else {
     const g = new Graphics();
     const top = cy - DOOR_V / 2;
     // end face of the wall segment above the gap
-    g.rect(cx - WALL / 2, top, WALL, FACE).fill({ color: darken(th.wall, 0.62) });
-    g.rect(cx - WALL / 2, top + 7, WALL, 1).fill({ color: darken(th.wall, 0.38) });
-    g.rect(cx - WALL / 2, top + 15, WALL, 1).fill({ color: darken(th.wall, 0.38) });
-    g.rect(cx - WALL / 2, top + FACE - 3, WALL, 3).fill({ color: darken(th.wall, 0.22) });
+    if (hasArt('wall_face', theme)) {
+      const f = sprite('wall_face', WALL, FACE, theme, 0, 0);
+      if (!isThemed('wall_face', theme)) f.tint = th.wall;
+      f.position.set(cx - WALL / 2, top);
+      c.addChild(f);
+    } else {
+      g.rect(cx - WALL / 2, top, WALL, FACE).fill({ color: darken(th.wall, 0.62) });
+      g.rect(cx - WALL / 2, top + 7, WALL, 1).fill({ color: darken(th.wall, 0.38) });
+      g.rect(cx - WALL / 2, top + 15, WALL, 1).fill({ color: darken(th.wall, 0.38) });
+      g.rect(cx - WALL / 2, top + FACE - 3, WALL, 3).fill({ color: darken(th.wall, 0.22) });
+    }
     // the opening
-    g.rect(cx - WALL / 2, top + FACE, WALL, DOOR_V - FACE).fill({ color: 0x0b0907 });
+    g.rect(cx - WALL / 2, top + FACE, WALL, DOOR_V - FACE).fill({ color: PASSAGE });
     g.rect(cx - WALL / 2 + 1, top + FACE + 1, WALL - 2, DOOR_V - FACE - 2).stroke({ width: 2, color: darken(th.wall, 0.45) });
     c.addChild(g);
   }

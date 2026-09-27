@@ -90,13 +90,24 @@
       "ramp": "floor"
     },
     {
+      "name": "wall_bricks",
+      "file": "wall_bricks.png",
+      "w": 64,
+      "h": 32,
+      "themed": true,
+      "tile": "x",
+      "scale": 2
+    },
+    {
       "name": "wall_h",
       "file": "wall_h.png",
       "w": 64,
       "h": 32,
       "themed": true,
       "tile": "x",
-      "scale": 2
+      "scale": 2,
+      "fallbackFrom": "wall_bricks",
+      "darken": 1.0
     },
     {
       "name": "wall_v",
@@ -115,7 +126,9 @@
       "themed": true,
       "tile": "x",
       "optional": true,
-      "scale": 2
+      "fallbackFrom": "wall_bricks",
+      "darken": 0.86,
+      "shadowRows": 5
     },
     {
       "name": "arch_h",

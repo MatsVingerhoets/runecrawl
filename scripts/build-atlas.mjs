@@ -10,7 +10,8 @@
  *  - `split` cuts a larger texture into 32px variants named by `as`
  *  - `themed` entries additionally get one recoloured copy per theme (`<theme>/<name>`) by mapping
  *    luminance onto the theme's colour ramp; a hand-made variant at art/gen/<theme>/<file> wins
- *  - `fallbackRotate` derives a missing tile by rotating another one 90° (wall_v from wall_h)
+ *  - `fallbackRotate` derives a missing tile by rotating another one 90° (wall_v from wall_h);
+ *    `fallbackFrom` + `darken` + `shadowRows` derives it as a darkened copy (wall_face from wall_h)
  *  - `optional` entries are skipped silently when the file is missing; others are reported
  * Output is a Pixi spritesheet (frames + meta) so the client loads it with Assets.load().
  */
@@ -77,6 +78,20 @@ export function crop(img, x, y, w, h) {
 export function upscale(img, k) {
   const out = blank(img.width * k, img.height * k);
   for (let y = 0; y < out.height; y++) for (let x = 0; x < out.width; x++) px(img, Math.floor(x / k), Math.floor(y / k)).copy(out.data, (y * out.width + x) * 4);
+  return out;
+}
+
+/** Multiply RGB by `f`; the bottom `shadowRows` rows get progressively darker (a wall face's foot). */
+export function shade(img, f, shadowRows = 0) {
+  const out = blank(img.width, img.height);
+  img.data.copy(out.data);
+  for (let y = 0; y < img.height; y++) {
+    const extra = shadowRows && y >= img.height - shadowRows ? 1 - ((y - (img.height - shadowRows) + 1) / (shadowRows + 1)) * 0.6 : 1;
+    for (let x = 0; x < img.width; x++) {
+      const i = (y * img.width + x) * 4;
+      for (let c = 0; c < 3; c++) out.data[i + c] = Math.round(out.data[i + c] * f * extra);
+    }
+  }
   return out;
 }
 
@@ -173,6 +188,13 @@ export function buildAtlas(opts) {
 
   for (const entry of manifest.entries) {
     let img = load(entry.file, entry);
+    if (!img && entry.fallbackFrom) {
+      const src = base.get(entry.fallbackFrom);
+      if (src) {
+        img = shade(crop(src, 0, 0, Math.min(entry.w, src.width), Math.min(entry.h, src.height)), entry.darken ?? 0.7, entry.shadowRows ?? 0);
+        log(`${entry.name}: derived from ${entry.fallbackFrom} (×${entry.darken ?? 0.7})`);
+      }
+    }
     if (!img && entry.fallbackRotate) {
       const src = base.get(entry.fallbackRotate);
       if (src) {
