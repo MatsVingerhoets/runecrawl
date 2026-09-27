@@ -68,6 +68,8 @@ export interface TeamState {
   /** Current room's task complete (or the room has none): the team may move. */
   currentRoomDone: boolean;
   visited: RoomId[];
+  /** Rooms whose task this team completed: re-entering one never asks for the drop again. */
+  completed: RoomId[];
   /** Drop progress for the current room, item name (lower-case) → count. Reset on move. */
   progress: Record<string, number>;
   inventory: Record<ItemType, number>;

@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { buildTeamView, initialState, move, openChest, useKey, type Board, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { buildTeamView, initialState, move, normalizeState, openChest, useKey, type Board, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from './boards/index.js';
 
@@ -26,7 +26,7 @@ export async function contextForUser(db: Db, userId: string): Promise<GameContex
 
 export async function loadState(db: Db, ctx: GameContext): Promise<TeamState> {
   const row = await db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, ctx.team.id) });
-  if (row) return row.state;
+  if (row) return normalizeState(ctx.board, row.state);
   const state = initialState(ctx.board);
   await db.insert(schema.teamState).values({ teamId: ctx.team.id, state }).onConflictDoNothing();
   return state;

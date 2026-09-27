@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDrop, availableMoves, initialState, move, openChest, useKey } from './engine.js';
+import { applyDrop, availableMoves, initialState, move, normalizeState, openChest, useKey } from './engine.js';
 import { tinyBoard } from './fixtures.js';
 import type { TeamState } from './types.js';
 
@@ -40,6 +40,24 @@ describe('movement', () => {
     s = ok(move(board, s, 'chest'));
     expect(s.progress).toEqual({});
     expect(s.currentRoomDone).toBe(true); // chest rooms have no task
+  });
+
+  it('remembers completed rooms: coming back never asks for the drop again', () => {
+    let s = ok(move(board, initialState(board), 'a'));
+    s = ok(applyDrop(board, s, 'Goblin mail'));
+    expect(s.completed).toEqual(['a']);
+    s = ok(move(board, s, 'chest'));
+    s = ok(move(board, s, 'a'));
+    expect(s.currentRoomDone).toBe(true);
+    expect(availableMoves(board, s).every((o) => !o.blocked)).toBe(true);
+    expect(applyDrop(board, s, 'Goblin mail')).toMatchObject({ ok: false, reason: 'current room already complete' });
+  });
+
+  it('normalises states saved before the completed list existed', () => {
+    const old = { currentRoom: 'a', currentRoomDone: true, visited: ['start', 'a'], progress: {}, inventory: {}, openedDoors: [], finished: false };
+    const s = normalizeState(board, old as never);
+    expect(s.completed).toEqual(['a']);
+    expect(normalizeState(board, { ...old, currentRoomDone: false } as never).completed).toEqual([]);
   });
 
   it('counts multi-item requirements', () => {

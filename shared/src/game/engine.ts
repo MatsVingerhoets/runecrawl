@@ -10,6 +10,7 @@ export function initialState(board: Board): TeamState {
     currentRoom: entry,
     currentRoomDone: !room.task,
     visited: [entry],
+    completed: [],
     progress: {},
     inventory: {},
     openedDoors: [],
@@ -55,7 +56,7 @@ export function move(board: Board, state: TeamState, to: RoomId): EngineResult {
     state: {
       ...state,
       currentRoom: to,
-      currentRoomDone: !room.task,
+      currentRoomDone: !room.task || state.completed.includes(to),
       progress: {},
       visited: state.visited.includes(to) ? state.visited : [...state.visited, to],
     },
@@ -78,7 +79,8 @@ export function applyDrop(board: Board, state: TeamState, item: string, quantity
   const progress = { ...state.progress, [key]: (state.progress[key] ?? 0) + quantity };
   const done = taskComplete(room.task, progress);
   const isFinalBoss = room.kind === 'boss' && board.labyrinths[board.labyrinths.length - 1]?.boss === room.id;
-  return { ok: true, state: { ...state, progress, currentRoomDone: done, finished: done && isFinalBoss } };
+  const completed = done && !state.completed.includes(room.id) ? [...state.completed, room.id] : state.completed;
+  return { ok: true, state: { ...state, progress, currentRoomDone: done, completed, finished: done && isFinalBoss } };
 }
 
 /** Spend a key to open the door on the edge to `to`; the door stays open for this team. */
@@ -103,4 +105,13 @@ export function openChest(board: Board, state: TeamState, alreadyEmptied: readon
   const inventory = { ...state.inventory };
   for (const item of room.chest.contents) inventory[item] = (inventory[item] ?? 0) + 1;
   return { ok: true, state: { ...state, inventory } };
+}
+
+/** Upgrades states saved by older engine versions (missing fields) to the current shape. */
+export function normalizeState(board: Board, state: Partial<TeamState> & Pick<TeamState, 'currentRoom'>): TeamState {
+  const base = initialState(board);
+  const merged: TeamState = { ...base, ...state, completed: state.completed ?? [] };
+  const room = board.rooms[merged.currentRoom];
+  if (room?.task && merged.currentRoomDone && !merged.completed.includes(room.id)) merged.completed = [...merged.completed, room.id];
+  return merged;
 }
