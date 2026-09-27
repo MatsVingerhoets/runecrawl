@@ -4,7 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-Next: `live-board-pixi` (the real board UI), then `manual-upload-approval`, `discord-bot`, `keycloakify-login-theme`. After those, Step 1 is complete.
+Doing: `live-board-pixi`.
 
 ## Done recently
 - `admin-panel` done: `/admin` (event create/start/finish + dates, daily passwords, teams + members with limits, RSN editing with lock, undo drops, fix team position/state, full board room list), all logged to `admin_log`. 63 tests green. Owner can now run an event without DB poking; the dev seed remains a convenience.
