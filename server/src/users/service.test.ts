@@ -12,8 +12,11 @@ describe.skipIf(!handle)('setRsn against the database', () => {
   const sub = `test-${crypto.randomUUID()}`;
   let userId = '';
   let eventId = '';
+  let pausedEvents: string[] = [];
 
   beforeAll(async () => {
+    // pause any other running event (e.g. the dev seed) for this file; restored in afterAll
+    pausedEvents = (await db().update(schema.events).set({ status: 'draft' }).where(eq(schema.events.status, 'running')).returning({ id: schema.events.id })).map((r) => r.id);
     const [u] = await db().insert(schema.users).values({ keycloakSub: sub, username: 'tester' }).returning();
     userId = u!.id;
     const [e] = await db()
@@ -25,6 +28,7 @@ describe.skipIf(!handle)('setRsn against the database', () => {
 
   afterAll(async () => {
     await db().delete(schema.events).where(eq(schema.events.id, eventId));
+    for (const id of pausedEvents) await db().update(schema.events).set({ status: 'running' }).where(eq(schema.events.id, id));
     await db().delete(schema.users).where(eq(schema.users.id, userId));
     await handle!.close();
   });
