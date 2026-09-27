@@ -2,11 +2,24 @@ import type { TeamView } from '@runecrawl/shared';
 import type { GameSnapshot } from './useGame';
 
 /** Placeholder rendering until the PixiJS board lands: what you know, where you are, where you can go. */
-export function TextBoard({ game, error, onMove }: { game: GameSnapshot; error: string | null; onMove: (to: string) => void }) {
+export interface TextBoardProps {
+  game: GameSnapshot;
+  error: string | null;
+  onMove: (to: string) => void;
+  onUseKey: (to: string) => void;
+  onOpenChest: () => void;
+  lastLoot: string[] | null;
+}
+
+const itemLabel = (item: string) => (item.startsWith('key:') ? `${item.slice(4)} key` : item);
+
+export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot }: TextBoardProps) {
   if (!game.event) return <p className="status">No event is running, or you are not on a team yet.</p>;
   const view = game.view!;
   const here = view.rooms.find((r) => r.id === view.state.currentRoom)!;
   const name = (id: string) => view.rooms.find((r) => r.id === id)?.name ?? id;
+  const inventory = Object.entries(view.state.inventory).filter(([, n]) => n > 0);
+  const hasKey = (key?: string) => !!key && (view.state.inventory[key] ?? 0) > 0;
 
   return (
     <section className="board">
@@ -22,15 +35,26 @@ export function TextBoard({ game, error, onMove }: { game: GameSnapshot; error: 
           </>
         )}
       </p>
+      {here.chest && (
+        <p>
+          There is a chest here.{' '}
+          {here.chest.emptied ? <em>It has already been emptied.</em> : <button onClick={onOpenChest}>Open chest</button>}
+        </p>
+      )}
+      {lastLoot && <p className="loot">You found: {lastLoot.map(itemLabel).join(', ') || 'nothing'}</p>}
+      <p className="status">Inventory: {inventory.length ? inventory.map(([item, n]) => `${itemLabel(item)} ×${n}`).join(', ') : 'empty'}</p>
       {view.state.finished && <p>You cleared the dungeon!</p>}
       <p>
         Moves:{' '}
         {view.state.moves.map((m) => (
-          <button key={m.to} disabled={!!m.blocked} title={m.blocked ?? ''} onClick={() => onMove(m.to)}>
-            {name(m.to)}
-            {m.door ? ' 🔒' : ''}
-            {m.blocked ? ` (${m.blocked})` : ''}
-          </button>
+          <span key={m.to}>
+            <button disabled={!!m.blocked} title={m.blocked ?? ''} onClick={() => onMove(m.to)}>
+              {name(m.to)}
+              {m.door ? ' 🔒' : ''}
+              {m.blocked ? ` (${m.blocked})` : ''}
+            </button>
+            {m.blocked === 'locked' && hasKey(m.door) && <button onClick={() => onUseKey(m.to)}>Use {itemLabel(m.door!)}</button>}
+          </span>
         ))}
       </p>
       {error && <p className="error">{error}</p>}

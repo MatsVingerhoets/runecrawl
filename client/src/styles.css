@@ -57,3 +57,4 @@ body { margin: 0; }
 .dink { max-width: 40rem; margin: 0.5rem auto; text-align: left; font-size: 0.85rem; color: #8a7a5a; }
 .dink summary { cursor: pointer; color: #e8d9b0; }
 .dink code { display: block; padding: 0.5rem; background: #221c16; color: #e8d9b0; word-break: break-all; user-select: all; }
+.loot { color: #ffb000; }

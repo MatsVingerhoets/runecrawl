@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { buildTeamView, initialState, move, type Board, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { buildTeamView, initialState, move, openChest, useKey, type Board, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from './boards/index.js';
 
@@ -75,6 +75,33 @@ export type MoveOutcome = { ok: true; view: TeamView } | { ok: false; reason: st
 export async function moveTeam(db: Db, ctx: GameContext, to: string): Promise<MoveOutcome> {
   const state = await loadState(db, ctx);
   const result = move(ctx.board, state, to);
+  if (!result.ok) return result;
+  await saveState(db, ctx.team.id, result.state);
+  return { ok: true, view: buildTeamView(ctx.board, result.state, await emptiedChests(db, ctx.event.id)) };
+}
+
+export type ChestOutcome = { ok: true; view: TeamView; items: string[] } | { ok: false; reason: string };
+
+/** Race rule: the unique (event, room) row decides who empties the chest; losers see "chest is empty". */
+export async function openChestForTeam(db: Db, ctx: GameContext): Promise<ChestOutcome> {
+  const state = await loadState(db, ctx);
+  const room = ctx.board.rooms[state.currentRoom]!;
+  if (!room.chest) return { ok: false, reason: 'no chest here' };
+  const claimed = await db
+    .insert(schema.chestOpenings)
+    .values({ eventId: ctx.event.id, roomId: room.id, teamId: ctx.team.id })
+    .onConflictDoNothing()
+    .returning({ roomId: schema.chestOpenings.roomId });
+  if (claimed.length === 0) return { ok: false, reason: 'chest is empty' };
+  const result = openChest(ctx.board, state, []);
+  if (!result.ok) return result;
+  await saveState(db, ctx.team.id, result.state);
+  return { ok: true, view: buildTeamView(ctx.board, result.state, await emptiedChests(db, ctx.event.id)), items: [...room.chest.contents] };
+}
+
+export async function useKeyForTeam(db: Db, ctx: GameContext, to: string): Promise<MoveOutcome> {
+  const state = await loadState(db, ctx);
+  const result = useKey(ctx.board, state, to);
   if (!result.ok) return result;
   await saveState(db, ctx.team.id, result.state);
   return { ok: true, view: buildTeamView(ctx.board, result.state, await emptiedChests(db, ctx.event.id)) };

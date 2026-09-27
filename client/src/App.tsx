@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { APP_NAME, type Me, type MeResponse } from '@runecrawl/shared';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
@@ -34,7 +34,14 @@ function NotInvited() {
 
 export function App() {
   const auth = useMe();
-  const { game, error, move } = useGame(auth.kind === 'user');
+  const { game, error, act } = useGame(auth.kind === 'user');
+  const [lastLoot, setLastLoot] = useState<string[] | null>(null);
+  const onMove = useCallback((to: string) => void act('move', { to }).then(() => setLastLoot(null)), [act]);
+  const onUseKey = useCallback((to: string) => void act('use-key', { to }), [act]);
+  const onOpenChest = useCallback(
+    () => void act('open-chest').then((r) => r && setLastLoot((r.items as string[]) ?? [])),
+    [act],
+  );
   if (window.location.pathname === '/not-invited') return <NotInvited />;
 
   return (
@@ -59,7 +66,11 @@ export function App() {
             <p>In RuneLite, open the Dink plugin and paste this as the Loot webhook URL. Keep it private: it identifies you.</p>
             <code>{auth.me.dinkWebhookUrl}</code>
           </details>
-          {game ? <TextBoard game={game} error={error} onMove={move} /> : <p className="status">Loading the dungeon...</p>}
+          {game ? (
+            <TextBoard game={game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} />
+          ) : (
+            <p className="status">Loading the dungeon...</p>
+          )}
           <form method="post" action="/api/auth/logout">
             <button type="submit">Log out</button>
           </form>

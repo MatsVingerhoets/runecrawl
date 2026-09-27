@@ -17,8 +17,8 @@
 | 8 | Manual screenshot fallback | planned | Upload stored under DAEDALUS_DATA_DIR; daily event password must be visible; admin approves before the team can continue; metadata read but never trusted |
 | 9 | Admin panel | planned | Users + RSNs, teams, event + daily passwords, approve uploads, undo drops, fix team position/state |
 | 10 | Live shared board (PixiJS) | planned | All team tokens, live via WebSocket, pixel-art dungeon look, mobile-friendly |
-| 11 | Dead-end chests, keys, locked doors | planned | Chest contents hidden until opened; keys unlock doors |
-| 12 | Team inventory | planned | Items held per team, used via server-validated actions |
+| 11 | Dead-end chests, keys, locked doors | done | Chest contents hidden until opened; keys unlock doors |
+| 12 | Team inventory | done | Items held per team, used via server-validated actions |
 | 13 | Discord bot with commands | planned | Posts key moments; `/status`, `/board`, `/team`, `/stats`, `/time` |
 | 14 | Themed Keycloak login (Keycloakify) | planned | Login theme matches the app's pixel-dungeon style |
 

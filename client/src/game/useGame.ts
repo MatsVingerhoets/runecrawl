@@ -52,15 +52,21 @@ export function useGame(enabled: boolean) {
     };
   }, [enabled, refresh]);
 
-  const move = useCallback(
-    async (to: string) => {
+  /** POSTs a team action; on success the fresh view comes back and replaces the snapshot. */
+  const act = useCallback(
+    async (path: 'move' | 'use-key' | 'open-chest', body: Record<string, string> = {}): Promise<Record<string, unknown> | null> => {
       setError(null);
-      const res = await fetch('/api/game/move', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ to }) });
-      if (!res.ok) setError(((await res.json()) as { error: string }).error);
-      else await refresh();
+      const res = await fetch(`/api/game/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const json = (await res.json()) as Record<string, unknown>;
+      if (!res.ok) {
+        setError(String(json.error ?? res.status));
+        return null;
+      }
+      await refresh();
+      return json;
     },
     [refresh],
   );
 
-  return { game, error, move, refresh };
+  return { game, error, act, refresh };
 }
