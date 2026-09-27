@@ -1,6 +1,6 @@
 ---
 title: Detect drops via the Dink webhook
-status: todo
+status: doing
 created: 2026-09-26
 updated: 2026-09-26
 ---

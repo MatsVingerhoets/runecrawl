@@ -4,7 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-Next ticket: `drop-tasks-dink` (webhook → `applyDrop` → WS nudge) — makes the loop playable end-to-end. Then `chests-keys-doors`, `admin-panel`, `live-board-pixi`.
+Doing: `drop-tasks-dink` (webhook → applyDrop → WS nudge).
 
 ## Done recently
 - `fog-of-war` done: per-team view (`shared/src/game/view.ts`), `server/src/game/{service,routes}.ts`, WS hub + nudges (`server/src/ws.ts`), client text board with live refresh (`client/src/game/`). Schema regenerated (team_state jsonb, chest_openings; inventory_items dropped) → dev DB was reset: **owner must log in again**, then run `npm run seed:dev -w server` to get a running event + team.
