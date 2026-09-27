@@ -4,7 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-Next: `admin-panel` (users/RSN/teams/event/daily passwords/undo drops/fix position — needed before any real event). Then `live-board-pixi`, `manual-upload-approval`, `discord-bot`, `keycloakify-login-theme`.
+Doing: `admin-panel`.
 
 ## Done recently
 - `chests-keys-doors` + `team-inventory` done: open-chest (race rule via unique `chest_openings` row), use-key, per-team door state, inventory + buttons on the text board. 56 tests green.
