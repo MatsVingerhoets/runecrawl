@@ -12,4 +12,4 @@ Acceptance criteria:
 - [ ] Marker set: keys ×3, one-way arrow, trapdoor, portal, agility shortcut, random-event ×3, "???" tile, item icons (shield, dash, skip, clairvoyance, steal)
 - [ ] ToA / CoX / ToB palette variants produced by `scripts/` from the base set; all tiles pass a nearest-neighbour scale check
 - [ ] Packed into `client/public/tiles/runecrawl-32.png` + tile list; renderer references tiles by name only
-- [ ] Licence/attribution note committed; screenshot of all three themes approved by the owner
+- [ ] 0x72 and Kenney sheets + licences removed from the repo (fresh start); screenshot of all three themes approved by the owner
