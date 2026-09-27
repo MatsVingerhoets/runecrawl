@@ -15,7 +15,8 @@ const REVEAL_KEY = 'runecrawl.reveal';
 export function useGame(enabled: boolean) {
   const [game, setGame] = useState<GameSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [reveal, setRevealState] = useState(() => localStorage.getItem(REVEAL_KEY) === '1');
+  // Default ON while the board is being designed (admins only get anything from it anyway).
+  const [reveal, setRevealState] = useState(() => localStorage.getItem(REVEAL_KEY) !== '0');
   const url = reveal ? '/api/game?reveal=1' : '/api/game';
 
   const refresh = useCallback(async () => {

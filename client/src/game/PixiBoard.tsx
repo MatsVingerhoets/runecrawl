@@ -171,7 +171,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     label.anchor.set(0.5, 1);
     label.position.set(CELL / 2, CELL - WALL / 2 - 2);
     g.addChild(label);
-    if (!r.visited) {
+    if (!r.visited && !revealAll) {
       const q = new Text({ text: '?', style: style(30, '#ffb000') });
       q.anchor.set(0.5);
       q.position.set(CELL / 2, CELL * 0.3);
@@ -183,7 +183,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       tick.position.set(CELL / 2, CELL * 0.3);
       g.addChild(tick);
     }
-    g.alpha = r.visited ? 1 : 0.7;
+    g.alpha = r.visited || revealAll ? 1 : 0.7;
     const move = moves.get(r.id);
     if (move) {
       g.eventMode = 'static';
@@ -325,7 +325,19 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     });
   }
 
-  if (!centeredOnce.current) {
+  if (!centeredOnce.current && revealAll) {
+    // fit every labyrinth into the viewport
+    let maxX = 0;
+    let maxY = 0;
+    for (const lab of labs.values()) {
+      maxX = Math.max(maxX, lab.ox + lab.cols * CELL + LAB_GAP);
+      maxY = Math.max(maxY, lab.oy + lab.rows * CELL);
+    }
+    const s = Math.min(app.screen.width / (maxX + 40), app.screen.height / (maxY + 40), 2.5);
+    world.scale.set(s);
+    world.position.set((app.screen.width - maxX * s) / 2 + 10, (app.screen.height - maxY * s) / 2);
+    centeredOnce.current = true;
+  } else if (!centeredOnce.current) {
     const cur = roomContainers.get(view.state.currentRoom);
     if (cur) {
       const s = 0.8;
