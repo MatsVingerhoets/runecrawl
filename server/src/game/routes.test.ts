@@ -28,6 +28,7 @@ const provider: AuthProvider = {
 describe.skipIf(!handle)('game API', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
   let eventId = '';
+  let pausedEvents: string[] = [];
   const cookies: Record<string, { [SESSION_COOKIE]: string }> = {};
 
   const login = async (who: string) => {
@@ -38,8 +39,8 @@ describe.skipIf(!handle)('game API', () => {
 
   beforeAll(async () => {
     const db = handle!.db;
-    // make sure no other running event interferes
-    await db.update(schema.events).set({ status: 'finished' }).where(eq(schema.events.status, 'running'));
+    // pause any other running event (e.g. the dev seed) for the duration of this file, restored in afterAll
+    pausedEvents = (await db.update(schema.events).set({ status: 'draft' }).where(eq(schema.events.status, 'running')).returning({ id: schema.events.id })).map((r) => r.id);
     app = await buildApp({ db: handle, auth: provider });
     await app.ready();
     await login('p1');
@@ -54,6 +55,7 @@ describe.skipIf(!handle)('game API', () => {
   afterAll(async () => {
     const db = handle!.db;
     await db.delete(schema.events).where(eq(schema.events.id, eventId));
+    for (const id of pausedEvents) await db.update(schema.events).set({ status: 'running' }).where(eq(schema.events.id, id));
     for (const id of Object.values(ids)) await db.delete(schema.users).where(eq(schema.users.keycloakSub, id.sub));
     await app.close();
   });
