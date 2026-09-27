@@ -2,7 +2,7 @@
   "content": "TheMatss has looted: \n\n1 x Giant rat bones (0)\nFrom: Giant rat",
   "extra": {
     "items": [
-      { "id": 2860, "quantity": 1, "priceEach": 0, "name": "Giant rat bones", "criteria": ["ALLOWLIST"], "rarity": null },
+      { "id": 526, "quantity": 1, "priceEach": 0, "name": "Bones", "criteria": ["ALLOWLIST"], "rarity": null },
       { "id": 995, "quantity": 12, "priceEach": 1, "name": "Coins", "criteria": ["VALUE"], "rarity": null }
     ],
     "source": "Giant rat",

@@ -54,7 +54,7 @@ describe.skipIf(!handle)('Dink webhook', () => {
     const [team] = await db.insert(schema.teams).values({ eventId, name: 'Blue', color: '#33c' }).returning();
     teamId = team!.id;
     await db.insert(schema.teamMembers).values({ teamId, userId: user.id });
-    // step into the rat tunnels (task: 3x Giant rat bones)
+    // step into the rat tunnels (task: 3x Bones)
     expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookie, payload: { to: 's1' } })).statusCode).toBe(200);
   });
 
@@ -81,12 +81,12 @@ describe.skipIf(!handle)('Dink webhook', () => {
     const mp = multipart(loot);
     const r1 = await app.inject({ method: 'POST', url: url(), payload: mp.body, headers: { 'content-type': mp.contentType } });
     expect(r1.statusCode).toBe(200);
-    expect(r1.json()).toEqual({ counted: [{ name: 'Giant rat bones', quantity: 1 }], ignored: ['Coins'], roomDone: false });
+    expect(r1.json()).toEqual({ counted: [{ name: 'Bones', quantity: 1 }], ignored: ['Coins'], roomDone: false });
 
     const game = await app.inject({ method: 'GET', url: '/api/game', cookies: cookie });
-    expect(game.json().view.state.progress).toEqual({ 'giant rat bones': 1 });
+    expect(game.json().view.state.progress).toEqual({ bones: 1 });
 
-    const two = { ...loot, extra: { ...loot.extra, items: [{ id: 2860, quantity: 2, name: 'giant RAT bones' }] } };
+    const two = { ...loot, extra: { ...loot.extra, items: [{ id: 526, quantity: 2, name: 'BONES' }] } };
     const r2 = await app.inject({ method: 'POST', url: url(), payload: two });
     expect(r2.json()).toMatchObject({ roomDone: true });
     const after = await app.inject({ method: 'GET', url: '/api/game', cookies: cookie });
