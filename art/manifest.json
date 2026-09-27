@@ -69,7 +69,8 @@
         "floor_3",
         "floor_4"
       ],
-      "ramp": "floor"
+      "ramp": "floor",
+      "scale": 2
     },
     {
       "name": "floor_b",
@@ -94,7 +95,8 @@
       "w": 64,
       "h": 32,
       "themed": true,
-      "tile": "x"
+      "tile": "x",
+      "scale": 2
     },
     {
       "name": "wall_v",
@@ -109,10 +111,11 @@
       "name": "wall_face",
       "file": "wall_face.png",
       "w": 64,
-      "h": 24,
+      "h": 32,
       "themed": true,
       "tile": "x",
-      "optional": true
+      "optional": true,
+      "scale": 2
     },
     {
       "name": "arch_h",
@@ -278,6 +281,118 @@
       "file": "item_steal.png",
       "w": 32,
       "h": 32
+    },
+    {
+      "name": "decor_bones",
+      "file": "decor_bones.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_skulls",
+      "file": "decor_skulls.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_rubble",
+      "file": "decor_rubble.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_puddle",
+      "file": "decor_puddle.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_crack",
+      "file": "decor_crack.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_web",
+      "file": "decor_web.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_barrel",
+      "file": "decor_barrel.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_crate",
+      "file": "decor_crate.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_torch",
+      "file": "decor_torch.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_banner",
+      "file": "decor_banner.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_chains",
+      "file": "decor_chains.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_mushrooms",
+      "file": "decor_mushrooms.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_sand",
+      "file": "decor_sand.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_moss",
+      "file": "decor_moss.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_blood",
+      "file": "decor_blood.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
+    },
+    {
+      "name": "decor_candles",
+      "file": "decor_candles.png",
+      "w": 32,
+      "h": 32,
+      "optional": true
     }
   ]
 }

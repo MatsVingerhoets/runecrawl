@@ -13,7 +13,7 @@ import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, load
 const CW = 5 * TILE; // 160 cell width
 const CH = 4 * TILE; // 128 cell height
 const WALL = TILE; // wall cap band, centred on cell borders
-const FACE = 24; // wall face hanging below every horizontal cap (3/4 perspective)
+const FACE = 32; // wall face hanging below every horizontal cap (3/4 perspective)
 const DOOR = 48; // doorway opening in a horizontal wall
 const DOOR_V = 64; // doorway opening in a vertical wall (the end face of the wall above takes FACE of it)
 const PAD = 48; // plate padding around the grid
@@ -185,9 +185,40 @@ function wallFace(x: number, y: number, length: number, th: (typeof THEMES)[Laby
   }
   // shadow on the floor below the face
   const sh = new Graphics();
-  [0.32, 0.2, 0.1].forEach((alpha, i) => sh.rect(x, top + FACE + i * 4, length, 4).fill({ color: 0x000000, alpha }));
+  [0.3, 0.18, 0.08].forEach((alpha, i) => sh.rect(x, top + FACE + i * 4, length, 4).fill({ color: 0x000000, alpha }));
   c.addChild(sh);
   return c;
+}
+
+const DECOR_FLOOR = ['decor_bones', 'decor_skulls', 'decor_rubble', 'decor_barrel', 'decor_crate', 'decor_mushrooms', 'decor_candles', 'decor_web'];
+const DECOR_WALL = ['decor_torch', 'decor_banner', 'decor_chains'];
+const DECOR_THEME: Record<LabyrinthTheme, string> = { toa: 'decor_sand', cox: 'decor_moss', tob: 'decor_blood' };
+
+const hashStr = (s: string) => {
+  let h = 2166136261;
+  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h;
+};
+
+/**
+ * Room decor: 1–3 small props per visited room, chosen and placed from the room id so they never
+ * move. Floor props sit in the art zone's corners, wall props hang on the back wall's face.
+ */
+function decorate(cell: Container, roomId: string, theme: LabyrinthTheme) {
+  if (!hasArt('decor_bones')) return; // the decor set is not generated yet
+  const h = hashStr(roomId);
+  const n = 1 + (h % 3);
+  const floorPool = [...DECOR_FLOOR, DECOR_THEME[theme], DECOR_THEME[theme]];
+  const place = (name: string, x: number, y: number) => {
+    const s = sprite(name);
+    s.anchor.set(0.5, 1);
+    s.position.set(x, y);
+    cell.addChild(s);
+  };
+  const left = (h >> 4) & 1;
+  place(floorPool[(h >> 5) % floorPool.length]!, left ? 22 : CW - 22, FEET_Y - 2);
+  if (n >= 2) place(DECOR_WALL[(h >> 9) % DECOR_WALL.length]!, left ? CW - 28 : 28, WALL / 2 + FACE - 3);
+  if (n >= 3) place(floorPool[(h >> 13) % floorPool.length]!, left ? CW - 22 : 22, FEET_Y - 2);
 }
 
 /** Drop shadow under a prop or character standing at (0,0). */
@@ -346,6 +377,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const cell = new Container();
         cell.position.set(o.x, o.y);
         cell.hitArea = { contains: (px, py) => px >= WALL / 2 && py >= WALL / 2 && px <= CW - WALL / 2 && py <= CH - WALL / 2 };
+        if (state === 'visited') decorate(cell, r.id, lab.theme);
         // art zone
         if (state === 'known') {
           const q = text('?', FONT.title, { size: FONT_SIZE * 2 });
