@@ -4,7 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-Next: `chests-keys-doors` (open chest / use key endpoints — engine already has the rules), then `admin-panel` (needed before any real event: users/RSN/teams/event/passwords), `live-board-pixi`, `manual-upload-approval`, `discord-bot`.
+Doing: `chests-keys-doors` (open-chest with race rule, use-key).
 
 ## Done recently
 - 2026-09-27: **real end-to-end drop confirmed** — owner killed giant rats with Dink for Discord (Min Loot Value 0) and the Rat tunnels counter advanced live. Placeholder board drop names verified against the OSRS Wiki.
