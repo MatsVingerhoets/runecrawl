@@ -65,9 +65,9 @@ export async function teamTokens(db: Db, eventId: string): Promise<TeamToken[]> 
   });
 }
 
-export async function viewForTeam(db: Db, ctx: GameContext): Promise<TeamView> {
+export async function viewForTeam(db: Db, ctx: GameContext, revealAll = false): Promise<TeamView> {
   const state = await loadState(db, ctx);
-  return buildTeamView(ctx.board, state, await emptiedChests(db, ctx.event.id));
+  return buildTeamView(ctx.board, state, await emptiedChests(db, ctx.event.id), revealAll);
 }
 
 export type MoveOutcome = { ok: true; view: TeamView } | { ok: false; reason: string };

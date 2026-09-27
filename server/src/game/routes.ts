@@ -6,14 +6,17 @@ import { contextForUser, moveTeam, openChestForTeam, teamTokens, useKeyForTeam, 
 export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promise<void> {
   const { db } = opts;
 
-  app.get('/api/game', { preHandler: app.requireUser }, async (req) => {
+  app.get<{ Querystring: { reveal?: string } }>('/api/game', { preHandler: app.requireUser }, async (req) => {
     const ctx = await contextForUser(db, req.auth!.userId);
     if (!ctx) return { event: null };
+    // Admins may preview the whole board (design/testing); players always get fog.
+    const revealAll = req.auth!.isAdmin && req.query.reveal === '1';
     return {
       event: { id: ctx.event.id, name: ctx.event.name, endsAt: ctx.event.endsAt },
       team: { id: ctx.team.id, name: ctx.team.name, color: ctx.team.color },
-      view: await viewForTeam(db, ctx),
+      view: await viewForTeam(db, ctx, revealAll),
       teams: await teamTokens(db, ctx.event.id),
+      revealAll,
     };
   });
 

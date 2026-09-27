@@ -3,25 +3,35 @@ import type { TeamToken, TeamView } from '@runecrawl/shared';
 
 export interface GameSnapshot {
   event: { id: string; name: string; endsAt: string | null } | null;
+  revealAll?: boolean;
   team?: { id: string; name: string; color: string };
   view?: TeamView;
   teams?: TeamToken[];
 }
 
 /** Fetches /api/game and refetches whenever the live socket says something changed. */
+const REVEAL_KEY = 'runecrawl.reveal';
+
 export function useGame(enabled: boolean) {
   const [game, setGame] = useState<GameSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reveal, setRevealState] = useState(() => localStorage.getItem(REVEAL_KEY) === '1');
+  const url = reveal ? '/api/game?reveal=1' : '/api/game';
 
   const refresh = useCallback(async () => {
-    const res = await fetch('/api/game');
+    const res = await fetch(url);
     if (res.ok) setGame((await res.json()) as GameSnapshot);
+  }, [url]);
+
+  const setReveal = useCallback((on: boolean) => {
+    localStorage.setItem(REVEAL_KEY, on ? '1' : '0');
+    setRevealState(on);
   }, []);
 
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    fetch('/api/game')
+    fetch(url)
       .then(async (res) => {
         if (active && res.ok) setGame((await res.json()) as GameSnapshot);
       })
@@ -50,7 +60,7 @@ export function useGame(enabled: boolean) {
       if (timer) clearTimeout(timer);
       socket?.close();
     };
-  }, [enabled, refresh]);
+  }, [enabled, refresh, url]);
 
   /** POSTs a team action; on success the fresh view comes back and replaces the snapshot. */
   const act = useCallback(
@@ -68,5 +78,5 @@ export function useGame(enabled: boolean) {
     [refresh],
   );
 
-  return { game, error, act, refresh };
+  return { game, error, act, refresh, reveal, setReveal };
 }

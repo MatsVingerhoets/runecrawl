@@ -105,6 +105,12 @@ describe.skipIf(!handle)('game API', () => {
     expect(raw).not.toContain('-boss');
   });
 
+  it('never reveals the board to players, even with ?reveal=1', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/game?reveal=1', cookies: cookies.p1 });
+    expect(res.json().revealAll).toBe(false);
+    expect(res.json().view.rooms.length).toBeLessThanOrEqual(3);
+  });
+
   it('moves one cell, persists it, and refuses illegal moves', async () => {
     expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: 'sewers-boss' } })).statusCode).toBe(400);
     const ok = await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: first } });

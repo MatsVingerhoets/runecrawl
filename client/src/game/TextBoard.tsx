@@ -58,7 +58,7 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
         ))}
       </p>
       {error && <p className="error">{error}</p>}
-      <p className="status">Known rooms: {view.rooms.map((r) => `${r.name}${r.visited ? '' : '?'}`).join(', ')}</p>
+      {view.rooms.length <= 12 && <p className="status">Known rooms: {view.rooms.map((r) => `${r.name}${r.visited ? '' : '?'}`).join(', ')}</p>}
       <p className="status">
         Teams:{' '}
         {game.teams!.map((t) => (

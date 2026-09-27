@@ -53,9 +53,12 @@ export function visibleRooms(board: Board, state: TeamState): Set<RoomId> {
   return seen;
 }
 
-/** Fog-of-war projection of the authoritative state. This is the ONLY shape that may leave the server. */
-export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[]): TeamView {
-  const visible = visibleRooms(board, state);
+/**
+ * Fog-of-war projection of the authoritative state. This is the ONLY shape that may leave the server.
+ * `revealAll` (admin preview only) exposes every room and edge; chest contents stay hidden even then.
+ */
+export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false): TeamView {
+  const visible = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
   const rooms: RoomView[] = [...visible].map((id) => {
     const r = board.rooms[id]!;
     const view: RoomView = { id, labyrinth: r.labyrinth, kind: r.kind, name: r.name, x: r.x, y: r.y, visited: state.visited.includes(id) };
@@ -65,7 +68,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
   });
   // Only openings of VISITED cells are known: an edge between two merely-adjacent cells would reveal a wall layout.
   const edges: EdgeView[] = board.edges
-    .filter((e) => visible.has(e.from) && visible.has(e.to) && (state.visited.includes(e.from) || state.visited.includes(e.to)))
+    .filter((e) => visible.has(e.from) && visible.has(e.to) && (revealAll || state.visited.includes(e.from) || state.visited.includes(e.to)))
     .map((e) => {
       const v: EdgeView = { from: e.from, to: e.to };
       if (e.oneWay) v.oneWay = true;

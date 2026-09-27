@@ -37,7 +37,7 @@ function NotInvited() {
 
 export function App() {
   const auth = useMe();
-  const { game, error, act } = useGame(auth.kind === 'user');
+  const { game, error, act, reveal, setReveal } = useGame(auth.kind === 'user');
   const [lastLoot, setLastLoot] = useState<string[] | null>(null);
   const onMove = useCallback((to: string) => void act('move', { to }).then(() => setLastLoot(null)), [act]);
   const onUseKey = useCallback((to: string) => void act('use-key', { to }), [act]);
@@ -92,6 +92,11 @@ export function App() {
           )}
         </span>
         <nav>
+          {me.isAdmin && (
+            <label className="reveal" title="Admin preview: show every cell (players always see fog)">
+              <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> reveal board
+            </label>
+          )}
           {me.isAdmin && <a href="/admin">Dungeon master</a>}
           <form method="post" action="/api/auth/logout">
             <button type="submit" className="link">
@@ -102,7 +107,7 @@ export function App() {
       </header>
       {game ? (
         <>
-          {game.event && game.view && <PixiBoard view={game.view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onMove} />}
+          {game.event && game.view && <PixiBoard view={game.view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onMove} revealAll={!!game.revealAll} />}
           <TextBoard game={game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} />
         </>
       ) : (

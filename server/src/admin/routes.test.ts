@@ -110,6 +110,17 @@ describe.skipIf(!handle)('admin API', () => {
     expect(ov.board.rooms.length).toBeGreaterThan(20);
   });
 
+  it('lets an admin preview the whole board without chest contents', async () => {
+    // boss is on the Red team via alice's slot? no: put boss on a team of their own
+    const t = await asBoss('POST', `/api/admin/events/${eventId}/teams`, { name: 'Staff', color: '#999999' });
+    expect(t.statusCode).toBe(200);
+    expect((await asBoss('POST', `/api/admin/teams/${t.json().id}/members`, { userId: userIds.boss })).statusCode).toBe(200);
+    const res = await asBoss('GET', '/api/game?reveal=1');
+    expect(res.json().revealAll).toBe(true);
+    expect(res.json().view.rooms.length).toBe(150);
+    expect(JSON.stringify(res.json())).not.toContain('contents');
+  });
+
   it('undoes a counted drop and recomputes the room; fixes a team position', async () => {
     // alice plays: move to the rat tunnels, get 3 bones via the engine path (dink)
     const alice = (await handle!.db.query.users.findFirst({ where: eq(schema.users.id, userIds.a!) }))!;

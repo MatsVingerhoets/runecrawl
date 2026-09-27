@@ -97,3 +97,4 @@ button.link { background: none; box-shadow: none; color: #8a7a5a; padding: 0; ma
 button.link:hover { background: none; color: #e8d9b0; }
 .game .board { max-width: none; margin-top: 0.6rem; }
 .game .dink { margin: 0.6rem 0; max-width: none; }
+.topbar .reveal { color: #8a7a5a; font-size: 0.9rem; cursor: pointer; }
