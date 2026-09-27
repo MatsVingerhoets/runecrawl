@@ -169,7 +169,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       style: style(12, '#e8d9b0', { wordWrap: true, wordWrapWidth: CELL - 8, align: 'center', lineHeight: 14 }),
     });
     label.anchor.set(0.5, 1);
-    label.position.set(CELL / 2, CELL - 4);
+    label.position.set(CELL / 2, CELL - WALL / 2 - 2);
     g.addChild(label);
     if (!r.visited) {
       const q = new Text({ text: '?', style: style(30, '#ffb000') });
@@ -206,7 +206,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     if (len <= 0) return;
     const n = Math.max(1, Math.round(len / TP));
     for (let i = 0; i < n; i++) {
-      const sp = new Sprite(tile(T.wallFace));
+      const sp = new Sprite(tile(T.wallCap));
       sp.scale.set(SCALE);
       sp.anchor.set(0.5);
       if (horizontal) sp.position.set(x1 + (i + 0.5) * (len / n), y1);
