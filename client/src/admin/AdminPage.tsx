@@ -12,7 +12,8 @@ interface Overview {
 }
 
 async function call(method: string, url: string, body?: unknown): Promise<{ ok: boolean; error?: string }> {
-  const res = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  // Only send a JSON content type with an actual body: Fastify rejects an empty JSON body with 400.
+  const res = await fetch(url, body === undefined ? { method } : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   if (res.ok) return { ok: true };
   const json = (await res.json().catch(() => ({}))) as { error?: string };
   return { ok: false, error: json.error ?? `HTTP ${res.status}` };
