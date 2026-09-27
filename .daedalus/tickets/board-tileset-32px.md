@@ -10,7 +10,7 @@ Replace the 0x72 stand-ins with our own 32px set made with Retro Diffusion (owne
 Pipeline done 2026-09-27 (manifest, build script + tests, atlas loader with themed lookup, verified end to end with fake tiles). Waiting on the owner's generations.
 
 Acceptance criteria:
-- [ ] Structural set: 6+ floor variants, wall face/cap/corners/T-joints, doorway arch, locked door (closed/open), chest (closed/open/mimic), start stairs, boss gate
+- [ ] Structural set: floor ✅ + wall ✅ (2026-09-27, generated via MCP, ~$0.20 spent incl. candidates), still open: doorway arch, door closed/open, chest closed/open/mimic, stairs, gravestone, win chest
 - [ ] Marker set: keys ×3, one-way arrow, trapdoor, portal, agility shortcut, random-event ×3, "???" tile, item icons (shield, dash, skip, clairvoyance, steal)
 - [x] ToA / CoX / ToB palette variants produced by `scripts/build-atlas.mjs` from the base set; upscaled exports are reversed and smoothed ones flagged (tests)
 - [x] Packed into `client/public/tiles/runecrawl-32.{png,json}` (Pixi spritesheet); renderer references tiles by name only, themed variant first

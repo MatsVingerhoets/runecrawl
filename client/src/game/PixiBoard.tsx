@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
-import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, loadArt, mobFor, pick, sprite, THEMES, TILE } from './art';
+import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, loadArt, mobFor, pick, size, sprite, THEMES, TILE } from './art';
 
 /**
  * Grid renderer at a 32px native tile scale. Each labyrinth sits on a themed background plate
@@ -128,10 +128,14 @@ const text = (str: string, font: string, opts: { size?: number; wrap?: number; a
 function wallStrip(x: number, y: number, length: number, horizontal: boolean, tint: number, theme: LabyrinthTheme): Container {
   const c = new Container();
   const name = horizontal ? 'wall_h' : 'wall_v';
+  const period = horizontal ? size(name, theme).w : size(name, theme).h; // the texture may be wider than one tile
   let pos = 0;
   while (pos < length) {
-    const len = Math.min(TILE, length - pos);
-    const s = horizontal ? sprite(name, len, TILE, theme) : sprite(name, TILE, len, theme);
+    // walk through the texture in world space so a seamless band stays continuous across segments
+    const world = horizontal ? x + pos : y + pos;
+    const off = ((world % period) + period) % period;
+    const len = Math.min(period - off, length - pos);
+    const s = horizontal ? sprite(name, len, TILE, theme, off, 0) : sprite(name, TILE, len, theme, 0, off);
     if (!isThemed(name, theme)) s.tint = tint; // stand-ins are grey and get the theme colour by tint
     s.position.set(horizontal ? x + pos : x - WALL / 2, horizontal ? y - WALL / 2 : y + pos);
     c.addChild(s);
@@ -145,7 +149,10 @@ function floorFill(r: Rect, seed: string, tint: number, theme: LabyrinthTheme, d
   const c = new Container();
   for (let ty = 0; ty < r.h; ty += TILE) {
     for (let tx = 0; tx < r.w; tx += TILE) {
-      const name = pick(FLOORS, `${seed}:${tx}:${ty}`);
+      // generated floors are one seamless 64px texture split into quadrants floor_1..4: lay them by
+      // world position so the pattern continues across cells; stand-ins pick a random variant
+      const themed = isThemed('floor_1', theme);
+      const name = themed ? `floor_${1 + (Math.floor((r.x + tx) / TILE) & 1) + 2 * (Math.floor((r.y + ty) / TILE) & 1)}` : pick(FLOORS, `${seed}:${tx}:${ty}`);
       const f = sprite(name, Math.min(TILE, r.w - tx), Math.min(TILE, r.h - ty), theme);
       // themed art is already coloured: only darken it for fog; stand-ins get the full tint
       f.tint = isThemed(name, theme) ? darken(0xffffff, dim) : tint;

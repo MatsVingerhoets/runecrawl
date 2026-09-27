@@ -2,41 +2,250 @@
   "$comment": "Tile vocabulary of the board (see art/PROMPTS.md). Generated PNGs go in art/gen/<file> (or art/gen/<theme>/<file> for a hand-made theme variant); `npm run art:build` validates, downsamples upscaled exports, recolours themed entries per theme and packs client/public/tiles/runecrawl-32.{png,json}.",
   "tile": 32,
   "themes": {
-    "toa": { "label": "Sunken sandstone (Tombs of Amascut)", "ramp": ["#2a1c0c", "#6a4a22", "#b08a4c", "#e2c98e", "#f6ecc8"] },
-    "cox": { "label": "Mossy grey stone (Chambers of Xeric)", "ramp": ["#0f1712", "#2c3f32", "#5c7a5e", "#9cb597", "#d6e4cf"] },
-    "tob": { "label": "Blood crypt (Theatre of Blood)", "ramp": ["#180810", "#4a1a30", "#8a3e5c", "#c98299", "#eec6d2"] }
+    "toa": {
+      "label": "Sunken sandstone (Tombs of Amascut)",
+      "ramp": [
+        "#2a1c0c",
+        "#6a4a22",
+        "#b08a4c",
+        "#e2c98e",
+        "#f6ecc8"
+      ]
+    },
+    "cox": {
+      "label": "Mossy grey stone (Chambers of Xeric)",
+      "ramp": [
+        "#0f1712",
+        "#2c3f32",
+        "#5c7a5e",
+        "#9cb597",
+        "#d6e4cf"
+      ]
+    },
+    "tob": {
+      "label": "Blood crypt (Theatre of Blood)",
+      "ramp": [
+        "#180810",
+        "#4a1a30",
+        "#8a3e5c",
+        "#c98299",
+        "#eec6d2"
+      ]
+    }
   },
   "entries": [
-    { "name": "floor", "file": "floor.png", "w": 64, "h": 64, "themed": true, "tile": "xy", "split": 32, "as": ["floor_1", "floor_2", "floor_3", "floor_4"] },
-    { "name": "floor_b", "file": "floor_b.png", "w": 64, "h": 64, "themed": true, "tile": "xy", "split": 32, "as": ["floor_5", "floor_6", "floor_7", "floor_8"], "optional": true },
-    { "name": "wall_h", "file": "wall_h.png", "w": 32, "h": 32, "themed": true, "tile": "x" },
-    { "name": "wall_v", "file": "wall_v.png", "w": 32, "h": 32, "themed": true, "tile": "y", "fallbackRotate": "wall_h" },
-    { "name": "arch_h", "file": "arch_h.png", "w": 48, "h": 32, "themed": true },
-    { "name": "arch_v", "file": "arch_v.png", "w": 32, "h": 48, "themed": true, "fallbackRotate": "arch_h" },
-    { "name": "door_closed", "file": "door_closed.png", "w": 32, "h": 32 },
-    { "name": "door_open", "file": "door_open.png", "w": 32, "h": 32 },
-    { "name": "chest_closed", "file": "chest_closed.png", "w": 32, "h": 32 },
-    { "name": "chest_open", "file": "chest_open.png", "w": 32, "h": 32 },
-    { "name": "chest_mimic", "file": "chest_mimic.png", "w": 32, "h": 32 },
-    { "name": "win_chest_closed", "file": "win_chest_closed.png", "w": 64, "h": 64 },
-    { "name": "win_chest_open", "file": "win_chest_open.png", "w": 64, "h": 64 },
-    { "name": "stairs", "file": "stairs.png", "w": 32, "h": 32 },
-    { "name": "gravestone", "file": "gravestone.png", "w": 32, "h": 32 },
-    { "name": "key_bronze", "file": "key_bronze.png", "w": 32, "h": 32 },
-    { "name": "key_iron", "file": "key_iron.png", "w": 32, "h": 32 },
-    { "name": "key_steel", "file": "key_steel.png", "w": 32, "h": 32 },
-    { "name": "lock", "file": "lock.png", "w": 32, "h": 32 },
-    { "name": "trapdoor", "file": "trapdoor.png", "w": 32, "h": 32 },
-    { "name": "portal", "file": "portal.png", "w": 32, "h": 32 },
-    { "name": "agility", "file": "agility.png", "w": 32, "h": 32 },
-    { "name": "event_genie", "file": "event_genie.png", "w": 32, "h": 32 },
-    { "name": "event_chicken", "file": "event_chicken.png", "w": 32, "h": 32 },
-    { "name": "event_forester", "file": "event_forester.png", "w": 32, "h": 32 },
-    { "name": "mystery", "file": "mystery.png", "w": 32, "h": 32 },
-    { "name": "item_shield", "file": "item_shield.png", "w": 32, "h": 32 },
-    { "name": "item_dash", "file": "item_dash.png", "w": 32, "h": 32 },
-    { "name": "item_skip", "file": "item_skip.png", "w": 32, "h": 32 },
-    { "name": "item_clairvoyance", "file": "item_clairvoyance.png", "w": 32, "h": 32 },
-    { "name": "item_steal", "file": "item_steal.png", "w": 32, "h": 32 }
+    {
+      "name": "floor",
+      "file": "floor.png",
+      "w": 64,
+      "h": 64,
+      "themed": true,
+      "tile": "xy",
+      "split": 32,
+      "as": [
+        "floor_1",
+        "floor_2",
+        "floor_3",
+        "floor_4"
+      ]
+    },
+    {
+      "name": "floor_b",
+      "file": "floor_b.png",
+      "w": 64,
+      "h": 64,
+      "themed": true,
+      "tile": "xy",
+      "split": 32,
+      "as": [
+        "floor_5",
+        "floor_6",
+        "floor_7",
+        "floor_8"
+      ],
+      "optional": true
+    },
+    {
+      "name": "wall_h",
+      "file": "wall_h.png",
+      "w": 64,
+      "h": 32,
+      "themed": true,
+      "tile": "x"
+    },
+    {
+      "name": "wall_v",
+      "file": "wall_v.png",
+      "w": 32,
+      "h": 64,
+      "themed": true,
+      "tile": "y",
+      "fallbackRotate": "wall_h"
+    },
+    {
+      "name": "arch_h",
+      "file": "arch_h.png",
+      "w": 48,
+      "h": 32,
+      "themed": true
+    },
+    {
+      "name": "arch_v",
+      "file": "arch_v.png",
+      "w": 32,
+      "h": 48,
+      "themed": true,
+      "fallbackRotate": "arch_h"
+    },
+    {
+      "name": "door_closed",
+      "file": "door_closed.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "door_open",
+      "file": "door_open.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "chest_closed",
+      "file": "chest_closed.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "chest_open",
+      "file": "chest_open.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "chest_mimic",
+      "file": "chest_mimic.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "win_chest_closed",
+      "file": "win_chest_closed.png",
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "win_chest_open",
+      "file": "win_chest_open.png",
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "stairs",
+      "file": "stairs.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "gravestone",
+      "file": "gravestone.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "key_bronze",
+      "file": "key_bronze.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "key_iron",
+      "file": "key_iron.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "key_steel",
+      "file": "key_steel.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "lock",
+      "file": "lock.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "trapdoor",
+      "file": "trapdoor.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "portal",
+      "file": "portal.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "agility",
+      "file": "agility.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "event_genie",
+      "file": "event_genie.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "event_chicken",
+      "file": "event_chicken.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "event_forester",
+      "file": "event_forester.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "mystery",
+      "file": "mystery.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "item_shield",
+      "file": "item_shield.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "item_dash",
+      "file": "item_dash.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "item_skip",
+      "file": "item_skip.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "item_clairvoyance",
+      "file": "item_clairvoyance.png",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "item_steal",
+      "file": "item_steal.png",
+      "w": 32,
+      "h": 32
+    }
   ]
 }

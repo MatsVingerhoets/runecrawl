@@ -5,6 +5,10 @@ what `npm run art:build` looks for under `art/gen/`.
 
 ## Workflow
 
+Claude can run these itself through the Retro Diffusion MCP (`create_inference`) — prices are
+tiny (single tile $0.025–0.03, RD Pro props ~$0.18) but it is real money: estimate first, batches
+need the owner's OK. Manual route:
+
 1. Generate in the Retro Diffusion web app with the settings in the table (style, size, tiling,
    background removal). Reuse the **same seed** for a batch so the pieces match.
 2. Download the result at **native size** (no "upscaled" export). If the app only offers an
@@ -27,37 +31,42 @@ script recolours them per theme by mapping brightness onto each theme's ramp (sa
 mossy grey-green / blood-red purple). Keep them low-saturation and mid-contrast so the ramps have
 room. Props (doors, chests, keys, markers) are generated in colour and are shared by all themes.
 
-Sizes are native pixels. "Tile X" / "Tile Y" = the app's seamless-tiling toggle for that axis.
-"Cut-out" = generate on a transparent background (remove background). Style names refer to the
-app's style presets (Tileset / Texture for surfaces, Top Down Asset or Item for props); if a preset
-is missing use the closest one.
+Sizes are native pixels. "Cut-out" = generate on a plain white background and remove it
+(`remove_bg`). Style ids are the API's: `rd_tile__single_tile` (surfaces, 16–64px, tiles on its
+own — it REJECTS the tile_x/tile_y flags, so check seams on a 2×2 repeat; one in three came out
+with a visible seam), `rd_tile__tile_object` (props 16–96px, cheap), `rd_pro__topdown` /
+`rd_pro__default` (props, higher quality, ~6× the price, take `reference_images`),
+`rd_pro__pixelate` (convert a wiki render), `rd_tile__scene_object` (64–384px plates/bosses).
+Never write "pixel art" in a prompt: the style handles rendering. Describe the subject only.
 
 ## Batch 1 — structure (recoloured per theme by the script)
 
 | file | size | style | tiling | prompt (after the house style) |
 |---|---|---|---|---|
-| `floor.png` | 64×64 | Texture / Tileset | Tile X+Y | worn grey stone dungeon floor, large flagstones with thin dark mortar lines, a few cracks and small pebbles, subtle dirt, even lighting, seamless |
-| `floor_b.png` (optional) | 64×64 | Texture / Tileset | Tile X+Y | same as floor.png with a different seed: a drain grate in one corner, a bone fragment, slightly more cracks |
-| `wall_h.png` | 32×32 | Texture / Tileset | Tile X | top-down thick stone brick dungeon wall segment seen from above, rows of grey bricks with dark mortar, lit from the top, a darker band along the bottom edge as the wall face, seamless left-right |
-| `wall_v.png` (optional) | 32×32 | Texture / Tileset | Tile Y | the same wall running top to bottom, seamless up-down (skip it: the script rotates wall_h if missing) |
-| `arch_h.png` | 48×32 | Top Down Asset | none, cut-out | stone archway doorway in a thick wall seen from above, dark opening in the middle, keystone at the top, grey bricks framing it |
-| `arch_v.png` (optional) | 32×48 | Top Down Asset | none, cut-out | the same archway rotated for a wall running top to bottom (skip it: the script rotates arch_h) |
+| `floor.png` ✅ | 64×64 | `rd_tile__single_tile` | — | **done (seed 7, take 1):** dungeon floor of large flat irregular flagstones, polygonal paving slabs with thin dark gaps between them, dusty worn grey stone, a small crack and a pebble, seen from directly above, even lighting — came out as fine cobble; "flagstone" prompts tend to produce brick courses |
+| `floor_b.png` (optional) | 64×64 | `rd_tile__single_tile` | — | same with a different seed: a drain grate in one corner, a bone fragment, slightly more cracks |
+| `wall_h.png` ✅ | 64×32 | `rd_tile__single_tile` | — | **done (seed 7, take 1):** top of a thick dungeon wall seen from directly above, a horizontal band of large grey stone blocks with dark mortar joints, a bright highlight edge along the top and a deep shadow edge along the bottom |
+| `wall_v.png` (optional) | 32×64 | `rd_tile__single_tile` | — | the same wall running top to bottom (skip it: the script rotates wall_h if missing) |
+| `arch_h.png` | 48×32 | `rd_tile__tile_object` | cut-out | stone archway doorway in a thick wall seen from above, dark opening in the middle, keystone at the top, grey bricks framing it |
+| `arch_v.png` (optional) | 32×48 | `rd_tile__tile_object` | cut-out | the same archway rotated for a wall running top to bottom (skip it: the script rotates arch_h) |
 
 ## Batch 2 — doors, chests, start, gravestone (shared colour props, cut-out)
 
+Style: `rd_tile__tile_object` first (cheap); redo a piece in `rd_pro__topdown` only if it reads badly.
+
 | file | size | style | prompt |
 |---|---|---|---|
-| `door_closed.png` | 32×32 | Top Down Asset | heavy closed wooden dungeon door with iron bands and a large keyhole, seen from the front, dark oak, small rivets |
-| `door_open.png` | 32×32 | Top Down Asset | the same wooden door swung open, dark doorway visible behind it |
-| `chest_closed.png` | 32×32 | Item | closed wooden treasure chest with gold trim and an iron lock, three-quarter view, RuneScape style |
-| `chest_open.png` | 32×32 | Item | the same treasure chest open and empty, lid up, dark interior |
-| `chest_mimic.png` | 32×32 | Item | the same treasure chest as a mimic: lid half open with sharp teeth and a red tongue, one eye |
-| `win_chest_closed.png` | 64×64 | Item | ornate golden treasure chest with purple gems and glowing edges, closed, prize chest |
-| `win_chest_open.png` | 64×64 | Item | the same golden chest wide open, overflowing with gold coins and gems, glowing |
-| `stairs.png` | 32×32 | Top Down Asset | stone stairs descending into darkness seen from above, dungeon entrance |
-| `gravestone.png` | 32×32 | Item | small grey stone gravestone with a cross, cracked, tiny grass tufts at the base, RuneScape gravestone |
+| `door_closed.png` | 32×32 | tile_object | heavy closed wooden dungeon door with iron bands and a large keyhole, seen from the front, dark oak, small rivets |
+| `door_open.png` | 32×32 | tile_object | the same wooden door swung open, dark doorway visible behind it |
+| `chest_closed.png` | 32×32 | tile_object | closed wooden treasure chest with gold trim and an iron lock, three-quarter view, RuneScape style |
+| `chest_open.png` | 32×32 | tile_object | the same treasure chest open and empty, lid up, dark interior |
+| `chest_mimic.png` | 32×32 | tile_object | the same treasure chest as a mimic: lid half open with sharp teeth and a red tongue, one eye |
+| `win_chest_closed.png` | 64×64 | tile_object | ornate golden treasure chest with purple gems and glowing edges, closed, prize chest |
+| `win_chest_open.png` | 64×64 | tile_object | the same golden chest wide open, overflowing with gold coins and gems, glowing |
+| `stairs.png` | 32×32 | tile_object | stone stairs descending into darkness seen from above, dungeon entrance |
+| `gravestone.png` | 32×32 | tile_object | small grey stone gravestone with a cross, cracked, tiny grass tufts at the base, RuneScape gravestone |
 
-## Batch 3 — markers and item icons (32×32, cut-out, style Item)
+## Batch 3 — markers and item icons (32×32, cut-out, style `rd_tile__tile_object`)
 
 | file | prompt |
 |---|---|

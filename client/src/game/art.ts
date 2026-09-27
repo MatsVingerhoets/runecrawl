@@ -138,16 +138,27 @@ export const hasArt = (name: string, theme?: LabyrinthTheme): boolean => !!fromA
 /** True when the atlas has a per-theme variant (already coloured for that labyrinth). */
 export const isThemed = (name: string, theme?: LabyrinthTheme): boolean => !!theme && !!atlas?.textures[`${theme}/${name}`];
 
-/** Texture for a tile name, optionally cropped to a smaller native size (for partial wall tiles). */
-export function tex(name: string, w?: number, h?: number, theme?: LabyrinthTheme): Texture {
+/** Native size of a tile (atlas frame, else the stand-in's declared size). */
+export function size(name: string, theme?: LabyrinthTheme): { w: number; h: number } {
+  const real = fromAtlas(name, theme);
+  return real ? { w: real.frame.width, h: real.frame.height } : { w: standin(name).w, h: standin(name).h };
+}
+
+/**
+ * Texture for a tile name, optionally cropped to (w,h) starting at (ox,oy) inside the tile —
+ * wall strips use this to walk through a texture wider than 32px, floors to pick a quadrant.
+ */
+export function tex(name: string, w?: number, h?: number, theme?: LabyrinthTheme, ox = 0, oy = 0): Texture {
   if (!source) throw new Error('art not loaded');
   const real = fromAtlas(name, theme);
-  const key = `${real ? (isThemed(name, theme) ? theme + '/' : 'atlas:') : ''}${name}:${w ?? ''}:${h ?? ''}`;
+  const key = `${real ? (isThemed(name, theme) ? theme + '/' : 'atlas:') : ''}${name}:${w ?? ''}:${h ?? ''}:${ox}:${oy}`;
   let t = cache.get(key);
   if (t) return t;
   if (real) {
     const f = real.frame;
-    t = w === undefined && h === undefined ? real : new Texture({ source: real.source, frame: new Rectangle(f.x, f.y, Math.min(w ?? f.width, f.width), Math.min(h ?? f.height, f.height)) });
+    const cw = Math.min(w ?? f.width, f.width - ox);
+    const ch = Math.min(h ?? f.height, f.height - oy);
+    t = w === undefined && h === undefined && ox === 0 && oy === 0 ? real : new Texture({ source: real.source, frame: new Rectangle(f.x + ox, f.y + oy, cw, ch) });
   } else {
     const si = standin(name);
     const r = rects.get(si.src) ?? rects.get('floor_1')!;
@@ -160,12 +171,18 @@ export function tex(name: string, w?: number, h?: number, theme?: LabyrinthTheme
   return t;
 }
 
-/** A sprite sized to the tile's native size (w×h), optionally cropped; themed variant when available. */
-export function sprite(name: string, w?: number, h?: number, theme?: LabyrinthTheme): Sprite {
+/** A sprite sized to the tile's native size (w×h), optionally cropped at (ox,oy); themed variant when available. */
+export function sprite(name: string, w?: number, h?: number, theme?: LabyrinthTheme, ox = 0, oy = 0): Sprite {
+  const t = tex(name, w, h, theme, ox, oy);
+  const s = new Sprite(t);
   const real = fromAtlas(name, theme);
-  const s = new Sprite(tex(name, w, h, theme));
-  s.width = w ?? (real ? real.frame.width : standin(name).w);
-  s.height = h ?? (real ? real.frame.height : standin(name).h);
+  if (real) {
+    s.width = t.frame.width;
+    s.height = t.frame.height;
+  } else {
+    s.width = w ?? standin(name).w;
+    s.height = h ?? standin(name).h;
+  }
   return s;
 }
 
