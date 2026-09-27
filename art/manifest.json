@@ -5,31 +5,31 @@
     "toa": {
       "label": "Sunken sandstone (Tombs of Amascut)",
       "ramp": [
-        "#2a1c0c",
-        "#6a4a22",
-        "#b08a4c",
-        "#e2c98e",
-        "#f6ecc8"
+        "#241a0c",
+        "#5a4424",
+        "#9a7a48",
+        "#c9a86e",
+        "#e8d3a2"
       ]
     },
     "cox": {
       "label": "Mossy grey stone (Chambers of Xeric)",
       "ramp": [
-        "#0f1712",
-        "#2c3f32",
-        "#5c7a5e",
-        "#9cb597",
-        "#d6e4cf"
+        "#0e1410",
+        "#26312a",
+        "#4a574c",
+        "#75827a",
+        "#a0aa9c"
       ]
     },
     "tob": {
       "label": "Blood crypt (Theatre of Blood)",
       "ramp": [
-        "#180810",
-        "#4a1a30",
-        "#8a3e5c",
-        "#c98299",
-        "#eec6d2"
+        "#150910",
+        "#3a1a28",
+        "#5f3140",
+        "#8a5062",
+        "#b07a8a"
       ]
     }
   },
