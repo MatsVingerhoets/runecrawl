@@ -13,13 +13,16 @@
     "start": "npm run start -w server",
     "lint": "eslint . && npm run typecheck",
     "typecheck": "tsc -p shared --noEmit && tsc -p server --noEmit && tsc -p client --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "art:build": "node scripts/build-atlas.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/pngjs": "^6.0.5",
     "eslint": "^10.11.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.12.0",
+    "pngjs": "^7.0.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.70.1",
     "vitest": "^5.0.2"

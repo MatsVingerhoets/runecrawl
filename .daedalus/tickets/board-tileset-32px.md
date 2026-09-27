@@ -1,15 +1,17 @@
 ---
 title: Generate the 32px dungeon tileset in three themes
-status: todo
+status: doing
 created: 2026-09-27
 updated: 2026-09-27
 ---
 
-Replace the 0x72 stand-ins with our own 32px set made with Retro Diffusion (owner generates from prompts; Claude post-processes, packs the sheet and writes the tile list). One theme is generated, the other two are palette-swapped by script. Blocked by: board-32px-foundation.
+Replace the 0x72 stand-ins with our own 32px set made with Retro Diffusion (owner generates from `art/PROMPTS.md`; `npm run art:build` validates, downsamples, recolours per theme and packs `client/public/tiles/runecrawl-32.{png,json}`). Tiles can arrive one at a time: names missing from the atlas keep their stand-in.
+
+Pipeline done 2026-09-27 (manifest, build script + tests, atlas loader with themed lookup, verified end to end with fake tiles). Waiting on the owner's generations.
 
 Acceptance criteria:
 - [ ] Structural set: 6+ floor variants, wall face/cap/corners/T-joints, doorway arch, locked door (closed/open), chest (closed/open/mimic), start stairs, boss gate
 - [ ] Marker set: keys ×3, one-way arrow, trapdoor, portal, agility shortcut, random-event ×3, "???" tile, item icons (shield, dash, skip, clairvoyance, steal)
-- [ ] ToA / CoX / ToB palette variants produced by `scripts/` from the base set; all tiles pass a nearest-neighbour scale check
-- [ ] Packed into `client/public/tiles/runecrawl-32.png` + tile list; renderer references tiles by name only
+- [x] ToA / CoX / ToB palette variants produced by `scripts/build-atlas.mjs` from the base set; upscaled exports are reversed and smoothed ones flagged (tests)
+- [x] Packed into `client/public/tiles/runecrawl-32.{png,json}` (Pixi spritesheet); renderer references tiles by name only, themed variant first
 - [ ] 0x72 and Kenney sheets + licences removed from the repo (fresh start); screenshot of all three themes approved by the owner

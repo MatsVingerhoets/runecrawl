@@ -1,0 +1,214 @@
+#!/usr/bin/env node
+/**
+ * Builds the board's 32px tile atlas from generated PNGs.
+ *
+ *   npm run art:build            # art/gen → client/public/tiles/runecrawl-32.{png,json}
+ *
+ * Per entry in art/manifest.json:
+ *  - loads art/gen/<file>; an export that was upscaled (e.g. 32px art saved at 8×) is detected and
+ *    downsampled back to native size (nearest neighbour), with a warning when blocks are not uniform
+ *  - `split` cuts a larger texture into 32px variants named by `as`
+ *  - `themed` entries additionally get one recoloured copy per theme (`<theme>/<name>`) by mapping
+ *    luminance onto the theme's colour ramp; a hand-made variant at art/gen/<theme>/<file> wins
+ *  - `fallbackRotate` derives a missing tile by rotating another one 90° (wall_v from wall_h)
+ *  - `optional` entries are skipped silently when the file is missing; others are reported
+ * Output is a Pixi spritesheet (frames + meta) so the client loads it with Assets.load().
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PNG } from 'pngjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+export const ROOT = resolve(here, '..');
+
+/** @typedef {{ width: number, height: number, data: Buffer }} Img */
+
+export function readPng(path) {
+  const png = PNG.sync.read(readFileSync(path));
+  return { width: png.width, height: png.height, data: Buffer.from(png.data) };
+}
+
+export function writePng(path, img) {
+  const png = new PNG({ width: img.width, height: img.height });
+  img.data.copy(png.data);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, PNG.sync.write(png));
+}
+
+export function blank(width, height) {
+  return { width, height, data: Buffer.alloc(width * height * 4) };
+}
+
+const px = (img, x, y) => img.data.subarray((y * img.width + x) * 4, (y * img.width + x) * 4 + 4);
+
+/**
+ * Downsample an upscaled export to (w,h). Returns { img, factor, uniform } where `uniform` is the
+ * share of k×k blocks that are a single colour (1 = a clean nearest-neighbour upscale).
+ */
+export function toNative(img, w, h) {
+  if (img.width === w && img.height === h) return { img, factor: 1, uniform: 1 };
+  const kx = img.width / w;
+  const ky = img.height / h;
+  if (kx !== ky || !Number.isInteger(kx) || kx < 1) throw new Error(`size ${img.width}×${img.height} is not an integer multiple of ${w}×${h}`);
+  const k = kx;
+  const out = blank(w, h);
+  let uniformBlocks = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      // sample the block centre; count the block as uniform when all its pixels match it
+      const c = px(img, x * k + (k >> 1), y * k + (k >> 1));
+      let same = true;
+      for (let by = 0; by < k && same; by++) for (let bx = 0; bx < k; bx++) if (!px(img, x * k + bx, y * k + by).equals(c)) { same = false; break; }
+      if (same) uniformBlocks++;
+      c.copy(out.data, (y * w + x) * 4);
+    }
+  }
+  return { img: out, factor: k, uniform: uniformBlocks / (w * h) };
+}
+
+export function crop(img, x, y, w, h) {
+  const out = blank(w, h);
+  for (let yy = 0; yy < h; yy++) img.data.copy(out.data, yy * w * 4, ((y + yy) * img.width + x) * 4, ((y + yy) * img.width + x + w) * 4);
+  return out;
+}
+
+/** Rotate 90° clockwise. */
+export function rotate90(img) {
+  const out = blank(img.height, img.width);
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) px(img, x, y).copy(out.data, ((x) * out.width + (img.height - 1 - y)) * 4);
+  return out;
+}
+
+const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+
+/** Map every opaque pixel's luminance onto a colour ramp (dark → light). Alpha is kept. */
+export function colorize(img, ramp) {
+  const stops = ramp.map(hex);
+  const out = blank(img.width, img.height);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const a = img.data[i + 3];
+    if (a === 0) continue;
+    const l = (0.2126 * img.data[i] + 0.7152 * img.data[i + 1] + 0.0722 * img.data[i + 2]) / 255;
+    const pos = l * (stops.length - 1);
+    const i0 = Math.min(stops.length - 2, Math.floor(pos));
+    const t = pos - i0;
+    for (let c = 0; c < 3; c++) out.data[i + c] = Math.round(stops[i0][c] * (1 - t) + stops[i0 + 1][c] * t);
+    out.data[i + 3] = a;
+  }
+  return out;
+}
+
+/** Shelf packer: frames sorted by height, rows filled left to right, power-of-two sheet. */
+export function pack(frames, maxWidth = 1024, padding = 1) {
+  const order = [...frames].sort((a, b) => b.img.height - a.img.height || b.img.width - a.img.width);
+  let x = padding;
+  let y = padding;
+  let rowH = 0;
+  const placed = [];
+  for (const f of order) {
+    if (x + f.img.width + padding > maxWidth) {
+      x = padding;
+      y += rowH + padding;
+      rowH = 0;
+    }
+    placed.push({ ...f, x, y });
+    x += f.img.width + padding;
+    rowH = Math.max(rowH, f.img.height);
+  }
+  const height = y + rowH + padding;
+  const size = Math.max(64, 2 ** Math.ceil(Math.log2(height)));
+  const width = Math.min(maxWidth, Math.max(64, 2 ** Math.ceil(Math.log2(Math.max(...placed.map((p) => p.x + p.img.width + padding))))));
+  const sheet = blank(width, size);
+  for (const p of placed) for (let yy = 0; yy < p.img.height; yy++) p.img.data.copy(sheet.data, ((p.y + yy) * width + p.x) * 4, yy * p.img.width * 4, (yy + 1) * p.img.width * 4);
+  return { sheet, placed };
+}
+
+/**
+ * @param {{ genDir: string, manifestPath: string, outDir: string, name?: string, log?: (s: string) => void }} opts
+ * @returns {{ frames: string[], missing: string[], warnings: string[] }}
+ */
+export function buildAtlas(opts) {
+  const log = opts.log ?? (() => {});
+  const name = opts.name ?? 'runecrawl-32';
+  const manifest = JSON.parse(readFileSync(opts.manifestPath, 'utf8'));
+  const themes = Object.entries(manifest.themes);
+  /** @type {{ name: string, img: Img }[]} */
+  const frames = [];
+  const missing = [];
+  const warnings = [];
+  const base = new Map();
+
+  const load = (file, entry) => {
+    const path = join(opts.genDir, file);
+    if (!existsSync(path)) return null;
+    const raw = readPng(path);
+    const { img, factor, uniform } = toNative(raw, entry.w, entry.h);
+    if (factor > 1) log(`${file}: downsampled ${factor}× (${Math.round(uniform * 100)}% clean blocks)`);
+    if (uniform < 0.98) warnings.push(`${file}: only ${Math.round(uniform * 100)}% of ${factor}×${factor} blocks are uniform — was it resampled/smoothed? re-export at native size`);
+    return img;
+  };
+
+  const emit = (entryName, img, entry, theme) => {
+    const prefix = theme ? `${theme}/` : '';
+    if (entry.split) {
+      let i = 0;
+      for (let y = 0; y + entry.split <= img.height; y += entry.split) {
+        for (let x = 0; x + entry.split <= img.width; x += entry.split) {
+          const n = entry.as?.[i] ?? `${entryName}_${i + 1}`;
+          frames.push({ name: prefix + n, img: crop(img, x, y, entry.split, entry.split) });
+          i++;
+        }
+      }
+    } else frames.push({ name: prefix + entryName, img });
+  };
+
+  for (const entry of manifest.entries) {
+    let img = load(entry.file, entry);
+    if (!img && entry.fallbackRotate) {
+      const src = base.get(entry.fallbackRotate);
+      if (src) {
+        img = rotate90(src);
+        log(`${entry.name}: derived by rotating ${entry.fallbackRotate}`);
+      }
+    }
+    if (!img) {
+      if (!entry.optional) missing.push(entry.name);
+      continue;
+    }
+    base.set(entry.name, img);
+    emit(entry.name, img, entry);
+    if (entry.themed) {
+      for (const [theme, spec] of themes) {
+        const custom = load(join(theme, entry.file), entry);
+        emit(entry.name, custom ?? colorize(img, spec.ramp), entry, theme);
+      }
+    }
+  }
+
+  const { sheet, placed } = pack(frames);
+  const json = {
+    frames: Object.fromEntries(
+      placed.map((p) => [
+        p.name,
+        { frame: { x: p.x, y: p.y, w: p.img.width, h: p.img.height }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: p.img.width, h: p.img.height }, sourceSize: { w: p.img.width, h: p.img.height } },
+      ]),
+    ),
+    meta: { app: 'runecrawl scripts/build-atlas.mjs', image: `${name}.png`, format: 'RGBA8888', size: { w: sheet.width, h: sheet.height }, scale: 1, tile: manifest.tile },
+  };
+  writePng(join(opts.outDir, `${name}.png`), sheet);
+  writeFileSync(join(opts.outDir, `${name}.json`), JSON.stringify(json, null, 1));
+  return { frames: placed.map((p) => p.name), missing, warnings };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const result = buildAtlas({
+    genDir: join(ROOT, 'art/gen'),
+    manifestPath: join(ROOT, 'art/manifest.json'),
+    outDir: join(ROOT, 'client/public/tiles'),
+    log: (s) => console.log('  ' + s),
+  });
+  console.log(`atlas: ${result.frames.length} frames → client/public/tiles/runecrawl-32.{png,json}`);
+  for (const w of result.warnings) console.warn('  warning: ' + w);
+  if (result.missing.length) console.log(`  not generated yet (stand-ins stay in use): ${result.missing.join(', ')}`);
+}

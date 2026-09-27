@@ -4,11 +4,12 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-`board-32px-foundation` **done** (2026-09-27): renderer rebuilt on a 32px tile base — themed plate per labyrinth (ToA sand / CoX moss / ToB blood), title band, boss alcove + corridor, prize chest after the last labyrinth, 160×128 cells with art zone + label band, Tiny5 bitmap fonts, three fog states, gravestone on completed cells, adventurer stand-in tokens with name plates. Placeholder board reordered ToA → CoX → ToB (ids unchanged, names: The Sunken Tombs / The Mossy Chambers / The Blood Crypts). **Owner to look at the dev URL** (reveal toggle for the overview; uncheck for the player view). Next visual ticket: `board-tileset-32px` (owner generates in Retro Diffusion from Claude's prompts).
+Doing: `board-tileset-32px` — **pipeline done, waiting on the owner's Retro Diffusion generations.** Prompts + workflow in `art/PROMPTS.md` (batch 1 structure, batch 2 props, batch 3 markers/items); files go in `art/gen/`, then `npm run art:build`, then check the dev URL and commit `art/gen` + the rebuilt atlas. Tile names missing from the atlas keep their 0x72 stand-in. Remaining criteria: the structural + marker sets generated, screenshot of the three themes approved, then delete the 0x72/Kenney sheets and the stand-in mapping.
 
-Screenshots: `t=$(cat /tmp/runecrawl-dev-token); daedalus-browse shot "/api/dev/login-as/matsvingerhoets?t=$t"` (token file written by the dev server on every restart). `/preview` fixture shows a fogged grid + known boss alcove without login.
+Screenshots: `t=$(cat /tmp/runecrawl-dev-token); daedalus-browse shot "/api/dev/login-as/matsvingerhoets?t=$t"`; `/preview` shows a fogged grid + known boss alcove without login.
 
 ## Done recently
+- `board-32px-foundation` done (2026-09-27): 32px renderer, themed plates, alcoves, Tiny5 fonts, fog states, gravestones. `board-tileset-32px` pipeline done the same day.
 - `live-board-pixi` done: PixiJS board with Kenney CC0 tileset, fog (unknown rooms absent, adjacent dimmed with ?), corridors, doors with key labels, one-way arrows, chest/boss/start icons, team tokens, click-to-move, pan/zoom/pinch; dev-only `/preview`. Owner to try pinch on a phone.
 - `admin-panel` done: `/admin` (event create/start/finish + dates, daily passwords, teams + members with limits, RSN editing with lock, undo drops, fix team position/state, full board room list), all logged to `admin_log`. 63 tests green. Owner can now run an event without DB poking; the dev seed remains a convenience.
 - `chests-keys-doors` + `team-inventory` done: open-chest (race rule via unique `chest_openings` row), use-key, per-team door state, inventory + buttons on the text board. 56 tests green.

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
-import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, heroFor, loadArt, mobFor, pick, sprite, THEMES, TILE } from './art';
+import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, loadArt, mobFor, pick, sprite, THEMES, TILE } from './art';
 
 /**
  * Grid renderer at a 32px native tile scale. Each labyrinth sits on a themed background plate
@@ -125,14 +125,14 @@ const text = (str: string, font: string, opts: { size?: number; wrap?: number; a
   });
 
 /** A run of wall tiles from (x,y) along one axis; the last tile is cropped so any length works. */
-function wallStrip(x: number, y: number, length: number, horizontal: boolean, tint: number): Container {
+function wallStrip(x: number, y: number, length: number, horizontal: boolean, tint: number, theme: LabyrinthTheme): Container {
   const c = new Container();
   const name = horizontal ? 'wall_h' : 'wall_v';
   let pos = 0;
   while (pos < length) {
     const len = Math.min(TILE, length - pos);
-    const s = horizontal ? sprite(name, len, TILE) : sprite(name, TILE, len);
-    s.tint = tint;
+    const s = horizontal ? sprite(name, len, TILE, theme) : sprite(name, TILE, len, theme);
+    if (!isThemed(name, theme)) s.tint = tint; // stand-ins are grey and get the theme colour by tint
     s.position.set(horizontal ? x + pos : x - WALL / 2, horizontal ? y - WALL / 2 : y + pos);
     c.addChild(s);
     pos += len;
@@ -141,12 +141,14 @@ function wallStrip(x: number, y: number, length: number, horizontal: boolean, ti
 }
 
 /** Floor tiles covering a rect (tile-aligned to the rect origin). */
-function floorFill(r: Rect, seed: string, tint: number): Container {
+function floorFill(r: Rect, seed: string, tint: number, theme: LabyrinthTheme, dim = 1): Container {
   const c = new Container();
   for (let ty = 0; ty < r.h; ty += TILE) {
     for (let tx = 0; tx < r.w; tx += TILE) {
-      const f = sprite(pick(FLOORS, `${seed}:${tx}:${ty}`), Math.min(TILE, r.w - tx), Math.min(TILE, r.h - ty));
-      f.tint = tint;
+      const name = pick(FLOORS, `${seed}:${tx}:${ty}`);
+      const f = sprite(name, Math.min(TILE, r.w - tx), Math.min(TILE, r.h - ty), theme);
+      // themed art is already coloured: only darken it for fog; stand-ins get the full tint
+      f.tint = isThemed(name, theme) ? darken(0xffffff, dim) : tint;
       f.position.set(r.x + tx, r.y + ty);
       c.addChild(f);
     }
@@ -154,8 +156,15 @@ function floorFill(r: Rect, seed: string, tint: number): Container {
   return c;
 }
 
-/** Dark arched opening drawn over a wall band. */
-function arch(cx: number, cy: number, horizontal: boolean, frame: number): Graphics {
+/** Arched opening over a wall band: the generated tile when present, else code-drawn. */
+function arch(cx: number, cy: number, horizontal: boolean, frame: number, theme: LabyrinthTheme): Container {
+  const name = horizontal ? 'arch_h' : 'arch_v';
+  if (hasArt(name, theme)) {
+    const s = sprite(name, undefined, undefined, theme);
+    s.anchor.set(0.5);
+    s.position.set(cx, cy);
+    return s;
+  }
   const g = new Graphics();
   const w = horizontal ? DOOR : WALL;
   const h = horizontal ? WALL : DOOR;
@@ -166,6 +175,12 @@ function arch(cx: number, cy: number, horizontal: boolean, frame: number): Graph
 /** Code-drawn gravestone: what a completed task cell shows instead of its boss. */
 function gravestone(): Container {
   const c = new Container();
+  if (hasArt('gravestone')) {
+    const s = sprite('gravestone');
+    s.anchor.set(0.5, 1);
+    c.addChild(s);
+    return c;
+  }
   const g = new Graphics();
   g.roundRect(-12, -30, 24, 30, 10).fill({ color: 0x8c8c8c }).stroke({ width: 2, color: 0x2a2a2a });
   g.rect(-16, -2, 32, 5).fill({ color: 0x5a5a5a }).stroke({ width: 2, color: 0x2a2a2a });
@@ -242,7 +257,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const o = cellOrigin(lab, x, y);
         const state = !r ? 'unknown' : known(r) ? 'visited' : 'known';
         const tint = state === 'unknown' ? th.fog : state === 'known' ? darken(th.floor, 0.5) : th.floor;
-        const floor = floorFill({ x: o.x, y: o.y, w: CW, h: CH }, `${lab.id}:${x},${y}`, tint);
+        const dim = state === 'unknown' ? 0.22 : state === 'known' ? 0.5 : 1;
+        const floor = floorFill({ x: o.x, y: o.y, w: CW, h: CH }, `${lab.id}:${x},${y}`, tint, lab.theme, dim);
         floors.addChild(floor);
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
@@ -291,7 +307,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const w = lab.cols * CW;
     const h = lab.rows * CH;
     const wallTint = th.wall;
-    const band = (x: number, y: number, length: number, horizontal: boolean) => walls.addChild(wallStrip(x, y, length, horizontal, wallTint));
+    const band = (x: number, y: number, length: number, horizontal: boolean) => walls.addChild(wallStrip(x, y, length, horizontal, wallTint, lab.theme));
     band(lab.ox, lab.oy, w, true);
     band(lab.ox, lab.oy + h, w, true);
     band(lab.ox, lab.oy, h, false);
@@ -330,10 +346,10 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
             band(x1, y1, my - DOOR / 2 - y1, false);
             band(x1, my + DOOR / 2, y2 - my - DOOR / 2, false);
           }
-          overlays.push(arch(mx, my, horizontal, darken(th.frame, 0.8)));
+          overlays.push(arch(mx, my, horizontal, darken(th.frame, 0.8), lab.theme));
           if (isBossExit) {
             // corridor to the alcove: floor + wall strips above and below
-            const corridor = floorFill({ x: x1, y: my - DOOR / 2, w: lab.alcove.x - x1, h: DOOR }, `${lab.id}:corridor`, th.floor);
+            const corridor = floorFill({ x: x1, y: my - DOOR / 2, w: lab.alcove.x - x1, h: DOOR }, `${lab.id}:corridor`, th.floor, lab.theme);
             floors.addChild(corridor);
             band(x1 + WALL / 2, my - DOOR / 2 - WALL / 2, lab.alcove.x - x1 - WALL / 2, true);
             band(x1 + WALL / 2, my + DOOR / 2 + WALL / 2, lab.alcove.x - x1 - WALL / 2, true);
@@ -363,7 +379,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
 
     // --- boss alcove (structure always visible; content once the boss room is known)
     const a = lab.alcove;
-    floors.addChild(floorFill(a, `${lab.id}:alcove`, bossRoom ? th.alcove : th.fog));
+    floors.addChild(floorFill(a, `${lab.id}:alcove`, bossRoom ? th.alcove : th.fog, lab.theme, bossRoom ? 0.6 : 0.22));
     band(a.x, a.y, a.w, true);
     band(a.x, a.y + a.h, a.w, true);
     band(a.x + a.w, a.y, a.h, false);

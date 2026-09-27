@@ -1,14 +1,15 @@
-import { Assets, BitmapFont, Rectangle, Sprite, Texture, type TextureSource } from 'pixi.js';
+import { Assets, BitmapFont, Rectangle, Sprite, Texture, type Spritesheet, type TextureSource } from 'pixi.js';
 import type { LabyrinthTheme } from '@runecrawl/shared';
 
 /**
- * Board art at a 32px native tile scale. The renderer only knows tile NAMES (the vocabulary the
- * generated tileset will ship with). Until that set lands (`board-tileset-32px`), every name is a
- * stand-in cut from the 0x72 16px sheet and scaled to its native size — swapping the atlas never
- * touches PixiBoard.
+ * Board art at a 32px native tile scale. The renderer only knows tile NAMES (art/manifest.json).
+ * Names are resolved in this order: the generated atlas (`/tiles/runecrawl-32.json`, built by
+ * `npm run art:build`) — themed variant `<theme>/<name>` first, then `<name>` — and finally a
+ * stand-in cut from the 0x72 16px sheet scaled to native size. So tiles can arrive one at a time.
  */
 export const TILE = 32;
 
+const ATLAS_URL = '/tiles/runecrawl-32.json';
 const SHEET_URL = '/tiles/dungeon-ii.png';
 const LIST_URL = '/tiles/dungeon-ii-tiles.txt';
 const FONT_URL = '/fonts/Tiny5-Regular.ttf';
@@ -75,19 +76,22 @@ const MOBS = Object.keys(STANDIN).filter((k) => k.startsWith('mob_'));
 const HEROES = Object.keys(STANDIN).filter((k) => k.startsWith('hero_'));
 
 let source: TextureSource | null = null;
+let atlas: Spritesheet | null = null;
 const rects = new Map<string, Rectangle>();
 const cache = new Map<string, Texture>();
 let loading: Promise<void> | null = null;
 
 export function loadArt(): Promise<void> {
   loading ??= (async () => {
-    const [tex, list] = await Promise.all([
+    const [tex, list, , sheet] = await Promise.all([
       Assets.load<Texture>(SHEET_URL),
       fetch(LIST_URL).then((r) => r.text()),
       Assets.load({ src: FONT_URL, data: { family: 'Tiny5' } }),
+      loadAtlas(),
     ]);
     tex.source.scaleMode = 'nearest';
     source = tex.source;
+    atlas = sheet;
     for (const line of list.split('\n')) {
       const [name, x, y, w, h] = line.trim().split(/\s+/);
       if (name && x && y && w && h) rects.set(name, new Rectangle(Number(x), Number(y), Number(w), Number(h)));
@@ -95,6 +99,19 @@ export function loadArt(): Promise<void> {
     installFonts();
   })();
   return loading;
+}
+
+/** The generated atlas is optional until the art tickets land: a missing file is not an error. */
+async function loadAtlas(): Promise<Spritesheet | null> {
+  try {
+    const head = await fetch(ATLAS_URL, { method: 'HEAD' });
+    if (!head.ok || !(head.headers.get('content-type') ?? '').includes('json')) return null;
+    const sheet = await Assets.load<Spritesheet>(ATLAS_URL);
+    sheet.textureSource.scaleMode = 'nearest';
+    return sheet;
+  } catch {
+    return null;
+  }
 }
 
 function installFonts() {
@@ -110,29 +127,45 @@ function standin(name: string): StandIn {
   return STANDIN[name] ?? STANDIN.floor_1!;
 }
 
+/** Atlas texture for a name, themed variant first. */
+function fromAtlas(name: string, theme?: LabyrinthTheme): Texture | undefined {
+  if (!atlas) return undefined;
+  return (theme && atlas.textures[`${theme}/${name}`]) || atlas.textures[name];
+}
+
+/** True when the generated atlas has this tile (so it must not be tinted / redrawn in code). */
+export const hasArt = (name: string, theme?: LabyrinthTheme): boolean => !!fromAtlas(name, theme);
+/** True when the atlas has a per-theme variant (already coloured for that labyrinth). */
+export const isThemed = (name: string, theme?: LabyrinthTheme): boolean => !!theme && !!atlas?.textures[`${theme}/${name}`];
+
 /** Texture for a tile name, optionally cropped to a smaller native size (for partial wall tiles). */
-export function tex(name: string, w?: number, h?: number): Texture {
+export function tex(name: string, w?: number, h?: number, theme?: LabyrinthTheme): Texture {
   if (!source) throw new Error('art not loaded');
-  const si = standin(name);
-  const key = `${name}:${w ?? si.w}:${h ?? si.h}`;
+  const real = fromAtlas(name, theme);
+  const key = `${real ? (isThemed(name, theme) ? theme + '/' : 'atlas:') : ''}${name}:${w ?? ''}:${h ?? ''}`;
   let t = cache.get(key);
-  if (!t) {
+  if (t) return t;
+  if (real) {
+    const f = real.frame;
+    t = w === undefined && h === undefined ? real : new Texture({ source: real.source, frame: new Rectangle(f.x, f.y, Math.min(w ?? f.width, f.width), Math.min(h ?? f.height, f.height)) });
+  } else {
+    const si = standin(name);
     const r = rects.get(si.src) ?? rects.get('floor_1')!;
     const sx = si.w / r.width;
     const sy = si.h / r.height;
     const frame = new Rectangle(r.x, r.y, Math.max(1, Math.round((w ?? si.w) / sx)), Math.max(1, Math.round((h ?? si.h) / sy)));
     t = new Texture({ source, frame });
-    cache.set(key, t);
   }
+  cache.set(key, t);
   return t;
 }
 
-/** A sprite sized to the tile's native size (w×h), optionally cropped. */
-export function sprite(name: string, w?: number, h?: number): Sprite {
-  const si = standin(name);
-  const s = new Sprite(tex(name, w, h));
-  s.width = w ?? si.w;
-  s.height = h ?? si.h;
+/** A sprite sized to the tile's native size (w×h), optionally cropped; themed variant when available. */
+export function sprite(name: string, w?: number, h?: number, theme?: LabyrinthTheme): Sprite {
+  const real = fromAtlas(name, theme);
+  const s = new Sprite(tex(name, w, h, theme));
+  s.width = w ?? (real ? real.frame.width : standin(name).w);
+  s.height = h ?? (real ? real.frame.height : standin(name).h);
   return s;
 }
 
