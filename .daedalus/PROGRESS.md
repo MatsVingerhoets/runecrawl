@@ -4,9 +4,10 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-Doing: `drop-tasks-dink` (webhook → applyDrop → WS nudge).
+Next: `chests-keys-doors` (open chest / use key endpoints — engine already has the rules), then `admin-panel` (needed before any real event: users/RSN/teams/event/passwords), `live-board-pixi`, `manual-upload-approval`, `discord-bot`.
 
 ## Done recently
+- `drop-tasks-dink` done: `POST /api/dink/:token` (JSON or multipart `payload_json` + discarded screenshot), per-player token + RSN match, event window check, `applyDrop` → `team_state`, `drops` rows, WS nudge; "Dink setup" panel shows the personal URL. Owner's RSN set to TheMatss. 53 tests green.
 - `fog-of-war` done: per-team view (`shared/src/game/view.ts`), `server/src/game/{service,routes}.ts`, WS hub + nudges (`server/src/ws.ts`), client text board with live refresh (`client/src/game/`). Schema regenerated (team_state jsonb, chest_openings; inventory_items dropped) → dev DB was reset: **owner must log in again**, then run `npm run seed:dev -w server` to get a running event + team.
 - `game-engine-core` done: pure engine + soft-lock validator in `shared/src/game/` (15 tests), placeholder 3-labyrinth board in `server/src/game/boards/placeholder.ts` (validates). 39 tests green.
 - `keycloak-auth` done: BFF login via `openid-client` (`server/src/auth/`), DB sessions + httpOnly cookie, `requireUser`/`requireAdmin`, `/api/ws` cookie+Origin auth (`server/src/ws.ts`), `/api/auth/me` returns `{ me }`, login/logout/not-invited UI. Owner logged in for real on the dev URL. Dev script excludes `client/node_modules/**` (Vite temp file restart loop).
@@ -18,8 +19,8 @@ Doing: `drop-tasks-dink` (webhook → applyDrop → WS nudge).
 - Nothing half-done.
 
 ## Next steps
-1. Owner re-logged in 2026-09-27, seed ran (team created) — owner to confirm the text board shows.
-2. `drop-tasks-dink`: webhook with secret, RSN → team, `applyDrop`, WS update.
+1. Owner can now paste the Dink URL into RuneLite and test a real drop (needs to be in a task room, e.g. move into the Rat tunnels and loot a giant rat).
+2. `chests-keys-doors`, then `admin-panel`.
 
 ## Open questions / blockers
 - Keycloak (see DECISIONS): BFF — confidential client + PKCE, DB-backed 30-day session cookie decoupled from Keycloak SSO. **Done: realm `osrs` on keycloak.matsv.me, confidential client `runecrawl` with PKCE S256, client roles `admin` + `user` (player), group `runecrawl-players` → `user`; all four `KEYCLOAK_*` env vars present in dev and verified (discovery 200, secret accepted).** Staging/prod: add their redirect + post-logout URIs to the same client and set the env vars per tier. Open: auto-create user record on first login of a `player` (admin then only sets RSN + team)? Later option: Discord login via a Keycloak Discord IdP extension (ClashbotApp fork supports KC 26).

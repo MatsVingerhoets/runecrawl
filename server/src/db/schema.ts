@@ -12,6 +12,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import type { TeamState } from '@runecrawl/shared';
+import { randomBytes } from 'node:crypto';
 
 const id = () => uuid('id').primaryKey().defaultRandom();
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
@@ -26,6 +27,11 @@ export const users = pgTable('users', {
   rsn: text('rsn'),
   /** Cached from the last login's Keycloak client roles (`admin`). Authority is the token. */
   isAdmin: boolean('is_admin').notNull().default(false),
+  /** Personal secret in the player's Dink webhook URL (Dink cannot send auth headers). */
+  dinkToken: text('dink_token')
+    .notNull()
+    .unique()
+    .$defaultFn(() => randomBytes(18).toString('base64url')),
   createdAt: createdAt(),
   lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
 });

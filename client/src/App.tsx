@@ -54,6 +54,11 @@ export function App() {
             {auth.me.isAdmin && <span className="badge">admin</span>}
           </p>
           <p className="status">RSN: {auth.me.rsn ?? 'not set yet'}</p>
+          <details className="dink">
+            <summary>Dink setup</summary>
+            <p>In RuneLite, open the Dink plugin and paste this as the Loot webhook URL. Keep it private: it identifies you.</p>
+            <code>{auth.me.dinkWebhookUrl}</code>
+          </details>
           {game ? <TextBoard game={game} error={error} onMove={move} /> : <p className="status">Loading the dungeon...</p>}
           <form method="post" action="/api/auth/logout">
             <button type="submit">Log out</button>

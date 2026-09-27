@@ -106,8 +106,8 @@ async function authPluginImpl(app: FastifyInstance, opts: AuthPluginOptions): Pr
   /** 200 with `me: null` when anonymous, so a normal page load logs no console errors. */
   app.get('/api/auth/me', async (req) => {
     if (!req.auth) return { me: null };
-    const { userId, username, displayName, rsn, roles, isAdmin } = req.auth;
-    return { me: { userId, username, displayName, rsn, roles, isAdmin } };
+    const { userId, username, displayName, rsn, roles, isAdmin, dinkToken } = req.auth;
+    return { me: { userId, username, displayName, rsn, roles, isAdmin, dinkWebhookUrl: `${publicOrigin(req)}/api/dink/${dinkToken}` } };
   });
 
   app.post('/api/auth/logout', async (req, reply) => {

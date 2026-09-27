@@ -13,7 +13,7 @@
 | 4 | Board model + game engine (pure, test-first) | done | Multi-labyrinth graph with boss gates; placeholder board; move one tile by choice after completing current tile; never through locked doors; soft-lock validator |
 | 5 | Fog of war | done | Only visited + adjacent rooms sent to a team; hidden rooms/chest contents never leave the server |
 | 6 | Drop-only tile tasks | planned | Each tile has a drop requirement (item(s), count) |
-| 7 | Dink webhook auto-detection | planned | Drops matched to player RSN → team's current tile; counts immediately; pre-event drops ignored |
+| 7 | Dink webhook auto-detection | done | Drops matched to player RSN → team's current tile; counts immediately; pre-event drops ignored |
 | 8 | Manual screenshot fallback | planned | Upload stored under DAEDALUS_DATA_DIR; daily event password must be visible; admin approves before the team can continue; metadata read but never trusted |
 | 9 | Admin panel | planned | Users + RSNs, teams, event + daily passwords, approve uploads, undo drops, fix team position/state |
 | 10 | Live shared board (PixiJS) | planned | All team tokens, live via WebSocket, pixel-art dungeon look, mobile-friendly |

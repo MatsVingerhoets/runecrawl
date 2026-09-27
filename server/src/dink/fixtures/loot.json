@@ -1,0 +1,22 @@
+{
+  "content": "TheMatss has looted: \n\n1 x Giant rat bones (0)\nFrom: Giant rat",
+  "extra": {
+    "items": [
+      { "id": 2860, "quantity": 1, "priceEach": 0, "name": "Giant rat bones", "criteria": ["ALLOWLIST"], "rarity": null },
+      { "id": 995, "quantity": 12, "priceEach": 1, "name": "Coins", "criteria": ["VALUE"], "rarity": null }
+    ],
+    "source": "Giant rat",
+    "party": null,
+    "category": "NPC",
+    "killCount": 3,
+    "rarestProbability": null,
+    "npcId": 2856
+  },
+  "type": "LOOT",
+  "playerName": "TheMatss",
+  "accountType": "NORMAL",
+  "dinkAccountHash": "abc123",
+  "seasonalWorld": false,
+  "world": 302,
+  "regionId": 12850
+}

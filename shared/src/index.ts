@@ -18,6 +18,8 @@ export interface Me {
   rsn: string | null;
   roles: string[];
   isAdmin: boolean;
+  /** Personal Dink webhook URL (contains the player's secret token). */
+  dinkWebhookUrl: string;
 }
 
 export interface MeResponse {

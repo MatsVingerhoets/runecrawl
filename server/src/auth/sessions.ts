@@ -16,6 +16,7 @@ export interface AuthContext {
   rsn: string | null;
   roles: string[];
   isAdmin: boolean;
+  dinkToken: string;
 }
 
 /** Upserts the user by Keycloak sub (anyone in the realm with the player role is invited) and opens a session. */
@@ -71,6 +72,7 @@ export async function resolveSession(db: Db, sessionId: string): Promise<AuthCon
     username: row.user.username,
     displayName: row.user.displayName,
     rsn: row.user.rsn,
+    dinkToken: row.user.dinkToken,
     roles: row.session.roles,
     isAdmin: isAdmin(row.session.roles),
   };
