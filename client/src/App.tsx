@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { APP_NAME, type Me, type MeResponse } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
+import { PixiBoard } from './game/PixiBoard';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
+import { previewTeams, previewView } from './game/previewFixture';
 
 type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'user'; me: Me };
 
@@ -44,6 +46,14 @@ export function App() {
     [act],
   );
   if (window.location.pathname === '/not-invited') return <NotInvited />;
+  if (import.meta.env.DEV && window.location.pathname === '/preview') {
+    return (
+      <main className="splash">
+        <h1>{APP_NAME}</h1>
+        <PixiBoard view={previewView} teams={previewTeams} myTeamId="me" onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
+      </main>
+    );
+  }
   if (window.location.pathname === '/admin') {
     if (auth.kind === 'loading') return <main className="splash">…</main>;
     if (auth.kind !== 'user' || !auth.me.isAdmin) return <main className="splash"><p>Admins only.</p><a className="button" href="/">Back</a></main>;
@@ -80,7 +90,12 @@ export function App() {
             <code>{auth.me.dinkWebhookUrl}</code>
           </details>
           {game ? (
-            <TextBoard game={game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} />
+            <>
+              {game.event && game.view && (
+                <PixiBoard view={game.view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onMove} />
+              )}
+              <TextBoard game={game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} />
+            </>
           ) : (
             <p className="status">Loading the dungeon...</p>
           )}
