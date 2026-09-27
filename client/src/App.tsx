@@ -60,50 +60,59 @@ export function App() {
     return <AdminPage />;
   }
 
+  if (auth.kind !== 'user') {
+    return (
+      <main className="splash">
+        <h1>{APP_NAME}</h1>
+        <p>A dungeon-crawl bingo for Old School RuneScape.</p>
+        {auth.kind === 'loading' ? (
+          <p className="status">...</p>
+        ) : (
+          <a className="button" href="/api/auth/login">
+            Log in
+          </a>
+        )}
+      </main>
+    );
+  }
+
+  const me = auth.me;
   return (
-    <main className="splash">
-      <h1>{APP_NAME}</h1>
-      <p>The dungeon is being dug. Come back soon, adventurer.</p>
-      {auth.kind === 'loading' && <p className="status">...</p>}
-      {auth.kind === 'anonymous' && (
-        <a className="button" href="/api/auth/login">
-          Log in
-        </a>
-      )}
-      {auth.kind === 'user' && (
-        <>
-          <p>
-            Welcome, <strong>{auth.me.displayName ?? auth.me.username}</strong>
-            {auth.me.isAdmin && <span className="badge">admin</span>}
-          </p>
-          {auth.me.isAdmin && (
-            <p>
-              <a className="button" href="/admin">
-                Dungeon master panel
-              </a>
-            </p>
-          )}
-          <p className="status">RSN: {auth.me.rsn ?? 'not set yet'}</p>
-          <details className="dink">
-            <summary>Dink setup</summary>
-            <p>In RuneLite, open the Dink plugin and paste this as the Loot webhook URL. Keep it private: it identifies you.</p>
-            <code>{auth.me.dinkWebhookUrl}</code>
-          </details>
-          {game ? (
+    <main className="game">
+      <header className="topbar">
+        <span className="brand">{APP_NAME}</span>
+        <span className="who">
+          {me.displayName ?? me.username}
+          {me.isAdmin && <span className="badge">admin</span>}
+          {game?.team && (
             <>
-              {game.event && game.view && (
-                <PixiBoard view={game.view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onMove} />
-              )}
-              <TextBoard game={game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} />
+              {' · '}
+              <span className="swatch" style={{ background: game.team.color }} /> {game.team.name}
             </>
-          ) : (
-            <p className="status">Loading the dungeon...</p>
           )}
+        </span>
+        <nav>
+          {me.isAdmin && <a href="/admin">Dungeon master</a>}
           <form method="post" action="/api/auth/logout">
-            <button type="submit">Log out</button>
+            <button type="submit" className="link">
+              Log out
+            </button>
           </form>
+        </nav>
+      </header>
+      {game ? (
+        <>
+          {game.event && game.view && <PixiBoard view={game.view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onMove} />}
+          <TextBoard game={game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} />
         </>
+      ) : (
+        <p className="status">Loading the dungeon...</p>
       )}
+      <details className="dink">
+        <summary>Dink setup · RSN: {me.rsn ?? 'not set yet — ask the dungeon master'}</summary>
+        <p>In RuneLite, open the "Dink for Discord" plugin, set Min Loot Value to 0 and paste this as the Loot webhook URL. Keep it private: it identifies you.</p>
+        <code>{me.dinkWebhookUrl}</code>
+      </details>
     </main>
   );
 }

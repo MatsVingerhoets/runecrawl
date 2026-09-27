@@ -147,12 +147,13 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     if (centre !== null) {
       const c = new Sprite(tile(centre));
       c.scale.set(SCALE);
-      c.position.set(TP, TP * 0.6);
+      c.position.set(TP, TP * 0.35);
       g.addChild(c);
     }
     // label
+    // every known cell shows its name: the server only sends cells the team is allowed to know
     const label = new Text({
-      text: r.visited || moves.has(r.id) ? r.name : '?',
+      text: r.name,
       style: style(12, '#e8d9b0', { wordWrap: true, wordWrapWidth: CELL - 8, align: 'center', lineHeight: 14 }),
     });
     label.anchor.set(0.5, 1);
@@ -161,13 +162,13 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     if (!r.visited) {
       const q = new Text({ text: '?', style: style(30, '#ffb000') });
       q.anchor.set(0.5);
-      q.position.set(CELL / 2, CELL / 2 - 10);
+      q.position.set(CELL / 2, CELL * 0.3);
       g.addChild(q);
     }
     if (r.task && r.visited && r.id !== view.state.currentRoom) {
       const tick = new Text({ text: '✓', style: style(20, '#8fd18f') });
       tick.anchor.set(0.5);
-      tick.position.set(CELL / 2, CELL / 2 - 10);
+      tick.position.set(CELL / 2, CELL * 0.3);
       g.addChild(tick);
     }
     g.alpha = r.visited ? 1 : 0.7;
@@ -274,7 +275,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     list.forEach((t, i) => {
       const token = new Container();
       const off = (i - (list.length - 1) / 2) * 30;
-      token.position.set(g.position.x + CELL / 2 + off, g.position.y + CELL / 2 + 8);
+      token.position.set(g.position.x + CELL / 2 + off, g.position.y + CELL * 0.32);
       const ring = new Graphics();
       ring.circle(0, 0, 13).fill({ color: parseInt(t.color.replace('#', ''), 16) || 0x888888 }).stroke({ width: 3, color: t.teamId === myTeamId ? 0xffffff : 0x14110f });
       token.addChild(ring);
