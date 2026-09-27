@@ -4,7 +4,9 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-Doing: `grid-board-rework` — engine, tasks, generated 7x7 placeholder and grid renderer are in and live on the dev URL; **waiting for the owner's verdict on the look** (last criterion). 0x72 tileset in; admin "reveal board" toggle in the top bar; dev login-as for screenshots (token in `daedalus-logs dev`, e.g. `daedalus-browse shot "/api/dev/login-as/matsvingerhoets?t=<token>"`). Dev event moved to `placeholder-v2`, team state reset (owner starts at the Entrance again).
+**Board visuals planned, no code changed yet.** Owner decided (2026-09-27): 32px tile base, themes ToA → CoX → ToB, plate-per-labyrinth composition, PixelLab team characters, Retro Diffusion for tiles/plates/bosses (owner has credits, no Aseprite — use Lospec Pixel Editor / scripts for cleanup). Tickets: `board-32px-foundation` → `board-tileset-32px` → `board-plates-and-bosses` → `team-tokens-pixellab` → `cell-task-illustrations`. **Open:** what per-cell illustrations show (mob, item, both) and their source; team names/colours for the PixelLab characters. Owner still has to give the verdict that closes `grid-board-rework`.
+
+Previously doing: `grid-board-rework` — engine, tasks, generated 7x7 placeholder and grid renderer are in and live on the dev URL; **waiting for the owner's verdict on the look** (last criterion). 0x72 tileset in; admin "reveal board" toggle in the top bar; dev login-as for screenshots (token in `daedalus-logs dev`, e.g. `daedalus-browse shot "/api/dev/login-as/matsvingerhoets?t=<token>"`). Dev event moved to `placeholder-v2`, team state reset (owner starts at the Entrance again).
 
 ## Done recently
 - `live-board-pixi` done: PixiJS board with Kenney CC0 tileset, fog (unknown rooms absent, adjacent dimmed with ?), corridors, doors with key labels, one-way arrows, chest/boss/start icons, team tokens, click-to-move, pan/zoom/pinch; dev-only `/preview`. Owner to try pinch on a phone.
