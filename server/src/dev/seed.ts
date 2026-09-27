@@ -5,6 +5,7 @@
  */
 import { eq } from 'drizzle-orm';
 import { initDb, schema } from '../db/index.js';
+import { placeholderBoard } from '../game/boards/placeholder.js';
 
 const handle = await initDb();
 if (!handle) throw new Error('DATABASE_* not set');
@@ -12,7 +13,7 @@ const { db } = handle;
 
 let event = await db.query.events.findFirst({ where: eq(schema.events.status, 'running') });
 if (!event) {
-  [event] = await db.insert(schema.events).values({ name: 'Dev event', boardId: 'placeholder-v1', status: 'running', startsAt: new Date() }).returning();
+  [event] = await db.insert(schema.events).values({ name: 'Dev event', boardId: placeholderBoard.id, status: 'running', startsAt: new Date() }).returning();
   console.log('created running event', event!.id);
 } else console.log('reusing running event', event.id);
 

@@ -4,7 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-Doing: `grid-board-rework` — the owner rejected the room-and-corridor look; target = three linked 7x7 grid labyrinths (see ticket + reference image described in DECISIONS).
+Doing: `grid-board-rework` — engine, tasks, generated 7x7 placeholder and grid renderer are in and live on the dev URL; **waiting for the owner's verdict on the look** (last criterion). Dev event moved to `placeholder-v2`, team state reset (owner starts at the Entrance again).
 
 ## Done recently
 - `live-board-pixi` done: PixiJS board with Kenney CC0 tileset, fog (unknown rooms absent, adjacent dimmed with ?), corridors, doors with key labels, one-way arrows, chest/boss/start icons, team tokens, click-to-move, pan/zoom/pinch; dev-only `/preview`. Owner to try pinch on a phone.

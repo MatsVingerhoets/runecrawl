@@ -1,41 +1,46 @@
 import type { TeamToken, TeamView } from '@runecrawl/shared';
 
-/** Dev-only fixture for /preview: a fogged view mid-way through the first labyrinth. No server needed. */
+/** Dev-only fixture for /preview: a fogged 7×7 grid a few moves in. No server needed. */
+const t = (title: string, item: string, count = 1) => ({ title, options: [[{ items: [item], count }]] });
+
 export const previewView: TeamView = {
-  board: { id: 'placeholder-v1', name: 'Placeholder dungeon', labyrinths: [{ id: 'sewers', name: 'The Sewers' }] },
+  board: {
+    id: 'placeholder-v2',
+    name: 'Placeholder dungeon',
+    labyrinths: [
+      { id: 'sewers', name: 'The Sewers', grid: { cols: 7, rows: 7 } },
+      { id: 'catacombs', name: 'The Catacombs', grid: { cols: 7, rows: 7 } },
+    ],
+  },
   rooms: [
-    { id: 's0', labyrinth: 'sewers', kind: 'start', name: 'Manhole', x: 0, y: 1, visited: true },
-    { id: 's1', labyrinth: 'sewers', kind: 'task', name: 'Rat tunnels', x: 1, y: 1, visited: true, task: { title: 'Giant rats: 3 Bones', requires: [{ item: 'Bones', count: 3 }] } },
-    { id: 's4', labyrinth: 'sewers', kind: 'chest', name: 'Rusty grate', x: 1, y: 0, visited: true, chest: { emptied: true } },
-    { id: 's2', labyrinth: 'sewers', kind: 'task', name: 'Slime pool', x: 2, y: 0, visited: false, task: { title: 'Cave slimes: 5 Swamp tar', requires: [{ item: 'Swamp tar', count: 5 }] } },
-    { id: 's3', labyrinth: 'sewers', kind: 'task', name: 'Flooded hall', x: 2, y: 2, visited: false, task: { title: 'Giant rats: 2 Raw rat meat', requires: [{ item: 'Raw rat meat', count: 2 }] } },
-    { id: 'sB', labyrinth: 'sewers', kind: 'boss', name: 'Moss giant', x: 4, y: 1, visited: false, task: { title: 'Moss giants: 3 Big bones', requires: [{ item: 'Big bones', count: 3 }] } },
+    { id: 'sewers-0-0', labyrinth: 'sewers', kind: 'start', name: 'Entrance', x: 0, y: 0, visited: true },
+    { id: 'sewers-0-1', labyrinth: 'sewers', kind: 'task', name: 'Giant rats: 3 Bones', x: 1, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
+    { id: 'sewers-1-1', labyrinth: 'sewers', kind: 'task', name: 'Cave slimes: 5 Swamp tar', x: 1, y: 1, visited: true, task: t('Cave slimes: 5 Swamp tar', 'Swamp tar', 5) },
+    { id: 'sewers-1-0', labyrinth: 'sewers', kind: 'chest', name: 'Chest', x: 0, y: 1, visited: true, chest: { emptied: true } },
+    { id: 'sewers-1-2', labyrinth: 'sewers', kind: 'task', name: 'Hill giants: 2 Big bones', x: 2, y: 1, visited: false, task: t('Hill giants: 2 Big bones', 'Big bones', 2) },
+    { id: 'sewers-2-1', labyrinth: 'sewers', kind: 'task', name: 'Zombies: 10 Fishing bait', x: 1, y: 2, visited: false, task: t('Zombies: 10 Fishing bait', 'Fishing bait', 10) },
+    { id: 'sewers-0-2', labyrinth: 'sewers', kind: 'task', name: 'Skeletons: 5 Bones', x: 2, y: 0, visited: false, task: t('Skeletons: 5 Bones', 'Bones', 5) },
   ],
   edges: [
-    { from: 's0', to: 's1' },
-    { from: 's1', to: 's4' },
-    { from: 's1', to: 's2' },
-    { from: 's1', to: 's3' },
-    { from: 's1', to: 'sB', door: { key: 'key:bronze', open: false } },
+    { from: 'sewers-0-0', to: 'sewers-0-1' },
+    { from: 'sewers-0-0', to: 'sewers-1-0' },
+    { from: 'sewers-0-1', to: 'sewers-1-1' },
+    { from: 'sewers-1-1', to: 'sewers-1-2' },
+    { from: 'sewers-1-1', to: 'sewers-2-1' },
+    { from: 'sewers-0-1', to: 'sewers-0-2', door: { key: 'key:bronze', open: false } },
   ],
   state: {
-    currentRoom: 's1',
+    currentRoom: 'sewers-1-1',
     currentRoomDone: true,
-    progress: { bones: 3 },
+    progress: { 'swamp tar': 5 },
     inventory: { 'key:bronze': 1 },
     finished: false,
-    moves: [
-      { to: 's0' },
-      { to: 's4' },
-      { to: 's2' },
-      { to: 's3' },
-      { to: 'sB', blocked: 'locked', door: 'key:bronze' },
-    ],
+    moves: [{ to: 'sewers-0-1' }, { to: 'sewers-1-2' }, { to: 'sewers-2-1' }],
   },
 };
 
 export const previewTeams: TeamToken[] = [
-  { teamId: 'me', name: 'Team Mats', color: '#e63946', room: 's1', finished: false, roomsVisited: 3 },
-  { teamId: 'other', name: 'Team Green', color: '#2a9d8f', room: 's1', finished: false, roomsVisited: 2 },
-  { teamId: 'far', name: 'Team Blue', color: '#457b9d', room: 'c3', finished: false, roomsVisited: 9 },
+  { teamId: 'me', name: 'Team Mats', color: '#e63946', room: 'sewers-1-1', finished: false, roomsVisited: 4 },
+  { teamId: 'other', name: 'Team Green', color: '#2a9d8f', room: 'sewers-0-1', finished: false, roomsVisited: 2 },
+  { teamId: 'far', name: 'Team Blue', color: '#457b9d', room: 'catacombs-3-3', finished: false, roomsVisited: 30 },
 ];

@@ -1,6 +1,6 @@
 import type { Board, Room } from './types.js';
 
-const task = (title: string, item: string, count = 1) => ({ title, requires: [{ item, count }] });
+import { simpleTask as task } from './engine.js';
 
 /**
  * Tiny two-labyrinth test board:

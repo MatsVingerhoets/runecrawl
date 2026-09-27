@@ -1,12 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
+import { initialState, type TeamState } from '@runecrawl/shared';
 import { buildApp } from '../app.js';
 import { SESSION_COOKIE } from '../auth/plugin.js';
 import type { AuthProvider, Identity } from '../auth/provider.js';
 import { initDb, schema, type DbHandle } from '../db/index.js';
+import { placeholderBoard } from './boards/placeholder.js';
+import { chestCell, firstTaskNeighbour, lockedDoor, openNeighbour } from './boards/probe.js';
 
 // Integration test (self-skips without DATABASE_*): a running event on the placeholder board,
-// one team with a player; a second player without a team.
+// Red (p1) and Green (p3) teams; p2 has no team. Cells are discovered from the generated board.
 const handle: DbHandle | null = await initDb();
 
 const ids: Record<string, Identity> = {
@@ -26,6 +29,11 @@ const provider: AuthProvider = {
   },
 };
 
+const start = placeholderBoard.labyrinths[0]!.entry;
+const first = firstTaskNeighbour(placeholderBoard);
+const door = lockedDoor(placeholderBoard);
+const chest = chestCell(placeholderBoard, door.key);
+
 describe.skipIf(!handle)('game API', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
   let eventId = '';
@@ -35,30 +43,32 @@ describe.skipIf(!handle)('game API', () => {
   const cookies: Record<string, { [SESSION_COOKIE]: string }> = {};
 
   const login = async (who: string) => {
-    const start = await app.inject({ method: 'GET', url: '/api/auth/login' });
-    const cb = await app.inject({ method: 'GET', url: `/api/auth/callback?code=${who}&state=st`, cookies: { rc_login: start.cookies.find((c) => c.name === 'rc_login')!.value } });
+    const s = await app.inject({ method: 'GET', url: '/api/auth/login' });
+    const cb = await app.inject({ method: 'GET', url: `/api/auth/callback?code=${who}&state=st`, cookies: { rc_login: s.cookies.find((c) => c.name === 'rc_login')!.value } });
     cookies[who] = { [SESSION_COOKIE]: cb.cookies.find((c) => c.name === SESSION_COOKIE)!.value };
+  };
+
+  /** Puts a team somewhere with a given inventory (bypassing play) so chest/door rules can be tested directly. */
+  const place = async (teamId: string, currentRoom: string, extra: Partial<TeamState> = {}) => {
+    const state = { ...initialState(placeholderBoard), currentRoom, currentRoomDone: true, visited: [start, first, currentRoom], ...extra };
+    await handle!.db.insert(schema.teamState).values({ teamId, state }).onConflictDoUpdate({ target: schema.teamState.teamId, set: { state } });
   };
 
   beforeAll(async () => {
     const db = handle!.db;
-    // pause any other running event (e.g. the dev seed) for the duration of this file, restored in afterAll
     pausedEvents = (await db.update(schema.events).set({ status: 'draft' }).where(eq(schema.events.status, 'running')).returning({ id: schema.events.id })).map((r) => r.id);
     app = await buildApp({ db: handle, auth: provider });
     await app.ready();
-    await login('p1');
-    await login('p2');
-    await login('p3');
-    const [ev] = await db.insert(schema.events).values({ name: 'fog test', boardId: 'placeholder-v1', status: 'running' }).returning();
+    for (const who of Object.keys(ids)) await login(who);
+    const [ev] = await db.insert(schema.events).values({ name: 'fog test', boardId: placeholderBoard.id, status: 'running' }).returning();
     eventId = ev!.id;
-    const [team] = await db.insert(schema.teams).values({ eventId, name: 'Red', color: '#c33' }).returning();
-    redTeamId = team!.id;
-    const p1 = await db.query.users.findFirst({ where: eq(schema.users.keycloakSub, 'game-p1') });
-    await db.insert(schema.teamMembers).values({ teamId: team!.id, userId: p1!.id });
+    const [red] = await db.insert(schema.teams).values({ eventId, name: 'Red', color: '#c33' }).returning();
+    redTeamId = red!.id;
     const [green] = await db.insert(schema.teams).values({ eventId, name: 'Green', color: '#3c3' }).returning();
     greenTeamId = green!.id;
-    const p3 = await db.query.users.findFirst({ where: eq(schema.users.keycloakSub, 'game-p3') });
-    await db.insert(schema.teamMembers).values({ teamId: green!.id, userId: p3!.id });
+    const user = async (who: string) => (await db.query.users.findFirst({ where: eq(schema.users.keycloakSub, ids[who]!.sub) }))!.id;
+    await db.insert(schema.teamMembers).values({ teamId: redTeamId, userId: await user('p1') });
+    await db.insert(schema.teamMembers).values({ teamId: greenTeamId, userId: await user('p3') });
   });
 
   afterAll(async () => {
@@ -74,104 +84,91 @@ describe.skipIf(!handle)('game API', () => {
   });
 
   it('tells a player without a team there is nothing to play', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p2 });
-    expect(res.json()).toEqual({ event: null });
-    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p2, payload: { to: 's1' } })).statusCode).toBe(409);
+    expect((await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p2 })).json()).toEqual({ event: null });
+    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p2, payload: { to: first } })).statusCode).toBe(409);
   });
 
-  it('returns only the fogged view: visited + adjacent rooms, no chest contents', async () => {
+  it('returns only the fogged view: visited + adjacent cells, no chest contents, no unexplored ids', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 });
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(body.team.name).toBe('Red');
-    expect(body.view.rooms.map((r: { id: string }) => r.id).sort()).toEqual(['s0', 's1']);
-    expect(body.view.state.currentRoom).toBe('s0');
-    expect(body.teams).toContainEqual(expect.objectContaining({ name: 'Red', room: 's0', roomsVisited: 1 }));
+    const roomIds = body.view.rooms.map((r: { id: string }) => r.id);
+    expect(roomIds).toContain(start);
+    expect(roomIds).toContain(first);
+    expect(roomIds.length).toBeLessThanOrEqual(3); // a corner start has at most two neighbours
+    expect(body.view.state.currentRoom).toBe(start);
+    expect(body.view.board.labyrinths[0]).toEqual({ id: 'sewers', name: 'The Sewers', grid: { cols: 7, rows: 7 } });
+    expect(body.teams).toContainEqual(expect.objectContaining({ name: 'Red', room: start, roomsVisited: 1 }));
     const raw = JSON.stringify(body);
-    expect(raw).not.toContain('key:bronze');
     expect(raw).not.toContain('contents');
-    expect(raw).not.toContain('sB');
+    expect(raw).not.toContain('-boss');
   });
 
-  it('moves one room, persists it, and refuses illegal moves', async () => {
-    const bad = await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: 'sB' } });
-    expect(bad.statusCode).toBe(400);
-    const ok = await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: 's1' } });
+  it('moves one cell, persists it, and refuses illegal moves', async () => {
+    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: 'sewers-boss' } })).statusCode).toBe(400);
+    const ok = await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: first } });
     expect(ok.statusCode).toBe(200);
-    expect(ok.json().view.state.currentRoom).toBe('s1');
+    expect(ok.json().view.state.currentRoom).toBe(first);
     expect(ok.json().view.state.currentRoomDone).toBe(false);
-    // rat tunnels task incomplete: cannot move on
-    const stuck = await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: 's2' } });
-    expect(stuck.json()).toEqual({ error: 'task-incomplete' });
+    const onward = openNeighbour(placeholderBoard, first, start);
+    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: onward } })).json()).toEqual({ error: 'task-incomplete' });
     const again = await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 });
-    expect(again.json().view.state.currentRoom).toBe('s1');
-    expect(again.json().view.rooms.map((r: { id: string }) => r.id).sort()).toEqual(['s0', 's1', 's2', 's3', 's4', 'sB']);
-    // the chest room is adjacent now: visible as a chest, contents still hidden; the locked door shows its key type
-    expect(again.json().view.rooms.find((r: { id: string }) => r.id === 's4').chest).toEqual({ emptied: false });
+    expect(again.json().view.state.currentRoom).toBe(first);
     expect(JSON.stringify(again.json())).not.toContain('contents');
-    expect(again.json().view.edges.find((e: { door?: unknown }) => e.door)?.door).toEqual({ key: 'key:bronze', open: false });
   });
-
-  /** Puts a team somewhere with a given inventory (bypassing play) so chest/door rules can be tested directly. */
-  const place = async (teamId: string, currentRoom: string, extra: Partial<import('@runecrawl/shared').TeamState> = {}) => {
-    const { initialState } = await import('@runecrawl/shared');
-    const { placeholderBoard } = await import('./boards/placeholder.js');
-    const state = { ...initialState(placeholderBoard), currentRoom, currentRoomDone: true, visited: ['s0', 's1', currentRoom], ...extra };
-    await handle!.db.insert(schema.teamState).values({ teamId, state }).onConflictDoUpdate({ target: schema.teamState.teamId, set: { state } });
-  };
 
   it('opens a chest once per event: first team takes the contents, the next finds it empty', async () => {
-    await place(redTeamId, 's4');
-    await place(greenTeamId, 's4');
-    const nothingHere = await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p2 });
-    expect(nothingHere.statusCode).toBe(409); // p2 has no team
+    await place(redTeamId, chest);
+    await place(greenTeamId, chest);
+    expect((await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p2 })).statusCode).toBe(409);
 
     const red = await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p1 });
     expect(red.statusCode).toBe(200);
-    expect(red.json().items).toEqual(['key:bronze']);
-    expect(red.json().view.state.inventory).toEqual({ 'key:bronze': 1 });
-    expect(red.json().view.rooms.find((r: { id: string }) => r.id === 's4').chest).toEqual({ emptied: true });
+    expect(red.json().items).toEqual([door.key]);
+    expect(red.json().view.state.inventory).toEqual({ [door.key]: 1 });
+    expect(red.json().view.rooms.find((r: { id: string }) => r.id === chest).chest).toEqual({ emptied: true });
 
     const green = await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p3 });
     expect(green.statusCode).toBe(400);
     expect(green.json()).toEqual({ error: 'chest is empty' });
     const greenView = await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p3 });
     expect(greenView.json().view.state.inventory).toEqual({});
-    expect(greenView.json().view.rooms.find((r: { id: string }) => r.id === 's4').chest).toEqual({ emptied: true });
+    expect(greenView.json().view.rooms.find((r: { id: string }) => r.id === chest).chest).toEqual({ emptied: true });
 
-    await place(redTeamId, 's1', { inventory: { 'key:bronze': 1 } });
+    await place(redTeamId, first, { inventory: { [door.key]: 1 } });
     expect((await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p1 })).json()).toEqual({ error: 'no chest here' });
   });
 
   it('uses a key to open a locked door for this team only, then allows the move', async () => {
-    await place(redTeamId, 's1', { inventory: { 'key:bronze': 1 } });
-    await place(greenTeamId, 's1');
+    await place(redTeamId, door.from, { inventory: { [door.key]: 1 } });
+    await place(greenTeamId, door.from);
     const locked = await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 });
-    expect(locked.json().view.state.moves).toContainEqual({ to: 'sB', blocked: 'locked', door: 'key:bronze' });
+    expect(locked.json().view.state.moves).toContainEqual({ to: door.to, blocked: 'locked', door: door.key });
 
-    const noKey = await app.inject({ method: 'POST', url: '/api/game/use-key', cookies: cookies.p3, payload: { to: 'sB' } });
-    expect(noKey.json()).toEqual({ error: 'needs key:bronze' });
+    expect((await app.inject({ method: 'POST', url: '/api/game/use-key', cookies: cookies.p3, payload: { to: door.to } })).json()).toEqual({ error: `needs ${door.key}` });
 
-    const used = await app.inject({ method: 'POST', url: '/api/game/use-key', cookies: cookies.p1, payload: { to: 'sB' } });
+    const used = await app.inject({ method: 'POST', url: '/api/game/use-key', cookies: cookies.p1, payload: { to: door.to } });
     expect(used.statusCode).toBe(200);
-    expect(used.json().view.state.inventory).toEqual({ 'key:bronze': 0 });
-    expect(used.json().view.edges.find((e: { to: string; door?: unknown }) => e.to === 'sB' && e.door).door).toEqual({ key: 'key:bronze', open: true });
-    expect((await app.inject({ method: 'POST', url: '/api/game/use-key', cookies: cookies.p1, payload: { to: 'sB' } })).json()).toEqual({ error: 'door already open' });
-    expect((await app.inject({ method: 'POST', url: '/api/game/use-key', cookies: cookies.p1, payload: { to: 's2' } })).json()).toEqual({ error: 'no door there' });
+    expect(used.json().view.state.inventory).toEqual({ [door.key]: 0 });
+    expect(used.json().view.edges.find((e: { door?: unknown }) => e.door).door).toEqual({ key: door.key, open: true });
+    expect((await app.inject({ method: 'POST', url: '/api/game/use-key', cookies: cookies.p1, payload: { to: door.to } })).json()).toEqual({ error: 'door already open' });
+    const plain = openNeighbour(placeholderBoard, door.from);
+    expect((await app.inject({ method: 'POST', url: '/api/game/use-key', cookies: cookies.p1, payload: { to: plain } })).json()).toEqual({ error: 'no door there' });
 
-    const moved = await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: 'sB' } });
-    expect(moved.json().view.state.currentRoom).toBe('sB');
+    const moved = await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: door.to } });
+    expect(moved.json().view.state.currentRoom).toBe(door.to);
     // Green's door is still locked: doors open per team
     const greenView = await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p3 });
-    expect(greenView.json().view.state.moves).toContainEqual({ to: 'sB', blocked: 'locked', door: 'key:bronze' });
+    expect(greenView.json().view.state.moves).toContainEqual({ to: door.to, blocked: 'locked', door: door.key });
   });
 
-  it('ignores any team id a client tries to smuggle in: actions always hit the caller\'s own team', async () => {
-    await place(redTeamId, 's1', { inventory: { 'key:bronze': 1 } });
-    await place(greenTeamId, 's1');
-    const forged = await app.inject({ method: 'POST', url: '/api/game/use-key', cookies: cookies.p3, payload: { to: 'sB', teamId: redTeamId } });
+  it("ignores any team id a client tries to smuggle in: actions always hit the caller's own team", async () => {
+    await place(redTeamId, door.from, { inventory: { [door.key]: 1 } });
+    await place(greenTeamId, door.from);
+    const forged = await app.inject({ method: 'POST', url: '/api/game/use-key', cookies: cookies.p3, payload: { to: door.to, teamId: redTeamId } });
     expect(forged.statusCode).toBe(400);
     const redView = await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 });
-    expect(redView.json().view.state.inventory).toEqual({ 'key:bronze': 1 });
+    expect(redView.json().view.state.inventory).toEqual({ [door.key]: 1 });
   });
 });

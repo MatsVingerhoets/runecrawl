@@ -1,80 +1,77 @@
-import type { Board, DropTask, Room } from '@runecrawl/shared';
+import { simpleTask as t, type DropTask } from '@runecrawl/shared';
+import { gridBoard } from './grid.js';
 
 /**
- * Placeholder board: three small labyrinths so the engine, fog and UI have something real to chew on.
- * Real content is brainstormed later; keep the SHAPE interesting (dead-end chests, locked shortcuts, a trapdoor).
- * Item names are the exact in-game names from https://oldschool.runescape.wiki/ (what Dink reports); all verified 2026-09-27.
- * Lives on the server on purpose: chest contents are hidden information.
+ * Placeholder board: three 7×7 grid labyrinths, raid-gated. Real content is brainstormed later.
+ * Item names are exact in-game names from https://oldschool.runescape.wiki/ (what Dink reports).
  */
-const task = (title: string, item: string, count = 1): DropTask => ({ title, requires: [{ item, count }] });
+const anyOf = (title: string, items: string[], count = 1): DropTask => ({ title, options: [[{ items, count }]] });
 
-type R = [id: string, lab: string, kind: Room['kind'], name: string, x: number, y: number, extra?: Partial<Room>];
-const rows: R[] = [
-  // Labyrinth 1: The Sewers
-  ['s0', 'sewers', 'start', 'Manhole', 0, 1],
-  ['s1', 'sewers', 'task', 'Rat tunnels', 1, 1, { task: task('Giant rats: 3 Bones', 'Bones', 3) }],
-  ['s2', 'sewers', 'task', 'Slime pool', 2, 0, { task: task('Cave slimes: 5 Swamp tar', 'Swamp tar', 5) }],
-  ['s3', 'sewers', 'task', 'Flooded hall', 2, 2, { task: task('Giant rats: 2 Raw rat meat', 'Raw rat meat', 2) }],
-  ['s4', 'sewers', 'chest', 'Rusty grate', 1, 0, { chest: { contents: ['key:bronze'] } }],
-  ['s5', 'sewers', 'task', 'Spider nest', 3, 2, { task: task('Hill giants: 2 Big bones', 'Big bones', 2) }],
-  ['s6', 'sewers', 'chest', 'Forgotten cache', 3, 3, { chest: { contents: ['shield'] } }],
-  ['sB', 'sewers', 'boss', 'Moss giant', 4, 1, { task: task('Moss giants: 3 Big bones', 'Big bones', 3) }],
-  // Labyrinth 2: The Catacombs
-  ['c0', 'catacombs', 'task', 'Bone stairs', 5, 1, { task: task('Skeletons: 5 Bones', 'Bones', 5) }],
-  ['c1', 'catacombs', 'task', 'Ossuary', 6, 0, { task: task('Zombies: 10 Fishing bait', 'Fishing bait', 10) }],
-  ['c2', 'catacombs', 'task', 'Ghoul pit', 6, 2, { task: task('Ghouls: 4 Bones', 'Bones', 4) }],
-  ['c3', 'catacombs', 'chest', 'Sealed niche', 7, 0, { chest: { contents: ['key:iron', 'dash'] } }],
-  ['c4', 'catacombs', 'task', 'Ankou crypt', 7, 2, { task: task('Ankou: Left skull half', 'Left skull half') }],
-  ['c5', 'catacombs', 'task', 'Shade tomb', 8, 3, { task: task('Shades: 3 Loar remains', 'Loar remains', 3) }],
-  ['cB', 'catacombs', 'boss', 'Vampyre lord', 9, 1, { task: task('Vampyre juvinates: Vampyre dust', 'Vampyre dust') }],
-  // Labyrinth 3: The Volcano
-  ['v0', 'volcano', 'task', 'Ash vents', 10, 1, { task: task('Fire giants: 20 Fire rune', 'Fire rune', 20) }],
-  ['v1', 'volcano', 'task', 'Lava maze', 11, 0, { task: task('Fire giants: Rune scimitar', 'Rune scimitar') }],
-  ['v2', 'volcano', 'task', 'Obsidian cave', 11, 2, { task: task('TzHaar: 500 Tokkul', 'Tokkul', 500) }],
-  ['v3', 'volcano', 'chest', 'Cooled chamber', 12, 3, { chest: { contents: ['skip'] } }],
-  ['v4', 'volcano', 'task', 'Dragon roost', 12, 1, { task: task('Green dragons: 2 Dragon bones', 'Dragon bones', 2) }],
-  ['vB', 'volcano', 'boss', 'King Black Dragon', 13, 1, { task: task('King Black Dragon: Kbd heads', 'Kbd heads') }],
-];
+const coxUniques = ['Dexterous prayer scroll', 'Arcane prayer scroll', 'Twisted buckler', 'Dragon hunter crossbow', "Dinh's bulwark", 'Ancestral hat', 'Ancestral robe top', 'Ancestral robe bottom', 'Dragon claws', 'Elder maul', 'Kodai insignia', 'Twisted bow'];
+const tobUniques = ['Avernic defender hilt', 'Ghrazi rapier', 'Sanguinesti staff (uncharged)', 'Justiciar faceguard', 'Justiciar chestguard', 'Justiciar legguards', 'Scythe of vitur (uncharged)'];
+const toaUniques = ["Osmumten's fang", 'Lightbearer', "Elidinis' ward", 'Masori mask', 'Masori body', 'Masori chaps', "Tumeken's shadow (uncharged)"];
 
-const rooms: Room[] = rows.map(([id, labyrinth, kind, name, x, y, extra]) => ({ id, labyrinth, kind, name, x, y, ...extra }));
-
-export const placeholderBoard: Board = {
-  id: 'placeholder-v1',
-  name: 'Placeholder dungeon',
-  labyrinths: [
-    { id: 'sewers', name: 'The Sewers', entry: 's0', boss: 'sB' },
-    { id: 'catacombs', name: 'The Catacombs', entry: 'c0', boss: 'cB' },
-    { id: 'volcano', name: 'The Volcano', entry: 'v0', boss: 'vB' },
-  ],
-  rooms: Object.fromEntries(rooms.map((r) => [r.id, r])),
-  edges: [
-    // Sewers: two routes to the boss, chest dead ends, a locked shortcut past the flooded hall
-    { from: 's0', to: 's1' },
-    { from: 's1', to: 's4' }, // dead-end chest (bronze key)
-    { from: 's1', to: 's2' },
-    { from: 's1', to: 's3' },
-    { from: 's2', to: 'sB' },
-    { from: 's3', to: 's5' },
-    { from: 's5', to: 's6' }, // dead-end chest (shield)
-    { from: 's5', to: 'sB' },
-    { from: 's1', to: 'sB', door: { key: 'key:bronze' } }, // shortcut
-    { from: 'sB', to: 'c0' }, // boss gate
-    // Catacombs: trapdoor from the ossuary drops you into the ghoul pit (one-way, still has a way on)
-    { from: 'c0', to: 'c1' },
-    { from: 'c0', to: 'c2' },
-    { from: 'c1', to: 'c3' }, // dead-end chest (iron key + dash)
-    { from: 'c1', to: 'c2', oneWay: true }, // trapdoor
-    { from: 'c2', to: 'c4' },
-    { from: 'c4', to: 'c5' },
-    { from: 'c5', to: 'cB' },
-    { from: 'c4', to: 'cB', door: { key: 'key:iron' } }, // shortcut around the shade tomb
-    { from: 'cB', to: 'v0' }, // boss gate
-    // Volcano
-    { from: 'v0', to: 'v1' },
-    { from: 'v0', to: 'v2' },
-    { from: 'v2', to: 'v3' }, // dead-end chest (skip)
-    { from: 'v1', to: 'v4' },
-    { from: 'v2', to: 'v4' },
-    { from: 'v4', to: 'vB' },
-  ],
-};
+export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon', [
+  {
+    id: 'sewers',
+    name: 'The Sewers',
+    cols: 7,
+    rows: 7,
+    seed: 1101,
+    loops: 6,
+    tasks: [
+      t('Giant rats: 3 Bones', 'Bones', 3),
+      t('Giant rats: 2 Raw rat meat', 'Raw rat meat', 2),
+      t('Cave slimes: 5 Swamp tar', 'Swamp tar', 5),
+      t('Hill giants: 2 Big bones', 'Big bones', 2),
+      t('Zombies: 10 Fishing bait', 'Fishing bait', 10),
+      t('Moss giants: 3 Big bones', 'Big bones', 3),
+      t('Skeletons: 5 Bones', 'Bones', 5),
+      t('Ghouls: 4 Bones', 'Bones', 4),
+    ],
+    chests: [['key:bronze'], ['shield'], ['dash']],
+    doorKeys: ['key:bronze'],
+    boss: { name: 'Chambers of Xeric', task: anyOf('Chambers of Xeric: any unique', coxUniques) },
+  },
+  {
+    id: 'catacombs',
+    name: 'The Catacombs',
+    cols: 7,
+    rows: 7,
+    seed: 2202,
+    loops: 6,
+    tasks: [
+      t('Ankou: Left skull half', 'Left skull half'),
+      t('Shades: 3 Loar remains', 'Loar remains', 3),
+      t('Vampyre juvinates: Vampyre dust', 'Vampyre dust'),
+      t('Fire giants: 20 Fire rune', 'Fire rune', 20),
+      t('Fire giants: Rune scimitar', 'Rune scimitar'),
+      t('TzHaar: 500 Tokkul', 'Tokkul', 500),
+      {
+        title: '150p Bandos',
+        options: [[{ items: ['Bandos chestplate', 'Bandos tassets', 'Bandos boots', 'Bandos hilt', 'Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'], count: 150, points: { 'Bandos chestplate': 100, 'Bandos tassets': 100, 'Bandos boots': 50, 'Bandos hilt': 150, 'Godsword shard 1': 25, 'Godsword shard 2': 25, 'Godsword shard 3': 25 } }]],
+      },
+    ],
+    chests: [['key:iron', 'dash'], ['clairvoyance'], ['shield']],
+    doorKeys: ['key:iron'],
+    boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: any unique', tobUniques) },
+  },
+  {
+    id: 'volcano',
+    name: 'The Volcano',
+    cols: 7,
+    rows: 7,
+    seed: 3303,
+    loops: 5,
+    tasks: [
+      t('Green dragons: 2 Dragon bones', 'Dragon bones', 2),
+      t('King Black Dragon: Kbd heads', 'Kbd heads'),
+      t('Fire giants: Rune scimitar', 'Rune scimitar'),
+      t('TzHaar: 500 Tokkul', 'Tokkul', 500),
+      { title: 'Fang + Lightbearer, or a Shadow', options: [[{ items: ["Osmumten's fang"], count: 1 }, { items: ['Lightbearer'], count: 1 }], [{ items: ["Tumeken's shadow (uncharged)"], count: 1 }]] },
+    ],
+    chests: [['skip'], ['steal'], ['key:steel']],
+    doorKeys: ['key:steel'],
+    boss: { name: 'Tombs of Amascut', task: anyOf('Tombs of Amascut: any unique', toaUniques) },
+  },
+]);

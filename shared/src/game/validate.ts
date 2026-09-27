@@ -21,7 +21,9 @@ export function validateBoard(board: Board): ValidationResult {
     if (!board.labyrinths.some((l) => l.id === room.labyrinth)) problems.push(`room ${room.id} belongs to unknown labyrinth ${room.labyrinth}`);
     if ((room.kind === 'task' || room.kind === 'boss') && !room.task) problems.push(`room ${room.id} (${room.kind}) has no task`);
     if (room.kind === 'chest' && !room.chest) problems.push(`chest room ${room.id} has no chest`);
-    if (room.task && room.task.requires.length === 0) problems.push(`room ${room.id} task requires nothing`);
+    if (room.task && (room.task.options.length === 0 || room.task.options.some((g) => g.length === 0 || g.some((r) => r.items.length === 0 || r.count <= 0)))) {
+      problems.push(`room ${room.id} task has an empty option/requirement`);
+    }
   }
   for (const e of board.edges) {
     if (!board.rooms[e.from]) problems.push(`edge from unknown room ${e.from}`);
@@ -31,6 +33,14 @@ export function validateBoard(board: Board): ValidationResult {
   if (problems.length) return { ok: false, problems };
 
   board.labyrinths.forEach((lab, i) => {
+    if (lab.grid) {
+      const cells = rooms.filter((r) => r.labyrinth === lab.id && r.id !== lab.boss);
+      for (const c of cells) {
+        if (c.x < 0 || c.y < 0 || c.x >= lab.grid.cols || c.y >= lab.grid.rows) problems.push(`cell ${c.id} lies outside the ${lab.grid.cols}×${lab.grid.rows} grid`);
+      }
+      const seen = new Set(cells.map((c) => `${c.x},${c.y}`));
+      if (seen.size !== cells.length) problems.push(`labyrinth ${lab.id} has two cells on one grid position`);
+    }
     const entry = board.rooms[lab.entry];
     const boss = board.rooms[lab.boss];
     if (!entry || entry.labyrinth !== lab.id) problems.push(`labyrinth ${lab.id} entry ${lab.entry} missing or elsewhere`);

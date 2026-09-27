@@ -1,4 +1,4 @@
-import type { Board, DropTask, Edge, EngineResult, ItemType, Room, RoomId, TeamState } from './types.js';
+import type { Board, DropRequirement, DropTask, Edge, EngineResult, ItemType, Room, RoomId, TeamState } from './types.js';
 
 export const edgeKey = (a: RoomId, b: RoomId): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
@@ -63,10 +63,29 @@ export function move(board: Board, state: TeamState, to: RoomId): EngineResult {
   };
 }
 
-const norm = (s: string) => s.trim().toLowerCase();
+export const norm = (s: string) => s.trim().toLowerCase();
+
+/** Score of one requirement given the progress map: units (or points) collected across its items. */
+export function requirementScore(req: DropRequirement, progress: Record<string, number>): number {
+  let score = 0;
+  for (const item of req.items) {
+    const have = progress[norm(item)] ?? 0;
+    const weight = req.points ? (Object.entries(req.points).find(([k]) => norm(k) === norm(item))?.[1] ?? 1) : 1;
+    score += have * weight;
+  }
+  return score;
+}
+
+export const requirementMet = (req: DropRequirement, progress: Record<string, number>): boolean => requirementScore(req, progress) >= req.count;
 
 export function taskComplete(task: DropTask, progress: Record<string, number>): boolean {
-  return task.requires.every((r) => (progress[norm(r.item)] ?? 0) >= r.count);
+  return task.options.some((group) => group.every((r) => requirementMet(r, progress)));
+}
+
+/** Does any requirement of the task care about this item? */
+export function taskWants(task: DropTask, item: string): boolean {
+  const key = norm(item);
+  return task.options.some((group) => group.some((r) => r.items.some((i) => norm(i) === key)));
 }
 
 /** Records a drop against the current room's task. Drops for items the task does not need are ignored. */
@@ -75,7 +94,7 @@ export function applyDrop(board: Board, state: TeamState, item: string, quantity
   if (!room.task) return { ok: false, reason: 'current room has no task' };
   if (state.currentRoomDone) return { ok: false, reason: 'current room already complete' };
   const key = norm(item);
-  if (!room.task.requires.some((r) => norm(r.item) === key)) return { ok: false, reason: `${item} is not needed here` };
+  if (!taskWants(room.task, item)) return { ok: false, reason: `${item} is not needed here` };
   const progress = { ...state.progress, [key]: (state.progress[key] ?? 0) + quantity };
   const done = taskComplete(room.task, progress);
   const isFinalBoss = room.kind === 'boss' && board.labyrinths[board.labyrinths.length - 1]?.boss === room.id;
@@ -115,3 +134,6 @@ export function normalizeState(board: Board, state: Partial<TeamState> & Pick<Te
   if (room?.task && merged.currentRoomDone && !merged.completed.includes(room.id)) merged.completed = [...merged.completed, room.id];
   return merged;
 }
+
+/** Convenience for authoring: a task requiring `count` of one item. */
+export const simpleTask = (title: string, item: string, count = 1): DropTask => ({ title, options: [[{ items: [item], count }]] });

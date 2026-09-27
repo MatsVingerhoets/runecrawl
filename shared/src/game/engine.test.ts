@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDrop, availableMoves, initialState, move, normalizeState, openChest, useKey } from './engine.js';
+import { applyDrop, availableMoves, initialState, move, normalizeState, openChest, taskComplete, useKey } from './engine.js';
 import { tinyBoard } from './fixtures.js';
 import type { TeamState } from './types.js';
 
@@ -110,5 +110,35 @@ describe('one-way tunnels', () => {
     expect(availableMoves(b, fromA).map((o) => o.to)).toContain('entry2');
     const fromEntry2: TeamState = { ...initialState(b), currentRoom: 'entry2', currentRoomDone: true };
     expect(availableMoves(b, fromEntry2).map((o) => o.to)).not.toContain('a');
+  });
+});
+
+describe('task rules', () => {
+  const p = (progress: Record<string, number>) => progress;
+  it('any-of sets count across items', () => {
+    const t = { title: '2x Nex uniques', options: [[{ items: ['Zaryte vambraces', 'Torva full helm', 'Nihil horn'], count: 2 }]] };
+    expect(taskComplete(t, p({ 'torva full helm': 1 }))).toBe(false);
+    expect(taskComplete(t, p({ 'torva full helm': 1, 'nihil horn': 1 }))).toBe(true);
+  });
+  it('points weigh items', () => {
+    const t = { title: '150p Bandos', options: [[{ items: ['Bandos chestplate', 'Bandos boots', 'Godsword shard 1'], count: 150, points: { 'Bandos chestplate': 100, 'Bandos boots': 50 } }]] };
+    expect(taskComplete(t, p({ 'bandos chestplate': 1 }))).toBe(false);
+    expect(taskComplete(t, p({ 'bandos chestplate': 1, 'bandos boots': 1 }))).toBe(true);
+    expect(taskComplete(t, p({ 'bandos boots': 2, 'godsword shard 1': 50 }))).toBe(true); // shards count 1 each
+  });
+  it('alternatives: any option completes, all requirements within an option are needed', () => {
+    const t = { title: 'Fang + Lightbearer, or a Shadow', options: [[{ items: ["Osmumten's fang"], count: 1 }, { items: ['Lightbearer'], count: 1 }], [{ items: ["Tumeken's shadow (uncharged)"], count: 1 }]] };
+    expect(taskComplete(t, p({ "osmumten's fang": 1 }))).toBe(false);
+    expect(taskComplete(t, p({ "osmumten's fang": 1, lightbearer: 1 }))).toBe(true);
+    expect(taskComplete(t, p({ "tumeken's shadow (uncharged)": 1 }))).toBe(true);
+  });
+  it('applyDrop accepts any item a task cares about', () => {
+    const b = tinyBoard();
+    b.rooms.a!.task = { title: 'pair', options: [[{ items: ['Goblin mail', 'Bronze spear'], count: 2 }]] };
+    let s = ok(move(b, initialState(b), 'a'));
+    s = ok(applyDrop(b, s, 'Bronze spear'));
+    expect(s.currentRoomDone).toBe(false);
+    s = ok(applyDrop(b, s, 'goblin mail'));
+    expect(s.currentRoomDone).toBe(true);
   });
 });

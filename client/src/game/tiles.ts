@@ -8,7 +8,7 @@ export const SHEET_URL = '/tiles/tiny-dungeon.png';
 
 /** Named tile indices (see /tiles/index.html for the contact sheet). */
 export const T = {
-  floor: [0, 1, 25, 27, 0, 1, 13],
+  floor: [0, 1, 0, 1, 0, 1, 24],
   floorRubble: 24,
   floorTan: [48, 49, 50, 51, 52, 53],
   wallTop: 36,

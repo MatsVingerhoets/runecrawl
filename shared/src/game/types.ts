@@ -4,16 +4,26 @@ export type RoomId = string;
 export type LabyrinthId = string;
 export type ItemType = string; // inventory item: 'key:bronze', 'shield', 'dash', 'skip', …
 
+/**
+ * One requirement: reach `count` using any of `items` (exact in-game names as Dink reports them,
+ * matched case-insensitively). Without `points`, every unit of every listed item counts 1;
+ * with `points`, a unit of an item is worth `points[item]` (items missing from the map count 1).
+ * Examples: "3x Bones" → { items: ['Bones'], count: 3 }; "2x Nex uniques" → { items: [...all], count: 2 };
+ * "100p Zilyana" → { items: [...], count: 100, points: { 'Armadyl hilt': 100, 'Armadyl helmet': 50, … } }.
+ */
 export interface DropRequirement {
-  /** Exact in-game item name as Dink reports it (case-insensitive match). */
-  item: string;
+  items: string[];
   count: number;
+  points?: Record<string, number>;
 }
 
 export interface DropTask {
   title: string;
-  /** All requirements must be met to complete the room. */
-  requires: DropRequirement[];
+  /**
+   * Alternatives: the task is complete when ANY option is satisfied; an option is satisfied when
+   * ALL its requirements are met. "A or B" → [[A], [B]]; "A and B" → [[A, B]].
+   */
+  options: DropRequirement[][];
 }
 
 export type RoomKind = 'start' | 'task' | 'chest' | 'boss';
@@ -23,7 +33,7 @@ export interface Room {
   labyrinth: LabyrinthId;
   kind: RoomKind;
   name: string;
-  /** Grid position for rendering. */
+  /** Position within its labyrinth's grid (renderers lay labyrinths out side by side). */
   x: number;
   y: number;
   /** Required for task/boss rooms; chest and start rooms have no task. */
@@ -51,6 +61,8 @@ export interface Labyrinth {
   name: string;
   entry: RoomId;
   boss: RoomId;
+  /** Grid labyrinths: cells fill x∈[0,cols), y∈[0,rows); the boss room sits outside (x = cols). */
+  grid?: { cols: number; rows: number };
 }
 
 export interface Board {

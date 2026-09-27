@@ -5,6 +5,8 @@ import { SESSION_COOKIE } from '../auth/plugin.js';
 import type { AuthProvider, Identity } from '../auth/provider.js';
 import { initDb, schema, type DbHandle } from '../db/index.js';
 import loot from './fixtures/loot.json' with { type: 'json' };
+import { placeholderBoard } from '../game/boards/placeholder.js';
+import { firstTaskNeighbour } from '../game/boards/probe.js';
 
 const handle: DbHandle | null = await initDb();
 
@@ -36,6 +38,7 @@ describe.skipIf(!handle)('Dink webhook', () => {
   let token = '';
   let cookie: Record<string, string> = {};
   let pausedEvents: string[] = [];
+  const firstCell = firstTaskNeighbour(placeholderBoard);
   const url = () => `/api/dink/${token}`;
 
   beforeAll(async () => {
@@ -49,13 +52,14 @@ describe.skipIf(!handle)('Dink webhook', () => {
     const user = (await db.query.users.findFirst({ where: eq(schema.users.keycloakSub, player.sub) }))!;
     token = user.dinkToken;
     await db.update(schema.users).set({ rsn: 'TheMatss' }).where(eq(schema.users.id, user.id));
-    const [ev] = await db.insert(schema.events).values({ name: 'dink test', boardId: 'placeholder-v1', status: 'running', startsAt: new Date(Date.now() - 1000) }).returning();
+    const [ev] = await db.insert(schema.events).values({ name: 'dink test', boardId: placeholderBoard.id, status: 'running', startsAt: new Date(Date.now() - 1000) }).returning();
     eventId = ev!.id;
     const [team] = await db.insert(schema.teams).values({ eventId, name: 'Blue', color: '#33c' }).returning();
     teamId = team!.id;
     await db.insert(schema.teamMembers).values({ teamId, userId: user.id });
-    // step into the rat tunnels (task: 3x Bones)
-    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookie, payload: { to: 's1' } })).statusCode).toBe(200);
+    // step into the first task cell (Giant rats: 3 Bones)
+    expect(placeholderBoard.rooms[firstCell]!.task!.title).toBe('Giant rats: 3 Bones');
+    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookie, payload: { to: firstCell } })).statusCode).toBe(200);
   });
 
   afterAll(async () => {
@@ -95,7 +99,7 @@ describe.skipIf(!handle)('Dink webhook', () => {
 
     const rows = await handle!.db.select().from(schema.drops).where(eq(schema.drops.teamId, teamId));
     expect(rows).toHaveLength(2);
-    expect(rows.every((r) => r.source === 'dink' && r.status === 'counted' && r.tileId === 's1')).toBe(true);
+    expect(rows.every((r) => r.source === 'dink' && r.status === 'counted' && r.tileId === firstCell)).toBe(true);
     expect(rows[0]!.raw).not.toHaveProperty('file');
   });
 

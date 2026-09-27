@@ -3,11 +3,18 @@ import { Application, Container, Graphics, Sprite, Text, TextStyle } from 'pixi.
 import type { RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { loadSheet, pick, T, tile, TILE } from './tiles';
 
-/** Board geometry: each room is a 3×3 tile block on a grid with one grid unit = UNIT px. */
-const SCALE = 3;
-const TP = TILE * SCALE; // tile pixels
-const ROOM = 3 * TP; // room block size
-const UNIT = 5 * TP; // grid spacing between room origins
+/**
+ * Grid renderer: each labyrinth is a cols×rows grid of cells drawn side by side. Unknown cells are
+ * fog (dark), known cells show floor + task, visited cells show their walls/doorways, the boss room
+ * hangs off the right edge. Rebuilt from scratch on every view change (boards are small).
+ */
+const SCALE = 2;
+const TP = TILE * SCALE; // 32px tile
+const CELL = 3 * TP; // 96px cell
+const WALL = 8;
+const GAP = 40; // doorway width
+const LAB_GAP = 2.5 * CELL; // space between labyrinths (boss room lives in it)
+const TITLE_H = 48;
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -22,17 +29,16 @@ interface Scene {
   layer: Container;
 }
 
-const style = (size: number, fill = '#e8d9b0') =>
-  new TextStyle({ fontFamily: 'ui-monospace, "Courier New", monospace', fontSize: size, fill, fontWeight: 'bold', stroke: { color: '#14110f', width: 4 } });
+const font = 'ui-monospace, "Courier New", monospace';
+const style = (size: number, fill = '#e8d9b0', extra: Partial<ConstructorParameters<typeof TextStyle>[0] & object> = {}) =>
+  new TextStyle({ fontFamily: font, fontSize: size, fill, fontWeight: 'bold', stroke: { color: '#14110f', width: 3 }, ...extra });
 
-/** PixiJS rendering of the fogged view. Rebuilds the scene on every view change (boards are small). */
 export function PixiBoard({ view, teams, myTeamId, onMove }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove });
   const centeredOnce = useRef(false);
 
-  // One Application per mounted component. Async init + StrictMode double-mount are handled with a cancelled flag.
   useEffect(() => {
     const host = hostRef.current!;
     let cancelled = false;
@@ -73,121 +79,103 @@ export function PixiBoard({ view, teams, myTeamId, onMove }: PixiBoardProps) {
   return <div ref={hostRef} className="pixi-host" />;
 }
 
-function roomOrigin(r: { x: number; y: number }) {
-  return { x: r.x * UNIT, y: r.y * UNIT };
+interface LabLayout {
+  id: string;
+  name: string;
+  cols: number;
+  rows: number;
+  ox: number;
+  oy: number;
 }
-function roomCenter(r: { x: number; y: number }) {
-  const o = roomOrigin(r);
-  return { x: o.x + ROOM / 2, y: o.y + ROOM / 2 };
+
+function layouts(view: TeamView): Map<string, LabLayout> {
+  const map = new Map<string, LabLayout>();
+  let ox = 0;
+  for (const lab of view.board.labyrinths) {
+    const cols = lab.grid?.cols ?? 7;
+    const rows = lab.grid?.rows ?? 7;
+    map.set(lab.id, { id: lab.id, name: lab.name, cols, rows, ox, oy: TITLE_H });
+    ox += cols * CELL + LAB_GAP;
+  }
+  return map;
 }
+
+const cellOrigin = (lab: LabLayout, x: number, y: number) => ({ x: lab.ox + x * CELL, y: lab.oy + y * CELL });
 
 function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: boolean }) {
   const { view, teams, myTeamId, onMove } = props;
   const { layer, app, world } = scene;
   layer.removeChildren().forEach((c) => c.destroy({ children: true }));
+  const labs = layouts(view);
   const byId = new Map(view.rooms.map((r) => [r.id, r]));
+  const byPos = new Map(view.rooms.map((r) => [`${r.labyrinth}:${r.x},${r.y}`, r]));
   const moves = new Map(view.state.moves.map((m) => [m.to, m]));
+  const edgeBetween = (a: string, b: string) => view.edges.find((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
 
-  // corridors first (under rooms)
-  const corridors = new Graphics();
-  for (const e of view.edges) {
-    const a = byId.get(e.from);
-    const b = byId.get(e.to);
-    if (!a || !b) continue;
-    const ca = roomCenter(a);
-    const cb = roomCenter(b);
-    const known = a.visited || b.visited;
-    corridors.moveTo(ca.x, ca.y).lineTo(cb.x, cb.y).stroke({ width: TP, color: known ? 0x3a2a1a : 0x241a12, alpha: 1 });
-    corridors.moveTo(ca.x, ca.y).lineTo(cb.x, cb.y).stroke({ width: TP - 12, color: known ? 0x5a4632 : 0x2e2318 });
-  }
-  layer.addChild(corridors);
-
-  // corridor decorations: doors and one-way arrows
-  for (const e of view.edges) {
-    const a = byId.get(e.from);
-    const b = byId.get(e.to);
-    if (!a || !b) continue;
-    const ca = roomCenter(a);
-    const cb = roomCenter(b);
-    const mx = (ca.x + cb.x) / 2;
-    const my = (ca.y + cb.y) / 2;
-    if (e.door) {
-      const s = new Sprite(tile(e.door.open ? T.doorOpen : T.doorClosed));
-      s.scale.set(SCALE);
-      s.anchor.set(0.5);
-      s.position.set(mx, my);
-      layer.addChild(s);
-      const label = new Text({ text: e.door.open ? 'open' : `${e.door.key.replace('key:', '')} key`, style: style(14, e.door.open ? '#8fd18f' : '#ffb000') });
-      label.anchor.set(0.5, 0);
-      label.position.set(mx, my + TP / 2 + 2);
-      layer.addChild(label);
+  // --- fog + outer walls per labyrinth
+  for (const lab of labs.values()) {
+    const title = new Text({ text: lab.name, style: style(22, '#ffb000') });
+    title.position.set(lab.ox, 8);
+    layer.addChild(title);
+    const fog = new Graphics();
+    for (let y = 0; y < lab.rows; y++) {
+      for (let x = 0; x < lab.cols; x++) {
+        const o = cellOrigin(lab, x, y);
+        fog.rect(o.x, o.y, CELL, CELL).fill({ color: 0x120e0b }).stroke({ width: 1, color: 0x1f1813 });
+      }
     }
-    if (e.oneWay) {
-      const ang = Math.atan2(cb.y - ca.y, cb.x - ca.x);
-      const arrow = new Graphics();
-      arrow.moveTo(-10, -8).lineTo(8, 0).lineTo(-10, 8).closePath().fill({ color: 0xffb000 });
-      arrow.position.set(mx, my);
-      arrow.rotation = ang;
-      layer.addChild(arrow);
-    }
+    layer.addChild(fog);
   }
 
-  // rooms
+  // --- known cells
+  const roomContainers = new Map<string, Container>();
   for (const r of view.rooms) {
+    const lab = labs.get(r.labyrinth);
+    if (!lab) continue;
+    const isBoss = r.kind === 'boss';
+    const o = cellOrigin(lab, r.x, r.y);
+    if (isBoss) o.x += CELL * 0.5; // boss room floats in the gap right of the grid
     const g = new Container();
-    const o = roomOrigin(r);
     g.position.set(o.x, o.y);
-    const dim = !r.visited;
+    // floor
     for (let ty = 0; ty < 3; ty++) {
       for (let tx = 0; tx < 3; tx++) {
-        const floorVariants = r.kind === 'boss' ? T.floorTan : T.floor;
-        const s = new Sprite(tile(pick(floorVariants, `${r.id}:${tx}:${ty}`)));
+        const s = new Sprite(tile(pick(isBoss ? T.floorTan : T.floor, `${r.id}:${tx}:${ty}`)));
         s.scale.set(SCALE);
         s.position.set(tx * TP, ty * TP);
         g.addChild(s);
       }
     }
-    // top wall strip
-    for (let tx = 0; tx < 3; tx++) {
-      const w = new Sprite(tile(tx === 1 ? T.wallTop2 : T.wallTop));
-      w.scale.set(SCALE);
-      w.position.set(tx * TP, -TP / 2);
-      g.addChild(w);
-    }
     // centrepiece
-    const centre = r.kind === 'chest' ? (r.chest?.emptied ? T.chestOpen : T.chestClosed) : r.kind === 'boss' ? T.skull : r.kind === 'start' ? T.stairs : null;
+    const centre = r.kind === 'chest' ? (r.chest?.emptied ? T.chestOpen : T.chestClosed) : isBoss ? T.skull : r.kind === 'start' ? T.stairs : null;
     if (centre !== null) {
       const c = new Sprite(tile(centre));
       c.scale.set(SCALE);
-      c.position.set(TP, TP);
+      c.position.set(TP, TP * 0.6);
       g.addChild(c);
     }
+    // label
+    const label = new Text({
+      text: r.visited || moves.has(r.id) ? r.name : '?',
+      style: style(11, '#e8d9b0', { wordWrap: true, wordWrapWidth: CELL - 10, align: 'center', lineHeight: 13 }),
+    });
+    label.anchor.set(0.5, 1);
+    label.position.set(CELL / 2, CELL - 4);
+    g.addChild(label);
     if (!r.visited) {
-      const q = new Text({ text: '?', style: style(40, '#ffb000') });
+      const q = new Text({ text: '?', style: style(30, '#ffb000') });
       q.anchor.set(0.5);
-      q.position.set(ROOM / 2, ROOM / 2);
+      q.position.set(CELL / 2, CELL / 2 - 10);
       g.addChild(q);
     }
-    // frame: current room glows; enterable rooms pulse gold; locked shows red
-    const frame = new Graphics();
-    const move = moves.get(r.id);
-    const isCurrent = r.id === view.state.currentRoom;
-    const color = isCurrent ? 0xffb000 : move && !move.blocked ? 0x8fd18f : move?.blocked === 'locked' ? 0xc0392b : 0x2b1f16;
-    frame.rect(-3, -3, ROOM + 6, ROOM + 6).stroke({ width: isCurrent ? 6 : 4, color });
-    g.addChild(frame);
-    // name
-    const name = new Text({ text: r.name, style: style(16) });
-    name.anchor.set(0.5, 0);
-    name.position.set(ROOM / 2, ROOM + 6);
-    g.addChild(name);
-    if (r.task && r.visited) {
-      const done = view.state.currentRoom === r.id ? view.state.currentRoomDone : true;
-      const t = new Text({ text: done && r.id !== view.state.currentRoom ? '✓' : r.task.title, style: style(12, done ? '#8fd18f' : '#e8d9b0') });
-      t.anchor.set(0.5, 0);
-      t.position.set(ROOM / 2, ROOM + 26);
-      g.addChild(t);
+    if (r.task && r.visited && r.id !== view.state.currentRoom) {
+      const tick = new Text({ text: '✓', style: style(20, '#8fd18f') });
+      tick.anchor.set(0.5);
+      tick.position.set(CELL / 2, CELL / 2 - 10);
+      g.addChild(tick);
     }
-    g.alpha = dim ? 0.55 : 1;
+    g.alpha = r.visited ? 1 : 0.7;
+    const move = moves.get(r.id);
     if (move) {
       g.eventMode = 'static';
       g.cursor = move.blocked ? 'not-allowed' : 'pointer';
@@ -196,25 +184,105 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       });
     }
     layer.addChild(g);
+    roomContainers.set(r.id, g);
   }
 
-  // team tokens (only for rooms we can see)
-  const perRoom = new Map<string, TeamToken[]>();
-  for (const t of teams) {
-    if (!byId.has(t.room)) continue;
-    perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
+  // --- walls and doorways (drawn above floors)
+  const walls = new Graphics();
+  const doorSprites: Container[] = [];
+  for (const lab of labs.values()) {
+    // outer boundary
+    const w = lab.cols * CELL;
+    const h = lab.rows * CELL;
+    walls.rect(lab.ox - WALL / 2, lab.oy - WALL / 2, w + WALL, h + WALL).stroke({ width: WALL, color: 0x6b6b7a });
+    for (let y = 0; y < lab.rows; y++) {
+      for (let x = 0; x < lab.cols; x++) {
+        const r = byPos.get(`${lab.id}:${x},${y}`);
+        if (!r || !r.visited) continue; // walls are only known for visited cells
+        const o = cellOrigin(lab, x, y);
+        const sides: [dx: number, dy: number, x1: number, y1: number, x2: number, y2: number][] = [
+          [1, 0, o.x + CELL, o.y, o.x + CELL, o.y + CELL],
+          [-1, 0, o.x, o.y, o.x, o.y + CELL],
+          [0, 1, o.x, o.y + CELL, o.x + CELL, o.y + CELL],
+          [0, -1, o.x, o.y, o.x + CELL, o.y],
+        ];
+        for (const [dx, dy, x1, y1, x2, y2] of sides) {
+          const nx = x + dx;
+          const ny = y + dy;
+          const neighbour = byPos.get(`${lab.id}:${nx},${ny}`);
+          const edge = neighbour ? edgeBetween(r.id, neighbour.id) : undefined;
+          const isBossExit = dx === 1 && nx === lab.cols && view.edges.some((e) => (e.from === r.id || e.to === r.id) && byId.get(e.from === r.id ? e.to : e.from)?.kind === 'boss');
+          if (!edge && !isBossExit) {
+            if (nx >= 0 && ny >= 0 && nx < lab.cols && ny < lab.rows) walls.moveTo(x1, y1).lineTo(x2, y2).stroke({ width: WALL, color: 0x6b6b7a });
+            continue;
+          }
+          // doorway: draw the wall with a gap in the middle
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          const horizontal = y1 === y2;
+          if (horizontal) {
+            walls.moveTo(x1, y1).lineTo(mx - GAP / 2, y1).stroke({ width: WALL, color: 0x6b6b7a });
+            walls.moveTo(mx + GAP / 2, y1).lineTo(x2, y1).stroke({ width: WALL, color: 0x6b6b7a });
+          } else {
+            walls.moveTo(x1, y1).lineTo(x1, my - GAP / 2).stroke({ width: WALL, color: 0x6b6b7a });
+            walls.moveTo(x1, my + GAP / 2).lineTo(x1, y2).stroke({ width: WALL, color: 0x6b6b7a });
+          }
+          if (isBossExit) {
+            // corridor to the boss room
+            walls.moveTo(x1, my).lineTo(x1 + CELL * 0.5, my).stroke({ width: GAP - 6, color: 0x3a2a1a });
+          }
+          if (edge?.door) {
+            const s = new Sprite(tile(edge.door.open ? T.doorOpen : T.doorClosed));
+            s.scale.set(SCALE);
+            s.anchor.set(0.5);
+            s.position.set(mx, my);
+            doorSprites.push(s);
+            const l = new Text({ text: edge.door.open ? 'open' : `${edge.door.key.replace('key:', '')} key`, style: style(10, edge.door.open ? '#8fd18f' : '#ffb000') });
+            l.anchor.set(0.5, 0);
+            l.position.set(mx, my + TP / 2);
+            doorSprites.push(l);
+          }
+          if (edge?.oneWay) {
+            const a = new Graphics();
+            a.moveTo(-8, -7).lineTo(8, 0).lineTo(-8, 7).closePath().fill({ color: 0xffb000 });
+            a.position.set(mx, my);
+            const from = byId.get(edge.from)!;
+            a.rotation = Math.atan2(neighbour!.y - from.y + (neighbour === from ? 0 : 0), neighbour!.x - from.x) + (edge.from === r.id ? 0 : Math.PI);
+            doorSprites.push(a);
+          }
+        }
+      }
+    }
   }
+  layer.addChild(walls);
+  for (const d of doorSprites) layer.addChild(d);
+
+  // --- frames for current / enterable / locked
+  const frames = new Graphics();
+  for (const r of view.rooms) {
+    const g = roomContainers.get(r.id);
+    if (!g) continue;
+    const move = moves.get(r.id);
+    const isCurrent = r.id === view.state.currentRoom;
+    if (!isCurrent && !move) continue;
+    const color = isCurrent ? 0xffb000 : move && !move.blocked ? 0x8fd18f : move?.blocked === 'locked' ? 0xc0392b : 0x5a4632;
+    frames.rect(g.position.x + 5, g.position.y + 5, CELL - 10, CELL - 10).stroke({ width: isCurrent ? 5 : 3, color });
+  }
+  layer.addChild(frames);
+
+  // --- tokens (only in cells we know)
+  const perRoom = new Map<string, TeamToken[]>();
+  for (const t of teams) if (roomContainers.has(t.room)) perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
   for (const [roomId, list] of perRoom) {
-    const r = byId.get(roomId)!;
-    const c = roomCenter(r);
+    const g = roomContainers.get(roomId)!;
     list.forEach((t, i) => {
       const token = new Container();
-      const off = (i - (list.length - 1) / 2) * 44;
-      token.position.set(c.x + off, c.y - 10);
+      const off = (i - (list.length - 1) / 2) * 30;
+      token.position.set(g.position.x + CELL / 2 + off, g.position.y + CELL / 2 + 8);
       const ring = new Graphics();
-      ring.circle(0, 0, 18).fill({ color: parseInt(t.color.replace('#', ''), 16) || 0x888888 }).stroke({ width: 3, color: t.teamId === myTeamId ? 0xffffff : 0x14110f });
+      ring.circle(0, 0, 13).fill({ color: parseInt(t.color.replace('#', ''), 16) || 0x888888 }).stroke({ width: 3, color: t.teamId === myTeamId ? 0xffffff : 0x14110f });
       token.addChild(ring);
-      const letter = new Text({ text: t.name.replace(/^team\s+/i, '').slice(0, 1).toUpperCase(), style: style(18, '#14110f') });
+      const letter = new Text({ text: t.name.replace(/^team\s+/i, '').slice(0, 1).toUpperCase(), style: style(14, '#14110f', { stroke: { color: '#ffffff', width: 0 } }) });
       letter.anchor.set(0.5);
       token.addChild(letter);
       layer.addChild(token);
@@ -222,11 +290,11 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   }
 
   if (!centeredOnce.current) {
-    const cur = byId.get(view.state.currentRoom);
+    const cur = roomContainers.get(view.state.currentRoom);
     if (cur) {
-      const c = roomCenter(cur);
-      world.scale.set(0.6);
-      world.position.set(app.screen.width / 2 - c.x * 0.6, app.screen.height / 2 - c.y * 0.6);
+      const s = 0.8;
+      world.scale.set(s);
+      world.position.set(app.screen.width / 2 - (cur.position.x + CELL / 2) * s, app.screen.height / 2 - (cur.position.y + CELL / 2) * s);
       centeredOnce.current = true;
     }
   }
@@ -276,8 +344,7 @@ function installPanZoom(app: Application, world: Container) {
     pointers.delete(e.pointerId);
     if (pointers.size < 2) lastDist = 0;
     if (pointers.size === 0) last = null;
-    // a drag must not count as a tap on a room
-    if (moved) app.stage.eventMode = 'none';
+    if (moved) app.stage.eventMode = 'none'; // a drag must not count as a tap on a cell
     setTimeout(() => (app.stage.eventMode = 'auto'), 0);
   };
   canvas.addEventListener('pointerup', up);

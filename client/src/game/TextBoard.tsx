@@ -1,4 +1,4 @@
-import type { TeamView } from '@runecrawl/shared';
+import { requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
 import type { GameSnapshot } from './useGame';
 
 /** Placeholder rendering until the PixiJS board lands: what you know, where you are, where you can go. */
@@ -31,7 +31,7 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
         {here.task && (
           <>
             {' '}
-            Task: <em>{here.task.title}</em> — {taskProgress(view, here.task.requires)}
+            Task: <em>{here.task.title}</em> — {taskProgress(view, here.task)}
           </>
         )}
       </p>
@@ -71,6 +71,8 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
   );
 }
 
-function taskProgress(view: TeamView, requires: { item: string; count: number }[]): string {
-  return requires.map((r) => `${view.state.progress[r.item.toLowerCase()] ?? 0}/${r.count} ${r.item}`).join(', ');
+function taskProgress(view: TeamView, task: DropTask): string {
+  return task.options
+    .map((group) => group.map((r) => `${requirementScore(r, view.state.progress)}/${r.count} ${r.items.length === 1 ? r.items[0] : `of ${r.items.length} items`}`).join(' + '))
+    .join('  OR  ');
 }

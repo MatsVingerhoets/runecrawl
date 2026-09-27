@@ -1,0 +1,177 @@
+import type { Board, DropTask, Edge, ItemType, Labyrinth, Room } from '@runecrawl/shared';
+
+/**
+ * Generates one N×N grid labyrinth: a perfect maze (recursive backtracker) plus a few loops,
+ * chests on the deepest dead ends, locked shortcut doors on the walls that save the most steps,
+ * and a boss room hanging off the right edge. Deterministic per seed so boards are reproducible.
+ */
+export interface GridSpec {
+  id: string;
+  name: string;
+  cols: number;
+  rows: number;
+  seed: number;
+  /** Assigned to cells in BFS order from the start (easy → deep), cycling if short. */
+  tasks: DropTask[];
+  /** Chest contents, one entry per chest; placed on the deepest dead ends. */
+  chests: ItemType[][];
+  /** One locked shortcut door per key type. The matching key should be in one of the chests. */
+  doorKeys: ItemType[];
+  /** Extra openings added to the perfect maze so routes have choices. */
+  loops: number;
+  boss: { name: string; task: DropTask };
+  /** Row of the cell that exits to the boss room (default: middle row). */
+  exitRow?: number;
+}
+
+export interface GridResult {
+  labyrinth: Labyrinth;
+  rooms: Room[];
+  edges: Edge[];
+}
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const cellId = (lab: string, x: number, y: number): string => `${lab}-${y}-${x}`;
+
+export function gridLabyrinth(spec: GridSpec): GridResult {
+  const { cols, rows, id } = spec;
+  const rnd = mulberry32(spec.seed);
+  const key = (x: number, y: number) => `${x},${y}`;
+  const open = new Set<string>(); // "x1,y1|x2,y2" with the lexically smaller first
+  const link = (x1: number, y1: number, x2: number, y2: number) => {
+    const a = key(x1, y1);
+    const b = key(x2, y2);
+    open.add(a < b ? `${a}|${b}` : `${b}|${a}`);
+  };
+  const linked = (x1: number, y1: number, x2: number, y2: number) => {
+    const a = key(x1, y1);
+    const b = key(x2, y2);
+    return open.has(a < b ? `${a}|${b}` : `${b}|${a}`);
+  };
+  const neighbours = (x: number, y: number) =>
+    [
+      [x + 1, y],
+      [x - 1, y],
+      [x, y + 1],
+      [x, y - 1],
+    ].filter(([nx, ny]) => nx! >= 0 && ny! >= 0 && nx! < cols && ny! < rows) as [number, number][];
+
+  // perfect maze
+  const visited = new Set<string>([key(0, 0)]);
+  const stack: [number, number][] = [[0, 0]];
+  while (stack.length) {
+    const [x, y] = stack[stack.length - 1]!;
+    const options = neighbours(x, y).filter(([nx, ny]) => !visited.has(key(nx, ny)));
+    if (!options.length) {
+      stack.pop();
+      continue;
+    }
+    const [nx, ny] = options[Math.floor(rnd() * options.length)]!;
+    link(x, y, nx, ny);
+    visited.add(key(nx, ny));
+    stack.push([nx, ny]);
+  }
+  // loops
+  let added = 0;
+  let guard = 0;
+  while (added < spec.loops && guard++ < 1000) {
+    const x = Math.floor(rnd() * cols);
+    const y = Math.floor(rnd() * rows);
+    const cand = neighbours(x, y).filter(([nx, ny]) => !linked(x, y, nx, ny));
+    if (!cand.length) continue;
+    const [nx, ny] = cand[Math.floor(rnd() * cand.length)]!;
+    link(x, y, nx, ny);
+    added++;
+  }
+
+  // BFS distances from the start
+  const dist = new Map<string, number>([[key(0, 0), 0]]);
+  const order: [number, number][] = [[0, 0]];
+  for (let i = 0; i < order.length; i++) {
+    const [x, y] = order[i]!;
+    for (const [nx, ny] of neighbours(x, y)) {
+      if (linked(x, y, nx, ny) && !dist.has(key(nx, ny))) {
+        dist.set(key(nx, ny), dist.get(key(x, y))! + 1);
+        order.push([nx, ny]);
+      }
+    }
+  }
+  const degree = (x: number, y: number) => neighbours(x, y).filter(([nx, ny]) => linked(x, y, nx, ny)).length;
+
+  // boss exit + chests on the deepest dead ends (never the exit cell or start)
+  const exitRow = spec.exitRow ?? Math.floor(rows / 2);
+  const exitCell = key(cols - 1, exitRow);
+  const deadEnds = order.filter(([x, y]) => degree(x, y) === 1 && key(x, y) !== key(0, 0) && key(x, y) !== exitCell).sort((a, b) => dist.get(key(...b))! - dist.get(key(...a))!);
+  const chestCells = new Map<string, ItemType[]>();
+  spec.chests.forEach((contents, i) => {
+    const cell = deadEnds[i];
+    if (cell) chestCells.set(key(...cell), contents);
+  });
+
+  // locked shortcut doors: closed walls whose opening saves the most steps
+  const doors: { a: [number, number]; b: [number, number]; key: ItemType }[] = [];
+  for (const doorKey of spec.doorKeys) {
+    let best: { a: [number, number]; b: [number, number]; gain: number } | null = null;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        for (const [nx, ny] of neighbours(x, y)) {
+          if (linked(x, y, nx, ny) || doors.some((d) => (d.a[0] === x && d.a[1] === y && d.b[0] === nx && d.b[1] === ny) || (d.b[0] === x && d.b[1] === y && d.a[0] === nx && d.a[1] === ny))) continue;
+          const gain = Math.abs(dist.get(key(x, y))! - dist.get(key(nx, ny))!);
+          if (!best || gain > best.gain) best = { a: [x, y], b: [nx, ny], gain };
+        }
+      }
+    }
+    if (best && best.gain >= 4) doors.push({ a: best.a, b: best.b, key: doorKey });
+  }
+
+  // rooms
+  const rooms: Room[] = [];
+  let taskIndex = 0;
+  for (const [x, y] of order) {
+    const k = key(x, y);
+    const rid = cellId(id, x, y);
+    if (k === key(0, 0)) rooms.push({ id: rid, labyrinth: id, kind: 'start', name: 'Entrance', x, y });
+    else if (chestCells.has(k)) rooms.push({ id: rid, labyrinth: id, kind: 'chest', name: 'Chest', x, y, chest: { contents: chestCells.get(k)! } });
+    else {
+      const task = spec.tasks[taskIndex++ % spec.tasks.length]!;
+      rooms.push({ id: rid, labyrinth: id, kind: 'task', name: task.title, x, y, task });
+    }
+  }
+  const bossId = `${id}-boss`;
+  rooms.push({ id: bossId, labyrinth: id, kind: 'boss', name: spec.boss.name, x: cols, y: exitRow, task: spec.boss.task });
+
+  // edges
+  const edges: Edge[] = [];
+  for (const pair of open) {
+    const [a, b] = pair.split('|') as [string, string];
+    const [ax, ay] = a.split(',').map(Number) as [number, number];
+    const [bx, by] = b.split(',').map(Number) as [number, number];
+    edges.push({ from: cellId(id, ax, ay), to: cellId(id, bx, by) });
+  }
+  for (const d of doors) edges.push({ from: cellId(id, ...d.a), to: cellId(id, ...d.b), door: { key: d.key } });
+  edges.push({ from: cellId(id, cols - 1, exitRow), to: bossId });
+
+  return { labyrinth: { id, name: spec.name, entry: cellId(id, 0, 0), boss: bossId, grid: { cols, rows } }, rooms, edges };
+}
+
+/** Chains grid labyrinths into a board: boss(i) → entry(i+1). */
+export function gridBoard(id: string, name: string, specs: GridSpec[]): Board {
+  const parts = specs.map(gridLabyrinth);
+  const rooms: Room[] = parts.flatMap((p) => p.rooms);
+  const edges: Edge[] = parts.flatMap((p) => p.edges);
+  parts.forEach((p, i) => {
+    const next = parts[i + 1];
+    if (next) edges.push({ from: p.labyrinth.boss, to: next.labyrinth.entry });
+  });
+  return { id, name, labyrinths: parts.map((p) => p.labyrinth), rooms: Object.fromEntries(rooms.map((r) => [r.id, r])), edges };
+}

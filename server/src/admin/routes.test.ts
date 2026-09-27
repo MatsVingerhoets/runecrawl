@@ -4,6 +4,8 @@ import { buildApp } from '../app.js';
 import { SESSION_COOKIE } from '../auth/plugin.js';
 import type { AuthProvider, Identity } from '../auth/provider.js';
 import { initDb, schema, type DbHandle } from '../db/index.js';
+import { placeholderBoard } from '../game/boards/placeholder.js';
+import { firstTaskNeighbour } from '../game/boards/probe.js';
 
 const handle: DbHandle | null = await initDb();
 
@@ -111,7 +113,8 @@ describe.skipIf(!handle)('admin API', () => {
   it('undoes a counted drop and recomputes the room; fixes a team position', async () => {
     // alice plays: move to the rat tunnels, get 3 bones via the engine path (dink)
     const alice = (await handle!.db.query.users.findFirst({ where: eq(schema.users.id, userIds.a!) }))!;
-    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.a, payload: { to: 's1' } })).statusCode).toBe(200);
+    const firstCell = firstTaskNeighbour(placeholderBoard);
+    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.a, payload: { to: firstCell } })).statusCode).toBe(200);
     const loot = { type: 'LOOT', playerName: 'Alice OSRS', extra: { items: [{ name: 'Bones', quantity: 3 }] } };
     expect((await app.inject({ method: 'POST', url: `/api/dink/${alice.dinkToken}`, payload: loot })).json()).toMatchObject({ roomDone: true });
 
@@ -125,12 +128,13 @@ describe.skipIf(!handle)('admin API', () => {
     expect(view.state.progress).toEqual({});
 
     expect((await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { currentRoom: 'nowhere' })).statusCode).toBe(400);
-    const fixed = await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { currentRoom: 'sB', currentRoomDone: true, inventory: { 'key:bronze': 2, shield: 0 } });
+    const boss = placeholderBoard.labyrinths[0]!.boss;
+    const fixed = await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { currentRoom: boss, currentRoomDone: true, inventory: { 'key:bronze': 2, shield: 0 } });
     expect(fixed.statusCode).toBe(200);
-    expect(fixed.json().state).toMatchObject({ currentRoom: 'sB', currentRoomDone: true, inventory: { 'key:bronze': 2 } });
-    expect(fixed.json().state.visited).toContain('sB');
+    expect(fixed.json().state).toMatchObject({ currentRoom: boss, currentRoomDone: true, inventory: { 'key:bronze': 2 } });
+    expect(fixed.json().state.visited).toContain(boss);
     const after = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.a })).json().view;
-    expect(after.state.currentRoom).toBe('sB');
+    expect(after.state.currentRoom).toBe(boss);
 
     const log = await handle!.db.select().from(schema.adminLog).where(eq(schema.adminLog.adminUserId, userIds.boss!));
     expect(log.map((l) => l.action)).toEqual(expect.arrayContaining(['event.create', 'team.create', 'user.rsn', 'event.password', 'drop.undo', 'team.state.fix']));

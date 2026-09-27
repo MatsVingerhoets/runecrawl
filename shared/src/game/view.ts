@@ -32,8 +32,8 @@ export interface TeamToken {
 }
 
 export interface TeamView {
-  /** Labyrinth names only: entry/boss room ids would reveal unexplored rooms. */
-  board: { id: string; name: string; labyrinths: { id: string; name: string }[] };
+  /** Labyrinth names + grid size only: entry/boss room ids would reveal unexplored rooms. */
+  board: { id: string; name: string; labyrinths: { id: string; name: string; grid?: { cols: number; rows: number } }[] };
   rooms: RoomView[];
   edges: EdgeView[];
   state: {
@@ -63,8 +63,9 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     if (r.chest) view.chest = { emptied: emptiedChests.includes(id) };
     return view;
   });
+  // Only openings of VISITED cells are known: an edge between two merely-adjacent cells would reveal a wall layout.
   const edges: EdgeView[] = board.edges
-    .filter((e) => visible.has(e.from) && visible.has(e.to))
+    .filter((e) => visible.has(e.from) && visible.has(e.to) && (state.visited.includes(e.from) || state.visited.includes(e.to)))
     .map((e) => {
       const v: EdgeView = { from: e.from, to: e.to };
       if (e.oneWay) v.oneWay = true;
@@ -72,7 +73,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       return v;
     });
   return {
-    board: { id: board.id, name: board.name, labyrinths: board.labyrinths.map(({ id, name }) => ({ id, name })) },
+    board: { id: board.id, name: board.name, labyrinths: board.labyrinths.map(({ id, name, grid }) => (grid ? { id, name, grid } : { id, name })) },
     rooms,
     edges,
     state: {

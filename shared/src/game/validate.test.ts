@@ -17,7 +17,7 @@ describe('validateBoard', () => {
 
   it('rejects a one-way tunnel into a dead end', () => {
     const b = tinyBoard();
-    b.rooms.pit = { id: 'pit', labyrinth: 'L2', kind: 'task', name: 'Pit', x: 4, y: 1, task: { title: 'x', requires: [{ item: 'Rope', count: 1 }] } };
+    b.rooms.pit = { id: 'pit', labyrinth: 'L2', kind: 'task', name: 'Pit', x: 4, y: 1, task: { title: 'x', options: [[{ items: ['Rope'], count: 1 }]] } };
     b.edges.push({ from: 'b', to: 'pit', oneWay: true });
     const r = validateBoard(b);
     expect(r.ok).toBe(false);
