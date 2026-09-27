@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Application, Container, Graphics, Sprite, Text, TextStyle } from 'pixi.js';
 import type { RoomView, TeamToken, TeamView } from '@runecrawl/shared';
-import { loadSheet, pick, T, tile, TILE } from './tiles';
+import { loadSheet, T, tile, TILE } from './tiles';
 
 /**
  * Grid renderer: each labyrinth is a cols×rows grid of cells drawn side by side. Unknown cells are
@@ -137,15 +137,11 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     if (isBoss) o.x += CELL * 0.5; // boss room floats in the gap right of the grid
     const g = new Container();
     g.position.set(o.x, o.y);
-    // floor
-    for (let ty = 0; ty < 3; ty++) {
-      for (let tx = 0; tx < 3; tx++) {
-        const s = new Sprite(tile(pick(isBoss ? T.floorTan : T.floor, `${r.id}:${tx}:${ty}`)));
-        s.scale.set(SCALE);
-        s.position.set(tx * TP, ty * TP);
-        g.addChild(s);
-      }
-    }
+    // floor: flat fill with a darker inset (tile textures were too busy at board zoom levels)
+    const floor = new Graphics();
+    floor.rect(0, 0, CELL, CELL).fill({ color: isBoss ? 0x6b4a2a : r.kind === 'chest' ? 0x3f2d24 : 0x4a3128 });
+    floor.rect(4, 4, CELL - 8, CELL - 8).stroke({ width: 2, color: 0x2e1f18 });
+    g.addChild(floor);
     // centrepiece
     const centre = r.kind === 'chest' ? (r.chest?.emptied ? T.chestOpen : T.chestClosed) : isBoss ? T.skull : r.kind === 'start' ? T.stairs : null;
     if (centre !== null) {
