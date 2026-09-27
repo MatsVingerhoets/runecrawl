@@ -157,7 +157,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // label
     const label = new Text({
       text: r.visited || moves.has(r.id) ? r.name : '?',
-      style: style(11, '#e8d9b0', { wordWrap: true, wordWrapWidth: CELL - 10, align: 'center', lineHeight: 13 }),
+      style: style(12, '#e8d9b0', { wordWrap: true, wordWrapWidth: CELL - 8, align: 'center', lineHeight: 14 }),
     });
     label.anchor.set(0.5, 1);
     label.position.set(CELL / 2, CELL - 4);
