@@ -1,6 +1,6 @@
 ---
 title: Corridor kit 5: corridor wear overlays
-status: doing
+status: done
 created: 2026-09-28
 updated: 2026-09-28
 ---
@@ -11,4 +11,4 @@ Spec: `art/ROOM-KIT.md` Corridors. Blocked by: room-kit-09-wear-overlays. Three 
 
 Acceptance criteria:
 - [x] Corridor wear in the atlas: the reusable subset (`corridorWearFor()`, ≥ 8 pieces per direction), tested
-- [ ] They read as architectural wear, the corridor stays readable and passable; owner approves (`/art/kit-corridors-x3.png`, `/preview`)
+- [x] They read as architectural wear, the corridor stays readable and passable; owner approves (2026-09-28) (`/art/kit-corridors-x3.png`, `/preview`)

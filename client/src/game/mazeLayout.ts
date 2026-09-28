@@ -1,0 +1,111 @@
+/**
+ * Maze layout (room-kit ticket 11): turns the client's view of a labyrinth — rooms with grid
+ * positions, the edges it knows about, which rooms count as known — into the per-cell room data the
+ * renderer assembles from (owner's structure: `{ x, y, north, east, south, west, floorVariant,
+ * overlays }`) plus the list of corridors to draw in the gaps. Pure, so it is unit-tested; the
+ * renderer only turns cells and corridors into sprites.
+ *
+ * Rules: rooms never touch — connected neighbours are joined through a corridor in the 48px gap
+ * (art/ROOM-KIT.md, Corridors). A side is open when the room is known and the client knows an edge
+ * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
+ * two rooms. Unknown positions are silhouettes: closed, no wear.
+ */
+import { corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, type Part, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
+
+export interface LayoutRoom {
+  id: string;
+  x: number;
+  y: number;
+}
+export interface LayoutEdge {
+  from: string;
+  to: string;
+}
+
+export type FogState = 'unknown' | 'known' | 'visited';
+/** Fog tint per state (unknown = silhouette). */
+export const FOG_DIM: Record<FogState, number> = { unknown: 0.34, known: 0.55, visited: 1 };
+
+export interface MazeCell extends RoomSpec {
+  x: number;
+  y: number;
+  /** The room at this position, if the client knows one. */
+  id?: string;
+  state: FogState;
+  /** Stable key for hashes (the room id, else the grid position). */
+  key: string;
+  level: WearLevel;
+  overlays: Part[];
+}
+
+export interface MazeCorridor {
+  /** Room on the west (horizontal) / north (vertical) side; parts are relative to its cell origin. */
+  from: string;
+  to: string;
+  x: number;
+  y: number;
+  dir: 'h' | 'v';
+  state: FogState;
+  parts: Part[];
+}
+
+export interface MazeLayout {
+  cells: MazeCell[];
+  corridors: MazeCorridor[];
+}
+
+const brighter = (a: FogState, b: FogState): FogState => (FOG_DIM[a] >= FOG_DIM[b] ? a : b);
+
+/**
+ * @param labId      the labyrinth (used in position keys so two labyrinths never share a hash)
+ * @param cols,rows  the grid
+ * @param rooms      the rooms the client knows, with positions
+ * @param edges      the edges the client knows (either direction)
+ * @param visited    room id → whether the team has visited it (a known-but-unvisited room is 'known')
+ * @param available  atlas frame names that exist (floors and overlays are only picked from these)
+ */
+export function mazeLayout(
+  labId: string,
+  cols: number,
+  rows: number,
+  rooms: readonly LayoutRoom[],
+  edges: readonly LayoutEdge[],
+  visited: (id: string) => boolean,
+  available: readonly string[],
+): MazeLayout {
+  const byPos = new Map<string, LayoutRoom>();
+  for (const r of rooms) byPos.set(`${r.x},${r.y}`, r);
+  const linked = new Set<string>();
+  for (const e of edges) { linked.add(`${e.from}>${e.to}`); linked.add(`${e.to}>${e.from}`); }
+  const connected = (a: LayoutRoom | undefined, b: LayoutRoom | undefined) => !!a && !!b && linked.has(`${a.id}>${b.id}`);
+  const stateOf = (r: LayoutRoom | undefined): FogState => (!r ? 'unknown' : visited(r.id) ? 'visited' : 'known');
+  const floors = FLOORS.filter((f) => available.includes(f));
+  const overlayNames = available.filter((n) => n.startsWith('overlay_'));
+
+  const cells: MazeCell[] = [];
+  const corridors: MazeCorridor[] = [];
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const r = byPos.get(`${x},${y}`);
+      const state = stateOf(r);
+      const key = r?.id ?? `${labId}:${x},${y}`;
+      const open = (dx: number, dy: number) => state !== 'unknown' && connected(r, byPos.get(`${x + dx},${y + dy}`));
+      cells.push({
+        x, y, id: r?.id, state, key,
+        north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0),
+        floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
+        level: wearLevelFor(key),
+        overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames),
+      });
+      if (!r) continue;
+      for (const [dx, dy, dir] of [[1, 0, 'h'], [0, 1, 'v']] as const) {
+        const n = byPos.get(`${x + dx},${y + dy}`);
+        if (!n || !connected(r, n)) continue;
+        const s = brighter(stateOf(r), stateOf(n));
+        if (s === 'unknown') continue;
+        corridors.push({ from: r.id, to: n.id, x, y, dir, state: s, parts: [...corridorParts(dir), ...corridorOverlayParts(`${r.id}:${dir}`, dir, overlayNames)] });
+      }
+    }
+  }
+  return { cells, corridors };
+}

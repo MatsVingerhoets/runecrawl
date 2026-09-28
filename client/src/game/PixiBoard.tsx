@@ -2,9 +2,10 @@ import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
-import { CELL, corridorOverlayParts, corridorParts, FLOOR_RECT, FLOORS, floorVariantFor, GAP, overlayParts, PITCH, roomParts, WEAR, type RoomSpec } from './roomKit';
+import { CELL, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } from './roomKit';
+import { FOG_DIM, mazeLayout, type MazeCell } from './mazeLayout';
 
-const OVERLAYS = WEAR.map((d) => d.name);
+const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name)];
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
@@ -147,15 +148,14 @@ const darken = (color: number, f: number) => {
  * (floor, walls, corners, doors) and its wear overlays (`overlayParts()`) as sprites over a flat
  * placeholder band; a part whose art does not exist yet is skipped so the placeholder shows through.
  */
-function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, spec: RoomSpec, key: string): Container {
+function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, cell: MazeCell): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   const walls = new Graphics();
   walls.rect(0, 0, CW, CH).fill({ color: darken(WALL_PLACEHOLDER, dim) });
   walls.rect(FLOOR_LEFT, FLOOR_TOP, FLOOR_RECT.w, FLOOR_RECT.h).fill({ color: darken(th.floor, dim) });
   c.addChild(walls);
-  const wear = overlayParts(key, OVERLAYS.filter((n) => hasArt(n)));
-  for (const part of [...roomParts(spec), ...wear]) {
+  for (const part of [...roomParts(cell), ...cell.overlays]) {
     if (!hasArt(part.name)) continue;
     const p = sprite(part.name);
     p.position.set(part.x, part.y);
@@ -171,12 +171,12 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   layer.removeChildren().forEach((c) => c.destroy({ children: true }));
   const labs = layouts(view);
   const byPos = new Map(view.rooms.map((r) => [`${r.labyrinth}:${r.x},${r.y}`, r]));
+  const byId = new Map(view.rooms.map((r) => [r.id, r]));
   const moves = new Map(view.state.moves.map((m) => [m.to, m]));
   const cur = view.state.currentRoom;
   const edgeBetween = (a: string, b: string) => view.edges.find((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
   const known = (r: RoomView | undefined) => !!r && (r.visited || !!revealAll);
   const cellOrigin = (lab: LabLayout, x: number, y: number) => ({ x: lab.ox + x * PITCH, y: lab.oy + y * PITCH });
-  const dimOf = (r: RoomView | undefined) => (!r ? 0.34 : known(r) ? 1 : 0.55); // fog: unknown / known-unvisited / visited
 
   const plates = new Container();
   const rooms = new Container();
@@ -217,21 +217,19 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     sub.position.set(p.x + p.w - PAD / 2, p.y + TITLE_H / 2 + PAD / 2);
     plates.addChild(sub);
 
+    // --- the maze: per-cell room data + corridors from the edges the client knows (mazeLayout, tested)
+    const labRooms = view.rooms.filter((r) => r.labyrinth === lab.id && r.kind !== 'boss');
+    const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)));
+
     // --- cells: floor + wall bands each, dimmed per fog state
-    for (let y = 0; y < lab.rows; y++) {
-      for (let x = 0; x < lab.cols; x++) {
+    for (const mc of maze.cells) {
+      {
+        const { x, y } = mc;
         const r = byPos.get(`${lab.id}:${x},${y}`);
         const o = cellOrigin(lab, x, y);
-        const state = !r ? 'unknown' : known(r) ? 'visited' : 'known';
-        const dim = dimOf(r);
-        const key = r?.id ?? `${lab.id}:${x},${y}`;
-        const side = (dx: number, dy: number) => {
-          if (!r || !known(r)) return false;
-          const n = byPos.get(`${lab.id}:${x + dx},${y + dy}`);
-          return !!n && !!edgeBetween(r.id, n.id);
-        };
-        const spec: RoomSpec = { north: side(0, -1), east: side(1, 0), south: side(0, 1), west: side(-1, 0), floorVariant: floorVariantFor(key, FLOORS.filter((n) => hasArt(n))) ?? FLOORS[0] };
-        rooms.addChild(roomCell(o, th, dim, spec, key));
+        const state = mc.state;
+        const dim = FOG_DIM[state];
+        rooms.addChild(roomCell(o, th, dim, mc));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         const cell = new Container();
@@ -253,24 +251,15 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
     }
 
-    // --- corridors in the gaps: one per known edge to the east / south neighbour (corridor-kit) + its wear; empty gap otherwise
-    for (let y = 0; y < lab.rows; y++) {
-      for (let x = 0; x < lab.cols; x++) {
-        const r = byPos.get(`${lab.id}:${x},${y}`);
-        if (!r) continue;
-        const o = cellOrigin(lab, x, y);
-        for (const [dx, dy, dir] of [[1, 0, 'h'], [0, 1, 'v']] as const) {
-          const n = byPos.get(`${lab.id}:${x + dx},${y + dy}`);
-          if (!n || !(known(r) || known(n)) || !edgeBetween(r.id, n.id)) continue;
-          const dim = Math.max(dimOf(r), dimOf(n));
-          for (const part of [...corridorParts(dir), ...corridorOverlayParts(`${r.id}:${dir}`, dir, OVERLAYS.filter((o) => hasArt(o)))]) {
-            if (!hasArt(part.name)) continue;
-            const p = sprite(part.name);
-            p.position.set(o.x + part.x, o.y + part.y);
-            p.tint = darken(0xffffff, dim);
-            rooms.addChild(p);
-          }
-        }
+    // --- corridors in the gaps: one per connected pair with a known end (corridor-kit) + its wear; empty gap otherwise
+    for (const c of maze.corridors) {
+      const o = cellOrigin(lab, c.x, c.y);
+      for (const part of c.parts) {
+        if (!hasArt(part.name)) continue;
+        const p = sprite(part.name);
+        p.position.set(o.x + part.x, o.y + part.y);
+        p.tint = darken(0xffffff, FOG_DIM[c.state]);
+        rooms.addChild(p);
       }
     }
 
