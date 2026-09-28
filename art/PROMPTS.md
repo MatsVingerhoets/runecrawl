@@ -373,3 +373,16 @@ the corridors bare, never on the floor's centre line. The three dedicated pieces
   bosses (image-to-image from the OSRS Wiki render).
 - `cell-task-illustrations`: one 48×48 boss/monster per task, image-to-image from the wiki render.
 - `team-tokens-pixellab`: character roster in PixelLab, not here.
+
+## Batch 8 — Content kit (`art/CONTENT-KIT.md`, tickets `content-kit-01…12`)
+
+Sprites placed inside rooms: entrance, chest, key, rewards, enemies, markers. Recipe (spec §7):
+`rd_pro__topdown`, authored size (min 12), `input_palette` = the spec's palette table, `reference_images`
+= a kit room crop + every approved content sprite, `bypass_prompt_expansion: true`, plain white background +
+`remove_bg`, then `node scripts/content-check.mjs art/gen/<name>.png` (rules §8.2–5), then in a room on
+`/preview`. One prototype per category, approved before variants. Log every take below.
+
+| ticket | asset | style / size | prompt | cost | verdict |
+|---|---|---|---|---|---|
+| 01 | — (spec + checker only) | — | — | $0 | old stand-ins measured: stairs / chest_closed / gravestone all FAIL (cold greys, near-black outlines, 24–29 colours, sat 1.0, 1× density); all kit parts PASS |
+

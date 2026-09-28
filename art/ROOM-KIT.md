@@ -123,7 +123,7 @@ same lock via `input_palette`.
 4. corners
 5. door pieces (opaque, over their wall)
 6. wall / corner overlays
-7. special-room content through the CONTENT SLOT (32 × 32 in the clear centre, `CONTENT_SLOT`): start stairs, closed / opened chest; encounter art later through the same slot; boss = the alcove, keys = edge markers — never baked into the base parts
+7. special-room content through the CONTENT SLOT (32 × 32 in the clear centre, `CONTENT_SLOT`): start stairs, closed / opened chest; encounter art later through the same slot; boss = the alcove, keys = edge markers — never baked into the base parts — the sprites that go in here follow `art/CONTENT-KIT.md` (content kit: same density, palette envelope, dark-brown outlines, checked with `scripts/content-check.mjs`)
 8. label and `?`
 9. tokens
 10. fog dim (tint on layers 1–7), move frames

@@ -1,0 +1,165 @@
+# Content kit — visual specification (Epic: Egyptian Tomb Content Asset Integration)
+
+> Ticket `content-kit-01`. Binding for every sprite that is placed INSIDE a room or corridor:
+> entrance, chest, keys, rewards, enemies, interactables, markers. The **approved room kit
+> (`art/ROOM-KIT.md`, `floor_base_01`, `wall_*_01`, corners, doors, corridors) is the source of
+> truth** — a content sprite is judged by how little it stands out from those parts, not on its own.
+> Every later `content-kit` ticket refers back here. Check a sprite with
+> `node scripts/content-check.mjs art/gen/<name>.png` before it goes anywhere near the board.
+
+## Why this exists
+
+The first content stand-ins (`stairs`, `chest_closed`, `chest_open`, `gravestone`, the 32px
+marker batch) were generated before the kit and look imported once they sit on the sandstone
+floor. Measured against the kit (`scripts/content-check.mjs`, 2026-09-28):
+
+| | kit parts (floor, walls, corridor, rubble) | old stand-ins (stairs, chests, gravestone) |
+|---|---|---|
+| pixel density | authored ½, shown ×2 (one art pixel = 2×2 screen px) | authored at 1× (twice as fine as the room) |
+| colours per piece | 5 – 12 | 24 – 29 |
+| luminance range | 33 – 110, mean ≈ 84 | 0 – 234 |
+| near-black pixels | 0 | 51 – 252 (pure black outlines) |
+| max saturation | 0.65 | 1.00 |
+| hue | one warm band (sandstone) | grey-blue (stairs), black + orange (chests) |
+
+Everything below fixes those five axes.
+
+## 1. Projection, lighting, scale of the world
+
+- **Strict flat 2D orthographic**, like the rooms: an object is seen straight from above /
+  as a flat map symbol. No perspective, no isometric angle, no receding sides, no horizon.
+  A chest is a lid seen from above with a thin front edge, not a 3/4 RPG chest; an entrance
+  is a doorway or stair mouth in the floor plane, not a portal drawn in elevation.
+- **Lighting is even and from straight above** (matches the wall strips: block tops one step
+  lighter, undersides one step darker). No side bias, no specular dots, no rim light, no glow,
+  no cast shadow on the floor. A sprite may carry at most a **1 authored px contact row** in
+  `#48351e` under its base; drop shadows are decided in ticket 4 (default: none).
+- **Apparent world scale:** the room floor is 64 × 60 authored px (128 × 120 screen). A
+  standing human-sized enemy is ~16–20 authored px tall (¼–⅓ of the floor height); a chest is
+  ~16 wide; a key ~10–12; giants ~24. Nothing wider or taller than **24 authored px (48 screen,
+  37 % of the floor width, 40 % of its height)**. Ticket 4 fixes the per-category numbers.
+
+## 2. Pixel density
+
+- Author every sprite at **half size** and register it with `scale: 2` in `art/manifest.json`,
+  exactly like the kit. The atlas build upscales nearest-neighbour; on screen one art pixel is a
+  2 × 2 block, the same as the floor and walls.
+- Never ship a 1× sprite (32 × 32 authored = 32 × 32 screen) — that is the density mismatch of
+  the old stand-ins. `scripts/build-atlas.mjs` refuses non-uniform 2 × 2 blocks, so an
+  upscaled export is caught; a genuinely fine sprite is not, so the manifest entry is the check.
+- Minimum feature size 2 authored px (a 1 px line is only allowed for the outline and joints);
+  no single-pixel noise, no dithering, no anti-aliased edges. The kit has none.
+
+## 3. Palette
+
+The content palette is the **kit palette plus a short list of material tones**. Retro Diffusion
+gets it as `input_palette`; authored pixels use it literally.
+
+| role | hex | lum | use |
+|---|---|---|---|
+| outline / deepest crevice | `#2c1f10` | 33 | the wall-joint colour; the darkest tone in the kit |
+| darkest permitted | `#1e150a` | 22 | only inside openings (a dark stair mouth, chest interior); ≤ 10 % of pixels |
+| floor shadows | `#48351e` `#523c20` | 50, 56 | contact row, underside of forms |
+| sandstone (floor set) | `#5c4527` `#634b2b` `#6a512f` `#715836` | 64–80 | stone objects, stair treads, urns, plinths |
+| sandstone (wall set) | `#352615` `#443118` `#543e23` `#5f4828` `#745c3a` `#896a3e` | 40–110 | carved stone, block edges, the lightest stone tone is `#896a3e` |
+| aged wood | `#4a3220` `#5e4128` `#7a5a38` | 50–90 | chest bodies, handles |
+| dark bronze / worn metal | `#4f4326` `#6b5a30` `#8a7a44` | 62–115 | bands, locks, keys — muted, never gold-yellow |
+| bone / dusty beige | `#8c7a5c` `#a08c68` | 118–138 | skeletons, bone rewards, highlights on pale stone |
+| faded accent (tiny amounts) | `#5b7d8a` teal, `#a53f2a` red, `#5c6b3a` moss/slime green | ≤ 25 % of the sprite's pixels, saturation ≤ 0.45 after mixing | carvings, slime, zombie/ghoul skin, glowing-eye pixels (max 2 px) |
+
+Prohibited:
+
+- **pure black or anything with luminance < 20** (`#000000`, `#010103`, `#100502` …) — the old
+  chests' outlines. Outline is `#2c1f10`, full stop, unless the owner approves darker for one asset.
+- **luminance > 150** anywhere, and > 120 on more than 10 % of the pixels (no white, no bright
+  highlights, no gold glints). Bone beige is the ceiling.
+- **saturation > 0.70** in any pixel (kit maximum 0.65); hue outside the warm band (roughly
+  20°–50°) except the accent row.
+- more than **12 colours** in a small/medium sprite, **16** in a large enemy (kit pieces use 5–12).
+- pure grey / blue-grey (the old stairs): every neutral tone must be warm (R > G > B).
+
+## 4. Outline and shading
+
+- One authored pixel of `#2c1f10`, **selective**: outline where the sprite meets the floor and
+  where a form needs separating; no outline where the sprite is already darker than the floor.
+  Never a closed black ring around the whole sprite.
+- Interior shading = at most **three steps** of one material (dark / mid / light from the table),
+  flat fills, no gradients, no dithering. Highlights are the material's light step, never a
+  lighter colour from another row.
+- Contrast: a sprite's mean luminance should sit **between the floor (≈ 84) and the wall
+  highlights (110)**, its darkest pixel ≥ 22, its lightest ≤ 150. If it needs to read stronger,
+  use silhouette and a contact row, not brighter colours.
+- Detail level = the wall strip: a few clear blocks, one carved line, one joint. If the wall
+  strip would look plain next to the sprite, the sprite has too much detail.
+
+## 5. Transparency, anchor, export
+
+- RGBA PNG, alpha **0 or 255 only**, no semi-transparent fringe (generate on a plain white
+  background with `remove_bg`, then check the edge; a white halo means re-cut).
+- The PNG is the **authored size** (e.g. 16 × 16, not 32 × 32); the canvas is trimmed to the
+  sprite plus at most 1 px margin, an even width and height.
+- **Anchor / origin = bottom centre of the footprint** (the point where the object touches the
+  floor). The renderer positions a sprite by that point on a slot's contact point (ticket 4/10);
+  a sprite never has built-in empty rows under its base. Until ticket 10 lands the renderer
+  still uses the 32 × 32 `CONTENT_SLOT` rect at (64, 52); new sprites are centred in it.
+- One file per state (`content_chest_01` closed, `content_chest_open_01`), no sheets.
+
+## 6. Naming
+
+`<category>_<what>_<NN>.png`, lower-case, underscores, two-digit index; state or variant as an
+extra word before the index. Files in `art/gen/`, manifest entry `{ name, file, w, h, scale: 2,
+optional: true, $comment: "Content kit ticket N: …" }`, atlas frame = the name.
+
+| category | examples |
+|---|---|
+| `content_` — architecture and containers | `content_entrance_01`, `content_chest_01`, `content_chest_open_01`, `content_chest_damaged_01`, `content_urn_01`, `content_key_01` |
+| `enemy_` — encounter sprites | `enemy_skeleton_01`, `enemy_rat_01`, `enemy_zombie_01`, `enemy_ghoul_01`, `enemy_slime_01`, `enemy_hill_giant_01`, `enemy_moss_giant_01` |
+| `reward_` — dropped/loot objects | `reward_bones_01`, `reward_bait_01`, `reward_big_bones_01` |
+| `ui_marker_` — gameplay markers drawn in the world | `ui_marker_boss_01`, `ui_marker_locked_01`, `ui_marker_oneway_01` |
+
+Rejected takes → `art/gen/candidates/<name>-takeN.png`; every generation logged in
+`art/PROMPTS.md` (batch 8) with style, size, palette, references, prompt, cost, verdict.
+
+## 7. Generation recipe (Retro Diffusion)
+
+- Style `rd_pro__topdown` (structured sprites need RD Pro; `rd_tile__tile_object` turns forms
+  into blobs), width/height = authored size (min 12), `input_palette` = the table above as a
+  swatch PNG, `reference_images` = a kit room render (`client/public/art/kit-room-combos-x3.png`
+  crop) plus every already-approved content sprite, `bypass_prompt_expansion: true`, prompt
+  states "flat top-down map symbol, plain white background, muted sandstone tomb, no black
+  outline, no highlights" — never the words "pixel art", never "fantasy RPG icon".
+- Estimate first (`estimate_inference_cost`); one RD Pro sprite ≈ $0.18 goes ahead, a batch
+  needs the owner's OK in chat.
+- Post-process: `remove_bg`, trim, run `scripts/content-check.mjs`, remap stray colours to the
+  nearest palette entry (the checker lists them), then place it in a room.
+
+## 8. Comparison rules against the room (the acceptance test)
+
+A sprite passes only if **all** hold, checked in this order:
+
+1. **Density:** shown ×2 via `scale: 2`; its pixels are the same size as the floor's.
+2. **Darkest:** no pixel below luminance 20; outline colour is `#2c1f10` (or `#1e150a` inside
+   openings, ≤ 10 % of pixels).
+3. **Lightest:** no pixel above luminance 150; ≤ 10 % of pixels above 120.
+4. **Colours:** ≤ 12 (≤ 16 for large enemies); ≥ 80 % of pixels within RGB distance 28 of a
+   palette entry; every pixel warm (R ≥ G ≥ B) except accent pixels; saturation ≤ 0.70.
+5. **Contrast:** mean luminance 60–110.
+6. **In situ (ticket 2 onwards):** rendered on `/preview` at 1× and 2× inside its room next to
+   empty rooms and a weathered room; the sprite must not be the sharpest, brightest or busiest
+   thing in the frame; silhouette readable at 1× from arm's length; it must not read as an icon
+   floating over the floor (contact row / anchor on the floor plane).
+7. **Owner approval** of the in-situ screenshot before any variant or sibling is made.
+
+Rules 2–5 are what `scripts/content-check.mjs` prints; rule 6 is the screenshot; rule 7 is chat.
+
+## 9. Labels are UI, not art
+
+Room names, "Entrance", "Chest", "Skeletons" … are Pixi bitmap text (Tiny5) in the label
+layer, never drawn into a sprite. Their colour and outline are decided in `content-kit-09`
+(candidates: muted gold, parchment beige, warm off-white on a `#2c1f10` outline).
+
+## 10. Process rule (owner)
+
+For each category: one prototype → into an approved room → compare with the environment
+(rules above) → revise → owner approves → only then variants or siblings. Never a library in one
+pass. **The room environment is never changed to accommodate a content sprite.**
