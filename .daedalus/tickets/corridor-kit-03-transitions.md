@@ -1,6 +1,6 @@
 ---
 title: Corridor kit 3: corridor end / transition pieces
-status: doing
+status: done
 created: 2026-09-28
 updated: 2026-09-28
 ---
@@ -9,4 +9,4 @@ Spec: `art/ROOM-KIT.md` Corridors. Blocked by: corridor-kit-02-vertical-base. `c
 
 Acceptance criteria:
 - [x] Four pieces in the atlas (mirrors / rotations allowed when they read cleanly) — 2026-09-28, cut from the corridor bands, free
-- [ ] Room wall → door → transition → corridor shows no seam or scale jump at 1× and 2×; owner approves
+- [x] Room wall → door → transition → corridor shows no seam or scale jump at 1× and 2×; owner approves (2026-09-28)

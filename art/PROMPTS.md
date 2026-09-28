@@ -323,6 +323,18 @@ on the corridor side, transparent over the floor rows; right = mirror, top/botto
 both ends of every corridor (`corridorParts()` returns base + two transitions), so each wall band ends in a
 tidy jamb block against the room wall instead of a cut block.
 
+### Ticket 9 — wear overlays (in progress, one at a time)
+
+| overlay | how | result |
+|---|---|---|
+| `overlay_wall_crack_01` (6×14), `_02` (14×5), `overlay_wall_chip_01` (6×6), `overlay_hiero_fade_01` (14×7, translucent), `overlay_floor_crack_01` (16×10) | **authored** by `node scripts/wear-overlays.mjs` (seeded random-walk cracks in the joint colour with an occasional lit edge pixel, a dark chipped-corner wedge, a soft lighter stain over the glyphs) | A crack is a 1px dark line; RD's cut-out style turned "a thin jagged crack" into a light rock blob (`rd_tile__tile_object` 16×16, seed 41, $0.023 — `candidates/overlay-wall-crack-take1-tile-object-blob.png`). Line-type wear is drawn on-palette instead; free. |
+| `overlay_corner_rubble_01` ✅ | `rd_tile__tile_object` 16×16, seed 42, wall palette, `remove_bg`, prompt: *A small low pile of broken sandstone rubble, a few chunks of crumbled stone and grit lying flat on the ground, seen flat from straight above, dusty brown stone, nothing else, on a plain white background.* | a small pile of stone chunks, 5 palette colours, 82 px. $0.023, balance $9.63 |
+| still to do | `overlay_corner_rubble_02`, `overlay_broken_pillar_01`, `overlay_sand_edge_01` (generated, one at a time), `overlay_floor_wear_01`, `overlay_floor_sand_01` (authored or generated) | |
+
+Placement (ticket 10, already live so the overlays can be judged on the board): `overlayParts()` in
+`roomKit.ts` — fixed slots that avoid the centre 60%, the doorways and each other; 0–1 per category from
+the room hash, a quarter of rooms bare; tested. Preview of every overlay on one cell: `/art/kit-overlays-x6.png`.
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

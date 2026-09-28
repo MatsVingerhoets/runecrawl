@@ -29,7 +29,7 @@ export interface RoomSpec {
   floorVariant: string;
 }
 
-export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition';
+export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition' | 'overlay';
 
 export interface Part {
   name: string;
@@ -100,4 +100,63 @@ export function corridorParts(dir: 'h' | 'v'): Part[] {
     { name: 'corridor_transition_top_01', x: c.x, y: c.y, w: c.w, h: t, layer: 'transition' },
     { name: 'corridor_transition_bottom_01', x: c.x, y: c.y + c.h - t, w: c.w, h: t, layer: 'transition' },
   ];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Wear overlays (room-kit tickets 9–10). Placement rules (owner): per room 0–1 wall, 0–1 corner and
+// 0–1 floor overlay, a quarter of the rooms bare, never in the middle 60% of the floor, never over a
+// doorway, never two overlays overlapping. Slots are fixed rectangles that satisfy this by construction.
+
+/** The centre of the floor that always stays clear (60% of the floor rect). */
+export const CLEAR_RECT = { x: FLOOR_RECT.x + FLOOR_RECT.w * 0.2, y: FLOOR_RECT.y + FLOOR_RECT.h * 0.2, w: FLOOR_RECT.w * 0.6, h: FLOOR_RECT.h * 0.6 } as const;
+
+interface Slot { x: number; y: number }
+interface OverlayDef { name: string; w: number; h: number; slots: Slot[] }
+
+/** Wall wear: on the side columns above/below the door band, or on the top ledge / bottom band beside the door. */
+const WALL_OVERLAYS: OverlayDef[] = [
+  { name: 'overlay_wall_crack_01', w: 12, h: 28, slots: [{ x: 2, y: 28 }, { x: 2, y: 110 }, { x: CELL - 14, y: 28 }, { x: CELL - 14, y: 110 }] },
+  { name: 'overlay_wall_crack_02', w: 28, h: 10, slots: [{ x: 20, y: 14 }, { x: 108, y: 14 }, { x: 20, y: 146 }, { x: 108, y: 146 }] },
+  { name: 'overlay_wall_chip_01', w: 12, h: 12, slots: [{ x: 2, y: 30 }, { x: CELL - 14, y: 30 }, { x: 2, y: 126 }, { x: CELL - 14, y: 126 }] },
+  { name: 'overlay_hiero_fade_01', w: 28, h: 14, slots: [{ x: 20, y: 0 }, { x: 108, y: 0 }] },
+];
+/** Corner wear: at the foot of the wall in a bottom floor corner. */
+const CORNER_OVERLAYS: OverlayDef[] = [{ name: 'overlay_corner_rubble_01', w: 26, h: 22, slots: [{ x: 15, y: 120 }, { x: CELL - 41, y: 120 }] }];
+/** Floor wear: in the floor's edge band (outside the clear centre). Slot index = the corner it sits in (BL, BR, TL, TR). */
+const FLOOR_OVERLAYS: OverlayDef[] = [{ name: 'overlay_floor_crack_01', w: 32, h: 20, slots: [{ x: 20, y: 124 }, { x: CELL - 52, y: 124 }, { x: 20, y: 26 }, { x: CELL - 52, y: 26 }] }];
+
+const place = (def: OverlayDef, slot: Slot): Part => ({ name: def.name, x: slot.x, y: slot.y, w: def.w, h: def.h, layer: 'overlay' });
+const pickDef = (defs: OverlayDef[], available: readonly string[], n: number) => {
+  const have = defs.filter((d) => available.includes(d.name));
+  return have.length ? have[n % have.length] : undefined;
+};
+
+/**
+ * The wear overlays of one room, from a stable hash of its key: 0–1 wall + 0–1 corner + 0–1 floor
+ * detail, 25% of rooms bare, centre clear, doors clear, no overlaps. `available` = overlay names that exist.
+ */
+export function overlayParts(key: string, available: readonly string[]): Part[] {
+  const h = hash(key + ':wear');
+  if (h % 4 === 0) return [];
+  const parts: Part[] = [];
+  if ((h >>> 2) & 1) {
+    const def = pickDef(WALL_OVERLAYS, available, h >>> 8);
+    if (def) parts.push(place(def, def.slots[(h >>> 12) % def.slots.length]!));
+  }
+  let corner = -1;
+  if ((h >>> 3) & 1) {
+    const def = pickDef(CORNER_OVERLAYS, available, h >>> 16);
+    if (def) {
+      corner = (h >>> 18) % def.slots.length;
+      parts.push(place(def, def.slots[corner]!));
+    }
+  }
+  if ((h >>> 4) & 1) {
+    const def = pickDef(FLOOR_OVERLAYS, available, h >>> 20);
+    if (def) {
+      const slots = def.slots.filter((_, i) => i !== corner); // not in the corner the rubble took
+      parts.push(place(def, slots[(h >>> 22) % slots.length]!));
+    }
+  }
+  return parts;
 }

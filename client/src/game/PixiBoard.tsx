@@ -2,7 +2,9 @@ import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
-import { CELL, corridorParts, FLOOR_RECT, FLOORS, floorVariantFor, GAP, PITCH, roomParts, type RoomSpec } from './roomKit';
+import { CELL, corridorParts, FLOOR_RECT, FLOORS, floorVariantFor, GAP, overlayParts, PITCH, roomParts, type RoomSpec } from './roomKit';
+
+const OVERLAYS = ['overlay_wall_crack_01', 'overlay_wall_crack_02', 'overlay_wall_chip_01', 'overlay_hiero_fade_01', 'overlay_corner_rubble_01', 'overlay_floor_crack_01'];
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
@@ -142,17 +144,18 @@ const darken = (color: number, f: number) => {
 
 /**
  * One cell of the room kit, tinted down for fog (`dim` 1 = visited): the parts from `roomParts()`
- * (floor, walls, corners, doors) as sprites over a flat placeholder band; a part whose art does
- * not exist yet is skipped so the placeholder shows through.
+ * (floor, walls, corners, doors) and its wear overlays (`overlayParts()`) as sprites over a flat
+ * placeholder band; a part whose art does not exist yet is skipped so the placeholder shows through.
  */
-function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, spec: RoomSpec): Container {
+function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, spec: RoomSpec, key: string): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   const walls = new Graphics();
   walls.rect(0, 0, CW, CH).fill({ color: darken(WALL_PLACEHOLDER, dim) });
   walls.rect(FLOOR_LEFT, FLOOR_TOP, FLOOR_RECT.w, FLOOR_RECT.h).fill({ color: darken(th.floor, dim) });
   c.addChild(walls);
-  for (const part of roomParts(spec)) {
+  const wear = overlayParts(key, OVERLAYS.filter((n) => hasArt(n)));
+  for (const part of [...roomParts(spec), ...wear]) {
     if (!hasArt(part.name)) continue;
     const p = sprite(part.name);
     p.position.set(part.x, part.y);
@@ -228,7 +231,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           return !!n && !!edgeBetween(r.id, n.id);
         };
         const spec: RoomSpec = { north: side(0, -1), east: side(1, 0), south: side(0, 1), west: side(-1, 0), floorVariant: floorVariantFor(key, FLOORS.filter((n) => hasArt(n))) ?? FLOORS[0] };
-        rooms.addChild(roomCell(o, th, dim, spec));
+        rooms.addChild(roomCell(o, th, dim, spec, key));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         const cell = new Container();

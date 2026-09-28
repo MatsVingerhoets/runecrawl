@@ -245,6 +245,60 @@
       "$comment": "Corridor kit ticket 3: end blocks over the bottom end of a corridor's wall bands where they meet the room wall (transparent over the floor)."
     },
     {
+      "name": "overlay_wall_crack_01",
+      "file": "overlay_wall_crack_01.png",
+      "w": 12,
+      "h": 28,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 9: vertical crack for a side wall column (authored by scripts/wear-overlays.mjs)."
+    },
+    {
+      "name": "overlay_wall_crack_02",
+      "file": "overlay_wall_crack_02.png",
+      "w": 28,
+      "h": 10,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 9: horizontal crack for the top ledge / bottom band (authored)."
+    },
+    {
+      "name": "overlay_wall_chip_01",
+      "file": "overlay_wall_chip_01.png",
+      "w": 12,
+      "h": 12,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 9: chipped block corner (authored)."
+    },
+    {
+      "name": "overlay_hiero_fade_01",
+      "file": "overlay_hiero_fade_01.png",
+      "w": 28,
+      "h": 14,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 9: faded patch over the carved border, translucent (authored)."
+    },
+    {
+      "name": "overlay_floor_crack_01",
+      "file": "overlay_floor_crack_01.png",
+      "w": 32,
+      "h": 20,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 9: floor crack for the floor edge band (authored)."
+    },
+    {
+      "name": "overlay_corner_rubble_01",
+      "file": "overlay_corner_rubble_01.png",
+      "w": 26,
+      "h": 22,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 9: small rubble pile for a floor corner at the wall foot (rd_tile__tile_object 16×16 cropped to its 13×11 bbox, palette-locked, $0.023)."
+    },
+    {
       "name": "floor",
       "file": "floor.png",
       "w": 64,
