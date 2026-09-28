@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELL, CLEAR_RECT, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, overlayParts, PITCH, roomParts, WALL, WALL_TOP, type Part } from './roomKit';
+import { CELL, CLEAR_RECT, CORRIDOR_WALL, cornerDamage, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, overlayParts, PITCH, roomParts, WALL, WALL_TOP, wallDamage, WEAR, type Part } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -106,21 +106,30 @@ describe('corridor transitions', () => {
 });
 
 describe('overlayParts', () => {
-  const ALL = ['overlay_wall_crack_01', 'overlay_wall_crack_02', 'overlay_wall_chip_01', 'overlay_hiero_fade_01', 'overlay_corner_rubble_01', 'overlay_floor_crack_01'];
-  const keys = Array.from({ length: 400 }, (_, i) => `toa:room-${i}`);
+  const ALL = WEAR.map((d) => d.name);
+  const keys = Array.from({ length: 600 }, (_, i) => `toa:room-${i}`);
   type R = { x: number; y: number; w: number; h: number };
   const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   const doors = roomParts({ north: true, east: true, south: true, west: true, floorVariant: 'floor_base_01' }).filter((p) => p.layer === 'door');
+  const category = (p: Part) => WEAR.find((d) => d.name === p.name)!.category;
+
+  it('has a large, small-piece set in three categories', () => {
+    expect(WEAR.length).toBeGreaterThanOrEqual(25);
+    expect(wallDamage.length).toBeGreaterThanOrEqual(15);
+    expect(floorDamage.length).toBeGreaterThanOrEqual(8);
+    expect(cornerDamage.length).toBeGreaterThanOrEqual(5);
+    for (const d of WEAR) { expect(d.w).toBeLessThanOrEqual(48); expect(d.h).toBeLessThanOrEqual(48); } // ≤ 24 authored px
+    expect(new Set(ALL).size).toBe(ALL.length);
+  });
 
   it('is stable and leaves about a quarter of the rooms bare', () => {
     const bare = keys.filter((k) => overlayParts(k, ALL).length === 0).length;
-    expect(bare).toBeGreaterThan(400 * 0.15);
-    expect(bare).toBeLessThan(400 * 0.35);
+    expect(bare).toBeGreaterThan(keys.length * 0.2);
+    expect(bare).toBeLessThan(keys.length * 0.5); // 25% forced bare + rooms where all three categories rolled clean
     expect(overlayParts('toa:room-1', ALL)).toEqual(overlayParts('toa:room-1', ALL));
   });
 
-  it('places at most one overlay per category, never in the clear centre, a doorway, or over another overlay', () => {
-    const category = (p: Part) => (p.name.startsWith('overlay_floor') ? 'floor' : p.name.startsWith('overlay_corner') ? 'corner' : 'wall');
+  it('places at most one overlay per category, never in the clear centre, a doorway, outside the cell, or over another overlay', () => {
     for (const k of keys) {
       const parts = overlayParts(k, ALL);
       expect(parts.length).toBeLessThanOrEqual(3);
@@ -138,11 +147,13 @@ describe('overlayParts', () => {
     }
   });
 
-  it('only uses overlays that exist, and uses every one of them somewhere', () => {
+  it('only uses overlays that exist, uses every one of them somewhere, and rarely repeats a combination', () => {
     const few = ['overlay_floor_crack_01'];
     for (const k of keys) for (const p of overlayParts(k, few)) expect(p.name).toBe('overlay_floor_crack_01');
     const used = new Set(keys.flatMap((k) => overlayParts(k, ALL).map((p) => p.name)));
     expect([...used].sort()).toEqual([...ALL].sort());
     expect(overlayParts('x', [])).toEqual([]);
+    const grid = Array.from({ length: 49 }, (_, i) => overlayParts(`toa:${i % 7},${Math.floor(i / 7)}`, ALL).map((p) => `${p.name}@${p.x},${p.y}`).join('+')).filter(Boolean);
+    expect(new Set(grid).size).toBe(grid.length); // no two decorated rooms of a 7×7 grid look the same
   });
 });

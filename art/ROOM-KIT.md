@@ -34,7 +34,7 @@ atlas (`scale: 2` in `art/manifest.json`). Sizes below are **screen px (authored
 | door_top | 48 × 24 (24 × 12) | replaces the middle of wall_top, x 56–104 |
 | door_bottom | 48 × 16 (24 × 8) | replaces the middle of wall_bottom, x 56–104 |
 | door_left / door_right | 16 × 48 (8 × 24) | replaces the middle of the side wall, y 60–108 |
-| overlays | ≤ 48 × 48 (24 × 24), transparent | edges and corners only, never the centre |
+| overlays | ≤ 32 × 28 (16 × 14), transparent, 41 pieces | edges and corners only, never the centre; three categories: wallDamage / floorDamage / cornerDamage, 0–1 of each per room |
 
 - **Wall thickness:** 24 px top (room for the carved band; was 32, owner: too heavy), 16 px on the other three sides.
   Two adjacent cells therefore share a 32 px thick wall (16 + 16), and a doorway through it is a
@@ -79,7 +79,7 @@ same name. Kinds and parts:
 - `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (optional `doorframe_*`)
 - `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_left/right/top/bottom_01`
 - `overlay_corridor_crack_01`, `overlay_corridor_rubble_01`, `overlay_corridor_sand_01`
-- `overlay_wall_<what>_NN`, `overlay_corner_<what>_NN`, `overlay_floor_<what>_NN`
+- wear: `overlay_wall_crack/chip/corner_NN`, `overlay_hiero_fade_NN` (wallDamage); `overlay_floor_crack/wear_NN` (floorDamage); `overlay_sand_edge_NN`, `overlay_corner_rubble_NN`, `overlay_fragment_NN` (cornerDamage) — the set is defined in `scripts/wear-overlays.mjs`
 - Rejected takes go to `art/gen/candidates/` with a descriptive name; prompts, seeds and costs
   are logged in `art/PROMPTS.md` (batch 7).
 

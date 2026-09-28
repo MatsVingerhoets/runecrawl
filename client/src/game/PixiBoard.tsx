@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
-import { CELL, corridorParts, FLOOR_RECT, FLOORS, floorVariantFor, GAP, overlayParts, PITCH, roomParts, type RoomSpec } from './roomKit';
+import { CELL, corridorParts, FLOOR_RECT, FLOORS, floorVariantFor, GAP, overlayParts, PITCH, roomParts, WEAR, type RoomSpec } from './roomKit';
 
-const OVERLAYS = ['overlay_wall_crack_01', 'overlay_wall_crack_02', 'overlay_wall_chip_01', 'overlay_hiero_fade_01', 'overlay_corner_rubble_01', 'overlay_floor_crack_01'];
+const OVERLAYS = WEAR.map((d) => d.name);
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;

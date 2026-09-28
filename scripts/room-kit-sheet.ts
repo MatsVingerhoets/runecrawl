@@ -2,11 +2,12 @@
  * Renders every door combination of one room-kit cell into a contact sheet (ticket 8 acceptance):
  *   npx tsx scripts/room-kit-sheet.ts  →  client/public/art/kit-room-combos-x3.png (16 door combinations)
  *                                        client/public/art/kit-corridors-x3.png (four rooms, one corridor per axis)
+ *                                        client/public/art/kit-wear-x3.png (a 4×4 grid of decorated rooms + every wear piece)
  * Uses the same roomParts() as the renderer and the authored (half-size) PNGs in art/gen.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { CELL, corridorParts, PITCH, roomParts, type Part } from '../client/src/game/roomKit';
+import { CELL, corridorParts, overlayParts, PITCH, roomParts, WEAR, type Part } from '../client/src/game/roomKit';
 
 const S = 2; // authored px → screen px
 const read = (name: string) => PNG.sync.read(readFileSync(`art/gen/${name}.png`));
@@ -72,3 +73,47 @@ blitParts(four, roomParts({ north: true, east: false, south: false, west: false,
 blitParts(four, roomParts({ north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' }), P, P);
 writeFileSync('client/public/art/kit-corridors-x3.png', PNG.sync.write(four));
 console.log('wrote client/public/art/kit-corridors-x3.png');
+
+// --- wear: a 4×4 grid of rooms with their placed overlays, and a strip of every piece on a floor swatch
+const ALL = WEAR.map((d) => d.name);
+const wear = new PNG({ width: (4 * P + 4 * 3) * K, height: (4 * P + 4 * 3 + 40) * K });
+for (let i = 0; i < wear.data.length; i += 4) { wear.data[i] = 0x18; wear.data[i + 1] = 0x14; wear.data[i + 2] = 0x10; wear.data[i + 3] = 255; }
+const blitAlpha = (out: PNG, parts: Part[], ox: number, oy: number) => {
+  for (const part of parts) {
+    const p = img(part.name);
+    for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) {
+      const s = (y * p.width + x) * 4, a = p.data[s + 3]! / 255;
+      if (!a) continue;
+      const px = ox + part.x / S + x, py = oy + part.y / S + y;
+      for (let ky = 0; ky < K; ky++) for (let kx = 0; kx < K; kx++) {
+        const X = px * K + kx, Y = py * K + ky;
+        if (X < 0 || Y < 0 || X >= out.width || Y >= out.height) continue;
+        const d = (Y * out.width + X) * 4;
+        out.data[d] = Math.round(out.data[d]! * (1 - a) + p.data[s]! * a);
+        out.data[d + 1] = Math.round(out.data[d + 1]! * (1 - a) + p.data[s + 1]! * a);
+        out.data[d + 2] = Math.round(out.data[d + 2]! * (1 - a) + p.data[s + 2]! * a);
+      }
+    }
+  }
+};
+let decorated = 0;
+for (let i = 0; i < 16; i++) {
+  const key = `sheet:${i}`;
+  const ox = (i % 4) * (P + 3), oy = Math.floor(i / 4) * (P + 3);
+  blitParts(wear, roomParts({ north: false, east: false, south: false, west: false, floorVariant: `floor_base_0${(i % 3) + 1}` }), ox, oy);
+  const o = overlayParts(key, ALL);
+  if (o.length) decorated++;
+  blitAlpha(wear, o, ox, oy);
+}
+// the strip: every piece over a floor swatch, in registry order
+let sx = 2;
+const sy = 4 * P + 4 * 3 + 8;
+for (const d of WEAR) {
+  const w = d.w / S + 4, h = d.h / S + 4;
+  for (let y = 0; y < h * K; y++) for (let x = 0; x < w * K; x++) { const fp = img('floor_base_01'); const s = (((y / K | 0) % 64) * 64 + ((x / K | 0) % 64)) * 4; const dd = ((sy * K + y) * wear.width + sx * K + x) * 4; if (dd + 3 < wear.data.length) { wear.data[dd] = fp.data[s]!; wear.data[dd + 1] = fp.data[s + 1]!; wear.data[dd + 2] = fp.data[s + 2]!; } }
+  blitAlpha(wear, [{ name: d.name, x: 2 * S, y: 2 * S, w: d.w, h: d.h, layer: 'overlay' }], sx, sy);
+  sx += w + 2;
+  if (sx > 4 * P) break;
+}
+writeFileSync('client/public/art/kit-wear-x3.png', PNG.sync.write(wear));
+console.log(`wrote client/public/art/kit-wear-x3.png (${decorated}/16 rooms decorated, ${WEAR.length} pieces)`);

@@ -323,17 +323,25 @@ on the corridor side, transparent over the floor rows; right = mirror, top/botto
 both ends of every corridor (`corridorParts()` returns base + two transitions), so each wall band ends in a
 tidy jamb block against the room wall instead of a cut block.
 
-### Ticket 9 — wear overlays (in progress, one at a time)
+### Ticket 9 — wear overlay set ✅ 41 pieces (owner 2026-09-28: "many small subtle variants, three categories")
 
-| overlay | how | result |
+Everything is produced/registered by `node scripts/wear-overlays.mjs` (→ `art/gen/overlay_*.png`,
+`client/src/game/wearOverlays.json`, the manifest block). Sizes are authored px (×2 on the board).
+
+| category | pieces | how |
 |---|---|---|
-| `overlay_wall_crack_01` (6×14), `_02` (14×5), `overlay_wall_chip_01` (6×6), `overlay_hiero_fade_01` (14×7, translucent), `overlay_floor_crack_01` (16×10) | **authored** by `node scripts/wear-overlays.mjs` (seeded random-walk cracks in the joint colour with an occasional lit edge pixel, a dark chipped-corner wedge, a soft lighter stain over the glyphs) | A crack is a 1px dark line; RD's cut-out style turned "a thin jagged crack" into a light rock blob (`rd_tile__tile_object` 16×16, seed 41, $0.023 — `candidates/overlay-wall-crack-take1-tile-object-blob.png`). Line-type wear is drawn on-palette instead; free. |
-| `overlay_corner_rubble_01` ✅ | `rd_tile__tile_object` 16×16, seed 42, wall palette, `remove_bg`, prompt: *A small low pile of broken sandstone rubble, a few chunks of crumbled stone and grit lying flat on the ground, seen flat from straight above, dusty brown stone, nothing else, on a plain white background.* | a small pile of stone chunks, 5 palette colours, 82 px. $0.023, balance $9.63 |
-| still to do | `overlay_corner_rubble_02`, `overlay_broken_pillar_01`, `overlay_sand_edge_01` (generated, one at a time), `overlay_floor_wear_01`, `overlay_floor_sand_01` (authored or generated) | |
+| **wallDamage** (21) | 8 cracks (`overlay_wall_crack_01–08`: 4 vertical 5–6×8–14 for the side columns, 4 horizontal 9–14×4–5 for the ledge / bottom band), 5 chipped edges (`overlay_wall_chip_01–05`, 4–7×3–4), 4 damaged block corners (`overlay_wall_corner_01–04`, 4–6 px wedges), 4 faded carvings (`overlay_hiero_fade_01–04`, 8–14×6–7, translucent) | authored: seeded random-walk cracks in the joint colour with an occasional lit pixel; dark bites / wedges with a lit rim; soft lighter stains |
+| **floorDamage** (10) | 6 floor cracks (`overlay_floor_crack_01–06`, 6–16 px, mixed orientation), 4 worn patches (`overlay_floor_wear_01–04`, translucent lighter or darker blotches) | authored |
+| **cornerDamage** (10) | 3 sand strips (`overlay_sand_edge_01–03`, grains densest against the wall), 4 rubble edges (`overlay_corner_rubble_01–04`), 3 broken fragments (`overlay_fragment_01–03`) | rubble/fragments **generated**: `rd_tile__tile_object` 16×16, wall palette, `remove_bg`, cropped to the opaque box (10–13 px): rubble_01 seed 42 ($0.023), rubble_02–04 seed 43 ×3 ($0.07, prompt: *Three or four small chunks of broken sandstone with a little grit, scattered sparsely and lying flat on the ground, seen flat from straight above, dusty brown stone, small and unobtrusive, nothing else, on a plain white background*), fragment_01–03 seed 44 ×3 ($0.07, prompt: *A single small broken fragment of carved sandstone architecture lying flat on the ground, seen flat from straight above: a chipped piece of a column drum or a corner of a carved block with a faint groove, dusty brown stone, small, nothing else, on a plain white background*). Balance $9.49 |
 
-Placement (ticket 10, already live so the overlays can be judged on the board): `overlayParts()` in
-`roomKit.ts` — fixed slots that avoid the centre 60%, the doorways and each other; 0–1 per category from
-the room hash, a quarter of rooms bare; tested. Preview of every overlay on one cell: `/art/kit-overlays-x6.png`.
+Rejected: `rd_tile__tile_object` "a thin jagged crack" → a light rock blob ($0.023,
+`candidates/overlay-wall-crack-take1-tile-object-blob.png`); line-type wear is authored instead.
+
+Placement (ticket 10): `overlayParts()` in `roomKit.ts` — per room 0–1 of each category from mixed
+hashes (FNV-1a + murmur finaliser: plain FNV's low bits made every corner pick land on even indices),
+a quarter of rooms bare, slot families per piece (side columns / ledge+bottom band / carved border /
+floor edge band / floor corners / wall foot), never the centre 60%, a doorway, or another overlay.
+Sheet: `/art/kit-wear-x3.png` (16 rooms + every piece).
 
 ## Later batches (other tickets)
 
