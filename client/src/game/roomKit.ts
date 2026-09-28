@@ -1,0 +1,73 @@
+/**
+ * Room kit assembler (room-kit ticket 8; geometry from art/ROOM-KIT.md).
+ *
+ * A cell is never a painted whole: it is a floor variant, four wall strips, four corner blocks and
+ * one door piece per connected side, each an atlas frame placed at a fixed offset. This module is
+ * pure (no Pixi) so the layout is unit-tested; the renderer turns the parts into sprites.
+ * All sizes are screen px (the atlas frames are authored at half size and upscaled ×2).
+ */
+export const CELL = 160;
+export const WALL_TOP = 24; // the decorative top band
+export const WALL = 16; // left / right / bottom strips
+export const DOOR = 48; // doorway width along its wall
+export const GAP = 48; // corridor gap between cells (corridor-kit); grid pitch = CELL + GAP
+export const PITCH = CELL + GAP;
+
+/** The playable floor inside the walls. */
+export const FLOOR_RECT = { x: WALL, y: WALL_TOP, w: CELL - 2 * WALL, h: CELL - WALL_TOP - WALL } as const;
+/** Door offsets: centred on the top/bottom strip and on the side strips. */
+export const DOOR_X = (CELL - DOOR) / 2; // 56
+export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
+
+export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03'] as const;
+
+export interface RoomSpec {
+  north: boolean;
+  east: boolean;
+  south: boolean;
+  west: boolean;
+  floorVariant: string;
+}
+
+export type PartLayer = 'floor' | 'wall' | 'corner' | 'door';
+
+export interface Part {
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  layer: PartLayer;
+}
+
+/** FNV-1a: a stable per-room number so a room keeps its variant across renders. */
+export function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** The floor variant a room gets from the ones that exist (ticket 10 owns the full placement rules). */
+export function floorVariantFor(key: string, available: readonly string[] = FLOORS): string | undefined {
+  return available.length ? available[hash(key) % available.length] : undefined;
+}
+
+/** The parts of one cell in z-order: floor, walls, corners, doors. Offsets are relative to the cell origin. */
+export function roomParts(spec: RoomSpec): Part[] {
+  const parts: Part[] = [
+    { name: spec.floorVariant, x: FLOOR_RECT.x, y: FLOOR_RECT.y, w: 128, h: 128, layer: 'floor' },
+    { name: 'wall_top_01', x: WALL, y: 0, w: CELL - 2 * WALL, h: WALL_TOP, layer: 'wall' },
+    { name: 'wall_left_01', x: 0, y: WALL_TOP, w: WALL, h: FLOOR_RECT.h, layer: 'wall' },
+    { name: 'wall_right_01', x: CELL - WALL, y: WALL_TOP, w: WALL, h: FLOOR_RECT.h, layer: 'wall' },
+    { name: 'wall_bottom_01', x: WALL, y: CELL - WALL, w: CELL - 2 * WALL, h: WALL, layer: 'wall' },
+    { name: 'corner_tl_01', x: 0, y: 0, w: WALL, h: WALL_TOP, layer: 'corner' },
+    { name: 'corner_tr_01', x: CELL - WALL, y: 0, w: WALL, h: WALL_TOP, layer: 'corner' },
+    { name: 'corner_bl_01', x: 0, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
+    { name: 'corner_br_01', x: CELL - WALL, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
+  ];
+  if (spec.north) parts.push({ name: 'door_top_01', x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP, layer: 'door' });
+  if (spec.south) parts.push({ name: 'door_bottom_01', x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL, layer: 'door' });
+  if (spec.west) parts.push({ name: 'door_left_01', x: 0, y: DOOR_Y, w: WALL, h: DOOR, layer: 'door' });
+  if (spec.east) parts.push({ name: 'door_right_01', x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR, layer: 'door' });
+  return parts;
+}

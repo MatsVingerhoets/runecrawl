@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { CELL, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, hash, roomParts, WALL, WALL_TOP } from './roomKit';
+
+const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
+const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
+
+describe('roomParts', () => {
+  it('assembles a closed room from a floor, four walls and four corners, in z-order', () => {
+    const parts = roomParts(closed);
+    expect(parts.map((p) => p.layer)).toEqual(['floor', 'wall', 'wall', 'wall', 'wall', 'corner', 'corner', 'corner', 'corner']);
+    expect(parts[0]).toMatchObject({ name: 'floor_base_01', x: FLOOR_RECT.x, y: FLOOR_RECT.y });
+    expect(parts.some((p) => p.layer === 'door')).toBe(false);
+  });
+
+  it('adds one door piece per open side, after everything else', () => {
+    const doors = roomParts(open).filter((p) => p.layer === 'door');
+    expect(doors.map((d) => d.name).sort()).toEqual(['door_bottom_01', 'door_left_01', 'door_right_01', 'door_top_01']);
+    const all = roomParts(open);
+    expect(all.slice(-4).every((p) => p.layer === 'door')).toBe(true);
+    for (const side of ['north', 'east', 'south', 'west'] as const) {
+      const one = roomParts({ ...closed, [side]: true }).filter((p) => p.layer === 'door');
+      expect(one).toHaveLength(1);
+    }
+  });
+
+  it('centres the doors on their wall strips and keeps them inside the strip', () => {
+    const byName = Object.fromEntries(roomParts(open).map((p) => [p.name, p]));
+    expect(byName.door_top_01).toMatchObject({ x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP });
+    expect(byName.door_bottom_01).toMatchObject({ x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL });
+    expect(byName.door_left_01).toMatchObject({ x: 0, y: DOOR_Y, w: WALL, h: DOOR });
+    expect(byName.door_right_01).toMatchObject({ x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR });
+    expect(DOOR_X * 2 + DOOR).toBe(CELL); // horizontally centred
+    expect(DOOR_Y - WALL_TOP).toBe(CELL - WALL - (DOOR_Y + DOOR)); // vertically centred on the floor
+  });
+
+  it('never places a part outside the cell, and the walls frame the floor exactly', () => {
+    for (const p of roomParts(open)) {
+      expect(p.x).toBeGreaterThanOrEqual(0);
+      expect(p.y).toBeGreaterThanOrEqual(0);
+      expect(p.x + p.w).toBeLessThanOrEqual(CELL);
+      // the 128px floor tile may run under the bottom strip; everything else stays inside
+      if (p.layer !== 'floor') expect(p.y + p.h).toBeLessThanOrEqual(CELL);
+    }
+    expect(FLOOR_RECT).toEqual({ x: WALL, y: WALL_TOP, w: CELL - 2 * WALL, h: CELL - WALL_TOP - WALL });
+  });
+});
+
+describe('floorVariantFor', () => {
+  it('is stable for a room and stays within the available variants', () => {
+    const a = floorVariantFor('toa:3,4');
+    expect(a).toBe(floorVariantFor('toa:3,4'));
+    expect(FLOORS).toContain(a);
+    expect(floorVariantFor('x', ['only'])).toBe('only');
+    expect(floorVariantFor('x', [])).toBeUndefined();
+  });
+
+  it('spreads rooms over the variants', () => {
+    const seen = new Set(Array.from({ length: 49 }, (_, i) => floorVariantFor(`toa:${i % 7},${Math.floor(i / 7)}`)));
+    expect(seen.size).toBe(FLOORS.length);
+    expect(hash('a')).not.toBe(hash('b'));
+  });
+});

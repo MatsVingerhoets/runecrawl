@@ -1,6 +1,6 @@
 ---
 title: Room kit 7: doorway pieces
-status: doing
+status: done
 created: 2026-09-28
 updated: 2026-09-28
 ---
@@ -9,4 +9,4 @@ Spec: `art/ROOM-KIT.md`. Blocked by: room-kit-06-corners. `door_top/bottom/left/
 
 Acceptance criteria:
 - [x] Four door pieces in the atlas, opaque, sized per the spec, matching the walls (2026-09-28: floor-through-the-wall between joint lines, built from the approved floor, free)
-- [ ] An open side reads as a 48px opening in the wall that a corridor can meet; owner approves
+- [x] An open side reads as a 48px opening in the wall that a corridor can meet; owner approves (2026-09-28: "that is really good, continue")

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
-import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES, TILE } from './art';
+import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
+import { CELL, FLOOR_RECT, FLOORS, floorVariantFor, roomParts, type RoomSpec } from './roomKit';
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
@@ -11,14 +12,12 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEME
  * placeholder rectangle. Three fog states: unknown (dimmed to a silhouette, no label),
  * known-but-unvisited (dim, label + ?), visited (full). Rebuilt from scratch on every view change.
  */
-const CW = 5 * TILE; // 160 cell width  (art/ROOM-KIT.md: 80×80 authored, ×2)
-const CH = 5 * TILE; // 160 cell height
-const WALL_TOP = 24; // the decorative top band (owner 2026-09-28: 32 was too heavy, −25%)
-const WALL = 16; // left / right / bottom strips
-const FLOOR_TOP = WALL_TOP;
-const FLOOR_BOTTOM = CH - WALL;
-const FLOOR_LEFT = WALL;
-const FLOOR_RIGHT = CW - WALL;
+const CW = CELL; // 160 (art/ROOM-KIT.md; geometry lives in roomKit.ts)
+const CH = CELL;
+const FLOOR_TOP = FLOOR_RECT.y;
+const FLOOR_BOTTOM = FLOOR_RECT.y + FLOOR_RECT.h;
+const FLOOR_LEFT = FLOOR_RECT.x;
+const FLOOR_RIGHT = FLOOR_RECT.x + FLOOR_RECT.w;
 const LABEL_Y = FLOOR_BOTTOM - 8; // label baseline (two lines of 16px fit above it)
 const FEET_Y = FLOOR_BOTTOM - 2 * FONT_SIZE - 8; // where a token stands (tall sprites overlap the top band)
 const PAD = 48; // plate padding around the grid
@@ -29,19 +28,7 @@ const PLATE_GAP = 32;
 const WIN_W = 220;
 const PASSAGE = 0x15100b; // corridor / alcove ground until they get their own art (board-plates-and-bosses)
 const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (owner, 2026-09-28); 3 shows all
-const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03']; // room-kit tickets 1–2; a 128×128 floor sits under the walls
-const WALL_PLACEHOLDER = 0x3a2c18; // flat band where the wall strips go until they exist (tickets 3–6)
-const WALL_TOP_ART = 'wall_top_01'; // room-kit ticket 3: 128×24 strip between the top corners
-const WALL_SIDE_ART = ['wall_left_01', 'wall_right_01'] as const; // room-kit ticket 4: 16×120 strips beside the floor
-const WALL_BOTTOM_ART = 'wall_bottom_01'; // room-kit ticket 5: 128×16 strip over the floor's last rows
-const CORNER_ART = ['corner_tl_01', 'corner_tr_01', 'corner_bl_01', 'corner_br_01'] as const; // room-kit ticket 6
-// room-kit ticket 7: door pieces drawn over the middle of a wall strip on a connected side (art/ROOM-KIT.md)
-const DOORS: [dx: number, dy: number, name: string, x: number, y: number][] = [
-  [0, -1, 'door_top_01', 56, 0],
-  [0, 1, 'door_bottom_01', 56, CH - WALL],
-  [-1, 0, 'door_left_01', 0, 60],
-  [1, 0, 'door_right_01', CW - WALL, 60],
-];
+const WALL_PLACEHOLDER = 0x3a2c18; // flat band under the wall strips (shows through until every part exists)
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -151,54 +138,25 @@ const darken = (color: number, f: number) => {
   return (r << 16) | (g << 8) | b;
 };
 
-/** FNV-1a: a stable per-room number so a room keeps its floor variant across renders. */
-const hash = (s: string) => {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-};
-
-/** The floor variant a room gets (ticket 10 will own the full placement rules); undefined until any floor exists. */
-function floorVariant(key: string): string | undefined {
-  const have = FLOORS.filter((n) => hasArt(n));
-  return have.length ? have[hash(key) % have.length] : undefined;
-}
-
 /**
- * One cell of the room kit, tinted down for fog (`dim` 1 = visited): the floor variant under flat
- * placeholder wall bands. Walls, corners, doors and overlays replace the placeholders as they arrive.
+ * One cell of the room kit, tinted down for fog (`dim` 1 = visited): the parts from `roomParts()`
+ * (floor, walls, corners, doors) as sprites over a flat placeholder band; a part whose art does
+ * not exist yet is skipped so the placeholder shows through.
  */
-function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, key: string): Container {
+function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, spec: RoomSpec): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
-  const floor = floorVariant(key);
-  if (floor) {
-    const f = sprite(floor);
-    f.position.set(FLOOR_LEFT, FLOOR_TOP);
-    f.tint = darken(0xffffff, dim);
-    c.addChild(f);
-  } else {
-    c.addChild(new Graphics().rect(FLOOR_LEFT, FLOOR_TOP, CW - 2 * WALL, CH - WALL_TOP).fill({ color: darken(th.floor, dim) }));
-  }
   const walls = new Graphics();
-  walls.rect(0, 0, CW, WALL_TOP).rect(0, CH - WALL, CW, WALL).rect(0, 0, WALL, CH).rect(CW - WALL, 0, WALL, CH);
-  walls.fill({ color: darken(WALL_PLACEHOLDER, dim) });
+  walls.rect(0, 0, CW, CH).fill({ color: darken(WALL_PLACEHOLDER, dim) });
+  walls.rect(FLOOR_LEFT, FLOOR_TOP, FLOOR_RECT.w, FLOOR_RECT.h).fill({ color: darken(th.floor, dim) });
   c.addChild(walls);
-  const part = (name: string, x: number, y: number) => {
-    if (!hasArt(name)) return;
-    const p = sprite(name);
-    p.position.set(x, y);
+  for (const part of roomParts(spec)) {
+    if (!hasArt(part.name)) continue;
+    const p = sprite(part.name);
+    p.position.set(part.x, part.y);
     p.tint = darken(0xffffff, dim);
     c.addChild(p);
-  };
-  part(WALL_TOP_ART, WALL, 0);
-  part(WALL_SIDE_ART[0], 0, WALL_TOP);
-  part(WALL_SIDE_ART[1], CW - WALL, WALL_TOP);
-  part(WALL_BOTTOM_ART, WALL, CH - WALL);
-  part(CORNER_ART[0], 0, 0);
-  part(CORNER_ART[1], CW - WALL, 0);
-  part(CORNER_ART[2], 0, CH - WALL);
-  part(CORNER_ART[3], CW - WALL, CH - WALL);
+  }
   return c;
 }
 
@@ -260,7 +218,14 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const o = cellOrigin(lab, x, y);
         const state = !r ? 'unknown' : known(r) ? 'visited' : 'known';
         const dim = state === 'unknown' ? 0.34 : state === 'known' ? 0.55 : 1;
-        rooms.addChild(roomCell(o, th, dim, r?.id ?? `${lab.id}:${x},${y}`));
+        const key = r?.id ?? `${lab.id}:${x},${y}`;
+        const side = (dx: number, dy: number) => {
+          if (!r || !known(r)) return false;
+          const n = byPos.get(`${lab.id}:${x + dx},${y + dy}`);
+          return !!n && !!edgeBetween(r.id, n.id);
+        };
+        const spec: RoomSpec = { north: side(0, -1), east: side(1, 0), south: side(0, 1), west: side(-1, 0), floorVariant: floorVariantFor(key, FLOORS.filter((n) => hasArt(n))) ?? FLOORS[0] };
+        rooms.addChild(roomCell(o, th, dim, spec));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         const cell = new Container();
@@ -279,22 +244,6 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         cell.addChild(label);
         makeInteractive(cell, r);
         contents.addChild(cell);
-      }
-    }
-
-    // --- doorways on known cells: one door piece per connected side (the corridor between them is corridor-kit-04)
-    for (let y = 0; y < lab.rows; y++) {
-      for (let x = 0; x < lab.cols; x++) {
-        const r = byPos.get(`${lab.id}:${x},${y}`);
-        if (!r || !known(r)) continue;
-        const o = cellOrigin(lab, x, y);
-        for (const [dx, dy, name, px, py] of DOORS) {
-          const neighbour = byPos.get(`${lab.id}:${x + dx},${y + dy}`);
-          if (!neighbour || !edgeBetween(r.id, neighbour.id) || !hasArt(name)) continue;
-          const d = sprite(name);
-          d.position.set(o.x + px, o.y + py);
-          rooms.addChild(d);
-        }
       }
     }
 
