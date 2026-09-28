@@ -144,6 +144,9 @@ Only the ToA labyrinth is shown while this is worked out (`LABYRINTHS_SHOWN = 1`
 
 | 4 ✅ | `rd_pro__topdown` **80×64** (= the whole 160×128 cell at ×2), seed 41, no reference | **Owner: take 3 was too light for a dungeon.** Dark take: a complete room — brick wall tops on all four sides, back-wall face with a hieroglyph band, dim flagstone floor, a doorway notch in the front wall the prompt did not ask for. **Installed as `room_base.png`** (raw, uncropped). 6× preview served at `/art/room-dark-x6.png` on the dev URL. Light take kept as `candidates/room-base-light-76x60-installed-once.png` |
 
+| 5 | 80×64, seed 41, take 4 as reference, prompt spelling out the flat top-down convention (straight side walls, thin solid front wall, flat evenly lit floor) | **Owner: take 4 reads as slanted towards the back.** Take 5 got the floor flat and evenly lit but is not a room: only a left wall, no right wall, a bright notched bottom band — `candidates/room-base-80x64-take5-flat-noRightWall.png`. $0.18, balance ≈ $0.38 |
+| 4 fixed ✅ | free, procedural | The slant cues in take 4 were the front-wall notch (trapezoid), the glow under the back wall and the darker floor corners. Fixed by hand on the raw take (`candidates/room-base-80x64-take4-dark-raw.png`): notch cols 30–48 × rows 55–63 filled with copied wall blocks (joint at col 41), floor glow `#7a5d3f` → `#6c573e` and corner shade `#4e4037` → `#5b4a3a` inside the floor rect. **Installed as `room_base.png`.** |
+
 Prompt (take 4, dark): *A single small empty room of an ancient Egyptian tomb deep underground, seen from
 above at a slight angle, the room filling the whole picture edge to edge. Thick sandstone block walls on
 all four sides with thin dark mortar joints, a faded carved border band along the back wall, enclosing a
