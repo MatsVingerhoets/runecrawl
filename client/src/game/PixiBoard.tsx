@@ -30,7 +30,7 @@ const WIN_W = 220;
 const PASSAGE = 0x15100b; // corridor / alcove ground until they get their own art (board-plates-and-bosses)
 const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (owner, 2026-09-28); 3 shows all
 const FLOOR = 'floor_base_01'; // room-kit ticket 1; the seamless 128×128 floor sits under the walls
-const WALL_PLACEHOLDER = 0x4a3820; // flat band where the wall strips go until they exist (tickets 3–6)
+const WALL_PLACEHOLDER = 0x3a2c18; // flat band where the wall strips go until they exist (tickets 3–6)
 
 export interface PixiBoardProps {
   view: TeamView;

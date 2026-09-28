@@ -47,17 +47,17 @@ Warm sandstone / dusty brown, dungeon-dim but not black (fog darkens further). D
 
 | role | hex | note |
 |---|---|---|
-| floor shadow / joints | `#3a2a16` | darkest floor tone |
-| floor mid | `#7a5c36` – `#8a6a3e` | most of the floor |
-| floor light | `#a8875a` | worn highlights, sparse |
-| wall block mid | `#8f6f45` | a step lighter than the floor so the band reads |
-| wall block light | `#b9955f` | block tops / edges |
+| floor shadow / joints | `#362615` | darkest floor tone |
+| floor mid | `#553e23` – `#6b512e` | most of the floor |
+| floor light | `#755c3a` | worn highlights, sparse |
+| wall block mid | `#6e5433` | a step lighter than the floor so the band reads |
+| wall block light | `#8a6a3e` | block tops / edges |
 | carving / mortar dark | `#2c1f10` | hieroglyph lines, joints |
 | accent (carvings only) | `#5b7d8a` (faded teal) or `#a53f2a` (faded red) | tiny amounts, walls only |
 
-The **approved floor defines the real palette**. `floor_base_01` (2026-09-28) uses exactly
-`#a7875a #997848 #896a3e #795c36 #624826 #4d3820` — walls may add the darker `#2c1f10 #3a2a16`
-and the lighter `#b9955f` for block edges. Every later asset is generated with that list as `input_palette` (or with the
+The **approved floor defines the real palette**. `floor_base_01` (2026-09-28, darkened ×0.7 on the owner's
+"a bit darker, it's a dungeon") uses exactly `#755c3a #6b512e #604828 #553e23 #453118 #362615`
+(mean luminance 84) — walls may add the darker `#2c1f10` and one lighter edge tone around `#8a6a3e`. Every later asset is generated with that list as `input_palette` (or with the
 approved asset as a reference image) so nothing drifts. No pure black, no pure white, no
 saturated colours outside the accent row.
 

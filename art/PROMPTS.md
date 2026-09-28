@@ -215,7 +215,8 @@ the board before the next. Batch 6 (one painted room per cell) is superseded; it
 | take | style / size / seed | result |
 |---|---|---|
 | 1 | `rd_tile__single_tile` 64×64, seed 7 (two 502 `inference_failed` errors first with `tile_x/tile_y` on — not charged; the style tiles on its own, drop the flags) | bright sandy running-bond bricks, mean lum 175, far too light for a dungeon — `candidates/floor-base-take1-light-bricks.png`, $0.03 |
-| 2 ✅ | same prompt with "large square flagstone slabs … dim low tomb light, dark dusty brown", seed 11, **`input_palette` = the 8 spec colours** | dark warm flagstones of mixed slab sizes, 6 colours (`#a7875a #997848 #896a3e #795c36 #624826 #4d3820`), mean lum 123, tiles cleanly. **Installed.** $0.03, balance $10.14 |
+| 2 ✅ | same prompt with "large square flagstone slabs … dim low tomb light, dark dusty brown", seed 11, **`input_palette` = the 8 spec colours** | dark warm flagstones of mixed slab sizes, 6 colours (`#a7875a #997848 #896a3e #795c36 #624826 #4d3820`), mean lum 123, tiles cleanly. $0.03, balance $10.14 |
+| 2 dark ✅ | free, procedural | Owner: "a bit darker, it's a dungeon". Take 2 remapped ×0.70 (green ×0.97, blue ×0.92 so it warms as it darkens): `#a7875a→#755c3a #997848→#6b512e #896a3e→#604828 #795c36→#553e23 #624826→#453118 #4d3820→#362615`, mean lum 84. **Installed as `floor_base_01.png`**; the lum-123 original is `candidates/floor-base-take2-lum123.png`. These six colours are the kit palette from here on (`input_palette` for every later part). |
 
 Prompt (take 2): *Worn ancient Egyptian tomb floor of large square sandstone flagstone slabs seen straight
 from above, flat top-down, no perspective, no vanishing point, no walls, no objects, no props, no puddles,
