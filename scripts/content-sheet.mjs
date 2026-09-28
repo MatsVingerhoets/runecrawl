@@ -30,8 +30,8 @@ for (const e of entries) {
   fs.writeFileSync(`${OUT}/${e.name}.png`, PNG.sync.write(scaled(sprite, 8, [0, 0, 0, 0])));
   const scene = new PNG({ width: 80, height: 80 });
   room.data.copy(scene.data);
-  // centred on the content slot: the clear centre of the floor (x 16–64 → 40, y 24–60 → 44 authored)
-  const ox = 40 - (sprite.width >> 1), oy = 42 - (sprite.height >> 1);
+  // on the primary slot's contact point (screen (80, 88) → authored (40, 44)): bottom-centre of the sprite
+  const ox = 40 - (sprite.width >> 1), oy = 44 - sprite.height;
   for (let y = 0; y < sprite.height; y++) for (let x = 0; x < sprite.width; x++) {
     const s = (y * sprite.width + x) * 4; if (sprite.data[s + 3] < 128) continue;
     const d = ((oy + y) * 80 + ox + x) * 4; for (let k = 0; k < 3; k++) scene.data[d + k] = sprite.data[s + k];

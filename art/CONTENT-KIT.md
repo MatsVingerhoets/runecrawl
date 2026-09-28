@@ -105,6 +105,36 @@ Prohibited:
   still uses the 32 × 32 `CONTENT_SLOT` rect at (64, 52); new sprites are centred in it.
 - One file per state (`content_chest_01` closed, `content_chest_open_01`), no sheets.
 
+## 5b. Placement and scale (ticket 4)
+
+Encoded in `client/src/game/roomKit.ts` (`CONTENT_AREA`, `CONTENT_SLOTS`, `slotRect`) and held by tests; the
+renderer only reads them. Screen px on the 160 × 160 cell; the floor is 128 × 120 at (16, 24).
+
+| | rule | value |
+|---|---|---|
+| content area | floor inset 18 px from the side walls, 20 px from the top wall, ending 4 px above the label band | x 34–126, y 44–96 |
+| label band | two 16-px lines above the label baseline (floor bottom − 8) — UI, never content | y 100–144 |
+| primary object (entrance, chest, urn) | ≤ 3/8 floor width × 1/3 floor height; centre lane | ≤ 48 × 40, contact point (80, 88) |
+| enemy | ≤ 5/16 floor width × 2/5 floor height; centre lane, shares it with the primary object (a room shows ONE subject) | ≤ 40 × 48, contact point (80, 96) |
+| reward / key / loot | ≤ 5/32 floor width, square; right lane | ≤ 20 × 20, contact point (116, 88) |
+| interaction marker (lock, ?, arrow) | 1/8 floor width, square; left lane, top | 16 × 16, contact point (44, 62) |
+
+- **Anchor = bottom centre of the footprint** on the slot's contact point; sprites have no empty rows under
+  the base, so the contact row sits on the floor plane. No vertical offset per sprite — if a sprite needs
+  to "float", it is the wrong sprite.
+- **Collision footprint** = the sprite's rect from `slotRect()`; tokens (layer 9) may walk over it, wear
+  overlays (layer 2 / 6) never enter the content area's centre lane (`CLEAR_RECT` guards the middle 60 %).
+- **Prohibited zones:** wall bands, corners, door pieces and the 8 px of floor next to a door mouth, the label
+  band, the corridor. `roomKit.test.ts` proves every slot's maximum box is inside the content area, off the
+  doors and the label band, and that the lanes are pairwise disjoint.
+- **Distance from walls ≥ 18 px** (side) / **20 px** (top); **from doorways ≥ 18 px** (a door mouth is in the
+  wall band, the content area never reaches it).
+- **Scale between categories is intentional:** rat < key < chest < skeleton < entrance < giants, all inside
+  the caps above; ticket 7 writes the per-enemy heights.
+- **Shadows: none.** Even top light, a 1-px contact row inside the sprite at most. Decided here, not revisited
+  per sprite.
+- A sprite larger than its slot is a bug, not a scaling job: the registry test fails and the sprite is re-authored.
+
 ## 6. Naming
 
 `<category>_<what>_<NN>.png`, lower-case, underscores, two-digit index; state or variant as an

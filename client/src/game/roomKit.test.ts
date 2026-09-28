@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELL, CLEAR_RECT, CONTENT_SLOT, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, overlayParts, PITCH, roomParts, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part } from './roomKit';
+import { CELL, CLEAR_RECT, CONTENT, CONTENT_AREA, CONTENT_SLOT, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, roomParts, slotBounds, slotRect, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -218,29 +218,73 @@ describe('corridorOverlayParts', () => {
 
 describe('contentParts', () => {
   const ART = ['stairs', 'chest_closed', 'chest_open'];
-  it('shows special rooms through the content slot in the clear centre', () => {
-    expect(contentParts({ kind: 'start' }, ART)).toEqual([{ name: 'stairs', ...CONTENT_SLOT, layer: 'content' }]);
+  it('shows special rooms through the primary content slot', () => {
+    expect(contentParts({ kind: 'start' }, ART)).toEqual([{ name: 'stairs', ...slotRect(CONTENT_SLOTS.primary, 32, 32), layer: 'content' }]);
     expect(contentParts({ kind: 'chest' }, ART)[0]!.name).toBe('chest_closed');
     expect(contentParts({ kind: 'chest', chestEmptied: true }, ART)[0]!.name).toBe('chest_open');
     expect(contentParts({ kind: 'task' }, ART)).toEqual([]);
     expect(contentParts({ kind: 'boss' }, ART)).toEqual([]);
     expect(contentParts({ kind: 'start' }, [])).toEqual([]);
   });
-  it('prefers the content-kit entrance over the stairs stand-in and centres it in the slot', () => {
+  it('prefers the content-kit sprites over the stand-ins and stands them on the contact point', () => {
     const [p] = contentParts({ kind: 'start' }, [...ART, 'content_entrance_01']);
     expect(p).toMatchObject({ name: 'content_entrance_01', w: 40, h: 32, layer: 'content' });
-    expect(p!.x + p!.w / 2).toBe(CONTENT_SLOT.x + CONTENT_SLOT.w / 2);
-    expect(p!.y + p!.h / 2).toBe(CONTENT_SLOT.y + CONTENT_SLOT.h / 2);
-    expect(p!.x).toBeGreaterThanOrEqual(CLEAR_RECT.x);
-    expect(p!.x + p!.w).toBeLessThanOrEqual(CLEAR_RECT.x + CLEAR_RECT.w);
+    expect(p!.x + p!.w / 2).toBe(CONTENT_SLOTS.primary.cx);
+    expect(p!.y + p!.h).toBe(CONTENT_SLOTS.primary.cy);
     const [ch] = contentParts({ kind: 'chest' }, [...ART, 'content_chest_01']);
     expect(ch).toMatchObject({ name: 'content_chest_01', w: 32, h: 24 });
-    expect(ch!.y + ch!.h / 2).toBe(CONTENT_SLOT.y + CONTENT_SLOT.h / 2);
+    expect(ch!.y + ch!.h).toBe(CONTENT_SLOTS.primary.cy);
     expect(contentParts({ kind: 'chest', chestEmptied: true }, [...ART, 'content_chest_01'])[0]!.name).toBe('chest_open'); // open variant: ticket 8
-    const c = CLEAR_RECT;
-    expect(CONTENT_SLOT.x).toBeGreaterThanOrEqual(c.x);
-    expect(CONTENT_SLOT.y).toBeGreaterThanOrEqual(c.y);
-    expect(CONTENT_SLOT.x + CONTENT_SLOT.w).toBeLessThanOrEqual(c.x + c.w);
-    expect(CONTENT_SLOT.y + CONTENT_SLOT.h).toBeLessThanOrEqual(c.y + c.h);
+  });
+});
+
+describe('content placement rules (ticket 4)', () => {
+  const inside = (a: Rect, b: Rect) => a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
+  const disjoint = (a: Rect, b: Rect) => a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
+  const doors: Rect[] = [
+    { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }, { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL },
+    { x: 0, y: DOOR_Y, w: WALL, h: DOOR }, { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR },
+  ];
+  const wallInset = { x: FLOOR_RECT.x + 8, y: FLOOR_RECT.y + 8, w: FLOOR_RECT.w - 16, h: FLOOR_RECT.h - 16 };
+  const slots = Object.entries(CONTENT_SLOTS);
+
+  it('sizes are fractions of the floor and never let a sprite dominate the room', () => {
+    expect(CONTENT_SLOTS.primary).toMatchObject({ maxW: 48, maxH: 40 }); // 3/8 × 1/3 of 128 × 120
+    expect(CONTENT_SLOTS.enemy).toMatchObject({ maxW: 40, maxH: 48 });
+    expect(CONTENT_SLOTS.reward).toMatchObject({ maxW: 20, maxH: 20 });
+    expect(CONTENT_SLOTS.marker).toMatchObject({ maxW: 16, maxH: 16 });
+    for (const [, slot] of slots) {
+      expect(slot.maxW).toBeLessThanOrEqual(FLOOR_RECT.w * 0.4);
+      expect(slot.maxH).toBeLessThanOrEqual(FLOOR_RECT.h * 0.4);
+    }
+  });
+  it('keeps every slot inside the content area, off the walls, doors and label band', () => {
+    expect(inside(CONTENT_AREA, wallInset)).toBe(true);
+    expect(CONTENT_AREA.y + CONTENT_AREA.h).toBeLessThanOrEqual(LABEL_BAND.y);
+    for (const [, slot] of slots) {
+      const b = slotBounds(slot);
+      expect(inside(b, CONTENT_AREA)).toBe(true);
+      for (const d of doors) expect(disjoint(b, d)).toBe(true);
+      expect(disjoint(b, LABEL_BAND)).toBe(true);
+    }
+  });
+  it('lanes never overlap: marker left, one subject in the centre, reward right', () => {
+    const lanes = { left: slotBounds(CONTENT_SLOTS.marker), centre: slotBounds(CONTENT_SLOTS.primary), enemy: slotBounds(CONTENT_SLOTS.enemy), right: slotBounds(CONTENT_SLOTS.reward) };
+    expect(disjoint(lanes.left, lanes.centre)).toBe(true);
+    expect(disjoint(lanes.left, lanes.enemy)).toBe(true);
+    expect(disjoint(lanes.centre, lanes.right)).toBe(true);
+    expect(disjoint(lanes.enemy, lanes.right)).toBe(true);
+    expect(CONTENT_SLOTS.primary.cx).toBe(CELL / 2); // the subject is centred in the room
+    expect(CONTENT_SLOTS.enemy.cx).toBe(CELL / 2);
+  });
+  it('every registered content sprite fits its slot and stands on the contact point', () => {
+    for (const [name, size] of Object.entries(CONTENT)) {
+      const slot = CONTENT_SLOTS.primary;
+      expect(size.w, name).toBeLessThanOrEqual(slot.maxW);
+      expect(size.h, name).toBeLessThanOrEqual(slot.maxH);
+      const r = slotRect(slot, size.w, size.h);
+      expect(r.y + r.h).toBe(slot.cy);
+      expect(inside(r, CONTENT_SLOT)).toBe(true);
+    }
   });
 });

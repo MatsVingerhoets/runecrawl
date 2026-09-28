@@ -120,6 +120,7 @@ export function corridorParts(dir: 'h' | 'v'): Part[] {
 // scripts/wear-overlays.mjs; the slot families below turn a family + size into candidate rectangles.
 
 /** The centre of the floor that always stays clear (60% of the floor rect). */
+export interface Rect { x: number; y: number; w: number; h: number }
 export const CLEAR_RECT = { x: FLOOR_RECT.x + Math.round(FLOOR_RECT.w * 0.2), y: FLOOR_RECT.y + Math.round(FLOOR_RECT.h * 0.2), w: Math.round(FLOOR_RECT.w * 0.6), h: Math.round(FLOOR_RECT.h * 0.6) } as const; // x 42–118, y 48–120
 
 export type WearZone = 'topWall' | 'sideWall' | 'bottomEdge' | 'floor' | 'corner';
@@ -295,7 +296,42 @@ export function corridorOverlayParts(key: string, dir: 'h' | 'v', available: rea
 // (cell-task-illustrations) through the same slot; the boss lives in the alcove, keys are edge markers.
 
 /** The content slot: a 32×32 spot in the clear centre, above the label band. */
-export const CONTENT_SLOT = { x: CELL / 2 - 16, y: CLEAR_RECT.y + 4, w: 32, h: 32 } as const;
+/**
+ * Content placement (content-kit ticket 4, art/CONTENT-KIT.md "Placement"). Everything that is placed inside a
+ * room lives in CONTENT_AREA: the floor inset 18 px from the side walls, 20 px from the top wall, ending 4 px
+ * above the label band. Inside it, three lanes: marker (left), primary subject (centre), reward (right).
+ * Sizes are fractions of the floor rect (128 × 120): a primary object ≤ 3/8 × 1/3 of it, an enemy ≤ 5/16 × 2/5,
+ * a reward ≤ 5/32 square, a marker 1/8 square. Sprites are anchored at the bottom centre of their footprint
+ * (the floor-contact point); the primary object and an enemy share the centre lane (a room shows one subject).
+ * No drop shadows: a sprite carries at most its own 1-px contact row.
+ */
+export const LABEL_BAND = { x: FLOOR_RECT.x, y: FLOOR_RECT.y + FLOOR_RECT.h - 8 - 2 * 18, w: FLOOR_RECT.w, h: 2 * 18 + 8 } as const; // two 16-px lines above the baseline at floor bottom − 8 → y 100–144
+export const CONTENT_AREA = { x: FLOOR_RECT.x + 18, y: FLOOR_RECT.y + 20, w: FLOOR_RECT.w - 36, h: LABEL_BAND.y - 4 - (FLOOR_RECT.y + 20) } as const; // x 34–126, y 44–96
+export type ContentSlotName = 'primary' | 'enemy' | 'reward' | 'marker';
+export interface ContentSlot {
+  /** maximum sprite size, screen px */
+  maxW: number;
+  maxH: number;
+  /** floor-contact point: the sprite's bottom-centre goes here */
+  cx: number;
+  cy: number;
+  lane: 'left' | 'centre' | 'right';
+}
+const frac = (n: number, f: number) => Math.round(n * f);
+export const CONTENT_SLOTS: Record<ContentSlotName, ContentSlot> = {
+  primary: { maxW: frac(FLOOR_RECT.w, 3 / 8), maxH: frac(FLOOR_RECT.h, 1 / 3), cx: CELL / 2, cy: CONTENT_AREA.y + CONTENT_AREA.h - 8, lane: 'centre' }, // 48 × 40, contact (80, 88)
+  enemy: { maxW: frac(FLOOR_RECT.w, 5 / 16), maxH: frac(FLOOR_RECT.h, 2 / 5), cx: CELL / 2, cy: CONTENT_AREA.y + CONTENT_AREA.h, lane: 'centre' }, // 40 × 48, contact (80, 96)
+  reward: { maxW: frac(FLOOR_RECT.w, 5 / 32), maxH: frac(FLOOR_RECT.w, 5 / 32), cx: CONTENT_AREA.x + CONTENT_AREA.w - 10, cy: CONTENT_AREA.y + CONTENT_AREA.h - 8, lane: 'right' }, // 20 × 20, contact (116, 88)
+  marker: { maxW: frac(FLOOR_RECT.w, 1 / 8), maxH: frac(FLOOR_RECT.w, 1 / 8), cx: CONTENT_AREA.x + 10, cy: CONTENT_AREA.y + 18, lane: 'left' }, // 16 × 16, contact (44, 62)
+};
+/** The rect a sprite of w × h occupies in a slot (bottom-centre on the contact point). */
+export function slotRect(slot: ContentSlot, w: number, h: number): Rect {
+  return { x: slot.cx - Math.floor(w / 2), y: slot.cy - h, w, h };
+}
+/** The largest rect a slot can hold. */
+export const slotBounds = (slot: ContentSlot): Rect => slotRect(slot, slot.maxW, slot.maxH);
+/** Kept for the renderer's placeholder until content-kit-10: the primary slot's maximum box. */
+export const CONTENT_SLOT = slotBounds(CONTENT_SLOTS.primary);
 
 export type RoomKindLike = 'start' | 'task' | 'chest' | 'boss';
 export interface RoomContent { kind: RoomKindLike; chestEmptied?: boolean }
@@ -318,11 +354,11 @@ const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen', readonly
   chestOpen: ['chest_open'],
 };
 
-/** The content-layer parts of a room by kind: the entrance, a closed / opened chest; nothing for task and boss rooms yet. Sprites are centred in CONTENT_SLOT. */
+/** The content-layer parts of a room by kind: the entrance, a closed / opened chest; nothing for task and boss rooms yet. Sprites stand on the primary slot's contact point. */
 export function contentParts(content: RoomContent, available: readonly string[]): Part[] {
   const role = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? (content.chestEmptied ? 'chestOpen' : 'chestClosed') : undefined;
   const name = role && CONTENT_BY_ROLE[role].find((n) => available.includes(n));
   if (!name) return [];
   const { w, h } = CONTENT[name]!;
-  return [{ name, x: CONTENT_SLOT.x + Math.floor((CONTENT_SLOT.w - w) / 2), y: CONTENT_SLOT.y + Math.floor((CONTENT_SLOT.h - h) / 2), w, h, layer: 'content' }];
+  return [{ name, ...slotRect(CONTENT_SLOTS.primary, w, h), layer: 'content' }];
 }
