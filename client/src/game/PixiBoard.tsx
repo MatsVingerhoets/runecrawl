@@ -13,7 +13,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEME
  */
 const CW = 5 * TILE; // 160 cell width  (art/ROOM-KIT.md: 80×80 authored, ×2)
 const CH = 5 * TILE; // 160 cell height
-const WALL_TOP = 32; // the decorative top band
+const WALL_TOP = 24; // the decorative top band (owner 2026-09-28: 32 was too heavy, −25%)
 const WALL = 16; // left / right / bottom strips
 const FLOOR_TOP = WALL_TOP;
 const FLOOR_BOTTOM = CH - WALL;

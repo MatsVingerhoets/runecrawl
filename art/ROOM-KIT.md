@@ -11,6 +11,9 @@
   Egyptian decoration), not a wall face receding into depth. Side and bottom walls are plain
   narrow bands of the same masonry.
 - Lighting is even across the whole asset. No cast shadows across the floor, no vignette, no glow.
+- **Wall meets floor on a solid 2 px base line** (the strip's last authored row is `#2c1f10`), so the
+  wall reads as architecture and the floor as its own plane. The floor is calm and low-contrast
+  (encounters, text and overlays go on top of it); the walls carry the detail.
   Fog of war does the dimming in the renderer (unknown ×0.34, known ×0.55, visited ×1).
 
 ## Grid and dimensions
@@ -21,24 +24,24 @@ atlas (`scale: 2` in `art/manifest.json`). Sizes below are **screen px (authored
 | piece | size | where in the cell |
 |---|---|---|
 | cell (one maze room) | 160 × 160 (80 × 80) | 7 × 7 cells, 48 px gap between cells for corridors (grid pitch 208) |
-| wall_top | 128 × 32 (64 × 16) | x 16–144, y 0–32 |
+| wall_top | 128 × 24 (64 × 12) | x 16–144, y 0–24 |
 | wall_bottom | 128 × 16 (64 × 8) | x 16–144, y 144–160 |
-| wall_left / wall_right | 16 × 112 (8 × 56) | y 32–144, x 0–16 / 144–160 |
-| corner_tl / corner_tr | 16 × 32 (8 × 16) | the top wall's end blocks |
+| wall_left / wall_right | 16 × 120 (8 × 60) | y 24–144, x 0–16 / 144–160 |
+| corner_tl / corner_tr | 16 × 24 (8 × 12) | the top wall's end blocks |
 | corner_bl / corner_br | 16 × 16 (8 × 8) | the bottom wall's end blocks |
-| floor (playable area) | 128 × 112 (64 × 56) | x 16–144, y 32–144 |
-| floor_base_NN | 128 × 128 (64 × 64), seamless | drawn at (16, 32); the bottom wall covers its last 16 rows |
-| door_top | 48 × 32 (24 × 16) | replaces the middle of wall_top, x 56–104 |
+| floor (playable area) | 128 × 120 (64 × 60) | x 16–144, y 24–144 |
+| floor_base_NN | 128 × 128 (64 × 64), seamless | drawn at (16, 24); the bottom wall covers its last 8 rows |
+| door_top | 48 × 24 (24 × 12) | replaces the middle of wall_top, x 56–104 |
 | door_bottom | 48 × 16 (24 × 8) | replaces the middle of wall_bottom, x 56–104 |
 | door_left / door_right | 16 × 48 (8 × 24) | replaces the middle of the side wall, y 64–112 |
 | overlays | ≤ 48 × 48 (24 × 24), transparent | edges and corners only, never the centre |
 
-- **Wall thickness:** 32 px top (room for the carved band), 16 px on the other three sides.
+- **Wall thickness:** 24 px top (room for the carved band; was 32, owner: too heavy), 16 px on the other three sides.
   Two adjacent cells therefore share a 32 px thick wall (16 + 16), and a doorway through it is a
   48 px wide, 32 px long passage.
 - **Doorway:** 48 px wide, centred on its wall. Door pieces are opaque and drawn OVER the wall
   strip, so a wall strip is never sliced; a side is "open" simply by adding the door sprite.
-- **Centre stays clear:** the middle 60 % of the floor (x 41–119, y 55–121 of the cell) never
+- **Centre stays clear:** the middle 60 % of the floor (x 41–119, y 48–120 of the cell) never
   gets an overlay. Labels sit on the bottom rows of the floor, tokens stand above them.
 
 ## Palette
@@ -57,7 +60,7 @@ Warm sandstone / dusty brown, dungeon-dim but not black (fog darkens further). D
 
 The **approved floor defines the real palette**. `floor_base_01` (2026-09-28, darkened ×0.7 on the owner's
 "a bit darker, it's a dungeon") uses exactly `#755c3a #6b512e #604828 #553e23 #453118 #362615`
-(mean luminance 84) — walls may add the darker `#2c1f10` and one lighter edge tone around `#8a6a3e`. Every later asset is generated with that list as `input_palette` (or with the
+(mean luminance 84; contrast then pulled to 65 % around the mean on the owner's "a bit busy", so the working floor colours are `#715836 #6a512f #634b2b #5c4527 #523c20 #48351e`) — walls may add the darker `#2c1f10` and one lighter edge tone around `#8a6a3e`. Every later asset is generated with that list as `input_palette` (or with the
 approved asset as a reference image) so nothing drifts. No pure black, no pure white, no
 saturated colours outside the accent row.
 

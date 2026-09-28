@@ -256,6 +256,13 @@ the band. A few small cracks and chipped block corners. Strictly flat and orthog
 vanishing point, no floor, no objects, no props, no background. Dim tomb light, dark dusty sandstone, muted
 brown.* `bypass_prompt_expansion: true`.
 
+Owner feedback on take 3 (2026-09-28), all fixed procedurally, free: (1) band too tall/heavy → cropped
+16 → 12 rows (−25%: border rows 0–7 kept, block rows 10–13 dropped, last row made a solid `#2c1f10` base
+line), `WALL_TOP = 24`; uncropped strip in `candidates/wall-top-take3-16rows-uncropped.png`. (2) floor a bit
+busy → all three floors pulled to 65% contrast around their mean (lum unchanged at 84; originals in
+`candidates/floor-base-0N-before-calm.png`). (3) the floor "just ends" at the bottom → the bottom border is
+ticket 5, a separate piece. (4) wall/floor transition → the solid base line.
+
 Learned: **structured pieces (walls, corners, doors, transitions) need RD Pro** ($0.18; the palette lock
 keeps them in the kit); the cheap `rd_tile__*` styles are for textures (floors) and small cut-outs (overlays).
 
