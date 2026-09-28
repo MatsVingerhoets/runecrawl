@@ -20,7 +20,7 @@ export const previewView: TeamView = {
     { id: 'sewers-1-0', labyrinth: 'sewers', kind: 'chest', name: 'Chest', x: 0, y: 1, visited: true, chest: { emptied: false }, reward: 'key' },
     { id: 'sewers-1-2', labyrinth: 'sewers', kind: 'task', name: 'Hill giants: 2 Big bones', x: 2, y: 1, visited: false, task: t('Hill giants: 2 Big bones', 'Big bones', 2) },
     { id: 'sewers-2-1', labyrinth: 'sewers', kind: 'task', name: 'Zombies: 10 Fishing bait', x: 1, y: 2, visited: false, task: t('Zombies: 10 Fishing bait', 'Fishing bait', 10) },
-    { id: 'sewers-0-2', labyrinth: 'sewers', kind: 'task', name: 'Skeletons: 5 Bones', x: 2, y: 0, visited: false, task: t('Skeletons: 5 Bones', 'Bones', 5) },
+    { id: 'sewers-0-2', labyrinth: 'sewers', kind: 'task', name: 'Skeletons: 5 Bones', x: 2, y: 0, visited: true, task: t('Skeletons: 5 Bones', 'Bones', 5) },
     // exit cell + boss room known, so /preview also shows the alcove and corridor
     { id: 'sewers-3-6', labyrinth: 'sewers', kind: 'task', name: 'Ghouls: 4 Bones', x: 6, y: 3, visited: true, task: t('Ghouls: 4 Bones', 'Bones', 4) },
     { id: 'sewers-boss', labyrinth: 'sewers', kind: 'boss', name: 'Tombs of Amascut', x: 7, y: 3, visited: false, task: { title: 'Tombs of Amascut: any unique', options: [[{ items: ["Osmumten's fang", 'Lightbearer'], count: 1 }]] } },

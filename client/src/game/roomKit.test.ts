@@ -247,6 +247,14 @@ describe('contentParts', () => {
     expect(contentParts({ kind: 'task', reward: 'key' }, ['content_key_01']).map((p) => p.name)).toEqual(['content_key_01']);
     expect(contentParts({ kind: 'task', reward: 'key' }, [])).toEqual([]);
   });
+  it('draws a task room\'s enemy on the enemy slot, only when its art exists', () => {
+    const [e] = contentParts({ kind: 'task', enemy: 'enemy_skeleton_01' }, ['enemy_skeleton_01']);
+    expect(e).toMatchObject({ name: 'enemy_skeleton_01', w: 40, h: 48, layer: 'content' });
+    expect(e!.x + e!.w / 2).toBe(CONTENT_SLOTS.enemy.cx);
+    expect(e!.y + e!.h).toBe(CONTENT_SLOTS.enemy.cy);
+    expect(contentParts({ kind: 'task', enemy: 'enemy_rat_01' }, ['enemy_skeleton_01'])).toEqual([]); // no art yet → nothing
+    expect(contentParts({ kind: 'chest', enemy: 'enemy_skeleton_01' }, ['enemy_skeleton_01', 'chest_closed']).map((p) => p.name)).toEqual(['chest_closed']); // enemies only in task rooms
+  });
 });
 
 describe('content placement rules (ticket 4)', () => {
@@ -290,7 +298,7 @@ describe('content placement rules (ticket 4)', () => {
   });
   it('every registered content sprite fits its slot and stands on the contact point', () => {
     for (const [name, size] of Object.entries(CONTENT)) {
-      const slot = name.startsWith('content_key') ? CONTENT_SLOTS.reward : CONTENT_SLOTS.primary;
+      const slot = name.startsWith('content_key') ? CONTENT_SLOTS.reward : name.startsWith('enemy_') ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary;
       expect(size.w, name).toBeLessThanOrEqual(slot.maxW);
       expect(size.h, name).toBeLessThanOrEqual(slot.maxH);
       const r = slotRect(slot, size.w, size.h);

@@ -20,6 +20,8 @@ export interface LayoutRoom {
   chest?: { emptied: boolean };
   /** a reward to show in the room's right lane */
   reward?: RewardKind;
+  /** the enemy sprite name of a task room */
+  enemy?: string;
 }
 export interface LayoutEdge {
   from: string;
@@ -102,7 +104,7 @@ export function mazeLayout(
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
         overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames),
-        content: r && state !== 'unknown' ? contentParts({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, reward: r.reward }, available) : [],
+        content: r && state !== 'unknown' ? contentParts({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, reward: r.reward, enemy: r.enemy }, available) : [],
       });
       if (!r) continue;
       for (const [dx, dy, dir] of [[1, 0, 'h'], [0, 1, 'v']] as const) {

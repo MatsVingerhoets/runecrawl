@@ -5,6 +5,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEME
 import { CELL, CONTENT_ART, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } from './roomKit';
 
 import { FOG_DIM, mazeLayout, type MazeCell } from './mazeLayout';
+import { enemyFor, enemySprite } from './enemies';
 
 const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART];
 
@@ -219,7 +220,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     plates.addChild(sub);
 
     // --- the maze: per-cell room data + corridors from the edges the client knows (mazeLayout, tested)
-    const labRooms = view.rooms.filter((r) => r.labyrinth === lab.id && r.kind !== 'boss');
+    const labRooms = view.rooms.filter((r) => r.labyrinth === lab.id && r.kind !== 'boss').map((r) => { const kind = enemyFor(r.task?.title); return kind ? { ...r, enemy: enemySprite(kind) } : r; });
     const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)));
 
     // --- cells: floor + wall bands each, dimmed per fog state

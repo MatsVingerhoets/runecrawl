@@ -34,6 +34,9 @@ Everything below fixes those five axes.
   lighter, undersides one step darker). No side bias, no specular dots, no rim light, no glow,
   no cast shadow on the floor. A sprite may carry at most a **1 authored px contact row** in
   `#48351e` under its base; drop shadows are decided in ticket 4 (default: none).
+- **Characters (enemies, tokens) are drawn front-facing, standing on their contact point** — the
+  top-down-game convention the team tokens already use; a skeleton seen from straight above would be
+  a blob. Objects (chest, entrance, urn, key) stay seen from above. Decided on the skeleton prototype.
 - **Apparent world scale:** the room floor is 64 × 60 authored px (128 × 120 screen). A
   standing human-sized enemy is ~16–20 authored px tall (¼–⅓ of the floor height); a chest is
   ~16 wide; a key ~10–12; giants ~24. Nothing wider or taller than **24 authored px (48 screen,
@@ -64,7 +67,7 @@ gets it as `input_palette`; authored pixels use it literally.
 | sandstone (wall set) | `#352615` `#443118` `#543e23` `#5f4828` `#745c3a` `#896a3e` | 40–110 | carved stone, block edges, the lightest stone tone is `#896a3e` |
 | aged wood | `#4a3220` `#5e4128` `#7a5a38` | 50–90 | chest bodies, handles |
 | dark bronze / worn metal | `#4f4326` `#6b5a30` `#8a7a44` | 62–115 | bands, locks, keys — muted, never gold-yellow |
-| bone / dusty beige | `#8c7a5c` `#a08c68` | 118–138 | skeletons, bone rewards, highlights on pale stone |
+| bone / dusty beige | `#8c7a5c` `#a08c68` | 124–142 | skeletons, bone rewards, highlights on pale stone |
 | worn gold (details only) | `#7a5c28` `#8e6e2c` `#9a7830` `#b8923c` | 95–147 | lock plates, band caps, studs, a key's bow — never a whole object, and the two light tones count toward the 10 % light-pixel cap |
 | faded accent (tiny amounts) | `#5b7d8a` teal, `#a53f2a` red, `#5c6b3a` moss/slime green | ≤ 25 % of the sprite's pixels, saturation ≤ 0.45 after mixing | carvings, slime, zombie/ghoul skin, glowing-eye pixels (max 2 px) |
 
@@ -73,7 +76,9 @@ Prohibited:
 - **pure black or anything with luminance < 20** (`#000000`, `#010103`, `#100502` …) — the old
   chests' outlines. Outline is `#2c1f10`, full stop, unless the owner approves darker for one asset.
 - **luminance > 150** anywhere, and > 120 on more than 10 % of the pixels (no white, no bright
-  highlights, no gold glints). Bone beige is the ceiling.
+  highlights, no gold glints). Bone beige is the ceiling. Exception: a subject *made of* bone
+  (skeleton, bones reward) is beige all over; for those the highlight cap counts pixels above 145
+  (`content-check --bone`, bone beige itself is 124–142) — the 150 ceiling and the mean-luminance range still hold.
 - **saturation > 0.70** in any pixel (kit maximum 0.65); hue outside the warm band (roughly
   20°–50°) except the accent row.
 - more than **12 colours** in a small/medium sprite, **16** in a large enemy (kit pieces use 5–12).

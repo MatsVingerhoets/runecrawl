@@ -13,7 +13,7 @@ const PALETTE = [
 const ACCENT = new Set([26, 27, 28]); // indices of the accent row
 const LUM = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 
-export function check(file, { large = false } = {}) {
+export function check(file, { large = false, bone = false } = {}) {
   const png = PNG.sync.read(fs.readFileSync(file));
   const px = [];
   let semi = 0;
@@ -29,7 +29,7 @@ export function check(file, { large = false } = {}) {
   const mean = lums.reduce((s, l) => s + l, 0) / n;
   const below20 = lums.filter((l) => l < 20).length;
   const above150 = lums.filter((l) => l > 150).length;
-  const above120 = lums.filter((l) => l > 120).length;
+  const above120 = lums.filter((l) => l > (bone ? 145 : 120)).length; // bone-material sprites: only pixels lighter than bone count as highlights
   let maxSat = 0, cold = 0, near = 0, accent = 0;
   const stray = new Map();
   for (const [r, g, b] of px) {
@@ -45,7 +45,7 @@ export function check(file, { large = false } = {}) {
     ['alpha 0/255 only', semi === 0, `${semi} semi-transparent px`],
     ['no pixel below lum 20', below20 === 0, `${below20} px`],
     ['no pixel above lum 150', above150 === 0, `${above150} px`],
-    ['≤ 10 % above lum 120', above120 / n <= 0.1, `${((above120 / n) * 100).toFixed(0)} %`],
+    [`≤ 10 % above lum ${bone ? 145 : 120}`, above120 / n <= 0.1, `${((above120 / n) * 100).toFixed(0)} %`],
     [`≤ ${large ? 16 : 12} colours`, colours.size <= (large ? 16 : 12), `${colours.size}`],
     ['≥ 80 % within 28 of the palette', near / n >= 0.8, `${((near / n) * 100).toFixed(0)} %`],
     ['warm pixels only (R ≥ G ≥ B)', cold === 0, `${cold} cold px`],
@@ -59,11 +59,12 @@ export function check(file, { large = false } = {}) {
 
 const args = process.argv.slice(2);
 const large = args.includes('--large');
+const bone = args.includes('--bone');
 const files = args.filter((a) => !a.startsWith('--'));
 if (files.length === 0) { console.error('usage: node scripts/content-check.mjs <png> [...] [--large]'); process.exit(2); }
 let fail = false;
 for (const f of files) {
-  const r = check(f, { large });
+  const r = check(f, { large, bone });
   console.log(`${r.ok ? 'PASS' : 'FAIL'} ${f} (${r.w}×${r.h}, ${r.n} opaque px)`);
   for (const [name, ok, detail] of r.rules) console.log(`  ${ok ? ' ok ' : 'FAIL'} ${name}: ${detail}`);
   if (r.strays.length) console.log(`  stray colours: ${r.strays.join(' ')}`);

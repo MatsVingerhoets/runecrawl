@@ -334,7 +334,14 @@ export const slotBounds = (slot: ContentSlot): Rect => slotRect(slot, slot.maxW,
 export const CONTENT_SLOT = slotBounds(CONTENT_SLOTS.primary);
 
 export type RoomKindLike = 'start' | 'task' | 'chest' | 'boss';
-export interface RoomContent { kind: RoomKindLike; chestEmptied?: boolean; /** a reward shown in the right lane (content-kit 5; which rooms show one is content-kit-10's call) */ reward?: RewardKind }
+export interface RoomContent {
+  kind: RoomKindLike;
+  chestEmptied?: boolean;
+  /** a reward shown in the right lane (content-kit 5; which rooms show one is content-kit-10's call) */
+  reward?: RewardKind;
+  /** the enemy sprite of a task room (`enemy_<kind>_01`, content-kit 6–7), drawn in the centre lane on the enemy slot */
+  enemy?: string;
+}
 
 /**
  * Content-kit sprites (art/CONTENT-KIT.md) with their screen size, in order of preference per role: the first
@@ -344,6 +351,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_entrance_01: { w: 40, h: 32 },
   content_chest_01: { w: 32, h: 24 },
   content_key_01: { w: 20, h: 14 },
+  enemy_skeleton_01: { w: 40, h: 48 },
   stairs: { w: 32, h: 32 },
   chest_closed: { w: 32, h: 32 },
   chest_open: { w: 32, h: 32 },
@@ -357,12 +365,14 @@ const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'key', 
 };
 export type RewardKind = 'key';
 
-/** The content-layer parts of a room by kind: the entrance, a closed / opened chest; nothing for task and boss rooms yet. Sprites stand on the primary slot's contact point. */
+/** The content-layer parts of a room by kind: the entrance, a closed / opened chest, a task room's enemy, an optional reward. Sprites stand on their slot's contact point. */
 export function contentParts(content: RoomContent, available: readonly string[]): Part[] {
   const parts: Part[] = [];
   const role = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? (content.chestEmptied ? 'chestOpen' : 'chestClosed') : undefined;
   const name = role && CONTENT_BY_ROLE[role].find((n) => available.includes(n));
   if (name) { const { w, h } = CONTENT[name]!; parts.push({ name, ...slotRect(CONTENT_SLOTS.primary, w, h), layer: 'content' }); }
+  const enemySize = content.kind === 'task' && content.enemy && available.includes(content.enemy) ? CONTENT[content.enemy] : undefined;
+  if (content.enemy && enemySize) parts.push({ name: content.enemy, ...slotRect(CONTENT_SLOTS.enemy, enemySize.w, enemySize.h), layer: 'content' });
   const reward = content.reward && CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n));
   if (reward) { const { w, h } = CONTENT[reward]!; parts.push({ name: reward, ...slotRect(CONTENT_SLOTS.reward, w, h), layer: 'content' }); }
   return parts;
