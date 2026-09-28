@@ -13,15 +13,14 @@ import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, load
 const CW = 5 * TILE; // 160 cell width
 const CH = 4 * TILE; // 128 cell height
 // Wall proportions follow the reference board (measured): a thin lit cap, a tall brick face
-// hanging into the room below (~35% of the room), thin lit dividers between rooms side by side,
-// and slanted perspective side faces only along the outer left/right walls.
+// hanging into the room below (~35% of the room), thin lit dividers between rooms side by side.
+// Side walls are only ever seen as their lit top (Zelda convention); the reference's hand-drawn
+// perspective side faces need slanted brick courses that a flat texture cannot fake at this size.
 const CAP = 8; // lit top edge of a back wall, centred on the cell border
 const FACE = 44; // brick face below every back wall
 const DIV = 8; // divider between two rooms side by side
-const OUTER_V = 10; // outer left/right wall column, drawn outside the grid
+const OUTER_V = 12; // outer left/right wall column, drawn outside the grid
 const BOTTOM_CAP = 12; // outer front wall: only its top is visible
-const SIDE_TOP = 36; // perspective side face inside edge rooms: width at the top …
-const SIDE_BOT = 14; // … and at the bottom (the seam runs diagonally)
 const DOOR = 48; // arch opening in a back wall
 const DOOR_V = 56; // gap in a divider
 const RING = 12; // width of the edge-on arch frame around a divider gap
@@ -199,26 +198,11 @@ function column(x: number, y: number, length: number, kind: 'divider' | 'left' |
   return c;
 }
 
-/**
- * Perspective side face of an outer wall, seen inside an edge room (one-point perspective, as on
- * the reference): a vertical corner seam where it meets the back wall's face, then its floor edge
- * runs diagonally from the back corner to the front of the room. `top` is the face width at the
- * back corner, `bot` at the front; `y` is the top of the back face, `h` the room height below it.
- */
-function sideFace(x: number, y: number, h: number, left: boolean, top: number, bot: number, th: Theme, theme: LabyrinthTheme, f = 1): Container {
-  const c = new Container();
-  const d = left ? 1 : -1;
-  const fill = band('wall_bricks', left ? x : x - top, y, top, h, th, theme, 0.56 * f);
-  const mask = new Graphics();
-  const pts = [x, y, x + d * top, y, x + d * top, y + FACE, x + d * bot, y + h, x, y + h];
-  mask.poly(pts).fill({ color: 0xffffff });
-  fill.mask = mask;
-  const edge = new Graphics();
-  // corner seam with the back wall, then the floor edge
-  edge.moveTo(x + d * top, y).lineTo(x + d * top, y + FACE).lineTo(x + d * bot, y + h).stroke({ width: 2, color: 0x000000, alpha: 0.6 });
-  edge.moveTo(x + d * (top - 2), y).lineTo(x + d * (top - 2), y + FACE).lineTo(x + d * (bot - 2), y + h).stroke({ width: 1, color: 0xffffff, alpha: 0.1 });
-  c.addChild(fill, mask, edge);
-  return c;
+/** Soft shadow an outer wall throws onto the floor beside it (inside the room). */
+function edgeShadow(x: number, y: number, h: number, left: boolean): Graphics {
+  const g = new Graphics();
+  [0.28, 0.16, 0.07].forEach((alpha, i) => g.rect(left ? x + i * 4 : x - (i + 1) * 4, y, 4, h).fill({ color: 0x000000, alpha }));
+  return g;
 }
 
 /**
@@ -382,7 +366,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const plates = new Container();
   const floors = new Container();
   const faces = new Container();
-  const sides = new Container(); // perspective side faces, above every back face
+  const sides = new Container(); // shadows of the outer walls, above the back faces
   const walls = new Container();
   const contents = new Container();
   const frames = new Graphics();
@@ -500,14 +484,13 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       const r = byPos.get(`${lab.id}:${x},${y}`);
       return !r ? 0.34 : known(r) ? 1 : 0.55;
     };
-    // perspective side faces inside the edge columns
+    // the outer walls throw a shadow into the edge rooms
     for (let y = 0; y < lab.rows; y++) {
-      const dimAt = (x: number) => dimOf(x, y);
       const oL = cellOrigin(lab, 0, y);
-      sides.addChild(sideFace(oL.x, oL.y + CAP / 2, CH - CAP, true, SIDE_TOP, SIDE_BOT, th, lab.theme, dimAt(0)));
-      if (y === exitRow) continue; // the exit room opens into the corridor instead
+      sides.addChild(edgeShadow(oL.x, oL.y + FLOOR_TOP, CH - FLOOR_TOP - CAP / 2, true));
+      if (y === exitRow) continue;
       const oR = cellOrigin(lab, lab.cols - 1, y);
-      sides.addChild(sideFace(oR.x + CW, oR.y + CAP / 2, CH - CAP, false, SIDE_TOP, SIDE_BOT, th, lab.theme, dimAt(lab.cols - 1)));
+      sides.addChild(edgeShadow(oR.x + CW, oR.y + FLOOR_TOP, CH - FLOOR_TOP - CAP / 2, false));
     }
     const overlays: Container[] = [];
     for (let y = 0; y < lab.rows; y++) {
@@ -581,7 +564,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const aTop = a.y - CAP / 2;
     const aBot = a.y + a.h - CAP / 2 + BOTTOM_CAP;
     walls.addChild(column(a.x + a.w, aTop, aBot - aTop, 'right', th, lab.theme));
-    sides.addChild(sideFace(a.x + a.w, a.y + CAP / 2, a.h - CAP, false, SIDE_TOP + 8, SIDE_BOT + 2, th, lab.theme, alcDim));
+    sides.addChild(edgeShadow(a.x + a.w, a.y + FLOOR_TOP, a.h - FLOOR_TOP - CAP / 2, false));
+    sides.addChild(edgeShadow(a.x, a.y + FLOOR_TOP, a.h - FLOOR_TOP - CAP / 2, true));
     if (exitY !== undefined && gap) {
       walls.addChild(column(a.x, aTop, gap.y1 - aTop, 'left', th, lab.theme));
       walls.addChild(column(a.x, gap.y2, aBot - gap.y2, 'left', th, lab.theme));
