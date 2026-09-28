@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
+import { Application, BitmapText, Container, Graphics, TilingSprite, type Sprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
-import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, loadArt, pick, size, sprite, THEMES, TILE } from './art';
+import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, loadArt, pick, sprite, tex, THEMES, TILE } from './art';
 
 /**
  * Grid renderer at a 32px native tile scale. Each labyrinth sits on a themed background plate
@@ -12,10 +12,20 @@ import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, load
  */
 const CW = 5 * TILE; // 160 cell width
 const CH = 4 * TILE; // 128 cell height
-const WALL = TILE; // wall cap band, centred on cell borders
-const FACE = 24; // wall face hanging below every horizontal cap (3/4 perspective)
-const DOOR = 48; // doorway opening in a horizontal wall
-const DOOR_V = 80; // doorway opening in a vertical wall (the end face of the wall above takes FACE of it)
+// Wall proportions follow the reference board (measured): a thin lit cap, a tall brick face
+// hanging into the room below (~35% of the room), thin lit dividers between rooms side by side,
+// and slanted perspective side faces only along the outer left/right walls.
+const CAP = 8; // lit top edge of a back wall, centred on the cell border
+const FACE = 44; // brick face below every back wall
+const DIV = 8; // divider between two rooms side by side
+const OUTER_V = 10; // outer left/right wall column, drawn outside the grid
+const BOTTOM_CAP = 12; // outer front wall: only its top is visible
+const SIDE_TOP = 36; // perspective side face inside edge rooms: width at the top …
+const SIDE_BOT = 14; // … and at the bottom (the seam runs diagonally)
+const DOOR = 48; // arch opening in a back wall
+const DOOR_V = 56; // gap in a divider
+const RING = 12; // width of the edge-on arch frame around a divider gap
+const CORR_H = 88; // corridor to the boss alcove: cap + face + visible floor
 const PAD = 48; // plate padding around the grid
 const TITLE_H = 48; // title band on top of the plate
 const CORRIDOR = 48; // grid → boss alcove
@@ -23,8 +33,9 @@ const ALCOVE_W = CW;
 const PLATE_GAP = 32;
 const WIN_W = 220;
 const PASSAGE = 0x15100b; // inside of a doorway: dark passage floor, not pure black
-const LABEL_Y = CH - WALL / 2 - 4; // label baseline (just above the bottom wall band)
-const FEET_Y = CH - WALL / 2 - 2 * FONT_SIZE - 6; // where cell art stands (tall sprites overlap the back wall's face)
+const FLOOR_TOP = CAP / 2 + FACE; // first floor row a room shows below its back wall
+const LABEL_Y = CH - CAP / 2 - 6; // label baseline (just above the bottom wall edge)
+const FEET_Y = CH - CAP / 2 - 2 * FONT_SIZE - 8; // where cell art stands (tall sprites overlap the back wall's face)
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -127,75 +138,81 @@ const text = (str: string, font: string, opts: { size?: number; wrap?: number; a
     style: { fontFamily: font, fontSize: opts.size ?? FONT_SIZE, wordWrap: opts.wrap !== undefined, wordWrapWidth: opts.wrap ?? 0, align: opts.align ?? 'center', lineHeight: (opts.size ?? FONT_SIZE) + 2 },
   });
 
-/** A run of wall tiles from (x,y) along one axis; the last tile is cropped so any length works. */
-function wallStrip(x: number, y: number, length: number, horizontal: boolean, tint: number, theme: LabyrinthTheme): Container {
-  const c = new Container();
-  const base = horizontal ? 'wall_h' : 'wall_v';
-  const period = horizontal ? size(base, theme).w : size(base, theme).h; // the texture may be wider than one tile
-  const variants = variantsPresent(CAP_VARIANTS.map((v) => (horizontal ? v : v.replace('wall_h', 'wall_v'))), theme);
-  let pos = 0;
-  while (pos < length) {
-    // walk through the texture in world space so a seamless band stays continuous across segments
-    const world = horizontal ? x + pos : y + pos;
-    const off = ((world % period) + period) % period;
-    const len = Math.min(period - off, length - pos);
-    // one chunk in five gets a cracked cap, chosen from the chunk's world position
-    const hv = hashStr(`cap:${horizontal ? 'h' : 'v'}:${Math.floor(world / period)},${horizontal ? y : x}`);
-    const name = variants.length && hv % 5 === 0 ? variants[(hv >>> 8) % variants.length]! : base;
-    const s = horizontal ? sprite(name, len, TILE, theme, off, 0) : sprite(name, TILE, len, theme, 0, off);
-    if (!isThemed(name, theme)) s.tint = tint; // stand-ins are grey and get the theme colour by tint
-    s.position.set(horizontal ? x + pos : x - WALL / 2, horizontal ? y - WALL / 2 : y + pos);
-    c.addChild(s);
-    pos += len;
+type Theme = (typeof THEMES)[LabyrinthTheme];
+
+/**
+ * A world-aligned tiling band of a wall texture (cap, divider, bricks). `f` scales brightness
+ * (faces are darker than caps). Falls back to a flat theme colour when the tile is not generated.
+ */
+function band(name: string, x: number, y: number, w: number, h: number, th: Theme, theme: LabyrinthTheme, f = 1): Container {
+  if (!hasArt(name, theme)) {
+    const g = new Graphics();
+    g.rect(x, y, w, h).fill({ color: darken(th.wall, f * 0.9) });
+    return g;
   }
+  const t = tex(name, undefined, undefined, theme);
+  const s = new TilingSprite({ texture: t, width: w, height: h });
+  s.tilePosition.set(-(((x % t.width) + t.width) % t.width), -(((y % t.height) + t.height) % t.height));
+  s.tint = darken(isThemed(name, theme) ? 0xffffff : th.wall, f);
+  s.position.set(x, y);
+  return s;
+}
+
+/** Back wall along a horizontal border at y: lit cap + brick face hanging below it + floor shadow. */
+function backWall(x: number, y: number, length: number, th: Theme, theme: LabyrinthTheme, f = 1): { cap: Container; face: Container } {
+  const cap = new Container();
+  cap.addChild(band('wall_h', x, y - CAP / 2, length, CAP, th, theme, f));
+  const capEdge = new Graphics();
+  capEdge.rect(x, y - CAP / 2, length, 1).fill({ color: 0x000000, alpha: 0.5 }); // outline above the cap
+  cap.addChild(capEdge);
+  const face = new Container();
+  face.addChild(band('wall_bricks', x, y + CAP / 2, length, FACE, th, theme, 0.66 * f));
+  const g = new Graphics();
+  g.rect(x, y + CAP / 2, length, 1).fill({ color: 0x000000, alpha: 0.55 }); // seam under the cap
+  [0.12, 0.2, 0.32].forEach((alpha, i) => g.rect(x, y + CAP / 2 + FACE - 3 + i, length, 1).fill({ color: 0x000000, alpha })); // foot
+  [0.3, 0.18, 0.08].forEach((alpha, i) => g.rect(x, y + CAP / 2 + FACE + i * 4, length, 4).fill({ color: 0x000000, alpha })); // floor shadow
+  face.addChild(g);
+  return { cap, face };
+}
+
+/** Outer front wall along y: only the top of the wall is visible, a thicker lit band. */
+function frontWall(x: number, y: number, length: number, th: Theme, theme: LabyrinthTheme): Container {
+  const c = new Container();
+  c.addChild(band('wall_h', x, y - CAP / 2, length, BOTTOM_CAP, th, theme));
+  const g = new Graphics();
+  g.rect(x, y - CAP / 2 + BOTTOM_CAP - 1, length, 1).fill({ color: 0x000000, alpha: 0.6 });
+  c.addChild(g);
+  return c;
+}
+
+/** Vertical lit column: a divider centred on x, or an outer wall column just outside the grid. */
+function column(x: number, y: number, length: number, kind: 'divider' | 'left' | 'right', th: Theme, theme: LabyrinthTheme): Container {
+  if (length <= 0) return new Container();
+  const w = kind === 'divider' ? DIV : OUTER_V;
+  const left = kind === 'divider' ? x - DIV / 2 : kind === 'left' ? x - OUTER_V : x;
+  const c = new Container();
+  c.addChild(band('wall_v', left, y, w, length, th, theme));
+  const g = new Graphics();
+  g.rect(left, y, 1, length).fill({ color: 0x000000, alpha: 0.45 });
+  g.rect(left + w - 1, y, 1, length).fill({ color: 0x000000, alpha: 0.45 });
+  c.addChild(g);
   return c;
 }
 
 /**
- * The face of a horizontal wall: a brick band hanging FACE px below the cap, plus a shadow
- * gradient on the floor beneath it. Uses the generated `wall_face` tile when present.
+ * Perspective side face of an outer wall, seen inside an edge room: a brick trapezoid whose inner
+ * edge runs diagonally (wide at the top, narrow at the bottom), drawn over the back wall's face.
  */
-function wallFace(x: number, y: number, length: number, th: (typeof THEMES)[LabyrinthTheme], theme: LabyrinthTheme): Container {
+function sideFace(x: number, y: number, h: number, left: boolean, top: number, bot: number, th: Theme, theme: LabyrinthTheme, f = 1): Container {
   const c = new Container();
-  const top = y + WALL / 2;
-  if (hasArt('wall_face', theme)) {
-    const period = size('wall_face', theme).w;
-    const variants = variantsPresent(FACE_VARIANTS, theme);
-    let pos = 0;
-    while (pos < length) {
-      const off = (((x + pos) % period) + period) % period;
-      const len = Math.min(period - off, length - pos);
-      // one chunk in four is a worn variant, chosen from the chunk's world position
-      const hv = hashStr(`face:${Math.floor((x + pos) / period)},${y}`);
-      const name = variants.length && hv % 4 === 0 ? variants[(hv >>> 8) % variants.length]! : 'wall_face';
-      const s = sprite(name, len, FACE, theme, off, 0);
-      if (!isThemed(name, theme)) s.tint = th.wall;
-      s.position.set(x + pos, top);
-      c.addChild(s);
-      pos += len;
-    }
-  } else {
-    const g = new Graphics();
-    const base = darken(th.wall, 0.62);
-    g.rect(x, top, length, FACE).fill({ color: base });
-    const mortar = darken(th.wall, 0.38);
-    for (let row = 0; row < 3; row++) {
-      const ry = top + row * 8;
-      g.rect(x, ry + 7, length, 1).fill({ color: mortar });
-      const stagger = row % 2 ? 16 : 0;
-      for (let bx = ((stagger - (((x % 32) + 32) % 32)) % 32) - 32; bx < length; bx += 32) {
-        const jx = x + bx;
-        if (jx > x && jx < x + length) g.rect(jx, ry, 1, 7).fill({ color: mortar });
-      }
-      g.rect(x, ry, length, 1).fill({ color: darken(th.wall, 0.72) });
-    }
-    g.rect(x, top + FACE - 3, length, 3).fill({ color: darken(th.wall, 0.22) });
-    c.addChild(g);
-  }
-  // shadow on the floor below the face
-  const sh = new Graphics();
-  [0.3, 0.18, 0.08].forEach((alpha, i) => sh.rect(x, top + FACE + i * 4, length, 4).fill({ color: 0x000000, alpha }));
-  c.addChild(sh);
+  const fill = band('wall_bricks', left ? x : x - top, y, top, h, th, theme, 0.5 * f);
+  const mask = new Graphics();
+  const pts = left ? [x, y, x + top, y, x + bot, y + h, x, y + h] : [x, y, x - top, y, x - bot, y + h, x, y + h];
+  mask.poly(pts).fill({ color: 0xffffff });
+  fill.mask = mask;
+  const edge = new Graphics();
+  edge.moveTo(left ? x + top : x - top, y).lineTo(left ? x + bot : x - bot, y + h).stroke({ width: 2, color: 0x000000, alpha: 0.6 });
+  c.addChild(fill, mask, edge);
   return c;
 }
 
@@ -233,7 +250,7 @@ function decorate(cell: Container, roomId: string, theme: LabyrinthTheme) {
   };
   const left = (h >>> 4) & 1; // `>>>`: the hash fills 32 bits, a signed shift would go negative
   place(floorPool[(h >>> 5) % floorPool.length]!, left ? 40 : CW - 40, FEET_Y - 2);
-  if (n >= 2) place(DECOR_WALL[(h >>> 9) % DECOR_WALL.length]!, left ? CW - 40 : 40, WALL / 2 + FACE - 4);
+  if (n >= 2) place(DECOR_WALL[(h >>> 9) % DECOR_WALL.length]!, left ? CW - 40 : 40, FLOOR_TOP - 4);
   if (n >= 3) place(floorPool[(h >>> 13) % floorPool.length]!, left ? CW - 40 : 40, FEET_Y - 2);
 }
 
@@ -244,16 +261,12 @@ function dropShadow(rx = 14, ry = 5): Graphics {
   return g;
 }
 
-/** Floor tiles covering a rect (tile-aligned to the rect origin). */
 /**
- * Room variation. Every room is the same seamless floor and the same wall bands, so a few tiles
- * per room are swapped for "worn" variants (cracked slab, rubble, drain; cracked or holed bricks;
- * a cracked cap) chosen from a hash of the room / world position — stable across renders, and
+ * Floor tiles covering a rect (tile-aligned to the rect origin). Room variation: a few tiles per
+ * room are swapped for "worn" variants chosen from a hash of the room id — stable across renders,
  * silently absent while the variant tiles are not generated (see art/PROMPTS.md batch 5).
  */
 const FLOOR_VARIANTS = ['floor_crack', 'floor_rubble', 'floor_drain'];
-const FACE_VARIANTS = ['wall_face_crack', 'wall_face_hole'];
-const CAP_VARIANTS = ['wall_h_crack'];
 const variantsPresent = (names: string[], theme: LabyrinthTheme, quads = false): string[] =>
   names.flatMap((n) => (quads ? [1, 2, 3, 4].map((q) => `${n}_${q}`) : [n])).filter((n) => hasArt(n, theme));
 
@@ -292,46 +305,35 @@ function floorFill(r: Rect, seed: string, tint: number, theme: LabyrinthTheme, d
 }
 
 /**
- * Doorway. Horizontal wall: a dark arch cut through cap and face (the generated `arch_h` tile
- * when present). Vertical wall: the wall above the gap ends with a small face, then the opening.
+ * Doorway in a back wall at (cx, cy): an arched opening cut through cap and face, framed by a
+ * light stone ring whose legs run down the face to the floor (as on the reference board).
  */
-function arch(cx: number, cy: number, horizontal: boolean, th: (typeof THEMES)[LabyrinthTheme], theme: LabyrinthTheme): Container {
-  const c = new Container();
-  if (horizontal) {
-    if (hasArt('arch_h', theme)) {
-      const s = sprite('arch_h', undefined, undefined, theme);
-      s.anchor.set(0.5, 0);
-      s.position.set(cx, cy - WALL / 2);
-      c.addChild(s);
-      return c;
-    }
-    const g = new Graphics();
-    const top = cy - WALL / 2;
-    g.roundRect(cx - DOOR / 2, top, DOOR, WALL + FACE, 14).fill({ color: PASSAGE });
-    g.rect(cx - DOOR / 2, top + WALL, DOOR, FACE).fill({ color: PASSAGE });
-    g.roundRect(cx - DOOR / 2 + 1, top + 1, DOOR - 2, WALL + FACE - 2, 13).stroke({ width: 2, color: darken(th.wall, 0.45) });
-    c.addChild(g);
-  } else {
-    const g = new Graphics();
-    const top = cy - DOOR_V / 2;
-    // end face of the wall segment above the gap
-    if (hasArt('wall_face', theme)) {
-      const f = sprite('wall_face', WALL, FACE, theme, 0, 0);
-      if (!isThemed('wall_face', theme)) f.tint = th.wall;
-      f.position.set(cx - WALL / 2, top);
-      c.addChild(f);
-    } else {
-      g.rect(cx - WALL / 2, top, WALL, FACE).fill({ color: darken(th.wall, 0.62) });
-      g.rect(cx - WALL / 2, top + 7, WALL, 1).fill({ color: darken(th.wall, 0.38) });
-      g.rect(cx - WALL / 2, top + 15, WALL, 1).fill({ color: darken(th.wall, 0.38) });
-      g.rect(cx - WALL / 2, top + FACE - 3, WALL, 3).fill({ color: darken(th.wall, 0.22) });
-    }
-    // the opening
-    g.rect(cx - WALL / 2, top + FACE, WALL, DOOR_V - FACE).fill({ color: PASSAGE });
-    g.rect(cx - WALL / 2 + 1, top + FACE + 1, WALL - 2, DOOR_V - FACE - 2).stroke({ width: 2, color: darken(th.wall, 0.45) });
-    c.addChild(g);
-  }
-  return c;
+function archH(cx: number, cy: number, th: Theme): Graphics {
+  const g = new Graphics();
+  const r = DOOR / 2;
+  const top = cy - CAP / 2 + 2;
+  const bottom = cy + CAP / 2 + FACE;
+  const path = (inset: number, close: boolean) => {
+    g.moveTo(cx - r + inset, bottom).lineTo(cx - r + inset, top + r).arc(cx, top + r, r - inset, Math.PI, 0).lineTo(cx + r - inset, bottom);
+    if (close) g.closePath();
+  };
+  path(0, false);
+  g.stroke({ width: 10, color: 0x000000, alpha: 0.75 });
+  path(0, false);
+  g.stroke({ width: 6, color: th.wall });
+  path(3, true);
+  g.fill({ color: PASSAGE });
+  path(3, false);
+  g.stroke({ width: 1, color: darken(th.wall, 0.5) });
+  return g;
+}
+
+/** Doorway in a divider at (cx, cy): the arch seen edge-on, a rounded stone ring with a dark slit. */
+function archV(cx: number, cy: number, gap: number, th: Theme): Graphics {
+  const g = new Graphics();
+  g.roundRect(cx - RING / 2, cy - gap / 2, RING, gap, RING / 2).fill({ color: th.wall }).stroke({ width: 2, color: 0x000000, alpha: 0.7 });
+  g.roundRect(cx - 2, cy - gap / 2 + 4, 4, gap - 8, 2).fill({ color: PASSAGE });
+  return g;
 }
 
 /** Code-drawn gravestone: what a completed task cell shows instead of its boss. */
@@ -427,7 +429,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         const cell = new Container();
         cell.position.set(o.x, o.y);
-        cell.hitArea = { contains: (px, py) => px >= WALL / 2 && py >= WALL / 2 && px <= CW - WALL / 2 && py <= CH - WALL / 2 };
+        cell.hitArea = { contains: (px, py) => px >= DIV / 2 && py >= FLOOR_TOP && px <= CW - DIV / 2 && py <= CH - CAP / 2 };
         if (PROPS && state === 'visited') decorate(cell, r.id, lab.theme);
         // art zone
         if (state === 'known') {
@@ -456,7 +458,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           cell.addChild(g);
         }
         // label band
-        const label = text(r.name, FONT.label, { wrap: CW - WALL - 8 });
+        const label = text(r.name, FONT.label, { wrap: CW - 16 });
         label.anchor.set(0.5, 1);
         label.position.set(CW / 2, LABEL_Y);
         cell.addChild(label);
@@ -465,19 +467,38 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
     }
 
-    // --- walls: outer boundary + known cells' sides
+    // --- walls. Outer boundary always: back wall on top, front wall at the bottom, lit columns
+    // left/right (the right one opens onto the boss corridor); interior walls only for known cells.
     const w = lab.cols * CW;
     const h = lab.rows * CH;
-    const wallTint = th.wall;
-    const band = (x: number, y: number, length: number, horizontal: boolean) => {
+    const a = lab.alcove;
+    const exitY = exitRow !== undefined ? lab.oy + exitRow * CH + CH / 2 : undefined; // corridor centre line
+    const gap = exitY !== undefined ? { y1: exitY - CORR_H / 2 - CAP / 2, y2: exitY + CORR_H / 2 - CAP / 2 + BOTTOM_CAP } : undefined;
+    const back = (x: number, y: number, length: number, f = 1) => {
       if (length <= 0) return;
-      walls.addChild(wallStrip(x, y, length, horizontal, wallTint, lab.theme));
-      if (horizontal) faces.addChild(wallFace(x, y, length, th, lab.theme));
+      const bw = backWall(x, y, length, th, lab.theme, f);
+      walls.addChild(bw.cap);
+      faces.addChild(bw.face);
     };
-    band(lab.ox, lab.oy, w, true);
-    band(lab.ox, lab.oy + h, w, true);
-    band(lab.ox, lab.oy, h, false);
-    band(lab.ox + w, lab.oy, h, false);
+    back(lab.ox, lab.oy, w);
+    walls.addChild(frontWall(lab.ox, lab.oy + h, w, th, lab.theme));
+    walls.addChild(column(lab.ox, lab.oy, h, 'left', th, lab.theme));
+    if (gap) {
+      walls.addChild(column(lab.ox + w, lab.oy, gap.y1 - lab.oy, 'right', th, lab.theme));
+      walls.addChild(column(lab.ox + w, gap.y2, lab.oy + h - gap.y2, 'right', th, lab.theme));
+    } else walls.addChild(column(lab.ox + w, lab.oy, h, 'right', th, lab.theme));
+    // perspective side faces inside the edge columns
+    for (let y = 0; y < lab.rows; y++) {
+      const dimAt = (x: number) => {
+        const r = byPos.get(`${lab.id}:${x},${y}`);
+        return !r ? 0.34 : known(r) ? 1 : 0.55;
+      };
+      const oL = cellOrigin(lab, 0, y);
+      faces.addChild(sideFace(oL.x, oL.y + CAP / 2, CH - CAP, true, SIDE_TOP, SIDE_BOT, th, lab.theme, dimAt(0)));
+      if (y === exitRow) continue; // the exit room opens into the corridor instead
+      const oR = cellOrigin(lab, lab.cols - 1, y);
+      faces.addChild(sideFace(oR.x + CW, oR.y + CAP / 2, CH - CAP, false, SIDE_TOP, SIDE_BOT, th, lab.theme, dimAt(lab.cols - 1)));
+    }
     const overlays: Container[] = [];
     for (let y = 0; y < lab.rows; y++) {
       for (let x = 0; x < lab.cols; x++) {
@@ -500,65 +521,69 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           const isBossExit = dx === 1 && nx === lab.cols && !!bossRoom && !!edgeBetween(r.id, bossRoom.id);
           const horizontal = y1 === y2;
           if (!edge && !isBossExit) {
-            if (inside) band(x1, y1, horizontal ? x2 - x1 : y2 - y1, horizontal);
+            if (!inside) continue; // the outer boundary is drawn above
+            if (horizontal) back(x1, y1, x2 - x1);
+            else walls.addChild(column(x1, y1, y2 - y1, 'divider', th, lab.theme));
             continue;
           }
           const mx = (x1 + x2) / 2;
           const my = (y1 + y2) / 2;
-          if (horizontal) {
-            band(x1, y1, mx - DOOR / 2 - x1, true);
-            band(mx + DOOR / 2, y1, x2 - mx - DOOR / 2, true);
-          } else {
-            band(x1, y1, my - DOOR_V / 2 - y1, false);
-            band(x1, my + DOOR_V / 2, y2 - my - DOOR_V / 2, false);
-          }
-          overlays.push(arch(mx, my, horizontal, th, lab.theme));
           if (isBossExit) {
-            // corridor to the alcove: floor + wall strips above and below
-            const corridor = floorFill({ x: x1, y: my - DOOR / 2, w: lab.alcove.x - x1, h: DOOR }, `${lab.id}:corridor`, th.floor, lab.theme);
-            floors.addChild(corridor);
-            band(x1 + WALL / 2, my - DOOR / 2 - WALL / 2, lab.alcove.x - x1 - WALL / 2, true);
-            band(x1 + WALL / 2, my + DOOR / 2 + WALL / 2, lab.alcove.x - x1 - WALL / 2, true);
+            // structure (corridor, gap, ring) is drawn with the alcove; only door/one-way marks here
+          } else if (horizontal) {
+            back(x1, y1, mx - DOOR / 2 - x1);
+            back(mx + DOOR / 2, y1, x2 - mx - DOOR / 2);
+            overlays.push(archH(mx, my, th));
+          } else {
+            walls.addChild(column(x1, y1, my - DOOR_V / 2 - y1, 'divider', th, lab.theme));
+            walls.addChild(column(x1, my + DOOR_V / 2, y2 - my - DOOR_V / 2, 'divider', th, lab.theme));
+            overlays.push(archV(mx, my, DOOR_V, th));
           }
           if (edge?.door) {
             const d = sprite(edge.door.open ? 'door_open' : 'door_closed');
             d.anchor.set(0.5, 1);
-            // a door stands in the arch: at the bottom of the face for horizontal walls
-            d.position.set(mx, horizontal ? my + WALL / 2 + FACE - 2 : my + DOOR_V / 2 - 4);
+            // a door stands in the arch: at the foot of the face for back walls
+            d.position.set(mx, horizontal ? my + CAP / 2 + FACE - 2 : my + DOOR_V / 2 - 4);
             overlays.push(d);
             const l = text(edge.door.open ? 'open' : `${edge.door.key.replace('key:', '')} key`, edge.door.open ? FONT.dim : FONT.plain);
             l.anchor.set(0.5, 0);
-            l.position.set(mx, horizontal ? my + WALL / 2 + FACE + 2 : my + DOOR_V / 2 + 2);
+            l.position.set(mx, horizontal ? my + CAP / 2 + FACE + 2 : my + DOOR_V / 2 + 2);
             overlays.push(l);
           }
           if (edge?.oneWay) {
-            const a = new Graphics();
-            a.moveTo(-9, -8).lineTo(9, 0).lineTo(-9, 8).closePath().fill({ color: 0xffff00 }).stroke({ width: 2, color: 0x000000 });
-            a.position.set(mx, my);
-            a.rotation = Math.atan2(dy, dx) + (edge.from === r.id ? 0 : Math.PI);
-            overlays.push(a);
+            const ar = new Graphics();
+            ar.moveTo(-9, -8).lineTo(9, 0).lineTo(-9, 8).closePath().fill({ color: 0xffff00 }).stroke({ width: 2, color: 0x000000 });
+            ar.position.set(mx, my);
+            ar.rotation = Math.atan2(dy, dx) + (edge.from === r.id ? 0 : Math.PI);
+            overlays.push(ar);
           }
         }
       }
     }
     for (const ov of overlays) contents.addChild(ov);
 
-    // --- boss alcove (structure always visible; content once the boss room is known)
-    const a = lab.alcove;
-    floors.addChild(floorFill(a, `${lab.id}:alcove`, bossRoom ? th.alcove : th.fog, lab.theme, bossRoom ? 0.7 : 0.34));
-    band(a.x, a.y, a.w, true);
-    band(a.x, a.y + a.h, a.w, true);
-    band(a.x + a.w, a.y, a.h, false);
-    if (exitRow !== undefined) {
-      const my = lab.oy + exitRow * CH + CH / 2;
-      band(a.x, a.y, my - DOOR_V / 2 - a.y, false);
-      band(a.x, my + DOOR_V / 2, a.y + a.h - my - DOOR_V / 2, false);
-    } else band(a.x, a.y, a.h, false);
+    // --- boss alcove + corridor (structure always visible; content once the boss room is known)
+    const alcDim = bossRoom ? 0.7 : 0.34;
+    floors.addChild(floorFill(a, `${lab.id}:alcove`, bossRoom ? th.alcove : th.fog, lab.theme, alcDim));
+    back(a.x, a.y, a.w);
+    walls.addChild(frontWall(a.x, a.y + a.h, a.w, th, lab.theme));
+    walls.addChild(column(a.x + a.w, a.y, a.h, 'right', th, lab.theme));
+    faces.addChild(sideFace(a.x + a.w, a.y + CAP / 2, a.h - CAP, false, SIDE_TOP + 12, SIDE_BOT + 10, th, lab.theme, alcDim));
+    if (exitY !== undefined && gap) {
+      walls.addChild(column(a.x, a.y, gap.y1 - a.y, 'left', th, lab.theme));
+      walls.addChild(column(a.x, gap.y2, a.y + a.h - gap.y2, 'left', th, lab.theme));
+      const cx1 = lab.ox + w + OUTER_V;
+      const cx2 = a.x - OUTER_V;
+      floors.addChild(floorFill({ x: lab.ox + w, y: exitY - CORR_H / 2, w: a.x - lab.ox - w, h: CORR_H }, `${lab.id}:corridor`, th.floor, lab.theme, alcDim));
+      back(cx1, exitY - CORR_H / 2, cx2 - cx1, alcDim);
+      walls.addChild(frontWall(cx1, exitY + CORR_H / 2, cx2 - cx1, th, lab.theme));
+      contents.addChild(archV(lab.ox + w + OUTER_V / 2, exitY + (BOTTOM_CAP - CAP) / 2, CORR_H - CAP + BOTTOM_CAP, th));
+    } else walls.addChild(column(a.x, a.y, a.h, 'left', th, lab.theme));
     const alc = new Container();
     alc.position.set(a.x, a.y);
     const bossTitle = text('! BOSS !', FONT.title, { size: FONT_SIZE * 2 });
     bossTitle.anchor.set(0.5, 0);
-    bossTitle.position.set(a.w / 2, WALL);
+    bossTitle.position.set(a.w / 2, FLOOR_TOP + 6);
     alc.addChild(bossTitle);
     if (bossRoom) {
       anchors.set(bossRoom.id, a);
@@ -574,22 +599,22 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         q.position.set(a.w / 2, feet);
         alc.addChild(q);
       }
-      const name = text(bossRoom.name, FONT.label, { wrap: a.w - WALL - 8 });
+      const name = text(bossRoom.name, FONT.label, { wrap: a.w - 16 });
       name.anchor.set(0.5, 0);
       name.position.set(a.w / 2, feet + 12);
       alc.addChild(name);
       if (bossRoom.task) {
-        const task = text(bossRoom.task.title, FONT.plain, { wrap: a.w - WALL - 8 });
+        const task = text(bossRoom.task.title, FONT.plain, { wrap: a.w - 16 });
         task.anchor.set(0.5, 0);
         task.position.set(a.w / 2, feet + 12 + name.height + 8);
         alc.addChild(task);
       }
-      alc.hitArea = { contains: (px, py) => px >= WALL / 2 && py >= WALL / 2 && px <= a.w - WALL / 2 && py <= a.h - WALL / 2 };
+      alc.hitArea = { contains: (px, py) => px >= 0 && py >= FLOOR_TOP && px <= a.w && py <= a.h - CAP / 2 };
       makeInteractive(alc, bossRoom);
     }
     const next = text(li + 1 < labs.length ? 'then on to the\nnext labyrinth >' : 'then claim\nthe prize >', FONT.dim);
     next.anchor.set(0.5, 1);
-    next.position.set(a.w / 2, a.h - WALL);
+    next.position.set(a.w / 2, a.h - CAP - 6);
     alc.addChild(next);
     contents.addChild(alc);
 
@@ -622,7 +647,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const isCurrent = r.id === cur;
     if (!isCurrent && !move) continue;
     const color = isCurrent ? 0xffb000 : move && !move.blocked ? 0x8fd18f : move?.blocked === 'locked' ? 0xc0392b : 0x5a4632;
-    frames.roundRect(a.x + WALL / 2 + 4, a.y + WALL / 2 + 4, a.w - WALL - 8, a.h - WALL - 8, 4).stroke({ width: isCurrent ? 4 : 3, color });
+    frames.roundRect(a.x + DIV / 2 + 3, a.y + FLOOR_TOP + 2, a.w - DIV - 6, a.h - FLOOR_TOP - CAP / 2 - 4, 4).stroke({ width: isCurrent ? 4 : 3, color });
   }
 
   // --- tokens (only in rooms we know)
@@ -651,7 +676,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       const plateBg = new Graphics();
       plateBg.roundRect(-name.width / 2 - 5, -3, name.width + 10, name.height + 6, 3).fill({ color, alpha: 0.9 }).stroke({ width: 2, color: 0x000000 });
       const plateC = new Container();
-      plateC.position.set(a.x + a.w / 2 + off, a.y + WALL / 2 + 4);
+      plateC.position.set(a.x + a.w / 2 + off, a.y + FLOOR_TOP - 26);
       plateC.addChild(plateBg, name);
       tokens.addChild(plateC);
     });

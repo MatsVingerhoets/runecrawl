@@ -46,10 +46,9 @@ Never write "pixel art" in a prompt: the style handles rendering. Describe the s
 | `floor.png` ✅ | 64×64 | `rd_tile__single_tile` | — | **done (seed 7, take 1):** dungeon floor of large flat irregular flagstones, polygonal paving slabs with thin dark gaps between them, dusty worn grey stone, a small crack and a pebble, seen from directly above, even lighting — came out as fine cobble; "flagstone" prompts tend to produce brick courses |
 | `floor_b.png` (optional) | 64×64 | `rd_tile__single_tile` | — | same with a different seed: a drain grate in one corner, a bone fragment, slightly more cracks |
 | `wall_h.png` ✅ | 32×16 → ×2 | `rd_tile__single_tile` | — | **done (seed 11, take 2):** smooth flat top surface of a thick stone wall seen from directly above, light grey worn stone with faint scratches, almost plain — the CAP; vertical columns are this rotated |
-| `wall_bricks.png` ✅ | 32×16 → ×2 | `rd_tile__single_tile` | — | **done (seed 11, take 1):** top surface of a thick dungeon wall, a horizontal band of large grey stone blocks with dark mortar joints, three blocks across — the script derives `wall_face` from it (darkened, shadow at the foot) |
+| `wall_bricks.png` ✅ | 32×16 → ×2 | `rd_tile__single_tile` | — | **done (seed 11, take 1):** top surface of a thick dungeon wall, a horizontal band of large grey stone blocks with dark mortar joints, three blocks across — the renderer tiles it as the 44px brick face (darkened in code, shadow at the foot) and as the perspective side faces |
 | `wall_v.png` (optional) | 32×64 | `rd_tile__single_tile` | — | the same wall running top to bottom (skip it: the script rotates wall_h if missing) |
-| `arch_h.png` | 48×32 | `rd_tile__tile_object` | cut-out | stone archway doorway in a thick wall seen from above, dark opening in the middle, keystone at the top, grey bricks framing it |
-| `arch_v.png` (optional) | 32×48 | `rd_tile__tile_object` | cut-out | the same archway rotated for a wall running top to bottom (skip it: the script rotates arch_h) |
+| ~~`arch_h.png`~~ | — | — | — | **not needed**: doorways are code-drawn stone rings on the face (reference look), 2026-09-28 |
 
 ## Batch 2 — doors, chests, start, gravestone (shared colour props, cut-out)
 
@@ -113,22 +112,16 @@ before the per-task boss art exists.
 | `decor_blood.png` | a dark dried blood stain on stone (ToB only) |
 | `decor_candles.png` | three melted candles on the floor with small flames |
 
-## Batch 5 — worn variants for room variation (recoloured per theme, seed as the base tile)
+## Batch 5 — floor variants for room variation (step 2 of the room rework, needs the owner's OK)
 
-Same style/size as the base structural tiles: `rd_tile__single_tile`, authored at half size
-(`scale: 2`). The renderer swaps a few tiles per room for these (see `PixiBoard.tsx`:
-`FLOOR_VARIANTS`, `FACE_VARIANTS`, `CAP_VARIANTS`). **The files currently in `art/gen/` are
-code-scribbled placeholders made from the base tiles (scripted crack/hole/rubble pixels) — overwrite
-them with real generations.** ≈ $0.025 each → ~$0.15 for the set, ~$0.30 with one retake each.
-
-| file | size | seed | prompt (after the house style) |
-|---|---|---|---|
-| `floor_crack.png` | 32×32 → ×2 | 7 | the same dungeon floor of worn flagstones with a long jagged crack running across it and a few chipped edges, seen from directly above |
-| `floor_rubble.png` | 32×32 → ×2 | 7 | the same dungeon floor with scattered small stone chips and pebbles and one broken slab |
-| `floor_drain.png` | 32×32 → ×2 | 7 | the same dungeon floor with a round iron drain grate set into the centre |
-| `wall_bricks_crack.png` | 32×16 → ×2 | 11 | the same band of large grey stone blocks with dark mortar, one block split by a jagged crack |
-| `wall_bricks_hole.png` | 32×16 → ×2 | 11 | the same band of stone blocks with one block missing, a dark hole in its place |
-| `wall_h_crack.png` | 32×16 → ×2 | 11 | the same smooth flat stone wall top with a thin crack running across it |
+Research (2026-09-28): the reference board never varies its walls; rooms differ by floor patch,
+scatter, tint and the illustration. So variants are floor-only. Use `rd_tile__tile_variation`
+with `art/gen/floor.png` (32×32 half-size) as `input_image` — it returns up to 16 variations of the
+real base tile, so they blend. ≈ $0.10 per 4 variations. Candidates: "add a long crack and chipped
+edges", "add scattered pebbles and a broken slab", "add a round iron drain grate". Save the keepers
+as `floor_crack.png`, `floor_rubble.png`, `floor_drain.png` (optional manifest entries, split into
+quadrants like `floor`). Floor patch overlays (lighter worn patch, `rd_tile__tile_object` 64×48
+cut-outs, ≈ $0.11 per 4) are the other half of that step.
 
 ## Later batches (other tickets)
 

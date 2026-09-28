@@ -1,5 +1,5 @@
 {
-  "$comment": "Tile vocabulary of the board (see art/PROMPTS.md). Generated PNGs go in art/gen/<file> (or art/gen/<theme>/<file> for a hand-made theme variant); `npm run art:build` validates, downsamples upscaled exports, recolours themed entries per theme and packs client/public/tiles/runecrawl-32.{png,json}. Entry options: themed (recolour per theme), ramp:'floor' (use the theme's darker floorRamp), split/as (cut a texture into named tiles), scale (file is authored at w/scale \u00d7 h/scale and upscaled nearest, for chunkier pixels), fallbackRotate, optional.",
+  "$comment": "Tile vocabulary of the board (see art/PROMPTS.md). Generated PNGs go in art/gen/<file> (or art/gen/<theme>/<file> for a hand-made theme variant); `npm run art:build` validates, downsamples upscaled exports, recolours themed entries per theme and packs client/public/tiles/runecrawl-32.{png,json}. Entry options: themed (recolour per theme), ramp:'floor' (use the theme's darker floorRamp), split/as (cut a texture into named tiles), scale (file is authored at w/scale \u00d7 h/scale and upscaled nearest, for chunkier pixels), fallbackRotate (derive a missing tile by rotating another), optional. Walls are built in code from wall_h (lit cap / dividers) and wall_bricks (faces); no arch or face tiles are needed.",
   "tile": 32,
   "themes": {
     "toa": {
@@ -119,18 +119,6 @@
       "fallbackRotate": "wall_h"
     },
     {
-      "name": "wall_face",
-      "file": "wall_face.png",
-      "w": 64,
-      "h": 32,
-      "themed": true,
-      "tile": "x",
-      "optional": true,
-      "fallbackFrom": "wall_bricks",
-      "darken": 0.86,
-      "shadowRows": 5
-    },
-    {
       "name": "floor_crack",
       "file": "floor_crack.png",
       "w": 64,
@@ -183,85 +171,6 @@
       "ramp": "floor",
       "scale": 2,
       "optional": true
-    },
-    {
-      "name": "wall_h_crack",
-      "file": "wall_h_crack.png",
-      "w": 64,
-      "h": 32,
-      "themed": true,
-      "tile": "x",
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "wall_v_crack",
-      "file": "wall_v_crack.png",
-      "w": 32,
-      "h": 64,
-      "themed": true,
-      "tile": "y",
-      "optional": true,
-      "fallbackRotate": "wall_h_crack"
-    },
-    {
-      "name": "wall_bricks_crack",
-      "file": "wall_bricks_crack.png",
-      "w": 64,
-      "h": 32,
-      "themed": true,
-      "tile": "x",
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "wall_face_crack",
-      "file": "wall_face_crack.png",
-      "w": 64,
-      "h": 32,
-      "themed": true,
-      "tile": "x",
-      "optional": true,
-      "fallbackFrom": "wall_bricks_crack",
-      "darken": 0.86,
-      "shadowRows": 5
-    },
-    {
-      "name": "wall_bricks_hole",
-      "file": "wall_bricks_hole.png",
-      "w": 64,
-      "h": 32,
-      "themed": true,
-      "tile": "x",
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "wall_face_hole",
-      "file": "wall_face_hole.png",
-      "w": 64,
-      "h": 32,
-      "themed": true,
-      "tile": "x",
-      "optional": true,
-      "fallbackFrom": "wall_bricks_hole",
-      "darken": 0.86,
-      "shadowRows": 5
-    },
-    {
-      "name": "arch_h",
-      "file": "arch_h.png",
-      "w": 48,
-      "h": 32,
-      "themed": true
-    },
-    {
-      "name": "arch_v",
-      "file": "arch_v.png",
-      "w": 32,
-      "h": 48,
-      "themed": true,
-      "fallbackRotate": "arch_h"
     },
     {
       "name": "door_closed",
