@@ -200,6 +200,15 @@
       "$comment": "Corridor kit ticket 1: horizontal connector in the 48px gap between two rooms, 24×40 authored (9 wall + 22 floor + 9 wall), derived from the wall masonry and the floor; drawn at (CELL, 44) from the west room's origin."
     },
     {
+      "name": "corridor_vertical_01",
+      "file": "corridor_vertical_01.png",
+      "w": 80,
+      "h": 48,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Corridor kit ticket 2: vertical connector (the horizontal piece rotated), 40×24 authored; drawn at (40, CELL) from the north room's origin."
+    },
+    {
       "name": "floor",
       "file": "floor.png",
       "w": 64,

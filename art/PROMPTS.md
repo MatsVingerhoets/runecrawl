@@ -310,6 +310,12 @@ corridor floor (44 px) sits exactly between the door pieces' jambs and the walls
 masonry. Generated corridor masonry (RD Pro, $0.18) stays an option if the owner wants corridors to read
 differently from rooms.
 
+### Corridor kit 2 — `corridor_vertical_01.png` ✅ (40×24 authored → 80×48), free
+
+The horizontal corridor rotated 90° clockwise: the wall bands become the left/right bands with their base
+lines facing the floor and the blocks stacked like the side walls. Drawn at (40, 160) from the north room.
+Two-rooms-per-axis preview: `/art/kit-corridors-x3.png`.
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid
