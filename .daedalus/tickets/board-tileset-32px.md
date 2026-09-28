@@ -13,7 +13,7 @@ Acceptance criteria:
 - [ ] Structural set: floor ✅ + wall ✅ (2026-09-27, generated via MCP, ~$0.20 spent incl. candidates), doorway arch dropped (code-drawn rings, 2026-09-28); still open: door closed/open, chest closed/open/mimic, stairs, gravestone, win chest
 - [x] Decor set (hidden behind `PROPS = false` since 2026-09-28 while the rooms are judged) (batch 4 in art/PROMPTS.md): 14 cut-outs placed 1–3 per room from a fixed seed (puddle + crack rejected), theme-specific extras; rooms no longer look identical before boss art exists — 2026-09-28: fixed the negative-index bug that showed grey squares in half the rooms
 - [x] Wall geometry matches the reference proportions (2026-09-28): 8px lit cap, 44px brick face, 8px dividers, outer columns with slanted side faces, ring arches, 12px front wall
-- [ ] Room variation (batch 5, floor only): worn floor variants via tile_variation + floor patch overlays; per-room swaps + brightness step visible in all three themes
+- [x] Room variation (batch 5, floor only, 2026-09-28): code-drawn worn patch per room, 3 floor variations via tile_variation swapped 0–2 tiles per room, 3 overlay cut-outs in one room in four, wall props (torch/banner/chains) back on the face; checked in all three themes
 - [ ] Marker set: keys ×3, one-way arrow, trapdoor, portal, agility shortcut, random-event ×3, "???" tile, item icons (shield, dash, skip, clairvoyance, steal)
 - [x] ToA / CoX / ToB palette variants produced by `scripts/build-atlas.mjs` from the base set; upscaled exports are reversed and smoothed ones flagged (tests)
 - [x] Packed into `client/public/tiles/runecrawl-32.{png,json}` (Pixi spritesheet); renderer references tiles by name only, themed variant first

@@ -173,6 +173,27 @@
       "optional": true
     },
     {
+      "name": "overlay_puddle",
+      "file": "overlay_puddle.png",
+      "w": 64,
+      "h": 48,
+      "optional": true
+    },
+    {
+      "name": "overlay_pebbles",
+      "file": "overlay_pebbles.png",
+      "w": 64,
+      "h": 48,
+      "optional": true
+    },
+    {
+      "name": "overlay_rune",
+      "file": "overlay_rune.png",
+      "w": 64,
+      "h": 48,
+      "optional": true
+    },
+    {
       "name": "door_closed",
       "file": "door_closed.png",
       "w": 32,

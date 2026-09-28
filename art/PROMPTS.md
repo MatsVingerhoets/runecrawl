@@ -112,16 +112,20 @@ before the per-task boss art exists.
 | `decor_blood.png` | a dark dried blood stain on stone (ToB only) |
 | `decor_candles.png` | three melted candles on the floor with small flames |
 
-## Batch 5 — floor variants for room variation (step 2 of the room rework, needs the owner's OK)
+## Batch 5 — room variation, floors only ✅ (2026-09-28, $0.21)
 
-Research (2026-09-28): the reference board never varies its walls; rooms differ by floor patch,
-scatter, tint and the illustration. So variants are floor-only. Use `rd_tile__tile_variation`
-with `art/gen/floor.png` (32×32 half-size) as `input_image` — it returns up to 16 variations of the
-real base tile, so they blend. ≈ $0.10 per 4 variations. Candidates: "add a long crack and chipped
-edges", "add scattered pebbles and a broken slab", "add a round iron drain grate". Save the keepers
-as `floor_crack.png`, `floor_rubble.png`, `floor_drain.png` (optional manifest entries, split into
-quadrants like `floor`). Floor patch overlays (lighter worn patch, `rd_tile__tile_object` 64×48
-cut-outs, ≈ $0.11 per 4) are the other half of that step.
+Research: the reference never varies its walls; rooms differ by a lighter worn patch on the floor
+(code-drawn from the room hash), floor scatter, tint and the illustration.
+
+| file | size | style | prompt / result |
+|---|---|---|---|
+| `floor_crack.png`, `floor_rubble.png`, `floor_drain.png` ✅ | 32×32 → ×2 | `rd_tile__tile_variation`, `input_image` = `floor.png`, strength 0.5, seed 7, 4 images ($0.098) | "worn dungeon floor: a long jagged crack across the flagstones, chipped slab edges, a few small loose pebbles, same stone and colours" — variations 1–3 installed (take 0 in candidates); each is split into quadrants and 0–2 tiles per room are swapped |
+| `overlay_puddle.png` ✅ | 64×48 cut-out | `rd_tile__tile_object`, seed 21 | a shallow dark puddle of still water on a dungeon stone floor seen from directly above, irregular outline, faint grey reflection |
+| `overlay_pebbles.png` ✅ | 64×48 cut-out | `rd_tile__tile_object`, seed 22 | a loose scatter of small grey stones and pebbles on the ground seen from directly above (came out as a heap; usable, tinted down) |
+| ~~`overlay_slab.png`~~ | 64×48 | seed 23 | cracked slab — a 2×2 grey box, rejected (candidates/overlay-slab-box.png) |
+| `overlay_rune.png` ✅ | 64×48 cut-out | `rd_tile__tile_object`, seed 24 | an old circular stone floor mosaic with a faded carved rune symbol, worn grey stone, seen from directly above |
+
+Overlays go in one room in four at 0.75 scale, tinted 0.7, on the floor strip below the face.
 
 ## Later batches (other tickets)
 

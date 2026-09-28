@@ -211,6 +211,8 @@ function edgeShadow(x: number, y: number, h: number, left: boolean): Graphics {
  * tokens are not props and always show.
  */
 const PROPS = false;
+/** Props hanging on the back wall's face (torch, banner, chains): the reference hangs these in most rooms. */
+const WALL_PROPS = true;
 
 const DECOR_FLOOR = ['decor_bones', 'decor_skulls', 'decor_rubble', 'decor_barrel', 'decor_crate', 'decor_mushrooms', 'decor_candles', 'decor_web'];
 const DECOR_WALL = ['decor_torch', 'decor_banner', 'decor_chains'];
@@ -238,9 +240,52 @@ function decorate(cell: Container, roomId: string, theme: LabyrinthTheme) {
     cell.addChild(s);
   };
   const left = (h >>> 4) & 1; // `>>>`: the hash fills 32 bits, a signed shift would go negative
+  // wall props: two rooms in three get one, hung on the face away from the arch
+  if (WALL_PROPS && (h >>> 7) % 3 !== 0) place(DECOR_WALL[(h >>> 9) % DECOR_WALL.length]!, left ? CW - 40 : 40, FLOOR_TOP - 4);
+  if (!PROPS) return;
   place(floorPool[(h >>> 5) % floorPool.length]!, left ? 40 : CW - 40, FEET_Y - 2);
-  if (n >= 2) place(DECOR_WALL[(h >>> 9) % DECOR_WALL.length]!, left ? CW - 40 : 40, FLOOR_TOP - 4);
   if (n >= 3) place(floorPool[(h >>> 13) % floorPool.length]!, left ? CW - 40 : 40, FEET_Y - 2);
+}
+
+/**
+ * Worn patch: the lighter, irregular area of floor every reference room has, with its own
+ * outline per room (from the room hash). Drawn over the floor tiles, under walls and props.
+ */
+function wornPatch(roomId: string, dim = 1): Graphics {
+  const h = hashStr(roomId);
+  const g = new Graphics();
+  const top = FLOOR_TOP + 6;
+  const bottom = CH - CAP / 2 - 6;
+  const cx = CW / 2 + (((h >>> 3) % 33) - 16);
+  const cy = (top + bottom) / 2 + (((h >>> 9) % 9) - 4);
+  const rx = 38 + ((h >>> 14) % 16);
+  const ry = 16 + ((h >>> 19) % 8);
+  const pts: number[] = [];
+  const n = 18;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const k = 0.78 + ((hashStr(`${roomId}:p${i}`) >>> 4) % 34) / 100; // 0.78–1.11, ragged but not spiky
+    pts.push(Math.min(CW - DIV / 2 - 4, Math.max(DIV / 2 + 4, cx + Math.cos(a) * rx * k)), Math.min(bottom, Math.max(top, cy + Math.sin(a) * ry * k)));
+  }
+  g.poly(pts).fill({ color: 0xffffff, alpha: 0.09 * dim }).stroke({ width: 1, color: 0x000000, alpha: 0.1 * dim });
+  const inner = pts.map((v, i) => (i % 2 === 0 ? cx + (v - cx) * 0.6 : cy + (v - cy) * 0.6));
+  g.poly(inner).fill({ color: 0xffffff, alpha: 0.07 * dim });
+  return g;
+}
+
+/** One floor overlay cut-out (puddle, pebbles, slab, rune) in about half the rooms, placed from the hash. */
+const OVERLAYS = ['overlay_puddle', 'overlay_pebbles', 'overlay_rune'];
+function floorOverlay(roomId: string, dim = 1): Sprite | undefined {
+  const present = OVERLAYS.filter((n) => hasArt(n));
+  if (!present.length) return undefined;
+  const h = hashStr(`${roomId}:overlay`);
+  if (h % 4) return undefined; // one room in four
+  const s = sprite(present[(h >>> 8) % present.length]!);
+  s.anchor.set(0.5, 0.5);
+  s.scale.set(0.75); // 48×36: fits the floor strip between the face and the label band
+  s.position.set(44 + ((h >>> 12) % (CW - 88)), FLOOR_TOP + 18);
+  s.tint = darken(0xffffff, 0.7 * dim); // sits into the dark floor instead of glowing on it
+  return s;
 }
 
 /** Drop shadow under a prop or character standing at (0,0). */
@@ -416,12 +461,22 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const dim = state === 'unknown' ? 0.34 : state === 'known' ? 0.55 : 1;
         const floor = floorFill({ x: o.x, y: o.y, w: CW, h: CH }, `${lab.id}:${x},${y}`, tint, lab.theme, dim);
         floors.addChild(floor);
+        if (state !== 'unknown') {
+          const patch = wornPatch(`${lab.id}:${x},${y}`, dim);
+          patch.position.set(o.x, o.y);
+          floors.addChild(patch);
+          const ov = floorOverlay(`${lab.id}:${x},${y}`, dim);
+          if (ov) {
+            ov.position.set(o.x + ov.position.x, o.y + ov.position.y);
+            floors.addChild(ov);
+          }
+        }
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         const cell = new Container();
         cell.position.set(o.x, o.y);
         cell.hitArea = { contains: (px, py) => px >= DIV / 2 && py >= FLOOR_TOP && px <= CW - DIV / 2 && py <= CH - CAP / 2 };
-        if (PROPS && state === 'visited') decorate(cell, r.id, lab.theme);
+        if ((PROPS || WALL_PROPS) && state === 'visited') decorate(cell, r.id, lab.theme);
         // art zone
         if (state === 'known') {
           const q = text('?', FONT.title, { size: FONT_SIZE * 2 });
