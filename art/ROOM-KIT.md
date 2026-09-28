@@ -33,7 +33,7 @@ atlas (`scale: 2` in `art/manifest.json`). Sizes below are **screen px (authored
 | floor_base_NN | 128 × 128 (64 × 64), seamless | drawn at (16, 24); the bottom wall covers its last 8 rows |
 | door_top | 48 × 24 (24 × 12) | replaces the middle of wall_top, x 56–104 |
 | door_bottom | 48 × 16 (24 × 8) | replaces the middle of wall_bottom, x 56–104 |
-| door_left / door_right | 16 × 48 (8 × 24) | replaces the middle of the side wall, y 64–112 |
+| door_left / door_right | 16 × 48 (8 × 24) | replaces the middle of the side wall, y 60–108 |
 | overlays | ≤ 48 × 48 (24 × 24), transparent | edges and corners only, never the centre |
 
 - **Wall thickness:** 24 px top (room for the carved band; was 32, owner: too heavy), 16 px on the other three sides.
@@ -41,6 +41,9 @@ atlas (`scale: 2` in `art/manifest.json`). Sizes below are **screen px (authored
   48 px wide, 32 px long passage.
 - **Doorway:** 48 px wide, centred on its wall. Door pieces are opaque and drawn OVER the wall
   strip, so a wall strip is never sliced; a side is "open" simply by adding the door sprite.
+  A door piece is the room floor continuing through the wall between two 2 px joint lines
+  (jambs), so the clear passage is 44 px; it needs no generation (built from the floor, 2026-09-28).
+  Decorated frames, if ever wanted, are the optional `doorframe_*` pieces on top.
 - **Centre stays clear:** the middle 60 % of the floor (x 41–119, y 48–120 of the cell) never
   gets an overlay. Labels sit on the bottom rows of the floor, tokens stand above them.
 
@@ -91,14 +94,15 @@ same lock via `input_palette`.
 
 | piece | size | where |
 |---|---|---|
-| corridor_horizontal_NN | 48 × 80 (24 × 40) | the gap between two rooms in a row; y = room y + 40, so its 48 px floor (y 16–64 of the piece) lines up with the 48 px doorways (room y 56–104) |
+| corridor_horizontal_NN | 48 × 80 (24 × 40) | the gap between two rooms in a row; y = room y + 44, so its 44 px floor (y 18–62 of the piece) lines up with the doorway's clear passage (room y 62–106) |
 | corridor_vertical_NN | 80 × 48 (40 × 24) | the gap between two rooms in a column; x = room x + 40 |
 | corridor_transition_left / right_NN | 16 × 80 (8 × 40) | drawn over the left / right end of a horizontal corridor where its two wall bands butt into the room wall beside the doorway (jambs, threshold) |
 | corridor_transition_top / bottom_NN | 80 × 16 (40 × 8) | the same for the top / bottom end of a vertical corridor |
-| overlay_corridor_<what>_NN | ≤ 24 × 24 (12 × 12), transparent | on a corridor wall band or the floor edge; never on the centre line (the middle 24 px of the 48 px floor) |
+| overlay_corridor_<what>_NN | ≤ 24 × 24 (12 × 12), transparent | on a corridor wall band or the floor edge; never on the centre line (the middle 22 px of the 44 px floor) |
 
-- Corridor walls are 16 px bands on both sides (the corridor is too short for a decorative top
-  band); the floor is 48 px across, the same tile family as the room floor.
+- Corridor walls are 18 px bands on both sides (the corridor is too short for a decorative top
+  band); the floor is 44 px across, the same tile family as the room floor, matching the door
+  pieces' clear passage (their joint lines continue as the corridor walls' inner edge).
 - A connected side is drawn as **room door piece → transition → corridor base → transition →
   door piece**; the door pieces of ticket 7 stay exactly as specified, the corridor never
   replaces them.

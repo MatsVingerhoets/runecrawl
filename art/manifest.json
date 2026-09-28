@@ -155,6 +155,42 @@
       "$comment": "Room kit ticket 6: corner end block at (144,144), cut from the side-wall masonry with joint lines toward the strips it meets."
     },
     {
+      "name": "door_top_01",
+      "file": "door_top_01.png",
+      "w": 48,
+      "h": 24,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 7: top doorway — the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
+    },
+    {
+      "name": "door_bottom_01",
+      "file": "door_bottom_01.png",
+      "w": 48,
+      "h": 16,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 7: bottom doorway — the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
+    },
+    {
+      "name": "door_left_01",
+      "file": "door_left_01.png",
+      "w": 16,
+      "h": 48,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 7: left doorway — the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
+    },
+    {
+      "name": "door_right_01",
+      "file": "door_right_01.png",
+      "w": 16,
+      "h": 48,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 7: right doorway — the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
+    },
+    {
       "name": "floor",
       "file": "floor.png",
       "w": 64,

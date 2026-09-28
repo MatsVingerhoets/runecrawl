@@ -1,6 +1,6 @@
 ---
 title: Room kit 6: corner pieces
-status: doing
+status: done
 created: 2026-09-28
 updated: 2026-09-28
 ---
@@ -9,4 +9,4 @@ Spec: `art/ROOM-KIT.md`. Blocked by: room-kit-05-bottom-wall. `corner_tl/tr_01` 
 
 Acceptance criteria:
 - [x] Four corners in the atlas (cut from a generated end block or mirrored), drawn on every cell (2026-09-28: cut from the side masonry take, free)
-- [ ] No visible seam or scale mismatch at any corner at 1× and 2× zoom; owner approves
+- [x] No visible seam or scale mismatch at any corner at 1× and 2× zoom; owner approves (2026-09-28: "that looks really good, continue")

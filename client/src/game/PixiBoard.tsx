@@ -35,6 +35,13 @@ const WALL_TOP_ART = 'wall_top_01'; // room-kit ticket 3: 128×24 strip between 
 const WALL_SIDE_ART = ['wall_left_01', 'wall_right_01'] as const; // room-kit ticket 4: 16×120 strips beside the floor
 const WALL_BOTTOM_ART = 'wall_bottom_01'; // room-kit ticket 5: 128×16 strip over the floor's last rows
 const CORNER_ART = ['corner_tl_01', 'corner_tr_01', 'corner_bl_01', 'corner_br_01'] as const; // room-kit ticket 6
+// room-kit ticket 7: door pieces drawn over the middle of a wall strip on a connected side (art/ROOM-KIT.md)
+const DOORS: [dx: number, dy: number, name: string, x: number, y: number][] = [
+  [0, -1, 'door_top_01', 56, 0],
+  [0, 1, 'door_bottom_01', 56, CH - WALL],
+  [-1, 0, 'door_left_01', 0, 60],
+  [1, 0, 'door_right_01', CW - WALL, 60],
+];
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -272,6 +279,22 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         cell.addChild(label);
         makeInteractive(cell, r);
         contents.addChild(cell);
+      }
+    }
+
+    // --- doorways on known cells: one door piece per connected side (the corridor between them is corridor-kit-04)
+    for (let y = 0; y < lab.rows; y++) {
+      for (let x = 0; x < lab.cols; x++) {
+        const r = byPos.get(`${lab.id}:${x},${y}`);
+        if (!r || !known(r)) continue;
+        const o = cellOrigin(lab, x, y);
+        for (const [dx, dy, name, px, py] of DOORS) {
+          const neighbour = byPos.get(`${lab.id}:${x + dx},${y + dy}`);
+          if (!neighbour || !edgeBetween(r.id, neighbour.id) || !hasArt(name)) continue;
+          const d = sprite(name);
+          d.position.set(o.x + px, o.y + py);
+          rooms.addChild(d);
+        }
       }
     }
 

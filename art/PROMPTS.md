@@ -294,6 +294,14 @@ them from the side strip below), bottom corners = a joint row + block rows; the 
 bottom strip is a solid `#2c1f10` joint. Right corners are mirrors. Drawn at the four cell corners over the
 placeholder band; the frame is now closed on all sides.
 
+### Ticket 7 — `door_top/bottom/left/right_01.png` ✅ (24×12, 24×8, 8×24 authored), free
+
+Built, not generated: each piece is the room floor (`floor_base_01`, the slice that continues the cell's
+own floor) running through the wall thickness between two solid `#2c1f10` joint lines (the jambs), so the
+clear passage is 22 authored = 44 px and the corridor floor is sized to match. Generating "a doorway" with
+RD Pro risks arches and perspective for no gain; decorated frames stay optional (`doorframe_*`). The board
+draws a door piece on every connected side of a known room (`DOORS` in `PixiBoard.tsx`).
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid
