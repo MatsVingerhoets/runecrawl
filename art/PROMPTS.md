@@ -323,25 +323,37 @@ on the corridor side, transparent over the floor rows; right = mirror, top/botto
 both ends of every corridor (`corridorParts()` returns base + two transitions), so each wall band ends in a
 tidy jamb block against the room wall instead of a cut block.
 
-### Ticket 9 — wear overlay set ✅ 41 pieces (owner 2026-09-28: "many small subtle variants, three categories")
+### Ticket 9 — wear overlay set ✅ 77 pieces, three wear levels (owner 2026-09-28, two rounds)
 
 Everything is produced/registered by `node scripts/wear-overlays.mjs` (→ `art/gen/overlay_*.png`,
 `client/src/game/wearOverlays.json`, the manifest block). Sizes are authored px (×2 on the board).
+Round 1 ("many small subtle variants, three categories") gave 41 pieces; round 2 ("three wear levels,
+more variation types per zone, a few bigger pieces") reorganised them into **five zones** and added 36.
 
-| category | pieces | how |
+| zone | pieces (small) | big |
 |---|---|---|
-| **wallDamage** (21) | 8 cracks (`overlay_wall_crack_01–08`: 4 vertical 5–6×8–14 for the side columns, 4 horizontal 9–14×4–5 for the ledge / bottom band), 5 chipped edges (`overlay_wall_chip_01–05`, 4–7×3–4), 4 damaged block corners (`overlay_wall_corner_01–04`, 4–6 px wedges), 4 faded carvings (`overlay_hiero_fade_01–04`, 8–14×6–7, translucent) | authored: seeded random-walk cracks in the joint colour with an occasional lit pixel; dark bites / wedges with a lit rim; soft lighter stains |
-| **floorDamage** (10) | 6 floor cracks (`overlay_floor_crack_01–06`, 6–16 px, mixed orientation), 4 worn patches (`overlay_floor_wear_01–04`, translucent lighter or darker blotches) | authored |
-| **cornerDamage** (10) | 3 sand strips (`overlay_sand_edge_01–03`, grains densest against the wall), 4 rubble edges (`overlay_corner_rubble_01–04`), 3 broken fragments (`overlay_fragment_01–03`) | rubble/fragments **generated**: `rd_tile__tile_object` 16×16, wall palette, `remove_bg`, cropped to the opaque box (10–13 px): rubble_01 seed 42 ($0.023), rubble_02–04 seed 43 ×3 ($0.07, prompt: *Three or four small chunks of broken sandstone with a little grit, scattered sparsely and lying flat on the ground, seen flat from straight above, dusty brown stone, small and unobtrusive, nothing else, on a plain white background*), fragment_01–03 seed 44 ×3 ($0.07, prompt: *A single small broken fragment of carved sandstone architecture lying flat on the ground, seen flat from straight above: a chipped piece of a column drum or a corner of a carved block with a faint groove, dusty brown stone, small, nothing else, on a plain white background*). Balance $9.49 |
+| **topWall** (17) | 4 faded carvings, 4 missing glyphs (`hiero_gap`), 3 ledge cracks, 2 tinted ledge blocks, 3 ledge chips | 1 wide faded border (17×7) |
+| **sideWall** (17) | 4 vertical cracks, 4 damaged block corners, 2 chips, 2 damp streaks, 2 discolourations, 2 missing-chunk notches | 1 long branching crack (6×16) |
+| **bottomEdge** (7) | 3 chips, 2 cracks, 2 tinted blocks | — |
+| **floor** (19) | 6 cracks, 4 worn patches, 2 scuffs, 2 dark stains, 2 sand scatters | 2 long cracks (22×6 / 6×22), 1 big worn patch (20×9) |
+| **corner** (17) | 3 sand strips, 4 corner dusts (one per corner), 4 rubble edges, 3 fragments | 1 big sand drift (24×6), 2 collapses (two cut-outs overlapped + grit, ≤ 12×12) |
 
-Rejected: `rd_tile__tile_object` "a thin jagged crack" → a light rock blob ($0.023,
-`candidates/overlay-wall-crack-take1-tile-object-blob.png`); line-type wear is authored instead.
+The owner's groupings are exported too: `wallDamage` = topWall + sideWall + bottomEdge (41),
+`floorDamage` (19), `cornerDamage` (17). Generated pieces (rubble/fragments, `rd_tile__tile_object`
+16×16, wall palette, `remove_bg`, cropped): rubble_01 seed 42 ($0.023), rubble_02–04 seed 43 ×3 ($0.07,
+prompt: *Three or four small chunks of broken sandstone with a little grit, scattered sparsely and lying
+flat on the ground, seen flat from straight above, dusty brown stone, small and unobtrusive, nothing else,
+on a plain white background*), fragment_01–03 seed 44 ×3 ($0.07, prompt: *A single small broken fragment
+of carved sandstone architecture lying flat on the ground, seen flat from straight above: a chipped piece
+of a column drum or a corner of a carved block with a faint groove, dusty brown stone, small, nothing
+else, on a plain white background*). Balance $9.49. Rejected: "a thin jagged crack" as a cut-out → a
+light rock blob ($0.023, `candidates/overlay-wall-crack-take1-tile-object-blob.png`).
 
-Placement (ticket 10): `overlayParts()` in `roomKit.ts` — per room 0–1 of each category from mixed
-hashes (FNV-1a + murmur finaliser: plain FNV's low bits made every corner pick land on even indices),
-a quarter of rooms bare, slot families per piece (side columns / ledge+bottom band / carved border /
-floor edge band / floor corners / wall foot), never the centre 60%, a doorway, or another overlay.
-Sheet: `/art/kit-wear-x3.png` (16 rooms + every piece).
+**Wear levels** (`wearLevelFor()` in `roomKit.ts`): clean 30% (nothing), slightly worn 45% (1–2 zones),
+more weathered 25% (3–4 zones, and one of them may take a big piece). Zones are a hash-ordered
+permutation per room; each zone takes one piece from a slot family (border / ledge / side columns /
+bottom band / floor edge band / floor corners / wall foot), never the centre 60%, a doorway or another
+piece. Sheet: `/art/kit-wear-x3.png` (rows: clean, worn, worn, weathered; strip of every piece).
 
 ## Later batches (other tickets)
 

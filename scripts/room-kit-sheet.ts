@@ -2,12 +2,12 @@
  * Renders every door combination of one room-kit cell into a contact sheet (ticket 8 acceptance):
  *   npx tsx scripts/room-kit-sheet.ts  →  client/public/art/kit-room-combos-x3.png (16 door combinations)
  *                                        client/public/art/kit-corridors-x3.png (four rooms, one corridor per axis)
- *                                        client/public/art/kit-wear-x3.png (a 4×4 grid of decorated rooms + every wear piece)
+ *                                        client/public/art/kit-wear-x3.png (rows: clean / worn / worn / weathered rooms + every wear piece)
  * Uses the same roomParts() as the renderer and the authored (half-size) PNGs in art/gen.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { CELL, corridorParts, overlayParts, PITCH, roomParts, WEAR, type Part } from '../client/src/game/roomKit';
+import { CELL, corridorParts, overlayParts, PITCH, roomParts, WEAR, wearLevelFor, type Part, type WearLevel } from '../client/src/game/roomKit';
 
 const S = 2; // authored px → screen px
 const read = (name: string) => PNG.sync.read(readFileSync(`art/gen/${name}.png`));
@@ -52,7 +52,7 @@ const blitParts = (out: PNG, parts: Part[], ox: number, oy: number) => {
     for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) {
       const s = (y * p.width + x) * 4;
       if (p.data[s + 3] === 0) continue;
-      const px = ox + part.x / S + x, py = oy + part.y / S + y;
+      const px = ox + Math.floor(part.x / S) + x, py = oy + Math.floor(part.y / S) + y; // slots may sit on odd screen px; the sheet rounds down
       for (let ky = 0; ky < K; ky++) for (let kx = 0; kx < K; kx++) {
         const X = px * K + kx, Y = py * K + ky;
         if (X < 0 || Y < 0 || X >= out.width || Y >= out.height) continue;
@@ -84,7 +84,7 @@ const blitAlpha = (out: PNG, parts: Part[], ox: number, oy: number) => {
     for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) {
       const s = (y * p.width + x) * 4, a = p.data[s + 3]! / 255;
       if (!a) continue;
-      const px = ox + part.x / S + x, py = oy + part.y / S + y;
+      const px = ox + Math.floor(part.x / S) + x, py = oy + Math.floor(part.y / S) + y; // slots may sit on odd screen px; the sheet rounds down
       for (let ky = 0; ky < K; ky++) for (let kx = 0; kx < K; kx++) {
         const X = px * K + kx, Y = py * K + ky;
         if (X < 0 || Y < 0 || X >= out.width || Y >= out.height) continue;
@@ -96,15 +96,20 @@ const blitAlpha = (out: PNG, parts: Part[], ox: number, oy: number) => {
     }
   }
 };
+// rows by wear level: clean, slightly worn, slightly worn, more weathered — the first keys of each level
+const rowsByLevel: WearLevel[] = ['clean', 'worn', 'worn', 'weathered'];
+const keysOf = (level: WearLevel, n: number, skip = 0) => { const out: string[] = []; for (let i = 0; out.length < n + skip; i++) if (wearLevelFor(`sheet:${i}`) === level) out.push(`sheet:${i}`); return out.slice(skip); };
+const sheetKeys = [...keysOf('clean', 4), ...keysOf('worn', 8), ...keysOf('weathered', 4)];
 let decorated = 0;
 for (let i = 0; i < 16; i++) {
-  const key = `sheet:${i}`;
+  const key = sheetKeys[i]!;
   const ox = (i % 4) * (P + 3), oy = Math.floor(i / 4) * (P + 3);
   blitParts(wear, roomParts({ north: false, east: false, south: false, west: false, floorVariant: `floor_base_0${(i % 3) + 1}` }), ox, oy);
   const o = overlayParts(key, ALL);
   if (o.length) decorated++;
   blitAlpha(wear, o, ox, oy);
 }
+void rowsByLevel;
 // the strip: every piece over a floor swatch, in registry order
 let sx = 2;
 const sy = 4 * P + 4 * 3 + 8;
@@ -116,4 +121,4 @@ for (const d of WEAR) {
   if (sx > 4 * P) break;
 }
 writeFileSync('client/public/art/kit-wear-x3.png', PNG.sync.write(wear));
-console.log(`wrote client/public/art/kit-wear-x3.png (${decorated}/16 rooms decorated, ${WEAR.length} pieces)`);
+console.log(`wrote client/public/art/kit-wear-x3.png (${decorated}/16 rooms decorated, ${WEAR.length} pieces; rows = clean, worn, worn, weathered)`);

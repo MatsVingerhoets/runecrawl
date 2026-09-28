@@ -111,79 +111,92 @@ export function corridorParts(dir: 'h' | 'v'): Part[] {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Wear overlays (room-kit tickets 9–10). Owner's rules: three categories — wallDamage, floorDamage,
-// cornerDamage — and per room 0–1 of each, a quarter of the rooms bare, never in the middle 60% of
-// the floor, never over a doorway, never two overlays overlapping, small and sparse. The set itself
-// (names, categories, placement families, sizes) is generated into wearOverlays.json by
+// Wear overlays (room-kit tickets 9–10). Owner's rules (2026-09-28): every room has a WEAR LEVEL —
+// clean / slightly worn / more weathered — and five zones (topWall, sideWall, bottomEdge, floor,
+// corner) that each take 0–1 small piece; the level decides how many zones are used, and only
+// weathered rooms may take one 'big' piece. Never in the middle 60% of the floor, never over a
+// doorway, never two pieces overlapping; small, sparse, mostly empty rooms. The set itself (names,
+// zones, placement families, size classes, sizes) is generated into wearOverlays.json by
 // scripts/wear-overlays.mjs; the slot families below turn a family + size into candidate rectangles.
 
 /** The centre of the floor that always stays clear (60% of the floor rect). */
 export const CLEAR_RECT = { x: FLOOR_RECT.x + Math.round(FLOOR_RECT.w * 0.2), y: FLOOR_RECT.y + Math.round(FLOOR_RECT.h * 0.2), w: Math.round(FLOOR_RECT.w * 0.6), h: Math.round(FLOOR_RECT.h * 0.6) } as const; // x 42–118, y 48–120
 
-export type WearCategory = 'wall' | 'floor' | 'corner';
-/** Where an overlay may go: side wall columns, the top ledge / bottom band, the carved border, any wall, the floor's edge band, a floor corner, along the foot of a wall (horizontal / vertical strip). */
-export type WearPlace = 'side' | 'band' | 'border' | 'anyWall' | 'floorEdge' | 'corner' | 'footH' | 'footV';
-export interface WearDef { name: string; category: WearCategory; place: WearPlace; w: number; h: number }
+export type WearZone = 'topWall' | 'sideWall' | 'bottomEdge' | 'floor' | 'corner';
+export const WEAR_ZONES: readonly WearZone[] = ['topWall', 'sideWall', 'bottomEdge', 'floor', 'corner'];
+/** Slot families: the carved border / the ledge under it / the side columns / the bottom band / the floor's edge band / a floor corner (any, or a specific one for pieces drawn for that corner) / along the foot of a wall (horizontal / vertical strip). */
+export type WearPlace = 'border' | 'ledge' | 'side' | 'bottom' | 'floorEdge' | 'corner' | 'corner_tl' | 'corner_tr' | 'corner_bl' | 'corner_br' | 'footH' | 'footV';
+export type WearSize = 'small' | 'big';
+export interface WearDef { name: string; zone: WearZone; place: WearPlace; size: WearSize; w: number; h: number }
 
 export const WEAR: readonly WearDef[] = wearOverlays as WearDef[];
-export const wallDamage = WEAR.filter((d) => d.category === 'wall');
-export const floorDamage = WEAR.filter((d) => d.category === 'floor');
-export const cornerDamage = WEAR.filter((d) => d.category === 'corner');
+/** The owner's three groupings. */
+export const wallDamage = WEAR.filter((d) => d.zone === 'topWall' || d.zone === 'sideWall' || d.zone === 'bottomEdge');
+export const floorDamage = WEAR.filter((d) => d.zone === 'floor');
+export const cornerDamage = WEAR.filter((d) => d.zone === 'corner');
+
+export type WearLevel = 'clean' | 'worn' | 'weathered';
+/** Share of rooms per level (clean 30%, slightly worn 45%, more weathered 25%) and how many zones each level decorates. */
+export const WEAR_LEVELS: Record<WearLevel, { share: number; zones: [min: number, max: number] }> = {
+  clean: { share: 0.3, zones: [0, 0] },
+  worn: { share: 0.45, zones: [1, 2] },
+  weathered: { share: 0.25, zones: [3, 4] },
+};
+
+/** A room's wear level from its key. */
+export function wearLevelFor(key: string): WearLevel {
+  const r = (hash(key + ':level') % 1000) / 1000;
+  return r < WEAR_LEVELS.clean.share ? 'clean' : r < WEAR_LEVELS.clean.share + WEAR_LEVELS.worn.share ? 'worn' : 'weathered';
+}
 
 interface Slot { x: number; y: number }
 const M = 2; // margin inside a band
 const DOOR_TOP = DOOR_Y, DOOR_BOTTOM = DOOR_Y + DOOR; // the side columns' door band (y)
 const DOOR_L = DOOR_X, DOOR_R = DOOR_X + DOOR; // the top/bottom strips' door band (x)
 const range = (from: number, to: number, step: number) => { const out: number[] = []; for (let v = from; v <= to; v += step) out.push(v); return out; };
+const bandXs = (w: number) => [...range(WALL + M, DOOR_L - M - w, 10), ...range(DOOR_R + M, CELL - WALL - M - w, 10)];
 
 /** Candidate positions for an overlay of (w,h) in a placement family. Every slot avoids the doorways and the clear centre by construction. */
 export function slotsFor(place: WearPlace, w: number, h: number): Slot[] {
-  const xs = [WALL, CELL - WALL - w]; // the two side columns (x for something w wide, 2px in from the edge)
-  const sideXs = [M, CELL - M - w];
-  const ys: Slot[] = [];
+  const out: Slot[] = [];
+  const FL = FLOOR_RECT.x, FR = FLOOR_RECT.x + FLOOR_RECT.w, FT = FLOOR_RECT.y, FB = FLOOR_RECT.y + FLOOR_RECT.h;
   switch (place) {
-    case 'side': // side wall columns, above and below the door band
-      for (const x of sideXs) for (const y of [...range(WALL_TOP + M, DOOR_TOP - M - h, 8), ...range(DOOR_BOTTOM + M, CELL - WALL - M - h, 8)]) ys.push({ x, y });
-      return ys;
-    case 'band': { // the top ledge (under the border) and the bottom band, beside the door
-      const bandXs = [...range(WALL + M, DOOR_L - M - w, 10), ...range(DOOR_R + M, CELL - WALL - M - w, 10)];
-      for (const x of bandXs) { ys.push({ x, y: WALL_TOP - h }); ys.push({ x, y: CELL - WALL + M }); }
-      return ys;
-    }
     case 'border': // the carved border row of the top strip, beside the door
-      for (const x of [...range(WALL + M, DOOR_L - M - w, 10), ...range(DOOR_R + M, CELL - WALL - M - w, 10)]) ys.push({ x, y: 0 });
-      return ys;
-    case 'anyWall':
-      return [...slotsFor('side', w, h), ...slotsFor('band', w, h)];
+      return bandXs(w).map((x) => ({ x, y: 0 }));
+    case 'ledge': // the block ledge under the border
+      return bandXs(w).map((x) => ({ x, y: WALL_TOP - h }));
+    case 'bottom': // the bottom band
+      return bandXs(w).map((x) => ({ x, y: CELL - WALL + M }));
+    case 'side': // side wall columns, above and below the door band
+      for (const x of [M, CELL - M - w]) for (const y of [...range(WALL_TOP + M, DOOR_TOP - M - h, 8), ...range(DOOR_BOTTOM + M, CELL - WALL - M - h, 8)]) out.push({ x, y });
+      return out;
     case 'floorEdge': { // the floor's edge band outside the clear centre
-      const L = FLOOR_RECT.x + M, R = FLOOR_RECT.x + FLOOR_RECT.w - M, T = FLOOR_RECT.y + M, B = FLOOR_RECT.y + FLOOR_RECT.h - M;
       const c = CLEAR_RECT;
-      for (const x of range(L, R - w, 12)) { if (T + h <= c.y) ys.push({ x, y: T }); if (B - h >= c.y + c.h) ys.push({ x, y: B - h }); }
-      for (const y of range(T, B - h, 12)) { if (L + w <= c.x) ys.push({ x: L, y }); if (R - w >= c.x + c.w) ys.push({ x: R - w, y }); }
-      return ys;
+      for (const x of range(FL + M, FR - M - w, 12)) { if (FT + M + h <= c.y) out.push({ x, y: FT + M }); if (FB - M - h >= c.y + c.h) out.push({ x, y: FB - M - h }); }
+      for (const y of range(FT + M, FB - M - h, 12)) { if (FL + M + w <= c.x) out.push({ x: FL + M, y }); if (FR - M - w >= c.x + c.w) out.push({ x: FR - M - w, y }); }
+      return out;
     }
-    case 'corner': { // the four floor corners, right against the walls' base lines
-      const L = FLOOR_RECT.x, R = FLOOR_RECT.x + FLOOR_RECT.w - w, T = FLOOR_RECT.y, B = FLOOR_RECT.y + FLOOR_RECT.h - h;
-      return [{ x: L, y: B }, { x: R, y: B }, { x: L, y: T }, { x: R, y: T }];
-    }
-    case 'footH': { // along the bottom / top wall inside the floor
-      const T = FLOOR_RECT.y + 1, B = FLOOR_RECT.y + FLOOR_RECT.h - 1 - h;
-      for (const x of range(FLOOR_RECT.x + M, FLOOR_RECT.x + FLOOR_RECT.w - M - w, 16)) { ys.push({ x, y: B }); ys.push({ x, y: T }); }
-      return ys;
-    }
-    case 'footV': { // along the left / right wall inside the floor
-      for (const y of range(FLOOR_RECT.y + M, FLOOR_RECT.y + FLOOR_RECT.h - M - h, 16)) { ys.push({ x: FLOOR_RECT.x + 1, y }); ys.push({ x: FLOOR_RECT.x + FLOOR_RECT.w - 1 - w, y }); }
-      return ys;
-    }
+    case 'corner': // the four floor corners, right against the walls' base lines
+      return [{ x: FL, y: FB - h }, { x: FR - w, y: FB - h }, { x: FL, y: FT }, { x: FR - w, y: FT }];
+    case 'corner_tl': return [{ x: FL, y: FT }];
+    case 'corner_tr': return [{ x: FR - w, y: FT }];
+    case 'corner_bl': return [{ x: FL, y: FB - h }];
+    case 'corner_br': return [{ x: FR - w, y: FB - h }];
+    case 'footH': // along the bottom / top wall inside the floor
+      for (const x of range(FL + M, FR - M - w, 16)) { out.push({ x, y: FB - 1 - h }); out.push({ x, y: FT + 1 }); }
+      return out;
+    case 'footV': // along the left / right wall inside the floor
+      for (const y of range(FT + M, FB - M - h, 16)) { out.push({ x: FL + 1, y }); out.push({ x: FR - 1 - w, y }); }
+      return out;
   }
-  return xs.map((x) => ({ x, y: 0 }));
+  return out;
 }
 
 type R = { x: number; y: number; w: number; h: number };
 const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const DOOR_RECTS: R[] = roomParts({ north: true, east: true, south: true, west: true, floorVariant: '' }).filter((p) => p.layer === 'door');
 
-/** One overlay of a category for a room: the def from the hash, then the first of its slots (from the hash) that hits nothing already placed, the centre or a door. */
+/** One piece of a zone for a room: the def from the hash, then the first of its slots (from the hash) that hits nothing already placed, the centre or a door. */
 function pickOne(defs: readonly WearDef[], available: readonly string[], h: number, placed: Part[]): Part | undefined {
   const have = defs.filter((d) => available.includes(d.name));
   if (!have.length) return undefined;
@@ -199,16 +212,25 @@ function pickOne(defs: readonly WearDef[], available: readonly string[], h: numb
 }
 
 /**
- * The wear overlays of one room, from stable hashes of its key: 0–1 wallDamage + 0–1 cornerDamage +
- * 0–1 floorDamage, 25% of rooms bare, centre clear, doors clear, no overlaps. `available` = names that exist in the atlas.
+ * The wear overlays of one room: its level picks how many of the five zones get a piece (clean 0,
+ * slightly worn 1–2, more weathered 3–4); zones are chosen and ordered from the hash; each zone takes
+ * one small piece, and a weathered room may swap ONE of them for a big piece. Centre clear, doors clear,
+ * no overlaps. `available` = names that exist in the atlas.
  */
 export function overlayParts(key: string, available: readonly string[]): Part[] {
-  if (hash(key + ':wear') % 4 === 0) return [];
+  const level = wearLevelFor(key);
+  const [min, max] = WEAR_LEVELS[level].zones;
+  if (max === 0) return [];
+  const h = hash(key + ':zones');
+  const count = min + (h % (max - min + 1));
+  // a hash-ordered permutation of the zones; take the first `count`
+  const order = [...WEAR_ZONES].sort((a, b) => hash(`${key}:${a}`) - hash(`${key}:${b}`)).slice(0, count);
+  const bigZone = level === 'weathered' && (h >>> 4) % 2 === 0 ? order[(h >>> 5) % order.length] : undefined;
   const parts: Part[] = [];
-  for (const [defs, tag] of [[wallDamage, 'wall'], [cornerDamage, 'corner'], [floorDamage, 'floor']] as const) {
-    const h = hash(`${key}:${tag}`);
-    if (h & 1) continue; // 50%: this category stays clean
-    const p = pickOne(defs, available, h >>> 1, parts);
+  for (const zone of order) {
+    const size: WearSize = zone === bigZone ? 'big' : 'small';
+    const defs = WEAR.filter((d) => d.zone === zone && d.size === size);
+    const p = pickOne(defs.length ? defs : WEAR.filter((d) => d.zone === zone), available, hash(`${key}:${zone}:pick`), parts);
     if (p) parts.push(p);
   }
   return parts;
