@@ -3,9 +3,11 @@ import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
 import { CELL, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } from './roomKit';
+
+const CONTENT_ART = ['stairs', 'chest_closed', 'chest_open'];
 import { FOG_DIM, mazeLayout, type MazeCell } from './mazeLayout';
 
-const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name)];
+const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART];
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
@@ -234,6 +236,13 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         const cell = new Container();
         cell.position.set(o.x, o.y);
+        for (const part of mc.content) {
+          if (!hasArt(part.name)) continue;
+          const sp = sprite(part.name);
+          sp.position.set(part.x, part.y);
+          sp.tint = darken(0xffffff, dim);
+          cell.addChild(sp);
+        }
         cell.hitArea = { contains: (px, py) => px >= FLOOR_LEFT && py >= FLOOR_TOP && px <= FLOOR_RIGHT && py <= FLOOR_BOTTOM };
         if (state === 'known') {
           const q = text('?', FONT.title, { size: FONT_SIZE * 2 });

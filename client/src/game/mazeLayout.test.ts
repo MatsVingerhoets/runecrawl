@@ -4,8 +4,8 @@ import { FLOORS, WEAR } from './roomKit';
 
 // a 3×2 corner of a maze: A–B joined east-west, A–C joined north-south, D known but unlinked, E unknown (not in the view)
 const rooms = [
-  { id: 'A', x: 0, y: 0 },
-  { id: 'B', x: 1, y: 0 },
+  { id: 'A', x: 0, y: 0, kind: 'start' as const },
+  { id: 'B', x: 1, y: 0, kind: 'chest' as const, chest: { emptied: true } },
   { id: 'C', x: 0, y: 1 },
   { id: 'D', x: 1, y: 1 },
 ];
@@ -13,7 +13,7 @@ const edges = [
   { from: 'A', to: 'B' },
   { from: 'C', to: 'A' }, // direction does not matter for the layout
 ];
-const AVAILABLE = [...FLOORS, ...WEAR.map((d) => d.name)];
+const AVAILABLE = [...FLOORS, ...WEAR.map((d) => d.name), 'stairs', 'chest_closed', 'chest_open'];
 const visited = (id: string) => id === 'A' || id === 'B';
 
 describe('mazeLayout', () => {
@@ -30,8 +30,15 @@ describe('mazeLayout', () => {
     for (const c of layout.cells) expect(['clean', 'worn', 'weathered']).toContain(c.level);
   });
 
-  it('keeps unknown positions as closed silhouettes without wear', () => {
-    expect(cell(2, 0)).toMatchObject({ id: undefined, state: 'unknown', north: false, east: false, south: false, west: false, overlays: [] });
+  it('shows special rooms through the content slot', () => {
+    expect(cell(0, 0).content.map((p) => p.name)).toEqual(['stairs']);
+    expect(cell(1, 0).content.map((p) => p.name)).toEqual(['chest_open']);
+    expect(cell(0, 1).content).toEqual([]); // a task room: encounter art comes later
+    for (const c of layout.cells) for (const p of c.content) expect(p.layer).toBe('content');
+  });
+
+  it('keeps unknown positions as closed silhouettes without wear or content', () => {
+    expect(cell(2, 0)).toMatchObject({ id: undefined, state: 'unknown', north: false, east: false, south: false, west: false, overlays: [], content: [] });
     expect(cell(2, 0).key).toBe('toa:2,0');
     expect(FOG_DIM.unknown).toBeLessThan(FOG_DIM.known);
   });

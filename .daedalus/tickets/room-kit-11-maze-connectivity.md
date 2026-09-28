@@ -1,6 +1,6 @@
 ---
 title: Room kit 11: 7×7 maze connectivity
-status: doing
+status: done
 created: 2026-09-28
 updated: 2026-09-28
 ---
@@ -9,4 +9,4 @@ Spec: `art/ROOM-KIT.md`. Blocked by: corridor-kit-04-two-room-prototype. **Corri
 
 Acceptance criteria:
 - [x] Room data built from `view.edges` (tests): `client/src/game/mazeLayout.ts` → per-cell `{ x, y, north, east, south, west, floorVariant, overlays, level, state }` + corridors, 5 tests; unknown/known/visited dimming unchanged (`FOG_DIM`)
-- [ ] Connected neighbours show a corridor, unconnected ones an empty gap; whole ToA grid screenshot (plus /preview fog) approved — 2026-09-28: live on the 208px pitch, markers in the gap, plate/alcove/win chrome follow the size; awaiting the owner
+- [x] Connected neighbours show a corridor, unconnected ones an empty gap; whole ToA grid screenshot (plus /preview fog) approved — 2026-09-28: live on the 208px pitch, markers in the gap, plate/alcove/win chrome follow the size; owner approved 2026-09-28 "looks good, continue"

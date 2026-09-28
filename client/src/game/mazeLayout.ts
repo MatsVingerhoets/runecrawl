@@ -8,14 +8,16 @@
  * Rules: rooms never touch — connected neighbours are joined through a corridor in the 48px gap
  * (art/ROOM-KIT.md, Corridors). A side is open when the room is known and the client knows an edge
  * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
- * two rooms. Unknown positions are silhouettes: closed, no wear.
+ * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
-import { corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, type Part, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
+import { contentParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, type Part, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
   x: number;
   y: number;
+  kind?: RoomKindLike;
+  chest?: { emptied: boolean };
 }
 export interface LayoutEdge {
   from: string;
@@ -36,6 +38,8 @@ export interface MazeCell extends RoomSpec {
   key: string;
   level: WearLevel;
   overlays: Part[];
+  /** Special-room content layer (start stairs, chest…), drawn above the wear, below the label. */
+  content: Part[];
 }
 
 export interface MazeCorridor {
@@ -96,6 +100,7 @@ export function mazeLayout(
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
         overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames),
+        content: r && state !== 'unknown' ? contentParts({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied }, available) : [],
       });
       if (!r) continue;
       for (const [dx, dy, dir] of [[1, 0, 'h'], [0, 1, 'v']] as const) {

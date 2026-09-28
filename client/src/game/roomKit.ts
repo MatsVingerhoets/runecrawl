@@ -31,7 +31,7 @@ export interface RoomSpec {
   floorVariant: string;
 }
 
-export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition' | 'overlay';
+export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition' | 'overlay' | 'content';
 
 export interface Part {
   name: string;
@@ -286,4 +286,23 @@ export function corridorOverlayParts(key: string, dir: 'h' | 'v', available: rea
     x = onFloor ? (side ? c.x + CORRIDOR_WALL + 1 : c.x + c.w - CORRIDOR_WALL - 1 - def.w) : (side ? c.x + 2 : c.x + c.w - 2 - def.w);
   }
   return [{ name: def.name, x, y, w: def.w, h: def.h, layer: 'overlay' }];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Special-room content (room-kit ticket 12). Start, chest, boss, key and encounter rooms are shown
+// through a CONTENT SLOT in the clear centre of the floor — a content layer drawn above the wear and
+// below the label and tokens — never by changing the base parts. Encounter (task) art comes later
+// (cell-task-illustrations) through the same slot; the boss lives in the alcove, keys are edge markers.
+
+/** The content slot: a 32×32 spot in the clear centre, above the label band. */
+export const CONTENT_SLOT = { x: CELL / 2 - 16, y: CLEAR_RECT.y + 4, w: 32, h: 32 } as const;
+
+export type RoomKindLike = 'start' | 'task' | 'chest' | 'boss';
+export interface RoomContent { kind: RoomKindLike; chestEmptied?: boolean }
+
+/** The content-layer parts of a room by kind: the entrance stairs, a closed / opened chest; nothing for task and boss rooms yet. */
+export function contentParts(content: RoomContent, available: readonly string[]): Part[] {
+  const name = content.kind === 'start' ? 'stairs' : content.kind === 'chest' ? (content.chestEmptied ? 'chest_open' : 'chest_closed') : undefined;
+  if (!name || !available.includes(name)) return [];
+  return [{ name, ...CONTENT_SLOT, layer: 'content' }];
 }

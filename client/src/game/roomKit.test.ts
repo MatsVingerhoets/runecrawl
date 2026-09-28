@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELL, CLEAR_RECT, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, overlayParts, PITCH, roomParts, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part } from './roomKit';
+import { CELL, CLEAR_RECT, CONTENT_SLOT, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, overlayParts, PITCH, roomParts, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -213,5 +213,22 @@ describe('corridorOverlayParts', () => {
         expect(overlaps(p, centre)).toBe(false);
       }
     }
+  });
+});
+
+describe('contentParts', () => {
+  const ART = ['stairs', 'chest_closed', 'chest_open'];
+  it('shows special rooms through the content slot in the clear centre', () => {
+    expect(contentParts({ kind: 'start' }, ART)).toEqual([{ name: 'stairs', ...CONTENT_SLOT, layer: 'content' }]);
+    expect(contentParts({ kind: 'chest' }, ART)[0]!.name).toBe('chest_closed');
+    expect(contentParts({ kind: 'chest', chestEmptied: true }, ART)[0]!.name).toBe('chest_open');
+    expect(contentParts({ kind: 'task' }, ART)).toEqual([]);
+    expect(contentParts({ kind: 'boss' }, ART)).toEqual([]);
+    expect(contentParts({ kind: 'start' }, [])).toEqual([]);
+    const c = CLEAR_RECT;
+    expect(CONTENT_SLOT.x).toBeGreaterThanOrEqual(c.x);
+    expect(CONTENT_SLOT.y).toBeGreaterThanOrEqual(c.y);
+    expect(CONTENT_SLOT.x + CONTENT_SLOT.w).toBeLessThanOrEqual(c.x + c.w);
+    expect(CONTENT_SLOT.y + CONTENT_SLOT.h).toBeLessThanOrEqual(c.y + c.h);
   });
 });
