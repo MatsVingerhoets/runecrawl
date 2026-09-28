@@ -117,3 +117,8 @@ button.link:hover { background: none; color: #e8d9b0; }
 .spec article th { background: #221c16; color: #ffb000; }
 .spec article li { margin: 0.2rem 0; }
 .spec .sw { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 0.3em; border: 1px solid #8a7a5a; vertical-align: -0.1em; }
+.spec .gallery h2 { color: #ffb000; border-bottom: 2px solid #5a2d0c; padding-bottom: 0.2rem; margin-top: 2rem; }
+.spec .card { display: flex; gap: 1.2rem; align-items: flex-start; padding: 0.8rem 0; border-bottom: 1px solid #3a2a1a; }
+.spec .card img { image-rendering: pixelated; border: 2px solid #5a2d0c; flex: none; }
+.spec .card .meta { font-size: 0.9rem; }
+.spec .card .meta p { margin: 0.3rem 0; color: #c9b58e; }

@@ -2,15 +2,40 @@
  * Dev-only spec viewer: renders the art specs (art/CONTENT-KIT.md, art/ROOM-KIT.md) as a page so the
  * owner can read them in the browser. Hex codes get a colour swatch; the kit reference sheet sits on top.
  */
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { marked } from 'marked';
 import contentKit from '../../../art/CONTENT-KIT.md?raw';
 import roomKit from '../../../art/ROOM-KIT.md?raw';
 
-const SPECS: Record<string, { title: string; md: string; sheet: string }> = {
-  '/content-kit': { title: 'Content kit', md: contentKit, sheet: '/art/kit-room-combos-x3.png' },
+const SPECS: Record<string, { title: string; md: string; sheet: string; gallery?: boolean }> = {
+  '/content-kit': { title: 'Content kit', md: contentKit, sheet: '/art/kit-room-combos-x3.png', gallery: true },
   '/room-kit': { title: 'Room kit', md: roomKit, sheet: '/art/kit-wear-x3.png' },
 };
+
+interface GalleryItem { name: string; w: number; h: number; screenW: number; screenH: number; note: string }
+
+/** Every content sprite in the manifest, magnified and inside the reference room (written by scripts/content-sheet.mjs). */
+function Gallery() {
+  const [items, setItems] = useState<GalleryItem[]>([]);
+  useEffect(() => { fetch('/art/content/index.json').then((r) => (r.ok ? r.json() : [])).then(setItems).catch(() => setItems([])); }, []);
+  return (
+    <section className="gallery">
+      <h2>Sprites so far</h2>
+      {items.length === 0 && <p>No content sprites yet.</p>}
+      {items.map((it) => (
+        <div key={it.name} className="card">
+          <img src={`/art/content/${it.name}-room.png`} alt={`${it.name} in a room`} width={320} height={320} />
+          <img src={`/art/content/${it.name}.png`} alt={it.name} width={it.w * 8} height={it.h * 8} />
+          <div className="meta">
+            <code>{it.name}</code>
+            <p>{it.w} × {it.h} authored, {it.screenW} × {it.screenH} on screen</p>
+            <p>{it.note}</p>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
 export const SPEC_ROUTES = Object.keys(SPECS);
 
 /** `<code>#rrggbb</code>` → the same with a swatch in front, so the palette tables show their colours. */
@@ -30,6 +55,7 @@ export function SpecPage({ path }: { path: string }) {
         <a href="/preview">Preview board</a>
       </nav>
       <article dangerouslySetInnerHTML={{ __html: html }} />
+      {spec.gallery && <Gallery />}
       <figure>
         <h2>Reference sheet</h2>
         <img src={spec.sheet} alt={`${spec.title} reference sheet`} />
