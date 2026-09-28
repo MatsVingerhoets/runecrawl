@@ -1,6 +1,6 @@
 ---
 title: Corridor kit 2: vertical corridor base
-status: doing
+status: done
 created: 2026-09-28
 updated: 2026-09-28
 ---
@@ -9,4 +9,4 @@ Spec: `art/ROOM-KIT.md` Corridors. Blocked by: corridor-kit-01-horizontal-base. 
 
 Acceptance criteria:
 - [x] In the atlas; floor columns line up with the room doorway (piece x 18–62 = the door passage; tested)
-- [ ] Matches the horizontal corridor and the room walls; owner approves on the board
+- [x] Matches the horizontal corridor and the room walls; owner approves on the board (2026-09-28)

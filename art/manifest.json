@@ -209,6 +209,42 @@
       "$comment": "Corridor kit ticket 2: vertical connector (the horizontal piece rotated), 40×24 authored; drawn at (40, CELL) from the north room's origin."
     },
     {
+      "name": "corridor_transition_left_01",
+      "file": "corridor_transition_left_01.png",
+      "w": 16,
+      "h": 80,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Corridor kit ticket 3: end blocks over the left end of a corridor's wall bands where they meet the room wall (transparent over the floor)."
+    },
+    {
+      "name": "corridor_transition_right_01",
+      "file": "corridor_transition_right_01.png",
+      "w": 16,
+      "h": 80,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Corridor kit ticket 3: end blocks over the right end of a corridor's wall bands where they meet the room wall (transparent over the floor)."
+    },
+    {
+      "name": "corridor_transition_top_01",
+      "file": "corridor_transition_top_01.png",
+      "w": 80,
+      "h": 16,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Corridor kit ticket 3: end blocks over the top end of a corridor's wall bands where they meet the room wall (transparent over the floor)."
+    },
+    {
+      "name": "corridor_transition_bottom_01",
+      "file": "corridor_transition_bottom_01.png",
+      "w": 80,
+      "h": 16,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Corridor kit ticket 3: end blocks over the bottom end of a corridor's wall bands where they meet the room wall (transparent over the floor)."
+    },
+    {
       "name": "floor",
       "file": "floor.png",
       "w": 64,

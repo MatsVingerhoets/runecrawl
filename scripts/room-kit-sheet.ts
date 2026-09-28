@@ -1,11 +1,12 @@
 /**
  * Renders every door combination of one room-kit cell into a contact sheet (ticket 8 acceptance):
- *   npx tsx scripts/room-kit-sheet.ts  →  client/public/art/kit-room-combos-x3.png
+ *   npx tsx scripts/room-kit-sheet.ts  →  client/public/art/kit-room-combos-x3.png (16 door combinations)
+ *                                        client/public/art/kit-corridors-x3.png (four rooms, one corridor per axis)
  * Uses the same roomParts() as the renderer and the authored (half-size) PNGs in art/gen.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { CELL, roomParts } from '../client/src/game/roomKit';
+import { CELL, corridorParts, PITCH, roomParts, type Part } from '../client/src/game/roomKit';
 
 const S = 2; // authored px → screen px
 const read = (name: string) => PNG.sync.read(readFileSync(`art/gen/${name}.png`));
@@ -42,3 +43,32 @@ for (let i = 0; i < 16; i++) {
 }
 writeFileSync('client/public/art/kit-room-combos-x3.png', PNG.sync.write(sheet));
 console.log('wrote client/public/art/kit-room-combos-x3.png');
+
+// --- four rooms at the grid pitch: TL–TR joined horizontally, TL–BL vertically, the other gaps empty
+const blitParts = (out: PNG, parts: Part[], ox: number, oy: number) => {
+  for (const part of parts) {
+    const p = img(part.name);
+    for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) {
+      const s = (y * p.width + x) * 4;
+      if (p.data[s + 3] === 0) continue;
+      const px = ox + part.x / S + x, py = oy + part.y / S + y;
+      for (let ky = 0; ky < K; ky++) for (let kx = 0; kx < K; kx++) {
+        const X = px * K + kx, Y = py * K + ky;
+        if (X < 0 || Y < 0 || X >= out.width || Y >= out.height) continue;
+        const d = (Y * out.width + X) * 4;
+        out.data[d] = p.data[s]; out.data[d + 1] = p.data[s + 1]; out.data[d + 2] = p.data[s + 2]; out.data[d + 3] = 255;
+      }
+    }
+  }
+};
+const P = PITCH / S;
+const four = new PNG({ width: (2 * P) * K, height: (2 * P) * K });
+for (let i = 0; i < four.data.length; i += 4) { four.data[i] = 0x18; four.data[i + 1] = 0x14; four.data[i + 2] = 0x10; four.data[i + 3] = 255; }
+blitParts(four, corridorParts('h'), 0, 0);
+blitParts(four, corridorParts('v'), 0, 0);
+blitParts(four, roomParts({ north: false, east: true, south: true, west: false, floorVariant: 'floor_base_01' }), 0, 0);
+blitParts(four, roomParts({ north: false, east: false, south: false, west: true, floorVariant: 'floor_base_02' }), P, 0);
+blitParts(four, roomParts({ north: true, east: false, south: false, west: false, floorVariant: 'floor_base_03' }), 0, P);
+blitParts(four, roomParts({ north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' }), P, P);
+writeFileSync('client/public/art/kit-corridors-x3.png', PNG.sync.write(four));
+console.log('wrote client/public/art/kit-corridors-x3.png');

@@ -29,7 +29,7 @@ export interface RoomSpec {
   floorVariant: string;
 }
 
-export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor';
+export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition';
 
 export interface Part {
   name: string;
@@ -82,10 +82,22 @@ export const CORRIDOR_V = { x: DOOR_X + 2 - CORRIDOR_WALL, y: CELL, w: CORRIDOR_
 
 /**
  * The parts of the corridor joining a room to its east ('h') or south ('v') neighbour, in z-order,
- * relative to that room's origin. Transitions over the ends arrive with corridor-kit-03.
+ * relative to that room's origin: the base, then the two transition end blocks over its ends.
  */
 export function corridorParts(dir: 'h' | 'v'): Part[] {
-  return dir === 'h'
-    ? [{ name: 'corridor_horizontal_01', ...CORRIDOR_H, layer: 'corridor' }]
-    : [{ name: 'corridor_vertical_01', ...CORRIDOR_V, layer: 'corridor' }];
+  const t = WALL; // a transition is one wall thickness long
+  if (dir === 'h') {
+    const c = CORRIDOR_H;
+    return [
+      { name: 'corridor_horizontal_01', ...c, layer: 'corridor' },
+      { name: 'corridor_transition_left_01', x: c.x, y: c.y, w: t, h: c.h, layer: 'transition' },
+      { name: 'corridor_transition_right_01', x: c.x + c.w - t, y: c.y, w: t, h: c.h, layer: 'transition' },
+    ];
+  }
+  const c = CORRIDOR_V;
+  return [
+    { name: 'corridor_vertical_01', ...c, layer: 'corridor' },
+    { name: 'corridor_transition_top_01', x: c.x, y: c.y, w: c.w, h: t, layer: 'transition' },
+    { name: 'corridor_transition_bottom_01', x: c.x, y: c.y + c.h - t, w: c.w, h: t, layer: 'transition' },
+  ];
 }

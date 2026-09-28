@@ -316,6 +316,13 @@ The horizontal corridor rotated 90° clockwise: the wall bands become the left/r
 lines facing the floor and the blocks stacked like the side walls. Drawn at (40, 160) from the north room.
 Two-rooms-per-axis preview: `/art/kit-corridors-x3.png`.
 
+### Corridor kit 3 — `corridor_transition_left/right/top/bottom_01.png` ✅ (8×40 / 40×8 authored), free
+
+End blocks cut from the corridor's own wall bands (first 8 columns, rows 0–8 and 31–39) with a solid joint
+on the corridor side, transparent over the floor rows; right = mirror, top/bottom = rotations. Drawn over
+both ends of every corridor (`corridorParts()` returns base + two transitions), so each wall band ends in a
+tidy jamb block against the room wall instead of a cut block.
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

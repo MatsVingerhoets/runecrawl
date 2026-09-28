@@ -80,3 +80,27 @@ describe('corridorParts', () => {
     expect(v.x + v.w - CORRIDOR_WALL).toBe(DOOR_X + DOOR - 2);
   });
 });
+
+describe('corridor transitions', () => {
+  it('caps both ends of the corridor, inside its rect, drawn after the base', () => {
+    for (const dir of ['h', 'v'] as const) {
+      const [base, a, b] = corridorParts(dir);
+      expect(base!.layer).toBe('corridor');
+      expect(a!.layer).toBe('transition');
+      expect(b!.layer).toBe('transition');
+      for (const t of [a!, b!]) {
+        expect(t.x).toBeGreaterThanOrEqual(base!.x);
+        expect(t.y).toBeGreaterThanOrEqual(base!.y);
+        expect(t.x + t.w).toBeLessThanOrEqual(base!.x + base!.w);
+        expect(t.y + t.h).toBeLessThanOrEqual(base!.y + base!.h);
+      }
+      if (dir === 'h') {
+        expect(a).toMatchObject({ name: 'corridor_transition_left_01', x: CELL, w: WALL });
+        expect(b).toMatchObject({ name: 'corridor_transition_right_01', x: PITCH - WALL, w: WALL });
+      } else {
+        expect(a).toMatchObject({ name: 'corridor_transition_top_01', y: CELL, h: WALL });
+        expect(b).toMatchObject({ name: 'corridor_transition_bottom_01', y: PITCH - WALL, h: WALL });
+      }
+    }
+  });
+});
