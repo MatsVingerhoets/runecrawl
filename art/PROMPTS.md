@@ -239,6 +239,26 @@ layout" part of the prompt was not kept, but the style, tone and scale are ident
 ticket asks for. Both installed; the board picks a variant per room from an FNV hash of the room id.
 Side-by-side preview at `/art/kit-floor-variants-x4.png`. $0.059, balance $10.08.
 
+### Ticket 3 — `wall_top_01.png` ✅ (64×16 authored → 128×32, the strip between the top corners)
+
+Palette for walls = the six floor colours + `#2c1f10` (joints) + `#8a6a3e` (block edges), 8 swatches as `input_palette`.
+
+| take | style / size / seed | result |
+|---|---|---|
+| 1 | `rd_tile__single_tile` 64×16, seed 31, palette | a plain speckled band, no blocks, no joints, no carving — the texture style cannot do structure. `candidates/wall-top-take1-single-tile-noise.png`, $0.025 |
+| 2 | `rd_tile__tile_object` 64×16, seed 31, palette | a row of loose rounded boulders with transparent gaps, no border — an "object", not masonry. `candidates/wall-top-take2-tile-object-boulders.png`, $0.025 |
+| 3 ✅ | **`rd_pro__topdown` 64×16**, seed 31, palette, `floor_base_01` as `reference_images` | a carved hieroglyph border (rows 0–6) over a dark joint and one course of rectangular blocks (rows 8–15), 8 colours all from the palette, lum 87, fills edge to edge. **Installed.** $0.18, balance $9.85 |
+
+Prompt (take 3): *A flat horizontal band of ancient Egyptian tomb wall masonry filling the whole image edge to
+edge, drawn as the top border of a 2D map room: one course of large rectangular worn sandstone blocks
+separated by thin dark mortar joints, with a thin carved hieroglyphic border running along the top edge of
+the band. A few small cracks and chipped block corners. Strictly flat and orthographic, no perspective, no
+vanishing point, no floor, no objects, no props, no background. Dim tomb light, dark dusty sandstone, muted
+brown.* `bypass_prompt_expansion: true`.
+
+Learned: **structured pieces (walls, corners, doors, transitions) need RD Pro** ($0.18; the palette lock
+keeps them in the kit); the cheap `rd_tile__*` styles are for textures (floors) and small cut-outs (overlays).
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

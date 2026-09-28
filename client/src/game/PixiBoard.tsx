@@ -31,6 +31,7 @@ const PASSAGE = 0x15100b; // corridor / alcove ground until they get their own a
 const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (owner, 2026-09-28); 3 shows all
 const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03']; // room-kit tickets 1–2; a 128×128 floor sits under the walls
 const WALL_PLACEHOLDER = 0x3a2c18; // flat band where the wall strips go until they exist (tickets 3–6)
+const WALL_TOP_ART = 'wall_top_01'; // room-kit ticket 3: 128×32 strip between the top corners
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -173,6 +174,12 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
   walls.rect(0, 0, CW, WALL_TOP).rect(0, CH - WALL, CW, WALL).rect(0, 0, WALL, CH).rect(CW - WALL, 0, WALL, CH);
   walls.fill({ color: darken(WALL_PLACEHOLDER, dim) });
   c.addChild(walls);
+  if (hasArt(WALL_TOP_ART)) {
+    const w = sprite(WALL_TOP_ART);
+    w.position.set(WALL, 0);
+    w.tint = darken(0xffffff, dim);
+    c.addChild(w);
+  }
   return c;
 }
 

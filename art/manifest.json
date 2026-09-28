@@ -83,6 +83,15 @@
       "$comment": "Room kit ticket 2: subtle variant of floor_base_01 (tile_variation, same palette)."
     },
     {
+      "name": "wall_top_01",
+      "file": "wall_top_01.png",
+      "w": 128,
+      "h": 32,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 3: top wall strip (hieroglyph border over one block course), 64×16 authored, drawn at (16,0) of the cell between the top corners."
+    },
+    {
       "name": "floor",
       "file": "floor.png",
       "w": 64,
