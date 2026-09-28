@@ -5,8 +5,8 @@ created: 2026-09-28
 updated: 2026-09-28
 ---
 
-Spec: `art/ROOM-KIT.md`. Blocked by: room-kit-08-single-room-prototype. Derive per-cell `{ north, east, south, west, floorVariant, overlays }` from the board's edges and render wall or door per side automatically; fog states keep working.
+Spec: `art/ROOM-KIT.md`. Blocked by: corridor-kit-04-two-room-prototype. **Corridor update (2026-09-28): rooms are connected THROUGH corridors, never by touching.** Layout at the 208px pitch (48px gap on both axes); derive per-cell `{ north, east, south, west, floorVariant, overlays }` from `view.edges`, draw door + corridor (+ its overlay) per connected side and the empty gap otherwise; door-key labels and one-way arrows move onto the corridor; fog: corridor dim = the brighter of its two rooms. Plate, alcove corridor and win chrome follow the new size.
 
 Acceptance criteria:
 - [ ] Room data built from `view.edges` (tests); unknown/known/visited dimming unchanged
-- [ ] Neighbouring open cells connect visually; screenshot of the whole ToA grid approved
+- [ ] Connected neighbours show a corridor, unconnected ones an empty gap; whole ToA grid screenshot (plus /preview fog) approved

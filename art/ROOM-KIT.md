@@ -20,7 +20,7 @@ atlas (`scale: 2` in `art/manifest.json`). Sizes below are **screen px (authored
 
 | piece | size | where in the cell |
 |---|---|---|
-| cell (one maze room) | 160 × 160 (80 × 80) | 7 × 7 cells, no gap between cells |
+| cell (one maze room) | 160 × 160 (80 × 80) | 7 × 7 cells, 48 px gap between cells for corridors (grid pitch 208) |
 | wall_top | 128 × 32 (64 × 16) | x 16–144, y 0–32 |
 | wall_bottom | 128 × 16 (64 × 8) | x 16–144, y 144–160 |
 | wall_left / wall_right | 16 × 112 (8 × 56) | y 32–144, x 0–16 / 144–160 |
@@ -71,9 +71,41 @@ same name. Kinds and parts:
 - `wall_top_01`, `wall_left_01`, `wall_right_01`, `wall_bottom_01`
 - `corner_tl_01`, `corner_tr_01`, `corner_bl_01`, `corner_br_01`
 - `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (optional `doorframe_*`)
+- `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_left/right/top/bottom_01`
+- `overlay_corridor_crack_01`, `overlay_corridor_rubble_01`, `overlay_corridor_sand_01`
 - `overlay_wall_<what>_NN`, `overlay_corner_<what>_NN`, `overlay_floor_<what>_NN`
 - Rejected takes go to `art/gen/candidates/` with a descriptive name; prompts, seeds and costs
   are logged in `art/PROMPTS.md` (batch 7).
+
+## Corridors (owner, 2026-09-28: rooms no longer touch)
+
+Adjacent rooms are separated by a **gap of 48 px (24 authored)** — 30 % of the room width — so
+the 7 × 7 grid pitch is **208 px** (160 + 48) on both axes. Two rooms that are connected in the
+maze get a **straight corridor** in that gap; unconnected neighbours keep the empty gap (plate
+background). Corridors are horizontal or vertical only; no bends or junctions (a corridor is a
+connector between exactly two doorways, never an extra room). Same palette, same projection,
+same lock via `input_palette`.
+
+| piece | size | where |
+|---|---|---|
+| corridor_horizontal_NN | 48 × 80 (24 × 40) | the gap between two rooms in a row; y = room y + 40, so its 48 px floor (y 16–64 of the piece) lines up with the 48 px doorways (room y 56–104) |
+| corridor_vertical_NN | 80 × 48 (40 × 24) | the gap between two rooms in a column; x = room x + 40 |
+| corridor_transition_left / right_NN | 16 × 80 (8 × 40) | drawn over the left / right end of a horizontal corridor where its two wall bands butt into the room wall beside the doorway (jambs, threshold) |
+| corridor_transition_top / bottom_NN | 80 × 16 (40 × 8) | the same for the top / bottom end of a vertical corridor |
+| overlay_corridor_<what>_NN | ≤ 24 × 24 (12 × 12), transparent | on a corridor wall band or the floor edge; never on the centre line (the middle 24 px of the 48 px floor) |
+
+- Corridor walls are 16 px bands on both sides (the corridor is too short for a decorative top
+  band); the floor is 48 px across, the same tile family as the room floor.
+- A connected side is drawn as **room door piece → transition → corridor base → transition →
+  door piece**; the door pieces of ticket 7 stay exactly as specified, the corridor never
+  replaces them.
+- Wear: 0–1 overlay per corridor, half of the corridors bare, small wall cracks / chipped
+  masonry / rubble at a wall foot / sand along a wall edge only. No props, puddles or centre
+  objects. A corridor must always read as passable.
+- Fog: a corridor is drawn only for an edge the client knows (`view.edges`); its dim is the
+  brighter of its two rooms' states (visited + visited = full, visited + known = known).
+  Door-key labels and one-way arrows sit on the corridor, not on the room edge.
+- Layering per corridor: base → overlay → transitions → key text / arrow.
 
 ## Layering (renderer z-order per cell, bottom to top)
 
