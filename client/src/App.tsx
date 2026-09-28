@@ -5,6 +5,7 @@ import { PixiBoard } from './game/PixiBoard';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
 import { previewTeams, previewView } from './game/previewFixture';
+import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 
 type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'user'; me: Me };
 
@@ -54,6 +55,7 @@ export function App() {
       </main>
     );
   }
+  if (import.meta.env.DEV && SPEC_ROUTES.includes(window.location.pathname)) return <SpecPage path={window.location.pathname} />;
   if (window.location.pathname === '/admin') {
     if (auth.kind === 'loading') return <main className="splash">…</main>;
     if (auth.kind !== 'user' || !auth.me.isAdmin) return <main className="splash"><p>Admins only.</p><a className="button" href="/">Back</a></main>;

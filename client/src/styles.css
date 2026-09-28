@@ -98,3 +98,22 @@ button.link:hover { background: none; color: #e8d9b0; }
 .game .board { max-width: none; margin-top: 0.6rem; }
 .game .dink { margin: 0.6rem 0; max-width: none; }
 .topbar .reveal { color: #8a7a5a; font-size: 0.9rem; cursor: pointer; }
+/* dev spec viewer (/content-kit, /room-kit) */
+.spec { max-width: 64rem; margin: 0 auto; padding: 1rem 1.2rem 4rem; font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.5; }
+.spec nav { display: flex; gap: 1.2rem; margin-bottom: 1rem; }
+.spec nav a { color: #ffb000; }
+.spec nav a.current { color: #e8d9b0; text-decoration: none; border-bottom: 2px solid #ffb000; }
+.spec figure { margin: 2rem 0 0; }
+.spec figure h2 { color: #ffb000; border-bottom: 2px solid #5a2d0c; padding-bottom: 0.2rem; }
+.spec figure img { max-width: 100%; image-rendering: pixelated; border: 2px solid #5a2d0c; }
+.spec figcaption { color: #8a7a5a; font-size: 0.85rem; }
+.spec article h1 { color: #ffb000; text-shadow: 3px 3px 0 #5a2d0c; font-size: 1.8rem; }
+.spec article h2 { color: #ffb000; border-bottom: 2px solid #5a2d0c; padding-bottom: 0.2rem; margin-top: 2rem; }
+.spec article blockquote { border-left: 4px solid #5a2d0c; margin: 0; padding: 0.2rem 1rem; color: #c9b58e; background: #1c1713; }
+.spec article code { font-family: ui-monospace, 'Courier New', monospace; background: #221c16; padding: 0 0.3em; border-radius: 2px; white-space: nowrap; }
+.spec article pre code { display: block; white-space: pre; padding: 0.5rem; }
+.spec article table { border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+.spec article th, .spec article td { text-align: left; vertical-align: top; padding: 0.3rem 0.6rem; border: 1px solid #3a2a1a; }
+.spec article th { background: #221c16; color: #ffb000; }
+.spec article li { margin: 0.2rem 0; }
+.spec .sw { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 0.3em; border: 1px solid #8a7a5a; vertical-align: -0.1em; }
