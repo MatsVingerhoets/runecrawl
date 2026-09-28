@@ -29,7 +29,7 @@ export interface RoomSpec {
   floorVariant: string;
 }
 
-export type PartLayer = 'floor' | 'wall' | 'corner' | 'door';
+export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor';
 
 export interface Part {
   name: string;
@@ -70,4 +70,22 @@ export function roomParts(spec: RoomSpec): Part[] {
   if (spec.west) parts.push({ name: 'door_left_01', x: 0, y: DOOR_Y, w: WALL, h: DOOR, layer: 'door' });
   if (spec.east) parts.push({ name: 'door_right_01', x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR, layer: 'door' });
   return parts;
+}
+
+/** Corridor geometry (art/ROOM-KIT.md, Corridors): 80 across = 18 wall + 44 floor + 18 wall, matching the door passage. */
+export const CORRIDOR_ACROSS = 80;
+export const CORRIDOR_WALL = 18;
+export const CORRIDOR_FLOOR = CORRIDOR_ACROSS - 2 * CORRIDOR_WALL; // 44 = DOOR − the two 2px jambs
+/** Where a corridor sits, relative to the origin of the room on its west (horizontal) or north (vertical) side. */
+export const CORRIDOR_H = { x: CELL, y: DOOR_Y + 2 - CORRIDOR_WALL, w: GAP, h: CORRIDOR_ACROSS } as const; // y 44
+export const CORRIDOR_V = { x: DOOR_X + 2 - CORRIDOR_WALL, y: CELL, w: CORRIDOR_ACROSS, h: GAP } as const; // x 40
+
+/**
+ * The parts of the corridor joining a room to its east ('h') or south ('v') neighbour, in z-order,
+ * relative to that room's origin. Transitions over the ends arrive with corridor-kit-03.
+ */
+export function corridorParts(dir: 'h' | 'v'): Part[] {
+  return dir === 'h'
+    ? [{ name: 'corridor_horizontal_01', ...CORRIDOR_H, layer: 'corridor' }]
+    : [{ name: 'corridor_vertical_01', ...CORRIDOR_V, layer: 'corridor' }];
 }

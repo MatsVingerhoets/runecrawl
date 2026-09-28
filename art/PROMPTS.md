@@ -302,6 +302,14 @@ clear passage is 22 authored = 44 px and the corridor floor is sized to match. G
 RD Pro risks arches and perspective for no gain; decorated frames stay optional (`doorframe_*`). The board
 draws a door piece on every connected side of a known room (`DOORS` in `PixiBoard.tsx`).
 
+### Corridor kit 1 — `corridor_horizontal_01.png` ✅ (24×40 authored → 48×80), free
+
+Derived: rows 0–8 = an outer joint row + the bottom-wall masonry flipped (blocks) + the solid base line
+facing the floor; rows 9–30 = 22 rows of `floor_base_01` (its middle band); rows 31–39 = the mirror. So the
+corridor floor (44 px) sits exactly between the door pieces' jambs and the walls are the room walls'
+masonry. Generated corridor masonry (RD Pro, $0.18) stays an option if the owner wants corridors to read
+differently from rooms.
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

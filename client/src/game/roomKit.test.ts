@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELL, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, hash, roomParts, WALL, WALL_TOP } from './roomKit';
+import { CELL, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, PITCH, roomParts, WALL, WALL_TOP } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -58,5 +58,25 @@ describe('floorVariantFor', () => {
     const seen = new Set(Array.from({ length: 49 }, (_, i) => floorVariantFor(`toa:${i % 7},${Math.floor(i / 7)}`)));
     expect(seen.size).toBe(FLOORS.length);
     expect(hash('a')).not.toBe(hash('b'));
+  });
+});
+
+describe('corridorParts', () => {
+  it('fills the gap between two cells exactly', () => {
+    const h = corridorParts('h')[0]!;
+    expect(h).toMatchObject({ name: 'corridor_horizontal_01', x: CELL, w: GAP, layer: 'corridor' });
+    expect(h.x + h.w).toBe(PITCH);
+    const v = corridorParts('v')[0]!;
+    expect(v).toMatchObject({ name: 'corridor_vertical_01', y: CELL, h: GAP });
+    expect(v.y + v.h).toBe(PITCH);
+  });
+
+  it("lines its floor up with the door pieces' clear passage (inside the 2px jambs)", () => {
+    const h = corridorParts('h')[0]!;
+    expect(h.y + CORRIDOR_WALL).toBe(DOOR_Y + 2);
+    expect(h.y + h.h - CORRIDOR_WALL).toBe(DOOR_Y + DOOR - 2);
+    const v = corridorParts('v')[0]!;
+    expect(v.x + CORRIDOR_WALL).toBe(DOOR_X + 2);
+    expect(v.x + v.w - CORRIDOR_WALL).toBe(DOOR_X + DOOR - 2);
   });
 });

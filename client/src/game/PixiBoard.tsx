@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
-import { CELL, FLOOR_RECT, FLOORS, floorVariantFor, roomParts, type RoomSpec } from './roomKit';
+import { CELL, corridorParts, FLOOR_RECT, FLOORS, floorVariantFor, GAP, PITCH, roomParts, type RoomSpec } from './roomKit';
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
@@ -117,8 +117,10 @@ function layouts(view: TeamView): LabLayout[] {
   for (const lab of view.board.labyrinths.slice(0, LABYRINTHS_SHOWN)) {
     const cols = lab.grid?.cols ?? 7;
     const rows = lab.grid?.rows ?? 7;
-    const plate = { x: ox - PAD, y: oy - PAD - TITLE_H, w: cols * CW + CORRIDOR + ALCOVE_W + 2 * PAD, h: rows * CH + 2 * PAD + TITLE_H };
-    const alcove = { x: ox + cols * CW + CORRIDOR, y: oy + CH / 2, w: ALCOVE_W, h: (rows - 1) * CH };
+    const gridW = cols * PITCH - GAP; // cells at the corridor pitch, no gap after the last one
+    const gridH = rows * PITCH - GAP;
+    const plate = { x: ox - PAD, y: oy - PAD - TITLE_H, w: gridW + CORRIDOR + ALCOVE_W + 2 * PAD, h: gridH + 2 * PAD + TITLE_H };
+    const alcove = { x: ox + gridW + CORRIDOR, y: oy + CH / 2, w: ALCOVE_W, h: (rows - 1) * PITCH };
     list.push({ id: lab.id, name: lab.name, theme: lab.theme ?? DEFAULT_THEME, cols, rows, ox, oy, plate, alcove });
     ox = plate.x + plate.w + PLATE_GAP + PAD;
   }
@@ -170,7 +172,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const cur = view.state.currentRoom;
   const edgeBetween = (a: string, b: string) => view.edges.find((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
   const known = (r: RoomView | undefined) => !!r && (r.visited || !!revealAll);
-  const cellOrigin = (lab: LabLayout, x: number, y: number) => ({ x: lab.ox + x * CW, y: lab.oy + y * CH });
+  const cellOrigin = (lab: LabLayout, x: number, y: number) => ({ x: lab.ox + x * PITCH, y: lab.oy + y * PITCH });
+  const dimOf = (r: RoomView | undefined) => (!r ? 0.34 : known(r) ? 1 : 0.55); // fog: unknown / known-unvisited / visited
 
   const plates = new Container();
   const rooms = new Container();
@@ -217,7 +220,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const r = byPos.get(`${lab.id}:${x},${y}`);
         const o = cellOrigin(lab, x, y);
         const state = !r ? 'unknown' : known(r) ? 'visited' : 'known';
-        const dim = state === 'unknown' ? 0.34 : state === 'known' ? 0.55 : 1;
+        const dim = dimOf(r);
         const key = r?.id ?? `${lab.id}:${x},${y}`;
         const side = (dx: number, dy: number) => {
           if (!r || !known(r)) return false;
@@ -247,6 +250,27 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
     }
 
+    // --- corridors in the gaps: one per known edge to the east / south neighbour (corridor-kit); empty gap otherwise
+    for (let y = 0; y < lab.rows; y++) {
+      for (let x = 0; x < lab.cols; x++) {
+        const r = byPos.get(`${lab.id}:${x},${y}`);
+        if (!r) continue;
+        const o = cellOrigin(lab, x, y);
+        for (const [dx, dy, dir] of [[1, 0, 'h'], [0, 1, 'v']] as const) {
+          const n = byPos.get(`${lab.id}:${x + dx},${y + dy}`);
+          if (!n || !(known(r) || known(n)) || !edgeBetween(r.id, n.id)) continue;
+          const dim = Math.max(dimOf(r), dimOf(n));
+          for (const part of corridorParts(dir)) {
+            if (!hasArt(part.name)) continue;
+            const p = sprite(part.name);
+            p.position.set(o.x + part.x, o.y + part.y);
+            p.tint = darken(0xffffff, dim);
+            rooms.addChild(p);
+          }
+        }
+      }
+    }
+
     // --- edge markers on known cells: door keys and one-way arrows (gameplay info only, no art yet)
     for (let y = 0; y < lab.rows; y++) {
       for (let x = 0; x < lab.cols; x++) {
@@ -254,8 +278,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         if (!r || !known(r)) continue;
         const o = cellOrigin(lab, x, y);
         const sides: [dx: number, dy: number, mx: number, my: number][] = [
-          [1, 0, o.x + CW, o.y + CH / 2],
-          [0, 1, o.x + CW / 2, o.y + CH],
+          [1, 0, o.x + CW + GAP / 2, o.y + CH / 2],
+          [0, 1, o.x + CW / 2, o.y + CH + GAP / 2],
         ];
         for (const [dx, dy, mx, my] of sides) {
           const neighbour = byPos.get(`${lab.id}:${x + dx},${y + dy}`);
@@ -284,8 +308,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const ground = new Graphics();
     ground.roundRect(a.x, a.y, a.w, a.h, 6).fill({ color: bossRoom ? th.alcove : th.fog }).stroke({ width: 2, color: 0x000000, alpha: 0.6 });
     if (exitRow !== undefined) {
-      const cy = lab.oy + exitRow * CH + CH / 2;
-      ground.rect(lab.ox + lab.cols * CW, cy - 20, CORRIDOR, 40).fill({ color: PASSAGE });
+      const cy = lab.oy + exitRow * PITCH + CH / 2;
+      ground.rect(lab.ox + lab.cols * PITCH - GAP, cy - 20, CORRIDOR, 40).fill({ color: PASSAGE });
     }
     rooms.addChild(ground);
     const alc = new Container();
@@ -331,7 +355,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     }
     if (li === labs.length - 1) {
       const wx = p.x + p.w + PLATE_GAP;
-      const wy = lab.oy + (lab.rows * CH) / 2;
+      const wy = lab.oy + (lab.rows * PITCH - GAP) / 2;
       const chest = sprite(view.state.finished ? 'win_chest_open' : 'win_chest_closed');
       chest.anchor.set(0.5, 1);
       chest.position.set(wx + WIN_W / 2, wy);

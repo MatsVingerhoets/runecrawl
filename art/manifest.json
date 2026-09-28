@@ -191,6 +191,15 @@
       "$comment": "Room kit ticket 7: right doorway — the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
     },
     {
+      "name": "corridor_horizontal_01",
+      "file": "corridor_horizontal_01.png",
+      "w": 48,
+      "h": 80,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Corridor kit ticket 1: horizontal connector in the 48px gap between two rooms, 24×40 authored (9 wall + 22 floor + 9 wall), derived from the wall masonry and the floor; drawn at (CELL, 44) from the west room's origin."
+    },
+    {
       "name": "floor",
       "file": "floor.png",
       "w": 64,
