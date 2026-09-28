@@ -134,15 +134,29 @@ first, approved on the board; then individual transparent overlays (structural w
 each generated on its own and composed procedurally in PixiJS. The centre of every room stays clear.
 Only the ToA labyrinth is shown while this is worked out (`LABYRINTHS_SHOWN = 1`).
 
-### Base room — `room_base.png` ✅ (76×60 → ×2 = 152×120, the cell interior between the wall bands)
+### Base room — `room_base.png` ✅ (80×64 → ×2 = 160×128, one complete room per cell)
 
 | take | style / size / seed | result |
 |---|---|---|
 | 1 | `rd_pro__topdown` 76×60, seed 41, prompt verbatim | clean, no frame, but the wall took 55% of the height (floor 20px too short) — `candidates/room-base-76x60-take1.png` |
 | 2 | 76×88, seed 41, take 1 as `reference_images` | drew a room border on the right + bottom — `candidates/room-base-76x88-take2-framed.png` |
-| 3 ✅ | 112×96, seed 41, take 1 as reference, "cropped detail, continues beyond all four edges" | 8px beige frame + a diagonal shadow wedge on the left; interior clean. **Installed** = crop cols 28–103 × rows 25–84 (76×60: 22 rows face = one block course + carved band + shadow, 38 rows floor), shadow-wedge pixels in the first 14 columns mapped back to their lit palette colours (27-colour image, 189 px remapped). Raw: `candidates/room-base-112x96-take3-raw.png` |
+| 3 | 112×96, seed 41, take 1 as reference, "cropped detail, continues beyond all four edges" | 8px beige frame + a diagonal shadow wedge on the left; interior clean. **Installed** = crop cols 28–103 × rows 25–84 (76×60: 22 rows face = one block course + carved band + shadow, 38 rows floor), shadow-wedge pixels in the first 14 columns mapped back to their lit palette colours (27-colour image, 189 px remapped). Raw: `candidates/room-base-112x96-take3-raw.png` |
 
-Prompt (take 3): *A cropped close-up detail of the inside of an ancient Egyptian tomb seen from above at a
+| 4 ✅ | `rd_pro__topdown` **80×64** (= the whole 160×128 cell at ×2), seed 41, no reference | **Owner: take 3 was too light for a dungeon.** Dark take: a complete room — brick wall tops on all four sides, back-wall face with a hieroglyph band, dim flagstone floor, a doorway notch in the front wall the prompt did not ask for. **Installed as `room_base.png`** (raw, uncropped). 6× preview served at `/art/room-dark-x6.png` on the dev URL. Light take kept as `candidates/room-base-light-76x60-installed-once.png` |
+
+Prompt (take 4, dark): *A single small empty room of an ancient Egyptian tomb deep underground, seen from
+above at a slight angle, the room filling the whole picture edge to edge. Thick sandstone block walls on
+all four sides with thin dark mortar joints, a faded carved border band along the back wall, enclosing a
+worn dusty flagstone floor. Dim and gloomy: dark shadowed sandstone, deep brown shadows, muted dusty
+ochre, low light, only faint warm light from above. Completely empty, no objects, no statues, no props,
+no torches, no doorway, no cracks, nothing on the floor.* — $0.18, balance ≈ $0.56.
+
+**Clean start (owner, 2026-09-28):** the renderer draws nothing structural any more — no caps, faces,
+dividers, columns, arches, props, worn patches or floor tiles. A cell is the base room image + label +
+token; doorways, wear, markers and task art all come later as overlays on top of it. The old tiles stay
+in `art/gen/` and in the atlas but nothing uses them.
+
+Prompt (take 3, light, superseded): *A cropped close-up detail of the inside of an ancient Egyptian tomb seen from above at a
 slight angle. The top third of the image is a flat wall of large sandstone blocks with thin dark mortar
 joints, ending in a narrow faded carved border band, in shadow. The bottom two thirds of the image is a
 worn dusty sandstone flagstone floor with thin joints, plain and quiet, slightly uneven tones. The wall
