@@ -13,3 +13,5 @@ Acceptance criteria:
 - [ ] All unique tasks on the real board have boss art; consistent 48×48 native size and palette
 - [ ] Completed cells show the gravestone instead of the boss; current/uncompleted cells show the boss
 - [ ] Screenshot approved by the owner
+
+2026-09-28: superseded by the content-kit epic — enemy style prototype (content-kit-06), enemy set for the ToA tasks (content-kit-07) and the data-driven content renderer (content-kit-10) cover the boss/monster-per-task-room part; the completed-cell gravestone rule stays here until it is folded into content-kit-10. Owner's call to delete.
