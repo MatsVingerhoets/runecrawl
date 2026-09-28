@@ -228,6 +228,17 @@ slabs, a few tiny chips, dim low tomb light, dark dusty brown sandstone, deep br
 Learned: `input_palette` is the consistency lever for the kit — the output used only the palette's
 tones. Use it (or the approved floor as `reference_images` on RD Pro styles) for every later part.
 
+### Ticket 2 — `floor_base_02.png`, `floor_base_03.png` ✅ (variants, 64×64 authored)
+
+`rd_tile__tile_variation` 64×64, `input_image` = the darkened `floor_base_01`, `strength 0.45`, `num_images 2`,
+seed 23, the six kit colours as `input_palette`, prompt: *the same worn sandstone flagstone floor with
+slightly different wear: a few faint cracks in some slabs, small chipped corners, subtle patches of lighter
+and darker stone, same slab layout, same colours.* Result: two floors in exactly the kit palette (6 and 5
+colours, lum 84–85) with re-laid slab joints (02 a regular running bond, 03 mixed slabs) — the "same
+layout" part of the prompt was not kept, but the style, tone and scale are identical, which is what the
+ticket asks for. Both installed; the board picks a variant per room from an FNV hash of the room id.
+Side-by-side preview at `/art/kit-floor-variants-x4.png`. $0.059, balance $10.08.
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

@@ -29,7 +29,7 @@ const PLATE_GAP = 32;
 const WIN_W = 220;
 const PASSAGE = 0x15100b; // corridor / alcove ground until they get their own art (board-plates-and-bosses)
 const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (owner, 2026-09-28); 3 shows all
-const FLOOR = 'floor_base_01'; // room-kit ticket 1; the seamless 128×128 floor sits under the walls
+const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03']; // room-kit tickets 1–2; a 128×128 floor sits under the walls
 const WALL_PLACEHOLDER = 0x3a2c18; // flat band where the wall strips go until they exist (tickets 3–6)
 
 export interface PixiBoardProps {
@@ -140,15 +140,29 @@ const darken = (color: number, f: number) => {
   return (r << 16) | (g << 8) | b;
 };
 
+/** FNV-1a: a stable per-room number so a room keeps its floor variant across renders. */
+const hash = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+};
+
+/** The floor variant a room gets (ticket 10 will own the full placement rules); undefined until any floor exists. */
+function floorVariant(key: string): string | undefined {
+  const have = FLOORS.filter((n) => hasArt(n));
+  return have.length ? have[hash(key) % have.length] : undefined;
+}
+
 /**
  * One cell of the room kit, tinted down for fog (`dim` 1 = visited): the floor variant under flat
  * placeholder wall bands. Walls, corners, doors and overlays replace the placeholders as they arrive.
  */
-function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number): Container {
+function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, key: string): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
-  if (hasArt(FLOOR)) {
-    const f = sprite(FLOOR);
+  const floor = floorVariant(key);
+  if (floor) {
+    const f = sprite(floor);
     f.position.set(FLOOR_LEFT, FLOOR_TOP);
     f.tint = darken(0xffffff, dim);
     c.addChild(f);
@@ -220,7 +234,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const o = cellOrigin(lab, x, y);
         const state = !r ? 'unknown' : known(r) ? 'visited' : 'known';
         const dim = state === 'unknown' ? 0.34 : state === 'known' ? 0.55 : 1;
-        rooms.addChild(roomCell(o, th, dim));
+        rooms.addChild(roomCell(o, th, dim, r?.id ?? `${lab.id}:${x},${y}`));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         const cell = new Container();

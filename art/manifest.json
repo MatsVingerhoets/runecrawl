@@ -65,6 +65,24 @@
       "$comment": "Room kit (art/ROOM-KIT.md) ticket 1: seamless tomb floor, 64×64 authored, drawn under the wall strips at (16,32) of the 160×160 cell. Generated in colour, shared, not recoloured."
     },
     {
+      "name": "floor_base_02",
+      "file": "floor_base_02.png",
+      "w": 128,
+      "h": 128,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 2: subtle variant of floor_base_01 (tile_variation, same palette)."
+    },
+    {
+      "name": "floor_base_03",
+      "file": "floor_base_03.png",
+      "w": 128,
+      "h": 128,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 2: subtle variant of floor_base_01 (tile_variation, same palette)."
+    },
+    {
       "name": "floor",
       "file": "floor.png",
       "w": 64,
