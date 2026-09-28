@@ -1,6 +1,6 @@
 ---
 title: Generate the 32px dungeon tileset in three themes
-status: doing
+status: todo
 created: 2026-09-27
 updated: 2026-09-28
 ---
@@ -10,6 +10,8 @@ Replace the 0x72 stand-ins with our own 32px set made with Retro Diffusion (owne
 Pipeline done 2026-09-27 (manifest, build script + tests, atlas loader with themed lookup, verified end to end with fake tiles). Waiting on the owner's generations.
 
 Direction change 2026-09-28 (owner): one approved base room first, then transparent wear overlays composed in PixiJS; ToA only for now (`LABYRINTHS_SHOWN = 1`).
+
+**Superseded 2026-09-28 by the room-kit epic (tickets `room-kit-00` … `room-kit-13`, spec `art/ROOM-KIT.md`): rooms are assembled from modular parts, not one painted room. Parked in todo for the marker set and the licence cleanup only.**
 
 Acceptance criteria:
 - [ ] ToA base room: light take rejected (too bright); orthographic take 6 installed 2026-09-28 (flat back-wall band + flat floor, per the owner's direction; `room_base.png`, $1.08 over 6 takes), renderer stripped to room + label + token — **awaiting the owner's approval**

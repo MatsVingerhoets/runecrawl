@@ -204,6 +204,29 @@ Placement (procedural, from the room hash, in `PixiBoard.tsx`): per room 0–1 w
 floor detail; 25% of rooms get nothing; the middle 60% of the room stays clear; two overlays never
 overlap significantly (bounding boxes); avoid two large details close together.
 
+## Batch 7 — Room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28)
+
+Spec: `art/ROOM-KIT.md` (Ticket 0). Rooms are assembled from parts; one part per generation, judged on
+the board before the next. Batch 6 (one painted room per cell) is superseded; its takes stay in
+`art/gen/candidates/`.
+
+### Ticket 1 — `floor_base_01.png` ✅ (64×64 authored → 128×128, seamless)
+
+| take | style / size / seed | result |
+|---|---|---|
+| 1 | `rd_tile__single_tile` 64×64, seed 7 (two 502 `inference_failed` errors first with `tile_x/tile_y` on — not charged; the style tiles on its own, drop the flags) | bright sandy running-bond bricks, mean lum 175, far too light for a dungeon — `candidates/floor-base-take1-light-bricks.png`, $0.03 |
+| 2 ✅ | same prompt with "large square flagstone slabs … dim low tomb light, dark dusty brown", seed 11, **`input_palette` = the 8 spec colours** | dark warm flagstones of mixed slab sizes, 6 colours (`#a7875a #997848 #896a3e #795c36 #624826 #4d3820`), mean lum 123, tiles cleanly. **Installed.** $0.03, balance $10.14 |
+
+Prompt (take 2): *Worn ancient Egyptian tomb floor of large square sandstone flagstone slabs seen straight
+from above, flat top-down, no perspective, no vanishing point, no walls, no objects, no props, no puddles,
+no clutter. Mostly empty and visually quiet: subtle worn stone texture, faint straight joints between the
+slabs, a few tiny chips, dim low tomb light, dark dusty brown sandstone, deep brown joints, low contrast.*
+`bypass_prompt_expansion: true`. The palette image (`#2c1f10 #3a2a16 #4e3820 #634826 #7a5c36 #8a6a3e
+#9a7848 #a8875a`, 4px swatches) is rebuilt from the spec when needed.
+
+Learned: `input_palette` is the consistency lever for the kit — the output used only the palette's
+tones. Use it (or the approved floor as `reference_images` on RD Pro styles) for every later part.
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

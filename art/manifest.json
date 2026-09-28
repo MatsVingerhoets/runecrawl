@@ -56,13 +56,13 @@
   },
   "entries": [
     {
-      "name": "room_base",
-      "file": "room_base.png",
-      "w": 160,
+      "name": "floor_base_01",
+      "file": "floor_base_01.png",
+      "w": 128,
       "h": 128,
       "scale": 2,
       "optional": true,
-      "$comment": "ToA base room (owner brief 2026-09-28, dark take): one complete room per cell \u2014 walls on all four sides, hieroglyph band on the back wall, flagstone floor. Generated in colour, shared, not recoloured. Everything else in a cell is composed on top in PixiBoard."
+      "$comment": "Room kit (art/ROOM-KIT.md) ticket 1: seamless tomb floor, 64×64 authored, drawn under the wall strips at (16,32) of the 160×160 cell. Generated in colour, shared, not recoloured."
     },
     {
       "name": "floor",

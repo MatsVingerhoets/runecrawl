@@ -4,24 +4,23 @@ import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/s
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES, TILE } from './art';
 
 /**
- * Grid renderer, clean start (owner brief, 2026-09-28): every cell is ONE generated base room image
- * (`room_base`, art/PROMPTS.md batch 6) — walls on all four sides, back-wall face, floor — and
- * everything else (wear overlays, doorways, task art, markers) is composed on top of it later, one
- * piece at a time. Nothing structural is drawn in code any more: no caps, faces, dividers, arches,
- * props or floor tiles. Three fog states: unknown (room dimmed to a silhouette, no label),
+ * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
+ * spec in art/ROOM-KIT.md). A cell is ASSEMBLED from parts, never a painted whole: floor variant,
+ * four wall strips, four corners, door pieces on open sides, 0–3 wear overlays. Parts arrive one at a
+ * time (each judged on the board before the next is generated): until a part exists it is a flat
+ * placeholder rectangle. Three fog states: unknown (dimmed to a silhouette, no label),
  * known-but-unvisited (dim, label + ?), visited (full). Rebuilt from scratch on every view change.
  */
-const CW = 5 * TILE; // 160 cell width  = the base room image
-const CH = 4 * TILE; // 128 cell height
-// Anatomy of the base room image (80×64 authored, ×2): measured on room_base.png (orthographic take,
-// 2026-09-28: a flat back-wall band with hieroglyph strips on top, a flat flagstone floor below, no
-// side or front walls — the cell edge is the room edge)
-const FLOOR_TOP = 54; // below the back wall band
-const FLOOR_BOTTOM = CH; // the floor runs to the cell's bottom edge
-const FLOOR_LEFT = 0;
-const FLOOR_RIGHT = CW;
+const CW = 5 * TILE; // 160 cell width  (art/ROOM-KIT.md: 80×80 authored, ×2)
+const CH = 5 * TILE; // 160 cell height
+const WALL_TOP = 32; // the decorative top band
+const WALL = 16; // left / right / bottom strips
+const FLOOR_TOP = WALL_TOP;
+const FLOOR_BOTTOM = CH - WALL;
+const FLOOR_LEFT = WALL;
+const FLOOR_RIGHT = CW - WALL;
 const LABEL_Y = FLOOR_BOTTOM - 8; // label baseline (two lines of 16px fit above it)
-const FEET_Y = FLOOR_BOTTOM - 2 * FONT_SIZE - 8; // where a token stands (tall sprites overlap the back wall)
+const FEET_Y = FLOOR_BOTTOM - 2 * FONT_SIZE - 8; // where a token stands (tall sprites overlap the top band)
 const PAD = 48; // plate padding around the grid
 const TITLE_H = 48; // title band on top of the plate
 const CORRIDOR = 96; // grid → boss alcove
@@ -30,7 +29,8 @@ const PLATE_GAP = 32;
 const WIN_W = 220;
 const PASSAGE = 0x15100b; // corridor / alcove ground until they get their own art (board-plates-and-bosses)
 const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (owner, 2026-09-28); 3 shows all
-const ROOM_BASE = 'room_base';
+const FLOOR = 'floor_base_01'; // room-kit ticket 1; the seamless 128×128 floor sits under the walls
+const WALL_PLACEHOLDER = 0x4a3820; // flat band where the wall strips go until they exist (tickets 3–6)
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -140,17 +140,26 @@ const darken = (color: number, f: number) => {
   return (r << 16) | (g << 8) | b;
 };
 
-/** The base room for one cell, tinted down for fog (`dim` 1 = visited). A flat stone block until the image exists. */
-function roomBase(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number): Container {
-  if (!hasArt(ROOM_BASE)) {
-    const g = new Graphics();
-    g.rect(o.x, o.y, CW, CH).fill({ color: darken(th.wall, dim) }).stroke({ width: 1, color: 0x000000, alpha: 0.5 });
-    return g;
+/**
+ * One cell of the room kit, tinted down for fog (`dim` 1 = visited): the floor variant under flat
+ * placeholder wall bands. Walls, corners, doors and overlays replace the placeholders as they arrive.
+ */
+function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number): Container {
+  const c = new Container();
+  c.position.set(o.x, o.y);
+  if (hasArt(FLOOR)) {
+    const f = sprite(FLOOR);
+    f.position.set(FLOOR_LEFT, FLOOR_TOP);
+    f.tint = darken(0xffffff, dim);
+    c.addChild(f);
+  } else {
+    c.addChild(new Graphics().rect(FLOOR_LEFT, FLOOR_TOP, CW - 2 * WALL, CH - WALL_TOP).fill({ color: darken(th.floor, dim) }));
   }
-  const s = sprite(ROOM_BASE);
-  s.position.set(o.x, o.y);
-  s.tint = darken(0xffffff, dim);
-  return s;
+  const walls = new Graphics();
+  walls.rect(0, 0, CW, WALL_TOP).rect(0, CH - WALL, CW, WALL).rect(0, 0, WALL, CH).rect(CW - WALL, 0, WALL, CH);
+  walls.fill({ color: darken(WALL_PLACEHOLDER, dim) });
+  c.addChild(walls);
+  return c;
 }
 
 function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: boolean }) {
@@ -204,14 +213,14 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     sub.position.set(p.x + p.w - PAD / 2, p.y + TITLE_H / 2 + PAD / 2);
     plates.addChild(sub);
 
-    // --- cells: one base room each, dimmed per fog state
+    // --- cells: floor + wall bands each, dimmed per fog state
     for (let y = 0; y < lab.rows; y++) {
       for (let x = 0; x < lab.cols; x++) {
         const r = byPos.get(`${lab.id}:${x},${y}`);
         const o = cellOrigin(lab, x, y);
         const state = !r ? 'unknown' : known(r) ? 'visited' : 'known';
         const dim = state === 'unknown' ? 0.34 : state === 'known' ? 0.55 : 1;
-        rooms.addChild(roomBase(o, th, dim));
+        rooms.addChild(roomCell(o, th, dim));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         const cell = new Container();

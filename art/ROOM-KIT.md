@@ -1,0 +1,109 @@
+# Room kit — visual specification (Epic: Modular Egyptian Maze Room System)
+
+> Ticket 0. Binding for every asset and renderer change in the epic. Read it before generating
+> anything; every later ticket refers back here. Owner's global rules are at the bottom.
+
+## Projection
+
+- **Strict flat 2D orthographic**, straight down onto a map cell. No perspective, no vanishing
+  point, no receding floor, no isometric angle, no camera "looking into" a room.
+- The **top wall is a flat decorative band** along the top edge of the cell (a map boundary with
+  Egyptian decoration), not a wall face receding into depth. Side and bottom walls are plain
+  narrow bands of the same masonry.
+- Lighting is even across the whole asset. No cast shadows across the floor, no vignette, no glow.
+  Fog of war does the dimming in the renderer (unknown ×0.34, known ×0.55, visited ×1).
+
+## Grid and dimensions
+
+All assets are **authored at half size** and shown ×2 (nearest neighbour), like the rest of the
+atlas (`scale: 2` in `art/manifest.json`). Sizes below are **screen px (authored px)**.
+
+| piece | size | where in the cell |
+|---|---|---|
+| cell (one maze room) | 160 × 160 (80 × 80) | 7 × 7 cells, no gap between cells |
+| wall_top | 128 × 32 (64 × 16) | x 16–144, y 0–32 |
+| wall_bottom | 128 × 16 (64 × 8) | x 16–144, y 144–160 |
+| wall_left / wall_right | 16 × 112 (8 × 56) | y 32–144, x 0–16 / 144–160 |
+| corner_tl / corner_tr | 16 × 32 (8 × 16) | the top wall's end blocks |
+| corner_bl / corner_br | 16 × 16 (8 × 8) | the bottom wall's end blocks |
+| floor (playable area) | 128 × 112 (64 × 56) | x 16–144, y 32–144 |
+| floor_base_NN | 128 × 128 (64 × 64), seamless | drawn at (16, 32); the bottom wall covers its last 16 rows |
+| door_top | 48 × 32 (24 × 16) | replaces the middle of wall_top, x 56–104 |
+| door_bottom | 48 × 16 (24 × 8) | replaces the middle of wall_bottom, x 56–104 |
+| door_left / door_right | 16 × 48 (8 × 24) | replaces the middle of the side wall, y 64–112 |
+| overlays | ≤ 48 × 48 (24 × 24), transparent | edges and corners only, never the centre |
+
+- **Wall thickness:** 32 px top (room for the carved band), 16 px on the other three sides.
+  Two adjacent cells therefore share a 32 px thick wall (16 + 16), and a doorway through it is a
+  48 px wide, 32 px long passage.
+- **Doorway:** 48 px wide, centred on its wall. Door pieces are opaque and drawn OVER the wall
+  strip, so a wall strip is never sliced; a side is "open" simply by adding the door sprite.
+- **Centre stays clear:** the middle 60 % of the floor (x 41–119, y 55–121 of the cell) never
+  gets an overlay. Labels sit on the bottom rows of the floor, tokens stand above them.
+
+## Palette
+
+Warm sandstone / dusty brown, dungeon-dim but not black (fog darkens further). Direction:
+
+| role | hex | note |
+|---|---|---|
+| floor shadow / joints | `#3a2a16` | darkest floor tone |
+| floor mid | `#7a5c36` – `#8a6a3e` | most of the floor |
+| floor light | `#a8875a` | worn highlights, sparse |
+| wall block mid | `#8f6f45` | a step lighter than the floor so the band reads |
+| wall block light | `#b9955f` | block tops / edges |
+| carving / mortar dark | `#2c1f10` | hieroglyph lines, joints |
+| accent (carvings only) | `#5b7d8a` (faded teal) or `#a53f2a` (faded red) | tiny amounts, walls only |
+
+The **approved floor defines the real palette**. `floor_base_01` (2026-09-28) uses exactly
+`#a7875a #997848 #896a3e #795c36 #624826 #4d3820` — walls may add the darker `#2c1f10 #3a2a16`
+and the lighter `#b9955f` for block edges. Every later asset is generated with that list as `input_palette` (or with the
+approved asset as a reference image) so nothing drifts. No pure black, no pure white, no
+saturated colours outside the accent row.
+
+## Naming
+
+`<kind>_<part>_<NN>.png`, two-digit index, lower-case, underscores. Files in `art/gen/`, one
+entry each in `art/manifest.json` with `scale: 2` and `optional: true`; the atlas frame has the
+same name. Kinds and parts:
+
+- `floor_base_01`, `floor_base_02`, …
+- `wall_top_01`, `wall_left_01`, `wall_right_01`, `wall_bottom_01`
+- `corner_tl_01`, `corner_tr_01`, `corner_bl_01`, `corner_br_01`
+- `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (optional `doorframe_*`)
+- `overlay_wall_<what>_NN`, `overlay_corner_<what>_NN`, `overlay_floor_<what>_NN`
+- Rejected takes go to `art/gen/candidates/` with a descriptive name; prompts, seeds and costs
+  are logged in `art/PROMPTS.md` (batch 7).
+
+## Layering (renderer z-order per cell, bottom to top)
+
+1. floor variant (`floor_base_NN`)
+2. floor overlays
+3. walls: top, left, right, bottom
+4. corners
+5. door pieces (opaque, over their wall)
+6. wall / corner overlays
+7. special-room content (start, boss, chest, key, encounter markers) — overlays, never baked in
+8. label and `?`
+9. tokens
+10. fog dim (tint on layers 1–7), move frames
+
+## Assembly rule
+
+A room is **assembled from parts, never a painted whole**: floor + 4 walls + 4 corners + door
+pieces per open side + 0–3 overlays. Retro Diffusion is asked for one part at a time; each
+part is judged on the board before the next one is generated.
+
+## Global asset generation rules (owner)
+
+- Use strict flat 2D orthographic projection; no perspective, no vanishing point, no receding
+  floor, no isometric angle.
+- Keep style consistent across all assets; match previously approved assets in palette, scale
+  and texture. Assets must be modular and reusable.
+- Do not generate full illustrated scenes unless explicitly requested.
+- Avoid random clutter, puddles, and props unless explicitly requested.
+- Keep the central gameplay area visually clear; favour subtle wear and architectural variation
+  over scene dressing.
+- Retro Diffusion practicalities: never write "pixel art" in a prompt; `bypass_prompt_expansion`
+  on (the enrichment adds props); state a plain white background + `remove_bg` for cut-outs;
+  estimate the cost first, one image under $0.25 may go ahead, batches need the owner's OK.
