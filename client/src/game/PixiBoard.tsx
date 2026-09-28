@@ -200,19 +200,23 @@ function column(x: number, y: number, length: number, kind: 'divider' | 'left' |
 }
 
 /**
- * Perspective side face of an outer wall, seen inside an edge room: a brick trapezoid whose inner
- * edge runs diagonally (wide at the top, narrow at the bottom), drawn over the back wall's face.
+ * Perspective side face of an outer wall, seen inside an edge room (one-point perspective, as on
+ * the reference): a vertical corner seam where it meets the back wall's face, then its floor edge
+ * runs diagonally from the back corner to the front of the room. `top` is the face width at the
+ * back corner, `bot` at the front; `y` is the top of the back face, `h` the room height below it.
  */
 function sideFace(x: number, y: number, h: number, left: boolean, top: number, bot: number, th: Theme, theme: LabyrinthTheme, f = 1): Container {
   const c = new Container();
-  const fill = band('wall_bricks', left ? x : x - top, y, top, h, th, theme, 0.62 * f);
+  const d = left ? 1 : -1;
+  const fill = band('wall_bricks', left ? x : x - top, y, top, h, th, theme, 0.56 * f);
   const mask = new Graphics();
-  const pts = left ? [x, y, x + top, y, x + bot, y + h, x, y + h] : [x, y, x - top, y, x - bot, y + h, x, y + h];
+  const pts = [x, y, x + d * top, y, x + d * top, y + FACE, x + d * bot, y + h, x, y + h];
   mask.poly(pts).fill({ color: 0xffffff });
   fill.mask = mask;
   const edge = new Graphics();
-  edge.moveTo(left ? x + top : x - top, y).lineTo(left ? x + bot : x - bot, y + h).stroke({ width: 2, color: 0x000000, alpha: 0.6 });
-  edge.moveTo(left ? x + top - 2 : x - top + 2, y).lineTo(left ? x + bot - 2 : x - bot + 2, y + h).stroke({ width: 1, color: 0xffffff, alpha: 0.12 });
+  // corner seam with the back wall, then the floor edge
+  edge.moveTo(x + d * top, y).lineTo(x + d * top, y + FACE).lineTo(x + d * bot, y + h).stroke({ width: 2, color: 0x000000, alpha: 0.6 });
+  edge.moveTo(x + d * (top - 2), y).lineTo(x + d * (top - 2), y + FACE).lineTo(x + d * (bot - 2), y + h).stroke({ width: 1, color: 0xffffff, alpha: 0.1 });
   c.addChild(fill, mask, edge);
   return c;
 }
