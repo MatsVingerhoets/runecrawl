@@ -56,6 +56,15 @@
   },
   "entries": [
     {
+      "name": "room_base",
+      "file": "room_base.png",
+      "w": 152,
+      "h": 120,
+      "scale": 2,
+      "optional": true,
+      "$comment": "ToA base room (owner brief 2026-09-28): the cell interior between the wall bands \u2014 44px sandstone face (one course + carved band + shadow) over 76px flagstone floor. Generated in colour, shared, not recoloured. Overlays are composed on top in PixiBoard."
+    },
+    {
       "name": "floor",
       "file": "floor.png",
       "w": 64,

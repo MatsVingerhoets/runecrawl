@@ -2,14 +2,18 @@
 title: Generate the 32px dungeon tileset in three themes
 status: doing
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-09-28
 ---
 
 Replace the 0x72 stand-ins with our own 32px set made with Retro Diffusion (owner generates from `art/PROMPTS.md`; `npm run art:build` validates, downsamples, recolours per theme and packs `client/public/tiles/runecrawl-32.{png,json}`). Tiles can arrive one at a time: names missing from the atlas keep their stand-in.
 
 Pipeline done 2026-09-27 (manifest, build script + tests, atlas loader with themed lookup, verified end to end with fake tiles). Waiting on the owner's generations.
 
+Direction change 2026-09-28 (owner): one approved base room first, then transparent wear overlays composed in PixiJS; ToA only for now (`LABYRINTHS_SHOWN = 1`).
+
 Acceptance criteria:
+- [ ] ToA base room: generated + installed 2026-09-28 (`room_base.png`, $0.54 over 3 takes) — **awaiting the owner's approval on the board**
+- [ ] Wear overlays (batch 6 in art/PROMPTS.md), generated one at a time after the base room is approved, placed procedurally (0–1 wall / corner / floor per room, 25% bare, centre clear, no overlaps)
 - [ ] Structural set: floor ✅ + wall ✅ (2026-09-27, generated via MCP, ~$0.20 spent incl. candidates), doorway arch dropped (code-drawn rings, 2026-09-28); still open: door closed/open, chest closed/open/mimic, stairs, gravestone, win chest
 - [x] Decor set (hidden behind `PROPS = false` since 2026-09-28 while the rooms are judged) (batch 4 in art/PROMPTS.md): 14 cut-outs placed 1–3 per room from a fixed seed (puddle + crack rejected), theme-specific extras; rooms no longer look identical before boss art exists — 2026-09-28: fixed the negative-index bug that showed grey squares in half the rooms
 - [x] Wall geometry matches the reference proportions (2026-09-28): 8px lit cap, 44px brick face, 8px dividers, outer columns with slanted side faces, ring arches, 12px front wall

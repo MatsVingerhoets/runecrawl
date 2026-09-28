@@ -127,6 +127,54 @@ Research: the reference never varies its walls; rooms differ by a lighter worn p
 
 Overlays go in one room in four at 0.75 scale, tinted 0.7, on the floor strip below the face.
 
+## Batch 6 — ToA base room + wear overlays (owner brief, 2026-09-28) ✅ base room
+
+**Rule (owner):** never ask Retro Diffusion for complete room variants. One clean reusable base room
+first, approved on the board; then individual transparent overlays (structural wear, not props),
+each generated on its own and composed procedurally in PixiJS. The centre of every room stays clear.
+Only the ToA labyrinth is shown while this is worked out (`LABYRINTHS_SHOWN = 1`).
+
+### Base room — `room_base.png` ✅ (76×60 → ×2 = 152×120, the cell interior between the wall bands)
+
+| take | style / size / seed | result |
+|---|---|---|
+| 1 | `rd_pro__topdown` 76×60, seed 41, prompt verbatim | clean, no frame, but the wall took 55% of the height (floor 20px too short) — `candidates/room-base-76x60-take1.png` |
+| 2 | 76×88, seed 41, take 1 as `reference_images` | drew a room border on the right + bottom — `candidates/room-base-76x88-take2-framed.png` |
+| 3 ✅ | 112×96, seed 41, take 1 as reference, "cropped detail, continues beyond all four edges" | 8px beige frame + a diagonal shadow wedge on the left; interior clean. **Installed** = crop cols 28–103 × rows 25–84 (76×60: 22 rows face = one block course + carved band + shadow, 38 rows floor), shadow-wedge pixels in the first 14 columns mapped back to their lit palette colours (27-colour image, 189 px remapped). Raw: `candidates/room-base-112x96-take3-raw.png` |
+
+Prompt (take 3): *A cropped close-up detail of the inside of an ancient Egyptian tomb seen from above at a
+slight angle. The top third of the image is a flat wall of large sandstone blocks with thin dark mortar
+joints, ending in a narrow faded carved border band, in shadow. The bottom two thirds of the image is a
+worn dusty sandstone flagstone floor with thin joints, plain and quiet, slightly uneven tones. The wall
+and the floor continue beyond all four edges of the picture: no border, no frame, no outer edge, no
+doorway. Warm sandstone, dusty beige, muted brown, dark shadow tones. Completely empty, no objects, no
+statues, no props, no torches, nothing on the floor. Consistent light from the top left.*
+`bypass_prompt_expansion: true` (the enrichment adds props). $0.18 per take, $0.54 for the three.
+
+Learned: RD Pro frames a "room" when the canvas is taller than wide; asking for a *cropped detail* that
+continues past the edges and cropping the interior is the reliable way. Generated in colour (not
+neutral grey + recolour): the manifest entry is shared, `scale: 2`, `optional`.
+
+### Overlays — NOT generated yet (next step, after the base room is approved)
+
+Each one a separate cut-out on a plain white background, `remove_bg`, same palette / lighting /
+perspective as the base room (pass `room_base.png` as a reference image), generated **one at a time**
+and judged on the board before the next. Categories from the brief; sizes are native (×2 on the board):
+
+| category | goes | examples (one file each, `overlay_<category>_<n>.png`) |
+|---|---|---|
+| wall (on the 44px face) | anywhere along the face, never over an arch | small crack; larger branching crack; chipped block; missing block corner; slight erosion; faded carving; very subtle worn hieroglyph section |
+| corner / edge (foot of the face or beside a divider) | in a corner or against a wall, never in the middle 60% | broken pillar base; pillar fragments; small rubble pile; fallen sandstone block; cracked corner masonry; sand drift along a wall edge |
+| floor (on the flagstones) | edge band of the floor only | small crack; broken tile section; small worn patch; very subtle sand scatter; minor discoloration |
+| architectural | on the face | broken column fragment; damaged trim; small recessed niche; partially broken decorative border; cracked lintel |
+
+Never: puddles, water, barrels, crates, furniture, treasure, weapons, bones, enemies, statues, urns,
+plants, floor torches, colourful objects, clutter, gameplay/interactable objects.
+
+Placement (procedural, from the room hash, in `PixiBoard.tsx`): per room 0–1 wall + 0–1 corner + 0–1
+floor detail; 25% of rooms get nothing; the middle 60% of the room stays clear; two overlays never
+overlap significantly (bounding boxes); avoid two large details close together.
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

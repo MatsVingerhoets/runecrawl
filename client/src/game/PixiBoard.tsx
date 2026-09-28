@@ -120,7 +120,7 @@ function layouts(view: TeamView): LabLayout[] {
   const list: LabLayout[] = [];
   let ox = PAD;
   const oy = PAD + TITLE_H;
-  for (const lab of view.board.labyrinths) {
+  for (const lab of view.board.labyrinths.slice(0, LABYRINTHS_SHOWN)) {
     const cols = lab.grid?.cols ?? 7;
     const rows = lab.grid?.rows ?? 7;
     const plate = { x: ox - PAD, y: oy - PAD - TITLE_H, w: cols * CW + CORRIDOR + ALCOVE_W + 2 * PAD, h: rows * CH + 2 * PAD + TITLE_H };
@@ -158,13 +158,14 @@ function band(name: string, x: number, y: number, w: number, h: number, th: Them
 }
 
 /** Back wall along a horizontal border at y: lit cap + brick face hanging below it + floor shadow. */
-function backWall(x: number, y: number, length: number, th: Theme, theme: LabyrinthTheme, f = 1, faceF = f): { cap: Container; face: Container } {
+function backWall(x: number, y: number, length: number, th: Theme, theme: LabyrinthTheme, f = 1, faceF = f, withFace = true): { cap: Container; face: Container } {
   const cap = new Container();
   cap.addChild(band('wall_h', x, y - CAP / 2, length, CAP, th, theme, f));
   const capEdge = new Graphics();
   capEdge.rect(x, y - CAP / 2, length, 1).fill({ color: 0x000000, alpha: 0.5 }); // outline above the cap
   cap.addChild(capEdge);
   const face = new Container();
+  if (!withFace) return { cap, face }; // the base room image carries its own face (see roomBase)
   face.addChild(band('wall_bricks', x, y + CAP / 2, length, FACE, th, theme, 0.66 * faceF));
   const g = new Graphics();
   g.rect(x, y + CAP / 2, length, 1).fill({ color: 0x000000, alpha: 0.55 }); // seam under the cap
@@ -210,9 +211,10 @@ function edgeShadow(x: number, y: number, h: number, left: boolean): Graphics {
  * worked on (owner, 2026-09-28); flip back on when the room look is approved. Labels and team
  * tokens are not props and always show.
  */
+const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (owner, 2026-09-28); 3 shows all
 const PROPS = false;
 /** Props hanging on the back wall's face (torch, banner, chains): the reference hangs these in most rooms. */
-const WALL_PROPS = true;
+const WALL_PROPS = false; // off while the ToA base room is judged bare (owner brief, 2026-09-28)
 
 const DECOR_FLOOR = ['decor_bones', 'decor_skulls', 'decor_rubble', 'decor_barrel', 'decor_crate', 'decor_mushrooms', 'decor_candles', 'decor_web'];
 const DECOR_WALL = ['decor_torch', 'decor_banner', 'decor_chains'];
@@ -285,6 +287,20 @@ function floorOverlay(roomId: string, dim = 1): Sprite | undefined {
   s.scale.set(0.75); // 48×36: fits the floor strip between the face and the label band
   s.position.set(44 + ((h >>> 12) % (CW - 88)), FLOOR_TOP + 18);
   s.tint = darken(0xffffff, 0.7 * dim); // sits into the dark floor instead of glowing on it
+  return s;
+}
+
+/**
+ * The generated base room (art/PROMPTS.md, "base room"): one image of the cell interior between the
+ * wall bands — sandstone face under the cap, flagstone floor below. Rooms differ only through the
+ * overlays composed on top (none yet: the base room is judged bare first). `dim` = fog level.
+ */
+const ROOM_BASE = 'room_base';
+const hasRoomBase = () => hasArt(ROOM_BASE);
+function roomBase(o: { x: number; y: number }, dim: number): Sprite {
+  const s = sprite(ROOM_BASE);
+  s.position.set(o.x + DIV / 2, o.y + CAP / 2);
+  s.tint = darken(0xffffff, dim);
   return s;
 }
 
@@ -459,9 +475,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const state = !r ? 'unknown' : known(r) ? 'visited' : 'known';
         const tint = state === 'unknown' ? th.fog : state === 'known' ? darken(th.floor, 0.5) : th.floor;
         const dim = state === 'unknown' ? 0.34 : state === 'known' ? 0.55 : 1;
-        const floor = floorFill({ x: o.x, y: o.y, w: CW, h: CH }, `${lab.id}:${x},${y}`, tint, lab.theme, dim);
-        floors.addChild(floor);
-        if (state !== 'unknown') {
+        if (hasRoomBase()) floors.addChild(roomBase(o, dim));
+        else floors.addChild(floorFill({ x: o.x, y: o.y, w: CW, h: CH }, `${lab.id}:${x},${y}`, tint, lab.theme, dim));
+        if (state !== 'unknown' && !hasRoomBase()) {
           const patch = wornPatch(`${lab.id}:${x},${y}`, dim);
           patch.position.set(o.x, o.y);
           floors.addChild(patch);
@@ -520,13 +536,13 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const a = lab.alcove;
     const exitY = exitRow !== undefined ? lab.oy + exitRow * CH + CH / 2 : undefined; // corridor centre line
     const gap = exitY !== undefined ? { y1: exitY - CORR_H / 2 - CAP / 2, y2: exitY + CORR_H / 2 - CAP / 2 + BOTTOM_CAP } : undefined;
-    const back = (x: number, y: number, length: number, f = 1, faceF = f) => {
+    const back = (x: number, y: number, length: number, f = 1, faceF = f, withFace = true) => {
       if (length <= 0) return;
-      const bw = backWall(x, y, length, th, lab.theme, f, faceF);
+      const bw = backWall(x, y, length, th, lab.theme, f, faceF, withFace);
       walls.addChild(bw.cap);
       faces.addChild(bw.face);
     };
-    back(lab.ox, lab.oy, w);
+    back(lab.ox, lab.oy, w, 1, 1, !hasRoomBase());
     walls.addChild(frontWall(lab.ox, lab.oy + h, w, th, lab.theme));
     const colTop = lab.oy - CAP / 2;
     const colBot = lab.oy + h - CAP / 2 + BOTTOM_CAP;
@@ -570,7 +586,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           const horizontal = y1 === y2;
           if (!edge && !isBossExit) {
             if (!inside) continue; // the outer boundary is drawn above
-            if (horizontal) back(x1, y1, x2 - x1, 1, dimOf(x, dy === 1 ? y + 1 : y));
+            if (horizontal) back(x1, y1, x2 - x1, 1, dimOf(x, dy === 1 ? y + 1 : y), !hasRoomBase());
             else walls.addChild(column(x1, y1, y2 - y1, 'divider', th, lab.theme));
             continue;
           }
@@ -580,8 +596,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
             // structure (corridor, gap, ring) is drawn with the alcove; only door/one-way marks here
           } else if (horizontal) {
             const below = dimOf(x, dy === 1 ? y + 1 : y);
-            back(x1, y1, mx - DOOR / 2 - x1, 1, below);
-            back(mx + DOOR / 2, y1, x2 - mx - DOOR / 2, 1, below);
+            back(x1, y1, mx - DOOR / 2 - x1, 1, below, !hasRoomBase());
+            back(mx + DOOR / 2, y1, x2 - mx - DOOR / 2, 1, below, !hasRoomBase());
             overlays.push(archH(mx, my, th));
           } else {
             walls.addChild(column(x1, y1, my - DOOR_V / 2 - y1, 'divider', th, lab.theme));
