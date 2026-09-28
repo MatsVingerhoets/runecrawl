@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
-import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, loadArt, mobFor, pick, size, sprite, THEMES, TILE } from './art';
+import { DEFAULT_THEME, FLOORS, FONT, FONT_SIZE, hasArt, heroFor, isThemed, loadArt, pick, size, sprite, THEMES, TILE } from './art';
 
 /**
  * Grid renderer at a 32px native tile scale. Each labyrinth sits on a themed background plate
@@ -216,10 +216,10 @@ function decorate(cell: Container, roomId: string, theme: LabyrinthTheme) {
     s.position.set(x, y);
     cell.addChild(s);
   };
-  const left = (h >> 4) & 1;
-  place(floorPool[(h >> 5) % floorPool.length]!, left ? 40 : CW - 40, FEET_Y - 2);
-  if (n >= 2) place(DECOR_WALL[(h >> 9) % DECOR_WALL.length]!, left ? CW - 40 : 40, WALL / 2 + FACE - 4);
-  if (n >= 3) place(floorPool[(h >> 13) % floorPool.length]!, left ? CW - 40 : 40, FEET_Y - 2);
+  const left = (h >>> 4) & 1; // `>>>`: the hash fills 32 bits, a signed shift would go negative
+  place(floorPool[(h >>> 5) % floorPool.length]!, left ? 40 : CW - 40, FEET_Y - 2);
+  if (n >= 2) place(DECOR_WALL[(h >>> 9) % DECOR_WALL.length]!, left ? CW - 40 : 40, WALL / 2 + FACE - 4);
+  if (n >= 3) place(floorPool[(h >>> 13) % floorPool.length]!, left ? CW - 40 : 40, FEET_Y - 2);
 }
 
 /** Drop shadow under a prop or character standing at (0,0). */
@@ -404,18 +404,11 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           s.anchor.set(0.5, 1);
           s.position.set(CW / 2, FEET_Y);
           cell.addChild(s);
-        } else if (r.task) {
-          if (completed(r)) {
-            const g = gravestone();
-            g.position.set(CW / 2, FEET_Y);
-            cell.addChild(g);
-          } else {
-            const m = sprite(mobFor(r.task.title));
-            cell.addChild(Object.assign(dropShadow(), { position: { x: CW / 2, y: FEET_Y } }) as Graphics);
-            m.anchor.set(0.5, 1);
-            m.position.set(CW / 2, FEET_Y);
-            cell.addChild(m);
-          }
+        } else if (r.task && completed(r)) {
+          // an open task shows nothing until cell-task-illustrations lands; done → gravestone
+          const g = gravestone();
+          g.position.set(CW / 2, FEET_Y);
+          cell.addChild(g);
         }
         // label band
         const label = text(r.name, FONT.label, { wrap: CW - WALL - 8 });
@@ -529,13 +522,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const g = gravestone();
         g.position.set(a.w / 2, feet);
         alc.addChild(g);
-      } else if (known(bossRoom)) {
-        const b = sprite('boss');
-        alc.addChild(Object.assign(dropShadow(26, 8), { position: { x: a.w / 2, y: feet } }) as Graphics);
-        b.anchor.set(0.5, 1);
-        b.position.set(a.w / 2, feet);
-        alc.addChild(b);
-      } else {
+      } else if (!known(bossRoom)) {
+        // a known, open boss room shows only its name until board-plates-and-bosses lands
         const q = text('?', FONT.title, { size: FONT_SIZE * 3 });
         q.anchor.set(0.5, 1);
         q.position.set(a.w / 2, feet);

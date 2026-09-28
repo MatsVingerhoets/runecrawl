@@ -50,20 +50,6 @@ const STANDIN: Record<string, StandIn> = {
   win_chest_closed: { src: 'chest_full_open_anim_f0', w: 64, h: 64 },
   win_chest_open: { src: 'chest_empty_open_anim_f2', w: 64, h: 64 },
   stairs: { src: 'floor_ladder', w: 32, h: 32 },
-  boss: { src: 'big_demon_idle_anim_f0', w: 64, h: 72 },
-  // task-cell monster stand-ins (the real boss art comes with cell-task-illustrations)
-  mob_goblin: { src: 'goblin_idle_anim_f0', w: 32, h: 32 },
-  mob_imp: { src: 'imp_idle_anim_f0', w: 32, h: 32 },
-  mob_skeleton: { src: 'skelet_idle_anim_f0', w: 32, h: 32 },
-  mob_swampy: { src: 'swampy_anim_f0', w: 32, h: 32 },
-  mob_muddy: { src: 'muddy_anim_f0', w: 32, h: 32 },
-  mob_ice: { src: 'ice_zombie_anim_f0', w: 32, h: 32 },
-  mob_wogol: { src: 'wogol_idle_anim_f0', w: 32, h: 46 },
-  mob_chort: { src: 'chort_idle_anim_f0', w: 32, h: 46 },
-  mob_shaman: { src: 'orc_shaman_idle_anim_f0', w: 32, h: 46 },
-  mob_orc: { src: 'masked_orc_idle_anim_f0', w: 32, h: 46 },
-  mob_necro: { src: 'necromancer_anim_f0', w: 32, h: 46 },
-  mob_slug: { src: 'slug_anim_f0', w: 32, h: 46 },
   // team character stand-ins (the roster comes with team-tokens-pixellab)
   hero_knight: { src: 'knight_m_idle_anim_f0', w: 32, h: 56 },
   hero_elf: { src: 'elf_m_idle_anim_f0', w: 32, h: 56 },
@@ -72,7 +58,6 @@ const STANDIN: Record<string, StandIn> = {
 };
 
 export const FLOORS = ['floor_1', 'floor_1', 'floor_1', 'floor_1', 'floor_2', 'floor_3', 'floor_4', 'floor_5', 'floor_6'] as const;
-const MOBS = Object.keys(STANDIN).filter((k) => k.startsWith('mob_'));
 const HEROES = Object.keys(STANDIN).filter((k) => k.startsWith('hero_'));
 
 let source: TextureSource | null = null;
@@ -193,5 +178,4 @@ export function pick<Tn extends readonly string[]>(variants: Tn, seed: string): 
   return variants[h % variants.length]!;
 }
 
-export const mobFor = (seed: string): string => pick(MOBS, seed);
 export const heroFor = (seed: string): string => pick(HEROES, seed);

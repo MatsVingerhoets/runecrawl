@@ -11,7 +11,7 @@ Pipeline done 2026-09-27 (manifest, build script + tests, atlas loader with them
 
 Acceptance criteria:
 - [ ] Structural set: floor ✅ + wall ✅ (2026-09-27, generated via MCP, ~$0.20 spent incl. candidates), still open: doorway arch, door closed/open, chest closed/open/mimic, stairs, gravestone, win chest
-- [ ] Decor set (batch 4 in art/PROMPTS.md): ~16 cut-outs placed 1–3 per room from a fixed seed, theme-specific extras; rooms no longer look identical before boss art exists
+- [x] Decor set (batch 4 in art/PROMPTS.md): 14 cut-outs placed 1–3 per room from a fixed seed (puddle + crack rejected), theme-specific extras; rooms no longer look identical before boss art exists — 2026-09-28: fixed the negative-index bug that showed grey squares in half the rooms
 - [ ] Marker set: keys ×3, one-way arrow, trapdoor, portal, agility shortcut, random-event ×3, "???" tile, item icons (shield, dash, skip, clairvoyance, steal)
 - [x] ToA / CoX / ToB palette variants produced by `scripts/build-atlas.mjs` from the base set; upscaled exports are reversed and smoothed ones flagged (tests)
 - [x] Packed into `client/public/tiles/runecrawl-32.{png,json}` (Pixi spritesheet); renderer references tiles by name only, themed variant first
