@@ -425,6 +425,15 @@
       "h": 64
     },
     {
+      "name": "content_entrance_01",
+      "file": "content_entrance_01.png",
+      "w": 40,
+      "h": 32,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Content kit ticket 2 (art/CONTENT-KIT.md): the tomb entrance — a recessed stairway seen from above, authored on the kit palette by scripts/content-entrance.mjs (20×16 authored); centred in CONTENT_SLOT of the start room."
+    },
+    {
       "name": "stairs",
       "file": "stairs.png",
       "w": 32,

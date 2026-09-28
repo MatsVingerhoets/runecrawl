@@ -132,6 +132,11 @@ Rejected takes → `art/gen/candidates/<name>-takeN.png`; every generation logge
   needs the owner's OK in chat.
 - Post-process: `remove_bg`, trim, run `scripts/content-check.mjs`, remap stray colours to the
   nearest palette entry (the checker lists them), then place it in a room.
+- **Authoring is the fallback (and often the answer) for architectural pieces.** If a take fails the
+  checker or does not read as its subject, do not keep rolling: build the piece from the kit's own
+  colours in a small deterministic script (`scripts/content-<what>.mjs`, like the doors, corners and
+  wear lines), log both in `art/PROMPTS.md`, and let the owner judge the result in the room.
+  Generation earns its cost on organic subjects (enemies, rubble), not on rectangles of stone.
 
 ## 8. Comparison rules against the room (the acceptance test)
 

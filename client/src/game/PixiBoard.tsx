@@ -2,9 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
-import { CELL, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } from './roomKit';
+import { CELL, CONTENT_ART, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } from './roomKit';
 
-const CONTENT_ART = ['stairs', 'chest_closed', 'chest_open'];
 import { FOG_DIM, mazeLayout, type MazeCell } from './mazeLayout';
 
 const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART];

@@ -300,9 +300,28 @@ export const CONTENT_SLOT = { x: CELL / 2 - 16, y: CLEAR_RECT.y + 4, w: 32, h: 3
 export type RoomKindLike = 'start' | 'task' | 'chest' | 'boss';
 export interface RoomContent { kind: RoomKindLike; chestEmptied?: boolean }
 
-/** The content-layer parts of a room by kind: the entrance stairs, a closed / opened chest; nothing for task and boss rooms yet. */
+/**
+ * Content-kit sprites (art/CONTENT-KIT.md) with their screen size, in order of preference per role: the first
+ * available name wins, so the old stand-ins (`stairs`, `chest_*`) stay as fallbacks until every role is replaced.
+ */
+export const CONTENT: Record<string, { w: number; h: number }> = {
+  content_entrance_01: { w: 40, h: 32 },
+  stairs: { w: 32, h: 32 },
+  chest_closed: { w: 32, h: 32 },
+  chest_open: { w: 32, h: 32 },
+};
+export const CONTENT_ART = Object.keys(CONTENT);
+const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen', readonly string[]> = {
+  entrance: ['content_entrance_01', 'stairs'],
+  chestClosed: ['chest_closed'],
+  chestOpen: ['chest_open'],
+};
+
+/** The content-layer parts of a room by kind: the entrance, a closed / opened chest; nothing for task and boss rooms yet. Sprites are centred in CONTENT_SLOT. */
 export function contentParts(content: RoomContent, available: readonly string[]): Part[] {
-  const name = content.kind === 'start' ? 'stairs' : content.kind === 'chest' ? (content.chestEmptied ? 'chest_open' : 'chest_closed') : undefined;
-  if (!name || !available.includes(name)) return [];
-  return [{ name, ...CONTENT_SLOT, layer: 'content' }];
+  const role = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? (content.chestEmptied ? 'chestOpen' : 'chestClosed') : undefined;
+  const name = role && CONTENT_BY_ROLE[role].find((n) => available.includes(n));
+  if (!name) return [];
+  const { w, h } = CONTENT[name]!;
+  return [{ name, x: CONTENT_SLOT.x + Math.floor((CONTENT_SLOT.w - w) / 2), y: CONTENT_SLOT.y + Math.floor((CONTENT_SLOT.h - h) / 2), w, h, layer: 'content' }];
 }

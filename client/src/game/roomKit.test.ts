@@ -225,6 +225,14 @@ describe('contentParts', () => {
     expect(contentParts({ kind: 'task' }, ART)).toEqual([]);
     expect(contentParts({ kind: 'boss' }, ART)).toEqual([]);
     expect(contentParts({ kind: 'start' }, [])).toEqual([]);
+  });
+  it('prefers the content-kit entrance over the stairs stand-in and centres it in the slot', () => {
+    const [p] = contentParts({ kind: 'start' }, [...ART, 'content_entrance_01']);
+    expect(p).toMatchObject({ name: 'content_entrance_01', w: 40, h: 32, layer: 'content' });
+    expect(p!.x + p!.w / 2).toBe(CONTENT_SLOT.x + CONTENT_SLOT.w / 2);
+    expect(p!.y + p!.h / 2).toBe(CONTENT_SLOT.y + CONTENT_SLOT.h / 2);
+    expect(p!.x).toBeGreaterThanOrEqual(CLEAR_RECT.x);
+    expect(p!.x + p!.w).toBeLessThanOrEqual(CLEAR_RECT.x + CLEAR_RECT.w);
     const c = CLEAR_RECT;
     expect(CONTENT_SLOT.x).toBeGreaterThanOrEqual(c.x);
     expect(CONTENT_SLOT.y).toBeGreaterThanOrEqual(c.y);
