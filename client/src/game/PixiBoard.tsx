@@ -274,7 +274,7 @@ function wornPatch(roomId: string, dim = 1): Graphics {
 }
 
 /** One floor overlay cut-out (puddle, pebbles, slab, rune) in about half the rooms, placed from the hash. */
-const OVERLAYS = ['overlay_puddle', 'overlay_pebbles', 'overlay_rune'];
+const OVERLAYS: string[] = []; // generated puddle/pebbles/rune cut-outs read as water and clutter (owner, 2026-09-28) — off; files stay in art/gen
 function floorOverlay(roomId: string, dim = 1): Sprite | undefined {
   const present = OVERLAYS.filter((n) => hasArt(n));
   if (!present.length) return undefined;
