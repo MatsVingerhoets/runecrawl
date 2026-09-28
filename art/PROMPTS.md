@@ -113,6 +113,23 @@ before the per-task boss art exists.
 | `decor_blood.png` | a dark dried blood stain on stone (ToB only) |
 | `decor_candles.png` | three melted candles on the floor with small flames |
 
+## Batch 5 — worn variants for room variation (recoloured per theme, seed as the base tile)
+
+Same style/size as the base structural tiles: `rd_tile__single_tile`, authored at half size
+(`scale: 2`). The renderer swaps a few tiles per room for these (see `PixiBoard.tsx`:
+`FLOOR_VARIANTS`, `FACE_VARIANTS`, `CAP_VARIANTS`). **The files currently in `art/gen/` are
+code-scribbled placeholders made from the base tiles (scripted crack/hole/rubble pixels) — overwrite
+them with real generations.** ≈ $0.025 each → ~$0.15 for the set, ~$0.30 with one retake each.
+
+| file | size | seed | prompt (after the house style) |
+|---|---|---|---|
+| `floor_crack.png` | 32×32 → ×2 | 7 | the same dungeon floor of worn flagstones with a long jagged crack running across it and a few chipped edges, seen from directly above |
+| `floor_rubble.png` | 32×32 → ×2 | 7 | the same dungeon floor with scattered small stone chips and pebbles and one broken slab |
+| `floor_drain.png` | 32×32 → ×2 | 7 | the same dungeon floor with a round iron drain grate set into the centre |
+| `wall_bricks_crack.png` | 32×16 → ×2 | 11 | the same band of large grey stone blocks with dark mortar, one block split by a jagged crack |
+| `wall_bricks_hole.png` | 32×16 → ×2 | 11 | the same band of stone blocks with one block missing, a dark hole in its place |
+| `wall_h_crack.png` | 32×16 → ×2 | 11 | the same smooth flat stone wall top with a thin crack running across it |
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

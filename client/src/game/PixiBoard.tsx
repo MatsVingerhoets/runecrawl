@@ -130,14 +130,18 @@ const text = (str: string, font: string, opts: { size?: number; wrap?: number; a
 /** A run of wall tiles from (x,y) along one axis; the last tile is cropped so any length works. */
 function wallStrip(x: number, y: number, length: number, horizontal: boolean, tint: number, theme: LabyrinthTheme): Container {
   const c = new Container();
-  const name = horizontal ? 'wall_h' : 'wall_v';
-  const period = horizontal ? size(name, theme).w : size(name, theme).h; // the texture may be wider than one tile
+  const base = horizontal ? 'wall_h' : 'wall_v';
+  const period = horizontal ? size(base, theme).w : size(base, theme).h; // the texture may be wider than one tile
+  const variants = variantsPresent(CAP_VARIANTS.map((v) => (horizontal ? v : v.replace('wall_h', 'wall_v'))), theme);
   let pos = 0;
   while (pos < length) {
     // walk through the texture in world space so a seamless band stays continuous across segments
     const world = horizontal ? x + pos : y + pos;
     const off = ((world % period) + period) % period;
     const len = Math.min(period - off, length - pos);
+    // one chunk in five gets a cracked cap, chosen from the chunk's world position
+    const hv = hashStr(`cap:${horizontal ? 'h' : 'v'}:${Math.floor(world / period)},${horizontal ? y : x}`);
+    const name = variants.length && hv % 5 === 0 ? variants[(hv >>> 8) % variants.length]! : base;
     const s = horizontal ? sprite(name, len, TILE, theme, off, 0) : sprite(name, TILE, len, theme, 0, off);
     if (!isThemed(name, theme)) s.tint = tint; // stand-ins are grey and get the theme colour by tint
     s.position.set(horizontal ? x + pos : x - WALL / 2, horizontal ? y - WALL / 2 : y + pos);
@@ -156,12 +160,16 @@ function wallFace(x: number, y: number, length: number, th: (typeof THEMES)[Laby
   const top = y + WALL / 2;
   if (hasArt('wall_face', theme)) {
     const period = size('wall_face', theme).w;
+    const variants = variantsPresent(FACE_VARIANTS, theme);
     let pos = 0;
     while (pos < length) {
       const off = (((x + pos) % period) + period) % period;
       const len = Math.min(period - off, length - pos);
-      const s = sprite('wall_face', len, FACE, theme, off, 0);
-      if (!isThemed('wall_face', theme)) s.tint = th.wall;
+      // one chunk in four is a worn variant, chosen from the chunk's world position
+      const hv = hashStr(`face:${Math.floor((x + pos) / period)},${y}`);
+      const name = variants.length && hv % 4 === 0 ? variants[(hv >>> 8) % variants.length]! : 'wall_face';
+      const s = sprite(name, len, FACE, theme, off, 0);
+      if (!isThemed(name, theme)) s.tint = th.wall;
       s.position.set(x + pos, top);
       c.addChild(s);
       pos += len;
@@ -190,6 +198,13 @@ function wallFace(x: number, y: number, length: number, th: (typeof THEMES)[Laby
   c.addChild(sh);
   return c;
 }
+
+/**
+ * Props inside rooms (decor, chests, stairs, gravestones). Off while the rooms themselves are being
+ * worked on (owner, 2026-09-28); flip back on when the room look is approved. Labels and team
+ * tokens are not props and always show.
+ */
+const PROPS = false;
 
 const DECOR_FLOOR = ['decor_bones', 'decor_skulls', 'decor_rubble', 'decor_barrel', 'decor_crate', 'decor_mushrooms', 'decor_candles', 'decor_web'];
 const DECOR_WALL = ['decor_torch', 'decor_banner', 'decor_chains'];
@@ -230,17 +245,45 @@ function dropShadow(rx = 14, ry = 5): Graphics {
 }
 
 /** Floor tiles covering a rect (tile-aligned to the rect origin). */
+/**
+ * Room variation. Every room is the same seamless floor and the same wall bands, so a few tiles
+ * per room are swapped for "worn" variants (cracked slab, rubble, drain; cracked or holed bricks;
+ * a cracked cap) chosen from a hash of the room / world position — stable across renders, and
+ * silently absent while the variant tiles are not generated (see art/PROMPTS.md batch 5).
+ */
+const FLOOR_VARIANTS = ['floor_crack', 'floor_rubble', 'floor_drain'];
+const FACE_VARIANTS = ['wall_face_crack', 'wall_face_hole'];
+const CAP_VARIANTS = ['wall_h_crack'];
+const variantsPresent = (names: string[], theme: LabyrinthTheme, quads = false): string[] =>
+  names.flatMap((n) => (quads ? [1, 2, 3, 4].map((q) => `${n}_${q}`) : [n])).filter((n) => hasArt(n, theme));
+
 function floorFill(r: Rect, seed: string, tint: number, theme: LabyrinthTheme, dim = 1): Container {
   const c = new Container();
+  const h = hashStr(seed);
+  // worn tiles: 0–2 per room, only on tiles that are fully inside the room (not under a wall band)
+  const worn = new Map<string, string>();
+  const variants = variantsPresent(FLOOR_VARIANTS, theme, true);
+  if (variants.length && r.w >= 3 * TILE && r.h >= 3 * TILE) {
+    const n = (h >>> 3) % 3;
+    const cols = Math.floor(r.w / TILE) - 2;
+    const rows = Math.floor(r.h / TILE) - 2;
+    for (let i = 0; i < n; i++) {
+      const hi = hashStr(`${seed}:worn${i}`);
+      worn.set(`${1 + (hi % cols)},${1 + ((hi >>> 8) % rows)}`, variants[(hi >>> 16) % variants.length]!);
+    }
+  }
+  // a touch of per-room brightness so neighbouring rooms are not identical
+  const jitter = 0.9 + ((h >>> 20) % 5) * 0.025; // never above 1: tints cannot exceed white
   for (let ty = 0; ty < r.h; ty += TILE) {
     for (let tx = 0; tx < r.w; tx += TILE) {
       // generated floors are one seamless 64px texture split into quadrants floor_1..4: lay them by
       // world position so the pattern continues across cells; stand-ins pick a random variant
       const themed = isThemed('floor_1', theme);
-      const name = themed ? `floor_${1 + (Math.floor((r.x + tx) / TILE) & 1) + 2 * (Math.floor((r.y + ty) / TILE) & 1)}` : pick(FLOORS, `${seed}:${tx}:${ty}`);
+      const base = themed ? `floor_${1 + (Math.floor((r.x + tx) / TILE) & 1) + 2 * (Math.floor((r.y + ty) / TILE) & 1)}` : pick(FLOORS, `${seed}:${tx}:${ty}`);
+      const name = worn.get(`${tx / TILE},${ty / TILE}`) ?? base;
       const f = sprite(name, Math.min(TILE, r.w - tx), Math.min(TILE, r.h - ty), theme);
       // themed art is already coloured: only darken it for fog; stand-ins get the full tint
-      f.tint = isThemed(name, theme) ? darken(0xffffff, dim) : tint;
+      f.tint = isThemed(name, theme) ? darken(0xffffff, dim * jitter) : tint;
       f.position.set(r.x + tx, r.y + ty);
       c.addChild(f);
     }
@@ -385,13 +428,15 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const cell = new Container();
         cell.position.set(o.x, o.y);
         cell.hitArea = { contains: (px, py) => px >= WALL / 2 && py >= WALL / 2 && px <= CW - WALL / 2 && py <= CH - WALL / 2 };
-        if (state === 'visited') decorate(cell, r.id, lab.theme);
+        if (PROPS && state === 'visited') decorate(cell, r.id, lab.theme);
         // art zone
         if (state === 'known') {
           const q = text('?', FONT.title, { size: FONT_SIZE * 2 });
           q.anchor.set(0.5, 1);
           q.position.set(CW / 2, FEET_Y);
           cell.addChild(q);
+        } else if (!PROPS) {
+          // rooms stay bare: label only
         } else if (r.kind === 'start') {
           const s = sprite('stairs');
           cell.addChild(Object.assign(dropShadow(), { position: { x: CW / 2, y: FEET_Y } }) as Graphics);
@@ -518,7 +563,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     if (bossRoom) {
       anchors.set(bossRoom.id, a);
       const feet = a.h * 0.45;
-      if (known(bossRoom) && completed(bossRoom)) {
+      if (PROPS && known(bossRoom) && completed(bossRoom)) {
         const g = gravestone();
         g.position.set(a.w / 2, feet);
         alc.addChild(g);

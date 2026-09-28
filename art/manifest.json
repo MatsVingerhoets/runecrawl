@@ -131,6 +131,124 @@
       "shadowRows": 5
     },
     {
+      "name": "floor_crack",
+      "file": "floor_crack.png",
+      "w": 64,
+      "h": 64,
+      "themed": true,
+      "tile": "xy",
+      "split": 32,
+      "as": [
+        "floor_crack_1",
+        "floor_crack_2",
+        "floor_crack_3",
+        "floor_crack_4"
+      ],
+      "ramp": "floor",
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "floor_rubble",
+      "file": "floor_rubble.png",
+      "w": 64,
+      "h": 64,
+      "themed": true,
+      "tile": "xy",
+      "split": 32,
+      "as": [
+        "floor_rubble_1",
+        "floor_rubble_2",
+        "floor_rubble_3",
+        "floor_rubble_4"
+      ],
+      "ramp": "floor",
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "floor_drain",
+      "file": "floor_drain.png",
+      "w": 64,
+      "h": 64,
+      "themed": true,
+      "tile": "xy",
+      "split": 32,
+      "as": [
+        "floor_drain_1",
+        "floor_drain_2",
+        "floor_drain_3",
+        "floor_drain_4"
+      ],
+      "ramp": "floor",
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "wall_h_crack",
+      "file": "wall_h_crack.png",
+      "w": 64,
+      "h": 32,
+      "themed": true,
+      "tile": "x",
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "wall_v_crack",
+      "file": "wall_v_crack.png",
+      "w": 32,
+      "h": 64,
+      "themed": true,
+      "tile": "y",
+      "optional": true,
+      "fallbackRotate": "wall_h_crack"
+    },
+    {
+      "name": "wall_bricks_crack",
+      "file": "wall_bricks_crack.png",
+      "w": 64,
+      "h": 32,
+      "themed": true,
+      "tile": "x",
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "wall_face_crack",
+      "file": "wall_face_crack.png",
+      "w": 64,
+      "h": 32,
+      "themed": true,
+      "tile": "x",
+      "optional": true,
+      "fallbackFrom": "wall_bricks_crack",
+      "darken": 0.86,
+      "shadowRows": 5
+    },
+    {
+      "name": "wall_bricks_hole",
+      "file": "wall_bricks_hole.png",
+      "w": 64,
+      "h": 32,
+      "themed": true,
+      "tile": "x",
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "wall_face_hole",
+      "file": "wall_face_hole.png",
+      "w": 64,
+      "h": 32,
+      "themed": true,
+      "tile": "x",
+      "optional": true,
+      "fallbackFrom": "wall_bricks_hole",
+      "darken": 0.86,
+      "shadowRows": 5
+    },
+    {
       "name": "arch_h",
       "file": "arch_h.png",
       "w": 48,
