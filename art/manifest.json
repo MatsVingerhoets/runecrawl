@@ -110,6 +110,15 @@
       "$comment": "Room kit ticket 4: right (mirror of the left) wall strip, 8×60 authored, drawn beside the floor from y 24 to 144; solid base line on the floor side."
     },
     {
+      "name": "wall_bottom_01",
+      "file": "wall_bottom_01.png",
+      "w": 128,
+      "h": 16,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 5: bottom border strip, 64×8 authored (the side-wall masonry take rotated, base line on top), drawn over the floor's last rows at (16,144)."
+    },
+    {
       "name": "floor",
       "file": "floor.png",
       "w": 64,

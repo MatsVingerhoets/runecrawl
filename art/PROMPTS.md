@@ -280,6 +280,13 @@ separated by thin dark mortar joints, plain blocks without carvings, a few small
 orthographic, no perspective, no vanishing point, no floor, no objects, no props, no background. Dim tomb
 light, dark dusty sandstone, muted brown.* `bypass_prompt_expansion: true`.
 
+### Ticket 5 — `wall_bottom_01.png` ✅ (64×8 authored → 128×16), free
+
+Derived, not generated: the raw side-wall take (`candidates/wall-side-take1-12x64-raw.png`, columns 0–7)
+rotated 90° counter-clockwise so the floor-side base line becomes the top row (set solid `#2c1f10`). A row of
+plain blocks ~12 wide with dark joints, identical masonry to the side strips. Drawn over the floor's last
+8 authored rows at (16,144).
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

@@ -2159,6 +2159,26 @@
     "w": 128,
     "h": 24
    }
+  },
+  "wall_bottom_01": {
+   "frame": {
+    "x": 262,
+    "y": 229,
+    "w": 128,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 16
+   }
   }
  },
  "meta": {

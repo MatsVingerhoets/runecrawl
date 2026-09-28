@@ -33,6 +33,7 @@ const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03']; // room-kit 
 const WALL_PLACEHOLDER = 0x3a2c18; // flat band where the wall strips go until they exist (tickets 3–6)
 const WALL_TOP_ART = 'wall_top_01'; // room-kit ticket 3: 128×24 strip between the top corners
 const WALL_SIDE_ART = ['wall_left_01', 'wall_right_01'] as const; // room-kit ticket 4: 16×120 strips beside the floor
+const WALL_BOTTOM_ART = 'wall_bottom_01'; // room-kit ticket 5: 128×16 strip over the floor's last rows
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -185,6 +186,7 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
   part(WALL_TOP_ART, WALL, 0);
   part(WALL_SIDE_ART[0], 0, WALL_TOP);
   part(WALL_SIDE_ART[1], CW - WALL, WALL_TOP);
+  part(WALL_BOTTOM_ART, WALL, CH - WALL);
   return c;
 }
 
