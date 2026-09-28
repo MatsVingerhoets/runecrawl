@@ -60,9 +60,49 @@
     "h": 128
    }
   },
-  "win_chest_closed": {
+  "wall_left_01": {
    "frame": {
     "x": 388,
+    "y": 1,
+    "w": 16,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 120
+   }
+  },
+  "wall_right_01": {
+   "frame": {
+    "x": 405,
+    "y": 1,
+    "w": 16,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 120
+   }
+  },
+  "win_chest_closed": {
+   "frame": {
+    "x": 422,
     "y": 1,
     "w": 64,
     "h": 64
@@ -82,7 +122,7 @@
   },
   "win_chest_open": {
    "frame": {
-    "x": 453,
+    "x": 487,
     "y": 1,
     "w": 64,
     "h": 64
@@ -102,7 +142,7 @@
   },
   "wall_v": {
    "frame": {
-    "x": 518,
+    "x": 552,
     "y": 1,
     "w": 32,
     "h": 64
@@ -122,7 +162,7 @@
   },
   "toa/wall_v": {
    "frame": {
-    "x": 551,
+    "x": 585,
     "y": 1,
     "w": 32,
     "h": 64
@@ -142,7 +182,7 @@
   },
   "cox/wall_v": {
    "frame": {
-    "x": 584,
+    "x": 618,
     "y": 1,
     "w": 32,
     "h": 64
@@ -162,7 +202,7 @@
   },
   "tob/wall_v": {
    "frame": {
-    "x": 617,
+    "x": 651,
     "y": 1,
     "w": 32,
     "h": 64
@@ -182,7 +222,7 @@
   },
   "overlay_puddle": {
    "frame": {
-    "x": 650,
+    "x": 684,
     "y": 1,
     "w": 64,
     "h": 48
@@ -202,7 +242,7 @@
   },
   "overlay_pebbles": {
    "frame": {
-    "x": 715,
+    "x": 749,
     "y": 1,
     "w": 64,
     "h": 48
@@ -222,7 +262,7 @@
   },
   "overlay_rune": {
    "frame": {
-    "x": 780,
+    "x": 814,
     "y": 1,
     "w": 64,
     "h": 48
@@ -242,7 +282,7 @@
   },
   "wall_bricks": {
    "frame": {
-    "x": 845,
+    "x": 879,
     "y": 1,
     "w": 64,
     "h": 32
@@ -262,7 +302,7 @@
   },
   "toa/wall_bricks": {
    "frame": {
-    "x": 910,
+    "x": 944,
     "y": 1,
     "w": 64,
     "h": 32

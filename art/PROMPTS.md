@@ -266,6 +266,20 @@ ticket 5, a separate piece. (4) wall/floor transition → the solid base line.
 Learned: **structured pieces (walls, corners, doors, transitions) need RD Pro** ($0.18; the palette lock
 keeps them in the kit); the cheap `rd_tile__*` styles are for textures (floors) and small cut-outs (overlays).
 
+### Ticket 4 — `wall_left_01.png`, `wall_right_01.png` ✅ (8×60 authored → 16×120)
+
+`rd_pro__topdown` **12×64** (RD Pro's minimum side is 12), seed 31, wall palette, `wall_top_01` as
+`reference_images`: a single column of stacked plain blocks with dark joints every ~12 rows and a half-joint
+in column 8. Cropped to columns 0–7 × rows 2–61, the floor-side column set to the solid `#2c1f10` base line
+(as on the top strip); the right strip is the left one mirrored. Raw take in
+`candidates/wall-side-take1-12x64-raw.png`. $0.18, balance $9.67.
+
+Prompt: *A narrow vertical band of ancient Egyptian tomb wall masonry filling the whole image edge to edge,
+drawn as the left border of a 2D map room: a single column of stacked rectangular worn sandstone blocks
+separated by thin dark mortar joints, plain blocks without carvings, a few small chips. Strictly flat and
+orthographic, no perspective, no vanishing point, no floor, no objects, no props, no background. Dim tomb
+light, dark dusty sandstone, muted brown.* `bypass_prompt_expansion: true`.
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

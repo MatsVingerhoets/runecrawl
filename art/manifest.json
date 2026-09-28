@@ -92,6 +92,24 @@
       "$comment": "Room kit ticket 3: top wall strip (hieroglyph border over one block course), 64×12 authored (cropped from a 64×16 take), drawn at (16,0) of the cell between the top corners."
     },
     {
+      "name": "wall_left_01",
+      "file": "wall_left_01.png",
+      "w": 16,
+      "h": 120,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 4: left wall strip, 8×60 authored, drawn beside the floor from y 24 to 144; solid base line on the floor side."
+    },
+    {
+      "name": "wall_right_01",
+      "file": "wall_right_01.png",
+      "w": 16,
+      "h": 120,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 4: right (mirror of the left) wall strip, 8×60 authored, drawn beside the floor from y 24 to 144; solid base line on the floor side."
+    },
+    {
       "name": "floor",
       "file": "floor.png",
       "w": 64,
