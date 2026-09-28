@@ -10,7 +10,7 @@
  * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
-import { contentParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, type Part, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
+import { contentParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, type Part, type RewardKind, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
@@ -18,6 +18,8 @@ export interface LayoutRoom {
   y: number;
   kind?: RoomKindLike;
   chest?: { emptied: boolean };
+  /** a reward to show in the room's right lane */
+  reward?: RewardKind;
 }
 export interface LayoutEdge {
   from: string;
@@ -100,7 +102,7 @@ export function mazeLayout(
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
         overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames),
-        content: r && state !== 'unknown' ? contentParts({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied }, available) : [],
+        content: r && state !== 'unknown' ? contentParts({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, reward: r.reward }, available) : [],
       });
       if (!r) continue;
       for (const [dx, dy, dir] of [[1, 0, 'h'], [0, 1, 'v']] as const) {

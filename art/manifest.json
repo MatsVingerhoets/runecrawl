@@ -455,6 +455,15 @@
       "h": 32
     },
     {
+      "name": "content_key_01",
+      "file": "content_key_01.png",
+      "w": 20,
+      "h": 14,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Content kit ticket 5 (art/CONTENT-KIT.md): worn tomb key — ring bow, shaft, two teeth, worn-gold tones; authored by scripts/content-key.mjs (10×7 authored); stands in the reward lane (right) of a room that shows a reward."
+    },
+    {
       "name": "key_bronze",
       "file": "key_bronze.png",
       "w": 32,

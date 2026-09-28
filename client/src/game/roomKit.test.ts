@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELL, CLEAR_RECT, CONTENT, CONTENT_AREA, CONTENT_SLOT, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, roomParts, slotBounds, slotRect, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { CELL, CLEAR_RECT, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, roomParts, slotBounds, slotRect, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -236,6 +236,17 @@ describe('contentParts', () => {
     expect(ch!.y + ch!.h).toBe(CONTENT_SLOTS.primary.cy);
     expect(contentParts({ kind: 'chest', chestEmptied: true }, [...ART, 'content_chest_01'])[0]!.name).toBe('chest_open'); // open variant: ticket 8
   });
+  it('shows a reward in the right lane, on the reward contact point, beside the subject', () => {
+    const parts = contentParts({ kind: 'chest', reward: 'key' }, [...ART, 'content_chest_01', 'content_key_01']);
+    expect(parts.map((p) => p.name)).toEqual(['content_chest_01', 'content_key_01']);
+    const key = parts[1]!;
+    expect(key).toMatchObject({ w: 20, h: 14, layer: 'content' });
+    expect(key.x + key.w / 2).toBe(CONTENT_SLOTS.reward.cx);
+    expect(key.y + key.h).toBe(CONTENT_SLOTS.reward.cy);
+    expect(key.x).toBeGreaterThanOrEqual(parts[0]!.x + parts[0]!.w); // never overlaps the subject
+    expect(contentParts({ kind: 'task', reward: 'key' }, ['content_key_01']).map((p) => p.name)).toEqual(['content_key_01']);
+    expect(contentParts({ kind: 'task', reward: 'key' }, [])).toEqual([]);
+  });
 });
 
 describe('content placement rules (ticket 4)', () => {
@@ -279,12 +290,12 @@ describe('content placement rules (ticket 4)', () => {
   });
   it('every registered content sprite fits its slot and stands on the contact point', () => {
     for (const [name, size] of Object.entries(CONTENT)) {
-      const slot = CONTENT_SLOTS.primary;
+      const slot = name.startsWith('content_key') ? CONTENT_SLOTS.reward : CONTENT_SLOTS.primary;
       expect(size.w, name).toBeLessThanOrEqual(slot.maxW);
       expect(size.h, name).toBeLessThanOrEqual(slot.maxH);
       const r = slotRect(slot, size.w, size.h);
       expect(r.y + r.h).toBe(slot.cy);
-      expect(inside(r, CONTENT_SLOT)).toBe(true);
+      expect(inside(r, slotBounds(slot))).toBe(true);
     }
   });
 });

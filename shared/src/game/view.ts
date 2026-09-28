@@ -13,6 +13,8 @@ export interface RoomView {
   task?: DropTask;
   /** Chest present (contents unknown until opened); emptied = already taken by some team. */
   chest?: { emptied: boolean };
+  /** A reward sprite to show in the room's right lane (content kit). Not sent by the server yet: which rooms carry one is decided in content-kit-10. */
+  reward?: 'key';
 }
 
 export interface EdgeView {

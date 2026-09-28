@@ -65,7 +65,7 @@ gets it as `input_palette`; authored pixels use it literally.
 | aged wood | `#4a3220` `#5e4128` `#7a5a38` | 50–90 | chest bodies, handles |
 | dark bronze / worn metal | `#4f4326` `#6b5a30` `#8a7a44` | 62–115 | bands, locks, keys — muted, never gold-yellow |
 | bone / dusty beige | `#8c7a5c` `#a08c68` | 118–138 | skeletons, bone rewards, highlights on pale stone |
-| worn gold (details only) | `#7a5c28` `#9a7830` `#b8923c` | 94–147 | lock plates, band caps, studs, a key's bow — never a whole object, and the two light tones count toward the 10 % light-pixel cap |
+| worn gold (details only) | `#7a5c28` `#8e6e2c` `#9a7830` `#b8923c` | 95–147 | lock plates, band caps, studs, a key's bow — never a whole object, and the two light tones count toward the 10 % light-pixel cap |
 | faded accent (tiny amounts) | `#5b7d8a` teal, `#a53f2a` red, `#5c6b3a` moss/slime green | ≤ 25 % of the sprite's pixels, saturation ≤ 0.45 after mixing | carvings, slime, zombie/ghoul skin, glowing-eye pixels (max 2 px) |
 
 Prohibited:
