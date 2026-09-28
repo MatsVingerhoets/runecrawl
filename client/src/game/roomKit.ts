@@ -243,3 +243,47 @@ export function overlayParts(key: string, available: readonly string[]): Part[] 
   }
   return parts;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Corridor wear (corridor-kit-05). No dedicated pieces: the small room pieces that fit a corridor's
+// 18px wall bands or its floor's edge strip are reused. Per corridor 0–1 piece, half the corridors
+// bare, never on the floor's centre line (the middle 22px of the 44px floor), never on the end blocks.
+
+/** Small pieces that fit somewhere in a corridor of direction `dir`: on a wall band (ledge / bottom-band pieces) or on the floor edge strip (floor pieces). */
+export function corridorWearFor(dir: 'h' | 'v'): WearDef[] {
+  const bandIn = CORRIDOR_WALL - 4; // room for a piece inside a wall band (2px margins)
+  const edgeIn = (CORRIDOR_FLOOR - 22) / 2; // the floor strip outside the centre line: 11px
+  return WEAR.filter((d) => {
+    if (d.size !== 'small') return false;
+    const across = dir === 'h' ? d.h : d.w; // the piece's extent across the corridor
+    const along = dir === 'h' ? d.w : d.h;
+    if (along > GAP - 2 * WALL - 4) return false; // must fit between the transition end blocks
+    if (d.zone === 'topWall' || d.zone === 'bottomEdge' || d.zone === 'sideWall') return across <= bandIn && d.place !== 'border';
+    if (d.zone === 'floor') return across <= edgeIn;
+    return false;
+  });
+}
+
+/** The wear of one corridor (relative to the origin of the room on its west / north side), from the corridor key. */
+export function corridorOverlayParts(key: string, dir: 'h' | 'v', available: readonly string[]): Part[] {
+  const h = hash(key + ':corridor-wear');
+  if (h & 1) return []; // half the corridors stay clean
+  const pool = corridorWearFor(dir).filter((d) => available.includes(d.name));
+  if (!pool.length) return [];
+  const def = pool[(h >>> 1) % pool.length]!;
+  const c = dir === 'h' ? CORRIDOR_H : CORRIDOR_V;
+  const onFloor = def.zone === 'floor';
+  const side = (h >>> 8) & 1; // which wall band / which floor edge
+  const along = WALL + 2 + ((h >>> 9) % Math.max(1, GAP - 2 * WALL - 4 - (dir === 'h' ? def.w : def.h) + 1)); // between the end blocks
+  let x: number, y: number;
+  if (dir === 'h') {
+    x = c.x + along;
+    y = onFloor
+      ? (side ? c.y + CORRIDOR_WALL + 1 : c.y + c.h - CORRIDOR_WALL - 1 - def.h) // floor edge strip, top or bottom
+      : (side ? c.y + 2 : c.y + c.h - 2 - def.h); // wall band, top or bottom
+  } else {
+    y = c.y + along;
+    x = onFloor ? (side ? c.x + CORRIDOR_WALL + 1 : c.x + c.w - CORRIDOR_WALL - 1 - def.w) : (side ? c.x + 2 : c.x + c.w - 2 - def.w);
+  }
+  return [{ name: def.name, x, y, w: def.w, h: def.h, layer: 'overlay' }];
+}

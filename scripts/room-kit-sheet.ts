@@ -7,7 +7,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { CELL, corridorParts, overlayParts, PITCH, roomParts, WEAR, wearLevelFor, type Part, type WearLevel } from '../client/src/game/roomKit';
+import { CELL, corridorOverlayParts, corridorParts, overlayParts, PITCH, roomParts, WEAR, wearLevelFor, type Part, type WearLevel } from '../client/src/game/roomKit';
 
 const S = 2; // authored px → screen px
 const read = (name: string) => PNG.sync.read(readFileSync(`art/gen/${name}.png`));
@@ -62,17 +62,20 @@ const blitParts = (out: PNG, parts: Part[], ox: number, oy: number) => {
     }
   }
 };
+const blitAlphaLater: ['h' | 'v', Part[]][] = [];
 const P = PITCH / S;
 const four = new PNG({ width: (2 * P) * K, height: (2 * P) * K });
 for (let i = 0; i < four.data.length; i += 4) { four.data[i] = 0x18; four.data[i + 1] = 0x14; four.data[i + 2] = 0x10; four.data[i + 3] = 255; }
 blitParts(four, corridorParts('h'), 0, 0);
 blitParts(four, corridorParts('v'), 0, 0);
+const ALL_WEAR = WEAR.map((d) => d.name);
+for (const k of ['sheet:tl:h', 'sheet:tl:h2', 'sheet:tl:h3']) { const o = corridorOverlayParts(k, 'h', ALL_WEAR); if (o.length) { blitAlphaLater.push(['h', o]); break; } }
+for (const k of ['sheet:tl:v', 'sheet:tl:v2', 'sheet:tl:v3']) { const o = corridorOverlayParts(k, 'v', ALL_WEAR); if (o.length) { blitAlphaLater.push(['v', o]); break; } }
 blitParts(four, roomParts({ north: false, east: true, south: true, west: false, floorVariant: 'floor_base_01' }), 0, 0);
 blitParts(four, roomParts({ north: false, east: false, south: false, west: true, floorVariant: 'floor_base_02' }), P, 0);
 blitParts(four, roomParts({ north: true, east: false, south: false, west: false, floorVariant: 'floor_base_03' }), 0, P);
 blitParts(four, roomParts({ north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' }), P, P);
-writeFileSync('client/public/art/kit-corridors-x3.png', PNG.sync.write(four));
-console.log('wrote client/public/art/kit-corridors-x3.png');
+// (the corridor wear is blitted once blitAlpha exists, below, before the file is written)
 
 // --- wear: a 4×4 grid of rooms with their placed overlays, and a strip of every piece on a floor swatch
 const ALL = WEAR.map((d) => d.name);
@@ -100,6 +103,9 @@ const blitAlpha = (out: PNG, parts: Part[], ox: number, oy: number) => {
 const rowsByLevel: WearLevel[] = ['clean', 'worn', 'worn', 'weathered'];
 const keysOf = (level: WearLevel, n: number, skip = 0) => { const out: string[] = []; for (let i = 0; out.length < n + skip; i++) if (wearLevelFor(`sheet:${i}`) === level) out.push(`sheet:${i}`); return out.slice(skip); };
 const sheetKeys = [...keysOf('clean', 4), ...keysOf('worn', 8), ...keysOf('weathered', 4)];
+for (const [, o] of blitAlphaLater) blitAlpha(four, o, 0, 0);
+writeFileSync('client/public/art/kit-corridors-x3.png', PNG.sync.write(four));
+console.log('wrote client/public/art/kit-corridors-x3.png (with corridor wear)');
 let decorated = 0;
 for (let i = 0; i < 16; i++) {
   const key = sheetKeys[i]!;

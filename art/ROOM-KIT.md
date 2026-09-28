@@ -106,9 +106,10 @@ same lock via `input_palette`.
 - A connected side is drawn as **room door piece → transition → corridor base → transition →
   door piece**; the door pieces of ticket 7 stay exactly as specified, the corridor never
   replaces them.
-- Wear: 0–1 overlay per corridor, half of the corridors bare, small wall cracks / chipped
-  masonry / rubble at a wall foot / sand along a wall edge only. No props, puddles or centre
-  objects. A corridor must always read as passable.
+- Wear: 0–1 overlay per corridor, half of the corridors bare, reusing the small room pieces that
+  fit the wall bands (≤ 14 px across) or the floor edge strip (≤ 11 px across), between the end
+  blocks, never on the centre line. No props, puddles or centre objects. A corridor must always
+  read as passable.
 - Fog: a corridor is drawn only for an edge the client knows (`view.edges`); its dim is the
   brighter of its two rooms' states (visited + visited = full, visited + known = known).
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.

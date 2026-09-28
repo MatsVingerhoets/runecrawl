@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
-import { CELL, corridorParts, FLOOR_RECT, FLOORS, floorVariantFor, GAP, overlayParts, PITCH, roomParts, WEAR, type RoomSpec } from './roomKit';
+import { CELL, corridorOverlayParts, corridorParts, FLOOR_RECT, FLOORS, floorVariantFor, GAP, overlayParts, PITCH, roomParts, WEAR, type RoomSpec } from './roomKit';
 
 const OVERLAYS = WEAR.map((d) => d.name);
 
@@ -253,7 +253,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
     }
 
-    // --- corridors in the gaps: one per known edge to the east / south neighbour (corridor-kit); empty gap otherwise
+    // --- corridors in the gaps: one per known edge to the east / south neighbour (corridor-kit) + its wear; empty gap otherwise
     for (let y = 0; y < lab.rows; y++) {
       for (let x = 0; x < lab.cols; x++) {
         const r = byPos.get(`${lab.id}:${x},${y}`);
@@ -263,7 +263,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           const n = byPos.get(`${lab.id}:${x + dx},${y + dy}`);
           if (!n || !(known(r) || known(n)) || !edgeBetween(r.id, n.id)) continue;
           const dim = Math.max(dimOf(r), dimOf(n));
-          for (const part of corridorParts(dir)) {
+          for (const part of [...corridorParts(dir), ...corridorOverlayParts(`${r.id}:${dir}`, dir, OVERLAYS.filter((o) => hasArt(o)))]) {
             if (!hasArt(part.name)) continue;
             const p = sprite(part.name);
             p.position.set(o.x + part.x, o.y + part.y);

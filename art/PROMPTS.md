@@ -359,6 +359,14 @@ permutation per room; each zone takes one piece from a slot family (border / led
 bottom band / floor edge band / floor corners / wall foot), never the centre 60%, a doorway or another
 piece. Sheet: `/art/kit-wear-x3.png` (rows: clean, worn, worn, weathered; strip of every piece).
 
+### Corridor kit 5 — corridor wear ✅ (no new pieces)
+
+`corridorOverlayParts()` in `roomKit.ts` reuses the small room pieces that fit a corridor: ledge / bottom-band
+/ side-column pieces up to 14 px across on the 18 px wall bands, floor pieces up to 11 px across on the
+floor's edge strip, all short enough to sit between the transition end blocks. Per corridor 0–1 piece, half
+the corridors bare, never on the floor's centre line. The three dedicated pieces the ticket named
+(`overlay_corridor_crack/rubble/sand_01`) are not needed.
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

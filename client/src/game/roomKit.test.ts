@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELL, CLEAR_RECT, CORRIDOR_WALL, cornerDamage, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, overlayParts, PITCH, roomParts, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part } from './roomKit';
+import { CELL, CLEAR_RECT, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, overlayParts, PITCH, roomParts, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -172,5 +172,46 @@ describe('overlayParts', () => {
     expect(overlayParts('x', [])).toEqual([]);
     const grid = Array.from({ length: 49 }, (_, i) => overlayParts(`toa:${i % 7},${Math.floor(i / 7)}`, ALL).map((p) => `${p.name}@${p.x},${p.y}`).join('+')).filter(Boolean);
     expect(new Set(grid).size).toBe(grid.length);
+  });
+});
+
+describe('corridorOverlayParts', () => {
+  const ALL = WEAR.map((d) => d.name);
+  const keys = Array.from({ length: 400 }, (_, i) => `toa:room-${i}:east`);
+  type R = { x: number; y: number; w: number; h: number };
+  const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+  it('has a pool of small pieces for each direction', () => {
+    expect(corridorWearFor('h').length).toBeGreaterThanOrEqual(8);
+    expect(corridorWearFor('v').length).toBeGreaterThanOrEqual(8);
+    for (const d of corridorWearFor('h')) expect(d.size).toBe('small');
+  });
+
+  it('gives half the corridors nothing and the rest one piece, stably', () => {
+    const n = keys.filter((k) => corridorOverlayParts(k, 'h', ALL).length).length;
+    expect(n).toBeGreaterThan(keys.length * 0.35);
+    expect(n).toBeLessThan(keys.length * 0.65);
+    for (const k of keys) expect(corridorOverlayParts(k, 'h', ALL).length).toBeLessThanOrEqual(1);
+    expect(corridorOverlayParts('k', 'v', ALL)).toEqual(corridorOverlayParts('k', 'v', ALL));
+    expect(corridorOverlayParts('k', 'v', [])).toEqual([]);
+  });
+
+  it('keeps every piece inside the corridor, off its end blocks and off the floor centre line', () => {
+    for (const dir of ['h', 'v'] as const) {
+      const c = dir === 'h' ? CORRIDOR_H : CORRIDOR_V;
+      const [, a, b] = corridorParts(dir);
+      const centre: R = dir === 'h'
+        ? { x: c.x, y: c.y + CORRIDOR_WALL + (CORRIDOR_FLOOR - 22) / 2, w: c.w, h: 22 }
+        : { x: c.x + CORRIDOR_WALL + (CORRIDOR_FLOOR - 22) / 2, y: c.y, w: 22, h: c.h };
+      for (const k of keys) for (const p of corridorOverlayParts(k, dir, ALL)) {
+        expect(p.x).toBeGreaterThanOrEqual(c.x);
+        expect(p.y).toBeGreaterThanOrEqual(c.y);
+        expect(p.x + p.w).toBeLessThanOrEqual(c.x + c.w);
+        expect(p.y + p.h).toBeLessThanOrEqual(c.y + c.h);
+        expect(overlaps(p, a!)).toBe(false);
+        expect(overlaps(p, b!)).toBe(false);
+        expect(overlaps(p, centre)).toBe(false);
+      }
+    }
   });
 });
