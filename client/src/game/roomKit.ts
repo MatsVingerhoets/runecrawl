@@ -306,6 +306,7 @@ export interface RoomContent { kind: RoomKindLike; chestEmptied?: boolean }
  */
 export const CONTENT: Record<string, { w: number; h: number }> = {
   content_entrance_01: { w: 40, h: 32 },
+  content_chest_01: { w: 32, h: 24 },
   stairs: { w: 32, h: 32 },
   chest_closed: { w: 32, h: 32 },
   chest_open: { w: 32, h: 32 },
@@ -313,7 +314,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
 export const CONTENT_ART = Object.keys(CONTENT);
 const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen', readonly string[]> = {
   entrance: ['content_entrance_01', 'stairs'],
-  chestClosed: ['chest_closed'],
+  chestClosed: ['content_chest_01', 'chest_closed'],
   chestOpen: ['chest_open'],
 };
 

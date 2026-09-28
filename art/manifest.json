@@ -395,6 +395,15 @@
       "h": 32
     },
     {
+      "name": "content_chest_01",
+      "file": "content_chest_01.png",
+      "w": 32,
+      "h": 24,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Content kit ticket 3 (art/CONTENT-KIT.md): closed chest seen from above — aged-wood lid, two dark-bronze bands, lock plate; authored on the kit palette by scripts/content-chest.mjs (16×12 authored); centred in CONTENT_SLOT of a chest room."
+    },
+    {
       "name": "chest_closed",
       "file": "chest_closed.png",
       "w": 32,

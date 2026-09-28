@@ -233,6 +233,10 @@ describe('contentParts', () => {
     expect(p!.y + p!.h / 2).toBe(CONTENT_SLOT.y + CONTENT_SLOT.h / 2);
     expect(p!.x).toBeGreaterThanOrEqual(CLEAR_RECT.x);
     expect(p!.x + p!.w).toBeLessThanOrEqual(CLEAR_RECT.x + CLEAR_RECT.w);
+    const [ch] = contentParts({ kind: 'chest' }, [...ART, 'content_chest_01']);
+    expect(ch).toMatchObject({ name: 'content_chest_01', w: 32, h: 24 });
+    expect(ch!.y + ch!.h / 2).toBe(CONTENT_SLOT.y + CONTENT_SLOT.h / 2);
+    expect(contentParts({ kind: 'chest', chestEmptied: true }, [...ART, 'content_chest_01'])[0]!.name).toBe('chest_open'); // open variant: ticket 8
     const c = CLEAR_RECT;
     expect(CONTENT_SLOT.x).toBeGreaterThanOrEqual(c.x);
     expect(CONTENT_SLOT.y).toBeGreaterThanOrEqual(c.y);

@@ -1,6 +1,6 @@
 ---
 title: Content kit 2: entrance asset
-status: doing
+status: done
 created: 2026-09-28
 updated: 2026-09-28
 ---
@@ -11,4 +11,4 @@ Acceptance criteria:
 - [x] One entrance generated/authored on the kit palette at the kit pixel density; no pure black outline, no bright highlights — RD Pro take 1 ($0.18) rejected by the checker; `content_entrance_01` authored by `scripts/content-entrance.mjs` (20×16, checker PASS)
 - [x] Fits the content slot / placement rules and reads clearly at 1× without dominating the room — 40×32 screen centred in `CONTENT_SLOT` (`CONTENT` registry in roomKit.ts, tested)
 - [x] Shown in the start room on `/preview` (1× and 2×) and compared with the environment; revised if it looks imported — v1 risers read as a grate, softened
-- [ ] Approved by the owner; `art/PROMPTS.md` logs the prompt, cost and take (logged, batch 8)
+- [x] Approved by the owner 2026-09-28 ("that looks good"); `art/PROMPTS.md` logs the prompt, cost and take (batch 8)
