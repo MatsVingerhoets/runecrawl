@@ -287,6 +287,13 @@ rotated 90° counter-clockwise so the floor-side base line becomes the top row (
 plain blocks ~12 wide with dark joints, identical masonry to the side strips. Drawn over the floor's last
 8 authored rows at (16,144).
 
+### Ticket 6 — `corner_tl/tr/bl/br_01.png` ✅ (8×12 and 8×8 authored), free
+
+Cut from the raw side-wall take: top corners = block rows 9–18 + the joint rows 19–20 (so a joint separates
+them from the side strip below), bottom corners = a joint row + block rows; the column facing the top /
+bottom strip is a solid `#2c1f10` joint. Right corners are mirrors. Drawn at the four cell corners over the
+placeholder band; the frame is now closed on all sides.
+
 ## Later batches (other tickets)
 
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid

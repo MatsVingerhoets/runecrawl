@@ -119,6 +119,42 @@
       "$comment": "Room kit ticket 5: bottom border strip, 64×8 authored (the side-wall masonry take rotated, base line on top), drawn over the floor's last rows at (16,144)."
     },
     {
+      "name": "corner_tl_01",
+      "file": "corner_tl_01.png",
+      "w": 16,
+      "h": 24,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 6: corner end block at (0,0), cut from the side-wall masonry with joint lines toward the strips it meets."
+    },
+    {
+      "name": "corner_tr_01",
+      "file": "corner_tr_01.png",
+      "w": 16,
+      "h": 24,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 6: corner end block at (144,0), cut from the side-wall masonry with joint lines toward the strips it meets."
+    },
+    {
+      "name": "corner_bl_01",
+      "file": "corner_bl_01.png",
+      "w": 16,
+      "h": 16,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 6: corner end block at (0,144), cut from the side-wall masonry with joint lines toward the strips it meets."
+    },
+    {
+      "name": "corner_br_01",
+      "file": "corner_br_01.png",
+      "w": 16,
+      "h": 16,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 6: corner end block at (144,144), cut from the side-wall masonry with joint lines toward the strips it meets."
+    },
+    {
       "name": "floor",
       "file": "floor.png",
       "w": 64,
