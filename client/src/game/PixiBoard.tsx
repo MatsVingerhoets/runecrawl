@@ -28,7 +28,7 @@ const RING = 12; // width of the edge-on arch frame around a divider gap
 const CORR_H = 88; // corridor to the boss alcove: cap + face + visible floor
 const PAD = 48; // plate padding around the grid
 const TITLE_H = 48; // title band on top of the plate
-const CORRIDOR = 48; // grid → boss alcove
+const CORRIDOR = 96; // grid → boss alcove (a real passage: two columns + visible floor)
 const ALCOVE_W = CW;
 const PLATE_GAP = 32;
 const WIN_W = 220;
@@ -159,14 +159,14 @@ function band(name: string, x: number, y: number, w: number, h: number, th: Them
 }
 
 /** Back wall along a horizontal border at y: lit cap + brick face hanging below it + floor shadow. */
-function backWall(x: number, y: number, length: number, th: Theme, theme: LabyrinthTheme, f = 1): { cap: Container; face: Container } {
+function backWall(x: number, y: number, length: number, th: Theme, theme: LabyrinthTheme, f = 1, faceF = f): { cap: Container; face: Container } {
   const cap = new Container();
   cap.addChild(band('wall_h', x, y - CAP / 2, length, CAP, th, theme, f));
   const capEdge = new Graphics();
   capEdge.rect(x, y - CAP / 2, length, 1).fill({ color: 0x000000, alpha: 0.5 }); // outline above the cap
   cap.addChild(capEdge);
   const face = new Container();
-  face.addChild(band('wall_bricks', x, y + CAP / 2, length, FACE, th, theme, 0.66 * f));
+  face.addChild(band('wall_bricks', x, y + CAP / 2, length, FACE, th, theme, 0.66 * faceF));
   const g = new Graphics();
   g.rect(x, y + CAP / 2, length, 1).fill({ color: 0x000000, alpha: 0.55 }); // seam under the cap
   [0.12, 0.2, 0.32].forEach((alpha, i) => g.rect(x, y + CAP / 2 + FACE - 3 + i, length, 1).fill({ color: 0x000000, alpha })); // foot
@@ -205,13 +205,14 @@ function column(x: number, y: number, length: number, kind: 'divider' | 'left' |
  */
 function sideFace(x: number, y: number, h: number, left: boolean, top: number, bot: number, th: Theme, theme: LabyrinthTheme, f = 1): Container {
   const c = new Container();
-  const fill = band('wall_bricks', left ? x : x - top, y, top, h, th, theme, 0.5 * f);
+  const fill = band('wall_bricks', left ? x : x - top, y, top, h, th, theme, 0.62 * f);
   const mask = new Graphics();
   const pts = left ? [x, y, x + top, y, x + bot, y + h, x, y + h] : [x, y, x - top, y, x - bot, y + h, x, y + h];
   mask.poly(pts).fill({ color: 0xffffff });
   fill.mask = mask;
   const edge = new Graphics();
   edge.moveTo(left ? x + top : x - top, y).lineTo(left ? x + bot : x - bot, y + h).stroke({ width: 2, color: 0x000000, alpha: 0.6 });
+  edge.moveTo(left ? x + top - 2 : x - top + 2, y).lineTo(left ? x + bot - 2 : x - bot + 2, y + h).stroke({ width: 1, color: 0xffffff, alpha: 0.12 });
   c.addChild(fill, mask, edge);
   return c;
 }
@@ -377,12 +378,14 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const plates = new Container();
   const floors = new Container();
   const faces = new Container();
+  const sides = new Container(); // perspective side faces, above every back face
   const walls = new Container();
   const contents = new Container();
   const frames = new Graphics();
   const tokens = new Container();
   const chrome = new Container();
-  layer.addChild(plates, floors, faces, walls, contents, frames, tokens, chrome);
+  layer.addChild(plates, floors, faces, sides, walls, contents, frames, tokens, chrome);
+  if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, { x: number; y: number; w: number; h: number }>(); // room → screen rect (for frames/tokens)
 
   const makeInteractive = (c: Container, r: RoomView) => {
@@ -474,30 +477,33 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const a = lab.alcove;
     const exitY = exitRow !== undefined ? lab.oy + exitRow * CH + CH / 2 : undefined; // corridor centre line
     const gap = exitY !== undefined ? { y1: exitY - CORR_H / 2 - CAP / 2, y2: exitY + CORR_H / 2 - CAP / 2 + BOTTOM_CAP } : undefined;
-    const back = (x: number, y: number, length: number, f = 1) => {
+    const back = (x: number, y: number, length: number, f = 1, faceF = f) => {
       if (length <= 0) return;
-      const bw = backWall(x, y, length, th, lab.theme, f);
+      const bw = backWall(x, y, length, th, lab.theme, f, faceF);
       walls.addChild(bw.cap);
       faces.addChild(bw.face);
     };
     back(lab.ox, lab.oy, w);
     walls.addChild(frontWall(lab.ox, lab.oy + h, w, th, lab.theme));
-    walls.addChild(column(lab.ox, lab.oy, h, 'left', th, lab.theme));
+    const colTop = lab.oy - CAP / 2;
+    const colBot = lab.oy + h - CAP / 2 + BOTTOM_CAP;
+    walls.addChild(column(lab.ox, colTop, colBot - colTop, 'left', th, lab.theme));
     if (gap) {
-      walls.addChild(column(lab.ox + w, lab.oy, gap.y1 - lab.oy, 'right', th, lab.theme));
-      walls.addChild(column(lab.ox + w, gap.y2, lab.oy + h - gap.y2, 'right', th, lab.theme));
-    } else walls.addChild(column(lab.ox + w, lab.oy, h, 'right', th, lab.theme));
+      walls.addChild(column(lab.ox + w, colTop, gap.y1 - colTop, 'right', th, lab.theme));
+      walls.addChild(column(lab.ox + w, gap.y2, colBot - gap.y2, 'right', th, lab.theme));
+    } else walls.addChild(column(lab.ox + w, colTop, colBot - colTop, 'right', th, lab.theme));
+    const dimOf = (x: number, y: number) => {
+      const r = byPos.get(`${lab.id}:${x},${y}`);
+      return !r ? 0.34 : known(r) ? 1 : 0.55;
+    };
     // perspective side faces inside the edge columns
     for (let y = 0; y < lab.rows; y++) {
-      const dimAt = (x: number) => {
-        const r = byPos.get(`${lab.id}:${x},${y}`);
-        return !r ? 0.34 : known(r) ? 1 : 0.55;
-      };
+      const dimAt = (x: number) => dimOf(x, y);
       const oL = cellOrigin(lab, 0, y);
-      faces.addChild(sideFace(oL.x, oL.y + CAP / 2, CH - CAP, true, SIDE_TOP, SIDE_BOT, th, lab.theme, dimAt(0)));
+      sides.addChild(sideFace(oL.x, oL.y + CAP / 2, CH - CAP, true, SIDE_TOP, SIDE_BOT, th, lab.theme, dimAt(0)));
       if (y === exitRow) continue; // the exit room opens into the corridor instead
       const oR = cellOrigin(lab, lab.cols - 1, y);
-      faces.addChild(sideFace(oR.x + CW, oR.y + CAP / 2, CH - CAP, false, SIDE_TOP, SIDE_BOT, th, lab.theme, dimAt(lab.cols - 1)));
+      sides.addChild(sideFace(oR.x + CW, oR.y + CAP / 2, CH - CAP, false, SIDE_TOP, SIDE_BOT, th, lab.theme, dimAt(lab.cols - 1)));
     }
     const overlays: Container[] = [];
     for (let y = 0; y < lab.rows; y++) {
@@ -522,7 +528,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           const horizontal = y1 === y2;
           if (!edge && !isBossExit) {
             if (!inside) continue; // the outer boundary is drawn above
-            if (horizontal) back(x1, y1, x2 - x1);
+            if (horizontal) back(x1, y1, x2 - x1, 1, dimOf(x, dy === 1 ? y + 1 : y));
             else walls.addChild(column(x1, y1, y2 - y1, 'divider', th, lab.theme));
             continue;
           }
@@ -531,8 +537,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           if (isBossExit) {
             // structure (corridor, gap, ring) is drawn with the alcove; only door/one-way marks here
           } else if (horizontal) {
-            back(x1, y1, mx - DOOR / 2 - x1);
-            back(mx + DOOR / 2, y1, x2 - mx - DOOR / 2);
+            const below = dimOf(x, dy === 1 ? y + 1 : y);
+            back(x1, y1, mx - DOOR / 2 - x1, 1, below);
+            back(mx + DOOR / 2, y1, x2 - mx - DOOR / 2, 1, below);
             overlays.push(archH(mx, my, th));
           } else {
             walls.addChild(column(x1, y1, my - DOOR_V / 2 - y1, 'divider', th, lab.theme));
@@ -567,18 +574,20 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     floors.addChild(floorFill(a, `${lab.id}:alcove`, bossRoom ? th.alcove : th.fog, lab.theme, alcDim));
     back(a.x, a.y, a.w);
     walls.addChild(frontWall(a.x, a.y + a.h, a.w, th, lab.theme));
-    walls.addChild(column(a.x + a.w, a.y, a.h, 'right', th, lab.theme));
-    faces.addChild(sideFace(a.x + a.w, a.y + CAP / 2, a.h - CAP, false, SIDE_TOP + 12, SIDE_BOT + 10, th, lab.theme, alcDim));
+    const aTop = a.y - CAP / 2;
+    const aBot = a.y + a.h - CAP / 2 + BOTTOM_CAP;
+    walls.addChild(column(a.x + a.w, aTop, aBot - aTop, 'right', th, lab.theme));
+    sides.addChild(sideFace(a.x + a.w, a.y + CAP / 2, a.h - CAP, false, SIDE_TOP + 8, SIDE_BOT + 2, th, lab.theme, alcDim));
     if (exitY !== undefined && gap) {
-      walls.addChild(column(a.x, a.y, gap.y1 - a.y, 'left', th, lab.theme));
-      walls.addChild(column(a.x, gap.y2, a.y + a.h - gap.y2, 'left', th, lab.theme));
+      walls.addChild(column(a.x, aTop, gap.y1 - aTop, 'left', th, lab.theme));
+      walls.addChild(column(a.x, gap.y2, aBot - gap.y2, 'left', th, lab.theme));
       const cx1 = lab.ox + w + OUTER_V;
       const cx2 = a.x - OUTER_V;
       floors.addChild(floorFill({ x: lab.ox + w, y: exitY - CORR_H / 2, w: a.x - lab.ox - w, h: CORR_H }, `${lab.id}:corridor`, th.floor, lab.theme, alcDim));
       back(cx1, exitY - CORR_H / 2, cx2 - cx1, alcDim);
       walls.addChild(frontWall(cx1, exitY + CORR_H / 2, cx2 - cx1, th, lab.theme));
       contents.addChild(archV(lab.ox + w + OUTER_V / 2, exitY + (BOTTOM_CAP - CAP) / 2, CORR_H - CAP + BOTTOM_CAP, th));
-    } else walls.addChild(column(a.x, a.y, a.h, 'left', th, lab.theme));
+    } else walls.addChild(column(a.x, aTop, aBot - aTop, 'left', th, lab.theme));
     const alc = new Container();
     alc.position.set(a.x, a.y);
     const bossTitle = text('! BOSS !', FONT.title, { size: FONT_SIZE * 2 });
