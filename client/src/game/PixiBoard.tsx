@@ -13,12 +13,14 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEME
  */
 const CW = 5 * TILE; // 160 cell width  = the base room image
 const CH = 4 * TILE; // 128 cell height
-// Anatomy of the base room image (80×64 authored, ×2): measured on room_base.png
-const FLOOR_TOP = 64; // below the back wall's face + hieroglyph band
-const FLOOR_BOTTOM = 110; // above the front wall
-const FLOOR_LEFT = 16; // inside the left wall
-const FLOOR_RIGHT = CW - 16;
-const LABEL_Y = FLOOR_BOTTOM - 4; // label baseline (two lines of 16px fit above it)
+// Anatomy of the base room image (80×64 authored, ×2): measured on room_base.png (orthographic take,
+// 2026-09-28: a flat back-wall band with hieroglyph strips on top, a flat flagstone floor below, no
+// side or front walls — the cell edge is the room edge)
+const FLOOR_TOP = 54; // below the back wall band
+const FLOOR_BOTTOM = CH; // the floor runs to the cell's bottom edge
+const FLOOR_LEFT = 0;
+const FLOOR_RIGHT = CW;
+const LABEL_Y = FLOOR_BOTTOM - 8; // label baseline (two lines of 16px fit above it)
 const FEET_Y = FLOOR_BOTTOM - 2 * FONT_SIZE - 8; // where a token stands (tall sprites overlap the back wall)
 const PAD = 48; // plate padding around the grid
 const TITLE_H = 48; // title band on top of the plate

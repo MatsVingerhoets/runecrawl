@@ -12,7 +12,7 @@ Pipeline done 2026-09-27 (manifest, build script + tests, atlas loader with them
 Direction change 2026-09-28 (owner): one approved base room first, then transparent wear overlays composed in PixiJS; ToA only for now (`LABYRINTHS_SHOWN = 1`).
 
 Acceptance criteria:
-- [ ] ToA base room: light take rejected (too bright); dark complete-room take installed 2026-09-28, slant fixed by hand (notch filled, vignette flattened; `room_base.png`, $0.90 over 5 takes), renderer stripped to room + label + token — **awaiting the owner's approval**
+- [ ] ToA base room: light take rejected (too bright); orthographic take 6 installed 2026-09-28 (flat back-wall band + flat floor, per the owner's direction; `room_base.png`, $1.08 over 6 takes), renderer stripped to room + label + token — **awaiting the owner's approval**
 - [ ] Wear overlays (batch 6 in art/PROMPTS.md), generated one at a time after the base room is approved, placed procedurally (0–1 wall / corner / floor per room, 25% bare, centre clear, no overlaps)
 - [ ] Structural set: floor ✅ + wall ✅ (2026-09-27, generated via MCP, ~$0.20 spent incl. candidates), doorway arch dropped (code-drawn rings, 2026-09-28); still open: door closed/open, chest closed/open/mimic, stairs, gravestone, win chest
 - [x] Decor set (hidden behind `PROPS = false` since 2026-09-28 while the rooms are judged) (batch 4 in art/PROMPTS.md): 14 cut-outs placed 1–3 per room from a fixed seed (puddle + crack rejected), theme-specific extras; rooms no longer look identical before boss art exists — 2026-09-28: fixed the negative-index bug that showed grey squares in half the rooms

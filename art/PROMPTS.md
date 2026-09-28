@@ -147,6 +147,18 @@ Only the ToA labyrinth is shown while this is worked out (`LABYRINTHS_SHOWN = 1`
 | 5 | 80×64, seed 41, take 4 as reference, prompt spelling out the flat top-down convention (straight side walls, thin solid front wall, flat evenly lit floor) | **Owner: take 4 reads as slanted towards the back.** Take 5 got the floor flat and evenly lit but is not a room: only a left wall, no right wall, a bright notched bottom band — `candidates/room-base-80x64-take5-flat-noRightWall.png`. $0.18, balance ≈ $0.38 |
 | 4 fixed ✅ | free, procedural | The slant cues in take 4 were the front-wall notch (trapezoid), the glow under the back wall and the darker floor corners. Fixed by hand on the raw take (`candidates/room-base-80x64-take4-dark-raw.png`): notch cols 30–48 × rows 55–63 filled with copied wall blocks (joint at col 41), floor glow `#7a5d3f` → `#6c573e` and corner shade `#4e4037` → `#5b4a3a` inside the floor rect. **Installed as `room_base.png`.** |
 
+| 6 ✅ | 80×64, seed 41, take 4 as reference, owner's orthographic direction | **Owner: flat 2D orthographic map cell, no perspective; a back-wall band with Egyptian decoration along the top edge as a flat boundary, a flat rectangular floor.** Result: a block band + three hieroglyph strips (rows 0–26 → 54px), a flat brick-pattern flagstone floor with straight joints (rows 27–63), no side/front walls, very dark (floor lum ≈ 37). **Installed as `room_base.png`**; `FLOOR_TOP = 54`, floor to the cell edges. Take 4-fixed kept as `candidates/room-base-80x64-take4-dark-fixed.png`. $0.18, balance ≈ $0.20 |
+
+Prompt (take 6, orthographic): *A flat 2D orthographic game-map room tile of an ancient Egyptian tomb, filling
+the picture edge to edge. No perspective, nothing recedes into the distance, no vanishing point, no depth.
+The playable floor is a flat rectangular area of worn dusty dark sandstone flagstones with straight parallel
+joints, evenly lit from edge to edge. Along the top edge of the room runs a flat back wall strip: a
+horizontal band of dark sandstone blocks with a carved hieroglyph border, reading as the flat top boundary
+of the room, not as a deep wall in a 3D scene. The room feels like a 2D map cell, not like a camera looking
+into an interior space. Dim and gloomy: dark shadowed sandstone, deep brown shadows, muted dusty ochre, low
+light. Completely empty: no objects, no statues, no props, no torches, no doorway, no cracks, nothing on the
+floor.*
+
 Prompt (take 4, dark): *A single small empty room of an ancient Egyptian tomb deep underground, seen from
 above at a slight angle, the room filling the whole picture edge to edge. Thick sandstone block walls on
 all four sides with thin dark mortar joints, a faded carved border band along the back wall, enclosing a
