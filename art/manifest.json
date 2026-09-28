@@ -719,7 +719,7 @@
     {
       "name": "overlay_ledge_crack_01",
       "file": "overlay_ledge_crack_01.png",
-      "w": 20,
+      "w": 28,
       "h": 8,
       "scale": 2,
       "optional": true,
@@ -728,7 +728,7 @@
     {
       "name": "overlay_ledge_crack_02",
       "file": "overlay_ledge_crack_02.png",
-      "w": 24,
+      "w": 32,
       "h": 8,
       "scale": 2,
       "optional": true,
@@ -737,7 +737,7 @@
     {
       "name": "overlay_ledge_crack_03",
       "file": "overlay_ledge_crack_03.png",
-      "w": 18,
+      "w": 24,
       "h": 8,
       "scale": 2,
       "optional": true,
@@ -764,8 +764,8 @@
     {
       "name": "overlay_ledge_chip_01",
       "file": "overlay_ledge_chip_01.png",
-      "w": 8,
-      "h": 6,
+      "w": 10,
+      "h": 8,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: topWall wear, small (ledge), authored by scripts/wear-overlays.mjs."
@@ -773,8 +773,8 @@
     {
       "name": "overlay_ledge_chip_02",
       "file": "overlay_ledge_chip_02.png",
-      "w": 8,
-      "h": 6,
+      "w": 10,
+      "h": 8,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: topWall wear, small (ledge), authored by scripts/wear-overlays.mjs."
@@ -782,8 +782,8 @@
     {
       "name": "overlay_ledge_chip_03",
       "file": "overlay_ledge_chip_03.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: topWall wear, small (ledge), authored by scripts/wear-overlays.mjs."
@@ -791,8 +791,8 @@
     {
       "name": "overlay_wall_crack_01",
       "file": "overlay_wall_crack_01.png",
-      "w": 10,
-      "h": 20,
+      "w": 12,
+      "h": 26,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -800,8 +800,8 @@
     {
       "name": "overlay_wall_crack_02",
       "file": "overlay_wall_crack_02.png",
-      "w": 10,
-      "h": 24,
+      "w": 12,
+      "h": 30,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -809,8 +809,8 @@
     {
       "name": "overlay_wall_crack_03",
       "file": "overlay_wall_crack_03.png",
-      "w": 12,
-      "h": 16,
+      "w": 14,
+      "h": 22,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -818,8 +818,8 @@
     {
       "name": "overlay_wall_crack_04",
       "file": "overlay_wall_crack_04.png",
-      "w": 10,
-      "h": 28,
+      "w": 12,
+      "h": 32,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -827,8 +827,8 @@
     {
       "name": "overlay_wall_corner_01",
       "file": "overlay_wall_corner_01.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -836,8 +836,8 @@
     {
       "name": "overlay_wall_corner_02",
       "file": "overlay_wall_corner_02.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -845,8 +845,8 @@
     {
       "name": "overlay_wall_corner_03",
       "file": "overlay_wall_corner_03.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -854,8 +854,8 @@
     {
       "name": "overlay_wall_corner_04",
       "file": "overlay_wall_corner_04.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -863,8 +863,8 @@
     {
       "name": "overlay_wall_chip_01",
       "file": "overlay_wall_chip_01.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -872,8 +872,8 @@
     {
       "name": "overlay_wall_chip_02",
       "file": "overlay_wall_chip_02.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -917,8 +917,8 @@
     {
       "name": "overlay_wall_notch_01",
       "file": "overlay_wall_notch_01.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -926,8 +926,8 @@
     {
       "name": "overlay_wall_notch_02",
       "file": "overlay_wall_notch_02.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: sideWall wear, small (side), authored by scripts/wear-overlays.mjs."
@@ -935,8 +935,8 @@
     {
       "name": "overlay_bottom_chip_01",
       "file": "overlay_bottom_chip_01.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: bottomEdge wear, small (bottom), authored by scripts/wear-overlays.mjs."
@@ -944,8 +944,8 @@
     {
       "name": "overlay_bottom_chip_02",
       "file": "overlay_bottom_chip_02.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: bottomEdge wear, small (bottom), authored by scripts/wear-overlays.mjs."
@@ -953,8 +953,8 @@
     {
       "name": "overlay_bottom_chip_03",
       "file": "overlay_bottom_chip_03.png",
-      "w": 8,
-      "h": 8,
+      "w": 10,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: bottomEdge wear, small (bottom), authored by scripts/wear-overlays.mjs."
@@ -962,8 +962,8 @@
     {
       "name": "overlay_bottom_crack_01",
       "file": "overlay_bottom_crack_01.png",
-      "w": 24,
-      "h": 8,
+      "w": 32,
+      "h": 10,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: bottomEdge wear, small (bottom), authored by scripts/wear-overlays.mjs."
@@ -971,7 +971,7 @@
     {
       "name": "overlay_bottom_crack_02",
       "file": "overlay_bottom_crack_02.png",
-      "w": 18,
+      "w": 26,
       "h": 10,
       "scale": 2,
       "optional": true,
@@ -998,24 +998,6 @@
     {
       "name": "overlay_floor_crack_01",
       "file": "overlay_floor_crack_01.png",
-      "w": 20,
-      "h": 12,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Room kit ticket 9: floor wear, small (floorEdge), authored by scripts/wear-overlays.mjs."
-    },
-    {
-      "name": "overlay_floor_crack_02",
-      "file": "overlay_floor_crack_02.png",
-      "w": 14,
-      "h": 24,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Room kit ticket 9: floor wear, small (floorEdge), authored by scripts/wear-overlays.mjs."
-    },
-    {
-      "name": "overlay_floor_crack_03",
-      "file": "overlay_floor_crack_03.png",
       "w": 28,
       "h": 14,
       "scale": 2,
@@ -1023,10 +1005,28 @@
       "$comment": "Room kit ticket 9: floor wear, small (floorEdge), authored by scripts/wear-overlays.mjs."
     },
     {
+      "name": "overlay_floor_crack_02",
+      "file": "overlay_floor_crack_02.png",
+      "w": 16,
+      "h": 32,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 9: floor wear, small (floorEdge), authored by scripts/wear-overlays.mjs."
+    },
+    {
+      "name": "overlay_floor_crack_03",
+      "file": "overlay_floor_crack_03.png",
+      "w": 36,
+      "h": 16,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Room kit ticket 9: floor wear, small (floorEdge), authored by scripts/wear-overlays.mjs."
+    },
+    {
       "name": "overlay_floor_crack_04",
       "file": "overlay_floor_crack_04.png",
-      "w": 16,
-      "h": 16,
+      "w": 20,
+      "h": 22,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: floor wear, small (floorEdge), authored by scripts/wear-overlays.mjs."
@@ -1034,8 +1034,8 @@
     {
       "name": "overlay_floor_crack_05",
       "file": "overlay_floor_crack_05.png",
-      "w": 32,
-      "h": 10,
+      "w": 40,
+      "h": 12,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: floor wear, small (floorEdge), authored by scripts/wear-overlays.mjs."
@@ -1043,8 +1043,8 @@
     {
       "name": "overlay_floor_crack_06",
       "file": "overlay_floor_crack_06.png",
-      "w": 12,
-      "h": 20,
+      "w": 14,
+      "h": 28,
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: floor wear, small (floorEdge), authored by scripts/wear-overlays.mjs."

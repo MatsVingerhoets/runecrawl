@@ -11,5 +11,5 @@ Owner 2026-09-28 (two rounds): the first set was too limited → 41 small pieces
 
 Acceptance criteria:
 - [x] 25–40+ small pieces, all ≤ 24 authored px, on palette, subtle; rejected takes in candidates (77 pieces: topWall 17, sideWall 17, bottomEdge 7, floor 19, corner 17; 8 big for weathered rooms only)
-- [x] Three groupings in code (`wallDamage[]`, `floorDamage[]`, `cornerDamage[]`) over five zones, 0–1 piece per zone; wear level per room (clean 30% / worn 45% / weathered 25%) sets how many zones — tested (no two decorated rooms of a 7×7 grid identical, every piece used)
+- [x] Three groupings in code (`wallDamage[]`, `floorDamage[]`, `cornerDamage[]`) over five zones, 0–1 piece per zone; wear level per room (clean 15% / worn 45% / weathered 40%, zones 0 / 2–3 / 4–5, first piece always a solid mark) sets how many zones — tested (no two decorated rooms of a 7×7 grid identical, every piece used)
 - [ ] Owner approves the set on the board (`/art/kit-wear-x3.png`: rows clean / worn / worn / weathered + every piece; `/preview`)

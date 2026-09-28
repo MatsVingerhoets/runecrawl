@@ -34,7 +34,7 @@ atlas (`scale: 2` in `art/manifest.json`). Sizes below are **screen px (authored
 | door_top | 48 × 24 (24 × 12) | replaces the middle of wall_top, x 56–104 |
 | door_bottom | 48 × 16 (24 × 8) | replaces the middle of wall_bottom, x 56–104 |
 | door_left / door_right | 16 × 48 (8 × 24) | replaces the middle of the side wall, y 60–108 |
-| overlays | ≤ 48 × 44 (24 × 22), transparent, 77 pieces (8 big) | edges and corners only, never the centre; five zones (topWall, sideWall, bottomEdge, floor, corner), 0–1 piece per zone; the room's wear level (clean 30% / slightly worn 45% / more weathered 25%) sets how many zones (0 / 1–2 / 3–4) and only weathered rooms may take one big piece |
+| overlays | ≤ 48 × 44 (24 × 22), transparent, 77 pieces (8 big) | edges and corners only, never the centre; five zones (topWall, sideWall, bottomEdge, floor, corner), 0–1 piece per zone; the room's wear level (clean 15% / slightly worn 45% / more weathered 40%) sets how many zones (0 / 2–3 / 4–5); a decorated room's first piece is always a solid mark, never a translucent tint and only weathered rooms may take one big piece |
 
 - **Wall thickness:** 24 px top (room for the carved band; was 32, owner: too heavy), 16 px on the other three sides.
   Two adjacent cells therefore share a 32 px thick wall (16 + 16), and a doorway through it is a

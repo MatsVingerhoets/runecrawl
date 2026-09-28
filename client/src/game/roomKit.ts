@@ -127,7 +127,8 @@ export const WEAR_ZONES: readonly WearZone[] = ['topWall', 'sideWall', 'bottomEd
 /** Slot families: the carved border / the ledge under it / the side columns / the bottom band / the floor's edge band / a floor corner (any, or a specific one for pieces drawn for that corner) / along the foot of a wall (horizontal / vertical strip). */
 export type WearPlace = 'border' | 'ledge' | 'side' | 'bottom' | 'floorEdge' | 'corner' | 'corner_tl' | 'corner_tr' | 'corner_bl' | 'corner_br' | 'footH' | 'footV';
 export type WearSize = 'small' | 'big';
-export interface WearDef { name: string; zone: WearZone; place: WearPlace; size: WearSize; w: number; h: number }
+export type WearKind = 'mark' | 'tint'; // solid pixels vs translucent
+export interface WearDef { name: string; zone: WearZone; place: WearPlace; size: WearSize; kind: WearKind; w: number; h: number }
 
 export const WEAR: readonly WearDef[] = wearOverlays as WearDef[];
 /** The owner's three groupings. */
@@ -136,11 +137,11 @@ export const floorDamage = WEAR.filter((d) => d.zone === 'floor');
 export const cornerDamage = WEAR.filter((d) => d.zone === 'corner');
 
 export type WearLevel = 'clean' | 'worn' | 'weathered';
-/** Share of rooms per level (clean 30%, slightly worn 45%, more weathered 25%) and how many zones each level decorates. */
+/** Share of rooms per level (clean 15%, slightly worn 45%, more weathered 40% — owner 2026-09-28, twice: the board read too quiet at 30/45/25 and 20/45/35) and how many of the five zones each level decorates. */
 export const WEAR_LEVELS: Record<WearLevel, { share: number; zones: [min: number, max: number] }> = {
-  clean: { share: 0.3, zones: [0, 0] },
-  worn: { share: 0.45, zones: [1, 2] },
-  weathered: { share: 0.25, zones: [3, 4] },
+  clean: { share: 0.15, zones: [0, 0] },
+  worn: { share: 0.45, zones: [2, 3] },
+  weathered: { share: 0.4, zones: [4, 5] },
 };
 
 /** A room's wear level from its key. */
@@ -213,7 +214,7 @@ function pickOne(defs: readonly WearDef[], available: readonly string[], h: numb
 
 /**
  * The wear overlays of one room: its level picks how many of the five zones get a piece (clean 0,
- * slightly worn 1–2, more weathered 3–4); zones are chosen and ordered from the hash; each zone takes
+ * slightly worn 2–3, more weathered 4–5); zones are chosen and ordered from the hash; each zone takes
  * one small piece, and a weathered room may swap ONE of them for a big piece. Centre clear, doors clear,
  * no overlaps. `available` = names that exist in the atlas.
  */
@@ -229,8 +230,15 @@ export function overlayParts(key: string, available: readonly string[]): Part[] 
   const parts: Part[] = [];
   for (const zone of order) {
     const size: WearSize = zone === bigZone ? 'big' : 'small';
-    const defs = WEAR.filter((d) => d.zone === zone && d.size === size);
-    const p = pickOne(defs.length ? defs : WEAR.filter((d) => d.zone === zone), available, hash(`${key}:${zone}:pick`), parts);
+    let defs = WEAR.filter((d) => d.zone === zone && d.size === size);
+    if (!defs.length) defs = WEAR.filter((d) => d.zone === zone);
+    // the room's first piece is a solid mark (crack, chip, rubble…): translucent tints alone do not read as wear at 1×
+    let pool = defs;
+    if (parts.length === 0) {
+      const marks = defs.filter((d) => d.kind === 'mark');
+      pool = marks.length ? marks : WEAR.filter((d) => d.zone === zone && d.kind === 'mark');
+    }
+    const p = pickOne(pool, available, hash(`${key}:${zone}:pick`), parts);
     if (p) parts.push(p);
   }
   return parts;

@@ -349,8 +349,12 @@ of a column drum or a corner of a carved block with a faint groove, dusty brown 
 else, on a plain white background*). Balance $9.49. Rejected: "a thin jagged crack" as a cut-out → a
 light rock blob ($0.023, `candidates/overlay-wall-crack-take1-tile-object-blob.png`).
 
-**Wear levels** (`wearLevelFor()` in `roomKit.ts`): clean 30% (nothing), slightly worn 45% (1–2 zones),
-more weathered 25% (3–4 zones, and one of them may take a big piece). Zones are a hash-ordered
+**Wear levels** (`wearLevelFor()` in `roomKit.ts`): clean 15% (nothing), slightly worn 45% (2–3 zones),
+more weathered 40% (4–5 zones, and one of them may take a big piece). The owner found the board too quiet
+twice (at 30/45/25 with 1–2 / 3–4 zones, then at 20/45/35): besides the shares, translucent pieces were
+strengthened (stains, tinted blocks, streaks, corner dust), the line pieces lengthened (cracks 13–20 px,
+chips/corners/notches one size up, denser lit edge) and a decorated room's first piece is always a solid
+'mark' (crack, chip, rubble…) rather than a 'tint', so its wear reads at 1× under fog. Zones are a hash-ordered
 permutation per room; each zone takes one piece from a slot family (border / ledge / side columns /
 bottom band / floor edge band / floor corners / wall foot), never the centre 60%, a doorway or another
 piece. Sheet: `/art/kit-wear-x3.png` (rows: clean, worn, worn, weathered; strip of every piece).

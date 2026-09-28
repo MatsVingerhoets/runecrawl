@@ -4,6 +4,7 @@
     "zone": "topWall",
     "place": "border",
     "size": "small",
+    "kind": "tint",
     "w": 20,
     "h": 14
   },
@@ -12,6 +13,7 @@
     "zone": "topWall",
     "place": "border",
     "size": "small",
+    "kind": "tint",
     "w": 28,
     "h": 14
   },
@@ -20,6 +22,7 @@
     "zone": "topWall",
     "place": "border",
     "size": "small",
+    "kind": "tint",
     "w": 16,
     "h": 14
   },
@@ -28,6 +31,7 @@
     "zone": "topWall",
     "place": "border",
     "size": "small",
+    "kind": "tint",
     "w": 24,
     "h": 12
   },
@@ -36,6 +40,7 @@
     "zone": "topWall",
     "place": "border",
     "size": "small",
+    "kind": "mark",
     "w": 6,
     "h": 10
   },
@@ -44,6 +49,7 @@
     "zone": "topWall",
     "place": "border",
     "size": "small",
+    "kind": "mark",
     "w": 6,
     "h": 10
   },
@@ -52,6 +58,7 @@
     "zone": "topWall",
     "place": "border",
     "size": "small",
+    "kind": "mark",
     "w": 6,
     "h": 10
   },
@@ -60,6 +67,7 @@
     "zone": "topWall",
     "place": "border",
     "size": "small",
+    "kind": "mark",
     "w": 6,
     "h": 10
   },
@@ -68,7 +76,8 @@
     "zone": "topWall",
     "place": "ledge",
     "size": "small",
-    "w": 20,
+    "kind": "mark",
+    "w": 28,
     "h": 8
   },
   {
@@ -76,7 +85,8 @@
     "zone": "topWall",
     "place": "ledge",
     "size": "small",
-    "w": 24,
+    "kind": "mark",
+    "w": 32,
     "h": 8
   },
   {
@@ -84,7 +94,8 @@
     "zone": "topWall",
     "place": "ledge",
     "size": "small",
-    "w": 18,
+    "kind": "mark",
+    "w": 24,
     "h": 8
   },
   {
@@ -92,6 +103,7 @@
     "zone": "topWall",
     "place": "ledge",
     "size": "small",
+    "kind": "tint",
     "w": 18,
     "h": 6
   },
@@ -100,6 +112,7 @@
     "zone": "topWall",
     "place": "ledge",
     "size": "small",
+    "kind": "tint",
     "w": 22,
     "h": 6
   },
@@ -108,110 +121,124 @@
     "zone": "topWall",
     "place": "ledge",
     "size": "small",
-    "w": 8,
-    "h": 6
+    "kind": "mark",
+    "w": 10,
+    "h": 8
   },
   {
     "name": "overlay_ledge_chip_02",
     "zone": "topWall",
     "place": "ledge",
     "size": "small",
-    "w": 8,
-    "h": 6
+    "kind": "mark",
+    "w": 10,
+    "h": 8
   },
   {
     "name": "overlay_ledge_chip_03",
     "zone": "topWall",
     "place": "ledge",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_wall_crack_01",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 10,
-    "h": 20
+    "kind": "mark",
+    "w": 12,
+    "h": 26
   },
   {
     "name": "overlay_wall_crack_02",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 10,
-    "h": 24
+    "kind": "mark",
+    "w": 12,
+    "h": 30
   },
   {
     "name": "overlay_wall_crack_03",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 12,
-    "h": 16
+    "kind": "mark",
+    "w": 14,
+    "h": 22
   },
   {
     "name": "overlay_wall_crack_04",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 10,
-    "h": 28
+    "kind": "mark",
+    "w": 12,
+    "h": 32
   },
   {
     "name": "overlay_wall_corner_01",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_wall_corner_02",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_wall_corner_03",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_wall_corner_04",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_wall_chip_01",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_wall_chip_02",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_wall_streak_01",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
+    "kind": "tint",
     "w": 6,
     "h": 24
   },
@@ -220,6 +247,7 @@
     "zone": "sideWall",
     "place": "side",
     "size": "small",
+    "kind": "tint",
     "w": 6,
     "h": 32
   },
@@ -228,6 +256,7 @@
     "zone": "sideWall",
     "place": "side",
     "size": "small",
+    "kind": "tint",
     "w": 10,
     "h": 16
   },
@@ -236,6 +265,7 @@
     "zone": "sideWall",
     "place": "side",
     "size": "small",
+    "kind": "tint",
     "w": 10,
     "h": 20
   },
@@ -244,55 +274,62 @@
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_wall_notch_02",
     "zone": "sideWall",
     "place": "side",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_bottom_chip_01",
     "zone": "bottomEdge",
     "place": "bottom",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_bottom_chip_02",
     "zone": "bottomEdge",
     "place": "bottom",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_bottom_chip_03",
     "zone": "bottomEdge",
     "place": "bottom",
     "size": "small",
-    "w": 8,
-    "h": 8
+    "kind": "mark",
+    "w": 10,
+    "h": 10
   },
   {
     "name": "overlay_bottom_crack_01",
     "zone": "bottomEdge",
     "place": "bottom",
     "size": "small",
-    "w": 24,
-    "h": 8
+    "kind": "mark",
+    "w": 32,
+    "h": 10
   },
   {
     "name": "overlay_bottom_crack_02",
     "zone": "bottomEdge",
     "place": "bottom",
     "size": "small",
-    "w": 18,
+    "kind": "mark",
+    "w": 26,
     "h": 10
   },
   {
@@ -300,6 +337,7 @@
     "zone": "bottomEdge",
     "place": "bottom",
     "size": "small",
+    "kind": "tint",
     "w": 20,
     "h": 10
   },
@@ -308,6 +346,7 @@
     "zone": "bottomEdge",
     "place": "bottom",
     "size": "small",
+    "kind": "tint",
     "w": 16,
     "h": 10
   },
@@ -316,54 +355,61 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
-    "w": 20,
-    "h": 12
+    "kind": "mark",
+    "w": 28,
+    "h": 14
   },
   {
     "name": "overlay_floor_crack_02",
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
-    "w": 14,
-    "h": 24
+    "kind": "mark",
+    "w": 16,
+    "h": 32
   },
   {
     "name": "overlay_floor_crack_03",
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
-    "w": 28,
-    "h": 14
+    "kind": "mark",
+    "w": 36,
+    "h": 16
   },
   {
     "name": "overlay_floor_crack_04",
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
-    "w": 16,
-    "h": 16
+    "kind": "mark",
+    "w": 20,
+    "h": 22
   },
   {
     "name": "overlay_floor_crack_05",
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
-    "w": 32,
-    "h": 10
+    "kind": "mark",
+    "w": 40,
+    "h": 12
   },
   {
     "name": "overlay_floor_crack_06",
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
-    "w": 12,
-    "h": 20
+    "kind": "mark",
+    "w": 14,
+    "h": 28
   },
   {
     "name": "overlay_floor_wear_01",
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
+    "kind": "tint",
     "w": 24,
     "h": 16
   },
@@ -372,6 +418,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
+    "kind": "tint",
     "w": 20,
     "h": 20
   },
@@ -380,6 +427,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
+    "kind": "tint",
     "w": 28,
     "h": 12
   },
@@ -388,6 +436,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
+    "kind": "tint",
     "w": 16,
     "h": 22
   },
@@ -396,6 +445,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
+    "kind": "mark",
     "w": 18,
     "h": 8
   },
@@ -404,6 +454,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
+    "kind": "mark",
     "w": 16,
     "h": 10
   },
@@ -412,6 +463,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
+    "kind": "tint",
     "w": 12,
     "h": 12
   },
@@ -420,6 +472,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
+    "kind": "tint",
     "w": 16,
     "h": 10
   },
@@ -428,6 +481,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
+    "kind": "tint",
     "w": 24,
     "h": 14
   },
@@ -436,6 +490,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "small",
+    "kind": "tint",
     "w": 18,
     "h": 18
   },
@@ -444,6 +499,7 @@
     "zone": "corner",
     "place": "footH",
     "size": "small",
+    "kind": "tint",
     "w": 44,
     "h": 8
   },
@@ -452,6 +508,7 @@
     "zone": "corner",
     "place": "footV",
     "size": "small",
+    "kind": "tint",
     "w": 8,
     "h": 44
   },
@@ -460,6 +517,7 @@
     "zone": "corner",
     "place": "footH",
     "size": "small",
+    "kind": "tint",
     "w": 28,
     "h": 10
   },
@@ -468,6 +526,7 @@
     "zone": "corner",
     "place": "corner_tl",
     "size": "small",
+    "kind": "tint",
     "w": 18,
     "h": 18
   },
@@ -476,6 +535,7 @@
     "zone": "corner",
     "place": "corner_tr",
     "size": "small",
+    "kind": "tint",
     "w": 18,
     "h": 18
   },
@@ -484,6 +544,7 @@
     "zone": "corner",
     "place": "corner_bl",
     "size": "small",
+    "kind": "tint",
     "w": 18,
     "h": 18
   },
@@ -492,6 +553,7 @@
     "zone": "corner",
     "place": "corner_br",
     "size": "small",
+    "kind": "tint",
     "w": 18,
     "h": 18
   },
@@ -500,6 +562,7 @@
     "zone": "corner",
     "place": "corner",
     "size": "small",
+    "kind": "mark",
     "w": 22,
     "h": 22
   },
@@ -508,6 +571,7 @@
     "zone": "corner",
     "place": "corner",
     "size": "small",
+    "kind": "mark",
     "w": 26,
     "h": 26
   },
@@ -516,6 +580,7 @@
     "zone": "corner",
     "place": "corner",
     "size": "small",
+    "kind": "mark",
     "w": 20,
     "h": 22
   },
@@ -524,6 +589,7 @@
     "zone": "corner",
     "place": "corner",
     "size": "small",
+    "kind": "mark",
     "w": 20,
     "h": 22
   },
@@ -532,6 +598,7 @@
     "zone": "corner",
     "place": "corner",
     "size": "small",
+    "kind": "mark",
     "w": 20,
     "h": 22
   },
@@ -540,6 +607,7 @@
     "zone": "corner",
     "place": "corner",
     "size": "small",
+    "kind": "mark",
     "w": 20,
     "h": 22
   },
@@ -548,6 +616,7 @@
     "zone": "corner",
     "place": "corner",
     "size": "small",
+    "kind": "mark",
     "w": 20,
     "h": 20
   },
@@ -556,6 +625,7 @@
     "zone": "sideWall",
     "place": "side",
     "size": "big",
+    "kind": "mark",
     "w": 12,
     "h": 32
   },
@@ -564,6 +634,7 @@
     "zone": "topWall",
     "place": "border",
     "size": "big",
+    "kind": "tint",
     "w": 34,
     "h": 14
   },
@@ -572,6 +643,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "big",
+    "kind": "mark",
     "w": 44,
     "h": 12
   },
@@ -580,6 +652,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "big",
+    "kind": "mark",
     "w": 12,
     "h": 44
   },
@@ -588,6 +661,7 @@
     "zone": "floor",
     "place": "floorEdge",
     "size": "big",
+    "kind": "tint",
     "w": 40,
     "h": 18
   },
@@ -596,6 +670,7 @@
     "zone": "corner",
     "place": "footH",
     "size": "big",
+    "kind": "tint",
     "w": 48,
     "h": 12
   },
@@ -604,6 +679,7 @@
     "zone": "corner",
     "place": "corner",
     "size": "big",
+    "kind": "mark",
     "w": 24,
     "h": 24
   },
@@ -612,6 +688,7 @@
     "zone": "corner",
     "place": "corner",
     "size": "big",
+    "kind": "mark",
     "w": 24,
     "h": 24
   }

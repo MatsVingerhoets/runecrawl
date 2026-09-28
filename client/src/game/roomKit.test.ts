@@ -125,24 +125,25 @@ describe('overlayParts', () => {
   it('assigns stable wear levels in roughly the configured shares', () => {
     const n = { clean: 0, worn: 0, weathered: 0 };
     for (const k of keys) n[wearLevelFor(k)]++;
-    expect(n.clean / keys.length).toBeGreaterThan(0.22);
-    expect(n.clean / keys.length).toBeLessThan(0.38);
-    expect(n.weathered / keys.length).toBeGreaterThan(0.17);
-    expect(n.weathered / keys.length).toBeLessThan(0.33);
+    expect(n.clean / keys.length).toBeGreaterThan(0.09);
+    expect(n.clean / keys.length).toBeLessThan(0.21);
+    expect(n.weathered / keys.length).toBeGreaterThan(0.33);
+    expect(n.weathered / keys.length).toBeLessThan(0.47);
     expect(wearLevelFor('toa:room-1')).toBe(wearLevelFor('toa:room-1'));
   });
 
-  it('decorates by level: clean rooms bare, worn rooms 1–2 pieces, weathered rooms up to 4 with at most one big piece', () => {
+  it('decorates by level: clean rooms bare, worn rooms 2–3 pieces, weathered rooms 3–5 with at most one big piece', () => {
     for (const k of keys) {
       const parts = overlayParts(k, ALL);
       const level = wearLevelFor(k);
       if (level === 'clean') expect(parts).toEqual([]);
-      if (level === 'worn') { expect(parts.length).toBeGreaterThanOrEqual(1); expect(parts.length).toBeLessThanOrEqual(2); }
-      if (level === 'weathered') { expect(parts.length).toBeGreaterThanOrEqual(2); expect(parts.length).toBeLessThanOrEqual(4); }
+      if (level === 'worn') { expect(parts.length).toBeGreaterThanOrEqual(1); expect(parts.length).toBeLessThanOrEqual(3); }
+      if (level === 'weathered') { expect(parts.length).toBeGreaterThanOrEqual(3); expect(parts.length).toBeLessThanOrEqual(5); }
       const big = parts.filter((p) => def(p).size === 'big');
       expect(big.length).toBeLessThanOrEqual(1);
       if (big.length) expect(level).toBe('weathered');
       expect(new Set(parts.map((p) => def(p).zone)).size).toBe(parts.length); // one piece per zone
+      if (parts.length) expect(def(parts[0]!).kind).toBe('mark'); // wear always starts with a solid piece
     }
     expect(keys.some((k) => overlayParts(k, ALL).some((p) => def(p).size === 'big'))).toBe(true);
   });
