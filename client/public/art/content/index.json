@@ -38,5 +38,13 @@
     "screenW": 40,
     "screenH": 48,
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
+  },
+  {
+    "name": "ui_marker_oneway_01",
+    "w": 10,
+    "h": 9,
+    "screenW": 20,
+    "screenH": 18,
+    "note": "Marker kit ticket 1 (art/CONTENT-KIT.md, ui_marker_*): one-way passage arrow pointing east, rotated per direction by the renderer, on the corridor centre; authored by scripts/marker-kit.mjs (10×9 authored)."
   }
 ]

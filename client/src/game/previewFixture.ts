@@ -29,7 +29,7 @@ export const previewView: TeamView = {
     { from: 'sewers-0-0', to: 'sewers-0-1' },
     { from: 'sewers-0-0', to: 'sewers-1-0' },
     { from: 'sewers-0-1', to: 'sewers-1-1' },
-    { from: 'sewers-1-1', to: 'sewers-1-2' },
+    { from: 'sewers-1-1', to: 'sewers-1-2', oneWay: true }, // one-way east: the marker (marker-kit 1)
     { from: 'sewers-1-1', to: 'sewers-2-1' },
     { from: 'sewers-0-1', to: 'sewers-0-2', door: { key: 'key:bronze', open: false } },
     { from: 'sewers-3-6', to: 'sewers-boss' },

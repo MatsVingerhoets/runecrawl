@@ -1040,9 +1040,29 @@
     "h": 18
    }
   },
-  "overlay_floor_sand_02": {
+  "ui_marker_oneway_01": {
    "frame": {
     "x": 742,
+    "y": 130,
+    "w": 20,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 18
+   }
+  },
+  "overlay_floor_sand_02": {
+   "frame": {
+    "x": 763,
     "y": 130,
     "w": 18,
     "h": 18
@@ -1062,7 +1082,7 @@
   },
   "overlay_corner_dust_tl": {
    "frame": {
-    "x": 761,
+    "x": 782,
     "y": 130,
     "w": 18,
     "h": 18
@@ -1082,7 +1102,7 @@
   },
   "overlay_corner_dust_tr": {
    "frame": {
-    "x": 780,
+    "x": 801,
     "y": 130,
     "w": 18,
     "h": 18
@@ -1102,7 +1122,7 @@
   },
   "overlay_corner_dust_bl": {
    "frame": {
-    "x": 799,
+    "x": 820,
     "y": 130,
     "w": 18,
     "h": 18
@@ -1122,7 +1142,7 @@
   },
   "overlay_corner_dust_br": {
    "frame": {
-    "x": 818,
+    "x": 839,
     "y": 130,
     "w": 18,
     "h": 18
@@ -1142,7 +1162,7 @@
   },
   "wall_bottom_01": {
    "frame": {
-    "x": 837,
+    "x": 858,
     "y": 130,
     "w": 128,
     "h": 16

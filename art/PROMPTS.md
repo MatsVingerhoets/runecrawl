@@ -404,3 +404,9 @@ Sprites placed inside rooms: entrance, chest, key, rewards, enemies, markers. Re
 | 02 | `gate_top/bottom/left/right_open_01` (installed) | authored, `raised` flag in the same functions of `scripts/gate-kit.mjs`, same footprints | the v3 gate drawn up into its lintel: frame, lintel, a reinforcement bar in the lintel slot and 2–3 px of bar tips; no crossbars or rust in the opening | $0 | checker PASS (mean lum 70–76); sheet middle room `/art/kit-gates-x3.png`, board crop `/art/kit-gates-open-board-x2.png` (content scene, unlocked door); awaiting the owner's verdict |
 | 02 v2 | `gate_*_open_01` readability (installed) | authored, same script | owner: keep the lifted bars, make the open doorway clearer. The opening inside the frame is now a recessed passage on floor-set tones (`#5c4527`, shade band `#48351e`, cast-shadow line `#352615` under the tips) and the bar tips end in bronze (`#6b5d3e`), so the lifted gate contrasts with the passage; closed gates unchanged | $0 | checker PASS (11 colours, mean lum 71–72); `/art/kit-gates-x3.png`, board crop `/art/kit-gates-open-board-x2.png`; awaiting the owner's verdict |
 
+## Batch 10 — Marker kit (`art/CONTENT-KIT.md` §6 `ui_marker_*`; tickets `marker-kit-01…`)
+
+| ticket | asset | style / size | design | cost | verdict |
+|---|---|---|---|---|---|
+| 01 | `ui_marker_oneway_01` (installed) | authored by `scripts/marker-kit.mjs`, 10×9 (arrow pointing east; the renderer rotates it in 90° steps) | dusty-beige arrow (`#7e6e50` body, lit tip `#8c7a5c`, shaded lower edge `#5f4828`, outline `#2c1f10`) replacing the code-drawn yellow/black triangle; first cut used bone beige and tripped the highlight cap (33 % > lum 120) → body pulled to lum 111 | $0 | checker PASS; on the corridor centre (below the key label when the door has one); awaiting the owner's verdict |
+

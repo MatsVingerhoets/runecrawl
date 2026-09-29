@@ -1,5 +1,5 @@
 {
-  "$comment": "Atlas manifest (room kit art/ROOM-KIT.md + content kit art/CONTENT-KIT.md). Generated or authored PNGs live in art/gen/<file>; `npm run art:build` validates, downsamples upscaled exports, upscales `scale: 2` entries nearest and packs client/public/tiles/runecrawl-32.{png,json}, then writes the content gallery. Categories, in order: floors (floor_base_NN), wall strips (wall_*_01), corners (corner_*_01), door pieces (door_*_01), gates over doorways with a door (gate_*_closed_01 locked, gate_*_open_01 unlocked), corridors + transitions (corridor_*), wear overlays (overlay_*, registry client/src/game/wearOverlays.json written by scripts/wear-overlays.mjs), room content (content_*), enemies (enemy_*), plate chrome (win_chest_*, until board-plates-and-bosses). Rejected takes are in art/gen/candidates/ and never referenced. Team tokens (hero_*) still come from the 0x72 stand-in sheet until team-tokens-pixellab.",
+  "$comment": "Atlas manifest (room kit art/ROOM-KIT.md + content kit art/CONTENT-KIT.md). Generated or authored PNGs live in art/gen/<file>; `npm run art:build` validates, downsamples upscaled exports, upscales `scale: 2` entries nearest and packs client/public/tiles/runecrawl-32.{png,json}, then writes the content gallery. Categories, in order: floors (floor_base_NN), wall strips (wall_*_01), corners (corner_*_01), door pieces (door_*_01), gates over doorways with a door (gate_*_closed_01 locked, gate_*_open_01 unlocked), corridors + transitions (corridor_*), wear overlays (overlay_*, registry client/src/game/wearOverlays.json written by scripts/wear-overlays.mjs), room content (content_*), enemies (enemy_*), world markers (ui_marker_*), plate chrome (win_chest_*, until board-plates-and-bosses). Rejected takes are in art/gen/candidates/ and never referenced. Team tokens (hero_*) still come from the 0x72 stand-in sheet until team-tokens-pixellab.",
   "tile": 32,
   "themes": {
     "toa": {
@@ -62,7 +62,7 @@
       "h": 128,
       "scale": 2,
       "optional": true,
-      "$comment": "Room kit (art/ROOM-KIT.md) ticket 1: seamless tomb floor, 64\u00d764 authored, drawn under the wall strips at (16,32) of the 160\u00d7160 cell. Generated in colour, shared, not recoloured."
+      "$comment": "Room kit (art/ROOM-KIT.md) ticket 1: seamless tomb floor, 64×64 authored, drawn under the wall strips at (16,32) of the 160×160 cell. Generated in colour, shared, not recoloured."
     },
     {
       "name": "floor_base_02",
@@ -89,7 +89,7 @@
       "h": 24,
       "scale": 2,
       "optional": true,
-      "$comment": "Room kit ticket 3: top wall strip (hieroglyph border over one block course), 64\u00d712 authored (cropped from a 64\u00d716 take), drawn at (16,0) of the cell between the top corners."
+      "$comment": "Room kit ticket 3: top wall strip (hieroglyph border over one block course), 64×12 authored (cropped from a 64×16 take), drawn at (16,0) of the cell between the top corners."
     },
     {
       "name": "wall_left_01",
@@ -98,7 +98,7 @@
       "h": 120,
       "scale": 2,
       "optional": true,
-      "$comment": "Room kit ticket 4: left wall strip, 8\u00d760 authored, drawn beside the floor from y 24 to 144; solid base line on the floor side."
+      "$comment": "Room kit ticket 4: left wall strip, 8×60 authored, drawn beside the floor from y 24 to 144; solid base line on the floor side."
     },
     {
       "name": "wall_right_01",
@@ -107,7 +107,7 @@
       "h": 120,
       "scale": 2,
       "optional": true,
-      "$comment": "Room kit ticket 4: right (mirror of the left) wall strip, 8\u00d760 authored, drawn beside the floor from y 24 to 144; solid base line on the floor side."
+      "$comment": "Room kit ticket 4: right (mirror of the left) wall strip, 8×60 authored, drawn beside the floor from y 24 to 144; solid base line on the floor side."
     },
     {
       "name": "wall_bottom_01",
@@ -116,7 +116,7 @@
       "h": 16,
       "scale": 2,
       "optional": true,
-      "$comment": "Room kit ticket 5: bottom border strip, 64\u00d78 authored (the side-wall masonry take rotated, base line on top), drawn over the floor's last rows at (16,144)."
+      "$comment": "Room kit ticket 5: bottom border strip, 64×8 authored (the side-wall masonry take rotated, base line on top), drawn over the floor's last rows at (16,144)."
     },
     {
       "name": "corner_tl_01",
@@ -161,7 +161,7 @@
       "h": 24,
       "scale": 2,
       "optional": true,
-      "$comment": "Room kit ticket 7: top doorway \u2014 the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
+      "$comment": "Room kit ticket 7: top doorway — the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
     },
     {
       "name": "door_bottom_01",
@@ -170,7 +170,7 @@
       "h": 16,
       "scale": 2,
       "optional": true,
-      "$comment": "Room kit ticket 7: bottom doorway \u2014 the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
+      "$comment": "Room kit ticket 7: bottom doorway — the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
     },
     {
       "name": "door_left_01",
@@ -179,7 +179,7 @@
       "h": 48,
       "scale": 2,
       "optional": true,
-      "$comment": "Room kit ticket 7: left doorway \u2014 the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
+      "$comment": "Room kit ticket 7: left doorway — the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
     },
     {
       "name": "door_right_01",
@@ -188,7 +188,7 @@
       "h": 48,
       "scale": 2,
       "optional": true,
-      "$comment": "Room kit ticket 7: right doorway \u2014 the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
+      "$comment": "Room kit ticket 7: right doorway — the floor continuing through the wall between two joint lines; drawn over the middle of the wall strip on a connected side."
     },
     {
       "name": "gate_top_closed_01",
@@ -269,7 +269,7 @@
       "h": 80,
       "scale": 2,
       "optional": true,
-      "$comment": "Corridor kit ticket 1: horizontal connector in the 48px gap between two rooms, 24\u00d740 authored (9 wall + 22 floor + 9 wall), derived from the wall masonry and the floor; drawn at (CELL, 44) from the west room's origin."
+      "$comment": "Corridor kit ticket 1: horizontal connector in the 48px gap between two rooms, 24×40 authored (9 wall + 22 floor + 9 wall), derived from the wall masonry and the floor; drawn at (CELL, 44) from the west room's origin."
     },
     {
       "name": "corridor_vertical_01",
@@ -278,7 +278,7 @@
       "h": 48,
       "scale": 2,
       "optional": true,
-      "$comment": "Corridor kit ticket 2: vertical connector (the horizontal piece rotated), 40\u00d724 authored; drawn at (40, CELL) from the north room's origin."
+      "$comment": "Corridor kit ticket 2: vertical connector (the horizontal piece rotated), 40×24 authored; drawn at (40, CELL) from the north room's origin."
     },
     {
       "name": "corridor_transition_left_01",
@@ -1016,7 +1016,7 @@
       "h": 24,
       "scale": 2,
       "optional": true,
-      "$comment": "Content kit ticket 3 (art/CONTENT-KIT.md): closed chest seen from above \u2014 aged-wood lid, two dark-bronze bands, lock plate; authored on the kit palette by scripts/content-chest.mjs (16\u00d712 authored); centred in CONTENT_SLOT of a chest room."
+      "$comment": "Content kit ticket 3 (art/CONTENT-KIT.md): closed chest seen from above — aged-wood lid, two dark-bronze bands, lock plate; authored on the kit palette by scripts/content-chest.mjs (16×12 authored); centred in CONTENT_SLOT of a chest room."
     },
     {
       "name": "content_chest_open_01",
@@ -1025,7 +1025,7 @@
       "h": 32,
       "scale": 2,
       "optional": true,
-      "$comment": "Content kit ticket 8 (art/CONTENT-KIT.md): the emptied chest \u2014 the approved chest with its lid flipped up behind the box, interior dark and empty; same script (scripts/content-chest.mjs), same palette; 16\u00d716 authored."
+      "$comment": "Content kit ticket 8 (art/CONTENT-KIT.md): the emptied chest — the approved chest with its lid flipped up behind the box, interior dark and empty; same script (scripts/content-chest.mjs), same palette; 16×16 authored."
     },
     {
       "name": "content_entrance_01",
@@ -1034,7 +1034,7 @@
       "h": 32,
       "scale": 2,
       "optional": true,
-      "$comment": "Content kit ticket 2 (art/CONTENT-KIT.md): the tomb entrance \u2014 a recessed stairway seen from above, authored on the kit palette by scripts/content-entrance.mjs (20\u00d716 authored); centred in CONTENT_SLOT of the start room."
+      "$comment": "Content kit ticket 2 (art/CONTENT-KIT.md): the tomb entrance — a recessed stairway seen from above, authored on the kit palette by scripts/content-entrance.mjs (20×16 authored); centred in CONTENT_SLOT of the start room."
     },
     {
       "name": "content_key_01",
@@ -1043,7 +1043,7 @@
       "h": 14,
       "scale": 2,
       "optional": true,
-      "$comment": "Content kit ticket 5 (art/CONTENT-KIT.md): worn tomb key \u2014 ring bow, shaft, two teeth, worn-gold tones; authored by scripts/content-key.mjs (10\u00d77 authored); stands in the reward lane (right) of a room that shows a reward."
+      "$comment": "Content kit ticket 5 (art/CONTENT-KIT.md): worn tomb key — ring bow, shaft, two teeth, worn-gold tones; authored by scripts/content-key.mjs (10×7 authored); stands in the reward lane (right) of a room that shows a reward."
     },
     {
       "name": "enemy_skeleton_01",
@@ -1052,7 +1052,16 @@
       "h": 48,
       "scale": 2,
       "optional": true,
-      "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype \u2014 skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20\u00d724 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
+      "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
+    },
+    {
+      "name": "ui_marker_oneway_01",
+      "file": "ui_marker_oneway_01.png",
+      "w": 20,
+      "h": 18,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Marker kit ticket 1 (art/CONTENT-KIT.md, ui_marker_*): one-way passage arrow pointing east, rotated per direction by the renderer, on the corridor centre; authored by scripts/marker-kit.mjs (10×9 authored)."
     },
     {
       "name": "win_chest_closed",

@@ -309,10 +309,10 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
               contents.addChild(k);
             }
           }
-          if (edge.oneWay) {
-            const ar = new Graphics();
-            ar.moveTo(-9, -8).lineTo(9, 0).lineTo(-9, 8).closePath().fill({ color: 0xffff00 }).stroke({ width: 2, color: 0x000000 });
-            ar.position.set(mx, my);
+          if (edge.oneWay) { // one-way passage: the kit marker (marker-kit 1), pointing along the allowed direction
+            const ar = sprite('ui_marker_oneway_01');
+            ar.anchor.set(0.5, 0.5);
+            ar.position.set(mx, my + (edge.door ? FONT_SIZE : 0)); // below the key label when the door has one
             ar.rotation = Math.atan2(dy, dx) + (edge.from === r.id ? 0 : Math.PI);
             contents.addChild(ar);
           }
