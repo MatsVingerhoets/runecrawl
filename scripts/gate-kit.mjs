@@ -50,7 +50,40 @@ const rotate = (p) => { // 90° clockwise: (x, y) → (H-1-y, x)
 };
 const mirrorX = (p) => { const o = new PNG({ width: p.width, height: p.height }); for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) { const s = (y * p.width + x) * 4, d = (y * p.width + (p.width - 1 - x)) * 4; for (let k = 0; k < 4; k++) o.data[d + k] = p.data[s + k]; } return o; };
 
-const top = gate(24, 12, 11);
+
+/**
+ * v2 (owner, 2026-09-29: "heavy ancient Egyptian tomb portcullis"): a sandstone doorway frame 4 px wide on each
+ * side (over the wall strip + the door jambs), a lintel row, and between the jambs five thick bars — each a light
+ * bronze edge column beside a dark oxidised column — with one or two plain reinforcing crossbars. No grid, no
+ * lattice, nothing on the frame but a single inset line as the Egyptian touch. `span` = frame + opening + frame.
+ */
+const M = { dark: '#33281a', mid: '#4a3a22', light: '#7a6238', stone: '#745c3a', stoneLight: '#896a3e', stoneLine: '#5f4828', joint: '#2c1f10', rust: '#6e4a2a' };
+function portcullis(depth, seed) {
+  const frame = 4, opening = 24, W = frame * 2 + opening;
+  const c = canvas(W, depth);
+  const { rect, put } = c;
+  // sandstone jambs: block body, lit inner edge, joint line on the outer edge, one inset line as the only decoration
+  for (const x0 of [0, W - frame]) {
+    rect(x0, 0, frame, depth, M.stone);
+    rect(x0 === 0 ? frame - 1 : x0, 0, 1, depth, M.stoneLight); // the edge facing the opening catches the light
+    rect(x0 === 0 ? 0 : W - 1, 0, 1, depth, M.joint);
+    rect(x0 === 0 ? 1 : W - 2, 1, 1, depth - 2, M.stoneLine); // inset line (subtle Egyptian geometry)
+  }
+  rect(0, 0, W, 1, M.stoneLight); // lintel row the gate hangs from
+  rect(frame, 1, opening, 1, M.joint); // shadow under the lintel, across the opening
+  // five thick bars (3 px: one light bronze edge column, two dark oxidised columns), 2 px of floor between them
+  const bars = [0, 5, 10, 15, 20].map((x) => frame + x);
+  for (const x of bars) { rect(x, 1, 3, depth - 1, M.dark); rect(x, 1, 1, depth - 1, M.light); }
+  // plain reinforcing crossbars over the bars: two on a deep gate, one on a shallow one; mid over dark, no highlight
+  const cross = depth >= 12 ? [3, depth - 4] : [Math.floor(depth / 2) - 1];
+  for (const y of cross) { rect(frame, y, opening - 1, 2, M.dark); rect(frame, y, opening - 1, 1, M.mid); }
+  // a little oxidation on the metal
+  const r = rnd(seed);
+  for (let i = 0; i < 4; i++) { const x = bars[Math.floor(r() * bars.length)] + 1 + Math.floor(r() * 2), y = 2 + Math.floor(r() * (depth - 3)); put(x, y, M.rust); }
+  return c.png;
+}
+
+const top = portcullis(12, 21); // v2, 32×12 (frame 4 + opening 24 + frame 4); the other three stay v1 until the top gate is approved
 const bottom = gate(24, 8, 12);
 const left = rotate(gate(24, 8, 13)); // 8 × 24: bars run across the side opening
 const right = mirrorX(left);

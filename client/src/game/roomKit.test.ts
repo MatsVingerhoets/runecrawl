@@ -70,7 +70,8 @@ describe('roomParts gates (gate kit 1)', () => {
     expect(names).not.toContain('gate_right_closed_01'); // east open but not gated
     expect(names).not.toContain('gate_bottom_closed_01'); // south gated but closed → no door, no gate
     const door = parts.find((p) => p.name === 'door_top_01')!, gate = parts.find((p) => p.name === 'gate_top_closed_01')!;
-    expect(gate).toMatchObject({ x: door.x, y: door.y, w: door.w, h: door.h, layer: 'door' });
+    expect(gate).toMatchObject({ x: door.x - 8, y: door.y, w: door.w + 16, h: door.h, layer: 'door' }); // v2: the gate's sandstone frame extends 8 px over the wall strip on each side
+    expect(gate.x + gate.w / 2).toBe(door.x + door.w / 2);
     expect(parts.indexOf(gate)).toBeGreaterThan(parts.indexOf(door));
     expect(roomParts({ north: true, east: false, south: false, west: false, floorVariant: 'floor_base_01' }).map((p) => p.name)).not.toContain('gate_top_closed_01');
   });

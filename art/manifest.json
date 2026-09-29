@@ -193,11 +193,11 @@
     {
       "name": "gate_top_closed_01",
       "file": "gate_top_closed_01.png",
-      "w": 48,
+      "w": 64,
       "h": 24,
       "scale": 2,
       "optional": true,
-      "$comment": "Gate kit ticket 1 (art/ROOM-KIT.md, Gates): closed barred tomb gate over the top door piece of a locked doorway; authored on the kit palette by scripts/gate-kit.mjs."
+      "$comment": "Gate kit ticket 1 v2 (art/ROOM-KIT.md, Gates): heavy portcullis with a 4-px sandstone frame each side over the top door piece + wall strip (64×24 screen at x 48); authored by scripts/gate-kit.mjs."
     },
     {
       "name": "gate_bottom_closed_01",

@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { CELL, roomParts } from '../client/src/game/roomKit';
 
-const S = 2, K = 3, gap = 8;
+const S = 2, K = Number(process.env.K ?? 3), gap = 8;
 const cellPx = (CELL / S) * K;
 const cache = new Map<string, PNG>();
 const img = (name: string) => cache.get(name) ?? (cache.set(name, PNG.sync.read(readFileSync(`art/gen/${name}.png`))), cache.get(name)!);
@@ -30,5 +30,5 @@ specs.forEach((spec, i) => {
     }
   }
 });
-writeFileSync('client/public/art/kit-gates-x3.png', PNG.sync.write(sheet));
-console.log('wrote client/public/art/kit-gates-x3.png');
+writeFileSync(`client/public/art/kit-gates-x${K}.png`, PNG.sync.write(sheet));
+console.log(`wrote client/public/art/kit-gates-x${K}.png`);

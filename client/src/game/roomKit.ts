@@ -20,6 +20,8 @@ export const FLOOR_RECT = { x: WALL, y: WALL_TOP, w: CELL - 2 * WALL, h: CELL - 
 /** Door offsets: centred on the top/bottom strip and on the side strips. */
 export const DOOR_X = (CELL - DOOR) / 2; // 56
 export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
+/** Sandstone frame of a gate on each side of the doorway, over the wall strip (gate kit v2), screen px. */
+export const GATE_FRAME = 8;
 
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03'] as const;
 
@@ -76,15 +78,16 @@ export function roomParts(spec: RoomSpec): Part[] {
     { name: 'corner_br_01', x: CELL - WALL, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
   ];
   const doors: ['north' | 'south' | 'west' | 'east', string, string, Rect][] = [
-    ['north', 'door_top_01', 'gate_top_closed_01', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }],
+    ['north', 'door_top_01', 'gate_top_closed_01', { x: DOOR_X - GATE_FRAME, y: 0, w: DOOR + 2 * GATE_FRAME, h: WALL_TOP }], // v2 gates carry a sandstone frame over the wall strip
     ['south', 'door_bottom_01', 'gate_bottom_closed_01', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }],
     ['west', 'door_left_01', 'gate_left_closed_01', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }],
     ['east', 'door_right_01', 'gate_right_closed_01', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }],
   ];
   for (const [side, door, gate, r] of doors) {
     if (!spec[side]) continue;
-    parts.push({ name: door, ...r, layer: 'door' });
-    if (spec.gates?.[side]) parts.push({ name: gate, ...r, layer: 'door' }); // the gate sits on the door piece, same footprint
+    const doorRect = side === 'north' ? { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP } : r;
+    parts.push({ name: door, ...doorRect, layer: 'door' });
+    if (spec.gates?.[side]) parts.push({ name: gate, ...r, layer: 'door' }); // the gate sits on the door piece (v2: plus its frame over the wall strip)
   }
   return parts;
 }
