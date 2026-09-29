@@ -51,16 +51,21 @@ let atlas: Spritesheet | null = null;
 const rects = new Map<string, Rectangle>();
 const cache = new Map<string, Texture>();
 let loading: Promise<void> | null = null;
+const fogTextures: Texture[] = [];
+/** The fog-of-war mist tiles (client/public/fog/, written by scripts/fog-kit.mjs), nearest-scaled, for TilingSprites. */
+export const fogTexture = (i: number): Texture | undefined => fogTextures[i];
 
 export function loadArt(): Promise<void> {
   loading ??= (async () => {
-    const [tex, list, , sheet] = await Promise.all([
+    const [tex, list, , sheet, fog] = await Promise.all([
       Assets.load<Texture>(SHEET_URL),
       fetch(LIST_URL).then((r) => r.text()),
       Assets.load({ src: FONT_URL, data: { family: 'Tiny5' } }),
       loadAtlas(),
+      Promise.all([1, 2, 3].map((i) => Assets.load<Texture>(`/fog/fog_mist_0${i}.png`).catch(() => null))),
     ]);
     tex.source.scaleMode = 'nearest';
+    for (const f of fog) if (f) { f.source.scaleMode = 'nearest'; f.source.addressMode = 'repeat'; fogTextures.push(f); }
     source = tex.source;
     atlas = sheet;
     for (const line of list.split('\n')) {

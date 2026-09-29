@@ -92,4 +92,9 @@ region disappears into the clouds · E. transitions hidden → adjacent and adja
   discovered room into a hidden known room vanishes mid-gap). Open question for the owner: the veiled rooms still
   show their label and "?" under the veil (faint); if labels must stay readable, they move above the veil.
 - **2026-09-29 (owner):** the veil replaces the '?' marker on unvisited rooms — the marker is no longer drawn.
+- **Ticket 2 (2026-09-29):** cloud mist live — `scripts/fog-kit.mjs` authors three seamless tiles (128 / 192 / 96 authored px,
+  charcoal → dusty-brown tones, hard alpha) into `client/public/fog/`; `loadArt()` loads them as repeat / nearest
+  textures; `cloudFog()` in `PixiBoard.tsx` stacks an opaque base + `FOG.cloudLayers` `TilingSprite`s masked to the hidden
+  cells, and a ticker drifts them at 0.5× / 1× / 1.7× `FOG.cloudSpeed` with a slow vertical roll and a ±6 % alpha swell.
+  61 fps over a full hidden 7 × 7. Captures `/art/fog-clouds-t0.png`, `-t2.png`, `-x2.png`.
 

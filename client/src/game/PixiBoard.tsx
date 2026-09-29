@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Application, BitmapText, Container, Graphics, type Sprite } from 'pixi.js';
+import { Application, BitmapText, Container, Graphics, type Sprite, type Ticker, TilingSprite } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
-import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
+import { DEFAULT_THEME, fogTexture, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
 import { CELL, CONTENT_ART, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -49,6 +49,8 @@ interface Scene {
   app: Application;
   world: Container;
   layer: Container;
+  /** the fog-of-war cloud animation, replaced on every draw */
+  fogTick?: (t: Ticker) => void;
 }
 
 export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false }: PixiBoardProps) {
@@ -177,6 +179,37 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell): 
   return c;
 }
 
+/** relative drift speed and alpha per cloud layer (back → front); everything else comes from FOG */
+const FOG_LAYER_SPEED = [0.5, 1, 1.7];
+const FOG_LAYER_ALPHA = [0.9, 0.7, 0.55];
+
+/**
+ * The cloud fog of one labyrinth (fog-of-war ticket 2): an opaque charcoal base plus up to FOG.cloudLayers tiling mist
+ * layers, all masked to the hidden cells (+ half gaps), so the mist is one mass that ends exactly where the hidden
+ * area ends. The TilingSprites are returned in `clouds` for the ticker to drift.
+ */
+function cloudFog(lab: LabLayout, rects: Rect[], clouds: TilingSprite[]): Container {
+  const c = new Container();
+  if (rects.length === 0) return c;
+  const mask = new Graphics();
+  for (const r of rects) mask.rect(lab.ox + r.x, lab.oy + r.y, r.w, r.h).fill(0xffffff);
+  c.addChild(mask);
+  c.mask = mask;
+  const x0 = lab.ox - GAP / 2, y0 = lab.oy - GAP / 2, w = lab.cols * PITCH, h = lab.rows * PITCH;
+  c.addChild(new Graphics().rect(x0, y0, w, h).fill({ color: FOG.cloudTint, alpha: FOG.cloudOpacity }));
+  for (let i = 0; i < FOG.cloudLayers; i++) {
+    const texture = fogTexture(i);
+    if (!texture) break;
+    const ts = new TilingSprite({ texture, width: w, height: h });
+    ts.position.set(x0, y0);
+    ts.tilePosition.set(i * 37, i * 53); // layers start out of phase so their shapes never line up
+    ts.tint = 0xffffff;
+    clouds.push(ts);
+    c.addChild(ts);
+  }
+  return c;
+}
+
 function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, cell: MazeCell): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
@@ -211,7 +244,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const rooms = new Container();
   const contents = new Container();
   const veil = new Graphics(); // fog of war (art/FOG-OF-WAR.md): the adjacent-room veil and the cloud fog are their own layers above rooms + contents, below the UI (frames, tokens, chrome)
-  const fog = new Graphics();
+  const fog = new Container();
+  const clouds: TilingSprite[] = []; // animated by the fog ticker below
+  if (scene.fogTick) app.ticker.remove(scene.fogTick);
   const frames = new Graphics();
   const tokens = new Container();
   const chrome = new Container();
@@ -257,7 +292,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const visibility = fogCells(maze, cur);
     const visibilityAt = new Map(visibility.map((c) => [`${c.x},${c.y}`, c.visibility]));
     for (const vr of veilRects(visibility)) veil.rect(lab.ox + vr.x, lab.oy + vr.y, vr.w, vr.h).fill({ color: FOG.veilTint, alpha: FOG.veilOpacity });
-    for (const fr of cloudRects(visibility)) fog.rect(lab.ox + fr.x, lab.oy + fr.y, fr.w, fr.h).fill({ color: FOG.cloudTint, alpha: FOG.cloudOpacity });
+    fog.addChild(cloudFog(lab, cloudRects(visibility), clouds));
 
     // --- cells: floor + wall bands each
     for (const mc of maze.cells) {
@@ -389,6 +424,22 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       chrome.addChild(gz);
     }
   });
+
+  // --- fog-of-war clouds: slow drift, each layer at its own speed, a slight vertical roll, a subtle opacity swell
+  if (clouds.length) {
+    let t = 0;
+    const tick = (ticker: Ticker) => {
+      t += ticker.deltaMS / 1000;
+      clouds.forEach((c, i) => {
+        const k = FOG_LAYER_SPEED[i % FOG_LAYER_SPEED.length]!;
+        c.tilePosition.x = (t * FOG.cloudSpeed * k) % c.texture.width;
+        c.tilePosition.y = Math.sin(t * 0.12 * k + i) * 6 * FOG.cloudDrift;
+        c.alpha = FOG_LAYER_ALPHA[i % FOG_LAYER_ALPHA.length]! * FOG.cloudOpacity * (1 + 0.06 * FOG.cloudDrift * Math.sin(t * 0.3 + i * 2));
+      });
+    };
+    scene.fogTick = tick;
+    app.ticker.add(tick);
+  }
 
   // --- frames for current / enterable / locked (around the floor of the room)
   for (const r of view.rooms) {

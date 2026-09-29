@@ -410,3 +410,9 @@ Sprites placed inside rooms: entrance, chest, key, rewards, enemies, markers. Re
 |---|---|---|---|---|---|
 | 01 | `ui_marker_oneway_01` (installed) | authored by `scripts/marker-kit.mjs`, 10×9 (arrow pointing east; the renderer rotates it in 90° steps) | dusty-beige arrow (`#7e6e50` body, lit tip `#8c7a5c`, shaded lower edge `#5f4828`, outline `#2c1f10`) replacing the code-drawn yellow/black triangle; first cut used bone beige and tripped the highlight cap (33 % > lum 120) → body pulled to lum 111 | $0 | checker PASS; on the corridor centre (below the key label when the door has one); awaiting the owner's verdict |
 
+## Batch 11 — Fog of war (`art/FOG-OF-WAR.md`; tickets `fog-of-war-*`)
+
+| ticket | asset | style / size | design | cost | verdict |
+|---|---|---|---|---|---|
+| 02 | `fog_mist_01…03` (installed: `art/gen/` authored 128 / 192 / 96 px, `client/public/fog/` ×2) | authored by `scripts/fog-kit.mjs`: periodic value noise (two soft octaves, tileable by construction) quantised to two of five close charcoal / dusty-brown tones per layer with hard alpha; first cut (64 px, five tones, a fine octave) read as a hard blotch pattern with a visible 128-px repeat → larger tiles of three unrelated sizes, no fine grain, smaller tone steps | back 85 % dense, middle 53 % with holes, front 10 % sparse lighter tops; rendered as masked `TilingSprite` layers drifting at 0.5× / 1× / 1.7× `FOG.cloudSpeed` with a slow vertical roll and a subtle alpha swell | $0 | palette / warm / saturation PASS; the mean-lum rule (a content-sprite rule) does not apply to fog, which is meant to be dark; awaiting the owner's verdict on motion + look |
+
