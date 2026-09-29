@@ -4,7 +4,7 @@
 // pilasters with lotus capitals · a winged sun disk over the centre (faded-red accent, the kit's accent row) · a double
 // course of staggered blocks · the 2-px base line. Mirror-symmetric about the vertical centre line.
 // Plus the 24-authored-tall top corners that frame it. ×2 on screen.
-// Usage: node scripts/boss-kit.mjs  → art/gen/boss_wall_top_01.png, boss_corner_tl_01.png, boss_corner_tr_01.png, boss_path_01.png
+// Usage: node scripts/boss-kit.mjs  → art/gen/boss_wall_top_01.png, boss_corner_tl_01.png, boss_corner_tr_01.png, boss_path_01.png, boss_dais_01.png
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -126,9 +126,50 @@ function path() {
   return png;
 }
 
+// Boss kit part 3: the dais, the room's focal point. Flush against the back wall under the sun disk, steps on the
+// front and both sides, strictly top-down. It reads as RISING stone, not as nested frames (first take): the treads
+// step up in tone (lowest #6a512e → #745c3a → the top platform in #896a3e with sparse wear, the lightest tone in any room, as on the wall panels),
+// each step's edge is a lit nosing over a 2-px riser (#543e23 / #443118), a few long slab joints instead of ticks,
+// the platform plain but for four corner marks — the boss stands on it. Mirror-symmetric; kit wall tones only.
+function dais() {
+  const W = 64, H = 28, STEP = 5, AXIS = W / 2;
+  const { png, put } = canvas(W, H);
+  const half = [];
+  const set = (x, y, c) => { if (x >= 0 && x < AXIS && y >= 0 && y < H) half.push([x, y, c]); };
+  const fill = (x0, y0, w, h, c) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) set(x, y, c); };
+  const r = rnd(11);
+  const tone = [K.warm, K.block, K.block];
+  for (let k = 0; k < 3; k++) { // tread k: inset k steps on the sides and the front, flush with the wall at the back
+    const x0 = k * STEP, bottom = H - k * STEP;
+    fill(x0, 0, AXIS - x0, bottom, tone[k]);
+    for (let y = 0; y < bottom; y++) for (let x = x0; x < AXIS; x++) {
+      const v = r();
+      if (k === 2) set(x, y, v < 0.12 ? K.block : K.light); // the platform: the light stone of the wall panels, sparse wear
+      else if (k < 2 && v < 0.07) set(x, y, k === 0 ? K.carve : K.warm);
+    }
+    if (k > 0) { // the step up: lit nosing on the upper tread, a 2-px riser on the tread below
+      fill(x0, 0, 1, bottom, K.light); fill(x0, bottom - 1, AXIS - x0, 1, K.light);
+      fill(x0 - 2, 0, 1, bottom + 2, K.shade); fill(x0 - 1, 0, 1, bottom + 1, K.deep);
+      fill(x0 - 2, bottom + 1, AXIS - x0 + 2, 1, K.shade); fill(x0 - 1, bottom, AXIS - x0 + 1, 1, K.deep);
+    }
+  }
+  // long slab joints: one across each side tread, one pair on the front treads (symmetric about the axis)
+  for (const [x, y0, h] of [[AXIS - 12, H - STEP + 1, STEP - 3], [AXIS - 12, H - 2 * STEP + 1, STEP - 3]]) fill(x, y0, 1, h, K.joint);
+  fill(1, 12, STEP - 3, 1, K.joint); fill(STEP + 1, 9, STEP - 3, 1, K.joint);
+  // where the lowest tread meets the floor: dark outline, lit lip just inside
+  fill(0, 0, 1, H, K.line); fill(0, H - 1, AXIS, 1, K.line); fill(1, 0, 1, H - 1, K.light); fill(1, H - 2, AXIS - 1, 1, K.light);
+  // the platform's four corner marks (the only carving on it)
+  const tx = 2 * STEP + 2, tb = H - 2 * STEP - 3;
+  for (const [x, y] of [[tx, 2], [tx + 1, 2], [tx, 3], [tx, tb], [tx + 1, tb], [tx, tb - 1]]) set(x, y, K.carve);
+  fill(0, 0, AXIS, 1, K.line); // meets the wall's base line
+  for (const [x, y, c] of half) { put(x, y, c); put(W - 1 - x, y, c); }
+  return png;
+}
+
 fs.mkdirSync('art/gen', { recursive: true });
 fs.writeFileSync('art/gen/boss_wall_top_01.png', PNG.sync.write(backWall()));
 fs.writeFileSync('art/gen/boss_corner_tl_01.png', PNG.sync.write(corner(true)));
 fs.writeFileSync('art/gen/boss_corner_tr_01.png', PNG.sync.write(corner(false)));
 fs.writeFileSync('art/gen/boss_path_01.png', PNG.sync.write(path()));
-console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152)');
+fs.writeFileSync('art/gen/boss_dais_01.png', PNG.sync.write(dais()));
+console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (64×28)');

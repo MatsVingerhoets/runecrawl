@@ -108,6 +108,10 @@ export const BOSS_SIZE = BOSS_SPAN * CELL + (BOSS_SPAN - 1) * GAP; // 368
 export const BOSS_WALL_TOP = 2 * WALL_TOP; // 48
 /** Width of the processional path down the middle of the boss room (boss kit 2). */
 export const BOSS_PATH_W = 48;
+/** The dais (boss kit 3): 128 × 56, centred, flush against the back wall; its top platform is x 20…108, y 0…36 of it. */
+export const BOSS_DAIS = { x: (BOSS_SIZE - 128) / 2, y: BOSS_WALL_TOP, w: 128, h: 56 } as const;
+/** Where the boss stands: bottom-centre anchor on the dais's top platform, a few px above its front edge. */
+export const BOSS_CONTACT = { x: BOSS_SIZE / 2, y: BOSS_DAIS.y + 30 } as const;
 
 /**
  * Cover [start, start + length) with pieces of a seamless part `period` long: each piece's source offset continues the
@@ -135,6 +139,8 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE): Part[] {
       parts.push({ name: floorVariant, x: col.pos, y: row.pos, w: col.len, h: row.len, ox: col.src, oy: row.src, layer: 'floor' });
   // the processional path (boss kit 2), centred, from the back wall to the bottom wall; the dais will sit over its top end
   parts.push({ name: 'boss_path_01', x: (size - BOSS_PATH_W) / 2, y: BOSS_WALL_TOP, w: BOSS_PATH_W, h: sideLen, layer: 'overlay' });
+  // the dais (boss kit 3), flush against the back wall under the sun disk, over the path's top end
+  parts.push({ name: 'boss_dais_01', x: BOSS_DAIS.x, y: BOSS_DAIS.y, w: BOSS_DAIS.w, h: BOSS_DAIS.h, layer: 'overlay' });
   parts.push({ name: 'boss_wall_top_01', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
   for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {
     parts.push({ name: 'wall_left_01', x: 0, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });

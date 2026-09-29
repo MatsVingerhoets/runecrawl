@@ -300,6 +300,26 @@
     "h": 64
    }
   },
+  "boss_dais_01": {
+   "frame": {
+    "x": 752,
+    "y": 1,
+    "w": 128,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 56
+   }
+  },
   "boss_wall_top_01": {
    "frame": {
     "x": 1,
@@ -2363,7 +2383,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "runecrawl-32.png?v=43b1753363",
+  "image": "runecrawl-32.png?v=8130ab76d4",
   "format": "RGBA8888",
   "size": {
    "w": 1024,

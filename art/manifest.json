@@ -299,6 +299,15 @@
       "$comment": "Boss kit part 2 (art/BOSS-ROOM.md): the processional path inlaid in the boss room floor, centred, back wall to bottom wall; floor tones only; scripts/boss-kit.mjs."
     },
     {
+      "name": "boss_dais_01",
+      "file": "boss_dais_01.png",
+      "w": 128,
+      "h": 56,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit part 3 (art/BOSS-ROOM.md): the stepped dais, flush against the back wall under the sun disk; the boss stands on its top platform; scripts/boss-kit.mjs."
+    },
+    {
       "name": "corridor_horizontal_01",
       "file": "corridor_horizontal_01.png",
       "w": 48,

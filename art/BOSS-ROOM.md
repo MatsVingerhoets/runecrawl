@@ -64,4 +64,5 @@ carved registers carry the figurative detail instead. The teleport arrival (retu
 ## Status
 
 - 2026-09-29 — spec written; part 1 (back wall) approved by the owner ("ooh i like the back wall").
-- 2026-09-29 — part 2 (processional path) authored and placed; the floor tile is centred on the axis so the whole room is mirror-symmetric. Awaiting the owner.
+- 2026-09-29 — part 2 (processional path) approved ("it looks good"); the floor tile is centred on the axis so the whole room is mirror-symmetric.
+- 2026-09-29 — part 3 (dais) authored and placed; the boss contact point is `BOSS_CONTACT` on its platform. Awaiting the owner.
