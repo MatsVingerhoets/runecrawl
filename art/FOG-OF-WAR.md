@@ -179,3 +179,4 @@ region disappears into the clouds · E. transitions hidden → adjacent and adja
   `veilChangeMs` (700 ms) instead of 350. Capture `/art/fog-walled.png`.
 - **2026-09-29 (owner):** content sprites disappear from rooms out of view (REVEALED): `contentAlpha()` in `fog.ts`, the sprites of a room sit in their own container whose alpha tweens like the veil (`scene.fog.shows`). Labels stay. Capture `/art/fog-content-gone.png`.
 - **2026-09-29 (owner):** the label goes too: a room out of view shows only its shape under the darker veil.
+- **2026-09-29 (owner):** the text board's "Known rooms" list follows the same rule: only visited rooms and rooms joined to the current one by a corridor are named.

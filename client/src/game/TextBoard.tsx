@@ -20,6 +20,10 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
   const name = (id: string) => view.rooms.find((r) => r.id === id)?.name ?? id;
   const inventory = Object.entries(view.state.inventory).filter(([, n]) => n > 0);
   const hasKey = (key?: string) => !!key && (view.state.inventory[key] ?? 0) > 0;
+  // same rule as the board's fog: a room is named only when visited or joined to the current room by a corridor —
+  // a room out of view shows nothing, not even its name (owner, 2026-09-29)
+  const cur = view.state.currentRoom;
+  const inView = view.rooms.filter((r) => r.visited || r.id === cur || view.edges.some((e) => (e.from === cur && e.to === r.id) || (e.to === cur && e.from === r.id)));
 
   return (
     <section className="board">
@@ -58,7 +62,7 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
         ))}
       </p>
       {error && <p className="error">{error}</p>}
-      {view.rooms.length <= 12 && <p className="status">Known rooms: {view.rooms.map((r) => `${r.name}${r.visited ? '' : '?'}`).join(', ')}</p>}
+      {inView.length <= 12 && <p className="status">Known rooms: {inView.map((r) => `${r.name}${r.visited ? '' : '?'}`).join(', ')}</p>}
       <p className="status">
         Teams:{' '}
         {game.teams!.map((t) => (
