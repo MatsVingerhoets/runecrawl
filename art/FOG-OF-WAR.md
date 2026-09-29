@@ -61,3 +61,13 @@ A. one discovered room surrounded by unexplored rooms · B. several adjacent dis
 C. a room revealing while the clearing animation plays · D. an unexplored room joined by a corridor (the corridor
 disappears into the fog) · E. a large contiguous unexplored region (continuity check) · F. several rooms revealing
 in sequence (animation + performance).
+
+## Status
+
+- **Ticket 0 (2026-09-29):** visibility model in `client/src/game/fog.ts` (`visibilityOf`, `fogCells`, `fogRects`, `FOG`
+  config), fog layer in `PixiBoard.tsx` above rooms + contents and below the UI, unknown cells no longer drawn at
+  all; the cover is a flat opaque fill for now (the fog art and motion come with ticket 1). Scenes A, B, D, E:
+  `/preview?scene=fog-a` … — captures `/art/fog-scene-a.png` … Note on D: the server only sends an edge between two
+  visible rooms, so a corridor never leads into an undiscovered cell; the corridor to a known-but-unvisited room
+  stays visible because that room is the (unfogged) third state.
+

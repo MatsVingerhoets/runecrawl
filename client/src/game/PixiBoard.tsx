@@ -6,6 +6,7 @@ import { CELL, CONTENT_ART, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } fr
 
 import { FOG_DIM, mazeLayout, type MazeCell } from './mazeLayout';
 import { enemyFor, enemySprite } from './enemies';
+import { FOG, fogCells, fogRects } from './fog';
 
 const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART];
 
@@ -214,10 +215,11 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const plates = new Container();
   const rooms = new Container();
   const contents = new Container();
+  const fog = new Graphics(); // fog of war (art/FOG-OF-WAR.md): its own layer above rooms + contents, below the UI (frames, tokens, chrome)
   const frames = new Graphics();
   const tokens = new Container();
   const chrome = new Container();
-  layer.addChild(plates, rooms, contents, frames, tokens, chrome);
+  layer.addChild(plates, rooms, contents, fog, frames, tokens, chrome);
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
 
@@ -254,6 +256,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const labRooms = view.rooms.filter((r) => r.labyrinth === lab.id && r.kind !== 'boss').map((r) => { const kind = enemyFor(r.task?.title); return kind ? { ...r, enemy: enemySprite(kind) } : r; });
     const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)));
 
+    // --- fog of war: undiscovered cells are not drawn at all and get the fog cover (nothing underneath can read)
+    for (const fr of fogRects(fogCells(maze))) fog.rect(lab.ox + fr.x, lab.oy + fr.y, fr.w, fr.h).fill({ color: FOG.tint, alpha: FOG.opacity });
+
     // --- cells: floor + wall bands each, dimmed per fog state
     for (const mc of maze.cells) {
       {
@@ -261,6 +266,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const r = byPos.get(`${lab.id}:${x},${y}`);
         const o = cellOrigin(lab, x, y);
         const state = mc.state;
+        if (state === 'unknown') continue; // fogged: no silhouette, no sprites
         const dim = FOG_DIM[state];
         rooms.addChild(roomCell(o, th, dim, mc));
         if (!r) continue;

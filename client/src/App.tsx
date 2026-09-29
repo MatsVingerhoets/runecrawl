@@ -4,7 +4,7 @@ import { AdminPage } from './admin/AdminPage';
 import { PixiBoard } from './game/PixiBoard';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
-import { contentSceneTeams, contentSceneView, previewTeams, previewView } from './game/previewFixture';
+import { contentSceneTeams, contentSceneView, fogSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 
 type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'user'; me: Me };
@@ -48,11 +48,13 @@ export function App() {
   );
   if (window.location.pathname === '/not-invited') return <NotInvited />;
   if (import.meta.env.DEV && window.location.pathname === '/preview') {
-    const scene = new URLSearchParams(window.location.search).get('scene') === 'content'; // content-kit 11: six rooms side by side
+    const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
+    const view = scene === 'content' ? contentSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
+    const teams = scene === 'content' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
     return (
       <main className="splash">
         <h1>{APP_NAME}</h1>
-        <PixiBoard view={scene ? contentSceneView : previewView} teams={scene ? contentSceneTeams : previewTeams} myTeamId="me" onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
+        <PixiBoard view={view} teams={teams} myTeamId="me" onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
       </main>
     );
   }

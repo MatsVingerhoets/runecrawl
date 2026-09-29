@@ -1,6 +1,6 @@
 ---
 title: Marker kit 1: one-way passage marker on the kit palette
-status: doing
+status: done
 created: 2026-09-29
 updated: 2026-09-29
 ---
@@ -10,4 +10,4 @@ Spec: `art/CONTENT-KIT.md` (`ui_marker_*` category, same density / palette / out
 Acceptance criteria:
 - [x] `ui_marker_oneway_01` authored (`scripts/marker-kit.mjs`), `content-check` PASS, in the manifest + atlas + gallery (114 frames)
 - [x] Renderer draws the sprite instead of the Graphics triangle, rotated by the edge direction; sits below the key label when the door has one; no other change
-- [ ] Reviewed on `/preview` (fixture: Cave slimes → Hill giants is one-way east) at 1× and 2×; approved by the owner
+- [x] Reviewed on `/preview` (fixture: Cave slimes → Hill giants is one-way east) at 1× and 2×; approved by the owner 2026-09-29
