@@ -66,6 +66,26 @@ environment → decorations → content / enemies → **adjacent-room veil** →
 cloud opacity · cloud animation speed · cloud layer count · cloud drift amount · cloud tint · veil opacity ·
 veil tint · hidden→adjacent transition duration · adjacent→visible transition duration.
 
+### Agreed values (owner, 2026-09-29, after walking the live board)
+
+| `FOG` key | value |
+|---|---|
+| `cloudOpacity` | 1 |
+| `cloudTones` | `#1e1712` `#271e16` `#33291d` `#4a4236` `#3b2f1f` (tomb browns) |
+| `cloudSpeed` | 10 px/s (body at ⅓) |
+| `cloudDrift` | 0.55 |
+| `cloudSoftness` | 64 px |
+| `cloudPuffCut` | 0.473 |
+| `cloudPixel` | 4 px |
+| `cloudFps` / `transitionFps` | 12 / 20 |
+| `cloudClearance` | 8 px |
+| `veilOpacity` (adjacent) | 0.65 |
+| `revealedOpacity` (revealed) | 0.82 |
+| `veilTint` | `#1e1712` |
+| `hiddenToAdjacentMs` / `adjacentToVisibleMs` | 650 / 350 |
+
+Criterion 4 is settled by these values: the neighbour's sprite and label stay readable under the 0.65 veil, which the owner accepted.
+
 ## Acceptance criteria (the epic)
 
 1. Current room fully visible, no fog or veil. 2. Adjacent rooms have no animated clouds. 3. Adjacent rooms carry
@@ -89,7 +109,7 @@ into hidden → adjacent), `/art/fog-live-close.png` (300 ms into a room going b
 | 1 | current room clear | ✅ | live-settled; `fogCells` test |
 | 2 | no clouds on adjacent rooms | ✅ | live-settled; the field cuts rooms out + `cloudClearance` |
 | 3 | adjacent rooms veiled | ✅ | live-settled; `veilRects` tests |
-| 4 | adjacent contents not clearly identifiable | ⚠️ owner | at `veilOpacity` 0.65 the enemy sprite and the label are still readable (labels kept on purpose in ticket 1); raise toward 0.75 if the sprite must go unreadable |
+| 4 | adjacent contents not clearly identifiable | ✅ owner | at `veilOpacity` 0.65 the enemy sprite and the label are still readable (labels kept on purpose in ticket 1); raise toward 0.75 if the sprite must go unreadable |
 | 5 | unexplored rooms under animated clouds | ✅ | live-settled, `/art/fog-drift-t0|t2.png` |
 | 6 | reads as moving mist | ✅ | owner approved v3 (tickets 3 + 4) |
 | 7 | layers at different speeds | ✅ | back puffs / front puffs / edge drift at ⅓ / 1× `cloudSpeed`; the v1 "layer count" knob became the fixed two-puff-layer mass of v3 |
@@ -151,3 +171,4 @@ region disappears into the clouds · E. transitions hidden → adjacent and adja
   `adjacentToVisibleMs` (lifts off the room entered, darkens / lightens as a room leaves / joins the ring). Since the server only sends
   edges between rooms the client knows, a corridor now always ends at a drawn room (criterion 11's "corridor into the mist" case no
   longer occurs on the real board). Capture `/art/fog-revealed.png`.
+- **Ticket 5 closed (2026-09-29):** the owner approved the mist after walking the board; the values above are final. Fog epic done.
