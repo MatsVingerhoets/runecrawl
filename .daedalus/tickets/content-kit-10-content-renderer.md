@@ -1,6 +1,6 @@
 ---
 title: Content kit 10: room-content rendering component
-status: doing
+status: done
 created: 2026-09-28
 updated: 2026-09-29
 ---

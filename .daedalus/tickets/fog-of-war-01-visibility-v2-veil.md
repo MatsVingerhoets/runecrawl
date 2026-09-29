@@ -1,6 +1,6 @@
 ---
 title: Fog of war 1: four-state visibility model + adjacent veil layer
-status: doing
+status: done
 created: 2026-09-29
 updated: 2026-09-29
 ---
@@ -12,4 +12,6 @@ Acceptance criteria:
 - [x] Veil layer (`veil` Graphics) above contents / below clouds; adjacent rooms drawn plain under a 0.65 charcoal veil (structure faint, contents dim); corridors drawn plain and dimmed at the adjacent end by the veil's half-gap margin
 - [x] Hidden cells fully covered (flat cover for now) incl. the far half of a corridor into a hidden cell (tested with a known room off a discovered path); discovered rooms untouched
 - [x] `FOG` config: cloudOpacity / cloudTint / cloudSpeed / cloudDrift / cloudLayers / veilOpacity / veilTint / hiddenToAdjacentMs / adjacentToVisibleMs; nothing hardcoded in the renderer (the old per-state dimming is gone)
-- [ ] Scenes fog-a / fog-c / fog-d rebuilt for the v2 model (`/preview?scene=fog-a|c|d`); captures `/art/fog-scene-{a,c,d}.png` + `/art/fog-scene-a-x1.png`; reviewed by the owner
+- [x] Scenes fog-a / fog-c / fog-d rebuilt for the v2 model (`/preview?scene=fog-a|c|d`); captures `/art/fog-scene-{a,c,d}.png` + `/art/fog-scene-a-x1.png`; reviewed by the owner
+
+2026-09-29 — closed: the scenes were reviewed with the v3 mist (tickets 3 + 4, owner-approved); the veil-label question moves to fog-of-war-05.
