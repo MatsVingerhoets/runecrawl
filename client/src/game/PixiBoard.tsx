@@ -231,7 +231,7 @@ const darken = (color: number, f: number) => {
 function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container()): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
-  c.addChild(sprites); // the content sprites on their own, so fog of war can fade them out of a room that leaves view
+  c.addChild(sprites); // content sprites + label on their own, so fog of war can fade them out of a room that leaves view
   for (const part of cell.content) {
     if (!hasArt(part.name)) continue;
     const sp = sprite(part.name);
@@ -245,7 +245,7 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
     const label = text(cell.config.label, FONT.label, { wrap: CW - 40 });
     label.anchor.set(0.5, 1);
     label.position.set(CW / 2, LABEL_Y);
-    c.addChild(label);
+    sprites.addChild(label); // the label goes with the sprites when the room leaves view (owner, 2026-09-29)
   }
   return c;
 }
@@ -401,7 +401,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         rooms.addChild(roomCell(o, th, dim, mc));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
-        // content sprites fade out when the room leaves view (REVEALED) and back in when it comes into view again
+        // content sprites + label fade out when the room leaves view (REVEALED) and back in when it comes into view again
         const key = `${lab.id}:${x},${y}`, target = contentAlpha(visibilityAt.get(`${x},${y}`)!), was = scene.fog.shows.get(key);
         if (!was) scene.fog.shows.set(key, { from: target, to: target, start: now, ms: 1 });
         else if (was.to !== target) scene.fog.shows.set(key, { from: veilNow(was, now), to: target, start: now, ms: FOG.veilChangeMs });

@@ -75,8 +75,8 @@ export const cloudRects = (cells: readonly FogCell[]): Rect[] => cells.filter((c
 /** How dark the veil over a room in this state is (0 = none; HIDDEN is covered by the mist instead). */
 export const veilAlpha = (v: Visibility): number => (v === 'adjacent' ? FOG.veilOpacity : v === 'revealed' ? FOG.revealedOpacity : 0);
 
-/** Whether a room's content sprites show (1) or not (0): a room out of view (REVEALED) keeps its label and shape under the
- * darker veil, but its enemy / chest / key are gone (owner, 2026-09-29). */
+/** Whether a room's content sprites and label show (1) or not (0): a room out of view (REVEALED) keeps only its shape under
+ * the darker veil — enemy / chest / key and the label are gone (owner, 2026-09-29). */
 export const contentAlpha = (v: Visibility): number => (v === 'revealed' || v === 'hidden' ? 0 : 1);
 
 /** One piece of veil and the cell it belongs to (the renderer tweens each cell's pieces when its state changes). */
