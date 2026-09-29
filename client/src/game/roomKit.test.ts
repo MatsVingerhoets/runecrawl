@@ -355,7 +355,7 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   });
   it('is built from the kit parts plus the boss back wall and its tall corners, with no doors', () => {
     const names = new Set(parts.map((p) => p.name));
-    expect([...names].sort()).toEqual(['boss_corner_tl_01', 'boss_corner_tr_01', 'boss_dais_01', 'boss_path_01', 'boss_wall_top_01', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
+    expect([...names].sort()).toEqual(['boss_corner_tl_01', 'boss_corner_tr_01', 'boss_dais_01', 'boss_path_01', 'boss_pillar_01', 'boss_pillar_broken_01', 'boss_wall_top_01', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
     expect(parts.find((p) => p.name === 'boss_wall_top_01')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: BOSS_WALL_TOP });
   });
   it('covers each wall run exactly once, every piece continuing its part from the right source offset (no seams)', () => {
@@ -401,6 +401,19 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
     // the boss fits: its width stands on the platform with ≥ 16 px either side, feet ≥ 32 px deep into it
     expect(top.w - BOSS_SPRITE.w).toBeGreaterThanOrEqual(32);
     expect(BOSS_CONTACT.y - top.y).toBeGreaterThanOrEqual(32);
+  });
+  it('places four pillars symmetrically, clear of the path, the dais and the label band; one broken stump', () => {
+    const gap = (a: Rect, b: Rect) => Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h));
+    const path = parts.find((p) => p.name === 'boss_path_01')!, dais = parts.find((p) => p.name === 'boss_dais_01')!;
+    const pillars = parts.filter((p) => p.name.startsWith('boss_pillar'));
+    expect(pillars).toHaveLength(4);
+    expect(pillars.filter((p) => p.name === 'boss_pillar_broken_01')).toHaveLength(1);
+    for (const p of pillars) {
+      expect(gap(p, path)).toBeGreaterThanOrEqual(24);
+      expect(gap(p, dais)).toBeGreaterThanOrEqual(24);
+      expect(p.y + p.h).toBeLessThanOrEqual(BOSS_SIZE - WALL - 2 * 18 - 8); // above the two-line label band
+      expect(pillars.some((q) => q.y === p.y && q.x + q.w / 2 === BOSS_SIZE - (p.x + p.w / 2))).toBe(true); // mirror partner
+    }
   });
   it('tileRun continues a seamless part across pieces', () => {
     expect(tileRun(16, 336, 128)).toEqual([{ pos: 16, src: 0, len: 128 }, { pos: 144, src: 0, len: 128 }, { pos: 272, src: 0, len: 80 }]);

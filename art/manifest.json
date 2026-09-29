@@ -308,6 +308,24 @@
       "$comment": "Boss kit part 3 (art/BOSS-ROOM.md): the stepped dais, flush against the back wall under the sun disk; the boss stands on its top platform; scripts/boss-kit.mjs."
     },
     {
+      "name": "boss_pillar_01",
+      "file": "boss_pillar_01.png",
+      "w": 40,
+      "h": 40,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit part 4 (art/BOSS-ROOM.md): pillar seen from above — plinth ring, lit top slab, carved lotus ring; scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_pillar_broken_01",
+      "file": "boss_pillar_broken_01.png",
+      "w": 40,
+      "h": 40,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit part 4: broken pillar stump (plinth + jagged shaft top), top-down; scripts/boss-kit.mjs."
+    },
+    {
       "name": "corridor_horizontal_01",
       "file": "corridor_horizontal_01.png",
       "w": 48,

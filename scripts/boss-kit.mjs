@@ -4,7 +4,7 @@
 // pilasters with lotus capitals · a winged sun disk over the centre (faded-red accent, the kit's accent row) · a double
 // course of staggered blocks · the 2-px base line. Mirror-symmetric about the vertical centre line.
 // Plus the 24-authored-tall top corners that frame it. ×2 on screen.
-// Usage: node scripts/boss-kit.mjs  → art/gen/boss_wall_top_01.png, boss_corner_tl_01.png, boss_corner_tr_01.png, boss_path_01.png, boss_dais_01.png
+// Usage: node scripts/boss-kit.mjs  → art/gen/boss_wall_top_01.png, boss_corner_tl_01.png, boss_corner_tr_01.png, boss_path_01.png, boss_dais_01.png, boss_pillar_01.png, boss_pillar_broken_01.png
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -166,10 +166,50 @@ function dais() {
   return png;
 }
 
+// Boss kit part 4: pillars seen from straight above (20 × 20 authored = 40 on screen). A column reads as ROUND from
+// above — a square pillar top read as a carved floor tile (first take) — so: a square plinth in wall stone, and on it
+// the round capital, its rim lit on the upper-left and shaded on the lower-right (the kit's lighting direction), a
+// carved lotus ring inside. The broken stump: the same plinth, a narrower solid round shaft whose top is a jagged,
+// cracked break, a few rubble pixels. Kit wall tones only.
+function pillar(broken) {
+  const S = 20, C = 9.5;
+  const { png, put, rect } = canvas(S, S);
+  // plinth: a lit square step in wall stone with a dark outline
+  rect(0, 0, S, S, K.line); rect(1, 1, S - 2, S - 2, K.block); rect(1, 1, S - 2, 1, K.light); rect(1, 1, 1, S - 2, K.light);
+  rect(1, S - 2, S - 2, 1, K.shade); rect(S - 2, 1, 1, S - 2, K.shade);
+  const disc = (R, body, rough = 0) => {
+    const r = rnd(5);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const dx = x - C, dy = y - C, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+      const edge = R + rough * (Math.sin(a * 5) * 0.6 + Math.sin(a * 3 + 1) * 0.4);
+      if (d > edge) continue;
+      if (d > edge - 1) put(x, y, K.line); // outline
+      else if (d > edge - 2) put(x, y, dx + dy < -1 ? K.light : dx + dy > 1 ? K.shade : K.block); // rim: lit upper-left, shaded lower-right
+      else put(x, y, rough && r() < 0.22 ? K.block : body);
+    }
+  };
+  if (!broken) {
+    disc(8.6, K.block); // the round capital
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { // carved lotus ring + a lit bud at the centre
+      const d = Math.hypot(x - C, y - C);
+      if (d > 3.6 && d < 4.6) put(x, y, K.carve);
+      else if (d < 1.5) put(x, y, K.light);
+    }
+  } else {
+    disc(6.4, K.light, 1); // the broken shaft: narrower; a fresh break is LIGHTER stone (a darker one read as a hole)
+    for (const [x, y] of [[7, 8], [8, 9], [9, 9], [10, 10], [11, 11], [11, 8], [12, 7]]) put(x, y, K.line); // crack across the break
+    for (const [x, y] of [[8, 10], [10, 11], [12, 10]]) put(x, y, K.shade); // the crack's shaded lower lip
+    for (const [x, y, c] of [[3, 15, K.warm], [4, 16, K.line], [16, 4, K.warm], [15, 3, K.shade], [16, 15, K.warm], [3, 3, K.carve]]) put(x, y, c); // rubble on the plinth
+  }
+  return png;
+}
+
 fs.mkdirSync('art/gen', { recursive: true });
 fs.writeFileSync('art/gen/boss_wall_top_01.png', PNG.sync.write(backWall()));
 fs.writeFileSync('art/gen/boss_corner_tl_01.png', PNG.sync.write(corner(true)));
 fs.writeFileSync('art/gen/boss_corner_tr_01.png', PNG.sync.write(corner(false)));
 fs.writeFileSync('art/gen/boss_path_01.png', PNG.sync.write(path()));
 fs.writeFileSync('art/gen/boss_dais_01.png', PNG.sync.write(dais()));
-console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (80×40)');
+fs.writeFileSync('art/gen/boss_pillar_01.png', PNG.sync.write(pillar(false)));
+fs.writeFileSync('art/gen/boss_pillar_broken_01.png', PNG.sync.write(pillar(true)));
+console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (80×40), boss_pillar_01 / _broken_01 (20×20)');

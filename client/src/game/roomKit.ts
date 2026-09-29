@@ -114,6 +114,12 @@ export const BOSS_SPRITE = { w: 80, h: 96 } as const;
  * wide enough for BOSS_SPRITE with a margin (owner: the boss must fit). */
 export const BOSS_DAIS = { x: (BOSS_SIZE - 160) / 2, y: BOSS_WALL_TOP, w: 160, h: 80 } as const;
 export const BOSS_PLATFORM = { x: BOSS_DAIS.x + 20, y: BOSS_DAIS.y, w: BOSS_DAIS.w - 40, h: BOSS_DAIS.h - 20 } as const;
+/** Pillars (boss kit 4): 40 px, two either side of the path, mirror-symmetric; the lower right one is a broken stump. */
+export const BOSS_PILLAR = 40;
+const PILLAR_DX = 88, PILLAR_ROWS = [176, 272]; // centre offset from the axis; centre rows (below the dais, above the label band)
+export const BOSS_PILLARS: readonly { x: number; y: number; broken: boolean }[] = PILLAR_ROWS.flatMap((cy, row) =>
+  [-1, 1].map((side) => ({ x: BOSS_SIZE / 2 + side * PILLAR_DX - BOSS_PILLAR / 2, y: cy - BOSS_PILLAR / 2, broken: row === 1 && side === 1 })),
+);
 /** Where the boss stands: bottom-centre anchor on the dais's top platform, a few px above its front edge. */
 export const BOSS_CONTACT = { x: BOSS_SIZE / 2, y: BOSS_PLATFORM.y + BOSS_PLATFORM.h - 6 } as const;
 
@@ -145,6 +151,8 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE): Part[] {
   parts.push({ name: 'boss_path_01', x: (size - BOSS_PATH_W) / 2, y: BOSS_WALL_TOP, w: BOSS_PATH_W, h: sideLen, layer: 'overlay' });
   // the dais (boss kit 3), flush against the back wall under the sun disk, over the path's top end
   parts.push({ name: 'boss_dais_01', x: BOSS_DAIS.x, y: BOSS_DAIS.y, w: BOSS_DAIS.w, h: BOSS_DAIS.h, layer: 'overlay' });
+  // four pillars flanking the path (boss kit 4), the lower right one a broken stump
+  for (const p of BOSS_PILLARS) parts.push({ name: p.broken ? 'boss_pillar_broken_01' : 'boss_pillar_01', x: p.x, y: p.y, w: BOSS_PILLAR, h: BOSS_PILLAR, layer: 'overlay' });
   parts.push({ name: 'boss_wall_top_01', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
   for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {
     parts.push({ name: 'wall_left_01', x: 0, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });
