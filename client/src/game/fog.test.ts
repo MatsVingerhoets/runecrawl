@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blendFogField, FOG, fogCells, fogField, veilAlpha, veilPieces, veilRects } from './fog';
+import { blendFogField, contentAlpha, FOG, fogCells, fogField, veilAlpha, veilPieces, veilRects } from './fog';
 import { domeMean, noiseTables, sample, T } from './fogNoise';
 import { mazeLayout } from './mazeLayout';
 import { CELL, CORRIDOR_H, CORRIDOR_V, GAP, PITCH, type Rect } from './roomKit';
@@ -49,6 +49,10 @@ describe('fog of war: "next to you" means joined by a corridor', () => {
     const v = fogCells(walled, 'C');
     expect(v.find((c) => c.x === 3 && c.y === 4)!.visibility).toBe('revealed'); // south of C, no corridor C–H
     expect(v.find((c) => c.x === 4 && c.y === 3)!.visibility).toBe('adjacent'); // D, corridor C–D
+  });
+  it('shows content sprites only in rooms in view: current, next to you (corridor), discovered', () => {
+    expect(['visible', 'adjacent', 'discovered'].map((v) => contentAlpha(v as never))).toEqual([1, 1, 1]);
+    expect(contentAlpha('revealed')).toBe(0);
   });
   it('darkening / lightening a veil is slower than lifting it', () => {
     expect(FOG.veilChangeMs).toBeGreaterThan(FOG.adjacentToVisibleMs);

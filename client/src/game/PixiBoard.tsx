@@ -6,7 +6,7 @@ import { CELL, CONTENT_ART, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } fr
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import { enemyFor, enemySprite } from './enemies';
-import { blendFogField, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
+import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
 const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART];
@@ -74,8 +74,10 @@ interface FogScene {
   /** each room's veil darkness, tweened toward its target; kept across redraws so a change always starts from what is on
    * screen (a redraw mid-tween, or two moves in quick succession, never makes the veil jump) */
   veils: Map<string, VeilTween>;
-  /** this draw's veil graphics and the tween that drives each */
-  veilObjs: { g: Graphics; key: string }[];
+  /** each room's content-sprite visibility (1 shown, 0 gone), tweened the same way as the veil */
+  shows: Map<string, VeilTween>;
+  /** this draw's veil graphics / content-sprite containers and the tween that drives each */
+  veilObjs: { g: Container; key: string; tweens: Map<string, VeilTween> }[];
 }
 interface VeilTween {
   from: number;
@@ -106,8 +108,8 @@ function fogTicker(scene: Scene) {
       f.sinceRender = 0;
       [...f.labs.values()].forEach((l, i) => l.mist?.update(f.clock, mixes[i]!));
     }
-    for (const { g, key } of f.veilObjs) {
-      const v = f.veils.get(key);
+    for (const { g, key, tweens } of f.veilObjs) {
+      const v = tweens.get(key);
       if (v && !g.destroyed) g.alpha = veilNow(v, now);
     }
     f.fades = f.fades.filter((d) => {
@@ -142,7 +144,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false }: 
       const layer = new Container();
       world.addChild(layer);
       app.stage.addChild(world);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), veilObjs: [] } };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] } };
       sceneRef.current = scene;
       app.ticker.add(fogTicker(scene));
       installPanZoom(app, world);
@@ -226,15 +228,16 @@ const darken = (color: number, f: number) => {
  * `cell.content` — sprites on their lane contact points (placement rules) and the label (label rules).
  * Swap a sprite name in the config and nothing else changes.
  */
-function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell): Container {
+function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container()): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
+  c.addChild(sprites); // the content sprites on their own, so fog of war can fade them out of a room that leaves view
   for (const part of cell.content) {
     if (!hasArt(part.name)) continue;
     const sp = sprite(part.name);
     sp.position.set(part.x, part.y);
     sp.tint = darken(0xffffff, dim);
-    c.addChild(sp);
+    sprites.addChild(sp);
   }
   c.hitArea = { contains: (px, py) => px >= FLOOR_LEFT && py >= FLOOR_TOP && px <= FLOOR_RIGHT && py <= FLOOR_BOTTOM };
   // no '?' marker for known-but-unvisited rooms any more: the fog-of-war veil is what says "not entered yet" (owner, 2026-09-29)
@@ -369,7 +372,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         g.alpha = veilNow(scene.fog.veils.get(key)!, now);
         perCell.set(key, g);
         veil.addChild(g);
-        scene.fog.veilObjs.push({ g, key });
+        scene.fog.veilObjs.push({ g, key, tweens: scene.fog.veils });
       }
       g.rect(lab.ox + piece.rect.x, lab.oy + piece.rect.y, piece.rect.w, piece.rect.h).fill({ color: FOG.veilTint });
     }
@@ -384,6 +387,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const o = cellOrigin(lab, x, y);
         const dim = 1; // the veil / mist do the darkening now
         if (visibilityAt.get(`${x},${y}`) === 'hidden') { // under the mist: no silhouette, no sprites…
+          scene.fog.shows.delete(`${lab.id}:${x},${y}`);
           if (!closing(x, y)) continue;
           const c = new Container(); // …except while the mist is still closing over it
           c.addChild(roomCell(o, th, dim, mc));
@@ -397,7 +401,14 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         rooms.addChild(roomCell(o, th, dim, mc));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
-        const cell = roomContent(o, dim, mc);
+        // content sprites fade out when the room leaves view (REVEALED) and back in when it comes into view again
+        const key = `${lab.id}:${x},${y}`, target = contentAlpha(visibilityAt.get(`${x},${y}`)!), was = scene.fog.shows.get(key);
+        if (!was) scene.fog.shows.set(key, { from: target, to: target, start: now, ms: 1 });
+        else if (was.to !== target) scene.fog.shows.set(key, { from: veilNow(was, now), to: target, start: now, ms: FOG.veilChangeMs });
+        const sprites = new Container();
+        sprites.alpha = veilNow(scene.fog.shows.get(key)!, now);
+        scene.fog.veilObjs.push({ g: sprites, key, tweens: scene.fog.shows });
+        const cell = roomContent(o, dim, mc, sprites);
         makeInteractive(cell, r);
         contents.addChild(cell);
       }

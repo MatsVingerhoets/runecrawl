@@ -10,7 +10,7 @@
 |---|---|---|
 | **VISIBLE** | the team's current room | no fog, no veil: room, gates, content, enemies, rewards, labels fully visible |
 | **ADJACENT** | an unvisited room joined to the current room by a corridor — you can see into it (owner, 2026-09-29: a room on the other side of a wall is not adjacent, it is REVEALED) | **no clouds**; a dark semi-opaque **veil** (≈ 55–75 %, configurable) — structure vaguely visible, contents not identifiable: "a room exists here, I cannot inspect it yet" |
-| **REVEALED** | shown to the team (next to a room it visited) but not entered, and not next to the current room — added by the owner, 2026-09-29 | **no clouds**; the same veil, **darker** (`FOG.revealedOpacity` 0.82 vs 0.65): the room exists and its shape shows, but it is clearly further away than the neighbours; labels stay readable |
+| **REVEALED** | shown to the team (next to a room it visited) but not entered, and not next to the current room — added by the owner, 2026-09-29 | **no clouds**; the same veil, **darker** (`FOG.revealedOpacity` 0.82 vs 0.65): the room exists and its shape shows, but it is clearly further away than the neighbours; labels stay readable; **content sprites (enemy, chest, key, stairs) are not shown** — they fade out over `veilChangeMs` as the room leaves view and back in when it comes into view (owner, 2026-09-29) |
 | **DISCOVERED** | visited before, not current, not adjacent | as today: visible (existing rules), no clouds |
 | **HIDDEN** | grid positions the client knows nothing about (never shown to the team, or empty) | thick animated cloud / mist fog; geometry, contents, gate states, enemies, rewards not readable |
 
@@ -177,3 +177,4 @@ region disappears into the clouds · E. transitions hidden → adjacent and adja
   restarted its tween from the previous state's full value (two refreshes per move, quick successive moves) → each room's veil
   tween now lives in the scene across redraws and a change starts from the value on screen; darkening / lightening takes
   `veilChangeMs` (700 ms) instead of 350. Capture `/art/fog-walled.png`.
+- **2026-09-29 (owner):** content sprites disappear from rooms out of view (REVEALED): `contentAlpha()` in `fog.ts`, the sprites of a room sit in their own container whose alpha tweens like the veil (`scene.fog.shows`). Labels stay. Capture `/art/fog-content-gone.png`.
