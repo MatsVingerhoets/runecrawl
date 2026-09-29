@@ -1,6 +1,6 @@
 ---
 title: Fog of war 5: integration on the live board + tuning
-status: todo
+status: doing
 created: 2026-09-29
 updated: 2026-09-29
 ---
