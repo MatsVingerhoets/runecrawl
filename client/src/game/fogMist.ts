@@ -18,7 +18,7 @@ import { Sprite, Texture } from 'pixi.js';
 import { boxBlur, FOG, type FogField } from './fog';
 import { domeMean, noiseTables, sample } from './fogNoise';
 
-const LOBE_CUT = 0.5, BACK_CUT = 0.4; // front / back puff thresholds on the dome noise
+const LOBE_CUT = 0.473, BACK_CUT = 0.4; // front / back puff thresholds on the dome noise; 0.473 (was 0.5): the dark gaps between front puffs cover 24 % of the body instead of 30 % (owner: "a bit less, like 20 %")
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 /** px per table texel: warp (≈ 190 px features), edge (≈ 70 px), front lobes (≈ 150 px), back lobes (≈ 220 px) */
 const WARP_PX = 190 / 32, EDGE_PX = 56 / 32, LOBE_PX = 120 / 64, BACK_PX = 150 / 64;
