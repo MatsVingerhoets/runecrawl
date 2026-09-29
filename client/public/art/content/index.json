@@ -8,6 +8,14 @@
     "note": "Content kit ticket 3 (art/CONTENT-KIT.md): closed chest seen from above — aged-wood lid, two dark-bronze bands, lock plate; authored on the kit palette by scripts/content-chest.mjs (16×12 authored); centred in CONTENT_SLOT of a chest room."
   },
   {
+    "name": "content_chest_open_01",
+    "w": 16,
+    "h": 16,
+    "screenW": 32,
+    "screenH": 32,
+    "note": "Content kit ticket 8 (art/CONTENT-KIT.md): the emptied chest — the approved chest with its lid flipped up behind the box, interior dark and empty; same script (scripts/content-chest.mjs), same palette; 16×16 authored."
+  },
+  {
     "name": "content_entrance_01",
     "w": 20,
     "h": 16,

@@ -234,7 +234,8 @@ describe('contentParts', () => {
     const [ch] = contentParts({ kind: 'chest' }, [...ART, 'content_chest_01']);
     expect(ch).toMatchObject({ name: 'content_chest_01', w: 32, h: 24 });
     expect(ch!.y + ch!.h).toBe(CONTENT_SLOTS.primary.cy);
-    expect(contentParts({ kind: 'chest', chestEmptied: true }, [...ART, 'content_chest_01'])[0]!.name).toBe('chest_open'); // open variant: ticket 8
+    expect(contentParts({ kind: 'chest', chestEmptied: true }, [...ART, 'content_chest_01'])[0]!.name).toBe('chest_open'); // stand-in until the open variant is in the atlas
+    expect(contentParts({ kind: 'chest', chestEmptied: true }, [...ART, 'content_chest_01', 'content_chest_open_01'])[0]).toMatchObject({ name: 'content_chest_open_01', w: 32, h: 32 }); // ticket 8
   });
   it('shows a reward in the right lane, on the reward contact point, beside the subject', () => {
     const parts = contentParts({ kind: 'chest', reward: 'key' }, [...ART, 'content_chest_01', 'content_key_01']);
