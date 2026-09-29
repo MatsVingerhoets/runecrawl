@@ -10,7 +10,7 @@ Owner, 2026-09-29: board moments get animations. First: opening a chest. Sequenc
 Acceptance criteria:
 - [ ] Animation layer + tween helper in the Pixi board; the game state updates at once (the animation never delays or blocks logic)
 - [ ] Chest opening: lid opens, item rises out with particles (palette-bound, nearest-neighbour), then moves to the screen centre and scales up
-- [ ] Centre card: big item icon, title "You have found <item>!" (Tiny5, parchment palette), a button to proceed; several items → one card each or all on one card (agreed with the owner); empty chest → "The chest is empty"
+- [ ] Centre card: big item icon, title "You have found <item>!" (Tiny5, parchment palette), a button to proceed; several items → all on one card (owner; for now a chest holds one item); empty chest → "The chest is empty"
 - [ ] Proceed closes the card; the item simply appears in the hotbar, no second animation
 - [ ] Triggered by the real open-chest response; other teams never see the contents
 - [ ] Verified with shots mid-animation and of the card (desktop + 390 px); owner approves
