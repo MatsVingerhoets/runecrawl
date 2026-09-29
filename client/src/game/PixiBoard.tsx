@@ -4,9 +4,9 @@ import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/s
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
 import { CELL, CONTENT_ART, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } from './roomKit';
 
-import { FOG_DIM, mazeLayout, type MazeCell } from './mazeLayout';
+import { mazeLayout, type MazeCell } from './mazeLayout';
 import { enemyFor, enemySprite } from './enemies';
-import { FOG, fogCells, fogRects } from './fog';
+import { cloudRects, FOG, fogCells, veilRects } from './fog';
 
 const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART];
 
@@ -215,11 +215,12 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const plates = new Container();
   const rooms = new Container();
   const contents = new Container();
-  const fog = new Graphics(); // fog of war (art/FOG-OF-WAR.md): its own layer above rooms + contents, below the UI (frames, tokens, chrome)
+  const veil = new Graphics(); // fog of war (art/FOG-OF-WAR.md): the adjacent-room veil and the cloud fog are their own layers above rooms + contents, below the UI (frames, tokens, chrome)
+  const fog = new Graphics();
   const frames = new Graphics();
   const tokens = new Container();
   const chrome = new Container();
-  layer.addChild(plates, rooms, contents, fog, frames, tokens, chrome);
+  layer.addChild(plates, rooms, contents, veil, fog, frames, tokens, chrome);
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
 
@@ -256,18 +257,21 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const labRooms = view.rooms.filter((r) => r.labyrinth === lab.id && r.kind !== 'boss').map((r) => { const kind = enemyFor(r.task?.title); return kind ? { ...r, enemy: enemySprite(kind) } : r; });
     const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)));
 
-    // --- fog of war: undiscovered cells are not drawn at all and get the fog cover (nothing underneath can read)
-    for (const fr of fogRects(fogCells(maze))) fog.rect(lab.ox + fr.x, lab.oy + fr.y, fr.w, fr.h).fill({ color: FOG.tint, alpha: FOG.opacity });
+    // --- fog of war (v2): visibility per cell relative to the current room; hidden cells are not drawn at all and get
+    // the cloud cover, adjacent cells are drawn and veiled, visible / discovered cells are drawn plain
+    const visibility = fogCells(maze, cur);
+    const visibilityAt = new Map(visibility.map((c) => [`${c.x},${c.y}`, c.visibility]));
+    for (const vr of veilRects(visibility)) veil.rect(lab.ox + vr.x, lab.oy + vr.y, vr.w, vr.h).fill({ color: FOG.veilTint, alpha: FOG.veilOpacity });
+    for (const fr of cloudRects(visibility)) fog.rect(lab.ox + fr.x, lab.oy + fr.y, fr.w, fr.h).fill({ color: FOG.cloudTint, alpha: FOG.cloudOpacity });
 
-    // --- cells: floor + wall bands each, dimmed per fog state
+    // --- cells: floor + wall bands each
     for (const mc of maze.cells) {
       {
         const { x, y } = mc;
         const r = byPos.get(`${lab.id}:${x},${y}`);
         const o = cellOrigin(lab, x, y);
-        const state = mc.state;
-        if (state === 'unknown') continue; // fogged: no silhouette, no sprites
-        const dim = FOG_DIM[state];
+        if (visibilityAt.get(`${x},${y}`) === 'hidden') continue; // under the clouds: no silhouette, no sprites
+        const dim = 1; // the veil / clouds do the darkening now
         rooms.addChild(roomCell(o, th, dim, mc));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
@@ -284,7 +288,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         if (!hasArt(part.name)) continue;
         const p = sprite(part.name);
         p.position.set(o.x + part.x, o.y + part.y);
-        p.tint = darken(0xffffff, FOG_DIM[c.state]);
+        p.tint = darken(0xffffff, 1); // brightness comes from the veil / cloud layers above, not from the corridor
         rooms.addChild(p);
       }
     }

@@ -85,3 +85,10 @@ region disappears into the clouds · E. transitions hidden → adjacent and adja
 - **Ticket 0 (v1 brief, 2026-09-29):** `fog.ts` (`fogCells`, `fogRects`, `FOG` config, tests), a fog layer above rooms +
   contents / below the UI, unknown cells no longer drawn, scenes `fog-a|b|d|e` as a flat opaque cover. Ticket 1 of
   the v2 plan replaces its two-state model with the four states above and adds the veil layer.
+- **Ticket 1 (2026-09-29):** four-state model live — `fogCells(layout, currentRoom)`, `veilRects()`, `cloudRects()`;
+  veil layer + cloud layer (still a flat charcoal cover) above contents / below UI; hidden cells not drawn; rooms and
+  corridors drawn plain, all darkening comes from the two layers. Scenes `fog-a` (centre + four veiled neighbours,
+  known rooms two steps out under the clouds), `fog-c` (corner room, large hidden mass), `fog-d` (corridor from a
+  discovered room into a hidden known room vanishes mid-gap). Open question for the owner: the veiled rooms still
+  show their label and "?" under the veil (faint); if labels must stay readable, they move above the veil.
+

@@ -79,20 +79,29 @@ export const contentSceneView: TeamView = {
 export const contentSceneTeams: TeamToken[] = [];
 
 /**
- * Fog-of-war demo scenes (art/FOG-OF-WAR.md, test scenarios): `/preview?scene=fog-a|b|d|e`.
- * A one discovered room in the middle of the unexplored grid · B a path of discovered rooms · D a discovered room
- * with a known (unvisited) neighbour joined by a corridor, the rest unexplored · E one corner room discovered, a
- * large contiguous unexplored region. (C and F — reveal animation — come with fog-of-war-03.)
+ * Fog-of-war demo scenes (art/FOG-OF-WAR.md v2, test scenarios): `/preview?scene=fog-a|c|d` (B and E — moves and
+ * transitions — come with fog-of-war-04).
+ * A current room with four known neighbours (veiled) and known rooms two steps out (hidden by clouds) ·
+ * C large hidden region: current in a corner, two neighbours veiled ·
+ * D a discovered path whose earlier room has a known neighbour off the path: that corridor runs from a discovered
+ *   room into a hidden room and must vanish into the clouds.
  */
 export function fogSceneView(scene: string): TeamView {
   const lab = { id: 'fog', name: 'Fog of war — scene ' + scene.toUpperCase(), theme: 'toa' as const, grid: { cols: 7, rows: 7 } };
-  const room = (x: number, y: number, visited: boolean, kind: 'start' | 'task' = 'task', name = `Room ${x},${y}`) => ({ id: `fog-${x}-${y}`, labyrinth: 'fog', kind, name, x, y, visited, ...(kind === 'task' ? { task: t(name, 'Bones', 1) } : {}) });
+  const room = (x: number, y: number, visited: boolean, kind: 'start' | 'task' | 'chest' = 'task', name = `Room ${x},${y}`) => ({ id: `fog-${x}-${y}`, labyrinth: 'fog', kind, name, x, y, visited, ...(kind === 'task' ? { task: t(name, 'Bones', 1) } : kind === 'chest' ? { chest: { emptied: false } } : {}) });
   const edge = (a: [number, number], b: [number, number]) => ({ from: `fog-${a[0]}-${a[1]}`, to: `fog-${b[0]}-${b[1]}` });
   const scenes: Record<string, { rooms: ReturnType<typeof room>[]; edges: ReturnType<typeof edge>[]; current: string }> = {
-    a: { rooms: [room(3, 3, true, 'start', 'Entrance')], edges: [], current: 'fog-3-3' },
-    b: { rooms: [room(0, 3, true, 'start', 'Entrance'), room(1, 3, true), room(2, 3, true), room(2, 2, true), room(3, 2, true)], edges: [edge([0, 3], [1, 3]), edge([1, 3], [2, 3]), edge([2, 3], [2, 2]), edge([2, 2], [3, 2])], current: 'fog-3-2' },
-    d: { rooms: [room(3, 3, true, 'start', 'Entrance'), room(4, 3, false)], edges: [edge([3, 3], [4, 3])], current: 'fog-3-3' },
-    e: { rooms: [room(0, 0, true, 'start', 'Entrance')], edges: [], current: 'fog-0-0' },
+    a: {
+      rooms: [room(3, 3, true, 'start', 'Entrance'), room(3, 2, false, 'task', 'Skeletons: 5 Bones'), room(4, 3, false, 'chest', 'Chest'), room(3, 4, false), room(2, 3, false), room(3, 1, false), room(5, 3, false)],
+      edges: [edge([3, 3], [3, 2]), edge([3, 3], [4, 3]), edge([3, 3], [3, 4]), edge([3, 3], [2, 3])],
+      current: 'fog-3-3',
+    },
+    c: { rooms: [room(0, 0, true, 'start', 'Entrance'), room(1, 0, false), room(0, 1, false)], edges: [edge([0, 0], [1, 0]), edge([0, 0], [0, 1])], current: 'fog-0-0' },
+    d: {
+      rooms: [room(0, 3, true, 'start', 'Entrance'), room(1, 3, true), room(2, 3, true), room(3, 3, false, 'task', 'Skeletons: 5 Bones'), room(1, 2, false, 'chest', 'Chest')],
+      edges: [edge([0, 3], [1, 3]), edge([1, 3], [2, 3]), edge([2, 3], [3, 3]), edge([1, 3], [1, 2])],
+      current: 'fog-2-3',
+    },
   };
   const sc = scenes[scene] ?? scenes.a!;
   return {
@@ -102,4 +111,3 @@ export function fogSceneView(scene: string): TeamView {
     state: { currentRoom: sc.current, currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] },
   };
 }
-
