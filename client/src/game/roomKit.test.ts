@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELL, CLEAR_RECT, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, roomParts, slotBounds, slotRect, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -254,6 +254,25 @@ describe('contentParts', () => {
     expect(e!.y + e!.h).toBe(CONTENT_SLOTS.enemy.cy);
     expect(contentParts({ kind: 'task', enemy: 'enemy_rat_01' }, ['enemy_skeleton_01'])).toEqual([]); // no art yet → nothing
     expect(contentParts({ kind: 'chest', enemy: 'enemy_skeleton_01' }, ['enemy_skeleton_01', 'chest_closed']).map((p) => p.name)).toEqual(['chest_closed']); // enemies only in task rooms
+  });
+});
+
+describe('resolveContent / configParts (ticket 10: data-driven room content)', () => {
+  const ART = ['content_entrance_01', 'content_chest_01', 'chest_open', 'content_key_01', 'enemy_skeleton_01'];
+  it('turns kind + state + available art into a config the renderer can draw from', () => {
+    expect(resolveContent({ kind: 'start' }, ART, 'Entrance')).toEqual({ type: 'entrance', sprite: 'content_entrance_01', enemy: undefined, reward: undefined, label: 'Entrance', marker: undefined });
+    expect(resolveContent({ kind: 'chest', chestEmptied: true, reward: 'key' }, ART, 'Chest', 'unknown')).toMatchObject({ type: 'chest', sprite: 'chest_open', reward: 'content_key_01', label: 'Chest', marker: 'unknown' });
+    expect(resolveContent({ kind: 'task', enemy: 'enemy_skeleton_01' }, ART, 'Skeletons')).toMatchObject({ type: 'task', enemy: 'enemy_skeleton_01', sprite: undefined });
+    expect(resolveContent({ kind: 'task', enemy: 'enemy_rat_01' }, ART, 'Giant rats')).toMatchObject({ type: 'task', enemy: undefined }); // no art → no sprite, the label still shows
+    expect(resolveContent({ kind: 'boss' }, ART, 'Boss')).toMatchObject({ type: 'boss', sprite: undefined });
+    expect(resolveContent({ kind: 'task' }, [], '')).toMatchObject({ type: 'empty' });
+  });
+  it('swapping a sprite name changes only that part; unknown names draw nothing', () => {
+    const a = configParts({ type: 'chest', sprite: 'content_chest_01', label: 'Chest' });
+    const b = configParts({ type: 'chest', sprite: 'chest_closed', label: 'Chest' });
+    expect(a[0]!.name).toBe('content_chest_01'); expect(b[0]!.name).toBe('chest_closed');
+    expect(a[0]!.y + a[0]!.h).toBe(b[0]!.y + b[0]!.h); // both stand on the same contact point
+    expect(configParts({ type: 'chest', sprite: 'not_in_registry', label: '' })).toEqual([]);
   });
 });
 

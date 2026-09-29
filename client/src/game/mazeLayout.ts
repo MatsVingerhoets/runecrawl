@@ -10,12 +10,14 @@
  * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
-import { contentParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, type Part, type RewardKind, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
+import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
   x: number;
   y: number;
+  /** the room's label (task title, "Chest", "Entrance"…) */
+  name?: string;
   kind?: RoomKindLike;
   chest?: { emptied: boolean };
   /** a reward to show in the room's right lane */
@@ -42,7 +44,9 @@ export interface MazeCell extends RoomSpec {
   key: string;
   level: WearLevel;
   overlays: Part[];
-  /** Special-room content layer (start stairs, chest…), drawn above the wear, below the label. */
+  /** What the room shows (content-kit 10): sprites per lane, label, marker — data, no Pixi. Empty label + no sprites for unknown positions. */
+  config: RoomContentConfig;
+  /** The content-layer sprite parts of `config` (each on its slot's contact point), drawn above the wear, below the label. */
   content: Part[];
 }
 
@@ -98,13 +102,17 @@ export function mazeLayout(
       const state = stateOf(r);
       const key = r?.id ?? `${labId}:${x},${y}`;
       const open = (dx: number, dy: number) => state !== 'unknown' && connected(r, byPos.get(`${x + dx},${y + dy}`));
+      const config: RoomContentConfig = r && state !== 'unknown'
+        ? resolveContent({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, reward: r.reward, enemy: r.enemy }, available, r.name ?? '', state === 'known' ? 'unknown' : undefined)
+        : { type: 'empty', label: '' };
       cells.push({
         x, y, id: r?.id, state, key,
         north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0),
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
         overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames),
-        content: r && state !== 'unknown' ? contentParts({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, reward: r.reward, enemy: r.enemy }, available) : [],
+        config,
+        content: configParts(config),
       });
       if (!r) continue;
       for (const [dx, dy, dir] of [[1, 0, 'h'], [0, 1, 'v']] as const) {

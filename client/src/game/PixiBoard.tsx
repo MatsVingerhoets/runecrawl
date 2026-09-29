@@ -150,6 +150,37 @@ const darken = (color: number, f: number) => {
  * (floor, walls, corners, doors) and its wear overlays (`overlayParts()`) as sprites over a flat
  * placeholder band; a part whose art does not exist yet is skipped so the placeholder shows through.
  */
+/**
+ * The room-content layer (content-kit ticket 10): independent of the room shell, drawn from `cell.config` /
+ * `cell.content` — sprites on their lane contact points (placement rules), the '?' marker, the label (label rules).
+ * Swap a sprite name in the config and nothing else changes.
+ */
+function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell): Container {
+  const c = new Container();
+  c.position.set(o.x, o.y);
+  for (const part of cell.content) {
+    if (!hasArt(part.name)) continue;
+    const sp = sprite(part.name);
+    sp.position.set(part.x, part.y);
+    sp.tint = darken(0xffffff, dim);
+    c.addChild(sp);
+  }
+  c.hitArea = { contains: (px, py) => px >= FLOOR_LEFT && py >= FLOOR_TOP && px <= FLOOR_RIGHT && py <= FLOOR_BOTTOM };
+  if (cell.config.marker === 'unknown') {
+    const q = text('?', FONT.title, { size: FONT_SIZE * 2 });
+    q.anchor.set(0.5, 1);
+    q.position.set(CW / 2, FEET_Y);
+    c.addChild(q);
+  }
+  if (cell.config.label) {
+    const label = text(cell.config.label, FONT.label, { wrap: CW - 40 });
+    label.anchor.set(0.5, 1);
+    label.position.set(CW / 2, LABEL_Y);
+    c.addChild(label);
+  }
+  return c;
+}
+
 function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, cell: MazeCell): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
@@ -234,27 +265,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         rooms.addChild(roomCell(o, th, dim, mc));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
-        const cell = new Container();
-        cell.position.set(o.x, o.y);
-        for (const part of mc.content) {
-          if (!hasArt(part.name)) continue;
-          const sp = sprite(part.name);
-          sp.position.set(part.x, part.y);
-          sp.tint = darken(0xffffff, dim);
-          cell.addChild(sp);
-        }
-        cell.hitArea = { contains: (px, py) => px >= FLOOR_LEFT && py >= FLOOR_TOP && px <= FLOOR_RIGHT && py <= FLOOR_BOTTOM };
-        if (state === 'known') {
-          const q = text('?', FONT.title, { size: FONT_SIZE * 2 });
-          q.anchor.set(0.5, 1);
-          q.position.set(CW / 2, FEET_Y);
-          cell.addChild(q);
-        }
-        // label band (the per-task art comes with cell-task-illustrations)
-        const label = text(r.name, FONT.label, { wrap: CW - 40 });
-        label.anchor.set(0.5, 1);
-        label.position.set(CW / 2, LABEL_Y);
-        cell.addChild(label);
+        const cell = roomContent(o, dim, mc);
         makeInteractive(cell, r);
         contents.addChild(cell);
       }
@@ -287,10 +298,16 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           const edge = neighbour ? edgeBetween(r.id, neighbour.id) : undefined;
           if (!edge) continue;
           if (edge.door) {
-            const l = text(edge.door.open ? 'open' : `${edge.door.key.replace('key:', '')} key`, edge.door.open ? FONT.dim : FONT.label); // a locked door's key is a label (content-kit 9); the sprite marker comes with content-kit-10
+            const l = text(edge.door.open ? 'open' : `${edge.door.key.replace('key:', '')} key`, edge.door.open ? FONT.dim : FONT.label); // a locked door's key is a label (content-kit 9)
             l.anchor.set(0.5, 0.5);
             l.position.set(mx, my);
             contents.addChild(l);
+            if (!edge.door.open && hasArt('content_key_01')) { // the key sprite marks the locked door (content-kit 5 / 10)
+              const k = sprite('content_key_01');
+              k.anchor.set(0.5, 1);
+              k.position.set(mx, my - FONT_SIZE / 2 - 2);
+              contents.addChild(k);
+            }
           }
           if (edge.oneWay) {
             const ar = new Graphics();

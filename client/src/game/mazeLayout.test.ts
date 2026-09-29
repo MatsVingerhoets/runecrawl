@@ -4,16 +4,16 @@ import { FLOORS, WEAR } from './roomKit';
 
 // a 3×2 corner of a maze: A–B joined east-west, A–C joined north-south, D known but unlinked, E unknown (not in the view)
 const rooms = [
-  { id: 'A', x: 0, y: 0, kind: 'start' as const },
-  { id: 'B', x: 1, y: 0, kind: 'chest' as const, chest: { emptied: true } },
-  { id: 'C', x: 0, y: 1 },
-  { id: 'D', x: 1, y: 1 },
+  { id: 'A', x: 0, y: 0, name: 'Entrance', kind: 'start' as const },
+  { id: 'B', x: 1, y: 0, name: 'Chest', kind: 'chest' as const, chest: { emptied: true } },
+  { id: 'C', x: 0, y: 1, name: 'Skeletons: 5 Bones', enemy: 'enemy_skeleton_01' },
+  { id: 'D', x: 1, y: 1, name: 'Zombies: 10 Fishing bait', enemy: 'enemy_zombie_01' },
 ];
 const edges = [
   { from: 'A', to: 'B' },
   { from: 'C', to: 'A' }, // direction does not matter for the layout
 ];
-const AVAILABLE = [...FLOORS, ...WEAR.map((d) => d.name), 'stairs', 'chest_closed', 'chest_open'];
+const AVAILABLE = [...FLOORS, ...WEAR.map((d) => d.name), 'stairs', 'chest_closed', 'chest_open', 'enemy_skeleton_01'];
 const visited = (id: string) => id === 'A' || id === 'B';
 
 describe('mazeLayout', () => {
@@ -30,15 +30,19 @@ describe('mazeLayout', () => {
     for (const c of layout.cells) expect(['clean', 'worn', 'weathered']).toContain(c.level);
   });
 
-  it('shows special rooms through the content slot', () => {
+  it('resolves each room\'s content config (type, sprites per lane, label, marker) and its sprite parts', () => {
+    expect(cell(0, 0).config).toEqual({ type: 'entrance', sprite: 'stairs', enemy: undefined, reward: undefined, label: 'Entrance', marker: undefined });
     expect(cell(0, 0).content.map((p) => p.name)).toEqual(['stairs']);
-    expect(cell(1, 0).content.map((p) => p.name)).toEqual(['chest_open']);
-    expect(cell(0, 1).content).toEqual([]); // a task room: encounter art comes later
+    expect(cell(1, 0).config).toMatchObject({ type: 'chest', sprite: 'chest_open', label: 'Chest' });
+    expect(cell(0, 1).config).toMatchObject({ type: 'task', enemy: 'enemy_skeleton_01', label: 'Skeletons: 5 Bones', marker: 'unknown' }); // known, not visited
+    expect(cell(0, 1).content.map((p) => p.name)).toEqual(['enemy_skeleton_01']);
+    expect(cell(1, 1).config).toMatchObject({ type: 'task', enemy: undefined, label: 'Zombies: 10 Fishing bait' }); // no zombie art yet → label only
+    expect(cell(1, 1).content).toEqual([]);
     for (const c of layout.cells) for (const p of c.content) expect(p.layer).toBe('content');
   });
 
   it('keeps unknown positions as closed silhouettes without wear or content', () => {
-    expect(cell(2, 0)).toMatchObject({ id: undefined, state: 'unknown', north: false, east: false, south: false, west: false, overlays: [], content: [] });
+    expect(cell(2, 0)).toMatchObject({ id: undefined, state: 'unknown', north: false, east: false, south: false, west: false, overlays: [], content: [], config: { type: 'empty', label: '' } });
     expect(cell(2, 0).key).toBe('toa:2,0');
     expect(FOG_DIM.unknown).toBeLessThan(FOG_DIM.known);
   });

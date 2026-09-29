@@ -1,6 +1,6 @@
 ---
 title: Content kit 9: room text / label UI styling
-status: doing
+status: done
 created: 2026-09-28
 updated: 2026-09-29
 ---
@@ -11,4 +11,4 @@ Acceptance criteria:
 - [x] Label styling documented and applied in `PixiBoard.tsx` / `art.ts` (colour, outline, size, wrap width, spacing to the content slot) — spec §9; `LABEL_STYLES` in art.ts, default parchment `#e8d9b0` on `#2c1f10`
 - [x] Labels readable over all floor variants and wear levels at 1× (checked on `/preview`; `/art/labels-compare.png`)
 - [x] Multi-line labels wrap consistently and never overlap the content or the walls — wrap 120 px, 2 lines, band y 100–144 below the enemy contact point (96)
-- [ ] Labels complement the palette without overpowering the sprite; approved by the owner (candidates: `/preview?label=parchment|gold|white|osrs`)
+- [x] Labels complement the palette without overpowering the sprite; approved by the owner 2026-09-29 ("parchment"; candidates stay switchable with `?label=` in dev)

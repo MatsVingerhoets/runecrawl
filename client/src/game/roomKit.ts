@@ -365,15 +365,45 @@ const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'key', 
 };
 export type RewardKind = 'key';
 
-/** The content-layer parts of a room by kind: the entrance, a closed / opened chest, a task room's enemy, an optional reward. Sprites stand on their slot's contact point. */
-export function contentParts(content: RoomContent, available: readonly string[]): Part[] {
-  const parts: Part[] = [];
+/**
+ * Room-content configuration (content-kit ticket 10): what a room shows, resolved from its kind + state + the
+ * art that exists, before any Pixi object is made. `{ type: 'chest', sprite: 'content_chest_01', label: 'Chest' }`.
+ */
+export interface RoomContentConfig {
+  type: 'entrance' | 'chest' | 'task' | 'boss' | 'empty';
+  /** the primary sprite in the centre lane (entrance, chest) */
+  sprite?: string;
+  /** a task room's enemy in the centre lane */
+  enemy?: string;
+  /** a reward in the right lane */
+  reward?: string;
+  /** the label text (UI layer, content-kit 9) */
+  label: string;
+  /** interaction marker: 'unknown' = known but not visited yet */
+  marker?: 'unknown';
+}
+
+/** Resolve a room's content config: first available sprite per role, enemies only in task rooms. */
+export function resolveContent(content: RoomContent, available: readonly string[], label = '', marker?: 'unknown'): RoomContentConfig {
   const role = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? (content.chestEmptied ? 'chestOpen' : 'chestClosed') : undefined;
-  const name = role && CONTENT_BY_ROLE[role].find((n) => available.includes(n));
-  if (name) { const { w, h } = CONTENT[name]!; parts.push({ name, ...slotRect(CONTENT_SLOTS.primary, w, h), layer: 'content' }); }
-  const enemySize = content.kind === 'task' && content.enemy && available.includes(content.enemy) ? CONTENT[content.enemy] : undefined;
-  if (content.enemy && enemySize) parts.push({ name: content.enemy, ...slotRect(CONTENT_SLOTS.enemy, enemySize.w, enemySize.h), layer: 'content' });
-  const reward = content.reward && CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n));
-  if (reward) { const { w, h } = CONTENT[reward]!; parts.push({ name: reward, ...slotRect(CONTENT_SLOTS.reward, w, h), layer: 'content' }); }
+  const sprite = role ? CONTENT_BY_ROLE[role].find((n) => available.includes(n)) : undefined;
+  const enemy = content.kind === 'task' && content.enemy && available.includes(content.enemy) && CONTENT[content.enemy] ? content.enemy : undefined;
+  const reward = content.reward ? CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n)) : undefined;
+  const type: RoomContentConfig['type'] = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? 'chest' : content.kind === 'boss' ? 'boss' : enemy || label ? 'task' : 'empty';
+  return { type, sprite, enemy, reward, label, marker };
+}
+
+/** The sprite parts of a content config, each standing on its slot's contact point (placement rules, ticket 4). */
+export function configParts(config: RoomContentConfig): Part[] {
+  const parts: Part[] = [];
+  const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content' }); };
+  put(config.sprite, CONTENT_SLOTS.primary);
+  put(config.enemy, CONTENT_SLOTS.enemy);
+  put(config.reward, CONTENT_SLOTS.reward);
   return parts;
+}
+
+/** The content-layer parts of a room by kind (entrance, closed / opened chest, a task room's enemy, an optional reward). */
+export function contentParts(content: RoomContent, available: readonly string[]): Part[] {
+  return configParts(resolveContent(content, available));
 }
