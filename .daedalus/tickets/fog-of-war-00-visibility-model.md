@@ -1,6 +1,6 @@
 ---
 title: Fog of war 0: visibility model + fog layer scaffold
-status: doing
+status: done
 created: 2026-09-29
 updated: 2026-09-29
 ---
@@ -12,4 +12,4 @@ Acceptance criteria:
 - [x] Fog layer (`fog` Graphics) sits above rooms + contents and below frames / tokens / chrome; room sprites untouched
 - [x] Undiscovered cells fully covered (silhouette rendering of unknown rooms removed — nothing is drawn under the fog); discovered and known cells uncovered
 - [x] `FOG` config object in `client/src/game/fog.ts` is the only place fog parameters live (opacity, tint, speed, drift, layers, revealMs)
-- [ ] Demo scenes A, B, D, E exist under `/preview?scene=fog-a` … (`fogSceneView()`); captures `/art/fog-scene-{a,b,d,e}.png`; reviewed by the owner
+- [x] Demo scenes A, B, D, E exist under `/preview?scene=fog-a` … (`fogSceneView()`); captures `/art/fog-scene-{a,b,d,e}.png` — superseded the same day by the v2 brief (four states relative to the current room, veil + clouds): fog-of-war-01 rebuilds the model and scenes on this scaffold
