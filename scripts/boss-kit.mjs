@@ -1,0 +1,107 @@
+// Boss kit part 1 (art/BOSS-ROOM.md, owner 2026-09-29): the boss room's imposing back wall, authored on the room kit's
+// own wall tones so it belongs to the same tileset. Twice the height of a room's top band (24 authored = 48 on screen):
+// heavy cornice · two carved glyph registers that face the centre (mirrored, as on ceremonial walls) · two engaged
+// pilasters with lotus capitals · a winged sun disk over the centre (faded-red accent, the kit's accent row) · a double
+// course of staggered blocks · the 2-px base line. Mirror-symmetric about the vertical centre line.
+// Plus the 24-authored-tall top corners that frame it. ×2 on screen.
+// Usage: node scripts/boss-kit.mjs  → art/gen/boss_wall_top_01.png, boss_corner_tl_01.png, boss_corner_tr_01.png
+import fs from 'node:fs';
+import { PNG } from 'pngjs';
+
+const K = { // the kit's wall tones (wall_top_01 / corner_tl_01), nothing else — plus the accent row, in tiny amounts
+  light: '#896a3e', block: '#745c3a', warm: '#6a512e', carve: '#5f4828', deep: '#543e23', shade: '#443118',
+  shadow: '#352615', joint: '#2b1f10', line: '#2c1f10', red: '#a53f2a', teal: '#5b7d8a',
+};
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const canvas = (W, H) => {
+  const png = new PNG({ width: W, height: H });
+  const put = (x, y, h) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; const [r, g, b] = rgb(h); png.data[o] = r; png.data[o + 1] = g; png.data[o + 2] = b; png.data[o + 3] = 255; };
+  const rect = (x0, y0, w, h, c) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) put(x, y, c); };
+  return { png, put, rect };
+};
+const rnd = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+
+// glyphs, 5 rows tall, drawn facing right (toward the centre on the left half; the right half is the mirror image)
+const GLYPHS = [
+  ['.#.', '#.#', '.#.', '###', '.#.'], // ankh
+  ['.#', '##', '.#', '.#', '.#'], // reed
+  ['.##.', '##.#', '.##.', '.#..', '#.#.'], // bird
+  ['.##..', '#..#.', '.##.#', '..#..', '.#...'], // eye
+  ['###', '.#.', '###', '.#.', '###'], // djed
+  ['.#.', '##.', '.##', '.#.', '##.'], // seated figure
+  ['....', '#.#.', '.#.#', '....', '#.#.'], // water
+];
+
+function backWall() {
+  const W = 168, H = 24, AXIS = W / 2; // mirror axis between x 83 and 84
+  const { png, put } = canvas(W, H);
+  const half = []; // draw the left half, then mirror it
+  const set = (x, y, c) => { if (x >= 0 && x < AXIS) half.push([x, y, c]); };
+  const fill = (x0, y0, w, h, c) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) set(x, y, c); };
+
+  // cornice: a heavier moulding than a room's single lit row
+  fill(0, 0, AXIS, 1, K.light); fill(0, 1, AXIS, 1, K.block); fill(0, 2, AXIS, 1, K.line);
+  // the frieze panel with two registers, divider line, dark band + joint below (as in wall_top_01)
+  fill(0, 3, AXIS, 12, K.light);
+  fill(0, 9, AXIS, 1, K.carve);
+  fill(0, 15, AXIS, 1, K.deep); fill(0, 16, AXIS, 1, K.joint);
+  // glyph registers (rows 4–8 and 10–14), between the outer edge and the left pilaster
+  const r = rnd(29);
+  for (const top of [4, 10]) {
+    for (let x = 2; x < 44; ) {
+      const g = GLYPHS[Math.floor(r() * GLYPHS.length)];
+      if (x + g[0].length > 44) break;
+      g.forEach((row, dy) => [...row].forEach((ch, dx) => { if (ch === '#') set(x + dx, top + dy, (dx + dy) % 3 ? K.deep : K.carve); }));
+      x += g[0].length + 2 + (r() < 0.25 ? 2 : 0);
+    }
+  }
+  // engaged pilaster with a lotus capital (x 46–53), carved flute down the middle
+  const P = 46;
+  fill(P, 3, 8, 13, K.block); fill(P, 3, 1, 13, K.line); fill(P + 7, 3, 1, 13, K.line);
+  fill(P + 1, 5, 1, 11, K.light); fill(P + 4, 6, 1, 9, K.deep);
+  fill(P - 1, 3, 10, 1, K.warm); fill(P - 1, 4, 10, 1, K.carve); // capital, one pixel wider each side
+  fill(P, 15, 8, 1, K.shade);
+  // the centre panel between the pilasters: a winged sun disk (rows 5–13). The wings are ENGRAVED like the glyphs —
+  // lines and feather ticks with the light panel showing between them (a filled wing reads as a dark smudge) — the
+  // upper edge longest, rising to the tip; the disk is round, the only accent colour on the wall
+  for (let x = 60; x < 79; x++) set(x, 7, K.carve); // upper edge of the wing
+  set(59, 6, K.carve); set(58, 6, K.carve); // the tip curls up
+  for (let x = 61; x < 79; x += 2) set(x, 8, K.deep); // first row of feathers
+  for (let x = 62; x < 79; x++) set(x, 9, K.deep); // the wing's middle line
+  for (let x = 64; x < 79; x += 3) { set(x, 10, K.deep); set(x, 11, K.carve); } // long flight feathers
+  for (let x = 67; x < 79; x++) set(x, 12, K.carve); // lower edge, shortest
+  // disk (8 wide on the axis, round): rows 7–12, the corners cut; a carved rim, one worn pixel
+  fill(82, 6, 2, 1, K.carve); set(80, 7, K.carve); set(81, 7, K.carve); fill(79, 8, 1, 3, K.carve); set(80, 11, K.carve); set(81, 11, K.carve); fill(82, 12, 2, 1, K.carve);
+  fill(82, 7, 2, 1, K.red); fill(80, 8, 4, 3, K.red); fill(82, 11, 2, 1, K.red); set(81, 8, K.warm);
+  set(78, 6, K.deep); set(78, 12, K.deep); // two uraei (cobras) coming off the disk
+  // double course of blocks, staggered, a block centred on the axis in the upper course and a joint on it in the lower
+  for (const [y0, off] of [[17, 8], [20, 0]]) {
+    fill(0, y0, AXIS, 1, K.light); fill(0, y0 + 1, AXIS, 2, K.block);
+    for (let x = 0; x < AXIS; x++) {
+      const d = AXIS - 1 - x; // distance from the axis
+      if ((d + off) % 16 === 0) { set(x, y0, K.joint); set(x - 1, y0, K.joint); set(x, y0 + 1, K.joint); set(x, y0 + 2, K.joint); set(x - 1, y0 + 2, K.shadow); }
+      if ((d + off) % 16 === 5) set(x, y0 + 2, K.shade); // a worn block edge now and then, as on the room band
+    }
+  }
+  fill(0, 23, AXIS, 1, K.line); // the solid base line where wall meets floor
+  for (const [x, y, c] of half) { put(x, y, c); put(W - 1 - x, y, c); }
+  return png;
+}
+
+/** 8 × 24 corner that frames the tall wall: the cornice rows, a block column with joints, the base line. */
+function corner(left) {
+  const { png, rect, put } = canvas(8, 24);
+  rect(0, 0, 8, 1, K.light); rect(0, 1, 8, 1, K.block); rect(0, 2, 8, 1, K.line);
+  rect(0, 3, 8, 20, K.block);
+  const outer = left ? 0 : 7, lit = left ? 6 : 1;
+  rect(outer, 0, 1, 24, K.line); rect(lit, 3, 1, 20, K.light);
+  for (const y of [9, 16]) { rect(0, y, 8, 1, K.joint); put(lit, y + 1, K.shade); }
+  rect(0, 23, 8, 1, K.line);
+  return png;
+}
+
+fs.mkdirSync('art/gen', { recursive: true });
+fs.writeFileSync('art/gen/boss_wall_top_01.png', PNG.sync.write(backWall()));
+fs.writeFileSync('art/gen/boss_corner_tl_01.png', PNG.sync.write(corner(true)));
+fs.writeFileSync('art/gen/boss_corner_tr_01.png', PNG.sync.write(corner(false)));
+console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24)');

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
-import { BOSS_SIZE, bossRoomParts, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -493,7 +493,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       name.anchor.set(0.5, 1);
       name.position.set(a.w / 2, a.h - WALL - 8);
       alc.addChild(name);
-      alc.hitArea = { contains: (px, py) => px >= WALL && py >= WALL_TOP && px <= a.w - WALL && py <= a.h - WALL };
+      alc.hitArea = { contains: (px, py) => px >= WALL && py >= BOSS_WALL_TOP && px <= a.w - WALL && py <= a.h - WALL };
       makeInteractive(alc, bossRoom_);
     }
     contents.addChild(alc);
@@ -531,9 +531,10 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const color = isCurrent ? 0xffb000 : move?.blocked === 'locked' ? 0xc0392b : 0x5a4632;
     // around the floor of the room (every room is a kit room now: cells and the boss room)
     const fx = a.x + WALL + 2;
-    const fy = a.y + WALL_TOP + 2;
+    const top = r.kind === 'boss' ? BOSS_WALL_TOP : WALL_TOP; // the boss room's back wall is twice as tall
+    const fy = a.y + top + 2;
     const fw = a.w - 2 * WALL - 4;
-    const fh = a.h - WALL_TOP - WALL - 4;
+    const fh = a.h - top - WALL - 4;
     frames.roundRect(fx, fy, fw, fh, 4).stroke({ width: isCurrent ? 4 : 3, color });
   }
 

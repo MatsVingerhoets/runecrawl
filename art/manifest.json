@@ -263,6 +263,33 @@
       "$comment": "Gate kit ticket 2 (art/ROOM-KIT.md, Gates): the right portcullis raised into its lintel for an unlocked doorway (edge.door.open); authored by scripts/gate-kit.mjs."
     },
     {
+      "name": "boss_wall_top_01",
+      "file": "boss_wall_top_01.png",
+      "w": 336,
+      "h": 48,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit part 1 (art/BOSS-ROOM.md): the boss room's back wall, twice a room's top band — cornice, mirrored glyph registers, pilasters, winged sun disk, double block course; authored by scripts/boss-kit.mjs from the kit's wall tones."
+    },
+    {
+      "name": "boss_corner_tl_01",
+      "file": "boss_corner_tl_01.png",
+      "w": 16,
+      "h": 48,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit part 1: tall top-left corner framing boss_wall_top_01; scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_corner_tr_01",
+      "file": "boss_corner_tr_01.png",
+      "w": 16,
+      "h": 48,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit part 1: tall top-right corner framing boss_wall_top_01; scripts/boss-kit.mjs."
+    },
+    {
       "name": "corridor_horizontal_01",
       "file": "corridor_horizontal_01.png",
       "w": 48,

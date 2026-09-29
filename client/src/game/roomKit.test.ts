@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_SIZE, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -353,12 +353,13 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   it('lines up with the grid: two cells plus the gap between them', () => {
     expect(BOSS_SIZE).toBe(2 * CELL + GAP);
   });
-  it('is built only from existing kit parts, with no doors', () => {
+  it('is built from the kit parts plus the boss back wall and its tall corners, with no doors', () => {
     const names = new Set(parts.map((p) => p.name));
-    expect([...names].sort()).toEqual(['corner_bl_01', 'corner_br_01', 'corner_tl_01', 'corner_tr_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01', 'wall_top_01']);
+    expect([...names].sort()).toEqual(['boss_corner_tl_01', 'boss_corner_tr_01', 'boss_wall_top_01', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
+    expect(parts.find((p) => p.name === 'boss_wall_top_01')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: BOSS_WALL_TOP });
   });
   it('covers each wall run exactly once, every piece continuing its part from the right source offset (no seams)', () => {
-    for (const name of ['wall_top_01', 'wall_bottom_01']) {
+    for (const name of ['wall_bottom_01']) {
       const run = parts.filter((p) => p.name === name).sort((a, b) => a.x - b.x);
       expect(run[0]!.x).toBe(WALL);
       for (let i = 1; i < run.length; i++) expect(run[i]!.x).toBe(run[i - 1]!.x + run[i - 1]!.w);
@@ -366,13 +367,13 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
       for (const p of run) expect(p.ox).toBe((p.x - WALL) % 128);
     }
     const left = parts.filter((p) => p.name === 'wall_left_01');
-    expect(left.reduce((n, p) => n + p.h, 0)).toBe(BOSS_SIZE - WALL_TOP - WALL);
-    for (const p of left) expect(p.oy).toBe((p.y - WALL_TOP) % FLOOR_RECT.h);
+    expect(left.reduce((n, p) => n + p.h, 0)).toBe(BOSS_SIZE - BOSS_WALL_TOP - WALL);
+    for (const p of left) expect(p.oy).toBe((p.y - BOSS_WALL_TOP) % FLOOR_RECT.h);
   });
   it('tiles the floor over the whole inside without gaps or overlaps, never past the room', () => {
     const floor = parts.filter((p) => p.layer === 'floor');
     const area = floor.reduce((n, p) => n + p.w * p.h, 0);
-    expect(area).toBe((BOSS_SIZE - 2 * WALL) * (BOSS_SIZE - WALL_TOP - WALL + 8));
+    expect(area).toBe((BOSS_SIZE - 2 * WALL) * (BOSS_SIZE - BOSS_WALL_TOP - WALL + 8));
     for (const p of parts) {
       expect(p.x).toBeGreaterThanOrEqual(0);
       expect(p.y).toBeGreaterThanOrEqual(0);

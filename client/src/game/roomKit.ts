@@ -104,6 +104,8 @@ export function roomParts(spec: RoomSpec): Part[] {
  */
 export const BOSS_SPAN = 2;
 export const BOSS_SIZE = BOSS_SPAN * CELL + (BOSS_SPAN - 1) * GAP; // 368
+/** The boss room's back wall is twice a room's top band (art/BOSS-ROOM.md, boss kit part 1). */
+export const BOSS_WALL_TOP = 2 * WALL_TOP; // 48
 
 /** Cover [start, start + length) with pieces of a seamless part `period` long: each piece's source offset continues the pattern. */
 export function tileRun(start: number, length: number, period: number): { pos: number; src: number; len: number }[] {
@@ -118,21 +120,21 @@ export function tileRun(start: number, length: number, period: number): { pos: n
 
 export function bossRoomParts(floorVariant: string, size = BOSS_SIZE): Part[] {
   const FLOOR_TILE = 128, TOP_LEN = 128, SIDE_LEN = FLOOR_RECT.h; // the parts' native lengths (screen px)
-  const inner = size - 2 * WALL, sideLen = size - WALL_TOP - WALL;
+  const inner = size - 2 * WALL, sideLen = size - BOSS_WALL_TOP - WALL;
   const parts: Part[] = [];
   // floor: the seamless tile over the whole floor (its last rows run under the bottom wall, like a cell's)
-  for (const row of tileRun(WALL_TOP, sideLen + 8, FLOOR_TILE))
+  for (const row of tileRun(BOSS_WALL_TOP, sideLen + 8, FLOOR_TILE))
     for (const col of tileRun(WALL, inner, FLOOR_TILE))
       parts.push({ name: floorVariant, x: col.pos, y: row.pos, w: col.len, h: row.len, ox: col.src, oy: row.src, layer: 'floor' });
-  for (const r of tileRun(WALL, inner, TOP_LEN)) parts.push({ name: 'wall_top_01', x: r.pos, y: 0, w: r.len, h: WALL_TOP, ox: r.src, oy: 0, layer: 'wall' });
-  for (const r of tileRun(WALL_TOP, sideLen, SIDE_LEN)) {
+  parts.push({ name: 'boss_wall_top_01', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
+  for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {
     parts.push({ name: 'wall_left_01', x: 0, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });
     parts.push({ name: 'wall_right_01', x: size - WALL, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });
   }
   for (const r of tileRun(WALL, inner, TOP_LEN)) parts.push({ name: 'wall_bottom_01', x: r.pos, y: size - WALL, w: r.len, h: WALL, ox: r.src, oy: 0, layer: 'wall' });
   parts.push(
-    { name: 'corner_tl_01', x: 0, y: 0, w: WALL, h: WALL_TOP, layer: 'corner' },
-    { name: 'corner_tr_01', x: size - WALL, y: 0, w: WALL, h: WALL_TOP, layer: 'corner' },
+    { name: 'boss_corner_tl_01', x: 0, y: 0, w: WALL, h: BOSS_WALL_TOP, layer: 'corner' },
+    { name: 'boss_corner_tr_01', x: size - WALL, y: 0, w: WALL, h: BOSS_WALL_TOP, layer: 'corner' },
     { name: 'corner_bl_01', x: 0, y: size - WALL, w: WALL, h: WALL, layer: 'corner' },
     { name: 'corner_br_01', x: size - WALL, y: size - WALL, w: WALL, h: WALL, layer: 'corner' },
   );

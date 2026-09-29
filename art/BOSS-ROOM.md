@@ -1,0 +1,66 @@
+# Boss room — visual specification (owner brief, 2026-09-29)
+
+> Binding for the `boss-kit-*` tickets. The boss room is the most important room of a labyrinth and must read as
+> such at a glance — through **architecture and composition, not props** — while clearly belonging to the room kit
+> (`art/ROOM-KIT.md` is the strict reference). Game rules (teleport, visibility before it is found) live in
+> `boss-teleport-00-spec`; this file is only the look.
+
+## Keep (identical to the room kit)
+
+Pixel density (authored ½, shown ×2), strict flat orthographic top-down, even lighting (no cast shadows across the
+floor, no glow halos), the kit palette, dark-brown `#2c1f10` lines (never black), wall → floor on a solid 2 px base
+line, a calm low-contrast floor, labels in the Pixi text layer. Same readability: the boss, the label and the team
+tokens must stay the clearest things in the room.
+
+## Make it important through
+
+| lever | how |
+|---|---|
+| **symmetry** | the room is mirror-symmetric about its vertical centre line: back wall, dais, pillars, braziers, floor pattern |
+| **imposing back wall** | the top band is **twice as tall** (48 px vs 24) and ornate: a heavy cornice, two carved registers of glyphs that face the centre (mirrored, as on real ceremonial walls), two engaged pilasters and a **winged sun disk** over the centre, then a double course of blocks |
+| **ceremonial floor** | a **processional path** inlaid in the floor from the bottom wall to the dais: two thin border lines + slightly different stone inside, subtle (no bright inlay) |
+| **focal point** | a stepped **dais** under the sun disk, centred at the top of the floor: the boss stands on it |
+| **ceremonial architecture** | **four pillars** flanking the path (two per side, one of them may be a broken stump); **two braziers** flanking the dais |
+| **atmosphere** | contrast in the architecture (darker risers, deeper joints), not in effects; the only warm light is the two braziers' small embers |
+
+## Composition (screen px, room 368 × 368 = 2 × 2 cells + the gap)
+
+```
+ y 0   ┌──────────────── back wall 48 px: cornice · glyph registers · pilasters · sun disk · block courses ───────────────┐
+ y 48  │ side wall 16 │            brazier    [ dais, ≈ 128 × 56, 3 steps ]    brazier             │ side wall 16 │
+       │              │     pillar                                                    pillar       │              │
+       │              │                         ║ processional ║                                   │              │
+       │              │     pillar (or stump)   ║     path      ║                  pillar          │              │
+       │              │                         ║   ≈ 48 wide   ║          (tokens stand here)      │              │
+ y 352 │              │                     label band (boss name)                                │              │
+ y 368 └──────────────────────────────── bottom wall 16 px (kit strip) ─────────────────────────────────────────────┘
+```
+
+- **Clear areas:** the dais top (boss), the lower half of the path and the floor either side of it (tokens), the label
+  band at the bottom. Pillars and braziers sit ≥ 24 px from the path and the dais so nothing crowds them.
+- Side walls, bottom wall and bottom corners are the kit parts (walked by `tileRun()`); the top corners become 48 px tall.
+
+## Palette
+
+The kit's own tones only — `#896a3e #745c3a #6a512e #5f4828 #543e23 #443118 #352615 #2c1f10 #2b1f10` (walls) and the
+floor's working colours `#715836 #6a512f #634b2b #5c4527 #523c20 #48351e`. Accents stay the kit's accent row and stay
+tiny: faded red `#a53f2a` (the sun disk, the brazier embers), faded teal `#5b7d8a` (at most a few pixels of wing
+detail). **No gold, no bright highlights, no white**; the lightest tone in the room is `#896a3e`, as in every room.
+
+## Parts (one at a time, each judged in the real boss room before the next)
+
+| # | part | size (screen / authored) | how |
+|---|---|---|---|
+| 1 | `boss_wall_top_01` + `boss_corner_tl_01` / `_tr_01` | 336 × 48 (168 × 24) · 16 × 48 (8 × 24) | authored by `scripts/boss-kit.mjs` from the kit tones |
+| 2 | processional path | ≈ 48 × 256, floor overlay | authored (lines + stone tone, on the floor's own colours) |
+| 3 | dais | ≈ 128 × 56 | authored: 3 nested steps, lit top edges `#896a3e`, risers `#543e23` / `#443118` |
+| 4 | pillar + broken stump | ≈ 32 × 32 each | authored top-down: square base, carved capital ring, stump = the same base with a broken top |
+| 5 | brazier | ≈ 24 × 24 | authored: bronze-brown bowl seen from above, 3–4 ember pixels |
+| 6 | wear + final composition | — | kit wear overlays on the walls / floor edges only, then the owner's sign-off |
+
+Statues are left out on purpose: a statue seen from straight above is a blob at this size; the pilasters and the
+carved registers carry the figurative detail instead. The teleport arrival (return teleport) is `boss-teleport-04`.
+
+## Status
+
+- 2026-09-29 — spec written; part 1 (back wall) authored and placed, awaiting the owner's verdict.
