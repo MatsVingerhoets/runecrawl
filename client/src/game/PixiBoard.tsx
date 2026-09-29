@@ -153,7 +153,7 @@ const darken = (color: number, f: number) => {
  */
 /**
  * The room-content layer (content-kit ticket 10): independent of the room shell, drawn from `cell.config` /
- * `cell.content` — sprites on their lane contact points (placement rules), the '?' marker, the label (label rules).
+ * `cell.content` — sprites on their lane contact points (placement rules) and the label (label rules).
  * Swap a sprite name in the config and nothing else changes.
  */
 function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell): Container {
@@ -167,12 +167,7 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell): 
     c.addChild(sp);
   }
   c.hitArea = { contains: (px, py) => px >= FLOOR_LEFT && py >= FLOOR_TOP && px <= FLOOR_RIGHT && py <= FLOOR_BOTTOM };
-  if (cell.config.marker === 'unknown') {
-    const q = text('?', FONT.title, { size: FONT_SIZE * 2 });
-    q.anchor.set(0.5, 1);
-    q.position.set(CW / 2, FEET_Y);
-    c.addChild(q);
-  }
+  // no '?' marker for known-but-unvisited rooms any more: the fog-of-war veil is what says "not entered yet" (owner, 2026-09-29)
   if (cell.config.label) {
     const label = text(cell.config.label, FONT.label, { wrap: CW - 40 });
     label.anchor.set(0.5, 1);

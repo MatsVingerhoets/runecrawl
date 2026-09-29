@@ -235,7 +235,7 @@ A room's content is data before it is pixels: `resolveContent(kind, state, avail
 `client/src/game/roomKit.ts` yields `{ type, sprite, enemy, reward, label, marker }` (e.g.
 `{ type: 'chest', sprite: 'content_chest_01', label: 'Chest' }`); `configParts()` turns it into sprite
 parts on the lane contact points; `mazeLayout()` stores both on the cell; `roomContent()` in
-`PixiBoard.tsx` draws that container (sprites → '?' marker → label) separately from the room shell.
+`PixiBoard.tsx` draws that container (sprites → label) separately from the room shell; the config's `marker: 'unknown'` is data only — since the fog-of-war veil marks unvisited rooms, no '?' is drawn (owner, 2026-09-29).
 Per role the first available atlas name wins (`content_entrance_01` before `stairs`, …), so a sprite is
 swapped by adding it to the manifest, never by touching the renderer. Task rooms get their enemy from the
 task title (`enemies.ts`); kinds without art show only the label. A locked corridor shows the key sprite

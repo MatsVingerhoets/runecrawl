@@ -91,4 +91,5 @@ region disappears into the clouds · E. transitions hidden → adjacent and adja
   known rooms two steps out under the clouds), `fog-c` (corner room, large hidden mass), `fog-d` (corridor from a
   discovered room into a hidden known room vanishes mid-gap). Open question for the owner: the veiled rooms still
   show their label and "?" under the veil (faint); if labels must stay readable, they move above the veil.
+- **2026-09-29 (owner):** the veil replaces the '?' marker on unvisited rooms — the marker is no longer drawn.
 
