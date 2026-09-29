@@ -164,7 +164,7 @@ Board layers above the cells (`PixiBoard.tsx` `draw()`, one container each, bott
 | 2 | `rooms` | cells (layers 1–6 above), corridors + corridor wear, boss corridor / alcove ground |
 | 3 | `contents` | room content + labels (layers 7–8), door key labels + key sprites, one-way markers, alcove text |
 | 4 | `leaving` | rooms that just dropped out of the adjacent ring, fading out while the mist closes over them |
-| 5 | `veil` | the ADJACENT veil (`FOG.veilTint` at `FOG.veilOpacity`, no animation) + the fading veil over the room just entered |
+| 5 | `veil` | one piece per veiled room: ADJACENT at `FOG.veilOpacity`, REVEALED darker at `FOG.revealedOpacity`; tweened when a room changes state |
 | 6 | `fog` | the mist mass over HIDDEN cells (`fogMist.ts`, one canvas per labyrinth) |
 | 7 | `frames` | current-room / locked-move frames |
 | 8 | `tokens` | team tokens + name plates (only in rooms that are drawn, so never inside the mist) |

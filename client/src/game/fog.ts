@@ -31,18 +31,20 @@ export const FOG = {
   cloudClearance: 8,
   /** veil over ADJACENT rooms: dark semi-opaque tint, no animation (owner: ≈ 0.55–0.75) */
   veilOpacity: 0.65,
+  /** darker veil over REVEALED rooms: shown before, not entered, not next to the current room (owner, 2026-09-29) */
+  revealedOpacity: 0.82,
   veilTint: 0x1e1712,
-  /** transition lengths, ms: the mist retreats from / closes over a room · the veil lifts off the room entered */
+  /** transition lengths, ms: the mist retreats from / closes over a room · a veil lifts, darkens or lightens */
   hiddenToAdjacentMs: 650,
   adjacentToVisibleMs: 350,
 } as const;
 
 /**
  * VISIBLE = the team's current room · ADJACENT = a room directly N/E/S/W of it that is not visited yet (veil) ·
- * DISCOVERED = visited before (no fog) · HIDDEN = everything else, including rooms the client knows about that are
- * not adjacent to the current room, and empty grid positions (clouds).
+ * REVEALED = any other room the client knows about but the team has not entered (darker veil, no mist) ·
+ * DISCOVERED = visited before (no fog) · HIDDEN = grid positions the client knows nothing about (mist).
  */
-export type Visibility = 'visible' | 'adjacent' | 'discovered' | 'hidden';
+export type Visibility = 'visible' | 'adjacent' | 'revealed' | 'discovered' | 'hidden';
 export interface FogCell {
   x: number;
   y: number;
@@ -55,7 +57,7 @@ export function fogCells(layout: MazeLayout, currentRoom: string | undefined): F
   const adjacent = (x: number, y: number) => !!cur && Math.abs(cur.x - x) + Math.abs(cur.y - y) === 1;
   return layout.cells.map((c) => {
     const visibility: Visibility =
-      cur && c === cur ? 'visible' : c.state === 'visited' ? 'discovered' : c.id !== undefined && adjacent(c.x, c.y) ? 'adjacent' : 'hidden';
+      cur && c === cur ? 'visible' : c.state === 'visited' ? 'discovered' : c.id === undefined ? 'hidden' : adjacent(c.x, c.y) ? 'adjacent' : 'revealed';
     return { x: c.x, y: c.y, visibility };
   });
 }
@@ -65,26 +67,45 @@ const cellCover = (c: FogCell): Rect => ({ x: c.x * PITCH - GAP / 2, y: c.y * PI
 /** Cloud cover rects: every HIDDEN cell (+ half gaps, so a corridor into a hidden cell disappears into the fog). */
 export const cloudRects = (cells: readonly FogCell[]): Rect[] => cells.filter((c) => c.visibility === 'hidden').map(cellCover);
 
+/** How dark the veil over a room in this state is (0 = none; HIDDEN is covered by the mist instead). */
+export const veilAlpha = (v: Visibility): number => (v === 'adjacent' ? FOG.veilOpacity : v === 'revealed' ? FOG.revealedOpacity : 0);
+
+/** One piece of veil and the cell it belongs to (the renderer tweens each cell's pieces when its state changes). */
+export interface VeilPiece {
+  x: number;
+  y: number;
+  rect: Rect;
+}
+
 /**
- * Veil rects: every ADJACENT room (its CELL square, not the gaps around it — a veiled gap is a dark block on the
- * plate) plus the near half of each corridor leading into it, so the corridor is dimmed toward the destination.
+ * Veil pieces: every ADJACENT or REVEALED room (its CELL square, not the gaps around it — a veiled gap is a dark block
+ * on the plate) plus the near half of each corridor leading into it, so the corridor darkens toward the destination.
+ * `veiled` picks the cells that get one (default: every cell with a veil).
  */
-export function veilRects(cells: readonly FogCell[], corridors: readonly Pick<MazeCorridor, 'x' | 'y' | 'dir'>[] = []): Rect[] {
-  const adjacent = new Set(cells.filter((c) => c.visibility === 'adjacent').map((c) => `${c.x},${c.y}`));
-  const rects: Rect[] = cells.filter((c) => c.visibility === 'adjacent').map((c) => ({ x: c.x * PITCH, y: c.y * PITCH, w: CELL, h: CELL }));
+export function veilPieces(
+  cells: readonly FogCell[],
+  corridors: readonly Pick<MazeCorridor, 'x' | 'y' | 'dir'>[] = [],
+  veiled: (c: FogCell) => boolean = (c) => veilAlpha(c.visibility) > 0,
+): VeilPiece[] {
+  const own = new Set(cells.filter(veiled).map((c) => `${c.x},${c.y}`));
+  const pieces: VeilPiece[] = cells.filter(veiled).map((c) => ({ x: c.x, y: c.y, rect: { x: c.x * PITCH, y: c.y * PITCH, w: CELL, h: CELL } }));
   for (const k of corridors) {
     const ox = k.x * PITCH, oy = k.y * PITCH, half = GAP / 2;
     const [ex, ey] = k.dir === 'h' ? [k.x + 1, k.y] : [k.x, k.y + 1];
     if (k.dir === 'h') {
-      if (adjacent.has(`${k.x},${k.y}`)) rects.push({ x: ox + CELL, y: oy + CORRIDOR_H.y, w: half, h: CORRIDOR_H.h });
-      if (adjacent.has(`${ex},${ey}`)) rects.push({ x: ox + CELL + half, y: oy + CORRIDOR_H.y, w: half, h: CORRIDOR_H.h });
+      if (own.has(`${k.x},${k.y}`)) pieces.push({ x: k.x, y: k.y, rect: { x: ox + CELL, y: oy + CORRIDOR_H.y, w: half, h: CORRIDOR_H.h } });
+      if (own.has(`${ex},${ey}`)) pieces.push({ x: ex, y: ey, rect: { x: ox + CELL + half, y: oy + CORRIDOR_H.y, w: half, h: CORRIDOR_H.h } });
     } else {
-      if (adjacent.has(`${k.x},${k.y}`)) rects.push({ x: ox + CORRIDOR_V.x, y: oy + CELL, w: CORRIDOR_V.w, h: half });
-      if (adjacent.has(`${ex},${ey}`)) rects.push({ x: ox + CORRIDOR_V.x, y: oy + CELL + half, w: CORRIDOR_V.w, h: half });
+      if (own.has(`${k.x},${k.y}`)) pieces.push({ x: k.x, y: k.y, rect: { x: ox + CORRIDOR_V.x, y: oy + CELL, w: CORRIDOR_V.w, h: half } });
+      if (own.has(`${ex},${ey}`)) pieces.push({ x: ex, y: ey, rect: { x: ox + CORRIDOR_V.x, y: oy + CELL + half, w: CORRIDOR_V.w, h: half } });
     }
   }
-  return rects;
+  return pieces;
 }
+
+/** Veil rects of every veiled cell (adjacent + revealed). */
+export const veilRects = (cells: readonly FogCell[], corridors: readonly Pick<MazeCorridor, 'x' | 'y' | 'dir'>[] = []): Rect[] =>
+  veilPieces(cells, corridors).map((p) => p.rect);
 
 /**
  * The mist mass of one labyrinth as a density field (fog-of-war ticket 3): 1 = deep inside the mist, 0 = clear,

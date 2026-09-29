@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blendFogField, FOG, fogCells, fogField, veilRects } from './fog';
+import { blendFogField, FOG, fogCells, fogField, veilAlpha, veilPieces, veilRects } from './fog';
 import { domeMean, noiseTables, sample, T } from './fogNoise';
 import { mazeLayout } from './mazeLayout';
 import { CELL, CORRIDOR_H, CORRIDOR_V, GAP, PITCH, type Rect } from './roomKit';
@@ -21,23 +21,25 @@ const layout = mazeLayout('toa', 7, 7, rooms, edges, visited, []);
 const cells = fogCells(layout, 'C');
 const at = (x: number, y: number) => cells.find((c) => c.x === x && c.y === y)!;
 
-describe('fog of war v2: four visibility states relative to the current room', () => {
-  it('current = visible; its unvisited N/E/S/W neighbours = adjacent; visited rooms = discovered; the rest = hidden', () => {
+describe('fog of war: five visibility states relative to the current room', () => {
+  it('current = visible; unvisited N/E/S/W neighbours = adjacent; other known rooms = revealed; visited = discovered; unknown = hidden', () => {
     expect(at(3, 3).visibility).toBe('visible');
     expect(at(4, 3).visibility).toBe('adjacent');
     expect(at(3, 2).visibility).toBe('adjacent');
     expect(at(2, 3).visibility).toBe('discovered'); // the room we came from: a visited neighbour is discovered, not veiled
     expect(at(1, 3).visibility).toBe('discovered');
-    expect(at(2, 2).visibility).toBe('hidden'); // known to the client, but not adjacent to the current room → clouds
-    expect(at(6, 6).visibility).toBe('hidden');
+    expect(at(2, 2).visibility).toBe('revealed'); // known to the client, not entered, not next to the current room → darker veil, no mist (owner, 2026-09-29)
+    expect(at(6, 6).visibility).toBe('revealed');
+    expect(at(5, 5).visibility).toBe('hidden'); // nothing known there → mist
     expect(at(3, 4).visibility).toBe('hidden'); // empty position next to the current room: nothing there to veil
     expect(cells).toHaveLength(49);
     expect(cells.filter((c) => c.visibility === 'adjacent')).toHaveLength(2);
   });
-  it('with the current room elsewhere (another labyrinth) every visited room is discovered and nothing is adjacent', () => {
+  it('with the current room elsewhere (another labyrinth) every visited room is discovered, nothing is adjacent, known rooms are revealed', () => {
     const other = fogCells(layout, 'not-here');
     expect(other.filter((c) => c.visibility === 'visible' || c.visibility === 'adjacent')).toHaveLength(0);
     expect(other.filter((c) => c.visibility === 'discovered')).toHaveLength(3);
+    expect(other.filter((c) => c.visibility === 'revealed')).toHaveLength(4);
   });
 });
 
@@ -56,14 +58,23 @@ describe('fog of war: admin reveal-all (every room counts as known, PixiBoard pa
 describe('fog of war: veil geometry', () => {
   const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   const veil = veilRects(cells, layout.corridors);
-  it('covers each adjacent room (its CELL square) and the near half of each corridor into it — never a bare gap', () => {
+  it('covers each adjacent and revealed room (its CELL square) and the near half of each corridor into it — never a bare gap', () => {
     expect(veil).toContainEqual({ x: 4 * PITCH, y: 3 * PITCH, w: CELL, h: CELL }); // D
     expect(veil).toContainEqual({ x: 3 * PITCH, y: 2 * PITCH, w: CELL, h: CELL }); // E
     expect(veil).toContainEqual({ x: 3 * PITCH + CELL + GAP / 2, y: 3 * PITCH + CORRIDOR_H.y, w: GAP / 2, h: CORRIDOR_H.h }); // C → D, D's half
     expect(veil).toContainEqual({ x: 3 * PITCH + CORRIDOR_V.x, y: 2 * PITCH + CELL, w: CORRIDOR_V.w, h: GAP / 2 }); // E → C, E's half
-    expect(veil).toHaveLength(4);
+    expect(veil).toContainEqual({ x: 2 * PITCH, y: 2 * PITCH, w: CELL, h: CELL }); // F (revealed)
+    expect(veil).toContainEqual({ x: 2 * PITCH + CORRIDOR_V.x, y: 2 * PITCH + CELL, w: CORRIDOR_V.w, h: GAP / 2 }); // F → B, F's half
+    expect(veil).toContainEqual({ x: 6 * PITCH, y: 6 * PITCH, w: CELL, h: CELL }); // G (revealed, no corridor)
+    expect(veil).toHaveLength(7);
     const room = (x: number, y: number) => ({ x: x * PITCH, y: y * PITCH, w: CELL, h: CELL });
-    for (const c of cells) if (c.visibility !== 'adjacent') for (const r of veil) expect(overlaps(r, room(c.x, c.y))).toBe(false);
+    for (const c of cells) if (veilAlpha(c.visibility) === 0) for (const r of veil) expect(overlaps(r, room(c.x, c.y))).toBe(false);
+  });
+  it('is darker over revealed rooms than over the neighbours of the current room, and each piece knows its room', () => {
+    expect(veilAlpha('revealed')).toBeGreaterThan(veilAlpha('adjacent'));
+    expect(veilAlpha('visible') + veilAlpha('discovered') + veilAlpha('hidden')).toBe(0);
+    const f = veilPieces(cells, layout.corridors).filter((p) => p.x === 2 && p.y === 2);
+    expect(f).toHaveLength(2); // F's room + its corridor half
   });
 });
 
@@ -80,7 +91,7 @@ describe('fog of war: one continuous mist mass (density field)', () => {
     const row = Array.from({ length: 50 }, (_, k) => at(4 * PITCH + k * 10, 5 * PITCH + CELL / 2)); // (4,5) … (6,5), short of the grid edge
     expect(Math.max(...row) - Math.min(...row)).toBeLessThan(0.03);
   });
-  it('never lies on a visible, adjacent or discovered room', () => {
+  it('never lies on a visible, adjacent, revealed or discovered room', () => {
     for (const c of cells) {
       if (c.visibility === 'hidden') continue;
       for (let py = 4; py < CELL; py += 8) for (let px = 4; px < CELL; px += 8) expect(at(c.x * PITCH + px, c.y * PITCH + py)).toBeLessThan(0.05);
@@ -91,10 +102,9 @@ describe('fog of war: one continuous mist mass (density field)', () => {
     const corner = at(-GAP / 2 + 4, -GAP / 2 + 4); // the same distance inside, at the region's corner
     expect(corner).toBeLessThan(side - 0.15); // the corner is cut round (below the outline), the side is not
   });
-  it('swallows the far half of a corridor into a hidden room, not the near half', () => {
+  it('leaves a corridor into a revealed room clear of mist (the veil darkens it instead)', () => {
     const x = 2 * PITCH + CELL / 2; // corridor B (2,3) → F (2,2), vertical, in the gap y 576 … 624
-    expect(at(x, 2 * PITCH + CELL + 4)).toBeGreaterThan(at(x, 2 * PITCH + CELL + GAP - 4));
-    expect(at(x, 2 * PITCH + CELL + GAP - 4)).toBeLessThan(0.1); // next to B (discovered): clear
+    for (let y = 2 * PITCH + CELL + 4; y < 3 * PITCH; y += 8) expect(at(x, y)).toBeLessThan(0.1);
   });
   it('blends two fields for the retreat / close-in transition', () => {
     const other = fogField(fogCells(layout, 'B'), 7, 7);
@@ -105,6 +115,8 @@ describe('fog of war: one continuous mist mass (density field)', () => {
   it('keeps every parameter in the central config', () => {
     expect(FOG.veilOpacity).toBeGreaterThanOrEqual(0.55);
     expect(FOG.veilOpacity).toBeLessThanOrEqual(0.75);
+    expect(FOG.revealedOpacity).toBeGreaterThan(FOG.veilOpacity);
+    expect(FOG.revealedOpacity).toBeLessThan(1); // the room's shape must still show
     expect(FOG.hiddenToAdjacentMs).toBeGreaterThanOrEqual(300);
     expect(FOG.hiddenToAdjacentMs).toBeLessThanOrEqual(700);
     expect(FOG.adjacentToVisibleMs).toBeGreaterThanOrEqual(200);

@@ -6,7 +6,7 @@ import { CELL, CONTENT_ART, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } fr
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import { enemyFor, enemySprite } from './enemies';
-import { blendFogField, FOG, fogCells, fogField, type FogField, veilRects, type Visibility } from './fog';
+import { blendFogField, FOG, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
 const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART];
@@ -69,8 +69,8 @@ interface FogScene {
   clock: number;
   sinceRender: number;
   labs: Map<string, FogLab>;
-  /** objects fading out after a visibility change: the veil over the room just entered, rooms the mist closes over */
-  fades: { obj: Container; start: number; ms: number }[];
+  /** alpha tweens after a visibility change: a room's veil lifting / darkening / lightening, rooms the mist closes over */
+  fades: { obj: Container; start: number; ms: number; from: number; to: number }[];
 }
 
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -97,7 +97,7 @@ function fogTicker(scene: Scene) {
     f.fades = f.fades.filter((d) => {
       if (d.obj.destroyed) return false;
       const k = ease((now - d.start) / d.ms);
-      d.obj.alpha = 1 - k;
+      d.obj.alpha = d.from + (d.to - d.from) * k;
       return k < 1;
     });
   };
@@ -265,7 +265,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const rooms = new Container();
   const contents = new Container();
   const leaving = new Container(); // rooms the mist is closing over (fading out under it)
-  const veil = new Graphics(); // fog of war (art/FOG-OF-WAR.md): the adjacent-room veil and the mist are their own layers above rooms + contents, below the UI (frames, tokens, chrome)
+  const veil = new Container(); // fog of war (art/FOG-OF-WAR.md): the adjacent-room veil and the mist are their own layers above rooms + contents, below the UI (frames, tokens, chrome)
   const fog = new Container();
   const frames = new Graphics();
   const tokens = new Container();
@@ -313,10 +313,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)));
 
     // --- fog of war (v2): visibility per cell relative to the current room; hidden cells are not drawn at all and get
-    // the cloud cover, adjacent cells are drawn and veiled, visible / discovered cells are drawn plain
+    // the mist, adjacent cells are drawn under the veil, revealed cells under the darker veil, visible / discovered plain
     const visibility = fogCells(maze, cur);
     const visibilityAt = new Map(visibility.map((c) => [`${c.x},${c.y}`, c.visibility]));
-    for (const vr of veilRects(visibility, maze.corridors)) veil.rect(lab.ox + vr.x, lab.oy + vr.y, vr.w, vr.h).fill({ color: FOG.veilTint, alpha: FOG.veilOpacity });
 
     // the mist: one field for the whole labyrinth; when it changed, morph out of whatever is on screen right now
     const field = fogField(visibility, lab.cols, lab.rows);
@@ -332,15 +331,25 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     fog.addChild(mist.view);
     scene.fog.labs.set(lab.id, { field, from, start, vis: visibilityAt, prevVis, visAt, mist });
     scene.fog.sinceRender = Infinity; // render the new mist on the next tick
-    // the veil lifts off the room just entered (adjacent → visible)
-    if (now - visAt < FOG.adjacentToVisibleMs) {
-      const lifted = visibility.filter((c) => c.visibility === 'visible' && prevVis.get(`${c.x},${c.y}`) === 'adjacent').map((c) => ({ ...c, visibility: 'adjacent' as const }));
-      if (lifted.length) {
-        const g = new Graphics();
-        for (const vr of veilRects(lifted, maze.corridors)) g.rect(lab.ox + vr.x, lab.oy + vr.y, vr.w, vr.h).fill({ color: FOG.veilTint, alpha: FOG.veilOpacity });
-        veil.parent!.addChildAt(g, veil.parent!.getChildIndex(veil) + 1);
-        scene.fog.fades.push({ obj: g, start: visAt, ms: FOG.adjacentToVisibleMs });
+    // the veil: one piece per veiled room (+ the near halves of its corridors); a room whose state just changed tweens
+    // from its old darkness to the new one (lifts off the room entered, darkens / lightens as it leaves / joins the ring)
+    const changing = now - visAt < FOG.adjacentToVisibleMs;
+    const wasAlpha = (x: number, y: number) => { const p = prevVis.get(`${x},${y}`); return changing && p && p !== 'hidden' ? veilAlpha(p) : undefined; };
+    const pieces = veilPieces(visibility, maze.corridors, (c) => veilAlpha(c.visibility) > 0 || (c.visibility !== 'hidden' && (wasAlpha(c.x, c.y) ?? 0) > 0));
+    const perCell = new Map<string, Graphics>();
+    for (const piece of pieces) {
+      const key = `${piece.x},${piece.y}`;
+      let g = perCell.get(key);
+      if (!g) {
+        g = new Graphics();
+        perCell.set(key, g);
+        veil.addChild(g);
+        const to = veilAlpha(visibilityAt.get(key)!), from = wasAlpha(piece.x, piece.y) ?? to;
+        g.alpha = from;
+        if (from !== to) scene.fog.fades.push({ obj: g, start: visAt, ms: FOG.adjacentToVisibleMs, from, to });
+        else g.alpha = to;
       }
+      g.rect(lab.ox + piece.rect.x, lab.oy + piece.rect.y, piece.rect.w, piece.rect.h).fill({ color: FOG.veilTint });
     }
     /** a room that just became hidden stays drawn (fading) while the mist closes over it */
     const closing = (x: number, y: number) => now - visAt < FOG.hiddenToAdjacentMs && (prevVis.get(`${x},${y}`) ?? 'hidden') !== 'hidden';
@@ -357,9 +366,10 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           const c = new Container(); // …except while the mist is still closing over it
           c.addChild(roomCell(o, th, dim, mc));
           if (r) c.addChild(roomContent(o, dim, mc));
-          if (prevVis.get(`${x},${y}`) === 'adjacent') c.addChild(new Graphics().rect(o.x, o.y, CW, CH).fill({ color: FOG.veilTint, alpha: FOG.veilOpacity }));
+          const was = veilAlpha(prevVis.get(`${x},${y}`) ?? 'hidden');
+          if (was > 0) c.addChild(new Graphics().rect(o.x, o.y, CW, CH).fill({ color: FOG.veilTint, alpha: was }));
           leaving.addChild(c);
-          scene.fog.fades.push({ obj: c, start: visAt, ms: FOG.hiddenToAdjacentMs });
+          scene.fog.fades.push({ obj: c, start: visAt, ms: FOG.hiddenToAdjacentMs, from: 1, to: 0 });
           continue;
         }
         rooms.addChild(roomCell(o, th, dim, mc));

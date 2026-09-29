@@ -10,10 +10,11 @@
 |---|---|---|
 | **VISIBLE** | the team's current room | no fog, no veil: room, gates, content, enemies, rewards, labels fully visible |
 | **ADJACENT** | directly north / east / south / west of the current room (and sent to the client) | **no clouds**; a dark semi-opaque **veil** (≈ 55–75 %, configurable) — structure vaguely visible, contents not identifiable: "a room exists here, I cannot inspect it yet" |
+| **REVEALED** | shown to the team (next to a room it visited) but not entered, and not next to the current room — added by the owner, 2026-09-29 | **no clouds**; the same veil, **darker** (`FOG.revealedOpacity` 0.82 vs 0.65): the room exists and its shape shows, but it is clearly further away than the neighbours; labels stay readable |
 | **DISCOVERED** | visited before, not current, not adjacent | as today: visible (existing rules), no clouds |
-| **HIDDEN** | everything else — rooms beyond the adjacent ring, including rooms the client knows about but that are not adjacent to the current room, and empty grid positions | thick animated cloud / mist fog; geometry, contents, gate states, enemies, rewards not readable |
+| **HIDDEN** | grid positions the client knows nothing about (never shown to the team, or empty) | thick animated cloud / mist fog; geometry, contents, gate states, enemies, rewards not readable |
 
-Data shape: `{ x, y, visibility: 'visible' | 'adjacent' | 'discovered' | 'hidden' }` per cell (`fogCells()` in
+Data shape: `{ x, y, visibility: 'visible' | 'adjacent' | 'revealed' | 'discovered' | 'hidden' }` per cell (`fogCells()` in
 `client/src/game/fog.ts`, pure, tested). Visibility logic stays out of the renderer.
 
 ## Cloud fog (HIDDEN)
@@ -32,11 +33,12 @@ Data shape: `{ x, y, visibility: 'visible' | 'adjacent' | 'discovered' | 'hidden
   the gaps between them, irregular edge); adjacent hidden cells look like one moving mass; hidden room shapes are
   not readable from the fog's boundary.
 
-## Adjacent veil (ADJACENT)
+## Veil (ADJACENT, REVEALED)
 
 A separate simple overlay: dark transparent tint in the tomb palette, no animation, opacity configurable
 (≈ 0.55–0.75). Structure faintly visible, contents unreadable. Corridors leading into an adjacent room are visible
-but dimmed by the veil near the destination.
+but dimmed by the veil near the destination. REVEALED rooms get the same veil at `FOG.revealedOpacity` (darker), with the
+near half of their corridors darkened the same way.
 
 ## Corridors
 
@@ -51,6 +53,7 @@ layout.
 |---|---|---|
 | HIDDEN → ADJACENT (new neighbour after a move) | clouds drift / fade away, the veil remains underneath | 300–700 ms |
 | ADJACENT → VISIBLE (moved into it) | veil fades out, room fully revealed | 200–500 ms |
+| REVEALED ↔ ADJACENT (step next to / away from a shown room) | the veil lightens / darkens, no mist | `adjacentToVisibleMs` |
 | VISIBLE → DISCOVERED, ADJACENT → HIDDEN / DISCOVERED | per the existing rules, smooth (clouds fade in over a room that drops out of the adjacent ring) | same |
 
 ## Layers (dedicated visibility layers, room sprites untouched)
@@ -142,3 +145,9 @@ region disappears into the clouds · E. transitions hidden → adjacent and adja
 - **Ticket 5 (2026-09-29):** integration checked on the live board (table above); no renderer changes were needed. `LOBE_CUT` moved
   into `FOG` as `cloudPuffCut`; reveal-all pinned by a test; layering table in `art/ROOM-KIT.md`. Open with the owner: the veil
   strength (criterion 4) and sign-off on the `FOG` values.
+- **Ticket 6 (2026-09-29, owner): REVEALED.** Rooms the team has been shown but not entered no longer go under the mist when they
+  leave the adjacent ring: a darker veil (`FOG.revealedOpacity` 0.82) instead, labels kept; the mist only covers positions the client
+  knows nothing about. The veil is one piece per room (`veilPieces()`), tweened from its old to its new darkness over
+  `adjacentToVisibleMs` (lifts off the room entered, darkens / lightens as a room leaves / joins the ring). Since the server only sends
+  edges between rooms the client knows, a corridor now always ends at a drawn room (criterion 11's "corridor into the mist" case no
+  longer occurs on the real board). Capture `/art/fog-revealed.png`.
