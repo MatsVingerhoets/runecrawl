@@ -49,3 +49,31 @@ export const previewTeams: TeamToken[] = [
   { teamId: 'other', name: 'Team Green', color: '#2a9d8f', room: 'sewers-0-1', finished: false, roomsVisited: 2 },
   { teamId: 'far', name: 'Team Blue', color: '#457b9d', room: 'sewers-3-6', finished: false, roomsVisited: 30 },
 ];
+
+/**
+ * Content-kit ticket 11: the integration comparison scene — six rooms side by side at gameplay scale
+ * (`/preview?scene=content`): empty · entrance · chest · enemy · reward/key · more weathered. Room ids are
+ * chosen so their wear hash gives the intended level (clean, clean, worn, clean, worn, weathered).
+ */
+export const contentSceneView: TeamView = {
+  board: { id: 'content-scene', name: 'Content kit scene', labyrinths: [{ id: 'scene', name: 'Content kit — six rooms', theme: 'toa', grid: { cols: 6, rows: 1 } }] },
+  rooms: [
+    { id: 'scene-empty-5', labyrinth: 'scene', kind: 'task', name: 'Giant rats: 3 Bones', x: 0, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) }, // no rat art yet → an empty room with a label
+    { id: 'scene-entrance-1', labyrinth: 'scene', kind: 'start', name: 'Entrance', x: 1, y: 0, visited: true },
+    { id: 'scene-chest-0', labyrinth: 'scene', kind: 'chest', name: 'Chest', x: 2, y: 0, visited: true, chest: { emptied: false } },
+    { id: 'scene-enemy-6', labyrinth: 'scene', kind: 'task', name: 'Skeletons: 5 Bones', x: 3, y: 0, visited: true, task: t('Skeletons: 5 Bones', 'Bones', 5) },
+    { id: 'scene-key-2', labyrinth: 'scene', kind: 'chest', name: 'Chest', x: 4, y: 0, visited: true, chest: { emptied: true }, reward: 'key' },
+    { id: 'scene-weathered-2', labyrinth: 'scene', kind: 'task', name: 'Ghouls: 4 Bones', x: 5, y: 0, visited: true, task: t('Ghouls: 4 Bones', 'Bones', 4) },
+    { id: 'scene-boss', labyrinth: 'scene', kind: 'boss', name: 'Tombs of Amascut', x: 6, y: 0, visited: false, task: { title: 'Tombs of Amascut: any unique', options: [[{ items: ["Osmumten's fang"], count: 1 }]] } },
+  ],
+  edges: [
+    { from: 'scene-empty-5', to: 'scene-entrance-1' },
+    { from: 'scene-entrance-1', to: 'scene-chest-0' },
+    { from: 'scene-chest-0', to: 'scene-enemy-6', door: { key: 'key:bronze', open: false } },
+    { from: 'scene-enemy-6', to: 'scene-key-2' },
+    { from: 'scene-key-2', to: 'scene-weathered-2' },
+    { from: 'scene-weathered-2', to: 'scene-boss' },
+  ],
+  state: { currentRoom: 'scene-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] }, // current room = the alcove, so no frame or token covers the six rooms
+};
+export const contentSceneTeams: TeamToken[] = [];

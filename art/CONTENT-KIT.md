@@ -235,6 +235,33 @@ swapped by adding it to the manifest, never by touching the renderer. Task rooms
 task title (`enemies.ts`); kinds without art show only the label. A locked corridor shows the key sprite
 above its "… key" label. Team inventory (React panel) is outside this layer.
 
+## 11. Integration scene (ticket 11)
+
+`/preview?scene=content` (dev) renders six rooms side by side at gameplay scale — empty (a task room
+without enemy art), entrance, chest, enemy, reward/key (an opened chest with its key), more weathered —
+joined by corridors, one of them locked. Room ids are picked so the wear hash gives clean / clean / worn /
+clean / worn / weathered. Captured 2026-09-29:
+
+![six rooms at 1×](/art/content-scene-x1.png)
+
+![the middle rooms at 2×](/art/content-scene-x2.png)
+
+Checklist against §8 (all content sprites present at that date):
+
+| check | result |
+|---|---|
+| nothing looks imported from another game | pass — entrance, both chests, key and skeleton sit in the floor plane at the room's pixel size |
+| pixel density consistent across environment and content | pass — every sprite is authored ½ and shown ×2 like the kit |
+| contrast differences intentional | pass — the skeleton (bone) is the lightest thing by design; chests and entrance sit between floor and wall highlight |
+| palette coherent | pass — all sprites pass `content-check` on the shared palette; gold only as fittings |
+| no harsh outlines | pass — every outline is `#2c1f10`; the old black-outlined stand-ins no longer appear in rooms |
+| labels readable, not dominating | pass — parchment on joint brown; a two-line label stays above the bottom wall and below the contact points |
+| content distinct enough for gameplay | pass at 1×; the key is the smallest readable element (20 × 14) |
+| known overlap | wear pieces in the bottom corners can sit under the ends of a long two-line label; the label is drawn above and outlined, so it stays legible — accepted |
+
+Outside this epic and unchanged here: the boss alcove chrome ("! BOSS !" over the task text) and the win
+chest are plate chrome (`board-plates-and-bosses`).
+
 ## 10. Process rule (owner)
 
 For each category: one prototype → into an approved room → compare with the environment
