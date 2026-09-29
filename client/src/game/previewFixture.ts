@@ -81,6 +81,8 @@ export const contentSceneTeams: TeamToken[] = [];
 /**
  * Fog-of-war demo scenes (art/FOG-OF-WAR.md v2, test scenarios): `/preview?scene=fog-a|c|d` (B and E — moves and
  * transitions — come with fog-of-war-04).
+ * B a scripted walk (`fog-b<step>`; `/preview?scene=fog-b` advances one step every few seconds): every move turns
+ *   hidden neighbours into veiled ones, the room entered clears, rooms left behind go back under the mist.
  * A current room with four known neighbours (veiled) and known rooms two steps out (hidden by clouds) ·
  * C large hidden region: current in a corner, two neighbours veiled ·
  * D a discovered path whose earlier room has a known neighbour off the path: that corridor runs from a discovered
@@ -103,11 +105,39 @@ export function fogSceneView(scene: string): TeamView {
       current: 'fog-2-3',
     },
   };
-  const sc = scenes[scene] ?? scenes.a!;
+  if (scene.startsWith('b')) scenes.b = walkScene(Number(scene.slice(1)) || 0, room, edge);
+  const sc = scenes[scene.startsWith('b') ? 'b' : scene] ?? scenes.a!;
   return {
     board: { id: 'fog-scene', name: 'Fog of war scenes', labyrinths: [lab] },
     rooms: [...sc.rooms, { id: 'fog-boss', labyrinth: 'fog', kind: 'boss', name: 'Tombs of Amascut', x: 7, y: 3, visited: false, task: { title: 'Tombs of Amascut: any unique', options: [[{ items: ["Osmumten's fang"], count: 1 }]] } }],
     edges: sc.edges,
     state: { currentRoom: sc.current, currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] },
   };
+}
+
+/** The fog-b walk: step N = the team has walked the first N + 1 rooms of WALK; the client knows the rooms next to visited ones. */
+const WALK: [number, number][] = [[1, 5], [2, 5], [3, 5], [3, 4], [4, 4], [4, 3], [4, 2], [5, 2], [5, 1]];
+export const FOG_WALK_STEPS = WALK.length;
+function walkScene<R, E>(step: number, room: (x: number, y: number, visited: boolean, kind?: 'start' | 'task' | 'chest', name?: string) => R & { id: string }, edge: (a: [number, number], b: [number, number]) => E) {
+  const n = ((step % WALK.length) + WALK.length) % WALK.length;
+  const path = WALK.slice(0, n + 1);
+  const key = (p: [number, number]) => `${p[0]},${p[1]}`;
+  const onPath = new Set(WALK.map(key));
+  const rooms = new Map<string, R & { id: string }>();
+  const edges: E[] = [];
+  path.forEach((p, i) => {
+    rooms.set(key(p), room(p[0], p[1], true, i === 0 ? 'start' : 'task', i === 0 ? 'Entrance' : undefined));
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const q: [number, number] = [p[0] + dx, p[1] + dy];
+      if (q[0] < 0 || q[1] < 0 || q[0] > 6 || q[1] > 6) continue;
+      const next = WALK[WALK.findIndex((w) => key(w) === key(p)) + 1];
+      const isNext = next && key(next) === key(q);
+      if (!isNext && onPath.has(key(q))) continue; // the path's own rooms are linked only in walking order
+      if (!isNext && (p[0] + p[1] + dx * 3 + dy) % 3 === 0) continue; // not every wall has a door
+      if (!rooms.has(key(q))) rooms.set(key(q), room(q[0], q[1], false, (q[0] * 7 + q[1]) % 5 === 0 ? 'chest' : 'task'));
+      edges.push(edge(p, q));
+    }
+  });
+  const cur = path[path.length - 1]!;
+  return { rooms: [...rooms.values()], edges, current: `fog-${cur[0]}-${cur[1]}` };
 }

@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { APP_NAME, type Me, type MeResponse } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { PixiBoard } from './game/PixiBoard';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
-import { contentSceneTeams, contentSceneView, fogSceneView, previewTeams, previewView } from './game/previewFixture';
+import { contentSceneTeams, contentSceneView, FOG_WALK_STEPS, fogSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 
 type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'user'; me: Me };
@@ -49,6 +49,7 @@ export function App() {
   if (window.location.pathname === '/not-invited') return <NotInvited />;
   if (import.meta.env.DEV && window.location.pathname === '/preview') {
     const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
+    if (scene === 'fog-b') return <FogWalk />;
     const view = scene === 'content' ? contentSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
     const teams = scene === 'content' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
     return (
@@ -123,6 +124,24 @@ export function App() {
         <p>In RuneLite, open the "Dink for Discord" plugin, set Min Loot Value to 0 and paste this as the Loot webhook URL. Keep it private: it identifies you.</p>
         <code>{me.dinkWebhookUrl}</code>
       </details>
+    </main>
+  );
+}
+
+/** Dev-only fog scene B (art/FOG-OF-WAR.md): the scripted walk, one step every FOG_WALK_MS; `window.__fogStep(n)` jumps (captures). */
+const FOG_WALK_MS = 3000;
+function FogWalk() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setStep((s) => (s + 1) % FOG_WALK_STEPS), FOG_WALK_MS);
+    (window as unknown as { __fogStep: (n: number) => void }).__fogStep = (n) => { window.clearInterval(id); setStep(n); };
+    return () => window.clearInterval(id);
+  }, []);
+  const view = useMemo(() => fogSceneView(`b${step}`), [step]);
+  return (
+    <main className="splash">
+      <h1>{APP_NAME}</h1>
+      <PixiBoard view={view} teams={contentSceneTeams} myTeamId="me" onMove={() => undefined} />
     </main>
   );
 }

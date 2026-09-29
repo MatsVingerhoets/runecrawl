@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { Application, BitmapText, Container, Graphics, type Sprite, type Ticker, TilingSprite } from 'pixi.js';
+import { Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
-import { DEFAULT_THEME, fogTexture, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
+import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
 import { CELL, CONTENT_ART, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import { enemyFor, enemySprite } from './enemies';
-import { cloudRects, FOG, fogCells, veilRects } from './fog';
+import { blendFogField, FOG, fogCells, fogField, type FogField, veilRects, type Visibility } from './fog';
+import { createMist, type Mist } from './fogMist';
 
 const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART];
 
@@ -49,8 +50,57 @@ interface Scene {
   app: Application;
   world: Container;
   layer: Container;
-  /** the fog-of-war cloud animation, replaced on every draw */
-  fogTick?: (t: Ticker) => void;
+  /** fog of war: clock, per-labyrinth mist + transition state (survives redraws so the mist never jumps) */
+  fog: FogScene;
+}
+
+interface FogLab {
+  /** target field and the shape it is morphing out of since `start` (performance.now ms) */
+  field: FogField;
+  from: FogField;
+  start: number;
+  /** visibility per cell now, the one before the last change, and when it changed */
+  vis: Map<string, Visibility>;
+  prevVis: Map<string, Visibility>;
+  visAt: number;
+  mist?: Mist;
+}
+interface FogScene {
+  clock: number;
+  sinceRender: number;
+  labs: Map<string, FogLab>;
+  /** objects fading out after a visibility change: the veil over the room just entered, rooms the mist closes over */
+  fades: { obj: Container; start: number; ms: number }[];
+}
+
+const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const sameField = (a: FogField, b: FogField) => a.w === b.w && a.h === b.h && a.data.every((v, i) => Math.abs(v - b.data[i]!) < 1e-4);
+const sameVis = (a: Map<string, Visibility>, b: Map<string, Visibility>) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
+
+/** The fog ticker: advances the mist clock, redraws each mist at FOG.cloudFps (FOG.transitionFps while a transition runs), runs the fades. */
+function fogTicker(scene: Scene) {
+  return (ticker: Ticker) => {
+    const f = scene.fog;
+    const now = performance.now();
+    f.clock += ticker.deltaMS / 1000;
+    f.sinceRender += ticker.deltaMS;
+    let moving = false;
+    const mixes = [...f.labs.values()].map((l) => {
+      const m = ease((now - l.start) / FOG.hiddenToAdjacentMs);
+      if (m < 1) moving = true;
+      return m;
+    });
+    if (f.sinceRender >= 1000 / (moving ? FOG.transitionFps : FOG.cloudFps)) {
+      f.sinceRender = 0;
+      [...f.labs.values()].forEach((l, i) => l.mist?.update(f.clock, mixes[i]!));
+    }
+    f.fades = f.fades.filter((d) => {
+      if (d.obj.destroyed) return false;
+      const k = ease((now - d.start) / d.ms);
+      d.obj.alpha = 1 - k;
+      return k < 1;
+    });
+  };
 }
 
 export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false }: PixiBoardProps) {
@@ -76,8 +126,9 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false }: 
       const layer = new Container();
       world.addChild(layer);
       app.stage.addChild(world);
-      scene = { app, world, layer };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [] } };
       sceneRef.current = scene;
+      app.ticker.add(fogTicker(scene));
       installPanZoom(app, world);
       draw(scene, latest.current, centeredOnce);
     })();
@@ -85,6 +136,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false }: 
       cancelled = true;
       sceneRef.current = null;
       if (scene) {
+        for (const l of scene.fog.labs.values()) l.mist?.destroy();
         scene.app.destroy(true, { children: true });
         scene = null;
       }
@@ -179,37 +231,6 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell): 
   return c;
 }
 
-/** relative drift speed and alpha per cloud layer (back → front); everything else comes from FOG */
-const FOG_LAYER_SPEED = [0.5, 1, 1.7];
-const FOG_LAYER_ALPHA = [0.9, 0.7, 0.55];
-
-/**
- * The cloud fog of one labyrinth (fog-of-war ticket 2): an opaque charcoal base plus up to FOG.cloudLayers tiling mist
- * layers, all masked to the hidden cells (+ half gaps), so the mist is one mass that ends exactly where the hidden
- * area ends. The TilingSprites are returned in `clouds` for the ticker to drift.
- */
-function cloudFog(lab: LabLayout, rects: Rect[], clouds: TilingSprite[]): Container {
-  const c = new Container();
-  if (rects.length === 0) return c;
-  const mask = new Graphics();
-  for (const r of rects) mask.rect(lab.ox + r.x, lab.oy + r.y, r.w, r.h).fill(0xffffff);
-  c.addChild(mask);
-  c.mask = mask;
-  const x0 = lab.ox - GAP / 2, y0 = lab.oy - GAP / 2, w = lab.cols * PITCH, h = lab.rows * PITCH;
-  c.addChild(new Graphics().rect(x0, y0, w, h).fill({ color: FOG.cloudTint, alpha: FOG.cloudOpacity }));
-  for (let i = 0; i < FOG.cloudLayers; i++) {
-    const texture = fogTexture(i);
-    if (!texture) break;
-    const ts = new TilingSprite({ texture, width: w, height: h });
-    ts.position.set(x0, y0);
-    ts.tilePosition.set(i * 37, i * 53); // layers start out of phase so their shapes never line up
-    ts.tint = 0xffffff;
-    clouds.push(ts);
-    c.addChild(ts);
-  }
-  return c;
-}
-
 function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, cell: MazeCell): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
@@ -243,15 +264,19 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const plates = new Container();
   const rooms = new Container();
   const contents = new Container();
-  const veil = new Graphics(); // fog of war (art/FOG-OF-WAR.md): the adjacent-room veil and the cloud fog are their own layers above rooms + contents, below the UI (frames, tokens, chrome)
+  const leaving = new Container(); // rooms the mist is closing over (fading out under it)
+  const veil = new Graphics(); // fog of war (art/FOG-OF-WAR.md): the adjacent-room veil and the mist are their own layers above rooms + contents, below the UI (frames, tokens, chrome)
   const fog = new Container();
-  const clouds: TilingSprite[] = []; // animated by the fog ticker below
-  if (scene.fogTick) app.ticker.remove(scene.fogTick);
   const frames = new Graphics();
   const tokens = new Container();
   const chrome = new Container();
-  layer.addChild(plates, rooms, contents, veil, fog, frames, tokens, chrome);
-  if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer }; // dev only: lets headless screenshots frame a region exactly
+  layer.addChild(plates, rooms, contents, leaving, veil, fog, frames, tokens, chrome);
+  const now = performance.now();
+  const fogPrev = scene.fog.labs;
+  scene.fog.labs = new Map();
+  scene.fog.fades = [];
+  for (const l of fogPrev.values()) l.mist?.destroy();
+  if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
 
   const makeInteractive = (c: Container, r: RoomView) => {
@@ -277,11 +302,11 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const title = text(lab.name.toUpperCase(), FONT.title, { size: FONT_SIZE * 2 });
     title.anchor.set(0.5, 0.5);
     title.position.set(p.x + p.w / 2, p.y + TITLE_H / 2 + PAD / 2);
-    plates.addChild(title);
+    chrome.addChild(title); // plate title + counter are UI: above the fog, which may drift under the title band
     const sub = text(`${li + 1} / ${labs.length}`, FONT.dim);
     sub.anchor.set(1, 0.5);
     sub.position.set(p.x + p.w - PAD / 2, p.y + TITLE_H / 2 + PAD / 2);
-    plates.addChild(sub);
+    chrome.addChild(sub);
 
     // --- the maze: per-cell room data + corridors from the edges the client knows (mazeLayout, tested)
     const labRooms = view.rooms.filter((r) => r.labyrinth === lab.id && r.kind !== 'boss').map((r) => { const kind = enemyFor(r.task?.title); return kind ? { ...r, enemy: enemySprite(kind) } : r; });
@@ -291,8 +316,34 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // the cloud cover, adjacent cells are drawn and veiled, visible / discovered cells are drawn plain
     const visibility = fogCells(maze, cur);
     const visibilityAt = new Map(visibility.map((c) => [`${c.x},${c.y}`, c.visibility]));
-    for (const vr of veilRects(visibility)) veil.rect(lab.ox + vr.x, lab.oy + vr.y, vr.w, vr.h).fill({ color: FOG.veilTint, alpha: FOG.veilOpacity });
-    fog.addChild(cloudFog(lab, cloudRects(visibility), clouds));
+    for (const vr of veilRects(visibility, maze.corridors)) veil.rect(lab.ox + vr.x, lab.oy + vr.y, vr.w, vr.h).fill({ color: FOG.veilTint, alpha: FOG.veilOpacity });
+
+    // the mist: one field for the whole labyrinth; when it changed, morph out of whatever is on screen right now
+    const field = fogField(visibility, lab.cols, lab.rows);
+    const was = fogPrev.get(lab.id);
+    let from = field, start = -Infinity;
+    if (was && sameField(was.field, field)) ({ from, start } = was);
+    else if (was) { from = blendFogField(was.from, was.field, ease((now - was.start) / FOG.hiddenToAdjacentMs)); start = now; }
+    let prevVis = new Map<string, Visibility>(), visAt = -Infinity;
+    if (was && sameVis(was.vis, visibilityAt)) ({ prevVis, visAt } = was);
+    else if (was) { prevVis = was.vis; visAt = now; }
+    const mist = createMist(field, from, { x: lab.ox, y: lab.oy });
+    mist.view.position.set(lab.ox + field.x0, lab.oy + field.y0);
+    fog.addChild(mist.view);
+    scene.fog.labs.set(lab.id, { field, from, start, vis: visibilityAt, prevVis, visAt, mist });
+    scene.fog.sinceRender = Infinity; // render the new mist on the next tick
+    // the veil lifts off the room just entered (adjacent → visible)
+    if (now - visAt < FOG.adjacentToVisibleMs) {
+      const lifted = visibility.filter((c) => c.visibility === 'visible' && prevVis.get(`${c.x},${c.y}`) === 'adjacent').map((c) => ({ ...c, visibility: 'adjacent' as const }));
+      if (lifted.length) {
+        const g = new Graphics();
+        for (const vr of veilRects(lifted, maze.corridors)) g.rect(lab.ox + vr.x, lab.oy + vr.y, vr.w, vr.h).fill({ color: FOG.veilTint, alpha: FOG.veilOpacity });
+        veil.parent!.addChildAt(g, veil.parent!.getChildIndex(veil) + 1);
+        scene.fog.fades.push({ obj: g, start: visAt, ms: FOG.adjacentToVisibleMs });
+      }
+    }
+    /** a room that just became hidden stays drawn (fading) while the mist closes over it */
+    const closing = (x: number, y: number) => now - visAt < FOG.hiddenToAdjacentMs && (prevVis.get(`${x},${y}`) ?? 'hidden') !== 'hidden';
 
     // --- cells: floor + wall bands each
     for (const mc of maze.cells) {
@@ -300,8 +351,17 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const { x, y } = mc;
         const r = byPos.get(`${lab.id}:${x},${y}`);
         const o = cellOrigin(lab, x, y);
-        if (visibilityAt.get(`${x},${y}`) === 'hidden') continue; // under the clouds: no silhouette, no sprites
-        const dim = 1; // the veil / clouds do the darkening now
+        const dim = 1; // the veil / mist do the darkening now
+        if (visibilityAt.get(`${x},${y}`) === 'hidden') { // under the mist: no silhouette, no sprites…
+          if (!closing(x, y)) continue;
+          const c = new Container(); // …except while the mist is still closing over it
+          c.addChild(roomCell(o, th, dim, mc));
+          if (r) c.addChild(roomContent(o, dim, mc));
+          if (prevVis.get(`${x},${y}`) === 'adjacent') c.addChild(new Graphics().rect(o.x, o.y, CW, CH).fill({ color: FOG.veilTint, alpha: FOG.veilOpacity }));
+          leaving.addChild(c);
+          scene.fog.fades.push({ obj: c, start: visAt, ms: FOG.hiddenToAdjacentMs });
+          continue;
+        }
         rooms.addChild(roomCell(o, th, dim, mc));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
@@ -425,21 +485,6 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     }
   });
 
-  // --- fog-of-war clouds: slow drift, each layer at its own speed, a slight vertical roll, a subtle opacity swell
-  if (clouds.length) {
-    let t = 0;
-    const tick = (ticker: Ticker) => {
-      t += ticker.deltaMS / 1000;
-      clouds.forEach((c, i) => {
-        const k = FOG_LAYER_SPEED[i % FOG_LAYER_SPEED.length]!;
-        c.tilePosition.x = (t * FOG.cloudSpeed * k) % c.texture.width;
-        c.tilePosition.y = Math.sin(t * 0.12 * k + i) * 6 * FOG.cloudDrift;
-        c.alpha = FOG_LAYER_ALPHA[i % FOG_LAYER_ALPHA.length]! * FOG.cloudOpacity * (1 + 0.06 * FOG.cloudDrift * Math.sin(t * 0.3 + i * 2));
-      });
-    };
-    scene.fogTick = tick;
-    app.ticker.add(tick);
-  }
 
   // --- frames for current / enterable / locked (around the floor of the room)
   for (const r of view.rooms) {

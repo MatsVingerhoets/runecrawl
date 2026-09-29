@@ -23,7 +23,9 @@
 - `scaffold-monorepo` done: npm workspaces (shared/server/client), Fastify + Vite middleware on one port in dev, static serving in prod, `/api/health`, Vitest, ESLint + typecheck, multi-stage Dockerfile. Dev command registered (`npm run dev`).
 
 ## In progress / where we left off
-- Nothing half-done.
+- **Fog of war v3 — one continuous mist mass (tickets 03 doing + 04 code done), awaiting the owner's verdict (2026-09-29).** `fogField()` in `fog.ts` (hidden cells + gaps blurred, rooms cut out), `fogMist.ts` (CPU noise → 4 px pixel-art canvas, dome-noise puffs with lit tops, edge drift/curl, 8 fps), `fogNoise.ts` (tileable tables), transitions in `PixiBoard.tsx` (`scene.fog`: field morph with per-pixel sweep, veil fade, rooms fading under the closing mist). Veil = adjacent room + near corridor halves only. Old tiling mist, puffs and `scripts/fog-kit.mjs` retired. Captures `/art/fog-mass-a|c|d|x2.png`, `/art/fog-drift-t0|t2.png`, `/art/fog-retreat.png`; live `/preview?scene=fog-a|c|d|b` (b = walk). 118 tests. **Next:** owner feedback → tune `FOG` (tones, softness, drift, speed, pixel size), then close 03 + 04, then 05 integration (real board + WS nudges, admin reveal-all).
+- Atlas cache-bust (2026-09-29): `meta.image` is `runecrawl-32.png?v=<sha1>` so a stale cached sheet can never pair with repacked rects (owner saw chests/skeletons in the fog edge after a repack).
+- Dev hook: `window.__rc = { world, layer, app, fog }` on `/preview` (captures: stop `app.ticker`, call `mist.update(clock, mix)` to pin a transition frame).
 
 ## Next steps
 1. **Board visuals discussion (2026-09-27, in progress, no code yet):** proposed painted backdrop + modular cell kit + AI task vignettes/markers/tokens; tools Retro Diffusion / PixelLab + Aseprite + one Lospec palette; start with one "golden cell". Waiting on owner's answers: perspective, per-cell monster art, grid themes/raids, 64px cells, phone layout, tool/budget/API key, animation. Then write style guide + asset tickets.
