@@ -99,10 +99,30 @@ async function loadAtlas(): Promise<Spritesheet | null> {
   }
 }
 
+/**
+ * Room-label styling (content-kit ticket 9, art/CONTENT-KIT.md §9): Tiny5 16 px, 2 px outline in the kit's
+ * joint brown (`#2c1f10`), fill = parchment beige by default. The other candidates stay installable so the
+ * owner can compare them on the real board: `/preview?label=gold|parchment|white|osrs` (dev only).
+ */
+export const LABEL_STYLES = {
+  parchment: { fill: '#e8d9b0', stroke: '#2c1f10' }, // default: warm, in the sandstone family, clearly a UI layer
+  gold: { fill: '#c9a24a', stroke: '#2c1f10' }, // muted gold
+  white: { fill: '#f3ebdc', stroke: '#2c1f10' }, // warm off-white
+  osrs: { fill: '#ffff00', stroke: '#000000' }, // the previous OSRS-yellow on black
+} as const;
+export type LabelStyle = keyof typeof LABEL_STYLES;
+export const DEFAULT_LABEL_STYLE: LabelStyle = 'parchment';
+export function labelStyle(): LabelStyle {
+  if (!import.meta.env.DEV) return DEFAULT_LABEL_STYLE;
+  const q = new URLSearchParams(window.location.search).get('label');
+  return q && q in LABEL_STYLES ? (q as LabelStyle) : DEFAULT_LABEL_STYLE;
+}
+
 function installFonts() {
-  const base = { fontFamily: 'Tiny5', fontSize: FONT_SIZE, stroke: { color: '#000000', width: 2 } };
+  const label = LABEL_STYLES[labelStyle()];
+  const base = { fontFamily: 'Tiny5', fontSize: FONT_SIZE, stroke: { color: '#000000', width: 2 } }; // chrome (titles, plain, dim) keeps its black outline
   const opts = { resolution: 1, padding: 2, chars: [[' ', '~']] as string[][], textureStyle: { scaleMode: 'nearest' as const } };
-  BitmapFont.install({ name: FONT.label, style: { ...base, fill: '#ffff00' }, ...opts });
+  BitmapFont.install({ name: FONT.label, style: { ...base, fill: label.fill, stroke: { color: label.stroke, width: 2 } }, ...opts });
   BitmapFont.install({ name: FONT.title, style: { ...base, fill: '#ff981f' }, ...opts });
   BitmapFont.install({ name: FONT.plain, style: { ...base, fill: '#ffffff' }, ...opts });
   BitmapFont.install({ name: FONT.dim, style: { ...base, fill: '#9a8f7a' }, ...opts });

@@ -193,11 +193,35 @@ A sprite passes only if **all** hold, checked in this order:
 
 Rules 2–5 are what `scripts/content-check.mjs` prints; rule 6 is the screenshot; rule 7 is chat.
 
-## 9. Labels are UI, not art
+## 9. Labels are UI, not art (ticket 9)
 
-Room names, "Entrance", "Chest", "Skeletons" … are Pixi bitmap text (Tiny5) in the label
-layer, never drawn into a sprite. Their colour and outline are decided in `content-kit-09`
-(candidates: muted gold, parchment beige, warm off-white on a `#2c1f10` outline).
+Room names ("Entrance", "Chest", "Skeletons: 5 Bones"), door-key labels and reward names are Pixi
+bitmap text in the label layer (8 in the room z-order), never drawn into a sprite. Defined in
+`client/src/game/art.ts` (`LABEL_STYLES`, `FONT.label`) and placed by `PixiBoard.tsx`.
+
+| | rule |
+|---|---|
+| font | Tiny5 (OFL, `client/public/fonts/`), installed as a Pixi bitmap font, nearest scaling |
+| size | 16 px = exact 2× pixels (8 font units per pixel), line height 18 |
+| fill | **parchment beige `#e8d9b0`** — warm, in the sandstone family, clearly not floor or wall |
+| outline | 2 px, joint brown `#2c1f10` (the kit's darkest tone, never black) |
+| shadow | none |
+| alignment | centred on the room's x centre |
+| placement | baseline 8 px above the floor's bottom edge (y 136); the label band is y 100–144 |
+| max line length | wrap width = cell − 40 = 120 px ≈ 15 characters; at most 2 lines; longer names are shortened in the data, never a third line |
+| spacing from content | ≥ 4 px: the enemy contact point is y 96, the primary object's y 88 |
+| corridor key label | same style, on the corridor's centre, above the one-way arrow when both exist |
+
+Candidates compared on the real board (`/art/labels-compare.png`, rows: parchment, muted gold
+`#c9a24a`, warm off-white `#f3ebdc`, previous OSRS yellow on black):
+
+![label candidates on the board](/art/labels-compare.png)
+
+Muted gold sinks into the floor (too close to the wall highlight), off-white is stark against the
+sandstone, OSRS yellow reads as a HUD from another game. Parchment keeps contrast over every floor
+variant and wear level without competing with the sprites. The alternatives stay installable for
+review: `/preview?label=gold|white|osrs` (dev only). Plate chrome (titles, START HERE, team tags)
+keeps its own orange / white on black — it is outside the rooms and not part of this rule.
 
 ## 10. Process rule (owner)
 
