@@ -63,4 +63,5 @@ carved registers carry the figurative detail instead. The teleport arrival (retu
 
 ## Status
 
-- 2026-09-29 — spec written; part 1 (back wall) authored and placed, awaiting the owner's verdict.
+- 2026-09-29 — spec written; part 1 (back wall) approved by the owner ("ooh i like the back wall").
+- 2026-09-29 — part 2 (processional path) authored and placed; the floor tile is centred on the axis so the whole room is mirror-symmetric. Awaiting the owner.

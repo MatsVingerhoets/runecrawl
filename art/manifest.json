@@ -290,6 +290,15 @@
       "$comment": "Boss kit part 1: tall top-right corner framing boss_wall_top_01; scripts/boss-kit.mjs."
     },
     {
+      "name": "boss_path_01",
+      "file": "boss_path_01.png",
+      "w": 48,
+      "h": 304,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit part 2 (art/BOSS-ROOM.md): the processional path inlaid in the boss room floor, centred, back wall to bottom wall; floor tones only; scripts/boss-kit.mjs."
+    },
+    {
       "name": "corridor_horizontal_01",
       "file": "corridor_horizontal_01.png",
       "w": 48,

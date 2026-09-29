@@ -106,12 +106,17 @@ export const BOSS_SPAN = 2;
 export const BOSS_SIZE = BOSS_SPAN * CELL + (BOSS_SPAN - 1) * GAP; // 368
 /** The boss room's back wall is twice a room's top band (art/BOSS-ROOM.md, boss kit part 1). */
 export const BOSS_WALL_TOP = 2 * WALL_TOP; // 48
+/** Width of the processional path down the middle of the boss room (boss kit 2). */
+export const BOSS_PATH_W = 48;
 
-/** Cover [start, start + length) with pieces of a seamless part `period` long: each piece's source offset continues the pattern. */
-export function tileRun(start: number, length: number, period: number): { pos: number; src: number; len: number }[] {
+/**
+ * Cover [start, start + length) with pieces of a seamless part `period` long: each piece's source offset continues the
+ * pattern. `phase` = the source offset at `start` (to centre a tile on an axis).
+ */
+export function tileRun(start: number, length: number, period: number, phase = 0): { pos: number; src: number; len: number }[] {
   const out: { pos: number; src: number; len: number }[] = [];
   for (let d = 0; d < length; ) {
-    const src = d % period, len = Math.min(period - src, length - d);
+    const src = (d + phase) % period, len = Math.min(period - src, length - d);
     out.push({ pos: start + d, src, len });
     d += len;
   }
@@ -123,9 +128,13 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE): Part[] {
   const inner = size - 2 * WALL, sideLen = size - BOSS_WALL_TOP - WALL;
   const parts: Part[] = [];
   // floor: the seamless tile over the whole floor (its last rows run under the bottom wall, like a cell's)
+  // the floor tile is centred on the room's axis, so its seams fall symmetrically either side of the path
+  const floorPhase = (((WALL - (size / 2 - FLOOR_TILE / 2)) % FLOOR_TILE) + FLOOR_TILE) % FLOOR_TILE;
   for (const row of tileRun(BOSS_WALL_TOP, sideLen + 8, FLOOR_TILE))
-    for (const col of tileRun(WALL, inner, FLOOR_TILE))
+    for (const col of tileRun(WALL, inner, FLOOR_TILE, floorPhase))
       parts.push({ name: floorVariant, x: col.pos, y: row.pos, w: col.len, h: row.len, ox: col.src, oy: row.src, layer: 'floor' });
+  // the processional path (boss kit 2), centred, from the back wall to the bottom wall; the dais will sit over its top end
+  parts.push({ name: 'boss_path_01', x: (size - BOSS_PATH_W) / 2, y: BOSS_WALL_TOP, w: BOSS_PATH_W, h: sideLen, layer: 'overlay' });
   parts.push({ name: 'boss_wall_top_01', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
   for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {
     parts.push({ name: 'wall_left_01', x: 0, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });

@@ -4,7 +4,7 @@
 // pilasters with lotus capitals · a winged sun disk over the centre (faded-red accent, the kit's accent row) · a double
 // course of staggered blocks · the 2-px base line. Mirror-symmetric about the vertical centre line.
 // Plus the 24-authored-tall top corners that frame it. ×2 on screen.
-// Usage: node scripts/boss-kit.mjs  → art/gen/boss_wall_top_01.png, boss_corner_tl_01.png, boss_corner_tr_01.png
+// Usage: node scripts/boss-kit.mjs  → art/gen/boss_wall_top_01.png, boss_corner_tl_01.png, boss_corner_tr_01.png, boss_path_01.png
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -100,8 +100,35 @@ function corner(left) {
   return png;
 }
 
+// Boss kit part 2: the processional path, inlaid in the floor from the back wall to the bottom wall (the dais will
+// cover its top end). Opaque slabs in the FLOOR's own tones (a tint over the floor tile would let its joints show
+// through): two thin border lines — a dark joint and a lit inner edge — then full-width slabs with fine joints, every
+// other one with a small inlaid lozenge. Low contrast by design: it must stay quieter than the boss, label and tokens.
+const F = { light: '#715836', mid: '#6a512f', base: '#634b2b', low: '#5c4527', dark: '#523c20', joint: '#48351e' };
+function path() {
+  const W = 24, H = 152, SLAB = 12;
+  const { png, put, rect } = canvas(W, H);
+  const r = rnd(7);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W / 2; x++) { // stone speckle, mirrored so the path stays symmetric
+    const c = r() < 0.18 ? F.low : r() < 0.1 ? F.mid : F.base;
+    put(x, y, c); put(W - 1 - x, y, c);
+  }
+  for (const x of [0, W - 1]) rect(x, 0, 1, H, F.joint); // border: dark joint line…
+  for (const x of [1, W - 2]) rect(x, 0, 1, H, F.light); // …and a lit inner edge, the path set a hair above the floor
+  for (let y = SLAB; y < H; y += SLAB) { rect(2, y, W - 4, 1, F.joint); rect(2, y + 1, W - 4, 1, F.mid); } // slab joints, lit lip below
+  for (let k = 0, y = SLAB / 2; y < H; k++, y += SLAB) if (k % 2) { // inlaid lozenge in every other slab
+    const cx = W / 2;
+    put(cx - 1, y - 2, F.dark); put(cx, y - 2, F.dark);
+    rect(cx - 2, y - 1, 4, 1, F.dark); put(cx - 1, y - 1, F.low); put(cx, y - 1, F.low);
+    rect(cx - 2, y, 4, 1, F.dark); put(cx - 1, y, F.low); put(cx, y, F.low);
+    put(cx - 1, y + 1, F.dark); put(cx, y + 1, F.dark);
+  }
+  return png;
+}
+
 fs.mkdirSync('art/gen', { recursive: true });
 fs.writeFileSync('art/gen/boss_wall_top_01.png', PNG.sync.write(backWall()));
 fs.writeFileSync('art/gen/boss_corner_tl_01.png', PNG.sync.write(corner(true)));
 fs.writeFileSync('art/gen/boss_corner_tr_01.png', PNG.sync.write(corner(false)));
-console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24)');
+fs.writeFileSync('art/gen/boss_path_01.png', PNG.sync.write(path()));
+console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152)');
