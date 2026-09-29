@@ -29,6 +29,8 @@ export interface RoomSpec {
   south: boolean;
   west: boolean;
   floorVariant: string;
+  /** Closed gates over open sides (gate kit): a locked doorway shows `gate_<side>_closed_01` on its door piece. */
+  gates?: { north?: boolean; east?: boolean; south?: boolean; west?: boolean };
 }
 
 export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition' | 'overlay' | 'content';
@@ -73,10 +75,17 @@ export function roomParts(spec: RoomSpec): Part[] {
     { name: 'corner_bl_01', x: 0, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
     { name: 'corner_br_01', x: CELL - WALL, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
   ];
-  if (spec.north) parts.push({ name: 'door_top_01', x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP, layer: 'door' });
-  if (spec.south) parts.push({ name: 'door_bottom_01', x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL, layer: 'door' });
-  if (spec.west) parts.push({ name: 'door_left_01', x: 0, y: DOOR_Y, w: WALL, h: DOOR, layer: 'door' });
-  if (spec.east) parts.push({ name: 'door_right_01', x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR, layer: 'door' });
+  const doors: ['north' | 'south' | 'west' | 'east', string, string, Rect][] = [
+    ['north', 'door_top_01', 'gate_top_closed_01', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }],
+    ['south', 'door_bottom_01', 'gate_bottom_closed_01', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }],
+    ['west', 'door_left_01', 'gate_left_closed_01', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }],
+    ['east', 'door_right_01', 'gate_right_closed_01', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }],
+  ];
+  for (const [side, door, gate, r] of doors) {
+    if (!spec[side]) continue;
+    parts.push({ name: door, ...r, layer: 'door' });
+    if (spec.gates?.[side]) parts.push({ name: gate, ...r, layer: 'door' }); // the gate sits on the door piece, same footprint
+  }
   return parts;
 }
 

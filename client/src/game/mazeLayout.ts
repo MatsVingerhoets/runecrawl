@@ -28,6 +28,8 @@ export interface LayoutRoom {
 export interface LayoutEdge {
   from: string;
   to: string;
+  /** a door on the edge; closed (`open: false`) → a gate on both door pieces (gate kit) */
+  door?: { open: boolean };
 }
 
 export type FogState = 'unknown' | 'known' | 'visited';
@@ -88,8 +90,13 @@ export function mazeLayout(
   const byPos = new Map<string, LayoutRoom>();
   for (const r of rooms) byPos.set(`${r.x},${r.y}`, r);
   const linked = new Set<string>();
-  for (const e of edges) { linked.add(`${e.from}>${e.to}`); linked.add(`${e.to}>${e.from}`); }
+  const locked = new Set<string>();
+  for (const e of edges) {
+    linked.add(`${e.from}>${e.to}`); linked.add(`${e.to}>${e.from}`);
+    if (e.door && !e.door.open) { locked.add(`${e.from}>${e.to}`); locked.add(`${e.to}>${e.from}`); }
+  }
   const connected = (a: LayoutRoom | undefined, b: LayoutRoom | undefined) => !!a && !!b && linked.has(`${a.id}>${b.id}`);
+  const gated = (a: LayoutRoom | undefined, b: LayoutRoom | undefined) => !!a && !!b && locked.has(`${a.id}>${b.id}`);
   const stateOf = (r: LayoutRoom | undefined): FogState => (!r ? 'unknown' : visited(r.id) ? 'visited' : 'known');
   const floors = FLOORS.filter((f) => available.includes(f));
   const overlayNames = available.filter((n) => n.startsWith('overlay_'));
@@ -102,12 +109,14 @@ export function mazeLayout(
       const state = stateOf(r);
       const key = r?.id ?? `${labId}:${x},${y}`;
       const open = (dx: number, dy: number) => state !== 'unknown' && connected(r, byPos.get(`${x + dx},${y + dy}`));
+      const gate = (dx: number, dy: number) => open(dx, dy) && gated(r, byPos.get(`${x + dx},${y + dy}`));
       const config: RoomContentConfig = r && state !== 'unknown'
         ? resolveContent({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, reward: r.reward, enemy: r.enemy }, available, r.name ?? '', state === 'known' ? 'unknown' : undefined)
         : { type: 'empty', label: '' };
       cells.push({
         x, y, id: r?.id, state, key,
         north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0),
+        gates: { north: gate(0, -1), east: gate(1, 0), south: gate(0, 1), west: gate(-1, 0) },
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
         overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames),

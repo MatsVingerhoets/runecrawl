@@ -10,7 +10,7 @@ const rooms = [
   { id: 'D', x: 1, y: 1, name: 'Zombies: 10 Fishing bait', enemy: 'enemy_zombie_01' },
 ];
 const edges = [
-  { from: 'A', to: 'B' },
+  { from: 'A', to: 'B', door: { key: 'key:bronze', open: false } }, // locked → a gate on both door pieces
   { from: 'C', to: 'A' }, // direction does not matter for the layout
 ];
 const AVAILABLE = [...FLOORS, ...WEAR.map((d) => d.name), 'content_entrance_01', 'content_chest_01', 'content_chest_open_01', 'enemy_skeleton_01'];
@@ -45,6 +45,14 @@ describe('mazeLayout', () => {
     expect(cell(2, 0)).toMatchObject({ id: undefined, state: 'unknown', north: false, east: false, south: false, west: false, overlays: [], content: [], config: { type: 'empty', label: '' } });
     expect(cell(2, 0).key).toBe('toa:2,0');
     expect(FOG_DIM.unknown).toBeLessThan(FOG_DIM.known);
+  });
+
+  it('puts a closed gate on both ends of a locked edge and nowhere else', () => {
+    expect(cell(0, 0).gates).toEqual({ north: false, east: true, south: false, west: false });
+    expect(cell(1, 0).gates).toEqual({ north: false, east: false, south: false, west: true });
+    expect(cell(0, 1).gates).toEqual({ north: false, east: false, south: false, west: false });
+    const unlocked = mazeLayout('toa', 3, 2, rooms, [{ from: 'A', to: 'B', door: { open: true } }], visited, AVAILABLE);
+    expect(unlocked.cells.find((c) => c.id === 'A')!.gates!.east).toBe(false);
   });
 
   it('draws a corridor for every connected pair and nothing in the other gaps', () => {

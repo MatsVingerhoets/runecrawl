@@ -115,13 +115,34 @@ same lock via `input_palette`.
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.
 - Layering per corridor: base → overlay → transitions → key text / arrow.
 
+## Gates (owner brief 2026-09-29: modular tomb gates for the doorways)
+
+A locked doorway (`edge.door.open === false`) shows a **closed barred gate** on the door piece at both
+ends of the edge; an open door shows the bare door piece (raised-gate variants: `gate-kit-02`, only if
+wanted). Same projection and palette as the room: a flat map symbol of a portcullis-style gate — two posts
+on the jambs, top / middle / bottom rails, four bars with the floor visible between them, small bronze
+bosses where rails cross bars, a few corrosion pits and rust flecks. Authored by `scripts/gate-kit.mjs`
+(the doors, corners and wear were authored the same way; RD Pro cannot draw structure at this size).
+
+| piece | size (screen / authored) | where |
+|---|---|---|
+| `gate_top_closed_01` | 48 × 24 (24 × 12) | over `door_top_01` (three rails) |
+| `gate_bottom_closed_01` | 48 × 16 (24 × 8) | over `door_bottom_01` (two rails) |
+| `gate_left_closed_01` / `gate_right_closed_01` | 16 × 48 (8 × 24) | over `door_left/right_01` (the bottom gate rotated, mirrored for the right side) |
+
+- Metal palette: dark iron `#42321d`, lit edge `#614c2b`, pits `#3b2f1f`, rust `#6e4a2a`, bosses
+  `#8c7040`, outline `#2c1f10` on the outer post edges and under the bottom rail — hue ≈ 34° like the floor
+  (a greyer iron read olive next to the sandstone). Bars are 2 authored px (4 on screen) with 2 px gaps.
+- Placement: `roomParts(spec)` adds the gate right after its door piece when `spec.gates.<side>`;
+  `mazeLayout()` sets `gates` from locked edges. The corridor keeps the key label + key sprite.
+
 ## Layering (renderer z-order per cell, bottom to top)
 
 1. floor variant (`floor_base_NN`)
 2. floor overlays
 3. walls: top, left, right, bottom
 4. corners
-5. door pieces (opaque, over their wall)
+5. door pieces (opaque, over their wall), then a closed gate over the door piece of a locked doorway
 6. wall / corner overlays
 7. special-room content through the CONTENT SLOT (32 × 32 in the clear centre, `CONTENT_SLOT`): start stairs, closed / opened chest; encounter art later through the same slot; boss = the alcove, keys = edge markers — never baked into the base parts — the sprites that go in here follow `art/CONTENT-KIT.md` (content kit: same density, palette envelope, dark-brown outlines, checked with `scripts/content-check.mjs`)
 8. label and `?`
