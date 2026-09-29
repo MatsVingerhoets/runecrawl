@@ -71,7 +71,7 @@ export const contentSceneView: TeamView = {
     { from: 'scene-entrance-1', to: 'scene-chest-0' },
     { from: 'scene-chest-0', to: 'scene-enemy-6', door: { key: 'key:bronze', open: false } },
     { from: 'scene-enemy-6', to: 'scene-key-2' },
-    { from: 'scene-key-2', to: 'scene-weathered-2' },
+    { from: 'scene-key-2', to: 'scene-weathered-2', door: { key: 'key:bronze', open: true } }, // unlocked: raised gates (gate-kit-02)
     { from: 'scene-weathered-2', to: 'scene-boss' },
   ],
   state: { currentRoom: 'scene-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] }, // current room = the alcove, so no frame or token covers the six rooms

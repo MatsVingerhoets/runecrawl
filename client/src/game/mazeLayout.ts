@@ -10,7 +10,7 @@
  * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
-import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
+import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, type GateState, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
@@ -28,7 +28,7 @@ export interface LayoutRoom {
 export interface LayoutEdge {
   from: string;
   to: string;
-  /** a door on the edge; closed (`open: false`) → a gate on both door pieces (gate kit) */
+  /** a door on the edge → a gate on both door pieces: closed while locked, raised once open (gate kit) */
   door?: { open: boolean };
 }
 
@@ -90,13 +90,13 @@ export function mazeLayout(
   const byPos = new Map<string, LayoutRoom>();
   for (const r of rooms) byPos.set(`${r.x},${r.y}`, r);
   const linked = new Set<string>();
-  const locked = new Set<string>();
+  const doorState = new Map<string, GateState>();
   for (const e of edges) {
     linked.add(`${e.from}>${e.to}`); linked.add(`${e.to}>${e.from}`);
-    if (e.door && !e.door.open) { locked.add(`${e.from}>${e.to}`); locked.add(`${e.to}>${e.from}`); }
+    if (e.door) { const g: GateState = e.door.open ? 'open' : 'closed'; doorState.set(`${e.from}>${e.to}`, g); doorState.set(`${e.to}>${e.from}`, g); }
   }
   const connected = (a: LayoutRoom | undefined, b: LayoutRoom | undefined) => !!a && !!b && linked.has(`${a.id}>${b.id}`);
-  const gated = (a: LayoutRoom | undefined, b: LayoutRoom | undefined) => !!a && !!b && locked.has(`${a.id}>${b.id}`);
+  const gated = (a: LayoutRoom | undefined, b: LayoutRoom | undefined): GateState => (a && b && doorState.get(`${a.id}>${b.id}`)) || false;
   const stateOf = (r: LayoutRoom | undefined): FogState => (!r ? 'unknown' : visited(r.id) ? 'visited' : 'known');
   const floors = FLOORS.filter((f) => available.includes(f));
   const overlayNames = available.filter((n) => n.startsWith('overlay_'));
@@ -109,7 +109,7 @@ export function mazeLayout(
       const state = stateOf(r);
       const key = r?.id ?? `${labId}:${x},${y}`;
       const open = (dx: number, dy: number) => state !== 'unknown' && connected(r, byPos.get(`${x + dx},${y + dy}`));
-      const gate = (dx: number, dy: number) => open(dx, dy) && gated(r, byPos.get(`${x + dx},${y + dy}`));
+      const gate = (dx: number, dy: number): GateState => open(dx, dy) && gated(r, byPos.get(`${x + dx},${y + dy}`));
       const config: RoomContentConfig = r && state !== 'unknown'
         ? resolveContent({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, reward: r.reward, enemy: r.enemy }, available, r.name ?? '', state === 'known' ? 'unknown' : undefined)
         : { type: 'empty', label: '' };

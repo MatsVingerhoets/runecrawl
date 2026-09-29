@@ -4,7 +4,8 @@
 // the opening, one inset line), a lintel, then thick vertical bars of dark oxidised iron with a slightly lighter
 // edge column, 1–2 plain reinforcement bars with a muted bronze top row, two rust flecks. Top 32×12, bottom 32×8,
 // sides 8×32 (bars run along the doorway so a side gate is a barred block, never a ladder). ×2 on screen.
-// Usage: node scripts/gate-kit.mjs  → art/gen/gate_{top,bottom,left,right}_closed_01.png
+// Open variants (gate-kit-02): the same gate raised into its lintel — frame, lintel and the bar tips only.
+// Usage: node scripts/gate-kit.mjs  → art/gen/gate_{top,bottom,left,right}_{closed,open}_01.png
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -23,7 +24,7 @@ const rnd = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; r
 const FRAME = 4, OPEN = 24;
 
 /** Top / bottom gate: frame | 24-px opening | frame across x; `depth` rows through the wall (12 top, 8 bottom). */
-function gateAcross(depth, seed) {
+function gateAcross(depth, seed, raised = false) {
   const W = FRAME * 2 + OPEN;
   const { png, rect, put } = canvas(W, depth);
   for (const x0 of [0, W - FRAME]) { // sandstone jambs
@@ -35,16 +36,18 @@ function gateAcross(depth, seed) {
   rect(0, 0, W, 1, M.stoneLight); // lintel
   rect(FRAME, 1, OPEN, 1, M.joint); // shadow under the lintel
   const bars = [0, 5, 10, 15, 20].map((x) => FRAME + x); // five 3-px bars, 2 px of floor between
-  for (const x of bars) { rect(x, 1, 3, depth - 1, M.ironDark); rect(x, 1, 1, depth - 1, M.ironEdge); }
-  const cross = depth >= 12 ? [3, depth - 4] : [Math.floor(depth / 2) - 1];
+  const barH = raised ? (depth >= 12 ? 3 : 2) : depth - 1; // raised: only the bar tips hang below the lintel
+  for (const x of bars) { rect(x, 1, 3, barH, M.ironDark); rect(x, 1, 1, barH, M.ironEdge); }
+  if (raised) { rect(FRAME, 1, OPEN - 1, 1, M.iron); for (const x of bars) put(x + 1, barH, M.iron); } // the bottom reinforcement bar sits in the lintel slot; tips catch a little light
+  const cross = raised ? [] : depth >= 12 ? [3, depth - 4] : [Math.floor(depth / 2) - 1];
   for (const y of cross) { rect(FRAME, y, OPEN - 1, 2, M.iron); rect(FRAME, y, OPEN - 1, 1, M.bronze); }
   const r = rnd(seed);
-  for (let i = 0; i < 2; i++) put(bars[Math.floor(r() * bars.length)] + 1 + Math.floor(r() * 2), 2 + Math.floor(r() * (depth - 3)), M.rust);
+  if (!raised) for (let i = 0; i < 2; i++) put(bars[Math.floor(r() * bars.length)] + 1 + Math.floor(r() * 2), 2 + Math.floor(r() * (depth - 3)), M.rust);
   return png;
 }
 
 /** Side gate: frame above | 24-px opening | frame below along y; 8 px through the wall. Bars run along the doorway. */
-function gateAlong(seed) {
+function gateAlong(seed, raised = false) {
   const H = FRAME * 2 + OPEN, W = 8;
   const { png, rect, put } = canvas(W, H);
   for (const y0 of [0, H - FRAME]) { // sandstone frame blocks above and below the opening
@@ -55,14 +58,22 @@ function gateAlong(seed) {
   }
   rect(0, FRAME, W, 1, M.joint); // shadow line where the gate meets the upper frame
   const bars = [0, 3, 6]; // three 2-px bars along the opening, 1 px of floor between
-  for (const x of bars) { rect(x, FRAME + 1, 2, OPEN - 1, M.ironDark); rect(x, FRAME + 1, 1, OPEN - 1, M.ironEdge); }
-  for (const y of [FRAME + 6, FRAME + 16]) { rect(0, y, W, 2, M.iron); rect(0, y, W, 1, M.bronze); } // two reinforcement bars
-  const r = rnd(seed);
-  for (let i = 0; i < 2; i++) put(1 + Math.floor(r() * 6), FRAME + 2 + Math.floor(r() * (OPEN - 4)), M.rust);
+  const barH = raised ? 3 : OPEN - 1; // raised: drawn up into the upper frame, only the tips show
+  for (const x of bars) { rect(x, FRAME + 1, 2, barH, M.ironDark); rect(x, FRAME + 1, 1, barH, M.ironEdge); }
+  if (raised) { rect(0, FRAME + 1, W, 1, M.iron); for (const x of bars) put(x + 1, FRAME + barH, M.iron); }
+  else {
+    for (const y of [FRAME + 6, FRAME + 16]) { rect(0, y, W, 2, M.iron); rect(0, y, W, 1, M.bronze); } // two reinforcement bars
+    const r = rnd(seed);
+    for (let i = 0; i < 2; i++) put(1 + Math.floor(r() * 6), FRAME + 2 + Math.floor(r() * (OPEN - 4)), M.rust);
+  }
   return png;
 }
 const mirrorX = (p) => { const o = new PNG({ width: p.width, height: p.height }); for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) { const s = (y * p.width + x) * 4, d = (y * p.width + (p.width - 1 - x)) * 4; for (let k = 0; k < 4; k++) o.data[d + k] = p.data[s + k]; } return o; };
 
-const out = { gate_top_closed_01: gateAcross(12, 31), gate_bottom_closed_01: gateAcross(8, 32), gate_left_closed_01: gateAlong(33) };
+const out = {
+  gate_top_closed_01: gateAcross(12, 31), gate_bottom_closed_01: gateAcross(8, 32), gate_left_closed_01: gateAlong(33),
+  gate_top_open_01: gateAcross(12, 31, true), gate_bottom_open_01: gateAcross(8, 32, true), gate_left_open_01: gateAlong(33, true), // gate-kit-02: raised
+};
 out.gate_right_closed_01 = mirrorX(out.gate_left_closed_01);
+out.gate_right_open_01 = mirrorX(out.gate_left_open_01);
 for (const [name, png] of Object.entries(out)) { fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(png)); console.log('wrote', name, png.width, png.height); }

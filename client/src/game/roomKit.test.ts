@@ -63,7 +63,7 @@ describe('floorVariantFor', () => {
 
 describe('roomParts gates (gate kit 1)', () => {
   it('lays a closed gate on the door piece of a gated open side, same footprint, after the door', () => {
-    const parts = roomParts({ north: true, east: true, south: false, west: true, floorVariant: 'floor_base_01', gates: { north: true, west: true, south: true } });
+    const parts = roomParts({ north: true, east: true, south: false, west: true, floorVariant: 'floor_base_01', gates: { north: 'closed', west: 'closed', south: 'closed' } });
     const names = parts.map((p) => p.name);
     expect(names).toContain('gate_top_closed_01');
     expect(names).toContain('gate_left_closed_01');
@@ -77,6 +77,7 @@ describe('roomParts gates (gate kit 1)', () => {
     expect(sideGate.y).toBeGreaterThanOrEqual(WALL_TOP); // never over the top band
     expect(parts.indexOf(gate)).toBeGreaterThan(parts.indexOf(door));
     expect(roomParts({ north: true, east: false, south: false, west: false, floorVariant: 'floor_base_01' }).map((p) => p.name)).not.toContain('gate_top_closed_01');
+    expect(roomParts({ north: true, east: true, south: false, west: false, floorVariant: 'floor_base_01', gates: { north: 'open', east: 'closed' } }).map((p) => p.name)).toEqual(expect.arrayContaining(['gate_top_open_01', 'gate_right_closed_01'])); // gate-kit-02: raised gate on an unlocked door
   });
 });
 

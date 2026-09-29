@@ -48,11 +48,12 @@ describe('mazeLayout', () => {
   });
 
   it('puts a closed gate on both ends of a locked edge and nowhere else', () => {
-    expect(cell(0, 0).gates).toEqual({ north: false, east: true, south: false, west: false });
-    expect(cell(1, 0).gates).toEqual({ north: false, east: false, south: false, west: true });
+    expect(cell(0, 0).gates).toEqual({ north: false, east: 'closed', south: false, west: false });
+    expect(cell(1, 0).gates).toEqual({ north: false, east: false, south: false, west: 'closed' });
     expect(cell(0, 1).gates).toEqual({ north: false, east: false, south: false, west: false });
     const unlocked = mazeLayout('toa', 3, 2, rooms, [{ from: 'A', to: 'B', door: { open: true } }], visited, AVAILABLE);
-    expect(unlocked.cells.find((c) => c.id === 'A')!.gates!.east).toBe(false);
+    expect(unlocked.cells.find((c) => c.id === 'A')!.gates!.east).toBe('open'); // unlocked: the raised gate
+    expect(mazeLayout('toa', 3, 2, rooms, [{ from: 'A', to: 'B' }], visited, AVAILABLE).cells.find((c) => c.id === 'A')!.gates!.east).toBe(false); // no door: no gate
   });
 
   it('draws a corridor for every connected pair and nothing in the other gaps', () => {

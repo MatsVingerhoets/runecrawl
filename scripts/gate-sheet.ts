@@ -1,6 +1,6 @@
 /**
- * Gate kit sheet: one room with all four doorways open and gated, ×3 → client/public/art/kit-gates-x3.png,
- * next to the same room ungated. Usage: npx tsx scripts/gate-sheet.ts
+ * Gate kit sheet: a room with four closed gates, the same with four raised gates, and ungated, ×K →
+ * client/public/art/kit-gates-xK.png. Usage: npx tsx scripts/gate-sheet.ts
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
@@ -10,10 +10,11 @@ const S = 2, K = Number(process.env.K ?? 3), gap = 8;
 const cellPx = (CELL / S) * K;
 const cache = new Map<string, PNG>();
 const img = (name: string) => cache.get(name) ?? (cache.set(name, PNG.sync.read(readFileSync(`art/gen/${name}.png`))), cache.get(name)!);
-const sheet = new PNG({ width: 2 * cellPx + gap, height: cellPx });
+const sheet = new PNG({ width: 3 * cellPx + 2 * gap, height: cellPx });
 sheet.data.fill(0x18); for (let i = 3; i < sheet.data.length; i += 4) sheet.data[i] = 255;
 const specs = [
-  { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_01', gates: { north: true, east: true, south: true, west: true } },
+  { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_01', gates: { north: 'closed' as const, east: 'closed' as const, south: 'closed' as const, west: 'closed' as const } },
+  { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_03', gates: { north: 'open' as const, east: 'open' as const, south: 'open' as const, west: 'open' as const } },
   { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' },
 ];
 specs.forEach((spec, i) => {

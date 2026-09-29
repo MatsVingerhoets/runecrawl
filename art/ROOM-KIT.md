@@ -117,8 +117,9 @@ same lock via `input_palette`.
 
 ## Gates (owner brief 2026-09-29: heavy tomb portcullises for the doorways)
 
-A locked doorway (`edge.door.open === false`) shows a **closed portcullis** at both ends of the edge; an open
-door shows the bare door piece (raised-gate variants: `gate-kit-02`, only if wanted). Same projection, pixel
+A doorway with a door shows a portcullis at both ends of the edge: **closed** while the door is locked
+(`edge.door.open === false`), **raised** once it has been unlocked (`open === true`) — the frame, the lintel and
+the bar tips hanging below it, the passage clear. A doorway without a door shows the bare door piece. Same projection, pixel
 size and stone as the room, but the **metal is a separate, desaturated set** so it reads as metal, not stone or
 wood: the gate is one of the darkest things in a room. Authored by `scripts/gate-kit.mjs` (v3; v1 read as a
 lattice / ladders, v2 was still sandstone-coloured).
@@ -128,6 +129,7 @@ lattice / ladders, v2 was still sandstone-coloured).
 | `gate_top_closed_01` | 64 × 24 (32 × 12) | over `door_top_01` and 8 px of wall strip on each side (`GATE_FRAME`) |
 | `gate_bottom_closed_01` | 64 × 16 (32 × 8) | over `door_bottom_01` + 8 px of wall strip each side |
 | `gate_left_closed_01` / `gate_right_closed_01` | 16 × 64 (8 × 32) | over `door_left/right_01` + 8 px of wall strip above and below |
+| `gate_top/bottom/left/right_open_01` | same footprints | the raised gate for an unlocked door (gate-kit-02): frame + lintel + 2–3 px of bar tips, no reinforcement bar in the opening |
 
 - **Construction:** a 4-authored-px sandstone frame on both sides of the 24-px opening (`#745c3a`, lit edge
   `#896a3e` facing the opening, joint `#2c1f10` on the outer edge, one inset line `#5f4828` — the only
@@ -138,8 +140,9 @@ lattice / ladders, v2 was still sandstone-coloured).
 - **Metal palette (desaturated charcoal-brown, saturation ≈ 0.26):** body `#26211c`, reinforcement `#3a332b`,
   edge column `#4a4236`, muted bronze highlight row `#6b5d3e`, rust flecks `#4e3a2a`. No sandstone tones on
   the bars, no bright metal, nothing on the bars but two rust flecks.
-- **Placement:** `roomParts(spec)` adds the gate right after its door piece when `spec.gates.<side>`, on the
-  door rect grown by `GATE_FRAME` (8 screen px) along the wall; `mazeLayout()` sets `gates` from locked edges.
+- **Placement:** `roomParts(spec)` adds `gate_<side>_<state>_01` right after its door piece when
+  `spec.gates.<side>` is `'closed'` or `'open'`, on the door rect grown by `GATE_FRAME` (8 screen px) along the
+  wall; `mazeLayout()` sets the state from the edge's door.
   The corridor keeps the key label + key sprite.
 
 ## Layering (renderer z-order per cell, bottom to top)

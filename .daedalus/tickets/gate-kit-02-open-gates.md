@@ -1,6 +1,6 @@
 ---
 title: Gate kit 2: open (raised) gate variants
-status: todo
+status: doing
 created: 2026-09-29
 updated: 2026-09-29
 ---
@@ -8,6 +8,6 @@ updated: 2026-09-29
 Optional follow-up to gate-kit-01: `gate_top/bottom/left/right_open_01` — the same gate raised / drawn back so an unlocked-but-gated doorway still reads as a gateway. Blocked by: gate-kit-01-closed-gates. Only if the owner wants unlocked doors to show a gate at all (today an open door shows the bare door piece).
 
 Acceptance criteria:
-- [ ] Four open variants derived from the closed gates in the same script, same palette and footprint
-- [ ] Drawn for `edge.door.open === true`; the passage stays clearly passable
-- [ ] Reviewed on the sheet and `/preview`; approved by the owner
+- [x] Four open variants derived from the closed gates in the same script, same palette and footprint (`raised` flag; 113 atlas frames)
+- [x] Drawn for `edge.door.open === true` (`GateState` 'closed' | 'open' per side in `RoomSpec.gates`, set by `mazeLayout`; tested); the passage stays clearly passable
+- [ ] Reviewed on the sheet (`/art/kit-gates-x3.png`, middle room) and `/preview?scene=content` (unlocked door between the opened chest and the weathered room, `/art/kit-gates-open-board-x2.png`); approved by the owner

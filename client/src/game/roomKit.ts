@@ -25,14 +25,15 @@ export const GATE_FRAME = 8;
 
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03'] as const;
 
+export type GateState = 'closed' | 'open' | false;
 export interface RoomSpec {
   north: boolean;
   east: boolean;
   south: boolean;
   west: boolean;
   floorVariant: string;
-  /** Closed gates over open sides (gate kit): a locked doorway shows `gate_<side>_closed_01` on its door piece. */
-  gates?: { north?: boolean; east?: boolean; south?: boolean; west?: boolean };
+  /** Gates over open sides (gate kit): a doorway with a door shows `gate_<side>_closed_01` (locked) or `gate_<side>_open_01` (unlocked, raised) on its door piece. */
+  gates?: { north?: GateState; east?: GateState; south?: GateState; west?: GateState };
 }
 
 export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition' | 'overlay' | 'content';
@@ -78,15 +79,16 @@ export function roomParts(spec: RoomSpec): Part[] {
     { name: 'corner_br_01', x: CELL - WALL, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
   ];
   const doors: ['north' | 'south' | 'west' | 'east', string, string, Rect, Rect][] = [
-    ['north', 'door_top_01', 'gate_top_closed_01', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }, { x: DOOR_X - GATE_FRAME, y: 0, w: DOOR + 2 * GATE_FRAME, h: WALL_TOP }],
-    ['south', 'door_bottom_01', 'gate_bottom_closed_01', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }, { x: DOOR_X - GATE_FRAME, y: CELL - WALL, w: DOOR + 2 * GATE_FRAME, h: WALL }],
-    ['west', 'door_left_01', 'gate_left_closed_01', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }, { x: 0, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
-    ['east', 'door_right_01', 'gate_right_closed_01', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }, { x: CELL - WALL, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
+    ['north', 'door_top_01', 'top', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }, { x: DOOR_X - GATE_FRAME, y: 0, w: DOOR + 2 * GATE_FRAME, h: WALL_TOP }],
+    ['south', 'door_bottom_01', 'bottom', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }, { x: DOOR_X - GATE_FRAME, y: CELL - WALL, w: DOOR + 2 * GATE_FRAME, h: WALL }],
+    ['west', 'door_left_01', 'left', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }, { x: 0, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
+    ['east', 'door_right_01', 'right', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }, { x: CELL - WALL, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
   ];
-  for (const [side, door, gate, doorRect, gateRect] of doors) {
+  for (const [side, door, gateSide, doorRect, gateRect] of doors) {
     if (!spec[side]) continue;
     parts.push({ name: door, ...doorRect, layer: 'door' });
-    if (spec.gates?.[side]) parts.push({ name: gate, ...gateRect, layer: 'door' }); // the gate covers the door piece plus its sandstone frame over the wall strip
+    const state = spec.gates?.[side];
+    if (state) parts.push({ name: `gate_${gateSide}_${state}_01`, ...gateRect, layer: 'door' }); // the gate covers the door piece plus its sandstone frame over the wall strip
   }
   return parts;
 }

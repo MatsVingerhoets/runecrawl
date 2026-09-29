@@ -1,6 +1,6 @@
 ---
 title: Gate kit 1: closed tomb gates for the four doorways
-status: doing
+status: done
 created: 2026-09-29
 updated: 2026-09-29
 ---
@@ -11,7 +11,7 @@ Acceptance criteria:
 - [x] Four closed gates authored (`scripts/gate-kit.mjs` v3: desaturated iron set + kit stone frame), bars ≥ 2 authored px, ≤ 9 colours, `content-check` PASS, outline the kit's joint brown
 - [x] `roomParts(spec)` draws a gate over an open side's door piece when `spec.gates.<side>`; `mazeLayout` sets it from locked edges (tested, 107 tests)
 - [x] Sheet `/art/kit-gates-x3.png` / `-x2.png` (room with four gated doorways) and `/preview` (locked bronze-key door, `/art/kit-gates-board-x2.png`) reviewed at 1× and 2×; gates sit in the opening, do not float, do not dominate
-- [ ] Approved by the owner; `art/ROOM-KIT.md` gains a Gates section (done); `art/PROMPTS.md` logs the take (batch 9)
+- [x] Approved by the owner 2026-09-29 (v3: "that's more like it"); `art/ROOM-KIT.md` Gates section; `art/PROMPTS.md` batch 9
 
 2026-09-29 (owner): v1 rejected — top gate read as a wooden lattice, side gates as ladders, metal too close to the sandstone. **v2 = heavy portcullis with a sandstone doorway frame** (spec in the brief: 4–6 thick bars, 1–2 crossbars, lighter bronze edges, substantially darker than the stone, no grid, no ornament). Top gate redone first (`portcullis()` in `scripts/gate-kit.mjs`, 32×12 with the frame; `GATE_FRAME = 8` screen px in roomKit.ts); bottom and side gates follow the same design once the top gate is approved.
 
