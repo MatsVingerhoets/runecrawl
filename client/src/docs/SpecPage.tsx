@@ -6,10 +6,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { marked } from 'marked';
 import contentKit from '../../../art/CONTENT-KIT.md?raw';
 import roomKit from '../../../art/ROOM-KIT.md?raw';
+import fogOfWar from '../../../art/FOG-OF-WAR.md?raw';
 
 const SPECS: Record<string, { title: string; md: string; sheet: string; gallery?: boolean }> = {
   '/content-kit': { title: 'Content kit', md: contentKit, sheet: '/art/kit-room-combos-x3.png', gallery: true },
   '/room-kit': { title: 'Room kit', md: roomKit, sheet: '/art/kit-wear-x3.png' },
+  '/fog-of-war': { title: 'Fog of war', md: fogOfWar, sheet: '/art/content-scene-x1.png' },
 };
 
 interface GalleryItem { name: string; w: number; h: number; screenW: number; screenH: number; note: string }
