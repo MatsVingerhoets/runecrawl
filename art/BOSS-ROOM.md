@@ -55,7 +55,7 @@ detail). **No gold, no bright highlights, no white**; the lightest tone in the r
 | 2 | processional path | ≈ 48 × 256, floor overlay | authored (lines + stone tone, on the floor's own colours) |
 | 3 | dais | 160 × 80 (platform 120 × 60, room for an 80 × 96 boss) | authored: 3 nested steps, lit top edges `#896a3e`, risers `#543e23` / `#443118` |
 | 4 | pillar + broken stump | 40 × 40 each | authored top-down: square plinth, ROUND capital (lit upper-left rim) with a carved ring; stump = the plinth + a narrower shaft with a lighter broken top |
-| 5 | brazier | 32 × 32 | authored: bronze-brown bowl seen from above, 3–4 ember pixels |
+| 5 | brazier | 32 × 32, 4-frame fire loop at 5 fps | authored: bronze-brown bowl seen from above, embers + a small flame tongue flickering (owner: animated), the two braziers out of step |
 | 6 | wear + final composition | — | kit wear overlays on the walls / floor edges only, then the owner's sign-off |
 
 Statues are left out on purpose: a statue seen from straight above is a blob at this size; the pilasters and the
@@ -69,3 +69,4 @@ carved registers carry the figurative detail instead. The teleport arrival (retu
 - 2026-09-29 — part 4 (pillars) approved ("i think they work"): round capitals on square plinths (a square top read as a floor tile), lower right a broken stump.
 - 2026-09-29 — part 5 (braziers) approved ("they look good!"): stone plinth + muted-bronze bowl + four embers, 24 px either side of the dais.
 - 2026-09-29 — part 6: kit wear on the outer walls and floor edges only (`bossWearParts()`); final shot beside normal rooms `/art/boss-room-final.png`. Awaiting the owner's sign-off.
+- 2026-09-29 — braziers animated (owner): a slow 4-frame fire loop, the two out of step; still no glow.

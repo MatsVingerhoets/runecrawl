@@ -335,6 +335,78 @@
       "$comment": "Boss kit part 5 (art/BOSS-ROOM.md): brazier from above — stone plinth, muted bronze bowl, coals, four faded-red embers; scripts/boss-kit.mjs."
     },
     {
+      "name": "boss_brazier_01_f1",
+      "file": "boss_brazier_01_f1.png",
+      "w": 32,
+      "h": 32,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit part 5, fire loop frame 1 of boss_brazier_01 (frame 0); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_brazier_01_f2",
+      "file": "boss_brazier_01_f2.png",
+      "w": 32,
+      "h": 32,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit part 5, fire loop frame 2 of boss_brazier_01 (frame 0); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_brazier_01_f3",
+      "file": "boss_brazier_01_f3.png",
+      "w": 32,
+      "h": 32,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit part 5, fire loop frame 3 of boss_brazier_01 (frame 0); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_sunglow_01_f1",
+      "file": "boss_sunglow_01_f1.png",
+      "w": 40,
+      "h": 26,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit 1 animation: sun-disk glow level 1/5, an overlay over the back wall's disk (ping-pong pulse); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_sunglow_01_f2",
+      "file": "boss_sunglow_01_f2.png",
+      "w": 40,
+      "h": 26,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit 1 animation: sun-disk glow level 2/5, an overlay over the back wall's disk (ping-pong pulse); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_sunglow_01_f3",
+      "file": "boss_sunglow_01_f3.png",
+      "w": 40,
+      "h": 26,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit 1 animation: sun-disk glow level 3/5, an overlay over the back wall's disk (ping-pong pulse); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_sunglow_01_f4",
+      "file": "boss_sunglow_01_f4.png",
+      "w": 40,
+      "h": 26,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit 1 animation: sun-disk glow level 4/5, an overlay over the back wall's disk (ping-pong pulse); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_sunglow_01_f5",
+      "file": "boss_sunglow_01_f5.png",
+      "w": 40,
+      "h": 26,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit 1 animation: sun-disk glow level 5/5, an overlay over the back wall's disk (ping-pong pulse); scripts/boss-kit.mjs."
+    },
+    {
       "name": "corridor_horizontal_01",
       "file": "corridor_horizontal_01.png",
       "w": 48,

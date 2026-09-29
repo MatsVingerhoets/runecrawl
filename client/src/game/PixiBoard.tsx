@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
+import { AnimatedSprite, Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
-import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
+import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
 import { BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -250,7 +250,15 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
 }
 
 /** A kit part as a sprite: the whole frame, or the (w × h) crop at (ox, oy) when the part walks a longer run. */
-const partSprite = (part: Part) => (part.ox === undefined && part.oy === undefined ? sprite(part.name) : sprite(part.name, part.w, part.h, undefined, part.ox ?? 0, part.oy ?? 0));
+const partSprite = (part: Part): Sprite => {
+  if (part.frames && part.frames.every((n) => hasArt(n))) { // an animated part (the braziers' fire): a looping pixel-art animation
+    const anim = new AnimatedSprite(part.frames.map((n) => tex(n)));
+    anim.animationSpeed = (part.fps ?? 5) / 60;
+    anim.gotoAndPlay(part.phase ?? 0);
+    return anim;
+  }
+  return part.ox === undefined && part.oy === undefined ? sprite(part.name) : sprite(part.name, part.w, part.h, undefined, part.ox ?? 0, part.oy ?? 0);
+};
 
 /** The standalone boss room (boss-teleport 3): 2 × 2 cells of the same kit parts, no doors. */
 function bossRoom(o: { x: number; y: number }, floor: string, key: string): Container {

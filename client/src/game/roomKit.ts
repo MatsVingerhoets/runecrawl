@@ -48,6 +48,10 @@ export interface Part {
   /** crop: draw (w × h) of the frame starting at (ox, oy) inside it — how a long wall / big floor walks a seamless part */
   ox?: number;
   oy?: number;
+  /** animated part: its frames in order (`name` is frame 0), played at `fps`, starting at frame `phase` */
+  frames?: readonly string[];
+  fps?: number;
+  phase?: number;
 }
 
 /** FNV-1a: a stable per-room number so a room keeps its variant across renders. */
@@ -122,6 +126,14 @@ export const BOSS_PILLARS: readonly { x: number; y: number; broken: boolean }[] 
 );
 /** Braziers (boss kit 5): 32 px, either side of the dais at its mid-height, 24 px clear of it. */
 export const BOSS_BRAZIER = 32;
+/** The brazier's fire loop (owner: animate the braziers): four frames at a slow pixel-art pace. */
+export const BRAZIER_FRAMES = ['boss_brazier_01', 'boss_brazier_01_f1', 'boss_brazier_01_f2', 'boss_brazier_01_f3'] as const;
+export const BRAZIER_FPS = 5;
+/** The sun disk's glow pulse over the back wall (owner: make the orb glow): levels 1→5→1, ≈ 2 s per breath. */
+export const SUNGLOW_FRAMES = [1, 2, 3, 4, 5, 4, 3, 2].map((l) => `boss_sunglow_01_f${l}`);
+export const SUNGLOW_FPS = 4;
+/** Where the glow overlay sits: its authored box (x 74, y 3, 20 × 13 inside the 168 × 24 wall) on screen. */
+export const SUNGLOW_RECT = { x: WALL + 74 * 2, y: 3 * 2, w: 40, h: 26 } as const;
 export const BOSS_BRAZIERS: readonly { x: number; y: number }[] = [-1, 1].map((side) => ({
   x: side < 0 ? BOSS_DAIS.x - 24 - BOSS_BRAZIER : BOSS_DAIS.x + BOSS_DAIS.w + 24,
   y: BOSS_DAIS.y + BOSS_DAIS.h / 2 - BOSS_BRAZIER / 2,
@@ -160,8 +172,10 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE): Part[] {
   // four pillars flanking the path (boss kit 4), the lower right one a broken stump
   for (const p of BOSS_PILLARS) parts.push({ name: p.broken ? 'boss_pillar_broken_01' : 'boss_pillar_01', x: p.x, y: p.y, w: BOSS_PILLAR, h: BOSS_PILLAR, layer: 'overlay' });
   // two braziers flanking the dais (boss kit 5)
-  for (const b of BOSS_BRAZIERS) parts.push({ name: 'boss_brazier_01', x: b.x, y: b.y, w: BOSS_BRAZIER, h: BOSS_BRAZIER, layer: 'overlay' });
+  // (a slow fire loop; the two start on different frames so they never flicker in step)
+  BOSS_BRAZIERS.forEach((b, i) => parts.push({ name: 'boss_brazier_01', x: b.x, y: b.y, w: BOSS_BRAZIER, h: BOSS_BRAZIER, layer: 'overlay', frames: BRAZIER_FRAMES, fps: BRAZIER_FPS, phase: i * 2 }));
   parts.push({ name: 'boss_wall_top_01', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
+  parts.push({ name: SUNGLOW_FRAMES[0]!, ...SUNGLOW_RECT, layer: 'wall', frames: SUNGLOW_FRAMES, fps: SUNGLOW_FPS, phase: 0 }); // the disk's glow pulse, over the wall
   for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {
     parts.push({ name: 'wall_left_01', x: 0, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });
     parts.push({ name: 'wall_right_01', x: size - WALL, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });

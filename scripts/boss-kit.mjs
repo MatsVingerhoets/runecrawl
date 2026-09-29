@@ -4,7 +4,7 @@
 // pilasters with lotus capitals · a winged sun disk over the centre (faded-red accent, the kit's accent row) · a double
 // course of staggered blocks · the 2-px base line. Mirror-symmetric about the vertical centre line.
 // Plus the 24-authored-tall top corners that frame it. ×2 on screen.
-// Usage: node scripts/boss-kit.mjs  → art/gen/boss_wall_top_01.png, boss_corner_tl_01.png, boss_corner_tr_01.png, boss_path_01.png, boss_dais_01.png, boss_pillar_01.png, boss_pillar_broken_01.png, boss_brazier_01.png
+// Usage: node scripts/boss-kit.mjs  → art/gen/boss_wall_top_01.png, boss_corner_tl_01.png, boss_corner_tr_01.png, boss_path_01.png, boss_dais_01.png, boss_pillar_01.png, boss_pillar_broken_01.png, boss_brazier_01.png (+ _f1…_f3), boss_sunglow_01_f1…_f5.png
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -208,7 +208,16 @@ function pillar(broken) {
 // pillars', a round bowl with a rim in the content kit's muted bronze (lit upper-left, shaded lower-right, never
 // gold), dark coals inside and four faded-red embers — the only warm light in the room, no glow halo.
 const B = { dark: '#4f4326', mid: '#6b5a30', light: '#8a7a44' }; // dark bronze / worn metal (art/CONTENT-KIT.md)
-function brazier() {
+// Animated (owner, 2026-09-29): four frames of a slow fire loop — the embers shift and pulse between faded red and
+// the dimmer ember tone, a tiny flame tongue flickers up from the coals, its tip touching the room's lightest stone
+// tone at most (never gold / white), still no glow halo. Frame 0 is `boss_brazier_01`, frames 1–3 `_f1` … `_f3`.
+const FIRE = [ // per frame: [ember pixels (red), dim embers (warm), flame tongue (red, from the coals up), flame tip (lightest)]
+  [[[7, 6], [8, 8], [6, 8], [9, 7]], [[7, 8], [8, 6]], [[7, 7], [7, 6]], []],
+  [[[8, 6], [7, 8], [9, 8], [6, 7]], [[8, 7], [6, 9]], [[8, 7], [8, 6], [8, 5]], [[8, 5]]],
+  [[[7, 7], [9, 6], [6, 8], [8, 9]], [[7, 6], [9, 8]], [[7, 7], [7, 6]], [[7, 5]]],
+  [[[8, 7], [6, 6], [9, 8], [7, 9]], [[6, 8], [8, 6]], [[8, 7], [8, 6], [7, 5]], []],
+];
+function brazier(frame = 0) {
   const S = 16, C = 7.5;
   const { png, put, rect } = canvas(S, S);
   rect(0, 0, S, S, K.line); rect(1, 1, S - 2, S - 2, K.block); rect(1, 1, S - 2, 1, K.light); rect(1, 1, 1, S - 2, K.light);
@@ -220,8 +229,41 @@ function brazier() {
     else if (d > 4.2) put(x, y, dx + dy < -1 ? B.light : dx + dy > 1.5 ? B.dark : B.mid); // bronze rim
     else put(x, y, d > 3.4 ? K.line : (x + y) % 3 ? K.shadow : K.joint); // coals in the bowl
   }
-  for (const [x, y] of [[7, 6], [8, 8], [6, 8], [9, 7]]) put(x, y, K.red); // embers
-  put(7, 7, K.warm);
+  const [embers, dim, tongue, tip] = FIRE[frame % FIRE.length];
+  for (const [x, y] of dim) put(x, y, K.warm);
+  for (const [x, y] of embers) put(x, y, K.red);
+  for (const [x, y] of tongue) put(x, y, K.red);
+  for (const [x, y] of tip) put(x, y, K.light);
+  return png;
+}
+
+/**
+ * Sun-disk glow (owner, 2026-09-29: "make the red orb in the wall a glowing animation"): an overlay over the back
+ * wall's disk, levels 1–5 played as a slow ping-pong pulse. Derived from the wall's own pixels so it lines up exactly:
+ * the disk's red warms toward one extra ember tone, and a soft halo of semi-transparent ember pixels (1–2 px) swells
+ * on the carved stone around it. The only glow in the room; it never reaches the wings' tips or the pilasters.
+ */
+const GLOW = { ember: '#b8562f', core: '#c8703a' };
+const GLOW_BOX = { x: 74, y: 3, w: 20, h: 13 }; // authored px inside boss_wall_top_01 (the disk sits at x 79–88, rows 6–12)
+function sunGlow(wall, level) {
+  const { x: X0, y: Y0, w: W, h: H } = GLOW_BOX;
+  const png = new PNG({ width: W, height: H });
+  const red = rgb(K.red).join(), t = level / 5;
+  const at = (x, y) => { const o = (y * wall.width + x) * 4; return [wall.data[o], wall.data[o + 1], wall.data[o + 2]].join(); };
+  const disk = [];
+  for (let y = 0; y < wall.height; y++) for (let x = 0; x < wall.width; x++) if (at(x, y) === red) disk.push([x, y]);
+  const onDisk = new Set(disk.map(([x, y]) => `${x},${y}`));
+  const mix = (a, b, k) => { const A = rgb(a), Bc = rgb(b); return A.map((v, i) => Math.round(v + (Bc[i] - v) * k)); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const wx = X0 + x, wy = Y0 + y, o = (y * W + x) * 4;
+    let c = null, a = 0;
+    if (onDisk.has(`${wx},${wy}`)) { c = mix(K.red, GLOW.core, t * 0.85); a = 255; }
+    else {
+      const d = Math.min(...disk.map(([dx, dy]) => Math.max(Math.abs(dx - wx), Math.abs(dy - wy))));
+      if (d <= 2) { c = rgb(GLOW.ember); a = Math.round(255 * t * (d === 1 ? 0.5 : 0.22)); }
+    }
+    if (c && a) { png.data[o] = c[0]; png.data[o + 1] = c[1]; png.data[o + 2] = c[2]; png.data[o + 3] = a; }
+  }
   return png;
 }
 
@@ -233,5 +275,8 @@ fs.writeFileSync('art/gen/boss_path_01.png', PNG.sync.write(path()));
 fs.writeFileSync('art/gen/boss_dais_01.png', PNG.sync.write(dais()));
 fs.writeFileSync('art/gen/boss_pillar_01.png', PNG.sync.write(pillar(false)));
 fs.writeFileSync('art/gen/boss_pillar_broken_01.png', PNG.sync.write(pillar(true)));
-fs.writeFileSync('art/gen/boss_brazier_01.png', PNG.sync.write(brazier()));
-console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (80×40), boss_pillar_01 / _broken_01 (20×20), boss_brazier_01 (16×16)');
+fs.writeFileSync('art/gen/boss_brazier_01.png', PNG.sync.write(brazier(0)));
+for (const f of [1, 2, 3]) fs.writeFileSync(`art/gen/boss_brazier_01_f${f}.png`, PNG.sync.write(brazier(f)));
+const wallPng = backWall();
+for (let l = 1; l <= 5; l++) fs.writeFileSync(`art/gen/boss_sunglow_01_f${l}.png`, PNG.sync.write(sunGlow(wallPng, l)));
+console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (80×40), boss_pillar_01 / _broken_01 (20×20), boss_brazier_01 + _f1…_f3 (16×16, fire loop), boss_sunglow_01_f1…_f5 (20×13, disk pulse)');
