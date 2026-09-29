@@ -120,6 +120,12 @@ const PILLAR_DX = 88, PILLAR_ROWS = [176, 272]; // centre offset from the axis; 
 export const BOSS_PILLARS: readonly { x: number; y: number; broken: boolean }[] = PILLAR_ROWS.flatMap((cy, row) =>
   [-1, 1].map((side) => ({ x: BOSS_SIZE / 2 + side * PILLAR_DX - BOSS_PILLAR / 2, y: cy - BOSS_PILLAR / 2, broken: row === 1 && side === 1 })),
 );
+/** Braziers (boss kit 5): 32 px, either side of the dais at its mid-height, 24 px clear of it. */
+export const BOSS_BRAZIER = 32;
+export const BOSS_BRAZIERS: readonly { x: number; y: number }[] = [-1, 1].map((side) => ({
+  x: side < 0 ? BOSS_DAIS.x - 24 - BOSS_BRAZIER : BOSS_DAIS.x + BOSS_DAIS.w + 24,
+  y: BOSS_DAIS.y + BOSS_DAIS.h / 2 - BOSS_BRAZIER / 2,
+}));
 /** Where the boss stands: bottom-centre anchor on the dais's top platform, a few px above its front edge. */
 export const BOSS_CONTACT = { x: BOSS_SIZE / 2, y: BOSS_PLATFORM.y + BOSS_PLATFORM.h - 6 } as const;
 
@@ -153,6 +159,8 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE): Part[] {
   parts.push({ name: 'boss_dais_01', x: BOSS_DAIS.x, y: BOSS_DAIS.y, w: BOSS_DAIS.w, h: BOSS_DAIS.h, layer: 'overlay' });
   // four pillars flanking the path (boss kit 4), the lower right one a broken stump
   for (const p of BOSS_PILLARS) parts.push({ name: p.broken ? 'boss_pillar_broken_01' : 'boss_pillar_01', x: p.x, y: p.y, w: BOSS_PILLAR, h: BOSS_PILLAR, layer: 'overlay' });
+  // two braziers flanking the dais (boss kit 5)
+  for (const b of BOSS_BRAZIERS) parts.push({ name: 'boss_brazier_01', x: b.x, y: b.y, w: BOSS_BRAZIER, h: BOSS_BRAZIER, layer: 'overlay' });
   parts.push({ name: 'boss_wall_top_01', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
   for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {
     parts.push({ name: 'wall_left_01', x: 0, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });

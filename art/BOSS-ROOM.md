@@ -55,7 +55,7 @@ detail). **No gold, no bright highlights, no white**; the lightest tone in the r
 | 2 | processional path | ≈ 48 × 256, floor overlay | authored (lines + stone tone, on the floor's own colours) |
 | 3 | dais | 160 × 80 (platform 120 × 60, room for an 80 × 96 boss) | authored: 3 nested steps, lit top edges `#896a3e`, risers `#543e23` / `#443118` |
 | 4 | pillar + broken stump | 40 × 40 each | authored top-down: square plinth, ROUND capital (lit upper-left rim) with a carved ring; stump = the plinth + a narrower shaft with a lighter broken top |
-| 5 | brazier | ≈ 24 × 24 | authored: bronze-brown bowl seen from above, 3–4 ember pixels |
+| 5 | brazier | 32 × 32 | authored: bronze-brown bowl seen from above, 3–4 ember pixels |
 | 6 | wear + final composition | — | kit wear overlays on the walls / floor edges only, then the owner's sign-off |
 
 Statues are left out on purpose: a statue seen from straight above is a blob at this size; the pilasters and the
@@ -66,4 +66,5 @@ carved registers carry the figurative detail instead. The teleport arrival (retu
 - 2026-09-29 — spec written; part 1 (back wall) approved by the owner ("ooh i like the back wall").
 - 2026-09-29 — part 2 (processional path) approved ("it looks good"); the floor tile is centred on the axis so the whole room is mirror-symmetric.
 - 2026-09-29 — part 3 (dais) approved ("this looks good!") after enlarging it so the boss fits (platform 120 × 60 for `BOSS_SPRITE` 80 × 96, contact `BOSS_CONTACT`).
-- 2026-09-29 — part 4 (pillars): round capitals on square plinths (a square top read as a floor tile), lower right a broken stump. Awaiting the owner.
+- 2026-09-29 — part 4 (pillars) approved ("i think they work"): round capitals on square plinths (a square top read as a floor tile), lower right a broken stump.
+- 2026-09-29 — part 5 (braziers): stone plinth + muted-bronze bowl + four embers, 24 px either side of the dais. Awaiting the owner.

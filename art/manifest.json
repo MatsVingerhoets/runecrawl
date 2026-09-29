@@ -326,6 +326,15 @@
       "$comment": "Boss kit part 4: broken pillar stump (plinth + jagged shaft top), top-down; scripts/boss-kit.mjs."
     },
     {
+      "name": "boss_brazier_01",
+      "file": "boss_brazier_01.png",
+      "w": 32,
+      "h": 32,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss kit part 5 (art/BOSS-ROOM.md): brazier from above — stone plinth, muted bronze bowl, coals, four faded-red embers; scripts/boss-kit.mjs."
+    },
+    {
       "name": "corridor_horizontal_01",
       "file": "corridor_horizontal_01.png",
       "w": 48,

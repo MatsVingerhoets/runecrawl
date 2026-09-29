@@ -4,7 +4,7 @@
 // pilasters with lotus capitals · a winged sun disk over the centre (faded-red accent, the kit's accent row) · a double
 // course of staggered blocks · the 2-px base line. Mirror-symmetric about the vertical centre line.
 // Plus the 24-authored-tall top corners that frame it. ×2 on screen.
-// Usage: node scripts/boss-kit.mjs  → art/gen/boss_wall_top_01.png, boss_corner_tl_01.png, boss_corner_tr_01.png, boss_path_01.png, boss_dais_01.png, boss_pillar_01.png, boss_pillar_broken_01.png
+// Usage: node scripts/boss-kit.mjs  → art/gen/boss_wall_top_01.png, boss_corner_tl_01.png, boss_corner_tr_01.png, boss_path_01.png, boss_dais_01.png, boss_pillar_01.png, boss_pillar_broken_01.png, boss_brazier_01.png
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -204,6 +204,27 @@ function pillar(broken) {
   return png;
 }
 
+// Boss kit part 5: a brazier seen from above (16 × 16 authored = 32 on screen): a small stone plinth like the
+// pillars', a round bowl with a rim in the content kit's muted bronze (lit upper-left, shaded lower-right, never
+// gold), dark coals inside and four faded-red embers — the only warm light in the room, no glow halo.
+const B = { dark: '#4f4326', mid: '#6b5a30', light: '#8a7a44' }; // dark bronze / worn metal (art/CONTENT-KIT.md)
+function brazier() {
+  const S = 16, C = 7.5;
+  const { png, put, rect } = canvas(S, S);
+  rect(0, 0, S, S, K.line); rect(1, 1, S - 2, S - 2, K.block); rect(1, 1, S - 2, 1, K.light); rect(1, 1, 1, S - 2, K.light);
+  rect(1, S - 2, S - 2, 1, K.shade); rect(S - 2, 1, 1, S - 2, K.shade);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const dx = x - C, dy = y - C, d = Math.hypot(dx, dy);
+    if (d > 6.4) continue;
+    if (d > 5.5) put(x, y, K.line); // outline
+    else if (d > 4.2) put(x, y, dx + dy < -1 ? B.light : dx + dy > 1.5 ? B.dark : B.mid); // bronze rim
+    else put(x, y, d > 3.4 ? K.line : (x + y) % 3 ? K.shadow : K.joint); // coals in the bowl
+  }
+  for (const [x, y] of [[7, 6], [8, 8], [6, 8], [9, 7]]) put(x, y, K.red); // embers
+  put(7, 7, K.warm);
+  return png;
+}
+
 fs.mkdirSync('art/gen', { recursive: true });
 fs.writeFileSync('art/gen/boss_wall_top_01.png', PNG.sync.write(backWall()));
 fs.writeFileSync('art/gen/boss_corner_tl_01.png', PNG.sync.write(corner(true)));
@@ -212,4 +233,5 @@ fs.writeFileSync('art/gen/boss_path_01.png', PNG.sync.write(path()));
 fs.writeFileSync('art/gen/boss_dais_01.png', PNG.sync.write(dais()));
 fs.writeFileSync('art/gen/boss_pillar_01.png', PNG.sync.write(pillar(false)));
 fs.writeFileSync('art/gen/boss_pillar_broken_01.png', PNG.sync.write(pillar(true)));
-console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (80×40), boss_pillar_01 / _broken_01 (20×20)');
+fs.writeFileSync('art/gen/boss_brazier_01.png', PNG.sync.write(brazier()));
+console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (80×40), boss_pillar_01 / _broken_01 (20×20), boss_brazier_01 (16×16)');
