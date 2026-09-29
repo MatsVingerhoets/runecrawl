@@ -132,7 +132,7 @@ function path() {
 // each step's edge is a lit nosing over a 2-px riser (#543e23 / #443118), a few long slab joints instead of ticks,
 // the platform plain but for four corner marks — the boss stands on it. Mirror-symmetric; kit wall tones only.
 function dais() {
-  const W = 64, H = 28, STEP = 5, AXIS = W / 2;
+  const W = 80, H = 40, STEP = 5, AXIS = W / 2; // platform 60 × 30 authored = 120 × 60 on screen: room for an 80-px-wide boss (owner: bigger)
   const { png, put } = canvas(W, H);
   const half = [];
   const set = (x, y, c) => { if (x >= 0 && x < AXIS && y >= 0 && y < H) half.push([x, y, c]); };
@@ -155,7 +155,7 @@ function dais() {
   }
   // long slab joints: one across each side tread, one pair on the front treads (symmetric about the axis)
   for (const [x, y0, h] of [[AXIS - 12, H - STEP + 1, STEP - 3], [AXIS - 12, H - 2 * STEP + 1, STEP - 3]]) fill(x, y0, 1, h, K.joint);
-  fill(1, 12, STEP - 3, 1, K.joint); fill(STEP + 1, 9, STEP - 3, 1, K.joint);
+  fill(1, 18, STEP - 3, 1, K.joint); fill(STEP + 1, 13, STEP - 3, 1, K.joint);
   // where the lowest tread meets the floor: dark outline, lit lip just inside
   fill(0, 0, 1, H, K.line); fill(0, H - 1, AXIS, 1, K.line); fill(1, 0, 1, H - 1, K.light); fill(1, H - 2, AXIS - 1, 1, K.light);
   // the platform's four corner marks (the only carving on it)
@@ -172,4 +172,4 @@ fs.writeFileSync('art/gen/boss_corner_tl_01.png', PNG.sync.write(corner(true)));
 fs.writeFileSync('art/gen/boss_corner_tr_01.png', PNG.sync.write(corner(false)));
 fs.writeFileSync('art/gen/boss_path_01.png', PNG.sync.write(path()));
 fs.writeFileSync('art/gen/boss_dais_01.png', PNG.sync.write(dais()));
-console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (64×28)');
+console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (80×40)');

@@ -301,8 +301,8 @@
     {
       "name": "boss_dais_01",
       "file": "boss_dais_01.png",
-      "w": 128,
-      "h": 56,
+      "w": 160,
+      "h": 80,
       "scale": 2,
       "optional": true,
       "$comment": "Boss kit part 3 (art/BOSS-ROOM.md): the stepped dais, flush against the back wall under the sun disk; the boss stands on its top platform; scripts/boss-kit.mjs."

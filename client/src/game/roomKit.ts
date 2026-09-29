@@ -108,10 +108,14 @@ export const BOSS_SIZE = BOSS_SPAN * CELL + (BOSS_SPAN - 1) * GAP; // 368
 export const BOSS_WALL_TOP = 2 * WALL_TOP; // 48
 /** Width of the processional path down the middle of the boss room (boss kit 2). */
 export const BOSS_PATH_W = 48;
-/** The dais (boss kit 3): 128 × 56, centred, flush against the back wall; its top platform is x 20…108, y 0…36 of it. */
-export const BOSS_DAIS = { x: (BOSS_SIZE - 128) / 2, y: BOSS_WALL_TOP, w: 128, h: 56 } as const;
+/** Target size of a boss sprite (≈ 2 × an enemy, boss-teleport 5): front-facing, standing on BOSS_CONTACT. */
+export const BOSS_SPRITE = { w: 80, h: 96 } as const;
+/** The dais (boss kit 3): 160 × 80, centred, flush against the back wall; its top platform is x 20…140, y 0…60 of it —
+ * wide enough for BOSS_SPRITE with a margin (owner: the boss must fit). */
+export const BOSS_DAIS = { x: (BOSS_SIZE - 160) / 2, y: BOSS_WALL_TOP, w: 160, h: 80 } as const;
+export const BOSS_PLATFORM = { x: BOSS_DAIS.x + 20, y: BOSS_DAIS.y, w: BOSS_DAIS.w - 40, h: BOSS_DAIS.h - 20 } as const;
 /** Where the boss stands: bottom-centre anchor on the dais's top platform, a few px above its front edge. */
-export const BOSS_CONTACT = { x: BOSS_SIZE / 2, y: BOSS_DAIS.y + 30 } as const;
+export const BOSS_CONTACT = { x: BOSS_SIZE / 2, y: BOSS_PLATFORM.y + BOSS_PLATFORM.h - 6 } as const;
 
 /**
  * Cover [start, start + length) with pieces of a seamless part `period` long: each piece's source offset continues the

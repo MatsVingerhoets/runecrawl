@@ -27,7 +27,7 @@ tokens must stay the clearest things in the room.
 
 ```
  y 0   ┌──────────────── back wall 48 px: cornice · glyph registers · pilasters · sun disk · block courses ───────────────┐
- y 48  │ side wall 16 │            brazier    [ dais, ≈ 128 × 56, 3 steps ]    brazier             │ side wall 16 │
+ y 48  │ side wall 16 │            brazier    [ dais 160 × 80, 3 steps ]    brazier             │ side wall 16 │
        │              │     pillar                                                    pillar       │              │
        │              │                         ║ processional ║                                   │              │
        │              │     pillar (or stump)   ║     path      ║                  pillar          │              │
@@ -53,7 +53,7 @@ detail). **No gold, no bright highlights, no white**; the lightest tone in the r
 |---|---|---|---|
 | 1 | `boss_wall_top_01` + `boss_corner_tl_01` / `_tr_01` | 336 × 48 (168 × 24) · 16 × 48 (8 × 24) | authored by `scripts/boss-kit.mjs` from the kit tones |
 | 2 | processional path | ≈ 48 × 256, floor overlay | authored (lines + stone tone, on the floor's own colours) |
-| 3 | dais | ≈ 128 × 56 | authored: 3 nested steps, lit top edges `#896a3e`, risers `#543e23` / `#443118` |
+| 3 | dais | 160 × 80 (platform 120 × 60, room for an 80 × 96 boss) | authored: 3 nested steps, lit top edges `#896a3e`, risers `#543e23` / `#443118` |
 | 4 | pillar + broken stump | ≈ 32 × 32 each | authored top-down: square base, carved capital ring, stump = the same base with a broken top |
 | 5 | brazier | ≈ 24 × 24 | authored: bronze-brown bowl seen from above, 3–4 ember pixels |
 | 6 | wear + final composition | — | kit wear overlays on the walls / floor edges only, then the owner's sign-off |
@@ -65,4 +65,4 @@ carved registers carry the figurative detail instead. The teleport arrival (retu
 
 - 2026-09-29 — spec written; part 1 (back wall) approved by the owner ("ooh i like the back wall").
 - 2026-09-29 — part 2 (processional path) approved ("it looks good"); the floor tile is centred on the axis so the whole room is mirror-symmetric.
-- 2026-09-29 — part 3 (dais) authored and placed; the boss contact point is `BOSS_CONTACT` on its platform. Awaiting the owner.
+- 2026-09-29 — part 3 (dais) authored and placed; enlarged on the owner's ask so the boss fits (platform 120 × 60 for `BOSS_SPRITE` 80 × 96, contact `BOSS_CONTACT`). Awaiting the owner.

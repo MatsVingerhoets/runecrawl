@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_CONTACT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -393,11 +393,14 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
     expect(dais.x + dais.w / 2).toBe(BOSS_SIZE / 2);
     expect(dais.y).toBe(BOSS_WALL_TOP);
     expect(parts.indexOf(dais)).toBeGreaterThan(parts.findIndex((p) => p.name === 'boss_path_01'));
-    const top = { x: dais.x + 20, y: dais.y, w: dais.w - 40, h: 36 }; // the platform inside the two lower treads
+    const top = BOSS_PLATFORM; // the platform inside the two lower treads
     expect(BOSS_CONTACT.x).toBeGreaterThan(top.x);
     expect(BOSS_CONTACT.x).toBeLessThan(top.x + top.w);
     expect(BOSS_CONTACT.y).toBeGreaterThan(top.y);
     expect(BOSS_CONTACT.y).toBeLessThanOrEqual(top.y + top.h);
+    // the boss fits: its width stands on the platform with ≥ 16 px either side, feet ≥ 32 px deep into it
+    expect(top.w - BOSS_SPRITE.w).toBeGreaterThanOrEqual(32);
+    expect(BOSS_CONTACT.y - top.y).toBeGreaterThanOrEqual(32);
   });
   it('tileRun continues a seamless part across pieces', () => {
     expect(tileRun(16, 336, 128)).toEqual([{ pos: 16, src: 0, len: 128 }, { pos: 144, src: 0, len: 128 }, { pos: 272, src: 0, len: 80 }]);
