@@ -12,6 +12,7 @@ import { PNG } from 'pngjs';
 const M = {
   stone: '#745c3a', stoneLight: '#896a3e', stoneLine: '#5f4828', joint: '#2c1f10',
   ironDark: '#26211c', iron: '#3a332b', ironEdge: '#4a4236', bronze: '#6b5d3e', rust: '#4e3a2a', // desaturated charcoal-brown metal, muted bronze highlight
+  passage: '#5c4527', passageShade: '#48351e', castShadow: '#352615', // the recessed opening behind a raised gate (floor-set tones, darker than the room floor)
 };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const canvas = (W, H) => {
@@ -37,8 +38,13 @@ function gateAcross(depth, seed, raised = false) {
   rect(FRAME, 1, OPEN, 1, M.joint); // shadow under the lintel
   const bars = [0, 5, 10, 15, 20].map((x) => FRAME + x); // five 3-px bars, 2 px of floor between
   const barH = raised ? (depth >= 12 ? 3 : 2) : depth - 1; // raised: only the bar tips hang below the lintel
+  if (raised) { // the open passage: a recessed, slightly darker opening with the lifted gate's shadow across it
+    rect(FRAME, 1, OPEN, depth - 1, M.passage);
+    rect(FRAME, barH + 1, OPEN, 2, M.passageShade);
+    rect(FRAME, barH + 1, OPEN, 1, M.castShadow);
+  }
   for (const x of bars) { rect(x, 1, 3, barH, M.ironDark); rect(x, 1, 1, barH, M.ironEdge); }
-  if (raised) { rect(FRAME, 1, OPEN - 1, 1, M.iron); for (const x of bars) put(x + 1, barH, M.iron); } // the bottom reinforcement bar sits in the lintel slot; tips catch a little light
+  if (raised) { rect(FRAME, 1, OPEN - 1, 1, M.iron); for (const x of bars) { put(x + 1, barH, M.bronze); put(x + 2, barH, M.bronze); } } // reinforcement bar in the lintel slot; lit bronze tips against the shadowed opening
   const cross = raised ? [] : depth >= 12 ? [3, depth - 4] : [Math.floor(depth / 2) - 1];
   for (const y of cross) { rect(FRAME, y, OPEN - 1, 2, M.iron); rect(FRAME, y, OPEN - 1, 1, M.bronze); }
   const r = rnd(seed);
@@ -59,8 +65,13 @@ function gateAlong(seed, raised = false) {
   rect(0, FRAME, W, 1, M.joint); // shadow line where the gate meets the upper frame
   const bars = [0, 3, 6]; // three 2-px bars along the opening, 1 px of floor between
   const barH = raised ? 3 : OPEN - 1; // raised: drawn up into the upper frame, only the tips show
+  if (raised) { // recessed opening + the lifted gate's shadow
+    rect(0, FRAME + 1, W, OPEN - 1, M.passage);
+    rect(0, FRAME + barH + 1, W, 2, M.passageShade);
+    rect(0, FRAME + barH + 1, W, 1, M.castShadow);
+  }
   for (const x of bars) { rect(x, FRAME + 1, 2, barH, M.ironDark); rect(x, FRAME + 1, 1, barH, M.ironEdge); }
-  if (raised) { rect(0, FRAME + 1, W, 1, M.iron); for (const x of bars) put(x + 1, FRAME + barH, M.iron); }
+  if (raised) { rect(0, FRAME + 1, W, 1, M.iron); for (const x of bars) { put(x, FRAME + barH, M.bronze); put(x + 1, FRAME + barH, M.bronze); } }
   else {
     for (const y of [FRAME + 6, FRAME + 16]) { rect(0, y, W, 2, M.iron); rect(0, y, W, 1, M.bronze); } // two reinforcement bars
     const r = rnd(seed);

@@ -129,7 +129,7 @@ lattice / ladders, v2 was still sandstone-coloured).
 | `gate_top_closed_01` | 64 × 24 (32 × 12) | over `door_top_01` and 8 px of wall strip on each side (`GATE_FRAME`) |
 | `gate_bottom_closed_01` | 64 × 16 (32 × 8) | over `door_bottom_01` + 8 px of wall strip each side |
 | `gate_left_closed_01` / `gate_right_closed_01` | 16 × 64 (8 × 32) | over `door_left/right_01` + 8 px of wall strip above and below |
-| `gate_top/bottom/left/right_open_01` | same footprints | the raised gate for an unlocked door (gate-kit-02): frame + lintel + 2–3 px of bar tips, no reinforcement bar in the opening |
+| `gate_top/bottom/left/right_open_01` | same footprints | the raised gate for an unlocked door (gate-kit-02): frame + lintel + 2–3 px of bar tips with lit bronze ends, over a **recessed opening** (`#5c4527`, a `#48351e` shade band and a `#352615` cast-shadow line under the tips) so open reads at a glance against closed |
 
 - **Construction:** a 4-authored-px sandstone frame on both sides of the 24-px opening (`#745c3a`, lit edge
   `#896a3e` facing the opening, joint `#2c1f10` on the outer edge, one inset line `#5f4828` — the only

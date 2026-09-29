@@ -11,3 +11,5 @@ Acceptance criteria:
 - [x] Four open variants derived from the closed gates in the same script, same palette and footprint (`raised` flag; 113 atlas frames)
 - [x] Drawn for `edge.door.open === true` (`GateState` 'closed' | 'open' per side in `RoomSpec.gates`, set by `mazeLayout`; tested); the passage stays clearly passable
 - [ ] Reviewed on the sheet (`/art/kit-gates-x3.png`, middle room) and `/preview?scene=content` (unlocked door between the opened chest and the weathered room, `/art/kit-gates-open-board-x2.png`); approved by the owner
+
+2026-09-29 v2 (owner: logic right, open state needs to read at a glance): recessed darker opening + cast-shadow band behind the lifted gate, bronze bar tips; closed gates untouched.
