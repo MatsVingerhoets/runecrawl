@@ -37,6 +37,8 @@
 | 23 | Rulebook page | planned | Explains every tile type and item openly (locations/contents stay hidden) |
 | 26 | Clairvoyance item | planned | Click a map spot: rooms in the 3x3 cells around it are permanently revealed (not visited) for that team |
 | 27 | Steal item | planned | Take one random item from a chosen team; consumed even if they hold nothing; counts as sabotage |
+| 28 | Standalone boss room via teleport | planned | Boss room is its own bigger kit room, reachable only through a teleport hidden in the maze (no walking in from the right edge); return teleport; tickets `boss-teleport-00…05` |
+| 29 | Board animations | planned | Chest opening (item bursts out with particles, shown big), then token walk, gate raise, teleport, task done, boss defeated; tickets `anim-01…02` |
 
 ## Later
 
