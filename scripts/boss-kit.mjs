@@ -259,8 +259,8 @@ function sunGlow(wall, level) {
     let c = null, a = 0;
     if (onDisk.has(`${wx},${wy}`)) { c = mix(K.red, GLOW.core, t * 0.85); a = 255; }
     else {
-      const d = Math.min(...disk.map(([dx, dy]) => Math.max(Math.abs(dx - wx), Math.abs(dy - wy))));
-      if (d <= 2) { c = rgb(GLOW.ember); a = Math.round(255 * t * (d === 1 ? 0.5 : 0.22)); }
+      const d = Math.min(...disk.map(([dx, dy]) => Math.hypot(dx - wx, dy - wy))); // round, not square, distance: a soft round halo
+      if (d <= 2.5) { c = rgb(GLOW.ember); a = Math.round(255 * t * (d <= 1.5 ? 0.5 : 0.22)); }
     }
     if (c && a) { png.data[o] = c[0]; png.data[o + 1] = c[1]; png.data[o + 2] = c[2]; png.data[o + 3] = a; }
   }

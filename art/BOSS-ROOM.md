@@ -21,7 +21,7 @@ tokens must stay the clearest things in the room.
 | **ceremonial floor** | a **processional path** inlaid in the floor from the bottom wall to the dais: two thin border lines + slightly different stone inside, subtle (no bright inlay) |
 | **focal point** | a stepped **dais** under the sun disk, centred at the top of the floor: the boss stands on it |
 | **ceremonial architecture** | **four pillars** flanking the path (two per side, one of them may be a broken stump); **two braziers** flanking the dais |
-| **atmosphere** | contrast in the architecture (darker risers, deeper joints), not in effects; the only warm light is the two braziers' small embers |
+| **atmosphere** | contrast in the architecture (darker risers, deeper joints), not in effects; the only warm light is the two braziers' fire and the sun disk — both **animated** (owner, 2026-09-29): a 4-frame fire loop in each brazier, out of step; a slow ping-pong glow pulse on the disk (≈ 2 s) |
 
 ## Composition (screen px, room 368 × 368 = 2 × 2 cells + the gap)
 
@@ -45,7 +45,9 @@ tokens must stay the clearest things in the room.
 The kit's own tones only — `#896a3e #745c3a #6a512e #5f4828 #543e23 #443118 #352615 #2c1f10 #2b1f10` (walls) and the
 floor's working colours `#715836 #6a512f #634b2b #5c4527 #523c20 #48351e`. Accents stay the kit's accent row and stay
 tiny: faded red `#a53f2a` (the sun disk, the brazier embers), faded teal `#5b7d8a` (at most a few pixels of wing
-detail). **No gold, no bright highlights, no white**; the lightest tone in the room is `#896a3e`, as in every room.
+detail). **No gold, no bright highlights, no white**; the lightest stone tone in the room is `#896a3e`, as in every room.
+**Glow exception (owner asked for a glowing orb):** the sun disk's pulse alone may use two ember tones, `#b8562f` (a
+semi-transparent halo of 1–2 px on the stone) and `#c8703a` (the disk at its peak); nothing else in the room glows.
 
 ## Parts (one at a time, each judged in the real boss room before the next)
 
@@ -70,3 +72,4 @@ carved registers carry the figurative detail instead. The teleport arrival (retu
 - 2026-09-29 — part 5 (braziers) approved ("they look good!"): stone plinth + muted-bronze bowl + four embers, 24 px either side of the dais.
 - 2026-09-29 — part 6: kit wear on the outer walls and floor edges only (`bossWearParts()`); final shot beside normal rooms `/art/boss-room-final.png`. Awaiting the owner's sign-off.
 - 2026-09-29 — braziers animated (owner): a slow 4-frame fire loop, the two out of step; still no glow.
+- 2026-09-29 — animation (owner): brazier fire loop `boss_brazier_01` + `_f1…_f3` (5 fps, the two braziers out of step) and the sun-disk glow `boss_sunglow_01_f1…_f5` (ping-pong at 4 fps, an overlay derived from the wall's own disk pixels), played as `AnimatedSprite`s from `Part.frames`. Captures `/art/boss-glow-peak-x3.png`, `/art/boss-glow-low-x3.png`, `/art/boss-anim-room.png`. Awaiting the owner.
