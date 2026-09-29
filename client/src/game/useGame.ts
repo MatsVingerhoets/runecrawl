@@ -11,6 +11,7 @@ export interface GameSnapshot {
 
 /** Fetches /api/game and refetches whenever the live socket says something changed. */
 const REVEAL_KEY = 'runecrawl.reveal';
+const FREE_MOVE_KEY = 'runecrawl.freeMove';
 
 export function useGame(enabled: boolean) {
   const [game, setGame] = useState<GameSnapshot | null>(null);
@@ -63,11 +64,18 @@ export function useGame(enabled: boolean) {
     };
   }, [enabled, refresh, url]);
 
+  /** Dev only (admins): walk along any passage, ignoring tasks, locks and one-ways (`/api/dev/move`). */
+  const [freeMove, setFreeMoveState] = useState(() => import.meta.env.DEV && localStorage.getItem(FREE_MOVE_KEY) === '1');
+  const setFreeMove = useCallback((on: boolean) => {
+    localStorage.setItem(FREE_MOVE_KEY, on ? '1' : '0');
+    setFreeMoveState(on);
+  }, []);
+
   /** POSTs a team action; on success the fresh view comes back and replaces the snapshot. */
   const act = useCallback(
-    async (path: 'move' | 'use-key' | 'open-chest', body: Record<string, string> = {}): Promise<Record<string, unknown> | null> => {
+    async (path: 'move' | 'use-key' | 'open-chest' | 'dev-move', body: Record<string, string> = {}): Promise<Record<string, unknown> | null> => {
       setError(null);
-      const res = await fetch(`/api/game/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await fetch(path === 'dev-move' ? '/api/dev/move' : `/api/game/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const json = (await res.json()) as Record<string, unknown>;
       if (!res.ok) {
         setError(String(json.error ?? res.status));
@@ -79,5 +87,5 @@ export function useGame(enabled: boolean) {
     [refresh],
   );
 
-  return { game, error, act, refresh, reveal, setReveal };
+  return { game, error, act, refresh, reveal, setReveal, freeMove, setFreeMove };
 }

@@ -6,6 +6,8 @@ import { SESSION_COOKIE } from '../auth/plugin.js';
 import { createSession, SESSION_TTL_MS } from '../auth/sessions.js';
 import { schema, type Db } from '../db/index.js';
 import { ADMIN_ROLE, PLAYER_ROLE } from '../auth/roles.js';
+import { contextForUser, loadState, saveState } from '../game/service.js';
+import { freeMove } from './freeMove.js';
 
 /**
  * Dev-only: `GET /api/dev/login-as/:username?t=<token>` opens a session as an existing user so the
@@ -38,5 +40,17 @@ export async function devRoutes(app: FastifyInstance, opts: { db: Db }): Promise
     });
     reply.setCookie(SESSION_COOKIE, sid, { path: '/', httpOnly: true, sameSite: 'lax', secure: 'auto', maxAge: SESSION_TTL_MS / 1000 });
     return reply.redirect('/', 302);
+  });
+
+  /** Dev-only free move (admins): walk along any passage from the current room, ignoring tasks, locks and one-ways. */
+  app.post<{ Body: { to?: string } }>('/api/dev/move', { preHandler: app.requireUser }, async (req, reply) => {
+    if (!req.auth!.isAdmin) return reply.code(403).send({ error: 'admins only' });
+    const ctx = await contextForUser(opts.db, req.auth!.userId);
+    if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
+    const result = freeMove(ctx.board, await loadState(opts.db, ctx), typeof req.body?.to === 'string' ? req.body.to : '');
+    if (!result.ok) return reply.code(400).send({ error: result.reason });
+    await saveState(opts.db, ctx.team.id, result.state);
+    app.live.broadcast({ type: 'update', eventId: ctx.event.id });
+    return { ok: true };
   });
 }

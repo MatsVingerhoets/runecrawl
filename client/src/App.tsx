@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { APP_NAME, type Me, type MeResponse } from '@runecrawl/shared';
+import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { PixiBoard } from './game/PixiBoard';
 import { TextBoard } from './game/TextBoard';
@@ -38,9 +38,14 @@ function NotInvited() {
 
 export function App() {
   const auth = useMe();
-  const { game, error, act, reveal, setReveal } = useGame(auth.kind === 'user');
+  const { game, error, act, reveal, setReveal, freeMove: freeMoveOn, setFreeMove } = useGame(auth.kind === 'user');
   const [lastLoot, setLastLoot] = useState<string[] | null>(null);
-  const onMove = useCallback((to: string) => void act('move', { to }).then(() => setLastLoot(null)), [act]);
+  const freeMove = import.meta.env.DEV && freeMoveOn && auth.kind === 'user' && auth.me.isAdmin;
+  const onMove = useCallback((to: string) => void act(freeMove ? 'dev-move' : 'move', { to }).then(() => setLastLoot(null)), [act, freeMove]);
+  const view = useMemo(() => {
+    const v = game?.view;
+    return v && freeMove ? withFreeMoves(v) : v;
+  }, [game, freeMove]);
   const onUseKey = useCallback((to: string) => void act('use-key', { to }), [act]);
   const onOpenChest = useCallback(
     () => void act('open-chest').then((r) => r && setLastLoot((r.items as string[]) ?? [])),
@@ -103,6 +108,11 @@ export function App() {
               <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> reveal board
             </label>
           )}
+          {import.meta.env.DEV && me.isAdmin && (
+            <label className="reveal" title="Dev only: walk through any passage, ignoring tasks, locked doors and one-way arrows">
+              <input type="checkbox" checked={freeMoveOn} onChange={(e) => setFreeMove(e.target.checked)} /> free move
+            </label>
+          )}
           {me.isAdmin && <a href="/admin">Dungeon master</a>}
           <form method="post" action="/api/auth/logout">
             <button type="submit" className="link">
@@ -113,8 +123,8 @@ export function App() {
       </header>
       {game ? (
         <>
-          {game.event && game.view && <PixiBoard view={game.view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onMove} revealAll={!!game.revealAll} />}
-          <TextBoard game={game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} />
+          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onMove} revealAll={!!game.revealAll} />}
+          <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} />
         </>
       ) : (
         <p className="status">Loading the dungeon...</p>
@@ -126,6 +136,13 @@ export function App() {
       </details>
     </main>
   );
+}
+
+/** Dev free move: every room joined to the current one by a known passage is a move, none of them blocked. */
+function withFreeMoves(view: TeamView): TeamView {
+  const cur = view.state.currentRoom;
+  const moves = view.edges.filter((e) => e.from === cur || e.to === cur).map((e) => ({ to: e.from === cur ? e.to : e.from }));
+  return { ...view, state: { ...view.state, moves } };
 }
 
 /** Dev-only fog scene B (art/FOG-OF-WAR.md): the scripted walk, one step every FOG_WALK_MS; `window.__fogStep(n)` jumps (captures). */
