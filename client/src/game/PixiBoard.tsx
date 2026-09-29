@@ -6,7 +6,7 @@ import { CELL, CONTENT_ART, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } fr
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import { enemyFor, enemySprite } from './enemies';
-import { blendFogField, FOG, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
+import { blendFogField, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
 const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART];
@@ -69,9 +69,21 @@ interface FogScene {
   clock: number;
   sinceRender: number;
   labs: Map<string, FogLab>;
-  /** alpha tweens after a visibility change: a room's veil lifting / darkening / lightening, rooms the mist closes over */
+  /** rooms fading out while the mist closes over them */
   fades: { obj: Container; start: number; ms: number; from: number; to: number }[];
+  /** each room's veil darkness, tweened toward its target; kept across redraws so a change always starts from what is on
+   * screen (a redraw mid-tween, or two moves in quick succession, never makes the veil jump) */
+  veils: Map<string, VeilTween>;
+  /** this draw's veil graphics and the tween that drives each */
+  veilObjs: { g: Graphics; key: string }[];
 }
+interface VeilTween {
+  from: number;
+  to: number;
+  start: number;
+  ms: number;
+}
+const veilNow = (v: VeilTween, now: number) => v.from + (v.to - v.from) * ease((now - v.start) / v.ms);
 
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const sameField = (a: FogField, b: FogField) => a.w === b.w && a.h === b.h && a.data.every((v, i) => Math.abs(v - b.data[i]!) < 1e-4);
@@ -93,6 +105,10 @@ function fogTicker(scene: Scene) {
     if (f.sinceRender >= 1000 / (moving ? FOG.transitionFps : FOG.cloudFps)) {
       f.sinceRender = 0;
       [...f.labs.values()].forEach((l, i) => l.mist?.update(f.clock, mixes[i]!));
+    }
+    for (const { g, key } of f.veilObjs) {
+      const v = f.veils.get(key);
+      if (v && !g.destroyed) g.alpha = veilNow(v, now);
     }
     f.fades = f.fades.filter((d) => {
       if (d.obj.destroyed) return false;
@@ -126,7 +142,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false }: 
       const layer = new Container();
       world.addChild(layer);
       app.stage.addChild(world);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [] } };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), veilObjs: [] } };
       sceneRef.current = scene;
       app.ticker.add(fogTicker(scene));
       installPanZoom(app, world);
@@ -275,6 +291,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const fogPrev = scene.fog.labs;
   scene.fog.labs = new Map();
   scene.fog.fades = [];
+  scene.fog.veilObjs = [];
   for (const l of fogPrev.values()) l.mist?.destroy();
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
@@ -331,23 +348,28 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     fog.addChild(mist.view);
     scene.fog.labs.set(lab.id, { field, from, start, vis: visibilityAt, prevVis, visAt, mist });
     scene.fog.sinceRender = Infinity; // render the new mist on the next tick
-    // the veil: one piece per veiled room (+ the near halves of its corridors); a room whose state just changed tweens
-    // from its old darkness to the new one (lifts off the room entered, darkens / lightens as it leaves / joins the ring)
-    const changing = now - visAt < FOG.adjacentToVisibleMs;
-    const wasAlpha = (x: number, y: number) => { const p = prevVis.get(`${x},${y}`); return changing && p && p !== 'hidden' ? veilAlpha(p) : undefined; };
-    const pieces = veilPieces(visibility, maze.corridors, (c) => veilAlpha(c.visibility) > 0 || (c.visibility !== 'hidden' && (wasAlpha(c.x, c.y) ?? 0) > 0));
+    // the veil: one piece per veiled room (+ the near halves of its corridors). Each room tweens its own darkness toward
+    // its state's target — lifting off the room entered (FOG.adjacentToVisibleMs), darkening / lightening as it leaves / joins
+    // the rooms next to you (FOG.veilChangeMs) — starting from the value on screen; a room coming out of the mist gets its
+    // veil at once (the mist retreating over it is the transition)
+    for (const c of visibility) {
+      const key = `${lab.id}:${c.x},${c.y}`;
+      const target = veilAlpha(c.visibility), was = scene.fog.veils.get(key);
+      if (c.visibility === 'hidden') scene.fog.veils.delete(key);
+      else if (!was) scene.fog.veils.set(key, { from: target, to: target, start: now, ms: 1 });
+      else if (was.to !== target) scene.fog.veils.set(key, { from: veilNow(was, now), to: target, start: now, ms: target === 0 ? FOG.adjacentToVisibleMs : FOG.veilChangeMs });
+    }
+    const shown = (c: FogCell) => { const v = scene.fog.veils.get(`${lab.id}:${c.x},${c.y}`); return !!v && (v.to > 0 || veilNow(v, now) > 0); };
     const perCell = new Map<string, Graphics>();
-    for (const piece of pieces) {
-      const key = `${piece.x},${piece.y}`;
+    for (const piece of veilPieces(visibility, maze.corridors, shown)) {
+      const key = `${lab.id}:${piece.x},${piece.y}`;
       let g = perCell.get(key);
       if (!g) {
         g = new Graphics();
+        g.alpha = veilNow(scene.fog.veils.get(key)!, now);
         perCell.set(key, g);
         veil.addChild(g);
-        const to = veilAlpha(visibilityAt.get(key)!), from = wasAlpha(piece.x, piece.y) ?? to;
-        g.alpha = from;
-        if (from !== to) scene.fog.fades.push({ obj: g, start: visAt, ms: FOG.adjacentToVisibleMs, from, to });
-        else g.alpha = to;
+        scene.fog.veilObjs.push({ g, key });
       }
       g.rect(lab.ox + piece.rect.x, lab.oy + piece.rect.y, piece.rect.w, piece.rect.h).fill({ color: FOG.veilTint });
     }

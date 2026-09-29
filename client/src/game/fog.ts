@@ -34,13 +34,15 @@ export const FOG = {
   /** darker veil over REVEALED rooms: shown before, not entered, not next to the current room (owner, 2026-09-29) */
   revealedOpacity: 0.82,
   veilTint: 0x1e1712,
-  /** transition lengths, ms: the mist retreats from / closes over a room · a veil lifts, darkens or lightens */
+  /** transition lengths, ms: the mist retreats from / closes over a room · the veil lifts off the room entered · a veil
+   * darkens / lightens as a room leaves / joins the rooms next to you (slower: a quick small change reads as a flicker) */
   hiddenToAdjacentMs: 650,
   adjacentToVisibleMs: 350,
+  veilChangeMs: 700,
 } as const;
 
 /**
- * VISIBLE = the team's current room · ADJACENT = a room directly N/E/S/W of it that is not visited yet (veil) ·
+ * VISIBLE = the team's current room · ADJACENT = an unvisited room joined to it by a corridor (veil) ·
  * REVEALED = any other room the client knows about but the team has not entered (darker veil, no mist) ·
  * DISCOVERED = visited before (no fog) · HIDDEN = grid positions the client knows nothing about (mist).
  */
@@ -54,10 +56,13 @@ export interface FogCell {
 /** One entry per grid position of a labyrinth, relative to the current room (which may be in another labyrinth). */
 export function fogCells(layout: MazeLayout, currentRoom: string | undefined): FogCell[] {
   const cur = layout.cells.find((c) => c.id !== undefined && c.id === currentRoom);
-  const adjacent = (x: number, y: number) => !!cur && Math.abs(cur.x - x) + Math.abs(cur.y - y) === 1;
+  // a neighbour is only "next to you" when you can see into it: a corridor joins it to the current room (a room on the
+  // other side of a wall is not; owner, 2026-09-29)
+  const linked = new Set(cur?.id ? layout.corridors.filter((k) => k.from === cur.id || k.to === cur.id).map((k) => (k.from === cur.id ? k.to : k.from)) : []);
+  const adjacent = (id: string) => linked.has(id);
   return layout.cells.map((c) => {
     const visibility: Visibility =
-      cur && c === cur ? 'visible' : c.state === 'visited' ? 'discovered' : c.id === undefined ? 'hidden' : adjacent(c.x, c.y) ? 'adjacent' : 'revealed';
+      cur && c === cur ? 'visible' : c.state === 'visited' ? 'discovered' : c.id === undefined ? 'hidden' : adjacent(c.id) ? 'adjacent' : 'revealed';
     return { x: c.x, y: c.y, visibility };
   });
 }

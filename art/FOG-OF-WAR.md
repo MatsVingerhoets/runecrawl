@@ -9,7 +9,7 @@
 | state | when | rendering |
 |---|---|---|
 | **VISIBLE** | the team's current room | no fog, no veil: room, gates, content, enemies, rewards, labels fully visible |
-| **ADJACENT** | directly north / east / south / west of the current room (and sent to the client) | **no clouds**; a dark semi-opaque **veil** (≈ 55–75 %, configurable) — structure vaguely visible, contents not identifiable: "a room exists here, I cannot inspect it yet" |
+| **ADJACENT** | an unvisited room joined to the current room by a corridor — you can see into it (owner, 2026-09-29: a room on the other side of a wall is not adjacent, it is REVEALED) | **no clouds**; a dark semi-opaque **veil** (≈ 55–75 %, configurable) — structure vaguely visible, contents not identifiable: "a room exists here, I cannot inspect it yet" |
 | **REVEALED** | shown to the team (next to a room it visited) but not entered, and not next to the current room — added by the owner, 2026-09-29 | **no clouds**; the same veil, **darker** (`FOG.revealedOpacity` 0.82 vs 0.65): the room exists and its shape shows, but it is clearly further away than the neighbours; labels stay readable |
 | **DISCOVERED** | visited before, not current, not adjacent | as today: visible (existing rules), no clouds |
 | **HIDDEN** | grid positions the client knows nothing about (never shown to the team, or empty) | thick animated cloud / mist fog; geometry, contents, gate states, enemies, rewards not readable |
@@ -53,7 +53,7 @@ layout.
 |---|---|---|
 | HIDDEN → ADJACENT (new neighbour after a move) | clouds drift / fade away, the veil remains underneath | 300–700 ms |
 | ADJACENT → VISIBLE (moved into it) | veil fades out, room fully revealed | 200–500 ms |
-| REVEALED ↔ ADJACENT (step next to / away from a shown room) | the veil lightens / darkens, no mist | `adjacentToVisibleMs` |
+| REVEALED ↔ ADJACENT (step next to / away from a shown room) | the veil lightens / darkens, no mist | `veilChangeMs` (700) |
 | VISIBLE → DISCOVERED, ADJACENT → HIDDEN / DISCOVERED | per the existing rules, smooth (clouds fade in over a room that drops out of the adjacent ring) | same |
 
 ## Layers (dedicated visibility layers, room sprites untouched)
@@ -82,7 +82,7 @@ veil tint · hidden→adjacent transition duration · adjacent→visible transit
 | `veilOpacity` (adjacent) | 0.65 |
 | `revealedOpacity` (revealed) | 0.82 |
 | `veilTint` | `#1e1712` |
-| `hiddenToAdjacentMs` / `adjacentToVisibleMs` | 650 / 350 |
+| `hiddenToAdjacentMs` / `adjacentToVisibleMs` / `veilChangeMs` | 650 / 350 / 700 |
 
 Criterion 4 is settled by these values: the neighbour's sprite and label stay readable under the 0.65 veil, which the owner accepted.
 
@@ -172,3 +172,8 @@ region disappears into the clouds · E. transitions hidden → adjacent and adja
   edges between rooms the client knows, a corridor now always ends at a drawn room (criterion 11's "corridor into the mist" case no
   longer occurs on the real board). Capture `/art/fog-revealed.png`.
 - **Ticket 5 closed (2026-09-29):** the owner approved the mist after walking the board; the values above are final. Fog epic done.
+- **Fix (2026-09-29, owner):** a room beside the current one but behind a wall stayed lit (adjacency was the four grid
+  neighbours) → ADJACENT now needs a corridor to the current room. The darkening "flickered": every redraw rebuilt the veil and
+  restarted its tween from the previous state's full value (two refreshes per move, quick successive moves) → each room's veil
+  tween now lives in the scene across redraws and a change starts from the value on screen; darkening / lightening takes
+  `veilChangeMs` (700 ms) instead of 350. Capture `/art/fog-walled.png`.

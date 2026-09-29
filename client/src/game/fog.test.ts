@@ -43,6 +43,18 @@ describe('fog of war: five visibility states relative to the current room', () =
   });
 });
 
+describe('fog of war: "next to you" means joined by a corridor', () => {
+  it('a room beside the current one behind a wall is revealed, not adjacent', () => {
+    const walled = mazeLayout('toa', 7, 7, [...rooms, { id: 'H', x: 3, y: 4, name: 'H' }], [...edges, { from: 'D', to: 'H' }], visited, []);
+    const v = fogCells(walled, 'C');
+    expect(v.find((c) => c.x === 3 && c.y === 4)!.visibility).toBe('revealed'); // south of C, no corridor C–H
+    expect(v.find((c) => c.x === 4 && c.y === 3)!.visibility).toBe('adjacent'); // D, corridor C–D
+  });
+  it('darkening / lightening a veil is slower than lifting it', () => {
+    expect(FOG.veilChangeMs).toBeGreaterThan(FOG.adjacentToVisibleMs);
+  });
+});
+
 describe('fog of war: admin reveal-all (every room counts as known, PixiBoard passes known = visited || revealAll)', () => {
   const all = mazeLayout('toa', 7, 7, rooms, edges, () => true, []);
   const revealed = fogCells(all, 'C');
