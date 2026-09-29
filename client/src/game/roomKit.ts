@@ -77,17 +77,16 @@ export function roomParts(spec: RoomSpec): Part[] {
     { name: 'corner_bl_01', x: 0, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
     { name: 'corner_br_01', x: CELL - WALL, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
   ];
-  const doors: ['north' | 'south' | 'west' | 'east', string, string, Rect][] = [
-    ['north', 'door_top_01', 'gate_top_closed_01', { x: DOOR_X - GATE_FRAME, y: 0, w: DOOR + 2 * GATE_FRAME, h: WALL_TOP }], // v2 gates carry a sandstone frame over the wall strip
-    ['south', 'door_bottom_01', 'gate_bottom_closed_01', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }],
-    ['west', 'door_left_01', 'gate_left_closed_01', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }],
-    ['east', 'door_right_01', 'gate_right_closed_01', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }],
+  const doors: ['north' | 'south' | 'west' | 'east', string, string, Rect, Rect][] = [
+    ['north', 'door_top_01', 'gate_top_closed_01', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }, { x: DOOR_X - GATE_FRAME, y: 0, w: DOOR + 2 * GATE_FRAME, h: WALL_TOP }],
+    ['south', 'door_bottom_01', 'gate_bottom_closed_01', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }, { x: DOOR_X - GATE_FRAME, y: CELL - WALL, w: DOOR + 2 * GATE_FRAME, h: WALL }],
+    ['west', 'door_left_01', 'gate_left_closed_01', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }, { x: 0, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
+    ['east', 'door_right_01', 'gate_right_closed_01', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }, { x: CELL - WALL, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
   ];
-  for (const [side, door, gate, r] of doors) {
+  for (const [side, door, gate, doorRect, gateRect] of doors) {
     if (!spec[side]) continue;
-    const doorRect = side === 'north' ? { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP } : r;
     parts.push({ name: door, ...doorRect, layer: 'door' });
-    if (spec.gates?.[side]) parts.push({ name: gate, ...r, layer: 'door' }); // the gate sits on the door piece (v2: plus its frame over the wall strip)
+    if (spec.gates?.[side]) parts.push({ name: gate, ...gateRect, layer: 'door' }); // the gate covers the door piece plus its sandstone frame over the wall strip
   }
   return parts;
 }

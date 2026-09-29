@@ -115,26 +115,32 @@ same lock via `input_palette`.
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.
 - Layering per corridor: base → overlay → transitions → key text / arrow.
 
-## Gates (owner brief 2026-09-29: modular tomb gates for the doorways)
+## Gates (owner brief 2026-09-29: heavy tomb portcullises for the doorways)
 
-A locked doorway (`edge.door.open === false`) shows a **closed barred gate** on the door piece at both
-ends of the edge; an open door shows the bare door piece (raised-gate variants: `gate-kit-02`, only if
-wanted). Same projection and palette as the room: a flat map symbol of a portcullis-style gate — two posts
-on the jambs, top / middle / bottom rails, four bars with the floor visible between them, small bronze
-bosses where rails cross bars, a few corrosion pits and rust flecks. Authored by `scripts/gate-kit.mjs`
-(the doors, corners and wear were authored the same way; RD Pro cannot draw structure at this size).
+A locked doorway (`edge.door.open === false`) shows a **closed portcullis** at both ends of the edge; an open
+door shows the bare door piece (raised-gate variants: `gate-kit-02`, only if wanted). Same projection, pixel
+size and stone as the room, but the **metal is a separate, desaturated set** so it reads as metal, not stone or
+wood: the gate is one of the darkest things in a room. Authored by `scripts/gate-kit.mjs` (v3; v1 read as a
+lattice / ladders, v2 was still sandstone-coloured).
 
 | piece | size (screen / authored) | where |
 |---|---|---|
-| `gate_top_closed_01` | 48 × 24 (24 × 12) | over `door_top_01` (three rails) |
-| `gate_bottom_closed_01` | 48 × 16 (24 × 8) | over `door_bottom_01` (two rails) |
-| `gate_left_closed_01` / `gate_right_closed_01` | 16 × 48 (8 × 24) | over `door_left/right_01` (the bottom gate rotated, mirrored for the right side) |
+| `gate_top_closed_01` | 64 × 24 (32 × 12) | over `door_top_01` and 8 px of wall strip on each side (`GATE_FRAME`) |
+| `gate_bottom_closed_01` | 64 × 16 (32 × 8) | over `door_bottom_01` + 8 px of wall strip each side |
+| `gate_left_closed_01` / `gate_right_closed_01` | 16 × 64 (8 × 32) | over `door_left/right_01` + 8 px of wall strip above and below |
 
-- Metal palette: dark iron `#42321d`, lit edge `#614c2b`, pits `#3b2f1f`, rust `#6e4a2a`, bosses
-  `#8c7040`, outline `#2c1f10` on the outer post edges and under the bottom rail — hue ≈ 34° like the floor
-  (a greyer iron read olive next to the sandstone). Bars are 2 authored px (4 on screen) with 2 px gaps.
-- Placement: `roomParts(spec)` adds the gate right after its door piece when `spec.gates.<side>`;
-  `mazeLayout()` sets `gates` from locked edges. The corridor keeps the key label + key sprite.
+- **Construction:** a 4-authored-px sandstone frame on both sides of the 24-px opening (`#745c3a`, lit edge
+  `#896a3e` facing the opening, joint `#2c1f10` on the outer edge, one inset line `#5f4828` — the only
+  decoration), a lintel row, then the metal: top/bottom gates carry **five 3-px vertical bars** with 2 px of
+  floor between them and **two (top) / one (bottom) plain reinforcement bars**; side gates carry **three 2-px
+  bars running along the doorway** with two reinforcement bars across, so they read as a barred block, never
+  as a ladder.
+- **Metal palette (desaturated charcoal-brown, saturation ≈ 0.26):** body `#26211c`, reinforcement `#3a332b`,
+  edge column `#4a4236`, muted bronze highlight row `#6b5d3e`, rust flecks `#4e3a2a`. No sandstone tones on
+  the bars, no bright metal, nothing on the bars but two rust flecks.
+- **Placement:** `roomParts(spec)` adds the gate right after its door piece when `spec.gates.<side>`, on the
+  door rect grown by `GATE_FRAME` (8 screen px) along the wall; `mazeLayout()` sets `gates` from locked edges.
+  The corridor keeps the key label + key sprite.
 
 ## Layering (renderer z-order per cell, bottom to top)
 

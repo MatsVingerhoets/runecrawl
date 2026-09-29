@@ -197,34 +197,34 @@
       "h": 24,
       "scale": 2,
       "optional": true,
-      "$comment": "Gate kit ticket 1 v2 (art/ROOM-KIT.md, Gates): heavy portcullis with a 4-px sandstone frame each side over the top door piece + wall strip (64×24 screen at x 48); authored by scripts/gate-kit.mjs."
+      "$comment": "Gate kit ticket 1 v3 (art/ROOM-KIT.md, Gates): heavy portcullis of desaturated dark iron with a 4-px sandstone frame, over the top door piece + wall strip (x 48, y 0); authored by scripts/gate-kit.mjs."
     },
     {
       "name": "gate_bottom_closed_01",
       "file": "gate_bottom_closed_01.png",
-      "w": 48,
+      "w": 64,
       "h": 16,
       "scale": 2,
       "optional": true,
-      "$comment": "Gate kit ticket 1 (art/ROOM-KIT.md, Gates): closed barred tomb gate over the bottom door piece of a locked doorway; authored on the kit palette by scripts/gate-kit.mjs."
+      "$comment": "Gate kit ticket 1 v3 (art/ROOM-KIT.md, Gates): heavy portcullis of desaturated dark iron with a 4-px sandstone frame, over the bottom door piece + wall strip; authored by scripts/gate-kit.mjs."
     },
     {
       "name": "gate_left_closed_01",
       "file": "gate_left_closed_01.png",
       "w": 16,
-      "h": 48,
+      "h": 64,
       "scale": 2,
       "optional": true,
-      "$comment": "Gate kit ticket 1 (art/ROOM-KIT.md, Gates): closed barred tomb gate over the left door piece of a locked doorway; authored on the kit palette by scripts/gate-kit.mjs."
+      "$comment": "Gate kit ticket 1 v3 (art/ROOM-KIT.md, Gates): heavy portcullis of desaturated dark iron with a 4-px sandstone frame, over the left door piece + wall strip above/below; authored by scripts/gate-kit.mjs."
     },
     {
       "name": "gate_right_closed_01",
       "file": "gate_right_closed_01.png",
       "w": 16,
-      "h": 48,
+      "h": 64,
       "scale": 2,
       "optional": true,
-      "$comment": "Gate kit ticket 1 (art/ROOM-KIT.md, Gates): closed barred tomb gate over the right door piece of a locked doorway; authored on the kit palette by scripts/gate-kit.mjs."
+      "$comment": "Gate kit ticket 1 v3 (art/ROOM-KIT.md, Gates): heavy portcullis of desaturated dark iron with a 4-px sandstone frame, over the right door piece + wall strip above/below; authored by scripts/gate-kit.mjs."
     },
     {
       "name": "corridor_horizontal_01",
