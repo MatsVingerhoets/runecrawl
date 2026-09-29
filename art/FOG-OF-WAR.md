@@ -102,7 +102,7 @@ region disappears into the clouds · E. transitions hidden → adjacent and adja
   everything, soft irregular cloud-like edges, motion mainly on the edges (drift, curl), the body slower; never a square per room,
   tile boundaries, semi-transparent black rectangles or sparse smoke particles; adjacent rooms keep only the veil; revealing rooms
   makes the mass retreat and reshape.
-- **Ticket 3 + 4 (2026-09-29), awaiting the owner's verdict:** `fogField()` (hidden cells + gaps, blurred by `cloudSoftness`, rooms that
+- **Ticket 3 + 4 (2026-09-29), approved by the owner:** `fogField()` (hidden cells + gaps, blurred by `cloudSoftness`, rooms that
   are not hidden cut out) → `fogMist.ts`: thresholded against domain-warped noise on the CPU, 4 px mist pixels, dome noise for a
   puffy edge and two stacked puff layers with lit tops (tones `cloudTones`), outward bulges capped so the mist never reaches a room,
   8 fps (20 fps in a transition). The same code runs on the WebGL and the canvas renderer (the headless browser has no WebGL, so a

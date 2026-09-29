@@ -1,6 +1,6 @@
 ---
 title: Fog of war 3: one continuous fog mass across hidden cells
-status: doing
+status: done
 created: 2026-09-29
 updated: 2026-09-29
 ---
@@ -15,4 +15,4 @@ Acceptance criteria:
 - [x] Mask from `fogCells()`; stepped edges (4 px mist pixels, dithered fringe, no smooth blur), no square per-room blocks visible — `/art/fog-mass-a.png`, `-c.png`
 - [x] Scenes C and D: continuous mass across the region; corridor into a hidden room disappears naturally — `/art/fog-mass-c.png`, `-d.png`; tests: field flat across hidden cells + gaps, zero on non-hidden rooms, corners rounded, far half of a corridor into a hidden room swallowed
 - [x] Edges move while standing still (2.6 % of the pixels change in 2 s — `/art/fog-drift-t0.png` / `-t2.png`)
-- [ ] Owner approves the fog look and edge at 1× and 2× (`/art/fog-mass-x2.png`, live `/preview?scene=fog-a|c|d`)
+- [x] Owner approves the fog look and edge at 1× and 2× (2026-09-29: "i like this, i like this alot!") (`/art/fog-mass-x2.png`, live `/preview?scene=fog-a|c|d`)
