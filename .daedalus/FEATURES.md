@@ -39,6 +39,7 @@
 | 27 | Steal item | planned | Take one random item from a chosen team; consumed even if they hold nothing; counts as sabotage |
 | 28 | Standalone boss room via teleport | planned | Boss room is its own bigger kit room, reachable only through a teleport hidden in the maze (no walking in from the right edge); return teleport; tickets `boss-teleport-00…05` |
 | 29 | Board animations | planned | Chest opening (item bursts out with particles, shown big), then token walk, gate raise, teleport, task done, boss defeated; tickets `anim-01…02` |
+| 30 | Inventory hotbar + item icons | planned | Minecraft-style fixed hotbar of item slots (icon + count), items used from it; one pixel-art icon per item through the content kit; tickets `item-icons-01`, `inventory-hotbar` |
 
 ## Later
 

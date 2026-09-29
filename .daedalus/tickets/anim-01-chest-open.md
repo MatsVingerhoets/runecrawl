@@ -5,7 +5,7 @@ created: 2026-09-29
 updated: 2026-09-29
 ---
 
-Owner, 2026-09-29: board moments get animations. First: opening a chest — the lid opens, the item spawns out of it with pixel-art particles and is shown big on screen (then flies to the team's inventory / fades). Build a small reusable board-animation layer (above tokens, below chrome) so later moments reuse it. Needs item art for what chests hold (`content_key_01` exists; other items get icons via the content kit).
+Owner, 2026-09-29: board moments get animations. First: opening a chest — the lid opens, the item spawns out of it with pixel-art particles and is shown big on screen (then flies to the team's inventory / fades). Build a small reusable board-animation layer (above tokens, below chrome) so later moments reuse it. Needs item icons (`item-icons-01`); the item settles into its hotbar slot (`inventory-hotbar`).
 
 Acceptance criteria:
 - [ ] Animation layer + tween helper in the Pixi board; never blocks game logic or input
