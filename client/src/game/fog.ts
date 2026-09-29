@@ -10,8 +10,8 @@ import { CELL, CORRIDOR_H, CORRIDOR_V, GAP, PITCH, type Rect } from './roomKit';
 export const FOG = {
   /** cloud fog over HIDDEN cells: opacity of the dense body (hidden cells are not drawn at all, so nothing leaks) */
   cloudOpacity: 1,
-  /** cloud tones, the tomb browns pulled 70 % toward grey (owner, 2026-09-29): [shadow under a puff, back layer, front puffs, lit top of a puff, outer rim] */
-  cloudTones: [0x1a1817, 0x221f1d, 0x2d2a27, 0x45433f, 0x34302b],
+  /** cloud tones from the tomb palette: [shadow under a puff, back layer, front puffs, lit top of a puff, outer rim] (owner tried greyer and kept these) */
+  cloudTones: [0x1e1712, 0x271e16, 0x33291d, 0x4a4236, 0x3b2f1f],
   /** drift speed of the mist, screen px per second: the edge moves at this speed, the body at a third of it */
   cloudSpeed: 10, // owner, 2026-09-29: quicker than the first 6; the curl of the edge scales with it
   /** how far the edge wanders in and out of the mass, 0–1 (≈ 0.5 → ± 30 px) */
