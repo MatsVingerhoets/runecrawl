@@ -67,4 +67,5 @@ carved registers carry the figurative detail instead. The teleport arrival (retu
 - 2026-09-29 — part 2 (processional path) approved ("it looks good"); the floor tile is centred on the axis so the whole room is mirror-symmetric.
 - 2026-09-29 — part 3 (dais) approved ("this looks good!") after enlarging it so the boss fits (platform 120 × 60 for `BOSS_SPRITE` 80 × 96, contact `BOSS_CONTACT`).
 - 2026-09-29 — part 4 (pillars) approved ("i think they work"): round capitals on square plinths (a square top read as a floor tile), lower right a broken stump.
-- 2026-09-29 — part 5 (braziers): stone plinth + muted-bronze bowl + four embers, 24 px either side of the dais. Awaiting the owner.
+- 2026-09-29 — part 5 (braziers) approved ("they look good!"): stone plinth + muted-bronze bowl + four embers, 24 px either side of the dais.
+- 2026-09-29 — part 6: kit wear on the outer walls and floor edges only (`bossWearParts()`); final shot beside normal rooms `/art/boss-room-final.png`. Awaiting the owner's sign-off.

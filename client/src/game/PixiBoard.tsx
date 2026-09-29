@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
-import { BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -253,13 +253,13 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
 const partSprite = (part: Part) => (part.ox === undefined && part.oy === undefined ? sprite(part.name) : sprite(part.name, part.w, part.h, undefined, part.ox ?? 0, part.oy ?? 0));
 
 /** The standalone boss room (boss-teleport 3): 2 × 2 cells of the same kit parts, no doors. */
-function bossRoom(o: { x: number; y: number }, floor: string): Container {
+function bossRoom(o: { x: number; y: number }, floor: string, key: string): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   const base = new Graphics();
   base.rect(0, 0, BOSS_SIZE, BOSS_SIZE).fill({ color: WALL_PLACEHOLDER });
   c.addChild(base);
-  for (const part of bossRoomParts(floor)) {
+  for (const part of [...bossRoomParts(floor), ...bossWearParts(key, WEAR.map((d) => d.name).filter((n) => hasArt(n)))]) {
     if (!hasArt(part.name)) continue;
     const p = partSprite(part);
     p.position.set(part.x, part.y);
@@ -484,7 +484,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // --- the boss room: standalone, 2 × 2 cells of kit parts, not joined to the grid (boss-teleport 3); the boss sprite
     // comes with boss-teleport 5 — until then the room carries its name as a label
     const a = lab.alcove;
-    rooms.addChild(bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01'));
+    rooms.addChild(bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`));
     const alc = new Container();
     alc.position.set(a.x, a.y);
     if (bossRoom_) {

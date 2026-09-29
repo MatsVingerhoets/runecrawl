@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { bossWearParts, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -426,6 +426,25 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
       for (const p of parts.filter((q) => q.name.startsWith('boss_pillar'))) expect(gap(b, p)).toBeGreaterThanOrEqual(24);
       expect(b.x).toBeGreaterThanOrEqual(WALL + 16);
     }
+  });
+  it('wears the boss room only on its outer walls / floor edges, never on the back wall, the features or the label', () => {
+    const names = WEAR.map((d) => d.name);
+    const features = parts.filter((p) => p.name.startsWith('boss_') && p.name !== 'boss_wall_top_01' && !p.name.startsWith('boss_corner'));
+    const hits = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    let total = 0;
+    for (const key of ['toa:boss', 'cox:boss', 'tob:boss', 'x:boss', 'y:boss']) {
+      const wear = bossWearParts(key, names);
+      total += wear.length;
+      for (const w of wear) {
+        expect(w.x).toBeGreaterThanOrEqual(0);
+        expect(w.x + w.w).toBeLessThanOrEqual(BOSS_SIZE);
+        expect(w.y).toBeGreaterThanOrEqual(BOSS_WALL_TOP);
+        expect(w.y + w.h).toBeLessThanOrEqual(BOSS_SIZE);
+        for (const f of features) expect(hits(w, f)).toBe(false);
+        for (const v of wear) if (v !== w) expect(hits(w, v)).toBe(false);
+      }
+    }
+    expect(total).toBeGreaterThan(5); // it does get worn
   });
   it('tileRun continues a seamless part across pieces', () => {
     expect(tileRun(16, 336, 128)).toEqual([{ pos: 16, src: 0, len: 128 }, { pos: 144, src: 0, len: 128 }, { pos: 272, src: 0, len: 80 }]);

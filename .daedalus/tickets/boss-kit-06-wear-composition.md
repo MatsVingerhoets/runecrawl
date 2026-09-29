@@ -1,6 +1,6 @@
 ---
 title: Boss kit 6: wear + final composition pass
-status: todo
+status: doing
 created: 2026-09-29
 updated: 2026-09-29
 ---
@@ -8,6 +8,8 @@ updated: 2026-09-29
 Part 6 of `art/BOSS-ROOM.md`: kit wear overlays on the boss room's walls and floor edges only (never the path, dais or centre), then a full-room review at 1× and zoomed against normal rooms. Blocked by: boss-kit-05.
 
 Acceptance criteria:
-- [ ] Wear placed by the kit rules on the big room's zones; test
-- [ ] Side-by-side shot with normal rooms: clearly more important, clearly the same tileset
+- [x] Wear placed by the kit rules on the big room's zones; test
+- [x] Side-by-side shot with normal rooms: clearly more important, clearly the same tileset (`/art/boss-room-final.png`)
 - [ ] Owner signs off; `art/BOSS-ROOM.md` status updated
+
+2026-09-29 — `bossWearParts()`: the kit's `overlayParts` per quarter (a 160 cell at the pitch), keeping only side-wall pieces on the outer side, bottom strip + bottom corners, floor pieces within 28 px of the outer walls; never the back wall, path, dais, pillars, braziers or label band (test over 5 keys). Captures `/art/boss-wear-01.png`, `/art/boss-room-final.png` (1×, beside normal rooms). Awaiting the owner's sign-off.

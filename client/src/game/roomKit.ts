@@ -176,6 +176,38 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE): Part[] {
   return parts;
 }
 
+/**
+ * Wear on the boss room (boss kit 6): the kit's own placement (`overlayParts`) run for each of the room's four
+ * quarters (a quarter is a 160 cell at the grid pitch), keeping only the pieces that land where a cell's wall or floor
+ * edge really is a wall or floor edge of the big room — outer side walls, the bottom strip, the two bottom corners, the
+ * floor next to them — and never on the ceremonial back wall, the path, dais, pillars, braziers or the label band.
+ */
+export function bossWearParts(key: string, available: readonly string[]): Part[] {
+  const byName = new Map(WEAR.map((d) => [d.name, d]));
+  const pad = 8, near = 28;
+  const features = bossRoomParts('floor_base_01').filter((p) => p.name.startsWith('boss_') && p.name !== 'boss_wall_top_01' && !p.name.startsWith('boss_corner'));
+  const label = { x: BOSS_SIZE / 2 - 80, y: BOSS_SIZE - WALL - 2 * 18 - 8, w: 160, h: 2 * 18 + 8 };
+  const hits = (a: Rect, b: Rect, m = 0) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
+  const kept: Part[] = [];
+  for (const [qx, qy] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
+    for (const p0 of overlayParts(`${key}:q${qx}${qy}`, available)) {
+      const def = byName.get(p0.name);
+      const p = { ...p0, x: p0.x + qx * PITCH, y: p0.y + qy * PITCH };
+      const outerSide = qx === 0 ? p0.x < CELL / 2 : p0.x > CELL / 2;
+      const ok =
+        def?.zone === 'sideWall' ? outerSide && p.y >= BOSS_WALL_TOP :
+        def?.zone === 'bottomEdge' ? qy === 1 :
+        def?.zone === 'corner' ? qy === 1 && outerSide :
+        def?.zone === 'floor' ? p.y >= BOSS_WALL_TOP + pad && (p.x - WALL <= near || BOSS_SIZE - WALL - (p.x + p.w) <= near || BOSS_SIZE - WALL - (p.y + p.h) <= near) :
+        false; // topWall pieces are sized for a room's 24-px band, not the ceremonial back wall
+      if (!ok) continue;
+      if (features.some((f) => hits(p, f, pad)) || hits(p, label) || kept.some((k) => hits(p, k, 2))) continue;
+      kept.push(p);
+    }
+  }
+  return kept;
+}
+
 /** Corridor geometry (art/ROOM-KIT.md, Corridors): 80 across = 18 wall + 44 floor + 18 wall, matching the door passage. */
 export const CORRIDOR_ACROSS = 80;
 export const CORRIDOR_WALL = 18;
