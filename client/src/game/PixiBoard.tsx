@@ -2,9 +2,10 @@ import { useEffect, useRef } from 'react';
 import { Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, THEMES } from './art';
-import { CELL, CONTENT_ART, FLOOR_RECT, FLOORS, GAP, PITCH, roomParts, WEAR } from './roomKit';
+import { BOSS_SIZE, bossRoomParts, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
+import type { Part } from './roomKit';
 import { enemyFor, enemySprite } from './enemies';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
@@ -26,14 +27,12 @@ const FLOOR_BOTTOM = FLOOR_RECT.y + FLOOR_RECT.h;
 const FLOOR_LEFT = FLOOR_RECT.x;
 const FLOOR_RIGHT = FLOOR_RECT.x + FLOOR_RECT.w;
 const LABEL_Y = FLOOR_BOTTOM - 8; // label baseline (two lines of 16px fit above it)
-const FEET_Y = FLOOR_BOTTOM - 2 * FONT_SIZE - 8; // where a token stands (tall sprites overlap the top band)
 const PAD = 48; // plate padding around the grid
 const TITLE_H = 48; // title band on top of the plate
-const CORRIDOR = 96; // grid → boss alcove
-const ALCOVE_W = CW;
+const CORRIDOR = 96; // grid → boss room: an empty stretch, the boss room is not joined to the maze (boss-teleport)
+const ALCOVE_W = BOSS_SIZE;
 const PLATE_GAP = 32;
 const WIN_W = 220;
-const PASSAGE = 0x15100b; // corridor / alcove ground until they get their own art (board-plates-and-bosses)
 const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (owner, 2026-09-28); 3 shows all
 const WALL_PLACEHOLDER = 0x3a2c18; // flat band under the wall strips (shows through until every part exists)
 
@@ -198,7 +197,7 @@ function layouts(view: TeamView): LabLayout[] {
     const gridW = cols * PITCH - GAP; // cells at the corridor pitch, no gap after the last one
     const gridH = rows * PITCH - GAP;
     const plate = { x: ox - PAD, y: oy - PAD - TITLE_H, w: gridW + CORRIDOR + ALCOVE_W + 2 * PAD, h: gridH + 2 * PAD + TITLE_H };
-    const alcove = { x: ox + gridW + CORRIDOR, y: oy + CH / 2, w: ALCOVE_W, h: (rows - 1) * PITCH };
+    const alcove = { x: ox + gridW + CORRIDOR, y: oy + Math.round((gridH - BOSS_SIZE) / 2), w: BOSS_SIZE, h: BOSS_SIZE }; // the boss room, centred on the grid
     list.push({ id: lab.id, name: lab.name, theme: lab.theme ?? DEFAULT_THEME, cols, rows, ox, oy, plate, alcove });
     ox = plate.x + plate.w + PLATE_GAP + PAD;
   }
@@ -250,6 +249,25 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
   return c;
 }
 
+/** A kit part as a sprite: the whole frame, or the (w × h) crop at (ox, oy) when the part walks a longer run. */
+const partSprite = (part: Part) => (part.ox === undefined && part.oy === undefined ? sprite(part.name) : sprite(part.name, part.w, part.h, undefined, part.ox ?? 0, part.oy ?? 0));
+
+/** The standalone boss room (boss-teleport 3): 2 × 2 cells of the same kit parts, no doors. */
+function bossRoom(o: { x: number; y: number }, floor: string): Container {
+  const c = new Container();
+  c.position.set(o.x, o.y);
+  const base = new Graphics();
+  base.rect(0, 0, BOSS_SIZE, BOSS_SIZE).fill({ color: WALL_PLACEHOLDER });
+  c.addChild(base);
+  for (const part of bossRoomParts(floor)) {
+    if (!hasArt(part.name)) continue;
+    const p = partSprite(part);
+    p.position.set(part.x, part.y);
+    c.addChild(p);
+  }
+  return c;
+}
+
 function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, cell: MazeCell): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
@@ -259,7 +277,7 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
   c.addChild(walls);
   for (const part of [...roomParts(cell), ...cell.overlays]) {
     if (!hasArt(part.name)) continue;
-    const p = sprite(part.name);
+    const p = partSprite(part);
     p.position.set(part.x, part.y);
     p.tint = darken(0xffffff, dim);
     c.addChild(p);
@@ -311,7 +329,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
 
   labs.forEach((lab, li) => {
     const th = THEMES[lab.theme];
-    const bossRoom = view.rooms.find((r) => r.labyrinth === lab.id && r.kind === 'boss');
+    const bossRoom_ = view.rooms.find((r) => r.labyrinth === lab.id && r.kind === 'boss');
 
     // --- plate: frame + title band (placeholder for the generated plate art)
     const p = lab.plate;
@@ -463,48 +481,21 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
     }
 
-    // --- boss alcove + corridor: flat ground and text until board-plates-and-bosses
+    // --- the boss room: standalone, 2 × 2 cells of kit parts, not joined to the grid (boss-teleport 3); the boss sprite
+    // comes with boss-teleport 5 — until then the room carries its name as a label
     const a = lab.alcove;
-    const exitRow = bossRoom?.y;
-    const ground = new Graphics();
-    ground.roundRect(a.x, a.y, a.w, a.h, 6).fill({ color: bossRoom ? th.alcove : th.fog }).stroke({ width: 2, color: 0x000000, alpha: 0.6 });
-    if (exitRow !== undefined) {
-      const cy = lab.oy + exitRow * PITCH + CH / 2;
-      ground.rect(lab.ox + lab.cols * PITCH - GAP, cy - 20, CORRIDOR, 40).fill({ color: PASSAGE });
-    }
-    rooms.addChild(ground);
+    rooms.addChild(bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01'));
     const alc = new Container();
     alc.position.set(a.x, a.y);
-    const bossTitle = text('! BOSS !', FONT.title, { size: FONT_SIZE * 2 });
-    bossTitle.anchor.set(0.5, 0);
-    bossTitle.position.set(a.w / 2, 16);
-    alc.addChild(bossTitle);
-    if (bossRoom) {
-      anchors.set(bossRoom.id, a);
-      const feet = a.h * 0.45;
-      if (!known(bossRoom)) {
-        const q = text('?', FONT.title, { size: FONT_SIZE * 3 });
-        q.anchor.set(0.5, 1);
-        q.position.set(a.w / 2, feet);
-        alc.addChild(q);
-      }
-      const name = text(bossRoom.name, FONT.label, { wrap: a.w - 16 });
-      name.anchor.set(0.5, 0);
-      name.position.set(a.w / 2, feet + 12);
+    if (bossRoom_) {
+      anchors.set(bossRoom_.id, a);
+      const name = text(bossRoom_.name, FONT.label, { wrap: a.w - 2 * WALL - 24 });
+      name.anchor.set(0.5, 1);
+      name.position.set(a.w / 2, a.h - WALL - 8);
       alc.addChild(name);
-      if (bossRoom.task) {
-        const task = text(bossRoom.task.title, FONT.plain, { wrap: a.w - 16 });
-        task.anchor.set(0.5, 0);
-        task.position.set(a.w / 2, feet + 12 + name.height + 8);
-        alc.addChild(task);
-      }
-      alc.hitArea = { contains: (px, py) => px >= 0 && py >= 0 && px <= a.w && py <= a.h };
-      makeInteractive(alc, bossRoom);
+      alc.hitArea = { contains: (px, py) => px >= WALL && py >= WALL_TOP && px <= a.w - WALL && py <= a.h - WALL };
+      makeInteractive(alc, bossRoom_);
     }
-    const next = text(li + 1 < labs.length ? 'then on to the\nnext labyrinth >' : 'then claim\nthe prize >', FONT.dim);
-    next.anchor.set(0.5, 1);
-    next.position.set(a.w / 2, a.h - 10);
-    alc.addChild(next);
     contents.addChild(alc);
 
     // --- chrome: start marker on the first labyrinth, prize after the last
@@ -538,11 +529,11 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     if (!isCurrent && !move) continue;
     if (!isCurrent && move && !move.blocked) continue; // reachable rooms get no frame (owner, 2026-09-29: the green outline reads as noise); they stay clickable
     const color = isCurrent ? 0xffb000 : move?.blocked === 'locked' ? 0xc0392b : 0x5a4632;
-    const isCell = a.h === CH;
-    const fx = a.x + (isCell ? FLOOR_LEFT : 0) + 2;
-    const fy = a.y + (isCell ? FLOOR_TOP : 0) + 2;
-    const fw = (isCell ? FLOOR_RIGHT - FLOOR_LEFT : a.w) - 4;
-    const fh = (isCell ? FLOOR_BOTTOM - FLOOR_TOP : a.h) - 4;
+    // around the floor of the room (every room is a kit room now: cells and the boss room)
+    const fx = a.x + WALL + 2;
+    const fy = a.y + WALL_TOP + 2;
+    const fw = a.w - 2 * WALL - 4;
+    const fh = a.h - WALL_TOP - WALL - 4;
     frames.roundRect(fx, fy, fw, fh, 4).stroke({ width: isCurrent ? 4 : 3, color });
   }
 
@@ -551,7 +542,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   for (const t of teams) if (anchors.has(t.room)) perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
   for (const [roomId, list] of perRoom) {
     const a = anchors.get(roomId)!;
-    const feet = a.h === CH ? FEET_Y + 6 : a.h * 0.45 + 40;
+    const feet = a.h - WALL - 2 * FONT_SIZE - 8 + 6; // above the label band, in a cell and in the boss room alike
     list.forEach((t, i) => {
       const token = new Container();
       const off = (i - (list.length - 1) / 2) * 44;
@@ -572,7 +563,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       const plateBg = new Graphics();
       plateBg.roundRect(-name.width / 2 - 5, -3, name.width + 10, name.height + 6, 3).fill({ color, alpha: 0.9 }).stroke({ width: 2, color: 0x000000 });
       const plateC = new Container();
-      plateC.position.set(a.x + a.w / 2 + off, a.y + (a.h === CH ? 18 : 40));
+      plateC.position.set(a.x + a.w / 2 + off, a.y + 18);
       plateC.addChild(plateBg, name);
       tokens.addChild(plateC);
     });

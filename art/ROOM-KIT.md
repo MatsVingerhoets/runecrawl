@@ -145,6 +145,23 @@ lattice / ladders, v2 was still sandstone-coloured).
   wall; `mazeLayout()` sets the state from the edge's door.
   The corridor keeps the key label + key sprite.
 
+## Boss room (boss-teleport 3, owner 2026-09-29)
+
+A standalone room of **2 × 2 cells**: 368 × 368 (two cells plus the 48 px gap between them, so it lines up with the grid
+pitch), built from the **same parts** as every room — no new art, no inner walls, no doors (it is not joined to the maze;
+the teleport is the way in). Each long run walks its seamless part from the right source offset (`tileRun()`), so nothing
+is stretched and there are no seams:
+
+| run | part | pieces |
+|---|---|---|
+| top band, x 16–352 | `wall_top_01` (128) | 128 + 128 + 80 |
+| bottom strip, x 16–352 | `wall_bottom_01` (128) | 128 + 128 + 80 |
+| side strips, y 24–352 | `wall_left_01` / `wall_right_01` (120) | 120 + 120 + 88 |
+| floor, x 16–352 × y 24–360 | one `floor_base_NN` (128², seamless) | 3 × 3 crops; the last rows run under the bottom strip, like a cell |
+| corners | `corner_*_01` | at the four corners |
+
+Placed 96 px right of the grid, centred on it (`bossRoomParts()` in `roomKit.ts`, `bossRoom()` in `PixiBoard.tsx`).
+
 ## Layering (renderer z-order per cell, bottom to top)
 
 1. floor variant (`floor_base_NN`)
