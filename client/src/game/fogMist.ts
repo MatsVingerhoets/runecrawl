@@ -99,7 +99,8 @@ export function createMist(to: FogField, from: FogField, origin: { x: number; y:
     update(t, mix) {
       const ex = t * speed, ey = t * speed * 0.35; // the edge drifts at cloudSpeed…
       const bx = ex * 0.33, by = ey * 0.3; // …the body at a third of it
-      const wa = t * 0.02 * 32, wb = t * 0.016 * 32; // the warp evolves slowly → the edge curls
+      const curl = speed / 6; // the warp evolves with the drift speed → the edge curls in step with it
+      const wa = t * 0.02 * 32 * curl, wb = t * 0.016 * 32 * curl;
       for (let j = 0; j < gh; j++) {
         const wy = oy + (j + 0.5) * pix;
         const brow = (j & 3) * 4;
