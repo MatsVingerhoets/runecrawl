@@ -41,6 +41,18 @@ describe('fog of war v2: four visibility states relative to the current room', (
   });
 });
 
+describe('fog of war: admin reveal-all (every room counts as known, PixiBoard passes known = visited || revealAll)', () => {
+  const all = mazeLayout('toa', 7, 7, rooms, edges, () => true, []);
+  const revealed = fogCells(all, 'C');
+  it('shows every room: current visible, the rest discovered, no veil; only empty positions stay under the mist', () => {
+    expect(revealed.filter((c) => c.visibility === 'visible').map((c) => [c.x, c.y])).toEqual([[3, 3]]);
+    expect(revealed.filter((c) => c.visibility === 'adjacent')).toHaveLength(0);
+    expect(revealed.filter((c) => c.visibility === 'discovered')).toHaveLength(rooms.length - 1);
+    expect(revealed.filter((c) => c.visibility === 'hidden')).toHaveLength(49 - rooms.length);
+    expect(veilRects(revealed, all.corridors)).toHaveLength(0);
+  });
+});
+
 describe('fog of war: veil geometry', () => {
   const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   const veil = veilRects(cells, layout.corridors);

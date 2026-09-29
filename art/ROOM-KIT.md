@@ -154,9 +154,24 @@ lattice / ladders, v2 was still sandstone-coloured).
 5. door pieces (opaque, over their wall), then a closed gate over the door piece of a locked doorway
 6. wall / corner overlays
 7. special-room content through the CONTENT SLOT (32 × 32 in the clear centre, `CONTENT_SLOT`): start stairs, closed / opened chest; encounter art later through the same slot; boss = the alcove, keys = edge markers — never baked into the base parts — the sprites that go in here follow `art/CONTENT-KIT.md` (content kit: same density, palette envelope, dark-brown outlines, checked with `scripts/content-check.mjs`)
-8. label and `?`
-9. tokens
-10. fog dim (tint on layers 1–7), then the **fog-of-war layer** over undiscovered cells (`art/FOG-OF-WAR.md`, its own container above rooms + contents), then move frames, tokens, chrome
+8. label (the `?` marker is gone: the fog-of-war veil says "not entered yet")
+
+Board layers above the cells (`PixiBoard.tsx` `draw()`, one container each, bottom to top; fog-of-war ticket 5):
+
+| # | layer | holds |
+|---|---|---|
+| 1 | `plates` | plate frame + title band ground |
+| 2 | `rooms` | cells (layers 1–6 above), corridors + corridor wear, boss corridor / alcove ground |
+| 3 | `contents` | room content + labels (layers 7–8), door key labels + key sprites, one-way markers, alcove text |
+| 4 | `leaving` | rooms that just dropped out of the adjacent ring, fading out while the mist closes over them |
+| 5 | `veil` | the ADJACENT veil (`FOG.veilTint` at `FOG.veilOpacity`, no animation) + the fading veil over the room just entered |
+| 6 | `fog` | the mist mass over HIDDEN cells (`fogMist.ts`, one canvas per labyrinth) |
+| 7 | `frames` | current-room / locked-move frames |
+| 8 | `tokens` | team tokens + name plates (only in rooms that are drawn, so never inside the mist) |
+| 9 | `chrome` | plate titles, START HERE, win chest — UI, above the mist |
+
+Rooms are drawn at full brightness (`dim` 1): every bit of darkening comes from layers 5 and 6, never a tint on
+the room sprites; HIDDEN cells are not drawn at all.
 
 ## Assembly rule
 

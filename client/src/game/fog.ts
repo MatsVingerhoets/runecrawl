@@ -16,6 +16,9 @@ export const FOG = {
   cloudSpeed: 10, // owner, 2026-09-29: quicker than the first 6; the curl of the edge scales with it
   /** how far the edge wanders in and out of the mass, 0–1 (≈ 0.5 → ± 30 px) */
   cloudDrift: 0.55,
+  /** front-puff threshold on the dome noise: lower = fewer dark gaps between the puffs of the body (0.5 → 30 % of the
+   * body, 0.473 → 24 %; owner, 2026-09-29: "a bit less, like 20 %") */
+  cloudPuffCut: 0.473,
   /** softness of the mass outline before the noise acts, screen px: hidden cells + gaps are blurred by this much, so
    * neighbouring cells merge and the corners of the region round off (room shapes stop being readable) */
   cloudSoftness: 64,

@@ -73,6 +73,35 @@ Hidden → adjacent: clouds animate away leaving the veil. 10. Adjacent → curr
 the same rules. 12. Nothing hidden can be read through the clouds. 13. Everything configurable centrally. 14.
 Performant across the full 7 × 7. 15. Existing assets unmodified.
 
+### Checked on the live board (ticket 5, 2026-09-29)
+
+`/` with the seeded dev event, logged in through the dev `login-as` route, moves made through the admin state endpoint
+so every change arrived as a real WebSocket nudge → `refresh()` → redraw (115 ms from the request to the redraw).
+Captures: `/art/fog-live-settled.png` (current room, veiled neighbour, the mist), `/art/fog-live-retreat.png` (200 ms
+into hidden → adjacent), `/art/fog-live-close.png` (300 ms into a room going back under the mist), `/art/fog-live-reveal.png`
+(admin reveal-all).
+
+| # | criterion | result | evidence |
+|---|---|---|---|
+| 1 | current room clear | ✅ | live-settled; `fogCells` test |
+| 2 | no clouds on adjacent rooms | ✅ | live-settled; the field cuts rooms out + `cloudClearance` |
+| 3 | adjacent rooms veiled | ✅ | live-settled; `veilRects` tests |
+| 4 | adjacent contents not clearly identifiable | ⚠️ owner | at `veilOpacity` 0.65 the enemy sprite and the label are still readable (labels kept on purpose in ticket 1); raise toward 0.75 if the sprite must go unreadable |
+| 5 | unexplored rooms under animated clouds | ✅ | live-settled, `/art/fog-drift-t0|t2.png` |
+| 6 | reads as moving mist | ✅ | owner approved v3 (tickets 3 + 4) |
+| 7 | layers at different speeds | ✅ | back puffs / front puffs / edge drift at ⅓ / 1× `cloudSpeed`; the v1 "layer count" knob became the fixed two-puff-layer mass of v3 |
+| 8 | one continuous mass | ✅ | whole-plate view on `/`, `/art/fog-mass-c.png` |
+| 9 | hidden → adjacent: clouds retreat, veil stays | ✅ | live-retreat |
+| 10 | adjacent → current: veil fades | ✅ | the fade starts from the real update (`fades` = 1 after the nudge) |
+| 11 | corridors obey the rules | ✅ | live-close / live-settled: the corridor into a hidden room ends in the mist halfway; `veilRects` corridor tests |
+| 12 | nothing hidden readable | ✅ | hidden cells are not drawn at all (no sprites, labels, tokens or markers under the mist) |
+| 13 | configurable centrally | ✅ | `FOG` in `fog.ts` (the owner's puff-gap tweak moved in as `cloudPuffCut`) |
+| 14 | performant on a full 7 × 7 | ✅ | 58 fps on the canvas renderer (no WebGL in the dev browser), ~9 ms per mist redraw at 12 fps |
+| 15 | existing assets unmodified | ✅ | no kit / content PNG touched by the fog tickets |
+
+Admin reveal-all: every room counts as known, so every room is DISCOVERED (the current one VISIBLE), no veil; only
+empty grid positions keep the mist; toggling it morphs the mass like any other change (test in `fog.test.ts`).
+
 ## Test scenarios (`/preview?scene=fog-*`)
 
 A. current room with four adjacent rooms: centre clear, N/E/S/W veiled, everything beyond in animated clouds ·
@@ -110,4 +139,6 @@ region disappears into the clouds · E. transitions hidden → adjacent and adja
   (`hiddenToAdjacentMs`), veil fade (`adjacentToVisibleMs`), rooms leaving the ring fade under the closing mist. Veil = the adjacent
   room + the near half of its corridors only. Captures `/art/fog-mass-a|c|d|x2.png`, `/art/fog-drift-t0|t2.png`,
   `/art/fog-retreat.png`; scene B = `/preview?scene=fog-b`.
-
+- **Ticket 5 (2026-09-29):** integration checked on the live board (table above); no renderer changes were needed. `LOBE_CUT` moved
+  into `FOG` as `cloudPuffCut`; reveal-all pinned by a test; layering table in `art/ROOM-KIT.md`. Open with the owner: the veil
+  strength (criterion 4) and sign-off on the `FOG` values.
