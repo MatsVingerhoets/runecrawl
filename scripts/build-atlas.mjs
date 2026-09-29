@@ -15,6 +15,7 @@
  *  - `optional` entries are skipped silently when the file is missing; others are reported
  * Output is a Pixi spritesheet (frames + meta) so the client loads it with Assets.load().
  */
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -218,6 +219,9 @@ export function buildAtlas(opts) {
   }
 
   const { sheet, placed } = pack(frames);
+  const png = PNG.sync.write(sheet);
+  // the image name carries a content hash, so a browser holding an older sheet can never pair it with new frame rects
+  const version = createHash('sha1').update(png).digest('hex').slice(0, 10);
   const json = {
     frames: Object.fromEntries(
       placed.map((p) => [
@@ -225,9 +229,10 @@ export function buildAtlas(opts) {
         { frame: { x: p.x, y: p.y, w: p.img.width, h: p.img.height }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: p.img.width, h: p.img.height }, sourceSize: { w: p.img.width, h: p.img.height } },
       ]),
     ),
-    meta: { app: 'runecrawl scripts/build-atlas.mjs', image: `${name}.png`, format: 'RGBA8888', size: { w: sheet.width, h: sheet.height }, scale: 1, tile: manifest.tile },
+    meta: { app: 'runecrawl scripts/build-atlas.mjs', image: `${name}.png?v=${version}`, format: 'RGBA8888', size: { w: sheet.width, h: sheet.height }, scale: 1, tile: manifest.tile },
   };
-  writePng(join(opts.outDir, `${name}.png`), sheet);
+  mkdirSync(opts.outDir, { recursive: true });
+  writeFileSync(join(opts.outDir, `${name}.png`), png);
   writeFileSync(join(opts.outDir, `${name}.json`), JSON.stringify(json, null, 1));
   return { frames: placed.map((p) => p.name), missing, warnings };
 }

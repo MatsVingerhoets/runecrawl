@@ -75,7 +75,7 @@ describe('build-atlas', () => {
     for (const n of ['floor_1', 'floor_4', 'toa/floor_2', 'tob/floor_3', 'wall_h', 'toa/wall_h', 'tob/wall_h', 'wall_v', 'tob/wall_v', 'door']) expect(result.frames).toContain(n);
     expect(result.frames).not.toContain('extra');
     const json = JSON.parse(readFileSync(join(out, 'test.json'), 'utf8'));
-    expect(json.meta.image).toBe('test.png');
+    expect(json.meta.image).toMatch(/^test\.png\?v=[0-9a-f]{10}$/); // content-hashed so a cached sheet never pairs with new rects
     expect(json.frames['wall_v'].frame).toMatchObject({ w: 32, h: 32 });
     const sheet = readPng(join(out, 'test.png')) as Img;
     expect([sheet.width, sheet.height]).toEqual([json.meta.size.w, json.meta.size.h]);
