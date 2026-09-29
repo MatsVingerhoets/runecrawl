@@ -375,7 +375,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const move = moves.get(r.id);
     const isCurrent = r.id === cur;
     if (!isCurrent && !move) continue;
-    const color = isCurrent ? 0xffb000 : move && !move.blocked ? 0x8fd18f : move?.blocked === 'locked' ? 0xc0392b : 0x5a4632;
+    if (!isCurrent && move && !move.blocked) continue; // reachable rooms get no frame (owner, 2026-09-29: the green outline reads as noise); they stay clickable
+    const color = isCurrent ? 0xffb000 : move?.blocked === 'locked' ? 0xc0392b : 0x5a4632;
     const isCell = a.h === CH;
     const fx = a.x + (isCell ? FLOOR_LEFT : 0) + 2;
     const fy = a.y + (isCell ? FLOOR_TOP : 0) + 2;
