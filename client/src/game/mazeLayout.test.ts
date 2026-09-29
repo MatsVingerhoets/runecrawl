@@ -13,7 +13,7 @@ const edges = [
   { from: 'A', to: 'B' },
   { from: 'C', to: 'A' }, // direction does not matter for the layout
 ];
-const AVAILABLE = [...FLOORS, ...WEAR.map((d) => d.name), 'stairs', 'chest_closed', 'chest_open', 'enemy_skeleton_01'];
+const AVAILABLE = [...FLOORS, ...WEAR.map((d) => d.name), 'content_entrance_01', 'content_chest_01', 'content_chest_open_01', 'enemy_skeleton_01'];
 const visited = (id: string) => id === 'A' || id === 'B';
 
 describe('mazeLayout', () => {
@@ -31,9 +31,9 @@ describe('mazeLayout', () => {
   });
 
   it('resolves each room\'s content config (type, sprites per lane, label, marker) and its sprite parts', () => {
-    expect(cell(0, 0).config).toEqual({ type: 'entrance', sprite: 'stairs', enemy: undefined, reward: undefined, label: 'Entrance', marker: undefined });
-    expect(cell(0, 0).content.map((p) => p.name)).toEqual(['stairs']);
-    expect(cell(1, 0).config).toMatchObject({ type: 'chest', sprite: 'chest_open', label: 'Chest' });
+    expect(cell(0, 0).config).toEqual({ type: 'entrance', sprite: 'content_entrance_01', enemy: undefined, reward: undefined, label: 'Entrance', marker: undefined });
+    expect(cell(0, 0).content.map((p) => p.name)).toEqual(['content_entrance_01']);
+    expect(cell(1, 0).config).toMatchObject({ type: 'chest', sprite: 'content_chest_open_01', label: 'Chest' });
     expect(cell(0, 1).config).toMatchObject({ type: 'task', enemy: 'enemy_skeleton_01', label: 'Skeletons: 5 Bones', marker: 'unknown' }); // known, not visited
     expect(cell(0, 1).content.map((p) => p.name)).toEqual(['enemy_skeleton_01']);
     expect(cell(1, 1).config).toMatchObject({ type: 'task', enemy: undefined, label: 'Zombies: 10 Fishing bait' }); // no zombie art yet → label only

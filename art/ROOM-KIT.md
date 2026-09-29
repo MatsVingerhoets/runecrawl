@@ -134,6 +134,32 @@ A room is **assembled from parts, never a painted whole**: floor + 4 walls + 4 c
 pieces per open side + 0–3 overlays. Retro Diffusion is asked for one part at a time; each
 part is judged on the board before the next one is generated.
 
+## Asset usage (room-kit ticket 13 / content-kit ticket 12, 2026-09-29)
+
+Every atlas frame and the code that draws it. `npm run art:build` packs `art/manifest.json` →
+`client/public/tiles/runecrawl-32.{png,json}` and writes the content gallery; nothing else ships.
+
+| category | frames | drawn by |
+|---|---|---|
+| floors | `floor_base_01…03` (128 × 128, ×2) | `roomParts()` → `floorVariantFor()` picks one per room from the room hash; `roomCell()` in `PixiBoard.tsx` |
+| wall strips | `wall_top_01`, `wall_left_01`, `wall_right_01`, `wall_bottom_01` | `roomParts()`, one per side, over the floor |
+| corners | `corner_tl/tr/bl/br_01` | `roomParts()`, the strips' end blocks |
+| door pieces | `door_top/bottom/left/right_01` | `roomParts(spec)` adds one per open side, over its wall strip |
+| corridors | `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_*_01` | `corridorParts(dir)`; `mazeLayout()` lists a corridor per known edge; drawn dimmed by the brighter end |
+| wear overlays | `overlay_*` (77, registry `client/src/game/wearOverlays.json` from `scripts/wear-overlays.mjs`) | `overlayParts(key)` per room by wear level and zone; `corridorOverlayParts()` on corridors |
+| room content | `content_entrance_01`, `content_chest_01`, `content_chest_open_01`, `content_key_01` | `resolveContent()` → `configParts()` on the lane contact points; `roomContent()` container; the key also marks locked corridors |
+| enemies | `enemy_skeleton_01` (style test; the set waits for the OSRS boss list) | task title → `enemyFor()` → the enemy slot |
+| plate chrome | `win_chest_closed/open` | the win plate after the last labyrinth (until `board-plates-and-bosses`) |
+| still 0x72 stand-ins (not in the atlas) | `hero_*` team tokens, and the win chest when the atlas lacks it | `client/src/game/art.ts` `STANDIN` from `client/public/tiles/dungeon-ii.png` (CC0, licence beside it) until `team-tokens-pixellab` |
+
+Retired 2026-09-29 (removed from the manifest and `art/gen/`, still in git history): the pre-kit floor,
+`wall_h` / `wall_bricks`, `floor_crack/rubble/drain`, `door_closed/open` leaves, `chest_*`, `stairs`,
+`gravestone`, the `decor_*` props, `overlay_puddle/pebbles/rune`, and the never-generated marker/item
+placeholders (`key_*`, `lock`, `trapdoor`, `portal`, `agility`, `event_*`, `mystery`, `item_*`) — markers
+return as `ui_marker_*` through the content kit when they are designed. The Kenney tiny-dungeon sheet and its
+index page are gone; only the 0x72 sheet remains for the tokens. Rejected generations live in
+`art/gen/candidates/` and are referenced nowhere.
+
 ## Global asset generation rules (owner)
 
 - Use strict flat 2D orthographic projection; no perspective, no vanishing point, no receding

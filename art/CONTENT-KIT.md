@@ -156,6 +156,12 @@ optional: true, $comment: "Content kit ticket N: …" }`, atlas frame = the name
 Rejected takes → `art/gen/candidates/<name>-takeN.png`; every generation logged in
 `art/PROMPTS.md` (batch 8) with style, size, palette, references, prompt, cost, verdict.
 
+Atlas state (ticket 12, 2026-09-29): the manifest is ordered by category (floors, walls, corners, doors,
+corridors, wear, content, enemies, plate chrome) and holds only frames that code draws; the pre-kit
+stand-ins (`stairs`, `chest_*`, `key_*`, decor, old overlays) are gone, so every content role resolves
+purely from `content_*` / `enemy_*` names and a role without art draws nothing. Full table:
+`art/ROOM-KIT.md` "Asset usage".
+
 ## 7. Generation recipe (Retro Diffusion)
 
 - Style `rd_pro__topdown` (structured sprites need RD Pro; `rd_tile__tile_object` turns forms

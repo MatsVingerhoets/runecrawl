@@ -217,28 +217,28 @@ describe('corridorOverlayParts', () => {
 });
 
 describe('contentParts', () => {
-  const ART = ['stairs', 'chest_closed', 'chest_open'];
+  const ART = ['content_entrance_01', 'content_chest_01', 'content_chest_open_01'];
   it('shows special rooms through the primary content slot', () => {
-    expect(contentParts({ kind: 'start' }, ART)).toEqual([{ name: 'stairs', ...slotRect(CONTENT_SLOTS.primary, 32, 32), layer: 'content' }]);
-    expect(contentParts({ kind: 'chest' }, ART)[0]!.name).toBe('chest_closed');
-    expect(contentParts({ kind: 'chest', chestEmptied: true }, ART)[0]!.name).toBe('chest_open');
+    expect(contentParts({ kind: 'start' }, ART)).toEqual([{ name: 'content_entrance_01', ...slotRect(CONTENT_SLOTS.primary, 40, 32), layer: 'content' }]);
+    expect(contentParts({ kind: 'chest' }, ART)[0]!.name).toBe('content_chest_01');
+    expect(contentParts({ kind: 'chest', chestEmptied: true }, ART)[0]!.name).toBe('content_chest_open_01');
     expect(contentParts({ kind: 'task' }, ART)).toEqual([]);
     expect(contentParts({ kind: 'boss' }, ART)).toEqual([]);
     expect(contentParts({ kind: 'start' }, [])).toEqual([]);
   });
-  it('prefers the content-kit sprites over the stand-ins and stands them on the contact point', () => {
-    const [p] = contentParts({ kind: 'start' }, [...ART, 'content_entrance_01']);
+  it('stands the content-kit sprites on the contact point', () => {
+    const [p] = contentParts({ kind: 'start' }, ART);
     expect(p).toMatchObject({ name: 'content_entrance_01', w: 40, h: 32, layer: 'content' });
     expect(p!.x + p!.w / 2).toBe(CONTENT_SLOTS.primary.cx);
     expect(p!.y + p!.h).toBe(CONTENT_SLOTS.primary.cy);
-    const [ch] = contentParts({ kind: 'chest' }, [...ART, 'content_chest_01']);
+    const [ch] = contentParts({ kind: 'chest' }, ART);
     expect(ch).toMatchObject({ name: 'content_chest_01', w: 32, h: 24 });
     expect(ch!.y + ch!.h).toBe(CONTENT_SLOTS.primary.cy);
-    expect(contentParts({ kind: 'chest', chestEmptied: true }, [...ART, 'content_chest_01'])[0]!.name).toBe('chest_open'); // stand-in until the open variant is in the atlas
-    expect(contentParts({ kind: 'chest', chestEmptied: true }, [...ART, 'content_chest_01', 'content_chest_open_01'])[0]).toMatchObject({ name: 'content_chest_open_01', w: 32, h: 32 }); // ticket 8
+    expect(contentParts({ kind: 'chest', chestEmptied: true }, ['content_chest_01'])).toEqual([]); // no open variant in the atlas → nothing, never a wrong sprite
+    expect(contentParts({ kind: 'chest', chestEmptied: true }, ART)[0]).toMatchObject({ name: 'content_chest_open_01', w: 32, h: 32 }); // ticket 8
   });
   it('shows a reward in the right lane, on the reward contact point, beside the subject', () => {
-    const parts = contentParts({ kind: 'chest', reward: 'key' }, [...ART, 'content_chest_01', 'content_key_01']);
+    const parts = contentParts({ kind: 'chest', reward: 'key' }, [...ART, 'content_key_01']);
     expect(parts.map((p) => p.name)).toEqual(['content_chest_01', 'content_key_01']);
     const key = parts[1]!;
     expect(key).toMatchObject({ w: 20, h: 14, layer: 'content' });
@@ -254,15 +254,15 @@ describe('contentParts', () => {
     expect(e!.x + e!.w / 2).toBe(CONTENT_SLOTS.enemy.cx);
     expect(e!.y + e!.h).toBe(CONTENT_SLOTS.enemy.cy);
     expect(contentParts({ kind: 'task', enemy: 'enemy_rat_01' }, ['enemy_skeleton_01'])).toEqual([]); // no art yet → nothing
-    expect(contentParts({ kind: 'chest', enemy: 'enemy_skeleton_01' }, ['enemy_skeleton_01', 'chest_closed']).map((p) => p.name)).toEqual(['chest_closed']); // enemies only in task rooms
+    expect(contentParts({ kind: 'chest', enemy: 'enemy_skeleton_01' }, ['enemy_skeleton_01', 'content_chest_01']).map((p) => p.name)).toEqual(['content_chest_01']); // enemies only in task rooms
   });
 });
 
 describe('resolveContent / configParts (ticket 10: data-driven room content)', () => {
-  const ART = ['content_entrance_01', 'content_chest_01', 'chest_open', 'content_key_01', 'enemy_skeleton_01'];
+  const ART = ['content_entrance_01', 'content_chest_01', 'content_chest_open_01', 'content_key_01', 'enemy_skeleton_01'];
   it('turns kind + state + available art into a config the renderer can draw from', () => {
     expect(resolveContent({ kind: 'start' }, ART, 'Entrance')).toEqual({ type: 'entrance', sprite: 'content_entrance_01', enemy: undefined, reward: undefined, label: 'Entrance', marker: undefined });
-    expect(resolveContent({ kind: 'chest', chestEmptied: true, reward: 'key' }, ART, 'Chest', 'unknown')).toMatchObject({ type: 'chest', sprite: 'chest_open', reward: 'content_key_01', label: 'Chest', marker: 'unknown' });
+    expect(resolveContent({ kind: 'chest', chestEmptied: true, reward: 'key' }, ART, 'Chest', 'unknown')).toMatchObject({ type: 'chest', sprite: 'content_chest_open_01', reward: 'content_key_01', label: 'Chest', marker: 'unknown' });
     expect(resolveContent({ kind: 'task', enemy: 'enemy_skeleton_01' }, ART, 'Skeletons')).toMatchObject({ type: 'task', enemy: 'enemy_skeleton_01', sprite: undefined });
     expect(resolveContent({ kind: 'task', enemy: 'enemy_rat_01' }, ART, 'Giant rats')).toMatchObject({ type: 'task', enemy: undefined }); // no art → no sprite, the label still shows
     expect(resolveContent({ kind: 'boss' }, ART, 'Boss')).toMatchObject({ type: 'boss', sprite: undefined });
@@ -270,8 +270,8 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
   });
   it('swapping a sprite name changes only that part; unknown names draw nothing', () => {
     const a = configParts({ type: 'chest', sprite: 'content_chest_01', label: 'Chest' });
-    const b = configParts({ type: 'chest', sprite: 'chest_closed', label: 'Chest' });
-    expect(a[0]!.name).toBe('content_chest_01'); expect(b[0]!.name).toBe('chest_closed');
+    const b = configParts({ type: 'chest', sprite: 'content_chest_open_01', label: 'Chest' });
+    expect(a[0]!.name).toBe('content_chest_01'); expect(b[0]!.name).toBe('content_chest_open_01');
     expect(a[0]!.y + a[0]!.h).toBe(b[0]!.y + b[0]!.h); // both stand on the same contact point
     expect(configParts({ type: 'chest', sprite: 'not_in_registry', label: '' })).toEqual([]);
   });

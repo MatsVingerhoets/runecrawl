@@ -1,8 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>tile index</title>
-<style>body{background:#222;margin:0}canvas{image-rendering:pixelated}</style>
-<canvas id="c"></canvas>
-<script>
-const img=new Image();img.src='/tiles/tiny-dungeon.png';
-img.onload=()=>{const S=16,G=1,C=12,R=11,Z=4,P=70;const c=document.getElementById('c');c.width=C*P;c.height=R*P;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
-for(let r=0;r<R;r++)for(let col=0;col<C;col++){const i=r*C+col;g.fillStyle='#333';g.fillRect(col*P,r*P,P-2,P-2);g.drawImage(img,col*(S+G),r*(S+G),S,S,col*P+4,r*P+4,S*Z,S*Z);g.fillStyle='#fff';g.font='bold 16px monospace';g.fillText(i,col*P+4,r*P+P-6);}};
-</script>

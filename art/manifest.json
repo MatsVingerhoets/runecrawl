@@ -1,5 +1,5 @@
 {
-  "$comment": "Tile vocabulary of the board (see art/PROMPTS.md). Generated PNGs go in art/gen/<file> (or art/gen/<theme>/<file> for a hand-made theme variant); `npm run art:build` validates, downsamples upscaled exports, recolours themed entries per theme and packs client/public/tiles/runecrawl-32.{png,json}. Entry options: themed (recolour per theme), ramp:'floor' (use the theme's darker floorRamp), split/as (cut a texture into named tiles), scale (file is authored at w/scale × h/scale and upscaled nearest, for chunkier pixels), fallbackRotate (derive a missing tile by rotating another), optional. Walls are built in code from wall_h (lit cap / dividers) and wall_bricks (faces); no arch or face tiles are needed.",
+  "$comment": "Atlas manifest (room kit art/ROOM-KIT.md + content kit art/CONTENT-KIT.md). Generated or authored PNGs live in art/gen/<file>; `npm run art:build` validates, downsamples upscaled exports, upscales `scale: 2` entries nearest and packs client/public/tiles/runecrawl-32.{png,json}, then writes the content gallery. Categories, in order: floors (floor_base_NN), wall strips (wall_*_01), corners (corner_*_01), door pieces (door_*_01), corridors + transitions (corridor_*), wear overlays (overlay_*, registry client/src/game/wearOverlays.json written by scripts/wear-overlays.mjs), room content (content_*), enemies (enemy_*), plate chrome (win_chest_*, until board-plates-and-bosses). Rejected takes are in art/gen/candidates/ and never referenced. Team tokens (hero_*) still come from the 0x72 stand-in sheet until team-tokens-pixellab.",
   "tile": 32,
   "themes": {
     "toa": {
@@ -243,451 +243,6 @@
       "scale": 2,
       "optional": true,
       "$comment": "Corridor kit ticket 3: end blocks over the bottom end of a corridor's wall bands where they meet the room wall (transparent over the floor)."
-    },
-    {
-      "name": "floor",
-      "file": "floor.png",
-      "w": 64,
-      "h": 64,
-      "themed": true,
-      "tile": "xy",
-      "split": 32,
-      "as": [
-        "floor_1",
-        "floor_2",
-        "floor_3",
-        "floor_4"
-      ],
-      "ramp": "floor",
-      "scale": 2
-    },
-    {
-      "name": "floor_b",
-      "file": "floor_b.png",
-      "w": 64,
-      "h": 64,
-      "themed": true,
-      "tile": "xy",
-      "split": 32,
-      "as": [
-        "floor_5",
-        "floor_6",
-        "floor_7",
-        "floor_8"
-      ],
-      "optional": true,
-      "ramp": "floor"
-    },
-    {
-      "name": "wall_bricks",
-      "file": "wall_bricks.png",
-      "w": 64,
-      "h": 32,
-      "themed": true,
-      "tile": "x",
-      "scale": 2
-    },
-    {
-      "name": "wall_h",
-      "file": "wall_h.png",
-      "w": 64,
-      "h": 32,
-      "themed": true,
-      "tile": "x",
-      "scale": 2,
-      "fallbackFrom": "wall_bricks",
-      "darken": 1
-    },
-    {
-      "name": "wall_v",
-      "file": "wall_v.png",
-      "w": 32,
-      "h": 64,
-      "themed": true,
-      "tile": "y",
-      "fallbackRotate": "wall_h"
-    },
-    {
-      "name": "floor_crack",
-      "file": "floor_crack.png",
-      "w": 64,
-      "h": 64,
-      "themed": true,
-      "tile": "xy",
-      "split": 32,
-      "as": [
-        "floor_crack_1",
-        "floor_crack_2",
-        "floor_crack_3",
-        "floor_crack_4"
-      ],
-      "ramp": "floor",
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "floor_rubble",
-      "file": "floor_rubble.png",
-      "w": 64,
-      "h": 64,
-      "themed": true,
-      "tile": "xy",
-      "split": 32,
-      "as": [
-        "floor_rubble_1",
-        "floor_rubble_2",
-        "floor_rubble_3",
-        "floor_rubble_4"
-      ],
-      "ramp": "floor",
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "floor_drain",
-      "file": "floor_drain.png",
-      "w": 64,
-      "h": 64,
-      "themed": true,
-      "tile": "xy",
-      "split": 32,
-      "as": [
-        "floor_drain_1",
-        "floor_drain_2",
-        "floor_drain_3",
-        "floor_drain_4"
-      ],
-      "ramp": "floor",
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "overlay_puddle",
-      "file": "overlay_puddle.png",
-      "w": 64,
-      "h": 48,
-      "optional": true
-    },
-    {
-      "name": "overlay_pebbles",
-      "file": "overlay_pebbles.png",
-      "w": 64,
-      "h": 48,
-      "optional": true
-    },
-    {
-      "name": "overlay_rune",
-      "file": "overlay_rune.png",
-      "w": 64,
-      "h": 48,
-      "optional": true
-    },
-    {
-      "name": "door_closed",
-      "file": "door_closed.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "door_open",
-      "file": "door_open.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "content_chest_01",
-      "file": "content_chest_01.png",
-      "w": 32,
-      "h": 24,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Content kit ticket 3 (art/CONTENT-KIT.md): closed chest seen from above — aged-wood lid, two dark-bronze bands, lock plate; authored on the kit palette by scripts/content-chest.mjs (16×12 authored); centred in CONTENT_SLOT of a chest room."
-    },
-    {
-      "name": "content_chest_open_01",
-      "file": "content_chest_open_01.png",
-      "w": 32,
-      "h": 32,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Content kit ticket 8 (art/CONTENT-KIT.md): the emptied chest — the approved chest with its lid flipped up behind the box, interior dark and empty; same script (scripts/content-chest.mjs), same palette; 16×16 authored."
-    },
-    {
-      "name": "chest_closed",
-      "file": "chest_closed.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "chest_open",
-      "file": "chest_open.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "chest_mimic",
-      "file": "chest_mimic.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "win_chest_closed",
-      "file": "win_chest_closed.png",
-      "w": 64,
-      "h": 64
-    },
-    {
-      "name": "win_chest_open",
-      "file": "win_chest_open.png",
-      "w": 64,
-      "h": 64
-    },
-    {
-      "name": "content_entrance_01",
-      "file": "content_entrance_01.png",
-      "w": 40,
-      "h": 32,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Content kit ticket 2 (art/CONTENT-KIT.md): the tomb entrance — a recessed stairway seen from above, authored on the kit palette by scripts/content-entrance.mjs (20×16 authored); centred in CONTENT_SLOT of the start room."
-    },
-    {
-      "name": "stairs",
-      "file": "stairs.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "gravestone",
-      "file": "gravestone.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "content_key_01",
-      "file": "content_key_01.png",
-      "w": 20,
-      "h": 14,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Content kit ticket 5 (art/CONTENT-KIT.md): worn tomb key — ring bow, shaft, two teeth, worn-gold tones; authored by scripts/content-key.mjs (10×7 authored); stands in the reward lane (right) of a room that shows a reward."
-    },
-    {
-      "name": "enemy_skeleton_01",
-      "file": "enemy_skeleton_01.png",
-      "w": 40,
-      "h": 48,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
-    },
-    {
-      "name": "key_bronze",
-      "file": "key_bronze.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "key_iron",
-      "file": "key_iron.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "key_steel",
-      "file": "key_steel.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "lock",
-      "file": "lock.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "trapdoor",
-      "file": "trapdoor.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "portal",
-      "file": "portal.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "agility",
-      "file": "agility.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "event_genie",
-      "file": "event_genie.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "event_chicken",
-      "file": "event_chicken.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "event_forester",
-      "file": "event_forester.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "mystery",
-      "file": "mystery.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "item_shield",
-      "file": "item_shield.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "item_dash",
-      "file": "item_dash.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "item_skip",
-      "file": "item_skip.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "item_clairvoyance",
-      "file": "item_clairvoyance.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "item_steal",
-      "file": "item_steal.png",
-      "w": 32,
-      "h": 32
-    },
-    {
-      "name": "decor_bones",
-      "file": "decor_bones.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_skulls",
-      "file": "decor_skulls.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_rubble",
-      "file": "decor_rubble.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_puddle",
-      "file": "decor_puddle.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_crack",
-      "file": "decor_crack.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_web",
-      "file": "decor_web.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_barrel",
-      "file": "decor_barrel.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_crate",
-      "file": "decor_crate.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_torch",
-      "file": "decor_torch.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_banner",
-      "file": "decor_banner.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_chains",
-      "file": "decor_chains.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_mushrooms",
-      "file": "decor_mushrooms.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_sand",
-      "file": "decor_sand.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_moss",
-      "file": "decor_moss.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_blood",
-      "file": "decor_blood.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
-    },
-    {
-      "name": "decor_candles",
-      "file": "decor_candles.png",
-      "w": 32,
-      "h": 32,
-      "optional": true
     },
     {
       "name": "overlay_hiero_fade_01",
@@ -1381,6 +936,63 @@
       "scale": 2,
       "optional": true,
       "$comment": "Room kit ticket 9: corner wear, big (corner), authored by scripts/wear-overlays.mjs."
+    },
+    {
+      "name": "content_chest_01",
+      "file": "content_chest_01.png",
+      "w": 32,
+      "h": 24,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Content kit ticket 3 (art/CONTENT-KIT.md): closed chest seen from above — aged-wood lid, two dark-bronze bands, lock plate; authored on the kit palette by scripts/content-chest.mjs (16×12 authored); centred in CONTENT_SLOT of a chest room."
+    },
+    {
+      "name": "content_chest_open_01",
+      "file": "content_chest_open_01.png",
+      "w": 32,
+      "h": 32,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Content kit ticket 8 (art/CONTENT-KIT.md): the emptied chest — the approved chest with its lid flipped up behind the box, interior dark and empty; same script (scripts/content-chest.mjs), same palette; 16×16 authored."
+    },
+    {
+      "name": "content_entrance_01",
+      "file": "content_entrance_01.png",
+      "w": 40,
+      "h": 32,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Content kit ticket 2 (art/CONTENT-KIT.md): the tomb entrance — a recessed stairway seen from above, authored on the kit palette by scripts/content-entrance.mjs (20×16 authored); centred in CONTENT_SLOT of the start room."
+    },
+    {
+      "name": "content_key_01",
+      "file": "content_key_01.png",
+      "w": 20,
+      "h": 14,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Content kit ticket 5 (art/CONTENT-KIT.md): worn tomb key — ring bow, shaft, two teeth, worn-gold tones; authored by scripts/content-key.mjs (10×7 authored); stands in the reward lane (right) of a room that shows a reward."
+    },
+    {
+      "name": "enemy_skeleton_01",
+      "file": "enemy_skeleton_01.png",
+      "w": 40,
+      "h": 48,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
+    },
+    {
+      "name": "win_chest_closed",
+      "file": "win_chest_closed.png",
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "win_chest_open",
+      "file": "win_chest_open.png",
+      "w": 64,
+      "h": 64
     }
   ]
 }

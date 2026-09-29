@@ -32,24 +32,11 @@ interface StandIn {
   h: number;
 }
 
-/** Final tile vocabulary → 0x72 stand-in + native size. */
+/** Names that still come from the 0x72 stand-in sheet when the atlas has no frame for them (everything else is kit/content art in the atlas, art/ROOM-KIT.md "Asset usage"). */
 const STANDIN: Record<string, StandIn> = {
-  floor_1: { src: 'floor_1', w: 32, h: 32 },
-  floor_2: { src: 'floor_2', w: 32, h: 32 },
-  floor_3: { src: 'floor_3', w: 32, h: 32 },
-  floor_4: { src: 'floor_4', w: 32, h: 32 },
-  floor_5: { src: 'floor_5', w: 32, h: 32 },
-  floor_6: { src: 'floor_6', w: 32, h: 32 },
-  wall_h: { src: 'wall_mid', w: 32, h: 32 },
-  wall_v: { src: 'wall_mid', w: 32, h: 32 },
-  door_closed: { src: 'doors_leaf_closed', w: 32, h: 32 },
-  door_open: { src: 'doors_leaf_open', w: 32, h: 32 },
-  chest_closed: { src: 'chest_full_open_anim_f0', w: 32, h: 32 },
-  chest_open: { src: 'chest_empty_open_anim_f2', w: 32, h: 32 },
-  chest_mimic: { src: 'chest_mimic_open_anim_f0', w: 32, h: 32 },
+  // plate chrome until board-plates-and-bosses
   win_chest_closed: { src: 'chest_full_open_anim_f0', w: 64, h: 64 },
   win_chest_open: { src: 'chest_empty_open_anim_f2', w: 64, h: 64 },
-  stairs: { src: 'floor_ladder', w: 32, h: 32 },
   // team character stand-ins (the roster comes with team-tokens-pixellab)
   hero_knight: { src: 'knight_m_idle_anim_f0', w: 32, h: 56 },
   hero_elf: { src: 'elf_m_idle_anim_f0', w: 32, h: 56 },
@@ -57,7 +44,6 @@ const STANDIN: Record<string, StandIn> = {
   hero_dwarf: { src: 'dwarf_m_idle_anim_f0', w: 32, h: 56 },
 };
 
-export const FLOORS = ['floor_1', 'floor_1', 'floor_1', 'floor_1', 'floor_2', 'floor_3', 'floor_4', 'floor_5', 'floor_6'] as const;
 const HEROES = Object.keys(STANDIN).filter((k) => k.startsWith('hero_'));
 
 let source: TextureSource | null = null;
