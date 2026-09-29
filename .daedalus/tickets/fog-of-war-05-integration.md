@@ -1,6 +1,6 @@
 ---
 title: Fog of war 5: integration on the live board + tuning
-status: doing
+status: todo
 created: 2026-09-29
 updated: 2026-09-29
 ---
@@ -13,3 +13,5 @@ Acceptance criteria:
 - [ ] Config values agreed and recorded; layering table updated; decision logged
 
 2026-09-29 — integration verified on `/` (real WebSocket updates, reveal-all toggle), evidence table in `art/FOG-OF-WAR.md` (criterion 4 flagged for the owner), layering table in `art/ROOM-KIT.md`, `cloudPuffCut` moved into `FOG`, reveal-all test. **Waiting on the owner:** sign-off on the `FOG` values, in particular the veil strength (0.65 leaves the neighbour's enemy sprite and label readable).
+
+2026-09-29 — back to todo while fog-of-war-06 (revealed rooms, owner) changes the model; the sign-off on the `FOG` values happens after 06.
