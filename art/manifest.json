@@ -317,6 +317,103 @@
       "$comment": "Boss-teleport 5: Tumeken's Warden (OSRS Wiki render as reference), the ToA boss, front-facing on BOSS_CONTACT; rd_pro__default 40×48, seed 5401, content palette + worn gold, remove_bg ($0.18), then colours snapped to the palette (bone/gold darkened, red desaturated) and padded 1 px with the outline closed over the cut fists/feet. Silhouette (tint black) under the veil before arrival."
     },
     {
+      "name": "boss_warden_01_idle_f01",
+      "file": "boss_warden_01_idle_f01.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss-teleport 5: the Warden idle loop (owner), 12 frames at 6 fps derived from boss_warden_01 by scripts/warden-kit.mjs — the upper body settles 1 px and the eye + core pulse with the breath."
+    },
+    {
+      "name": "boss_warden_01_idle_f02",
+      "file": "boss_warden_01_idle_f02.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_idle_f03",
+      "file": "boss_warden_01_idle_f03.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_idle_f04",
+      "file": "boss_warden_01_idle_f04.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_idle_f05",
+      "file": "boss_warden_01_idle_f05.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_idle_f06",
+      "file": "boss_warden_01_idle_f06.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_idle_f07",
+      "file": "boss_warden_01_idle_f07.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_idle_f08",
+      "file": "boss_warden_01_idle_f08.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_idle_f09",
+      "file": "boss_warden_01_idle_f09.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_idle_f10",
+      "file": "boss_warden_01_idle_f10.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_idle_f11",
+      "file": "boss_warden_01_idle_f11.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_idle_f12",
+      "file": "boss_warden_01_idle_f12.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
       "name": "boss_pillar_01",
       "file": "boss_pillar_01.png",
       "w": 40,

@@ -8,6 +8,7 @@
  */
 import type { LabyrinthTheme } from '@runecrawl/shared';
 import wearOverlays from './wearOverlays.json';
+import wardenChunks from './wardenChunks.json';
 
 export const CELL = 160;
 export const WALL_TOP = 24; // the decorative top band
@@ -115,9 +116,62 @@ export const BOSS_WALL_TOP = 2 * WALL_TOP; // 48
 export const BOSS_PATH_W = 48;
 /** Target size of a boss sprite (≈ 2 × an enemy, boss-teleport 5): front-facing, standing on BOSS_CONTACT. */
 export const BOSS_SPRITE = { w: 84, h: 100 } as const;
-/** Each labyrinth's boss sprite by theme (boss-teleport 5); the board summary carries only the theme, so the silhouette
+/** A boss's art: its sprite, the idle loop played while it waits / is fought, and the pieces it crumbles into. */
+export interface BossArt {
+  sprite: string;
+  idle: readonly string[];
+  idleFps: number;
+  /** 4 × 4 authored-px blocks of `sprite` that hold a pixel, [x, y] in authored px (scripts/warden-kit.mjs) */
+  pieces: { w: number; h: number; chunks: readonly (readonly number[])[] };
+}
+/** Each labyrinth's boss by theme (boss-teleport 5); the board summary carries only the theme, so the silhouette
  * before arrival needs no room data. Themes without art simply show an empty dais. */
-export const BOSS_ART: Partial<Record<LabyrinthTheme, string>> = { toa: 'boss_warden_01' };
+export const BOSS_ART: Partial<Record<LabyrinthTheme, BossArt>> = {
+  toa: { sprite: 'boss_warden_01', idle: Array.from({ length: 12 }, (_, i) => `boss_warden_01_idle_f${String(i + 1).padStart(2, '0')}`), idleFps: 6, pieces: wardenChunks },
+};
+
+/**
+ * The boss crumbling when beaten (owner, 2026-09-30), at the start of the exit door's sequence: it shudders, then breaks
+ * into its pieces (4 × 4 authored px = 8 screen px), which drop under gravity, drifting outwards, and come to rest as a
+ * rubble mound on the dais — where they stay (the open room shows the same pile). Times in ms from the sequence start.
+ */
+export const CRUMBLE = { shudderMs: 350, spreadMs: 450, gravity: 0.0009, pileH: 30, pileHalfW: 40, piece: 8 } as const;
+export interface CrumblePiece {
+  /** source rect origin inside the sprite, screen px */
+  sx: number; sy: number;
+  /** start (standing) and rest (rubble) positions, screen px inside the boss room */
+  x0: number; y0: number; x1: number; y1: number;
+  delay: number; fall: number;
+}
+export function crumblePlan(art: BossArt, key: string): CrumblePiece[] {
+  const { w, h, chunks } = art.pieces, W = w * 2, H = h * 2, P = CRUMBLE.piece;
+  const left = BOSS_CONTACT.x - W / 2, top = BOSS_CONTACT.y - H;
+  const rnd = (i: number, salt: string) => (hash(`${key}:${i}:${salt}`) % 1000) / 1000;
+  const plan = chunks.map(([ax, ay], i) => {
+    const sx = ax! * 2, sy = ay! * 2, x0 = left + sx, y0 = top + sy;
+    const out = (sx + P / 2 - W / 2) / (W / 2); // −1 … 1 across the body
+    const x1 = Math.round(Math.max(-CRUMBLE.pileHalfW, Math.min(CRUMBLE.pileHalfW - P, (x0 - BOSS_CONTACT.x) * 0.8 + out * 6 + (rnd(i, 'x') - 0.5) * 14)) / 2) * 2 + BOSS_CONTACT.x;
+    const d = (x1 + P / 2 - BOSS_CONTACT.x) / CRUMBLE.pileHalfW;
+    const mound = CRUMBLE.pileH * Math.sqrt(Math.max(0, 1 - d * d)) * (0.45 + 0.55 * rnd(i, 'y'));
+    const rest = Math.round((BOSS_CONTACT.y - P - mound) / 2) * 2;
+    if (rest <= y0) return { sx, sy, x0, y0, x1: x0, y1: y0, delay: 0, fall: 0 }; // the feet: already on the floor, stay put
+    const y1 = rest;
+    const delay = CRUMBLE.shudderMs + rnd(i, 'd') * CRUMBLE.spreadMs * 0.7 + (1 - sy / H) * CRUMBLE.spreadMs * 0.3; // the head a touch later
+    const fall = Math.sqrt((2 * Math.max(0, y1 - y0)) / CRUMBLE.gravity);
+    return { sx, sy, x0, y0, x1, y1, delay, fall };
+  });
+  return plan.sort((a, b) => a.delay + a.fall - (b.delay + b.fall)); // the last to land is drawn on top
+}
+/** A piece at `t` ms, on the 2-px pixel grid. */
+export function pieceAt(p: CrumblePiece, t: number): { x: number; y: number; landed: boolean } {
+  const u = t - p.delay;
+  if (u <= 0) return { x: p.x0, y: p.y0, landed: false };
+  if (u >= p.fall) return { x: p.x1, y: p.y1, landed: true };
+  const k = u / p.fall;
+  const snap = (v: number) => Math.round(v / 2) * 2;
+  return { x: snap(p.x0 + (p.x1 - p.x0) * k), y: snap(Math.min(p.y1, p.y0 + 0.5 * CRUMBLE.gravity * u * u)), landed: false };
+}
+export const crumbleMs = (plan: readonly CrumblePiece[]) => plan.reduce((m, p) => Math.max(m, p.delay + p.fall), 0);
 /** The dais (boss kit 3): 160 × 80, centred, flush against the back wall; its top platform is x 20…140, y 0…60 of it —
  * wide enough for BOSS_SPRITE with a margin (owner: the boss must fit). */
 export const BOSS_DAIS = { x: (BOSS_SIZE - 160) / 2, y: BOSS_WALL_TOP, w: 160, h: 80 } as const;
@@ -173,17 +227,16 @@ export const EXIT_DOOR_MS = EXIT_DOOR_TIMING.activateMs + EXIT_DOOR_TIMING.moveM
 
 /** Where the reveal is `t` ms after it started: which slab frame, how bright the orb flares (0–1), how hard the wall
  * shakes (0–1), whether dust is falling, and whether the door is fully open (passable). */
-export function exitDoorAt(t: number): { frame: number; flare: number; shake: number; dust: boolean; open: boolean; boss: number } {
+export function exitDoorAt(t: number): { frame: number; flare: number; shake: number; dust: boolean; open: boolean } {
   const { activateMs, moveMs } = EXIT_DOOR_TIMING;
   const last = EXIT_DOOR_FRAMES.length - 1;
-  if (t < 0) return { frame: 0, flare: 0, shake: 0, dust: false, open: false, boss: 1 };
+  if (t < 0) return { frame: 0, flare: 0, shake: 0, dust: false, open: false };
   const m = Math.min(1, Math.max(0, (t - activateMs) / moveMs)); // 0 … 1 through the move
   const heavy = m * m * (3 - 2 * m); // slow to start, slow to stop: a heavy stone
   const frame = Math.round(heavy * last);
   const flare = t < activateMs ? Math.sin((Math.PI / 2) * (t / activateMs)) : m < 0.25 ? 1 : Math.max(0, 1 - (m - 0.25) / 0.75); // flares up during the cue, holds while the slab starts to move, fades as it rises
   const shake = t < activateMs * 0.6 ? 0 : m < 1 ? 1 - 0.6 * m : 0; // the rumble starts late in the cue, eases off as the slab slows
-  const boss = Math.max(0, 1 - t / activateMs); // the defeated boss fades out during the cue, clearing the view of the door behind it
-  return { frame, flare, shake, dust: t >= activateMs && m < 0.9, open: t >= EXIT_DOOR_MS, boss };
+  return { frame, flare, shake, dust: t >= activateMs && m < 0.9, open: t >= EXIT_DOOR_MS };
 }
 
 export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: ExitDoorState = 'sealed'): Part[] {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { BOSS_ART, crumbleMs, crumblePlan, pieceAt, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -510,17 +510,34 @@ describe('boss exit door reveal sequence (boss-exit-door)', () => {
     expect(exitDoorAt(EXIT_DOOR_MS - 1)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, open: false });
     expect(exitDoorAt(EXIT_DOOR_MS)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, flare: 0, shake: 0, dust: false, open: true });
   });
-  it('the defeated boss fades out during the cue, before the slab moves (boss-teleport 5)', () => {
-    expect(exitDoorAt(0).boss).toBe(1);
-    expect(exitDoorAt(activateMs / 2).boss).toBeCloseTo(0.5);
-    expect(exitDoorAt(activateMs).boss).toBe(0);
-    expect(exitDoorAt(EXIT_DOOR_MS).boss).toBe(0);
-  });
   it('is slow and dramatic: ≈ 3.5 s in total, the slab alone ≈ 2.4 s (owner, 2026-09-30: slower than the brief\'s 1–2.5 s)', () => {
     expect(EXIT_DOOR_MS).toBe(3500);
     expect(moveMs).toBe(2400);
   });
   it('while opening, the static door part is left out (the renderer plays the frames)', () => {
     expect(bossRoomParts('floor_base_01', BOSS_SIZE, 'opening').some((p) => p.name.startsWith('boss_door_01'))).toBe(false);
+  });
+});
+
+describe('the Warden crumbling (boss-teleport 5, owner)', () => {
+  const art = BOSS_ART.toa!;
+  const plan = crumblePlan(art, 'toa');
+  it('starts as the standing sprite and ends as a rubble pile on the dais platform, on the 2-px grid', () => {
+    expect(plan).toHaveLength(art.pieces.chunks.length);
+    for (const p of plan) {
+      expect(pieceAt(p, 0)).toMatchObject({ x: p.x0, y: p.y0, landed: false });
+      const r = pieceAt(p, 1e9);
+      expect(r.landed).toBe(true);
+      expect(r.x % 2 + r.y % 2).toBe(0);
+      expect(r.x).toBeGreaterThanOrEqual(BOSS_PLATFORM.x);
+      expect(r.x + 8).toBeLessThanOrEqual(BOSS_PLATFORM.x + BOSS_PLATFORM.w);
+      expect(r.y + 8).toBeLessThanOrEqual(BOSS_CONTACT.y + 4); // the bottom blocks stand on the contact line with their transparent part below
+      expect(r.y).toBeGreaterThanOrEqual(BOSS_CONTACT.y - 8 - 30);
+    }
+  });
+  it('never rises, is deterministic, and is over well before the door is open', () => {
+    for (const p of plan) for (let t = 0; t < 2000; t += 50) expect(pieceAt(p, t + 50).y).toBeGreaterThanOrEqual(pieceAt(p, t).y);
+    expect(crumblePlan(art, 'toa')).toEqual(plan);
+    expect(crumbleMs(plan)).toBeLessThan(EXIT_DOOR_MS * 0.6);
   });
 });

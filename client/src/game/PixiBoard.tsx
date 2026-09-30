@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, BOSS_ART, BOSS_CONTACT, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, BOSS_ART, BOSS_CONTACT, CRUMBLE, crumblePlan, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -70,8 +70,8 @@ interface DoorObj {
   home: { x: number; y: number };
   slab: Sprite;
   flare: Sprite | null;
-  /** the defeated boss, fading out during the cue */
-  boss: Sprite | null;
+  /** the defeated boss crumbling onto the dais */
+  crumble: { box: Container; pieces: { s: Sprite; p: CrumblePiece; landed: boolean }[] } | null;
   dust: Container;
   motes: { g: Graphics; x: number; y: number; vx: number; vy: number; born: number; life: number }[];
   lastSpawn: number;
@@ -91,7 +91,19 @@ function doorTicker(scene: Scene) {
       const at = exitDoorAt(t);
       d.slab.texture = tex(EXIT_DOOR_FRAMES[at.frame]!);
       if (d.flare) d.flare.alpha = at.flare;
-      if (d.boss) d.boss.alpha = at.boss;
+      if (d.crumble) { // it shudders on the spot, then its pieces drop and pile up; each landing kicks up a little dust
+        d.crumble.box.position.x = t < CRUMBLE.shudderMs && Math.random() < 0.5 ? (Math.random() < 0.5 ? -2 : 2) : 0;
+        for (const c of d.crumble.pieces) {
+          const q = pieceAt(c.p, t);
+          c.s.position.set(q.x, q.y);
+          if (q.landed && !c.landed && Math.random() < 0.3) {
+            const g = new Graphics().rect(0, 0, 2, 2).fill({ color: DUST[Math.floor(Math.random() * DUST.length)]! });
+            d.dust.addChild(g);
+            d.motes.push({ g, x: q.x + Math.floor(Math.random() * 2) * 2, y: q.y, vx: (Math.random() - 0.5) * 0.03, vy: -0.01, born: now, life: DUST_LIFE });
+          }
+          c.landed = q.landed;
+        }
+      }
       // a low rumble: the room shifts by whole screen pixels, never more than 1 px
       const j = at.shake > 0 && Math.random() < 0.5 * at.shake ? (Math.random() < 0.5 ? -1 : 1) : 0;
       d.room.position.set(d.home.x + j, d.home.y);
@@ -576,15 +588,33 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const bossC = bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme], opening ? 'opening' : doorNow);
     rooms.addChild(bossC);
     // the boss on the dais (boss-teleport 5): a dark silhouette under the veil until the team arrives (owner, option B —
-    // something big waits there, no details), in full while it is fought, gone once the exit door has opened
+    // something big waits there, no details), idling in full while it is fought; beaten, it crumbles into a rubble pile
+    // that stays on the dais (owner, 2026-09-30)
     const bossArt = BOSS_ART[lab.theme];
-    let bossSprite: Sprite | null = null;
-    if (bossArt && hasArt(bossArt) && (doorNow === 'sealed' || opening)) {
-      bossSprite = sprite(bossArt);
-      bossSprite.anchor.set(0.5, 1);
-      bossSprite.position.set(BOSS_CONTACT.x, BOSS_CONTACT.y);
-      if (!bossRoom_) bossSprite.tint = 0x000000;
-      bossC.addChild(bossSprite);
+    let crumble: DoorObj['crumble'] = null;
+    if (bossArt && hasArt(bossArt.sprite)) {
+      if (doorNow === 'sealed') {
+        const idle = bossArt.idle.every((n) => hasArt(n)) ? bossArt.idle : [bossArt.sprite];
+        const b = new AnimatedSprite(idle.map((n) => tex(n)));
+        b.anchor.set(0.5, 1);
+        b.position.set(BOSS_CONTACT.x, BOSS_CONTACT.y);
+        b.animationSpeed = bossArt.idleFps / 60;
+        b.gotoAndPlay(Math.floor((now / 1000) * bossArt.idleFps) % idle.length); // on the clock, so redraws never restart the breath
+        if (!bossRoom_) b.tint = 0x000000;
+        bossC.addChild(b);
+      } else {
+        const t = opening ? (doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!) : Infinity;
+        const box = new Container();
+        const pieces = crumblePlan(bossArt, lab.id).map((p) => {
+          const sp = sprite(bossArt.sprite, CRUMBLE.piece, CRUMBLE.piece, undefined, p.sx, p.sy);
+          const q = pieceAt(p, t);
+          sp.position.set(q.x, q.y);
+          box.addChild(sp);
+          return { s: sp, p, landed: q.landed };
+        });
+        bossC.addChild(box);
+        if (opening) crumble = { box, pieces };
+      }
     }
     // until the team has teleported in, the boss room is blacked out like an unvisited room out of view — its shape
     // under the darker veil, no mist, nothing inside shown (owner, 2026-09-30; the server does not send it before then);
@@ -614,7 +644,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
       const dust = new Container();
       bossC.addChild(dust);
-      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, flare, boss: bossSprite, dust, motes: [], lastSpawn: 0 });
+      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, flare, crumble, dust, motes: [], lastSpawn: 0 });
     }
     const alc = new Container();
     alc.position.set(a.x, a.y);
