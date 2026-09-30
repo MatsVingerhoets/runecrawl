@@ -225,16 +225,20 @@ export function bossWearParts(key: string, available: readonly string[]): Part[]
 /**
  * The portal (art/PORTAL.md, portal kit 1): a theme-neutral animated rune ring with a swirling centre, lying on the
  * floor in the MIDDLE of the room (owner) — nudged 8 px above the floor centre so its ring ends above the label band.
- * 56 × 56 on screen incl. 4 px of glow (a 48-px ring); 16 frames at 8 fps (a 2-s loop, the swirl every 1 s).
+ * It floats 0–6 px up and down over a shadow on the floor (owner). 56 × 68 on screen (a 48-px ring, 4 px of glow, room
+ * to rise and the shadow below); 16 frames at 8 fps (a 2-s loop, the swirl every 1 s).
  */
-export const PORTAL_SIZE = 56;
+export const PORTAL_SIZE = { w: 56, h: 68 } as const;
 export const PORTAL_RING = 48;
+/** Where the ring's centre sits inside a frame when the portal is at rest (lowest), screen px. */
+export const PORTAL_REST = { x: 28, y: 34 } as const;
+export const PORTAL_LIFT = 6;
 export const PORTAL_FRAMES = Array.from({ length: 16 }, (_, f) => `portal_01_f${String(f).padStart(2, '0')}`);
 export const PORTAL_FPS = 8;
 export const PORTAL_CENTRE = { x: CELL / 2, y: FLOOR_RECT.y + FLOOR_RECT.h / 2 - 10 } as const; // (80, 74)
 /** The portal as an animated part centred on (cx, cy) — a cell's PORTAL_CENTRE by default. */
 export function portalPart(cx: number = PORTAL_CENTRE.x, cy: number = PORTAL_CENTRE.y): Part {
-  return { name: PORTAL_FRAMES[0]!, x: cx - PORTAL_SIZE / 2, y: cy - PORTAL_SIZE / 2, w: PORTAL_SIZE, h: PORTAL_SIZE, layer: 'content', frames: PORTAL_FRAMES, fps: PORTAL_FPS, phase: 0 };
+  return { name: PORTAL_FRAMES[0]!, x: cx - PORTAL_REST.x, y: cy - PORTAL_REST.y, w: PORTAL_SIZE.w, h: PORTAL_SIZE.h, layer: 'content', frames: PORTAL_FRAMES, fps: PORTAL_FPS, phase: 0 };
 }
 
 /** Corridor geometry (art/ROOM-KIT.md, Corridors): 80 across = 18 wall + 44 floor + 18 wall, matching the door passage. */

@@ -29,7 +29,7 @@ in `scripts/portal-kit.mjs` once the concept is approved; outlines stay a dark n
 
 | layer | what | animated |
 |---|---|---|
-| 1 ground contact | a thin dark ring / soft contact shadow on the floor — anchors it, never a drop shadow across the room | no |
+| 1 shadow | a soft oval on the floor under the portal (owner: it floats) — shrinks and fades as the portal rises, darkens as it sinks | with the float |
 | 2 base ring | the portal's rim (a neutral magical ring: runes / notches that are not any culture's script) | slow rotation or rune shimmer |
 | 3 centre | the swirling energy of the opening | the main loop |
 | 4 glow (optional) | a few semi-transparent pixels just outside the rim | gentle pulse |
@@ -92,3 +92,4 @@ ONE base concept first (idle state), placed and judged, revised, approved — on
 - 2026-09-30 — concept 1 authored and placed in a ToA room; awaiting the owner's verdict before any variant or the 3-dungeon test.
 - 2026-09-30 — owner: recoloured to purple / magenta (from blue / teal); shapes and timing unchanged.
 - 2026-09-30 — portal-02: tested in ToA + CoX / ToB stand-in rooms, all criteria met without changes; awaiting the owner.
+- 2026-09-30 — owner: the portal floats up and down with a shadow under it that shows the movement → it rises 0–3 authored px (0–6 on screen, eased) once per 2-s loop over a fixed oval shadow on the floor that shrinks / fades when high; the contact ring is replaced by that shadow; the swirl's dither rides with the portal (no shimmer). Frames now 28 × 34 authored = 56 × 68 on screen, ring centre at rest `PORTAL_REST` (28, 34). Captures [frames](https://runecrawl-dev.matsv.me/art/portal-01-frames.png), [close-up](https://runecrawl-dev.matsv.me/art/portal-03-float-x4.png).
