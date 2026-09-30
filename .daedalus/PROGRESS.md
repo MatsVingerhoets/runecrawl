@@ -14,6 +14,8 @@
 
 - 2026-09-30: portal floor shadow 10 % lighter on the owner's ask (`shA` × 0.9 in `scripts/portal-kit.mjs`, frames + atlas rebuilt). Asked the owner whether they meant this or the boss's black silhouette under the veil.
 
+**Owner team reset (2026-09-30, owner ask):** team state → `initialState` (at the Entrance `sewers-0-0`, inventory empty, boss not beaten), its chest opening removed; old state in `/tmp/owner-state-before-reset-2.json` (was at `sewers-boss`, 35 visited, shield ×1; lost on restart).
+
 **Board tweaks (2026-09-30, owner):** the boss silhouette before arrival is 10 % lighter (tint `0x1a1a1a`, was black); no orange square around the current room (only blocked moves keep a frame; the token's ring marks you); team name plates sit just above the hero in a new 8-px font (`FONT.small`, `SMALL_FONT_SIZE` in `art.ts`) instead of at the top of the room. Awaiting the owner's look.
 
 ## Done recently
