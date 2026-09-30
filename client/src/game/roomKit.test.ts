@@ -595,11 +595,14 @@ describe('the Warden\'s death: a heavy collapse, then a crumble (boss-death-02, 
       let lowest = -Infinity;
       for (let t = m.release; t <= m.end + 100; t += 5) {
         const y = chunkAt(m, t).y;
-        expect(y).toBeGreaterThanOrEqual(lowest - 4.01); // never flung up: only the small hops
+        expect(y).toBeGreaterThanOrEqual(lowest - 4.01 - Math.max(0, -m.slide.y)); // never flung up: only the small hops (and a skid back toward the pile)
         lowest = Math.max(lowest, y);
       }
       expect(Math.abs(m.slide.x)).toBeLessThanOrEqual(16);
       expect(chunkAt(m, m.end)).toEqual(chunkAt(m, 1e9)); // then it lies still
+      const rocks = Array.from({ length: 60 }, (_, i) => chunkAt(m, m.land + i * 5).rot - (i * 5 > 0 ? 0 : 0));
+      expect(rocks.some((r) => Math.abs(Math.sin(2 * r)) > 0.01)).toBe(true); // it rocks as it hits the floor…
+      expect(Math.abs(Math.sin(2 * chunkAt(m, m.end).rot))).toBeLessThan(1e-9); // …and settles square
       expect(m.end - m.release).toBeLessThan(900); // short
     }
   });
@@ -618,11 +621,15 @@ describe('the Warden\'s death: a heavy collapse, then a crumble (boss-death-02, 
       expect(r.x % 2 + r.y % 2).toBe(0);
     }
   });
-  it('the remains stay on the room floor, clear of the braziers; deterministic', () => {
+  it('the remains stay concentrated where the boss fell: on / at the edge of the dais, the torso stopping first; deterministic', () => {
     const all = restBox(plan, 1e9);
+    expect(all.x0).toBeGreaterThanOrEqual(BOSS_DAIS.x - 8);
+    expect(all.x1).toBeLessThanOrEqual(BOSS_DAIS.x + BOSS_DAIS.w + 8);
+    const ends = Object.fromEntries([...new Set(moving.map((p) => p.chunk))].map((c) => [c, moving.find((p) => p.chunk === c)!.motion!]));
+    expect(Math.abs(ends.torso!.slide.x) + Math.abs(ends.torso!.slide.y)).toBeLessThan(Math.abs(ends.head!.slide.x)); // the heavy one stops quickly, the head travels on
     expect(all.x0).toBeGreaterThanOrEqual(BOSS_BRAZIERS[0]!.x + BOSS_BRAZIER);
     expect(all.x1).toBeLessThanOrEqual(BOSS_BRAZIERS[1]!.x);
-    expect(all.y1).toBeLessThanOrEqual(BOSS_DAIS.y + BOSS_DAIS.h + 16);
+    expect(all.y1).toBeLessThanOrEqual(BOSS_DAIS.y + BOSS_DAIS.h + 2);
     expect(crumblePlan(art)).toEqual(plan);
   });
 });

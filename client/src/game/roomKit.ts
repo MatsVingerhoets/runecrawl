@@ -204,23 +204,26 @@ export function deathChunk(section: DeathSection): DeathChunk {
  * (`hop1` px) → topples a quarter turn outward about its INNER foot corner (`rot` ±1: +1 clockwise, to the right, about
  * its bottom-left corner; −1 to the left about its bottom-right) — it swings over and lies on the floor beside and in front
  * of where it stood → drops again (off whatever it lay on) to `floor` px below the contact line → a second hop while it
- * skids (`slide`: px sideways / toward the front, starting as it drops off). 0 = skip that step. Asymmetric on purpose.
+ * skids (`slide`: px sideways / toward the front, starting as it drops off). On each impact it rocks a few degrees
+ * (`rock`) and settles back. 0 = skip that step. Asymmetric on purpose; the rubble stays near where the boss fell.
  */
-interface ChunkFall { delay: number; bottom: number; on?: DeathChunk; hop1: number; rot: -1 | 0 | 1; toppleMs: number; floor?: number; hop2: number; slide: { x: number; y: number } }
+interface ChunkFall { delay: number; bottom: number; on?: DeathChunk; hop1: number; rot: -1 | 0 | 1; toppleMs: number; floor?: number; hop2: number; slide: { x: number; y: number };
+  /** how hard it rocks (radians) as it hits the floor — dies out before it comes to rest, so it rests pixel-exact */
+  rock: number }
 const CHUNK_FALL: Record<Exclude<DeathChunk, 'base'>, ChunkFall> = {
-  torso: { delay: 0, bottom: 0, hop1: 2, rot: 0, toppleMs: 0, hop2: 0, slide: { x: 2, y: 2 } },
-  armL: { delay: 50, bottom: 0, hop1: 0, rot: -1, toppleMs: 300, hop2: 4, slide: { x: -8, y: 2 } },
-  armR: { delay: 110, bottom: 0, hop1: 0, rot: 1, toppleMs: 340, hop2: 2, slide: { x: 2, y: -2 } },
-  head: { delay: 60, bottom: 8, on: 'torso', hop1: 4, rot: 0, toppleMs: 0, floor: 18, hop2: 3, slide: { x: 16, y: 2 } },
+  torso: { delay: 0, bottom: 0, hop1: 2, rot: 0, toppleMs: 0, hop2: 0, slide: { x: 2, y: 0 }, rock: 0.05 }, // the heaviest: stops at once
+  armL: { delay: 50, bottom: 4, hop1: 0, rot: -1, toppleMs: 280, hop2: 2, slide: { x: -2, y: -8 }, rock: 0.08 }, // drops off the shoulder, tips over, stays close
+  armR: { delay: 110, bottom: 2, hop1: 0, rot: 1, toppleMs: 320, hop2: 3, slide: { x: 4, y: -12 }, rock: 0.1 }, // …slides on a little farther
+  head: { delay: 60, bottom: 8, on: 'torso', hop1: 4, rot: 0, toppleMs: 0, floor: 14, hop2: 3, slide: { x: 14, y: -2 }, rock: 0.12 }, // bounces off the pile, rolls farthest
 };
-const HOP_MS = 90, SLIDE_MS = 200;
+const HOP_MS = 90, SLIDE_MS = 200, ROCK_MS = 170;
 
 /** A chunk's rigid motion: where its pivot is and how far it has turned, `t` ms after the killing blow. */
 export interface ChunkMotion {
   release: number; land: number; toppled: number; landed2: number; end: number;
   /** pivot at release (a bottom corner / bottom centre, on the 2-px grid) */
   px: number; py: number;
-  drop1: number; drop2: number; hop1: number; hop2: number; rot: number; slide: { x: number; y: number };
+  drop1: number; drop2: number; hop1: number; hop2: number; rot: number; slide: { x: number; y: number }; rock: number;
 }
 const fallMs = (d: number) => Math.sqrt((2 * Math.max(0, d)) / DEATH.gravity);
 const hop = (h: number, u: number) => (u > 0 && u < 1 ? -h * Math.sin(Math.PI * u) : 0);
@@ -237,6 +240,10 @@ export function chunkAt(m: ChunkMotion, t: number): { x: number; y: number; rot:
     const u = clamp01((t - m.toppled) / (m.end - m.toppled)), e = 1 - (1 - u) ** 3;
     x += m.slide.x * e; y += m.slide.y * e + (m.hop2 && t >= m.landed2 ? hop(m.hop2, (t - m.landed2) / HOP_MS) : 0);
   }
+  // the rock on impact: a damped swing, the side it hit first, gone before it stops
+  const rockAt = (t0: number, a: number) => { const u = (t - t0) / ROCK_MS; return u > 0 && u < 1 ? a * Math.sin(u * Math.PI * 2) * (1 - u) : 0; };
+  const side = m.rot || (m.slide.x < 0 ? -1 : 1);
+  rot += rockAt(m.land, m.rock * side) + (m.landed2 > m.land ? rockAt(m.landed2, 0.6 * m.rock * side) : 0);
   return { x, y, rot };
 }
 
@@ -272,7 +279,7 @@ export function crumblePlan(art: BossArt): CrumblePiece[] {
     const toppled = land + (f.hop1 ? HOP_MS : 0) + (f.rot ? f.toppleMs : 0);
     const drop2 = f.floor !== undefined ? snap2(Math.max(0, BOSS_CONTACT.y + f.floor - (py + drop1))) : 0;
     const landed2 = toppled + fallMs(drop2);
-    const motion: ChunkMotion = { release, land, toppled, landed2, end: landed2 + Math.max(SLIDE_MS, f.hop2 ? HOP_MS : 0), px, py, drop1, drop2, hop1: f.hop1, hop2: f.hop2, rot: f.rot, slide: f.slide };
+    const motion: ChunkMotion = { release, land, toppled, landed2, end: Math.max(landed2 + Math.max(SLIDE_MS, f.hop2 ? HOP_MS : 0), land + ROCK_MS, landed2 + ROCK_MS), px, py, drop1, drop2, hop1: f.hop1, hop2: f.hop2, rot: f.rot, slide: f.slide, rock: f.rock };
     restTop.set(chunk, y0 + drop1);
     mine.forEach((p, i) => Object.assign(p, { release, lx: at[i]!.x - px, ly: at[i]!.y - py, motion }));
   }

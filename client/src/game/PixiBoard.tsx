@@ -123,12 +123,12 @@ function doorTicker(scene: Scene) {
             for (let k = 0; k < 4; k++) {
               const g = new Graphics().rect(0, 0, 2, 2).fill({ color: DUST[Math.floor(Math.random() * DUST.length)]! });
               d.dust.addChild(g);
-              d.motes.push({ g, x: x0 + Math.random() * (x1 - x0), y: foot, vx: (Math.random() - 0.5) * 0.02, vy: -0.01, born: now, life: DUST_LIFE });
+              d.motes.push({ g, x: x0 + Math.random() * (x1 - x0), y: foot, vx: (Math.random() - 0.5) * 0.012, vy: -0.01, born: now, life: DUST_LIFE });
             }
             for (let k = 0; k < 2; k++) {
               const side = k === 0 ? -1 : 1, g = new Graphics().rect(0, 0, 2, 2).fill({ color: CHIPS[Math.floor(Math.random() * CHIPS.length)]! });
               d.dust.addChild(g);
-              d.motes.push({ g, x: side < 0 ? x0 + 2 : x1 - 4, y: foot - 4, vx: side * (0.01 + Math.random() * 0.01), vy: -0.02, grav: 0.0008, floor: foot + 2, born: now, life: 900 });
+              d.motes.push({ g, x: side < 0 ? x0 + 2 : x1 - 4, y: foot - 4, vx: side * (0.004 + Math.random() * 0.006), vy: -0.015, grav: 0.0008, floor: foot + 2, born: now, life: 900 }); // chips stay by the pile
             }
           }
           c.landed = q.landed;
