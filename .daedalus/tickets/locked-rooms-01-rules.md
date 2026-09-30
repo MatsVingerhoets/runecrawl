@@ -1,6 +1,6 @@
 ---
 title: Locked rooms 1: optional locked doors with treasure, shortcut, lookout or mimic behind them
-status: todo
+status: doing
 created: 2026-09-30
 updated: 2026-09-30
 ---
