@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_DOOR, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -495,5 +495,28 @@ describe('boss exit door (boss-exit-door): the hidden gate under the sun disk', 
     const name = (d: 'sealed' | 'open') => bossRoomParts('floor_base_01', BOSS_SIZE, d).find((p) => p.name.startsWith('boss_door_01'))!.name;
     expect(name('sealed')).toBe('boss_door_01_sealed');
     expect(name('open')).toBe('boss_door_01_open');
+  });
+});
+
+describe('boss exit door reveal sequence (boss-exit-door)', () => {
+  const { activateMs, moveMs } = EXIT_DOOR_TIMING;
+  it('sealed during the activation cue while the orb flares, then the slab moves through every frame to open', () => {
+    expect(exitDoorAt(0)).toMatchObject({ frame: 0, open: false });
+    expect(exitDoorAt(activateMs * 0.9).frame).toBe(0);
+    expect(exitDoorAt(activateMs * 0.9).flare).toBeGreaterThan(0.9);
+    const frames = Array.from({ length: 100 }, (_, i) => exitDoorAt(activateMs + (i / 99) * moveMs).frame);
+    expect(new Set(frames)).toEqual(new Set(EXIT_DOOR_FRAMES.map((_, i) => i))); // no frame skipped
+    expect(frames.every((f, i) => i === 0 || f >= frames[i - 1]!)).toBe(true); // never moves back
+    expect(exitDoorAt(EXIT_DOOR_MS - 1)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, open: false });
+    expect(exitDoorAt(EXIT_DOOR_MS)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, flare: 0, shake: 0, dust: false, open: true });
+  });
+  it('takes 1–2.5 s in total, the move alone 0.8–1.8 s (the brief)', () => {
+    expect(EXIT_DOOR_MS).toBeGreaterThanOrEqual(1000);
+    expect(EXIT_DOOR_MS).toBeLessThanOrEqual(2500);
+    expect(moveMs).toBeGreaterThanOrEqual(800);
+    expect(moveMs).toBeLessThanOrEqual(1800);
+  });
+  it('while opening, the static door part is left out (the renderer plays the frames)', () => {
+    expect(bossRoomParts('floor_base_01', BOSS_SIZE, 'opening').some((p) => p.name.startsWith('boss_door_01'))).toBe(false);
   });
 });

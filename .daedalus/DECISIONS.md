@@ -3,6 +3,7 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 - 2026-09-26 — npm cache lives in the gitignored `.npm-cache/` in the repo — `/tmp` is a 256 MB tmpfs and fills up during installs.
 > Format: YYYY-MM-DD — decision — why.
+- 2026-09-30 — **The exit door's 'opening' state lives in the client: the server only says sealed / open (this team beat the boss), the board plays the 2.1-s reveal when it sees sealed → open, and the "continue?" prompt waits for it** — a reload or a later visit must show the door simply open (no replay), and the move itself stays a normal server move behind the prompt.
 - 2026-09-30 — **The teleport is a one-way `Edge.teleport` from a task-less `teleport` room, taken only by `POST /api/game/teleport` (never by `move`), and never reveals the boss room in the fog view** — reuses the edge / validator model (the soft-lock flood follows it like a one-way tunnel) while keeping the "are you sure, no way back" moment an explicit action the client prompts for.
 - 2026-09-30 — **Each labyrinth starts in its own corner (1 top-left, 2 bottom-left, 3 top-right; `GridSpec.start`)** — owner, for variety. Labyrinth 3's start sits near the old right-edge boss exit until boss-teleport-02 replaces that exit with the teleport.
 - 2026-09-30 — **Labyrinth shapes are rectangles after all: 7×7, 6×8, 10×5 (≈ 48 rooms each); the L / U are dropped** — owner saw them on the board and prefers rectangles; grid-mask support stays in the code for later.

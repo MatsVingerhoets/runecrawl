@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { PixiBoard } from './game/PixiBoard';
@@ -50,6 +50,14 @@ export function App() {
   const onUseKey = useCallback((to: string) => void act('use-key', { to }), [act]);
   const onTeleport = useCallback(() => void act('teleport'), [act]);
   const boss = useBossPrompt(view);
+  // on the board, the teleport and the open gate after a boss ask first (BossPrompts.tsx) instead of moving at once
+  const bossRef = useRef({ view, boss, onMove });
+  useEffect(() => { bossRef.current = { view, boss, onMove }; });
+  const onBoardMove = useCallback((to: string) => {
+    const { view: v, boss: b, onMove: move } = bossRef.current;
+    if (v?.state.moves.some((m) => m.to === to && m.teleport) || (b.prompt?.kind === 'continue' && b.prompt.to === to)) b.reopen();
+    else move(to);
+  }, []);
   const onOpenChest = useCallback(
     () => void act('open-chest').then((r) => r && setLastLoot((r.items as string[]) ?? [])),
     [act],
@@ -58,7 +66,8 @@ export function App() {
   if (import.meta.env.DEV && window.location.pathname === '/preview') {
     const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
     if (scene === 'fog-b') return <FogWalk />;
-    const view = scene === 'content' ? contentSceneView : scene === 'portal' ? portalSceneView : scene === 'boss-door' ? bossDoorSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
+    if (scene === 'boss-door') return <DoorScene />;
+    const view = scene === 'content' ? contentSceneView : scene === 'portal' ? portalSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
     const teams = scene === 'portal' ? portalSceneTeams : scene === 'content' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
     return (
       <main className="splash">
@@ -126,7 +135,7 @@ export function App() {
       </header>
       {game ? (
         <>
-          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onMove} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
+          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onBoardMove} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
           <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} />
           {boss.open && boss.prompt && (
             <BossPrompt
@@ -156,6 +165,27 @@ function withFreeMoves(view: TeamView): TeamView {
     ...view.state.moves.filter((m) => m.teleport).map((m) => ({ to: m.to, teleport: true as const })), // the teleport keeps its prompt
   ];
   return { ...view, state: { ...view.state, moves } };
+}
+
+/** Dev-only boss exit door scene (boss-exit-door): the right-hand room's door loops sealed → reveal → open. */
+const DOOR_CYCLE = [2500, 4500]; // sealed for 2.5 s, then open (the reveal plays) for 4.5 s
+function DoorScene() {
+  const [open, setOpen] = useState(false);
+  const q = new URLSearchParams(window.location.search);
+  const hold = q.has('hold'); // captures: open once, then stay open…
+  if (q.has('freeze')) (window as unknown as { __doorFreeze?: number }).__doorFreeze ??= Number(q.get('freeze')); // …held at t ms of the reveal
+  useEffect(() => {
+    if (hold && open) return;
+    const id = window.setTimeout(() => setOpen((o) => !o), DOOR_CYCLE[open ? 1 : 0]);
+    return () => window.clearTimeout(id);
+  }, [open, hold]);
+  const view = useMemo(() => bossDoorSceneView(open ? 'open' : 'sealed'), [open]);
+  return (
+    <main className="splash">
+      <h1>{APP_NAME}</h1>
+      <PixiBoard view={view} teams={[]} myTeamId="me" labyrinthsShown={2} onMove={() => undefined} />
+    </main>
+  );
 }
 
 /** Dev-only fog scene B (art/FOG-OF-WAR.md): the scripted walk, one step every FOG_WALK_MS; `window.__fogStep(n)` jumps (captures). */

@@ -158,6 +158,25 @@ export function tileRun(start: number, length: number, period: number, phase = 0
 /** The hidden exit door (boss-exit-door): under the sun disk, over the back wall at authored (66, 13) of boss_wall_top_01. */
 export const BOSS_DOOR = { x: WALL + 2 * 66, y: 2 * 13, w: 72, h: 22 } as const;
 export type ExitDoorState = 'sealed' | 'opening' | 'open';
+/** The slab's frames, sealed → open (scripts/boss-kit.mjs `exitDoor(wall, lift)`, lift 0 … 8). */
+export const EXIT_DOOR_FRAMES = ['boss_door_01_sealed', ...Array.from({ length: 7 }, (_, i) => `boss_door_01_f${i + 1}`), 'boss_door_01_open'];
+/** The reveal sequence (ticket boss-exit-door): the orb reacts, then the heavy slab grinds up, then it settles. */
+export const EXIT_DOOR_TIMING = { activateMs: 450, moveMs: 1500, settleMs: 150 } as const;
+export const EXIT_DOOR_MS = EXIT_DOOR_TIMING.activateMs + EXIT_DOOR_TIMING.moveMs + EXIT_DOOR_TIMING.settleMs;
+
+/** Where the reveal is `t` ms after it started: which slab frame, how bright the orb flares (0–1), how hard the wall
+ * shakes (0–1), whether dust is falling, and whether the door is fully open (passable). */
+export function exitDoorAt(t: number): { frame: number; flare: number; shake: number; dust: boolean; open: boolean } {
+  const { activateMs, moveMs } = EXIT_DOOR_TIMING;
+  const last = EXIT_DOOR_FRAMES.length - 1;
+  if (t < 0) return { frame: 0, flare: 0, shake: 0, dust: false, open: false };
+  const m = Math.min(1, Math.max(0, (t - activateMs) / moveMs)); // 0 … 1 through the move
+  const heavy = m * m * (3 - 2 * m); // slow to start, slow to stop: a heavy stone
+  const frame = Math.round(heavy * last);
+  const flare = t < activateMs ? Math.sin((Math.PI / 2) * (t / activateMs)) : Math.max(0, 1 - (t - activateMs) / moveMs); // up during the cue, fading as the slab rises
+  const shake = t < activateMs * 0.6 ? 0 : m < 1 ? 1 - 0.6 * m : 0; // the rumble starts late in the cue, eases off as the slab slows
+  return { frame, flare, shake, dust: t >= activateMs && m < 0.9, open: t >= EXIT_DOOR_MS };
+}
 
 export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: ExitDoorState = 'sealed'): Part[] {
   const FLOOR_TILE = 128, TOP_LEN = 128, SIDE_LEN = FLOOR_RECT.h; // the parts' native lengths (screen px)
@@ -179,7 +198,7 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   // (a slow fire loop; the two start on different frames so they never flicker in step)
   BOSS_BRAZIERS.forEach((b, i) => parts.push({ name: 'boss_brazier_01', x: b.x, y: b.y, w: BOSS_BRAZIER, h: BOSS_BRAZIER, layer: 'overlay', frames: BRAZIER_FRAMES, fps: BRAZIER_FPS, phase: i * 2 }));
   parts.push({ name: 'boss_wall_top_01', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
-  parts.push({ name: door === 'open' ? 'boss_door_01_open' : 'boss_door_01_sealed', ...BOSS_DOOR, layer: 'wall' }); // the hidden exit, under the disk
+  if (door !== 'opening') parts.push({ name: door === 'open' ? 'boss_door_01_open' : 'boss_door_01_sealed', ...BOSS_DOOR, layer: 'wall' }); // the hidden exit, under the disk (while opening, the renderer plays EXIT_DOOR_FRAMES)
   parts.push({ name: SUNGLOW_FRAMES[0]!, ...SUNGLOW_RECT, layer: 'wall', frames: SUNGLOW_FRAMES, fps: SUNGLOW_FPS, phase: 0 }); // the disk's glow pulse, over the wall
   for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {
     parts.push({ name: 'wall_left_01', x: 0, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });

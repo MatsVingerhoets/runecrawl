@@ -342,4 +342,5 @@ const wallPng = backWall();
 for (let l = 1; l <= 5; l++) fs.writeFileSync(`art/gen/boss_sunglow_01_f${l}.png`, PNG.sync.write(sunGlow(wallPng, l)));
 fs.writeFileSync('art/gen/boss_door_01_sealed.png', PNG.sync.write(exitDoor(wallPng, 0)));
 fs.writeFileSync('art/gen/boss_door_01_open.png', PNG.sync.write(exitDoor(wallPng, DOOR_LIFT)));
+for (let l = 1; l < DOOR_LIFT; l++) fs.writeFileSync(`art/gen/boss_door_01_f${l}.png`, PNG.sync.write(exitDoor(wallPng, l))); // the opening: sealed, f1 … f7, open
 console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (80×40), boss_pillar_01 / _broken_01 (20×20), boss_brazier_01 + _f1…_f3 (16×16, fire loop), boss_sunglow_01_f1…_f5 (20×13, disk pulse)');

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, SUNGLOW_FRAMES, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -59,6 +59,60 @@ interface Scene {
   layer: Container;
   /** fog of war: clock, per-labyrinth mist + transition state (survives redraws so the mist never jumps) */
   fog: FogScene;
+  /** boss exit doors (boss-exit-door): the last state seen per boss room, and when its reveal started (survives redraws) */
+  doors: Map<string, { state: 'sealed' | 'open'; start?: number }>;
+  /** this draw's animated doors, driven by doorTicker */
+  doorObjs: DoorObj[];
+}
+
+interface DoorObj {
+  start: number;
+  room: Container;
+  home: { x: number; y: number };
+  slab: Sprite;
+  flare: Sprite | null;
+  dust: Container;
+  motes: { g: Graphics; x: number; y: number; vx: number; vy: number; born: number; life: number }[];
+  lastSpawn: number;
+}
+
+const DUST = [0x896a3e, 0x745c3a, 0x6a512e]; // the wall's own stone tones: dust off the slab and lintel
+const DUST_LIFE = 700;
+
+/** Plays each opening door from its start time: slab frame, orb flare, rumble shake, dust (ticket boss-exit-door). */
+function doorTicker(scene: Scene) {
+  return () => {
+    const now = performance.now();
+    const frozen = import.meta.env.DEV ? (window as unknown as { __doorFreeze?: number }).__doorFreeze : undefined; // dev: hold the reveal at t ms (captures)
+    for (const d of scene.doorObjs) {
+      if (d.room.destroyed) continue;
+      const t = frozen ?? now - d.start;
+      const at = exitDoorAt(t);
+      d.slab.texture = tex(EXIT_DOOR_FRAMES[at.frame]!);
+      if (d.flare) d.flare.alpha = at.flare;
+      // a low rumble: the room shifts by whole screen pixels, never more than 1 px
+      const j = at.shake > 0 && Math.random() < 0.5 * at.shake ? (Math.random() < 0.5 ? -1 : 1) : 0;
+      d.room.position.set(d.home.x + j, d.home.y);
+      if (at.dust && now - d.lastSpawn > 45) { // dust sifting down from the lintel over the slab's width, a puff off the threshold early on
+        d.lastSpawn = now;
+        const px = BOSS_DOOR.x + 4 + Math.floor(Math.random() * ((BOSS_DOOR.w - 8) / 2)) * 2;
+        const early = t < EXIT_DOOR_TIMING.activateMs + 350;
+        const g = new Graphics().rect(0, 0, 2, 2).fill({ color: DUST[Math.floor(Math.random() * DUST.length)]! });
+        d.dust.addChild(g);
+        d.motes.push(early && Math.random() < 0.5
+          ? { g, x: px, y: BOSS_DOOR.y + BOSS_DOOR.h - 2, vx: (px < BOSS_DOOR.x + BOSS_DOOR.w / 2 ? -1 : 1) * 0.02, vy: 0.012, born: now, life: DUST_LIFE }
+          : { g, x: px, y: BOSS_DOOR.y + 3, vx: 0, vy: 0.028, born: now, life: DUST_LIFE });
+      }
+      d.motes = d.motes.filter((m) => {
+        const age = now - m.born;
+        if (age > m.life || m.g.destroyed) { m.g.destroy(); return false; }
+        m.g.position.set(Math.round((m.x + m.vx * age) / 2) * 2, Math.round((m.y + m.vy * age) / 2) * 2); // on the 2-px pixel grid
+        m.g.alpha = 0.85 * (1 - age / m.life);
+        return true;
+      });
+    }
+    scene.doorObjs = scene.doorObjs.filter((d) => !d.room.destroyed && (frozen !== undefined || now - d.start < EXIT_DOOR_MS + DUST_LIFE || d.motes.length > 0));
+  };
 }
 
 interface FogLab {
@@ -151,9 +205,10 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, la
       const layer = new Container();
       world.addChild(layer);
       app.stage.addChild(world);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] } };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), doorObjs: [] };
       sceneRef.current = scene;
       app.ticker.add(fogTicker(scene));
+      app.ticker.add(doorTicker(scene));
       installPanZoom(app, world);
       draw(scene, latest.current, centeredOnce);
     })();
@@ -339,6 +394,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   scene.fog.labs = new Map();
   scene.fog.fades = [];
   scene.fog.veilObjs = [];
+  for (const d of scene.doorObjs) for (const m of d.motes) m.g.destroy();
+  scene.doorObjs = [];
   for (const l of fogPrev.values()) l.mist?.destroy();
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
@@ -510,7 +567,34 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // --- the boss room: standalone, 2 × 2 cells of kit parts, not joined to the grid (boss-teleport 3); the boss sprite
     // comes with boss-teleport 5 — until then the room carries its name as a label
     const a = lab.alcove;
-    rooms.addChild(bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme], bossRoom_?.exitDoor ?? 'sealed'));
+    // the exit door (boss-exit-door): sealed → open seen during this session plays the reveal; a room first seen open
+    // (reload, revisit) is simply open
+    const doorNow = bossRoom_?.exitDoor ?? 'sealed';
+    const doorKey = bossRoom_?.id ?? `${lab.id}:boss`;
+    const doorWas = scene.doors.get(doorKey);
+    const doorStart = doorNow === 'open' && doorWas?.state === 'sealed' ? now : doorWas?.start;
+    scene.doors.set(doorKey, { state: doorNow, ...(doorStart !== undefined ? { start: doorStart } : {}) });
+    const doorFrozen = import.meta.env.DEV && (window as unknown as { __doorFreeze?: number }).__doorFreeze !== undefined; // dev captures
+    const opening = doorNow === 'open' && doorStart !== undefined && (doorFrozen || now - doorStart < EXIT_DOOR_MS + DUST_LIFE);
+    const bossC = bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme], opening ? 'opening' : doorNow);
+    rooms.addChild(bossC);
+    if (opening && EXIT_DOOR_FRAMES.every((n) => hasArt(n))) {
+      const slab = sprite(EXIT_DOOR_FRAMES[0]!);
+      slab.position.set(BOSS_DOOR.x, BOSS_DOOR.y);
+      slab.tint = KIT_TINT[lab.theme];
+      const glowAt = bossC.children.findIndex((ch) => ch instanceof AnimatedSprite && ch.position.x === SUNGLOW_RECT.x && ch.position.y === SUNGLOW_RECT.y);
+      bossC.addChildAt(slab, glowAt >= 0 ? glowAt : bossC.children.length); // under the disk's glow, like the static door part
+      let flare: Sprite | null = null;
+      if (hasArt(SUNGLOW_FRAMES[4]!)) { // the orb reacts: its brightest glow frame on top, flaring and fading with the sequence
+        flare = sprite(SUNGLOW_FRAMES[4]!);
+        flare.position.set(SUNGLOW_RECT.x, SUNGLOW_RECT.y);
+        flare.alpha = 0;
+        bossC.addChild(flare);
+      }
+      const dust = new Container();
+      bossC.addChild(dust);
+      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, flare, dust, motes: [], lastSpawn: 0 });
+    }
     const alc = new Container();
     alc.position.set(a.x, a.y);
     if (bossRoom_) {
@@ -521,6 +605,16 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       alc.addChild(name);
       alc.hitArea = { contains: (px, py) => px >= WALL && py >= BOSS_WALL_TOP && px <= a.w - WALL && py <= a.h - WALL };
       makeInteractive(alc, bossRoom_);
+      const onward = bossRoom_.id === cur && doorNow === 'open' ? view.state.moves.find((m) => !m.blocked) : undefined;
+      if (onward) { // the open gate is the way through (the app asks "continue?" first)
+        const gate = new Container();
+        gate.position.set(a.x + BOSS_DOOR.x, a.y + BOSS_DOOR.y);
+        gate.hitArea = { contains: (px, py) => px >= 0 && py >= 0 && px <= BOSS_DOOR.w && py <= BOSS_DOOR.h };
+        gate.eventMode = 'static';
+        gate.cursor = 'pointer';
+        gate.on('pointertap', () => onMove(onward.to));
+        contents.addChild(gate);
+      }
     }
     contents.addChild(alc);
 

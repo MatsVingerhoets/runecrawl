@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { EXIT_DOOR_MS } from './roomKit';
 import type { TeamView } from '@runecrawl/shared';
 
 /**
@@ -27,7 +28,22 @@ export function useBossPrompt(view: TeamView | undefined) {
   const room = view?.state.currentRoom;
   const [seenRoom, setSeenRoom] = useState(room);
   if (room !== seenRoom) { setSeenRoom(room); setDismissed(null); } // entering a room (again) asks again
-  return { prompt, open: !!prompt && dismissed !== key, dismiss: () => setDismissed(key), reopen: () => setDismissed(null) };
+  // the door's reveal (boss-exit-door): when this room's exit goes sealed → open while we watch, the "continue?" prompt
+  // waits until the slab is fully up (the board plays the same EXIT_DOOR_MS sequence)
+  const door = view?.rooms.find((r) => r.id === room)?.exitDoor;
+  const [seenDoor, setSeenDoor] = useState<{ room?: string; door?: string }>({ room, door });
+  const [revealing, setRevealing] = useState(0); // counts reveals; non-zero while one is playing
+  if (seenDoor.room !== room || seenDoor.door !== door) {
+    if (seenDoor.room === room && seenDoor.door === 'sealed' && door === 'open') setRevealing((n) => n + 1);
+    setSeenDoor({ room, door });
+  }
+  useEffect(() => {
+    if (!revealing) return;
+    const id = window.setTimeout(() => setRevealing(0), EXIT_DOOR_MS);
+    return () => window.clearTimeout(id);
+  }, [revealing]);
+  const held = prompt?.kind === 'continue' && revealing > 0;
+  return { prompt: held ? null : prompt, open: !!prompt && !held && dismissed !== key, dismiss: () => setDismissed(key), reopen: () => setDismissed(null) };
 }
 
 export function BossPrompt({ kind, onYes, onNo }: { kind: BossPromptKind; onYes: () => void; onNo: () => void }) {

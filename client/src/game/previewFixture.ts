@@ -171,9 +171,9 @@ const doorRooms = (lab: string, exitDoor: 'sealed' | 'open') => [
   { id: `${lab}-0-0`, labyrinth: lab, kind: 'start' as const, name: 'Entrance', x: 0, y: 0, visited: true },
   { id: `${lab}-boss`, labyrinth: lab, kind: 'boss' as const, name: 'Tombs of Amascut', x: 1, y: 0, visited: true, exitDoor, task: t('Tombs of Amascut: any unique', "Osmumten's fang") },
 ];
-export const bossDoorSceneView: TeamView = {
-  board: { id: 'door-scene', name: 'Door scene', labyrinths: [doorLab('da', 'Sealed'), doorLab('db', 'Open')] },
-  rooms: [...doorRooms('da', 'sealed'), ...doorRooms('db', 'open')],
+export const bossDoorSceneView = (right: 'sealed' | 'open' = 'open'): TeamView => ({
+  board: { id: 'door-scene', name: 'Door scene', labyrinths: [doorLab('da', 'Sealed'), doorLab('db', right === 'open' ? 'Opens' : 'Opens…')] },
+  rooms: [...doorRooms('da', 'sealed'), ...doorRooms('db', right)],
   edges: [],
   state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] },
-};
+});

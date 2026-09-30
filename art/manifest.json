@@ -425,6 +425,69 @@
       "$comment": "Boss exit door (ticket boss-exit-door): the hidden gate under the sun disk, open — an opaque overlay over boss_wall_top_01 at authored (66, 13); scripts/boss-kit.mjs."
     },
     {
+      "name": "boss_door_01_f1",
+      "file": "boss_door_01_f1.png",
+      "w": 72,
+      "h": 22,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss exit door opening frame 1/8 (the slab lifted 1 authored px; sealed = 0, open = 8); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_door_01_f2",
+      "file": "boss_door_01_f2.png",
+      "w": 72,
+      "h": 22,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss exit door opening frame 2/8 (the slab lifted 2 authored px; sealed = 0, open = 8); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_door_01_f3",
+      "file": "boss_door_01_f3.png",
+      "w": 72,
+      "h": 22,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss exit door opening frame 3/8 (the slab lifted 3 authored px; sealed = 0, open = 8); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_door_01_f4",
+      "file": "boss_door_01_f4.png",
+      "w": 72,
+      "h": 22,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss exit door opening frame 4/8 (the slab lifted 4 authored px; sealed = 0, open = 8); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_door_01_f5",
+      "file": "boss_door_01_f5.png",
+      "w": 72,
+      "h": 22,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss exit door opening frame 5/8 (the slab lifted 5 authored px; sealed = 0, open = 8); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_door_01_f6",
+      "file": "boss_door_01_f6.png",
+      "w": 72,
+      "h": 22,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss exit door opening frame 6/8 (the slab lifted 6 authored px; sealed = 0, open = 8); scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_door_01_f7",
+      "file": "boss_door_01_f7.png",
+      "w": 72,
+      "h": 22,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss exit door opening frame 7/8 (the slab lifted 7 authored px; sealed = 0, open = 8); scripts/boss-kit.mjs."
+    },
+    {
       "name": "corridor_horizontal_01",
       "file": "corridor_horizontal_01.png",
       "w": 48,
