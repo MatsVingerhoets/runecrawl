@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { type ExitDoorState, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -278,13 +278,13 @@ const partSprite = (part: Part): Sprite => {
 };
 
 /** The standalone boss room (boss-teleport 3): 2 × 2 cells of the same kit parts, no doors. */
-function bossRoom(o: { x: number; y: number }, floor: string, key: string, tint = 0xffffff): Container {
+function bossRoom(o: { x: number; y: number }, floor: string, key: string, tint = 0xffffff, door: ExitDoorState = 'sealed'): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   const base = new Graphics();
   base.rect(0, 0, BOSS_SIZE, BOSS_SIZE).fill({ color: WALL_PLACEHOLDER });
   c.addChild(base);
-  for (const part of [...bossRoomParts(floor), ...bossWearParts(key, WEAR.map((d) => d.name).filter((n) => hasArt(n)))]) {
+  for (const part of [...bossRoomParts(floor, undefined, door), ...bossWearParts(key, WEAR.map((d) => d.name).filter((n) => hasArt(n)))]) {
     if (!hasArt(part.name)) continue;
     const p = partSprite(part);
     p.position.set(part.x, part.y);
@@ -510,7 +510,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // --- the boss room: standalone, 2 × 2 cells of kit parts, not joined to the grid (boss-teleport 3); the boss sprite
     // comes with boss-teleport 5 — until then the room carries its name as a label
     const a = lab.alcove;
-    rooms.addChild(bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme]));
+    rooms.addChild(bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme], bossRoom_?.exitDoor ?? 'sealed'));
     const alc = new Container();
     alc.position.set(a.x, a.y);
     if (bossRoom_) {

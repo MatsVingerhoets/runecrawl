@@ -155,7 +155,11 @@ export function tileRun(start: number, length: number, period: number, phase = 0
   return out;
 }
 
-export function bossRoomParts(floorVariant: string, size = BOSS_SIZE): Part[] {
+/** The hidden exit door (boss-exit-door): under the sun disk, over the back wall at authored (66, 13) of boss_wall_top_01. */
+export const BOSS_DOOR = { x: WALL + 2 * 66, y: 2 * 13, w: 72, h: 22 } as const;
+export type ExitDoorState = 'sealed' | 'opening' | 'open';
+
+export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: ExitDoorState = 'sealed'): Part[] {
   const FLOOR_TILE = 128, TOP_LEN = 128, SIDE_LEN = FLOOR_RECT.h; // the parts' native lengths (screen px)
   const inner = size - 2 * WALL, sideLen = size - BOSS_WALL_TOP - WALL;
   const parts: Part[] = [];
@@ -175,6 +179,7 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE): Part[] {
   // (a slow fire loop; the two start on different frames so they never flicker in step)
   BOSS_BRAZIERS.forEach((b, i) => parts.push({ name: 'boss_brazier_01', x: b.x, y: b.y, w: BOSS_BRAZIER, h: BOSS_BRAZIER, layer: 'overlay', frames: BRAZIER_FRAMES, fps: BRAZIER_FPS, phase: i * 2 }));
   parts.push({ name: 'boss_wall_top_01', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
+  parts.push({ name: door === 'open' ? 'boss_door_01_open' : 'boss_door_01_sealed', ...BOSS_DOOR, layer: 'wall' }); // the hidden exit, under the disk
   parts.push({ name: SUNGLOW_FRAMES[0]!, ...SUNGLOW_RECT, layer: 'wall', frames: SUNGLOW_FRAMES, fps: SUNGLOW_FPS, phase: 0 }); // the disk's glow pulse, over the wall
   for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {
     parts.push({ name: 'wall_left_01', x: 0, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });

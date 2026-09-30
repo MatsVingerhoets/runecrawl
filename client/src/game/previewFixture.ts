@@ -161,3 +161,19 @@ export const portalSceneView: TeamView = {
   state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] },
 };
 export const portalSceneTeams: TeamToken[] = ['pa', 'pb', 'pc'].map((l, i) => ({ teamId: `t${i}`, name: 'Team Mats', color: '#e63946', room: `${l}-a-5`, finished: false, roomsVisited: 3 }));
+
+/**
+ * Boss exit door (boss-exit-door): `/preview?scene=boss-door` — two ToA boss rooms, the left one's door sealed, the
+ * right one's open (the boss beaten), for judging the two end states before any animation.
+ */
+const doorLab = (id: string, name: string) => ({ id, name, theme: 'toa' as const, grid: { cols: 1, rows: 1 } });
+const doorRooms = (lab: string, exitDoor: 'sealed' | 'open') => [
+  { id: `${lab}-0-0`, labyrinth: lab, kind: 'start' as const, name: 'Entrance', x: 0, y: 0, visited: true },
+  { id: `${lab}-boss`, labyrinth: lab, kind: 'boss' as const, name: 'Tombs of Amascut', x: 1, y: 0, visited: true, exitDoor, task: t('Tombs of Amascut: any unique', "Osmumten's fang") },
+];
+export const bossDoorSceneView: TeamView = {
+  board: { id: 'door-scene', name: 'Door scene', labyrinths: [doorLab('da', 'Sealed'), doorLab('db', 'Open')] },
+  rooms: [...doorRooms('da', 'sealed'), ...doorRooms('db', 'open')],
+  edges: [],
+  state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] },
+};

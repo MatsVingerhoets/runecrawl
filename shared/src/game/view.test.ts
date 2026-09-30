@@ -58,3 +58,13 @@ describe('fog of war view: boss teleport (boss-teleport-01)', () => {
     expect(v.edges.find((e) => e.teleport)).toEqual({ from: 'tp', to: 'boss1', teleport: true });
   });
 });
+
+describe('fog of war view: boss exit door (boss-exit-door)', () => {
+  const board = teleportBoard();
+  it('the boss room door is sealed until this team has beaten the boss, then open (also after a reload)', () => {
+    const inBoss: TeamState = { ...initialState(board), currentRoom: 'boss1', currentRoomDone: false, visited: ['start', 'a', 'tp', 'boss1'] };
+    expect(buildTeamView(board, inBoss, []).rooms.find((r) => r.id === 'boss1')!.exitDoor).toBe('sealed');
+    const beaten = { ...inBoss, currentRoomDone: true, completed: ['boss1'] };
+    expect(buildTeamView(board, beaten, []).rooms.find((r) => r.id === 'boss1')!.exitDoor).toBe('open');
+  });
+});

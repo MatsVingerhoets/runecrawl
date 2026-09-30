@@ -268,6 +268,67 @@ function sunGlow(wall, level) {
 }
 
 fs.mkdirSync('art/gen', { recursive: true });
+// Boss exit door (ticket boss-exit-door, owner brief 2026-09-30): the hidden exit in the back wall, right under the
+// winged sun disk — the disk becomes the crown of a temple gate. An opaque overlay over boss_wall_top_01 (authored
+// x 66–101, rows 13–23 = 72 × 22 on screen). SEALED: a carved frame (jambs + lintel) round one stone slab whose block
+// joints do NOT run on from the wall courses (the hint: it is a separate stone), a small cartouche with a red eye in
+// it (the seal, linked to the orb above). The slab lifts straight up behind the lintel; OPEN: a dark passage with
+// a threshold, the slab's lower edge still showing under the lintel. `lift` 0 = sealed … DOOR_LIFT = open, so the
+// opening frames are the same drawing.
+export const DOOR = { x: 66, y: 13, w: 36, h: 11 }; // 72 × 22 on screen: a gate as wide as half the dais, under the disk
+export const DOOR_LIFT = 8; // of 9 slab rows: when open, the slab's lower edge still shows under the lintel
+const VOID = { far: '#1e150b', near: '#2b1f10', sill: '#3a2a17' }; // the passage: darker inward, never black
+function exitDoor(wall, lift) {
+  const { png, put } = canvas(DOOR.w, DOOR.h);
+  const at = (x, y) => { const o = ((DOOR.y + y) * wall.width + DOOR.x + x) * 4; return '#' + [0, 1, 2].map((i) => wall.data[o + i].toString(16).padStart(2, '0')).join(''); };
+  for (let y = 0; y < DOOR.h; y++) for (let x = 0; x < DOOR.w; x++) put(x, y, at(x, y)); // the wall as it is
+  const SX = 3, SW = DOOR.w - 6, ST = 1, SB = 9; // the slab / opening: local x 3–32, rows 1–9 (row 10 = the base line)
+  // the opening behind the slab: far rows darkest, a lit sill at the threshold, the left inner side face catching light
+  for (let y = ST; y <= SB + 1; y++) for (let x = SX; x < SX + SW; x++) put(x, y, y >= SB + 1 ? VOID.sill : y >= SB - 1 ? VOID.near : VOID.far);
+  for (let y = ST + 2; y <= SB + 1; y++) put(SX, y, K.shadow);
+  // the slab, lifted `lift` rows: its own rows lift… SB are drawn from slab row (y - ST + lift)
+  const slabH = SB - ST + 1; // 9
+  const cart = (sx, sy) => { // cartouche 6 × 7 in the slab centre (local slab coords), a red eye inside
+    const cx = SW / 2 - 3, cy = 1;
+    const rx = sx - cx, ry = sy - cy;
+    if (rx < 0 || ry < 0 || rx > 5 || ry > 6) return null;
+    const edge = (ry === 0 || ry === 6) ? rx >= 1 && rx <= 4 : rx === 0 || rx === 5;
+    if (edge) return K.carve;
+    if ((ry === 3) && (rx === 2 || rx === 3)) return K.red; // the eye: the seal answers the orb above
+    if (ry === 3 && (rx === 1 || rx === 4)) return K.deep;
+    if (ry === 5 && rx >= 1 && rx <= 4) return K.deep; // the cartouche's base bar
+    return null;
+  };
+  for (let y = ST; y <= SB; y++) {
+    const sy = y - ST + lift; // which slab row shows here
+    if (sy >= slabH || sy < 0) continue; // lifted past: the passage shows
+    for (let x = SX; x < SX + SW; x++) {
+      const sx = x - SX;
+      let c = K.block;
+      if (sx === 0) c = K.light; // lit left edge
+      else if (sx === SW - 1) c = K.shade;
+      if (sy === slabH - 1) c = K.shade; // its lower edge
+      else if ((sy === 1 || sy === slabH - 3) && sx >= 2 && sx <= SW - 3) c = K.warm; // an inset carved border…
+      else if ((sx === 2 || sx === SW - 3) && sy >= 1 && sy <= slabH - 3) c = K.warm;
+      c = cart(sx, sy) ?? c;
+      put(x, y, c);
+    }
+  }
+  const under = ST + slabH - lift; // the first row below the lifted slab: a dark shadow line under its edge
+  if (lift > 0 && under <= SB) for (let x = SX; x < SX + SW; x++) put(x, under, K.line);
+  // the frame: jambs (outer line, carved inner face) and the lintel line over the opening
+  // (3-px jambs: dark outer line, a lit face on the left jamb / a shaded one on the right, a carved inner edge)
+  for (let y = 0; y < DOOR.h - 1; y++) {
+    put(0, y, K.line); put(1, y, K.light); put(2, y, K.carve);
+    put(DOOR.w - 3, y, K.carve); put(DOOR.w - 2, y, K.deep); put(DOOR.w - 1, y, K.line);
+  }
+  for (let x = 1; x < DOOR.w - 1; x++) put(x, 0, K.carve);
+  put(0, 0, K.line); put(DOOR.w - 1, 0, K.line);
+  // the base line: under the slab it stays the wall's line; in the open passage it is the sill
+  for (let x = 0; x < DOOR.w; x++) if (!(x >= SX && x < SX + SW && lift >= slabH - 1)) put(x, DOOR.h - 1, K.line);
+  return png;
+}
+
 fs.writeFileSync('art/gen/boss_wall_top_01.png', PNG.sync.write(backWall()));
 fs.writeFileSync('art/gen/boss_corner_tl_01.png', PNG.sync.write(corner(true)));
 fs.writeFileSync('art/gen/boss_corner_tr_01.png', PNG.sync.write(corner(false)));
@@ -279,4 +340,6 @@ fs.writeFileSync('art/gen/boss_brazier_01.png', PNG.sync.write(brazier(0)));
 for (const f of [1, 2, 3]) fs.writeFileSync(`art/gen/boss_brazier_01_f${f}.png`, PNG.sync.write(brazier(f)));
 const wallPng = backWall();
 for (let l = 1; l <= 5; l++) fs.writeFileSync(`art/gen/boss_sunglow_01_f${l}.png`, PNG.sync.write(sunGlow(wallPng, l)));
+fs.writeFileSync('art/gen/boss_door_01_sealed.png', PNG.sync.write(exitDoor(wallPng, 0)));
+fs.writeFileSync('art/gen/boss_door_01_open.png', PNG.sync.write(exitDoor(wallPng, DOOR_LIFT)));
 console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (80×40), boss_pillar_01 / _broken_01 (20×20), boss_brazier_01 + _f1…_f3 (16×16, fire loop), boss_sunglow_01_f1…_f5 (20×13, disk pulse)');

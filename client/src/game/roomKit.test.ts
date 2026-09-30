@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { BOSS_DOOR, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -353,9 +353,9 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   it('lines up with the grid: two cells plus the gap between them', () => {
     expect(BOSS_SIZE).toBe(2 * CELL + GAP);
   });
-  it('is built from the kit parts plus the boss back wall and its tall corners, with no doors', () => {
+  it('is built from the kit parts plus the boss back wall and its tall corners, with no doors (the only exit is the hidden gate, boss-exit-door)', () => {
     const names = new Set(parts.map((p) => p.name));
-    expect([...names].sort()).toEqual(['boss_brazier_01', 'boss_corner_tl_01', 'boss_corner_tr_01', 'boss_dais_01', 'boss_path_01', 'boss_pillar_01', 'boss_pillar_broken_01', 'boss_sunglow_01_f1', 'boss_wall_top_01', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
+    expect([...names].sort()).toEqual(['boss_brazier_01', 'boss_corner_tl_01', 'boss_corner_tr_01', 'boss_dais_01', 'boss_door_01_sealed', 'boss_path_01', 'boss_pillar_01', 'boss_pillar_broken_01', 'boss_sunglow_01_f1', 'boss_wall_top_01', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
     expect(parts.find((p) => p.name === 'boss_wall_top_01')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: BOSS_WALL_TOP });
   });
   it('covers each wall run exactly once, every piece continuing its part from the right source offset (no seams)', () => {
@@ -485,5 +485,15 @@ describe('portal (portal kit 1): in the middle of the room, clear of the label b
     expect(p.y + p.h).toBeLessThanOrEqual(FLOOR_RECT.y + FLOOR_RECT.h);
     expect(p.frames).toHaveLength(32);
     expect(p.fps).toBe(16);
+  });
+});
+
+describe('boss exit door (boss-exit-door): the hidden gate under the sun disk', () => {
+  it('is centred on the room axis inside the back wall, and follows the door state', () => {
+    expect(BOSS_DOOR.x + BOSS_DOOR.w / 2).toBe(BOSS_SIZE / 2);
+    expect(BOSS_DOOR.y + BOSS_DOOR.h).toBe(BOSS_WALL_TOP); // down to the wall's base line
+    const name = (d: 'sealed' | 'open') => bossRoomParts('floor_base_01', BOSS_SIZE, d).find((p) => p.name.startsWith('boss_door_01'))!.name;
+    expect(name('sealed')).toBe('boss_door_01_sealed');
+    expect(name('open')).toBe('boss_door_01_open');
   });
 });

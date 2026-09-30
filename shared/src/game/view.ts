@@ -17,6 +17,9 @@ export interface RoomView {
   reward?: 'key';
   /** The room holds a portal (art/PORTAL.md): a teleport room (boss-teleport-01). */
   portal?: boolean;
+  /** Boss rooms: the hidden exit in the back wall (boss-exit-door) — sealed until this team has beaten the boss. The
+   * client plays the 'opening' sequence itself when it sees sealed → open. */
+  exitDoor?: 'sealed' | 'open';
 }
 
 export interface EdgeView {
@@ -72,6 +75,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     if (r.task) view.task = r.task;
     if (r.chest) view.chest = { emptied: emptiedChests.includes(id) };
     if (r.kind === 'teleport') view.portal = true;
+    if (r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';
     return view;
   });
   // Only openings of VISITED cells are known: an edge between two merely-adjacent cells would reveal a wall layout.

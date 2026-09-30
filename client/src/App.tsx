@@ -5,7 +5,7 @@ import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
-import { contentSceneTeams, contentSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
+import { bossDoorSceneView, contentSceneTeams, contentSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 
 type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'user'; me: Me };
@@ -58,12 +58,12 @@ export function App() {
   if (import.meta.env.DEV && window.location.pathname === '/preview') {
     const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
     if (scene === 'fog-b') return <FogWalk />;
-    const view = scene === 'content' ? contentSceneView : scene === 'portal' ? portalSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
+    const view = scene === 'content' ? contentSceneView : scene === 'portal' ? portalSceneView : scene === 'boss-door' ? bossDoorSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
     const teams = scene === 'portal' ? portalSceneTeams : scene === 'content' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
     return (
       <main className="splash">
         <h1>{APP_NAME}</h1>
-        <PixiBoard view={view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : undefined} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
+        <PixiBoard view={view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
       </main>
     );
   }

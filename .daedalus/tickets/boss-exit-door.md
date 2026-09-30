@@ -1,6 +1,6 @@
 ---
 title: Implement boss-room hidden exit door reveal and opening animation
-status: todo
+status: doing
 created: 2026-09-30
 updated: 2026-09-30
 ---
@@ -42,3 +42,5 @@ Test scenarios:
 - [ ] D. Reload / revisit after the boss is defeated: the door is open (no replay)
 
 Important visual note: a hidden ceremonial passage built into the boss room — more dramatic than a normal dungeon door, but the same architecture.
+
+Progress 2026-09-30 — step 1, the two end states (awaiting the owner): `boss_door_01_sealed` / `_open` by `exitDoor(wall, lift)` in `scripts/boss-kit.mjs` — a 72 × 22 gate (authored 36 × 11 at (66, 13)) under the winged sun disk: 3-px carved jambs + lintel; sealed = one slab with an inset carved border and a cartouche with a red eye, its joints not running on from the wall courses; open = the slab lifted behind the lintel (its lower edge still showing), a dark passage darker inward with a lit sill. The same function draws any lift, so the opening frames are ready once the end states are approved. Data: `RoomView.exitDoor` 'sealed' | 'open' (server: this team completed the boss; survives reloads), `bossRoomParts(..., door)`, `BOSS_DOOR`. Scene `/preview?scene=boss-door`; captures `/art/boss-door-sealed.png`, `/art/boss-door-open.png`, `/art/boss-door-x8.png`. First take was 48 px wide (read as a niche next to the 160 dais) → widened to 72 with heavier jambs.
