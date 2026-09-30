@@ -47,7 +47,7 @@ floor's working colours `#715836 #6a512f #634b2b #5c4527 #523c20 #48351e`. Accen
 tiny: faded red `#a53f2a` (the sun disk, the brazier embers), faded teal `#5b7d8a` (at most a few pixels of wing
 detail). **No gold, no bright highlights, no white**; the lightest stone tone in the room is `#896a3e`, as in every room.
 **Glow exception (owner asked for a glowing orb):** the sun disk's pulse alone may use two ember tones, `#b8562f` (a
-semi-transparent halo of 1–2 px on the stone) and `#c8703a` (the disk at its peak); nothing else in the room glows.
+semi-transparent halo of 1–2 px on the stone) and `#c8703a` (the disk at its peak); nothing else in the room glows. **Door flare** (owner, 2026-09-30: "a bigger orb flare"): only during the exit door's reveal, `boss_sunglow_01_flare` — a ≈ 6-px round halo in `#b8562f` (dithered at its rim) and `#e0935a` at the disk's centre.
 
 ## Parts (one at a time, each judged in the real boss room before the next)
 
@@ -87,3 +87,4 @@ carved registers carry the figurative detail instead. The teleport arrival (retu
 - 2026-09-29 — animation (owner): brazier fire loop `boss_brazier_01` + `_f1…_f3` (5 fps, the two braziers out of step) and the sun-disk glow `boss_sunglow_01_f1…_f5` (ping-pong at 4 fps, an overlay derived from the wall's own disk pixels), played as `AnimatedSprite`s from `Part.frames`. Captures `/art/boss-glow-peak-x3.png`, `/art/boss-glow-low-x3.png`, `/art/boss-anim-room.png`. Awaiting the owner.
 - 2026-09-30 — exit door (ticket `boss-exit-door`): sealed + open end states `boss_door_01_sealed` / `_open` (a 72 × 22 gate under the sun disk, slab lifts up), awaiting the owner before the opening frames.
 - 2026-09-30 — exit door end states approved ("that seems cool"); reveal built: 9 slab frames, 2.1-s sequence (orb flare → heavy slab lift with a 1-px rumble and stone dust → open), `/preview?scene=boss-door`, capture `/art/boss-door-reveal.png`. Awaiting the owner.
+- 2026-09-30 — owner: only change = a bigger orb flare → `boss_sunglow_01_flare` (wide ember halo + a brighter centre), holding at full while the slab starts to move. Capture `/art/boss-door-reveal.png`.

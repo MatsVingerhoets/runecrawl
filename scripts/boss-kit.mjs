@@ -267,6 +267,37 @@ function sunGlow(wall, level) {
   return png;
 }
 
+// The orb's FLARE when the exit door activates (boss-exit-door; owner 2026-09-30: "a bigger orb flare"): only during the
+// reveal, over the normal pulse — the disk at a brighter ember and a wide round halo (≈ 6 px) spilling over the wings
+// and the gate's lintel, fading out in steps with a checker dither at its rim so it stays pixel art.
+export const FLARE_BOX = { x: 68, y: 0, w: 32, h: 20 };
+const FLARE = { peak: '#e0935a', core: '#c8703a', ember: '#b8562f' };
+function sunFlare(wall) {
+  const { x: X0, y: Y0, w: W, h: H } = FLARE_BOX;
+  const png = new PNG({ width: W, height: H });
+  const red = rgb(K.red).join();
+  const at = (x, y) => { const o = (y * wall.width + x) * 4; return [wall.data[o], wall.data[o + 1], wall.data[o + 2]].join(); };
+  const disk = [];
+  for (let y = 0; y < wall.height; y++) for (let x = 0; x < wall.width; x++) if (at(x, y) === red) disk.push([x, y]);
+  const onDisk = new Set(disk.map(([x, y]) => `${x},${y}`));
+  const cx = disk.reduce((n, [x]) => n + x, 0) / disk.length, cy = disk.reduce((n, [, y]) => n + y, 0) / disk.length;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const wx = X0 + x, wy = Y0 + y, o = (y * W + x) * 4;
+    let c = null, a = 0;
+    if (onDisk.has(`${wx},${wy}`)) { c = Math.hypot(wx - cx, wy - cy) < 2 ? FLARE.peak : FLARE.core; a = 255; }
+    else {
+      const d = Math.min(...disk.map(([dx, dy]) => Math.hypot(dx - wx, dy - wy)));
+      const checker = (wx + wy) % 2 === 0;
+      if (d <= 1.5) { c = FLARE.core; a = 190; }
+      else if (d <= 3) { c = FLARE.ember; a = 130; }
+      else if (d <= 4.5) { c = FLARE.ember; a = 75; }
+      else if (d <= 6.2 && checker) { c = FLARE.ember; a = 45; }
+    }
+    if (c && a) { const v = rgb(c); png.data[o] = v[0]; png.data[o + 1] = v[1]; png.data[o + 2] = v[2]; png.data[o + 3] = a; }
+  }
+  return png;
+}
+
 fs.mkdirSync('art/gen', { recursive: true });
 // Boss exit door (ticket boss-exit-door, owner brief 2026-09-30): the hidden exit in the back wall, right under the
 // winged sun disk — the disk becomes the crown of a temple gate. An opaque overlay over boss_wall_top_01 (authored
@@ -342,5 +373,6 @@ const wallPng = backWall();
 for (let l = 1; l <= 5; l++) fs.writeFileSync(`art/gen/boss_sunglow_01_f${l}.png`, PNG.sync.write(sunGlow(wallPng, l)));
 fs.writeFileSync('art/gen/boss_door_01_sealed.png', PNG.sync.write(exitDoor(wallPng, 0)));
 fs.writeFileSync('art/gen/boss_door_01_open.png', PNG.sync.write(exitDoor(wallPng, DOOR_LIFT)));
+fs.writeFileSync('art/gen/boss_sunglow_01_flare.png', PNG.sync.write(sunFlare(wallPng)));
 for (let l = 1; l < DOOR_LIFT; l++) fs.writeFileSync(`art/gen/boss_door_01_f${l}.png`, PNG.sync.write(exitDoor(wallPng, l))); // the opening: sealed, f1 … f7, open
 console.log('wrote boss_wall_top_01 (168×24), boss_corner_tl_01 / _tr_01 (8×24), boss_path_01 (24×152), boss_dais_01 (80×40), boss_pillar_01 / _broken_01 (20×20), boss_brazier_01 + _f1…_f3 (16×16, fire loop), boss_sunglow_01_f1…_f5 (20×13, disk pulse)');

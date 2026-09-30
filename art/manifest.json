@@ -407,6 +407,15 @@
       "$comment": "Boss kit 1 animation: sun-disk glow level 5/5, an overlay over the back wall's disk (ping-pong pulse); scripts/boss-kit.mjs."
     },
     {
+      "name": "boss_sunglow_01_flare",
+      "file": "boss_sunglow_01_flare.png",
+      "w": 64,
+      "h": 40,
+      "scale": 2,
+      "optional": true,
+      "$comment": "The orb flare when the exit door activates (boss-exit-door, owner: bigger flare): wide ember halo over boss_wall_top_01 at authored (68, 0); scripts/boss-kit.mjs."
+    },
+    {
       "name": "boss_door_01_sealed",
       "file": "boss_door_01_sealed.png",
       "w": 72,

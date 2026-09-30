@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, SUNGLOW_FRAMES, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -585,9 +585,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       const glowAt = bossC.children.findIndex((ch) => ch instanceof AnimatedSprite && ch.position.x === SUNGLOW_RECT.x && ch.position.y === SUNGLOW_RECT.y);
       bossC.addChildAt(slab, glowAt >= 0 ? glowAt : bossC.children.length); // under the disk's glow, like the static door part
       let flare: Sprite | null = null;
-      if (hasArt(SUNGLOW_FRAMES[4]!)) { // the orb reacts: its brightest glow frame on top, flaring and fading with the sequence
-        flare = sprite(SUNGLOW_FRAMES[4]!);
-        flare.position.set(SUNGLOW_RECT.x, SUNGLOW_RECT.y);
+      if (hasArt(FLARE_NAME)) { // the orb reacts: its big flare on top of the pulse, flaring and fading with the sequence
+        flare = sprite(FLARE_NAME);
+        flare.position.set(FLARE_RECT.x, FLARE_RECT.y);
         flare.alpha = 0;
         bossC.addChild(flare);
       }

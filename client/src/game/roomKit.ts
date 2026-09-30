@@ -134,6 +134,9 @@ export const SUNGLOW_FRAMES = [1, 2, 3, 4, 5, 4, 3, 2].map((l) => `boss_sunglow_
 export const SUNGLOW_FPS = 4;
 /** Where the glow overlay sits: its authored box (x 74, y 3, 20 × 13 inside the 168 × 24 wall) on screen. */
 export const SUNGLOW_RECT = { x: WALL + 74 * 2, y: 3 * 2, w: 40, h: 26 } as const;
+/** The orb's big flare during the exit door's reveal (boss-exit-door): `boss_sunglow_01_flare`, authored (68, 0) of the wall. */
+export const FLARE_NAME = 'boss_sunglow_01_flare';
+export const FLARE_RECT = { x: WALL + 68 * 2, y: 0, w: 64, h: 40 } as const;
 export const BOSS_BRAZIERS: readonly { x: number; y: number }[] = [-1, 1].map((side) => ({
   x: side < 0 ? BOSS_DAIS.x - 24 - BOSS_BRAZIER : BOSS_DAIS.x + BOSS_DAIS.w + 24,
   y: BOSS_DAIS.y + BOSS_DAIS.h / 2 - BOSS_BRAZIER / 2,
@@ -173,7 +176,7 @@ export function exitDoorAt(t: number): { frame: number; flare: number; shake: nu
   const m = Math.min(1, Math.max(0, (t - activateMs) / moveMs)); // 0 … 1 through the move
   const heavy = m * m * (3 - 2 * m); // slow to start, slow to stop: a heavy stone
   const frame = Math.round(heavy * last);
-  const flare = t < activateMs ? Math.sin((Math.PI / 2) * (t / activateMs)) : Math.max(0, 1 - (t - activateMs) / moveMs); // up during the cue, fading as the slab rises
+  const flare = t < activateMs ? Math.sin((Math.PI / 2) * (t / activateMs)) : m < 0.25 ? 1 : Math.max(0, 1 - (m - 0.25) / 0.75); // flares up during the cue, holds while the slab starts to move, fades as it rises
   const shake = t < activateMs * 0.6 ? 0 : m < 1 ? 1 - 0.6 * m : 0; // the rumble starts late in the cue, eases off as the slab slows
   return { frame, flare, shake, dust: t >= activateMs && m < 0.9, open: t >= EXIT_DOOR_MS };
 }
