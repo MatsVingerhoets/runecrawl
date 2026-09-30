@@ -169,14 +169,18 @@ function withFreeMoves(view: TeamView): TeamView {
 
 /** Dev-only boss exit door scene (boss-exit-door): the right-hand room's door loops sealed → reveal → open. */
 const DOOR_CYCLE = [2500, 7500]; // sealed for 2.5 s, then open (the 4.9-s death + reveal plays) for 7.5 s
+/** Dev door scene: document.hidden reads true until `window.__show()` (the boss sequence waits for the tab). */
+function fakeHiddenTab() {
+  if (Object.getOwnPropertyDescriptor(document, 'hidden')) return;
+  const w = window as unknown as { __shown?: boolean; __show: () => void };
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => !w.__shown });
+  w.__show = () => { w.__shown = true; document.dispatchEvent(new Event('visibilitychange')); };
+}
+
 function DoorScene() {
   const q = new URLSearchParams(window.location.search);
   const [open, setOpen] = useState(q.has('dink')); // dink: the room is already open on load (a kill that landed while away)
-  if (q.has('hidden') && !Object.getOwnPropertyDescriptor(document, 'hidden')) { // hidden: fake a background tab until __show()
-    const w = window as unknown as { __shown?: boolean; __show: () => void };
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => !w.__shown });
-    w.__show = () => { w.__shown = true; document.dispatchEvent(new Event('visibilitychange')); };
-  }
+  if (q.has('hidden')) fakeHiddenTab(); // hidden: a background tab until __show()
   const hold = q.has('hold'); // captures: open once, then stay open…
   if (q.has('freeze')) (window as unknown as { __doorFreeze?: number }).__doorFreeze ??= Number(q.get('freeze')); // …held at t ms of the reveal
   useEffect(() => {
