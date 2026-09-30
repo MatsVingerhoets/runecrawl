@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, type Texture, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
-import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
+import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -681,7 +681,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         b.position.set(BOSS_CONTACT.x, BOSS_CONTACT.y);
         b.animationSpeed = bossArt.idleFps / 60;
         b.gotoAndPlay(Math.floor((now / 1000) * bossArt.idleFps) % idle.length); // on the clock, so redraws never restart the breath
-        if (!bossRoom_) b.tint = 0x000000;
+        if (!bossRoom_) b.tint = 0x1a1a1a; // the silhouette: 10 % lighter than pure black (owner, 2026-09-30)
         bossC.addChild(b);
       } else {
         const t = opening ? (doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!) : Infinity;
@@ -784,22 +784,20 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   });
 
 
-  // --- frames for current / enterable / locked (around the floor of the room)
+  // --- frames for blocked moves (around the floor of the room); none around the current room (owner, 2026-09-30: the
+  // square read as an overlay — the token's ring marks it) nor around reachable ones (owner, 2026-09-29: noise)
   for (const r of view.rooms) {
     const a = anchors.get(r.id);
-    if (!a) continue;
     const move = moves.get(r.id);
-    const isCurrent = r.id === cur;
-    if (!isCurrent && !move) continue;
-    if (!isCurrent && move && !move.blocked) continue; // reachable rooms get no frame (owner, 2026-09-29: the green outline reads as noise); they stay clickable
-    const color = isCurrent ? 0xffb000 : move?.blocked === 'locked' ? 0xc0392b : 0x5a4632;
+    if (!a || !move?.blocked) continue;
+    const color = move.blocked === 'locked' ? 0xc0392b : 0x5a4632;
     // around the floor of the room (every room is a kit room now: cells and the boss room)
     const fx = a.x + WALL + 2;
     const top = r.kind === 'boss' ? BOSS_WALL_TOP : WALL_TOP; // the boss room's back wall is twice as tall
     const fy = a.y + top + 2;
     const fw = a.w - 2 * WALL - 4;
     const fh = a.h - top - WALL - 4;
-    frames.roundRect(fx, fy, fw, fh, 4).stroke({ width: isCurrent ? 4 : 3, color });
+    frames.roundRect(fx, fy, fw, fh, 4).stroke({ width: 3, color });
   }
 
   // --- tokens (only in rooms we know)
@@ -822,13 +820,13 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       hero.position.set(0, 2);
       token.addChild(hero);
       tokens.addChild(token);
-      // name plate pinned to the top of the room (never over the label band or the cell above)
-      const name = text(t.name.replace(/^team\s+/i, ''), FONT.plain);
-      name.anchor.set(0.5, 0);
+      // name plate just above the hero, in the small font (owner, 2026-09-30: was pinned to the top of the room)
+      const name = text(t.name.replace(/^team\s+/i, ''), FONT.small, { size: SMALL_FONT_SIZE });
+      name.anchor.set(0.5, 1);
       const plateBg = new Graphics();
-      plateBg.roundRect(-name.width / 2 - 5, -3, name.width + 10, name.height + 6, 3).fill({ color, alpha: 0.9 }).stroke({ width: 2, color: 0x000000 });
+      plateBg.roundRect(-name.width / 2 - 3, -name.height - 2, name.width + 6, name.height + 4, 2).fill({ color, alpha: 0.9 }).stroke({ width: 1, color: 0x000000 });
       const plateC = new Container();
-      plateC.position.set(a.x + a.w / 2 + off, a.y + 18);
+      plateC.position.set(a.x + a.w / 2 + off, a.y + feet + 2 - hero.height + 12); // the stand-in heroes start 14–18 px below their box top: 2–6 px over the head
       plateC.addChild(plateBg, name);
       tokens.addChild(plateC);
     });

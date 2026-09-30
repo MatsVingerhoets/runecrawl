@@ -14,6 +14,8 @@
 
 - 2026-09-30: portal floor shadow 10 % lighter on the owner's ask (`shA` × 0.9 in `scripts/portal-kit.mjs`, frames + atlas rebuilt). Asked the owner whether they meant this or the boss's black silhouette under the veil.
 
+**Board tweaks (2026-09-30, owner):** the boss silhouette before arrival is 10 % lighter (tint `0x1a1a1a`, was black); no orange square around the current room (only blocked moves keep a frame; the token's ring marks you); team name plates sit just above the hero in a new 8-px font (`FONT.small`, `SMALL_FONT_SIZE` in `art.ts`) instead of at the top of the room. Awaiting the owner's look.
+
 ## Done recently
 - `board-32px-foundation` done (2026-09-27): 32px renderer, themed plates, alcoves, Tiny5 fonts, fog states, gravestones. `board-tileset-32px` pipeline done the same day.
 - `live-board-pixi` done: PixiJS board with Kenney CC0 tileset, fog (unknown rooms absent, adjacent dimmed with ?), corridors, doors with key labels, one-way arrows, chest/boss/start icons, team tokens, click-to-move, pan/zoom/pinch; dev-only `/preview`. Owner to try pinch on a phone.
