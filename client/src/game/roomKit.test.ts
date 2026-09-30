@@ -510,11 +510,9 @@ describe('boss exit door reveal sequence (boss-exit-door)', () => {
     expect(exitDoorAt(EXIT_DOOR_MS - 1)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, open: false });
     expect(exitDoorAt(EXIT_DOOR_MS)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, flare: 0, shake: 0, dust: false, open: true });
   });
-  it('takes 1–2.5 s in total, the move alone 0.8–1.8 s (the brief)', () => {
-    expect(EXIT_DOOR_MS).toBeGreaterThanOrEqual(1000);
-    expect(EXIT_DOOR_MS).toBeLessThanOrEqual(2500);
-    expect(moveMs).toBeGreaterThanOrEqual(800);
-    expect(moveMs).toBeLessThanOrEqual(1800);
+  it('is slow and dramatic: ≈ 3.5 s in total, the slab alone ≈ 2.4 s (owner, 2026-09-30: slower than the brief\'s 1–2.5 s)', () => {
+    expect(EXIT_DOOR_MS).toBe(3500);
+    expect(moveMs).toBe(2400);
   });
   it('while opening, the static door part is left out (the renderer plays the frames)', () => {
     expect(bossRoomParts('floor_base_01', BOSS_SIZE, 'opening').some((p) => p.name.startsWith('boss_door_01'))).toBe(false);
