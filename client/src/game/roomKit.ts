@@ -6,6 +6,7 @@
  * pure (no Pixi) so the layout is unit-tested; the renderer turns the parts into sprites.
  * All sizes are screen px (the atlas frames are authored at half size and upscaled ×2).
  */
+import type { LabyrinthTheme } from '@runecrawl/shared';
 import wearOverlays from './wearOverlays.json';
 
 export const CELL = 160;
@@ -113,7 +114,10 @@ export const BOSS_WALL_TOP = 2 * WALL_TOP; // 48
 /** Width of the processional path down the middle of the boss room (boss kit 2). */
 export const BOSS_PATH_W = 48;
 /** Target size of a boss sprite (≈ 2 × an enemy, boss-teleport 5): front-facing, standing on BOSS_CONTACT. */
-export const BOSS_SPRITE = { w: 80, h: 96 } as const;
+export const BOSS_SPRITE = { w: 84, h: 100 } as const;
+/** Each labyrinth's boss sprite by theme (boss-teleport 5); the board summary carries only the theme, so the silhouette
+ * before arrival needs no room data. Themes without art simply show an empty dais. */
+export const BOSS_ART: Partial<Record<LabyrinthTheme, string>> = { toa: 'boss_warden_01' };
 /** The dais (boss kit 3): 160 × 80, centred, flush against the back wall; its top platform is x 20…140, y 0…60 of it —
  * wide enough for BOSS_SPRITE with a margin (owner: the boss must fit). */
 export const BOSS_DAIS = { x: (BOSS_SIZE - 160) / 2, y: BOSS_WALL_TOP, w: 160, h: 80 } as const;
@@ -169,16 +173,17 @@ export const EXIT_DOOR_MS = EXIT_DOOR_TIMING.activateMs + EXIT_DOOR_TIMING.moveM
 
 /** Where the reveal is `t` ms after it started: which slab frame, how bright the orb flares (0–1), how hard the wall
  * shakes (0–1), whether dust is falling, and whether the door is fully open (passable). */
-export function exitDoorAt(t: number): { frame: number; flare: number; shake: number; dust: boolean; open: boolean } {
+export function exitDoorAt(t: number): { frame: number; flare: number; shake: number; dust: boolean; open: boolean; boss: number } {
   const { activateMs, moveMs } = EXIT_DOOR_TIMING;
   const last = EXIT_DOOR_FRAMES.length - 1;
-  if (t < 0) return { frame: 0, flare: 0, shake: 0, dust: false, open: false };
+  if (t < 0) return { frame: 0, flare: 0, shake: 0, dust: false, open: false, boss: 1 };
   const m = Math.min(1, Math.max(0, (t - activateMs) / moveMs)); // 0 … 1 through the move
   const heavy = m * m * (3 - 2 * m); // slow to start, slow to stop: a heavy stone
   const frame = Math.round(heavy * last);
   const flare = t < activateMs ? Math.sin((Math.PI / 2) * (t / activateMs)) : m < 0.25 ? 1 : Math.max(0, 1 - (m - 0.25) / 0.75); // flares up during the cue, holds while the slab starts to move, fades as it rises
   const shake = t < activateMs * 0.6 ? 0 : m < 1 ? 1 - 0.6 * m : 0; // the rumble starts late in the cue, eases off as the slab slows
-  return { frame, flare, shake, dust: t >= activateMs && m < 0.9, open: t >= EXIT_DOOR_MS };
+  const boss = Math.max(0, 1 - t / activateMs); // the defeated boss fades out during the cue, clearing the view of the door behind it
+  return { frame, flare, shake, dust: t >= activateMs && m < 0.9, open: t >= EXIT_DOOR_MS, boss };
 }
 
 export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: ExitDoorState = 'sealed'): Part[] {

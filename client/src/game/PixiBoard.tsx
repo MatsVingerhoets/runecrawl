@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, BOSS_ART, BOSS_CONTACT, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -70,6 +70,8 @@ interface DoorObj {
   home: { x: number; y: number };
   slab: Sprite;
   flare: Sprite | null;
+  /** the defeated boss, fading out during the cue */
+  boss: Sprite | null;
   dust: Container;
   motes: { g: Graphics; x: number; y: number; vx: number; vy: number; born: number; life: number }[];
   lastSpawn: number;
@@ -89,6 +91,7 @@ function doorTicker(scene: Scene) {
       const at = exitDoorAt(t);
       d.slab.texture = tex(EXIT_DOOR_FRAMES[at.frame]!);
       if (d.flare) d.flare.alpha = at.flare;
+      if (d.boss) d.boss.alpha = at.boss;
       // a low rumble: the room shifts by whole screen pixels, never more than 1 px
       const j = at.shake > 0 && Math.random() < 0.5 * at.shake ? (Math.random() < 0.5 ? -1 : 1) : 0;
       d.room.position.set(d.home.x + j, d.home.y);
@@ -572,6 +575,17 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const opening = doorNow === 'open' && doorStart !== undefined && (doorFrozen || now - doorStart < EXIT_DOOR_MS + DUST_LIFE);
     const bossC = bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme], opening ? 'opening' : doorNow);
     rooms.addChild(bossC);
+    // the boss on the dais (boss-teleport 5): a dark silhouette under the veil until the team arrives (owner, option B —
+    // something big waits there, no details), in full while it is fought, gone once the exit door has opened
+    const bossArt = BOSS_ART[lab.theme];
+    let bossSprite: Sprite | null = null;
+    if (bossArt && hasArt(bossArt) && (doorNow === 'sealed' || opening)) {
+      bossSprite = sprite(bossArt);
+      bossSprite.anchor.set(0.5, 1);
+      bossSprite.position.set(BOSS_CONTACT.x, BOSS_CONTACT.y);
+      if (!bossRoom_) bossSprite.tint = 0x000000;
+      bossC.addChild(bossSprite);
+    }
     // until the team has teleported in, the boss room is blacked out like an unvisited room out of view — its shape
     // under the darker veil, no mist, nothing inside shown (owner, 2026-09-30; the server does not send it before then);
     // the veil lifts when the team arrives
@@ -600,7 +614,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
       const dust = new Container();
       bossC.addChild(dust);
-      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, flare, dust, motes: [], lastSpawn: 0 });
+      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, flare, boss: bossSprite, dust, motes: [], lastSpawn: 0 });
     }
     const alc = new Container();
     alc.position.set(a.x, a.y);

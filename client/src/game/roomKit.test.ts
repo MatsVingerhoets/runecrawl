@@ -510,6 +510,12 @@ describe('boss exit door reveal sequence (boss-exit-door)', () => {
     expect(exitDoorAt(EXIT_DOOR_MS - 1)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, open: false });
     expect(exitDoorAt(EXIT_DOOR_MS)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, flare: 0, shake: 0, dust: false, open: true });
   });
+  it('the defeated boss fades out during the cue, before the slab moves (boss-teleport 5)', () => {
+    expect(exitDoorAt(0).boss).toBe(1);
+    expect(exitDoorAt(activateMs / 2).boss).toBeCloseTo(0.5);
+    expect(exitDoorAt(activateMs).boss).toBe(0);
+    expect(exitDoorAt(EXIT_DOOR_MS).boss).toBe(0);
+  });
   it('is slow and dramatic: ≈ 3.5 s in total, the slab alone ≈ 2.4 s (owner, 2026-09-30: slower than the brief\'s 1–2.5 s)', () => {
     expect(EXIT_DOOR_MS).toBe(3500);
     expect(moveMs).toBe(2400);
