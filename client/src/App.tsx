@@ -168,7 +168,7 @@ function withFreeMoves(view: TeamView): TeamView {
 }
 
 /** Dev-only boss exit door scene (boss-exit-door): the right-hand room's door loops sealed → reveal → open. */
-const DOOR_CYCLE = [2500, 7500]; // sealed for 2.5 s, then open (the 4.3-s reveal plays) for 7.5 s
+const DOOR_CYCLE = [2500, 7500]; // sealed for 2.5 s, then open (the 4.7-s death + reveal plays) for 7.5 s
 function DoorScene() {
   const [open, setOpen] = useState(false);
   const q = new URLSearchParams(window.location.search);

@@ -45,6 +45,12 @@ for (let f = 0; f < IDLE_FRAMES; f++) {
       }
   fs.writeFileSync(`art/gen/boss_warden_01_idle_f${String(f + 1).padStart(2, '0')}.png`, PNG.sync.write(out));
 }
+// the dead Warden (boss-death-02): its red eye + core gone dark — the blocks switch to this frame as the light dies
+{
+  const dead = PNG.sync.read(fs.readFileSync(SRC));
+  for (let i = 0; i < dead.data.length; i += 4) if (dead.data[i + 3] && hex(dead.data, i) === RED) [0x43, 0x31, 0x18].forEach((v, c) => (dead.data[i + c] = v));
+  fs.writeFileSync('art/gen/boss_warden_01_dead.png', PNG.sync.write(dead));
+}
 const chunks = [];
 const B = 4;
 for (let y = 0; y < H; y += B)

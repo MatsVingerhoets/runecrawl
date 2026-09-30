@@ -119,6 +119,8 @@ export const BOSS_SPRITE = { w: 84, h: 100 } as const;
 /** A boss's art: its sprite, the idle loop played while it waits / is fought, and the pieces it crumbles into. */
 export interface BossArt {
   sprite: string;
+  /** the same sprite with its light gone out (the death) */
+  dead: string;
   idle: readonly string[];
   idleFps: number;
   /** 4 × 4 authored-px blocks of `sprite` that hold a pixel, [x, y] in authored px (scripts/warden-kit.mjs) */
@@ -127,51 +129,113 @@ export interface BossArt {
 /** Each labyrinth's boss by theme (boss-teleport 5); the board summary carries only the theme, so the silhouette
  * before arrival needs no room data. Themes without art simply show an empty dais. */
 export const BOSS_ART: Partial<Record<LabyrinthTheme, BossArt>> = {
-  toa: { sprite: 'boss_warden_01', idle: Array.from({ length: 12 }, (_, i) => `boss_warden_01_idle_f${String(i + 1).padStart(2, '0')}`), idleFps: 6, pieces: wardenChunks },
+  toa: { sprite: 'boss_warden_01', dead: 'boss_warden_01_dead', idle: Array.from({ length: 12 }, (_, i) => `boss_warden_01_idle_f${String(i + 1).padStart(2, '0')}`), idleFps: 6, pieces: wardenChunks },
 };
 
 /**
- * The boss crumbling when beaten (owner, 2026-09-30), at the start of the exit door's sequence: it shudders, then breaks
- * into its pieces (4 × 4 authored px = 8 screen px), which drop under gravity, drifting outwards, and come to rest as a
- * rubble mound on the dais — where they stay (the open room shows the same pile). Times in ms from the sequence start.
+ * The boss's death (boss-death-02, owner brief 2026-09-30: "an ancient stone guardian collapsing under its own weight,
+ * not an enemy disintegrating"). The sprite is cut into 8-px blocks (4 × 4 authored px) and every block belongs to a
+ * structural SECTION that moves as one rigid piece until the crumble, so the Warden stays whole and recognizable:
+ *   stagger  — the killing blow: a hit-stop with a 2-px shake
+ *   collapse — its weight gives: the upper body sinks (head deepest, into the shoulders), the knees buckle, the silhouette
+ *              compresses downward, accelerating like a falling weight
+ *   break    — the big sections separate: the chest cracks apart, the forearms slide off, the shoulder blocks drop
+ *   crumble  — top-down, the blocks break loose and fall almost straight down (gravity, ≤ a few px sideways) into a compact
+ *              rubble heap round the feet, which never move; blocks with no room on the heap burst into dust as they hit it
+ * Pure and deterministic: the open room shows the same heap. Times in ms from the killing blow.
  */
-export const CRUMBLE = { shudderMs: 350, spreadMs: 450, gravity: 0.0009, pileH: 30, pileHalfW: 40, piece: 8 } as const;
+export const DEATH = { staggerMs: 150, collapseMs: 450, breakMs: 350, crumbleMs: 850, gravity: 0.0012, piece: 8 } as const;
+export const DEATH_AT = { collapse: DEATH.staggerMs, break: DEATH.staggerMs + DEATH.collapseMs, crumble: DEATH.staggerMs + DEATH.collapseMs + DEATH.breakMs } as const;
+/** How far the crumble's release sweeps down the body (top blocks first), and its random spread. */
+const CRUMBLE_SWEEP = 320, CRUMBLE_JITTER = 120, DUST_FADE = 200;
+export type DeathSection = 'head' | 'chestL' | 'chestR' | 'armUpperL' | 'armUpperR' | 'armLowerL' | 'armLowerR' | 'hips' | 'legs' | 'feet';
+/** How far each section has sunk when the collapse ends (screen px), and the order they are drawn in (back → front). */
+const SINK: Record<DeathSection, number> = { head: 24, chestL: 20, chestR: 20, armUpperL: 20, armUpperR: 20, armLowerL: 8, armLowerR: 8, hips: 12, legs: 6, feet: 0 };
+const Z: Record<DeathSection, number> = { head: 0, feet: 1, legs: 2, hips: 3, chestL: 4, chestR: 4, armLowerL: 5, armLowerR: 5, armUpperL: 6, armUpperR: 6 };
+/** Which section an authored 4 × 4 block (top-left ax, ay) belongs to — the Warden's anatomy (scripts/warden-kit.mjs). */
+export function deathSection(ax: number, ay: number): DeathSection {
+  const cx = ax + 2;
+  if (ay >= 36 && cx >= 9 && cx <= 33) return ay >= 44 ? 'feet' : 'legs';
+  if (ay >= 12 && cx < 10) return ay < 28 ? 'armUpperL' : 'armLowerL';
+  if (ay >= 12 && cx > 32) return ay < 28 ? 'armUpperR' : 'armLowerR';
+  if (ay < 12) return 'head';
+  if (ay < 28) return cx < 21 ? 'chestL' : 'chestR';
+  return 'hips';
+}
+const snap2 = (v: number) => Math.round(v / 2) * 2;
+/** Is the boss's inner light (red eye + core) still on at `t`? It gutters out with the killing blow: off, a last flicker, gone. */
+export const deathLit = (t: number) => t < 60 || (t >= 110 && t < 150);
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+/** A section's rigid offset at `t` (stagger shake, collapse sink, break separation), before any block breaks loose. */
+export function sectionOffset(sec: DeathSection, t: number): { x: number; y: number } {
+  if (t < DEATH_AT.collapse) return { x: t <= 0 ? 0 : [2, -2, 2, -1, 1][Math.min(4, Math.floor(t / 30))]!, y: 0 };
+  const u = clamp01((t - DEATH_AT.collapse) / DEATH.collapseMs);
+  let x = 0, y = SINK[sec] * u * u; // accelerating: a weight giving way
+  const v = clamp01((t - DEATH_AT.break) / 120); // the cracks open
+  const side = sec.endsWith('L') ? -1 : 1;
+  if (sec === 'chestL' || sec === 'chestR') { x += 2 * side * v; y += 2 * v; }
+  else if (sec === 'head') y += 2 * v;
+  else if (sec === 'armLowerL' || sec === 'armLowerR') { x += 4 * side * v; y += 2 * v; } // the forearms slide off the body
+  else if (sec === 'armUpperL' || sec === 'armUpperR') { // the shoulder blocks break away and drop onto them
+    const rel = DEATH_AT.break + (side < 0 ? 40 : 120), w = Math.max(0, t - rel);
+    const drop = Math.min(16, 0.5 * DEATH.gravity * w * w);
+    x += 3 * side * (drop / 16); y += drop;
+  }
+  return { x: snap2(x), y: snap2(y) };
+}
+
 export interface CrumblePiece {
   /** source rect origin inside the sprite, screen px */
   sx: number; sy: number;
-  /** start (standing) and rest (rubble) positions, screen px inside the boss room */
-  x0: number; y0: number; x1: number; y1: number;
-  delay: number; fall: number;
+  section: DeathSection; z: number;
+  /** standing position, screen px inside the boss room */
+  x0: number; y0: number;
+  /** when it breaks loose (Infinity: the feet, which never move) and where it comes to rest */
+  release: number; x1: number; y1: number; land: number;
+  /** no room on the heap: it bursts into dust where it hits */
+  dust: boolean;
 }
 export function crumblePlan(art: BossArt, key: string): CrumblePiece[] {
-  const { w, h, chunks } = art.pieces, W = w * 2, H = h * 2, P = CRUMBLE.piece;
+  const { w, h, chunks } = art.pieces, W = w * 2, H = h * 2, P = DEATH.piece;
   const left = BOSS_CONTACT.x - W / 2, top = BOSS_CONTACT.y - H;
   const rnd = (i: number, salt: string) => (hash(`${key}:${i}:${salt}`) % 1000) / 1000;
-  const plan = chunks.map(([ax, ay], i) => {
-    const sx = ax! * 2, sy = ay! * 2, x0 = left + sx, y0 = top + sy;
-    const out = (sx + P / 2 - W / 2) / (W / 2); // −1 … 1 across the body
-    const x1 = Math.round(Math.max(-CRUMBLE.pileHalfW, Math.min(CRUMBLE.pileHalfW - P, (x0 - BOSS_CONTACT.x) * 0.8 + out * 6 + (rnd(i, 'x') - 0.5) * 14)) / 2) * 2 + BOSS_CONTACT.x;
-    const d = (x1 + P / 2 - BOSS_CONTACT.x) / CRUMBLE.pileHalfW;
-    const mound = CRUMBLE.pileH * Math.sqrt(Math.max(0, 1 - d * d)) * (0.45 + 0.55 * rnd(i, 'y'));
-    const rest = Math.round((BOSS_CONTACT.y - P - mound) / 2) * 2;
-    if (rest <= y0) return { sx, sy, x0, y0, x1: x0, y1: y0, delay: 0, fall: 0 }; // the feet: already on the floor, stay put
-    const y1 = rest;
-    const delay = CRUMBLE.shudderMs + rnd(i, 'd') * CRUMBLE.spreadMs * 0.7 + (1 - sy / H) * CRUMBLE.spreadMs * 0.3; // the head a touch later
-    const fall = Math.sqrt((2 * Math.max(0, y1 - y0)) / CRUMBLE.gravity);
-    return { sx, sy, x0, y0, x1, y1, delay, fall };
+  // the heap: rows of block slots on the dais, 2 px overlapping, narrowing upward
+  const floorY = BOSS_CONTACT.y - P;
+  const slots = [104, 88, 70, 48, 24].flatMap((width, k) => {
+    const n = Math.floor(width / 7);
+    return Array.from({ length: n }, (_, j) => ({ x: snap2(BOSS_CONTACT.x - width / 2 + j * 7 + (hash(`${key}:slot:${k}:${j}`) % 3) - 1), y: floorY - 6 * k, k, free: true }));
   });
-  return plan.sort((a, b) => a.delay + a.fall - (b.delay + b.fall)); // the last to land is drawn on top
+  const heapTop = (x: number) => floorY - 24 * Math.sqrt(Math.max(0, 1 - ((x + P / 2 - BOSS_CONTACT.x) / 52) ** 2));
+  const pieces = chunks.map(([ax, ay], i) => {
+    const section = deathSection(ax!, ay!), sx = ax! * 2, sy = ay! * 2;
+    const x0 = left + sx, y0 = top + sy;
+    const release = section === 'feet' ? Infinity : DEATH_AT.crumble + (sy / H) * CRUMBLE_SWEEP + rnd(i, 'r') * CRUMBLE_JITTER;
+    return { sx, sy, section, z: Z[section], x0, y0, release, x1: x0, y1: y0, land: Infinity, dust: false };
+  });
+  for (const p of [...pieces].filter((p) => p.release !== Infinity).sort((a, b) => a.release - b.release)) {
+    const o = sectionOffset(p.section, p.release), xr = p.x0 + o.x, yr = p.y0 + o.y;
+    let best: (typeof slots)[number] | undefined, cost = Infinity;
+    for (const sl of slots) { // lowest free slot straight below, never more than a few px sideways
+      if (!sl.free || sl.y < yr || Math.abs(sl.x - xr) > 14) continue;
+      const c = Math.abs(sl.x - xr) + 12 * sl.k;
+      if (c < cost) { cost = c; best = sl; }
+    }
+    if (best) { best.free = false; p.x1 = best.x; p.y1 = best.y; }
+    else { p.dust = true; p.x1 = snap2(xr); p.y1 = Math.max(yr, snap2(heapTop(xr))); }
+    p.land = p.release + Math.sqrt((2 * Math.max(0, p.y1 - yr)) / DEATH.gravity);
+  }
+  return pieces.sort((a, b) => a.z - b.z);
 }
-/** A piece at `t` ms, on the 2-px pixel grid. */
-export function pieceAt(p: CrumblePiece, t: number): { x: number; y: number; landed: boolean } {
-  const u = t - p.delay;
-  if (u <= 0) return { x: p.x0, y: p.y0, landed: false };
-  if (u >= p.fall) return { x: p.x1, y: p.y1, landed: true };
-  const k = u / p.fall;
-  const snap = (v: number) => Math.round(v / 2) * 2;
-  return { x: snap(p.x0 + (p.x1 - p.x0) * k), y: snap(Math.min(p.y1, p.y0 + 0.5 * CRUMBLE.gravity * u * u)), landed: false };
+/** A block at `t` ms after the killing blow, on the 2-px pixel grid; alpha < 1 while a dust block fades. */
+export function pieceAt(p: CrumblePiece, t: number): { x: number; y: number; alpha: number; released: boolean; landed: boolean } {
+  if (t < p.release) { const o = sectionOffset(p.section, t); return { x: p.x0 + o.x, y: p.y0 + o.y, alpha: 1, released: false, landed: false }; }
+  const o = sectionOffset(p.section, p.release), xr = p.x0 + o.x, yr = p.y0 + o.y;
+  if (t >= p.land) return { x: p.x1, y: p.y1, alpha: p.dust ? clamp01(1 - (t - p.land) / DUST_FADE) : 1, released: true, landed: true };
+  const u = t - p.release, k = (p.land - p.release) > 0 ? u / (p.land - p.release) : 1;
+  return { x: snap2(xr + (p.x1 - xr) * k), y: snap2(Math.min(p.y1, yr + 0.5 * DEATH.gravity * u * u)), alpha: 1, released: true, landed: false };
 }
-export const crumbleMs = (plan: readonly CrumblePiece[]) => plan.reduce((m, p) => Math.max(m, p.delay + p.fall), 0);
+/** When the last block has come to rest (and the dust has faded). */
+export const crumbleMs = (plan: readonly CrumblePiece[]) => plan.reduce((m, p) => (p.release === Infinity ? m : Math.max(m, p.land + (p.dust ? DUST_FADE : 0))), 0);
 /** The dais (boss kit 3): 160 × 80, centred, flush against the back wall; its top platform is x 20…140, y 0…60 of it —
  * wide enough for BOSS_SPRITE with a margin (owner: the boss must fit). */
 export const BOSS_DAIS = { x: (BOSS_SIZE - 160) / 2, y: BOSS_WALL_TOP, w: 160, h: 80 } as const;
@@ -224,11 +288,11 @@ export const EXIT_DOOR_LIFT = 16;
 export const EXIT_DOOR_FRAMES = ['boss_door_01_sealed', ...Array.from({ length: EXIT_DOOR_LIFT - 1 }, (_, i) => `boss_door_01_s${String(i + 1).padStart(2, '0')}`), 'boss_door_01_open'];
 /**
  * The reveal sequence (boss-exit-door-02, owner brief 2026-09-30: "defeating the boss activated an ancient hidden
- * mechanism"): the boss collapses → a held breath → the orb wakes (flickers, flares) → the mechanism jolts → the heavy
+ * mechanism"): the boss dies (DEATH: stagger → collapse → break → crumble) → a held breath → the orb wakes (flickers, flares) → the mechanism jolts → the heavy
  * slab grinds up (slow start, steady middle, easing into place) → it settles with a thud. ms, in order.
  */
-export const EXIT_DOOR_TIMING = { collapseMs: 1200, pauseMs: 400, orbMs: 450, joltMs: 200, moveMs: 1800, settleMs: 250 } as const;
-const PHASES = ['collapse', 'pause', 'orb', 'jolt', 'move', 'settle'] as const;
+export const EXIT_DOOR_TIMING = { deathMs: 1600, pauseMs: 400, orbMs: 450, joltMs: 200, moveMs: 1800, settleMs: 250 } as const;
+const PHASES = ['death', 'pause', 'orb', 'jolt', 'move', 'settle'] as const;
 export type ExitDoorPhase = (typeof PHASES)[number] | 'open';
 /** When each phase starts, ms from the boss's defeat. */
 export const EXIT_DOOR_AT = (() => {
@@ -237,7 +301,7 @@ export const EXIT_DOOR_AT = (() => {
   for (const p of PHASES) { at[p] = t; t += EXIT_DOOR_TIMING[`${p}Ms`]; }
   return at;
 })();
-export const EXIT_DOOR_MS = EXIT_DOOR_AT.settle + EXIT_DOOR_TIMING.settleMs; // 4300
+export const EXIT_DOOR_MS = EXIT_DOOR_AT.settle + EXIT_DOOR_TIMING.settleMs; // 4700
 
 /** How far the slab has risen (0 … 1) `m` (0 … 1) through the move: a trapezoid speed profile — it gathers speed over
  * the first 30 %, moves steadily, and eases into the open position over the last 20 %. Never constant from the start. */
@@ -271,7 +335,7 @@ export interface ExitDoorFrame {
 /** Where the reveal is `t` ms after the boss was beaten. Pure and deterministic (the renderer only spawns particles). */
 export function exitDoorAt(t: number): ExitDoorFrame {
   const T = EXIT_DOOR_TIMING, AT = EXIT_DOOR_AT;
-  const phase: ExitDoorPhase = t >= EXIT_DOOR_MS ? 'open' : [...PHASES].reverse().find((p) => t >= AT[p]) ?? 'collapse';
+  const phase: ExitDoorPhase = t >= EXIT_DOOR_MS ? 'open' : [...PHASES].reverse().find((p) => t >= AT[p]) ?? 'death';
   const m = Math.min(1, Math.max(0, (t - AT.move) / T.moveMs));
   const frame = t < AT.move ? 0 : Math.round(slabLift(m) * EXIT_DOOR_LIFT);
   let flare = 0, flash = 0;

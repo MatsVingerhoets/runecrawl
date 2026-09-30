@@ -317,6 +317,15 @@
       "$comment": "Boss-teleport 5: Tumeken's Warden (OSRS Wiki render as reference), the ToA boss, front-facing on BOSS_CONTACT; rd_pro__default 40×48, seed 5401, content palette + worn gold, remove_bg ($0.18), then colours snapped to the palette (bone/gold darkened, red desaturated) and padded 1 px with the outline closed over the cut fists/feet. Silhouette (tint black) under the veil before arrival."
     },
     {
+      "name": "boss_warden_01_dead",
+      "file": "boss_warden_01_dead.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss-death-02: the Warden with its red eye + core gone dark (scripts/warden-kit.mjs); its death blocks switch to it as the light gutters out."
+    },
+    {
       "name": "boss_warden_01_idle_f01",
       "file": "boss_warden_01_idle_f01.png",
       "w": 84,

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { AnimatedSprite, Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
+import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, type Texture, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, CRUMBLE, crumblePlan, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, crumblePlan, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -77,7 +77,7 @@ interface DoorObj {
   /** one-shot effects already spawned: the jolt's dust burst, the settle puff */
   burst: boolean; puff: boolean;
   /** the defeated boss crumbling onto the dais */
-  crumble: { box: Container; pieces: { s: Sprite; p: CrumblePiece; landed: boolean }[] } | null;
+  crumble: { box: Container; lit: boolean; pieces: { s: Sprite; p: CrumblePiece; live: Texture; dead: Texture; landed: boolean; released: boolean }[] } | null;
   dust: Container;
   /** dust motes drift at a steady speed; stone chips (`grav`) drop and come to rest on `floor` */
   motes: { g: Graphics; x: number; y: number; vx: number; vy: number; born: number; life: number; grav?: number; floor?: number }[];
@@ -106,17 +106,23 @@ function doorTicker(scene: Scene) {
       const eyeY = BOSS_DOOR.y + SEAL_EYE.y - at.frame;
       d.seal.position.set(BOSS_DOOR.x + SEAL_EYE.x, eyeY);
       d.seal.alpha = eyeY >= BOSS_DOOR.y + 4 ? at.seal : 0; // halo included: hidden once it reaches the lintel
-      if (d.crumble) { // it shudders on the spot, then its pieces drop and pile up; each landing kicks up a little dust
-        d.crumble.box.position.x = t < CRUMBLE.shudderMs && Math.random() < 0.5 ? (Math.random() < 0.5 ? -2 : 2) : 0;
+      if (d.crumble) { // its sections stagger, sink and split; then block by block it crumbles onto the heap
+        const lit = deathLit(t);
+        if (lit !== d.crumble.lit) { d.crumble.lit = lit; for (const c of d.crumble.pieces) c.s.texture = lit ? c.live : c.dead; } // the light gutters out
         for (const c of d.crumble.pieces) {
           const q = pieceAt(c.p, t);
           c.s.position.set(q.x, q.y);
-          if (q.landed && !c.landed && Math.random() < 0.3) {
-            const g = new Graphics().rect(0, 0, 2, 2).fill({ color: DUST[Math.floor(Math.random() * DUST.length)]! });
-            d.dust.addChild(g);
-            d.motes.push({ g, x: q.x + Math.floor(Math.random() * 2) * 2, y: q.y, vx: (Math.random() - 0.5) * 0.03, vy: -0.01, born: now, life: DUST_LIFE });
+          c.s.alpha = q.alpha;
+          if (q.released && !c.released) d.crumble.box.addChild(c.s); // loose blocks fall in front of what still stands
+          if (q.landed && !c.landed && (c.p.dust || Math.random() < 0.25)) { // a landing kicks up grit; a dust block bursts
+            for (let k = c.p.dust ? 3 : 1; k > 0; k--) {
+              const g = new Graphics().rect(0, 0, 2, 2).fill({ color: DUST[Math.floor(Math.random() * DUST.length)]! });
+              d.dust.addChild(g);
+              d.motes.push({ g, x: q.x + Math.floor(Math.random() * 4) * 2, y: q.y + 2, vx: (Math.random() - 0.5) * 0.02, vy: -0.008, born: now, life: DUST_LIFE });
+            }
           }
           c.landed = q.landed;
+          c.released = q.released;
         }
       }
       d.room.position.set(d.home.x + at.offset.x, d.home.y + at.offset.y); // whole screen px: jolt, rumble, settle thud
@@ -636,15 +642,21 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       } else {
         const t = opening ? (doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!) : Infinity;
         const box = new Container();
-        const pieces = crumblePlan(bossArt, lab.id).map((p) => {
-          const sp = sprite(bossArt.sprite, CRUMBLE.piece, CRUMBLE.piece, undefined, p.sx, p.sy);
+        const plan = crumblePlan(bossArt, lab.id);
+        if (!opening) plan.sort((a, b) => (a.release === Infinity ? -1 : a.land) - (b.release === Infinity ? -1 : b.land)); // the heap: last to land on top
+        const pieces = plan.flatMap((p) => {
           const q = pieceAt(p, t);
+          if (q.alpha <= 0 && !opening) return []; // dust long gone
+          const live = tex(bossArt.sprite, DEATH.piece, DEATH.piece, undefined, p.sx, p.sy);
+          const dead = hasArt(bossArt.dead) ? tex(bossArt.dead, DEATH.piece, DEATH.piece, undefined, p.sx, p.sy) : live;
+          const sp = new Sprite(deathLit(t) ? live : dead);
           sp.position.set(q.x, q.y);
+          sp.alpha = q.alpha;
           box.addChild(sp);
-          return { s: sp, p, landed: q.landed };
+          return [{ s: sp, p, live, dead, landed: q.landed, released: q.released }];
         });
         bossC.addChild(box);
-        if (opening) crumble = { box, pieces };
+        if (opening) crumble = { box, lit: deathLit(t), pieces };
       }
     }
     // until the team has teleported in, the boss room is blacked out like an unvisited room out of view — its shape

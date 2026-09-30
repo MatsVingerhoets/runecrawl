@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_ART, crumbleMs, crumblePlan, pieceAt, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -500,11 +500,11 @@ describe('boss exit door (boss-exit-door): the hidden gate under the sun disk', 
 
 describe('boss exit door reveal sequence (boss-exit-door-02, owner brief 2026-09-30)', () => {
   const T = EXIT_DOOR_TIMING, AT = EXIT_DOOR_AT;
-  it('runs collapse → pause → orb → jolt → move → settle → open, with the brief\'s durations', () => {
+  it('runs death → pause → orb → jolt → move → settle → open, with the brief\'s durations', () => {
     expect([T.pauseMs >= 300 && T.pauseMs <= 500, T.orbMs >= 300 && T.orbMs <= 500, T.joltMs >= 150 && T.joltMs <= 250, T.moveMs >= 1200 && T.moveMs <= 1800, T.settleMs >= 200 && T.settleMs <= 300]).toEqual([true, true, true, true, true]);
     const seen = Array.from({ length: 480 }, (_, i) => exitDoorAt(i * 10).phase).filter((p, i, a) => p !== a[i - 1]);
-    expect(seen).toEqual(['collapse', 'pause', 'orb', 'jolt', 'move', 'settle', 'open']);
-    expect(EXIT_DOOR_MS).toBe(4300);
+    expect(seen).toEqual(['death', 'pause', 'orb', 'jolt', 'move', 'settle', 'open']);
+    expect(EXIT_DOOR_MS).toBe(4700);
   });
   it('stays sealed and still until the move; the orb is dark until it wakes, flickers, then flares', () => {
     for (let t = 0; t < AT.move; t += 10) expect(exitDoorAt(t).frame).toBe(0);
@@ -538,25 +538,56 @@ describe('boss exit door reveal sequence (boss-exit-door-02, owner brief 2026-09
   });
 });
 
-describe('the Warden crumbling (boss-teleport 5, owner)', () => {
+describe('the Warden\'s death: a heavy collapse, then a crumble (boss-death-02, owner brief 2026-09-30)', () => {
   const art = BOSS_ART.toa!;
   const plan = crumblePlan(art, 'toa');
-  it('starts as the standing sprite and ends as a rubble pile on the dais platform, on the 2-px grid', () => {
-    expect(plan).toHaveLength(art.pieces.chunks.length);
-    for (const p of plan) {
-      expect(pieceAt(p, 0)).toMatchObject({ x: p.x0, y: p.y0, landed: false });
+  const moving = plan.filter((p) => p.release !== Infinity);
+  it('phases within the brief: stagger 100–200, collapse 300–500, break 250–400, crumble done by 1.8 s', () => {
+    expect(DEATH.staggerMs).toBeGreaterThanOrEqual(100); expect(DEATH.staggerMs).toBeLessThanOrEqual(200);
+    expect(DEATH.collapseMs).toBeGreaterThanOrEqual(300); expect(DEATH.collapseMs).toBeLessThanOrEqual(500);
+    expect(DEATH.breakMs).toBeGreaterThanOrEqual(250); expect(DEATH.breakMs).toBeLessThanOrEqual(400);
+    expect(crumbleMs(plan)).toBeGreaterThan(1000);
+    expect(crumbleMs(plan)).toBeLessThanOrEqual(Math.min(1800, EXIT_DOOR_TIMING.deathMs)); // over before the door's pause
+  });
+  it('stays one recognizable body until the crumble: every section moves rigidly, no block leaves early', () => {
+    for (const p of plan) expect(p.release).toBeGreaterThanOrEqual(DEATH_AT.crumble);
+    for (let t = 0; t < DEATH_AT.crumble; t += 25) {
+      const bySection = new Map<string, string>();
+      for (const p of plan) {
+        const q = pieceAt(p, t), o = `${q.x - p.x0},${q.y - p.y0}`;
+        expect(q.alpha).toBe(1);
+        expect(bySection.get(p.section) ?? o).toBe(o); // the whole section shares one offset
+        bySection.set(p.section, o);
+      }
+    }
+  });
+  it('visibly collapses before crumbling: the head sinks into the shoulders, the feet stay put, the light goes out', () => {
+    expect([deathLit(0), deathLit(80), deathLit(120), deathLit(DEATH_AT.collapse), deathLit(1e9)]).toEqual([true, false, true, false, false]);
+    const head = plan.find((p) => p.section === 'head')!, feet = plan.find((p) => p.section === 'feet')!;
+    expect(pieceAt(head, DEATH_AT.break).y - head.y0).toBeGreaterThanOrEqual(20);
+    expect(pieceAt(head, DEATH_AT.collapse + DEATH.collapseMs / 2).y - head.y0).toBeLessThanOrEqual(6); // accelerating: heavy (a quarter of the sink at half time)
+    expect(pieceAt(feet, 1e9)).toMatchObject({ x: feet.x0, y: feet.y0, alpha: 1 });
+  });
+  it('crumbles top-down, and the debris falls mostly straight down, never up', () => {
+    const top = moving.filter((p) => p.sy < 40), low = moving.filter((p) => p.sy >= 60);
+    const mean = (ps: typeof plan) => ps.reduce((m, p) => m + p.release, 0) / ps.length;
+    expect(mean(top)).toBeLessThan(mean(low));
+    for (const p of moving) {
+      const r = pieceAt(p, p.release);
+      expect(Math.abs(p.x1 - r.x)).toBeLessThanOrEqual(14);
+      for (let t = p.release; t < p.land + 50; t += 25) expect(pieceAt(p, t + 25).y).toBeGreaterThanOrEqual(pieceAt(p, t).y);
+    }
+  });
+  it('ends as a compact rubble heap on the dais round the feet; the rest turns to dust; deterministic', () => {
+    const heap = plan.filter((p) => pieceAt(p, 1e9).alpha > 0);
+    expect(heap.length).toBeGreaterThan(30);
+    for (const p of heap) {
       const r = pieceAt(p, 1e9);
-      expect(r.landed).toBe(true);
       expect(r.x % 2 + r.y % 2).toBe(0);
       expect(r.x).toBeGreaterThanOrEqual(BOSS_PLATFORM.x);
       expect(r.x + 8).toBeLessThanOrEqual(BOSS_PLATFORM.x + BOSS_PLATFORM.w);
-      expect(r.y + 8).toBeLessThanOrEqual(BOSS_CONTACT.y + 4); // the bottom blocks stand on the contact line with their transparent part below
       expect(r.y).toBeGreaterThanOrEqual(BOSS_CONTACT.y - 8 - 30);
     }
-  });
-  it('never rises, is deterministic, and is over well before the door is open', () => {
-    for (const p of plan) for (let t = 0; t < 2000; t += 50) expect(pieceAt(p, t + 50).y).toBeGreaterThanOrEqual(pieceAt(p, t).y);
     expect(crumblePlan(art, 'toa')).toEqual(plan);
-    expect(crumbleMs(plan)).toBeLessThanOrEqual(EXIT_DOOR_TIMING.collapseMs); // the rubble has settled before the pause
   });
 });
