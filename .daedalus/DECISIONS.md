@@ -3,6 +3,7 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 - 2026-09-26 — npm cache lives in the gitignored `.npm-cache/` in the repo — `/tmp` is a 256 MB tmpfs and fills up during installs.
 > Format: YYYY-MM-DD — decision — why.
+- 2026-09-30 — **No return from the boss room: teleporting in is a commitment, and the prompt warns about it** — owner. (Replaces the proposed return teleport; portal-03 only needs the teleport-room portal.)
 - 2026-09-30 — **Labyrinth shapes for this event: 1 = square (7 × 7), 2 = L (8 × 8, 48 rooms), 3 = U (8 × 7, 48 rooms)** — owner's pick; similar room counts, so no difficulty progression.
 - 2026-09-30 — **Board shapes: L and U approved; the boss room sits outside the labyrinth's grid, never inside a notch or hole (Ring dropped)** — owner.
 - 2026-09-30 — **Boss flow: entering the teleport room prompts "use it to go to the boss?"; the boss room is always on the board but blacked out like unvisited rooms; clearing the boss spawns a big door with a "continue?" prompt. Boards are three hand-designed non-square layouts for this event (no difficulty progression), random layouts later if ever** — owner; prompts keep the moments deliberate, fixed layouts are a one-off for this event.

@@ -14,7 +14,7 @@ Owner answers, 2026-09-30:
 - **Boss room:** always drawn on the board but blacked out exactly like unvisited (hidden) rooms until the team teleports in.
 - **After the boss:** clearing the boss room makes a big, impressive door appear with the question whether to continue to the next labyrinth.
 - **Board shapes:** not squares; three hand-designed layouts for this event (L-shapes etc.), same for every team, no difficulty progression between them; random layouts maybe later (ticket `board-layouts-01`).
-- Still open: a return portal from the boss room back to the teleport room (default yes).
+- **No way back (owner, 2026-09-30):** once a team teleports to the boss it is committed — no return portal. The teleport prompt must say so.
 
 Acceptance criteria:
 - [ ] `art/BOSS-ROOM.md` written: rules, size/position, fog behaviour, what the server may send
