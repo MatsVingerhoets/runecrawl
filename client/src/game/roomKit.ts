@@ -123,8 +123,9 @@ export interface BossArt {
   dead: string;
   idle: readonly string[];
   idleFps: number;
-  /** 4 × 4 authored-px blocks of `sprite` that hold a pixel, [x, y] in authored px (scripts/warden-kit.mjs) */
-  pieces: { w: number; h: number; chunks: readonly (readonly number[])[] };
+  /** 4 × 4 authored-px blocks × the death chunk that has pixels in them, [x, y, index into `names`] in authored px — the
+   * sprite is split per pixel (scripts/warden-kit.mjs), each chunk's pixels in `<sprite|dead>_p_<chunk>` */
+  pieces: { w: number; h: number; names: readonly string[]; chunks: readonly (readonly number[])[] };
 }
 /** Each labyrinth's boss by theme (boss-teleport 5); the board summary carries only the theme, so the silhouette
  * before arrival needs no room data. Themes without art simply show an empty dais. */
@@ -188,6 +189,20 @@ export function sectionOffset(sec: DeathSection, t: number): { x: number; y: num
 }
 
 export type DeathChunk = 'base' | 'torso' | 'armL' | 'armR' | 'head';
+/** The image a death block is cut from: only its chunk's pixels, lit or with the light gone out. */
+export const deathPartSprite = (art: BossArt, chunk: DeathChunk, lit: boolean) => `${lit ? art.sprite : art.dead}_p_${chunk}`;
+/** The section a block of `chunk` moves with before the crumble (its own block's section when that belongs to the chunk). */
+export function chunkSection(chunk: DeathChunk, ax: number, ay: number): DeathSection {
+  const own = deathSection(ax, ay);
+  if (deathChunk(own) === chunk) return own;
+  switch (chunk) {
+    case 'base': return ay >= 44 ? 'feet' : 'legs';
+    case 'head': return 'head';
+    case 'armL': return ay < 28 ? 'armUpperL' : 'armLowerL';
+    case 'armR': return ay < 28 ? 'armUpperR' : 'armLowerR';
+    default: return ay >= 28 ? 'hips' : ax + 2 < 21 ? 'chestL' : 'chestR';
+  }
+}
 /** Which large chunk a section's block ends up in. */
 export function deathChunk(section: DeathSection): DeathChunk {
   switch (section) {
@@ -259,8 +274,8 @@ export interface CrumblePiece {
 export function crumblePlan(art: BossArt): CrumblePiece[] {
   const { w, h, chunks } = art.pieces, W = w * 2, H = h * 2, P = DEATH.piece;
   const left = BOSS_CONTACT.x - W / 2, top = BOSS_CONTACT.y - H;
-  const pieces: CrumblePiece[] = chunks.map(([ax, ay]) => {
-    const section = deathSection(ax!, ay!), chunk = deathChunk(section);
+  const pieces: CrumblePiece[] = chunks.map(([ax, ay, ci]) => {
+    const chunk = (art.pieces.names[ci!] as DeathChunk | undefined) ?? deathChunk(deathSection(ax!, ay!)), section = chunkSection(chunk, ax!, ay!);
     return { sx: ax! * 2, sy: ay! * 2, section, chunk, z: Z[section], x0: left + ax! * 2, y0: top + ay! * 2, release: Infinity, lx: 0, ly: 0, motion: null };
   });
   for (const [chunk, f] of Object.entries(CHUNK_FALL) as [Exclude<DeathChunk, 'base'>, ChunkFall][]) {

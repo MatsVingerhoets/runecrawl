@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, type Texture, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -676,8 +676,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         if (!opening) plan.sort((a, b) => (a.release === Infinity ? -1 : a.release) - (b.release === Infinity ? -1 : b.release)); // the remains: the head, last down, on top
         const pieces = plan.flatMap((p) => {
           const q = pieceAt(p, t);
-          const live = tex(bossArt.sprite, DEATH.piece, DEATH.piece, undefined, p.sx, p.sy);
-          const dead = hasArt(bossArt.dead) ? tex(bossArt.dead, DEATH.piece, DEATH.piece, undefined, p.sx, p.sy) : live;
+          const part = (lit: boolean) => { const n = deathPartSprite(bossArt, p.chunk, lit); return hasArt(n) ? n : lit || !hasArt(bossArt.dead) ? bossArt.sprite : bossArt.dead; };
+          const live = tex(part(true), DEATH.piece, DEATH.piece, undefined, p.sx, p.sy);
+          const dead = tex(part(false), DEATH.piece, DEATH.piece, undefined, p.sx, p.sy);
           const sp = new Sprite(deathLit(t) ? live : dead);
           sp.position.set(q.x, q.y);
           sp.rotation = q.rot;

@@ -35,3 +35,5 @@ Update 2026-09-30 (owner: "I can barely see the puffs — a lot bigger and more 
 
 Tweak 2026-09-30 (owner: "a bit less, like 20 %"): heavy impact 11 clouds growing to 16–28 px (head 6, 12–16 px), 8 grit chips; opacity, lifetime and the room thud unchanged.
 Tweak 2026-09-30 (owner: "15 % less"): heavy impact 9 clouds growing to 14–24 px (head 5, 10–14 px), 7 grit chips.
+
+Fix 2026-09-30 (owner: "a couple of pixels of the body hang on the arms but are not connected"): the chunks were whole 4 × 4 blocks, so blocks on a seam carried the neighbour's edge pixels along (e.g. fist-edge pixels at x 8 / 32 rows 38–43, torso outline at the arm seams). `scripts/warden-kit.mjs` now splits PER PIXEL: block chunk first, then every part of a chunk that is not 4-connected to its main body moves to the chunk it touches; each chunk gets its own images `boss_warden_01{,_dead}_p_<chunk>` and the JSON lists block × chunk; the renderer cuts blocks from their chunk's image (`deathPartSprite`, `chunkSection`). Test `scripts/warden-kit.test.ts`: exact split (every pixel in one chunk, colours kept) + each chunk one connected piece. Capture `/art/boss-death-remains.png`.

@@ -326,6 +326,87 @@
       "$comment": "Boss-death-02: the Warden with its red eye + core gone dark (scripts/warden-kit.mjs); its death blocks switch to it as the light gutters out."
     },
     {
+      "name": "boss_warden_01_p_base",
+      "file": "boss_warden_01_p_base.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true,
+      "$comment": "Boss-death-02: the Warden split PER PIXEL into its death chunks (lit / dead), each image holding only its chunk's pixels so no stray body pixels ride off on an arm; scripts/warden-kit.mjs."
+    },
+    {
+      "name": "boss_warden_01_p_torso",
+      "file": "boss_warden_01_p_torso.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_p_armL",
+      "file": "boss_warden_01_p_armL.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_p_armR",
+      "file": "boss_warden_01_p_armR.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_p_head",
+      "file": "boss_warden_01_p_head.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_dead_p_base",
+      "file": "boss_warden_01_dead_p_base.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_dead_p_torso",
+      "file": "boss_warden_01_dead_p_torso.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_dead_p_armL",
+      "file": "boss_warden_01_dead_p_armL.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_dead_p_armR",
+      "file": "boss_warden_01_dead_p_armR.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_01_dead_p_head",
+      "file": "boss_warden_01_dead_p_head.png",
+      "w": 84,
+      "h": 100,
+      "scale": 2,
+      "optional": true
+    },
+    {
       "name": "boss_warden_01_idle_f01",
       "file": "boss_warden_01_idle_f01.png",
       "w": 84,
