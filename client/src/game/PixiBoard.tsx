@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, BOSS_ART, BOSS_CONTACT, CRUMBLE, crumblePlan, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, CRUMBLE, crumblePlan, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -70,15 +70,25 @@ interface DoorObj {
   home: { x: number; y: number };
   slab: Sprite;
   flare: Sprite | null;
+  /** a second flare layer over the first: thickens the glow at the flicker's peaks (no additive blend: it leaks in Pixi) */
+  flash: Sprite | null;
+  /** the seal's red eye on the slab, lit when the mechanism wakes */
+  seal: Graphics;
+  /** one-shot effects already spawned: the jolt's dust burst, the settle puff */
+  burst: boolean; puff: boolean;
   /** the defeated boss crumbling onto the dais */
   crumble: { box: Container; pieces: { s: Sprite; p: CrumblePiece; landed: boolean }[] } | null;
   dust: Container;
-  motes: { g: Graphics; x: number; y: number; vx: number; vy: number; born: number; life: number }[];
+  /** dust motes drift at a steady speed; stone chips (`grav`) drop and come to rest on `floor` */
+  motes: { g: Graphics; x: number; y: number; vx: number; vy: number; born: number; life: number; grav?: number; floor?: number }[];
   lastSpawn: number;
 }
 
 const DUST = [0x896a3e, 0x745c3a, 0x6a512e]; // the wall's own stone tones: dust off the slab and lintel
 const DUST_LIFE = 700;
+const CHIPS = [0x543e23, 0x443118, 0x5f4828]; // darker stone chips off the slab's edges
+const SEAL_EYE = { x: 34, y: 10, w: 4, h: 2 }; // the cartouche's red eye on the sealed slab, px inside BOSS_DOOR
+const SEAL_LIT = 0xe07c46, SEAL_HALO = 0xb8562f;
 
 /** Plays each opening door from its start time: slab frame, orb flare, rumble shake, dust (ticket boss-exit-door). */
 function doorTicker(scene: Scene) {
@@ -91,6 +101,11 @@ function doorTicker(scene: Scene) {
       const at = exitDoorAt(t);
       d.slab.texture = tex(EXIT_DOOR_FRAMES[at.frame]!);
       if (d.flare) d.flare.alpha = at.flare;
+      if (d.flash) d.flash.alpha = at.flash;
+      // the seal's eye rides up with the slab and disappears behind the lintel
+      const eyeY = BOSS_DOOR.y + SEAL_EYE.y - at.frame;
+      d.seal.position.set(BOSS_DOOR.x + SEAL_EYE.x, eyeY);
+      d.seal.alpha = eyeY >= BOSS_DOOR.y + 4 ? at.seal : 0; // halo included: hidden once it reaches the lintel
       if (d.crumble) { // it shudders on the spot, then its pieces drop and pile up; each landing kicks up a little dust
         d.crumble.box.position.x = t < CRUMBLE.shudderMs && Math.random() < 0.5 ? (Math.random() < 0.5 ? -2 : 2) : 0;
         for (const c of d.crumble.pieces) {
@@ -104,24 +119,40 @@ function doorTicker(scene: Scene) {
           c.landed = q.landed;
         }
       }
-      // a low rumble: the room shifts by whole screen pixels, never more than 1 px
-      const j = at.shake > 0 && Math.random() < 0.5 * at.shake ? (Math.random() < 0.5 ? -1 : 1) : 0;
-      d.room.position.set(d.home.x + j, d.home.y);
-      if (at.dust && now - d.lastSpawn > 45) { // dust sifting down from the lintel over the slab's width, a puff off the threshold early on
-        d.lastSpawn = now;
-        const px = BOSS_DOOR.x + 4 + Math.floor(Math.random() * ((BOSS_DOOR.w - 8) / 2)) * 2;
-        const early = t < EXIT_DOOR_TIMING.activateMs + 350;
-        const g = new Graphics().rect(0, 0, 2, 2).fill({ color: DUST[Math.floor(Math.random() * DUST.length)]! });
+      d.room.position.set(d.home.x + at.offset.x, d.home.y + at.offset.y); // whole screen px: jolt, rumble, settle thud
+      const spawn = (colors: readonly number[], m: Omit<DoorObj['motes'][number], 'g' | 'born'>) => {
+        const g = new Graphics().rect(0, 0, 2, 2).fill({ color: colors[Math.floor(Math.random() * colors.length)]! });
         d.dust.addChild(g);
-        d.motes.push(early && Math.random() < 0.5
-          ? { g, x: px, y: BOSS_DOOR.y + BOSS_DOOR.h - 2, vx: (px < BOSS_DOOR.x + BOSS_DOOR.w / 2 ? -1 : 1) * 0.02, vy: 0.012, born: now, life: DUST_LIFE }
-          : { g, x: px, y: BOSS_DOOR.y + 3, vx: 0, vy: 0.028, born: now, life: DUST_LIFE });
+        d.motes.push({ ...m, g, born: now });
+      };
+      const slabX = () => BOSS_DOOR.x + 6 + Math.floor(Math.random() * ((BOSS_DOOR.w - 12) / 2)) * 2;
+      if (!d.burst && t >= EXIT_DOOR_AT.jolt && t < EXIT_DOOR_AT.move + 200) { // the mechanism jolts: grit shaken out of the seams
+        d.burst = true;
+        for (let i = 0; i < 14; i++) {
+          const top = i % 2 === 0, px = slabX();
+          spawn(DUST, top
+            ? { x: px, y: BOSS_DOOR.y + 2, vx: 0, vy: 0.02 + Math.random() * 0.015, life: DUST_LIFE }
+            : { x: px, y: BOSS_DOOR.y + BOSS_DOOR.h - 2, vx: (px < BOSS_DOOR.x + BOSS_DOOR.w / 2 ? -1 : 1) * (0.015 + Math.random() * 0.02), vy: 0.006, life: DUST_LIFE });
+        }
+      }
+      if (at.dust && now - d.lastSpawn > 70) { // while it grinds: grit sifts from the lintel, now and then a chip drops off the slab's edge
+        d.lastSpawn = now;
+        spawn(DUST, { x: slabX(), y: BOSS_DOOR.y + 3, vx: 0, vy: 0.028, life: DUST_LIFE });
+        if (Math.random() < 0.35) {
+          const edge = BOSS_DOOR.y + 2 + 18 - at.frame; // the slab's lower edge
+          spawn(CHIPS, { x: slabX(), y: Math.min(edge, BOSS_DOOR.y + BOSS_DOOR.h - 4), vx: (Math.random() - 0.5) * 0.02, vy: 0, grav: 0.0007, floor: BOSS_DOOR.y + BOSS_DOOR.h + 2 + Math.floor(Math.random() * 3) * 2, life: 900 });
+        }
+      }
+      if (!d.puff && t >= EXIT_DOOR_AT.settle) { // it drops into its housing: a last puff off the lintel
+        d.puff = true;
+        for (let i = 0; i < 8; i++) spawn(DUST, { x: slabX(), y: BOSS_DOOR.y + 2, vx: (Math.random() - 0.5) * 0.02, vy: 0.012, life: DUST_LIFE });
       }
       d.motes = d.motes.filter((m) => {
         const age = now - m.born;
         if (age > m.life || m.g.destroyed) { m.g.destroy(); return false; }
-        m.g.position.set(Math.round((m.x + m.vx * age) / 2) * 2, Math.round((m.y + m.vy * age) / 2) * 2); // on the 2-px pixel grid
-        m.g.alpha = 0.85 * (1 - age / m.life);
+        const y = m.grav ? Math.min(m.floor ?? Infinity, m.y + m.vy * age + 0.5 * m.grav * age * age) : m.y + m.vy * age;
+        m.g.position.set(Math.round((m.x + m.vx * age) / 2) * 2, Math.round(y / 2) * 2); // on the 2-px pixel grid
+        m.g.alpha = m.grav ? Math.min(1, 3 * (1 - age / m.life)) : 0.85 * (1 - age / m.life); // chips stay solid, then fade where they lie
         return true;
       });
     }
@@ -635,16 +666,25 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       slab.tint = KIT_TINT[lab.theme];
       const glowAt = bossC.children.findIndex((ch) => ch instanceof AnimatedSprite && ch.position.x === SUNGLOW_RECT.x && ch.position.y === SUNGLOW_RECT.y);
       bossC.addChildAt(slab, glowAt >= 0 ? glowAt : bossC.children.length); // under the disk's glow, like the static door part
-      let flare: Sprite | null = null;
-      if (hasArt(FLARE_NAME)) { // the orb reacts: its big flare on top of the pulse, flaring and fading with the sequence
+      const seal = new Graphics() // the eye lit, with a faint 2-px halo round it
+        .rect(-2, -2, SEAL_EYE.w + 4, SEAL_EYE.h + 4).fill({ color: SEAL_HALO, alpha: 0.45 })
+        .rect(0, 0, SEAL_EYE.w, SEAL_EYE.h).fill({ color: SEAL_LIT });
+      seal.alpha = 0;
+      bossC.addChildAt(seal, bossC.getChildIndex(slab) + 1); // on the slab, under everything in front of the wall
+      let flare: Sprite | null = null, flash: Sprite | null = null;
+      if (hasArt(FLARE_NAME)) { // the orb wakes: its big flare on top of the pulse, sputtering on, then a second layer at the peaks
         flare = sprite(FLARE_NAME);
         flare.position.set(FLARE_RECT.x, FLARE_RECT.y);
         flare.alpha = 0;
         bossC.addChild(flare);
+        flash = sprite(FLARE_NAME);
+        flash.position.set(FLARE_RECT.x, FLARE_RECT.y);
+        flash.alpha = 0;
+        bossC.addChild(flash);
       }
       const dust = new Container();
       bossC.addChild(dust);
-      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, flare, crumble, dust, motes: [], lastSpawn: 0 });
+      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, flare, flash, seal, burst: false, puff: false, crumble, dust, motes: [], lastSpawn: 0 });
     }
     const alc = new Container();
     alc.position.set(a.x, a.y);

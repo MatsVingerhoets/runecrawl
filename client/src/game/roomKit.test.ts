@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_ART, crumbleMs, crumblePlan, pieceAt, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { BOSS_ART, crumbleMs, crumblePlan, pieceAt, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -498,22 +498,40 @@ describe('boss exit door (boss-exit-door): the hidden gate under the sun disk', 
   });
 });
 
-describe('boss exit door reveal sequence (boss-exit-door)', () => {
-  const { activateMs, moveMs } = EXIT_DOOR_TIMING;
-  it('sealed during the activation cue while the orb flares, then the slab moves through every frame to open', () => {
-    expect(exitDoorAt(0)).toMatchObject({ frame: 0, open: false });
-    expect(exitDoorAt(activateMs * 0.9).frame).toBe(0);
-    expect(exitDoorAt(activateMs * 0.9).flare).toBeGreaterThan(0.9);
-    const frames = Array.from({ length: 100 }, (_, i) => exitDoorAt(activateMs + (i / 99) * moveMs).frame);
+describe('boss exit door reveal sequence (boss-exit-door-02, owner brief 2026-09-30)', () => {
+  const T = EXIT_DOOR_TIMING, AT = EXIT_DOOR_AT;
+  it('runs collapse → pause → orb → jolt → move → settle → open, with the brief\'s durations', () => {
+    expect([T.pauseMs >= 300 && T.pauseMs <= 500, T.orbMs >= 300 && T.orbMs <= 500, T.joltMs >= 150 && T.joltMs <= 250, T.moveMs >= 1200 && T.moveMs <= 1800, T.settleMs >= 200 && T.settleMs <= 300]).toEqual([true, true, true, true, true]);
+    const seen = Array.from({ length: 480 }, (_, i) => exitDoorAt(i * 10).phase).filter((p, i, a) => p !== a[i - 1]);
+    expect(seen).toEqual(['collapse', 'pause', 'orb', 'jolt', 'move', 'settle', 'open']);
+    expect(EXIT_DOOR_MS).toBe(4300);
+  });
+  it('stays sealed and still until the move; the orb is dark until it wakes, flickers, then flares', () => {
+    for (let t = 0; t < AT.move; t += 10) expect(exitDoorAt(t).frame).toBe(0);
+    for (let t = 0; t < AT.orb; t += 10) expect(exitDoorAt(t)).toMatchObject({ flare: 0, offset: { x: 0, y: 0 } });
+    const orb = Array.from({ length: 45 }, (_, i) => exitDoorAt(AT.orb + i * 10).flare);
+    expect(orb.some((f, i) => i > 0 && f < orb[i - 1]! - 0.3)).toBe(true); // a flicker: it dips while waking
+    expect(exitDoorAt(AT.jolt + 10).flare).toBe(1);
+    expect(exitDoorAt(AT.jolt + 10).flash).toBeGreaterThan(0.5);
+  });
+  it('jolts 2 px when the mechanism starts, rumbles ±1 px while moving, thuds 1 px down as it settles', () => {
+    const jolt = Array.from({ length: 20 }, (_, i) => exitDoorAt(AT.jolt + i * 10).offset.x);
+    expect(Math.max(...jolt.map(Math.abs))).toBe(2);
+    for (let t = AT.move; t < AT.settle; t += 10) expect(Math.abs(exitDoorAt(t).offset.x)).toBeLessThanOrEqual(1);
+    expect(exitDoorAt(AT.settle + 10).offset).toEqual({ x: 0, y: 1 });
+    expect(exitDoorAt(EXIT_DOOR_MS).offset).toEqual({ x: 0, y: 0 });
+  });
+  it('the slab rises through every 1-px frame, heavy: slow start, steady middle, easing into place', () => {
+    const frames = Array.from({ length: 400 }, (_, i) => exitDoorAt(AT.move + (i / 399) * T.moveMs).frame);
     expect(new Set(frames)).toEqual(new Set(EXIT_DOOR_FRAMES.map((_, i) => i))); // no frame skipped
     expect(frames.every((f, i) => i === 0 || f >= frames[i - 1]!)).toBe(true); // never moves back
-    expect(exitDoorAt(EXIT_DOOR_MS - 1)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, open: false });
-    expect(exitDoorAt(EXIT_DOOR_MS)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, flare: 0, shake: 0, dust: false, open: true });
-  });
-  it('is slow and dramatic: ≈ 4.7 s in total, the slab alone ≈ 2.4 s, waiting 2 s before it moves (owner, 2026-09-30)', () => {
-    expect(EXIT_DOOR_MS).toBe(4700);
-    expect(activateMs).toBe(2000);
-    expect(moveMs).toBe(2400);
+    const speed = (m: number) => (slabLift(m + 0.01) - slabLift(m)) / 0.01;
+    expect(speed(0.02)).toBeLessThan(speed(0.5) * 0.3); // gathers speed
+    expect(speed(0.4)).toBeCloseTo(speed(0.7), 5); // steady middle
+    expect(speed(0.97)).toBeLessThan(speed(0.5) * 0.3); // eases into the open position
+    expect(slabLift(1)).toBe(1);
+    expect(exitDoorAt(EXIT_DOOR_MS)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, flare: 0, flash: 0, dust: false, open: true });
+    expect(EXIT_DOOR_FRAMES).toHaveLength(EXIT_DOOR_LIFT + 1);
   });
   it('while opening, the static door part is left out (the renderer plays the frames)', () => {
     expect(bossRoomParts('floor_base_01', BOSS_SIZE, 'opening').some((p) => p.name.startsWith('boss_door_01'))).toBe(false);
@@ -539,6 +557,6 @@ describe('the Warden crumbling (boss-teleport 5, owner)', () => {
   it('never rises, is deterministic, and is over well before the door is open', () => {
     for (const p of plan) for (let t = 0; t < 2000; t += 50) expect(pieceAt(p, t + 50).y).toBeGreaterThanOrEqual(pieceAt(p, t).y);
     expect(crumblePlan(art, 'toa')).toEqual(plan);
-    expect(crumbleMs(plan)).toBeLessThan(EXIT_DOOR_TIMING.activateMs - 500); // the rubble has settled before the door moves
+    expect(crumbleMs(plan)).toBeLessThanOrEqual(EXIT_DOOR_TIMING.collapseMs); // the rubble has settled before the pause
   });
 });

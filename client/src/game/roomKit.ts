@@ -219,24 +219,77 @@ export function tileRun(start: number, length: number, period: number, phase = 0
 /** The hidden exit door (boss-exit-door): under the sun disk, over the back wall at authored (66, 13) of boss_wall_top_01. */
 export const BOSS_DOOR = { x: WALL + 2 * 66, y: 2 * 13, w: 72, h: 22 } as const;
 export type ExitDoorState = 'sealed' | 'opening' | 'open';
-/** The slab's frames, sealed → open (scripts/boss-kit.mjs `exitDoor(wall, lift)`, lift 0 … 8). */
-export const EXIT_DOOR_FRAMES = ['boss_door_01_sealed', ...Array.from({ length: 7 }, (_, i) => `boss_door_01_f${i + 1}`), 'boss_door_01_open'];
-/** The reveal sequence (ticket boss-exit-door): the orb reacts, then the heavy slab grinds up, then it settles. */
-export const EXIT_DOOR_TIMING = { activateMs: 2000, moveMs: 2400, settleMs: 300 } as const; // owner 2026-09-30: slower, "drag out the drama" (was 450 / 1500 / 150); then "make the door wait a bit longer": the cue lasts 2 s so the Warden has crumbled (≈ 1.15 s) and the room holds still before the slab moves (was 800)
-export const EXIT_DOOR_MS = EXIT_DOOR_TIMING.activateMs + EXIT_DOOR_TIMING.moveMs + EXIT_DOOR_TIMING.settleMs;
+/** The slab's frames, sealed → open, 1 screen px apart (scripts/boss-kit.mjs `exitDoor(wall, lift)`, lift 0 … 16 px). */
+export const EXIT_DOOR_LIFT = 16;
+export const EXIT_DOOR_FRAMES = ['boss_door_01_sealed', ...Array.from({ length: EXIT_DOOR_LIFT - 1 }, (_, i) => `boss_door_01_s${String(i + 1).padStart(2, '0')}`), 'boss_door_01_open'];
+/**
+ * The reveal sequence (boss-exit-door-02, owner brief 2026-09-30: "defeating the boss activated an ancient hidden
+ * mechanism"): the boss collapses → a held breath → the orb wakes (flickers, flares) → the mechanism jolts → the heavy
+ * slab grinds up (slow start, steady middle, easing into place) → it settles with a thud. ms, in order.
+ */
+export const EXIT_DOOR_TIMING = { collapseMs: 1200, pauseMs: 400, orbMs: 450, joltMs: 200, moveMs: 1800, settleMs: 250 } as const;
+const PHASES = ['collapse', 'pause', 'orb', 'jolt', 'move', 'settle'] as const;
+export type ExitDoorPhase = (typeof PHASES)[number] | 'open';
+/** When each phase starts, ms from the boss's defeat. */
+export const EXIT_DOOR_AT = (() => {
+  let t = 0;
+  const at = {} as Record<(typeof PHASES)[number], number>;
+  for (const p of PHASES) { at[p] = t; t += EXIT_DOOR_TIMING[`${p}Ms`]; }
+  return at;
+})();
+export const EXIT_DOOR_MS = EXIT_DOOR_AT.settle + EXIT_DOOR_TIMING.settleMs; // 4300
 
-/** Where the reveal is `t` ms after it started: which slab frame, how bright the orb flares (0–1), how hard the wall
- * shakes (0–1), whether dust is falling, and whether the door is fully open (passable). */
-export function exitDoorAt(t: number): { frame: number; flare: number; shake: number; dust: boolean; open: boolean } {
-  const { activateMs, moveMs } = EXIT_DOOR_TIMING;
-  const last = EXIT_DOOR_FRAMES.length - 1;
-  if (t < 0) return { frame: 0, flare: 0, shake: 0, dust: false, open: false };
-  const m = Math.min(1, Math.max(0, (t - activateMs) / moveMs)); // 0 … 1 through the move
-  const heavy = m * m * (3 - 2 * m); // slow to start, slow to stop: a heavy stone
-  const frame = Math.round(heavy * last);
-  const flare = t < activateMs ? Math.sin((Math.PI / 2) * (t / activateMs)) : m < 0.25 ? 1 : Math.max(0, 1 - (m - 0.25) / 0.75); // flares up during the cue, holds while the slab starts to move, fades as it rises
-  const shake = t < activateMs * 0.6 ? 0 : m < 1 ? 1 - 0.6 * m : 0; // the rumble starts late in the cue, eases off as the slab slows
-  return { frame, flare, shake, dust: t >= activateMs && m < 0.9, open: t >= EXIT_DOOR_MS };
+/** How far the slab has risen (0 … 1) `m` (0 … 1) through the move: a trapezoid speed profile — it gathers speed over
+ * the first 30 %, moves steadily, and eases into the open position over the last 20 %. Never constant from the start. */
+export function slabLift(m: number): number {
+  const A = 0.3, D = 0.2, v = 1 / (1 - A / 2 - D / 2);
+  if (m <= 0) return 0;
+  if (m >= 1) return 1;
+  if (m < A) return (v * m * m) / (2 * A);
+  if (m < 1 - D) return v * (A / 2 + (m - A));
+  const r = 1 - m;
+  return 1 - (v * r * r) / (2 * D);
+}
+
+const ORB_FLICKER: readonly [number, number][] = [[0.12, 0.45], [0.22, 0.1], [0.36, 0.8], [0.46, 0.25], [1, 1]]; // (until u, level): it sputters awake
+
+export interface ExitDoorFrame {
+  phase: ExitDoorPhase;
+  /** index into EXIT_DOOR_FRAMES = the slab's lift in screen px */
+  frame: number;
+  /** the orb's flare overlay (0–1) and a second flare layer on top of it (0–1) for the flicker's peaks */
+  flare: number; flash: number;
+  /** the seal's red eye on the slab lighting up in answer to the orb (0–1) */
+  seal: number;
+  /** the room's offset this instant, whole screen px (jolt ±2, rumble ±1, a 1-px settle thud) */
+  offset: { x: number; y: number };
+  /** grit sifting from the lintel + chips dropping off the slab while it moves */
+  dust: boolean;
+  open: boolean;
+}
+
+/** Where the reveal is `t` ms after the boss was beaten. Pure and deterministic (the renderer only spawns particles). */
+export function exitDoorAt(t: number): ExitDoorFrame {
+  const T = EXIT_DOOR_TIMING, AT = EXIT_DOOR_AT;
+  const phase: ExitDoorPhase = t >= EXIT_DOOR_MS ? 'open' : [...PHASES].reverse().find((p) => t >= AT[p]) ?? 'collapse';
+  const m = Math.min(1, Math.max(0, (t - AT.move) / T.moveMs));
+  const frame = t < AT.move ? 0 : Math.round(slabLift(m) * EXIT_DOOR_LIFT);
+  let flare = 0, flash = 0;
+  if (phase === 'orb') {
+    const u = (t - AT.orb) / T.orbMs;
+    const level = ORB_FLICKER.find(([until]) => u < until)?.[1] ?? 1;
+    flare = level;
+    flash = level >= 0.8 ? (u > 0.46 ? 0.35 + 0.35 * ((u - 0.46) / 0.54) : 0.3) : 0;
+  } else if (phase === 'jolt') { flare = 1; flash = 0.7; }
+  else if (phase === 'move') { flare = m < 0.2 ? 1 : 1 - 0.6 * ((m - 0.2) / 0.8); flash = Math.max(0, 0.7 * (1 - m / 0.25)); } // the power holds while it starts, then steadies
+  else if (phase === 'settle') flare = 0.4 * (1 - (t - AT.settle) / T.settleMs);
+  const seal = phase === 'jolt' || phase === 'move' ? 1 : phase === 'orb' ? Math.max(0, ((t - AT.orb) / T.orbMs - 0.5) * 2) : 0;
+  let x = 0, y = 0;
+  const step = (ms: number) => Math.floor(t / ms);
+  if (phase === 'jolt') x = [2, -2, 1, -1, 1][Math.min(4, Math.floor((t - AT.jolt) / 40))]!;
+  else if (phase === 'move' && m < 0.95) { const h = hash(`rumble:${step(60)}`) % 100; if (h < 40 * (1 - 0.6 * m)) x = h % 2 ? 1 : -1; }
+  else if (phase === 'settle' && t - AT.settle < 70) y = 1; // it drops into its housing
+  return { phase, frame, flare, flash, seal, offset: { x, y }, dust: phase === 'move' && m < 0.9, open: phase === 'open' };
 }
 
 export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: ExitDoorState = 'sealed'): Part[] {
