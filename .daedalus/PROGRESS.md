@@ -16,7 +16,7 @@
 
 **Owner team reset (2026-09-30, owner ask):** team state → `initialState` (at the Entrance `sewers-0-0`, inventory empty, boss not beaten), its chest opening removed; old state in `/tmp/owner-state-before-reset-2.json` (was at `sewers-boss`, 35 visited, shield ×1; lost on restart).
 
-**Board tweaks (2026-09-30, owner):** the boss silhouette before arrival is 10 % lighter (tint `0x1a1a1a`, was black); no orange square around the current room (only blocked moves keep a frame; the token's ring marks you); team name plates sit just above the hero in a new 8-px font (`FONT.small`, `SMALL_FONT_SIZE` in `art.ts`) instead of at the top of the room. Awaiting the owner's look.
+**Board tweaks (2026-09-30, owner):** the boss silhouette before arrival is lighter (tint `0x404040` = 25 % grey; was black, then `0x1a1a1a`, then 15 % more on the owner's ask); no orange square around the current room (only blocked moves keep a frame; the token's ring marks you); team name plates sit just above the hero in a new 8-px font (`FONT.small`, `SMALL_FONT_SIZE` in `art.ts`) instead of at the top of the room. Awaiting the owner's look.
 
 ## Done recently
 - `board-32px-foundation` done (2026-09-27): 32px renderer, themed plates, alcoves, Tiny5 fonts, fog states, gravestones. `board-tileset-32px` pipeline done the same day.

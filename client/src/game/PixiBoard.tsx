@@ -681,7 +681,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         b.position.set(BOSS_CONTACT.x, BOSS_CONTACT.y);
         b.animationSpeed = bossArt.idleFps / 60;
         b.gotoAndPlay(Math.floor((now / 1000) * bossArt.idleFps) % idle.length); // on the clock, so redraws never restart the breath
-        if (!bossRoom_) b.tint = 0x1a1a1a; // the silhouette: 10 % lighter than pure black (owner, 2026-09-30)
+        if (!bossRoom_) b.tint = 0x404040; // the silhouette: 25 % grey — 10 % lighter than black, then 15 % more (owner, 2026-09-30)
         bossC.addChild(b);
       } else {
         const t = opening ? (doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!) : Infinity;
