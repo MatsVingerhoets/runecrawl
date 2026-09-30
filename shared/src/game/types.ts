@@ -65,9 +65,21 @@ export interface Labyrinth {
   entry: RoomId;
   boss: RoomId;
   theme?: LabyrinthTheme;
-  /** Grid labyrinths: cells fill x∈[0,cols), y∈[0,rows); the boss room sits outside (x = cols). */
-  grid?: { cols: number; rows: number };
+  /** Grid labyrinths: cells fill x∈[0,cols), y∈[0,rows) — or only the '#' positions of `mask` when the labyrinth has a
+   * shape (board-layouts-01: L, U…); the boss room sits outside the grid (x = cols). */
+  grid?: LabyrinthGrid;
 }
+
+export interface LabyrinthGrid {
+  cols: number;
+  rows: number;
+  /** One string per row, one char per column: '#' = a room position, '.' = no room (outside the shape). */
+  mask?: string[];
+}
+
+/** Whether (x, y) is a room position of the grid: inside the bounds and, with a mask, on a '#'. */
+export const inShape = (grid: LabyrinthGrid, x: number, y: number): boolean =>
+  x >= 0 && y >= 0 && x < grid.cols && y < grid.rows && (!grid.mask || grid.mask[y]?.[x] === '#');
 
 export interface Board {
   id: string;

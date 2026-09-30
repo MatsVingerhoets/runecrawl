@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
-import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
+import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
 import { BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
@@ -189,6 +189,8 @@ interface LabLayout {
   theme: LabyrinthTheme;
   cols: number;
   rows: number;
+  /** Whether (x, y) belongs to the labyrinth's shape (board-layouts-01: L, U…; default the whole rectangle). */
+  inShape: (x: number, y: number) => boolean;
   ox: number;
   oy: number;
   plate: Rect;
@@ -206,7 +208,8 @@ function layouts(view: TeamView, shown = LABYRINTHS_SHOWN): LabLayout[] {
     const gridH = rows * PITCH - GAP;
     const plate = { x: ox - PAD, y: oy - PAD - TITLE_H, w: gridW + CORRIDOR + ALCOVE_W + 2 * PAD, h: gridH + 2 * PAD + TITLE_H };
     const alcove = { x: ox + gridW + CORRIDOR, y: oy + Math.round((gridH - BOSS_SIZE) / 2), w: BOSS_SIZE, h: BOSS_SIZE }; // the boss room, centred on the grid
-    list.push({ id: lab.id, name: lab.name, theme: lab.theme ?? DEFAULT_THEME, cols, rows, ox, oy, plate, alcove });
+    const grid = lab.grid ?? { cols, rows };
+    list.push({ id: lab.id, name: lab.name, theme: lab.theme ?? DEFAULT_THEME, cols, rows, inShape: (x, y) => inShape(grid, x, y), ox, oy, plate, alcove });
     ox = plate.x + plate.w + PLATE_GAP + PAD;
   }
   return list;
@@ -371,7 +374,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
 
     // --- the maze: per-cell room data + corridors from the edges the client knows (mazeLayout, tested)
     const labRooms = view.rooms.filter((r) => r.labyrinth === lab.id && r.kind !== 'boss').map((r) => { const kind = enemyFor(r.task?.title); return kind ? { ...r, enemy: enemySprite(kind) } : r; });
-    const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)));
+    const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)), lab.inShape);
 
     // --- fog of war (v2): visibility per cell relative to the current room; hidden cells are not drawn at all and get
     // the mist, adjacent cells are drawn under the veil, revealed cells under the darker veil, visible / discovered plain

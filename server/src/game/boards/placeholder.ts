@@ -2,7 +2,7 @@ import { simpleTask as t, type DropTask } from '@runecrawl/shared';
 import { gridBoard } from './grid.js';
 
 /**
- * Placeholder board: three 7×7 grid labyrinths, raid-gated in the order ToA → CoX → ToB (themes toa/cox/tob). Real content is brainstormed later.
+ * Placeholder board: three grid labyrinths — a 7×7 square, an L and a U (owner, 2026-09-30; board-layouts-01), raid-gated in the order ToA → CoX → ToB (themes toa/cox/tob). Real content is brainstormed later.
  * Item names are exact in-game names from https://oldschool.runescape.wiki/ (what Dink reports).
  */
 const anyOf = (title: string, items: string[], count = 1): DropTask => ({ title, options: [[{ items, count }]] });
@@ -10,6 +10,11 @@ const anyOf = (title: string, items: string[], count = 1): DropTask => ({ title,
 const coxUniques = ['Dexterous prayer scroll', 'Arcane prayer scroll', 'Twisted buckler', 'Dragon hunter crossbow', "Dinh's bulwark", 'Ancestral hat', 'Ancestral robe top', 'Ancestral robe bottom', 'Dragon claws', 'Elder maul', 'Kodai insignia', 'Twisted bow'];
 const tobUniques = ['Avernic defender hilt', 'Ghrazi rapier', 'Sanguinesti staff (uncharged)', 'Justiciar faceguard', 'Justiciar chestguard', 'Justiciar legguards', 'Scythe of vitur (uncharged)'];
 const toaUniques = ["Osmumten's fang", 'Lightbearer', "Elidinis' ward", 'Masori mask', 'Masori body', 'Masori chaps', "Tumeken's shadow (uncharged)"];
+
+/** Labyrinth 2: an L (48 rooms) — the start top-left, the far end out on the bottom-right leg. */
+const L_SHAPE = ['####....', '####....', '####....', '####....', '########', '########', '########', '########'];
+/** Labyrinth 3: a U (48 rooms) — the start at the top of the left arm, the far end up the right arm. */
+const U_SHAPE = ['###..###', '###..###', '###..###', '###..###', '########', '########', '########'];
 
 export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon', [
   {
@@ -39,8 +44,9 @@ export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon
     id: 'catacombs',
     name: 'The Mossy Chambers',
     theme: 'cox',
-    cols: 7,
-    rows: 7,
+    cols: 8,
+    rows: 8,
+    mask: L_SHAPE,
     seed: 2202,
     loops: 6,
     tasks: [
@@ -63,8 +69,9 @@ export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon
     id: 'volcano',
     name: 'The Blood Crypts',
     theme: 'tob',
-    cols: 7,
+    cols: 8,
     rows: 7,
+    mask: U_SHAPE,
     seed: 3303,
     loops: 5,
     tasks: [

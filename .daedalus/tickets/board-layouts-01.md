@@ -1,6 +1,6 @@
 ---
 title: Board layouts 1: square, L and U labyrinth shapes
-status: todo
+status: done
 created: 2026-09-30
 updated: 2026-09-30
 ---
@@ -21,6 +21,8 @@ S ■ ■ ■ · · · ·      S ■ ■ · · ■ ■ ■
 
 Acceptance criteria:
 - [x] Owner approves the three shapes (start, boss spot)
-- [ ] `GridSpec` takes a cell mask; the maze, loops, doors and teleport placement stay inside it, deterministic per seed (tests over many seeds)
-- [ ] Renderer draws only the cells in the mask, the boss room at its spot in the shape; plate / camera fit any shape
-- [ ] Verified on the live board with screenshots
+- [x] `GridSpec` takes a cell mask; the maze, loops, doors and teleport placement stay inside it, deterministic per seed (tests over many seeds)
+- [x] Renderer draws only the cells in the mask, the boss room at its spot in the shape; plate / camera fit any shape
+- [x] Verified on the live board with screenshots
+
+Done 2026-09-30: `LabyrinthGrid.mask` + `inShape()` (shared), validator checks cells lie on the shape; `GridSpec.mask` in `grid.ts` (maze, loops, doors inside the shape; throws when the start / boss exit is outside it or the shape falls apart; no mask = unchanged rectangle); placeholder labyrinth 2 = L, 3 = U (labyrinth 1 unchanged). Client: `mazeLayout(..., inShape)` makes no cells outside the shape, `fogField` keeps those positions clear. Dev: with "reveal board" on, the live board shows all three labyrinths. Capture `/art/board-layouts-01.png`. Tests `grid.test.ts` + fog shaped test.

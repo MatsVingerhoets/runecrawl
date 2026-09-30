@@ -1,5 +1,5 @@
 import { exits, otherEnd } from './engine.js';
-import type { Board, RoomId } from './types.js';
+import { inShape, type Board, type RoomId } from './types.js';
 
 export interface ValidationResult {
   ok: boolean;
@@ -37,7 +37,10 @@ export function validateBoard(board: Board): ValidationResult {
       const cells = rooms.filter((r) => r.labyrinth === lab.id && r.id !== lab.boss);
       for (const c of cells) {
         if (c.x < 0 || c.y < 0 || c.x >= lab.grid.cols || c.y >= lab.grid.rows) problems.push(`cell ${c.id} lies outside the ${lab.grid.cols}×${lab.grid.rows} grid`);
+        else if (!inShape(lab.grid, c.x, c.y)) problems.push(`cell ${c.id} lies outside the labyrinth's shape`);
       }
+      const m = lab.grid.mask;
+      if (m && (m.length !== lab.grid.rows || m.some((row) => row.length !== lab.grid!.cols || /[^#.]/.test(row)))) problems.push(`labyrinth ${lab.id} mask is not ${lab.grid.cols}×${lab.grid.rows} of '#' / '.'`);
       const seen = new Set(cells.map((c) => `${c.x},${c.y}`));
       if (seen.size !== cells.length) problems.push(`labyrinth ${lab.id} has two cells on one grid position`);
     }

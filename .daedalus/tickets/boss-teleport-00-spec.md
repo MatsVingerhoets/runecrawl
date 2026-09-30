@@ -18,5 +18,5 @@ Owner answers, 2026-09-30:
 
 Acceptance criteria:
 - [ ] `art/BOSS-ROOM.md` written: rules, size/position, fog behaviour, what the server may send
-- [ ] Every open choice answered by the owner and recorded in DECISIONS.md
+- [x] Every open choice answered by the owner and recorded in DECISIONS.md
 - [ ] Tickets 1–5 amended to the agreed rules

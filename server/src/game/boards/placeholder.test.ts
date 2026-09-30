@@ -8,11 +8,11 @@ describe('placeholder board', () => {
     expect(validateBoard(placeholderBoard)).toEqual({ ok: true, problems: [] });
   });
 
-  it('is three 7×7 grids with chests, locked shortcuts and raid bosses', () => {
+  it('is a square, an L and a U with chests, locked shortcuts and raid bosses', () => {
     expect(placeholderBoard.labyrinths.map((l) => l.grid)).toEqual([
       { cols: 7, rows: 7 },
-      { cols: 7, rows: 7 },
-      { cols: 7, rows: 7 },
+      { cols: 8, rows: 8, mask: ['####....', '####....', '####....', '####....', '########', '########', '########', '########'] },
+      { cols: 8, rows: 7, mask: ['###..###', '###..###', '###..###', '###..###', '########', '########', '########'] },
     ]);
     const rooms = Object.values(placeholderBoard.rooms);
     expect(rooms.filter((r) => r.kind === 'chest').length).toBe(9);
@@ -24,7 +24,7 @@ describe('placeholder board', () => {
       expect(chestCell(placeholderBoard, key, lab.id)).toBeTruthy();
     }
     expect(placeholderBoard.labyrinths.map((l) => l.theme)).toEqual(['toa', 'cox', 'tob']);
-    expect(rooms.length).toBe(3 * 50);
+    expect(rooms.length).toBe(49 + 48 + 48 + 3); // the cells + one boss room each
   });
 
   it('starts at the entrance next to the first, easiest task', () => {

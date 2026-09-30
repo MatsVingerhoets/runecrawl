@@ -1,7 +1,7 @@
-import type { Board, DropTask, Edge, ItemType, Labyrinth, LabyrinthTheme, Room } from '@runecrawl/shared';
+import { inShape, type Board, type DropTask, type Edge, type ItemType, type Labyrinth, type LabyrinthGrid, type LabyrinthTheme, type Room } from '@runecrawl/shared';
 
 /**
- * Generates one N×N grid labyrinth: a perfect maze (recursive backtracker) plus a few loops,
+ * Generates one grid labyrinth (a rectangle, or any shape given by `mask`): a perfect maze (recursive backtracker) plus a few loops,
  * chests on the deepest dead ends, locked shortcut doors on the walls that save the most steps,
  * and a boss room hanging off the right edge. Deterministic per seed so boards are reproducible.
  */
@@ -11,6 +11,9 @@ export interface GridSpec {
   theme?: LabyrinthTheme;
   cols: number;
   rows: number;
+  /** The labyrinth's shape (board-layouts-01): one string per row, '#' = a room, '.' = none. Default: the full rectangle.
+   * Must include the start (0, 0) and the boss exit cell, and be connected. */
+  mask?: string[];
   seed: number;
   /** Assigned to cells in BFS order from the start (easy → deep), cycling if short. */
   tasks: DropTask[];
@@ -46,6 +49,7 @@ export const cellId = (lab: string, x: number, y: number): string => `${lab}-${y
 
 export function gridLabyrinth(spec: GridSpec): GridResult {
   const { cols, rows, id } = spec;
+  const grid: LabyrinthGrid = { cols, rows, ...(spec.mask ? { mask: spec.mask } : {}) };
   const rnd = mulberry32(spec.seed);
   const key = (x: number, y: number) => `${x},${y}`;
   const open = new Set<string>(); // "x1,y1|x2,y2" with the lexically smaller first
@@ -65,7 +69,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
       [x - 1, y],
       [x, y + 1],
       [x, y - 1],
-    ].filter(([nx, ny]) => nx! >= 0 && ny! >= 0 && nx! < cols && ny! < rows) as [number, number][];
+    ].filter(([nx, ny]) => inShape(grid, nx!, ny!)) as [number, number][];
 
   // perfect maze
   const visited = new Set<string>([key(0, 0)]);
@@ -88,6 +92,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
   while (added < spec.loops && guard++ < 1000) {
     const x = Math.floor(rnd() * cols);
     const y = Math.floor(rnd() * rows);
+    if (!inShape(grid, x, y)) continue;
     const cand = neighbours(x, y).filter(([nx, ny]) => !linked(x, y, nx, ny));
     if (!cand.length) continue;
     const [nx, ny] = cand[Math.floor(rnd() * cand.length)]!;
@@ -112,6 +117,9 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
   // boss exit + chests on the deepest dead ends (never the exit cell or start)
   const exitRow = spec.exitRow ?? Math.floor(rows / 2);
   const exitCell = key(cols - 1, exitRow);
+  if (!inShape(grid, 0, 0) || !inShape(grid, cols - 1, exitRow)) throw new Error(`labyrinth ${id}: the start (0, 0) and the boss exit (${cols - 1}, ${exitRow}) must lie in its shape`);
+  const shapeSize = Array.from({ length: rows }, (_, y) => Array.from({ length: cols }, (_, x) => inShape(grid, x, y))).flat().filter(Boolean).length;
+  if (order.length !== shapeSize) throw new Error(`labyrinth ${id}: its shape is not connected (${order.length} of ${shapeSize} cells reachable)`);
   const deadEnds = order.filter(([x, y]) => degree(x, y) === 1 && key(x, y) !== key(0, 0) && key(x, y) !== exitCell).sort((a, b) => dist.get(key(...b))! - dist.get(key(...a))!);
   const chestCells = new Map<string, ItemType[]>();
   spec.chests.forEach((contents, i) => {
@@ -125,6 +133,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
     let best: { a: [number, number]; b: [number, number]; gain: number } | null = null;
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
+        if (!inShape(grid, x, y)) continue;
         for (const [nx, ny] of neighbours(x, y)) {
           if (linked(x, y, nx, ny) || doors.some((d) => (d.a[0] === x && d.a[1] === y && d.b[0] === nx && d.b[1] === ny) || (d.b[0] === x && d.b[1] === y && d.a[0] === nx && d.a[1] === ny))) continue;
           const gain = Math.abs(dist.get(key(x, y))! - dist.get(key(nx, ny))!);
@@ -162,7 +171,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
   for (const d of doors) edges.push({ from: cellId(id, ...d.a), to: cellId(id, ...d.b), door: { key: d.key } });
   edges.push({ from: cellId(id, cols - 1, exitRow), to: bossId });
 
-  return { labyrinth: { id, name: spec.name, ...(spec.theme ? { theme: spec.theme } : {}), entry: cellId(id, 0, 0), boss: bossId, grid: { cols, rows } }, rooms, edges };
+  return { labyrinth: { id, name: spec.name, ...(spec.theme ? { theme: spec.theme } : {}), entry: cellId(id, 0, 0), boss: bossId, grid }, rooms, edges };
 }
 
 /** Chains grid labyrinths into a board: boss(i) → entry(i+1). */

@@ -155,9 +155,10 @@ export function fogField(cells: readonly FogCell[], cols: number, rows: number):
     for (let i = 0; i < w; i++) {
       const px = x0 + (i + 0.5) * texel;
       const cx = Math.floor((px + GAP / 2) / PITCH), cy = Math.floor((py + GAP / 2) / PITCH);
-      const inGrid = cx >= 0 && cy >= 0 && cx < cols && cy < rows;
-      if (!inGrid) continue; // off the grid: clear, so the mass has a cloud edge along the frame too (its covers reach half a gap past the grid)
-      const v = vis.get(`${cx},${cy}`) ?? 'hidden';
+      const v = vis.get(`${cx},${cy}`);
+      // off the grid or outside the labyrinth's shape (no cell there): clear, so the mass has a cloud edge along the frame
+      // and around a shape's empty corners too (its covers reach half a gap past the cells)
+      if (v === undefined || cx < 0 || cy < 0 || cx >= cols || cy >= rows) continue;
       if (v === 'hidden') mask[j * w + i] = 1;
       else {
         const lx = px - cx * PITCH, ly = py - cy * PITCH; // inside the cell's cover: is this on the room (+ clearance)?

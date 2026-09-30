@@ -117,7 +117,7 @@ describe.skipIf(!handle)('admin API', () => {
     expect((await asBoss('POST', `/api/admin/teams/${t.json().id}/members`, { userId: userIds.boss })).statusCode).toBe(200);
     const res = await asBoss('GET', '/api/game?reveal=1');
     expect(res.json().revealAll).toBe(true);
-    expect(res.json().view.rooms.length).toBe(150);
+    expect(res.json().view.rooms.length).toBe(148);
     expect(JSON.stringify(res.json())).not.toContain('contents');
   });
 

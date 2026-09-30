@@ -77,6 +77,8 @@ const brighter = (a: FogState, b: FogState): FogState => (FOG_DIM[a] >= FOG_DIM[
  * @param edges      the edges the client knows (either direction)
  * @param visited    room id → whether the team has visited it (a known-but-unvisited room is 'known')
  * @param available  atlas frame names that exist (floors and overlays are only picked from these)
+ * @param inShape    whether a grid position is part of the labyrinth's shape (board-layouts-01); positions outside it
+ *                   get no cell at all — no room, no mist (default: the whole rectangle)
  */
 export function mazeLayout(
   labId: string,
@@ -86,6 +88,7 @@ export function mazeLayout(
   edges: readonly LayoutEdge[],
   visited: (id: string) => boolean,
   available: readonly string[],
+  inShape: (x: number, y: number) => boolean = () => true,
 ): MazeLayout {
   const byPos = new Map<string, LayoutRoom>();
   for (const r of rooms) byPos.set(`${r.x},${r.y}`, r);
@@ -105,6 +108,7 @@ export function mazeLayout(
   const corridors: MazeCorridor[] = [];
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
+      if (!inShape(x, y)) continue;
       const r = byPos.get(`${x},${y}`);
       const state = stateOf(r);
       const key = r?.id ?? `${labId}:${x},${y}`;

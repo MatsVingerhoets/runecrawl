@@ -156,3 +156,19 @@ describe('fog of war: mist noise tables', () => {
     expect(m).toBeLessThan(0.8);
   });
 });
+
+describe('fog of war on a shaped labyrinth (board-layouts-01): no cell and no mist outside the shape', () => {
+  const U = ['###..###', '###..###', '###..###', '###..###', '########', '########', '########'];
+  const inU = (x: number, y: number) => U[y]![x] === '#';
+  const shaped = mazeLayout('tob', 8, 7, [{ id: 'S', x: 0, y: 0, kind: 'start' as const, name: 'Entrance' }], [], () => true, [], inU);
+  const field = fogField(fogCells(shaped, 'S'), 8, 7);
+  const density = (px: number, py: number) => field.data[Math.floor((py - field.y0) / field.texel) * field.w + Math.floor((px - field.x0) / field.texel)]!;
+  it('lays out only the 48 positions of the U', () => {
+    expect(shaped.cells).toHaveLength(48);
+    expect(shaped.cells.some((c) => !inU(c.x, c.y))).toBe(false);
+  });
+  it('the gap between the arms stays clear, the unknown arms are deep in mist', () => {
+    expect(density(3.5 * PITCH, 1 * PITCH + CELL / 2)).toBe(0); // between the arms
+    expect(density(6 * PITCH + CELL / 2, 1 * PITCH + CELL / 2)).toBeGreaterThan(0.5); // the unknown right arm
+  });
+});
