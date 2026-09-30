@@ -24,6 +24,9 @@ describe('placeholder board', () => {
       expect(chestCell(placeholderBoard, key, lab.id)).toBeTruthy();
     }
     expect(placeholderBoard.labyrinths.map((l) => l.theme)).toEqual(['toa', 'cox', 'tob']);
+    // each labyrinth starts in a different corner (owner, 2026-09-30)
+    expect(placeholderBoard.labyrinths.map((l) => [placeholderBoard.rooms[l.entry]!.x, placeholderBoard.rooms[l.entry]!.y])).toEqual([[0, 0], [0, 7], [9, 0]]);
+    expect(placeholderBoard.labyrinths.map((l) => placeholderBoard.rooms[l.entry]!.kind)).toEqual(['start', 'start', 'start']);
     expect(rooms.length).toBe(49 + 48 + 50 + 3); // the cells + one boss room each
   });
 

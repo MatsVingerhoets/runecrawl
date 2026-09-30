@@ -3,6 +3,7 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 - 2026-09-26 — npm cache lives in the gitignored `.npm-cache/` in the repo — `/tmp` is a 256 MB tmpfs and fills up during installs.
 > Format: YYYY-MM-DD — decision — why.
+- 2026-09-30 — **Each labyrinth starts in its own corner (1 top-left, 2 bottom-left, 3 top-right; `GridSpec.start`)** — owner, for variety. Labyrinth 3's start sits near the old right-edge boss exit until boss-teleport-02 replaces that exit with the teleport.
 - 2026-09-30 — **Labyrinth shapes are rectangles after all: 7×7, 6×8, 10×5 (≈ 48 rooms each); the L / U are dropped** — owner saw them on the board and prefers rectangles; grid-mask support stays in the code for later.
 - 2026-09-30 — **No return from the boss room: teleporting in is a commitment, and the prompt warns about it** — owner. (Replaces the proposed return teleport; portal-03 only needs the teleport-room portal.)
 - 2026-09-30 — **Labyrinth shapes for this event: 1 = square (7 × 7), 2 = L (8 × 8, 48 rooms), 3 = U (8 × 7, 48 rooms)** — owner's pick; similar room counts, so no difficulty progression.

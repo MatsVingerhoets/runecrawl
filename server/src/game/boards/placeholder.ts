@@ -2,7 +2,7 @@ import { simpleTask as t, type DropTask } from '@runecrawl/shared';
 import { gridBoard } from './grid.js';
 
 /**
- * Placeholder board: three rectangular grid labyrinths of ≈ 48 rooms — 7×7, 6×8 (tall) and 10×5 (a long gallery)
+ * Placeholder board: three rectangular grid labyrinths of ≈ 48 rooms — 7×7, 6×8 (tall) and 10×5 (a long gallery), each starting in another corner
  * (owner, 2026-09-30: rectangles fit better than the L / U shapes; board-layouts-01), raid-gated in the order ToA → CoX → ToB (themes toa/cox/tob). Real content is brainstormed later.
  * Item names are exact in-game names from https://oldschool.runescape.wiki/ (what Dink reports).
  */
@@ -42,6 +42,7 @@ export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon
     theme: 'cox',
     cols: 6,
     rows: 8,
+    start: { x: 0, y: 7 }, // bottom-left
     seed: 2202,
     loops: 6,
     tasks: [
@@ -66,6 +67,7 @@ export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon
     theme: 'tob',
     cols: 10,
     rows: 5,
+    start: { x: 9, y: 0 }, // top-right (next to the old right-edge boss exit until boss-teleport-02 replaces it with the teleport)
     seed: 3303,
     loops: 5,
     tasks: [
