@@ -5,7 +5,7 @@ created: 2026-09-30
 updated: 2026-09-30
 ---
 
-Blocked by: portal-00-spec. ONE idle portal: ground contact + base ring + swirling centre (+ optional glow), frame-based, on the spec palette; placed on the primary contact point of a real ToA room; revised until the owner approves. Only this concept — no variants. If generated rather than authored: estimate the cost first.
+Blocked by: portal-00-spec. ONE idle portal: ground contact + base ring + swirling centre (+ optional glow), frame-based, on the spec palette; centred in the middle of a real ToA room (owner); revised until the owner approves. Only this concept — no variants. If generated rather than authored: estimate the cost first.
 
 Acceptance criteria:
 - [ ] Frames + manifest entries; frame count, size and loop timing written into `art/PORTAL.md`

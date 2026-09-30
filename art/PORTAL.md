@@ -37,7 +37,11 @@ in `scripts/portal-kit.mjs` once the concept is approved; outlines stay a dark n
 ## Size and timing (proposal, confirmed on the concept)
 
 - Footprint ≈ **48 × 48 screen (24 × 24 authored)**: about the size of the room's primary object (chest / entrance), so
-  it reads without dominating a 160 room; it stands on the primary contact point (`CONTENT_SLOTS`).
+  it reads without dominating a 160 room.
+- **Placement (owner, 2026-09-30): in the middle of the room** — centred on the centre of the floor (cell (80, 84):
+  the floor is x 16–144, y 24–144), not bottom-anchored on the primary contact point like a chest. A portal room shows
+  the portal as its one subject; tokens may stand on / in front of it, the label keeps its band below. In the boss room
+  the return teleport stands in the middle of that room the same way (on the path, between the pillars).
 - Centre loop: **8 frames at 8 fps (1 s)**; ring: 8 frames at 4 fps or a slower independent cycle; glow: ping-pong.
   Loops must be seamless (last frame → first without a jump).
 
@@ -55,3 +59,4 @@ ONE base concept first (idle state), placed and judged, revised, approved — on
 ## Status
 
 - 2026-09-30 — brief recorded; tickets `portal-00…04`.
+- 2026-09-30 — owner: the portal stands in the middle of the room (floor centre).

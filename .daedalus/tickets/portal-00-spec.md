@@ -10,3 +10,5 @@ Owner brief 2026-09-30: one animated teleport portal that fits the game's pixel 
 Acceptance criteria:
 - [x] `art/PORTAL.md` written from the brief
 - [ ] Owner confirms size, palette direction and the layer plan (or adjusts them) before the concept is made
+
+2026-09-30 — owner: the portal stands in the middle of the room (floor centre) — spec + tickets 01/03 updated. Still open: size (≈ 48 × 48), palette direction, layer plan.
