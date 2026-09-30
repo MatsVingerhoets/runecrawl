@@ -478,12 +478,12 @@ describe('portal (portal kit 1): in the middle of the room, clear of the label b
     expect(ring.y).toBeLessThan(FLOOR_RECT.y + FLOOR_RECT.h / 2);
     expect(ring.y).toBeGreaterThanOrEqual(FLOOR_RECT.y + FLOOR_RECT.h / 2 - 12);
   });
-  it('keeps the floating ring inside the floor and above the label band; the whole sprite inside the floor; 16 frames at 8 fps', () => {
+  it('keeps the floating ring inside the floor and above the label band; the whole sprite inside the floor; 32 frames at 16 fps', () => {
     expect(ring.y - PORTAL_RING / 2 - PORTAL_LIFT).toBeGreaterThanOrEqual(FLOOR_RECT.y); // at its highest
     expect(ring.y + PORTAL_RING / 2).toBeLessThanOrEqual(LABEL_BAND.y); // at rest (lowest)
     expect(p.y).toBeGreaterThanOrEqual(FLOOR_RECT.y);
     expect(p.y + p.h).toBeLessThanOrEqual(FLOOR_RECT.y + FLOOR_RECT.h);
-    expect(p.frames).toHaveLength(16);
-    expect(p.fps).toBe(8);
+    expect(p.frames).toHaveLength(32);
+    expect(p.fps).toBe(16);
   });
 });

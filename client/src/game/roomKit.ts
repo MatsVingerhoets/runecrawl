@@ -233,8 +233,8 @@ export const PORTAL_RING = 48;
 /** Where the ring's centre sits inside a frame when the portal is at rest (lowest), screen px. */
 export const PORTAL_REST = { x: 28, y: 34 } as const;
 export const PORTAL_LIFT = 6;
-export const PORTAL_FRAMES = Array.from({ length: 16 }, (_, f) => `portal_01_f${String(f).padStart(2, '0')}`);
-export const PORTAL_FPS = 8;
+export const PORTAL_FRAMES = Array.from({ length: 32 }, (_, f) => `portal_01_f${String(f).padStart(2, '0')}`);
+export const PORTAL_FPS = 16;
 export const PORTAL_CENTRE = { x: CELL / 2, y: FLOOR_RECT.y + FLOOR_RECT.h / 2 - 10 } as const; // (80, 74)
 /** The portal as an animated part centred on (cx, cy) — a cell's PORTAL_CENTRE by default. */
 export function portalPart(cx: number = PORTAL_CENTRE.x, cy: number = PORTAL_CENTRE.y): Part {

@@ -1212,144 +1212,256 @@
       "file": "portal_01_f00.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 0/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 0/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f01",
       "file": "portal_01_f01.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 1/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 1/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f02",
       "file": "portal_01_f02.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 2/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 2/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f03",
       "file": "portal_01_f03.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 3/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 3/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f04",
       "file": "portal_01_f04.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 4/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 4/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f05",
       "file": "portal_01_f05.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 5/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 5/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f06",
       "file": "portal_01_f06.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 6/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 6/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f07",
       "file": "portal_01_f07.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 7/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 7/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f08",
       "file": "portal_01_f08.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 8/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 8/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f09",
       "file": "portal_01_f09.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 9/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 9/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f10",
       "file": "portal_01_f10.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 10/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 10/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f11",
       "file": "portal_01_f11.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 11/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 11/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f12",
       "file": "portal_01_f12.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 12/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 12/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f13",
       "file": "portal_01_f13.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 13/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 13/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f14",
       "file": "portal_01_f14.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 14/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 14/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "portal_01_f15",
       "file": "portal_01_f15.png",
       "w": 56,
       "h": 68,
-      "scale": 2,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 15/15 of a 2-s loop at 8 fps; scripts/portal-kit.mjs."
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 15/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f16",
+      "file": "portal_01_f16.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 16/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f17",
+      "file": "portal_01_f17.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 17/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f18",
+      "file": "portal_01_f18.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 18/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f19",
+      "file": "portal_01_f19.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 19/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f20",
+      "file": "portal_01_f20.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 20/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f21",
+      "file": "portal_01_f21.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 21/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f22",
+      "file": "portal_01_f22.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 22/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f23",
+      "file": "portal_01_f23.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 23/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f24",
+      "file": "portal_01_f24.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 24/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f25",
+      "file": "portal_01_f25.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 25/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f26",
+      "file": "portal_01_f26.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 26/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f27",
+      "file": "portal_01_f27.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 27/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f28",
+      "file": "portal_01_f28.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 28/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f29",
+      "file": "portal_01_f29.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 29/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f30",
+      "file": "portal_01_f30.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 30/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+    },
+    {
+      "name": "portal_01_f31",
+      "file": "portal_01_f31.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 31/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
       "name": "win_chest_closed",
