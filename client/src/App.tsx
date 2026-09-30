@@ -60,7 +60,7 @@ export function App() {
     return (
       <main className="splash">
         <h1>{APP_NAME}</h1>
-        <PixiBoard view={view} teams={teams} myTeamId="me" onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
+        <PixiBoard view={view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : undefined} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
       </main>
     );
   }

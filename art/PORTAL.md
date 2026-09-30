@@ -63,6 +63,23 @@ ToA floor tone); live: `/preview?scene=portal`.
 room recoloured to those themes' tones — stand-ins until those dungeons get their own kits), each at 1× and 2×, plus a
 token and a label next to it. Judge readability, palette fit, animation clarity, neutrality, "same game".
 
+### Result (portal-02, 2026-09-30)
+
+Scene built (`/preview?scene=portal` draws all three labyrinths; the CoX / ToB rooms are the ToA kit under a stand-in
+multiply tint, `KIT_TINT` in `PixiBoard.tsx`, never applied to content or the portal). Captures `/art/portal-02-toa.png`,
+`-cox.png`, `-tob.png` (1.5×), `/art/portal-02-overview.png`.
+
+| brief criterion | ToA | CoX stand-in | ToB stand-in |
+|---|---|---|---|
+| 3 not tied to one theme | ✅ rune ring, no motifs | ✅ | ✅ |
+| 4 fits 3 environments | ✅ | ✅ strongest contrast | ✅ nearest in hue, still separate (cool purple vs warm brick) |
+| 7 readable at gameplay scale | ✅ | ✅ | ✅ |
+| 8 does not overpower the room | ✅ chest-sized, token + label clear | ✅ | ✅ |
+| 9 distinct from props / floor | ✅ the only cool, glowing object | ✅ | ✅ |
+
+No per-theme fixes were needed. (In this 1-row test scene the boss room overhangs the plate, which is sized for a 7-row
+grid — a scene artefact only.)
+
 ## Process rule
 
 ONE base concept first (idle state), placed and judged, revised, approved — only then variants or extra states
@@ -74,3 +91,4 @@ ONE base concept first (idle state), placed and judged, revised, approved — on
 - 2026-09-30 — owner: the portal stands in the middle of the room (floor centre).
 - 2026-09-30 — concept 1 authored and placed in a ToA room; awaiting the owner's verdict before any variant or the 3-dungeon test.
 - 2026-09-30 — owner: recoloured to purple / magenta (from blue / teal); shapes and timing unchanged.
+- 2026-09-30 — portal-02: tested in ToA + CoX / ToB stand-in rooms, all criteria met without changes; awaiting the owner.

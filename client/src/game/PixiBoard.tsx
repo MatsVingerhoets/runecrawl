@@ -34,6 +34,12 @@ const ALCOVE_W = BOSS_SIZE;
 const PLATE_GAP = 32;
 const WIN_W = 220;
 const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (owner, 2026-09-28); 3 shows all
+/**
+ * Stand-in tint of the (ToA) room kit per labyrinth theme, until the CoX and ToB dungeons get kits of their own: a
+ * multiply over every kit sprite (rooms, corridors, boss room) — never over content, labels or the portal. Used by the
+ * portal test scene (art/PORTAL.md, portal-02); the live board shows ToA only, so it is untouched.
+ */
+const KIT_TINT: Record<LabyrinthTheme, number> = { toa: 0xffffff, cox: 0xa4c2a0, tob: 0xd8949f };
 const WALL_PLACEHOLDER = 0x3a2c18; // flat band under the wall strips (shows through until every part exists)
 
 export interface PixiBoardProps {
@@ -43,6 +49,8 @@ export interface PixiBoardProps {
   onMove: (to: string) => void;
   /** Admin preview: every cell's walls are known. */
   revealAll?: boolean;
+  /** Dev scenes: how many labyrinths to draw (the live board draws LABYRINTHS_SHOWN). */
+  labyrinthsShown?: number;
 }
 
 interface Scene {
@@ -120,10 +128,10 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, labyrinthsShown }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
-  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, revealAll });
+  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, revealAll, labyrinthsShown });
   const centeredOnce = useRef(false);
 
   useEffect(() => {
@@ -161,9 +169,9 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false }: 
   }, []);
 
   useEffect(() => {
-    latest.current = { view, teams, myTeamId, onMove, revealAll };
+    latest.current = { view, teams, myTeamId, onMove, revealAll, labyrinthsShown };
     if (sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce);
-  }, [view, teams, myTeamId, onMove, revealAll]);
+  }, [view, teams, myTeamId, onMove, revealAll, labyrinthsShown]);
 
   return <div ref={hostRef} className="pixi-host" />;
 }
@@ -187,11 +195,11 @@ interface LabLayout {
   alcove: Rect;
 }
 
-function layouts(view: TeamView): LabLayout[] {
+function layouts(view: TeamView, shown = LABYRINTHS_SHOWN): LabLayout[] {
   const list: LabLayout[] = [];
   let ox = PAD;
   const oy = PAD + TITLE_H;
-  for (const lab of view.board.labyrinths.slice(0, LABYRINTHS_SHOWN)) {
+  for (const lab of view.board.labyrinths.slice(0, shown)) {
     const cols = lab.grid?.cols ?? 7;
     const rows = lab.grid?.rows ?? 7;
     const gridW = cols * PITCH - GAP; // cells at the corridor pitch, no gap after the last one
@@ -267,7 +275,7 @@ const partSprite = (part: Part): Sprite => {
 };
 
 /** The standalone boss room (boss-teleport 3): 2 × 2 cells of the same kit parts, no doors. */
-function bossRoom(o: { x: number; y: number }, floor: string, key: string): Container {
+function bossRoom(o: { x: number; y: number }, floor: string, key: string, tint = 0xffffff): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   const base = new Graphics();
@@ -277,12 +285,13 @@ function bossRoom(o: { x: number; y: number }, floor: string, key: string): Cont
     if (!hasArt(part.name)) continue;
     const p = partSprite(part);
     p.position.set(part.x, part.y);
+    p.tint = tint;
     c.addChild(p);
   }
   return c;
 }
 
-function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, cell: MazeCell): Container {
+function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, cell: MazeCell, tint = 0xffffff): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   const walls = new Graphics();
@@ -293,7 +302,7 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
     if (!hasArt(part.name)) continue;
     const p = partSprite(part);
     p.position.set(part.x, part.y);
-    p.tint = darken(0xffffff, dim);
+    p.tint = darken(tint, dim);
     c.addChild(p);
   }
   return c;
@@ -303,7 +312,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const { view, teams, myTeamId, onMove, revealAll } = props;
   const { layer, app, world } = scene;
   layer.removeChildren().forEach((c) => c.destroy({ children: true }));
-  const labs = layouts(view);
+  const labs = layouts(view, props.labyrinthsShown);
   const byPos = new Map(view.rooms.map((r) => [`${r.labyrinth}:${r.x},${r.y}`, r]));
   const byId = new Map(view.rooms.map((r) => [r.id, r]));
   const moves = new Map(view.state.moves.map((m) => [m.to, m]));
@@ -422,7 +431,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           scene.fog.shows.delete(`${lab.id}:${x},${y}`);
           if (!closing(x, y)) continue;
           const c = new Container(); // …except while the mist is still closing over it
-          c.addChild(roomCell(o, th, dim, mc));
+          c.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
           if (r) c.addChild(roomContent(o, dim, mc));
           const was = veilAlpha(prevVis.get(`${x},${y}`) ?? 'hidden');
           if (was > 0) c.addChild(new Graphics().rect(o.x, o.y, CW, CH).fill({ color: FOG.veilTint, alpha: was }));
@@ -430,7 +439,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           scene.fog.fades.push({ obj: c, start: visAt, ms: FOG.hiddenToAdjacentMs, from: 1, to: 0 });
           continue;
         }
-        rooms.addChild(roomCell(o, th, dim, mc));
+        rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         // content sprites + label fade out when the room leaves view (REVEALED) and back in when it comes into view again
@@ -453,7 +462,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         if (!hasArt(part.name)) continue;
         const p = sprite(part.name);
         p.position.set(o.x + part.x, o.y + part.y);
-        p.tint = darken(0xffffff, 1); // brightness comes from the veil / cloud layers above, not from the corridor
+        p.tint = KIT_TINT[lab.theme]; // brightness comes from the veil / cloud layers above, not from the corridor
         rooms.addChild(p);
       }
     }
@@ -498,7 +507,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // --- the boss room: standalone, 2 × 2 cells of kit parts, not joined to the grid (boss-teleport 3); the boss sprite
     // comes with boss-teleport 5 — until then the room carries its name as a label
     const a = lab.alcove;
-    rooms.addChild(bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`));
+    rooms.addChild(bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme]));
     const alc = new Container();
     alc.position.set(a.x, a.y);
     if (bossRoom_) {

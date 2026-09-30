@@ -143,22 +143,21 @@ function walkScene<R, E>(step: number, room: (x: number, y: number, visited: boo
 }
 
 /**
- * Portal kit (art/PORTAL.md): the portal in a real ToA room at gameplay scale (`/preview?scene=portal`) — a plain room
- * either side for comparison, a token standing in the portal room, the label below it. All rooms discovered, the
- * current room is the boss room, so no veil or current-room frame covers them.
+ * Portal kit (art/PORTAL.md): the portal at gameplay scale in three dungeon styles (`/preview?scene=portal`, portal-02)
+ * — the ToA kit room and two stand-ins tinted to the CoX (moss) and ToB (crimson) themes. Each labyrinth: a room with a
+ * token, the portal room in the middle, the entrance. All rooms discovered (no current room), so no veil or frame
+ * covers them.
  */
+const portalLab = (id: string, name: string, theme: 'toa' | 'cox' | 'tob') => ({ id, name, theme, grid: { cols: 3, rows: 1 } });
+const portalRooms = (lab: string) => [
+  { id: `${lab}-a-5`, labyrinth: lab, kind: 'task' as const, name: 'Giant rats: 3 Bones', x: 0, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
+  { id: `${lab}-portal-1`, labyrinth: lab, kind: 'task' as const, name: 'Portal', x: 1, y: 0, visited: true, portal: true },
+  { id: `${lab}-b-5`, labyrinth: lab, kind: 'start' as const, name: 'Entrance', x: 2, y: 0, visited: true },
+];
 export const portalSceneView: TeamView = {
-  board: { id: 'portal-scene', name: 'Portal scene', labyrinths: [{ id: 'pscene', name: 'Portal — ToA room', theme: 'toa', grid: { cols: 3, rows: 1 } }] },
-  rooms: [
-    { id: 'pscene-a-5', labyrinth: 'pscene', kind: 'task', name: 'Giant rats: 3 Bones', x: 0, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
-    { id: 'pscene-portal-1', labyrinth: 'pscene', kind: 'task', name: 'Portal', x: 1, y: 0, visited: true, portal: true },
-    { id: 'pscene-b-5', labyrinth: 'pscene', kind: 'start', name: 'Entrance', x: 2, y: 0, visited: true },
-    { id: 'pscene-boss', labyrinth: 'pscene', kind: 'boss', name: 'Tombs of Amascut', x: 3, y: 0, visited: false },
-  ],
-  edges: [
-    { from: 'pscene-a-5', to: 'pscene-portal-1' },
-    { from: 'pscene-portal-1', to: 'pscene-b-5' },
-  ],
-  state: { currentRoom: 'pscene-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] },
+  board: { id: 'portal-scene', name: 'Portal scene', labyrinths: [portalLab('pa', 'Portal — ToA', 'toa'), portalLab('pb', 'Portal — CoX stand-in', 'cox'), portalLab('pc', 'Portal — ToB stand-in', 'tob')] },
+  rooms: ['pa', 'pb', 'pc'].flatMap(portalRooms),
+  edges: ['pa', 'pb', 'pc'].flatMap((l) => [{ from: `${l}-a-5`, to: `${l}-portal-1` }, { from: `${l}-portal-1`, to: `${l}-b-5` }]),
+  state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] },
 };
-export const portalSceneTeams: TeamToken[] = [{ teamId: 'me', name: 'Team Mats', color: '#e63946', room: 'pscene-a-5', finished: false, roomsVisited: 3 }];
+export const portalSceneTeams: TeamToken[] = ['pa', 'pb', 'pc'].map((l, i) => ({ teamId: `t${i}`, name: 'Team Mats', color: '#e63946', room: `${l}-a-5`, finished: false, roomsVisited: 3 }));
