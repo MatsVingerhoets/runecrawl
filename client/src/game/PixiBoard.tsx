@@ -112,6 +112,7 @@ function doorTicker(scene: Scene) {
         for (const c of d.crumble.pieces) {
           const q = pieceAt(c.p, t);
           c.s.position.set(q.x, q.y);
+          c.s.rotation = q.rot;
           c.s.alpha = q.alpha;
           if (q.released && !c.released) d.crumble.box.addChild(c.s); // loose blocks fall in front of what still stands
           if (q.landed && !c.landed && !d.crumble.hit.has(c.p.chunk)) { // a chunk hits the floor: a little dust + a few chips at its foot
@@ -659,6 +660,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           const dead = hasArt(bossArt.dead) ? tex(bossArt.dead, DEATH.piece, DEATH.piece, undefined, p.sx, p.sy) : live;
           const sp = new Sprite(deathLit(t) ? live : dead);
           sp.position.set(q.x, q.y);
+          sp.rotation = q.rot;
           sp.alpha = q.alpha;
           box.addChild(sp);
           return [{ s: sp, p, live, dead, landed: q.landed, released: q.released }];

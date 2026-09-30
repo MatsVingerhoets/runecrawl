@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_DAIS, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_DAIS, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -502,9 +502,9 @@ describe('boss exit door reveal sequence (boss-exit-door-02, owner brief 2026-09
   const T = EXIT_DOOR_TIMING, AT = EXIT_DOOR_AT;
   it('runs death → pause → orb → jolt → move → settle → open, with the brief\'s durations', () => {
     expect([T.pauseMs >= 300 && T.pauseMs <= 500, T.orbMs >= 300 && T.orbMs <= 500, T.joltMs >= 150 && T.joltMs <= 250, T.moveMs >= 1200 && T.moveMs <= 1800, T.settleMs >= 200 && T.settleMs <= 300]).toEqual([true, true, true, true, true]);
-    const seen = Array.from({ length: 480 }, (_, i) => exitDoorAt(i * 10).phase).filter((p, i, a) => p !== a[i - 1]);
+    const seen = Array.from({ length: 500 }, (_, i) => exitDoorAt(i * 10).phase).filter((p, i, a) => p !== a[i - 1]);
     expect(seen).toEqual(['death', 'pause', 'orb', 'jolt', 'move', 'settle', 'open']);
-    expect(EXIT_DOOR_MS).toBe(4700);
+    expect(EXIT_DOOR_MS).toBe(4900);
   });
   it('stays sealed and still until the move; the orb is dark until it wakes, flickers, then flares', () => {
     for (let t = 0; t < AT.move; t += 10) expect(exitDoorAt(t).frame).toBe(0);
@@ -578,28 +578,51 @@ describe('the Warden\'s death: a heavy collapse, then a crumble (boss-death-02, 
       expect(new Set(mine.map((p) => p.release)).size).toBe(1); // breaks loose at once
     }
   });
-  it('the chunks come down heavy: they only drop, shift / lean a little, never bounce', () => {
-    for (const c of new Set(moving.map((p) => p.chunk))) {
-      const mine = moving.filter((p) => p.chunk === c);
-      const mid = (t: number) => mine.reduce((m, p) => m + pieceAt(p, t).y, 0) / mine.length;
-      const r = mine[0]!.release;
-      for (let t = r; t < r + 1000; t += 20) expect(mid(t + 20)).toBeGreaterThanOrEqual(mid(t) - 1); // (2-px snapping)
-      for (const p of mine) {
-        const a = pieceAt(p, r), e = pieceAt(p, 1e9);
-        expect(Math.abs(e.x - a.x)).toBeLessThanOrEqual(16); // shift + lean: restrained
-        expect(e.y - pieceAt(p, 1e9 - 1).y).toBe(0);
+  const restBox = (ps: readonly CrumblePiece[], t: number) => {
+    const B = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const p of ps) {
+      const r = pieceAt(p, t), c = Math.round(Math.cos(r.rot)), sn = Math.round(Math.sin(r.rot));
+      for (const [a, b] of [[0, 0], [8, 0], [0, 8], [8, 8]] as const) {
+        const x = r.x + a * c - b * sn, y = r.y + a * sn + b * c;
+        B[0] = Math.min(B[0]!, x); B[1] = Math.max(B[1]!, x); B[2] = Math.min(B[2]!, y); B[3] = Math.max(B[3]!, y);
       }
     }
+    return { x0: B[0]!, x1: B[1]!, y0: B[2]!, y1: B[3]!, cx: (B[0]! + B[1]!) / 2 };
+  };
+  it('the chunks come down heavy: they drop, topple, hop at most 4 px, skid a short way and stop', () => {
+    for (const c of new Set(moving.map((p) => p.chunk))) {
+      const m = moving.find((p) => p.chunk === c)!.motion!;
+      let lowest = -Infinity;
+      for (let t = m.release; t <= m.end + 100; t += 5) {
+        const y = chunkAt(m, t).y;
+        expect(y).toBeGreaterThanOrEqual(lowest - 4.01); // never flung up: only the small hops
+        lowest = Math.max(lowest, y);
+      }
+      expect(Math.abs(m.slide.x)).toBeLessThanOrEqual(16);
+      expect(chunkAt(m, m.end)).toEqual(chunkAt(m, 1e9)); // then it lies still
+      expect(m.end - m.release).toBeLessThan(900); // short
+    }
   });
-  it('ends as readable remains on the dais: the base standing, the chunks on the floor; deterministic', () => {
+  it('a readable central pile with 2–4 large fragments scattered round it, not symmetric, at pixel-exact rest', () => {
+    const chunkNames = [...new Set(moving.map((p) => p.chunk))];
+    const travel = chunkNames.map((c) => { const ps = moving.filter((p) => p.chunk === c); return Math.abs(restBox(ps, 1e9).cx - restBox(ps, 0).cx) + Math.abs(restBox(ps, 1e9).y1 - restBox(ps, 0).y1); });
+    const far = travel.filter((d) => d >= 16).length;
+    expect(far).toBeGreaterThanOrEqual(2); expect(far).toBeLessThanOrEqual(4);
+    expect(new Set(travel.map(Math.round)).size).toBe(travel.length); // different stopping distances
+    expect(Math.abs(restBox(moving.filter((p) => p.chunk === 'torso'), 1e9).cx - BOSS_CONTACT.x)).toBeLessThanOrEqual(8); // the pile stays central
+    const rolled = moving.filter((p) => pieceAt(p, 1e9).rot !== 0);
+    expect(rolled.length).toBeGreaterThan(0);
     for (const p of plan) {
       const r = pieceAt(p, 1e9);
-      expect(r.alpha).toBe(1);
+      expect(Math.abs(Math.sin(2 * r.rot))).toBeLessThan(1e-9); // quarter turns only: crisp pixels at rest
       expect(r.x % 2 + r.y % 2).toBe(0);
-      expect(r.x).toBeGreaterThanOrEqual(BOSS_DAIS.x);
-      expect(r.x + 8).toBeLessThanOrEqual(BOSS_DAIS.x + BOSS_DAIS.w);
-      expect(r.y + 8).toBeLessThanOrEqual(BOSS_DAIS.y + BOSS_DAIS.h); // the head may roll onto the dais front
     }
+  });
+  it('the remains stay on the room floor, clear of the braziers; deterministic', () => {
+    const all = restBox(plan, 1e9);
+    expect(all.x0).toBeGreaterThanOrEqual(BOSS_BRAZIERS[0]!.x + BOSS_BRAZIER);
+    expect(all.x1).toBeLessThanOrEqual(BOSS_BRAZIERS[1]!.x);
+    expect(all.y1).toBeLessThanOrEqual(BOSS_DAIS.y + BOSS_DAIS.h + 16);
     expect(crumblePlan(art)).toEqual(plan);
   });
 });

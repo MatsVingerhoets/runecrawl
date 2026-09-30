@@ -140,12 +140,13 @@ export const BOSS_ART: Partial<Record<LabyrinthTheme, BossArt>> = {
  *   collapse — its weight gives: the upper body sinks (head deepest, into the shoulders), the knees buckle, the silhouette
  *              compresses downward, accelerating like a falling weight
  *   break    — the big sections separate: the chest cracks apart, the forearms slide off, the shoulder blocks drop
- *   crumble  — (owner, 2026-09-30: "a few larger heavy stone chunks rather than small debris") it breaks into four large
- *              CHUNKS that come down as rigid pieces: the cracked torso crashes onto the floor over its buckled legs, the
- *              arms slump outward, the head drops last and comes to rest tipped on the fallen torso. Each settles with a
- *              short shift and a slight tip — a stepped pixel shear (a tall piece leans: its rows step sideways; a wide
- *              piece tilts: its columns step down), never a blurry rotation. The legs + feet stay as the base of the
- *              remains. Only a few chips and a little dust (renderer).
+ *   crumble  — (owner, 2026-09-30: "a few larger heavy stone chunks rather than small debris"; then "let them roll across
+ *              the floor") it breaks into four large rigid CHUNKS: the cracked torso crashes down over its buckled legs and
+ *              stays as the central pile; the arms topple outward about their foot corners, hit the floor and skid on at
+ *              different distances; the head drops onto the torso, bounces, rolls off onto its side and lands on the
+ *              floor in front. A roll is always a quarter turn, so every chunk comes to rest exactly on the pixel grid
+ *              (the in-between angles only show while it moves); heavy: gravity drops, ease-in topples, one or two small
+ *              hops, short ease-out skids. The legs + feet stay as the base. A few chips and a little dust (renderer).
  * Pure and deterministic: the open room shows the same remains. Times in ms from the killing blow.
  */
 export const DEATH = { staggerMs: 150, collapseMs: 450, breakMs: 350, crumbleMs: 850, gravity: 0.0012, piece: 8 } as const;
@@ -198,19 +199,46 @@ export function deathChunk(section: DeathSection): DeathChunk {
   }
 }
 /**
- * How each chunk comes down: `delay` after the crumble starts; where its lowest edge comes to rest (px below the contact
- * line, or — `on` — sunk this far into the top of another chunk's resting place); the sideways shift; the final tilt
- * (`slope`: columns step down, px per px from its centre; negative = to the left) and lean (`lean`: rows step sideways,
- * px per px above its foot; negative = its top to the left). Heaviest first, the head last, on top.
+ * How each chunk comes down, in order: breaks loose `delay` after the crumble starts → drops (gravity) until its foot
+ * rests `bottom` px below the contact line, or `on` top of another fallen chunk (sunk `bottom` px into it) → a first hop
+ * (`hop1` px) → topples a quarter turn outward about its INNER foot corner (`rot` ±1: +1 clockwise, to the right, about
+ * its bottom-left corner; −1 to the left about its bottom-right) — it swings over and lies on the floor beside and in front
+ * of where it stood → drops again (off whatever it lay on) to `floor` px below the contact line → a second hop while it
+ * skids (`slide`: px sideways / toward the front, starting as it drops off). 0 = skip that step. Asymmetric on purpose.
  */
-const CHUNK_FALL: Record<Exclude<DeathChunk, 'base'>, { delay: number; bottom: number; on?: DeathChunk; dx: number; slope: number; lean: number }> = {
-  torso: { delay: 0, bottom: 0, dx: 0, slope: 0.06, lean: 0 },
-  armL: { delay: 50, bottom: 0, dx: -2, slope: 0, lean: -0.28 },
-  armR: { delay: 90, bottom: 0, dx: 2, slope: 0, lean: 0.28 },
-  head: { delay: 170, bottom: 10, on: 'torso', dx: 6, slope: 0.22, lean: 0 },
+interface ChunkFall { delay: number; bottom: number; on?: DeathChunk; hop1: number; rot: -1 | 0 | 1; toppleMs: number; floor?: number; hop2: number; slide: { x: number; y: number } }
+const CHUNK_FALL: Record<Exclude<DeathChunk, 'base'>, ChunkFall> = {
+  torso: { delay: 0, bottom: 0, hop1: 2, rot: 0, toppleMs: 0, hop2: 0, slide: { x: 2, y: 2 } },
+  armL: { delay: 50, bottom: 0, hop1: 0, rot: -1, toppleMs: 300, hop2: 4, slide: { x: -8, y: 2 } },
+  armR: { delay: 110, bottom: 0, hop1: 0, rot: 1, toppleMs: 340, hop2: 2, slide: { x: 2, y: -2 } },
+  head: { delay: 60, bottom: 8, on: 'torso', hop1: 4, rot: 0, toppleMs: 0, floor: 18, hop2: 3, slide: { x: 16, y: 2 } },
 };
-/** After it hits the floor, a chunk shifts / tips the rest of the way over this long (ease-out: heavy, no bounce). */
-export const CHUNK_SETTLE_MS = 220;
+const HOP_MS = 90, SLIDE_MS = 200;
+
+/** A chunk's rigid motion: where its pivot is and how far it has turned, `t` ms after the killing blow. */
+export interface ChunkMotion {
+  release: number; land: number; toppled: number; landed2: number; end: number;
+  /** pivot at release (a bottom corner / bottom centre, on the 2-px grid) */
+  px: number; py: number;
+  drop1: number; drop2: number; hop1: number; hop2: number; rot: number; slide: { x: number; y: number };
+}
+const fallMs = (d: number) => Math.sqrt((2 * Math.max(0, d)) / DEATH.gravity);
+const hop = (h: number, u: number) => (u > 0 && u < 1 ? -h * Math.sin(Math.PI * u) : 0);
+export function chunkAt(m: ChunkMotion, t: number): { x: number; y: number; rot: number } {
+  let y = m.py, x = m.px, rot = 0;
+  const u1 = t - m.release;
+  y += t < m.land ? Math.min(m.drop1, 0.5 * DEATH.gravity * u1 * u1) : m.drop1;
+  y += m.hop1 ? hop(m.hop1, (t - m.land) / HOP_MS) : 0;
+  const topStart = m.land + (m.hop1 ? HOP_MS : 0);
+  if (m.rot) { const u = clamp01((t - topStart) / (m.toppled - topStart)); rot = m.rot * (Math.PI / 2) * u * u; } // toppling speeds up
+  const u2 = t - m.toppled;
+  y += t < m.toppled ? 0 : t < m.landed2 ? Math.min(m.drop2, 0.5 * DEATH.gravity * u2 * u2) : m.drop2;
+  if (t >= m.toppled) { // the skid starts as it tips / drops off and dies out in the grit
+    const u = clamp01((t - m.toppled) / (m.end - m.toppled)), e = 1 - (1 - u) ** 3;
+    x += m.slide.x * e; y += m.slide.y * e + (m.hop2 && t >= m.landed2 ? hop(m.hop2, (t - m.landed2) / HOP_MS) : 0);
+  }
+  return { x, y, rot };
+}
 
 export interface CrumblePiece {
   /** source rect origin inside the sprite, screen px */
@@ -218,51 +246,47 @@ export interface CrumblePiece {
   section: DeathSection; chunk: DeathChunk; z: number;
   /** standing position, screen px inside the boss room */
   x0: number; y0: number;
-  /** when its chunk breaks loose (Infinity: the base, which never moves) and hits the floor */
-  release: number; land: number;
-  /** the chunk's fall: drop (px), shift, tilt + lean, and its centre of mass x / foot y at release */
-  drop: number; dx: number; slope: number; lean: number; pivotX: number; footY: number;
+  /** when its chunk breaks loose (Infinity: the base, which never moves) */
+  release: number;
+  /** its top-left relative to the chunk's pivot once loose, and the chunk's motion (null: the base) */
+  lx: number; ly: number; motion: ChunkMotion | null;
 }
 export function crumblePlan(art: BossArt): CrumblePiece[] {
   const { w, h, chunks } = art.pieces, W = w * 2, H = h * 2, P = DEATH.piece;
   const left = BOSS_CONTACT.x - W / 2, top = BOSS_CONTACT.y - H;
-  const pieces = chunks.map(([ax, ay]) => {
+  const pieces: CrumblePiece[] = chunks.map(([ax, ay]) => {
     const section = deathSection(ax!, ay!), chunk = deathChunk(section);
-    return { sx: ax! * 2, sy: ay! * 2, section, chunk, z: Z[section], x0: left + ax! * 2, y0: top + ay! * 2, release: Infinity, land: Infinity, drop: 0, dx: 0, slope: 0, lean: 0, pivotX: 0, footY: 0 };
+    return { sx: ax! * 2, sy: ay! * 2, section, chunk, z: Z[section], x0: left + ax! * 2, y0: top + ay! * 2, release: Infinity, lx: 0, ly: 0, motion: null };
   });
   const restTop = new Map<DeathChunk, number>(); // where each fallen chunk's top edge ends up
-  for (const [chunk, f] of Object.entries(CHUNK_FALL) as [Exclude<DeathChunk, 'base'>, (typeof CHUNK_FALL)['head']][]) {
+  for (const [chunk, f] of Object.entries(CHUNK_FALL) as [Exclude<DeathChunk, 'base'>, ChunkFall][]) {
     const mine = pieces.filter((p) => p.chunk === chunk);
     if (!mine.length) continue;
     const release = DEATH_AT.crumble + f.delay;
     const at = mine.map((p) => { const o = sectionOffset(p.section, release); return { x: p.x0 + o.x, y: p.y0 + o.y }; });
-    const bottom = Math.max(...at.map((q) => q.y + P)), pivotX = at.reduce((m, q) => m + q.x + P / 2, 0) / at.length; // its centre of mass: tipping never lifts it
+    const x0 = Math.min(...at.map((q) => q.x)), x1 = Math.max(...at.map((q) => q.x + P)), y0 = Math.min(...at.map((q) => q.y)), bottom = Math.max(...at.map((q) => q.y + P));
+    const px = snap2(f.rot > 0 ? x0 : f.rot < 0 ? x1 : (x0 + x1) / 2), py = bottom;
     const target = f.on !== undefined && restTop.has(f.on) ? restTop.get(f.on)! + f.bottom : BOSS_CONTACT.y + f.bottom;
-    const drop = snap2(Math.max(0, target - bottom));
-    const land = release + Math.sqrt((2 * drop) / DEATH.gravity);
-    restTop.set(chunk, Math.min(...at.map((q) => q.y)) + drop);
-    for (const p of mine) Object.assign(p, { release, land, drop, dx: f.dx, slope: f.slope, lean: f.lean, pivotX, footY: bottom });
+    const drop1 = snap2(Math.max(0, target - bottom));
+    const land = release + fallMs(drop1);
+    const toppled = land + (f.hop1 ? HOP_MS : 0) + (f.rot ? f.toppleMs : 0);
+    const drop2 = f.floor !== undefined ? snap2(Math.max(0, BOSS_CONTACT.y + f.floor - (py + drop1))) : 0;
+    const landed2 = toppled + fallMs(drop2);
+    const motion: ChunkMotion = { release, land, toppled, landed2, end: landed2 + Math.max(SLIDE_MS, f.hop2 ? HOP_MS : 0), px, py, drop1, drop2, hop1: f.hop1, hop2: f.hop2, rot: f.rot, slide: f.slide };
+    restTop.set(chunk, y0 + drop1);
+    mine.forEach((p, i) => Object.assign(p, { release, lx: at[i]!.x - px, ly: at[i]!.y - py, motion }));
   }
   return pieces.sort((a, b) => a.z - b.z);
 }
-/** A block at `t` ms after the killing blow, on the 2-px pixel grid. */
-export function pieceAt(p: CrumblePiece, t: number): { x: number; y: number; alpha: number; released: boolean; landed: boolean } {
-  if (t < p.release) { const o = sectionOffset(p.section, t); return { x: p.x0 + o.x, y: p.y0 + o.y, alpha: 1, released: false, landed: false }; }
-  const o = sectionOffset(p.section, p.release), bx = p.x0 + o.x, by = p.y0 + o.y;
-  let dy: number, shift: number, tip: number;
-  if (t < p.land) { // falling as one piece, just starting to lean
-    const u = t - p.release, k = u / (p.land - p.release);
-    dy = Math.min(p.drop, 0.5 * DEATH.gravity * u * u); shift = 0.3 * k; tip = 0.4 * k;
-  } else { // on the floor: it shifts and tips the rest of the way, easing out
-    const u = clamp01((t - p.land) / CHUNK_SETTLE_MS), e = 1 - (1 - u) * (1 - u);
-    const fell = p.land > p.release ? 1 : 0; // a chunk already on the floor (the arms) starts its slump from upright
-    dy = p.drop; shift = 0.3 * fell + (1 - 0.3 * fell) * e; tip = 0.4 * fell + (1 - 0.4 * fell) * e;
-  }
-  const tilt = p.slope * tip * (bx + DEATH.piece / 2 - p.pivotX), lean = p.lean * tip * (p.footY - (by + DEATH.piece / 2));
-  return { x: snap2(bx + p.dx * shift + lean), y: snap2(by + dy + tilt), alpha: 1, released: true, landed: t >= p.land };
+/** A block at `t` ms after the killing blow: its top-left and rotation (the chunk's; a multiple of 90° at rest). */
+export function pieceAt(p: CrumblePiece, t: number): { x: number; y: number; rot: number; alpha: number; released: boolean; landed: boolean } {
+  if (!p.motion || t < p.release) { const o = sectionOffset(p.section, t); return { x: p.x0 + o.x, y: p.y0 + o.y, rot: 0, alpha: 1, released: false, landed: false }; }
+  const c = chunkAt(p.motion, t), cos = Math.round(Math.cos(c.rot) * 1e9) / 1e9, sin = Math.round(Math.sin(c.rot) * 1e9) / 1e9;
+  const still = t >= p.motion.end, snap = still ? snap2 : Math.round; // on the 2-px grid at rest, whole px while it moves
+  return { x: snap(c.x + p.lx * cos - p.ly * sin), y: snap(c.y + p.lx * sin + p.ly * cos), rot: c.rot, alpha: 1, released: true, landed: t >= p.motion.land };
 }
 /** When the last chunk has come to rest. */
-export const crumbleMs = (plan: readonly CrumblePiece[]) => plan.reduce((m, p) => (p.release === Infinity ? m : Math.max(m, p.land + CHUNK_SETTLE_MS)), 0);
+export const crumbleMs = (plan: readonly CrumblePiece[]) => plan.reduce((m, p) => (p.motion ? Math.max(m, p.motion.end) : m), 0);
 /** The dais (boss kit 3): 160 × 80, centred, flush against the back wall; its top platform is x 20…140, y 0…60 of it —
  * wide enough for BOSS_SPRITE with a margin (owner: the boss must fit). */
 export const BOSS_DAIS = { x: (BOSS_SIZE - 160) / 2, y: BOSS_WALL_TOP, w: 160, h: 80 } as const;
@@ -318,7 +342,7 @@ export const EXIT_DOOR_FRAMES = ['boss_door_01_sealed', ...Array.from({ length: 
  * mechanism"): the boss dies (DEATH: stagger → collapse → break → crumble) → a held breath → the orb wakes (flickers, flares) → the mechanism jolts → the heavy
  * slab grinds up (slow start, steady middle, easing into place) → it settles with a thud. ms, in order.
  */
-export const EXIT_DOOR_TIMING = { deathMs: 1600, pauseMs: 400, orbMs: 450, joltMs: 200, moveMs: 1800, settleMs: 250 } as const;
+export const EXIT_DOOR_TIMING = { deathMs: 1800, pauseMs: 400, orbMs: 450, joltMs: 200, moveMs: 1800, settleMs: 250 } as const;
 const PHASES = ['death', 'pause', 'orb', 'jolt', 'move', 'settle'] as const;
 export type ExitDoorPhase = (typeof PHASES)[number] | 'open';
 /** When each phase starts, ms from the boss's defeat. */
@@ -328,7 +352,7 @@ export const EXIT_DOOR_AT = (() => {
   for (const p of PHASES) { at[p] = t; t += EXIT_DOOR_TIMING[`${p}Ms`]; }
   return at;
 })();
-export const EXIT_DOOR_MS = EXIT_DOOR_AT.settle + EXIT_DOOR_TIMING.settleMs; // 4700
+export const EXIT_DOOR_MS = EXIT_DOOR_AT.settle + EXIT_DOOR_TIMING.settleMs; // 4900
 
 /** How far the slab has risen (0 … 1) `m` (0 … 1) through the move: a trapezoid speed profile — it gathers speed over
  * the first 30 %, moves steadily, and eases into the open position over the last 20 %. Never constant from the start. */
