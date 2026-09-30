@@ -1,6 +1,6 @@
 ---
 title: Refine the boss-defeat → hidden exit opening sequence
-status: doing
+status: done
 created: 2026-09-30
 updated: 2026-09-30
 ---
@@ -19,3 +19,5 @@ Acceptance criteria:
 - [x] Existing room art and layout unchanged
 
 Done 2026-09-30, awaiting the owner's verdict: pure timeline `exitDoorAt` + `slabLift` (trapezoid speed profile) + `EXIT_DOOR_AT` in roomKit.ts (tests for phase order, durations, stillness before the move, flicker, jolt/rumble/thud sizes, every 1-px frame, easing); `scripts/boss-kit.mjs` `exitDoor` now draws at screen size (sealed pixel-identical to before), darker passage; renderer adds the second flare layer, the lit seal eye (rides up with the slab), jolt burst, grit + falling chips, settle puff. Captures `/art/boss-door-sequence.png` (1.4 / 1.7 / 1.95 / 2.12 / 2.7 / 3.3 / 3.9 / 4.6 s), `/art/boss-door-grinding.png`.
+
+Follow-up 2026-09-30 (owner "yes please"): most kills arrive via Dink while the tab is hidden or closed, so the death + door sequence now plays once per browser — the first time the room is seen open (`client/src/game/bossReplay.ts`, localStorage `rc:bossSeen:<board>:<team>:<room>`), waiting for a hidden tab to come back; the "continue?" prompt waits for it. Verified on `/preview?scene=boss-door&dink&hold[&hidden]`.

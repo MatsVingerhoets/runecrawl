@@ -7,6 +7,7 @@ import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOO
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
 import { enemyFor, enemySprite } from './enemies';
+import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
@@ -293,8 +294,11 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, la
       installPanZoom(app, world);
       draw(scene, latest.current, centeredOnce);
     })();
+    const onVisible = () => { if (!document.hidden && sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce); }; // a waiting boss sequence starts
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
       sceneRef.current = null;
       if (scene) {
         for (const l of scene.fog.labs.values()) l.mist?.destroy();
@@ -473,7 +477,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   for (const d of scene.doorObjs) for (const m of d.motes) m.g.destroy();
   scene.doorObjs = [];
   for (const l of fogPrev.values()) l.mist?.destroy();
-  if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog }; // dev only: lets headless screenshots frame a region exactly
+  if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog, doors: scene.doors }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
 
   const makeInteractive = (c: Container, r: RoomView) => {
@@ -643,12 +647,22 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // --- the boss room: standalone, 2 × 2 cells of kit parts, not joined to the grid (boss-teleport 3); the boss sprite
     // comes with boss-teleport 5
     const a = lab.alcove;
-    // the exit door (boss-exit-door): sealed → open seen during this session plays the reveal; a room first seen open
-    // (reload, revisit) is simply open
-    const doorNow = bossRoom_?.exitDoor ?? 'sealed';
+    // the exit door (boss-exit-door): the death + reveal plays once per browser — live when the kill lands while we
+    // watch, otherwise the first time this browser sees the room open (a Dink kill); while the tab is hidden the room
+    // stays sealed with the boss standing and the sequence starts when the tab comes back (bossReplay.ts)
     const doorKey = bossRoom_?.id ?? `${lab.id}:boss`;
     const doorWas = scene.doors.get(doorKey);
-    const doorStart = doorNow === 'open' && doorWas?.state === 'sealed' ? now : doorWas?.start;
+    const seenKey = bossRoom_ ? replayKey(view.board.id, myTeamId, bossRoom_.id) : '';
+    let doorNow = bossRoom_?.exitDoor ?? 'sealed';
+    let doorStart = doorWas?.start;
+    if (doorNow === 'open' && doorWas?.state !== 'open' && (doorWas?.state === 'sealed' || !bossSeen(seenKey))) {
+      if (document.hidden) doorNow = 'sealed'; // waits for visibilitychange
+      else {
+        doorStart = now;
+        markBossSeen(seenKey);
+        setReplayEnd(doorKey, now + EXIT_DOOR_MS);
+      }
+    }
     scene.doors.set(doorKey, { state: doorNow, ...(doorStart !== undefined ? { start: doorStart } : {}) });
     const doorFrozen = import.meta.env.DEV && (window as unknown as { __doorFreeze?: number }).__doorFreeze !== undefined; // dev captures
     const opening = doorNow === 'open' && doorStart !== undefined && (doorFrozen || now - doorStart < EXIT_DOOR_MS + DUST_LIFE);

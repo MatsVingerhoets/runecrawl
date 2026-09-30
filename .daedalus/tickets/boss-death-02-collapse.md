@@ -1,6 +1,6 @@
 ---
 title: Refine the Warden's death: a heavy collapse, then a crumble
-status: doing
+status: done
 created: 2026-09-30
 updated: 2026-09-30
 ---

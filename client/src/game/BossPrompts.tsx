@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { EXIT_DOOR_MS } from './roomKit';
+import { bossSeen, replayKey, useReplayEnd } from './bossReplay';
 import type { TeamView } from '@runecrawl/shared';
 
 /**
@@ -21,28 +21,25 @@ export function bossPromptFor(view: TeamView): { kind: BossPromptKind; to?: stri
   return null;
 }
 
-export function useBossPrompt(view: TeamView | undefined) {
+export function useBossPrompt(view: TeamView | undefined, teamId: string) {
   const prompt = view ? bossPromptFor(view) : null;
   const key = view && prompt ? `${view.state.currentRoom}:${prompt.kind}` : '';
   const [dismissed, setDismissed] = useState<string | null>(null);
   const room = view?.state.currentRoom;
   const [seenRoom, setSeenRoom] = useState(room);
   if (room !== seenRoom) { setSeenRoom(room); setDismissed(null); } // entering a room (again) asks again
-  // the door's reveal (boss-exit-door): when this room's exit goes sealed → open while we watch, the "continue?" prompt
-  // waits until the slab is fully up (the board plays the same EXIT_DOOR_MS sequence)
+  // the door's reveal (boss-exit-door): the "continue?" prompt waits while the board plays the death + slab sequence,
+  // and while one is still owed to this browser (the room is open but not shown yet — a hidden tab; bossReplay.ts)
   const door = view?.rooms.find((r) => r.id === room)?.exitDoor;
-  const [seenDoor, setSeenDoor] = useState<{ room?: string; door?: string }>({ room, door });
-  const [revealing, setRevealing] = useState(0); // counts reveals; non-zero while one is playing
-  if (seenDoor.room !== room || seenDoor.door !== door) {
-    if (seenDoor.room === room && seenDoor.door === 'sealed' && door === 'open') setRevealing((n) => n + 1);
-    setSeenDoor({ room, door });
-  }
+  const owed = !!view && !!room && door === 'open' && !bossSeen(replayKey(view.board.id, teamId, room));
+  const end = useReplayEnd(room);
+  const [ended, setEnded] = useState(0); // the last sequence end whose timer fired
   useEffect(() => {
-    if (!revealing) return;
-    const id = window.setTimeout(() => setRevealing(0), EXIT_DOOR_MS);
+    if (!end) return;
+    const id = window.setTimeout(() => setEnded(end), Math.max(0, end - performance.now()));
     return () => window.clearTimeout(id);
-  }, [revealing]);
-  const held = prompt?.kind === 'continue' && revealing > 0;
+  }, [end]);
+  const held = prompt?.kind === 'continue' && (owed || end > ended);
   return { prompt: held ? null : prompt, open: !!prompt && !held && dismissed !== key, dismiss: () => setDismissed(key), reopen: () => setDismissed(null) };
 }
 

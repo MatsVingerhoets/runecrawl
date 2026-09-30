@@ -49,7 +49,7 @@ export function App() {
   }, [game, freeMove]);
   const onUseKey = useCallback((to: string) => void act('use-key', { to }), [act]);
   const onTeleport = useCallback(() => void act('teleport'), [act]);
-  const boss = useBossPrompt(view);
+  const boss = useBossPrompt(view, game?.team?.id ?? '');
   // on the board, the teleport and the open gate after a boss ask first (BossPrompts.tsx) instead of moving at once
   const bossRef = useRef({ view, boss, onMove });
   useEffect(() => { bossRef.current = { view, boss, onMove }; });
@@ -170,8 +170,13 @@ function withFreeMoves(view: TeamView): TeamView {
 /** Dev-only boss exit door scene (boss-exit-door): the right-hand room's door loops sealed → reveal → open. */
 const DOOR_CYCLE = [2500, 7500]; // sealed for 2.5 s, then open (the 4.9-s death + reveal plays) for 7.5 s
 function DoorScene() {
-  const [open, setOpen] = useState(false);
   const q = new URLSearchParams(window.location.search);
+  const [open, setOpen] = useState(q.has('dink')); // dink: the room is already open on load (a kill that landed while away)
+  if (q.has('hidden') && !Object.getOwnPropertyDescriptor(document, 'hidden')) { // hidden: fake a background tab until __show()
+    const w = window as unknown as { __shown?: boolean; __show: () => void };
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => !w.__shown });
+    w.__show = () => { w.__shown = true; document.dispatchEvent(new Event('visibilitychange')); };
+  }
   const hold = q.has('hold'); // captures: open once, then stay open…
   if (q.has('freeze')) (window as unknown as { __doorFreeze?: number }).__doorFreeze ??= Number(q.get('freeze')); // …held at t ms of the reveal
   useEffect(() => {
