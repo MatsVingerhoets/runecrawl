@@ -17,8 +17,8 @@ const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART];
  * spec in art/ROOM-KIT.md). A cell is ASSEMBLED from parts, never a painted whole: floor variant,
  * four wall strips, four corners, door pieces on open sides, 0–3 wear overlays. Parts arrive one at a
  * time (each judged on the board before the next is generated): until a part exists it is a flat
- * placeholder rectangle. Three fog states: unknown (dimmed to a silhouette, no label),
- * known-but-unvisited (dim, label + ?), visited (full). Rebuilt from scratch on every view change.
+ * placeholder rectangle. Rooms carry no text labels (owner, 2026-09-30). Fog: art/FOG-OF-WAR.md (fog.ts),
+ * the boss room included until it is reached. Rebuilt from scratch on every view change.
  */
 const CW = CELL; // 160 (art/ROOM-KIT.md; geometry lives in roomKit.ts)
 const CH = CELL;
@@ -26,7 +26,6 @@ const FLOOR_TOP = FLOOR_RECT.y;
 const FLOOR_BOTTOM = FLOOR_RECT.y + FLOOR_RECT.h;
 const FLOOR_LEFT = FLOOR_RECT.x;
 const FLOOR_RIGHT = FLOOR_RECT.x + FLOOR_RECT.w;
-const LABEL_Y = FLOOR_BOTTOM - 8; // label baseline (two lines of 16px fit above it)
 const PAD = 48; // plate padding around the grid
 const TITLE_H = 48; // title band on top of the plate
 const CORRIDOR = 96; // grid → boss room: an empty stretch, the boss room is not joined to the maze (boss-teleport)
@@ -312,12 +311,7 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
   }
   c.hitArea = { contains: (px, py) => px >= FLOOR_LEFT && py >= FLOOR_TOP && px <= FLOOR_RIGHT && py <= FLOOR_BOTTOM };
   // no '?' marker for known-but-unvisited rooms any more: the fog-of-war veil is what says "not entered yet" (owner, 2026-09-29)
-  if (cell.config.label) {
-    const label = text(cell.config.label, FONT.label, { wrap: CW - 40 });
-    label.anchor.set(0.5, 1);
-    label.position.set(CW / 2, LABEL_Y);
-    sprites.addChild(label); // the label goes with the sprites when the room leaves view (owner, 2026-09-29)
-  }
+  // no room labels (owner, 2026-09-30): the sprites speak for themselves; the task is shown in the panel under the board
   return c;
 }
 
@@ -439,7 +433,10 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const visibilityAt = new Map(visibility.map((c) => [`${c.x},${c.y}`, c.visibility]));
 
     // the mist: one field for the whole labyrinth; when it changed, morph out of whatever is on screen right now
-    const field = fogField(visibility, lab.cols, lab.rows);
+    // the boss room, off the grid, is hidden too until the team has teleported in: it lies in the mist like any unvisited
+    // room and is not drawn (owner, 2026-09-30); the server does not send it before then
+    const bossHidden = !bossRoom_;
+    const field = fogField(visibility, lab.cols, lab.rows, bossHidden ? [{ x: lab.alcove.x - lab.ox, y: lab.alcove.y - lab.oy, w: lab.alcove.w, h: lab.alcove.h }] : []);
     const was = fogPrev.get(lab.id);
     let from = field, start = -Infinity;
     if (was && sameField(was.field, field)) ({ from, start } = was);
@@ -565,7 +562,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     }
 
     // --- the boss room: standalone, 2 × 2 cells of kit parts, not joined to the grid (boss-teleport 3); the boss sprite
-    // comes with boss-teleport 5 — until then the room carries its name as a label
+    // comes with boss-teleport 5
     const a = lab.alcove;
     // the exit door (boss-exit-door): sealed → open seen during this session plays the reveal; a room first seen open
     // (reload, revisit) is simply open
@@ -577,8 +574,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const doorFrozen = import.meta.env.DEV && (window as unknown as { __doorFreeze?: number }).__doorFreeze !== undefined; // dev captures
     const opening = doorNow === 'open' && doorStart !== undefined && (doorFrozen || now - doorStart < EXIT_DOOR_MS + DUST_LIFE);
     const bossC = bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme], opening ? 'opening' : doorNow);
-    rooms.addChild(bossC);
-    if (opening && EXIT_DOOR_FRAMES.every((n) => hasArt(n))) {
+    if (bossHidden) bossC.destroy({ children: true });
+    else rooms.addChild(bossC);
+    if (!bossHidden && opening && EXIT_DOOR_FRAMES.every((n) => hasArt(n))) {
       const slab = sprite(EXIT_DOOR_FRAMES[0]!);
       slab.position.set(BOSS_DOOR.x, BOSS_DOOR.y);
       slab.tint = KIT_TINT[lab.theme];
@@ -598,11 +596,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const alc = new Container();
     alc.position.set(a.x, a.y);
     if (bossRoom_) {
-      anchors.set(bossRoom_.id, a);
-      const name = text(bossRoom_.name, FONT.label, { wrap: a.w - 2 * WALL - 24 });
-      name.anchor.set(0.5, 1);
-      name.position.set(a.w / 2, a.h - WALL - 8);
-      alc.addChild(name);
+      anchors.set(bossRoom_.id, a); // no name label: the boss sprite speaks for itself (owner, 2026-09-30)
       alc.hitArea = { contains: (px, py) => px >= WALL && py >= BOSS_WALL_TOP && px <= a.w - WALL && py <= a.h - WALL };
       makeInteractive(alc, bossRoom_);
       const onward = bossRoom_.id === cur && doorNow === 'open' ? view.state.moves.find((m) => !m.blocked) : undefined;
