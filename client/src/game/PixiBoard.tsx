@@ -121,14 +121,14 @@ function doorTicker(scene: Scene) {
           if (q.landed && !c.landed && c.p.motion && !d.crumble.hit.has(c.p.chunk)) { // a chunk hits the floor: a small low puff along its footprint
             d.crumble.hit.add(c.p.chunk);
             const f = chunkFootprint(c.p.motion), big = c.p.chunk !== 'head';
-            for (let k = 0, n = big ? 14 : 7; k < n; k++) { // a heavy impact: a thick bank of pale dust rolling out low from under it
+            for (let k = 0, n = big ? 11 : 6; k < n; k++) { // a heavy impact: a thick bank of pale dust rolling out low from under it
               const x = f.x - f.half + ((k + 0.5) / n) * 2 * f.half + (Math.random() - 0.5) * 8, out = x < f.x ? -1 : 1;
               const edge = Math.abs(x - f.x) / Math.max(1, f.half); // the clouds at its ends are thrown out the farthest
               const g = new Graphics(), color = PUFF[k % PUFF.length]!;
               d.dust.addChild(g);
-              d.motes.push({ g, x, y: f.y + 4, vx: out * (0.01 + edge * 0.045 + Math.random() * 0.015), vy: -0.012 - Math.random() * 0.016, born: now, life: 900 + Math.random() * 450, grow: big ? 20 + Math.floor(Math.random() * 9) * 2 : 14 + Math.floor(Math.random() * 4) * 2, color });
+              d.motes.push({ g, x, y: f.y + 4, vx: out * (0.01 + edge * 0.045 + Math.random() * 0.015), vy: -0.012 - Math.random() * 0.016, born: now, life: 900 + Math.random() * 450, grow: big ? 16 + Math.floor(Math.random() * 7) * 2 : 12 + Math.floor(Math.random() * 3) * 2, color }); // owner: 20 % less than the first big take
             }
-            for (let k = 0; k < (big ? 10 : 4); k++) { // …and grit kicked up with it
+            for (let k = 0; k < (big ? 8 : 3); k++) { // …and grit kicked up with it
               const x = f.x - f.half + Math.random() * 2 * f.half;
               const g = new Graphics().rect(0, 0, 2, 2).fill({ color: CHIPS[Math.floor(Math.random() * CHIPS.length)]! });
               d.dust.addChild(g);
