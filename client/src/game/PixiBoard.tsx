@@ -77,7 +77,7 @@ interface DoorObj {
   /** one-shot effects already spawned: the jolt's dust burst, the settle puff */
   burst: boolean; puff: boolean;
   /** the defeated boss crumbling onto the dais */
-  crumble: { box: Container; lit: boolean; pieces: { s: Sprite; p: CrumblePiece; live: Texture; dead: Texture; landed: boolean; released: boolean }[] } | null;
+  crumble: { box: Container; lit: boolean; hit: Set<string>; pieces: { s: Sprite; p: CrumblePiece; live: Texture; dead: Texture; landed: boolean; released: boolean }[] } | null;
   dust: Container;
   /** dust motes drift at a steady speed; stone chips (`grav`) drop and come to rest on `floor` */
   motes: { g: Graphics; x: number; y: number; vx: number; vy: number; born: number; life: number; grav?: number; floor?: number }[];
@@ -114,11 +114,20 @@ function doorTicker(scene: Scene) {
           c.s.position.set(q.x, q.y);
           c.s.alpha = q.alpha;
           if (q.released && !c.released) d.crumble.box.addChild(c.s); // loose blocks fall in front of what still stands
-          if (q.landed && !c.landed && (c.p.dust || Math.random() < 0.25)) { // a landing kicks up grit; a dust block bursts
-            for (let k = c.p.dust ? 3 : 1; k > 0; k--) {
+          if (q.landed && !c.landed && !d.crumble.hit.has(c.p.chunk)) { // a chunk hits the floor: a little dust + a few chips at its foot
+            d.crumble.hit.add(c.p.chunk);
+            const foot = Math.max(...d.crumble.pieces.filter((o) => o.p.chunk === c.p.chunk).map((o) => o.s.y)) + DEATH.piece - 2;
+            const xs = d.crumble.pieces.filter((o) => o.p.chunk === c.p.chunk).map((o) => o.s.x);
+            const x0 = Math.min(...xs), x1 = Math.max(...xs) + DEATH.piece;
+            for (let k = 0; k < 4; k++) {
               const g = new Graphics().rect(0, 0, 2, 2).fill({ color: DUST[Math.floor(Math.random() * DUST.length)]! });
               d.dust.addChild(g);
-              d.motes.push({ g, x: q.x + Math.floor(Math.random() * 4) * 2, y: q.y + 2, vx: (Math.random() - 0.5) * 0.02, vy: -0.008, born: now, life: DUST_LIFE });
+              d.motes.push({ g, x: x0 + Math.random() * (x1 - x0), y: foot, vx: (Math.random() - 0.5) * 0.02, vy: -0.01, born: now, life: DUST_LIFE });
+            }
+            for (let k = 0; k < 2; k++) {
+              const side = k === 0 ? -1 : 1, g = new Graphics().rect(0, 0, 2, 2).fill({ color: CHIPS[Math.floor(Math.random() * CHIPS.length)]! });
+              d.dust.addChild(g);
+              d.motes.push({ g, x: side < 0 ? x0 + 2 : x1 - 4, y: foot - 4, vx: side * (0.01 + Math.random() * 0.01), vy: -0.02, grav: 0.0008, floor: foot + 2, born: now, life: 900 });
             }
           }
           c.landed = q.landed;
@@ -642,11 +651,10 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       } else {
         const t = opening ? (doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!) : Infinity;
         const box = new Container();
-        const plan = crumblePlan(bossArt, lab.id);
-        if (!opening) plan.sort((a, b) => (a.release === Infinity ? -1 : a.land) - (b.release === Infinity ? -1 : b.land)); // the heap: last to land on top
+        const plan = crumblePlan(bossArt);
+        if (!opening) plan.sort((a, b) => (a.release === Infinity ? -1 : a.release) - (b.release === Infinity ? -1 : b.release)); // the remains: the head, last down, on top
         const pieces = plan.flatMap((p) => {
           const q = pieceAt(p, t);
-          if (q.alpha <= 0 && !opening) return []; // dust long gone
           const live = tex(bossArt.sprite, DEATH.piece, DEATH.piece, undefined, p.sx, p.sy);
           const dead = hasArt(bossArt.dead) ? tex(bossArt.dead, DEATH.piece, DEATH.piece, undefined, p.sx, p.sy) : live;
           const sp = new Sprite(deathLit(t) ? live : dead);
@@ -656,7 +664,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           return [{ s: sp, p, live, dead, landed: q.landed, released: q.released }];
         });
         bossC.addChild(box);
-        if (opening) crumble = { box, lit: deathLit(t), pieces };
+        if (opening) crumble = { box, lit: deathLit(t), hit: new Set(pieces.filter((c) => c.landed).map((c) => c.p.chunk)), pieces };
       }
     }
     // until the team has teleported in, the boss room is blacked out like an unvisited room out of view — its shape

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { BOSS_DAIS, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -540,7 +540,7 @@ describe('boss exit door reveal sequence (boss-exit-door-02, owner brief 2026-09
 
 describe('the Warden\'s death: a heavy collapse, then a crumble (boss-death-02, owner brief 2026-09-30)', () => {
   const art = BOSS_ART.toa!;
-  const plan = crumblePlan(art, 'toa');
+  const plan = crumblePlan(art);
   const moving = plan.filter((p) => p.release !== Infinity);
   it('phases within the brief: stagger 100–200, collapse 300–500, break 250–400, crumble done by 1.8 s', () => {
     expect(DEATH.staggerMs).toBeGreaterThanOrEqual(100); expect(DEATH.staggerMs).toBeLessThanOrEqual(200);
@@ -568,26 +568,38 @@ describe('the Warden\'s death: a heavy collapse, then a crumble (boss-death-02, 
     expect(pieceAt(head, DEATH_AT.collapse + DEATH.collapseMs / 2).y - head.y0).toBeLessThanOrEqual(6); // accelerating: heavy (a quarter of the sink at half time)
     expect(pieceAt(feet, 1e9)).toMatchObject({ x: feet.x0, y: feet.y0, alpha: 1 });
   });
-  it('crumbles top-down, and the debris falls mostly straight down, never up', () => {
-    const top = moving.filter((p) => p.sy < 40), low = moving.filter((p) => p.sy >= 60);
-    const mean = (ps: typeof plan) => ps.reduce((m, p) => m + p.release, 0) / ps.length;
-    expect(mean(top)).toBeLessThan(mean(low));
-    for (const p of moving) {
-      const r = pieceAt(p, p.release);
-      expect(Math.abs(p.x1 - r.x)).toBeLessThanOrEqual(14);
-      for (let t = p.release; t < p.land + 50; t += 25) expect(pieceAt(p, t + 25).y).toBeGreaterThanOrEqual(pieceAt(p, t).y);
+  it('then breaks into a few large chunks (2–5 moving + the standing base), each moving as one piece', () => {
+    const chunks = new Set(moving.map((p) => p.chunk));
+    expect(chunks.size).toBeGreaterThanOrEqual(2);
+    expect(chunks.size).toBeLessThanOrEqual(5);
+    for (const c of chunks) {
+      const mine = moving.filter((p) => p.chunk === c);
+      expect(mine.length).toBeGreaterThanOrEqual(8); // large, not debris
+      expect(new Set(mine.map((p) => p.release)).size).toBe(1); // breaks loose at once
     }
   });
-  it('ends as a compact rubble heap on the dais round the feet; the rest turns to dust; deterministic', () => {
-    const heap = plan.filter((p) => pieceAt(p, 1e9).alpha > 0);
-    expect(heap.length).toBeGreaterThan(30);
-    for (const p of heap) {
-      const r = pieceAt(p, 1e9);
-      expect(r.x % 2 + r.y % 2).toBe(0);
-      expect(r.x).toBeGreaterThanOrEqual(BOSS_PLATFORM.x);
-      expect(r.x + 8).toBeLessThanOrEqual(BOSS_PLATFORM.x + BOSS_PLATFORM.w);
-      expect(r.y).toBeGreaterThanOrEqual(BOSS_CONTACT.y - 8 - 30);
+  it('the chunks come down heavy: they only drop, shift / lean a little, never bounce', () => {
+    for (const c of new Set(moving.map((p) => p.chunk))) {
+      const mine = moving.filter((p) => p.chunk === c);
+      const mid = (t: number) => mine.reduce((m, p) => m + pieceAt(p, t).y, 0) / mine.length;
+      const r = mine[0]!.release;
+      for (let t = r; t < r + 1000; t += 20) expect(mid(t + 20)).toBeGreaterThanOrEqual(mid(t) - 1); // (2-px snapping)
+      for (const p of mine) {
+        const a = pieceAt(p, r), e = pieceAt(p, 1e9);
+        expect(Math.abs(e.x - a.x)).toBeLessThanOrEqual(16); // shift + lean: restrained
+        expect(e.y - pieceAt(p, 1e9 - 1).y).toBe(0);
+      }
     }
-    expect(crumblePlan(art, 'toa')).toEqual(plan);
+  });
+  it('ends as readable remains on the dais: the base standing, the chunks on the floor; deterministic', () => {
+    for (const p of plan) {
+      const r = pieceAt(p, 1e9);
+      expect(r.alpha).toBe(1);
+      expect(r.x % 2 + r.y % 2).toBe(0);
+      expect(r.x).toBeGreaterThanOrEqual(BOSS_DAIS.x);
+      expect(r.x + 8).toBeLessThanOrEqual(BOSS_DAIS.x + BOSS_DAIS.w);
+      expect(r.y + 8).toBeLessThanOrEqual(BOSS_DAIS.y + BOSS_DAIS.h); // the head may roll onto the dais front
+    }
+    expect(crumblePlan(art)).toEqual(plan);
   });
 });

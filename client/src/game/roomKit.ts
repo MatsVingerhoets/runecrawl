@@ -140,14 +140,16 @@ export const BOSS_ART: Partial<Record<LabyrinthTheme, BossArt>> = {
  *   collapse — its weight gives: the upper body sinks (head deepest, into the shoulders), the knees buckle, the silhouette
  *              compresses downward, accelerating like a falling weight
  *   break    — the big sections separate: the chest cracks apart, the forearms slide off, the shoulder blocks drop
- *   crumble  — top-down, the blocks break loose and fall almost straight down (gravity, ≤ a few px sideways) into a compact
- *              rubble heap round the feet, which never move; blocks with no room on the heap burst into dust as they hit it
- * Pure and deterministic: the open room shows the same heap. Times in ms from the killing blow.
+ *   crumble  — (owner, 2026-09-30: "a few larger heavy stone chunks rather than small debris") it breaks into four large
+ *              CHUNKS that come down as rigid pieces: the cracked torso crashes onto the floor over its buckled legs, the
+ *              arms slump outward, the head drops last and comes to rest tipped on the fallen torso. Each settles with a
+ *              short shift and a slight tip — a stepped pixel shear (a tall piece leans: its rows step sideways; a wide
+ *              piece tilts: its columns step down), never a blurry rotation. The legs + feet stay as the base of the
+ *              remains. Only a few chips and a little dust (renderer).
+ * Pure and deterministic: the open room shows the same remains. Times in ms from the killing blow.
  */
 export const DEATH = { staggerMs: 150, collapseMs: 450, breakMs: 350, crumbleMs: 850, gravity: 0.0012, piece: 8 } as const;
 export const DEATH_AT = { collapse: DEATH.staggerMs, break: DEATH.staggerMs + DEATH.collapseMs, crumble: DEATH.staggerMs + DEATH.collapseMs + DEATH.breakMs } as const;
-/** How far the crumble's release sweeps down the body (top blocks first), and its random spread. */
-const CRUMBLE_SWEEP = 320, CRUMBLE_JITTER = 120, DUST_FADE = 200;
 export type DeathSection = 'head' | 'chestL' | 'chestR' | 'armUpperL' | 'armUpperR' | 'armLowerL' | 'armLowerR' | 'hips' | 'legs' | 'feet';
 /** How far each section has sunk when the collapse ends (screen px), and the order they are drawn in (back → front). */
 const SINK: Record<DeathSection, number> = { head: 24, chestL: 20, chestR: 20, armUpperL: 20, armUpperR: 20, armLowerL: 8, armLowerR: 8, hips: 12, legs: 6, feet: 0 };
@@ -184,58 +186,83 @@ export function sectionOffset(sec: DeathSection, t: number): { x: number; y: num
   return { x: snap2(x), y: snap2(y) };
 }
 
+export type DeathChunk = 'base' | 'torso' | 'armL' | 'armR' | 'head';
+/** Which large chunk a section's block ends up in. */
+export function deathChunk(section: DeathSection): DeathChunk {
+  switch (section) {
+    case 'legs': case 'feet': return 'base';
+    case 'head': return 'head';
+    case 'chestL': case 'chestR': case 'hips': return 'torso';
+    case 'armUpperL': case 'armLowerL': return 'armL';
+    default: return 'armR';
+  }
+}
+/**
+ * How each chunk comes down: `delay` after the crumble starts; where its lowest edge comes to rest (px below the contact
+ * line, or — `on` — sunk this far into the top of another chunk's resting place); the sideways shift; the final tilt
+ * (`slope`: columns step down, px per px from its centre; negative = to the left) and lean (`lean`: rows step sideways,
+ * px per px above its foot; negative = its top to the left). Heaviest first, the head last, on top.
+ */
+const CHUNK_FALL: Record<Exclude<DeathChunk, 'base'>, { delay: number; bottom: number; on?: DeathChunk; dx: number; slope: number; lean: number }> = {
+  torso: { delay: 0, bottom: 0, dx: 0, slope: 0.06, lean: 0 },
+  armL: { delay: 50, bottom: 0, dx: -2, slope: 0, lean: -0.28 },
+  armR: { delay: 90, bottom: 0, dx: 2, slope: 0, lean: 0.28 },
+  head: { delay: 170, bottom: 10, on: 'torso', dx: 6, slope: 0.22, lean: 0 },
+};
+/** After it hits the floor, a chunk shifts / tips the rest of the way over this long (ease-out: heavy, no bounce). */
+export const CHUNK_SETTLE_MS = 220;
+
 export interface CrumblePiece {
   /** source rect origin inside the sprite, screen px */
   sx: number; sy: number;
-  section: DeathSection; z: number;
+  section: DeathSection; chunk: DeathChunk; z: number;
   /** standing position, screen px inside the boss room */
   x0: number; y0: number;
-  /** when it breaks loose (Infinity: the feet, which never move) and where it comes to rest */
-  release: number; x1: number; y1: number; land: number;
-  /** no room on the heap: it bursts into dust where it hits */
-  dust: boolean;
+  /** when its chunk breaks loose (Infinity: the base, which never moves) and hits the floor */
+  release: number; land: number;
+  /** the chunk's fall: drop (px), shift, tilt + lean, and its centre of mass x / foot y at release */
+  drop: number; dx: number; slope: number; lean: number; pivotX: number; footY: number;
 }
-export function crumblePlan(art: BossArt, key: string): CrumblePiece[] {
+export function crumblePlan(art: BossArt): CrumblePiece[] {
   const { w, h, chunks } = art.pieces, W = w * 2, H = h * 2, P = DEATH.piece;
   const left = BOSS_CONTACT.x - W / 2, top = BOSS_CONTACT.y - H;
-  const rnd = (i: number, salt: string) => (hash(`${key}:${i}:${salt}`) % 1000) / 1000;
-  // the heap: rows of block slots on the dais, 2 px overlapping, narrowing upward
-  const floorY = BOSS_CONTACT.y - P;
-  const slots = [104, 88, 70, 48, 24].flatMap((width, k) => {
-    const n = Math.floor(width / 7);
-    return Array.from({ length: n }, (_, j) => ({ x: snap2(BOSS_CONTACT.x - width / 2 + j * 7 + (hash(`${key}:slot:${k}:${j}`) % 3) - 1), y: floorY - 6 * k, k, free: true }));
+  const pieces = chunks.map(([ax, ay]) => {
+    const section = deathSection(ax!, ay!), chunk = deathChunk(section);
+    return { sx: ax! * 2, sy: ay! * 2, section, chunk, z: Z[section], x0: left + ax! * 2, y0: top + ay! * 2, release: Infinity, land: Infinity, drop: 0, dx: 0, slope: 0, lean: 0, pivotX: 0, footY: 0 };
   });
-  const heapTop = (x: number) => floorY - 24 * Math.sqrt(Math.max(0, 1 - ((x + P / 2 - BOSS_CONTACT.x) / 52) ** 2));
-  const pieces = chunks.map(([ax, ay], i) => {
-    const section = deathSection(ax!, ay!), sx = ax! * 2, sy = ay! * 2;
-    const x0 = left + sx, y0 = top + sy;
-    const release = section === 'feet' ? Infinity : DEATH_AT.crumble + (sy / H) * CRUMBLE_SWEEP + rnd(i, 'r') * CRUMBLE_JITTER;
-    return { sx, sy, section, z: Z[section], x0, y0, release, x1: x0, y1: y0, land: Infinity, dust: false };
-  });
-  for (const p of [...pieces].filter((p) => p.release !== Infinity).sort((a, b) => a.release - b.release)) {
-    const o = sectionOffset(p.section, p.release), xr = p.x0 + o.x, yr = p.y0 + o.y;
-    let best: (typeof slots)[number] | undefined, cost = Infinity;
-    for (const sl of slots) { // lowest free slot straight below, never more than a few px sideways
-      if (!sl.free || sl.y < yr || Math.abs(sl.x - xr) > 14) continue;
-      const c = Math.abs(sl.x - xr) + 12 * sl.k;
-      if (c < cost) { cost = c; best = sl; }
-    }
-    if (best) { best.free = false; p.x1 = best.x; p.y1 = best.y; }
-    else { p.dust = true; p.x1 = snap2(xr); p.y1 = Math.max(yr, snap2(heapTop(xr))); }
-    p.land = p.release + Math.sqrt((2 * Math.max(0, p.y1 - yr)) / DEATH.gravity);
+  const restTop = new Map<DeathChunk, number>(); // where each fallen chunk's top edge ends up
+  for (const [chunk, f] of Object.entries(CHUNK_FALL) as [Exclude<DeathChunk, 'base'>, (typeof CHUNK_FALL)['head']][]) {
+    const mine = pieces.filter((p) => p.chunk === chunk);
+    if (!mine.length) continue;
+    const release = DEATH_AT.crumble + f.delay;
+    const at = mine.map((p) => { const o = sectionOffset(p.section, release); return { x: p.x0 + o.x, y: p.y0 + o.y }; });
+    const bottom = Math.max(...at.map((q) => q.y + P)), pivotX = at.reduce((m, q) => m + q.x + P / 2, 0) / at.length; // its centre of mass: tipping never lifts it
+    const target = f.on !== undefined && restTop.has(f.on) ? restTop.get(f.on)! + f.bottom : BOSS_CONTACT.y + f.bottom;
+    const drop = snap2(Math.max(0, target - bottom));
+    const land = release + Math.sqrt((2 * drop) / DEATH.gravity);
+    restTop.set(chunk, Math.min(...at.map((q) => q.y)) + drop);
+    for (const p of mine) Object.assign(p, { release, land, drop, dx: f.dx, slope: f.slope, lean: f.lean, pivotX, footY: bottom });
   }
   return pieces.sort((a, b) => a.z - b.z);
 }
-/** A block at `t` ms after the killing blow, on the 2-px pixel grid; alpha < 1 while a dust block fades. */
+/** A block at `t` ms after the killing blow, on the 2-px pixel grid. */
 export function pieceAt(p: CrumblePiece, t: number): { x: number; y: number; alpha: number; released: boolean; landed: boolean } {
   if (t < p.release) { const o = sectionOffset(p.section, t); return { x: p.x0 + o.x, y: p.y0 + o.y, alpha: 1, released: false, landed: false }; }
-  const o = sectionOffset(p.section, p.release), xr = p.x0 + o.x, yr = p.y0 + o.y;
-  if (t >= p.land) return { x: p.x1, y: p.y1, alpha: p.dust ? clamp01(1 - (t - p.land) / DUST_FADE) : 1, released: true, landed: true };
-  const u = t - p.release, k = (p.land - p.release) > 0 ? u / (p.land - p.release) : 1;
-  return { x: snap2(xr + (p.x1 - xr) * k), y: snap2(Math.min(p.y1, yr + 0.5 * DEATH.gravity * u * u)), alpha: 1, released: true, landed: false };
+  const o = sectionOffset(p.section, p.release), bx = p.x0 + o.x, by = p.y0 + o.y;
+  let dy: number, shift: number, tip: number;
+  if (t < p.land) { // falling as one piece, just starting to lean
+    const u = t - p.release, k = u / (p.land - p.release);
+    dy = Math.min(p.drop, 0.5 * DEATH.gravity * u * u); shift = 0.3 * k; tip = 0.4 * k;
+  } else { // on the floor: it shifts and tips the rest of the way, easing out
+    const u = clamp01((t - p.land) / CHUNK_SETTLE_MS), e = 1 - (1 - u) * (1 - u);
+    const fell = p.land > p.release ? 1 : 0; // a chunk already on the floor (the arms) starts its slump from upright
+    dy = p.drop; shift = 0.3 * fell + (1 - 0.3 * fell) * e; tip = 0.4 * fell + (1 - 0.4 * fell) * e;
+  }
+  const tilt = p.slope * tip * (bx + DEATH.piece / 2 - p.pivotX), lean = p.lean * tip * (p.footY - (by + DEATH.piece / 2));
+  return { x: snap2(bx + p.dx * shift + lean), y: snap2(by + dy + tilt), alpha: 1, released: true, landed: t >= p.land };
 }
-/** When the last block has come to rest (and the dust has faded). */
-export const crumbleMs = (plan: readonly CrumblePiece[]) => plan.reduce((m, p) => (p.release === Infinity ? m : Math.max(m, p.land + (p.dust ? DUST_FADE : 0))), 0);
+/** When the last chunk has come to rest. */
+export const crumbleMs = (plan: readonly CrumblePiece[]) => plan.reduce((m, p) => (p.release === Infinity ? m : Math.max(m, p.land + CHUNK_SETTLE_MS)), 0);
 /** The dais (boss kit 3): 160 × 80, centred, flush against the back wall; its top platform is x 20…140, y 0…60 of it —
  * wide enough for BOSS_SPRITE with a margin (owner: the boss must fit). */
 export const BOSS_DAIS = { x: (BOSS_SIZE - 160) / 2, y: BOSS_WALL_TOP, w: 160, h: 80 } as const;
