@@ -34,3 +34,4 @@ Fix 2026-09-30 (owner: "I don't see any puffed smoke"): the impact puffs did spa
 Update 2026-09-30 (owner: "I can barely see the puffs — a lot bigger and more prevalent, these pieces weigh much"): each heavy chunk (torso, arms) now throws 14 dust clouds growing to 20–36 px (head: 7, 14–20 px), 0.9 opacity thinning over 0.9–1.35 s, the ones at its ends thrown out farthest; 10 grit chips kicked up under gravity; and the room thuds (2 px, then 1) on every heavy landing. Capture `/art/boss-death-puff.png` (live, paused mid-impact).
 
 Tweak 2026-09-30 (owner: "a bit less, like 20 %"): heavy impact 11 clouds growing to 16–28 px (head 6, 12–16 px), 8 grit chips; opacity, lifetime and the room thud unchanged.
+Tweak 2026-09-30 (owner: "15 % less"): heavy impact 9 clouds growing to 14–24 px (head 5, 10–14 px), 7 grit chips.
