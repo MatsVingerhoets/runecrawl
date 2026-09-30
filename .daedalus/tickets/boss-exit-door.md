@@ -1,6 +1,6 @@
 ---
 title: Implement boss-room hidden exit door reveal and opening animation
-status: doing
+status: done
 created: 2026-09-30
 updated: 2026-09-30
 ---
@@ -28,9 +28,9 @@ Acceptance criteria:
 - [x] 4. The opening feels like ancient stone architecture, not a new object appearing
 - [x] 5. The open state clearly reveals a traversable exit
 - [x] 6. The player can visually understand progression is now available
-- [ ] 7. The animation fits the established pixel-art Egyptian tomb style
+- [x] 7. The animation fits the established pixel-art Egyptian tomb style
 - [x] 8. The animation is readable at gameplay scale
-- [ ] 9. The opening timing feels deliberate and satisfying, not too fast
+- [x] 9. The opening timing feels deliberate and satisfying, not too fast
 - [x] 10. The door remains open after the sequence completes
 - [x] 11. Explicit states (sealed / opening / open)
 - [x] 12. Existing boss room art is preserved rather than replaced entirely
@@ -50,3 +50,5 @@ Progress 2026-09-30 — step 2, the reveal (owner approved the end states: "that
 Owner feedback 2026-09-30: "i would only do a bigger orb flare" → `boss_sunglow_01_flare` (≈ 6-px halo, brighter centre, `FLARE_RECT`), the flare holds at full through the first quarter of the move, then fades. Everything else stays.
 
 Owner 2026-09-30: "make the animation a bit slower too, drag out the drama" → activation 800 ms, slab 2400 ms, settle 300 ms = 3.5 s (was 2.1 s; deliberately longer than the brief's 1–2.5 s).
+
+Approved by the owner 2026-09-30: "this is fantastic".

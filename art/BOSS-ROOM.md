@@ -89,3 +89,4 @@ carved registers carry the figurative detail instead. The teleport arrival (retu
 - 2026-09-30 — exit door end states approved ("that seems cool"); reveal built: 9 slab frames, 2.1-s sequence (orb flare → heavy slab lift with a 1-px rumble and stone dust → open), `/preview?scene=boss-door`, capture `/art/boss-door-reveal.png`. Awaiting the owner.
 - 2026-09-30 — owner: only change = a bigger orb flare → `boss_sunglow_01_flare` (wide ember halo + a brighter centre), holding at full while the slab starts to move. Capture `/art/boss-door-reveal.png`.
 - 2026-09-30 — owner: slower ("drag out the drama") → the reveal takes 3.5 s: activation 0.8 s, slab 2.4 s, settle 0.3 s.
+- 2026-09-30 — exit door approved ("this is fantastic"); ticket `boss-exit-door` done.
