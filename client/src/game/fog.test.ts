@@ -172,22 +172,3 @@ describe('fog of war on a shaped labyrinth (board-layouts-01): no cell and no mi
     expect(density(6 * PITCH + CELL / 2, 1 * PITCH + CELL / 2)).toBeGreaterThan(0.5); // the unknown right arm
   });
 });
-
-describe('fog of war: the boss room off the grid is hidden until reached (boss-teleport-03)', () => {
-  const boss = { x: 7 * PITCH, y: 2 * PITCH, w: 368, h: 368 }; // labyrinth-local, right of a 7×7 grid
-  const cells = fogCells(layout, 'C');
-  const withBoss = fogField(cells, 7, 7, [boss]);
-  const without = fogField(cells, 7, 7);
-  const at = (f: typeof withBoss, px: number, py: number) => {
-    const i = Math.floor((px - f.x0) / f.texel), j = Math.floor((py - f.y0) / f.texel);
-    return i < 0 || j < 0 || i >= f.w || j >= f.h ? 0 : f.data[j * f.w + i]!;
-  };
-  it('covers the boss room with mist, the field growing to reach it', () => {
-    expect(withBoss.w * withBoss.texel + withBoss.x0).toBeGreaterThan(boss.x + boss.w);
-    expect(at(withBoss, boss.x + boss.w / 2, boss.y + boss.h / 2)).toBeGreaterThan(0.9);
-  });
-  it('without it (the team has arrived), the boss room is clear and the grid mist is unchanged', () => {
-    expect(at(without, boss.x + boss.w / 2, boss.y + boss.h / 2)).toBe(0);
-    expect(at(withBoss, 6 * PITCH + CELL / 2, 6 * PITCH + CELL / 2)).toBeCloseTo(at(without, 6 * PITCH + CELL / 2, 6 * PITCH + CELL / 2), 5);
-  });
-});

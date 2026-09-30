@@ -433,10 +433,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const visibilityAt = new Map(visibility.map((c) => [`${c.x},${c.y}`, c.visibility]));
 
     // the mist: one field for the whole labyrinth; when it changed, morph out of whatever is on screen right now
-    // the boss room, off the grid, is hidden too until the team has teleported in: it lies in the mist like any unvisited
-    // room and is not drawn (owner, 2026-09-30); the server does not send it before then
-    const bossHidden = !bossRoom_;
-    const field = fogField(visibility, lab.cols, lab.rows, bossHidden ? [{ x: lab.alcove.x - lab.ox, y: lab.alcove.y - lab.oy, w: lab.alcove.w, h: lab.alcove.h }] : []);
+    const field = fogField(visibility, lab.cols, lab.rows);
     const was = fogPrev.get(lab.id);
     let from = field, start = -Infinity;
     if (was && sameField(was.field, field)) ({ from, start } = was);
@@ -574,9 +571,21 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const doorFrozen = import.meta.env.DEV && (window as unknown as { __doorFreeze?: number }).__doorFreeze !== undefined; // dev captures
     const opening = doorNow === 'open' && doorStart !== undefined && (doorFrozen || now - doorStart < EXIT_DOOR_MS + DUST_LIFE);
     const bossC = bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme], opening ? 'opening' : doorNow);
-    if (bossHidden) bossC.destroy({ children: true });
-    else rooms.addChild(bossC);
-    if (!bossHidden && opening && EXIT_DOOR_FRAMES.every((n) => hasArt(n))) {
+    rooms.addChild(bossC);
+    // until the team has teleported in, the boss room is blacked out like an unvisited room out of view — its shape
+    // under the darker veil, no mist, nothing inside shown (owner, 2026-09-30; the server does not send it before then);
+    // the veil lifts when the team arrives
+    {
+      const key = `${lab.id}:boss`;
+      const target = bossRoom_ ? 0 : FOG.revealedOpacity, was = scene.fog.veils.get(key);
+      if (!was) scene.fog.veils.set(key, { from: target, to: target, start: now, ms: 1 });
+      else if (was.to !== target) scene.fog.veils.set(key, { from: veilNow(was, now), to: target, start: now, ms: target === 0 ? FOG.adjacentToVisibleMs : FOG.veilChangeMs });
+      const g = new Graphics().rect(a.x, a.y, a.w, a.h).fill({ color: FOG.veilTint });
+      g.alpha = veilNow(scene.fog.veils.get(key)!, now);
+      veil.addChild(g);
+      scene.fog.veilObjs.push({ g, key, tweens: scene.fog.veils });
+    }
+    if (opening && EXIT_DOOR_FRAMES.every((n) => hasArt(n))) {
       const slab = sprite(EXIT_DOOR_FRAMES[0]!);
       slab.position.set(BOSS_DOOR.x, BOSS_DOOR.y);
       slab.tint = KIT_TINT[lab.theme];

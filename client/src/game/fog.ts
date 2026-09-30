@@ -125,9 +125,7 @@ export const veilRects = (cells: readonly FogCell[], corridors: readonly Pick<Ma
  * to get the drifting edge; blending two fields (`blendFogField`) makes the mass retreat and reshape.
  *
  * Off the grid the field is 0: the covers of the outer cells reach half a gap past the grid, so the mass ends in the
- * same drifting cloud edge along the plate frame and toward the boss alcove as everywhere else — except over `hidden`
- * rects (labyrinth-local px): areas off the grid that are hidden too, i.e. the boss room before the team has teleported
- * in (owner, 2026-09-30: blacked out like the unvisited rooms). The field grows to cover them.
+ * same drifting cloud edge along the plate frame and toward the boss alcove as everywhere else.
  */
 export interface FogField {
   /** top-left of the field, labyrinth-local screen px */
@@ -143,24 +141,19 @@ export interface FogField {
 /** Field margins around the grid, px (multiples of the texel): room for the edge to bulge past the outer covers. */
 export const FOG_FIELD = { texel: 8, margin: 40, right: 48 } as const;
 
-export function fogField(cells: readonly FogCell[], cols: number, rows: number, hidden: readonly Rect[] = []): FogField {
+export function fogField(cells: readonly FogCell[], cols: number, rows: number): FogField {
   const { texel, margin, right } = FOG_FIELD;
   const gridW = cols * PITCH - GAP, gridH = rows * PITCH - GAP;
-  const pad = GAP / 2; // a hidden rect is covered like a cell: half a gap past its edges
-  const x0 = Math.min(-margin, ...hidden.map((r) => Math.floor((r.x - pad - margin) / texel) * texel));
-  const y0 = Math.min(-margin, ...hidden.map((r) => Math.floor((r.y - pad - margin) / texel) * texel));
-  const xEnd = Math.max(gridW + GAP / 2 + right, ...hidden.map((r) => r.x + r.w + pad + margin));
-  const yEnd = Math.max(gridH + margin, ...hidden.map((r) => r.y + r.h + pad + margin));
-  const w = Math.ceil((xEnd - x0) / texel), h = Math.ceil((yEnd - y0) / texel);
+  const x0 = -margin, y0 = -margin;
+  const w = Math.ceil((gridW + GAP / 2 + right - x0) / texel), h = Math.ceil((gridH + margin - y0) / texel);
   const vis = new Map(cells.map((c) => [`${c.x},${c.y}`, c.visibility]));
   const mask = new Float32Array(w * h);
   const clear = new Float32Array(w * h);
-  const clearance = FOG.cloudClearance;
+  const pad = FOG.cloudClearance;
   for (let j = 0; j < h; j++) {
     const py = y0 + (j + 0.5) * texel;
     for (let i = 0; i < w; i++) {
       const px = x0 + (i + 0.5) * texel;
-      if (hidden.some((r) => px >= r.x - pad && py >= r.y - pad && px <= r.x + r.w + pad && py <= r.y + r.h + pad)) { mask[j * w + i] = 1; continue; }
       const cx = Math.floor((px + GAP / 2) / PITCH), cy = Math.floor((py + GAP / 2) / PITCH);
       const v = vis.get(`${cx},${cy}`);
       // off the grid or outside the labyrinth's shape (no cell there): clear, so the mass has a cloud edge along the frame
@@ -169,7 +162,7 @@ export function fogField(cells: readonly FogCell[], cols: number, rows: number, 
       if (v === 'hidden') mask[j * w + i] = 1;
       else {
         const lx = px - cx * PITCH, ly = py - cy * PITCH; // inside the cell's cover: is this on the room (+ clearance)?
-        if (lx >= -clearance && ly >= -clearance && lx <= CELL + clearance && ly <= CELL + clearance) clear[j * w + i] = 1;
+        if (lx >= -pad && ly >= -pad && lx <= CELL + pad && ly <= CELL + pad) clear[j * w + i] = 1;
       }
     }
   }
