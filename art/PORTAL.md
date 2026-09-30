@@ -20,8 +20,8 @@ room-dominating, flashing / strobing, many particles, fast or chaotic motion, an
 
 ## Palette (magical, but muted)
 
-Cool **blue / cyan · violet · teal** with desaturated glow accents; optional pale near-white highlight (a few pixels at
-the brightest frame), muted magenta or soft turquoise as a secondary accent. No rainbow, no harsh neon, no theme colours
+**Purple / magenta** (owner, 2026-09-30: "more purple / magenta" — the first concept was blue / teal): deep violet →
+purple → muted magenta, one pale lilac highlight (a few pixels at the brightest frame), desaturated glow accents. No rainbow, no harsh neon, no theme colours
 (sandstone, moss, crimson), nothing so dark it turns muddy on a dark floor. The palette is fixed per portal and listed
 in `scripts/portal-kit.mjs` once the concept is approved; outlines stay a dark neutral so it sits on every floor.
 
@@ -49,9 +49,9 @@ in `scripts/portal-kit.mjs` once the concept is approved; outlines stay a dark n
 
 `scripts/portal-kit.mjs` → `portal_01_f00…f15`: **28 × 28 authored = 56 × 56 on screen** (a 48-px ring + 4 px of glow),
 **16 frames at 8 fps = a 2-s loop**. Layers composited per frame: contact ring (semi-transparent `#120f1f`), rune ring
-(`#4a5080`, lit `#6a73a6`, shade `#353a5e`, outline `#17152a`, eight notches `#5d93b8` → `#8fd0dc` → `#c9ecef` as a light
-travels once around per loop), a two-armed spiral centre (`#2e2660 #3f3b86 #4f68a8 #6390bf #8cc7d6 #c4ecef`, ordered
-dither, half a turn per 8 frames = seamless), a breathing glow (`#5d93b8`, semi-transparent, 2 px). Centred at (80, 74)
+(`#5a3f78`, lit `#7a5a9e`, shade `#3f2b58`, outline `#1c1026`, eight notches `#b05fb8` → `#d78ad6` → `#f0cdef` as a
+light travels once around per loop), a two-armed spiral centre (`#2a1245 #44206a #652c8c #8c3fa3 #b862b8 #e7b3e2`,
+ordered dither, half a turn per 8 frames = seamless), a breathing glow (`#a64fb0`, semi-transparent, 2 px). Centred at (80, 74)
 in a cell (`PORTAL_CENTRE`, `portalPart()`), drawn inside the room's content so fog rules apply; a room gets it through
 `RoomView.portal` (not sent by the server yet). First take was too dark (read as a dark hole) → swirl and rim lifted a
 step. Captures `/art/portal-01.png` (1.4×), `/art/portal-01-x4.png`, `/art/portal-01-frames.png` (all 16 frames on the
@@ -73,3 +73,4 @@ ONE base concept first (idle state), placed and judged, revised, approved — on
 - 2026-09-30 — brief recorded; tickets `portal-00…04`.
 - 2026-09-30 — owner: the portal stands in the middle of the room (floor centre).
 - 2026-09-30 — concept 1 authored and placed in a ToA room; awaiting the owner's verdict before any variant or the 3-dungeon test.
+- 2026-09-30 — owner: recoloured to purple / magenta (from blue / teal); shapes and timing unchanged.

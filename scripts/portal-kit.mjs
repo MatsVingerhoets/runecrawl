@@ -2,24 +2,24 @@
 // ring lying on the floor with a swirling opening, seen from straight above. Built from four layers (so it can be
 // recoloured / reused), composited into one loop:
 //   1 ground contact — a thin, semi-transparent dark ring on the floor (anchors it on any floor, no drop shadow)
-//   2 rune ring     — a slate-violet rim, lit upper-left / shaded lower-right like the kit, eight neutral rune notches
+//   2 rune ring     — a dusky purple rim, lit upper-left / shaded lower-right like the kit, eight neutral rune notches
 //                     (no culture's script); a light travels around them once per loop
 //   3 centre        — a two-armed spiral of magical energy, quantised to 6 tones with an ordered dither; turns half a
 //                     turn every 8 frames (two-fold symmetric → seamless)
 //   4 glow          — a few semi-transparent pixels just outside the rim, breathing once per loop
 // 28 × 28 authored (24-px ring + 2 px of glow each side) → 56 × 56 on screen; 16 frames at 8 fps = a 2-s loop (the
-// swirl repeats every 8 frames = 1 s). Palette: muted blue / violet / teal + one pale highlight, no theme colours.
+// swirl repeats every 8 frames = 1 s). Palette: violet / purple / muted magenta + one pale lilac highlight, no theme colours.
 // Usage: node scripts/portal-kit.mjs → art/gen/portal_01_f00.png … portal_01_f15.png
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
-export const PORTAL = {
-  outline: '#17152a', // dark neutral navy-violet: sits on sandstone, moss or crimson floors alike
-  contact: '#120f1f',
-  rim: '#4a5080', rimLit: '#6a73a6', rimShade: '#353a5e', // one step lighter than the first take: a dark rim sank into dark floors
-  rune: '#5d93b8', runeLit: '#8fd0dc', runePeak: '#c9ecef',
-  swirl: ['#2e2660', '#3f3b86', '#4f68a8', '#6390bf', '#8cc7d6', '#c4ecef'], // violet → blue → teal → pale cyan (lifted: the first take read as a dark hole)
-  glow: '#5d93b8',
+export const PORTAL = { // owner, 2026-09-30: "more purple / magenta" (concept 1 was blue / teal)
+  outline: '#1c1026', // dark plum: sits on sandstone, moss or crimson floors alike
+  contact: '#140a1a',
+  rim: '#5a3f78', rimLit: '#7a5a9e', rimShade: '#3f2b58',
+  rune: '#b05fb8', runeLit: '#d78ad6', runePeak: '#f0cdef',
+  swirl: ['#2a1245', '#44206a', '#652c8c', '#8c3fa3', '#b862b8', '#e7b3e2'], // deep violet → purple → muted magenta → pale lilac
+  glow: '#a64fb0',
 };
 const S = 28, C = (S - 1) / 2, R_OUT = 11.6, R_IN = 8.8, FRAMES = 16;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);

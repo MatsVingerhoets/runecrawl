@@ -13,3 +13,5 @@ Acceptance criteria:
 - [ ] Shots in the ToA room at 1× and 2× (+ mid-loop frames); owner approves the direction
 
 2026-09-30 — `scripts/portal-kit.mjs` (rune ring + two-armed spiral + contact ring + breathing glow, 16 frames at 8 fps, 56 × 56), `portalPart()` / `PORTAL_CENTRE` (80, 74) + tests, `RoomView.portal`, dev scene `/preview?scene=portal`. First take too dark → lifted. Captures `/art/portal-01.png`, `-x4.png`, `-frames.png`. Awaiting the owner.
+
+2026-09-30 — owner: "make it more purple/magenta" → palette recoloured (violet → purple → muted magenta, pale lilac eye, plum outline); shapes and loop unchanged. Captures refreshed. Awaiting the owner.
