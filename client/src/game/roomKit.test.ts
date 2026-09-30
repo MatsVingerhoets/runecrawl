@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { type ChunkMotion, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -617,6 +617,19 @@ describe('the Warden\'s death: a heavy collapse, then a crumble (boss-death-02, 
       expect(Math.abs(Math.sin(2 * r.rot))).toBeLessThan(1e-9);
       expect(r.x % 2 + r.y % 2).toBe(0);
     }
+  });
+  it('settling: two chunks twist as they scrape, one digs in and stops dead while another glides on', () => {
+    const m = (c: string) => moving.find((p) => p.chunk === c)!.motion!;
+    for (const c of ['armL', 'head']) { // it turns past its square while it scrapes, then comes back as it stops
+      const k = m(c), square = (tt: number) => chunkAt({ ...k, twist: 0 }, tt).rot;
+      expect(Math.abs(m(c).twist)).toBeGreaterThan(0.1);
+      expect(Math.max(...Array.from({ length: 20 }, (_, i) => { const tt = k.land + ((i + 1) / 21) * (k.end - k.land); return Math.abs(chunkAt(k, tt).rot - square(tt)); }))).toBeGreaterThan(0.08);
+      expect(chunkAt(k, k.end).rot).toBeCloseTo(square(k.end), 9);
+    }
+    const speedAtStop = (k: ChunkMotion) => Math.abs(chunkAt(k, k.end - 1).x - chunkAt(k, k.end - 11).x) / 10;
+    expect(m('armR').dig).toBe(true);
+    expect(speedAtStop(m('armR'))).toBeGreaterThan(3 * speedAtStop(m('armL'))); // still moving when it stops: abrupt
+    expect(m('armR').end - m('armR').land).toBeLessThan(m('armL').end - m('armL').land); // …and sooner
   });
   it('the remains lie on the room floor round the dais, clear of the braziers and pillars; deterministic', () => {
     const all = restBox(plan, 1e9);

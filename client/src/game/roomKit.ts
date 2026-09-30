@@ -207,12 +207,16 @@ export function deathChunk(section: DeathSection): DeathChunk {
  * a tumbling chunk rides up over its edge, never through the floor) and scrapes to a stop. Rotation is about the
  * chunk's centre; every rest is a whole number of quarter turns, so the remains are pixel-exact.
  */
-interface ChunkFall { delay: number; fallX: number; tip: number; floor: number; hop: number; rock: number; slide: { x: number; y: number }; roll: number; slideMs: number }
+interface ChunkFall { delay: number; fallX: number; tip: number; floor: number; hop: number; rock: number; slide: { x: number; y: number }; roll: number; slideMs: number;
+  /** extra turn (rad) it picks up while it scrapes along, easing back square as it stops (0 = none) */
+  twist?: number;
+  /** 'dig': a heavy piece that bites into the floor and stops short with a small jolt, instead of gliding to a halt */
+  stop?: 'dig' }
 const CHUNK_FALL: Record<Exclude<DeathChunk, 'base'>, ChunkFall> = {
   torso: { delay: 0, fallX: 0, tip: 0, floor: 0, hop: 2, rock: 0.05, slide: { x: -6, y: 0 }, roll: 0, slideMs: 180 }, // the heavy core: slumps and stops — the pile
-  armL: { delay: 40, fallX: -10, tip: -1, floor: 14, hop: 3, rock: 0.1, slide: { x: -18, y: 4 }, roll: 0, slideMs: 320 }, // tips over leftward, scrapes out ≈ 34 %
-  armR: { delay: 110, fallX: 8, tip: 1, floor: 4, hop: 2, rock: 0.08, slide: { x: 12, y: 0 }, roll: 0, slideMs: 240 }, // the other way, later, stops sooner ≈ 24 %
-  head: { delay: 70, fallX: 10, tip: 0, floor: 30, hop: 3, rock: 0.12, slide: { x: 26, y: 2 }, roll: 2, slideMs: 360 }, // off the top, tumbles end over end ≈ 43 %
+  armL: { delay: 40, fallX: -10, tip: -1, floor: 14, hop: 3, rock: 0.1, slide: { x: -20, y: 4 }, roll: 0, slideMs: 360, twist: -0.22 }, // tips over leftward, scrapes out, twisting, travels on ≈ 39 %
+  armR: { delay: 110, fallX: 8, tip: 1, floor: 4, hop: 2, rock: 0.08, slide: { x: 12, y: 0 }, roll: 0, slideMs: 150, stop: 'dig' }, // the other way, later, bites in and stops dead ≈ 30 %
+  head: { delay: 70, fallX: 10, tip: 0, floor: 30, hop: 3, rock: 0.12, slide: { x: 26, y: 2 }, roll: 2, slideMs: 360, twist: 0.18 }, // off the top, tumbles end over end, over-rolls a touch ≈ 43 %
 };
 const HOP_MS = 90;
 
@@ -221,8 +225,10 @@ export interface ChunkMotion {
   release: number; land: number; end: number;
   /** centre at release; its size then (for riding up over its edge while it turns) */
   cx: number; cy: number; w: number; h: number;
-  floorY: number; fallX: number; tip: number; hop: number; rock: number; slide: { x: number; y: number }; roll: number;
+  floorY: number; fallX: number; tip: number; hop: number; rock: number; slide: { x: number; y: number }; roll: number; twist: number; dig: boolean;
 }
+/** The chunk's footprint where it hits the floor: centre x and half its width then (the renderer puffs dust along it). */
+export const chunkFootprint = (m: ChunkMotion) => { const r = m.tip * (Math.PI / 2); return { x: m.cx + m.fallX, y: m.floorY, half: (Math.abs(Math.cos(r)) * m.w + Math.abs(Math.sin(r)) * m.h) / 2 }; };
 const halfHeight = (m: ChunkMotion, rot: number) => (Math.abs(Math.cos(rot)) * m.h + Math.abs(Math.sin(rot)) * m.w) / 2;
 export function chunkAt(m: ChunkMotion, t: number): { x: number; y: number; rot: number } {
   const Q = Math.PI / 2;
@@ -230,9 +236,11 @@ export function chunkAt(m: ChunkMotion, t: number): { x: number; y: number; rot:
     const u = t - m.release, k = clamp01(u / (m.land - m.release)), rot = m.tip * Q * k * k;
     return { x: m.cx + m.fallX * k, y: Math.min(m.cy + 0.5 * DEATH.gravity * u * u, m.floorY - halfHeight(m, rot)), rot };
   }
-  const u = clamp01((t - m.land) / (m.end - m.land)), e = 1 - (1 - u) ** 3; // the scrape: momentum dying on the stone
-  const rot = (m.tip + m.roll * e) * Q + (u < 1 ? m.rock * Math.sin(u * Math.PI * 3) * (1 - u) : 0);
-  const hopY = hop(m.hop, (t - m.land) / HOP_MS);
+  const u = clamp01((t - m.land) / (m.end - m.land));
+  const e = m.dig ? 1 - (1 - u) ** 1.4 : 1 - (1 - u) ** 3; // the scrape: gliding to a halt — or, dug in, still moving when it stops dead
+  const rot = (m.tip + m.roll * e) * Q + (u < 1 ? m.rock * Math.sin(u * Math.PI * 3) * (1 - u) + m.twist * Math.sin(Math.PI * u) * (1 - u * u) : 0);
+  const jolt = m.dig ? hop(1, (t - m.end + 60) / 60) : 0; // the dead stop: its far end kicks up a pixel
+  const hopY = hop(m.hop, (t - m.land) / HOP_MS) + jolt;
   return { x: m.cx + m.fallX + m.slide.x * e, y: m.floorY + m.slide.y * e - halfHeight(m, rot) + hopY, rot };
 }
 const hop = (h: number, u: number) => (u > 0 && u < 1 ? -h * Math.sin(Math.PI * u) : 0);
@@ -262,7 +270,7 @@ export function crumblePlan(art: BossArt): CrumblePiece[] {
     const at = mine.map((p) => { const o = sectionOffset(p.section, release); return { x: p.x0 + o.x, y: p.y0 + o.y }; });
     const x0 = Math.min(...at.map((q) => q.x)), x1 = Math.max(...at.map((q) => q.x + P)), y0 = Math.min(...at.map((q) => q.y)), y1 = Math.max(...at.map((q) => q.y + P));
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, floorY = BOSS_CONTACT.y + f.floor;
-    const motion: ChunkMotion = { release, land: 0, end: 0, cx, cy, w: x1 - x0, h: y1 - y0, floorY, fallX: f.fallX, tip: f.tip, hop: f.hop, rock: f.rock, slide: f.slide, roll: f.roll };
+    const motion: ChunkMotion = { release, land: 0, end: 0, cx, cy, w: x1 - x0, h: y1 - y0, floorY, fallX: f.fallX, tip: f.tip, hop: f.hop, rock: f.rock, slide: f.slide, roll: f.roll, twist: f.twist ?? 0, dig: f.stop === 'dig' };
     const restHalf = halfHeight(motion, f.tip * (Math.PI / 2));
     motion.land = release + Math.sqrt((2 * Math.max(0, floorY - restHalf - cy)) / DEATH.gravity);
     motion.end = motion.land + f.slideMs;

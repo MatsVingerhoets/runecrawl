@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, type Texture, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, crumblePlan, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -115,20 +115,19 @@ function doorTicker(scene: Scene) {
           c.s.rotation = q.rot;
           c.s.alpha = q.alpha;
           if (q.released && !c.released) d.crumble.box.addChild(c.s); // loose blocks fall in front of what still stands
-          if (q.landed && !c.landed && !d.crumble.hit.has(c.p.chunk)) { // a chunk hits the floor: a little dust + a few chips at its foot
+          if (q.landed && !c.landed && c.p.motion && !d.crumble.hit.has(c.p.chunk)) { // a chunk hits the floor: a small low puff along its footprint
             d.crumble.hit.add(c.p.chunk);
-            const foot = Math.max(...d.crumble.pieces.filter((o) => o.p.chunk === c.p.chunk).map((o) => o.s.y)) + DEATH.piece - 2;
-            const xs = d.crumble.pieces.filter((o) => o.p.chunk === c.p.chunk).map((o) => o.s.x);
-            const x0 = Math.min(...xs), x1 = Math.max(...xs) + DEATH.piece;
-            for (let k = 0; k < 4; k++) {
+            const f = chunkFootprint(c.p.motion), big = c.p.chunk !== 'head';
+            for (let k = 0; k < (big ? 8 : 3); k++) {
+              const x = f.x - f.half + Math.random() * 2 * f.half, out = x < f.x ? -1 : 1;
               const g = new Graphics().rect(0, 0, 2, 2).fill({ color: DUST[Math.floor(Math.random() * DUST.length)]! });
               d.dust.addChild(g);
-              d.motes.push({ g, x: x0 + Math.random() * (x1 - x0), y: foot, vx: (Math.random() - 0.5) * 0.012, vy: -0.01, born: now, life: DUST_LIFE });
+              d.motes.push({ g, x, y: f.y - 2 - Math.floor(Math.random() * 2) * 2, vx: out * (0.008 + Math.random() * 0.012), vy: -0.006 - Math.random() * 0.006, born: now, life: 450 + Math.random() * 250 });
             }
-            for (let k = 0; k < 2; k++) {
+            for (let k = 0; k < (big ? 2 : 1); k++) { // a chip or two skitter off the edges, staying by the chunk
               const side = k === 0 ? -1 : 1, g = new Graphics().rect(0, 0, 2, 2).fill({ color: CHIPS[Math.floor(Math.random() * CHIPS.length)]! });
               d.dust.addChild(g);
-              d.motes.push({ g, x: side < 0 ? x0 + 2 : x1 - 4, y: foot - 4, vx: side * (0.004 + Math.random() * 0.006), vy: -0.015, grav: 0.0008, floor: foot + 2, born: now, life: 900 }); // chips stay by the pile
+              d.motes.push({ g, x: f.x + side * (f.half - 2), y: f.y - 4, vx: side * (0.004 + Math.random() * 0.006), vy: -0.015, grav: 0.0008, floor: f.y, born: now, life: 800 });
             }
           }
           c.landed = q.landed;
