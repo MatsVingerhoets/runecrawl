@@ -77,7 +77,7 @@ interface DoorObj {
   /** one-shot effects already spawned: the jolt's dust burst, the settle puff */
   burst: boolean; puff: boolean;
   /** the defeated boss crumbling onto the dais */
-  crumble: { box: Container; lit: boolean; hit: Set<string>; pieces: { s: Sprite; p: CrumblePiece; live: Texture; dead: Texture; landed: boolean; released: boolean }[] } | null;
+  crumble: { box: Container; lit: boolean; hit: Set<string>; thud: number; pieces: { s: Sprite; p: CrumblePiece; live: Texture; dead: Texture; landed: boolean; released: boolean }[] } | null;
   dust: Container;
   /** dust motes drift at a steady speed; stone chips (`grav`) drop and come to rest on `floor` */
   motes: { g: Graphics; x: number; y: number; vx: number; vy: number; born: number; life: number; grav?: number; floor?: number;
@@ -89,7 +89,7 @@ interface DoorObj {
 const DUST = [0x896a3e, 0x745c3a, 0x6a512e]; // the wall's own stone tones: dust off the slab and lintel
 const DUST_LIFE = 700;
 const CHIPS = [0x543e23, 0x443118, 0x5f4828]; // darker stone chips off the slab's edges
-const PUFF = [0xb5a07a, 0xa89170, 0xc2ae88]; // pale stone dust: lighter than the floor so the impact reads
+const PUFF = [0xcbb892, 0xbfa981, 0xd8c7a3, 0xb39c74]; // pale stone dust: well lighter than the floor so the impact reads
 const SEAL_EYE = { x: 34, y: 10, w: 4, h: 2 }; // the cartouche's red eye on the sealed slab, px inside BOSS_DOOR
 const SEAL_LIT = 0xe07c46, SEAL_HALO = 0xb8562f;
 
@@ -121,18 +121,20 @@ function doorTicker(scene: Scene) {
           if (q.landed && !c.landed && c.p.motion && !d.crumble.hit.has(c.p.chunk)) { // a chunk hits the floor: a small low puff along its footprint
             d.crumble.hit.add(c.p.chunk);
             const f = chunkFootprint(c.p.motion), big = c.p.chunk !== 'head';
-            for (let k = 0, n = big ? 6 : 3; k < n; k++) { // pale dust blobs billowing out low along the floor from under it
-              const x = f.x - f.half + ((k + 0.5) / n) * 2 * f.half + (Math.random() - 0.5) * 6, out = x < f.x ? -1 : 1;
+            for (let k = 0, n = big ? 14 : 7; k < n; k++) { // a heavy impact: a thick bank of pale dust rolling out low from under it
+              const x = f.x - f.half + ((k + 0.5) / n) * 2 * f.half + (Math.random() - 0.5) * 8, out = x < f.x ? -1 : 1;
+              const edge = Math.abs(x - f.x) / Math.max(1, f.half); // the clouds at its ends are thrown out the farthest
               const g = new Graphics(), color = PUFF[k % PUFF.length]!;
               d.dust.addChild(g);
-              d.motes.push({ g, x, y: f.y + 2, vx: out * (0.012 + Math.random() * 0.018), vy: -0.008 - Math.random() * 0.008, born: now, life: 550 + Math.random() * 250, grow: big ? 12 + Math.floor(Math.random() * 3) * 2 : 8, color });
+              d.motes.push({ g, x, y: f.y + 4, vx: out * (0.01 + edge * 0.045 + Math.random() * 0.015), vy: -0.012 - Math.random() * 0.016, born: now, life: 900 + Math.random() * 450, grow: big ? 20 + Math.floor(Math.random() * 9) * 2 : 14 + Math.floor(Math.random() * 4) * 2, color });
             }
-            for (let k = 0; k < (big ? 5 : 2); k++) { // …and a little grit kicked up with it
+            for (let k = 0; k < (big ? 10 : 4); k++) { // …and grit kicked up with it
               const x = f.x - f.half + Math.random() * 2 * f.half;
-              const g = new Graphics().rect(0, 0, 2, 2).fill({ color: DUST[Math.floor(Math.random() * DUST.length)]! });
+              const g = new Graphics().rect(0, 0, 2, 2).fill({ color: CHIPS[Math.floor(Math.random() * CHIPS.length)]! });
               d.dust.addChild(g);
-              d.motes.push({ g, x, y: f.y - 2, vx: (x < f.x ? -1 : 1) * (0.01 + Math.random() * 0.012), vy: -0.012 - Math.random() * 0.01, born: now, life: 450 + Math.random() * 200 });
+              d.motes.push({ g, x, y: f.y - 2, vx: (x < f.x ? -1 : 1) * (0.015 + Math.random() * 0.025), vy: -0.05 - Math.random() * 0.04, grav: 0.0006, floor: f.y + 2 + Math.floor(Math.random() * 3) * 2, born: now, life: 700 + Math.random() * 300 });
             }
+            if (big) d.crumble.thud = now; // the room feels it
             for (let k = 0; k < (big ? 2 : 1); k++) { // a chip or two skitter off the edges, staying by the chunk
               const side = k === 0 ? -1 : 1, g = new Graphics().rect(0, 0, 2, 2).fill({ color: CHIPS[Math.floor(Math.random() * CHIPS.length)]! });
               d.dust.addChild(g);
@@ -143,7 +145,8 @@ function doorTicker(scene: Scene) {
           c.released = q.released;
         }
       }
-      d.room.position.set(d.home.x + at.offset.x, d.home.y + at.offset.y); // whole screen px: jolt, rumble, settle thud
+      const since = d.crumble ? now - d.crumble.thud : Infinity, thud = since < 50 ? 2 : since < 110 ? 1 : 0; // a heavy chunk hits: the room drops 2 px, then 1
+      d.room.position.set(d.home.x + at.offset.x, d.home.y + at.offset.y + thud); // whole screen px: jolt, rumble, settle thud
       const spawn = (colors: readonly number[], m: Omit<DoorObj['motes'][number], 'g' | 'born'>) => {
         const g = new Graphics().rect(0, 0, 2, 2).fill({ color: colors[Math.floor(Math.random() * colors.length)]! });
         d.dust.addChild(g);
@@ -177,14 +180,14 @@ function doorTicker(scene: Scene) {
         const y = m.grav ? Math.min(m.floor ?? Infinity, m.y + m.vy * age + 0.5 * m.grav * age * age) : m.y + m.vy * age;
         m.g.position.set(Math.round((m.x + m.vx * age) / 2) * 2, Math.round(y / 2) * 2); // on the 2-px pixel grid
         if (m.grow) { // a puff: billows out and thins — redrawn only when it steps up a size
-          const k = age / m.life, size = Math.round((4 + (m.grow - 4) * Math.sqrt(k)) / 2) * 2;
-          if (size !== m.size) { // a pixel cloud: corners cut off (2 px, and 4 px on the bigger ones)
+          const k = age / m.life, size = Math.round((6 + (m.grow - 6) * Math.sqrt(k)) / 2) * 2;
+          if (size !== m.size) { // a pixel cloud, corners stepped off so it reads round
             m.size = size;
-            const c = size >= 10 ? 4 : 2;
-            m.g.clear().rect(-size / 2 + c, -size, size - 2 * c, size).rect(-size / 2, -size + c, size, size - 2 * c).fill({ color: m.color! });
-            if (c === 4) m.g.rect(-size / 2 + 2, -size + 2, size - 4, size - 4).fill({ color: m.color! });
+            const c = size >= 20 ? 6 : size >= 10 ? 4 : 2, x = -size / 2, y = -size;
+            m.g.clear().rect(x + c, y, size - 2 * c, size).rect(x, y + c, size, size - 2 * c).fill({ color: m.color! });
+            if (c > 2) m.g.rect(x + c / 2, y + c / 2, size - c, size - c).fill({ color: m.color! });
           }
-          m.g.alpha = 0.75 * (1 - k) ** 1.5;
+          m.g.alpha = 0.9 * (1 - k) ** 1.3;
         } else m.g.alpha = m.grav ? Math.min(1, 3 * (1 - age / m.life)) : 0.85 * (1 - age / m.life); // chips stay solid, then fade where they lie
         return true;
       });
@@ -683,7 +686,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           return [{ s: sp, p, live, dead, landed: q.landed, released: q.released }];
         });
         bossC.addChild(box);
-        if (opening) crumble = { box, lit: deathLit(t), hit: new Set(pieces.filter((c) => c.landed).map((c) => c.p.chunk)), pieces };
+        if (opening) crumble = { box, lit: deathLit(t), thud: -Infinity, hit: new Set(pieces.filter((c) => c.landed).map((c) => c.p.chunk)), pieces };
       }
     }
     // until the team has teleported in, the boss room is blacked out like an unvisited room out of view — its shape
