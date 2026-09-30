@@ -45,6 +45,18 @@ in `scripts/portal-kit.mjs` once the concept is approved; outlines stay a dark n
 - Centre loop: **8 frames at 8 fps (1 s)**; ring: 8 frames at 4 fps or a slower independent cycle; glow: ping-pong.
   Loops must be seamless (last frame → first without a jump).
 
+## Concept 1 (portal-01, 2026-09-30)
+
+`scripts/portal-kit.mjs` → `portal_01_f00…f15`: **28 × 28 authored = 56 × 56 on screen** (a 48-px ring + 4 px of glow),
+**16 frames at 8 fps = a 2-s loop**. Layers composited per frame: contact ring (semi-transparent `#120f1f`), rune ring
+(`#4a5080`, lit `#6a73a6`, shade `#353a5e`, outline `#17152a`, eight notches `#5d93b8` → `#8fd0dc` → `#c9ecef` as a light
+travels once around per loop), a two-armed spiral centre (`#2e2660 #3f3b86 #4f68a8 #6390bf #8cc7d6 #c4ecef`, ordered
+dither, half a turn per 8 frames = seamless), a breathing glow (`#5d93b8`, semi-transparent, 2 px). Centred at (80, 74)
+in a cell (`PORTAL_CENTRE`, `portalPart()`), drawn inside the room's content so fog rules apply; a room gets it through
+`RoomView.portal` (not sent by the server yet). First take was too dark (read as a dark hole) → swirl and rim lifted a
+step. Captures `/art/portal-01.png` (1.4×), `/art/portal-01-x4.png`, `/art/portal-01-frames.png` (all 16 frames on the
+ToA floor tone); live: `/preview?scene=portal`.
+
 ## Test scenes (ticket 2)
 
 `/preview?scene=portal`: the portal in (1) the ToA kit room, (2) a CoX-toned and (3) a ToB-toned test room (the kit
@@ -60,3 +72,4 @@ ONE base concept first (idle state), placed and judged, revised, approved — on
 
 - 2026-09-30 — brief recorded; tickets `portal-00…04`.
 - 2026-09-30 — owner: the portal stands in the middle of the room (floor centre).
+- 2026-09-30 — concept 1 authored and placed in a ToA room; awaiting the owner's verdict before any variant or the 3-dungeon test.

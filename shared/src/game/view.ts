@@ -15,6 +15,8 @@ export interface RoomView {
   chest?: { emptied: boolean };
   /** A reward sprite to show in the room's right lane (content kit). Not sent by the server yet: which rooms carry one is decided in content-kit-10. */
   reward?: 'key';
+  /** The room holds a portal (art/PORTAL.md). Not sent by the server yet: the teleport rule comes with boss-teleport 1–2. */
+  portal?: boolean;
 }
 
 export interface EdgeView {

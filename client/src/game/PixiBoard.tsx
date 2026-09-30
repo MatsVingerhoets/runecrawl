@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, type Sprite, type Ticker } from 'pixi.js';
 import type { LabyrinthTheme, RoomView, TeamToken, TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -227,10 +227,16 @@ const darken = (color: number, f: number) => {
  * `cell.content` — sprites on their lane contact points (placement rules) and the label (label rules).
  * Swap a sprite name in the config and nothing else changes.
  */
-function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container()): Container {
+function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal = false): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   c.addChild(sprites); // content sprites + label on their own, so fog of war can fade them out of a room that leaves view
+  if (portal && PORTAL_FRAMES.every((n) => hasArt(n))) { // the portal lies in the middle of the room (art/PORTAL.md)
+    const p = portalPart();
+    const sp = partSprite(p);
+    sp.position.set(p.x, p.y);
+    sprites.addChild(sp);
+  }
   for (const part of cell.content) {
     if (!hasArt(part.name)) continue;
     const sp = sprite(part.name);
@@ -434,7 +440,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const sprites = new Container();
         sprites.alpha = veilNow(scene.fog.shows.get(key)!, now);
         scene.fog.veilObjs.push({ g: sprites, key, tweens: scene.fog.shows });
-        const cell = roomContent(o, dim, mc, sprites);
+        const cell = roomContent(o, dim, mc, sprites, !!r.portal);
         makeInteractive(cell, r);
         contents.addChild(cell);
       }

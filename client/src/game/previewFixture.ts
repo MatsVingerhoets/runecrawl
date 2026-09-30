@@ -141,3 +141,24 @@ function walkScene<R, E>(step: number, room: (x: number, y: number, visited: boo
   const cur = path[path.length - 1]!;
   return { rooms: [...rooms.values()], edges, current: `fog-${cur[0]}-${cur[1]}` };
 }
+
+/**
+ * Portal kit (art/PORTAL.md): the portal in a real ToA room at gameplay scale (`/preview?scene=portal`) — a plain room
+ * either side for comparison, a token standing in the portal room, the label below it. All rooms discovered, the
+ * current room is the boss room, so no veil or current-room frame covers them.
+ */
+export const portalSceneView: TeamView = {
+  board: { id: 'portal-scene', name: 'Portal scene', labyrinths: [{ id: 'pscene', name: 'Portal — ToA room', theme: 'toa', grid: { cols: 3, rows: 1 } }] },
+  rooms: [
+    { id: 'pscene-a-5', labyrinth: 'pscene', kind: 'task', name: 'Giant rats: 3 Bones', x: 0, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
+    { id: 'pscene-portal-1', labyrinth: 'pscene', kind: 'task', name: 'Portal', x: 1, y: 0, visited: true, portal: true },
+    { id: 'pscene-b-5', labyrinth: 'pscene', kind: 'start', name: 'Entrance', x: 2, y: 0, visited: true },
+    { id: 'pscene-boss', labyrinth: 'pscene', kind: 'boss', name: 'Tombs of Amascut', x: 3, y: 0, visited: false },
+  ],
+  edges: [
+    { from: 'pscene-a-5', to: 'pscene-portal-1' },
+    { from: 'pscene-portal-1', to: 'pscene-b-5' },
+  ],
+  state: { currentRoom: 'pscene-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] },
+};
+export const portalSceneTeams: TeamToken[] = [{ teamId: 'me', name: 'Team Mats', color: '#e63946', room: 'pscene-a-5', finished: false, roomsVisited: 3 }];

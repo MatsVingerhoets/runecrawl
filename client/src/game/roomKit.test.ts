@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bossWearParts, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { bossWearParts, PORTAL_RING, PORTAL_SIZE, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -466,5 +466,21 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   it('centres the floor tile on the room axis, so its seams are symmetric about the path', () => {
     const seams = [...new Set(parts.filter((p) => p.layer === 'floor' && p.ox === 0 && p.x > WALL).map((p) => p.x))];
     expect(seams.map((x) => BOSS_SIZE / 2 - x).sort((a, b) => a - b)).toEqual([-64, 64]);
+  });
+});
+
+describe('portal (portal kit 1): in the middle of the room, clear of the label band', () => {
+  const p = portalPart();
+  it('is centred on the room and sits just above the floor centre', () => {
+    expect(p.x + p.w / 2).toBe(CELL / 2);
+    expect(p.y + p.h / 2).toBeLessThan(FLOOR_RECT.y + FLOOR_RECT.h / 2);
+    expect(p.y + p.h / 2).toBeGreaterThanOrEqual(FLOOR_RECT.y + FLOOR_RECT.h / 2 - 12);
+  });
+  it('keeps its ring inside the floor and above the label band; loops over 16 frames at 8 fps', () => {
+    const ringTop = p.y + (PORTAL_SIZE - PORTAL_RING) / 2, ringBottom = ringTop + PORTAL_RING;
+    expect(ringTop).toBeGreaterThanOrEqual(FLOOR_RECT.y);
+    expect(ringBottom).toBeLessThanOrEqual(LABEL_BAND.y);
+    expect(p.frames).toHaveLength(16);
+    expect(p.fps).toBe(8);
   });
 });
