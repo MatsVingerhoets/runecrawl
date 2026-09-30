@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_DAIS, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -589,47 +589,40 @@ describe('the Warden\'s death: a heavy collapse, then a crumble (boss-death-02, 
     }
     return { x0: B[0]!, x1: B[1]!, y0: B[2]!, y1: B[3]!, cx: (B[0]! + B[1]!) / 2 };
   };
-  it('the chunks come down heavy: they drop, topple, hop at most 4 px, skid a short way and stop', () => {
+  it('3–5 large chunks visibly break away: ≥ 2 travel 20–40 % of the boss width, one a bit farther, in different directions', () => {
+    const W = 84, names = [...new Set(moving.map((p) => p.chunk))];
+    const dx = Object.fromEntries(names.map((c) => { const ps = moving.filter((p) => p.chunk === c); return [c, restBox(ps, 1e9).cx - restBox(ps, 0).cx]; }));
+    const far = Object.values(dx).filter((d) => Math.abs(d) >= 0.2 * W);
+    expect(far.length).toBeGreaterThanOrEqual(3); expect(far.length).toBeLessThanOrEqual(5);
+    expect(Object.values(dx).filter((d) => Math.abs(d) >= 0.2 * W && Math.abs(d) <= 0.4 * W).length).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...Object.values(dx).map(Math.abs))).toBeLessThanOrEqual(0.55 * W); // not flung
+    expect(far.some((d) => d < 0) && far.some((d) => d > 0)).toBe(true);
+    expect(Math.abs(Math.abs(dx.armL!) - Math.abs(dx.armR!))).toBeGreaterThanOrEqual(4); // not mirrored
+    expect(Math.abs(dx.torso!)).toBeLessThanOrEqual(8); // the core stays: the pile
+  });
+  it('they rotate while moving, hit the floor, slide / tumble and stop — never through the floor, at pixel-exact rest', () => {
     for (const c of new Set(moving.map((p) => p.chunk))) {
       const m = moving.find((p) => p.chunk === c)!.motion!;
-      let lowest = -Infinity;
-      for (let t = m.release; t <= m.end + 100; t += 5) {
-        const y = chunkAt(m, t).y;
-        expect(y).toBeGreaterThanOrEqual(lowest - 4.01 - Math.max(0, -m.slide.y)); // never flung up: only the small hops (and a skid back toward the pile)
-        lowest = Math.max(lowest, y);
+      if (c !== 'torso') expect(Math.abs(chunkAt(m, m.end).rot)).toBeGreaterThanOrEqual(Math.PI / 2 - 1e-9); // turned at least a quarter
+      for (let t = m.land; t <= m.end; t += 5) {
+        const q = chunkAt(m, t), half = (Math.abs(Math.cos(q.rot)) * m.h + Math.abs(Math.sin(q.rot)) * m.w) / 2;
+        expect(q.y + half).toBeLessThanOrEqual(m.floorY + Math.max(0, m.slide.y) + 0.01);
       }
-      expect(Math.abs(m.slide.x)).toBeLessThanOrEqual(16);
-      expect(chunkAt(m, m.end)).toEqual(chunkAt(m, 1e9)); // then it lies still
-      const rocks = Array.from({ length: 60 }, (_, i) => chunkAt(m, m.land + i * 5).rot - (i * 5 > 0 ? 0 : 0));
-      expect(rocks.some((r) => Math.abs(Math.sin(2 * r)) > 0.01)).toBe(true); // it rocks as it hits the floor…
-      expect(Math.abs(Math.sin(2 * chunkAt(m, m.end).rot))).toBeLessThan(1e-9); // …and settles square
-      expect(m.end - m.release).toBeLessThan(900); // short
+      expect(chunkAt(m, m.end)).toEqual(chunkAt(m, 1e9));
+      expect(m.end - m.land).toBeGreaterThanOrEqual(150); // a visible slide, not a snap
+      expect(m.end - m.release).toBeLessThan(900);
     }
-  });
-  it('a readable central pile with 2–4 large fragments scattered round it, not symmetric, at pixel-exact rest', () => {
-    const chunkNames = [...new Set(moving.map((p) => p.chunk))];
-    const travel = chunkNames.map((c) => { const ps = moving.filter((p) => p.chunk === c); return Math.abs(restBox(ps, 1e9).cx - restBox(ps, 0).cx) + Math.abs(restBox(ps, 1e9).y1 - restBox(ps, 0).y1); });
-    const far = travel.filter((d) => d >= 16).length;
-    expect(far).toBeGreaterThanOrEqual(2); expect(far).toBeLessThanOrEqual(4);
-    expect(new Set(travel.map(Math.round)).size).toBe(travel.length); // different stopping distances
-    expect(Math.abs(restBox(moving.filter((p) => p.chunk === 'torso'), 1e9).cx - BOSS_CONTACT.x)).toBeLessThanOrEqual(8); // the pile stays central
-    const rolled = moving.filter((p) => pieceAt(p, 1e9).rot !== 0);
-    expect(rolled.length).toBeGreaterThan(0);
     for (const p of plan) {
       const r = pieceAt(p, 1e9);
-      expect(Math.abs(Math.sin(2 * r.rot))).toBeLessThan(1e-9); // quarter turns only: crisp pixels at rest
+      expect(Math.abs(Math.sin(2 * r.rot))).toBeLessThan(1e-9);
       expect(r.x % 2 + r.y % 2).toBe(0);
     }
   });
-  it('the remains stay concentrated where the boss fell: on / at the edge of the dais, the torso stopping first; deterministic', () => {
+  it('the remains lie on the room floor round the dais, clear of the braziers and pillars; deterministic', () => {
     const all = restBox(plan, 1e9);
-    expect(all.x0).toBeGreaterThanOrEqual(BOSS_DAIS.x - 8);
-    expect(all.x1).toBeLessThanOrEqual(BOSS_DAIS.x + BOSS_DAIS.w + 8);
-    const ends = Object.fromEntries([...new Set(moving.map((p) => p.chunk))].map((c) => [c, moving.find((p) => p.chunk === c)!.motion!]));
-    expect(Math.abs(ends.torso!.slide.x) + Math.abs(ends.torso!.slide.y)).toBeLessThan(Math.abs(ends.head!.slide.x)); // the heavy one stops quickly, the head travels on
     expect(all.x0).toBeGreaterThanOrEqual(BOSS_BRAZIERS[0]!.x + BOSS_BRAZIER);
     expect(all.x1).toBeLessThanOrEqual(BOSS_BRAZIERS[1]!.x);
-    expect(all.y1).toBeLessThanOrEqual(BOSS_DAIS.y + BOSS_DAIS.h + 2);
+    expect(all.y1).toBeLessThanOrEqual(Math.min(...BOSS_PILLARS.map((p) => p.y)));
     expect(crumblePlan(art)).toEqual(plan);
   });
 });
