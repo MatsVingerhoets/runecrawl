@@ -510,8 +510,9 @@ describe('boss exit door reveal sequence (boss-exit-door)', () => {
     expect(exitDoorAt(EXIT_DOOR_MS - 1)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, open: false });
     expect(exitDoorAt(EXIT_DOOR_MS)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, flare: 0, shake: 0, dust: false, open: true });
   });
-  it('is slow and dramatic: ≈ 3.5 s in total, the slab alone ≈ 2.4 s (owner, 2026-09-30: slower than the brief\'s 1–2.5 s)', () => {
-    expect(EXIT_DOOR_MS).toBe(3500);
+  it('is slow and dramatic: ≈ 4.7 s in total, the slab alone ≈ 2.4 s, waiting 2 s before it moves (owner, 2026-09-30)', () => {
+    expect(EXIT_DOOR_MS).toBe(4700);
+    expect(activateMs).toBe(2000);
     expect(moveMs).toBe(2400);
   });
   it('while opening, the static door part is left out (the renderer plays the frames)', () => {
@@ -538,6 +539,6 @@ describe('the Warden crumbling (boss-teleport 5, owner)', () => {
   it('never rises, is deterministic, and is over well before the door is open', () => {
     for (const p of plan) for (let t = 0; t < 2000; t += 50) expect(pieceAt(p, t + 50).y).toBeGreaterThanOrEqual(pieceAt(p, t).y);
     expect(crumblePlan(art, 'toa')).toEqual(plan);
-    expect(crumbleMs(plan)).toBeLessThan(EXIT_DOOR_MS * 0.6);
+    expect(crumbleMs(plan)).toBeLessThan(EXIT_DOOR_TIMING.activateMs - 500); // the rubble has settled before the door moves
   });
 });

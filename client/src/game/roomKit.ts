@@ -222,7 +222,7 @@ export type ExitDoorState = 'sealed' | 'opening' | 'open';
 /** The slab's frames, sealed → open (scripts/boss-kit.mjs `exitDoor(wall, lift)`, lift 0 … 8). */
 export const EXIT_DOOR_FRAMES = ['boss_door_01_sealed', ...Array.from({ length: 7 }, (_, i) => `boss_door_01_f${i + 1}`), 'boss_door_01_open'];
 /** The reveal sequence (ticket boss-exit-door): the orb reacts, then the heavy slab grinds up, then it settles. */
-export const EXIT_DOOR_TIMING = { activateMs: 800, moveMs: 2400, settleMs: 300 } as const; // owner 2026-09-30: slower, "drag out the drama" (was 450 / 1500 / 150)
+export const EXIT_DOOR_TIMING = { activateMs: 2000, moveMs: 2400, settleMs: 300 } as const; // owner 2026-09-30: slower, "drag out the drama" (was 450 / 1500 / 150); then "make the door wait a bit longer": the cue lasts 2 s so the Warden has crumbled (≈ 1.15 s) and the room holds still before the slab moves (was 800)
 export const EXIT_DOOR_MS = EXIT_DOOR_TIMING.activateMs + EXIT_DOOR_TIMING.moveMs + EXIT_DOOR_TIMING.settleMs;
 
 /** Where the reveal is `t` ms after it started: which slab frame, how bright the orb flares (0–1), how hard the wall
