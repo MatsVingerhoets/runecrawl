@@ -2,8 +2,9 @@ import { inShape, type Board, type DropTask, type Edge, type ItemType, type Laby
 
 /**
  * Generates one grid labyrinth (a rectangle, or any shape given by `mask`): a perfect maze (recursive backtracker) plus a few loops,
- * chests on the deepest dead ends, locked shortcut doors on the walls that save the most steps,
- * and a boss room hanging off the right edge. Deterministic per seed so boards are reproducible.
+ * chests on the deepest dead ends, locked shortcut doors on the walls that save the most steps, a teleport room in
+ * one of the farthest rooms (the ONLY way to the boss room, which stands apart from the grid; boss-teleport-02).
+ * Deterministic per seed so boards are reproducible.
  */
 export interface GridSpec {
   id: string;
@@ -26,7 +27,7 @@ export interface GridSpec {
   /** Extra openings added to the perfect maze so routes have choices. */
   loops: number;
   boss: { name: string; task: DropTask };
-  /** Row of the cell that exits to the boss room (default: middle row). */
+  /** Row the boss room is drawn beside (data only: the boss is reached by the teleport; default: middle row). */
   exitRow?: number;
 }
 
@@ -46,6 +47,9 @@ function mulberry32(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** The teleport is placed among this share of rooms farthest from the start (by walking distance). */
+export const TELEPORT_FAR_SHARE = 0.25;
 
 export const cellId = (lab: string, x: number, y: number): string => `${lab}-${y}-${x}`;
 
@@ -119,16 +123,24 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
 
   // boss exit + chests on the deepest dead ends (never the exit cell or start)
   const exitRow = spec.exitRow ?? Math.floor(rows / 2);
-  const exitCell = key(cols - 1, exitRow);
-  if (!inShape(grid, sx, sy) || !inShape(grid, cols - 1, exitRow)) throw new Error(`labyrinth ${id}: the start (${sx}, ${sy}) and the boss exit (${cols - 1}, ${exitRow}) must lie in its shape`);
+  if (!inShape(grid, sx, sy)) throw new Error(`labyrinth ${id}: the start (${sx}, ${sy}) must lie in its shape`);
   const shapeSize = Array.from({ length: rows }, (_, y) => Array.from({ length: cols }, (_, x) => inShape(grid, x, y))).flat().filter(Boolean).length;
   if (order.length !== shapeSize) throw new Error(`labyrinth ${id}: its shape is not connected (${order.length} of ${shapeSize} cells reachable)`);
-  const deadEnds = order.filter(([x, y]) => degree(x, y) === 1 && key(x, y) !== key(sx, sy) && key(x, y) !== exitCell).sort((a, b) => dist.get(key(...b))! - dist.get(key(...a))!);
+  const deadEnds = order.filter(([x, y]) => degree(x, y) === 1 && key(x, y) !== key(sx, sy)).sort((a, b) => dist.get(key(...b))! - dist.get(key(...a))!);
   const chestCells = new Map<string, ItemType[]>();
   spec.chests.forEach((contents, i) => {
     const cell = deadEnds[i];
     if (cell) chestCells.set(key(...cell), contents);
   });
+
+  // the teleport: a random room among the ~25 % farthest from the start by walking distance (locked doors do not count
+  // — they are added below), never the start or a chest (owner, 2026-09-30: it must not be found by luck)
+  const ranked = [...order].sort((a, b) => dist.get(key(...b))! - dist.get(key(...a))!);
+  const cutoff = dist.get(key(...ranked[Math.max(0, Math.round(order.length * TELEPORT_FAR_SHARE) - 1)]!))!; // ties at the cutoff count as far
+  const far = ranked.filter(([x, y]) => dist.get(key(x, y))! >= cutoff && key(x, y) !== key(sx, sy) && !chestCells.has(key(x, y)));
+  if (!far.length) throw new Error(`labyrinth ${id}: no room left for the teleport among the farthest ones`);
+  const tp = far[Math.floor(rnd() * far.length)]!;
+  const teleportCell = key(...tp);
 
   // locked shortcut doors: closed walls whose opening saves the most steps
   const doors: { a: [number, number]; b: [number, number]; key: ItemType }[] = [];
@@ -154,6 +166,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
     const k = key(x, y);
     const rid = cellId(id, x, y);
     if (k === key(sx, sy)) rooms.push({ id: rid, labyrinth: id, kind: 'start', name: 'Entrance', x, y });
+    else if (k === teleportCell) rooms.push({ id: rid, labyrinth: id, kind: 'teleport', name: 'Teleport', x, y });
     else if (chestCells.has(k)) rooms.push({ id: rid, labyrinth: id, kind: 'chest', name: 'Chest', x, y, chest: { contents: chestCells.get(k)! } });
     else {
       const task = spec.tasks[taskIndex++ % spec.tasks.length]!;
@@ -172,7 +185,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
     edges.push({ from: cellId(id, ax, ay), to: cellId(id, bx, by) });
   }
   for (const d of doors) edges.push({ from: cellId(id, ...d.a), to: cellId(id, ...d.b), door: { key: d.key } });
-  edges.push({ from: cellId(id, cols - 1, exitRow), to: bossId });
+  edges.push({ from: cellId(id, ...tp), to: bossId, teleport: true });
 
   return { labyrinth: { id, name: spec.name, ...(spec.theme ? { theme: spec.theme } : {}), entry: cellId(id, sx, sy), boss: bossId, grid }, rooms, edges };
 }

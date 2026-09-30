@@ -169,6 +169,22 @@ describe.skipIf(!handle)('game API', () => {
     expect(greenView.json().view.state.moves).toContainEqual({ to: door.to, blocked: 'locked', door: door.key });
   });
 
+  it('teleports from the teleport room to the boss room, one way; refuses anywhere else (boss-teleport-01)', async () => {
+    const lab = placeholderBoard.labyrinths[0]!;
+    const tp = Object.values(placeholderBoard.rooms).find((r) => r.labyrinth === lab.id && r.kind === 'teleport')!;
+    await place(redTeamId, first);
+    expect((await app.inject({ method: 'POST', url: '/api/game/teleport', cookies: cookies.p1 })).json()).toEqual({ error: 'no teleport here' });
+    await place(redTeamId, tp.id);
+    const here = await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 });
+    expect(here.json().view.state.moves).toContainEqual({ to: lab.boss, teleport: true });
+    expect(here.json().view.rooms.some((r: { id: string }) => r.id === lab.boss)).toBe(false); // blacked out until reached
+    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: lab.boss } })).json()).toEqual({ error: 'use-teleport' });
+    const went = await app.inject({ method: 'POST', url: '/api/game/teleport', cookies: cookies.p1 });
+    expect(went.statusCode).toBe(200);
+    expect(went.json().view.state.currentRoom).toBe(lab.boss);
+    expect(went.json().view.state.moves.map((m: { to: string }) => m.to)).toEqual([placeholderBoard.labyrinths[1]!.entry]); // no way back
+  });
+
   it("ignores any team id a client tries to smuggle in: actions always hit the caller's own team", async () => {
     await place(redTeamId, door.from, { inventory: { [door.key]: 1 } });
     await place(greenTeamId, door.from);

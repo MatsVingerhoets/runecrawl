@@ -122,3 +122,11 @@ button.link:hover { background: none; color: #e8d9b0; }
 .spec .card img { image-rendering: pixelated; border: 2px solid #5a2d0c; flex: none; }
 .spec .card .meta { font-size: 0.9rem; }
 .spec .card .meta p { margin: 0.3rem 0; color: #c9b58e; }
+/* boss flow prompts (BossPrompts.tsx): teleport ("no way back") and the door after the boss */
+.prompt-backdrop { position: fixed; inset: 0; background: rgba(10, 6, 4, 0.72); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 1rem; }
+.prompt { max-width: 26rem; background: #221c16; border: 3px solid #5a2d0c; box-shadow: 6px 6px 0 #0a0604; padding: 1.2rem 1.4rem; text-align: center; }
+.prompt h2 { margin-top: 0; color: #ffb000; font-size: 1.15rem; text-shadow: 2px 2px 0 #5a2d0c; }
+.prompt p { color: #e8d9b0; }
+.prompt-actions { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+button.secondary { background: #3a2a1a; color: #e8d9b0; }
+button.secondary:hover { background: #4a3826; }

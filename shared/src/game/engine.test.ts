@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyDrop, availableMoves, initialState, move, normalizeState, openChest, taskComplete, useKey } from './engine.js';
-import { tinyBoard } from './fixtures.js';
+import { applyDrop, availableMoves, initialState, move, normalizeState, openChest, taskComplete, teleport, useKey } from './engine.js';
+import { teleportBoard, tinyBoard } from './fixtures.js';
 import type { TeamState } from './types.js';
 
 const board = tinyBoard();
@@ -140,5 +140,39 @@ describe('task rules', () => {
     expect(s.currentRoomDone).toBe(false);
     s = ok(applyDrop(b, s, 'goblin mail'));
     expect(s.currentRoomDone).toBe(true);
+  });
+});
+
+describe('boss teleport (boss-teleport-01)', () => {
+  const board = teleportBoard();
+  const atTeleport = (): TeamState => {
+    let s = initialState(board);
+    s = ok(move(board, s, 'a'));
+    s = ok(applyDrop(board, s, 'Goblin mail'));
+    return ok(move(board, s, 'tp'));
+  };
+  it('the teleport room has no task: arriving there, the team may use it at once', () => {
+    const s = atTeleport();
+    expect(s.currentRoomDone).toBe(true);
+    expect(availableMoves(board, s).find((o) => o.to === 'boss1')).toEqual({ to: 'boss1', teleport: true });
+  });
+  it('a teleport is not walked through: move() refuses it, teleport() takes the team to the boss room', () => {
+    const s = atTeleport();
+    expect(move(board, s, 'boss1')).toEqual({ ok: false, reason: 'use-teleport' });
+    const t = ok(teleport(board, s));
+    expect(t.currentRoom).toBe('boss1');
+    expect(t.visited).toContain('boss1');
+    expect(t.currentRoomDone).toBe(false); // the boss task waits
+  });
+  it('there is no way back: the boss room offers only the gate onward, and only once the boss is beaten', () => {
+    const t = ok(teleport(board, atTeleport()));
+    expect(availableMoves(board, t)).toEqual([{ to: 'entry2', blocked: 'task-incomplete' }]);
+    expect(teleport(board, t)).toEqual({ ok: false, reason: 'no teleport here' });
+    const beaten = ok(applyDrop(board, t, 'Giant key'));
+    expect(availableMoves(board, beaten)).toEqual([{ to: 'entry2' }]);
+  });
+  it('teleport() anywhere but a teleport room fails; a finished team cannot teleport', () => {
+    expect(teleport(board, initialState(board))).toEqual({ ok: false, reason: 'no teleport here' });
+    expect(teleport(board, { ...atTeleport(), finished: true })).toEqual({ ok: false, reason: 'finished' });
   });
 });

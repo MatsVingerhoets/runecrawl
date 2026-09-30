@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { PixiBoard } from './game/PixiBoard';
+import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
 import { contentSceneTeams, contentSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
@@ -47,6 +48,8 @@ export function App() {
     return v && freeMove ? withFreeMoves(v) : v;
   }, [game, freeMove]);
   const onUseKey = useCallback((to: string) => void act('use-key', { to }), [act]);
+  const onTeleport = useCallback(() => void act('teleport'), [act]);
+  const boss = useBossPrompt(view);
   const onOpenChest = useCallback(
     () => void act('open-chest').then((r) => r && setLastLoot((r.items as string[]) ?? [])),
     [act],
@@ -124,7 +127,14 @@ export function App() {
       {game ? (
         <>
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onMove} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
-          <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} />
+          <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} />
+          {boss.open && boss.prompt && (
+            <BossPrompt
+              kind={boss.prompt.kind}
+              onYes={() => { boss.dismiss(); if (boss.prompt!.kind === 'teleport') onTeleport(); else onMove(boss.prompt!.to!); }}
+              onNo={boss.dismiss}
+            />
+          )}
         </>
       ) : (
         <p className="status">Loading the dungeon...</p>
@@ -141,7 +151,10 @@ export function App() {
 /** Dev free move: every room joined to the current one by a known passage is a move, none of them blocked. */
 function withFreeMoves(view: TeamView): TeamView {
   const cur = view.state.currentRoom;
-  const moves = view.edges.filter((e) => e.from === cur || e.to === cur).map((e) => ({ to: e.from === cur ? e.to : e.from }));
+  const moves = [
+    ...view.edges.filter((e) => (e.from === cur || e.to === cur) && !e.teleport).map((e) => ({ to: e.from === cur ? e.to : e.from })),
+    ...view.state.moves.filter((m) => m.teleport).map((m) => ({ to: m.to, teleport: true as const })), // the teleport keeps its prompt
+  ];
   return { ...view, state: { ...view.state, moves } };
 }
 

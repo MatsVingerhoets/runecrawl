@@ -18,9 +18,9 @@ export function initialState(board: Board): TeamState {
   };
 }
 
-/** Edges leaving `room`, honouring one-way tunnels. */
+/** Edges leaving `room`, honouring one-way tunnels (a teleport is always one-way). */
 export function exits(board: Board, room: RoomId): Edge[] {
-  return board.edges.filter((e) => e.from === room || (e.to === room && !e.oneWay));
+  return board.edges.filter((e) => e.from === room || (e.to === room && !e.oneWay && !e.teleport));
 }
 
 export const otherEnd = (edge: Edge, from: RoomId): RoomId => (edge.from === from ? edge.to : edge.from);
@@ -30,6 +30,8 @@ export interface MoveOption {
   /** Present when the move is currently not allowed. */
   blocked?: 'task-incomplete' | 'locked' | 'finished';
   door?: ItemType;
+  /** The way on is a teleport: taken with `teleport()` after the team confirms (no way back), not with `move()`. */
+  teleport?: true;
 }
 
 /** Every adjacent room, with why it is (not) enterable right now. Locked doors are enterable once opened by this team. */
@@ -38,6 +40,7 @@ export function availableMoves(board: Board, state: TeamState): MoveOption[] {
     const to = otherEnd(edge, state.currentRoom);
     const option: MoveOption = { to };
     if (edge.door) option.door = edge.door.key;
+    if (edge.teleport) option.teleport = true;
     if (state.finished) option.blocked = 'finished';
     else if (!state.currentRoomDone) option.blocked = 'task-incomplete';
     else if (edge.door && !state.openedDoors.includes(edgeKey(edge.from, edge.to))) option.blocked = 'locked';
@@ -50,16 +53,26 @@ export function move(board: Board, state: TeamState, to: RoomId): EngineResult {
   const option = availableMoves(board, state).find((o) => o.to === to);
   if (!option) return { ok: false, reason: `${to} is not adjacent to ${state.currentRoom}` };
   if (option.blocked) return { ok: false, reason: option.blocked };
+  if (option.teleport) return { ok: false, reason: 'use-teleport' };
+  return { ok: true, state: arrive(board, state, to) };
+}
+
+/** Take the current room's teleport to the boss room. There is no way back (owner, 2026-09-30). */
+export function teleport(board: Board, state: TeamState): EngineResult {
+  const option = availableMoves(board, state).find((o) => o.teleport);
+  if (!option) return { ok: false, reason: 'no teleport here' };
+  if (option.blocked) return { ok: false, reason: option.blocked };
+  return { ok: true, state: arrive(board, state, option.to) };
+}
+
+function arrive(board: Board, state: TeamState, to: RoomId): TeamState {
   const room = board.rooms[to]!;
   return {
-    ok: true,
-    state: {
-      ...state,
-      currentRoom: to,
-      currentRoomDone: !room.task || state.completed.includes(to),
-      progress: {},
-      visited: state.visited.includes(to) ? state.visited : [...state.visited, to],
-    },
+    ...state,
+    currentRoom: to,
+    currentRoomDone: !room.task || state.completed.includes(to),
+    progress: {},
+    visited: state.visited.includes(to) ? state.visited : [...state.visited, to],
   };
 }
 

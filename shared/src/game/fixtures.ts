@@ -37,3 +37,34 @@ export function tinyBoard(): Board {
     ],
   };
 }
+
+/**
+ * Teleport test board (boss-teleport-01): the boss is reached ONLY through a teleport room; no way back.
+ *   start ─ a ─ tp ══teleport══▶ boss1 ─ entry2 ─ boss2
+ */
+export function teleportBoard(): Board {
+  const rooms: Room[] = [
+    { id: 'start', labyrinth: 'L1', kind: 'start', name: 'Entrance', x: 0, y: 0 },
+    { id: 'a', labyrinth: 'L1', kind: 'task', name: 'Goblin den', x: 1, y: 0, task: task('Goblin mail', 'Goblin mail') },
+    { id: 'tp', labyrinth: 'L1', kind: 'teleport', name: 'Teleport', x: 2, y: 0 },
+    { id: 'boss1', labyrinth: 'L1', kind: 'boss', name: 'Giant lair', x: 3, y: 0, task: task('Giant key', 'Giant key') },
+    { id: 'entry2', labyrinth: 'L2', kind: 'start', name: 'Entrance', x: 0, y: 0 },
+    { id: 'boss2', labyrinth: 'L2', kind: 'boss', name: 'Throne', x: 1, y: 0, task: task('Crown', 'Crown') },
+  ];
+  return {
+    id: 'teleport',
+    name: 'Teleport test board',
+    labyrinths: [
+      { id: 'L1', name: 'Caves', entry: 'start', boss: 'boss1' },
+      { id: 'L2', name: 'Crypt', entry: 'entry2', boss: 'boss2' },
+    ],
+    rooms: Object.fromEntries(rooms.map((r) => [r.id, r])),
+    edges: [
+      { from: 'start', to: 'a' },
+      { from: 'a', to: 'tp' },
+      { from: 'tp', to: 'boss1', teleport: true },
+      { from: 'boss1', to: 'entry2' },
+      { from: 'entry2', to: 'boss2' },
+    ],
+  };
+}

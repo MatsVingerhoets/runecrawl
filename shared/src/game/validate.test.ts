@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tinyBoard } from './fixtures.js';
+import { teleportBoard, tinyBoard } from './fixtures.js';
 import { validateBoard } from './validate.js';
 
 describe('validateBoard', () => {
@@ -49,5 +49,24 @@ describe('validateBoard', () => {
     const r = validateBoard(b);
     expect(r.problems).toContain('room a (task) has no task');
     expect(r.problems).toContain('edge to unknown room nowhere');
+  });
+});
+
+describe('validateBoard: boss teleport (boss-teleport-01)', () => {
+  it('accepts a board whose boss is only reachable through its teleport', () => {
+    expect(validateBoard(teleportBoard())).toEqual({ ok: true, problems: [] });
+  });
+  it('rejects a board whose teleport room cannot be reached (the boss then is unreachable)', () => {
+    const b = teleportBoard();
+    b.edges = b.edges.filter((e) => !(e.from === 'a' && e.to === 'tp'));
+    expect(validateBoard(b).ok).toBe(false);
+  });
+  it('rejects a teleport that does not start in a teleport room or lead to its own boss', () => {
+    const b = teleportBoard();
+    b.edges = b.edges.map((e) => (e.teleport ? { ...e, to: 'boss2' } : e));
+    expect(validateBoard(b).problems.join()).toMatch(/teleport room tp must have exactly one teleport/);
+    const c = teleportBoard();
+    c.edges.push({ from: 'a', to: 'boss1', teleport: true });
+    expect(validateBoard(c).problems.join()).toMatch(/must start in a teleport room/);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialState, move } from './engine.js';
-import { tinyBoard } from './fixtures.js';
+import { teleportBoard, tinyBoard } from './fixtures.js';
 import { buildTeamView, visibleRooms } from './view.js';
 import type { TeamState } from './types.js';
 
@@ -39,5 +39,22 @@ describe('fog of war view', () => {
     const opened = buildTeamView(board, { ...s, openedDoors: ['boss2|entry2'] }, ['chest']);
     expect(opened.edges.find((e) => e.door)?.door?.open).toBe(true);
     expect(opened.rooms.find((r) => r.id === 'chest')?.chest?.emptied).toBe(true);
+  });
+});
+
+describe('fog of war view: boss teleport (boss-teleport-01)', () => {
+  const board = teleportBoard();
+  const at = (room: string, visited: string[]): TeamState => ({ ...initialState(board), currentRoom: room, currentRoomDone: true, visited });
+  it('in the teleport room: the room shows its portal, the move is a teleport, the boss room stays unknown', () => {
+    const v = buildTeamView(board, at('tp', ['start', 'a', 'tp']), []);
+    expect(v.rooms.find((r) => r.id === 'tp')!.portal).toBe(true);
+    expect(v.state.moves.find((m) => m.to === 'boss1')).toEqual({ to: 'boss1', teleport: true });
+    expect(v.rooms.some((r) => r.id === 'boss1')).toBe(false);
+    expect(v.edges.some((e) => e.teleport)).toBe(false);
+  });
+  it('after teleporting the boss room is known and the teleport edge is sent', () => {
+    const v = buildTeamView(board, at('boss1', ['start', 'a', 'tp', 'boss1']), []);
+    expect(v.rooms.some((r) => r.id === 'boss1')).toBe(true);
+    expect(v.edges.find((e) => e.teleport)).toEqual({ from: 'tp', to: 'boss1', teleport: true });
   });
 });

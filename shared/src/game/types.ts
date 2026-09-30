@@ -26,7 +26,8 @@ export interface DropTask {
   options: DropRequirement[][];
 }
 
-export type RoomKind = 'start' | 'task' | 'chest' | 'boss';
+/** 'teleport': no task; the only way to its labyrinth's boss room (boss-teleport-01). */
+export type RoomKind = 'start' | 'task' | 'chest' | 'boss' | 'teleport';
 
 export interface Room {
   id: RoomId;
@@ -54,6 +55,8 @@ export interface Edge {
   door?: Door;
   /** Traversable only from → to (trapdoor / one-way tunnel). */
   oneWay?: boolean;
+  /** A teleport (teleport room → boss room): always one-way, used with the teleport action — never walked (boss-teleport-01). */
+  teleport?: boolean;
 }
 
 /** Visual theme of a labyrinth: the raid that gates it (sandstone / mossy stone / vampyre gothic). */

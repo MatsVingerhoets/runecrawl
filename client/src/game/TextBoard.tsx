@@ -9,11 +9,14 @@ export interface TextBoardProps {
   onUseKey: (to: string) => void;
   onOpenChest: () => void;
   lastLoot: string[] | null;
+  /** The boss-flow prompt this room offers (BossPrompts.tsx), and how to bring it back after "Not now". */
+  bossPrompt?: 'teleport' | 'continue';
+  onBossPrompt?: () => void;
 }
 
 const itemLabel = (item: string) => (item.startsWith('key:') ? `${item.slice(4)} key` : item);
 
-export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot }: TextBoardProps) {
+export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot, bossPrompt, onBossPrompt }: TextBoardProps) {
   if (!game.event) return <p className="status">No event is running, or you are not on a team yet.</p>;
   const view = game.view!;
   const here = view.rooms.find((r) => r.id === view.state.currentRoom)!;
@@ -45,12 +48,17 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
           {here.chest.emptied ? <em>It has already been emptied.</em> : <button onClick={onOpenChest}>Open chest</button>}
         </p>
       )}
+      {bossPrompt && (
+        <p>
+          <button onClick={onBossPrompt}>{bossPrompt === 'teleport' ? 'Use the portal…' : 'Go through the great door…'}</button>
+        </p>
+      )}
       {lastLoot && <p className="loot">You found: {lastLoot.map(itemLabel).join(', ') || 'nothing'}</p>}
       <p className="status">Inventory: {inventory.length ? inventory.map(([item, n]) => `${itemLabel(item)} ×${n}`).join(', ') : 'empty'}</p>
       {view.state.finished && <p>You cleared the dungeon!</p>}
       <p>
         Moves:{' '}
-        {view.state.moves.map((m) => (
+        {view.state.moves.filter((m) => !m.teleport).map((m) => ( // the teleport is taken through its prompt
           <span key={m.to}>
             <button disabled={!!m.blocked} title={m.blocked ?? ''} onClick={() => onMove(m.to)}>
               {name(m.to)}

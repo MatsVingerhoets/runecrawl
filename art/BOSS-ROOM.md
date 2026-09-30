@@ -63,6 +63,18 @@ semi-transparent halo of 1–2 px on the stone) and `#c8703a` (the disk at its p
 Statues are left out on purpose: a statue seen from straight above is a blob at this size; the pilasters and the
 carved registers carry the figurative detail instead. The teleport arrival (return teleport) is `boss-teleport-04`.
 
+## Game rules (boss-teleport-00, owner 2026-09-30)
+
+| rule | decision |
+|---|---|
+| way in | ONLY a teleport room (kind `teleport`, no task) in one of the ~25 % rooms farthest from the start by walking distance (locked doors not counted), random per seed; no passage from the grid |
+| using it | arriving in the teleport room asks "Teleport to the boss / Not now"; there is **no way back** (the prompt says so) |
+| before arrival | the boss room is always drawn beside the grid but **blacked out** like unvisited rooms; the server sends nothing about it |
+| after the boss | a big, impressive door appears in the boss room with the question to continue to the next labyrinth |
+| locked doors | optional extras, never needed for the teleport: treasure, shortcut, lookout, mimic (`locked-rooms-01-rules`); count scales with board size |
+| boards | three rectangles, same for every team: 7×7 (start top-left), 6×8 (bottom-left), 10×5 (top-right) |
+| server | `RoomKind 'teleport'`, `Edge.teleport` (one-way, taken with `POST /api/game/teleport`, never walked); the boss room / teleport edge are only in the view once visited |
+
 ## Status
 
 - 2026-09-29 — spec written; part 1 (back wall) approved by the owner ("ooh i like the back wall").

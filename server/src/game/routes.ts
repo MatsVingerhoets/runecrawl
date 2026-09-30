@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { Db } from '../db/index.js';
-import { contextForUser, moveTeam, openChestForTeam, teamTokens, useKeyForTeam, viewForTeam } from './service.js';
+import { contextForUser, moveTeam, openChestForTeam, teamTokens, teleportTeam, useKeyForTeam, viewForTeam } from './service.js';
 
 /** Player-facing game API. Every handler goes through the fogged view: raw state never leaves here. */
 export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promise<void> {
@@ -45,6 +45,16 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
     const to = typeof req.body?.to === 'string' ? req.body.to : '';
     const outcome = await useKeyForTeam(db, ctx, to);
+    if (!outcome.ok) return reply.code(400).send({ error: outcome.reason });
+    app.live.broadcast({ type: 'update', eventId: ctx.event.id });
+    return { view: outcome.view, teams: await teamTokens(db, ctx.event.id) };
+  });
+
+  /** Boss teleport (boss-teleport-01): only from a teleport room; one-way, the team is committed to the boss. */
+  app.post('/api/game/teleport', { preHandler: app.requireUser }, async (req, reply) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
+    const outcome = await teleportTeam(db, ctx);
     if (!outcome.ok) return reply.code(400).send({ error: outcome.reason });
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
     return { view: outcome.view, teams: await teamTokens(db, ctx.event.id) };

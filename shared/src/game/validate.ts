@@ -21,6 +21,12 @@ export function validateBoard(board: Board): ValidationResult {
     if (!board.labyrinths.some((l) => l.id === room.labyrinth)) problems.push(`room ${room.id} belongs to unknown labyrinth ${room.labyrinth}`);
     if ((room.kind === 'task' || room.kind === 'boss') && !room.task) problems.push(`room ${room.id} (${room.kind}) has no task`);
     if (room.kind === 'chest' && !room.chest) problems.push(`chest room ${room.id} has no chest`);
+    if (room.kind === 'teleport') {
+      const out = board.edges.filter((e) => e.teleport && e.from === room.id);
+      const boss = board.labyrinths.find((l) => l.id === room.labyrinth)?.boss;
+      if (out.length !== 1 || out[0]!.to !== boss) problems.push(`teleport room ${room.id} must have exactly one teleport, to its labyrinth's boss room`);
+      if (room.task) problems.push(`teleport room ${room.id} must not have a task`);
+    }
     if (room.task && (room.task.options.length === 0 || room.task.options.some((g) => g.length === 0 || g.some((r) => r.items.length === 0 || r.count <= 0)))) {
       problems.push(`room ${room.id} task has an empty option/requirement`);
     }
@@ -29,6 +35,8 @@ export function validateBoard(board: Board): ValidationResult {
     if (!board.rooms[e.from]) problems.push(`edge from unknown room ${e.from}`);
     if (!board.rooms[e.to]) problems.push(`edge to unknown room ${e.to}`);
     if (e.from === e.to) problems.push(`edge ${e.from} loops to itself`);
+    if (e.teleport && board.rooms[e.from]?.kind !== 'teleport') problems.push(`teleport edge ${e.from}→${e.to} must start in a teleport room`);
+    if (e.teleport && e.door) problems.push(`teleport edge ${e.from}→${e.to} cannot have a door`);
   }
   if (problems.length) return { ok: false, problems };
 

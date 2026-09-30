@@ -494,7 +494,7 @@ export const slotBounds = (slot: ContentSlot): Rect => slotRect(slot, slot.maxW,
 /** Kept for the renderer's placeholder until content-kit-10: the primary slot's maximum box. */
 export const CONTENT_SLOT = slotBounds(CONTENT_SLOTS.primary);
 
-export type RoomKindLike = 'start' | 'task' | 'chest' | 'boss';
+export type RoomKindLike = 'start' | 'task' | 'chest' | 'boss' | 'teleport'; // a teleport room shows its portal (RoomView.portal) + label
 export interface RoomContent {
   kind: RoomKindLike;
   chestEmptied?: boolean;

@@ -73,7 +73,7 @@ export function useGame(enabled: boolean) {
 
   /** POSTs a team action; on success the fresh view comes back and replaces the snapshot. */
   const act = useCallback(
-    async (path: 'move' | 'use-key' | 'open-chest' | 'dev-move', body: Record<string, string> = {}): Promise<Record<string, unknown> | null> => {
+    async (path: 'move' | 'use-key' | 'open-chest' | 'teleport' | 'dev-move', body: Record<string, string> = {}): Promise<Record<string, unknown> | null> => {
       setError(null);
       const res = await fetch(path === 'dev-move' ? '/api/dev/move' : `/api/game/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const json = (await res.json()) as Record<string, unknown>;

@@ -1,6 +1,6 @@
 ---
 title: Boss teleport 0: spec the standalone boss room and the teleport
-status: todo
+status: done
 created: 2026-09-29
 updated: 2026-09-30
 ---
@@ -17,6 +17,6 @@ Owner answers, 2026-09-30:
 - **No way back (owner, 2026-09-30):** once a team teleports to the boss it is committed — no return portal. The teleport prompt must say so.
 
 Acceptance criteria:
-- [ ] `art/BOSS-ROOM.md` written: rules, size/position, fog behaviour, what the server may send
+- [x] `art/BOSS-ROOM.md` written: rules, size/position, fog behaviour, what the server may send
 - [x] Every open choice answered by the owner and recorded in DECISIONS.md
-- [ ] Tickets 1–5 amended to the agreed rules
+- [x] Tickets 1–5 amended to the agreed rules
