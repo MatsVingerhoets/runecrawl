@@ -16,4 +16,4 @@ Acceptance criteria:
 
 2026-09-29 — back to todo: the base 2 × 2 room is on the board; its look continues in the `boss-kit-00…06` epic (owner's epic brief). This ticket closes once the kit is signed off and the fog rules for the room are agreed (spec 00).
 
-Owner, 2026-09-30: the boss room is always drawn but BLACKED OUT like unvisited rooms until the team teleports in (the server no longer sends it before then); after the boss a BIG, impressive door appears in the boss room (the "continue?" prompt exists already, `BossPrompts.tsx`); the portal (`portalPart()`) shows in teleport rooms (`RoomView.portal`, wired).
+Owner, 2026-09-30: the boss room is always drawn but BLACKED OUT like unvisited rooms until the team teleports in (the server no longer sends it before then); the big door after the boss is its own ticket now: `boss-exit-door` (hidden door in the back wall that slides open); the portal (`portalPart()`) shows in teleport rooms (`RoomView.portal`, wired).
