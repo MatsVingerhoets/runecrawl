@@ -12,6 +12,8 @@
 
 **Boss sequence replay DONE (2026-09-30, owner "yes please"):** Dink kills land while nobody watches, so the death + door sequence plays once per browser the first time the boss room is seen open — `client/src/game/bossReplay.ts` (localStorage `rc:bossSeen:<board>:<team>:<room>`, `setReplayEnd` / `useReplayEnd` store), `PixiBoard.tsx` door block (hidden tab → room stays sealed with the boss standing, `visibilitychange` redraw starts it), `BossPrompts.tsx` (`useBossPrompt(view, teamId)`: "continue?" held while owed or playing). Dev preview params `dink` (open on load) and `hidden` (fake background tab, `__show()`); `__rc.doors` exposes the door states. Verified: first load plays, reload is static open, hidden waits then plays. Decision recorded; tickets `boss-teleport-05`, `boss-death-02`, `boss-exit-door-02` → done. Not checked live in the real game (needs a team that beat the boss) — the prompt hold is covered by logic only.
 
+- 2026-09-30: portal floor shadow 10 % lighter on the owner's ask (`shA` × 0.9 in `scripts/portal-kit.mjs`, frames + atlas rebuilt). Asked the owner whether they meant this or the boss's black silhouette under the veil.
+
 ## Done recently
 - `board-32px-foundation` done (2026-09-27): 32px renderer, themed plates, alcoves, Tiny5 fonts, fog states, gravestones. `board-tileset-32px` pipeline done the same day.
 - `live-board-pixi` done: PixiJS board with Kenney CC0 tileset, fog (unknown rooms absent, adjacent dimmed with ?), corridors, doors with key labels, one-way arrows, chest/boss/start icons, team tokens, click-to-move, pan/zoom/pinch; dev-only `/preview`. Owner to try pinch on a phone.
