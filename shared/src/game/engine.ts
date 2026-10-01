@@ -2,6 +2,9 @@ import type { Board, DropRequirement, DropTask, Edge, EngineResult, ItemType, Ro
 
 export const edgeKey = (a: RoomId, b: RoomId): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
+/** Bump when TeamState gains or changes fields; `normalizeState` fills what older saves miss. 2 = sys-03 dungeon-system fields. */
+export const STATE_VERSION = 2;
+
 export function initialState(board: Board): TeamState {
   const entry = board.labyrinths[0]?.entry;
   if (!entry) throw new Error('board has no labyrinths');
@@ -15,6 +18,23 @@ export function initialState(board: Board): TeamState {
     inventory: {},
     openedDoors: [],
     finished: false,
+    stateVersion: STATE_VERSION,
+    previousRoom: null,
+    bypassed: [],
+    armed: [],
+    pouched: {},
+    intel: {},
+    taskModifiers: [],
+    rewardModifiers: [],
+    contract: null,
+    encounter: null,
+    pendingRewards: [],
+    trial: null,
+    trialsDone: [],
+    portals: [],
+    specialUses: {},
+    shrine: null,
+    ca: { roomBonus: [], halls: {}, doors: [] },
   };
 }
 
@@ -69,6 +89,7 @@ function arrive(board: Board, state: TeamState, to: RoomId): TeamState {
   const room = board.rooms[to]!;
   return {
     ...state,
+    previousRoom: state.currentRoom,
     currentRoom: to,
     currentRoomDone: !room.task || state.completed.includes(to),
     progress: {},
@@ -142,7 +163,8 @@ export function openChest(board: Board, state: TeamState, alreadyEmptied: readon
 /** Upgrades states saved by older engine versions (missing fields) to the current shape. */
 export function normalizeState(board: Board, state: Partial<TeamState> & Pick<TeamState, 'currentRoom'>): TeamState {
   const base = initialState(board);
-  const merged: TeamState = { ...base, ...state, completed: state.completed ?? [] };
+  // older saves miss the newer fields: the defaults fill them; `ca` merges so a partial object keeps its defaults
+  const merged: TeamState = { ...base, ...state, completed: state.completed ?? [], ca: { ...base.ca, ...state.ca }, stateVersion: STATE_VERSION };
   const room = board.rooms[merged.currentRoom];
   if (room?.task && merged.currentRoomDone && !merged.completed.includes(room.id)) merged.completed = [...merged.completed, room.id];
   return merged;

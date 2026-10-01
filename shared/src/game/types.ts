@@ -108,6 +108,89 @@ export interface TeamState {
   openedDoors: string[];
   /** Board-wide, not per team: chests already emptied. Kept here for pure evaluation; the server persists it per event. */
   finished: boolean;
+
+  // --- dungeon systems (`docs/DUNGEON-SYSTEMS.md` §5, sys-03). Minimal shapes: each feature ticket fills in its own.
+  /** Shape version of this saved state; `normalizeState` upgrades older ones (see STATE_VERSION). */
+  stateVersion: number;
+  /** The room the team was in before the current one, whatever the way in (Smoke Bomb). Null at the start. */
+  previousRoom: RoomId | null;
+  /** Rooms passed with a Cloak: passable for this team, NOT completed, no reward (item-02). */
+  bypassed: RoomId[];
+  /** Armed items waiting for their trigger (Greedy Hands, Scavenger Bag, Mimic Lure); out of the inventory. */
+  armed: { item: ItemType; since: string }[];
+  /** Units per item protected from theft by a Sealed Pouch (item-08). */
+  pouched: Record<ItemType, number>;
+  /** Knowledge beyond the fog, per room (sys-06). */
+  intel: Record<RoomId, RoomIntel>;
+  /** Changes to task requirements: Curse of Burden, Cursed Shrine, Blood Altar (sys-08). */
+  taskModifiers: TaskModifier[];
+  /** Better rewards for a later room / boss: Blood Altar, Cursed Shrine (reward-02). */
+  rewardModifiers: RewardModifier[];
+  /** Active Blood Contract: while set, no dungeon task progresses (contract-03). */
+  contract: ContractState | null;
+  /** Mimic fight or bait trap, tracked before the room's own task (room-types-04 / 07). */
+  encounter: EncounterState | null;
+  /** Reward offers waiting for the team's choice (reward-02). */
+  pendingRewards: PendingReward[];
+  /** Accepted Trial Chamber challenge, and the chambers already beaten (room-types-12). */
+  trial: { room: RoomId; progress: Record<string, number> } | null;
+  trialsDone: RoomId[];
+  /** Ancient Portal rooms this team activated (room-types-15). */
+  portals: RoomId[];
+  /** Uses of Anvil / Joker / Altar rooms, per room (room-types-08 / 09 / 14). */
+  specialUses: Record<RoomId, number>;
+  /** Cursed Shrine activated for the next boss (room-types-10). */
+  shrine: { room: RoomId } | null;
+  /** Combat Achievement objectives: room bonuses earned, Hall choices, Challenge Doors opened (ca-*). */
+  ca: { roomBonus: RoomId[]; halls: Record<RoomId, { choice: string }>; doors: string[] };
+}
+
+export interface RoomIntel {
+  /** The room's kind is known (e.g. Boss Locator, Ancient Compass). */
+  kind?: true;
+  /** Its task / content is known (Clairvoyance, Oracle Eye, Blood Altar). */
+  content?: true;
+  /** Its exits are known (Cartographer's Ink). */
+  exits?: true;
+}
+
+export interface TaskModifier {
+  id: string;
+  target: { room: RoomId } | 'next-monster' | 'next-boss';
+  delta: number;
+  source: string;
+}
+
+export interface RewardModifier {
+  id: string;
+  target: 'next-monster' | 'next-boss';
+  extraRolls: number;
+  minRarity?: string;
+  legendaryChanceBonus?: number;
+  source: string;
+}
+
+export interface ContractState {
+  id: string;
+  task: DropTask;
+  progress: Record<string, number>;
+  lockedRoom: RoomId | null;
+  /** Team id of the caster. */
+  by: string;
+}
+
+export interface EncounterState {
+  kind: 'mimic' | 'bait';
+  room: RoomId;
+  task: DropTask;
+  progress: Record<string, number>;
+}
+
+export interface PendingReward {
+  id: string;
+  source: string;
+  stage: 'choose-pool' | 'offer';
+  items: ItemType[];
 }
 
 export type EngineResult<T = TeamState> = { ok: true; state: T } | { ok: false; reason: string };

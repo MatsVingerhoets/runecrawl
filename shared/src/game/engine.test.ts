@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDrop, availableMoves, initialState, move, normalizeState, openChest, taskComplete, teleport, useKey } from './engine.js';
+import { applyDrop, availableMoves, initialState, move, normalizeState, openChest, STATE_VERSION, taskComplete, teleport, useKey } from './engine.js';
 import { teleportBoard, tinyBoard } from './fixtures.js';
 import type { TeamState } from './types.js';
 
@@ -58,6 +58,20 @@ describe('movement', () => {
     const s = normalizeState(board, old as never);
     expect(s.completed).toEqual(['a']);
     expect(normalizeState(board, { ...old, currentRoomDone: false } as never).completed).toEqual([]);
+  });
+
+  it('upgrades states saved before the dungeon-system fields (sys-03) to the defaults, keeping what was saved', () => {
+    const old = { currentRoom: 'a', currentRoomDone: true, visited: ['start', 'a'], completed: ['a'], progress: {}, inventory: { shield: 1 }, openedDoors: [], finished: false };
+    const s = normalizeState(board, old as never);
+    expect(s).toEqual({ ...initialState(board), ...old });
+    expect(s).toMatchObject({ stateVersion: STATE_VERSION, previousRoom: null, contract: null, pendingRewards: [], ca: { roomBonus: [], halls: {}, doors: [] } });
+    expect(normalizeState(board, { ...old, ca: { doors: ['x|y'] } } as never).ca).toEqual({ roomBonus: [], halls: {}, doors: ['x|y'] });
+  });
+
+  it('remembers the previous room on every move', () => {
+    const s = initialState(board);
+    expect(s.previousRoom).toBeNull();
+    expect(ok(move(board, s, 'a')).previousRoom).toBe('start');
   });
 
   it('counts multi-item requirements', () => {
@@ -163,6 +177,7 @@ describe('boss teleport (boss-teleport-01)', () => {
     expect(t.currentRoom).toBe('boss1');
     expect(t.visited).toContain('boss1');
     expect(t.currentRoomDone).toBe(false); // the boss task waits
+    expect(t.previousRoom).toBe('tp'); // set by every way of arriving, the teleport included
   });
   it('there is no way back: the boss room offers only the gate onward, and only once the boss is beaten', () => {
     const t = ok(teleport(board, atTeleport()));

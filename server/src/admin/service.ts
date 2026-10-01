@@ -3,7 +3,7 @@ import { DEFAULT_RULES, normalizeState, resolveRules, RulesError, taskComplete, 
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from '../game/boards/index.js';
 import { placeholderBoard } from '../game/boards/placeholder.js';
-import { loadState, saveState } from '../game/service.js';
+import { withTeamStates } from '../game/service.js';
 import { setRsn } from '../users/service.js';
 
 export const MAX_TEAMS = 4;
@@ -182,39 +182,47 @@ export async function removeMember(db: Db, teamId: string, userId: string) {
   await db.delete(schema.teamMembers).where(and(eq(schema.teamMembers.teamId, teamId), eq(schema.teamMembers.userId, userId)));
 }
 
-/** Marks a drop undone and recomputes the team's progress if it concerns the room they are in. */
+/** Marks a drop undone and recomputes the team's progress if it concerns the room they are in. One transaction. */
 export async function undoDrop(db: Db, dropId: string) {
   const drop = await db.query.drops.findFirst({ where: eq(schema.drops.id, dropId) });
   if (!drop) throw new AdminError('unknown drop', 404);
   if (drop.status !== 'counted') throw new AdminError(`drop is ${drop.status}`, 409);
-  await db.update(schema.drops).set({ status: 'undone', resolvedAt: new Date() }).where(eq(schema.drops.id, dropId));
-
   const event = (await db.query.events.findFirst({ where: eq(schema.events.id, drop.eventId) }))!;
-  const team = (await db.query.teams.findFirst({ where: eq(schema.teams.id, drop.teamId) }))!;
   const board = getBoard(event.boardId);
-  const state = await loadState(db, { event, team, board });
-  if (state.currentRoom !== drop.tileId) return { recomputed: false, state };
+  const r = await withTeamStates(db, board, [drop.teamId], async ({ tx, get, set }) => {
+    // re-checked under the team lock: two admins undoing the same drop at once must not both win
+    const marked = await tx
+      .update(schema.drops)
+      .set({ status: 'undone', resolvedAt: new Date() })
+      .where(and(eq(schema.drops.id, dropId), eq(schema.drops.status, 'counted')))
+      .returning({ id: schema.drops.id });
+    if (marked.length === 0) return { ok: false, reason: 'drop is undone' };
+    const state = get(drop.teamId);
+    if (state.currentRoom !== drop.tileId) return { ok: true, value: { recomputed: false, state } };
 
-  const counted = await db
-    .select()
-    .from(schema.drops)
-    .where(and(eq(schema.drops.teamId, team.id), eq(schema.drops.tileId, drop.tileId), eq(schema.drops.status, 'counted')));
-  const progress: Record<string, number> = {};
-  for (const d of counted) {
-    const k = d.itemName.trim().toLowerCase();
-    progress[k] = (progress[k] ?? 0) + d.quantity;
-  }
-  const room = board.rooms[drop.tileId]!;
-  const done = room.task ? taskComplete(room.task, progress) : true;
-  const next: TeamState = {
-    ...state,
-    progress,
-    currentRoomDone: done,
-    completed: done ? state.completed : state.completed.filter((r) => r !== room.id),
-    finished: done ? state.finished : false,
-  };
-  await saveState(db, team.id, next);
-  return { recomputed: true, state: next };
+    const counted = await tx
+      .select()
+      .from(schema.drops)
+      .where(and(eq(schema.drops.teamId, drop.teamId), eq(schema.drops.tileId, drop.tileId), eq(schema.drops.status, 'counted')));
+    const progress: Record<string, number> = {};
+    for (const d of counted) {
+      const k = d.itemName.trim().toLowerCase();
+      progress[k] = (progress[k] ?? 0) + d.quantity;
+    }
+    const room = board.rooms[drop.tileId]!;
+    const done = room.task ? taskComplete(room.task, progress) : true;
+    const next: TeamState = {
+      ...state,
+      progress,
+      currentRoomDone: done,
+      completed: done ? state.completed : state.completed.filter((id) => id !== room.id),
+      finished: done ? state.finished : false,
+    };
+    set(drop.teamId, next);
+    return { ok: true, value: { recomputed: true, state: next } };
+  });
+  if (!r.ok) throw new AdminError(r.reason, 409);
+  return r.value;
 }
 
 /** Admin override of a team's position/state. Everything is validated against the board. */
@@ -223,34 +231,39 @@ export async function fixTeamState(db: Db, teamId: string, patch: { currentRoom?
   if (!team) throw new AdminError('unknown team', 404);
   const event = (await db.query.events.findFirst({ where: eq(schema.events.id, team.eventId) }))!;
   const board = getBoard(event.boardId);
-  const state = await loadState(db, { event, team, board });
-  let next: TeamState = { ...state };
-  if (patch.currentRoom !== undefined) {
-    const room = board.rooms[patch.currentRoom];
-    if (!room) throw new AdminError('unknown room');
-    next = {
-      ...next,
-      currentRoom: room.id,
-      visited: next.visited.includes(room.id) ? next.visited : [...next.visited, room.id],
-      progress: {},
-      currentRoomDone: !room.task || next.completed.includes(room.id),
-    };
-  }
-  if (patch.currentRoomDone !== undefined) {
-    next.currentRoomDone = patch.currentRoomDone;
-    const room = board.rooms[next.currentRoom]!;
-    if (patch.currentRoomDone && room.task && !next.completed.includes(room.id)) next.completed = [...next.completed, room.id];
-    if (!patch.currentRoomDone) next.completed = next.completed.filter((r) => r !== room.id);
-  }
-  if (patch.inventory !== undefined) {
-    const inv: Record<string, number> = {};
-    for (const [item, n] of Object.entries(patch.inventory)) {
-      if (typeof n !== 'number' || n < 0 || !Number.isInteger(n)) throw new AdminError(`bad quantity for ${item}`);
-      if (n > 0) inv[item.trim()] = n;
+  const r = await withTeamStates(db, board, [team.id], ({ get, set }) => {
+    const state = get(team.id);
+    let next: TeamState = { ...state };
+    if (patch.currentRoom !== undefined) {
+      const room = board.rooms[patch.currentRoom];
+      if (!room) throw new AdminError('unknown room');
+      next = {
+        ...next,
+        previousRoom: next.currentRoom === room.id ? next.previousRoom : next.currentRoom,
+        currentRoom: room.id,
+        visited: next.visited.includes(room.id) ? next.visited : [...next.visited, room.id],
+        progress: {},
+        currentRoomDone: !room.task || next.completed.includes(room.id),
+      };
     }
-    next.inventory = inv;
-  }
-  next = normalizeState(board, next);
-  await saveState(db, teamId, next);
-  return next;
+    if (patch.currentRoomDone !== undefined) {
+      next.currentRoomDone = patch.currentRoomDone;
+      const room = board.rooms[next.currentRoom]!;
+      if (patch.currentRoomDone && room.task && !next.completed.includes(room.id)) next.completed = [...next.completed, room.id];
+      if (!patch.currentRoomDone) next.completed = next.completed.filter((r) => r !== room.id);
+    }
+    if (patch.inventory !== undefined) {
+      const inv: Record<string, number> = {};
+      for (const [item, n] of Object.entries(patch.inventory)) {
+        if (typeof n !== 'number' || n < 0 || !Number.isInteger(n)) throw new AdminError(`bad quantity for ${item}`);
+        if (n > 0) inv[item.trim()] = n;
+      }
+      next.inventory = inv;
+    }
+    next = normalizeState(board, next);
+    set(team.id, next);
+    return { ok: true, value: next };
+  });
+  if (!r.ok) throw new AdminError(r.reason);
+  return r.value;
 }

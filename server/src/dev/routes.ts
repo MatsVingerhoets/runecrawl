@@ -6,7 +6,7 @@ import { SESSION_COOKIE } from '../auth/plugin.js';
 import { createSession, SESSION_TTL_MS } from '../auth/sessions.js';
 import { schema, type Db } from '../db/index.js';
 import { ADMIN_ROLE, PLAYER_ROLE } from '../auth/roles.js';
-import { contextForUser, loadState, saveState } from '../game/service.js';
+import { contextForUser, withTeamStates } from '../game/service.js';
 import { freeMove } from './freeMove.js';
 
 /**
@@ -47,9 +47,14 @@ export async function devRoutes(app: FastifyInstance, opts: { db: Db }): Promise
     if (!req.auth!.isAdmin) return reply.code(403).send({ error: 'admins only' });
     const ctx = await contextForUser(opts.db, req.auth!.userId);
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
-    const result = freeMove(ctx.board, await loadState(opts.db, ctx), typeof req.body?.to === 'string' ? req.body.to : '');
+    const to = typeof req.body?.to === 'string' ? req.body.to : '';
+    const result = await withTeamStates(opts.db, ctx.board, [ctx.team.id], ({ get, set }) => {
+      const r = freeMove(ctx.board, get(ctx.team.id), to);
+      if (!r.ok) return r;
+      set(ctx.team.id, r.state);
+      return { ok: true, value: null };
+    });
     if (!result.ok) return reply.code(400).send({ error: result.reason });
-    await saveState(opts.db, ctx.team.id, result.state);
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
     return { ok: true };
   });
