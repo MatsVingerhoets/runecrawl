@@ -1,6 +1,6 @@
 ---
 title: Add the item registry for the final 30 items
-status: todo
+status: doing
 created: 2026-10-01
 updated: 2026-10-01
 ---
