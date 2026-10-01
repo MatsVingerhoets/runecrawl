@@ -3,7 +3,6 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 - 2026-09-26 — npm cache lives in the gitignored `.npm-cache/` in the repo — `/tmp` is a 256 MB tmpfs and fills up during installs.
 > Format: YYYY-MM-DD — decision — why.
-- 2026-10-01 — **Team names hang under the hero's feet; zoomed out (< 0.6×) they become team-colour flags with the name on hover / tap** — owner: counter-scaled names covered the room content. The room's bottom strip is free since room labels were removed; flags show who is where without hiding rooms.
 - 2026-10-01 — **Jersey 10 (OFL) for running text on the board: the speech bubble (20 px) and the team name plates (14 px, owner)** — owner: Tiny5 is hard to read as sentences; Jersey 10 won over Pixelify Sans and VT323 (`/art/speech-fonts-compare.png`). Room labels and plate chrome keep Tiny5.
 - 2026-10-01 — **Item feedback is the hero talking: a speech bubble over our own hero on the board, first-person lines; remarks fade, questions stay with tappable answers** — owner: "like it's talking to us". Drawn in Pixi on its own layer so it follows the hero through pan/zoom; tied to the room + inventory it was said in, so moving on silences it.
 - 2026-10-01 — **Inventory hotbar sits under the board, never over it** — owner: the hotbar must not take room from the board itself. DOM slots (not Pixi) so it stays fixed while the board pans and zooms.

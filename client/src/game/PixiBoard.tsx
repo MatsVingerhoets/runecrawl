@@ -70,8 +70,8 @@ interface Scene {
   speech: { layer: Container; id: number | null; heroTop: { x: number; y: number } | null; hide: number | null;
     /** the bubble's anchor (tail tip) inside its box, and the last remark that already faded (never shown again) */
     tip: { x: number; y: number }; faded: number | null };
-  /** this draw's team name plates + zoomed-out flags (plateTicker); `peek` = until when a tapped hero shows its name */
-  plates: { plate: Container; flag: Container; token: Container; peek: number }[];
+  /** this draw's team name plates: counter-scaled on zoom-out so the names keep their size on screen (plateTicker) */
+  plates: Container[];
 }
 
 interface DoorObj {
@@ -840,31 +840,17 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       hero.position.set(0, 2);
       token.addChild(hero);
       tokens.addChild(token);
-      // the name plate sits UNDER the hero's feet, in the room's empty bottom strip, so the room content above stays clear
-      // (owner, 2026-10-01: option 3); zoomed out it gives way to a team-colour flag over the head (option 2, plateTicker)
+      // name plate just above the hero, in the small font (owner, 2026-09-30: was pinned to the top of the room)
       const name = text(t.name.replace(/^team\s+/i, ''), FONT.small, { size: SMALL_FONT_SIZE });
-      name.anchor.set(0.5, 0);
+      name.anchor.set(0.5, 1);
       const plateBg = new Graphics();
-      plateBg.roundRect(-name.width / 2 - 3, -2, name.width + 6, name.height + 4, 2).fill({ color, alpha: 0.9 }).stroke({ width: 1, color: 0x000000 });
+      plateBg.roundRect(-name.width / 2 - 3, -name.height - 2, name.width + 6, name.height + 4, 2).fill({ color, alpha: 0.9 }).stroke({ width: 1, color: 0x000000 });
       const plateC = new Container();
-      plateC.position.set(a.x + a.w / 2 + off, a.y + feet + NAME_BELOW);
-      plateC.addChild(plateBg, name); // origin = the plate's top centre, so a counter-scale keeps it hanging under the feet
-      const headY = a.y + feet + 2 - hero.height + 12; // the stand-in heroes start 14–18 px below their box top: 2–6 px over the head
-      const flag = teamFlag(color);
-      flag.position.set(a.x + a.w / 2 + off, headY);
-      flag.visible = false;
-      tokens.addChild(plateC, flag);
-      const entry = { plate: plateC, flag, token, peek: 0 };
-      scene.plates.push(entry);
-      // zoomed out: hover or tap a hero to see its name for a moment (a tap never walks into the room under it); zoomed in
-      // the token stays non-interactive so taps reach the room (plateTicker switches eventMode)
-      token.eventMode = 'none';
-      token.cursor = 'pointer';
-      token.hitArea = { contains: (x: number, y: number) => x >= -16 && x <= 16 && y >= -hero.height && y <= 8 };
-      token.on('pointerover', () => { entry.peek = Infinity; });
-      token.on('pointerout', () => { entry.peek = 0; });
-      token.on('pointertap', (e) => { e.stopPropagation(); entry.peek = performance.now() + NAME_PEEK_MS; });
-      if (t.teamId === myTeamId) scene.speech.heroTop = { x: plateC.x, y: headY };
+      plateC.position.set(a.x + a.w / 2 + off, a.y + feet + 2 - hero.height + 12); // the stand-in heroes start 14–18 px below their box top: 2–6 px over the head
+      plateC.addChild(plateBg, name); // origin = the plate's bottom centre, so a counter-scale keeps it sitting over the head
+      tokens.addChild(plateC);
+      scene.plates.push(plateC);
+      if (t.teamId === myTeamId) scene.speech.heroTop = { x: plateC.x, y: plateC.y - name.height - 2 };
     });
   }
 
@@ -971,38 +957,11 @@ function placeSpeech(scene: Scene) {
 
 const speechTicker = (scene: Scene) => () => placeSpeech(scene);
 
-/** Name plates hang this far under the hero's feet (world px): the room's bottom strip, empty since room labels went. */
-const NAME_BELOW = 10;
-/** Below this zoom the names give way to team-colour flags (owner, 2026-10-01); a tapped hero shows its name this long. */
-export const NAME_ZOOM = 0.6;
-const NAME_PEEK_MS = 2500;
-
-/** A small pennant in the team colour on a dark pole, standing on the hero's head: who is where, at a glance. */
-function teamFlag(color: number): Container {
-  const f = new Container();
-  const g = new Graphics();
-  g.rect(-1, -16, 2, 16).fill(0x2c1f10); // pole
-  g.poly([1, -16, 11, -12, 1, -8]).fill(color).stroke({ width: 1, color: 0x000000 });
-  f.addChild(g);
-  return f; // origin = the pole's foot
-}
-
-/** Zoomed in, plates grow with the board; between NAME_ZOOM and 1× they keep their 1× size on screen; further out they
- * hide behind team flags (also kept at screen size) unless the hero is hovered or was just tapped. */
+/** Zoomed out, the name plates keep their 1× size on screen (owner, 2026-10-01: names became unreadable); zoomed in they
+ * grow with the board as before. */
 const plateTicker = (scene: Scene) => () => {
-  const z = scene.world.scale.x;
-  const out = z < NAME_ZOOM;
-  const k = Math.max(1, 1 / z);
-  const now = performance.now();
-  for (const e of scene.plates) {
-    if (e.plate.destroyed) continue;
-    const show = !out || e.peek > now;
-    e.plate.visible = show;
-    e.flag.visible = out && !show;
-    e.token.eventMode = out ? 'static' : 'none';
-    if (e.plate.scale.x !== k) e.plate.scale.set(k);
-    if (e.flag.scale.x !== k) e.flag.scale.set(k);
-  }
+  const k = Math.max(1, 1 / scene.world.scale.x);
+  for (const p of scene.plates) if (!p.destroyed && p.scale.x !== k) p.scale.set(k);
 };
 
 /** Drag to pan, wheel to zoom, pinch on touch. */
