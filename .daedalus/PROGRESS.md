@@ -8,7 +8,9 @@
 
 **Team control DECIDED (2026-10-01, owner):** every member controls the hero, with safeguards (stale-click guard on `stateVersion`, first answer wins, feed names the member, confirm for rare / legendary / hostile / one-way). Recorded in DECISIONS + spec §9; ticket `sys-16-team-control-guard` (todo), built right after `sys-04-use-item-pipeline`.
 
-**Next concrete step: start `sys-02-item-registry`** (`.daedalus/tickets/sys-02-item-registry.md`; spec `docs/DUNGEON-SYSTEMS.md` §3): 30 items as data in `shared/src/game/`, `ITEM_ORDER` derived from the registry, migrate old ids (dash / skip / steal / clairvoyance) in `normalizeState`; then `sys-04-use-item-pipeline`. Rules: never run prettier (no repo config); don't touch the owner's live dev team state or rules (event `e2fc8002-…`, team in `sewers-boss`, inventory `{shield:1}`).
+**`sys-02-item-registry` DONE 2026-10-01:** `shared/src/game/items.ts` (30 items, helpers, `compareItems`, `migrateInventory`), migration in `normalizeState`, hotbar order + tooltips from the registry, placeholder chests on final ids. 213 tests, lint green.
+
+**Next concrete step: start `sys-04-use-item-pipeline`** (`.daedalus/tickets/sys-04-use-item-pipeline.md`; spec §3 validate-before-consume, §9, §10): `POST /api/game/use-item` `{ item, target }` inside `withTeamStates`, handler map keyed by id (`server/src/game/items/<id>.ts`), target shape from `ItemDef.target`; then `sys-16-team-control-guard`. Rules: never run prettier (no repo config); don't touch the owner's live dev team state or rules (event `e2fc8002-…`, team in `sewers-boss`, inventory `{shield:1}`).
 
 **Room-kit epic — complete through ticket 12** (owner, 2026-09-28; spec `art/ROOM-KIT.md`; tickets `room-kit-00…13` + `corridor-kit-00…05`, all done except room-kit-12 (doing: mechanism done + tested, chrome screenshot pending) and room-kit-13 (cleanup of old tiles, todo)). Kit: floor ×3, top/side/bottom strips, corners, doors, corridors + transitions, 77 wear pieces over three levels, `roomKit.ts` (`roomParts`, `corridorParts`, `overlayParts`, `contentParts`, `CONTENT_SLOT` 32×32 at (64,52)), `mazeLayout.ts` (pure cells + corridors), renderer = sprite loop. 96 tests green. Balance $9.49.
 
@@ -26,7 +28,7 @@
 
 **Dungeon systems PLANNED (2026-10-01, owner brief: 30 final items, reward pools, boss placement, special rooms, Combat Achievements).** Spec `docs/DUNGEON-SYSTEMS.md` **agreed 2026-10-01** (owner's 9 answers in §12 + DECISIONS; `sys-00` done). 68 tickets, all todo: `sys-00…15`, `item-01…12`, `contract-01…04`, `reward-01…07`, `boss-reward-01…02`, `room-types-01…17`, `ca-01…10`. Old `clairvoyance-item` / `steal-item` deleted (owner); `locked-rooms-01-rules` overlap noted; FEATURES #32–34 added, #17/18/19/26/27 annotated. **`sys-01-rules-config` done 2026-10-01** (`shared/src/game/rules.ts`, `events.rules` + `events.seed`, admin Rules panel). **`sys-03-state-transactions` done 2026-10-01** (`withTeamStates`, new `TeamState` fields). **Next: `sys-02-item-registry`**, then `sys-04`, in this order:
 1. ~~Owner sign-off: `sys-00`~~ done
-2. Core plumbing: ~~`sys-01` rules~~ done, ~~`sys-03` transactions~~ done, `sys-02` registry, `sys-04` use-item, `sys-16` team-control guard, `sys-05` hostile chain, `sys-08` task modifiers, `sys-09` kill tasks, `sys-10` router
+2. Core plumbing: ~~`sys-01` rules~~ done, ~~`sys-03` transactions~~ done, ~~`sys-02` registry~~ done, `sys-04` use-item, `sys-16` team-control guard, `sys-05` hostile chain, `sys-08` task modifiers, `sys-09` kill tasks, `sys-10` router
 3. First playable loop (room → reward → use): `reward-01`, `reward-02`, `reward-03`, `sys-14` bag, `sys-11` feed, `item-01` gate openers, `item-02` cloak, `item-03` smoke bomb, `item-04` recall / random teleport
 4. Hostile items: `sys-13` pickers, `item-07` thief, `item-08` pouch, `item-06` curse, `item-05` swap, `contract-01…04`
 5. Intel: `sys-06` intel, `sys-12` target mode, `sys-07` rival visibility, `room-types-01` kinds, `item-09` locators, `item-10` scouting, `item-11` tracking
@@ -62,7 +64,7 @@ Art threads alongside, owner-paced (one sprite at a time): `sys-15` effect visua
 - Dev hook: `window.__rc = { world, layer, app, fog }` on `/preview` (captures: stop `app.ticker`, call `mist.update(clock, mix)` to pin a transition frame).
 
 ## Next steps
-1. `sys-02-item-registry` → `sys-04-use-item-pipeline` → `sys-16-team-control-guard` → rest of the core plumbing order above (`sys-05`, `sys-08`, `sys-09`, `sys-10`).
+1. `sys-04-use-item-pipeline` → `sys-16-team-control-guard` → rest of the core plumbing order above (`sys-05`, `sys-08`, `sys-09`, `sys-10`).
 3. Owner-paced, not started: `anim-03-hero-run`, `boss-anim-01-warden-idle-upper-body`; owner sign-off on `boss-kit-06` still open.
 4. Later: `manual-upload-approval`; enemy sprites still need the owner's OSRS monster-per-room list (content-kit-06/07). Offered, not requested: fix the admin page's horizontal scroll at 390 px (Players / drops tables + select).
 - Note: headless browser tab freezes after reloads — `timeout 20 node /tmp/tabs.mjs close` (lost on restart: close via CDP `/json/close/<id>`).

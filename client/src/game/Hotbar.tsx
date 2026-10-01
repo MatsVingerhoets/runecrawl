@@ -1,4 +1,4 @@
-import type { TeamView } from '@runecrawl/shared';
+import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
 import { hotbarAction, hotbarItems, speechStamp, type Speech } from './hotbarUse';
 
 /**
@@ -22,7 +22,10 @@ const ICONS: Record<string, string> = { 'key:bronze': 'ui_item_key_bronze_01' };
 let remarks = 0;
 const nextRemark = () => ++remarks;
 
-export const itemLabel = (item: string) => (item.startsWith('key:') ? `${item.slice(4)} key` : item);
+/** The registry name (unknown ids show raw); keys read naturally in a sentence ("the bronze key"). */
+export const itemLabel = (item: string) => (item.startsWith('key:') ? `${item.slice(4)} key` : itemName(item));
+/** Tooltip: name, count and the rulebook text. */
+const itemTitle = (item: string, n: number) => [`${itemName(item)}${n > 1 ? ` ×${n}` : ''}`, itemDef(item)?.description].filter(Boolean).join('\n');
 
 interface HotbarProps {
   view: TeamView;
@@ -54,7 +57,7 @@ export function Hotbar({ view, onUseKey, onSpeak }: HotbarProps) {
         const [item, n] = entry;
         const label = itemLabel(item);
         return (
-          <button key={i} type="button" className="hotbar-slot" title={n > 1 ? `${label} ×${n}` : label} aria-label={label} onClick={() => use(item)}>
+          <button key={i} type="button" className="hotbar-slot" title={itemTitle(item, n)} aria-label={itemName(item)} onClick={() => use(item)}>
             {ICONS[item] ? (
               <picture>
                 <source media={HOTBAR_SMALL} srcSet={`/art/ui/${ICONS[item]}_s.png`} />

@@ -1,6 +1,6 @@
 ---
 title: Add the item registry for the final 30 items
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-01
 ---
@@ -27,13 +27,15 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `sys-01-rules-config`
 
 Acceptance criteria:
-- [ ] `items.test.ts`: 30 entries, unique ids, every legendary has `stealable: false`, hostile = exactly `curse-of-burden`, `thiefs-hand`, `swap-stone`, `blood-contract` (+ `bait-chest` as room trap)
-- [ ] `engine.test.ts`: a saved state with `steal`/`skip`/`dash`/old `clairvoyance` normalizes as decided in `sys-00`
-- [ ] `hotbarUse.test.ts`: slot order comes from the registry; no hardcoded id list left in `hotbarUse.ts`
-- [ ] Hotbar tooltip shows the registry name + description; verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] `items.test.ts`: 30 entries, unique ids, every legendary has `stealable: false`, hostile = exactly `curse-of-burden`, `thiefs-hand`, `swap-stone`, `blood-contract` (+ `bait-chest` as room trap)
+- [x] `engine.test.ts`: a saved state with `steal`/`skip`/`dash`/old `clairvoyance` normalizes as decided in `sys-00`
+- [x] `hotbarUse.test.ts`: slot order comes from the registry; no hardcoded id list left in `hotbarUse.ts`
+- [x] Hotbar tooltip shows the registry name + description; verified with daedalus-browse screenshots (desktop + 390 px phone)
 
 **Test scenarios:**
 - Given an inventory `{ steal: 2 }` saved before the migration, when the state loads, then it has `{ 'thiefs-hand': 2 }` (if Q5 confirmed) and saving it again is stable.
 - Given an inventory with an unknown id `foo`, when it loads, then the item stays and the hotbar shows it last with its raw name.
 - Given `itemsInPool('buff')`, then no key and no hostile item is in it.
 - Given `nextRarity('legendary')`, then it returns null (Anvil cannot upgrade a legendary).
+
+**Done 2026-10-01:** `shared/src/game/items.ts` (29 named items + the `key:<metal>` family = 30; `ItemDef` adds `hostile: 'none' | 'team' | 'trap'` and `relocates` for Portal Anchor; `compareItems`, `itemName`, `migrateInventory`, `RETIRED_ITEMS`), `normalizeState` migrates per the owner's Q5 answer (Steal → Thief's Hand, Dash + Skip removed, Clairvoyance kept, unknown ids kept and shown raw last). Hotbar order + tooltip (name, count, description) from the registry; `/preview?scene=hotbar` shows five items. Placeholder board chests use final ids. Tests: `items.test.ts` (9), engine migration, hotbar order — 213 green, lint green. Verified desktop + 390 px.

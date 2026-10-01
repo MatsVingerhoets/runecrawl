@@ -1,4 +1,5 @@
 import type { Board, DropRequirement, DropTask, Edge, EngineResult, ItemType, Room, RoomId, TeamState } from './types.js';
+import { migrateInventory } from './items.js';
 
 export const edgeKey = (a: RoomId, b: RoomId): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
@@ -165,6 +166,8 @@ export function normalizeState(board: Board, state: Partial<TeamState> & Pick<Te
   const base = initialState(board);
   // older saves miss the newer fields: the defaults fill them; `ca` merges so a partial object keeps its defaults
   const merged: TeamState = { ...base, ...state, completed: state.completed ?? [], ca: { ...base.ca, ...state.ca }, stateVersion: STATE_VERSION };
+  // retired backlog items (Steal → Thief's Hand, Dash / Skip dropped; sys-02); unknown ids stay as they are
+  merged.inventory = migrateInventory(merged.inventory);
   const room = board.rooms[merged.currentRoom];
   if (room?.task && merged.currentRoomDone && !merged.completed.includes(room.id)) merged.completed = [...merged.completed, room.id];
   return merged;

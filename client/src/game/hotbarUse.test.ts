@@ -37,11 +37,15 @@ describe('hotbarAction', () => {
 });
 
 describe('hotbarItems', () => {
-  it('keeps a fixed slot order (keys by metal first) and drops used-up items', () => {
-    expect(hotbarItems({ zebra: 1, shield: 1, 'key:steel': 2, apple: 1, 'key:bronze': 1, dash: 0 })).toEqual([
+  it('orders slots by the registry (keys by metal, then rarity, then name; unknown last) and drops used-up items', () => {
+    const inv = { zebra: 1, 'mirror-charm': 1, cloak: 1, shield: 1, 'key:steel': 2, apple: 1, 'lucky-coin': 1, 'key:bronze': 1, footprints: 0 };
+    expect(hotbarItems(inv)).toEqual([
       ['key:bronze', 1],
       ['key:steel', 2],
-      ['shield', 1],
+      ['shield', 1], // common
+      ['lucky-coin', 1], // uncommon
+      ['cloak', 1], // rare
+      ['mirror-charm', 1], // legendary
       ['apple', 1],
       ['zebra', 1],
     ]);

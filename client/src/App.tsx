@@ -71,7 +71,7 @@ export function App() {
     if (scene === 'fog-b') return <FogWalk />;
     if (scene === 'boss-door') return <DoorScene />;
     const view = scene === 'content' ? contentSceneView : scene === 'portal' ? portalSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
-    const hotbarView = { ...view, state: { ...view.state, inventory: { 'key:bronze': 2, shield: 1 } } };
+    const hotbarView = { ...view, state: { ...view.state, inventory: { 'key:bronze': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 } } };
     // dev: `ask=1` shows a sample question bubble (the preview has no room with two locked doors)
     const ask = new URLSearchParams(window.location.search).has('ask');
     const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which door should I open with the bronze key?', options: [{ label: 'the north door', pick: () => undefined }, { label: 'the east door', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
@@ -85,7 +85,7 @@ export function App() {
       <main className="splash">
         <h1>{APP_NAME}</h1>
         <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : null)} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
-        {scene === 'hotbar' && <Hotbar view={hotbarView} onSpeak={setSpeech} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} />} {/* inventory-hotbar: one key stack + empty slots */}
+        {scene === 'hotbar' && <Hotbar view={hotbarView} onSpeak={setSpeech} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} />} {/* inventory-hotbar: one key stack, registry items in registry order (sys-02) + empty slots */}
       </main>
     );
   }

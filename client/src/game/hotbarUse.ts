@@ -1,4 +1,4 @@
-import type { TeamView } from '@runecrawl/shared';
+import { compareItems, type TeamView } from '@runecrawl/shared';
 
 /**
  * What tapping an item in the hotbar does (ticket inventory-hotbar). Pure, so the rules are tested without a DOM.
@@ -10,14 +10,11 @@ export type HotbarAction =
   | { kind: 'choose-door'; doors: { to: string; label: string }[] }
   | { kind: 'message'; text: string };
 
-/** Fixed slot order (the jsonb inventory does not keep pickup order): keys by metal, then the other items, then the rest A–Z. */
-const ITEM_ORDER = ['key:bronze', 'key:iron', 'key:steel', 'shield', 'dash', 'skip', 'clairvoyance', 'steal'];
-
+/** Slot order comes from the item registry (`compareItems`: keys by metal, then rarity, then name; unknown ids last). */
 export function hotbarItems(inventory: Record<string, number>): [string, number][] {
-  const rank = (item: string) => (ITEM_ORDER.includes(item) ? ITEM_ORDER.indexOf(item) : ITEM_ORDER.length);
   return Object.entries(inventory)
     .filter(([, n]) => n > 0)
-    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b));
+    .sort(([a], [b]) => compareItems(a, b));
 }
 
 /** Compass direction from one room to a neighbour, by grid position. */

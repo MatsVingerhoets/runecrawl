@@ -38,7 +38,8 @@ Config groups and their dev defaults are listed in each section below; the ticke
 `shared/src/game/items.ts`: one `ItemDef` per item: `id`, `name`, `rarity` (`common | uncommon | rare | legendary`),
 `pools` (which reward pools may roll it, §6), `target` (what the player picks), `hostile` (team-targeted against
 another team → goes through §4), `activation`, `description` (rulebook/tooltip text), `stealable` (default true unless
-Legendary). Effects are handlers keyed by id in the server (`server/src/game/items/<id>.ts`), not `if` chains.
+Legendary). Effects are handlers keyed by id in the server (`server/src/game/items/<id>.ts`), not `if` chains. Built in `sys-02`:
+`hostile` is `'none' | 'team' | 'trap'` and `relocates` marks forced moves (Swap Stone) for the Portal Anchor.
 
 `activation`: **use** = used from the hotbar, effect now. **held** = protects automatically while in the inventory,
 consumed when it triggers. **arm** = used from the hotbar to arm it; it then leaves the inventory (cannot be stolen)

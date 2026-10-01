@@ -68,6 +68,13 @@ describe('movement', () => {
     expect(normalizeState(board, { ...old, ca: { doors: ['x|y'] } } as never).ca).toEqual({ roomBonus: [], halls: {}, doors: ['x|y'] });
   });
 
+  it('migrates retired backlog items on load: Steal → Thief\'s Hand, Dash and Skip dropped, Clairvoyance and unknown ids kept (sys-02)', () => {
+    const old = { currentRoom: 'start', inventory: { steal: 2, 'thiefs-hand': 1, dash: 1, skip: 3, clairvoyance: 1, foo: 1, shield: 1 } };
+    const s = normalizeState(board, old as never);
+    expect(s.inventory).toEqual({ 'thiefs-hand': 3, clairvoyance: 1, foo: 1, shield: 1 });
+    expect(normalizeState(board, s)).toEqual(s); // stable when saved and loaded again
+  });
+
   it('remembers the previous room on every move', () => {
     const s = initialState(board);
     expect(s.previousRoom).toBeNull();

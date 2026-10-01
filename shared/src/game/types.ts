@@ -2,7 +2,7 @@
 
 export type RoomId = string;
 export type LabyrinthId = string;
-export type ItemType = string; // inventory item: 'key:bronze', 'shield', 'dash', 'skip', …
+export type ItemType = string; // inventory item id from the registry (items.ts): 'key:bronze', 'shield', 'cloak', …
 
 /**
  * One requirement: reach `count` using any of `items` (exact in-game names as Dink reports them,
