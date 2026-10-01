@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
-import { itemDef, lockedDoorTo, seededRng, type ItemDef, type ItemTarget, type TeamState, type TeamView } from '@runecrawl/shared';
+import { hostileKind, itemDef, lockedDoorTo, resolveHostile, seededRng, type ItemDef, type ItemTarget, type TeamState, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { handlerFor, ITEM_HANDLERS, type ItemHandlers, type ItemOutcome, type ItemTargetInput, type ItemUse } from './items/index.js';
 import { loadState, seenRev, viewForTeam, withTeamStates, type GameContext, type TeamStatesTx } from './service.js';
@@ -39,13 +39,17 @@ export function parseTarget(kind: ItemTarget, raw: unknown): { ok: true; target:
   }
 }
 
-/** One unit leaves the inventory; a pouched unit is taken out of the pouch first (spec §5 `pouched`). */
-function consume(state: TeamState, item: string): TeamState {
+/**
+ * One unit leaves the inventory (spec §5 `pouched`): unpouched units go first, so a sealed unit is only taken out of
+ * the pouch when it is the last one left.
+ */
+export function consume(state: TeamState, item: string): TeamState {
+  const left = (state.inventory[item] ?? 0) - 1;
   const pouched = state.pouched[item] ?? 0;
   return {
     ...state,
-    inventory: { ...state.inventory, [item]: (state.inventory[item] ?? 0) - 1 },
-    pouched: pouched > 0 ? { ...state.pouched, [item]: pouched - 1 } : state.pouched,
+    inventory: { ...state.inventory, [item]: left },
+    pouched: pouched > left ? { ...state.pouched, [item]: Math.max(0, left) } : state.pouched,
   };
 }
 
@@ -107,7 +111,26 @@ export async function useItem(
       result = { outcome: 'armed' };
     } else {
       states.set(me, consumed);
-      result = await handler.apply!(use, states);
+      const kind = hostileKind(def);
+      if (kind && target.team) {
+        // sys-05: the target's (and after a reflection the user's) protections decide where it lands
+        const other = target.team;
+        const res = resolveHostile(kind, states.get(other).inventory, states.get(me).inventory, ctx.rules);
+        for (const p of res.spent) {
+          const team = p.team === 'target' ? other : me;
+          states.set(team, consume(states.get(team), p.item));
+        }
+        const spent = res.spent.map((p) => ({ team: p.team === 'target' ? other : me, item: p.item }));
+        if (res.lands) {
+          const victim = res.lands === 'target' ? other : me;
+          const applied = await handler.apply!({ ...use, hostile: { victim, beneficiary: victim === me ? other : me } }, states);
+          result = { outcome: res.outcome === 'reflected' ? 'reflected' : applied.outcome, detail: { ...applied.detail, spent, ...(res.reflected ? { reflected: res.reflected, effect: applied.outcome } : {}) } };
+        } else {
+          result = { outcome: res.outcome, detail: { spent, ...(res.reflected ? { reflected: res.reflected } : {}) } };
+        }
+      } else {
+        result = await handler.apply!(use, states);
+      }
     }
 
     const detail = result.detail ?? {};

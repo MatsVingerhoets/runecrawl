@@ -1,6 +1,6 @@
 ---
 title: Resolve hostile items through Portal Anchor, Mirror Charm and Shield
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-01
 ---
@@ -29,11 +29,11 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `sys-04-use-item-pipeline`
 
 Acceptance criteria:
-- [ ] `hostile.test.ts` matrix: every combination of {anchor, mirror, shield} held by the target × {relocation, team-targeted, room-trap} gives the outcome in §4
-- [ ] Reflection test: target has Mirror, user has Mirror too → applied (or blocked by the user's Shield), never back to the target
-- [ ] Changing `rules.hostile.order` to `['shield', 'mirror-charm', 'portal-anchor']` changes the outcome as expected (test)
-- [ ] Exactly one protective unit is consumed per resolution and one `item_events` row is written
-- [ ] Target view shows the attacker only when `revealAttacker` is true; a third team's view shows nothing (test)
+- [x] `hostile.test.ts` matrix: every combination of {anchor, mirror, shield} held by the target × {relocation, team-targeted, room-trap} gives the outcome in §4
+- [x] Reflection test: target has Mirror, user has Mirror too → applied (or blocked by the user's Shield), never back to the target
+- [x] Changing `rules.hostile.order` to `['shield', 'mirror-charm', 'portal-anchor']` changes the outcome as expected (test)
+- [x] Exactly one protective unit is consumed per resolution and one `item_events` row is written
+- [x] Target view shows the attacker only when `revealAttacker` is true; a third team's view shows nothing (test: `hostileNotice`; the feed that shows it is `sys-11`)
 
 **Test scenarios:**
 - Given the target holds Shield + Mirror and the default order, when a Curse of Burden hits, then the Mirror reflects it and the Shield stays.
@@ -41,3 +41,5 @@ Acceptance criteria:
 - Given a Swap Stone on a target with Mirror + Shield, then the Mirror is skipped and the Shield blocks it.
 - Given a reflected Curse and the user holds a Shield, then the user's Shield blocks it and the outcome logs `reflected` + `blocked:shield` details.
 - Given two hostile items hit the same target at the same moment with one Shield, then exactly one is blocked (row locks from `sys-03`).
+
+**Done 2026-10-01:** pure chain `resolveHostile(kind, targetInv, userInv, rules)` + `hostileKind(def)` + `hostileNotice` in `shared/src/game/hostile.ts` (kinds from the registry: `hostile: 'team'` → team, + `relocates` → relocation, `'trap'` → trap). The `useItem` pipeline (`server/src/game/useItem.ts`) runs it under both row locks after consuming the attacking item: spends the protections, then calls the handler with `use.hostile = { victim, beneficiary }` (hostile handlers act on `victim`, so a reflection needs no extra code), logs one `item_events` row (`reflected` details: `spent`, `reflected`, `effect`). `consume` now spends unpouched units first, so a pouched Shield still protects and stays sealed when a loose one exists. The bait trap calls `resolveHostile('trap', …)` when it fires (`trap-02`). Tests: `shared/src/game/hostile.test.ts` (matrix 8 subsets × 3 kinds vs an oracle, never twice, order change, notice visibility) + 5 DB tests in `server/src/game/useItem.test.ts` (Mirror reflects / Shield stays, reflected into the user's Shield, Swap Stone vs Mirror + Shield, two concurrent curses vs one Shield, pouched Shield). 241 green, lint green.

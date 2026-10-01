@@ -56,11 +56,18 @@ describe.skipIf(!handle)('useItem', () => {
     'smoke-bomb': { apply: () => ({ outcome: 'applied', detail: { puff: true } }) },
     'greedy-hands': {},
     'thiefs-hand': {
-      apply: ({ target }, { get, set }) => {
-        const victim = get(target.team!);
-        set(target.team!, { ...victim, inventory: { ...victim.inventory, shield: 0 } });
-        return { outcome: 'applied', detail: { took: 'shield' } };
+      apply: ({ hostile }, { get, set }) => {
+        const victim = get(hostile!.victim);
+        set(hostile!.victim, { ...victim, inventory: { ...victim.inventory, footprints: 0 } });
+        return { outcome: 'applied', detail: { took: 'footprints' } };
       },
+    },
+    // hostile stubs (sys-05): a team-targeted curse and a relocation, both marking whoever they land on
+    'curse-of-burden': {
+      apply: ({ hostile }, { get, set }) => (set(hostile!.victim, { ...get(hostile!.victim), progress: { cursed: 1 } }), { outcome: 'applied' }),
+    },
+    'swap-stone': {
+      apply: ({ hostile }, { get, set }) => (set(hostile!.victim, { ...get(hostile!.victim), progress: { swapped: 1 } }), { outcome: 'applied' }),
     },
   };
 
@@ -111,7 +118,7 @@ describe.skipIf(!handle)('useItem', () => {
 
   it('only aims at other teams of the same event, and reports every team it changed', async () => {
     await put(red.team.id, { inventory: { 'thiefs-hand': 2 } });
-    await put(greenId, { inventory: { shield: 1 } });
+    await put(greenId, { inventory: { footprints: 1 } });
     const hand = (team: string) => useItem(handle!.db, red, { userId: null, item: 'thiefs-hand', target: { team } }, handlers);
     expect(await hand(red.team.id)).toEqual({ ok: false, reason: 'pick another team' });
     expect(await hand(strangerId)).toEqual({ ok: false, reason: 'no such team in this event' });
@@ -119,8 +126,8 @@ describe.skipIf(!handle)('useItem', () => {
 
     const r = await hand(greenId);
     expect(r).toMatchObject({ ok: true, teams: [red.team.id, greenId].sort() });
-    expect((await state(greenId)).inventory.shield).toBe(0);
-    expect(await logged()).toMatchObject([{ item: 'thiefs-hand', targetTeamId: greenId, detail: { took: 'shield' } }]);
+    expect((await state(greenId)).inventory.footprints).toBe(0);
+    expect(await logged()).toMatchObject([{ item: 'thiefs-hand', targetTeamId: greenId, detail: { took: 'footprints' } }]);
   });
 
   it('opens a door with the key through the pipeline; two taps on one key open it once', async () => {
@@ -150,5 +157,54 @@ describe.skipIf(!handle)('useItem', () => {
     expect([a, b].find((x) => !x.ok)).toEqual({ ok: false, reason: STALE });
     expect((await state(red.team.id)).inventory['smoke-bomb']).toBe(1);
     expect(await logged()).toHaveLength(1);
+  });
+
+  describe('hostile items go through Portal Anchor, Mirror Charm and Shield (sys-05)', () => {
+    const attack = (item: string) => useItem(handle!.db, red, { userId: null, item, target: { team: greenId } }, handlers);
+
+    it('Shield + Mirror: the Mirror reflects the curse onto the user and the Shield stays', async () => {
+      await put(red.team.id, { inventory: { 'curse-of-burden': 1 } });
+      await put(greenId, { inventory: { shield: 1, 'mirror-charm': 1 } });
+      expect(await attack('curse-of-burden')).toMatchObject({ ok: true, outcome: 'reflected', teams: [red.team.id, greenId].sort() });
+      const [r, g] = [await state(red.team.id), await state(greenId)];
+      expect(r).toMatchObject({ inventory: { 'curse-of-burden': 0 }, progress: { cursed: 1 } });
+      expect(g).toMatchObject({ inventory: { shield: 1, 'mirror-charm': 0 }, progress: {} });
+      expect(await logged()).toMatchObject([{ outcome: 'reflected', targetTeamId: greenId, detail: { spent: [{ team: greenId, item: 'mirror-charm' }], reflected: 'applied' } }]);
+    });
+
+    it("a reflected curse meets the user's own Shield: nobody is cursed, one unit spent on each side", async () => {
+      await put(red.team.id, { inventory: { 'curse-of-burden': 1, shield: 1, 'mirror-charm': 1 } });
+      await put(greenId, { inventory: { 'mirror-charm': 1 } });
+      expect(await attack('curse-of-burden')).toMatchObject({ ok: true, outcome: 'reflected', detail: { reflected: 'blocked:shield' } });
+      expect(await state(red.team.id)).toMatchObject({ inventory: { shield: 0, 'mirror-charm': 1 }, progress: {} }); // never reflected back again
+      expect(await state(greenId)).toMatchObject({ inventory: { 'mirror-charm': 0 }, progress: {} });
+    });
+
+    it('Swap Stone skips the Mirror and is stopped by the Shield; a Portal Anchor alone does not stop a curse', async () => {
+      await put(red.team.id, { inventory: { 'swap-stone': 1, 'curse-of-burden': 1 } });
+      await put(greenId, { inventory: { shield: 1, 'mirror-charm': 1 } });
+      expect(await attack('swap-stone')).toMatchObject({ ok: true, outcome: 'blocked:shield' });
+      expect(await state(greenId)).toMatchObject({ inventory: { shield: 0, 'mirror-charm': 1 }, progress: {} });
+
+      await put(greenId, { inventory: { 'portal-anchor': 1 } });
+      expect(await attack('curse-of-burden')).toMatchObject({ ok: true, outcome: 'applied' });
+      expect(await state(greenId)).toMatchObject({ inventory: { 'portal-anchor': 1 }, progress: { cursed: 1 } });
+    });
+
+    it('two curses at the same moment against one Shield: exactly one is blocked', async () => {
+      await put(red.team.id, { inventory: { 'curse-of-burden': 2 } });
+      await put(greenId, { inventory: { shield: 1 } });
+      const results = await Promise.all([attack('curse-of-burden'), attack('curse-of-burden')]);
+      expect(results.map((r) => (r.ok ? r.outcome : r.reason)).sort()).toEqual(['applied', 'blocked:shield']);
+      expect(await state(greenId)).toMatchObject({ inventory: { shield: 0 }, progress: { cursed: 1 } });
+      expect(await logged()).toHaveLength(2);
+    });
+
+    it('a pouched Shield still protects; the unsealed unit is spent first', async () => {
+      await put(red.team.id, { inventory: { 'curse-of-burden': 1 } });
+      await put(greenId, { inventory: { shield: 2 }, pouched: { shield: 1 } });
+      expect(await attack('curse-of-burden')).toMatchObject({ ok: true, outcome: 'blocked:shield' });
+      expect(await state(greenId)).toMatchObject({ inventory: { shield: 1 }, pouched: { shield: 1 } });
+    });
   });
 });

@@ -107,6 +107,10 @@ Hostile = team-targeted items (`curse-of-burden`, `thiefs-hand`, `swap-stone`, `
 Information: the target learns the item, the outcome and (with `hostile.revealAttacker` *(dev default true)*) the user.
 Third teams learn nothing. Shield, Mirror and Anchor are not visible to other teams before they trigger.
 
+*Built (sys-05):* pure core `resolveHostile` / `hostileNotice` in `shared/src/game/hostile.ts`; the use-item pipeline
+runs it and hands the handler `use.hostile.victim` (the target, or the user after a reflection). Protections are
+spent unpouched units first; a pouched unit still protects.
+
 ## 5. State model (per team, `TeamState` jsonb, migrated by `normalizeState`)
 
 | Field | Used by |

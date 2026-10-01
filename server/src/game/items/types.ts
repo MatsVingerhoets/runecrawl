@@ -28,6 +28,12 @@ export interface ItemUse {
   item: ItemType;
   def: ItemDef;
   target: ItemTargetInput;
+  /**
+   * Hostile items only (sys-05): where the effect lands after the protection chain — `victim` is the target, or the
+   * user after a Mirror Charm reflected it; `beneficiary` is the other team (who gets a stolen item). `apply` is not
+   * called when a protection blocked the effect.
+   */
+  hostile?: { victim: string; beneficiary: string };
   /** Seeded from the event seed + this use's id (spec §9): the only randomness a handler may use. */
   rng: () => number;
   now: Date;
@@ -53,6 +59,6 @@ export interface ItemHandler {
   validateFirst?: boolean;
   /** The reason when the team holds none (default "you do not have this item"). */
   missing?(item: ItemType): string;
-  /** The effect, after one unit was consumed. Not used for `arm` items: the pipeline arms them. */
+  /** The effect, after one unit was consumed. Not used for `arm` items: the pipeline arms them. Hostile handlers act on `use.hostile.victim`, never on `target.team` directly. */
   apply?(use: ItemUse, states: TeamStatesTx): ItemResult | Promise<ItemResult>;
 }
