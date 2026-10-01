@@ -1,0 +1,226 @@
+/**
+ * The item-use modal frame (ticket item-modal-01, art/ITEM-MODAL.md), generated at any size instead of a 9-slice: the
+ * stone runs, the page wear and the accents are irregular, and a stretched or repeated slice would show it. Pure — the
+ * modal paints `modalArt(W, H)` into a canvas at art size and CSS scales it ×2 (1 art px = 2 screen px, the board's
+ * density); `scripts/modal-kit.mjs` imports this file for the review captures and the reference sprites.
+ * Owner-approved pieces (2026-10-01): stone border + iron corner plates, gem crest, worn page, brass studs + diamond.
+ */
+
+/** Palette keys → UI neutral rows (ITEM-MODAL.md §3b). */
+export const MODAL_COLORS: Readonly<Record<string, string>> = {
+  o: '#2c1f10', // outline
+  j: '#6f5a40', s: '#977c5a', m: '#b89b75', l: '#cdb48c', // stone: joint / shade, mid-dark, block, lit edge
+  p: '#e3c590', P: '#e8d9b0', q: '#c29d68', // parchment page, its lit rim, its shaded rim
+  D: '#d6b882', c: '#b8955f', L: '#ecd3a2', // parchment wear: stain / aged edge, crack, light fleck
+  a: '#3a3430', i: '#4b4642', I: '#6a625a', g: '#8a8178', // iron: shadow, plate, lit edge, glint
+  d: '#7a5c28', G: '#b8923c', H: '#d0a048', // brass: shadow, body, light
+  r: '#5a1a16', R: '#a02622', E: '#c8402e', e: '#e88a6a', // gem: shadow, body, lit facet, glint
+};
+
+/** A grid of palette keys, null = transparent. */
+export type ArtGrid = (string | null)[][];
+
+/** mulberry32, so every layout is the same on every run */
+function rng(seed: number): () => number {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Border width in art px: outline 1 + stone 8 + inner shade 1. */
+export const MODAL_EDGE = 10;
+const CORNER = 18;
+/** Art px the gem crest stands above the frame's top edge (the canvas is that much taller than the frame). */
+export const CREST_RISE = 4;
+
+const grid = (W: number, H: number, fill: string | null = null): ArtGrid => Array.from({ length: H }, () => Array<string | null>(W).fill(fill));
+
+/**
+ * One straight run of stone along an edge, `len` long, drawn into `put(u, v, key)` where u runs along the edge and
+ * v goes inward (0 = the outer outline, MODAL_EDGE - 1 = the shade line against the parchment). Blocks are 8–15 px,
+ * lit on their top/left, shaded on their bottom/right — the light comes from the top-left everywhere, so the caller
+ * says which of u / v points "down-right" (`flipU`, `flipV`).
+ */
+function stoneRun(len: number, put: (u: number, v: number, key: string | null) => void, seed: number, { flipU = false, flipV = false } = {}) {
+  const r = rng(seed);
+  let u = 0;
+  while (u < len) {
+    const n = Math.min(len - u, 8 + Math.floor(r() * 8));
+    const worn = r() < 0.3; // a darker, weathered block: mid-dark body, block tone for its lit edge
+    const [lit, body, shade] = worn ? ['m', 's', 'j'] : ['l', 'm', 's'];
+    const chip = r() < 0.4; // a chipped outer corner
+    const pits = Array.from({ length: 1 + Math.floor(r() * 3) }, () => [1 + Math.floor(r() * Math.max(1, n - 3)), 2 + Math.floor(r() * (MODAL_EDGE - 5))]);
+    for (let k = 0; k < n; k++) {
+      for (let v = 0; v < MODAL_EDGE; v++) {
+        let key: string | null;
+        if (v === 0) key = 'o';
+        else if (v === MODAL_EDGE - 1) key = 'j';
+        else if (k === n - 1) key = 'j'; // joint between blocks
+        else {
+          const atStart = k === 0, atEnd = k === n - 2, atOut = v === 1, atIn = v === MODAL_EDGE - 2;
+          const litU = flipU ? atEnd : atStart, darkU = flipU ? atStart : atEnd;
+          const litV = flipV ? atIn : atOut, darkV = flipV ? atOut : atIn;
+          key = darkU || darkV ? shade! : litU || litV ? lit! : body!;
+          if (pits.some(([pk, pv]) => pk === k && pv === v)) key = shade!; // pitting
+        }
+        if (chip && k === 0 && v === 0) key = null;
+        if (chip && ((k === 0 && v === 1) || (k === 1 && v === 0))) key = 'o';
+        put(u + k, v, key);
+      }
+    }
+    u += n;
+  }
+}
+
+// the iron plate on each corner: rounded square, lit top-left, one brass rivet in a dark socket; same at all four corners
+const RIVET = ['.aaaa.', 'aGGGda', 'aGHGda', 'aGGdda', 'adddda', '.aaaa.'];
+const PLATE = Array.from({ length: CORNER }, (_, y) => Array.from({ length: CORNER }, (_, x) => {
+  const e = CORNER - 1;
+  if ((x === 0 || x === e) && (y === 0 || y === e)) return '.';
+  if (x === 0 || y === 0 || x === e || y === e) return 'o';
+  if ((x === 1 && y === 1) || (x === 2 && y === 1) || (x === 1 && y === 2)) return 'g'; // glint
+  if (x === e - 1 || y === e - 1) return 'a';
+  if (x === 1 || y === 1) return 'I';
+  const c = (CORNER - RIVET.length) / 2, ch = RIVET[y - c]?.[x - c];
+  return ch && ch !== '.' ? ch : 'i';
+}).join(''));
+
+// the crest: a tall cut gem (lit facets top-left, dark bottom-right) in a brass bezel, iron wings riveted onto the stone
+const GEM = [
+  '....ooo....',
+  '...oHGGo...',
+  '..oGeEEdo..',
+  '.oGeEEERdo.',
+  'oGeEEERRRdo',
+  'oGEEERRRrdo',
+  'oGEERRRrrdo',
+  'oGERRRrrrdo',
+  'oGRRRrrrrdo',
+  'oGRRrrrrrdo',
+  '.oGRrrrrdo.',
+  '..odrrrdo..',
+  '...odddo...',
+  '....ooo....',
+];
+const W0 = '........', WL = ['...ooooo', 'ooIIIIII', 'oIiiGiia', 'ooaaaaaa', '...ooooo'], WR = ['ooooo...', 'IIIIIioo', 'iiGiiiao', 'aaaaaaoo', 'ooooo...'];
+// wings on rows 5–9: on the stone, just under its outline row (crest row CREST_RISE)
+export const CREST = GEM.map((row, y) => (WL[y - 5] ?? W0) + row + (WR[y - 5] ?? W0));
+
+// brass accents: a diamond lit top-left; the side studs sit on a short iron rod along the edge
+export const DIAMOND = [
+  '....o....',
+  '...oHo...',
+  '..oHGdo..',
+  '.oHGGGdo.',
+  'oHGGGGGdo',
+  '.oGGGGdo.',
+  '..oGddo..',
+  '...odo...',
+  '....o....',
+];
+export const STUD = ['....o....', '...oIo...', '...oIo...', '...oio...', ...DIAMOND, '...oio...', '...oio...', '...oao...', '....o....'];
+
+/** Pastes rows of keys ('.' = keep what is there) into a grid; off-grid pixels are dropped. */
+export function paste(g: ArtGrid, rows: readonly string[], x0: number, y0: number) {
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== '.' && g[y0 + y] && x0 + x >= 0 && x0 + x < g[0]!.length) g[y0 + y]![x0 + x] = ch;
+  }));
+}
+
+// the page texture is one big image, never tiled (a repeat reads as wallpaper): larger than the widest modal page; the
+// modal shows its top-left part (taller modals wrap, below the fold of any real item text)
+export const PAGE_W = 224, PAGE_H = 320;
+/** Sparse flecks, soft ragged stains (no dark core) and a few wandering hairline cracks. Quiet on purpose — text sits on it. */
+function pageTexture(seed = 7): ArtGrid {
+  const r = rng(seed);
+  const g = grid(PAGE_W, PAGE_H, 'p');
+  const at = (x: number, y: number, k: string) => { if (x >= 0 && y >= 0 && x < PAGE_W && y < PAGE_H) g[y]![x] = k; };
+  for (let n = 0; n < 14; n++) { // stains: ragged, a little wider than tall, radius 3–7
+    const cx = Math.floor(r() * PAGE_W), cy = Math.floor(r() * PAGE_H), rad = 3 + r() * 4;
+    for (let dy = -8; dy <= 8; dy++) for (let dx = -8; dx <= 8; dx++) {
+      const d = Math.hypot(dx, dy * 1.4) + r() * 1.6;
+      if (d < rad && r() < 0.85) at(cx + dx, cy + dy, 'D');
+    }
+  }
+  for (let n = 0; n < 7; n++) { // hairline cracks, now and then a one-pixel branch
+    let x = Math.floor(r() * PAGE_W), y = Math.floor(r() * PAGE_H);
+    const dx = r() < 0.5 ? 1 : -1;
+    for (let k = 0; k < 6 + Math.floor(r() * 9); k++) {
+      at(x, y, 'c');
+      if (r() < 0.12) at(x - dx, y + 1, 'c');
+      if (r() < 0.65) x += dx; else y += 1;
+      if (r() < 0.5) y += 1;
+    }
+  }
+  for (let n = 0; n < PAGE_W * PAGE_H * 0.02; n++) at(Math.floor(r() * PAGE_W), Math.floor(r() * PAGE_H), r() < 0.7 ? 'D' : 'L'); // flecks
+  return g;
+}
+let page: ArtGrid | null = null;
+export const pageArt = (): ArtGrid => (page ??= pageTexture());
+
+/** How deep (1–4 px) the aged band reaches at position u along an edge; steps every 3–6 px, repeats every 64 px. */
+function bandDepth(u: number, seed: number): number {
+  const r = rng(seed);
+  let at = 0, d = 1;
+  const v = ((u % 64) + 64) % 64;
+  while (at <= v) { d = 1 + Math.floor(r() * 4); at += 3 + Math.floor(r() * 4); }
+  return d;
+}
+
+/** The frame alone at art size: border, plates on the corners, the page inside (flat, or `worn`). */
+export function frameArt(W: number, H: number, { worn = false } = {}): ArtGrid {
+  const g = grid(W, H, 'p');
+  if (worn) {
+    const t = pageArt();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y]![x] = t[y % PAGE_H]![x % PAGE_W]!;
+    // aged band along the inside of the border (first page pixel = MODAL_EDGE + 1 from the outside)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const dt = y - MODAL_EDGE - 1, db = H - MODAL_EDGE - 2 - y, dl = x - MODAL_EDGE - 1, dr = W - MODAL_EDGE - 2 - x;
+      if (Math.min(dt, db, dl, dr) < 0) continue;
+      if (dt < bandDepth(x, 3) || db < bandDepth(x, 5) || dl < bandDepth(y, 9) || dr < bandDepth(y, 13)) g[y]![x] = g[y]![x] === 'c' ? 'c' : 'D';
+    }
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    // page rim: lit along the top / left, shaded along the bottom / right
+    if (y === MODAL_EDGE || x === MODAL_EDGE) g[y]![x] = 'P';
+    if (y === H - MODAL_EDGE - 1 || x === W - MODAL_EDGE - 1) g[y]![x] = 'q';
+  }
+  stoneRun(W, (u, v, k) => { g[v]![u] = k; }, 11);
+  stoneRun(W, (u, v, k) => { g[H - 1 - v]![u] = k; }, 23, { flipV: true });
+  // sides between the top and bottom runs (the corners are under the plates anyway)
+  stoneRun(H - 2 * MODAL_EDGE, (u, v, k) => { g[MODAL_EDGE + u]![v] = k; }, 37);
+  stoneRun(H - 2 * MODAL_EDGE, (u, v, k) => { g[MODAL_EDGE + u]![W - 1 - v] = k; }, 41, { flipV: true });
+  // corners: the plate sits on the outer outline, covering the stone and 8 px of the page
+  for (const [cx, cy] of [[0, 0], [W - CORNER, 0], [0, H - CORNER], [W - CORNER, H - CORNER]] as const)
+    PLATE.forEach((row, y) => [...row].forEach((ch, x) => {
+      const cur = g[cy + y]![cx + x]!;
+      g[cy + y]![cx + x] = ch === '.' ? (cur === 'o' ? null : cur) : ch;
+    }));
+  return g;
+}
+
+/** Smallest frame the plates, studs and crest fit on. */
+export const MODAL_MIN = { w: 2 * CORNER + CREST[0]!.length + 8, h: 2 * CORNER + 2 * STUD.length + 8 };
+
+/**
+ * The whole modal frame for a W × H art-px panel: `CREST_RISE` transparent rows on top for the gem, then the worn
+ * frame with the crest centred on the top edge, two studs per side (30 % / 72 % of the height) and the diamond centred
+ * on the bottom edge. Returns W × (H + CREST_RISE).
+ */
+export function modalArt(W: number, H: number): ArtGrid {
+  W = Math.max(W, MODAL_MIN.w);
+  H = Math.max(H, MODAL_MIN.h);
+  const g: ArtGrid = [...grid(W, CREST_RISE), ...frameArt(W, H, { worn: true })];
+  const total = g.length;
+  paste(g, CREST, Math.floor((W - CREST[0]!.length) / 2), 0);
+  for (const t of [0.3, 0.72]) {
+    const y = Math.round(CREST_RISE + (total - CREST_RISE) * t) - 8;
+    paste(g, STUD, 1, y);
+    paste(g, STUD, W - 10, y);
+  }
+  paste(g, DIAMOND, Math.floor((W - DIAMOND[0]!.length) / 2), total - 10);
+  return g;
+}

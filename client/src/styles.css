@@ -175,3 +175,12 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 }
 .hotbar-count { position: absolute; right: 2px; bottom: 1px; }
 .hotbar-name { font-size: 8px; text-align: center; overflow: hidden; }
+
+@font-face { font-family: 'Jersey 10'; src: url('/fonts/Jersey10-Regular.ttf') format('truetype'); font-display: block; }
+/* Item-use modal (ticket item-modal-01…03, art/ITEM-MODAL.md): dimmed board + the generated pixel-art frame (ModalFrame.tsx).
+   Width snaps to whole art px in the component; 420 px max on desktop, 92 % of the width on phones (§4). */
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(30, 21, 10, 0.72); padding: 16px 0; overflow-y: auto; }
+.modal-frame { width: min(420px, 92vw); display: flex; justify-content: center; margin: auto; }
+.modal-frame-box { position: relative; }
+.modal-frame-art { position: absolute; left: 0; image-rendering: pixelated; pointer-events: none; }
+.modal-frame-content { position: relative; padding: 32px 32px 30px; color: #2c1f10; font-family: 'Jersey 10', sans-serif; }
