@@ -75,7 +75,12 @@ export function App() {
     // dev: `ask=1` shows a sample question bubble (the preview has no room with two locked doors)
     const ask = new URLSearchParams(window.location.search).has('ask');
     const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which door should I open with the bronze key?', options: [{ label: 'the north door', pick: () => undefined }, { label: 'the east door', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
-    const teams = scene === 'portal' ? portalSceneTeams : scene === 'content' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
+    const sceneTeams = scene === 'portal' ? portalSceneTeams : scene === 'content' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
+    // dev: `heroes=1` stands heroes in the content scene's chest, enemy, key and boss rooms, or in the portal rooms (hero vs content overlap)
+    const heroes = new URLSearchParams(window.location.search).has('heroes');
+    const teams = heroes && scene === 'content'
+      ? ['scene-chest-0', 'scene-enemy-6', 'scene-key-2', 'scene-boss'].map((room, i) => ({ ...previewTeams[i % previewTeams.length]!, room }))
+      : heroes && scene === 'portal' ? sceneTeams.map((t) => ({ ...t, room: t.room.replace(/-a-5$/, '-portal-1') })) : sceneTeams;
     return (
       <main className="splash">
         <h1>{APP_NAME}</h1>

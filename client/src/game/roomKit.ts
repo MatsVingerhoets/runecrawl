@@ -504,7 +504,7 @@ export const PORTAL_REST = { x: 28, y: 34 } as const;
 export const PORTAL_LIFT = 6;
 export const PORTAL_FRAMES = Array.from({ length: 32 }, (_, f) => `portal_01_f${String(f).padStart(2, '0')}`);
 export const PORTAL_FPS = 16;
-export const PORTAL_CENTRE = { x: CELL / 2, y: FLOOR_RECT.y + FLOOR_RECT.h / 2 - 10 } as const; // (80, 74)
+export const PORTAL_CENTRE = { x: CELL / 2, y: FLOOR_RECT.y + FLOOR_RECT.h / 2 - 26 } as const; // (80, 58): lifted 16 px with the room content, so a hero stands clear of it (owner, 2026-10-01)
 /** The portal as an animated part centred on (cx, cy) — a cell's PORTAL_CENTRE by default. */
 export function portalPart(cx: number = PORTAL_CENTRE.x, cy: number = PORTAL_CENTRE.y): Part {
   return { name: PORTAL_FRAMES[0]!, x: cx - PORTAL_REST.x, y: cy - PORTAL_REST.y, w: PORTAL_SIZE.w, h: PORTAL_SIZE.h, layer: 'content', frames: PORTAL_FRAMES, fps: PORTAL_FPS, phase: 0 };
@@ -736,7 +736,9 @@ export function corridorOverlayParts(key: string, dir: 'h' | 'v', available: rea
  * No drop shadows: a sprite carries at most its own 1-px contact row.
  */
 export const LABEL_BAND = { x: FLOOR_RECT.x, y: FLOOR_RECT.y + FLOOR_RECT.h - 8 - 2 * 18, w: FLOOR_RECT.w, h: 2 * 18 + 8 } as const; // two 16-px lines above the baseline at floor bottom − 8 → y 100–144
-export const CONTENT_AREA = { x: FLOOR_RECT.x + 18, y: FLOOR_RECT.y + 20, w: FLOOR_RECT.w - 36, h: LABEL_BAND.y - 4 - (FLOOR_RECT.y + 20) } as const; // x 34–126, y 44–96
+// lifted 16 px, as far as the 8-px wall margin allows (owner, 2026-10-01: the hero and the room content overlapped — content
+// up, hero down into the bottom strip): a 48-px enemy now spans y 32–80 exactly
+export const CONTENT_AREA = { x: FLOOR_RECT.x + 18, y: FLOOR_RECT.y + 8, w: FLOOR_RECT.w - 36, h: LABEL_BAND.y - 20 - (FLOOR_RECT.y + 8) } as const; // x 34–126, y 32–80
 export type ContentSlotName = 'primary' | 'enemy' | 'reward' | 'marker';
 export interface ContentSlot {
   /** maximum sprite size, screen px */
@@ -749,10 +751,10 @@ export interface ContentSlot {
 }
 const frac = (n: number, f: number) => Math.round(n * f);
 export const CONTENT_SLOTS: Record<ContentSlotName, ContentSlot> = {
-  primary: { maxW: frac(FLOOR_RECT.w, 3 / 8), maxH: frac(FLOOR_RECT.h, 1 / 3), cx: CELL / 2, cy: CONTENT_AREA.y + CONTENT_AREA.h - 8, lane: 'centre' }, // 48 × 40, contact (80, 88)
-  enemy: { maxW: frac(FLOOR_RECT.w, 5 / 16), maxH: frac(FLOOR_RECT.h, 2 / 5), cx: CELL / 2, cy: CONTENT_AREA.y + CONTENT_AREA.h, lane: 'centre' }, // 40 × 48, contact (80, 96)
-  reward: { maxW: frac(FLOOR_RECT.w, 5 / 32), maxH: frac(FLOOR_RECT.w, 5 / 32), cx: CONTENT_AREA.x + CONTENT_AREA.w - 10, cy: CONTENT_AREA.y + CONTENT_AREA.h - 8, lane: 'right' }, // 20 × 20, contact (116, 88)
-  marker: { maxW: frac(FLOOR_RECT.w, 1 / 8), maxH: frac(FLOOR_RECT.w, 1 / 8), cx: CONTENT_AREA.x + 10, cy: CONTENT_AREA.y + 18, lane: 'left' }, // 16 × 16, contact (44, 62)
+  primary: { maxW: frac(FLOOR_RECT.w, 3 / 8), maxH: frac(FLOOR_RECT.h, 1 / 3), cx: CELL / 2, cy: CONTENT_AREA.y + CONTENT_AREA.h - 8, lane: 'centre' }, // 48 × 40, contact (80, 72)
+  enemy: { maxW: frac(FLOOR_RECT.w, 5 / 16), maxH: frac(FLOOR_RECT.h, 2 / 5), cx: CELL / 2, cy: CONTENT_AREA.y + CONTENT_AREA.h, lane: 'centre' }, // 40 × 48, contact (80, 80)
+  reward: { maxW: frac(FLOOR_RECT.w, 5 / 32), maxH: frac(FLOOR_RECT.w, 5 / 32), cx: CONTENT_AREA.x + CONTENT_AREA.w - 10, cy: CONTENT_AREA.y + CONTENT_AREA.h - 8, lane: 'right' }, // 20 × 20, contact (116, 72)
+  marker: { maxW: frac(FLOOR_RECT.w, 1 / 8), maxH: frac(FLOOR_RECT.w, 1 / 8), cx: CONTENT_AREA.x + 10, cy: CONTENT_AREA.y + 18, lane: 'left' }, // 16 × 16, contact (44, 50)
 };
 /** The rect a sprite of w × h occupies in a slot (bottom-centre on the contact point). */
 export function slotRect(slot: ContentSlot, w: number, h: number): Rect {

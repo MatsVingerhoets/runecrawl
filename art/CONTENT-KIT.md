@@ -117,12 +117,12 @@ renderer only reads them. Screen px on the 160 × 160 cell; the floor is 128 × 
 
 | | rule | value |
 |---|---|---|
-| content area | floor inset 18 px from the side walls, 20 px from the top wall, ending 4 px above the label band | x 34–126, y 44–96 |
+| content area | floor inset 18 px from the side walls, 8 px from the top wall, ending 20 px above the label band (owner, 2026-10-01: content 16 px up so the heroes below stay clear of it) | x 34–126, y 32–80 |
 | label band | two 16-px lines above the label baseline (floor bottom − 8) — UI, never content | y 100–144 |
-| primary object (entrance, chest, urn) | ≤ 3/8 floor width × 1/3 floor height; centre lane | ≤ 48 × 40, contact point (80, 88) |
-| enemy | ≤ 5/16 floor width × 2/5 floor height; centre lane, shares it with the primary object (a room shows ONE subject) | ≤ 40 × 48, contact point (80, 96) |
-| reward / key / loot | ≤ 5/32 floor width, square; right lane | ≤ 20 × 20, contact point (116, 88) |
-| interaction marker (lock, ?, arrow) | 1/8 floor width, square; left lane, top | 16 × 16, contact point (44, 62) |
+| primary object (entrance, chest, urn) | ≤ 3/8 floor width × 1/3 floor height; centre lane | ≤ 48 × 40, contact point (80, 72) |
+| enemy | ≤ 5/16 floor width × 2/5 floor height; centre lane, shares it with the primary object (a room shows ONE subject) | ≤ 40 × 48, contact point (80, 80) |
+| reward / key / loot | ≤ 5/32 floor width, square; right lane | ≤ 20 × 20, contact point (116, 72) |
+| interaction marker (lock, ?, arrow) | 1/8 floor width, square; left lane, top | 16 × 16, contact point (44, 50) |
 
 - **Anchor = bottom centre of the footprint** on the slot's contact point; sprites have no empty rows under
   the base, so the contact row sits on the floor plane. No vertical offset per sprite — if a sprite needs
@@ -215,7 +215,7 @@ bitmap text in the label layer (8 in the room z-order), never drawn into a sprit
 | alignment | centred on the room's x centre |
 | placement | baseline 8 px above the floor's bottom edge (y 136); the label band is y 100–144 |
 | max line length | wrap width = cell − 40 = 120 px ≈ 15 characters; at most 2 lines; longer names are shortened in the data, never a third line |
-| spacing from content | ≥ 4 px: the enemy contact point is y 96, the primary object's y 88 |
+| spacing from content | ≥ 4 px: the enemy contact point is y 80, the primary object's y 72 |
 | corridor key label | same style, on the corridor's centre, above the one-way arrow when both exist |
 
 Candidates compared on the real board (`/art/labels-compare.png`, rows: parchment, muted gold

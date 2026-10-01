@@ -825,7 +825,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   for (const t of teams) if (anchors.has(t.room)) perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
   for (const [roomId, list] of perRoom) {
     const a = anchors.get(roomId)!;
-    const feet = a.h - WALL - 2 * FONT_SIZE - 8 + 6; // above the label band, in a cell and in the boss room alike
+    const feet = a.h - WALL - 2 * FONT_SIZE - 8 + 6 + HERO_DROP; // in the bottom strip, under the room content, in a cell and in the boss room alike
     list.forEach((t, i) => {
       const token = new Container();
       const off = (i - (list.length - 1) / 2) * 44;
@@ -963,6 +963,11 @@ const plateTicker = (scene: Scene) => () => {
   const k = Math.max(1, 1 / scene.world.scale.x);
   for (const p of scene.plates) if (!p.destroyed && p.scale.x !== k) p.scale.set(k);
 };
+
+/** The heroes stand this much lower than they used to (owner, 2026-10-01): the bottom strip is free since room labels went,
+ * and the room content was lifted 16 px, so a hero and its name plate no longer cover the enemy or the chest. Feet at y 136:
+ * the ring just meets the floor's bottom edge (144). */
+const HERO_DROP = 26;
 
 /** Drag to pan, wheel to zoom, pinch on touch. */
 function installPanZoom(app: Application, world: Container) {

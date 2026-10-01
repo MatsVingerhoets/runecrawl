@@ -472,11 +472,11 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
 describe('portal (portal kit 1): in the middle of the room, clear of the label band', () => {
   const p = portalPart();
   const ring = { x: p.x + PORTAL_REST.x, y: p.y + PORTAL_REST.y }; // the ring's centre at rest
-  it('is centred on the room and its ring rests just above the floor centre', () => {
+  it('is centred on the room and its ring rests above the floor centre, in the upper half (owner, 2026-10-01: content up, heroes down)', () => {
     expect(ring.x).toBe(CELL / 2);
     expect(p.x + p.w / 2).toBe(CELL / 2);
     expect(ring.y).toBeLessThan(FLOOR_RECT.y + FLOOR_RECT.h / 2);
-    expect(ring.y).toBeGreaterThanOrEqual(FLOOR_RECT.y + FLOOR_RECT.h / 2 - 12);
+    expect(ring.y).toBeGreaterThanOrEqual(FLOOR_RECT.y + FLOOR_RECT.h / 2 - 28);
   });
   it('keeps the floating ring inside the floor and above the label band; the whole sprite inside the floor; 32 frames at 16 fps', () => {
     expect(ring.y - PORTAL_RING / 2 - PORTAL_LIFT).toBeGreaterThanOrEqual(FLOOR_RECT.y); // at its highest
