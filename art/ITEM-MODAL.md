@@ -102,5 +102,9 @@ always show the still icon.
 3. Fonts: **Jersey 10** for the title, the text and the buttons.
 4. Idle loops: **modal only**; the hotbar never animates.
 5. Order: `sys-05-hostile-resolution` first, then the modal tickets.
+6. Density: the board's **blocky 2× pixels**, not the reference's finer detail (owner, 2026-10-01: "lets try with the somewhat blockier style we use now").
+
+First piece (`item-modal-01`, in review): stone border + iron corner plates, `scripts/modal-kit.mjs` →
+`ui_modal_frame_01` (9-slice: 18-px corners, 10-px edges) and the capture `/art/modal-frame-01.png`.
 
 Still to agree in `item-modal-00`: the UI-neutral palette rows (§3b, proposed).

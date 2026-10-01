@@ -1,6 +1,7 @@
 # Decision log
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
+- 2026-10-01 — **The item-use modal is drawn at the board's blocky density (1 art px = 2 screen px), not the finer detail of the owner's reference image.** Owner: "lets try with the somewhat blockier style we use now". Keeps the modal one family with the board, hotbar and labels; the reference stays the guide for layout and materials, not for pixel size.
 - 2026-10-01 — **Hostile handlers never pick their own victim: the pipeline resolves the Anchor / Mirror / Shield chain first and passes `use.hostile.victim` (target, or the user after a reflection). Consuming an item spends unpouched units before sealed ones.** sys-05. One place decides where an effect lands, so every new hostile item gets reflection for free; spending loose units first keeps a sealed protection sealed as long as possible (it still protects either way).
 - 2026-10-01 — **Item-use modal: a neutral stand-in sprite for items without an icon, built as a DOM overlay over the board, Jersey 10 for every text in it; built after `sys-05`.** Owner answers to `art/ITEM-MODAL.md` §6. The stand-in lets the modal ship before all 30 icons exist; DOM keeps text crisp and buttons accessible, like the hotbar.
 - 2026-10-01 — **Every item gets a small whimsical idle loop, played only in the item-use modal; the hotbar never animates (still icons).** Owner. Keeps the bar under the board calm; the moment of looking at an item is where it comes alive (`item-anim-01-idle-loops`).
