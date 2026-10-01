@@ -66,7 +66,8 @@ item confirms (owner, 2026-10-01).
 
 Every item gets a small whimsical idle loop (owner, 2026-10-01: "a key can move up and down, the cloak can shimmer")
 — ticket `item-anim-01-idle-loops`, drawn from the approved `item-12` icon. The modal plays it on the big sprite
-(integer scale, crisp); reduced motion shows the still icon.
+(integer scale, crisp); reduced motion shows the still icon. **The hotbar never animates** (owner, 2026-10-01): slots
+always show the still icon.
 
 ## 6. Open decisions (owner)
 
@@ -74,4 +75,4 @@ Every item gets a small whimsical idle loop (owner, 2026-10-01: "a key can move 
    delivers, or draw icons first?
 2. Built as a DOM overlay (like the hotbar: crisp text, easy buttons) with authored pixel-art frame pieces — OK?
 3. Fonts: title + text in Jersey 10 (the agreed dialogue font), buttons Jersey 10 or Tiny5?
-4. Idle loops in the hotbar too (all slots, only hovered, or modal only)?
+4. ~~Idle loops in the hotbar too?~~ No — modal only (owner, 2026-10-01).

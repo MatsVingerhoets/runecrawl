@@ -5,7 +5,7 @@ created: 2026-10-01
 updated: 2026-10-01
 ---
 
-Owner, 2026-10-01: "each item should have some sort of idle animation — a key can move up and down, the cloak can shimmer — just something to make it whimsical." One short seamless loop per item, authored by script from its approved `item-12` icon (no new illustration, no credits), played in the item-use modal (`item-modal-03-component`) and, if the owner wants, in the hotbar. Each loop follows its icon: icon approved → loop drawn → approved in the modal.
+Owner, 2026-10-01: "each item should have some sort of idle animation — a key can move up and down, the cloak can shimmer — just something to make it whimsical." One short seamless loop per item, authored by script from its approved `item-12` icon (no new illustration, no credits), played only in the item-use modal (`item-modal-03-component`); the hotbar never animates (owner, 2026-10-01). Each loop follows its icon: icon approved → loop drawn → approved in the modal.
 
 Motion ideas (draft, owner picks / changes):
 | Item | Idle | Item | Idle |
@@ -30,4 +30,4 @@ Acceptance criteria:
 - [ ] Shared rules agreed first: loop length (dev ~1–2 s), frame count, motion size (1–2 art px), integer steps only, seamless frame N → 1
 - [ ] Per item: loop authored in the icon kit script from the approved icon, passes `scripts/content-check.mjs`, owner approves it in the modal
 - [ ] Plays crisp at the modal's integer scale; `prefers-reduced-motion` shows the still icon
-- [ ] Owner decides whether the hotbar animates too (all slots, only the hovered one, or none)
+- [ ] Hotbar slots always show the still icon (owner: the hotbar does not animate)
