@@ -1,6 +1,6 @@
 ---
 title: Resolve hostile items through Portal Anchor, Mirror Charm and Shield
-status: todo
+status: doing
 created: 2026-10-01
 updated: 2026-10-01
 ---

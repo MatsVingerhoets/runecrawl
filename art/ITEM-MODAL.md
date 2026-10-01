@@ -69,10 +69,12 @@ Every item gets a small whimsical idle loop (owner, 2026-10-01: "a key can move 
 (integer scale, crisp); reduced motion shows the still icon. **The hotbar never animates** (owner, 2026-10-01): slots
 always show the still icon.
 
-## 6. Open decisions (owner)
+## 6. Decisions (owner, 2026-10-01)
 
-1. Items without an icon yet (all but the bronze key): neutral placeholder sprite in the modal until `item-12`
-   delivers, or draw icons first?
-2. Built as a DOM overlay (like the hotbar: crisp text, easy buttons) with authored pixel-art frame pieces — OK?
-3. Fonts: title + text in Jersey 10 (the agreed dialogue font), buttons Jersey 10 or Tiny5?
-4. ~~Idle loops in the hotbar too?~~ No — modal only (owner, 2026-10-01).
+1. Items without an icon yet: a **neutral stand-in sprite** (`item-modal-05`) until `item-12` draws the real one.
+2. Built as a **DOM overlay** over the board (like the hotbar) with authored pixel-art frame pieces.
+3. Fonts: **Jersey 10** for the title, the text and the buttons.
+4. Idle loops: **modal only**; the hotbar never animates.
+5. Order: `sys-05-hostile-resolution` first, then the modal tickets.
+
+Still to agree in `item-modal-00`: the UI-neutral palette rows.
