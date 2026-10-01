@@ -4,7 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## Current focus
-**NOW (2026-10-01, handoff) — item-use modal, `item-modal-02` awaiting the owner's OK on the exact-copy buttons** (details in the "Item modal" paragraph below). Working tree clean apart from this file.
+**NOW (2026-10-01) — item-use modal, `item-modal-02`: exact-copy buttons APPROVED; hover state (option 1, lighter face) built, awaiting the owner's OK** (https://runecrawl-dev.matsv.me/art/modal-buttons-hover.png, preview param `hover=1`); on OK close 02 and start `item-modal-05`. (details in the "Item modal" paragraph below). Working tree clean apart from this file.
 
 **Earlier (2026-10-01) — dungeon systems core plumbing.** Just done + committed: `sys-01-rules-config` (e6e5b9c) and `sys-03-state-transactions` (cbc781b: `withTeamStates` in `server/src/game/service.ts`, one transaction, rows locked `ORDER BY team_id FOR UPDATE`, reject = full rollback; used by move / teleport / use-key / open-chest, Dink `recordLoot`, `/api/dev/move`, admin `undoDrop` + `fixTeamState`; tests `server/src/game/teamStates.test.ts`; `STATE_VERSION 2` + new `TeamState` fields in `shared/src/game/types.ts` / `engine.ts`). 203 tests green, lint green. Working tree clean apart from this file. New tickets added this session, todo: `anim-03-hero-run`, `boss-anim-01-warden-idle-upper-body`.
 

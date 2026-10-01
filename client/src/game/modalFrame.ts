@@ -23,6 +23,9 @@ export const MODAL_COLORS: Readonly<Record<string, string>> = {
   T: '#a6302f', k: '#56151a', u: '#611a1b', v: '#5b1516', x: '#741e1e', z: '#721b1c', // Use item: top band, left / right / bottom band, lower fill, last row
   C: '#f6c67c', f: '#b3824d', h: '#ab7b46', F: '#b0824e', // Cancel ring: top, left, right, bottom
   S: '#7b5a42', M: '#453024', V: '#4c3325', W: '#412c20', X: '#5c412f', U: '#563b2b', // Cancel: top band, left / right / bottom band, lower fill, last row
+  // hover (owner, 2026-10-01: option 1): the face one shade lighter — key + "1" is the lit twin of that key
+  T1: '#b9423a', k1: '#6a1d20', u1: '#752322', v1: '#6d1d1d', B1: '#8f2a26', x1: '#862625', z1: '#842424',
+  S1: '#8a6849', M1: '#523a2c', V1: '#5a3d2d', W1: '#4e3628', N1: '#6e4e38', X1: '#6a4b36', U1: '#634532',
 };
 
 /** A grid of palette keys, null = transparent. */
@@ -353,13 +356,16 @@ const BUTTON_KEYS: Record<ButtonLook, string[]> = {
  * near-black outline with twice-stepped corners, a gold ring (bright top, orange bottom; pale tan on Cancel) with a stud in
  * each inner corner (the top-left one a glint), an inner band (light along the top, dark along the sides and bottom),
  * and the fill, darker towards the bottom with a few faint spots. `pressed` darkens the top band and lifts the bottom
- * one so the face sinks. Disabled keeps the shape in flat stone with a hatch, so it reads as off without colour.
+ * one so the face sinks; `hover` lights the face (bands + fill) one shade, the ring stays — pressed wins over hover, so a
+ * click visibly darkens. Disabled keeps the shape in flat stone with a hatch, so it reads as off without colour.
  */
-export function buttonArt(look: ButtonLook, pressed = false) {
+export function buttonArt(look: ButtonLook, pressed = false, hover = false) {
   return (W: number, H: number): ArtGrid => {
     W = Math.max(W, BUTTON_MIN.w);
     H = Math.max(H, BUTTON_MIN.h);
-    const [rTop, rLeft, rRight, rBottom, glint, bTop, bLeft, bRight, bBottom, fill, lower, last, spot] = BUTTON_KEYS[look];
+    const lit = hover && !pressed && look !== 'disabled';
+    const [rTop, rLeft, rRight, rBottom, glint, ...face] = BUTTON_KEYS[look];
+    const [bTop, bLeft, bRight, bBottom, fill, lower, last, spot] = lit ? face.map((k) => `${k}1`) : face;
     const uw = Math.floor(W / 2), uh = Math.floor(H / 2);
     const u = grid(uw, uh);
     const r = rng(uw * 31 + (look === 'use' ? 1 : look === 'cancel' ? 2 : 3));

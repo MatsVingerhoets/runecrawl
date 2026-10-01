@@ -121,18 +121,22 @@ interface ModalButtonProps {
   disabled?: boolean;
   onClick?: () => void;
   children: ReactNode;
-  /** dev captures: show the pressed face without a pointer */
+  /** dev captures: show the pressed / hover face without a pointer */
   forcePressed?: boolean;
+  forceHover?: boolean;
 }
 
 /**
  * A modal button (item-modal-02): Use item (red, brass trim) or Cancel (dark brown); disabled = flat hatched stone. The
- * face sinks while pressed (pointer or Space / Enter held); keyboard focus draws a parchment ring (CSS).
+ * face lights up one shade under a mouse (not on touch, where hover would stick), sinks while pressed (pointer or
+ * Space / Enter held); keyboard focus draws a parchment ring (CSS).
  */
-export function ModalButton({ look, disabled = false, onClick, children, forcePressed = false }: ModalButtonProps) {
+export function ModalButton({ look, disabled = false, onClick, children, forcePressed = false, forceHover = false }: ModalButtonProps) {
   const [down, setDown] = useState(false);
+  const [over, setOver] = useState(false);
   const pressed = (down || forcePressed) && !disabled;
-  const art = useMemo(() => buttonArt(disabled ? 'disabled' : look, pressed), [look, disabled, pressed]);
+  const hover = over || forceHover;
+  const art = useMemo(() => buttonArt(disabled ? 'disabled' : look, pressed, hover), [look, disabled, pressed, hover]);
   const up = () => setDown(false);
   return (
     <button
@@ -143,7 +147,8 @@ export function ModalButton({ look, disabled = false, onClick, children, forcePr
       onClick={onClick}
       onPointerDown={() => setDown(true)}
       onPointerUp={up}
-      onPointerLeave={up}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOver(true); }}
+      onPointerLeave={() => { up(); setOver(false); }}
       onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') setDown(true); }}
       onKeyUp={up}
       onBlur={up}

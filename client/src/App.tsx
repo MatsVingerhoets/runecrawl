@@ -107,10 +107,10 @@ export function App() {
               <ModalPanel>{itemDef(modalItem)?.description}</ModalPanel>
               <ModalDivider />
               <p className="modal-ask">Use this item now?</p>
-              {/* dev: `off=1` shows the disabled Use item with its reason, `pressed=1` the pressed face */}
-              <ModalButton look="use" disabled={modalOff} forcePressed={new URLSearchParams(window.location.search).has('pressed')}>Use item</ModalButton>
+              {/* dev: `off=1` shows the disabled Use item with its reason, `pressed=1` the pressed face, `hover=1` the hover face */}
+              <ModalButton look="use" disabled={modalOff} forcePressed={new URLSearchParams(window.location.search).has('pressed')} forceHover={new URLSearchParams(window.location.search).has('hover')}>Use item</ModalButton>
               {modalOff && <p className="modal-reason">It works on its own while you carry it.</p>}
-              <ModalButton look="cancel">Cancel</ModalButton>
+              <ModalButton look="cancel" forceHover={new URLSearchParams(window.location.search).has('hover')}>Cancel</ModalButton>
             </ModalFrame>
           </div>
         )}

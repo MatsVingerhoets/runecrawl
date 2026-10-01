@@ -41,6 +41,14 @@ describe('modal parts (item-modal-02)', () => {
     expect(parts.plaque[0]).toHaveLength(180);
   });
 
+  it('hover lights the face one shade, keeps the ring, and pressed wins over hover', () => {
+    const rest = buttonArt('use')(136, 30), hover = buttonArt('use', false, true)(136, 30);
+    expect(hover[4]![60]).toBe('T1'); // top band
+    expect(hover[2]![60]).toBe(rest[2]![60]); // gold ring unchanged
+    expect(buttonArt('use', true, true)(136, 30)).toEqual(buttonArt('use', true)(136, 30));
+    expect(buttonArt('disabled', false, true)(136, 30)).toEqual(buttonArt('disabled')(136, 30));
+  });
+
   it('the pressed button face differs from the resting one (shade moves to the top)', () => {
     const rest = buttonArt('use')(136, 30), pressed = buttonArt('use', true)(136, 30);
     expect(pressed).not.toEqual(rest);
