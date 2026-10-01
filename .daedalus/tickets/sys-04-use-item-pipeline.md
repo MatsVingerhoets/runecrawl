@@ -1,6 +1,6 @@
 ---
 title: Add a generic use-item action
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-01
 ---
@@ -30,11 +30,11 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `sys-02-item-registry`, `sys-03-state-transactions`
 
 Acceptance criteria:
-- [ ] `routes.test.ts`: use-item with an item you do not own → 400, inventory unchanged
-- [ ] `routes.test.ts`: a handler that rejects in `validate` keeps the item; a successful use consumes exactly 1 and writes one `item_events` row
-- [ ] `use-key` still passes its existing tests through the new pipeline
-- [ ] Arming an `arm` item moves it to `armed` (not stealable); using a `held` item is rejected with a reason
-- [ ] A use that touches another team sends a WS nudge to both teams (test with two hub subscribers)
+- [x] `routes.test.ts`: use-item with an item you do not own → 400, inventory unchanged
+- [x] `routes.test.ts`: a handler that rejects in `validate` keeps the item; a successful use consumes exactly 1 and writes one `item_events` row
+- [x] `use-key` still passes its existing tests through the new pipeline
+- [x] Arming an `arm` item moves it to `armed` (not stealable); using a `held` item is rejected with a reason
+- [x] A use that touches another team sends a WS nudge to both teams (test with two hub subscribers)
 
 **Test scenarios:**
 - Given a team with 1 key and two players tapping it at once, when both requests arrive, then one opens the gate and the other gets "you do not have this item".
@@ -42,3 +42,5 @@ Acceptance criteria:
 - Given Thief's Hand on a team with an empty (or fully pouched/legendary) inventory, then the hand is consumed and the outcome is `no-effect`.
 - Given a pouched Smoke Bomb, when it is used, then `pouched['smoke-bomb']` drops by 1 and the item works normally.
 - Given a reconnect after the use, then the re-fetched view shows the new inventory.
+
+**Done 2026-10-01:** `POST /api/game/use-item` `{ item, target }` → `useItem()` in `server/src/game/useItem.ts`: registry lookup → held / no-handler rejections → `parseTarget` (shape per `ItemDef.target`, extra fields dropped) → other-team check (same event, not yourself) → `withTeamStates` on user + target team → ownership + handler `validate` → consume 1 (pouched unit first) → arm (`armed`, outcome `armed`) or handler `apply` → `item_events` row (new table + enum, migration `0004_item_events.sql`, `userId` = acting member) → the route nudges with `teams` = every team whose state changed. Handlers in `server/src/game/items/` (`types.ts`, `index.ts` map, `key.ts`); the map is injectable for tests. `use-key` is a thin wrapper (`useKeyForTeam`). Seeded RNG `shared/src/game/rng.ts` (`seededRng(event.seed, useId)`). Engine: `lockedDoorTo` + `openDoor` (pure gate check shared by every gate opener). Deviations: the WS hub still broadcasts per event (every client refetches its own fogged view), the message now names the affected `teams`, tested with a broadcast spy instead of two sockets; key handler validates before the ownership check (`validateFirst`, reads only the team's own doors) so a second tap says "door already open". Tests: `useItem.test.ts` (8), `rng.test.ts` (2), route test; 224 green, lint green.

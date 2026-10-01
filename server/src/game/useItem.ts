@@ -1,0 +1,141 @@
+import { randomUUID } from 'node:crypto';
+import { and, eq } from 'drizzle-orm';
+import { buildTeamView, itemDef, lockedDoorTo, seededRng, type ItemDef, type ItemTarget, type TeamState, type TeamView } from '@runecrawl/shared';
+import { schema, type Db } from '../db/index.js';
+import { handlerFor, ITEM_HANDLERS, type ItemHandlers, type ItemOutcome, type ItemTargetInput, type ItemUse } from './items/index.js';
+import { emptiedChests, loadState, withTeamStates, type GameContext, type TeamStatesTx } from './service.js';
+
+export type UseItemOutcome =
+  | { ok: true; view: TeamView; outcome: ItemOutcome; detail: Record<string, unknown>; /** Teams whose state changed (they get the nudge). */ teams: string[] }
+  | { ok: false; reason: string };
+
+const DIRECTIONS = ['N', 'E', 'S', 'W'] as const;
+const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+
+/** Checks the target's shape against the registry's `target` and keeps only the fields that kind uses. */
+export function parseTarget(kind: ItemTarget, raw: unknown): { ok: true; target: ItemTargetInput } | { ok: false; reason: string } {
+  const t = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const need = (field: keyof ItemTargetInput, what: string) =>
+    str(t[field]) ? { ok: true as const, target: { [field]: t[field] } as ItemTargetInput } : { ok: false as const, reason: `pick ${what}` };
+  switch (kind) {
+    case 'none':
+    case 'current-room':
+      return { ok: true, target: {} };
+    case 'room':
+    case 'known-chest':
+      return need('room', kind === 'room' ? 'a room' : 'a chest');
+    case 'adjacent-gate':
+      return need('to', 'a door');
+    case 'team':
+      return need('team', 'a team');
+    case 'direction':
+      return DIRECTIONS.includes(t.direction as never) ? { ok: true, target: { direction: t.direction as ItemTargetInput['direction'] } } : { ok: false, reason: 'pick a direction' };
+    case 'own-item':
+      return need('item', 'one of your items');
+    case 'pending-reward':
+      return need('reward', 'a reward');
+    case 'team+task':
+      return str(t.team) && str(t.task) ? { ok: true, target: { team: t.team, task: t.task } } : { ok: false, reason: 'pick a team and a task' };
+  }
+}
+
+/** One unit leaves the inventory; a pouched unit is taken out of the pouch first (spec §5 `pouched`). */
+function consume(state: TeamState, item: string): TeamState {
+  const pouched = state.pouched[item] ?? 0;
+  return {
+    ...state,
+    inventory: { ...state.inventory, [item]: (state.inventory[item] ?? 0) - 1 },
+    pouched: pouched > 0 ? { ...state.pouched, [item]: pouched - 1 } : state.pouched,
+  };
+}
+
+/**
+ * Uses one item for the caller's team (sys-04, `docs/DUNGEON-SYSTEMS.md` §3): registry lookup → target shape →
+ * (inside one transaction, user + target team locked) ownership + the handler's `validate` → consume 1 unit → arm it or
+ * run the handler's `apply` → one `item_events` row. Every rejection before the consume keeps the item and writes
+ * nothing. The route nudges the teams in `teams`.
+ */
+export async function useItem(
+  db: Db,
+  ctx: GameContext,
+  input: { userId: string | null; item: unknown; target?: unknown },
+  handlers: ItemHandlers = ITEM_HANDLERS,
+): Promise<UseItemOutcome> {
+  const item = str(input.item) ? input.item : '';
+  const def: ItemDef | undefined = itemDef(item);
+  if (!def) return { ok: false, reason: 'unknown item' };
+  if (def.activation === 'held') return { ok: false, reason: 'this works on its own while you carry it' };
+  const handler = handlerFor(handlers, item);
+  if (!handler || (def.activation !== 'arm' && !handler.apply)) return { ok: false, reason: 'not usable yet' };
+  const parsed = parseTarget(def.target, input.target);
+  if (!parsed.ok) return parsed;
+  const { target } = parsed;
+
+  if (target.team !== undefined) {
+    if (target.team === ctx.team.id) return { ok: false, reason: 'pick another team' };
+    const other = await db.query.teams.findFirst({ where: and(eq(schema.teams.id, target.team), eq(schema.teams.eventId, ctx.event.id)) });
+    if (!other) return { ok: false, reason: 'no such team in this event' };
+  }
+
+  const id = randomUUID();
+  const now = new Date();
+  const use: ItemUse = { ctx, userId: input.userId, item, def, target, rng: seededRng(ctx.event.seed, id), now };
+  const me = ctx.team.id;
+  const locked = target.team ? [me, target.team] : [me];
+
+  const r = await withTeamStates(db, ctx.board, locked, async (s) => {
+    const touched = new Set<string>();
+    const states: TeamStatesTx = { tx: s.tx, get: s.get, set: (teamId, state) => (touched.add(teamId), s.set(teamId, state)) };
+    const check = async () => (handler.validate ? await handler.validate(use, states) : null);
+
+    if (handler.validateFirst) {
+      const reason = await check();
+      if (reason) return { ok: false, reason };
+    }
+    if ((states.get(me).inventory[item] ?? 0) < 1) return { ok: false, reason: handler.missing?.(item) ?? 'you do not have this item' };
+    if (!handler.validateFirst) {
+      const reason = await check();
+      if (reason) return { ok: false, reason };
+    }
+
+    let consumed = consume(states.get(me), item);
+    let result: { outcome: ItemOutcome; detail?: Record<string, unknown> };
+    if (def.activation === 'arm') {
+      // armed items leave the inventory (cannot be stolen) and wait for their trigger
+      consumed = { ...consumed, armed: [...consumed.armed, { item, since: now.toISOString() }] };
+      states.set(me, consumed);
+      result = { outcome: 'armed' };
+    } else {
+      states.set(me, consumed);
+      result = await handler.apply!(use, states);
+    }
+
+    const detail = result.detail ?? {};
+    await s.tx.insert(schema.itemEvents).values({
+      id,
+      eventId: ctx.event.id,
+      teamId: me,
+      userId: input.userId,
+      item,
+      target: target as Record<string, unknown>,
+      targetTeamId: target.team ?? null,
+      outcome: result.outcome,
+      detail,
+      createdAt: now,
+    });
+    return { ok: true, value: { state: states.get(me), outcome: result.outcome, detail, teams: [...touched].sort() } };
+  });
+  if (!r.ok) return r;
+  const view = buildTeamView(ctx.board, r.value.state, await emptiedChests(db, ctx.event.id));
+  return { ok: true, view, outcome: r.value.outcome, detail: r.value.detail, teams: r.value.teams };
+}
+
+/**
+ * `POST /api/game/use-key` (kept for the hotbar and the text board): the door names the key, the use goes through the
+ * pipeline above. The key read here is re-checked under the lock, so a team that moved meanwhile cannot open the wrong door.
+ */
+export async function useKeyForTeam(db: Db, ctx: GameContext, to: string, userId: string | null): Promise<UseItemOutcome> {
+  const door = lockedDoorTo(ctx.board, await loadState(db, ctx), to);
+  if (!door.ok) return door;
+  return useItem(db, ctx, { userId, item: door.key, target: { to } });
+}

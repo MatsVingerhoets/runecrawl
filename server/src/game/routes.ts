@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { publicRules } from '@runecrawl/shared';
 import type { Db } from '../db/index.js';
-import { contextForUser, moveTeam, openChestForTeam, teamTokens, teleportTeam, useKeyForTeam, viewForTeam } from './service.js';
+import { contextForUser, moveTeam, openChestForTeam, teamTokens, teleportTeam, viewForTeam } from './service.js';
+import { useItem, useKeyForTeam } from './useItem.js';
 
 /** Player-facing game API. Every handler goes through the fogged view: raw state never leaves here. */
 export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promise<void> {
@@ -47,10 +48,20 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
     const ctx = await contextForUser(db, req.auth!.userId);
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
     const to = typeof req.body?.to === 'string' ? req.body.to : '';
-    const outcome = await useKeyForTeam(db, ctx, to);
+    const outcome = await useKeyForTeam(db, ctx, to, req.auth!.userId);
     if (!outcome.ok) return reply.code(400).send({ error: outcome.reason });
-    app.live.broadcast({ type: 'update', eventId: ctx.event.id });
+    app.live.broadcast({ type: 'update', eventId: ctx.event.id, teams: outcome.teams });
     return { view: outcome.view, teams: await teamTokens(db, ctx.event.id) };
+  });
+
+  /** Any item (sys-04): `{ item, target }`, target shape per the item registry. Always the caller's own team's item. */
+  app.post<{ Body: { item?: unknown; target?: unknown } }>('/api/game/use-item', { preHandler: app.requireUser }, async (req, reply) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
+    const outcome = await useItem(db, ctx, { userId: req.auth!.userId, item: req.body?.item, target: req.body?.target });
+    if (!outcome.ok) return reply.code(400).send({ error: outcome.reason });
+    app.live.broadcast({ type: 'update', eventId: ctx.event.id, teams: outcome.teams });
+    return { view: outcome.view, outcome: outcome.outcome, detail: outcome.detail, teams: await teamTokens(db, ctx.event.id) };
   });
 
   /** Boss teleport (boss-teleport-01): only from a teleport room; one-way, the team is committed to the boss. */

@@ -169,6 +169,31 @@ describe.skipIf(!handle)('game API', () => {
     expect(greenView.json().view.state.moves).toContainEqual({ to: door.to, blocked: 'locked', door: door.key });
   });
 
+  it('uses items through /api/game/use-item: 400 for an item you do not hold, a key opens its door and nudges with the team (sys-04)', async () => {
+    await place(redTeamId, door.from, { inventory: { [door.key]: 1 } });
+    const none = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'smoke-bomb' } });
+    expect(none.statusCode).toBe(400);
+    expect(none.json()).toEqual({ error: 'not usable yet' });
+    const missing = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'key:steel', target: { to: door.to } } });
+    expect(missing.statusCode).toBe(400);
+    expect((await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 })).json().view.state.inventory).toEqual({ [door.key]: 1 });
+
+    const sent: unknown[] = [];
+    const broadcast = app.live.broadcast.bind(app.live);
+    app.live.broadcast = (msg) => (sent.push(msg), broadcast(msg));
+    try {
+      const used = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: door.key, target: { to: door.to } } });
+      expect(used.statusCode).toBe(200);
+      expect(used.json()).toMatchObject({ outcome: 'applied', view: { state: { inventory: { [door.key]: 0 } } } });
+    } finally {
+      app.live.broadcast = broadcast;
+    }
+    expect(sent).toEqual([{ type: 'update', eventId, teams: [redTeamId] }]);
+    const rows = await handle!.db.select().from(schema.itemEvents).where(eq(schema.itemEvents.teamId, redTeamId));
+    expect(rows.at(-1)).toMatchObject({ item: door.key, outcome: 'applied' });
+    expect(rows.at(-1)!.userId).not.toBeNull(); // the member who used it (sys-16)
+  });
+
   it('teleports from the teleport room to the boss room, one way; refuses anywhere else (boss-teleport-01)', async () => {
     const lab = placeholderBoard.labyrinths[0]!;
     const tp = Object.values(placeholderBoard.rooms).find((r) => r.labyrinth === lab.id && r.kind === 'teleport')!;

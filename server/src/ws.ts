@@ -10,6 +10,8 @@ import { publicOrigin } from './auth/plugin.js';
 export interface LiveMessage {
   type: 'hello' | 'update';
   eventId?: string;
+  /** Teams whose state changed (every client of the event still refetches; this names who was affected). */
+  teams?: string[];
   userId?: string;
   isAdmin?: boolean;
 }

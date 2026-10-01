@@ -138,17 +138,24 @@ export function applyDrop(board: Board, state: TeamState, item: string, quantity
 }
 
 /** Spend a key to open the door on the edge to `to`; the door stays open for this team. */
-export function useKey(board: Board, state: TeamState, to: RoomId): EngineResult {
+/** The locked door between the current room and `to`, still closed for this team (shared gate check of every gate opener). */
+export function lockedDoorTo(board: Board, state: TeamState, to: RoomId): { ok: true; edge: Edge; key: ItemType } | { ok: false; reason: string } {
   const edge = exits(board, state.currentRoom).find((e) => otherEnd(e, state.currentRoom) === to);
   if (!edge?.door) return { ok: false, reason: 'no door there' };
-  const k = edgeKey(edge.from, edge.to);
-  if (state.openedDoors.includes(k)) return { ok: false, reason: 'door already open' };
-  const have = state.inventory[edge.door.key] ?? 0;
-  if (have < 1) return { ok: false, reason: `needs ${edge.door.key}` };
-  return {
-    ok: true,
-    state: { ...state, inventory: { ...state.inventory, [edge.door.key]: have - 1 }, openedDoors: [...state.openedDoors, k] },
-  };
+  if (state.openedDoors.includes(edgeKey(edge.from, edge.to))) return { ok: false, reason: 'door already open' };
+  return { ok: true, edge, key: edge.door.key };
+}
+
+/** Marks a door open for this team (no inventory change: the use-item pipeline consumes the opener). */
+export const openDoor = (state: TeamState, edge: Edge): TeamState => ({ ...state, openedDoors: [...state.openedDoors, edgeKey(edge.from, edge.to)] });
+
+/** Opens a locked door with the matching key from the inventory (pure; the server goes through the use-item pipeline). */
+export function useKey(board: Board, state: TeamState, to: RoomId): EngineResult {
+  const door = lockedDoorTo(board, state, to);
+  if (!door.ok) return door;
+  const have = state.inventory[door.key] ?? 0;
+  if (have < 1) return { ok: false, reason: `needs ${door.key}` };
+  return { ok: true, state: openDoor({ ...state, inventory: { ...state.inventory, [door.key]: have - 1 } }, door.edge) };
 }
 
 /** Empties the chest in the current room into the team inventory. The caller enforces the board-wide race rule. */

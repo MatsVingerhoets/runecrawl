@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { buildTeamView, initialState, move, normalizeState, openChest, teleport, useKey, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { buildTeamView, initialState, move, normalizeState, openChest, teleport, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from './boards/index.js';
 import { rulesFor } from './rules.js';
@@ -186,8 +186,4 @@ export async function openChestForTeam(db: Db, ctx: GameContext): Promise<ChestO
 /** Take the current room's teleport to the boss room (the client asks the team first: there is no way back). */
 export async function teleportTeam(db: Db, ctx: GameContext): Promise<MoveOutcome> {
   return engineAction(db, ctx, (state) => teleport(ctx.board, state));
-}
-
-export async function useKeyForTeam(db: Db, ctx: GameContext, to: string): Promise<MoveOutcome> {
-  return engineAction(db, ctx, (state) => useKey(ctx.board, state, to));
 }

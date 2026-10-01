@@ -40,6 +40,7 @@ Config groups and their dev defaults are listed in each section below; the ticke
 another team → goes through §4), `activation`, `description` (rulebook/tooltip text), `stealable` (default true unless
 Legendary). Effects are handlers keyed by id in the server (`server/src/game/items/<id>.ts`), not `if` chains. Built in `sys-02`:
 `hostile` is `'none' | 'team' | 'trap'` and `relocates` marks forced moves (Swap Stone) for the Portal Anchor.
+Pipeline built in `sys-04`: `POST /api/game/use-item` → `server/src/game/useItem.ts`; handlers in `server/src/game/items/`; log `item_events`.
 
 `activation`: **use** = used from the hotbar, effect now. **held** = protects automatically while in the inventory,
 consumed when it triggers. **arm** = used from the hotbar to arm it; it then leaves the inventory (cannot be stolen)

@@ -169,6 +169,36 @@ export const drops = pgTable(
   (t) => [index('drops_team_idx').on(t.teamId), index('drops_event_status_idx').on(t.eventId, t.status)],
 );
 
+/** How an item use ended (spec §4); rejected uses are not logged. */
+export const itemOutcome = pgEnum('item_outcome', ['applied', 'armed', 'blocked:shield', 'blocked:portal-anchor', 'reflected', 'no-effect']);
+
+/** One row per item use that consumed an item (sys-04): the source of the team feed (sys-11) and the admin history. */
+export const itemEvents = pgTable(
+  'item_events',
+  {
+    id: id(),
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    /** The team that used the item. */
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    /** The member who used it (sys-16: the feed names them). */
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    item: text('item').notNull(),
+    /** The target as sent (room / team / direction / item …), validated. */
+    target: jsonb('target').$type<Record<string, unknown>>().notNull().default({}),
+    /** The other team it was aimed at, if any (the feed shows it to them too). */
+    targetTeamId: uuid('target_team_id').references(() => teams.id, { onDelete: 'cascade' }),
+    outcome: itemOutcome('outcome').notNull(),
+    /** What the handler did (e.g. which item was stolen), for the feed and the admin. */
+    detail: jsonb('detail').$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt(),
+  },
+  (t) => [index('item_events_team_idx').on(t.teamId), index('item_events_target_idx').on(t.targetTeamId), index('item_events_event_idx').on(t.eventId)],
+);
+
 /** Screenshot uploads for manual drops; the file lives under DAEDALUS_DATA_DIR. */
 export const uploads = pgTable('uploads', {
   id: id(),
