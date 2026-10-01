@@ -123,7 +123,9 @@ function installFonts() {
   // — a plainer dialogue face (SPEECH_FONT, Jersey 10), not Tiny5: easier to read as sentences (owner, 2026-10-01)
   BitmapFont.install({ name: FONT.speech, style: { fontFamily: SPEECH_FONT.family, fontSize: SPEECH_FONT_SIZE, fill: '#2c1f10' }, ...opts });
   BitmapFont.install({ name: FONT.answer, style: { fontFamily: SPEECH_FONT.family, fontSize: SPEECH_FONT_SIZE, fill: '#7f2a18' }, ...opts });
-  BitmapFont.install({ name: FONT.small, style: { fontFamily: SPEECH_FONT.family, fontSize: SMALL_FONT_SIZE, fill: '#ffffff' }, ...opts }); // rasterised at its own size (reads cleaner at 14 px than a 28-px raster halved); no outline — the coloured plate gives the contrast
+  // name plates (owner, 2026-10-01: "really hard to read"): the board zooms, so a 14-px raster blew up soft — rasterised at
+  // 4× with smooth filtering it stays sharp up to 4× zoom; 1.2 px letter spacing (owner); no outline, the plate gives the contrast
+  BitmapFont.install({ name: FONT.small, style: { fontFamily: SPEECH_FONT.family, fontSize: SMALL_FONT_SIZE, fill: '#ffffff', letterSpacing: 1.2 }, ...opts, resolution: 4, textureStyle: { scaleMode: 'linear' } });
 }
 
 function standin(name: string): StandIn {
