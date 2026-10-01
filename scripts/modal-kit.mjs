@@ -4,6 +4,8 @@
 //   ui_modal_frame_01  9-slice source: 18-px corners (iron plate over the stone), 10-px stone edges, flat parchment middle
 //   ui_modal_crest_01  27 × 14: the red gem in a brass bezel with two small iron wings, centred on the top edge, 3 px above it
 //   ui_modal_page_01   224 × 320 page texture (stains, flecks, hairline cracks), never tiled, shown from its top-left at 2×
+//   ui_modal_stud_01   9 × 17 brass diamond on a short iron rod, two per side edge (30 % / 72 % of the height)
+//   ui_modal_diamond_01 9 × 9 brass diamond, centred on the bottom edge
 //   modal-frame-01.png review capture: a 170 × 240 frame at 2× over the dimmed board + a 6× zoom of the top-left corner
 // Usage: node scripts/modal-kit.mjs → art/gen/ui_modal_frame_01.png + client/public/art/ui/ + client/public/art/modal-frame-01.png
 import fs from 'node:fs';
@@ -109,6 +111,20 @@ const W0 = '........', WL = ['...ooooo', 'ooIIIIII', 'oIiiGiia', 'ooaaaaaa', '..
 const CREST_RISE = 4; // art px the gem stands above the frame's top edge
 // wings on rows 5–9: on the stone, just under its outline row (crest row 4)
 const CREST = GEM.map((row, y) => (WL[y - 5] ?? W0) + row + (WR[y - 5] ?? W0));
+
+// brass accents: a diamond lit top-left; the side studs sit on a short iron rod along the edge
+const DIAMOND = [
+  '....o....',
+  '...oHo...',
+  '..oHGdo..',
+  '.oHGGGdo.',
+  'oHGGGGGdo',
+  '.oGGGGdo.',
+  '..oGddo..',
+  '...odo...',
+  '....o....',
+];
+const STUD = ['....o....', '...oIo...', '...oIo...', '...oio...', ...DIAMOND, '...oio...', '...oio...', '...oao...', '....o....'];
 
 /** Pastes rows of keys ('.' = keep what is there) into a grid. */
 const paste = (g, rows, x0, y0) => rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') g[y0 + y][x0 + x] = ch; }));
@@ -236,5 +252,18 @@ capture('modal-frame-02.png', withCrest, 66, 0);
 const worn = [...Array.from({ length: CREST_RISE }, () => Array(171).fill(null)), ...frame(171, 240, { worn: true })];
 paste(worn, CREST, (171 - CREST[0].length) / 2, 0);
 capture('modal-frame-03.png', worn, 8, 100);
+// 04: + the brass accents
+const accents = worn.map((row) => [...row]);
+const H4 = accents.length;
+for (const t of [0.3, 0.72]) {
+  const y = Math.round(CREST_RISE + (H4 - CREST_RISE) * t) - 8;
+  paste(accents, STUD, 1, y);
+  paste(accents, STUD, 171 - 10, y);
+}
+paste(accents, DIAMOND, (171 - 9) / 2, H4 - 10);
+capture('modal-frame-04.png', accents, 0, Math.round(CREST_RISE + (H4 - CREST_RISE) * 0.3) - 20);
+const sprite = (rows) => toPng(rows.map((r) => [...r].map((c) => (c === '.' ? null : c))));
+for (const [name, rows] of [['ui_modal_stud_01', STUD], ['ui_modal_diamond_01', DIAMOND]])
+  for (const f of [`art/gen/${name}.png`, `client/public/art/ui/${name}.png`]) fs.writeFileSync(f, PNG.sync.write(sprite(rows)));
 for (const f of ['art/gen/ui_modal_page_01.png', 'client/public/art/ui/ui_modal_page_01.png']) fs.writeFileSync(f, PNG.sync.write(toPng(TILE)));
 console.log('wrote ui_modal_frame_01', nine[0].length, nine.length, '+ modal-frame-01.png');
