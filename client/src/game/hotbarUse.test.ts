@@ -1,6 +1,6 @@
 import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { hotbarAction, hotbarItems } from './hotbarUse';
+import { hotbarAction, hotbarItems, itemPrompt } from './hotbarUse';
 
 // C(1,1) current; N(1,0) behind a bronze-key door, E(2,1) behind a bronze-key door already opened, W(0,1) behind an
 // iron-key door, S(1,2) open passage
@@ -19,30 +19,42 @@ const doors: TeamView['edges'] = [
 ];
 
 describe('hotbarAction', () => {
-  it('opens the one locked door next to you that takes the key (either edge direction)', () => {
-    expect(hotbarAction(view(doors), 'key:bronze')).toEqual({ kind: 'use-key', to: 'N' });
-    expect(hotbarAction(view(doors), 'key:iron')).toEqual({ kind: 'use-key', to: 'W' });
-  });
-
-  it('asks which door when several take the key, named by direction', () => {
+  it('offers the locked doors next to you that take the key (either edge direction)', () => {
+    expect(hotbarAction(view(doors), 'key:bronze')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'the north door' }] });
+    expect(hotbarAction(view(doors), 'key:iron')).toEqual({ kind: 'doors', doors: [{ to: 'W', label: 'the west door' }] });
     const v = view([...doors.slice(0, 2), { from: 'C', to: 'S', door: { key: 'key:bronze', open: false } }]);
-    expect(hotbarAction(v, 'key:bronze')).toEqual({ kind: 'choose-door', doors: [{ to: 'N', label: 'the north door' }, { to: 'S', label: 'the south door' }] });
+    expect(hotbarAction(v, 'key:bronze')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'the north door' }, { to: 'S', label: 'the south door' }] });
   });
 
-  it('says why when no door fits, and that other items do nothing yet', () => {
-    expect(hotbarAction(view(doors), 'key:steel')).toEqual({ kind: 'message', text: "None of the doors here take this key." });
-    expect(hotbarAction(view(doors.slice(1)), 'key:bronze').kind).toBe('message'); // the only bronze door left is already open
-    expect(hotbarAction(view(doors), 'footprints')).toEqual({ kind: 'message', text: "I don't know how to use this yet." }); // needs a room picker
-    expect(hotbarAction(view(doors), 'foo')).toEqual({ kind: 'message', text: "I don't know how to use this yet." });
+  it('explains why when an item cannot be used from here', () => {
+    expect(hotbarAction(view(doors), 'key:steel')).toEqual({ kind: 'info', note: 'None of the doors here take this key.' });
+    expect(hotbarAction(view(doors.slice(1)), 'key:bronze').kind).toBe('info'); // the only bronze door left is already open
+    expect(hotbarAction(view(doors), 'shield')).toEqual({ kind: 'info', note: 'It works on its own while I carry it.' });
+    expect(hotbarAction(view(doors), 'footprints')).toEqual({ kind: 'info', note: "I don't know how to use this yet." }); // needs a room picker
+    expect(hotbarAction(view(doors), 'foo')).toEqual({ kind: 'info', note: "I don't know how to use this yet." });
+    expect(hotbarAction(view(doors), 'smoke-bomb')).toEqual({ kind: 'use-item', item: 'smoke-bomb' });
+  });
+});
+
+describe('itemPrompt (owner 2026-10-01: never use on tap, always explain and ask)', () => {
+  it('names the item, says what it does and asks before every use — common items and keys too', () => {
+    const smoke = itemPrompt('smoke-bomb', { kind: 'use-item', item: 'smoke-bomb' });
+    expect(smoke.text).toBe('Smoke Bomb: Escape the Monster Room fight you are in: your team returns to the room it came from.\nShall I use it?');
+    expect(smoke.answers).toEqual([{ label: 'yes, use it', act: 'use-item', item: 'smoke-bomb' }, { label: 'not now', act: 'none' }]);
+
+    const key = itemPrompt('key:bronze', { kind: 'doors', doors: [{ to: 'N', label: 'the north door' }] });
+    expect(key.text).toBe('Bronze Key: Opens a locked door next to you that takes a bronze key.\nShall I open the north door?');
+    expect(key.answers).toEqual([{ label: 'yes, open it', act: 'use-key', to: 'N' }, { label: 'not now', act: 'none' }]);
   });
 
-  it('says held items work on their own, and asks before rare / legendary / hostile items only (sys-16)', () => {
-    expect(hotbarAction(view(doors), 'shield')).toEqual({ kind: 'message', text: 'This works on its own while I carry it.' });
-    expect(hotbarAction(view(doors), 'smoke-bomb')).toEqual({ kind: 'use-item', item: 'smoke-bomb', confirm: false }); // common
-    expect(hotbarAction(view(doors), 'greedy-hands')).toEqual({ kind: 'use-item', item: 'greedy-hands', confirm: false }); // uncommon
-    expect(hotbarAction(view(doors), 'cloak')).toEqual({ kind: 'use-item', item: 'cloak', confirm: true }); // rare
-    expect(hotbarAction(view(doors), 'boss-locator')).toEqual({ kind: 'use-item', item: 'boss-locator', confirm: true }); // legendary
-    expect(hotbarAction(view(doors), 'cloak', { confirmRarities: ['legendary'] })).toEqual({ kind: 'use-item', item: 'cloak', confirm: false }); // per-event rule
+  it('lets the player pick between several doors, and only closes the bubble for items it cannot use', () => {
+    const two = itemPrompt('key:bronze', { kind: 'doors', doors: [{ to: 'N', label: 'the north door' }, { to: 'S', label: 'the south door' }] });
+    expect(two.text).toMatch(/Which door shall I open\?$/);
+    expect(two.answers.map((a) => a.label)).toEqual(['the north door', 'the south door', 'not now']);
+    const shield = itemPrompt('shield', { kind: 'info', note: 'It works on its own while I carry it.' });
+    expect(shield.text).toBe('Shield: Blocks the next hostile item used on your team. Used up when it blocks.\nIt works on its own while I carry it.');
+    expect(shield.answers).toEqual([{ label: 'ok', act: 'none' }]);
+    expect(itemPrompt('foo', { kind: 'info', note: 'x' }).text).toBe('foo\nx');
   });
 });
 

@@ -2,7 +2,7 @@
  * Item registry (sys-02, `docs/DUNGEON-SYSTEMS.md` §3): the final 30 items as data. Pools, targeting, the hotbar order
  * and the rulebook text all read from here; effects are handlers keyed by id on the server (sys-04), not in this file.
  */
-import { RARITIES, type EventRules, type Rarity, type RewardPool } from './rules.js';
+import { RARITIES, type Rarity, type RewardPool } from './rules.js';
 import type { ItemType } from './types.js';
 
 /** What the player picks when using the item (read by the use-item pipeline and the pickers). */
@@ -152,13 +152,4 @@ export function migrateInventory(inventory: Record<ItemType, number>): Record<It
     if (to) out[to] = (out[to] ?? 0) + n;
   }
   return out;
-}
-
-/**
- * Asks "are you sure?" before the use (sys-16, owner 2026-10-01: every member controls the hero, big spends confirm):
- * hostile items always, other items by rarity (`rules.teamControl.confirmRarities`). Unknown items never.
- */
-export function needsConfirm(id: ItemType, teamControl: EventRules['teamControl']): boolean {
-  const d = itemDef(id);
-  return !!d && (d.hostile !== 'none' || teamControl.confirmRarities.includes(d.rarity));
 }

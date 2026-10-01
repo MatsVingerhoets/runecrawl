@@ -158,7 +158,7 @@ export function App() {
       {game ? (
         <>
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
-          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} teamControl={game.rules?.teamControl} onSpeak={setSpeech} />} {/* under the board, never over it (owner) */}
+          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSpeak={setSpeech} />} {/* under the board, never over it (owner) */}
           <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} />
           {boss.open && boss.prompt && (
             <BossPrompt

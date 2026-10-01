@@ -37,8 +37,6 @@ export interface TierReward {
 
 export interface EventRules {
   visibility: { rivals: 'always' | 'in-sight' };
-  /** Every member controls the hero (owner 2026-10-01, sys-16); items of these rarities ask "are you sure?" first (hostile items always do). */
-  teamControl: { confirmRarities: Rarity[] };
   hostile: { order: Protection[]; revealAttacker: boolean };
   lockpick: { successChance: number };
   cloak: { allowBoss: boolean; allowDuringContract: boolean };
@@ -98,7 +96,6 @@ export interface EventRules {
 /** Dev defaults from `docs/DUNGEON-SYSTEMS.md` (agreed 2026-10-01). Starting values only. */
 export const DEFAULT_RULES: EventRules = {
   visibility: { rivals: 'in-sight' }, // owner 2026-10-01 (Q1)
-  teamControl: { confirmRarities: ['rare', 'legendary'] },
   hostile: { order: ['portal-anchor', 'mirror-charm', 'shield'], revealAttacker: true }, // Mirror before Shield (Q6)
   lockpick: { successChance: 0.5 },
   cloak: { allowBoss: false, allowDuringContract: false },
@@ -197,7 +194,6 @@ type Check = { chance: true } | { int: true; min?: number; max?: number } | { nu
 const CHECKS: [string, Check][] = [
   ['visibility.rivals', { oneOf: ['always', 'in-sight'] }],
   ['hostile.order', { listOf: ['portal-anchor', 'mirror-charm', 'shield'] }],
-  ['teamControl.confirmRarities', { listOf: RARITIES }],
   ['lockpick.successChance', { chance: true }],
   ['oracleEye.rooms', { int: true, min: 1, max: 10 }],
   ['oracleEye.mode', { oneOf: ['line', 'corridor'] }],
@@ -355,7 +351,6 @@ export function resolveRules(override: unknown): EventRules {
 /** What the client may know: only values it renders (odds in tooltips, the rival rule). Everything else stays on the server. */
 export interface PublicRules {
   visibility: EventRules['visibility'];
-  teamControl: EventRules['teamControl'];
   lockpick: EventRules['lockpick'];
   oracleEye: Pick<EventRules['oracleEye'], 'rooms'>;
   rewards: { pools: Record<RewardPool, Pick<PoolRules, 'rarityWeights'>> };
@@ -365,7 +360,6 @@ export function publicRules(r: EventRules): PublicRules {
   const pool = (p: RewardPool) => ({ rarityWeights: { ...r.rewards.pools[p].rarityWeights } });
   return {
     visibility: { ...r.visibility },
-    teamControl: { confirmRarities: [...r.teamControl.confirmRarities] },
     lockpick: { ...r.lockpick },
     oracleEye: { rooms: r.oracleEye.rooms },
     rewards: { pools: { buff: pool('buff'), sabotage: pool('sabotage'), general: pool('general') } },

@@ -243,9 +243,9 @@ rare; extreme → rare + 1 bonus roll with `legendaryChance` 0.25; prestige → 
 - Board-wide races (chest claims, boss places, trap firing) are decided by unique constraints inside the transaction.
 - Team control (owner 2026-10-01): every member controls the hero. Each team action carries the `stateVersion` the player
   saw; if the team changed meanwhile it is refused as `stale` (nothing written, item kept). First answer wins on pending
-  choices; the feed names the acting member; rare / legendary / hostile / one-way actions confirm first. No captain
+  choices; the feed names the acting member; every item use is explained and confirmed first (owner). No captain
   (`sys-16-team-control-guard`). Built: `TeamState.rev` (raised on every write), `withTeamStates(…, seen)`, HTTP 409
-  `stale`; confirm rarities in `rules.teamControl.confirmRarities`.
+  `stale`; the hotbar never uses an item on the tap: it explains it and asks (`itemPrompt`).
 - RNG is server-side; seeded per action (`events.seed`, a new column added by `sys-01-rules-config`, + action id) so tests are deterministic. The client never rolls.
 
 ## 10. Sync and feedback

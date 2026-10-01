@@ -88,7 +88,7 @@ describe('resolveRules', () => {
 describe('publicRules', () => {
   it('only carries what the client renders', () => {
     const pub = publicRules(DEFAULT_RULES);
-    expect(Object.keys(pub).sort()).toEqual(['lockpick', 'oracleEye', 'rewards', 'teamControl', 'visibility']);
+    expect(Object.keys(pub).sort()).toEqual(['lockpick', 'oracleEye', 'rewards', 'visibility']);
     expect(pub.rewards.pools.sabotage).toEqual({ rarityWeights: DEFAULT_RULES.rewards.pools.sabotage.rarityWeights });
     expect(JSON.stringify(pub)).not.toContain('itemWeights');
     expect(JSON.stringify(pub)).not.toContain('keyDropChance');

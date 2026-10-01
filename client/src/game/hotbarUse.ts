@@ -1,16 +1,41 @@
-import { compareItems, DEFAULT_RULES, itemDef, needsConfirm, type EventRules, type TeamView } from '@runecrawl/shared';
+import { compareItems, itemDef, type TeamView } from '@runecrawl/shared';
 
 /**
  * What tapping an item in the hotbar does (ticket inventory-hotbar). Pure, so the rules are tested without a DOM.
- * A key opens a locked door next to the team that takes that key: one door → open it, several → the player picks,
- * none → say why. Items without rules yet say so. The server still decides (use-key validates everything).
+ * Owner, 2026-10-01: an item is never used on the tap itself — the hero always says what it is and does, and asks.
+ * A key offers the locked doors next to the team that take it; a target-less item offers "use it"; anything that
+ * cannot be used from here explains why. The server still decides (use-key / use-item validate everything).
  */
 export type HotbarAction =
-  | { kind: 'use-key'; to: string }
-  | { kind: 'choose-door'; doors: { to: string; label: string }[] }
-  /** An item without a target: use it now, or ask first (rare / legendary / hostile, sys-16). */
-  | { kind: 'use-item'; item: string; confirm: boolean }
-  | { kind: 'message'; text: string };
+  /** A key: the locked doors next to you that take it (at least one). */
+  | { kind: 'doors'; doors: { to: string; label: string }[] }
+  /** An item without a target: offer to use it. */
+  | { kind: 'use-item'; item: string }
+  /** Cannot be used from the hotbar (now): why. */
+  | { kind: 'info'; note: string };
+
+/** One answer in the item bubble; `none` just closes it. */
+export type ItemAnswer = { label: string } & ({ act: 'use-key'; to: string } | { act: 'use-item'; item: string } | { act: 'none' });
+
+/** The hero's question for a tapped item: name + what it does, then the ask (always, owner 2026-10-01). */
+export function itemPrompt(item: string, action: HotbarAction): { text: string; answers: ItemAnswer[] } {
+  const def = itemDef(item);
+  const about = def ? `${def.name}: ${def.description}` : item;
+  const notNow: ItemAnswer = { label: 'not now', act: 'none' };
+  switch (action.kind) {
+    case 'doors': {
+      if (action.doors.length === 1) {
+        const d = action.doors[0]!;
+        return { text: `${about}\nShall I open ${d.label}?`, answers: [{ label: 'yes, open it', act: 'use-key', to: d.to }, notNow] };
+      }
+      return { text: `${about}\nWhich door shall I open?`, answers: [...action.doors.map((d): ItemAnswer => ({ label: d.label, act: 'use-key', to: d.to })), notNow] };
+    }
+    case 'use-item':
+      return { text: `${about}\nShall I use it?`, answers: [{ label: 'yes, use it', act: 'use-item', item }, notNow] };
+    case 'info':
+      return { text: `${about}\n${action.note}`, answers: [{ label: 'ok', act: 'none' }] };
+  }
+}
 
 /** The hero's line for a refusal from the server (most item effects arrive ticket by ticket). */
 export const refusalLine = (reason: string): string => (reason === 'not usable yet' ? "I don't know how to use this yet." : `I can't: ${reason}.`);
@@ -32,21 +57,20 @@ function direction(view: TeamView, from: string, to: string): string {
   return b.x > a.x ? 'east' : 'west';
 }
 
-export function hotbarAction(view: TeamView, item: string, teamControl: EventRules['teamControl'] = DEFAULT_RULES.teamControl): HotbarAction {
+export function hotbarAction(view: TeamView, item: string): HotbarAction {
   if (!item.startsWith('key:')) {
     const def = itemDef(item);
-    if (def?.activation === 'held') return { kind: 'message', text: 'This works on its own while I carry it.' };
+    if (def?.activation === 'held') return { kind: 'info', note: 'It works on its own while I carry it.' };
     // items that need a target wait for the pickers (sys-12 / sys-13)
-    if (!def || def.target !== 'none' && def.target !== 'current-room') return { kind: 'message', text: "I don't know how to use this yet." };
-    return { kind: 'use-item', item, confirm: needsConfirm(item, teamControl) };
+    if (!def || (def.target !== 'none' && def.target !== 'current-room')) return { kind: 'info', note: "I don't know how to use this yet." };
+    return { kind: 'use-item', item };
   }
   const here = view.state.currentRoom;
   const doors = view.edges
     .filter((e) => (e.from === here || e.to === here) && e.door?.key === item && !e.door.open)
     .map((e) => (e.from === here ? e.to : e.from));
-  if (doors.length === 0) return { kind: 'message', text: "None of the doors here take this key." };
-  if (doors.length === 1) return { kind: 'use-key', to: doors[0]! };
-  return { kind: 'choose-door', doors: doors.map((to) => ({ to, label: `the ${direction(view, here, to)} door` })) };
+  if (doors.length === 0) return { kind: 'info', note: 'None of the doors here take this key.' };
+  return { kind: 'doors', doors: doors.map((to) => ({ to, label: `the ${direction(view, here, to)} door` })) };
 }
 
 /**
