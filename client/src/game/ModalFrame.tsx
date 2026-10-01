@@ -1,40 +1,62 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { CREST_RISE, MODAL_COLORS, MODAL_MIN, modalArt } from './modalFrame';
+import { CREST_RISE, MODAL_COLORS, MODAL_MIN, modalArt, PLAQUE_MIN, plaqueArt, type ArtGrid } from './modalFrame';
 
 /** 1 art px = 2 screen px, the board's density (owner, 2026-10-01). */
 const SCALE = 2;
 
+interface PixelBoxProps {
+  /** Builds the art for a W × H art-px box; may return extra rows above the box (`rise`). */
+  art: (w: number, h: number) => ArtGrid;
+  /** Art rows the art reaches above the box (the frame's gem crest). */
+  rise?: number;
+  min?: { w: number; h: number };
+  /** Nudges the box onto whole screen px (a centred box in an odd-width viewport lands on .5 px and blurs the art). */
+  snap?: boolean;
+  className: string;
+  children?: ReactNode;
+}
+
 /**
- * The item-use modal's pixel-art frame (ticket item-modal-01) as a DOM box: the frame is generated for the box's real
- * size (`modalArt`) and painted into a canvas behind the children at ×2, so the stone, page wear and accents never
- * stretch or repeat. The box width snaps to whole art px; its height follows the content and snaps the same way.
+ * A DOM box with generated pixel art behind its children (item-modal-01/02): the art is built for the box's real size
+ * and painted into a canvas at ×2, so nothing stretches or repeats. The width fills the parent and snaps down to whole
+ * art px; the height follows the content and snaps up the same way.
  */
-export function ModalFrame({ children, className }: { children?: ReactNode; className?: string }) {
+function PixelBox({ art, rise = 0, min = { w: 1, h: 1 }, snap = false, className, children }: PixelBoxProps) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [art, setArt] = useState<{ w: number; h: number } | null>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const shift = useRef({ x: 0, y: 0 });
 
   useLayoutEffect(() => {
     const o = outer.current, i = inner.current;
     if (!o || !i) return;
     const measure = () => {
-      const w = Math.max(MODAL_MIN.w, Math.floor(o.clientWidth / SCALE));
-      const h = Math.max(MODAL_MIN.h, Math.ceil(i.scrollHeight / SCALE));
-      setArt((a) => (a && a.w === w && a.h === h ? a : { w, h }));
+      const w = Math.max(min.w, Math.floor(o.clientWidth / SCALE));
+      const h = Math.max(min.h, Math.ceil(i.scrollHeight / SCALE));
+      setSize((a) => (a && a.w === w && a.h === h ? a : { w, h }));
+      const b = box.current;
+      if (snap && b) {
+        const r = b.getBoundingClientRect(), s = shift.current;
+        s.x = Math.round(r.left - s.x) - (r.left - s.x);
+        s.y = Math.round(r.top - s.y) - (r.top - s.y);
+        b.style.transform = s.x || s.y ? `translate(${s.x}px, ${s.y}px)` : '';
+      }
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(o);
     ro.observe(i);
-    return () => ro.disconnect();
-  }, []);
+    if (snap) window.addEventListener('resize', measure);
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
+  }, [min.w, min.h, snap]);
 
   useLayoutEffect(() => {
     const c = canvas.current;
-    if (!c || !art) return;
-    const grid = modalArt(art.w, art.h);
-    c.width = art.w;
+    if (!c || !size) return;
+    const grid = art(size.w, size.h);
+    c.width = grid[0]!.length;
     c.height = grid.length;
     const ctx = c.getContext('2d')!;
     const img = ctx.createImageData(c.width, c.height);
@@ -47,19 +69,29 @@ export function ModalFrame({ children, className }: { children?: ReactNode; clas
       img.data[o + 3] = 255;
     }));
     ctx.putImageData(img, 0, 0);
-  }, [art]);
+  }, [art, size]);
 
   return (
-    <div ref={outer} className={`modal-frame${className ? ` ${className}` : ''}`}>
-      <div className="modal-frame-box" style={art ? { width: art.w * SCALE, minHeight: art.h * SCALE } : undefined}>
+    <div ref={outer} className={className}>
+      <div ref={box} className="pixel-box" style={size ? { width: size.w * SCALE, minHeight: size.h * SCALE } : undefined}>
         <canvas
           ref={canvas}
-          className="modal-frame-art"
+          className="pixel-box-art"
           aria-hidden="true"
-          style={art ? { width: art.w * SCALE, height: (art.h + CREST_RISE) * SCALE, top: -CREST_RISE * SCALE } : { display: 'none' }}
+          style={size ? { width: size.w * SCALE, height: (size.h + rise) * SCALE, top: -rise * SCALE } : { display: 'none' }}
         />
-        <div ref={inner} className="modal-frame-content">{children}</div>
+        <div ref={inner} className="pixel-box-content">{children}</div>
       </div>
     </div>
   );
+}
+
+/** The item-use modal's frame (item-modal-01): stone border, iron plates, gem crest, worn page, brass accents. */
+export function ModalFrame({ children }: { children?: ReactNode }) {
+  return <PixelBox art={modalArt} rise={CREST_RISE} min={MODAL_MIN} snap className="modal-frame">{children}</PixelBox>;
+}
+
+/** The name plaque at the top of the modal (item-modal-02): brass-trimmed light parchment, chamfered corners. */
+export function ModalPlaque({ children }: { children?: ReactNode }) {
+  return <PixelBox art={plaqueArt} min={PLAQUE_MIN} className="modal-plaque">{children}</PixelBox>;
 }

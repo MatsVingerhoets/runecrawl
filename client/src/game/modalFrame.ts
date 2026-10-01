@@ -224,3 +224,33 @@ export function modalArt(W: number, H: number): ArtGrid {
   paste(g, DIAMOND, Math.floor((W - DIAMOND[0]!.length) / 2), total - 10);
   return g;
 }
+
+/** Smallest plaque: the chamfers, the trim and the corner rivets fit. */
+export const PLAQUE_MIN = { w: 26, h: 16 };
+
+/**
+ * The name plaque (item-modal-02) for a W × H art-px box: chamfered corners (2 px), a joint-brown outline, a 2-px brass
+ * trim lit on its top / left, a dark brass inner line, and a light parchment field with a 1-px shade along its bottom; a small
+ * brass rivet sits in each inner corner. Distances are measured to the chamfered outline, so the rings follow the cut.
+ */
+export function plaqueArt(W: number, H: number): ArtGrid {
+  W = Math.max(W, PLAQUE_MIN.w);
+  H = Math.max(H, PLAQUE_MIN.h);
+  const CUT = 2;
+  const g = grid(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const l = x, t = y, r = W - 1 - x, b = H - 1 - y;
+    const d = Math.min(l, t, r, b, l + t - CUT, r + t - CUT, l + b - CUT, r + b - CUT);
+    if (d < 0) continue;
+    const litSide = Math.min(l, t, l + t - CUT) <= Math.min(r, b, r + b - CUT) && !(r + t - CUT === d && r < l) && !(l + b - CUT === d && b < t);
+    if (d === 0) g[y]![x] = 'o';
+    else if (d === 1) g[y]![x] = litSide ? 'H' : 'G';
+    else if (d === 2) g[y]![x] = litSide ? 'G' : 'd';
+    else if (d === 3) g[y]![x] = 'd';
+    else g[y]![x] = b === 4 ? 'D' : 'P';
+  }
+  // rivets: 2 × 2 brass, lit top-left, one in each inner corner of the field
+  for (const [x, y] of [[5, 5], [W - 7, 5], [5, H - 7], [W - 7, H - 7]] as const)
+    paste(g, ['HG', 'Gd'], x, y);
+  return g;
+}

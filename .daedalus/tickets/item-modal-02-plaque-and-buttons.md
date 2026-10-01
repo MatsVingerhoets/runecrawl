@@ -11,3 +11,5 @@ Acceptance criteria:
 - [ ] Plaque, description panel, divider and three button states authored, stretchable to any text width
 - [ ] Disabled Use item reads as disabled without relying on colour alone
 - [ ] Shown in the approved frame on `/preview?scene=item-modal` (desktop + 390 px); owner approves
+
+**Progress 2026-10-01:** one part at a time. 1) Name plaque drawn for review: `plaqueArt` in `client/src/game/modalFrame.ts` (chamfered, 2-px brass trim lit top-left, dark inner line, light parchment, four corner rivets), `ModalPlaque` in `ModalFrame.tsx` (shared `PixelBox`: art generated at the box's real size, canvas ×2; the frame snaps to whole screen px — a centred box landed on .5 px), Jersey 10 30 px (3× its grid), long names wrap. Captures `/art/modal-plaque-desktop.png`, `/art/modal-plaque-zoom.png`, `/art/modal-plaque-phone.png`. Next: sprite corner ticks + halo, then description panel, divider, buttons.

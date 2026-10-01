@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Hotbar } from './game/Hotbar';
-import { ModalFrame } from './game/ModalFrame';
+import { ModalFrame, ModalPlaque } from './game/ModalFrame';
 import { nextSpeechId, refusalLine, speechStamp, STALE_LINE, type Speech } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
@@ -95,10 +95,13 @@ export function App() {
       <main className="splash">
         <h1>{APP_NAME}</h1>
         <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : scene === 'hotbar' ? staleSample : null)} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
-        {/* item-modal-01: the frame alone over the dimmed board (`h=<px>` sets the content height, default 440) */}
+        {/* item-modal-01/02: the frame over the dimmed board, the parts built so far (`name=` plaque text, `h=<px>` space below) */}
         {scene === 'item-modal' && (
           <div className="modal-backdrop">
-            <ModalFrame><div style={{ height: Number(new URLSearchParams(window.location.search).get('h') ?? 440) }} /></ModalFrame>
+            <ModalFrame>
+              <ModalPlaque>{new URLSearchParams(window.location.search).get('name') ?? 'Cloak of Invisibility'}</ModalPlaque>
+              <div style={{ height: Number(new URLSearchParams(window.location.search).get('h') ?? 380) }} />
+            </ModalFrame>
           </div>
         )}
         {scene === 'hotbar' && <Hotbar view={hotbarView} onSpeak={setSpeech} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item) => ((window as unknown as { __items: string[] }).__items ??= []).push(item)} />} {/* inventory-hotbar: one key stack, registry items in registry order (sys-02) + empty slots */}
