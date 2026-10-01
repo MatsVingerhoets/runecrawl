@@ -194,3 +194,7 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* description panel: Jersey 10 at 2× its 10-px grid */
 .modal-panel { margin: 6px 0 0; }
 .modal-panel > .pixel-box > .pixel-box-content { padding: 9px 14px 11px; font-size: 20px; line-height: 20px; overflow-wrap: anywhere; }
+/* divider + the question under it */
+.modal-divider { margin: 14px 24px 8px; }
+.modal-divider > .pixel-box > .pixel-box-content { height: 14px; }
+.modal-ask { margin: 0 0 10px; font-size: 20px; line-height: 20px; }

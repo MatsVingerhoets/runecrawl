@@ -303,3 +303,27 @@ export function panelArt(W: number, H: number): ArtGrid {
   }
   return g;
 }
+
+/** Divider: 7 art px tall (14 screen), any width. */
+export const DIVIDER_MIN = { w: 40, h: 7 };
+const SMALL_DIAMOND = ['...o...', '..oHo..', '.oHGdo.', 'oHGGGdo', '.oGddo.', '..odo..', '...o...'];
+
+/**
+ * The divider (item-modal-02): an engraved line (crack brown, lit row under it) that fades out in dots at both ends,
+ * broken in the middle by a small brass diamond.
+ */
+export function dividerArt(W: number, H: number): ArtGrid {
+  W = Math.max(W, DIVIDER_MIN.w);
+  H = Math.max(H, DIVIDER_MIN.h);
+  const g = grid(W, H);
+  const mid = Math.floor(W / 2), row = Math.floor(H / 2), FADE = 6;
+  for (let x = 0; x < W; x++) {
+    if (Math.abs(x - mid) <= 5) continue; // gap round the diamond
+    const end = Math.min(x, W - 1 - x);
+    if (end < FADE && (end % 2 === 1 || end < 2)) continue; // dotted fade: 2 px clear, then every other pixel
+    g[row]![x] = 'c';
+    if (end >= FADE) g[row + 1]![x] = 'L';
+  }
+  paste(g, SMALL_DIAMOND, mid - 3, row - 3);
+  return g;
+}

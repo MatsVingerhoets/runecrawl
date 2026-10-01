@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { APP_NAME, itemDef, itemName, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Hotbar } from './game/Hotbar';
-import { ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './game/ModalFrame';
+import { ModalDivider, ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './game/ModalFrame';
 import { nextSpeechId, refusalLine, speechStamp, STALE_LINE, type Speech } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
@@ -104,7 +104,9 @@ export function App() {
               <ModalPlaque>{itemName(modalItem)}</ModalPlaque>
               <ModalSprite src="/art/ui/ui_item_key_bronze_01.png" />
               <ModalPanel>{itemDef(modalItem)?.description}</ModalPanel>
-              <div style={{ height: Number(new URLSearchParams(window.location.search).get('h') ?? 140) }} />
+              <ModalDivider />
+              <p className="modal-ask">Use this item now?</p>
+              <div style={{ height: Number(new URLSearchParams(window.location.search).get('h') ?? 100) }} />
             </ModalFrame>
           </div>
         )}
