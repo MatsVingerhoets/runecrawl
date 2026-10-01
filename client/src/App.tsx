@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
+import { Hotbar } from './game/Hotbar';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
@@ -73,6 +74,7 @@ export function App() {
       <main className="splash">
         <h1>{APP_NAME}</h1>
         <PixiBoard view={view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
+        {scene === 'hotbar' && <Hotbar inventory={{ 'key:bronze': 2 }} />} {/* inventory-hotbar step 1: one key stack + empty slots */}
       </main>
     );
   }

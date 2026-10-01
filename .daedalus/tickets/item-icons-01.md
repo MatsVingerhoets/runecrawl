@@ -2,7 +2,7 @@
 title: Item icons: one pixel-art icon per inventory item
 status: todo
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-10-01
 ---
 
 Owner, 2026-09-29: the hotbar and the chest animation both need a sprite per item. Through `art/CONTENT-KIT.md` as `ui_item_<name>_01` (e.g. `ui_item_key_bronze_01`): one prototype first (the bronze key, derived from `content_key_01`) judged in a hotbar slot and in a room, then the set. Items today: bronze / iron / steel keys; planned: shield, dash, skip, clairvoyance, steal.
@@ -12,3 +12,5 @@ Acceptance criteria:
 - [ ] Keys done as a family (one shape, metal tones per key); every icon passes `scripts/content-check.mjs`
 - [ ] Icons for planned items made when those items land (list kept in this ticket); cost estimated before any generation
 - [ ] Atlas + `/content-kit` gallery updated; owner approves
+
+2026-10-01 prototype: `ui_item_key_bronze_01` 16×16 (32 on screen), the room key redrawn bigger in the same worn-gold tones, by `scripts/hotbar-kit.mjs`; passes content-check. Judged in a hotbar slot on `/preview?scene=hotbar`; awaiting the owner.

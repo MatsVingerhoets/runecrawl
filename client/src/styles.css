@@ -130,3 +130,38 @@ button.link:hover { background: none; color: #e8d9b0; }
 .prompt-actions { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
 button.secondary { background: #3a2a1a; color: #e8d9b0; }
 button.secondary:hover { background: #4a3826; }
+
+/* Inventory hotbar under the board (ticket inventory-hotbar): 40-px slots = the 20×20 authored ui_slot_01 at ×2 */
+@font-face { font-family: 'Tiny5'; src: url('/fonts/Tiny5-Regular.ttf') format('truetype'); font-display: block; }
+.hotbar { display: flex; justify-content: center; margin: 0.5rem auto 0; } /* slots touch: their outlines make the dividers, 9 × 40 = 360 px fits a 390-px phone */
+@media (max-width: 420px) { .splash { padding: 0.5rem; } }
+.hotbar-slot, button.hotbar-slot {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: url('/art/ui/ui_slot_01.png') 0 0 / 40px 40px no-repeat;
+  image-rendering: pixelated;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e8d9b0;
+}
+button.hotbar-slot { cursor: pointer; }
+button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: transparent; outline: 2px solid #e8d9b0; outline-offset: -2px; }
+.hotbar-slot img { width: 32px; height: 32px; image-rendering: pixelated; pointer-events: none; }
+.hotbar-count, .hotbar-name {
+  font-family: 'Tiny5', monospace;
+  font-size: 16px;
+  line-height: 1;
+  color: #e8d9b0;
+  text-shadow: 2px 0 #2c1f10, -2px 0 #2c1f10, 0 2px #2c1f10, 0 -2px #2c1f10;
+  pointer-events: none;
+}
+.hotbar-count { position: absolute; right: 2px; bottom: 1px; }
+.hotbar-name { font-size: 8px; text-align: center; overflow: hidden; }

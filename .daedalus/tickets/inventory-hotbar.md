@@ -13,3 +13,5 @@ Acceptance criteria:
 - [ ] Use from the hotbar goes through the existing server actions (e.g. use-key); errors shown; live updates via the WS refresh
 - [ ] Hooks for the chest animation: an item flies into its slot (`anim-01-chest-open`)
 - [ ] Verified with shots (desktop + 390 px wide); owner approves
+
+2026-10-01 step 1 (awaiting the owner): owner — under the board, never over it. `Hotbar.tsx` (9 × 40-px DOM slots, touching, 360 px wide; stack count from 2 in Tiny5 parchment, title = item name; items without an icon show a short name), `ui_slot_01` 20×20 authored by `scripts/hotbar-kit.mjs`, shown on `/preview?scene=hotbar` only (not in the game yet). Captures `/art/hotbar-01.png`, `/art/hotbar-01-x3.png`; fits 390 px. Open: owner's verdict on the slot look; then wire into the game (replace the text "Inventory:" line) and use-on-click.
