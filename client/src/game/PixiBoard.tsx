@@ -70,6 +70,8 @@ interface Scene {
   speech: { layer: Container; id: number | null; heroTop: { x: number; y: number } | null; hide: number | null;
     /** the bubble's anchor (tail tip) inside its box, and the last remark that already faded (never shown again) */
     tip: { x: number; y: number }; faded: number | null };
+  /** this draw's team name plates: counter-scaled on zoom-out so the names keep their size on screen (plateTicker) */
+  plates: Container[];
 }
 
 interface DoorObj {
@@ -295,11 +297,12 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, la
       const speechLayer = new Container(); // screen space, over the board: the bubble keeps its size at any zoom
       world.addChild(layer);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), doorObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null } };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), doorObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, plates: [] };
       sceneRef.current = scene;
       app.ticker.add(fogTicker(scene));
       app.ticker.add(doorTicker(scene));
       app.ticker.add(speechTicker(scene));
+      app.ticker.add(plateTicker(scene));
       installPanZoom(app, world);
       draw(scene, latest.current, centeredOnce);
     })();
@@ -817,6 +820,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
 
   // --- tokens (only in rooms we know)
   scene.speech.heroTop = null;
+  scene.plates = [];
   const perRoom = new Map<string, TeamToken[]>();
   for (const t of teams) if (anchors.has(t.room)) perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
   for (const [roomId, list] of perRoom) {
@@ -843,8 +847,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       plateBg.roundRect(-name.width / 2 - 3, -name.height - 2, name.width + 6, name.height + 4, 2).fill({ color, alpha: 0.9 }).stroke({ width: 1, color: 0x000000 });
       const plateC = new Container();
       plateC.position.set(a.x + a.w / 2 + off, a.y + feet + 2 - hero.height + 12); // the stand-in heroes start 14–18 px below their box top: 2–6 px over the head
-      plateC.addChild(plateBg, name);
+      plateC.addChild(plateBg, name); // origin = the plate's bottom centre, so a counter-scale keeps it sitting over the head
       tokens.addChild(plateC);
+      scene.plates.push(plateC);
       if (t.teamId === myTeamId) scene.speech.heroTop = { x: plateC.x, y: plateC.y - name.height - 2 };
     });
   }
@@ -951,6 +956,13 @@ function placeSpeech(scene: Scene) {
 }
 
 const speechTicker = (scene: Scene) => () => placeSpeech(scene);
+
+/** Zoomed out, the name plates keep their 1× size on screen (owner, 2026-10-01: names became unreadable); zoomed in they
+ * grow with the board as before. */
+const plateTicker = (scene: Scene) => () => {
+  const k = Math.max(1, 1 / scene.world.scale.x);
+  for (const p of scene.plates) if (!p.destroyed && p.scale.x !== k) p.scale.set(k);
+};
 
 /** Drag to pan, wheel to zoom, pinch on touch. */
 function installPanZoom(app: Application, world: Container) {
