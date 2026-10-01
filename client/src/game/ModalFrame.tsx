@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { CREST_RISE, MODAL_COLORS, MODAL_MIN, modalArt, PLAQUE_MIN, plaqueArt, type ArtGrid } from './modalFrame';
+import { CREST_RISE, MODAL_COLORS, MODAL_MIN, modalArt, PLAQUE_MIN, plaqueArt, STAGE, stageArt, type ArtGrid } from './modalFrame';
 
 /** 1 art px = 2 screen px, the board's density (owner, 2026-10-01). */
 const SCALE = 2;
@@ -94,4 +94,13 @@ export function ModalFrame({ children }: { children?: ReactNode }) {
 /** The name plaque at the top of the modal (item-modal-02): brass-trimmed light parchment, chamfered corners. */
 export function ModalPlaque({ children }: { children?: ReactNode }) {
   return <PixelBox art={plaqueArt} min={PLAQUE_MIN} className="modal-plaque">{children}</PixelBox>;
+}
+
+/** The big item sprite on its stage (item-modal-02): halo + corner ticks behind the icon at ×5, nearest-neighbour. */
+export function ModalSprite({ src }: { src: string }) {
+  return (
+    <PixelBox art={stageArt} min={STAGE} className="modal-sprite">
+      <img src={src} alt="" />
+    </PixelBox>
+  );
 }

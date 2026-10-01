@@ -187,3 +187,7 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .modal-frame > .pixel-box > .pixel-box-content { padding: 46px 30px 34px; color: #2c1f10; font-family: 'Jersey 10', sans-serif; text-align: center; }
 /* name plaque: Jersey 10 at 3× its 10-px grid, wraps for long names */
 .modal-plaque > .pixel-box > .pixel-box-content { padding: 11px 18px 13px; font-size: 30px; line-height: 28px; overflow-wrap: anywhere; }
+/* sprite stage: 160 × 140 (the STAGE art ×2), the 24-px icon ×5 = 120 px in the middle */
+.modal-sprite { width: 160px; margin: 12px auto 4px; }
+.modal-sprite > .pixel-box > .pixel-box-content { height: 140px; display: flex; align-items: center; justify-content: center; }
+.modal-sprite img { width: 120px; height: 120px; image-rendering: pixelated; }

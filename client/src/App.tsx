@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Hotbar } from './game/Hotbar';
-import { ModalFrame, ModalPlaque } from './game/ModalFrame';
+import { ModalFrame, ModalPlaque, ModalSprite } from './game/ModalFrame';
 import { nextSpeechId, refusalLine, speechStamp, STALE_LINE, type Speech } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
@@ -99,8 +99,9 @@ export function App() {
         {scene === 'item-modal' && (
           <div className="modal-backdrop">
             <ModalFrame>
-              <ModalPlaque>{new URLSearchParams(window.location.search).get('name') ?? 'Cloak of Invisibility'}</ModalPlaque>
-              <div style={{ height: Number(new URLSearchParams(window.location.search).get('h') ?? 380) }} />
+              <ModalPlaque>{new URLSearchParams(window.location.search).get('name') ?? 'Bronze Key'}</ModalPlaque>
+              <ModalSprite src="/art/ui/ui_item_key_bronze_01.png" />
+              <div style={{ height: Number(new URLSearchParams(window.location.search).get('h') ?? 220) }} />
             </ModalFrame>
           </div>
         )}

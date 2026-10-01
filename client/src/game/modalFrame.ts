@@ -254,3 +254,30 @@ export function plaqueArt(W: number, H: number): ArtGrid {
     paste(g, ['HG', 'Gd'], x, y);
   return g;
 }
+
+/** The sprite stage: 80 × 70 art px (160 × 140 screen) round a 24-px icon shown ×5 (ITEM-MODAL.md §4). */
+export const STAGE = { w: 80, h: 70 };
+
+/**
+ * The sprite stage (item-modal-02): a soft halo behind the item — a light core, then a dither that thins out into the
+ * page (pixel steps, no smooth gradient) — and four L-shaped corner ticks. Transparent outside, so the page shows.
+ */
+export function stageArt(W: number, H: number): ArtGrid {
+  const g = grid(W, H);
+  const cx = (W - 1) / 2, cy = (H - 1) / 2, R = Math.min(W, H) * 0.47;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const d = Math.hypot(x - cx, (y - cy) * 1.08) / R;
+    if (d < 0.42) g[y]![x] = 'P';
+    else if (d < 0.6) g[y]![x] = (x + y) % 2 === 0 ? 'P' : 'L';
+    else if (d < 0.78) g[y]![x] = 'L';
+    else if (d < 0.9) g[y]![x] = (x + y) % 2 === 0 ? 'L' : null;
+    else if (d < 1) g[y]![x] = x % 2 === 0 && y % 2 === 0 ? 'L' : null;
+  }
+  // corner ticks: 7-px arms, one art px thick, crack brown with a dark brass corner pixel
+  const ARM = 7;
+  for (const [x0, y0, sx, sy] of [[0, 0, 1, 1], [W - 1, 0, -1, 1], [0, H - 1, 1, -1], [W - 1, H - 1, -1, -1]] as const) {
+    for (let k = 0; k < ARM; k++) { g[y0]![x0 + sx * k] = 'c'; g[y0 + sy * k]![x0] = 'c'; }
+    g[y0]![x0] = 'd';
+  }
+  return g;
+}
