@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { CREST_RISE, DIVIDER_MIN, dividerArt, MODAL_COLORS, MODAL_MIN, modalArt, PANEL_MIN, panelArt, PLAQUE_MIN, plaqueArt, STAGE, stageArt, type ArtGrid } from './modalFrame';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { BUTTON_MIN, buttonArt, CREST_RISE, DIVIDER_MIN, dividerArt, MODAL_COLORS, MODAL_MIN, modalArt, PANEL_MIN, panelArt, PLAQUE_MIN, plaqueArt, STAGE, stageArt, type ArtGrid } from './modalFrame';
 
 /** 1 art px = 2 screen px, the board's density (owner, 2026-10-01). */
 const SCALE = 2;
@@ -22,11 +22,11 @@ interface PixelBoxProps {
  * art px; the height follows the content and snaps up the same way.
  */
 function PixelBox({ art, rise = 0, min = { w: 1, h: 1 }, snap = false, className, children }: PixelBoxProps) {
-  const outer = useRef<HTMLDivElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
+  const outer = useRef<HTMLSpanElement>(null);
+  const inner = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLSpanElement>(null);
   const shift = useRef({ x: 0, y: 0 });
 
   useLayoutEffect(() => {
@@ -72,17 +72,18 @@ function PixelBox({ art, rise = 0, min = { w: 1, h: 1 }, snap = false, className
   }, [art, size]);
 
   return (
-    <div ref={outer} className={className}>
-      <div ref={box} className="pixel-box" style={size ? { width: size.w * SCALE, minHeight: size.h * SCALE } : undefined}>
+    // spans (display: block in CSS) so a PixelBox may sit inside a <button>
+    <span ref={outer} className={className}>
+      <span ref={box} className="pixel-box" style={size ? { width: size.w * SCALE, minHeight: size.h * SCALE } : undefined}>
         <canvas
           ref={canvas}
           className="pixel-box-art"
           aria-hidden="true"
           style={size ? { width: size.w * SCALE, height: (size.h + rise) * SCALE, top: -rise * SCALE } : { display: 'none' }}
         />
-        <div ref={inner} className="pixel-box-content">{children}</div>
-      </div>
-    </div>
+        <span ref={inner} className="pixel-box-content">{children}</span>
+      </span>
+    </span>
   );
 }
 
@@ -113,4 +114,41 @@ export function ModalPanel({ children }: { children?: ReactNode }) {
 /** The divider under the description (item-modal-02): engraved line, small brass diamond in the middle. */
 export function ModalDivider() {
   return <PixelBox art={dividerArt} min={DIVIDER_MIN} className="modal-divider" />;
+}
+
+interface ModalButtonProps {
+  look: 'use' | 'cancel';
+  disabled?: boolean;
+  onClick?: () => void;
+  children: ReactNode;
+  /** dev captures: show the pressed face without a pointer */
+  forcePressed?: boolean;
+}
+
+/**
+ * A modal button (item-modal-02): Use item (red, brass trim) or Cancel (dark brown); disabled = flat hatched stone. The
+ * face sinks while pressed (pointer or Space / Enter held); keyboard focus draws a parchment ring (CSS).
+ */
+export function ModalButton({ look, disabled = false, onClick, children, forcePressed = false }: ModalButtonProps) {
+  const [down, setDown] = useState(false);
+  const pressed = (down || forcePressed) && !disabled;
+  const art = useMemo(() => buttonArt(disabled ? 'disabled' : look, pressed), [look, disabled, pressed]);
+  const up = () => setDown(false);
+  return (
+    <button
+      type="button"
+      className={`modal-button modal-button-${disabled ? 'disabled' : look}${pressed ? ' is-pressed' : ''}`}
+      disabled={disabled}
+      aria-disabled={disabled}
+      onClick={onClick}
+      onPointerDown={() => setDown(true)}
+      onPointerUp={up}
+      onPointerLeave={up}
+      onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') setDown(true); }}
+      onKeyUp={up}
+      onBlur={up}
+    >
+      <PixelBox art={art} min={BUTTON_MIN} className="modal-button-art">{children}</PixelBox>
+    </button>
+  );
 }

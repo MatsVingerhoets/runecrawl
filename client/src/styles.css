@@ -180,10 +180,11 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* Item-use modal (ticket item-modal-01…03, art/ITEM-MODAL.md): dimmed board + the generated pixel-art frame (ModalFrame.tsx).
    Width snaps to whole art px in the component; 420 px max on desktop, 92 % of the width on phones (§4). */
 .modal-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(30, 21, 10, 0.72); padding: 16px 0; overflow-y: auto; }
-.pixel-box { position: relative; }
+.pixel-box { position: relative; display: block; }
 .pixel-box-art { position: absolute; left: 0; image-rendering: pixelated; pointer-events: none; }
-.pixel-box-content { position: relative; }
+.pixel-box-content { position: relative; display: block; }
 .modal-frame { width: min(420px, 92vw); display: flex; justify-content: center; margin: auto; }
+.modal-plaque, .modal-panel, .modal-divider, .modal-sprite, .modal-button-art { display: block; }
 .modal-frame > .pixel-box > .pixel-box-content { padding: 46px 30px 34px; color: #2c1f10; font-family: 'Jersey 10', sans-serif; text-align: center; }
 /* name plaque: Jersey 10 at 3× its 10-px grid, wraps for long names */
 .modal-plaque > .pixel-box > .pixel-box-content { padding: 11px 18px 13px; font-size: 30px; line-height: 28px; overflow-wrap: anywhere; }
@@ -198,3 +199,14 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .modal-divider { margin: 14px 24px 8px; }
 .modal-divider > .pixel-box > .pixel-box-content { height: 14px; }
 .modal-ask { margin: 0 0 10px; font-size: 20px; line-height: 20px; }
+/* buttons: Jersey 10 at 3×, 48 px tall, parchment text with a 2-px joint-brown drop shadow; disabled = dim text, no shadow;
+   keyboard focus = a 2-px joint-brown ring 2 px out (a parchment ring vanished on the page) */
+.modal-button { display: block; width: calc(100% - 24px); margin: 10px 12px 0; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.modal-button:hover, .modal-button:disabled { background: none; }
+.modal-button:disabled { cursor: not-allowed; }
+.modal-button:focus { outline: none; }
+.modal-button:focus-visible .pixel-box { outline: 2px solid #2c1f10; outline-offset: 2px; }
+.modal-button-art > .pixel-box > .pixel-box-content { height: 48px; display: flex; align-items: center; justify-content: center; padding-bottom: 4px; font-size: 30px; line-height: 28px; color: #e8d9b0; text-shadow: 2px 2px 0 #2c1f10; }
+.modal-button.is-pressed .modal-button-art > .pixel-box > .pixel-box-content { padding: 4px 0 0; }
+.modal-button-disabled .modal-button-art > .pixel-box > .pixel-box-content { color: #a8875a; text-shadow: none; }
+.modal-reason { margin: 8px 12px 0; font-size: 20px; line-height: 20px; color: #6b5a30; }

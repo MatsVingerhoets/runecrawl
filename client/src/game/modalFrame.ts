@@ -15,6 +15,8 @@ export const MODAL_COLORS: Readonly<Record<string, string>> = {
   a: '#3a3430', i: '#4b4642', I: '#6a625a', g: '#8a8178', // iron: shadow, plate, lit edge, glint
   d: '#7a5c28', G: '#b8923c', H: '#d0a048', // brass: shadow, body, light
   r: '#5a1a16', R: '#a02622', E: '#c8402e', e: '#e88a6a', // gem: shadow, body, lit facet, glint
+  b: '#5c1a18', B: '#7e2120', t: '#a2392e', // button red: shadow, fill, top light
+  n: '#3f2c20', N: '#604330', w: '#7d5a40', // button brown: shadow, fill, top light
 };
 
 /** A grid of palette keys, null = transparent. */
@@ -326,4 +328,37 @@ export function dividerArt(W: number, H: number): ArtGrid {
   }
   paste(g, SMALL_DIAMOND, mid - 3, row - 3);
   return g;
+}
+
+export type ButtonLook = 'use' | 'cancel' | 'disabled';
+/** Buttons are at least 24 art px tall (48 screen px, over the 44-px touch minimum). */
+export const BUTTON_MIN = { w: 40, h: 24 };
+
+/**
+ * A modal button (item-modal-02) for a W × H art-px box: chamfered (2 px), joint-brown outline, a trim (brass for
+ * Use item, dark brass for Cancel, crack brown when disabled), then a bevel — a lit top row and a 2-px shadow at the
+ * bottom; `pressed` flips it (shadow on top, no bottom shadow) so the face sinks. Disabled is flat stone with a
+ * diagonal hatch, so it reads as off without relying on colour.
+ */
+export function buttonArt(look: ButtonLook, pressed = false) {
+  return (W: number, H: number): ArtGrid => {
+    W = Math.max(W, BUTTON_MIN.w);
+    H = Math.max(H, BUTTON_MIN.h);
+    const [lit, trim, light, fill, shade] = look === 'use' ? ['H', 'G', 't', 'B', 'b'] : look === 'cancel' ? ['G', 'd', 'w', 'N', 'n'] : ['c', 'c', 'j', 'j', 'j'];
+    const CUT = 2;
+    const g = grid(W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const l = x, t = y, r = W - 1 - x, b = H - 1 - y;
+      const d = Math.min(l, t, r, b, l + t - CUT, r + t - CUT, l + b - CUT, r + b - CUT);
+      if (d < 0) continue;
+      let k: string;
+      if (d === 0) k = 'o';
+      else if (d === 1) k = t === 1 || l === 1 || l + t - CUT === 1 ? lit! : trim!; // trim lit along the top / left
+      else if (look === 'disabled') k = (x + y) % 5 === 0 ? 's' : fill!;
+      else if (pressed) k = t <= 3 ? shade! : fill!;
+      else k = t === 2 ? light! : b <= 3 ? shade! : fill!;
+      g[y]![x] = k;
+    }
+    return g;
+  };
 }

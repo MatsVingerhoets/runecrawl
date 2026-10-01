@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { APP_NAME, itemDef, itemName, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Hotbar } from './game/Hotbar';
-import { ModalDivider, ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './game/ModalFrame';
+import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './game/ModalFrame';
 import { nextSpeechId, refusalLine, speechStamp, STALE_LINE, type Speech } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
@@ -84,6 +84,7 @@ export function App() {
     const ask = new URLSearchParams(window.location.search).has('ask');
     // dev: `item=<id>` picks the item shown in the item-modal scene (the sprite stays the bronze key until item-modal-05)
     const modalItem = new URLSearchParams(window.location.search).get('item') ?? 'key:bronze';
+    const modalOff = new URLSearchParams(window.location.search).has('off');
     // dev: `stale=1` shows the line the hero says when a teammate moved first (sys-16)
     const staleSample: Speech | null = new URLSearchParams(window.location.search).has('stale') ? { id: -2, stamp: speechStamp(hotbarView), text: STALE_LINE } : null;
     const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which door should I open with the bronze key?', options: [{ label: 'the north door', pick: () => undefined }, { label: 'the east door', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
@@ -97,7 +98,7 @@ export function App() {
       <main className="splash">
         <h1>{APP_NAME}</h1>
         <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : scene === 'hotbar' ? staleSample : null)} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
-        {/* item-modal-01/02: the frame over the dimmed board, the parts built so far (`item=<id>` texts, `h=<px>` space below) */}
+        {/* item-modal-01/02: the frame over the dimmed board with every part (`item=<id>` texts) */}
         {scene === 'item-modal' && (
           <div className="modal-backdrop">
             <ModalFrame>
@@ -106,7 +107,10 @@ export function App() {
               <ModalPanel>{itemDef(modalItem)?.description}</ModalPanel>
               <ModalDivider />
               <p className="modal-ask">Use this item now?</p>
-              <div style={{ height: Number(new URLSearchParams(window.location.search).get('h') ?? 100) }} />
+              {/* dev: `off=1` shows the disabled Use item with its reason, `pressed=1` the pressed face */}
+              <ModalButton look="use" disabled={modalOff} forcePressed={new URLSearchParams(window.location.search).has('pressed')}>Use item</ModalButton>
+              {modalOff && <p className="modal-reason">It works on its own while you carry it.</p>}
+              <ModalButton look="cancel">Cancel</ModalButton>
             </ModalFrame>
           </div>
         )}

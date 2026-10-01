@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CREST, CREST_RISE, MODAL_COLORS, MODAL_MIN, modalArt } from './modalFrame';
+import { buttonArt, CREST, CREST_RISE, dividerArt, MODAL_COLORS, MODAL_MIN, modalArt, panelArt, plaqueArt, stageArt } from './modalFrame';
 
 describe('modalArt (item-modal-01)', () => {
   it('is W × (H + CREST_RISE), deterministic, and only uses the UI neutral palette', () => {
@@ -26,5 +26,30 @@ describe('modalArt (item-modal-01)', () => {
   it('a wider modal keeps the same stone on the left (resizing does not reshuffle the frame)', () => {
     const narrow = modalArt(150, 200), wide = modalArt(200, 200);
     expect(wide[CREST_RISE + 100]!.slice(0, 10)).toEqual(narrow[CREST_RISE + 100]!.slice(0, 10));
+  });
+});
+
+describe('modal parts (item-modal-02)', () => {
+  const parts = { plaque: plaqueArt(180, 26), stage: stageArt(80, 70), panel: panelArt(180, 40), divider: dividerArt(156, 7), use: buttonArt('use')(168, 26), cancel: buttonArt('cancel')(168, 26), off: buttonArt('disabled')(168, 26) };
+
+  it('are built at the asked size from the UI neutral palette only', () => {
+    for (const [name, g] of Object.entries(parts)) {
+      expect(g.length, name).toBeGreaterThan(0);
+      expect(g.flat().filter((k) => k !== null).every((k) => k in MODAL_COLORS), name).toBe(true);
+    }
+    expect(parts.plaque).toHaveLength(26);
+    expect(parts.plaque[0]).toHaveLength(180);
+  });
+
+  it('the pressed button face differs from the resting one (shade moves to the top)', () => {
+    const rest = buttonArt('use')(168, 26), pressed = buttonArt('use', true)(168, 26);
+    expect(pressed).not.toEqual(rest);
+    expect(pressed[2]![80]).toBe('b');
+    expect(rest[2]![80]).toBe('t');
+  });
+
+  it('disabled is hatched, so it reads as off without colour', () => {
+    const inner = parts.off.slice(3, -3).flatMap((r) => r.slice(3, -3));
+    expect(new Set(inner)).toEqual(new Set(['j', 's']));
   });
 });
