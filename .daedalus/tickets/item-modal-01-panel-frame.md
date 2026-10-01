@@ -12,4 +12,4 @@ Acceptance criteria:
 - [ ] No dungeon-specific motif (no hieroglyphs, ankhs, scarabs, biome details)
 - [ ] Shown centered over a dimmed real room on `/preview?scene=item-modal`, desktop + 390 px phone; owner approves
 
-**Progress 2026-10-01:** stone border + iron corner plates approved (owner: "oh i like that approach"; `scripts/modal-kit.mjs` → `ui_modal_frame_01`, capture `/art/modal-frame-01.png`). Next: gem crest, then parchment wear, then brass edge accents.
+**Progress 2026-10-01:** stone border + iron corner plates approved (owner: "oh i like that approach"; `scripts/modal-kit.mjs` → `ui_modal_frame_01`, capture `/art/modal-frame-01.png`). Gem crest drawn for review (`ui_modal_crest_01`, 27 × 14, 4 px above the top edge; capture `/art/modal-frame-02.png`). Next: parchment wear, then brass edge accents.
