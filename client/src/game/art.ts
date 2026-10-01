@@ -24,9 +24,8 @@ export const DEFAULT_THEME: LabyrinthTheme = 'cox';
 
 /** Bitmap fonts installed by loadArt(). Tiny5 has 8 units per pixel, so 16px = crisp 2× pixels. */
 export const FONT = { label: 'rc-label', title: 'rc-title', plain: 'rc-plain', dim: 'rc-dim', small: 'rc-small', speech: 'rc-speech', answer: 'rc-answer' } as const;
-/** the name plates' font size over the tokens: Jersey 10 at its native 10-px grid (owner, 2026-10-01: 25 % bigger than
- * the 8-px Tiny5 it replaced, in the speech bubble's face) */
-export const SMALL_FONT_SIZE = 10;
+/** the name plates' font size over the tokens, in the speech bubble's face Jersey 10 (owner, 2026-10-01: 14 px) */
+export const SMALL_FONT_SIZE = 14;
 export const FONT_SIZE = 16;
 /** The hero's speech bubble face (owner, 2026-10-01: Tiny5 is hard to read as running text; Jersey 10 picked over
  * Pixelify Sans and VT323 on /art/speech-fonts-compare.png). OFL, `client/public/fonts/`. Drawn at 2× its 10-px grid. */
@@ -124,7 +123,7 @@ function installFonts() {
   // — a plainer dialogue face (SPEECH_FONT, Jersey 10), not Tiny5: easier to read as sentences (owner, 2026-10-01)
   BitmapFont.install({ name: FONT.speech, style: { fontFamily: SPEECH_FONT.family, fontSize: SPEECH_FONT_SIZE, fill: '#2c1f10' }, ...opts });
   BitmapFont.install({ name: FONT.answer, style: { fontFamily: SPEECH_FONT.family, fontSize: SPEECH_FONT_SIZE, fill: '#7f2a18' }, ...opts });
-  BitmapFont.install({ name: FONT.small, style: { fontFamily: SPEECH_FONT.family, fontSize: SMALL_FONT_SIZE * 2, fill: '#ffffff' }, ...opts }); // rasterised at 20 px (Jersey's crisp 2× blocks) and drawn at half: nearest sampling keeps one whole pixel per block, where a raw 10-px raster blurs the letters; no outline — the coloured plate gives the contrast
+  BitmapFont.install({ name: FONT.small, style: { fontFamily: SPEECH_FONT.family, fontSize: SMALL_FONT_SIZE, fill: '#ffffff' }, ...opts }); // rasterised at its own size (reads cleaner at 14 px than a 28-px raster halved); no outline — the coloured plate gives the contrast
 }
 
 function standin(name: string): StandIn {
