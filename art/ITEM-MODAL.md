@@ -62,9 +62,16 @@ sentences), optional `warning`, `icon` (by naming rule `ui_item_<id>_01`). Avail
 (client pre-check, the server still decides): usable / disabled + reason. No `requiresConfirmation` flag — every
 item confirms (owner, 2026-10-01).
 
+## 5b. Idle animation
+
+Every item gets a small whimsical idle loop (owner, 2026-10-01: "a key can move up and down, the cloak can shimmer")
+— ticket `item-anim-01-idle-loops`, drawn from the approved `item-12` icon. The modal plays it on the big sprite
+(integer scale, crisp); reduced motion shows the still icon.
+
 ## 6. Open decisions (owner)
 
 1. Items without an icon yet (all but the bronze key): neutral placeholder sprite in the modal until `item-12`
    delivers, or draw icons first?
 2. Built as a DOM overlay (like the hotbar: crisp text, easy buttons) with authored pixel-art frame pieces — OK?
 3. Fonts: title + text in Jersey 10 (the agreed dialogue font), buttons Jersey 10 or Tiny5?
+4. Idle loops in the hotbar too (all slots, only hovered, or modal only)?

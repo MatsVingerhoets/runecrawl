@@ -1,0 +1,33 @@
+---
+title: Give every item a small idle animation
+status: todo
+created: 2026-10-01
+updated: 2026-10-01
+---
+
+Owner, 2026-10-01: "each item should have some sort of idle animation — a key can move up and down, the cloak can shimmer — just something to make it whimsical." One short seamless loop per item, authored by script from its approved `item-12` icon (no new illustration, no credits), played in the item-use modal (`item-modal-03-component`) and, if the owner wants, in the hotbar. Each loop follows its icon: icon approved → loop drawn → approved in the modal.
+
+Motion ideas (draft, owner picks / changes):
+| Item | Idle | Item | Idle |
+|---|---|---|---|
+| Keys (all metals) | bob up and down | Lockpick Set | picks jiggle |
+| Skeleton Key | bob + bony glint | Cloak of Invisibility | shimmer, edges fade in and out |
+| Shield | glint sweeps across | Mirror Charm | reflection flashes |
+| Portal Anchor | tiny swirl around the anchor | Lucky Coin | spins (edge-on frame) |
+| Smoke Bomb | fuse sparks, wisp of smoke | Recall Stone | rune pulses |
+| Random Teleport | sparkles orbit | Swap Stone | two halves trade glow |
+| Tracking Rune | rune pulses outward | Footprints | prints appear one by one |
+| Boss Locator | needle twitches | Dungeon Compass | needle swings and settles |
+| Ancient Compass | needle wobbles, faint glow | Oracle Eye | eye blinks, looks around |
+| Clairvoyance | orb mist swirls | Cartographer's Ink | ink drop drips |
+| Treasure Map | map corner flutters | Mimic Detector | lens glints |
+| Mimic Lure | bait sways | Bait Chest | lid peeks open (teeth!) |
+| Greedy Hands | fingers wiggle | Scavenger Bag | bag puffs / sags |
+| Sealed Pouch | seal shines | Thief's Hand | fingers twitch |
+| Curse of Burden | dark wisp drifts | Blood Contract | drop of blood beads on the seal |
+
+Acceptance criteria:
+- [ ] Shared rules agreed first: loop length (dev ~1–2 s), frame count, motion size (1–2 art px), integer steps only, seamless frame N → 1
+- [ ] Per item: loop authored in the icon kit script from the approved icon, passes `scripts/content-check.mjs`, owner approves it in the modal
+- [ ] Plays crisp at the modal's integer scale; `prefers-reduced-motion` shows the still icon
+- [ ] Owner decides whether the hotbar animates too (all slots, only the hovered one, or none)
