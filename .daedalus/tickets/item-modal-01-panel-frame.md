@@ -1,6 +1,6 @@
 ---
 title: Draw the item modal panel frame
-status: todo
+status: doing
 created: 2026-10-01
 updated: 2026-10-01
 ---
@@ -11,3 +11,5 @@ Acceptance criteria:
 - [ ] Frame pieces authored by script (no credits), 2 screen px per art px, pass `scripts/content-check.mjs` with the agreed UI-neutral rows
 - [ ] No dungeon-specific motif (no hieroglyphs, ankhs, scarabs, biome details)
 - [ ] Shown centered over a dimmed real room on `/preview?scene=item-modal`, desktop + 390 px phone; owner approves
+
+**Progress 2026-10-01:** stone border + iron corner plates approved (owner: "oh i like that approach"; `scripts/modal-kit.mjs` → `ui_modal_frame_01`, capture `/art/modal-frame-01.png`). Next: gem crest, then parchment wear, then brass edge accents.

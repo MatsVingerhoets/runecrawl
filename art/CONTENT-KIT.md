@@ -199,6 +199,20 @@ A sprite passes only if **all** hold, checked in this order:
 
 Rules 2–5 are what `scripts/content-check.mjs` prints; rule 6 is the screenshot; rule 7 is chat.
 
+## 3c. UI neutral rows (item-use modal, agreed 2026-10-01)
+
+UI chrome only (the item-use modal and later panels), never board sprites. Full table, roles and the rule exceptions
+(no luminance cap, reds up to saturation 0.80): `art/ITEM-MODAL.md` §3b.
+
+| row | tones |
+|---|---|
+| parchment | `#a8875a` `#b8955f` `#c29d68` `#d6b882` `#e3c590` `#e8d9b0` `#ecd3a2` |
+| stone frame | `#6f5a40` `#977c5a` `#b89b75` `#cdb48c` |
+| iron | `#3a3430` `#4b4642` `#6a625a` `#8a8178` |
+| brass | `#6b5a30` `#7a5c28` `#9a7830` `#b8923c` `#d0a048` |
+| gem red | `#5a1a16` `#a02622` `#c8402e` `#e88a6a` |
+| button red / brown | `#5c1a18` `#7e2120` `#a2392e` / `#3f2c20` `#604330` `#7d5a40` |
+
 ## 9. Labels are UI, not art (ticket 9)
 
 Room names ("Entrance", "Chest", "Skeletons: 5 Bones"), door-key labels and reward names are Pixi

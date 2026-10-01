@@ -1,4 +1,4 @@
-# Item-use modal — spec (DRAFT, owner brief 2026-10-01)
+# Item-use modal — spec (AGREED 2026-10-01, owner brief 2026-10-01)
 
 One reusable, theme-neutral confirmation window for every item. Replaces the hero's speech-bubble item prompt
 (`itemPrompt`). Visual target: `art/ref/item-modal-target.png` (owner's reference — a mock, not a source asset).
@@ -48,7 +48,7 @@ the effect. Cancel (button, Escape, tap on the dimmed backdrop) closes it and co
 - Palette: new **UI neutral** rows (parchment, stone, iron, brass, gem red, button red/brown) added to
   `art/CONTENT-KIT.md`; content-check rules apply except the warm-only rule where the iron greys need it (to agree).
 
-## 3b. UI neutral palette (PROPOSAL, item-modal-00)
+## 3b. UI neutral palette (AGREED 2026-10-01, item-modal-00)
 
 Sampled from the reference and snapped to the kit where a kit tone fits. Review page `/art/ui-palette.html`,
 capture `/art/ui-palette-proposal.png` (flat colour test with CSS boxes — not the frame art).
@@ -104,7 +104,7 @@ always show the still icon.
 5. Order: `sys-05-hostile-resolution` first, then the modal tickets.
 6. Density: the board's **blocky 2× pixels**, not the reference's finer detail (owner, 2026-10-01: "lets try with the somewhat blockier style we use now").
 
-First piece (`item-modal-01`, in review): stone border + iron corner plates, `scripts/modal-kit.mjs` →
+First piece (`item-modal-01`, **approved** 2026-10-01): stone border + iron corner plates, `scripts/modal-kit.mjs` →
 `ui_modal_frame_01` (9-slice: 18-px corners, 10-px edges) and the capture `/art/modal-frame-01.png`.
 
-Still to agree in `item-modal-00`: the UI-neutral palette rows (§3b, proposed).
+Palette rows agreed with the first frame piece (owner, 2026-10-01: "oh i like that approach").
