@@ -1,0 +1,13 @@
+---
+title: Draw the item modal panel frame
+status: todo
+created: 2026-10-01
+updated: 2026-10-01
+---
+
+Part 1 of the modal art (`art/ITEM-MODAL.md` §3): the resizable parchment / light-stone panel with cracks and wear, iron corner brackets with rivets, brass edge accents and the small red gem crest — authored in a kit script (like `scripts/hotbar-kit.mjs`), 9-slice so one frame fits every item. One part at a time, approved in a real room before the next (owner rule).
+
+Acceptance criteria:
+- [ ] Frame pieces authored by script (no credits), 2 screen px per art px, pass `scripts/content-check.mjs` with the agreed UI-neutral rows
+- [ ] No dungeon-specific motif (no hieroglyphs, ankhs, scarabs, biome details)
+- [ ] Shown centered over a dimmed real room on `/preview?scene=item-modal`, desktop + 390 px phone; owner approves

@@ -24,7 +24,7 @@ updated: 2026-10-01
 - Filters as pure functions next to `hotbarItems` with tests; rarity colours from one map shared with the bag (`sys-14`).
 - Blood Contract's "1 of 3 offered tasks" step is built in its own ticket on top of this picker.
 
-**Item prompt (owner 2026-10-01):** an item is never used on the tap — the hero first says its name + description and asks (`itemPrompt` in `client/src/game/hotbarUse.ts`); for target items the picker follows that "use it?" answer, and the final pick is confirmed before the request. One-way choices (Cursed Shrine, Hall pick) always confirm.
+**Item modal (owner 2026-10-01):** an item is never used on the tap — the item-use modal (`item-modal-03-component`, spec `art/ITEM-MODAL.md`) explains it and asks first; the picker opens after its Use item button, in the same neutral UI style, and the final pick is confirmed before the request. One-way choices (Cursed Shrine, Hall pick) always confirm.
 
 **Dependencies:** Blocked by: `sys-04-use-item-pipeline`
 
