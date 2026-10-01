@@ -1,0 +1,40 @@
+---
+title: Add team, direction and item pickers for item targeting
+status: todo
+created: 2026-10-01
+updated: 2026-10-01
+---
+
+**Goal:** Items that target a team, a direction or one of your own items get a simple picker with a confirm step, on desktop and phone.
+
+**Description:** Owner brief 2026-10-01: Curse of Burden, Thief's Hand, Swap Stone and Blood Contract target a rival team; Oracle Eye targets a direction; Sealed Pouch and the Anvil / Joker / Altar rooms take one of your own items. `docs/DUNGEON-SYSTEMS.md` §3 `target` column and §7 room rules.
+
+**Functional requirements:**
+- Team picker: rival teams of this event with name and colour only; no position, inventory or protection shown (§4: protections are invisible).
+- Direction picker: 4 directions around the hero; directions with no room (grid edge / outside the mask) disabled.
+- Own-item picker: the team's inventory items with icon, name, rarity colour and count; a filter per use (e.g. Anvil: same rarity pairs, no legendary, no keys; Joker: any non-key; Sealed Pouch: unpouched units only).
+- Confirm step showing the item effect text from the registry and the chosen target ("Curse of Burden on Team Red: +1 to their next task").
+- Keyboard: arrows/Tab to move, Enter to confirm, Escape to cancel. Touch: tap targets at least 44 px.
+- Pickers sit under the board or as the speech-bubble question, never covering the board (owner rule); fit a 390 px phone.
+- Result goes to `POST /api/game/use-item` (or the room action for Anvil/Joker/Altar); rejection reason shown in the bubble.
+
+**Technical notes:**
+- New `client/src/game/Pickers.tsx` (`TeamPicker`, `DirectionPicker`, `ItemPicker`, shared `ConfirmStep`); opened from `HotbarAction` kinds `pick-team`, `pick-direction`, `pick-item` added in `client/src/game/hotbarUse.ts`.
+- Team list from `TeamToken` (`name`, `color`, `teamId`) only; works with `sys-07` hidden rivals because positions are not needed.
+- Filters as pure functions next to `hotbarItems` with tests; rarity colours from one map shared with the bag (`sys-14`).
+- Blood Contract's "1 of 3 offered tasks" step is built in its own ticket on top of this picker.
+
+**Dependencies:** Blocked by: `sys-04-use-item-pipeline`
+
+Acceptance criteria:
+- [ ] `hotbarUse.test.ts`: each team-targeted item opens `pick-team`; Oracle Eye opens `pick-direction`; Sealed Pouch opens `pick-item` with only unpouched units
+- [ ] Team picker DOM contains no room ids or inventory of rivals (component test)
+- [ ] Keyboard-only flow: open, choose, confirm, cancel all work
+- [ ] Disabled directions cannot be confirmed
+- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone) for all three pickers and the confirm step
+
+**Test scenarios:**
+- Given an event with only one team, when Thief's Hand is tapped, then the hero says there is no one to use it on and nothing opens.
+- Given the hero stands on the east edge of the grid, then the east direction is disabled for Oracle Eye.
+- Given the team holds 1 rare and 1 uncommon, when the Anvil asks for 2 of the same rarity, then the picker says no pair is available.
+- Given the target team leaves the event while the picker is open, then confirm returns the server's reason and the item is kept.

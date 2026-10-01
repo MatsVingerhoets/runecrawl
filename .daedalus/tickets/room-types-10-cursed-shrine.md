@@ -1,0 +1,39 @@
+---
+title: Add the Cursed Shrine room
+status: todo
+created: 2026-10-01
+updated: 2026-10-01
+---
+
+**Goal:** A team may activate a Cursed Shrine to make its next Boss task harder in exchange for improved loot from that boss.
+
+**Description:** Owner brief 2026-10-01 (activation, per-team state, next-boss modifier, boss-task modification, improved reward logic, UI, testing); optional, only the activating team. `docs/DUNGEON-SYSTEMS.md` §7 shrine row, §5 `shrine`, `taskModifiers`, `rewardModifiers`. It differs from Curse of Burden: self-chosen, always paired with a reward, and aimed at the next boss only.
+
+**Functional requirements:**
+- Panel shows risk (next boss task +`rules.shrine.bossDelta`, dev 1) and reward (`rules.shrine.reward`: `extraRolls` 1, `minRarity` 'rare', `legendaryChanceBonus` dev 0.1) before confirm; Leave does nothing.
+- Activate: `TeamState.shrine = { room }`, a `taskModifiers` entry `{ target: 'next-boss', delta, source: 'shrine' }` and a `rewardModifiers` entry for the next boss clear.
+- One active shrine per team (second activation rejected until the boss is cleared); a used shrine room cannot be reactivated by that team.
+- Next boss: the task shown and counted includes the delta (`sys-08`); on clear, the placement reward (`boss-reward-01`) plus the shrine bonus rolls (`extraRolls` from `general`, each ≥ `minRarity`, legendary weight + bonus); then `shrine`, the modifier and the reward modifier are cleared.
+- Cleared even when the team gets no placement reward (4th+): the bonus still pays.
+- Only the activating team is affected; rivals see nothing.
+
+**Technical notes:**
+- `server/src/game/rooms/shrine.ts` behind `POST /api/game/room-action`.
+- Task modifiers applied by `sys-08-task-modifiers` (`effectiveTask(room, state, rules)`), used by `applyDrop` and the view.
+- Bonus in the boss-clear path of `boss-reward-01-placement-order` reading `rewardModifiers`; `reward_log.modifiers` records `shrine`.
+- `rules.shrine`: `bossDelta`, `reward.{extraRolls,minRarity,legendaryChanceBonus}`, all from `sys-01`.
+
+**Dependencies:** Blocked by: `room-types-03-special-room-panel`, `sys-08-task-modifiers`, `boss-reward-01-placement-order`
+
+Acceptance criteria:
+- [ ] Activation sets `shrine`, the next-boss task modifier and the reward modifier; second activation rejected
+- [ ] Boss task in the view and in `applyDrop` needs the delta more (engine test)
+- [ ] Boss clear pays placement + `extraRolls` items ≥ `minRarity`, then clears all shrine state
+- [ ] 4th-place clear still pays the shrine bonus
+- [ ] Risk/reward panel + active-shrine badge; verified with daedalus-browse screenshots (desktop + 390 px phone)
+
+**Test scenarios:**
+- Given team A activates and team B does not, then only A's boss task is harder.
+- Given A also has a Blood Altar −1 on the next boss, then both modifiers apply and the task never drops below 1.
+- Given A reloads after activation, then the badge and harder boss preview remain.
+- Given A activates in labyrinth 1 and clears boss 1, then labyrinth 2's boss is normal.

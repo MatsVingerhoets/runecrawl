@@ -1,0 +1,36 @@
+---
+title: Show Ancient Portals on the board
+status: todo
+created: 2026-10-01
+updated: 2026-10-01
+---
+
+**Goal:** Ancient Portal rooms are visible on the board as unknown or activated portals, and the team picks a travel destination directly on the board.
+
+**Description:** Owner brief 2026-10-01: Ancient Portal travel is controlled and deterministic. `docs/DUNGEON-SYSTEMS.md` §7 ancient-portal row. It must not read as the boss teleport (`art/PORTAL.md`): it reuses the portal-01 art with a different tint/state, and the owner approves the variant in a real room before it ships (one sprite at a time).
+
+**Functional requirements:**
+- Sprite variant: `portalPart()` with an Ancient tint / dormant state; dormant (seen, not activated) vs active (activated by this team).
+- Fog: an activated portal room stays known (outline + portal) even when it is far from the team.
+- In an active portal room with ≥ 1 other active portal: "Travel" opens `sys-12-board-target-mode` with the valid destinations highlighted; others greyed with a reason on hover/tap.
+- Confirm step names the destination; travel plays an out effect at the departure and an in effect at the arrival (reuse the portal fade); camera follows.
+- Text board (`TextBoard.tsx`) lists active portals and a travel action.
+
+**Technical notes:**
+- `client/src/game/roomKit.ts` `portalPart()` (portal-03) + tint parameter; `client/src/game/PixiBoard.tsx` `roomContent(..., portal)` with the variant.
+- Fog: `client/src/game/fog.ts` `fogCells` keeps active portal rooms at 'known'; server view (`room-types-15`) sends them.
+- Tint values in `art/PORTAL.md` (new "Ancient variant" section) after owner approval; not hardcoded twice.
+
+**Dependencies:** Blocked by: `room-types-15-ancient-portals-engine`, `sys-12-board-target-mode`
+
+Acceptance criteria:
+- [ ] Owner approves the ancient tint/state in a real room next to a teleport room
+- [ ] Dormant vs active rendering + active portals stay visible through fog (fog/layout tests)
+- [ ] Destination picker highlights only valid portals; confirm triggers travel
+- [ ] Out/in effect plays without frame drops; verified with daedalus-browse screenshots (desktop + 390 px phone), console clean
+
+**Test scenarios:**
+- Given two active portals in different board corners, then both remain visible after the team walks away.
+- Given a teammate travels, then this device animates the token out and in after the nudge.
+- Given a reload mid-labyrinth, then active portals show active without replaying the effect.
+- Given zoomed out, then the portal still reads as a portal and not as the boss teleport.

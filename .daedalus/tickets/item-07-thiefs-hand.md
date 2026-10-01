@@ -1,0 +1,41 @@
+---
+title: Add Thief's Hand
+status: todo
+created: 2026-10-01
+updated: 2026-10-01
+---
+
+**Goal:** Thief's Hand steals one random stealable item unit from a chosen rival team.
+
+**Description:** Owner brief 2026-10-01: steal one random non-Legendary item; protected (Sealed Pouch) items cannot be stolen. Spec §3 row 8 and the "validate before consuming" exception, §4 chain. Supersedes `steal-item` (propose closing it once this is done; sys-00 Q5).
+
+**Functional requirements:**
+- Target: another team of this event (team picker).
+- Stealable units = target inventory minus `pouched` units, minus items whose `ItemDef.stealable` is false (Legendary by default), counted per unit; `armed` items are not in the inventory and so never stolen.
+- Pick uniformly per unit (count-weighted) with the seeded server RNG; move exactly one unit to the user.
+- Nothing stealable → Thief's Hand still consumed, outcome `no-effect` (avoids leaking the inventory).
+- Resolution (spec §4): Mirror Charm reflects → the target steals one unit from the user (user's stealable units, user's pouch respected); Shield blocks.
+- The user learns only the stolen item; neither response nor view exposes the other team's inventory.
+
+**Technical notes:**
+- Registry entry `thiefs-hand` (rare, sabotage, `target: 'team'`, hostile); handler `server/src/game/items/thiefs-hand.ts`; pure `stealableUnits(state, registry)` in `shared/src/game/items.ts` (also used by Sealed Pouch's validation).
+- If the stolen unit was the last of a `blood-contract`, the user's pending contract offer is not touched (offer lives on the owner's state, contract-02).
+- `withTeamStates(db, [user, target])`; `item_events` `applied | no-effect | blocked:shield | reflected` with the item id; feed for both teams; visual hook `sys-15` (item flies between hotbars on the two clients).
+- Replace the `steal` entry in `ITEM_ORDER` (`client/src/game/hotbarUse.ts`) via the registry order.
+
+**Dependencies:** Blocked by: `sys-05-hostile-resolution`
+
+Acceptance criteria:
+- [ ] Count-weighted pick over stealable units only; Legendary and pouched units never taken (seeded tests)
+- [ ] Empty/all-protected target → consumed, no-effect (test)
+- [ ] Shield blocks; Mirror reflects as target-steals-from-user (tests)
+- [ ] API response and views never carry the other team's inventory (test)
+- [ ] Both teams' feed lines verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [ ] Both teams nudged; reload shows correct inventories
+
+**Test scenarios:**
+- Given target holds 3 shields and 1 lockpick, then over many seeds shields are taken ~75 %.
+- Given target holds 1 Swap Stone and 1 pouched Shield only, then no-effect and the hand is gone.
+- Given the target's last stealable unit is used in the same instant, then locks serialise and the steal finds what is left.
+- Given a reflected steal and the user holds only Legendaries, then no-effect for the target.
+- Given a reconnect on the target client, then the feed shows "Thief's Hand by <team>: lost 1 Shield".

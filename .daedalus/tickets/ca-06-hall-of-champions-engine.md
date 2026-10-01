@@ -1,0 +1,39 @@
+---
+title: Add the Hall of Champions challenge choice
+status: todo
+created: 2026-10-01
+updated: 2026-10-01
+---
+
+**Goal:** A very rare Hall of Champions room offers three CA trials of rising tier; each team picks one, the other two close for that team, and completing it pays its reward.
+
+**Description:** Owner brief 2026-10-01: Trial I Challenging (moderate reward), Trial II Hard/Extreme (strong), Trial III Prestige (exceptional); prestigious, optional, never required. `docs/DUNGEON-SYSTEMS.md` §7 (`hall` kind), §8 Contexts (Hall of Champions), §5 `ca.hall`.
+
+**Functional requirements:**
+- Room kind `hall`, at most 1 per labyrinth, placed with `rules.ca.hall.chance` (dev 0.3; spec §7 calls it `rooms.hallChance` — one key, decided in `sys-01`); deterministic per seed.
+- At generation: 3 trials with slot tiers from `rules.ca.hall.slots` (dev `[['challenging'], ['hard','extreme'], ['prestige']]`), drawn from enabled CAs with context `hall`, three distinct activities; not enough candidates → no hall in that labyrinth (logged), never a partial one.
+- `Room.hall = { trials: [caId, caId, caId] }`.
+- `POST /api/game/hall/:room/choose { slot }`: only while the team is in the hall; one choice per team per hall; the other two are closed for that team permanently; any member may choose, first answer wins (409 afterwards).
+- Tracking scope `rules.ca.hall.scope` (dev `'anywhere'`): after choosing, the chosen CA counts wherever the team is; only completions after the choice count.
+- Completion → `grantCaReward` (`ca-02`) with source `ca-hall`, state `done`; no reward for unchosen trials even if completed.
+- The hall has no task: entering and leaving are free; `validateBoard` never needs the hall on a route.
+
+**Technical notes:**
+- `RoomKind` + `Room.hall` in `shared/src/game/types.ts`; `TeamState.ca.hall: Record<RoomId, { choice: 0|1|2, state: 'active'|'done', at }>` (spec §5 shows a single `{ room, choice }`; a record keeps one per labyrinth).
+- Placement in `server/src/game/boards/grid.ts` with `room-types-02-generator-distribution`; never a start, teleport or the teleport's only approach.
+- Choose endpoint in `server/src/game/routes.ts` through `withTeamStates` (`sys-03`); completion handler in the `sys-10` router via `ca-03`.
+
+**Dependencies:** Blocked by: `ca-01-registry`, `ca-02-tiers-and-rewards`, `ca-03-detection`, `room-types-02-generator-distribution`
+
+Acceptance criteria:
+- [ ] Over 200 seeds per shape: ≤ 1 hall per labyrinth, rate ≈ chance, each hall has 3 distinct activities with the configured slot tiers
+- [ ] Choosing slot 2 then slot 1 → 409; the team's view marks slots 0 and 1 closed
+- [ ] A completion before the choice does not count; after it, counts anywhere (dev scope)
+- [ ] Completing the chosen trial grants the tier reward once; reload keeps the state
+- [ ] `validateBoard` passes with the hall removed from every route (teleport reachable without it)
+
+**Test scenarios:**
+- Given an event that disables every prestige CA with context `hall`, then no hall is generated in any labyrinth.
+- Given team A chooses Trial III and team B Trial I in the same hall, then each team's other trials close only for itself (multi-team).
+- Given a `ca-unlock` prestige CA a member already owns, then the hint warns before choosing (one-time caveat).
+- Given two members choosing different slots at the same moment, then exactly one choice wins.

@@ -1,0 +1,277 @@
+# Dungeon systems: items, rewards, room types, Combat Achievements
+
+> Status: **DRAFT, 2026-10-01**. Written from the owner's brief (items list FINAL, rooms, CA system) so that every
+> implementation ticket (`sys-*`, `item-*`, `contract-*`, `reward-*`, `boss-reward-*`, `room-types-*`, `ca-*`) shares one
+> set of rules. Everything marked *(dev default)* is a starting value in config, not a permanent rule. The open
+> questions in §12 go to the owner first (ticket `sys-00-spec-signoff`).
+
+## 1. Terms (brief → code)
+
+| Brief | Code today | Note |
+|---|---|---|
+| dungeon (7×7 maze) | `Labyrinth` with a `grid` (7×7, 6×8, 10×5; `shared/src/game/types.ts`) | Rules must not assume 7×7: scale with the labyrinth's room count |
+| Monster Room | `RoomKind 'task'` with a `DropTask` | Stays the dominant kind |
+| gate / locked gate | `Edge.door` (`key: 'key:bronze'` …), per-team `openedDoors` | Existing metal keys stay (§12 Q4) |
+| Boss Room | `RoomKind 'boss'`, reached only through the `teleport` room | No way back (DECISIONS 2026-09-30) |
+| boss teleport/location | the labyrinth's `teleport` room | Boss Locator / Dungeon Compass point at it |
+| team position | `TeamState.currentRoom` | Positions are public today (§12 Q1) |
+| item inventory | `TeamState.inventory: Record<ItemType, number>` | Item ids are the registry ids below |
+
+Real-time, not turn-based: every effect ends on an **event** (consumed, next task, next chest, next boss, next room
+left), never after N turns or minutes.
+
+## 2. Configuration (`EventRules`)
+
+- One typed, validated object `EventRules` in `shared/src/game/rules.ts` with `DEFAULT_RULES` *(dev defaults)*.
+- Per event: `events.rules` jsonb holds overrides (deep-merged over the defaults, validated on save and on load).
+- The server reads rules via `rulesFor(event)`; pure engine functions take `rules` as an argument (never import globals).
+- The client receives only the public subset it needs to render (e.g. Lockpick odds shown in the tooltip).
+- Admin panel: read-only JSON view of the effective rules + JSON override editor (validated) for the event.
+
+Boards are built per event from the rules: `getBoard(boardId, rules, seed)` cached per event (today boards are built
+once at import with fixed seeds), so per-event overrides of the room distribution / pools take effect.
+
+Config groups and their dev defaults are listed in each section below; the tickets implement them, never hardcode.
+
+## 3. Item registry (FINAL list)
+
+`shared/src/game/items.ts`: one `ItemDef` per item: `id`, `name`, `rarity` (`common | uncommon | rare | legendary`),
+`pools` (which reward pools may roll it, §6), `target` (what the player picks), `hostile` (team-targeted against
+another team → goes through §4), `activation`, `description` (rulebook/tooltip text), `stealable` (default true unless
+Legendary). Effects are handlers keyed by id in the server (`server/src/game/items/<id>.ts`), not `if` chains.
+
+`activation`: **use** = used from the hotbar, effect now. **held** = protects automatically while in the inventory,
+consumed when it triggers. **arm** = used from the hotbar to arm it; it then leaves the inventory (cannot be stolen)
+and waits in `TeamState.armed` for its trigger.
+
+| # | id | Name | Rarity | Pool *(dev default)* | Target | Hostile | Activation | Trigger / consumed |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `cloak` | Cloak of Invisibility | rare | buff | current room | – | use | now; room becomes **bypassed** (§5); never a boss room (`cloak.allowBoss` false) |
+| 2 | `boss-locator` | Boss Locator | legendary | buff | – | – | use | now; reveals the labyrinth's teleport room |
+| 3 | `shield` | Shield | common | buff | – | – | held | blocks the next hostile effect (§4) |
+| 4 | `mimic-detector` | Mimic Detector | uncommon | buff | a known chest | – | use | now |
+| 5 | `clairvoyance` | Clairvoyance | rare | buff | an unrevealed room | – | use | now; kind + task/content |
+| 6 | `random-teleport` | Random Teleport | rare | buff | – | – | use | now |
+| 7 | `curse-of-burden` | Curse of Burden | rare | sabotage | a team | yes | use | now → task modifier on the target |
+| 8 | `thiefs-hand` | Thief's Hand | rare | sabotage | a team | yes | use | now |
+| 9 | `key:<metal>` | Key | common | none (drops, chests) | adjacent locked gate | – | use | now |
+| 10 | `smoke-bomb` | Smoke Bomb | common | buff | – | – | use | now |
+| 11 | `lucky-coin` | Lucky Coin | uncommon | buff | a pending reward | – | held | spent from the offer's Reroll button (§6); stealable until spent |
+| 12 | `recall-stone` | Recall Stone | uncommon | buff | – | – | use | now |
+| 13 | `tracking-rune` | Tracking Rune | rare | sabotage | – | – | use | now; snapshot of rival positions |
+| 14 | `ancient-compass` | Ancient Compass | legendary | buff | – | – | use | now |
+| 15 | `bait-chest` | Bait Chest / Mimic Trap | rare | sabotage | a room this team completed | room trap (§4) | use | trap fires on the first other team entering |
+| 16 | `footprints` | Footprints | common | buff | a room | – | use | now |
+| 17 | `lockpick-set` | Lockpick Set | common | buff | adjacent locked gate | – | use | now; `lockpick.successChance` 0.5; consumed on success **and** failure |
+| 18 | `swap-stone` | Swap Stone | legendary | sabotage (low weight) | a team | yes (relocation) | use | now |
+| 19 | `greedy-hands` | Greedy Hands | uncommon | buff | – | – | arm | the next item reward (§6) |
+| 20 | `scavenger-bag` | Scavenger Bag | common | buff | – | – | arm | the next completed Monster Room |
+| 21 | `mirror-charm` | Mirror Charm | legendary | buff | – | – | held | reflects the next hostile team-targeted item (§4) |
+| 22 | `dungeon-compass` | Dungeon Compass | uncommon | buff | – | – | use | now |
+| 23 | `mimic-lure` | Mimic Lure | rare | buff | – | – | arm | the team's next normal chest |
+| 24 | `cartographers-ink` | Cartographer's Ink | uncommon | buff | an unrevealed room | – | use | now; exits only |
+| 25 | `skeleton-key` | Skeleton Key | rare | buff | adjacent locked gate | – | use | now; always opens |
+| 26 | `sealed-pouch` | Sealed Pouch | uncommon | buff | one owned item unit | – | use | protects until that item is used/consumed or taken out (§5) |
+| 27 | `portal-anchor` | Portal Anchor | uncommon | buff | – | – | held | blocks the next forced relocation (§4) |
+| 28 | `treasure-map` | Treasure Map | rare | buff | – | – | use | now |
+| 29 | `oracle-eye` | Oracle Eye | rare | buff | a direction | – | use | now; `oracleEye.rooms` 3 |
+| 30 | `blood-contract` | Blood Contract | rare | sabotage | a team + 1 of 3 offered tasks | yes | use | now → locks the target's current task (§5) |
+
+**Validate before consuming:** an item is consumed only after every precondition passes (target exists, is in range,
+there is something to reveal …). Rejections give a reason and keep the item. Exception: Thief's Hand on a target with
+nothing stealable is still consumed (otherwise it would leak the target's inventory, as in `steal-item`).
+
+Existing strings: `shield` and `key:*` keep their ids. `dash`, `skip`, `steal`, `clairvoyance` (3×3) from the earlier
+backlog are not in the final list; `skip` ≈ Cloak, `steal` = Thief's Hand, `clairvoyance` is redefined (one room).
+`normalizeState` maps old ids on load (§12 Q5).
+
+## 4. Hostile effects: resolution chain
+
+Hostile = team-targeted items (`curse-of-burden`, `thiefs-hand`, `swap-stone`, `blood-contract`) and the room trap
+`bait-chest` when it fires. Order, in one database transaction (§9):
+
+1. **Validate** the use (target is another team in this event; item-specific rules, e.g. one Blood Contract per target).
+2. **Consume** the user's item.
+3. **Resolve on the target**, `rules.hostile.order` *(dev default `['portal-anchor', 'mirror-charm', 'shield']`)*:
+   - `portal-anchor`: only for relocation effects (`swap-stone`, future forced teleports) → blocked, anchor consumed.
+     Only the **target's** anchor counts (the user chose to move).
+   - `mirror-charm`: only for team-targeted items (not the bait trap — Mirror is skipped and **not consumed** there; not `swap-stone`, where a reflection is the same
+     swap) → the effect is applied to the user's team instead, charm consumed. A reflected effect then resolves on the
+     user's team with `portal-anchor`/`shield` only: **never reflected twice** (no ping-pong).
+   - `shield`: any hostile effect → blocked, shield consumed.
+4. **Apply** the effect (or nothing if blocked), **log** an `item_events` row with the outcome
+   (`applied | blocked:shield | blocked:portal-anchor | reflected | no-effect`), **notify** both teams (§10).
+
+Information: the target learns the item, the outcome and (with `hostile.revealAttacker` *(dev default true)*) the user.
+Third teams learn nothing. Shield, Mirror and Anchor are not visible to other teams before they trigger.
+
+## 5. State model (per team, `TeamState` jsonb, migrated by `normalizeState`)
+
+| Field | Used by |
+|---|---|
+| `previousRoom: RoomId \| null` | Smoke Bomb (set on every arrival, any method) |
+| `bypassed: RoomId[]` | Cloak: the room is passable for this team, **not** in `completed`, no loot, no CA bonus |
+| `armed: { item, since }[]` | Greedy Hands, Scavenger Bag, Mimic Lure |
+| `pouched: Record<ItemType, number>` | Sealed Pouch: units protected from theft; using a pouched item un-pouches it; "take out" discards the pouch |
+| `intel` | per-room knowledge beyond fog: `kind`, `content` (task / chest / trial), `exits`; `sightings` (Tracking Rune snapshot); `footprints`; `hints` (compass) — see `sys-06` |
+| `taskModifiers: { id, target: {room} \| 'next-monster' \| 'next-boss', delta, source }[]` | Curse of Burden (+), Cursed Shrine (+), Blood Altar (−); points requirements move by `taskModifiers.pointsStep` per delta, stacking capped by `taskModifiers.maxStack` |
+| `rewardModifiers` | Blood Altar "better next Monster reward", Cursed Shrine "better boss loot" |
+| `contract: { id, task, progress, lockedRoom, by } \| null` | Blood Contract: while set, NO dungeon task (room or boss) can progress; the room's progress is kept |
+| `contractOffer: { tasks, rolledAt } \| null` | the caster's 3 rolled Blood Contract tasks (same offer on refresh) |
+| `encounter: { kind: 'mimic' \| 'bait', task, progress, room } \| null` | Mimic fights and bait traps: tracked before the room's own task |
+| `pendingRewards: PendingReward[]` | reward offers waiting for a choice (§6) |
+| `trial: { room, progress } \| null`, `trialsDone: RoomId[]` | Trial Chamber |
+| `portals: RoomId[]` | Ancient Portal rooms activated by this team |
+| `specialUses: Record<RoomId, number>` | Anvil / Joker / Altar use limits |
+| `shrine: { room } \| null` | Cursed Shrine active for the next boss |
+| `ca: { roomBonus, halls: Record<RoomId, { choice }>, doors: string[] }` | CA objectives and challenge-door unlocks |
+
+Progress is per room today and reset on move. A locked (Blood Contract) task keeps its progress because the team
+stays in that room; if the team leaves by an item, normal move rules apply (Smoke Bomb abandons the attempt).
+
+**Cloak decision:** the room counts as **bypassed**, not completed: the team may walk through it again, but it gives
+no Monster reward, no CA bonus, and does not count as "completed" for Bait Chest, stats or boss placement.
+
+Event-wide tables (Postgres, created by migration): `item_events`, `reward_log`, `boss_clears` (event, boss room, team,
+place; unique (event, boss room, team) and (event, boss room, place)), `room_traps` (bait chests), `ca_completions`.
+Chest race rule stays (`chest_openings`).
+
+## 6. Rewards
+
+**Generator** (pure, seeded; `shared/src/game/rewards.ts`): `roll(pool, rules, rng, {rarity?, minRarity?, maxRarity?, excludeIds?})`
+(`rarity` forces one, e.g. boss placement).
+Rarity first (`rewards.pools[pool].rarityWeights`), then an item of that rarity from the pool
+(`rewards.pools[pool].itemWeights`, default 1 each). No item at the rolled rarity → `rewards.rarityFallback`
+*(dev default: next lower, then next higher)*.
+
+Pools *(dev defaults, owner to balance)*:
+- `buff`: rarity weights common 55 / uncommon 28 / rare 14 / legendary 3; items = every item whose Pool column in §3 says
+  `buff` (Lockpick Set and Skeleton Key included; `key:*` never).
+- `sabotage`: rare 92 / legendary 8; items = curse-of-burden, thiefs-hand, bait-chest, tracking-rune, blood-contract,
+  swap-stone (`itemWeights['swap-stone']` 0.5).
+- `general` (chests, vault, boss placement, anvil/joker targets, CA rewards): all items except keys, the pool's own weights.
+
+**Pending reward lifecycle** (persisted in `pendingRewards`, survives reload):
+1. A Monster Room is completed → `{ stage: 'choose-pool', source: 'monster' }`; the team picks **Buff** or **Sabotage**.
+2. The server rolls → `{ stage: 'offer', items }`. Armed **Greedy Hands** → 3 distinct items of the same rarity, pick 1
+   (other 2 discarded). Held **Lucky Coin** → may reroll the offer once per coin (same generator call: same pool,
+   rarity re-rolled unless `luckyCoin.keepRarity` *(dev default false)*).
+3. Accept → inventory; `reward_log` row (source, pool, rarity, item, modifiers).
+4. Unanswered offers auto-resolve when the team **leaves the room** (`rewards.autoPool` *(dev default 'buff')*, first
+   Greedy option) so nothing blocks movement.
+
+Chest rewards also become offers (chest contents → `offer` stage) so Lucky Coin / Greedy Hands apply to them; this
+changes `openChest` / `openChestForTeam` and the `anim-01` flow (owned by `reward-02`).
+
+`rewardModifiers: { id, target: 'next-monster' | 'next-boss', extraRolls, minRarity?, legendaryChanceBonus?, source }[]`
+— Blood Altar uncommon offering *(dev default: next Monster reward min `uncommon`)*; Cursed Shrine (§7).
+
+Extras on Monster completion: armed **Scavenger Bag** → +1 `common` from the `general` pool (separate offer, consumed);
+key drop → `rewards.keyDropChance` *(dev default 0.15)* adds a key (independent of pools). Bypassed rooms give nothing.
+
+**Boss placement:** first / second / third team to clear a labyrinth's boss gets a `legendary` / `rare` / `common`
+from `general` (`bossPlacement.rewards` *(dev default `['legendary','rare','common']`)*, 4th gets none). Cursed Shrine
+adds its bonus on top (§7).
+
+## 7. Room types
+
+`RoomKind` grows: `anvil`, `joker`, `shrine`, `vault`, `trial`, `altar`, `ancient-portal`, `hall`. Chest rooms gain a
+`mimic` flag. Challenge doors are an **edge** property (`Edge.challenge = { caId }`), not a room.
+
+**Distribution** (`rooms.distribution`, scaled to the labyrinth's room count *n*; dev defaults for n≈49):
+monster ≥ 0.62·n (≈ 30–34), chest 5–7, special 4–6 (picked from `rooms.specialPool` with per-kind weight and max per
+labyrinth — not every kind appears), trial 1–2, entrance 1, teleport 1, the rest monster. `hall`: max 1 per labyrinth,
+`ca.hall.chance` 0.15 (very rare). `ancient-portal`: 0 or ≥ 2 in a labyrinth (one alone is useless). `vault`: on a dead end behind
+a vault door (`Edge.door.key = 'key:any'`: any metal key, Lockpick Set or Skeleton Key); the soft-lock validator exempts
+rooms whose only way in is a door. The generator stays deterministic per seed; the validator guarantees: monster rooms are the majority; the
+teleport (boss) is reachable **without** keys, vaults or challenge doors, and Hall / Trial rooms are never required pass-through rooms
+(not bridges on the keyless route).
+
+| Kind | Task inside | Rule summary | Config |
+|---|---|---|---|
+| chest | no | normal or **mimic** (`rooms.mimicChance` 0.25); mimic = optional fight mini-task (`mimic.taskPool`) → `mimic.fightItems` (2) general rolls replacing the fixed contents; leaving is allowed; Detector adds "steal `mimic.stealItems` (1), no fight"; a fighting team reserves the chest (`mimic.reserveWhileFighting` true; new reservation state next to `chest_openings`) | `mimic.*` |
+| anvil | no | sacrifice 2 items of the same rarity → 1 random of the next rarity; not Legendary, not keys / progression items | `anvil.usesPerTeam` 1 |
+| joker | no | sacrifice 1 → 1 different random item of the same rarity (never the same id) | `joker.usesPerTeam` 1 |
+| shrine | no | activate (after seeing risk + reward) → next boss task +`shrine.bossDelta` (1), boss loot `shrine.reward` = { `extraRolls` 1, `minRarity` 'rare', `legendaryChanceBonus` 0.1 }; only this team | `shrine.*` |
+| vault | no | locked door: Key / Lockpick / Skeleton Key; inside `vault.reward` (dev: 1 guaranteed rare + 1 general roll), once per team | `vault.*` |
+| trial | yes, optional | shows the challenge + known reward; Accept / Leave; tracked while in the chamber; leaving keeps progress (`trial.keepProgress` true) | `trial.pool`, `trial.reward` |
+| altar | no | offering table: common → reveal local connections; uncommon → better next Monster reward; rare → next boss −1 (min 1) | `altar.offerings`, `altar.usesPerTeam` 1 |
+| ancient-portal | no | entering activates it for the team; with ≥ 2 active, travel between them from any active portal room | `portals.*` |
+| hall | CA, optional | 3 CA challenges of rising tier; pick 1, the other 2 close for the team | `ca.hall.*` |
+
+Boss room (existing) integrates: Cursed Shrine, Boss Locator, Dungeon Compass, CA (bonus objective), placement rewards.
+
+## 8. Combat Achievements
+
+**Registry** (`server/src/game/ca/registry.ts` data + validation, not code branches): `id`, `name`, `activity` (matches
+a task's `activity`, e.g. `corrupted-gauntlet`), `officialTier`, `dungeonTier` (`challenging | hard | extreme | prestige`,
+our own judgement), `contexts` (`monster-bonus | hall | challenge-door | prestige`), `expectedMinutes`, `repeatable`,
+`detection`, `enabled`, optional `rewardOverride`.
+
+**Detection** (`ca-03`):
+- `ca-unlock`: Dink `COMBAT_ACHIEVEMENT` payload, task name matched. **Caveat:** OSRS CAs unlock once per account, so a
+  player who already owns the CA cannot trigger it again; `repeatable: false`.
+- `kill-time`: Dink `KILL_COUNT` with a completion time ≤ `threshold` for the activity (speedrun-style CAs).
+  Repeatable.
+- `manual`: screenshot proof approved by an admin (`manual-upload-approval`).
+
+**Tier rewards** (`ca.tierRewards`, dev defaults): challenging → 1 roll min common, max uncommon; hard → guaranteed
+rare; extreme → rare + 1 bonus roll with `legendaryChance` 0.25; prestige → guaranteed legendary + 1 bonus roll + badge
+(+ optional unique effect, §8 Prestige).
+
+**Contexts:**
+- Monster-room bonus: at generation `ca.monsterBonusChance` (0.15) of eligible rooms (activity has an enabled CA with
+  context `monster-bonus`), `ca.monsterBonusMaxPerLabyrinth` 3. Visible with the room's task. Counts only while the
+  team is in that room; never blocks the room; bypassed rooms forfeit it.
+- Hall of Champions: 3 challenges, slot tiers `[challenging, hard|extreme, prestige]`, distinct activities.
+- Challenge Door: an extra edge (never a bridge of the keyless spanning route); opens permanently per team on
+  completion by any member after the team has discovered it (`ca.doors.requireDiscovery` true).
+- One CA completion satisfies **every** active objective of the team for that CA at once (room bonus, Hall choice,
+  door, prestige), so a non-repeatable CA is never "used up" by one context.
+- Prestige: a registry flag set (a prestige CA may also carry `hall` for Trial III and `challenge-door`), never used as Monster tasks, Blood Contract tasks, Trial tasks or required route.
+  Event-wide prestige list, each team may earn each once (`ca.prestige.firstTeamOnly` false). Completions are announced
+  to every team.
+
+## 9. Concurrency and persistence
+
+- Every state change goes through `withTeamStates(db, teamIds, fn)`: one transaction, `SELECT … FOR UPDATE` on the
+  involved `team_state` rows **in team-id order** (no deadlocks), plus event tables inside the same transaction.
+- The Dink webhook, admin fixes and item use all use it: a drop and a Thief's Hand cannot overwrite each other.
+- Board-wide races (chest claims, boss places, trap firing) are decided by unique constraints inside the transaction.
+- RNG is server-side; seeded per action (`events.seed`, a new column added by `sys-01-rules-config`, + action id) so tests are deterministic. The client never rolls.
+
+## 10. Sync and feedback
+
+- WebSocket nudge (existing) to every affected team; views are re-fetched, so a reconnect always shows the truth.
+- `TeamView.feed`: the last N events that concern the team (item used on you, blocked, reflected, reward, boss place),
+  built from `item_events` / `reward_log` / `boss_clears` — survives reload.
+- Board-wide announcements: boss placements, prestige completions (feed for every team; Discord later).
+- Board visuals through the content kit and the owner's one-part-at-a-time rule (`sys-15`, `room-types-17`).
+
+## 11. Not built
+
+No tickets for Oracle Chamber, Forgotten Library, Fountain of Fortune, Gambler's Den, Merchant / Tomb Trader.
+
+## 12. Open questions for the owner (`sys-00-spec-signoff`)
+
+1. **Rival positions:** PROJECT.md says every team sees every token, which makes Tracking Rune useless. Proposal:
+   `visibility.rivals` = `'in-sight'` (rival tokens show only in rooms you can see) so the rune matters; `'always'`
+   keeps today's board.
+2. **Kill-count tasks:** PROJECT.md lists "kill count tasks" as a non-goal (they can be stacked). Kill tasks counted
+   only from live Dink `KILL_COUNT` events during the event cannot be stacked. OK to allow them (Monster Rooms, Blood
+   Contract, Trials)?
+3. **Sabotage strength:** PROJECT.md says "sabotage never extremely punishing"; a Blood Contract "Kill 50 Zulrah" is
+   heavy. Keep the brief's examples or cap contract size in config?
+4. **Keys:** keep the metal keys matching their doors (today) or one generic Key? Vault doors accept any metal.
+5. **Old items:** drop `dash` and `skip` from the backlog (FEATURES #18), Thief's Hand replaces Steal (#27),
+   Clairvoyance becomes one room (#26)?
+6. **Protection order** when a team holds both Mirror Charm and Shield: dev default Mirror first.
+7. **CA one-time unlocks:** OK that `ca-unlock` CAs only work for members who do not have them yet (else manual)?
+9. **Blood Altar common offering** "reveal local connections" overlaps Cartographer's Ink: keep, or pick another effect?
+8. **Locked rooms:** Sealed Vault + mimic chests cover "treasure" and "mimic" from `locked-rooms-01-rules`; keep its
+   shortcut + lookout kinds there?
+
+## 13. Ticket map
+
+See `.daedalus/tickets/` — prefixes `sys-` (foundation), `item-`, `contract-`, `reward-`, `boss-reward-`,
+`room-types-`, `ca-`. Recommended order in `.daedalus/PROGRESS.md` (Dungeon systems).

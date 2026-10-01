@@ -1,0 +1,39 @@
+---
+title: Add the Blood Contract task pool
+status: todo
+created: 2026-10-01
+updated: 2026-10-01
+---
+
+**Goal:** A curated, validated, configurable pool of Blood Contract tasks from which the server draws 3 distinct offers deterministically.
+
+**Description:** Owner brief 2026-10-01: the user of a Blood Contract is shown 3 random sabotage tasks from a curated balanced pool (no free typing), e.g. Kill 50 Zulrah, Kill 25 Vorkath, 10 Barrows chests; Prestige-tier tasks are never in the pool. Spec §3 row 30, §5 `contract`, §8 Prestige rule, §12 Q2/Q3 (kill-count tasks, size cap).
+
+**Functional requirements:**
+- `ContractTask`: `id`, `title`, `requirement` (`{ kind: 'kill', activity, count }` from Dink `KILL_COUNT`, or `{ kind: 'drop', ...DropRequirement }`), `activity` (e.g. `zulrah`, `vorkath`, `barrows`), `balanceBand` (`light | medium | heavy`), `enabled`.
+- Pool lives in config: `rules.contract.pool` *(dev default: a curated list in `DEFAULT_RULES`, incl. the three brief examples)*, overridable per event.
+- Validation on load and on save: unique ids, count ≥ 1, activity known to the Dink/kill-count mapping (`sys-09`), drop items are exact OSRS names (OSRS Wiki, memory rule), no task whose activity/requirement is flagged prestige in the CA registry, at least 3 enabled tasks with 3 different activities.
+- Optional cap `rules.contract.maxCount` per band *(dev default none; sys-00 Q3 decides)*.
+- Draw: `drawContractOffer(pool, rules, rng)` → 3 distinct enabled tasks with 3 different activities, weighted by `rules.contract.bandWeights` *(dev default light 1 / medium 1 / heavy 1)*.
+
+**Technical notes:**
+- Types + draw in `shared/src/game/contracts.ts` (pure, seeded `rng` argument, no globals); schema + validation in `shared/src/game/rules.ts` (`sys-01`).
+- Kill requirements reuse the kill-count tracking of `sys-09`; drop requirements reuse `requirementScore` in `shared/src/game/engine.ts`.
+- Admin rules JSON editor (`sys-01`) rejects an invalid pool with the validation message.
+- Data only: no item handler, no UI here.
+
+**Dependencies:** Blocked by: `sys-01-rules-config`, `sys-09-kill-count-tasks`
+
+Acceptance criteria:
+- [ ] `ContractTask` type and dev-default pool exist; pool validates (test)
+- [ ] Validation rejects duplicates, unknown activity, prestige tasks, fewer than 3 activities (tests)
+- [ ] Draw returns 3 distinct tasks with distinct activities; same seed → same offer; band weights respected over many seeds (tests)
+- [ ] Disabled tasks never drawn (test)
+- [ ] Per-event override merges and validates via the rules loader (test)
+
+**Test scenarios:**
+- Given a pool where only 2 activities are enabled, then validation fails on save with a clear message.
+- Given two Zulrah tasks in the pool, then an offer never contains both.
+- Given band weights heavy 0, then no heavy task is ever drawn.
+- Given a pool entry referencing a prestige CA activity, then it is rejected.
+- Given an event with an older saved pool and a newer dev default, then the event's override wins.

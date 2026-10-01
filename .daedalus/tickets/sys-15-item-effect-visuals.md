@@ -1,0 +1,42 @@
+---
+title: Add board feedback for item effects
+status: todo
+created: 2026-10-01
+updated: 2026-10-01
+---
+
+**Goal:** Item effects are visible on the board: blocks, reflections, reveals, relocations and gate unlocks each get a short Pixi effect.
+
+**Description:** Owner brief 2026-10-01: items must feel real on the board, not only in text. `docs/DUNGEON-SYSTEMS.md` §10 points board visuals to the content kit and the owner's one-part-at-a-time rule (memory: agree a spec, then one effect at a time approved in a real room).
+
+**Functional requirements:**
+- Effects, built and approved one at a time in this order (owner may reorder):
+  1. Shield / Portal Anchor block: a flash on the protected team's token.
+  2. Mirror reflection: a bounce from the target token back toward the user (or just on both tokens when the user is out of sight).
+  3. Reveal pulse on rooms revealed by intel (Clairvoyance, Ink, Footprints, compasses).
+  4. Teleport / relocation (Random Teleport, Recall Stone, Smoke Bomb, Swap Stone): out-in using the existing portal sprite.
+  5. Gate unlock (Key, Lockpick success/failure, Skeleton Key) on the gate sprite.
+- Effects are triggered from new feed entries (`sys-11`) or view diffs, play once, and are skipped on first page load.
+- An effect for a hidden rival (`sys-07`) is only shown where the viewer can see it; no effect leaks a position.
+- Each effect is short (under ~1 s) and never blocks input.
+
+**Technical notes:**
+- `client/src/game/PixiBoard.tsx`: an effect layer + ticker (like `doorTicker` / `fogTicker`), driven by an `effects` prop of `{ kind, room | teamId, at }`.
+- Reuse sprites: portal (`art/PORTAL.md`, `portal-04-states`), gate sprites (`gate-kit-*`), hero/plate; any new frames go through `art/PROMPTS.md` and the owner first.
+- Preview scenes on `/preview?scene=effects&fx=<kind>` so the owner judges each effect in a real room (content kit reference).
+- Hostile outcomes come from `sys-05`; reveals from `sys-06` intel.
+
+**Dependencies:** Blocked by: `sys-05-hostile-resolution`, `sys-06-team-intel`
+
+Acceptance criteria:
+- [ ] Each effect has a preview scene and the owner's approval recorded in this ticket before the next one starts
+- [ ] Effects fire once per new feed entry / view change and not on reload (client test on the trigger function)
+- [ ] No effect is drawn in a room the viewer cannot see
+- [ ] Works zoomed (0.5× and 3×) and panned
+- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone) for every approved effect
+
+**Test scenarios:**
+- Given team A's Shield blocks a curse, then A sees the flash on its own token; B (the attacker) sees it only if A's token is visible to B.
+- Given a Swap Stone between A and B, then both tokens play out-in and end in each other's rooms.
+- Given Clairvoyance reveals a room far in fog, then only that room pulses and nearby fog is unchanged.
+- Given three effects arrive in one refresh, then they play in feed order without overlapping on the same token.
