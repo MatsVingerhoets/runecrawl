@@ -267,9 +267,9 @@ No tickets for Oracle Chamber, Forgotten Library, Fountain of Fortune, Gambler's
    Clairvoyance becomes one room (#26)?
 6. **Protection order** when a team holds both Mirror Charm and Shield: dev default Mirror first.
 7. **CA one-time unlocks:** OK that `ca-unlock` CAs only work for members who do not have them yet (else manual)?
-9. **Blood Altar common offering** "reveal local connections" overlaps Cartographer's Ink: keep, or pick another effect?
 8. **Locked rooms:** Sealed Vault + mimic chests cover "treasure" and "mimic" from `locked-rooms-01-rules`; keep its
    shortcut + lookout kinds there?
+9. **Blood Altar common offering** "reveal local connections" overlaps Cartographer's Ink: keep, or pick another effect?
 
 ## 13. Ticket map
 
