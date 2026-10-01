@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- item-modal-00: proposed UI-neutral palette rows (art/ITEM-MODAL.md §3b). Colour test only, not the frame art. -->
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UI neutral palette — proposal</title>
+<style>
+  @font-face { font-family: 'Jersey 10'; src: url('/fonts/Jersey10-Regular.ttf'); }
+  body { margin: 0; background: #1e150a; color: #e8d9b0; font: 20px 'Jersey 10', sans-serif; }
+  .wrap { display: flex; flex-wrap: nowrap; gap: 24px; padding: 20px; }
+  .rows { flex: 0 0 700px; }
+  .row { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+  .row b { width: 120px; font-weight: normal; }
+  .sw { width: 60px; text-align: center; font-size: 15px; }
+  .sw i { display: block; height: 36px; border: 2px solid #2c1f10; margin-bottom: 2px; }
+  .note { color: #a08c68; font-size: 16px; width: 150px; }
+  /* flat mock: colours only */
+  .stage { flex: 0 0 auto; position: relative; width: 500px; height: 680px; background: url("/art/boss-room-final.png") center/cover; image-rendering: pixelated; }
+  .dim { position: absolute; inset: 0; background: rgba(30, 21, 10, 0.72); }
+  .modal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 340px; padding: 6px; background: #977c5a;
+    box-shadow: 0 0 0 2px #2c1f10, inset 2px 2px 0 #cdb48c, inset -2px -2px 0 #6f5a40; }
+  .corner { position: absolute; width: 20px; height: 20px; background: #4b4642; box-shadow: 0 0 0 2px #2c1f10, inset 2px 2px 0 #6a625a, inset -2px -2px 0 #3a3430; }
+  .corner::after { content: ''; position: absolute; left: 7px; top: 7px; width: 6px; height: 6px; background: #b8923c; box-shadow: inset -2px -2px 0 #7a5c28; }
+  .tl { left: -8px; top: -8px } .tr { right: -8px; top: -8px } .bl { left: -8px; bottom: -8px } .br { right: -8px; bottom: -8px }
+  .gem { position: absolute; left: 50%; top: -12px; width: 14px; height: 18px; margin-left: -7px; background: #a02622;
+    box-shadow: 0 0 0 2px #2c1f10, inset 4px 2px 0 #c8402e, inset -2px -4px 0 #5a1a16; }
+  .gem::before { content: ''; position: absolute; left: 4px; top: 3px; width: 2px; height: 2px; background: #e88a6a; }
+  .paper { background: #e3c590; box-shadow: inset 2px 2px 0 #e8d9b0, inset -2px -2px 0 #c29d68; padding: 18px 18px 16px; text-align: center; color: #2c1f10; }
+  .plaque { background: #e3c590; padding: 4px 10px; font-size: 30px; line-height: 1; box-shadow: 0 0 0 2px #9a7830, 0 0 0 4px #2c1f10, inset 0 -2px 0 #d6b882; }
+  .rar { font-size: 17px; color: #6b5a30; margin-top: 8px; }
+  .art { height: 130px; margin: 10px auto 8px; width: 150px; display: grid; place-items: center; background: radial-gradient(circle, #ecd3a2 0 34%, transparent 35%); }
+  .art img { width: 120px; height: 120px; image-rendering: pixelated; }
+  .desc { background: #d6b882; box-shadow: 0 0 0 2px #b8955f; padding: 8px 10px; font-size: 20px; line-height: 1.05; }
+  .div { margin: 14px 20px 10px; height: 2px; background: #b8955f; position: relative; }
+  .div::after { content: ''; position: absolute; left: 50%; top: -3px; width: 8px; height: 8px; margin-left: -4px; background: #b8923c; transform: rotate(45deg); box-shadow: 0 0 0 1px #7a5c28; }
+  .ask { font-size: 22px; margin-bottom: 10px; }
+  .btn { display: block; height: 44px; line-height: 44px; margin: 8px 6px 0; font-size: 26px; color: #e8d9b0; }
+  .use { background: #7e2120; box-shadow: 0 0 0 2px #b8923c, 0 0 0 4px #2c1f10, inset 0 2px 0 #a2392e, inset 0 -3px 0 #5c1a18; }
+  .cancel { background: #604330; box-shadow: 0 0 0 2px #9a7830, 0 0 0 4px #2c1f10, inset 0 2px 0 #7d5a40, inset 0 -3px 0 #3f2c20; }
+  .off { background: #6f5a40; color: #a8875a; box-shadow: 0 0 0 2px #6b5a30, 0 0 0 4px #2c1f10; }
+  h1 { font-weight: normal; font-size: 28px; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="rows">
+    <h1>UI neutral palette — proposal (colour test, not the frame art)</h1>
+    <div id="rows"></div>
+  </div>
+  <div class="stage"><div class="dim"></div>
+    <div class="modal">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span><span class="gem"></span>
+      <div class="paper">
+        <div class="plaque">Bronze Key</div>
+        <div class="rar">Common</div>
+        <div class="art"><img src="/art/ui/ui_item_key_bronze_01.png" alt="" /></div>
+        <div class="desc">Opens a locked door next to you that takes a bronze key.</div>
+        <div class="div"></div>
+        <div class="ask">Use this item now?</div>
+        <span class="btn use">Use item</span>
+        <span class="btn cancel">Cancel</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const ROWS = [
+    ['outline', ['#2c1f10'], 'kit joint brown, all outlines + text ink'],
+    ['parchment', ['#a8875a', '#b8955f', '#c29d68', '#d6b882', '#e3c590', '#e8d9b0', '#ecd3a2'], 'cracks → panel → light; #e8d9b0 = board label parchment'],
+    ['stone frame', ['#6f5a40', '#977c5a', '#b89b75', '#cdb48c'], 'border blocks, bevel'],
+    ['iron', ['#3a3430', '#4b4642', '#6a625a', '#8a8178'], 'corner brackets; warm greys (R>G>B)'],
+    ['brass', ['#6b5a30', '#7a5c28', '#9a7830', '#b8923c', '#d0a048'], 'kit worn gold + one light tone'],
+    ['gem red', ['#5a1a16', '#a02622', '#c8402e', '#e88a6a'], 'top gem only'],
+    ['button red', ['#5c1a18', '#7e2120', '#a2392e'], 'Use item'],
+    ['button brown', ['#3f2c20', '#604330', '#7d5a40'], 'Cancel'],
+    ['backdrop', ['#1e150a'], 'kit darkest, 72 % over the board'],
+  ];
+  document.getElementById('rows').innerHTML = ROWS.map(([n, cs, note]) =>
+    `<div class="row"><b>${n}</b>${cs.map((c) => `<span class="sw"><i style="background:${c}"></i>${c}</span>`).join('')}<span class="note">${note}</span></div>`).join('');
+</script>
+</body>
+</html>

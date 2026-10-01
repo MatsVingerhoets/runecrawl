@@ -48,6 +48,32 @@ the effect. Cancel (button, Escape, tap on the dimmed backdrop) closes it and co
 - Palette: new **UI neutral** rows (parchment, stone, iron, brass, gem red, button red/brown) added to
   `art/CONTENT-KIT.md`; content-check rules apply except the warm-only rule where the iron greys need it (to agree).
 
+## 3b. UI neutral palette (PROPOSAL, item-modal-00)
+
+Sampled from the reference and snapped to the kit where a kit tone fits. Review page `/art/ui-palette.html`,
+capture `/art/ui-palette-proposal.png` (flat colour test with CSS boxes — not the frame art).
+
+| row | tones (dark → light) | use |
+|---|---|---|
+| outline | `#2c1f10` | every outline and the text ink (kit joint brown, never black) |
+| parchment | `#a8875a` `#b8955f` `#c29d68` `#d6b882` `#e3c590` `#e8d9b0` `#ecd3a2` | cracks, panel edge, description panel, page, highlight; `#e8d9b0` = the board label parchment (§9) |
+| stone frame | `#6f5a40` `#977c5a` `#b89b75` `#cdb48c` | border blocks and their bevel |
+| iron | `#3a3430` `#4b4642` `#6a625a` `#8a8178` | corner brackets, rivet plates — warm greys (R > G > B) |
+| brass | `#6b5a30` `#7a5c28` `#9a7830` `#b8923c` `#d0a048` | trims, rivets, divider gem — the kit's worn gold + one light tone |
+| gem red | `#5a1a16` `#a02622` `#c8402e` `#e88a6a` | the top gem only (2-px glint) |
+| button red | `#5c1a18` `#7e2120` `#a2392e` | Use item: shadow, fill, top light |
+| button brown | `#3f2c20` `#604330` `#7d5a40` | Cancel, same three roles |
+| backdrop | `#1e150a` at 72 % | dims the board |
+
+Disabled Use item: stone `#6f5a40` fill, parchment `#a8875a` text, brass `#6b5a30` trim (plus the reason line — never
+colour alone). Rarity: the small text line in brass `#6b5a30`; any tint is a later `item-12` decision.
+
+Rule exceptions vs `CONTENT-KIT.md` §3 (UI chrome, like the board labels — not board art):
+- the **luminance caps (150 / 120)** do not apply: parchment is light by design;
+- **saturation up to 0.80** for the gem and button reds (the kit cap 0.70 makes them read brown);
+- everything else holds: no black (outline `#2c1f10`), every neutral warm (R ≥ G ≥ B), the item sprite itself still
+  passes `content-check`.
+
 ## 4. Size and motion
 
 - About 35–50 % of the desktop viewport width, max width ~ 420 px, centered; narrow screens: up to ~92 % of the
@@ -77,4 +103,4 @@ always show the still icon.
 4. Idle loops: **modal only**; the hotbar never animates.
 5. Order: `sys-05-hostile-resolution` first, then the modal tickets.
 
-Still to agree in `item-modal-00`: the UI-neutral palette rows.
+Still to agree in `item-modal-00`: the UI-neutral palette rows (§3b, proposed).
