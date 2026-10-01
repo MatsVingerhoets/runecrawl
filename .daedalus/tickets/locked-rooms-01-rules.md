@@ -1,8 +1,8 @@
 ---
 title: Locked rooms 1: optional locked doors with treasure, shortcut, lookout or mimic behind them
-status: doing
+status: todo
 created: 2026-09-30
-updated: 2026-09-30
+updated: 2026-10-01
 ---
 
 Owner, 2026-09-30: locked doors + keys are optional, never needed to reach the boss teleport. Door count scales with the board size (≈ one per 10–12 rooms). First version, four kinds of room behind a door:
@@ -18,3 +18,5 @@ Acceptance criteria:
 - [ ] Generator places doors + keys per board size, deterministic per seed; the teleport stays reachable without keys (tests over many seeds)
 - [ ] Engine handles the four kinds; team state records what each team unlocked; tests green
 - [ ] Each kind visible on the board (content art through the content kit), verified in a real room
+
+Parked 2026-10-01 (owner: hotbar first). Questions put to the owner, unanswered (my pick in brackets): 1 key source — A race chests (today) / B every team finds its own key in the key rooms [B] / C keys from finishing certain tasks; 2 one key opens any door in its labyrinth vs coloured keys per door [any]; 3 treasure behind a door: race vs every team loots its own copy [each team]; 4 lookout reveals A rooms within 2 steps / B the teleport room + its neighbours [B] / C an arrow only; 5 mimic: may a team walk back out without beating it [yes], task = the labyrinth's hardest, loot 2 items. Proposed layout: treasure / lookout / mimic = dead ends whose only way in is the door; shortcut = the locked wall that saves the most steps toward the teleport; ≈ 1 door per 11 rooms → 4 per labyrinth, one of each kind.
