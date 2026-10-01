@@ -1,4 +1,5 @@
 import { requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
+import { itemLabel } from './Hotbar';
 import type { GameSnapshot } from './useGame';
 
 /** Placeholder rendering until the PixiJS board lands: what you know, where you are, where you can go. */
@@ -14,14 +15,12 @@ export interface TextBoardProps {
   onBossPrompt?: () => void;
 }
 
-const itemLabel = (item: string) => (item.startsWith('key:') ? `${item.slice(4)} key` : item);
 
 export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot, bossPrompt, onBossPrompt }: TextBoardProps) {
   if (!game.event) return <p className="status">No event is running, or you are not on a team yet.</p>;
   const view = game.view!;
   const here = view.rooms.find((r) => r.id === view.state.currentRoom)!;
   const name = (id: string) => view.rooms.find((r) => r.id === id)?.name ?? id;
-  const inventory = Object.entries(view.state.inventory).filter(([, n]) => n > 0);
   const hasKey = (key?: string) => !!key && (view.state.inventory[key] ?? 0) > 0;
   // same rule as the board's fog: a room is named only when visited or joined to the current room by a corridor —
   // a room out of view shows nothing, not even its name (owner, 2026-09-29)
@@ -54,7 +53,6 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
         </p>
       )}
       {lastLoot && <p className="loot">You found: {lastLoot.map(itemLabel).join(', ') || 'nothing'}</p>}
-      <p className="status">Inventory: {inventory.length ? inventory.map(([item, n]) => `${itemLabel(item)} ×${n}`).join(', ') : 'empty'}</p>
       {view.state.finished && <p>You cleared the dungeon!</p>}
       <p>
         Moves:{' '}

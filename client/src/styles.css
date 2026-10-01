@@ -171,3 +171,5 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 }
 .hotbar-count { position: absolute; right: 2px; bottom: 1px; }
 .hotbar-name { font-size: 8px; text-align: center; overflow: hidden; }
+.hotbar-note { text-align: center; margin: 0.4rem 0 0; color: #e8d9b0; }
+.hotbar-note button { padding: 0.2rem 0.6rem; margin: 0 0.2rem; }

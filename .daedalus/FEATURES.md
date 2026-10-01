@@ -39,7 +39,7 @@
 | 27 | Steal item | planned | Take one random item from a chosen team; consumed even if they hold nothing; counts as sabotage |
 | 28 | Standalone boss room via teleport | in progress | Boss room is its own bigger kit room beside the grid, blacked out until reached, only through a teleport in one of the farthest rooms (entering asks "go to the boss?", no way back); after the boss a big door asks to continue; optional locked doors hide treasure / shortcut / lookout / mimic; labyrinth sizes 7×7, 6×8, 10×5 (done); tickets `boss-teleport-00…05`, `board-layouts-01`, `locked-rooms-01-rules`, `boss-exit-door` |
 | 29 | Board animations | planned | Chest opening (item bursts out with particles, shown big), then token walk, gate raise, teleport, task done, boss defeated; tickets `anim-01…02` |
-| 30 | Inventory hotbar + item icons | planned | Minecraft-style fixed hotbar of item slots (icon + count), items used from it; one pixel-art icon per item through the content kit; tickets `item-icons-01`, `inventory-hotbar` |
+| 30 | Inventory hotbar + item icons | in progress | Minecraft-style fixed hotbar of item slots (icon + count), items used from it; one pixel-art icon per item through the content kit; tickets `item-icons-01`, `inventory-hotbar` |
 | 31 | Reusable animated portal | planned | Theme-neutral magical teleport sprite (idle loop first, states later), reused in every dungeon type and by the boss teleport; spec `art/PORTAL.md`, tickets `portal-00…04` |
 
 ## Later

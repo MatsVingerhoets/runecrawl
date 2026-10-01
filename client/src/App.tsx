@@ -74,7 +74,7 @@ export function App() {
       <main className="splash">
         <h1>{APP_NAME}</h1>
         <PixiBoard view={view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
-        {scene === 'hotbar' && <Hotbar inventory={{ 'key:bronze': 2 }} />} {/* inventory-hotbar step 1: one key stack + empty slots */}
+        {scene === 'hotbar' && <Hotbar view={{ ...view, state: { ...view.state, inventory: { 'key:bronze': 2 } } }} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} />} {/* inventory-hotbar: one key stack + empty slots */}
       </main>
     );
   }
@@ -138,6 +138,7 @@ export function App() {
       {game ? (
         <>
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onBoardMove} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
+          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} />} {/* under the board, never over it (owner) */}
           <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} />
           {boss.open && boss.prompt && (
             <BossPrompt
