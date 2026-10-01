@@ -169,6 +169,18 @@ describe.skipIf(!handle)('game API', () => {
     expect(greenView.json().view.state.moves).toContainEqual({ to: door.to, blocked: 'locked', door: door.key });
   });
 
+  it('refuses a move sent with an old rev as stale (409) and still accepts one without a rev (sys-16)', async () => {
+    await place(redTeamId, start, { visited: [start] });
+    const seen = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 })).json().view.state.rev as number;
+    const stale = await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: first, rev: seen + 7 } });
+    expect(stale.statusCode).toBe(409);
+    expect(stale.json()).toEqual({ error: 'stale' });
+    const fresh = await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: first, rev: seen } });
+    expect(fresh.statusCode).toBe(200);
+    expect(fresh.json().view.state.rev).toBe(seen + 1);
+    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.p1, payload: { to: start } })).statusCode).not.toBe(409);
+  });
+
   it('uses items through /api/game/use-item: 400 for an item you do not hold, a key opens its door and nudges with the team (sys-04)', async () => {
     await place(redTeamId, door.from, { inventory: { [door.key]: 1 } });
     const none = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'smoke-bomb' } });

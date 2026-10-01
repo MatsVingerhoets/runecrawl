@@ -9,7 +9,7 @@ const view = (edges: TeamView['edges']): TeamView => ({
   board: { id: 'b', name: 'b', labyrinths: [] },
   rooms: [room('C', 1, 1), room('N', 1, 0), room('E', 2, 1), room('W', 0, 1), room('S', 1, 2)],
   edges,
-  state: { currentRoom: 'C', currentRoomDone: true, progress: {}, inventory: {}, finished: false, moves: [] },
+  state: { currentRoom: 'C', currentRoomDone: true, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 });
 const doors: TeamView['edges'] = [
   { from: 'N', to: 'C', door: { key: 'key:bronze', open: false } },
@@ -32,7 +32,17 @@ describe('hotbarAction', () => {
   it('says why when no door fits, and that other items do nothing yet', () => {
     expect(hotbarAction(view(doors), 'key:steel')).toEqual({ kind: 'message', text: "None of the doors here take this key." });
     expect(hotbarAction(view(doors.slice(1)), 'key:bronze').kind).toBe('message'); // the only bronze door left is already open
-    expect(hotbarAction(view(doors), 'shield')).toEqual({ kind: 'message', text: "I don't know how to use this yet." });
+    expect(hotbarAction(view(doors), 'footprints')).toEqual({ kind: 'message', text: "I don't know how to use this yet." }); // needs a room picker
+    expect(hotbarAction(view(doors), 'foo')).toEqual({ kind: 'message', text: "I don't know how to use this yet." });
+  });
+
+  it('says held items work on their own, and asks before rare / legendary / hostile items only (sys-16)', () => {
+    expect(hotbarAction(view(doors), 'shield')).toEqual({ kind: 'message', text: 'This works on its own while I carry it.' });
+    expect(hotbarAction(view(doors), 'smoke-bomb')).toEqual({ kind: 'use-item', item: 'smoke-bomb', confirm: false }); // common
+    expect(hotbarAction(view(doors), 'greedy-hands')).toEqual({ kind: 'use-item', item: 'greedy-hands', confirm: false }); // uncommon
+    expect(hotbarAction(view(doors), 'cloak')).toEqual({ kind: 'use-item', item: 'cloak', confirm: true }); // rare
+    expect(hotbarAction(view(doors), 'boss-locator')).toEqual({ kind: 'use-item', item: 'boss-locator', confirm: true }); // legendary
+    expect(hotbarAction(view(doors), 'cloak', { confirmRarities: ['legendary'] })).toEqual({ kind: 'use-item', item: 'cloak', confirm: false }); // per-event rule
   });
 });
 

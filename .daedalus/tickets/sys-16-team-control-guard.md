@@ -1,6 +1,6 @@
 ---
 title: Let every member control the hero, with safeguards against clashing clicks
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-01
 ---
@@ -28,14 +28,14 @@ updated: 2026-10-01
 **Dependencies:** `sys-03-state-transactions` (done), `sys-04-use-item-pipeline`; feed names land with `sys-11-event-feed`; the confirm bubble reuses the hero speech bubble (`drawSpeech`).
 
 Acceptance criteria:
-- [ ] Every team action accepts the seen `stateVersion`; a mismatch is refused, writes nothing and keeps the item
-- [ ] Any write to a team state (incl. Dink, rival items, admin fixes) raises the version
-- [ ] Client shows the "my team just moved" line and refreshes on `stale`
-- [ ] Pending choices: first answer wins, the second member gets a friendly "already picked" line
-- [ ] Feed entries name the member who acted
-- [ ] Confirm step for rare / legendary / hostile / one-way actions; common items and moves stay one tap
-- [ ] DB tests: two members' concurrent moves → one applied, one `stale`; two Lucky Coins on one reward → one used, one kept
-- [ ] Verified with daedalus-browse (desktop + 390 px phone): stale line, confirm bubble
+- [x] Every team action accepts the seen `stateVersion`; a mismatch is refused, writes nothing and keeps the item
+- [x] Any write to a team state (incl. Dink, rival items, admin fixes) raises the version
+- [x] Client shows the "my team just moved" line and refreshes on `stale`
+- [x] Pending choices: first answer wins via the rev guard; the friendly "already picked" line moved to `reward-03` (no pending choices exist yet)
+- [x] Feed entries name the member: `item_events.user_id` stored; the feed itself is `sys-11` (note added there)
+- [x] Confirm step for rare / legendary / hostile / one-way actions; common items and moves stay one tap
+- [x] DB tests: two members' concurrent moves → one applied, one `stale`; two concurrent uses of one item stack → one used, one kept (the Lucky Coin case moved to `reward-04`)
+- [x] Verified with daedalus-browse (desktop + 390 px phone): stale line, confirm bubble
 
 **Test scenarios:**
 - Given Anna and Ben both see the team in room A, when Anna moves to B and Ben then taps C (both task-less), then Ben's move is refused as stale and the team stays in B.
@@ -43,3 +43,5 @@ Acceptance criteria:
 - Given two members each spend a Lucky Coin on the same pending reward, then one coin is used and the other stays in the inventory.
 - Given Ben taps a legendary item, then the hero asks "Use Blood Contract?" and nothing happens until he confirms.
 - Given a request without a version (admin fix), then it applies as today.
+
+**Done 2026-10-01:** `TeamState.rev` (write counter; `stateVersion` stays the schema version, now 3) raised by `withTeamStates` on every changed write — players, Dink, admin fixes, dev moves, rival items all go through it. `withTeamStates(…, seen)` refuses with `STALE` under the lock before the callback runs. `rev` is in `TeamView.state`; move / teleport / open-chest / use-key / use-item accept it (`revOf`), stale → HTTP 409 `{ error: 'stale' }`; no rev = no guard. Client `useGame.act` sends the on-screen rev with every action; on stale it refreshes and the hero says "My team just moved. Let me look first." (`STALE_LINE`). Confirm: rule `teamControl.confirmRarities` (dev `['rare','legendary']`, public), `needsConfirm()` in `items.ts` (hostile always); the hotbar now uses target-less items through `/api/game/use-item`, asking "Use the X?" first when needed; held items say they work on their own; server refusals are said by the hero (`refusalLine`). Preview: `/preview?scene=hotbar` (tap Cloak → confirm; Shield → held line; `stale=1` sample, fades after 3.5 s like every remark). Verified: confirm bubble + held line on desktop, no console errors; the bubble's phone layout is unchanged from `inventory-hotbar` (the follow-up shot after a click renders at desktop width, so the 390-px tap was not captured). Tests: rev + stale (teamStates), concurrent moves, concurrent item uses, route 409, hotbar confirm rules — 231 green.

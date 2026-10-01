@@ -4,6 +4,7 @@ import { DEFAULT_RULES, initialState, type TeamState } from '@runecrawl/shared';
 import { initDb, schema, type DbHandle } from '../db/index.js';
 import { placeholderBoard } from './boards/placeholder.js';
 import { lockedDoor } from './boards/probe.js';
+import { STALE } from './service.js';
 import { ITEM_HANDLERS, type ItemHandlers } from './items/index.js';
 import type { GameContext } from './service.js';
 import { parseTarget, useItem, useKeyForTeam } from './useItem.js';
@@ -138,5 +139,16 @@ describe.skipIf(!handle)('useItem', () => {
     await put(red.team.id, { inventory: { [wrong]: 1 } });
     expect(await useItem(handle!.db, red, { userId: null, item: wrong, target: { to: door.to } })).toEqual({ ok: false, reason: `that door takes ${door.key}` });
     expect((await state(red.team.id)).inventory[wrong]).toBe(1);
+  });
+
+  it('two members spend the same item on the same board at once: one use lands, the other is stale and keeps its unit (sys-16)', async () => {
+    await put(red.team.id, { inventory: { 'smoke-bomb': 2 } });
+    const rev = (await state(red.team.id)).rev;
+    const tap = () => useItem(handle!.db, red, { userId: null, item: 'smoke-bomb', rev }, handlers);
+    const [a, b] = await Promise.all([tap(), tap()]);
+    expect([a.ok, b.ok].sort()).toEqual([false, true]);
+    expect([a, b].find((x) => !x.ok)).toEqual({ ok: false, reason: STALE });
+    expect((await state(red.team.id)).inventory['smoke-bomb']).toBe(1);
+    expect(await logged()).toHaveLength(1);
   });
 });

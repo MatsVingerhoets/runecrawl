@@ -112,6 +112,9 @@ export interface TeamState {
   // --- dungeon systems (`docs/DUNGEON-SYSTEMS.md` §5, sys-03). Minimal shapes: each feature ticket fills in its own.
   /** Shape version of this saved state; `normalizeState` upgrades older ones (see STATE_VERSION). */
   stateVersion: number;
+  /** Write counter: raised by every saved change (sys-16). A team action carries the `rev` its player saw and is
+   *  refused as stale when the team changed since — a teammate's move, a drop, a rival's item, an admin fix. */
+  rev: number;
   /** The room the team was in before the current one, whatever the way in (Smoke Bomb). Null at the start. */
   previousRoom: RoomId | null;
   /** Rooms passed with a Cloak: passable for this team, NOT completed, no reward (item-02). */

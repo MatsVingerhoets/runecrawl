@@ -1,8 +1,17 @@
 import type { FastifyInstance } from 'fastify';
 import { publicRules } from '@runecrawl/shared';
 import type { Db } from '../db/index.js';
-import { contextForUser, moveTeam, openChestForTeam, teamTokens, teleportTeam, viewForTeam } from './service.js';
+import { contextForUser, moveTeam, openChestForTeam, STALE, teamTokens, teleportTeam, viewForTeam } from './service.js';
 import { useItem, useKeyForTeam } from './useItem.js';
+
+/** The team state revision the client saw (sys-16), or undefined when it sent none (then there is no stale guard). */
+const revOf = (body: unknown): number | undefined => {
+  const rev = (body as { rev?: unknown } | undefined)?.rev;
+  return typeof rev === 'number' && Number.isInteger(rev) && rev >= 0 ? rev : undefined;
+};
+
+/** 409 for a stale click (the client refreshes and the hero says so), 400 for every other refusal. */
+const refusal = (reason: string) => ({ code: reason === STALE ? 409 : 400, body: { error: reason } });
 
 /** Player-facing game API. Every handler goes through the fogged view: raw state never leaves here. */
 export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promise<void> {
@@ -24,52 +33,67 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
     };
   });
 
-  app.post<{ Body: { to?: string } }>('/api/game/move', { preHandler: app.requireUser }, async (req, reply) => {
+  app.post<{ Body: { to?: string; rev?: number } }>('/api/game/move', { preHandler: app.requireUser }, async (req, reply) => {
     const ctx = await contextForUser(db, req.auth!.userId);
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
     const to = typeof req.body?.to === 'string' ? req.body.to : '';
-    const outcome = await moveTeam(db, ctx, to);
-    if (!outcome.ok) return reply.code(400).send({ error: outcome.reason });
+    const outcome = await moveTeam(db, ctx, to, revOf(req.body));
+    if (!outcome.ok) {
+      const r = refusal(outcome.reason);
+      return reply.code(r.code).send(r.body);
+    }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
     return { view: outcome.view, teams: await teamTokens(db, ctx.event.id) };
   });
 
   /** Team actions always act on the caller's own team: there is no team parameter to forge. */
-  app.post('/api/game/open-chest', { preHandler: app.requireUser }, async (req, reply) => {
+  app.post<{ Body: { rev?: number } }>('/api/game/open-chest', { preHandler: app.requireUser }, async (req, reply) => {
     const ctx = await contextForUser(db, req.auth!.userId);
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
-    const outcome = await openChestForTeam(db, ctx);
-    if (!outcome.ok) return reply.code(400).send({ error: outcome.reason });
+    const outcome = await openChestForTeam(db, ctx, revOf(req.body));
+    if (!outcome.ok) {
+      const r = refusal(outcome.reason);
+      return reply.code(r.code).send(r.body);
+    }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
     return { view: outcome.view, items: outcome.items, teams: await teamTokens(db, ctx.event.id) };
   });
 
-  app.post<{ Body: { to?: string } }>('/api/game/use-key', { preHandler: app.requireUser }, async (req, reply) => {
+  app.post<{ Body: { to?: string; rev?: number } }>('/api/game/use-key', { preHandler: app.requireUser }, async (req, reply) => {
     const ctx = await contextForUser(db, req.auth!.userId);
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
     const to = typeof req.body?.to === 'string' ? req.body.to : '';
-    const outcome = await useKeyForTeam(db, ctx, to, req.auth!.userId);
-    if (!outcome.ok) return reply.code(400).send({ error: outcome.reason });
+    const outcome = await useKeyForTeam(db, ctx, to, req.auth!.userId, revOf(req.body));
+    if (!outcome.ok) {
+      const r = refusal(outcome.reason);
+      return reply.code(r.code).send(r.body);
+    }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id, teams: outcome.teams });
     return { view: outcome.view, teams: await teamTokens(db, ctx.event.id) };
   });
 
   /** Any item (sys-04): `{ item, target }`, target shape per the item registry. Always the caller's own team's item. */
-  app.post<{ Body: { item?: unknown; target?: unknown } }>('/api/game/use-item', { preHandler: app.requireUser }, async (req, reply) => {
+  app.post<{ Body: { item?: unknown; target?: unknown; rev?: number } }>('/api/game/use-item', { preHandler: app.requireUser }, async (req, reply) => {
     const ctx = await contextForUser(db, req.auth!.userId);
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
-    const outcome = await useItem(db, ctx, { userId: req.auth!.userId, item: req.body?.item, target: req.body?.target });
-    if (!outcome.ok) return reply.code(400).send({ error: outcome.reason });
+    const outcome = await useItem(db, ctx, { userId: req.auth!.userId, item: req.body?.item, target: req.body?.target, rev: revOf(req.body) });
+    if (!outcome.ok) {
+      const r = refusal(outcome.reason);
+      return reply.code(r.code).send(r.body);
+    }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id, teams: outcome.teams });
     return { view: outcome.view, outcome: outcome.outcome, detail: outcome.detail, teams: await teamTokens(db, ctx.event.id) };
   });
 
   /** Boss teleport (boss-teleport-01): only from a teleport room; one-way, the team is committed to the boss. */
-  app.post('/api/game/teleport', { preHandler: app.requireUser }, async (req, reply) => {
+  app.post<{ Body: { rev?: number } }>('/api/game/teleport', { preHandler: app.requireUser }, async (req, reply) => {
     const ctx = await contextForUser(db, req.auth!.userId);
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
-    const outcome = await teleportTeam(db, ctx);
-    if (!outcome.ok) return reply.code(400).send({ error: outcome.reason });
+    const outcome = await teleportTeam(db, ctx, revOf(req.body));
+    if (!outcome.ok) {
+      const r = refusal(outcome.reason);
+      return reply.code(r.code).send(r.body);
+    }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
     return { view: outcome.view, teams: await teamTokens(db, ctx.event.id) };
   });

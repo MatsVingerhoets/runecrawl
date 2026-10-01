@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
-import { buildTeamView, itemDef, lockedDoorTo, seededRng, type ItemDef, type ItemTarget, type TeamState, type TeamView } from '@runecrawl/shared';
+import { itemDef, lockedDoorTo, seededRng, type ItemDef, type ItemTarget, type TeamState, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { handlerFor, ITEM_HANDLERS, type ItemHandlers, type ItemOutcome, type ItemTargetInput, type ItemUse } from './items/index.js';
-import { emptiedChests, loadState, withTeamStates, type GameContext, type TeamStatesTx } from './service.js';
+import { loadState, seenRev, viewForTeam, withTeamStates, type GameContext, type TeamStatesTx } from './service.js';
 
 export type UseItemOutcome =
   | { ok: true; view: TeamView; outcome: ItemOutcome; detail: Record<string, unknown>; /** Teams whose state changed (they get the nudge). */ teams: string[] }
@@ -58,7 +58,7 @@ function consume(state: TeamState, item: string): TeamState {
 export async function useItem(
   db: Db,
   ctx: GameContext,
-  input: { userId: string | null; item: unknown; target?: unknown },
+  input: { userId: string | null; item: unknown; target?: unknown; /** The rev the player saw (sys-16). */ rev?: number },
   handlers: ItemHandlers = ITEM_HANDLERS,
 ): Promise<UseItemOutcome> {
   const item = str(input.item) ? input.item : '';
@@ -123,10 +123,10 @@ export async function useItem(
       detail,
       createdAt: now,
     });
-    return { ok: true, value: { state: states.get(me), outcome: result.outcome, detail, teams: [...touched].sort() } };
-  });
+    return { ok: true, value: { outcome: result.outcome, detail, teams: [...touched].sort() } };
+  }, seenRev(ctx, input.rev));
   if (!r.ok) return r;
-  const view = buildTeamView(ctx.board, r.value.state, await emptiedChests(db, ctx.event.id));
+  const view = await viewForTeam(db, ctx);
   return { ok: true, view, outcome: r.value.outcome, detail: r.value.detail, teams: r.value.teams };
 }
 
@@ -134,8 +134,8 @@ export async function useItem(
  * `POST /api/game/use-key` (kept for the hotbar and the text board): the door names the key, the use goes through the
  * pipeline above. The key read here is re-checked under the lock, so a team that moved meanwhile cannot open the wrong door.
  */
-export async function useKeyForTeam(db: Db, ctx: GameContext, to: string, userId: string | null): Promise<UseItemOutcome> {
+export async function useKeyForTeam(db: Db, ctx: GameContext, to: string, userId: string | null, rev?: number): Promise<UseItemOutcome> {
   const door = lockedDoorTo(ctx.board, await loadState(db, ctx), to);
   if (!door.ok) return door;
-  return useItem(db, ctx, { userId, item: door.key, target: { to } });
+  return useItem(db, ctx, { userId, item: door.key, target: { to }, rev });
 }

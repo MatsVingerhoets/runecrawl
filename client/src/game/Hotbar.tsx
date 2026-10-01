@@ -1,5 +1,5 @@
-import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
-import { hotbarAction, hotbarItems, speechStamp, type Speech } from './hotbarUse';
+import { itemDef, itemName, type EventRules, type TeamView } from '@runecrawl/shared';
+import { hotbarAction, hotbarItems, nextSpeechId, speechStamp, type Speech } from './hotbarUse';
 
 /**
  * The team inventory as a Minecraft-style hotbar under the board (ticket inventory-hotbar; owner, 2026-10-01: under the
@@ -18,9 +18,6 @@ const HOTBAR_SMALL = '(max-width: 459px)';
 /** Item type → icon file under /art/ui (authored by scripts/hotbar-kit.mjs). */
 const ICONS: Record<string, string> = { 'key:bronze': 'ui_item_key_bronze_01' };
 
-/** Each remark gets a fresh id, so saying the same thing twice shows the bubble again. */
-let remarks = 0;
-const nextRemark = () => ++remarks;
 
 /** The registry name (unknown ids show raw); keys read naturally in a sentence ("the bronze key"). */
 export const itemLabel = (item: string) => (item.startsWith('key:') ? `${item.slice(4)} key` : itemName(item));
@@ -30,22 +27,31 @@ const itemTitle = (item: string, n: number) => [`${itemName(item)}${n > 1 ? ` ×
 interface HotbarProps {
   view: TeamView;
   onUseKey: (to: string) => void;
+  /** Uses an item without a target (sys-04); the hotbar has asked first when the item needs it (sys-16). */
+  onUseItem: (item: string) => void;
+  /** Which rarities ask "are you sure?" (the event's public rules). */
+  teamControl?: EventRules['teamControl'];
   /** The hero speaks (null = falls silent). */
   onSpeak: (speech: Speech | null) => void;
 }
 
-export function Hotbar({ view, onUseKey, onSpeak }: HotbarProps) {
+export function Hotbar({ view, onUseKey, onUseItem, teamControl, onSpeak }: HotbarProps) {
   const held = hotbarItems(view.state.inventory).slice(0, HOTBAR_SLOTS);
 
   const use = (item: string) => {
-    const action = hotbarAction(view, item);
-    const said = { id: nextRemark(), stamp: speechStamp(view) };
+    const action = hotbarAction(view, item, teamControl);
+    const said = { id: nextSpeechId(), stamp: speechStamp(view) };
     if (action.kind === 'use-key') {
       onSpeak(null);
       onUseKey(action.to);
     } else if (action.kind === 'choose-door') {
       const options = action.doors.map((d) => ({ label: d.label, pick: () => { onSpeak(null); onUseKey(d.to); } }));
       onSpeak({ ...said, text: `Which door should I open with the ${itemLabel(item)}?`, options: [...options, { label: 'never mind', pick: () => onSpeak(null) }] });
+    } else if (action.kind === 'use-item') {
+      const go = () => { onSpeak(null); onUseItem(item); };
+      if (!action.confirm) go();
+      // big spends ask first: every member controls the hero (owner, 2026-10-01)
+      else onSpeak({ ...said, text: `Use the ${itemName(item)}?`, options: [{ label: 'yes, use it', pick: go }, { label: 'no', pick: () => onSpeak(null) }] });
     } else onSpeak({ ...said, text: action.text });
   };
 

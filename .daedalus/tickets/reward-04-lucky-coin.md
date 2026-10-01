@@ -23,6 +23,8 @@ updated: 2026-10-01
 - RNG seed includes the reroll index so rerolls differ but stay deterministic in tests.
 - Greedy offers (3 options) reroll all 3 (`reward-05`).
 
+**Team control (sys-16):** the Reroll button sends the seen `rev`; two members rerolling the same offer at once → one coin spent, the other kept (`stale`). DB test required (moved here from sys-16, the coin flow did not exist yet).
+
 **Dependencies:** Blocked by: `reward-02-pending-rewards`
 
 Acceptance criteria:

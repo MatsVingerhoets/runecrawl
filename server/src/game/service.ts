@@ -42,6 +42,15 @@ export type Queryable = Db | Tx;
 
 export type TxOutcome<T> = { ok: true; value: T } | { ok: false; reason: string };
 
+/** The reason of an action refused because the team changed since its player looked (sys-16). */
+export const STALE = 'stale';
+
+/** The team state revision a player's action was based on (sys-16); absent = no guard (Dink, admin, dev tools). */
+export interface Seen {
+  teamId: string;
+  rev: number;
+}
+
 export interface TeamStatesTx {
   tx: Tx;
   /** The locked, normalized state of one of the requested teams (throws for any other team). */
@@ -66,12 +75,16 @@ class Rejected extends Error {
  * `fn` returns `{ ok: false, reason }` to reject: the transaction rolls back and NOTHING is written — also not the
  * event-table rows it inserted through `tx` (chest claims, logs). New event tables (item_events, reward_log, …) are
  * written through `tx` inside `fn` the same way, so they commit or roll back together with the states.
+ *
+ * Every written state gets `rev` + 1 (sys-16). `seen` = the rev of the acting team its player was looking at: if the
+ * team changed since, the call is refused with STALE before `fn` runs (checked under the lock, so it is atomic).
  */
 export async function withTeamStates<T>(
   db: Db,
   board: Board,
   teamIds: readonly string[],
   fn: (s: TeamStatesTx) => Promise<TxOutcome<T>> | TxOutcome<T>,
+  seen?: Seen,
 ): Promise<TxOutcome<T>> {
   const ids = [...new Set(teamIds)].sort();
   try {
@@ -87,6 +100,10 @@ export async function withTeamStates<T>(
       const known = (teamId: string) => {
         if (!before.has(teamId)) throw new Error(`team ${teamId} was not locked by this transaction`);
       };
+      if (seen) {
+        known(seen.teamId);
+        if (before.get(seen.teamId)!.rev !== seen.rev) throw new Rejected(STALE);
+      }
       const outcome = await fn({
         tx,
         get: (teamId) => {
@@ -100,8 +117,9 @@ export async function withTeamStates<T>(
       });
       if (!outcome.ok) throw new Rejected(outcome.reason);
       for (const [teamId, state] of after) {
-        if (JSON.stringify(state) === JSON.stringify(before.get(teamId))) continue;
-        await tx.update(schema.teamState).set({ state, updatedAt: new Date() }).where(eq(schema.teamState.teamId, teamId));
+        const old = before.get(teamId)!;
+        if (JSON.stringify(state) === JSON.stringify(old)) continue;
+        await tx.update(schema.teamState).set({ state: { ...state, rev: old.rev + 1 }, updatedAt: new Date() }).where(eq(schema.teamState.teamId, teamId));
       }
       return outcome;
     });
@@ -144,26 +162,36 @@ export async function viewForTeam(db: Db, ctx: GameContext, revealAll = false): 
 
 export type MoveOutcome = { ok: true; view: TeamView } | { ok: false; reason: string };
 
-export async function moveTeam(db: Db, ctx: GameContext, to: string): Promise<MoveOutcome> {
-  return engineAction(db, ctx, (state) => move(ctx.board, state, to));
+/** `rev` = the team state revision the player saw (sys-16); undefined skips the stale guard. */
+export async function moveTeam(db: Db, ctx: GameContext, to: string, rev?: number): Promise<MoveOutcome> {
+  return engineAction(db, ctx, (state) => move(ctx.board, state, to), rev);
 }
 
 /** One engine step on the caller's team inside `withTeamStates`, answered with the fogged view. */
-async function engineAction(db: Db, ctx: GameContext, step: (state: TeamState) => EngineResult): Promise<MoveOutcome> {
-  const r = await withTeamStates(db, ctx.board, [ctx.team.id], ({ get, set }) => {
-    const result = step(get(ctx.team.id));
-    if (!result.ok) return result;
-    set(ctx.team.id, result.state);
-    return { ok: true, value: result.state };
-  });
+async function engineAction(db: Db, ctx: GameContext, step: (state: TeamState) => EngineResult, rev?: number): Promise<MoveOutcome> {
+  const r = await withTeamStates(
+    db,
+    ctx.board,
+    [ctx.team.id],
+    ({ get, set }) => {
+      const result = step(get(ctx.team.id));
+      if (!result.ok) return result;
+      set(ctx.team.id, result.state);
+      return { ok: true, value: null };
+    },
+    seenRev(ctx, rev),
+  );
   if (!r.ok) return r;
-  return { ok: true, view: buildTeamView(ctx.board, r.value, await emptiedChests(db, ctx.event.id)) };
+  return { ok: true, view: await viewForTeam(db, ctx) };
 }
+
+/** The stale guard for the caller's own team, when the client sent the rev it saw. */
+export const seenRev = (ctx: GameContext, rev: number | undefined): Seen | undefined => (rev === undefined ? undefined : { teamId: ctx.team.id, rev });
 
 export type ChestOutcome = { ok: true; view: TeamView; items: string[] } | { ok: false; reason: string };
 
 /** Race rule: the unique (event, room) row decides who empties the chest; losers see "chest is empty". The claim and the inventory commit together. */
-export async function openChestForTeam(db: Db, ctx: GameContext): Promise<ChestOutcome> {
+export async function openChestForTeam(db: Db, ctx: GameContext, rev?: number): Promise<ChestOutcome> {
   const r = await withTeamStates(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
     const state = get(ctx.team.id);
     const room = ctx.board.rooms[state.currentRoom]!;
@@ -177,13 +205,13 @@ export async function openChestForTeam(db: Db, ctx: GameContext): Promise<ChestO
     const result = openChest(ctx.board, state, []);
     if (!result.ok) return result;
     set(ctx.team.id, result.state);
-    return { ok: true, value: { state: result.state, items: [...room.chest.contents] } };
-  });
+    return { ok: true, value: { items: [...room.chest.contents] } };
+  }, seenRev(ctx, rev));
   if (!r.ok) return r;
-  return { ok: true, view: buildTeamView(ctx.board, r.value.state, await emptiedChests(db, ctx.event.id)), items: r.value.items };
+  return { ok: true, view: await viewForTeam(db, ctx), items: r.value.items };
 }
 
 /** Take the current room's teleport to the boss room (the client asks the team first: there is no way back). */
-export async function teleportTeam(db: Db, ctx: GameContext): Promise<MoveOutcome> {
-  return engineAction(db, ctx, (state) => teleport(ctx.board, state));
+export async function teleportTeam(db: Db, ctx: GameContext, rev?: number): Promise<MoveOutcome> {
+  return engineAction(db, ctx, (state) => teleport(ctx.board, state), rev);
 }

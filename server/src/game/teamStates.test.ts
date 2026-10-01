@@ -4,7 +4,7 @@ import { DEFAULT_RULES, type TeamState } from '@runecrawl/shared';
 import { fixTeamState } from '../admin/service.js';
 import { initDb, schema, type DbHandle } from '../db/index.js';
 import { placeholderBoard } from './boards/placeholder.js';
-import { openChestForTeam, withTeamStates, type GameContext } from './service.js';
+import { moveTeam, openChestForTeam, STALE, withTeamStates, type GameContext } from './service.js';
 
 const handle: DbHandle | null = await initDb();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -115,4 +115,50 @@ describe.skipIf(!handle)('withTeamStates', () => {
     for (const item of chest.chest!.contents) inv[item] = (inv[item] ?? 0) + 1;
     expect((await row(team.id)).state.inventory).toEqual(inv);
   });
+
+  it('raises rev on every write that changes something, from players, admin fixes and anyone else (sys-16)', async () => {
+    const id = teams[1]!.id;
+    const rev0 = (await row(id)).state.rev ?? 0;
+    await withTeamStates(handle!.db, board, [id], ({ get, set }) => (set(id, { ...get(id), progress: { tar: 1 } }), { ok: true, value: null }));
+    expect((await row(id)).state.rev).toBe(rev0 + 1);
+    await withTeamStates(handle!.db, board, [id], ({ get, set }) => (set(id, get(id)), { ok: true, value: null })); // no change, no write
+    expect((await row(id)).state.rev).toBe(rev0 + 1);
+    await fixTeamState(handle!.db, id, { inventory: { shield: 2 } });
+    expect((await row(id)).state.rev).toBe(rev0 + 2);
+  });
+
+  it('refuses an action based on an old rev as stale, before it runs and without writing (sys-16)', async () => {
+    const id = teams[1]!.id;
+    const before = await row(id);
+    let ran = false;
+    const r = await withTeamStates(handle!.db, board, [id], () => ((ran = true), { ok: true, value: null }), { teamId: id, rev: before.state.rev - 1 });
+    expect(r).toEqual({ ok: false, reason: STALE });
+    expect(ran).toBe(false);
+    expect((await row(id)).updatedAt).toEqual(before.updatedAt);
+    expect((await withTeamStates(handle!.db, board, [id], () => ({ ok: true, value: 1 }), { teamId: id, rev: before.state.rev })).ok).toBe(true);
+  });
+
+  it('two members of one team tap two different rooms on the same board: one move lands, the other is stale (sys-16)', async () => {
+    const team = teams[2]!;
+    const start = initialStateRoom();
+    await withTeamStates(handle!.db, board, [team.id], ({ get, set }) => (set(team.id, { ...get(team.id), currentRoom: start.room, currentRoomDone: true, visited: [start.room] }), { ok: true, value: null }));
+    const rev = (await row(team.id)).state.rev;
+    const ctx: GameContext = { event, board, team, rules: DEFAULT_RULES };
+    const [x, y] = await Promise.all([moveTeam(handle!.db, ctx, start.a, rev), moveTeam(handle!.db, ctx, start.b, rev)]);
+    expect([x.ok, y.ok].sort()).toEqual([false, true]);
+    expect([x, y].find((o) => !o.ok)).toEqual({ ok: false, reason: STALE });
+    const s = (await row(team.id)).state as TeamState;
+    expect([start.a, start.b]).toContain(s.currentRoom);
+    expect(s.visited).toHaveLength(2); // moved once
+  });
 });
+
+/** A room with two open, task-free-to-leave neighbours (the entrance of the first labyrinth has no task). */
+function initialStateRoom(): { room: string; a: string; b: string } {
+  const room = board.labyrinths[0]!.entry;
+  const next = board.edges
+    .filter((e) => !e.door && !e.teleport && !e.oneWay && (e.from === room || e.to === room))
+    .map((e) => (e.from === room ? e.to : e.from));
+  if (next.length < 2) throw new Error('entrance needs two open exits');
+  return { room, a: next[0]!, b: next[1]! };
+}

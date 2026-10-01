@@ -41,6 +41,7 @@ export const previewView: TeamView = {
     inventory: { 'key:bronze': 1 },
     finished: false,
     moves: [{ to: 'sewers-0-1' }, { to: 'sewers-1-2' }, { to: 'sewers-2-1' }],
+    rev: 0,
   },
 };
 
@@ -74,7 +75,7 @@ export const contentSceneView: TeamView = {
     { from: 'scene-key-2', to: 'scene-weathered-2', door: { key: 'key:bronze', open: true } }, // unlocked: raised gates (gate-kit-02)
     { from: 'scene-weathered-2', to: 'scene-boss' },
   ],
-  state: { currentRoom: 'scene-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] }, // current room = the alcove, so no frame or token covers the six rooms
+  state: { currentRoom: 'scene-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 }, // current room = the alcove, so no frame or token covers the six rooms
 };
 export const contentSceneTeams: TeamToken[] = [];
 
@@ -111,7 +112,7 @@ export function fogSceneView(scene: string): TeamView {
     board: { id: 'fog-scene', name: 'Fog of war scenes', labyrinths: [lab] },
     rooms: [...sc.rooms, { id: 'fog-boss', labyrinth: 'fog', kind: 'boss', name: 'Tombs of Amascut', x: 7, y: 3, visited: false, task: { title: 'Tombs of Amascut: any unique', options: [[{ items: ["Osmumten's fang"], count: 1 }]] } }],
     edges: sc.edges,
-    state: { currentRoom: sc.current, currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] },
+    state: { currentRoom: sc.current, currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
   };
 }
 
@@ -158,7 +159,7 @@ export const portalSceneView: TeamView = {
   board: { id: 'portal-scene', name: 'Portal scene', labyrinths: [portalLab('pa', 'Portal — ToA', 'toa'), portalLab('pb', 'Portal — CoX stand-in', 'cox'), portalLab('pc', 'Portal — ToB stand-in', 'tob')] },
   rooms: ['pa', 'pb', 'pc'].flatMap(portalRooms),
   edges: ['pa', 'pb', 'pc'].flatMap((l) => [{ from: `${l}-a-5`, to: `${l}-portal-1` }, { from: `${l}-portal-1`, to: `${l}-b-5` }]),
-  state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] },
+  state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 };
 export const portalSceneTeams: TeamToken[] = ['pa', 'pb', 'pc'].map((l, i) => ({ teamId: `t${i}`, name: 'Team Mats', color: '#e63946', room: `${l}-a-5`, finished: false, roomsVisited: 3 }));
 
@@ -175,5 +176,5 @@ export const bossDoorSceneView = (right: 'sealed' | 'open' = 'open'): TeamView =
   board: { id: 'door-scene', name: 'Door scene', labyrinths: [doorLab('da', 'Sealed'), doorLab('db', right === 'open' ? 'Opens' : 'Opens…')] },
   rooms: [...doorRooms('da', 'sealed'), ...doorRooms('db', right)],
   edges: [],
-  state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [] },
+  state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 });

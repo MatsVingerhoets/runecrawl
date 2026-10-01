@@ -52,6 +52,8 @@ export interface TeamView {
     inventory: Record<string, number>;
     finished: boolean;
     moves: MoveOption[];
+    /** The team state's write counter; sent back with every action so a stale click is refused (sys-16). */
+    rev: number;
   };
 }
 
@@ -99,6 +101,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       inventory: state.inventory,
       finished: state.finished,
       moves: availableMoves(board, state),
+      rev: state.rev,
     },
   };
 }

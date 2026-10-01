@@ -24,6 +24,8 @@ updated: 2026-10-01
 - Client: new `client/src/game/Feed.tsx` + toast; `useGame.ts` compares feed ids to fire toasts only for unseen entries (last seen id in memory; first load does not toast).
 - Text strings per item from the registry (`sys-02`) so items do not need custom feed code.
 
+**Team control (sys-16, owner 2026-10-01):** entries name the member who acted ("Ben used Swap Stone on Red", "Anna moved to Hill giants"): `item_events.user_id` is already stored; moves need an actor too (add a small `team_actions` log or a `by` on the feed source).
+
 **Dependencies:** Blocked by: `sys-04-use-item-pipeline`
 
 Acceptance criteria:

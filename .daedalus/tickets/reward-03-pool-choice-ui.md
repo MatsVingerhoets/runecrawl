@@ -24,6 +24,8 @@ updated: 2026-10-01
 - Expose an `onItemGained(items)` callback that `anim-01-chest-open` and `inventory-hotbar` consume; no animation logic in the panel.
 - Parchment palette and the Jersey 10 dialogue font (`SPEECH_FONTS` in `client/src/game/art.ts`); owner approves the look one part at a time.
 
+**Team control (sys-16, owner 2026-10-01):** the pool pick sends the `rev` the player saw (`act` does this already); first answer wins. The second member's pick comes back `stale` — show a friendly "Anna already picked Buff" line (read the winning pick from the refreshed `pendingRewards`) instead of the generic stale line. Test: two members pick different pools at once → one applied, the other gets the friendly line.
+
 **Dependencies:** Blocked by: `reward-02-pending-rewards`, `sys-14-inventory-bag`
 
 Acceptance criteria:

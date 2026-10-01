@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareItems, isItem, ITEM_DEFS, ITEMS, itemDef, itemName, itemsByRarity, itemsInPool, KEY_METALS, nextRarity, rarityRank } from './items.js';
+import { needsConfirm, compareItems, isItem, ITEM_DEFS, ITEMS, itemDef, itemName, itemsByRarity, itemsInPool, KEY_METALS, nextRarity, rarityRank } from './items.js';
 import { DEFAULT_RULES, RARITIES } from './rules.js';
 
 const FINAL_IDS = [
@@ -69,5 +69,13 @@ describe('item registry (sys-02)', () => {
   it('orders items keys first by metal, then by rarity and name, unknown ids last', () => {
     const ids = ['zebra', 'swap-stone', 'cloak', 'key:steel', 'shield', 'blood-contract', 'key:bronze', 'apple', 'footprints'];
     expect([...ids].sort(compareItems)).toEqual(['key:bronze', 'key:steel', 'footprints', 'shield', 'blood-contract', 'cloak', 'swap-stone', 'apple', 'zebra']);
+  });
+
+  it('asks before hostile items and the configured rarities, never before common ones or keys (sys-16)', () => {
+    const tc = DEFAULT_RULES.teamControl;
+    expect(['cloak', 'swap-stone', 'curse-of-burden', 'thiefs-hand'].every((id) => needsConfirm(id, tc))).toBe(true);
+    expect(['shield', 'footprints', 'key:bronze', 'lucky-coin', 'foo'].some((id) => needsConfirm(id, tc))).toBe(false);
+    expect(needsConfirm('cloak', { confirmRarities: [] })).toBe(false);
+    expect(needsConfirm('thiefs-hand', { confirmRarities: [] })).toBe(true); // hostile always confirms
   });
 });

@@ -24,6 +24,8 @@ updated: 2026-10-01
 - Filters as pure functions next to `hotbarItems` with tests; rarity colours from one map shared with the bag (`sys-14`).
 - Blood Contract's "1 of 3 offered tasks" step is built in its own ticket on top of this picker.
 
+**Team control (sys-16):** after the pick, rare / legendary / hostile items ask "Use the X?" like the hotbar does (`needsConfirm(item, rules.teamControl)` in shared, `hotbarAction` → `confirm`); one-way choices (Cursed Shrine, Hall pick) always confirm.
+
 **Dependencies:** Blocked by: `sys-04-use-item-pipeline`
 
 Acceptance criteria:
