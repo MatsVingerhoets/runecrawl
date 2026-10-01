@@ -27,8 +27,24 @@ export const FONT = { label: 'rc-label', title: 'rc-title', plain: 'rc-plain', d
 /** the small font's native size (team name plates over the tokens) */
 export const SMALL_FONT_SIZE = 8;
 export const FONT_SIZE = 16;
-/** the speech bubble's font size: 3× pixels, drawn in screen space so zoom never shrinks it */
-export const SPEECH_FONT_SIZE = 24;
+/**
+ * Candidate faces for the hero's speech bubble (owner, 2026-10-01: Tiny5 is hard to read as running text — a plainer
+ * dialogue face at the old size). Each at its own pixel grid. Dev: `?speechFont=<key>` picks one for comparison.
+ */
+export const SPEECH_FONTS = {
+  pixelify: { family: 'Pixelify Sans', src: '/fonts/PixelifySans.ttf', size: 16 },
+  vt323: { family: 'VT323', src: '/fonts/VT323-Regular.ttf', size: 20 },
+  jersey: { family: 'Jersey 10', src: '/fonts/Jersey10-Regular.ttf', size: 20 },
+  tiny5: { family: 'Tiny5', src: undefined, size: 16 },
+} as const;
+export type SpeechFontKey = keyof typeof SPEECH_FONTS;
+export const DEFAULT_SPEECH_FONT: SpeechFontKey = 'jersey'; // picked from /art/speech-fonts-compare.png (awaiting the owner)
+export function speechFont(): (typeof SPEECH_FONTS)[SpeechFontKey] {
+  const q = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('speechFont') : null;
+  return SPEECH_FONTS[q && q in SPEECH_FONTS ? (q as SpeechFontKey) : DEFAULT_SPEECH_FONT];
+}
+/** the speech bubble's font size (screen px; the bubble is drawn in screen space so zoom never shrinks it) */
+export const SPEECH_FONT_SIZE = speechFont().size;
 
 interface StandIn {
   src: string;
@@ -61,7 +77,7 @@ export function loadArt(): Promise<void> {
     const [tex, list, , sheet] = await Promise.all([
       Assets.load<Texture>(SHEET_URL),
       fetch(LIST_URL).then((r) => r.text()),
-      Assets.load({ src: FONT_URL, data: { family: 'Tiny5' } }),
+      Promise.all([Assets.load({ src: FONT_URL, data: { family: 'Tiny5' } }), ...Object.values(SPEECH_FONTS).filter((f) => f.src).map((f) => Assets.load({ src: f.src!, data: { family: f.family } }))]),
       loadAtlas(),
     ]);
     tex.source.scaleMode = 'nearest';
@@ -117,9 +133,10 @@ function installFonts() {
   BitmapFont.install({ name: FONT.plain, style: { ...base, fill: '#ffffff' }, ...opts });
   BitmapFont.install({ name: FONT.dim, style: { ...base, fill: '#9a8f7a' }, ...opts });
   // the hero's speech bubble (owner, 2026-10-01): joint-brown ink on parchment, no outline; tappable answers in the faded kit red
-  // — 24 px (3× pixels, owner 2026-10-01: 16 px was hard to read) with one pixel column of extra letter spacing
-  BitmapFont.install({ name: FONT.speech, style: { fontFamily: 'Tiny5', fontSize: SPEECH_FONT_SIZE, fill: '#2c1f10', letterSpacing: 3 }, ...opts });
-  BitmapFont.install({ name: FONT.answer, style: { fontFamily: 'Tiny5', fontSize: SPEECH_FONT_SIZE, fill: '#7f2a18', letterSpacing: 3 }, ...opts });
+  // — a plainer dialogue face (SPEECH_FONTS), not Tiny5: easier to read as sentences (owner, 2026-10-01)
+  const sf = speechFont();
+  BitmapFont.install({ name: FONT.speech, style: { fontFamily: sf.family, fontSize: sf.size, fill: '#2c1f10' }, ...opts });
+  BitmapFont.install({ name: FONT.answer, style: { fontFamily: sf.family, fontSize: sf.size, fill: '#7f2a18' }, ...opts });
   BitmapFont.install({ name: FONT.small, style: { ...base, fontSize: SMALL_FONT_SIZE, fill: '#ffffff', stroke: { color: '#000000', width: 1 } }, ...opts }); // installed at its own size: a scaled-down 16 px font drops pixels
 }
 

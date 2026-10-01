@@ -876,10 +876,10 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
 
 /** The hero's speech bubble (owner, 2026-10-01): parchment with a joint-brown outline, chamfered corners and a stepped
  * tail down to the name plate; text in the kit ink, answers in a deep kit red, one per line, tappable. Drawn in screen
- * space at 3× pixels (`P`) so it reads at any zoom (owner: 16 px in world space was hard to read); `speechTicker` keeps
+ * space at the kit's 2× pixels (`P`) so zoom never shrinks it; the face is a plain dialogue font (art.ts SPEECH_FONTS); `speechTicker` keeps
  * it over the hero while the board pans and zooms. A plain remark fades after `holdMs`; a question stays until answered. */
-export const SPEECH = { wrap: 300, pad: 12, gap: 4, holdMs: 3500, fadeMs: 400, fill: 0xe8d9b0, line: 0x2c1f10 } as const;
-const P = 3; // one bubble pixel on screen
+export const SPEECH = { wrap: 220, pad: 8, gap: 4, holdMs: 3500, fadeMs: 400, fill: 0xe8d9b0, line: 0x2c1f10 } as const;
+const P = 2; // one bubble pixel on screen (the kit's ×2)
 
 function drawSpeech(scene: Scene, props: PixiBoardProps) {
   const st = scene.speech;
