@@ -2,8 +2,11 @@
  * The team inventory as a Minecraft-style hotbar under the board (ticket inventory-hotbar; owner, 2026-10-01: under the
  * board, never over it). A fixed row of HOTBAR_SLOTS framed slots (`ui_slot_01`); each held item fills one slot with its
  * icon (`ui_item_<name>_01`, item-icons-01) and, from 2 up, a stack count. Items without an icon yet show a short name.
+ * 48-px slots (owner, 2026-10-01: 20 % bigger); phones get the 40-px `_s` art, since 9 × 48 px does not fit 390 px.
  */
 export const HOTBAR_SLOTS = 9;
+/** Below this width the bar uses the small art (keep in step with the media query in styles.css). */
+const HOTBAR_SMALL = '(max-width: 460px)';
 
 /** Item type → icon file under /art/ui (authored by scripts/hotbar-kit.mjs). */
 const ICONS: Record<string, string> = { 'key:bronze': 'ui_item_key_bronze_01' };
@@ -26,7 +29,14 @@ export function Hotbar({ inventory, onUse }: HotbarProps) {
         const label = itemLabel(item);
         return (
           <button key={i} type="button" className="hotbar-slot" title={n > 1 ? `${label} ×${n}` : label} aria-label={label} onClick={() => onUse?.(item)}>
-            {ICONS[item] ? <img src={`/art/ui/${ICONS[item]}.png`} alt="" draggable={false} /> : <span className="hotbar-name">{label}</span>}
+            {ICONS[item] ? (
+              <picture>
+                <source media={HOTBAR_SMALL} srcSet={`/art/ui/${ICONS[item]}_s.png`} />
+                <img src={`/art/ui/${ICONS[item]}.png`} alt="" draggable={false} />
+              </picture>
+            ) : (
+              <span className="hotbar-name">{label}</span>
+            )}
             {n > 1 && <span className="hotbar-count">{n}</span>}
           </button>
         );

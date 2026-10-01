@@ -131,21 +131,25 @@ button.link:hover { background: none; color: #e8d9b0; }
 button.secondary { background: #3a2a1a; color: #e8d9b0; }
 button.secondary:hover { background: #4a3826; }
 
-/* Inventory hotbar under the board (ticket inventory-hotbar): 40-px slots = the 20×20 authored ui_slot_01 at ×2 */
+/* Inventory hotbar under the board (ticket inventory-hotbar): 48-px slots = the 24×24 authored ui_slot_01 at ×2; on phones
+   the 20×20 ui_slot_01_s at 40 px (9 × 48 px does not fit 390 px; breakpoint = HOTBAR_SMALL in Hotbar.tsx) */
 @font-face { font-family: 'Tiny5'; src: url('/fonts/Tiny5-Regular.ttf') format('truetype'); font-display: block; }
-.hotbar { display: flex; justify-content: center; margin: 0.5rem auto 0; } /* slots touch: their outlines make the dividers, 9 × 40 = 360 px fits a 390-px phone */
-@media (max-width: 420px) { .splash { padding: 0.5rem; } }
+.hotbar { display: flex; justify-content: center; margin: 0.5rem auto 0; --slot: 48px; --icon: 40px; --slot-art: url('/art/ui/ui_slot_01.png'); } /* slots touch: their outlines make the dividers */
+@media (max-width: 460px) {
+  .hotbar { --slot: 40px; --icon: 32px; --slot-art: url('/art/ui/ui_slot_01_s.png'); }
+  .splash { padding: 0.5rem; }
+}
 .hotbar-slot, button.hotbar-slot {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: var(--slot);
+  height: var(--slot);
   flex: none;
   padding: 0;
   margin: 0;
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: url('/art/ui/ui_slot_01.png') 0 0 / 40px 40px no-repeat;
+  background: var(--slot-art) 0 0 / var(--slot) var(--slot) no-repeat;
   image-rendering: pixelated;
   display: flex;
   align-items: center;
@@ -154,7 +158,8 @@ button.secondary:hover { background: #4a3826; }
 }
 button.hotbar-slot { cursor: pointer; }
 button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: transparent; outline: 2px solid #e8d9b0; outline-offset: -2px; }
-.hotbar-slot img { width: 32px; height: 32px; image-rendering: pixelated; pointer-events: none; }
+.hotbar-slot picture { display: contents; }
+.hotbar-slot img { width: var(--icon); height: var(--icon); image-rendering: pixelated; pointer-events: none; }
 .hotbar-count, .hotbar-name {
   font-family: 'Tiny5', monospace;
   font-size: 16px;
