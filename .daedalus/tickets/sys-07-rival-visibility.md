@@ -37,3 +37,5 @@ Acceptance criteria:
 - Given `'in-sight'` and team B two rooms away in fog, then A sees no B token and no B position in the payload.
 - Given A used Tracking Rune, then A sees B's ghost at the snapshot room, while B moves on without A seeing it.
 - Given B walks into a room adjacent to A's visited room, then A sees B live and the ghost goes away.
+
+2026-10-01 owner: rival tokens show only in rooms the viewing team can see — ship `in-sight` as the default (not just an option).

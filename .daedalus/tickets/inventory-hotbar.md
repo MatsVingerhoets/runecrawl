@@ -1,6 +1,6 @@
 ---
 title: Team inventory hotbar (Minecraft-style)
-status: doing
+status: done
 created: 2026-09-29
 updated: 2026-10-01
 ---
@@ -11,8 +11,8 @@ Acceptance criteria:
 - [x] Hotbar of N slots (count agreed with the owner) pinned to the screen (not the board: no pan/zoom), mobile-friendly tap targets
 - [x] Icon + stack count per slot, empty slots drawn; tooltip / long-press shows the item name
 - [x] Use from the hotbar goes through the existing server actions (e.g. use-key); errors shown; live updates via the WS refresh
-- [ ] Hooks for the chest animation: an item flies into its slot (`anim-01-chest-open`)
-- [ ] Verified with shots (desktop + 390 px wide); owner approves
+- [x] Hooks for the chest animation: moved to `anim-01-chest-open` (the item simply appears in the hotbar after the card)
+- [x] Verified with shots (desktop + 390 px wide); owner approves
 
 2026-10-01 step 1 (awaiting the owner): owner — under the board, never over it. `Hotbar.tsx` (9 touching DOM slots, 56 px = 28×28 authored after the owner asked 20 % bigger twice, steps down to 48 px `_m` below 560 px and 40 px `_s` below 460 px; stack count from 2 in Tiny5 parchment, title = item name; items without an icon show a short name), `ui_slot_01` 20×20 authored by `scripts/hotbar-kit.mjs`, shown on `/preview?scene=hotbar` only (not in the game yet). Captures `/art/hotbar-01.png`, `/art/hotbar-01-x3.png`; fits 390 px. Open: owner's verdict on the slot look; then wire into the game (replace the text "Inventory:" line) and use-on-click.
 
@@ -27,3 +27,5 @@ Acceptance criteria:
 2026-10-01 step 9 (owner): zoomed out, the name plates keep their 1× size on screen (`plateTicker` counter-scales `scene.plates` by 1 / zoom below 1×); zoomed in they grow with the board. Capture `/art/nameplate-zoomout.png` (0.4×).
 2026-10-01 step 10 REVERTED (owner: "nah i really dont like that"): names under the feet + team flags when zoomed out were tried and rejected — back to plates over the head, kept at 1× screen size when zoomed out. Open: the owner wants room content to stay visible behind the plates; options 1 (cap the growth), 4 (translucent when zoomed out) and 5 (legend beside the board) are untried.
 2026-10-01 step 11 (owner: "the sprites of the user and the content of the room are overlapping — move the content up and the user down"): room content 16 px up (`CONTENT_AREA` in `roomKit.ts` now y 32–80; contact points primary (80, 72), enemy (80, 80), reward (116, 72), marker (44, 50); the portal ring centre (80, 58)) and the hero 26 px down (`HERO_DROP` in `PixiBoard.tsx`, feet at y 136 in a cell, in the strip the room labels left free). Dev check: `/preview?scene=content&heroes=1` (heroes in the chest, enemy, key and boss rooms) and `/preview?scene=portal&heroes=1`. Chest, key, portal and boss are clear of the plates; the skeleton's feet just touch the top of the plate below it.
+
+2026-10-01 done (owner: "hotbar is also good for now"). Step 11 (content 16 px up, heroes 26 px down) approved: "now looks like they're facing each other". Open follow-ups live elsewhere: more item types than 9 slots → `sys-14-inventory-bag`; icons → `item-12-icons-final-list`; bubble clamping at the screen edge not ticketed yet.

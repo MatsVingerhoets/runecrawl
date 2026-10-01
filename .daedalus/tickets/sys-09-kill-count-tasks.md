@@ -39,3 +39,8 @@ Acceptance criteria:
 - Given a boss name with odd casing or a name not in the activity table, then it is ignored and logged, not crashing.
 - Given two team members kill Zulrah at the same time, then both kills count once each (transaction from `sys-03`).
 - Given a task "50 Zulrah kills or 1 Tanzanite fang", then a fang drop completes it at 3/50 kills.
+
+2026-10-01 owner approved after research (DECISIONS): Dink `KILL_COUNT` matches "Your X kill / chest / completion count is" (bosses, Barrows chests, Gauntlet, raids) and fires every N kills by the player's Dink kill-count interval. Count the **increase** of `extra.count` per player + boss since the last message this event (the first message counts 1), never the total. Extra criteria:
+- [ ] Dink setup panel tells players: kill-count interval = 1, send personal-best times on
+- [ ] Interval > 1 (count jumps by N) adds N; a lower or equal count adds nothing (tests)
+- [x] Owner approval recorded (2026-10-01)

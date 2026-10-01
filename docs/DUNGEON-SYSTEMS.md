@@ -1,6 +1,6 @@
 # Dungeon systems: items, rewards, room types, Combat Achievements
 
-> Status: **DRAFT, 2026-10-01**. Written from the owner's brief (items list FINAL, rooms, CA system) so that every
+> Status: **AGREED with the owner 2026-10-01** (answers in §12 and DECISIONS.md). Written from the owner's brief (items list FINAL, rooms, CA system) so that every
 > implementation ticket (`sys-*`, `item-*`, `contract-*`, `reward-*`, `boss-reward-*`, `room-types-*`, `ca-*`) shares one
 > set of rules. Everything marked *(dev default)* is a starting value in config, not a permanent rule. The open
 > questions in §12 go to the owner first (ticket `sys-00-spec-signoff`).
@@ -14,7 +14,7 @@
 | gate / locked gate | `Edge.door` (`key: 'key:bronze'` …), per-team `openedDoors` | Existing metal keys stay (§12 Q4) |
 | Boss Room | `RoomKind 'boss'`, reached only through the `teleport` room | No way back (DECISIONS 2026-09-30) |
 | boss teleport/location | the labyrinth's `teleport` room | Boss Locator / Dungeon Compass point at it |
-| team position | `TeamState.currentRoom` | Positions are public today (§12 Q1) |
+| team position | `TeamState.currentRoom` | Rival tokens only in rooms the viewing team can see (§12 Q1) |
 | item inventory | `TeamState.inventory: Record<ItemType, number>` | Item ids are the registry ids below |
 
 Real-time, not turn-based: every effect ends on an **event** (consumed, next task, next chest, next boss, next room
@@ -195,7 +195,7 @@ teleport (boss) is reachable **without** keys, vaults or challenge doors, and Ha
 | shrine | no | activate (after seeing risk + reward) → next boss task +`shrine.bossDelta` (1), boss loot `shrine.reward` = { `extraRolls` 1, `minRarity` 'rare', `legendaryChanceBonus` 0.1 }; only this team | `shrine.*` |
 | vault | no | locked door: Key / Lockpick / Skeleton Key; inside `vault.reward` (dev: 1 guaranteed rare + 1 general roll), once per team | `vault.*` |
 | trial | yes, optional | shows the challenge + known reward; Accept / Leave; tracked while in the chamber; leaving keeps progress (`trial.keepProgress` true) | `trial.pool`, `trial.reward` |
-| altar | no | offering table: common → reveal local connections; uncommon → better next Monster reward; rare → next boss −1 (min 1) | `altar.offerings`, `altar.usesPerTeam` 1 |
+| altar | no | offering table: common → reveal the task of every room next to the altar; uncommon → better next Monster reward; rare → next boss −1 (min 1) | `altar.offerings`, `altar.usesPerTeam` 1 |
 | ancient-portal | no | entering activates it for the team; with ≥ 2 active, travel between them from any active portal room | `portals.*` |
 | hall | CA, optional | 3 CA challenges of rising tier; pick 1, the other 2 close for the team | `ca.hall.*` |
 
@@ -209,8 +209,9 @@ our own judgement), `contexts` (`monster-bonus | hall | challenge-door | prestig
 `detection`, `enabled`, optional `rewardOverride`.
 
 **Detection** (`ca-03`):
-- `ca-unlock`: Dink `COMBAT_ACHIEVEMENT` payload, task name matched. **Caveat:** OSRS CAs unlock once per account, so a
-  player who already owns the CA cannot trigger it again; `repeatable: false`.
+- `ca-unlock`: Dink `COMBAT_ACHIEVEMENT` payload, task name matched. Repeat completions work when the player turns ON
+  the OSRS setting "Combat Achievement Tasks – Repeat completion" (Dink then fires again for an owned task), so CAs
+  are repeatable; the Dink setup page tells players to switch it on. A repeat is told apart by `totalPoints` not rising.
 - `kill-time`: Dink `KILL_COUNT` with a completion time ≤ `threshold` for the activity (speedrun-style CAs).
   Repeatable.
 - `manual`: screenshot proof approved by an admin (`manual-upload-approval`).
@@ -252,24 +253,21 @@ rare; extreme → rare + 1 bonus roll with `legendaryChance` 0.25; prestige → 
 
 No tickets for Oracle Chamber, Forgotten Library, Fountain of Fortune, Gambler's Den, Merchant / Tomb Trader.
 
-## 12. Open questions for the owner (`sys-00-spec-signoff`)
+## 12. Owner answers (2026-10-01, `sys-00-spec-signoff`)
 
-1. **Rival positions:** PROJECT.md says every team sees every token, which makes Tracking Rune useless. Proposal:
-   `visibility.rivals` = `'in-sight'` (rival tokens show only in rooms you can see) so the rune matters; `'always'`
-   keeps today's board.
-2. **Kill-count tasks:** PROJECT.md lists "kill count tasks" as a non-goal (they can be stacked). Kill tasks counted
-   only from live Dink `KILL_COUNT` events during the event cannot be stacked. OK to allow them (Monster Rooms, Blood
-   Contract, Trials)?
-3. **Sabotage strength:** PROJECT.md says "sabotage never extremely punishing"; a Blood Contract "Kill 50 Zulrah" is
-   heavy. Keep the brief's examples or cap contract size in config?
-4. **Keys:** keep the metal keys matching their doors (today) or one generic Key? Vault doors accept any metal.
-5. **Old items:** drop `dash` and `skip` from the backlog (FEATURES #18), Thief's Hand replaces Steal (#27),
-   Clairvoyance becomes one room (#26)?
-6. **Protection order** when a team holds both Mirror Charm and Shield: dev default Mirror first.
-7. **CA one-time unlocks:** OK that `ca-unlock` CAs only work for members who do not have them yet (else manual)?
-8. **Locked rooms:** Sealed Vault + mimic chests cover "treasure" and "mimic" from `locked-rooms-01-rules`; keep its
-   shortcut + lookout kinds there?
-9. **Blood Altar common offering** "reveal local connections" overlaps Cartographer's Ink: keep, or pick another effect?
+1. **Rival positions:** only in rooms the viewing team can see — `visibility.rivals: 'in-sight'`.
+2. **Kill-count tasks:** allowed. Dink `KILL_COUNT` (`extra.boss`, `count`, `time`, `isPersonalBest`, `party`) fires on
+   "Your X kill / chest / completion count is" messages — bosses, Barrows chests, Gauntlet, raids — at the player's
+   Dink kill-count interval (must be **1**). Progress = increase of `count` per player + boss during the event (first
+   message counts 1), never the total, so pre-event kills cannot be stacked.
+3. **Contract size:** reference = a team of 3–4 doing ≈ 30–60 min of work ("Kill 50 Zulrah"); pool entries carry
+   `expectedTeamMinutes`, `contract.targetMinutes` *(dev default [30, 60])* bounds the pool.
+4. **Keys:** metal keys stay; vault doors take any metal.
+5. **Old items:** Dash and Skip dropped; Thief's Hand replaces Steal; Clairvoyance = one room; old tickets deleted.
+6. **Protection order:** Mirror Charm first, then Shield.
+7. **CA repeats:** OSRS setting "Combat Achievement Tasks – Repeat completion" ON → Dink re-sends completions → repeatable.
+8. **Locked rooms:** keep shortcut + lookout in `locked-rooms-01-rules`.
+9. **Blood Altar common:** reveal the task of every room next to the altar.
 
 ## 13. Ticket map
 

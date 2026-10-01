@@ -6,7 +6,7 @@
 A live, pixel-art dungeon-crawl bingo for Old School RuneScape: up to 4 teams of 3 friends explore fog-covered labyrinths one room at a time over ~2 weeks, where every room is an in-game drop they must obtain.
 
 ## Vision
-Teams explore original, fog-covered labyrinths one room at a time; each room is a drop task. RuneLite (Dink webhook) detects drops automatically and moves the game forward. Chests, keys, locked doors, warps, random events and light sabotage make every route a choice. Everyone sees every team's token on a shared live board, and a Discord bot keeps everyone up to date.
+Teams explore original, fog-covered labyrinths one room at a time; each room is a drop task. RuneLite (Dink webhook) detects drops automatically and moves the game forward. Chests, keys, locked doors, warps, random events and light sabotage make every route a choice. Everyone shares one live board, where rival tokens show in the rooms your team can see, and a Discord bot keeps everyone up to date.
 
 ## Goals
 - A fun, fair event among friends that feels like a game, not a checklist
@@ -19,7 +19,7 @@ Teams explore original, fog-covered labyrinths one room at a time; each room is 
 - Public sign-ups or strangers joining
 - Betting or real money
 - Copying an existing bingo board or its art
-- Kill count, XP or clue tasks (for now — clues/KC can be stacked before the event and can't be validated)
+- XP or clue tasks (clues can be stacked before the event and can't be validated). Kill-count tasks ARE allowed since 2026-10-01: only kills reported live by Dink during the event count
 - Dice-based movement
 - Runémon — that is a separate project altogether, not a mode of runecrawl
 

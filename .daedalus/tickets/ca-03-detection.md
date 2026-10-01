@@ -38,3 +38,7 @@ Acceptance criteria:
 - Given two members of one team finishing the same CA at the same moment, then one row is counted (unique index inside the transaction).
 - Given two teams completing the same CA, then each team gets its own row (multi-team).
 - Given a server restart between the webhook and the view refresh, then the completion is still shown (reload).
+
+2026-10-01 owner research answer (DECISIONS Q7): with the OSRS setting "Combat Achievement Tasks – Repeat completion" ON, the game prints the completion again and Dink re-sends `COMBAT_ACHIEVEMENT` (Dink warns it "will fire duplicates" — we want them). So CAs are repeatable by default; a repeat has an unchanged `totalPoints`. Extra criteria:
+- [ ] Dink setup panel tells players to turn the repeat-completion setting ON
+- [ ] Repeat payload (same task, `totalPoints` unchanged) counts as a completion during the event (fixture test)

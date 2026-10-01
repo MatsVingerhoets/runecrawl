@@ -1,6 +1,6 @@
 ---
 title: Get owner sign-off on the dungeon systems spec
-status: todo
+status: done
 created: 2026-10-01
 updated: 2026-10-01
 ---
@@ -27,14 +27,16 @@ updated: 2026-10-01
 **Dependencies:** none
 
 Acceptance criteria:
-- [ ] All 8 §12 questions answered by the owner in chat, each recorded in `DECISIONS.md` with the date
-- [ ] `docs/DUNGEON-SYSTEMS.md` amended; status line says agreed + date; §12 shows each answer
-- [ ] `PROJECT.md` / `FEATURES.md` match the answers (kill-count non-goal, token visibility, old items)
-- [ ] Every ticket whose scope changed has a dated note (at least `sys-07`, `sys-09`, `steal-item`, `clairvoyance-item`, `locked-rooms-01-rules`)
-- [ ] Docs and ticket edits committed together
+- [x] All 9 §12 questions answered by the owner in chat, each recorded in `DECISIONS.md` with the date
+- [x] `docs/DUNGEON-SYSTEMS.md` amended; status line says agreed + date; §12 shows each answer
+- [x] `PROJECT.md` / `FEATURES.md` match the answers (kill-count non-goal, token visibility, old items)
+- [x] Every ticket whose scope changed has a dated note (at least `sys-07`, `sys-09`, `steal-item`, `clairvoyance-item`, `locked-rooms-01-rules`)
+- [x] Docs and ticket edits committed together
 
 **Test scenarios:**
 - Given the owner keeps `'always'` for rivals, when `sys-07` is read, then it says the rule ships with 'always' as dev default and Tracking Rune still makes sense (or the owner accepts it is weak).
 - Given the owner refuses kill-count tasks, then `sys-09` is marked as not to build (note, owner decides deletion) and `sys-10` no longer depends on it.
 - Given the owner wants one generic Key, then the item registry ticket and the door model notes say so before `sys-02` starts.
 - Given an answer is "not sure yet", then the spec keeps the proposal as dev default and the question stays listed as open, not silently decided.
+
+2026-10-01 done: owner answered all 9 (Q2 and Q7 after research: Dink `KILL_COUNT` and repeat CA completions both work with the right settings). Answers in DECISIONS.md and spec §12; `steal-item` / `clairvoyance-item` deleted.

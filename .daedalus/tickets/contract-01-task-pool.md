@@ -37,3 +37,5 @@ Acceptance criteria:
 - Given band weights heavy 0, then no heavy task is ever drawn.
 - Given a pool entry referencing a prestige CA activity, then it is rejected.
 - Given an event with an older saved pool and a newer dev default, then the event's override wins.
+
+2026-10-01 owner sizing: a team of 3–4 people; "Kill 50 Zulrah" ≈ 30–60 min of team work is the reference size. Each pool entry gets `expectedTeamMinutes`; `rules.contract.targetMinutes` (dev default [30, 60]) — validation rejects entries outside it.
