@@ -10,6 +10,7 @@ updated: 2026-10-01
 **Description:** Owner brief 2026-10-01 fixed the item list (spec `docs/DUNGEON-SYSTEMS.md` §3, 30 rows). This continues `item-icons-01` (prototype `ui_item_key_bronze_01` from `scripts/hotbar-kit.mjs`), whose planned list (dash, skip, steal, 3×3 clairvoyance) is replaced by the registry. Owner rule (memory: board visuals): one part at a time, each approved in a real slot before the next.
 
 **Functional requirements:**
+- **The item name shows under its icon in the hotbar slot** (owner, 2026-10-01: "the item name should appear under the item icon in the toolbar"); readable at all three slot sizes, and long names ("Cloak of Invisibility") must fit.
 - One icon per registry id, named `ui_item_<id>_01` with `-`/`:` → `_` (e.g. `ui_item_boss_locator_01`, `ui_item_key_iron_01`), plus `_m` and `_s` sizes exactly like the bronze key (24×24 → 48, `_m` 20×20 → 40, `_s` 16×16 → 32).
 - Metal keys finished as one family (bronze, iron, steel and any vault metal) from the existing key shape.
 - Rarity readable: agree with the owner on one rarity cue (slot frame tint or a corner gem from `ui_slot_01`) before drawing the set; it must be distinguishable for colour-blind players (shape or brightness, not hue only).
