@@ -27,6 +27,8 @@ export const FONT = { label: 'rc-label', title: 'rc-title', plain: 'rc-plain', d
 /** the small font's native size (team name plates over the tokens) */
 export const SMALL_FONT_SIZE = 8;
 export const FONT_SIZE = 16;
+/** the speech bubble's font size: 3× pixels, drawn in screen space so zoom never shrinks it */
+export const SPEECH_FONT_SIZE = 24;
 
 interface StandIn {
   src: string;
@@ -115,8 +117,9 @@ function installFonts() {
   BitmapFont.install({ name: FONT.plain, style: { ...base, fill: '#ffffff' }, ...opts });
   BitmapFont.install({ name: FONT.dim, style: { ...base, fill: '#9a8f7a' }, ...opts });
   // the hero's speech bubble (owner, 2026-10-01): joint-brown ink on parchment, no outline; tappable answers in the faded kit red
-  BitmapFont.install({ name: FONT.speech, style: { fontFamily: 'Tiny5', fontSize: FONT_SIZE, fill: '#2c1f10' }, ...opts });
-  BitmapFont.install({ name: FONT.answer, style: { fontFamily: 'Tiny5', fontSize: FONT_SIZE, fill: '#a53f2a' }, ...opts });
+  // — 24 px (3× pixels, owner 2026-10-01: 16 px was hard to read) with one pixel column of extra letter spacing
+  BitmapFont.install({ name: FONT.speech, style: { fontFamily: 'Tiny5', fontSize: SPEECH_FONT_SIZE, fill: '#2c1f10', letterSpacing: 3 }, ...opts });
+  BitmapFont.install({ name: FONT.answer, style: { fontFamily: 'Tiny5', fontSize: SPEECH_FONT_SIZE, fill: '#7f2a18', letterSpacing: 3 }, ...opts });
   BitmapFont.install({ name: FONT.small, style: { ...base, fontSize: SMALL_FONT_SIZE, fill: '#ffffff', stroke: { color: '#000000', width: 1 } }, ...opts }); // installed at its own size: a scaled-down 16 px font drops pixels
 }
 

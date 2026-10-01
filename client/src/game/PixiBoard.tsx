@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, type Texture, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
-import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
+import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -66,7 +66,7 @@ interface Scene {
   doors: Map<string, { state: 'sealed' | 'open'; start?: number }>;
   /** this draw's animated doors, driven by doorTicker */
   doorObjs: DoorObj[];
-  /** the speech bubble layer (over the board, under nothing) and where our hero's name plate tops out this draw */
+  /** the speech bubble layer (screen space, over the board) and where our hero's name plate tops out this draw (world px) */
   speech: { layer: Container; id: number | null; heroTop: { x: number; y: number } | null; hide: number | null;
     /** the bubble's anchor (tail tip) inside its box, and the last remark that already faded (never shown again) */
     tip: { x: number; y: number }; faded: number | null };
@@ -292,13 +292,14 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, la
       host.appendChild(app.canvas);
       const world = new Container();
       const layer = new Container();
-      const speechLayer = new Container();
-      world.addChild(layer, speechLayer);
-      app.stage.addChild(world);
+      const speechLayer = new Container(); // screen space, over the board: the bubble keeps its size at any zoom
+      world.addChild(layer);
+      app.stage.addChild(world, speechLayer);
       scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), doorObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null } };
       sceneRef.current = scene;
       app.ticker.add(fogTicker(scene));
       app.ticker.add(doorTicker(scene));
+      app.ticker.add(speechTicker(scene));
       installPanZoom(app, world);
       draw(scene, latest.current, centeredOnce);
     })();
@@ -873,19 +874,18 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   }
 }
 
-/** The hero's speech bubble (owner, 2026-10-01): parchment with a joint-brown 2-px outline, 2-px chamfered corners and a
- * stepped tail down to the name plate; text in the kit ink, answers in the faded kit red, one per line, tappable.
- * A plain remark fades after `holdMs`; a question stays until answered. */
-export const SPEECH = { wrap: 180, pad: 6, gap: 4, holdMs: 3500, fadeMs: 400, fill: 0xe8d9b0, line: 0x2c1f10 } as const;
+/** The hero's speech bubble (owner, 2026-10-01): parchment with a joint-brown outline, chamfered corners and a stepped
+ * tail down to the name plate; text in the kit ink, answers in a deep kit red, one per line, tappable. Drawn in screen
+ * space at 3× pixels (`P`) so it reads at any zoom (owner: 16 px in world space was hard to read); `speechTicker` keeps
+ * it over the hero while the board pans and zooms. A plain remark fades after `holdMs`; a question stays until answered. */
+export const SPEECH = { wrap: 300, pad: 12, gap: 4, holdMs: 3500, fadeMs: 400, fill: 0xe8d9b0, line: 0x2c1f10 } as const;
+const P = 3; // one bubble pixel on screen
 
 function drawSpeech(scene: Scene, props: PixiBoardProps) {
   const st = scene.speech;
   const sp = props.speech;
   const live = !!sp && !!st.heroTop && sp.stamp === speechStamp(props.view) && sp.id !== st.faded;
-  if (live && st.id === sp.id && st.layer.children.length) { // the same remark on a redraw: just follow the hero
-    st.layer.children[0]!.position.set(st.heroTop!.x - st.tip.x, st.heroTop!.y - st.tip.y);
-    return;
-  }
+  if (live && st.id === sp.id && st.layer.children.length) return; // the same remark on a redraw: speechTicker follows the hero
   if (st.hide) clearTimeout(st.hide);
   st.hide = null;
   st.layer.removeChildren().forEach((c) => c.destroy({ children: true }));
@@ -893,37 +893,40 @@ function drawSpeech(scene: Scene, props: PixiBoardProps) {
   if (!live) return;
   st.id = sp.id;
   const { pad } = SPEECH;
-  const lines: BitmapText[] = [text(sp.text, FONT.speech, { wrap: SPEECH.wrap })];
+  const lines: BitmapText[] = [text(sp.text, FONT.speech, { size: SPEECH_FONT_SIZE, wrap: SPEECH.wrap })];
   for (const o of sp.options ?? []) {
-    const a = text(`> ${o.label}`, FONT.answer);
+    const a = text(`> ${o.label}`, FONT.answer, { size: SPEECH_FONT_SIZE });
     a.eventMode = 'static';
     a.cursor = 'pointer';
     a.on('pointertap', (e) => { e.stopPropagation(); o.pick(); });
     lines.push(a);
   }
-  const w = Math.ceil((Math.max(...lines.map((l) => l.width)) + 2 * pad) / 2) * 2;
+  const snap = (v: number) => Math.ceil(v / P) * P;
+  const w = snap(Math.max(...lines.map((l) => l.width)) + 2 * pad);
   let y = pad;
-  for (const l of lines) {
+  for (const [i, l] of lines.entries()) {
+    if (i === 1) y += P * 2; // a little air between the question and its answers
     l.anchor.set(0.5, 0);
-    l.position.set(w / 2, y);
-    y += l.height + 2;
+    l.position.set(Math.round(w / 2), y);
+    y += l.height + P;
   }
-  const h = Math.ceil((y - 2 + pad) / 2) * 2;
-  const cx = Math.round(w / 4) * 2; // the tail's centre on the even pixel grid
+  const h = snap(y - P + pad);
+  const cx = snap(w / 2);
   const g = new Graphics();
-  g.poly([2, 0, w - 2, 0, w, 2, w, h - 2, w - 2, h, 2, h, 0, h - 2, 0, 2]).fill(SPEECH.line); // outline, chamfered corners
-  g.poly([4, 2, w - 4, 2, w - 2, 4, w - 2, h - 4, w - 4, h - 2, 4, h - 2, 2, h - 4, 2, 4]).fill(SPEECH.fill);
-  g.rect(cx - 4, h - 2, 8, 2).fill(SPEECH.fill); // the tail opens the bottom edge, then steps in
-  g.rect(cx - 6, h - 2, 2, 2).fill(SPEECH.line).rect(cx + 4, h - 2, 2, 2).fill(SPEECH.line);
-  g.rect(cx - 4, h, 2, 2).fill(SPEECH.line).rect(cx - 2, h, 4, 2).fill(SPEECH.fill).rect(cx + 2, h, 2, 2).fill(SPEECH.line);
-  g.rect(cx - 2, h + 2, 4, 2).fill(SPEECH.line);
+  g.poly([P, 0, w - P, 0, w, P, w, h - P, w - P, h, P, h, 0, h - P, 0, P]).fill(SPEECH.line); // outline, chamfered corners
+  g.poly([2 * P, P, w - 2 * P, P, w - P, 2 * P, w - P, h - 2 * P, w - 2 * P, h - P, 2 * P, h - P, P, h - 2 * P, P, 2 * P]).fill(SPEECH.fill);
+  // the tail opens the bottom edge, then steps in to a point
+  g.rect(cx - 2 * P, h - P, 4 * P, P).fill(SPEECH.fill);
+  g.rect(cx - 3 * P, h - P, P, P).fill(SPEECH.line).rect(cx + 2 * P, h - P, P, P).fill(SPEECH.line);
+  g.rect(cx - 2 * P, h, P, P).fill(SPEECH.line).rect(cx - P, h, 2 * P, P).fill(SPEECH.fill).rect(cx + P, h, P, P).fill(SPEECH.line);
+  g.rect(cx - P, h + P, 2 * P, P).fill(SPEECH.line);
   const box = new Container();
   box.eventMode = 'static'; // taps on the bubble never reach the room under it
   box.on('pointertap', (e) => e.stopPropagation());
   box.addChild(g, ...lines);
-  st.tip = { x: cx, y: h + 4 + SPEECH.gap };
-  box.position.set(Math.round(st.heroTop!.x) - st.tip.x, Math.round(st.heroTop!.y) - st.tip.y);
+  st.tip = { x: cx, y: h + 2 * P + SPEECH.gap };
   st.layer.addChild(box);
+  placeSpeech(scene);
   if (!sp.options?.length) {
     st.hide = window.setTimeout(() => {
       const start = performance.now();
@@ -937,6 +940,17 @@ function drawSpeech(scene: Scene, props: PixiBoardProps) {
     }, SPEECH.holdMs);
   }
 }
+
+/** Puts the bubble's tail tip on the hero's name plate, in screen pixels (whole pixels, so the art stays crisp). */
+function placeSpeech(scene: Scene) {
+  const st = scene.speech;
+  const box = st.layer.children[0];
+  if (!box || !st.heroTop) return;
+  const at = scene.world.toGlobal(st.heroTop);
+  box.position.set(Math.round(at.x - st.tip.x), Math.round(at.y - st.tip.y));
+}
+
+const speechTicker = (scene: Scene) => () => placeSpeech(scene);
 
 /** Drag to pan, wheel to zoom, pinch on touch. */
 function installPanZoom(app: Application, world: Container) {
