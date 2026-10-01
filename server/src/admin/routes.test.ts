@@ -92,6 +92,29 @@ describe.skipIf(!handle)('admin API', () => {
     expect((await asBoss('DELETE', `/api/admin/teams/${green.id}`)).statusCode).toBe(200);
   });
 
+  it('stores validated rule overrides per event and refuses to start with invalid ones (sys-01)', async () => {
+    const url = `/api/admin/events/${eventId}/rules`;
+    expect((await app.inject({ method: 'GET', url, cookies: cookies.a })).statusCode).toBe(403);
+    expect((await app.inject({ method: 'PUT', url, cookies: cookies.a, payload: {} })).statusCode).toBe(403);
+
+    const fresh = (await asBoss('GET', url)).json();
+    expect(fresh.override).toEqual({});
+    expect(fresh.effective).toEqual(fresh.defaults);
+    expect(fresh.errors).toEqual([]);
+
+    expect((await asBoss('PUT', url, { lockpick: { successChance: 0.8 } })).json().effective.lockpick.successChance).toBe(0.8);
+    const bad = await asBoss('PUT', url, { lockpick: { successChance: 2 }, nope: 1 });
+    expect(bad.statusCode).toBe(400);
+    expect(bad.json().error).toBe('lockpick.successChance must be a number 0..1; nope is not a known rule');
+    expect((await asBoss('GET', url)).json().override).toEqual({ lockpick: { successChance: 0.8 } }); // unchanged
+
+    // stored rules that became invalid (e.g. a key renamed by a code change) block the start
+    await handle!.db.update(schema.events).set({ rules: { oldKey: true } as never }).where(eq(schema.events.id, eventId));
+    expect((await asBoss('GET', url)).json()).toMatchObject({ effective: null, errors: ['oldKey is not a known rule'] });
+    expect((await asBoss('PATCH', `/api/admin/events/${eventId}`, { status: 'running' })).json()).toEqual({ error: 'fix the event rules before starting: oldKey is not a known rule' });
+    expect((await asBoss('PUT', url, {})).statusCode).toBe(200); // reset to the defaults
+  });
+
   it('sets RSNs, locks them once the event runs, and stores daily passwords', async () => {
     expect((await asBoss('PUT', `/api/admin/users/${userIds.a}/rsn`, { rsn: 'Alice OSRS' })).statusCode).toBe(200);
     expect((await asBoss('PUT', `/api/admin/users/${userIds.a}/rsn`, { rsn: 'way too long name!' })).statusCode).toBe(400);
@@ -119,6 +142,9 @@ describe.skipIf(!handle)('admin API', () => {
     expect(res.json().revealAll).toBe(true);
     expect(res.json().view.rooms.length).toBe(150);
     expect(JSON.stringify(res.json())).not.toContain('contents');
+    // only the public subset of the rules reaches the client (sys-01)
+    expect(res.json().rules.lockpick).toEqual({ successChance: 0.5 });
+    expect(JSON.stringify(res.json().rules)).not.toContain('keyDropChance');
   });
 
   it('undoes a counted drop and recomputes the room; fixes a team position', async () => {

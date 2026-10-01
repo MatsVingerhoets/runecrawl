@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_RULES, mergeRules, type EventRules, publicRules, resolveRules, RulesError, validateRules } from './rules.js';
+
+describe('DEFAULT_RULES', () => {
+  it('validate', () => {
+    expect(validateRules(DEFAULT_RULES)).toEqual([]);
+  });
+
+  it('carry the owner answers of 2026-10-01', () => {
+    expect(DEFAULT_RULES.visibility.rivals).toBe('in-sight');
+    expect(DEFAULT_RULES.hostile.order.indexOf('mirror-charm')).toBeLessThan(DEFAULT_RULES.hostile.order.indexOf('shield'));
+    expect(DEFAULT_RULES.altar.offerings.common.effect).toBe('reveal-neighbour-tasks');
+  });
+});
+
+describe('mergeRules', () => {
+  it('merges objects key by key and keeps every other default', () => {
+    const r = mergeRules(DEFAULT_RULES, { lockpick: { successChance: 0.8 } });
+    expect(r.lockpick.successChance).toBe(0.8);
+    expect(r.oracleEye).toEqual(DEFAULT_RULES.oracleEye);
+    expect(r.rewards).toEqual(DEFAULT_RULES.rewards);
+  });
+
+  it('replaces arrays instead of concatenating them', () => {
+    expect(mergeRules(DEFAULT_RULES, { hostile: { order: ['shield'] } }).hostile.order).toEqual(['shield']);
+  });
+
+  it('never mutates the defaults', () => {
+    const before = structuredClone(DEFAULT_RULES);
+    const r = mergeRules(DEFAULT_RULES, { rewards: { pools: { buff: { itemWeights: { shield: 2 } } } } });
+    r.hostile.order.push('shield');
+    expect(DEFAULT_RULES).toEqual(before);
+  });
+});
+
+describe('validateRules', () => {
+  const errorsOf = (override: unknown) => validateRules(mergeRules(DEFAULT_RULES, override));
+
+  it('rejects out-of-range values with their path', () => {
+    expect(errorsOf({ lockpick: { successChance: 1.5 } })).toEqual(['lockpick.successChance must be a number 0..1']);
+    expect(errorsOf({ oracleEye: { rooms: 2.5 } })).toEqual(['oracleEye.rooms must be an integer']);
+    expect(errorsOf({ rooms: { chests: [7, 5] } })).toEqual(['rooms.chests must be [min, max] with whole numbers 0 ≤ min ≤ max']);
+    expect(errorsOf({ rewards: { pools: { buff: { rarityWeights: { rare: -1 } } } } })).toEqual(['rewards.pools.buff.rarityWeights.rare must be ≥ 0']);
+  });
+
+  it('rejects unknown keys, wrong enums and wrong types', () => {
+    expect(errorsOf({ lockpick: { odds: 0.5 } })).toEqual(['lockpick.odds is not a known rule']);
+    expect(errorsOf({ nope: 1 })).toEqual(['nope is not a known rule']);
+    expect(errorsOf({ visibility: { rivals: 'never' } })).toEqual(['visibility.rivals must be one of always, in-sight']);
+    expect(errorsOf({ hostile: { order: ['shield', 'shield'] } })).toEqual(['hostile.order must not repeat a value']);
+    expect(errorsOf({ cloak: { allowBoss: 'yes' } })).toEqual(['cloak.allowBoss must be true or false']);
+  });
+
+  it('accepts any item id in item weights (an open record)', () => {
+    expect(errorsOf({ rewards: { pools: { general: { itemWeights: { 'mirror-charm': 0.25 } } } } })).toEqual([]);
+  });
+
+  it('checks rules that span several keys', () => {
+    expect(errorsOf({ rewards: { pools: { sabotage: { rarityWeights: { rare: 0, legendary: 0 } } } } })).toEqual(['rewards.pools.sabotage.rarityWeights must not all be 0']);
+    expect(errorsOf({ ca: { tierRewards: { hard: { minRarity: 'legendary', maxRarity: 'rare' } } } })).toEqual(['ca.tierRewards.hard.minRarity must not be above maxRarity']);
+  });
+
+  it('reports missing keys on full rules but not on a partial override', () => {
+    const rest: Partial<EventRules> = structuredClone(DEFAULT_RULES);
+    delete rest.lockpick;
+    expect(validateRules(rest)).toEqual(['lockpick is missing']);
+    expect(validateRules({ lockpick: { successChance: 0.6 } }, { partial: true })).toEqual([]);
+  });
+});
+
+describe('resolveRules', () => {
+  it('gives exactly the defaults without an override', () => {
+    expect(resolveRules({})).toEqual(DEFAULT_RULES);
+    expect(resolveRules(null)).toEqual(DEFAULT_RULES);
+  });
+
+  it('throws a RulesError listing every problem', () => {
+    try {
+      resolveRules({ lockpick: { successChance: 2 }, nope: true });
+      expect.unreachable();
+    } catch (err) {
+      expect(err).toBeInstanceOf(RulesError);
+      expect((err as RulesError).errors).toEqual(['lockpick.successChance must be a number 0..1', 'nope is not a known rule']);
+    }
+  });
+});
+
+describe('publicRules', () => {
+  it('only carries what the client renders', () => {
+    const pub = publicRules(DEFAULT_RULES);
+    expect(Object.keys(pub).sort()).toEqual(['lockpick', 'oracleEye', 'rewards', 'visibility']);
+    expect(pub.rewards.pools.sabotage).toEqual({ rarityWeights: DEFAULT_RULES.rewards.pools.sabotage.rarityWeights });
+    expect(JSON.stringify(pub)).not.toContain('itemWeights');
+    expect(JSON.stringify(pub)).not.toContain('keyDropChance');
+  });
+});

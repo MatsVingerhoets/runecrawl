@@ -1,0 +1,367 @@
+/**
+ * Event rules (sys-01, `docs/DUNGEON-SYSTEMS.md` §2): every tunable number of the dungeon systems in one typed object.
+ * `DEFAULT_RULES` holds the DEV DEFAULTS from the spec — starting values the owner balances per event, not permanent
+ * rules. An event stores only its overrides (`events.rules`); `mergeRules` lays them over the defaults and
+ * `validateRules` checks the result. Engine code takes `rules` as an argument and never imports the defaults.
+ */
+
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
+export const RARITIES: readonly Rarity[] = ['common', 'uncommon', 'rare', 'legendary'];
+
+export type RewardPool = 'buff' | 'sabotage' | 'general';
+export const REWARD_POOLS: readonly RewardPool[] = ['buff', 'sabotage', 'general'];
+
+export type Protection = 'portal-anchor' | 'mirror-charm' | 'shield';
+export type SpecialRoomKind = 'anvil' | 'joker' | 'shrine' | 'vault' | 'altar' | 'ancient-portal' | 'hall';
+export type DungeonTier = 'challenging' | 'hard' | 'extreme' | 'prestige';
+
+/** [min, max], both inclusive. */
+export type Range = [number, number];
+
+export interface PoolRules {
+  /** Relative weights of the rarity roll (§6). */
+  rarityWeights: Record<Rarity, number>;
+  /** Per-item weight inside a rarity; items not listed weigh 1. Membership comes from the item registry. */
+  itemWeights: Record<string, number>;
+}
+
+export interface TierReward {
+  /** Item rolls from the general pool. */
+  rolls: number;
+  minRarity: Rarity;
+  maxRarity: Rarity;
+  /** Chance that one roll is upgraded to legendary. */
+  legendaryChance: number;
+  badge: boolean;
+}
+
+export interface EventRules {
+  visibility: { rivals: 'always' | 'in-sight' };
+  hostile: { order: Protection[]; revealAttacker: boolean };
+  lockpick: { successChance: number };
+  cloak: { allowBoss: boolean; allowDuringContract: boolean };
+  oracleEye: { rooms: number; mode: 'line' | 'corridor' };
+  dungeonCompass: { mode: 'path' | 'straight' };
+  footprints: { nameTeams: boolean };
+  curse: { delta: number; maxActive: number };
+  taskModifiers: { pointsStep: number; maxStack: number };
+  contract: { offerSize: number; targetMinutes: Range; locksBoss: boolean; locksOptional: boolean };
+  rewards: {
+    pools: Record<RewardPool, PoolRules>;
+    rarityFallback: 'lower-then-higher' | 'higher-then-lower';
+    autoPool: 'buff' | 'sabotage';
+    keyDropChance: number;
+  };
+  luckyCoin: { keepRarity: boolean };
+  greedyHands: { options: number; appliesToExtras: boolean };
+  scavengerBag: { count: number; rarity: Rarity; pool: RewardPool; includesBoss: boolean };
+  bossPlacement: { rewards: Rarity[]; pool: RewardPool };
+  rooms: {
+    /** Monster rooms are at least this share of a labyrinth's rooms. */
+    monsterMinShare: number;
+    /** Counts for a ~49-room labyrinth; scaled to the real room count by the generator. */
+    chests: Range;
+    specials: Range;
+    trials: Range;
+    specialPool: Record<SpecialRoomKind, { weight: number; max: number }>;
+    mimicChance: number;
+  };
+  mimic: { fightItems: number; stealItems: number; reserveWhileFighting: boolean };
+  mimicLure: { fightItems: number; minRarity: Rarity; extraRolls: number; includeContents: boolean };
+  baitChest: { rewardItems: number };
+  anvil: { usesPerTeam: number };
+  joker: { usesPerTeam: number };
+  shrine: { bossDelta: number; reward: { extraRolls: number; minRarity: Rarity; legendaryChanceBonus: number } };
+  vault: { reward: { guaranteed: Rarity[]; rolls: number } };
+  trial: { keepProgress: boolean; reward: { guaranteed: Rarity[]; rolls: number } };
+  altar: {
+    usesPerTeam: number;
+    offerings: {
+      common: { effect: 'reveal-neighbour-tasks'; radius: number };
+      uncommon: { effect: 'better-next-monster-reward'; minRarity: Rarity };
+      rare: { effect: 'next-boss-delta'; delta: number };
+    };
+  };
+  ca: {
+    monsterBonusChance: number;
+    monsterBonusMaxPerLabyrinth: number;
+    monsterBonusScope: 'in-room';
+    hall: { chance: number; scope: 'anywhere' | 'in-room' };
+    doors: { perLabyrinth: number; requireDiscovery: boolean };
+    prestige: { firstTeamOnly: boolean };
+    tierRewards: Record<DungeonTier, TierReward>;
+  };
+}
+
+/** Dev defaults from `docs/DUNGEON-SYSTEMS.md` (agreed 2026-10-01). Starting values only. */
+export const DEFAULT_RULES: EventRules = {
+  visibility: { rivals: 'in-sight' }, // owner 2026-10-01 (Q1)
+  hostile: { order: ['portal-anchor', 'mirror-charm', 'shield'], revealAttacker: true }, // Mirror before Shield (Q6)
+  lockpick: { successChance: 0.5 },
+  cloak: { allowBoss: false, allowDuringContract: false },
+  oracleEye: { rooms: 3, mode: 'line' },
+  dungeonCompass: { mode: 'path' },
+  footprints: { nameTeams: false },
+  curse: { delta: 1, maxActive: 1 },
+  taskModifiers: { pointsStep: 10, maxStack: 2 },
+  contract: { offerSize: 3, targetMinutes: [30, 60], locksBoss: true, locksOptional: true }, // team of 3–4, ≈ "Kill 50 Zulrah" (Q3)
+  rewards: {
+    pools: {
+      buff: { rarityWeights: { common: 55, uncommon: 28, rare: 14, legendary: 3 }, itemWeights: {} },
+      sabotage: { rarityWeights: { common: 0, uncommon: 0, rare: 92, legendary: 8 }, itemWeights: { 'swap-stone': 0.5 } },
+      general: { rarityWeights: { common: 50, uncommon: 30, rare: 16, legendary: 4 }, itemWeights: {} },
+    },
+    rarityFallback: 'lower-then-higher',
+    autoPool: 'buff',
+    keyDropChance: 0.15,
+  },
+  luckyCoin: { keepRarity: false },
+  greedyHands: { options: 3, appliesToExtras: false },
+  scavengerBag: { count: 1, rarity: 'common', pool: 'general', includesBoss: false },
+  bossPlacement: { rewards: ['legendary', 'rare', 'common'], pool: 'general' },
+  rooms: {
+    monsterMinShare: 0.62,
+    chests: [5, 7],
+    specials: [4, 6],
+    trials: [1, 2],
+    specialPool: {
+      anvil: { weight: 1, max: 1 },
+      joker: { weight: 1, max: 1 },
+      shrine: { weight: 1, max: 1 },
+      vault: { weight: 1, max: 1 },
+      altar: { weight: 1, max: 1 },
+      'ancient-portal': { weight: 1, max: 3 },
+      hall: { weight: 0, max: 1 }, // the Hall is placed by `ca.hall.chance`, not from the pool
+    },
+    mimicChance: 0.25,
+  },
+  mimic: { fightItems: 2, stealItems: 1, reserveWhileFighting: true },
+  mimicLure: { fightItems: 2, minRarity: 'uncommon', extraRolls: 1, includeContents: false },
+  baitChest: { rewardItems: 0 },
+  anvil: { usesPerTeam: 1 },
+  joker: { usesPerTeam: 1 },
+  shrine: { bossDelta: 1, reward: { extraRolls: 1, minRarity: 'rare', legendaryChanceBonus: 0.1 } },
+  vault: { reward: { guaranteed: ['rare'], rolls: 1 } },
+  trial: { keepProgress: true, reward: { guaranteed: ['rare'], rolls: 1 } },
+  altar: {
+    usesPerTeam: 1,
+    offerings: {
+      common: { effect: 'reveal-neighbour-tasks', radius: 1 }, // owner 2026-10-01 (Q9)
+      uncommon: { effect: 'better-next-monster-reward', minRarity: 'uncommon' },
+      rare: { effect: 'next-boss-delta', delta: -1 },
+    },
+  },
+  ca: {
+    monsterBonusChance: 0.15,
+    monsterBonusMaxPerLabyrinth: 3,
+    monsterBonusScope: 'in-room',
+    hall: { chance: 0.15, scope: 'anywhere' },
+    doors: { perLabyrinth: 1, requireDiscovery: true },
+    prestige: { firstTeamOnly: false },
+    tierRewards: {
+      challenging: { rolls: 1, minRarity: 'common', maxRarity: 'uncommon', legendaryChance: 0, badge: false },
+      hard: { rolls: 1, minRarity: 'rare', maxRarity: 'rare', legendaryChance: 0, badge: false },
+      extreme: { rolls: 2, minRarity: 'rare', maxRarity: 'legendary', legendaryChance: 0.25, badge: false },
+      prestige: { rolls: 2, minRarity: 'legendary', maxRarity: 'legendary', legendaryChance: 1, badge: true },
+    },
+  },
+};
+
+/** An event's stored overrides: any subset of the rules. */
+export type RulesOverride = { [K in keyof EventRules]?: DeepPartial<EventRules[K]> };
+type DeepPartial<T> = T extends unknown[] ? T : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> } : T;
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Objects merge key by key; arrays and scalars replace. Never mutates its inputs. */
+export function mergeRules(base: EventRules, override: unknown): EventRules {
+  const merge = (a: unknown, b: unknown): unknown => {
+    if (b === undefined) return structuredClone(a);
+    if (!isObject(a) || !isObject(b)) return structuredClone(b);
+    const out: Record<string, unknown> = { ...structuredClone(a) };
+    for (const [k, v] of Object.entries(b)) out[k] = merge(a[k], v);
+    return out;
+  };
+  return merge(base, override ?? {}) as EventRules;
+}
+
+// --- validation -------------------------------------------------------------------------------------------------
+// The defaults give the shape and the leaf types; CHECKS add ranges and enums by path ('*' matches one key).
+// Paths listed in OPEN_RECORDS accept any key (item ids) whose value passes the record's check.
+
+type Check = { chance: true } | { int: true; min?: number; max?: number } | { num: true; min?: number; max?: number } | { oneOf: readonly string[] } | { range: true } | { listOf: readonly string[]; nonEmpty?: boolean };
+
+const CHECKS: [string, Check][] = [
+  ['visibility.rivals', { oneOf: ['always', 'in-sight'] }],
+  ['hostile.order', { listOf: ['portal-anchor', 'mirror-charm', 'shield'] }],
+  ['lockpick.successChance', { chance: true }],
+  ['oracleEye.rooms', { int: true, min: 1, max: 10 }],
+  ['oracleEye.mode', { oneOf: ['line', 'corridor'] }],
+  ['dungeonCompass.mode', { oneOf: ['path', 'straight'] }],
+  ['curse.delta', { int: true, min: 1 }],
+  ['curse.maxActive', { int: true, min: 1 }],
+  ['taskModifiers.pointsStep', { int: true, min: 1 }],
+  ['taskModifiers.maxStack', { int: true, min: 1 }],
+  ['contract.offerSize', { int: true, min: 1, max: 5 }],
+  ['contract.targetMinutes', { range: true }],
+  ['rewards.pools.*.rarityWeights.*', { num: true, min: 0 }],
+  ['rewards.pools.*.itemWeights.*', { num: true, min: 0 }],
+  ['rewards.rarityFallback', { oneOf: ['lower-then-higher', 'higher-then-lower'] }],
+  ['rewards.autoPool', { oneOf: ['buff', 'sabotage'] }],
+  ['rewards.keyDropChance', { chance: true }],
+  ['greedyHands.options', { int: true, min: 2, max: 5 }],
+  ['scavengerBag.count', { int: true, min: 1 }],
+  ['scavengerBag.rarity', { oneOf: RARITIES }],
+  ['scavengerBag.pool', { oneOf: REWARD_POOLS }],
+  ['bossPlacement.rewards', { listOf: RARITIES }],
+  ['bossPlacement.pool', { oneOf: REWARD_POOLS }],
+  ['rooms.monsterMinShare', { chance: true }],
+  ['rooms.chests', { range: true }],
+  ['rooms.specials', { range: true }],
+  ['rooms.trials', { range: true }],
+  ['rooms.specialPool.*.weight', { num: true, min: 0 }],
+  ['rooms.specialPool.*.max', { int: true, min: 0 }],
+  ['rooms.mimicChance', { chance: true }],
+  ['mimic.fightItems', { int: true, min: 0 }],
+  ['mimic.stealItems', { int: true, min: 0 }],
+  ['mimicLure.fightItems', { int: true, min: 0 }],
+  ['mimicLure.minRarity', { oneOf: RARITIES }],
+  ['mimicLure.extraRolls', { int: true, min: 0 }],
+  ['baitChest.rewardItems', { int: true, min: 0 }],
+  ['anvil.usesPerTeam', { int: true, min: 0 }],
+  ['joker.usesPerTeam', { int: true, min: 0 }],
+  ['shrine.bossDelta', { int: true, min: 0 }],
+  ['shrine.reward.extraRolls', { int: true, min: 0 }],
+  ['shrine.reward.minRarity', { oneOf: RARITIES }],
+  ['shrine.reward.legendaryChanceBonus', { chance: true }],
+  ['vault.reward.guaranteed', { listOf: RARITIES }],
+  ['vault.reward.rolls', { int: true, min: 0 }],
+  ['trial.reward.guaranteed', { listOf: RARITIES }],
+  ['trial.reward.rolls', { int: true, min: 0 }],
+  ['altar.usesPerTeam', { int: true, min: 0 }],
+  ['altar.offerings.common.effect', { oneOf: ['reveal-neighbour-tasks'] }],
+  ['altar.offerings.common.radius', { int: true, min: 1, max: 3 }],
+  ['altar.offerings.uncommon.effect', { oneOf: ['better-next-monster-reward'] }],
+  ['altar.offerings.uncommon.minRarity', { oneOf: RARITIES }],
+  ['altar.offerings.rare.effect', { oneOf: ['next-boss-delta'] }],
+  ['altar.offerings.rare.delta', { int: true, max: -1 }],
+  ['ca.monsterBonusChance', { chance: true }],
+  ['ca.monsterBonusMaxPerLabyrinth', { int: true, min: 0 }],
+  ['ca.monsterBonusScope', { oneOf: ['in-room'] }],
+  ['ca.hall.chance', { chance: true }],
+  ['ca.hall.scope', { oneOf: ['anywhere', 'in-room'] }],
+  ['ca.doors.perLabyrinth', { int: true, min: 0 }],
+  ['ca.tierRewards.*.rolls', { int: true, min: 0 }],
+  ['ca.tierRewards.*.minRarity', { oneOf: RARITIES }],
+  ['ca.tierRewards.*.maxRarity', { oneOf: RARITIES }],
+  ['ca.tierRewards.*.legendaryChance', { chance: true }],
+];
+const OPEN_RECORDS = ['rewards.pools.*.itemWeights'];
+
+const matches = (pattern: string, path: string) => {
+  const p = pattern.split('.');
+  const q = path.split('.');
+  return p.length === q.length && p.every((seg, i) => seg === '*' || seg === q[i]);
+};
+
+function checkLeaf(path: string, value: unknown, check: Check | undefined, sample: unknown): string | null {
+  if (check && 'chance' in check) return typeof value === 'number' && value >= 0 && value <= 1 ? null : `${path} must be a number 0..1`;
+  if (check && ('int' in check || 'num' in check)) {
+    const kind = 'int' in check ? 'an integer' : 'a number';
+    if (typeof value !== 'number' || !Number.isFinite(value) || ('int' in check && !Number.isInteger(value))) return `${path} must be ${kind}`;
+    if (check.min !== undefined && value < check.min) return `${path} must be ≥ ${check.min}`;
+    if (check.max !== undefined && value > check.max) return `${path} must be ≤ ${check.max}`;
+    return null;
+  }
+  if (check && 'oneOf' in check) return typeof value === 'string' && check.oneOf.includes(value) ? null : `${path} must be one of ${check.oneOf.join(', ')}`;
+  if (check && 'range' in check) {
+    const ok = Array.isArray(value) && value.length === 2 && value.every((n) => Number.isInteger(n) && n >= 0) && value[0] <= value[1];
+    return ok ? null : `${path} must be [min, max] with whole numbers 0 ≤ min ≤ max`;
+  }
+  if (check && 'listOf' in check) {
+    if (!Array.isArray(value) || value.some((v) => typeof v !== 'string' || !check.listOf.includes(v))) return `${path} must be a list of ${check.listOf.join(', ')}`;
+    if (new Set(value).size !== value.length) return `${path} must not repeat a value`;
+    return null;
+  }
+  // no explicit check: same type as the default
+  if (typeof sample === 'boolean') return typeof value === 'boolean' ? null : `${path} must be true or false`;
+  if (typeof sample === 'number') return typeof value === 'number' && Number.isFinite(value) ? null : `${path} must be a number`;
+  if (typeof sample === 'string') return typeof value === 'string' ? null : `${path} must be text`;
+  return null;
+}
+
+/**
+ * Validates complete rules (or an override, with `partial`): the shape must follow `DEFAULT_RULES`, unknown keys are
+ * rejected, numbers and enums must be in range. Returns readable errors with their path; empty = valid.
+ */
+export function validateRules(rules: unknown, opts: { partial?: boolean } = {}): string[] {
+  const errors: string[] = [];
+  const walk = (value: unknown, sample: unknown, path: string) => {
+    const check = CHECKS.find(([p]) => matches(p, path))?.[1];
+    if (isObject(sample) && !check) {
+      if (!isObject(value)) {
+        errors.push(`${path || 'rules'} must be an object`);
+        return;
+      }
+      const open = OPEN_RECORDS.some((p) => matches(p, path));
+      for (const [k, v] of Object.entries(value)) {
+        const sub = path ? `${path}.${k}` : k;
+        if (!open && !(k in sample)) errors.push(`${sub} is not a known rule`);
+        else walk(v, open ? 1 : sample[k], sub);
+      }
+      if (!opts.partial && !open) for (const k of Object.keys(sample)) if (!(k in value)) errors.push(`${path ? `${path}.${k}` : k} is missing`);
+      return;
+    }
+    const err = checkLeaf(path, value, check, sample);
+    if (err) errors.push(err);
+  };
+  walk(rules, DEFAULT_RULES, '');
+  if (errors.length === 0 && !opts.partial) errors.push(...crossChecks(rules as EventRules));
+  return errors;
+}
+
+/** Rules that span several keys. */
+function crossChecks(r: EventRules): string[] {
+  const errors: string[] = [];
+  for (const pool of REWARD_POOLS) {
+    if (RARITIES.every((rarity) => r.rewards.pools[pool].rarityWeights[rarity] === 0)) errors.push(`rewards.pools.${pool}.rarityWeights must not all be 0`);
+  }
+  for (const [tier, t] of Object.entries(r.ca.tierRewards)) {
+    if (RARITIES.indexOf(t.minRarity) > RARITIES.indexOf(t.maxRarity)) errors.push(`ca.tierRewards.${tier}.minRarity must not be above maxRarity`);
+  }
+  return errors;
+}
+
+export class RulesError extends Error {
+  constructor(public readonly errors: string[]) {
+    super(`invalid event rules: ${errors.join('; ')}`);
+  }
+}
+
+/** The effective rules of an event: its stored override over the defaults. Throws `RulesError` when invalid. */
+export function resolveRules(override: unknown): EventRules {
+  const shape = validateRules(override ?? {}, { partial: true });
+  if (shape.length) throw new RulesError(shape);
+  const rules = mergeRules(DEFAULT_RULES, override);
+  const full = validateRules(rules);
+  if (full.length) throw new RulesError(full);
+  return rules;
+}
+
+/** What the client may know: only values it renders (odds in tooltips, the rival rule). Everything else stays on the server. */
+export interface PublicRules {
+  visibility: EventRules['visibility'];
+  lockpick: EventRules['lockpick'];
+  oracleEye: Pick<EventRules['oracleEye'], 'rooms'>;
+  rewards: { pools: Record<RewardPool, Pick<PoolRules, 'rarityWeights'>> };
+}
+
+export function publicRules(r: EventRules): PublicRules {
+  const pool = (p: RewardPool) => ({ rarityWeights: { ...r.rewards.pools[p].rarityWeights } });
+  return {
+    visibility: { ...r.visibility },
+    lockpick: { ...r.lockpick },
+    oracleEye: { rooms: r.oracleEye.rooms },
+    rewards: { pools: { buff: pool('buff'), sabotage: pool('sabotage'), general: pool('general') } },
+  };
+}

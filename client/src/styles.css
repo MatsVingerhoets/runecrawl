@@ -71,6 +71,10 @@ body { margin: 0; }
 .admin .team { border-top: 1px solid #3a2a1a; padding-top: 0.5rem; }
 .admin .msg { color: #ffb000; margin-left: 1rem; }
 .admin a { color: #ffb000; }
+.admin .rules textarea { display: block; box-sizing: border-box; width: 100%; margin: 0.3rem 0; font: 0.85rem/1.3 ui-monospace, monospace; background: #221c16; color: #e8d9b0; border: 1px solid #5a2d0c; padding: 0.4rem; }
+.admin .rules pre { max-height: 24rem; overflow: auto; font-size: 0.8rem; background: #1a1510; padding: 0.5rem; }
+.admin .rules .hint { font-size: 0.85rem; opacity: 0.85; }
+.admin .bad { color: #ff7b5c; margin-left: 1rem; }
 .pixi-host {
   width: 100%;
   height: min(62vh, 44rem);

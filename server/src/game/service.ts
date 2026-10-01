@@ -1,12 +1,15 @@
 import { and, eq } from 'drizzle-orm';
-import { buildTeamView, initialState, move, normalizeState, openChest, teleport, useKey, type Board, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { buildTeamView, initialState, move, normalizeState, openChest, teleport, useKey, type Board, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from './boards/index.js';
+import { rulesFor } from './rules.js';
 
 export interface GameContext {
   event: typeof schema.events.$inferSelect;
   board: Board;
   team: typeof schema.teams.$inferSelect;
+  /** The event's effective rules (sys-01). */
+  rules: EventRules;
 }
 
 /** The running event + the user's team in it, or null when there is nothing to play. */
@@ -21,10 +24,10 @@ export async function contextForUser(db: Db, userId: string): Promise<GameContex
     .limit(1);
   const team = rows[0]?.team;
   if (!team) return null;
-  return { event, board: getBoard(event.boardId), team };
+  return { event, board: getBoard(event.boardId), team, rules: rulesFor(event) };
 }
 
-export async function loadState(db: Db, ctx: GameContext): Promise<TeamState> {
+export async function loadState(db: Db, ctx: Pick<GameContext, 'event' | 'team' | 'board'>): Promise<TeamState> {
   const row = await db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, ctx.team.id) });
   if (row) return normalizeState(ctx.board, row.state);
   const state = initialState(ctx.board);

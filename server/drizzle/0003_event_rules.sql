@@ -1,0 +1,2 @@
+ALTER TABLE "events" ADD COLUMN "rules" jsonb DEFAULT '{}'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "events" ADD COLUMN "seed" integer DEFAULT floor(random() * 2147483647)::integer NOT NULL;

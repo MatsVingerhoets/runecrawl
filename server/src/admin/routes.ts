@@ -48,6 +48,26 @@ export async function adminRoutes(app: FastifyInstance, opts: { db: Db }): Promi
     }
   });
 
+  app.get<{ Params: { id: string } }>('/api/admin/events/:id/rules', guard, async (req, reply) => {
+    try {
+      return await admin.eventRules(db, req.params.id);
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
+  /** Body = the full override object (replaces the stored one); `{}` resets to the dev defaults. */
+  app.put<{ Params: { id: string }; Body: unknown }>('/api/admin/events/:id/rules', guard, async (req, reply) => {
+    try {
+      const effective = await admin.setEventRules(db, req.params.id, req.body ?? {});
+      await admin.logAdmin(db, req.auth!.userId, 'event.rules', { eventId: req.params.id, override: req.body ?? {} });
+      await nudge();
+      return { ok: true, effective };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
   app.put<{ Params: { id: string }; Body: { day?: string; password?: string } }>('/api/admin/events/:id/passwords', guard, async (req, reply) => {
     try {
       await admin.setPassword(db, req.params.id, req.body?.day ?? '', req.body?.password ?? '');

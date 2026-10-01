@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { TeamState } from '@runecrawl/shared';
+import type { EventRules, TeamState } from '@runecrawl/shared';
 
 interface Overview {
   event: { id: string; name: string; status: 'draft' | 'running' | 'finished'; boardId: string; startsAt: string | null; endsAt: string | null } | null;
@@ -122,6 +122,8 @@ export function AdminPage() {
           </>
         )}
       </section>
+
+      {ev && <RulesPanel key={ev.id} eventId={ev.id} />}
 
       {ev && (
         <section>
@@ -280,6 +282,78 @@ export function AdminPage() {
         </section>
       )}
     </main>
+  );
+}
+
+interface RulesResponse {
+  override: Record<string, unknown>;
+  effective: EventRules | null;
+  defaults: EventRules;
+  errors: string[];
+}
+
+/**
+ * Event rules (sys-01): the event stores only what differs from the dev defaults; the server validates every save and
+ * rejects it whole when anything is wrong. The effective rules (defaults + overrides) are shown read-only.
+ */
+function RulesPanel({ eventId }: { eventId: string }) {
+  const url = `/api/admin/events/${eventId}/rules`;
+  const [data, setData] = useState<RulesResponse | null>(null);
+  const [text, setText] = useState('');
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const apply = useCallback((json: RulesResponse) => {
+    setData(json);
+    setText(JSON.stringify(json.override, null, 2));
+  }, []);
+  const load = useCallback(async () => {
+    const res = await fetch(url);
+    if (res.ok) apply((await res.json()) as RulesResponse);
+    else setNote({ ok: false, text: `cannot load rules (HTTP ${res.status})` });
+  }, [url, apply]);
+  useEffect(() => {
+    let active = true;
+    fetch(url)
+      .then(async (res) => {
+        if (active && res.ok) apply((await res.json()) as RulesResponse);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [url, apply]);
+
+  const save = async (override: unknown) => {
+    const r = await call('PUT', url, override);
+    setNote(r.ok ? { ok: true, text: 'rules saved' } : { ok: false, text: r.error! });
+    if (r.ok) await load();
+  };
+  const submit = () => {
+    try {
+      void save(JSON.parse(text || '{}'));
+    } catch {
+      setNote({ ok: false, text: 'not valid JSON' });
+    }
+  };
+
+  return (
+    <section className="rules">
+      <h2>Rules</h2>
+      <p className="hint">Dev defaults from <code>docs/DUNGEON-SYSTEMS.md</code>. Store only what you change, e.g. <code>{'{ "lockpick": { "successChance": 0.6 } }'}</code>.</p>
+      {data?.errors.length ? <p className="bad">Stored rules are invalid — the event cannot start: {data.errors.join('; ')}</p> : null}
+      <label htmlFor="rules-override">Overrides (JSON)</label>
+      <textarea id="rules-override" value={text} onChange={(e) => setText(e.target.value)} rows={6} spellCheck={false} />
+      <div>
+        <button onClick={submit}>Save rules</button>
+        <button onClick={() => confirm('Reset every rule to the dev defaults?') && void save({})}>Reset to defaults</button>
+        {note && <span className={note.ok ? 'msg' : 'bad'}>{note.text}</span>}
+      </div>
+      {data?.effective && (
+        <details>
+          <summary>Effective rules</summary>
+          <pre>{JSON.stringify(data.effective, null, 2)}</pre>
+        </details>
+      )}
+    </section>
   );
 }
 

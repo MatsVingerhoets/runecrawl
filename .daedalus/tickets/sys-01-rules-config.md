@@ -1,6 +1,6 @@
 ---
 title: Add configurable event rules with dev defaults
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-01
 ---
@@ -28,14 +28,16 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `sys-00-spec-signoff`
 
 Acceptance criteria:
-- [ ] `rules.test.ts`: defaults validate; deep merge replaces arrays; invalid overrides are rejected with a path
-- [ ] Migration adds `events.rules`; an event without overrides gets exactly `DEFAULT_RULES`
-- [ ] `PUT /api/admin/events/:id/rules` with an invalid value returns 400 and leaves the stored rules unchanged (routes test)
-- [ ] `GET /api/game` only carries the public subset (test asserts a server-only key is absent)
-- [ ] Admin panel shows the effective rules and saves a valid override; verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] `rules.test.ts`: defaults validate; deep merge replaces arrays; invalid overrides are rejected with a path
+- [x] Migration adds `events.rules`; an event without overrides gets exactly `DEFAULT_RULES`
+- [x] `PUT /api/admin/events/:id/rules` with an invalid value returns 400 and leaves the stored rules unchanged (routes test)
+- [x] `GET /api/game` only carries the public subset (test asserts a server-only key is absent)
+- [x] Admin panel shows the effective rules and saves a valid override; verified with daedalus-browse screenshots (desktop + 390 px phone)
 
 **Test scenarios:**
 - Given an override `{ lockpick: { successChance: 0.8 } }`, when rules are loaded, then `successChance` is 0.8 and every other key is the default.
 - Given an override `{ hostile: { order: ['shield'] } }`, then the merged order is `['shield']` (array replaced, not concatenated).
 - Given a stored override that became invalid after a code change, when the event loads, then the server logs the error and refuses to start the event with bad rules rather than silently using half of them.
 - Given a non-admin user, when they call the rules endpoints, then they get 403.
+
+2026-10-01 done: `shared/src/game/rules.ts` (`EventRules`, `DEFAULT_RULES` = the spec's dev defaults for every group, `mergeRules`, `validateRules` (shape from the defaults + range/enum checks by path, open records for item weights, cross-key checks), `resolveRules`, `RulesError`, `publicRules`); migration `0003_event_rules` adds `events.rules` (jsonb, `{}`) and `events.seed` (random int, for the server's rolls); `rulesFor` in `server/src/game/rules.ts`, `GameContext.rules`; `GET`/`PUT /api/admin/events/:id/rules` (logged as `event.rules`), starting an event with invalid stored rules is refused; `GET /api/game` carries `rules` = public subset; admin panel "Rules" section (overrides JSON editor, reset, effective rules). Tests: `rules.test.ts` (13) + admin routes. Verified desktop + 390 px (the page's horizontal scroll at 390 px comes from the older Players / drops tables, not this panel). The owner's dev event keeps `{}` = the defaults.

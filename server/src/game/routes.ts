@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { publicRules } from '@runecrawl/shared';
 import type { Db } from '../db/index.js';
 import { contextForUser, moveTeam, openChestForTeam, teamTokens, teleportTeam, useKeyForTeam, viewForTeam } from './service.js';
 
@@ -17,6 +18,8 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
       view: await viewForTeam(db, ctx, revealAll),
       teams: await teamTokens(db, ctx.event.id),
       revealAll,
+      /** Only the rules the client renders (sys-01); the rest stays on the server. */
+      rules: publicRules(ctx.rules),
     };
   });
 

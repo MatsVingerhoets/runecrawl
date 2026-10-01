@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, ne } from 'drizzle-orm';
-import { normalizeState, taskComplete, type TeamState } from '@runecrawl/shared';
+import { DEFAULT_RULES, normalizeState, resolveRules, RulesError, taskComplete, validateRules, type EventRules, type RulesOverride, type TeamState } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from '../game/boards/index.js';
 import { placeholderBoard } from '../game/boards/placeholder.js';
@@ -90,6 +90,8 @@ export async function updateEvent(db: Db, eventId: string, patch: { name?: strin
       if (event.status !== 'draft') throw new AdminError('only a draft event can be started', 409);
       const teams = await db.select().from(schema.teams).where(eq(schema.teams.eventId, eventId));
       if (teams.length === 0) throw new AdminError('add at least one team before starting', 409);
+      const bad = rulesProblems(event.rules);
+      if (bad.length) throw new AdminError(`fix the event rules before starting: ${bad.join('; ')}`, 409);
       set.status = 'running';
       if (!event.startsAt && patch.startsAt === undefined) set.startsAt = new Date();
     } else if (patch.status === 'finished') {
@@ -100,6 +102,36 @@ export async function updateEvent(db: Db, eventId: string, patch: { name?: strin
   }
   const [updated] = await db.update(schema.events).set(set).where(eq(schema.events.id, eventId)).returning();
   return updated!;
+}
+
+const rulesProblems = (override: unknown): string[] => {
+  try {
+    resolveRules(override);
+    return [];
+  } catch (err) {
+    if (err instanceof RulesError) return err.errors;
+    throw err;
+  }
+};
+
+/** Stored overrides, the effective rules and the defaults side by side (sys-01). Invalid stored rules are reported, not thrown. */
+export async function eventRules(db: Db, eventId: string): Promise<{ override: RulesOverride; effective: EventRules | null; defaults: EventRules; errors: string[] }> {
+  const event = await db.query.events.findFirst({ where: eq(schema.events.id, eventId) });
+  if (!event) throw new AdminError('unknown event', 404);
+  const errors = rulesProblems(event.rules);
+  return { override: event.rules, effective: errors.length ? null : resolveRules(event.rules), defaults: DEFAULT_RULES, errors };
+}
+
+/** Replaces the event's overrides. Invalid input is rejected whole (400) and the stored rules stay as they were. */
+export async function setEventRules(db: Db, eventId: string, override: unknown): Promise<EventRules> {
+  const event = await db.query.events.findFirst({ where: eq(schema.events.id, eventId) });
+  if (!event) throw new AdminError('unknown event', 404);
+  if (typeof override !== 'object' || override === null || Array.isArray(override)) throw new AdminError('rules must be a JSON object');
+  const shape = validateRules(override, { partial: true });
+  const errors = shape.length ? shape : rulesProblems(override);
+  if (errors.length) throw new AdminError(errors.join('; '));
+  await db.update(schema.events).set({ rules: override as RulesOverride }).where(eq(schema.events.id, eventId));
+  return resolveRules(override);
 }
 
 export async function setPassword(db: Db, eventId: string, day: string, password: string) {

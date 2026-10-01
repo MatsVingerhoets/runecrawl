@@ -11,7 +11,8 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import type { TeamState } from '@runecrawl/shared';
+import { sql } from 'drizzle-orm';
+import type { RulesOverride, TeamState } from '@runecrawl/shared';
 import { randomBytes } from 'node:crypto';
 
 const id = () => uuid('id').primaryKey().defaultRandom();
@@ -67,6 +68,10 @@ export const events = pgTable('events', {
   boardId: text('board_id').notNull(),
   startsAt: timestamp('starts_at', { withTimezone: true }),
   endsAt: timestamp('ends_at', { withTimezone: true }),
+  /** Overrides of the dev-default rules (sys-01, `shared/src/game/rules.ts`); `{}` = the defaults. */
+  rules: jsonb('rules').$type<RulesOverride>().notNull().default({}),
+  /** Seed for the server's random rolls (rewards, lockpicks, …), fixed per event so tests and replays are deterministic. */
+  seed: integer('seed').notNull().default(sql`floor(random() * 2147483647)::integer`),
   createdAt: createdAt(),
 });
 
