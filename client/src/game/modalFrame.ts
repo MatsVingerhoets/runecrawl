@@ -331,20 +331,20 @@ export function dividerArt(W: number, H: number): ArtGrid {
 }
 
 export type ButtonLook = 'use' | 'cancel' | 'disabled';
-/** Buttons are at least 24 art px tall (48 screen px, over the 44-px touch minimum). */
-export const BUTTON_MIN = { w: 40, h: 24 };
+/** Buttons are 22 art px tall (44 screen px, the touch minimum; owner, 2026-10-01: less bulky, closer to the reference). */
+export const BUTTON_MIN = { w: 40, h: 22 };
 
 /**
- * A modal button (item-modal-02) for a W × H art-px box: chamfered (2 px), joint-brown outline, a trim (brass for
- * Use item, dark brass for Cancel, crack brown when disabled), then a bevel — a lit top row and a 2-px shadow at the
- * bottom; `pressed` flips it (shadow on top, no bottom shadow) so the face sinks. Disabled is flat stone with a
- * diagonal hatch, so it reads as off without relying on colour.
+ * A modal button (item-modal-02) for a W × H art-px box, slim like the reference: 2-px cut corners, joint-brown outline,
+ * a bright brass ring on both Use item and Cancel (crack brown when disabled) lit on its top / left, a thin dark brass
+ * line inside it, then a 1-px lit top row and a 1-px shade at the bottom; `pressed` flips that (shade on top) so the face sinks. Disabled is
+ * flat stone with a diagonal hatch, so it reads as off without relying on colour.
  */
 export function buttonArt(look: ButtonLook, pressed = false) {
   return (W: number, H: number): ArtGrid => {
     W = Math.max(W, BUTTON_MIN.w);
     H = Math.max(H, BUTTON_MIN.h);
-    const [lit, trim, light, fill, shade] = look === 'use' ? ['H', 'G', 't', 'B', 'b'] : look === 'cancel' ? ['G', 'd', 'w', 'N', 'n'] : ['c', 'c', 'j', 'j', 'j'];
+    const [lit, trim, light, fill, shade] = look === 'use' ? ['H', 'G', 't', 'B', 'b'] : look === 'cancel' ? ['H', 'G', 'w', 'N', 'n'] : ['c', 'c', 'j', 'j', 'j'];
     const CUT = 2;
     const g = grid(W, H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -353,10 +353,11 @@ export function buttonArt(look: ButtonLook, pressed = false) {
       if (d < 0) continue;
       let k: string;
       if (d === 0) k = 'o';
-      else if (d === 1) k = t === 1 || l === 1 || l + t - CUT === 1 ? lit! : trim!; // trim lit along the top / left
+      else if (d === 1) k = t === 1 || l === 1 || l + t - CUT === 1 ? lit! : trim!; // bright trim ring, lit along the top / left
+      else if (d === 2) k = look === 'disabled' ? 'c' : 'd'; // thin dark line inside the ring
       else if (look === 'disabled') k = (x + y) % 5 === 0 ? 's' : fill!;
-      else if (pressed) k = t <= 3 ? shade! : fill!;
-      else k = t === 2 ? light! : b <= 3 ? shade! : fill!;
+      else if (pressed) k = t === 3 ? shade! : fill!;
+      else k = t === 3 ? light! : b === 3 ? shade! : fill!;
       g[y]![x] = k;
     }
     return g;

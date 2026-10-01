@@ -30,7 +30,7 @@ describe('modalArt (item-modal-01)', () => {
 });
 
 describe('modal parts (item-modal-02)', () => {
-  const parts = { plaque: plaqueArt(180, 26), stage: stageArt(80, 70), panel: panelArt(180, 40), divider: dividerArt(156, 7), use: buttonArt('use')(168, 26), cancel: buttonArt('cancel')(168, 26), off: buttonArt('disabled')(168, 26) };
+  const parts = { plaque: plaqueArt(180, 26), stage: stageArt(80, 70), panel: panelArt(180, 40), divider: dividerArt(156, 7), use: buttonArt('use')(136, 22), cancel: buttonArt('cancel')(136, 22), off: buttonArt('disabled')(136, 22) };
 
   it('are built at the asked size from the UI neutral palette only', () => {
     for (const [name, g] of Object.entries(parts)) {
@@ -42,14 +42,14 @@ describe('modal parts (item-modal-02)', () => {
   });
 
   it('the pressed button face differs from the resting one (shade moves to the top)', () => {
-    const rest = buttonArt('use')(168, 26), pressed = buttonArt('use', true)(168, 26);
+    const rest = buttonArt('use')(136, 22), pressed = buttonArt('use', true)(136, 22);
     expect(pressed).not.toEqual(rest);
-    expect(pressed[2]![80]).toBe('b');
-    expect(rest[2]![80]).toBe('t');
+    expect(pressed[3]![60]).toBe('b');
+    expect(rest[3]![60]).toBe('t');
   });
 
   it('disabled is hatched, so it reads as off without colour', () => {
-    const inner = parts.off.slice(3, -3).flatMap((r) => r.slice(3, -3));
+    const inner = parts.off.slice(4, -4).flatMap((r) => r.slice(4, -4));
     expect(new Set(inner)).toEqual(new Set(['j', 's']));
   });
 });
