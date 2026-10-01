@@ -191,3 +191,6 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .modal-sprite { width: 160px; margin: 12px auto 4px; }
 .modal-sprite > .pixel-box > .pixel-box-content { height: 140px; display: flex; align-items: center; justify-content: center; }
 .modal-sprite img { width: 120px; height: 120px; image-rendering: pixelated; }
+/* description panel: Jersey 10 at 2× its 10-px grid */
+.modal-panel { margin: 6px 0 0; }
+.modal-panel > .pixel-box > .pixel-box-content { padding: 9px 14px 11px; font-size: 20px; line-height: 20px; overflow-wrap: anywhere; }

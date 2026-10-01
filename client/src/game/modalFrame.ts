@@ -281,3 +281,25 @@ export function stageArt(W: number, H: number): ArtGrid {
   }
   return g;
 }
+
+/** Smallest description panel. */
+export const PANEL_MIN = { w: 12, h: 8 };
+
+/**
+ * The description panel (item-modal-02): pressed into the page — a crack-brown outline with 1-px cut corners, a shaded
+ * inner edge along the top / left and a lit one along the bottom / right, an aged-parchment field for the text.
+ */
+export function panelArt(W: number, H: number): ArtGrid {
+  W = Math.max(W, PANEL_MIN.w);
+  H = Math.max(H, PANEL_MIN.h);
+  const g = grid(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const l = x, t = y, r = W - 1 - x, b = H - 1 - y;
+    const d = Math.min(l, t, r, b, l + t - 1, r + t - 1, l + b - 1, r + b - 1);
+    if (d < 0) continue;
+    if (d === 0) g[y]![x] = 'c';
+    else if (d === 1) g[y]![x] = t === 1 || l === 1 ? 'q' : 'L';
+    else g[y]![x] = 'D';
+  }
+  return g;
+}

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { CREST_RISE, MODAL_COLORS, MODAL_MIN, modalArt, PLAQUE_MIN, plaqueArt, STAGE, stageArt, type ArtGrid } from './modalFrame';
+import { CREST_RISE, MODAL_COLORS, MODAL_MIN, modalArt, PANEL_MIN, panelArt, PLAQUE_MIN, plaqueArt, STAGE, stageArt, type ArtGrid } from './modalFrame';
 
 /** 1 art px = 2 screen px, the board's density (owner, 2026-10-01). */
 const SCALE = 2;
@@ -103,4 +103,9 @@ export function ModalSprite({ src }: { src: string }) {
       <img src={src} alt="" />
     </PixelBox>
   );
+}
+
+/** The description panel (item-modal-02): the item's 1–3 sentences, pressed into the page. */
+export function ModalPanel({ children }: { children?: ReactNode }) {
+  return <PixelBox art={panelArt} min={PANEL_MIN} className="modal-panel">{children}</PixelBox>;
 }
