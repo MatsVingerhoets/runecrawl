@@ -198,15 +198,15 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* divider + the question under it */
 .modal-divider { margin: 14px 24px 8px; }
 .modal-divider > .pixel-box > .pixel-box-content { height: 14px; }
-.modal-ask { margin: 0 0 10px; font-size: 20px; line-height: 20px; }
-/* buttons (slim, owner 2026-10-01): ~2/3 of the modal width, centred, 44 px tall, Jersey 10 at 3× without a drop shadow (the shadow and the dark bottom band read bulky), parchment text; disabled = dim text;
+.modal-ask { margin: 0 0 8px; font-size: 20px; line-height: 20px; }
+/* buttons copied from the owner's reference (2026-10-01): 272 × 60, 4 px apart, cream Jersey 10 at 3×, parchment text; disabled = dim text;
    keyboard focus = a 2-px joint-brown ring 2 px out (a parchment ring vanished on the page) */
-.modal-button { display: block; width: min(272px, 80%); margin: 8px auto 0; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.modal-button { display: block; width: min(272px, 80%); margin: 4px auto 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; cursor: pointer; } /* no app-wide button shadow */
 .modal-button:hover, .modal-button:disabled { background: none; }
 .modal-button:disabled { cursor: not-allowed; }
 .modal-button:focus { outline: none; }
 .modal-button:focus-visible .pixel-box { outline: 2px solid #2c1f10; outline-offset: 2px; }
-.modal-button-art > .pixel-box > .pixel-box-content { box-sizing: border-box; height: 44px; display: flex; align-items: center; justify-content: center; padding-bottom: 2px; font-size: 30px; line-height: 28px; color: #e8d9b0; }
-.modal-button.is-pressed .modal-button-art > .pixel-box > .pixel-box-content { padding: 2px 0 0; }
+.modal-button-art > .pixel-box > .pixel-box-content { box-sizing: border-box; height: 60px; display: flex; align-items: center; justify-content: center; padding-bottom: 2px; font-size: 30px; line-height: 28px; letter-spacing: 1px; color: #f4e4b8; }
+.modal-button.is-pressed .modal-button-art > .pixel-box > .pixel-box-content { padding: 4px 0 0; }
 .modal-button-disabled .modal-button-art > .pixel-box > .pixel-box-content { color: #a8875a; text-shadow: none; }
 .modal-reason { margin: 8px 12px 0; font-size: 20px; line-height: 20px; color: #6b5a30; }

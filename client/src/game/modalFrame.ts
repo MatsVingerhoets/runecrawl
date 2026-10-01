@@ -17,6 +17,12 @@ export const MODAL_COLORS: Readonly<Record<string, string>> = {
   r: '#5a1a16', R: '#a02622', E: '#c8402e', e: '#e88a6a', // gem: shadow, body, lit facet, glint
   b: '#5c1a18', B: '#7e2120', t: '#a2392e', // button red: shadow, fill, top light
   n: '#3f2c20', N: '#604330', w: '#7d5a40', // button brown: shadow, fill, top light
+  // buttons copied from the owner's reference (art/ref/item-modal-target.png, sampled 2026-10-01)
+  K: '#0b0806', // button outline (the reference's near-black)
+  Y: '#f9c450', A: '#e3a034', Q: '#de9d37', O: '#d88a30', Z: '#ffe7a0', // Use item ring: top, left, right, bottom, corner glint
+  T: '#a6302f', k: '#56151a', u: '#611a1b', v: '#5b1516', x: '#741e1e', z: '#721b1c', // Use item: top band, left / right / bottom band, lower fill, last row
+  C: '#f6c67c', f: '#b3824d', h: '#ab7b46', F: '#b0824e', // Cancel ring: top, left, right, bottom
+  S: '#7b5a42', M: '#453024', V: '#4c3325', W: '#412c20', X: '#5c412f', U: '#563b2b', // Cancel: top band, left / right / bottom band, lower fill, last row
 };
 
 /** A grid of palette keys, null = transparent. */
@@ -331,34 +337,54 @@ export function dividerArt(W: number, H: number): ArtGrid {
 }
 
 export type ButtonLook = 'use' | 'cancel' | 'disabled';
-/** Buttons are 22 art px tall (44 screen px, the touch minimum; owner, 2026-10-01: less bulky, closer to the reference). */
-export const BUTTON_MIN = { w: 40, h: 22 };
+/** Buttons are 15 × n reference pixels, each 2 × 2 art px (60 screen px tall — the reference's size at our modal width). */
+export const BUTTON_MIN = { w: 40, h: 30 };
+
+/** Per look: ring top / left / right / bottom / top-left glint, band top / left / right / bottom, fill, lower fill, last fill row, spots. */
+const BUTTON_KEYS: Record<ButtonLook, string[]> = {
+  use: ['Y', 'A', 'Q', 'O', 'Z', 'T', 'k', 'u', 'v', 'B', 'x', 'z', 'x'],
+  cancel: ['C', 'f', 'h', 'F', 'C', 'S', 'M', 'V', 'W', 'N', 'X', 'U', 'X'],
+  disabled: ['c', 'c', 'c', 'c', 'c', 's', 'j', 'j', 'j', 'j', 'j', 'j', 's'],
+};
 
 /**
- * A modal button (item-modal-02) for a W × H art-px box, slim like the reference: 2-px cut corners, joint-brown outline,
- * a bright brass ring on both Use item and Cancel (crack brown when disabled) lit on its top / left, a thin dark brass
- * line inside it, then a 1-px lit top row and a 1-px shade at the bottom; `pressed` flips that (shade on top) so the face sinks. Disabled is
- * flat stone with a diagonal hatch, so it reads as off without relying on colour.
+ * A modal button (item-modal-02), copied from the owner's reference (owner, 2026-10-01: "copy the buttons exactly"):
+ * drawn on the reference's own grid — every button pixel is 2 × 2 art px (4 screen px) — from the outside in: a
+ * near-black outline with twice-stepped corners, a gold ring (bright top, orange bottom; pale tan on Cancel) with a stud in
+ * each inner corner (the top-left one a glint), an inner band (light along the top, dark along the sides and bottom),
+ * and the fill, darker towards the bottom with a few faint spots. `pressed` darkens the top band and lifts the bottom
+ * one so the face sinks. Disabled keeps the shape in flat stone with a hatch, so it reads as off without colour.
  */
 export function buttonArt(look: ButtonLook, pressed = false) {
   return (W: number, H: number): ArtGrid => {
     W = Math.max(W, BUTTON_MIN.w);
     H = Math.max(H, BUTTON_MIN.h);
-    const [lit, trim, light, fill, shade] = look === 'use' ? ['H', 'G', 't', 'B', 'b'] : look === 'cancel' ? ['H', 'G', 'w', 'N', 'n'] : ['c', 'c', 'j', 'j', 'j'];
-    const CUT = 2;
-    const g = grid(W, H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const l = x, t = y, r = W - 1 - x, b = H - 1 - y;
-      const d = Math.min(l, t, r, b, l + t - CUT, r + t - CUT, l + b - CUT, r + b - CUT);
+    const [rTop, rLeft, rRight, rBottom, glint, bTop, bLeft, bRight, bBottom, fill, lower, last, spot] = BUTTON_KEYS[look];
+    const uw = Math.floor(W / 2), uh = Math.floor(H / 2);
+    const u = grid(uw, uh);
+    const r = rng(uw * 31 + (look === 'use' ? 1 : look === 'cancel' ? 2 : 3));
+    const spots = new Set(Array.from({ length: Math.floor(uw / 9) }, () => `${3 + Math.floor(r() * (uw - 6))},${3 + Math.floor(r() * (uh - 6))}`));
+    for (let y = 0; y < uh; y++) for (let x = 0; x < uw; x++) {
+      const l = x, t = y, rr = uw - 1 - x, b = uh - 1 - y;
+      const d = Math.min(l, t, rr, b, l + t - 2, rr + t - 2, l + b - 2, rr + b - 2); // corners stepped twice, like the reference
       if (d < 0) continue;
       let k: string;
-      if (d === 0) k = 'o';
-      else if (d === 1) k = t === 1 || l === 1 || l + t - CUT === 1 ? lit! : trim!; // bright trim ring, lit along the top / left
-      else if (d === 2) k = look === 'disabled' ? 'c' : 'd'; // thin dark line inside the ring
-      else if (look === 'disabled') k = (x + y) % 5 === 0 ? 's' : fill!;
-      else if (pressed) k = t === 3 ? shade! : fill!;
-      else k = t === 3 ? light! : b === 3 ? shade! : fill!;
-      g[y]![x] = k;
+      if (d === 0) k = 'K';
+      else if (d === 1) k = t === 1 ? rTop! : b === 1 ? rBottom! : l === 1 ? rLeft! : rRight!;
+      else if (d === 2) k = t === 2 ? (pressed ? bBottom! : bTop!) : b === 2 ? (pressed ? fill! : bBottom!) : l === 2 ? bLeft! : bRight!;
+      else if (look === 'disabled') k = (x + y) % 3 === 0 ? spot! : fill!;
+      else if (!pressed && b === 3) k = last!;
+      else k = spots.has(`${x},${y}`) ? spot! : y >= uh * 0.6 ? lower! : fill!;
+      u[y]![x] = k;
+    }
+    // gold studs in the inner corners of the ring; the top-left one catches the light
+    for (const [x, y, k] of [[2, 2, glint], [uw - 3, 2, rTop], [2, uh - 3, rBottom], [uw - 3, uh - 3, rTop]] as const) u[y]![x] = k!;
+    // up to art px: each button pixel 2 × 2; an odd width or height repeats the middle column / row
+    const g: ArtGrid = [];
+    for (let y = 0; y < H; y++) {
+      const uy = H % 2 && y >= H / 2 ? Math.floor((y - 1) / 2) : Math.floor(y / 2);
+      const row = u[Math.min(uy, uh - 1)]!;
+      g.push(Array.from({ length: W }, (_, x) => row[Math.min(W % 2 && x >= W / 2 ? Math.floor((x - 1) / 2) : Math.floor(x / 2), uw - 1)]!));
     }
     return g;
   };
