@@ -3,6 +3,7 @@
 // 2026-10-01: "the somewhat blockier style we use now").
 //   ui_modal_frame_01  9-slice source: 18-px corners (iron plate over the stone), 10-px stone edges, flat parchment middle
 //   ui_modal_crest_01  27 × 14: the red gem in a brass bezel with two small iron wings, centred on the top edge, 3 px above it
+//   ui_modal_page_01   224 × 320 page texture (stains, flecks, hairline cracks), never tiled, shown from its top-left at 2×
 //   modal-frame-01.png review capture: a 170 × 240 frame at 2× over the dimmed board + a 6× zoom of the top-left corner
 // Usage: node scripts/modal-kit.mjs → art/gen/ui_modal_frame_01.png + client/public/art/ui/ + client/public/art/modal-frame-01.png
 import fs from 'node:fs';
@@ -12,6 +13,7 @@ const C = {
   o: '#2c1f10', // outline
   j: '#6f5a40', s: '#977c5a', m: '#b89b75', l: '#cdb48c', // stone: joint / shade, mid-dark, block, lit edge
   p: '#e3c590', P: '#e8d9b0', q: '#c29d68', // parchment page, its lit rim, its shaded rim
+  D: '#d6b882', c: '#b8955f', L: '#ecd3a2', // parchment wear: stain / aged edge, crack + stain core, light fleck
   a: '#3a3430', i: '#4b4642', I: '#6a625a', g: '#8a8178', // iron: shadow, plate, lit edge, glint
   d: '#7a5c28', G: '#b8923c', H: '#d0a048', // brass rivet: shadow, body, light
   r: '#5a1a16', R: '#a02622', E: '#c8402e', e: '#e88a6a', // gem: shadow, body, lit facet, glint
@@ -111,9 +113,57 @@ const CREST = GEM.map((row, y) => (WL[y - 5] ?? W0) + row + (WR[y - 5] ?? W0));
 /** Pastes rows of keys ('.' = keep what is there) into a grid. */
 const paste = (g, rows, x0, y0) => rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') g[y0 + y][x0 + x] = ch; }));
 
-/** The full frame at art size: border on the four sides, plates on the corners, flat page inside. */
-function frame(W, H) {
+// the page texture is one big image, never tiled (a repeat reads as wallpaper): larger than the widest modal page
+// (420 px max width → ~190 art px inside the border) and the tallest one; the modal shows its top-left part
+const PAGE_W = 224, PAGE_H = 320;
+/** Sparse flecks, soft ragged stains (no dark core) and a few wandering hairline cracks. Quiet on purpose — text sits on it. */
+function pageTexture(seed = 7) {
+  const r = rng(seed);
+  const g = grid(PAGE_W, PAGE_H, 'p');
+  const at = (x, y, k) => { if (x >= 0 && y >= 0 && x < PAGE_W && y < PAGE_H) g[y][x] = k; };
+  for (let n = 0; n < 14; n++) { // stains: ragged, a little wider than tall, radius 3–7
+    const cx = Math.floor(r() * PAGE_W), cy = Math.floor(r() * PAGE_H), rad = 3 + r() * 4;
+    for (let dy = -8; dy <= 8; dy++) for (let dx = -8; dx <= 8; dx++) {
+      const d = Math.hypot(dx, dy * 1.4) + r() * 1.6;
+      if (d < rad && r() < 0.85) at(cx + dx, cy + dy, 'D');
+    }
+  }
+  for (let n = 0; n < 7; n++) { // hairline cracks, now and then a one-pixel branch
+    let x = Math.floor(r() * PAGE_W), y = Math.floor(r() * PAGE_H);
+    const dx = r() < 0.5 ? 1 : -1;
+    for (let k = 0; k < 6 + Math.floor(r() * 9); k++) {
+      at(x, y, 'c');
+      if (r() < 0.12) at(x - dx, y + 1, 'c');
+      if (r() < 0.65) x += dx; else y += 1;
+      if (r() < 0.5) y += 1;
+    }
+  }
+  for (let n = 0; n < PAGE_W * PAGE_H * 0.02; n++) at(Math.floor(r() * PAGE_W), Math.floor(r() * PAGE_H), r() < 0.7 ? 'D' : 'L'); // flecks
+  return g;
+}
+const TILE = pageTexture();
+
+/** How deep (1–4 px) the aged band reaches at position u along an edge; steps every 3–6 px, repeats every 64 px. */
+function bandDepth(u, seed) {
+  const r = rng(seed);
+  let at = 0, d = 1;
+  const v = ((u % 64) + 64) % 64;
+  while (at <= v) { d = 1 + Math.floor(r() * 4); at += 3 + Math.floor(r() * 4); }
+  return d;
+}
+
+/** The full frame at art size: border on the four sides, plates on the corners, the page inside (flat, or `worn`). */
+function frame(W, H, { worn = false } = {}) {
   const g = grid(W, H, 'p');
+  if (worn) {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y][x] = TILE[y][x];
+    // aged band along the inside of the border (first page pixel = EDGE + 1 from the outside)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const dt = y - EDGE - 1, db = H - EDGE - 2 - y, dl = x - EDGE - 1, dr = W - EDGE - 2 - x;
+      if (Math.min(dt, db, dl, dr) < 0) continue;
+      if (dt < bandDepth(x, 3) || db < bandDepth(x, 5) || dl < bandDepth(y, 9) || dr < bandDepth(y, 13)) g[y][x] = g[y][x] === 'c' ? 'c' : 'D';
+    }
+  }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     // page rim: lit along the top / left, shaded along the bottom / right
     if (y === EDGE || x === EDGE) g[y][x] = 'P';
@@ -182,4 +232,9 @@ capture('modal-frame-01.png', frame(170, 240), 0, 0);
 const withCrest = [...Array.from({ length: CREST_RISE }, () => Array(171).fill(null)), ...frame(171, 240)];
 paste(withCrest, CREST, (171 - CREST[0].length) / 2, 0);
 capture('modal-frame-02.png', withCrest, 66, 0);
+// 03: + the worn page
+const worn = [...Array.from({ length: CREST_RISE }, () => Array(171).fill(null)), ...frame(171, 240, { worn: true })];
+paste(worn, CREST, (171 - CREST[0].length) / 2, 0);
+capture('modal-frame-03.png', worn, 8, 100);
+for (const f of ['art/gen/ui_modal_page_01.png', 'client/public/art/ui/ui_modal_page_01.png']) fs.writeFileSync(f, PNG.sync.write(toPng(TILE)));
 console.log('wrote ui_modal_frame_01', nine[0].length, nine.length, '+ modal-frame-01.png');

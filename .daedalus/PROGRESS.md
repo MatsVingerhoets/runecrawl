@@ -18,7 +18,7 @@
 
 **`sys-05-hostile-resolution` DONE (2026-10-01):** chain in `shared/src/game/hostile.ts`, wired into `useItem` (handlers act on `use.hostile.victim`), 241 tests green, lint green.
 
-**Item modal, 2026-10-01:** `item-modal-00` done (palette agreed, blocky 2× density). `item-modal-01` in doing: border + corner plates APPROVED; gem crest drawn, waiting for the owner (`scripts/modal-kit.mjs` → `ui_modal_crest_01`, https://runecrawl-dev.matsv.me/art/modal-frame-02.png). Next parts, one at a time: parchment wear (stains, cracks) → brass edge accents (side / bottom diamonds) → `/preview?scene=item-modal` (DOM 9-slice, desktop + 390 px) → `item-modal-02` plaque + buttons.
+**Item modal, 2026-10-01:** `item-modal-00` done (palette agreed, blocky 2× density). `item-modal-01` in doing: border + corner plates APPROVED; gem crest APPROVED (`ui_modal_crest_01`); worn page drawn, waiting for the owner (`ui_modal_page_01`, https://runecrawl-dev.matsv.me/art/modal-frame-03.png). Next parts, one at a time: brass edge accents (side / bottom diamonds) → `/preview?scene=item-modal` (DOM 9-slice, desktop + 390 px) → `item-modal-02` plaque + buttons.
 
 **`item-modal-00` (2026-10-01): palette rows PROPOSED** — `art/ITEM-MODAL.md` §3b, review page https://runecrawl-dev.matsv.me/art/ui-palette.html, capture `/art/ui-palette-proposal.png`. Waiting for the owner's OK; on OK: copy the rows into `art/CONTENT-KIT.md` §3 (UI neutral), mark the spec AGREED, DECISIONS entry, close 00, start `item-modal-01` (frame pieces, one part at a time).
 
