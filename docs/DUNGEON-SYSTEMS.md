@@ -239,6 +239,10 @@ rare; extreme → rare + 1 bonus roll with `legendaryChance` 0.25; prestige → 
   involved `team_state` rows **in team-id order** (no deadlocks), plus event tables inside the same transaction.
 - The Dink webhook, admin fixes and item use all use it: a drop and a Thief's Hand cannot overwrite each other.
 - Board-wide races (chest claims, boss places, trap firing) are decided by unique constraints inside the transaction.
+- Team control (owner 2026-10-01): every member controls the hero. Each team action carries the `stateVersion` the player
+  saw; if the team changed meanwhile it is refused as `stale` (nothing written, item kept). First answer wins on pending
+  choices; the feed names the acting member; rare / legendary / hostile / one-way actions confirm first. No captain
+  (`sys-16-team-control-guard`).
 - RNG is server-side; seeded per action (`events.seed`, a new column added by `sys-01-rules-config`, + action id) so tests are deterministic. The client never rolls.
 
 ## 10. Sync and feedback
