@@ -31,12 +31,26 @@ function direction(view: TeamView, from: string, to: string): string {
 }
 
 export function hotbarAction(view: TeamView, item: string): HotbarAction {
-  if (!item.startsWith('key:')) return { kind: 'message', text: 'This item does nothing yet.' };
+  if (!item.startsWith('key:')) return { kind: 'message', text: "I don't know how to use this yet." };
   const here = view.state.currentRoom;
   const doors = view.edges
     .filter((e) => (e.from === here || e.to === here) && e.door?.key === item && !e.door.open)
     .map((e) => (e.from === here ? e.to : e.from));
-  if (doors.length === 0) return { kind: 'message', text: 'No locked door next to you takes this key.' };
+  if (doors.length === 0) return { kind: 'message', text: "None of the doors here take this key." };
   if (doors.length === 1) return { kind: 'use-key', to: doors[0]! };
   return { kind: 'choose-door', doors: doors.map((to) => ({ to, label: `the ${direction(view, here, to)} door` })) };
 }
+
+/**
+ * What the team's hero says in its speech bubble over the board (owner, 2026-10-01: item feedback talks to you from
+ * the hero, not as text under the bar). `options` make it a question with tappable answers; `stamp` ties it to the
+ * room + inventory it was said in, so a move or a new item silences it.
+ */
+export interface Speech {
+  id: number;
+  stamp: string;
+  text: string;
+  options?: { label: string; pick: () => void }[];
+}
+
+export const speechStamp = (view: TeamView): string => `${view.state.currentRoom}|${JSON.stringify(view.state.inventory)}`;

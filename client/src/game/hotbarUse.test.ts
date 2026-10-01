@@ -30,9 +30,9 @@ describe('hotbarAction', () => {
   });
 
   it('says why when no door fits, and that other items do nothing yet', () => {
-    expect(hotbarAction(view(doors), 'key:steel')).toEqual({ kind: 'message', text: 'No locked door next to you takes this key.' });
+    expect(hotbarAction(view(doors), 'key:steel')).toEqual({ kind: 'message', text: "None of the doors here take this key." });
     expect(hotbarAction(view(doors.slice(1)), 'key:bronze').kind).toBe('message'); // the only bronze door left is already open
-    expect(hotbarAction(view(doors), 'shield')).toEqual({ kind: 'message', text: 'This item does nothing yet.' });
+    expect(hotbarAction(view(doors), 'shield')).toEqual({ kind: 'message', text: "I don't know how to use this yet." });
   });
 });
 

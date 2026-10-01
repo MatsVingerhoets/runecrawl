@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Hotbar } from './game/Hotbar';
+import { speechStamp, type Speech } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
@@ -41,6 +42,7 @@ function NotInvited() {
 export function App() {
   const auth = useMe();
   const { game, error, act, reveal, setReveal, freeMove: freeMoveOn, setFreeMove } = useGame(auth.kind === 'user');
+  const [speech, setSpeech] = useState<Speech | null>(null); // the hero's speech bubble (hotbar feedback)
   const [lastLoot, setLastLoot] = useState<string[] | null>(null);
   const freeMove = import.meta.env.DEV && freeMoveOn && auth.kind === 'user' && auth.me.isAdmin;
   const onMove = useCallback((to: string) => void act(freeMove ? 'dev-move' : 'move', { to }).then(() => setLastLoot(null)), [act, freeMove]);
@@ -69,12 +71,16 @@ export function App() {
     if (scene === 'fog-b') return <FogWalk />;
     if (scene === 'boss-door') return <DoorScene />;
     const view = scene === 'content' ? contentSceneView : scene === 'portal' ? portalSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
+    const hotbarView = { ...view, state: { ...view.state, inventory: { 'key:bronze': 2, shield: 1 } } };
+    // dev: `ask=1` shows a sample question bubble (the preview has no room with two locked doors)
+    const ask = new URLSearchParams(window.location.search).has('ask');
+    const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which door should I open with the bronze key?', options: [{ label: 'the north door', pick: () => undefined }, { label: 'the east door', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
     const teams = scene === 'portal' ? portalSceneTeams : scene === 'content' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
     return (
       <main className="splash">
         <h1>{APP_NAME}</h1>
-        <PixiBoard view={view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
-        {scene === 'hotbar' && <Hotbar view={{ ...view, state: { ...view.state, inventory: { 'key:bronze': 2 } } }} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} />} {/* inventory-hotbar: one key stack + empty slots */}
+        <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : null)} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
+        {scene === 'hotbar' && <Hotbar view={hotbarView} onSpeak={setSpeech} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} />} {/* inventory-hotbar: one key stack + empty slots */}
       </main>
     );
   }
@@ -137,8 +143,8 @@ export function App() {
       </header>
       {game ? (
         <>
-          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} onMove={onBoardMove} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
-          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} />} {/* under the board, never over it (owner) */}
+          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
+          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onSpeak={setSpeech} />} {/* under the board, never over it (owner) */}
           <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} />
           {boss.open && boss.prompt && (
             <BossPrompt

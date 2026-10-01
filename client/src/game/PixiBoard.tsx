@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { speechStamp, type Speech } from './hotbarUse';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, type Texture, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
@@ -51,6 +52,8 @@ export interface PixiBoardProps {
   revealAll?: boolean;
   /** Dev scenes: how many labyrinths to draw (the live board draws LABYRINTHS_SHOWN). */
   labyrinthsShown?: number;
+  /** What our hero says: a speech bubble over its name plate (hotbar feedback, owner 2026-10-01). */
+  speech?: Speech | null;
 }
 
 interface Scene {
@@ -63,6 +66,10 @@ interface Scene {
   doors: Map<string, { state: 'sealed' | 'open'; start?: number }>;
   /** this draw's animated doors, driven by doorTicker */
   doorObjs: DoorObj[];
+  /** the speech bubble layer (over the board, under nothing) and where our hero's name plate tops out this draw */
+  speech: { layer: Container; id: number | null; heroTop: { x: number; y: number } | null; hide: number | null;
+    /** the bubble's anchor (tail tip) inside its box, and the last remark that already faded (never shown again) */
+    tip: { x: number; y: number }; faded: number | null };
 }
 
 interface DoorObj {
@@ -264,10 +271,10 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, labyrinthsShown }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, labyrinthsShown, speech = null }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
-  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, revealAll, labyrinthsShown });
+  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, revealAll, labyrinthsShown, speech });
   const centeredOnce = useRef(false);
 
   useEffect(() => {
@@ -285,9 +292,10 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, la
       host.appendChild(app.canvas);
       const world = new Container();
       const layer = new Container();
-      world.addChild(layer);
+      const speechLayer = new Container();
+      world.addChild(layer, speechLayer);
       app.stage.addChild(world);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), doorObjs: [] };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), doorObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null } };
       sceneRef.current = scene;
       app.ticker.add(fogTicker(scene));
       app.ticker.add(doorTicker(scene));
@@ -301,6 +309,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, la
       document.removeEventListener('visibilitychange', onVisible);
       sceneRef.current = null;
       if (scene) {
+        if (scene.speech.hide) clearTimeout(scene.speech.hide);
         for (const l of scene.fog.labs.values()) l.mist?.destroy();
         scene.app.destroy(true, { children: true });
         scene = null;
@@ -309,9 +318,14 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, la
   }, []);
 
   useEffect(() => {
-    latest.current = { view, teams, myTeamId, onMove, revealAll, labyrinthsShown };
+    latest.current = { ...latest.current, view, teams, myTeamId, onMove, revealAll, labyrinthsShown };
     if (sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce);
   }, [view, teams, myTeamId, onMove, revealAll, labyrinthsShown]);
+
+  useEffect(() => {
+    latest.current = { ...latest.current, speech };
+    if (sceneRef.current) drawSpeech(sceneRef.current, latest.current);
+  }, [speech]);
 
   return <div ref={hostRef} className="pixi-host" />;
 }
@@ -801,6 +815,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   }
 
   // --- tokens (only in rooms we know)
+  scene.speech.heroTop = null;
   const perRoom = new Map<string, TeamToken[]>();
   for (const t of teams) if (anchors.has(t.room)) perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
   for (const [roomId, list] of perRoom) {
@@ -829,8 +844,11 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       plateC.position.set(a.x + a.w / 2 + off, a.y + feet + 2 - hero.height + 12); // the stand-in heroes start 14–18 px below their box top: 2–6 px over the head
       plateC.addChild(plateBg, name);
       tokens.addChild(plateC);
+      if (t.teamId === myTeamId) scene.speech.heroTop = { x: plateC.x, y: plateC.y - name.height - 2 };
     });
   }
+
+  drawSpeech(scene, props); // follows the hero; a move silences it (stamp)
 
   // --- initial camera
   if (!centeredOnce.current && revealAll) {
@@ -852,6 +870,71 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       world.position.set(app.screen.width / 2 - (a.x + a.w / 2) * s, app.screen.height / 2 - (a.y + a.h / 2) * s);
       centeredOnce.current = true;
     }
+  }
+}
+
+/** The hero's speech bubble (owner, 2026-10-01): parchment with a joint-brown 2-px outline, 2-px chamfered corners and a
+ * stepped tail down to the name plate; text in the kit ink, answers in the faded kit red, one per line, tappable.
+ * A plain remark fades after `holdMs`; a question stays until answered. */
+export const SPEECH = { wrap: 180, pad: 6, gap: 4, holdMs: 3500, fadeMs: 400, fill: 0xe8d9b0, line: 0x2c1f10 } as const;
+
+function drawSpeech(scene: Scene, props: PixiBoardProps) {
+  const st = scene.speech;
+  const sp = props.speech;
+  const live = !!sp && !!st.heroTop && sp.stamp === speechStamp(props.view) && sp.id !== st.faded;
+  if (live && st.id === sp.id && st.layer.children.length) { // the same remark on a redraw: just follow the hero
+    st.layer.children[0]!.position.set(st.heroTop!.x - st.tip.x, st.heroTop!.y - st.tip.y);
+    return;
+  }
+  if (st.hide) clearTimeout(st.hide);
+  st.hide = null;
+  st.layer.removeChildren().forEach((c) => c.destroy({ children: true }));
+  st.id = null;
+  if (!live) return;
+  st.id = sp.id;
+  const { pad } = SPEECH;
+  const lines: BitmapText[] = [text(sp.text, FONT.speech, { wrap: SPEECH.wrap })];
+  for (const o of sp.options ?? []) {
+    const a = text(`> ${o.label}`, FONT.answer);
+    a.eventMode = 'static';
+    a.cursor = 'pointer';
+    a.on('pointertap', (e) => { e.stopPropagation(); o.pick(); });
+    lines.push(a);
+  }
+  const w = Math.ceil((Math.max(...lines.map((l) => l.width)) + 2 * pad) / 2) * 2;
+  let y = pad;
+  for (const l of lines) {
+    l.anchor.set(0.5, 0);
+    l.position.set(w / 2, y);
+    y += l.height + 2;
+  }
+  const h = Math.ceil((y - 2 + pad) / 2) * 2;
+  const cx = Math.round(w / 4) * 2; // the tail's centre on the even pixel grid
+  const g = new Graphics();
+  g.poly([2, 0, w - 2, 0, w, 2, w, h - 2, w - 2, h, 2, h, 0, h - 2, 0, 2]).fill(SPEECH.line); // outline, chamfered corners
+  g.poly([4, 2, w - 4, 2, w - 2, 4, w - 2, h - 4, w - 4, h - 2, 4, h - 2, 2, h - 4, 2, 4]).fill(SPEECH.fill);
+  g.rect(cx - 4, h - 2, 8, 2).fill(SPEECH.fill); // the tail opens the bottom edge, then steps in
+  g.rect(cx - 6, h - 2, 2, 2).fill(SPEECH.line).rect(cx + 4, h - 2, 2, 2).fill(SPEECH.line);
+  g.rect(cx - 4, h, 2, 2).fill(SPEECH.line).rect(cx - 2, h, 4, 2).fill(SPEECH.fill).rect(cx + 2, h, 2, 2).fill(SPEECH.line);
+  g.rect(cx - 2, h + 2, 4, 2).fill(SPEECH.line);
+  const box = new Container();
+  box.eventMode = 'static'; // taps on the bubble never reach the room under it
+  box.on('pointertap', (e) => e.stopPropagation());
+  box.addChild(g, ...lines);
+  st.tip = { x: cx, y: h + 4 + SPEECH.gap };
+  box.position.set(Math.round(st.heroTop!.x) - st.tip.x, Math.round(st.heroTop!.y) - st.tip.y);
+  st.layer.addChild(box);
+  if (!sp.options?.length) {
+    st.hide = window.setTimeout(() => {
+      const start = performance.now();
+      const fade = () => {
+        const k = (performance.now() - start) / SPEECH.fadeMs;
+        if (box.destroyed) return scene.app.ticker.remove(fade);
+        box.alpha = Math.max(0, 1 - k);
+        if (k >= 1) { scene.app.ticker.remove(fade); box.destroy({ children: true }); st.faded = sp.id; st.id = null; }
+      };
+      scene.app.ticker.add(fade);
+    }, SPEECH.holdMs);
   }
 }
 
