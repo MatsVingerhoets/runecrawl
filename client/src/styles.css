@@ -131,11 +131,12 @@ button.link:hover { background: none; color: #e8d9b0; }
 button.secondary { background: #3a2a1a; color: #e8d9b0; }
 button.secondary:hover { background: #4a3826; }
 
-/* Inventory hotbar under the board (ticket inventory-hotbar): 48-px slots = the 24×24 authored ui_slot_01 at ×2; on phones
-   the 20×20 ui_slot_01_s at 40 px (9 × 48 px does not fit 390 px; breakpoint = HOTBAR_SMALL in Hotbar.tsx) */
+/* Inventory hotbar under the board (ticket inventory-hotbar): 56-px slots = the 28×28 authored ui_slot_01 at ×2; narrower
+   screens step down to ui_slot_01_m (48 px) and ui_slot_01_s (40 px) so 9 slots fit (breakpoints = HOTBAR_* in Hotbar.tsx) */
 @font-face { font-family: 'Tiny5'; src: url('/fonts/Tiny5-Regular.ttf') format('truetype'); font-display: block; }
-.hotbar { display: flex; justify-content: center; margin: 0.5rem auto 0; --slot: 48px; --icon: 40px; --slot-art: url('/art/ui/ui_slot_01.png'); } /* slots touch: their outlines make the dividers */
-@media (max-width: 460px) {
+.hotbar { display: flex; justify-content: center; margin: 0.5rem auto 0; --slot: 56px; --icon: 48px; --slot-art: url('/art/ui/ui_slot_01.png'); } /* slots touch: their outlines make the dividers */
+@media (max-width: 559px) { .hotbar { --slot: 48px; --icon: 40px; --slot-art: url('/art/ui/ui_slot_01_m.png'); } }
+@media (max-width: 459px) {
   .hotbar { --slot: 40px; --icon: 32px; --slot-art: url('/art/ui/ui_slot_01_s.png'); }
   .splash { padding: 0.5rem; }
 }

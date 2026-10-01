@@ -1,8 +1,8 @@
 // Inventory hotbar, step 1 (ticket inventory-hotbar + item-icons-01): one slot frame and the first item icon, authored
 // on the content-kit palette (art/CONTENT-KIT.md §3) at the kit's density — 1 authored px = 2 screen px.
-//   ui_slot_01           24×24 → 48×48 (ui_slot_01_s 20×20 → 40×40 on phones): joint-brown outline, an inset bevel (dark top-left, light bottom-right) round a
+//   ui_slot_01           28×28 → 56×56 (_m 24×24 → 48, _s 20×20 → 40 on narrower screens): joint-brown outline, an inset bevel (dark top-left, light bottom-right) round a
 //                        recessed 16×16 well, like a Minecraft slot in tomb stone
-//   ui_item_key_bronze_01 20×20 → 40×40 (_s 16×16 → 32×32 on phones): the room key (content_key_01) redrawn bigger — ring bow, shaft, two teeth —
+//   ui_item_key_bronze_01 24×24 → 48×48 (_m 20×20 → 40, _s 16×16 → 32): the room key (content_key_01) redrawn bigger — ring bow, shaft, two teeth —
 //                        in the same worn-gold tones
 // Usage: node scripts/hotbar-kit.mjs → art/gen/<name>.png + client/public/art/ui/<name>.png
 import fs from 'node:fs';
@@ -24,8 +24,8 @@ function write(name, rows) {
   console.log('wrote', name, W, H);
 }
 
-// the slot: outline, then the inset bevel, then the well. Two sizes (owner, 2026-10-01: 20 % bigger) — 24 × 24 → 48 px, and
-// the first 20 × 20 → 40 px kept for phones, where 9 × 48 px does not fit 390 px
+// the slot: outline, then the inset bevel, then the well. Three sizes (owner, 2026-10-01: 20 % bigger, then 20 % again) —
+// 28 × 28 → 56 px, 24 × 24 → 48 px (`_m`, below 560 px wide) and the first 20 × 20 → 40 px (`_s`, phones)
 const slotRows = (n) => Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => {
   const e = n - 1;
   if (x === 0 || y === 0 || x === e || y === e) return 'o';
@@ -33,7 +33,8 @@ const slotRows = (n) => Array.from({ length: n }, (_, y) => Array.from({ length:
   if (x === e - 1 || y === e - 1) return 'L'; // lit bottom + right edge
   return 'w';
 }).join(''));
-write('ui_slot_01', slotRows(24));
+write('ui_slot_01', slotRows(28));
+write('ui_slot_01_m', slotRows(24));
 write('ui_slot_01_s', slotRows(20));
 
 const KEY = [
@@ -54,7 +55,7 @@ const pad = (rows, n, top) => {
 // sits 1 px high: the stack count goes under the teeth
 write('ui_item_key_bronze_01_s', pad(KEY, 16, 3));
 
-// the same key 25 % bigger for the 48-px slot: a 10 × 10 ring with a 2 × 2 hole, a 2-px shaft, the same two teeth
+// the same key 25 % bigger for the 48-px slot (`_m`): a 10 × 10 ring with a 2 × 2 hole, a 2-px shaft, the same two teeth
 const KEY_L = [
   '...oooo.............',
   '.ooGGmmoo...........',
@@ -67,4 +68,21 @@ const KEY_L = [
   '.ooddddoo....omdoooo',
   '...oooo......oooo...',
 ];
-write('ui_item_key_bronze_01', pad(KEY_L, 20, 4));
+write('ui_item_key_bronze_01_m', pad(KEY_L, 20, 4));
+
+// and 50 % bigger for the 56-px slot: a 12 × 12 ring with a 4 × 4 hole, a 3-px shaft, 3-px teeth
+const KEY_XL = [
+  '....oooo................',
+  '..ooGGmmoo..............',
+  '.oGGmmmmmmo.............',
+  'oGmmoooommdo............',
+  'oGmo....omdooooooooooooo',
+  'ommo....omdGmmmmmmmmmmmo',
+  'ommo....oddmmmmmmmmmmmmo',
+  'omdo....oddddddddddddddo',
+  'omddoooodddoooommdoommdo',
+  '.oddddddddo...ommdoommdo',
+  '..ooddddoo....ommdoooooo',
+  '....oooo......ooooo.....',
+];
+write('ui_item_key_bronze_01', pad(KEY_XL, 24, 5));
