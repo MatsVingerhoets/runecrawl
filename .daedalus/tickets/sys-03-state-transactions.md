@@ -1,6 +1,6 @@
 ---
 title: Make team-state changes transactional and multi-team safe
-status: todo
+status: doing
 created: 2026-10-01
 updated: 2026-10-01
 ---
