@@ -1,8 +1,8 @@
 ---
 title: Add Lucky Coin rerolls on pending rewards
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** A team holding a Lucky Coin can spend it to reroll any pending reward offer with the same rarity and reward rules.
