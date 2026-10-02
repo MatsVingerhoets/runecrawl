@@ -1,6 +1,6 @@
 ---
 title: Add the seeded reward generator
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -26,15 +26,20 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `sys-01-rules-config`, `sys-02-item-registry`
 
 Acceptance criteria:
-- [ ] `rewards.test.ts`: the same seed gives the same result; 20 000 seeded rolls of `buff` land within ±1.5 pp of the configured rarity weights
-- [ ] `itemWeights` respected (swap-stone ≈ half the rate of another legendary sabotage item over many seeds)
-- [ ] `minRarity` / `maxRarity` / `rarity` / `excludeIds` honoured, including fallback when the forced rarity is empty
-- [ ] `rollDistinct(3)` returns 3 distinct ids of one rarity, or all candidates when fewer exist
-- [ ] Invalid configs (unknown item, negative weight, empty pool, key in a pool) rejected by `validateRules` with a path
-- [ ] No hardcoded weights in `rewards.ts` (grep check in review)
+- [x] `rewards.test.ts`: the same seed gives the same result; 20 000 seeded rolls of `buff` land within ±1.5 pp of the configured rarity weights
+- [x] `itemWeights` respected — tested on the `general` pool (0.5 on the Swap Stone ≈ half the rate of another legendary): **the sabotage pool's only legendary IS the Swap Stone, so the dev-default `itemWeights['swap-stone'] 0.5` weighs against nothing there** — owner question: was the intent a lower legendary rarity weight for sabotage?
+- [x] `minRarity` / `maxRarity` / `rarity` / `excludeIds` honoured, including fallback when the forced rarity is empty (both fallback orders)
+- [x] `rollDistinct(3)` returns 3 distinct ids of one rarity, or all candidates when fewer exist
+- [x] Invalid configs rejected with a path: negative weights by `validateRules` (sys-01); unknown item / key / item outside the pool / pool that cannot roll by `validatePools` in `rewards.ts`, run through `resolveEventRules` (the server's `rulesFor` and the admin's rules endpoints use it)
+- [x] No hardcoded weights in `rewards.ts` (the only literals are the rarity bounds 'common' / 'legendary' as defaults for min / max)
 
 **Test scenarios:**
 - Given `sabotage` with `minRarity: 'legendary'`, when rolled, then only `swap-stone` (or another legendary sabotage item) comes back.
 - Given an override that removes every rare from `buff`, when a rare is rolled, then the fallback gives an uncommon (next lower) and the result reports the actual rarity.
 - Given `excludeIds` containing every item of the pool, then `roll` returns `ok: false` with a reason.
 - Given a weight override of 0 for all buff legendaries, then 20 000 rolls never produce a legendary.
+
+**Notes (2026-10-02, done):**
+- `shared/src/game/rewards.ts`: `roll`, `rollDistinct`, `rollRarity`, `fallbackOrder`, `poolItems`, `validatePools`, `resolveEventRules`. Membership = `ItemDef.pools` from the registry (`general` = every non-key item); a `rules.rewards.pools.general.items` override was NOT added — `PoolRules` (sys-01) has no `items` key and nothing needs it yet; add it with a ticket if the owner wants a narrower general pool.
+- `validateRules` lives in `rules.ts`, which the registry imports, so the registry-aware check could not go inside it: `resolveEventRules` = `resolveRules` + `validatePools`, throwing the same `RulesError`. Server `rulesFor` and admin `eventRules` / `setEventRules` use it.
+- Items with weight 0 count as absent for the fallback walk (a rarity whose items are all weighted 0 falls through).
