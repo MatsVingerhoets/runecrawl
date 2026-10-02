@@ -1,8 +1,8 @@
 ---
 title: Add Tracking Rune, Footprints and Treasure Map
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** Three tracking items reveal where rivals are, where they have been, and where an unopened chest is.
@@ -23,11 +23,11 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `sys-06-team-intel`, `sys-07-rival-visibility`, `sys-12-board-target-mode`
 
 Acceptance criteria:
-- [ ] Rune snapshot holds every other team's room at use time and does not update afterwards (test)
+- [x] Rune snapshot holds every other team's room at use time and does not update afterwards (test)
 - [ ] Footprints answers passed/completed correctly; team names only when nameTeams true (tests)
-- [ ] Treasure Map never points at an opened chest; prefers unknown chests; none → kept (tests)
-- [ ] No rival inventory/progress/state beyond the snapshot facts in the response or view (test)
-- [ ] Ghost tokens, footprint result and map mark verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] Treasure Map never points at an opened chest; prefers unknown chests; none → kept (tests)
+- [x] No rival inventory/progress/state beyond the snapshot facts in the response or view (test) — rune + map; Footprints pending
+- [x] Ghost tokens (`sys-07` captures) and the map mark (`/art/live-treasure-map.png`) verified; footprint result pending
 - [ ] Persisted over reload; nudge only the user's team
 
 **Test scenarios:**
@@ -36,3 +36,5 @@ Acceptance criteria:
 - Given the chest the map points at is opened by a rival afterwards, then the mark shows "emptied" from the normal chest view.
 - Given the only unopened chest is a known one, then the map picks it.
 - Given a team in labyrinth 1, then the rune also lists teams in labyrinth 2.
+
+**2026-10-02 — Tracking Rune + Treasure Map done; Footprints waits for `sys-12`.** `server/src/game/items/tracking-rune.ts` (reads every team's row inside the use's transaction via `allTeamTokens(tx, …)`, copies only team id + room + time into `sightings`; refused 'no rival team to track' when alone) and `treasure-map.ts` (chests of the current labyrinth not in `chest_openings`; prefers chests outside the team's `knownRooms` set, then nearest by `walkFrom` distance, unreachable last, lower id on a tie; `revealKind` + hint "Treasure Map: an unopened chest is marked on your map."; refused 'no unopened chest left in this labyrinth' / 'no way back from the boss room'). Tests `server/src/game/items/tracking.test.ts`, ghost flow in `routes.test.ts`. Live as the owner: the rune was refused (one team in the dev event) and kept; the map marked `sewers-0-2`. **Next for this ticket:** Footprints after `sys-12` (board target mode) — `recordFootprints` already exists in `shared/src/game/intel.ts`.

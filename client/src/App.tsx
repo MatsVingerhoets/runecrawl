@@ -8,7 +8,7 @@ import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
-import { bossDoorSceneView, contentSceneTeams, contentSceneView, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
+import { bossDoorSceneView, contentSceneTeams, contentSceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 
 type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'user'; me: Me };
@@ -89,7 +89,7 @@ export function App() {
     // dev: `stale=1` shows the line the hero says when a teammate moved first (sys-16)
     const staleSample: Speech | null = new URLSearchParams(window.location.search).has('stale') ? { id: -2, stamp: speechStamp(hotbarView), text: STALE_LINE } : null;
     const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which door should I open with the bronze key?', options: [{ label: 'the north door', pick: () => undefined }, { label: 'the east door', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
-    const sceneTeams = scene === 'portal' ? portalSceneTeams : scene === 'content' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
+    const sceneTeams = scene === 'portal' ? portalSceneTeams : scene === 'intel' ? intelSceneTeams : scene === 'content' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
     // dev: `heroes=1` stands heroes in the content scene's chest, enemy, key and boss rooms, or in the portal rooms (hero vs content overlap)
     const heroes = new URLSearchParams(window.location.search).has('heroes');
     const teams = heroes && scene === 'content'

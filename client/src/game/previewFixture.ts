@@ -101,6 +101,13 @@ export const contentSceneView: TeamView = {
 };
 export const contentSceneTeams: TeamToken[] = [];
 
+/** `/preview?scene=intel` (sys-07): Team Green is a live rival next door; Team Blue is a Tracking Rune ghost in the scouted skeleton room, seen 12 minutes ago. */
+export const intelSceneTeams: TeamToken[] = [
+  previewTeams[0]!,
+  previewTeams[1]!,
+  { ...previewTeams[2]!, room: 'sewers-2-3', ghost: { at: new Date(Date.now() - 12 * 60_000).toISOString() } },
+];
+
 /**
  * Fog-of-war demo scenes (art/FOG-OF-WAR.md v2, test scenarios): `/preview?scene=fog-a|c|d` (B and E — moves and
  * transitions — come with fog-of-war-04).

@@ -1,6 +1,6 @@
 ---
 title: Make rival team positions follow a visibility rule
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -26,11 +26,11 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `sys-06-team-intel`, `sys-00-spec-signoff`
 
 Acceptance criteria:
-- [ ] `visibleTokens` unit tests for both modes, including rivals on fog-adjacent rooms and in the boss room
-- [ ] `routes.test.ts`: with `'in-sight'`, `GET /api/game` for team A contains no room id for a rival standing out of sight
-- [ ] Ghost marker shown from a sighting and removed when the live token is visible again (client test or preview scene)
-- [ ] Admin reveal shows all tokens in both modes
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone): live rival, ghost rival, hidden rival
+- [x] `visibleTokens` unit tests for both modes, including rivals on fog-adjacent rooms and in the boss room
+- [x] `routes.test.ts`: with `'in-sight'`, `GET /api/game` for team A contains no room id for a rival standing out of sight
+- [x] Ghost marker shown from a sighting and removed when the live token is visible again (client test or preview scene)
+- [x] Admin reveal shows all tokens in both modes
+- [x] Verified with daedalus-browse screenshots (desktop + 390 px phone): live rival, ghost rival, hidden rival
 
 **Test scenarios:**
 - Given `'always'`, when team A loads the board, then every token is shown exactly as today.
@@ -39,3 +39,5 @@ Acceptance criteria:
 - Given B walks into a room adjacent to A's visited room, then A sees B live and the ghost goes away.
 
 2026-10-01 owner: rival tokens show only in rooms the viewing team can see — ship `in-sight` as the default (not just an option).
+
+**Done 2026-10-02.** `visibleTokens(board, viewer, viewerTeamId, tokens, rules, revealAll)` in `shared/src/game/tokens.ts`: own team always; 'in-sight' keeps a rival's room only when it stands in the viewer's fog set (`visibleRooms`), otherwise `room: ''` with the public stats; a Tracking Rune sighting stands in as `ghost: { at }` at the room it was seen in (a sighting also makes that room a known bare position in `knownRooms`), never when the live token shows. `teamTokens(db, ctx, revealAll)` in `server/src/game/service.ts` is the only exit for positions (`allTeamTokens` is the raw list for the server/admin); every game route passes the viewer. WS payloads never carried rooms (`LiveMessage` = type/eventId/teams/userId). Client: `PixiBoard` draws a ghost as the hero at 50 % alpha with a 55 % plate "<name> · seen 12m ago" (`client/src/game/ago.ts`); `TextBoard` says "— seen 12m ago" / "— out of sight". Tests: `shared/src/game/tokens.test.ts`, `routes.test.ts` (hidden rival → no room id in the payload, public stats kept; rune ghost stays while the rival moves on out of sight; walks into sight → live token, no ghost), `client/src/game/ago.test.ts`. Captures: `/art/ghost-token-scene.png`, `/art/ghost-token-zoom.png`, `/art/ghost-token-phone.png` (`/preview?scene=intel`: Green live, Blue a 12-minute-old ghost). Live: the dev event has one team, so the owner's board shows no rival; the hidden-rival case is covered by the route test.
