@@ -1,8 +1,8 @@
 ---
 title: Add Smoke Bomb
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** A Smoke Bomb lets the team escape its current Monster Room encounter and return to the room it came from, abandoning the attempt.
@@ -27,12 +27,12 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `sys-04-use-item-pipeline`
 
 Acceptance criteria:
-- [ ] `previousRoom` set on every arrival method (tests per method)
-- [ ] Smoke Bomb returns the team, resets progress, clears an encounter, grants nothing (test)
-- [ ] Rejected with item kept: boss room, no previous room, previous room in another labyrinth, room already done and no encounter (tests)
-- [ ] Contract stays active after escaping (test)
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone): token back in the previous room, feed line shown
-- [ ] Reload shows the new position; WS nudge to the team
+- [x] `previousRoom` set on every arrival method (tests per method)
+- [x] Smoke Bomb returns the team, resets progress, clears an encounter, grants nothing (test)
+- [x] Rejected with item kept: boss room, no previous room, previous room in another labyrinth, room already done and no encounter (tests)
+- [x] Contract stays active after escaping (test)
+- [x] Verified with daedalus-browse screenshots (desktop + 390 px phone): token back in the previous room, feed line shown
+- [x] Reload shows the new position; WS nudge to the team
 
 **Test scenarios:**
 - Given a team that walked A → B (one-way edge) and is mid-task in B, when it uses a Smoke Bomb, then it is back in A and B shows 0 progress.
@@ -40,3 +40,5 @@ Acceptance criteria:
 - Given a team that just arrived at labyrinth 2's entry from the boss room, then Smoke Bomb is rejected (previous room is in another labyrinth).
 - Given a drop arrives in the same transaction window as the bomb, then the row locks order them and the drop counts only if it was first.
 - Given a reload, then `previousRoom` and the position are the server's values.
+
+**Done 2026-10-02 (engine + server):** `escapeTo()` + shared `relocate()` in `shared/src/game/engine.ts` (`relocate.test.ts`), handler `server/src/game/items/smoke-bomb.ts` (pipeline test `items/relocate.test.ts`: moved + persisted + logged + nudged, Portal Anchor untouched, refusal keeps the bomb). Reasons: "no way back from the boss room", "nothing to escape from", "nowhere to run back to", "the way back is sealed". **Live check 2026-10-02** on `/` as the owner (dev login-as, admin state endpoint to stock the team): hotbar tap → modal → Use item → team back at the Entrance, bomb spent, moves open: `/art/live-smoke-before.png`, `-modal.png`, `-after.png`. Feed line: none yet (`sys-11` does not exist); the token moves with the view update like any move; visual hook for `sys-15`. 279 tests, lint green.

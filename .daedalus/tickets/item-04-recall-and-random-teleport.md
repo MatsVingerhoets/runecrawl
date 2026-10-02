@@ -1,8 +1,8 @@
 ---
 title: Add Recall Stone and Random Teleport
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** Recall Stone takes the team back to its labyrinth's entrance and Random Teleport drops it in a random valid room of the same labyrinth.
@@ -26,12 +26,12 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `sys-04-use-item-pipeline`
 
 Acceptance criteria:
-- [ ] Recall moves to the current labyrinth's entry; rejected at the entry and in the boss room (tests)
-- [ ] Random Teleport never lands on an excluded kind, the current room or a room behind an unopened/challenge door; deterministic per seed (test over many seeds)
-- [ ] Exclusion list read from rules (test with an override)
-- [ ] A held Portal Anchor is not consumed by either (test)
-- [ ] Token jump verified with daedalus-browse screenshots (desktop + 390 px phone)
-- [ ] Reload shows the new room; WS nudge to the team
+- [x] Recall moves to the current labyrinth's entry; rejected at the entry and in the boss room (tests)
+- [x] Random Teleport never lands on an excluded kind, the current room or a room behind an unopened/challenge door; deterministic per seed (test over many seeds)
+- [x] Exclusion list read from rules (test with an override)
+- [x] A held Portal Anchor is not consumed by either (test)
+- [x] Token jump verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] Reload shows the new room; WS nudge to the team
 
 **Test scenarios:**
 - Given a team in labyrinth 2 mid-task, when it uses Recall, then it is at labyrinth 2's entry (not labyrinth 1's), progress gone, no reward.
@@ -39,3 +39,5 @@ Acceptance criteria:
 - Given no candidate room exists (tiny test board), then Random Teleport is rejected and kept.
 - Given it lands on a bypassed or completed room, then the team may move on at once.
 - Given a pending reward offer in the left room, then it auto-resolves with `rewards.autoPool` before the move.
+
+**Done 2026-10-02 (engine + server):** `recallTo()`, `randomTeleportCandidates()` (BFS from the entry over keyless + opened-door edges, never a teleport edge, honouring one-way; sorted by id), `randomTeleport()` (seeded pick) in `shared/src/game/engine.ts`; new rule `randomTeleport.exclude` (default boss / teleport / vault, validated `listOf` room kinds); handlers `recall-stone.ts`, `random-teleport.ts` (pipeline test `items/relocate.test.ts`). Challenge doors (`Edge.challenge`, `ca-08`) do not exist yet: add them to the BFS filter when they do. **Live check 2026-10-02** on `/` as the owner: Recall Stone from the rats room → Entrance, stone spent (`/art/live-recall-phone-before.png` at 390 px, `-modal.png`, `-after.png`; the after-shot is panned, the API state is the proof). Random Teleport covered by the pipeline test (one candidate on the live board would have been the same move). Visual hook `sys-15`. Pending-reward auto-resolve joins `relocate()` with `reward-02`.

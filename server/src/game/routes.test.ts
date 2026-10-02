@@ -183,7 +183,7 @@ describe.skipIf(!handle)('game API', () => {
 
   it('uses items through /api/game/use-item: 400 for an item you do not hold, a key opens its door and nudges with the team (sys-04)', async () => {
     await place(redTeamId, door.from, { inventory: { [door.key]: 1 } });
-    const none = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'smoke-bomb' } });
+    const none = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'tracking-rune' } });
     expect(none.statusCode).toBe(400);
     expect(none.json()).toEqual({ error: 'not usable yet' });
     const missing = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'key:steel', target: { to: door.to } } });

@@ -123,6 +123,72 @@ export function cloakRoom(board: Board, state: TeamState, rules: Pick<EventRules
   };
 }
 
+/**
+ * A relocation (item-03/04, later Swap Stone and portals): the team lands in `to` by normal arrival rules — progress
+ * reset (the attempt is abandoned, no loot), `previousRoom` set, `visited` updated, a completed / bypassed room is done
+ * on arrival — and any fight in the left room is abandoned (`encounter` cleared, nothing granted). Edges, doors and
+ * one-way tunnels do not matter: it is not a walk. Pending-reward auto-resolve (spec §6.4) joins when reward-02 exists.
+ */
+export function relocate(board: Board, state: TeamState, to: RoomId): EngineResult {
+  if (!board.rooms[to]) return { ok: false, reason: `no room ${to}` };
+  if (to === state.currentRoom) return { ok: false, reason: 'already there' };
+  return { ok: true, state: arrive(board, { ...state, encounter: null }, to) };
+}
+
+const labyrinthOf = (board: Board, room: RoomId) => board.labyrinths.find((l) => l.id === board.rooms[room]?.labyrinth);
+
+/** Smoke Bomb (item-03): retreat to the room you came from, abandoning the task or fight you are in. */
+export function escapeTo(board: Board, state: TeamState): EngineResult {
+  const room = board.rooms[state.currentRoom]!;
+  if (room.kind === 'boss') return { ok: false, reason: 'no way back from the boss room' };
+  if (!state.encounter && (!room.task || state.currentRoomDone)) return { ok: false, reason: 'nothing to escape from' };
+  if (!state.previousRoom) return { ok: false, reason: 'nowhere to run back to' };
+  if (board.rooms[state.previousRoom]?.labyrinth !== room.labyrinth) return { ok: false, reason: 'the way back is sealed' };
+  return relocate(board, state, state.previousRoom);
+}
+
+/** Recall Stone (item-04): back to the entrance of the labyrinth you are in. */
+export function recallTo(board: Board, state: TeamState): EngineResult {
+  const room = board.rooms[state.currentRoom]!;
+  if (room.kind === 'boss') return { ok: false, reason: 'no way back from the boss room' };
+  const lab = labyrinthOf(board, state.currentRoom);
+  if (!lab) return { ok: false, reason: 'no labyrinth here' };
+  if (lab.entry === state.currentRoom) return { ok: false, reason: 'you are at the entrance already' };
+  return relocate(board, state, lab.entry);
+}
+
+/**
+ * Where a Random Teleport may land (item-04): rooms of the current labyrinth, not the current one, kind not in
+ * `rules.randomTeleport.exclude`, reachable from the entry without keys — through doors only when this team opened
+ * them, never through a teleport — honouring one-way tunnels. Sorted by id, so a seeded pick is deterministic.
+ */
+export function randomTeleportCandidates(board: Board, state: TeamState, rules: Pick<EventRules, 'randomTeleport'>): RoomId[] {
+  const lab = labyrinthOf(board, state.currentRoom);
+  if (!lab) return [];
+  const reach = new Set<RoomId>([lab.entry]);
+  const queue = [lab.entry];
+  while (queue.length) {
+    const at = queue.shift()!;
+    for (const e of exits(board, at)) {
+      if (e.teleport) continue;
+      if (e.door && !state.openedDoors.includes(edgeKey(e.from, e.to))) continue;
+      const next = otherEnd(e, at);
+      if (board.rooms[next]?.labyrinth !== lab.id || reach.has(next)) continue;
+      reach.add(next);
+      queue.push(next);
+    }
+  }
+  return [...reach].filter((id) => id !== state.currentRoom && !rules.randomTeleport.exclude.includes(board.rooms[id]!.kind)).sort();
+}
+
+/** Random Teleport (item-04): one uniform pick among the candidates with the caller's seeded `rng`. */
+export function randomTeleport(board: Board, state: TeamState, rules: Pick<EventRules, 'randomTeleport'>, rng: () => number): EngineResult {
+  if (board.rooms[state.currentRoom]!.kind === 'boss') return { ok: false, reason: 'no way back from the boss room' };
+  const options = randomTeleportCandidates(board, state, rules);
+  if (options.length === 0) return { ok: false, reason: 'nowhere to teleport to' };
+  return relocate(board, state, options[Math.min(options.length - 1, Math.floor(rng() * options.length))]!);
+}
+
 export const norm = (s: string) => s.trim().toLowerCase();
 
 /** Score of one requirement given the progress map: units (or points) collected across its items. */
