@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, ne } from 'drizzle-orm';
-import { DEFAULT_RULES, normalizeState, resolveRules, RulesError, taskComplete, validateRules, type EventRules, type RulesOverride, type TeamState } from '@runecrawl/shared';
+import { DEFAULT_RULES, normalizeState, resolveEventRules, RulesError, taskComplete, validateRules, type EventRules, type RulesOverride, type TeamState } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from '../game/boards/index.js';
 import { placeholderBoard } from '../game/boards/placeholder.js';
@@ -106,7 +106,7 @@ export async function updateEvent(db: Db, eventId: string, patch: { name?: strin
 
 const rulesProblems = (override: unknown): string[] => {
   try {
-    resolveRules(override);
+    resolveEventRules(override);
     return [];
   } catch (err) {
     if (err instanceof RulesError) return err.errors;
@@ -119,7 +119,7 @@ export async function eventRules(db: Db, eventId: string): Promise<{ override: R
   const event = await db.query.events.findFirst({ where: eq(schema.events.id, eventId) });
   if (!event) throw new AdminError('unknown event', 404);
   const errors = rulesProblems(event.rules);
-  return { override: event.rules, effective: errors.length ? null : resolveRules(event.rules), defaults: DEFAULT_RULES, errors };
+  return { override: event.rules, effective: errors.length ? null : resolveEventRules(event.rules), defaults: DEFAULT_RULES, errors };
 }
 
 /** Replaces the event's overrides. Invalid input is rejected whole (400) and the stored rules stay as they were. */
@@ -131,7 +131,7 @@ export async function setEventRules(db: Db, eventId: string, override: unknown):
   const errors = shape.length ? shape : rulesProblems(override);
   if (errors.length) throw new AdminError(errors.join('; '));
   await db.update(schema.events).set({ rules: override as RulesOverride }).where(eq(schema.events.id, eventId));
-  return resolveRules(override);
+  return resolveEventRules(override);
 }
 
 export async function setPassword(db: Db, eventId: string, day: string, password: string) {
