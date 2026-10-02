@@ -1,8 +1,8 @@
 ---
 title: Route each Dink event to the right tracker
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** One function decides, per team, which tracker a drop or kill advances, so mimic fights, Blood Contracts, Trials, room tasks and CA objectives never double-count or steal each other's progress.
