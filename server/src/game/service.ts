@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { buildTeamView, initialState, move, normalizeState, openChest, teleport, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { buildTeamView, initialState, move, normalizeState, openChest, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from './boards/index.js';
 import { rulesFor } from './rules.js';
@@ -134,25 +134,27 @@ export async function emptiedChests(db: Queryable, eventId: string): Promise<str
   return rows.map((r) => r.roomId);
 }
 
-/** Every team's token. Positions are public (shared live board); room details stay fogged per team. */
-export async function teamTokens(db: Db, eventId: string): Promise<TeamToken[]> {
+/** Every team of the event with its current room (the raw positions: only for the server and the admin). */
+export async function allTeamTokens(db: Queryable, eventId: string, board: Board): Promise<TeamToken[]> {
   const rows = await db
     .select({ team: schema.teams, state: schema.teamState.state })
     .from(schema.teams)
     .leftJoin(schema.teamState, eq(schema.teamState.teamId, schema.teams.id))
     .where(eq(schema.teams.eventId, eventId));
-  const board = rows.length ? getBoard((await db.query.events.findFirst({ where: eq(schema.events.id, eventId) }))!.boardId) : null;
   return rows.map(({ team, state }) => {
-    const s = state ?? (board ? initialState(board) : null);
-    return {
-      teamId: team.id,
-      name: team.name,
-      color: team.color,
-      room: s?.currentRoom ?? '',
-      finished: s?.finished ?? false,
-      roomsVisited: s?.visited.length ?? 0,
-    };
+    const s = state ?? initialState(board);
+    return { teamId: team.id, name: team.name, color: team.color, room: s.currentRoom, finished: s.finished, roomsVisited: s.visited.length };
   });
+}
+
+/**
+ * The tokens a viewer gets (sys-07): rivals follow `rules.visibility.rivals` — out of sight their room is blank and a
+ * Tracking Rune sighting may stand in as a ghost (`visibleTokens`). This is the only place positions leave the server.
+ */
+export async function teamTokens(db: Db, ctx: GameContext, revealAll = false): Promise<TeamToken[]> {
+  const tokens = await allTeamTokens(db, ctx.event.id, ctx.board);
+  if (revealAll || ctx.rules.visibility.rivals === 'always') return visibleTokens(ctx.board, initialState(ctx.board), ctx.team.id, tokens, ctx.rules, true);
+  return visibleTokens(ctx.board, await loadState(db, ctx), ctx.team.id, tokens, ctx.rules);
 }
 
 export async function viewForTeam(db: Db, ctx: GameContext, revealAll = false): Promise<TeamView> {

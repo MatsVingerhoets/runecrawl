@@ -1,8 +1,8 @@
 ---
 title: Make rival team positions follow a visibility rule
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** Rival team tokens are shown according to `rules.visibility.rivals`, so Tracking Rune sightings mean something when rivals are hidden.

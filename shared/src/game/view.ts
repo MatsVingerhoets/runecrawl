@@ -47,9 +47,12 @@ export interface TeamToken {
   teamId: string;
   name: string;
   color: string;
+  /** Empty when a rival is out of sight (sys-07). */
   room: RoomId;
   finished: boolean;
   roomsVisited: number;
+  /** A Tracking Rune sighting standing in for a hidden rival: `room` is where it was seen, `at` when (sys-07 / item-11). */
+  ghost?: { at: string };
 }
 
 export interface TeamView {
@@ -87,6 +90,7 @@ export function visibleRooms(board: Board, state: TeamState): Set<RoomId> {
  */
 export function knownRooms(board: Board, state: TeamState): Set<RoomId> {
   const known = visibleRooms(board, state);
+  for (const s of state.sightings) if (board.rooms[s.room]) known.add(s.room); // a rival was seen standing there (item-11)
   for (const [id, intel] of Object.entries(state.intel)) {
     if (!board.rooms[id] || Object.keys(intel).length === 0) continue;
     known.add(id);

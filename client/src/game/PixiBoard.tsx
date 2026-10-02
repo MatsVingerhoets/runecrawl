@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, type Texture, type Ticker } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { agoLabel } from './ago';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
@@ -41,7 +42,8 @@ const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (o
  * portal test scene (art/PORTAL.md, portal-02); the live board shows ToA only, so it is untouched.
  */
 const KIT_TINT: Record<LabyrinthTheme, number> = { toa: 0xffffff, cox: 0xa4c2a0, tob: 0xd8949f };
-const WALL_PLACEHOLDER = 0x3a2c18; // flat band under the wall strips (shows through until every part exists)
+const WALL_PLACEHOLDER = 0x3a2c18;
+const GHOST_ALPHA = 0.5; // sys-07: a sighting's hero is see-through; its plate says when it was seen // flat band under the wall strips (shows through until every part exists)
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -832,19 +834,20 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       token.position.set(a.x + a.w / 2 + off, a.y + feet);
       const color = parseInt(t.color.replace('#', ''), 16) || 0x888888;
       const shadow = new Graphics();
-      shadow.ellipse(0, 0, 16, 6).fill({ color: 0x000000, alpha: 0.45 });
+      shadow.ellipse(0, 0, 16, 6).fill({ color: 0x000000, alpha: t.ghost ? 0.2 : 0.45 });
       if (t.teamId === myTeamId) shadow.ellipse(0, 0, 18, 8).stroke({ width: 2, color: 0xffb000 });
       token.addChild(shadow);
       const hero: Sprite = sprite(heroFor(t.teamId));
       hero.anchor.set(0.5, 1);
       hero.position.set(0, 2);
+      if (t.ghost) hero.alpha = GHOST_ALPHA; // a Tracking Rune sighting, not a live rival (sys-07)
       token.addChild(hero);
       tokens.addChild(token);
       // name plate just above the hero, in the small font (owner, 2026-09-30: was pinned to the top of the room)
-      const name = text(t.name.replace(/^team\s+/i, ''), FONT.small, { size: SMALL_FONT_SIZE });
+      const name = text(t.name.replace(/^team\s+/i, '') + (t.ghost ? ` · seen ${agoLabel(t.ghost.at)}` : ''), FONT.small, { size: SMALL_FONT_SIZE });
       name.anchor.set(0.5, 1);
       const plateBg = new Graphics();
-      plateBg.roundRect(-name.width / 2 - 3, -name.height - 2, name.width + 6, name.height + 4, 2).fill({ color, alpha: 0.9 }).stroke({ width: 1, color: 0x000000 });
+      plateBg.roundRect(-name.width / 2 - 3, -name.height - 2, name.width + 6, name.height + 4, 2).fill({ color, alpha: t.ghost ? 0.55 : 0.9 }).stroke({ width: 1, color: 0x000000 });
       const plateC = new Container();
       plateC.position.set(a.x + a.w / 2 + off, a.y + feet + 2 - hero.height + 12); // the stand-in heroes start 14–18 px below their box top: 2–6 px over the head
       plateC.addChild(plateBg, name); // origin = the plate's bottom centre, so a counter-scale keeps it sitting over the head

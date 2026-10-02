@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { initialState, type TeamState } from '@runecrawl/shared';
+import { initialState, type TeamState, visibleRooms } from '@runecrawl/shared';
 import { buildApp } from '../app.js';
 import { SESSION_COOKIE } from '../auth/plugin.js';
 import type { AuthProvider, Identity } from '../auth/provider.js';
@@ -105,6 +105,35 @@ describe.skipIf(!handle)('game API', () => {
     expect(raw).not.toContain('-boss');
   });
 
+  it("hides a rival standing out of sight ('in-sight', sys-07): no room id in the payload, public stats kept; a rune sighting shows as a ghost", async () => {
+    await place(redTeamId, start, { visited: [start] });
+    const seen = visibleRooms(placeholderBoard, { ...initialState(placeholderBoard), visited: [start] });
+    const far = Object.values(placeholderBoard.rooms).find((r) => r.labyrinth === placeholderBoard.rooms[start]!.labyrinth && r.kind === 'task' && !seen.has(r.id))!.id;
+    await place(greenTeamId, far);
+    const hidden = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 })).json();
+    expect(hidden.teams).toContainEqual(expect.objectContaining({ name: 'Green', room: '', roomsVisited: 3 }));
+    expect(JSON.stringify(hidden.teams)).not.toContain(far);
+    // the rival itself still sees where it stands
+    expect((await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p3 })).json().teams).toContainEqual(expect.objectContaining({ name: 'Green', room: far }));
+    // Red reads a Tracking Rune: Green's ghost appears at `far`, and stays there after Green moves on
+    await place(redTeamId, start, { visited: [start], inventory: { 'tracking-rune': 1 } });
+    const rune = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'tracking-rune' } });
+    expect(rune.statusCode).toBe(200);
+    expect(rune.json().teams).toContainEqual(expect.objectContaining({ name: 'Green', room: far, ghost: { at: expect.any(String) } }));
+    const far2 = Object.values(placeholderBoard.rooms).find((r) => r.labyrinth === placeholderBoard.rooms[start]!.labyrinth && r.kind === 'task' && !seen.has(r.id) && r.id !== far)!.id;
+    await place(greenTeamId, far2);
+    const after = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 })).json();
+    expect(after.teams).toContainEqual(expect.objectContaining({ name: 'Green', room: far, ghost: { at: expect.any(String) } }));
+    expect(JSON.stringify(after.teams)).not.toContain(far2);
+    // Green steps into sight: the live token wins and the ghost is gone
+    await place(greenTeamId, first);
+    const live = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 })).json();
+    const g = live.teams.find((t: { name: string }) => t.name === 'Green');
+    expect(g).toMatchObject({ room: first });
+    expect(g.ghost).toBeUndefined();
+    await handle!.db.update(schema.teamState).set({ state: initialState(placeholderBoard) }).where(eq(schema.teamState.teamId, redTeamId)); // back to the untouched fixture state
+  });
+
   it('never reveals the board to players, even with ?reveal=1', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/game?reveal=1', cookies: cookies.p1 });
     expect(res.json().revealAll).toBe(false);
@@ -183,7 +212,7 @@ describe.skipIf(!handle)('game API', () => {
 
   it('uses items through /api/game/use-item: 400 for an item you do not hold, a key opens its door and nudges with the team (sys-04)', async () => {
     await place(redTeamId, door.from, { inventory: { [door.key]: 1 } });
-    const none = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'tracking-rune' } });
+    const none = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'oracle-eye', target: { direction: 'N' } } });
     expect(none.statusCode).toBe(400);
     expect(none.json()).toEqual({ error: 'not usable yet' });
     const missing = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'key:steel', target: { to: door.to } } });

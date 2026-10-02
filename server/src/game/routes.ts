@@ -26,7 +26,7 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
       event: { id: ctx.event.id, name: ctx.event.name, endsAt: ctx.event.endsAt },
       team: { id: ctx.team.id, name: ctx.team.name, color: ctx.team.color },
       view: await viewForTeam(db, ctx, revealAll),
-      teams: await teamTokens(db, ctx.event.id),
+      teams: await teamTokens(db, ctx, revealAll),
       revealAll,
       /** Only the rules the client renders (sys-01); the rest stays on the server. */
       rules: publicRules(ctx.rules),
@@ -43,7 +43,7 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
       return reply.code(r.code).send(r.body);
     }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
-    return { view: outcome.view, teams: await teamTokens(db, ctx.event.id) };
+    return { view: outcome.view, teams: await teamTokens(db, ctx) };
   });
 
   /** Team actions always act on the caller's own team: there is no team parameter to forge. */
@@ -56,7 +56,7 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
       return reply.code(r.code).send(r.body);
     }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
-    return { view: outcome.view, items: outcome.items, teams: await teamTokens(db, ctx.event.id) };
+    return { view: outcome.view, items: outcome.items, teams: await teamTokens(db, ctx) };
   });
 
   app.post<{ Body: { to?: string; rev?: number } }>('/api/game/use-key', { preHandler: app.requireUser }, async (req, reply) => {
@@ -69,7 +69,7 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
       return reply.code(r.code).send(r.body);
     }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id, teams: outcome.teams });
-    return { view: outcome.view, teams: await teamTokens(db, ctx.event.id) };
+    return { view: outcome.view, teams: await teamTokens(db, ctx) };
   });
 
   /** Any item (sys-04): `{ item, target }`, target shape per the item registry. Always the caller's own team's item. */
@@ -82,7 +82,7 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
       return reply.code(r.code).send(r.body);
     }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id, teams: outcome.teams });
-    return { view: outcome.view, outcome: outcome.outcome, detail: outcome.detail, teams: await teamTokens(db, ctx.event.id) };
+    return { view: outcome.view, outcome: outcome.outcome, detail: outcome.detail, teams: await teamTokens(db, ctx) };
   });
 
   /** Boss teleport (boss-teleport-01): only from a teleport room; one-way, the team is committed to the boss. */
@@ -95,6 +95,6 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
       return reply.code(r.code).send(r.body);
     }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
-    return { view: outcome.view, teams: await teamTokens(db, ctx.event.id) };
+    return { view: outcome.view, teams: await teamTokens(db, ctx) };
   });
 }

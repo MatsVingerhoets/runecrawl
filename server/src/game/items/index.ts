@@ -3,6 +3,8 @@ import { handler as ancientCompassHandler } from './ancient-compass.js';
 import { handler as bossLocatorHandler } from './boss-locator.js';
 import { cloakHandler } from './cloak.js';
 import { handler as dungeonCompassHandler } from './dungeon-compass.js';
+import { trackingRuneHandler } from './tracking-rune.js';
+import { treasureMapHandler } from './treasure-map.js';
 import { keyHandler } from './key.js';
 import { randomTeleportHandler } from './random-teleport.js';
 import { recallStoneHandler } from './recall-stone.js';
@@ -23,6 +25,8 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'boss-locator': bossLocatorHandler,
   'dungeon-compass': dungeonCompassHandler,
   'ancient-compass': ancientCompassHandler,
+  'tracking-rune': trackingRuneHandler,
+  'treasure-map': treasureMapHandler,
 };
 
 export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isKey(item) ? 'key' : item];

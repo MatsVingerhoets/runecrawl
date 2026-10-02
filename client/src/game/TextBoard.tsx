@@ -1,3 +1,4 @@
+import { agoLabel } from './ago';
 import { requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
 import { itemLabel } from './Hotbar';
 import type { GameSnapshot } from './useGame';
@@ -74,7 +75,8 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
         Teams:{' '}
         {game.teams!.map((t) => (
           <span key={t.teamId}>
-            <span className="swatch" style={{ background: t.color }} /> {t.name} ({t.roomsVisited} rooms){t.finished ? ' 🏁' : ''}{' '}
+            <span className="swatch" style={{ background: t.color }} /> {t.name} ({t.roomsVisited} rooms){t.finished ? ' 🏁' : ''}
+            {t.ghost ? ` — seen ${agoLabel(t.ghost.at)}` : !t.room ? ' — out of sight' : ''}{' '}
           </span>
         ))}
       </p>
