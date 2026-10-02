@@ -1,4 +1,5 @@
 import { isKey, type ItemType } from '@runecrawl/shared';
+import { cloakHandler } from './cloak.js';
 import { keyHandler } from './key.js';
 import type { ItemHandler } from './types.js';
 
@@ -9,6 +10,7 @@ export type ItemHandlers = Readonly<Record<string, ItemHandler>>;
 
 export const ITEM_HANDLERS: ItemHandlers = {
   key: keyHandler,
+  cloak: cloakHandler,
 };
 
 export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isKey(item) ? 'key' : item];

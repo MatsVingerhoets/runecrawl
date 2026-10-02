@@ -80,12 +80,12 @@ describe.skipIf(!handle)('useItem', () => {
   });
 
   it('refuses unknown, held, unbuilt and unowned items without writing anything', async () => {
-    await put(red.team.id, { inventory: { shield: 1, cloak: 1 } });
+    await put(red.team.id, { inventory: { shield: 1, 'tracking-rune': 1 } });
     expect(await useItem(handle!.db, red, { userId: null, item: 'banana' })).toEqual({ ok: false, reason: 'unknown item' });
     expect(await useItem(handle!.db, red, { userId: null, item: 'shield' })).toEqual({ ok: false, reason: 'this works on its own while you carry it' });
-    expect(await useItem(handle!.db, red, { userId: null, item: 'cloak' })).toEqual({ ok: false, reason: 'not usable yet' });
+    expect(await useItem(handle!.db, red, { userId: null, item: 'tracking-rune' })).toEqual({ ok: false, reason: 'not usable yet' });
     expect(await useItem(handle!.db, red, { userId: null, item: 'smoke-bomb' }, handlers)).toEqual({ ok: false, reason: 'you do not have this item' });
-    expect((await state(red.team.id)).inventory).toEqual({ shield: 1, cloak: 1 });
+    expect((await state(red.team.id)).inventory).toEqual({ shield: 1, 'tracking-rune': 1 });
     expect(await logged()).toEqual([]);
   });
 

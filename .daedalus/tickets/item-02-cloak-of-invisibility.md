@@ -1,8 +1,8 @@
 ---
 title: Add Cloak of Invisibility
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** Using a Cloak in an incomplete Monster Room lets the team sneak through it: the room becomes bypassed and the team may move on.
@@ -27,12 +27,12 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `sys-04-use-item-pipeline`
 
 Acceptance criteria:
-- [ ] Cloak in an incomplete Monster Room → bypassed, moves unlocked, cloak consumed (test)
-- [ ] Rejected (item kept) in: completed room, chest/entrance/teleport room, boss room with allowBoss false, active encounter, active contract with allowDuringContract false (tests)
-- [ ] No pending reward, key drop or CA bonus from a bypassed room; not in `completed` (test)
-- [ ] Re-entry of a bypassed room lets the team leave without a task (test)
-- [ ] Bypassed room visibly distinct on the board; verified with daedalus-browse screenshots (desktop + 390 px phone)
-- [ ] Survives reload; WS nudge to the team
+- [x] Cloak in an incomplete Monster Room → bypassed, moves unlocked, cloak consumed (test)
+- [x] Rejected (item kept) in: completed room, chest/entrance/teleport room, boss room with allowBoss false, active encounter, active contract with allowDuringContract false (tests)
+- [x] No pending reward, key drop or CA bonus from a bypassed room; not in `completed` (test)
+- [x] Re-entry of a bypassed room lets the team leave without a task (test)
+- [x] Bypassed room visibly distinct on the board; verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] Survives reload; WS nudge to the team
 
 **Test scenarios:**
 - Given a team at 1/2 Zulrah uniques, when it uses the Cloak, then progress is dropped, the room is bypassed and no reward offer appears.
@@ -40,3 +40,5 @@ Acceptance criteria:
 - Given `rules.cloak.allowBoss` true in the event overrides, when used in the boss room, then the boss is bypassed but no placement reward is granted.
 - Given the team later walks back into the bypassed room, then it may leave immediately and nothing is offered.
 - Given a reload right after use, then the board still shows the room bypassed and the exits open.
+
+**Done 2026-10-02:** `cloakRoom()` in `shared/src/game/engine.ts` (pure: refusals for no task / already done / boss unless `rules.cloak.allowBoss` / encounter / contract unless `allowDuringContract`; effect = `bypassed` + `currentRoomDone` + progress dropped), `arrive()` treats bypassed like done; `RoomView.bypassed`; handler `server/src/game/items/cloak.ts` (pipeline test: consumed, persisted, logged, nudged; refusal keeps it). Board: the room's enemy sprite is drawn at 40 % alpha (`BYPASSED_ENEMY_ALPHA`, PixiBoard `roomContent`) — a shadow of the monster you sneaked past; only the skeleton has art today. Preview `/preview?scene=hotbar&bypass=<roomId>`; captures `/art/cloak-bypassed-before.png` → `-after.png`, `/art/cloak-bypassed-phone.png`. Reward / CA code reads `completed` (none exists yet; noted for `reward-01`). 264 tests, lint green.

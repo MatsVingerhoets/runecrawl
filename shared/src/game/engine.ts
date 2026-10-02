@@ -1,4 +1,5 @@
 import type { Board, DropRequirement, DropTask, Edge, EngineResult, ItemType, Room, RoomId, TeamState } from './types.js';
+import type { EventRules } from './rules.js';
 import { migrateInventory } from './items.js';
 
 export const edgeKey = (a: RoomId, b: RoomId): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
@@ -93,9 +94,32 @@ function arrive(board: Board, state: TeamState, to: RoomId): TeamState {
     ...state,
     previousRoom: state.currentRoom,
     currentRoom: to,
-    currentRoomDone: !room.task || state.completed.includes(to),
+    currentRoomDone: !room.task || state.completed.includes(to) || state.bypassed.includes(to), // a cloaked room stays passable (item-02)
     progress: {},
     visited: state.visited.includes(to) ? state.visited : [...state.visited, to],
+  };
+}
+
+/**
+ * Cloak of Invisibility (item-02, spec §3 row 1 + §5): sneak past the current room's task. The room becomes BYPASSED —
+ * passable for this team, never completed, no reward (reward / CA code reads `completed`, never `currentRoomDone`).
+ * Pure; the server handler validates with it and applies its state.
+ */
+export function cloakRoom(board: Board, state: TeamState, rules: Pick<EventRules, 'cloak'>): EngineResult {
+  const room = board.rooms[state.currentRoom]!;
+  if (!room.task) return { ok: false, reason: 'nothing to sneak past here' };
+  if (state.completed.includes(room.id) || state.currentRoomDone) return { ok: false, reason: 'this room is already done' };
+  if (room.kind === 'boss' && !rules.cloak.allowBoss) return { ok: false, reason: 'the boss sees through it' };
+  if (state.encounter) return { ok: false, reason: 'you are in a fight: use a Smoke Bomb' };
+  if (state.contract && !rules.cloak.allowDuringContract) return { ok: false, reason: 'a Blood Contract binds you here' };
+  return {
+    ok: true,
+    state: {
+      ...state,
+      bypassed: state.bypassed.includes(room.id) ? state.bypassed : [...state.bypassed, room.id],
+      currentRoomDone: true,
+      progress: {},
+    },
   };
 }
 

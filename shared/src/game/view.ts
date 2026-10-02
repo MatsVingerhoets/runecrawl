@@ -10,6 +10,8 @@ export interface RoomView {
   x: number;
   y: number;
   visited: boolean;
+  /** Passed with a Cloak (item-02): the task was never done, the room never rewards; drawn apart from completed rooms. */
+  bypassed?: true;
   task?: DropTask;
   /** Chest present (contents unknown until opened); emptied = already taken by some team. */
   chest?: { emptied: boolean };
@@ -75,6 +77,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     const r = board.rooms[id]!;
     const view: RoomView = { id, labyrinth: r.labyrinth, kind: r.kind, name: r.name, x: r.x, y: r.y, visited: state.visited.includes(id) };
     if (r.task) view.task = r.task;
+    if (state.bypassed.includes(id)) view.bypassed = true;
     if (r.chest) view.chest = { emptied: emptiedChests.includes(id) };
     if (r.kind === 'teleport') view.portal = true;
     if (r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';

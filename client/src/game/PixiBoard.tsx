@@ -396,7 +396,10 @@ const darken = (color: number, f: number) => {
  * `cell.content` — sprites on their lane contact points (placement rules) and the label (label rules).
  * Swap a sprite name in the config and nothing else changes.
  */
-function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal = false): Container {
+/** How faint the enemy of a room passed with a Cloak is drawn (item-02): still there, never fought. */
+export const BYPASSED_ENEMY_ALPHA = 0.4;
+
+function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal = false, bypassed = false): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   c.addChild(sprites); // content sprites + label on their own, so fog of war can fade them out of a room that leaves view
@@ -411,6 +414,7 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
     const sp = sprite(part.name);
     sp.position.set(part.x, part.y);
     sp.tint = darken(0xffffff, dim);
+    if (bypassed && part.name === cell.config.enemy) sp.alpha = BYPASSED_ENEMY_ALPHA; // sneaked past: the monster is a shadow of itself
     sprites.addChild(sp);
   }
   c.hitArea = { contains: (px, py) => px >= FLOOR_LEFT && py >= FLOOR_TOP && px <= FLOOR_RIGHT && py <= FLOOR_BOTTOM };
@@ -607,7 +611,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const sprites = new Container();
         sprites.alpha = veilNow(scene.fog.shows.get(key)!, now);
         scene.fog.veilObjs.push({ g: sprites, key, tweens: scene.fog.shows });
-        const cell = roomContent(o, dim, mc, sprites, !!r.portal);
+        const cell = roomContent(o, dim, mc, sprites, !!r.portal, !!r.bypassed);
         makeInteractive(cell, r);
         contents.addChild(cell);
       }

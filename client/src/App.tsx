@@ -81,6 +81,9 @@ export function App() {
     if (scene === 'boss-door') return <DoorScene />;
     const view = scene === 'content' ? contentSceneView : scene === 'portal' ? portalSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
     const hotbarView = { ...view, state: { ...view.state, inventory: { 'key:bronze': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 } } };
+    // dev: `bypass=<roomId>` draws that room as passed with a Cloak (item-02: ghosted enemy)
+    const bypass = new URLSearchParams(window.location.search).get('bypass');
+    if (bypass) hotbarView.rooms = hotbarView.rooms.map((r) => (r.id === bypass ? { ...r, bypassed: true as const } : r));
     // dev: `ask=1` shows a sample question bubble (the preview has no room with two locked doors)
     const ask = new URLSearchParams(window.location.search).has('ask');
     // dev: `item=<id>` picks the item in the item-modal scene; `doors=1` the door-choice step, `pressed=1` / `hover=1` the button faces
