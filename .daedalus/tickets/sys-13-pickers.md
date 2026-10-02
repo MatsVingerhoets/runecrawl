@@ -32,7 +32,7 @@ Acceptance criteria:
 - [ ] `hotbarUse.test.ts`: each team-targeted item opens `pick-team`; Oracle Eye opens `pick-direction`; Sealed Pouch opens `pick-item` with only unpouched units
 - [ ] Team picker DOM contains no room ids or inventory of rivals (component test)
 - [ ] Keyboard-only flow: open, choose, confirm, cancel all work
-- [ ] Disabled directions cannot be confirmed
+- [x] Disabled directions cannot be confirmed — direction step built with `item-10` on 2026-10-02 (`directionChoices()` in `hotbarUse.ts`, step `'direction'` in `ItemModal.tsx`, named confirm in the modal); team and own-item pickers still open
 - [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone) for all three pickers and the confirm step
 
 **Test scenarios:**
