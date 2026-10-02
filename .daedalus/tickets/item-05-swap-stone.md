@@ -1,6 +1,6 @@
 ---
 title: Add Swap Stone
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -25,12 +25,12 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `sys-05-hostile-resolution`
 
 Acceptance criteria:
-- [ ] Applied swap moves both teams, resets both progress, sets both `previousRoom` (test)
-- [ ] Anchor blocks before Shield; both consume only the blocking item; Mirror untouched (tests)
-- [ ] Rejected with item kept: own team, other labyrinth, ineligible room on either side, finished team (tests)
-- [ ] Concurrent swap vs. target's own move: no lost update, outcome consistent (test with two parallel transactions)
-- [ ] Picker + both teams' feed verified with daedalus-browse screenshots (desktop + 390 px phone)
-- [ ] Both teams nudged over WS; reload shows the swapped positions
+- [x] Applied swap moves both teams, resets both progress, sets both `previousRoom` (`shared/src/game/swap.test.ts`, `server/src/game/items/swap-stone.test.ts`)
+- [x] Anchor blocks before Shield; only the blocking item is consumed; Mirror untouched (test; the chain itself is sys-05's `resolveHostile`)
+- [x] Rejected with item kept: own team, other labyrinth, boss / teleport room on either side, finished team, same room, trial room (tests; vault / Hall rooms do not exist yet — add their kinds to `NOT_SWAPPABLE` in `shared/src/game/swap.ts` with `room-types-*`)
+- [x] Concurrent swap vs. target's own move: no lost update, outcome consistent (test with two parallel transactions; the lock order itself is `teamStates.test.ts`)
+- [x] Picker + outcome verified with daedalus-browse: `/art/swap-stone-confirm.png` (modal names the team), `/art/swap-stone-swapped.png` (both tokens swapped, hero: "Swapped! We stand where they stood, and they where we did."), `/art/swap-stone-anchored-phone.png` ("Their Portal Anchor held them in place."). The feed lines are `sys-11`
+- [x] Both teams nudged over WS (`teams` = both ids); `/api/game` after the live swap showed the swapped positions
 
 **Test scenarios:**
 - Given team A mid-task and team B in a completed room, when A swaps with B, then A arrives in B's room (done only if A itself completed or bypassed it) and B lands in A's incomplete room with 0 progress.
@@ -38,3 +38,9 @@ Acceptance criteria:
 - Given B holds only a Mirror Charm, then the swap applies and the charm stays.
 - Given B is in the teleport room, then rejected before consume.
 - Given A and B swap each other at the same instant, then one transaction wins, the other re-validates and still applies on the new positions or rejects.
+
+**Notes (2026-10-02, done):**
+- Rules in `shared/src/game/swap.ts`: `swapReason(board, user, other)` (finished teams, other labyrinth, same room, boss / teleport room on either side, an active trial room on either side) and `swapTeams` (both via `relocate`, so arrival rules apply: done on arrival only if that team itself completed or bypassed the room). Handler `server/src/game/items/swap-stone.ts` validates under both row locks (a team that moved since the picker opened gets a fresh check).
+- The picker lists same-labyrinth rivals only: `TeamToken.labyrinth` (new, a coarse public fact set in `allTeamTokens`) is what `hotbarAction` filters on for relocating items; rivals elsewhere give `ITEM_REASONS.noRivalHere` ("No rival team in this labyrinth to swap with."). Their room stays hidden as before.
+- A malformed team id in a `use-item` target is now a refusal ('no such team in this event'), not a Postgres error.
+- Live check with a temporary rival "Ghouls" placed in `sewers-1-3` (deleted afterwards; the owner's team was put back in `sewers-1-2`). The "no rival in this labyrinth" modal state is unit-tested only (no capture: the rival could not be moved to another labyrinth through the admin API in time).
