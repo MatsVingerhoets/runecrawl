@@ -1,8 +1,8 @@
 ---
 title: Offer Monster Room rewards through Buff or Sabotage
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** Completing a normal Monster Room creates a persisted pending reward where the team chooses the Buff or Sabotage pool, then accepts the rolled item into the inventory.
