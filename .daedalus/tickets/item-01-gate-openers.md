@@ -1,8 +1,8 @@
 ---
 title: Add Key, Lockpick Set and Skeleton Key gate opening
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** All three gate openers (`key:<metal>`, `lockpick-set`, `skeleton-key`) open an adjacent locked gate through the shared use-item pipeline.
