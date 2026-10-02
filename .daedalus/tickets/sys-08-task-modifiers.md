@@ -1,8 +1,8 @@
 ---
 title: Add per-team task modifiers (effective task requirements)
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** A team can face a harder or easier version of a room's task (Curse of Burden, Cursed Shrine, Blood Altar) without changing the shared board.
