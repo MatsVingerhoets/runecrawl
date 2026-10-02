@@ -2,7 +2,7 @@ import { itemDef, itemName, type TeamView, type TeamToken } from '@runecrawl/sha
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { itemIcon } from './itemIcon';
 import { modalState, rarityLabel, type ModalState } from './itemModal';
-import type { ItemChoice, TargetKind, TeamChoice } from './hotbarUse';
+import { pouchedCount, pouchedNote, type ItemChoice, type TargetKind, type TeamChoice } from './hotbarUse';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './ModalFrame';
 
 /** How long the close fade runs (styles.css `modal-fade-out`); a timer backs the animationend event up. */
@@ -23,6 +23,8 @@ interface ItemModalProps {
   onUseTarget?: () => void;
   /** The other teams of the event (own token left out): the team step's choices (sys-13). */
   rivals?: readonly TeamToken[];
+  /** Sealed Pouch's take-out (item-08): offered for an item with a sealed unit, confirmed in its own step. */
+  onTakeOut?: (item: string) => void;
   /** Gets focus back when the modal closes (the hotbar slot; a tap does not focus a button on iOS, so it is passed). */
   returnFocus?: HTMLElement | null;
   /** dev captures (`/preview?scene=item-modal`): forced button faces, the door-choice step with sample doors */
@@ -36,10 +38,10 @@ interface ItemModalProps {
  * trapped inside and returns to the slot that opened it; the pieces are the approved ModalFrame parts.
  */
 /** The ask line for an item used on a place (sys-12): the board does the picking after the button. */
-type Step = 'confirm' | 'doors' | 'direction' | 'team' | 'item';
+type Step = 'confirm' | 'doors' | 'direction' | 'team' | 'item' | 'take-out';
 const TARGET_ASK: Record<TargetKind, string> = { room: 'Pick a room on the board.', 'known-chest': 'Pick a chest on the board.', 'adjacent-gate': 'Pick a locked door next to you.' };
 
-export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTarget, confirmTarget, onUseTarget, rivals = [], returnFocus, preview }: ItemModalProps) {
+export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTarget, confirmTarget, onUseTarget, rivals = [], onTakeOut, returnFocus, preview }: ItemModalProps) {
   const def = itemDef(item);
   const live: ModalState = confirmTarget ? { kind: 'use-target' } : modalState(view, item, rivals);
   const state = preview?.doors ? { kind: 'doors' as const, doors: [{ to: 'n', label: 'The north door' }, { to: 'e', label: 'The east door' }] } : live;
@@ -95,6 +97,10 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
   const pickTeam = (t: TeamChoice) => { setPicked({ label: `on ${t.name}`, target: { team: t.teamId }, back: 'team' }); setStep('confirm'); };
   const pickItem = (c: ItemChoice) => { setPicked({ label: `on your ${c.name}`, target: { item: c.item }, back: 'item' }); setStep('confirm'); };
   const usePicked = () => { if (picked) { onUseItem(item, picked.target); close(); } };
+  // item-08: a sealed unit can be taken out (the pouch is lost), asked once more in its own step
+  const sealed = confirmTarget ? 0 : pouchedCount(view, item);
+  const note = confirmTarget ? null : pouchedNote(view, item);
+  const takeOut = () => { onTakeOut?.(item); close(); };
   const cancelPicked = () => { if (picked) { setStep(picked.back); setPicked(null); } };
 
   const faces = { forcePressed: preview?.pressed, forceHover: preview?.hover };
@@ -107,6 +113,7 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
           {def && <p className="modal-rarity">{rarityLabel(def.rarity)}</p>}
           <ModalPanel>{def?.description ?? 'An item nobody has written up yet.'}</ModalPanel>
           {def?.warning && <p className="modal-warning">{def.warning}</p>}
+          {note && <p className="modal-reason modal-sealed">{note}</p>}
           <ModalDivider />
           {step === 'confirm' && picked ? (
             <>
@@ -119,7 +126,14 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
               <p className="modal-ask">{state.kind === 'use-target' ? `Use the ${itemName(item)} on ${confirmTarget!.label}?` : state.kind === 'select-target' ? TARGET_ASK[state.targetKind] : state.kind === 'pick-direction' ? 'Pick a direction from where you stand.' : state.kind === 'pick-team' ? 'Pick a rival team.' : state.kind === 'pick-item' ? 'Pick one of your items.' : 'Use this item now?'}</p>
               <ModalButton look="use" disabled={state.kind === 'disabled'} onClick={useIt} {...faces}>{state.kind === 'select-target' ? 'Pick a target' : state.kind === 'pick-direction' ? 'Pick a direction' : state.kind === 'pick-team' ? 'Pick a team' : state.kind === 'pick-item' ? 'Pick an item' : 'Use item'}</ModalButton>
               {state.kind === 'disabled' && <p className="modal-reason">{state.reason}</p>}
+              {sealed > 0 && onTakeOut && <ModalButton look="cancel" onClick={() => setStep('take-out')} forceHover={preview?.hover}>Take out of pouch</ModalButton>}
               <ModalButton look="cancel" onClick={close} forceHover={preview?.hover}>Cancel</ModalButton>
+            </>
+          ) : step === 'take-out' ? (
+            <>
+              <p className="modal-ask">Take the {itemName(item)} out of its pouch? The pouch is lost.</p>
+              <ModalButton look="use" onClick={takeOut} {...faces}>Take it out</ModalButton>
+              <ModalButton look="cancel" onClick={() => setStep('confirm')} forceHover={preview?.hover}>Cancel</ModalButton>
             </>
           ) : step === 'team' ? (
             <>

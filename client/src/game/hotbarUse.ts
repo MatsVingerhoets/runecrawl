@@ -116,6 +116,8 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
   const stole = typeof detail.stole === 'string' ? itemName(detail.stole) : null;
   switch (outcome) {
     case 'applied':
+      if (typeof detail.sealed === 'string') return `Our ${itemName(detail.sealed)} is sealed away. No thief can take it.`;
+      if (typeof detail.takeOut === 'string') return `Our ${itemName(detail.takeOut)} is out of its pouch. A thief could take it again.`;
       return stole ? `Got it! Their ${stole} is ours now.` : null;
     case 'no-effect':
       return 'They had nothing I could take.';
@@ -133,6 +135,17 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
     default:
       return null;
   }
+}
+
+/** How many units of `item` sit sealed in a pouch (item-08). */
+export const pouchedCount = (view: TeamView, item: string): number => Math.min(view.state.pouched?.[item] ?? 0, view.state.inventory[item] ?? 0);
+
+/** The modal's note under the description for a pouched item (item-08); null when none is sealed. */
+export function pouchedNote(view: TeamView, item: string): string | null {
+  const sealed = pouchedCount(view, item);
+  if (sealed < 1) return null;
+  const all = sealed >= (view.state.inventory[item] ?? 0);
+  return all ? (sealed === 1 ? 'Sealed in a pouch: no thief can take it.' : `All ${sealed} sealed in pouches: no thief can take them.`) : `${sealed} of ${view.state.inventory[item]} sealed in a pouch: a thief can only take the loose ones.`;
 }
 
 /** Slot order comes from the item registry (`compareItems`: keys by metal, then rarity, then name; unknown ids last). */

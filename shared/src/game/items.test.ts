@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addUnit, compareItems, consumeUnit, stealableUnits, isItem, ITEM_DEFS, ITEMS, itemDef, itemName, itemsByRarity, itemsInPool, KEY_METALS, nextRarity, rarityRank } from './items.js';
+import { addUnit, compareItems, consumeUnit, sealReason, sealUnit, stealableUnits, unsealUnit, isItem, ITEM_DEFS, ITEMS, itemDef, itemName, itemsByRarity, itemsInPool, KEY_METALS, nextRarity, rarityRank } from './items.js';
+import { seededRng } from './rng.js';
 import { DEFAULT_RULES, RARITIES } from './rules.js';
 
 const FINAL_IDS = [
@@ -99,5 +100,42 @@ describe("stealable units (item-07) and the one-unit helpers", () => {
     expect(one).toEqual({ inventory: { shield: 1 }, pouched: { shield: 1 } });
     expect(consumeUnit(one, 'shield')).toEqual({ inventory: { shield: 0 }, pouched: { shield: 0 } });
     expect(addUnit(one, 'cloak')).toEqual({ inventory: { shield: 1, cloak: 1 }, pouched: { shield: 1 } });
+  });
+});
+
+describe('sealed pouch rules (item-08)', () => {
+  const state = { inventory: { shield: 2, 'swap-stone': 1, 'sealed-pouch': 2, cloak: 1 }, pouched: { shield: 1, cloak: 1 } };
+  it('seals a loose stealable unit only: not a pouch, not a legendary, not an all-sealed or missing item', () => {
+    expect(sealReason(state, 'shield')).toBeNull();
+    expect(sealReason(state, 'cloak')).toBe('nothing to protect');
+    expect(sealReason(state, 'swap-stone')).toBe('nothing to protect');
+    expect(sealReason(state, 'sealed-pouch')).toBe('nothing to protect');
+    expect(sealReason(state, 'footprints')).toBe('nothing to protect');
+    expect(sealReason(state, 'banana')).toBe('nothing to protect');
+  });
+  it('sealUnit / unsealUnit move one unit in and out of the pouch; unseal with nothing sealed is null', () => {
+    const sealed = sealUnit(state, 'shield');
+    expect(sealed.pouched).toEqual({ shield: 2, cloak: 1 });
+    expect(unsealUnit(sealed, 'shield')!.pouched).toEqual({ shield: 1, cloak: 1 });
+    expect(unsealUnit(state, 'footprints')).toBeNull();
+  });
+  it('keeps pouched ≤ inventory over any sequence of seal / consume / add / unseal (property)', () => {
+    const rng = seededRng('item-08', 'invariant');
+    const ids = ['shield', 'cloak', 'smoke-bomb'];
+    for (let run = 0; run < 50; run++) {
+      let s: { inventory: Record<string, number>; pouched: Record<string, number> } = { inventory: {}, pouched: {} };
+      for (let step = 0; step < 40; step++) {
+        const id = ids[Math.floor(rng() * ids.length)]!;
+        const op = Math.floor(rng() * 4);
+        if (op === 0) s = addUnit(s, id);
+        else if (op === 1 && (s.inventory[id] ?? 0) > 0) s = consumeUnit(s, id);
+        else if (op === 2 && sealReason(s, id) === null) s = sealUnit(s, id);
+        else if (op === 3) s = unsealUnit(s, id) ?? s;
+        for (const k of ids) {
+          expect(s.pouched[k] ?? 0).toBeGreaterThanOrEqual(0);
+          expect(s.pouched[k] ?? 0).toBeLessThanOrEqual(s.inventory[k] ?? 0);
+        }
+      }
+    }
   });
 });

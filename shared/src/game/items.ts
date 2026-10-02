@@ -199,3 +199,26 @@ export function consumeUnit<S extends Pick<TeamState, 'inventory' | 'pouched'>>(
 
 /** One unit arrives (a stolen item, a reward); never sealed. */
 export const addUnit = <S extends Pick<TeamState, 'inventory'>>(state: S, item: ItemType): S => ({ ...state, inventory: { ...state.inventory, [item]: (state.inventory[item] ?? 0) + 1 } });
+
+/**
+ * Why a Sealed Pouch cannot seal `item` (item-08), or null when it can: one loose unit of a stealable item the team
+ * owns — never another pouch (nothing to gain) and never an unstealable one (a legendary needs no seal).
+ */
+export function sealReason(state: Pick<TeamState, 'inventory' | 'pouched'>, item: ItemType): string | null {
+  const def = itemDef(item);
+  if (!def || item === 'sealed-pouch' || !def.stealable) return 'nothing to protect';
+  return (state.inventory[item] ?? 0) - (state.pouched[item] ?? 0) > 0 ? null : 'nothing to protect';
+}
+
+/** One more unit of `item` sits sealed in a pouch; the caller checked `sealReason`, so pouched never exceeds the inventory. */
+export const sealUnit = <S extends Pick<TeamState, 'inventory' | 'pouched'>>(state: S, item: ItemType): S => ({
+  ...state,
+  pouched: { ...state.pouched, [item]: Math.min(state.inventory[item] ?? 0, (state.pouched[item] ?? 0) + 1) },
+});
+
+/** One sealed unit of `item` is loose again (the pouch is gone); null when none was sealed. */
+export function unsealUnit<S extends Pick<TeamState, 'inventory' | 'pouched'>>(state: S, item: ItemType): S | null {
+  const sealed = state.pouched[item] ?? 0;
+  if (sealed < 1) return null;
+  return { ...state, pouched: { ...state.pouched, [item]: sealed - 1 } };
+}

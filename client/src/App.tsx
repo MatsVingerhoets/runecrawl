@@ -67,6 +67,16 @@ export function App() {
     [act],
   );
   const onUseItem = useCallback((item: string, target?: Record<string, string>) => void runUseItem(item, target), [runUseItem]);
+  // Sealed Pouch's take-out (item-08): the sealed unit is loose again, the pouch is gone; the hero says so
+  const onTakeOut = useCallback(
+    (item: string) =>
+      void act('take-out', { item }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) })).then((r) => {
+        const v = r?.view as TeamView | undefined;
+        const line = r && v ? resultLine(String(r.outcome), (r.detail ?? {}) as Record<string, unknown>) : null;
+        if (line && v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: line });
+      }),
+    [act],
+  );
   const onTeleport = useCallback(() => void act('teleport'), [act]);
   // select mode (sys-12): the item being aimed; the valid rooms are recomputed from every view (a WS refresh keeps the mode)
   const [targeting, setTargeting] = useState<string | null>(null);
@@ -209,7 +219,7 @@ export function App() {
       {game ? (
         <>
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
-          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} />}
+          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} />}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
           <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} />
           {boss.open && boss.prompt && (

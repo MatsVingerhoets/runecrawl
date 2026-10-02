@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
-import { consumeUnit, hostileKind, itemDef, lockedDoorTo, resolveHostile, seededRng, type ItemDef, type ItemTarget, type TeamView } from '@runecrawl/shared';
+import { consumeUnit, hostileKind, itemDef, itemName, lockedDoorTo, unsealUnit, resolveHostile, seededRng, type ItemDef, type ItemTarget, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { handlerFor, ITEM_HANDLERS, type ItemHandlers, type ItemOutcome, type ItemTargetInput, type ItemUse } from './items/index.js';
 import { loadState, seenRev, viewForTeam, withTeamStates, type GameContext, type TeamStatesTx } from './service.js';
@@ -155,4 +155,24 @@ export async function useKeyForTeam(db: Db, ctx: GameContext, to: string, userId
   const door = lockedDoorTo(ctx.board, await loadState(db, ctx), to);
   if (!door.ok) return door;
   return useItem(db, ctx, { userId, item: door.key, target: { to }, rev });
+}
+
+/**
+ * `POST /api/game/take-out` (item-08): one sealed unit of `item` is loose again and its pouch is discarded (never
+ * returned). Logged as a `sealed-pouch` row with `detail.takeOut`, so the item log tells where every pouch went.
+ */
+export async function takeOut(db: Db, ctx: GameContext, item: unknown, userId: string | null, rev?: number): Promise<UseItemOutcome> {
+  const id = str(item) ? item : '';
+  const me = ctx.team.id;
+  const now = new Date();
+  const r = await withTeamStates(db, ctx.board, [me], async (s) => {
+    const next = unsealUnit(s.get(me), id);
+    if (!next) return { ok: false, reason: `no ${itemName(id)} is sealed in a pouch` };
+    s.set(me, next);
+    const detail = { takeOut: id };
+    await s.tx.insert(schema.itemEvents).values({ id: randomUUID(), eventId: ctx.event.id, teamId: me, userId, item: 'sealed-pouch', target: { item: id }, targetTeamId: null, outcome: 'applied', detail, createdAt: now });
+    return { ok: true, value: detail };
+  }, seenRev(ctx, rev));
+  if (!r.ok) return r;
+  return { ok: true, view: await viewForTeam(db, ctx), outcome: 'applied', detail: r.value, teams: [me] };
 }

@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { publicRules } from '@runecrawl/shared';
 import type { Db } from '../db/index.js';
 import { contextForUser, moveTeam, openChestForTeam, STALE, teamTokens, teleportTeam, viewForTeam } from './service.js';
-import { useItem, useKeyForTeam } from './useItem.js';
+import { takeOut, useItem, useKeyForTeam } from './useItem.js';
 
 /** The team state revision the client saw (sys-16), or undefined when it sent none (then there is no stale guard). */
 const revOf = (body: unknown): number | undefined => {
@@ -77,6 +77,19 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
     const ctx = await contextForUser(db, req.auth!.userId);
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
     const outcome = await useItem(db, ctx, { userId: req.auth!.userId, item: req.body?.item, target: req.body?.target, rev: revOf(req.body) });
+    if (!outcome.ok) {
+      const r = refusal(outcome.reason);
+      return reply.code(r.code).send(r.body);
+    }
+    app.live.broadcast({ type: 'update', eventId: ctx.event.id, teams: outcome.teams });
+    return { view: outcome.view, outcome: outcome.outcome, detail: outcome.detail, teams: await teamTokens(db, ctx) };
+  });
+
+  /** Sealed Pouch's take-out (item-08): `{ item }` — the sealed unit is loose again, the pouch is gone. */
+  app.post<{ Body: { item?: unknown; rev?: number } }>('/api/game/take-out', { preHandler: app.requireUser }, async (req, reply) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
+    const outcome = await takeOut(db, ctx, req.body?.item, req.auth!.userId, revOf(req.body));
     if (!outcome.ok) {
       const r = refusal(outcome.reason);
       return reply.code(r.code).send(r.body);

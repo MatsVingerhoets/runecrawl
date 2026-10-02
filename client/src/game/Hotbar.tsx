@@ -1,6 +1,6 @@
 import { itemDef, itemName, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { useState } from 'react';
-import { type TargetKind, hotbarItems } from './hotbarUse';
+import { type TargetKind, hotbarItems, pouchedCount } from './hotbarUse';
 import { itemIcon } from './itemIcon';
 import { ItemModal } from './ItemModal';
 
@@ -21,8 +21,8 @@ const HOTBAR_SMALL = '(max-width: 459px)';
 
 /** The registry name (unknown ids show raw); keys read naturally in a sentence ("the bronze key"). */
 export const itemLabel = (item: string) => (item.startsWith('key:') ? `${item.slice(4)} key` : itemName(item));
-/** Tooltip: name, count and the rulebook text. */
-const itemTitle = (item: string, n: number) => [`${itemName(item)}${n > 1 ? ` ×${n}` : ''}`, itemDef(item)?.description].filter(Boolean).join('\n');
+/** Tooltip: name, count, how many sit sealed in a pouch (item-08) and the rulebook text. */
+const itemTitle = (item: string, n: number, sealed: number) => [`${itemName(item)}${n > 1 ? ` ×${n}` : ''}${sealed > 0 ? ` (${sealed} sealed in a pouch)` : ''}`, itemDef(item)?.description].filter(Boolean).join('\n');
 
 interface HotbarProps {
   view: TeamView;
@@ -36,9 +36,11 @@ interface HotbarProps {
   onCancelTarget?: () => void;
   /** The other teams of the event, for items used on a rival (sys-13). */
   rivals?: readonly TeamToken[];
+  /** Sealed Pouch's take-out (item-08): one sealed unit of `item` becomes loose, the pouch is gone. */
+  onTakeOut?: (item: string) => void;
 }
 
-export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, onCancelTarget, rivals }: HotbarProps) {
+export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, onCancelTarget, rivals, onTakeOut }: HotbarProps) {
   const held = hotbarItems(view.state.inventory).slice(0, HOTBAR_SLOTS);
   // the item whose modal is open; it goes away at once when the item is gone (used, stolen, a teammate spent it)
   const [open, setOpen] = useState<{ item: string; slot: HTMLElement } | null>(null);
@@ -46,19 +48,21 @@ export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, o
 
   return (
     <div className="hotbar" role="toolbar" aria-label="Inventory">
-      {open && <ItemModal item={open.item} view={view} returnFocus={open.slot} onClose={() => setOpen(null)} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} rivals={rivals} />}
+      {open && <ItemModal item={open.item} view={view} returnFocus={open.slot} onClose={() => setOpen(null)} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} rivals={rivals} onTakeOut={onTakeOut} />}
       {Array.from({ length: HOTBAR_SLOTS }, (_, i) => {
         const entry = held[i];
         if (!entry) return <div key={i} className="hotbar-slot" />;
         const [item, n] = entry;
+        const sealed = pouchedCount(view, item);
         return (
-          <button key={i} type="button" className={`hotbar-slot${targeting === item ? ' is-targeting' : ''}`} title={itemTitle(item, n)} aria-label={itemName(item)} aria-pressed={targeting === item || undefined} onClick={(e) => (targeting === item ? onCancelTarget?.() : setOpen({ item, slot: e.currentTarget }))}>
+          <button key={i} type="button" className={`hotbar-slot${targeting === item ? ' is-targeting' : ''}`} title={itemTitle(item, n, sealed)} aria-label={itemName(item)} aria-pressed={targeting === item || undefined} onClick={(e) => (targeting === item ? onCancelTarget?.() : setOpen({ item, slot: e.currentTarget }))}>
             <picture>
               <source media={HOTBAR_SMALL} srcSet={itemIcon(item, '_s')} />
               <source media={HOTBAR_MEDIUM} srcSet={itemIcon(item, '_m')} />
               <img src={itemIcon(item)} alt="" draggable={false} />
             </picture>
             {n > 1 && <span className="hotbar-count">{n}</span>}
+            {sealed > 0 && <span className="hotbar-seal" aria-label={`${sealed} sealed in a pouch`}>{sealed}</span>} {/* item-08: brass = sealed, top-left; the modal explains it */}
           </button>
         );
       })}

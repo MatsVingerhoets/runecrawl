@@ -1,6 +1,6 @@
 import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { directionChoices, resultLine, hotbarAction, hotbarItems, itemChoices, NO_OWN_ITEM_NOTE, NO_RIVAL_NOTE, NO_TARGET_NOTE, parsePosKey, posKey, validTargets } from './hotbarUse';
+import { directionChoices, pouchedCount, pouchedNote, resultLine, hotbarAction, hotbarItems, itemChoices, NO_OWN_ITEM_NOTE, NO_RIVAL_NOTE, NO_TARGET_NOTE, parsePosKey, posKey, validTargets } from './hotbarUse';
 
 // C(1,1) current; N(1,0) behind a bronze-key door, E(2,1) behind a bronze-key door already opened, W(0,1) behind an
 // iron-key door, S(1,2) open passage
@@ -138,5 +138,19 @@ describe('resultLine (item-07)', () => {
     expect(resultLine('reflected', { reflected: 'applied', effect: 'no-effect' })).toBe('A Mirror Charm sent it back at us, but we had nothing they could take.');
     expect(resultLine('reflected', { reflected: 'blocked:shield' })).toBe('A Mirror Charm sent it back at us, but our Shield blocked it.');
     expect(resultLine('armed', {})).toBeNull();
+    expect(resultLine('applied', { sealed: 'shield' })).toBe('Our Shield is sealed away. No thief can take it.');
+    expect(resultLine('applied', { takeOut: 'shield' })).toBe('Our Shield is out of its pouch. A thief could take it again.');
+  });
+});
+
+describe('pouched units (item-08)', () => {
+  const v = { ...view(doors), state: { ...view(doors).state, inventory: { shield: 2, cloak: 1, 'smoke-bomb': 3, footprints: 1 }, pouched: { shield: 1, cloak: 1, 'smoke-bomb': 3, 'key:bronze': 2 } } };
+  it('counts sealed units, never above the inventory, and words the note by how many are loose', () => {
+    expect(pouchedCount(v, 'shield')).toBe(1);
+    expect(pouchedCount(v, 'key:bronze')).toBe(0);
+    expect(pouchedNote(v, 'shield')).toBe('1 of 2 sealed in a pouch: a thief can only take the loose ones.');
+    expect(pouchedNote(v, 'cloak')).toBe('Sealed in a pouch: no thief can take it.');
+    expect(pouchedNote(v, 'smoke-bomb')).toBe('All 3 sealed in pouches: no thief can take them.');
+    expect(pouchedNote(v, 'footprints')).toBeNull();
   });
 });

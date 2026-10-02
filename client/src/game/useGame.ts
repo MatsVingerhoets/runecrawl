@@ -88,7 +88,7 @@ export function useGame(enabled: boolean, onStale?: (view: TeamView) => void) {
    */
   const act = useCallback(
     async (
-      path: 'move' | 'use-key' | 'use-item' | 'open-chest' | 'teleport' | 'dev-move',
+      path: 'move' | 'use-key' | 'use-item' | 'take-out' | 'open-chest' | 'teleport' | 'dev-move',
       body: Record<string, unknown> = {},
       /** Handles a refusal itself (e.g. the hero says it) instead of the error line. */
       onRefused?: (reason: string, view: TeamView | undefined) => void,
