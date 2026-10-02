@@ -20,7 +20,7 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
   if (!game.event) return <p className="status">No event is running, or you are not on a team yet.</p>;
   const view = game.view!;
   const here = view.rooms.find((r) => r.id === view.state.currentRoom)!;
-  const name = (id: string) => view.rooms.find((r) => r.id === id)?.name ?? id;
+  const name = (id: string) => view.rooms.find((r) => r.id === id)?.name || id;
   const hasKey = (key?: string) => !!key && (view.state.inventory[key] ?? 0) > 0;
   // same rule as the board's fog: a room is named only when visited or joined to the current room by a corridor —
   // a room out of view shows nothing, not even its name (owner, 2026-09-29)

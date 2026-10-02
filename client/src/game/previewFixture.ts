@@ -45,6 +45,28 @@ export const previewView: TeamView = {
   },
 };
 
+/**
+ * sys-06: the three intel states on the fogged board (`/preview?scene=intel`) — all out of view of the current room
+ * (1,1): a chest the team knows the KIND of (4,0), a skeleton room whose CONTENT it knows (3,2), and a room whose
+ * EXITS it knows (1,4) with its two neighbours as bare positions (0,4) and (1,5).
+ */
+export const intelSceneView: TeamView = {
+  ...previewView,
+  rooms: [
+    ...previewView.rooms,
+    { id: 'sewers-0-4', labyrinth: 'sewers', kind: 'chest', name: '', x: 4, y: 0, visited: false, intel: { kind: true }, chest: undefined },
+    { id: 'sewers-2-3', labyrinth: 'sewers', kind: 'task', name: 'Skeletons: 5 Bones', x: 3, y: 2, visited: false, intel: { kind: true, content: true }, task: t('Skeletons: 5 Bones', 'Bones', 5) },
+    { id: 'sewers-4-1', labyrinth: 'sewers', name: '', x: 1, y: 4, visited: false, intel: { exits: true } },
+    { id: 'sewers-4-0', labyrinth: 'sewers', name: '', x: 0, y: 4, visited: false },
+    { id: 'sewers-5-1', labyrinth: 'sewers', name: '', x: 1, y: 5, visited: false },
+  ],
+  edges: [
+    ...previewView.edges,
+    { from: 'sewers-4-1', to: 'sewers-4-0', door: { key: 'key:iron', open: false } },
+    { from: 'sewers-4-1', to: 'sewers-5-1', oneWay: true },
+  ],
+};
+
 export const previewTeams: TeamToken[] = [
   { teamId: 'me', name: 'Team Mats', color: '#e63946', room: 'sewers-1-1', finished: false, roomsVisited: 4 },
   { teamId: 'other', name: 'Team Green', color: '#2a9d8f', room: 'sewers-0-1', finished: false, roomsVisited: 2 },

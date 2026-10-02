@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { blendFogField, contentAlpha, FOG, fogCells, fogField, veilAlpha, veilPieces, veilRects } from './fog';
 import { domeMean, noiseTables, sample, T } from './fogNoise';
 import { mazeLayout } from './mazeLayout';
-import { CELL, CORRIDOR_H, CORRIDOR_V, GAP, PITCH, type Rect } from './roomKit';
+import { CELL, CORRIDOR_H, CORRIDOR_V, FLOORS, GAP, PITCH, type Rect } from './roomKit';
 
 // a path A(1,3) → B(2,3) → C(3,3) all visited, C current; D(4,3) and E(3,2) known neighbours of C; F(2,2) a known
 // neighbour of B (not adjacent to C); G(6,6) known, far away
@@ -170,5 +170,38 @@ describe('fog of war on a shaped labyrinth (board-layouts-01): no cell and no mi
   it('the gap between the arms stays clear, the unknown arms are deep in mist', () => {
     expect(density(3.5 * PITCH, 1 * PITCH + CELL / 2)).toBe(0); // between the arms
     expect(density(6 * PITCH + CELL / 2, 1 * PITCH + CELL / 2)).toBeGreaterThan(0.5); // the unknown right arm
+  });
+});
+
+describe('fog of war: intel (sys-06)', () => {
+  // A current (0,0); B (2,0) content revealed, not joined to A; C (1,1) exits only; D (2,1) kind only; E (0,1) a bare position
+  const rooms = [
+    { id: 'A', x: 0, y: 0, name: 'Entrance', kind: 'start' as const },
+    { id: 'B', x: 2, y: 0, name: 'Skeletons: 5 Bones', kind: 'task' as const, enemy: 'enemy_skeleton_01', intel: { kind: true as const, content: true as const } },
+    { id: 'C', x: 1, y: 1, name: '', intel: { exits: true as const } },
+    { id: 'D', x: 2, y: 1, name: '', kind: 'chest' as const, intel: { kind: true as const } },
+    { id: 'E', x: 0, y: 1, name: '' },
+  ];
+  const edges = [{ from: 'C', to: 'E' }, { from: 'C', to: 'D' }];
+  const layout = mazeLayout('toa', 3, 2, rooms, edges, (id) => id === 'A', [...FLOORS, 'content_chest_01', 'enemy_skeleton_01']);
+  const vis = new Map(fogCells(layout, 'A').map((c) => [`${c.x},${c.y}`, c.visibility]));
+  const cell = (x: number, y: number) => layout.cells.find((c) => c.x === x && c.y === y)!;
+
+  it('content and kind intel make a room SCOUTED (dark veil, content shown); exits-only and bare positions stay REVEALED', () => {
+    expect(vis.get('2,0')).toBe('scouted');
+    expect(vis.get('2,1')).toBe('scouted');
+    expect(vis.get('1,1')).toBe('revealed');
+    expect(vis.get('0,1')).toBe('revealed');
+    expect(veilAlpha('scouted')).toBe(FOG.revealedOpacity);
+    expect(contentAlpha('scouted')).toBe(1);
+    expect(contentAlpha('revealed')).toBe(0);
+  });
+
+  it('the layout carries the intel state and draws only what was revealed', () => {
+    expect(cell(2, 0)).toMatchObject({ intel: 'content', config: { type: 'task', enemy: 'enemy_skeleton_01', label: 'Skeletons: 5 Bones' } });
+    expect(cell(2, 1)).toMatchObject({ intel: 'kind', config: { type: 'chest', sprite: 'content_chest_01', label: '' } });
+    expect(cell(1, 1)).toMatchObject({ intel: 'exits', west: true, east: true, north: false, config: { type: 'empty' } });
+    expect(cell(0, 1).intel).toBeUndefined();
+    expect(cell(0, 1).config).toEqual({ type: 'empty', label: '' });
   });
 });

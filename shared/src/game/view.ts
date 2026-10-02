@@ -1,15 +1,25 @@
 import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
-import type { Board, DropTask, LabyrinthGrid, LabyrinthTheme, Room, RoomId, TeamState } from './types.js';
+import type { Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
 
-/** A room as a team is allowed to see it. Never carries chest contents. */
+/**
+ * A room as a team is allowed to see it. Never carries chest contents. Fog rooms (visited / next to a visited one)
+ * carry everything but contents; intel-only rooms (sys-06) carry exactly what the team learned: `kind` only with
+ * `intel.kind`, `task` / `chest` only with `intel.content` (the name too — a task title gives the content away); a bare
+ * position (a neighbour of an exits-revealed room) carries neither.
+ */
 export interface RoomView {
   id: RoomId;
   labyrinth: string;
-  kind: Room['kind'];
+  /** Absent for a position the team only knows exists. */
+  kind?: Room['kind'];
   name: string;
   x: number;
   y: number;
   visited: boolean;
+  /** What the team learned about this room beyond the fog (sys-06); absent when nothing. */
+  intel?: RoomIntel;
+  /** Footprints' answer for this room (item-11). */
+  footprints?: Footprints;
   /** Passed with a Cloak (item-02): the task was never done, the room never rewards; drawn apart from completed rooms. */
   bypassed?: true;
   task?: DropTask;
@@ -57,6 +67,10 @@ export interface TeamView {
     /** The team state's write counter; sent back with every action so a stale click is refused (sys-16). */
     rev: number;
   };
+  /** Tracking Rune snapshot of the rivals (sys-06 / item-11); absent in fixtures. */
+  sightings?: Sighting[];
+  /** Compass hints (sys-06 / item-09). */
+  hints?: Hint[];
 }
 
 /** Rooms a team knows about: everything visited plus every room adjacent to a visited one. A teleport does not
@@ -68,24 +82,52 @@ export function visibleRooms(board: Board, state: TeamState): Set<RoomId> {
 }
 
 /**
+ * Rooms the team knows exist (sys-06): the fog set plus every room with intel plus the neighbours of an exits-revealed
+ * room (as bare positions; never across a teleport).
+ */
+export function knownRooms(board: Board, state: TeamState): Set<RoomId> {
+  const known = visibleRooms(board, state);
+  for (const [id, intel] of Object.entries(state.intel)) {
+    if (!board.rooms[id] || Object.keys(intel).length === 0) continue;
+    known.add(id);
+    if (intel.exits) for (const e of exits(board, id)) if (!e.teleport) known.add(otherEnd(e, id));
+  }
+  return known;
+}
+
+/**
  * Fog-of-war projection of the authoritative state. This is the ONLY shape that may leave the server.
  * `revealAll` (admin preview only) exposes every room and edge; chest contents stay hidden even then.
  */
 export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false): TeamView {
-  const visible = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
-  const rooms: RoomView[] = [...visible].map((id) => {
+  const fog = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
+  const known = revealAll ? fog : knownRooms(board, state);
+  const intelOf = (id: RoomId): RoomIntel | undefined => {
+    const i = state.intel[id];
+    return i && Object.keys(i).length > 0 ? i : undefined;
+  };
+  const rooms: RoomView[] = [...known].map((id) => {
     const r = board.rooms[id]!;
-    const view: RoomView = { id, labyrinth: r.labyrinth, kind: r.kind, name: r.name, x: r.x, y: r.y, visited: state.visited.includes(id) };
-    if (r.task) view.task = r.task;
+    const intel = intelOf(id);
+    const inFog = fog.has(id);
+    const content = inFog || !!intel?.content;
+    const kindKnown = inFog || !!intel?.kind || !!intel?.content;
+    const view: RoomView = { id, labyrinth: r.labyrinth, name: content ? r.name : '', x: r.x, y: r.y, visited: state.visited.includes(id) };
+    if (kindKnown) view.kind = r.kind;
+    if (intel) view.intel = intel;
+    if (state.footprints[id]) view.footprints = state.footprints[id];
+    if (content && r.task) view.task = r.task;
     if (state.bypassed.includes(id)) view.bypassed = true;
-    if (r.chest) view.chest = { emptied: emptiedChests.includes(id) };
-    if (r.kind === 'teleport') view.portal = true;
-    if (r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';
+    if (content && r.chest) view.chest = { emptied: emptiedChests.includes(id) };
+    if (kindKnown && r.kind === 'teleport') view.portal = true;
+    if (inFog && r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';
     return view;
   });
-  // Only openings of VISITED cells are known: an edge between two merely-adjacent cells would reveal a wall layout.
+  // Only openings of VISITED cells are known (an edge between two merely-adjacent cells would reveal a wall layout) —
+  // plus every edge of a room whose exits were revealed (sys-06).
+  const exitsKnown = (id: RoomId) => state.visited.includes(id) || !!state.intel[id]?.exits;
   const edges: EdgeView[] = board.edges
-    .filter((e) => visible.has(e.from) && visible.has(e.to) && (revealAll || state.visited.includes(e.from) || state.visited.includes(e.to)))
+    .filter((e) => known.has(e.from) && known.has(e.to) && (revealAll || exitsKnown(e.from) || exitsKnown(e.to)))
     .map((e) => {
       const v: EdgeView = { from: e.from, to: e.to };
       if (e.oneWay) v.oneWay = true;
@@ -106,5 +148,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       moves: availableMoves(board, state),
       rev: state.rev,
     },
+    sightings: state.sightings,
+    hints: state.hints,
   };
 }

@@ -125,6 +125,12 @@ export interface TeamState {
   pouched: Record<ItemType, number>;
   /** Knowledge beyond the fog, per room (sys-06). */
   intel: Record<RoomId, RoomIntel>;
+  /** Tracking Rune snapshots (the last use replaces the previous; sys-06 / item-11). */
+  sightings: Sighting[];
+  /** Footprints answers per room (sys-06 / item-11). */
+  footprints: Record<RoomId, Footprints>;
+  /** Compass hints, newest last (sys-06 / item-09). */
+  hints: Hint[];
   /** Changes to task requirements: Curse of Burden, Cursed Shrine, Blood Altar (sys-08). */
   taskModifiers: TaskModifier[];
   /** Better rewards for a later room / boss: Blood Altar, Cursed Shrine (reward-02). */
@@ -151,10 +157,39 @@ export interface TeamState {
 export interface RoomIntel {
   /** The room's kind is known (e.g. Boss Locator, Ancient Compass). */
   kind?: true;
-  /** Its task / content is known (Clairvoyance, Oracle Eye, Blood Altar). */
+  /** Its task / content is known (Clairvoyance, Oracle Eye, Blood Altar); implies `kind`. */
   content?: true;
   /** Its exits are known (Cartographer's Ink). */
   exits?: true;
+  /** Mimic Detector's answer for a chest room (only this reveals the flag). */
+  mimic?: boolean;
+}
+
+/** Tracking Rune snapshot of one rival team (sys-06 / item-11). */
+export interface Sighting {
+  teamId: string;
+  room: RoomId;
+  /** ISO time of the snapshot. */
+  at: string;
+}
+
+/** Footprints' answer for one room (item-11): have rivals passed through / completed it. */
+export interface Footprints {
+  passed: boolean;
+  completed: boolean;
+  /** Team names, only when `rules.footprints.nameTeams`. */
+  teams?: string[];
+  at: string;
+}
+
+/** A compass hint (item-09): taken from `from`, pointing at `room` or in a direction, as text for the panel. */
+export interface Hint {
+  item: ItemType;
+  from: RoomId;
+  text: string;
+  room?: RoomId;
+  direction?: 'N' | 'E' | 'S' | 'W';
+  at: string;
 }
 
 export interface TaskModifier {

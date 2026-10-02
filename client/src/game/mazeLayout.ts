@@ -24,6 +24,8 @@ export interface LayoutRoom {
   reward?: RewardKind;
   /** the enemy sprite name of a task room */
   enemy?: string;
+  /** what an item revealed about a room out of view (sys-06): kind, content (kind + task / chest) or exits only */
+  intel?: { kind?: true; content?: true; exits?: true };
 }
 export interface LayoutEdge {
   from: string;
@@ -42,6 +44,8 @@ export interface MazeCell extends RoomSpec {
   /** The room at this position, if the client knows one. */
   id?: string;
   state: FogState;
+  /** Intel on an unvisited room (sys-06): 'content' shows the task / chest, 'kind' the room's kind sprite, 'exits' openings only. */
+  intel?: 'kind' | 'content' | 'exits';
   /** Stable key for hashes (the room id, else the grid position). */
   key: string;
   level: WearLevel;
@@ -114,11 +118,13 @@ export function mazeLayout(
       const key = r?.id ?? `${labId}:${x},${y}`;
       const open = (dx: number, dy: number) => state !== 'unknown' && connected(r, byPos.get(`${x + dx},${y + dy}`));
       const gate = (dx: number, dy: number): GateState => open(dx, dy) && gated(r, byPos.get(`${x + dx},${y + dy}`));
-      const config: RoomContentConfig = r && state !== 'unknown'
+      const intel = r && state !== 'visited' && r.intel ? (r.intel.content ? 'content' : r.intel.kind ? 'kind' : r.intel.exits ? 'exits' : undefined) : undefined;
+      // a bare position or exits-only room has no kind: nothing to draw inside (sys-06)
+      const config: RoomContentConfig = r && state !== 'unknown' && (r.kind || r.name || r.enemy)
         ? resolveContent({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, reward: r.reward, enemy: r.enemy }, available, r.name ?? '', state === 'known' ? 'unknown' : undefined)
         : { type: 'empty', label: '' };
       cells.push({
-        x, y, id: r?.id, state, key,
+        x, y, id: r?.id, state, key, ...(intel ? { intel } : {}),
         north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0),
         gates: { north: gate(0, -1), east: gate(1, 0), south: gate(0, 1), west: gate(-1, 0) },
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],

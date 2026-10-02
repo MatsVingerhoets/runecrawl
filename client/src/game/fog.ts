@@ -44,9 +44,10 @@ export const FOG = {
 /**
  * VISIBLE = the team's current room · ADJACENT = an unvisited room joined to it by a corridor (veil) ·
  * REVEALED = any other room the client knows about but the team has not entered (darker veil, no mist) ·
+ * SCOUTED = a room out of view whose kind or content an item revealed (sys-06): the darker veil, but its content shows ·
  * DISCOVERED = visited before (no fog) · HIDDEN = grid positions the client knows nothing about (mist).
  */
-export type Visibility = 'visible' | 'adjacent' | 'revealed' | 'discovered' | 'hidden';
+export type Visibility = 'visible' | 'adjacent' | 'revealed' | 'scouted' | 'discovered' | 'hidden';
 export interface FogCell {
   x: number;
   y: number;
@@ -62,7 +63,7 @@ export function fogCells(layout: MazeLayout, currentRoom: string | undefined): F
   const adjacent = (id: string) => linked.has(id);
   return layout.cells.map((c) => {
     const visibility: Visibility =
-      cur && c === cur ? 'visible' : c.state === 'visited' ? 'discovered' : c.id === undefined ? 'hidden' : adjacent(c.id) ? 'adjacent' : 'revealed';
+      cur && c === cur ? 'visible' : c.state === 'visited' ? 'discovered' : c.id === undefined ? 'hidden' : adjacent(c.id) ? 'adjacent' : c.intel === 'kind' || c.intel === 'content' ? 'scouted' : 'revealed';
     return { x: c.x, y: c.y, visibility };
   });
 }
@@ -73,10 +74,11 @@ const cellCover = (c: FogCell): Rect => ({ x: c.x * PITCH - GAP / 2, y: c.y * PI
 export const cloudRects = (cells: readonly FogCell[]): Rect[] => cells.filter((c) => c.visibility === 'hidden').map(cellCover);
 
 /** How dark the veil over a room in this state is (0 = none; HIDDEN is covered by the mist instead). */
-export const veilAlpha = (v: Visibility): number => (v === 'adjacent' ? FOG.veilOpacity : v === 'revealed' ? FOG.revealedOpacity : 0);
+export const veilAlpha = (v: Visibility): number => (v === 'adjacent' ? FOG.veilOpacity : v === 'revealed' || v === 'scouted' ? FOG.revealedOpacity : 0);
 
 /** Whether a room's content sprites and label show (1) or not (0): a room out of view (REVEALED) keeps only its shape under
- * the darker veil — enemy / chest / key and the label are gone (owner, 2026-09-29). */
+ * the darker veil — enemy / chest / key and the label are gone (owner, 2026-09-29). A SCOUTED room shows what the item
+ * revealed (sys-06). */
 export const contentAlpha = (v: Visibility): number => (v === 'revealed' || v === 'hidden' ? 0 : 1);
 
 /** One piece of veil and the cell it belongs to (the renderer tweens each cell's pieces when its state changes). */
