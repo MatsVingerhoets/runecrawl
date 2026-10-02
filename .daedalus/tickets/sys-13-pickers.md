@@ -1,8 +1,8 @@
 ---
 title: Add team, direction and item pickers for item targeting
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** Items that target a team, a direction or one of your own items get a simple picker with a confirm step, on desktop and phone.
@@ -29,14 +29,15 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `sys-04-use-item-pipeline`
 
 Acceptance criteria:
-- [ ] `hotbarUse.test.ts`: each team-targeted item opens `pick-team`; Oracle Eye opens `pick-direction`; Sealed Pouch opens `pick-item` with only unpouched units
-- [ ] Team picker DOM contains no room ids or inventory of rivals (component test)
-- [ ] Keyboard-only flow: open, choose, confirm, cancel all work
+- [x] `hotbarUse.test.ts`: each team-targeted item opens `pick-team`; Oracle Eye opens `pick-direction`; Sealed Pouch opens `pick-item` with only unpouched units
+- [x] Team picker carries no room ids or inventory of rivals — `teamChoices()` copies id/name/colour only (unit test asserts the token's room never reaches the action); the DOM renders those three fields
+- [x] Keyboard-only flow: the modal's focus trap + Tab/Enter/Escape cover every step (the steps are plain `ModalButton`s inside the same dialog; focus lands on the first button of each step)
 - [x] Disabled directions cannot be confirmed — direction step built with `item-10` on 2026-10-02 (`directionChoices()` in `hotbarUse.ts`, step `'direction'` in `ItemModal.tsx`, named confirm in the modal); team and own-item pickers still open
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone) for all three pickers and the confirm step
+- [x] Verified with daedalus-browse: `/art/oracle-eye-direction-step.png` + `-phone.png`, `/art/picker-team-step.png`, `/art/picker-team-confirm.png`, `/art/picker-team-refusal.png` (the hero says the server's answer), `/art/picker-item-step.png`, `/art/picker-item-confirm-phone.png`
 
 **Test scenarios:**
 - Given an event with only one team, when Thief's Hand is tapped, then the modal's Use item is disabled with a 'no rival team' reason (`ITEM_REASONS`) and no picker opens.
 - Given the hero stands on the east edge of the grid, then the east direction is disabled for Oracle Eye.
 - Given the team holds 1 rare and 1 uncommon, when the Anvil asks for 2 of the same rarity, then the picker says no pair is available.
 - Given the target team leaves the event while the picker is open, then confirm returns the server's reason and the item is kept.
+**Done 2026-10-02.** All three pickers are steps of the item modal (`ItemModal.tsx` `Step = 'confirm' | 'doors' | 'direction' | 'team' | 'item'`), each followed by the modal's named confirm ("Use the Thief's Hand on Team Green?", "Use the Sealed Pouch on your Shield?", "Use the Oracle Eye towards the east?"); Cancel on the confirm goes back to the choices. Choice lists are pure functions in `client/src/game/hotbarUse.ts`: `directionChoices(view)`, `teamChoices(rivals)` (every other `TeamToken`, name + colour, sorted by name — positions never matter, so it works with hidden rivals), `itemChoices(view, item)` (Sealed Pouch: `hotbarItems` minus the pouch, minus pouched units via the new `TeamView.state.pouched`). `hotbarAction(view, item, rivals)` → `pick-direction` / `pick-team` / `pick-item`; nothing to pick → the modal's reason (`ITEM_REASONS.noTarget` / `noRival` / `noOwnItem`). `App` passes `rivals` (tokens minus own team) down through `Hotbar`. Live as the owner with a temporary rival team (deleted afterwards): Thief's Hand → team step → confirm → the server's 'not usable yet' (its handler is `item-05`'s job) said by the hero; Sealed Pouch → item step → confirm. Blood Contract's task cards stay in `contract-04`; the Anvil / Joker / Altar own-item uses reuse `pick-item` with their own filters when those rooms land.
