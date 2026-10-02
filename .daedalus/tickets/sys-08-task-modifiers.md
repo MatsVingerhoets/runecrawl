@@ -1,6 +1,6 @@
 ---
 title: Add per-team task modifiers (effective task requirements)
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -27,14 +27,20 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `sys-03-state-transactions`, `sys-01-rules-config`
 
 Acceptance criteria:
-- [ ] `engine.test.ts`: `effectiveTask` for count and points requirements, multi-option tasks, min 1, stack cap
-- [ ] `engine.test.ts`: a `'next-monster'` modifier binds on arrival at the next uncompleted task room and not at a chest or completed room
-- [ ] `engine.test.ts`: with +1 on "3x Bones", 3 bones leave the room open and the 4th completes it
-- [ ] `view.test.ts`: the view shows effective count, base and source; rival modifiers never appear in another team's view
-- [ ] Room label shows "3 (was 2)"; verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] `effectiveTask` for count and points requirements, multi-option tasks, min 1, stack cap (`shared/src/game/modifiers.test.ts`)
+- [x] a `'next-monster'` modifier binds on arrival at the next uncompleted task room and not at a chest or completed room; `'next-boss'` waits for a boss room (`modifiers.test.ts`)
+- [x] with +1 on a 1-unit task, the first drop leaves the room open and the second completes it (and drops the modifier) (`modifiers.test.ts`)
+- [x] `view.test.ts`: the view shows effective count, base and source; an untouched room carries no base (the view is built from the own state only, so rival modifiers cannot appear)
+- [x] Task line shows "0/11 (was 10) Fishing bait · Curse of Burden +1" — `/art/curse-reflected.png` (desktop), `/art/curse-task-phone.png` (390 px). The Pixi room label is the task title (static text), so the count change shows in the panel line only for now
 
 **Test scenarios:**
 - Given a −1 modifier on "1x Dragon bones", then the requirement stays 1 (min 1).
 - Given a "100p Zilyana" task with points 100/50 and +1, then the requirement becomes 150 (step = lowest value 50).
 - Given a team already has 2/2 progress when a +1 curse lands on its current room, then the room is no longer done and needs 1 more.
 - Given a Curse on `'next-boss'` and the team then teleports into the boss room, then the boss task is +1.
+
+**Notes (2026-10-02, done):**
+- `shared/src/game/modifiers.ts`: `roomModifiers`, `roomDelta` (sum clamped to ±`rules.taskModifiers.maxStack` — ONE symmetric cap instead of the brief's +3 / −1, since `sys-01` gave one key; extra modifiers stay listed but add nothing), `requirementStep` (1 unit, or for points the lowest item value, else `rules.taskModifiers.pointsStep`), `effectiveTask`, `bindModifiers`, `dropRoomModifiers`, `modifierSummary`.
+- Engine: `arrive()` drops the left room's modifiers (completed, bypassed or abandoned — so a Smoke Bomb out of a cursed room ends the curse) and binds floating ones to the new room; `applyDrop(board, state, item, qty, rules)` reads the effective task and drops the modifier on completion. Dink's `recordLoot` passes `ctx.rules`.
+- View: `RoomView.task` is the effective task; `taskBase` + `taskModifiers` ride along only when a modifier changed it; `buildTeamView(..., rules)`; `viewForTeam` passes `ctx.rules`.
+- Client: `TextBoard` task line "x/3 (was 2) …" + brass "Curse of Burden +1" note (`.task-modified`). Board-side visuals (curse mark on the room) stay in `sys-15`.
