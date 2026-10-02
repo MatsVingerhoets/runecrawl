@@ -47,6 +47,8 @@ export interface EventRules {
   footprints: { nameTeams: boolean };
   curse: { delta: number; maxActive: number };
   taskModifiers: { pointsStep: number; maxStack: number };
+  /** How many feed entries a team's view carries (sys-11). */
+  feed: { size: number };
   contract: { offerSize: number; targetMinutes: Range; locksBoss: boolean; locksOptional: boolean };
   rewards: {
     pools: Record<RewardPool, PoolRules>;
@@ -107,6 +109,7 @@ export const DEFAULT_RULES: EventRules = {
   footprints: { nameTeams: false },
   curse: { delta: 1, maxActive: 1 },
   taskModifiers: { pointsStep: 10, maxStack: 2 },
+  feed: { size: 20 },
   contract: { offerSize: 3, targetMinutes: [30, 60], locksBoss: true, locksOptional: true }, // team of 3–4, ≈ "Kill 50 Zulrah" (Q3)
   rewards: {
     pools: {
@@ -206,6 +209,7 @@ const CHECKS: [string, Check][] = [
   ['curse.maxActive', { int: true, min: 1 }],
   ['taskModifiers.pointsStep', { int: true, min: 1 }],
   ['taskModifiers.maxStack', { int: true, min: 1 }],
+  ['feed.size', { int: true, min: 1, max: 200 }],
   ['contract.offerSize', { int: true, min: 1, max: 5 }],
   ['contract.targetMinutes', { range: true }],
   ['rewards.pools.*.rarityWeights.*', { num: true, min: 0 }],

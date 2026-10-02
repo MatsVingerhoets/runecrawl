@@ -59,6 +59,16 @@ body { margin: 0; }
 .dink summary { cursor: pointer; color: #e8d9b0; }
 .dink code { display: block; padding: 0.5rem; background: #221c16; color: #e8d9b0; word-break: break-all; user-select: all; }
 .loot { color: #ffb000; }
+/* sys-11: the event feed under the board + a one-off toast for a rival's action */
+.feed { margin-top: 0.75rem; font-size: 0.9rem; }
+.feed summary { cursor: pointer; color: #e8d9b0; }
+.feed ul { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+.feed li { padding: 0.15rem 0; }
+.feed-mine { color: #8a7a5a; }
+.feed-theirs { color: #e8d9b0; }
+.feed-time { display: inline-block; min-width: 4.5rem; color: #8a7a5a; }
+.toast { position: fixed; top: 3.25rem; left: 50%; transform: translateX(-50%); z-index: 40; max-width: min(90vw, 36rem); padding: 0.6rem 1rem; background: #2c1f10; color: #e8d9b0; border: 2px solid #d0a048; box-shadow: 0 4px 0 #0b0806; cursor: pointer; animation: toast-in 160ms ease-out; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .admin { max-width: 60rem; margin: 0 auto; padding: 1rem; }
 .admin h1 { color: #ffb000; text-shadow: 3px 3px 0 #5a2d0c; }
 .admin section { border: 2px solid #5a2d0c; padding: 1rem; margin-bottom: 1rem; }

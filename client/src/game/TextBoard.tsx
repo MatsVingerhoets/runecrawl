@@ -1,5 +1,6 @@
 import { agoLabel } from './ago';
 import { itemName, requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
+import { Feed } from './Feed';
 import { itemLabel } from './Hotbar';
 import type { GameSnapshot } from './useGame';
 
@@ -80,6 +81,7 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
           </span>
         ))}
       </p>
+      {view.feed && <Feed entries={view.feed} />} {/* sys-11 */}
     </section>
   );
 }

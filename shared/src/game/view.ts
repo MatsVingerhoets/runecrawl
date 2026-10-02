@@ -1,6 +1,7 @@
 import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
 import { DEFAULT_RULES, type EventRules } from './rules.js';
 import { effectiveTask, modifierSummary } from './modifiers.js';
+import type { FeedEntry } from './feed.js';
 import type { LabyrinthId, Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
 
 /**
@@ -87,6 +88,8 @@ export interface TeamView {
   sightings?: Sighting[];
   /** Compass hints (sys-06 / item-09). */
   hints?: Hint[];
+  /** What happened to the team, newest first (sys-11); attached by the server, absent in fixtures. */
+  feed?: FeedEntry[];
 }
 
 /** Rooms a team knows about: everything visited plus every room adjacent to a visited one. A teleport does not

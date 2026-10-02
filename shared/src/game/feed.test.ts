@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { feedEntry, newRivalEntries, type FeedSource } from './feed.js';
+import { DEFAULT_RULES } from './rules.js';
+
+const red = { id: 'red', name: 'Red' };
+const green = { id: 'green', name: 'Green' };
+const src = (over: Partial<FeedSource>): FeedSource => ({ id: 'e1', at: '2026-10-02T12:00:00Z', item: 'curse-of-burden', outcome: 'applied', detail: { cursed: 'room' }, byTeam: red, byUser: 'Ben', targetTeam: green, ...over });
+const hidden = { hostile: { ...DEFAULT_RULES.hostile, revealAttacker: false } };
+
+describe('feed lines (sys-11)', () => {
+  it('names the acting member for the own team, the team (or "A rival team") for the target, nothing for others', () => {
+    expect(feedEntry(src({}), 'red', DEFAULT_RULES)).toMatchObject({ text: 'Ben used a Curse of Burden on Green: their task got heavier.', mine: true, byTeam: 'red' });
+    expect(feedEntry(src({}), 'green', DEFAULT_RULES)).toMatchObject({ text: 'Red used a Curse of Burden on you: your task got heavier.', mine: false, byTeam: 'red' });
+    const hiddenEntry = feedEntry(src({}), 'green', hidden)!;
+    expect(hiddenEntry.text).toBe('A rival team used a Curse of Burden on you: your task got heavier.');
+    expect(hiddenEntry.byTeam).toBeUndefined();
+    expect(feedEntry(src({}), 'blue', DEFAULT_RULES)).toBeNull();
+    expect(feedEntry(src({ byUser: null }), 'red', DEFAULT_RULES)!.text).toBe('Your team used a Curse of Burden on Green: their task got heavier.');
+  });
+  it('words every outcome from both sides: blocked, no-effect, reflected (hit / blocked), theft, swap', () => {
+    expect(feedEntry(src({ outcome: 'blocked:shield', detail: {} }), 'red', DEFAULT_RULES)!.text).toBe('Ben used a Curse of Burden on Green: blocked by their Shield.');
+    expect(feedEntry(src({ outcome: 'blocked:shield', detail: {} }), 'green', DEFAULT_RULES)!.text).toBe('Red used a Curse of Burden on you: your Shield blocked it.');
+    expect(feedEntry(src({ item: 'thiefs-hand', outcome: 'no-effect', detail: {} }), 'green', DEFAULT_RULES)!.text).toBe("Red used a Thief's Hand on you: there was nothing to take.");
+    expect(feedEntry(src({ item: 'thiefs-hand', detail: { stole: 'cloak' } }), 'red', DEFAULT_RULES)!.text).toBe("Ben used a Thief's Hand on Green: took their Cloak of Invisibility.");
+    expect(feedEntry(src({ item: 'thiefs-hand', detail: { stole: 'cloak' } }), 'green', DEFAULT_RULES)!.text).toBe("Red used a Thief's Hand on you: they took your Cloak of Invisibility.");
+    const reflected = src({ item: 'thiefs-hand', outcome: 'reflected', detail: { reflected: 'applied', effect: 'applied', stole: 'shield' } });
+    expect(feedEntry(reflected, 'red', DEFAULT_RULES)!.text).toBe("Ben used a Thief's Hand on Green: their Mirror Charm sent it back — they took your Shield.");
+    expect(feedEntry(reflected, 'green', DEFAULT_RULES)!.text).toBe("Red used a Thief's Hand on you: your Mirror Charm sent it back — took their Shield.");
+    const bounced = src({ outcome: 'reflected', detail: { reflected: 'blocked:shield' } });
+    expect(feedEntry(bounced, 'red', DEFAULT_RULES)!.text).toBe('Ben used a Curse of Burden on Green: their Mirror Charm sent it back — your Shield blocked it.');
+    expect(feedEntry(bounced, 'green', DEFAULT_RULES)!.text).toBe('Red used a Curse of Burden on you: your Mirror Charm sent it back — their Shield blocked it.');
+    expect(feedEntry(src({ item: 'swap-stone', outcome: 'blocked:portal-anchor', detail: {} }), 'green', DEFAULT_RULES)!.text).toBe('Red used a Swap Stone on you: your Portal Anchor blocked it.');
+    expect(feedEntry(src({ item: 'swap-stone', detail: { swapped: true } }), 'green', DEFAULT_RULES)!.text).toBe('Red used a Swap Stone on you: you traded places.');
+  });
+  it('own target-less uses read as plain sentences; the pouch says what it sealed or freed', () => {
+    expect(feedEntry(src({ item: 'oracle-eye', targetTeam: null, detail: {} }), 'red', DEFAULT_RULES)!.text).toBe('Ben used an Oracle Eye.');
+    expect(feedEntry(src({ item: 'sealed-pouch', targetTeam: null, detail: { sealed: 'shield' } }), 'red', DEFAULT_RULES)!.text).toBe('Ben sealed a Shield.');
+    expect(feedEntry(src({ item: 'sealed-pouch', targetTeam: null, detail: { takeOut: 'oracle-eye' } }), 'red', DEFAULT_RULES)!.text).toBe('Ben took an Oracle Eye out of its pouch.');
+    expect(feedEntry(src({ item: 'oracle-eye', targetTeam: null, detail: {} }), 'green', DEFAULT_RULES)).toBeNull();
+  });
+  it('newRivalEntries: unseen entries by other teams only', () => {
+    const a = feedEntry(src({ id: 'a' }), 'green', DEFAULT_RULES)!;
+    const b = feedEntry(src({ id: 'b', byTeam: green, targetTeam: red }), 'green', DEFAULT_RULES)!;
+    const c = feedEntry(src({ id: 'c' }), 'green', DEFAULT_RULES)!;
+    expect(newRivalEntries([c, b, a], new Set(['a']))).toEqual([c]);
+  });
+});

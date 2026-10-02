@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
+import { APP_NAME, newRivalEntries, type FeedEntry, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
+import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
 import { ItemModal } from './game/ItemModal';
 import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
@@ -113,6 +114,22 @@ export function App() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [targeting, cancelTarget]);
+  // sys-11: a rival's action on the team toasts once — never on the first load, never for the team's own doings
+  const seenFeed = useRef<Set<string> | null>(null);
+  const [toast, setToast] = useState<FeedEntry | null>(null);
+  const feed = view?.feed;
+  useEffect(() => {
+    if (!feed) return;
+    if (!seenFeed.current) { seenFeed.current = new Set(feed.map((e) => e.id)); return; }
+    const fresh = newRivalEntries(feed, seenFeed.current);
+    for (const e of feed) seenFeed.current.add(e.id);
+    if (fresh.length) setToast(fresh[0]!);
+  }, [feed]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 7000);
+    return () => clearTimeout(t);
+  }, [toast]);
   const boss = useBossPrompt(view, game?.team?.id ?? '');
   // on the board, the teleport and the open gate after a boss ask first (BossPrompts.tsx) instead of moving at once
   const bossRef = useRef({ view, boss, onMove });
@@ -216,6 +233,7 @@ export function App() {
           </form>
         </nav>
       </header>
+      {toast && <Toast entry={toast} onClose={() => setToast(null)} />}
       {game ? (
         <>
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}

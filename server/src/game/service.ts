@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { buildTeamView, initialState, move, normalizeState, openChest, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
+import { feedForTeam } from './feed.js';
 import { getBoard } from './boards/index.js';
 import { rulesFor } from './rules.js';
 
@@ -161,7 +162,8 @@ export async function teamTokens(db: Db, ctx: GameContext, revealAll = false): P
 
 export async function viewForTeam(db: Db, ctx: GameContext, revealAll = false): Promise<TeamView> {
   const state = await loadState(db, ctx);
-  return buildTeamView(ctx.board, state, await emptiedChests(db, ctx.event.id), revealAll, ctx.rules);
+  const view = buildTeamView(ctx.board, state, await emptiedChests(db, ctx.event.id), revealAll, ctx.rules);
+  return { ...view, feed: await feedForTeam(db, ctx) }; // sys-11: read on every build, so reloads show the same feed
 }
 
 export type MoveOutcome = { ok: true; view: TeamView } | { ok: false; reason: string };

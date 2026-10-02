@@ -12,3 +12,4 @@ export * from './tokens.js';
 export * from './scout.js';
 export * from './swap.js';
 export * from './modifiers.js';
+export * from './feed.js';
