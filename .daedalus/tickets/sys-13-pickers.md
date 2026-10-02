@@ -13,13 +13,13 @@ updated: 2026-10-01
 - Team picker: rival teams of this event with name and colour only; no position, inventory or protection shown (§4: protections are invisible).
 - Direction picker: 4 directions around the hero; directions with no room (grid edge / outside the mask) disabled.
 - Own-item picker: the team's inventory items with icon, name, rarity colour and count; a filter per use (e.g. Anvil: same rarity pairs, no legendary, no keys; Joker: any non-key; Sealed Pouch: unpouched units only).
-- Confirm step showing the item effect text from the registry and the chosen target ("Curse of Burden on Team Red: +1 to their next task").
+- Confirm step = the item modal again, naming the chosen target ("Use the Curse of Burden on Team Red?" with the registry text above it; owner 2026-10-02: every item confirms in the modal, as `sys-12` does with `confirmTarget`).
 - Keyboard: arrows/Tab to move, Enter to confirm, Escape to cancel. Touch: tap targets at least 44 px.
-- Pickers sit under the board or as the speech-bubble question, never covering the board (owner rule); fit a 390 px phone.
-- Result goes to `POST /api/game/use-item` (or the room action for Anvil/Joker/Altar); rejection reason shown in the bubble.
+- Pickers are steps inside the item modal (like the keys' door step: the buttons swap for one per choice + Cancel), never a separate overlay or a bubble question; fit a 390 px phone. *(updated 2026-10-02 — the bubble-question wording predates the item modal)*
+- Result goes to `POST /api/game/use-item` (or the room action for Anvil/Joker/Altar); a server rejection is said by the hero (bubble), as for every item.
 
 **Technical notes:**
-- New `client/src/game/Pickers.tsx` (`TeamPicker`, `DirectionPicker`, `ItemPicker`, shared `ConfirmStep`); opened from `HotbarAction` kinds `pick-team`, `pick-direction`, `pick-item` added in `client/src/game/hotbarUse.ts`.
+- Picker steps rendered by `ItemModal.tsx` (`step: 'team' | 'direction' | 'item'` next to the existing `'doors'`), choices as `ModalButton`s; `HotbarAction` kinds `pick-team`, `pick-direction`, `pick-item` in `client/src/game/hotbarUse.ts` with the choice lists; the confirm visit reuses `confirmTarget` from `sys-12`. *(was: a separate `Pickers.tsx` with its own `ConfirmStep` — updated 2026-10-02)*
 - Team list from `TeamToken` (`name`, `color`, `teamId`) only; works with `sys-07` hidden rivals because positions are not needed.
 - Filters as pure functions next to `hotbarItems` with tests; rarity colours from one map shared with the bag (`sys-14`).
 - Blood Contract's "1 of 3 offered tasks" step is built in its own ticket on top of this picker.
@@ -36,7 +36,7 @@ Acceptance criteria:
 - [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone) for all three pickers and the confirm step
 
 **Test scenarios:**
-- Given an event with only one team, when Thief's Hand is tapped, then the hero says there is no one to use it on and nothing opens.
+- Given an event with only one team, when Thief's Hand is tapped, then the modal's Use item is disabled with a 'no rival team' reason (`ITEM_REASONS`) and no picker opens.
 - Given the hero stands on the east edge of the grid, then the east direction is disabled for Oracle Eye.
 - Given the team holds 1 rare and 1 uncommon, when the Anvil asks for 2 of the same rarity, then the picker says no pair is available.
 - Given the target team leaves the event while the picker is open, then confirm returns the server's reason and the item is kept.

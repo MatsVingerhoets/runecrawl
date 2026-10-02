@@ -3,7 +3,7 @@ import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/sh
 import { AdminPage } from './admin/AdminPage';
 import { Hotbar } from './game/Hotbar';
 import { ItemModal } from './game/ItemModal';
-import { hotbarAction, nextSpeechId, refusalLine, speechStamp, STALE_LINE, targetPrompt, targetQuestion, type Speech, type TargetKind } from './game/hotbarUse';
+import { hotbarAction, nextSpeechId, refusalLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
@@ -77,18 +77,18 @@ export function App() {
     setTargeting(item);
     if (view) setSpeech({ id: nextSpeechId(), stamp: speechStamp(view), text: targetPrompt(item, targetKind), options: [{ label: 'never mind', pick: cancelTarget }] });
   }, [view, cancelTarget]);
-  const onTarget = useCallback((room: string) => {
-    if (!targetMode || !view) return;
+  // the board pick: the modal comes back to confirm it (owner, 2026-10-02: every item confirms in the modal, never the bubble)
+  const [pendingTarget, setPendingTarget] = useState<string | null>(null);
+  const onTarget = useCallback((room: string) => setPendingTarget(room), []);
+  const onUseTarget = useCallback(() => {
+    if (!targetMode || !pendingTarget) return;
     const { item, targetKind } = targetMode;
-    const target = targetKind === 'adjacent-gate' ? { to: room } : { room };
-    setSpeech({
-      id: nextSpeechId(), stamp: speechStamp(view), text: targetQuestion(view, item, room),
-      options: [
-        { label: 'yes', pick: () => { cancelTarget(); void act('use-item', { item, target }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) })); } },
-        { label: 'never mind', pick: cancelTarget },
-      ],
-    });
-  }, [targetMode, view, act, cancelTarget]);
+    const target = targetKind === 'adjacent-gate' ? { to: pendingTarget } : { room: pendingTarget };
+    setPendingTarget(null);
+    cancelTarget();
+    void act('use-item', { item, target }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) }));
+  }, [targetMode, pendingTarget, act, cancelTarget]);
+  if (pendingTarget && !targetMode) setPendingTarget(null); // the mode ended (used up, view changed) while the confirm was open
   useEffect(() => {
     if (!targeting) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelTarget(); };
@@ -201,7 +201,8 @@ export function App() {
       {game ? (
         <>
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
-          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} />} {/* under the board, never over it (owner) */}
+          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} />}
+          {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
           <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} />
           {boss.open && boss.prompt && (
             <BossPrompt

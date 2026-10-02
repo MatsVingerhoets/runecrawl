@@ -1,7 +1,7 @@
 import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { itemIcon } from './itemIcon';
-import { modalState, rarityLabel } from './itemModal';
+import { modalState, rarityLabel, type ModalState } from './itemModal';
 import type { TargetKind } from './hotbarUse';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './ModalFrame';
 
@@ -17,6 +17,9 @@ interface ItemModalProps {
   onUseItem: (item: string) => void;
   /** The item needs a place: the board's select mode opens with these rooms (sys-12). */
   onSelectTarget?: (item: string, targetKind: TargetKind, valid: string[]) => void;
+  /** Second visit after the board pick (sys-12, owner: every item confirms in the modal): the chosen place by name; Use item fires `onUseTarget`. */
+  confirmTarget?: { label: string };
+  onUseTarget?: () => void;
   /** Gets focus back when the modal closes (the hotbar slot; a tap does not focus a button on iOS, so it is passed). */
   returnFocus?: HTMLElement | null;
   /** dev captures (`/preview?scene=item-modal`): forced button faces, the door-choice step with sample doors */
@@ -32,9 +35,9 @@ interface ItemModalProps {
 /** The ask line for an item used on a place (sys-12): the board does the picking after the button. */
 const TARGET_ASK: Record<TargetKind, string> = { room: 'Pick a room on the board.', 'known-chest': 'Pick a chest on the board.', 'adjacent-gate': 'Pick a locked door next to you.' };
 
-export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTarget, returnFocus, preview }: ItemModalProps) {
+export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTarget, confirmTarget, onUseTarget, returnFocus, preview }: ItemModalProps) {
   const def = itemDef(item);
-  const live = modalState(view, item);
+  const live: ModalState = confirmTarget ? { kind: 'use-target' } : modalState(view, item);
   const state = preview?.doors ? { kind: 'doors' as const, doors: [{ to: 'n', label: 'The north door' }, { to: 'e', label: 'The east door' }] } : live;
   const [step, setStep] = useState<'confirm' | 'doors'>(preview?.doors ? 'doors' : 'confirm');
   const [closing, setClosing] = useState(false);
@@ -71,6 +74,7 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
 
   const useIt = () => {
     if (state.kind === 'use-item') { onUseItem(state.item); close(); }
+    else if (state.kind === 'use-target') { onUseTarget?.(); close(); }
     else if (state.kind === 'select-target') { onSelectTarget?.(state.item, state.targetKind, state.valid); close(); }
     else if (state.kind === 'doors') {
       if (state.doors.length === 1) { onUseKey(state.doors[0]!.to); close(); }
@@ -92,7 +96,7 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
           <ModalDivider />
           {step === 'confirm' ? (
             <>
-              <p className="modal-ask">{state.kind === 'select-target' ? TARGET_ASK[state.targetKind] : 'Use this item now?'}</p>
+              <p className="modal-ask">{state.kind === 'use-target' ? `Use the ${itemName(item)} on ${confirmTarget!.label}?` : state.kind === 'select-target' ? TARGET_ASK[state.targetKind] : 'Use this item now?'}</p>
               <ModalButton look="use" disabled={state.kind === 'disabled'} onClick={useIt} {...faces}>{state.kind === 'select-target' ? 'Pick a target' : 'Use item'}</ModalButton>
               {state.kind === 'disabled' && <p className="modal-reason">{state.reason}</p>}
               <ModalButton look="cancel" onClick={close} forceHover={preview?.hover}>Cancel</ModalButton>

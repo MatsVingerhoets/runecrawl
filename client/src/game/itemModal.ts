@@ -14,6 +14,8 @@ export type ModalState =
   | { kind: 'doors'; doors: { to: string; label: string }[] }
   /** Use item closes the modal and the board asks for the place (sys-12). */
   | { kind: 'select-target'; item: string; targetKind: TargetKind; valid: string[] }
+  /** The place was picked on the board: this visit confirms it (the component sets this, not `modalState`). */
+  | { kind: 'use-target' }
   /** Use item is disabled; the reason is shown under it and the modal stays open. */
   | { kind: 'disabled'; reason: string };
 

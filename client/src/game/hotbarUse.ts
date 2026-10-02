@@ -108,12 +108,8 @@ export const nextSpeechId = () => ++spoken;
 export const targetPrompt = (item: string, kind: TargetKind): string =>
   kind === 'adjacent-gate' ? `Which door do I use the ${itemName(item)} on?` : kind === 'known-chest' ? `Which chest do I use the ${itemName(item)} on?` : `Which room do I use the ${itemName(item)} on?`;
 
-/** The confirm question after a room was tapped (sys-12): names the room when the team knows its name. */
-export const targetQuestion = (view: TeamView, item: string, room: string): string => {
-  const r = view.rooms.find((x) => x.id === room);
-  const where = r?.name ? `${r.name}` : 'that room';
-  return `Use the ${itemName(item)} on ${where}?`;
-};
+/** The picked place by name for the modal's confirm visit (sys-12): the room's name when the team knows it. */
+export const targetLabel = (view: TeamView, room: string): string => view.rooms.find((x) => x.id === room)?.name || 'that room';
 
 /** What the hero says when a click was refused because the team changed meanwhile (sys-16). */
 export const STALE_LINE = 'My team just moved. Let me look first.';

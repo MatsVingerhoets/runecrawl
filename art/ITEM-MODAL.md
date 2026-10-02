@@ -15,7 +15,7 @@ the effect. Cancel (button, Escape, tap on the dimmed backdrop) closes it and co
 | No target (Smoke Bomb, Tracking Rune, Recall Stone…) | enabled when usable | request `use-item` |
 | Arm (Greedy Hands, Scavenger Bag, Mimic Lure) | enabled | request `use-item` (arms it) |
 | Key / gate opener | enabled when a fitting locked door is next to you | one door → open it; several → door choice |
-| Target items (Clairvoyance, Thief's Hand, Swap Stone, Blood Contract…) | enabled | picker (`sys-12` / `sys-13`), then confirm the pick |
+| Target items (Clairvoyance, Thief's Hand, Swap Stone, Blood Contract…) | enabled ("Pick a target") | picker (`sys-12` board select mode / `sys-13` modal steps), then **this modal again** naming the pick ("Use the Footprints on Cave slimes?") — never a bubble question (owner 2026-10-02) |
 | Held (Shield, Mirror Charm, Portal Anchor, Lucky Coin) | **disabled** | — ("works on its own while you carry it" / "spent from a reward's Reroll button") |
 | Not usable right now / effect not built yet | **disabled** | — (reason shown, modal stays open) |
 

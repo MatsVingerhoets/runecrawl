@@ -15,7 +15,7 @@ updated: 2026-10-01
 - Respect §4: the attacker shows only if `rules.hostile.revealAttacker`; third teams get nothing; a blocked attack does not tell the attacker what blocked it unless the spec says so.
 - Board-wide announcements (boss placements, prestige CA completions) appear in every team's feed.
 - Client: a toast for a new entry that came from another team (sabotage, announcement); a feed panel (collapsible list) under the board, never over it (owner rule).
-- Your own action results talk through the hero speech bubble (existing `drawSpeech` / `Speech` in `hotbarUse.ts`), not a toast.
+- Your own action *results* (what the server answered) talk through the hero speech bubble (existing `drawSpeech` / `Speech` in `hotbarUse.ts`), not a toast. Questions and confirms are never in the bubble: every item use goes through the item modal (owner 2026-10-02).
 - Feed entries are read from the database on every view build, so a reload or reconnect shows the same feed.
 
 **Technical notes:**
