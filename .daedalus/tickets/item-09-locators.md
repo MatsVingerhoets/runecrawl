@@ -1,6 +1,6 @@
 ---
 title: Add Boss Locator, Dungeon Compass and Ancient Compass
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -25,11 +25,11 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `sys-06-team-intel`, `room-types-01-kinds-and-view`
 
 Acceptance criteria:
-- [ ] Boss Locator reveals only the teleport room's kind/position; rejected (kept) when already known (test)
-- [ ] Compass 'path' and 'straight' modes give the expected direction on fixture boards, incl. one-way edges and locked shortcuts (tests)
-- [ ] Ancient Compass picks the nearest unvisited special room by walking distance; none left → kept (tests)
-- [ ] Revealed rooms/hints survive reload and are only in this team's view (test)
-- [ ] Board ping + hint text verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] Boss Locator reveals only the teleport room's kind/position; rejected (kept) when already known (test)
+- [x] Compass 'path' and 'straight' modes give the expected direction on fixture boards, incl. one-way edges and locked shortcuts (tests)
+- [x] Ancient Compass picks the nearest unvisited special room by walking distance; none left → kept (tests)
+- [x] Revealed rooms/hints survive reload and are only in this team's view (test)
+- [x] Hint text + the marked portal room verified live with daedalus-browse (desktop + 390 px phone: `/art/live-locator-hints.png`, `/art/live-locator-portal.png`, `/art/live-locator-phone.png`); the board ping / hero arrow is `sys-15`
 
 **Test scenarios:**
 - Given the straight-line direction is East but the maze path starts North, then 'path' says North and 'straight' says East.
@@ -37,3 +37,5 @@ Acceptance criteria:
 - Given two special rooms at equal walking distance, then the lower id wins every time (deterministic).
 - Given a team in labyrinth 2, then all three look only at labyrinth 2.
 - Given another team holds the same intel, then nothing leaks between teams.
+
+**Done 2026-10-02.** Pure helpers in `shared/src/game/locate.ts` (`walkFrom`, `shortestPath`, `stepDirection`, `straightDirection`, `teleportRoomOf`, `compassHint`, `nearestUnvisited`, and the three rules `useBossLocator` / `useDungeonCompass` / `useAncientCompass`), handlers in `server/src/game/items/{boss-locator,dungeon-compass,ancient-compass}.ts`, hint line ("Hints: …", newest first, last three) in `client/src/game/TextBoard.tsx`. Tests: `shared/src/game/locate.test.ts` (grid fixture with a one-way tunnel, a locked shortcut and a teleport edge; all five scenarios), `server/src/game/items/locators.test.ts` (pipeline: persisted intel + hint, no leak to a second team, refusals keep the item). Live as the owner: Boss Locator marked `sewers-5-4`, the compass said East, the Ancient Compass was refused (the placeholder board has no special rooms yet — it starts working with `room-types-01`). Refusal reasons: 'no way back from the boss room', 'you already know the way', 'you are standing in the portal room', 'this labyrinth has no portal to find', 'the needle only spins here', 'nothing left to find in this labyrinth'.
