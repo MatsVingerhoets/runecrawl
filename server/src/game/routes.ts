@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { publicRules } from '@runecrawl/shared';
 import type { Db } from '../db/index.js';
 import { contextForUser, moveTeam, openChestForTeam, STALE, teamTokens, teleportTeam, viewForTeam } from './service.js';
-import { acceptRewardForTeam, ANSWERED, choosePoolForTeam } from './rewards.js';
+import { acceptRewardForTeam, ANSWERED, choosePoolForTeam, rerollRewardForTeam } from './rewards.js';
 import { takeOut, useItem, useKeyForTeam } from './useItem.js';
 
 /** The team state revision the client saw (sys-16), or undefined when it sent none (then there is no stale guard). */
@@ -123,6 +123,18 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
     }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
     return { ok: true, view: result.view, granted: result.granted };
+  });
+
+  app.post<{ Params: { id: string }; Body: { rev?: number } }>('/api/game/rewards/:id/reroll', { preHandler: app.requireUser }, async (req, reply) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
+    const result = await rerollRewardForTeam(db, ctx, req.auth!.userId, req.params.id, revOf(req.body));
+    if (!result.ok) {
+      const r = refusal(result.reason);
+      return reply.code(r.code).send(r.body);
+    }
+    app.live.broadcast({ type: 'update', eventId: ctx.event.id });
+    return { ok: true, view: result.view, pending: result.pending, replaced: result.replaced };
   });
 
   app.post<{ Body: { rev?: number } }>('/api/game/teleport', { preHandler: app.requireUser }, async (req, reply) => {

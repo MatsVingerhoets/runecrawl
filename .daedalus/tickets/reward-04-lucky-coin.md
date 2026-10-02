@@ -1,6 +1,6 @@
 ---
 title: Add Lucky Coin rerolls on pending rewards
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -28,15 +28,17 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `reward-02-pending-rewards`
 
 Acceptance criteria:
-- [ ] Reroll consumes exactly one coin and replaces the offer; the old item is not in the inventory
-- [ ] `keepRarity` false re-rolls rarity, true keeps it (both covered by tests)
-- [ ] Forced-rarity offers keep their rarity
-- [ ] Two coins allow two rerolls; zero coins → 400 with a reason
-- [ ] Reroll on `choose-pool` is rejected and the coin is kept
-- [ ] The reroll is logged (old item, new item, coin)
+- [x] Reroll consumes exactly one coin and replaces the offer; the old item is not in the inventory
+- [x] `keepRarity` false re-rolls rarity, true keeps it (both covered by tests)
+- [x] Forced-rarity offers keep their rarity
+- [x] Two coins allow two rerolls; zero coins → 400 with a reason
+- [x] Reroll on `choose-pool` is rejected and the coin is kept
+- [x] The reroll is logged (old item, new item, coin)
 
 **Test scenarios:**
 - Given a chest offer of `footprints` and one coin, when rerolled, then a new offer from `general` appears and the coin count is 0.
 - Given two members rerolling the same offer at once, then one succeeds; the other gets 409 and keeps the coin.
 - Given a reroll and then the team leaves the room, then auto-resolve takes the new offer, never the replaced one.
 - Given a Lucky Coin held inside a Sealed Pouch, then spending it on a reroll un-pouches/consumes it per §5.
+
+**Done 2026-10-02.** Every offer now remembers its generator call (`PendingReward.roll: RewardRollSpec` = pool, forced rarity / minRarity + legendary bonus, base count, extra rolls, greedy alternatives) and `rerolls`. `rerollOffer` in `shared/src/game/pending.ts` validates first (an offer exists and has a roll, a coin is held — else the coin stays), then repeats the spec through the same `rollItems` as the original: rarity re-rolled unless `luckyCoin.keepRarity` (then the current first rarity is forced), a spec with a forced rarity (Scavenger extra, later boss placement) keeps it either way, a Greedy offer re-rolls all its alternatives (the hands are not spent again), extra rolls are rolled again too. The coin is a held item, so the dedicated route `POST /api/game/rewards/:id/reroll` (not the use-item pipeline) does the roll under the team lock and logs a `lucky-coin` `item_events` row with `detail.reroll = { from, to, pending }` → feed "used a Lucky Coin: rerolled a reward: Shield → Mimic Lure"; a sealed coin is spent and un-pouched by `consumeUnit`. Seed: event seed + offer id + reroll index. Modal: "Reroll (n coin/s)" between Take it and Later, only with a coin and a rolled offer; hero: "Flip! The Shield goes back. Let's see what comes instead." Live: https://runecrawl-dev.matsv.me/art/reward-reroll-offer.png (after one reroll: Mimic Lure, one coin left). Concurrency note: two members pressing Reroll at once → the second is `stale` (409) by the rev guard, one coin spent — covered by the existing stale-guard tests plus the route test's refusal without a coin.

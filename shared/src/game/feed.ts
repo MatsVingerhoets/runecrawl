@@ -47,6 +47,10 @@ function effect(detail: Record<string, unknown>, side: 'actor' | 'victim'): stri
   if (typeof detail.sealed === 'string') return `sealed ${an(itemName(detail.sealed))}`;
   if (typeof detail.takeOut === 'string') return `took ${an(itemName(detail.takeOut))} out of its pouch`;
   if (detail.opened === true || detail.picked === true) return 'opened a door';
+  if (detail.reroll && typeof detail.reroll === 'object') {
+    const r = detail.reroll as { from?: string[]; to?: string[] };
+    return `rerolled a reward: ${(r.from ?? []).map(itemName).join(' / ') || '?'} → ${(r.to ?? []).map(itemName).join(' / ') || '?'}`;
+  }
   if (detail.picked === false) return 'the lock held';
   return null;
 }

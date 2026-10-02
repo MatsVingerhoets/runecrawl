@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PendingReward } from '@runecrawl/shared';
-import { anItem, grantedLine, offerAsk, offerTitle } from './rewardText';
+import { anItem, grantedLine, offerAsk, offerTitle, rerollLine } from './rewardText';
 
 const p = (over: Partial<PendingReward>): PendingReward => ({ id: 'p', source: 'monster', stage: 'offer', room: 'a', pool: 'buff', items: [{ item: 'shield', rarity: 'rare' }], mode: 'all', modifiers: [], createdAt: '2026-10-02T00:00:00Z', ...over });
 
@@ -14,6 +14,11 @@ describe('reward text (reward-02)', () => {
     expect(grantedLine(['shield'])).toBe('A Shield! Into the bag.');
     expect(grantedLine(['oracle-eye', 'key:iron'])).toBe('An Oracle Eye and an iron key! Into the bag.');
     expect(grantedLine([])).toBe('Nothing in there after all.');
+  });
+  it('the reroll line names what went back', () => {
+    expect(rerollLine(['shield'])).toBe("Flip! The Shield goes back. Let's see what comes instead.");
+    expect(rerollLine(['shield', 'cloak', 'footprints'])).toBe("Flip! The Shield, Cloak of Invisibility and Footprints go back. Let's see what comes instead.");
+    expect(rerollLine([])).toBe('Flip! A fresh roll.');
   });
   it('offer title and ask follow the pool and the mode', () => {
     expect(offerTitle(p({}))).toBe('Shield');

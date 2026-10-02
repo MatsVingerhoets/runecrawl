@@ -9,8 +9,11 @@ const CLOSE_MS = 120;
 
 interface RewardModalProps {
   pending: PendingReward;
+  /** Lucky Coins the team holds (reward-04): the Reroll button shows with one or more. */
+  coins?: number;
   onChoose: (id: string, pool: 'buff' | 'sabotage') => void;
   onAccept: (id: string, pick?: number) => void;
+  onReroll?: (id: string) => void;
   /** "Later": the offer stays until the team leaves the room (then it resolves itself). */
   onClose: () => void;
 }
@@ -20,7 +23,7 @@ interface RewardModalProps {
  * `offer` shows the rolled item(s) and takes them on the button. Nothing is rolled or granted without a press; "Later"
  * keeps the offer, and leaving the room settles it (spec §6.4). Focus is trapped inside like the item modal.
  */
-export function RewardModal({ pending, onChoose, onAccept, onClose }: RewardModalProps) {
+export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll, onClose }: RewardModalProps) {
   const [closing, setClosing] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -86,6 +89,7 @@ export function RewardModal({ pending, onChoose, onAccept, onClose }: RewardModa
               {pending.mode === 'pick-one'
                 ? options.map((it, i) => <ModalButton key={`${it.item}-${i}`} look="use" onClick={() => onAccept(pending.id, i)}>{itemName(it.item)}</ModalButton>)
                 : <ModalButton look="use" onClick={() => onAccept(pending.id)}>{pending.items.length === 1 ? 'Take it' : 'Take them'}</ModalButton>}
+              {coins > 0 && onReroll && pending.roll && <ModalButton look="cancel" onClick={() => onReroll(pending.id)}>Reroll ({coins} {coins > 1 ? 'coins' : 'coin'})</ModalButton>}
               <ModalButton look="cancel" onClick={close}>Later</ModalButton>
             </>
           )}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyDrop, cloakRoom, initialState, move } from './engine.js';
 import { tinyBoard } from './fixtures.js';
 import { itemDef } from './items.js';
-import { acceptReward, autoResolve, choosePool, earnsMonsterReward, keyMetalFor, monsterRewardOn, PENDING_REASONS, withdrawRoomRewards } from './pending.js';
+import { acceptReward, autoResolve, choosePool, earnsMonsterReward, keyMetalFor, monsterRewardOn, PENDING_REASONS, rerollOffer, withdrawRoomRewards } from './pending.js';
 import { DEFAULT_RULES, type EventRules } from './rules.js';
 import { seededRng } from './rng.js';
 import type { PendingReward, TeamState } from './types.js';
@@ -215,5 +215,80 @@ describe('Greedy Hands (reward-05)', () => {
     expect(r2.extras[0]!.mode).toBe('pick-one');
     expect(r2.extras[0]!.items).toHaveLength(3);
     expect(r2.state.armed).toEqual([]);
+  });
+});
+
+describe('Lucky Coin (reward-04)', () => {
+  const coins = (s: TeamState, n = 1): TeamState => ({ ...s, inventory: { ...s.inventory, 'lucky-coin': n } });
+  const offered = (s: TeamState, pool: 'buff' | 'sabotage' = 'buff', seed = 'o') => ok(choosePool(s, 'p1', pool, DEFAULT_RULES, seededRng(seed)));
+  it('spends one coin, replaces the offer from the same pool, remembers the count; the old item is never granted', () => {
+    const o = offered(coins(earn().state, 2));
+    expect(o.pending.roll).toMatchObject({ pool: 'buff', count: 1, extra: 0 });
+    const r = ok(rerollOffer(o.state, 'p1', DEFAULT_RULES, seededRng('r1')));
+    expect(r.state.inventory['lucky-coin']).toBe(1);
+    expect(r.pending.rerolls).toBe(1);
+    expect(r.pending.pool).toBe('buff');
+    expect(r.replaced).toEqual(o.pending.items);
+    expect(itemDef(r.pending.items[0]!.item)!.pools).toContain('buff');
+    const again = ok(rerollOffer(r.state, 'p1', DEFAULT_RULES, seededRng('r2')));
+    expect(again.state.inventory['lucky-coin']).toBe(0);
+    expect(again.pending.rerolls).toBe(2);
+    expect(rerollOffer(again.state, 'p1', DEFAULT_RULES, seededRng('r3'))).toEqual({ ok: false, reason: PENDING_REASONS.noCoin });
+    const taken = ok(acceptReward(again.state, 'p1'));
+    expect(taken.granted).toEqual([again.pending.items[0]!.item]);
+    expect(taken.state.pendingRewards).toEqual([]);
+    // auto-resolve after a reroll takes the new offer
+    const auto = autoResolve(again.state, DEFAULT_RULES, () => seededRng('x'));
+    expect(auto.resolved[0]!.granted).toEqual([again.pending.items[0]!.item]);
+  });
+  it('choose-pool cannot be rerolled and the coin stays; no coin → refused', () => {
+    const s = coins(earn().state);
+    const r = rerollOffer(s, 'p1', DEFAULT_RULES, seededRng('x'));
+    expect(r).toEqual({ ok: false, reason: PENDING_REASONS.nothingToReroll });
+    expect(rerollOffer(offered(earn().state).state, 'p1', DEFAULT_RULES, seededRng('x'))).toEqual({ ok: false, reason: PENDING_REASONS.noCoin });
+    expect(rerollOffer(s, 'nope', DEFAULT_RULES, seededRng('x'))).toEqual({ ok: false, reason: PENDING_REASONS.unknown });
+  });
+  it('keepRarity false re-rolls the rarity, true keeps it; a forced rarity always stays', () => {
+    const keep: EventRules = { ...DEFAULT_RULES, luckyCoin: { keepRarity: true } };
+    const o = offered(coins(earn().state, 50), 'buff', 'rare-seed');
+    const rarities = new Set<string>();
+    let s = o.state;
+    for (let i = 0; i < 12; i++) {
+      const r = ok(rerollOffer(s, 'p1', DEFAULT_RULES, seededRng('free', i)));
+      rarities.add(r.pending.items[0]!.rarity);
+      s = r.state;
+    }
+    expect(rarities.size).toBeGreaterThan(1);
+    s = o.state;
+    for (let i = 0; i < 12; i++) {
+      const r = ok(rerollOffer(s, 'p1', keep, seededRng('keep', i)));
+      expect(r.pending.items[0]!.rarity).toBe(o.pending.items[0]!.rarity);
+      s = r.state;
+    }
+    // a Scavenger extra is forced to its rarity: keepRarity false still keeps it
+    const before: TeamState = { ...inA(), armed: [{ item: 'scavenger-bag', since: 't' }], inventory: { 'lucky-coin': 3 } };
+    const m = monsterRewardOn(board, before, complete(before), noKeys, seededRng('s'), 'p1', now);
+    const extra = m.extras[0]!;
+    expect(extra.roll!.rarity).toBe('common');
+    for (let i = 0; i < 3; i++) {
+      const r = ok(rerollOffer(m.state, extra.id, DEFAULT_RULES, seededRng('f', i)));
+      expect(r.pending.items.every((it) => it.rarity === 'common')).toBe(true);
+    }
+  });
+  it('a Greedy offer rerolls all its alternatives', () => {
+    const s: TeamState = { ...coins(earn().state), armed: [{ item: 'greedy-hands', since: 't' }] };
+    const o = offered(s);
+    expect(o.pending.choice).toBe(3);
+    const r = ok(rerollOffer(o.state, 'p1', DEFAULT_RULES, seededRng('g')));
+    expect(r.pending.mode).toBe('pick-one');
+    expect(r.pending.items).toHaveLength(3);
+    expect(r.pending.modifiers).toEqual(['greedy-hands']);
+    expect(r.state.armed).toEqual([]); // nothing re-armed, nothing re-spent
+  });
+  it('a coin sealed in a pouch is spent all the same (and un-pouched)', () => {
+    const o = offered({ ...coins(earn().state), pouched: { 'lucky-coin': 1 } });
+    const r = ok(rerollOffer(o.state, 'p1', DEFAULT_RULES, seededRng('p')));
+    expect(r.state.inventory['lucky-coin']).toBe(0);
+    expect(r.state.pouched['lucky-coin'] ?? 0).toBe(0);
   });
 });

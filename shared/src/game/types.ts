@@ -247,10 +247,26 @@ export interface PendingReward {
   mode: 'all' | 'pick-one';
   /** `pick-one`: the first `choice` items are the alternatives (Greedy Hands); everything after them is granted as well. */
   choice?: number;
+  /** The generator call that made the offer, so a Lucky Coin repeats it exactly (reward-04). */
+  roll?: RewardRollSpec;
+  /** Lucky Coin rerolls spent on this offer. */
+  rerolls?: number;
   /** The reward modifiers this roll consumed (by source), logged on accept. */
   modifiers: string[];
   /** ISO time. */
   createdAt: string;
+}
+
+/** One offer's roll: `count` base rolls (a forced `rarity`, else `minRarity` + a legendary bonus), `extra` modifier rolls, `greedy` alternatives for the first roll. */
+export interface RewardRollSpec {
+  pool: RewardPool;
+  rarity?: Rarity;
+  minRarity: Rarity;
+  legendaryBonus: number;
+  count: number;
+  extra: number;
+  /** Greedy Hands fired on this offer: the first roll is this many alternatives. */
+  greedy?: number;
 }
 
 export type EngineResult<T = TeamState> = { ok: true; state: T } | { ok: false; reason: string };

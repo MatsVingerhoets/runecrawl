@@ -87,6 +87,23 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect((await game()).view.pendingRewards[0]).toEqual(offer); // a reload shows the same offer, no re-roll
     expect((await post(`/api/game/rewards/${id}/choose-pool`, { pool: 'buff' })).statusCode).toBe(409); // a teammate answered first
 
+    // reward-04: a Lucky Coin rerolls the offer; without one the reroll is refused
+    expect((await post(`/api/game/rewards/${id}/reroll`)).json()).toEqual({ error: 'no Lucky Coin to spend' });
+    const row = (await handle!.db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
+    await handle!.db.update(schema.teamState).set({ state: { ...row.state, inventory: { ...row.state.inventory, 'lucky-coin': 1 } } }).where(eq(schema.teamState.teamId, teamId));
+    const rerolled = await post(`/api/game/rewards/${id}/reroll`);
+    expect(rerolled.statusCode).toBe(200);
+    expect(rerolled.json().replaced).toEqual([offer.items[0].item]);
+    expect(rerolled.json().pending).toMatchObject({ id, stage: 'offer', pool: 'sabotage', rerolls: 1 });
+    const offer2 = rerolled.json().pending;
+    expect((await game()).view.state.inventory['lucky-coin'] ?? 0).toBe(0);
+    expect((await game()).view.pendingRewards[0]).toEqual(offer2);
+    const uses = await handle!.db.select().from(schema.itemEvents).where(eq(schema.itemEvents.teamId, teamId));
+    expect(uses).toHaveLength(1);
+    expect(uses[0]).toMatchObject({ item: 'lucky-coin', outcome: 'applied', detail: { reroll: { from: [offer.items[0].item], to: [offer2.items[0].item], pending: id } } });
+    expect((await game()).view.feed.some((e: { text: string }) => e.text.includes('rerolled a reward'))).toBe(true);
+    offer.items = offer2.items; // the rest of the flow takes the rerolled offer
+
     const [a, b] = await Promise.all([post(`/api/game/rewards/${id}/accept`), post(`/api/game/rewards/${id}/accept`)]);
     expect([a.statusCode, b.statusCode].sort()).toEqual([200, 409]);
     const winner = a.statusCode === 200 ? a : b;

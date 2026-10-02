@@ -31,3 +31,9 @@ export function offerAsk(p: PendingReward): string {
 
 /** The choose-pool step's explanation (the two pools, in the rulebook's words). */
 export const CHOOSE_POOL_TEXT = 'The room is cleared. Draw your reward from the Buff pool (things that help you) or the Sabotage pool (things that hinder the others).';
+
+/** The hero's line after a Lucky Coin reroll (reward-04): what went back, the modal shows what came. */
+export function rerollLine(replaced: readonly string[]): string {
+  const names = replaced.map((i) => (isKey(i) ? `${i.slice(4)} key` : itemName(i)));
+  return names.length ? `Flip! The ${list(names)} ${names.length > 1 ? 'go' : 'goes'} back. Let's see what comes instead.` : 'Flip! A fresh roll.';
+}

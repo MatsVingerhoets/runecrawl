@@ -4,12 +4,12 @@
  * rolls, Accept moves the items into the inventory. Nothing here blocks movement: `autoResolve` settles every open
  * entry when the team leaves the room (the server calls it inside the same transaction as the move). Pure and seeded.
  */
-import { isKey, KEY_METALS } from './items.js';
+import { consumeUnit, isKey, KEY_METALS } from './items.js';
 import { RARITIES, type EventRules, type Rarity, type RewardPool } from './rules.js';
 import { roll, rollDistinct } from './rewards.js';
-import type { Board, ItemType, PendingReward, RewardModifier, RoomId, TeamState } from './types.js';
+import type { Board, ItemType, PendingReward, RewardModifier, RewardRollSpec, RoomId, TeamState } from './types.js';
 
-type Rules = Pick<EventRules, 'rewards' | 'scavengerBag' | 'greedyHands'>;
+type Rules = Pick<EventRules, 'rewards' | 'scavengerBag' | 'greedyHands' | 'luckyCoin'>;
 type Rng = () => number;
 
 export type PendingResult<T = object> = ({ ok: true; state: TeamState } & T) | { ok: false; reason: string };
@@ -20,6 +20,8 @@ export const PENDING_REASONS = {
   taken: 'already taken',
   notRolled: 'choose a pool first',
   noOption: 'no such option',
+  noCoin: 'no Lucky Coin to spend',
+  nothingToReroll: 'nothing has been rolled yet',
 } as const;
 
 const rank = (r: Rarity) => RARITIES.indexOf(r);
@@ -80,41 +82,23 @@ export function scavengerOn(board: Board, before: TeamState, after: TeamState, r
   return { state: { ...built.state, pendingRewards: [...spent.pendingRewards, built.pending] }, extra: built.pending };
 }
 
-/** What one offer rolls: `count` base rolls (a forced `rarity` or `minRarity` + a legendary bonus), then `extra` modifier rolls. */
-interface RollSpec {
-  pool: RewardPool;
-  rarity?: Rarity;
-  minRarity: Rarity;
-  legendaryBonus: number;
-  count: number;
-  extra: number;
-}
+type RollSpec = RewardRollSpec;
 
 const greedyIndex = (state: Pick<TeamState, 'armed'>): number => state.armed.findIndex((a) => a.item === 'greedy-hands');
 
-/**
- * Rolls an offer's items from a spec. Greedy Hands (reward-05): when one is armed (and the offer is not an extra, or
- * `greedyHands.appliesToExtras`), the FIRST rolled item becomes `greedyHands.options` distinct items of its rarity —
- * the team picks one (`mode: 'pick-one'`, `choice` = their count) — and the armed entry is spent. Everything after the
- * alternatives (other base rolls, extra rolls) is granted as well. Fewer candidates than options → what exists.
- */
-export function buildOffer(state: TeamState, pending: PendingReward, spec: RollSpec, rules: Rules, rng: Rng, isExtra: boolean): PendingResult<{ pending: PendingReward }> {
+/** The items of one roll spec: the first roll (or its `greedy` alternatives), the other base rolls, the extra rolls. */
+function rollItems(spec: RollSpec, rules: Rules, rng: Rng): { items: PendingReward['items']; choice: number } | null {
   const base = spec.rarity ? { rarity: spec.rarity } : spec.legendaryBonus > 0 && rng() < spec.legendaryBonus ? { rarity: 'legendary' as const } : { minRarity: spec.minRarity };
   const first = roll(spec.pool, rules, rng, base);
-  if (!first.ok) return first;
+  if (!first.ok) return null;
   let items: PendingReward['items'] = [{ item: first.item, rarity: first.rarity }];
   let choice = 1;
-  let armed = state.armed;
-  const modifiers = [...pending.modifiers];
-  const g = greedyIndex(state);
-  if (g >= 0 && (!isExtra || rules.greedyHands.appliesToExtras)) {
-    const many = rollDistinct(rules.greedyHands.options, spec.pool, rules, rng, { rarity: first.rarity });
+  if (spec.greedy && spec.greedy > 1) {
+    const many = rollDistinct(spec.greedy, spec.pool, rules, rng, { rarity: first.rarity });
     if (many.ok && many.items.length > 1) {
       items = many.items.map((item) => ({ item, rarity: many.rarity }));
       choice = items.length;
     }
-    armed = armed.filter((_, i) => i !== g);
-    modifiers.push('greedy-hands');
   }
   for (let i = 1; i < spec.count; i++) {
     const r = roll(spec.pool, rules, rng, spec.rarity ? { rarity: spec.rarity } : { minRarity: spec.minRarity });
@@ -124,13 +108,57 @@ export function buildOffer(state: TeamState, pending: PendingReward, spec: RollS
     const r = roll(spec.pool, rules, rng, { minRarity: spec.minRarity });
     if (r.ok) items.push({ item: r.item, rarity: r.rarity });
   }
-  const offer: PendingReward = { ...pending, stage: 'offer', pool: spec.pool, items, mode: choice > 1 ? 'pick-one' : 'all', modifiers, ...(choice > 1 ? { choice } : {}) };
-  return { ok: true, state: { ...state, armed }, pending: offer };
+  return { items, choice };
+}
+
+const withItems = (pending: PendingReward, spec: RollSpec, rolled: { items: PendingReward['items']; choice: number }): PendingReward => ({
+  ...pending,
+  stage: 'offer',
+  pool: spec.pool,
+  items: rolled.items,
+  mode: rolled.choice > 1 ? 'pick-one' : 'all',
+  ...(rolled.choice > 1 ? { choice: rolled.choice } : {}),
+  roll: spec,
+});
+
+/**
+ * Rolls an offer's items from a spec and remembers the spec on the offer. Greedy Hands (reward-05): when one is armed
+ * (and the offer is not an extra, or `greedyHands.appliesToExtras`), the FIRST roll becomes `greedyHands.options`
+ * distinct items of its rarity — the team picks one (`mode: 'pick-one'`, `choice` = their count) — and the armed entry
+ * is spent. Everything after the alternatives (other base rolls, extra rolls) is granted as well. Fewer candidates than
+ * options → what exists.
+ */
+export function buildOffer(state: TeamState, pending: PendingReward, spec: RollSpec, rules: Rules, rng: Rng, isExtra: boolean): PendingResult<{ pending: PendingReward }> {
+  const g = greedyIndex(state);
+  const greedy = g >= 0 && (!isExtra || rules.greedyHands.appliesToExtras);
+  const full: RollSpec = greedy ? { ...spec, greedy: rules.greedyHands.options } : spec;
+  const rolled = rollItems(full, rules, rng);
+  if (!rolled) return { ok: false, reason: `nothing left to roll in the ${spec.pool} pool` };
+  const offer = withItems({ ...pending, modifiers: greedy ? [...pending.modifiers, 'greedy-hands'] : pending.modifiers }, full, rolled);
+  return { ok: true, state: greedy ? { ...state, armed: state.armed.filter((_, i) => i !== g) } : state, pending: offer };
+}
+
+/**
+ * Lucky Coin (reward-04, §6 step 2): spends one coin to repeat the offer's own roll — same pool, same bounds, same
+ * number of alternatives and extras. The rarity is rolled again unless `luckyCoin.keepRarity`; a forced rarity (boss
+ * placement, Scavenger extra) always stays. Validates before consuming: an unrolled entry or an empty purse keeps the coin.
+ */
+export function rerollOffer(state: TeamState, id: string, rules: Rules, rng: Rng): PendingResult<{ pending: PendingReward; replaced: PendingReward['items'] }> {
+  const pending = state.pendingRewards.find((p) => p.id === id);
+  if (!pending) return { ok: false, reason: PENDING_REASONS.unknown };
+  if (pending.stage !== 'offer' || !pending.roll) return { ok: false, reason: PENDING_REASONS.nothingToReroll };
+  if ((state.inventory['lucky-coin'] ?? 0) < 1) return { ok: false, reason: PENDING_REASONS.noCoin };
+  const spec: RollSpec = pending.roll.rarity || !rules.luckyCoin.keepRarity ? pending.roll : { ...pending.roll, rarity: pending.items[0]?.rarity ?? pending.roll.minRarity };
+  const rolled = rollItems(spec, rules, rng);
+  if (!rolled) return { ok: false, reason: `nothing left to roll in the ${spec.pool} pool` };
+  const offer: PendingReward = { ...withItems(pending, pending.roll, rolled), rerolls: (pending.rerolls ?? 0) + 1 };
+  const spent = consumeUnit(state, 'lucky-coin');
+  return { ok: true, state: { ...spent, pendingRewards: state.pendingRewards.map((p) => (p.id === id ? offer : p)) }, pending: offer, replaced: pending.items };
 }
 
 /**
  * The reward side of a room completion: `before` → `after` is one tracker step (a drop, an admin fix). Creates the
- * Monster Room offer and rolls the independent key drop. Never throws, never touches progress or completion.
+ * Monster Room offer, the Scavenger extra and rolls the independent key drop. Never throws, never touches progress or completion.
  */
 export function monsterRewardOn(board: Board, before: TeamState, after: TeamState, rules: Rules, rng: Rng, id: string, now: Date): CompletionRewards {
   const scav = scavengerOn(board, before, after, rules, rng, `${id}:scavenger`, now);
