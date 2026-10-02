@@ -1,6 +1,6 @@
-import { itemDef, type TeamView } from '@runecrawl/shared';
+import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { itemWarning, modalState, rarityLabel, REASON } from './itemModal';
+import { modalState, rarityLabel, REASON } from './itemModal';
 
 // C(1,1) current; N behind a bronze door, E behind an opened bronze door, W behind an iron door, S open
 const room = (id: string, x: number, y: number) => ({ id, labyrinth: 'l', kind: 'task' as const, name: id, x, y, visited: id === 'C' });
@@ -44,16 +44,7 @@ describe('modalState (item-modal-03: Use item enabled or disabled + reason)', ()
   });
 });
 
-describe('itemWarning + rarityLabel', () => {
-  it('warns for hostile items and team movers only', () => {
-    expect(itemWarning(itemDef('thiefs-hand'))).toMatch(/^Hostile: used on a rival team/);
-    expect(itemWarning(itemDef('bait-chest'))).toBe('Hostile: leaves a trap for the next rival team.');
-    expect(itemWarning(itemDef('swap-stone'))).toMatch(/^Hostile/); // hostile wins over relocates
-    expect(itemWarning(itemDef('random-teleport'))).toBeNull(); // moves only your own team
-    expect(itemWarning(itemDef('cloak'))).toBeNull();
-    expect(itemWarning(undefined)).toBeNull();
-  });
-
+describe('rarityLabel', () => {
   it('capitalises the rarity', () => {
     expect(rarityLabel('legendary')).toBe('Legendary');
   });

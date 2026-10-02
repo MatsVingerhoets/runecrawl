@@ -1,7 +1,7 @@
 import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { itemIcon } from './itemIcon';
-import { itemWarning, modalState, rarityLabel } from './itemModal';
+import { modalState, rarityLabel } from './itemModal';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './ModalFrame';
 
 /** How long the close fade runs (styles.css `modal-fade-out`); a timer backs the animationend event up. */
@@ -72,7 +72,6 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, returnFocu
   };
   const openDoor = (to: string) => { onUseKey(to); close(); };
 
-  const warning = itemWarning(def);
   const faces = { forcePressed: preview?.pressed, forceHover: preview?.hover };
   return (
     <div className={`modal-backdrop${closing ? ' is-closing' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
@@ -82,7 +81,7 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, returnFocu
           <ModalSprite src={itemIcon(item)} />
           {def && <p className="modal-rarity">{rarityLabel(def.rarity)}</p>}
           <ModalPanel>{def?.description ?? 'An item nobody has written up yet.'}</ModalPanel>
-          {warning && <p className="modal-warning">{warning}</p>}
+          {def?.warning && <p className="modal-warning">{def.warning}</p>}
           <ModalDivider />
           {step === 'confirm' ? (
             <>

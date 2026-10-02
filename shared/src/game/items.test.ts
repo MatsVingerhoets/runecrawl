@@ -59,6 +59,20 @@ describe('item registry (sys-02)', () => {
       for (const r of RARITIES) if (rules.rarityWeights[r] > 0) expect(itemsByRarity(r, pool as 'buff').length, `${pool} ${r}`).toBeGreaterThan(0);
   });
 
+  it('item-modal-04: every text is 1–3 short sentences, every hostile item carries a warning', () => {
+    const sentences = (t: string) => t.split(/[.!?](?:\s+|$)/).filter((x) => x.trim().length > 0);
+    for (const d of ITEM_DEFS) {
+      const n = sentences(d.description).length;
+      expect(n, `${d.id}: ${d.description}`).toBeGreaterThanOrEqual(1);
+      expect(n, `${d.id}: ${d.description}`).toBeLessThanOrEqual(3);
+      expect(d.description.length, d.id).toBeLessThanOrEqual(170);
+      expect(d.description.trim().endsWith('.'), d.id).toBe(true);
+      if (d.hostile !== 'none') expect(d.warning, d.id).toMatch(/^Hostile\./);
+      if (d.warning) expect(sentences(d.warning).length, d.id).toBeLessThanOrEqual(3);
+    }
+    expect(ITEM_DEFS.filter((d) => d.warning?.startsWith('One way')).map((d) => d.id).sort()).toEqual(['random-teleport', 'recall-stone', 'smoke-bomb']);
+  });
+
   it('steps rarities up for the Anvil, never past legendary', () => {
     expect(RARITIES.map(rarityRank)).toEqual([0, 1, 2, 3]);
     expect(nextRarity('common')).toBe('uncommon');
