@@ -1,5 +1,5 @@
 import { ITEM_REASONS, itemDef, type Rarity, type TeamView } from '@runecrawl/shared';
-import { hotbarAction } from './hotbarUse';
+import { hotbarAction, NO_TARGET_NOTE, type TargetKind } from './hotbarUse';
 
 /**
  * The item-use modal's rules (item-modal-03, art/ITEM-MODAL.md §1 + §5): pure, so they are tested without a DOM. One
@@ -12,6 +12,8 @@ export type ModalState =
   | { kind: 'use-item'; item: string }
   /** A key: one door opens at once, several ask which (after Use item). */
   | { kind: 'doors'; doors: { to: string; label: string }[] }
+  /** Use item closes the modal and the board asks for the place (sys-12). */
+  | { kind: 'select-target'; item: string; targetKind: TargetKind; valid: string[] }
   /** Use item is disabled; the reason is shown under it and the modal stays open. */
   | { kind: 'disabled'; reason: string };
 
@@ -21,7 +23,7 @@ export function modalState(view: TeamView, item: string): ModalState {
   const def = itemDef(item);
   if (def?.activation === 'held') return { kind: 'disabled', reason: def.target === 'pending-reward' ? REASON.reroll : REASON.held };
   const a = hotbarAction(view, item);
-  if (a.kind === 'info') return { kind: 'disabled', reason: a.note === 'None of the doors here take this key.' ? REASON.noDoor : REASON.notYet };
+  if (a.kind === 'info') return { kind: 'disabled', reason: a.note === 'None of the doors here take this key.' ? REASON.noDoor : a.note === NO_TARGET_NOTE ? REASON.noTarget : REASON.notYet };
   if (a.kind === 'doors') return { kind: 'doors', doors: a.doors.map((d) => ({ to: d.to, label: d.label[0]!.toUpperCase() + d.label.slice(1) })) };
   return a;
 }

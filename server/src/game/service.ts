@@ -134,17 +134,19 @@ export async function emptiedChests(db: Queryable, eventId: string): Promise<str
   return rows.map((r) => r.roomId);
 }
 
-/** Every team of the event with its current room (the raw positions: only for the server and the admin). */
-export async function allTeamTokens(db: Queryable, eventId: string, board: Board): Promise<TeamToken[]> {
+/** Every team of the event with its (normalized) state — server-side only; handlers copy out single facts (item-11). */
+export async function allTeamStates(db: Queryable, eventId: string, board: Board): Promise<{ team: typeof schema.teams.$inferSelect; state: TeamState }[]> {
   const rows = await db
     .select({ team: schema.teams, state: schema.teamState.state })
     .from(schema.teams)
     .leftJoin(schema.teamState, eq(schema.teamState.teamId, schema.teams.id))
     .where(eq(schema.teams.eventId, eventId));
-  return rows.map(({ team, state }) => {
-    const s = state ?? initialState(board);
-    return { teamId: team.id, name: team.name, color: team.color, room: s.currentRoom, finished: s.finished, roomsVisited: s.visited.length };
-  });
+  return rows.map(({ team, state }) => ({ team, state: state ? normalizeState(board, state) : initialState(board) }));
+}
+
+/** Every team of the event with its current room (the raw positions: only for the server and the admin). */
+export async function allTeamTokens(db: Queryable, eventId: string, board: Board): Promise<TeamToken[]> {
+  return (await allTeamStates(db, eventId, board)).map(({ team, state: s }) => ({ teamId: team.id, name: team.name, color: team.color, room: s.currentRoom, finished: s.finished, roomsVisited: s.visited.length }));
 }
 
 /**

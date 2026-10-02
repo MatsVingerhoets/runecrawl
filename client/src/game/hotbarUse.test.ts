@@ -1,6 +1,6 @@
 import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { hotbarAction, hotbarItems } from './hotbarUse';
+import { hotbarAction, hotbarItems, NO_TARGET_NOTE, validTargets } from './hotbarUse';
 
 // C(1,1) current; N(1,0) behind a bronze-key door, E(2,1) behind a bronze-key door already opened, W(0,1) behind an
 // iron-key door, S(1,2) open passage
@@ -30,7 +30,9 @@ describe('hotbarAction', () => {
     expect(hotbarAction(view(doors), 'key:steel')).toEqual({ kind: 'info', note: 'None of the doors here take this key.' });
     expect(hotbarAction(view(doors.slice(1)), 'key:bronze').kind).toBe('info'); // the only bronze door left is already open
     expect(hotbarAction(view(doors), 'shield')).toEqual({ kind: 'info', note: 'It works on its own while I carry it.' });
-    expect(hotbarAction(view(doors), 'footprints')).toEqual({ kind: 'info', note: "I don't know how to use this yet." }); // needs a room picker
+    expect(hotbarAction(view(doors), 'footprints')).toEqual({ kind: 'select-target', item: 'footprints', targetKind: 'room', valid: ['C', 'E', 'N', 'S', 'W'] }); // the board picks the room (sys-12)
+    expect(hotbarAction(view(doors), 'blood-contract')).toEqual({ kind: 'info', note: "I don't know how to use this yet." }); // team picker (sys-13)
+    expect(hotbarAction(view(doors), 'mimic-detector')).toEqual({ kind: 'info', note: NO_TARGET_NOTE }); // no chest known
     expect(hotbarAction(view(doors), 'foo')).toEqual({ kind: 'info', note: "I don't know how to use this yet." });
     expect(hotbarAction(view(doors), 'smoke-bomb')).toEqual({ kind: 'use-item', item: 'smoke-bomb' });
   });
@@ -49,5 +51,38 @@ describe('hotbarItems', () => {
       ['apple', 1],
       ['zebra', 1],
     ]);
+  });
+});
+
+describe('validTargets (sys-12)', () => {
+  const v = view(doors);
+  const withRooms = (patch: Record<string, Partial<TeamView['rooms'][number]>>): TeamView => ({ ...v, rooms: v.rooms.map((r) => ({ ...r, ...patch[r.id] })) });
+
+  it('unrevealed rooms for Clairvoyance (no content intel) and Ink (no exits intel); visited rooms never', () => {
+    const intel = withRooms({ N: { intel: { kind: true, content: true } }, E: { intel: { exits: true } } });
+    expect(validTargets(intel, 'clairvoyance')).toEqual({ targetKind: 'room', valid: ['E', 'S', 'W'] });
+    expect(validTargets(intel, 'cartographers-ink')).toEqual({ targetKind: 'room', valid: ['N', 'S', 'W'] });
+    expect(validTargets(withRooms({ N: { visited: true }, E: { visited: true }, S: { visited: true }, W: { visited: true } }), 'clairvoyance')).toEqual({ targetKind: 'room', valid: [] });
+  });
+
+  it('completed rooms for Bait Chest, rooms without an answer for Footprints', () => {
+    const done = withRooms({ C: { completed: true }, E: { visited: true, completed: true }, N: { footprints: { passed: true, completed: false, at: 't' } } });
+    expect(validTargets(done, 'bait-chest')).toEqual({ targetKind: 'room', valid: ['C', 'E'] });
+    expect(validTargets(done, 'footprints')).toEqual({ targetKind: 'room', valid: ['C', 'E', 'S', 'W'] });
+  });
+
+  it('known, unopened chests for the Mimic Detector', () => {
+    const chests = withRooms({ N: { chest: { emptied: false } }, S: { chest: { emptied: true } } });
+    expect(validTargets(chests, 'mimic-detector')).toEqual({ targetKind: 'known-chest', valid: ['N'] });
+  });
+
+  it('the rooms behind the locked doors next to you for Lockpick Set and Skeleton Key — any metal, never an opened door', () => {
+    expect(validTargets(v, 'lockpick-set')).toEqual({ targetKind: 'adjacent-gate', valid: ['N', 'W'] });
+    expect(validTargets(v, 'skeleton-key')).toEqual({ targetKind: 'adjacent-gate', valid: ['N', 'W'] });
+    expect(validTargets(view(doors.slice(1)), 'lockpick-set')).toEqual({ targetKind: 'adjacent-gate', valid: ['W'] });
+  });
+
+  it('null for items without a board target', () => {
+    for (const item of ['smoke-bomb', 'shield', 'oracle-eye', 'swap-stone', 'key:bronze', 'foo']) expect(validTargets(v, item)).toBeNull();
   });
 });

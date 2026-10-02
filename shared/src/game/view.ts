@@ -16,6 +16,8 @@ export interface RoomView {
   x: number;
   y: number;
   visited: boolean;
+  /** This team completed the room's task (sys-12: Bait Chest targets). */
+  completed?: true;
   /** What the team learned about this room beyond the fog (sys-06); absent when nothing. */
   intel?: RoomIntel;
   /** Footprints' answer for this room (item-11). */
@@ -120,6 +122,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     if (kindKnown) view.kind = r.kind;
     if (intel) view.intel = intel;
     if (state.footprints[id]) view.footprints = state.footprints[id];
+    if (state.visited.includes(id) && state.completed.includes(id)) view.completed = true;
     if (content && r.task) view.task = r.task;
     if (state.bypassed.includes(id)) view.bypassed = true;
     if (content && r.chest) view.chest = { emptied: emptiedChests.includes(id) };

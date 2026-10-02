@@ -56,6 +56,10 @@ export interface PixiBoardProps {
   labyrinthsShown?: number;
   /** What our hero says: a speech bubble over its name plate (hotbar feedback, owner 2026-10-01). */
   speech?: Speech | null;
+  /** Select mode (sys-12): the item being aimed and the rooms it can be used on; tap-to-move is off meanwhile. */
+  targetMode?: { item: string; valid: string[] } | null;
+  /** A valid room was tapped in select mode. */
+  onTarget?: (room: string) => void;
 }
 
 interface Scene {
@@ -74,6 +78,12 @@ interface Scene {
     tip: { x: number; y: number }; faded: number | null };
   /** this draw's team name plates: counter-scaled on zoom-out so the names keep their size on screen (plateTicker) */
   plates: Container[];
+  /** select mode (sys-12): the current mode + callback (read by the cell taps), this draw's cells and rects, the highlight layer and its pulsing outlines */
+  target: { mode: { item: string; valid: string[] } | null; onTarget?: (room: string) => void };
+  cells: Map<string, { c: Container; cursor: string }>;
+  anchors: Map<string, Rect>;
+  targets: Container | null;
+  targetObjs: Graphics[];
 }
 
 interface DoorObj {
@@ -275,7 +285,7 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, labyrinthsShown, speech = null }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, revealAll, labyrinthsShown, speech });
@@ -299,12 +309,13 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, la
       const speechLayer = new Container(); // screen space, over the board: the bubble keeps its size at any zoom
       world.addChild(layer);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), doorObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, plates: [] };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), doorObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, plates: [], target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
       sceneRef.current = scene;
       app.ticker.add(fogTicker(scene));
       app.ticker.add(doorTicker(scene));
       app.ticker.add(speechTicker(scene));
       app.ticker.add(plateTicker(scene));
+      app.ticker.add(targetTicker(scene));
       installPanZoom(app, world);
       draw(scene, latest.current, centeredOnce);
     })();
@@ -332,6 +343,13 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, la
     latest.current = { ...latest.current, speech };
     if (sceneRef.current) drawSpeech(sceneRef.current, latest.current);
   }, [speech]);
+
+  useEffect(() => {
+    latest.current = { ...latest.current, targetMode, onTarget };
+    if (!sceneRef.current) return;
+    sceneRef.current.target = { mode: targetMode ?? null, onTarget };
+    drawTargets(sceneRef.current);
+  }, [targetMode, onTarget]);
 
   return <div ref={hostRef} className="pixi-host" />;
 }
@@ -486,9 +504,12 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const veil = new Container(); // fog of war (art/FOG-OF-WAR.md): the adjacent-room veil and the mist are their own layers above rooms + contents, below the UI (frames, tokens, chrome)
   const fog = new Container();
   const frames = new Graphics();
+  const targets = new Container(); // select-mode highlights (sys-12): over rooms and frames, under tokens
   const tokens = new Container();
   const chrome = new Container();
-  layer.addChild(plates, rooms, contents, leaving, veil, fog, frames, tokens, chrome);
+  layer.addChild(plates, rooms, contents, leaving, veil, fog, frames, targets, tokens, chrome);
+  scene.targets = targets;
+  scene.cells = new Map();
   const now = performance.now();
   const fogPrev = scene.fog.labs;
   scene.fog.labs = new Map();
@@ -499,14 +520,20 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   for (const l of fogPrev.values()) l.mist?.destroy();
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog, doors: scene.doors }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
+  scene.anchors = anchors;
 
   const makeInteractive = (c: Container, r: RoomView) => {
     const move = moves.get(r.id);
-    if (!move) return;
     c.eventMode = 'static';
-    c.cursor = move.blocked ? 'not-allowed' : 'pointer';
+    c.cursor = move ? (move.blocked ? 'not-allowed' : 'pointer') : 'default';
+    scene.cells.set(r.id, { c, cursor: c.cursor });
     c.on('pointertap', () => {
-      if (!move.blocked) onMove(r.id);
+      const t = scene.target;
+      if (t.mode) { // select mode (sys-12): a valid room is the pick, anything else is ignored; nobody moves
+        if (t.mode.valid.includes(r.id)) t.onTarget?.(r.id);
+        return;
+      }
+      if (move && !move.blocked) onMove(r.id);
     });
   };
 
@@ -776,7 +803,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         gate.hitArea = { contains: (px, py) => px >= 0 && py >= 0 && px <= BOSS_DOOR.w && py <= BOSS_DOOR.h };
         gate.eventMode = 'static';
         gate.cursor = 'pointer';
-        gate.on('pointertap', () => onMove(onward.to));
+        gate.on('pointertap', () => { if (!scene.target.mode) onMove(onward.to); });
         contents.addChild(gate);
       }
     }
@@ -857,6 +884,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     });
   }
 
+  drawTargets(scene); // select mode survives a redraw (a WS refresh recomputes the valid rooms upstream)
   drawSpeech(scene, props); // follows the hero; a move silences it (stamp)
 
   // --- initial camera
@@ -888,6 +916,40 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
  * it over the hero while the board pans and zooms. A plain remark fades after `holdMs`; a question stays until answered. */
 export const SPEECH = { wrap: 220, pad: 8, gap: 4, holdMs: 3500, fadeMs: 400, fill: 0xe8d9b0, line: 0x2c1f10 } as const;
 const P = 2; // one bubble pixel on screen (the kit's ×2)
+
+const TARGET = { outline: 0xffb000, width: 4, dim: 0x000000, dimAlpha: 0.45, pulseMs: 900 };
+
+/**
+ * Select mode (sys-12): valid rooms get a pulsing gold outline, every other known room a dark wash; cursors follow.
+ * Nothing when no mode is active (the wash is for picking only — visited rooms stay fully lit otherwise, owner rule).
+ */
+function drawTargets(scene: Scene) {
+  const layer = scene.targets;
+  if (!layer) return;
+  layer.removeChildren().forEach((c) => c.destroy({ children: true }));
+  scene.targetObjs = [];
+  const mode = scene.target.mode;
+  for (const [id, cell] of scene.cells) cell.c.cursor = mode ? (mode.valid.includes(id) ? 'pointer' : 'not-allowed') : cell.cursor;
+  if (!mode) return;
+  for (const [id, a] of scene.anchors) {
+    if (mode.valid.includes(id)) {
+      const g = new Graphics();
+      g.roundRect(a.x + 2, a.y + 2, a.w - 4, a.h - 4, 4).stroke({ width: TARGET.width, color: TARGET.outline });
+      layer.addChild(g);
+      scene.targetObjs.push(g);
+    } else {
+      layer.addChild(new Graphics().rect(a.x, a.y, a.w, a.h).fill({ color: TARGET.dim, alpha: TARGET.dimAlpha }));
+    }
+  }
+}
+
+function targetTicker(scene: Scene) {
+  return () => {
+    if (!scene.targetObjs.length) return;
+    const a = 0.6 + 0.4 * Math.sin((performance.now() / TARGET.pulseMs) * Math.PI * 2);
+    for (const g of scene.targetObjs) g.alpha = a;
+  };
+}
 
 function drawSpeech(scene: Scene, props: PixiBoardProps) {
   const st = scene.speech;

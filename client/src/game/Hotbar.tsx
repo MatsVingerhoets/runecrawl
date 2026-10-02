@@ -1,6 +1,6 @@
 import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
 import { useState } from 'react';
-import { hotbarItems } from './hotbarUse';
+import { type TargetKind, hotbarItems } from './hotbarUse';
 import { itemIcon } from './itemIcon';
 import { ItemModal } from './ItemModal';
 
@@ -29,9 +29,14 @@ interface HotbarProps {
   onUseKey: (to: string) => void;
   /** Uses an item without a target (sys-04), after the player pressed Use item. */
   onUseItem: (item: string) => void;
+  /** The item needs a place on the board (sys-12): enters select mode with the rooms that qualify. */
+  onSelectTarget?: (item: string, targetKind: TargetKind, valid: string[]) => void;
+  /** The item the board is picking a target for; tapping its slot again cancels (sys-12). */
+  targeting?: string | null;
+  onCancelTarget?: () => void;
 }
 
-export function Hotbar({ view, onUseKey, onUseItem }: HotbarProps) {
+export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, onCancelTarget }: HotbarProps) {
   const held = hotbarItems(view.state.inventory).slice(0, HOTBAR_SLOTS);
   // the item whose modal is open; it goes away at once when the item is gone (used, stolen, a teammate spent it)
   const [open, setOpen] = useState<{ item: string; slot: HTMLElement } | null>(null);
@@ -39,13 +44,13 @@ export function Hotbar({ view, onUseKey, onUseItem }: HotbarProps) {
 
   return (
     <div className="hotbar" role="toolbar" aria-label="Inventory">
-      {open && <ItemModal item={open.item} view={view} returnFocus={open.slot} onClose={() => setOpen(null)} onUseKey={onUseKey} onUseItem={onUseItem} />}
+      {open && <ItemModal item={open.item} view={view} returnFocus={open.slot} onClose={() => setOpen(null)} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} />}
       {Array.from({ length: HOTBAR_SLOTS }, (_, i) => {
         const entry = held[i];
         if (!entry) return <div key={i} className="hotbar-slot" />;
         const [item, n] = entry;
         return (
-          <button key={i} type="button" className="hotbar-slot" title={itemTitle(item, n)} aria-label={itemName(item)} onClick={(e) => setOpen({ item, slot: e.currentTarget })}>
+          <button key={i} type="button" className={`hotbar-slot${targeting === item ? ' is-targeting' : ''}`} title={itemTitle(item, n)} aria-label={itemName(item)} aria-pressed={targeting === item || undefined} onClick={(e) => (targeting === item ? onCancelTarget?.() : setOpen({ item, slot: e.currentTarget }))}>
             <picture>
               <source media={HOTBAR_SMALL} srcSet={itemIcon(item, '_s')} />
               <source media={HOTBAR_MEDIUM} srcSet={itemIcon(item, '_m')} />

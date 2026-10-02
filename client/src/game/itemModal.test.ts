@@ -29,8 +29,13 @@ describe('modalState (item-modal-03: Use item enabled or disabled + reason)', ()
     expect(modalState(view(doors), 'lucky-coin')).toEqual({ kind: 'disabled', reason: REASON.reroll });
   });
 
+  it('items used on a place hand the board the rooms that qualify; none → the no-target reason (sys-12)', () => {
+    expect(modalState(view(doors), 'footprints')).toEqual({ kind: 'select-target', item: 'footprints', targetKind: 'room', valid: ['C', 'E', 'N', 'S', 'W'] });
+    expect(modalState(view(doors), 'lockpick-set')).toEqual({ kind: 'select-target', item: 'lockpick-set', targetKind: 'adjacent-gate', valid: ['N', 'W'] });
+    expect(modalState(view(doors), 'mimic-detector')).toEqual({ kind: 'disabled', reason: REASON.noTarget });
+  });
+
   it('disables items whose pickers or effects are not built yet, and unknown ids', () => {
-    expect(modalState(view(doors), 'footprints')).toEqual({ kind: 'disabled', reason: REASON.notYet });
     expect(modalState(view(doors), 'blood-contract')).toEqual({ kind: 'disabled', reason: REASON.notYet });
     expect(modalState(view(doors), 'foo')).toEqual({ kind: 'disabled', reason: REASON.notYet });
   });

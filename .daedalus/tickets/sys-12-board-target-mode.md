@@ -1,8 +1,8 @@
 ---
 title: Add a board targeting mode for rooms, chests and gates
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** When an item needs a place on the board, the player taps it on the board: valid targets light up, the player picks one, confirms or cancels.

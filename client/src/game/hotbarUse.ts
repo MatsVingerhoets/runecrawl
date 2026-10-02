@@ -1,4 +1,4 @@
-import { compareItems, itemDef, type TeamView } from '@runecrawl/shared';
+import { compareItems, itemDef, itemName, type TeamView } from '@runecrawl/shared';
 
 /**
  * What tapping an item in the hotbar can lead to (ticket inventory-hotbar). Pure, so the rules are tested without a
@@ -12,8 +12,40 @@ export type HotbarAction =
   | { kind: 'doors'; doors: { to: string; label: string }[] }
   /** An item without a target: offer to use it. */
   | { kind: 'use-item'; item: string }
+  /** An item used on a place: the board's select mode with the rooms that qualify (sys-12). */
+  | { kind: 'select-target'; item: string; targetKind: TargetKind; valid: string[] }
   /** Cannot be used from the hotbar (now): why. */
   | { kind: 'info'; note: string };
+
+/** Board targets (spec §3 `target`): a room, a known chest, or the room behind a locked gate next to the hero. */
+export type TargetKind = 'room' | 'known-chest' | 'adjacent-gate';
+export const NO_TARGET_NOTE = "There's nothing on the board to use it on right now.";
+
+/**
+ * The rooms an item can be used on, from what the view shows (sys-12). Registry-derived per item; the server still
+ * validates. `null` = the item takes no board target.
+ */
+export function validTargets(view: TeamView, item: string): { targetKind: TargetKind; valid: string[] } | null {
+  const def = itemDef(item);
+  const here = view.state.currentRoom;
+  if (!def || item.startsWith('key:')) return null; // keys keep their door step in the modal
+  if (def.target === 'adjacent-gate') {
+    const valid = view.edges.filter((e) => (e.from === here || e.to === here) && e.door && !e.door.open).map((e) => (e.from === here ? e.to : e.from));
+    return { targetKind: 'adjacent-gate', valid: [...new Set(valid)].sort() };
+  }
+  if (def.target === 'known-chest') return { targetKind: 'known-chest', valid: view.rooms.filter((r) => r.chest && !r.chest.emptied).map((r) => r.id).sort() };
+  if (def.target !== 'room') return null;
+  const rooms = view.rooms.filter((r) => {
+    switch (item) {
+      case 'clairvoyance': return !r.visited && !r.intel?.content; // an unrevealed room: kind + task/content still unknown
+      case 'cartographers-ink': return !r.visited && !r.intel?.exits; // exits still unknown
+      case 'bait-chest': return !!r.completed; // a room this team completed
+      case 'footprints': return !r.footprints; // any known room, once
+      default: return true;
+    }
+  });
+  return { targetKind: 'room', valid: rooms.map((r) => r.id).sort() };
+}
 
 /** The hero's line for a refusal from the server (most item effects arrive ticket by ticket). */
 export const refusalLine = (reason: string): string => (reason === 'not usable yet' ? "I don't know how to use this yet." : `I can't: ${reason}.`);
@@ -39,8 +71,11 @@ export function hotbarAction(view: TeamView, item: string): HotbarAction {
   if (!item.startsWith('key:')) {
     const def = itemDef(item);
     if (def?.activation === 'held') return { kind: 'info', note: 'It works on its own while I carry it.' };
-    // items that need a target wait for the pickers (sys-12 / sys-13)
-    if (!def || (def.target !== 'none' && def.target !== 'current-room')) return { kind: 'info', note: "I don't know how to use this yet." };
+    if (!def) return { kind: 'info', note: "I don't know how to use this yet." };
+    const targets = validTargets(view, item);
+    if (targets) return targets.valid.length ? { kind: 'select-target', item, ...targets } : { kind: 'info', note: NO_TARGET_NOTE };
+    // items picked by team or direction wait for their pickers (sys-13 / sys-14)
+    if (def.target !== 'none' && def.target !== 'current-room') return { kind: 'info', note: "I don't know how to use this yet." };
     return { kind: 'use-item', item };
   }
   const here = view.state.currentRoom;
@@ -68,6 +103,17 @@ export const speechStamp = (view: TeamView): string => `${view.state.currentRoom
 let spoken = 0;
 /** Each remark gets a fresh id, so saying the same thing twice shows the bubble again. */
 export const nextSpeechId = () => ++spoken;
+
+/** The hero's line when select mode opens (sys-12). */
+export const targetPrompt = (item: string, kind: TargetKind): string =>
+  kind === 'adjacent-gate' ? `Which door do I use the ${itemName(item)} on?` : kind === 'known-chest' ? `Which chest do I use the ${itemName(item)} on?` : `Which room do I use the ${itemName(item)} on?`;
+
+/** The confirm question after a room was tapped (sys-12): names the room when the team knows its name. */
+export const targetQuestion = (view: TeamView, item: string, room: string): string => {
+  const r = view.rooms.find((x) => x.id === room);
+  const where = r?.name ? `${r.name}` : 'that room';
+  return `Use the ${itemName(item)} on ${where}?`;
+};
 
 /** What the hero says when a click was refused because the team changed meanwhile (sys-16). */
 export const STALE_LINE = 'My team just moved. Let me look first.';

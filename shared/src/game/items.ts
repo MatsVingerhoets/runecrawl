@@ -59,6 +59,7 @@ export const ITEM_REASONS = {
   reroll: "It is spent from a reward's Reroll button.",
   noDoor: 'None of the doors here take this key.',
   notYet: 'This item cannot be used yet.',
+  noTarget: 'Nothing on the board to use it on right now.',
 } as const;
 
 /** The final list in the order of the §3 table (keys are a family, see `KEY_METALS`). */

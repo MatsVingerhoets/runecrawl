@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { DEFAULT_RULES, initialState, type TeamState } from '@runecrawl/shared';
+import { DEFAULT_RULES, initialState, knownRooms, type TeamState } from '@runecrawl/shared';
 import { initDb, schema, type DbHandle } from '../../db/index.js';
 import { placeholderBoard } from '../boards/placeholder.js';
 import type { GameContext } from '../service.js';
@@ -30,7 +30,7 @@ describe.skipIf(!handle)('tracking items', () => {
   });
 
   const put = async (teamId: string, extra: Partial<TeamState>) => {
-    const state = { ...initialState(board), currentRoomDone: true, inventory: { 'tracking-rune': 2, 'treasure-map': 2 }, ...extra };
+    const state = { ...initialState(board), currentRoomDone: true, inventory: { 'tracking-rune': 2, 'treasure-map': 2, footprints: 3 }, ...extra };
     await handle!.db.insert(schema.teamState).values({ teamId, state }).onConflictDoUpdate({ target: schema.teamState.teamId, set: { state } });
   };
   const state = async (teamId: string) => (await handle!.db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!.state as TeamState;
@@ -78,5 +78,29 @@ describe.skipIf(!handle)('tracking items', () => {
     await put(red.team.id, { ...(await state(red.team.id)), inventory: { 'treasure-map': 1 } });
     expect(await useItem(handle!.db, red, { userId: null, item: 'treasure-map' })).toEqual({ ok: false, reason: 'no unopened chest left in this labyrinth' });
     expect((await state(red.team.id)).inventory['treasure-map']).toBe(1);
+  });
+
+  it('footprints: passed/completed from rival states, names only with nameTeams, one answer per room, only rooms you know', async () => {
+    const [c0, c1] = chests as [string, string];
+    await put(red.team.id, { intel: { [c0]: { kind: true }, [c1]: { kind: true } } }); // Red knows both chests from a map
+    const r0 = await useItem(handle!.db, red, { userId: null, item: 'footprints', target: { room: c0 } });
+    expect(r0).toMatchObject({ ok: true, detail: { room: c0, passed: true, completed: false } });
+    const s = await state(red.team.id);
+    expect(s.footprints[c0]).toEqual({ passed: true, completed: false, at: expect.any(String) }); // no team names by default
+    expect(s.hints.at(-1)?.text).toMatch(/^Footprints \(.+\): rivals passed through, none completed it\.$/);
+    if (r0.ok) expect(r0.view.rooms.find((x) => x.id === c0)?.footprints).toEqual(s.footprints[c0]);
+    expect(await useItem(handle!.db, red, { userId: null, item: 'footprints', target: { room: c1 } })).toMatchObject({ ok: true, detail: { passed: false, completed: false } });
+    expect(await useItem(handle!.db, red, { userId: null, item: 'footprints', target: { room: c0 } })).toEqual({ ok: false, reason: 'you already checked that room' });
+    expect(await useItem(handle!.db, red, { userId: null, item: 'footprints', target: {} })).toEqual({ ok: false, reason: 'pick a room' });
+    const known = knownRooms(board, await state(red.team.id));
+    const far = Object.values(board.rooms).find((r) => r.labyrinth === lab.id && r.kind === 'task' && !known.has(r.id))!.id;
+    expect(await useItem(handle!.db, red, { userId: null, item: 'footprints', target: { room: far } })).toEqual({ ok: false, reason: 'you do not know that room' });
+    expect((await state(red.team.id)).inventory.footprints).toBe(1);
+    // names when the event allows it; a completed room reads as completed
+    await put(red.team.id, { intel: { [c0]: { kind: true } } });
+    await put(green.team.id, { currentRoom: c0, visited: [lab.entry, c0], completed: [c0] });
+    const named = await useItem(handle!.db, { ...red, rules: { ...DEFAULT_RULES, footprints: { nameTeams: true } } }, { userId: null, item: 'footprints', target: { room: c0 } });
+    expect(named).toMatchObject({ ok: true, detail: { passed: true, completed: true } });
+    expect((await state(red.team.id)).footprints[c0]).toMatchObject({ passed: true, completed: true, teams: ['Green'] });
   });
 });

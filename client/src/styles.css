@@ -218,3 +218,9 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .modal-reason { margin: 8px 12px 0; font-size: 20px; line-height: 20px; color: #6b5a30; }
 .modal-rarity { margin: 0; font-size: 20px; line-height: 20px; color: #6b5a30; }
 .modal-warning { margin: 8px 12px 0; font-size: 20px; line-height: 20px; color: #7e2120; }
+
+/* sys-12: the slot whose item the board is aiming (tap again to cancel) */
+.hotbar-slot.is-targeting {
+  outline: 3px solid #ffb000;
+  outline-offset: -3px;
+}

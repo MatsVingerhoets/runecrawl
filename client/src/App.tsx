@@ -3,7 +3,7 @@ import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/sh
 import { AdminPage } from './admin/AdminPage';
 import { Hotbar } from './game/Hotbar';
 import { ItemModal } from './game/ItemModal';
-import { nextSpeechId, refusalLine, speechStamp, STALE_LINE, type Speech } from './game/hotbarUse';
+import { hotbarAction, nextSpeechId, refusalLine, speechStamp, STALE_LINE, targetPrompt, targetQuestion, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
@@ -61,6 +61,40 @@ export function App() {
     [act],
   );
   const onTeleport = useCallback(() => void act('teleport'), [act]);
+  // select mode (sys-12): the item being aimed; the valid rooms are recomputed from every view (a WS refresh keeps the mode)
+  const [targeting, setTargeting] = useState<string | null>(null);
+  const targetMode = useMemo(() => {
+    if (!targeting || !view) return null;
+    const a = hotbarAction(view, targeting);
+    return a.kind === 'select-target' ? { item: targeting, valid: a.valid, targetKind: a.targetKind } : null;
+  }, [targeting, view]);
+  if (targeting && view && !targetMode) { // nothing left to aim at (used up, or the view changed): the mode ends and the hero says so
+    setTargeting(null);
+    setSpeech({ id: nextSpeechId(), stamp: speechStamp(view), text: 'Nothing left to use that on.' });
+  }
+  const cancelTarget = useCallback(() => { setTargeting(null); setSpeech(null); }, []);
+  const onSelectTarget = useCallback((item: string, targetKind: TargetKind) => {
+    setTargeting(item);
+    if (view) setSpeech({ id: nextSpeechId(), stamp: speechStamp(view), text: targetPrompt(item, targetKind), options: [{ label: 'never mind', pick: cancelTarget }] });
+  }, [view, cancelTarget]);
+  const onTarget = useCallback((room: string) => {
+    if (!targetMode || !view) return;
+    const { item, targetKind } = targetMode;
+    const target = targetKind === 'adjacent-gate' ? { to: room } : { room };
+    setSpeech({
+      id: nextSpeechId(), stamp: speechStamp(view), text: targetQuestion(view, item, room),
+      options: [
+        { label: 'yes', pick: () => { cancelTarget(); void act('use-item', { item, target }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) })); } },
+        { label: 'never mind', pick: cancelTarget },
+      ],
+    });
+  }, [targetMode, view, act, cancelTarget]);
+  useEffect(() => {
+    if (!targeting) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelTarget(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [targeting, cancelTarget]);
   const boss = useBossPrompt(view, game?.team?.id ?? '');
   // on the board, the teleport and the open gate after a boss ask first (BossPrompts.tsx) instead of moving at once
   const bossRef = useRef({ view, boss, onMove });
@@ -166,8 +200,8 @@ export function App() {
       </header>
       {game ? (
         <>
-          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
-          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* under the board, never over it (owner) */}
+          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
+          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} />} {/* under the board, never over it (owner) */}
           <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} />
           {boss.open && boss.prompt && (
             <BossPrompt
