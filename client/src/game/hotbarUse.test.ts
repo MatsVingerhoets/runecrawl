@@ -1,6 +1,6 @@
 import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { directionChoices, hotbarAction, hotbarItems, NO_TARGET_NOTE, validTargets } from './hotbarUse';
+import { directionChoices, hotbarAction, hotbarItems, NO_TARGET_NOTE, parsePosKey, posKey, validTargets } from './hotbarUse';
 
 // C(1,1) current; N(1,0) behind a bronze-key door, E(2,1) behind a bronze-key door already opened, W(0,1) behind an
 // iron-key door, S(1,2) open passage
@@ -62,7 +62,17 @@ describe('validTargets (sys-12)', () => {
     const intel = withRooms({ N: { intel: { kind: true, content: true } }, E: { intel: { exits: true } } });
     expect(validTargets(intel, 'clairvoyance')).toEqual({ targetKind: 'room', valid: ['E', 'S', 'W'] });
     expect(validTargets(intel, 'cartographers-ink')).toEqual({ targetKind: 'room', valid: ['N', 'S', 'W'] });
-    expect(validTargets(withRooms({ N: { visited: true }, E: { visited: true }, S: { visited: true }, W: { visited: true } }), 'clairvoyance')).toEqual({ targetKind: 'room', valid: [] });
+    expect(validTargets(withRooms({ N: { visited: true }, E: { visited: true }, S: { visited: true }, W: { visited: true } }), 'clairvoyance')).toEqual({ targetKind: 'room', valid: [] }); // no grid in this fixture: no mist cells
+  });
+
+  it('Clairvoyance and Ink also aim at the cells still under the mist (grid positions without a known room), Footprints does not', () => {
+    const grid = { ...v, board: { id: 'b', name: 'b', labyrinths: [{ id: 'l', name: 'l', grid: { cols: 3, rows: 3, mask: ['###', '###', '##.'] } }] } };
+    const t = validTargets(grid, 'clairvoyance')!;
+    expect(t.valid).toEqual(['E', 'N', 'S', 'W', posKey('l', 0, 0), posKey('l', 2, 0), posKey('l', 0, 2)]); // (2,2) is outside the mask; the five known rooms are not mist
+    expect(validTargets(grid, 'cartographers-ink')!.valid).toContain(posKey('l', 2, 0));
+    expect(validTargets(grid, 'footprints')!.valid.some((k) => k.startsWith('pos:'))).toBe(false);
+    expect(parsePosKey(posKey('sewers', 4, 2))).toEqual({ labyrinth: 'sewers', x: 4, y: 2 });
+    expect(parsePosKey('sewers-4-2')).toBeNull();
   });
 
   it('completed rooms for Bait Chest, rooms without an answer for Footprints', () => {

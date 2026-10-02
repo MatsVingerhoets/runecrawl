@@ -39,6 +39,24 @@ export function directionChoices(view: TeamView): DirectionChoice[] {
 export type TargetKind = 'room' | 'known-chest' | 'adjacent-gate';
 export const NO_TARGET_NOTE = "There's nothing on the board to use it on right now.";
 
+/** A cell under the mist as a target key (sys-12): no room id is known there, only the labyrinth and the grid position. */
+export const posKey = (labyrinth: string, x: number, y: number) => `pos:${labyrinth}:${x},${y}`;
+export const parsePosKey = (key: string): { labyrinth: string; x: number; y: number } | null => {
+  const m = /^pos:(.+):(\d+),(\d+)$/.exec(key);
+  return m ? { labyrinth: m[1]!, x: Number(m[2]), y: Number(m[3]) } : null;
+};
+
+/** Every grid position of the current labyrinth with no known room on it: the cells still under the mist. */
+function mistCells(view: TeamView): string[] {
+  const here = view.rooms.find((r) => r.id === view.state.currentRoom);
+  const grid = here && view.board.labyrinths.find((l) => l.id === here.labyrinth)?.grid;
+  if (!here || !grid) return [];
+  const taken = new Set(view.rooms.filter((r) => r.labyrinth === here.labyrinth).map((r) => `${r.x},${r.y}`));
+  const out: string[] = [];
+  for (let y = 0; y < grid.rows; y++) for (let x = 0; x < grid.cols; x++) if (inShape(grid, x, y) && !taken.has(`${x},${y}`)) out.push(posKey(here.labyrinth, x, y));
+  return out;
+}
+
 /**
  * The rooms an item can be used on, from what the view shows (sys-12). Registry-derived per item; the server still
  * validates. `null` = the item takes no board target.
@@ -62,7 +80,9 @@ export function validTargets(view: TeamView, item: string): { targetKind: Target
       default: return true;
     }
   });
-  return { targetKind: 'room', valid: rooms.map((r) => r.id).sort() };
+  // the scouting items also reach into the mist (owner, 2026-10-02): every unexplored cell of the labyrinth qualifies
+  const mist = item === 'clairvoyance' || item === 'cartographers-ink' ? mistCells(view) : [];
+  return { targetKind: 'room', valid: [...rooms.map((r) => r.id).sort(), ...mist] };
 }
 
 /** The hero's line for a refusal from the server (most item effects arrive ticket by ticket). */
@@ -131,7 +151,7 @@ export const targetPrompt = (item: string, kind: TargetKind): string =>
   kind === 'adjacent-gate' ? `Which door do I use the ${itemName(item)} on?` : kind === 'known-chest' ? `Which chest do I use the ${itemName(item)} on?` : `Which room do I use the ${itemName(item)} on?`;
 
 /** The picked place by name for the modal's confirm visit (sys-12): the room's name when the team knows it. */
-export const targetLabel = (view: TeamView, room: string): string => view.rooms.find((x) => x.id === room)?.name || 'that room';
+export const targetLabel = (view: TeamView, room: string): string => (room.startsWith('pos:') ? 'a room still in the mist' : view.rooms.find((x) => x.id === room)?.name || 'that room');
 
 /** What the hero says when a click was refused because the team changed meanwhile (sys-16). */
 export const STALE_LINE = 'My team just moved. Let me look first.';

@@ -3,7 +3,7 @@ import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/sh
 import { AdminPage } from './admin/AdminPage';
 import { Hotbar } from './game/Hotbar';
 import { ItemModal } from './game/ItemModal';
-import { hotbarAction, nextSpeechId, refusalLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
+import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
@@ -83,7 +83,8 @@ export function App() {
   const onUseTarget = useCallback(() => {
     if (!targetMode || !pendingTarget) return;
     const { item, targetKind } = targetMode;
-    const target = targetKind === 'adjacent-gate' ? { to: pendingTarget } : { room: pendingTarget };
+    const cell = parsePosKey(pendingTarget);
+    const target = cell ? { cell } : targetKind === 'adjacent-gate' ? { to: pendingTarget } : { room: pendingTarget };
     setPendingTarget(null);
     cancelTarget();
     void act('use-item', { item, target }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) }));

@@ -5,12 +5,12 @@ import type { ItemHandler } from './types.js';
 export const handler: ItemHandler = {
   validate({ ctx, target, now }, { get }) {
     const state = get(ctx.team.id);
-    const r = useClairvoyance(ctx.board, state, target.room!, now.toISOString());
+    const r = useClairvoyance(ctx.board, state, target.room ?? target.cell!, now.toISOString());
     return r.ok ? null : r.reason;
   },
   apply({ ctx, target, now }, { get, set }) {
     const state = get(ctx.team.id);
-    const r = useClairvoyance(ctx.board, state, target.room!, now.toISOString());
+    const r = useClairvoyance(ctx.board, state, target.room ?? target.cell!, now.toISOString());
     if (!r.ok) throw new Error(r.reason); // validated in the same transaction
     set(ctx.team.id, r.state);
     const detail: Record<string, unknown> = { ...r };

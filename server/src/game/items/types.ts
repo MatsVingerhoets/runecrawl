@@ -5,6 +5,8 @@ import type { GameContext, TeamStatesTx } from '../service.js';
 export interface ItemTargetInput {
   /** `room`, `known-chest`: a room id. */
   room?: string;
+  /** `room` items that may aim into the mist (Clairvoyance, Ink): a grid position instead of an id; the handler resolves it. */
+  cell?: { labyrinth: string; x: number; y: number };
   /** `adjacent-gate`: the room behind the gate. */
   to?: string;
   /** `team`, `team+task`: another team of the event. */

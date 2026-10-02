@@ -21,9 +21,14 @@ export function parseTarget(kind: ItemTarget, raw: unknown): { ok: true; target:
     case 'none':
     case 'current-room':
       return { ok: true, target: {} };
-    case 'room':
+    case 'room': {
+      if (str(t.room)) return { ok: true, target: { room: t.room } };
+      const c = t.cell as { labyrinth?: unknown; x?: unknown; y?: unknown } | undefined;
+      if (c && str(c.labyrinth) && Number.isInteger(c.x) && Number.isInteger(c.y)) return { ok: true, target: { cell: { labyrinth: c.labyrinth, x: c.x as number, y: c.y as number } } };
+      return { ok: false, reason: 'pick a room' };
+    }
     case 'known-chest':
-      return need('room', kind === 'room' ? 'a room' : 'a chest');
+      return need('room', 'a chest');
     case 'adjacent-gate':
       return need('to', 'a door');
     case 'team':

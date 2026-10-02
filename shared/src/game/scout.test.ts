@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { initialState, simpleTask as task } from './engine.js';
 import { revealKind } from './intel.js';
-import { oracleRooms, useCartographersInk, useClairvoyance, useOracleEye } from './scout.js';
+import { oracleRooms, roomAt, useCartographersInk, useClairvoyance, useOracleEye } from './scout.js';
 import type { Board, Room, TeamState } from './types.js';
 import { buildTeamView } from './view.js';
 
@@ -49,8 +49,18 @@ describe('Clairvoyance (item-10)', () => {
     expect(JSON.stringify(cv)).not.toMatch(/contents|mimic/);
   });
 
-  it('is refused for an unknown room, a visited room, and a room already revealed; the hint names the room', () => {
-    expect(useClairvoyance(board, me(), 'g-2-0', 'x')).toEqual({ ok: false, reason: 'you do not know that room' });
+  it('reaches into the mist: a room the team has never seen, by id or by grid position; empty positions and the boss are refused', () => {
+    const r = useClairvoyance(board, me(), 'g-3-0', 'x'); // not known at all (two rooms away)
+    expect(r.ok && r.room).toBe('g-3-0');
+    const byPos = useClairvoyance(board, me(), { labyrinth: 'L', x: 2, y: 0 }, 'x');
+    expect(byPos.ok && byPos.room).toBe('g-2-0');
+    expect(roomAt(board, 'L', 4, 0)).toBeUndefined(); // the boss room is outside the grid
+    expect(useClairvoyance(board, me(), { labyrinth: 'L', x: 2, y: 1 }, 'x')).toEqual({ ok: false, reason: 'there is no room there' }); // outside the mask
+    expect(useClairvoyance(board, me(), 'boss', 'x')).toEqual({ ok: false, reason: 'there is no room there' });
+    expect(useCartographersInk(board, me(), { labyrinth: 'L', x: 3, y: 0 }, 'x')).toMatchObject({ ok: true, room: 'g-3-0' });
+  });
+
+  it('is refused for a visited room and a room already revealed; the hint names the room', () => {
     expect(useClairvoyance(board, me(), 'g-0-0', 'x')).toEqual({ ok: false, reason: 'you have been there already' });
     const once = useClairvoyance(board, me(), 'g-1-0', 'x');
     expect(useClairvoyance(board, once.ok ? once.state : me(), 'g-1-0', 'x')).toEqual({ ok: false, reason: 'you already know what is there' });
@@ -71,7 +81,7 @@ describe("Cartographer's Ink (item-10)", () => {
     const iv = buildTeamView(board, ink.ok ? ink.state : me(), []);
     expect(iv.edges).toContainEqual({ from: 'g-1-0', to: 'g-1-1', door: { key: 'key:iron', open: false } });
     expect(useCartographersInk(board, ink.ok ? ink.state : me(), 'g-1-0', 'x')).toEqual({ ok: false, reason: 'you already know its exits' });
-    expect(useCartographersInk(board, me(), 'g-3-0', 'x')).toEqual({ ok: false, reason: 'you do not know that room' });
+    expect(useCartographersInk(board, me(), 'g-0-0', 'x')).toEqual({ ok: false, reason: 'you have been there already' });
   });
 });
 

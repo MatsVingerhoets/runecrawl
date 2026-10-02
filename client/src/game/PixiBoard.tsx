@@ -3,6 +3,7 @@ import { speechStamp, type Speech } from './hotbarUse';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, type Texture, type Ticker, Rectangle } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { agoLabel } from './ago';
+import { posKey } from './hotbarUse';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
@@ -616,6 +617,16 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const dim = 1; // the veil / mist do the darkening now
         if (visibilityAt.get(`${x},${y}`) === 'hidden') { // under the mist: no silhouette, no sprites…
           scene.fog.shows.delete(`${lab.id}:${x},${y}`);
+          // …but a cell to aim at: Clairvoyance / Ink reach into the mist (sys-12, owner 2026-10-02) — an invisible hit box, tapped only in select mode
+          const pk = posKey(lab.id, x, y);
+          scene.anchors.set(pk, { x: o.x, y: o.y, w: CW, h: CH });
+          const hit = new Container();
+          hit.position.set(o.x, o.y);
+          hit.hitArea = { contains: (px, py) => px >= 0 && py >= 0 && px <= CW && py <= CH };
+          hit.eventMode = 'static';
+          hit.on('pointertap', () => { const t = scene.target; if (t.mode?.valid.includes(pk)) t.onTarget?.(pk); });
+          chrome.addChild(hit);
+          scene.cells.set(pk, { c: hit, cursor: 'default' });
           if (!closing(x, y)) continue;
           const c = new Container(); // …except while the mist is still closing over it
           c.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
@@ -932,6 +943,7 @@ function drawTargets(scene: Scene) {
   for (const [id, cell] of scene.cells) cell.c.cursor = mode ? (mode.valid.includes(id) ? 'pointer' : 'not-allowed') : cell.cursor;
   if (!mode) return;
   for (const [id, a] of scene.anchors) {
+    if (id.startsWith('pos:') && !mode.valid.includes(id)) continue; // the mist is dark enough: no wash on cells under it
     if (mode.valid.includes(id)) {
       const g = new Graphics();
       g.roundRect(a.x + 2, a.y + 2, a.w - 4, a.h - 4, 4).stroke({ width: TARGET.width, color: TARGET.outline });

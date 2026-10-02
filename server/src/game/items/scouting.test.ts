@@ -50,13 +50,17 @@ describe.skipIf(!handle)('scouting items', () => {
     }
     expect(await useItem(handle!.db, red, { userId: null, item: 'clairvoyance', target: { room: a } })).toEqual({ ok: false, reason: 'you already know what is there' });
     const far = Object.values(board.rooms).find((r) => r.labyrinth === board.rooms[entry]!.labyrinth && r.kind === 'task' && !seen.includes(r.id) && r.id !== entry)!.id;
-    expect(await useItem(handle!.db, red, { userId: null, item: 'clairvoyance', target: { room: far } })).toEqual({ ok: false, reason: 'you do not know that room' });
+    const farRoom = board.rooms[far]!;
+    expect(await useItem(handle!.db, red, { userId: null, item: 'clairvoyance', target: { cell: { labyrinth: farRoom.labyrinth, x: 99, y: 99 } } })).toEqual({ ok: false, reason: 'there is no room there' });
+    expect(await useItem(handle!.db, red, { userId: null, item: 'clairvoyance', target: { cell: { labyrinth: farRoom.labyrinth, x: 'a', y: 0 } } })).toEqual({ ok: false, reason: 'pick a room' });
+    const mist = await useItem(handle!.db, red, { userId: null, item: 'clairvoyance', target: { cell: { labyrinth: farRoom.labyrinth, x: farRoom.x, y: farRoom.y } } }); // a position under the mist resolves to its room (the last clairvoyance)
+    expect(mist).toMatchObject({ ok: true, detail: { room: far } });
     const ink = await useItem(handle!.db, red, { userId: null, item: 'cartographers-ink', target: { room: b } });
     expect(ink).toMatchObject({ ok: true, detail: { room: b } });
     if (ink.ok) expect(ink.view.edges.some((e) => (e.from === b || e.to === b) && e.from !== entry && e.to !== entry)).toBe(true);
     const s = await state();
-    expect(s.inventory).toEqual({ clairvoyance: 1, 'cartographers-ink': 1, 'oracle-eye': 2 });
-    expect(s.hints.map((h) => h.item)).toEqual(['clairvoyance', 'cartographers-ink']);
+    expect(s.inventory).toEqual({ clairvoyance: 0, 'cartographers-ink': 1, 'oracle-eye': 2 });
+    expect(s.hints.map((h) => h.item)).toEqual(['clairvoyance', 'clairvoyance', 'cartographers-ink']);
   });
 
   it('oracle eye reveals up to the rule count in a direction with rooms, is refused where there is nothing, and needs a direction', async () => {

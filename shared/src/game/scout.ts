@@ -3,7 +3,6 @@ import { addHint, revealContent, revealExits } from './intel.js';
 import { stepDirection, type Direction } from './locate.js';
 import type { EventRules } from './rules.js';
 import { inShape, type Board, type EngineResult, type RoomId, type TeamState } from './types.js';
-import { knownRooms } from './view.js';
 
 /**
  * Scouting items (item-10): Clairvoyance (one room's kind + contents), Cartographer's Ink (one room's exits), Oracle Eye
@@ -13,28 +12,41 @@ import { knownRooms } from './view.js';
 const DIRECTION_NAME: Record<Direction, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
 const DELTA: Record<Direction, [number, number]> = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 
-/** A room this team may scout: in its labyrinth and on its map (visited, fog-adjacent or intel), not visited. */
-function scoutable(board: Board, state: TeamState, room: RoomId): string | null {
-  const r = board.rooms[room];
+/** The room at a grid position of a labyrinth, if any (the boss room sits outside the grid). */
+export const roomAt = (board: Board, labyrinth: string, x: number, y: number): RoomId | undefined =>
+  Object.values(board.rooms).find((r) => r.labyrinth === labyrinth && r.x === x && r.y === y && r.kind !== 'boss')?.id;
+
+/** A room target as the client sends it: an id, or a position still under the mist (owner, 2026-10-02). */
+export type RoomTarget = RoomId | { labyrinth: string; x: number; y: number };
+
+/**
+ * A room this team may scout: anywhere in its labyrinth, under the mist included (owner, 2026-10-02: "clairvoyance
+ * should also work on rooms where the mist still is"), but not a room it has been in, never the boss room.
+ */
+function scoutable(board: Board, state: TeamState, target: RoomTarget): { ok: true; room: RoomId } | { ok: false; reason: string } {
   const here = board.rooms[state.currentRoom]!;
-  if (!r || r.labyrinth !== here.labyrinth || !knownRooms(board, state).has(room)) return 'you do not know that room';
-  if (state.visited.includes(room)) return 'you have been there already';
-  return null;
+  const id = typeof target === 'string' ? target : roomAt(board, target.labyrinth, target.x, target.y);
+  const r = id ? board.rooms[id] : undefined;
+  if (!id || !r || r.labyrinth !== here.labyrinth || r.kind === 'boss') return { ok: false, reason: 'there is no room there' };
+  if (state.visited.includes(id)) return { ok: false, reason: 'you have been there already' };
+  return { ok: true, room: id };
 }
 
 /** Clairvoyance: the room's kind and contents (task / chest present / special kind) — never a visit, never a completion. */
-export function useClairvoyance(board: Board, state: TeamState, room: RoomId, at: string): EngineResult & { room?: RoomId } {
-  const why = scoutable(board, state, room);
-  if (why) return { ok: false, reason: why };
+export function useClairvoyance(board: Board, state: TeamState, target: RoomTarget, at: string): EngineResult & { room?: RoomId } {
+  const t = scoutable(board, state, target);
+  if (!t.ok) return t;
+  const room = t.room;
   if (state.intel[room]?.content) return { ok: false, reason: 'you already know what is there' };
   const r = board.rooms[room]!;
   return { ok: true, room, state: addHint(revealContent(state, room), { item: 'clairvoyance', from: state.currentRoom, text: `Clairvoyance: ${r.name} is on your map.`, room, at }) };
 }
 
 /** Cartographer's Ink: the room's exits (doors with their metal, one-way tunnels) and where they lead — no kind, no contents. */
-export function useCartographersInk(board: Board, state: TeamState, room: RoomId, at: string): EngineResult & { room?: RoomId } {
-  const why = scoutable(board, state, room);
-  if (why) return { ok: false, reason: why };
+export function useCartographersInk(board: Board, state: TeamState, target: RoomTarget, at: string): EngineResult & { room?: RoomId } {
+  const t = scoutable(board, state, target);
+  if (!t.ok) return t;
+  const room = t.room;
   if (state.intel[room]?.exits) return { ok: false, reason: 'you already know its exits' };
   return { ok: true, room, state: addHint(revealExits(state, room), { item: 'cartographers-ink', from: state.currentRoom, text: "Cartographer's Ink: that room's exits are on your map.", room, at }) };
 }
