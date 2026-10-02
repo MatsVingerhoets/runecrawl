@@ -16,7 +16,7 @@ export const keyHandler: ItemHandler = {
     const door = lockedDoorTo(ctx.board, state, target.to!);
     if (!door.ok) throw new Error(door.reason); // validated in the same transaction
     set(ctx.team.id, openDoor(state, door.edge));
-    return { outcome: 'applied', detail: { to: target.to } };
+    return { outcome: 'applied', detail: { to: target.to, opened: true } };
   },
 };
 

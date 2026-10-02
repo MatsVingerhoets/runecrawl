@@ -139,7 +139,10 @@ describe('resultLine (item-07)', () => {
   it('names the stolen item, the protection that stopped it, or the reflection; says nothing for effects the board shows', () => {
     expect(resultLine('applied', { stole: 'shield' })).toBe('Got it! Their Shield is ours now.');
     expect(resultLine('applied', { room: 'x' })).toBeNull();
-    expect(resultLine('no-effect', {})).toBe('They had nothing I could take.');
+    expect(resultLine('no-effect', { nothingToSteal: true })).toBe('They had nothing I could take.');
+    expect(resultLine('no-effect', { picked: false, to: 'N' })).toBe('The lockpick snapped. The door stays shut.');
+    expect(resultLine('applied', { picked: true, to: 'N' })).toBe('Click! The lock gave way.');
+    expect(resultLine('applied', { opened: true, to: 'N' })).toBeNull(); // the door opening shows on the board
     expect(resultLine('blocked:shield', {})).toBe('Their Shield blocked it.');
     expect(resultLine('blocked:portal-anchor', {})).toBe('Their Portal Anchor held them in place.');
     expect(resultLine('reflected', { reflected: 'applied', effect: 'applied', stole: 'cloak' })).toBe('A Mirror Charm sent it back at us! They took our Cloak of Invisibility.');

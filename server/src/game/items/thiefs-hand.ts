@@ -13,7 +13,7 @@ export const thiefsHandHandler: ItemHandler = {
   apply({ hostile, rng }, { get, set }) {
     const { victim, beneficiary } = hostile!;
     const units = stealableUnits(get(victim));
-    if (units.length === 0) return { outcome: 'no-effect' };
+    if (units.length === 0) return { outcome: 'no-effect', detail: { nothingToSteal: true } };
     const stole = units[Math.floor(rng() * units.length)]!;
     set(victim, consumeUnit(get(victim), stole));
     set(beneficiary, addUnit(get(beneficiary), stole));

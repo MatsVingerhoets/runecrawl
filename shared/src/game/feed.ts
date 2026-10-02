@@ -46,6 +46,8 @@ function effect(detail: Record<string, unknown>, side: 'actor' | 'victim'): stri
   if (detail.swapped === true) return 'you traded places';
   if (typeof detail.sealed === 'string') return `sealed ${an(itemName(detail.sealed))}`;
   if (typeof detail.takeOut === 'string') return `took ${an(itemName(detail.takeOut))} out of its pouch`;
+  if (detail.opened === true || detail.picked === true) return 'opened a door';
+  if (detail.picked === false) return 'the lock held';
   return null;
 }
 

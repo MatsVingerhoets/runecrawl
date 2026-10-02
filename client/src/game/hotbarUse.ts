@@ -122,9 +122,11 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
       if (detail.swapped === true) return 'Swapped! We stand where they stood, and they where we did.';
       if (detail.cursed === 'room') return 'Cursed! Their task just got heavier.';
       if (detail.cursed === 'next-monster') return 'Cursed! Their next task will be heavier.';
+      if (detail.picked === true) return 'Click! The lock gave way.';
       return stole ? `Got it! Their ${stole} is ours now.` : null;
     case 'no-effect':
-      return 'They had nothing I could take.';
+      if (detail.picked === false) return 'The lockpick snapped. The door stays shut.';
+      return detail.nothingToSteal ? 'They had nothing I could take.' : 'Nothing happened.';
     case 'blocked:shield':
       return 'Their Shield blocked it.';
     case 'blocked:portal-anchor':

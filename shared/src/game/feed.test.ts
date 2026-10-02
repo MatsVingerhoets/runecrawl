@@ -37,6 +37,8 @@ describe('feed lines (sys-11)', () => {
     expect(feedEntry(src({ item: 'sealed-pouch', targetTeam: null, detail: { sealed: 'shield' } }), 'red', DEFAULT_RULES)!.text).toBe('Ben sealed a Shield.');
     expect(feedEntry(src({ item: 'sealed-pouch', targetTeam: null, detail: { takeOut: 'oracle-eye' } }), 'red', DEFAULT_RULES)!.text).toBe('Ben took an Oracle Eye out of its pouch.');
     expect(feedEntry(src({ item: 'oracle-eye', targetTeam: null, detail: {} }), 'green', DEFAULT_RULES)).toBeNull();
+    expect(feedEntry(src({ item: 'lockpick-set', targetTeam: null, outcome: 'no-effect', detail: { picked: false } }), 'red', DEFAULT_RULES)!.text).toBe('Ben used a Lockpick Set: the lock held.');
+    expect(feedEntry(src({ item: 'key:bronze', targetTeam: null, detail: { opened: true } }), 'red', DEFAULT_RULES)!.text).toBe('Ben used a Bronze Key: opened a door.');
   });
   it('newRivalEntries: unseen entries by other teams only', () => {
     const a = feedEntry(src({ id: 'a' }), 'green', DEFAULT_RULES)!;

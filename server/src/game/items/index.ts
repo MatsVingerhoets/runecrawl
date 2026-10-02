@@ -11,6 +11,8 @@ import { footprintsHandler } from './footprints.js';
 import { trackingRuneHandler } from './tracking-rune.js';
 import { treasureMapHandler } from './treasure-map.js';
 import { keyHandler } from './key.js';
+import { lockpickSetHandler } from './lockpick-set.js';
+import { skeletonKeyHandler } from './skeleton-key.js';
 import { randomTeleportHandler } from './random-teleport.js';
 import { recallStoneHandler } from './recall-stone.js';
 import { sealedPouchHandler } from './sealed-pouch.js';
@@ -43,6 +45,8 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'sealed-pouch': sealedPouchHandler,
   'swap-stone': swapStoneHandler,
   'curse-of-burden': curseOfBurdenHandler,
+  'lockpick-set': lockpickSetHandler,
+  'skeleton-key': skeletonKeyHandler,
 };
 
 export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isKey(item) ? 'key' : item];
