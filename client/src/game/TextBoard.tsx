@@ -15,10 +15,12 @@ export interface TextBoardProps {
   /** The boss-flow prompt this room offers (BossPrompts.tsx), and how to bring it back after "Not now". */
   bossPrompt?: 'teleport' | 'continue';
   onBossPrompt?: () => void;
+  /** reward-02: an offer waits ("Later" closed its modal); the button brings the modal back. */
+  onOpenReward?: () => void;
 }
 
 
-export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot, bossPrompt, onBossPrompt }: TextBoardProps) {
+export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot, bossPrompt, onBossPrompt, onOpenReward }: TextBoardProps) {
   if (!game.event) return <p className="status">No event is running, or you are not on a team yet.</p>;
   const view = game.view!;
   const here = view.rooms.find((r) => r.id === view.state.currentRoom)!;
@@ -55,6 +57,11 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
         </p>
       )}
       {lastLoot && <p className="loot">You found: {lastLoot.map(itemLabel).join(', ') || 'nothing'}</p>}
+      {!!view.pendingRewards?.length && onOpenReward && (
+        <p>
+          <button className="reward-waiting" onClick={onOpenReward}>Claim your reward…</button> <span className="status">(it resolves itself when you leave the room)</span>
+        </p>
+      )}
       {view.state.finished && <p>You cleared the dungeon!</p>}
       <p>
         Moves:{' '}

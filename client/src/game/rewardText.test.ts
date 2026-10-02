@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import type { PendingReward } from '@runecrawl/shared';
+import { anItem, grantedLine, offerAsk, offerTitle } from './rewardText';
+
+const p = (over: Partial<PendingReward>): PendingReward => ({ id: 'p', source: 'monster', stage: 'offer', room: 'a', pool: 'buff', items: [{ item: 'shield', rarity: 'rare' }], mode: 'all', modifiers: [], createdAt: '2026-10-02T00:00:00Z', ...over });
+
+describe('reward text (reward-02)', () => {
+  it('articles: a Shield, an Oracle Eye, a bronze key', () => {
+    expect(anItem('shield')).toBe('a Shield');
+    expect(anItem('oracle-eye')).toBe('an Oracle Eye');
+    expect(anItem('key:bronze')).toBe('a bronze key');
+  });
+  it('the hero names what went into the bag', () => {
+    expect(grantedLine(['shield'])).toBe('A Shield! Into the bag.');
+    expect(grantedLine(['oracle-eye', 'key:iron'])).toBe('An Oracle Eye and an iron key! Into the bag.');
+    expect(grantedLine([])).toBe('Nothing in there after all.');
+  });
+  it('offer title and ask follow the pool and the mode', () => {
+    expect(offerTitle(p({}))).toBe('Shield');
+    expect(offerTitle(p({ items: [{ item: 'shield', rarity: 'rare' }, { item: 'cloak', rarity: 'rare' }] }))).toBe('Two rewards');
+    expect(offerAsk(p({}))).toBe('From the Buff pool. Take it?');
+    expect(offerAsk(p({ pool: 'sabotage', items: [{ item: 'shield', rarity: 'rare' }, { item: 'cloak', rarity: 'rare' }] }))).toBe('From the Sabotage pool. Take them?');
+    expect(offerAsk(p({ mode: 'pick-one' }))).toBe('From the Buff pool. Pick one.');
+    expect(offerAsk(p({ pool: undefined }))).toBe('Your reward. Take it?');
+  });
+});

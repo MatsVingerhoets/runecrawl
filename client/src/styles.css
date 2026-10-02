@@ -230,6 +230,12 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .modal-reason { margin: 8px 12px 0; font-size: 20px; line-height: 20px; color: #6b5a30; }
 .modal-rarity { margin: 0; font-size: 20px; line-height: 20px; color: #6b5a30; }
 .modal-warning { margin: 8px 12px 0; font-size: 20px; line-height: 20px; color: #7e2120; }
+/* reward-02: several rolled items in one offer */
+.modal-offer-list { list-style: none; margin: 0; padding: 0; text-align: left; }
+.modal-offer-list li { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+.modal-offer-list img { width: 24px; height: 24px; image-rendering: pixelated; }
+.modal-rarity-inline { color: #6b5a30; }
+.reward-waiting { color: #2a1a0a; background: #d0a048; border-color: #8a6a28; font-weight: bold; }
 
 /* sys-12: the slot whose item the board is aiming (tap again to cancel) */
 .hotbar-slot.is-targeting {

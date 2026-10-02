@@ -1,0 +1,32 @@
+import { isKey, itemName, type PendingReward } from '@runecrawl/shared';
+
+/** "a Shield" / "an Oracle Eye" / "a bronze key" — the article the hero and the modal use. */
+export const anItem = (item: string): string => {
+  const name = isKey(item) ? `${item.slice(4)} key` : itemName(item);
+  return `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
+};
+
+const list = (parts: string[]): string => (parts.length <= 1 ? parts[0] ?? 'nothing' : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`);
+
+export const POOL_LABEL: Record<string, string> = { buff: 'Buff pool', sabotage: 'Sabotage pool', general: 'treasure' };
+
+/** The hero's line once a reward is in the bag (reward-02). */
+export function grantedLine(items: readonly string[]): string {
+  if (items.length === 0) return 'Nothing in there after all.';
+  const names = items.map((i) => (isKey(i) ? `${i.slice(4)} key` : itemName(i)));
+  const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+  return `${cap(anItem(items[0]!))}${items.length > 1 ? ` and ${list(names.slice(1).map((n, k) => anItem(items[k + 1]!)))}` : ''}! Into the bag.`;
+}
+
+/** The modal's title for an offer: one item's name, or "Two rewards". */
+export const offerTitle = (p: PendingReward): string => (p.items.length === 1 ? itemName(p.items[0]!.item) : `${['Two', 'Three', 'Four', 'Five'][p.items.length - 2] ?? p.items.length} rewards`);
+
+/** The question under an offer: where it came from, and what pressing the button does. */
+export function offerAsk(p: PendingReward): string {
+  const from = p.pool ? `From the ${POOL_LABEL[p.pool] ?? p.pool}` : 'Your reward';
+  if (p.mode === 'pick-one') return `${from}. Pick one.`;
+  return `${from}. ${p.items.length === 1 ? 'Take it?' : 'Take them?'}`;
+}
+
+/** The choose-pool step's explanation (the two pools, in the rulebook's words). */
+export const CHOOSE_POOL_TEXT = 'The room is cleared. Draw your reward from the Buff pool (things that help you) or the Sabotage pool (things that hinder the others).';
