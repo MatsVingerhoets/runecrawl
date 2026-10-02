@@ -1,12 +1,18 @@
-import { applyDrop, type TeamState } from '@runecrawl/shared';
+import { createHash } from 'node:crypto';
+import { and, eq, gt } from 'drizzle-orm';
+import { routeProgress, type TeamState, type Tracker } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { withTeamStates, type GameContext } from '../game/service.js';
 import type { DinkLoot } from './parse.js';
 
 export interface DropOutcome {
-  /** Items that advanced the current room's task. */
-  counted: { name: string; quantity: number }[];
+  /** Items that advanced a tracker (room task, encounter, contract, trial — sys-10). */
+  counted: { name: string; quantity: number; tracker: Tracker }[];
   ignored: string[];
+  /** Why each ignored item counted nothing (for the log). */
+  reasons: Record<string, string>;
+  /** The same webhook body again inside the replay window: nothing changed. */
+  replay: boolean;
   roomDone: boolean;
   state: TeamState;
 }
@@ -19,37 +25,57 @@ export function withinEventWindow(event: { status: string; startsAt: Date | null
   return true;
 }
 
-/** Applies a Dink loot notification to the team's current room and records every counted item — state and drop rows in one transaction. */
-export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot: DinkLoot, raw: Record<string, unknown>): Promise<DropOutcome> {
+const stable = (v: unknown): unknown => (Array.isArray(v) ? v.map(stable) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, stable((v as Record<string, unknown>)[k])])) : v);
+
+/** Identity of one Dink webhook: sha256 of its body with the keys sorted (Dink has no event id; a retry re-sends the same body). */
+export const dinkHash = (body: unknown): string => createHash('sha256').update(JSON.stringify(stable(body))).digest('hex');
+
+/**
+ * Applies a Dink loot notification to the team — every item routed to the one tracker that wants it (`routeProgress`) —
+ * and records every counted item with its tracker: state and drop rows in one transaction, under the team lock.
+ * The same body from the same team inside `rules.dink.replayWindowSeconds` is a Dink retry and changes nothing.
+ */
+export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot: DinkLoot, raw: Record<string, unknown>, hash: string | null = null): Promise<DropOutcome> {
   const r = await withTeamStates(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
-    let state = get(ctx.team.id);
-    const counted: DropOutcome['counted'] = [];
-    const ignored: string[] = [];
-    for (const item of loot.items) {
-      const step = applyDrop(ctx.board, state, item.name, item.quantity, ctx.rules);
-      if (step.ok) {
-        state = step.state;
-        counted.push({ name: item.name, quantity: item.quantity });
-      } else ignored.push(item.name);
+    const state = get(ctx.team.id);
+    const empty = { counted: [], ignored: [], reasons: {}, roomDone: state.currentRoomDone, state };
+    if (hash && ctx.rules.dink.replayWindowSeconds > 0) {
+      const since = new Date(Date.now() - ctx.rules.dink.replayWindowSeconds * 1000);
+      const seen = await tx
+        .select({ id: schema.drops.id })
+        .from(schema.drops)
+        .where(and(eq(schema.drops.teamId, ctx.team.id), eq(schema.drops.dinkHash, hash), gt(schema.drops.createdAt, since)))
+        .limit(1);
+      if (seen.length) return { ok: true, value: { ...empty, replay: true } };
     }
+    const routed = routeProgress(
+      ctx.board,
+      state,
+      loot.items.map((i) => ({ item: i.name, quantity: i.quantity })),
+      ctx.rules,
+    );
+    const counted = routed.counted.map((c) => ({ name: c.item, quantity: c.quantity, tracker: c.tracker }));
+    const reasons = Object.fromEntries(routed.ignored.map((i) => [i.item, i.reason]));
     if (counted.length) {
-      set(ctx.team.id, state);
+      set(ctx.team.id, routed.state);
       await tx.insert(schema.drops).values(
         counted.map((c) => ({
           eventId: ctx.event.id,
           teamId: ctx.team.id,
           userId,
-          tileId: state.currentRoom,
+          tileId: routed.state.currentRoom,
           itemName: c.name,
           quantity: c.quantity,
           source: 'dink' as const,
           status: 'counted' as const,
+          tracker: c.tracker,
+          dinkHash: hash,
           raw,
           resolvedAt: new Date(),
         })),
       );
     }
-    return { ok: true, value: { counted, ignored, roomDone: state.currentRoomDone, state } };
+    return { ok: true, value: { counted, ignored: routed.ignored.map((i) => i.item), reasons, replay: false, roomDone: routed.state.currentRoomDone, state: routed.state } };
   });
   if (!r.ok) throw new Error(r.reason); // the callback never rejects
   return r.value;

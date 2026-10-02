@@ -158,11 +158,29 @@ describe.skipIf(!handle)('admin API', () => {
     const drop = (await asBoss('GET', '/api/admin/overview')).json().drops[0];
     expect(drop.itemName).toBe('Bones');
     const undone = await asBoss('POST', `/api/admin/drops/${drop.id}/undo`);
-    expect(undone.json()).toEqual({ ok: true, recomputed: true });
+    expect(undone.json()).toEqual({ ok: true, recomputed: true, tracker: 'room' });
     expect((await asBoss('POST', `/api/admin/drops/${drop.id}/undo`)).statusCode).toBe(409);
     const view = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.a })).json().view;
     expect(view.state.currentRoomDone).toBe(false);
     expect(view.state.progress).toEqual({});
+
+    // an encounter drop (sys-10): routed to the fight, undone from the fight — the room never moves
+    const row = (await handle!.db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
+    const fight = { kind: 'mimic' as const, room: firstCell, task: { title: 'Mimic', options: [[{ items: ['Bones'], count: 5 }]] }, progress: {} };
+    await handle!.db.update(schema.teamState).set({ state: { ...row.state, encounter: fight } }).where(eq(schema.teamState.teamId, teamId));
+    const fightLoot = { ...loot, extra: { items: [{ name: 'Bones', quantity: 2 }], killCount: 1 } };
+    expect((await app.inject({ method: 'POST', url: `/api/dink/${alice.dinkToken}`, payload: fightLoot })).json()).toMatchObject({ counted: [{ name: 'Bones', quantity: 2, tracker: 'encounter' }], roomDone: false });
+    const saved = async () => (await handle!.db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!.state;
+    let st = await saved();
+    expect(st.encounter!.progress).toEqual({ bones: 2 });
+    expect(st.progress).toEqual({});
+    const fightDrop = (await asBoss('GET', '/api/admin/overview')).json().drops.find((d: { tracker: string; status: string }) => d.tracker === 'encounter' && d.status === 'counted');
+    expect((await asBoss('POST', `/api/admin/drops/${fightDrop.id}/undo`)).json()).toEqual({ ok: true, recomputed: true, tracker: 'encounter' });
+    st = await saved();
+    expect(st.encounter!.progress).toEqual({});
+    expect(st.progress).toEqual({});
+    expect(st.currentRoomDone).toBe(false);
+    await handle!.db.update(schema.teamState).set({ state: { ...st, encounter: null } }).where(eq(schema.teamState.teamId, teamId));
 
     expect((await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { currentRoom: 'nowhere' })).statusCode).toBe(400);
     const boss = placeholderBoard.labyrinths[0]!.boss;

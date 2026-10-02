@@ -85,7 +85,7 @@ describe.skipIf(!handle)('Dink webhook', () => {
     const mp = multipart(loot);
     const r1 = await app.inject({ method: 'POST', url: url(), payload: mp.body, headers: { 'content-type': mp.contentType } });
     expect(r1.statusCode).toBe(200);
-    expect(r1.json()).toEqual({ counted: [{ name: 'Bones', quantity: 1 }], ignored: ['Coins'], roomDone: false });
+    expect(r1.json()).toEqual({ counted: [{ name: 'Bones', quantity: 1, tracker: 'room' }], ignored: ['Coins'], roomDone: false });
 
     const game = await app.inject({ method: 'GET', url: '/api/game', cookies: cookie });
     expect(game.json().view.state.progress).toEqual({ bones: 1 });
@@ -99,8 +99,30 @@ describe.skipIf(!handle)('Dink webhook', () => {
 
     const rows = await handle!.db.select().from(schema.drops).where(eq(schema.drops.teamId, teamId));
     expect(rows).toHaveLength(2);
-    expect(rows.every((r) => r.source === 'dink' && r.status === 'counted' && r.tileId === firstCell)).toBe(true);
+    expect(rows.every((r) => r.source === 'dink' && r.status === 'counted' && r.tileId === firstCell && r.tracker === 'room' && r.dinkHash?.length === 64)).toBe(true);
     expect(rows[0]!.raw).not.toHaveProperty('file');
+  });
+
+  it('counts the same webhook once: a Dink retry inside the replay window changes nothing', async () => {
+    // back to an open room so there is something to count
+    const second = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookie })).json().view.state.moves.find((m: { to: string; blocked?: string }) => !m.blocked && placeholderBoard.rooms[m.to]?.task)?.to as string | undefined;
+    expect(second).toBeTruthy();
+    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookie, payload: { to: second } })).statusCode).toBe(200);
+    const want = placeholderBoard.rooms[second!]!.task!.options[0]![0]!.items[0]!;
+    const body = { ...loot, extra: { ...loot.extra, items: [{ id: 1, quantity: 1, name: want }], killCount: 7 } };
+    const first = await app.inject({ method: 'POST', url: url(), payload: body });
+    expect(first.json().counted).toEqual([{ name: want, quantity: 1, tracker: 'room' }]);
+    const again = await app.inject({ method: 'POST', url: url(), payload: body });
+    expect(again.json()).toEqual({ ignored: 'duplicate webhook', roomDone: first.json().roomDone });
+    const mp = multipart(body); // the same body as multipart hashes the same
+    expect((await app.inject({ method: 'POST', url: url(), payload: mp.body, headers: { 'content-type': mp.contentType } })).json().ignored).toBe('duplicate webhook');
+    const progress = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookie })).json().view.state.progress;
+    expect(progress).toEqual({ [want.toLowerCase()]: 1 });
+    // the next kill is a different body (Dink counts kills) and counts again
+    const next = { ...body, extra: { ...body.extra, killCount: 8 } };
+    expect((await app.inject({ method: 'POST', url: url(), payload: next })).json().counted).toHaveLength(1);
+    const rows = await handle!.db.select().from(schema.drops).where(eq(schema.drops.teamId, teamId));
+    expect(rows.filter((r) => r.tileId === second)).toHaveLength(2);
   });
 
   it('ignores drops outside the event window', async () => {

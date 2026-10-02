@@ -41,6 +41,10 @@ export interface Room {
   task?: DropTask;
   /** Hidden until opened; first team to open takes everything (race rule). */
   chest?: { contents: ItemType[] };
+  /** Trial Chamber challenge (room-types-12 fills in the reward); progress is routed here while the team is in the room with the trial accepted (sys-10). */
+  trial?: { task: DropTask };
+  /** Optional Combat Achievement bonus of a Monster Room (ca-04); counted in parallel with the task, only while in the room (sys-10). */
+  caBonus?: { caId: string };
 }
 
 export interface Door {

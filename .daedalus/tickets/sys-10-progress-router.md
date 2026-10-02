@@ -1,6 +1,6 @@
 ---
 title: Route each Dink event to the right tracker
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -30,14 +30,16 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `sys-03-state-transactions`, `sys-09-kill-count-tasks` (only the kill part; the drop routing can land first if `sys-09` is refused)
 
 Acceptance criteria:
-- [ ] `progress.test.ts`: order encounter → contract → trial → room, one tracker per unit, CA bonus in parallel
-- [ ] `progress.test.ts`: with a contract active, a drop that fits the room task does not advance it
-- [ ] Dink integration test: sending the same webhook twice counts once
-- [ ] Admin undo test: undoing an encounter drop lowers encounter progress, not room progress
-- [ ] All existing Dink tests still pass
+- [x] `progress.test.ts`: order encounter → contract → trial → room, one tracker per unit, CA bonus in parallel
+- [x] `progress.test.ts`: with a contract active, a drop that fits the room task does not advance it
+- [x] Dink integration test: sending the same webhook twice counts once
+- [x] Admin undo test: undoing an encounter drop lowers encounter progress, not room progress
+- [x] All existing Dink tests still pass
 
 **Test scenarios:**
 - Given a mimic fight wants "1x Bones" and the room task too, when 1 Bones drops, then only the fight advances.
 - Given a Blood Contract for Zulrah kills and the team is in a Bones room, when Bones drop, then nothing counts (logged as ignored: contract active).
 - Given a CA bonus room for corrupted-gauntlet, when the team completes the CA in that room, then the CA counts and the room task is unaffected.
 - Given a drop that fits nothing, then it is ignored and the reason is logged.
+
+**Done 2026-10-02 (drop routing; the kill path joins with `sys-09`).** `shared/src/game/progress.ts`: `routeUnit` / `routeProgress` (encounter → contract → trial → room, one tracker per unit, `effectiveTask` via `applyDrop`), `routeAchievement` (CA bonus in parallel, in-room, never bypassed, once), `trackerComplete`, `reverseUnit`; `Room.trial?: { task }` and `Room.caBonus?: { caId }` added as the minimal shapes `room-types-12` / `ca-04` fill in. `drops.tracker` (enum `drop_tracker`, default `room`) + `drops.dink_hash` (migration `0005_progress_router`). **Idempotency decision:** Dink has no event id, so the key is a sha256 of the webhook body with sorted keys; a second body with the same hash from the same team inside `rules.dink.replayWindowSeconds` (dev 120) is a retry and returns `{ ignored: 'duplicate webhook' }` — a time window rather than a unique index because two genuine identical drops minutes apart (same `killCount`-less payload) must both count. `recordLoot` routes inside the team lock and stores the tracker; the response's `counted[]` carries it; ignored reasons go to the server log. `undoDrop` reverses by tracker: room → recompute from the room's counted room drops against the effective task (was the base task); encounter / contract / trial → subtract the unit; ca-bonus → drop the mark. Live: Fishing bait ×3 at `sewers-1-2` counted, replay ignored, undo back to `{}`. Encounter / contract / trial completion follow-ups (what happens when a fight is won) belong to their tickets; `trackerComplete` tells them. Order note: `room-types-12` had written "contract → encounter"; the brief's §5 and this ticket put the encounter first — fixed there.

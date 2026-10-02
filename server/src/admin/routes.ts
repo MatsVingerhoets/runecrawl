@@ -119,9 +119,9 @@ export async function adminRoutes(app: FastifyInstance, opts: { db: Db }): Promi
   app.post<{ Params: { id: string } }>('/api/admin/drops/:id/undo', guard, async (req, reply) => {
     try {
       const result = await admin.undoDrop(db, req.params.id);
-      await admin.logAdmin(db, req.auth!.userId, 'drop.undo', { dropId: req.params.id, recomputed: result.recomputed });
+      await admin.logAdmin(db, req.auth!.userId, 'drop.undo', { dropId: req.params.id, recomputed: result.recomputed, tracker: result.tracker });
       await nudge();
-      return { ok: true, recomputed: result.recomputed };
+      return { ok: true, recomputed: result.recomputed, tracker: result.tracker };
     } catch (err) {
       return fail(reply, err);
     }

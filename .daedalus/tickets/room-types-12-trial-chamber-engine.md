@@ -19,7 +19,7 @@ updated: 2026-10-01
 
 **Technical notes:**
 - Generator step in `server/src/game/boards/grid.ts` after kind assignment (`room-types-02`); trial tasks are `DropTask` or the kill task type from `sys-09-kill-count-tasks`.
-- Progress routing in `sys-10-progress-router`: contract → encounter → trial (if `trial.room === currentRoom`) → room task.
+- Progress routing in `sys-10-progress-router` (built 2026-10-02): encounter → contract → trial (if `trial.room === currentRoom` and `room.trial.task` exists) → room task; `Room.trial?: { task }` already exists as a stub, add `reward`.
 - Accept/leave via `server/src/game/rooms/trial.ts` behind `POST /api/game/room-action`.
 - `rules.trial`: `pool`, `reward`, `keepProgress`, `perLabyrinth` (from `rooms.distribution.trial`).
 

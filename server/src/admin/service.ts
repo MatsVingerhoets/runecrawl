@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, ne } from 'drizzle-orm';
-import { DEFAULT_RULES, normalizeState, resolveEventRules, RulesError, taskComplete, validateRules, type EventRules, type RulesOverride, type TeamState } from '@runecrawl/shared';
+import { DEFAULT_RULES, effectiveTask, normalizeState, resolveEventRules, reverseUnit, RulesError, taskComplete, validateRules, type EventRules, type RulesOverride, type TeamState, type Tracker } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from '../game/boards/index.js';
 import { placeholderBoard } from '../game/boards/placeholder.js';
@@ -183,13 +183,19 @@ export async function removeMember(db: Db, teamId: string, userId: string) {
 }
 
 /** Marks a drop undone and recomputes the team's progress if it concerns the room they are in. One transaction. */
+/**
+ * Reverses one counted drop — exactly the tracker it advanced (sys-10). A room drop recomputes the room from the drops
+ * still counted there (against the task as the team faces it); encounter / contract / trial drops take their units back off
+ * that tracker's progress; a CA bonus drops the room's bonus mark.
+ */
 export async function undoDrop(db: Db, dropId: string) {
   const drop = await db.query.drops.findFirst({ where: eq(schema.drops.id, dropId) });
   if (!drop) throw new AdminError('unknown drop', 404);
   if (drop.status !== 'counted') throw new AdminError(`drop is ${drop.status}`, 409);
   const event = (await db.query.events.findFirst({ where: eq(schema.events.id, drop.eventId) }))!;
   const board = getBoard(event.boardId);
-  const r = await withTeamStates(db, board, [drop.teamId], async ({ tx, get, set }) => {
+  const rules = resolveEventRules(event.rules);
+  const r = await withTeamStates<{ recomputed: boolean; tracker: Tracker; state: TeamState }>(db, board, [drop.teamId], async ({ tx, get, set }) => {
     // re-checked under the team lock: two admins undoing the same drop at once must not both win
     const marked = await tx
       .update(schema.drops)
@@ -198,19 +204,25 @@ export async function undoDrop(db: Db, dropId: string) {
       .returning({ id: schema.drops.id });
     if (marked.length === 0) return { ok: false, reason: 'drop is undone' };
     const state = get(drop.teamId);
-    if (state.currentRoom !== drop.tileId) return { ok: true, value: { recomputed: false, state } };
+    if (drop.tracker !== 'room') {
+      const next = reverseUnit(state, drop.tracker, drop.itemName, drop.quantity, drop.tileId);
+      if (next === state) return { ok: true, value: { recomputed: false, tracker: drop.tracker, state } };
+      set(drop.teamId, next);
+      return { ok: true, value: { recomputed: true, tracker: drop.tracker, state: next } };
+    }
+    if (state.currentRoom !== drop.tileId) return { ok: true, value: { recomputed: false, tracker: drop.tracker, state } };
 
     const counted = await tx
       .select()
       .from(schema.drops)
-      .where(and(eq(schema.drops.teamId, drop.teamId), eq(schema.drops.tileId, drop.tileId), eq(schema.drops.status, 'counted')));
+      .where(and(eq(schema.drops.teamId, drop.teamId), eq(schema.drops.tileId, drop.tileId), eq(schema.drops.status, 'counted'), eq(schema.drops.tracker, 'room')));
     const progress: Record<string, number> = {};
     for (const d of counted) {
       const k = d.itemName.trim().toLowerCase();
       progress[k] = (progress[k] ?? 0) + d.quantity;
     }
     const room = board.rooms[drop.tileId]!;
-    const done = room.task ? taskComplete(room.task, progress) : true;
+    const done = room.task ? taskComplete(effectiveTask(room.task, state, room.id, rules), progress) : true;
     const next: TeamState = {
       ...state,
       progress,
@@ -219,7 +231,7 @@ export async function undoDrop(db: Db, dropId: string) {
       finished: done ? state.finished : false,
     };
     set(drop.teamId, next);
-    return { ok: true, value: { recomputed: true, state: next } };
+    return { ok: true, value: { recomputed: true, tracker: drop.tracker, state: next } };
   });
   if (!r.ok) throw new AdminError(r.reason, 409);
   return r.value;

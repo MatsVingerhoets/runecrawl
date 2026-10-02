@@ -1,0 +1,127 @@
+import { applyDrop, norm, taskComplete, taskWants } from './engine.js';
+import { DEFAULT_RULES, type EventRules } from './rules.js';
+import type { Board, TeamState } from './types.js';
+
+/**
+ * Progress router (sys-10): one Dink unit advances exactly one tracker. Order, from `docs/DUNGEON-SYSTEMS.md` §5:
+ *   1. `encounter` — a mimic fight / bait trap in the current room; the room's own task waits.
+ *   2. `contract`  — an active Blood Contract; NO dungeon task (room, boss, trial) progresses while it is set.
+ *   3. `trial`     — the accepted Trial Chamber challenge, while the team stands in that chamber.
+ *   4. `room`      — the current room's task as this team faces it (`effectiveTask`, sys-08).
+ * `ca-bonus` is the one parallel tracker: a Combat Achievement never touches the room task (`routeAchievement`).
+ * Trackers whose feature is not built yet are no-ops behind their state field being null, so this lands first.
+ */
+export type Tracker = 'room' | 'encounter' | 'contract' | 'trial' | 'ca-bonus';
+export const TRACKERS: readonly Tracker[] = ['room', 'encounter', 'contract', 'trial', 'ca-bonus'];
+
+export interface ProgressUnit {
+  item: string;
+  quantity: number;
+}
+
+export type RoutedUnit = ProgressUnit & ({ tracker: Tracker } | { tracker: null; reason: string });
+
+export interface RouteResult {
+  state: TeamState;
+  units: RoutedUnit[];
+  /** Units that advanced a tracker, in order. */
+  counted: (ProgressUnit & { tracker: Tracker })[];
+  /** Units nothing wanted, with the reason (for the log). */
+  ignored: (ProgressUnit & { reason: string })[];
+}
+
+type Rules = Pick<EventRules, 'taskModifiers'>;
+
+const add = (progress: Record<string, number>, item: string, quantity: number): Record<string, number> => ({ ...progress, [norm(item)]: (progress[norm(item)] ?? 0) + quantity });
+
+/** Routes ONE unit (one loot item line); pure. */
+export function routeUnit(board: Board, state: TeamState, item: string, quantity: number, rules: Rules = DEFAULT_RULES): { state: TeamState; tracker: Tracker } | { state: TeamState; tracker: null; reason: string } {
+  if (quantity < 1) return { state, tracker: null, reason: 'nothing dropped' };
+  const encounter = state.encounter && state.encounter.room === state.currentRoom ? state.encounter : null;
+  if (encounter) {
+    if (!taskWants(encounter.task, item)) return { state, tracker: null, reason: `${item} is not needed for the ${encounter.kind} fight` };
+    return { state: { ...state, encounter: { ...encounter, progress: add(encounter.progress, item, quantity) } }, tracker: 'encounter' };
+  }
+  if (state.contract) {
+    if (!taskWants(state.contract.task, item)) return { state, tracker: null, reason: 'a Blood Contract is active' };
+    return { state: { ...state, contract: { ...state.contract, progress: add(state.contract.progress, item, quantity) } }, tracker: 'contract' };
+  }
+  const trialRoom = state.trial && state.trial.room === state.currentRoom ? board.rooms[state.trial.room] : null;
+  if (state.trial && trialRoom?.trial && taskWants(trialRoom.trial.task, item)) {
+    return { state: { ...state, trial: { ...state.trial, progress: add(state.trial.progress, item, quantity) } }, tracker: 'trial' };
+  }
+  const room = applyDrop(board, state, item, quantity, rules);
+  if (room.ok) return { state: room.state, tracker: 'room' };
+  return { state, tracker: null, reason: room.reason };
+}
+
+/** Routes every unit of one Dink event, in order, each to the first tracker that wants it. */
+export function routeProgress(board: Board, state: TeamState, units: readonly ProgressUnit[], rules: Rules = DEFAULT_RULES): RouteResult {
+  const out: RouteResult = { state, units: [], counted: [], ignored: [] };
+  for (const u of units) {
+    const r = routeUnit(board, out.state, u.item, u.quantity, rules);
+    out.state = r.state;
+    if (r.tracker) {
+      out.units.push({ ...u, tracker: r.tracker });
+      out.counted.push({ ...u, tracker: r.tracker });
+    } else {
+      out.units.push({ ...u, tracker: null, reason: r.reason });
+      out.ignored.push({ ...u, reason: r.reason });
+    }
+  }
+  return out;
+}
+
+/** Is the encounter / contract / trial the unit went to now complete? (Their follow-ups belong to their own tickets.) */
+export function trackerComplete(board: Board, state: TeamState, tracker: Tracker): boolean {
+  switch (tracker) {
+    case 'encounter':
+      return !!state.encounter && taskComplete(state.encounter.task, state.encounter.progress);
+    case 'contract':
+      return !!state.contract && taskComplete(state.contract.task, state.contract.progress);
+    case 'trial': {
+      const room = state.trial ? board.rooms[state.trial.room] : undefined;
+      return !!state.trial && !!room?.trial && taskComplete(room.trial.task, state.trial.progress);
+    }
+    case 'room':
+      return state.currentRoomDone;
+    case 'ca-bonus':
+      return state.ca.roomBonus.includes(state.currentRoom);
+  }
+}
+
+/**
+ * A Combat Achievement completion (Dink `COMBAT_ACHIEVEMENT`, ca-03): the current room's CA bonus counts in parallel with
+ * the task, only while the team stands in that room and has not bypassed or already earned it. Hall choices, Challenge
+ * Doors and prestige join here with their tickets. Never touches `progress`, `currentRoomDone` or `completed`.
+ */
+export function routeAchievement(board: Board, state: TeamState, caId: string): { state: TeamState; tracker: 'ca-bonus' } | { state: TeamState; tracker: null; reason: string } {
+  const room = board.rooms[state.currentRoom];
+  if (!room?.caBonus) return { state, tracker: null, reason: 'this room has no CA bonus' };
+  if (room.caBonus.caId !== caId) return { state, tracker: null, reason: `${caId} is not this room's CA bonus` };
+  if (state.bypassed.includes(room.id)) return { state, tracker: null, reason: 'the room was bypassed' };
+  if (state.ca.roomBonus.includes(room.id)) return { state, tracker: null, reason: 'CA bonus already earned here' };
+  return { state: { ...state, ca: { ...state.ca, roomBonus: [...state.ca.roomBonus, room.id] } }, tracker: 'ca-bonus' };
+}
+
+/** Takes `quantity` of `item` back off the tracker a drop advanced (admin undo); the room tracker is recomputed by the caller. */
+export function reverseUnit(state: TeamState, tracker: Exclude<Tracker, 'room'>, item: string, quantity: number, room: string): TeamState {
+  const sub = (progress: Record<string, number>): Record<string, number> => {
+    const key = norm(item);
+    const left = (progress[key] ?? 0) - quantity;
+    const next = { ...progress };
+    if (left > 0) next[key] = left;
+    else delete next[key];
+    return next;
+  };
+  switch (tracker) {
+    case 'encounter':
+      return state.encounter && state.encounter.room === room ? { ...state, encounter: { ...state.encounter, progress: sub(state.encounter.progress) } } : state;
+    case 'contract':
+      return state.contract ? { ...state, contract: { ...state.contract, progress: sub(state.contract.progress) } } : state;
+    case 'trial':
+      return state.trial && state.trial.room === room ? { ...state, trial: { ...state.trial, progress: sub(state.trial.progress) } } : state;
+    case 'ca-bonus':
+      return { ...state, ca: { ...state.ca, roomBonus: state.ca.roomBonus.filter((r) => r !== room) } };
+  }
+}

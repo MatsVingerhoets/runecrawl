@@ -49,6 +49,8 @@ export interface EventRules {
   taskModifiers: { pointsStep: number; maxStack: number };
   /** How many feed entries a team's view carries (sys-11). */
   feed: { size: number };
+  /** Dink: an identical webhook body from the same team within this many seconds is a retry and counts nothing (sys-10). */
+  dink: { replayWindowSeconds: number };
   contract: { offerSize: number; targetMinutes: Range; locksBoss: boolean; locksOptional: boolean };
   rewards: {
     pools: Record<RewardPool, PoolRules>;
@@ -110,6 +112,7 @@ export const DEFAULT_RULES: EventRules = {
   curse: { delta: 1, maxActive: 1 },
   taskModifiers: { pointsStep: 10, maxStack: 2 },
   feed: { size: 20 },
+  dink: { replayWindowSeconds: 120 },
   contract: { offerSize: 3, targetMinutes: [30, 60], locksBoss: true, locksOptional: true }, // team of 3–4, ≈ "Kill 50 Zulrah" (Q3)
   rewards: {
     pools: {
@@ -210,6 +213,7 @@ const CHECKS: [string, Check][] = [
   ['taskModifiers.pointsStep', { int: true, min: 1 }],
   ['taskModifiers.maxStack', { int: true, min: 1 }],
   ['feed.size', { int: true, min: 1, max: 200 }],
+  ['dink.replayWindowSeconds', { int: true, min: 0, max: 3600 }],
   ['contract.offerSize', { int: true, min: 1, max: 5 }],
   ['contract.targetMinutes', { range: true }],
   ['rewards.pools.*.rarityWeights.*', { num: true, min: 0 }],
