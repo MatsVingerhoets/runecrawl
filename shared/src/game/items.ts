@@ -60,6 +60,8 @@ export const ITEM_REASONS = {
   noDoor: 'None of the doors here take this key.',
   notYet: 'This item cannot be used yet.',
   noTarget: 'Nothing on the board to use it on right now.',
+  noRival: 'No rival team to use it on.',
+  noOwnItem: 'Nothing in your inventory to use it on.',
 } as const;
 
 /** The final list in the order of the §3 table (keys are a family, see `KEY_METALS`). */

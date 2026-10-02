@@ -67,6 +67,8 @@ export interface TeamView {
     currentRoomDone: boolean;
     progress: Record<string, number>;
     inventory: Record<string, number>;
+    /** Units sealed in a Sealed Pouch, per item (sys-13: the own-item picker offers unpouched units only). */
+    pouched?: Record<string, number>;
     finished: boolean;
     moves: MoveOption[];
     /** The team state's write counter; sent back with every action so a stale click is refused (sys-16). */
@@ -151,6 +153,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       currentRoomDone: state.currentRoomDone,
       progress: state.progress,
       inventory: state.inventory,
+      pouched: state.pouched,
       finished: state.finished,
       moves: availableMoves(board, state),
       rev: state.rev,

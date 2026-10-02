@@ -1,4 +1,4 @@
-import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
+import { itemDef, itemName, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { useState } from 'react';
 import { type TargetKind, hotbarItems } from './hotbarUse';
 import { itemIcon } from './itemIcon';
@@ -34,9 +34,11 @@ interface HotbarProps {
   /** The item the board is picking a target for; tapping its slot again cancels (sys-12). */
   targeting?: string | null;
   onCancelTarget?: () => void;
+  /** The other teams of the event, for items used on a rival (sys-13). */
+  rivals?: readonly TeamToken[];
 }
 
-export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, onCancelTarget }: HotbarProps) {
+export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, onCancelTarget, rivals }: HotbarProps) {
   const held = hotbarItems(view.state.inventory).slice(0, HOTBAR_SLOTS);
   // the item whose modal is open; it goes away at once when the item is gone (used, stolen, a teammate spent it)
   const [open, setOpen] = useState<{ item: string; slot: HTMLElement } | null>(null);
@@ -44,7 +46,7 @@ export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, o
 
   return (
     <div className="hotbar" role="toolbar" aria-label="Inventory">
-      {open && <ItemModal item={open.item} view={view} returnFocus={open.slot} onClose={() => setOpen(null)} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} />}
+      {open && <ItemModal item={open.item} view={view} returnFocus={open.slot} onClose={() => setOpen(null)} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} rivals={rivals} />}
       {Array.from({ length: HOTBAR_SLOTS }, (_, i) => {
         const entry = held[i];
         if (!entry) return <div key={i} className="hotbar-slot" />;

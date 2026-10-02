@@ -1,6 +1,6 @@
 import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { directionChoices, hotbarAction, hotbarItems, NO_TARGET_NOTE, parsePosKey, posKey, validTargets } from './hotbarUse';
+import { directionChoices, hotbarAction, hotbarItems, itemChoices, NO_OWN_ITEM_NOTE, NO_RIVAL_NOTE, NO_TARGET_NOTE, parsePosKey, posKey, validTargets } from './hotbarUse';
 
 // C(1,1) current; N(1,0) behind a bronze-key door, E(2,1) behind a bronze-key door already opened, W(0,1) behind an
 // iron-key door, S(1,2) open passage
@@ -31,7 +31,9 @@ describe('hotbarAction', () => {
     expect(hotbarAction(view(doors.slice(1)), 'key:bronze').kind).toBe('info'); // the only bronze door left is already open
     expect(hotbarAction(view(doors), 'shield')).toEqual({ kind: 'info', note: 'It works on its own while I carry it.' });
     expect(hotbarAction(view(doors), 'footprints')).toEqual({ kind: 'select-target', item: 'footprints', targetKind: 'room', valid: ['C', 'E', 'N', 'S', 'W'] }); // the board picks the room (sys-12)
-    expect(hotbarAction(view(doors), 'blood-contract')).toEqual({ kind: 'info', note: "I don't know how to use this yet." }); // team picker (sys-13)
+    expect(hotbarAction(view(doors), 'blood-contract')).toEqual({ kind: 'info', note: "I don't know how to use this yet." }); // team + task cards (contract-04)
+    expect(hotbarAction(view(doors), 'thiefs-hand')).toEqual({ kind: 'info', note: NO_RIVAL_NOTE }); // alone in the event
+    expect(hotbarAction(view(doors), 'sealed-pouch')).toEqual({ kind: 'info', note: NO_OWN_ITEM_NOTE });
     expect(hotbarAction(view(doors), 'mimic-detector')).toEqual({ kind: 'info', note: NO_TARGET_NOTE }); // no chest known
     expect(hotbarAction(view(doors), 'foo')).toEqual({ kind: 'info', note: "I don't know how to use this yet." });
     expect(hotbarAction(view(doors), 'smoke-bomb')).toEqual({ kind: 'use-item', item: 'smoke-bomb' });
@@ -105,5 +107,22 @@ describe('directionChoices (sys-13, Oracle Eye)', () => {
     expect(hotbarAction(grid, 'oracle-eye')).toMatchObject({ kind: 'pick-direction', item: 'oracle-eye' });
     const nowhere = { ...grid, board: { ...grid.board, labyrinths: [{ id: 'l', name: 'l', grid: { cols: 3, rows: 3, mask: ['...', '.#.', '...'] } }] } };
     expect(hotbarAction(nowhere, 'oracle-eye')).toEqual({ kind: 'info', note: NO_TARGET_NOTE });
+  });
+});
+
+describe('team and own-item pickers (sys-13)', () => {
+  const token = (teamId: string, name: string) => ({ teamId, name, color: '#abc', room: 'secret', finished: false, roomsVisited: 9 });
+  it('team-targeted items offer every rival by name and colour (sorted), never a room', () => {
+    const a = hotbarAction(view(doors), 'thiefs-hand', [token('t2', 'Zebras'), token('t1', 'Ants')]);
+    expect(a).toEqual({ kind: 'pick-team', item: 'thiefs-hand', teams: [{ teamId: 't1', name: 'Ants', color: '#abc' }, { teamId: 't2', name: 'Zebras', color: '#abc' }] });
+    expect(JSON.stringify(a)).not.toContain('secret');
+    for (const item of ['curse-of-burden', 'swap-stone']) expect(hotbarAction(view(doors), item, [token('t1', 'Ants')]).kind).toBe('pick-team');
+  });
+
+  it('the Sealed Pouch offers unpouched units of other items only', () => {
+    const v = { ...view(doors), state: { ...view(doors).state, inventory: { 'sealed-pouch': 1, shield: 2, 'key:bronze': 1, cloak: 1 }, pouched: { shield: 1, cloak: 1 } } };
+    expect(itemChoices(v, 'sealed-pouch')).toEqual([{ item: 'key:bronze', name: 'Bronze Key', count: 1 }, { item: 'shield', name: 'Shield', count: 1 }]);
+    expect(hotbarAction(v, 'sealed-pouch')).toMatchObject({ kind: 'pick-item', item: 'sealed-pouch' });
+    expect(itemChoices(v, 'shield')).toEqual([]);
   });
 });

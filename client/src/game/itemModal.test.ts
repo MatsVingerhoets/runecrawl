@@ -34,6 +34,9 @@ describe('modalState (item-modal-03: Use item enabled or disabled + reason)', ()
     expect(modalState(view(doors), 'lockpick-set')).toEqual({ kind: 'select-target', item: 'lockpick-set', targetKind: 'adjacent-gate', valid: ['N', 'W'] });
     expect(modalState(view(doors), 'mimic-detector')).toEqual({ kind: 'disabled', reason: REASON.noTarget });
     expect(modalState(view(doors), 'oracle-eye')).toMatchObject({ kind: 'pick-direction', item: 'oracle-eye' }); // the direction step (sys-13)
+    expect(modalState(view(doors), 'thiefs-hand')).toEqual({ kind: 'disabled', reason: REASON.noRival });
+    expect(modalState(view(doors), 'thiefs-hand', [{ teamId: 't', name: 'Green', color: '#0f0', room: '', finished: false, roomsVisited: 1 }])).toEqual({ kind: 'pick-team', item: 'thiefs-hand', teams: [{ teamId: 't', name: 'Green', color: '#0f0' }] });
+    expect(modalState(view(doors), 'sealed-pouch')).toEqual({ kind: 'disabled', reason: REASON.noOwnItem });
   });
 
   it('disables items whose pickers or effects are not built yet, and unknown ids', () => {

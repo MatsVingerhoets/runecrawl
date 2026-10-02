@@ -1,4 +1,4 @@
-import { compareItems, inShape, itemDef, itemName, type Direction, type TeamView } from '@runecrawl/shared';
+import { compareItems, inShape, itemDef, itemName, type Direction, type TeamToken, type TeamView } from '@runecrawl/shared';
 
 /**
  * What tapping an item in the hotbar can lead to (ticket inventory-hotbar). Pure, so the rules are tested without a
@@ -16,10 +16,30 @@ export type HotbarAction =
   | { kind: 'select-target'; item: string; targetKind: TargetKind; valid: string[] }
   /** An item aimed in a direction (Oracle Eye): the modal's direction step (sys-13). */
   | { kind: 'pick-direction'; item: string; directions: DirectionChoice[] }
+  /** An item used on a rival team: the modal's team step (sys-13) — names and colours only, never positions. */
+  | { kind: 'pick-team'; item: string; teams: TeamChoice[] }
+  /** An item used on one of your own items (Sealed Pouch): the modal's item step (sys-13). */
+  | { kind: 'pick-item'; item: string; items: ItemChoice[] }
   /** Cannot be used from the hotbar (now): why. */
   | { kind: 'info'; note: string };
 
 export interface DirectionChoice { dir: Direction; label: string; enabled: boolean }
+export interface TeamChoice { teamId: string; name: string; color: string }
+export interface ItemChoice { item: string; name: string; count: number }
+export const NO_RIVAL_NOTE = 'There is no rival team to use it on.';
+export const NO_OWN_ITEM_NOTE = 'There is nothing in my inventory to use it on.';
+
+/** The rival teams an item can be used on: every other team of the event, by name and colour (sys-13; positions never matter here). */
+export const teamChoices = (rivals: readonly TeamToken[]): TeamChoice[] => rivals.map((t) => ({ teamId: t.teamId, name: t.name, color: t.color })).sort((a, b) => a.name.localeCompare(b.name));
+
+/** The own items an item can be used on. Sealed Pouch: unpouched units of anything but another pouch. */
+export function itemChoices(view: TeamView, item: string): ItemChoice[] {
+  if (item !== 'sealed-pouch') return [];
+  return hotbarItems(view.state.inventory)
+    .filter(([id]) => id !== 'sealed-pouch')
+    .map(([id, n]) => ({ item: id, name: itemName(id), count: n - (view.state.pouched?.[id] ?? 0) }))
+    .filter((c) => c.count > 0);
+}
 const DIRECTIONS: { dir: Direction; label: string; dx: number; dy: number }[] = [
   { dir: 'N', label: 'North', dx: 0, dy: -1 }, { dir: 'E', label: 'East', dx: 1, dy: 0 }, { dir: 'S', label: 'South', dx: 0, dy: 1 }, { dir: 'W', label: 'West', dx: -1, dy: 0 },
 ];
@@ -105,7 +125,8 @@ function direction(view: TeamView, from: string, to: string): string {
   return b.x > a.x ? 'east' : 'west';
 }
 
-export function hotbarAction(view: TeamView, item: string): HotbarAction {
+/** `rivals`: the other teams of the event (own token left out), for the team step. */
+export function hotbarAction(view: TeamView, item: string, rivals: readonly TeamToken[] = []): HotbarAction {
   if (!item.startsWith('key:')) {
     const def = itemDef(item);
     if (def?.activation === 'held') return { kind: 'info', note: 'It works on its own while I carry it.' };
@@ -115,6 +136,14 @@ export function hotbarAction(view: TeamView, item: string): HotbarAction {
     if (def.target === 'direction') {
       const directions = directionChoices(view);
       return directions.some((d) => d.enabled) ? { kind: 'pick-direction', item, directions } : { kind: 'info', note: NO_TARGET_NOTE };
+    }
+    if (def.target === 'team') {
+      const teams = teamChoices(rivals);
+      return teams.length ? { kind: 'pick-team', item, teams } : { kind: 'info', note: NO_RIVAL_NOTE };
+    }
+    if (def.target === 'own-item') {
+      const items = itemChoices(view, item);
+      return items.length ? { kind: 'pick-item', item, items } : { kind: 'info', note: NO_OWN_ITEM_NOTE };
     }
     // items picked by team or direction wait for their pickers (sys-13 / sys-14)
     if (def.target !== 'none' && def.target !== 'current-room') return { kind: 'info', note: "I don't know how to use this yet." };
