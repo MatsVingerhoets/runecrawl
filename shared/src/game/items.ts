@@ -3,7 +3,7 @@
  * and the rulebook text all read from here; effects are handlers keyed by id on the server (sys-04), not in this file.
  */
 import { RARITIES, type Rarity, type RewardPool } from './rules.js';
-import type { ItemType } from './types.js';
+import type { ItemType, TeamState } from './types.js';
 
 /** What the player picks when using the item (read by the use-item pipeline and the pickers). */
 export type ItemTarget =
@@ -166,3 +166,36 @@ export function migrateInventory(inventory: Record<ItemType, number>): Record<It
   }
   return out;
 }
+
+/**
+ * The units a Thief's Hand may take (item-07, spec §3 row 8 + §5 `pouched`): one entry per unit, so a uniform pick over
+ * the list is count-weighted. Sealed units and items the registry marks unstealable (every legendary) are left out;
+ * armed items are not in the inventory at all. Sorted by id, so the same seed always takes the same unit.
+ */
+export function stealableUnits(state: Pick<TeamState, 'inventory' | 'pouched'>): ItemType[] {
+  const units: ItemType[] = [];
+  for (const id of Object.keys(state.inventory).sort()) {
+    if (itemDef(id)?.stealable !== true) continue;
+    const loose = (state.inventory[id] ?? 0) - (state.pouched[id] ?? 0);
+    for (let i = 0; i < loose; i++) units.push(id);
+  }
+  return units;
+}
+
+/**
+ * One unit leaves the inventory (spec §5 `pouched`): unpouched units go first, so a sealed unit is only taken out of
+ * the pouch when it is the last one left. Every consumer (item use, protections, theft) goes through here, which keeps
+ * `pouched[item] ≤ inventory[item]`.
+ */
+export function consumeUnit<S extends Pick<TeamState, 'inventory' | 'pouched'>>(state: S, item: ItemType): S {
+  const left = (state.inventory[item] ?? 0) - 1;
+  const pouched = state.pouched[item] ?? 0;
+  return {
+    ...state,
+    inventory: { ...state.inventory, [item]: left },
+    pouched: pouched > left ? { ...state.pouched, [item]: Math.max(0, left) } : state.pouched,
+  };
+}
+
+/** One unit arrives (a stolen item, a reward); never sealed. */
+export const addUnit = <S extends Pick<TeamState, 'inventory'>>(state: S, item: ItemType): S => ({ ...state, inventory: { ...state.inventory, [item]: (state.inventory[item] ?? 0) + 1 } });

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
-import { hostileKind, itemDef, lockedDoorTo, resolveHostile, seededRng, type ItemDef, type ItemTarget, type TeamState, type TeamView } from '@runecrawl/shared';
+import { consumeUnit, hostileKind, itemDef, lockedDoorTo, resolveHostile, seededRng, type ItemDef, type ItemTarget, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { handlerFor, ITEM_HANDLERS, type ItemHandlers, type ItemOutcome, type ItemTargetInput, type ItemUse } from './items/index.js';
 import { loadState, seenRev, viewForTeam, withTeamStates, type GameContext, type TeamStatesTx } from './service.js';
@@ -44,19 +44,8 @@ export function parseTarget(kind: ItemTarget, raw: unknown): { ok: true; target:
   }
 }
 
-/**
- * One unit leaves the inventory (spec §5 `pouched`): unpouched units go first, so a sealed unit is only taken out of
- * the pouch when it is the last one left.
- */
-export function consume(state: TeamState, item: string): TeamState {
-  const left = (state.inventory[item] ?? 0) - 1;
-  const pouched = state.pouched[item] ?? 0;
-  return {
-    ...state,
-    inventory: { ...state.inventory, [item]: left },
-    pouched: pouched > left ? { ...state.pouched, [item]: Math.max(0, left) } : state.pouched,
-  };
-}
+/** Spending one unit (unpouched first) lives in the shared registry so the theft handler uses the same rule. */
+export const consume = consumeUnit;
 
 /**
  * Uses one item for the caller's team (sys-04, `docs/DUNGEON-SYSTEMS.md` §3): registry lookup → target shape →

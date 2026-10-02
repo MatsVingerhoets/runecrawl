@@ -3,7 +3,7 @@ import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/sh
 import { AdminPage } from './admin/AdminPage';
 import { Hotbar } from './game/Hotbar';
 import { ItemModal } from './game/ItemModal';
-import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
+import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
@@ -56,10 +56,17 @@ export function App() {
   }, [game, freeMove]);
   const onUseKey = useCallback((to: string) => void act('use-key', { to }), [act]);
   // item refusals are said by the hero, not printed under the board
-  const onUseItem = useCallback(
-    (item: string, target?: Record<string, string>) => void act('use-item', { item, ...(target ? { target } : {}) }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) })),
+  // the hero reports a refusal, or an outcome the board cannot show (a stolen item, a Shield that blocked it)
+  const runUseItem = useCallback(
+    (item: string, target?: Record<string, unknown>) =>
+      act('use-item', { item, ...(target ? { target } : {}) }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) })).then((r) => {
+        const v = r?.view as TeamView | undefined;
+        const line = r && v ? resultLine(String(r.outcome), (r.detail ?? {}) as Record<string, unknown>) : null;
+        if (line && v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: line });
+      }),
     [act],
   );
+  const onUseItem = useCallback((item: string, target?: Record<string, string>) => void runUseItem(item, target), [runUseItem]);
   const onTeleport = useCallback(() => void act('teleport'), [act]);
   // select mode (sys-12): the item being aimed; the valid rooms are recomputed from every view (a WS refresh keeps the mode)
   const [targeting, setTargeting] = useState<string | null>(null);
@@ -87,8 +94,8 @@ export function App() {
     const target = cell ? { cell } : targetKind === 'adjacent-gate' ? { to: pendingTarget } : { room: pendingTarget };
     setPendingTarget(null);
     cancelTarget();
-    void act('use-item', { item, target }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) }));
-  }, [targetMode, pendingTarget, act, cancelTarget]);
+    void runUseItem(item, target);
+  }, [targetMode, pendingTarget, runUseItem, cancelTarget]);
   if (pendingTarget && !targetMode) setPendingTarget(null); // the mode ended (used up, view changed) while the confirm was open
   useEffect(() => {
     if (!targeting) return;

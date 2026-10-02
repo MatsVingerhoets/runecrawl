@@ -1,6 +1,6 @@
 import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { directionChoices, hotbarAction, hotbarItems, itemChoices, NO_OWN_ITEM_NOTE, NO_RIVAL_NOTE, NO_TARGET_NOTE, parsePosKey, posKey, validTargets } from './hotbarUse';
+import { directionChoices, resultLine, hotbarAction, hotbarItems, itemChoices, NO_OWN_ITEM_NOTE, NO_RIVAL_NOTE, NO_TARGET_NOTE, parsePosKey, posKey, validTargets } from './hotbarUse';
 
 // C(1,1) current; N(1,0) behind a bronze-key door, E(2,1) behind a bronze-key door already opened, W(0,1) behind an
 // iron-key door, S(1,2) open passage
@@ -124,5 +124,19 @@ describe('team and own-item pickers (sys-13)', () => {
     expect(itemChoices(v, 'sealed-pouch')).toEqual([{ item: 'key:bronze', name: 'Bronze Key', count: 1 }, { item: 'shield', name: 'Shield', count: 1 }]);
     expect(hotbarAction(v, 'sealed-pouch')).toMatchObject({ kind: 'pick-item', item: 'sealed-pouch' });
     expect(itemChoices(v, 'shield')).toEqual([]);
+  });
+});
+
+describe('resultLine (item-07)', () => {
+  it('names the stolen item, the protection that stopped it, or the reflection; says nothing for effects the board shows', () => {
+    expect(resultLine('applied', { stole: 'shield' })).toBe('Got it! Their Shield is ours now.');
+    expect(resultLine('applied', { room: 'x' })).toBeNull();
+    expect(resultLine('no-effect', {})).toBe('They had nothing I could take.');
+    expect(resultLine('blocked:shield', {})).toBe('Their Shield blocked it.');
+    expect(resultLine('blocked:portal-anchor', {})).toBe('Their Portal Anchor held them in place.');
+    expect(resultLine('reflected', { reflected: 'applied', effect: 'applied', stole: 'cloak' })).toBe('A Mirror Charm sent it back at us! They took our Cloak of Invisibility.');
+    expect(resultLine('reflected', { reflected: 'applied', effect: 'no-effect' })).toBe('A Mirror Charm sent it back at us, but we had nothing they could take.');
+    expect(resultLine('reflected', { reflected: 'blocked:shield' })).toBe('A Mirror Charm sent it back at us, but our Shield blocked it.');
+    expect(resultLine('armed', {})).toBeNull();
   });
 });

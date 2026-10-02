@@ -13,6 +13,7 @@ import { keyHandler } from './key.js';
 import { randomTeleportHandler } from './random-teleport.js';
 import { recallStoneHandler } from './recall-stone.js';
 import { smokeBombHandler } from './smoke-bomb.js';
+import { thiefsHandHandler } from './thiefs-hand.js';
 import type { ItemHandler } from './types.js';
 
 export type { ItemHandler, ItemOutcome, ItemResult, ItemTargetInput, ItemUse } from './types.js';
@@ -35,6 +36,7 @@ export const ITEM_HANDLERS: ItemHandlers = {
   clairvoyance: clairvoyanceHandler,
   'cartographers-ink': cartographersInkHandler,
   'oracle-eye': oracleEyeHandler,
+  'thiefs-hand': thiefsHandHandler,
 };
 
 export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isKey(item) ? 'key' : item];

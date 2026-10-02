@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareItems, isItem, ITEM_DEFS, ITEMS, itemDef, itemName, itemsByRarity, itemsInPool, KEY_METALS, nextRarity, rarityRank } from './items.js';
+import { addUnit, compareItems, consumeUnit, stealableUnits, isItem, ITEM_DEFS, ITEMS, itemDef, itemName, itemsByRarity, itemsInPool, KEY_METALS, nextRarity, rarityRank } from './items.js';
 import { DEFAULT_RULES, RARITIES } from './rules.js';
 
 const FINAL_IDS = [
@@ -85,4 +85,19 @@ describe('item registry (sys-02)', () => {
     expect([...ids].sort(compareItems)).toEqual(['key:bronze', 'key:steel', 'footprints', 'shield', 'blood-contract', 'cloak', 'swap-stone', 'apple', 'zebra']);
   });
 
+});
+
+describe("stealable units (item-07) and the one-unit helpers", () => {
+  const base = { inventory: {}, pouched: {} };
+  it('lists one entry per loose unit, sorted by id; sealed units, legendaries, armed and unknown ids are left out', () => {
+    const state = { inventory: { shield: 3, 'swap-stone': 1, 'key:bronze': 2, cloak: 1, banana: 4, footprints: 0 }, pouched: { shield: 1, cloak: 1 } };
+    expect(stealableUnits(state)).toEqual(['key:bronze', 'key:bronze', 'shield', 'shield']);
+    expect(stealableUnits(base)).toEqual([]);
+  });
+  it('consumeUnit spends loose units before sealed ones and never leaves pouched above inventory', () => {
+    const one = consumeUnit({ ...base, inventory: { shield: 2 }, pouched: { shield: 1 } }, 'shield');
+    expect(one).toEqual({ inventory: { shield: 1 }, pouched: { shield: 1 } });
+    expect(consumeUnit(one, 'shield')).toEqual({ inventory: { shield: 0 }, pouched: { shield: 0 } });
+    expect(addUnit(one, 'cloak')).toEqual({ inventory: { shield: 1, cloak: 1 }, pouched: { shield: 1 } });
+  });
 });

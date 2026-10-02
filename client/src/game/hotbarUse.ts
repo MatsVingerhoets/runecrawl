@@ -108,6 +108,33 @@ export function validTargets(view: TeamView, item: string): { targetKind: Target
 /** The hero's line for a refusal from the server (most item effects arrive ticket by ticket). */
 export const refusalLine = (reason: string): string => (reason === 'not usable yet' ? "I don't know how to use this yet." : `I can't: ${reason}.`);
 
+/**
+ * The hero's line after a use that the board cannot show by itself (item-07): what was stolen, a protection that
+ * blocked it, a Mirror Charm that sent it back. Items whose effect shows on the board (hints, intel, a move) say nothing.
+ */
+export function resultLine(outcome: string, detail: Record<string, unknown>): string | null {
+  const stole = typeof detail.stole === 'string' ? itemName(detail.stole) : null;
+  switch (outcome) {
+    case 'applied':
+      return stole ? `Got it! Their ${stole} is ours now.` : null;
+    case 'no-effect':
+      return 'They had nothing I could take.';
+    case 'blocked:shield':
+      return 'Their Shield blocked it.';
+    case 'blocked:portal-anchor':
+      return 'Their Portal Anchor held them in place.';
+    case 'reflected': {
+      const back = 'A Mirror Charm sent it back at us';
+      if (detail.reflected === 'blocked:shield') return `${back}, but our Shield blocked it.`;
+      if (detail.reflected === 'blocked:portal-anchor') return `${back}, but our Portal Anchor held us.`;
+      if (detail.effect === 'no-effect') return `${back}, but we had nothing they could take.`;
+      return stole ? `${back}! They took our ${stole}.` : `${back}!`;
+    }
+    default:
+      return null;
+  }
+}
+
 /** Slot order comes from the item registry (`compareItems`: keys by metal, then rarity, then name; unknown ids last). */
 export function hotbarItems(inventory: Record<string, number>): [string, number][] {
   return Object.entries(inventory)
