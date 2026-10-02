@@ -1,0 +1,17 @@
+/**
+ * One icon lookup for the hotbar and the item modal (item-modal-05). Every item has its own `ui_item_<id>_01` in
+ * `/art/ui` once `item-12-icons-final-list` has drawn it; until then it shows the stand-in bundle with the "?" tag
+ * (`scripts/item-standin.mjs`), so nothing ever renders a broken image. All three hotbar sizes exist for both
+ * (`_m` 20 px below 560 px wide, `_s` 16 px on phones — the breakpoints live in Hotbar.tsx / styles.css).
+ */
+export type IconSize = '' | '_m' | '_s';
+
+/** Item type → icon file under /art/ui (authored by scripts/hotbar-kit.mjs; one entry per drawn icon). */
+const ICONS: Record<string, string> = { 'key:bronze': 'ui_item_key_bronze_01' };
+export const UNKNOWN_ICON = 'ui_item_unknown_01';
+
+/** True when the item has its own icon (the stand-in is used otherwise). */
+export const hasOwnIcon = (item: string) => item in ICONS;
+
+/** URL of the item's icon at the given hotbar size (the modal uses the plain 24-px one). */
+export const itemIcon = (item: string, size: IconSize = ''): string => `/art/ui/${ICONS[item] ?? UNKNOWN_ICON}${size}.png`;

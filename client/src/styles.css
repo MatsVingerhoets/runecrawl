@@ -165,7 +165,7 @@ button.hotbar-slot { cursor: pointer; }
 button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: transparent; outline: 2px solid #e8d9b0; outline-offset: -2px; }
 .hotbar-slot picture { display: contents; }
 .hotbar-slot img { width: var(--icon); height: var(--icon); image-rendering: pixelated; pointer-events: none; }
-.hotbar-count, .hotbar-name {
+.hotbar-count {
   font-family: 'Tiny5', monospace;
   font-size: 16px;
   line-height: 1;
@@ -174,7 +174,6 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
   pointer-events: none;
 }
 .hotbar-count { position: absolute; right: 2px; bottom: 1px; }
-.hotbar-name { font-size: 8px; text-align: center; overflow: hidden; }
 
 @font-face { font-family: 'Jersey 10'; src: url('/fonts/Jersey10-Regular.ttf') format('truetype'); font-display: block; }
 /* Item-use modal (ticket item-modal-01…03, art/ITEM-MODAL.md): dimmed board + the generated pixel-art frame (ModalFrame.tsx).

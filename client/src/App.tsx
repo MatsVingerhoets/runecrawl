@@ -4,6 +4,7 @@ import { AdminPage } from './admin/AdminPage';
 import { Hotbar } from './game/Hotbar';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './game/ModalFrame';
 import { nextSpeechId, refusalLine, speechStamp, STALE_LINE, type Speech } from './game/hotbarUse';
+import { itemIcon } from './game/itemIcon';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
@@ -82,7 +83,7 @@ export function App() {
     const hotbarView = { ...view, state: { ...view.state, inventory: { 'key:bronze': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 } } };
     // dev: `ask=1` shows a sample question bubble (the preview has no room with two locked doors)
     const ask = new URLSearchParams(window.location.search).has('ask');
-    // dev: `item=<id>` picks the item shown in the item-modal scene (the sprite stays the bronze key until item-modal-05)
+    // dev: `item=<id>` picks the item shown in the item-modal scene (sprite via `itemIcon`: the stand-in bundle unless drawn)
     const modalItem = new URLSearchParams(window.location.search).get('item') ?? 'key:bronze';
     const modalOff = new URLSearchParams(window.location.search).has('off');
     // dev: `stale=1` shows the line the hero says when a teammate moved first (sys-16)
@@ -103,7 +104,7 @@ export function App() {
           <div className="modal-backdrop">
             <ModalFrame>
               <ModalPlaque>{itemName(modalItem)}</ModalPlaque>
-              <ModalSprite src={modalItem === 'key:bronze' ? '/art/ui/ui_item_key_bronze_01.png' : '/art/ui/ui_item_unknown_01.png'} />
+              <ModalSprite src={itemIcon(modalItem)} />
               <ModalPanel>{itemDef(modalItem)?.description}</ModalPanel>
               <ModalDivider />
               <p className="modal-ask">Use this item now?</p>
