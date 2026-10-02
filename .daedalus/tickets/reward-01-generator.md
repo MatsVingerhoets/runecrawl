@@ -1,8 +1,8 @@
 ---
 title: Add the seeded reward generator
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** One pure, seeded function rolls every item reward (Monster pools, chests, boss places, vault, trial, CA, anvil, joker) from configured pools, so all sources share the same odds rules.
