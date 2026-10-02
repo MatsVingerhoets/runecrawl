@@ -1,8 +1,8 @@
 ---
 title: Add Swap Stone
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** A Swap Stone swaps the map positions of the user's team and a chosen rival team in the same labyrinth.
