@@ -42,3 +42,5 @@ Acceptance criteria:
 - Given a reload right after use, then the board still shows the room bypassed and the exits open.
 
 **Done 2026-10-02:** `cloakRoom()` in `shared/src/game/engine.ts` (pure: refusals for no task / already done / boss unless `rules.cloak.allowBoss` / encounter / contract unless `allowDuringContract`; effect = `bypassed` + `currentRoomDone` + progress dropped), `arrive()` treats bypassed like done; `RoomView.bypassed`; handler `server/src/game/items/cloak.ts` (pipeline test: consumed, persisted, logged, nudged; refusal keeps it). Board: the room's enemy sprite is drawn at 40 % alpha (`BYPASSED_ENEMY_ALPHA`, PixiBoard `roomContent`) — a shadow of the monster you sneaked past; only the skeleton has art today. Preview `/preview?scene=hotbar&bypass=<roomId>`; captures `/art/cloak-bypassed-before.png` → `-after.png`, `/art/cloak-bypassed-phone.png`. Reward / CA code reads `completed` (none exists yet; noted for `reward-01`). 264 tests, lint green.
+
+**2026-10-02, owner:** no ghosted enemy — a cloaked room stays fully lit like any visited room. Fade removed; `RoomView.bypassed` kept as data.
