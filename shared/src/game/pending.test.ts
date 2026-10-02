@@ -165,3 +165,55 @@ describe('Scavenger Bag (reward-06)', () => {
     expect(r.extras[0]!.pool).toBe('buff');
   });
 });
+
+describe('Greedy Hands (reward-05)', () => {
+  const greedy = (s: TeamState): TeamState => ({ ...s, armed: [...s.armed, { item: 'greedy-hands', since: '2026-10-02T00:00:00Z' }] });
+  it('the next pool offer has three distinct items of one rarity, pick one; the armed entry is gone and the log names it', () => {
+    const s = greedy(earn().state);
+    for (const seed of ['a', 'b', 'c']) {
+      const r = ok(choosePool(s, 'p1', 'buff', DEFAULT_RULES, seededRng(seed)));
+      expect(r.pending.mode).toBe('pick-one');
+      expect(r.pending.choice).toBe(3);
+      expect(r.pending.items).toHaveLength(3);
+      expect(new Set(r.pending.items.map((i) => i.item)).size).toBe(3);
+      expect(new Set(r.pending.items.map((i) => i.rarity)).size).toBe(1);
+      expect(r.pending.modifiers).toEqual(['greedy-hands']);
+      expect(r.state.armed).toEqual([]);
+      const taken = ok(acceptReward(r.state, 'p1', 2));
+      expect(taken.granted).toEqual([r.pending.items[2]!.item]);
+      expect(Object.values(taken.state.inventory).reduce((n, q) => n + q, 0)).toBe(1); // the other two are never granted
+      expect(acceptReward(r.state, 'p1', 3)).toEqual({ ok: false, reason: PENDING_REASONS.noOption });
+      expect(ok(acceptReward(r.state, 'p1')).granted).toEqual([r.pending.items[0]!.item]); // auto-resolve's pick
+    }
+  });
+  it('a rarity with fewer candidates than options offers what exists', () => {
+    // the sabotage pool has a single legendary (Swap Stone): force a legendary offer through a modifier bonus
+    const s: TeamState = { ...greedy(earn().state), rewardModifiers: [{ id: 'm', target: 'next-monster', extraRolls: 0, legendaryChanceBonus: 1, source: 'cursed-shrine' }] };
+    const r = ok(choosePool(s, 'p1', 'sabotage', DEFAULT_RULES, seededRng('x')));
+    expect(r.pending.items).toEqual([{ item: 'swap-stone', rarity: 'legendary' }]);
+    expect(r.pending.mode).toBe('all'); // one candidate: nothing to pick between
+    expect(r.state.armed).toEqual([]); // the hands are still spent: they fired on this offer
+  });
+  it('a multi-item reward: only the first roll becomes the choice, the extra roll is always granted', () => {
+    const s: TeamState = { ...greedy(earn().state), rewardModifiers: [{ id: 'm', target: 'next-monster', extraRolls: 1, source: 'blood-altar' }] };
+    const r = ok(choosePool(s, 'p1', 'buff', DEFAULT_RULES, seededRng('e')));
+    expect(r.pending.items).toHaveLength(4);
+    expect(r.pending.choice).toBe(3);
+    const taken = ok(acceptReward(r.state, 'p1', 1));
+    expect(taken.granted).toEqual([r.pending.items[1]!.item, r.pending.items[3]!.item]);
+  });
+  it('key drops and Scavenger extras do not trigger it (and do with appliesToExtras)', () => {
+    const before: TeamState = { ...greedy(inA()), armed: [{ item: 'greedy-hands', since: 't' }, { item: 'scavenger-bag', since: 't' }] };
+    const always: EventRules = { ...DEFAULT_RULES, rewards: { ...DEFAULT_RULES.rewards, keyDropChance: 1 } };
+    const r = monsterRewardOn(board, before, complete(before), always, seededRng('k'), 'p1', now);
+    expect(r.key).toBeTruthy(); // the key is granted plainly
+    expect(r.extras[0]!.mode).toBe('all');
+    expect(r.extras[0]!.items).toHaveLength(1);
+    expect(r.state.armed.map((a) => a.item)).toEqual(['greedy-hands']); // waits for the pool offer
+    const applies: EventRules = { ...always, greedyHands: { ...always.greedyHands, appliesToExtras: true } };
+    const r2 = monsterRewardOn(board, before, complete(before), applies, seededRng('k'), 'p1', now);
+    expect(r2.extras[0]!.mode).toBe('pick-one');
+    expect(r2.extras[0]!.items).toHaveLength(3);
+    expect(r2.state.armed).toEqual([]);
+  });
+});

@@ -17,15 +17,16 @@ export async function insertRewardRows(tx: Tx, rows: (typeof schema.rewardLog.$i
 
 const rarityOf = (items: PendingReward['items']): string => items.map((i) => i.rarity).sort((a, b) => ['common', 'uncommon', 'rare', 'legendary'].indexOf(b) - ['common', 'uncommon', 'rare', 'legendary'].indexOf(a))[0] ?? 'common';
 
-/** One log row for a granted offer. */
-export const rewardRow = (ctx: RewardContext, teamId: string, userId: string | null, pending: PendingReward, auto: boolean, now: Date): typeof schema.rewardLog.$inferInsert => ({
+/** One log row for a granted offer; `granted` (the picked alternative + the rest) when the team chose, else every item. */
+export const rewardRow = (ctx: RewardContext, teamId: string, userId: string | null, pending: PendingReward, auto: boolean, now: Date, granted?: readonly string[]): typeof schema.rewardLog.$inferInsert => ({
   eventId: ctx.event.id,
   teamId,
   userId,
   source: pending.source,
   pool: pending.pool ?? null,
   rarity: rarityOf(pending.items),
-  items: pending.items,
+  items: granted ? granted.map((item) => ({ item, rarity: pending.items.find((i) => i.item === item)?.rarity ?? 'common' })) : pending.items,
+  offered: pending.mode === 'pick-one' ? pending.items : null,
   modifiers: pending.modifiers,
   auto,
   pendingId: pending.id,
@@ -55,7 +56,7 @@ export async function settleOnLeave(tx: Tx, ctx: RewardContext, teamId: string, 
   const r = autoResolve(after, ctx.rules, (p) => seededRng(ctx.event.seed, 'reward', p.id, 'auto'));
   await insertRewardRows(
     tx,
-    r.resolved.map((x) => rewardRow(ctx, teamId, null, x.pending, true, now)),
+    r.resolved.map((x) => rewardRow(ctx, teamId, null, x.pending, true, now, x.granted)),
   );
   return r.state;
 }

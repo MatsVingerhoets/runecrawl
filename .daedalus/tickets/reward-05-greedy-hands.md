@@ -1,6 +1,6 @@
 ---
 title: Add Greedy Hands (pick 1 of 3)
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -26,11 +26,11 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `reward-02-pending-rewards`, `sys-04-use-item-pipeline`
 
 Acceptance criteria:
-- [ ] Arming removes the item from the inventory and adds it to `armed`; Thief's Hand cannot take it
-- [ ] Next Monster/chest offer has 3 distinct ids of one rarity; the armed entry is gone
-- [ ] Accept with `pick` grants exactly that item; the other 2 are not granted
-- [ ] Key drops and Scavenger extras do not trigger it (and do trigger with `appliesToExtras` true)
-- [ ] Lucky Coin rerolls all 3; auto-resolve takes option 1
+- [x] Arming removes the item from the inventory and adds it to `armed`; Thief's Hand cannot take it
+- [x] Next Monster/chest offer has 3 distinct ids of one rarity; the armed entry is gone
+- [x] Accept with `pick` grants exactly that item; the other 2 are not granted
+- [x] Key drops and Scavenger extras do not trigger it (and do trigger with `appliesToExtras` true)
+- [x] Lucky Coin rerolls all 3; auto-resolve takes option 1 (auto-resolve tested here; the Lucky Coin half lands with `reward-04`)
 
 **Test scenarios:**
 - Given armed Greedy Hands and a boss reward of 2 items, then only the first item becomes a 3-option choice.
@@ -38,3 +38,5 @@ Acceptance criteria:
 - Given `accept` with a `pick` not in the options, then 400 and nothing changes.
 - Given a reload while the 3-option offer is pending, then the same 3 options come back.
 - Given a rarity with only 2 items in the pool, then the offer has 2 options.
+
+**Done 2026-10-02.** `buildOffer` in `shared/src/game/pending.ts` is now the one place every offer rolls (pool choice, Scavenger extra, later chests / boss / vault): with `greedy-hands` armed (and the offer not an extra, or `greedyHands.appliesToExtras`) the first roll becomes `rollDistinct(greedyHands.options)` of its rarity → `mode: 'pick-one'`, `PendingReward.choice` = the number of alternatives at the head of `items`; everything after them (other base rolls, Blood Altar extra rolls) is granted with the pick. Fewer candidates than options → what exists (a single candidate falls back to `mode: 'all'`); the hands are spent either way. Handler `server/src/game/items/greedy-hands.ts` refuses a second pair ("Greedy Hands are already armed") unless the new rule `greedyHands.stack` (dev false). `reward_log.offered` (migration `0007_reward_offered`) keeps the whole offer when the team picked, `items` the granted ones. Modal: plaque "Greedy Hands: pick one", the alternatives listed with icons, one button each, "Also yours: …" for the siblings. Live: armed (panel "Armed: Greedy Hands", https://runecrawl-dev.matsv.me/art/reward-armed-panel.png) → Dink completion → Buff pool → three commons (https://runecrawl-dev.matsv.me/art/reward-greedy-pick.png) → `pick: 1` granted the Scavenger Bag only; the log row has `items: [scavenger-bag]`, `offered: [shield, scavenger-bag, lockpick-set]`, `modifiers: ['greedy-hands']`. Not here: chest offers (chests are still direct grants) — the hook is ready for them.

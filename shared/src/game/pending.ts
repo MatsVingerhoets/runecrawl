@@ -6,10 +6,10 @@
  */
 import { isKey, KEY_METALS } from './items.js';
 import { RARITIES, type EventRules, type Rarity, type RewardPool } from './rules.js';
-import { roll } from './rewards.js';
+import { roll, rollDistinct } from './rewards.js';
 import type { Board, ItemType, PendingReward, RewardModifier, RoomId, TeamState } from './types.js';
 
-type Rules = Pick<EventRules, 'rewards' | 'scavengerBag'>;
+type Rules = Pick<EventRules, 'rewards' | 'scavengerBag' | 'greedyHands'>;
 type Rng = () => number;
 
 export type PendingResult<T = object> = ({ ok: true; state: TeamState } & T) | { ok: false; reason: string };
@@ -74,15 +74,58 @@ export function scavengerOn(board: Board, before: TeamState, after: TeamState, r
   const fires = earnsMonsterReward(board, before, after) || (rules.scavengerBag.includesBoss && earnsBossClear(board, before, after));
   if (!fires) return { state: after, extra: null };
   const cfg = rules.scavengerBag;
-  const items: PendingReward['items'] = [];
-  for (let i = 0; i < cfg.count; i++) {
-    const r = roll(cfg.pool, rules, rng, { rarity: cfg.rarity });
+  const spent: TeamState = { ...after, armed: after.armed.filter((_, i) => i !== at) };
+  const built = buildOffer(spent, { id, source: 'scavenger', stage: 'offer', room: after.currentRoom, items: [], mode: 'all', modifiers: ['scavenger-bag'], createdAt: now.toISOString() }, { pool: cfg.pool, rarity: cfg.rarity, count: cfg.count, extra: 0, minRarity: 'common', legendaryBonus: 0 }, rules, rng, true);
+  if (!built.ok) return { state: spent, extra: null }; // nothing to roll: the bag is still spent
+  return { state: { ...built.state, pendingRewards: [...spent.pendingRewards, built.pending] }, extra: built.pending };
+}
+
+/** What one offer rolls: `count` base rolls (a forced `rarity` or `minRarity` + a legendary bonus), then `extra` modifier rolls. */
+interface RollSpec {
+  pool: RewardPool;
+  rarity?: Rarity;
+  minRarity: Rarity;
+  legendaryBonus: number;
+  count: number;
+  extra: number;
+}
+
+const greedyIndex = (state: Pick<TeamState, 'armed'>): number => state.armed.findIndex((a) => a.item === 'greedy-hands');
+
+/**
+ * Rolls an offer's items from a spec. Greedy Hands (reward-05): when one is armed (and the offer is not an extra, or
+ * `greedyHands.appliesToExtras`), the FIRST rolled item becomes `greedyHands.options` distinct items of its rarity —
+ * the team picks one (`mode: 'pick-one'`, `choice` = their count) — and the armed entry is spent. Everything after the
+ * alternatives (other base rolls, extra rolls) is granted as well. Fewer candidates than options → what exists.
+ */
+export function buildOffer(state: TeamState, pending: PendingReward, spec: RollSpec, rules: Rules, rng: Rng, isExtra: boolean): PendingResult<{ pending: PendingReward }> {
+  const base = spec.rarity ? { rarity: spec.rarity } : spec.legendaryBonus > 0 && rng() < spec.legendaryBonus ? { rarity: 'legendary' as const } : { minRarity: spec.minRarity };
+  const first = roll(spec.pool, rules, rng, base);
+  if (!first.ok) return first;
+  let items: PendingReward['items'] = [{ item: first.item, rarity: first.rarity }];
+  let choice = 1;
+  let armed = state.armed;
+  const modifiers = [...pending.modifiers];
+  const g = greedyIndex(state);
+  if (g >= 0 && (!isExtra || rules.greedyHands.appliesToExtras)) {
+    const many = rollDistinct(rules.greedyHands.options, spec.pool, rules, rng, { rarity: first.rarity });
+    if (many.ok && many.items.length > 1) {
+      items = many.items.map((item) => ({ item, rarity: many.rarity }));
+      choice = items.length;
+    }
+    armed = armed.filter((_, i) => i !== g);
+    modifiers.push('greedy-hands');
+  }
+  for (let i = 1; i < spec.count; i++) {
+    const r = roll(spec.pool, rules, rng, spec.rarity ? { rarity: spec.rarity } : { minRarity: spec.minRarity });
     if (r.ok) items.push({ item: r.item, rarity: r.rarity });
   }
-  const armed = after.armed.filter((_, i) => i !== at);
-  if (items.length === 0) return { state: { ...after, armed }, extra: null }; // nothing to roll: the bag is still spent
-  const extra: PendingReward = { id, source: 'scavenger', stage: 'offer', room: after.currentRoom, pool: cfg.pool, items, mode: 'all', modifiers: ['scavenger-bag'], createdAt: now.toISOString() };
-  return { state: { ...after, armed, pendingRewards: [...after.pendingRewards, extra] }, extra };
+  for (let i = 0; i < spec.extra; i++) {
+    const r = roll(spec.pool, rules, rng, { minRarity: spec.minRarity });
+    if (r.ok) items.push({ item: r.item, rarity: r.rarity });
+  }
+  const offer: PendingReward = { ...pending, stage: 'offer', pool: spec.pool, items, mode: choice > 1 ? 'pick-one' : 'all', modifiers, ...(choice > 1 ? { choice } : {}) };
+  return { ok: true, state: { ...state, armed }, pending: offer };
 }
 
 /**
@@ -117,20 +160,13 @@ export function rollOffer(state: TeamState, pending: PendingReward, pool: Reward
   const minRarity = mods.reduce<Rarity>((acc, m) => (isRarity(m.minRarity) ? maxRarity(acc, m.minRarity) : acc), 'common');
   const extra = mods.reduce((n, m) => n + Math.max(0, Math.floor(m.extraRolls)), 0);
   const legendaryBonus = mods.reduce((n, m) => n + (m.legendaryChanceBonus ?? 0), 0);
-  const items: PendingReward['items'] = [];
-  const first = roll(pool, rules, rng, legendaryBonus > 0 && rng() < legendaryBonus ? { rarity: 'legendary' } : { minRarity });
-  if (!first.ok) return first;
-  items.push({ item: first.item, rarity: first.rarity });
-  for (let i = 0; i < extra; i++) {
-    const r = roll(pool, rules, rng, { minRarity });
-    if (r.ok) items.push({ item: r.item, rarity: r.rarity });
-  }
-  const offer: PendingReward = { ...pending, stage: 'offer', pool, items, mode: 'all', modifiers: mods.map((m) => m.source) };
+  const built = buildOffer(state, { ...pending, modifiers: mods.map((m) => m.source) }, { pool, minRarity, legendaryBonus, count: 1, extra }, rules, rng, false);
+  if (!built.ok) return built;
   const consumed = new Set(mods.map((m) => m.id));
   return {
     ok: true,
-    pending: offer,
-    state: { ...state, rewardModifiers: state.rewardModifiers.filter((m) => !consumed.has(m.id)), pendingRewards: state.pendingRewards.map((p) => (p.id === pending.id ? offer : p)) },
+    pending: built.pending,
+    state: { ...built.state, rewardModifiers: state.rewardModifiers.filter((m) => !consumed.has(m.id)), pendingRewards: state.pendingRewards.map((p) => (p.id === pending.id ? built.pending : p)) },
   };
 }
 
@@ -149,9 +185,11 @@ export function acceptReward(state: TeamState, id: string, pick?: number): Pendi
   if (pending.stage !== 'offer') return { ok: false, reason: PENDING_REASONS.notRolled };
   let granted: ItemType[];
   if (pending.mode === 'pick-one') {
-    const chosen = pending.items[pick ?? 0];
+    const choice = pending.choice ?? pending.items.length;
+    const at = pick ?? 0;
+    const chosen = at < choice ? pending.items[at] : undefined;
     if (!chosen) return { ok: false, reason: PENDING_REASONS.noOption };
-    granted = [chosen.item];
+    granted = [chosen.item, ...pending.items.slice(choice).map((i) => i.item)]; // the alternatives' siblings are always granted
   } else granted = pending.items.map((i) => i.item);
   const inventory = { ...state.inventory };
   for (const item of granted) inventory[item] = (inventory[item] ?? 0) + 1;

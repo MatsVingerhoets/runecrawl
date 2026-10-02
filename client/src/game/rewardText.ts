@@ -19,7 +19,8 @@ export function grantedLine(items: readonly string[]): string {
 }
 
 /** The modal's title for an offer: one item's name, or "Two rewards". */
-export const offerTitle = (p: PendingReward): string => (p.items.length === 1 ? itemName(p.items[0]!.item) : `${['Two', 'Three', 'Four', 'Five'][p.items.length - 2] ?? p.items.length} rewards`);
+export const offerTitle = (p: PendingReward): string =>
+  p.items.length === 1 ? itemName(p.items[0]!.item) : p.mode === 'pick-one' ? 'Greedy Hands: pick one' : `${['Two', 'Three', 'Four', 'Five'][p.items.length - 2] ?? p.items.length} rewards`;
 
 /** The question under an offer: where it came from, and what pressing the button does. */
 export function offerAsk(p: PendingReward): string {

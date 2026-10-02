@@ -49,6 +49,9 @@ export function RewardModal({ pending, onChoose, onAccept, onClose }: RewardModa
 
   const single = pending.items.length === 1 ? pending.items[0]! : null;
   const def = single ? itemDef(single.item) : undefined;
+  const choice = pending.mode === 'pick-one' ? pending.choice ?? pending.items.length : 0;
+  const options = pending.items.slice(0, choice);
+  const alsoYours = pending.items.slice(choice);
   return (
     <div className={`modal-backdrop${closing ? ' is-closing' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-dialog modal-reward" onKeyDown={onKeyDown}>
@@ -73,14 +76,15 @@ export function RewardModal({ pending, onChoose, onAccept, onClose }: RewardModa
               ) : (
                 <ModalPanel>
                   <ul className="modal-offer-list">
-                    {pending.items.map((it, i) => <li key={`${it.item}-${i}`}><img src={itemIcon(it.item)} alt="" /> {itemName(it.item)} <span className="modal-rarity-inline">({rarityLabel(it.rarity)})</span></li>)}
+                    {(choice ? options : pending.items).map((it, i) => <li key={`${it.item}-${i}`}><img src={itemIcon(it.item)} alt="" /> {itemName(it.item)} <span className="modal-rarity-inline">({rarityLabel(it.rarity)})</span></li>)}
                   </ul>
+                  {alsoYours.length > 0 && <p className="modal-also">Also yours: {alsoYours.map((it) => itemName(it.item)).join(', ')}</p>}
                 </ModalPanel>
               )}
               <ModalDivider />
               <p className="modal-ask">{offerAsk(pending)}</p>
               {pending.mode === 'pick-one'
-                ? pending.items.map((it, i) => <ModalButton key={`${it.item}-${i}`} look="use" onClick={() => onAccept(pending.id, i)}>{itemName(it.item)}</ModalButton>)
+                ? options.map((it, i) => <ModalButton key={`${it.item}-${i}`} look="use" onClick={() => onAccept(pending.id, i)}>{itemName(it.item)}</ModalButton>)
                 : <ModalButton look="use" onClick={() => onAccept(pending.id)}>{pending.items.length === 1 ? 'Take it' : 'Take them'}</ModalButton>}
               <ModalButton look="cancel" onClick={close}>Later</ModalButton>
             </>

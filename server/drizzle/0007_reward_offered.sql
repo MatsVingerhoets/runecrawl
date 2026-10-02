@@ -1,0 +1,1 @@
+ALTER TABLE "reward_log" ADD COLUMN "offered" jsonb;

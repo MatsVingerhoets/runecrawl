@@ -245,6 +245,8 @@ export interface PendingReward {
   /** The offer: one item normally; several with extra rolls (take all) or Greedy Hands (pick one). */
   items: { item: ItemType; rarity: Rarity }[];
   mode: 'all' | 'pick-one';
+  /** `pick-one`: the first `choice` items are the alternatives (Greedy Hands); everything after them is granted as well. */
+  choice?: number;
   /** The reward modifiers this roll consumed (by source), logged on accept. */
   modifiers: string[];
   /** ISO time. */

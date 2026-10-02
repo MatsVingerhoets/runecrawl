@@ -59,7 +59,8 @@ export interface EventRules {
     keyDropChance: number;
   };
   luckyCoin: { keepRarity: boolean };
-  greedyHands: { options: number; appliesToExtras: boolean };
+  /** `stack`: may a second Greedy Hands be armed while one waits (reward-05). */
+  greedyHands: { options: number; appliesToExtras: boolean; stack: boolean };
   scavengerBag: { count: number; rarity: Rarity; pool: RewardPool; includesBoss: boolean };
   bossPlacement: { rewards: Rarity[]; pool: RewardPool };
   rooms: {
@@ -125,7 +126,7 @@ export const DEFAULT_RULES: EventRules = {
     keyDropChance: 0.15,
   },
   luckyCoin: { keepRarity: false },
-  greedyHands: { options: 3, appliesToExtras: false },
+  greedyHands: { options: 3, appliesToExtras: false, stack: false },
   scavengerBag: { count: 1, rarity: 'common', pool: 'general', includesBoss: false },
   bossPlacement: { rewards: ['legendary', 'rare', 'common'], pool: 'general' },
   rooms: {

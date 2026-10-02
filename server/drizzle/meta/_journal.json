@@ -50,6 +50,13 @@
       "when": 1790957401680,
       "tag": "0006_reward_log",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1790959715305,
+      "tag": "0007_reward_offered",
+      "breakpoints": true
     }
   ]
 }

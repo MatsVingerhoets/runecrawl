@@ -245,6 +245,8 @@ export const rewardLog = pgTable(
     rarity: text('rarity').notNull(),
     /** The items granted (one per row normally; extra rolls land in one row). */
     items: jsonb('items').$type<PendingReward['items']>().notNull().default([]),
+    /** The whole offer when the team picked one of several (Greedy Hands): the discarded ids, for balancing. */
+    offered: jsonb('offered').$type<PendingReward['items']>(),
     /** Reward modifiers consumed (by source). */
     modifiers: jsonb('modifiers').$type<string[]>().notNull().default([]),
     /** True when the team left the room and the offer resolved itself. */

@@ -8,6 +8,7 @@ import { curseOfBurdenHandler } from './curse-of-burden.js';
 import { handler as dungeonCompassHandler } from './dungeon-compass.js';
 import { handler as oracleEyeHandler } from './oracle-eye.js';
 import { footprintsHandler } from './footprints.js';
+import { greedyHandsHandler } from './greedy-hands.js';
 import { trackingRuneHandler } from './tracking-rune.js';
 import { treasureMapHandler } from './treasure-map.js';
 import { keyHandler } from './key.js';
@@ -49,6 +50,7 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'lockpick-set': lockpickSetHandler,
   'skeleton-key': skeletonKeyHandler,
   'scavenger-bag': scavengerBagHandler,
+  'greedy-hands': greedyHandsHandler,
 };
 
 export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isKey(item) ? 'key' : item];

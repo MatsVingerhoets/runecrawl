@@ -18,6 +18,7 @@ describe('reward text (reward-02)', () => {
   it('offer title and ask follow the pool and the mode', () => {
     expect(offerTitle(p({}))).toBe('Shield');
     expect(offerTitle(p({ items: [{ item: 'shield', rarity: 'rare' }, { item: 'cloak', rarity: 'rare' }] }))).toBe('Two rewards');
+    expect(offerTitle(p({ mode: 'pick-one', choice: 2, items: [{ item: 'shield', rarity: 'rare' }, { item: 'cloak', rarity: 'rare' }] }))).toBe('Greedy Hands: pick one');
     expect(offerAsk(p({}))).toBe('From the Buff pool. Take it?');
     expect(offerAsk(p({ pool: 'sabotage', items: [{ item: 'shield', rarity: 'rare' }, { item: 'cloak', rarity: 'rare' }] }))).toBe('From the Sabotage pool. Take them?');
     expect(offerAsk(p({ mode: 'pick-one' }))).toBe('From the Buff pool. Pick one.');

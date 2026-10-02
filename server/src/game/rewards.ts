@@ -31,8 +31,7 @@ export async function acceptRewardForTeam(db: Db, ctx: GameContext, userId: stri
     const res = acceptReward(get(ctx.team.id), id, index);
     if (!res.ok) return res;
     set(ctx.team.id, res.state);
-    const taken = res.pending.mode === 'pick-one' ? { ...res.pending, items: res.pending.items.filter((i) => res.granted.includes(i.item)) } : res.pending;
-    await insertRewardRows(tx, [rewardRow(ctx, ctx.team.id, userId, taken, false, now)]);
+    await insertRewardRows(tx, [rewardRow(ctx, ctx.team.id, userId, res.pending, false, now, res.granted)]);
     return { ok: true, value: res.granted };
   }, seenRev(ctx, rev));
   if (!r.ok) return r;
