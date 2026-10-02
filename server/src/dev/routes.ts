@@ -53,7 +53,7 @@ export async function devRoutes(app: FastifyInstance, opts: { db: Db }): Promise
       if (!r.ok) return r;
       set(ctx.team.id, r.state);
       return { ok: true, value: null };
-    });
+    }, undefined, ctx);
     if (!result.ok) return reply.code(400).send({ error: result.reason });
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
     return { ok: true };

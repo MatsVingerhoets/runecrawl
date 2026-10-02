@@ -43,6 +43,13 @@
       "when": 1790956643474,
       "tag": "0005_progress_router",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1790957401680,
+      "tag": "0006_reward_log",
+      "breakpoints": true
     }
   ]
 }

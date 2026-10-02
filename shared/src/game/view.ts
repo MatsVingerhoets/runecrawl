@@ -2,7 +2,7 @@ import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './eng
 import { DEFAULT_RULES, type EventRules } from './rules.js';
 import { effectiveTask, modifierSummary } from './modifiers.js';
 import type { FeedEntry } from './feed.js';
-import type { LabyrinthId, Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
+import type { LabyrinthId, Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, PendingReward, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
 
 /**
  * A room as a team is allowed to see it. Never carries chest contents. Fog rooms (visited / next to a visited one)
@@ -90,6 +90,8 @@ export interface TeamView {
   hints?: Hint[];
   /** What happened to the team, newest first (sys-11); attached by the server, absent in fixtures. */
   feed?: FeedEntry[];
+  /** Reward offers waiting for the team's answer (reward-02); absent in fixtures. */
+  pendingRewards?: PendingReward[];
 }
 
 /** Rooms a team knows about: everything visited plus every room adjacent to a visited one. A teleport does not
@@ -179,5 +181,6 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     },
     sightings: state.sightings,
     hints: state.hints,
+    pendingRewards: state.pendingRewards,
   };
 }

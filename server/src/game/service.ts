@@ -2,6 +2,7 @@ import { and, asc, eq, inArray } from 'drizzle-orm';
 import { buildTeamView, initialState, move, normalizeState, openChest, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { feedForTeam } from './feed.js';
+import { settleOnLeave, type RewardContext } from './rewardLog.js';
 import { getBoard } from './boards/index.js';
 import { rulesFor } from './rules.js';
 
@@ -86,6 +87,8 @@ export async function withTeamStates<T>(
   teamIds: readonly string[],
   fn: (s: TeamStatesTx) => Promise<TxOutcome<T>> | TxOutcome<T>,
   seen?: Seen,
+  /** reward-02: with the event given, a team that changed rooms settles its open reward offers before the write. */
+  settle?: RewardContext,
 ): Promise<TxOutcome<T>> {
   const ids = [...new Set(teamIds)].sort();
   try {
@@ -117,6 +120,7 @@ export async function withTeamStates<T>(
         },
       });
       if (!outcome.ok) throw new Rejected(outcome.reason);
+      if (settle) for (const [teamId, state] of after) after.set(teamId, await settleOnLeave(tx, settle, teamId, before.get(teamId)!, state));
       for (const [teamId, state] of after) {
         const old = before.get(teamId)!;
         if (JSON.stringify(state) === JSON.stringify(old)) continue;
@@ -186,6 +190,7 @@ async function engineAction(db: Db, ctx: GameContext, step: (state: TeamState) =
       return { ok: true, value: null };
     },
     seenRev(ctx, rev),
+    ctx,
   );
   if (!r.ok) return r;
   return { ok: true, view: await viewForTeam(db, ctx) };

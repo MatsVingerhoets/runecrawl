@@ -143,7 +143,7 @@ export async function useItem(
       createdAt: now,
     });
     return { ok: true, value: { outcome: result.outcome, detail, teams: [...touched].sort() } };
-  }, seenRev(ctx, input.rev));
+  }, seenRev(ctx, input.rev), ctx); // reward-02: a relocation (own or the victim's) settles open reward offers
   if (!r.ok) return r;
   const view = await viewForTeam(db, ctx);
   return { ok: true, view, outcome: r.value.outcome, detail: r.value.detail, teams: r.value.teams };

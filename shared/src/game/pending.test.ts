@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import { applyDrop, cloakRoom, initialState, move } from './engine.js';
+import { tinyBoard } from './fixtures.js';
+import { itemDef } from './items.js';
+import { acceptReward, autoResolve, choosePool, earnsMonsterReward, keyMetalFor, monsterRewardOn, PENDING_REASONS, withdrawRoomRewards } from './pending.js';
+import { DEFAULT_RULES, type EventRules } from './rules.js';
+import { seededRng } from './rng.js';
+import type { PendingReward, TeamState } from './types.js';
+
+const board = tinyBoard();
+const now = new Date('2026-10-02T12:00:00Z');
+const ok = <T extends { ok: boolean }>(r: T): Extract<T, { ok: true }> => { if (!r.ok) throw new Error((r as { reason?: string }).reason); return r as Extract<T, { ok: true }>; };
+const inA = (): TeamState => ok(move(board, initialState(board), 'a')).state;
+const noKeys: EventRules = { ...DEFAULT_RULES, rewards: { ...DEFAULT_RULES.rewards, keyDropChance: 0 } };
+const complete = (s: TeamState) => ok(applyDrop(board, s, 'Goblin mail')).state;
+const earn = (rules: EventRules = noKeys, seed = 'k') => {
+  const before = inA();
+  return monsterRewardOn(board, before, complete(before), rules, seededRng(seed), 'p1', now);
+};
+
+describe('monsterRewardOn (reward-02)', () => {
+  it('a first completion of a task room creates exactly one choose-pool entry', () => {
+    const r = earn();
+    expect(r.pending).toMatchObject({ id: 'p1', source: 'monster', stage: 'choose-pool', room: 'a', items: [], mode: 'all' });
+    expect(r.state.pendingRewards).toEqual([r.pending]);
+    expect(r.key).toBeNull();
+    expect(r.state.progress).toEqual(complete(inA()).progress); // completion untouched
+  });
+  it('bypassed rooms, boss rooms, re-completions and arrivals create none', () => {
+    const before = inA();
+    expect(earnsMonsterReward(board, before, ok(cloakRoom(board, before, DEFAULT_RULES)).state)).toBe(false);
+    const boss = ok(move(board, complete(before), 'boss1')).state;
+    expect(earnsMonsterReward(board, boss, ok(applyDrop(board, boss, 'Giant key')).state)).toBe(false);
+    const again: TeamState = { ...before, completed: ['a'] }; // the room was done earlier (an admin re-opened it)
+    expect(earnsMonsterReward(board, again, { ...again, currentRoomDone: true })).toBe(false);
+    expect(earnsMonsterReward(board, initialState(board), before)).toBe(false); // arriving in a room is not completing it
+    expect(monsterRewardOn(board, before, before, noKeys, seededRng('x'), 'p', now).pending).toBeNull();
+  });
+  it('keyDropChance 0 never and 1 always adds a key of a metal the labyrinth uses', () => {
+    const always: EventRules = { ...DEFAULT_RULES, rewards: { ...DEFAULT_RULES.rewards, keyDropChance: 1 } };
+    for (const seed of ['a', 'b', 'c']) {
+      const r = earn(always, seed);
+      expect(['key:bronze', 'key:iron', 'key:steel']).toContain(r.key); // L1 has no doors: any metal
+      expect(r.state.inventory[r.key!]).toBe(1);
+      expect(earn(noKeys, seed).key).toBeNull();
+    }
+    expect(keyMetalFor(board, 'entry2', () => 0.5)).toBe('key:bronze'); // L2's only door takes bronze
+    const bare = { ...board, edges: board.edges.filter((e) => !e.door) };
+    expect(keyMetalFor(bare, 'a', () => 0.99)).toBe('key:steel'); // no doors at all: any metal
+    expect(keyMetalFor(bare, 'a', () => 0)).toBe('key:bronze');
+  });
+});
+
+describe('choosePool / acceptReward', () => {
+  it('choose-pool rolls an offer from that pool and saves it; accept puts the item in the bag and removes the entry', () => {
+    const s = earn().state;
+    const chosen = ok(choosePool(s, 'p1', 'sabotage', DEFAULT_RULES, seededRng('roll')));
+    expect(chosen.pending.stage).toBe('offer');
+    expect(chosen.pending.pool).toBe('sabotage');
+    expect(chosen.pending.items).toHaveLength(1);
+    const def = itemDef(chosen.pending.items[0]!.item)!;
+    expect(def.pools).toContain('sabotage');
+    expect(def.rarity).toBe(chosen.pending.items[0]!.rarity);
+    expect(chosen.state.pendingRewards).toEqual([chosen.pending]); // the same offer is what a reload shows
+    expect(choosePool(chosen.state, 'p1', 'buff', DEFAULT_RULES, seededRng('x'))).toEqual({ ok: false, reason: PENDING_REASONS.answered });
+    expect(choosePool(s, 'nope', 'buff', DEFAULT_RULES, seededRng('x'))).toEqual({ ok: false, reason: PENDING_REASONS.unknown });
+    expect(acceptReward(s, 'p1')).toEqual({ ok: false, reason: PENDING_REASONS.notRolled });
+    const taken = ok(acceptReward(chosen.state, 'p1'));
+    expect(taken.granted).toEqual([def.id]);
+    expect(taken.state.inventory[def.id]).toBe(1);
+    expect(taken.state.pendingRewards).toEqual([]);
+    expect(acceptReward(taken.state, 'p1')).toEqual({ ok: false, reason: PENDING_REASONS.taken }); // the second member's tap
+  });
+  it('a Blood Altar modifier raises the minimum rarity, adds its extra rolls and is consumed and named', () => {
+    const s: TeamState = { ...earn().state, rewardModifiers: [{ id: 'm1', target: 'next-monster', extraRolls: 1, minRarity: 'rare', source: 'blood-altar' }, { id: 'm2', target: 'next-boss', extraRolls: 0, source: 'cursed-shrine' }] };
+    for (const seed of ['a', 'b', 'c', 'd']) {
+      const r = ok(choosePool(s, 'p1', 'buff', DEFAULT_RULES, seededRng(seed)));
+      expect(r.pending.items).toHaveLength(2);
+      for (const it of r.pending.items) expect(['rare', 'legendary']).toContain(it.rarity);
+      expect(r.pending.modifiers).toEqual(['blood-altar']);
+      expect(r.state.rewardModifiers.map((m) => m.id)).toEqual(['m2']); // the boss modifier waits for the boss
+      expect(ok(acceptReward(r.state, 'p1')).granted).toHaveLength(2); // mode 'all': extra rolls are all taken
+    }
+  });
+  it('pick-one offers take the picked option only', () => {
+    const offer: PendingReward = { id: 'g', source: 'monster', stage: 'offer', room: 'a', pool: 'buff', items: [{ item: 'shield', rarity: 'rare' }, { item: 'cloak', rarity: 'rare' }], mode: 'pick-one', modifiers: [], createdAt: now.toISOString() };
+    const s: TeamState = { ...inA(), pendingRewards: [offer] };
+    expect(ok(acceptReward(s, 'g', 1)).granted).toEqual(['cloak']);
+    expect(ok(acceptReward(s, 'g')).granted).toEqual(['shield']);
+    expect(acceptReward(s, 'g', 5)).toEqual({ ok: false, reason: PENDING_REASONS.noOption });
+  });
+});
+
+describe('autoResolve (leaving the room)', () => {
+  it('a choose-pool entry takes the auto pool and its first option; an offer takes its first option; both leave the list', () => {
+    const s = earn().state;
+    const offer = ok(choosePool({ ...s, pendingRewards: [...s.pendingRewards, { ...s.pendingRewards[0]!, id: 'p2' }] }, 'p2', 'sabotage', DEFAULT_RULES, seededRng('o')));
+    const r = autoResolve(offer.state, DEFAULT_RULES, (p) => seededRng('auto', p.id));
+    expect(r.resolved).toHaveLength(2);
+    expect(r.resolved[0]!.pending).toMatchObject({ id: 'p1', pool: DEFAULT_RULES.rewards.autoPool, stage: 'offer' });
+    expect(r.resolved[1]!.pending).toMatchObject({ id: 'p2', pool: 'sabotage' });
+    expect(r.resolved[1]!.granted).toEqual([offer.pending.items[0]!.item]);
+    expect(r.state.pendingRewards).toEqual([]);
+    const total = Object.values(r.state.inventory).reduce((n, q) => n + q, 0);
+    expect(total).toBe(Object.values(offer.state.inventory).reduce((n, q) => n + q, 0) + 2);
+    expect(autoResolve(inA(), DEFAULT_RULES, () => seededRng('x')).resolved).toEqual([]);
+  });
+  it('withdrawRoomRewards drops the unanswered Monster offer of that room only', () => {
+    const s = earn().state;
+    const other: PendingReward = { ...s.pendingRewards[0]!, id: 'c', source: 'chest' };
+    expect(withdrawRoomRewards({ ...s, pendingRewards: [...s.pendingRewards, other] }, 'a').pendingRewards).toEqual([other]);
+    expect(withdrawRoomRewards(s, 'b').pendingRewards).toEqual(s.pendingRewards);
+  });
+});

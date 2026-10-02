@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { publicRules } from '@runecrawl/shared';
 import type { Db } from '../db/index.js';
 import { contextForUser, moveTeam, openChestForTeam, STALE, teamTokens, teleportTeam, viewForTeam } from './service.js';
+import { acceptRewardForTeam, ANSWERED, choosePoolForTeam } from './rewards.js';
 import { takeOut, useItem, useKeyForTeam } from './useItem.js';
 
 /** The team state revision the client saw (sys-16), or undefined when it sent none (then there is no stale guard). */
@@ -10,8 +11,8 @@ const revOf = (body: unknown): number | undefined => {
   return typeof rev === 'number' && Number.isInteger(rev) && rev >= 0 ? rev : undefined;
 };
 
-/** 409 for a stale click (the client refreshes and the hero says so), 400 for every other refusal. */
-const refusal = (reason: string) => ({ code: reason === STALE ? 409 : 400, body: { error: reason } });
+/** 409 for a stale click (the client refreshes and the hero says so) or an answer a teammate gave first, 400 for every other refusal. */
+const refusal = (reason: string) => ({ code: reason === STALE || ANSWERED.includes(reason) ? 409 : 400, body: { error: reason } });
 
 /** Player-facing game API. Every handler goes through the fogged view: raw state never leaves here. */
 export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promise<void> {
@@ -99,6 +100,31 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
   });
 
   /** Boss teleport (boss-teleport-01): only from a teleport room; one-way, the team is committed to the boss. */
+  // reward-02: the team's answers to a pending reward; the first member to answer wins, the next gets 409
+  app.post<{ Params: { id: string }; Body: { pool?: unknown; rev?: number } }>('/api/game/rewards/:id/choose-pool', { preHandler: app.requireUser }, async (req, reply) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
+    const result = await choosePoolForTeam(db, ctx, req.params.id, req.body?.pool, revOf(req.body));
+    if (!result.ok) {
+      const r = refusal(result.reason);
+      return reply.code(r.code).send(r.body);
+    }
+    app.live.broadcast({ type: 'update', eventId: ctx.event.id });
+    return { ok: true, view: result.view, pending: result.pending };
+  });
+
+  app.post<{ Params: { id: string }; Body: { pick?: unknown; rev?: number } }>('/api/game/rewards/:id/accept', { preHandler: app.requireUser }, async (req, reply) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
+    const result = await acceptRewardForTeam(db, ctx, req.auth!.userId, req.params.id, req.body?.pick, revOf(req.body));
+    if (!result.ok) {
+      const r = refusal(result.reason);
+      return reply.code(r.code).send(r.body);
+    }
+    app.live.broadcast({ type: 'update', eventId: ctx.event.id });
+    return { ok: true, view: result.view, granted: result.granted };
+  });
+
   app.post<{ Body: { rev?: number } }>('/api/game/teleport', { preHandler: app.requireUser }, async (req, reply) => {
     const ctx = await contextForUser(db, req.auth!.userId);
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });

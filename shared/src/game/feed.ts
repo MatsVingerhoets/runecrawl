@@ -6,13 +6,13 @@
  */
 import { itemName } from './items.js';
 import type { EventRules } from './rules.js';
-import type { ItemType } from './types.js';
+import type { ItemType, PendingReward } from './types.js';
 
 export interface FeedEntry {
   id: string;
   /** ISO time. */
   at: string;
-  kind: 'item';
+  kind: 'item' | 'reward';
   text: string;
   item?: ItemType;
   outcome?: string;
@@ -91,6 +91,30 @@ export function feedEntry(src: FeedSource, viewerTeam: string, rules: Pick<Event
     default: tail = PROTECTION[src.outcome] ? `your ${PROTECTION[src.outcome]} blocked it` : src.outcome;
   }
   return { ...base, text: `${who} used ${an(item)} on you: ${tail}.`, ...(rules.hostile.revealAttacker ? { byTeam: src.byTeam.id } : {}), mine };
+}
+
+/** One reward_log row, as the server loads it (reward-02). Only the team itself ever sees its rewards. */
+export interface RewardSource {
+  id: string;
+  at: string;
+  source: string;
+  pool: string | null;
+  items: PendingReward['items'];
+  auto: boolean;
+  byUser?: string | null;
+}
+
+const list = (names: string[]): string => (names.length <= 1 ? names[0] ?? 'nothing' : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+const POOL_LABEL: Record<string, string> = { buff: 'Buff pool', sabotage: 'Sabotage pool', general: 'treasure' };
+
+/** The team's own line for a granted reward: who took what from which pool, or that it resolved itself on leaving. */
+export function rewardFeedEntry(src: RewardSource): FeedEntry {
+  const names = list(src.items.map((i) => an(itemName(i.item))));
+  const base = { id: src.id, at: src.at, kind: 'reward' as const, mine: true, item: src.items[0]?.item };
+  if (src.source === 'key') return { ...base, text: `A key dropped with the loot: ${names}.` };
+  const from = src.pool ? ` from the ${POOL_LABEL[src.pool] ?? src.pool}` : '';
+  if (src.auto) return { ...base, text: `Your team left before choosing: the reward${from} was ${names}.` };
+  return { ...base, text: `${src.byUser || 'Your team'} took ${names}${from}.` };
 }
 
 /** The entries of `feed` that are new since `seen` and were not the viewer's own doing: what the client toasts. */

@@ -85,7 +85,7 @@ describe.skipIf(!handle)('Dink webhook', () => {
     const mp = multipart(loot);
     const r1 = await app.inject({ method: 'POST', url: url(), payload: mp.body, headers: { 'content-type': mp.contentType } });
     expect(r1.statusCode).toBe(200);
-    expect(r1.json()).toEqual({ counted: [{ name: 'Bones', quantity: 1, tracker: 'room' }], ignored: ['Coins'], roomDone: false });
+    expect(r1.json()).toEqual({ counted: [{ name: 'Bones', quantity: 1, tracker: 'room' }], ignored: ['Coins'], roomDone: false, reward: false });
 
     const game = await app.inject({ method: 'GET', url: '/api/game', cookies: cookie });
     expect(game.json().view.state.progress).toEqual({ bones: 1 });

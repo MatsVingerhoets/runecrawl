@@ -12,7 +12,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
-import type { RulesOverride, TeamState } from '@runecrawl/shared';
+import type { PendingReward, RulesOverride, TeamState } from '@runecrawl/shared';
 import { randomBytes } from 'node:crypto';
 
 const id = () => uuid('id').primaryKey().defaultRandom();
@@ -225,3 +225,33 @@ export const adminLog = pgTable('admin_log', {
   details: jsonb('details').$type<Record<string, unknown>>().notNull().default({}),
   createdAt: createdAt(),
 });
+
+/** Every reward granted (reward-02): Monster pools, keys, later chests / boss places / vault / trial / CA. Feeds the feed and the admin. */
+export const rewardLog = pgTable(
+  'reward_log',
+  {
+    id: id(),
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    /** The member who answered; null for an automatic resolve or a key drop. */
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    /** 'monster' | 'key' | later 'chest' | 'boss' | … */
+    source: text('source').notNull(),
+    pool: text('pool'),
+    rarity: text('rarity').notNull(),
+    /** The items granted (one per row normally; extra rolls land in one row). */
+    items: jsonb('items').$type<PendingReward['items']>().notNull().default([]),
+    /** Reward modifiers consumed (by source). */
+    modifiers: jsonb('modifiers').$type<string[]>().notNull().default([]),
+    /** True when the team left the room and the offer resolved itself. */
+    auto: boolean('auto').notNull().default(false),
+    pendingId: text('pending_id'),
+    room: text('room'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('reward_log_event_team_idx').on(t.eventId, t.teamId)],
+);

@@ -1,5 +1,7 @@
 /** Pure board + team-state model. No hidden information is stripped here: that is the server's job (fog of war). */
 
+import type { Rarity, RewardPool } from './rules.js';
+
 export type RoomId = string;
 export type LabyrinthId = string;
 export type ItemType = string; // inventory item id from the registry (items.ts): 'key:bronze', 'shield', 'cloak', …
@@ -228,11 +230,25 @@ export interface EncounterState {
   progress: Record<string, number>;
 }
 
+/**
+ * A reward offer waiting for the team (reward-02, `docs/DUNGEON-SYSTEMS.md` §6). `choose-pool`: the team picks Buff or
+ * Sabotage; `offer`: the rolled items wait for Accept. Unanswered offers resolve themselves when the team leaves `room`.
+ */
 export interface PendingReward {
   id: string;
+  /** 'monster' (a completed Monster Room); chests, boss places, vault, trial, CA, anvil, joker and the Scavenger Bag add theirs. */
   source: string;
   stage: 'choose-pool' | 'offer';
-  items: ItemType[];
+  /** The room it was earned in (and must be answered in). */
+  room: RoomId;
+  pool?: RewardPool;
+  /** The offer: one item normally; several with extra rolls (take all) or Greedy Hands (pick one). */
+  items: { item: ItemType; rarity: Rarity }[];
+  mode: 'all' | 'pick-one';
+  /** The reward modifiers this roll consumed (by source), logged on accept. */
+  modifiers: string[];
+  /** ISO time. */
+  createdAt: string;
 }
 
 export type EngineResult<T = TeamState> = { ok: true; state: T } | { ok: false; reason: string };

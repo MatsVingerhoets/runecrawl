@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray, ne } from 'drizzle-orm';
-import { DEFAULT_RULES, effectiveTask, normalizeState, resolveEventRules, reverseUnit, RulesError, taskComplete, validateRules, type EventRules, type RulesOverride, type TeamState, type Tracker } from '@runecrawl/shared';
+import { DEFAULT_RULES, effectiveTask, normalizeState, resolveEventRules, reverseUnit, RulesError, taskComplete, validateRules, withdrawRoomRewards, type EventRules, type RulesOverride, type TeamState, type Tracker } from '@runecrawl/shared';
+import { grantRoomRewards } from '../game/rewardLog.js';
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from '../game/boards/index.js';
 import { placeholderBoard } from '../game/boards/placeholder.js';
@@ -224,7 +225,7 @@ export async function undoDrop(db: Db, dropId: string) {
     const room = board.rooms[drop.tileId]!;
     const done = room.task ? taskComplete(effectiveTask(room.task, state, room.id, rules), progress) : true;
     const next: TeamState = {
-      ...state,
+      ...(done ? state : withdrawRoomRewards(state, room.id)), // reward-02: an unanswered offer of a room no longer done is withdrawn
       progress,
       currentRoomDone: done,
       completed: done ? state.completed : state.completed.filter((id) => id !== room.id),
@@ -243,7 +244,8 @@ export async function fixTeamState(db: Db, teamId: string, patch: { currentRoom?
   if (!team) throw new AdminError('unknown team', 404);
   const event = (await db.query.events.findFirst({ where: eq(schema.events.id, team.eventId) }))!;
   const board = getBoard(event.boardId);
-  const r = await withTeamStates(db, board, [team.id], ({ get, set }) => {
+  const rules = resolveEventRules(event.rules);
+  const r = await withTeamStates(db, board, [team.id], async ({ tx, get, set }) => {
     const state = get(team.id);
     let next: TeamState = { ...state };
     if (patch.currentRoom !== undefined) {
@@ -273,9 +275,11 @@ export async function fixTeamState(db: Db, teamId: string, patch: { currentRoom?
       next.inventory = inv;
     }
     next = normalizeState(board, next);
+    // reward-02: an admin confirming "room done" is a completion like any other — the offer and the key roll follow
+    next = (await grantRoomRewards(tx, { event, rules }, board, team.id, state, next)).state;
     set(team.id, next);
     return { ok: true, value: next };
-  });
+  }, undefined, { event, rules });
   if (!r.ok) throw new AdminError(r.reason);
   return r.value;
 }

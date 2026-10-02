@@ -66,6 +66,6 @@ export async function dinkRoutes(app: FastifyInstance, opts: { db: Db }): Promis
     }
     if (outcome.ignored.length) req.log.info({ team: ctx.team.id, reasons: outcome.reasons }, 'dink: items counted nothing');
     if (outcome.counted.length) app.live.broadcast({ type: 'update', eventId: ctx.event.id });
-    return { counted: outcome.counted, ignored: outcome.ignored, roomDone: outcome.roomDone };
+    return { counted: outcome.counted, ignored: outcome.ignored, roomDone: outcome.roomDone, reward: outcome.reward };
   });
 }

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { and, eq, gt } from 'drizzle-orm';
 import { routeProgress, type TeamState, type Tracker } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
+import { grantRoomRewards } from '../game/rewardLog.js';
 import { withTeamStates, type GameContext } from '../game/service.js';
 import type { DinkLoot } from './parse.js';
 
@@ -14,6 +15,8 @@ export interface DropOutcome {
   /** The same webhook body again inside the replay window: nothing changed. */
   replay: boolean;
   roomDone: boolean;
+  /** The room completion earned a Monster reward offer (reward-02). */
+  reward: boolean;
   state: TeamState;
 }
 
@@ -38,7 +41,7 @@ export const dinkHash = (body: unknown): string => createHash('sha256').update(J
 export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot: DinkLoot, raw: Record<string, unknown>, hash: string | null = null): Promise<DropOutcome> {
   const r = await withTeamStates(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
     const state = get(ctx.team.id);
-    const empty = { counted: [], ignored: [], reasons: {}, roomDone: state.currentRoomDone, state };
+    const empty = { counted: [], ignored: [], reasons: {}, roomDone: state.currentRoomDone, reward: false, state };
     if (hash && ctx.rules.dink.replayWindowSeconds > 0) {
       const since = new Date(Date.now() - ctx.rules.dink.replayWindowSeconds * 1000);
       const seen = await tx
@@ -56,14 +59,16 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
     );
     const counted = routed.counted.map((c) => ({ name: c.item, quantity: c.quantity, tracker: c.tracker }));
     const reasons = Object.fromEntries(routed.ignored.map((i) => [i.item, i.reason]));
+    // reward-02: a completed Monster Room offers its reward (and may drop a key) in the same transaction
+    const rewarded = counted.length ? await grantRoomRewards(tx, ctx, ctx.board, ctx.team.id, state, routed.state) : { state: routed.state, pending: null, key: null };
     if (counted.length) {
-      set(ctx.team.id, routed.state);
+      set(ctx.team.id, rewarded.state);
       await tx.insert(schema.drops).values(
         counted.map((c) => ({
           eventId: ctx.event.id,
           teamId: ctx.team.id,
           userId,
-          tileId: routed.state.currentRoom,
+          tileId: rewarded.state.currentRoom,
           itemName: c.name,
           quantity: c.quantity,
           source: 'dink' as const,
@@ -75,7 +80,7 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
         })),
       );
     }
-    return { ok: true, value: { counted, ignored: routed.ignored.map((i) => i.item), reasons, replay: false, roomDone: routed.state.currentRoomDone, state: routed.state } };
+    return { ok: true, value: { counted, ignored: routed.ignored.map((i) => i.item), reasons, replay: false, roomDone: rewarded.state.currentRoomDone, reward: !!rewarded.pending, state: rewarded.state } };
   });
   if (!r.ok) throw new Error(r.reason); // the callback never rejects
   return r.value;
