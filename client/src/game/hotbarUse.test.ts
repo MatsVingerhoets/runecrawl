@@ -147,6 +147,9 @@ describe('resultLine (item-07)', () => {
     expect(resultLine('reflected', { reflected: 'blocked:shield' })).toBe('A Mirror Charm sent it back at us, but our Shield blocked it.');
     expect(resultLine('armed', {})).toBeNull();
     expect(resultLine('applied', { sealed: 'shield' })).toBe('Our Shield is sealed away. No thief can take it.');
+    expect(resultLine('applied', { cursed: 'room', delta: 1 })).toBe('Cursed! Their task just got heavier.');
+    expect(resultLine('applied', { cursed: 'next-monster', delta: 1 })).toBe('Cursed! Their next task will be heavier.');
+    expect(resultLine('reflected', { reflected: 'applied', effect: 'applied', cursed: 'room' })).toBe('A Mirror Charm sent it back at us! Our own task just got heavier.');
     expect(resultLine('applied', { takeOut: 'shield' })).toBe('Our Shield is out of its pouch. A thief could take it again.');
   });
 });

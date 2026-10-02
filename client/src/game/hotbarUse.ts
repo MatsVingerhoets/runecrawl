@@ -120,6 +120,8 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
       if (typeof detail.sealed === 'string') return `Our ${itemName(detail.sealed)} is sealed away. No thief can take it.`;
       if (typeof detail.takeOut === 'string') return `Our ${itemName(detail.takeOut)} is out of its pouch. A thief could take it again.`;
       if (detail.swapped === true) return 'Swapped! We stand where they stood, and they where we did.';
+      if (detail.cursed === 'room') return 'Cursed! Their task just got heavier.';
+      if (detail.cursed === 'next-monster') return 'Cursed! Their next task will be heavier.';
       return stole ? `Got it! Their ${stole} is ours now.` : null;
     case 'no-effect':
       return 'They had nothing I could take.';
@@ -132,6 +134,8 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
       if (detail.reflected === 'blocked:shield') return `${back}, but our Shield blocked it.`;
       if (detail.reflected === 'blocked:portal-anchor') return `${back}, but our Portal Anchor held us.`;
       if (detail.effect === 'no-effect') return `${back}, but we had nothing they could take.`;
+      if (detail.cursed === 'room') return `${back}! Our own task just got heavier.`;
+      if (detail.cursed === 'next-monster') return `${back}! Our next task will be heavier.`;
       return stole ? `${back}! They took our ${stole}.` : `${back}!`;
     }
     default:

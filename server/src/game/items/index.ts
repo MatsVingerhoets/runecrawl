@@ -4,6 +4,7 @@ import { handler as bossLocatorHandler } from './boss-locator.js';
 import { handler as cartographersInkHandler } from './cartographers-ink.js';
 import { handler as clairvoyanceHandler } from './clairvoyance.js';
 import { cloakHandler } from './cloak.js';
+import { curseOfBurdenHandler } from './curse-of-burden.js';
 import { handler as dungeonCompassHandler } from './dungeon-compass.js';
 import { handler as oracleEyeHandler } from './oracle-eye.js';
 import { footprintsHandler } from './footprints.js';
@@ -41,6 +42,7 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'thiefs-hand': thiefsHandHandler,
   'sealed-pouch': sealedPouchHandler,
   'swap-stone': swapStoneHandler,
+  'curse-of-burden': curseOfBurdenHandler,
 };
 
 export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isKey(item) ? 'key' : item];

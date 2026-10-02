@@ -1,8 +1,8 @@
 ---
 title: Add Curse of Burden
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** Curse of Burden raises a rival team's current (or next) Monster task requirement by one.
