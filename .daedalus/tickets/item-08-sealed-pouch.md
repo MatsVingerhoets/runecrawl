@@ -1,8 +1,8 @@
 ---
 title: Add Sealed Pouch
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** A Sealed Pouch protects one owned item unit from theft until that unit is used or taken out.
