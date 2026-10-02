@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
-import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, type Texture, type Ticker } from 'pixi.js';
+import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, type Texture, type Ticker, Rectangle } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { agoLabel } from './ago';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
@@ -968,6 +968,8 @@ function drawSpeech(scene: Scene, props: PixiBoardProps) {
     const a = text(`> ${o.label}`, FONT.answer, { size: SPEECH_FONT_SIZE });
     a.eventMode = 'static';
     a.cursor = 'pointer';
+    // an explicit hit area: Pixi only hit-tests a text through one, and a finger needs more than the glyphs (anchor 0.5, 0 → origin top centre)
+    a.hitArea = new Rectangle(-a.width / 2 - pad, -P, a.width + 2 * pad, a.height + 2 * P);
     a.on('pointertap', (e) => { e.stopPropagation(); o.pick(); });
     lines.push(a);
   }

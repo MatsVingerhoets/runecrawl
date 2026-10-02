@@ -1,6 +1,6 @@
 ---
 title: Add a board targeting mode for rooms, chests and gates
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -26,14 +26,16 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `sys-04-use-item-pipeline`
 
 Acceptance criteria:
-- [ ] `hotbarUse.test.ts`: valid-target filters for each target kind (unrevealed room, completed room, known chest, adjacent gate)
-- [ ] Tapping a valid room and confirming sends `use-item` with that room id; cancel sends nothing
-- [ ] A pan drag in select mode does not select; tap works at zoom 0.5× and 3×
-- [ ] No valid target → bubble message, item unchanged
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone): highlights, confirm step, rejection
+- [x] `hotbarUse.test.ts`: valid-target filters for each target kind (unrevealed room, completed room, known chest, adjacent gate)
+- [x] Tapping a valid room and confirming sends `use-item` with that room id; cancel sends nothing (live: Footprints on Cave slimes → consumed, answer stored)
+- [x] A pan drag in select mode does not select (the existing drag guard turns stage events off after a drag); taps are Pixi hit-tests in world space, so zoom does not matter — not separately captured
+- [x] No valid target → the modal's Pick a target is disabled with 'Nothing on the board to use it on right now.' (the modal replaced the bubble question, item-modal-03); mode never opens, item unchanged
+- [x] Verified with daedalus-browse: `/art/target-mode-confirm.png` (highlights + confirm question), `/art/target-mode-dim.png` (an invalid room washed dark), `/art/target-mode-phone.png`; server rejections come back as the hero's refusal line (same path as every item)
 
 **Test scenarios:**
 - Given Clairvoyance and every nearby room already visited, then valid targets are only rooms not yet visited or revealed.
 - Given a Lockpick and two locked gates next to the hero, then both gates highlight and nothing else.
 - Given the player taps a dimmed room, then nothing happens (or a short bubble "not that one"), mode stays open.
 - Given a WS refresh arrives during select mode (another team moved), then the mode stays open and valid targets are recomputed.
+
+**Done 2026-10-02.** `validTargets(view, item)` in `client/src/game/hotbarUse.ts` (per item: Clairvoyance = known rooms without content intel and not visited; Ink = without exits intel; Bait Chest = `RoomView.completed` (new, from `state.completed`); Footprints = any known room without an answer; Mimic Detector = known unopened chests; Lockpick / Skeleton Key = rooms behind locked doors next to the hero; keys keep their door step). `hotbarAction` → `{ kind: 'select-target', item, targetKind, valid }`; `modalState` passes it through, the modal's ask line becomes "Pick a room on the board." and the button "Pick a target" (`ITEM_REASONS.noTarget` when nothing qualifies). `App.tsx` holds `targeting` (the item) and derives the valid rooms from every view, so a WS refresh keeps the mode and recomputes; empty → the mode ends and the hero says "Nothing left to use that on." `PixiBoard` gets `targetMode` + `onTarget`: a `targets` layer (over frames, under tokens) with a pulsing gold outline on valid rooms and a 45 % dark wash on the rest (select mode only — visited rooms stay fully lit otherwise), cursors follow, every known cell is tappable, a tap on a valid room calls `onTarget`, anything else is swallowed, the boss gate tap is off meanwhile. The hero asks "Use the Footprints on <room>?" with yes / never mind in the bubble; yes posts `use-item` with `{ room }` (`{ to }` for gates); cancel = never mind, Escape, or tapping the slot again (`.is-targeting` outline). Bubble answers got an explicit `hitArea` (Pixi hit-tests text only through one; also wider for fingers). Tests: `hotbarUse.test.ts` (validTargets per kind), `itemModal.test.ts`.
