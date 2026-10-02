@@ -37,7 +37,7 @@ export interface ItemDef {
   activation: ItemActivation;
   /** Rulebook / tooltip / modal text: 1–3 short sentences — effect, consequence, restriction (item-modal-04). */
   description: string;
-  /** The modal's warning line for hostile and one-way items (item-modal-04); absent for the rest. */
+  /** The modal's warning line for one-way items (item-modal-04); hostile items carry none (owner, 2026-10-02). */
   warning?: string;
   /** Thief's Hand may take it (false for every legendary). */
   stealable: boolean;
@@ -69,17 +69,17 @@ const LIST: ItemDef[] = [
   def({ id: 'mimic-detector', name: 'Mimic Detector', rarity: 'uncommon', pool: 'buff', target: 'known-chest', description: 'Tells you whether a chest you know about is a mimic. If it is, you may take one item from it without the fight.' }),
   def({ id: 'clairvoyance', name: 'Clairvoyance', rarity: 'rare', pool: 'buff', target: 'room', description: 'Reveals one unrevealed room: what it is and what it holds. It does not complete the room.' }),
   def({ id: 'random-teleport', name: 'Random Teleport', rarity: 'rare', pool: 'buff', description: 'Teleports your team to a random room in this labyrinth. Any task you were on is abandoned. Not from the boss room.', warning: 'One way. Your progress in this room is lost.' }),
-  def({ id: 'curse-of-burden', name: 'Curse of Burden', rarity: 'rare', pool: 'sabotage', target: 'team', hostile: 'team', description: 'Raises a rival team\'s current Monster task by one. Between tasks, it hits their next one. One curse per team at a time.', warning: 'Hostile. Their Shield blocks it, a Mirror Charm sends it back at you.' }),
-  def({ id: 'thiefs-hand', name: "Thief's Hand", rarity: 'rare', pool: 'sabotage', target: 'team', hostile: 'team', description: 'Steals one random item from a rival team. Legendary and sealed items cannot be taken. Used up even if they have nothing to steal.', warning: 'Hostile. Their Shield blocks it, a Mirror Charm sends it back at you.' }),
+  def({ id: 'curse-of-burden', name: 'Curse of Burden', rarity: 'rare', pool: 'sabotage', target: 'team', hostile: 'team', description: 'Raises a rival team\'s current Monster task by one. Between tasks, it hits their next one. One curse per team at a time.' }),
+  def({ id: 'thiefs-hand', name: "Thief's Hand", rarity: 'rare', pool: 'sabotage', target: 'team', hostile: 'team', description: 'Steals one random item from a rival team. Legendary and sealed items cannot be taken. Used up even if they have nothing to steal.' }),
   def({ id: 'smoke-bomb', name: 'Smoke Bomb', rarity: 'common', pool: 'buff', description: 'Escape the fight you are in. Your team returns to the room it came from, with no reward. Not from the boss room.', warning: 'One way. Your progress in this room is lost.' }),
   def({ id: 'lucky-coin', name: 'Lucky Coin', rarity: 'uncommon', pool: 'buff', target: 'pending-reward', activation: 'held', description: 'Lets you reroll a reward offer once. Spent from the offer\'s Reroll button.' }),
   def({ id: 'recall-stone', name: 'Recall Stone', rarity: 'uncommon', pool: 'buff', description: 'Takes your team back to this labyrinth\'s entrance. Any task you were on is abandoned. Not from the boss room.', warning: 'One way. Your progress in this room is lost.' }),
   def({ id: 'tracking-rune', name: 'Tracking Rune', rarity: 'rare', pool: 'sabotage', description: 'Shows where every rival team is right now. A snapshot: it does not follow them afterwards.' }),
   def({ id: 'ancient-compass', name: 'Ancient Compass', rarity: 'legendary', pool: 'buff', description: 'Reveals the nearest special room you have not visited, and what kind it is. Kept if there is nothing left to find.' }),
-  def({ id: 'bait-chest', name: 'Bait Chest', rarity: 'rare', pool: 'sabotage', target: 'room', hostile: 'trap', description: 'Leaves a mimic trap in a room your team completed. The first rival team to enter springs it.', warning: 'Hostile. Their Shield blocks the trap when it springs.' }),
+  def({ id: 'bait-chest', name: 'Bait Chest', rarity: 'rare', pool: 'sabotage', target: 'room', hostile: 'trap', description: 'Leaves a mimic trap in a room your team completed. The first rival team to enter springs it.' }),
   def({ id: 'footprints', name: 'Footprints', rarity: 'common', pool: 'buff', target: 'room', description: 'Pick a room you know. Shows whether rival teams have passed through it or completed it.' }),
   def({ id: 'lockpick-set', name: 'Lockpick Set', rarity: 'common', pool: 'buff', target: 'adjacent-gate', description: 'Try to pick a locked door next to you. It may fail. Used up either way.' }),
-  def({ id: 'swap-stone', name: 'Swap Stone', rarity: 'legendary', pool: 'sabotage', target: 'team', hostile: 'team', relocates: true, description: 'Swaps your team\'s position with a rival team in the same labyrinth. Both teams abandon the task they were on. Not into or out of boss, teleport or vault rooms.', warning: 'Hostile. Their Portal Anchor or Shield blocks it. It moves your team too.' }),
+  def({ id: 'swap-stone', name: 'Swap Stone', rarity: 'legendary', pool: 'sabotage', target: 'team', hostile: 'team', relocates: true, description: 'Swaps your team\'s position with a rival team in the same labyrinth. Both teams abandon the task they were on. Not into or out of boss, teleport or vault rooms.' }),
   def({ id: 'greedy-hands', name: 'Greedy Hands', rarity: 'uncommon', pool: 'buff', activation: 'arm', description: 'Arm it now. Your next item reward offers three items of the same rarity, and you pick one.' }),
   def({ id: 'scavenger-bag', name: 'Scavenger Bag', rarity: 'common', pool: 'buff', activation: 'arm', description: 'Arm it now. The next Monster Room you complete gives an extra common item.' }),
   def({ id: 'mirror-charm', name: 'Mirror Charm', rarity: 'legendary', pool: 'buff', activation: 'held', description: 'Reflects the next hostile item used on your team back at its user. Used up when it reflects.' }),
@@ -91,7 +91,7 @@ const LIST: ItemDef[] = [
   def({ id: 'portal-anchor', name: 'Portal Anchor', rarity: 'uncommon', pool: 'buff', activation: 'held', description: 'Blocks the next item that would move your team against its will. Used up when it blocks.' }),
   def({ id: 'treasure-map', name: 'Treasure Map', rarity: 'rare', pool: 'buff', description: 'Marks one chest in this labyrinth that nobody has opened yet. Not what is inside.' }),
   def({ id: 'oracle-eye', name: 'Oracle Eye', rarity: 'rare', pool: 'buff', target: 'direction', description: 'Pick a direction. Reveals what the next few rooms that way hold.' }),
-  def({ id: 'blood-contract', name: 'Blood Contract', rarity: 'rare', pool: 'sabotage', target: 'team+task', hostile: 'team', description: 'Pick one of three tasks and bind a rival team to it. Their dungeon tasks are frozen until they finish it. One contract per team at a time.', warning: 'Hostile. Their Shield blocks it, a Mirror Charm sends it back at you.' }),
+  def({ id: 'blood-contract', name: 'Blood Contract', rarity: 'rare', pool: 'sabotage', target: 'team+task', hostile: 'team', description: 'Pick one of three tasks and bind a rival team to it. Their dungeon tasks are frozen until they finish it. One contract per team at a time.' }),
 ];
 
 /** Key metals, in hotbar order. A key is `key:<metal>` and opens the doors that take that metal. */

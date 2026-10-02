@@ -2,6 +2,7 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-02 — **No hostile warning line in the item modal** (owner: "i would not put the hostile text"). Hostile items show name, sprite, rarity and description only; the one-way warning ("One way. Your progress in this room is lost.") stays for Smoke Bomb, Recall Stone and Random Teleport. `ItemDef.warning` remains the slot for it.
 - 2026-10-02 — **Item modal: the door choice is a second step of the same modal (the buttons swap for one red button per fitting door + Cancel), not a separate picker.** item-modal-03. The spec puts the target choice "after Use item"; staying in the frame avoids a second window for the commonest case. The `sys-12` / `sys-13` pickers (rooms, teams) will be separate because they need the board.
 - 2026-10-02 — **The hero's speech bubble stays for what the server says (refusals, the stale-click line); the modal only replaces the question.** Outcome feedback still comes from the hero on the board (owner, 2026-10-01); `itemPrompt` is gone.
 - 2026-10-02 — **Rarity is a small brass text line under the sprite; the hostile warning a red text line under the description — text, never colour alone.** item-modal-03, spec §2.
