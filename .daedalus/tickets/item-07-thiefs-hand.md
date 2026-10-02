@@ -1,8 +1,8 @@
 ---
 title: Add Thief's Hand
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** Thief's Hand steals one random stealable item unit from a chosen rival team.
