@@ -113,6 +113,13 @@ export const refusalLine = (reason: string): string => (reason === 'not usable y
  * The hero's line after a use that the board cannot show by itself (item-07): what was stolen, a protection that
  * blocked it, a Mirror Charm that sent it back. Items whose effect shows on the board (hints, intel, a move) say nothing.
  */
+/** What the hero says when an arm item is armed (its trigger comes later, so the line names it). */
+const ARMED_LINES: Record<string, string> = {
+  'scavenger-bag': 'Bag armed. The next Monster Room we clear gives an extra find.',
+  'greedy-hands': 'Hands armed. Our next reward offers three, and we keep one.',
+  'mimic-lure': 'Lure armed. Our next chest will be a mimic.',
+};
+
 export function resultLine(outcome: string, detail: Record<string, unknown>): string | null {
   const stole = typeof detail.stole === 'string' ? itemName(detail.stole) : null;
   switch (outcome) {
@@ -124,6 +131,8 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
       if (detail.cursed === 'next-monster') return 'Cursed! Their next task will be heavier.';
       if (detail.picked === true) return 'Click! The lock gave way.';
       return stole ? `Got it! Their ${stole} is ours now.` : null;
+    case 'armed':
+      return ARMED_LINES[String(detail.armed)] ?? 'Armed and waiting.';
     case 'no-effect':
       if (detail.picked === false) return 'The lockpick snapped. The door stays shut.';
       return detail.nothingToSteal ? 'They had nothing I could take.' : 'Nothing happened.';

@@ -1,6 +1,6 @@
 ---
 title: Add Scavenger Bag (+1 Common on the next Monster Room)
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -25,14 +25,16 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `reward-02-pending-rewards`, `sys-04-use-item-pipeline`
 
 Acceptance criteria:
-- [ ] Arming moves the bag from the inventory to `armed`
-- [ ] Next Monster completion creates the normal `choose-pool` plus one Common `scavenger` offer; the bag is gone
-- [ ] Cloak-bypassed rooms and boss rooms (default) do not trigger it; the bag stays armed
-- [ ] `includesBoss` true triggers it on a boss clear
-- [ ] Count/rarity/pool overrides change the extra (tested with count 2, rarity 'uncommon')
+- [x] Arming moves the bag from the inventory to `armed`
+- [x] Next Monster completion creates the normal `choose-pool` plus one Common `scavenger` offer; the bag is gone
+- [x] Cloak-bypassed rooms and boss rooms (default) do not trigger it; the bag stays armed
+- [x] `includesBoss` true triggers it on a boss clear
+- [x] Count/rarity/pool overrides change the extra (tested with count 2, rarity 'uncommon')
 
 **Test scenarios:**
 - Given an armed bag and a room already completed earlier, when the team re-enters it, then nothing triggers.
 - Given an armed bag and a completion racing with a Thief's Hand on the team, then the bag is not stealable and the transaction order keeps both effects.
 - Given the team leaves before answering, then both the pool choice and the extra auto-resolve.
 - Given two bags (if stacking is allowed by rules), then only one triggers per completion.
+
+**Done 2026-10-02.** `scavengerOn` in `shared/src/game/pending.ts` (called by `monsterRewardOn`, so Dink and the admin "room done" fix share it): first completion of a task room, or a boss clear with `scavengerBag.includesBoss` (`earnsBossClear`), while a `scavenger-bag` is armed → one `offer` `{ source: 'scavenger', pool, items: count × roll(rarity) }`, listed after the pool choice so the team answers that first; one bag per completion; the bag leaves `armed` in the same transaction. Handler `server/src/game/items/scavenger-bag.ts` is empty on purpose (arming is the pipeline's job). The pipeline's `armed` result now carries `detail.armed = item`, so the hero says "Bag armed. The next Monster Room we clear gives an extra find." and the panel lists "Armed: …" (`TeamView.state.armed`). Feed: "X took a Shield the Scavenger Bag found." / auto variant. Live: arm → Dink completion → pool offer → the scavenger offer appears next (https://runecrawl-dev.matsv.me/art/reward-scavenger-offer.png: "Your Scavenger Bag found this. Take it?"). Note: the extra is logged with `modifiers: ['scavenger-bag']`; Greedy Hands on extras follows `greedyHands.appliesToExtras` in `reward-05`.

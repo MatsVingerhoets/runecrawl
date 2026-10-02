@@ -112,3 +112,56 @@ describe('autoResolve (leaving the room)', () => {
     expect(withdrawRoomRewards(s, 'b').pendingRewards).toEqual(s.pendingRewards);
   });
 });
+
+describe('Scavenger Bag (reward-06)', () => {
+  const armed = (s: TeamState, n = 1): TeamState => ({ ...s, armed: Array.from({ length: n }, (_, i) => ({ item: 'scavenger-bag', since: `2026-10-02T0${i}:00:00Z` })) });
+  const rulesWith = (over: Partial<EventRules['scavengerBag']>): EventRules => ({ ...noKeys, scavengerBag: { ...noKeys.scavengerBag, ...over } });
+  it('the next Monster completion adds one common offer from the general pool after the pool choice; the bag is gone', () => {
+    const before = armed(inA());
+    const r = monsterRewardOn(board, before, complete(before), noKeys, seededRng('s'), 'p1', now);
+    expect(r.pending!.id).toBe('p1');
+    expect(r.extras).toHaveLength(1);
+    expect(r.extras[0]).toMatchObject({ id: 'p1:scavenger', source: 'scavenger', stage: 'offer', pool: 'general', mode: 'all', modifiers: ['scavenger-bag'] });
+    expect(r.extras[0]!.items).toHaveLength(1);
+    expect(r.extras[0]!.items[0]!.rarity).toBe('common');
+    expect(itemDef(r.extras[0]!.items[0]!.item)!.pools).toContain('general');
+    expect(r.state.pendingRewards.map((p) => p.id)).toEqual(['p1', 'p1:scavenger']);
+    expect(r.state.armed).toEqual([]);
+    // the extra follows the normal lifecycle
+    expect(ok(acceptReward(r.state, 'p1:scavenger')).granted).toEqual([r.extras[0]!.items[0]!.item]);
+    const left = autoResolve(r.state, noKeys, (p) => seededRng(p.id));
+    expect(left.resolved.map((x) => x.pending.source)).toEqual(['monster', 'scavenger']);
+  });
+  it('two bags: one fires per completion', () => {
+    const before = armed(inA(), 2);
+    const r = monsterRewardOn(board, before, complete(before), noKeys, seededRng('s'), 'p1', now);
+    expect(r.extras).toHaveLength(1);
+    expect(r.state.armed).toHaveLength(1);
+  });
+  it('bypassed rooms and boss rooms (default) leave the bag armed; includesBoss triggers it on a boss clear', () => {
+    const before = armed(inA());
+    const cloaked = ok(cloakRoom(board, before, DEFAULT_RULES)).state;
+    expect(monsterRewardOn(board, before, cloaked, noKeys, seededRng('s'), 'p', now)).toMatchObject({ extras: [], pending: null });
+    expect(monsterRewardOn(board, before, cloaked, noKeys, seededRng('s'), 'p', now).state.armed).toHaveLength(1);
+    const atBoss = armed(ok(move(board, complete(inA()), 'boss1')).state);
+    const cleared = ok(applyDrop(board, atBoss, 'Giant key')).state;
+    const plain = monsterRewardOn(board, atBoss, cleared, noKeys, seededRng('s'), 'b', now);
+    expect(plain.extras).toEqual([]);
+    expect(plain.state.armed).toHaveLength(1);
+    const withBoss = monsterRewardOn(board, atBoss, cleared, rulesWith({ includesBoss: true }), seededRng('s'), 'b', now);
+    expect(withBoss.pending).toBeNull(); // the boss pays through placements, not the pool choice
+    expect(withBoss.extras).toHaveLength(1);
+    expect(withBoss.state.armed).toEqual([]);
+    expect(withBoss.state.pendingRewards.map((p) => p.source)).toEqual(['scavenger']);
+  });
+  it('count / rarity / pool come from the rules', () => {
+    const before = armed(inA());
+    const r = monsterRewardOn(board, before, complete(before), rulesWith({ count: 2, rarity: 'uncommon', pool: 'buff' }), seededRng('s'), 'p1', now);
+    expect(r.extras[0]!.items).toHaveLength(2);
+    for (const it of r.extras[0]!.items) {
+      expect(it.rarity).toBe('uncommon');
+      expect(itemDef(it.item)!.pools).toContain('buff');
+    }
+    expect(r.extras[0]!.pool).toBe('buff');
+  });
+});

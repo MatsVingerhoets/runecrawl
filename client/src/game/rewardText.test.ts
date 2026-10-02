@@ -22,5 +22,6 @@ describe('reward text (reward-02)', () => {
     expect(offerAsk(p({ pool: 'sabotage', items: [{ item: 'shield', rarity: 'rare' }, { item: 'cloak', rarity: 'rare' }] }))).toBe('From the Sabotage pool. Take them?');
     expect(offerAsk(p({ mode: 'pick-one' }))).toBe('From the Buff pool. Pick one.');
     expect(offerAsk(p({ pool: undefined }))).toBe('Your reward. Take it?');
+    expect(offerAsk(p({ source: 'scavenger', pool: 'general' }))).toBe('Your Scavenger Bag found this. Take it?');
   });
 });

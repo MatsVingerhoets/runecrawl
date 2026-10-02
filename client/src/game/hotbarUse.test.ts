@@ -148,7 +148,7 @@ describe('resultLine (item-07)', () => {
     expect(resultLine('reflected', { reflected: 'applied', effect: 'applied', stole: 'cloak' })).toBe('A Mirror Charm sent it back at us! They took our Cloak of Invisibility.');
     expect(resultLine('reflected', { reflected: 'applied', effect: 'no-effect' })).toBe('A Mirror Charm sent it back at us, but we had nothing they could take.');
     expect(resultLine('reflected', { reflected: 'blocked:shield' })).toBe('A Mirror Charm sent it back at us, but our Shield blocked it.');
-    expect(resultLine('armed', {})).toBeNull();
+    expect(resultLine('armed', {})).toBe('Armed and waiting.'); // reward-05/06: arming is invisible on the board, so the hero says it
     expect(resultLine('applied', { sealed: 'shield' })).toBe('Our Shield is sealed away. No thief can take it.');
     expect(resultLine('applied', { cursed: 'room', delta: 1 })).toBe('Cursed! Their task just got heavier.');
     expect(resultLine('applied', { cursed: 'next-monster', delta: 1 })).toBe('Cursed! Their next task will be heavier.');
@@ -166,5 +166,13 @@ describe('pouched units (item-08)', () => {
     expect(pouchedNote(v, 'cloak')).toBe('Sealed in a pouch: no thief can take it.');
     expect(pouchedNote(v, 'smoke-bomb')).toBe('All 3 sealed in pouches: no thief can take them.');
     expect(pouchedNote(v, 'footprints')).toBeNull();
+  });
+});
+
+describe('resultLine: armed items (reward-05/06)', () => {
+  it('names what the armed item waits for', () => {
+    expect(resultLine('armed', { armed: 'scavenger-bag' })).toBe('Bag armed. The next Monster Room we clear gives an extra find.');
+    expect(resultLine('armed', { armed: 'greedy-hands' })).toBe('Hands armed. Our next reward offers three, and we keep one.');
+    expect(resultLine('armed', {})).toBe('Armed and waiting.');
   });
 });

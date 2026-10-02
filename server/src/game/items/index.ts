@@ -15,6 +15,7 @@ import { lockpickSetHandler } from './lockpick-set.js';
 import { skeletonKeyHandler } from './skeleton-key.js';
 import { randomTeleportHandler } from './random-teleport.js';
 import { recallStoneHandler } from './recall-stone.js';
+import { scavengerBagHandler } from './scavenger-bag.js';
 import { sealedPouchHandler } from './sealed-pouch.js';
 import { smokeBombHandler } from './smoke-bomb.js';
 import { swapStoneHandler } from './swap-stone.js';
@@ -47,6 +48,7 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'curse-of-burden': curseOfBurdenHandler,
   'lockpick-set': lockpickSetHandler,
   'skeleton-key': skeletonKeyHandler,
+  'scavenger-bag': scavengerBagHandler,
 };
 
 export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isKey(item) ? 'key' : item];

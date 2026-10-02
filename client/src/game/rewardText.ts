@@ -23,7 +23,7 @@ export const offerTitle = (p: PendingReward): string => (p.items.length === 1 ? 
 
 /** The question under an offer: where it came from, and what pressing the button does. */
 export function offerAsk(p: PendingReward): string {
-  const from = p.pool ? `From the ${POOL_LABEL[p.pool] ?? p.pool}` : 'Your reward';
+  const from = p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.pool ? `From the ${POOL_LABEL[p.pool] ?? p.pool}` : 'Your reward';
   if (p.mode === 'pick-one') return `${from}. Pick one.`;
   return `${from}. ${p.items.length === 1 ? 'Take it?' : 'Take them?'}`;
 }

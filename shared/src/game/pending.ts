@@ -9,7 +9,7 @@ import { RARITIES, type EventRules, type Rarity, type RewardPool } from './rules
 import { roll } from './rewards.js';
 import type { Board, ItemType, PendingReward, RewardModifier, RoomId, TeamState } from './types.js';
 
-type Rules = Pick<EventRules, 'rewards'>;
+type Rules = Pick<EventRules, 'rewards' | 'scavengerBag'>;
 type Rng = () => number;
 
 export type PendingResult<T = object> = ({ ok: true; state: TeamState } & T) | { ok: false; reason: string };
@@ -36,6 +36,15 @@ export function earnsMonsterReward(board: Board, before: TeamState, after: TeamS
   return true;
 }
 
+/** A boss room's first clear (boss placements pay their own reward; the Scavenger Bag may join with `scavengerBag.includesBoss`). */
+export function earnsBossClear(board: Board, before: TeamState, after: TeamState): boolean {
+  const room = board.rooms[after.currentRoom];
+  if (!room?.task || room.kind !== 'boss') return false;
+  if (before.currentRoom !== after.currentRoom) return false;
+  if (before.currentRoomDone || !after.currentRoomDone) return false;
+  return !before.completed.includes(room.id) && !after.bypassed.includes(room.id);
+}
+
 /** The metal of a dropped key: one the doors of this labyrinth take (else any metal), picked with `rng`. */
 export function keyMetalFor(board: Board, room: RoomId, rng: Rng): ItemType {
   const lab = board.rooms[room]?.labyrinth;
@@ -50,6 +59,30 @@ export interface CompletionRewards {
   pending: PendingReward | null;
   /** The key that dropped alongside (`rewards.keyDropChance`), already in the inventory. */
   key: ItemType | null;
+  /** Extra offers the completion triggered (an armed Scavenger Bag, reward-06). */
+  extras: PendingReward[];
+}
+
+/**
+ * Scavenger Bag (reward-06, §6 Extras): an armed bag turns the next completed Monster Room (a boss clear too with
+ * `scavengerBag.includesBoss`) into one extra offer of `count` items at `rarity` from `pool`, and is used up. One bag
+ * per completion, however many are armed.
+ */
+export function scavengerOn(board: Board, before: TeamState, after: TeamState, rules: Rules, rng: Rng, id: string, now: Date): { state: TeamState; extra: PendingReward | null } {
+  const at = after.armed.findIndex((a) => a.item === 'scavenger-bag');
+  if (at < 0) return { state: after, extra: null };
+  const fires = earnsMonsterReward(board, before, after) || (rules.scavengerBag.includesBoss && earnsBossClear(board, before, after));
+  if (!fires) return { state: after, extra: null };
+  const cfg = rules.scavengerBag;
+  const items: PendingReward['items'] = [];
+  for (let i = 0; i < cfg.count; i++) {
+    const r = roll(cfg.pool, rules, rng, { rarity: cfg.rarity });
+    if (r.ok) items.push({ item: r.item, rarity: r.rarity });
+  }
+  const armed = after.armed.filter((_, i) => i !== at);
+  if (items.length === 0) return { state: { ...after, armed }, extra: null }; // nothing to roll: the bag is still spent
+  const extra: PendingReward = { id, source: 'scavenger', stage: 'offer', room: after.currentRoom, pool: cfg.pool, items, mode: 'all', modifiers: ['scavenger-bag'], createdAt: now.toISOString() };
+  return { state: { ...after, armed, pendingRewards: [...after.pendingRewards, extra] }, extra };
 }
 
 /**
@@ -57,15 +90,18 @@ export interface CompletionRewards {
  * Monster Room offer and rolls the independent key drop. Never throws, never touches progress or completion.
  */
 export function monsterRewardOn(board: Board, before: TeamState, after: TeamState, rules: Rules, rng: Rng, id: string, now: Date): CompletionRewards {
-  if (!earnsMonsterReward(board, before, after)) return { state: after, pending: null, key: null };
+  const scav = scavengerOn(board, before, after, rules, rng, `${id}:scavenger`, now);
+  const extras = scav.extra ? [scav.extra] : [];
+  if (!earnsMonsterReward(board, before, after)) return { state: scav.state, pending: null, key: null, extras };
   const pending: PendingReward = { id, source: 'monster', stage: 'choose-pool', room: after.currentRoom, items: [], mode: 'all', modifiers: [], createdAt: now.toISOString() };
-  let state: TeamState = { ...after, pendingRewards: [...after.pendingRewards, pending] };
+  // the pool choice is listed first: the team answers it before the extra
+  let state: TeamState = { ...scav.state, pendingRewards: [...after.pendingRewards, pending, ...extras] };
   let key: ItemType | null = null;
   if (rng() < rules.rewards.keyDropChance) {
     key = keyMetalFor(board, after.currentRoom, rng);
     state = { ...state, inventory: { ...state.inventory, [key]: (state.inventory[key] ?? 0) + 1 } };
   }
-  return { state, pending, key };
+  return { state, pending, key, extras };
 }
 
 /** The reward modifiers that apply to a source ('monster' → `next-monster`, 'boss' → `next-boss`). */

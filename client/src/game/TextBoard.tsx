@@ -57,6 +57,7 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
         </p>
       )}
       {lastLoot && <p className="loot">You found: {lastLoot.map(itemLabel).join(', ') || 'nothing'}</p>}
+      {!!view.state.armed?.length && <p className="status">Armed: {view.state.armed.map(itemName).join(', ')}</p>} {/* reward-05/06: out of the hotbar until they trigger */}
       {!!view.pendingRewards?.length && onOpenReward && (
         <p>
           <button className="reward-waiting" onClick={onOpenReward}>Claim your reward…</button> <span className="status">(it resolves itself when you leave the room)</span>

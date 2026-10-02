@@ -83,6 +83,8 @@ export interface TeamView {
     moves: MoveOption[];
     /** The team state's write counter; sent back with every action so a stale click is refused (sys-16). */
     rev: number;
+    /** Armed items waiting for their trigger (Greedy Hands, Scavenger Bag, Mimic Lure), by id; out of the hotbar. */
+    armed?: string[];
   };
   /** Tracking Rune snapshot of the rivals (sys-06 / item-11); absent in fixtures. */
   sightings?: Sighting[];
@@ -178,6 +180,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       finished: state.finished,
       moves: availableMoves(board, state),
       rev: state.rev,
+      armed: state.armed.map((a) => a.item),
     },
     sightings: state.sightings,
     hints: state.hints,

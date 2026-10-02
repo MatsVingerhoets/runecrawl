@@ -104,7 +104,7 @@ export async function useItem(
       // armed items leave the inventory (cannot be stolen) and wait for their trigger
       consumed = { ...consumed, armed: [...consumed.armed, { item, since: now.toISOString() }] };
       states.set(me, consumed);
-      result = { outcome: 'armed' };
+      result = { outcome: 'armed', detail: { armed: item } };
     } else {
       states.set(me, consumed);
       const kind = hostileKind(def);
