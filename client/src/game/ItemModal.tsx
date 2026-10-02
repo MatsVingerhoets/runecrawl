@@ -14,7 +14,8 @@ interface ItemModalProps {
   /** Called once the close fade has finished: unmount the modal. */
   onClose: () => void;
   onUseKey: (to: string) => void;
-  onUseItem: (item: string) => void;
+  /** `target` when the modal picked one itself (a direction, sys-13). */
+  onUseItem: (item: string, target?: Record<string, string>) => void;
   /** The item needs a place: the board's select mode opens with these rooms (sys-12). */
   onSelectTarget?: (item: string, targetKind: TargetKind, valid: string[]) => void;
   /** Second visit after the board pick (sys-12, owner: every item confirms in the modal): the chosen place by name; Use item fires `onUseTarget`. */
@@ -39,7 +40,9 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
   const def = itemDef(item);
   const live: ModalState = confirmTarget ? { kind: 'use-target' } : modalState(view, item);
   const state = preview?.doors ? { kind: 'doors' as const, doors: [{ to: 'n', label: 'The north door' }, { to: 'e', label: 'The east door' }] } : live;
-  const [step, setStep] = useState<'confirm' | 'doors'>(preview?.doors ? 'doors' : 'confirm');
+  const [step, setStep] = useState<'confirm' | 'doors' | 'direction'>(preview?.doors ? 'doors' : 'confirm');
+  // a pick made inside the modal (direction step): the confirm visit names it; Cancel there goes back to the step
+  const [picked, setPicked] = useState<{ label: string; target: Record<string, string>; back: 'direction' } | null>(null);
   const [closing, setClosing] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -76,12 +79,16 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
     if (state.kind === 'use-item') { onUseItem(state.item); close(); }
     else if (state.kind === 'use-target') { onUseTarget?.(); close(); }
     else if (state.kind === 'select-target') { onSelectTarget?.(state.item, state.targetKind, state.valid); close(); }
+    else if (state.kind === 'pick-direction') setStep('direction');
     else if (state.kind === 'doors') {
       if (state.doors.length === 1) { onUseKey(state.doors[0]!.to); close(); }
       else setStep('doors');
     }
   };
   const openDoor = (to: string) => { onUseKey(to); close(); };
+  const pickDirection = (dir: string, label: string) => { setPicked({ label: `the ${label.toLowerCase()}`, target: { direction: dir }, back: 'direction' }); setStep('confirm'); };
+  const usePicked = () => { if (picked) { onUseItem(item, picked.target); close(); } };
+  const cancelPicked = () => { if (picked) { setStep(picked.back); setPicked(null); } };
 
   const faces = { forcePressed: preview?.pressed, forceHover: preview?.hover };
   return (
@@ -94,11 +101,23 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
           <ModalPanel>{def?.description ?? 'An item nobody has written up yet.'}</ModalPanel>
           {def?.warning && <p className="modal-warning">{def.warning}</p>}
           <ModalDivider />
-          {step === 'confirm' ? (
+          {step === 'confirm' && picked ? (
             <>
-              <p className="modal-ask">{state.kind === 'use-target' ? `Use the ${itemName(item)} on ${confirmTarget!.label}?` : state.kind === 'select-target' ? TARGET_ASK[state.targetKind] : 'Use this item now?'}</p>
-              <ModalButton look="use" disabled={state.kind === 'disabled'} onClick={useIt} {...faces}>{state.kind === 'select-target' ? 'Pick a target' : 'Use item'}</ModalButton>
+              <p className="modal-ask">Use the {itemName(item)} towards {picked.label}?</p>
+              <ModalButton look="use" onClick={usePicked} {...faces}>Use item</ModalButton>
+              <ModalButton look="cancel" onClick={cancelPicked} forceHover={preview?.hover}>Cancel</ModalButton>
+            </>
+          ) : step === 'confirm' ? (
+            <>
+              <p className="modal-ask">{state.kind === 'use-target' ? `Use the ${itemName(item)} on ${confirmTarget!.label}?` : state.kind === 'select-target' ? TARGET_ASK[state.targetKind] : state.kind === 'pick-direction' ? 'Pick a direction from where you stand.' : 'Use this item now?'}</p>
+              <ModalButton look="use" disabled={state.kind === 'disabled'} onClick={useIt} {...faces}>{state.kind === 'select-target' ? 'Pick a target' : state.kind === 'pick-direction' ? 'Pick a direction' : 'Use item'}</ModalButton>
               {state.kind === 'disabled' && <p className="modal-reason">{state.reason}</p>}
+              <ModalButton look="cancel" onClick={close} forceHover={preview?.hover}>Cancel</ModalButton>
+            </>
+          ) : step === 'direction' ? (
+            <>
+              <p className="modal-ask">Which way?</p>
+              {state.kind === 'pick-direction' && state.directions.map((d) => <ModalButton key={d.dir} look="use" disabled={!d.enabled} onClick={() => pickDirection(d.dir, d.label)} {...faces}>{d.label}</ModalButton>)}
               <ModalButton look="cancel" onClick={close} forceHover={preview?.hover}>Cancel</ModalButton>
             </>
           ) : (

@@ -1,5 +1,5 @@
 import { ITEM_REASONS, itemDef, type Rarity, type TeamView } from '@runecrawl/shared';
-import { hotbarAction, NO_TARGET_NOTE, type TargetKind } from './hotbarUse';
+import { hotbarAction, NO_TARGET_NOTE, type DirectionChoice, type TargetKind } from './hotbarUse';
 
 /**
  * The item-use modal's rules (item-modal-03, art/ITEM-MODAL.md §1 + §5): pure, so they are tested without a DOM. One
@@ -16,6 +16,8 @@ export type ModalState =
   | { kind: 'select-target'; item: string; targetKind: TargetKind; valid: string[] }
   /** The place was picked on the board: this visit confirms it (the component sets this, not `modalState`). */
   | { kind: 'use-target' }
+  /** Use item opens the direction step inside the modal (sys-13); the pick is confirmed before the request. */
+  | { kind: 'pick-direction'; item: string; directions: DirectionChoice[] }
   /** Use item is disabled; the reason is shown under it and the modal stays open. */
   | { kind: 'disabled'; reason: string };
 

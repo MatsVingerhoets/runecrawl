@@ -27,8 +27,8 @@ const itemTitle = (item: string, n: number) => [`${itemName(item)}${n > 1 ? ` ×
 interface HotbarProps {
   view: TeamView;
   onUseKey: (to: string) => void;
-  /** Uses an item without a target (sys-04), after the player pressed Use item. */
-  onUseItem: (item: string) => void;
+  /** Uses an item after the player pressed Use item (sys-04); `target` when the modal picked one itself (a direction, sys-13). */
+  onUseItem: (item: string, target?: Record<string, string>) => void;
   /** The item needs a place on the board (sys-12): enters select mode with the rooms that qualify. */
   onSelectTarget?: (item: string, targetKind: TargetKind, valid: string[]) => void;
   /** The item the board is picking a target for; tapping its slot again cancels (sys-12). */

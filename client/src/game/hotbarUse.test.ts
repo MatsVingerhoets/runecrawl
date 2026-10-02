@@ -1,6 +1,6 @@
 import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { hotbarAction, hotbarItems, NO_TARGET_NOTE, validTargets } from './hotbarUse';
+import { directionChoices, hotbarAction, hotbarItems, NO_TARGET_NOTE, validTargets } from './hotbarUse';
 
 // C(1,1) current; N(1,0) behind a bronze-key door, E(2,1) behind a bronze-key door already opened, W(0,1) behind an
 // iron-key door, S(1,2) open passage
@@ -84,5 +84,16 @@ describe('validTargets (sys-12)', () => {
 
   it('null for items without a board target', () => {
     for (const item of ['smoke-bomb', 'shield', 'oracle-eye', 'swap-stone', 'key:bronze', 'foo']) expect(validTargets(v, item)).toBeNull();
+  });
+});
+
+describe('directionChoices (sys-13, Oracle Eye)', () => {
+  it('enables a direction when a room position lies that way: by the grid shape, else by a known room', () => {
+    const grid = { ...view(doors), board: { id: 'b', name: 'b', labyrinths: [{ id: 'l', name: 'l', grid: { cols: 3, rows: 3, mask: ['###', '##.', '.#.'] } }] } };
+    expect(directionChoices(grid)).toEqual([{ dir: 'N', label: 'North', enabled: true }, { dir: 'E', label: 'East', enabled: false }, { dir: 'S', label: 'South', enabled: true }, { dir: 'W', label: 'West', enabled: true }]);
+    expect(directionChoices(view(doors)).map((d) => d.enabled)).toEqual([true, true, true, true]); // N E S W are all known rooms
+    expect(hotbarAction(grid, 'oracle-eye')).toMatchObject({ kind: 'pick-direction', item: 'oracle-eye' });
+    const nowhere = { ...grid, board: { ...grid.board, labyrinths: [{ id: 'l', name: 'l', grid: { cols: 3, rows: 3, mask: ['...', '.#.', '...'] } }] } };
+    expect(hotbarAction(nowhere, 'oracle-eye')).toEqual({ kind: 'info', note: NO_TARGET_NOTE });
   });
 });

@@ -1,8 +1,8 @@
 ---
 title: Add Clairvoyance, Cartographer's Ink and Oracle Eye
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** Three scouting items reveal hidden rooms through the fog: one room's contents, one room's exits, or several rooms' contents along a direction.

@@ -1,4 +1,4 @@
-import { compareItems, itemDef, itemName, type TeamView } from '@runecrawl/shared';
+import { compareItems, inShape, itemDef, itemName, type Direction, type TeamView } from '@runecrawl/shared';
 
 /**
  * What tapping an item in the hotbar can lead to (ticket inventory-hotbar). Pure, so the rules are tested without a
@@ -14,8 +14,26 @@ export type HotbarAction =
   | { kind: 'use-item'; item: string }
   /** An item used on a place: the board's select mode with the rooms that qualify (sys-12). */
   | { kind: 'select-target'; item: string; targetKind: TargetKind; valid: string[] }
+  /** An item aimed in a direction (Oracle Eye): the modal's direction step (sys-13). */
+  | { kind: 'pick-direction'; item: string; directions: DirectionChoice[] }
   /** Cannot be used from the hotbar (now): why. */
   | { kind: 'info'; note: string };
+
+export interface DirectionChoice { dir: Direction; label: string; enabled: boolean }
+const DIRECTIONS: { dir: Direction; label: string; dx: number; dy: number }[] = [
+  { dir: 'N', label: 'North', dx: 0, dy: -1 }, { dir: 'E', label: 'East', dx: 1, dy: 0 }, { dir: 'S', label: 'South', dx: 0, dy: 1 }, { dir: 'W', label: 'West', dx: -1, dy: 0 },
+];
+
+/** The four directions from the hero; one is enabled when a room position lies next door that way (grid shape, else a known room). */
+export function directionChoices(view: TeamView): DirectionChoice[] {
+  const here = view.rooms.find((r) => r.id === view.state.currentRoom);
+  if (!here) return DIRECTIONS.map(({ dir, label }) => ({ dir, label, enabled: false }));
+  const grid = view.board.labyrinths.find((l) => l.id === here.labyrinth)?.grid;
+  return DIRECTIONS.map(({ dir, label, dx, dy }) => ({
+    dir, label,
+    enabled: grid ? inShape(grid, here.x + dx, here.y + dy) : view.rooms.some((r) => r.labyrinth === here.labyrinth && r.x === here.x + dx && r.y === here.y + dy),
+  }));
+}
 
 /** Board targets (spec §3 `target`): a room, a known chest, or the room behind a locked gate next to the hero. */
 export type TargetKind = 'room' | 'known-chest' | 'adjacent-gate';
@@ -74,6 +92,10 @@ export function hotbarAction(view: TeamView, item: string): HotbarAction {
     if (!def) return { kind: 'info', note: "I don't know how to use this yet." };
     const targets = validTargets(view, item);
     if (targets) return targets.valid.length ? { kind: 'select-target', item, ...targets } : { kind: 'info', note: NO_TARGET_NOTE };
+    if (def.target === 'direction') {
+      const directions = directionChoices(view);
+      return directions.some((d) => d.enabled) ? { kind: 'pick-direction', item, directions } : { kind: 'info', note: NO_TARGET_NOTE };
+    }
     // items picked by team or direction wait for their pickers (sys-13 / sys-14)
     if (def.target !== 'none' && def.target !== 'current-room') return { kind: 'info', note: "I don't know how to use this yet." };
     return { kind: 'use-item', item };

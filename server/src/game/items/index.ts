@@ -1,8 +1,11 @@
 import { isKey, type ItemType } from '@runecrawl/shared';
 import { handler as ancientCompassHandler } from './ancient-compass.js';
 import { handler as bossLocatorHandler } from './boss-locator.js';
+import { handler as cartographersInkHandler } from './cartographers-ink.js';
+import { handler as clairvoyanceHandler } from './clairvoyance.js';
 import { cloakHandler } from './cloak.js';
 import { handler as dungeonCompassHandler } from './dungeon-compass.js';
+import { handler as oracleEyeHandler } from './oracle-eye.js';
 import { footprintsHandler } from './footprints.js';
 import { trackingRuneHandler } from './tracking-rune.js';
 import { treasureMapHandler } from './treasure-map.js';
@@ -29,6 +32,9 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'tracking-rune': trackingRuneHandler,
   'treasure-map': treasureMapHandler,
   footprints: footprintsHandler,
+  clairvoyance: clairvoyanceHandler,
+  'cartographers-ink': cartographersInkHandler,
+  'oracle-eye': oracleEyeHandler,
 };
 
 export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isKey(item) ? 'key' : item];

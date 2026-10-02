@@ -57,7 +57,7 @@ export function App() {
   const onUseKey = useCallback((to: string) => void act('use-key', { to }), [act]);
   // item refusals are said by the hero, not printed under the board
   const onUseItem = useCallback(
-    (item: string) => void act('use-item', { item }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) })),
+    (item: string, target?: Record<string, string>) => void act('use-item', { item, ...(target ? { target } : {}) }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) })),
     [act],
   );
   const onTeleport = useCallback(() => void act('teleport'), [act]);
