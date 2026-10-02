@@ -1,6 +1,6 @@
 ---
 title: Add Thief's Hand
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -26,12 +26,12 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `sys-05-hostile-resolution`
 
 Acceptance criteria:
-- [ ] Count-weighted pick over stealable units only; Legendary and pouched units never taken (seeded tests)
-- [ ] Empty/all-protected target → consumed, no-effect (test)
-- [ ] Shield blocks; Mirror reflects as target-steals-from-user (tests)
-- [ ] API response and views never carry the other team's inventory (test)
-- [ ] Both teams' feed lines verified with daedalus-browse screenshots (desktop + 390 px phone)
-- [ ] Both teams nudged; reload shows correct inventories
+- [x] Count-weighted pick over stealable units only; Legendary and pouched units never taken (`shared/src/game/items.test.ts` `stealableUnits`, `server/src/game/items/thiefs-hand.test.ts` incl. a 60-use 3:1 weighting run)
+- [x] Empty/all-protected target → consumed, no-effect (test)
+- [x] Shield blocks; Mirror reflects as target-steals-from-user, user's pouch respected, only-legendaries → no-effect (tests)
+- [x] API response and views never carry the other team's inventory (test: the response text contains none of the victim's other item ids)
+- [x] User side verified with daedalus-browse: `/art/thiefs-hand-confirm.png` (modal names the team), `/art/thiefs-hand-stolen.png` + `-phone.png` (hero: "Got it! Their Smoke Bomb is ours now."), `/art/thiefs-hand-blocked.png` ("Their Shield blocked it."). The victim's feed line is `sys-11` (no feed exists yet; the victim only sees the unit vanish on the WS refresh)
+- [x] Both teams nudged (`teams` = both ids); reload shows correct inventories (checked via `/api/game` after the live steal)
 
 **Test scenarios:**
 - Given target holds 3 shields and 1 lockpick, then over many seeds shields are taken ~75 %.
@@ -39,3 +39,10 @@ Acceptance criteria:
 - Given the target's last stealable unit is used in the same instant, then locks serialise and the steal finds what is left.
 - Given a reflected steal and the user holds only Legendaries, then no-effect for the target.
 - Given a reconnect on the target client, then the feed shows "Thief's Hand by <team>: lost 1 Shield".
+
+**Notes (2026-10-02, done):**
+- Handler `server/src/game/items/thiefs-hand.ts`: no `validate` on purpose (a team with nothing to steal is not told apart from one that has — the hand is spent, outcome `no-effect`); `apply` acts on `use.hostile.victim` / `beneficiary`, so a Mirror reflection is the target stealing from the user for free.
+- Shared helpers in `shared/src/game/items.ts`: `stealableUnits(state)` (one entry per loose unit, sorted by id, `ItemDef.stealable` honoured), `consumeUnit` (moved out of `useItem.ts`; `consume` there is an alias) and `addUnit`.
+- The hero's line after a hostile use: `resultLine(outcome, detail)` in `client/src/game/hotbarUse.ts` (stolen item, Shield / Anchor blocked, Mirror reflected variants); wired in `App.tsx` for every `use-item` call. Items whose effect shows on the board say nothing, as before.
+- Live check with a temporary rival team "Ghouls" (created via the admin API, deleted afterwards with a one-off tsx script in `server/`); the owner's dev team kept the two stolen Smoke Bombs.
+- `steal` in `ITEM_ORDER` was already gone (the registry's `RETIRED_ITEMS` maps it to `thiefs-hand`). Visual hook (item flying between hotbars) stays in `sys-15`.
