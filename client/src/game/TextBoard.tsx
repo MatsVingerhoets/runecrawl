@@ -1,5 +1,5 @@
 import { agoLabel } from './ago';
-import { requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
+import { itemName, requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
 import { itemLabel } from './Hotbar';
 import type { GameSnapshot } from './useGame';
 
@@ -38,7 +38,7 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
         {here.task && (
           <>
             {' '}
-            Task: <em>{here.task.title}</em> — {taskProgress(view, here.task)}
+            Task: <em>{here.task.title}</em> — {taskProgress(view, here.task, here.taskBase)}{here.taskModifiers?.length ? <> · <span className="task-modified">{modifierNote(here.taskModifiers)}</span></> : null}
           </>
         )}
       </p>
@@ -84,8 +84,15 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
   );
 }
 
-function taskProgress(view: TeamView, task: DropTask): string {
+/** "0/3 (was 2) Bones" when a modifier changed the count (sys-08): the board's requirement sits at the same option / index. */
+function taskProgress(view: TeamView, task: DropTask, base?: DropTask): string {
   return task.options
-    .map((group) => group.map((r) => `${requirementScore(r, view.state.progress)}/${r.count} ${r.items.length === 1 ? r.items[0] : `of ${r.items.length} items`}`).join(' + '))
+    .map((group, gi) => group.map((r, ri) => {
+      const was = base?.options[gi]?.[ri]?.count;
+      return `${requirementScore(r, view.state.progress)}/${r.count}${was !== undefined && was !== r.count ? ` (was ${was})` : ''} ${r.items.length === 1 ? r.items[0] : `of ${r.items.length} items`}`;
+    }).join(' + '))
     .join('  OR  ');
 }
+
+/** The modifiers on the current room, by source: "Curse of Burden +1" (sys-08). */
+const modifierNote = (mods: { source: string; delta: number }[]) => mods.map((m) => `${itemName(m.source)} ${m.delta > 0 ? '+' : ''}${m.delta}`).join(', ');

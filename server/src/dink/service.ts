@@ -26,7 +26,7 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
     const counted: DropOutcome['counted'] = [];
     const ignored: string[] = [];
     for (const item of loot.items) {
-      const step = applyDrop(ctx.board, state, item.name, item.quantity);
+      const step = applyDrop(ctx.board, state, item.name, item.quantity, ctx.rules);
       if (step.ok) {
         state = step.state;
         counted.push({ name: item.name, quantity: item.quantity });

@@ -161,7 +161,7 @@ export async function teamTokens(db: Db, ctx: GameContext, revealAll = false): P
 
 export async function viewForTeam(db: Db, ctx: GameContext, revealAll = false): Promise<TeamView> {
   const state = await loadState(db, ctx);
-  return buildTeamView(ctx.board, state, await emptiedChests(db, ctx.event.id), revealAll);
+  return buildTeamView(ctx.board, state, await emptiedChests(db, ctx.event.id), revealAll, ctx.rules);
 }
 
 export type MoveOutcome = { ok: true; view: TeamView } | { ok: false; reason: string };

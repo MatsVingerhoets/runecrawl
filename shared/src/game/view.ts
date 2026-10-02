@@ -1,4 +1,6 @@
 import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
+import { DEFAULT_RULES, type EventRules } from './rules.js';
+import { effectiveTask, modifierSummary } from './modifiers.js';
 import type { LabyrinthId, Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
 
 /**
@@ -24,7 +26,12 @@ export interface RoomView {
   footprints?: Footprints;
   /** Passed with a Cloak (item-02): the task was never done, the room never rewards; drawn apart from completed rooms. */
   bypassed?: true;
+  /** The task as THIS team faces it (sys-08: modifiers applied). */
   task?: DropTask;
+  /** The board's own task when a modifier changed it (so the client can say "3 (was 2)"). */
+  taskBase?: DropTask;
+  /** The modifiers on this room for this team: source item + delta each (never another team's). */
+  taskModifiers?: { source: string; delta: number }[];
   /** Chest present (contents unknown until opened); emptied = already taken by some team. */
   chest?: { emptied: boolean };
   /** A reward sprite to show in the room's right lane (content kit). Not sent by the server yet: which rooms carry one is decided in content-kit-10. */
@@ -109,7 +116,7 @@ export function knownRooms(board: Board, state: TeamState): Set<RoomId> {
  * Fog-of-war projection of the authoritative state. This is the ONLY shape that may leave the server.
  * `revealAll` (admin preview only) exposes every room and edge; chest contents stay hidden even then.
  */
-export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false): TeamView {
+export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers'> = DEFAULT_RULES): TeamView {
   const fog = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
   const known = revealAll ? fog : knownRooms(board, state);
   const intelOf = (id: RoomId): RoomIntel | undefined => {
@@ -127,7 +134,14 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     if (intel) view.intel = intel;
     if (state.footprints[id]) view.footprints = state.footprints[id];
     if (state.visited.includes(id) && state.completed.includes(id)) view.completed = true;
-    if (content && r.task) view.task = r.task;
+    if (content && r.task) {
+      // sys-08: the task as this team faces it; the board's count and the sources ride along when a modifier applies
+      view.task = effectiveTask(r.task, state, id, rules);
+      if (view.task !== r.task) {
+        view.taskBase = r.task;
+        view.taskModifiers = modifierSummary(state, id);
+      }
+    }
     if (state.bypassed.includes(id)) view.bypassed = true;
     if (content && r.chest) view.chest = { emptied: emptiedChests.includes(id) };
     if (kindKnown && r.kind === 'teleport') view.portal = true;

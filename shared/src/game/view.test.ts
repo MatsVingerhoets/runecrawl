@@ -68,3 +68,19 @@ describe('fog of war view: boss exit door (boss-exit-door)', () => {
     expect(buildTeamView(board, beaten, []).rooms.find((r) => r.id === 'boss1')!.exitDoor).toBe('open');
   });
 });
+
+describe('task modifiers in the view (sys-08)', () => {
+  it('shows the effective task with the base and the sources for the own team only; an untouched room carries no base', () => {
+    const s1 = (move(board, initialState(board), 'a') as { state: TeamState }).state;
+    const cursed: TeamState = { ...s1, taskModifiers: [{ id: 'c1', target: { room: 'a' }, delta: 1, source: 'curse-of-burden' }] };
+    const v = buildTeamView(board, cursed, []);
+    const a = v.rooms.find((r) => r.id === 'a')!;
+    expect(a.task!.options[0]![0]!.count).toBe(2);
+    expect(a.taskBase!.options[0]![0]!.count).toBe(1);
+    expect(a.taskModifiers).toEqual([{ source: 'curse-of-burden', delta: 1 }]);
+    const plain = buildTeamView(board, s1, []).rooms.find((r) => r.id === 'a')!;
+    expect(plain.task!.options[0]![0]!.count).toBe(1);
+    expect(plain.taskBase).toBeUndefined();
+    expect(plain.taskModifiers).toBeUndefined();
+  });
+});

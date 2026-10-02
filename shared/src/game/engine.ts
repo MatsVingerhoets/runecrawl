@@ -1,6 +1,7 @@
 import type { Board, DropRequirement, DropTask, Edge, EngineResult, ItemType, Room, RoomId, TeamState } from './types.js';
-import type { EventRules } from './rules.js';
+import { DEFAULT_RULES, type EventRules } from './rules.js';
 import { migrateInventory } from './items.js';
+import { bindModifiers, dropRoomModifiers, effectiveTask } from './modifiers.js';
 
 export const edgeKey = (a: RoomId, b: RoomId): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
@@ -93,14 +94,16 @@ export function teleport(board: Board, state: TeamState): EngineResult {
 
 function arrive(board: Board, state: TeamState, to: RoomId): TeamState {
   const room = board.rooms[to]!;
-  return {
-    ...state,
+  // sys-08: the left room's task modifiers end with it (completed, bypassed or abandoned); floating ones settle on arrival
+  const left = dropRoomModifiers(state, state.currentRoom);
+  return bindModifiers(board, {
+    ...left,
     previousRoom: state.currentRoom,
     currentRoom: to,
     currentRoomDone: !room.task || state.completed.includes(to) || state.bypassed.includes(to), // a cloaked room stays passable (item-02)
     progress: {},
     visited: state.visited.includes(to) ? state.visited : [...state.visited, to],
-  };
+  }, to);
 }
 
 /**
@@ -217,18 +220,23 @@ export function taskWants(task: DropTask, item: string): boolean {
   return task.options.some((group) => group.some((r) => r.items.some((i) => norm(i) === key)));
 }
 
-/** Records a drop against the current room's task. Drops for items the task does not need are ignored. */
-export function applyDrop(board: Board, state: TeamState, item: string, quantity = 1): EngineResult {
+/**
+ * Records a drop against the current room's task — the task as THIS team faces it (`effectiveTask`, sys-08), so a drop
+ * that meets the board's count does not finish a cursed room. Drops for items the task does not need are ignored.
+ */
+export function applyDrop(board: Board, state: TeamState, item: string, quantity = 1, rules: Pick<EventRules, 'taskModifiers'> = DEFAULT_RULES): EngineResult {
   const room = board.rooms[state.currentRoom]!;
   if (!room.task) return { ok: false, reason: 'current room has no task' };
   if (state.currentRoomDone) return { ok: false, reason: 'current room already complete' };
   const key = norm(item);
-  if (!taskWants(room.task, item)) return { ok: false, reason: `${item} is not needed here` };
+  const task = effectiveTask(room.task, state, room.id, rules);
+  if (!taskWants(task, item)) return { ok: false, reason: `${item} is not needed here` };
   const progress = { ...state.progress, [key]: (state.progress[key] ?? 0) + quantity };
-  const done = taskComplete(room.task, progress);
+  const done = taskComplete(task, progress);
   const isFinalBoss = room.kind === 'boss' && board.labyrinths[board.labyrinths.length - 1]?.boss === room.id;
   const completed = done && !state.completed.includes(room.id) ? [...state.completed, room.id] : state.completed;
-  return { ok: true, state: { ...state, progress, currentRoomDone: done, completed, finished: done && isFinalBoss } };
+  const next = done ? dropRoomModifiers(state, room.id) : state; // the modifier ends with the task
+  return { ok: true, state: { ...next, progress, currentRoomDone: done, completed, finished: done && isFinalBoss } };
 }
 
 /** Spend a key to open the door on the edge to `to`; the door stays open for this team. */
