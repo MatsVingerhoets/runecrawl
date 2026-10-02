@@ -27,6 +27,7 @@ export interface DirectionChoice { dir: Direction; label: string; enabled: boole
 export interface TeamChoice { teamId: string; name: string; color: string }
 export interface ItemChoice { item: string; name: string; count: number }
 export const NO_RIVAL_NOTE = 'There is no rival team to use it on.';
+export const NO_RIVAL_HERE_NOTE = 'No rival team is in this labyrinth to swap with.';
 export const NO_OWN_ITEM_NOTE = 'There is nothing in my inventory to use it on.';
 
 /** The rival teams an item can be used on: every other team of the event, by name and colour (sys-13; positions never matter here). */
@@ -118,6 +119,7 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
     case 'applied':
       if (typeof detail.sealed === 'string') return `Our ${itemName(detail.sealed)} is sealed away. No thief can take it.`;
       if (typeof detail.takeOut === 'string') return `Our ${itemName(detail.takeOut)} is out of its pouch. A thief could take it again.`;
+      if (detail.swapped === true) return 'Swapped! We stand where they stood, and they where we did.';
       return stole ? `Got it! Their ${stole} is ours now.` : null;
     case 'no-effect':
       return 'They had nothing I could take.';
@@ -178,8 +180,11 @@ export function hotbarAction(view: TeamView, item: string, rivals: readonly Team
       return directions.some((d) => d.enabled) ? { kind: 'pick-direction', item, directions } : { kind: 'info', note: NO_TARGET_NOTE };
     }
     if (def.target === 'team') {
-      const teams = teamChoices(rivals);
-      return teams.length ? { kind: 'pick-team', item, teams } : { kind: 'info', note: NO_RIVAL_NOTE };
+      // a Swap Stone only reaches rivals in the same labyrinth (item-05); the token's labyrinth is public, its room is not
+      const here = def.relocates ? view.rooms.find((r) => r.id === view.state.currentRoom)?.labyrinth : undefined;
+      const teams = teamChoices(def.relocates ? rivals.filter((t) => t.labyrinth !== undefined && t.labyrinth === here) : rivals);
+      if (teams.length) return { kind: 'pick-team', item, teams };
+      return { kind: 'info', note: def.relocates && rivals.length ? NO_RIVAL_HERE_NOTE : NO_RIVAL_NOTE };
     }
     if (def.target === 'own-item') {
       const items = itemChoices(view, item);

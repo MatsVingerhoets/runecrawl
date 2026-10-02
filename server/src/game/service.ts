@@ -146,7 +146,7 @@ export async function allTeamStates(db: Queryable, eventId: string, board: Board
 
 /** Every team of the event with its current room (the raw positions: only for the server and the admin). */
 export async function allTeamTokens(db: Queryable, eventId: string, board: Board): Promise<TeamToken[]> {
-  return (await allTeamStates(db, eventId, board)).map(({ team, state: s }) => ({ teamId: team.id, name: team.name, color: team.color, room: s.currentRoom, finished: s.finished, roomsVisited: s.visited.length }));
+  return (await allTeamStates(db, eventId, board)).map(({ team, state: s }) => ({ teamId: team.id, name: team.name, color: team.color, room: s.currentRoom, labyrinth: board.rooms[s.currentRoom]?.labyrinth, finished: s.finished, roomsVisited: s.visited.length }));
 }
 
 /**

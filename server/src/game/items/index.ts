@@ -14,6 +14,7 @@ import { randomTeleportHandler } from './random-teleport.js';
 import { recallStoneHandler } from './recall-stone.js';
 import { sealedPouchHandler } from './sealed-pouch.js';
 import { smokeBombHandler } from './smoke-bomb.js';
+import { swapStoneHandler } from './swap-stone.js';
 import { thiefsHandHandler } from './thiefs-hand.js';
 import type { ItemHandler } from './types.js';
 
@@ -39,6 +40,7 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'oracle-eye': oracleEyeHandler,
   'thiefs-hand': thiefsHandHandler,
   'sealed-pouch': sealedPouchHandler,
+  'swap-stone': swapStoneHandler,
 };
 
 export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isKey(item) ? 'key' : item];

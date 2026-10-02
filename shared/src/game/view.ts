@@ -1,5 +1,5 @@
 import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
-import type { Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
+import type { LabyrinthId, Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
 
 /**
  * A room as a team is allowed to see it. Never carries chest contents. Fog rooms (visited / next to a visited one)
@@ -51,6 +51,8 @@ export interface TeamToken {
   color: string;
   /** Empty when a rival is out of sight (sys-07). */
   room: RoomId;
+  /** Which labyrinth the team is in: a coarse public fact (item-05: the Swap Stone picker lists same-labyrinth rivals only). */
+  labyrinth?: LabyrinthId;
   finished: boolean;
   roomsVisited: number;
   /** A Tracking Rune sighting standing in for a hidden rival: `room` is where it was seen, `at` when (sys-07 / item-11). */

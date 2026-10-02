@@ -61,6 +61,7 @@ export const ITEM_REASONS = {
   notYet: 'This item cannot be used yet.',
   noTarget: 'Nothing on the board to use it on right now.',
   noRival: 'No rival team to use it on.',
+  noRivalHere: 'No rival team in this labyrinth to swap with.',
   noOwnItem: 'Nothing in your inventory to use it on.',
 } as const;
 

@@ -11,6 +11,7 @@ export type UseItemOutcome =
 
 const DIRECTIONS = ['N', 'E', 'S', 'W'] as const;
 const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Checks the target's shape against the registry's `target` and keeps only the fields that kind uses. */
 export function parseTarget(kind: ItemTarget, raw: unknown): { ok: true; target: ItemTargetInput } | { ok: false; reason: string } {
@@ -71,6 +72,7 @@ export async function useItem(
 
   if (target.team !== undefined) {
     if (target.team === ctx.team.id) return { ok: false, reason: 'pick another team' };
+    if (!UUID.test(target.team)) return { ok: false, reason: 'no such team in this event' }; // a malformed id would be a Postgres error (500), not a refusal
     const other = await db.query.teams.findFirst({ where: and(eq(schema.teams.id, target.team), eq(schema.teams.eventId, ctx.event.id)) });
     if (!other) return { ok: false, reason: 'no such team in this event' };
   }

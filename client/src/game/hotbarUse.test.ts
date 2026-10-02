@@ -1,6 +1,6 @@
 import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { directionChoices, pouchedCount, pouchedNote, resultLine, hotbarAction, hotbarItems, itemChoices, NO_OWN_ITEM_NOTE, NO_RIVAL_NOTE, NO_TARGET_NOTE, parsePosKey, posKey, validTargets } from './hotbarUse';
+import { directionChoices, pouchedCount, pouchedNote, resultLine, hotbarAction, hotbarItems, itemChoices, NO_OWN_ITEM_NOTE, NO_RIVAL_HERE_NOTE, NO_RIVAL_NOTE, NO_TARGET_NOTE, parsePosKey, posKey, validTargets } from './hotbarUse';
 
 // C(1,1) current; N(1,0) behind a bronze-key door, E(2,1) behind a bronze-key door already opened, W(0,1) behind an
 // iron-key door, S(1,2) open passage
@@ -111,12 +111,20 @@ describe('directionChoices (sys-13, Oracle Eye)', () => {
 });
 
 describe('team and own-item pickers (sys-13)', () => {
-  const token = (teamId: string, name: string) => ({ teamId, name, color: '#abc', room: 'secret', finished: false, roomsVisited: 9 });
+  const token = (teamId: string, name: string, labyrinth = 'l') => ({ teamId, name, color: '#abc', room: 'secret', labyrinth, finished: false, roomsVisited: 9 });
   it('team-targeted items offer every rival by name and colour (sorted), never a room', () => {
     const a = hotbarAction(view(doors), 'thiefs-hand', [token('t2', 'Zebras'), token('t1', 'Ants')]);
     expect(a).toEqual({ kind: 'pick-team', item: 'thiefs-hand', teams: [{ teamId: 't1', name: 'Ants', color: '#abc' }, { teamId: 't2', name: 'Zebras', color: '#abc' }] });
     expect(JSON.stringify(a)).not.toContain('secret');
     for (const item of ['curse-of-burden', 'swap-stone']) expect(hotbarAction(view(doors), item, [token('t1', 'Ants')]).kind).toBe('pick-team');
+  });
+  it('the Swap Stone lists rivals in the same labyrinth only; others give the "not here" reason (item-05)', () => {
+    const rivals = [token('t1', 'Ants', 'elsewhere'), token('t2', 'Bees'), { ...token('t3', 'Cats'), labyrinth: undefined }]; // Cats: no labyrinth known
+    expect(hotbarAction(view(doors), 'swap-stone', rivals)).toEqual({ kind: 'pick-team', item: 'swap-stone', teams: [{ teamId: 't2', name: 'Bees', color: '#abc' }] });
+    expect(hotbarAction(view(doors), 'swap-stone', [rivals[0]!])).toEqual({ kind: 'info', note: NO_RIVAL_HERE_NOTE });
+    expect(hotbarAction(view(doors), 'swap-stone', [])).toEqual({ kind: 'info', note: NO_RIVAL_NOTE });
+    expect(hotbarAction(view(doors), 'thiefs-hand', rivals).kind).toBe('pick-team'); // other team items reach every labyrinth
+    expect(resultLine('applied', { swapped: true, from: 'a', to: 'b' })).toBe('Swapped! We stand where they stood, and they where we did.');
   });
 
   it('the Sealed Pouch offers unpouched units of other items only', () => {

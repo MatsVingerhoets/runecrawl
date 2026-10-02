@@ -122,6 +122,7 @@ describe.skipIf(!handle)('useItem', () => {
     const hand = (team: string) => useItem(handle!.db, red, { userId: null, item: 'thiefs-hand', target: { team } }, handlers);
     expect(await hand(red.team.id)).toEqual({ ok: false, reason: 'pick another team' });
     expect(await hand(strangerId)).toEqual({ ok: false, reason: 'no such team in this event' });
+    expect(await hand('x')).toEqual({ ok: false, reason: 'no such team in this event' }); // malformed id: a refusal, never a 500
     expect((await state(red.team.id)).inventory['thiefs-hand']).toBe(2);
 
     const r = await hand(greenId);
