@@ -103,7 +103,7 @@ export function App() {
           <div className="modal-backdrop">
             <ModalFrame>
               <ModalPlaque>{itemName(modalItem)}</ModalPlaque>
-              <ModalSprite src="/art/ui/ui_item_key_bronze_01.png" />
+              <ModalSprite src={modalItem === 'key:bronze' ? '/art/ui/ui_item_key_bronze_01.png' : '/art/ui/ui_item_unknown_01.png'} />
               <ModalPanel>{itemDef(modalItem)?.description}</ModalPanel>
               <ModalDivider />
               <p className="modal-ask">Use this item now?</p>
