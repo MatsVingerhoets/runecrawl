@@ -48,8 +48,8 @@ function PixelBox({ art, rise = 0, min = { w: 1, h: 1 }, snap = false, className
     const ro = new ResizeObserver(measure);
     ro.observe(o);
     ro.observe(i);
-    if (snap) window.addEventListener('resize', measure);
-    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
+    if (snap) { window.addEventListener('resize', measure); document.addEventListener('animationend', measure); } // the modal's scale-in moves the box
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); document.removeEventListener('animationend', measure); };
   }, [min.w, min.h, snap]);
 
   useLayoutEffect(() => {

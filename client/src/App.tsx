@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { APP_NAME, itemDef, itemName, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
+import { APP_NAME, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Hotbar } from './game/Hotbar';
-import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './game/ModalFrame';
+import { ItemModal } from './game/ItemModal';
 import { nextSpeechId, refusalLine, speechStamp, STALE_LINE, type Speech } from './game/hotbarUse';
-import { itemIcon } from './game/itemIcon';
 import { PixiBoard } from './game/PixiBoard';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
@@ -43,7 +42,8 @@ function NotInvited() {
 
 export function App() {
   const auth = useMe();
-  const [speech, setSpeech] = useState<Speech | null>(null); // the hero's speech bubble (hotbar feedback)
+  const [speech, setSpeech] = useState<Speech | null>(null); // the hero's speech bubble (refusals, stale clicks)
+  const [previewModal, setPreviewModal] = useState(true); // dev: the item-modal scene after Cancel
   // a teammate (or a drop) changed the team first: the hero says so on the refreshed board (sys-16)
   const onStale = useCallback((v: TeamView) => setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: STALE_LINE }), []);
   const { game, error, act, reveal, setReveal, freeMove: freeMoveOn, setFreeMove } = useGame(auth.kind === 'user', onStale);
@@ -83,9 +83,9 @@ export function App() {
     const hotbarView = { ...view, state: { ...view.state, inventory: { 'key:bronze': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 } } };
     // dev: `ask=1` shows a sample question bubble (the preview has no room with two locked doors)
     const ask = new URLSearchParams(window.location.search).has('ask');
-    // dev: `item=<id>` picks the item shown in the item-modal scene (sprite via `itemIcon`: the stand-in bundle unless drawn)
+    // dev: `item=<id>` picks the item in the item-modal scene; `doors=1` the door-choice step, `pressed=1` / `hover=1` the button faces
     const modalItem = new URLSearchParams(window.location.search).get('item') ?? 'key:bronze';
-    const modalOff = new URLSearchParams(window.location.search).has('off');
+    const modalPreview = { pressed: new URLSearchParams(window.location.search).has('pressed'), hover: new URLSearchParams(window.location.search).has('hover'), doors: new URLSearchParams(window.location.search).has('doors') };
     // dev: `stale=1` shows the line the hero says when a teammate moved first (sys-16)
     const staleSample: Speech | null = new URLSearchParams(window.location.search).has('stale') ? { id: -2, stamp: speechStamp(hotbarView), text: STALE_LINE } : null;
     const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which door should I open with the bronze key?', options: [{ label: 'the north door', pick: () => undefined }, { label: 'the east door', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
@@ -99,23 +99,11 @@ export function App() {
       <main className="splash">
         <h1>{APP_NAME}</h1>
         <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : scene === 'hotbar' ? staleSample : null)} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
-        {/* item-modal-01/02: the frame over the dimmed board with every part (`item=<id>` texts) */}
-        {scene === 'item-modal' && (
-          <div className="modal-backdrop">
-            <ModalFrame>
-              <ModalPlaque>{itemName(modalItem)}</ModalPlaque>
-              <ModalSprite src={itemIcon(modalItem)} />
-              <ModalPanel>{itemDef(modalItem)?.description}</ModalPanel>
-              <ModalDivider />
-              <p className="modal-ask">Use this item now?</p>
-              {/* dev: `off=1` shows the disabled Use item with its reason, `pressed=1` the pressed face, `hover=1` the hover face */}
-              <ModalButton look="use" disabled={modalOff} forcePressed={new URLSearchParams(window.location.search).has('pressed')} forceHover={new URLSearchParams(window.location.search).has('hover')}>Use item</ModalButton>
-              {modalOff && <p className="modal-reason">It works on its own while you carry it.</p>}
-              <ModalButton look="cancel" forceHover={new URLSearchParams(window.location.search).has('hover')}>Cancel</ModalButton>
-            </ModalFrame>
-          </div>
+        {/* item-modal-03: the real modal over the dimmed board (`item=<id>`); Use item / doors log to window.__items / __keys */}
+        {scene === 'item-modal' && previewModal && (
+          <ItemModal item={modalItem} view={hotbarView} preview={modalPreview} onClose={() => setPreviewModal(false)} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item) => ((window as unknown as { __items: string[] }).__items ??= []).push(item)} />
         )}
-        {scene === 'hotbar' && <Hotbar view={hotbarView} onSpeak={setSpeech} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item) => ((window as unknown as { __items: string[] }).__items ??= []).push(item)} />} {/* inventory-hotbar: one key stack, registry items in registry order (sys-02) + empty slots */}
+        {scene === 'hotbar' && <Hotbar view={hotbarView} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item) => ((window as unknown as { __items: string[] }).__items ??= []).push(item)} />} {/* inventory-hotbar: one key stack, registry items in registry order (sys-02) + empty slots */}
       </main>
     );
   }
@@ -179,7 +167,7 @@ export function App() {
       {game ? (
         <>
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
-          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSpeak={setSpeech} />} {/* under the board, never over it (owner) */}
+          {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* under the board, never over it (owner) */}
           <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} />
           {boss.open && boss.prompt && (
             <BossPrompt

@@ -1,6 +1,6 @@
 import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { hotbarAction, hotbarItems, itemPrompt } from './hotbarUse';
+import { hotbarAction, hotbarItems } from './hotbarUse';
 
 // C(1,1) current; N(1,0) behind a bronze-key door, E(2,1) behind a bronze-key door already opened, W(0,1) behind an
 // iron-key door, S(1,2) open passage
@@ -33,28 +33,6 @@ describe('hotbarAction', () => {
     expect(hotbarAction(view(doors), 'footprints')).toEqual({ kind: 'info', note: "I don't know how to use this yet." }); // needs a room picker
     expect(hotbarAction(view(doors), 'foo')).toEqual({ kind: 'info', note: "I don't know how to use this yet." });
     expect(hotbarAction(view(doors), 'smoke-bomb')).toEqual({ kind: 'use-item', item: 'smoke-bomb' });
-  });
-});
-
-describe('itemPrompt (owner 2026-10-01: never use on tap, always explain and ask)', () => {
-  it('names the item, says what it does and asks before every use — common items and keys too', () => {
-    const smoke = itemPrompt('smoke-bomb', { kind: 'use-item', item: 'smoke-bomb' });
-    expect(smoke.text).toBe('Smoke Bomb: Escape the Monster Room fight you are in: your team returns to the room it came from.\nShall I use it?');
-    expect(smoke.answers).toEqual([{ label: 'yes, use it', act: 'use-item', item: 'smoke-bomb' }, { label: 'not now', act: 'none' }]);
-
-    const key = itemPrompt('key:bronze', { kind: 'doors', doors: [{ to: 'N', label: 'the north door' }] });
-    expect(key.text).toBe('Bronze Key: Opens a locked door next to you that takes a bronze key.\nShall I open the north door?');
-    expect(key.answers).toEqual([{ label: 'yes, open it', act: 'use-key', to: 'N' }, { label: 'not now', act: 'none' }]);
-  });
-
-  it('lets the player pick between several doors, and only closes the bubble for items it cannot use', () => {
-    const two = itemPrompt('key:bronze', { kind: 'doors', doors: [{ to: 'N', label: 'the north door' }, { to: 'S', label: 'the south door' }] });
-    expect(two.text).toMatch(/Which door shall I open\?$/);
-    expect(two.answers.map((a) => a.label)).toEqual(['the north door', 'the south door', 'not now']);
-    const shield = itemPrompt('shield', { kind: 'info', note: 'It works on its own while I carry it.' });
-    expect(shield.text).toBe('Shield: Blocks the next hostile item used on your team. Used up when it blocks.\nIt works on its own while I carry it.');
-    expect(shield.answers).toEqual([{ label: 'ok', act: 'none' }]);
-    expect(itemPrompt('foo', { kind: 'info', note: 'x' }).text).toBe('foo\nx');
   });
 });
 

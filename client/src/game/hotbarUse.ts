@@ -1,10 +1,11 @@
 import { compareItems, itemDef, type TeamView } from '@runecrawl/shared';
 
 /**
- * What tapping an item in the hotbar does (ticket inventory-hotbar). Pure, so the rules are tested without a DOM.
- * Owner, 2026-10-01: an item is never used on the tap itself — the hero always says what it is and does, and asks.
- * A key offers the locked doors next to the team that take it; a target-less item offers "use it"; anything that
- * cannot be used from here explains why. The server still decides (use-key / use-item validate everything).
+ * What tapping an item in the hotbar can lead to (ticket inventory-hotbar). Pure, so the rules are tested without a
+ * DOM. Owner, 2026-10-01: an item is never used on the tap itself — the item-use modal (itemModal.ts, item-modal-03)
+ * reads this and asks. A key offers the locked doors next to the team that take it; a target-less item offers "use
+ * it"; anything that cannot be used from here explains why. The server still decides (use-key / use-item validate
+ * everything).
  */
 export type HotbarAction =
   /** A key: the locked doors next to you that take it (at least one). */
@@ -13,29 +14,6 @@ export type HotbarAction =
   | { kind: 'use-item'; item: string }
   /** Cannot be used from the hotbar (now): why. */
   | { kind: 'info'; note: string };
-
-/** One answer in the item bubble; `none` just closes it. */
-export type ItemAnswer = { label: string } & ({ act: 'use-key'; to: string } | { act: 'use-item'; item: string } | { act: 'none' });
-
-/** The hero's question for a tapped item: name + what it does, then the ask (always, owner 2026-10-01). */
-export function itemPrompt(item: string, action: HotbarAction): { text: string; answers: ItemAnswer[] } {
-  const def = itemDef(item);
-  const about = def ? `${def.name}: ${def.description}` : item;
-  const notNow: ItemAnswer = { label: 'not now', act: 'none' };
-  switch (action.kind) {
-    case 'doors': {
-      if (action.doors.length === 1) {
-        const d = action.doors[0]!;
-        return { text: `${about}\nShall I open ${d.label}?`, answers: [{ label: 'yes, open it', act: 'use-key', to: d.to }, notNow] };
-      }
-      return { text: `${about}\nWhich door shall I open?`, answers: [...action.doors.map((d): ItemAnswer => ({ label: d.label, act: 'use-key', to: d.to })), notNow] };
-    }
-    case 'use-item':
-      return { text: `${about}\nShall I use it?`, answers: [{ label: 'yes, use it', act: 'use-item', item }, notNow] };
-    case 'info':
-      return { text: `${about}\n${action.note}`, answers: [{ label: 'ok', act: 'none' }] };
-  }
-}
 
 /** The hero's line for a refusal from the server (most item effects arrive ticket by ticket). */
 export const refusalLine = (reason: string): string => (reason === 'not usable yet' ? "I don't know how to use this yet." : `I can't: ${reason}.`);

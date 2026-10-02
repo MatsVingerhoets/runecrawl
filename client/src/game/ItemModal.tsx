@@ -1,0 +1,107 @@
+import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { itemIcon } from './itemIcon';
+import { itemWarning, modalState, rarityLabel } from './itemModal';
+import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './ModalFrame';
+
+/** How long the close fade runs (styles.css `modal-fade-out`); a timer backs the animationend event up. */
+const CLOSE_MS = 120;
+
+interface ItemModalProps {
+  item: string;
+  view: TeamView;
+  /** Called once the close fade has finished: unmount the modal. */
+  onClose: () => void;
+  onUseKey: (to: string) => void;
+  onUseItem: (item: string) => void;
+  /** Gets focus back when the modal closes (the hotbar slot; a tap does not focus a button on iOS, so it is passed). */
+  returnFocus?: HTMLElement | null;
+  /** dev captures (`/preview?scene=item-modal`): forced button faces, the door-choice step with sample doors */
+  preview?: { pressed?: boolean; hover?: boolean; doors?: boolean };
+}
+
+/**
+ * The item-use modal (item-modal-03, art/ITEM-MODAL.md §1): one component for every item, texts from the registry.
+ * A hotbar tap opens it and nothing is used before Use item; Cancel, Escape and a tap on the backdrop consume nothing.
+ * Keys with several fitting doors ask which one after Use item (the door step replaces the buttons). Focus is
+ * trapped inside and returns to the slot that opened it; the pieces are the approved ModalFrame parts.
+ */
+export function ItemModal({ item, view, onClose, onUseKey, onUseItem, returnFocus, preview }: ItemModalProps) {
+  const def = itemDef(item);
+  const live = modalState(view, item);
+  const state = preview?.doors ? { kind: 'doors' as const, doors: [{ to: 'n', label: 'The north door' }, { to: 'e', label: 'The east door' }] } : live;
+  const [step, setStep] = useState<'confirm' | 'doors'>(preview?.doors ? 'doors' : 'confirm');
+  const [closing, setClosing] = useState(false);
+  const dialog = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  // close = fade out, then tell the parent to unmount; focus goes back to the hotbar slot
+  const close = useCallback(() => setClosing(true), []);
+  useEffect(() => {
+    if (!closing) return;
+    const t = setTimeout(onClose, CLOSE_MS + 40);
+    return () => clearTimeout(t);
+  }, [closing, onClose]);
+
+  // focus: remember where it came from, land on the first enabled button, give it back on unmount
+  const opener = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    opener.current = returnFocus ?? document.activeElement;
+    firstButton(dialog.current)?.focus();
+    return () => { if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus(); };
+  }, [returnFocus]);
+  // the door step swaps the buttons: move focus onto the new first one
+  useEffect(() => { firstButton(dialog.current)?.focus(); }, [step]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab' || !dialog.current) return;
+    const focusable = Array.from(dialog.current.querySelectorAll<HTMLElement>('button:not(:disabled)'));
+    if (focusable.length === 0) return;
+    const first = focusable[0]!, last = focusable[focusable.length - 1]!;
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+
+  const useIt = () => {
+    if (state.kind === 'use-item') { onUseItem(state.item); close(); }
+    else if (state.kind === 'doors') {
+      if (state.doors.length === 1) { onUseKey(state.doors[0]!.to); close(); }
+      else setStep('doors');
+    }
+  };
+  const openDoor = (to: string) => { onUseKey(to); close(); };
+
+  const warning = itemWarning(def);
+  const faces = { forcePressed: preview?.pressed, forceHover: preview?.hover };
+  return (
+    <div className={`modal-backdrop${closing ? ' is-closing' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-dialog" onKeyDown={onKeyDown}>
+        <ModalFrame>
+          <ModalPlaque><span id={titleId}>{itemName(item)}</span></ModalPlaque>
+          <ModalSprite src={itemIcon(item)} />
+          {def && <p className="modal-rarity">{rarityLabel(def.rarity)}</p>}
+          <ModalPanel>{def?.description ?? 'An item nobody has written up yet.'}</ModalPanel>
+          {warning && <p className="modal-warning">{warning}</p>}
+          <ModalDivider />
+          {step === 'confirm' ? (
+            <>
+              <p className="modal-ask">Use this item now?</p>
+              <ModalButton look="use" disabled={state.kind === 'disabled'} onClick={useIt} {...faces}>Use item</ModalButton>
+              {state.kind === 'disabled' && <p className="modal-reason">{state.reason}</p>}
+              <ModalButton look="cancel" onClick={close} forceHover={preview?.hover}>Cancel</ModalButton>
+            </>
+          ) : (
+            <>
+              <p className="modal-ask">Which door?</p>
+              {state.kind === 'doors' && state.doors.map((d) => <ModalButton key={d.to} look="use" onClick={() => openDoor(d.to)} {...faces}>{d.label}</ModalButton>)}
+              <ModalButton look="cancel" onClick={close} forceHover={preview?.hover}>Cancel</ModalButton>
+            </>
+          )}
+        </ModalFrame>
+      </div>
+    </div>
+  );
+}
+
+const firstButton = (root: HTMLElement | null) => root?.querySelector<HTMLElement>('button:not(:disabled)') ?? null;

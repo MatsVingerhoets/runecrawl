@@ -1,6 +1,8 @@
 import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
-import { hotbarAction, hotbarItems, itemPrompt, nextSpeechId, speechStamp, type Speech } from './hotbarUse';
+import { useState } from 'react';
+import { hotbarItems } from './hotbarUse';
 import { itemIcon } from './itemIcon';
+import { ItemModal } from './ItemModal';
 
 /**
  * The team inventory as a Minecraft-style hotbar under the board (ticket inventory-hotbar; owner, 2026-10-01: under the
@@ -9,8 +11,8 @@ import { itemIcon } from './itemIcon';
  * bundle (`itemIcon`, item-modal-05) — never a name, never a broken image.
  * 56-px slots (owner, 2026-10-01: 20 % bigger, twice); narrower screens step down to the 48-px `_m` and the 40-px `_s` art
  * so the 9 slots always fit (9 × 56 = 504 px, 9 × 40 = 360 px on a 390-px phone). Tapping an item never uses it at
- * once (owner, 2026-10-01): the hero says what it is and does in a speech bubble on the board and asks (hotbarUse.ts
- * `itemPrompt`; `onSpeak` → PixiBoard `speech`) — which door for a key, "use it?" for other items.
+ * once (owner, 2026-10-01): it opens the item-use modal (ItemModal.tsx, item-modal-03) — name, sprite, what it does,
+ * "Use this item now?" — and only Use item acts (which door for a key is asked after it).
  */
 export const HOTBAR_SLOTS = 9;
 /** Below these widths the bar uses the medium / small art (keep in step with the media queries in styles.css). */
@@ -25,37 +27,25 @@ const itemTitle = (item: string, n: number) => [`${itemName(item)}${n > 1 ? ` ×
 interface HotbarProps {
   view: TeamView;
   onUseKey: (to: string) => void;
-  /** Uses an item without a target (sys-04), after the player said yes in the bubble. */
+  /** Uses an item without a target (sys-04), after the player pressed Use item. */
   onUseItem: (item: string) => void;
-  /** The hero speaks (null = falls silent). */
-  onSpeak: (speech: Speech | null) => void;
 }
 
-export function Hotbar({ view, onUseKey, onUseItem, onSpeak }: HotbarProps) {
+export function Hotbar({ view, onUseKey, onUseItem }: HotbarProps) {
   const held = hotbarItems(view.state.inventory).slice(0, HOTBAR_SLOTS);
-
-  // a tap never uses the item: the hero explains it and asks (owner, 2026-10-01)
-  const use = (item: string) => {
-    const { text, answers } = itemPrompt(item, hotbarAction(view, item));
-    const options = answers.map((a) => ({
-      label: a.label,
-      pick: () => {
-        onSpeak(null);
-        if (a.act === 'use-key') onUseKey(a.to);
-        else if (a.act === 'use-item') onUseItem(a.item);
-      },
-    }));
-    onSpeak({ id: nextSpeechId(), stamp: speechStamp(view), text, options });
-  };
+  // the item whose modal is open; it goes away at once when the item is gone (used, stolen, a teammate spent it)
+  const [open, setOpen] = useState<{ item: string; slot: HTMLElement } | null>(null);
+  if (open !== null && !(view.state.inventory[open.item]! > 0)) setOpen(null); // adjust-state-during-render: no stale reopen later
 
   return (
     <div className="hotbar" role="toolbar" aria-label="Inventory">
+      {open && <ItemModal item={open.item} view={view} returnFocus={open.slot} onClose={() => setOpen(null)} onUseKey={onUseKey} onUseItem={onUseItem} />}
       {Array.from({ length: HOTBAR_SLOTS }, (_, i) => {
         const entry = held[i];
         if (!entry) return <div key={i} className="hotbar-slot" />;
         const [item, n] = entry;
         return (
-          <button key={i} type="button" className="hotbar-slot" title={itemTitle(item, n)} aria-label={itemName(item)} onClick={() => use(item)}>
+          <button key={i} type="button" className="hotbar-slot" title={itemTitle(item, n)} aria-label={itemName(item)} onClick={(e) => setOpen({ item, slot: e.currentTarget })}>
             <picture>
               <source media={HOTBAR_SMALL} srcSet={itemIcon(item, '_s')} />
               <source media={HOTBAR_MEDIUM} srcSet={itemIcon(item, '_m')} />
