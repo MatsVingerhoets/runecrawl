@@ -1,8 +1,8 @@
 ---
 title: Add Greedy Hands (pick 1 of 3)
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** An armed Greedy Hands turns the team's next item reward into 3 distinct items of the same rarity; the team keeps 1 and the other 2 are discarded.
