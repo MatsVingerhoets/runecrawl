@@ -1,8 +1,8 @@
 ---
 title: Add Scavenger Bag (+1 Common on the next Monster Room)
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** An armed Scavenger Bag gives one extra Common item when the team completes its next Monster Room, then is used up.
