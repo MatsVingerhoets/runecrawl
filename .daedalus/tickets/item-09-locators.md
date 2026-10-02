@@ -1,8 +1,8 @@
 ---
 title: Add Boss Locator, Dungeon Compass and Ancient Compass
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** Three locator items give the team knowledge of where the boss teleport or the nearest unexplored Special Room is.

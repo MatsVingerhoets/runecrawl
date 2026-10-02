@@ -7,3 +7,4 @@ export * from './items.js';
 export * from './rng.js';
 export * from './hostile.js';
 export * from './intel.js';
+export * from './locate.js';

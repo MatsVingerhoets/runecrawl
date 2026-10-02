@@ -68,6 +68,7 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
         ))}
       </p>
       {error && <p className="error">{error}</p>}
+      {!!view.hints?.length && <p className="status">Hints: {view.hints.slice(-3).reverse().map((h) => h.text).join(' · ')}</p>} {/* item-09: newest first, the last three */}
       {inView.length <= 12 && <p className="status">Known rooms: {inView.map((r) => `${r.name}${r.visited ? '' : '?'}`).join(', ')}</p>}
       <p className="status">
         Teams:{' '}

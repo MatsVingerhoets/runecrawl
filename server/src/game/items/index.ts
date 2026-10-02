@@ -1,5 +1,8 @@
 import { isKey, type ItemType } from '@runecrawl/shared';
+import { handler as ancientCompassHandler } from './ancient-compass.js';
+import { handler as bossLocatorHandler } from './boss-locator.js';
 import { cloakHandler } from './cloak.js';
+import { handler as dungeonCompassHandler } from './dungeon-compass.js';
 import { keyHandler } from './key.js';
 import { randomTeleportHandler } from './random-teleport.js';
 import { recallStoneHandler } from './recall-stone.js';
@@ -17,6 +20,9 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'smoke-bomb': smokeBombHandler,
   'recall-stone': recallStoneHandler,
   'random-teleport': randomTeleportHandler,
+  'boss-locator': bossLocatorHandler,
+  'dungeon-compass': dungeonCompassHandler,
+  'ancient-compass': ancientCompassHandler,
 };
 
 export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isKey(item) ? 'key' : item];
