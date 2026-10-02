@@ -1,8 +1,8 @@
 ---
 title: Show a per-team event feed and notifications
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-02
 ---
 
 **Goal:** Each team sees what happened to it (item used on you, blocked, reflected, rewards, boss places) in a feed that survives reload, plus short notifications when it happens.
