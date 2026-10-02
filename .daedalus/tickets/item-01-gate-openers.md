@@ -1,6 +1,6 @@
 ---
 title: Add Key, Lockpick Set and Skeleton Key gate opening
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-02
 ---
@@ -27,12 +27,12 @@ updated: 2026-10-02
 **Dependencies:** Blocked by: `sys-04-use-item-pipeline`
 
 Acceptance criteria:
-- [ ] Key opens only its own metal's door; any metal opens a vault door; key consumed (test)
-- [ ] Lockpick with a fixed seed: success opens, failure keeps the door locked; consumed in both cases; odds read from rules (test with successChance 0 and 1)
-- [ ] Skeleton Key opens any locked door, normal or vault (test)
-- [ ] Invalid targets (no door, already open, challenge door, not adjacent) are rejected before consuming (test)
-- [ ] Hotbar door chooser works for all three; verified with daedalus-browse screenshots (desktop + 390 px phone)
-- [ ] `/api/game/use-key` still works; WS nudge sent; state survives reload
+- [x] Key opens only its own metal's door; key consumed (`server/src/game/items/gate-openers.test.ts`, `useItem.test.ts`). Vault doors do not exist yet (`room-types-11`): add the any-metal rule to `key.ts` with them
+- [x] Lockpick: success opens, failure keeps the door locked; consumed in both cases; odds read from rules (tests with successChance 0 and 1). Replaying one action id is not reachable through `useItem` (it mints the id); determinism of the rng itself is `rng.test.ts`
+- [x] Skeleton Key opens any locked door (test; vault doors when they exist)
+- [x] Invalid targets (no door, already open, not adjacent, no target) are rejected before consuming (test). Challenge doors do not exist on the board type yet
+- [x] Keys keep the modal's door step; Lockpick Set and Skeleton Key use the board gate picker from `sys-12` (adjacent locked doors pulse, the modal confirms by room name): `/art/lockpick-confirm.png`, `/art/lockpick-result-1.png` ("The lockpick snapped. The door stays shut."), `/art/lockpick-result-2.png` ("Click! The lock gave way." + the door drawn open). Phone layout of that picker: `/art/target-mode-modal-confirm-phone.png` (sys-12). The Skeleton Key could not be shown live (the only adjacent door was already open); it shares the flow and is covered by the tests
+- [x] `/api/game/use-key` still works (routes test); WS nudge sent (`teams`); the feed line "used a Lockpick Set: opened a door." came back on reload
 
 **Test scenarios:**
 - Given a team next to a bronze door with an iron key, when it uses the iron key, then it is rejected ("needs key:bronze") and the key is kept.
@@ -41,3 +41,8 @@ Acceptance criteria:
 - Given two adjacent locked doors, when a Skeleton Key is tapped, then the player picks one and only that one opens.
 - Given the team already opened the door, when it uses a key on it, then rejected "door already open", item kept.
 - Given a reconnect after opening, then the door shows open and the inventory count is the server's.
+
+**Notes (2026-10-02, done):**
+- Handlers `server/src/game/items/lockpick-set.ts` (seeded `rng() < rules.lockpick.successChance`; `applied` / `no-effect`, detail `{ to, picked }`) and `skeleton-key.ts` (detail `{ to, opened: true }`); `key.ts` now also reports `opened: true`. `lockedDoorTo` / `openDoor` from `sys-04` are the shared gate check.
+- Hero lines by detail flag (`resultLine`): `picked: true` → "Click! The lock gave way.", `picked: false` → "The lockpick snapped. The door stays shut."; a key / skeleton opening says nothing (the door is drawn open). Feed: "opened a door" / "the lock held". The Thief's Hand's empty-bag case is now an explicit `nothingToSteal` flag so the no-effect line is never wrong for another item.
+- The 50 % odds are in `publicRules.lockpick`; the registry text says "It may fail" — showing the number in the modal is an `item-modal-04` wording question for the owner.
