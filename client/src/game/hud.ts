@@ -61,7 +61,7 @@ export const HUD_SLOT_ART = 28;
 export const HUD_ICON_ART = 24;
 export const HUD_ROW_RESERVE = 300;
 export const HUD_MAX_SCALE = 4;
-export function hudScale(rowWidth: number, slots = 9): number {
+export function hudScale(rowWidth: number, slots = 10): number {
   const k = Math.floor((rowWidth - HUD_ROW_RESERVE) / (slots * HUD_SLOT_ART));
   return k >= 3 ? Math.min(k, HUD_MAX_SCALE) : 0;
 }

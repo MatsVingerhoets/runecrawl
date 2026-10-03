@@ -13,3 +13,5 @@ Acceptance criteria:
 - [x] hotbar + plaque + markers span exactly the board's width on desktop, team panel cards align with the board's edges
 - [x] slot and icon scales are integers only (crisp pixel art), phones unchanged (9 × 40 px fit a 390-px screen)
 - [x] console clean at 1280 and 390 px
+
+2026-10-03 owner: "add one more square to the toolbar, we can make the left box a bit smaller for this to fit" → `HOTBAR_SLOTS` 10, plaque min-width 9rem → 8rem (it is the flexible part of the row); phones get a new 18-px slot art `ui_slot_01_xs` (36 px; 10 × 36 = 360 px on a 390-px screen) with the 32-px icons; `hudScale` defaults to 10 slots (desktop still ×3 = 84 px: 10 × 84 = 840 + plaque ≈ 290). Captures refreshed.

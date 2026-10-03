@@ -35,8 +35,8 @@ describe('tap on the own room (hud-02)', () => {
 
 describe('HUD row scale (hud-05)', () => {
   it('takes the biggest integer slot scale that leaves room for the plaque and markers', () => {
-    expect(hudScale(1152)).toBe(3); // 72rem board: 84-px slots, 72-px icons
-    expect(hudScale(1400)).toBe(4);
+    expect(hudScale(1152)).toBe(3); // 72rem board, 10 slots: 84-px slots, 72-px icons
+    expect(hudScale(1500)).toBe(4);
     expect(hudScale(2000)).toBe(4); // capped
   });
   it('returns 0 (stylesheet default) when ×2 is the most that fits', () => {

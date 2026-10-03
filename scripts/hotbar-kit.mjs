@@ -1,6 +1,6 @@
 // Inventory hotbar, step 1 (ticket inventory-hotbar + item-icons-01): one slot frame and the first item icon, authored
 // on the content-kit palette (art/CONTENT-KIT.md §3) at the kit's density — 1 authored px = 2 screen px.
-//   ui_slot_01           28×28 → 56×56 (_m 24×24 → 48, _s 20×20 → 40 on narrower screens): joint-brown outline, an inset bevel (dark top-left, light bottom-right) round a
+//   ui_slot_01           28×28 → 56×56 (_m 24×24 → 48, _s 20×20 → 40, _xs 18×18 → 36 on narrower screens): joint-brown outline, an inset bevel (dark top-left, light bottom-right) round a
 //                        recessed 16×16 well, like a Minecraft slot in tomb stone
 //   ui_item_key_bronze_01 24×24 → 48×48 (_m 20×20 → 40, _s 16×16 → 32): the room key (content_key_01) redrawn bigger — ring bow, shaft, two teeth —
 //                        in the same worn-gold tones
@@ -36,6 +36,7 @@ const slotRows = (n) => Array.from({ length: n }, (_, y) => Array.from({ length:
 write('ui_slot_01', slotRows(28));
 write('ui_slot_01_m', slotRows(24));
 write('ui_slot_01_s', slotRows(20));
+write('ui_slot_01_xs', slotRows(18)); // 36 px: ten slots on a 390-px phone (owner 2026-10-03: one more square)
 
 const KEY = [
   '..oooo..........',

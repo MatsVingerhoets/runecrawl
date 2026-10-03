@@ -168,7 +168,7 @@ button.secondary { background: #3a2a1a; color: #e8d9b0; }
 button.secondary:hover { background: #4a3826; }
 
 /* Inventory hotbar under the board (ticket inventory-hotbar): 56-px slots = the 28×28 authored ui_slot_01 at ×2; narrower
-   screens step down to ui_slot_01_m (48 px) and ui_slot_01_s (40 px) so 9 slots fit (breakpoints = HOTBAR_* in Hotbar.tsx) */
+   screens step down to ui_slot_01_m (48 px) and ui_slot_01_xs (36 px) so 10 slots fit (breakpoints = HOTBAR_* in Hotbar.tsx) */
 @font-face { font-family: 'Tiny5'; src: url('/fonts/Tiny5-Regular.ttf') format('truetype'); font-display: block; }
 /* hud-05 (owner 2026-10-03): the HUD row spans the board's width — the plaque stretches, the slots take the biggest integer
    scale that fits (`--hud-slot` / `--hud-icon` set by useHudScale; default ×2 = 56 px) — and the team panel below matches it */
@@ -177,7 +177,7 @@ button.secondary:hover { background: #4a3826; }
 /* hud-01: the task plaque — a dark pixel plate, Tiny5 like the hotbar counts, parchment title, gold counts */
 .hud-plaque {
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; box-sizing: border-box;
-  flex: 1 1 9rem; min-width: 9rem; height: var(--hud-slot, 56px); padding: 4px 12px;
+  flex: 1 1 8rem; min-width: 8rem; height: var(--hud-slot, 56px); padding: 4px 12px; /* owner 2026-10-03: a bit smaller, a tenth slot */
   background: #221c16; border: 3px solid #5a2d0c; box-shadow: inset 0 0 0 2px #0f0b08, 3px 3px 0 #0f0b08;
   font-family: 'Tiny5', monospace; font-size: 16px; line-height: 1.1; color: #e8d9b0; image-rendering: pixelated;
 }
@@ -241,13 +241,13 @@ button.secondary:hover { background: #4a3826; }
   .hud-armed img, .hud-reward img { width: 40px; height: 40px; }
 }
 @media (max-width: 459px) {
-  .hud-armed, .hud-reward { width: 40px; height: 40px; background-size: 40px 40px; background-image: url('/art/ui/ui_slot_01_s.png'); }
+  .hud-armed, .hud-reward { width: 36px; height: 36px; background-size: 36px 36px; background-image: url('/art/ui/ui_slot_01_xs.png'); }
   .hud-armed img, .hud-reward img { width: 32px; height: 32px; }
 }
 .hotbar { display: flex; justify-content: center; margin: 0.5rem auto 0; --slot: var(--hud-slot, 56px); --icon: var(--hud-icon, 48px); --slot-art: url('/art/ui/ui_slot_01.png'); } /* slots touch: their outlines make the dividers */
 @media (max-width: 559px) { .hotbar { --slot: 48px; --icon: 40px; --slot-art: url('/art/ui/ui_slot_01_m.png'); } }
 @media (max-width: 459px) {
-  .hotbar { --slot: 40px; --icon: 32px; --slot-art: url('/art/ui/ui_slot_01_s.png'); }
+  .hotbar { --slot: 36px; --icon: 32px; --slot-art: url('/art/ui/ui_slot_01_xs.png'); } /* 10 × 36 = 360 px on a 390-px phone */
   .splash { padding: 0.5rem; }
 }
 .hotbar-slot, button.hotbar-slot {
