@@ -176,7 +176,30 @@ button.secondary:hover { background: #4a3826; }
 .hud-line.is-done .hud-count { color: #a9b86a; }
 .hud-line.is-modified .hud-count { color: #ff8a65; }
 .hud-state { color: #a9b86a; }
-@media (max-width: 559px) { .hud-row { gap: 0.4rem; } .hud-plaque { min-width: 0; height: 48px; padding: 3px 10px; } }
+/* hud-02: right of the hotbar — armed items (dim, green edge) and the reward bag (gold glow, pulsing) */
+.hud-side { display: flex; align-items: center; gap: 4px; }
+.hud-armed, .hud-reward {
+  position: relative; width: 56px; height: 56px; flex: none; box-sizing: border-box; padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none;
+  display: flex; align-items: center; justify-content: center; image-rendering: pixelated;
+  background: var(--slot-art, url('/art/ui/ui_slot_01.png')) 0 0 / 56px 56px no-repeat;
+}
+.hud-armed img, .hud-reward img { width: 48px; height: 48px; image-rendering: pixelated; pointer-events: none; }
+.hud-armed { outline: 2px solid #a9b86a; outline-offset: -4px; }
+.hud-armed img { opacity: 0.75; }
+.hud-reward { cursor: pointer; outline: 2px solid #ffb000; outline-offset: -4px; animation: hud-glow 1.4s ease-in-out infinite; }
+.hud-reward:hover, .hud-reward:focus-visible { background-color: transparent; outline-color: #ffe08a; }
+@keyframes hud-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 176, 0, 0.0); } 50% { box-shadow: 0 0 10px 3px rgba(255, 176, 0, 0.55); } }
+@media (max-width: 559px) {
+  .hud-row { gap: 0.4rem 0.6rem; }
+  .hud-row .hotbar { order: 3; flex-basis: 100%; } /* phones: plaque + side markers on one row, the hotbar under them */
+  .hud-plaque { min-width: 0; height: 48px; padding: 3px 10px; }
+  .hud-armed, .hud-reward { width: 48px; height: 48px; background-size: 48px 48px; background-image: url('/art/ui/ui_slot_01_m.png'); }
+  .hud-armed img, .hud-reward img { width: 40px; height: 40px; }
+}
+@media (max-width: 459px) {
+  .hud-armed, .hud-reward { width: 40px; height: 40px; background-size: 40px 40px; background-image: url('/art/ui/ui_slot_01_s.png'); }
+  .hud-armed img, .hud-reward img { width: 32px; height: 32px; }
+}
 .hotbar { display: flex; justify-content: center; margin: 0.5rem auto 0; --slot: 56px; --icon: 48px; --slot-art: url('/art/ui/ui_slot_01.png'); } /* slots touch: their outlines make the dividers */
 @media (max-width: 559px) { .hotbar { --slot: 48px; --icon: 40px; --slot-art: url('/art/ui/ui_slot_01_m.png'); } }
 @media (max-width: 459px) {

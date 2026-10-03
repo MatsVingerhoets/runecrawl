@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TeamView } from '@runecrawl/shared';
-import { plaqueFor, taskLines } from './hud';
+import { hereAction, plaqueFor, taskLines } from './hud';
 
 const task = { title: 'Zombies: 10 Fishing bait', options: [[{ items: ['Fishing bait'], count: 10 }]] } as unknown as TeamView['rooms'][number]['task'] & object;
 const view = (over: Partial<TeamView['state']>, room: Partial<TeamView['rooms'][number]> = {}): TeamView =>
@@ -21,5 +21,14 @@ describe('HUD task plaque (hud-01)', () => {
     expect(plaqueFor(view({}, { task: undefined, chest: { emptied: false } as never }))).toEqual({ title: 'Zombies', state: 'a chest' });
     expect(plaqueFor(view({}, { task: undefined }))).toBeNull();
     expect(plaqueFor(view({ finished: true }))).toEqual({ title: 'Zombies', state: 'dungeon cleared' });
+  });
+});
+
+describe('tap on the own room (hud-02)', () => {
+  it('opens a chest, reports an emptied one, brings a boss prompt back, else nothing', () => {
+    expect(hereAction(view({}, { task: undefined, chest: { emptied: false } as never }), null)).toBe('chest');
+    expect(hereAction(view({}, { task: undefined, chest: { emptied: true } as never }), null)).toBe('chest-empty');
+    expect(hereAction(view({}, { task: undefined }), 'teleport')).toBe('prompt');
+    expect(hereAction(view({}), null)).toBeNull();
   });
 });

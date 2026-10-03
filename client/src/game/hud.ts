@@ -40,3 +40,12 @@ export function plaqueFor(view: TeamView): { title: string; lines: TaskLine[][] 
   if (here.chest) return { title: here.name, state: here.chest.emptied ? 'chest emptied' : 'a chest' };
   return null;
 }
+
+/** What a tap on the team's own room does (hud-02): open the chest, say it is empty, bring back a boss prompt, or nothing. */
+export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' | null | undefined): 'chest' | 'chest-empty' | 'prompt' | null {
+  const here = view.rooms.find((r) => r.id === view.state.currentRoom);
+  if (!here) return null;
+  if (here.chest) return here.chest.emptied ? 'chest-empty' : 'chest';
+  if (bossPrompt) return 'prompt';
+  return null;
+}

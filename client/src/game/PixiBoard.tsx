@@ -51,6 +51,8 @@ export interface PixiBoardProps {
   teams: TeamToken[];
   myTeamId: string;
   onMove: (to: string) => void;
+  /** hud-02: a tap on the team's own room (open the chest, bring a boss prompt back); the cursor shows when it does something. */
+  onHere?: () => void;
   /** Admin preview: every cell's walls are known. */
   revealAll?: boolean;
   /** Dev scenes: how many labyrinths to draw (the live board draws LABYRINTHS_SHOWN). */
@@ -76,7 +78,9 @@ interface Scene {
   /** the speech bubble layer (screen space, over the board) and where our hero's name plate tops out this draw (world px) */
   speech: { layer: Container; id: number | null; heroTop: { x: number; y: number } | null; hide: number | null;
     /** the bubble's anchor (tail tip) inside its box, and the last remark that already faded (never shown again) */
-    tip: { x: number; y: number }; faded: number | null };
+    tip: { x: number; y: number }; faded: number | null;
+    /** hud-02: the bubble's width and tail, so placeSpeech can keep it on screen near the board's edges and re-aim the tail */
+    box?: { w: number; cx: number; tailAt: number; drawTail: (tx: number) => void } };
   /** this draw's team name plates: counter-scaled on zoom-out so the names keep their size on screen (plateTicker) */
   plates: Container[];
   /** select mode (sys-12): the current mode + callback (read by the cell taps), this draw's cells and rects, the highlight layer and its pulsing outlines */
@@ -286,10 +290,10 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
-  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, revealAll, labyrinthsShown, speech });
+  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech });
   const centeredOnce = useRef(false);
 
   useEffect(() => {
@@ -336,9 +340,9 @@ export function PixiBoard({ view, teams, myTeamId, onMove, revealAll = false, la
   }, []);
 
   useEffect(() => {
-    latest.current = { ...latest.current, view, teams, myTeamId, onMove, revealAll, labyrinthsShown };
+    latest.current = { ...latest.current, view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown };
     if (sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce);
-  }, [view, teams, myTeamId, onMove, revealAll, labyrinthsShown]);
+  }, [view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown]);
 
   useEffect(() => {
     latest.current = { ...latest.current, speech };
@@ -486,7 +490,7 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
 }
 
 function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: boolean }) {
-  const { view, teams, myTeamId, onMove, revealAll } = props;
+  const { view, teams, myTeamId, onMove, onHere, revealAll } = props;
   const { layer, app, world } = scene;
   layer.removeChildren().forEach((c) => c.destroy({ children: true }));
   const labs = layouts(view, props.labyrinthsShown);
@@ -519,14 +523,15 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   for (const d of scene.doorObjs) for (const m of d.motes) m.g.destroy();
   scene.doorObjs = [];
   for (const l of fogPrev.values()) l.mist?.destroy();
-  if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog, doors: scene.doors }; // dev only: lets headless screenshots frame a region exactly
+  if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog, doors: scene.doors, scene }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
   scene.anchors = anchors;
 
   const makeInteractive = (c: Container, r: RoomView) => {
     const move = moves.get(r.id);
+    const here = r.id === view.state.currentRoom && !!onHere; // hud-02: the own room is tappable when it has something to do
     c.eventMode = 'static';
-    c.cursor = move ? (move.blocked ? 'not-allowed' : 'pointer') : 'default';
+    c.cursor = move ? (move.blocked ? 'not-allowed' : 'pointer') : here ? 'pointer' : 'default';
     scene.cells.set(r.id, { c, cursor: c.cursor });
     c.on('pointertap', () => {
       const t = scene.target;
@@ -534,7 +539,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         if (t.mode.valid.includes(r.id)) t.onTarget?.(r.id);
         return;
       }
-      if (move && !move.blocked) onMove(r.id);
+      if (here) onHere!();
+      else if (move && !move.blocked) onMove(r.id);
     });
   };
 
@@ -999,16 +1005,23 @@ function drawSpeech(scene: Scene, props: PixiBoardProps) {
   const g = new Graphics();
   g.poly([P, 0, w - P, 0, w, P, w, h - P, w - P, h, P, h, 0, h - P, 0, P]).fill(SPEECH.line); // outline, chamfered corners
   g.poly([2 * P, P, w - 2 * P, P, w - P, 2 * P, w - P, h - 2 * P, w - 2 * P, h - P, 2 * P, h - P, P, h - 2 * P, P, 2 * P]).fill(SPEECH.fill);
-  // the tail opens the bottom edge, then steps in to a point
-  g.rect(cx - 2 * P, h - P, 4 * P, P).fill(SPEECH.fill);
-  g.rect(cx - 3 * P, h - P, P, P).fill(SPEECH.line).rect(cx + 2 * P, h - P, P, P).fill(SPEECH.line);
-  g.rect(cx - 2 * P, h, P, P).fill(SPEECH.line).rect(cx - P, h, 2 * P, P).fill(SPEECH.fill).rect(cx + P, h, P, P).fill(SPEECH.line);
-  g.rect(cx - P, h + P, 2 * P, P).fill(SPEECH.line);
+  // the tail opens the bottom edge, then steps in to a point; drawn apart so it can slide along the edge when the bubble
+  // is pushed in from the board's edge (placeSpeech) and still point at the hero
+  const tail = new Graphics();
+  const drawTail = (tx: number) => {
+    tail.clear();
+    tail.rect(tx - 2 * P, h - P, 4 * P, P).fill(SPEECH.fill);
+    tail.rect(tx - 3 * P, h - P, P, P).fill(SPEECH.line).rect(tx + 2 * P, h - P, P, P).fill(SPEECH.line);
+    tail.rect(tx - 2 * P, h, P, P).fill(SPEECH.line).rect(tx - P, h, 2 * P, P).fill(SPEECH.fill).rect(tx + P, h, P, P).fill(SPEECH.line);
+    tail.rect(tx - P, h + P, 2 * P, P).fill(SPEECH.line);
+  };
+  drawTail(cx);
   const box = new Container();
   box.eventMode = 'static'; // taps on the bubble never reach the room under it
   box.on('pointertap', (e) => e.stopPropagation());
-  box.addChild(g, ...lines);
+  box.addChild(g, tail, ...lines);
   st.tip = { x: cx, y: h + 2 * P + SPEECH.gap };
+  st.box = { w, cx, tailAt: cx, drawTail };
   st.layer.addChild(box);
   placeSpeech(scene);
   if (!sp.options?.length) {
@@ -1031,7 +1044,14 @@ function placeSpeech(scene: Scene) {
   const box = st.layer.children[0];
   if (!box || !st.heroTop) return;
   const at = scene.world.toGlobal(st.heroTop);
-  box.position.set(Math.round(at.x - st.tip.x), Math.round(at.y - st.tip.y));
+  const ideal = Math.round(at.x - st.tip.x);
+  const b = st.box;
+  const x = b ? Math.max(P, Math.min(ideal, scene.app.screen.width - b.w - P)) : ideal; // hud-02: a hero by the board's edge keeps a whole bubble
+  box.position.set(x, Math.round(at.y - st.tip.y));
+  if (b) {
+    const tx = Math.max(3 * P, Math.min(b.cx + (ideal - x), b.w - 3 * P)); // the tail slides towards the hero, within the bubble
+    if (tx !== b.tailAt) { b.tailAt = tx; b.drawTail(tx); }
+  }
 }
 
 const speechTicker = (scene: Scene) => () => placeSpeech(scene);

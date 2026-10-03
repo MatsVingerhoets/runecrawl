@@ -3,7 +3,8 @@ import { APP_NAME, newRivalEntries, type FeedEntry, type Me, type MeResponse, ty
 import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
-import { TaskPlaque } from './game/Hud';
+import { HudSide, TaskPlaque } from './game/Hud';
+import { hereAction } from './game/hud';
 import { ItemModal } from './game/ItemModal';
 import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
@@ -179,9 +180,26 @@ export function App() {
     else move(to);
   }, []);
   const onOpenChest = useCallback(
-    () => void act('open-chest').then((r) => r && setLastLoot((r.items as string[]) ?? [])),
+    () => void act('open-chest').then((r) => {
+      if (!r) return;
+      const items = (r.items as string[]) ?? [];
+      setLastLoot(items);
+      const v = r.view as TeamView | undefined;
+      if (v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: items.length ? grantedLine(items) : 'An empty chest. Someone was quicker.' }); // hud-02: the hero announces the find
+    }),
     [act],
   );
+  // hud-02: a tap on the own room does what the panel's buttons did — undefined when there is nothing to do (no pointer cursor)
+  const hereNow = view ? hereAction(view, boss.prompt?.kind) : null;
+  const hereRef = useRef({ hereNow, view, onOpenChest, reopen: boss.reopen });
+  useEffect(() => { hereRef.current = { hereNow, view, onOpenChest, reopen: boss.reopen }; });
+  const onHereTap = useCallback(() => {
+    const { hereNow: h, view: v, onOpenChest: open, reopen } = hereRef.current;
+    if (h === 'chest') open();
+    else if (h === 'chest-empty' && v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: 'This chest is empty. Someone has been here before us.' });
+    else if (h === 'prompt') reopen();
+  }, []);
+  const onHere = hereNow ? onHereTap : undefined;
   if (window.location.pathname === '/not-invited') return <NotInvited />;
   if (import.meta.env.DEV && window.location.pathname === '/preview') {
     const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
@@ -275,11 +293,13 @@ export function App() {
       {toast && <Toast entry={toast} onClose={() => setToast(null)} />}
       {game ? (
         <>
-          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
+          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
           {game.event && view && (
             <div className="hud-row"> {/* hud-01: the task plaque + the hotbar, one row */}
               <TaskPlaque view={view} />
               <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} />
+
+              <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}
             </div>
           )}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
