@@ -81,88 +81,102 @@ const eye = () => {
 write('ui_item_oracle_eye_01', eye());
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Batch 1 (owner's live bag). Light top-left everywhere. Hierarchy per icon noted in its comment.
+// Batch 1, second pass (owner 2026-10-03: "they all look alike … more character, easily separated, still belonging").
+// Row plan (skill §4J–4O) — each icon owns a silhouette class, a material lane, a value structure and ONE accent:
+//   lockpick set  — framed + diagonal · bright pale iron, hard planes · brightest body · gold pick
+//   smoke bomb    — sphere + billowing cloud · dark iron · darkest body, pale smoke · red ember
+//   sealed pouch  — tall soft sack · cloth folds · warm mid · green cord + red wax
+//   oracle eye    — horizontal almond · stone + gold · mid · gold iris (approved)
+//   skeleton key  — vertical narrow · bone over dark iron · bright skull / dark shaft · bone white
+//   tracking rune — tilted pebble · stone + magic · mid-dark stone · blue rune glow
+// Light top-left everywhere.
 
-// Smoke Bomb: iron sphere (primary) low-centre, fuse curving up-right with an ember (focal), two smoke puffs drifting
-// up-left (secondary) — the silhouette is sphere + fuse + puffs, not a ball.
-const smokeBomb = () => {
-  const g = blank();
-  ellipse(g, 10, 15, 6.5, 6.5, 'L');                       // body (iron: mid brown)
-  ellipse(g, 8, 13, 3.4, 3.4, 'Q');                        // lit upper-left plane
-  put(g, 7, 12, 'P'); put(g, 8, 12, 'P'); put(g, 7, 13, 'P'); // hard metal specular
-  recolor(g, 'L', 'w', (x, y) => x + y > 29);              // lower-right shadow
-  line(g, 14, 10, 16, 8, 'L'); line(g, 16, 8, 17, 6, 'L'); line(g, 15, 10, 17, 8, 'w'); // fuse, 2 px, dark underside
-  rect(g, 17, 4, 18, 5, 'r'); put(g, 18, 4, 'G');          // ember 2×2 with a gold spark
-  ellipse(g, 19.5, 2.5, 2.5, 1.8, 'S'); ellipse(g, 21, 5, 1.8, 1.5, 'S'); ellipse(g, 16, 2, 1.5, 1.2, 'S'); // smoke from the ember, drifting up-right
-  recolor(g, 'S', 'T', (x, y) => y >= 4 && x >= 20);       // puff undersides
-  outline(g);
-  return rows(g);
-};
-
-// Lockpick Set: a small iron padlock (primary — the category reads at once) with a lockpick entering the keyhole on a
-// diagonal from the lower-left (focal), its lit edge pale; shackle arc above (secondary). Metal: crisp planes, hard light.
+// Lockpick Set: pale iron padlock (primary, the brightest planes in the row), 2-px shackle, deep keyhole anchor; a GOLD
+// pick enters the slot on a diagonal from the lower-left (focal accent). Metal lane: crisp planes, hard specular.
 const lockpickSet = () => {
   const g = blank();
-  rect(g, 8, 11, 19, 21, 'Q');                             // lock body (iron: mid brown)
-  recolor(g, 'Q', 'S', (x, y) => x <= 10 || y <= 12);      // lit left + top faces
-  recolor(g, 'Q', 'L', (x, y) => x >= 18 || y >= 20);      // shadow right + bottom
-  ellipse(g, 13.5, 7, 5, 4.5, 'S'); ellipse(g, 13.5, 7, 3, 2.6, '.'); // shackle: 2-px arc
-  rect(g, 8, 7, 19, 10, '.'); rect(g, 9, 7, 10, 10, 'S'); rect(g, 17, 7, 18, 9, 'Q'); // open below the arc; legs (right one lifted)
-  recolor(g, 'S', 'Q', (x, y) => y <= 9 && x >= 15);       // shackle shadow side
-  ellipse(g, 13.5, 14.5, 1.8, 1.8, 'k'); rect(g, 13, 16, 14, 18, 'k'); // keyhole: round + slot
-  line(g, 1, 22, 12, 17, 'P'); line(g, 2, 23, 13, 18, 'w'); // pick into the slot: lit edge over dark underside
-  put(g, 1, 23, 'w'); put(g, 0, 22, 'P');                   // handle end
+  rect(g, 8, 11, 19, 21, 'S');                             // body: pale iron
+  recolor(g, 'S', 'P', (x, y) => x <= 10 || y <= 12);      // lit left + top planes
+  recolor(g, 'S', 'T', (x, y) => x >= 18 || y >= 20);      // shadow right + bottom
+  put(g, 9, 13, 'P'); put(g, 10, 13, 'P');                 // hard specular
+  ellipse(g, 13.5, 7, 5, 4.5, 'S'); ellipse(g, 13.5, 7, 3, 2.6, '.'); // shackle arc
+  rect(g, 8, 7, 19, 10, '.'); rect(g, 9, 7, 10, 10, 'S'); rect(g, 17, 7, 18, 9, 'T'); // open below; legs, right one lifted
+  recolor(g, 'S', 'T', (x, y) => y <= 9 && x >= 15);       // shackle shadow side
+  ellipse(g, 13.5, 14.5, 1.9, 1.9, 'k'); rect(g, 13, 16, 14, 18, 'k'); // keyhole: deep anchor
+  line(g, 1, 21, 12, 16, 'G'); line(g, 1, 22, 12, 17, 'G'); line(g, 2, 23, 13, 18, 'd'); // gold pick: 2 px lit + dark edge
+  rect(g, 0, 20, 2, 23, 'G'); put(g, 2, 23, 'd'); put(g, 1, 23, 'd'); // handle end, a small gold grip
+  put(g, 13, 17, 'G'); // tip inside the slot
   outline(g);
   return rows(g);
 };
 
-// Sealed Pouch: leather pouch body (primary) with a cinched neck and a frill above (silhouette), drawstring across the
-// neck (secondary), wax seal on the front (focal, red). Soft leather shading, top-left light.
+// Smoke Bomb: dark iron sphere (primary — the darkest body in the row) with one sharp specular; a big pale smoke cloud
+// billows up-right from the fuse (secondary, ~30 % of the icon — the silhouette is ball + cloud); red ember (accent).
+const smokeBomb = () => {
+  const g = blank();
+  ellipse(g, 10, 16, 6.5, 6.5, 'w');                       // body, low-left
+  recolor(g, 'w', 'D', (x, y) => x + y > 30);              // lower-right shadow
+  ellipse(g, 8, 14, 2.6, 2.6, 'L');                        // lit plane
+  put(g, 7, 13, 'P'); put(g, 8, 13, 'P'); put(g, 7, 14, 'P'); // hard specular
+  line(g, 13, 11, 14, 9, 'L'); line(g, 14, 11, 15, 9, 'w'); // short fuse up-right
+  // smoke: a cloud of round puffs rising above the ball, biggest in the middle — the top half of the silhouette
+  ellipse(g, 15, 5, 4.2, 3.6, 'P'); ellipse(g, 19.5, 6.5, 3, 2.6, 'P'); ellipse(g, 10.5, 4.5, 3, 2.6, 'P'); ellipse(g, 15, 2, 2.4, 1.8, 'P');
+  recolor(g, 'P', 'S', (x, y) => y >= 6);                  // cloud undersides
+  rect(g, 14, 8, 15, 9, 'r'); put(g, 15, 8, 'G');          // ember at the fuse tip, under the cloud
+  outline(g);
+  return rows(g);
+};
+
+// Sealed Pouch: tall soft sack (primary, cloth lane: curved fold shadows, no hard specular), neck tied with a GREEN
+// cord whose ends hang (accent 1), big red wax seal with a gold stamp (focal accent 2). Silhouette: teardrop + bunched top.
 const sealedPouch = () => {
   const g = blank();
-  ellipse(g, 12, 15, 8, 6.5, 'L');                         // body
-  recolor(g, 'L', 'Q', (x, y) => ((x - 9) / 5) ** 2 + ((y - 13) / 3.5) ** 2 <= 1); // lit upper-left
-  recolor(g, 'L', 'w', (x, y) => x + y > 31);              // lower-right shadow
-  rect(g, 9, 7, 14, 9, 'L'); recolor(g, 'L', 'w', (x, y) => y === 9 && x >= 9 && x <= 14); // neck
-  ellipse(g, 9.5, 5, 2.6, 2.2, 'Q'); ellipse(g, 13.5, 4.5, 2.6, 2.4, 'Q'); ellipse(g, 11.5, 6, 3.5, 1.6, 'Q'); // bunched neck: two soft lobes
-  recolor(g, 'Q', 'L', (x, y) => y <= 7 && x >= 14);      // lobe shadow side
-  rect(g, 8, 8, 15, 8, 'G'); put(g, 16, 9, 'G'); put(g, 17, 10, 'G'); put(g, 17, 11, 'd');   // drawstring, tail hanging right
-  ellipse(g, 12, 15, 2.2, 2.2, 'r'); put(g, 11, 14, 'G');  // wax seal with a gold stamp glint
+  ellipse(g, 12, 15.5, 7.5, 7, 'L');                       // body
+  recolor(g, 'L', 'Q', (x, y) => ((x - 9) / 4.5) ** 2 + ((y - 13) / 4) ** 2 <= 1); // lit upper-left
+  recolor(g, 'L', 'w', (x, y) => x + y > 32);              // lower-right shadow
+  line(g, 7, 12, 6, 19, 'w'); line(g, 17, 11, 18, 18, 'w'); // soft fold shadows
+  rect(g, 9, 6, 14, 9, 'L'); recolor(g, 'L', 'Q', (x, y) => y >= 6 && y <= 9 && x <= 10); // neck
+  ellipse(g, 9.5, 4, 2.5, 2.2, 'Q'); ellipse(g, 13.5, 3.5, 2.6, 2.4, 'L'); ellipse(g, 11.5, 5.5, 3.5, 1.6, 'Q'); // bunched top
+  rect(g, 8, 8, 15, 8, 'E'); rect(g, 8, 9, 15, 9, 'E'); put(g, 16, 9, 'E'); put(g, 17, 10, 'E'); put(g, 17, 11, 'E'); put(g, 7, 9, 'E'); put(g, 6, 10, 'E'); // green cord, both ends hanging
+  ellipse(g, 12, 16, 2.8, 2.8, 'r'); put(g, 11, 15, 'G'); put(g, 12, 15, 'G'); put(g, 11, 16, 'G'); // wax seal, gold stamp
   outline(g);
   return rows(g);
 };
 
-// Skeleton Key: vertical iron key (primary) whose bow is a small skull (focal, bone tones) — eye sockets, a nose notch —
-// shaft down to two teeth at the bottom-right (secondary). The skull makes the silhouette unlike the bronze key.
+// Skeleton Key: a BIG bone skull as the bow (primary, bright warm bone — the lightest mass in the row), two deep sockets
+// (anchors), a dark iron shaft with a lit left edge and two chunky bits (secondary). Vertical, narrow silhouette.
 const skeletonKey = () => {
   const g = blank();
-  ellipse(g, 11, 6, 5, 4.5, 'S');                          // skull
-  rect(g, 9, 9, 13, 11, 'S');                              // jaw
-  recolor(g, 'S', 'P', (x, y) => ((x - 9) / 3) ** 2 + ((y - 4) / 2.5) ** 2 <= 1); // lit crown
-  recolor(g, 'S', 'T', (x, y) => x + y > 19 && y < 12);    // shadow side
-  rect(g, 8, 5, 9, 6, 'k'); rect(g, 12, 5, 13, 6, 'k');    // eye sockets
-  put(g, 11, 8, 'k');                                      // nose
-  for (const x of [9, 11, 13]) put(g, x, 11, 'k');         // teeth gaps in the jaw
-  rect(g, 10, 12, 12, 21, 'w'); line(g, 10, 12, 10, 21, 'L'); // shaft, lit left edge
-  rect(g, 13, 17, 16, 18, 'w'); rect(g, 13, 20, 15, 21, 'w'); // two bits (teeth)
-  put(g, 13, 17, 'L'); put(g, 13, 20, 'L');
+  ellipse(g, 11.5, 6.5, 6, 5.5, 'P');                      // cranium
+  rect(g, 9, 10, 14, 12, 'P');                             // jaw
+  recolor(g, 'P', 'S', (x, y) => x + y > 19 && y < 13);    // shadow side (warm, soft)
+  recolor(g, 'P', 'S', (x, y) => y >= 11 && y <= 12);      // jaw shade
+  rect(g, 8, 5, 10, 7, 'k'); rect(g, 13, 5, 15, 7, 'k');   // eye sockets, 3×3
+  put(g, 11, 8, 'k'); put(g, 12, 8, 'k');                  // nose
+  for (const x of [9, 11, 13]) put(g, x, 12, 'k');         // tooth gaps
+  rect(g, 10, 13, 12, 21, 'w'); line(g, 10, 13, 10, 21, 'L'); // shaft
+  rect(g, 13, 16, 17, 17, 'w'); rect(g, 13, 19, 16, 20, 'w'); // bits
+  put(g, 13, 16, 'L'); put(g, 14, 16, 'L'); put(g, 13, 19, 'L'); // bits' lit tops
   outline(g);
   return rows(g);
 };
 
-// Tracking Rune: a chipped stone tablet (primary) tilted slightly, with a glowing engraved rune — three prongs and a
-// base, a "tracks" mark — in cold blue (focal, the only cold pixels). Stone: chunky, dull top-left light.
+// Tracking Rune: a TILTED irregular pebble (primary — rounded, no straight edges, unlike the padlock), dull stone with a
+// lit upper-left face; a bold 2-px rune in cold blue with pale glow tips (focal accent ~8 %). Stone + magic lanes.
 const trackingRune = () => {
   const g = blank();
-  rect(g, 5, 3, 18, 21, 'L');                              // tablet
-  for (const [x, y] of [[5, 3], [18, 3], [5, 21], [18, 21], [6, 3], [5, 4], [17, 21], [18, 20]]) put(g, x, y, '.'); // rounded corners
-  put(g, 18, 4, '.'); put(g, 17, 3, '.'); put(g, 18, 5, '.'); put(g, 17, 4, '.');                        // chipped top-right corner
-  recolor(g, 'L', 'Q', (x, y) => x <= 8 || y <= 5);        // lit left and top faces
-  recolor(g, 'L', 'w', (x, y) => x >= 16 || y >= 19);      // shadow right and bottom
-  put(g, 7, 17, 'w'); put(g, 8, 18, 'w'); put(g, 14, 7, 'Q'); // two chips on the face
-  line(g, 11, 7, 11, 17, 'B'); line(g, 8, 9, 11, 13, 'B'); line(g, 14, 9, 11, 13, 'B'); // rune: stem + two arms
-  rect(g, 9, 17, 13, 17, 'B');                             // base stroke
-  put(g, 11, 7, 'P'); put(g, 11, 8, 'P');                  // rune's bright tip (glow core)
+  ellipse(g, 12, 12, 7.5, 9, 'L');                         // pebble
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (g[y][x] === 'L') { // shear it: tilt left-leaning
+    const nx = Math.round(x + (y - 12) * -0.25); if (nx !== x) { g[y][x] = '.'; }
+  }
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (((x + (y - 12) * 0.25 - 12) / 7.5) ** 2 + ((y - 12) / 9) ** 2 <= 1) g[y][x] = 'L';
+  recolor(g, 'L', 'Q', (x, y) => ((x - 9) / 4) ** 2 + ((y - 8) / 5) ** 2 <= 1); // lit face upper-left
+  recolor(g, 'L', 'w', (x, y) => x + y * 0.6 > 24);        // shadow lower-right
+  put(g, 6, 16, 'w'); put(g, 16, 6, 'Q');                   // two chips
+  for (let y = 6; y <= 18; y++) { put(g, 11 + Math.round((y - 12) * -0.25), y, 'B'); put(g, 12 + Math.round((y - 12) * -0.25), y, 'B'); } // stem, 2 px, following the tilt
+  line(g, 8, 8, 11, 11, 'B'); line(g, 16, 7, 13, 10, 'B'); // two arms, single clean strokes
+  rect(g, 9, 18, 13, 18, 'B'); rect(g, 9, 17, 9, 17, 'B'); put(g, 13, 17, 'B'); // base bar with turned-up ends
+  put(g, 12, 6, 'P'); put(g, 13, 6, 'P'); put(g, 8, 8, 'P'); put(g, 16, 7, 'P'); // glow tips
   outline(g);
   return rows(g);
 };
