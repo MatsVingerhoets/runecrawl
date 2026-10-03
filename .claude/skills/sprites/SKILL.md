@@ -40,6 +40,8 @@ It must also:
 
 A good sprite row should feel cohesive without becoming repetitive.
 
+For inventory items, cohesion means belonging to RuneCrawl's global item language — not inheriting the palette or visual mood of whichever board happens to exist first.
+
 ## 0. Before anything: the spec line
 
 Write one line into the ticket and say it in chat before generating or drawing:
@@ -204,6 +206,54 @@ Record the seed.
 ## 4. Visual design rules
 
 Before worrying about palette legality, judge whether the sprite is actually good.
+
+### Inventory-item priority
+
+Inventory items are global collectible objects, not environment props.
+
+Design item icons in this order:
+
+1. item archetype readability
+2. material readability
+3. focal feature / gameplay identity
+4. kit cohesion
+5. optional regional or board flavour
+
+Do not allow board flavour to overpower the first three.
+
+An inventory item should read first as itself, not as a miniature prop from the current room.
+
+### Global item palette rule
+
+The item UI uses a global visual language.
+
+Item icons may use a broader range of controlled material tones and accent colours than any single board.
+
+Do not automatically tint inventory items toward:
+
+- the first board's dominant hue
+- the current room's palette
+- sand / ochre / tan / muted gold
+- local architecture
+- dust or ageing effects
+- Egyptian motifs
+
+unless the item is explicitly board-specific.
+
+Use board palettes only as a soft compatibility check.
+
+The item's own material and gameplay identity come first.
+
+### When board theming is allowed
+
+Board- or biome-specific theming is appropriate only when one of these is true:
+
+- the item is explicitly local loot from that biome
+- the item is a room prop rather than an inventory item
+- the item's lore or function depends on that region
+- the owner explicitly requested environmental theming
+
+Otherwise, keep the item globally readable and visually independent.
 
 For item icons especially, use this construction order:
 
@@ -616,6 +666,105 @@ Avoid approving adjacent or closely related item icons that share the same silho
 
 This is a soft review rule, not a hard blocker.
 
+## 4P. Anti-board-bleed rule
+
+Reject or revise an inventory icon if it shows board bleed.
+
+Board bleed means the icon looks visually trapped inside one board's biome instead of reading as an independent item.
+
+Typical symptoms:
+
+- unrelated items all becoming brown / tan / ochre
+- everything looking dusty, ancient, sun-faded, or Egyptian by default
+- different materials receiving nearly identical warm shading
+- every object looking like a relic even when it should look polished, magical, fresh, metallic, glassy, or utilitarian
+- local room motifs appearing without a gameplay or lore reason
+- the whole hotbar reading like fragments of one room instead of a collection of loot and tools
+
+If board bleed is present:
+
+- restore the item's natural material
+- restore its own focal colour or value contrast
+- remove unnecessary environmental ageing
+- remove irrelevant regional ornament
+- compare again against the full hotbar, not the board alone
+
+The first board must never become the default palette for the global item system.
+
+## 4Q. Material freedom for inventory items
+
+Inventory items may use controlled material palettes appropriate to the actual object.
+
+Examples include:
+
+- steel / silver / iron
+- brass or gold where justified
+- pale parchment
+- dark ink
+- red / blue / green liquids
+- coloured glass
+- ivory bone
+- brown rope or wood
+- coloured gems
+- cool magical highlights
+- warm magical highlights
+- enamel or painted surfaces
+
+The goal is not maximum saturation.
+
+The goal is for different object families to look like different things.
+
+A steel anchor should not be forced into the same brown treatment as parchment.
+
+A potion should not inherit a desert palette when its liquid identity would benefit from another colour.
+
+A magical item should be allowed a stronger accent when that improves recognition.
+
+The tooling follows this rule: `content-check --icon` validates against the ITEM palette (`ITEM_PALETTE` in `scripts/kit-palette.mjs` — the kit browns plus steel, ivory, parchment, ink, red / blue / green liquids and glass, gem blue, magic purple), not against the board kit's warm-only envelope. The kit outline colour stays the shared outline so icons still belong to the same 2D style.
+
+## 4R. Row colour-distribution check
+
+Before approving an item icon, inspect the current hotbar row as a whole.
+
+Ask:
+
+- are too many icons sitting in the same brown / tan / ochre family?
+- are unrelated materials receiving the same warm treatment?
+- does the row contain enough cool, pale, dark, metallic, glassy, or coloured accents where subjects justify them?
+- are all icons being artificially aged?
+- does the row look like a collection of distinct items, or like debris from one room?
+
+If the row is dominated by one board's palette without intentional reason, revise the affected icons.
+
+Do not solve this by randomly making everything colourful.
+
+Solve it by restoring each item's own material logic and identity.
+
+## 4S. Collectible presence test
+
+Inventory icons should feel like things worth noticing and picking up.
+
+Before approval, ask:
+
+> Does this look like a distinct collectible/tool, or merely like another muted prop?
+
+An item may create presence through any of these:
+
+- strong silhouette
+- crisp metal highlight
+- vivid but controlled liquid
+- pale parchment against a dark UI
+- coloured gem
+- unusual iris
+- magical glow
+- striking symbol
+- high-value contrast
+- distinctive orientation
+
+Not every item must be bright.
+
+Every item should have a reason to exist visually.
+
 ## 5. Generated concept → authored final
 
 For item icons:
@@ -636,6 +785,8 @@ Before redrawing, explicitly identify:
 - dominant material
 - likely accent zone
 - how it will differ from neighbouring icons
+- whether it is global or intentionally board-specific
+- which colours come from the item itself rather than the environment
 
 The authored version should normally be cleaner and more readable than the generated take.
 
@@ -702,7 +853,7 @@ It flattens transparency to black.
 
 Options:
 
-- `--icon` → up to 60% highlight pixels
+- `--icon` → item palette (`ITEM_PALETTE`), cool colours allowed, up to 60% highlight pixels
 - `--large` → up to 16 colours for bosses
 - `--bone` → relaxed highlight rules for bone subjects
 
@@ -754,7 +905,7 @@ Write:
 
 Capture the sprite in:
 
-- `/preview?scene=hotbar`
+- `/preview?scene=hotbar` (`&items=a,b,c` fills the slots with any registry items)
 - live hotbar
 - item modal
 - desktop
@@ -845,6 +996,16 @@ Before owner review, verify:
 - does not duplicate a nearby icon's silhouette too closely
 - has a distinct focal feature
 - contributes variety to the row while still fitting the kit
+- does not inherit the current board palette without a reason
+- retains item-specific material identity
+
+### Board independence — inventory icons
+
+- reads as a global item rather than a room prop
+- regional theming is intentional, not automatic
+- no unnecessary sand / ochre / tan bias
+- no artificial ageing unless the item calls for it
+- the item's own material palette remains dominant
 
 ### UI
 
@@ -944,6 +1105,11 @@ Copy into the ticket:
 - [ ] row-level differentiation checked
 - [ ] material lane separation checked
 - [ ] specialness test answered
+- [ ] inventory item checked for board bleed
+- [ ] global-vs-board-specific decision recorded
+- [ ] row colour distribution checked
+- [ ] material palette comes from the item, not the current board
+- [ ] collectible presence test passed
 - [ ] final authored version improves on generated take
 - [ ] sprite snapped / authored
 - [ ] `content-check` PASS
