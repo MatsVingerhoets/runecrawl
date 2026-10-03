@@ -1,6 +1,6 @@
 ---
 title: Show the team's latest drops in a HUD panel
-status: doing
+status: done
 created: 2026-10-03
 updated: 2026-10-03
 ---
@@ -14,6 +14,6 @@ Acceptance criteria:
 - [x] Filtering follows `rules.dropFeed`, nothing hardcoded in the UI; a route test proves another team's drops never appear (`server/src/game/teamDrops.test.ts`)
 - [x] A teammate's Dink drop appears without a reload (the view carries `recentDrops`; the WS nudge refreshes it)
 - [x] Generic retro style, dark neutral panel, no theme decoration; the board keeps its size
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone); owner approves the form before part 2 fills the right section
+- [x] Verified with daedalus-browse screenshots (desktop + 390 px phone); owner approves the form (owner 2026-10-03: "good continue")
 
 **Built 2026-10-03 (awaiting the owner's OK on the form):** rules `dropFeed { maxVisible 6, showUniquesOnly, showTaskRelevant, showCommonDrops }` (validated); `drops.npc` keeps the Dink `extra.source`, new `drop_status` value `ignored` for items no task wanted — stored only while `showCommonDrops` is on (migration 0010); `server/src/game/teamDrops.ts` `recentDrops(db, ctx)` → `TeamView.recentDrops { visible, drops: TeamDrop[] }` (rarity: unique = boss-room drop, tracked = task item, common = ignored); admin overview hides `ignored` rows. Client `TeamPanel.tsx` (+ `teamPanel.ts` helpers, tests) under the hotbar: two dark plates, Tiny5, player in brass, item in parchment (gold when unique), "source · ago" muted; the right plate shows the "No active effects" empty state until `team-panel-02`. Captures `/art/team-panel-drops.png` + `-phone` (three demo rows inserted and removed again; the owner's state untouched).

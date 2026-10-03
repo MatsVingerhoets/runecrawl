@@ -1,6 +1,6 @@
 ---
 title: Show the team's active effects in the HUD panel
-status: todo
+status: doing
 created: 2026-10-03
 updated: 2026-10-03
 ---
