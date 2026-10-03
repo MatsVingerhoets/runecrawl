@@ -18,8 +18,8 @@ export interface HistoryRow {
  * The team's own rewards (reward-07): a collapsed list under the feed, loaded when opened and refreshed while open
  * whenever the view changes (`rev`). Own team only — the server scopes the route by the session, never by a param.
  */
-export function RewardHistory({ rev }: { rev: number }) {
-  const [open, setOpen] = useState(false);
+/** Loads the team's reward history while `open`, again whenever `rev` changes (hud-03: shared by the panel and the journal). */
+export function useRewardHistory(open: boolean, rev: number): { rows: HistoryRow[] | null; error: string | null } {
   const [rows, setRows] = useState<HistoryRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -36,6 +36,12 @@ export function RewardHistory({ rev }: { rev: number }) {
       active = false;
     };
   }, [open, rev]);
+  return { rows, error };
+}
+
+export function RewardHistory({ rev }: { rev: number }) {
+  const [open, setOpen] = useState(false);
+  const { rows, error } = useRewardHistory(open, rev);
   return (
     <details className="feed history" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>Your rewards{rows ? ` (${rows.length})` : ''}</summary>
