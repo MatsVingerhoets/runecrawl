@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PendingReward } from '@runecrawl/shared';
-import { anItem, grantedLine, holdsForBossSequence, offerAsk, offerTitle, rerollLine } from './rewardText';
+import { anItem, grantedLine, historyLine, holdsForBossSequence, offerAsk, offerTitle, rerollLine } from './rewardText';
 
 const p = (over: Partial<PendingReward>): PendingReward => ({ id: 'p', source: 'monster', stage: 'offer', room: 'a', pool: 'buff', items: [{ item: 'shield', rarity: 'rare' }], mode: 'all', modifiers: [], createdAt: '2026-10-02T00:00:00Z', ...over });
 
@@ -41,5 +41,16 @@ describe('holdsForBossSequence (boss-reward-02)', () => {
     expect(holdsForBossSequence(null, { currentRoom: 'b', currentRoomDone: true }, boss)).toBe(false); // a reload: the door is already open
     expect(holdsForBossSequence({ currentRoom: 'b', currentRoomDone: true }, { currentRoom: 'b', currentRoomDone: true }, boss)).toBe(false);
     expect(holdsForBossSequence({ currentRoom: 'a', currentRoomDone: false }, { currentRoom: 'a', currentRoomDone: true }, { source: 'monster', room: 'a' })).toBe(false);
+  });
+});
+
+describe('historyLine (reward-07)', () => {
+  it('names the item, rarity, pool and who answered', () => {
+    expect(historyLine({ source: 'monster', pool: 'buff', rarity: 'rare', items: [{ item: 'shield', rarity: 'rare' }], auto: false, by: 'Alice', modifiers: [] })).toBe('Shield (rare) — Buff pool, taken by Alice');
+    expect(historyLine({ source: 'monster', pool: 'sabotage', rarity: 'common', items: [{ item: 'smoke-bomb', rarity: 'common' }], auto: true, by: null, modifiers: ['greedy-hands'] })).toBe('Smoke Bomb (common) — Sabotage pool, resolved itself · Greedy Hands');
+    expect(historyLine({ source: 'key', pool: null, rarity: 'common', items: [{ item: 'key:bronze', rarity: 'common' }], auto: false, by: null, modifiers: [] })).toBe('bronze key — found');
+    expect(historyLine({ source: 'boss', pool: null, rarity: 'legendary', items: [{ item: 'ancient-compass', rarity: 'legendary' }], auto: false, by: 'Bob', modifiers: [] })).toBe('Ancient Compass (legendary) — Boss placement, taken by Bob');
+    expect(historyLine({ source: 'scavenger', pool: 'general', rarity: 'common', items: [{ item: 'shield', rarity: 'common' }], auto: false, by: 'Bob', modifiers: ['scavenger-bag'] })).toBe('Shield (common) — Scavenger Bag, taken by Bob');
+    expect(historyLine({ source: 'boss', pool: 'general', rarity: 'legendary', items: [{ item: 'boss-locator', rarity: 'legendary' }], auto: false, by: 'Bob', modifiers: [] })).toBe('Boss Locator (legendary) — Boss placement, taken by Bob');
   });
 });

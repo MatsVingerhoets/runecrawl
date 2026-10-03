@@ -50,3 +50,18 @@ export function holdsForBossSequence(prev: Pick<TeamView['state'], 'currentRoom'
   if (pending.source !== 'boss' || !prev) return false;
   return prev.currentRoom === pending.room && !prev.currentRoomDone && next.currentRoom === pending.room && next.currentRoomDone;
 }
+
+/** reward-07: where a logged reward came from, for the history list. */
+export const SOURCE_LABEL: Record<string, string> = { monster: 'Monster Room', scavenger: 'Scavenger Bag', boss: 'Boss placement', key: 'Key drop', chest: 'Chest' };
+export const sourceLabel = (source: string): string => SOURCE_LABEL[source] ?? source;
+
+/** One history line: "Shield (rare) — Buff pool, picked by Alice" / "Bronze key — found" / "Smoke Bomb (common) — Sabotage pool, resolved itself". */
+const label = (id: string): string => (isKey(id) ? `${id.slice(4)} key` : itemName(id));
+export function historyLine(row: { source: string; pool: string | null; rarity: string; items: readonly { item: string; rarity: string }[]; auto: boolean; by: string | null; modifiers: readonly string[] }): string {
+  const what = row.items.map((i) => (row.source === 'key' ? label(i.item) : `${label(i.item)} (${i.rarity})`)).join(' + ');
+  const where = row.source === 'key' ? 'found' : row.source === 'monster' && row.pool ? (POOL_LABEL[row.pool] ?? row.pool) : sourceLabel(row.source);
+  const who = row.source === 'key' ? '' : row.auto ? ', resolved itself' : row.by ? `, taken by ${row.by}` : '';
+  const mods = row.modifiers.filter((m) => !(row.source === 'scavenger' && m === 'scavenger-bag')); // the bag's own extra does not list itself
+  const tail = mods.length ? ` · ${mods.map((m) => itemName(m)).join(', ')}` : '';
+  return `${what} — ${where}${who}${tail}`;
+}

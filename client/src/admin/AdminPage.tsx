@@ -1,19 +1,71 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { EventRules, TeamState } from '@runecrawl/shared';
+import { useCallback, useEffect, useState } from "react";
+import {
+  itemName,
+  RARITIES,
+  REWARD_POOLS,
+  type EventRules,
+  type TeamState,
+} from "@runecrawl/shared";
 
 interface Overview {
-  event: { id: string; name: string; status: 'draft' | 'running' | 'finished'; boardId: string; startsAt: string | null; endsAt: string | null } | null;
-  users: { id: string; username: string; displayName: string | null; rsn: string | null; isAdmin: boolean; lastLoginAt: string | null }[];
-  teams: { id: string; name: string; color: string; members: string[]; state: TeamState | null }[];
+  event: {
+    id: string;
+    name: string;
+    status: "draft" | "running" | "finished";
+    boardId: string;
+    startsAt: string | null;
+    endsAt: string | null;
+  } | null;
+  users: {
+    id: string;
+    username: string;
+    displayName: string | null;
+    rsn: string | null;
+    isAdmin: boolean;
+    lastLoginAt: string | null;
+  }[];
+  teams: {
+    id: string;
+    name: string;
+    color: string;
+    members: string[];
+    state: TeamState | null;
+  }[];
   passwords: { day: string; password: string }[];
-  drops: { id: string; teamId: string; userId: string | null; tileId: string; itemName: string; quantity: number; source: string; status: string; createdAt: string }[];
-  board: { id: string; rooms: { id: string; name: string; labyrinth: string; kind: string }[] };
+  drops: {
+    id: string;
+    teamId: string;
+    userId: string | null;
+    tileId: string;
+    itemName: string;
+    quantity: number;
+    source: string;
+    status: string;
+    createdAt: string;
+  }[];
+  board: {
+    id: string;
+    rooms: { id: string; name: string; labyrinth: string; kind: string }[];
+  };
   limits: { maxTeams: number; maxTeamSize: number };
 }
 
-async function call(method: string, url: string, body?: unknown): Promise<{ ok: boolean; error?: string }> {
+async function call(
+  method: string,
+  url: string,
+  body?: unknown,
+): Promise<{ ok: boolean; error?: string }> {
   // Only send a JSON content type with an actual body: Fastify rejects an empty JSON body with 400.
-  const res = await fetch(url, body === undefined ? { method } : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const res = await fetch(
+    url,
+    body === undefined
+      ? { method }
+      : {
+          method,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        },
+  );
   if (res.ok) return { ok: true };
   const json = (await res.json().catch(() => ({}))) as { error?: string };
   return { ok: false, error: json.error ?? `HTTP ${res.status}` };
@@ -23,13 +75,13 @@ export function AdminPage() {
   const [ov, setOv] = useState<Overview | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const reload = useCallback(async () => {
-    const res = await fetch('/api/admin/overview');
+    const res = await fetch("/api/admin/overview");
     if (res.ok) setOv((await res.json()) as Overview);
     else setMsg(`cannot load admin data (HTTP ${res.status})`);
   }, []);
   useEffect(() => {
     let active = true;
-    fetch('/api/admin/overview')
+    fetch("/api/admin/overview")
       .then(async (res) => {
         if (!active) return;
         if (res.ok) setOv((await res.json()) as Overview);
@@ -44,15 +96,19 @@ export function AdminPage() {
   /** Runs an admin call, shows the outcome, reloads. */
   const run = async (method: string, url: string, body?: unknown) => {
     const r = await call(method, url, body);
-    setMsg(r.ok ? 'done' : r.error!);
+    setMsg(r.ok ? "done" : r.error!);
     await reload();
   };
 
-  if (!ov) return <main className="admin">{msg ?? 'Loading…'}</main>;
+  if (!ov) return <main className="admin">{msg ?? "Loading…"}</main>;
   const ev = ov.event;
-  const userName = (id: string) => ov.users.find((u) => u.id === id)?.username ?? id;
-  const roomName = (id: string) => ov.board.rooms.find((r) => r.id === id)?.name ?? id;
-  const unassigned = ov.users.filter((u) => !ov.teams.some((t) => t.members.includes(u.id)));
+  const userName = (id: string) =>
+    ov.users.find((u) => u.id === id)?.username ?? id;
+  const roomName = (id: string) =>
+    ov.board.rooms.find((r) => r.id === id)?.name ?? id;
+  const unassigned = ov.users.filter(
+    (u) => !ov.teams.some((t) => t.members.includes(u.id)),
+  );
 
   return (
     <main className="admin">
@@ -68,36 +124,69 @@ export function AdminPage() {
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
-              void run('POST', '/api/admin/events', { name: f.get('name') });
+              void run("POST", "/api/admin/events", { name: f.get("name") });
             }}
           >
-            <input name="name" placeholder="Event name" required /> <button>Create draft event</button>
+            <input name="name" placeholder="Event name" required />{" "}
+            <button>Create draft event</button>
           </form>
         ) : (
           <>
             <p>
               <strong>{ev.name}</strong> — {ev.status} · board {ev.boardId}
-              {ev.startsAt && <> · starts {new Date(ev.startsAt).toLocaleString()}</>}
+              {ev.startsAt && (
+                <> · starts {new Date(ev.startsAt).toLocaleString()}</>
+              )}
               {ev.endsAt && <> · ends {new Date(ev.endsAt).toLocaleString()}</>}
             </p>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 const f = new FormData(e.currentTarget);
-                void run('PATCH', `/api/admin/events/${ev.id}`, { startsAt: f.get('startsAt') || null, endsAt: f.get('endsAt') || null });
+                void run("PATCH", `/api/admin/events/${ev.id}`, {
+                  startsAt: f.get("startsAt") || null,
+                  endsAt: f.get("endsAt") || null,
+                });
               }}
             >
               <label>
-                Starts <input type="datetime-local" name="startsAt" defaultValue={toLocal(ev.startsAt)} />
-              </label>{' '}
+                Starts{" "}
+                <input
+                  type="datetime-local"
+                  name="startsAt"
+                  defaultValue={toLocal(ev.startsAt)}
+                />
+              </label>{" "}
               <label>
-                Ends <input type="datetime-local" name="endsAt" defaultValue={toLocal(ev.endsAt)} />
-              </label>{' '}
+                Ends{" "}
+                <input
+                  type="datetime-local"
+                  name="endsAt"
+                  defaultValue={toLocal(ev.endsAt)}
+                />
+              </label>{" "}
               <button>Save dates</button>
             </form>
-            {ev.status === 'draft' && <button onClick={() => void run('PATCH', `/api/admin/events/${ev.id}`, { status: 'running' })}>Start event</button>}
-            {ev.status === 'running' && (
-              <button onClick={() => confirm('Finish the event? This cannot be undone.') && void run('PATCH', `/api/admin/events/${ev.id}`, { status: 'finished' })}>
+            {ev.status === "draft" && (
+              <button
+                onClick={() =>
+                  void run("PATCH", `/api/admin/events/${ev.id}`, {
+                    status: "running",
+                  })
+                }
+              >
+                Start event
+              </button>
+            )}
+            {ev.status === "running" && (
+              <button
+                onClick={() =>
+                  confirm("Finish the event? This cannot be undone.") &&
+                  void run("PATCH", `/api/admin/events/${ev.id}`, {
+                    status: "finished",
+                  })
+                }
+              >
                 Finish event
               </button>
             )}
@@ -113,17 +202,29 @@ export function AdminPage() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const f = new FormData(e.currentTarget);
-                void run('PUT', `/api/admin/events/${ev.id}/passwords`, { day: f.get('day'), password: f.get('password') });
+                void run("PUT", `/api/admin/events/${ev.id}/passwords`, {
+                  day: f.get("day"),
+                  password: f.get("password"),
+                });
                 e.currentTarget.reset();
               }}
             >
-              <input type="date" name="day" required /> <input name="password" placeholder="password of the day" required /> <button>Set</button>
+              <input type="date" name="day" required />{" "}
+              <input
+                name="password"
+                placeholder="password of the day"
+                required
+              />{" "}
+              <button>Set</button>
             </form>
           </>
         )}
       </section>
 
       {ev && <RulesPanel key={ev.id} eventId={ev.id} />}
+      {ev && (
+        <RewardsPanel key={`rw-${ev.id}`} eventId={ev.id} teams={ov.teams} />
+      )}
 
       {ev && (
         <section>
@@ -133,9 +234,16 @@ export function AdminPage() {
           {ov.teams.map((t) => (
             <div key={t.id} className="team">
               <h3>
-                <span className="swatch" style={{ background: t.color }} /> {t.name}
-                {ev.status === 'draft' && (
-                  <button className="danger" onClick={() => confirm(`Remove team ${t.name}?`) && void run('DELETE', `/api/admin/teams/${t.id}`)}>
+                <span className="swatch" style={{ background: t.color }} />{" "}
+                {t.name}
+                {ev.status === "draft" && (
+                  <button
+                    className="danger"
+                    onClick={() =>
+                      confirm(`Remove team ${t.name}?`) &&
+                      void run("DELETE", `/api/admin/teams/${t.id}`)
+                    }
+                  >
                     remove
                   </button>
                 )}
@@ -143,30 +251,45 @@ export function AdminPage() {
               <ul>
                 {t.members.map((m) => (
                   <li key={m}>
-                    {userName(m)} <button onClick={() => void run('DELETE', `/api/admin/teams/${t.id}/members/${m}`)}>×</button>
+                    {userName(m)}{" "}
+                    <button
+                      onClick={() =>
+                        void run(
+                          "DELETE",
+                          `/api/admin/teams/${t.id}/members/${m}`,
+                        )
+                      }
+                    >
+                      ×
+                    </button>
                   </li>
                 ))}
               </ul>
-              {t.members.length < ov.limits.maxTeamSize && unassigned.length > 0 && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void run('POST', `/api/admin/teams/${t.id}/members`, { userId: new FormData(e.currentTarget).get('userId') });
-                  }}
-                >
-                  <select name="userId">
-                    {unassigned.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.username}
-                      </option>
-                    ))}
-                  </select>{' '}
-                  <button>Add player</button>
-                </form>
-              )}
+              {t.members.length < ov.limits.maxTeamSize &&
+                unassigned.length > 0 && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void run("POST", `/api/admin/teams/${t.id}/members`, {
+                        userId: new FormData(e.currentTarget).get("userId"),
+                      });
+                    }}
+                  >
+                    <select name="userId">
+                      {unassigned.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.username}
+                        </option>
+                      ))}
+                    </select>{" "}
+                    <button>Add player</button>
+                  </form>
+                )}
               {t.state && (
                 <p className="status">
-                  In {roomName(t.state.currentRoom)} ({t.state.currentRoomDone ? 'done' : 'in progress'}), {t.state.visited.length} rooms visited, inventory{' '}
+                  In {roomName(t.state.currentRoom)} (
+                  {t.state.currentRoomDone ? "done" : "in progress"}),{" "}
+                  {t.state.visited.length} rooms visited, inventory{" "}
                   {JSON.stringify(t.state.inventory)}
                 </p>
               )}
@@ -175,21 +298,29 @@ export function AdminPage() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   const f = new FormData(e.currentTarget);
-                  if (!confirm(`Move ${t.name} to ${roomName(String(f.get('room')))}?`)) return;
-                  void run('PUT', `/api/admin/teams/${t.id}/state`, { currentRoom: f.get('room'), currentRoomDone: f.get('done') === 'on' });
+                  if (
+                    !confirm(
+                      `Move ${t.name} to ${roomName(String(f.get("room")))}?`,
+                    )
+                  )
+                    return;
+                  void run("PUT", `/api/admin/teams/${t.id}/state`, {
+                    currentRoom: f.get("room"),
+                    currentRoomDone: f.get("done") === "on",
+                  });
                 }}
               >
-                Fix position:{' '}
+                Fix position:{" "}
                 <select name="room" defaultValue={t.state?.currentRoom}>
                   {ov.board.rooms.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.labyrinth} / {r.name} ({r.kind})
                     </option>
                   ))}
-                </select>{' '}
+                </select>{" "}
                 <label>
                   <input type="checkbox" name="done" /> task done
-                </label>{' '}
+                </label>{" "}
                 <button>Apply</button>
               </form>
             </div>
@@ -199,11 +330,16 @@ export function AdminPage() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const f = new FormData(e.currentTarget);
-                void run('POST', `/api/admin/events/${ev.id}/teams`, { name: f.get('name'), color: f.get('color') });
+                void run("POST", `/api/admin/events/${ev.id}/teams`, {
+                  name: f.get("name"),
+                  color: f.get("color"),
+                });
                 e.currentTarget.reset();
               }}
             >
-              <input name="name" placeholder="Team name" required /> <input type="color" name="color" defaultValue="#e63946" /> <button>Add team</button>
+              <input name="name" placeholder="Team name" required />{" "}
+              <input type="color" name="color" defaultValue="#e63946" />{" "}
+              <button>Add team</button>
             </form>
           )}
         </section>
@@ -231,19 +367,34 @@ export function AdminPage() {
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
-                      void run('PUT', `/api/admin/users/${u.id}/rsn`, { rsn: new FormData(e.currentTarget).get('rsn') });
+                      void run("PUT", `/api/admin/users/${u.id}/rsn`, {
+                        rsn: new FormData(e.currentTarget).get("rsn"),
+                      });
                     }}
                   >
-                    <input name="rsn" defaultValue={u.rsn ?? ''} maxLength={12} placeholder="not set" /> <button>Save</button>
+                    <input
+                      name="rsn"
+                      defaultValue={u.rsn ?? ""}
+                      maxLength={12}
+                      placeholder="not set"
+                    />{" "}
+                    <button>Save</button>
                   </form>
                 </td>
-                <td>{u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : '—'}</td>
+                <td>
+                  {u.lastLoginAt
+                    ? new Date(u.lastLoginAt).toLocaleString()
+                    : "—"}
+                </td>
                 <td></td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="status">Players are created automatically on their first login. Add them in Keycloak (group runecrawl-players) first.</p>
+        <p className="status">
+          Players are created automatically on their first login. Add them in
+          Keycloak (group runecrawl-players) first.
+        </p>
       </section>
 
       {ev && (
@@ -266,15 +417,28 @@ export function AdminPage() {
               {ov.drops.map((d) => (
                 <tr key={d.id}>
                   <td>{new Date(d.createdAt).toLocaleString()}</td>
-                  <td>{ov.teams.find((t) => t.id === d.teamId)?.name ?? '?'}</td>
-                  <td>{d.userId ? userName(d.userId) : '—'}</td>
+                  <td>
+                    {ov.teams.find((t) => t.id === d.teamId)?.name ?? "?"}
+                  </td>
+                  <td>{d.userId ? userName(d.userId) : "—"}</td>
                   <td>{roomName(d.tileId)}</td>
                   <td>
                     {d.quantity} × {d.itemName}
                   </td>
                   <td>{d.source}</td>
                   <td>{d.status}</td>
-                  <td>{d.status === 'counted' && <button onClick={() => confirm('Undo this drop?') && void run('POST', `/api/admin/drops/${d.id}/undo`)}>undo</button>}</td>
+                  <td>
+                    {d.status === "counted" && (
+                      <button
+                        onClick={() =>
+                          confirm("Undo this drop?") &&
+                          void run("POST", `/api/admin/drops/${d.id}/undo`)
+                        }
+                      >
+                        undo
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -299,7 +463,7 @@ interface RulesResponse {
 function RulesPanel({ eventId }: { eventId: string }) {
   const url = `/api/admin/events/${eventId}/rules`;
   const [data, setData] = useState<RulesResponse | null>(null);
-  const [text, setText] = useState('');
+  const [text, setText] = useState("");
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const apply = useCallback((json: RulesResponse) => {
     setData(json);
@@ -323,29 +487,52 @@ function RulesPanel({ eventId }: { eventId: string }) {
   }, [url, apply]);
 
   const save = async (override: unknown) => {
-    const r = await call('PUT', url, override);
-    setNote(r.ok ? { ok: true, text: 'rules saved' } : { ok: false, text: r.error! });
+    const r = await call("PUT", url, override);
+    setNote(
+      r.ok ? { ok: true, text: "rules saved" } : { ok: false, text: r.error! },
+    );
     if (r.ok) await load();
   };
   const submit = () => {
     try {
-      void save(JSON.parse(text || '{}'));
+      void save(JSON.parse(text || "{}"));
     } catch {
-      setNote({ ok: false, text: 'not valid JSON' });
+      setNote({ ok: false, text: "not valid JSON" });
     }
   };
 
   return (
     <section className="rules">
       <h2>Rules</h2>
-      <p className="hint">Dev defaults from <code>docs/DUNGEON-SYSTEMS.md</code>. Store only what you change, e.g. <code>{'{ "lockpick": { "successChance": 0.6 } }'}</code>.</p>
-      {data?.errors.length ? <p className="bad">Stored rules are invalid — the event cannot start: {data.errors.join('; ')}</p> : null}
+      <p className="hint">
+        Dev defaults from <code>docs/DUNGEON-SYSTEMS.md</code>. Store only what
+        you change, e.g.{" "}
+        <code>{'{ "lockpick": { "successChance": 0.6 } }'}</code>.
+      </p>
+      {data?.errors.length ? (
+        <p className="bad">
+          Stored rules are invalid — the event cannot start:{" "}
+          {data.errors.join("; ")}
+        </p>
+      ) : null}
       <label htmlFor="rules-override">Overrides (JSON)</label>
-      <textarea id="rules-override" value={text} onChange={(e) => setText(e.target.value)} rows={6} spellCheck={false} />
+      <textarea
+        id="rules-override"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={6}
+        spellCheck={false}
+      />
       <div>
         <button onClick={submit}>Save rules</button>
-        <button onClick={() => confirm('Reset every rule to the dev defaults?') && void save({})}>Reset to defaults</button>
-        {note && <span className={note.ok ? 'msg' : 'bad'}>{note.text}</span>}
+        <button
+          onClick={() =>
+            confirm("Reset every rule to the dev defaults?") && void save({})
+          }
+        >
+          Reset to defaults
+        </button>
+        {note && <span className={note.ok ? "msg" : "bad"}>{note.text}</span>}
       </div>
       {data?.effective && (
         <details>
@@ -357,9 +544,265 @@ function RulesPanel({ eventId }: { eventId: string }) {
   );
 }
 
+interface RewardRow {
+  id: string;
+  at: string;
+  team: string;
+  teamId: string;
+  by: string | null;
+  source: string;
+  pool: string | null;
+  rarity: string;
+  items: { item: string; rarity: string }[];
+  offered: { item: string; rarity: string }[] | null;
+  rerolled: { from: string[]; to: string[] }[];
+  modifiers: string[];
+  auto: boolean;
+  room: string | null;
+}
+interface RewardsResponse {
+  rows: RewardRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  stats: {
+    pool: string;
+    total: number;
+    rarities: {
+      rarity: string;
+      count: number;
+      observed: number;
+      expected: number;
+    }[];
+  }[];
+}
+const SOURCES = ["monster", "scavenger", "boss", "key", "chest"];
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+/**
+ * Reward history (reward-07): every reward of the event, filtered by team / source / pool / rarity, paged, with the
+ * per-pool rarity counts next to the share the rules promise — the owner's data for tuning the weights. CSV export.
+ */
+function RewardsPanel({
+  eventId,
+  teams,
+}: {
+  eventId: string;
+  teams: { id: string; name: string }[];
+}) {
+  const [f, setF] = useState({
+    team: "",
+    source: "",
+    pool: "",
+    rarity: "",
+    page: 1,
+  });
+  const [data, setData] = useState<RewardsResponse | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const query = new URLSearchParams(
+    Object.entries({ ...f, page: String(f.page), pageSize: "25" }).filter(
+      ([, v]) => v !== "",
+    ),
+  ).toString();
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/admin/events/${eventId}/rewards?${query}`)
+      .then(async (res) => {
+        if (!active) return;
+        if (res.ok) setData((await res.json()) as RewardsResponse);
+        else setNote(`cannot load rewards (HTTP ${res.status})`);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [eventId, query]);
+  const set = (k: string, v: string) =>
+    setF((p) => ({ ...p, [k]: v, page: 1 }));
+  const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+  const items = (list: { item: string; rarity: string }[]) =>
+    list.map((i) => itemName(i.item)).join(" + ");
+  return (
+    <section className="rewards">
+      <h2>Rewards</h2>
+      <div className="filters">
+        <select
+          value={f.team}
+          onChange={(e) => set("team", e.target.value)}
+          aria-label="Team"
+        >
+          <option value="">All teams</option>
+          {teams.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={f.source}
+          onChange={(e) => set("source", e.target.value)}
+          aria-label="Source"
+        >
+          <option value="">All sources</option>
+          {SOURCES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        <select
+          value={f.pool}
+          onChange={(e) => set("pool", e.target.value)}
+          aria-label="Pool"
+        >
+          <option value="">All pools</option>
+          {REWARD_POOLS.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+        <select
+          value={f.rarity}
+          onChange={(e) => set("rarity", e.target.value)}
+          aria-label="Rarity"
+        >
+          <option value="">All rarities</option>
+          {RARITIES.map((r) => (
+            <option key={r} value={r}>
+              {r}
+            </option>
+          ))}
+        </select>
+        <a href={`/api/admin/events/${eventId}/rewards.csv?${query}`} download>
+          Download CSV
+        </a>
+        {note && <span className="bad">{note}</span>}
+      </div>
+      {data && data.total === 0 && (
+        <p className="muted">No rewards logged yet.</p>
+      )}
+      {data && data.total > 0 && (
+        <>
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Team</th>
+                  <th>By</th>
+                  <th>Source</th>
+                  <th>Pool</th>
+                  <th>Rarity</th>
+                  <th>Items</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows.map((r) => (
+                  <tr key={r.id}>
+                    <td>{new Date(r.at).toLocaleString()}</td>
+                    <td>{r.team}</td>
+                    <td>
+                      {r.auto ? (
+                        <span className="muted">auto</span>
+                      ) : (
+                        (r.by ?? "—")
+                      )}
+                    </td>
+                    <td>{r.source}</td>
+                    <td>{r.pool ?? "—"}</td>
+                    <td>{r.rarity}</td>
+                    <td>{items(r.items)}</td>
+                    <td className="muted">
+                      {[
+                        r.offered ? `offered ${items(r.offered)}` : null,
+                        ...r.rerolled.map(
+                          (x) =>
+                            `rerolled ${items(x.from.map((item) => ({ item, rarity: "" })))} → ${items(x.to.map((item) => ({ item, rarity: "" })))}`,
+                        ),
+                        r.modifiers.length
+                          ? r.modifiers.map((m) => itemName(m)).join(", ")
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="pager">
+            <button
+              disabled={f.page <= 1}
+              onClick={() => setF((p) => ({ ...p, page: p.page - 1 }))}
+            >
+              ‹ Prev
+            </button>
+            <span>
+              page {data.page} of {pages} · {data.total} rewards
+            </span>
+            <button
+              disabled={f.page >= pages}
+              onClick={() => setF((p) => ({ ...p, page: p.page + 1 }))}
+            >
+              Next ›
+            </button>
+          </div>
+        </>
+      )}
+      {data && (
+        <details className="stats">
+          <summary>Pool balance (observed vs configured)</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Pool</th>
+                <th>Rewards</th>
+                {RARITIES.map((r) => (
+                  <th key={r}>{r}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.stats.map((s) => (
+                <tr key={s.pool}>
+                  <td>{s.pool}</td>
+                  <td>{s.total}</td>
+                  {s.rarities.map((r) => (
+                    <td
+                      key={r.rarity}
+                      className={
+                        s.total >= 10 &&
+                        Math.abs(r.observed - r.expected) > 0.15
+                          ? "off"
+                          : ""
+                      }
+                      title={`${r.count} of ${s.total}`}
+                    >
+                      {s.total ? pct(r.observed) : "—"}{" "}
+                      <span className="muted">/ {pct(r.expected)}</span>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="muted">
+            Monster Room rolls only (boss places and Scavenger extras have a
+            fixed rarity). observed / expected per rarity; highlighted when off
+            by more than 15 points with at least 10 rewards.
+          </p>
+        </details>
+      )}
+    </section>
+  );
+}
+
 function toLocal(iso: string | null): string {
-  if (!iso) return '';
+  if (!iso) return "";
   const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
+  const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }

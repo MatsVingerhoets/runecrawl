@@ -1,6 +1,7 @@
 import { agoLabel } from './ago';
 import { itemName, ordinal, requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
 import { Feed } from './Feed';
+import { RewardHistory } from './RewardHistory';
 import { itemLabel } from './Hotbar';
 import type { GameSnapshot } from './useGame';
 
@@ -100,6 +101,7 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
         </p>
       )} {/* boss-reward-02: public places, never the item */}
       {view.feed && <Feed entries={view.feed} />} {/* sys-11 */}
+      <RewardHistory rev={view.state.rev} /> {/* reward-07 */}
     </section>
   );
 }

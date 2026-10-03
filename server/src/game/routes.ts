@@ -3,6 +3,7 @@ import { publicRules } from '@runecrawl/shared';
 import type { Db } from '../db/index.js';
 import { contextForUser, moveTeam, openChestForTeam, STALE, teamTokens, teleportTeam, viewForTeam } from './service.js';
 import { acceptRewardForTeam, ANSWERED, choosePoolForTeam, rerollRewardForTeam } from './rewards.js';
+import { teamRewardHistory } from './rewardHistory.js';
 import { takeOut, useItem, useKeyForTeam } from './useItem.js';
 
 /** The team state revision the client saw (sys-16), or undefined when it sent none (then there is no stale guard). */
@@ -101,6 +102,15 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
 
   /** Boss teleport (boss-teleport-01): only from a teleport room; one-way, the team is committed to the boss. */
   // reward-02: the team's answers to a pending reward; the first member to answer wins, the next gets 409
+  // reward-07: the team's own reward history; scoped by the session's team, query params only page it.
+  app.get<{ Querystring: { limit?: string; before?: string } }>('/api/game/rewards/history', { preHandler: app.requireUser }, async (req, reply) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(404).send({ error: 'no running event' });
+    const limit = Number(req.query.limit);
+    const before = req.query.before ? new Date(req.query.before) : undefined;
+    return { rows: await teamRewardHistory(db, ctx.event.id, ctx.team.id, Number.isInteger(limit) && limit > 0 ? limit : 50, before && !Number.isNaN(before.getTime()) ? before : undefined) };
+  });
+
   app.post<{ Params: { id: string }; Body: { pool?: unknown; rev?: number } }>('/api/game/rewards/:id/choose-pool', { preHandler: app.requireUser }, async (req, reply) => {
     const ctx = await contextForUser(db, req.auth!.userId);
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });

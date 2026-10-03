@@ -1,6 +1,9 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import type { Db } from '../db/index.js';
+import { eq } from 'drizzle-orm';
+import { resolveEventRules } from '@runecrawl/shared';
+import { schema, type Db } from '../db/index.js';
 import * as admin from './service.js';
+import { eventRewards, eventRewardsAll, parseFilters, poolStats, rewardsCsv } from '../game/rewardHistory.js';
 
 /** Admin API. Every mutation is written to admin_log with the acting admin. */
 export async function adminRoutes(app: FastifyInstance, opts: { db: Db }): Promise<void> {
@@ -57,6 +60,21 @@ export async function adminRoutes(app: FastifyInstance, opts: { db: Db }): Promi
   });
 
   /** Body = the full override object (replaces the stored one); `{}` resets to the dev defaults. */
+  // reward-07: every reward of the event, filtered + paged, with per-pool rarity counts against the configured weights.
+  app.get<{ Params: { id: string }; Querystring: Record<string, string | undefined> }>('/api/admin/events/:id/rewards', guard, async (req, reply) => {
+    const event = await db.query.events.findFirst({ where: eq(schema.events.id, req.params.id) });
+    if (!event) return reply.code(404).send({ error: 'unknown event' });
+    const f = parseFilters(req.query);
+    const [page, stats] = await Promise.all([eventRewards(db, event.id, f), poolStats(db, event.id, resolveEventRules(event.rules))]);
+    return { ...page, page: f.page, pageSize: f.pageSize, stats };
+  });
+  app.get<{ Params: { id: string }; Querystring: Record<string, string | undefined> }>('/api/admin/events/:id/rewards.csv', guard, async (req, reply) => {
+    const event = await db.query.events.findFirst({ where: eq(schema.events.id, req.params.id) });
+    if (!event) return reply.code(404).send({ error: 'unknown event' });
+    const rows = await eventRewardsAll(db, event.id, parseFilters(req.query));
+    return reply.header('content-type', 'text/csv; charset=utf-8').header('content-disposition', `attachment; filename="rewards-${event.id}.csv"`).send(rewardsCsv(rows));
+  });
+
   app.put<{ Params: { id: string }; Body: unknown }>('/api/admin/events/:id/rules', guard, async (req, reply) => {
     try {
       const effective = await admin.setEventRules(db, req.params.id, req.body ?? {});
