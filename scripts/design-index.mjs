@@ -42,7 +42,7 @@ const add = (name, file, note, screen) => {
 for (const e of manifest.entries) add(e.name, `art/gen/${e.file}`, e.$comment ?? '', { w: e.w, h: e.h });
 for (const f of fs.readdirSync('art/gen').filter((f) => /^ui_.*\.png$/.test(f)).sort()) {
   const name = f.replace(/\.png$/, '');
-  const base = /^ui_item_/.test(name) ? 'item icon (sprites skill, scripts/icon-kit.mjs)' : /^ui_slot/.test(name) ? 'hotbar slot (scripts/hotbar-kit.mjs)' : /^ui_modal/.test(name) ? 'item-modal chrome (scripts/modal-kit.mjs, ITEM-MODAL.md)' : 'UI sprite';
+  const base = /^ui_item_/.test(name) ? 'item icon (scripts/icon-kit.mjs)' : /^ui_slot/.test(name) ? 'hotbar slot (scripts/hotbar-kit.mjs)' : /^ui_modal/.test(name) ? 'item-modal chrome (scripts/modal-kit.mjs, ITEM-MODAL.md)' : 'UI sprite';
   add(name, `art/gen/${f}`, base);
 }
 

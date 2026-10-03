@@ -10,7 +10,7 @@ const toRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const PALETTE = PALETTE_HEX.map(toRGB);
 export const ACCENT = new Set([26, 27, 28]);
 
-// ITEM palette (art/CONTENT-KIT.md §3d, sprites skill §4Q, owner 2026-10-03: "each item needs its own identity"): inventory
+// ITEM palette (art/CONTENT-KIT.md §3d, former sprites skill §4Q, owner 2026-10-03: "each item needs its own identity"): inventory
 // icons are global collectibles, not props of the first board, so they draw from the kit browns PLUS controlled material
 // rows — the item modal's UI rows (ITEM-MODAL.md §3b: iron, parchment, brass, gem red) and the materials items are made
 // of. Same outline (#2c1f10), same pixel density, same ≤ 12 colours per icon; only the hue envelope is wider.

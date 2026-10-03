@@ -1,4 +1,4 @@
-// Sprite skill (.claude/skills/sprites): make a generated take kit-legal in one deterministic step, the way the Warden
+// Sprite pipeline (was the sprites skill, removed 2026-10-03; prompts now come from .claude/skills/sprite-prompt): make a generated take kit-legal in one deterministic step, the way the Warden
 // was fixed by hand (art/PROMPTS.md batch 8 row 1): alpha hardened to 0/255, every colour snapped to the nearest
 // content-kit palette entry (optionally with extra material tones), then the opaque pixels trimmed and padded with a
 // transparent margin so nothing touches the canvas edge (an edge-touching sprite animates badly and loses its outline).

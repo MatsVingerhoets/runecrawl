@@ -1,4 +1,4 @@
-// Item icons (item-icons-01, skill .claude/skills/sprites): AUTHORED 24×24 icons on the ITEM palette (kit browns + material rows). The Oracle
+// Item icons (item-icons-01, former sprites skill; prompts now .claude/skills/sprite-prompt): AUTHORED 24×24 icons on the ITEM palette (kit browns + material rows). The Oracle
 // Eye started as a Retro Diffusion take (art/PROMPTS.md batch 12 row 1) that read fine at 48 px but fell apart at the
 // modal's 120 px (5×): uneven outline, a lopsided lens, a clipped iris. Shown that large every pixel has to be deliberate,
 // so the take is redrawn here as a clean symmetric lens with the same colours — the generator gave the design, the grid

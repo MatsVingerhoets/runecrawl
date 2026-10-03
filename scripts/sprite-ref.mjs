@@ -1,4 +1,4 @@
-// Sprite skill (.claude/skills/sprites): fetch a boss / monster / item render from the OSRS Wiki as the DESIGN REFERENCE
+// Sprite pipeline (was the sprites skill, removed 2026-10-03; prompts now come from .claude/skills/sprite-prompt): fetch a boss / monster / item render from the OSRS Wiki as the DESIGN REFERENCE
 // for a generated sprite. The wiki is the project's only source for names (STANDARDS.md); its renders are Jagex's
 // copyright, so they are kept OUT of git (art/ref/wiki/ is ignored) and are never shipped — they only steer Retro
 // Diffusion (`reference_images`) and the eye.

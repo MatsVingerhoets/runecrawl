@@ -1,6 +1,6 @@
 // Content-kit checker (art/CONTENT-KIT.md §8, rules 2–5): does a sprite stay inside the room kit's
 // colour envelope? Usage: node scripts/content-check.mjs art/gen/<name>.png [...more] [--large]
-// --icon: an inventory icon is a global collectible, not a board prop (art/CONTENT-KIT.md §3d, sprites skill §4P–4R): it is
+// --icon: an inventory icon is a global collectible, not a board prop (art/CONTENT-KIT.md §3d, former sprites skill §4P–4R): it is
 // checked against the ITEM palette (kit browns + steel / iron / parchment / ivory / ink / red / green / blue / purple / glow),
 // may be cool-hued, up to 60 % highlights, luminance up to 215 (pale parchment / steel), saturation up to 0.80 (liquids,
 // wax), mean luminance 60–140; the alpha, outline, colour-count and darkness rules stay. Exits 1 when any rule fails.

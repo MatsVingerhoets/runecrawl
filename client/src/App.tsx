@@ -214,7 +214,7 @@ export function App() {
     if (scene === 'fog-b') return <FogWalk />;
     if (scene === 'boss-door') return <DoorScene />;
     const view = scene === 'content' ? contentSceneView : scene === 'portal' ? portalSceneView : scene === 'intel' ? intelSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
-    // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — the sprites skill captures an icon row here
+    // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures
     const itemsParam = new URLSearchParams(window.location.search).get('items');
     const sampleInventory = itemsParam ? Object.fromEntries(itemsParam.split(',').filter(Boolean).map((id) => [id, 1])) : { 'key:bronze': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 };
     const hotbarView = { ...view, state: { ...view.state, inventory: sampleInventory } };

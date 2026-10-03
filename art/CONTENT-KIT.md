@@ -239,7 +239,7 @@ What stays the same as board content: the outline `#2c1f10`, alpha 0/255, ≤ 12
 luminance 20, one top-left light. What `content-check --icon` relaxes: palette = kit + item rows, cool hues allowed,
 luminance ceiling 215 (pale parchment / steel), up to 60 % highlight pixels, saturation ≤ 0.80 (liquids, wax), mean
 luminance 60–140. Wood, leather, rope and sandstone still use the kit browns — a shield face IS wood. Board-specific
-theming on an item needs a lore or gameplay reason (sprites skill §4 "When board theming is allowed").
+theming on an item needs a lore or gameplay reason (former sprites skill §4 "When board theming is allowed").
 
 ## 9. Labels are UI, not art (ticket 9)
 
