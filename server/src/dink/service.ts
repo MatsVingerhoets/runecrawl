@@ -74,6 +74,26 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
           source: 'dink' as const,
           status: 'counted' as const,
           tracker: c.tracker,
+          npc: loot.source,
+          dinkHash: hash,
+          raw,
+          resolvedAt: new Date(),
+        })),
+      );
+    }
+    // team-panel-01: items no task wanted are kept as 'ignored' rows only when the panel is configured to show them
+    if (ctx.rules.dropFeed.showCommonDrops && routed.ignored.length) {
+      await tx.insert(schema.drops).values(
+        routed.ignored.map((i) => ({
+          eventId: ctx.event.id,
+          teamId: ctx.team.id,
+          userId,
+          tileId: rewarded.state.currentRoom,
+          itemName: i.item,
+          quantity: loot.items.find((x) => x.name === i.item)?.quantity ?? 1,
+          source: 'dink' as const,
+          status: 'ignored' as const,
+          npc: loot.source,
           dinkHash: hash,
           raw,
           resolvedAt: new Date(),

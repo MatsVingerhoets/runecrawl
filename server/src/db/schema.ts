@@ -142,7 +142,7 @@ export const chestOpenings = pgTable(
 );
 
 export const dropSource = pgEnum('drop_source', ['dink', 'manual', 'admin']);
-export const dropStatus = pgEnum('drop_status', ['counted', 'pending', 'rejected', 'undone']);
+export const dropStatus = pgEnum('drop_status', ['counted', 'pending', 'rejected', 'undone', 'ignored']); // ignored: a Dink item no task wanted, kept only for the team panel (team-panel-01)
 /** Which tracker the drop advanced (sys-10 progress router); admin undo reverses exactly that one. */
 export const dropTracker = pgEnum('drop_tracker', ['room', 'encounter', 'contract', 'trial', 'ca-bonus']);
 
@@ -164,6 +164,8 @@ export const drops = pgTable(
     source: dropSource('source').notNull(),
     status: dropStatus('status').notNull(),
     tracker: dropTracker('tracker').notNull().default('room'),
+    /** The Dink `extra.source` (boss / activity name) as sent, for the team panel (team-panel-01). */
+    npc: text('npc'),
     /** sha256 of the Dink body: the same body again from this team inside `rules.dink.replayWindowSeconds` is a retry. */
     dinkHash: text('dink_hash'),
     /** Raw webhook payload / upload metadata, never trusted for decisions. */

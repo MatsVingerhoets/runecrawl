@@ -49,6 +49,8 @@ export interface EventRules {
   taskModifiers: { pointsStep: number; maxStack: number };
   /** How many feed entries a team's view carries (sys-11). */
   feed: { size: number };
+  /** The team panel's drop list (team-panel-01): how many entries show, and which drops count (uniques = boss-room drops, task-relevant = counted task items, common = Dink items no task wanted — stored only when shown). */
+  dropFeed: { maxVisible: number; showUniquesOnly: boolean; showTaskRelevant: boolean; showCommonDrops: boolean };
   /** Dink: an identical webhook body from the same team within this many seconds is a retry and counts nothing (sys-10). */
   dink: { replayWindowSeconds: number };
   contract: { offerSize: number; targetMinutes: Range; locksBoss: boolean; locksOptional: boolean };
@@ -113,6 +115,7 @@ export const DEFAULT_RULES: EventRules = {
   curse: { delta: 1, maxActive: 1 },
   taskModifiers: { pointsStep: 10, maxStack: 2 },
   feed: { size: 20 },
+  dropFeed: { maxVisible: 6, showUniquesOnly: false, showTaskRelevant: true, showCommonDrops: false },
   dink: { replayWindowSeconds: 120 },
   contract: { offerSize: 3, targetMinutes: [30, 60], locksBoss: true, locksOptional: true }, // team of 3–4, ≈ "Kill 50 Zulrah" (Q3)
   rewards: {
@@ -214,6 +217,7 @@ const CHECKS: [string, Check][] = [
   ['taskModifiers.pointsStep', { int: true, min: 1 }],
   ['taskModifiers.maxStack', { int: true, min: 1 }],
   ['feed.size', { int: true, min: 1, max: 200 }],
+  ['dropFeed.maxVisible', { int: true, min: 1, max: 50 }],
   ['dink.replayWindowSeconds', { int: true, min: 0, max: 3600 }],
   ['contract.offerSize', { int: true, min: 1, max: 5 }],
   ['contract.targetMinutes', { range: true }],

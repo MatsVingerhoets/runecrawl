@@ -94,3 +94,12 @@ describe('publicRules', () => {
     expect(JSON.stringify(pub)).not.toContain('keyDropChance');
   });
 });
+
+describe('dropFeed rules (team-panel-01)', () => {
+  it('ships sensible defaults and validates the visible count and flags', () => {
+    expect(DEFAULT_RULES.dropFeed).toEqual({ maxVisible: 6, showUniquesOnly: false, showTaskRelevant: true, showCommonDrops: false });
+    expect(validateRules({ dropFeed: { maxVisible: 0 } }, { partial: true })).toEqual(['dropFeed.maxVisible must be ≥ 1']);
+    expect(validateRules({ dropFeed: { showCommonDrops: 'yes' } }, { partial: true })).toEqual(['dropFeed.showCommonDrops must be true or false']);
+    expect(validateRules({ dropFeed: { maxVisible: 8, showUniquesOnly: true } }, { partial: true })).toEqual([]);
+  });
+});

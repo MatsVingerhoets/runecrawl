@@ -4,6 +4,7 @@ import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
 import { HudSide, TaskPlaque } from './game/Hud';
+import { TeamPanel } from './game/TeamPanel';
 import { hereAction } from './game/hud';
 import { ItemModal } from './game/ItemModal';
 import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
@@ -320,6 +321,7 @@ export function App() {
               <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}
             </div>
           )}
+          {game.event && view && <TeamPanel view={view} />} {/* team-panel-01: latest drops + active effects, under the hotbar */}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
           {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} onClose={() => setRewardHidden(pendingReward.id)} />} {/* reward-02 */}
           {!game.event && <p className="status">No event is running, or you are not on a team yet.</p>}

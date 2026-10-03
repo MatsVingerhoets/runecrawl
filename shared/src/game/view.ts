@@ -96,6 +96,8 @@ export interface TeamView {
   pendingRewards?: PendingReward[];
   /** Who cleared each boss, in order (boss-reward-02): public to every team; attached by the server, absent in fixtures. */
   bossStandings?: BossStanding[];
+  /** team-panel-01: the team's latest tracked drops (own team only), newest first; `visible` = how many the panel shows before "older". */
+  recentDrops?: { visible: number; drops: TeamDrop[] };
 }
 
 export interface BossStanding {
@@ -195,4 +197,20 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     hints: state.hints,
     pendingRewards: state.pendingRewards,
   };
+}
+
+/** One drop in the team panel (team-panel-01): who, what, where from, when. Never another team's. */
+export interface TeamDrop {
+  id: string;
+  playerId: string | null;
+  playerName: string;
+  itemId: string;
+  itemName: string;
+  quantity: number;
+  /** The Dink source (boss / activity) when the webhook carried one, else the room's id. */
+  sourceId: string;
+  sourceName: string;
+  at: string;
+  /** unique = counted in a boss room; tracked = counted for a task; common = an item no task wanted (only when `dropFeed.showCommonDrops`). */
+  rarity: 'unique' | 'tracked' | 'common';
 }
