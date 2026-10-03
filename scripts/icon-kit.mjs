@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
-const K = { o: '#2c1f10', k: '#1e150a', w: '#443118', L: '#745c3a', m: '#8e6e2c', d: '#7a5c28', G: '#b8923c', P: '#a08c68', S: '#8c7a5c' };
+const K = { o: '#2c1f10', k: '#1e150a', w: '#443118', L: '#745c3a', Q: '#896a3e', m: '#8e6e2c', d: '#7a5c28', G: '#b8923c', P: '#a08c68', S: '#8c7a5c', T: '#7a5a38' };
 
 function write(name, rows) {
   const W = rows[0].length, H = rows.length;
@@ -22,33 +22,46 @@ function write(name, rows) {
   console.log('wrote', name, W, H);
 }
 
-// Oracle Eye: a 24-wide lens (rows 5–18), gold iris with a tall slit pupil, pale sandstone sclera in the corners, a brown
-// upper lid with a worn-gold rim, one glint upper-left of the iris.
+// Oracle Eye (skill §4, 2026-10-03 redo): a TILTED almond — rounder inner corner low-left, swept pointed outer corner
+// high-right with a short tail (Egyptian eye, not an oval) — thick stone upper lid lit top-left, thin lower lid, gold iris
+// partly under the upper lid (depth), tall slit pupil, one glint upper-left of the iris, sclera shadowed lower-right.
+// Hierarchy: iris (primary) → lids (secondary) → glint + tail (accents). Materials: dull chunky stone lids, bright gold iris.
 const eye = () => {
-  const W = 24, H = 24, top = 4, h = 16; // lens rows top..top+h-1
+  const W = 24, H = 24;
   const g = Array.from({ length: H }, () => Array(W).fill('.'));
-  // a true lens (vesica): two circle arcs meeting in points on the centre line — width 24, height 16
-  const Ru = (11.5 * 11.5 + 64) / 16;
-  const inside = (x, y) => { const dx = x - 11.5, dy = y - (top + (h - 1) / 2); const half = Math.sqrt(Math.max(0, Ru * Ru - dx * dx)) - (Ru - h / 2); return Math.abs(dy) <= half && Math.abs(dx) <= 11.5; };
-  const cx = 11.5, cy = top + 7.5, R = 6.0;
+  // lid arcs as quadratic curves between the two corners; sampled per column
+  const inner = [1, 13], outer = [22, 9];
+  const q = (p0, c, p1, t) => (1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * c + t * t * p1;
+  const arcY = (ctrl, x) => { // solve t for x (monotone), return y
+    let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (q(inner[0], ctrl[0], outer[0], mid) < x) lo = mid; else hi = mid; }
+    const t = (lo + hi) / 2; return q(inner[1], ctrl[1], outer[1], t);
+  };
+  const upper = (x) => arcY([10, -2.5], x), lower = (x) => arcY([13.5, 23], x);
+  const inside = (x, y) => x >= inner[0] && x <= outer[0] && y >= upper(x) - 0.5 && y <= lower(x) + 0.5;
+  const cx = 12, cy = 11.5, R = 5.4;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (!inside(x, y)) continue;
-    const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy);
     const edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
     if (edge) { g[y][x] = 'o'; continue; }
-    const ly = y - top;
-    if (ly <= 2) { g[y][x] = ly === 2 ? 'L' : 'w'; continue; } // upper lid, two tones
-    if (ly === 3 && r > R) { g[y][x] = 'm'; continue; } // worn-gold rim under the lid
+    const fromTop = y - upper(x), fromBottom = lower(x) - y;
+    const lidT = x < 6 ? 1.6 : x < 17 ? 2.3 : 1.8; // upper lid a little thicker over the iris
+    if (fromTop < lidT) { g[y][x] = fromTop < 1.4 && x < 15 ? 'Q' : fromTop < 1.4 ? 'L' : x > 16 ? 'w' : 'L'; continue; } // stone lid: lit top-left, dark right
+    if (fromBottom < 1.3) { g[y][x] = x > 12 ? 'w' : 'L'; continue; } // thin lower lid, shadowed right
+    const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy * 1.05);
+    const cast = fromTop < lidT + 1.0; // the upper lid's cast shadow: one row across the opening (depth, not a pancake)
     if (r <= R) {
-      if (r > R - 1.1) g[y][x] = 'd';           // iris edge ring
-      else if (dx > 1.5 && dy > 1.5) g[y][x] = 'm'; // lower-right shade
+      if (cast) g[y][x] = 'd';
+      else if (r > R - 1.0 && dx + dy > 0) g[y][x] = 'd'; // rim on the shadow side only
+      else if (dx + dy > 3) g[y][x] = 'm';               // lower-right shade
       else g[y][x] = 'G';
       continue;
     }
-    g[y][x] = ly >= 11 ? 'L' : 'S'; // sclera: sandstone shade, darker low — the gold iris stays the bright part
+    g[y][x] = cast ? 'T' : 'S'; // one sclera tone; the gold iris is the bright part
   }
-  for (let y = top + 3; y <= top + 12; y++) for (const x of [11, 12]) g[y][x] = 'k'; // slit pupil, 2 × 10
-  for (const [x, y] of [[8, top + 5], [9, top + 5], [8, top + 6]]) g[y][x] = 'P'; // glint (the only pale pixels)
+  for (let y = 7; y <= 16; y++) for (const x of [12, 13]) if (g[y][x] !== '.' && g[y][x] !== 'o' && 'GmdP'.includes(g[y][x])) g[y][x] = 'k'; // slit pupil
+    for (const [x, y] of [[9, 9], [10, 9], [9, 10]]) g[y][x] = 'P'; // glint, upper-left of the iris
+  // outer-corner tail: two pixels swept down-right from the corner
+  g[10][23] = 'o'; g[11][23] = 'o';
   return g.map((r) => r.join(''));
 };
 write('ui_item_oracle_eye_01', eye());
