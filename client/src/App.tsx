@@ -3,7 +3,7 @@ import { APP_NAME, newRivalEntries, type FeedEntry, type Me, type MeResponse, ty
 import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
-import { HudSide, TaskPlaque } from './game/Hud';
+import { HudSide, TaskPlaque, useHudScale } from './game/Hud';
 import { TeamPanel } from './game/TeamPanel';
 import { hereAction } from './game/hud';
 import { ItemModal } from './game/ItemModal';
@@ -52,6 +52,7 @@ function NotInvited() {
 export function App() {
   const auth = useMe();
   const [speech, setSpeech] = useState<Speech | null>(null); // the hero's speech bubble (refusals, stale clicks)
+  const [hudRef, hudVars] = useHudScale(); // hud-05: the HUD row's slot scale follows the board's width
   const [previewModal, setPreviewModal] = useState(true); // dev: the item-modal scene after Cancel
   // a teammate (or a drop) changed the team first: the hero says so on the refreshed board (sys-16)
   const onStale = useCallback((v: TeamView) => setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: STALE_LINE }), []);
@@ -319,7 +320,7 @@ export function App() {
         <>
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
           {game.event && view && (
-            <div className="hud-row"> {/* hud-01: the task plaque + the hotbar, one row */}
+            <div className="hud-row" ref={hudRef} style={hudVars}> {/* hud-01: the task plaque + the hotbar, one row; hud-05: scaled to the board's width */}
               <TaskPlaque view={view} />
               <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} />
 

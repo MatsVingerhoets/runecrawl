@@ -1,6 +1,8 @@
 import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
 import { itemIcon, UNKNOWN_ICON } from './itemIcon';
-import { plaqueFor } from './hud';
+import { type CSSProperties, useCallback, useRef, useState } from 'react';
+import { HOTBAR_SLOTS } from './Hotbar';
+import { HUD_ICON_ART, HUD_SLOT_ART, hudScale, plaqueFor } from './hud';
 
 /**
  * The HUD (hud-01): a small pixel plaque in the hotbar row with the current room's task and progress — the game's own
@@ -53,4 +55,26 @@ export function HudSide({ view, onOpenReward }: { view: TeamView; onOpenReward?:
       )}
     </div>
   );
+}
+
+/**
+ * hud-05: measure the HUD row and hand back the CSS variables that scale its slots, icons and plaque together
+ * (`--hud-slot`, `--hud-icon`; see `hudScale`). Undefined at the default size so the stylesheet's media queries decide.
+ */
+export function useHudScale(): [(el: HTMLDivElement | null) => void, CSSProperties | undefined] {
+  const [k, setK] = useState(0);
+  const observer = useRef<ResizeObserver | null>(null);
+  // a callback ref: the row is rendered only once the game view is in, so an effect on mount would find no node
+  const ref = useCallback((el: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!el || typeof ResizeObserver === 'undefined') { setK(0); return; }
+    const measure = () => setK(hudScale(el.clientWidth, HOTBAR_SLOTS));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    observer.current = ro;
+  }, []);
+  const vars = k ? ({ '--hud-slot': `${k * HUD_SLOT_ART}px`, '--hud-icon': `${k * HUD_ICON_ART}px` } as CSSProperties) : undefined;
+  return [ref, vars];
 }

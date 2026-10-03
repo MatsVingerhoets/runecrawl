@@ -49,3 +49,20 @@ export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' |
   if (bossPrompt) return 'prompt';
   return null;
 }
+
+/**
+ * hud-05 (owner 2026-10-03: "make the board and the hotbar bigger; the hotbar must fit the width of the board so it lines
+ * up, and the two cards under it as well — this way we can use the bigger icons"): the HUD row (plaque + hotbar + side
+ * markers) spans the board's width, and the slots take the biggest INTEGER scale of the 28-px slot art that leaves room
+ * for the plaque and the markers (~300 px). Integer scales only — a pixel-art slot at ×2.4 has uneven pixels. Returns 0
+ * when the default ×2 (56 px) is the most that fits, so the CSS media queries keep ruling narrow screens.
+ */
+export const HUD_SLOT_ART = 28;
+export const HUD_ICON_ART = 24;
+export const HUD_ROW_RESERVE = 300;
+export const HUD_MAX_SCALE = 4;
+export function hudScale(rowWidth: number, slots = 9): number {
+  const k = Math.floor((rowWidth - HUD_ROW_RESERVE) / (slots * HUD_SLOT_ART));
+  return k >= 3 ? Math.min(k, HUD_MAX_SCALE) : 0;
+}
+

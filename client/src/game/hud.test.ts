@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TeamView } from '@runecrawl/shared';
-import { hereAction, plaqueFor, taskLines } from './hud';
+import { hereAction, hudScale, plaqueFor, taskLines } from './hud';
 
 const task = { title: 'Zombies: 10 Fishing bait', options: [[{ items: ['Fishing bait'], count: 10 }]] } as unknown as TeamView['rooms'][number]['task'] & object;
 const view = (over: Partial<TeamView['state']>, room: Partial<TeamView['rooms'][number]> = {}): TeamView =>
@@ -32,3 +32,16 @@ describe('tap on the own room (hud-02)', () => {
     expect(hereAction(view({}), null)).toBeNull();
   });
 });
+
+describe('HUD row scale (hud-05)', () => {
+  it('takes the biggest integer slot scale that leaves room for the plaque and markers', () => {
+    expect(hudScale(1152)).toBe(3); // 72rem board: 84-px slots, 72-px icons
+    expect(hudScale(1400)).toBe(4);
+    expect(hudScale(2000)).toBe(4); // capped
+  });
+  it('returns 0 (stylesheet default) when ×2 is the most that fits', () => {
+    expect(hudScale(1008)).toBe(0);
+    expect(hudScale(390)).toBe(0);
+  });
+});
+

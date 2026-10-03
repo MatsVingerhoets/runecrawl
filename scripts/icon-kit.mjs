@@ -539,36 +539,36 @@ const curseOfBurden = () => {
   return rows(g);
 };
 
-// Cloak (pass 5, owner's reference 2026-10-03: a FRONT-FACING hooded cloak — round hood with a pitch-dark hollow where a
-// face would be, gold trim along the hood's rim, down both edges of the open front and along the hem, a bell-shaped body
-// flaring to the hem). Royal PURPLE cloth: lit left panel (Z), mid (O), shadowed right panel (M); the trim is lit gold on
-// the left (G) and shadowed gold on the right (d); the hollow and the front opening are ink (z). Hand-placed grid — the
-// hood must sit in front of the shoulders and the hollow must stay a small oval, which the ellipse helpers kept bloating.
-// Bell-drape class; cloth lane (soft value steps, no hard specular).
+// Cloak (pass 5, owner's reference image 2026-10-03 — "exactly like in the image, lower fidelity to fit the design"): the
+// reference downscaled to the 24-px grid and cleaned by hand. A hood with a rounded peak, its dark hollow a little LEFT of
+// centre so the right side of the hood shows as purple cloth with one darker fold; a gold rim along the hollow's edge
+// that runs on into a V of gold trim at the chest; two wings of royal PURPLE cloth opening over an ink interior that
+// widens to the hem; gold trim along both hems with a notch in each; lit left wing (Z), shadowed right wing (M).
+// Bell-drape class; cloth lane (soft value steps, no hard specular). 7 colours.
 const cloak = () => [
   '........................',
-  '...........ooo..........',
-  '..........oZZZo.........',
-  '........ooZGGGZoo.......',
-  '......oZZGGzzzGGOMo.....',
-  '.....oZZZGzzzzzGOMMo....',
-  '.....oZZZGzzzzzGOMMo....',
-  '.....oZZZGzzzzzGOMMo....',
-  '.....oZZZGzzzzzGOMMo....',
-  '.....oZZOGGzzzGGOMMo....',
-  '....oZZOOOGGzGGOOMMMMo..',
-  '....oZZOOOOGGGdOOMMMMo..',
-  '....oZZOOOOGzdOOMMMMMo..',
-  '...oZZZOOOOGzdOOMMMMMo..',
-  '...oZZZOOOOGzdOOMMMMMo..',
-  '...oZZOOOOOGzzdOMMMMMMo.',
-  '..oZZZOOOOOGzzdOOMMMMMo.',
-  '..oZZZOOOOOGzzdOOMMMMMo.',
-  '..oZZOOOOOGzzzdOOMMMMMo.',
-  '..oZZOOOOOGzzzdOOMMMMMo.',
+  '..........oooo..........',
+  '........ooZZZOoo........',
+  '.......oZZZOOOOMo.......',
+  '......oZGGGGOOOMOo......',
+  '.....oZGzzzzGOOMOOo.....',
+  '.....oGzzzzzzGOMOOo.....',
+  '....oGzzzzzzzGOOMOOo....',
+  '....oGzzzzzzzGOMOOOo....',
+  '....oGzzzzzzzGOMOOOo....',
+  '....oGGzzzzzGdOMOOOo....',
+  '....oZOGGGGGGdOOMOOMo...',
+  '...oZZOOOOGdGOOMMMMMMo..',
+  '...oZZOOOOGzdOOMMMMMMo..',
+  '...oZZOOOOGzzdOOMMMMMo..',
+  '..oZZZOOOOGzzdOOMMMMMMo.',
+  '..oZZZOOOGzzzzdOOMMMMMo.',
+  '..oZZOOOOGzzzzdOOMMMMMo.',
   '..oZZOOOOGzzzzzdOMMMMMo.',
-  '...oGGGGGGzzzzzddddddo..',
-  '....ooooooooooooooooo...',
+  '.oZZZOOOGzzzzzzdOMMMMMMo',
+  '.oZZOOOOGzzzzzzdOOMMMMMo',
+  '.oGGGGoGGzzzzzzoddoddddo',
+  '..oooo.oooooooooo.ooooo.',
   '........................',
 ];
 
