@@ -54,6 +54,7 @@ export function SpecPage({ path }: { path: string }) {
         {SPEC_ROUTES.map((r) => (
           <a key={r} href={r} className={r === path ? 'current' : undefined}>{SPECS[r]!.title}</a>
         ))}
+        <a href="/design">Design system</a>
         <a href="/preview">Preview board</a>
       </nav>
       <article dangerouslySetInnerHTML={{ __html: html }} />

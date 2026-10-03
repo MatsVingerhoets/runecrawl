@@ -14,7 +14,7 @@
     "lint": "eslint . && npm run typecheck",
     "typecheck": "tsc -p shared --noEmit && tsc -p server --noEmit && tsc -p client --noEmit",
     "test": "vitest run",
-    "art:build": "node scripts/build-atlas.mjs && node scripts/content-sheet.mjs"
+    "art:build": "node scripts/build-atlas.mjs && node scripts/content-sheet.mjs && node scripts/design-index.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

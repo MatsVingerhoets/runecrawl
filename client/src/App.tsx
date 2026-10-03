@@ -16,6 +16,7 @@ import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
 import { bossDoorSceneView, contentSceneTeams, contentSceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
+import { DesignPage } from './docs/DesignPage';
 
 const TEXT_PANEL_KEY = 'rc-text-panel'; // hud-04
 
@@ -242,6 +243,7 @@ export function App() {
       </main>
     );
   }
+  if (import.meta.env.DEV && window.location.pathname === '/design') return <DesignPage />; // design system: every sprite in a grid
   if (import.meta.env.DEV && SPEC_ROUTES.includes(window.location.pathname)) return <SpecPage path={window.location.pathname} />;
   if (window.location.pathname === '/admin') {
     if (auth.kind === 'loading') return <main className="splash">…</main>;

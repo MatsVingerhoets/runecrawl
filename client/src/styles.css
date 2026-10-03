@@ -336,3 +336,46 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
   outline: 3px solid #ffb000;
   outline-offset: -3px;
 }
+
+/* design-system page (/design, DesignPage.tsx): every sprite in a grid of dark plates, sections per art spec */
+.design .design-lead { color: #c9b58e; }
+.design .design-blurb { color: #8a7a5a; font-size: 0.9rem; margin: 0.2rem 0 0.8rem; }
+.design .design-section { margin-top: 2rem; }
+.design .design-section h2 { color: #ffb000; border-bottom: 2px solid #5a2d0c; padding-bottom: 0.2rem; margin: 0 0 0.4rem; }
+.design .design-section h2 small { color: #8a7a5a; font-size: 0.7em; font-weight: normal; margin-left: 0.5rem; }
+.design details.design-section > summary { cursor: pointer; list-style: none; }
+.design details.design-section > summary::-webkit-details-marker { display: none; }
+.design details.design-section > summary h2::before { content: '▸ '; color: #8a7a5a; }
+.design details[open].design-section > summary h2::before { content: '▾ '; }
+.design .design-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.6rem; }
+.design .design-grid-small { grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); }
+.design .design-grid-items { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); }
+.design .design-card { background: #221c16; border: 3px solid #5a2d0c; box-shadow: inset 0 0 0 2px #0f0b08, 3px 3px 0 #0f0b08; padding: 0.6rem 0.7rem 0.7rem; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.design .design-stage { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 8.5rem; padding: 0.4rem 0; box-sizing: border-box; background: #443118; box-shadow: inset 0 0 0 1px #2c1f10; overflow: hidden; }
+.design .design-grid-small .design-stage { min-height: 5rem; }
+.design .design-card img { image-rendering: pixelated; max-width: 100%; height: auto; border: 0; }
+.design .design-stage img { max-height: 10rem; object-fit: contain; } /* one tall piece (the modal page, 224 × 320) must not stretch its whole grid row */
+.design .design-name { font-family: ui-monospace, 'Courier New', monospace; color: #e8d9b0; font-size: 0.8rem; margin-top: 0.5rem; word-break: break-all; }
+.design .design-size { color: #8a7a5a; font-size: 0.78rem; margin: 0.15rem 0 0; }
+.design .design-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 0.4rem; padding: 3px; background: #1c1713; max-height: 6.2rem; overflow: auto; width: 100%; box-sizing: border-box; }
+.design .design-note { display: none; }
+.design .design-card:hover .design-note, .design .design-card:focus-within .design-note { display: block; color: #c9b58e; font-size: 0.75rem; margin: 0.4rem 0 0; text-align: left; max-height: 7rem; overflow: auto; }
+.design .design-slot-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.design .design-slot { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background: url('/art/ui/ui_slot_01.png') 0 0 / 56px 56px no-repeat; image-rendering: pixelated; }
+.design .design-slot-m { width: 48px; height: 48px; background-image: url('/art/ui/ui_slot_01_m.png'); background-size: 48px 48px; }
+.design .design-slot-s { width: 40px; height: 40px; background-image: url('/art/ui/ui_slot_01_s.png'); background-size: 40px 40px; }
+.design .design-item-name { display: block; margin-top: 0.5rem; color: #e8d9b0; font-family: 'Tiny5', monospace; font-size: 17px; font-weight: normal; }
+.design .design-item.is-standin { opacity: 0.6; }
+.design .design-palettes { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 0.6rem; }
+.design .design-palette { background: #221c16; border: 3px solid #5a2d0c; box-shadow: inset 0 0 0 2px #0f0b08, 3px 3px 0 #0f0b08; padding: 0.6rem 0.8rem 0.8rem; }
+.design .design-palette h3 { margin: 0 0 0.4rem; color: #e8d9b0; font-size: 0.95rem; font-weight: normal; }
+.design .design-palette-row { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin: 3px 0; }
+.design .design-palette-label { width: 6rem; color: #8a7a5a; font-size: 0.78rem; }
+.design .design-swatch { display: inline-block; width: 1.4rem; height: 1.4rem; border: 1px solid #0f0b08; }
+.design .design-empty { color: #8a7a5a; }
+@media (max-width: 560px) {
+  .design .design-grid { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+  .design .design-grid-items { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+  .design .design-slot-row { gap: 3px; }
+  .design .design-palette-label { width: 100%; }
+}
