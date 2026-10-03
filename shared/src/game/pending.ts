@@ -9,7 +9,7 @@ import { RARITIES, type EventRules, type Rarity, type RewardPool } from './rules
 import { roll, rollDistinct } from './rewards.js';
 import type { Board, ItemType, PendingReward, RewardModifier, RewardRollSpec, RoomId, TeamState } from './types.js';
 
-type Rules = Pick<EventRules, 'rewards' | 'scavengerBag' | 'greedyHands' | 'luckyCoin'>;
+type Rules = Pick<EventRules, 'rewards' | 'scavengerBag' | 'greedyHands' | 'luckyCoin' | 'bossPlacement'>;
 type Rng = () => number;
 
 export type PendingResult<T = object> = ({ ok: true; state: TeamState } & T) | { ok: false; reason: string };
@@ -88,7 +88,8 @@ const greedyIndex = (state: Pick<TeamState, 'armed'>): number => state.armed.fin
 
 /** The items of one roll spec: the first roll (or its `greedy` alternatives), the other base rolls, the extra rolls. */
 function rollItems(spec: RollSpec, rules: Rules, rng: Rng): { items: PendingReward['items']; choice: number } | null {
-  const base = spec.rarity ? { rarity: spec.rarity } : spec.legendaryBonus > 0 && rng() < spec.legendaryBonus ? { rarity: 'legendary' as const } : { minRarity: spec.minRarity };
+  // a legendary bonus (Cursed Shrine) may lift even a forced rarity (a boss place): rolled before the force applies
+  const base = spec.legendaryBonus > 0 && rng() < spec.legendaryBonus ? { rarity: 'legendary' as const } : spec.rarity ? { rarity: spec.rarity } : { minRarity: spec.minRarity };
   const first = roll(spec.pool, rules, rng, base);
   if (!first.ok) return null;
   let items: PendingReward['items'] = [{ item: first.item, rarity: first.rarity }];
@@ -175,6 +176,35 @@ export function monsterRewardOn(board: Board, before: TeamState, after: TeamStat
   return { state, pending, key, extras };
 }
 
+/** The rarity a boss place earns (`bossPlacement.rewards`, dev legendary / rare / common); null beyond the list. */
+export const placementReward = (place: number, rules: Pick<EventRules, 'bossPlacement'>): Rarity | null => rules.bossPlacement.rewards[place - 1] ?? null;
+
+/** English ordinal: 1st, 2nd, 3rd, 4th, 11th … */
+export const ordinal = (n: number): string => {
+  const mod100 = n % 100;
+  const suffix = mod100 >= 11 && mod100 <= 13 ? 'th' : n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th';
+  return `${n}${suffix}`;
+};
+
+/**
+ * Boss placement reward (boss-reward-01, §6): the team's place at a boss decides a forced rarity from the placement pool;
+ * `next-boss` reward modifiers (Cursed Shrine) add their extra rolls / minimum / legendary bonus and are consumed. No
+ * reward beyond the list (the place is still recorded by the server). Greedy Hands and the Lucky Coin apply as usual.
+ */
+export function bossRewardOn(state: TeamState, room: RoomId, place: number, rules: Rules, rng: Rng, id: string, now: Date): { state: TeamState; pending: PendingReward | null } {
+  const rarity = placementReward(place, rules);
+  if (!rarity) return { state, pending: null };
+  const mods = modifiersFor(state, 'boss');
+  const minRarity = mods.reduce<Rarity>((acc, m) => (isRarity(m.minRarity) ? maxRarity(acc, m.minRarity) : acc), 'common');
+  const extra = mods.reduce((n, m) => n + Math.max(0, Math.floor(m.extraRolls)), 0);
+  const legendaryBonus = mods.reduce((n, m) => n + (m.legendaryChanceBonus ?? 0), 0);
+  const pending: PendingReward = { id, source: 'boss', stage: 'offer', room, items: [], mode: 'all', modifiers: mods.map((m) => m.source), createdAt: now.toISOString(), place };
+  const built = buildOffer(state, pending, { pool: rules.bossPlacement.pool, rarity, minRarity, legendaryBonus, count: 1, extra }, rules, rng, false);
+  if (!built.ok) return { state, pending: null };
+  const consumed = new Set(mods.map((m) => m.id));
+  return { state: { ...built.state, rewardModifiers: state.rewardModifiers.filter((m) => !consumed.has(m.id)), pendingRewards: [...state.pendingRewards, built.pending] }, pending: built.pending };
+}
+
 /** The reward modifiers that apply to a source ('monster' → `next-monster`, 'boss' → `next-boss`). */
 export const modifiersFor = (state: Pick<TeamState, 'rewardModifiers'>, source: string): RewardModifier[] =>
   state.rewardModifiers.filter((m) => (source === 'monster' && m.target === 'next-monster') || (source === 'boss' && m.target === 'next-boss'));
@@ -257,8 +287,8 @@ export function autoResolve(state: TeamState, rules: Rules, rngFor: (pending: Pe
   return { state: next, resolved };
 }
 
-/** Drops the unanswered Monster offer of a room whose completion was undone (admin). Accepted rewards stay: the admin fixes the inventory. */
-export const withdrawRoomRewards = (state: TeamState, room: RoomId): TeamState => ({ ...state, pendingRewards: state.pendingRewards.filter((p) => !(p.room === room && p.source === 'monster')) });
+/** Drops the unanswered offers of a room whose completion was undone (admin): Monster pool, Scavenger extra, boss place. Accepted rewards stay: the admin fixes the inventory. */
+export const withdrawRoomRewards = (state: TeamState, room: RoomId): TeamState => ({ ...state, pendingRewards: state.pendingRewards.filter((p) => p.room !== room) });
 
 /** Items a reward may name in words: keys read as "a bronze key", the rest by registry name (the client formats). */
 export const grantedIsKey = (item: ItemType): boolean => isKey(item);

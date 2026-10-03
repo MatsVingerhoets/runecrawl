@@ -1,4 +1,4 @@
-import { isKey, itemName, type PendingReward } from '@runecrawl/shared';
+import { isKey, itemName, ordinal, type PendingReward } from '@runecrawl/shared';
 
 /** "a Shield" / "an Oracle Eye" / "a bronze key" — the article the hero and the modal use. */
 export const anItem = (item: string): string => {
@@ -20,11 +20,11 @@ export function grantedLine(items: readonly string[]): string {
 
 /** The modal's title for an offer: one item's name, or "Two rewards". */
 export const offerTitle = (p: PendingReward): string =>
-  p.items.length === 1 ? itemName(p.items[0]!.item) : p.mode === 'pick-one' ? 'Greedy Hands: pick one' : `${['Two', 'Three', 'Four', 'Five'][p.items.length - 2] ?? p.items.length} rewards`;
+  p.source === 'boss' && p.place ? `${ordinal(p.place)} place!` : p.items.length === 1 ? itemName(p.items[0]!.item) : p.mode === 'pick-one' ? 'Greedy Hands: pick one' : `${['Two', 'Three', 'Four', 'Five'][p.items.length - 2] ?? p.items.length} rewards`;
 
 /** The question under an offer: where it came from, and what pressing the button does. */
 export function offerAsk(p: PendingReward): string {
-  const from = p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.pool ? `From the ${POOL_LABEL[p.pool] ?? p.pool}` : 'Your reward';
+  const from = p.source === 'boss' && p.place ? `Your ${ordinal(p.place)}-place reward for the boss` : p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.pool ? `From the ${POOL_LABEL[p.pool] ?? p.pool}` : 'Your reward';
   if (p.mode === 'pick-one') return `${from}. Pick one.`;
   return `${from}. ${p.items.length === 1 ? 'Take it?' : 'Take them?'}`;
 }

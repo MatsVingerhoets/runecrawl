@@ -1,6 +1,6 @@
 ---
 title: Award boss clear placements race-safely
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-03
 ---
@@ -26,12 +26,12 @@ updated: 2026-10-03
 **Dependencies:** Blocked by: `reward-02-pending-rewards`, `sys-03-state-transactions`
 
 Acceptance criteria:
-- [ ] Migration with both unique indexes; Drizzle schema matches
-- [ ] Sequential clears by 4 teams → places 1–4, rewards legendary/rare/common/none
-- [ ] Concurrency test: two clears fired in parallel get places 1 and 2, never both 1, never a gap
-- [ ] A team re-completing or a duplicate Dink webhook never gets a second row
-- [ ] Shrine bonus adds the extra roll(s) and is consumed; overriding `bossPlacement.rewards` changes the rewards
-- [ ] Undoing the boss drop voids the row without changing other teams' places (test + DECISIONS entry)
+- [x] Migration with both unique indexes; Drizzle schema matches
+- [x] Sequential clears by 4 teams → places 1–4, rewards legendary/rare/common/none
+- [x] Concurrency test: two clears fired in parallel get places 1 and 2, never both 1, never a gap
+- [x] A team re-completing or a duplicate Dink webhook never gets a second row
+- [x] Shrine bonus adds the extra roll(s) and is consumed; overriding `bossPlacement.rewards` changes the rewards
+- [x] Undoing the boss drop voids the row without changing other teams' places (test + DECISIONS entry)
 
 **Test scenarios:**
 - Given two teams whose final boss drops arrive in the same millisecond, when both transactions run, then the advisory lock serialises them: 1st and 2nd.
@@ -39,3 +39,5 @@ Acceptance criteria:
 - Given the team leaves the boss room without taking the offer, then it auto-resolves (forced rarity kept).
 - Given a server restart between clear and accept, then the offer is still pending and the place is unchanged.
 - Given a Cloak used in the boss room (if allowed), then no clear row is written.
+
+**Done 2026-10-03.** `boss_clears` (migration `0008_boss_clears`, unique (event, boss, team) and (event, boss, place)). `recordBossClear` in `server/src/game/rewardLog.ts` runs inside the completing `withTeamStates` transaction (Dink via `grantRoomRewards`, the admin "room done" fix too): `pg_advisory_xact_lock(hashtext(event|boss))`, then count + 1; a team with a row already gets no second row and no second offer (no 23505 retry needed: the lock serialises, the read excludes the duplicate). Shared `placementReward(place, rules)`, `bossRewardOn` (forced rarity from `bossPlacement.rewards`, pool `bossPlacement.pool`, `next-boss` modifiers add extra rolls / minimum / legendary bonus and are consumed — the legendary bonus is rolled BEFORE the forced rarity so a Cursed Shrine can lift a common place), `ordinal`. The offer carries `place`; the modal titles it "1st place!" and asks "Your 1st-place reward for the boss. Take it?"; feed "X took the boss placement reward: …". `reward_log` is written on accept (the pending offer is the record until then — same as every other source). Admin undo of the clearing drop: `voidBossClear` marks the row (place kept), `withdrawRoomRewards` now drops every unanswered offer of that room (pool, scavenger, boss). Tests: `server/src/game/bossClears.test.ts` (parallel clears → places 1 and 2, then 3 and 4 with legendary / rare / common / none; re-completion → no row; undo → voided, others unchanged), `pending.test.ts` (places, overrides, shrine, Lucky Coin keeps the place rarity, Greedy on a legendary place). Live: https://runecrawl-dev.matsv.me/art/reward-boss-place.png (Tombs of Amascut cleared 1st → legendary Boss Locator). **Owner note:** the placement modal opens the moment the clear lands, over the boss death + exit door sequence (4.9 s) — `boss-reward-02` should hold it until the door has opened. Standings, badges and the board-wide feed line are `boss-reward-02`.

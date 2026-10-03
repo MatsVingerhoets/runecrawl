@@ -116,6 +116,7 @@ export function rewardFeedEntry(src: RewardSource): FeedEntry {
   const names = list(src.items.map((i) => an(itemName(i.item))));
   const base = { id: src.id, at: src.at, kind: 'reward' as const, mine: true, item: src.items[0]?.item };
   if (src.source === 'key') return { ...base, text: `A key dropped with the loot: ${names}.` };
+  if (src.source === 'boss') return { ...base, text: src.auto ? `Your team left the boss room: the placement reward was ${names}.` : `${src.byUser || 'Your team'} took the boss placement reward: ${names}.` };
   if (src.source === 'scavenger') return { ...base, text: src.auto ? `Your team left before looking: the Scavenger Bag had found ${names}.` : `${src.byUser || 'Your team'} took ${names} the Scavenger Bag found.` };
   const from = src.pool ? ` from the ${POOL_LABEL[src.pool] ?? src.pool}` : '';
   if (src.auto) return { ...base, text: `Your team left before choosing: the reward${from} was ${names}.` };

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyDrop, cloakRoom, initialState, move } from './engine.js';
 import { tinyBoard } from './fixtures.js';
 import { itemDef } from './items.js';
-import { acceptReward, autoResolve, choosePool, earnsMonsterReward, keyMetalFor, monsterRewardOn, PENDING_REASONS, rerollOffer, withdrawRoomRewards } from './pending.js';
+import { acceptReward, autoResolve, bossRewardOn, choosePool, earnsMonsterReward, keyMetalFor, monsterRewardOn, ordinal, PENDING_REASONS, placementReward, rerollOffer, withdrawRoomRewards } from './pending.js';
 import { DEFAULT_RULES, type EventRules } from './rules.js';
 import { seededRng } from './rng.js';
 import type { PendingReward, TeamState } from './types.js';
@@ -108,7 +108,8 @@ describe('autoResolve (leaving the room)', () => {
   it('withdrawRoomRewards drops the unanswered Monster offer of that room only', () => {
     const s = earn().state;
     const other: PendingReward = { ...s.pendingRewards[0]!, id: 'c', source: 'chest' };
-    expect(withdrawRoomRewards({ ...s, pendingRewards: [...s.pendingRewards, other] }, 'a').pendingRewards).toEqual([other]);
+    expect(withdrawRoomRewards({ ...s, pendingRewards: [...s.pendingRewards, other] }, 'a').pendingRewards).toEqual([]); // every unanswered offer of the undone room
+    expect(withdrawRoomRewards({ ...s, pendingRewards: [...s.pendingRewards, { ...other, room: 'b' }] }, 'a').pendingRewards).toEqual([{ ...other, room: 'b' }]);
     expect(withdrawRoomRewards(s, 'b').pendingRewards).toEqual(s.pendingRewards);
   });
 });
@@ -290,5 +291,49 @@ describe('Lucky Coin (reward-04)', () => {
     const r = ok(rerollOffer(o.state, 'p1', DEFAULT_RULES, seededRng('p')));
     expect(r.state.inventory['lucky-coin']).toBe(0);
     expect(r.state.pouched['lucky-coin'] ?? 0).toBe(0);
+  });
+});
+
+describe('boss placement rewards (boss-reward-01)', () => {
+  const atBoss = (): TeamState => ok(move(board, complete(inA()), 'boss1')).state;
+  it('places 1–3 force legendary / rare / common from the placement pool; a 4th place gets no offer', () => {
+    expect([1, 2, 3, 4].map((p) => placementReward(p, DEFAULT_RULES))).toEqual(['legendary', 'rare', 'common', null]);
+    for (const [place, rarity] of [[1, 'legendary'], [2, 'rare'], [3, 'common']] as const) {
+      const r = bossRewardOn(atBoss(), 'boss1', place, DEFAULT_RULES, seededRng('b', place), `b${place}`, now);
+      expect(r.pending).toMatchObject({ source: 'boss', stage: 'offer', room: 'boss1', place, pool: 'general', mode: 'all' });
+      expect(r.pending!.items).toHaveLength(1);
+      expect(r.pending!.items[0]!.rarity).toBe(rarity);
+      expect(r.pending!.roll).toMatchObject({ rarity, pool: 'general' });
+      expect(r.state.pendingRewards).toEqual([r.pending]);
+    }
+    expect(bossRewardOn(atBoss(), 'boss1', 4, DEFAULT_RULES, seededRng('b4'), 'b4', now)).toEqual({ state: atBoss(), pending: null });
+    const two: EventRules = { ...DEFAULT_RULES, bossPlacement: { rewards: ['rare', 'rare'], pool: 'buff' } };
+    expect(bossRewardOn(atBoss(), 'boss1', 3, two, seededRng('x'), 'b', now).pending).toBeNull();
+    expect(bossRewardOn(atBoss(), 'boss1', 2, two, seededRng('x'), 'b', now).pending).toMatchObject({ pool: 'buff', items: [{ rarity: 'rare' }] });
+  });
+  it('a Cursed Shrine modifier adds its extra roll with its minimum, may lift the rarity, and is consumed', () => {
+    const shrine: TeamState = { ...atBoss(), rewardModifiers: [{ id: 's', target: 'next-boss', extraRolls: 1, minRarity: 'rare', legendaryChanceBonus: 1, source: 'cursed-shrine' }, { id: 'm', target: 'next-monster', extraRolls: 0, source: 'blood-altar' }] };
+    const r = bossRewardOn(shrine, 'boss1', 3, DEFAULT_RULES, seededRng('sh'), 'b', now);
+    expect(r.pending!.items).toHaveLength(2);
+    expect(r.pending!.items[0]!.rarity).toBe('legendary'); // bonus 1: the common place is lifted
+    expect(['rare', 'legendary']).toContain(r.pending!.items[1]!.rarity);
+    expect(r.pending!.modifiers).toEqual(['cursed-shrine']);
+    expect(r.state.rewardModifiers.map((m) => m.id)).toEqual(['m']);
+    // a Lucky Coin keeps the forced place rarity
+    const coins: TeamState = { ...r.state, inventory: { 'lucky-coin': 1 } };
+    const re = ok(rerollOffer(coins, 'b', DEFAULT_RULES, seededRng('re')));
+    expect(re.pending.items).toHaveLength(2);
+    expect(re.pending.items[0]!.rarity).toBe('legendary');
+  });
+  it('Greedy Hands turn the placement into three legendaries to pick from (the general pool has them)', () => {
+    const greedy: TeamState = { ...atBoss(), armed: [{ item: 'greedy-hands', since: 't' }] };
+    const r = bossRewardOn(greedy, 'boss1', 1, DEFAULT_RULES, seededRng('g'), 'b', now);
+    expect(r.pending!.mode).toBe('pick-one');
+    expect(r.pending!.items.length).toBeGreaterThan(1);
+    expect(r.pending!.items.every((i) => i.rarity === 'legendary')).toBe(true);
+    expect(r.state.armed).toEqual([]);
+  });
+  it('ordinals', () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '101st']);
   });
 });

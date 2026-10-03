@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { autoResolve, monsterRewardOn, seededRng, type Board, type EventRules, type PendingReward, type TeamState } from '@runecrawl/shared';
+import { and, eq, sql } from 'drizzle-orm';
+import { autoResolve, bossRewardOn, earnsBossClear, monsterRewardOn, seededRng, type Board, type EventRules, type PendingReward, type TeamState } from '@runecrawl/shared';
 import { schema } from '../db/index.js';
+import type { Tx } from './service.js';
 
 /** What the reward hooks need of the event: its id (rows), seed (rolls) and rules. */
 export interface RewardContext {
@@ -8,8 +10,6 @@ export interface RewardContext {
   rules: EventRules;
 }
 
-/** The transaction handle the hooks write rows through (the `tx` of `withTeamStates`). */
-type Tx = { insert(table: typeof schema.rewardLog): { values(rows: (typeof schema.rewardLog.$inferInsert)[]): Promise<unknown> } };
 
 export async function insertRewardRows(tx: Tx, rows: (typeof schema.rewardLog.$inferInsert)[]): Promise<void> {
   if (rows.length) await tx.insert(schema.rewardLog).values(rows);
@@ -38,13 +38,38 @@ export const rewardRow = (ctx: RewardContext, teamId: string, userId: string | n
  * The reward side of a room completion (`before` → `after`, one tracker step): creates the Monster offer and rolls the
  * key drop, logging the key as its own row. Called by the Dink path and the admin "room done" fix alike.
  */
-export async function grantRoomRewards(tx: Tx, ctx: RewardContext, board: Board, teamId: string, before: TeamState, after: TeamState, now = new Date()): Promise<{ state: TeamState; pending: PendingReward | null; key: string | null }> {
+export async function grantRoomRewards(tx: Tx, ctx: RewardContext, board: Board, teamId: string, before: TeamState, after: TeamState, now = new Date()): Promise<{ state: TeamState; pending: PendingReward | null; key: string | null; place: number | null }> {
   const id = randomUUID();
   const r = monsterRewardOn(board, before, after, ctx.rules, seededRng(ctx.event.seed, 'key', teamId, after.currentRoom, after.completed.length), id, now);
   if (r.key) {
     await insertRewardRows(tx, [{ eventId: ctx.event.id, teamId, userId: null, source: 'key', pool: null, rarity: 'common', items: [{ item: r.key, rarity: 'common' }], modifiers: [], auto: false, pendingId: null, room: after.currentRoom, createdAt: now }]);
   }
-  return r;
+  if (!earnsBossClear(board, before, after)) return { ...r, place: null };
+  const place = await recordBossClear(tx, ctx.event.id, after.currentRoom, teamId, now);
+  if (place === null) return { ...r, place: null };
+  const boss = bossRewardOn(r.state, after.currentRoom, place, ctx.rules, seededRng(ctx.event.seed, 'boss', after.currentRoom, place), `${id}:boss`, now);
+  return { state: boss.state, pending: boss.pending ?? r.pending, key: r.key, place };
+}
+
+/**
+ * The next place at a boss for this team (boss-reward-01, §9 board-wide races): an advisory lock on (event, boss room)
+ * serialises clears that land in the same moment, so two teams never share a place and places never gap. A team that
+ * already has a row (a re-completion, an admin re-fix) gets null: no second row, no second reward. Voided rows keep their
+ * place: an undone clear never reshuffles the teams behind it.
+ */
+export async function recordBossClear(tx: Tx, eventId: string, bossRoom: string, teamId: string, now = new Date()): Promise<number | null> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`${eventId}|${bossRoom}`}))`);
+  const rows = await tx.select({ teamId: schema.bossClears.teamId }).from(schema.bossClears).where(and(eq(schema.bossClears.eventId, eventId), eq(schema.bossClears.bossRoom, bossRoom)));
+  if (rows.some((x) => x.teamId === teamId)) return null;
+  const place = rows.length + 1;
+  await tx.insert(schema.bossClears).values({ eventId, bossRoom, teamId, place, clearedAt: now });
+  return place;
+}
+
+/** Admin undo of the clearing drop: the row stays with its place, marked voided (boss-reward-01 rule). */
+export async function voidBossClear(tx: Tx, eventId: string, bossRoom: string, teamId: string): Promise<boolean> {
+  const r = await tx.update(schema.bossClears).set({ voided: true }).where(and(eq(schema.bossClears.eventId, eventId), eq(schema.bossClears.bossRoom, bossRoom), eq(schema.bossClears.teamId, teamId), eq(schema.bossClears.voided, false))).returning({ id: schema.bossClears.id });
+  return r.length > 0;
 }
 
 /**

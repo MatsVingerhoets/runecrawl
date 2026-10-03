@@ -257,3 +257,22 @@ export const rewardLog = pgTable(
   },
   (t) => [index('reward_log_event_team_idx').on(t.eventId, t.teamId)],
 );
+
+/** Boss clears in order (boss-reward-01): the place decides the placement reward. A voided row (admin undo) keeps its place. */
+export const bossClears = pgTable(
+  'boss_clears',
+  {
+    id: id(),
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    bossRoom: text('boss_room').notNull(),
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    place: integer('place').notNull(),
+    clearedAt: timestamp('cleared_at', { withTimezone: true }).notNull().defaultNow(),
+    voided: boolean('voided').notNull().default(false),
+  },
+  (t) => [uniqueIndex('boss_clears_team_idx').on(t.eventId, t.bossRoom, t.teamId), uniqueIndex('boss_clears_place_idx').on(t.eventId, t.bossRoom, t.place)],
+);

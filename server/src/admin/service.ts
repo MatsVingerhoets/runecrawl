@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, ne } from 'drizzle-orm';
 import { DEFAULT_RULES, effectiveTask, normalizeState, resolveEventRules, reverseUnit, RulesError, taskComplete, validateRules, withdrawRoomRewards, type EventRules, type RulesOverride, type TeamState, type Tracker } from '@runecrawl/shared';
-import { grantRoomRewards } from '../game/rewardLog.js';
+import { grantRoomRewards, voidBossClear } from '../game/rewardLog.js';
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from '../game/boards/index.js';
 import { placeholderBoard } from '../game/boards/placeholder.js';
@@ -224,6 +224,8 @@ export async function undoDrop(db: Db, dropId: string) {
     }
     const room = board.rooms[drop.tileId]!;
     const done = room.task ? taskComplete(effectiveTask(room.task, state, room.id, rules), progress) : true;
+    // boss-reward-01: an undone boss clear keeps its place but is voided; the teams behind it keep theirs
+    if (!done && room.kind === 'boss') await voidBossClear(tx, drop.eventId, room.id, drop.teamId);
     const next: TeamState = {
       ...(done ? state : withdrawRoomRewards(state, room.id)), // reward-02: an unanswered offer of a room no longer done is withdrawn
       progress,

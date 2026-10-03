@@ -251,6 +251,8 @@ export interface PendingReward {
   roll?: RewardRollSpec;
   /** Lucky Coin rerolls spent on this offer. */
   rerolls?: number;
+  /** Boss placement offers (boss-reward-01): the place the clear earned. */
+  place?: number;
   /** The reward modifiers this roll consumed (by source), logged on accept. */
   modifiers: string[];
   /** ISO time. */

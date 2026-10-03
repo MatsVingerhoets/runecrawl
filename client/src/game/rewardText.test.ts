@@ -29,5 +29,7 @@ describe('reward text (reward-02)', () => {
     expect(offerAsk(p({ mode: 'pick-one' }))).toBe('From the Buff pool. Pick one.');
     expect(offerAsk(p({ pool: undefined }))).toBe('Your reward. Take it?');
     expect(offerAsk(p({ source: 'scavenger', pool: 'general' }))).toBe('Your Scavenger Bag found this. Take it?');
+    expect(offerAsk(p({ source: 'boss', place: 2, pool: 'general' }))).toBe('Your 2nd-place reward for the boss. Take it?');
+    expect(offerTitle(p({ source: 'boss', place: 1 }))).toBe('1st place!');
   });
 });
