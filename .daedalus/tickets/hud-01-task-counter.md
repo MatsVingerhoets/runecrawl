@@ -1,6 +1,6 @@
 ---
 title: Show the room task as a HUD counter
-status: doing
+status: done
 created: 2026-10-03
 updated: 2026-10-03
 ---
@@ -11,6 +11,6 @@ Acceptance criteria:
 - [x] A plaque next to the hotbar names the task's items and shows progress per requirement, updating live with the view
 - [x] Rooms without a task (entrance, chest, cleared) show their state ("cleared", "chest") or nothing, never an empty box
 - [x] Modified counts (Curse of Burden) show the effective count (orange)
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone); owner approves the form
+- [x] Verified with daedalus-browse screenshots (desktop + 390 px phone); owner approves the form (owner 2026-10-03: "i like the plaque")
 
 **Mock-up 2026-10-03 (awaiting the owner's OK):** `client/src/game/hud.ts` (`taskLines`, `plaqueFor`, `shortTitle`), `Hud.tsx` (`TaskPlaque`), `.hud-row` wraps plaque + hotbar in `App.tsx`; Tiny5 plaque, slot height, title grey / counts gold / done green / modified orange. Captures `/art/hud-task-plaque.png` + `-phone` (3/10 Fishing bait counted live via Dink, then undone).

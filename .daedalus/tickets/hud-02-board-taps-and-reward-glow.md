@@ -1,6 +1,6 @@
 ---
 title: Open chests, doors and waiting rewards from the board and HUD
-status: todo
+status: doing
 created: 2026-10-03
 updated: 2026-10-03
 ---
