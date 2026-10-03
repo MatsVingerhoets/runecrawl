@@ -7,7 +7,15 @@
 export type IconSize = '' | '_m' | '_s';
 
 /** Item type → icon file under /art/ui (authored by scripts/hotbar-kit.mjs; one entry per drawn icon). */
-const ICONS: Record<string, string> = { 'key:bronze': 'ui_item_key_bronze_01', 'oracle-eye': 'ui_item_oracle_eye_01' };
+const ICONS: Record<string, string> = {
+  'key:bronze': 'ui_item_key_bronze_01',
+  'oracle-eye': 'ui_item_oracle_eye_01',
+  'smoke-bomb': 'ui_item_smoke_bomb_01',
+  'lockpick-set': 'ui_item_lockpick_set_01',
+  'sealed-pouch': 'ui_item_sealed_pouch_01',
+  'skeleton-key': 'ui_item_skeleton_key_01',
+  'tracking-rune': 'ui_item_tracking_rune_01',
+};
 export const UNKNOWN_ICON = 'ui_item_unknown_01';
 
 /** True when the item has its own icon (the stand-in is used otherwise). */
