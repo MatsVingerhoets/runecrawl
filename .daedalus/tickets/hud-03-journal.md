@@ -1,6 +1,6 @@
 ---
 title: Put the feed, rewards and standings behind a journal
-status: todo
+status: doing
 created: 2026-10-03
 updated: 2026-10-03
 ---
