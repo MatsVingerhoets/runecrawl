@@ -74,17 +74,19 @@ const eye = () => {
     if (fromBottom < 1.3) { g[y][x] = x > 12 ? 'w' : 'L'; continue; } // thin lower lid, shadowed right
     const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy * 1.05);
     const cast = fromTop < lidT + 1.0; // the upper lid's cast shadow: one row across the opening (depth, not a pancake)
-    if (r <= R) {
-      if (cast) g[y][x] = 'd';
-      else if (r > R - 1.0 && dx + dy > 0) g[y][x] = 'd'; // rim on the shadow side only
-      else if (dx + dy > 3) g[y][x] = 'm';               // lower-right shade
-      else g[y][x] = 'G';
+    if (r <= R) { // pass 4 (owner: "more personality — stronger iris colour, strange glow"): a PURPLE iris, lit upper-left
+      if (cast) g[y][x] = 'M';
+      else if (r > R - 1.0 && dx + dy > 0) g[y][x] = 'M'; // rim on the shadow side only
+      else if (dx + dy > 3) g[y][x] = 'M';               // lower-right shade
+      else if (dx + dy < -3) g[y][x] = 'Z';              // lit upper-left
+      else g[y][x] = 'O';
       continue;
     }
     g[y][x] = cast ? 'T' : 'S'; // one sclera tone; the gold iris is the bright part
   }
-  for (let y = 7; y <= 16; y++) for (const x of [12, 13]) if (g[y][x] !== '.' && g[y][x] !== 'o' && 'GmdP'.includes(g[y][x])) g[y][x] = 'k'; // slit pupil
-    for (const [x, y] of [[9, 9], [10, 9], [9, 10]]) g[y][x] = 'P'; // glint, upper-left of the iris
+  for (let y = 7; y <= 16; y++) for (const x of [12, 13]) if (g[y][x] !== '.' && g[y][x] !== 'o' && 'OZM'.includes(g[y][x])) g[y][x] = x === 12 ? '*' : 'k'; // slit pupil: a pale glowing slit with a dark edge
+  for (const [x, y] of [[9, 9], [10, 9], [9, 10]]) g[y][x] = 'W'; // glint, upper-left of the iris
+  for (const [x, y] of [[7, 13], [17, 10]]) if (g[y][x] !== '.' && g[y][x] !== 'o') g[y][x] = 'Z'; // a strange glow leaking onto the sclera
   // outer-corner tail: two pixels swept down-right from the corner
   g[10][23] = 'o'; g[11][23] = 'o';
   return g.map((r) => r.join(''));
@@ -184,18 +186,18 @@ const skeletonKey = () => {
   return rows(g);
 };
 
-// Tracking Rune: a TILTED irregular pebble of rough grey stone (primary — rounded, no straight edges), lit upper-left
-// face; a bold 2-px rune in blue with pale glow tips (focal accent). Stone + magic lanes, no sandstone.
+// Tracking Rune (pass 4, owner: "add directional / tracking language"): the tilted grey pebble with a BLUE arrow pointing
+// up-right and a dotted trail of three glowing dots behind it — a trail followed to its end. Stone + magic lanes.
 const trackingRune = () => {
   const g = blank();
   for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (((x + (y - 12) * 0.25 - 12) / 7.5) ** 2 + ((y - 12) / 9) ** 2 <= 1) g[y][x] = 'u';
   recolor(g, 'u', 'U', (x, y) => ((x - 9) / 4) ** 2 + ((y - 8) / 5) ** 2 <= 1); // lit face upper-left
   recolor(g, 'u', 'J', (x, y) => x + y * 0.6 > 24);        // shadow lower-right
   put(g, 6, 16, 'J'); put(g, 16, 6, 'U');                  // two chips
-  for (let y = 6; y <= 18; y++) { put(g, 11 + Math.round((y - 12) * -0.25), y, 'H'); put(g, 12 + Math.round((y - 12) * -0.25), y, 'H'); } // stem, 2 px, following the tilt
-  line(g, 8, 8, 11, 11, 'H'); line(g, 16, 7, 13, 10, 'H'); // two arms, single clean strokes
-  rect(g, 9, 18, 13, 18, 'H'); rect(g, 9, 17, 9, 17, 'H'); put(g, 13, 17, 'H'); // base bar with turned-up ends
-  put(g, 12, 6, 'y'); put(g, 13, 6, 'y'); put(g, 8, 8, 'y'); put(g, 16, 7, 'y'); put(g, 11, 12, 'y'); // glow tips + core
+  rect(g, 5, 18, 6, 19, 'h'); rect(g, 7, 15, 8, 16, 'H');  // the trail: two dots climbing from lower-left
+  line(g, 9, 14, 14, 9, 'H'); line(g, 10, 14, 15, 9, 'H'); // arrow shaft, 2 px, up-right
+  rect(g, 12, 5, 17, 5, 'H'); rect(g, 17, 5, 17, 10, 'H'); rect(g, 13, 6, 16, 6, 'H'); rect(g, 16, 7, 16, 9, 'H'); rect(g, 14, 7, 15, 7, 'H'); put(g, 15, 8, 'H'); // big chevron head: top edge + right edge filled
+  put(g, 17, 5, 'y'); put(g, 16, 5, 'y'); put(g, 17, 6, 'y'); put(g, 16, 6, 'y'); put(g, 7, 15, 'y'); // glow on the tip and the nearest trail dot
   outline(g);
   return rows(g);
 };
@@ -206,39 +208,47 @@ write('ui_item_sealed_pouch_01', sealedPouch());
 write('ui_item_skeleton_key_01', skeletonKey());
 write('ui_item_tracking_rune_01', trackingRune());
 
-// Shield: heater shape (flat top, pointed bottom) tilted a little to the right, aged wood face with one plank seam, a
-// STEEL rim lit top-left, a brass boss (focal) slightly above centre. Class: pointed. Lane: wood + metal rim. Wood is
-// the one warm body in the lower row — it is wood.
+// Shield (pass 4, owner: "stronger material definition, a distinctive emblem — a RuneCrawl item, not a stock shield"): the
+// heater in dark wood PLANKS with grain, a STEEL rim with four rivets, and a GOLD rune emblem — ᚱ, the R of RuneCrawl —
+// where the boss was. Pointed class; wood is wood.
 const shield = () => {
   const g = blank();
-  const inside = (x, y) => { // heater: flat top at y=3, sides straight to y=10, then curving to a point at (12, 21)
-    if (y < 3 || y > 21) return false; const t = (y - 3) / 18;
-    const half = t < 0.4 ? 8.5 : 8.5 * Math.cos(((t - 0.4) / 0.6) * Math.PI / 2); return Math.abs(x - 12) <= half;
-  };
+  const inside = (x, y) => { if (y < 2 || y > 22) return false; const t = (y - 2) / 20; const half = t < 0.4 ? 9 : 9 * Math.cos(((t - 0.4) / 0.6) * Math.PI / 2); return Math.abs(x - 12) <= half; };
   for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (inside(x, y)) g[y][x] = 'T';
   const edge = (x, y) => !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (inside(x, y) && (edge(x, y) || edge(x - 1, y) || edge(x + 1, y) || edge(x, y - 1) || edge(x, y + 1))) g[y][x] = (x < 12 || y < 5) ? 'N' : 'j'; // steel rim (1 px after the outline), lit top-left
-  recolor(g, 'T', 'Q', (x, y) => x <= 11 && y <= 13);      // lit wood quarter
-  recolor(g, 'T', 'w', (x, y) => x + y >= 27);             // wood shadow lower-right
-  line(g, 12, 6, 12, 18, 'w');                             // one central plank seam under the boss
-  ellipse(g, 12, 10.5, 3.2, 3.2, 'd'); ellipse(g, 12, 10.5, 2.2, 2.2, 'G'); recolor(g, 'G', 'm', (x, y) => x + y > 23); put(g, 11, 9, 'Y'); put(g, 10, 10, 'Y'); // brass boss: dark ring, lit face, specular
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (inside(x, y) && (edge(x, y) || edge(x - 1, y) || edge(x + 1, y) || edge(x, y - 1) || edge(x, y + 1))) g[y][x] = (x < 12 || y < 4) ? 'N' : 'j'; // steel rim, lit top-left
+  for (const [x, y] of [[5, 5], [18, 5], [5, 15], [18, 15]]) { put(g, x, y, 'W'); put(g, x + 1, y + 1, 'i'); } // rivets with a shadow
+  recolor(g, 'T', 'L', (x, y) => x <= 11 && y <= 12);      // lit wood quarter
+  recolor(g, 'T', 'w', (x, y) => x + y >= 28);             // wood shadow lower-right
+  for (const x of [8, 16]) for (let y = 4; y <= 20; y++) if (g[y][x] === 'T' || g[y][x] === 'L') put(g, x, y, 'w'); // plank seams
+  for (const [x, y] of [[6, 7], [6, 10], [10, 15], [10, 17], [14, 6], [18, 11]]) if ('TL'.includes(g[y][x])) put(g, x, y, g[y][x] === 'L' ? 'T' : 'w'); // grain ticks
+  // the rune ᚱ in gold: a stem, a loop at the top, a leg kicking out lower-right
+  rect(g, 10, 6, 11, 17, 'G'); rect(g, 10, 6, 10, 17, 'Y');
+  for (const [x, y] of [[12, 6], [13, 7], [14, 8], [13, 9], [12, 10], [12, 11], [13, 12], [14, 13], [14, 14], [15, 15], [15, 16]]) { put(g, x, y, 'G'); }
+  for (const [x, y] of [[12, 6], [13, 7], [12, 10]]) put(g, x, y, 'Y');
+  put(g, 14, 9, 'm'); put(g, 15, 17, 'm');
   outline(g);
   return rows(g);
 };
 
-// Mirror Charm: round mirror in a brass frame (primary), pale blue GLASS with one diagonal white reflection streak
-// (focal, glass lane), a short brass handle with a loop at the bottom (dangling class). Legendary → gold.
+// Mirror Charm (pass 4, owner: "can read as a magnifying glass — unmistakable reflective surface, decorative frame"): an
+// OVAL hand mirror in a scalloped gold frame with a hanging loop at the top, pale blue glass with a broad diagonal white
+// reflection band and a star glint, a short handle. Taller than wide, ornate rim — no lens read.
 const mirrorCharm = () => {
   const g = blank();
-  ellipse(g, 12, 9, 7.5, 7.5, 'm');                        // frame
-  recolor(g, 'm', 'G', (x, y) => x + y < 19);              // lit frame upper-left
-  recolor(g, 'G', 'Y', (x, y) => x + y < 13);              // brass rim light
-  ellipse(g, 12, 9, 5.3, 5.3, 'y');                        // glass
-  recolor(g, 'y', 'H', (x, y) => x + y > 23);              // glass shadow lower-right
-  recolor(g, 'H', 'h', (x, y) => x + y > 26);              // deep glass edge
-  line(g, 8, 11, 13, 6, 'W'); line(g, 9, 11, 14, 6, 'W'); line(g, 10, 13, 15, 8, 'W'); // reflection streaks
-  rect(g, 11, 16, 13, 20, 'm'); line(g, 11, 16, 11, 20, 'G'); // handle
-  ellipse(g, 12, 21.5, 2, 1.6, 'm'); put(g, 12, 21, '.'); put(g, 11, 21, 'G'); // loop
+  put(g, 11, 0, 'G'); put(g, 12, 0, 'G'); put(g, 11, 1, 'Y'); put(g, 12, 1, 'm'); // hanging loop
+  ellipse(g, 12, 10, 7.4, 8.2, 'm');                       // frame
+  for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) put(g, Math.round(12 + 7.6 * Math.cos(a)), Math.round(10 + 8.4 * Math.sin(a)), 'm'); // scallop bumps
+  recolor(g, 'm', 'G', (x, y) => x + y < 20);              // frame lit upper-left
+  recolor(g, 'G', 'Y', (x, y) => x + y < 13);              // rim light
+  recolor(g, 'm', 'd', (x, y) => x + y > 28);              // frame shade
+  ellipse(g, 12, 10, 5, 5.8, 'y');                         // glass
+  recolor(g, 'y', 'H', (x, y) => x + y > 23);              // glass shade lower-right
+  recolor(g, 'H', 'h', (x, y) => x + y > 26);
+  for (let t = 0; t <= 7; t++) { put(g, 8 + t, 13 - t, 'W'); put(g, 9 + t, 13 - t, 'W'); } // broad reflection band
+  for (let t = 0; t <= 4; t++) put(g, 11 + t, 15 - t, 'W'); // second thinner band
+  put(g, 9, 6, 'W'); put(g, 10, 5, 'W'); put(g, 9, 5, 'g'); put(g, 8, 5, 'W'); put(g, 9, 4, 'W'); // star glint
+  rect(g, 11, 18, 13, 21, 'm'); rect(g, 11, 18, 11, 21, 'G'); rect(g, 10, 22, 14, 22, 'd'); put(g, 10, 22, 'G'); // handle + knob
   outline(g);
   return rows(g);
 };
@@ -262,35 +272,38 @@ const portalAnchor = () => {
   return rows(g);
 };
 
-// Recall Stone: a flat polished slate disc seen at an angle (horizontal oval, thickness edge below), cool grey with a
-// soft polished highlight, an etched GREEN spiral that returns to its start (focal). Class: flat disc. Lane: polished stone.
+// Recall Stone (pass 4, owner: "add a clear return arrow"): the polished slate disc with a glowing GREEN U-turn RETURN
+// ARROW etched on it — up the right, across the top, down the left into an arrowhead. Flat-disc class.
 const recallStone = () => {
   const g = blank();
   ellipse(g, 12, 14.5, 9.5, 5, 'i'); ellipse(g, 12, 11.5, 9.5, 6, 'n'); // dark thickness edge + top face
   recolor(g, 'n', 'N', (x, y) => ((x - 8.5) / 5) ** 2 + ((y - 9.5) / 2.6) ** 2 <= 1); // polished highlight
   recolor(g, 'n', 'j', (x, y) => x + y > 27);              // face shadow lower-right
-  const pts = []; for (let a = 0; a <= Math.PI * 1.75; a += 0.08) { const r = 5.2 - a * 0.75; pts.push([13 + r * Math.cos(a), 11.5 + r * Math.sin(a) * 0.7]); }
-  for (const [fx, fy] of pts) for (const dx of [0, 1]) { const x = Math.round(fx) + dx, y = Math.round(fy); if (g[y]?.[x] && g[y][x] !== '.') g[y][x] = 'F'; }
-  put(g, 18, 9, 'F'); put(g, 19, 10, 'F'); put(g, 17, 8, 'F'); put(g, 19, 11, 'F'); // arrowhead at the outer end: "back"
-  recolor(g, 'F', 'f', (x, y) => x + y > 27);              // spiral shaded on the shadow side
+  rect(g, 15, 8, 16, 15, 'F');                             // up the right leg
+  rect(g, 8, 7, 16, 8, 'F');                               // across the top
+  rect(g, 8, 8, 9, 10, 'F');                               // down the left leg into the head
+  rect(g, 5, 11, 12, 11, 'F'); rect(g, 6, 12, 11, 12, 'F'); rect(g, 7, 13, 10, 13, 'F'); rect(g, 8, 14, 9, 14, 'F'); put(g, 8, 15, 'F'); put(g, 9, 15, 'F'); // solid arrowhead pointing down
+  recolor(g, 'F', 'f', (x, y) => x >= 15 && y >= 12);      // the right leg's shaded end
+  for (const [x, y] of [[8, 7], [9, 7], [8, 8], [5, 11], [6, 11]]) put(g, x, y, 'g'); // glow on the lit corner and the head's edge
   outline(g);
   return rows(g);
 };
 
-// Random Teleport: an unrolled PARCHMENT scroll — pale sheet (primary, flat), two dark wooden rods with rolled ends top
-// and bottom (silhouette), a PURPLE teleport sigil inked on the sheet (focal: magic, not a label) with ink lines.
+// Random Teleport (pass 4, owner: "make the teleport motif obvious — portal, spiral, displacement arrows"): a swirling
+// VORTEX in the portal's own magenta — two spiral arms round a pale core — with two gold displacement arrows curling out
+// of it in opposite directions (in here, out there). Vortex class; the only spiral in the bag.
 const randomTeleport = () => {
   const g = blank();
-  rect(g, 6, 6, 17, 17, 'a');                              // sheet
-  recolor(g, 'a', 'A', (x, y) => x <= 8 || y <= 7);        // lit top-left of the sheet
-  recolor(g, 'a', 'p', (x, y) => x >= 15 || y >= 16);      // sheet shadow right/bottom
-  for (const y of [8, 15]) line(g, 8, y, 14, y, 'q');      // two faint ink lines above / below the sigil
-  // sigil: a purple ring with a dot and four tiny rays
-  ellipse(g, 11.5, 11.5, 3, 3, 'O'); ellipse(g, 11.5, 11.5, 1.6, 1.6, 'a'); put(g, 11, 11, 'Z'); put(g, 12, 11, 'Z'); put(g, 11, 12, 'M'); put(g, 12, 12, 'M');
-  for (const [x, y] of [[11, 7], [12, 7], [11, 16], [12, 16]]) put(g, x, y, 'O');
-  rect(g, 4, 3, 19, 5, 'T'); rect(g, 4, 18, 19, 20, 'T');  // rolled ends
-  recolor(g, 'T', 'Q', (x, y) => y === 3 || y === 18);     // lit top of each roll
-  rect(g, 3, 3, 3, 5, 'w'); rect(g, 20, 3, 20, 5, 'w'); rect(g, 3, 18, 3, 20, 'w'); rect(g, 20, 18, 20, 20, 'w'); // rod caps
+  ellipse(g, 12, 12, 9.5, 9.5, 'l');                       // vortex disc, dark
+  // two spiral arms (r grows with angle), drawn in the mid and light portal tones
+  for (let a = 0; a < Math.PI * 2.6; a += 0.05) { const r = 1.5 + a * 1.05; for (const [off, ch] of [[0, 's'], [Math.PI, 's']]) { const x = Math.round(12 + r * Math.cos(a + off)), y = Math.round(12 + r * Math.sin(a + off)); if (g[y]?.[x] === 'l') g[y][x] = ch; } }
+  for (let a = 0; a < Math.PI * 2.6; a += 0.05) { const r = 1.5 + a * 1.05; for (const off of [0, Math.PI]) { const x = Math.round(12 + r * Math.cos(a + off) - 0.6), y = Math.round(12 + r * Math.sin(a + off) - 0.6); if (g[y]?.[x] === 's' && a < Math.PI * 1.8) g[y][x] = 't'; } } // lit inner halves of the arms
+  ellipse(g, 12, 12, 2, 2, '*'); put(g, 12, 12, 'W');      // the core
+  recolor(g, 'l', 'M', (x, y) => x + y > 30);              // outer shade lower-right
+  // gold displacement arrows: one leaving top-right, one leaving bottom-left
+  for (const [x, y] of [[17, 5], [18, 4], [19, 3], [20, 2], [20, 4], [18, 2], [19, 2], [20, 3]]) put(g, x, y, 'G');
+  for (const [x, y] of [[7, 19], [6, 20], [5, 21], [4, 22], [4, 20], [6, 22], [5, 22], [4, 21]]) put(g, x, y, 'G');
+  put(g, 20, 2, 'Y'); put(g, 4, 22, 'Y');
   outline(g);
   return rows(g);
 };
@@ -331,52 +344,61 @@ write('ui_item_swap_stone_01', swapStone());
 //   footprints        — two staggered prints · dark SLATE + glowing GREEN · dark · green glow
 // Light top-left everywhere.
 
-// Boss Locator: a dowsing pendant — steel chain from the top, brass collar, dark iron cone tapering to a RED glowing point
-// (focal: it points at the boss). Vertical, pointed class; the only inverted-teardrop silhouette in the bag.
+// Boss Locator (pass 4, owner: "make the find-a-boss idea clearer — target / needle / marker + a boss symbol"): a dark
+// iron TARGET ring with four red ticks and an ivory SKULL dead centre, red pin-points in its sockets. Ring-with-skull class.
 const bossLocator = () => {
   const g = blank();
-  for (let y = 1; y <= 5; y++) { rect(g, 11, y, 13, y, y % 2 ? 'n' : 'j'); put(g, 12, y, y % 2 ? 'j' : 'n'); } // chain links, 3 px wide (steel, 2 tones — 12 colours total)
-  for (let y = 6; y <= 19; y++) { const half = Math.max(0, Math.round(6.4 * (1 - (y - 6) / 14) + 0.2)); rect(g, 12 - half, y, 12 + half, y, 'J'); } // cone
-  recolor(g, 'J', 'u', (x, y) => x <= 10 && y <= 14);     // lit left plane
-  recolor(g, 'J', 'I', (x) => x >= 14);                   // shadow right plane
-  rect(g, 5, 6, 19, 8, 'm'); rect(g, 5, 6, 14, 6, 'G'); rect(g, 6, 6, 9, 7, 'Y'); // brass collar, lit left (no dark brass: 12 colours)
-  rect(g, 10, 16, 14, 17, 'X'); rect(g, 11, 18, 13, 19, 'C'); rect(g, 11, 20, 13, 20, 'C'); put(g, 12, 21, 'c'); put(g, 12, 19, 'c'); put(g, 11, 20, 'c'); // red glowing point
-  put(g, 9, 17, 'X'); put(g, 15, 17, 'X'); put(g, 10, 18, 'X'); put(g, 14, 18, 'X'); // glow bleeding onto the iron
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const o = ((x - 12) / 10) ** 2 + ((y - 12) / 10) ** 2, i = ((x - 12) / 7.6) ** 2 + ((y - 12) / 7.6) ** 2; if (o <= 1 && i >= 1) g[y][x] = x + y < 22 ? 'u' : 'J'; } // iron ring, lit upper-left
+  recolor(g, 'J', 'I', (x, y) => x + y > 31);              // ring shadow lower-right
+  for (const [x0, y0, x1, y1] of [[11, 0, 12, 2], [11, 21, 12, 23], [0, 11, 2, 12], [21, 11, 23, 12]]) rect(g, x0, y0, x1, y1, 'C'); // red ticks N S W E
+  for (const [x, y] of [[11, 0], [0, 11], [11, 21], [21, 11]]) put(g, x, y, 'c');
+  for (const [x, y] of [[4, 4], [5, 4], [4, 5], [18, 4], [19, 4], [19, 5], [4, 18], [4, 19], [5, 19], [18, 19], [19, 19], [19, 18]]) put(g, x, y, 'U'); // diagonal ticks, steel
+  ellipse(g, 12, 11, 5, 4.6, 'V');                         // skull cranium
+  rect(g, 10, 14, 14, 16, 'V');                            // jaw
+  recolor(g, 'V', 'v', (x, y) => x + y > 25);              // bone shade
+  rect(g, 9, 9, 10, 11, 'k'); rect(g, 14, 9, 15, 11, 'k'); // sockets
+  put(g, 9, 10, 'C'); put(g, 15, 10, 'C');                 // red pin-points
+  put(g, 12, 12, 'k'); put(g, 12, 13, 'k');                // nose
+  for (const x of [10, 12, 14]) put(g, x, 16, 'k');        // tooth gaps
   outline(g);
   return rows(g);
 };
 
-// Dungeon Compass: a brass pocket compass — round case lit upper-left with a crown at the top, WHITE dial with four
-// ticks, a diagonal needle red to the north-east and steel to the south-west (focal), brass pin. Solid circle class.
+// Dungeon Compass (pass 4, owner: "practical / functional, apart from the ornate Ancient Compass"): a plain STEEL field
+// compass — round steel case, flat crown, white dial, four bold ticks, a thick red / steel needle, steel pin. No brass.
 const dungeonCompass = () => {
   const g = blank();
-  rect(g, 11, 1, 13, 3, 'm'); put(g, 11, 1, 'G'); put(g, 12, 1, 'G'); // crown
-  ellipse(g, 12, 12.5, 9.5, 9.5, 'm');                     // case
-  recolor(g, 'm', 'G', (x, y) => x + y < 22);              // lit upper-left half
-  recolor(g, 'G', 'Y', (x, y) => x + y < 15);              // rim light
-  recolor(g, 'm', 'd', (x, y) => x + y > 30);              // deep lower-right
-  ellipse(g, 12, 12.5, 7, 7, 'W');                         // dial
-  recolor(g, 'W', 'N', (x, y) => x + y > 26);              // dial shadow lower-right
-  for (const [x, y] of [[12, 6], [12, 19], [5, 12], [6, 12], [18, 12], [19, 12], [12, 7], [12, 18]]) put(g, x, y, 'j'); // N S W E ticks
-  line(g, 12, 12, 17, 7, 'C'); line(g, 13, 12, 17, 8, 'X'); line(g, 12, 13, 8, 17, 'j'); line(g, 11, 13, 8, 16, 'i'); // needle: red NE, steel SW
-  put(g, 17, 7, 'c'); put(g, 12, 12, 'Y'); put(g, 12, 13, 'G'); // red tip light, brass pin
+  rect(g, 10, 1, 14, 3, 'n'); rect(g, 10, 1, 13, 1, 'N');  // flat crown
+  ellipse(g, 12, 12.5, 9.5, 9.5, 'j');                     // case: darker steel so the white dial stays under the 60 % highlight cap at 16 px
+  recolor(g, 'j', 'n', (x, y) => x + y < 24);              // lit upper-left
+  recolor(g, 'n', 'N', (x, y) => x + y < 17);              // rim light
+  recolor(g, 'j', 'i', (x, y) => x + y > 31);              // shade lower-right
+  ellipse(g, 12, 12.5, 6.2, 6.2, 'W');                     // dial
+  recolor(g, 'W', 'N', (x, y) => x + y > 28);              // dial shadow lower-right
+  rect(g, 12, 7, 12, 8, 'i'); rect(g, 12, 17, 12, 18, 'i'); rect(g, 6, 12, 7, 12, 'i'); rect(g, 17, 12, 18, 12, 'i'); // bold N S W E ticks
+  rect(g, 11, 7, 13, 7, 'i');                              // N is marked wider
+  for (let t = 0; t <= 5; t++) { put(g, 13 + t, 11 - t, 'C'); put(g, 13 + t, 12 - t, 'C'); put(g, 12 + t, 11 - t, 'C'); } // red half, NE, thick
+  for (let t = 0; t <= 5; t++) { put(g, 11 - t, 13 + t, 'j'); put(g, 11 - t, 14 + t, 'j'); put(g, 12 - t, 13 + t, 'j'); } // steel half, SW
+  put(g, 18, 6, 'c'); put(g, 18, 7, 'c'); rect(g, 12, 12, 12, 13, 'i'); put(g, 12, 12, 'N'); // tip light, pin
   outline(g);
   return rows(g);
 };
 
-// Ancient Compass: a worn brass astrolabe — a thick outer ring with a hanging loop, a tilted inner plate seen edge-on, a
-// diagonal steel alidade, a WHITE star at the pivot (focal). Open-ring class: you see through it, unlike the compass.
+// Ancient Compass (pass 4, owner: "ornate / mystical"): the worn brass astrolabe made precious — four small RED gems set
+// in the outer ring, gold filigree dots between them, the tilted plate, the steel alidade, and a PURPLE glowing star at
+// the pivot. Open-ring class.
 const ancientCompass = () => {
   const g = blank();
   rect(g, 11, 1, 13, 2, 'G'); put(g, 12, 1, 'Y'); put(g, 12, 2, 'm'); // hanging loop
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const o = ((x - 12) / 10) ** 2 + ((y - 12.5) / 9.6) ** 2, i = ((x - 12) / 6.4) ** 2 + ((y - 12.5) / 6) ** 2; if (o <= 1 && i >= 1) g[y][x] = x + y < 22 ? 'G' : 'm'; } // outer ring, 3–4 px, lit upper-left
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const o = ((x - 12) / 10) ** 2 + ((y - 12.5) / 9.6) ** 2, i = ((x - 12) / 6.4) ** 2 + ((y - 12.5) / 6) ** 2; if (o <= 1 && i >= 1) g[y][x] = x + y < 22 ? 'G' : 'm'; } // outer ring, lit upper-left
   recolor(g, 'G', 'Y', (x, y) => x + y < 14);              // rim light
   recolor(g, 'm', 'd', (x, y) => x + y > 32);              // ring shadow lower-right
-  for (const [x, y] of [[20, 17], [21, 16], [20, 18]]) put(g, x, y, '.'); // a chip out of the worn ring
+  for (const [x, y] of [[12, 4], [12, 21], [3, 12], [21, 12]]) { put(g, x, y, 'C'); put(g, x, y + 1, 'C'); } // four red gems set in the ring (one red: 12 colours)
+  for (const [x, y] of [[6, 6], [18, 6], [6, 19], [18, 19]]) put(g, x, y, 'Y'); // filigree dots at the diagonals
   for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const o = ((x - 12) / 6.6) ** 2 + ((y - 12.5) / 3.4) ** 2; if (o <= 1 && g[y][x] === '.') g[y][x] = y < 12.5 ? 'd' : 'm'; } // tilted inner plate
   rect(g, 8, 12, 16, 13, 'i'); rect(g, 9, 12, 15, 12, 'j'); // the plate's engraved slot, dark steel
   line(g, 6, 18, 18, 6, 'n'); line(g, 7, 18, 18, 7, 'j');  // steel alidade across the opening
-  rect(g, 11, 12, 13, 13, 'W'); put(g, 12, 11, 'W'); put(g, 12, 14, 'W'); put(g, 10, 12, 'N'); put(g, 14, 13, 'N'); // star
+  rect(g, 11, 12, 13, 13, 'Z'); put(g, 12, 11, 'Z'); put(g, 12, 14, 'Z'); put(g, 10, 12, 'O'); put(g, 14, 13, 'O'); put(g, 12, 12, 'W'); // purple star, white heart
   outline(g);
   return rows(g);
 };
@@ -397,21 +419,23 @@ const clairvoyance = () => {
   return rows(g);
 };
 
-// Cartographer's Ink: a squat glass bottle of dark INK with a cork, a WHITE quill standing in it rising up-right (focal,
-// the brightest shape), its nib in the ink. Glass + ink + feather lanes; the only white body in the bag.
+// Cartographer's Ink (pass 4, owner: "larger feather, clearer bottle neck, stronger separation"): a tall glass bottle of
+// dark INK on the left — wide shoulder, narrow neck, cork — and a broad WHITE plume on the right leaning away from it,
+// its brass nib dipped in the bottle's mouth. Two shapes, two materials, one gesture.
 const cartographersInk = () => {
   const g = blank();
-  rect(g, 3, 12, 13, 21, 'z'); for (const [x, y] of [[3, 12], [13, 12], [3, 21], [13, 21]]) put(g, x, y, '.'); // bottle body (rounded)
-  recolor(g, 'z', 'b', (x, y) => x <= 6 && y <= 18);       // ink sheen left
-  rect(g, 4, 13, 4, 17, 'h'); put(g, 5, 13, 'h');          // glass highlight
-  rect(g, 6, 9, 10, 11, 'n'); rect(g, 6, 9, 6, 11, 'N');   // glass neck
-  rect(g, 5, 6, 11, 8, 'T'); rect(g, 5, 6, 8, 6, 'Q');     // cork
-  rect(g, 11, 15, 12, 20, 'j');                            // ink level shade (right wall)
-  // quill: a 3–4 px white feather from the neck up to the top-right corner, dark vane line, barbs widening upward
-  for (let t = 0; t <= 10; t++) { const x = 11 + t, y = 12 - t; rect(g, x, y - 1, x + 1, y, 'W'); put(g, x + 2, y - 1, 'N'); put(g, x, y + 1, 'N'); if (t >= 3) { put(g, x - 1, y - 1, 'W'); put(g, x + 1, y - 2, 'W'); } }
-  for (let t = 1; t <= 9; t++) put(g, 12 + t, 12 - t, 'j'); // vane line
-  put(g, 22, 1, 'W'); put(g, 21, 1, 'N');
-  line(g, 9, 14, 11, 12, 'G'); put(g, 9, 14, 'Y');         // brass nib into the ink
+  rect(g, 2, 13, 11, 22, 'z'); for (const [x, y] of [[2, 13], [11, 13], [2, 22], [11, 22]]) put(g, x, y, '.'); // bottle body (rounded)
+  recolor(g, 'z', 'b', (x, y) => x <= 5 && y <= 19);       // ink sheen left
+  rect(g, 3, 14, 3, 18, 'h'); put(g, 4, 14, 'h');          // glass highlight
+  rect(g, 4, 11, 9, 12, 'n'); rect(g, 4, 11, 4, 12, 'N');  // shoulder
+  rect(g, 5, 8, 8, 10, 'n'); rect(g, 5, 8, 5, 10, 'N'); put(g, 8, 9, 'j'); // the neck, narrow
+  rect(g, 4, 5, 9, 7, 'T'); rect(g, 4, 5, 7, 5, 'Q'); put(g, 9, 7, 'w'); // cork
+  // the plume: a broad leaf-shaped feather leaning up-right from the bottle's mouth, 5–6 px wide at the middle
+  const spine = (t) => [10 + t * 1.1, 11 - t]; // t 0..10 from the nib up to the tip
+  for (let t = 0; t <= 10; t++) { const [fx, fy] = spine(t); const x = Math.round(fx), y = Math.round(fy); const half = t < 2 ? 0 : t < 8 ? 2.6 : 1.4; for (let dx = -Math.round(half); dx <= Math.round(half); dx++) put(g, x + dx, y, dx < 0 ? 'W' : 'N'); put(g, x + Math.round(half), y, 'n'); }
+  for (let t = 2; t <= 10; t++) { const [fx, fy] = spine(t); put(g, Math.round(fx), Math.round(fy), 'j'); } // the dark shaft
+  put(g, 22, 0, 'W'); put(g, 21, 1, 'W'); put(g, 22, 1, 'N'); // tip
+  rect(g, 8, 10, 9, 11, 'G'); put(g, 9, 11, 'Y'); put(g, 7, 9, 'G'); // brass nib into the neck
   outline(g);
   return rows(g);
 };
@@ -472,37 +496,45 @@ write('ui_item_footprints_01', footprints());
 //   scavenger bag   — open squat sack · BURLAP (dark parchment) + rope · mid · ivory bone poking out
 // Light top-left everywhere.
 
-// Thief's Hand: a dark leather glove reaching UP — a palm block, four 3-px fingers separated by real gaps (the outline
-// draws each one), a thumb on the right — a GOLD coin held at the fingertips (focal). Hand class — the only fingers.
+// Thief's Hand (pass 4, owner: "the hand reads, but not the theft — clearly grabbing loot"): a dark leather glove closing
+// round a BIG gold coin — the coin fills the palm, four fingers curl down over its top, the thumb hooks up from below.
 const thiefsHand = () => {
   const g = blank();
-  rect(g, 4, 13, 18, 18, 'J');                             // palm
-  rect(g, 6, 19, 16, 21, 'I'); rect(g, 6, 19, 16, 19, 'u'); // cuff
-  recolor(g, 'J', 'u', (x, y) => x <= 7 && y <= 15);       // lit upper-left of the palm
-  recolor(g, 'J', 'I', (x) => x >= 16);                 // shadow right
-  for (const [x0, top] of [[4, 8], [8, 6], [12, 7], [16, 9]]) { rect(g, x0, top, x0 + 2, 13, 'J'); rect(g, x0, top, x0, 13, 'u'); put(g, x0 + 2, top + 1, 'I'); } // fingers
-  for (const x of [7, 11, 15]) rect(g, x, 5, x, 12, '.');  // gaps between the fingers
-  rect(g, 19, 11, 21, 16, 'J'); rect(g, 19, 11, 19, 16, 'u'); put(g, 21, 11, 'I'); put(g, 21, 17, 'I'); put(g, 20, 17, 'J'); // thumb, right side
-  ellipse(g, 15.5, 4, 3.4, 3.2, 'G'); recolor(g, 'G', 'Y', (x, y) => x + y < 17); recolor(g, 'G', 'm', (x, y) => x + y > 21); // the coin at the fingertips
-  put(g, 15, 3, 'd'); put(g, 16, 3, 'd'); put(g, 15, 4, 'd'); // a mark on the coin
-  rect(g, 12, 7, 14, 7, 'J'); rect(g, 16, 9, 18, 9, 'J'); put(g, 19, 11, 'J'); // fingertips in front of the coin's lower edge
+  rect(g, 5, 8, 17, 18, 'J');                              // palm behind the coin
+  rect(g, 7, 19, 15, 21, 'I'); rect(g, 7, 19, 15, 19, 'u'); // cuff
+  ellipse(g, 11.5, 12.5, 5.6, 5.6, 'G');                   // the coin, big
+  recolor(g, 'G', 'Y', (x, y) => x + y < 21);              // coin lit upper-left
+  recolor(g, 'G', 'm', (x, y) => x + y > 27);              // coin shade
+  ellipse(g, 11.5, 12.5, 3.2, 3.2, 'm'); recolor(g, 'm', 'd', (x, y) => y >= 13 && x >= 11 && ((x - 11.5) / 3.2) ** 2 + ((y - 12.5) / 3.2) ** 2 <= 1); // the coin's embossed disc
+  put(g, 11, 11, 'G'); put(g, 12, 11, 'G'); put(g, 11, 12, 'G'); // emboss light
+  // fingers curling over the coin from the top: four 3-px fingers with gaps, tips at the coin's middle
+  for (const [x0, top, tip] of [[4, 6, 12], [8, 4, 13], [12, 4, 13], [16, 6, 12]]) { rect(g, x0, top, x0 + 2, tip, 'J'); rect(g, x0, top, x0, tip, 'u'); rect(g, x0 + 2, top + 1, x0 + 2, tip, 'I'); put(g, x0 + 1, tip, 'I'); }
+  for (const x of [7, 11, 15]) rect(g, x, 3, x, 8, '.');   // gaps between the fingers
+  rect(g, 17, 15, 20, 17, 'J'); rect(g, 15, 17, 20, 18, 'J'); rect(g, 17, 15, 20, 15, 'u'); put(g, 20, 18, 'I'); // thumb hooking under from the right
   outline(g);
   return rows(g);
 };
 
-// Curse of Burden: a heavy dark iron weight — flat-topped trapezoid with a carrying ring, a bright edge top-left — stamped
-// with a PURPLE glowing curse glyph (focal). Squat class; dark iron body like the bomb but a different shape and accent.
+// Curse of Burden (pass 4, owner: "visibly a cursed weight — chained burden"): a BALL AND CHAIN — dark iron ball low-right
+// with PURPLE glowing cracks and a curse glyph, a chain of steel links rising to an open manacle upper-left. Burden class.
 const curseOfBurden = () => {
   const g = blank();
-  for (let y = 7; y <= 21; y++) { const half = Math.round(5 + (y - 7) * 0.45); rect(g, 12 - half, y, 12 + half, y, 'J'); } // trapezoid body
-  recolor(g, 'J', 'u', (x, y) => x <= 9 && y <= 15);       // lit upper-left plane (large: the small sizes must stay above mean lum 60)
-  recolor(g, 'J', 'I', (x, y) => x >= 16 || y >= 20);      // shadow right / bottom
-  rect(g, 7, 7, 17, 7, 'U'); put(g, 7, 8, 'U'); put(g, 8, 8, 'U'); // bright top edge
-  ellipse(g, 12, 4, 3.4, 2.8, 'n'); ellipse(g, 12, 4, 1.6, 1.2, '.'); recolor(g, 'n', 'j', (x, y) => y >= 4 && x >= 12 && g[y][x] === 'n'); // carrying ring
-  // glyph: a purple circle with a vertical bar and two short arms — "burden"
-  for (const [x, y] of [[10, 11], [11, 10], [12, 10], [13, 10], [14, 11], [9, 12], [15, 12], [9, 13], [15, 13], [9, 14], [15, 14], [10, 15], [11, 16], [12, 16], [13, 16], [14, 15]]) put(g, x, y, 'O');
-  rect(g, 12, 12, 12, 15, 'Z'); put(g, 11, 13, 'Z'); put(g, 13, 13, 'Z'); put(g, 12, 11, 'Z'); // bright core bar
-  put(g, 10, 12, 'M'); put(g, 14, 14, 'M');                 // glyph shade
+  ellipse(g, 14.5, 15.5, 7, 7, 'J');                       // the ball
+  recolor(g, 'J', 'u', (x, y) => ((x - 12) / 3.2) ** 2 + ((y - 12.5) / 3) ** 2 <= 1); // lit plane upper-left
+  recolor(g, 'J', 'I', (x, y) => x + y > 33);              // shadow lower-right
+  put(g, 11, 11, 'U');                                     // specular
+  // glowing cracks: a jagged purple line across the ball and a short branch
+  for (const [x, y] of [[9, 17], [10, 17], [11, 16], [12, 16], [13, 15], [14, 15], [15, 16], [16, 16], [17, 17], [18, 18], [19, 18], [14, 14], [14, 13], [15, 12]]) put(g, x, y, 'O');
+  for (const [x, y] of [[12, 16], [14, 15], [17, 17]]) put(g, x, y, 'Z'); // crack cores
+  for (const [x, y] of [[13, 19], [14, 19], [15, 19], [13, 20], [15, 20], [14, 21]]) put(g, x, y, 'M'); // curse glyph below the crack, dark purple
+  put(g, 14, 20, 'Z');
+  // chain: links from the ball's top-left up to the manacle
+  for (const [x, y] of [[9, 10], [8, 9], [7, 8], [6, 7]]) { put(g, x, y, 'n'); put(g, x - 1, y, 'j'); put(g, x, y - 1, 'N'); }
+  put(g, 10, 11, 'n');
+  ellipse(g, 4, 4, 3.6, 3.2, 'n'); ellipse(g, 4, 4, 1.8, 1.5, '.'); // the manacle: an open iron cuff
+  recolor(g, 'n', 'N', (x, y) => x + y < 6);               // cuff lit
+  recolor(g, 'n', 'j', (x, y) => x + y > 10 && y < 8);     // cuff shade
+  put(g, 6, 2, '.'); put(g, 7, 3, '.');                    // the cuff's open gap
   outline(g);
   return rows(g);
 };
@@ -544,44 +576,46 @@ const luckyCoin = () => {
   return rows(g);
 };
 
-// Greedy Hands: two cupped PALE hands side by side forming a bowl, three gems — red, blue, green — heaped in them (focal).
-// Bowl class; pale skin in parchment tones against dark cuffs, bright body, three small accents.
+// Greedy Hands (pass 4, owner: "two grasping hands, not claws — treasure between them"): a big RED gem on gold coins in the
+// middle; two PALE hands reach in from the left and the right, three 2-px fingers each separated by transparent gaps (the
+// outline draws every finger), fingertips closing on the gem; dark cuffs at the edges.
 const greedyHands = () => {
   const g = blank();
-  // palms: two overlapping ovals, the bowl
-  ellipse(g, 8.5, 15, 5.5, 4.2, 'p'); ellipse(g, 15.5, 15, 5.5, 4.2, 'p');
-  recolor(g, 'p', 'a', (x, y) => y <= 14 && x <= 12);      // lit left hand
-  recolor(g, 'p', 'q', (x, y) => y >= 17 || x >= 18);      // shadow lower / right
-  // fingers rising from the outer edges, two per hand
-  for (const [x0, y0] of [[3, 9], [5, 8]]) { rect(g, x0, y0, x0 + 1, 13, 'a'); put(g, x0, y0, 'A'); }
-  for (const [x0, y0] of [[18, 8], [20, 9]]) { rect(g, x0, y0, x0 + 1, 13, 'p'); put(g, x0, y0, 'a'); }
-  line(g, 12, 13, 12, 18, 'q');                            // the seam between the hands
-  rect(g, 6, 19, 11, 21, 'J'); rect(g, 13, 19, 18, 21, 'J'); rect(g, 6, 19, 11, 19, 'u'); // cuffs
-  // gems heaped: red left, blue centre top, green right
-  ellipse(g, 9, 10.5, 2, 2, 'C'); put(g, 10, 11, 'X'); put(g, 10, 12, 'X');   // one shade tone per gem: 9 colours total
-  ellipse(g, 12.5, 8.5, 2.2, 2.2, 'H'); put(g, 12, 7, 'y'); put(g, 11, 7, 'y');
-  ellipse(g, 16, 10.5, 2, 2, 'f'); put(g, 15, 10, 'F'); put(g, 15, 9, 'F');
+  ellipse(g, 12, 17, 5, 2.2, 'G'); ellipse(g, 12, 19, 5.5, 2, 'm'); recolor(g, 'G', 'Y', (x, y) => x <= 11 && y <= 16); // coins
+  for (let y = 6; y <= 15; y++) { const half = y <= 9 ? (y - 5) * 1.1 : 4.4 - (y - 10) * 0.7; rect(g, Math.round(12 - half), y, Math.round(12 + half), y, 'C'); } // gem
+  recolor(g, 'C', 'X', (x, y) => x + y > 25);              // gem shade (no pale red: 12 colours)
+  put(g, 11, 7, 'W'); put(g, 10, 8, 'W');                  // glint
+  rect(g, 0, 10, 4, 18, 'p'); rect(g, 19, 10, 23, 18, 'p'); // palms at the edges
+  recolor(g, 'p', 'a', (x, y) => y <= 12);                 // lit tops
+  rect(g, 0, 19, 3, 22, 'J'); rect(g, 20, 19, 23, 22, 'J'); rect(g, 0, 19, 3, 19, 'u'); rect(g, 20, 19, 23, 19, 'u'); // cuffs
+  for (const [y0, len] of [[9, 5], [12, 6], [15, 5]]) { rect(g, 5, y0, 4 + len, y0 + 1, 'a'); rect(g, 5, y0 + 1, 4 + len, y0 + 1, 'p'); put(g, 4 + len, y0, 'q'); put(g, 4 + len, y0 + 1, 'q'); } // left fingers
+  for (const [y0, len] of [[9, 5], [12, 6], [15, 5]]) { rect(g, 19 - len, y0, 18, y0 + 1, 'a'); rect(g, 19 - len, y0 + 1, 18, y0 + 1, 'q'); put(g, 19 - len, y0, 'q'); } // right fingers
+  for (const y of [11, 14]) { for (let x = 5; x <= 10; x++) if (g[y][x] !== 'C' && g[y][x] !== 'X' && g[y][x] !== 'c') put(g, x, y, '.'); for (let x = 14; x <= 18; x++) if (g[y][x] !== 'C' && g[y][x] !== 'X' && g[y][x] !== 'c') put(g, x, y, '.'); } // gaps between the fingers
   outline(g);
   return rows(g);
 };
 
-// Scavenger Bag: an open BURLAP sack — squat, wide at the bottom, the mouth gathered open with a rope tie, dark inside —
-// a big IVORY bone poking out of the top (focal: scavenged loot). Open-sack class: wider than tall, unlike the sealed pouch.
+// Scavenger Bag (pass 4, owner: "distinctive strap, visible scavenged objects sticking out"): the open burlap sack with
+// a leather STRAP and brass buckle across it, a stitched patch, and three things poking out of the mouth — an ivory bone,
+// a brass goblet and a red rag. Open-sack class.
 const scavengerBag = () => {
   const g = blank();
   ellipse(g, 12, 16, 9, 6.5, 'q');                         // body
   rect(g, 6, 9, 18, 13, 'q');                              // upper body to the mouth
   recolor(g, 'q', 'p', (x, y) => ((x - 8.5) / 5) ** 2 + ((y - 14) / 5) ** 2 <= 1); // lit upper-left
   recolor(g, 'q', 'T', (x, y) => x + y > 31);              // shadow lower-right (burlap shade)
-  line(g, 10, 14, 9, 21, 'T'); line(g, 15, 13, 16, 20, 'T'); // sack folds
+  line(g, 15, 13, 16, 20, 'T');                            // a fold
   ellipse(g, 12, 8, 6.5, 2.6, 'w'); ellipse(g, 12, 8.5, 5, 1.6, 'k'); // the open mouth: dark inside
   for (const x of [6, 9, 12, 15, 18]) put(g, x, 6, 'q');   // gathered rim pleats
-  rect(g, 5, 10, 19, 10, 'L'); rect(g, 5, 11, 19, 11, 'Q'); put(g, 4, 11, 'L'); put(g, 3, 12, 'L'); put(g, 3, 13, 'Q'); put(g, 4, 14, 'L'); // rope tie + hanging end
-  // bone poking out: a 3-px shaft leaning up-right with a double knob at the top
-  line(g, 10, 8, 16, 2, 'V'); line(g, 11, 8, 17, 2, 'V'); line(g, 12, 8, 18, 2, 'v');
-  rect(g, 16, 0, 19, 1, 'V'); put(g, 19, 2, 'V'); put(g, 20, 1, 'v'); put(g, 18, 3, 'v'); put(g, 15, 0, 'V'); put(g, 16, 2, 'v'); // knobs
-  // a stitched patch
-  rect(g, 13, 15, 16, 18, 'p'); put(g, 13, 15, 'T'); put(g, 16, 18, 'T'); put(g, 16, 15, 'T'); put(g, 13, 18, 'T');
+  rect(g, 5, 10, 19, 10, 'L'); rect(g, 5, 11, 19, 11, 'Q'); // rope tie
+  // leather strap: a diagonal band across the body with a brass buckle
+  for (let t = 0; t <= 12; t++) { const x = 4 + t, y = 20 - Math.round(t * 0.75); put(g, x, y, 'T'); put(g, x, y - 1, 'L'); put(g, x, y - 2, 'T'); }
+  rect(g, 9, 15, 10, 17, 'G'); put(g, 9, 15, 'Y'); put(g, 10, 16, 'm'); // buckle
+  rect(g, 14, 15, 17, 18, 'p'); for (const [x, y] of [[14, 15], [17, 18], [17, 15], [14, 18]]) put(g, x, y, 'T'); // stitched patch
+  // things poking out: a bone up-right, a brass goblet up-left, a red rag over the rim
+  line(g, 11, 8, 16, 3, 'V'); line(g, 12, 8, 17, 3, 'V'); line(g, 13, 8, 18, 3, 'V'); rect(g, 16, 1, 19, 2, 'V'); put(g, 19, 3, 'V'); put(g, 15, 1, 'V'); // bone (one ivory: colour budget)
+  rect(g, 7, 3, 9, 4, 'Y'); rect(g, 7, 5, 9, 6, 'G'); put(g, 8, 7, 'm'); put(g, 9, 6, 'm'); // goblet
+  for (const [x, y] of [[4, 8], [4, 9], [3, 10], [3, 11], [4, 12], [5, 9], [5, 10]]) put(g, x, y, 'C'); // red rag hanging over the left rim
   outline(g);
   return rows(g);
 };
@@ -602,21 +636,23 @@ write('ui_item_scavenger_bag_01', scavengerBag());
 //   bait chest        — small chest, lid ajar · dark wood + iron bands · dark · ivory teeth + red eye
 // Light top-left everywhere.
 
-// Blood Contract: a vertical parchment sheet, torn along the bottom, three ink lines of text, a RED blood signature
-// smeared across the lower third with a drip running off the torn edge (focal). Vertical-sheet class: portrait, no rods.
+// Blood Contract (pass 4, owner: "push the blood — stronger seal, bloody signature, smear, drops"): the vertical parchment
+// with ink text, a big RED wax SEAL low-left, a bloody three-finger SMEAR dragged across the lower half, drips running off
+// the torn bottom edge and a splatter. Vertical-sheet class.
 const bloodContract = () => {
   const g = blank();
-  rect(g, 6, 2, 17, 21, 'a');                              // sheet
-  recolor(g, 'a', 'A', (x, y) => x <= 8 || y <= 4);        // lit top-left
-  recolor(g, 'a', 'p', (x, y) => x >= 16 || y >= 19);      // shadow right / bottom
-  for (const [x, y] of [[6, 21], [8, 21], [9, 21], [12, 21], [14, 21], [15, 21], [17, 21], [17, 20], [6, 20]]) put(g, x, y, '.'); // torn bottom
-  put(g, 17, 2, '.'); put(g, 16, 2, 'q');                  // a dog-eared corner
-  for (const y of [6, 9, 12]) line(g, 8, y, 15, y, 'z');   // ink lines of text
-  put(g, 8, 7, 'z'); put(g, 13, 10, 'z');                  // uneven line ends
-  // the blood signature: a bold diagonal stroke with a loop, then a drip down the sheet
-  line(g, 8, 17, 12, 14, 'C'); line(g, 8, 18, 12, 15, 'X'); line(g, 12, 14, 15, 16, 'C'); put(g, 14, 15, 'C'); put(g, 13, 17, 'X');
-  rect(g, 14, 17, 14, 20, 'X'); put(g, 14, 21, 'C'); put(g, 14, 22, 'x'); // drip off the torn edge
-  put(g, 9, 16, 'X');                                      // a splatter dot
+  rect(g, 5, 1, 18, 20, 'a');                              // sheet
+  recolor(g, 'a', 'A', (x, y) => x <= 7 || y <= 3);        // lit top-left
+  recolor(g, 'a', 'p', (x, y) => x >= 17 || y >= 18);      // shadow right / bottom
+  for (const [x, y] of [[5, 20], [7, 20], [8, 20], [11, 20], [13, 20], [14, 20], [16, 20], [18, 20], [18, 19], [5, 19]]) put(g, x, y, '.'); // torn bottom
+  put(g, 18, 1, '.'); put(g, 17, 1, 'q');                  // dog-eared corner
+  for (const y of [5, 8]) line(g, 7, y, 16, y, 'z'); line(g, 7, 11, 12, 11, 'z'); // ink text
+  // the smear: three red finger streaks dragged down-right across the lower half
+  for (const [x0, y0] of [[8, 12], [11, 12], [14, 12]]) { line(g, x0, y0, x0 + 2, y0 + 5, 'X'); line(g, x0 + 1, y0, x0 + 3, y0 + 5, 'C'); }
+  recolor(g, 'C', 'X', (x, y) => y >= 16 && x >= 13);
+  ellipse(g, 8, 16.5, 2.9, 2.9, 'C'); recolor(g, 'C', 'x', (x, y) => x + y > 25 && ((x - 8) / 2.9) ** 2 + ((y - 16.5) / 2.9) ** 2 <= 1); put(g, 7, 15, 'c'); put(g, 8, 16, 'x'); put(g, 7, 16, 'x'); put(g, 8, 17, 'x'); // wax seal with a pressed mark
+  for (const [x, y] of [[15, 19], [15, 20], [15, 21], [15, 22], [11, 19], [11, 20], [11, 21]]) put(g, x, y, 'X'); put(g, 15, 22, 'C'); put(g, 11, 21, 'C'); // drips off the torn edge
+  put(g, 16, 3, 'X'); put(g, 14, 2, 'X');                  // splatter
   outline(g);
   return rows(g);
 };
@@ -640,21 +676,21 @@ const mimicDetector = () => {
   return rows(g);
 };
 
-// Mimic Lure: a fishing lure hanging from a line — gold bead at the top, a body of RED and WHITE feathers, a steel hook
-// curving out below (focal silhouette). Hook-and-feathers class; the only lure-like shape in the bag.
+// Mimic Lure (pass 4, owner: "make the bait explicit — a dangling shiny object"): a steel HOOK on a line from the top with
+// a big faceted GOLD gem dangling from it, white sparkles round the gem (shiny = bait), one red glint — "come and bite".
 const mimicLure = () => {
   const g = blank();
-  for (let y = 0; y <= 4; y++) put(g, 12, y, 'N');          // the line
-  ellipse(g, 12, 6, 2.2, 2, 'G'); put(g, 11, 5, 'Y'); put(g, 13, 7, 'm'); // gold bead
-  // feather body: red on the left, white on the right, widening then tapering, with barb lines
-  for (let y = 8; y <= 15; y++) { const half = y <= 11 ? 3 : 4 - (y - 11) * 0.5; rect(g, Math.round(12 - half), y, 12, y, 'C'); rect(g, 13, y, Math.round(12 + half), y, 'W'); }
-  recolor(g, 'C', 'X', (x, y) => y >= 13);                 // red shade lower
-  recolor(g, 'W', 'N', (x, y) => x >= 15 && y >= 10);      // white shade right
-  for (const y of [9, 11, 13]) { put(g, 10, y, 'X'); put(g, 14, y, 'N'); } // barb lines
-  rect(g, 11, 16, 13, 17, 'n');                            // body tail into the hook
-  // steel hook: down the middle then curving right and back up to a barb
-  rect(g, 12, 18, 13, 20, 'n'); rect(g, 14, 20, 16, 21, 'n'); rect(g, 17, 18, 18, 20, 'n'); put(g, 18, 17, 'N'); put(g, 17, 16, 'N'); // bend + point
-  put(g, 12, 18, 'N'); put(g, 14, 20, 'j'); put(g, 15, 21, 'j'); // hook light / shade
+  for (let y = 0; y <= 3; y++) put(g, 10, y, 'N');          // the line
+  rect(g, 10, 4, 11, 7, 'n'); rect(g, 12, 7, 13, 8, 'n'); rect(g, 14, 5, 15, 7, 'n'); put(g, 15, 4, 'N'); put(g, 14, 3, 'N'); // the hook: down, curve right, back up to a barb
+  put(g, 10, 4, 'N'); put(g, 12, 8, 'j'); put(g, 13, 8, 'j');
+  // the gem hangs from the bend of the hook by a tiny gold ring
+  put(g, 11, 8, 'G'); put(g, 12, 9, 'G'); put(g, 11, 9, 'Y');
+  const gem = (x, y) => Math.abs(x - 12) + Math.abs(y - 15) * 0.9 <= 6 && y >= 10 && y <= 21;
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (gem(x, y)) g[y][x] = (x <= 11 && y <= 14) ? 'Y' : (x + y >= 30) ? 'd' : (x >= 13 && y >= 15) ? 'm' : 'G'; // faceted gold gem
+  rect(g, 6, 14, 18, 14, 'Y'); recolor(g, 'Y', 'G', (x, y) => y === 14 && x >= 13); // the girdle line
+  put(g, 9, 12, 'W'); put(g, 10, 11, 'W');                 // specular
+  for (const [x, y] of [[3, 11], [4, 11], [3, 10], [3, 12], [20, 18], [21, 18], [20, 17], [20, 19], [19, 9], [5, 20]]) put(g, x, y, 'W'); // sparkles
+  put(g, 14, 17, 'C');                                     // one red glint in a facet
   outline(g);
   return rows(g);
 };
