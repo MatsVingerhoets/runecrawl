@@ -15,6 +15,12 @@ const ICONS: Record<string, string> = {
   'sealed-pouch': 'ui_item_sealed_pouch_01',
   'skeleton-key': 'ui_item_skeleton_key_01',
   'tracking-rune': 'ui_item_tracking_rune_01',
+  shield: 'ui_item_shield_01',
+  'mirror-charm': 'ui_item_mirror_charm_01',
+  'portal-anchor': 'ui_item_portal_anchor_01',
+  'recall-stone': 'ui_item_recall_stone_01',
+  'random-teleport': 'ui_item_random_teleport_01',
+  'swap-stone': 'ui_item_swap_stone_01',
 };
 export const UNKNOWN_ICON = 'ui_item_unknown_01';
 

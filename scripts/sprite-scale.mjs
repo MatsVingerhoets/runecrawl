@@ -10,6 +10,8 @@ const N = Number(sizeArg);
 const src = PNG.sync.read(fs.readFileSync(input));
 const out = new PNG({ width: N, height: N });
 const fx = src.width / N, fy = src.height / N;
+const OUTLINE = '44,31,16'; // #2c1f10 — the kit outline; inside a shape it must not win a cell (it would thicken into blobs)
+const ranked = [];
 for (let ty = 0; ty < N; ty++) for (let tx = 0; tx < N; tx++) {
   const x0 = tx * fx, x1 = (tx + 1) * fx, y0 = ty * fy, y1 = (ty + 1) * fy;
   const weights = new Map();
@@ -19,7 +21,16 @@ for (let ty = 0; ty < N; ty++) for (let tx = 0; tx < N; tx++) {
     const k = src.data[o + 3] < 128 ? 'T' : `${src.data[o]},${src.data[o + 1]},${src.data[o + 2]}`;
     weights.set(k, (weights.get(k) ?? 0) + w);
   }
-  const [best] = [...weights.entries()].sort((a, b) => b[1] - a[1])[0];
+  ranked.push([...weights.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k));
+}
+const at = (tx, ty) => (tx < 0 || ty < 0 || tx >= N || ty >= N ? ['T'] : ranked[ty * N + tx]);
+for (let ty = 0; ty < N; ty++) for (let tx = 0; tx < N; tx++) {
+  const r0 = ranked[ty * N + tx];
+  let best = r0[0];
+  if (best === OUTLINE && r0.length > 1) { // interior cell (no transparent neighbour): keep the shape's own colour, not the outline
+    const edge = [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dx, dy]) => at(tx + dx, ty + dy)[0] === 'T');
+    if (!edge) best = r0.find((k) => k !== OUTLINE && k !== 'T') ?? best;
+  }
   const o = (ty * N + tx) * 4;
   if (best === 'T') { out.data[o + 3] = 0; continue; }
   const [r, g, b] = best.split(',').map(Number);

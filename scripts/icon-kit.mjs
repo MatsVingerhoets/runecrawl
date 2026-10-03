@@ -189,3 +189,116 @@ write('ui_item_sealed_pouch_01', sealedPouch());
 write('ui_item_skeleton_key_01', skeletonKey());
 write('ui_item_tracking_rune_01', trackingRune());
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Batch 2 — protections + travel. Row plan against batch 1 (no class / accent repeats with a neighbour):
+//   shield          — pointed heater, slight tilt · wood face + iron rim · mid · gold boss
+//   mirror charm    — round glass with a handle (dangling) · gold frame, pale glass · bright · glass streak
+//   portal anchor   — hooked anchor + rope · dark iron · dark · blue glowing ring
+//   recall stone    — flat polished disc · smooth stone · mid-light · olive-green return spiral
+//   random teleport — unrolled parchment scroll · fibrous flat · bright · red ribbon
+//   swap stone      — faceted gem · glass/gem lane · cold blue · gold swap arrows
+
+// Shield: heater shape (flat top, pointed bottom) tilted a little to the right, dark wood face with two soft grain lines,
+// iron rim lit top-left, a gold boss (focal) slightly above centre. Class: pointed. Lane: wood + metal rim.
+const shield = () => {
+  const g = blank();
+  const inside = (x, y) => { // heater: flat top at y=3, sides straight to y=10, then curving to a point at (12, 21)
+    if (y < 3 || y > 21) return false; const t = (y - 3) / 18;
+    const half = t < 0.4 ? 8.5 : 8.5 * Math.cos(((t - 0.4) / 0.6) * Math.PI / 2); return Math.abs(x - 12) <= half;
+  };
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (inside(x, y)) g[y][x] = 'L';
+  const edge = (x, y) => !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (inside(x, y) && (edge(x, y) || edge(x - 1, y) || edge(x + 1, y) || edge(x, y - 1) || edge(x, y + 1))) g[y][x] = (x < 12 || y < 5) ? 'S' : 'T'; // iron rim (1 px after the outline), lit top-left
+  recolor(g, 'L', 'Q', (x, y) => x <= 11 && y <= 13);      // lit wood quarter
+  recolor(g, 'L', 'w', (x, y) => x + y >= 27);             // wood shadow lower-right
+  line(g, 12, 6, 12, 18, 'w');                             // one central plank seam under the boss
+  ellipse(g, 12, 10.5, 3.2, 3.2, 'd'); ellipse(g, 12, 10.5, 2.2, 2.2, 'G'); recolor(g, 'G', 'm', (x, y) => x + y > 23); put(g, 11, 9, 'P'); // gold boss: dark ring, lit face, specular
+  outline(g);
+  return rows(g);
+};
+
+// Mirror Charm: round mirror in a gold frame (primary), the glass pale with one diagonal reflection streak (focal, glass
+// lane), a short gold handle with a loop at the bottom (dangling class). Legendary → gold.
+const mirrorCharm = () => {
+  const g = blank();
+  ellipse(g, 12, 9, 7.5, 7.5, 'm');                        // frame
+  recolor(g, 'm', 'G', (x, y) => x + y < 19);              // lit frame upper-left
+  ellipse(g, 12, 9, 5.3, 5.3, 'S');                        // glass
+  recolor(g, 'S', 'T', (x, y) => x + y > 23);              // glass shadow lower-right
+  line(g, 8, 11, 13, 6, 'P'); line(g, 9, 11, 14, 6, 'P'); line(g, 10, 13, 15, 8, 'P'); // reflection streaks
+  rect(g, 11, 16, 13, 20, 'm'); line(g, 11, 16, 11, 20, 'G'); // handle
+  ellipse(g, 12, 21.5, 2, 1.6, 'm'); put(g, 12, 21, '.'); put(g, 11, 21, 'G'); // loop
+  outline(g);
+  return rows(g);
+};
+
+// Portal Anchor: ship's anchor — shank, curved arms with flukes (hooked class), a ring at the top glowing cold blue
+// (focal accent), a rope wrapping the shank (secondary, warm). Dark iron: the darkest body of this batch.
+const portalAnchor = () => {
+  const g = blank();
+  // arms: the lower half of a 2-px elliptical ring
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const o = ((x - 12) / 8.5) ** 2 + ((y - 13) / 7.5) ** 2, i = ((x - 12) / 5.5) ** 2 + ((y - 13) / 4.2) ** 2; if (y >= 13 && o <= 1 && i >= 1) g[y][x] = x < 12 ? 'L' : 'w'; } // arms: 3-px ring, lit left half
+  rect(g, 10, 5, 13, 19, 'L'); line(g, 10, 5, 10, 19, 'Q'); line(g, 13, 6, 13, 19, 'w'); // shank 4 px: lit left, dark right
+  rect(g, 6, 7, 17, 9, 'L'); line(g, 6, 7, 17, 7, 'Q'); line(g, 7, 9, 17, 9, 'w'); // stock 3 rows, lit top, dark bottom
+  for (const [x, y] of [[4, 11], [4, 12], [5, 12], [3, 12], [20, 11], [20, 12], [19, 12], [21, 12]]) put(g, x, y, 'L'); // flukes: small barbs at the arm tips
+  put(g, 4, 11, 'Q'); put(g, 20, 11, 'Q');
+  rect(g, 11, 20, 12, 21, 'L'); put(g, 13, 21, 'w'); put(g, 10, 21, 'L'); // crown point at the bottom
+  ellipse(g, 12, 3, 3.2, 2.8, 'B'); put(g, 11, 2, 'P'); put(g, 12, 2, 'P'); put(g, 11, 3, 'P'); // glowing ring: solid blue disc, pale core
+  put(g, 12, 5, 'L'); put(g, 11, 5, 'L'); put(g, 13, 5, 'w'); // collar where the ring meets the shank
+  for (const [x, y] of [[10, 11], [11, 11], [12, 13], [13, 13], [10, 15], [11, 15]]) put(g, x, y, 'Q'); // rope wraps
+  outline(g);
+  return rows(g);
+};
+
+// Recall Stone: a flat polished disc seen at an angle (horizontal oval, thickness edge below), smooth stone with a soft
+// gradient, an etched olive-green spiral that returns to its start (focal). Class: flat disc. Lane: polished stone.
+const recallStone = () => {
+  const g = blank();
+  ellipse(g, 12, 14.5, 9.5, 5, 'w'); ellipse(g, 12, 11.5, 9.5, 6, 'S'); // dark thickness edge + top face
+  recolor(g, 'S', 'P', (x, y) => ((x - 8.5) / 5) ** 2 + ((y - 9.5) / 2.6) ** 2 <= 1); // polished highlight
+  recolor(g, 'S', 'T', (x, y) => x + y > 27);              // face shadow lower-right
+  // return spiral, 2 px: from the outer right end curling in anticlockwise to a dot
+  const pts = []; for (let a = 0; a <= Math.PI * 1.75; a += 0.08) { const r = 5.2 - a * 0.75; pts.push([13 + r * Math.cos(a), 11.5 + r * Math.sin(a) * 0.7]); }
+  for (const [fx, fy] of pts) for (const [dx, dy] of [[0, 0], [1, 0]]) { const x = Math.round(fx) + dx, y = Math.round(fy); if (g[y]?.[x] && g[y][x] !== '.') g[y][x] = 'E'; }
+  put(g, 18, 9, 'E'); put(g, 19, 10, 'E'); put(g, 17, 8, 'E'); put(g, 19, 11, 'E'); // arrowhead at the outer end: "back"
+  outline(g);
+  return rows(g);
+};
+
+// Random Teleport: an unrolled parchment scroll — pale fibrous sheet (primary, flat, faint fibre lines), two dark wooden
+// rods with rolled ends top and bottom (silhouette), a red ribbon tie hanging from the top rod (accent). Bright body.
+const randomTeleport = () => {
+  const g = blank();
+  rect(g, 6, 6, 17, 17, 'P');                              // sheet
+  recolor(g, 'P', 'S', (x, y) => x >= 15 || y >= 16);      // sheet shadow right/bottom
+  for (const y of [9, 12, 14]) line(g, 8, y, 13, y, 'S');  // faint fibre / text lines
+  rect(g, 4, 3, 19, 5, 'L'); rect(g, 4, 18, 19, 20, 'L');  // rolled ends
+  recolor(g, 'L', 'Q', (x, y) => y === 3 || y === 18);     // lit top of each roll
+  rect(g, 3, 3, 3, 5, 'w'); rect(g, 20, 3, 20, 5, 'w'); rect(g, 3, 18, 3, 20, 'w'); rect(g, 20, 18, 20, 20, 'w'); // rod caps
+  line(g, 16, 6, 16, 11, 'r'); line(g, 17, 6, 17, 10, 'r'); put(g, 16, 12, 'r'); // red ribbon hanging from the top rod
+  outline(g);
+  return rows(g);
+};
+
+// Swap Stone: a big faceted cold-blue gem (primary; gem lane — bright upper-left facet, dark lower-right facet, one
+// specular) with ONE gold double-headed arrow etched straight across its middle (focal: "swap"). Legendary → gold on blue.
+const swapStone = () => {
+  const g = blank();
+  const gem = (x, y) => Math.abs(x - 12) + Math.abs(y - 12) * 1.1 <= 9.5 && y >= 3 && y <= 21; // diamond cut
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (gem(x, y)) g[y][x] = (x <= 11 && y <= 10) ? 'P' : (x + y >= 29) ? 'w' : (x >= 13 && y >= 13) ? 'L' : (x <= 10 && y >= 13) ? 'T' : 'B'; // blue stays ≤ 25 %
+  recolor(g, 'P', 'S', (x, y) => x + y >= 19);             // mid facet between bright and blue
+  put(g, 8, 7, 'P'); put(g, 9, 6, 'P');                    // specular
+  rect(g, 5, 11, 19, 12, 'G');                             // double-headed arrow shaft, 2 px
+  for (const [x, y] of [[4, 11], [4, 12], [3, 11], [3, 12], [5, 9], [5, 10], [5, 13], [5, 14], [6, 10], [6, 13]]) put(g, x, y, 'G'); // left head
+  for (const [x, y] of [[20, 11], [20, 12], [21, 11], [21, 12], [19, 9], [19, 10], [19, 13], [19, 14], [18, 10], [18, 13]]) put(g, x, y, 'G'); // right head
+  recolor(g, 'G', 'm', (x, y) => y >= 12 && x >= 12);      // arrow shade lower-right
+  outline(g);
+  return rows(g);
+};
+
+write('ui_item_shield_01', shield());
+write('ui_item_mirror_charm_01', mirrorCharm());
+write('ui_item_portal_anchor_01', portalAnchor());
+write('ui_item_recall_stone_01', recallStone());
+write('ui_item_random_teleport_01', randomTeleport());
+write('ui_item_swap_stone_01', swapStone());
