@@ -544,3 +544,13 @@ Owner's verdict on the full set: the objects read, the FUNCTIONS often did not. 
 | 7 | Shield | stock shield | dark wood PLANKS with grain, STEEL rim with four rivets, a GOLD ᚱ rune emblem (the R of RuneCrawl) | reads well: a RuneCrawl shield; weakest: rune leg is thin; stands out: the only rune emblem; show-worthy: three materials, one mark |
 
 Captures: `/art/icons-pass4-hotbar-a.png`, `/art/icons-pass4-hotbar-b.png`, `/art/icons-pass4-hotbar-phone.png`, `/art/icons-pass4-modal-locator.png`, `/art/icons-pass4-modal-hands.png`.
+
+### Batch 12 pass 5 — Cloak of Invisibility from the owner's reference (2026-10-03; authored, 0 USD)
+
+The owner pasted a reference modal ("this is moreso what I want the cloak to look like"): a FRONT-FACING hooded cloak, round hood with a pitch-dark hollow, gold trim along the hood's rim, down both edges of the open front and along the hem, a bell-shaped purple body. The pass-4 cloak (indigo, side-draped, silver clasp) is replaced by a hand-placed grid in `scripts/icon-kit.mjs`.
+
+| # | icon | owner's note | change | critique |
+|---|---|---|---|---|
+| 22 | Cloak of Invisibility | reference image: front-facing purple hooded cloak with gold trim | round hood with an oval ink hollow and a gold rim, gold trim on both edges of the front opening and along the hem, bell body in royal PURPLE (lit left panel, shadowed right panel), ink inside the opening; 7 colours, mean lum 84 | reads well: hood + hollow + trim at every size, matches the reference's silhouette; weakest: the hollow is a plain oval (no hint of lining); stands out because: the only purple cloth and the only gold-edged object in the bag; show-worthy because: it is the owner's own picture at 24 px and passes the checker at 24 / 20 / 16 |
+
+Captures: `/art/icons-pass5-cloak-hotbar.png`, `/art/icons-pass5-cloak-modal.png`, `/art/icons-pass5-cloak-phone.png`.

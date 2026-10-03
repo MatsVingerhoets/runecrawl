@@ -539,23 +539,38 @@ const curseOfBurden = () => {
   return rows(g);
 };
 
-// Cloak: a hooded cloak draped on nothing — the hood a dark peak at the top, the body widening to a ragged hem, a SILVER
-// clasp at the throat (focal), the left half lit, the right half in deep shadow. Triangular-drape class; indigo cloth.
-const cloak = () => {
-  const g = blank();
-  for (let y = 2; y <= 21; y++) { const half = Math.round(1.5 + (y - 2) * 0.45); rect(g, 12 - half, y, 12 + half, y, 'h'); } // drape, lit tone
-  for (const [x, y] of [[4, 21], [7, 21], [10, 21], [14, 21], [17, 21], [20, 21]]) put(g, x, y, '.'); // ragged hem
-  ellipse(g, 12, 6, 3.2, 3.6, 'h');                        // hood
-  recolor(g, 'h', 'b', (x, y) => x >= 13 && y >= 4);       // right side in shadow (the lit side is the bigger one: mean lum)
-  recolor(g, 'b', 'z', (x, y) => x >= 17 && y >= 12);      // deep shadow far right
-  ellipse(g, 12.5, 7, 1.8, 2.2, 'z');                      // the hood's dark hollow
-  line(g, 9, 11, 8, 20, 'b'); line(g, 6, 14, 5, 20, 'b');  // fold lines on the lit side
-  line(g, 13, 10, 13, 20, 'z');                            // the opening's edge
-  put(g, 7, 12, 'H'); put(g, 7, 13, 'H'); put(g, 6, 16, 'H'); // sheen on the lit folds
-  rect(g, 11, 9, 13, 10, 'N'); put(g, 11, 9, 'W'); put(g, 12, 11, 'n'); // silver clasp
-  outline(g);
-  return rows(g);
-};
+// Cloak (pass 5, owner's reference 2026-10-03: a FRONT-FACING hooded cloak — round hood with a pitch-dark hollow where a
+// face would be, gold trim along the hood's rim, down both edges of the open front and along the hem, a bell-shaped body
+// flaring to the hem). Royal PURPLE cloth: lit left panel (Z), mid (O), shadowed right panel (M); the trim is lit gold on
+// the left (G) and shadowed gold on the right (d); the hollow and the front opening are ink (z). Hand-placed grid — the
+// hood must sit in front of the shoulders and the hollow must stay a small oval, which the ellipse helpers kept bloating.
+// Bell-drape class; cloth lane (soft value steps, no hard specular).
+const cloak = () => [
+  '........................',
+  '...........ooo..........',
+  '..........oZZZo.........',
+  '........ooZGGGZoo.......',
+  '......oZZGGzzzGGOMo.....',
+  '.....oZZZGzzzzzGOMMo....',
+  '.....oZZZGzzzzzGOMMo....',
+  '.....oZZZGzzzzzGOMMo....',
+  '.....oZZZGzzzzzGOMMo....',
+  '.....oZZOGGzzzGGOMMo....',
+  '....oZZOOOGGzGGOOMMMMo..',
+  '....oZZOOOOGGGdOOMMMMo..',
+  '....oZZOOOOGzdOOMMMMMo..',
+  '...oZZZOOOOGzdOOMMMMMo..',
+  '...oZZZOOOOGzdOOMMMMMo..',
+  '...oZZOOOOOGzzdOMMMMMMo.',
+  '..oZZZOOOOOGzzdOOMMMMMo.',
+  '..oZZZOOOOOGzzdOOMMMMMo.',
+  '..oZZOOOOOGzzzdOOMMMMMo.',
+  '..oZZOOOOOGzzzdOOMMMMMo.',
+  '..oZZOOOOGzzzzzdOMMMMMo.',
+  '...oGGGGGGzzzzzddddddo..',
+  '....ooooooooooooooooo...',
+  '........................',
+];
 
 // Lucky Coin: a GOLD coin tilted toward the viewer — a wide oval face inside a raised rim, a thick dark edge below, a
 // four-leaf clover in green embossed on the face (focal), one bright rim light. Tilted-disc class; the only gold body.
