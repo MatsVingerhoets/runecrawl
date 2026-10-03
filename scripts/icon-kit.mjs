@@ -144,7 +144,8 @@ const sealedPouch = () => {
 };
 
 // Skeleton Key: a BIG bone skull as the bow (primary, bright warm bone — the lightest mass in the row), two deep sockets
-// (anchors), a dark iron shaft with a lit left edge and two chunky bits (secondary). Vertical, narrow silhouette.
+// (anchors), a GOLD shaft with a lit left edge and two chunky gold bits (secondary; owner 2026-10-03: "the key part gold,
+// not the skeleton part"). Vertical, narrow silhouette.
 const skeletonKey = () => {
   const g = blank();
   ellipse(g, 11.5, 6.5, 6, 5.5, 'P');                      // cranium
@@ -154,9 +155,10 @@ const skeletonKey = () => {
   rect(g, 8, 5, 10, 7, 'k'); rect(g, 13, 5, 15, 7, 'k');   // eye sockets, 3×3
   put(g, 11, 8, 'k'); put(g, 12, 8, 'k');                  // nose
   for (const x of [9, 11, 13]) put(g, x, 12, 'k');         // tooth gaps
-  rect(g, 10, 13, 12, 21, 'w'); line(g, 10, 13, 10, 21, 'L'); // shaft
-  rect(g, 13, 16, 17, 17, 'w'); rect(g, 13, 19, 16, 20, 'w'); // bits
-  put(g, 13, 16, 'L'); put(g, 14, 16, 'L'); put(g, 13, 19, 'L'); // bits' lit tops
+  rect(g, 9, 13, 13, 22, 'm'); line(g, 10, 13, 10, 22, 'G'); line(g, 12, 14, 12, 22, 'd'); // GOLD shaft, 5 px so the outline leaves lit / mid / dark
+  rect(g, 13, 15, 19, 17, 'm'); rect(g, 13, 19, 18, 21, 'm'); // gold bits, 3 rows each
+  rect(g, 13, 15, 18, 15, 'G'); rect(g, 13, 19, 17, 19, 'G'); // bits' lit tops
+  line(g, 14, 17, 19, 17, 'd'); line(g, 14, 21, 18, 21, 'd'); // bits' shadowed undersides
   outline(g);
   return rows(g);
 };
