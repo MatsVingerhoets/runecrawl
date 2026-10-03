@@ -590,3 +590,119 @@ write('ui_item_cloak_01', cloak());
 write('ui_item_lucky_coin_01', luckyCoin());
 write('ui_item_greedy_hands_01', greedyHands());
 write('ui_item_scavenger_bag_01', scavengerBag());
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Batch 5 — the last: the key family + contracts and mimics. Row plan against the approved 25 (skill §4J–4S):
+//   iron / steel keys — the bronze key's exact shape, recoloured per metal (family: one shape, metal tones per key)
+//   blood contract    — vertical torn parchment · PARCHMENT + ink lines · bright · red blood signature + drip
+//   mimic detector    — diagonal magnifying lens · brass rim + GREEN glass + wood handle · mid · white tooth in the lens
+//   mimic lure        — fishing lure on a line · steel hook + red / white feathers · mid · gold bead
+//   bait chest        — small chest, lid ajar · dark wood + iron bands · dark · ivory teeth + red eye
+// Light top-left everywhere.
+
+// Blood Contract: a vertical parchment sheet, torn along the bottom, three ink lines of text, a RED blood signature
+// smeared across the lower third with a drip running off the torn edge (focal). Vertical-sheet class: portrait, no rods.
+const bloodContract = () => {
+  const g = blank();
+  rect(g, 6, 2, 17, 21, 'a');                              // sheet
+  recolor(g, 'a', 'A', (x, y) => x <= 8 || y <= 4);        // lit top-left
+  recolor(g, 'a', 'p', (x, y) => x >= 16 || y >= 19);      // shadow right / bottom
+  for (const [x, y] of [[6, 21], [8, 21], [9, 21], [12, 21], [14, 21], [15, 21], [17, 21], [17, 20], [6, 20]]) put(g, x, y, '.'); // torn bottom
+  put(g, 17, 2, '.'); put(g, 16, 2, 'q');                  // a dog-eared corner
+  for (const y of [6, 9, 12]) line(g, 8, y, 15, y, 'z');   // ink lines of text
+  put(g, 8, 7, 'z'); put(g, 13, 10, 'z');                  // uneven line ends
+  // the blood signature: a bold diagonal stroke with a loop, then a drip down the sheet
+  line(g, 8, 17, 12, 14, 'C'); line(g, 8, 18, 12, 15, 'X'); line(g, 12, 14, 15, 16, 'C'); put(g, 14, 15, 'C'); put(g, 13, 17, 'X');
+  rect(g, 14, 17, 14, 20, 'X'); put(g, 14, 21, 'C'); put(g, 14, 22, 'x'); // drip off the torn edge
+  put(g, 9, 16, 'X');                                      // a splatter dot
+  outline(g);
+  return rows(g);
+};
+
+// Mimic Detector: a magnifying lens held diagonally — brass rim lit upper-left, GREEN glass with a white glint, a sharp
+// white tooth seen through the glass (focal: it finds mimics), a dark wood handle to the lower-left. Diagonal lens class.
+const mimicDetector = () => {
+  const g = blank();
+  line(g, 2, 21, 7, 16, 'T'); line(g, 3, 22, 8, 17, 'w'); line(g, 2, 20, 6, 16, 'L'); // wood handle, 3 px
+  ellipse(g, 14, 10, 7.5, 7.5, 'm');                       // brass rim
+  recolor(g, 'm', 'G', (x, y) => x + y < 22);              // lit rim upper-left
+  recolor(g, 'G', 'Y', (x, y) => x + y < 16);              // rim light
+  ellipse(g, 14, 10, 5.4, 5.4, 'f');                       // green glass
+  recolor(g, 'f', 'F', (x, y) => x + y < 21);              // glass lit upper-left
+  recolor(g, 'f', 'e', (x, y) => x + y > 27);              // glass deep lower-right
+  line(g, 10, 9, 13, 6, 'W'); line(g, 10, 10, 12, 8, 'W'); // glint streak
+  for (const [x, y] of [[14, 9], [15, 9], [16, 9], [14, 10], [16, 10], [14, 11], [16, 11], [15, 12], [15, 13]]) put(g, x, y, 'V'); // a fang seen in the lens
+  put(g, 15, 10, 'v'); put(g, 15, 11, 'v');                // fang shade
+  rect(g, 8, 15, 9, 16, 'd'); put(g, 9, 15, 'm');          // rim-to-handle collar
+  outline(g);
+  return rows(g);
+};
+
+// Mimic Lure: a fishing lure hanging from a line — gold bead at the top, a body of RED and WHITE feathers, a steel hook
+// curving out below (focal silhouette). Hook-and-feathers class; the only lure-like shape in the bag.
+const mimicLure = () => {
+  const g = blank();
+  for (let y = 0; y <= 4; y++) put(g, 12, y, 'N');          // the line
+  ellipse(g, 12, 6, 2.2, 2, 'G'); put(g, 11, 5, 'Y'); put(g, 13, 7, 'm'); // gold bead
+  // feather body: red on the left, white on the right, widening then tapering, with barb lines
+  for (let y = 8; y <= 15; y++) { const half = y <= 11 ? 3 : 4 - (y - 11) * 0.5; rect(g, Math.round(12 - half), y, 12, y, 'C'); rect(g, 13, y, Math.round(12 + half), y, 'W'); }
+  recolor(g, 'C', 'X', (x, y) => y >= 13);                 // red shade lower
+  recolor(g, 'W', 'N', (x, y) => x >= 15 && y >= 10);      // white shade right
+  for (const y of [9, 11, 13]) { put(g, 10, y, 'X'); put(g, 14, y, 'N'); } // barb lines
+  rect(g, 11, 16, 13, 17, 'n');                            // body tail into the hook
+  // steel hook: down the middle then curving right and back up to a barb
+  rect(g, 12, 18, 13, 20, 'n'); rect(g, 14, 20, 16, 21, 'n'); rect(g, 17, 18, 18, 20, 'n'); put(g, 18, 17, 'N'); put(g, 17, 16, 'N'); // bend + point
+  put(g, 12, 18, 'N'); put(g, 14, 20, 'j'); put(g, 15, 21, 'j'); // hook light / shade
+  outline(g);
+  return rows(g);
+};
+
+// Bait Chest: a small dark wooden chest with iron bands, its lid open a crack — a row of IVORY teeth in the gap and one RED
+// eye glinting inside (focal: a mimic). Box class, the only chest in the bag; dark wood + iron, not the kit's bronze bands.
+const baitChest = () => {
+  const g = blank();
+  rect(g, 3, 11, 20, 20, 'T');                             // box
+  recolor(g, 'T', 'L', (x, y) => x <= 6 && y <= 13);       // lit upper-left of the box
+  recolor(g, 'T', 'w', (x, y) => y >= 18);                 // box shadow at the bottom
+  for (const x of [5, 17]) rect(g, x, 11, x + 1, 20, 'J'); // iron bands on the box
+  put(g, 5, 11, 'u'); put(g, 17, 11, 'u');
+  // lid: a lid raised a few px, tilted back — its front edge above the box, the dark gap between
+  ellipse(g, 11.5, 7, 9.5, 4.2, 'T'); rect(g, 2, 7, 21, 8, 'T');
+  recolor(g, 'T', 'L', (x, y) => y <= 7 && x <= 12 && y >= 3); // lid lit top-left
+  for (const x of [5, 17]) rect(g, x, 4, x + 1, 8, 'J');    // bands on the lid
+  rect(g, 3, 9, 20, 10, 'k');                              // the dark gap
+  for (const x of [4, 7, 10, 13, 16, 19]) put(g, x, 9, 'V'); // upper teeth hanging from the lid
+  for (const x of [5, 8, 11, 14, 17]) put(g, x, 10, 'V');  // lower teeth
+  put(g, 12, 9, 'C'); put(g, 12, 10, 'C'); put(g, 11, 9, 'C'); // the eye, red
+  put(g, 11, 15, 'J'); put(g, 12, 15, 'u'); put(g, 11, 16, 'J'); put(g, 12, 16, 'J'); // iron lock plate
+  outline(g);
+  return rows(g);
+};
+
+write('ui_item_blood_contract_01', bloodContract());
+write('ui_item_mimic_detector_01', mimicDetector());
+write('ui_item_mimic_lure_01', mimicLure());
+write('ui_item_bait_chest_01', baitChest());
+
+// Key family (ticket: "one shape, metal tones per key"): the bronze key's three hand-authored sizes (scripts/hotbar-kit.mjs,
+// worn gold G / m / d) recoloured per metal — iron in the worn-iron row, steel in the polished-steel row. Same pixels,
+// so the three keys read as one family and differ only by metal, like the doors they open.
+const METALS = {
+  iron: { '#b8923c': '#8a8178', '#8e6e2c': '#6a625a', '#7a5c28': '#4b4642' },
+  steel: { '#b8923c': '#cfd4d8', '#8e6e2c': '#a6adb5', '#7a5c28': '#7f8791' },
+};
+// at 16 px the outline is a third of the key, so the iron key's darkest tone lifts to the mid one there (mean lum ≥ 60)
+const IRON_S = { '#b8923c': '#8a8178', '#8e6e2c': '#6a625a', '#7a5c28': '#6a625a' };
+for (const [metal, map0] of Object.entries(METALS)) for (const size of ['', '_m', '_s']) {
+  const map = metal === 'iron' && size === '_s' ? IRON_S : map0;
+  const png = PNG.sync.read(fs.readFileSync(`art/gen/ui_item_key_bronze_01${size}.png`));
+  for (let i = 0; i < png.data.length; i += 4) {
+    if (!png.data[i + 3]) continue;
+    const hex = `#${[0, 1, 2].map((k) => png.data[i + k].toString(16).padStart(2, '0')).join('')}`;
+    const to = map[hex]; if (!to) continue;
+    [1, 3, 5].forEach((p, k) => { png.data[i + k] = parseInt(to.slice(p, p + 2), 16); });
+  }
+  const buf = PNG.sync.write(png);
+  for (const f of [`art/gen/ui_item_key_${metal}_01${size}.png`, `client/public/art/ui/ui_item_key_${metal}_01${size}.png`]) fs.writeFileSync(f, buf);
+  console.log('wrote', `ui_item_key_${metal}_01${size}`);
+}

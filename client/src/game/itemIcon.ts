@@ -1,6 +1,7 @@
 /**
- * One icon lookup for the hotbar and the item modal (item-modal-05). Every item has its own `ui_item_<id>_01` in
- * `/art/ui` once `item-12-icons-final-list` has drawn it; until then it shows the stand-in bundle with the "?" tag
+ * One icon lookup for the hotbar and the item modal (item-modal-05). Every registry item has its own `ui_item_<id>_01`
+ * in `/art/ui` (item-icons-01, all 32 drawn 2026-10-03 by `scripts/icon-kit.mjs` + the key family from
+ * `scripts/hotbar-kit.mjs`); an id that is not in the map (a future item) shows the stand-in bundle with the "?" tag
  * (`scripts/item-standin.mjs`), so nothing ever renders a broken image. All three hotbar sizes exist for both
  * (`_m` 20 px below 560 px wide, `_s` 16 px on phones — the breakpoints live in Hotbar.tsx / styles.css).
  */
@@ -34,6 +35,12 @@ const ICONS: Record<string, string> = {
   'lucky-coin': 'ui_item_lucky_coin_01',
   'greedy-hands': 'ui_item_greedy_hands_01',
   'scavenger-bag': 'ui_item_scavenger_bag_01',
+  'key:iron': 'ui_item_key_iron_01',
+  'key:steel': 'ui_item_key_steel_01',
+  'blood-contract': 'ui_item_blood_contract_01',
+  'mimic-detector': 'ui_item_mimic_detector_01',
+  'mimic-lure': 'ui_item_mimic_lure_01',
+  'bait-chest': 'ui_item_bait_chest_01',
 };
 export const UNKNOWN_ICON = 'ui_item_unknown_01';
 

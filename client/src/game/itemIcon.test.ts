@@ -15,7 +15,7 @@ describe('itemIcon (item-modal-05)', () => {
   });
 
   it('falls back to the stand-in bundle for any other item, never a missing file', () => {
-    for (const item of ['blood-contract', 'key:iron', 'not-an-item']) {
+    for (const item of ['not-an-item', 'key:mithril']) {
       expect(itemIcon(item)).toBe('/art/ui/ui_item_unknown_01.png');
       expect(itemIcon(item, '_m')).toBe('/art/ui/ui_item_unknown_01_m.png');
       expect(itemIcon(item, '_s')).toBe('/art/ui/ui_item_unknown_01_s.png');

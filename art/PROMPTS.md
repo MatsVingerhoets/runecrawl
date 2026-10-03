@@ -502,3 +502,18 @@ Row plan against the approved 19 (skill §4J–4S): hand with fingers / dark lea
 | 25 | `ui_item_scavenger_bag_01` — Scavenger Bag | open burlap sack, wide at the bottom, dark open mouth with pleats, rope tie with a hanging end, stitched patch, a 3-px ivory bone leaning out of the top. Pass 1 bone read as a stem → bigger bone, darker mouth | reads well: an open sack with a bone; weakest: body is still rounded; stands out: open vs the sealed pouch, burlap vs green cloth; show-worthy: focal bone reads at 48 px |
 
 Captures: `/art/icons-batch4-hotbar.png`, `/art/icons-batch4-modal.png`, `/art/icons-batch4-hotbar-phone.png`.
+
+### Batch 12 — batch 5 (last): key family + contracts and mimics (authored, 0 USD), 2026-10-03
+
+Row plan against the approved 25 (skill §4J–4S): keys = the bronze key's exact pixels recoloured per metal (one family, one shape) · vertical torn sheet / parchment + ink + blood · diagonal lens / brass + green glass + wood · hook + feathers / steel + red + white + gold · box with lid ajar / dark wood + iron + ivory teeth + red eye. All 18 new files pass `content-check --icon`. With this batch every registry item (32) has its own icon; the stand-in only shows for ids not in the registry.
+
+| # | icon | design | critique |
+|---|---|---|---|
+| 26 | `ui_item_key_iron_01` (+ `_m`, `_s`) — Iron Key | the bronze key (`scripts/hotbar-kit.mjs`) recoloured into the worn-iron row; at 16 px the darkest tone lifts to the mid tone (outline share) | reads well: the same key, darker metal; weakest: two tones at 16 px; stands out: metal lane = door metal; show-worthy: family read is immediate |
+| 27 | `ui_item_key_steel_01` (+ `_m`, `_s`) — Steel Key | the bronze key recoloured into the polished-steel row | reads well: the bright key; weakest: steel vs iron at 16 px is value only; stands out: brightest metal of the three; show-worthy: bronze / iron / steel ladder reads as one family |
+| 28 | `ui_item_blood_contract_01` — Blood Contract | vertical parchment, dog-eared corner, torn bottom, three ink lines, a red blood signature stroke with a drip running off the torn edge and a splatter dot | reads well: a signed page, blood; weakest: the signature is abstract; stands out: the only portrait sheet; show-worthy: parchment + ink + one red gesture |
+| 29 | `ui_item_mimic_detector_01` — Mimic Detector | magnifying lens held diagonally: brass rim with rim light, green glass with a white glint, an ivory fang seen through the glass, dark wood handle lower-left, brass collar | reads well: a lens; the fang says "mimic"; weakest: fang is 9 px; stands out: diagonal lens vs the mirror's vertical handle, green glass vs blue; show-worthy: three materials, one focal |
+| 30 | `ui_item_mimic_lure_01` — Mimic Lure | fishing lure on a steel line: gold bead, red-left / white-right feather body with barb lines, steel hook curving right to a barb | reads well: a lure; weakest: smallest icon of the bag (96 px); stands out: the only hook-and-feathers silhouette; show-worthy: red / white / steel / gold in 96 px |
+| 31 | `ui_item_bait_chest_01` — Bait Chest | small dark wooden chest with iron bands, lid raised a crack, two rows of ivory teeth in the dark gap, a red eye, iron lock plate | reads well: a mimic chest; weakest: the lid's curve is subtle; stands out: the only box, dark wood + iron (not the board chest's bronze bands); show-worthy: teeth in the gap read at 48 px |
+
+Captures: `/art/icons-batch5-hotbar.png`, `/art/icons-batch5-modal.png`, `/art/icons-batch5-hotbar-phone.png`.
