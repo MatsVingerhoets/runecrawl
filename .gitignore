@@ -7,3 +7,6 @@ build
 coverage
 test-results
 playwright-report
+
+# OSRS Wiki renders used only as sprite design references (Jagex copyright; see .claude/skills/sprites)
+art/ref/wiki/

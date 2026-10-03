@@ -4,13 +4,7 @@
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
-const PALETTE = [
-  '#2c1f10', '#1e150a', '#48351e', '#523c20', '#5c4527', '#634b2b', '#6a512f', '#715836',
-  '#352615', '#443118', '#543e23', '#5f4828', '#745c3a', '#896a3e',
-  '#4a3220', '#5e4128', '#7a5a38', '#4f4326', '#6b5a30', '#8a7a44', '#8c7a5c', '#a08c68', '#7a5c28', '#8e6e2c', '#9a7830', '#b8923c',
-  '#5b7d8a', '#a53f2a', '#5c6b3a',
-].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
-const ACCENT = new Set([26, 27, 28]); // indices of the accent row
+import { ACCENT, PALETTE } from './kit-palette.mjs';
 const LUM = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 
 export function check(file, { large = false, bone = false } = {}) {
