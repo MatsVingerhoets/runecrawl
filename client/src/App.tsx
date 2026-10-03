@@ -7,7 +7,7 @@ import { ItemModal } from './game/ItemModal';
 import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { RewardModal } from './game/RewardModal';
-import { grantedLine, rerollLine } from './game/rewardText';
+import { BOSS_REWARD_HOLD_MS, grantedLine, holdsForBossSequence, rerollLine } from './game/rewardText';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
@@ -84,6 +84,20 @@ export function App() {
   // reward-02: the first open offer gets the modal; "Later" hides it until the panel's button (or a new offer) brings it back
   const pendingReward = view?.pendingRewards?.[0] ?? null;
   const [rewardHidden, setRewardHidden] = useState<string | null>(null);
+  // boss-reward-02: a placement offer that just landed waits for the boss death + door sequence on the board
+  const prevState = useRef<{ currentRoom: string; currentRoomDone: boolean } | null>(null);
+  const [rewardHeld, setRewardHeld] = useState<string | null>(null);
+  const holdTimer = useRef<number | null>(null); // survives view refreshes: only unmount clears it
+  useEffect(() => {
+    const st = view?.state;
+    if (!st) return;
+    if (pendingReward && rewardHeld !== pendingReward.id && holdTimer.current === null && holdsForBossSequence(prevState.current, st, pendingReward)) {
+      setRewardHeld(pendingReward.id);
+      holdTimer.current = window.setTimeout(() => { holdTimer.current = null; setRewardHeld(null); }, BOSS_REWARD_HOLD_MS);
+    }
+    prevState.current = { currentRoom: st.currentRoom, currentRoomDone: st.currentRoomDone };
+  }, [view, pendingReward, rewardHeld]);
+  useEffect(() => () => { if (holdTimer.current !== null) window.clearTimeout(holdTimer.current); }, []);
   const sayRefusal = useCallback((reason: string, v: TeamView | undefined) => { if (v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) }); }, []);
   const onChoosePool = useCallback((id: string, pool: 'buff' | 'sabotage') => void act(`rewards/${id}/choose-pool`, { pool }, sayRefusal), [act, sayRefusal]);
   const onRerollReward = useCallback(
@@ -131,6 +145,7 @@ export function App() {
     void runUseItem(item, target);
   }, [targetMode, pendingTarget, runUseItem, cancelTarget]);
   if (pendingTarget && !targetMode) setPendingTarget(null); // the mode ended (used up, view changed) while the confirm was open
+  const rewardShowing = !!pendingReward && rewardHidden !== pendingReward.id && rewardHeld !== pendingReward.id && !targetMode && !pendingTarget;
   useEffect(() => {
     if (!targeting) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelTarget(); };
@@ -262,9 +277,9 @@ export function App() {
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
           {game.event && view && <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} />}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
-          {pendingReward && rewardHidden !== pendingReward.id && !targetMode && !pendingTarget && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} onClose={() => setRewardHidden(pendingReward.id)} />} {/* reward-02 */}
+          {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} onClose={() => setRewardHidden(pendingReward.id)} />} {/* reward-02 */}
           <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} onOpenReward={() => setRewardHidden(null)} />
-          {boss.open && boss.prompt && (
+          {boss.open && boss.prompt && !rewardShowing && ( // boss-reward-02: the placement reward first, the door prompt after
             <BossPrompt
               kind={boss.prompt.kind}
               onYes={() => { boss.dismiss(); if (boss.prompt!.kind === 'teleport') onTeleport(); else onMove(boss.prompt!.to!); }}

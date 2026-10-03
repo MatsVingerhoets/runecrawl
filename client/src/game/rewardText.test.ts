@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PendingReward } from '@runecrawl/shared';
-import { anItem, grantedLine, offerAsk, offerTitle, rerollLine } from './rewardText';
+import { anItem, grantedLine, holdsForBossSequence, offerAsk, offerTitle, rerollLine } from './rewardText';
 
 const p = (over: Partial<PendingReward>): PendingReward => ({ id: 'p', source: 'monster', stage: 'offer', room: 'a', pool: 'buff', items: [{ item: 'shield', rarity: 'rare' }], mode: 'all', modifiers: [], createdAt: '2026-10-02T00:00:00Z', ...over });
 
@@ -31,5 +31,15 @@ describe('reward text (reward-02)', () => {
     expect(offerAsk(p({ source: 'scavenger', pool: 'general' }))).toBe('Your Scavenger Bag found this. Take it?');
     expect(offerAsk(p({ source: 'boss', place: 2, pool: 'general' }))).toBe('Your 2nd-place reward for the boss. Take it?');
     expect(offerTitle(p({ source: 'boss', place: 1 }))).toBe('1st place!');
+  });
+});
+
+describe('holdsForBossSequence (boss-reward-02)', () => {
+  const boss = { source: 'boss', room: 'b' };
+  it('holds only when the boss room flipped from open to done in this session', () => {
+    expect(holdsForBossSequence({ currentRoom: 'b', currentRoomDone: false }, { currentRoom: 'b', currentRoomDone: true }, boss)).toBe(true);
+    expect(holdsForBossSequence(null, { currentRoom: 'b', currentRoomDone: true }, boss)).toBe(false); // a reload: the door is already open
+    expect(holdsForBossSequence({ currentRoom: 'b', currentRoomDone: true }, { currentRoom: 'b', currentRoomDone: true }, boss)).toBe(false);
+    expect(holdsForBossSequence({ currentRoom: 'a', currentRoomDone: false }, { currentRoom: 'a', currentRoomDone: true }, { source: 'monster', room: 'a' })).toBe(false);
   });
 });

@@ -274,5 +274,6 @@ export const bossClears = pgTable(
     clearedAt: timestamp('cleared_at', { withTimezone: true }).notNull().defaultNow(),
     voided: boolean('voided').notNull().default(false),
   },
-  (t) => [uniqueIndex('boss_clears_team_idx').on(t.eventId, t.bossRoom, t.teamId), uniqueIndex('boss_clears_place_idx').on(t.eventId, t.bossRoom, t.place)],
+  // one standing clear per team and boss: a voided clear keeps its place number, a later genuine clear gets a fresh place
+  (t) => [uniqueIndex('boss_clears_team_idx').on(t.eventId, t.bossRoom, t.teamId).where(sql`${t.voided} = false`), uniqueIndex('boss_clears_place_idx').on(t.eventId, t.bossRoom, t.place)],
 );

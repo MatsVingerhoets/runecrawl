@@ -45,6 +45,24 @@ describe.skipIf(!handle)('event feed', () => {
     expect(Date.parse(feed[1]!.at)).toBeGreaterThan(Date.parse(feed[2]!.at));
   });
 
+  it('boss clears reach every team with place and rarity, never the item; voided clears vanish; standings on the view', async () => {
+    const boss = board.labyrinths[0]!.boss;
+    await handle!.db.insert(schema.bossClears).values([
+      { eventId: event.id, bossRoom: boss, teamId: red.team.id, place: 1, clearedAt: new Date('2026-10-03T10:00:00Z') },
+      { eventId: event.id, bossRoom: boss, teamId: green.team.id, place: 2, clearedAt: new Date('2026-10-03T10:05:00Z'), voided: true },
+      { eventId: event.id, bossRoom: boss, teamId: blue.team.id, place: 3, clearedAt: new Date('2026-10-03T10:06:00Z') },
+    ]);
+    const name = board.rooms[boss]!.name;
+    const b = await viewForTeam(handle!.db, blue);
+    expect(b.feed!.map((e) => e.text)).toEqual([`Your team cleared ${name}: 3rd, Common reward.`, `Red cleared ${name}: 1st, Legendary reward.`]);
+    expect(b.feed![1]).toMatchObject({ kind: 'boss', mine: false, byTeam: red.team.id });
+    expect(JSON.stringify(b.feed)).not.toContain('boss-locator');
+    expect(b.bossStandings).toEqual([{ room: boss, name, clears: [{ team: { id: red.team.id, name: 'Red', color: '#123456' }, place: 1, at: '2026-10-03T10:00:00.000Z' }, { team: { id: blue.team.id, name: 'Blue', color: '#123456' }, place: 3, at: '2026-10-03T10:06:00.000Z' }] }]);
+    const r = await viewForTeam(handle!.db, red);
+    expect(r.feed!.some((e) => e.text === `Your team cleared ${name}: 1st, Legendary reward.`)).toBe(true);
+    await handle!.db.delete(schema.bossClears).where(eq(schema.bossClears.eventId, event.id));
+  });
+
   it('the target sees the use on it (with the attacker by rule), a third team sees nothing', async () => {
     const g = (await viewForTeam(handle!.db, green)).feed!;
     expect(g).toEqual([expect.objectContaining({ text: "Red used a Thief's Hand on you: they took your Smoke Bomb.", mine: false, byTeam: red.team.id })]);

@@ -1,4 +1,5 @@
-import { isKey, itemName, ordinal, type PendingReward } from '@runecrawl/shared';
+import { isKey, itemName, ordinal, type PendingReward, type TeamView } from '@runecrawl/shared';
+import { EXIT_DOOR_MS } from './roomKit';
 
 /** "a Shield" / "an Oracle Eye" / "a bronze key" — the article the hero and the modal use. */
 export const anItem = (item: string): string => {
@@ -36,4 +37,16 @@ export const CHOOSE_POOL_TEXT = 'The room is cleared. Draw your reward from the 
 export function rerollLine(replaced: readonly string[]): string {
   const names = replaced.map((i) => (isKey(i) ? `${i.slice(4)} key` : itemName(i)));
   return names.length ? `Flip! The ${list(names)} ${names.length > 1 ? 'go' : 'goes'} back. Let's see what comes instead.` : 'Flip! A fresh roll.';
+}
+
+/** How long a boss placement offer waits before its modal opens: the boss death + exit door sequence, plus a breath. */
+export const BOSS_REWARD_HOLD_MS = EXIT_DOOR_MS + 400;
+
+/**
+ * Should the reward modal wait (boss-reward-02)? Only when the clear just happened in this session: the previous view had
+ * the same boss room still open, so the board is playing the death and the door. A reload mid-offer shows it at once.
+ */
+export function holdsForBossSequence(prev: Pick<TeamView['state'], 'currentRoom' | 'currentRoomDone'> | null, next: Pick<TeamView['state'], 'currentRoom' | 'currentRoomDone'>, pending: Pick<PendingReward, 'source' | 'room'>): boolean {
+  if (pending.source !== 'boss' || !prev) return false;
+  return prev.currentRoom === pending.room && !prev.currentRoomDone && next.currentRoom === pending.room && next.currentRoomDone;
 }

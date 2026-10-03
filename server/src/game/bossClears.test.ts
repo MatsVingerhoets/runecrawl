@@ -91,5 +91,10 @@ describe.skipIf(!handle)('boss clears', () => {
     const s = await state(second.teamId);
     expect(s.currentRoomDone).toBe(false);
     expect(s.pendingRewards).toEqual([]);
+    // a later genuine clear by that team gets a fresh place at the end; the voided row keeps its number
+    const re = await clear(second.teamId);
+    expect(re.ok && re.value.place).toBe(5);
+    expect(re.ok && re.value.pending).toBeNull(); // 5th: no reward
+    expect((await rows()).map((x) => [x.place, x.voided, x.teamId === second.teamId])).toEqual([[1, false, false], [2, true, true], [3, false, false], [4, false, false], [5, false, true]]);
   });
 });

@@ -5,14 +5,15 @@
  * (and who did it only with `rules.hostile.revealAttacker`), every other team nothing.
  */
 import { itemName } from './items.js';
-import type { EventRules } from './rules.js';
+import { ordinal } from './pending.js';
+import type { EventRules, Rarity } from './rules.js';
 import type { ItemType, PendingReward } from './types.js';
 
 export interface FeedEntry {
   id: string;
   /** ISO time. */
   at: string;
-  kind: 'item' | 'reward';
+  kind: 'item' | 'reward' | 'boss';
   text: string;
   item?: ItemType;
   outcome?: string;
@@ -121,6 +122,27 @@ export function rewardFeedEntry(src: RewardSource): FeedEntry {
   const from = src.pool ? ` from the ${POOL_LABEL[src.pool] ?? src.pool}` : '';
   if (src.auto) return { ...base, text: `Your team left before choosing: the reward${from} was ${names}.` };
   return { ...base, text: `${src.byUser || 'Your team'} took ${names}${from}.` };
+}
+
+/** One boss clear, as the server loads it (boss-reward-02): public to every team of the event. */
+export interface BossClearSource {
+  id: string;
+  at: string;
+  team: { id: string; name: string };
+  /** The boss room's name (e.g. "Tombs of Amascut"). */
+  bossName: string;
+  place: number;
+  /** The placement reward's rarity (never the item), null beyond the rewarded places. */
+  rarity: Rarity | null;
+}
+
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+
+/** The board-wide line for a boss clear: who, which boss, which place and the reward's rarity — never the item. */
+export function bossFeedEntry(src: BossClearSource, viewerTeam: string): FeedEntry {
+  const mine = src.team.id === viewerTeam;
+  const who = mine ? 'Your team' : src.team.name;
+  return { id: src.id, at: src.at, kind: 'boss', text: `${who} cleared ${src.bossName}: ${ordinal(src.place)}${src.rarity ? `, ${cap(src.rarity)} reward` : ''}.`, byTeam: src.team.id, mine };
 }
 
 /** The entries of `feed` that are new since `seen` and were not the viewer's own doing: what the client toasts. */

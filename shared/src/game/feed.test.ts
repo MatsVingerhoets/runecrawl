@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { feedEntry, newRivalEntries, type FeedSource } from './feed.js';
+import { bossFeedEntry, feedEntry, newRivalEntries, type FeedSource } from './feed.js';
 import { DEFAULT_RULES } from './rules.js';
 
 const red = { id: 'red', name: 'Red' };
@@ -45,5 +45,15 @@ describe('feed lines (sys-11)', () => {
     const b = feedEntry(src({ id: 'b', byTeam: green, targetTeam: red }), 'green', DEFAULT_RULES)!;
     const c = feedEntry(src({ id: 'c' }), 'green', DEFAULT_RULES)!;
     expect(newRivalEntries([c, b, a], new Set(['a']))).toEqual([c]);
+  });
+});
+
+describe('boss clear lines (boss-reward-02)', () => {
+  const clear = { id: 'c1', at: '2026-10-03T10:00:00Z', team: red, bossName: 'Tombs of Amascut', place: 1, rarity: 'legendary' as const };
+  it('names the team, the boss, the place and the rarity — never the item; "Your team" for the clearing team', () => {
+    expect(bossFeedEntry(clear, 'red')).toEqual({ id: 'c1', at: clear.at, kind: 'boss', text: 'Your team cleared Tombs of Amascut: 1st, Legendary reward.', byTeam: 'red', mine: true });
+    expect(bossFeedEntry(clear, 'green')).toMatchObject({ text: 'Red cleared Tombs of Amascut: 1st, Legendary reward.', mine: false });
+    expect(bossFeedEntry({ ...clear, place: 4, rarity: null }, 'green').text).toBe('Red cleared Tombs of Amascut: 4th.');
+    expect(newRivalEntries([bossFeedEntry(clear, 'green')], new Set())).toHaveLength(1); // a rival's clear toasts
   });
 });

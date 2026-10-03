@@ -53,14 +53,14 @@ export async function grantRoomRewards(tx: Tx, ctx: RewardContext, board: Board,
 
 /**
  * The next place at a boss for this team (boss-reward-01, §9 board-wide races): an advisory lock on (event, boss room)
- * serialises clears that land in the same moment, so two teams never share a place and places never gap. A team that
- * already has a row (a re-completion, an admin re-fix) gets null: no second row, no second reward. Voided rows keep their
- * place: an undone clear never reshuffles the teams behind it.
+ * serialises clears that land in the same moment, so two teams never share a place and places never gap. A team whose
+ * clear still stands (a re-completion, an admin re-fix) gets null: no second row, no second reward. Voided rows keep
+ * their place number — an undone clear never reshuffles the teams behind it — and the team may place again later.
  */
 export async function recordBossClear(tx: Tx, eventId: string, bossRoom: string, teamId: string, now = new Date()): Promise<number | null> {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`${eventId}|${bossRoom}`}))`);
-  const rows = await tx.select({ teamId: schema.bossClears.teamId }).from(schema.bossClears).where(and(eq(schema.bossClears.eventId, eventId), eq(schema.bossClears.bossRoom, bossRoom)));
-  if (rows.some((x) => x.teamId === teamId)) return null;
+  const rows = await tx.select({ teamId: schema.bossClears.teamId, voided: schema.bossClears.voided }).from(schema.bossClears).where(and(eq(schema.bossClears.eventId, eventId), eq(schema.bossClears.bossRoom, bossRoom)));
+  if (rows.some((x) => x.teamId === teamId && !x.voided)) return null;
   const place = rows.length + 1;
   await tx.insert(schema.bossClears).values({ eventId, bossRoom, teamId, place, clearedAt: now });
   return place;

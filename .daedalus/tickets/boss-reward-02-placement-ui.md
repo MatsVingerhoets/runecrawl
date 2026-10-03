@@ -25,14 +25,22 @@ updated: 2026-10-03
 **Dependencies:** Blocked by: `boss-reward-01-placement-order`, `sys-11-event-feed`
 
 Acceptance criteria:
-- [ ] A clear produces one feed entry on every team's view, without the item name
-- [ ] Badge and standings show the right places; voided clears disappear from both
-- [ ] The winner's reward panel shows the placement title and the offer
-- [ ] Reload and WS reconnect restore feed, badges and standings
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone); owner approves
+- [x] A clear produces one feed entry on every team's view, without the item name
+- [ ] Badge and standings show the right places; voided clears disappear from both (standings done; the badge sprite waits for the owner's pick)
+- [x] The winner's reward panel shows the placement title and the offer
+- [x] Reload and WS reconnect restore feed, badges and standings (feed + standings; the badge is not built yet)
+- [x] Verified with daedalus-browse screenshots (desktop + 390 px phone); owner approves (shots taken 2026-10-03; owner review open)
 
 **Test scenarios:**
 - Given team A cleared 1st, when team B loads the board, then B sees the feed line and A's badge but not A's item.
 - Given two near-simultaneous clears, then both teams' views show the same order as `boss_clears`.
 - Given an admin voids A's clear, then badges and standings update on the next refresh; places of others are unchanged.
 - Given a 4th team clears (no reward), then the feed shows "4th" without a rarity.
+
+**Notes (2026-10-03, built live with the owner's team):**
+- Feed: `bossFeedEntry` (shared `feed.ts`) — "Your team / Team X cleared Tombs of Amascut: 1st, Legendary reward." (4th and later: "…: 4th." with no rarity); the server's `feedForTeam` merges every non-voided `boss_clears` row board-wide; the item id never appears. Live check: a 4th clear showed "Your team cleared Tombs of Amascut: 4th." and went straight to the door prompt.
+- Standings: `TeamView.bossStandings` (`BossStanding[]`, per boss room: name, clears in place order with team name / colour / time) built by `bossStandings()` in server `feed.ts`; the panel shows "Boss clears: Tombs of Amascut — 1st Team X (7m ago)" (`TextBoard.tsx`, `.standings`). Voided rows are excluded (partial unique index, migration 0009).
+- Winner's modal: title "1st place!" / "2nd place!" / "3rd place!", ask "Your 1st-place reward for the boss. Take it?". It is **held** for the boss death + door sequence (`holdsForBossSequence`, `BOSS_REWARD_HOLD_MS` = door sequence + 400 ms) while the panel shows "Claim your reward…"; the **door prompt ("The boss is defeated!") waits until the reward is answered** — otherwise the two dialogs fought for the screen. On reload the offer opens at once (no sequence to wait for).
+- Captures: `/art/reward-boss-held.png`, `/art/reward-boss-opened.png` + `-phone`, `/art/reward-boss-door.png` (Take it → "A Boss Locator! Into the bag." → door prompt), `/art/reward-boss-standings.png` + `-phone`.
+- Edge: an admin undo of the clearing drop **after the team has walked on** changes nothing (existing rule: undo recomputes the current room only), so the place stands — the admin voids by hand if needed. Flag for the owner.
+- Open: the **placement badge on the boss room** (board visual) — propose the sprite first, build after the owner's OK (memory rule). Everything else in this ticket is done.

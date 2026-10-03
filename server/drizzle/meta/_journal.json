@@ -64,6 +64,13 @@
       "when": 1791024657672,
       "tag": "0008_boss_clears",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791025274709,
+      "tag": "0009_boss_clears_partial",
+      "breakpoints": true
     }
   ]
 }

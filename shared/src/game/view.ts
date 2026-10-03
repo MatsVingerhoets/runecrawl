@@ -94,6 +94,15 @@ export interface TeamView {
   feed?: FeedEntry[];
   /** Reward offers waiting for the team's answer (reward-02); absent in fixtures. */
   pendingRewards?: PendingReward[];
+  /** Who cleared each boss, in order (boss-reward-02): public to every team; attached by the server, absent in fixtures. */
+  bossStandings?: BossStanding[];
+}
+
+export interface BossStanding {
+  /** The boss room (named here because a team may not have seen it yet: places are public, the room is not). */
+  room: RoomId;
+  name: string;
+  clears: { team: { id: string; name: string; color: string }; place: number; at: string }[];
 }
 
 /** Rooms a team knows about: everything visited plus every room adjacent to a visited one. A teleport does not

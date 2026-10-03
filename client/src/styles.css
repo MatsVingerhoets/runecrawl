@@ -236,6 +236,7 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .modal-offer-list img { width: 24px; height: 24px; image-rendering: pixelated; }
 .modal-rarity-inline { color: #6b5a30; }
 .modal-also { margin: 6px 0 0; font-size: 20px; line-height: 20px; color: #6b5a30; }
+.standings .standing { margin-right: 0.5rem; }
 .reward-waiting { color: #2a1a0a; background: #d0a048; border-color: #8a6a28; font-weight: bold; }
 
 /* sys-12: the slot whose item the board is aiming (tap again to cancel) */

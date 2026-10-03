@@ -1,0 +1,2 @@
+DROP INDEX "boss_clears_team_idx";--> statement-breakpoint
+CREATE UNIQUE INDEX "boss_clears_team_idx" ON "boss_clears" USING btree ("event_id","boss_room","team_id") WHERE "boss_clears"."voided" = false;

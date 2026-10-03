@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, or } from 'drizzle-orm';
-import { feedEntry, rewardFeedEntry, type FeedEntry } from '@runecrawl/shared';
+import { bossFeedEntry, feedEntry, placementReward, rewardFeedEntry, type BossStanding, type FeedEntry } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import type { GameContext } from './service.js';
 
@@ -9,6 +9,24 @@ import type { GameContext } from './service.js';
  * (reward-02). Names are resolved here; the words and what each side may know are `feedEntry` / `rewardFeedEntry`
  * (shared). Boss clears join when their table exists.
  */
+/** The event's boss clears that still stand (voided ones dropped), with team name and colour, in place order (boss-reward-02). */
+export async function loadBossClears(db: Db, ctx: Pick<GameContext, 'event' | 'board'>) {
+  return db
+    .select({ id: schema.bossClears.id, bossRoom: schema.bossClears.bossRoom, place: schema.bossClears.place, at: schema.bossClears.clearedAt, team: { id: schema.teams.id, name: schema.teams.name, color: schema.teams.color } })
+    .from(schema.bossClears)
+    .innerJoin(schema.teams, eq(schema.teams.id, schema.bossClears.teamId))
+    .where(and(eq(schema.bossClears.eventId, ctx.event.id), eq(schema.bossClears.voided, false)))
+    .orderBy(schema.bossClears.bossRoom, schema.bossClears.place);
+}
+
+/** Standings per boss room, in the board's labyrinth order; bosses nobody cleared are left out. */
+export async function bossStandings(db: Db, ctx: Pick<GameContext, 'event' | 'board'>): Promise<BossStanding[]> {
+  const clears = await loadBossClears(db, ctx);
+  return ctx.board.labyrinths
+    .map((l) => ({ room: l.boss, name: ctx.board.rooms[l.boss]?.name ?? l.name, clears: clears.filter((c) => c.bossRoom === l.boss).map((c) => ({ team: c.team, place: c.place, at: c.at.toISOString() })) }))
+    .filter((s) => s.clears.length > 0);
+}
+
 export async function feedForTeam(db: Db, ctx: GameContext): Promise<FeedEntry[]> {
   const me = ctx.team.id;
   const rows = await db
@@ -23,7 +41,6 @@ export async function feedForTeam(db: Db, ctx: GameContext): Promise<FeedEntry[]
     .where(and(eq(schema.rewardLog.eventId, ctx.event.id), eq(schema.rewardLog.teamId, me)))
     .orderBy(desc(schema.rewardLog.createdAt))
     .limit(ctx.rules.feed.size);
-  if (rows.length === 0 && rewards.length === 0) return [];
   const teamIds = [...new Set(rows.flatMap((r) => [r.teamId, ...(r.targetTeamId ? [r.targetTeamId] : [])]))];
   const userIds = [...new Set([...rows, ...rewards].flatMap((r) => (r.userId ? [r.userId] : [])))];
   const teams = new Map(teamIds.length ? (await db.select({ id: schema.teams.id, name: schema.teams.name }).from(schema.teams).where(inArray(schema.teams.id, teamIds))).map((t) => [t.id, t]) : []);
@@ -42,5 +59,9 @@ export async function feedForTeam(db: Db, ctx: GameContext): Promise<FeedEntry[]
     if (e) entries.push(e);
   }
   for (const r of rewards) entries.push(rewardFeedEntry({ id: r.id, at: r.createdAt.toISOString(), source: r.source, pool: r.pool, items: r.items, auto: r.auto, byUser: r.userId ? users.get(r.userId) : null }));
+  // boss-reward-02: every team reads every clear (places are public; the item stays with its team)
+  for (const c of await loadBossClears(db, ctx)) {
+    entries.push(bossFeedEntry({ id: c.id, at: c.at.toISOString(), team: { id: c.team.id, name: c.team.name }, bossName: ctx.board.rooms[c.bossRoom]?.name ?? c.bossRoom, place: c.place, rarity: placementReward(c.place, ctx.rules) }, me));
+  }
   return entries.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, ctx.rules.feed.size);
 }

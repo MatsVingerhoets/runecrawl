@@ -1,5 +1,5 @@
 import { agoLabel } from './ago';
-import { itemName, requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
+import { itemName, ordinal, requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
 import { Feed } from './Feed';
 import { itemLabel } from './Hotbar';
 import type { GameSnapshot } from './useGame';
@@ -89,6 +89,16 @@ export function TextBoard({ game, error, onMove, onUseKey, onOpenChest, lastLoot
           </span>
         ))}
       </p>
+      {!!view.bossStandings?.length && (
+        <p className="status standings">
+          Boss clears:{' '}
+          {view.bossStandings.map((b) => (
+            <span key={b.room} className="standing">
+              <strong>{b.name}</strong> — {b.clears.map((c) => `${ordinal(c.place)} ${c.team.name} (${agoLabel(c.at)})`).join(', ')}{' '}
+            </span>
+          ))}
+        </p>
+      )} {/* boss-reward-02: public places, never the item */}
       {view.feed && <Feed entries={view.feed} />} {/* sys-11 */}
     </section>
   );
