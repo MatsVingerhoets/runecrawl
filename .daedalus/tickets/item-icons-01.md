@@ -1,6 +1,6 @@
 ---
 title: Item icons: one pixel-art icon per inventory item
-status: todo
+status: doing
 created: 2026-09-29
 updated: 2026-10-03
 ---
@@ -8,7 +8,7 @@ updated: 2026-10-03
 Owner, 2026-09-29: the hotbar and the chest animation both need a sprite per item. Through `art/CONTENT-KIT.md` as `ui_item_<name>_01` (e.g. `ui_item_key_bronze_01`): one prototype first (the bronze key, derived from `content_key_01`) judged in a hotbar slot and in a room, then the set. Items today: bronze / iron / steel keys; planned: shield, dash, skip, clairvoyance, steal.
 
 Acceptance criteria:
-- [ ] Icon size and slot fit agreed with the owner on the prototype (same pixel density as the kit)
+- [x] Icon size and slot fit agreed with the owner on the prototype (same pixel density as the kit) — Oracle Eye approved 2026-10-03 ("this looks much better")
 - [ ] Keys done as a family (one shape, metal tones per key); every icon passes `scripts/content-check.mjs`
 - [ ] Icons for planned items made when those items land (list kept in this ticket); cost estimated before any generation
 - [ ] Atlas + `/content-kit` gallery updated; owner approves
@@ -24,3 +24,5 @@ Prototype BUILT 2026-10-03 (awaiting the owner): `ui_item_oracle_eye_01` + `_m` 
 2026-10-03 owner: "it looks a bit weird in the modal" (5× shows the take's rough pixels) → redrawn as an authored grid in `scripts/icon-kit.mjs` (vesica lens, gold iris, slit pupil, sandstone sclera, brown lid), same colours; the skill now says: icons = generated sketch → authored grid. Captures refreshed; awaiting the owner's verdict on the redrawn eye.
 
 2026-10-03 redo under the refined skill (owner: "retry the oracle eye icon with the new updated skill"): spec `ui_item_oracle_eye_01` — Oracle Eye, 24×24 (→ 48 / 120 px), route generated-concept→authored (concept = take 2 reused, 0 USD), judged in hotbar slot + modal. Design: tilted Egyptian almond silhouette (§4B), iris primary / lids secondary / glint + tail accents (§4C), top-left light with cast shadow (§4E), stone lids vs gold iris (§4F). All three sizes pass `content-check --icon`; captures refreshed; awaiting the owner's verdict.
+
+2026-10-03 owner APPROVED the Oracle Eye prototype ("this looks much better") → family starts, batch by batch, each icon through the skill's §4 rules + self-critique; first the items in the owner's live bag (smoke-bomb, lockpick-set, sealed-pouch, skeleton-key, tracking-rune), then the rest.
