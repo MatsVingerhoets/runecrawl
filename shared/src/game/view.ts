@@ -1,6 +1,7 @@
 import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
 import { DEFAULT_RULES, type EventRules } from './rules.js';
 import { effectiveTask, modifierSummary } from './modifiers.js';
+import { activeEffects, type ActiveEffect } from './effects.js';
 import type { FeedEntry } from './feed.js';
 import type { LabyrinthId, Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, PendingReward, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
 
@@ -98,6 +99,8 @@ export interface TeamView {
   bossStandings?: BossStanding[];
   /** team-panel-01: the team's latest tracked drops (own team only), newest first; `visible` = how many the panel shows before "older". */
   recentDrops?: { visible: number; drops: TeamDrop[] };
+  /** team-panel-02: the team's persistent / pending effects, data-driven (shared `activeEffects`). */
+  activeEffects?: ActiveEffect[];
 }
 
 export interface BossStanding {
@@ -134,7 +137,7 @@ export function knownRooms(board: Board, state: TeamState): Set<RoomId> {
  * Fog-of-war projection of the authoritative state. This is the ONLY shape that may leave the server.
  * `revealAll` (admin preview only) exposes every room and edge; chest contents stay hidden even then.
  */
-export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers'> = DEFAULT_RULES): TeamView {
+export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands'> = DEFAULT_RULES): TeamView {
   const fog = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
   const known = revealAll ? fog : knownRooms(board, state);
   const intelOf = (id: RoomId): RoomIntel | undefined => {
@@ -196,6 +199,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     sightings: state.sightings,
     hints: state.hints,
     pendingRewards: state.pendingRewards,
+    activeEffects: activeEffects(state, board, rules), // team-panel-02: derived from the own state only
   };
 }
 

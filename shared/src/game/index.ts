@@ -16,3 +16,4 @@ export * from './feed.js';
 export * from './rewards.js';
 export * from './progress.js';
 export * from './pending.js';
+export * from './effects.js';

@@ -215,6 +215,20 @@ button.secondary:hover { background: #4a3826; }
 .drop-entry.rarity-common .drop-item { color: #a09070; }
 .team-panel-more { font: inherit; font-size: 14px; margin: 4px 0 0; padding: 1px 8px; background: #2c1f10; color: #d0a048; border: 2px solid #5a2d0c; border-radius: 0; box-shadow: none; cursor: pointer; }
 .team-panel-more:hover, .team-panel-more:focus-visible { color: #ffb000; outline: none; border-color: #8a6a28; }
+/* team-panel-02: active effects — icon | name, description, optional progress bar, muted condition */
+.effect-list { list-style: none; margin: 0; padding: 0; }
+.effect-entry { display: grid; grid-template-columns: 20px 1fr; column-gap: 0.5rem; padding: 3px 0; border-bottom: 1px solid #3a2a1a; }
+.effect-entry:last-child { border-bottom: 0; }
+.effect-icon { grid-row: 1 / span 4; align-self: start; margin-top: 1px; image-rendering: pixelated; }
+.effect-name { color: #d0a048; }
+.effect-count { color: #ffb000; }
+.effect-desc { color: #e8d9b0; }
+.effect-cond { color: #8a7a5a; font-size: 14px; }
+.effect-progress { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 0.5rem; margin: 2px 0 1px; }
+.effect-bar { display: block; height: 8px; background: #0f0b08; border: 2px solid #5a2d0c; box-shadow: inset 0 0 0 1px #221c16; }
+.effect-fill { display: block; height: 100%; background: #d0a048; }
+.effect-completion .effect-fill { background: #b33a2a; }
+.effect-numbers { color: #e8d9b0; font-size: 14px; }
 @keyframes hud-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 176, 0, 0.0); } 50% { box-shadow: 0 0 10px 3px rgba(255, 176, 0, 0.55); } }
 @media (max-width: 559px) {
   .hud-row { gap: 0.4rem 0.6rem; }
