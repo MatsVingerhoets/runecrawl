@@ -16,6 +16,8 @@ import { useGame } from './game/useGame';
 import { bossDoorSceneView, contentSceneTeams, contentSceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 
+const TEXT_PANEL_KEY = 'rc-text-panel'; // hud-04
+
 type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'user'; me: Me };
 
 function useMe(): AuthState {
@@ -52,6 +54,9 @@ export function App() {
   // a teammate (or a drop) changed the team first: the hero says so on the refreshed board (sys-16)
   const onStale = useCallback((v: TeamView) => setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: STALE_LINE }), []);
   const { game, error, act, reveal, setReveal, freeMove: freeMoveOn, setFreeMove } = useGame(auth.kind === 'user', onStale);
+  // hud-04: the old text panel is an admin dev aid only (owner: no text lists on the play screen); off by default, remembered per browser
+  const [textPanel, setTextPanelState] = useState(() => localStorage.getItem(TEXT_PANEL_KEY) === '1');
+  const setTextPanel = useCallback((on: boolean) => { localStorage.setItem(TEXT_PANEL_KEY, on ? '1' : '0'); setTextPanelState(on); }, []);
   const [lastLoot, setLastLoot] = useState<string[] | null>(null);
   const freeMove = import.meta.env.DEV && freeMoveOn && auth.kind === 'user' && auth.me.isAdmin;
   const onMove = useCallback((to: string) => void act(freeMove ? 'dev-move' : 'move', { to }).then(() => setLastLoot(null)), [act, freeMove]);
@@ -282,7 +287,20 @@ export function App() {
               <input type="checkbox" checked={freeMoveOn} onChange={(e) => setFreeMove(e.target.checked)} /> free move
             </label>
           )}
+          {me.isAdmin && (
+            <label className="reveal" title="Admin dev aid: the old text panel under the board (players never see it)">
+              <input type="checkbox" checked={textPanel} onChange={(e) => setTextPanel(e.target.checked)} /> text panel
+            </label>
+          )}
           {me.isAdmin && <a href="/admin">Dungeon master</a>}
+          <details className="menu"> {/* hud-04: Dink setup moved off the play screen into a small header menu */}
+            <summary title="Dink setup">Setup</summary>
+            <div className="menu-panel">
+              <p><strong>RSN:</strong> {me.rsn ?? 'not set yet — ask the dungeon master'}</p>
+              <p>In RuneLite, open the "Dink for Discord" plugin, set Min Loot Value to 0 and paste this as the Loot webhook URL. Keep it private: it identifies you.</p>
+              <code>{me.dinkWebhookUrl}</code>
+            </div>
+          </details>
           <form method="post" action="/api/auth/logout">
             <button type="submit" className="link">
               Log out
@@ -304,7 +322,11 @@ export function App() {
           )}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
           {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} onClose={() => setRewardHidden(pendingReward.id)} />} {/* reward-02 */}
-          <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} onOpenReward={() => setRewardHidden(null)} />
+          {!game.event && <p className="status">No event is running, or you are not on a team yet.</p>}
+          {error && <div className="toast toast-error" role="alert">{error}</div>} {/* hud-04: a failed action, where the panel used to print it */}
+          {me.isAdmin && textPanel && ( // hud-04: dev aid only
+            <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} onOpenReward={() => setRewardHidden(null)} />
+          )}
           {boss.open && boss.prompt && !rewardShowing && ( // boss-reward-02: the placement reward first, the door prompt after
             <BossPrompt
               kind={boss.prompt.kind}
@@ -316,11 +338,6 @@ export function App() {
       ) : (
         <p className="status">Loading the dungeon...</p>
       )}
-      <details className="dink">
-        <summary>Dink setup · RSN: {me.rsn ?? 'not set yet — ask the dungeon master'}</summary>
-        <p>In RuneLite, open the "Dink for Discord" plugin, set Min Loot Value to 0 and paste this as the Loot webhook URL. Keep it private: it identifies you.</p>
-        <code>{me.dinkWebhookUrl}</code>
-      </details>
     </main>
   );
 }

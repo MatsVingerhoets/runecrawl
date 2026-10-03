@@ -123,6 +123,16 @@ button.link:hover { background: none; color: #e8d9b0; }
 .game .board { max-width: none; margin-top: 0.6rem; }
 .game .dink { margin: 0.6rem 0; max-width: none; }
 .topbar .reveal { color: #8a7a5a; font-size: 0.9rem; cursor: pointer; }
+/* hud-04: the setup menu — a small dropdown under the header; the only place Dink setup lives now */
+.topbar .menu { position: relative; }
+.topbar .menu > summary { cursor: pointer; color: #ffb000; list-style: none; }
+.topbar .menu > summary::-webkit-details-marker { display: none; }
+.topbar .menu[open] > summary { color: #e8d9b0; }
+.topbar .menu-panel { position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 45; width: min(92vw, 30rem); padding: 0.7rem 0.9rem; background: #2c1f10; color: #8a7a5a; border: 2px solid #d0a048; box-shadow: 0 4px 0 #0b0806; text-align: left; font-size: 0.85rem; }
+.topbar .menu-panel p { margin: 0 0 0.5rem; }
+.topbar .menu-panel strong { color: #e8d9b0; }
+.topbar .menu-panel code { display: block; padding: 0.5rem; background: #221c16; color: #e8d9b0; word-break: break-all; user-select: all; }
+.toast-error { top: 5.5rem; border-color: #ff7b5c; cursor: default; }
 /* dev spec viewer (/content-kit, /room-kit) */
 .spec { max-width: 64rem; margin: 0 auto; padding: 1rem 1.2rem 4rem; font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.5; }
 .spec nav { display: flex; gap: 1.2rem; margin-bottom: 1rem; }
