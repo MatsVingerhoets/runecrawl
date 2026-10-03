@@ -121,6 +121,7 @@ Art threads alongside, owner-paced (one sprite at a time): `sys-15` effect visua
 
 ## Open questions / blockers
 - item-icons-01 / hud-05: none — blocked only on the owner's verdict on pass 4, the cloak copy and the wider HUD row. RD credits were not spent in pass 4 (all icons are authored grids); balance ≈ USD 8.41 at the last check.
+- **Desktop-first (owner 2026-10-03):** no more phone work or 390-px captures — verify at 1280 px, glance at ~1024 px for tablets at most. The existing phone CSS stays but is frozen.
 - Keycloak (see DECISIONS): BFF — confidential client + PKCE, DB-backed 30-day session cookie decoupled from Keycloak SSO. **Done: realm `osrs` on keycloak.matsv.me, confidential client `runecrawl` with PKCE S256, client roles `admin` + `user` (player), group `runecrawl-players` → `user`; all four `KEYCLOAK_*` env vars present in dev and verified (discovery 200, secret accepted).** Staging/prod: add their redirect + post-logout URIs to the same client and set the env vars per tier. Open: auto-create user record on first login of a `player` (admin then only sets RSN + team)? Later option: Discord login via a Keycloak Discord IdP extension (ClashbotApp fork supports KC 26).
 - Discord bot token / app ID / guild ID — needed before `discord-bot`.
 - Event start date; real board content (brainstorm later — placeholders for now). **Also gates content-kit-06/07: which OSRS boss/monster stands in each task room decides the enemy sprites.**
