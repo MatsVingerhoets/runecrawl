@@ -1,6 +1,6 @@
 ---
 title: Retire the text panel from the play screen
-status: todo
+status: doing
 created: 2026-10-03
 updated: 2026-10-03
 ---
