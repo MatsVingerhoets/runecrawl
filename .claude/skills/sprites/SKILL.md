@@ -30,11 +30,9 @@ Memory rules that bind here:
 
 A sprite is not finished because it passes a palette or script check.
 
-It must also **read correctly as its subject**.
+It must also read correctly as its subject.
 
----
-
-# 0. Before anything: the spec line
+## 0. Before anything: the spec line
 
 Write one line into the ticket and say it in chat before generating or drawing:
 
@@ -57,7 +55,7 @@ Current authored sizes:
 - bosses: ≈ 40×48 authored → ×2 on screen
 - enemies: ≤ 32×32
 
-A family gets **ONE prototype approved first**.
+A family gets ONE prototype approved first.
 
 Examples:
 
@@ -69,9 +67,7 @@ Examples:
 
 Do not build the family before the prototype is approved.
 
----
-
-# 1. Pick the route
+## 1. Pick the route
 
 | Subject | Route | Why |
 |---|---|---|
@@ -80,9 +76,9 @@ Do not build the family before the prototype is approved.
 | **Item icons — any subject** | **Generated concept → authored final** — one RD take for visual direction, then redraw deliberately in `scripts/icon-kit.mjs` | the modal displays icons at 5×; generated wobble, vague form and accidental pixels become obvious |
 | Frames of an approved sprite | **Derived** — transform the approved PNG using a script such as `scripts/warden-kit.mjs` | animation frames must remain visually consistent |
 
-## Important rule for item icons
+### Important rule for item icons
 
-Retro Diffusion is **concept art only**.
+Retro Diffusion is concept art only.
 
 Do not trace the generated take blindly.
 
@@ -102,9 +98,7 @@ Generation suggests the design.
 
 The authored grid decides the final sprite.
 
----
-
-# 2. Generation cost
+## 2. Generation cost
 
 Generation costs real money.
 
@@ -127,110 +121,699 @@ Do not generate repeated takes trying to brute-force a weak design.
 
 If a take contains a useful concept but weak execution, author it.
 
----
-
-# 3. References — bosses and monsters
+## 3. References — bosses and monsters
 
 Bosses and monsters are based on their OSRS look.
 
-The **OSRS Wiki is the only source** for both the name and visual reference.
+The OSRS Wiki is the only source for both the name and visual reference.
 
 ```bash
 node scripts/sprite-ref.mjs "Tumeken's Warden"
 node scripts/sprite-ref.mjs Zulrah --file "Zulrah (serpentine).png"
 ```
 
-Each writes `art/ref/wiki/<slug>.png`.
+This writes:
 
-That folder is **git-ignored on purpose**: the renders are Jagex's copyright and are a design reference only.
+`art/ref/wiki/<slug>.png`
 
-- never committed
-- never shipped
-- never pasted into the atlas
+That folder is git-ignored intentionally.
 
-In the generation call:
+The reference is:
 
-- pass the reference as `reference_images` (RD Pro styles take up to 9)
-- add the approved kit sprites the new one must sit beside, e.g. `art/gen/boss_warden_01.png` for a second boss
-- downscale the wiki render to ≤ 256 px on the long side first (no ImageMagick here — use `pngjs` as in `scripts/sprite-snap.mjs`)
-- describe the SUBJECT: shape, pose, colours, "whole body visible", "a small margin around the figure", "on a plain white background"
-- never write "pixel art", never "fantasy RPG icon"
-- `bypass_prompt_expansion: true`, `remove_bg: true`, `input_palette` = the kit swatch when the style accepts one
-- note the seed for the log
+- not committed
+- not shipped
+- not pasted into the atlas
+- used only as design reference
 
----
+For generation, pass the source as `reference_images`.
 
-# 4. Check readability and form
+RD Pro supports up to 9 references.
 
-Before any palette work, look at the take or the grid at 8× (a quick `pngjs` nearest-neighbour upscale) and at its real screen size, and answer honestly:
+Also include approved RuneCrawl sprites when visual matching matters, for example:
 
-- does it read as its subject at a glance, without the name next to it?
-- is the silhouette clean and the main shape symmetric where the subject is symmetric?
-- is there one focal detail (the pupil, the key's bow, the boss's eye) and does it stand out?
-- is the outline closed and even, with no accidental notches or stray pixels?
-- do the materials read (stone vs gold vs cloth) with the kit's one highlight + one shadow step?
+`art/gen/boss_warden_01.png`
 
-A take that fails here is **not** fixed by snapping colours. Author it (§1), or redraw the authored grid. Do not keep rolling takes.
+Downscale wiki renders to ≤ 256 px on the long side before sending.
 
----
+ImageMagick is not installed.
 
-# 5. Make it kit-legal
+Use the `pngjs` nearest-neighbour approach from:
+
+`scripts/sprite-snap.mjs`
+
+The MCP tools take base64 image data, not file paths: encode the downscaled PNG (`base64 -w0 <file>`) and pass that.
+
+### Prompt style
+
+Describe the actual subject:
+
+- body shape
+- silhouette
+- pose
+- colours
+- major distinguishing features
+- whole body visible
+- small margin around subject
+- plain white background
+
+Do not use vague prompt language such as:
+
+- "pixel art"
+- "fantasy RPG icon"
+- "retro game item"
+
+Use:
+
+`bypass_prompt_expansion: true`
+
+`remove_bg: true`
+
+Use `input_palette` when supported.
+
+Record the seed.
+
+## 4. Visual design rules
+
+Before worrying about palette legality, judge whether the sprite is actually good.
+
+For item icons especially, use this construction order:
+
+1. silhouette
+2. large forms
+3. key identifying feature
+4. shading / material
+5. small accents
+
+Do not start with tiny details.
+
+At 24×24, every pixel cluster must earn its place.
+
+## 4A. One-second readability test
+
+Before snapping or polishing an item icon, inspect it at:
+
+- authored 24×24
+- hotbar scale: 48 px
+- modal scale: 120 px
+
+Ask:
+
+> If someone saw this for one second without the item name, would they understand what kind of object it is?
+
+If no:
+
+- change the silhouette
+- exaggerate the identifying feature
+- simplify internal shapes
+- improve lighting
+- redraw
+
+Do not rely on the item name to explain the sprite.
+
+## 4B. Silhouette rule
+
+The outer silhouette should contribute to recognition.
+
+Bad:
+
+- generic oval
+- generic square
+- generic blob
+- meaning exists only as an internal symbol
+
+Good:
+
+- distinctive projection
+- recognizable handle
+- uneven mass where appropriate
+- clear opening / blade / gem / hook / pouch / buckle / spike / lens
+- intentional negative space
+
+The silhouette does not have to identify the exact item alone, but it should narrow the object category.
+
+## 4C. Shape hierarchy
+
+Every icon should have visual hierarchy.
+
+Use:
+
+- 1 primary shape
+- 1–2 secondary forms
+- 0–2 tiny accents
+
+The eye should know where to look first.
+
+Do not give every edge, panel and detail equal contrast.
+
+Avoid icons where:
+
+- every region is equally important
+- both halves mirror each other with no focal point
+- internal detail competes with the silhouette
+
+## 4D. Focal feature
+
+Every item icon must have one dominant identifying feature.
+
+Examples:
+
+- key → teeth / bow
+- compass → needle
+- potion → liquid + stopper
+- eye → iris
+- bomb → fuse
+- shield → shield face / emblem
+- scroll → rolled ends
+- pouch → opening / drawstring
+
+If the icon has no obvious focal feature, redesign it before polishing.
+
+The focal feature may be slightly exaggerated for readability.
+
+Readability is more important than realistic proportions.
+
+## 4E. Value groups and lighting
+
+Use 2–3 clear value groups where possible:
+
+- shadow
+- midtone
+- highlight
+
+Do not fill the icon with several near-identical midtones.
+
+Default RuneCrawl icon light direction:
+
+> top-left
+
+Unless an existing family has a different established convention.
+
+This is the rule for UI icons (hotbar, modal). Board content — enemies, bosses, kit pieces — keeps the kit's own rule from `art/CONTENT-KIT.md` §1: even light from straight above, block tops one step lighter, undersides one step darker, no specular dots, no rim light, no glow.
+
+Lighting must describe the form.
+
+Highlights should not simply trace every edge.
+
+Avoid:
+
+- full outline highlights
+- random bright pixels
+- equal brightness on opposing surfaces
+- central highlights unrelated to shape
+
+## 4F. Material readability
+
+The icon should communicate its dominant material.
+
+Possible material reads include:
+
+- metal
+- wood
+- stone
+- bone
+- cloth
+- leather
+- glass
+- gem
+- magical energy
+
+Use material-specific cues.
+
+### Metal
+
+- harder highlight
+- stronger value contrast
+- small bright specular regions
+- crisp planes
+
+### Wood
+
+- softer value transitions
+- limited directional grain
+- less specular contrast
+
+### Stone
+
+- chunkier shapes
+- dull highlights
+- irregular edges sparingly
+
+### Bone
+
+- warmer highlight
+- softer material contrast
+- uneven organic shape
+
+### Cloth / leather
+
+- softer folds
+- fewer sharp highlights
+- curved value transitions
+
+### Glass / gem
+
+- stronger internal contrast
+- deliberate specular highlights
+- clear light-facing and dark-facing planes
+
+### Magic / energy
+
+- internal brightness
+- controlled glow-like contrast
+- still retain a readable core shape
+
+Texture should support the material.
+
+Do not use texture as filler.
+
+## 4G. Detail budget
+
+At 24×24:
+
+- 1 primary feature
+- 1–2 secondary forms
+- 0–2 tiny accents
+
+Remove any pixel cluster that does not improve:
+
+- recognition
+- material
+- depth
+- focal hierarchy
+
+Tiny decorative noise is not detail.
+
+Detail should survive both 48 px and 120 px display.
+
+## 4H. Perspective and pose
+
+Do not default every icon to a perfectly centered front view.
+
+Prefer a slight angle or tilt when it improves:
+
+- silhouette
+- depth
+- readability
+- material
+
+Use strict symmetry only when the item's identity benefits from it.
+
+A small controlled asymmetry often reads better than perfect bilateral symmetry.
+
+Do not introduce asymmetry merely for decoration.
+
+## 4I. Common icon failure modes
+
+Reject or redraw if any of these apply.
+
+### Pancake form
+
+The icon has an outline but little believable volume.
+
+Fix with:
+
+- stronger planes
+- clearer lighting
+- better overlap
+- stronger value separation
+
+### Center-stripe syndrome
+
+A single vertical line, stripe or symbol carries most of the visual identity.
+
+The object should read from shape and structure too.
+
+### Muddy middle
+
+Too many similar midtones collect in the center.
+
+Reduce colours or strengthen separation.
+
+### Ambiguous appendages
+
+Side bulges or protrusions do not clearly represent anything.
+
+Either define them or remove them.
+
+### Symmetry without hierarchy
+
+Both sides mirror each other but nothing attracts the eye.
+
+Create a focal feature.
+
+### Over-beveling
+
+Every edge receives a highlight.
+
+This flattens the object instead of giving it depth.
+
+### Outline dependence
+
+Removing the dark outline would destroy the perceived form.
+
+Interior shading should also describe the object.
+
+### Generated wobble
+
+The contour drifts by single pixels without structural reason.
+
+Correct the outline manually.
+
+### Decorative noise
+
+Tiny colour clusters exist solely because the generated take contained them.
+
+Remove them.
+
+### Modal collapse
+
+The sprite looks acceptable at hotbar scale but looks:
+
+- empty
+- crude
+- muddy
+- accidental
+- badly proportioned
+
+when shown at 120 px.
+
+Author it more deliberately.
+
+### Palette-legal but dead
+
+The icon passes `content-check` but lacks:
+
+- focal point
+- volume
+- character
+- subject clarity
+
+Passing the script is not visual approval.
+
+## 5. Generated concept → authored final
+
+For item icons:
+
+1. generate one concept take
+2. inspect the concept
+3. identify what is worth keeping
+4. discard accidental details
+5. author the final pixel grid manually
+
+Before redrawing, explicitly identify:
+
+- intended silhouette
+- primary form
+- secondary forms
+- focal feature
+- light direction
+- dominant material
+
+The authored version should normally be cleaner and more readable than the generated take.
+
+Do not preserve generated mistakes because they happened to exist in the concept.
+
+If the generated concept does not read as the subject, do not keep rerolling indefinitely.
+
+Either:
+
+- modify the prompt once if the concept is fundamentally wrong
+- or switch to authored design
+
+## 6. Make it kit-legal
 
 ```bash
-node scripts/kit-swatch.mjs [--extra "#8e6e2c"]                     # the palette PNG for `input_palette` (art/gen/kit_swatch.png)
-node scripts/sprite-snap.mjs art/gen/<take>.png art/gen/<name>.png --canvas 24 --max-colours 12   # icons: fixed canvas
-node scripts/sprite-snap.mjs art/gen/<take>.png art/gen/<name>.png --extra "#8e6e2c,#a53f2a" --pad 1  # figures: trim + margin
-node scripts/sprite-scale.mjs art/gen/<name>.png art/gen/<name>_m.png 20   # and 16 for `_s` — local, keeps transparency
-node scripts/content-check.mjs art/gen/<name>.png [--icon] [--large] [--bone]
+node scripts/kit-swatch.mjs [--extra "#8e6e2c"]
+
+node scripts/sprite-snap.mjs \
+  art/gen/<take>.png \
+  art/gen/<name>.png \
+  --canvas 24 \
+  --max-colours 12
+
+node scripts/sprite-snap.mjs \
+  art/gen/<take>.png \
+  art/gen/<name>.png \
+  --extra "#8e6e2c,#a53f2a" \
+  --pad 1
+
+node scripts/sprite-scale.mjs \
+  art/gen/<name>.png \
+  art/gen/<name>_m.png \
+  20
+
+node scripts/sprite-scale.mjs \
+  art/gen/<name>.png \
+  art/gen/<name>_s.png \
+  16
+
+node scripts/content-check.mjs \
+  art/gen/<name>.png \
+  [--icon] \
+  [--large] \
+  [--bone]
 ```
 
-- `sprite-snap` hardens alpha to 0/255, snaps every colour to the nearest kit colour (plus the material tones allowed with `--extra`), merges the rarest colours until `--max-colours` remain, and either centres the sprite on a fixed `--canvas` (icons) or trims and pads a transparent margin so nothing touches the edge (figures).
-- `sprite-scale` derives the smaller hotbar sizes by majority colour. Never use Retro Diffusion's `k_centroid_downscale` for that — it flattens transparency to black.
-- `content-check` is the acceptance test from `art/CONTENT-KIT.md` §8. `--icon` lets a UI icon carry up to 60 % highlight pixels (it sits in the dark slot and must read at 48 px), `--large` allows 16 colours for bosses, `--bone` relaxes the highlight rule for bone-coloured subjects.
-- Authored grids (`scripts/<kit>-kit.mjs`, `scripts/icon-kit.mjs`) write both `art/gen/` and `client/public/art/ui/` themselves; they still run through `content-check`.
+`sprite-snap`:
 
----
+- hardens alpha to 0/255
+- snaps colours to nearest kit colour
+- allows approved material tones through `--extra`
+- merges rare colours until `--max-colours`
+- centres icons on fixed canvas
+- trims figures
+- adds transparent margin
 
-# 6. Inspect it in the real UI
+`sprite-scale` derives smaller hotbar sizes using majority colour.
 
-Icons: copy to `client/public/art/ui/<name>.png`, add the item id to `ICONS` in `client/src/game/itemIcon.ts`, write `_m` and `_s` too. Board / boss pieces: the `art/manifest.json` row + `npm run art:build`.
+Never use Retro Diffusion `k_centroid_downscale` for `_m` or `_s`.
 
-Then capture with the browser skill, at both widths, in the real UI — never a preview strip alone:
+It flattens transparency to black.
 
-- icon → the hotbar slot (`/preview?scene=hotbar` and the live hotbar) **and** the item modal (5×), desktop + `--width 390`
-- enemy / boss → inside its room on the live board, hero beside it for scale
-- animation → two or three frames apart, plus the console check
+`content-check` is the acceptance test from `art/CONTENT-KIT.md` §8.
 
-Look at every capture yourself before showing it. Save the ones the owner will judge under `client/public/art/<ticket>-*.png` and link them as full `https://runecrawl-dev.matsv.me/art/...` URLs.
+Options:
 
----
+- `--icon` → up to 60% highlight pixels
+- `--large` → up to 16 colours for bosses
+- `--bone` → relaxed highlight rules for bone subjects
 
-# 7. Log it
+Important:
 
-Add a row to `art/PROMPTS.md` (the batch table of that track): sprite, recipe (style, size, palette, references, seed), prompt, cost, result / lesson.
+> `content-check` validates technical kit compliance. It does not validate visual quality.
 
-- for authored sprites the recipe is the script name and the cost is 0 USD
-- a rejected take or sprite stays in the log with the reason
-- a lesson that changes the loop also goes into this skill
+A sprite that fails to read as its subject must be redesigned, not merely palette-snapped.
 
----
+## 7. Self-critique before placement
 
-# 8. Get the owner's approval
+Before placing the sprite into the game, write a short internal critique.
 
-Stop and show the owner the ONE sprite: "here is the prototype in a slot and in the modal, OK to do the family?"
+Exactly three points:
 
-- no family work before that answer
-- record the verdict in the ticket and `.daedalus/PROGRESS.md`
-- if the owner names a problem (shape, brightness, material), fix that sprite and show it again — do not move on
+- **reads well:** what works visually
+- **weakest area:** what is least convincing
+- **show-worthy because:** why this version is good enough for owner review
 
----
+Example:
 
-# Checklist (copy into the ticket)
+> reads well: clear compass silhouette and strong needle focal point  
+> weakest area: outer brass rim still slightly heavy  
+> show-worthy because: immediately reads at 48 px and retains structure at modal scale
 
-- [ ] spec line in the ticket; cost estimated and stated
-- [ ] reference fetched with `sprite-ref` (bosses / monsters) — in `art/ref/wiki/`, not committed
-- [ ] readability and form checked at 8× and at screen size (§4)
-- [ ] take snapped (+ `sprite-scale` for `_m` / `_s`) + `content-check` PASS, or authored in a kit script
-- [ ] all sizes written, icon map / manifest updated, atlas rebuilt
-- [ ] captures: real UI, desktop + 390 px, looked at, linked as full URLs
-- [ ] `art/PROMPTS.md` row; owner's verdict recorded before the family
+If you cannot explain why it is show-worthy, revise it before continuing.
+
+## 8. Place it and inspect it
+
+### Icons
+
+Copy to:
+
+`client/public/art/ui/<name>.png`
+
+The kit scripts write both locations.
+
+Add the item id to:
+
+`client/src/game/itemIcon.ts`
+
+Write:
+
+- base
+- `_m`
+- `_s`
+
+Capture the sprite in:
+
+- `/preview?scene=hotbar`
+- live hotbar
+- item modal
+- desktop
+- `--width 390`
+
+Judge both contexts.
+
+A sprite may read differently in a slot than in the modal.
+
+### Board / boss pieces
+
+Update:
+
+`art/manifest.json`
+
+Then:
+
+```bash
+npm run art:build
+```
+
+Capture it:
+
+- in its actual room
+- beside the hero for scale
+- against the real room palette
+
+Do not judge it only against transparency or a preview strip.
+
+### Animation
+
+Capture:
+
+- two or three frames apart
+- actual game placement
+- console check
+
+## 9. Review criteria
+
+Before owner review, verify:
+
+### Subject
+
+- immediately recognizable
+- focal feature obvious
+- silhouette supports identity
+
+### Form
+
+- believable volume
+- consistent perspective
+- clean overlaps
+- no ambiguous protrusions
+
+### Lighting
+
+- consistent direction
+- values separate forms
+- no random highlights
+
+### Material
+
+- dominant material reads correctly
+- texture is intentional
+
+### Pixel quality
+
+- clean clusters
+- no generated wobble
+- no useless isolated pixels
+- no accidental tangents
+
+### UI
+
+- readable at 48 px
+- deliberate at 120 px
+- readable at mobile size
+- visually belongs beside existing sprites
+
+If any category fails badly, revise before showing it.
+
+## 10. Save review captures
+
+Save captures under:
+
+`client/public/art/<ticket>-*.png`
+
+Link them using full URLs:
+
+`https://runecrawl-dev.matsv.me/art/...`
+
+Show the sprite in context.
+
+Do not present only:
+
+- raw PNG
+- enlarged nearest-neighbour preview
+- palette strip
+
+The owner judges the in-game result.
+
+## 11. Log and ask
+
+Add a row to:
+
+`art/PROMPTS.md`
+
+Record:
+
+- sprite
+- route
+- style
+- size
+- palette
+- references
+- seed
+- prompt
+- cost
+- result
+- lesson
+
+For authored sprites:
+
+`cost = 0 USD`
+
+Rejected sprites remain in the log with the rejection reason.
+
+Then stop and show ONE prototype.
+
+Ask:
+
+> Here is the prototype in the slot and modal. OK to do the family?
+
+Do not proceed with the family before approval.
+
+Record the verdict in:
+
+- ticket
+- `.daedalus/PROGRESS.md`
+
+## Checklist
+
+Copy into the ticket:
+
+- [ ] spec line written and stated in chat
+- [ ] correct route chosen
+- [ ] cost estimated and stated
+- [ ] OSRS Wiki reference fetched if boss / monster
+- [ ] reference stored only under `art/ref/wiki/`
+- [ ] generated concept visually reviewed before redraw
+- [ ] silhouette passes one-second read
+- [ ] focal feature is clear
+- [ ] shape hierarchy is deliberate
+- [ ] lighting direction is consistent
+- [ ] dominant material reads correctly
+- [ ] detail budget respected
+- [ ] no common icon failure modes
+- [ ] final authored version improves on generated take
+- [ ] sprite snapped / authored
+- [ ] `content-check` PASS
+- [ ] `_m` and `_s` generated where required
+- [ ] icon map / manifest updated
+- [ ] atlas rebuilt
+- [ ] self-critique written
+- [ ] real UI capture made
+- [ ] desktop capture made
+- [ ] 390 px capture made
+- [ ] hotbar + modal checked for icons
+- [ ] room placement checked for enemies / bosses
+- [ ] `art/PROMPTS.md` updated
+- [ ] owner's verdict recorded
+- [ ] family work blocked until prototype approval
