@@ -4,8 +4,6 @@ import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
 import { HudSide, TaskPlaque } from './game/Hud';
-import { JournalButton, JournalModal } from './game/Journal';
-import { journalSeen, markJournalSeen, unreadCount } from './game/journal';
 import { hereAction } from './game/hud';
 import { ItemModal } from './game/ItemModal';
 import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
@@ -202,17 +200,6 @@ export function App() {
     else if (h === 'prompt') reopen();
   }, []);
   const onHere = hereNow ? onHereTap : undefined;
-  // hud-03: the journal — feed, rewards, standings, hints behind one button; unread = feed lines since it was last opened
-  const [journalOpen, setJournalOpen] = useState(false);
-  const teamIdForJournal = game?.team?.id ?? '';
-  const [, bumpSeen] = useState(0); // re-render after the mark moves (it lives in localStorage, read on every render — cheap)
-  const journalSeenAt = teamIdForJournal ? journalSeen(teamIdForJournal) : null;
-  const unread = view?.feed ? unreadCount(view.feed, journalSeenAt) : 0;
-  const openJournal = useCallback(() => {
-    setJournalOpen(true);
-    if (teamIdForJournal) { markJournalSeen(teamIdForJournal); bumpSeen((b) => b + 1); }
-  }, [teamIdForJournal]);
-  const closeJournal = useCallback(() => setJournalOpen(false), []);
   if (window.location.pathname === '/not-invited') return <NotInvited />;
   if (import.meta.env.DEV && window.location.pathname === '/preview') {
     const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
@@ -313,11 +300,9 @@ export function App() {
               <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} />
 
               <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}
-                <JournalButton unread={unread} onClick={openJournal} /> {/* hud-03 */}
             </div>
           )}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
-          {journalOpen && view && <JournalModal view={view} onClose={closeJournal} />} {/* hud-03 */}
           {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} onClose={() => setRewardHidden(pendingReward.id)} />} {/* reward-02 */}
           <TextBoard game={view ? { ...game, view } : game} error={error} onMove={onMove} onUseKey={onUseKey} onOpenChest={onOpenChest} lastLoot={lastLoot} bossPrompt={boss.prompt?.kind} onBossPrompt={boss.reopen} onOpenReward={() => setRewardHidden(null)} />
           {boss.open && boss.prompt && !rewardShowing && ( // boss-reward-02: the placement reward first, the door prompt after
