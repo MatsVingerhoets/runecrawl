@@ -765,6 +765,64 @@ Not every item must be bright.
 
 Every item should have a reason to exist visually.
 
+## 4T. Cadence benchmark — the Cloak of Invisibility (owner brief, 2026-10-03)
+
+Every item follows the visual cadence of the approved Cloak of Invisibility: a compact pixel-art OBJECT that reads at once at small size yet feels like a miniature illustrated object, not a flat UI symbol. The target is NOT minimalist iconography. The cloak is the benchmark for cadence and finish — not for palette or subject.
+
+The target, per sprite:
+
+- clear silhouette
+- strong object identity
+- visible material
+- layered construction
+- interior depth
+- deliberate highlights and shadows
+- one strong focal feature
+- enough detail to feel authored and collectible
+- still readable at 24×24 authored size
+
+This applies to ALL items, even simple ones — keys, coins, bombs, maps, tools. Do not simplify a basic item into a generic glyph because its concept is simple: a key still has thickness, metal planes, bow structure, teeth, shadow and highlight; a coin is minted and dimensional; a bomb is an object with a fuse, body curvature and material separation.
+
+What the cloak does that every item must do:
+
+- strong recognisable silhouette
+- multiple structural parts
+- interior shadow
+- material-specific folds / surfaces
+- controlled asymmetry
+- strong darks and bright highlights
+- clear separation between major forms
+- one dominant identity colour
+- secondary accents used intentionally
+- no flat brown wash
+- no generic "ancient relic" treatment unless the item calls for it
+
+Design order for every sprite:
+
+1. **Silhouette** — identifiable from the outer shape. No generic circles, rectangles, blobs or over-symmetrical forms unless the object genuinely is one.
+2. **Large forms** — clear structural masses: overlaps, protrusions, insets, handles, folds, rims, caps, openings, frames, blades, straps.
+3. **Depth** — interior shadow, overlap and plane changes so it feels three-dimensional. Never outline + flat fill only.
+4. **Material** — metal: crisp highlights, harder contrast · cloth: folds, softer transitions · leather: soft folds, edge wear · parchment: pale, flat, fibrous · stone: chunky, matte · glass / gems: sharp internal contrast, specular · magic: internal luminosity or unusual contrast.
+5. **Focal feature** — one visually dominant identifier (teeth or bow, needle, reflection, iris, liquid, blood seal, rune mark, gem, portal core, grasped loot …).
+6. **Colour identity** — from the item itself, never the current board. Inventory items belong to a global item system. Do not default to brown, tan, ochre or muted gold; brown only dominates where the material is brown. Strong identity colours may fill most of the sprite (purple cloak, blue steel, cyan rune, green gem, red potion, ivory bone, pale parchment, silver metal, violet magic …).
+7. **Contrast** — every sprite has a deep anchor shadow, a clear midtone body and a bright highlight / focal zone. Nothing lives entirely in the midrange.
+8. **Detail** — enough to feel illustrated, not symbolic; every detail serves recognition, material or depth. No random noise.
+9. **Pixel quality** — deliberate clusters; no generated wobble, no single-pixel noise, no accidental tangents, no outline inconsistencies.
+10. **Consistency** — all items share outline discipline, pixel density, lighting direction, contrast strength and authored quality — but NOT the same brown palette, silhouette, material treatment or focal structure. A collection of distinct loot objects from one game, not recoloured symbols or fragments of one board.
+
+Before accepting each sprite, ask — and revise if any answer is no:
+
+- Does this look like a physical object rather than a UI symbol?
+- Can I tell what it is without reading the label?
+- Does the material read clearly?
+- Does it have enough interior depth?
+- Does it have one strong focal feature?
+- Does it have its own colour identity?
+- Does it match the Cloak of Invisibility in authored detail and visual richness?
+- Would it still look interesting enlarged in the item modal?
+
+Practical: author these as literal 24-row grids (like `cloak` in `scripts/icon-kit.mjs`), not helper-call sketches — layered construction needs every pixel placed. Budget per icon: 8–12 colours, 2–3 structural parts minimum, one `z`/`k` anchor shadow, one `W`/`A`/`g` class highlight.
+
 ## 5. Generated concept → authored final
 
 For item icons:

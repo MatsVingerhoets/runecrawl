@@ -1,6 +1,6 @@
 ---
 title: Item icons: one pixel-art icon per inventory item
-status: doing
+status: done
 created: 2026-09-29
 updated: 2026-10-03
 ---
@@ -58,3 +58,5 @@ Pass 4 BUILT 2026-10-03: all 15 owner notes applied in `scripts/icon-kit.mjs` (t
 2026-10-03 owner pasted a reference for the Cloak of Invisibility (front-facing purple hooded cloak, dark hollow, gold trim) → PASS 5 BUILT: `ui_item_cloak_01` (+ `_m`/`_s`) redrawn as a hand-placed grid in `scripts/icon-kit.mjs`; all three sizes pass `content-check --icon`; `art/PROMPTS.md` pass-5 table; captures `/art/icons-pass5-cloak-*.png`; design index rebuilt. Awaiting the owner on pass 4 + the cloak.
 
 2026-10-03 owner on the cloak redraw: "no, I want it to be exactly like in the image, maybe lower fidelity to fit the design" → the reference crop downscaled to the 24-px grid and cleaned by hand (hollow left of centre, hood fold on the right, V collar trim, two wings over an ink interior, notched gold hems); PROMPTS pass-5 row rewritten; captures `/art/icons-pass5-cloak-*.png` refreshed. Awaiting the owner.
+
+2026-10-03 CLOSED — superseded: the owner's full-set brief (every item to the Cloak of Invisibility's cadence) continues as `item-icons-02-cadence-redesign`. Pass 4 and the cloak copy stand as the starting point; the cloak is the benchmark.

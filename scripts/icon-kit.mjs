@@ -33,6 +33,8 @@ const recolor = (g, from, to, where = () => true) => { for (let y = 0; y < g.len
 /** Dark outline: every opaque pixel touching transparency (4-neighbour) becomes 'o'. Call last. */
 const outline = (g) => { const n = g.length, src = g.map((r) => [...r]); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if (src[y][x] === '.') continue; const t = (xx, yy) => yy < 0 || yy >= n || xx < 0 || xx >= n || src[yy][xx] === '.'; if (t(x - 1, y) || t(x + 1, y) || t(x, y - 1) || t(x, y + 1)) g[y][x] = 'o'; } };
 const rows = (g) => g.map((r) => r.join(''));
+/** A literal 24-row grid (the cloak's method, skill §4T): every row must be exactly 24 letters — fail loudly otherwise. */
+const grid = (lines) => { if (lines.length !== 24) throw new Error(`grid: ${lines.length} rows`); lines.forEach((r, y) => { if (r.length !== 24) throw new Error(`grid row ${y} has ${r.length} chars: ${r}`); }); return lines; };
 
 function write(name, rows) {
   const W = rows[0].length, H = rows.length;
@@ -112,92 +114,188 @@ write('ui_item_oracle_eye_01', eye());
 //   swap stone      — BLUE gem + gold arrow                                   blue + gold
 // Light top-left everywhere; outline is the shared kit outline so the row still belongs to one 2D style.
 
-// Lockpick Set: polished steel padlock (primary — hard planes, white specular), 2-px shackle, deep keyhole anchor; a
-// brass pick enters the slot on a diagonal from the lower-left (focal accent). Steel lane: crisp planes, cool greys.
-const lockpickSet = () => {
-  const g = blank();
-  rect(g, 8, 11, 19, 21, 'n');                             // body: steel mid
-  recolor(g, 'n', 'N', (x, y) => x <= 10 || y <= 12);      // lit left + top planes
-  recolor(g, 'n', 'j', (x, y) => x >= 18 || y >= 20);      // shadow right + bottom
-  put(g, 9, 13, 'W'); put(g, 10, 13, 'W');                 // hard specular
-  ellipse(g, 13.5, 7, 5, 4.5, 'n'); ellipse(g, 13.5, 7, 3, 2.6, '.'); // shackle arc
-  rect(g, 8, 7, 19, 10, '.'); rect(g, 9, 7, 10, 10, 'n'); rect(g, 17, 7, 18, 9, 'j'); // open below; legs, right one lifted
-  recolor(g, 'n', 'j', (x, y) => y <= 9 && x >= 15);       // shackle shadow side
-  recolor(g, 'n', 'N', (x, y) => y <= 4 && x <= 13);       // shackle lit top-left
-  ellipse(g, 13.5, 14.5, 1.9, 1.9, 'k'); rect(g, 13, 16, 14, 18, 'k'); // keyhole: deep anchor
-  line(g, 1, 21, 12, 16, 'Y'); line(g, 1, 22, 12, 17, 'G'); line(g, 2, 23, 13, 18, 'd'); // brass pick: lit, mid, dark edge
-  rect(g, 0, 20, 2, 23, 'G'); put(g, 0, 20, 'Y'); put(g, 1, 20, 'Y'); put(g, 2, 23, 'd'); put(g, 1, 23, 'd'); // handle end
-  put(g, 13, 17, 'Y'); // tip inside the slot
-  outline(g);
-  return rows(g);
-};
+// ---------------------------------------------------------------------------------------------------------------------
+// item-icons-02 (owner brief 2026-10-03, skill §4T): every item to the Cloak of Invisibility's cadence — a physical
+// object with layered parts, interior depth, a material, one focal feature and its own colour. Batch 1: the owner's
+// bag + the brief's own examples (key, coin, bomb, map, tools). Literal grids, light top-left, kit outline.
 
-// Smoke Bomb: dark iron sphere (primary — the darkest body in the row) with one sharp specular; a big pale grey smoke
-// cloud billows up-right from the fuse (secondary, ~30 % of the icon — the silhouette is ball + cloud); red ember (accent).
-const smokeBomb = () => {
-  const g = blank();
-  ellipse(g, 10, 16, 6.5, 6.5, 'J');                       // body, low-left: worn iron
-  recolor(g, 'J', 'I', (x, y) => x + y > 30);              // lower-right shadow
-  ellipse(g, 8, 14, 2.6, 2.6, 'u');                        // lit plane
-  put(g, 7, 13, 'U'); put(g, 8, 13, 'U'); put(g, 7, 14, 'U'); // hard specular
-  line(g, 13, 11, 14, 9, 'L'); line(g, 14, 11, 15, 9, 'w'); // short rope fuse up-right
-  // smoke: a cloud of round puffs rising above the ball, biggest in the middle — the top half of the silhouette
-  ellipse(g, 15, 5, 4.2, 3.6, 'N'); ellipse(g, 19.5, 6.5, 3, 2.6, 'N'); ellipse(g, 10.5, 4.5, 3, 2.6, 'N'); ellipse(g, 15, 2, 2.4, 1.8, 'N');
-  recolor(g, 'N', 'n', (x, y) => y >= 6);                  // cloud undersides
-  put(g, 14, 3, 'W'); put(g, 15, 3, 'W'); put(g, 10, 3, 'W'); // lit puff tops
-  rect(g, 14, 8, 15, 9, 'C'); put(g, 15, 8, 'c'); put(g, 14, 9, 'X'); // ember at the fuse tip, under the cloud
-  outline(g);
-  return rows(g);
-};
+// Bronze key (moved here from scripts/hotbar-kit.mjs — the 20 / 16 px sizes now come from sprite-scale like every other
+// icon; iron / steel are recoloured from this file below). A real key: a thick ring bow with a bevelled inner edge (the
+// outer face lit top-left in brass Y/G, the inner wall turning dark), a raised collar where the shaft begins, a three-plane
+// shaft (lit top, mid, shadowed bottom), two stepped teeth — the longer one notched. Focal: the teeth. Pale specular on
+// the bow's crown.
+const keyBronze = () => grid([
+  '........................',
+  '........................',
+  '........................',
+  '........................',
+  '........................',
+  '....ooooo...............',
+  '..ooAYGGGoo.............',
+  '.oYYGGGmmmmo............',
+  '.oYGGmmmmmmddo..........',
+  'oYGGooooommddo..........',
+  'oYGGo...omdddooooooooooo',
+  'oYGGo...omddGGGGGGGGGGGo',
+  'oYGGo...omddmmmmmmmmmmmo',
+  'oGmdoooooddddddddddddddo',
+  'ommddddddddddoodddoodddo',
+  '.omdddddddddooomddoomddo',
+  '..oddddddddodoomddo.omdo',
+  '...oooooooo.o.ooooo.omdo',
+  '....................oooo',
+  '........................',
+  '........................',
+  '........................',
+  '........................',
+  '........................',
+]);
+write('ui_item_key_bronze_01', keyBronze());
 
-// Sealed Pouch: tall soft sack in deep green cloth (primary, cloth lane: curved fold shadows, no hard specular), neck
-// tied with a brass cord whose ends hang (accent 1), big red wax seal with a brass stamp (focal accent 2).
-const sealedPouch = () => {
-  const g = blank();
-  ellipse(g, 12, 15.5, 7.5, 7, 'f');                       // body
-  recolor(g, 'f', 'F', (x, y) => ((x - 9) / 4.5) ** 2 + ((y - 13) / 4) ** 2 <= 1); // lit upper-left
-  recolor(g, 'f', 'e', (x, y) => x + y > 32);              // lower-right shadow
-  line(g, 7, 12, 6, 19, 'e'); line(g, 17, 11, 18, 18, 'e'); // soft fold shadows
-  rect(g, 9, 6, 14, 9, 'f'); recolor(g, 'f', 'F', (x, y) => y >= 6 && y <= 9 && x <= 10); // neck
-  ellipse(g, 9.5, 4, 2.5, 2.2, 'F'); ellipse(g, 13.5, 3.5, 2.6, 2.4, 'f'); ellipse(g, 11.5, 5.5, 3.5, 1.6, 'F'); // bunched top
-  rect(g, 8, 8, 15, 8, 'Y'); rect(g, 8, 9, 15, 9, 'G'); put(g, 16, 9, 'G'); put(g, 17, 10, 'G'); put(g, 17, 11, 'd'); put(g, 7, 9, 'G'); put(g, 6, 10, 'd'); // brass cord, both ends hanging
-  ellipse(g, 12, 16, 2.8, 2.8, 'C'); recolor(g, 'C', 'X', (x, y) => x + y > 29); put(g, 11, 15, 'Y'); put(g, 12, 15, 'Y'); put(g, 11, 16, 'Y'); // wax seal, brass stamp
-  outline(g);
-  return rows(g);
-};
+// Lockpick Set (item-icons-02: the TOOLS, not a padlock): a dark leather tool roll — soft leather with a lit top edge,
+// a worn dark bottom and a deep anchor shadow, its rolled end showing as rings on the right — closed by a strap with a
+// brass buckle. Three polished steel picks stand in its pockets: a hook pick, a rake with serrations, a tension wrench
+// with its L-bend. Focal: the three steel tips against the dark UI. Leather brown because leather is brown.
+const lockpickSet = () => grid([
+  '........................',
+  '........................',
+  '....oooo................',
+  '...oNNNjo...............',
+  '...oNjoo..oooo..........',
+  '...oNjo...oWjo..........',
+  '...oNjo...oNjo..oooooo..',
+  '...oNjo...oWjo..oNNNNjo.',
+  '...oNjo...oNjo..oNjoooo.',
+  '...oNjo...oWjo..oNjo....',
+  '...oNjo...oNjo..oNjo....',
+  '...oNjo...oNjo..oNjo....',
+  '...oNjo...oNjo..oNjo....',
+  '..ooooooooooooooooooo...',
+  '.oLLLLLLLQQQLLLLLLLwLo..',
+  'owwwwwwwwQYGQwwwwwwLwDo.',
+  'owwwwwwwwQGdQwwwwwwLwDo.',
+  'oDwwwwwwwQQQwwwwwwwLDDo.',
+  'oDDDDDDDDQQQDDDDDDDDDDo.',
+  '.okkkkkkkDDDkkkkkkkkko..',
+  '..ooooooooooooooooooo...',
+  '........................',
+  '........................',
+  '........................',
+]);
 
-// Skeleton Key: a BIG ivory skull as the bow (primary, bone lane — warm soft shading, no hard specular), two deep
-// sockets (anchors), a GOLD shaft with a lit left edge and two chunky gold bits (secondary; owner: "the key part gold,
-// not the skeleton part"). Vertical, narrow silhouette.
-const skeletonKey = () => {
-  const g = blank();
-  ellipse(g, 11.5, 6.5, 6, 5.5, 'V');                      // cranium: ivory
-  rect(g, 9, 10, 14, 12, 'V');                             // jaw
-  recolor(g, 'V', 'v', (x, y) => x + y > 19 && y < 13);    // shadow side (warm, soft)
-  recolor(g, 'V', 'v', (x, y) => y >= 11 && y <= 12);      // jaw shade
-  rect(g, 8, 5, 10, 7, 'k'); rect(g, 13, 5, 15, 7, 'k');   // eye sockets, 3×3
-  put(g, 11, 8, 'k'); put(g, 12, 8, 'k');                  // nose
-  for (const x of [9, 11, 13]) put(g, x, 12, 'k');         // tooth gaps
-  rect(g, 9, 13, 13, 22, 'm'); line(g, 10, 13, 10, 22, 'Y'); line(g, 12, 14, 12, 22, 'd'); // GOLD shaft, 5 px: lit / mid / dark
-  rect(g, 13, 15, 19, 17, 'm'); rect(g, 13, 19, 18, 21, 'm'); // gold bits, 3 rows each
-  rect(g, 13, 15, 18, 15, 'Y'); rect(g, 13, 19, 17, 19, 'Y'); // bits' lit tops
-  line(g, 14, 17, 19, 17, 'd'); line(g, 14, 21, 18, 21, 'd'); // bits' shadowed undersides
-  outline(g);
-  return rows(g);
-};
+// Smoke Bomb (item-icons-02): a real object — a dark cast-iron sphere with a steel filler cap seated on top (its cast
+// shadow on the iron below it), a twisted rope fuse curving up-right out of the cap, a burning ember and a grey smoke
+// wisp above it. Sphere curvature from four iron tones plus a double specular upper-left and an ink anchor shadow
+// lower-right. Focal: the ember + smoke. Dark iron identity; the only lit colour is the ember.
+const smokeBomb = () => grid([
+  '.................onno...',
+  '................onNnno..',
+  '............oooooCooo...',
+  '...........oQQQQCCo.....',
+  '..........oQLLLoCo......',
+  '........onjQLjo.........',
+  '......oojnnjjjjoo.......',
+  '.....oUUJJJJJJJuIo......',
+  '....oUNUuuuuuuuuJIo.....',
+  '...oUNNUuuuuuuuuuJIIo...',
+  '...oUUUuuuuuuuuuuJJIo...',
+  '..oUUuuuuuuuuuuuuJJIIo..',
+  '..oUuuuuuuuuuuuuuJJIIo..',
+  '..oUuuuuuuuuuuuuJJIIIo..',
+  '..ouuuuuuuuuuuuJJJIIIo..',
+  '..ouuuuuuuuuuuJJJIIIzo..',
+  '..oJuuuuuuuuuJJJIIIzzo..',
+  '...oJuuuuuuuJJJIIIzzo...',
+  '...oJJuuuuuJJJIIIzzzo...',
+  '....oJJJJJJJIIIIzzzo....',
+  '.....oJJJIIIIIzzzzo.....',
+  '.......ooooooooooo......',
+  '........................',
+  '........................',
+]);
 
-// Tracking Rune (pass 4, owner: "add directional / tracking language"): the tilted grey pebble with a BLUE arrow pointing
-// up-right and a dotted trail of three glowing dots behind it — a trail followed to its end. Stone + magic lanes.
+// Sealed Pouch (item-icons-02): a gathered green cloth sack — the mouth shows its folds (alternating lit / dark pleats),
+// a brass cord cinches the neck and its two ends hang down the front, the body swells with a lit left and a deep shadow
+// right (ink anchor low-right), and a big red wax seal with a stamped cross sits on the belly. Focal: the seal.
+const sealedPouch = () => grid([
+  '........oooooooo........',
+  '.......oFeFeFeFeo.......',
+  '......oFfeFfeFfeeo......',
+  '......offfefffeffeo.....',
+  '.......offfeffeffo......',
+  '........offeffefo.......',
+  '......oYGGGGGGGddo......',
+  '....oFFGdfffffffffeeo...',
+  '...oFFFGdffffffffffeeeo.',
+  '..oFFFfGdffffffffffeeeo.',
+  '..oFFffGdffffffffffeeeeo',
+  '..oFfffGdfffffffffeeeeo.',
+  '..offffooffffoooofeeeeo.',
+  '..offffffffffoCCXXoeeeeo',
+  '.oFfffffffffoCXxXoeeeeeo',
+  '.oFfffffffffoXxxxoeeeeeo',
+  '.offffffffffoXXxXoeeeeeo',
+  '.offffffffffoxXXxoeeeeeo',
+  '.oeffffffffffooooeeeeeeo',
+  '..oeeffffffffeeeeezzzzo.',
+  '...oeeeeeeeeeezzzzzzzo..',
+  '.....ooooooooooooooo....',
+  '........................',
+  '........................',
+]);
+
+// Skeleton Key (item-icons-02): the ivory skull bow given real structure — brow dome lit top-left, cheeks, two deep
+// sockets (darkest at their upper-left wall, a hint of light at the lower-right), a nasal cavity, a row of teeth
+// along the jaw — and the gold shaft in three planes with two stepped bits. Focal: the skull's sockets.
+// Vertical, narrow silhouette.
+const skeletonKey = () => grid([
+  '........oooooooo........',
+  '......ooVVVVVVvvoo......',
+  '.....oVVVVVVVVvvvvo.....',
+  '....oVVVVVVVVvvvvvvo....',
+  '....oVVokkVVVokkvvvo....',
+  '....oVVkkkVVvkkkvvvo....',
+  '....oVVkkDVVvkkDvvvo....',
+  '.....oVVVVVkkvvvvvvo....',
+  '.....oVVVVVkkvvvvvo.....',
+  '......oVVVVvvvvvvo......',
+  '.......oVoVoVovovo......',
+  '.......oooGmmdoooo......',
+  '.........oGmmdo.........',
+  '.........oGmmdo.........',
+  '.........oGmmdo.........',
+  '.........oGmmdoooo......',
+  '.........oGmmdGGmdo.....',
+  '.........oGmmdddddo.....',
+  '.........oGmmdoooo......',
+  '.........oGmmdGGmdo.....',
+  '.........oGmmdddddo.....',
+  '.........oGmmdoooo......',
+  '.........oGmmdo.........',
+  '.........oooooo.........',
+]);
+
+// Tracking Rune (item-icons-02): a chunky matte stone tablet with real thickness — a lit top edge, a chipped
+// upper-right corner, dark right and bottom faces — carved with a CYAN rune: an arrow running up-right with a chevron
+// head, glowing in the groove (pale core, blue groove shadow, a faint halo on the stone) and a trail dot behind it.
+// Focal: the glowing rune. Stone + magic lanes.
 const trackingRune = () => {
   const g = blank();
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (((x + (y - 12) * 0.25 - 12) / 7.5) ** 2 + ((y - 12) / 9) ** 2 <= 1) g[y][x] = 'u';
-  recolor(g, 'u', 'U', (x, y) => ((x - 9) / 4) ** 2 + ((y - 8) / 5) ** 2 <= 1); // lit face upper-left
-  recolor(g, 'u', 'J', (x, y) => x + y * 0.6 > 24);        // shadow lower-right
-  put(g, 6, 16, 'J'); put(g, 16, 6, 'U');                  // two chips
-  rect(g, 5, 18, 6, 19, 'h'); rect(g, 7, 15, 8, 16, 'H');  // the trail: two dots climbing from lower-left
-  line(g, 9, 14, 14, 9, 'H'); line(g, 10, 14, 15, 9, 'H'); // arrow shaft, 2 px, up-right
-  rect(g, 12, 5, 17, 5, 'H'); rect(g, 17, 5, 17, 10, 'H'); rect(g, 13, 6, 16, 6, 'H'); rect(g, 16, 7, 16, 9, 'H'); rect(g, 14, 7, 15, 7, 'H'); put(g, 15, 8, 'H'); // big chevron head: top edge + right edge filled
-  put(g, 17, 5, 'y'); put(g, 16, 5, 'y'); put(g, 17, 6, 'y'); put(g, 16, 6, 'y'); put(g, 7, 15, 'y'); // glow on the tip and the nearest trail dot
+  rect(g, 2, 2, 20, 18, 'u');                                 // top face (1 px over, the outline eats the edge)
+  rect(g, 19, 2, 22, 4, '.'); put(g, 19, 4, 'u'); put(g, 20, 4, 'u'); // chipped upper-right corner
+  rect(g, 19, 5, 20, 5, 'u');
+  rect(g, 20, 6, 22, 19, 'J'); rect(g, 21, 7, 22, 19, 'I');   // right side face
+  rect(g, 3, 18, 22, 20, 'J'); rect(g, 4, 19, 22, 20, 'I');   // bottom face
+  rect(g, 3, 3, 17, 3, 'U'); rect(g, 3, 3, 3, 16, 'U');       // lit top + left edge of the top face
+  rect(g, 16, 16, 19, 17, 'J');                               // grime in the lower-right of the top face
+  // the rune: shaft from (7,14) to (14,7), chevron head: top bar (11..15, 6) and right bar (15, 6..10); groove shadow 'H'
+  for (let i = 0; i <= 7; i++) { put(g, 7 + i, 14 - i, 'g'); put(g, 8 + i, 14 - i, 'H'); }
+  for (let x = 11; x <= 15; x++) { put(g, x, 6, 'g'); put(g, x, 7, 'H'); }
+  for (let y = 6; y <= 10; y++) { put(g, 15, y, 'g'); put(g, 16, y, 'H'); }
+  put(g, 14, 7, 'g'); put(g, 15, 7, 'g');                     // the corner of the head stays solid
+  for (const [x, y] of [[2, 17], [2, 18], [3, 18], [2, 9], [2, 10]]) put(g, x, y, '.'); // chipped lower-left corner, a notch on the left edge
+  put(g, 3, 17, 'J'); put(g, 3, 9, 'J'); put(g, 3, 10, 'J'); // the breaks show the dark stone inside
+  put(g, 5, 16, 'g'); put(g, 6, 16, 'H'); put(g, 5, 17, 'H');  // trail dot behind the arrow
   outline(g);
   return rows(g);
 };
@@ -440,21 +538,28 @@ const cartographersInk = () => {
   return rows(g);
 };
 
-// Treasure Map: an unrolled PARCHMENT sheet with a torn right edge and a curled corner (silhouette), an ink-blue sea along
-// the left, a dotted route across the land to a RED X (focal). Horizontal sheet class: no rods, unlike the teleport scroll.
+// Treasure Map (item-icons-02): an unrolled parchment chart between two wooden rollers — each roller a cylinder with a
+// lit top, a dark underside and its spiral end showing — the sheet pale and fibrous (two parchment tones in uneven
+// patches), a blue coastline with sea in the lower-left, a dotted ink route, a tiny compass rose, and the red X.
+// Rollers overlap the sheet (depth); the sheet casts a shadow onto the lower roller. Focal: the red X.
 const treasureMap = () => {
   const g = blank();
-  rect(g, 2, 5, 21, 19, 'a');                              // sheet
-  recolor(g, 'a', 'A', (x, y) => y <= 7 && x >= 9);        // lit top
-  recolor(g, 'a', 'p', (x, y) => x >= 18 || y >= 17);      // shadow right / bottom
-  for (const [x, y] of [[21, 6], [21, 9], [21, 10], [21, 14], [20, 14], [21, 17], [21, 18], [21, 19], [20, 19]]) put(g, x, y, '.'); // torn edge + curled corner
-  put(g, 19, 18, 'q'); put(g, 20, 18, 'q'); put(g, 19, 19, 'q'); // the curl's shadow
-  const shore = (y) => [6, 6, 7, 7, 8, 9, 9, 8, 7, 7, 6, 6, 7, 7, 7][y - 5] ?? 6; // coastline x per row
-  for (let y = 5; y <= 19; y++) for (let x = 2; x < shore(y); x++) if (g[y][x] !== '.') g[y][x] = 'b'; // the sea, ink-blue wash
-  for (let y = 5; y <= 19; y++) put(g, shore(y) - 1, y, 'h'); // shoreline
-  for (const [x, y] of [[9, 16], [11, 15], [12, 13], [13, 11], [14, 10], [15, 9]]) put(g, x, y, 'z'); // dotted route
-  line(g, 15, 7, 19, 11, 'C'); line(g, 19, 7, 15, 11, 'C'); put(g, 17, 9, 'X'); // red X
-  for (const [x, y] of [[10, 10], [11, 9], [10, 9]]) put(g, x, y, 'q'); // a hill mark
+  rect(g, 3, 4, 20, 19, 'a');                                 // the sheet
+  for (const [x, y] of [[5, 6], [6, 6], [12, 7], [13, 7], [16, 10], [8, 12], [9, 12], [15, 15], [16, 15], [7, 16], [18, 6], [11, 17]]) put(g, x, y, 'p'); // fibre patches
+  for (let y = 11; y <= 18; y++) for (let x = 4; x <= 4 + Math.max(0, Math.round((y - 11) * 0.9)); x++) put(g, x, y, 'H'); // sea
+  for (let y = 11; y <= 18; y++) put(g, 4 + Math.max(0, Math.round((y - 11) * 0.9)), y, 'h'); // coastline (deeper blue edge)
+  put(g, 5, 14, 'y'); put(g, 4, 17, 'y');                     // wave glints
+  for (const [x, y] of [[8, 8], [9, 9], [10, 10], [11, 11], [12, 12], [13, 13]]) if ((x + y) % 2 === 0) put(g, x, y, 'z'); // dotted route
+  for (const [x, y] of [[13, 13], [14, 14], [15, 15], [16, 14], [17, 13], [15, 13], [14, 16], [13, 17], [16, 16], [17, 17]]) put(g, x, y, 'C'); // red X at (15,15)
+  for (const [x, y] of [[14, 13], [16, 15], [17, 16]]) put(g, x, y, 'X'); // the X's shadow side
+  put(g, 17, 7, 'z'); put(g, 16, 8, 'z'); put(g, 18, 8, 'z'); put(g, 17, 9, 'z'); put(g, 17, 8, 'A'); // compass rose
+  // rollers: top (y 2..5) and bottom (y 18..21), 1 px wider than the sheet each side; lit top, dark underside, spiral ends
+  for (const [y0, dark] of [[2, false], [18, true]]) {
+    rect(g, 1, y0, 22, y0 + 3, 'L'); rect(g, 1, y0, 22, y0, 'Q'); rect(g, 1, y0 + 3, 22, y0 + 3, 'D');
+    if (dark) rect(g, 3, y0, 20, y0, 'L');                    // the sheet's shadow falls on the lower roller's top
+    put(g, 1, y0 + 1, 'o'); put(g, 2, y0 + 1, 'D'); put(g, 2, y0 + 2, 'L'); put(g, 1, y0 + 2, 'D'); // left spiral end
+    put(g, 22, y0 + 1, 'D'); put(g, 21, y0 + 1, 'o'); put(g, 21, y0 + 2, 'D'); put(g, 22, y0 + 2, 'L'); // right end
+  }
   outline(g);
   return rows(g);
 };
@@ -572,21 +677,27 @@ const cloak = () => [
   '........................',
 ];
 
-// Lucky Coin: a GOLD coin tilted toward the viewer — a wide oval face inside a raised rim, a thick dark edge below, a
-// four-leaf clover in green embossed on the face (focal), one bright rim light. Tilted-disc class; the only gold body.
+// Lucky Coin (item-icons-02, v3): a MINTED gold coin tilted toward the viewer — a continuous raised RIM all the way round
+// (brass crown upper-left, worn dark lower-right), a recessed face lit upper-left and turning away lower-right, a
+// four-leaf clover struck in green enamel relief with a dark groove round each leaf and a stem, and the coin's reeded
+// EDGE below the face over a dark underside. Focal: the clover in its rim. Gold because the coin is gold.
 const luckyCoin = () => {
   const g = blank();
-  ellipse(g, 12, 15, 9.5, 5.4, 'd');                       // the edge (thickness) below
-  ellipse(g, 12, 15.5, 8.5, 4.2, 'w');                     // the edge's underside shadow
-  ellipse(g, 12, 11.5, 9.5, 6.4, 'm');                     // rim
-  recolor(g, 'm', 'Y', (x, y) => x + y < 16);              // rim light upper-left
-  recolor(g, 'm', 'd', (x, y) => x + y > 30);              // rim shade lower-right
-  ellipse(g, 12, 11.5, 7.6, 4.8, 'G');                     // face field, recessed
-  recolor(g, 'G', 'Y', (x, y) => ((x - 9) / 4) ** 2 + ((y - 9.5) / 2) ** 2 <= 1); // face highlight
-  recolor(g, 'G', 'm', (x, y) => x + y > 27);              // face shade
-  for (const [cx, cy] of [[10, 9.5], [14, 9.5], [10, 13], [14, 13]]) ellipse(g, cx, cy, 2, 1.8, 'f'); // clover leaves, bigger
-  for (const [x, y] of [[9, 9], [13, 9], [9, 12], [10, 12], [13, 12]]) put(g, x, y, 'F'); // leaf highlights
-  rect(g, 12, 9, 12, 13, 'e'); rect(g, 10, 11, 14, 11, 'e'); put(g, 13, 14, 'e'); put(g, 14, 15, 'e'); // the leaves' seams + stem
+  const face = (x, y) => ((x - 11.5) / 11) ** 2 + ((y - 10) / 6.6) ** 2;
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (face(x, y) <= 1) put(g, x, y, 'm');
+  // rim: the outer band of the oval, lit upper-left → dark lower-right
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const f = face(x, y); if (f <= 1 && f > 0.62) put(g, x, y, x + (y - 3) * 1.1 < 12 ? 'Y' : x + (y - 3) * 1.1 < 22 ? 'G' : 'd'); }
+  recolor(g, 'm', 'G', (x, y) => face(x, y) <= 0.62 && x + (y - 3) * 1.1 < 10);   // lit face upper-left
+  recolor(g, 'm', 'd', (x, y) => face(x, y) <= 0.62 && x + (y - 3) * 1.1 > 24);   // face turning away
+  put(g, 6, 5, 'A'); put(g, 7, 5, 'A'); put(g, 5, 6, 'A');                        // specular on the rim's crown
+  // clover: four leaves round (11.5, 10.5), each 3 × 3 with a dark groove, stem down-right
+  for (const [cx, cy, lit] of [[9, 8, 'F'], [14, 8, 'f'], [9, 13, 'f'], [14, 13, 'e']]) {
+    rect(g, cx - 1, cy - 1, cx + 1, cy + 1, lit); put(g, cx + 1, cy + 1, 'e'); put(g, cx - 1, cy - 1, lit === 'e' ? 'f' : 'F');
+  }
+  put(g, 11, 10, 'e'); put(g, 12, 10, 'e'); put(g, 11, 11, 'e'); put(g, 12, 11, 'e'); // the clover's heart
+  put(g, 16, 15, 'e'); put(g, 17, 16, 'e');                                          // stem
+  // the reeded edge under the face (rows 17–18) and its dark underside (19)
+  for (let x = 3; x <= 20; x++) if (face(x, 16) <= 1 || face(x, 15) <= 1) { put(g, x, 17, x % 2 ? 'd' : 'k'); put(g, x, 18, 'k'); }
   outline(g);
   return rows(g);
 };
@@ -740,14 +851,11 @@ write('ui_item_bait_chest_01', baitChest());
 // Key family (ticket: "one shape, metal tones per key"): the bronze key's three hand-authored sizes (scripts/hotbar-kit.mjs,
 // worn gold G / m / d) recoloured per metal — iron in the worn-iron row, steel in the polished-steel row. Same pixels,
 // so the three keys read as one family and differ only by metal, like the doors they open.
-const METALS = {
-  iron: { '#b8923c': '#8a8178', '#8e6e2c': '#6a625a', '#7a5c28': '#4b4642' },
-  steel: { '#b8923c': '#cfd4d8', '#8e6e2c': '#a6adb5', '#7a5c28': '#7f8791' },
+const METALS = { // crown Y / specular A / lit G / mid m / shadow d → the metal's own five steps
+  iron: { '#d0a048': '#8a8178', '#e3c590': '#8a8178', '#b8923c': '#8a8178', '#8e6e2c': '#6a625a', '#7a5c28': '#4b4642' },
+  steel: { '#d0a048': '#cfd4d8', '#e3c590': '#cfd4d8', '#b8923c': '#a6adb5', '#8e6e2c': '#7f8791', '#7a5c28': '#5a6069' },
 };
-// at 16 px the outline is a third of the key, so the iron key's darkest tone lifts to the mid one there (mean lum ≥ 60)
-const IRON_S = { '#b8923c': '#8a8178', '#8e6e2c': '#6a625a', '#7a5c28': '#6a625a' };
-for (const [metal, map0] of Object.entries(METALS)) for (const size of ['', '_m', '_s']) {
-  const map = metal === 'iron' && size === '_s' ? IRON_S : map0;
+for (const [metal, map] of Object.entries(METALS)) for (const size of ['']) { // item-icons-02: _m / _s via sprite-scale (scripts/icons-scale.sh)
   const png = PNG.sync.read(fs.readFileSync(`art/gen/ui_item_key_bronze_01${size}.png`));
   for (let i = 0; i < png.data.length; i += 4) {
     if (!png.data[i + 3]) continue;
