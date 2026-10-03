@@ -683,21 +683,22 @@ const cloak = () => [
 // EDGE below the face over a dark underside. Focal: the clover in its rim. Gold because the coin is gold.
 const luckyCoin = () => {
   const g = blank();
-  const face = (x, y) => ((x - 11.5) / 11) ** 2 + ((y - 10) / 6.6) ** 2;
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (face(x, y) <= 1) put(g, x, y, 'm');
-  // rim: the outer band of the oval, lit upper-left → dark lower-right
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const f = face(x, y); if (f <= 1 && f > 0.62) put(g, x, y, x + (y - 3) * 1.1 < 12 ? 'Y' : x + (y - 3) * 1.1 < 22 ? 'G' : 'd'); }
-  recolor(g, 'm', 'G', (x, y) => face(x, y) <= 0.62 && x + (y - 3) * 1.1 < 10);   // lit face upper-left
-  recolor(g, 'm', 'd', (x, y) => face(x, y) <= 0.62 && x + (y - 3) * 1.1 > 24);   // face turning away
-  put(g, 6, 5, 'A'); put(g, 7, 5, 'A'); put(g, 5, 6, 'A');                        // specular on the rim's crown
-  // clover: four leaves round (11.5, 10.5), each 3 × 3 with a dark groove, stem down-right
-  for (const [cx, cy, lit] of [[9, 8, 'F'], [14, 8, 'f'], [9, 13, 'f'], [14, 13, 'e']]) {
+  const f = (x, y) => ((x - 11.5) / 10.5) ** 2 + ((y - 10) / 7.5) ** 2;
+  const ul = (x, y) => x + (y - 2) * 1.1;                                         // light runs top-left → bottom-right
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) {
+    const v = f(x, y);
+    if (v > 1) continue;
+    if (v > 0.7) put(g, x, y, ul(x, y) < 13 ? 'Y' : ul(x, y) < 25 ? 'G' : 'd');     // raised rim
+    else if (v > 0.56) put(g, x, y, 'd');                                           // the groove between rim and face
+    else if (v > 0.4) put(g, x, y, ul(x, y) < 12 ? 'd' : ul(x, y) > 22 ? 'G' : 'm'); // recessed face: shadow under the top-left rim, light catching the bottom-right
+    else put(g, x, y, 'm');
+  }
+  put(g, 7, 3, 'A'); put(g, 8, 3, 'A'); put(g, 6, 4, 'A');                          // specular on the rim's crown
+  for (const [cx, cy, lit] of [[9, 8, 'F'], [14, 8, 'f'], [9, 12, 'f'], [14, 12, 'e']]) { // four leaves with a dark groove each
     rect(g, cx - 1, cy - 1, cx + 1, cy + 1, lit); put(g, cx + 1, cy + 1, 'e'); put(g, cx - 1, cy - 1, lit === 'e' ? 'f' : 'F');
   }
-  put(g, 11, 10, 'e'); put(g, 12, 10, 'e'); put(g, 11, 11, 'e'); put(g, 12, 11, 'e'); // the clover's heart
-  put(g, 16, 15, 'e'); put(g, 17, 16, 'e');                                          // stem
-  // the reeded edge under the face (rows 17–18) and its dark underside (19)
-  for (let x = 3; x <= 20; x++) if (face(x, 16) <= 1 || face(x, 15) <= 1) { put(g, x, 17, x % 2 ? 'd' : 'k'); put(g, x, 18, 'k'); }
+  rect(g, 11, 9, 12, 11, 'e'); put(g, 15, 14, 'e'); put(g, 16, 14, 'e');            // heart + stem
+  for (let x = 0; x < 24; x++) if (f(x, 17) <= 1) { put(g, x, 18, x % 2 ? 'd' : 'k'); put(g, x, 19, 'k'); } // reeded edge + dark underside
   outline(g);
   return rows(g);
 };
