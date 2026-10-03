@@ -450,3 +450,24 @@ Hybrid route (owner 2026-10-03): authored grids for geometric items, Retro Diffu
 Batch 2 captures: `/art/icons-batch2-hotbar.png` (the row, `/preview?scene=hotbar&items=…` — new dev parameter), `/art/icons-batch2-modal.png` (Portal Anchor), `/art/icons-batch2-hotbar-phone.png`. Row plan: shield pointed/wood/gold boss · mirror dangling/glass/bright · anchor hooked/iron/blue ring · recall disc/stone/green spiral · scroll rolls/parchment/red ribbon · swap diamond/gem/gold arrow.
 
 Batch 1 captures (pass 2): `/art/icons-batch1-hotbar.png` (the row), `/art/icons-batch1-modal.png` (Smoke Bomb), `/art/icons-batch1-hotbar-phone.png`. Row plan: lockpick framed/bright/gold · bomb sphere+cloud/dark/red · pouch sack/mid/green+red · eye almond/mid/gold · key vertical/bone+iron · rune tilted pebble/stone/blue.
+
+### Batch 12 pass 3 — re-materialised under skill v4 (§4P–4S), 2026-10-03
+
+Owner: "the items all look too brown / alike due to being tied to the first board's design … each item needs its own identity but still follow the 2D style". Root cause was in the tooling as much as the drawings: `content-check --icon` only knew the 29 board browns (warm-only, accent ≤ 25 %), so a steel padlock had to be sandstone. Fix: the ITEM palette (`ITEM_ROWS` in `scripts/kit-palette.mjs`, `CONTENT-KIT.md` §3d) and an `--icon` mode checked against it; every icon keeps its approved silhouette and focal feature and is recoloured from what it is made of. All 36 files pass; 0 USD. Row preview: `node scripts/icon-row.mjs` (8× on the slot colour).
+
+| # | icon | was (board bleed) | now (item material) | critique |
+|---|---|---|---|---|
+| 1 | Oracle Eye | stone + gold | unchanged — approved; stone lids are its material | the row's one warm-gold item |
+| 2 | Lockpick Set | sandstone-beige padlock | polished STEEL padlock (white specular), brass pick | reads well: hard planes; weakest: lifted shackle leg; stands out: brightest cool metal; show-worthy: steel vs the ivory key is now obvious |
+| 3 | Smoke Bomb | brown sphere, beige smoke | dark IRON sphere, pale grey smoke, red ember | the darkest body; smoke finally reads as smoke, not sand |
+| 4 | Sealed Pouch | brown sack | deep GREEN cloth, brass cord, red wax + brass stamp | the row's only green body; wax is the focal red |
+| 5 | Skeleton Key | dusty-beige skull | IVORY skull, gold shaft (owner's rule kept) | pale + gold; bone now reads as bone |
+| 6 | Tracking Rune | brown pebble | rough grey stone, blue rune with pale glow tips | grey + blue; no sandstone left |
+| 7 | Shield | brown wood, beige rim | wood face kept (it is wood), STEEL rim, brass boss | wood is the one intentional warm body of batch 2 |
+| 8 | Mirror Charm | beige "glass" | brass frame, pale BLUE glass, white streak | glass finally reads as glass |
+| 9 | Portal Anchor | brown iron | STEEL anchor, brown rope, blue ring with pale core | cool mid; rope is the only warm note |
+| 10 | Recall Stone | beige disc | polished grey slate, GREEN spiral | grey + green; the spiral shades on the shadow side |
+| 11 | Random Teleport | beige sheet, red ribbon | pale PARCHMENT, wood rods, PURPLE sigil (ribbon dropped: one focal accent) | pale + purple; the only purple in the row |
+| 12 | Swap Stone | mostly brown facets (blue ≤ 25 % rule) | fully BLUE gem, white specular, gold arrow | blue + gold; legendary read restored |
+
+Row colour distribution (§4R): warm bodies 3 (eye, shield wood, parchment pale), cool metals 3 (padlock, anchor, iron bomb), grey stone 2 (rune, slate), glass / gem 2, green 1, ivory 1. Captures: `/art/icons-pass3-hotbar.png` (owner's live bag, desktop), `/art/icons-pass3-hotbar-phone.png`, `/art/icons-pass3-modal.png` (Tracking Rune at 120 px), `/art/icons-pass3-batch2-hotbar.png` + `-phone.png` (`/preview?scene=hotbar&items=…`).

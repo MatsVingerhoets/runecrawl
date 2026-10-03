@@ -213,6 +213,33 @@ UI chrome only (the item-use modal and later panels), never board sprites. Full 
 | gem red | `#5a1a16` `#a02622` `#c8402e` `#e88a6a` |
 | button red / brown | `#5c1a18` `#7e2120` `#a2392e` / `#3f2c20` `#604330` `#7d5a40` |
 
+## 3d. Item palette (inventory icons, owner 2026-10-03)
+
+Inventory icons (`ui_item_*`) are global collectibles, not props of the first board — the owner's verdict on the first
+twelve: "they all look too brown / alike due to being tied to the first board's design; each item needs its own
+identity but still follow the 2D style". So an icon's colours come from what the object is MADE of, drawn from the kit
+browns **plus** these material rows (`ITEM_ROWS` in `scripts/kit-palette.mjs`; letter map in `scripts/icon-kit.mjs`):
+
+| row | tones (dark → light) | for |
+|---|---|---|
+| steel | `#3b3f46` `#5a6069` `#7f8791` `#a6adb5` `#cfd4d8` | polished steel / silver: padlocks, anchors, blades, rims, white speculars |
+| iron | `#3a3430` `#4b4642` `#6a625a` `#8a8178` | dark worn iron, warm grey: bomb shells, rivets, rough grey stone |
+| parchment | `#a8875a` `#c29d68` `#d6b882` `#e3c590` | paper, scrolls, maps (the modal's own parchment row) |
+| brass | `#d0a048` | one light brass tone above the kit's worn gold |
+| ivory | `#c4b48e` `#ddd0ad` | bone that reads as bone, above the kit's dusty beige |
+| ink | `#1c2230` | ink, deep glass shadow |
+| red | `#5a1a16` `#a02622` `#c8402e` `#e88a6a` | wax, liquids, ribbons, embers |
+| green | `#2f5a2e` `#4e8a3a` `#7fb24f` | cloth, cords, liquids, return / nature magic |
+| blue | `#24405e` `#3a6a95` `#5b9ac8` `#9ccfe8` | gems, glass, water, cold magic |
+| purple | `#4a2d6a` `#7a4fa8` `#b08ad8` | teleport / arcane magic |
+| glow | `#a9dde3` | pale magic core, glass glint |
+
+What stays the same as board content: the outline `#2c1f10`, alpha 0/255, ≤ 12 colours per icon, no pixel below
+luminance 20, one top-left light. What `content-check --icon` relaxes: palette = kit + item rows, cool hues allowed,
+luminance ceiling 215 (pale parchment / steel), up to 60 % highlight pixels, saturation ≤ 0.80 (liquids, wax), mean
+luminance 60–140. Wood, leather, rope and sandstone still use the kit browns — a shield face IS wood. Board-specific
+theming on an item needs a lore or gameplay reason (sprites skill §4 "When board theming is allowed").
+
 ## 9. Labels are UI, not art (ticket 9)
 
 Room names ("Entrance", "Chest", "Skeletons: 5 Bones"), door-key labels and reward names are Pixi
