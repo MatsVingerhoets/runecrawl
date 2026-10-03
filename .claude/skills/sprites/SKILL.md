@@ -30,7 +30,8 @@ A family (all keys, all compasses) gets ONE prototype approved first, then the r
 | Subject | Route | Why |
 |---|---|---|
 | Geometric things: keys, slots, frames, shields, bombs, compasses, doors, pillars | **Authored** — a pixel grid in `scripts/<kit>-kit.mjs` (`write(name, rows)` with a letter → kit-colour map; see `hotbar-kit.mjs`, `modal-kit.mjs`) | free, exact palette, deterministic, three sizes from one function |
-| Organic things: creatures, bosses, bags, eyes, scrolls, rubble | **Generated** — Retro Diffusion through the MCP (`rd_pro__default` for figures and icons, `rd_pro__topdown` for board props) | reads as its subject; hand pixels fight on organics |
+| Organic things: creatures, bosses, bags, rubble | **Generated** — Retro Diffusion through the MCP (`rd_pro__default` for figures, `rd_pro__topdown` for board props) | reads as its subject; hand pixels fight on organics |
+| **Item icons** (any subject) | **Generated sketch → authored grid**: one RD take for the design, then redraw it in `scripts/icon-kit.mjs` in the take's colours | the modal shows icons at 5× (120 px); a raw take's uneven outline and lopsided shapes show there (Oracle Eye, 2026-10-03) — every pixel must be deliberate |
 | Frames of an approved sprite (idle breath, pulse, death, crumble) | **Derived** — a script that transforms the approved PNG (`scripts/warden-kit.mjs` pattern), never a re-generation | frames always match the base sprite |
 
 Generation costs real money. **Always** `estimate_inference_cost` first and state the price in chat:
