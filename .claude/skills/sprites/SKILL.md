@@ -1,6 +1,6 @@
 ---
 name: sprites
-description: Make one game sprite the RuneCrawl way — item icons (hotbar + modal), enemies and bosses, kit pieces, idle / death animation frames — from spec through visual design, palette check, review captures and the owner's one-at-a-time approval. Use whenever a ticket needs a new sprite or icon, when a boss or monster needs a reference-based look from the OSRS Wiki, or when a generated take must be made kit-legal and visually readable.
+description: Make one game sprite the RuneCrawl way — item icons (hotbar + modal), enemies and bosses, kit pieces, idle / death animation frames — from spec through visual design, differentiation, palette check, review captures and the owner's one-at-a-time approval. Use whenever a ticket needs a new sprite or icon, when a boss or monster needs a reference-based look from the OSRS Wiki, or when a generated take must be made kit-legal, visually readable, and distinct from neighbouring sprites.
 ---
 
 # Sprites — one repeatable loop per sprite
@@ -10,11 +10,12 @@ Every sprite in this project follows the same loop:
 1. write a one-line spec
 2. choose the correct route
 3. establish the visual design
-4. check readability and form
-5. make it kit-legal
-6. inspect it in the real UI
-7. log it
-8. get the owner's approval on ONE sprite before expanding the family
+4. check readability, form, material and contrast
+5. check set differentiation
+6. make it kit-legal
+7. inspect it in the real UI
+8. log it
+9. get the owner's approval on ONE sprite before expanding the family
 
 The strict visual reference for everything is:
 
@@ -30,7 +31,14 @@ Memory rules that bind here:
 
 A sprite is not finished because it passes a palette or script check.
 
-It must also read correctly as its subject.
+It must also:
+
+- read correctly as its subject
+- have a clear focal point
+- feel visually alive
+- remain distinct beside neighbouring sprites
+
+A good sprite row should feel cohesive without becoming repetitive.
 
 ## 0. Before anything: the spec line
 
@@ -91,6 +99,7 @@ The authored final must deliberately improve:
 - material cues
 - focal detail
 - outline quality
+- row-level distinction from nearby icons
 
 If the generated design contains accidental asymmetry, vague side shapes, noisy pixels or weak shading, fix them.
 
@@ -510,6 +519,103 @@ The icon passes `content-check` but lacks:
 
 Passing the script is not visual approval.
 
+## 4J. Set differentiation check
+
+Item icons are judged individually and as a row.
+
+Before approval, place the candidate beside existing hotbar icons and check:
+
+- does it remain identifiable at a glance?
+- does it avoid collapsing into the same hue/value range as neighbours?
+- does it have a distinct focal feature?
+- does it contribute a different silhouette class, angle, or material read where helpful?
+- does it visually belong to the kit without disappearing into it?
+
+If the icon matches the row too closely in colour, value, silhouette, or structure, revise it.
+
+A good icon row should feel cohesive but not repetitive.
+
+## 4K. Category accents
+
+Where the subject benefits from emphasis, permit one controlled accent colour or accent value zone.
+
+Use accents to strengthen identity, such as:
+
+- liquid colour in potions
+- iris colour in eyes
+- wax seals on parchment
+- rune glow on magic items
+- gem or inlay on metal items
+- danger accents on bombs or cursed objects
+
+Guideline:
+
+- accent occupies roughly 3–10% of the icon
+- accent supports the subject
+- accent should not become noise
+
+Do not flatten every icon into the same brown/gold mood if the subject would read better with a controlled accent.
+
+## 4L. Material lane separation
+
+Different item families should not all shade the same way.
+
+Check that:
+
+- metal reads metallic
+- parchment reads fibrous / flat
+- glass reads translucent / reflective
+- wood reads softer
+- bone reads warmer and organic
+- magic reads energized or unusual
+
+If multiple icons from different families share near-identical surface treatment, revise them for stronger material separation.
+
+## 4M. Specialness test
+
+Before approval, answer:
+
+> What makes this icon visually special relative to the current icon row?
+
+Acceptable answers include:
+
+- unique silhouette
+- stronger accent
+- unique focal symbol
+- different material read
+- stronger contrast hierarchy
+- clearer angle or pose
+
+If the answer is weak, the icon likely needs revision.
+
+## 4N. Contrast hierarchy
+
+Each icon should contain:
+
+- at least one deep shadow anchor
+- a readable midtone body
+- one clear highlight or focal contrast zone
+
+Avoid icons that live entirely in the midrange.
+
+A sprite can be muted in palette and still be vivid in contrast.
+
+## 4O. Silhouette-class variation
+
+When reviewing icons as a row, note their broad silhouette class, for example:
+
+- circular / oval
+- vertical
+- horizontal
+- hooked
+- pointed
+- framed / rectangular
+- dangling / narrow
+
+Avoid approving adjacent or closely related item icons that share the same silhouette class, angle, and value structure unless sameness is intentional.
+
+This is a soft review rule, not a hard blocker.
+
 ## 5. Generated concept → authored final
 
 For item icons:
@@ -528,6 +634,8 @@ Before redrawing, explicitly identify:
 - focal feature
 - light direction
 - dominant material
+- likely accent zone
+- how it will differ from neighbouring icons
 
 The authored version should normally be cleaner and more readable than the generated take.
 
@@ -608,19 +716,21 @@ A sprite that fails to read as its subject must be redesigned, not merely palett
 
 Before placing the sprite into the game, write a short internal critique.
 
-Exactly three points:
+Exactly four points:
 
 - **reads well:** what works visually
 - **weakest area:** what is least convincing
+- **stands out because:** what makes it distinct from nearby icons
 - **show-worthy because:** why this version is good enough for owner review
 
 Example:
 
 > reads well: clear compass silhouette and strong needle focal point  
 > weakest area: outer brass rim still slightly heavy  
+> stands out because: the blue needle accent and diagonal tilt separate it from the neighbouring key and eye  
 > show-worthy because: immediately reads at 48 px and retains structure at modal scale
 
-If you cannot explain why it is show-worthy, revise it before continuing.
+If you cannot explain why it stands out and why it is show-worthy, revise it before continuing.
 
 ## 8. Place it and inspect it
 
@@ -653,6 +763,10 @@ Capture the sprite in:
 Judge both contexts.
 
 A sprite may read differently in a slot than in the modal.
+
+Also inspect it beside neighbouring icons in the actual hotbar.
+
+The icon is not approved until it works both alone and in the row.
 
 ### Board / boss pieces
 
@@ -709,6 +823,7 @@ Before owner review, verify:
 
 - dominant material reads correctly
 - texture is intentional
+- surface treatment fits the item family
 
 ### Pixel quality
 
@@ -717,12 +832,27 @@ Before owner review, verify:
 - no useless isolated pixels
 - no accidental tangents
 
+### Contrast
+
+- contains a deep anchor shadow
+- contains a readable body tone
+- contains a clear highlight or focal contrast zone
+- does not live only in the midrange
+
+### Differentiation
+
+- does not collapse into the same colour mood as neighbours
+- does not duplicate a nearby icon's silhouette too closely
+- has a distinct focal feature
+- contributes variety to the row while still fitting the kit
+
 ### UI
 
 - readable at 48 px
 - deliberate at 120 px
 - readable at mobile size
 - visually belongs beside existing sprites
+- stands out enough in the real hotbar
 
 If any category fails badly, revise before showing it.
 
@@ -745,6 +875,13 @@ Do not present only:
 - palette strip
 
 The owner judges the in-game result.
+
+For item icons, include:
+
+- the icon alone
+- the icon in the hotbar row beside neighbouring items
+- the icon in the modal
+- desktop and 390 px widths
 
 ## 11. Log and ask
 
@@ -776,7 +913,7 @@ Then stop and show ONE prototype.
 
 Ask:
 
-> Here is the prototype in the slot and modal. OK to do the family?
+> Here is the prototype in the slot and modal, plus beside the neighbouring icons in the row. OK to do the family?
 
 Do not proceed with the family before approval.
 
@@ -802,6 +939,11 @@ Copy into the ticket:
 - [ ] dominant material reads correctly
 - [ ] detail budget respected
 - [ ] no common icon failure modes
+- [ ] category accent considered where helpful
+- [ ] contrast hierarchy is present
+- [ ] row-level differentiation checked
+- [ ] material lane separation checked
+- [ ] specialness test answered
 - [ ] final authored version improves on generated take
 - [ ] sprite snapped / authored
 - [ ] `content-check` PASS
@@ -813,6 +955,7 @@ Copy into the ticket:
 - [ ] desktop capture made
 - [ ] 390 px capture made
 - [ ] hotbar + modal checked for icons
+- [ ] hotbar row comparison checked for icons
 - [ ] room placement checked for enemies / bosses
 - [ ] `art/PROMPTS.md` updated
 - [ ] owner's verdict recorded
