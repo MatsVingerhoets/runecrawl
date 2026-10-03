@@ -1,8 +1,8 @@
 ---
 title: Award boss clear placements race-safely
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-03
 ---
 
 **Goal:** The 1st, 2nd and 3rd team to clear each dungeon boss get a Legendary, Rare and Common reward, with places decided correctly even when two clears arrive at the same moment.
