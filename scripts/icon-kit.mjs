@@ -259,7 +259,7 @@ const recallStone = () => {
   recolor(g, 'S', 'T', (x, y) => x + y > 27);              // face shadow lower-right
   // return spiral, 2 px: from the outer right end curling in anticlockwise to a dot
   const pts = []; for (let a = 0; a <= Math.PI * 1.75; a += 0.08) { const r = 5.2 - a * 0.75; pts.push([13 + r * Math.cos(a), 11.5 + r * Math.sin(a) * 0.7]); }
-  for (const [fx, fy] of pts) for (const [dx, dy] of [[0, 0], [1, 0]]) { const x = Math.round(fx) + dx, y = Math.round(fy); if (g[y]?.[x] && g[y][x] !== '.') g[y][x] = 'E'; }
+  for (const [fx, fy] of pts) for (const dx of [0, 1]) { const x = Math.round(fx) + dx, y = Math.round(fy); if (g[y]?.[x] && g[y][x] !== '.') g[y][x] = 'E'; }
   put(g, 18, 9, 'E'); put(g, 19, 10, 'E'); put(g, 17, 8, 'E'); put(g, 19, 11, 'E'); // arrowhead at the outer end: "back"
   outline(g);
   return rows(g);
