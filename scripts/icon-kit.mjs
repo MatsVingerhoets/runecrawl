@@ -459,3 +459,134 @@ write('ui_item_clairvoyance_01', clairvoyance());
 write('ui_item_cartographers_ink_01', cartographersInk());
 write('ui_item_treasure_map_01', treasureMap());
 write('ui_item_footprints_01', footprints());
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Batch 4 — sabotage + reward items. Row plan against the approved 19 (skill §4J–4S):
+//   thief's hand    — a gloved hand pinching a coin · dark leather glove (iron greys) · dark · gold coin
+//   curse of burden — squat iron weight with a ring · dark IRON · dark · purple curse glyph
+//   cloak           — triangular hooded drape · INDIGO cloth · dark-mid · silver clasp
+//   lucky coin      — tilted gold disc · GOLD (the only gold body) · bright · green clover
+//   greedy hands    — two cupped hands, bowl shape · pale skin (parchment tones) · bright · red / blue / green gems
+//   scavenger bag   — open squat sack · BURLAP (dark parchment) + rope · mid · ivory bone poking out
+// Light top-left everywhere.
+
+// Thief's Hand: a dark leather glove reaching UP — a palm block, four 3-px fingers separated by real gaps (the outline
+// draws each one), a thumb on the right — a GOLD coin held at the fingertips (focal). Hand class — the only fingers.
+const thiefsHand = () => {
+  const g = blank();
+  rect(g, 4, 13, 18, 18, 'J');                             // palm
+  rect(g, 6, 19, 16, 21, 'I'); rect(g, 6, 19, 16, 19, 'u'); // cuff
+  recolor(g, 'J', 'u', (x, y) => x <= 7 && y <= 15);       // lit upper-left of the palm
+  recolor(g, 'J', 'I', (x) => x >= 16);                 // shadow right
+  for (const [x0, top] of [[4, 8], [8, 6], [12, 7], [16, 9]]) { rect(g, x0, top, x0 + 2, 13, 'J'); rect(g, x0, top, x0, 13, 'u'); put(g, x0 + 2, top + 1, 'I'); } // fingers
+  for (const x of [7, 11, 15]) rect(g, x, 5, x, 12, '.');  // gaps between the fingers
+  rect(g, 19, 11, 21, 16, 'J'); rect(g, 19, 11, 19, 16, 'u'); put(g, 21, 11, 'I'); put(g, 21, 17, 'I'); put(g, 20, 17, 'J'); // thumb, right side
+  ellipse(g, 15.5, 4, 3.4, 3.2, 'G'); recolor(g, 'G', 'Y', (x, y) => x + y < 17); recolor(g, 'G', 'm', (x, y) => x + y > 21); // the coin at the fingertips
+  put(g, 15, 3, 'd'); put(g, 16, 3, 'd'); put(g, 15, 4, 'd'); // a mark on the coin
+  rect(g, 12, 7, 14, 7, 'J'); rect(g, 16, 9, 18, 9, 'J'); put(g, 19, 11, 'J'); // fingertips in front of the coin's lower edge
+  outline(g);
+  return rows(g);
+};
+
+// Curse of Burden: a heavy dark iron weight — flat-topped trapezoid with a carrying ring, a bright edge top-left — stamped
+// with a PURPLE glowing curse glyph (focal). Squat class; dark iron body like the bomb but a different shape and accent.
+const curseOfBurden = () => {
+  const g = blank();
+  for (let y = 7; y <= 21; y++) { const half = Math.round(5 + (y - 7) * 0.45); rect(g, 12 - half, y, 12 + half, y, 'J'); } // trapezoid body
+  recolor(g, 'J', 'u', (x, y) => x <= 9 && y <= 15);       // lit upper-left plane (large: the small sizes must stay above mean lum 60)
+  recolor(g, 'J', 'I', (x, y) => x >= 16 || y >= 20);      // shadow right / bottom
+  rect(g, 7, 7, 17, 7, 'U'); put(g, 7, 8, 'U'); put(g, 8, 8, 'U'); // bright top edge
+  ellipse(g, 12, 4, 3.4, 2.8, 'n'); ellipse(g, 12, 4, 1.6, 1.2, '.'); recolor(g, 'n', 'j', (x, y) => y >= 4 && x >= 12 && g[y][x] === 'n'); // carrying ring
+  // glyph: a purple circle with a vertical bar and two short arms — "burden"
+  for (const [x, y] of [[10, 11], [11, 10], [12, 10], [13, 10], [14, 11], [9, 12], [15, 12], [9, 13], [15, 13], [9, 14], [15, 14], [10, 15], [11, 16], [12, 16], [13, 16], [14, 15]]) put(g, x, y, 'O');
+  rect(g, 12, 12, 12, 15, 'Z'); put(g, 11, 13, 'Z'); put(g, 13, 13, 'Z'); put(g, 12, 11, 'Z'); // bright core bar
+  put(g, 10, 12, 'M'); put(g, 14, 14, 'M');                 // glyph shade
+  outline(g);
+  return rows(g);
+};
+
+// Cloak: a hooded cloak draped on nothing — the hood a dark peak at the top, the body widening to a ragged hem, a SILVER
+// clasp at the throat (focal), the left half lit, the right half in deep shadow. Triangular-drape class; indigo cloth.
+const cloak = () => {
+  const g = blank();
+  for (let y = 2; y <= 21; y++) { const half = Math.round(1.5 + (y - 2) * 0.45); rect(g, 12 - half, y, 12 + half, y, 'h'); } // drape, lit tone
+  for (const [x, y] of [[4, 21], [7, 21], [10, 21], [14, 21], [17, 21], [20, 21]]) put(g, x, y, '.'); // ragged hem
+  ellipse(g, 12, 6, 3.2, 3.6, 'h');                        // hood
+  recolor(g, 'h', 'b', (x, y) => x >= 13 && y >= 4);       // right side in shadow (the lit side is the bigger one: mean lum)
+  recolor(g, 'b', 'z', (x, y) => x >= 17 && y >= 12);      // deep shadow far right
+  ellipse(g, 12.5, 7, 1.8, 2.2, 'z');                      // the hood's dark hollow
+  line(g, 9, 11, 8, 20, 'b'); line(g, 6, 14, 5, 20, 'b');  // fold lines on the lit side
+  line(g, 13, 10, 13, 20, 'z');                            // the opening's edge
+  put(g, 7, 12, 'H'); put(g, 7, 13, 'H'); put(g, 6, 16, 'H'); // sheen on the lit folds
+  rect(g, 11, 9, 13, 10, 'N'); put(g, 11, 9, 'W'); put(g, 12, 11, 'n'); // silver clasp
+  outline(g);
+  return rows(g);
+};
+
+// Lucky Coin: a GOLD coin tilted toward the viewer — a wide oval face inside a raised rim, a thick dark edge below, a
+// four-leaf clover in green embossed on the face (focal), one bright rim light. Tilted-disc class; the only gold body.
+const luckyCoin = () => {
+  const g = blank();
+  ellipse(g, 12, 15, 9.5, 5.4, 'd');                       // the edge (thickness) below
+  ellipse(g, 12, 15.5, 8.5, 4.2, 'w');                     // the edge's underside shadow
+  ellipse(g, 12, 11.5, 9.5, 6.4, 'm');                     // rim
+  recolor(g, 'm', 'Y', (x, y) => x + y < 16);              // rim light upper-left
+  recolor(g, 'm', 'd', (x, y) => x + y > 30);              // rim shade lower-right
+  ellipse(g, 12, 11.5, 7.6, 4.8, 'G');                     // face field, recessed
+  recolor(g, 'G', 'Y', (x, y) => ((x - 9) / 4) ** 2 + ((y - 9.5) / 2) ** 2 <= 1); // face highlight
+  recolor(g, 'G', 'm', (x, y) => x + y > 27);              // face shade
+  for (const [cx, cy] of [[10, 9.5], [14, 9.5], [10, 13], [14, 13]]) ellipse(g, cx, cy, 2, 1.8, 'f'); // clover leaves, bigger
+  for (const [x, y] of [[9, 9], [13, 9], [9, 12], [10, 12], [13, 12]]) put(g, x, y, 'F'); // leaf highlights
+  rect(g, 12, 9, 12, 13, 'e'); rect(g, 10, 11, 14, 11, 'e'); put(g, 13, 14, 'e'); put(g, 14, 15, 'e'); // the leaves' seams + stem
+  outline(g);
+  return rows(g);
+};
+
+// Greedy Hands: two cupped PALE hands side by side forming a bowl, three gems — red, blue, green — heaped in them (focal).
+// Bowl class; pale skin in parchment tones against dark cuffs, bright body, three small accents.
+const greedyHands = () => {
+  const g = blank();
+  // palms: two overlapping ovals, the bowl
+  ellipse(g, 8.5, 15, 5.5, 4.2, 'p'); ellipse(g, 15.5, 15, 5.5, 4.2, 'p');
+  recolor(g, 'p', 'a', (x, y) => y <= 14 && x <= 12);      // lit left hand
+  recolor(g, 'p', 'q', (x, y) => y >= 17 || x >= 18);      // shadow lower / right
+  // fingers rising from the outer edges, two per hand
+  for (const [x0, y0] of [[3, 9], [5, 8]]) { rect(g, x0, y0, x0 + 1, 13, 'a'); put(g, x0, y0, 'A'); }
+  for (const [x0, y0] of [[18, 8], [20, 9]]) { rect(g, x0, y0, x0 + 1, 13, 'p'); put(g, x0, y0, 'a'); }
+  line(g, 12, 13, 12, 18, 'q');                            // the seam between the hands
+  rect(g, 6, 19, 11, 21, 'J'); rect(g, 13, 19, 18, 21, 'J'); rect(g, 6, 19, 11, 19, 'u'); // cuffs
+  // gems heaped: red left, blue centre top, green right
+  ellipse(g, 9, 10.5, 2, 2, 'C'); put(g, 10, 11, 'X'); put(g, 10, 12, 'X');   // one shade tone per gem: 9 colours total
+  ellipse(g, 12.5, 8.5, 2.2, 2.2, 'H'); put(g, 12, 7, 'y'); put(g, 11, 7, 'y');
+  ellipse(g, 16, 10.5, 2, 2, 'f'); put(g, 15, 10, 'F'); put(g, 15, 9, 'F');
+  outline(g);
+  return rows(g);
+};
+
+// Scavenger Bag: an open BURLAP sack — squat, wide at the bottom, the mouth gathered open with a rope tie, dark inside —
+// a big IVORY bone poking out of the top (focal: scavenged loot). Open-sack class: wider than tall, unlike the sealed pouch.
+const scavengerBag = () => {
+  const g = blank();
+  ellipse(g, 12, 16, 9, 6.5, 'q');                         // body
+  rect(g, 6, 9, 18, 13, 'q');                              // upper body to the mouth
+  recolor(g, 'q', 'p', (x, y) => ((x - 8.5) / 5) ** 2 + ((y - 14) / 5) ** 2 <= 1); // lit upper-left
+  recolor(g, 'q', 'T', (x, y) => x + y > 31);              // shadow lower-right (burlap shade)
+  line(g, 10, 14, 9, 21, 'T'); line(g, 15, 13, 16, 20, 'T'); // sack folds
+  ellipse(g, 12, 8, 6.5, 2.6, 'w'); ellipse(g, 12, 8.5, 5, 1.6, 'k'); // the open mouth: dark inside
+  for (const x of [6, 9, 12, 15, 18]) put(g, x, 6, 'q');   // gathered rim pleats
+  rect(g, 5, 10, 19, 10, 'L'); rect(g, 5, 11, 19, 11, 'Q'); put(g, 4, 11, 'L'); put(g, 3, 12, 'L'); put(g, 3, 13, 'Q'); put(g, 4, 14, 'L'); // rope tie + hanging end
+  // bone poking out: a 3-px shaft leaning up-right with a double knob at the top
+  line(g, 10, 8, 16, 2, 'V'); line(g, 11, 8, 17, 2, 'V'); line(g, 12, 8, 18, 2, 'v');
+  rect(g, 16, 0, 19, 1, 'V'); put(g, 19, 2, 'V'); put(g, 20, 1, 'v'); put(g, 18, 3, 'v'); put(g, 15, 0, 'V'); put(g, 16, 2, 'v'); // knobs
+  // a stitched patch
+  rect(g, 13, 15, 16, 18, 'p'); put(g, 13, 15, 'T'); put(g, 16, 18, 'T'); put(g, 16, 15, 'T'); put(g, 13, 18, 'T');
+  outline(g);
+  return rows(g);
+};
+
+write('ui_item_thiefs_hand_01', thiefsHand());
+write('ui_item_curse_of_burden_01', curseOfBurden());
+write('ui_item_cloak_01', cloak());
+write('ui_item_lucky_coin_01', luckyCoin());
+write('ui_item_greedy_hands_01', greedyHands());
+write('ui_item_scavenger_bag_01', scavengerBag());

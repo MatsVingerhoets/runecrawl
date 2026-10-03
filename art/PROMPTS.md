@@ -487,3 +487,18 @@ Row plan against the approved 12 (skill §4J–4S): pendant vertical-pointed / i
 | 19 | `ui_item_footprints_01` — Footprints | two staggered boot prints (sole + heel) glowing green on a dark slate flagstone with clipped corners. First pass: a round patch with two blobs read as a green globe → flagstone + boot shapes | reads well: prints on stone; weakest: boot shape softens at 16 px; stands out: dark body with green glow, the only "mark on ground" icon; show-worthy: reads at 48 px without the name |
 
 Captures: `/art/icons-batch3-hotbar.png` (`/preview?scene=hotbar&items=…`), `/art/icons-batch3-modal.png` (Treasure Map), `/art/icons-batch3-hotbar-phone.png`.
+
+### Batch 12 — batch 4: sabotage + reward items (authored, 0 USD), 2026-10-03
+
+Row plan against the approved 19 (skill §4J–4S): hand with fingers / dark leather glove + gold coin · squat iron weight + ring / purple glyph · triangular hooded drape / indigo cloth + silver clasp · tilted gold disc / green clover · cupped pale hands / three gems · open burlap sack / rope + ivory bone. All 18 files pass `content-check --icon`.
+
+| # | icon | design | critique |
+|---|---|---|---|
+| 20 | `ui_item_thiefs_hand_01` — Thief's Hand | dark leather glove reaching up: palm, four 3-px fingers with real gaps (the outline draws each), thumb on the right, a gold coin held at the fingertips. Pass 1: thread-thin fingers and a blob → chunky fingers; pass 2: gaps made transparent so fingers separate | reads well: a hand grabbing a coin; weakest: the thumb is a nub; stands out: the only fingers in the bag, dark glove vs the pale Greedy Hands; show-worthy: coin + glove hierarchy |
+| 21 | `ui_item_curse_of_burden_01` — Curse of Burden | heavy dark iron trapezoid weight, bright top edge, steel carrying ring, a purple glowing glyph with a bright core bar | reads well: a weight; weakest: the ring is small; stands out: the only trapezoid, purple-on-iron; show-worthy: dark body with one glowing mark |
+| 22 | `ui_item_cloak_01` — Cloak of Invisibility | hooded indigo cloak draped on nothing, dark hollow in the hood, left half lit with fold lines and a sheen, right half in deep shadow, ragged hem, silver clasp. Pass 1 mean lum 56 → the lit half | reads well: hooded cloak; weakest: the hem notches soften at 16 px; stands out: the darkest blue body, triangular; show-worthy: cloth folds read as cloth |
+| 23 | `ui_item_lucky_coin_01` — Lucky Coin | gold coin tilted toward the viewer: raised rim with a rim light, recessed face, thick dark edge below, a four-leaf clover embossed in green. Pass 1 was a flat oval → rim + edge + bigger clover | reads well: coin with clover; weakest: the clover's seams are 1 px; stands out: the only gold body (brass elsewhere is a frame); show-worthy: gold + green at one second |
+| 24 | `ui_item_greedy_hands_01` — Greedy Hands | two cupped pale hands forming a bowl, fingers rising at the sides, dark cuffs, three gems heaped (red, blue, green). 13 colours → one shade per gem | reads well: hands full of loot; weakest: fingers merge at 16 px; stands out: pale skin + three accents, bowl silhouette; show-worthy: "greedy" without a label |
+| 25 | `ui_item_scavenger_bag_01` — Scavenger Bag | open burlap sack, wide at the bottom, dark open mouth with pleats, rope tie with a hanging end, stitched patch, a 3-px ivory bone leaning out of the top. Pass 1 bone read as a stem → bigger bone, darker mouth | reads well: an open sack with a bone; weakest: body is still rounded; stands out: open vs the sealed pouch, burlap vs green cloth; show-worthy: focal bone reads at 48 px |
+
+Captures: `/art/icons-batch4-hotbar.png`, `/art/icons-batch4-modal.png`, `/art/icons-batch4-hotbar-phone.png`.

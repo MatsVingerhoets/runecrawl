@@ -28,6 +28,12 @@ const ICONS: Record<string, string> = {
   'cartographers-ink': 'ui_item_cartographers_ink_01',
   'treasure-map': 'ui_item_treasure_map_01',
   footprints: 'ui_item_footprints_01',
+  'thiefs-hand': 'ui_item_thiefs_hand_01',
+  'curse-of-burden': 'ui_item_curse_of_burden_01',
+  cloak: 'ui_item_cloak_01',
+  'lucky-coin': 'ui_item_lucky_coin_01',
+  'greedy-hands': 'ui_item_greedy_hands_01',
+  'scavenger-bag': 'ui_item_scavenger_bag_01',
 };
 export const UNKNOWN_ICON = 'ui_item_unknown_01';
 
