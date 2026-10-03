@@ -908,10 +908,9 @@ Capture the sprite in:
 - `/preview?scene=hotbar` (`&items=a,b,c` fills the slots with any registry items)
 - live hotbar
 - item modal
-- desktop
-- `--width 390`
+- desktop (1280 px — the target; owner 2026-10-03: no extra work for phones, tablets barely)
 
-Judge both contexts.
+Judge both contexts (slot and modal).
 
 A sprite may read differently in a slot than in the modal.
 
@@ -1011,7 +1010,7 @@ Before owner review, verify:
 
 - readable at 48 px
 - deliberate at 120 px
-- readable at mobile size
+- readable in the 56-px desktop slot
 - visually belongs beside existing sprites
 - stands out enough in the real hotbar
 
@@ -1042,7 +1041,7 @@ For item icons, include:
 - the icon alone
 - the icon in the hotbar row beside neighbouring items
 - the icon in the modal
-- desktop and 390 px widths
+- desktop width (no phone captures — owner 2026-10-03)
 
 ## 11. Log and ask
 
@@ -1119,7 +1118,6 @@ Copy into the ticket:
 - [ ] self-critique written
 - [ ] real UI capture made
 - [ ] desktop capture made
-- [ ] 390 px capture made
 - [ ] hotbar + modal checked for icons
 - [ ] hotbar row comparison checked for icons
 - [ ] room placement checked for enemies / bosses
