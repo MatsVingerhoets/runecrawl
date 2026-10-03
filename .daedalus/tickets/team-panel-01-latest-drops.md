@@ -1,6 +1,6 @@
 ---
 title: Show the team's latest drops in a HUD panel
-status: todo
+status: doing
 created: 2026-10-03
 updated: 2026-10-03
 ---
