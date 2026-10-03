@@ -29,12 +29,12 @@ A family (all keys, all compasses) gets ONE prototype approved first, then the r
 
 | Subject | Route | Why |
 |---|---|---|
-| Geometric things: keys, slots, frames, shields, bombs, compasses, doors, pillars | **Authored** — a pixel grid in `scripts/<kit>-kit.mjs` (`write(name, rows)` with a letter → kit-colour map; see `hotbar-kit.mjs`, `modal-kit.mjs`) | $0, exact palette, deterministic, three sizes from one function |
+| Geometric things: keys, slots, frames, shields, bombs, compasses, doors, pillars | **Authored** — a pixel grid in `scripts/<kit>-kit.mjs` (`write(name, rows)` with a letter → kit-colour map; see `hotbar-kit.mjs`, `modal-kit.mjs`) | free, exact palette, deterministic, three sizes from one function |
 | Organic things: creatures, bosses, bags, eyes, scrolls, rubble | **Generated** — Retro Diffusion through the MCP (`rd_pro__default` for figures and icons, `rd_pro__topdown` for board props) | reads as its subject; hand pixels fight on organics |
 | Frames of an approved sprite (idle breath, pulse, death, crumble) | **Derived** — a script that transforms the approved PNG (`scripts/warden-kit.mjs` pattern), never a re-generation | frames always match the base sprite |
 
 Generation costs real money. **Always** `estimate_inference_cost` first and state the price in chat:
-one RD Pro still ≈ $0.18 goes ahead on its own; a batch, an animation, or anything over $0.25 waits
+one RD Pro still ≈ USD 0.18 goes ahead on its own; a batch, an animation, or anything over USD 0.25 waits
 for the owner's OK. `fix_pixel_art`, cost estimates and `get_balance` are free.
 
 ## 2. References (bosses and monsters)
@@ -61,13 +61,20 @@ kit swatch when the style accepts one, seed noted for the log.
 ## 3. Make it kit-legal
 
 ```bash
-node scripts/sprite-snap.mjs art/gen/<take>.png art/gen/<name>.png --extra "#8e6e2c,#a53f2a" --pad 1
-node scripts/content-check.mjs art/gen/<name>.png [--large] [--bone]
+node scripts/kit-swatch.mjs [--extra "#8e6e2c"]                     # the palette PNG for `input_palette` (art/gen/kit_swatch.png)
+node scripts/sprite-snap.mjs art/gen/<take>.png art/gen/<name>.png --canvas 24 --max-colours 12   # icons: fixed canvas
+node scripts/sprite-snap.mjs art/gen/<take>.png art/gen/<name>.png --extra "#8e6e2c,#a53f2a" --pad 1  # figures: trim + margin
+node scripts/sprite-scale.mjs art/gen/<name>.png art/gen/<name>_m.png 20   # and 16 for `_s` — local, keeps transparency
+node scripts/content-check.mjs art/gen/<name>.png [--icon] [--large] [--bone]
 ```
 
 `sprite-snap` hardens alpha to 0/255, snaps every colour to the nearest kit colour (plus the
-material tones you allow with `--extra`), trims and pads a transparent margin so nothing touches the
-edge. `content-check` is the acceptance test from `art/CONTENT-KIT.md` §8 — `--large` allows 16
+material tones you allow with `--extra`), merges the rarest colours until `--max-colours` remain, and
+either centres the sprite on a fixed `--canvas` (icons) or trims and pads a transparent margin so
+nothing touches the edge (figures). `sprite-scale` derives the smaller hotbar sizes by majority colour
+— never use Retro Diffusion's `k_centroid_downscale` for that, it flattens transparency to black.
+`content-check` is the acceptance test from `art/CONTENT-KIT.md` §8 — `--icon` lets a UI icon carry
+up to 60 % highlight pixels (it sits in the dark slot and must read at 48 px), `--large` allows 16
 colours for bosses, `--bone` relaxes the highlight rule for bone-coloured subjects. A take that
 fails on READING (does not look like its subject) is not fixed by snapping: author it instead
 (§1), do not keep rolling takes.
@@ -90,7 +97,7 @@ Save the captures the owner will judge under `client/public/art/<ticket>-*.png` 
 
 Add a row to `art/PROMPTS.md` (batch table of that track): sprite, recipe (style, size, palette,
 references, seed), prompt, cost, result / lesson — for authored sprites the recipe is the script
-name and the cost is $0. Then stop and show the owner the ONE sprite: "here is the prototype in a
+name and the cost is 0 USD. Then stop and show the owner the ONE sprite: "here is the prototype in a
 slot and in the modal, OK to do the family?". No family work before that answer. Record the verdict
 in the ticket and `.daedalus/PROGRESS.md`; a rejected sprite stays in the log with the reason.
 
@@ -98,7 +105,7 @@ in the ticket and `.daedalus/PROGRESS.md`; a rejected sprite stays in the log wi
 
 - [ ] spec line in the ticket; cost estimated and stated
 - [ ] reference fetched with `sprite-ref` (bosses / monsters) — in `art/ref/wiki/`, not committed
-- [ ] take snapped + `content-check` PASS (or authored in a kit script)
+- [ ] take snapped (+ `sprite-scale` for `_m` / `_s`) + `content-check` PASS (or authored in a kit script)
 - [ ] all sizes written, icon map / manifest updated, atlas rebuilt
 - [ ] captures: real UI, desktop + 390 px, linked as full URLs
 - [ ] `art/PROMPTS.md` row; owner's verdict recorded before the family

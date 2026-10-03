@@ -9,6 +9,11 @@ describe('itemIcon (item-modal-05)', () => {
     expect(hasOwnIcon('key:bronze')).toBe(true);
   });
 
+  it('returns the generated Oracle Eye icon (item-icons-01 prototype) at every size', () => {
+    expect(itemIcon('oracle-eye', '_s')).toBe('/art/ui/ui_item_oracle_eye_01_s.png');
+    expect(hasOwnIcon('oracle-eye')).toBe(true);
+  });
+
   it('falls back to the stand-in bundle for any other item, never a missing file', () => {
     for (const item of ['cloak', 'shield', 'blood-contract', 'key:iron', 'not-an-item']) {
       expect(itemIcon(item)).toBe('/art/ui/ui_item_unknown_01.png');

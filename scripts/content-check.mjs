@@ -1,13 +1,14 @@
 // Content-kit checker (art/CONTENT-KIT.md §8, rules 2–5): does a sprite stay inside the room kit's
 // colour envelope? Usage: node scripts/content-check.mjs art/gen/<name>.png [...more] [--large]
-// Prints one line per rule and exits 1 when any rule fails. Free, no network.
+// --icon: a UI icon sits in the dark hotbar slot / modal and must read at 48 px, so up to 60 % of its pixels may be
+// highlights (art/CONTENT-KIT.md §3c); every other rule stays. Prints one line per rule and exits 1 when any rule fails.
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
 import { ACCENT, PALETTE } from './kit-palette.mjs';
 const LUM = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 
-export function check(file, { large = false, bone = false } = {}) {
+export function check(file, { large = false, bone = false, icon = false } = {}) {
   const png = PNG.sync.read(fs.readFileSync(file));
   const px = [];
   let semi = 0;
@@ -39,7 +40,7 @@ export function check(file, { large = false, bone = false } = {}) {
     ['alpha 0/255 only', semi === 0, `${semi} semi-transparent px`],
     ['no pixel below lum 20', below20 === 0, `${below20} px`],
     ['no pixel above lum 150', above150 === 0, `${above150} px`],
-    [`≤ 10 % above lum ${bone ? 145 : 120}`, above120 / n <= 0.1, `${((above120 / n) * 100).toFixed(0)} %`],
+    [`≤ ${icon ? 60 : 10} % above lum ${bone ? 145 : 120}`, above120 / n <= (icon ? 0.6 : 0.1), `${((above120 / n) * 100).toFixed(0)} %`],
     [`≤ ${large ? 16 : 12} colours`, colours.size <= (large ? 16 : 12), `${colours.size}`],
     ['≥ 80 % within 28 of the palette', near / n >= 0.8, `${((near / n) * 100).toFixed(0)} %`],
     ['warm pixels only (R ≥ G ≥ B)', cold === 0, `${cold} cold px`],
@@ -54,11 +55,12 @@ export function check(file, { large = false, bone = false } = {}) {
 const args = process.argv.slice(2);
 const large = args.includes('--large');
 const bone = args.includes('--bone');
+const icon = args.includes('--icon');
 const files = args.filter((a) => !a.startsWith('--'));
 if (files.length === 0) { console.error('usage: node scripts/content-check.mjs <png> [...] [--large]'); process.exit(2); }
 let fail = false;
 for (const f of files) {
-  const r = check(f, { large, bone });
+  const r = check(f, { large, bone, icon });
   console.log(`${r.ok ? 'PASS' : 'FAIL'} ${f} (${r.w}×${r.h}, ${r.n} opaque px)`);
   for (const [name, ok, detail] of r.rules) console.log(`  ${ok ? ' ok ' : 'FAIL'} ${name}: ${detail}`);
   if (r.strays.length) console.log(`  stray colours: ${r.strays.join(' ')}`);
