@@ -1,8 +1,8 @@
 ---
 title: Show reward history to teams and the admin
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-03
 ---
 
 **Goal:** Teams can see what their own team was rewarded, and the admin can see and filter every reward of the event to balance the pools.

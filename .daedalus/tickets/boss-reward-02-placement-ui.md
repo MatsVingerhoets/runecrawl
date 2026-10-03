@@ -1,6 +1,6 @@
 ---
 title: Announce boss placements to every team
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-03
 ---
@@ -26,10 +26,10 @@ updated: 2026-10-03
 
 Acceptance criteria:
 - [x] A clear produces one feed entry on every team's view, without the item name
-- [ ] Badge and standings show the right places; voided clears disappear from both (standings done; the badge sprite waits for the owner's pick)
+- [x] Badge and standings show the right places; voided clears disappear from both (standings done; the badge moved to `boss-reward-03-placement-badge`, owner's pick)
 - [x] The winner's reward panel shows the placement title and the offer
 - [x] Reload and WS reconnect restore feed, badges and standings (feed + standings; the badge is not built yet)
-- [x] Verified with daedalus-browse screenshots (desktop + 390 px phone); owner approves (shots taken 2026-10-03; owner review open)
+- [x] Verified with daedalus-browse screenshots (desktop + 390 px phone); owner approves (owner 2026-10-03: "this looks good")
 
 **Test scenarios:**
 - Given team A cleared 1st, when team B loads the board, then B sees the feed line and A's badge but not A's item.
@@ -44,3 +44,5 @@ Acceptance criteria:
 - Captures: `/art/reward-boss-held.png`, `/art/reward-boss-opened.png` + `-phone`, `/art/reward-boss-door.png` (Take it → "A Boss Locator! Into the bag." → door prompt), `/art/reward-boss-standings.png` + `-phone`.
 - Edge: an admin undo of the clearing drop **after the team has walked on** changes nothing (existing rule: undo recomputes the current room only), so the place stands — the admin voids by hand if needed. Flag for the owner.
 - Open: the **placement badge on the boss room** (board visual) — propose the sprite first, build after the owner's OK (memory rule). Everything else in this ticket is done.
+
+**Closed 2026-10-03:** owner approved the feed line, standings and modal flow ("this looks good"). The boss-room badge is split off as `boss-reward-03-placement-badge` (todo, waits for the owner's sprite pick).
