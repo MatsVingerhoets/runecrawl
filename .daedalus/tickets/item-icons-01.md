@@ -48,3 +48,5 @@ Batch 4 BUILT 2026-10-03 (sabotage + reward): thiefs-hand, curse-of-burden, cloa
 2026-10-03 owner on batch 4: "ok looks good, continue" → batch 4 APPROVED (25 icons). Batch 5 (last): key:iron, key:steel, blood-contract, mimic-detector, mimic-lure, bait-chest.
 
 Batch 5 BUILT 2026-10-03 (last): key:iron + key:steel (the bronze key's three sizes recoloured per metal in `scripts/icon-kit.mjs`), blood-contract, mimic-detector, mimic-lure, bait-chest; all 18 files pass; in `ICONS` — **every registry item now has its own icon**; the fallback test checks unknown ids only; `art/PROMPTS.md` rows 26–31; captures `/art/icons-batch5-*.png`; design index rebuilt. Awaiting the owner; then the ticket closes (acceptance: keys family ✓, every icon passes the checker ✓, planned items ✓, design page shows them ✓).
+
+2026-10-03 owner: "make the gem for portal anchor the colour of the portal that is used" → the anchor's ring recoloured to the portal's magenta (`art/PORTAL.md` spiral tones; new `portal` row in the item palette). Batch 5 still awaiting the owner's look.

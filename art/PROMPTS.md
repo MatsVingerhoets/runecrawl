@@ -517,3 +517,5 @@ Row plan against the approved 25 (skill §4J–4S): keys = the bronze key's exac
 | 31 | `ui_item_bait_chest_01` — Bait Chest | small dark wooden chest with iron bands, lid raised a crack, two rows of ivory teeth in the dark gap, a red eye, iron lock plate | reads well: a mimic chest; weakest: the lid's curve is subtle; stands out: the only box, dark wood + iron (not the board chest's bronze bands); show-worthy: teeth in the gap read at 48 px |
 
 Captures: `/art/icons-batch5-hotbar.png`, `/art/icons-batch5-modal.png`, `/art/icons-batch5-hotbar-phone.png`.
+
+**Portal Anchor ring recoloured (owner 2026-10-03: "make the gem for portal anchor the colour of the portal that is used"):** the ring now uses the portal's own spiral tones from `art/PORTAL.md` (`#652c8c` shade, `#8c3fa3` body, `#b862b8` lit, `#e7b3e2` core) — added as the `portal` row of the item palette (`CONTENT-KIT.md` §3d) so anything tied to the portal can use them. All three sizes pass; captures `/art/icons-batch2-hotbar.png`, `/art/icons-batch2-modal.png` refreshed.

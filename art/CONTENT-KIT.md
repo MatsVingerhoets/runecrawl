@@ -232,6 +232,7 @@ browns **plus** these material rows (`ITEM_ROWS` in `scripts/kit-palette.mjs`; l
 | green | `#2f5a2e` `#4e8a3a` `#7fb24f` | cloth, cords, liquids, return / nature magic |
 | blue | `#24405e` `#3a6a95` `#5b9ac8` `#9ccfe8` | gems, glass, water, cold magic |
 | purple | `#4a2d6a` `#7a4fa8` `#b08ad8` | teleport / arcane magic |
+| portal | `#652c8c` `#8c3fa3` `#b862b8` `#e7b3e2` | the portal's own magenta (PORTAL.md spiral) — anything tied to the portal, e.g. the Portal Anchor's ring |
 | glow | `#a9dde3` | pale magic core, glass glint |
 
 What stays the same as board content: the outline `#2c1f10`, alpha 0/255, ≤ 12 colours per icon, no pixel below

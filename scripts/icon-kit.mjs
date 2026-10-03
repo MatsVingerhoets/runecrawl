@@ -11,7 +11,7 @@ import { PNG } from 'pngjs';
 // shadow→light, d/m/G worn gold dark→light, R/r blood red, B cold blue, E olive. ITEM rows (scripts/kit-palette.mjs
 // ITEM_ROWS, CONTENT-KIT §3d — owner 2026-10-03: items must not inherit the first board's browns): steel i j n N W
 // (dark→white), iron I J u U, parchment q p a A, Y light brass, ivory v V, z ink, red x X C c (shadow→pale), green e f F,
-// blue b h H y, purple M O Z, g pale glow.
+// blue b h H y, purple M O Z, g pale glow, portal magenta l s t * (dark → glint; art/PORTAL.md).
 const K = {
   o: '#2c1f10', k: '#1e150a', D: '#352615', w: '#443118', L: '#745c3a', Q: '#896a3e', m: '#8e6e2c', d: '#7a5c28', G: '#b8923c', P: '#a08c68', S: '#8c7a5c', T: '#7a5a38', R: '#a53f2a', r: '#9e4632', B: '#5b7d8a', E: '#5c6b3a',
   i: '#3b3f46', j: '#5a6069', n: '#7f8791', N: '#a6adb5', W: '#cfd4d8',
@@ -19,6 +19,7 @@ const K = {
   q: '#a8875a', p: '#c29d68', a: '#d6b882', A: '#e3c590', Y: '#d0a048', v: '#c4b48e', V: '#ddd0ad', z: '#1c2230',
   x: '#5a1a16', X: '#a02622', C: '#c8402e', c: '#e88a6a', e: '#2f5a2e', f: '#4e8a3a', F: '#7fb24f',
   b: '#24405e', h: '#3a6a95', H: '#5b9ac8', y: '#9ccfe8', M: '#4a2d6a', O: '#7a4fa8', Z: '#b08ad8', g: '#a9dde3',
+  l: '#652c8c', s: '#8c3fa3', t: '#b862b8', '*': '#e7b3e2',
 };
 
 // --- drawing helpers (24×24 grids of letters; '.' = transparent) ---
@@ -242,8 +243,9 @@ const mirrorCharm = () => {
   return rows(g);
 };
 
-// Portal Anchor: ship's anchor in STEEL — shank, curved arms with flukes (hooked class), a ring at the top glowing blue
-// with a pale core (focal accent), a brown rope wrapping the shank (secondary, the only warm note).
+// Portal Anchor: ship's anchor in STEEL — shank, curved arms with flukes (hooked class), a ring at the top glowing in the
+// PORTAL's own magenta (owner 2026-10-03: "the gem the colour of the portal"; art/PORTAL.md spiral tones) with a pale
+// core (focal accent), a brown rope wrapping the shank (secondary, the only warm note).
 const portalAnchor = () => {
   const g = blank();
   for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const o = ((x - 12) / 8.5) ** 2 + ((y - 13) / 7.5) ** 2, i = ((x - 12) / 5.5) ** 2 + ((y - 13) / 4.2) ** 2; if (y >= 13 && o <= 1 && i >= 1) g[y][x] = x < 12 ? 'n' : 'j'; } // arms: 3-px ring, lit left half
@@ -252,7 +254,7 @@ const portalAnchor = () => {
   for (const [x, y] of [[4, 11], [4, 12], [5, 12], [3, 12], [20, 11], [20, 12], [19, 12], [21, 12]]) put(g, x, y, 'n'); // flukes: small barbs at the arm tips
   put(g, 4, 11, 'N'); put(g, 20, 11, 'N');
   rect(g, 11, 20, 12, 21, 'n'); put(g, 13, 21, 'j'); put(g, 10, 21, 'n'); // crown point at the bottom
-  ellipse(g, 12, 3, 3.2, 2.8, 'H'); recolor(g, 'H', 'h', (x, y) => y >= 4 && x >= 12); put(g, 11, 2, 'g'); put(g, 12, 2, 'g'); put(g, 11, 3, 'g'); // glowing ring: blue disc, pale core
+  ellipse(g, 12, 3, 3.2, 2.8, 's'); recolor(g, 's', 'l', (x, y) => y >= 4 && x >= 12); recolor(g, 's', 't', (x, y) => x + y <= 13); put(g, 11, 2, '*'); put(g, 12, 2, '*'); put(g, 11, 3, '*'); // glowing ring: the portal's magenta, pale core
   put(g, 12, 5, 'n'); put(g, 11, 5, 'n'); put(g, 13, 5, 'j'); // collar where the ring meets the shank
   for (const [x, y] of [[10, 11], [11, 11], [12, 13], [13, 13], [10, 15], [11, 15]]) put(g, x, y, 'Q'); // rope wraps
   for (const [x, y] of [[12, 11], [11, 13], [12, 15]]) put(g, x, y, 'L');
