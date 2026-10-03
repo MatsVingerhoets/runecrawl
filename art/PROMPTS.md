@@ -587,3 +587,9 @@ Captures: `/art/icons-b1-hotbar.png`, `/art/icons-b1-modal-key.png`, `/art/icons
 | 15 | `ui_item_oracle_eye_01` (approved twice before; redone to the cadence) | a stone AMULET: upper lid lit, lower lid in shadow, a drilled cord hole; inside: ivory sclera shadowed under the lid, purple iris lit upper-left with a dark ring, glowing slit with a dark edge, glint | the glowing slit · grey stone + ivory + purple | reads well: an eye amulet; weakest: the stone almond is smooth; stands out: the only eye; show-worthy: lid thickness makes the eye sit inside the stone |
 
 Captures: `/art/icons-b2-hotbar.png`, `/art/icons-b2-modal-shield.png`, `/art/icons-b2-modal-anchor.png`.
+
+## Batch 14 — Retro Diffusion item prompts (skill `.claude/skills/sprite-prompt`, owner 2026-10-03)
+
+| # | Sprite | Settings | Prompt | Cost | Result |
+|---|---|---|---|---|---|
+| 1 | Cloak of Invisibility, take 1 | `rd_pro__default` 64×64, seed 6101, `remove_bg`, bypass expansion, no palette, no reference | "a hooded cloak of deep violet wool hanging as if on unseen shoulders, open hood with a dark empty interior, heavy layered folds down the body, silver-grey clasp at the throat, thin pale lavender trim along the hood edge, lower hem split into three ragged tails that fade from solid violet into translucent pale blue shimmer with small light sparkles, deep shadow inside the hood and between the folds, soft highlights on the shoulders, full object visible, centered, small margin around the object, plain white background" | $0.18, balance $8.05 | For review → `art/gen/candidates/ui_item_cloak_rd-take1.png`, zoom `/art/icon-cloak-rd-take1.png`. Strong cloak: empty dark hood, clasp, lavender trim, vertical folds. Missed: no fading / shimmering hem, no split tails (the invisibility cue). Background removal left a white block (817 px) around the cloak. |
