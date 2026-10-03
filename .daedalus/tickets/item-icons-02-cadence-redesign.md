@@ -20,3 +20,5 @@ Acceptance criteria:
 - [ ] owner approves each batch
 
 Batch 1 BUILT 2026-10-03: key:bronze (+ iron / steel; the key moved from `hotbar-kit` to `icon-kit`, five-step metal maps), lockpick-set (now a leather tool roll with three picks), skeleton-key, smoke-bomb, sealed-pouch, tracking-rune, lucky-coin (four takes: rim + groove + recessed face), treasure-map — all 30 files pass `content-check --icon`; `art/PROMPTS.md` batch 13 table; captures `/art/icons-b1-*.png`; design index rebuilt. Awaiting the owner; batch 2 next (shield, mirror-charm, portal-anchor, recall-stone, random-teleport, swap-stone, oracle-eye).
+
+2026-10-03 owner: "continue" → batch 1 taken as approved. Batch 2 BUILT: shield, mirror-charm, portal-anchor (two takes — limbs drawn 1 px wider than they read because the outline takes the edge), recall-stone, random-teleport (now a scroll), swap-stone (gem in a setting), oracle-eye (stone amulet) — all 21 files pass; PROMPTS batch 13 rows 9–15; captures `/art/icons-b2-*.png`. Awaiting the owner; batch 3 next (boss-locator, dungeon-compass, ancient-compass, clairvoyance, cartographers-ink, footprints).
