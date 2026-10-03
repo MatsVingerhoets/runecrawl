@@ -1,8 +1,8 @@
 ---
 title: Announce boss placements to every team
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-03
 ---
 
 **Goal:** Every team sees who cleared each dungeon boss and in which place, and the clearing team gets its placement reward revealed.
