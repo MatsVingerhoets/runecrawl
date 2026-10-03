@@ -316,3 +316,146 @@ write('ui_item_portal_anchor_01', portalAnchor());
 write('ui_item_recall_stone_01', recallStone());
 write('ui_item_random_teleport_01', randomTeleport());
 write('ui_item_swap_stone_01', swapStone());
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Batch 3 — locators + scouting. Row plan against the approved 12 (skill §4J–4S: new silhouette classes, materials from
+// the object, no accent repeated with a neighbour, no board browns except wood / cork):
+//   boss locator      — pendant on a chain, vertical pointed · dark IRON + steel chain · dark · red glowing tip
+//   dungeon compass   — solid circle · BRASS case + WHITE dial · bright · red / steel needle
+//   ancient compass   — open tilted rings (astrolabe) · worn brass + steel alidade · mid · white star
+//   clairvoyance      — sphere on a cradle · PURPLE glass · mid-bright · white glint
+//   cartographer's ink— squat bottle + diagonal quill · glass + INK + white feather · dark body, bright quill · cork
+//   treasure map      — horizontal torn sheet · PARCHMENT + ink route · bright · red X
+//   footprints        — two staggered prints · dark SLATE + glowing GREEN · dark · green glow
+// Light top-left everywhere.
+
+// Boss Locator: a dowsing pendant — steel chain from the top, brass collar, dark iron cone tapering to a RED glowing point
+// (focal: it points at the boss). Vertical, pointed class; the only inverted-teardrop silhouette in the bag.
+const bossLocator = () => {
+  const g = blank();
+  for (let y = 1; y <= 5; y++) { rect(g, 11, y, 13, y, y % 2 ? 'n' : 'j'); put(g, 12, y, y % 2 ? 'j' : 'n'); } // chain links, 3 px wide (steel, 2 tones — 12 colours total)
+  for (let y = 6; y <= 19; y++) { const half = Math.max(0, Math.round(6.4 * (1 - (y - 6) / 14) + 0.2)); rect(g, 12 - half, y, 12 + half, y, 'J'); } // cone
+  recolor(g, 'J', 'u', (x, y) => x <= 10 && y <= 14);     // lit left plane
+  recolor(g, 'J', 'I', (x) => x >= 14);                   // shadow right plane
+  rect(g, 5, 6, 19, 8, 'm'); rect(g, 5, 6, 14, 6, 'G'); rect(g, 6, 6, 9, 7, 'Y'); // brass collar, lit left (no dark brass: 12 colours)
+  rect(g, 10, 16, 14, 17, 'X'); rect(g, 11, 18, 13, 19, 'C'); rect(g, 11, 20, 13, 20, 'C'); put(g, 12, 21, 'c'); put(g, 12, 19, 'c'); put(g, 11, 20, 'c'); // red glowing point
+  put(g, 9, 17, 'X'); put(g, 15, 17, 'X'); put(g, 10, 18, 'X'); put(g, 14, 18, 'X'); // glow bleeding onto the iron
+  outline(g);
+  return rows(g);
+};
+
+// Dungeon Compass: a brass pocket compass — round case lit upper-left with a crown at the top, WHITE dial with four
+// ticks, a diagonal needle red to the north-east and steel to the south-west (focal), brass pin. Solid circle class.
+const dungeonCompass = () => {
+  const g = blank();
+  rect(g, 11, 1, 13, 3, 'm'); put(g, 11, 1, 'G'); put(g, 12, 1, 'G'); // crown
+  ellipse(g, 12, 12.5, 9.5, 9.5, 'm');                     // case
+  recolor(g, 'm', 'G', (x, y) => x + y < 22);              // lit upper-left half
+  recolor(g, 'G', 'Y', (x, y) => x + y < 15);              // rim light
+  recolor(g, 'm', 'd', (x, y) => x + y > 30);              // deep lower-right
+  ellipse(g, 12, 12.5, 7, 7, 'W');                         // dial
+  recolor(g, 'W', 'N', (x, y) => x + y > 26);              // dial shadow lower-right
+  for (const [x, y] of [[12, 6], [12, 19], [5, 12], [6, 12], [18, 12], [19, 12], [12, 7], [12, 18]]) put(g, x, y, 'j'); // N S W E ticks
+  line(g, 12, 12, 17, 7, 'C'); line(g, 13, 12, 17, 8, 'X'); line(g, 12, 13, 8, 17, 'j'); line(g, 11, 13, 8, 16, 'i'); // needle: red NE, steel SW
+  put(g, 17, 7, 'c'); put(g, 12, 12, 'Y'); put(g, 12, 13, 'G'); // red tip light, brass pin
+  outline(g);
+  return rows(g);
+};
+
+// Ancient Compass: a worn brass astrolabe — a thick outer ring with a hanging loop, a tilted inner plate seen edge-on, a
+// diagonal steel alidade, a WHITE star at the pivot (focal). Open-ring class: you see through it, unlike the compass.
+const ancientCompass = () => {
+  const g = blank();
+  rect(g, 11, 1, 13, 2, 'G'); put(g, 12, 1, 'Y'); put(g, 12, 2, 'm'); // hanging loop
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const o = ((x - 12) / 10) ** 2 + ((y - 12.5) / 9.6) ** 2, i = ((x - 12) / 6.4) ** 2 + ((y - 12.5) / 6) ** 2; if (o <= 1 && i >= 1) g[y][x] = x + y < 22 ? 'G' : 'm'; } // outer ring, 3–4 px, lit upper-left
+  recolor(g, 'G', 'Y', (x, y) => x + y < 14);              // rim light
+  recolor(g, 'm', 'd', (x, y) => x + y > 32);              // ring shadow lower-right
+  for (const [x, y] of [[20, 17], [21, 16], [20, 18]]) put(g, x, y, '.'); // a chip out of the worn ring
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const o = ((x - 12) / 6.6) ** 2 + ((y - 12.5) / 3.4) ** 2; if (o <= 1 && g[y][x] === '.') g[y][x] = y < 12.5 ? 'd' : 'm'; } // tilted inner plate
+  rect(g, 8, 12, 16, 13, 'i'); rect(g, 9, 12, 15, 12, 'j'); // the plate's engraved slot, dark steel
+  line(g, 6, 18, 18, 6, 'n'); line(g, 7, 18, 18, 7, 'j');  // steel alidade across the opening
+  rect(g, 11, 12, 13, 13, 'W'); put(g, 12, 11, 'W'); put(g, 12, 14, 'W'); put(g, 10, 12, 'N'); put(g, 14, 13, 'N'); // star
+  outline(g);
+  return rows(g);
+};
+
+// Clairvoyance: a crystal ball — PURPLE glass sphere with a lighter swirl and one white glint (focal), sitting in a dark
+// iron cradle with three claws. Sphere-on-base class; the only purple body in the bag.
+const clairvoyance = () => {
+  const g = blank();
+  ellipse(g, 12, 10, 7.6, 7.6, 'O');                       // orb
+  recolor(g, 'O', 'M', (x, y) => x + y > 26);              // shadow lower-right
+  recolor(g, 'O', 'Z', (x, y) => ((x - 9.5) / 4) ** 2 + ((y - 7.5) / 3.6) ** 2 <= 1); // lit upper-left
+  for (const [x, y] of [[8, 13], [9, 14], [10, 14], [11, 14], [12, 13], [13, 12], [13, 11], [12, 10]]) put(g, x, y, 'Z'); // inner swirl
+  put(g, 8, 6, 'W'); put(g, 9, 5, 'W'); put(g, 9, 6, 'g'); // glint
+  rect(g, 7, 20, 17, 21, 'J'); rect(g, 7, 20, 12, 20, 'u'); rect(g, 13, 21, 17, 21, 'I'); // base
+  for (const [x0, y0] of [[6, 16], [17, 16]]) { rect(g, x0, y0, x0 + 1, 19, 'J'); put(g, x0, y0, 'u'); } // side claws
+  rect(g, 11, 17, 13, 19, 'J'); put(g, 11, 17, 'u');       // front claw
+  outline(g);
+  return rows(g);
+};
+
+// Cartographer's Ink: a squat glass bottle of dark INK with a cork, a WHITE quill standing in it rising up-right (focal,
+// the brightest shape), its nib in the ink. Glass + ink + feather lanes; the only white body in the bag.
+const cartographersInk = () => {
+  const g = blank();
+  rect(g, 3, 12, 13, 21, 'z'); for (const [x, y] of [[3, 12], [13, 12], [3, 21], [13, 21]]) put(g, x, y, '.'); // bottle body (rounded)
+  recolor(g, 'z', 'b', (x, y) => x <= 6 && y <= 18);       // ink sheen left
+  rect(g, 4, 13, 4, 17, 'h'); put(g, 5, 13, 'h');          // glass highlight
+  rect(g, 6, 9, 10, 11, 'n'); rect(g, 6, 9, 6, 11, 'N');   // glass neck
+  rect(g, 5, 6, 11, 8, 'T'); rect(g, 5, 6, 8, 6, 'Q');     // cork
+  rect(g, 11, 15, 12, 20, 'j');                            // ink level shade (right wall)
+  // quill: a 3–4 px white feather from the neck up to the top-right corner, dark vane line, barbs widening upward
+  for (let t = 0; t <= 10; t++) { const x = 11 + t, y = 12 - t; rect(g, x, y - 1, x + 1, y, 'W'); put(g, x + 2, y - 1, 'N'); put(g, x, y + 1, 'N'); if (t >= 3) { put(g, x - 1, y - 1, 'W'); put(g, x + 1, y - 2, 'W'); } }
+  for (let t = 1; t <= 9; t++) put(g, 12 + t, 12 - t, 'j'); // vane line
+  put(g, 22, 1, 'W'); put(g, 21, 1, 'N');
+  line(g, 9, 14, 11, 12, 'G'); put(g, 9, 14, 'Y');         // brass nib into the ink
+  outline(g);
+  return rows(g);
+};
+
+// Treasure Map: an unrolled PARCHMENT sheet with a torn right edge and a curled corner (silhouette), an ink-blue sea along
+// the left, a dotted route across the land to a RED X (focal). Horizontal sheet class: no rods, unlike the teleport scroll.
+const treasureMap = () => {
+  const g = blank();
+  rect(g, 2, 5, 21, 19, 'a');                              // sheet
+  recolor(g, 'a', 'A', (x, y) => y <= 7 && x >= 9);        // lit top
+  recolor(g, 'a', 'p', (x, y) => x >= 18 || y >= 17);      // shadow right / bottom
+  for (const [x, y] of [[21, 6], [21, 9], [21, 10], [21, 14], [20, 14], [21, 17], [21, 18], [21, 19], [20, 19]]) put(g, x, y, '.'); // torn edge + curled corner
+  put(g, 19, 18, 'q'); put(g, 20, 18, 'q'); put(g, 19, 19, 'q'); // the curl's shadow
+  const shore = (y) => [6, 6, 7, 7, 8, 9, 9, 8, 7, 7, 6, 6, 7, 7, 7][y - 5] ?? 6; // coastline x per row
+  for (let y = 5; y <= 19; y++) for (let x = 2; x < shore(y); x++) if (g[y][x] !== '.') g[y][x] = 'b'; // the sea, ink-blue wash
+  for (let y = 5; y <= 19; y++) put(g, shore(y) - 1, y, 'h'); // shoreline
+  for (const [x, y] of [[9, 16], [11, 15], [12, 13], [13, 11], [14, 10], [15, 9]]) put(g, x, y, 'z'); // dotted route
+  line(g, 15, 7, 19, 11, 'C'); line(g, 19, 7, 15, 11, 'C'); put(g, 17, 9, 'X'); // red X
+  for (const [x, y] of [[10, 10], [11, 9], [10, 9]]) put(g, x, y, 'q'); // a hill mark
+  outline(g);
+  return rows(g);
+};
+
+// Footprints: two staggered boot prints glowing GREEN on a dark slate flagstone (focal: the prints — sole and heel each).
+// Staggered-prints class; green glow on dark stone reads as tracking magic, the only such body in the bag.
+const footprints = () => {
+  const g = blank();
+  rect(g, 2, 3, 21, 21, 'j'); for (const [x, y] of [[2, 3], [21, 3], [2, 21], [21, 21], [3, 3], [2, 4], [20, 21], [21, 20]]) put(g, x, y, '.'); // flagstone, clipped corners
+  recolor(g, 'j', 'n', (x, y) => y <= 4 || x <= 3);        // lit top / left edge
+  recolor(g, 'j', 'i', (x, y) => x + y > 34);              // shadow lower-right
+  for (const [x, y] of [[21, 10], [2, 14], [12, 3], [8, 21]]) put(g, x, y, '.'); // chipped edges
+  const print = (cx, cy) => {                              // a boot: sole wider at the toe, narrow waist, separate heel
+    for (let y = -4; y <= 1; y++) { const half = y <= -2 ? 2 : y <= 0 ? 1.5 : 1; for (let x = Math.round(cx - half); x <= Math.round(cx + half); x++) put(g, x, cy + y, 'F'); }
+    rect(g, cx - 1, cy + 3, cx + 1, cy + 4, 'F');
+    put(g, cx + 2, cy - 1, 'f'); put(g, cx + 1, cy + 1, 'f'); put(g, cx + 1, cy + 4, 'f'); put(g, cx - 2, cy - 3, 'f'); // shaded right / lower edges
+    put(g, cx - 1, cy - 3, 'g');                           // glow core at the toe
+  };
+  print(8, 13); print(15, 7);                              // left foot back, right foot forward
+  outline(g);
+  return rows(g);
+};
+
+write('ui_item_boss_locator_01', bossLocator());
+write('ui_item_dungeon_compass_01', dungeonCompass());
+write('ui_item_ancient_compass_01', ancientCompass());
+write('ui_item_clairvoyance_01', clairvoyance());
+write('ui_item_cartographers_ink_01', cartographersInk());
+write('ui_item_treasure_map_01', treasureMap());
+write('ui_item_footprints_01', footprints());

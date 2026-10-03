@@ -21,6 +21,13 @@ const ICONS: Record<string, string> = {
   'recall-stone': 'ui_item_recall_stone_01',
   'random-teleport': 'ui_item_random_teleport_01',
   'swap-stone': 'ui_item_swap_stone_01',
+  'boss-locator': 'ui_item_boss_locator_01',
+  'dungeon-compass': 'ui_item_dungeon_compass_01',
+  'ancient-compass': 'ui_item_ancient_compass_01',
+  clairvoyance: 'ui_item_clairvoyance_01',
+  'cartographers-ink': 'ui_item_cartographers_ink_01',
+  'treasure-map': 'ui_item_treasure_map_01',
+  footprints: 'ui_item_footprints_01',
 };
 export const UNKNOWN_ICON = 'ui_item_unknown_01';
 
