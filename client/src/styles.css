@@ -324,6 +324,9 @@ button.secondary:hover { background: #4a3826; }
     background: url('/art/ui/ui_bar_mid_01.png') left bottom / calc(46px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-x; image-rendering: pixelated;
   }
   .play-task .hud-plaque, .play-bottom .team-panel-section { padding: 2px 6px 4px; }
+  /* owner 2026-10-04 ("the top corners of the bottom cards are cutting off"): a card at least one cap tall (46 art px) —
+     the bottom-pinned cap then never reaches above the card's top, so both ends of each side are rounded blocks */
+  .play-task .hud-plaque, .play-bottom .team-panel-section { min-height: calc(46px * var(--bar-k)); }
   .play-bottom .team-panel-section h3 { border-bottom-color: #4a3c30; }
 }
 button.hotbar-slot { cursor: pointer; }
