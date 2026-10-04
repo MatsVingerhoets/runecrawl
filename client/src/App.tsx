@@ -320,14 +320,19 @@ export function App() {
         <>
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
           {game.event && view && (
-            <div className="hud-row" ref={hudRef} style={hudVars}> {/* hud-01: the task plaque + the hotbar, one row; hud-05: scaled to the board's width */}
-              <TaskPlaque view={view} />
+            <div className="hud-row" ref={hudRef} style={hudVars}> {/* owner 2026-10-04: the hotbar alone, full width, slots at the biggest even scale */}
               <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} />
-
-              <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}
             </div>
           )}
-          {game.event && view && <TeamPanel view={view} />} {/* team-panel-01: latest drops + active effects, under the hotbar */}
+          {game.event && view && (
+            <div className="play-bottom"> {/* owner 2026-10-04: the task card moved down beside the team panel's two cards */}
+              <div className="play-task">
+                <TaskPlaque view={view} />
+                <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}
+              </div>
+              <TeamPanel view={view} /> {/* team-panel-01: latest drops + active effects */}
+            </div>
+          )}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
           {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} onClose={() => setRewardHidden(pendingReward.id)} />} {/* reward-02 */}
           {!game.event && <p className="status">No event is running, or you are not on a team yet.</p>}

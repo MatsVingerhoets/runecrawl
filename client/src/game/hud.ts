@@ -59,11 +59,11 @@ export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' |
  */
 export const HUD_SLOT_ART = 28;
 export const HUD_ICON_ART = 24;
-export const HUD_ROW_RESERVE = 300;
-export const HUD_MAX_SCALE = 4;
 export function hudScale(rowWidth: number, slots = 10): number {
-  const k = Math.floor((rowWidth - HUD_ROW_RESERVE) / (slots * HUD_SLOT_ART));
-  // even scales only (owner 2026-10-04): a 48-px Retro Diffusion icon must sit at a whole 1× / 2× — ×3 would put it at 1.5×
-  return k >= HUD_MAX_SCALE ? HUD_MAX_SCALE : 0;
+  // owner 2026-10-04: the hotbar has the full row to itself (the task plaque moved to the bottom row), so the slots take
+  // the biggest EVEN scale that fits — a 48-px Retro Diffusion icon (24 × k px) must sit at a whole 1× / 2× / 3×
+  const k = Math.floor(rowWidth / (slots * HUD_SLOT_ART));
+  const even = k - (k % 2);
+  return even >= 4 ? even : 0;
 }
 

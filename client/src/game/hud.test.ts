@@ -34,12 +34,13 @@ describe('tap on the own room (hud-02)', () => {
 });
 
 describe('HUD row scale (hud-05)', () => {
-  it('steps straight from ×2 to ×4 (even scales only: 48-px RD icons stay at 1× / 2×)', () => {
-    expect(hudScale(1500)).toBe(4); // 112-px slots, 96-px icons
-    expect(hudScale(2000)).toBe(4); // capped
+  it('takes the biggest even scale that fits the full row (48-px RD icons stay at a whole 1× / 2× / 3×)', () => {
+    expect(hudScale(1229)).toBe(4); // 1280-px window: 112-px slots, 96-px icons
+    expect(hudScale(1846)).toBe(6); // 1920-px window: 168-px slots, 144-px icons
+    expect(hudScale(2400)).toBe(8);
   });
   it('returns 0 (stylesheet default ×2) below the ×4 width, also where ×3 would fit', () => {
-    expect(hudScale(1152)).toBe(0);
+    expect(hudScale(1100)).toBe(0);
     expect(hudScale(1008)).toBe(0);
     expect(hudScale(390)).toBe(0);
   });
