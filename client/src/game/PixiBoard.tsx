@@ -326,8 +326,13 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
     })();
     const onVisible = () => { if (!document.hidden && sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce); }; // a waiting boss sequence starts
     document.addEventListener('visibilitychange', onVisible);
+    // the board takes the height the page leaves it (owner 2026-10-04: everything fits the window), which also changes
+    // when a panel under it grows — Pixi's resizeTo only listens to the window, so follow the host box too
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => sceneRef.current?.app.resize());
+    ro?.observe(host);
     return () => {
       cancelled = true;
+      ro?.disconnect();
       document.removeEventListener('visibilitychange', onVisible);
       sceneRef.current = null;
       if (scene) {

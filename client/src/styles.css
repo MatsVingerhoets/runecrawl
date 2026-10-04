@@ -107,6 +107,11 @@ body { margin: 0; }
 @media (max-width: 559px) { .pixi-host { height: min(62vh, 44rem); } } /* a phone board is width-bound: more height is only black */
 
 .game { max-width: min(96vw, 150rem); margin: 0 auto; padding: 0.5rem; } /* owner 2026-10-04: board + HUD + panels widen with the window (was 72rem) */
+/* owner 2026-10-04: the play screen fits the window, no page scroll — the board takes whatever height the header, HUD row
+   and team panel leave (PixiBoard follows its box with a ResizeObserver); dev-only extras under it may still scroll */
+.game { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.game > * { flex: none; }
+.game > .pixi-host { flex: 1 1 0; height: auto; min-height: 18rem; }
 .topbar {
   display: flex;
   align-items: center;
