@@ -1,6 +1,6 @@
 ---
 title: Show active effects as an icon row with tooltips
-status: doing
+status: done
 created: 2026-10-04
 updated: 2026-10-04
 ---
@@ -15,3 +15,5 @@ Acceptance criteria:
 - [x] lint + tests pass; the owner approves the look
 
 2026-10-04: built — `EffectChips` in TeamPanel.tsx (`chipCapacity` / `effectsShown` in teamPanel.ts, tested), styles `.effect-chip*` / `.effect-tip*`; equal card columns (`minmax(0, 1fr)`) so chips never widen the card. Cards 149 px (title + 60-px chips; still ≥ one cap, corners whole). Captures `/art/effects-chips-1920.png`, `-1280.png`. Awaiting the owner.
+
+2026-10-04: owner tried it on their own screen via the dev-only `?effects=N` placeholders (play screen, display only) — "okay yea i like that". Done.
