@@ -97,7 +97,7 @@ export function ModalPlaque({ children }: { children?: ReactNode }) {
   return <PixelBox art={plaqueArt} min={PLAQUE_MIN} className="modal-plaque">{children}</PixelBox>;
 }
 
-/** The big item sprite on its stage (item-modal-02): halo + corner ticks behind the icon at ×5, nearest-neighbour. */
+/** The big item sprite on its stage (item-modal-02): halo + corner ticks behind the icon at 144 px (24-px icons ×6, 48-px RD icons ×3), nearest-neighbour. */
 export function ModalSprite({ src }: { src: string }) {
   return (
     <PixelBox art={stageArt} min={STAGE} className="modal-sprite">

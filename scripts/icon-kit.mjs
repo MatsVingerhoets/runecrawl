@@ -739,7 +739,8 @@ const scavengerBag = () => {
 
 write('ui_item_thiefs_hand_01', thiefsHand());
 write('ui_item_curse_of_burden_01', curseOfBurden());
-write('ui_item_cloak_01', cloak());
+// ui_item_cloak_01 is the owner-picked Retro Diffusion take since 2026-10-04 (scripts/rd-icons.mjs); cloak() above is pass 5, kept for reference
+void cloak;
 write('ui_item_lucky_coin_01', luckyCoin());
 write('ui_item_greedy_hands_01', greedyHands());
 write('ui_item_scavenger_bag_01', scavengerBag());

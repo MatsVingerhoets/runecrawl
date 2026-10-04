@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-04 — **Item icons from Retro Diffusion are 48 × 48 and used untouched (owner: "i like the 48px the most").** Finer pixels than the board are fine (the board may follow later). `scripts/rd-icons.mjs` installs a picked take (background → transparent only); hotbar shows it at 1× (48 px), the modal sprite went from 120 to 144 px for every icon (24-px ×6, 48-px ×3; stage 176 × 164). The cloak is the first: RD take 3.
+
 - 2026-10-04 — **Retro Diffusion sprites are never edited by hand (owner).** No downscaling, redrawing, recolouring, palette snapping or added effects; a wrong take gets a new prompt/take, never a manual fix; only the white background may be made transparent. Why: cloak take 3 squeezed 48 → 24 px and hand-cleaned looked "way worse". The cloak icon was reverted to the previously approved pass 5. Recorded in `.claude/skills/sprite-prompt` §18.
 
 - 2026-10-04 — **Item icons come in one size, 24 px (owner: no phone support).** The `_m` 20 px / `_s` 16 px icons only served windows under 560 px; they and `itemIcon`'s size parameter are gone, the hotbar is a plain `<img>`, the team panel's effect icon uses the 24-px file at 24 px (was 20). Slot frames `ui_slot_01_m/_s/_xs` stay (narrow-window CSS untouched).

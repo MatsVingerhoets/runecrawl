@@ -302,9 +302,9 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* name plaque: Jersey 10 at 3× its 10-px grid, wraps for long names */
 .modal-plaque > .pixel-box > .pixel-box-content { padding: 11px 18px 13px; font-size: 30px; line-height: 28px; overflow-wrap: anywhere; }
 /* sprite stage: 160 × 140 (the STAGE art ×2), the 24-px icon ×5 = 120 px in the middle */
-.modal-sprite { width: 160px; margin: 12px auto 4px; }
-.modal-sprite > .pixel-box > .pixel-box-content { height: 140px; display: flex; align-items: center; justify-content: center; }
-.modal-sprite img { width: 120px; height: 120px; image-rendering: pixelated; }
+.modal-sprite { width: 176px; margin: 12px auto 4px; }
+.modal-sprite > .pixel-box > .pixel-box-content { height: 164px; display: flex; align-items: center; justify-content: center; }
+.modal-sprite img { width: 144px; height: 144px; image-rendering: pixelated; } /* 24-px icons ×6, 48-px Retro Diffusion icons ×3 (owner 2026-10-04: a bit bigger) */
 /* description panel: Jersey 10 at 2× its 10-px grid */
 .modal-panel { margin: 6px 0 0; }
 .modal-panel > .pixel-box > .pixel-box-content { padding: 9px 14px 11px; font-size: 20px; line-height: 20px; overflow-wrap: anywhere; }

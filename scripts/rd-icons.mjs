@@ -1,0 +1,36 @@
+// Retro Diffusion item icons (skill .claude/skills/sprite-prompt §17–18, owner 2026-10-04): an owner-picked take is the
+// icon EXACTLY as generated — 48 × 48, never downscaled, redrawn or recoloured. The only step: the flat background the
+// take was generated on (white, sometimes grey) becomes transparent by flood fill from the four corners. The hotbar shows
+// a 48-px icon at 1× (48 px), the modal at 3× (144 px). Usage: node scripts/rd-icons.mjs → client/public/art/ui/ + art/gen/
+import fs from 'node:fs';
+import { PNG } from 'pngjs';
+
+/** icon file → the picked take in art/gen/candidates (art/PROMPTS.md batch 14+). */
+const PICKED = {
+  ui_item_cloak_01: 'ui_item_cloak_rd-take3.png', // owner 2026-10-04: "take 3 looks the best", 48 px over 64
+};
+
+for (const [name, take] of Object.entries(PICKED)) {
+  const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
+  const { width: W, height: H } = png;
+  const out = new PNG({ width: W, height: H });
+  for (let i = 0; i < W * H; i++) {
+    for (let c = 0; c < 3; c++) out.data[i * 4 + c] = png.data[i * (png.data.length / (W * H)) + c];
+    out.data[i * 4 + 3] = 255;
+  }
+  const bg = [out.data[0], out.data[1], out.data[2]];
+  const isBg = (i) => Math.abs(out.data[i] - bg[0]) + Math.abs(out.data[i + 1] - bg[1]) + Math.abs(out.data[i + 2] - bg[2]) < 18;
+  const seen = new Uint8Array(W * H), stack = [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]];
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    if (x < 0 || y < 0 || x >= W || y >= H || seen[y * W + x]) continue;
+    seen[y * W + x] = 1;
+    const i = (y * W + x) * 4;
+    if (!isBg(i)) continue;
+    out.data[i + 3] = 0;
+    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  const buf = PNG.sync.write(out);
+  for (const f of [`art/gen/${name}.png`, `client/public/art/ui/${name}.png`]) fs.writeFileSync(f, buf);
+  console.log('wrote', name, `${W}×${H}`, 'from', take);
+}

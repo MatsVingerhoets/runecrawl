@@ -537,13 +537,13 @@ Prompt writing stops at §15. When the owner asks to send a prompt to Retro Diff
 
 - **Cost first:** `estimate_inference_cost`, state it; one take < $0.25 may go ahead, more needs the owner's OK.
 - **Style:** `rd_pro__default`.
-- **Size:** 48 × 48 (the object ~40 px tall). The owner's too-detailed reference was ~52 × 59 native, so size alone does not decide the detail — the shade count does.
+- **Size:** 48 × 48 — owner's pick over 64 × 64 (2026-10-04, `/art/icon-cloak-rd-48-vs-64.png`). The icon IS the 48-px take: hotbar 1× (48 px), modal 3× (144 px).
 - **Prompt expansion: ON** (do not set `bypass_prompt_expansion`). Expansion is what gives the object depth and a lively pose; the detail cap below keeps it from going noisy.
 - **Detail cap:** add before the framing ending: `clean readable shapes, 3-4 tones per material, bold dark outline, no fine stripes or dithering`.
 - **Pose:** three-quarter view or an asymmetric pose; never a flat straight-on symmetric object.
 - **No reference image.** Tested 2026-10-04: the owner's cloak as `reference_images` did not carry its pose or flare and made the take stiffer (front-on); the same settings without it gave the owner's pick.
 - **Background:** keep "plain white background" in the prompt but do NOT use `remove_bg` (it left a white block); remove the white locally by flood fill from the corners.
-- **After:** download to `art/gen/candidates/<sprite>-take<N>.png`, log the row in `art/PROMPTS.md` (settings, prompt, cost, verdict), show a zoom capture, then stop for the owner.
+- **After:** download to `art/gen/candidates/<sprite>-take<N>.png`, log the row in `art/PROMPTS.md` (settings, prompt, cost, verdict), show a capture, then stop for the owner. When the owner picks a take, add it to `PICKED` in `scripts/rd-icons.mjs` and run it (background → transparent, nothing else) and add the id to `client/src/game/itemIcon.ts` if new.
 
 **Settled 2026-10-04 (owner: "take 3 looks the best"):** the settings above, exactly as used for cloak take 3 (`art/PROMPTS.md` batch 14 row 3, `art/gen/candidates/ui_item_cloak_rd-take3.png`) — 48 × 48, `rd_pro__default`, expansion on, detail cap, three-quarter pose, no reference, white flood-filled locally. Take 3 is the detail benchmark for the next items. Fade / transparency effects (e.g. the cloak's vanishing hem) never rendered at 48 px.
 
