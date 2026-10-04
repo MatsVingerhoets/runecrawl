@@ -296,6 +296,25 @@ button.secondary:hover { background: #4a3826; }
   .hud-row[style] .hotbar::before, .hud-row[style] .hotbar::after { position: relative; z-index: 1; }
   .hud-row[style] .hotbar::before { margin-right: -16px; } .hud-row[style] .hotbar::after { margin-left: -18px; }
 }
+/* owner 2026-10-04 ("use these sprites for all the cards and the board"): the hotbar's Retro Diffusion pieces frame the
+   board and the play cards, untouched and at exactly 2×: the end caps stacked down the sides (a full cap pinned to the
+   bottom so every side ends in a rounded block), the section's top / bottom rails along the edges (it tiles sideways),
+   and the well's own dark brown (#312721) over the middle so the section's wells and pillars never show */
+@media (min-width: 560px) {
+  .game > .pixi-host, .play-task .hud-plaque, .play-bottom .team-panel-section {
+    box-sizing: border-box; border: solid transparent; border-width: 18px 24px; box-shadow: none; image-rendering: pixelated;
+    background:
+      linear-gradient(#312721, #312721) center / calc(100% - 48px) calc(100% - 36px) no-repeat border-box,
+      url('/art/ui/ui_bar_capL_01.png') left bottom / 24px 92px no-repeat border-box,
+      url('/art/ui/ui_bar_capR_01.png') right bottom / 24px 92px no-repeat border-box,
+      url('/art/ui/ui_bar_capL_01.png') left top / 24px 92px repeat-y border-box,
+      url('/art/ui/ui_bar_capR_01.png') right top / 24px 92px repeat-y border-box,
+      url('/art/ui/ui_bar_mid_01.png') left top / 92px 92px repeat-x border-box,
+      url('/art/ui/ui_bar_mid_01.png') left bottom / 92px 92px repeat-x border-box;
+  }
+  .play-task .hud-plaque, .play-bottom .team-panel-section { padding: 2px 6px 4px; }
+  .play-bottom .team-panel-section h3 { border-bottom-color: #4a3c30; }
+}
 button.hotbar-slot { cursor: pointer; }
 button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: transparent; outline: 2px solid #e8d9b0; outline-offset: -2px; }
 .hotbar-slot picture { display: contents; }

@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-04 — **The board and the play cards are framed with the hotbar's RD pieces, no new art (owner: "use these sprites for all the cards and the board" → "can't you reuse the assets").** One CSS rule (styles.css, `.game > .pixi-host, .play-task .hud-plaque, .play-bottom .team-panel-section`): an 18 / 24-px transparent border with background layers — end caps repeated down the sides plus one pinned to the bottom (every side ends in a rounded block), the section's top / bottom rails along the edges (it tiles sideways), and the well's dark brown #312721 over the middle so the section's wells and pillars never show. All at exactly 2×, pixels untouched. A dedicated RD frame kit (64×64 frame, $0.36) was proposed and NOT needed.
+
 - 2026-10-04 — **The bar's end caps are the only wall at each end (owner: "the edges feel put on, remove the edge walls of the first and last square").** The left cap covers the first section's left pillar (16 px), the right cap the last section's right pillar (18 px) — negative margins + z-index on `.hotbar::before/::after` (`HUD_CAP_COVER`). Layout only, art untouched. 16 slots at a 1280 window, 24 at 1920.
 
 - 2026-10-04 — **One wall between hotbar wells (owner: "between each square are 2 walls, this can easily be one").** The RD section has a full pillar on both sides (asked for half pillars, got whole ones), so each section overlaps the previous one by 18 px (its 9-art-px right pillar; `HUD_OVERLAP`, CSS `.hotbar-slot + .hotbar-slot { margin-left: -18px }`) and the next section's own left pillar covers it. Layout only — the art is untouched. Slot step 74 px: 15 slots at a 1280 window, 24 at 1920.
