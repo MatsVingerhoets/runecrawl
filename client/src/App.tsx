@@ -222,6 +222,9 @@ export function App() {
     else if (h === 'prompt') reopen();
   }, []);
   const onHere = hereNow ? onHereTap : undefined;
+  // dev: `?effects=N` shows N preview effects in the play screen's effects card (display only, the team's state is untouched)
+  const effectsParam = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('effects') : null;
+  const devEffects = effectsParam !== null && window.location.pathname !== '/preview' ? SAMPLE_EFFECTS.slice(0, Number(effectsParam) || SAMPLE_EFFECTS.length) : null;
   if (window.location.pathname === '/not-invited') return <NotInvited />;
   if (import.meta.env.DEV && window.location.pathname === '/preview') {
     const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
@@ -357,7 +360,7 @@ export function App() {
                 <TaskPlaque view={view} />
                 <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}
               </div>
-              <TeamPanel view={view} /> {/* team-panel-01: latest drops + active effects */}
+              <TeamPanel view={devEffects ? { ...view, activeEffects: devEffects } : view} /> {/* team-panel-01: latest drops + active effects */}
             </div>
           )}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
