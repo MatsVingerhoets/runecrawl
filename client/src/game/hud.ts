@@ -63,6 +63,7 @@ export const HUD_ROW_RESERVE = 300;
 export const HUD_MAX_SCALE = 4;
 export function hudScale(rowWidth: number, slots = 10): number {
   const k = Math.floor((rowWidth - HUD_ROW_RESERVE) / (slots * HUD_SLOT_ART));
-  return k >= 3 ? Math.min(k, HUD_MAX_SCALE) : 0;
+  // even scales only (owner 2026-10-04): a 48-px Retro Diffusion icon must sit at a whole 1× / 2× — ×3 would put it at 1.5×
+  return k >= HUD_MAX_SCALE ? HUD_MAX_SCALE : 0;
 }
 

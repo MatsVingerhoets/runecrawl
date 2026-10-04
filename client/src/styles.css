@@ -98,7 +98,7 @@ body { margin: 0; }
 .admin .bad { color: #ff7b5c; margin-left: 1rem; }
 .pixi-host {
   width: 100%;
-  height: min(68vh, 52rem); /* hud-05 (owner 2026-10-03): a bigger board on desktop; phones keep the old height below */
+  height: min(80vh, 56vw); /* owner 2026-10-04: a much bigger board that scales with the window (was min(68vh, 52rem)) */
   border: 2px solid #5a2d0c;
   overflow: hidden;
   touch-action: none;
@@ -106,7 +106,7 @@ body { margin: 0; }
 .pixi-host canvas { display: block; }
 @media (max-width: 559px) { .pixi-host { height: min(62vh, 44rem); } } /* a phone board is width-bound: more height is only black */
 
-.game { max-width: 72rem; margin: 0 auto; padding: 0.5rem; }
+.game { max-width: min(96vw, 150rem); margin: 0 auto; padding: 0.5rem; } /* owner 2026-10-04: board + HUD + panels widen with the window (was 72rem) */
 .topbar {
   display: flex;
   align-items: center;
@@ -220,9 +220,9 @@ button.secondary:hover { background: #4a3826; }
 .team-panel-more:hover, .team-panel-more:focus-visible { color: #ffb000; outline: none; border-color: #8a6a28; }
 /* team-panel-02: active effects — icon | name, description, optional progress bar, muted condition */
 .effect-list { list-style: none; margin: 0; padding: 0; }
-.effect-entry { display: grid; grid-template-columns: 20px 1fr; column-gap: 0.5rem; padding: 3px 0; border-bottom: 1px solid #3a2a1a; }
+.effect-entry { display: grid; grid-template-columns: 48px 1fr; column-gap: 0.5rem; padding: 3px 0; border-bottom: 1px solid #3a2a1a; }
 .effect-entry:last-child { border-bottom: 0; }
-.effect-icon { grid-row: 1 / span 4; align-self: start; margin-top: 1px; image-rendering: pixelated; }
+.effect-icon { grid-row: 1 / span 4; align-self: start; margin-top: 1px; width: 48px; height: 48px; image-rendering: pixelated; } /* 48 px: an RD icon at 1× (owner 2026-10-04) */
 .effect-name { color: #d0a048; }
 .effect-count { color: #ffb000; }
 .effect-desc { color: #e8d9b0; }

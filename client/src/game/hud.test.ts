@@ -34,12 +34,12 @@ describe('tap on the own room (hud-02)', () => {
 });
 
 describe('HUD row scale (hud-05)', () => {
-  it('takes the biggest integer slot scale that leaves room for the plaque and markers', () => {
-    expect(hudScale(1152)).toBe(3); // 72rem board, 10 slots: 84-px slots, 72-px icons
-    expect(hudScale(1500)).toBe(4);
+  it('steps straight from ×2 to ×4 (even scales only: 48-px RD icons stay at 1× / 2×)', () => {
+    expect(hudScale(1500)).toBe(4); // 112-px slots, 96-px icons
     expect(hudScale(2000)).toBe(4); // capped
   });
-  it('returns 0 (stylesheet default) when ×2 is the most that fits', () => {
+  it('returns 0 (stylesheet default ×2) below the ×4 width, also where ×3 would fit', () => {
+    expect(hudScale(1152)).toBe(0);
     expect(hudScale(1008)).toBe(0);
     expect(hudScale(390)).toBe(0);
   });

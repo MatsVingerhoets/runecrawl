@@ -49,7 +49,7 @@ export function TeamPanel({ view }: { view: TeamView }) {
           <ul className="effect-list">
             {effects.map((e) => (
               <li key={e.id} className={`effect-entry effect-${e.expiresOn}`}>
-                <img className="effect-icon" src={itemIcon(e.icon)} alt="" width={24} height={24} />
+                <img className="effect-icon" src={itemIcon(e.icon)} alt="" width={48} height={48} />
                 <span className="effect-name">
                   {e.name}
                   {e.count !== undefined && e.count > 1 && <span className="effect-count"> ×{e.count}</span>}
