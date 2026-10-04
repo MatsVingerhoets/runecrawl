@@ -2,7 +2,7 @@ import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
 import { itemIcon, UNKNOWN_ICON } from './itemIcon';
 import { type CSSProperties, useCallback, useRef, useState } from 'react';
 import { HOTBAR_SLOTS } from './Hotbar';
-import { HUD_SLOT_ART, hudIcon, hudLayout, plaqueFor } from './hud';
+import { HUD_EDGE, HUD_ICON, hudLayout, plaqueFor } from './hud';
 
 /**
  * The HUD (hud-01): a small pixel plaque in the hotbar row with the current room's task and progress — the game's own
@@ -63,20 +63,20 @@ export function HudSide({ view, onOpenReward }: { view: TeamView; onOpenReward?:
  * size so the stylesheet's media queries decide.
  */
 export function useHudScale(): [(el: HTMLDivElement | null) => void, CSSProperties | undefined, number] {
-  const [layout, setLayout] = useState({ scale: 0, slots: HOTBAR_SLOTS });
+  const [layout, setLayout] = useState({ slot: 0, slots: HOTBAR_SLOTS });
   const observer = useRef<ResizeObserver | null>(null);
   // a callback ref: the row is rendered only once the game view is in, so an effect on mount would find no node
   const ref = useCallback((el: HTMLDivElement | null) => {
     observer.current?.disconnect();
     observer.current = null;
-    if (!el || typeof ResizeObserver === 'undefined') { setLayout({ scale: 0, slots: HOTBAR_SLOTS }); return; }
-    const measure = () => setLayout((was) => { const now = hudLayout(el.clientWidth, HOTBAR_SLOTS); return now.scale === was.scale && now.slots === was.slots ? was : now; });
+    if (!el || typeof ResizeObserver === 'undefined') { setLayout({ slot: 0, slots: HOTBAR_SLOTS }); return; }
+    const measure = () => setLayout((was) => { const now = hudLayout(el.clientWidth, HOTBAR_SLOTS); return now.slot === was.slot && now.slots === was.slots ? was : now; });
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     observer.current = ro;
   }, []);
-  const k = layout.scale;
-  const vars = k ? ({ '--hud-slot': `${k * HUD_SLOT_ART}px`, '--hud-icon': `${hudIcon(k)}px` } as CSSProperties) : undefined;
+  const { slot } = layout;
+  const vars = slot ? ({ '--hud-slot': `${slot}px`, '--hud-icon': `${HUD_ICON}px`, '--hud-edge': `${HUD_EDGE}px` } as CSSProperties) : undefined;
   return [ref, vars, layout.slots];
 }

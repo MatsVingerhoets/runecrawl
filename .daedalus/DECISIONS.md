@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-04 — **Hotbar squares are 92 px, as many as fit (owner: "make the squares 92px … remove a couple to fit it").** 13 slots at a 1280 window, 20 at 1920 (`hudLayout`, minimum 10). 92 is not a whole multiple of the 28-px slot art, so the HUD slot is a CSS 9-slice (`border-image`): the 2-px frame at ×3 = 6 px stays crisp and only the flat fill stretches. Icons stay 48 px (RD native 1×). Supersedes the ×3/84-px entry below.
+
 - 2026-10-04 — **Hotbar scaled back to ×3 slots (84 px) with more slots to fill the row (owner: "way too big, scale it back and add more slots").** `hudLayout` fixes the slot scale at ×3 and shows as many slots as fit — 14 at a 1280 window, 21 at 1920 (minimum 10, else the ×2 stylesheet default). Icons inside are 48 px (`hudIcon`: the biggest even multiple of 24), so Retro Diffusion icons stay at their native 1× instead of 1.5×. Supersedes the biggest-even-scale rule from earlier today.
 
 - 2026-10-04 — **Hotbar on its own full-width row; task card moved to the bottom row; play-screen fonts ≥ 16 px (owner).** Bottom row = task card (+ armed / reward markers) | latest drops | active effects. Slots take the biggest EVEN scale of the 28-px slot art that fits ten across (`hudScale`, no cap): 112 px at a 1280 window, 168 px at 1920 — the row is centred, so it is up to one slot step short of the edges. Tiny5 text in the HUD / team panel 18–22 px (was 13–16), header 1.1–1.6rem, stack counts 16–36 px with the slot.

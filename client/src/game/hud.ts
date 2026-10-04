@@ -51,24 +51,16 @@ export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' |
 }
 
 /**
- * hud-05 (owner 2026-10-03: "make the board and the hotbar bigger; the hotbar must fit the width of the board so it lines
- * up, and the two cards under it as well — this way we can use the bigger icons"): the HUD row (plaque + hotbar + side
- * markers) spans the board's width, and the slots take the biggest INTEGER scale of the 28-px slot art that leaves room
- * for the plaque and the markers (~300 px). Integer scales only — a pixel-art slot at ×2.4 has uneven pixels. Returns 0
- * when the default ×2 (56 px) is the most that fits, so the CSS media queries keep ruling narrow screens.
+ * owner 2026-10-04 ("make the squares 92px in height and width and remove a couple to fit it"): every slot is a 92-px
+ * square and the row shows as many as fit its width — 13 at a 1280 window, 20 at 1920. 92 is not a whole multiple of the
+ * 28-px slot art, so the slot is drawn as a 9-slice (styles.css): the 2-px frame at ×3 (6 px, crisp) and the flat fill
+ * stretched. The icon inside stays 48 px, a Retro Diffusion icon at its native 1×. Below ten slots it returns slot 0
+ * (the stylesheet's ×2 default) and the base ten.
  */
-export const HUD_SLOT_ART = 28;
-export const HUD_ICON_ART = 24;
-/**
- * owner 2026-10-04 ("you made the toolbar way too big, scale it back and add more slots"): the slots stay at ×3 (84 px)
- * and the row gets as many slots as fit its width instead of growing them — 14 at a 1280 window, 21 at 1920. The icon
- * inside is 48 px (`hudIcon`): a Retro Diffusion icon at its native 1×, never 1.5×. Below ten ×3 slots it returns
- * scale 0 (the stylesheet's ×2 default) and the base ten.
- */
-export const HUD_SCALE = 3;
-/** The icon for a slot scale: the biggest even multiple of the 24-px art that fits, so 48-px RD icons stay whole. */
-export const hudIcon = (scale: number): number => HUD_ICON_ART * (scale - (scale % 2));
-export function hudLayout(rowWidth: number, minSlots = 10): { scale: number; slots: number } {
-  const slots = Math.floor(rowWidth / (HUD_SCALE * HUD_SLOT_ART));
-  return slots >= minSlots ? { scale: HUD_SCALE, slots } : { scale: 0, slots: minSlots };
+export const HUD_SLOT = 92;
+export const HUD_ICON = 48;
+export const HUD_EDGE = 6;
+export function hudLayout(rowWidth: number, minSlots = 10): { slot: number; slots: number } {
+  const slots = Math.floor(rowWidth / HUD_SLOT);
+  return slots >= minSlots ? { slot: HUD_SLOT, slots } : { slot: 0, slots: minSlots };
 }

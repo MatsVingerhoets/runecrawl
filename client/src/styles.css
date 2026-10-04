@@ -277,13 +277,21 @@ button.secondary:hover { background: #4a3826; }
   justify-content: center;
   color: #e8d9b0;
 }
+/* owner 2026-10-04: 92-px squares in the HUD row — not a whole multiple of the 28-px art, so the slot is a 9-slice: the 2-px
+   frame at a whole scale (--hud-edge, 6 px = ×3; 4 px = ×2 at the 56-px default) and only the flat fill stretched */
+@media (min-width: 560px) {
+  .hud-row .hotbar-slot, .hud-row button.hotbar-slot {
+    box-sizing: border-box; background: none;
+    border: var(--hud-edge, 4px) solid transparent; border-image: url('/art/ui/ui_slot_01.png') 2 fill / var(--hud-edge, 4px);
+  }
+}
 button.hotbar-slot { cursor: pointer; }
 button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: transparent; outline: 2px solid #e8d9b0; outline-offset: -2px; }
 .hotbar-slot picture { display: contents; }
 .hotbar-slot img { width: var(--icon); height: var(--icon); image-rendering: pixelated; pointer-events: none; }
 .hotbar-count, .hotbar-seal {
   font-family: 'Tiny5', monospace;
-  font-size: clamp(16px, calc(var(--slot, 56px) / 4.5), 36px); /* 16 px at the 56-px slot, 18–19 at the 84-px ×3 slot */
+  font-size: clamp(16px, calc(var(--slot, 56px) / 4.5), 36px); /* 16 px at the 56-px slot, 20 at the 92-px HUD slot */
   line-height: 1;
   color: #e8d9b0;
   text-shadow: 2px 0 #2c1f10, -2px 0 #2c1f10, 0 2px #2c1f10, 0 -2px #2c1f10;
