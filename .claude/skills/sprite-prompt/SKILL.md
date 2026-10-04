@@ -530,3 +530,19 @@ Before returning a prompt, verify:
 - [ ] prompt is concise enough for Retro Diffusion
 - [ ] item should remain readable after reduction
 - [ ] batch does not collapse into repeated palettes or silhouettes
+
+## 17. Generation settings (only when the owner says to generate)
+
+Prompt writing stops at §15. When the owner asks to send a prompt to Retro Diffusion, send it the same way every time, so the detail level lands between "blocky / simple" and "noisy" (owner, 2026-10-04: an RD Pro prompt-helper take was too detailed, a bypassed 64-px take too simple):
+
+- **Cost first:** `estimate_inference_cost`, state it; one take < $0.25 may go ahead, more needs the owner's OK.
+- **Style:** `rd_pro__default`.
+- **Size:** 48 × 48 (the object ~40 px tall). The owner's too-detailed reference was ~52 × 59 native, so size alone does not decide the detail — the shade count does.
+- **Prompt expansion: ON** (do not set `bypass_prompt_expansion`). Expansion is what gives the object depth and a lively pose; the detail cap below keeps it from going noisy.
+- **Detail cap:** add before the framing ending: `clean readable shapes, 3-4 tones per material, bold dark outline, no fine stripes or dithering`.
+- **Pose:** three-quarter view or an asymmetric pose; never a flat straight-on symmetric object.
+- **Cadence reference:** `reference_images` = `art/ref/item-cloak-owner-rd-64.png` (the owner's own RD cloak, native grid) for depth, pose energy and construction only — §14 still applies (never copy its purple / gold).
+- **Background:** keep "plain white background" in the prompt but do NOT use `remove_bg` (it left a white block); remove the white locally by flood fill from the corners.
+- **After:** download to `art/gen/candidates/<sprite>-take<N>.png`, log the row in `art/PROMPTS.md` (settings, prompt, cost, verdict), show a zoom capture, then stop for the owner.
+
+Test 2026-10-04 (cloak takes 2–3, `art/PROMPTS.md` batch 14): 48 px + expansion + detail cap gives clean, bold shapes — between take 1 and the owner's, but closer to the simple end. The reference image did NOT transfer pose or flare (take 2 came out front-on; take 3 without reference was the more dynamic one). A hem that "fades into translucent shimmer" never rendered at 48 px — transparency / fade effects are better added in cleanup than asked of RD. Awaiting the owner's pick before these settings are fixed.
