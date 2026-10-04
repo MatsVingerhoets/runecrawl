@@ -2,10 +2,9 @@
  * One icon lookup for the hotbar and the item modal (item-modal-05). Every registry item has its own `ui_item_<id>_01`
  * in `/art/ui` (item-icons-01, all 32 drawn 2026-10-03 by `scripts/icon-kit.mjs` + the key family from
  * `scripts/hotbar-kit.mjs`); an id that is not in the map (a future item) shows the stand-in bundle with the "?" tag
- * (`scripts/item-standin.mjs`), so nothing ever renders a broken image. All three hotbar sizes exist for both
- * (`_m` 20 px below 560 px wide, `_s` 16 px on phones — the breakpoints live in Hotbar.tsx / styles.css).
+ * (`scripts/item-standin.mjs`), so nothing ever renders a broken image. One size only, 24 px: the game is desktop-first
+ * (owner, 2026-10-04: no smaller `_m` / `_s` icons any more).
  */
-export type IconSize = '' | '_m' | '_s';
 
 /** Item type → icon file under /art/ui (authored by scripts/hotbar-kit.mjs; one entry per drawn icon). */
 const ICONS: Record<string, string> = {
@@ -47,5 +46,5 @@ export const UNKNOWN_ICON = 'ui_item_unknown_01';
 /** True when the item has its own icon (the stand-in is used otherwise). */
 export const hasOwnIcon = (item: string) => item in ICONS;
 
-/** URL of the item's icon at the given hotbar size (the modal uses the plain 24-px one). */
-export const itemIcon = (item: string, size: IconSize = ''): string => `/art/ui/${ICONS[item] ?? UNKNOWN_ICON}${size}.png`;
+/** URL of the item's 24-px icon (hotbar, modal, team panel). */
+export const itemIcon = (item: string): string => `/art/ui/${ICONS[item] ?? UNKNOWN_ICON}.png`;

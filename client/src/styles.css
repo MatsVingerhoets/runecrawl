@@ -365,8 +365,6 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .design .design-card:hover .design-note, .design .design-card:focus-within .design-note { display: block; color: #c9b58e; font-size: 0.75rem; margin: 0.4rem 0 0; text-align: left; max-height: 7rem; overflow: auto; }
 .design .design-slot-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .design .design-slot { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background: url('/art/ui/ui_slot_01.png') 0 0 / 56px 56px no-repeat; image-rendering: pixelated; }
-.design .design-slot-m { width: 48px; height: 48px; background-image: url('/art/ui/ui_slot_01_m.png'); background-size: 48px 48px; }
-.design .design-slot-s { width: 40px; height: 40px; background-image: url('/art/ui/ui_slot_01_s.png'); background-size: 40px 40px; }
 .design .design-item-name { display: block; margin-top: 0.5rem; color: #e8d9b0; font-family: 'Tiny5', monospace; font-size: 17px; font-weight: normal; }
 .design .design-item.is-standin { opacity: 0.6; }
 .design .design-palettes { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 0.6rem; }

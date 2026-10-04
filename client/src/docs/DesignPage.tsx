@@ -41,10 +41,10 @@ function FamilyCard({ fam, byName }: { fam: Family; byName: Map<string, Sprite> 
   );
 }
 
-/** The item grid: every registry item in a hotbar slot at hotbar scale, its two smaller sizes beside it. */
+/** The item grid: every registry item in a hotbar slot at hotbar scale. */
 function ItemGrid({ byName }: { byName: Map<string, Sprite> }) {
   // the icon's PNG comes from the index when it is there (one request for the whole page), else from /art/ui
-  const icon = (id: string, size: '' | '_m' | '_s') => { const url = itemIcon(id, size); return byName.get(url.slice('/art/ui/'.length, -'.png'.length))?.data ?? url; };
+  const icon = (id: string) => { const url = itemIcon(id); return byName.get(url.slice('/art/ui/'.length, -'.png'.length))?.data ?? url; };
   const ids = [...KEY_METALS.map((m) => `key:${m}`), ...Object.keys(ITEMS)];
   return (
     <div className="design-grid design-grid-items">
@@ -55,9 +55,7 @@ function ItemGrid({ byName }: { byName: Map<string, Sprite> }) {
         return (
           <div key={id} className={`design-card design-item${own ? '' : ' is-standin'}`}>
             <div className="design-slot-row">
-              <span className="design-slot"><img src={icon(id, '')} alt="" width={48} height={48} /></span>
-              <span className="design-slot design-slot-m"><img src={icon(id, '_m')} alt="" width={40} height={40} /></span>
-              <span className="design-slot design-slot-s"><img src={icon(id, '_s')} alt="" width={32} height={32} /></span>
+              <span className="design-slot"><img src={icon(id)} alt="" width={48} height={48} /></span>
             </div>
             <strong className="design-item-name">{name}</strong>
             <p className="design-size">{def?.rarity ?? 'common'}{own ? '' : ' · stand-in, not drawn yet'}</p>

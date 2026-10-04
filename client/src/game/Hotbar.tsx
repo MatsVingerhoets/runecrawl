@@ -9,15 +9,12 @@ import { ItemModal } from './ItemModal';
  * board, never over it). A fixed row of HOTBAR_SLOTS framed slots (`ui_slot_01`); each held item fills one slot with its
  * icon (`ui_item_<name>_01`, item-icons-01) and, from 2 up, a stack count. Items without an icon yet show the stand-in
  * bundle (`itemIcon`, item-modal-05) — never a name, never a broken image.
- * 56-px slots (owner, 2026-10-01: 20 % bigger, twice); narrower screens step down to the 48-px `_m` and the 40-px `_s` art
- * and the 36-px `_xs` art so the 10 slots always fit (10 × 56 = 560 px; 10 × 36 = 360 px on a 390-px phone). Tapping an item never uses it at
+ * 56-px slots (owner, 2026-10-01: 20 % bigger, twice); narrower screens step down to smaller slot frames (styles.css),
+ * the icon is always the one 24-px file (desktop-first, owner 2026-10-04). Tapping an item never uses it at
  * once (owner, 2026-10-01): it opens the item-use modal (ItemModal.tsx, item-modal-03) — name, sprite, what it does,
  * "Use this item now?" — and only Use item acts (which door for a key is asked after it).
  */
 export const HOTBAR_SLOTS = 10; // owner 2026-10-03: one more square (was 9); the plaque gives up the room
-/** Below these widths the bar uses the medium / small art (keep in step with the media queries in styles.css). */
-const HOTBAR_MEDIUM = '(max-width: 559px)';
-const HOTBAR_SMALL = '(max-width: 459px)';
 
 /** The registry name (unknown ids show raw); keys read naturally in a sentence ("the bronze key"). */
 export const itemLabel = (item: string) => (item.startsWith('key:') ? `${item.slice(4)} key` : itemName(item));
@@ -56,11 +53,7 @@ export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, o
         const sealed = pouchedCount(view, item);
         return (
           <button key={i} type="button" className={`hotbar-slot${targeting === item ? ' is-targeting' : ''}`} title={itemTitle(item, n, sealed)} aria-label={itemName(item)} aria-pressed={targeting === item || undefined} onClick={(e) => (targeting === item ? onCancelTarget?.() : setOpen({ item, slot: e.currentTarget }))}>
-            <picture>
-              <source media={HOTBAR_SMALL} srcSet={itemIcon(item, '_s')} /> {/* 32-px icon in the 36-px _xs slot */}
-              <source media={HOTBAR_MEDIUM} srcSet={itemIcon(item, '_m')} />
-              <img src={itemIcon(item)} alt="" draggable={false} />
-            </picture>
+            <img src={itemIcon(item)} alt="" draggable={false} />
             {n > 1 && <span className="hotbar-count">{n}</span>}
             {sealed > 0 && <span className="hotbar-seal" aria-label={`${sealed} sealed in a pouch`}>{sealed}</span>} {/* item-08: brass = sealed, top-left; the modal explains it */}
           </button>

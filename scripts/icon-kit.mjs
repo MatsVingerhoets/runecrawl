@@ -2,8 +2,8 @@
 // Eye started as a Retro Diffusion take (art/PROMPTS.md batch 12 row 1) that read fine at 48 px but fell apart at the
 // modal's 120 px (5×): uneven outline, a lopsided lens, a clipped iris. Shown that large every pixel has to be deliberate,
 // so the take is redrawn here as a clean symmetric lens with the same colours — the generator gave the design, the grid
-// gives the pixels. Usage: node scripts/icon-kit.mjs → art/gen/ui_item_<id>_01.png + client/public/art/ui/ (24 px; the
-// _m / _s sizes come from scripts/sprite-scale.mjs)
+// gives the pixels. Usage: node scripts/icon-kit.mjs → art/gen/ui_item_<id>_01.png + client/public/art/ui/ (24 px only —
+// desktop-first, owner 2026-10-04: no _m / _s sizes)
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -634,36 +634,36 @@ const curseOfBurden = () => {
   return rows(g);
 };
 
-// Cloak (pass 5, owner's reference image 2026-10-03 — "exactly like in the image, lower fidelity to fit the design"): the
-// reference downscaled to the 24-px grid and cleaned by hand. A hood with a rounded peak, its dark hollow a little LEFT of
-// centre so the right side of the hood shows as purple cloth with one darker fold; a gold rim along the hollow's edge
-// that runs on into a V of gold trim at the chest; two wings of royal PURPLE cloth opening over an ink interior that
-// widens to the hem; gold trim along both hems with a notch in each; lit left wing (Z), shadowed right wing (M).
-// Bell-drape class; cloth lane (soft value steps, no hard specular). 7 colours.
+// Cloak (pass 6, owner 2026-10-04: Retro Diffusion take 3 picked — art/PROMPTS.md batch 14, skill sprite-prompt §17):
+// art/gen/candidates/ui_item_cloak_rd-take3.png derived to the 24-px grid (outline kept where the take's dark edge falls,
+// colours mapped to the ITEM purples) and cleaned by hand. A tall hood leaning a little left with a black hollow and a
+// lavender rim, a silver clasp under it, sloping shoulders, a lining opening right of centre between two lavender trims;
+// the lower hem VANISHES — the last rows break up into lavender flecks, gaps and a faint pale glow (the invisibility cue
+// RD never drew; added here, not prompted). Bell-drape class; cloth lane. 8 colours.
 const cloak = () => [
   '........................',
-  '..........oooo..........',
-  '........ooZZZOoo........',
-  '.......oZZZOOOOMo.......',
-  '......oZGGGGOOOMOo......',
-  '.....oZGzzzzGOOMOOo.....',
-  '.....oGzzzzzzGOMOOo.....',
-  '....oGzzzzzzzGOOMOOo....',
-  '....oGzzzzzzzGOMOOOo....',
-  '....oGzzzzzzzGOMOOOo....',
-  '....oGGzzzzzGdOMOOOo....',
-  '....oZOGGGGGGdOOMOOMo...',
-  '...oZZOOOOGdGOOMMMMMMo..',
-  '...oZZOOOOGzdOOMMMMMMo..',
-  '...oZZOOOOGzzdOOMMMMMo..',
-  '..oZZZOOOOGzzdOOMMMMMMo.',
-  '..oZZZOOOGzzzzdOOMMMMMo.',
-  '..oZZOOOOGzzzzdOOMMMMMo.',
-  '..oZZOOOOGzzzzzdOMMMMMo.',
-  '.oZZZOOOGzzzzzzdOMMMMMMo',
-  '.oZZOOOOGzzzzzzdOOMMMMMo',
-  '.oGGGGoGGzzzzzzoddoddddo',
-  '..oooo.oooooooooo.ooooo.',
+  '.........oooo...........',
+  '........oZZZZOoo........',
+  '.......oOZZZOzzzo.......',
+  '......oOOOZzzzzzMo......',
+  '......oOOZzzzzzzzo......',
+  '......oMOZzzzzzzZo......',
+  '.......oOZzzzzzMMo......',
+  '.......oOOZzzzzMo.......',
+  '......oOOOOZNNZOo.......',
+  '......oOOOOONnNOOo......',
+  '.....oOOOOOZMZOOOo......',
+  '.....oOOOOOZMZOOMo......',
+  '.....oOOOOZMMMZOMMo.....',
+  '....oOOOOOZMMMZOOMo.....',
+  '....oOOOOOZMMMMZOMMo....',
+  '....oOOOOZMMMMMZOOMo....',
+  '...oOOOOOZMMMMMZOOMMo...',
+  '...oOZOZOZMMMMMZOZOZo...',
+  '...ZOgZOgZ.M.M.ZgOZgZ...',
+  '....Zg.ZgZ.....gZ.gZ....',
+  '...g..Z..g.......Z..g...',
+  '......g...........g.....',
   '........................',
 ];
 
@@ -846,7 +846,7 @@ const METALS = { // crown Y / specular A / lit G / mid m / shadow d → the meta
   iron: { '#d0a048': '#8a8178', '#e3c590': '#8a8178', '#b8923c': '#8a8178', '#8e6e2c': '#6a625a', '#7a5c28': '#4b4642' },
   steel: { '#d0a048': '#cfd4d8', '#e3c590': '#cfd4d8', '#b8923c': '#a6adb5', '#8e6e2c': '#7f8791', '#7a5c28': '#5a6069' },
 };
-for (const [metal, map] of Object.entries(METALS)) for (const size of ['']) { // item-icons-02: _m / _s via sprite-scale (scripts/icons-scale.sh)
+for (const [metal, map] of Object.entries(METALS)) for (const size of ['']) { // 24 px only (owner 2026-10-04)
   const png = PNG.sync.read(fs.readFileSync(`art/gen/ui_item_key_bronze_01${size}.png`));
   for (let i = 0; i < png.data.length; i += 4) {
     if (!png.data[i + 3]) continue;
