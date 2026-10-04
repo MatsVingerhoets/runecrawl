@@ -110,6 +110,7 @@ body { margin: 0; }
 /* owner 2026-10-04: the play screen fits the window, no page scroll — the board takes whatever height the header, HUD row
    and team panel leave (PixiBoard follows its box with a ResizeObserver); dev-only extras under it may still scroll */
 .game { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.game { padding-bottom: 2rem; } /* owner 2026-10-04: a little air under the bottom cards — the board (flex 1) gives up the height */
 .game > * { flex: none; }
 .game > .pixi-host { flex: 1 1 0; height: auto; min-height: 18rem; }
 .topbar {
