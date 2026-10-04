@@ -312,16 +312,15 @@ button.secondary:hover { background: #4a3826; }
       url('/art/ui/ui_bar_capR_01.png') right bottom / calc(12px * var(--bar-k)) calc(46px * var(--bar-k)) no-repeat border-box,
       url('/art/ui/ui_bar_capL_01.png') left top / calc(12px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-y border-box,
       url('/art/ui/ui_bar_capR_01.png') right top / calc(12px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-y border-box,
-      url('/art/ui/ui_bar_mid_01.png') left top / calc(46px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-x border-box,
-      var(--frame-bottom, none) left bottom / calc(46px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-x border-box;
-    position: relative;
-  }
-  /* the bottom rail is its own strip: a card shorter than one section would otherwise show the top section's pillars and
-     well through it */
-  .game > .pixi-host { --frame-bottom: url('/art/ui/ui_bar_mid_01.png'); } /* the board clips its border box (overflow) but is taller than two sections: its bottom rail is a background layer */
-  .play-task .hud-plaque::after, .play-bottom .team-panel-section::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: calc(-9px * var(--bar-k)); height: calc(9px * var(--bar-k)); pointer-events: none;
-    background: url('/art/ui/ui_bar_mid_01.png') left bottom / calc(46px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-x; image-rendering: pixelated;
+      /* owner 2026-10-04 ("the bottom cards' left top corner"): the caps' rounded outer corners are transparent pixels —
+         the page colour behind the outer 4 art px of each side, so the rail never shows through them (as on the hotbar,
+         where nothing sits behind a cap's outer edge) */
+      linear-gradient(#14110f, #14110f) left top / calc(4px * var(--bar-k)) 100% no-repeat border-box,
+      linear-gradient(#14110f, #14110f) right top / calc(4px * var(--bar-k)) 100% no-repeat border-box,
+      /* the bottom rail above the top one: on a card under two sections tall the top section's lower rows (pillars,
+         well) would otherwise show in the bottom border; the middle fill hides everything between the rails */
+      url('/art/ui/ui_bar_mid_01.png') left bottom / calc(46px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-x border-box,
+      url('/art/ui/ui_bar_mid_01.png') left top / calc(46px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-x border-box;
   }
   .play-task .hud-plaque, .play-bottom .team-panel-section { padding: 2px 6px 4px; }
   /* owner 2026-10-04 ("the top corners of the bottom cards are cutting off"): a card at least one cap tall (46 art px) —

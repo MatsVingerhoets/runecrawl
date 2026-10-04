@@ -8,7 +8,7 @@ import { PNG } from 'pngjs';
 /** icon file → the picked take in art/gen/candidates (art/PROMPTS.md batch 14+). */
 const PICKED = {
   ui_item_cloak_01: 'ui_item_cloak_rd-take3.png', // owner 2026-10-04: "take 3 looks the best", 48 px over 64
-  ui_bar_capL_01: 'ui_bar_capL_rd-take2.png', // hotbar bar ends (batch 15), 12 × 46 at 2×, generated on dark brown
+  ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };
 
