@@ -2,7 +2,7 @@ import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
 import { itemIcon, UNKNOWN_ICON } from './itemIcon';
 import { type CSSProperties, useCallback, useRef, useState } from 'react';
 import { HOTBAR_SLOTS } from './Hotbar';
-import { HUD_ICON_ART, HUD_SLOT_ART, hudScale, plaqueFor } from './hud';
+import { HUD_SLOT_ART, hudIcon, hudLayout, plaqueFor } from './hud';
 
 /**
  * The HUD (hud-01): a small pixel plaque in the hotbar row with the current room's task and progress — the game's own
@@ -59,22 +59,24 @@ export function HudSide({ view, onOpenReward }: { view: TeamView; onOpenReward?:
 
 /**
  * hud-05: measure the HUD row and hand back the CSS variables that scale its slots, icons and plaque together
- * (`--hud-slot`, `--hud-icon`; see `hudScale`). Undefined at the default size so the stylesheet's media queries decide.
+ * (`--hud-slot`, `--hud-icon`; see `hudLayout`), plus how many hotbar slots fit. The vars are undefined at the default
+ * size so the stylesheet's media queries decide.
  */
-export function useHudScale(): [(el: HTMLDivElement | null) => void, CSSProperties | undefined] {
-  const [k, setK] = useState(0);
+export function useHudScale(): [(el: HTMLDivElement | null) => void, CSSProperties | undefined, number] {
+  const [layout, setLayout] = useState({ scale: 0, slots: HOTBAR_SLOTS });
   const observer = useRef<ResizeObserver | null>(null);
   // a callback ref: the row is rendered only once the game view is in, so an effect on mount would find no node
   const ref = useCallback((el: HTMLDivElement | null) => {
     observer.current?.disconnect();
     observer.current = null;
-    if (!el || typeof ResizeObserver === 'undefined') { setK(0); return; }
-    const measure = () => setK(hudScale(el.clientWidth, HOTBAR_SLOTS));
+    if (!el || typeof ResizeObserver === 'undefined') { setLayout({ scale: 0, slots: HOTBAR_SLOTS }); return; }
+    const measure = () => setLayout((was) => { const now = hudLayout(el.clientWidth, HOTBAR_SLOTS); return now.scale === was.scale && now.slots === was.slots ? was : now; });
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     observer.current = ro;
   }, []);
-  const vars = k ? ({ '--hud-slot': `${k * HUD_SLOT_ART}px`, '--hud-icon': `${k * HUD_ICON_ART}px` } as CSSProperties) : undefined;
-  return [ref, vars];
+  const k = layout.scale;
+  const vars = k ? ({ '--hud-slot': `${k * HUD_SLOT_ART}px`, '--hud-icon': `${hudIcon(k)}px` } as CSSProperties) : undefined;
+  return [ref, vars, layout.slots];
 }

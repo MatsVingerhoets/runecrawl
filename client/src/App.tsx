@@ -52,7 +52,7 @@ function NotInvited() {
 export function App() {
   const auth = useMe();
   const [speech, setSpeech] = useState<Speech | null>(null); // the hero's speech bubble (refusals, stale clicks)
-  const [hudRef, hudVars] = useHudScale(); // hud-05: the HUD row's slot scale follows the board's width
+  const [hudRef, hudVars, hudSlots] = useHudScale(); // hud-05: ×4 slots, as many as fit the row (owner 2026-10-04)
   const [previewModal, setPreviewModal] = useState(true); // dev: the item-modal scene after Cancel
   // a teammate (or a drop) changed the team first: the hero says so on the refreshed board (sys-16)
   const onStale = useCallback((v: TeamView) => setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: STALE_LINE }), []);
@@ -320,8 +320,8 @@ export function App() {
         <>
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
           {game.event && view && (
-            <div className="hud-row" ref={hudRef} style={hudVars}> {/* owner 2026-10-04: the hotbar alone, full width, slots at the biggest even scale */}
-              <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} />
+            <div className="hud-row" ref={hudRef} style={hudVars}> {/* owner 2026-10-04: the hotbar alone, full width: ×4 slots, more of them on wider windows */}
+              <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} slots={hudSlots} />
             </div>
           )}
           {game.event && view && (

@@ -14,7 +14,7 @@ import { ItemModal } from './ItemModal';
  * once (owner, 2026-10-01): it opens the item-use modal (ItemModal.tsx, item-modal-03) — name, sprite, what it does,
  * "Use this item now?" — and only Use item acts (which door for a key is asked after it).
  */
-export const HOTBAR_SLOTS = 10; // owner 2026-10-03: one more square (was 9); the plaque gives up the room
+export const HOTBAR_SLOTS = 10; // owner 2026-10-03: one more square (was 9); the minimum — wider rows get more (hudLayout, owner 2026-10-04)
 
 /** The registry name (unknown ids show raw); keys read naturally in a sentence ("the bronze key"). */
 export const itemLabel = (item: string) => (item.startsWith('key:') ? `${item.slice(4)} key` : itemName(item));
@@ -35,10 +35,12 @@ interface HotbarProps {
   rivals?: readonly TeamToken[];
   /** Sealed Pouch's take-out (item-08): one sealed unit of `item` becomes loose, the pouch is gone. */
   onTakeOut?: (item: string) => void;
+  /** How many slots the row shows (useHudScale); HOTBAR_SLOTS by default. */
+  slots?: number;
 }
 
-export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, onCancelTarget, rivals, onTakeOut }: HotbarProps) {
-  const held = hotbarItems(view.state.inventory).slice(0, HOTBAR_SLOTS);
+export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, onCancelTarget, rivals, onTakeOut, slots = HOTBAR_SLOTS }: HotbarProps) {
+  const held = hotbarItems(view.state.inventory).slice(0, slots);
   // the item whose modal is open; it goes away at once when the item is gone (used, stolen, a teammate spent it)
   const [open, setOpen] = useState<{ item: string; slot: HTMLElement } | null>(null);
   if (open !== null && !(view.state.inventory[open.item]! > 0)) setOpen(null); // adjust-state-during-render: no stale reopen later
@@ -46,7 +48,7 @@ export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, o
   return (
     <div className="hotbar" role="toolbar" aria-label="Inventory">
       {open && <ItemModal item={open.item} view={view} returnFocus={open.slot} onClose={() => setOpen(null)} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} rivals={rivals} onTakeOut={onTakeOut} />}
-      {Array.from({ length: HOTBAR_SLOTS }, (_, i) => {
+      {Array.from({ length: slots }, (_, i) => {
         const entry = held[i];
         if (!entry) return <div key={i} className="hotbar-slot" />;
         const [item, n] = entry;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TeamView } from '@runecrawl/shared';
-import { hereAction, hudScale, plaqueFor, taskLines } from './hud';
+import { hereAction, hudIcon, hudLayout, plaqueFor, taskLines } from './hud';
 
 const task = { title: 'Zombies: 10 Fishing bait', options: [[{ items: ['Fishing bait'], count: 10 }]] } as unknown as TeamView['rooms'][number]['task'] & object;
 const view = (over: Partial<TeamView['state']>, room: Partial<TeamView['rooms'][number]> = {}): TeamView =>
@@ -33,16 +33,15 @@ describe('tap on the own room (hud-02)', () => {
   });
 });
 
-describe('HUD row scale (hud-05)', () => {
-  it('takes the biggest even scale that fits the full row (48-px RD icons stay at a whole 1× / 2× / 3×)', () => {
-    expect(hudScale(1229)).toBe(4); // 1280-px window: 112-px slots, 96-px icons
-    expect(hudScale(1846)).toBe(6); // 1920-px window: 168-px slots, 144-px icons
-    expect(hudScale(2400)).toBe(8);
+describe('HUD row layout (hud-05)', () => {
+  it('keeps ×3 slots (84 px, 48-px icons) and adds slots to fill the row', () => {
+    expect(hudLayout(1229)).toEqual({ scale: 3, slots: 14 }); // 1280-px window
+    expect(hudLayout(1846)).toEqual({ scale: 3, slots: 21 }); // 1920-px window
+    expect(hudIcon(3)).toBe(48);
+    expect(hudIcon(4)).toBe(96);
   });
-  it('returns 0 (stylesheet default ×2) below the ×4 width, also where ×3 would fit', () => {
-    expect(hudScale(1100)).toBe(0);
-    expect(hudScale(1008)).toBe(0);
-    expect(hudScale(390)).toBe(0);
+  it('falls back to the stylesheet default and ten slots when ten ×4 slots do not fit', () => {
+    expect(hudLayout(800)).toEqual({ scale: 0, slots: 10 });
+    expect(hudLayout(390)).toEqual({ scale: 0, slots: 10 });
   });
 });
-

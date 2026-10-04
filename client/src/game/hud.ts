@@ -59,11 +59,16 @@ export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' |
  */
 export const HUD_SLOT_ART = 28;
 export const HUD_ICON_ART = 24;
-export function hudScale(rowWidth: number, slots = 10): number {
-  // owner 2026-10-04: the hotbar has the full row to itself (the task plaque moved to the bottom row), so the slots take
-  // the biggest EVEN scale that fits — a 48-px Retro Diffusion icon (24 × k px) must sit at a whole 1× / 2× / 3×
-  const k = Math.floor(rowWidth / (slots * HUD_SLOT_ART));
-  const even = k - (k % 2);
-  return even >= 4 ? even : 0;
+/**
+ * owner 2026-10-04 ("you made the toolbar way too big, scale it back and add more slots"): the slots stay at ×3 (84 px)
+ * and the row gets as many slots as fit its width instead of growing them — 14 at a 1280 window, 21 at 1920. The icon
+ * inside is 48 px (`hudIcon`): a Retro Diffusion icon at its native 1×, never 1.5×. Below ten ×3 slots it returns
+ * scale 0 (the stylesheet's ×2 default) and the base ten.
+ */
+export const HUD_SCALE = 3;
+/** The icon for a slot scale: the biggest even multiple of the 24-px art that fits, so 48-px RD icons stay whole. */
+export const hudIcon = (scale: number): number => HUD_ICON_ART * (scale - (scale % 2));
+export function hudLayout(rowWidth: number, minSlots = 10): { scale: number; slots: number } {
+  const slots = Math.floor(rowWidth / (HUD_SCALE * HUD_SLOT_ART));
+  return slots >= minSlots ? { scale: HUD_SCALE, slots } : { scale: 0, slots: minSlots };
 }
-

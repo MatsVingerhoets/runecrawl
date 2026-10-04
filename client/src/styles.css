@@ -283,7 +283,7 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .hotbar-slot img { width: var(--icon); height: var(--icon); image-rendering: pixelated; pointer-events: none; }
 .hotbar-count, .hotbar-seal {
   font-family: 'Tiny5', monospace;
-  font-size: clamp(16px, calc(var(--slot, 56px) / 4.5), 36px); /* 16 px at the 56-px slot, 25 at 112, 36 at 168 */
+  font-size: clamp(16px, calc(var(--slot, 56px) / 4.5), 36px); /* 16 px at the 56-px slot, 18–19 at the 84-px ×3 slot */
   line-height: 1;
   color: #e8d9b0;
   text-shadow: 2px 0 #2c1f10, -2px 0 #2c1f10, 0 2px #2c1f10, 0 -2px #2c1f10;
