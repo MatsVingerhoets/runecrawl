@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { APP_NAME, newRivalEntries, type FeedEntry, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
+import { APP_NAME, newRivalEntries, type ActiveEffect, type FeedEntry, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
@@ -48,6 +48,20 @@ function NotInvited() {
     </main>
   );
 }
+
+/** dev preview `scene=effects` (team-panel-03): sample effects (preview wording, not the shared derivation), each way to end. */
+const SAMPLE_EFFECTS: ActiveEffect[] = [
+  { id: 's1', type: 'protection', name: 'Shield', icon: 'shield', description: 'Blocks the next hostile item aimed at the team.', condition: 'Spent when it blocks.', count: 2, expiresOn: 'trigger' },
+  { id: 's2', type: 'contract', name: 'Blood Contract', icon: 'blood-contract', description: 'Finish 5 tasks in a row without a reroll for a rare reward.', condition: 'Ends when the goal is reached.', progress: 2, target: 5, expiresOn: 'completion' },
+  { id: 's3', type: 'curse', name: 'Curse of Burden', icon: 'curse-of-burden', description: 'Every task needs one more drop.', condition: 'Until a teammate lifts it.', expiresOn: 'manual' },
+  { id: 's4', type: 'protection', name: 'Mirror Charm', icon: 'mirror-charm', description: 'Reflects the next hostile item back at its caster.', condition: 'Spent when it reflects.', expiresOn: 'trigger' },
+  { id: 's5', type: 'armed', name: 'Scavenger Bag', icon: 'scavenger-bag', description: '+1 rare item on the next Monster Room completion.', condition: 'Triggers on the next cleared Monster Room.', expiresOn: 'trigger' },
+  { id: 's6', type: 'armed', name: 'Greedy Hands', icon: 'greedy-hands', description: 'The next reward offers 3 items; keep one.', condition: 'Triggers on the next reward offer.', expiresOn: 'trigger' },
+  { id: 's7', type: 'protection', name: 'Portal Anchor', icon: 'portal-anchor', description: 'Blocks the next forced teleport or Swap Stone.', condition: 'Spent when it blocks.', expiresOn: 'trigger' },
+  { id: 's8', type: 'cloak', name: 'Cloak of Invisibility', icon: 'cloak', description: 'Your team is hidden from rivals.', condition: 'Until you enter the next room.', expiresOn: 'trigger' },
+  { id: 's9', type: 'luck', name: 'Lucky Coin', icon: 'lucky-coin', description: 'Double drops for this task.', condition: 'Ends with the task.', progress: 1, target: 3, expiresOn: 'completion' },
+  { id: 's10', type: 'contract', name: 'Mimic Lure', icon: 'mimic-lure', description: 'The next chest a rival opens is a mimic.', condition: 'Spent when a rival opens a chest.', expiresOn: 'trigger' },
+];
 
 export function App() {
   const auth = useMe();
@@ -213,6 +227,19 @@ export function App() {
     const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
     if (scene === 'fog-b') return <FogWalk />;
     if (scene === 'boss-door') return <DoorScene />;
+    // dev: team-panel-03 — the bottom row with `effects=N` sample effects (icon chips, tooltips, "+N"); `tip=<i>` opens chip i's tooltip
+    if (scene === 'effects') {
+      const n = Number(new URLSearchParams(window.location.search).get('effects') ?? 3);
+      const effectsView = { ...previewView, activeEffects: SAMPLE_EFFECTS.slice(0, n) };
+      return (
+        <main className="game" style={{ minHeight: 0, paddingTop: '16rem' }}>
+          <div className="play-bottom">
+            <div className="play-task"><TaskPlaque view={previewView} /></div>
+            <TeamPanel view={effectsView} />
+          </div>
+        </main>
+      );
+    }
     const view = scene === 'content' ? contentSceneView : scene === 'portal' ? portalSceneView : scene === 'intel' ? intelSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
     // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures
     const itemsParam = new URLSearchParams(window.location.search).get('items');

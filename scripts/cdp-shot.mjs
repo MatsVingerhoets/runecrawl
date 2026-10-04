@@ -3,8 +3,11 @@
 // usage: node scripts/cdp-shot.mjs <out.png> <width> <height> <loginUrl> <js-after-load>
 import fs from 'node:fs';
 const [out, W, H, login, js] = process.argv.slice(2);
-const tabs = await (await fetch('http://172.23.0.3:9222/json')).json();
-const tab = tabs.find((t) => t.type === 'page');
+const CDP = 'http://172.23.0.3:9222';
+// a fresh tab each run (a reused tab can be frozen by an earlier reload); old ones are closed
+for (const t of await (await fetch(`${CDP}/json`)).json()) await fetch(`${CDP}/json/close/${t.id}`);
+const tab = await (await fetch(`${CDP}/json/new?about:blank`, { method: 'PUT' })).json();
+setTimeout(() => { console.error('cdp-shot: timed out'); process.exit(1); }, 60000).unref();
 const ws = new WebSocket(tab.webSocketDebuggerUrl);
 let id = 0; const pending = new Map();
 ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
