@@ -57,23 +57,30 @@ export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' |
  * stretched. The icon inside stays 48 px, a Retro Diffusion icon at its native 1×. Below ten slots it returns slot 0
  * (the stylesheet's ×2 default) and the base ten.
  */
-export const HUD_SLOT = 92;
+/**
+ * owner 2026-10-04 ("i really like A but the squares still need to be bigger … in the real app everything looks a bit
+ * small"): the bar's Retro Diffusion pieces are shown at a whole BAR_SCALE (was 2) — every art pixel exactly k × k, so the
+ * art stays crisp and untouched. Keep in step with `--bar-k` in styles.css. Icons stay 48 px (a 48-px RD icon at 1×).
+ */
+export const BAR_SCALE = 3;
+/** The tileable section is 46 × 46 art px: one slot. */
+export const HUD_SLOT = 46 * BAR_SCALE;
 export const HUD_ICON = 48;
 export const HUD_EDGE = 6;
-/** The two Retro Diffusion end caps of the stone bar, 12 px each at 2× (styles.css `.hotbar::before / ::after`). */
-export const HUD_CAPS = 2 * 24;
+/** The two Retro Diffusion end caps of the stone bar, 12 art px wide each (styles.css `.hotbar::before / ::after`). */
+export const HUD_CAPS = 2 * 12 * BAR_SCALE;
 /**
  * owner 2026-10-04 ("between each square are 2 walls, this can easily be one"): the RD section has a full pillar on BOTH
- * sides, so each section overlaps the previous one by its right pillar (9 art px = 18 px) — the next section's own left
- * pillar covers it and one wall remains. Layout only, the art stays untouched. Step per slot: 92 − 18 = 74 px.
+ * sides, so each section overlaps the previous one by its right pillar (9 art px) — the next section's own left pillar
+ * covers it and one wall remains. Layout only, the art stays untouched.
  */
-export const HUD_OVERLAP = 18;
+export const HUD_OVERLAP = 9 * BAR_SCALE;
 /**
  * owner 2026-10-04 ("the edges feel put on — remove the edge walls of the first and last square"): the end caps cover
- * the first section's left pillar (8 art px = 16 px) and the last section's right pillar (18 px), so the cap is the only
- * wall at each end. Bar width = caps + 92 + (n − 1) × 74 − 16 − 18.
+ * the first section's left pillar (8 art px) and the last section's right pillar (9 art px), so the cap is the only wall
+ * at each end. Bar width = caps + slot + (n − 1) × (slot − overlap) − cover.
  */
-export const HUD_CAP_COVER = 16 + 18;
+export const HUD_CAP_COVER = (8 + 9) * BAR_SCALE;
 export function hudLayout(rowWidth: number, minSlots = 10): { slot: number; slots: number } {
   const slots = Math.floor((rowWidth - HUD_CAPS - HUD_OVERLAP + HUD_CAP_COVER) / (HUD_SLOT - HUD_OVERLAP));
   return slots >= minSlots ? { slot: HUD_SLOT, slots } : { slot: 0, slots: minSlots };
