@@ -60,7 +60,9 @@ export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' |
 export const HUD_SLOT = 92;
 export const HUD_ICON = 48;
 export const HUD_EDGE = 6;
+/** The two Retro Diffusion end caps of the stone bar, 12 px each at 2× (styles.css `.hotbar::before / ::after`). */
+export const HUD_CAPS = 2 * 24;
 export function hudLayout(rowWidth: number, minSlots = 10): { slot: number; slots: number } {
-  const slots = Math.floor(rowWidth / HUD_SLOT);
+  const slots = Math.floor((rowWidth - HUD_CAPS) / HUD_SLOT);
   return slots >= minSlots ? { slot: HUD_SLOT, slots } : { slot: 0, slots: minSlots };
 }

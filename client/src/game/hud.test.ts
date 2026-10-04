@@ -34,9 +34,9 @@ describe('tap on the own room (hud-02)', () => {
 });
 
 describe('HUD row layout (hud-05)', () => {
-  it('keeps 92-px slots and shows as many as fit the row', () => {
-    expect(hudLayout(1229)).toEqual({ slot: 92, slots: 13 }); // 1280-px window
-    expect(hudLayout(1846)).toEqual({ slot: 92, slots: 20 }); // 1920-px window
+  it('keeps 92-px slots and shows as many as fit the row beside the end caps', () => {
+    expect(hudLayout(1229)).toEqual({ slot: 92, slots: 12 }); // 1280-px window (the bar's two 24-px end caps take their room)
+    expect(hudLayout(1846)).toEqual({ slot: 92, slots: 19 }); // 1920-px window
   });
   it('falls back to the stylesheet default and ten slots when ten 92-px slots do not fit', () => {
     expect(hudLayout(900)).toEqual({ slot: 0, slots: 10 });
