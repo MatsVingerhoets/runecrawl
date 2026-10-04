@@ -68,7 +68,13 @@ export const HUD_CAPS = 2 * 24;
  * pillar covers it and one wall remains. Layout only, the art stays untouched. Step per slot: 92 − 18 = 74 px.
  */
 export const HUD_OVERLAP = 18;
+/**
+ * owner 2026-10-04 ("the edges feel put on — remove the edge walls of the first and last square"): the end caps cover
+ * the first section's left pillar (8 art px = 16 px) and the last section's right pillar (18 px), so the cap is the only
+ * wall at each end. Bar width = caps + 92 + (n − 1) × 74 − 16 − 18.
+ */
+export const HUD_CAP_COVER = 16 + 18;
 export function hudLayout(rowWidth: number, minSlots = 10): { slot: number; slots: number } {
-  const slots = Math.floor((rowWidth - HUD_CAPS - HUD_OVERLAP) / (HUD_SLOT - HUD_OVERLAP));
+  const slots = Math.floor((rowWidth - HUD_CAPS - HUD_OVERLAP + HUD_CAP_COVER) / (HUD_SLOT - HUD_OVERLAP));
   return slots >= minSlots ? { slot: HUD_SLOT, slots } : { slot: 0, slots: minSlots };
 }

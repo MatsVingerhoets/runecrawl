@@ -35,7 +35,7 @@ describe('tap on the own room (hud-02)', () => {
 
 describe('HUD row layout (hud-05)', () => {
   it('keeps 92-px slots and shows as many as fit the row beside the end caps', () => {
-    expect(hudLayout(1229)).toEqual({ slot: 92, slots: 15 }); // 1280-px window: end caps 2 × 24, sections overlap by one pillar (74-px step)
+    expect(hudLayout(1229)).toEqual({ slot: 92, slots: 16 }); // 1280-px window: end caps 2 × 24 over the outer pillars, sections overlap by one pillar (74-px step)
     expect(hudLayout(1846)).toEqual({ slot: 92, slots: 24 }); // 1920-px window
   });
   it('falls back to the stylesheet default and ten slots when ten sections do not fit', () => {

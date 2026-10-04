@@ -292,6 +292,9 @@ button.secondary:hover { background: #4a3826; }
   /* the bar's Retro Diffusion end caps (12 × 46 at 2×, untouched; their background made transparent) */
   .hud-row[style] .hotbar::before, .hud-row[style] .hotbar::after { content: ''; flex: none; width: 24px; height: var(--hud-slot); background: url('/art/ui/ui_bar_capL_01.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
   .hud-row[style] .hotbar::after { background-image: url('/art/ui/ui_bar_capR_01.png'); }
+  /* the caps are the only wall at each end: they cover the first section's left pillar and the last one's right pillar (HUD_CAP_COVER) */
+  .hud-row[style] .hotbar::before, .hud-row[style] .hotbar::after { position: relative; z-index: 1; }
+  .hud-row[style] .hotbar::before { margin-right: -16px; } .hud-row[style] .hotbar::after { margin-left: -18px; }
 }
 button.hotbar-slot { cursor: pointer; }
 button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: transparent; outline: 2px solid #e8d9b0; outline-offset: -2px; }
