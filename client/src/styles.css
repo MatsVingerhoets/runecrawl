@@ -284,9 +284,10 @@ button.secondary:hover { background: #4a3826; }
     box-sizing: border-box; background: none;
     border: var(--hud-edge, 4px) solid transparent; border-image: url('/art/ui/ui_slot_01.png') 2 fill / var(--hud-edge, 4px);
   }
-  /* owner 2026-10-04 (direction A): the Retro Diffusion stone slot, 46 px at exactly 2× = the 92-px HUD slot, untouched */
-  .hud-row[style] .hotbar-slot, .hud-row[style] button.hotbar-slot { border: 0; border-image: none; background: url('/art/ui/ui_slot_02.png') 0 0 / 100% 100% no-repeat; }
-  .hud-row[style] .hotbar-count { right: 18px; bottom: 16px; } .hud-row[style] .hotbar-seal { left: 18px; top: 16px; } /* inside the stone well, not on the frame */
+  /* owner 2026-10-04 ("i like A more"): ONE stone bar — the Retro Diffusion tileable section (46 px at exactly 2× = the 92-px
+     HUD slot, untouched) repeated per slot; its well spans 16–74 px, so the counts sit inside it, never on the stone */
+  .hud-row[style] .hotbar-slot, .hud-row[style] button.hotbar-slot { border: 0; border-image: none; background: url('/art/ui/ui_bar_mid_01.png') 0 0 / 100% 100% no-repeat; }
+  .hud-row[style] .hotbar-count { right: 20px; bottom: 20px; } .hud-row[style] .hotbar-seal { left: 18px; top: 20px; }
 }
 button.hotbar-slot { cursor: pointer; }
 button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: transparent; outline: 2px solid #e8d9b0; outline-offset: -2px; }

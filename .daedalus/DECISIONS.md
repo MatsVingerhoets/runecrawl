@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-04 — **The hotbar is ONE stone bar built from a Retro Diffusion tileable section (owner: "one toolbar with squares in it", picked take A).** RD can't draw a whole bar (256-px max, and the slot count follows the window), so it draws one 46×46 section with `tile_x` (half pillar on each edge, a dark well in the middle) and the hotbar repeats it per slot at exactly 2× = 92 px. Installed byte for byte (`scripts/rd-icons.mjs` AS_IS → `ui_bar_mid_01`). Stack counts sit inside the well (20 px in). End caps planned: two more RD takes with the section as reference image (references copy literally — useful here). Reference images are NOT used for new looks: the modal as reference was copied wholesale (batch 15 take 2).
+
 - 2026-10-04 — **Hotbar squares are 92 px, as many as fit (owner: "make the squares 92px … remove a couple to fit it").** 13 slots at a 1280 window, 20 at 1920 (`hudLayout`, minimum 10). 92 is not a whole multiple of the 28-px slot art, so the HUD slot is a CSS 9-slice (`border-image`): the 2-px frame at ×3 = 6 px stays crisp and only the flat fill stretches. Icons stay 48 px (RD native 1×). Supersedes the ×3/84-px entry below.
 
 - 2026-10-04 — **Hotbar scaled back to ×3 slots (84 px) with more slots to fill the row (owner: "way too big, scale it back and add more slots").** `hudLayout` fixes the slot scale at ×3 and shows as many slots as fit — 14 at a 1280 window, 21 at 1920 (minimum 10, else the ×2 stylesheet default). Icons inside are 48 px (`hudIcon`: the biggest even multiple of 24), so Retro Diffusion icons stay at their native 1× instead of 1.5×. Supersedes the biggest-even-scale rule from earlier today.

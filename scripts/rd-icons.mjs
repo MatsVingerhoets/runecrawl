@@ -34,3 +34,12 @@ for (const [name, take] of Object.entries(PICKED)) {
   for (const f of [`art/gen/${name}.png`, `client/public/art/ui/${name}.png`]) fs.writeFileSync(f, buf);
   console.log('wrote', name, `${W}×${H}`, 'from', take);
 }
+
+/** UI pieces that fill their whole canvas (no background to remove): copied byte for byte (art/PROMPTS.md batch 15). */
+const AS_IS = {
+  ui_bar_mid_01: 'ui_bar_mid_rd-take3.png', // owner 2026-10-04: "i like A more" — the tileable hotbar section, 46 px at 2× = 92
+};
+for (const [name, take] of Object.entries(AS_IS)) {
+  for (const f of [`art/gen/${name}.png`, `client/public/art/ui/${name}.png`]) fs.copyFileSync(`art/gen/candidates/${take}`, f);
+  console.log('copied', name, 'from', take);
+}
