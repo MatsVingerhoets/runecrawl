@@ -400,6 +400,17 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
   outline: 3px solid #ffb000;
   outline-offset: -3px;
 }
+/* owner 2026-10-04 ("now it's a white square popping up"): on the stone bar the hover / focus / aiming marks sit on the
+   well, not the whole tile — a 1-art-px rim just inside the RD section's well (art x 8–36, y 9–36), brass on hover,
+   bright orange while aiming, and the icon lifts one art px. Nothing is drawn over the stone. */
+.hud-row[style] button.hotbar-slot:hover, .hud-row[style] button.hotbar-slot:focus-visible, .hud-row[style] .hotbar-slot.is-targeting { outline: none; }
+.hud-row[style] button.hotbar-slot:hover::after, .hud-row[style] button.hotbar-slot:focus-visible::after, .hud-row[style] .hotbar-slot.is-targeting::after {
+  content: ''; position: absolute; pointer-events: none;
+  left: calc(8px * var(--bar-k)); top: calc(9px * var(--bar-k)); width: calc(29px * var(--bar-k)); height: calc(28px * var(--bar-k));
+  box-shadow: inset 0 0 0 calc(1px * var(--bar-k)) #d0a048;
+}
+.hud-row[style] .hotbar-slot.is-targeting::after { box-shadow: inset 0 0 0 calc(1px * var(--bar-k)) #ffb000; }
+.hud-row[style] button.hotbar-slot:hover img, .hud-row[style] button.hotbar-slot:focus-visible img { transform: translateY(calc(-1px * var(--bar-k))); }
 
 /* design-system page (/design, DesignPage.tsx): every sprite in a grid of dark plates, sections per art spec */
 .design .design-lead { color: #c9b58e; }
