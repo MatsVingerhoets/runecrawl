@@ -62,7 +62,13 @@ export const HUD_ICON = 48;
 export const HUD_EDGE = 6;
 /** The two Retro Diffusion end caps of the stone bar, 12 px each at 2× (styles.css `.hotbar::before / ::after`). */
 export const HUD_CAPS = 2 * 24;
+/**
+ * owner 2026-10-04 ("between each square are 2 walls, this can easily be one"): the RD section has a full pillar on BOTH
+ * sides, so each section overlaps the previous one by its right pillar (9 art px = 18 px) — the next section's own left
+ * pillar covers it and one wall remains. Layout only, the art stays untouched. Step per slot: 92 − 18 = 74 px.
+ */
+export const HUD_OVERLAP = 18;
 export function hudLayout(rowWidth: number, minSlots = 10): { slot: number; slots: number } {
-  const slots = Math.floor((rowWidth - HUD_CAPS) / HUD_SLOT);
+  const slots = Math.floor((rowWidth - HUD_CAPS - HUD_OVERLAP) / (HUD_SLOT - HUD_OVERLAP));
   return slots >= minSlots ? { slot: HUD_SLOT, slots } : { slot: 0, slots: minSlots };
 }
