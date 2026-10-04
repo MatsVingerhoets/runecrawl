@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-04 — **Retro Diffusion sprites are never edited by hand (owner).** No downscaling, redrawing, recolouring, palette snapping or added effects; a wrong take gets a new prompt/take, never a manual fix; only the white background may be made transparent. Why: cloak take 3 squeezed 48 → 24 px and hand-cleaned looked "way worse". The cloak icon was reverted to the previously approved pass 5. Recorded in `.claude/skills/sprite-prompt` §18.
+
 - 2026-10-04 — **Item icons come in one size, 24 px (owner: no phone support).** The `_m` 20 px / `_s` 16 px icons only served windows under 560 px; they and `itemIcon`'s size parameter are gone, the hotbar is a plain `<img>`, the team panel's effect icon uses the 24-px file at 24 px (was 20). Slot frames `ui_slot_01_m/_s/_xs` stay (narrow-window CSS untouched).
 
 - 2026-10-04 — **RD item generation settings fixed by the owner's pick (cloak take 3).** `rd_pro__default` 48 × 48, prompt expansion on, detail cap ("clean readable shapes, 3-4 tones per material, bold dark outline, no fine stripes or dithering"), three-quarter pose, no reference image, no `remove_bg` (white flood-filled locally). Why: bypassed expansion at 64 px came out blocky (take 1), the owner's RD prompt-helper cloak was too noisy, the reference image made the take stiffer. Recorded in `.claude/skills/sprite-prompt` §17.

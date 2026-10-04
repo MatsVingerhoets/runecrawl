@@ -545,4 +545,14 @@ Prompt writing stops at §15. When the owner asks to send a prompt to Retro Diff
 - **Background:** keep "plain white background" in the prompt but do NOT use `remove_bg` (it left a white block); remove the white locally by flood fill from the corners.
 - **After:** download to `art/gen/candidates/<sprite>-take<N>.png`, log the row in `art/PROMPTS.md` (settings, prompt, cost, verdict), show a zoom capture, then stop for the owner.
 
-**Settled 2026-10-04 (owner: "take 3 looks the best"):** the settings above, exactly as used for cloak take 3 (`art/PROMPTS.md` batch 14 row 3, `art/gen/candidates/ui_item_cloak_rd-take3.png`) — 48 × 48, `rd_pro__default`, expansion on, detail cap, three-quarter pose, no reference, white flood-filled locally. Take 3 is the detail benchmark for the next items. Fade / transparency effects (e.g. the cloak's vanishing hem) never render at 48 px — add them in cleanup, not in the prompt.
+**Settled 2026-10-04 (owner: "take 3 looks the best"):** the settings above, exactly as used for cloak take 3 (`art/PROMPTS.md` batch 14 row 3, `art/gen/candidates/ui_item_cloak_rd-take3.png`) — 48 × 48, `rd_pro__default`, expansion on, detail cap, three-quarter pose, no reference, white flood-filled locally. Take 3 is the detail benchmark for the next items. Fade / transparency effects (e.g. the cloak's vanishing hem) never rendered at 48 px.
+
+## 18. Never edit a Retro Diffusion sprite (owner, 2026-10-04)
+
+The generated image IS the sprite. Do not downscale it, redraw it, recolour or palette-snap it, add effects to it, or
+"clean it up" by hand — that is why RuneCrawl uses Retro Diffusion in the first place. (2026-10-04: cloak take 3 was
+squeezed 48 → 24 px, recoloured and given a hand-drawn hem; the owner: "the icon looks way worse now".)
+
+- If a take is wrong, change the prompt or settings and generate a new take (cost first) — never fix it by hand.
+- The only allowed step is making the white background transparent, untouched otherwise.
+- If the game needs a different size or look, ask the owner how; do not resample.

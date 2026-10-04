@@ -634,36 +634,36 @@ const curseOfBurden = () => {
   return rows(g);
 };
 
-// Cloak (pass 6, owner 2026-10-04: Retro Diffusion take 3 picked — art/PROMPTS.md batch 14, skill sprite-prompt §17):
-// art/gen/candidates/ui_item_cloak_rd-take3.png derived to the 24-px grid (outline kept where the take's dark edge falls,
-// colours mapped to the ITEM purples) and cleaned by hand. A tall hood leaning a little left with a black hollow and a
-// lavender rim, a silver clasp under it, sloping shoulders, a lining opening right of centre between two lavender trims;
-// the lower hem VANISHES — the last rows break up into lavender flecks, gaps and a faint pale glow (the invisibility cue
-// RD never drew; added here, not prompted). Bell-drape class; cloth lane. 8 colours.
+// Cloak (pass 5, owner's reference image 2026-10-03 — "exactly like in the image, lower fidelity to fit the design"): the
+// reference downscaled to the 24-px grid and cleaned by hand. A hood with a rounded peak, its dark hollow a little LEFT of
+// centre so the right side of the hood shows as purple cloth with one darker fold; a gold rim along the hollow's edge
+// that runs on into a V of gold trim at the chest; two wings of royal PURPLE cloth opening over an ink interior that
+// widens to the hem; gold trim along both hems with a notch in each; lit left wing (Z), shadowed right wing (M).
+// Bell-drape class; cloth lane (soft value steps, no hard specular). 7 colours.
 const cloak = () => [
   '........................',
-  '.........oooo...........',
-  '........oZZZZOoo........',
-  '.......oOZZZOzzzo.......',
-  '......oOOOZzzzzzMo......',
-  '......oOOZzzzzzzzo......',
-  '......oMOZzzzzzzZo......',
-  '.......oOZzzzzzMMo......',
-  '.......oOOZzzzzMo.......',
-  '......oOOOOZNNZOo.......',
-  '......oOOOOONnNOOo......',
-  '.....oOOOOOZMZOOOo......',
-  '.....oOOOOOZMZOOMo......',
-  '.....oOOOOZMMMZOMMo.....',
-  '....oOOOOOZMMMZOOMo.....',
-  '....oOOOOOZMMMMZOMMo....',
-  '....oOOOOZMMMMMZOOMo....',
-  '...oOOOOOZMMMMMZOOMMo...',
-  '...oOZOZOZMMMMMZOZOZo...',
-  '...ZOgZOgZ.M.M.ZgOZgZ...',
-  '....Zg.ZgZ.....gZ.gZ....',
-  '...g..Z..g.......Z..g...',
-  '......g...........g.....',
+  '..........oooo..........',
+  '........ooZZZOoo........',
+  '.......oZZZOOOOMo.......',
+  '......oZGGGGOOOMOo......',
+  '.....oZGzzzzGOOMOOo.....',
+  '.....oGzzzzzzGOMOOo.....',
+  '....oGzzzzzzzGOOMOOo....',
+  '....oGzzzzzzzGOMOOOo....',
+  '....oGzzzzzzzGOMOOOo....',
+  '....oGGzzzzzGdOMOOOo....',
+  '....oZOGGGGGGdOOMOOMo...',
+  '...oZZOOOOGdGOOMMMMMMo..',
+  '...oZZOOOOGzdOOMMMMMMo..',
+  '...oZZOOOOGzzdOOMMMMMo..',
+  '..oZZZOOOOGzzdOOMMMMMMo.',
+  '..oZZZOOOGzzzzdOOMMMMMo.',
+  '..oZZOOOOGzzzzdOOMMMMMo.',
+  '..oZZOOOOGzzzzzdOMMMMMo.',
+  '.oZZZOOOGzzzzzzdOMMMMMMo',
+  '.oZZOOOOGzzzzzzdOOMMMMMo',
+  '.oGGGGoGGzzzzzzoddoddddo',
+  '..oooo.oooooooooo.ooooo.',
   '........................',
 ];
 
