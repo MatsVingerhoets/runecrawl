@@ -225,6 +225,9 @@ export function App() {
   // dev: `?effects=N` shows N preview effects in the play screen's effects card (display only, the team's state is untouched)
   const effectsParam = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('effects') : null;
   const devEffects = effectsParam !== null && window.location.pathname !== '/preview' ? SAMPLE_EFFECTS.slice(0, Number(effectsParam) || SAMPLE_EFFECTS.length) : null;
+  // dev: `?items=a,b` shows those items (one each) in the play screen's hotbar instead of the team's (display only)
+  const itemsShown = import.meta.env.DEV && window.location.pathname !== '/preview' ? new URLSearchParams(window.location.search).get('items') : null;
+  const devInventory = itemsShown ? Object.fromEntries(itemsShown.split(',').filter(Boolean).map((id) => [id, 1])) : null;
   if (window.location.pathname === '/not-invited') return <NotInvited />;
   if (import.meta.env.DEV && window.location.pathname === '/preview') {
     const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
@@ -351,7 +354,7 @@ export function App() {
           {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
           {game.event && view && (
             <div className="hud-row" ref={hudRef} style={hudVars}> {/* owner 2026-10-04: the hotbar alone, full width: ×4 slots, more of them on wider windows */}
-              <Hotbar view={view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} slots={hudSlots} />
+              <Hotbar view={devInventory ? { ...view, state: { ...view.state, inventory: devInventory } } : view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} slots={hudSlots} />
             </div>
           )}
           {game.event && view && (

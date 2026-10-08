@@ -348,6 +348,7 @@ button.hotbar-slot { cursor: pointer; }
 button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: transparent; outline: 2px solid #e8d9b0; outline-offset: -2px; }
 .hotbar-slot picture { display: contents; }
 .hotbar-slot img { width: var(--icon); height: var(--icon); image-rendering: pixelated; pointer-events: none; }
+.hud-row[style] .hotbar-slot img.is-big { width: var(--hud-icon-big); height: var(--hud-icon-big); } /* owner trial 2026-10-08: bigger icons in the 3× wells (BIG_ICONS) */
 .hotbar-count, .hotbar-seal {
   font-family: 'Tiny5', monospace;
   font-size: clamp(16px, calc(var(--slot, 56px) / 4.5), 36px); /* 16 px at the 56-px slot, 20 at the 92-px HUD slot */
