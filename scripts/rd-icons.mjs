@@ -20,6 +20,10 @@ const PICKED = {
   ui_item_shield_01: 'ui_item_shield_rd-take1.png',
   ui_item_mirror_charm_01: 'ui_item_mirror_charm_rd-take1.png',
   ui_item_portal_anchor_01: 'ui_item_portal_anchor_rd-take1.png',
+  // batch 3 (owner 2026-10-09: swap stone "ooh i like the new one")
+  ui_item_recall_stone_01: 'ui_item_recall_stone_rd-take1.png',
+  ui_item_random_teleport_01: 'ui_item_random_teleport_rd-take1.png',
+  ui_item_swap_stone_01: 'ui_item_swap_stone_rd-take3.png',
   ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };

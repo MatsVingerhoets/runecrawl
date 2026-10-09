@@ -43,3 +43,4 @@ Batch 1 BUILT 2026-10-03: key:bronze (+ iron / steel; the key moved from `hotbar
 
 2026-10-09 batch 2: shield, mirror charm, portal anchor (medieval tether stake) takes 1 INSTALLED. The shield's "missing pixels" and the mirror's dark streaks were background-removal bugs (enclosed white highlights cleared as holes), not RD: hole clearing is opt-in now (`HOLES`, keys only), and the fill seeds from every edge pixel (the anchor's base). Waiting for the owner's look at the shield + mirror. RD balance $0.85.
 2026-10-09: owner: "oh man they look good!" → **batch 2 DONE**. Batch 3 prompts written (art/PROMPTS.md).
+2026-10-09 batch 3: recall stone t1, random teleport t1, swap stone t3 (owner's split-stone brief, ruby + emerald) INSTALLED; owner liked the swap stone — waiting for the look at the set. A parallel session also generated batch 3 takes 1 (commit 2d2dfb0).
