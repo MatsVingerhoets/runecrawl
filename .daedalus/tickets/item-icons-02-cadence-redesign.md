@@ -48,3 +48,4 @@ Batch 1 BUILT 2026-10-03: key:bronze (+ iron / steel; the key moved from `hotbar
 2026-10-09: owner: "yes they all look great!" → **batch 4 DONE** (dungeon compass t1, boss locator t2, ancient compass t1 installed).
 2026-10-09: **batch 5 DONE** — clairvoyance t1, oracle eye t1, footprints t3 (owner: Marauder's-Map style, "good enough") installed. Batch 6 prompts written.
 2026-10-09: **batch 6 DONE** — cartographer's ink t2 (t1 had a baked-in white card), treasure map t1 installed. Batch 7 prompts written.
+2026-10-09: **batch 7 DONE** — thief's hand t1, curse of burden t2, blood contract t1 installed. Batch 8 prompts written.
