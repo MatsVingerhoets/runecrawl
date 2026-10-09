@@ -7,8 +7,8 @@ updated: 2026-10-09
 
 Owner brief, 2026-10-03 (installed verbatim as sprites skill §4T): redesign the full item set so every icon follows the approved Cloak of Invisibility — compact pixel-art OBJECTS that read at once at small size yet feel like miniature illustrated objects, not flat UI symbols. Silhouette → large forms → depth → material → focal feature → colour identity → contrast → detail → pixel quality → consistency. Keys, coins, bombs, maps and tools too: "do not simplify basic items into generic glyphs because their concept is simple." Benchmark = the cloak's cadence and finish, not its palette or subject.
 
-Plan (2026-10-09, owner: "change all other items beside the cloak"): every icon except the cloak becomes a Retro Diffusion take with the cloak's settings (sprite-prompt skill §17, `rd_pro__default`, 48×48), prompts written with the sprite-prompt skill first, installed untouched (background → transparent only, `scripts/rd-icons.mjs`, skill §18), shown at 72 px in the hotbar. The object should fill its canvas like the cloak does. ~$0.18 per take (~$5.60 for 31 icons): cost stated and approved before each batch. Batches, the owner approves each before the next:
-- batch 1: key:bronze, key:iron, key:steel, lockpick-set, skeleton-key, smoke-bomb, sealed-pouch, tracking-rune
+Plan (2026-10-09, owner: "change all other items beside the cloak"): every icon except the cloak becomes a Retro Diffusion take with the cloak's settings (sprite-prompt skill §17, `rd_pro__default`, 48×48), prompts written with the sprite-prompt skill first, installed untouched (background → transparent only, `scripts/rd-icons.mjs`, skill §18), shown at 72 px in the hotbar. The object should fill its canvas like the cloak does. ~$0.18 per take (~$5.40 for 30 icons): cost stated and approved before each batch. Batches, the owner approves each before the next:
+- batch 1: key:bronze, key:iron, key:steel, lockpick-set, smoke-bomb, sealed-pouch, tracking-rune
 - batch 2: shield, mirror-charm, portal-anchor, recall-stone, random-teleport, swap-stone, oracle-eye, lucky-coin
 - batch 3: boss-locator, dungeon-compass, ancient-compass, clairvoyance, cartographers-ink, treasure-map, footprints
 - batch 4: thiefs-hand, curse-of-burden, greedy-hands, scavenger-bag, blood-contract, mimic-detector, mimic-lure, bait-chest
@@ -17,7 +17,7 @@ Acceptance criteria:
 - [ ] prompts per batch in `art/PROMPTS.md`, cost estimated and approved before generating
 - [ ] each picked take installed untouched via `scripts/rd-icons.mjs`
 - [ ] per batch: capture of the real 72-px hotbar (`?items=` on the play screen) + the item modal
-- [ ] the owner approves every batch; all 31 icons replaced
+- [ ] the owner approves every batch; all 30 icons replaced
 - [ ] `npm run art:build`, lint and tests pass; design page rebuilt
 
 History (the earlier hand-drawn plan: 24-row grids in `scripts/icon-kit.mjs`):
@@ -29,3 +29,5 @@ Batch 1 BUILT 2026-10-03: key:bronze (+ iron / steel; the key moved from `hotbar
 2026-10-04: paused, back to todo — item icons now start as Retro Diffusion prompts (skill `.claude/skills/sprite-prompt`; the cloak is an RD take); the hand-drawn batches 1–2 stay installed. Resume as RD prompts per item, one batch at a time.
 
 2026-10-09: replanned as RD takes (above); a duplicate ticket `item-icons-03-rd-redo` was created by mistake and merged back here.
+
+2026-10-09: Skeleton Key dropped from batch 1 (owner: leaves the game, `item-14-remove-skeleton-key`); the new bone key gets its icon under `item-13-bone-key`. Owner said hold before generating batch 1.
