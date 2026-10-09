@@ -2,7 +2,7 @@
 title: Item icons redesign: every item to the Cloak of Invisibility's cadence
 status: todo
 created: 2026-10-03
-updated: 2026-10-04
+updated: 2026-10-09
 ---
 
 Owner brief, 2026-10-03 (installed verbatim as sprites skill §4T): redesign the full item set so every icon follows the approved Cloak of Invisibility — compact pixel-art OBJECTS that read at once at small size yet feel like miniature illustrated objects, not flat UI symbols. Silhouette → large forms → depth → material → focal feature → colour identity → contrast → detail → pixel quality → consistency. Keys, coins, bombs, maps and tools too: "do not simplify basic items into generic glyphs because their concept is simple." Benchmark = the cloak's cadence and finish, not its palette or subject.
@@ -24,3 +24,5 @@ Batch 1 BUILT 2026-10-03: key:bronze (+ iron / steel; the key moved from `hotbar
 2026-10-03 owner: "continue" → batch 1 taken as approved. Batch 2 BUILT: shield, mirror-charm, portal-anchor (two takes — limbs drawn 1 px wider than they read because the outline takes the edge), recall-stone, random-teleport (now a scroll), swap-stone (gem in a setting), oracle-eye (stone amulet) — all 21 files pass; PROMPTS batch 13 rows 9–15; captures `/art/icons-b2-*.png`. Awaiting the owner; batch 3 next (boss-locator, dungeon-compass, ancient-compass, clairvoyance, cartographers-ink, footprints).
 
 2026-10-04: paused, back to todo — item icons now start as Retro Diffusion prompts (skill `.claude/skills/sprite-prompt`; the cloak is an RD take); the hand-drawn batches 1–2 stay installed. Resume as RD prompts per item, one batch at a time.
+
+2026-10-09: superseded by `item-icons-03-rd-redo` (owner: redo every icon except the cloak as an RD take). Deleting this one is the owner's call.
