@@ -382,7 +382,10 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* sprite stage: 160 × 140 (the STAGE art ×2), the 24-px icon ×5 = 120 px in the middle */
 .modal-sprite { width: 176px; margin: 12px auto 4px; }
 .modal-sprite > .pixel-box > .pixel-box-content { height: 164px; display: flex; align-items: center; justify-content: center; }
-.modal-sprite img { width: 144px; height: 144px; image-rendering: pixelated; } /* 24-px icons ×6, 48-px Retro Diffusion icons ×3 (owner 2026-10-04: a bit bigger) */
+.modal-sprite img { position: absolute; width: 144px; height: 144px; image-rendering: pixelated; }
+/* Item Showcase (item-anim-01): glow canvas under the still sprite, sparkle canvas over it, both on the sprite's 3-px grid */
+.item-showcase { position: relative; display: block; flex: none; }
+.item-showcase canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; } /* 24-px icons ×6, 48-px Retro Diffusion icons ×3 (owner 2026-10-04: a bit bigger) */
 /* description panel: Jersey 10 at 2× its 10-px grid */
 .modal-panel { margin: 6px 0 0; }
 .modal-panel > .pixel-box > .pixel-box-content { padding: 9px 14px 11px; font-size: 20px; line-height: 20px; overflow-wrap: anywhere; }
