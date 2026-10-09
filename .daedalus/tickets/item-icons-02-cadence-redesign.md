@@ -7,11 +7,16 @@ updated: 2026-10-09
 
 Owner brief, 2026-10-03 (installed verbatim as sprites skill §4T): redesign the full item set so every icon follows the approved Cloak of Invisibility — compact pixel-art OBJECTS that read at once at small size yet feel like miniature illustrated objects, not flat UI symbols. Silhouette → large forms → depth → material → focal feature → colour identity → contrast → detail → pixel quality → consistency. Keys, coins, bombs, maps and tools too: "do not simplify basic items into generic glyphs because their concept is simple." Benchmark = the cloak's cadence and finish, not its palette or subject.
 
-Plan (2026-10-09, owner: "change all other items beside the cloak"): every icon except the cloak becomes a Retro Diffusion take with the cloak's settings (sprite-prompt skill §17, `rd_pro__default`, 48×48), prompts written with the sprite-prompt skill first, installed untouched (background → transparent only, `scripts/rd-icons.mjs`, skill §18), shown at 72 px in the hotbar. The object should fill its canvas like the cloak does. ~$0.18 per take (~$5.40 for 30 icons): cost stated and approved before each batch. Batches, the owner approves each before the next:
-- batch 1: key:bronze, key:iron, key:steel, lockpick-set, smoke-bomb, sealed-pouch, tracking-rune
-- batch 2: shield, mirror-charm, portal-anchor, recall-stone, random-teleport, swap-stone, oracle-eye, lucky-coin
-- batch 3: boss-locator, dungeon-compass, ancient-compass, clairvoyance, cartographers-ink, treasure-map, footprints
-- batch 4: thiefs-hand, curse-of-burden, greedy-hands, scavenger-bag, blood-contract, mimic-detector, mimic-lure, bait-chest
+Plan (2026-10-09, owner: "change all other items beside the cloak"): every icon except the cloak becomes a Retro Diffusion take with the cloak's settings (sprite-prompt skill §17, `rd_pro__default`, 48×48), prompts written with the sprite-prompt skill first, installed untouched (background → transparent only, `scripts/rd-icons.mjs`, skill §18), shown at 72 px in the hotbar. The object should fill its canvas like the cloak does. ~$0.18 per take (~$5.40 for 30 icons): cost stated and approved before each batch. Batches, the owner approves each before the next (owner 2026-10-09: fewer items per batch, 2–3 each):
+- batch 1 (DONE): key:bronze, key:iron, key:steel, lockpick-set, smoke-bomb, sealed-pouch, tracking-rune
+- batch 2 protections: shield, mirror-charm, portal-anchor
+- batch 3 movement: recall-stone, random-teleport, swap-stone
+- batch 4 locators: boss-locator, dungeon-compass, ancient-compass
+- batch 5 scouting: clairvoyance, oracle-eye, footprints
+- batch 6 maps: cartographers-ink, treasure-map
+- batch 7 sabotage: thiefs-hand, curse-of-burden, blood-contract
+- batch 8 rewards: lucky-coin, greedy-hands, scavenger-bag
+- batch 9 mimics: mimic-detector, mimic-lure, bait-chest
 
 Acceptance criteria:
 - [ ] prompts per batch in `art/PROMPTS.md`, cost estimated and approved before generating
