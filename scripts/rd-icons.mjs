@@ -16,9 +16,16 @@ const PICKED = {
   ui_item_smoke_bomb_01: 'ui_item_smoke_bomb_rd-take5.png', // owner: "yea this works approved"
   ui_item_key_iron_01: 'ui_item_key_iron_rd-take1.png', // bronze take 1 as reference + its seed (one key family)
   ui_item_key_steel_01: 'ui_item_key_steel_rd-take1.png',
+  // item-icons-02 batch 2 (art/PROMPTS.md batch 16, owner 2026-10-09: "i like the portal anchor alot")
+  ui_item_shield_01: 'ui_item_shield_rd-take1.png',
+  ui_item_mirror_charm_01: 'ui_item_mirror_charm_rd-take1.png',
+  ui_item_portal_anchor_01: 'ui_item_portal_anchor_rd-take1.png',
   ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };
+
+/** Icons with a real hole through them (white background showing inside): the enclosed white is cleared too. */
+const HOLES = new Set(['ui_item_key_bronze_01', 'ui_item_key_iron_01', 'ui_item_key_steel_01']);
 
 for (const [name, take] of Object.entries(PICKED)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
@@ -31,6 +38,10 @@ for (const [name, take] of Object.entries(PICKED)) {
   const bg = [out.data[0], out.data[1], out.data[2]];
   const isBg = (i) => Math.abs(out.data[i] - bg[0]) + Math.abs(out.data[i + 1] - bg[1]) + Math.abs(out.data[i + 2] - bg[2]) < 18;
   const seen = new Uint8Array(W * H), stack = [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]];
+  // item icons: start from every edge pixel too — background the object boxes in against the canvas edge (the portal
+  // anchor's base touches the bottom edge) is still background
+  if (name.startsWith('ui_item_')) for (let i = 0; i < W; i++) stack.push([i, 0], [i, H - 1]);
+  if (name.startsWith('ui_item_')) for (let i = 0; i < H; i++) stack.push([0, i], [W - 1, i]);
   while (stack.length) {
     const [x, y] = stack.pop();
     if (x < 0 || y < 0 || x >= W || y >= H || seen[y * W + x]) continue;
@@ -40,8 +51,9 @@ for (const [name, take] of Object.entries(PICKED)) {
     out.data[i + 3] = 0;
     stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
   }
-  // item icons only (white background): background enclosed by the object (a key's ring hole), every other white region of ≥ 16 px (smaller white patches are highlights, e.g. the steel key)
-  for (let s0 = 0; name.startsWith('ui_item_') && s0 < W * H; s0++) {
+  // HOLES only: background enclosed by the object (a key's ring hole), every other white region of ≥ 16 px. Opt-in, because a
+  // pure-white highlight enclosed by the object looks the same (the shield's top rim was cut out, owner 2026-10-09)
+  for (let s0 = 0; HOLES.has(name) && s0 < W * H; s0++) {
     if (seen[s0] || !isBg(s0 * 4)) continue;
     const region = [], queue = [s0];
     seen[s0] = 1;
