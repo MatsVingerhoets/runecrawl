@@ -1,5 +1,7 @@
-// Re-encode a PNG as an 8-bit indexed PNG (≤ 256 colours, pixel-identical RGB, alpha dropped) so its base64 is short enough to pass to Retro Diffusion as reference_images; verifies itself. Usage: node scripts/png-indexed.cjs <in.png> <out.png> && base64 -w0 <out.png>
-const {PNG}=require('pngjs');const fs=require('fs');const zlib=require('zlib');
+// Re-encode a PNG as an 8-bit indexed PNG (≤ 256 colours, pixel-identical RGB, alpha dropped) so its base64 is short enough to pass to Retro Diffusion as reference_images; verifies itself. Usage: node scripts/png-indexed.mjs <in.png> <out.png> && base64 -w0 <out.png>
+import { PNG } from 'pngjs';
+import fs from 'node:fs';
+import zlib from 'node:zlib';
 const p=PNG.sync.read(fs.readFileSync(process.argv[2]));const W=p.width,H=p.height;const b=p.data.length/(W*H);
 const pal=[],map=new Map(),idx=Buffer.alloc((W+1)*H);
 for(let y=0;y<H;y++){idx[y*(W+1)]=0;for(let x=0;x<W;x++){const i=(y*W+x)*b;const k=(p.data[i]<<16)|(p.data[i+1]<<8)|p.data[i+2];if(!map.has(k)){map.set(k,pal.length);pal.push(k);}idx[y*(W+1)+1+x]=map.get(k);}}

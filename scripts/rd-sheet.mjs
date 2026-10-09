@@ -1,5 +1,6 @@
-// Candidate sheet for RD item takes (art/PROMPTS.md batch 16+): each file's white background flood-filled (preview only), 4× on the hotbar well colour. Usage: node scripts/rd-sheet.cjs <out.png> <take.png>…
-const {PNG}=require('pngjs');const fs=require('fs');
+// Candidate sheet for RD item takes (art/PROMPTS.md batch 16+): each file's white background flood-filled (preview only), 4× on the hotbar well colour. Usage: node scripts/rd-sheet.mjs <out.png> <take.png>…
+import { PNG } from 'pngjs';
+import fs from 'node:fs';
 function fill(file){const p=PNG.sync.read(fs.readFileSync(file));const W=p.width,H=p.height,bpp=p.data.length/(W*H);const d=Buffer.alloc(W*H*4);
 for(let i=0;i<W*H;i++){for(let c=0;c<3;c++)d[i*4+c]=p.data[i*bpp+c];d[i*4+3]=bpp===4?p.data[i*4+3]:255;}
 if(bpp===4&&d[3]===0)return{W,H,d};

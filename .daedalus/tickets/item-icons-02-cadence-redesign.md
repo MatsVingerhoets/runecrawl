@@ -1,6 +1,6 @@
 ---
 title: Item icons redesign: every item to the Cloak of Invisibility's cadence
-status: doing
+status: done
 created: 2026-10-03
 updated: 2026-10-09
 ---
@@ -19,11 +19,11 @@ Plan (2026-10-09, owner: "change all other items beside the cloak"): every icon 
 - batch 9 mimics: mimic-detector, mimic-lure, bait-chest
 
 Acceptance criteria:
-- [ ] prompts per batch in `art/PROMPTS.md`, cost estimated and approved before generating
-- [ ] each picked take installed untouched via `scripts/rd-icons.mjs`
-- [ ] per batch: capture of the real 72-px hotbar (`?items=` on the play screen) + the item modal
-- [ ] the owner approves every batch; all 30 icons replaced
-- [ ] `npm run art:build`, lint and tests pass; design page rebuilt
+- [x] prompts per batch in `art/PROMPTS.md`, cost estimated and approved before generating
+- [x] each picked take installed untouched via `scripts/rd-icons.mjs`
+- [x] per batch: capture of the real 72-px hotbar (`?items=` on the play screen) + the item modal
+- [x] the owner approves every batch; all 30 icons replaced
+- [x] `npm run art:build`, lint and tests pass; design page rebuilt
 
 History (the earlier hand-drawn plan: 24-row grids in `scripts/icon-kit.mjs`):
 
@@ -50,3 +50,4 @@ Batch 1 BUILT 2026-10-03: key:bronze (+ iron / steel; the key moved from `hotbar
 2026-10-09: **batch 6 DONE** — cartographer's ink t2 (t1 had a baked-in white card), treasure map t1 installed. Batch 7 prompts written.
 2026-10-09: **batch 7 DONE** — thief's hand t1, curse of burden t2, blood contract t1 installed. Batch 8 prompts written.
 2026-10-09: **batch 8 DONE** — lucky coin t1, greedy hands t2 (t1 baked-in card), scavenger bag t1 installed. Batch 9 (last) prompts written.
+2026-10-09: owner: "yes they look good" → **batch 9 DONE** (mimic detector, mimic lure, bait chest, takes 1). **Ticket DONE**: every registry icon except the Skeleton Key (leaving the game, `item-14`) is an owner-approved RD take installed via `scripts/rd-icons.mjs`; overview `/art/icons-rd-all.png`; art:build, lint and 451 tests pass. Bone key take 3 waits for `item-13`. Next: animations (`item-anim-01`) with the cloak.

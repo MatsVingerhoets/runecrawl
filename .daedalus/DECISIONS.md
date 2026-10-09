@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-09 — **Every item icon is a Retro Diffusion take (item-icons-02, 9 owner-approved batches).** Same settings as the cloak (48 px `rd_pro__default`, expansion on, detail cap), one prompt per item via the sprite-prompt skill, installed untouched (`scripts/rd-icons.mjs`: background → transparent only; enclosed holes cleared only for the keys). Key family = bronze take as `reference_images` + the same seed. Each item got its own object and colour so the hotbar reads as a set of distinct things; the hand-drawn `icon-kit.mjs` icons are kept as source but skip every RD-owned file.
+
 - 2026-10-09 — **Hotbar icons at 72 px (owner liked the 72-px cloak trial).** Every hotbar icon is drawn at `HOTBAR_ICON` = 72 px (`--hotbar-icon`), 1.5× the 48-px RD canvas. The sprite files are untouched, and 72 px fits the 87×84 well; 2× (96 px) would overflow. The HUD armed markers, effect chips and modal keep their own sizes.
 
 - 2026-10-04 — **Active effects = one row of icon chips (owner picked option 3 of 4: wider card / one-line rows / icons / both).** 60-px dark wells, 48-px icon at 1×, 3-px rim by how it ends (brass = spent on trigger, red = goal to complete, iron = until removed), stack count, pixel progress bar; name, description, progress and condition in a retro tooltip on hover / focus; what doesn't fit becomes "+N" (tooltip lists them). The card never grows (7 chips at 1920, 4 at 1280). Click → read-only item modal is a possible follow-up, not built.
