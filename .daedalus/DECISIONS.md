@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-09 — **Hotbar icons at 72 px (owner liked the 72-px cloak trial).** Every hotbar icon is drawn at `HOTBAR_ICON` = 72 px (`--hotbar-icon`), 1.5× the 48-px RD canvas. The sprite files are untouched, and 72 px fits the 87×84 well; 2× (96 px) would overflow. The HUD armed markers, effect chips and modal keep their own sizes.
+
 - 2026-10-04 — **Active effects = one row of icon chips (owner picked option 3 of 4: wider card / one-line rows / icons / both).** 60-px dark wells, 48-px icon at 1×, 3-px rim by how it ends (brass = spent on trigger, red = goal to complete, iron = until removed), stack count, pixel progress bar; name, description, progress and condition in a retro tooltip on hover / focus; what doesn't fit becomes "+N" (tooltip lists them). The card never grows (7 chips at 1920, 4 at 1280). Click → read-only item modal is a possible follow-up, not built.
 
 - 2026-10-04 — **Hotbar hover / focus / aiming marks sit on the well, not the tile (owner: "now it's a white square popping up").** On the stone bar a 1-art-px rim (3 px) just inside the RD section's well (art x 8–36, y 9–36): brass #d0a048 on hover and keyboard focus, bright orange #ffb000 while the board aims the item (sys-12); the icon lifts one art px on hover. The old full-tile outline stays only for the small fallback slots.
