@@ -6,7 +6,7 @@ if(bpp===4&&d[3]===0)return{W,H,d};
 const bg=[d[0],d[1],d[2]];const isBg=i=>Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])<18;
 const seen=new Uint8Array(W*H),st=[[0,0],[W-1,0],[0,H-1],[W-1,H-1]];while(st.length){const[x,y]=st.pop();if(x<0||y<0||x>=W||y>=H||seen[y*W+x])continue;seen[y*W+x]=1;const i=(y*W+x)*4;if(!isBg(i))continue;d[i+3]=0;st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
 // enclosed background (a key's ring hole): any other region of the background colour of ≥ 4 px
-for(let s0=0;s0<W*H;s0++){if(seen[s0]||!isBg(s0*4))continue;const reg=[],q=[s0];seen[s0]=1;while(q.length){const j=q.pop();reg.push(j);const x=j%W,y=(j/W)|0;for(const[nx,ny]of[[x+1,y],[x-1,y],[x,y+1],[x,y-1]]){if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(seen[n]||!isBg(n*4))continue;seen[n]=1;q.push(n);}}if(reg.length>=4)for(const j of reg)d[j*4+3]=0;}
+for(let s0=0;s0<W*H;s0++){if(seen[s0]||!isBg(s0*4))continue;const reg=[],q=[s0];seen[s0]=1;while(q.length){const j=q.pop();reg.push(j);const x=j%W,y=(j/W)|0;for(const[nx,ny]of[[x+1,y],[x-1,y],[x,y+1],[x,y-1]]){if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(seen[n]||!isBg(n*4))continue;seen[n]=1;q.push(n);}}if(reg.length>=16)for(const j of reg)d[j*4+3]=0;}
 return{W,H,d};}
 const files=process.argv.slice(3);const k=4,cell=48*k+24;const o=new PNG({width:cell*files.length,height:cell});
 for(let i=0;i<o.data.length;i+=4){o.data[i]=0x31;o.data[i+1]=0x27;o.data[i+2]=0x21;o.data[i+3]=255;}

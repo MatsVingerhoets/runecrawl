@@ -14,6 +14,8 @@ const PICKED = {
   ui_item_sealed_pouch_01: 'ui_item_sealed_pouch_rd-take1.png',
   ui_item_tracking_rune_01: 'ui_item_tracking_rune_rd-take1.png',
   ui_item_smoke_bomb_01: 'ui_item_smoke_bomb_rd-take5.png', // owner: "yea this works approved"
+  ui_item_key_iron_01: 'ui_item_key_iron_rd-take1.png', // bronze take 1 as reference + its seed (one key family)
+  ui_item_key_steel_01: 'ui_item_key_steel_rd-take1.png',
   ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };
@@ -38,7 +40,7 @@ for (const [name, take] of Object.entries(PICKED)) {
     out.data[i + 3] = 0;
     stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
   }
-  // item icons only (white background): background enclosed by the object (a key's ring hole), every other white region of ≥ 4 px
+  // item icons only (white background): background enclosed by the object (a key's ring hole), every other white region of ≥ 16 px (smaller white patches are highlights, e.g. the steel key)
   for (let s0 = 0; name.startsWith('ui_item_') && s0 < W * H; s0++) {
     if (seen[s0] || !isBg(s0 * 4)) continue;
     const region = [], queue = [s0];
@@ -55,7 +57,7 @@ for (const [name, take] of Object.entries(PICKED)) {
         queue.push(n);
       }
     }
-    if (region.length >= 4) for (const j of region) out.data[j * 4 + 3] = 0;
+    if (region.length >= 16) for (const j of region) out.data[j * 4 + 3] = 0;
   }
   const buf = PNG.sync.write(out);
   for (const f of [`art/gen/${name}.png`, `client/public/art/ui/${name}.png`]) fs.writeFileSync(f, buf);
