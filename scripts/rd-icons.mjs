@@ -8,6 +8,12 @@ import { PNG } from 'pngjs';
 /** icon file → the picked take in art/gen/candidates (art/PROMPTS.md batch 14+). */
 const PICKED = {
   ui_item_cloak_01: 'ui_item_cloak_rd-take3.png', // owner 2026-10-04: "take 3 looks the best", 48 px over 64
+  // item-icons-02 batch 1 (art/PROMPTS.md batch 16, owner 2026-10-09)
+  ui_item_key_bronze_01: 'ui_item_key_bronze_rd-take1.png',
+  ui_item_lockpick_set_01: 'ui_item_lockpick_set_rd-take1.png',
+  ui_item_sealed_pouch_01: 'ui_item_sealed_pouch_rd-take1.png',
+  ui_item_tracking_rune_01: 'ui_item_tracking_rune_rd-take1.png',
+  ui_item_smoke_bomb_01: 'ui_item_smoke_bomb_rd-take5.png', // owner: "yea this works approved"
   ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };

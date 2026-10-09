@@ -36,7 +36,10 @@ const rows = (g) => g.map((r) => r.join(''));
 /** A literal 24-row grid (the cloak's method, skill §4T): every row must be exactly 24 letters — fail loudly otherwise. */
 const grid = (lines) => { if (lines.length !== 24) throw new Error(`grid: ${lines.length} rows`); lines.forEach((r, y) => { if (r.length !== 24) throw new Error(`grid row ${y} has ${r.length} chars: ${r}`); }); return lines; };
 
+/** Icons that are owner-picked Retro Diffusion takes now (scripts/rd-icons.mjs PICKED): never overwritten from here. */
+const RD_OWNED = new Set(['ui_item_cloak_01', 'ui_item_key_bronze_01', 'ui_item_key_iron_01', 'ui_item_key_steel_01', 'ui_item_lockpick_set_01', 'ui_item_sealed_pouch_01', 'ui_item_tracking_rune_01', 'ui_item_smoke_bomb_01']);
 function write(name, rows) {
+  if (RD_OWNED.has(name)) return console.log('skip', name, '(Retro Diffusion take, scripts/rd-icons.mjs)');
   const W = rows[0].length, H = rows.length;
   const png = new PNG({ width: W, height: H });
   rows.forEach((row, y) => [...row].forEach((ch, x) => {
@@ -848,6 +851,7 @@ const METALS = { // crown Y / specular A / lit G / mid m / shadow d → the meta
   steel: { '#d0a048': '#cfd4d8', '#e3c590': '#cfd4d8', '#b8923c': '#a6adb5', '#8e6e2c': '#7f8791', '#7a5c28': '#5a6069' },
 };
 for (const [metal, map] of Object.entries(METALS)) for (const size of ['']) { // 24 px only (owner 2026-10-04)
+  if (RD_OWNED.has(`ui_item_key_${metal}_01`)) { console.log('skip', `ui_item_key_${metal}_01`, '(Retro Diffusion take)'); continue; }
   const png = PNG.sync.read(fs.readFileSync(`art/gen/ui_item_key_bronze_01${size}.png`));
   for (let i = 0; i < png.data.length; i += 4) {
     if (!png.data[i + 3]) continue;
