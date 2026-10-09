@@ -33,3 +33,5 @@ Batch 1 BUILT 2026-10-03: key:bronze (+ iron / steel; the key moved from `hotbar
 2026-10-09: Skeleton Key dropped from batch 1 (owner: leaves the game, `item-14-remove-skeleton-key`); the new bone key gets its icon under `item-13-bone-key`. Owner said hold before generating batch 1.
 
 2026-10-09 batch 1: owner approved; INSTALLED untouched via `scripts/rd-icons.mjs` — bronze key, lockpick set, sealed pouch, tracking rune (takes 1), smoke bomb (take 5, a vented canister after 4 misses). Bone key take 3 kept as a candidate for `item-13`. `icon-kit.mjs` now skips RD-owned icons. Next: iron + steel keys from the bronze (reference + seed 6306, $0.36); balance $1.75 — top-up needed before batch 2.
+
+2026-10-09: iron + steel keys from the bronze (reference + seed) — owner: "those keys look fabulous". **Batch 1 DONE** (bronze, iron, steel, lockpick set, smoke bomb, sealed pouch, tracking rune; bone key candidate for item-13). Next: batch 2 (shield, mirror-charm, portal-anchor, recall-stone, random-teleport, swap-stone, oracle-eye, lucky-coin) — prompts first; RD balance $1.39, needs a top-up for 8 takes (~$1.44).
