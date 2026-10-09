@@ -33,3 +33,5 @@ Acceptance criteria:
 - [ ] Hotbar slots always show the still icon (owner: the hotbar does not animate)
 
 2026-10-09 owner: stills first (`item-icons-02`, all batches), then the animations in batches together with the cloak. Method changes: loops come from Retro Diffusion (`rd_advanced_animation__subtle_motion` / idle, input = the approved still padded 48 → 64), not hand-authored frames (RD sprites are never edited); cost stated per batch, a cloak test first; still modal-only, `prefers-reduced-motion` shows the still.
+
+2026-10-09 cloak test: take 1 generated ($0.25, balance $20.02), 8 frames, seamless loop; preview https://runecrawl-dev.matsv.me/art/anim-cloak-take1.html. RD redraws the sprite slightly (slimmer cloak than the still). Awaiting the owner's verdict before batching the rest (~29 loops ≈ $7.25).

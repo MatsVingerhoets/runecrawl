@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Cloak idle loop — take 1</title>
+<style>
+  body { background: #1b1512; color: #d8c8b0; font: 14px sans-serif; display: flex; gap: 40px; align-items: end; padding: 40px; }
+  .well { background: #312721; padding: 12px; text-align: center; }
+  .a { image-rendering: pixelated; background: url(anim-cloak-take1-strip.png) 0 0 / 800% 100%; animation: play 1s steps(8) infinite; }
+  @keyframes play { to { background-position: 114.2857% 0; } }
+  .still { image-rendering: pixelated; }
+</style>
+<div class="well"><div class="a" style="width:96px;height:96px"></div>1.5× (modal size-ish)</div>
+<div class="well"><div class="a" style="width:192px;height:192px"></div>3×</div>
+<div class="well"><div class="a" style="width:192px;height:192px;animation-duration:1.6s"></div>3×, slower (1.6 s)</div>
+<div class="well"><img class="still" src="ui/ui_item_cloak_01.png" width="144" height="144"><br>still (48 px, 3×)</div>
