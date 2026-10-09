@@ -32,6 +32,9 @@ const PICKED = {
   ui_item_clairvoyance_01: 'ui_item_clairvoyance_rd-take1.png',
   ui_item_oracle_eye_01: 'ui_item_oracle_eye_rd-take1.png',
   ui_item_footprints_01: 'ui_item_footprints_rd-take3.png',
+  // batch 6 (owner 2026-10-09: "ink take 2 looks good!")
+  ui_item_cartographers_ink_01: 'ui_item_cartographers_ink_rd-take2.png',
+  ui_item_treasure_map_01: 'ui_item_treasure_map_rd-take1.png',
   ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };
