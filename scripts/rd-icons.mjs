@@ -32,6 +32,25 @@ for (const [name, take] of Object.entries(PICKED)) {
     out.data[i + 3] = 0;
     stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
   }
+  // item icons only (white background): background enclosed by the object (a key's ring hole), every other white region of ≥ 4 px
+  for (let s0 = 0; name.startsWith('ui_item_') && s0 < W * H; s0++) {
+    if (seen[s0] || !isBg(s0 * 4)) continue;
+    const region = [], queue = [s0];
+    seen[s0] = 1;
+    while (queue.length) {
+      const j = queue.pop();
+      region.push(j);
+      const x = j % W, y = (j / W) | 0;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const n = ny * W + nx;
+        if (seen[n] || !isBg(n * 4)) continue;
+        seen[n] = 1;
+        queue.push(n);
+      }
+    }
+    if (region.length >= 4) for (const j of region) out.data[j * 4 + 3] = 0;
+  }
   const buf = PNG.sync.write(out);
   for (const f of [`art/gen/${name}.png`, `client/public/art/ui/${name}.png`]) fs.writeFileSync(f, buf);
   console.log('wrote', name, `${W}×${H}`, 'from', take);
