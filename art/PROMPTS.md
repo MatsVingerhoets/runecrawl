@@ -684,7 +684,7 @@ Same settings and shared ending. Three relocation items, each its own object and
 
 Note 2026-10-09: a second session generated batch 3 takes 1 in parallel (commit `2d2dfb0`, same prompts + seeds, same file names); its verdicts are the take-1 rows above.
 
-### Batch 16 — batch 4: locators (generated 2026-10-09, sheet `/art/icons-b4-take1.png`)
+### Batch 16 — batch 4: locators (APPROVED — owner: "yes they all look great!"; INSTALLED compass t1, boss locator t2, ancient compass t1; `/art/icons-b4-hotbar-zoom.png`, `/art/icons-b4-modal-1280.png`)
 
 Same settings and shared ending. Three "where is it" items that must not all become round compasses: a practical pocket compass (uncommon: iron + brass + red needle), a dowsing pendulum (legendary boss finder: black iron + ember crystal + horned skull charm), an astrolabe (legendary special-room finder: pale stone + gold + amber star).
 
