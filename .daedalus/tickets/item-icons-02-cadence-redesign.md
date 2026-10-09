@@ -46,3 +46,4 @@ Batch 1 BUILT 2026-10-03: key:bronze (+ iron / steel; the key moved from `hotbar
 2026-10-09 batch 3: recall stone t1, random teleport t1, swap stone t3 (owner's split-stone brief, ruby + emerald) INSTALLED; owner liked the swap stone — waiting for the look at the set. A parallel session also generated batch 3 takes 1 (commit 2d2dfb0).
 2026-10-09: owner: "man they look so cool" → **batch 3 DONE**. Batch 4 (locators) prompts written.
 2026-10-09: owner: "yes they all look great!" → **batch 4 DONE** (dungeon compass t1, boss locator t2, ancient compass t1 installed).
+2026-10-09: **batch 5 DONE** — clairvoyance t1, oracle eye t1, footprints t3 (owner: Marauder's-Map style, "good enough") installed. Batch 6 prompts written.
