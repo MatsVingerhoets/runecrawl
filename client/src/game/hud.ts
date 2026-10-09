@@ -66,9 +66,8 @@ export const BAR_SCALE = 3;
 /** The tileable section is 46 × 46 art px: one slot. */
 export const HUD_SLOT = 46 * BAR_SCALE;
 export const HUD_ICON = 48;
-/** Owner trial 2026-10-08: bigger hotbar icons in the 3× wells, one item first (the cloak) — 72 px = 1.5× the 48-px sprite. */
-export const HUD_ICON_BIG = 72;
-export const BIG_ICONS: ReadonlySet<string> = new Set(['cloak']);
+/** Hotbar icons in the 3× wells (owner 2026-10-09, after the cloak trial): 72 px = 1.5× the 48-px sprite; fits the 87×84 well. */
+export const HOTBAR_ICON = 72;
 export const HUD_EDGE = 6;
 /** The two Retro Diffusion end caps of the stone bar, 12 art px wide each (styles.css `.hotbar::before / ::after`). */
 export const HUD_CAPS = 2 * 12 * BAR_SCALE;

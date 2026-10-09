@@ -2,7 +2,7 @@ import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
 import { itemIcon, UNKNOWN_ICON } from './itemIcon';
 import { type CSSProperties, useCallback, useRef, useState } from 'react';
 import { HOTBAR_SLOTS } from './Hotbar';
-import { HUD_EDGE, HUD_ICON, HUD_ICON_BIG, hudLayout, plaqueFor } from './hud';
+import { HUD_EDGE, HUD_ICON, HOTBAR_ICON, hudLayout, plaqueFor } from './hud';
 
 /**
  * The HUD (hud-01): a small pixel plaque in the hotbar row with the current room's task and progress — the game's own
@@ -77,6 +77,6 @@ export function useHudScale(): [(el: HTMLDivElement | null) => void, CSSProperti
     observer.current = ro;
   }, []);
   const { slot } = layout;
-  const vars = slot ? ({ '--hud-slot': `${slot}px`, '--hud-icon': `${HUD_ICON}px`, '--hud-icon-big': `${HUD_ICON_BIG}px`, '--hud-edge': `${HUD_EDGE}px` } as CSSProperties) : undefined;
+  const vars = slot ? ({ '--hud-slot': `${slot}px`, '--hud-icon': `${HUD_ICON}px`, '--hotbar-icon': `${HOTBAR_ICON}px`, '--hud-edge': `${HUD_EDGE}px` } as CSSProperties) : undefined;
   return [ref, vars, layout.slots];
 }

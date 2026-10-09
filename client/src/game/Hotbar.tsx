@@ -1,7 +1,6 @@
 import { itemDef, itemName, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { useState } from 'react';
 import { type TargetKind, hotbarItems, pouchedCount } from './hotbarUse';
-import { BIG_ICONS } from './hud';
 import { itemIcon } from './itemIcon';
 import { ItemModal } from './ItemModal';
 
@@ -56,7 +55,7 @@ export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, o
         const sealed = pouchedCount(view, item);
         return (
           <button key={i} type="button" className={`hotbar-slot${targeting === item ? ' is-targeting' : ''}`} title={itemTitle(item, n, sealed)} aria-label={itemName(item)} aria-pressed={targeting === item || undefined} onClick={(e) => (targeting === item ? onCancelTarget?.() : setOpen({ item, slot: e.currentTarget }))}>
-            <img src={itemIcon(item)} alt="" draggable={false} className={BIG_ICONS.has(item) ? 'is-big' : undefined} />
+            <img src={itemIcon(item)} alt="" draggable={false} />
             {n > 1 && <span className="hotbar-count">{n}</span>}
             {sealed > 0 && <span className="hotbar-seal" aria-label={`${sealed} sealed in a pouch`}>{sealed}</span>} {/* item-08: brass = sealed, top-left; the modal explains it */}
           </button>

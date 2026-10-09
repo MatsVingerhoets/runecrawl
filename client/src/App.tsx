@@ -225,9 +225,9 @@ export function App() {
   // dev: `?effects=N` shows N preview effects in the play screen's effects card (display only, the team's state is untouched)
   const effectsParam = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('effects') : null;
   const devEffects = effectsParam !== null && window.location.pathname !== '/preview' ? SAMPLE_EFFECTS.slice(0, Number(effectsParam) || SAMPLE_EFFECTS.length) : null;
-  // dev: `?items=a,b` shows those items (one each) in the play screen's hotbar instead of the team's (display only)
+  // dev: `?items=a,b*3` shows those items (one each, or ×n) in the play screen's hotbar instead of the team's (display only)
   const itemsShown = import.meta.env.DEV && window.location.pathname !== '/preview' ? new URLSearchParams(window.location.search).get('items') : null;
-  const devInventory = itemsShown ? Object.fromEntries(itemsShown.split(',').filter(Boolean).map((id) => [id, 1])) : null;
+  const devInventory = itemsShown ? Object.fromEntries(itemsShown.split(',').filter(Boolean).map((e) => [e.split('*')[0]!, Number(e.split('*')[1] ?? 1) || 1])) : null;
   if (window.location.pathname === '/not-invited') return <NotInvited />;
   if (import.meta.env.DEV && window.location.pathname === '/preview') {
     const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
