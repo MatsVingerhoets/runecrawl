@@ -1,6 +1,6 @@
 ---
 title: Item icons redesign: every item to the Cloak of Invisibility's cadence
-status: todo
+status: doing
 created: 2026-10-03
 updated: 2026-10-09
 ---

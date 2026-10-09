@@ -1,8 +1,8 @@
 ---
 title: Draw icons for the final item list
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-09
 ---
 
 **Goal:** Every item of the final registry has an approved hotbar icon in three sizes, with its rarity readable at a glance.
@@ -37,3 +37,5 @@ Acceptance criteria:
 - Given a registry id without an icon yet, then the hotbar shows the placeholder and the client logs no error (`daedalus-browse console`).
 - Given the owner rejects an icon, then only that icon is redone; approved ones stay.
 - Given a common and a legendary item side by side, then the rarity difference reads in a greyscale screenshot.
+
+2026-10-09: closed by the owner as replaced by `item-icons-02-cadence-redesign` (every icon as a Retro Diffusion take). Not carried over: `_m` / `_s` sizes (icons are one 48-px size now), the rarity cue and names under the icons; raise them as new tickets if wanted.
