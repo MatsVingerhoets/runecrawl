@@ -39,6 +39,10 @@ const PICKED = {
   ui_item_thiefs_hand_01: 'ui_item_thiefs_hand_rd-take1.png',
   ui_item_curse_of_burden_01: 'ui_item_curse_of_burden_rd-take2.png',
   ui_item_blood_contract_01: 'ui_item_blood_contract_rd-take1.png',
+  // batch 8 (owner 2026-10-09: "looks good")
+  ui_item_lucky_coin_01: 'ui_item_lucky_coin_rd-take1.png',
+  ui_item_greedy_hands_01: 'ui_item_greedy_hands_rd-take2.png',
+  ui_item_scavenger_bag_01: 'ui_item_scavenger_bag_rd-take1.png',
   ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };
