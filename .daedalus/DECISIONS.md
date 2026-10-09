@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-09 — **The item modal presents items, it does not animate them (owner, after the RD cloak loop test).** The RD `subtle_motion` loop worked but redraws the sprite and reads as "the item performs an idle animation". Instead the sprite stays static and a generic Item Showcase plays around it (`itemShowcase.ts`): light disc + item-coloured aura hugging the silhouette, sparkles on the rim, glints on bright edge pixels, a sweep over lit pixels only, motes; scaled by rarity; on the sprite's own 3-px grid at 10 fps so it reads as pixel art. Effects are drawn in code (no RD cost) and never alter the RD sprite. On the light parchment stage, light = lighter than the page and sparkles must be deep saturated colours (pale gold vanished).
+
 - 2026-10-09 — **Every item icon is a Retro Diffusion take (item-icons-02, 9 owner-approved batches).** Same settings as the cloak (48 px `rd_pro__default`, expansion on, detail cap), one prompt per item via the sprite-prompt skill, installed untouched (`scripts/rd-icons.mjs`: background → transparent only; enclosed holes cleared only for the keys). Key family = bronze take as `reference_images` + the same seed. Each item got its own object and colour so the hotbar reads as a set of distinct things; the hand-drawn `icon-kit.mjs` icons are kept as source but skip every RD-owned file.
 
 - 2026-10-09 — **Hotbar icons at 72 px (owner liked the 72-px cloak trial).** Every hotbar icon is drawn at `HOTBAR_ICON` = 72 px (`--hotbar-icon`), 1.5× the 48-px RD canvas. The sprite files are untouched, and 72 px fits the 87×84 well; 2× (96 px) would overflow. The HUD armed markers, effect chips and modal keep their own sizes.

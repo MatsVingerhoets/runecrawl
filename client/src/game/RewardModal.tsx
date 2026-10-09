@@ -72,7 +72,7 @@ export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll, 
           ) : (
             <>
               <ModalPlaque><span id={titleId}>{offerTitle(pending)}</span></ModalPlaque>
-              {single && <ModalSprite src={itemIcon(single.item)} />}
+              {single && <ModalSprite src={itemIcon(single.item)} item={single.item} rarity={single.rarity} />}
               {single && <p className="modal-rarity">{rarityLabel(single.rarity)}</p>}
               {single ? (
                 <ModalPanel>{def?.description ?? 'An item nobody has written up yet.'}</ModalPanel>

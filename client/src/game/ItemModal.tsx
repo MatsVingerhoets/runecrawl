@@ -109,7 +109,7 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-dialog" onKeyDown={onKeyDown}>
         <ModalFrame>
           <ModalPlaque><span id={titleId}>{itemName(item)}</span></ModalPlaque>
-          <ModalSprite src={itemIcon(item)} />
+          <ModalSprite src={itemIcon(item)} item={item} rarity={def?.rarity} />
           {def && <p className="modal-rarity">{rarityLabel(def.rarity)}</p>}
           <ModalPanel>{def?.description ?? 'An item nobody has written up yet.'}</ModalPanel>
           {def?.warning && <p className="modal-warning">{def.warning}</p>}

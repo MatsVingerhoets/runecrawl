@@ -757,4 +757,4 @@ Settings: `rd_advanced_animation__subtle_motion` via `start_inference_job`, `inp
 
 | # | Item | Prompt | Cost | Result |
 |---|---|---|---|---|
-| 1 | Cloak of Invisibility (test) | "the hooded cloak hangs in place and gently sways, its hem rippling softly as if in a light draft" | $0.25, balance $20.02 | take 1: 8 even frames, seamless loop (≈ 150–250 px change per frame, wrap included), gentle hem sway; RD redrew the cloak slightly (slimmer, more pointed hem than the still) — awaiting owner |
+| 1 | Cloak of Invisibility (test) | "the hooded cloak hangs in place and gently sways, its hem rippling softly as if in a light draft" | $0.25, balance $20.02 | take 1: 8 even frames, seamless loop (≈ 150–250 px change per frame, wrap included), gentle hem sway; RD redrew the cloak slightly (slimmer, more pointed hem than the still). Owner: "animated well but not really what I was going for" → no RD item loops; the modal uses the code-drawn Item Showcase instead (`item-anim-01`) |
