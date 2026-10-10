@@ -236,10 +236,13 @@ export function App() {
     if (scene === 'fog-b') return <FogWalk />;
     if (scene === 'boss-door') return <DoorScene />;
     // dev: team-panel-03 — the bottom row with `effects=N` sample effects (icon chips, tooltips, "+N"); `tip=<i>` opens chip i's tooltip
-    // dev: item-anim-01 — the Item Showcase loops live, every item on its modal stage grouped by rarity; `items=a,b` picks some
+    // dev: item-anim-01 — the Item Showcase loops live, every item on its modal stage grouped by rarity; `items=a,b` picks some,
+    // `tiers=1` shows each picked item at every rarity (to judge the rarity steps on one item)
     if (scene === 'showcase') {
-      const pick = new URLSearchParams(window.location.search).get('items')?.split(',').filter(Boolean);
-      const defs = ITEM_DEFS.filter((d) => (pick ? pick.includes(d.id) : d.id !== 'skeleton-key'));
+      const params = new URLSearchParams(window.location.search);
+      const pick = params.get('items')?.split(',').filter(Boolean);
+      const picked = ITEM_DEFS.filter((d) => (pick ? pick.includes(d.id) : d.id !== 'skeleton-key'));
+      const defs = params.get('tiers') ? picked.flatMap((d) => (['legendary', 'rare', 'uncommon', 'common'] as const).map((rarity) => ({ ...d, rarity }))) : picked;
       return (
         <main className="showcase-scene">
           {(['legendary', 'rare', 'uncommon', 'common'] as const).map((r) => defs.some((d) => d.rarity === r) && (
@@ -247,7 +250,7 @@ export function App() {
               <h2>{r[0]!.toUpperCase() + r.slice(1)}</h2>
               <div className="showcase-row">
                 {defs.filter((d) => d.rarity === r).map((d) => (
-                  <figure key={d.id}><ModalSprite src={itemIcon(d.id)} item={d.id} rarity={d.rarity} /><figcaption>{d.name}</figcaption></figure>
+                  <figure key={`${d.id}-${r}`}><ModalSprite src={itemIcon(d.id)} item={d.id} rarity={d.rarity} /><figcaption>{d.name}</figcaption></figure>
                 ))}
               </div>
             </section>

@@ -28,15 +28,12 @@ export function ItemShowcase({ src, item, rarity }: { src: string; item: string;
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const tier = still ? { ...SHOWCASE_TIERS[rarity], sparkles: 0, sweep: 0, glints: 0, motes: 0 } : SHOWCASE_TIERS[rarity];
       const seed = [...item].reduce((h, c) => h * 31 + c.charCodeAt(0), 7);
-      // one ImageData per frame (a fillRect per cell was slow in the headless capture); cells blend over the ones
-      // before them (rays → light → aura → motes), like layers
+      // one ImageData per frame (a fillRect per cell was slow in the headless capture); a later cell wins its spot
       const paint = (c: HTMLCanvasElement, cells: Cell[]) => {
-        const ctx = c.getContext('2d')!, data = ctx.createImageData(W, H), d = data.data;
+        const ctx = c.getContext('2d')!, data = ctx.createImageData(W, H);
         for (const { x, y, rgb, a } of cells) {
-          const i = (y * W + x) * 4, da = d[i + 3]! / 255, oa = a + da * (1 - a);
-          if (oa <= 0) continue;
-          for (let ch = 0; ch < 3; ch++) d[i + ch] = Math.round((rgb[ch]! * a + d[i + ch]! * da * (1 - a)) / oa);
-          d[i + 3] = Math.round(oa * 255);
+          const i = (y * W + x) * 4;
+          data.data[i] = rgb[0]; data.data[i + 1] = rgb[1]; data.data[i + 2] = rgb[2]; data.data[i + 3] = Math.round(a * 255);
         }
         ctx.putImageData(data, 0, 0);
       };
