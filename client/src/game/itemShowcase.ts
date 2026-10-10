@@ -106,6 +106,8 @@ export const STEP_MS = 1000 / 60;
 const BEAT_MS = 100;
 
 const WHITE: Rgb = [255, 250, 232];
+/** Share of motes born on the item's outline (the rest rise from behind it). */
+const EDGE_BORN = 0.45;
 /** Share of motes that drift in front of the item instead of behind it. */
 const OVER = 0.25;
 /** A mote's strength before it starts fading (owner: 80 %). */
@@ -213,19 +215,26 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     }
   }
 
-  // motes: cells rising slowly from the item's lower half, fading in and out in steps; embers start as a 2 × 2 block
+  // motes: cells rising off the item's outline, fading in and out in steps; embers start as a 2 × 2 block
   // and taper (a cell with a fainter one under it, then a single cell) as they rise. A quarter drift in front of the
   // item (owner: "go over the cloak a bit") while at full strength; faint gold over dark cloth turned into brown
   // smudges, so they fade in and out behind it.
+  // where motes are born: some on the cells just outside the silhouette, below its top quarter (a mote born on top of
+  // the item has nowhere to rise), so they visibly come off the item (owner); the rest from behind it as before (all
+  // on the outline made a flame-like sheath down the item's sides)
+  const emit = s.rim.filter(([, ry]) => ry > s.size * 0.25);
   for (let i = 0; i < tier.motes; i++) {
     // flowing, not bubbling (owner): each mote has its own speed, speeds up as it rises, follows a gentle curve
     // instead of a side-to-side wobble, and leaves a short fading trail once it moves fast
     const speed = rand(seed, i, 12), life = 2000 + (1 - speed) * 1600, rise = 14 + speed * 10;
     const off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
-    // across: two random draws averaged, so the dust thins out towards the sides instead of reaching the stage's
-    // edges (owner: "goes out too far")
-    const x0 = cx + ((rand(seed, i, gen, 1) + rand(seed, i, gen, 11)) / 2 - 0.5) * s.size * 1.1, y0 = cy + (0.15 + rand(seed, i, gen, 2) * 0.4) * s.size;
-    const p = age / life, curve = (rand(seed, i, gen, 13) - 0.5) * 8;
+    // outline-born: a new outline cell every life, jittered within its cell so births don't line up on the grid, leaning
+    // a little outwards as it rises. The rest: across two random draws averaged, so the dust thins out towards the
+    // sides instead of reaching the stage's edges (owner: "goes out too far")
+    const edge = emit.length > 0 && rand(seed, i, 25) < EDGE_BORN, [ex, ey] = edge ? emit[Math.floor(rand(seed, i, gen, 1) * emit.length)]! : [0, 0];
+    const x0 = edge ? ox + ex + rand(seed, i, gen, 11) - 0.5 : cx + ((rand(seed, i, gen, 1) + rand(seed, i, gen, 11)) / 2 - 0.5) * s.size * 1.1;
+    const y0 = edge ? oy + ey + rand(seed, i, gen, 2) - 0.5 : cy + (0.15 + rand(seed, i, gen, 2) * 0.4) * s.size;
+    const p = age / life, curve = edge ? Math.sign(x0 - cx) * (1 + rand(seed, i, gen, 13) * 2) : (rand(seed, i, gen, 13) - 0.5) * 8;
     const x = Math.round((x0 + curve * p * p) * SUB) / SUB, y = Math.round((y0 - rise * (0.65 * p + 0.35 * p * p)) * SUB) / SUB;
     // cells per second right now → trail length (0–2 cells)
     const v = rise * (0.65 + 0.7 * p) / (life / 1000), trail = v > 9 ? 2 : v > 5 ? 1 : 0;
