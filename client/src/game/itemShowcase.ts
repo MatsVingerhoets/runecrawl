@@ -107,6 +107,10 @@ const WHITE: Rgb = [255, 250, 232];
 const OVER = 0.25;
 /** A mote's strength before it starts fading (owner: 80 %). */
 const MOTE_ALPHA = 0.8;
+/** A mote's halo strength relative to its core. */
+const HALO = 0.25;
+/** `c` moved towards `to` by `k` (0–1). */
+const mix = (c: Rgb, to: Rgb, k: number): Rgb => [Math.round(c[0] + (to[0] - c[0]) * k), Math.round(c[1] + (to[1] - c[1]) * k), Math.round(c[2] + (to[2] - c[2]) * k)];
 const GOLD: Rgb = [226, 160, 40];
 const BRASS: Rgb = [196, 140, 52];
 
@@ -224,13 +228,22 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       // a twinkle: a white core at full strength with faint highlight arms (full arms made a thick plus, owner)
       put(0, 0, WHITE, 1, 1);
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(dx, dy, top, 0.3, 1);
-    } else if (ember && p < 0.4) {
-      // the block: lit top, softer base
-      put(0, 0, top, 1); put(1, 0, rgb, 0.9);
-      put(0, 1, rgb, 0.7); put(1, 1, rgb, 0.5);
-    } else if (ember && p < 0.7) {
-      put(0, 0, top, 1); put(0, 1, rgb, 0.5);
-    } else put(0, 0, rgb, 1);
+    } else {
+      // a glowing mote (owner: "flat, not that glowy"): a light core in its colour, brightest at the top, and a faint
+      // halo of the same colour around it (drawn first, so the core sits on top). Embers: a 2 × 2 core, then 1 × 2,
+      // then a single cell as they rise.
+      const core: (readonly [number, number, number])[] = ember && p < 0.4 ? [[0, 0, 1], [1, 0, 0.9], [0, 1, 0.75], [1, 1, 0.6]]
+        : ember && p < 0.7 ? [[0, 0, 1], [0, 1, 0.6]] : [[0, 0, 1]];
+      const inCore = (dx: number, dy: number) => core.some(([cx2, cy2]) => cx2 === dx && cy2 === dy);
+      const halo = new Set<string>();
+      for (const [dx, dy] of core) for (const [hx, hy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        if (!inCore(dx + hx, dy + hy)) halo.add(`${dx + hx},${dy + hy}`);
+      }
+      // no halo over the item: coloured haze on dark cloth turns mauve
+      if (layer === back) for (const k of halo) { const [hx, hy] = k.split(',').map(Number); put(hx!, hy!, rgb, HALO); }
+      // only the top cell is lifted towards white; the rest keep their full colour (lifting all of them washed reds to pink)
+      core.forEach(([dx, dy, k], n) => put(dx, dy, n === 0 ? mix(top, WHITE, 0.35) : rgb, k));
+    }
   }
 
   // glints: a bright edge pixel flashes for a few steps, once per loop each, at its own moment
