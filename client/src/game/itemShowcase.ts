@@ -106,6 +106,8 @@ export const STEP_MS = 1000 / 60;
 const BEAT_MS = 100;
 
 const WHITE: Rgb = [255, 250, 232];
+/** The most births skipped at the bottom of the light's breath (0 = a steady stream). */
+const PULSE = 0.35;
 /** Share of motes born on the item's outline (the rest rise from behind it). */
 const EDGE_BORN = 0.45;
 /** Share of motes that drift in front of the item instead of behind it. */
@@ -237,6 +239,10 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     const pace = near ? 0.8 : far ? 1.2 : 1, reach = near ? 1.15 : far ? 0.85 : 1, strength = near ? 1.2 : far ? 0.6 : 1;
     const speed = rand(seed, i, 12), life = (2000 + (1 - speed) * 1600) * pace, rise = (14 + speed * 10) * reach;
     const off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
+    // the pulse: births follow the light's breathing loosely — on the out-breath up to `PULSE` of new motes sit their
+    // life out, so the aura swells and settles every loop without anything moving in step
+    const born = Math.sin(((((t - age) % LOOP_MS) + LOOP_MS) % LOOP_MS / LOOP_MS) * Math.PI * 2);
+    if (rand(seed, i, gen, 26) < PULSE * (1 - born) / 2) continue;
     // outline-born: a new outline cell every life, jittered within its cell so births don't line up on the grid, leaning
     // a little outwards as it rises. The rest: across two random draws averaged, so the dust thins out towards the
     // sides instead of reaching the stage's edges (owner: "goes out too far")
