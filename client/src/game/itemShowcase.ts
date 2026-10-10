@@ -221,9 +221,9 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       if (px >= 0 && py >= 0 && px < w && py < h) layer.push({ x: px, y: py, rgb: c, a: Math.min(1, alpha * k) });
     };
     if (rand(seed, i, Math.floor(t / BEAT_MS), 9) < tier.twinkle) {
-      // a twinkle: a white core with highlight arms for one step, at full strength whatever the mote's fade
+      // a twinkle: a white core at full strength with faint highlight arms (full arms made a thick plus, owner)
       put(0, 0, WHITE, 1, 1);
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(dx, dy, top, 0.95, 1);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(dx, dy, top, 0.3, 1);
     } else if (ember && p < 0.4) {
       // the block: lit top, softer base
       put(0, 0, top, 1); put(1, 0, rgb, 0.9);
