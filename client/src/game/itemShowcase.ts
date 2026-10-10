@@ -191,7 +191,9 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
   // smudges, so they fade in and out behind it.
   for (let i = 0; i < tier.motes; i++) {
     const life = 3000, off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
-    const x0 = cx + (rand(seed, i, gen, 1) - 0.5) * (s.size + 8), y0 = cy + (0.15 + rand(seed, i, gen, 2) * 0.4) * s.size;
+    // across: two random draws averaged, so the dust thins out towards the sides instead of reaching the stage's
+    // edges (owner: "goes out too far")
+    const x0 = cx + ((rand(seed, i, gen, 1) + rand(seed, i, gen, 11)) / 2 - 0.5) * s.size * 1.1, y0 = cy + (0.15 + rand(seed, i, gen, 2) * 0.4) * s.size;
     const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1), y = Math.round(y0 - p * 14);
     const a = Math.min(1, (p < 0.15 || p > 0.85 ? 0.25 : p < 0.3 || p > 0.7 ? 0.45 : 0.65) * tier.moteAlpha);
     const ember = rand(seed, i, gen, 8) < tier.embers;
