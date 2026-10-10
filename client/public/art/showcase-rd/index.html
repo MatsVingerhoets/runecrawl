@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Item Showcase — Retro Diffusion concepts (cloak)</title>
+<style>
+  body { margin: 0; padding: 24px 32px; background: #e3c590; color: #2c1f10; font: 16px sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 0 0 16px; color: #6b5a30; }
+  table { border-collapse: separate; border-spacing: 16px 8px; }
+  th { text-align: left; font-size: 18px; color: #6b5a30; }
+  td { text-align: center; vertical-align: top; font-size: 13px; color: #6b5a30; }
+  .a { width: 192px; height: 192px; image-rendering: pixelated; background-size: 1200% 100%; animation: play 1.2s steps(12) infinite; }
+  .slow .a { animation-duration: 2.4s; }
+  @keyframes play { from { background-position: 0 0; } to { background-position: 109.0909% 0; } }
+  .missing { width: 192px; height: 192px; display: flex; align-items: center; justify-content: center; border: 1px dashed #b8955f; }
+  label { display: inline-block; margin-bottom: 12px; }
+</style>
+<h1>Item Showcase — Retro Diffusion concepts (Cloak of Invisibility)</h1>
+<p>rd_advanced_animation__subtle_motion · 64 × 64 · 12 frames · shown at 3× · one row per rarity, columns = concept hint</p>
+<label><input type="checkbox" onchange="document.body.classList.toggle('slow', this.checked)"> half speed</label>
+<table id="t"></table>
+<script>
+  const rarities = ['common', 'uncommon', 'rare', 'legendary'];
+  const concepts = { a: 'glow and aura', b: 'shimmer and moving light', c: 'sparkles and drifting motes', d: 'subtle magical accents' };
+  const t = document.getElementById('t');
+  t.innerHTML = '<tr><th></th>' + Object.entries(concepts).map(([k, v]) => `<th>${k} · ${v}</th>`).join('') + '</tr>';
+  for (const r of rarities) {
+    const row = document.createElement('tr');
+    row.innerHTML = `<th>${r[0].toUpperCase() + r.slice(1)}</th>`;
+    for (const k of Object.keys(concepts)) {
+      const td = document.createElement('td'), src = `${r}-${k}.png`, img = new Image();
+      img.onload = () => { td.innerHTML = `<div class="a" style="background-image:url(${src})"></div>${r} ${k}`; };
+      img.onerror = () => { td.innerHTML = `<div class="missing">not generated</div>`; };
+      img.src = src;
+      row.appendChild(td);
+    }
+    t.appendChild(row);
+  }
+</script>

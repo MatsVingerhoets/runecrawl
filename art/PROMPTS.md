@@ -758,3 +758,15 @@ Settings: `rd_advanced_animation__subtle_motion` via `start_inference_job`, `inp
 | # | Item | Prompt | Cost | Result |
 |---|---|---|---|---|
 | 1 | Cloak of Invisibility (test) | "the hooded cloak hangs in place and gently sways, its hem rippling softly as if in a light draft" | $0.25, balance $20.02 | take 1: 8 even frames, seamless loop (≈ 150–250 px change per frame, wrap included), gentle hem sway; RD redrew the cloak slightly (slimmer, more pointed hem than the still). Owner: "animated well but not really what I was going for" → no RD item loops; the modal uses the code-drawn Item Showcase instead (`item-anim-01`) |
+
+### Showcase concepts (owner 2026-10-10: "4 different animation concepts … for each rarity", RD instead of code)
+
+Same settings as the cloak loop above but 12 frames (`frames_duration` 12, sheet 256×192 = 4 × 3 frames of 64 px), input = `ui_item_cloak_01` padded 48 → 64. Prompt per take (owner's brief, condensed; the rarity line and the concept hint change):
+
+"A {Rarity}-quality item shown in an inventory modal, presented as {feel}. The item itself stays mostly static: no bob, rotation, bounce or noticeable deformation. Elegant, slow and readable at small scale; the game is presenting an important item, the item is not alive. Concept: {hint}."
+
+feel — common: "a plain but worthwhile item"; uncommon: "something a little special"; rare: "something valuable and magical"; legendary: "a priceless legendary treasure". Hints a–d (from the owner's list): glow and aura · shimmer and moving light · sparkles and drifting motes · subtle magical accents. Seeds 9001–9004 / 9101–9104 / 9201–9204 / 9301–9304. $0.25 each; jobs that RD failed (502 "Unable to run inference", 5 of the first 16 when sent together) were not charged and were re-run one at a time.
+
+Files: `art/gen/candidates/anim/showcase_<rarity>_cloak-<a–d>.png`, strips + looping page https://runecrawl-dev.matsv.me/art/showcase-rd/index.html.
+
+First look (rare a–d, legendary b/c, uncommon a, common a): RD moves / re-draws the cloak in nearly every take (sway, hem changes) despite "stays mostly static"; the effects are small (a purple outline glow building up, a few specks / motes, white edge flashes, a faint halo arc) and do not clearly escalate with rarity.
