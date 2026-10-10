@@ -26,7 +26,7 @@ export function ItemShowcase({ src, item, rarity }: { src: string; item: string;
       const sprite = analyseSprite(p.getImageData(0, 0, SIZE, SIZE).data, SIZE);
       const colors = showcaseColors(item, sprite, rarity);
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const tier = still ? { ...SHOWCASE_TIERS[rarity], sparkles: 0, sweep: 0, glints: 0, motes: 0 } : SHOWCASE_TIERS[rarity];
+      const tier = still ? { ...SHOWCASE_TIERS[rarity], sparkles: 0, glints: 0, motes: 0 } : SHOWCASE_TIERS[rarity];
       const seed = [...item].reduce((h, c) => h * 31 + c.charCodeAt(0), 7);
       // one ImageData per frame (a fillRect per cell was slow in the headless capture); a later cell wins its spot
       const paint = (c: HTMLCanvasElement, cells: Cell[]) => {

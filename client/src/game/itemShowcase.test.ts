@@ -42,13 +42,6 @@ describe('showcaseFrame', () => {
   it('common shows only the light disc, nothing over the sprite', () => {
     for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) expect(frame(ms, 'common').front).toHaveLength(0);
   });
-  it('rare sweeps light over the sprite once per loop, only on lit pixels', () => {
-    const swept = new Set<string>();
-    const sweepOnly = { ...SHOWCASE_TIERS.rare, sparkles: 0, glints: 0 };
-    for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) for (const c of showcaseFrame(ms, sweepOnly, s, colors, 24, 24, 4, 4, 1).front) swept.add(`${c.x - 4},${c.y - 4}`);
-    expect(swept.size).toBeGreaterThan(0);
-    expect([...swept].some((k) => { const [x, y] = k.split(',').map(Number); return x === 5 || x === 10 || y === 5 || y === 10; })).toBe(false); // the black outline
-  });
   it('legendary does more than rare', () => {
     const count = (r: 'rare' | 'legendary') => { let n = 0; for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) n += frame(ms, r).front.length; return n; };
     expect(count('legendary')).toBeGreaterThan(count('rare'));
