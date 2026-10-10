@@ -238,10 +238,10 @@ export function App() {
     if (scene === 'boss-door') return <DoorScene />;
     // dev: team-panel-03 — the bottom row with `effects=N` sample effects (icon chips, tooltips, "+N"); `tip=<i>` opens chip i's tooltip
     // dev: item-anim-01 — owner's idea: four cloaks, all with the legendary animation, each in a rarity's colour family
-    // (mixed tones so it reads as an aura): common light brown, uncommon light green, rare blue/purple, legendary gold/red
+    // (mixed tones so it reads as an aura): common gray / light gray (light brown vanished on the parchment), uncommon light green, rare blue/purple, legendary gold/red
     if (scene === 'showcase-auras') {
       const looks: [string, ShowcaseLook][] = [
-        ['Common · light brown', { aura: [176, 128, 76], tier: { light: [244, 220, 176], palette: [[250, 232, 190], [196, 146, 88], [170, 120, 70], [214, 170, 110]] } }],
+        ['Common · gray / light gray', { aura: [128, 128, 132], tier: { light: [238, 238, 236], palette: [[246, 246, 244], [196, 196, 200], [150, 150, 156], [112, 112, 118]] } }],
         ['Uncommon · light green', { aura: [110, 190, 90], tier: { light: [222, 246, 200], palette: [[214, 250, 160], [130, 206, 96], [96, 178, 84], [164, 224, 120]] } }],
         ['Rare · blue / purple', { aura: [120, 100, 230], tier: { light: [220, 216, 255], palette: [[200, 190, 255], [104, 124, 236], [140, 96, 226], [96, 160, 244], [170, 120, 240]] } }],
         ['Legendary · gold / red', { aura: [230, 100, 40], tier: { light: [255, 214, 150], palette: [[255, 220, 96], [226, 160, 30], [222, 84, 44], [244, 128, 48], [200, 50, 40]] } }],
