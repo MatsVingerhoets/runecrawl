@@ -92,6 +92,8 @@ const RICH_GOLD: Rgb = [226, 160, 30];
 const BRIGHT_GOLD: Rgb = [255, 220, 96];
 /** Chance per step that a gold mote flashes as a star (a sparkle, not an ember). */
 const TWINKLE = 0.06;
+/** Share of motes that drift in front of the item instead of behind it. */
+const OVER = 0.25;
 const GOLD: Rgb = [226, 160, 40];
 const BRASS: Rgb = [196, 140, 52];
 
@@ -153,7 +155,7 @@ function sparkle(cx: number, cy: number, step: number, rgb: Rgb, refined: boolea
 
 /**
  * The pixels of one moment. `w` × `h` is the canvas in cells, the sprite sits at (`ox`, `oy`). `back` goes under the
- * sprite (glow, motes), `front` over it (glints, sparkles). `seed` varies the spots per item.
+ * sprite (glow, most motes), `front` over it (glints, sparkles, some motes). `seed` varies the spots per item.
  */
 export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: ShowcaseColors, w: number, h: number, ox: number, oy: number, seed = 0): { back: Cell[]; front: Cell[] } {
   const back: Cell[] = [], front: Cell[] = [];
@@ -183,18 +185,21 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     }
   }
 
-  // motes: cells rising slowly through the glow, fading in and out in steps; embers start as a 2 × 2 block and taper
-  // (a cell with a fainter one under it, then a single cell) as they rise
+  // motes: cells rising slowly from the item's lower half, fading in and out in steps; embers start as a 2 × 2 block
+  // and taper (a cell with a fainter one under it, then a single cell) as they rise. A quarter drift in front of the
+  // item (owner: "go over the cloak a bit") while at full strength; faint gold over dark cloth turned into brown
+  // smudges, so they fade in and out behind it.
   for (let i = 0; i < tier.motes; i++) {
     const life = 3000, off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
-    const x0 = cx + (rand(seed, i, gen, 1) - 0.5) * (s.size + 8), y0 = cy + rand(seed, i, gen, 2) * s.size * 0.45;
-    const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1), y = Math.round(y0 - p * 10);
+    const x0 = cx + (rand(seed, i, gen, 1) - 0.5) * (s.size + 8), y0 = cy + (0.15 + rand(seed, i, gen, 2) * 0.4) * s.size;
+    const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1), y = Math.round(y0 - p * 14);
     const a = Math.min(1, (p < 0.15 || p > 0.85 ? 0.25 : p < 0.3 || p > 0.7 ? 0.45 : 0.65) * tier.moteAlpha);
     const ember = rand(seed, i, gen, 8) < tier.embers;
     const rgb = tier.gold ? (i % 3 === 0 ? BRIGHT_GOLD : RICH_GOLD) : i % 2 ? colors.spark2 : colors.spark;
+    const layer = rand(seed, i, gen, 10) < OVER && p >= 0.3 && p <= 0.7 ? front : back;
     const put = (dx: number, dy: number, c: Rgb, k: number, alpha = a) => {
       const px = x + dx, py = y + dy;
-      if (px >= 0 && py >= 0 && px < w && py < h) back.push({ x: px, y: py, rgb: c, a: Math.min(1, alpha * k) });
+      if (px >= 0 && py >= 0 && px < w && py < h) layer.push({ x: px, y: py, rgb: c, a: Math.min(1, alpha * k) });
     };
     if (tier.gold && rand(seed, i, Math.floor(t / STEP_MS), 9) < TWINKLE) {
       // a twinkle: a white core with gold arms for one step, at full strength whatever the mote's fade
