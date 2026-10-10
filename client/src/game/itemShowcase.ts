@@ -37,8 +37,6 @@ export interface Tier {
   motes: number;
   /** Share of motes that rise as embers: 2 × 2 at the bottom, tapering to one cell at the top. */
   embers: number;
-  /** Mote strength multiplier (legendary's dust reads clearly on the parchment). */
-  moteAlpha: number;
   /** Mote colours instead of the item's spark colours, mixed per mote; the first is the highlight (ember tops,
    * twinkle arms). Null = the item's own spark colours. */
   palette: readonly Rgb[] | null;
@@ -73,10 +71,10 @@ const PREMIUM_GOLD: readonly Rgb[] = [BRIGHT_GOLD, RICH_GOLD, RICH_GOLD];
  * legendary at a glance (the owner turned down rays and rings, 2026-10-10).
  */
 export const SHOWCASE_TIERS: Record<Rarity, Tier> = {
-  common: { glow: 0.3, aura: 0, sparkles: 0, glints: 0, motes: 0, embers: 0, moteAlpha: 1, palette: null, twinkle: 0, refined: false, arm: 1, light: WARM },
-  uncommon: { glow: 0.36, aura: 0.14, sparkles: 0, glints: 0, motes: 30, embers: 0.2, moteAlpha: 1, palette: null, twinkle: 0, refined: false, arm: 1, light: WARM },
-  rare: { glow: 0.5, aura: 0.26, sparkles: 3, glints: 1, motes: 72, embers: 0.3, moteAlpha: 1, palette: null, twinkle: 0, refined: false, arm: 2, light: SILVER },
-  legendary: { glow: 0.6, aura: 0.34, sparkles: 6, glints: 2, motes: 180, embers: 0.4, moteAlpha: 1.45, palette: PREMIUM_GOLD, twinkle: 0.06, refined: true, arm: 3, light: PALE_GOLD },
+  common: { glow: 0.3, aura: 0, sparkles: 0, glints: 0, motes: 0, embers: 0, palette: null, twinkle: 0, refined: false, arm: 1, light: WARM },
+  uncommon: { glow: 0.36, aura: 0.14, sparkles: 0, glints: 0, motes: 30, embers: 0.2, palette: null, twinkle: 0, refined: false, arm: 1, light: WARM },
+  rare: { glow: 0.5, aura: 0.26, sparkles: 3, glints: 1, motes: 72, embers: 0.3, palette: null, twinkle: 0, refined: false, arm: 2, light: SILVER },
+  legendary: { glow: 0.6, aura: 0.34, sparkles: 6, glints: 2, motes: 180, embers: 0.4, palette: PREMIUM_GOLD, twinkle: 0.06, refined: true, arm: 3, light: PALE_GOLD },
 };
 
 /** A look override for experiments (dev preview): tier fields and the aura's colour on top of the rarity's own. */
@@ -107,6 +105,8 @@ const BEAT_MS = 100;
 const WHITE: Rgb = [255, 250, 232];
 /** Share of motes that drift in front of the item instead of behind it. */
 const OVER = 0.25;
+/** A mote's strength before it starts fading (owner: 80 %). */
+const MOTE_ALPHA = 0.8;
 const GOLD: Rgb = [226, 160, 40];
 const BRASS: Rgb = [196, 140, 52];
 
@@ -210,11 +210,12 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     // edges (owner: "goes out too far")
     const x0 = cx + ((rand(seed, i, gen, 1) + rand(seed, i, gen, 11)) / 2 - 0.5) * s.size * 1.1, y0 = cy + (0.15 + rand(seed, i, gen, 2) * 0.4) * s.size;
     const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1), y = Math.round(y0 - p * 14);
-    // fades in and out smoothly over its life (three hard steps popped at 30 fps)
-    const a = Math.min(1, (0.2 + 0.45 * Math.sin(p * Math.PI)) * tier.moteAlpha);
+    // owner: 80 % strength, fading out only over the second half of the rise, gone at the top (a 0.15-s fade-in at
+    // birth keeps a new mote from popping in)
+    const a = MOTE_ALPHA * Math.min(1, age / 150) * (p < 0.5 ? 1 : (1 - p) / 0.5);
     const ember = rand(seed, i, gen, 8) < tier.embers;
     const pal = tier.palette, rgb = pal ? pal[i % pal.length]! : i % 2 ? colors.spark2 : colors.spark, top = pal ? pal[0]! : rgb;
-    const layer = rand(seed, i, gen, 10) < OVER && p >= 0.3 && p <= 0.7 ? front : back;
+    const layer = rand(seed, i, gen, 10) < OVER && p >= 0.05 && p <= 0.6 ? front : back;
     const put = (dx: number, dy: number, c: Rgb, k: number, alpha = a) => {
       const px = x + dx, py = y + dy;
       if (px >= 0 && py >= 0 && px < w && py < h) layer.push({ x: px, y: py, rgb: c, a: Math.min(1, alpha * k) });
