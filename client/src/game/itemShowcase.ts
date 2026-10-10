@@ -231,7 +231,11 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
   for (let i = 0; i < tier.motes; i++) {
     // flowing, not bubbling (owner): each mote has its own speed, speeds up as it rises, follows a gentle curve
     // instead of a side-to-side wobble, and leaves a short fading trail once it moves fast
-    const speed = rand(seed, i, 12), life = 2000 + (1 - speed) * 1600, rise = 14 + speed * 10;
+    // depth, fixed per mote: NEAR motes (the ones that cross in front of the item) are brighter and quicker, FAR ones
+    // dimmer and slower, so the aura surrounds the item instead of sitting flat behind it
+    const depth = rand(seed, i, 10), near = depth < OVER, far = depth >= 0.7;
+    const pace = near ? 0.8 : far ? 1.2 : 1, reach = near ? 1.15 : far ? 0.85 : 1, strength = near ? 1.2 : far ? 0.6 : 1;
+    const speed = rand(seed, i, 12), life = (2000 + (1 - speed) * 1600) * pace, rise = (14 + speed * 10) * reach;
     const off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
     // outline-born: a new outline cell every life, jittered within its cell so births don't line up on the grid, leaning
     // a little outwards as it rises. The rest: across two random draws averaged, so the dust thins out towards the
@@ -242,13 +246,14 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     const p = age / life, curve = edge ? Math.sign(x0 - cx) * (1 + rand(seed, i, gen, 13) * 2) : (rand(seed, i, gen, 13) - 0.5) * 8;
     const x = Math.round((x0 + curve * p * p) * SUB) / SUB, y = Math.round((y0 - rise * (0.65 * p + 0.35 * p * p)) * SUB) / SUB;
     // cells per second right now → trail length (0–2 cells)
-    const v = rise * (0.65 + 0.7 * p) / (life / 1000), trail = v > 9 ? 2 : v > 5 ? 1 : 0;
+    const v = rise * (0.65 + 0.7 * p) / (life / 1000), trail = far ? 0 : v > 9 ? 2 : v > 5 ? 1 : 0;
     // owner: 80 % strength, fading out only over the second half of the rise, gone at the top (a 0.15-s fade-in at
     // birth keeps a new mote from popping in)
-    const a = MOTE_ALPHA * Math.min(1, age / 150) * (p < 0.5 ? 1 : (1 - p) / 0.5);
-    const ember = rand(seed, i, gen, 8) < tier.embers;
+    const a = Math.min(1, MOTE_ALPHA * strength) * Math.min(1, age / 150) * (p < 0.5 ? 1 : (1 - p) / 0.5);
+    // embers stay behind the item: a bright 2 × 2 block over the cloth read as a blob
+    const ember = !near && rand(seed, i, gen, 8) < tier.embers;
     const pal = tier.palette, rgb = cool(pal ? pal[i % pal.length]! : i % 2 ? colors.spark2 : colors.spark, p), top = p < 0.35 ? rgb : mix(pal ? pal[0]! : rgb, rgb, 0.5);
-    const layer = rand(seed, i, gen, 10) < OVER && p >= 0.05 && p <= 0.6 ? front : back;
+    const layer = near && p >= 0.05 && p <= 0.6 ? front : back;
     const put = (dx: number, dy: number, c: Rgb, k: number, alpha = a) => {
       const px = x + dx, py = y + dy;
       if (px >= 0 && py >= 0 && px < w && py < h) layer.push({ x: px, y: py, rgb: c, a: Math.min(1, alpha * k) });
