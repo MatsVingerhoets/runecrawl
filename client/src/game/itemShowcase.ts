@@ -50,6 +50,8 @@ export interface Tier {
   arm: number;
   /** The light disc's colour: the rarity reads at a glance (warm white → cool silver → pale gold). */
   light: Rgb;
+  /** The disc's outer bands in a second colour (checker-blended where they meet): a two-tone light. */
+  rim?: Rgb;
 }
 
 const WARM: Rgb = [255, 250, 232];
@@ -187,7 +189,8 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       if (tier.glow <= 0) continue;
       const d = Math.hypot(x - cx, (y - cy) * 1.1) / R;
       const band = d < 0.6 ? 1 : d < 0.72 ? ((x + y) % 2 ? 1 : 0.55) : d < 0.84 ? 0.55 : d < 0.94 ? ((x + y) % 2 ? 0.55 : 0.25) : d < 1.02 ? ((x % 2) + (y % 2) === 0 ? 0.25 : 0) : 0;
-      if (band) back.push({ x, y, rgb: tier.light, a: tier.glow * band });
+      const outer = tier.rim && (d >= 0.84 || (d >= 0.72 && (x + y) % 2 === 0));
+      if (band) back.push({ x, y, rgb: outer ? tier.rim! : tier.light, a: tier.glow * band });
     }
   }
 
