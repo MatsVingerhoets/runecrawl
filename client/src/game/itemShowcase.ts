@@ -107,8 +107,6 @@ const WHITE: Rgb = [255, 250, 232];
 const OVER = 0.25;
 /** A mote's strength before it starts fading (owner: 80 %). */
 const MOTE_ALPHA = 0.8;
-/** A mote's halo strength relative to its core. */
-const HALO = 0.25;
 /** `c` moved towards `to` by `k` (0–1). */
 const mix = (c: Rgb, to: Rgb, k: number): Rgb => [Math.round(c[0] + (to[0] - c[0]) * k), Math.round(c[1] + (to[1] - c[1]) * k), Math.round(c[2] + (to[2] - c[2]) * k)];
 const GOLD: Rgb = [226, 160, 40];
@@ -231,23 +229,15 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       if (px >= 0 && py >= 0 && px < w && py < h) layer.push({ x: px, y: py, rgb: c, a: Math.min(1, alpha * k) });
     };
     if (rand(seed, i, Math.floor(t / BEAT_MS), 9) < tier.twinkle) {
-      // a twinkle: a white core at full strength with faint highlight arms (full arms made a thick plus, owner)
+      // a twinkle: the mote flashes white for a beat. No arms: even faint ones read as light crosses over the aura (owner)
       put(0, 0, WHITE, 1, 1);
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(dx, dy, top, 0.3, 1);
+      put(0, 1, top, 0.5);
     } else {
-      // a glowing mote (owner: "flat, not that glowy"): a core in its colour with its top cell lifted towards white;
-      // single cells also get a faint halo of the same colour (drawn first, so the core sits on top). Embers: a 2 × 2
-      // core, then 1 × 2, then a single cell as they rise.
+      // a glowing mote (owner: "flat, not that glowy"): a core in its colour with its top cell lifted towards white.
+      // No halo ring: four faint neighbours round a single cell read as light crosses over the aura (owner). Embers:
+      // a 2 × 2 core, then 1 × 2, then a single cell as they rise.
       const core: (readonly [number, number, number])[] = ember && p < 0.4 ? [[0, 0, 1], [1, 0, 0.9], [0, 1, 0.75], [1, 1, 0.6]]
         : ember && p < 0.7 ? [[0, 0, 1], [0, 1, 0.6]] : [[0, 0, 1]];
-      const inCore = (dx: number, dy: number) => core.some(([cx2, cy2]) => cx2 === dx && cy2 === dy);
-      const halo = new Set<string>();
-      for (const [dx, dy] of core) for (const [hx, hy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-        if (!inCore(dx + hx, dy + hy)) halo.add(`${dx + hx},${dy + hy}`);
-      }
-      // no halo over the item (coloured haze on dark cloth turns mauve) and none round the bigger ember shapes (a ring
-      // round a block with a light corner read as a bubble, owner): only single-cell motes get one
-      if (layer === back && core.length === 1) for (const k of halo) { const [hx, hy] = k.split(',').map(Number); put(hx!, hy!, rgb, HALO); }
       // the trail: fading cells straight below the core
       const foot = Math.max(...core.map(([, dy]) => dy));
       for (let k = 1; k <= trail; k++) put(0, foot + k, rgb, k === 1 ? 0.55 : 0.25);
