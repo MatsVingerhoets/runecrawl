@@ -39,8 +39,10 @@ describe('showcaseFrame', () => {
   it('steps at 10 fps: the same picture within a step', () => {
     expect(frame(1210, 'rare')).toEqual(frame(1290, 'rare'));
   });
-  it('common shows only the light disc, nothing over the sprite', () => {
-    for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) expect(frame(ms, 'common').front).toHaveLength(0);
+  it('common stays quiet: the light disc and one small glint, no sweep, sparkles or rays', () => {
+    let n = 0;
+    for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) { const f = frame(ms, 'common').front; expect(f.length).toBeLessThanOrEqual(5); n += f.length; }
+    expect(n).toBeGreaterThan(0);
   });
   it('rare sweeps light over the sprite once per loop, only on lit pixels', () => {
     const swept = new Set<string>();

@@ -9,7 +9,9 @@ import type { Rarity } from '@runecrawl/shared';
  * and sparkles use deep, saturated colours (a pale gold vanished on it, first capture 2026-10-09).
  * Owner 2026-10-10: premium and restrained, never flashy — one thing at a time, small sparkles that fade in and out
  * slowly, single-pixel glints, a faint sweep; every effect has quiet moments around it. Then "a bit too quiet, especially
- * the higher rarities" → rare / legendary raised again (more sparkles, longer peaks, stronger aura); common unchanged.
+ * the higher rarities" → rare / legendary raised again; then "make it more, go with your gut … no need to be restrained,
+ * let's find a good one first" → v3: slowly turning light rays behind rare / legendary, a breathing aura, bigger star
+ * sparkles that may overlap, a stream of rising motes, a brighter sweep; steep rarity scaling.
  * Pure: `analyseSprite` reads the icon once, `showcaseFrame` turns a time into pixels; ItemShowcase.tsx paints them.
  */
 
@@ -36,7 +38,12 @@ export interface Tier {
   glow: number;
   /** Peak alpha of the coloured aura around the silhouette (0 = none). */
   aura: number;
+  /** Light rays turning slowly behind the item: how many, and their peak alpha. */
+  rays: number;
+  rayAlpha: number;
   sparkles: number;
+  /** A sparkle's arm length at its peak, in cells. */
+  sparkleSize: number;
   /** Peak alpha of the light sweep (0 = none). */
   sweep: number;
   glints: number;
@@ -47,10 +54,10 @@ export interface Tier {
 
 /** Rarity → effect strength (owner: common minimal, uncommon motes, rare glow + shimmer, legendary a bit more). */
 export const SHOWCASE_TIERS: Record<Rarity, Tier> = {
-  common: { glow: 0.28, aura: 0, sparkles: 0, sweep: 0, glints: 0, motes: 0, refined: false },
-  uncommon: { glow: 0.32, aura: 0.12, sparkles: 0, sweep: 0, glints: 0, motes: 3, refined: false },
-  rare: { glow: 0.4, aura: 0.22, sparkles: 3, sweep: 0.28, glints: 1, motes: 4, refined: false },
-  legendary: { glow: 0.5, aura: 0.32, sparkles: 4, sweep: 0.36, glints: 2, motes: 6, refined: true },
+  common: { glow: 0.32, aura: 0, rays: 0, rayAlpha: 0, sparkles: 0, sparkleSize: 1, sweep: 0, glints: 1, motes: 0, refined: false },
+  uncommon: { glow: 0.38, aura: 0.2, rays: 0, rayAlpha: 0, sparkles: 1, sparkleSize: 1, sweep: 0.25, glints: 1, motes: 5, refined: false },
+  rare: { glow: 0.45, aura: 0.32, rays: 6, rayAlpha: 0.42, sparkles: 3, sparkleSize: 2, sweep: 0.38, glints: 2, motes: 7, refined: false },
+  legendary: { glow: 0.55, aura: 0.42, rays: 8, rayAlpha: 0.52, sparkles: 5, sparkleSize: 3, sweep: 0.5, glints: 2, motes: 11, refined: true },
 };
 
 /** Per-item colours where the derived tint is not the brief (owner: the cloak gets a purple aura with gold sparkles). */
@@ -73,6 +80,11 @@ export const STEP_MS = 100;
 const WHITE: Rgb = [255, 250, 232];
 const GOLD: Rgb = [226, 160, 40];
 const BRASS: Rgb = [196, 140, 52];
+/** Rays: warm gold — a pale sunlight vanished into the light disc on the parchment, the item's purple went mauve-grey. */
+const RAY_GOLD: Rgb = [228, 166, 50];
+const RAY_BRASS: Rgb = [214, 160, 70];
+/** The rays turn once in this time (slow, so they drift rather than spin). */
+const RAY_TURN_MS = 24000;
 
 /** A small deterministic hash → [0, 1). */
 const rand = (...n: number[]): number => {
@@ -125,18 +137,18 @@ export function analyseSprite(rgba: Uint8ClampedArray | Uint8Array, size: number
 const SPARKLE_STEPS = 10;
 
 /**
- * One sparkle's look by its age step, slow: a dot fades in, opens to a one-cell plus for four steps, and fades out
- * again. Refined (legendary): faint diagonals and, at the middle of the peak, faint second cells on the arms.
+ * One four-point star by its age step: a dot fades in, the arms grow to `size` cells and shrink back, the tips fainter
+ * than the white heart. Refined (legendary): short diagonal rays at the peak.
  */
-function sparkle(cx: number, cy: number, step: number, rgb: Rgb, refined: boolean, out: Cell[]) {
+function sparkle(cx: number, cy: number, step: number, rgb: Rgb, size: number, refined: boolean, out: Cell[]) {
   const put = (x: number, y: number, a: number, c: Rgb = rgb) => out.push({ x: cx + x, y: cy + y, rgb: c, a });
-  const dot = [0.3, 0.6, 0.85, 1, 1, 1, 1, 0.85, 0.6, 0.3][step] ?? 0;
-  if (step < 3 || step > 6) { put(0, 0, dot); return; }
-  put(0, 0, 1, WHITE);
-  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(dx, dy, 0.8);
-  if (!refined) return;
-  for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) put(dx, dy, 0.25);
-  if (step === 4 || step === 5) for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]] as const) put(dx, dy, 0.35);
+  const arm = Math.min(size, [0, 0, 1, 2, 3, 3, 2, 1, 0, 0][step] ?? 0);
+  put(0, 0, [0.4, 0.7, 1, 1, 1, 1, 1, 1, 0.7, 0.4][step] ?? 0, arm ? WHITE : rgb);
+  for (let k = 1; k <= arm; k++) {
+    const a = 1 - (k - 1) * 0.3;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(dx * k, dy * k, a);
+  }
+  if (refined && arm >= 2) for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) put(dx, dy, 0.55);
 }
 
 /**
@@ -153,9 +165,24 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
   // light disc: stepped bands of warm light with checker dither between them, breathing one cell over the loop;
   // the aura: the item's colour in three bands hugging the silhouette, pulsing softly with the same breath
   const breath = Math.sin(phase * Math.PI * 2);
+  // rays: wedges of light turning slowly behind everything, fading outwards in steps
+  if (tier.rays > 0) {
+    const rot = (t / RAY_TURN_MS) * Math.PI * 2, reach = s.size * 0.72;
+    const rayRgb = tier.refined ? RAY_GOLD : RAY_BRASS;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const k = local(x, y);
+      if (k >= 0 && s.solid.has(k)) continue;
+      const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) / reach;
+      if (d > 1 || d < 0.2) continue;
+      const f = (Math.cos(tier.rays * (Math.atan2(dy, dx) - rot)) + 1) / 2;
+      const beam = f > 0.9 ? 1 : f > 0.78 ? ((x + y) % 2 ? 0.5 : 0) : 0;
+      const fall = d < 0.6 ? 1 : d < 0.8 ? 0.65 : (x + y) % 2 ? 0.35 : 0;
+      if (beam && fall) back.push({ x, y, rgb: rayRgb, a: tier.rayAlpha * beam * fall });
+    }
+  }
   if (tier.glow > 0 || tier.aura > 0) {
     const R = s.size * 0.5 + 2 + Math.round(breath);
-    const pulse = breath > 0.5 ? 1 : breath < -0.5 ? 0.8 : 0.9;
+    const pulse = breath > 0.5 ? 1 : breath < -0.5 ? 0.6 : 0.8;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const k = local(x, y);
       if (k >= 0 && s.solid.has(k)) continue;
@@ -171,12 +198,12 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     }
   }
 
-  // motes: single faint cells rising slowly through the glow, fading in and out in steps
+  // motes: cells rising through the glow, fading in and out in steps
   for (let i = 0; i < tier.motes; i++) {
-    const life = 4000, off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
+    const life = 3200, off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
     const x0 = cx + (rand(seed, i, gen, 1) - 0.5) * (s.size + 8), y0 = cy + rand(seed, i, gen, 2) * s.size * 0.45;
-    const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1), y = Math.round(y0 - p * 8);
-    const a = p < 0.15 || p > 0.85 ? 0.2 : p < 0.3 || p > 0.7 ? 0.4 : 0.6;
+    const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1.5), y = Math.round(y0 - p * 16);
+    const a = p < 0.12 || p > 0.88 ? 0.3 : p < 0.25 || p > 0.75 ? 0.6 : 0.9;
     if (x >= 0 && y >= 0 && x < w && y < h) back.push({ x, y, rgb: i % 2 ? colors.spark2 : colors.spark, a });
   }
 
@@ -192,23 +219,23 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
   }
 
   // glints: one bright edge pixel brightens and fades over half a second, once per loop each, away from the sweep;
-  // only its peak step lets a faint cross show
+  // its peak step shows a cross
   for (let i = 0; i < tier.glints && s.bright.length; i++) {
     const at = 0.05 + 0.82 * i + rand(seed, i, 3) * 0.05, step = Math.floor((phase - at) * LOOP_MS / STEP_MS);
     const a = [0.35, 0.7, 1, 0.7, 0.35][step];
     if (a === undefined) continue;
     const [bx, by] = s.bright[Math.floor(rand(seed, i, cycle, 4) * s.bright.length)]!;
     front.push({ x: ox + bx, y: oy + by, rgb: WHITE, a });
-    if (step === 2) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) front.push({ x: ox + bx + dx, y: oy + by + dy, rgb: WHITE, a: 0.25 });
+    if (step >= 1 && step <= 3) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) front.push({ x: ox + bx + dx, y: oy + by + dy, rgb: WHITE, a: step === 2 ? 0.6 : 0.3 });
   }
 
   // sparkles: just outside the silhouette, one per slot per loop, spread evenly so two never overlap; a new spot each loop
   for (let i = 0; i < tier.sparkles && s.rim.length; i++) {
-    const period = LOOP_MS, off = (i / tier.sparkles) * period + rand(seed, i, 5) * 200;
+    const period = LOOP_MS, off = (i / tier.sparkles) * period + rand(seed, i, 5) * 400;
     const age = Math.floor(((t + off) % period) / STEP_MS), gen = Math.floor((t + off) / period);
     if (age >= SPARKLE_STEPS) continue;
     const [rx, ry] = s.rim[Math.floor(rand(seed, i, gen, 6) * s.rim.length)]!;
-    sparkle(ox + rx, oy + ry, age, i % 2 ? colors.spark2 : colors.spark, tier.refined, front);
+    sparkle(ox + rx, oy + ry, age, i % 2 ? colors.spark2 : colors.spark, tier.sparkleSize, tier.refined, front);
   }
 
   const inside = (c: Cell) => c.x >= 0 && c.y >= 0 && c.x < w && c.y < h;
