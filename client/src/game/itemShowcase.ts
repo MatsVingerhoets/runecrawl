@@ -12,7 +12,10 @@ import type { Rarity } from '@runecrawl/shared';
  */
 
 export type Rgb = readonly [number, number, number];
+/** A cell to paint; motes sit on a finer grid (thirds of a cell, `SUB`) so they rise one screen pixel at a time. */
 export interface Cell { x: number; y: number; rgb: Rgb; a: number }
+/** Sub-steps per cell for mote positions: one per screen pixel at 3 px per cell. */
+export const SUB = 3;
 export interface SpriteInfo {
   size: number;
   /** Opaque cells (the silhouette) as y * size + x. */
@@ -94,12 +97,12 @@ export interface ShowcaseColors {
 }
 
 /**
- * One loop (owner: calm, 2–4 s). The picture steps at 30 fps (10 fps looked "botched": a rising mote stalled and
- * jumped); short flashes (sparkles, glints, twinkles) keep their own 100-ms beat (`BEAT_MS`) so they last as long as
+ * One loop (owner: calm, 2–4 s). The picture steps at 60 fps and motes move in thirds of a cell (10 fps looked
+ * "botched", and at 30 fps whole-cell steps still read as chunky, owner); short flashes (sparkles, glints, twinkles) keep their own 100-ms beat (`BEAT_MS`) so they last as long as
  * before.
  */
 export const LOOP_MS = 3600;
-export const STEP_MS = 1000 / 30;
+export const STEP_MS = 1000 / 60;
 const BEAT_MS = 100;
 
 const WHITE: Rgb = [255, 250, 232];
@@ -122,13 +125,15 @@ const rand = (...n: number[]): number => {
 };
 
 /** Reads an RGBA icon (size × size) once: silhouette, rim, bright edge pixels and its tint. */
+/** The four direct neighbours. */
+const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+
 export function analyseSprite(rgba: Uint8ClampedArray | Uint8Array, size: number): SpriteInfo {
   const at = (x: number, y: number) => (y * size + x) * 4;
   const opaque = (x: number, y: number) => x >= 0 && y >= 0 && x < size && y < size && rgba[at(x, y) + 3]! > 128;
   const lum = (x: number, y: number) => { const i = at(x, y); return 0.3 * rgba[i]! + 0.59 * rgba[i + 1]! + 0.11 * rgba[i + 2]!; };
   const solid = new Set<number>(), rim: [number, number][] = [], lit: [number, number, number][] = [];
   let r = 0, g = 0, b = 0, n = 0;
-  const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     if (!opaque(x, y)) {
       if (N4.some(([dx, dy]) => opaque(x + dx, y + dy))) rim.push([x, y]);
@@ -171,11 +176,12 @@ function sparkle(cx: number, cy: number, step: number, rgb: Rgb, refined: boolea
 }
 
 /**
- * The pixels of one moment. `w` × `h` is the canvas in cells, the sprite sits at (`ox`, `oy`). `back` goes under the
- * sprite (glow, most motes), `front` over it (glints, sparkles, some motes). `seed` varies the spots per item.
+ * The pixels of one moment. `w` × `h` is the canvas in cells, the sprite sits at (`ox`, `oy`). `glow` (the light
+ * disc and the aura, whole cells) and `back` (most motes) go under the sprite, `front` over it (glints, sparkles, some
+ * motes). `seed` varies the spots per item.
  */
-export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: ShowcaseColors, w: number, h: number, ox: number, oy: number, seed = 0): { back: Cell[]; front: Cell[] } {
-  const back: Cell[] = [], front: Cell[] = [];
+export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: ShowcaseColors, w: number, h: number, ox: number, oy: number, seed = 0): { glow: Cell[]; back: Cell[]; front: Cell[] } {
+  const glow: Cell[] = [], back: Cell[] = [], front: Cell[] = [];
   const t = Math.floor(ms / STEP_MS) * STEP_MS;
   const phase = (t % LOOP_MS) / LOOP_MS, cycle = Math.floor(t / LOOP_MS);
   const cx = ox + s.size / 2 - 0.5, cy = oy + s.size / 2 - 0.5;
@@ -198,11 +204,11 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
         const d = Math.hypot(x - cx, (y - cy) * 1.1) / R;
         const band = d < 0.6 ? 1 : d < 0.72 ? ((x + y) % 2 ? 1 : 0.55) : d < 0.84 ? 0.55 : d < 0.94 ? ((x + y) % 2 ? 0.55 : 0.25) : d < 1.02 ? ((x % 2) + (y % 2) === 0 ? 0.25 : 0) : 0;
         const outer = tier.rim && (d >= 0.84 || (d >= 0.72 && (x + y) % 2 === 0));
-        if (band) back.push({ x, y, rgb: outer ? tier.rim! : tier.light, a: tier.glow * band * (0.92 + 0.08 * breath) });
+        if (band) glow.push({ x, y, rgb: outer ? tier.rim! : tier.light, a: tier.glow * band * (0.92 + 0.08 * breath) });
       }
       if (tier.aura > 0 && ring) {
         const band = ring === 1 ? 1 : ring === 2 ? ((x + y) % 2 ? 0.6 : 0.35) : (x + y) % 2 ? 0.3 : 0;
-        if (band) back.push({ x, y, rgb: colors.aura, a: tier.aura * band * pulse });
+        if (band) glow.push({ x, y, rgb: colors.aura, a: tier.aura * band * pulse });
       }
     }
   }
@@ -220,7 +226,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     // edges (owner: "goes out too far")
     const x0 = cx + ((rand(seed, i, gen, 1) + rand(seed, i, gen, 11)) / 2 - 0.5) * s.size * 1.1, y0 = cy + (0.15 + rand(seed, i, gen, 2) * 0.4) * s.size;
     const p = age / life, curve = (rand(seed, i, gen, 13) - 0.5) * 8;
-    const x = Math.round(x0 + curve * p * p), y = Math.round(y0 - rise * (0.65 * p + 0.35 * p * p));
+    const x = Math.round((x0 + curve * p * p) * SUB) / SUB, y = Math.round((y0 - rise * (0.65 * p + 0.35 * p * p)) * SUB) / SUB;
     // cells per second right now → trail length (0–2 cells)
     const v = rise * (0.65 + 0.7 * p) / (life / 1000), trail = v > 9 ? 2 : v > 5 ? 1 : 0;
     // owner: 80 % strength, fading out only over the second half of the rise, gone at the top (a 0.15-s fade-in at
@@ -243,14 +249,9 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       // core, then 1 × 2, then a single cell as they rise.
       const core: (readonly [number, number, number])[] = ember && p < 0.4 ? [[0, 0, 1], [1, 0, 0.9], [0, 1, 0.75], [1, 1, 0.6]]
         : ember && p < 0.7 ? [[0, 0, 1], [0, 1, 0.6]] : [[0, 0, 1]];
-      const inCore = (dx: number, dy: number) => core.some(([cx2, cy2]) => cx2 === dx && cy2 === dy);
-      const halo = new Set<string>();
-      for (const [dx, dy] of core) for (const [hx, hy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-        if (!inCore(dx + hx, dy + hy)) halo.add(`${dx + hx},${dy + hy}`);
-      }
       // no halo over the item (coloured haze on dark cloth turns mauve) and none round the bigger ember shapes (a ring
       // round a block with a light corner read as a bubble, owner): only single-cell motes get one
-      if (layer === back && core.length === 1) for (const k of halo) { const [hx, hy] = k.split(',').map(Number); put(hx!, hy!, rgb, HALO); }
+      if (layer === back && core.length === 1) for (const [hx, hy] of N4) put(hx, hy, rgb, HALO);
       // the trail: fading cells straight below the core
       const foot = Math.max(...core.map(([, dy]) => dy));
       for (let k = 1; k <= trail; k++) put(0, foot + k, rgb, k === 1 ? 0.55 : 0.25);
@@ -280,7 +281,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
   }
 
   const inside = (c: Cell) => c.x >= 0 && c.y >= 0 && c.x < w && c.y < h;
-  return { back: back.filter(inside), front: front.filter(inside) };
+  return { glow, back: back.filter(inside), front: front.filter(inside) };
 }
 
 /** The colours for an item: the per-item brief, else its own tint for the aura with gold (legendary) or brass sparkles. */

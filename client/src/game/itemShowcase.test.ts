@@ -31,13 +31,13 @@ describe('showcaseFrame', () => {
 
   it('keeps the glow and aura off the sprite and everything inside the canvas', () => {
     for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) {
-      const { front } = frame(ms, 'legendary'), { back } = showcaseFrame(ms, { ...SHOWCASE_TIERS.legendary, motes: 0 }, s, colors, 24, 24, 4, 4, 1);
-      for (const c of back) expect(s.solid.has((c.y - 4) * 16 + (c.x - 4)) && c.x >= 4 && c.x < 20 && c.y >= 4 && c.y < 20).toBe(false);
-      for (const c of [...back, ...front]) expect(c.x >= 0 && c.y >= 0 && c.x < 24 && c.y < 24).toBe(true);
+      const { glow, back, front } = frame(ms, 'legendary');
+      for (const c of glow) expect(s.solid.has((c.y - 4) * 16 + (c.x - 4)) && c.x >= 4 && c.x < 20 && c.y >= 4 && c.y < 20).toBe(false);
+      for (const c of [...glow, ...back, ...front]) expect(c.x >= 0 && c.y >= 0 && c.x < 24 && c.y < 24).toBe(true);
     }
   });
-  it('steps at 30 fps: the same picture within a step', () => {
-    expect(frame(1210, 'rare')).toEqual(frame(1230, 'rare'));
+  it('steps at 60 fps: the same picture within a step', () => {
+    expect(frame(1202, 'rare')).toEqual(frame(1214, 'rare'));
   });
   it('common shows only the light disc, nothing over the sprite', () => {
     for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) expect(frame(ms, 'common').front).toHaveLength(0);
