@@ -54,9 +54,9 @@ const PALE_GOLD: Rgb = [255, 228, 140];
  */
 export const SHOWCASE_TIERS: Record<Rarity, Tier> = {
   common: { glow: 0.3, aura: 0, sparkles: 0, glints: 0, motes: 0, refined: false, arm: 1, light: WARM },
-  uncommon: { glow: 0.36, aura: 0.14, sparkles: 0, glints: 0, motes: 20, refined: false, arm: 1, light: WARM },
-  rare: { glow: 0.5, aura: 0.26, sparkles: 3, glints: 1, motes: 24, refined: false, arm: 2, light: SILVER },
-  legendary: { glow: 0.6, aura: 0.34, sparkles: 6, glints: 2, motes: 36, refined: true, arm: 3, light: PALE_GOLD },
+  uncommon: { glow: 0.36, aura: 0.14, sparkles: 0, glints: 0, motes: 60, refined: false, arm: 1, light: WARM },
+  rare: { glow: 0.5, aura: 0.26, sparkles: 3, glints: 1, motes: 72, refined: false, arm: 2, light: SILVER },
+  legendary: { glow: 0.6, aura: 0.34, sparkles: 6, glints: 2, motes: 108, refined: true, arm: 3, light: PALE_GOLD },
 };
 
 /** Per-item colours where the derived tint is not the brief (owner: the cloak gets a purple aura with gold sparkles). */
