@@ -37,12 +37,12 @@ export function ItemShowcase({ src, item, rarity, look }: { src: string; item: s
       // earlier ones: overwriting let a fading mote replace the aura/disc cell under it with a near-transparent one,
       // punching light holes (crosses, streaks) into the aura (owner). The glow canvas is in whole cells; the mote
       // canvases are SUB × finer (one canvas pixel per screen pixel) so motes rise a pixel at a time, each cell still
-      // painting a full cell-sized block
+      // painting a full cell-sized block unless it gives its own size in screen pixels (sparks)
       const paint = (c: HTMLCanvasElement, cells: Cell[], sub: number) => {
         const ctx = c.getContext('2d')!, img = ctx.createImageData(c.width, c.height), d = img.data, cw = c.width, ch = c.height;
-        for (const { x, y, rgb, a } of cells) {
+        for (const { x, y, rgb, a, w: bw = sub, h: bh = sub } of cells) {
           const fx = Math.round(x * sub), fy = Math.round(y * sub);
-          for (let py = Math.max(0, fy); py < Math.min(ch, fy + sub); py++) for (let px = Math.max(0, fx); px < Math.min(cw, fx + sub); px++) {
+          for (let py = Math.max(0, fy); py < Math.min(ch, fy + bh); py++) for (let px = Math.max(0, fx); px < Math.min(cw, fx + bw); px++) {
             const i = (py * cw + px) * 4, da = d[i + 3]! / 255, out = a + da * (1 - a);
             if (out <= 0) continue;
             for (let k = 0; k < 3; k++) d[i + k] = (rgb[k]! * a + d[i + k]! * da * (1 - a)) / out;

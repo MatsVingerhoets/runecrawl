@@ -46,6 +46,12 @@ describe('showcaseFrame', () => {
     const count = (r: 'rare' | 'legendary') => { let n = 0; for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) n += frame(ms, r).front.length; return n; };
     expect(count('legendary')).toBeGreaterThan(count('rare'));
   });
+  it('draws motes as tiny sparks: never bigger than 2 × 2 spark pixels (4 screen px)', () => {
+    for (let ms = 0; ms < LOOP_MS; ms += STEP_MS * 7) {
+      const { back, front } = frame(ms, 'legendary');
+      for (const c of [...back, ...front]) if (c.w !== undefined) expect(Math.max(c.w, c.h ?? 0)).toBeLessThanOrEqual(4);
+    }
+  });
   it('each rarity up has more, faster, brighter motes and at least as many darts', () => {
     const order = (['common', 'uncommon', 'rare', 'legendary'] as const).map((r) => SHOWCASE_TIERS[r]);
     for (let i = 1; i < order.length; i++) {
