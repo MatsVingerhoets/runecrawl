@@ -223,6 +223,11 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
   // the item has nowhere to rise), so they visibly come off the item (owner); the rest from behind it as before (all
   // on the outline made a flame-like sheath down the item's sides)
   const emit = s.rim.filter(([, ry]) => ry > s.size * 0.25);
+  // cooling: born hot (the palette's highlight lifted towards white), its own colour by a third of the way, then
+  // sinking towards the palette's deepest tone as it fades — energy burning off rather than a bead of one colour
+  const tones = tier.palette ?? [colors.spark, colors.spark2], luma = (c: Rgb) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+  const hot = mix(tones[0]!, WHITE, 0.45), deep = tones.reduce((d, c) => (luma(c) < luma(d) ? c : d));
+  const cool = (own: Rgb, p: number): Rgb => (p < 0.35 ? mix(hot, own, p / 0.35) : mix(own, deep, ((p - 0.35) / 0.65) * 0.75));
   for (let i = 0; i < tier.motes; i++) {
     // flowing, not bubbling (owner): each mote has its own speed, speeds up as it rises, follows a gentle curve
     // instead of a side-to-side wobble, and leaves a short fading trail once it moves fast
@@ -242,7 +247,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     // birth keeps a new mote from popping in)
     const a = MOTE_ALPHA * Math.min(1, age / 150) * (p < 0.5 ? 1 : (1 - p) / 0.5);
     const ember = rand(seed, i, gen, 8) < tier.embers;
-    const pal = tier.palette, rgb = pal ? pal[i % pal.length]! : i % 2 ? colors.spark2 : colors.spark, top = pal ? pal[0]! : rgb;
+    const pal = tier.palette, rgb = cool(pal ? pal[i % pal.length]! : i % 2 ? colors.spark2 : colors.spark, p), top = p < 0.35 ? rgb : mix(pal ? pal[0]! : rgb, rgb, 0.5);
     const layer = rand(seed, i, gen, 10) < OVER && p >= 0.05 && p <= 0.6 ? front : back;
     const put = (dx: number, dy: number, c: Rgb, k: number, alpha = a) => {
       const px = x + dx, py = y + dy;
