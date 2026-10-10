@@ -11,7 +11,11 @@ import type { Rarity } from '@runecrawl/shared';
  * slowly, single-pixel glints, a faint sweep; every effect has quiet moments around it. Then "a bit too quiet, especially
  * the higher rarities" → rare / legendary raised again; then "make it more, go with your gut … no need to be restrained,
  * let's find a good one first" → v3: slowly turning light rays behind rare / legendary, a breathing aura, bigger star
- * sparkles that may overlap, a stream of rising motes, a brighter sweep; steep rarity scaling.
+ * sparkles that may overlap, a stream of rising motes, a brighter sweep; steep rarity scaling. Then "the rays look too
+ * much alike, colour alone is not enough" + "all items should bob up and down a bit like the portal" → v4: each rarity
+ * has its own MOTION in the game's rarity colours (history list: rare blue, legendary gold) — legendary a gold
+ * sunburst (long rays one way, short rays the other), rare blue rings pulsing outwards, no rays; uncommon green-tinted
+ * motes; every item bobs 0–2 cells (0–6 px, like the board portal) over a floor shadow that shrinks as it rises.
  * Pure: `analyseSprite` reads the icon once, `showcaseFrame` turns a time into pixels; ItemShowcase.tsx paints them.
  */
 
@@ -38,9 +42,14 @@ export interface Tier {
   glow: number;
   /** Peak alpha of the coloured aura around the silhouette (0 = none). */
   aura: number;
-  /** Light rays turning slowly behind the item: how many, and their peak alpha. */
+  /** Gold rays turning slowly behind the item (legendary): how many, and their peak alpha; a short set turns back. */
   rays: number;
   rayAlpha: number;
+  /** Rings pulsing outwards from the item per loop (rare), and their peak alpha. */
+  ripples: number;
+  rippleAlpha: number;
+  /** The tier's own colour: rings, motes and the sparkles' second colour (the game's rarity colours, deepened). */
+  accent: Rgb;
   sparkles: number;
   /** A sparkle's arm length at its peak, in cells. */
   sparkleSize: number;
@@ -54,10 +63,10 @@ export interface Tier {
 
 /** Rarity → effect strength (owner: common minimal, uncommon motes, rare glow + shimmer, legendary a bit more). */
 export const SHOWCASE_TIERS: Record<Rarity, Tier> = {
-  common: { glow: 0.32, aura: 0, rays: 0, rayAlpha: 0, sparkles: 0, sparkleSize: 1, sweep: 0, glints: 1, motes: 0, refined: false },
-  uncommon: { glow: 0.38, aura: 0.2, rays: 0, rayAlpha: 0, sparkles: 1, sparkleSize: 1, sweep: 0.25, glints: 1, motes: 5, refined: false },
-  rare: { glow: 0.45, aura: 0.32, rays: 6, rayAlpha: 0.42, sparkles: 3, sparkleSize: 2, sweep: 0.38, glints: 2, motes: 7, refined: false },
-  legendary: { glow: 0.55, aura: 0.42, rays: 8, rayAlpha: 0.52, sparkles: 5, sparkleSize: 3, sweep: 0.5, glints: 2, motes: 11, refined: true },
+  common: { glow: 0.32, aura: 0, rays: 0, rayAlpha: 0, ripples: 0, rippleAlpha: 0, accent: [196, 140, 52], sparkles: 0, sparkleSize: 1, sweep: 0, glints: 1, motes: 0, refined: false },
+  uncommon: { glow: 0.38, aura: 0.2, rays: 0, rayAlpha: 0, ripples: 0, rippleAlpha: 0, accent: [120, 150, 50], sparkles: 1, sparkleSize: 1, sweep: 0.25, glints: 1, motes: 5, refined: false },
+  rare: { glow: 0.45, aura: 0.32, rays: 0, rayAlpha: 0, ripples: 2, rippleAlpha: 0.75, accent: [58, 120, 196], sparkles: 3, sparkleSize: 2, sweep: 0.38, glints: 2, motes: 7, refined: false },
+  legendary: { glow: 0.55, aura: 0.42, rays: 8, rayAlpha: 0.55, ripples: 0, rippleAlpha: 0, accent: [228, 150, 30], sparkles: 5, sparkleSize: 3, sweep: 0.5, glints: 2, motes: 11, refined: true },
 };
 
 /** Per-item colours where the derived tint is not the brief (owner: the cloak gets a purple aura with gold sparkles). */
@@ -82,7 +91,10 @@ const GOLD: Rgb = [226, 160, 40];
 const BRASS: Rgb = [196, 140, 52];
 /** Rays: warm gold — a pale sunlight vanished into the light disc on the parchment, the item's purple went mauve-grey. */
 const RAY_GOLD: Rgb = [228, 166, 50];
-const RAY_BRASS: Rgb = [214, 160, 70];
+const SHADOW: Rgb = [92, 64, 30];
+/** The bob (owner: like the board portal, which floats 0–6 px over a shadow): 0–2 cells, one rise and fall per 2 s. */
+export const BOB_CELLS = 2;
+export const BOB_MS = LOOP_MS / 2;
 /** The rays turn once in this time (slow, so they drift rather than spin). */
 const RAY_TURN_MS = 24000;
 
@@ -155,29 +167,62 @@ function sparkle(cx: number, cy: number, step: number, rgb: Rgb, size: number, r
  * The pixels of one moment. `w` × `h` is the canvas in cells, the sprite sits at (`ox`, `oy`). `back` goes under the
  * sprite (glow, motes), `front` over it (sweep, glints, sparkles). `seed` varies the spots per item.
  */
-export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: ShowcaseColors, w: number, h: number, ox: number, oy: number, seed = 0): { back: Cell[]; front: Cell[] } {
+/** How many cells the item floats above its rest position at this moment: an eased rise and fall in whole cells. */
+export function bobLift(ms: number): number {
+  const t = Math.floor(ms / STEP_MS) * STEP_MS;
+  return Math.round(((1 - Math.cos(((t % BOB_MS) / BOB_MS) * Math.PI * 2)) / 2) * BOB_CELLS);
+}
+
+export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: ShowcaseColors, w: number, h: number, ox: number, restY: number, seed = 0): { back: Cell[]; front: Cell[]; lift: number } {
   const back: Cell[] = [], front: Cell[] = [];
   const t = Math.floor(ms / STEP_MS) * STEP_MS;
   const phase = (t % LOOP_MS) / LOOP_MS, cycle = Math.floor(t / LOOP_MS);
-  const cx = ox + s.size / 2 - 0.5, cy = oy + s.size / 2 - 0.5;
+  // the sprite and everything that hugs it (aura, sweep, glints, sparkles) ride the bob; light, rays, rings, motes and
+  // the shadow stay put at the rest position
+  const lift = bobLift(ms), oy = restY - lift;
+  const cx = ox + s.size / 2 - 0.5, cy = restY + s.size / 2 - 0.5;
 
   const local = (x: number, y: number) => (x >= ox && y >= oy && x < ox + s.size && y < oy + s.size ? (y - oy) * s.size + (x - ox) : -1);
   // light disc: stepped bands of warm light with checker dither between them, breathing one cell over the loop;
   // the aura: the item's colour in three bands hugging the silhouette, pulsing softly with the same breath
   const breath = Math.sin(phase * Math.PI * 2);
-  // rays: wedges of light turning slowly behind everything, fading outwards in steps
+  // shadow: a flat dark ellipse on the floor under the item's lowest row, narrower and fainter as it rises
+  {
+    let bottom = 0, left = s.size, right = 0;
+    for (const k of s.solid) { const x = k % s.size, y = Math.floor(k / s.size); bottom = Math.max(bottom, y); left = Math.min(left, x); right = Math.max(right, x); }
+    const sy = restY + bottom + 2, half = ((right - left) / 2) * (0.6 - lift * 0.08), mid = ox + (left + right) / 2;
+    for (let x = Math.floor(mid - half); x <= Math.ceil(mid + half); x++) {
+      const e = Math.abs(x - mid) / half;
+      if (e <= 1) back.push({ x, y: sy, rgb: SHADOW, a: (e < 0.7 ? 0.32 : 0.16) * (1 - lift * 0.15) });
+      if (e <= 0.6) back.push({ x, y: sy + 1, rgb: SHADOW, a: 0.12 * (1 - lift * 0.15) });
+    }
+  }
+
+  // legendary sunburst: long gold rays turning slowly one way, a short set between them turning the other way
   if (tier.rays > 0) {
     const rot = (t / RAY_TURN_MS) * Math.PI * 2, reach = s.size * 0.72;
-    const rayRgb = tier.refined ? RAY_GOLD : RAY_BRASS;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const k = local(x, y);
       if (k >= 0 && s.solid.has(k)) continue;
-      const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) / reach;
+      const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) / reach, ang = Math.atan2(dy, dx);
       if (d > 1 || d < 0.2) continue;
-      const f = (Math.cos(tier.rays * (Math.atan2(dy, dx) - rot)) + 1) / 2;
-      const beam = f > 0.9 ? 1 : f > 0.78 ? ((x + y) % 2 ? 0.5 : 0) : 0;
+      const f = (Math.cos(tier.rays * (ang - rot)) + 1) / 2;
+      const g = (Math.cos(tier.rays * (ang + rot * 1.5) + Math.PI) + 1) / 2;
+      const beam = f > 0.9 ? 1 : f > 0.78 ? ((x + y) % 2 ? 0.5 : 0) : d < 0.7 && g > 0.92 ? 0.6 : 0;
       const fall = d < 0.6 ? 1 : d < 0.8 ? 0.65 : (x + y) % 2 ? 0.35 : 0;
-      if (beam && fall) back.push({ x, y, rgb: rayRgb, a: tier.rayAlpha * beam * fall });
+      if (beam && fall) back.push({ x, y, rgb: RAY_GOLD, a: tier.rayAlpha * beam * fall });
+    }
+  }
+
+  // rare rings: a one-cell ring leaves the light disc and grows outwards, thinning to a dither as it fades
+  for (let i = 0; i < tier.ripples; i++) {
+    const p = ((phase + i / tier.ripples) % 1), r = s.size * (0.42 + p * 0.34), a = tier.rippleAlpha * (1 - p);
+    if (a < 0.05) continue;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const k = local(x, y);
+      if (k >= 0 && s.solid.has(k)) continue;
+      const d = Math.hypot(x - cx, (y - cy) * 1.1);
+      if (Math.abs(d - r) < 0.55 && (p < 0.5 || (x + y) % 2)) back.push({ x, y, rgb: tier.accent, a });
     }
   }
   if (tier.glow > 0 || tier.aura > 0) {
@@ -204,7 +249,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     const x0 = cx + (rand(seed, i, gen, 1) - 0.5) * (s.size + 8), y0 = cy + rand(seed, i, gen, 2) * s.size * 0.45;
     const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1.5), y = Math.round(y0 - p * 16);
     const a = p < 0.12 || p > 0.88 ? 0.3 : p < 0.25 || p > 0.75 ? 0.6 : 0.9;
-    if (x >= 0 && y >= 0 && x < w && y < h) back.push({ x, y, rgb: i % 2 ? colors.spark2 : colors.spark, a });
+    if (x >= 0 && y >= 0 && x < w && y < h) back.push({ x, y, rgb: i % 2 ? tier.accent : colors.spark, a });
   }
 
   // sweep: a soft diagonal band of light crossing the silhouette once per loop, only over its lit pixels (white on the
@@ -239,12 +284,12 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
   }
 
   const inside = (c: Cell) => c.x >= 0 && c.y >= 0 && c.x < w && c.y < h;
-  return { back: back.filter(inside), front: front.filter(inside) };
+  return { back: back.filter(inside), front: front.filter(inside), lift };
 }
 
 /** The colours for an item: the per-item brief, else its own tint for the aura with gold (legendary) or brass sparkles. */
 export function showcaseColors(item: string, s: SpriteInfo, rarity: Rarity): ShowcaseColors {
   const o = SHOWCASE_COLORS[item] ?? {};
   const spark = o.spark ?? (rarity === 'legendary' ? GOLD : BRASS);
-  return { aura: o.aura ?? s.tint, spark, spark2: o.spark2 ?? spark };
+  return { aura: o.aura ?? s.tint, spark, spark2: o.spark2 ?? SHOWCASE_TIERS[rarity].accent };
 }

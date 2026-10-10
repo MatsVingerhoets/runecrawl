@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyseSprite, LOOP_MS, SHOWCASE_TIERS, showcaseColors, showcaseFrame, STEP_MS } from './itemShowcase';
+import { analyseSprite, BOB_CELLS, bobLift, LOOP_MS, SHOWCASE_TIERS, showcaseColors, showcaseFrame, STEP_MS } from './itemShowcase';
 
 /** A 16 × 16 test sprite: a 6 × 6 purple square with a black outline and one white highlight on its top edge. */
 function sprite() {
@@ -29,10 +29,11 @@ describe('showcaseFrame', () => {
   const s = sprite(), colors = showcaseColors('test', s, 'rare');
   const frame = (ms: number, rarity: keyof typeof SHOWCASE_TIERS) => showcaseFrame(ms, SHOWCASE_TIERS[rarity], s, colors, 24, 24, 4, 4, 1);
 
-  it('keeps the glow and aura off the sprite and everything inside the canvas', () => {
+  it('keeps the light, rays, aura and shadow off the (bobbing) sprite and everything inside the canvas', () => {
     for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) {
-      const { front } = frame(ms, 'legendary'), { back } = showcaseFrame(ms, { ...SHOWCASE_TIERS.legendary, motes: 0 }, s, colors, 24, 24, 4, 4, 1);
-      for (const c of back) expect(s.solid.has((c.y - 4) * 16 + (c.x - 4)) && c.x >= 4 && c.x < 20 && c.y >= 4 && c.y < 20).toBe(false);
+      const { front } = frame(ms, 'legendary'), { back, lift } = showcaseFrame(ms, { ...SHOWCASE_TIERS.legendary, motes: 0 }, s, colors, 24, 24, 4, 4, 1);
+      const top = 4 - lift; // the sprite rides the bob
+      for (const c of back) expect(s.solid.has((c.y - top) * 16 + (c.x - 4)) && c.x >= 4 && c.x < 20 && c.y >= top && c.y < top + 16).toBe(false);
       for (const c of [...back, ...front]) expect(c.x >= 0 && c.y >= 0 && c.x < 24 && c.y < 24).toBe(true);
     }
   });
@@ -47,13 +48,34 @@ describe('showcaseFrame', () => {
   it('rare sweeps light over the sprite once per loop, only on lit pixels', () => {
     const swept = new Set<string>();
     const sweepOnly = { ...SHOWCASE_TIERS.rare, sparkles: 0, glints: 0 };
-    for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) for (const c of showcaseFrame(ms, sweepOnly, s, colors, 24, 24, 4, 4, 1).front) swept.add(`${c.x - 4},${c.y - 4}`);
+    for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) {
+      const f = showcaseFrame(ms, sweepOnly, s, colors, 24, 24, 4, 4, 1);
+      for (const c of f.front) swept.add(`${c.x - 4},${c.y - (4 - f.lift)}`); // sprite coordinates, the bob taken out
+    }
     expect(swept.size).toBeGreaterThan(0);
     expect([...swept].some((k) => { const [x, y] = k.split(',').map(Number); return x === 5 || x === 10 || y === 5 || y === 10; })).toBe(false); // the black outline
   });
   it('legendary does more than rare', () => {
     const count = (r: 'rare' | 'legendary') => { let n = 0; for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) n += frame(ms, r).front.length; return n; };
     expect(count('legendary')).toBeGreaterThan(count('rare'));
+  });
+});
+
+describe('bob', () => {
+  it('floats 0–2 whole cells, rests at 0 and peaks mid-way', () => {
+    const lifts = Array.from({ length: LOOP_MS / STEP_MS }, (_, i) => bobLift(i * STEP_MS));
+    expect(Math.min(...lifts)).toBe(0);
+    expect(Math.max(...lifts)).toBe(BOB_CELLS);
+    expect(lifts.every(Number.isInteger)).toBe(true);
+  });
+});
+
+describe('rarity identity', () => {
+  it('legendary turns gold rays, rare pulses rings, never both', () => {
+    expect(SHOWCASE_TIERS.legendary.rays).toBeGreaterThan(0);
+    expect(SHOWCASE_TIERS.legendary.ripples).toBe(0);
+    expect(SHOWCASE_TIERS.rare.ripples).toBeGreaterThan(0);
+    expect(SHOWCASE_TIERS.rare.rays).toBe(0);
   });
 });
 
