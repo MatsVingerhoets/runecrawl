@@ -8,6 +8,7 @@ import { TeamPanel } from './game/TeamPanel';
 import { hereAction } from './game/hud';
 import { ItemModal } from './game/ItemModal';
 import { ModalSprite } from './game/ModalFrame';
+import type { ShowcaseLook } from './game/itemShowcase';
 import { itemIcon } from './game/itemIcon';
 import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
@@ -236,6 +237,25 @@ export function App() {
     if (scene === 'fog-b') return <FogWalk />;
     if (scene === 'boss-door') return <DoorScene />;
     // dev: team-panel-03 — the bottom row with `effects=N` sample effects (icon chips, tooltips, "+N"); `tip=<i>` opens chip i's tooltip
+    // dev: item-anim-01 — owner's idea: four cloaks, all with the legendary animation, each in a rarity's colour family
+    // (mixed tones so it reads as an aura): common light brown, uncommon light green, rare blue/purple, legendary gold/red
+    if (scene === 'showcase-auras') {
+      const looks: [string, ShowcaseLook][] = [
+        ['Common · light brown', { aura: [176, 128, 76], tier: { light: [244, 220, 176], palette: [[250, 232, 190], [196, 146, 88], [170, 120, 70], [214, 170, 110]] } }],
+        ['Uncommon · light green', { aura: [110, 190, 90], tier: { light: [222, 246, 200], palette: [[214, 250, 160], [130, 206, 96], [96, 178, 84], [164, 224, 120]] } }],
+        ['Rare · blue / purple', { aura: [120, 100, 230], tier: { light: [220, 216, 255], palette: [[200, 190, 255], [104, 124, 236], [140, 96, 226], [96, 160, 244], [170, 120, 240]] } }],
+        ['Legendary · gold / red', { aura: [230, 100, 40], tier: { light: [255, 214, 150], palette: [[255, 220, 96], [226, 160, 30], [222, 84, 44], [244, 128, 48], [200, 50, 40]] } }],
+      ];
+      return (
+        <main className="showcase-scene">
+          <div className="showcase-row">
+            {looks.map(([name, look]) => (
+              <figure key={name}><ModalSprite src={itemIcon('cloak')} item="cloak" rarity="legendary" look={look} /><figcaption>{name}</figcaption></figure>
+            ))}
+          </div>
+        </main>
+      );
+    }
     // dev: item-anim-01 — the Item Showcase loops live, every item on its modal stage grouped by rarity; `items=a,b` picks some,
     // `tiers=1` shows each picked item at every rarity (to judge the rarity steps on one item)
     if (scene === 'showcase') {

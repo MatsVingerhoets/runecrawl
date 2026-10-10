@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Rarity } from '@runecrawl/shared';
 import { ItemShowcase } from './ItemShowcase';
+import type { ShowcaseLook } from './itemShowcase';
 import { BUTTON_MIN, buttonArt, CREST_RISE, DIVIDER_MIN, dividerArt, MODAL_COLORS, MODAL_MIN, modalArt, PANEL_MIN, panelArt, PLAQUE_MIN, plaqueArt, STAGE, stageArt, type ArtGrid } from './modalFrame';
 
 /** 1 art px = 2 screen px, the board's density (owner, 2026-10-01). */
@@ -100,10 +101,10 @@ export function ModalPlaque({ children }: { children?: ReactNode }) {
 }
 
 /** The big item sprite on its stage (item-modal-02): halo + corner ticks behind the icon at 144 px (24-px icons ×6, 48-px RD icons ×3), nearest-neighbour, presented by the Item Showcase (item-anim-01). */
-export function ModalSprite({ src, item, rarity = 'common' }: { src: string; item: string; rarity?: Rarity }) {
+export function ModalSprite({ src, item, rarity = 'common', look }: { src: string; item: string; rarity?: Rarity; look?: ShowcaseLook }) {
   return (
     <PixelBox art={stageArt} min={STAGE} className="modal-sprite">
-      <ItemShowcase src={src} item={item} rarity={rarity} />
+      <ItemShowcase src={src} item={item} rarity={rarity} look={look} />
     </PixelBox>
   );
 }

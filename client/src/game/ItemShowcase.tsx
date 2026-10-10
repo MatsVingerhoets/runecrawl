@@ -1,6 +1,6 @@
 import type { Rarity } from '@runecrawl/shared';
 import { useEffect, useRef } from 'react';
-import { analyseSprite, SHOWCASE_TIERS, showcaseColors, showcaseFrame, STEP_MS, type Cell } from './itemShowcase';
+import { analyseSprite, SHOWCASE_TIERS, showcaseColors, showcaseFrame, STEP_MS, type Cell, type ShowcaseLook } from './itemShowcase';
 
 /** The canvas in sprite cells (3 screen px each, like the 48-px icon at 144 px) and where the sprite sits in it. */
 const CELL = 3, W = 56, H = 54, SIZE = 48, OX = (W - SIZE) / 2, OY = (H - SIZE) / 2;
@@ -8,8 +8,10 @@ const CELL = 3, W = 56, H = 54, SIZE = 48, OX = (W - SIZE) / 2, OY = (H - SIZE) 
 /**
  * The modal's big item sprite with the Item Showcase around it (itemShowcase.ts): the icon itself never moves; a glow
  * canvas sits under it and a sparkle canvas over it. `prefers-reduced-motion` gets the glow only, standing still.
+ * `look` overrides the rarity's look (dev experiments only).
  */
-export function ItemShowcase({ src, item, rarity }: { src: string; item: string; rarity: Rarity }) {
+export function ItemShowcase({ src, item, rarity, look }: { src: string; item: string; rarity: Rarity; look?: ShowcaseLook }) {
+  const lookKey = JSON.stringify(look ?? {});
   const back = useRef<HTMLCanvasElement>(null);
   const front = useRef<HTMLCanvasElement>(null);
 
@@ -24,9 +26,11 @@ export function ItemShowcase({ src, item, rarity }: { src: string; item: string;
       p.imageSmoothingEnabled = false;
       p.drawImage(img, 0, 0, SIZE, SIZE);
       const sprite = analyseSprite(p.getImageData(0, 0, SIZE, SIZE).data, SIZE);
-      const colors = showcaseColors(item, sprite, rarity);
+      const over = JSON.parse(lookKey) as ShowcaseLook;
+      const colors = { ...showcaseColors(item, sprite, rarity), ...(over.aura ? { aura: over.aura } : {}) };
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const tier = still ? { ...SHOWCASE_TIERS[rarity], sparkles: 0, glints: 0, motes: 0 } : SHOWCASE_TIERS[rarity];
+      const base = { ...SHOWCASE_TIERS[rarity], ...over.tier };
+      const tier = still ? { ...base, sparkles: 0, glints: 0, motes: 0 } : base;
       const seed = [...item].reduce((h, c) => h * 31 + c.charCodeAt(0), 7);
       // one ImageData per frame (a fillRect per cell was slow in the headless capture); a later cell wins its spot
       const paint = (c: HTMLCanvasElement, cells: Cell[]) => {
@@ -53,7 +57,7 @@ export function ItemShowcase({ src, item, rarity }: { src: string; item: string;
     };
     img.src = src;
     return () => { stopped = true; cancelAnimationFrame(raf); };
-  }, [src, item, rarity]);
+  }, [src, item, rarity, lookKey]);
 
   const box = { width: W * CELL, height: H * CELL };
   return (
