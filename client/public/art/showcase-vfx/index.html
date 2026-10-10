@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Item Showcase — RD VFX directions</title>
+<style>
+  body { margin: 0; padding: 24px 32px; background: #e3c590; color: #2c1f10; font: 16px sans-serif; }
+  body.dark { background: #241a12; color: #e8d9b0; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; opacity: 0.75; }
+  table { border-collapse: separate; border-spacing: 16px 6px; }
+  th { text-align: left; font-size: 18px; opacity: 0.8; }
+  td { text-align: center; vertical-align: top; font-size: 13px; opacity: 0.85; max-width: 288px; }
+  canvas { image-rendering: pixelated; display: block; }
+  .missing { width: 288px; height: 288px; display: flex; align-items: center; justify-content: center; border: 1px dashed currentColor; }
+  label { margin-right: 18px; }
+</style>
+<h1>Item Showcase — Retro Diffusion VFX directions (no item sent; the cloak still is placed on top here)</h1>
+<p>rd_animation__vfx · 96 × 96 · shown at 3× · rows = rarity, columns = direction</p>
+<p>
+  <label><input type="checkbox" id="dark"> dark background</label>
+  <label><input type="checkbox" id="item" checked> show the cloak on top</label>
+  <label>speed <select id="fps"><option>6</option><option selected>10</option><option>14</option></select> fps</label>
+</p>
+<table id="t"></table>
+<script>
+  const rows = { common: ['faint warm light', 'quiet dust motes', 'a soft glint now and then'], uncommon: ['green-tinted glow', 'soft shimmering ring', 'small twinkling sparkles'], rare: ['blue arcane aura', 'blue motes circling', 'shimmering blue halo'], legendary: ['golden radiance', 'golden sparkles and embers', 'regal golden halo'] };
+  const Z = 3, cloak = new Image(); cloak.src = '../ui/ui_item_cloak_01.png';
+  const cells = [];
+  const t = document.getElementById('t');
+  t.innerHTML = '<tr><th></th><th>1</th><th>2</th><th>3</th></tr>';
+  for (const [r, names] of Object.entries(rows)) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<th>${r[0].toUpperCase() + r.slice(1)}</th>`;
+    names.forEach((name, i) => {
+      const td = document.createElement('td'), img = new Image();
+      td.innerHTML = '<div class="missing">not generated yet</div>';
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.height * Z; c.height = img.height * Z; // strip of square frames
+        td.innerHTML = ''; td.append(c, `${r} ${i + 1} · ${name}`);
+        cells.push({ c, img, n: Math.round(img.width / img.height) });
+      };
+      img.src = `${r}-${i + 1}.png`;
+      tr.appendChild(td);
+    });
+    t.appendChild(tr);
+  }
+  const dark = document.getElementById('dark'), item = document.getElementById('item'), fps = document.getElementById('fps');
+  dark.onchange = () => document.body.classList.toggle('dark', dark.checked);
+  let f = 0;
+  const tick = () => {
+    for (const { c, img, n } of cells) {
+      const g = c.getContext('2d'), s = img.height;
+      g.imageSmoothingEnabled = false;
+      g.clearRect(0, 0, c.width, c.height);
+      g.drawImage(img, (f % n) * s, 0, s, s, 0, 0, s * Z, s * Z);
+      if (item.checked && cloak.complete) g.drawImage(cloak, (c.width - 144) / 2, (c.height - 144) / 2, 144, 144);
+    }
+    f++;
+    setTimeout(tick, 1000 / Number(fps.value));
+  };
+  tick();
+</script>

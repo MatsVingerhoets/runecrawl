@@ -770,3 +770,14 @@ feel — common: "a plain but worthwhile item"; uncommon: "something a little sp
 Files: `art/gen/candidates/anim/showcase_<rarity>_cloak-<a–d>.png`, strips + looping page https://runecrawl-dev.matsv.me/art/showcase-rd/index.html.
 
 First look (rare a–d, legendary b/c, uncommon a, common a): RD moves / re-draws the cloak in nearly every take (sway, hem changes) despite "stays mostly static"; the effects are small (a purple outline glow building up, a few specks / motes, white edge flashes, a faint halo arc) and do not clearly escalate with rarity.
+
+### Showcase VFX, text only (owner 2026-10-10: "I DO NOT WANT TO SEND THE ICON … just some vfx animations that we can put the item over")
+
+`rd_animation__vfx`, 96 × 96, `remove_bg`, `return_spritesheet` (4 × 4 grid = 16 frames), **no item image**, $0.07 each. Strips via `node scripts/rd-anim-strip.mjs <sheet> <strip> 96 --clear-black` (only the leftover black background → transparent). Looping page with the cloak placed on top: https://runecrawl-dev.matsv.me/art/showcase-vfx/index.html.
+
+| Round | Seeds | Prompt pattern | Result |
+|---|---|---|---|
+| 1 (4 takes, $0.28) | 9401–9403, 9411 | "<direction>; a looping showcase effect framing an empty space in the centre where an item will be placed; nothing in the middle; slow, calm and elegant; on a plain black background" | taken literally: stone frames, a box, ornamental borders → `v1_showcase_*`, discarded |
+| 2 (12 takes, $0.84) | 9501–9503, 9511–9513, 9521–9523, 9531–9533 | "<direction>; a centred magical effect radiating outward from the middle of the image, filling most of the frame; no border, no frame, no objects; slow, calm and elegant; on a plain black background" | clean, but most effects are small (~30 px) and centred, so the 48-px item hides them; rare-1 (blue ring) frames the item well; rare-2 came out as three wisp pillars; legendary-2 as a burning ground patch |
+
+Round-2 directions: common — faint warm light glow / a few quiet drifting dust motes of light / a single soft white glint of light now and then; uncommon — gentle green-tinted magical glow / soft shimmering green ring of light / a few small twinkling green and white sparkles; rare — blue arcane aura / small motes of blue light slowly circling / shimmering blue halo of light; legendary — golden radiance / golden sparkles and embers rising / regal golden halo with star glints. Files: `art/gen/candidates/vfx/showcase_<rarity>-<n>.png`.
