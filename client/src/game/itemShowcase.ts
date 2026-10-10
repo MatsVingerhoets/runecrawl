@@ -229,9 +229,9 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       put(0, 0, WHITE, 1, 1);
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(dx, dy, top, 0.3, 1);
     } else {
-      // a glowing mote (owner: "flat, not that glowy"): a light core in its colour, brightest at the top, and a faint
-      // halo of the same colour around it (drawn first, so the core sits on top). Embers: a 2 × 2 core, then 1 × 2,
-      // then a single cell as they rise.
+      // a glowing mote (owner: "flat, not that glowy"): a core in its colour with its top cell lifted towards white;
+      // single cells also get a faint halo of the same colour (drawn first, so the core sits on top). Embers: a 2 × 2
+      // core, then 1 × 2, then a single cell as they rise.
       const core: (readonly [number, number, number])[] = ember && p < 0.4 ? [[0, 0, 1], [1, 0, 0.9], [0, 1, 0.75], [1, 1, 0.6]]
         : ember && p < 0.7 ? [[0, 0, 1], [0, 1, 0.6]] : [[0, 0, 1]];
       const inCore = (dx: number, dy: number) => core.some(([cx2, cy2]) => cx2 === dx && cy2 === dy);
@@ -239,8 +239,9 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       for (const [dx, dy] of core) for (const [hx, hy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
         if (!inCore(dx + hx, dy + hy)) halo.add(`${dx + hx},${dy + hy}`);
       }
-      // no halo over the item: coloured haze on dark cloth turns mauve
-      if (layer === back) for (const k of halo) { const [hx, hy] = k.split(',').map(Number); put(hx!, hy!, rgb, HALO); }
+      // no halo over the item (coloured haze on dark cloth turns mauve) and none round the bigger ember shapes (a ring
+      // round a block with a light corner read as a bubble, owner): only single-cell motes get one
+      if (layer === back && core.length === 1) for (const k of halo) { const [hx, hy] = k.split(',').map(Number); put(hx!, hy!, rgb, HALO); }
       // only the top cell is lifted towards white; the rest keep their full colour (lifting all of them washed reds to pink)
       core.forEach(([dx, dy, k], n) => put(dx, dy, n === 0 ? mix(top, WHITE, 0.35) : rgb, k));
     }
