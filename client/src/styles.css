@@ -386,6 +386,12 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* Item Showcase (item-anim-01): glow canvas under the still sprite, sparkle canvas over it, both on the sprite's 3-px grid */
 .item-showcase { position: relative; display: block; flex: none; }
 .item-showcase canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; } /* 24-px icons ×6, 48-px Retro Diffusion icons ×3 (owner 2026-10-04: a bit bigger) */
+/* dev scene /preview?scene=showcase: the loops live on the modal's page colour */
+.showcase-scene { min-height: 100vh; padding: 24px 32px; background: #e3c590; color: #2c1f10; font-family: 'Jersey 10', sans-serif; }
+.showcase-scene h2 { margin: 8px 0 4px; font-size: 30px; color: #6b5a30; }
+.showcase-scene .showcase-row { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.showcase-scene figure { margin: 0; text-align: center; font-size: 20px; }
+.showcase-scene .modal-sprite { margin: 0 auto 2px; }
 /* description panel: Jersey 10 at 2× its 10-px grid */
 .modal-panel { margin: 6px 0 0; }
 .modal-panel > .pixel-box > .pixel-box-content { padding: 9px 14px 11px; font-size: 20px; line-height: 20px; overflow-wrap: anywhere; }

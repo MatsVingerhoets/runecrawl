@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { APP_NAME, newRivalEntries, type ActiveEffect, type FeedEntry, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
+import { APP_NAME, ITEM_DEFS, newRivalEntries, type ActiveEffect, type FeedEntry, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
@@ -7,6 +7,8 @@ import { HudSide, TaskPlaque, useHudScale } from './game/Hud';
 import { TeamPanel } from './game/TeamPanel';
 import { hereAction } from './game/hud';
 import { ItemModal } from './game/ItemModal';
+import { ModalSprite } from './game/ModalFrame';
+import { itemIcon } from './game/itemIcon';
 import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { RewardModal } from './game/RewardModal';
@@ -234,6 +236,25 @@ export function App() {
     if (scene === 'fog-b') return <FogWalk />;
     if (scene === 'boss-door') return <DoorScene />;
     // dev: team-panel-03 — the bottom row with `effects=N` sample effects (icon chips, tooltips, "+N"); `tip=<i>` opens chip i's tooltip
+    // dev: item-anim-01 — the Item Showcase loops live, every item on its modal stage grouped by rarity; `items=a,b` picks some
+    if (scene === 'showcase') {
+      const pick = new URLSearchParams(window.location.search).get('items')?.split(',').filter(Boolean);
+      const defs = ITEM_DEFS.filter((d) => (pick ? pick.includes(d.id) : d.id !== 'skeleton-key'));
+      return (
+        <main className="showcase-scene">
+          {(['legendary', 'rare', 'uncommon', 'common'] as const).map((r) => defs.some((d) => d.rarity === r) && (
+            <section key={r}>
+              <h2>{r[0]!.toUpperCase() + r.slice(1)}</h2>
+              <div className="showcase-row">
+                {defs.filter((d) => d.rarity === r).map((d) => (
+                  <figure key={d.id}><ModalSprite src={itemIcon(d.id)} item={d.id} rarity={d.rarity} /><figcaption>{d.name}</figcaption></figure>
+                ))}
+              </div>
+            </section>
+          ))}
+        </main>
+      );
+    }
     if (scene === 'effects') {
       const n = Number(new URLSearchParams(window.location.search).get('effects') ?? 3);
       const effectsView = { ...previewView, activeEffects: SAMPLE_EFFECTS.slice(0, n) };
