@@ -26,8 +26,6 @@ export interface SpriteInfo {
   dist: Uint8Array;
   /** The brightest opaque cells next to the outline or a dark pixel: where glints flash. */
   bright: readonly (readonly [number, number])[];
-  /** The item's own colour (mean of its saturated pixels): the aura's default. */
-  tint: Rgb;
 }
 
 export interface Tier {
@@ -40,61 +38,39 @@ export interface Tier {
   motes: number;
   /** Share of motes that rise as embers: 2 × 2 at the bottom, tapering to one cell at the top. */
   embers: number;
-  /** Mote colours instead of the item's spark colours, mixed per mote; the first is the highlight (ember tops,
-   * twinkle arms). Null = the item's own spark colours. */
-  palette: readonly Rgb[] | null;
+  /** The rarity's colour family for motes and sparkles, mixed per mote; the first is the highlight (ember tops,
+   * twinkle arms, the hot colour a mote is born with). */
+  palette: readonly Rgb[];
+  /** The aura's colour round the silhouette. */
+  tint: Rgb;
   /** Chance per step that a mote flashes as a small star (0 = never). */
   twinkle: number;
   /** Eight-point sparkles at their peak instead of plus signs. */
   refined: boolean;
   /** Arm length of a sparkle at its peak (cells). */
   arm: number;
-  /** The light disc's colour: the rarity reads at a glance (warm white → cool silver → pale gold). */
+  /** The light disc's colour. */
   light: Rgb;
   /** The disc's outer bands in a second colour (checker-blended where they meet): a two-tone light. */
   rim?: Rgb;
 }
 
-const WARM: Rgb = [255, 250, 232];
-const SILVER: Rgb = [214, 232, 255];
-const PALE_GOLD: Rgb = [255, 228, 140];
+/** The approved animation (owner 2026-10-10: "absolutely fabulous"), shared by every rarity. */
+const SHOWCASE = { glow: 0.6, aura: 0.34, sparkles: 6, glints: 2, motes: 180, embers: 0.4, twinkle: 0.06, refined: true, arm: 3 } as const;
 
 /**
- * Legendary's premium motes: rich gold with a bright gold top (pale gold alone vanishes on parchment). An amber base
- * read as embers (owner: "more like embers, not so much sparkling"), so the darker tone is plain gold and motes
- * twinkle into small white-and-gold stars.
- */
-const RICH_GOLD: Rgb = [226, 160, 30];
-const BRIGHT_GOLD: Rgb = [255, 220, 96];
-const PREMIUM_GOLD: readonly Rgb[] = [BRIGHT_GOLD, RICH_GOLD, RICH_GOLD];
-
-/**
- * Rarity → effect strength (owner: common minimal, uncommon motes, rare glow + shimmer, legendary a bit more). The
- * first pass read "too quiet, especially the higher rarities": a steep step, and the light's colour tells rare from
- * legendary at a glance (the owner turned down rays and rings, 2026-10-10).
+ * Rarity → colour family (owner's idea, 2026-10-10): every rarity runs the same animation and is told apart by its
+ * colours alone — mixed tones so it reads as an aura, a light disc in the family (two-tone where one tone vanished on
+ * the parchment) and an aura in it round the item. Common is gray (light brown vanished on the parchment); rare's disc
+ * is saturated blue with a purple rim (pale lavender read as common's gray); legendary's gold disc has an orange-red rim
+ * (pale gold alone was invisible).
  */
 export const SHOWCASE_TIERS: Record<Rarity, Tier> = {
-  common: { glow: 0.3, aura: 0, sparkles: 0, glints: 0, motes: 0, embers: 0, palette: null, twinkle: 0, refined: false, arm: 1, light: WARM },
-  uncommon: { glow: 0.36, aura: 0.14, sparkles: 0, glints: 0, motes: 30, embers: 0.2, palette: null, twinkle: 0, refined: false, arm: 1, light: WARM },
-  rare: { glow: 0.5, aura: 0.26, sparkles: 3, glints: 1, motes: 72, embers: 0.3, palette: null, twinkle: 0, refined: false, arm: 2, light: SILVER },
-  legendary: { glow: 0.6, aura: 0.34, sparkles: 6, glints: 2, motes: 180, embers: 0.4, palette: PREMIUM_GOLD, twinkle: 0.06, refined: true, arm: 3, light: PALE_GOLD },
+  common: { ...SHOWCASE, tint: [128, 128, 132], light: [238, 238, 236], palette: [[246, 246, 244], [196, 196, 200], [150, 150, 156], [112, 112, 118]] },
+  uncommon: { ...SHOWCASE, tint: [110, 190, 90], light: [222, 246, 200], palette: [[214, 250, 160], [130, 206, 96], [96, 178, 84], [164, 224, 120]] },
+  rare: { ...SHOWCASE, tint: [120, 100, 230], light: [130, 170, 255], rim: [170, 112, 250], palette: [[200, 190, 255], [104, 124, 236], [140, 96, 226], [96, 160, 244], [170, 120, 240]] },
+  legendary: { ...SHOWCASE, tint: [230, 100, 40], light: [255, 214, 92], rim: [240, 118, 56], palette: [[255, 220, 96], [226, 160, 30], [222, 84, 44], [244, 128, 48], [200, 50, 40]] },
 };
-
-/** A look override for experiments (dev preview): tier fields and the aura's colour on top of the rarity's own. */
-export interface ShowcaseLook { tier?: Partial<Tier>; aura?: Rgb }
-
-/** Per-item colours where the derived tint is not the brief (owner: the cloak gets a purple aura with gold sparkles). */
-export const SHOWCASE_COLORS: Record<string, Partial<ShowcaseColors>> = {
-  cloak: { aura: [138, 92, 214], spark: [226, 160, 40], spark2: [132, 84, 212] },
-};
-
-export interface ShowcaseColors {
-  /** The aura's colour (the item's own by default). */
-  aura: Rgb;
-  /** Sparkle arms and motes; `spark2` alternates with it (the cloak: gold and purple). */
-  spark: Rgb;
-  spark2: Rgb;
-}
 
 /**
  * One loop (owner: calm, 2–4 s). The picture steps at 60 fps and motes move in thirds of a cell (10 fps looked
@@ -118,8 +94,6 @@ const MOTE_ALPHA = 0.8;
 const HALO = 0.25;
 /** `c` moved towards `to` by `k` (0–1). */
 const mix = (c: Rgb, to: Rgb, k: number): Rgb => [Math.round(c[0] + (to[0] - c[0]) * k), Math.round(c[1] + (to[1] - c[1]) * k), Math.round(c[2] + (to[2] - c[2]) * k)];
-const GOLD: Rgb = [226, 160, 40];
-const BRASS: Rgb = [196, 140, 52];
 
 /** A small deterministic hash → [0, 1). */
 const rand = (...n: number[]): number => {
@@ -128,31 +102,27 @@ const rand = (...n: number[]): number => {
   return ((h >>> 0) % 100000) / 100000;
 };
 
-/** Reads an RGBA icon (size × size) once: silhouette, rim, bright edge pixels and its tint. */
 /** The four direct neighbours. */
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
+/** Reads an RGBA icon (size × size) once: silhouette, rim and bright edge pixels. */
 export function analyseSprite(rgba: Uint8ClampedArray | Uint8Array, size: number): SpriteInfo {
   const at = (x: number, y: number) => (y * size + x) * 4;
   const opaque = (x: number, y: number) => x >= 0 && y >= 0 && x < size && y < size && rgba[at(x, y) + 3]! > 128;
   const lum = (x: number, y: number) => { const i = at(x, y); return 0.3 * rgba[i]! + 0.59 * rgba[i + 1]! + 0.11 * rgba[i + 2]!; };
   const solid = new Set<number>(), rim: [number, number][] = [], lit: [number, number, number][] = [];
-  let r = 0, g = 0, b = 0, n = 0;
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     if (!opaque(x, y)) {
       if (N4.some(([dx, dy]) => opaque(x + dx, y + dy))) rim.push([x, y]);
       continue;
     }
     solid.add(y * size + x);
-    const i = at(x, y), max = Math.max(rgba[i]!, rgba[i + 1]!, rgba[i + 2]!), min = Math.min(rgba[i]!, rgba[i + 1]!, rgba[i + 2]!);
-    if (max - min > 40) { r += rgba[i]!; g += rgba[i + 1]!; b += rgba[i + 2]!; n++; }
     // a glint sits on a light pixel with a dark or empty neighbour: an edge highlight, not the middle of a flat face
     const l = lum(x, y);
     if (N4.some(([dx, dy]) => !opaque(x + dx, y + dy) || lum(x + dx, y + dy) < l - 70)) lit.push([x, y, l]);
   }
   lit.sort((p, q) => q[2] - p[2]);
   const bright = lit.slice(0, Math.max(4, Math.ceil(lit.length * 0.12))).map(([x, y]) => [x, y] as const);
-  const tint: Rgb = n ? [Math.round(r / n), Math.round(g / n), Math.round(b / n)] : BRASS;
   // steps from the silhouette, 1–3, by breadth-first growth (4-neighbour)
   const dist = new Uint8Array(size * size);
   let ring = rim.slice();
@@ -166,7 +136,7 @@ export function analyseSprite(rgba: Uint8ClampedArray | Uint8Array, size: number
     ring = d < 3 ? next : [];
   }
   for (let k = 0; k < dist.length; k++) if (dist[k]! > 3) dist[k] = 0;
-  return { size, solid, dist, rim, bright, tint };
+  return { size, solid, dist, rim, bright };
 }
 
 /** One sparkle's look by its age step: dot → plus (→ eight-point star when refined) → dot. */
@@ -184,7 +154,7 @@ function sparkle(cx: number, cy: number, step: number, rgb: Rgb, refined: boolea
  * disc and the aura, whole cells) and `back` (most motes) go under the sprite, `front` over it (glints, sparkles, some
  * motes). `seed` varies the spots per item.
  */
-export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: ShowcaseColors, w: number, h: number, ox: number, oy: number, seed = 0): { glow: Cell[]; back: Cell[]; front: Cell[] } {
+export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, w: number, h: number, ox: number, oy: number, seed = 0): { glow: Cell[]; back: Cell[]; front: Cell[] } {
   const glow: Cell[] = [], back: Cell[] = [], front: Cell[] = [];
   const t = Math.floor(ms / STEP_MS) * STEP_MS;
   const phase = (t % LOOP_MS) / LOOP_MS, cycle = Math.floor(t / LOOP_MS);
@@ -212,7 +182,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       }
       if (tier.aura > 0 && ring) {
         const band = ring === 1 ? 1 : ring === 2 ? ((x + y) % 2 ? 0.6 : 0.35) : (x + y) % 2 ? 0.3 : 0;
-        if (band) glow.push({ x, y, rgb: colors.aura, a: tier.aura * band * pulse });
+        if (band) glow.push({ x, y, rgb: tier.tint, a: tier.aura * band * pulse });
       }
     }
   }
@@ -227,7 +197,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
   const emit = s.rim.filter(([, ry]) => ry > s.size * 0.25);
   // cooling: born hot (the palette's highlight lifted towards white), its own colour by a third of the way, then
   // sinking towards the palette's deepest tone as it fades — energy burning off rather than a bead of one colour
-  const tones = tier.palette ?? [colors.spark, colors.spark2], luma = (c: Rgb) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+  const tones = tier.palette, luma = (c: Rgb) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
   const hot = mix(tones[0]!, WHITE, 0.45), deep = tones.reduce((d, c) => (luma(c) < luma(d) ? c : d));
   const cool = (own: Rgb, p: number): Rgb => (p < 0.35 ? mix(hot, own, p / 0.35) : mix(own, deep, ((p - 0.35) / 0.65) * 0.75));
   for (let i = 0; i < tier.motes; i++) {
@@ -258,7 +228,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     const a = Math.min(1, MOTE_ALPHA * strength) * Math.min(1, age / 150) * (p < 0.5 ? 1 : (1 - p) / 0.5);
     // embers stay behind the item: a bright 2 × 2 block over the cloth read as a blob
     const ember = !near && rand(seed, i, gen, 8) < tier.embers;
-    const pal = tier.palette, rgb = cool(pal ? pal[i % pal.length]! : i % 2 ? colors.spark2 : colors.spark, p), top = p < 0.35 ? rgb : mix(pal ? pal[0]! : rgb, rgb, 0.5);
+    const pal = tier.palette, rgb = cool(pal[i % pal.length]!, p), top = p < 0.35 ? rgb : mix(pal[0]!, rgb, 0.5);
     const layer = near && p >= 0.05 && p <= 0.6 ? front : back;
     const put = (dx: number, dy: number, c: Rgb, k: number, alpha = a) => {
       const px = x + dx, py = y + dy;
@@ -300,18 +270,11 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     const age = Math.floor(((t + off) % period) / BEAT_MS), gen = Math.floor((t + off) / period);
     if (age > 4) continue;
     const [rx, ry] = s.rim[Math.floor(rand(seed, i, gen, 6) * s.rim.length)]!;
-    // in the tier's palette when it has one, so the sparkles match the motes (the item's own gold stood out, owner)
-    const rgb = tier.palette ? tier.palette[i % tier.palette.length]! : i % 2 ? colors.spark2 : colors.spark;
+    // in the rarity's colours, so the sparkles match the motes (the item's own gold stood out, owner)
+    const rgb = tier.palette[i % tier.palette.length]!;
     sparkle(ox + rx, oy + ry, age, rgb, tier.refined, tier.arm, front);
   }
 
   const inside = (c: Cell) => c.x >= 0 && c.y >= 0 && c.x < w && c.y < h;
   return { glow, back: back.filter(inside), front: front.filter(inside) };
-}
-
-/** The colours for an item: the per-item brief, else its own tint for the aura with gold (legendary) or brass sparkles. */
-export function showcaseColors(item: string, s: SpriteInfo, rarity: Rarity): ShowcaseColors {
-  const o = SHOWCASE_COLORS[item] ?? {};
-  const spark = o.spark ?? (rarity === 'legendary' ? GOLD : BRASS);
-  return { aura: o.aura ?? s.tint, spark, spark2: o.spark2 ?? spark };
 }

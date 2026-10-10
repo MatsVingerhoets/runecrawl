@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyseSprite, LOOP_MS, SHOWCASE_TIERS, showcaseColors, showcaseFrame, STEP_MS } from './itemShowcase';
+import { analyseSprite, LOOP_MS, SHOWCASE_TIERS, showcaseFrame, STEP_MS } from './itemShowcase';
 
 /** A 16 × 16 test sprite: a 6 × 6 purple square with a black outline and one white highlight on its top edge. */
 function sprite() {
@@ -19,15 +19,14 @@ describe('analyseSprite', () => {
     expect(s.dist[2 * 16 + 7]).toBe(3);
     expect(s.dist[0]).toBe(0); // far corner: no aura
   });
-  it('puts glints on light edge pixels and takes the tint from saturated pixels', () => {
+  it('puts glints on light edge pixels', () => {
     expect(s.bright[0]).toEqual([7, 6]);
-    expect(s.tint).toEqual([120, 80, 200]);
   });
 });
 
 describe('showcaseFrame', () => {
-  const s = sprite(), colors = showcaseColors('test', s, 'rare');
-  const frame = (ms: number, rarity: keyof typeof SHOWCASE_TIERS) => showcaseFrame(ms, SHOWCASE_TIERS[rarity], s, colors, 24, 24, 4, 4, 1);
+  const s = sprite();
+  const frame = (ms: number, rarity: keyof typeof SHOWCASE_TIERS) => showcaseFrame(ms, SHOWCASE_TIERS[rarity], s, 24, 24, 4, 4, 1);
 
   it('keeps the glow and aura off the sprite and everything inside the canvas', () => {
     for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) {
@@ -39,19 +38,10 @@ describe('showcaseFrame', () => {
   it('steps at 60 fps: the same picture within a step', () => {
     expect(frame(1202, 'rare')).toEqual(frame(1214, 'rare'));
   });
-  it('common shows only the light disc, nothing over the sprite', () => {
-    for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) expect(frame(ms, 'common').front).toHaveLength(0);
-  });
-  it('legendary does more than rare', () => {
-    const count = (r: 'rare' | 'legendary') => { let n = 0; for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) n += frame(ms, r).front.length; return n; };
-    expect(count('legendary')).toBeGreaterThan(count('rare'));
-  });
-});
-
-describe('showcaseColors', () => {
-  it('uses the owner brief for the cloak: purple aura, gold and purple sparkles', () => {
-    const c = showcaseColors('cloak', sprite(), 'rare');
-    expect(c.spark).not.toEqual(c.spark2);
-    expect(c.aura[2]).toBeGreaterThan(c.aura[0]);
+  it('every rarity runs the same animation, only in its own colours', () => {
+    const shape = (r: keyof typeof SHOWCASE_TIERS) => { const f = frame(2000, r); return [...f.glow, ...f.back, ...f.front].map((c) => [c.x, c.y]); };
+    for (const r of ['common', 'uncommon', 'rare'] as const) expect(shape(r)).toEqual(shape('legendary'));
+    const tints = new Set(Object.values(SHOWCASE_TIERS).map((t) => t.tint.join()));
+    expect(tints.size).toBe(4);
   });
 });

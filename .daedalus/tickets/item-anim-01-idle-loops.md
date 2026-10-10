@@ -2,10 +2,12 @@
 title: Item Showcase — present the item in the modal (was: idle animations)
 status: doing
 created: 2026-10-01
-updated: 2026-10-09
+updated: 2026-10-10
 ---
 
-**2026-10-10 owner — reusable showcase system (current plan):** one base showcase animation language per rarity (common / uncommon / rare / legendary), consistent across items; each item may only customise accent colour, glow hue, sparkle placement, glint placement and one small thematic flourish. The sprite stays static; the effect presents it. Built as reusable UI/VFX layers in-engine, NOT per-item frame-by-frame animations. RD explores the directions first — **with no item image sent** (owner: "it is animating the cloak itself … I expect just VFX animations we can put the item over") → `rd_animation__vfx`, text only, 96×96, transparent, $0.07 a take; 3 directions per rarity, reviewed with the untouched cloak placed on top: https://runecrawl-dev.matsv.me/art/showcase-vfx/index.html. Once a direction per rarity is approved it is the standard rarity language. Steps:
+**CURRENT STATE (2026-10-10):** the approved look (owner: "absolutely fabulous", preview 3eee009) is in the game. Every rarity runs ONE shared code-drawn animation (light disc, aura, rim sparkles, glints, 180 motes at 60 fps: 45 % born on the item outline, colour cooling as they rise, near/mid/far depth, births pulsing with the light) and is told apart only by its colour family in `SHOWCASE_TIERS`: common gray, uncommon light green, rare blue/purple (two-tone disc), legendary gold/red (two-tone disc). Per-item colours (`SHOWCASE_COLORS`) and the dev `look` override are gone. RD was dropped for the showcase (DECISIONS 2026-10-10). Real modal, one item per rarity: https://runecrawl-dev.matsv.me/art/showcase-modal-rarities.png. Only open item: the owner checks the real modal.
+
+**Earlier plan (2026-10-10, superseded):** one base showcase animation language per rarity (common / uncommon / rare / legendary), consistent across items; each item may only customise accent colour, glow hue, sparkle placement, glint placement and one small thematic flourish. The sprite stays static; the effect presents it. Built as reusable UI/VFX layers in-engine, NOT per-item frame-by-frame animations. RD explores the directions first — **with no item image sent** (owner: "it is animating the cloak itself … I expect just VFX animations we can put the item over") → `rd_animation__vfx`, text only, 96×96, transparent, $0.07 a take; 3 directions per rarity, reviewed with the untouched cloak placed on top: https://runecrawl-dev.matsv.me/art/showcase-vfx/index.html. Once a direction per rarity is approved it is the standard rarity language. Steps:
 - [ ] RD VFX exploration, 3 per rarity (12 × $0.07) → owner picks one direction per rarity
 - [ ] Decide the layer: the approved RD VFX loop itself (one per rarity, tinted per item — needs the owner's OK, RD output) or an in-engine layer drawn to match it
 - [ ] Per-item settings table (accent, glow hue, sparkle spots, glint spots, one flourish) + the cloak as first item
@@ -18,8 +20,7 @@ Built 2026-10-09: `client/src/game/itemShowcase.ts` (pure: `analyseSprite` + `sh
 Acceptance criteria (Item Showcase):
 - [x] One generic effect for every modal item preview; the sprite itself never moves
 - [x] Glow, sparkles around the silhouette, glints on bright edges, slow sweep, drifting motes; calm 3.6-s loop
-- [x] Rarity scales it (common: light disc only → legendary: stronger glow, eight-point sparkles)
-- [x] Cloak: purple aura, gold + purple sparkles
+- [x] Rarity reads at a glance: one shared animation, a colour family per rarity (owner's idea, replaces the earlier strength scaling and per-item colours)
 - [x] `prefers-reduced-motion`: the glow only, standing still; the hotbar never animates
 - [ ] Owner approves it in the real modal
 
