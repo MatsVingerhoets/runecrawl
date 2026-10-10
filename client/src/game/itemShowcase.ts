@@ -95,9 +95,14 @@ export interface ShowcaseColors {
   spark2: Rgb;
 }
 
-/** One loop (owner: calm, 2–4 s); the picture steps at 10 fps like hand-made frames. */
+/**
+ * One loop (owner: calm, 2–4 s). The picture steps at 30 fps (10 fps looked "botched": a rising mote stalled and
+ * jumped); short flashes (sparkles, glints, twinkles) keep their own 100-ms beat (`BEAT_MS`) so they last as long as
+ * before.
+ */
 export const LOOP_MS = 3600;
-export const STEP_MS = 100;
+export const STEP_MS = 1000 / 30;
+const BEAT_MS = 100;
 
 const WHITE: Rgb = [255, 250, 232];
 /** Share of motes that drift in front of the item instead of behind it. */
@@ -172,12 +177,13 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
   const cx = ox + s.size / 2 - 0.5, cy = oy + s.size / 2 - 0.5;
 
   const local = (x: number, y: number) => (x >= ox && y >= oy && x < ox + s.size && y < oy + s.size ? (y - oy) * s.size + (x - ox) : -1);
-  // light disc: stepped bands of warm light with checker dither between them, breathing one cell over the loop;
-  // the aura: the item's colour in three bands hugging the silhouette, pulsing softly with the same breath
+  // light disc: stepped bands of warm light with checker dither between them; the aura: the item's colour in three
+  // bands hugging the silhouette. Both breathe in strength over the loop, smoothly (a disc that grew a whole cell and
+  // a 3-step pulse popped at 30 fps)
   const breath = Math.sin(phase * Math.PI * 2);
   if (tier.glow > 0 || tier.aura > 0) {
-    const R = s.size * 0.5 + 2 + Math.round(breath);
-    const pulse = breath > 0.5 ? 1 : breath < -0.5 ? 0.7 : 0.85;
+    const R = s.size * 0.5 + 2;
+    const pulse = 0.85 + 0.15 * breath;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const k = local(x, y);
       if (k >= 0 && s.solid.has(k)) continue;
@@ -190,7 +196,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       const d = Math.hypot(x - cx, (y - cy) * 1.1) / R;
       const band = d < 0.6 ? 1 : d < 0.72 ? ((x + y) % 2 ? 1 : 0.55) : d < 0.84 ? 0.55 : d < 0.94 ? ((x + y) % 2 ? 0.55 : 0.25) : d < 1.02 ? ((x % 2) + (y % 2) === 0 ? 0.25 : 0) : 0;
       const outer = tier.rim && (d >= 0.84 || (d >= 0.72 && (x + y) % 2 === 0));
-      if (band) back.push({ x, y, rgb: outer ? tier.rim! : tier.light, a: tier.glow * band });
+      if (band) back.push({ x, y, rgb: outer ? tier.rim! : tier.light, a: tier.glow * band * (0.92 + 0.08 * breath) });
     }
   }
 
@@ -204,7 +210,8 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     // edges (owner: "goes out too far")
     const x0 = cx + ((rand(seed, i, gen, 1) + rand(seed, i, gen, 11)) / 2 - 0.5) * s.size * 1.1, y0 = cy + (0.15 + rand(seed, i, gen, 2) * 0.4) * s.size;
     const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1), y = Math.round(y0 - p * 14);
-    const a = Math.min(1, (p < 0.15 || p > 0.85 ? 0.25 : p < 0.3 || p > 0.7 ? 0.45 : 0.65) * tier.moteAlpha);
+    // fades in and out smoothly over its life (three hard steps popped at 30 fps)
+    const a = Math.min(1, (0.2 + 0.45 * Math.sin(p * Math.PI)) * tier.moteAlpha);
     const ember = rand(seed, i, gen, 8) < tier.embers;
     const pal = tier.palette, rgb = pal ? pal[i % pal.length]! : i % 2 ? colors.spark2 : colors.spark, top = pal ? pal[0]! : rgb;
     const layer = rand(seed, i, gen, 10) < OVER && p >= 0.3 && p <= 0.7 ? front : back;
@@ -212,7 +219,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       const px = x + dx, py = y + dy;
       if (px >= 0 && py >= 0 && px < w && py < h) layer.push({ x: px, y: py, rgb: c, a: Math.min(1, alpha * k) });
     };
-    if (rand(seed, i, Math.floor(t / STEP_MS), 9) < tier.twinkle) {
+    if (rand(seed, i, Math.floor(t / BEAT_MS), 9) < tier.twinkle) {
       // a twinkle: a white core with highlight arms for one step, at full strength whatever the mote's fade
       put(0, 0, WHITE, 1, 1);
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(dx, dy, top, 0.95, 1);
@@ -227,7 +234,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
 
   // glints: a bright edge pixel flashes for a few steps, once per loop each, at its own moment
   for (let i = 0; i < tier.glints && s.bright.length; i++) {
-    const at = (0.1 + 0.45 * i + rand(seed, i, 3) * 0.1) % 1, step = Math.floor((phase - at) * LOOP_MS / STEP_MS);
+    const at = (0.1 + 0.45 * i + rand(seed, i, 3) * 0.1) % 1, step = Math.floor((phase - at) * LOOP_MS / BEAT_MS);
     if (step < 0 || step > 3) continue;
     const [bx, by] = s.bright[Math.floor(rand(seed, i, cycle, 4) * s.bright.length)]!;
     front.push({ x: ox + bx, y: oy + by, rgb: WHITE, a: step === 1 || step === 2 ? 1 : 0.55 });
@@ -237,7 +244,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
   // sparkles: just outside the silhouette, each slot on its own rhythm, a new spot every cycle
   for (let i = 0; i < tier.sparkles && s.rim.length; i++) {
     const period = LOOP_MS / 2, off = (i / tier.sparkles) * period + rand(seed, i, 5) * 300;
-    const age = Math.floor(((t + off) % period) / STEP_MS), gen = Math.floor((t + off) / period);
+    const age = Math.floor(((t + off) % period) / BEAT_MS), gen = Math.floor((t + off) / period);
     if (age > 4) continue;
     const [rx, ry] = s.rim[Math.floor(rand(seed, i, gen, 6) * s.rim.length)]!;
     sparkle(ox + rx, oy + ry, age, i % 2 ? colors.spark2 : colors.spark, tier.refined, tier.arm, front);

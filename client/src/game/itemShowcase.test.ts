@@ -36,8 +36,8 @@ describe('showcaseFrame', () => {
       for (const c of [...back, ...front]) expect(c.x >= 0 && c.y >= 0 && c.x < 24 && c.y < 24).toBe(true);
     }
   });
-  it('steps at 10 fps: the same picture within a step', () => {
-    expect(frame(1210, 'rare')).toEqual(frame(1290, 'rare'));
+  it('steps at 30 fps: the same picture within a step', () => {
+    expect(frame(1210, 'rare')).toEqual(frame(1230, 'rare'));
   });
   it('common shows only the light disc, nothing over the sprite', () => {
     for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) expect(frame(ms, 'common').front).toHaveLength(0);
