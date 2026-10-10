@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { APP_NAME, ITEM_DEFS, newRivalEntries, type ActiveEffect, type FeedEntry, type Me, type MeResponse, type TeamView } from '@runecrawl/shared';
+import { APP_NAME, ITEM_DEFS, newRivalEntries, type ActiveEffect, type FeedEntry, type Me, type MeResponse, type Rarity, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
@@ -237,20 +237,21 @@ export function App() {
     if (scene === 'fog-b') return <FogWalk />;
     if (scene === 'boss-door') return <DoorScene />;
     // dev: team-panel-03 — the bottom row with `effects=N` sample effects (icon chips, tooltips, "+N"); `tip=<i>` opens chip i's tooltip
-    // dev: item-anim-01 — owner's idea: four cloaks, all with the legendary animation, each in a rarity's colour family
+    // dev: item-anim-01 — owner's idea: four cloaks, each with its own rarity's motion and a rarity colour family
     // (mixed tones so it reads as an aura): common gray / light gray (light brown vanished on the parchment), uncommon light green, rare blue/purple, legendary gold/red
     if (scene === 'showcase-auras') {
-      const looks: [string, ShowcaseLook][] = [
-        ['Common · gray / light gray', { aura: [128, 128, 132], tier: { light: [238, 238, 236], palette: [[246, 246, 244], [196, 196, 200], [150, 150, 156], [112, 112, 118]] } }],
-        ['Uncommon · light green', { aura: [110, 190, 90], tier: { light: [222, 246, 200], palette: [[214, 250, 160], [130, 206, 96], [96, 178, 84], [164, 224, 120]] } }],
-        ['Rare · blue / purple', { aura: [120, 100, 230], tier: { light: [130, 170, 255], rim: [170, 112, 250], palette: [[200, 190, 255], [104, 124, 236], [140, 96, 226], [96, 160, 244], [170, 120, 240]] } }],
-        ['Legendary · gold / red', { aura: [230, 100, 40], tier: { light: [255, 214, 92], rim: [240, 118, 56], palette: [[255, 220, 96], [226, 160, 30], [222, 84, 44], [244, 128, 48], [200, 50, 40]] } }],
+      // each cloak runs its OWN rarity's motion (`SHOWCASE_TIERS`); the look only swaps in the colour family
+      const looks: [Rarity, string, ShowcaseLook][] = [
+        ['common', 'Common · gray / light gray', { aura: [128, 128, 132], tier: { light: [238, 238, 236], palette: [[246, 246, 244], [196, 196, 200], [150, 150, 156], [112, 112, 118]] } }],
+        ['uncommon', 'Uncommon · light green', { aura: [110, 190, 90], tier: { light: [222, 246, 200], palette: [[214, 250, 160], [130, 206, 96], [96, 178, 84], [164, 224, 120]] } }],
+        ['rare', 'Rare · blue / purple', { aura: [120, 100, 230], tier: { light: [130, 170, 255], rim: [170, 112, 250], palette: [[200, 190, 255], [104, 124, 236], [140, 96, 226], [96, 160, 244], [170, 120, 240]] } }],
+        ['legendary', 'Legendary · gold / red', { aura: [230, 100, 40], tier: { light: [255, 214, 92], rim: [240, 118, 56], palette: [[255, 220, 96], [226, 160, 30], [222, 84, 44], [244, 128, 48], [200, 50, 40]] } }],
       ];
       return (
         <main className="showcase-scene">
           <div className="showcase-row">
-            {looks.map(([name, look]) => (
-              <figure key={name}><ModalSprite src={itemIcon('cloak')} item="cloak" rarity="legendary" look={look} /><figcaption>{name}</figcaption></figure>
+            {looks.map(([rarity, name, look]) => (
+              <figure key={name}><ModalSprite src={itemIcon('cloak')} item="cloak" rarity={rarity} look={look} /><figcaption>{name}</figcaption></figure>
             ))}
           </div>
         </main>

@@ -37,7 +37,10 @@ export interface Tier {
   aura: number;
   sparkles: number;
   glints: number;
+  /** Motes alive at any moment (each respawns as soon as it fades, so this is also the density). */
   motes: number;
+  /** How the motes move: each rarity has its own character, not just more of the same. */
+  motion: MoteMotion;
   /** Share of motes that rise as embers: 2 × 2 at the bottom, tapering to one cell at the top. */
   embers: number;
   /** Mote colours instead of the item's spark colours, mixed per mote; the first is the highlight (ember tops,
@@ -53,6 +56,26 @@ export interface Tier {
   light: Rgb;
   /** The disc's outer bands in a second colour (checker-blended where they meet): a two-tone light. */
   rim?: Rgb;
+}
+
+/**
+ * Mote movement per rarity. Every mote is one of three characters, fixed for that mote: a DRIFTER floats up slowly
+ * along a wide gentle arc, a RISER starts slow and speeds up, a DART shoots up fast and eases off at the end with a
+ * trail behind it. Shares of drifters and darts; the rest are risers.
+ */
+export interface MoteMotion {
+  /** Lifetime range (ms) of a riser; drifters live longer, darts shorter. Shorter = faster. */
+  life: readonly [number, number];
+  /** How far a riser climbs over its life (cells), range; drifters climb less, darts more. */
+  rise: readonly [number, number];
+  drift: number;
+  dart: number;
+  /** Side movement (cells): the largest sideways arc a mote makes. */
+  sway: number;
+  /** A mote's strength before it starts fading. */
+  alpha: number;
+  /** How far a mote's bright top cell is lifted towards white (0–1): higher rarities burn brighter. */
+  lift: number;
 }
 
 const WARM: Rgb = [255, 250, 232];
@@ -74,10 +97,18 @@ const PREMIUM_GOLD: readonly Rgb[] = [BRIGHT_GOLD, RICH_GOLD, RICH_GOLD];
  * legendary at a glance (the owner turned down rays and rings, 2026-10-10).
  */
 export const SHOWCASE_TIERS: Record<Rarity, Tier> = {
-  common: { glow: 0.3, aura: 0, sparkles: 0, glints: 0, motes: 0, embers: 0, palette: null, twinkle: 0, refined: false, arm: 1, light: WARM },
-  uncommon: { glow: 0.36, aura: 0.14, sparkles: 0, glints: 0, motes: 30, embers: 0.2, palette: null, twinkle: 0, refined: false, arm: 1, light: WARM },
-  rare: { glow: 0.5, aura: 0.26, sparkles: 3, glints: 1, motes: 72, embers: 0.3, palette: null, twinkle: 0, refined: false, arm: 2, light: SILVER },
-  legendary: { glow: 0.6, aura: 0.34, sparkles: 6, glints: 2, motes: 180, embers: 0.4, palette: PREMIUM_GOLD, twinkle: 0.06, refined: true, arm: 3, light: PALE_GOLD },
+  // common: almost nothing — a few faint specks drifting up slowly, close to the item
+  common: { glow: 0.3, aura: 0, sparkles: 0, glints: 0, motes: 6, embers: 0, palette: null, twinkle: 0, refined: false, arm: 1, light: WARM,
+    motion: { life: [2600, 3400], rise: [7, 11], drift: 1, dart: 0, sway: 0.8, alpha: 0.6, lift: 0.15 } },
+  // uncommon: gentle but clearly there — calm drifters and risers, no darts
+  uncommon: { glow: 0.36, aura: 0.14, sparkles: 0, glints: 0, motes: 30, embers: 0.15, palette: null, twinkle: 0, refined: false, arm: 1, light: WARM,
+    motion: { life: [1700, 2600], rise: [12, 18], drift: 0.45, dart: 0, sway: 1, alpha: 0.8, lift: 0.3 } },
+  // rare: energetic — faster risers, the first darts, the odd twinkle
+  rare: { glow: 0.5, aura: 0.26, sparkles: 3, glints: 1, motes: 72, embers: 0.25, palette: null, twinkle: 0.015, refined: false, arm: 2, light: SILVER,
+    motion: { life: [1050, 1900], rise: [16, 25], drift: 0.25, dart: 0.2, sway: 1.2, alpha: 0.88, lift: 0.55 } },
+  // legendary: powerful — dense, fast, many darts streaking up between slow drifters, twinkling into stars
+  legendary: { glow: 0.6, aura: 0.34, sparkles: 6, glints: 2, motes: 180, embers: 0.3, palette: PREMIUM_GOLD, twinkle: 0.05, refined: true, arm: 3, light: PALE_GOLD,
+    motion: { life: [700, 1500], rise: [20, 32], drift: 0.15, dart: 0.35, sway: 1.5, alpha: 0.95, lift: 0.6 } },
 };
 
 /** A look override for experiments (dev preview): tier fields and the aura's colour on top of the rarity's own. */
@@ -108,8 +139,6 @@ const BEAT_MS = 100;
 const WHITE: Rgb = [255, 250, 232];
 /** Share of motes that drift in front of the item instead of behind it. */
 const OVER = 0.25;
-/** A mote's strength before it starts fading (owner: 80 %). */
-const MOTE_ALPHA = 0.8;
 /** A mote's halo strength relative to its core. */
 const HALO = 0.25;
 /** `c` moved towards `to` by `k` (0–1). */
@@ -213,28 +242,38 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     }
   }
 
-  // motes: cells rising slowly from the item's lower half, fading in and out in steps; embers start as a 2 × 2 block
-  // and taper (a cell with a fainter one under it, then a single cell) as they rise. A quarter drift in front of the
-  // item (owner: "go over the cloak a bit") while at full strength; faint gold over dark cloth turned into brown
-  // smudges, so they fade in and out behind it.
+  // motes: rising from the item's lower half, each with its own character (`MoteMotion`), speed, arc and start; every
+  // mote respawns somewhere new the moment it fades, at its own offset, so nothing syncs up or visibly resets. Embers
+  // start as a 2 × 2 block and taper as they rise. A quarter drift in front of the item (owner: "go over the cloak a
+  // bit") while at full strength; faint gold over dark cloth turned into brown smudges, so they fade in and out behind it.
+  const m = tier.motion;
   for (let i = 0; i < tier.motes; i++) {
-    // flowing, not bubbling (owner): each mote has its own speed, speeds up as it rises, follows a gentle curve
-    // instead of a side-to-side wobble, and leaves a short fading trail once it moves fast
-    const speed = rand(seed, i, 12), life = 2000 + (1 - speed) * 1600, rise = 14 + speed * 10;
+    const pick = rand(seed, i, 14), kind = pick < m.drift ? 'drift' : pick < m.drift + m.dart ? 'dart' : 'rise';
+    const speed = rand(seed, i, 12);
+    const life = (m.life[0] + (1 - speed) * (m.life[1] - m.life[0])) * (kind === 'drift' ? 1.35 : kind === 'dart' ? 0.7 : 1);
+    const rise = (m.rise[0] + speed * (m.rise[1] - m.rise[0])) * (kind === 'drift' ? 0.7 : kind === 'dart' ? 1.15 : 1);
     const off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
     // across: two random draws averaged, so the dust thins out towards the sides instead of reaching the stage's
     // edges (owner: "goes out too far")
     const x0 = cx + ((rand(seed, i, gen, 1) + rand(seed, i, gen, 11)) / 2 - 0.5) * s.size * 1.1, y0 = cy + (0.15 + rand(seed, i, gen, 2) * 0.4) * s.size;
-    const p = age / life, curve = (rand(seed, i, gen, 13) - 0.5) * 8;
-    const x = Math.round((x0 + curve * p * p) * SUB) / SUB, y = Math.round((y0 - rise * (0.65 * p + 0.35 * p * p)) * SUB) / SUB;
-    // cells per second right now → trail length (0–2 cells)
-    const v = rise * (0.65 + 0.7 * p) / (life / 1000), trail = v > 9 ? 2 : v > 5 ? 1 : 0;
-    // owner: 80 % strength, fading out only over the second half of the rise, gone at the top (a 0.15-s fade-in at
-    // birth keeps a new mote from popping in)
-    const a = MOTE_ALPHA * Math.min(1, age / 150) * (p < 0.5 ? 1 : (1 - p) / 0.5);
-    const ember = rand(seed, i, gen, 8) < tier.embers;
+    // the climb: drifters steady, risers speeding up, darts fast off the mark and easing out. Sideways: one slow arc
+    // (under a full cycle per life, so it bends rather than wobbles like a bubble) plus a drift that grows with height
+    const climb = (q: number) => (kind === 'drift' ? q : kind === 'dart' ? 1 - (1 - q) ** 1.6 : 0.35 * q + 0.65 * q * q);
+    const arc = m.sway * (kind === 'dart' ? 0.4 : kind === 'drift' ? 1 : 0.7) * (0.5 + rand(seed, i, gen, 15) * 0.5);
+    const cyc = 0.35 + rand(seed, i, gen, 16) * 0.55, ph = rand(seed, i, gen, 17) * Math.PI * 2, lean = (rand(seed, i, gen, 13) - 0.5) * 2 * m.sway;
+    const pos = (q: number) => [x0 + arc * (Math.sin(ph + q * cyc * Math.PI * 2) - Math.sin(ph)) + lean * q * q, y0 - rise * climb(q)] as const;
+    const p = age / life, [fx, fy] = pos(p);
+    const x = Math.round(fx * SUB) / SUB, y = Math.round(fy * SUB) / SUB;
+    // the trail follows the mote's own direction, longer the faster it moves (cells per second now)
+    const dq = Math.min(p, 40 / life), [bx, by] = pos(p - dq), vx = (fx - bx) / (dq * life / 1000 || 1), vy = (fy - by) / (dq * life / 1000 || 1);
+    const v = Math.hypot(vx, vy), trail = v > 22 ? 3 : v > 13 ? 2 : v > 7 ? 1 : 0, ux = v ? vx / v : 0, uy = v ? vy / v : -1;
+    // fading out only over the second half of the climb, gone at the top (owner); a short fade-in at birth keeps a
+    // new mote from popping in
+    const a = m.alpha * Math.min(1, age / 120) * (p < 0.5 ? 1 : (1 - p) / 0.5);
+    const ember = kind !== 'dart' && rand(seed, i, gen, 8) < tier.embers;
     const pal = tier.palette, rgb = pal ? pal[i % pal.length]! : i % 2 ? colors.spark2 : colors.spark, top = pal ? pal[0]! : rgb;
-    const layer = rand(seed, i, gen, 10) < OVER && p >= 0.05 && p <= 0.6 ? front : back;
+    // drifters stay behind: slow faint specks over dark cloth read as smudges
+    const layer = kind !== 'drift' && rand(seed, i, gen, 10) < OVER && p >= 0.05 && p <= 0.6 ? front : back;
     const put = (dx: number, dy: number, c: Rgb, k: number, alpha = a) => {
       const px = x + dx, py = y + dy;
       if (px >= 0 && py >= 0 && px < w && py < h) layer.push({ x: px, y: py, rgb: c, a: Math.min(1, alpha * k) });
@@ -252,11 +291,10 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       // no halo over the item (coloured haze on dark cloth turns mauve) and none round the bigger ember shapes (a ring
       // round a block with a light corner read as a bubble, owner): only single-cell motes get one
       if (layer === back && core.length === 1) for (const [hx, hy] of N4) put(hx, hy, rgb, HALO);
-      // the trail: fading cells straight below the core
-      const foot = Math.max(...core.map(([, dy]) => dy));
-      for (let k = 1; k <= trail; k++) put(0, foot + k, rgb, k === 1 ? 0.55 : 0.25);
+      // the trail: fading cells behind the core, along the way it came
+      for (let k = 1; k <= trail; k++) put(Math.round(-ux * k * SUB) / SUB, Math.round(-uy * k * SUB) / SUB, rgb, k === 1 ? 0.55 : k === 2 ? 0.3 : 0.15);
       // only the top cell is lifted towards white; the rest keep their full colour (lifting all of them washed reds to pink)
-      core.forEach(([dx, dy, k], n) => put(dx, dy, n === 0 ? mix(top, WHITE, 0.35) : rgb, k));
+      core.forEach(([dx, dy, k], n) => put(dx, dy, n === 0 ? mix(top, WHITE, m.lift) : rgb, k));
     }
   }
 

@@ -39,12 +39,23 @@ describe('showcaseFrame', () => {
   it('steps at 60 fps: the same picture within a step', () => {
     expect(frame(1202, 'rare')).toEqual(frame(1214, 'rare'));
   });
-  it('common shows only the light disc, nothing over the sprite', () => {
+  it('common stays behind the sprite: only the light disc and a few faint drifting specks', () => {
     for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) expect(frame(ms, 'common').front).toHaveLength(0);
   });
   it('legendary does more than rare', () => {
     const count = (r: 'rare' | 'legendary') => { let n = 0; for (let ms = 0; ms < LOOP_MS; ms += STEP_MS) n += frame(ms, r).front.length; return n; };
     expect(count('legendary')).toBeGreaterThan(count('rare'));
+  });
+  it('each rarity up has more, faster, brighter motes and at least as many darts', () => {
+    const order = (['common', 'uncommon', 'rare', 'legendary'] as const).map((r) => SHOWCASE_TIERS[r]);
+    for (let i = 1; i < order.length; i++) {
+      const [lo, hi] = [order[i - 1]!, order[i]!];
+      expect(hi.motes).toBeGreaterThan(lo.motes);
+      expect(hi.motion.life[1]).toBeLessThan(lo.motion.life[1]);
+      expect(hi.motion.rise[1]).toBeGreaterThan(lo.motion.rise[1]);
+      expect(hi.motion.alpha).toBeGreaterThan(lo.motion.alpha);
+      expect(hi.motion.dart).toBeGreaterThanOrEqual(lo.motion.dart);
+    }
   });
 });
 
