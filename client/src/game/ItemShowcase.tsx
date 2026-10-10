@@ -6,14 +6,12 @@ import { analyseSprite, SHOWCASE_TIERS, showcaseColors, showcaseFrame, STEP_MS, 
 const CELL = 3, W = 56, H = 54, SIZE = 48, OX = (W - SIZE) / 2, OY = (H - SIZE) / 2;
 
 /**
- * The modal's big item sprite with the Item Showcase around it (itemShowcase.ts): the icon is never redrawn, it only
- * bobs in whole sprite pixels (owner, like the board portal); a glow canvas sits under it and a sparkle canvas over it.
- * `prefers-reduced-motion` gets the glow only, standing still.
+ * The modal's big item sprite with the Item Showcase around it (itemShowcase.ts): the icon itself never moves; a glow
+ * canvas sits under it and a sparkle canvas over it. `prefers-reduced-motion` gets the glow only, standing still.
  */
 export function ItemShowcase({ src, item, rarity }: { src: string; item: string; rarity: Rarity }) {
   const back = useRef<HTMLCanvasElement>(null);
   const front = useRef<HTMLCanvasElement>(null);
-  const icon = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     let raf = 0, stopped = false;
@@ -49,7 +47,6 @@ export function ItemShowcase({ src, item, rarity }: { src: string; item: string;
           last = step;
           const f = showcaseFrame(now, tier, sprite, colors, W, H, OX, OY, seed);
           paint(back.current!, f.back);
-          if (icon.current) icon.current.style.top = `${(OY - f.lift) * CELL}px`; // the bob: whole sprite pixels
           paint(front.current!, f.front);
         }
         if (!still && !stopped) raf = requestAnimationFrame(frame);
@@ -65,7 +62,7 @@ export function ItemShowcase({ src, item, rarity }: { src: string; item: string;
   return (
     <span className="item-showcase" style={box}>
       <canvas ref={back} width={W} height={H} aria-hidden="true" style={box} />
-      <img ref={icon} src={src} alt="" style={{ left: OX * CELL, top: OY * CELL }} />
+      <img src={src} alt="" style={{ left: OX * CELL, top: OY * CELL }} />
       <canvas ref={front} width={W} height={H} aria-hidden="true" style={box} />
     </span>
   );
