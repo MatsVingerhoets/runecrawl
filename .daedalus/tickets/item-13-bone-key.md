@@ -2,12 +2,18 @@
 title: Add a bone key that opens a special room
 status: todo
 created: 2026-10-09
-updated: 2026-10-09
+updated: 2026-10-10
 ---
 
 Owner 2026-10-09: a new bone key is needed to enter some type of special room. Which room it opens, how a team gets the key and whether it is used up are not decided yet — discuss with the owner first, then record the answers in `docs/DUNGEON-SYSTEMS.md` and DECISIONS.md. Replaces the Skeleton Key's place in the item list (`item-14-remove-skeleton-key`).
 
-Blocked by: the owner's choice of room (discussion pending).
+Brainstorm so far (owner, 2026-10-10), not yet written into the spec:
+- Room: a **crypt**, one per labyrinth, a new special room on a dead end behind a bone door that only the bone key opens. Inside is an optional, harder task (exact fight still open; not Barrows, too easy) and a reward shown up front. The team may walk back out before starting; once started there is no escape (Smoke Bomb, Recall Stone, teleports and a rival's Swap Stone are blocked, and the start screen must SAY so). Per team: every team can clear it.
+- Key: assembled from **3 bone fragments** that drop from that labyrinth's monster rooms (~1 in 4); key and fragments only work in the labyrinth they were found in (no carry-over); used up on opening; cannot be stolen.
+- Reward: a **relic** only obtainable there, one per labyrinth. A PASSIVE that is permanent (carries over), noticeably strong but not broken, generic fantasy RPG (no OSRS references). Agreed so far: Sunken Tombs = **Tomb-Seer's Eye** (rooms next to you show what they hold); Mossy Chambers = **Forager's Pouch** (every drop the team logs fills it, even off-task; full → a reward roll; odds TBD, careful with rarity). Blood Crypts = **Blood Oath** liked (any Monster Room can be sworn: more to do, a better payoff), but the payoff must NOT be higher-rarity items (few items exist); options offered: two-choice reward, smaller boss task, ward until the next room, reveal around.
+- Rejected relic ideas: OSRS-named items (Twisted Bow, Xeric's Talisman, raid weapons), % tweaks (task −10 %, +1 chest roll), backtracking helpers (familiar, talisman), immunities.
+
+Blocked by: the Blood Oath payoff + the crypt fight (open).
 
 Acceptance criteria:
 - [ ] the room type, how the key is found and whether it is consumed are agreed with the owner and written into `docs/DUNGEON-SYSTEMS.md` + DECISIONS.md
