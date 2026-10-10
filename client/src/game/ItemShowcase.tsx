@@ -32,12 +32,21 @@ export function ItemShowcase({ src, item, rarity, look }: { src: string; item: s
       const base = { ...SHOWCASE_TIERS[rarity], ...over.tier };
       const tier = still ? { ...base, sparkles: 0, glints: 0, motes: 0 } : base;
       const seed = [...item].reduce((h, c) => h * 31 + c.charCodeAt(0), 7);
-      // one ImageData per frame (a fillRect per cell was slow in the headless capture); a later cell wins its spot
+      // one ImageData per frame (a fillRect per cell was slow in the headless capture). Later cells are composited OVER
+      // earlier ones: overwriting let a fading mote replace the aura/disc cell under it with a near-transparent one,
+      // punching light holes (crosses, streaks) into the aura (owner)
+      const rgba = new Float32Array(W * H * 4);
       const paint = (c: HTMLCanvasElement, cells: Cell[]) => {
         const ctx = c.getContext('2d')!, data = ctx.createImageData(W, H);
+        rgba.fill(0);
         for (const { x, y, rgb, a } of cells) {
-          const i = (y * W + x) * 4;
-          data.data[i] = rgb[0]; data.data[i + 1] = rgb[1]; data.data[i + 2] = rgb[2]; data.data[i + 3] = Math.round(a * 255);
+          const i = (y * W + x) * 4, da = rgba[i + 3]!, out = a + da * (1 - a);
+          if (out <= 0) continue;
+          for (let k = 0; k < 3; k++) rgba[i + k] = (rgb[k]! * a + rgba[i + k]! * da * (1 - a)) / out;
+          rgba[i + 3] = out;
+        }
+        for (let i = 0; i < rgba.length; i += 4) {
+          data.data[i] = rgba[i]!; data.data[i + 1] = rgba[i + 1]!; data.data[i + 2] = rgba[i + 2]!; data.data[i + 3] = Math.round(rgba[i + 3]! * 255);
         }
         ctx.putImageData(data, 0, 0);
       };
