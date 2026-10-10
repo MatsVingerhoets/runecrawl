@@ -781,3 +781,16 @@ First look (rare a–d, legendary b/c, uncommon a, common a): RD moves / re-draw
 | 2 (12 takes, $0.84) | 9501–9503, 9511–9513, 9521–9523, 9531–9533 | "<direction>; a centred magical effect radiating outward from the middle of the image, filling most of the frame; no border, no frame, no objects; slow, calm and elegant; on a plain black background" | clean, but most effects are small (~30 px) and centred, so the 48-px item hides them; rare-1 (blue ring) frames the item well; rare-2 came out as three wisp pillars; legendary-2 as a burning ground patch |
 
 Round-2 directions: common — faint warm light glow / a few quiet drifting dust motes of light / a single soft white glint of light now and then; uncommon — gentle green-tinted magical glow / soft shimmering green ring of light / a few small twinkling green and white sparkles; rare — blue arcane aura / small motes of blue light slowly circling / shimmering blue halo of light; legendary — golden radiance / golden sparkles and embers rising / regal golden halo with star glints. Files: `art/gen/candidates/vfx/showcase_<rarity>-<n>.png`.
+
+**Round 3 — rings and halos (owner OK, 8 planned × $0.07; 6 delivered = $0.42, balance $14.62).** Suffix: "one large circular ring of glowing light, wide and open in the middle, filling most of the image; no objects; slow, calm and elegant; on a plain black background". Files `art/gen/candidates/vfx/showcase_r3_<rarity>-<n>.png`, strips `client/public/art/showcase-vfx/r3-<rarity>-<n>.png`.
+
+| Take | Seed | Direction | Result |
+|---|---|---|---|
+| common-1 | 9601 / 9603 | a faint warm amber ring of soft light for a plain item | RD 502 three times (not charged) — missing |
+| common-2 | 9602 | a soft warm halo of gentle light with a single small glint for a plain item | small (~34 px) warm ring, peeks out behind the item |
+| uncommon-1 | 9611 | a soft green shimmering ring of light for an uncommon item | **large green ring (~76 px) around the item — works** |
+| uncommon-2 | 9612 | a soft green halo of light with small twinkling white sparkles for an uncommon item | dark green chain of rings across the whole frame — unusable |
+| rare-1 | 9621 | a blue arcane ring of light with small motes slowly circling it for a rare magical item | small (~28 px) blue ring with flares — hidden by the item |
+| rare-2 | 9622 | a shimmering blue halo of light for a rare magical item | RD 502 twice (not charged) — missing |
+| legendary-1 | 9631 | a regal golden halo with star glints for a legendary treasure | small (~38 px) bronze ring — hidden by the item |
+| legendary-2 | 9632 | a radiant golden ring of light with bright sparkles for a legendary treasure | **large gold ring (~72 px) with glints travelling round it — works** |

@@ -5,6 +5,7 @@
   body { margin: 0; padding: 24px 32px; background: #e3c590; color: #2c1f10; font: 16px sans-serif; }
   body.dark { background: #241a12; color: #e8d9b0; }
   h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 18px 0 0; }
   p { margin: 0 0 12px; opacity: 0.75; }
   table { border-collapse: separate; border-spacing: 16px 6px; }
   th { text-align: left; font-size: 18px; opacity: 0.8; }
@@ -20,30 +21,37 @@
   <label><input type="checkbox" id="item" checked> show the cloak on top</label>
   <label>speed <select id="fps"><option>6</option><option selected>10</option><option>14</option></select> fps</label>
 </p>
+<h2>Round 3 — rings and halos</h2>
+<table id="t3"></table>
+<h2>Round 2 — centred effects</h2>
 <table id="t"></table>
 <script>
   const rows = { common: ['faint warm light', 'quiet dust motes', 'a soft glint now and then'], uncommon: ['green-tinted glow', 'soft shimmering ring', 'small twinkling sparkles'], rare: ['blue arcane aura', 'blue motes circling', 'shimmering blue halo'], legendary: ['golden radiance', 'golden sparkles and embers', 'regal golden halo'] };
+  const rows3 = { common: ['faint warm amber ring', 'soft warm halo with a glint'], uncommon: ['green shimmering ring', 'green halo with twinkling sparkles'], rare: ['blue arcane ring with circling motes', 'shimmering blue halo'], legendary: ['regal golden halo with star glints', 'radiant golden ring with sparkles'] };
   const Z = 3, cloak = new Image(); cloak.src = '../ui/ui_item_cloak_01.png';
   const cells = [];
-  const t = document.getElementById('t');
-  t.innerHTML = '<tr><th></th><th>1</th><th>2</th><th>3</th></tr>';
-  for (const [r, names] of Object.entries(rows)) {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<th>${r[0].toUpperCase() + r.slice(1)}</th>`;
-    names.forEach((name, i) => {
-      const td = document.createElement('td'), img = new Image();
-      td.innerHTML = '<div class="missing">not generated yet</div>';
-      img.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = img.height * Z; c.height = img.height * Z; // strip of square frames
-        td.innerHTML = ''; td.append(c, `${r} ${i + 1} · ${name}`);
-        cells.push({ c, img, n: Math.round(img.width / img.height) });
-      };
-      img.src = `${r}-${i + 1}.png`;
-      tr.appendChild(td);
-    });
-    t.appendChild(tr);
-  }
+  const table = (t, rows, prefix) => {
+    t.innerHTML = '<tr><th></th>' + Object.values(rows)[0].map((_, i) => `<th>${i + 1}</th>`).join('') + '</tr>';
+    for (const [r, names] of Object.entries(rows)) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<th>${r[0].toUpperCase() + r.slice(1)}</th>`;
+      names.forEach((name, i) => {
+        const td = document.createElement('td'), img = new Image();
+        td.innerHTML = '<div class="missing">not generated yet</div>';
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.height * Z; c.height = img.height * Z; // strip of square frames
+          td.innerHTML = ''; td.append(c, `${r} ${i + 1} · ${name}`);
+          cells.push({ c, img, n: Math.round(img.width / img.height) });
+        };
+        img.src = `${prefix}${r}-${i + 1}.png`;
+        tr.appendChild(td);
+      });
+      t.appendChild(tr);
+    }
+  };
+  table(document.getElementById('t3'), rows3, 'r3-');
+  table(document.getElementById('t'), rows, '');
   const dark = document.getElementById('dark'), item = document.getElementById('item'), fps = document.getElementById('fps');
   dark.onchange = () => document.body.classList.toggle('dark', dark.checked);
   let f = 0;
