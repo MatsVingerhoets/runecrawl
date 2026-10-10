@@ -8,7 +8,8 @@ import type { Rarity } from '@runecrawl/shared';
  * Rarity scales it (common: the light disc only). The stage is light parchment, so light reads as lighter-than-page
  * and sparkles use deep, saturated colours (a pale gold vanished on it, first capture 2026-10-09).
  * Owner 2026-10-10: premium and restrained, never flashy — one thing at a time, small sparkles that fade in and out
- * slowly, single-pixel glints, a faint sweep; every effect has quiet moments around it.
+ * slowly, single-pixel glints, a faint sweep; every effect has quiet moments around it. Then "a bit too quiet, especially
+ * the higher rarities" → rare / legendary raised again (more sparkles, longer peaks, stronger aura); common unchanged.
  * Pure: `analyseSprite` reads the icon once, `showcaseFrame` turns a time into pixels; ItemShowcase.tsx paints them.
  */
 
@@ -47,9 +48,9 @@ export interface Tier {
 /** Rarity → effect strength (owner: common minimal, uncommon motes, rare glow + shimmer, legendary a bit more). */
 export const SHOWCASE_TIERS: Record<Rarity, Tier> = {
   common: { glow: 0.28, aura: 0, sparkles: 0, sweep: 0, glints: 0, motes: 0, refined: false },
-  uncommon: { glow: 0.32, aura: 0.1, sparkles: 0, sweep: 0, glints: 0, motes: 2, refined: false },
-  rare: { glow: 0.36, aura: 0.18, sparkles: 2, sweep: 0.2, glints: 1, motes: 3, refined: false },
-  legendary: { glow: 0.42, aura: 0.24, sparkles: 3, sweep: 0.26, glints: 2, motes: 4, refined: true },
+  uncommon: { glow: 0.32, aura: 0.12, sparkles: 0, sweep: 0, glints: 0, motes: 3, refined: false },
+  rare: { glow: 0.4, aura: 0.22, sparkles: 3, sweep: 0.28, glints: 1, motes: 4, refined: false },
+  legendary: { glow: 0.5, aura: 0.32, sparkles: 4, sweep: 0.36, glints: 2, motes: 6, refined: true },
 };
 
 /** Per-item colours where the derived tint is not the brief (owner: the cloak gets a purple aura with gold sparkles). */
@@ -120,20 +121,22 @@ export function analyseSprite(rgba: Uint8ClampedArray | Uint8Array, size: number
   return { size, solid, lum: lums, dist, rim, bright, tint };
 }
 
-/** How many steps a sparkle lives (0.8 s). */
-const SPARKLE_STEPS = 8;
+/** How many steps a sparkle lives (1 s). */
+const SPARKLE_STEPS = 10;
 
 /**
- * One sparkle's look by its age step, small and slow: a dot fades in, opens to a one-cell plus (with faint diagonals
- * when refined) for two steps, and fades out again — never a big star.
+ * One sparkle's look by its age step, slow: a dot fades in, opens to a one-cell plus for four steps, and fades out
+ * again. Refined (legendary): faint diagonals and, at the middle of the peak, faint second cells on the arms.
  */
 function sparkle(cx: number, cy: number, step: number, rgb: Rgb, refined: boolean, out: Cell[]) {
   const put = (x: number, y: number, a: number, c: Rgb = rgb) => out.push({ x: cx + x, y: cy + y, rgb: c, a });
-  const dot = [0.25, 0.5, 0.8, 1, 1, 0.8, 0.5, 0.25][step] ?? 0;
-  if (step < 3 || step > 4) { put(0, 0, dot); return; }
+  const dot = [0.3, 0.6, 0.85, 1, 1, 1, 1, 0.85, 0.6, 0.3][step] ?? 0;
+  if (step < 3 || step > 6) { put(0, 0, dot); return; }
   put(0, 0, 1, WHITE);
-  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(dx, dy, 0.65);
-  if (refined) for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) put(dx, dy, 0.2);
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(dx, dy, 0.8);
+  if (!refined) return;
+  for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) put(dx, dy, 0.25);
+  if (step === 4 || step === 5) for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]] as const) put(dx, dy, 0.35);
 }
 
 /**
@@ -173,7 +176,7 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     const life = 4000, off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
     const x0 = cx + (rand(seed, i, gen, 1) - 0.5) * (s.size + 8), y0 = cy + rand(seed, i, gen, 2) * s.size * 0.45;
     const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1), y = Math.round(y0 - p * 8);
-    const a = p < 0.15 || p > 0.85 ? 0.15 : p < 0.3 || p > 0.7 ? 0.3 : 0.45;
+    const a = p < 0.15 || p > 0.85 ? 0.2 : p < 0.3 || p > 0.7 ? 0.4 : 0.6;
     if (x >= 0 && y >= 0 && x < w && y < h) back.push({ x, y, rgb: i % 2 ? colors.spark2 : colors.spark, a });
   }
 
