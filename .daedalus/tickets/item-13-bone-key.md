@@ -15,7 +15,8 @@ Brainstorm so far (owner, 2026-10-10), not yet written into the spec:
 
 UPDATE (owner, 2026-10-10): crypts only in the FIRST TWO labyrinths — Sunken Tombs → Tomb-Seer's Eye **v2** (rooms TWO steps away show their KIND, not the task; v1 was redundant: rooms next to a visited one already show kind + task), Mossy Chambers → Forager's Pouch. The Blood Crypts get NO crypt (Blood Oath and all third-relic ideas dropped). Relics are standalone own-team passives that expand a rule, never touching items or rivals.
 
-Open (asked 2026-10-10): crypt fight as a rules task pool + its weight (~2–3× a Monster Room?); pouch size (10?) and roll odds (normal Monster odds?); leftover fragments / key crumble on entering the next labyrinth?; fragments stack in the hotbar and auto-forge into the key at 3?; no fragments drop in labyrinths without a crypt.
+Answered 2026-10-10: pouch = 10 off-task drops → one roll from the normal Monster Room drop table, then it starts over. Cap: a team holds at most 3 fragments OR 1 key; once it has the key (or has opened the crypt) no more fragments drop for it in that labyrinth. Fragments stack in the hotbar and auto-forge into the Bone Key at 3. No fragments in labyrinths without a crypt.
+Still open: the crypt task (proposal: an admin-editable list of crypt tasks in the event settings, ~2–3× a Monster Room's work); confirm unused fragments / key vanish on entering the next labyrinth.
 
 Acceptance criteria:
 - [ ] the room type, how the key is found and whether it is consumed are agreed with the owner and written into `docs/DUNGEON-SYSTEMS.md` + DECISIONS.md
