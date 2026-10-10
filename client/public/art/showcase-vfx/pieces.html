@@ -1,0 +1,103 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Item Showcase — RD effect pieces</title>
+<style>
+  body { margin: 0; padding: 24px 32px; background: #c9a56a; color: #2c1f10; font: 16px sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 22px 0 6px; }
+  p { margin: 0 0 12px; opacity: 0.8; }
+  canvas { image-rendering: pixelated; display: block; }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; }
+  .cell { text-align: center; font-size: 13px; }
+  .stage { background: #e3c590; border: 3px solid #7a5530; }
+  .piece { background: #241a12; }
+  label { margin-right: 18px; }
+</style>
+<h1>Item Showcase — Retro Diffusion effect pieces (no item sent)</h1>
+<p>Each piece is its own small RD loop; the page places them around the still cloak. Rarity = how many pieces show, not how loud they are.</p>
+<p id="pick"></p>
+<h2>In the modal, per rarity</h2>
+<div class="row" id="tiers"></div>
+<h2>The pieces on their own (dark, 3×)</h2>
+<div class="row" id="pieces"></div>
+<script>
+  const Z = 3, W = 72, CLOAK = 48; // stage in sprite cells; the cloak sits in the middle at its 48-px size
+  const PIECES = { glow: 'soft round glow, gently pulsing', motes: 'a few specks of light drifting', sparkle: 'tiny star sparkle twinkling', glint: 'brief tiny glint' };
+  const TAKES = [1, 2];
+  // where things go, in stage cells (centre of the piece); gaps = hidden frames between plays, phase = frame offset
+  const SPARKLES = [[17, 16, 0], [56, 24, 9], [15, 50, 17], [57, 55, 26]];
+  const GLINT = [41, 27]; // on the clasp
+  const TIERS = {
+    common: { glow: 1, motes: 0, sparkles: 0, glint: 1 },
+    uncommon: { glow: 1, motes: 1, sparkles: 1, glint: 1 },
+    rare: { glow: 1, motes: 1, sparkles: 2, glint: 1 },
+    legendary: { glow: 1, motes: 1, sparkles: 4, glint: 1 },
+  };
+  const take = { glow: 1, motes: 1, sparkle: 2, glint: 1 };
+  const imgs = {};
+  const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const cloak = new Image(); cloak.src = '../ui/ui_item_cloak_01.png';
+
+  // take pickers
+  const pick = document.getElementById('pick');
+  for (const k of Object.keys(PIECES)) {
+    const l = document.createElement('label');
+    l.innerHTML = `${k} take <select>${TAKES.map((t) => `<option${t === take[k] ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    l.querySelector('select').onchange = (e) => { take[k] = Number(e.target.value); };
+    pick.appendChild(l);
+  }
+
+  const tiers = Object.keys(TIERS).map((name) => {
+    const d = document.createElement('div'), c = document.createElement('canvas');
+    d.className = 'cell'; c.className = 'stage'; c.width = c.height = W * Z;
+    d.append(c, name); document.getElementById('tiers').appendChild(d);
+    return { name, c };
+  });
+  const pieceCells = [];
+  for (const k of Object.keys(PIECES)) for (const t of TAKES) {
+    const d = document.createElement('div'), c = document.createElement('canvas');
+    d.className = 'cell'; c.className = 'piece';
+    d.append(c, `${k} ${t} · ${PIECES[k]}`); document.getElementById('pieces').appendChild(d);
+    pieceCells.push({ k, t, c, d });
+  }
+
+  Promise.all(Object.keys(PIECES).flatMap((k) => TAKES.map(async (t) => { imgs[`${k}-${t}`] = await load(`piece-${k}-${t}.png`); }))).then(() => {
+    for (const p of pieceCells) {
+      const i = imgs[`${p.k}-${p.t}`];
+      if (!i) { p.d.lastChild.textContent += ' — not generated'; continue; }
+      p.c.width = p.c.height = i.height * Z;
+    }
+    let f = 0;
+    const tick = () => {
+      // draw frame `n` of a strip centred on stage cell (cx, cy); `gap` hidden frames between plays
+      const draw = (g, k, cx, cy, phase = 0, gap = 0) => {
+        const i = imgs[`${k}-${take[k]}`];
+        if (!i) return;
+        const s = i.height, n = Math.round(i.width / s), at = (f + phase) % (n + gap);
+        if (at >= n) return;
+        g.drawImage(i, at * s, 0, s, s, Math.round(cx - s / 2) * Z, Math.round(cy - s / 2) * Z, s * Z, s * Z);
+      };
+      for (const { name, c } of tiers) {
+        const g = c.getContext('2d'), t = TIERS[name];
+        g.imageSmoothingEnabled = false;
+        g.clearRect(0, 0, c.width, c.height);
+        if (t.glow) draw(g, 'glow', W / 2, W / 2);
+        if (t.motes) draw(g, 'motes', W / 2, W / 2 - 4, 5);
+        if (cloak.complete) g.drawImage(cloak, (W - CLOAK) / 2 * Z, (W - CLOAK) / 2 * Z, CLOAK * Z, CLOAK * Z);
+        SPARKLES.slice(0, t.sparkles).forEach(([x, y, ph]) => draw(g, 'sparkle', x, y, ph, 18));
+        if (t.glint) draw(g, 'glint', GLINT[0], GLINT[1], 3, 24);
+      }
+      for (const p of pieceCells) {
+        const i = imgs[`${p.k}-${p.t}`];
+        if (!i) continue;
+        const g = p.c.getContext('2d'), s = i.height, n = Math.round(i.width / s);
+        g.imageSmoothingEnabled = false;
+        g.clearRect(0, 0, p.c.width, p.c.height);
+        g.drawImage(i, (f % n) * s, 0, s, s, 0, 0, s * Z, s * Z);
+      }
+      f++;
+      setTimeout(tick, 100);
+    };
+    tick();
+  });
+</script>

@@ -794,3 +794,20 @@ Round-2 directions: common — faint warm light glow / a few quiet drifting dust
 | rare-2 | 9622 | a shimmering blue halo of light for a rare magical item | RD 502 twice (not charged) — missing |
 | legendary-1 | 9631 | a regal golden halo with star glints for a legendary treasure | small (~38 px) bronze ring — hidden by the item |
 | legendary-2 | 9632 | a radiant golden ring of light with bright sparkles for a legendary treasure | **large gold ring (~72 px) with glints travelling round it — works** |
+
+### Showcase effect pieces (owner 2026-10-10: "the animations you made which were ok … that route but with RD" — the code showcase's glow / sparkles / glints / motes, each as its own small RD VFX loop the engine places around the still item; owner OK for 8 × $0.07)
+
+`rd_animation__vfx`, `remove_bg`, `return_spritesheet`, no item image. 8 takes = $0.56, balance $14.13. Review page (pieces placed around the cloak per rarity, take pickers): https://runecrawl-dev.matsv.me/art/showcase-vfx/pieces.html. Files `art/gen/candidates/vfx/piece_*.png`, strips `client/public/art/showcase-vfx/piece-<piece>-<n>.png`.
+
+| Take | Size | Seed | Prompt | Result |
+|---|---|---|---|---|
+| sparkle (32 px) | 32 | 9701 | "a tiny warm white and gold star-shaped sparkle twinkling in and out; on a plain black background" | a dark night-sky tile — `piece_32px_sparkle.png`, unusable |
+| glint (32 px) | 32 | 9711 | "a brief tiny warm white glint of light that flashes and fades; on a plain black background" | 8 × 8 grid of tiny figures — `piece_32px_glint.png`, unusable; **32 px is too small for this model** |
+| sparkle-1 | 48 | 9701 | as above | a sparkle on a navy sky with a ground line (background not removed) |
+| glint-1 | 48 | 9711 | as above | a little creature — unusable |
+| motes-1 | 48 | 9721 | "a few tiny warm white and gold specks of light drifting slowly and fading; on a plain black background" | specks on a dark blob, only 7 frames |
+| glow-1 | 64 | 9731 | "a soft round warm white and gold glow of light gently pulsing; on a plain black background" | a framed panel with a moon in the corner — unusable |
+| **sparkle-2** | 48 | 9702 | sparkle prompt, **`bypass_prompt_expansion`** | **clean small gold star twinkles, no scene — usable** (12 frames, each a slightly different sparkle) |
+| glow-2 | 64 | 9732 | glow prompt, `bypass_prompt_expansion` | clean, but every frame is a different orb/medallion — not one glow pulsing |
+
+**Finding:** RD's automatic prompt expansion turns small-effect prompts into scenes/creatures; with `bypass_prompt_expansion` the output is clean. Use ≥ 48 px.
