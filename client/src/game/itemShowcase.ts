@@ -209,11 +209,17 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
   // item (owner: "go over the cloak a bit") while at full strength; faint gold over dark cloth turned into brown
   // smudges, so they fade in and out behind it.
   for (let i = 0; i < tier.motes; i++) {
-    const life = 3000, off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
+    // flowing, not bubbling (owner): each mote has its own speed, speeds up as it rises, follows a gentle curve
+    // instead of a side-to-side wobble, and leaves a short fading trail once it moves fast
+    const speed = rand(seed, i, 12), life = 2000 + (1 - speed) * 1600, rise = 14 + speed * 10;
+    const off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
     // across: two random draws averaged, so the dust thins out towards the sides instead of reaching the stage's
     // edges (owner: "goes out too far")
     const x0 = cx + ((rand(seed, i, gen, 1) + rand(seed, i, gen, 11)) / 2 - 0.5) * s.size * 1.1, y0 = cy + (0.15 + rand(seed, i, gen, 2) * 0.4) * s.size;
-    const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1), y = Math.round(y0 - p * 14);
+    const p = age / life, curve = (rand(seed, i, gen, 13) - 0.5) * 8;
+    const x = Math.round(x0 + curve * p * p), y = Math.round(y0 - rise * (0.65 * p + 0.35 * p * p));
+    // cells per second right now → trail length (0–2 cells)
+    const v = rise * (0.65 + 0.7 * p) / (life / 1000), trail = v > 9 ? 2 : v > 5 ? 1 : 0;
     // owner: 80 % strength, fading out only over the second half of the rise, gone at the top (a 0.15-s fade-in at
     // birth keeps a new mote from popping in)
     const a = MOTE_ALPHA * Math.min(1, age / 150) * (p < 0.5 ? 1 : (1 - p) / 0.5);
@@ -242,6 +248,9 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       // no halo over the item (coloured haze on dark cloth turns mauve) and none round the bigger ember shapes (a ring
       // round a block with a light corner read as a bubble, owner): only single-cell motes get one
       if (layer === back && core.length === 1) for (const k of halo) { const [hx, hy] = k.split(',').map(Number); put(hx!, hy!, rgb, HALO); }
+      // the trail: fading cells straight below the core
+      const foot = Math.max(...core.map(([, dy]) => dy));
+      for (let k = 1; k <= trail; k++) put(0, foot + k, rgb, k === 1 ? 0.55 : 0.25);
       // only the top cell is lifted towards white; the rest keep their full colour (lifting all of them washed reds to pink)
       core.forEach(([dx, dy, k], n) => put(dx, dy, n === 0 ? mix(top, WHITE, 0.35) : rgb, k));
     }
