@@ -192,15 +192,18 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
       const k = local(x, y);
       if (k >= 0 && s.solid.has(k)) continue;
       const ring = k >= 0 ? s.dist[k]! : 0;
+      // the disc runs right up to the silhouette and the aura is laid OVER it (the aura used to replace the disc in
+      // its three bands, leaving a pale gap round the item, owner)
+      if (tier.glow > 0) {
+        const d = Math.hypot(x - cx, (y - cy) * 1.1) / R;
+        const band = d < 0.6 ? 1 : d < 0.72 ? ((x + y) % 2 ? 1 : 0.55) : d < 0.84 ? 0.55 : d < 0.94 ? ((x + y) % 2 ? 0.55 : 0.25) : d < 1.02 ? ((x % 2) + (y % 2) === 0 ? 0.25 : 0) : 0;
+        const outer = tier.rim && (d >= 0.84 || (d >= 0.72 && (x + y) % 2 === 0));
+        if (band) back.push({ x, y, rgb: outer ? tier.rim! : tier.light, a: tier.glow * band * (0.92 + 0.08 * breath) });
+      }
       if (tier.aura > 0 && ring) {
         const band = ring === 1 ? 1 : ring === 2 ? ((x + y) % 2 ? 0.6 : 0.35) : (x + y) % 2 ? 0.3 : 0;
-        if (band) { back.push({ x, y, rgb: colors.aura, a: tier.aura * band * pulse }); continue; }
+        if (band) back.push({ x, y, rgb: colors.aura, a: tier.aura * band * pulse });
       }
-      if (tier.glow <= 0) continue;
-      const d = Math.hypot(x - cx, (y - cy) * 1.1) / R;
-      const band = d < 0.6 ? 1 : d < 0.72 ? ((x + y) % 2 ? 1 : 0.55) : d < 0.84 ? 0.55 : d < 0.94 ? ((x + y) % 2 ? 0.55 : 0.25) : d < 1.02 ? ((x % 2) + (y % 2) === 0 ? 0.25 : 0) : 0;
-      const outer = tier.rim && (d >= 0.84 || (d >= 0.72 && (x + y) % 2 === 0));
-      if (band) back.push({ x, y, rgb: outer ? tier.rim! : tier.light, a: tier.glow * band * (0.92 + 0.08 * breath) });
     }
   }
 
