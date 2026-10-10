@@ -13,7 +13,9 @@ Brainstorm so far (owner, 2026-10-10), not yet written into the spec:
 - Reward: a **relic** only obtainable there, one per labyrinth. A PASSIVE that is permanent (carries over), noticeably strong but not broken, generic fantasy RPG (no OSRS references). Agreed so far: Sunken Tombs = **Tomb-Seer's Eye** (rooms next to you show what they hold); Mossy Chambers = **Forager's Pouch** (every drop the team logs fills it, even off-task; full → a reward roll; odds TBD, careful with rarity). Blood Crypts = **Blood Oath** liked (any Monster Room can be sworn: more to do, a better payoff), but the payoff must NOT be higher-rarity items (few items exist); options offered: two-choice reward, smaller boss task, ward until the next room, reveal around.
 - Rejected relic ideas: OSRS-named items (Twisted Bow, Xeric's Talisman, raid weapons), % tweaks (task −10 %, +1 chest roll), backtracking helpers (familiar, talisman), immunities.
 
-Blocked by: the Blood Oath payoff + the crypt fight (open).
+UPDATE (owner, 2026-10-10): crypts only in the FIRST TWO labyrinths — Sunken Tombs → Tomb-Seer's Eye **v2** (rooms TWO steps away show their KIND, not the task; v1 was redundant: rooms next to a visited one already show kind + task), Mossy Chambers → Forager's Pouch. The Blood Crypts get NO crypt (Blood Oath and all third-relic ideas dropped). Relics are standalone own-team passives that expand a rule, never touching items or rivals.
+
+Open (asked 2026-10-10): crypt fight as a rules task pool + its weight (~2–3× a Monster Room?); pouch size (10?) and roll odds (normal Monster odds?); leftover fragments / key crumble on entering the next labyrinth?; fragments stack in the hotbar and auto-forge into the key at 3?; no fragments drop in labyrinths without a crypt.
 
 Acceptance criteria:
 - [ ] the room type, how the key is found and whether it is consumed are agreed with the owner and written into `docs/DUNGEON-SYSTEMS.md` + DECISIONS.md
