@@ -261,7 +261,9 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     const age = Math.floor(((t + off) % period) / BEAT_MS), gen = Math.floor((t + off) / period);
     if (age > 4) continue;
     const [rx, ry] = s.rim[Math.floor(rand(seed, i, gen, 6) * s.rim.length)]!;
-    sparkle(ox + rx, oy + ry, age, i % 2 ? colors.spark2 : colors.spark, tier.refined, tier.arm, front);
+    // in the tier's palette when it has one, so the sparkles match the motes (the item's own gold stood out, owner)
+    const rgb = tier.palette ? tier.palette[i % tier.palette.length]! : i % 2 ? colors.spark2 : colors.spark;
+    sparkle(ox + rx, oy + ry, age, rgb, tier.refined, tier.arm, front);
   }
 
   const inside = (c: Cell) => c.x >= 0 && c.y >= 0 && c.x < w && c.y < h;
