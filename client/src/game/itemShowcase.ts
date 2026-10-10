@@ -35,6 +35,12 @@ export interface Tier {
   sparkles: number;
   glints: number;
   motes: number;
+  /** Share of motes that rise as embers: 2 × 2 at the bottom, tapering to one cell at the top. */
+  embers: number;
+  /** Mote strength multiplier (legendary's dust reads clearly on the parchment). */
+  moteAlpha: number;
+  /** Motes in the premium gold ramp instead of the item's spark colours. */
+  gold: boolean;
   /** Eight-point sparkles at their peak instead of plus signs. */
   refined: boolean;
   /** Arm length of a sparkle at its peak (cells). */
@@ -53,10 +59,10 @@ const PALE_GOLD: Rgb = [255, 228, 140];
  * legendary at a glance (the owner turned down rays and rings, 2026-10-10).
  */
 export const SHOWCASE_TIERS: Record<Rarity, Tier> = {
-  common: { glow: 0.3, aura: 0, sparkles: 0, glints: 0, motes: 0, refined: false, arm: 1, light: WARM },
-  uncommon: { glow: 0.36, aura: 0.14, sparkles: 0, glints: 0, motes: 60, refined: false, arm: 1, light: WARM },
-  rare: { glow: 0.5, aura: 0.26, sparkles: 3, glints: 1, motes: 72, refined: false, arm: 2, light: SILVER },
-  legendary: { glow: 0.6, aura: 0.34, sparkles: 6, glints: 2, motes: 108, refined: true, arm: 3, light: PALE_GOLD },
+  common: { glow: 0.3, aura: 0, sparkles: 0, glints: 0, motes: 0, embers: 0, moteAlpha: 1, gold: false, refined: false, arm: 1, light: WARM },
+  uncommon: { glow: 0.36, aura: 0.14, sparkles: 0, glints: 0, motes: 30, embers: 0.2, moteAlpha: 1, gold: false, refined: false, arm: 1, light: WARM },
+  rare: { glow: 0.5, aura: 0.26, sparkles: 3, glints: 1, motes: 72, embers: 0.3, moteAlpha: 1, gold: false, refined: false, arm: 2, light: SILVER },
+  legendary: { glow: 0.6, aura: 0.34, sparkles: 6, glints: 2, motes: 180, embers: 0.4, moteAlpha: 1.45, gold: true, refined: true, arm: 3, light: PALE_GOLD },
 };
 
 /** Per-item colours where the derived tint is not the brief (owner: the cloak gets a purple aura with gold sparkles). */
@@ -77,6 +83,10 @@ export const LOOP_MS = 3600;
 export const STEP_MS = 100;
 
 const WHITE: Rgb = [255, 250, 232];
+/** Legendary's premium motes: deep amber → rich gold → a bright hot core (pale gold alone vanishes on parchment). */
+const AMBER: Rgb = [176, 102, 14];
+const RICH_GOLD: Rgb = [232, 164, 28];
+const HOT_GOLD: Rgb = [255, 222, 110];
 const GOLD: Rgb = [226, 160, 40];
 const BRASS: Rgb = [196, 140, 52];
 
@@ -168,13 +178,26 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     }
   }
 
-  // motes: single cells rising slowly through the glow, fading in and out in steps
+  // motes: cells rising slowly through the glow, fading in and out in steps; embers start as a 2 × 2 block and taper
+  // (a cell with a fainter one under it, then a single cell) as they rise
   for (let i = 0; i < tier.motes; i++) {
     const life = 3000, off = rand(seed, i, 7) * life, age = (t + off) % life, gen = Math.floor((t + off) / life);
     const x0 = cx + (rand(seed, i, gen, 1) - 0.5) * (s.size + 8), y0 = cy + rand(seed, i, gen, 2) * s.size * 0.45;
     const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1), y = Math.round(y0 - p * 10);
-    const a = p < 0.15 || p > 0.85 ? 0.25 : p < 0.3 || p > 0.7 ? 0.45 : 0.65;
-    if (x >= 0 && y >= 0 && x < w && y < h) back.push({ x, y, rgb: i % 2 ? colors.spark2 : colors.spark, a });
+    const a = Math.min(1, (p < 0.15 || p > 0.85 ? 0.25 : p < 0.3 || p > 0.7 ? 0.45 : 0.65) * tier.moteAlpha);
+    const ember = rand(seed, i, gen, 8) < tier.embers;
+    const rgb = tier.gold ? (i % 3 === 0 ? HOT_GOLD : RICH_GOLD) : i % 2 ? colors.spark2 : colors.spark;
+    const put = (dx: number, dy: number, c: Rgb, k: number) => {
+      const px = x + dx, py = y + dy;
+      if (px >= 0 && py >= 0 && px < w && py < h) back.push({ x: px, y: py, rgb: c, a: a * k });
+    };
+    if (ember && p < 0.4) {
+      // the block: lit top, darker base (gold embers: a hot core over amber)
+      put(0, 0, tier.gold ? HOT_GOLD : rgb, 1); put(1, 0, rgb, 0.9);
+      put(0, 1, tier.gold ? AMBER : rgb, 0.8); put(1, 1, tier.gold ? AMBER : rgb, 0.6);
+    } else if (ember && p < 0.7) {
+      put(0, 0, tier.gold ? HOT_GOLD : rgb, 1); put(0, 1, tier.gold ? AMBER : rgb, 0.5);
+    } else put(0, 0, rgb, 1);
   }
 
   // glints: a bright edge pixel flashes for a few steps, once per loop each, at its own moment
