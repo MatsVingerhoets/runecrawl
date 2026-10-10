@@ -83,10 +83,15 @@ export const LOOP_MS = 3600;
 export const STEP_MS = 100;
 
 const WHITE: Rgb = [255, 250, 232];
-/** Legendary's premium motes: deep amber → rich gold → a bright hot core (pale gold alone vanishes on parchment). */
-const AMBER: Rgb = [176, 102, 14];
-const RICH_GOLD: Rgb = [232, 164, 28];
-const HOT_GOLD: Rgb = [255, 222, 110];
+/**
+ * Legendary's premium motes: rich gold with a bright gold top (pale gold alone vanishes on parchment). An amber base
+ * read as embers (owner: "more like embers, not so much sparkling"), so the darker tone is plain gold and motes
+ * twinkle into small white-and-gold stars.
+ */
+const RICH_GOLD: Rgb = [226, 160, 30];
+const BRIGHT_GOLD: Rgb = [255, 220, 96];
+/** Chance per step that a gold mote flashes as a star (a sparkle, not an ember). */
+const TWINKLE = 0.06;
 const GOLD: Rgb = [226, 160, 40];
 const BRASS: Rgb = [196, 140, 52];
 
@@ -186,17 +191,21 @@ export function showcaseFrame(ms: number, tier: Tier, s: SpriteInfo, colors: Sho
     const p = age / life, x = Math.round(x0 + Math.sin(p * Math.PI * 2 + i) * 1), y = Math.round(y0 - p * 10);
     const a = Math.min(1, (p < 0.15 || p > 0.85 ? 0.25 : p < 0.3 || p > 0.7 ? 0.45 : 0.65) * tier.moteAlpha);
     const ember = rand(seed, i, gen, 8) < tier.embers;
-    const rgb = tier.gold ? (i % 3 === 0 ? HOT_GOLD : RICH_GOLD) : i % 2 ? colors.spark2 : colors.spark;
-    const put = (dx: number, dy: number, c: Rgb, k: number) => {
+    const rgb = tier.gold ? (i % 3 === 0 ? BRIGHT_GOLD : RICH_GOLD) : i % 2 ? colors.spark2 : colors.spark;
+    const put = (dx: number, dy: number, c: Rgb, k: number, alpha = a) => {
       const px = x + dx, py = y + dy;
-      if (px >= 0 && py >= 0 && px < w && py < h) back.push({ x: px, y: py, rgb: c, a: a * k });
+      if (px >= 0 && py >= 0 && px < w && py < h) back.push({ x: px, y: py, rgb: c, a: Math.min(1, alpha * k) });
     };
-    if (ember && p < 0.4) {
-      // the block: lit top, darker base (gold embers: a hot core over amber)
-      put(0, 0, tier.gold ? HOT_GOLD : rgb, 1); put(1, 0, rgb, 0.9);
-      put(0, 1, tier.gold ? AMBER : rgb, 0.8); put(1, 1, tier.gold ? AMBER : rgb, 0.6);
+    if (tier.gold && rand(seed, i, Math.floor(t / STEP_MS), 9) < TWINKLE) {
+      // a twinkle: a white core with gold arms for one step, at full strength whatever the mote's fade
+      put(0, 0, WHITE, 1, 1);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(dx, dy, BRIGHT_GOLD, 0.95, 1);
+    } else if (ember && p < 0.4) {
+      // the block: lit top, softer base
+      put(0, 0, tier.gold ? BRIGHT_GOLD : rgb, 1); put(1, 0, rgb, 0.9);
+      put(0, 1, rgb, 0.7); put(1, 1, rgb, 0.5);
     } else if (ember && p < 0.7) {
-      put(0, 0, tier.gold ? HOT_GOLD : rgb, 1); put(0, 1, tier.gold ? AMBER : rgb, 0.5);
+      put(0, 0, tier.gold ? BRIGHT_GOLD : rgb, 1); put(0, 1, rgb, 0.5);
     } else put(0, 0, rgb, 1);
   }
 
