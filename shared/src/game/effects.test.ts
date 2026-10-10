@@ -20,8 +20,8 @@ describe('active effects (team-panel-02)', () => {
     expect(list[1]).toMatchObject({ name: 'Shield', count: 2, icon: 'shield', expiresOn: 'trigger', condition: 'Spent when it blocks.' });
   });
   it('names the pouched items in one Sealed Pouch row', () => {
-    const [p] = activeEffects(state({ pouched: { 'skeleton-key': 1, 'smoke-bomb': 2 } }), board, DEFAULT_RULES);
-    expect(p).toMatchObject({ type: 'sealed-pouch', description: 'Protected from theft: Skeleton Key, 2 × Smoke Bomb.' });
+    const [p] = activeEffects(state({ pouched: { 'lockpick-set': 1, 'smoke-bomb': 2 } }), board, DEFAULT_RULES);
+    expect(p).toMatchObject({ type: 'sealed-pouch', description: 'Protected from theft: Lockpick Set, 2 × Smoke Bomb.' });
   });
   it('describes armed items from the rules', () => {
     const list = activeEffects(state({ armed: [{ item: 'scavenger-bag', since: 't' }, { item: 'greedy-hands', since: 't' }] }), board, DEFAULT_RULES);

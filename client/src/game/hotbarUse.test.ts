@@ -88,9 +88,8 @@ describe('validTargets (sys-12)', () => {
     expect(validTargets(chests, 'mimic-detector')).toEqual({ targetKind: 'known-chest', valid: ['N'] });
   });
 
-  it('the rooms behind the locked doors next to you for Lockpick Set and Skeleton Key — any metal, never an opened door', () => {
+  it('the rooms behind the locked doors next to you for the Lockpick Set — any metal, never an opened door', () => {
     expect(validTargets(v, 'lockpick-set')).toEqual({ targetKind: 'adjacent-gate', valid: ['N', 'W'] });
-    expect(validTargets(v, 'skeleton-key')).toEqual({ targetKind: 'adjacent-gate', valid: ['N', 'W'] });
     expect(validTargets(view(doors.slice(1)), 'lockpick-set')).toEqual({ targetKind: 'adjacent-gate', valid: ['W'] });
   });
 

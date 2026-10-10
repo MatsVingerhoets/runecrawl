@@ -7,13 +7,13 @@ const FINAL_IDS = [
   'cloak', 'boss-locator', 'shield', 'mimic-detector', 'clairvoyance', 'random-teleport', 'curse-of-burden', 'thiefs-hand',
   'smoke-bomb', 'lucky-coin', 'recall-stone', 'tracking-rune', 'ancient-compass', 'bait-chest', 'footprints', 'lockpick-set',
   'swap-stone', 'greedy-hands', 'scavenger-bag', 'mirror-charm', 'dungeon-compass', 'mimic-lure', 'cartographers-ink',
-  'skeleton-key', 'sealed-pouch', 'portal-anchor', 'treasure-map', 'oracle-eye', 'blood-contract',
+  'sealed-pouch', 'portal-anchor', 'treasure-map', 'oracle-eye', 'blood-contract',
 ];
 
 describe('item registry (sys-02)', () => {
-  it('has the final 30 items: the 29 named ids of the spec + the key family', () => {
+  it('has the final 29 items: the 28 named ids of the spec + the key family (Skeleton Key removed 2026-10-10)', () => {
     expect(Object.keys(ITEMS).sort()).toEqual([...FINAL_IDS].sort());
-    expect(Object.keys(ITEMS).length + 1).toBe(30);
+    expect(Object.keys(ITEMS).length + 1).toBe(29);
     expect(new Set(ITEM_DEFS.map((d) => d.id)).size).toBe(ITEM_DEFS.length);
     for (const d of ITEM_DEFS) expect(d.name && d.description, d.id).toBeTruthy();
   });
@@ -47,9 +47,9 @@ describe('item registry (sys-02)', () => {
   it('fills the pools as in spec §6: buff without keys or hostile items, sabotage = the six sabotage items, general = all but keys', () => {
     const buff = itemsInPool('buff');
     expect(buff.some((d) => d.id.startsWith('key:') || d.hostile !== 'none')).toBe(false);
-    expect(buff.map((d) => d.id)).toEqual(expect.arrayContaining(['lockpick-set', 'skeleton-key']));
+    expect(buff.map((d) => d.id)).toEqual(expect.arrayContaining(['lockpick-set']));
     expect(itemsInPool('sabotage').map((d) => d.id).sort()).toEqual(['bait-chest', 'blood-contract', 'curse-of-burden', 'swap-stone', 'thiefs-hand', 'tracking-rune']);
-    expect(itemsInPool('general')).toHaveLength(29);
+    expect(itemsInPool('general')).toHaveLength(28);
     // every item weight in the dev rules points at a registry item of that pool
     for (const [pool, rules] of Object.entries(DEFAULT_RULES.rewards.pools))
       for (const id of Object.keys(rules.itemWeights)) expect(itemsInPool(pool as 'buff').map((d) => d.id), id).toContain(id);

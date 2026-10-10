@@ -84,7 +84,6 @@ write('ui_item_oracle_eye_01', eye());
 //   lockpick set    — polished STEEL + brass pick                             cool bright
 //   smoke bomb      — dark IRON + grey smoke + red ember                      neutral dark
 //   sealed pouch    — deep GREEN cloth + brass cord + red wax                 green
-//   skeleton key    — IVORY skull + gold shaft                                pale + gold
 //   tracking rune   — rough grey stone + BLUE rune                            grey + blue
 //   shield          — WOOD face + steel rim + brass boss                      warm (wood is wood)
 //   mirror charm    — brass frame + pale blue GLASS                           gold + pale blue
@@ -224,37 +223,6 @@ const sealedPouch = () => grid([
   '........................',
 ]);
 
-// Skeleton Key (item-icons-02): the ivory skull bow given real structure — brow dome lit top-left, cheeks, two deep
-// sockets (darkest at their upper-left wall, a hint of light at the lower-right), a nasal cavity, a row of teeth
-// along the jaw — and the gold shaft in three planes with two stepped bits. Focal: the skull's sockets.
-// Vertical, narrow silhouette.
-const skeletonKey = () => grid([
-  '........oooooooo........',
-  '......ooVVVVVVvvoo......',
-  '.....oVVVVVVVVvvvvo.....',
-  '....oVVVVVVVVvvvvvvo....',
-  '....oVVokkVVVokkvvvo....',
-  '....oVVkkkVVvkkkvvvo....',
-  '....oVVkkDVVvkkDvvvo....',
-  '.....oVVVVVkkvvvvvvo....',
-  '.....oVVVVVkkvvvvvo.....',
-  '......oVVVVvvvvvvo......',
-  '.......oVoVoVovovo......',
-  '.......oooGmmdoooo......',
-  '.........oGmmdo.........',
-  '.........oGmmdo.........',
-  '.........oGmmdo.........',
-  '.........oGmmdoooo......',
-  '.........oGmmdGGmdo.....',
-  '.........oGmmdddddo.....',
-  '.........oGmmdoooo......',
-  '.........oGmmdGGmdo.....',
-  '.........oGmmdddddo.....',
-  '.........oGmmdoooo......',
-  '.........oGmmdo.........',
-  '.........oooooo.........',
-]);
-
 // Tracking Rune (item-icons-02): a chunky matte stone tablet with real thickness — a lit top edge, a chipped
 // upper-right corner, dark right and bottom faces — carved with a CYAN rune: an arrow running up-right with a chevron
 // head, glowing in the groove (pale core, blue groove shadow, a faint halo on the stone) and a trail dot behind it.
@@ -283,7 +251,6 @@ const trackingRune = () => {
 write('ui_item_smoke_bomb_01', smokeBomb());
 write('ui_item_lockpick_set_01', lockpickSet());
 write('ui_item_sealed_pouch_01', sealedPouch());
-write('ui_item_skeleton_key_01', skeletonKey());
 write('ui_item_tracking_rune_01', trackingRune());
 
 // Shield (item-icons-02): a heater shield as an OBJECT — a steel rim with real width (lit top-left, dark lower-right,

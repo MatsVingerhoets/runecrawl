@@ -275,8 +275,10 @@ export function normalizeState(board: Board, state: Partial<TeamState> & Pick<Te
   const base = initialState(board);
   // older saves miss the newer fields: the defaults fill them; `ca` merges so a partial object keeps its defaults
   const merged: TeamState = { ...base, ...state, completed: state.completed ?? [], ca: { ...base.ca, ...state.ca }, stateVersion: STATE_VERSION };
-  // retired backlog items (Steal → Thief's Hand, Dash / Skip dropped; sys-02); unknown ids stay as they are
+  // retired items (Steal → Thief's Hand, Dash / Skip / Skeleton Key dropped); unknown ids stay as they are. Sealed
+  // units go through the same map, so a sealed retired item leaves no seal behind
   merged.inventory = migrateInventory(merged.inventory);
+  merged.pouched = migrateInventory(merged.pouched);
   const room = board.rooms[merged.currentRoom];
   if (room?.task && merged.currentRoomDone && !merged.completed.includes(room.id)) merged.completed = [...merged.completed, room.id];
   return merged;

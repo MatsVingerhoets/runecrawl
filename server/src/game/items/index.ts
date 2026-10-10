@@ -13,7 +13,6 @@ import { trackingRuneHandler } from './tracking-rune.js';
 import { treasureMapHandler } from './treasure-map.js';
 import { keyHandler } from './key.js';
 import { lockpickSetHandler } from './lockpick-set.js';
-import { skeletonKeyHandler } from './skeleton-key.js';
 import { randomTeleportHandler } from './random-teleport.js';
 import { recallStoneHandler } from './recall-stone.js';
 import { scavengerBagHandler } from './scavenger-bag.js';
@@ -48,7 +47,6 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'swap-stone': swapStoneHandler,
   'curse-of-burden': curseOfBurdenHandler,
   'lockpick-set': lockpickSetHandler,
-  'skeleton-key': skeletonKeyHandler,
   'scavenger-bag': scavengerBagHandler,
   'greedy-hands': greedyHandsHandler,
 };

@@ -41,18 +41,17 @@ describe.skipIf(!handle)('gate openers', () => {
   const use = (ctx: GameContext, item: string, to = door.to) => useItem(handle!.db, ctx, { userId: null, item, target: { to } });
   beforeEach(async () => {
     await handle!.db.delete(schema.itemEvents).where(eq(schema.itemEvents.eventId, event.id));
-    await put({ inventory: { 'lockpick-set': 2, 'skeleton-key': 1, [door.key]: 1, [wrongKey]: 1 } });
+    await put({ inventory: { 'lockpick-set': 2, [door.key]: 1, [wrongKey]: 1 } });
   });
 
-  it('a key opens only its own metal; a skeleton key opens any door; both are spent and the door stays open for this team', async () => {
+  it('a key opens only its own metal, is spent, and the door stays open for this team', async () => {
     expect(await use(red, wrongKey)).toEqual({ ok: false, reason: `that door takes ${door.key}` });
-    expect(await use(red, 'skeleton-key')).toMatchObject({ ok: true, outcome: 'applied', detail: { to: door.to, opened: true } });
+    expect(await use(red, door.key)).toMatchObject({ ok: true, outcome: 'applied' });
     const s = await state();
     expect(s.openedDoors).toEqual([edgeKey(door.from, door.to)]);
-    expect(s.inventory).toMatchObject({ 'skeleton-key': 0, [wrongKey]: 1, [door.key]: 1 });
-    expect(await use(red, door.key)).toEqual({ ok: false, reason: 'door already open' });
+    expect(s.inventory).toMatchObject({ [wrongKey]: 1, [door.key]: 0 });
     expect(await use(red, 'lockpick-set')).toEqual({ ok: false, reason: 'door already open' });
-    expect((await state()).inventory).toMatchObject({ [door.key]: 1, 'lockpick-set': 2 });
+    expect((await state()).inventory).toMatchObject({ [wrongKey]: 1, 'lockpick-set': 2 });
   });
 
   it('a lockpick rolls rules.lockpick.successChance: 0 never opens (set spent, no-effect), 1 always opens (applied)', async () => {
@@ -65,9 +64,9 @@ describe.skipIf(!handle)('gate openers', () => {
 
   it('refuses before consuming: no door that way, a room not next door, a missing target', async () => {
     expect(await use(red, 'lockpick-set', plainTo)).toEqual({ ok: false, reason: 'no door there' });
-    expect(await use(red, 'skeleton-key', 'nowhere')).toEqual({ ok: false, reason: 'no door there' });
-    expect(await useItem(handle!.db, red, { userId: null, item: 'skeleton-key' })).toEqual({ ok: false, reason: 'pick a door' });
-    expect((await state()).inventory).toMatchObject({ 'lockpick-set': 2, 'skeleton-key': 1 });
+    expect(await use(red, 'lockpick-set', 'nowhere')).toEqual({ ok: false, reason: 'no door there' });
+    expect(await useItem(handle!.db, red, { userId: null, item: 'lockpick-set' })).toEqual({ ok: false, reason: 'pick a door' });
+    expect((await state()).inventory).toMatchObject({ 'lockpick-set': 2 });
     expect(await logged()).toEqual([]);
   });
 });

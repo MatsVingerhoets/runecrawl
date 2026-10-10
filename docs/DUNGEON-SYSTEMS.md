@@ -72,7 +72,7 @@ and waits in `TeamState.armed` for its trigger.
 | 22 | `dungeon-compass` | Dungeon Compass | uncommon | buff | – | – | use | now |
 | 23 | `mimic-lure` | Mimic Lure | rare | buff | – | – | arm | the team's next normal chest |
 | 24 | `cartographers-ink` | Cartographer's Ink | uncommon | buff | an unrevealed room | – | use | now; exits only |
-| 25 | `skeleton-key` | Skeleton Key | rare | buff | adjacent locked gate | – | use | now; always opens |
+| 25 | ~~`skeleton-key`~~ | ~~Skeleton Key~~ | – | – | – | – | – | **removed 2026-10-10** (owner: a bone key for a special room replaces it, `item-13`); `RETIRED_ITEMS` drops held or sealed ones on load. Row kept so the numbers stay stable |
 | 26 | `sealed-pouch` | Sealed Pouch | uncommon | buff | one owned item unit | – | use | protects until that item is used/consumed or taken out (§5) |
 | 27 | `portal-anchor` | Portal Anchor | uncommon | buff | – | – | held | blocks the next forced relocation (§4) |
 | 28 | `treasure-map` | Treasure Map | rare | buff | – | – | use | now |
@@ -152,7 +152,7 @@ Rarity first (`rewards.pools[pool].rarityWeights`), then an item of that rarity 
 
 Pools *(dev defaults, owner to balance)*:
 - `buff`: rarity weights common 55 / uncommon 28 / rare 14 / legendary 3; items = every item whose Pool column in §3 says
-  `buff` (Lockpick Set and Skeleton Key included; `key:*` never).
+  `buff` (Lockpick Set included; `key:*` never).
 - `sabotage`: rare 92 / legendary 8; items = curse-of-burden, thiefs-hand, bait-chest, tracking-rune, blood-contract,
   swap-stone (`itemWeights['swap-stone']` 0.5).
 - `general` (chests, vault, boss placement, anvil/joker targets, CA rewards): all items except keys, the pool's own weights.
@@ -188,7 +188,7 @@ adds its bonus on top (§7).
 monster ≥ 0.62·n (≈ 30–34), chest 5–7, special 4–6 (picked from `rooms.specialPool` with per-kind weight and max per
 labyrinth — not every kind appears), trial 1–2, entrance 1, teleport 1, the rest monster. `hall`: max 1 per labyrinth,
 `ca.hall.chance` 0.15 (very rare). `ancient-portal`: 0 or ≥ 2 in a labyrinth (one alone is useless). `vault`: on a dead end behind
-a vault door (`Edge.door.key = 'key:any'`: any metal key, Lockpick Set or Skeleton Key); the soft-lock validator exempts
+a vault door (`Edge.door.key = 'key:any'`: any metal key or a Lockpick Set); the soft-lock validator exempts
 rooms whose only way in is a door. The generator stays deterministic per seed; the validator guarantees: monster rooms are the majority; the
 teleport (boss) is reachable **without** keys, vaults or challenge doors, and Hall / Trial rooms are never required pass-through rooms
 (not bridges on the keyless route).
@@ -199,7 +199,7 @@ teleport (boss) is reachable **without** keys, vaults or challenge doors, and Ha
 | anvil | no | sacrifice 2 items of the same rarity → 1 random of the next rarity; not Legendary, not keys / progression items | `anvil.usesPerTeam` 1 |
 | joker | no | sacrifice 1 → 1 different random item of the same rarity (never the same id) | `joker.usesPerTeam` 1 |
 | shrine | no | activate (after seeing risk + reward) → next boss task +`shrine.bossDelta` (1), boss loot `shrine.reward` = { `extraRolls` 1, `minRarity` 'rare', `legendaryChanceBonus` 0.1 }; only this team | `shrine.*` |
-| vault | no | locked door: Key / Lockpick / Skeleton Key; inside `vault.reward` (dev: 1 guaranteed rare + 1 general roll), once per team | `vault.*` |
+| vault | no | locked door: Key / Lockpick; inside `vault.reward` (dev: 1 guaranteed rare + 1 general roll), once per team | `vault.*` |
 | trial | yes, optional | shows the challenge + known reward; Accept / Leave; tracked while in the chamber; leaving keeps progress (`trial.keepProgress` true) | `trial.pool`, `trial.reward` |
 | altar | no | offering table: common → reveal the task of every room next to the altar; uncommon → better next Monster reward; rare → next boss −1 (min 1) | `altar.offerings`, `altar.usesPerTeam` 1 |
 | ancient-portal | no | entering activates it for the team; with ≥ 2 active, travel between them from any active portal room | `portals.*` |

@@ -2,15 +2,15 @@
 title: Add the Sealed Vault room
 status: todo
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-10
 ---
 
 **Goal:** A Sealed Vault is a locked dead end that pays guaranteed premium loot, once per team, to whoever opens its door.
 
-**Description:** Owner brief 2026-10-01: entry by Key / Lockpick Set / Skeleton Key; guaranteed premium loot, data-driven. `docs/DUNGEON-SYSTEMS.md` §7 vault row. It differs from a chest: the reward category is known in advance, entry costs an opener, there is no race (each team loots its own copy) and it is never a mimic.
+**Description:** Owner brief 2026-10-01: entry by Key / Lockpick Set (the Skeleton Key was removed 2026-10-10, `item-14`); guaranteed premium loot, data-driven. `docs/DUNGEON-SYSTEMS.md` §7 vault row. It differs from a chest: the reward category is known in advance, entry costs an opener, there is no race (each team loots its own copy) and it is never a mimic.
 
 **Functional requirements:**
-- Vault door accepts any metal key, a Lockpick Set (`lockpick.successChance`, consumed either way) or a Skeleton Key (`item-01-gate-openers`); opened per team.
+- Vault door accepts any metal key or a Lockpick Set (`lockpick.successChance`, consumed either way); opened per team.
 - Before entry, an adjacent known vault shows its reward preview (from `rules.vault.reward`).
 - On entry: one pending reward per team per vault, from `rules.vault.reward`, either `{ mode: 'guaranteed', items: [{ minRarity: 'rare' }], rolls: 1 }` (dev default: 1 guaranteed rare + 1 `general` roll) or `{ mode: 'choose', options: n, pick: k, minRarity }` (choose k of n).
 - Once per team (`TeamState.specialUses[room]`); re-entering pays nothing.
@@ -25,7 +25,7 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `item-01-gate-openers`, `reward-02-pending-rewards`, `room-types-03-special-room-panel`
 
 Acceptance criteria:
-- [ ] Any metal key, lockpick success and skeleton key open the vault door; lockpick failure consumes the pick and keeps the door shut
+- [ ] Any metal key and lockpick success open the vault door; lockpick failure consumes the pick and keeps the door shut
 - [ ] Guaranteed mode pays ≥ 1 rare + 1 roll; choose mode offers n and accepts exactly k
 - [ ] Two teams each get their own vault reward; second entry by a team pays nothing
 - [ ] Vault door + reward preview panel; verified with daedalus-browse screenshots (desktop + 390 px phone)

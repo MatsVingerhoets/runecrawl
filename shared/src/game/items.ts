@@ -1,5 +1,5 @@
 /**
- * Item registry (sys-02, `docs/DUNGEON-SYSTEMS.md` §3): the final 30 items as data. Pools, targeting, the hotbar order
+ * Item registry (sys-02, `docs/DUNGEON-SYSTEMS.md` §3): the final 29 items as data (the Skeleton Key was removed 2026-10-10). Pools, targeting, the hotbar order
  * and the rulebook text all read from here; effects are handlers keyed by id on the server (sys-04), not in this file.
  */
 import { RARITIES, type Rarity, type RewardPool } from './rules.js';
@@ -90,7 +90,6 @@ const LIST: ItemDef[] = [
   def({ id: 'dungeon-compass', name: 'Dungeon Compass', rarity: 'uncommon', pool: 'buff', description: 'Points the way to the teleport room to the boss: north, east, south or west. Never the room itself.' }),
   def({ id: 'mimic-lure', name: 'Mimic Lure', rarity: 'rare', pool: 'buff', activation: 'arm', description: 'Arm it now. Your next normal chest turns into a mimic: beat it for a better reward.' }),
   def({ id: 'cartographers-ink', name: "Cartographer's Ink", rarity: 'uncommon', pool: 'buff', target: 'room', description: 'Reveals the exits of one unrevealed room: its doors and where they lead. Nothing about what is inside.' }),
-  def({ id: 'skeleton-key', name: 'Skeleton Key', rarity: 'rare', pool: 'buff', target: 'adjacent-gate', description: 'Opens any locked door next to you, vault doors too. Used up.' }),
   def({ id: 'sealed-pouch', name: 'Sealed Pouch', rarity: 'uncommon', pool: 'buff', target: 'own-item', description: 'Seals one of your items so it cannot be stolen. The seal holds until you use the item or take it out.' }),
   def({ id: 'portal-anchor', name: 'Portal Anchor', rarity: 'uncommon', pool: 'buff', activation: 'held', description: 'Blocks the next item that would move your team against its will. Used up when it blocks.' }),
   def({ id: 'treasure-map', name: 'Treasure Map', rarity: 'rare', pool: 'buff', description: 'Marks one chest in this labyrinth that nobody has opened yet. Not what is inside.' }),
@@ -117,7 +116,7 @@ const keyDef = (metal: string): ItemDef => ({
 /** All non-key items by id. */
 export const ITEMS: Readonly<Record<string, ItemDef>> = Object.fromEntries(LIST.map((d) => [d.id, d]));
 
-/** The 30 final items: 29 named items + the key family. */
+/** The 29 final items: 28 named items + the key family. */
 export const ITEM_DEFS: readonly ItemDef[] = [...LIST, ...KEY_METALS.map(keyDef)];
 
 const KEYS: Readonly<Record<string, ItemDef>> = Object.fromEntries(KEY_METALS.map((m) => [`key:${m}`, keyDef(m)]));
@@ -153,10 +152,11 @@ export function compareItems(a: ItemType, b: ItemType): number {
 }
 
 /**
- * Item ids from the earlier backlog (owner 2026-10-01, §12 Q5): Steal became Thief's Hand, Dash and Skip are dropped,
- * Clairvoyance keeps its id (now one room). `null` = removed on load.
+ * Retired item ids (owner 2026-10-01, §12 Q5): Steal became Thief's Hand, Dash and Skip are dropped, Clairvoyance keeps
+ * its id (now one room); the Skeleton Key was removed 2026-10-10 (a bone key for a special room replaces it, item-13).
+ * `null` = removed on load.
  */
-export const RETIRED_ITEMS: Readonly<Record<string, ItemType | null>> = { steal: 'thiefs-hand', dash: null, skip: null };
+export const RETIRED_ITEMS: Readonly<Record<string, ItemType | null>> = { steal: 'thiefs-hand', dash: null, skip: null, 'skeleton-key': null };
 
 /** Maps retired ids in an inventory; unknown ids are kept as they are (shown raw, never crash). */
 export function migrateInventory(inventory: Record<ItemType, number>): Record<ItemType, number> {

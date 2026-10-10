@@ -254,7 +254,7 @@ export function App() {
     if (scene === 'showcase') {
       const params = new URLSearchParams(window.location.search);
       const pick = params.get('items')?.split(',').filter(Boolean);
-      const picked = ITEM_DEFS.filter((d) => (pick ? pick.includes(d.id) : d.id !== 'skeleton-key'));
+      const picked = ITEM_DEFS.filter((d) => !pick || pick.includes(d.id));
       const defs = params.get('tiers') ? picked.flatMap((d) => (['legendary', 'rare', 'uncommon', 'common'] as const).map((rarity) => ({ ...d, rarity }))) : picked;
       return (
         <main className="showcase-scene">

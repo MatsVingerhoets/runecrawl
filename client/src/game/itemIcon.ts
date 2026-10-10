@@ -13,7 +13,6 @@ const ICONS: Record<string, string> = {
   'smoke-bomb': 'ui_item_smoke_bomb_01',
   'lockpick-set': 'ui_item_lockpick_set_01',
   'sealed-pouch': 'ui_item_sealed_pouch_01',
-  'skeleton-key': 'ui_item_skeleton_key_01',
   'tracking-rune': 'ui_item_tracking_rune_01',
   shield: 'ui_item_shield_01',
   'mirror-charm': 'ui_item_mirror_charm_01',

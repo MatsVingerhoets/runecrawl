@@ -75,6 +75,13 @@ describe('movement', () => {
     expect(normalizeState(board, s)).toEqual(s); // stable when saved and loaded again
   });
 
+  it('drops the removed Skeleton Key on load, held or sealed in a pouch, and keeps the rest', () => {
+    const old = { currentRoom: 'start', inventory: { 'skeleton-key': 1, shield: 2 }, pouched: { 'skeleton-key': 1, shield: 1 } };
+    const s = normalizeState(board, old as never);
+    expect(s.inventory).toEqual({ shield: 2 });
+    expect(s.pouched).toEqual({ shield: 1 });
+  });
+
   it('remembers the previous room on every move', () => {
     const s = initialState(board);
     expect(s.previousRoom).toBeNull();
