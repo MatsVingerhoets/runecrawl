@@ -14,8 +14,8 @@ import { PNG } from 'pngjs';
 const SILL = !process.argv.includes('--no-sill');
 const read = (f) => PNG.sync.read(fs.readFileSync(f));
 // strip origins found by scoring every 80×44 / 44×88 window of the four floors (mortar at the ends, mean lum ≈ 69)
-const H_STRIP = { file: 'art/gen/floor_base_04.png', x: 15, y: 82 }; // along x
-const V_STRIP = { file: 'art/gen/floor_base_04.png', x: 70, y: 24 }; // along y
+const H_STRIP = { file: 'art/gen/candidates/hd_floor_p1.png', x: 15, y: 82 }; // along x
+const V_STRIP = { file: 'art/gen/candidates/hd_floor_p1.png', x: 70, y: 24 }; // along y
 const ACROSS = 44, JAMB = 2;
 
 function strip({ file, x, y }, dir) {

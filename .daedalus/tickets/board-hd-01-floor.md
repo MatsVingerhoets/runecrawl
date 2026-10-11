@@ -14,4 +14,5 @@ Acceptance criteria:
 - [x] more variation (owner): 3 more variants with F's palette (`input_palette`) as `floor_base_02…04`; `FLOORS` has 4 entries
 - [x] passage floors (owner): door pieces + corridors at 1× with F's floor (`scripts/board-hd-passages.mjs`)
 - [x] owner: variants "look great"; passages must line up better → v2: one continuous strip per passage + sill line (`/art/board-hd-01-passages-compare.png`)
-- [ ] owner OKs the v2 passages
+- [x] owner: lighter F rooms looked detached → F out of the rotation, four even variants
+- [ ] owner OKs the even floors + v2 passages

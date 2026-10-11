@@ -62,7 +62,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (art/BOARD-HD.md, board-hd-01): owner-picked take F, rd_pro__default 128×128 at 1×, installed untouched (art/PROMPTS.md batch 17). Drawn under the wall strips at (16,24) of the 160×160 cell."
+      "$comment": "Board HD (art/BOARD-HD.md, board-hd-01): take p2 — the owner-picked take F prompt with F's palette as input_palette (rd_pro__default 128×128 at 1×), installed untouched. F itself is out of the rotation (owner 2026-10-11: rooms with the brighter F looked detached from the passages); all four variants share one tone."
     },
     {
       "name": "floor_base_02",
@@ -71,7 +71,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD variant (take p2): F prompt + F palette (input_palette), new slab layout, untouched."
+      "$comment": "Board HD (art/BOARD-HD.md, board-hd-01): take p4 — the owner-picked take F prompt with F's palette as input_palette (rd_pro__default 128×128 at 1×), installed untouched. F itself is out of the rotation (owner 2026-10-11: rooms with the brighter F looked detached from the passages); all four variants share one tone."
     },
     {
       "name": "floor_base_03",
@@ -80,7 +80,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD variant (take p4): F prompt + F palette, new slab layout, untouched."
+      "$comment": "Board HD (art/BOARD-HD.md, board-hd-01): take p1 — the owner-picked take F prompt with F's palette as input_palette (rd_pro__default 128×128 at 1×), installed untouched. F itself is out of the rotation (owner 2026-10-11: rooms with the brighter F looked detached from the passages); all four variants share one tone."
     },
     {
       "name": "floor_base_04",
@@ -89,7 +89,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD variant (take p1): F prompt + F palette, new slab layout, untouched."
+      "$comment": "Board HD (art/BOARD-HD.md, board-hd-01): take p3 — the owner-picked take F prompt with F's palette as input_palette (rd_pro__default 128×128 at 1×), installed untouched. F itself is out of the rotation (owner 2026-10-11: rooms with the brighter F looked detached from the passages); all four variants share one tone."
     },
     {
       "name": "wall_top_01",
