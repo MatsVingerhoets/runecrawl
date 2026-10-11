@@ -24,3 +24,5 @@ Acceptance criteria:
 2026-10-11 owner on v4: "a bit better but still looks bad, make the spaces between the bars transparent" → v5: no gap fill, no side reveal columns; only the bars, the braces and a 1–2 px recess shadow under the jamb stones remain, the passage floor shows between the bars (`/art/board-hd-04-gates-v5-west.png`, `-zoom.png`, `-scene.png`). Waiting for the verdict.
 
 2026-10-11 owner on v5: "why is one of the bars not going to the bottom?" → the broken-bar wear read as an error; removed, every bar runs the full height (rust streak + chipped reveal stay). Captures refreshed in place (`-v5-*`).
+
+2026-10-11 owner: "remove the bronze key as well, it's just in the way and has no purpose here" → the door key sprite and the "<key> key" / "open" labels are gone from the board (PixiBoard edge markers); the gate shows locked / raised itself, the blocked-move frame + hero line still tell which key is needed.

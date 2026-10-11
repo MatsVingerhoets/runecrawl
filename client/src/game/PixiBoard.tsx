@@ -676,7 +676,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
     }
 
-    // --- edge markers on known cells: door keys and one-way arrows (gameplay info only, no art yet)
+    // --- edge markers on known cells: one-way arrows (door keys / labels were dropped once the gates showed the state themselves)
     for (let y = 0; y < lab.rows; y++) {
       for (let x = 0; x < lab.cols; x++) {
         const r = byPos.get(`${lab.id}:${x},${y}`);
@@ -690,22 +690,12 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           const neighbour = byPos.get(`${lab.id}:${x + dx},${y + dy}`);
           const edge = neighbour ? edgeBetween(r.id, neighbour.id) : undefined;
           if (!edge) continue;
-          if (edge.door) {
-            const l = text(edge.door.open ? 'open' : edge.door.key === 'bone-key' ? 'bone door' : `${edge.door.key.replace('key:', '')} key`, edge.door.open ? FONT.dim : FONT.label); // a locked door's key is a label (content-kit 9)
-            l.anchor.set(0.5, 0.5);
-            l.position.set(mx, my);
-            contents.addChild(l);
-            if (!edge.door.open && hasArt('content_key_01')) { // the key sprite marks the locked door (content-kit 5 / 10)
-              const k = sprite('content_key_01');
-              k.anchor.set(0.5, 1);
-              k.position.set(mx, my - FONT_SIZE / 2 - 2);
-              contents.addChild(k);
-            }
-          }
+          // a door carries no label or key sprite any more: the gate itself shows locked / raised (board-hd-04 v5, owner 2026-10-11:
+          // "remove the bronze key as well, it's just in the way"); which key a door needs is told when the team tries to pass
           if (edge.oneWay) { // one-way passage: the kit marker (marker-kit 1), pointing along the allowed direction
             const ar = sprite('ui_marker_oneway_01');
             ar.anchor.set(0.5, 0.5);
-            ar.position.set(mx, my + (edge.door ? FONT_SIZE : 0)); // below the key label when the door has one
+            ar.position.set(mx, my);
             ar.rotation = Math.atan2(dy, dx) + (edge.from === r.id ? 0 : Math.PI);
             contents.addChild(ar);
           }
