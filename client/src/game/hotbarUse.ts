@@ -187,6 +187,7 @@ export function hotbarAction(view: TeamView, item: string, rivals: readonly Team
   if (!item.startsWith('key:')) {
     const def = itemDef(item);
     if (def?.activation === 'held') return { kind: 'info', note: 'It works on its own while I carry it.' };
+    if (def?.activation === 'carried') return { kind: 'info', note: def.usage ?? "I don't know how to use this yet." };
     if (!def) return { kind: 'info', note: "I don't know how to use this yet." };
     const targets = validTargets(view, item);
     if (targets) return targets.valid.length ? { kind: 'select-target', item, ...targets } : { kind: 'info', note: NO_TARGET_NOTE };

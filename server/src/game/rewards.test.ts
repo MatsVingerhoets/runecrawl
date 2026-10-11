@@ -47,7 +47,7 @@ describe.skipIf(!handle)('pending rewards', () => {
     const user = (await db.query.users.findFirst({ where: eq(schema.users.keycloakSub, player.sub) }))!;
     token = user.dinkToken;
     await db.update(schema.users).set({ rsn: 'Rew Ard' }).where(eq(schema.users.id, user.id));
-    const [ev] = await db.insert(schema.events).values({ name: 'reward test', boardId: placeholderBoard.id, status: 'running', startsAt: new Date(Date.now() - 1000), rules: { rewards: { keyDropChance: 0 } } }).returning();
+    const [ev] = await db.insert(schema.events).values({ name: 'reward test', boardId: placeholderBoard.id, status: 'running', startsAt: new Date(Date.now() - 1000), rules: { rewards: { keyDropChance: 0 }, crypt: { fragmentChance: 0 } } }).returning();
     eventId = ev!.id;
     const [team] = await db.insert(schema.teams).values({ eventId, name: 'Gold', color: '#cc3' }).returning();
     teamId = team!.id;
@@ -119,7 +119,7 @@ describe.skipIf(!handle)('pending rewards', () => {
   });
 
   it('keyDropChance 1 adds a key with the offer; leaving the room auto-resolves with the auto pool and logs auto: true', async () => {
-    await handle!.db.update(schema.events).set({ rules: { rewards: { keyDropChance: 1 } } }).where(eq(schema.events.id, eventId));
+    await handle!.db.update(schema.events).set({ rules: { rewards: { keyDropChance: 1 }, crypt: { fragmentChance: 0 } } }).where(eq(schema.events.id, eventId));
     const before = (await game()).view;
     const next = before.state.moves.find((m: { to: string; blocked?: string }) => !m.blocked && placeholderBoard.rooms[m.to]?.task && m.to !== firstCell)?.to as string;
     expect(next).toBeTruthy();
@@ -142,5 +142,31 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect(after.state.inventory[auto!.items[0]!.item]).toBeGreaterThanOrEqual(1);
     expect(after.feed.some((e: { kind: string; text: string }) => e.kind === 'reward' && e.text.includes('left before choosing'))).toBe(true);
     expect(await handle!.db.select().from(schema.rewardLog).where(and(eq(schema.rewardLog.teamId, teamId), eq(schema.rewardLog.auto, true)))).toHaveLength(1);
+  });
+
+  it('crypt-01: Monster Rooms of a crypt labyrinth drop Bone Fragments; the last one forges the Bone Key, logged and in the feed', async () => {
+    await handle!.db.update(schema.events).set({ rules: { rewards: { keyDropChance: 0 }, crypt: { fragmentChance: 1, fragmentsPerKey: 2 } } }).where(eq(schema.events.id, eventId));
+    // places the team in an untouched Monster Room of labyrinth 1 (a crypt labyrinth) and completes it through Dink
+    const clearNext = async (kc: number) => {
+      const row = (await handle!.db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
+      const lab = placeholderBoard.labyrinths[0]!.id;
+      const room = Object.values(placeholderBoard.rooms).find((r) => r.labyrinth === lab && r.kind === 'task' && !row.state.completed.includes(r.id) && !row.state.visited.includes(r.id))!;
+      const state = { ...row.state, currentRoom: room.id, currentRoomDone: false, progress: {}, visited: [...row.state.visited, room.id] };
+      await handle!.db.update(schema.teamState).set({ state }).where(eq(schema.teamState.teamId, teamId));
+      const req = room.task!.options[0]![0]!;
+      expect((await dink([{ name: req.items[0]!, quantity: req.count }], kc)).json()).toMatchObject({ roomDone: true });
+      return (await game()).view;
+    };
+    const one = await clearNext(4);
+    expect(one.state.inventory['bone-fragment']).toBe(1);
+    const two = await clearNext(5);
+    expect(two.state.inventory['bone-fragment']).toBeUndefined();
+    expect(two.state.inventory['bone-key']).toBe(1);
+    const bone = (await logRows()).filter((row) => row.source === 'bone').map((row) => row.items[0]!.item);
+    expect(bone).toEqual(['bone-fragment', 'bone-key']);
+    expect(two.feed.some((e: { kind: string; text: string }) => e.kind === 'reward' && e.text.includes('forged the Bone Key'))).toBe(true);
+    const three = await clearNext(6); // holding the key: no more fragments
+    expect(three.state.inventory['bone-key']).toBe(1);
+    expect(three.state.inventory['bone-fragment']).toBeUndefined();
   });
 });

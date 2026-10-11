@@ -1,12 +1,12 @@
 import type { Board, DropRequirement, DropTask, Edge, EngineResult, ItemType, Room, RoomId, TeamState } from './types.js';
 import { DEFAULT_RULES, type EventRules } from './rules.js';
-import { migrateInventory } from './items.js';
+import { dropLabyrinthItems, migrateInventory } from './items.js';
 import { bindModifiers, dropRoomModifiers, effectiveTask } from './modifiers.js';
 
 export const edgeKey = (a: RoomId, b: RoomId): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
-/** Bump when TeamState gains or changes fields; `normalizeState` fills what older saves miss. 2 = sys-03 dungeon-system fields, 3 = `rev` (sys-16), 4 = intel layers `sightings` / `footprints` / `hints` (sys-06). */
-export const STATE_VERSION = 4;
+/** Bump when TeamState gains or changes fields; `normalizeState` fills what older saves miss. 2 = sys-03 dungeon-system fields, 3 = `rev` (sys-16), 4 = intel layers `sightings` / `footprints` / `hints` (sys-06), 5 = `crypts` (crypt-01). */
+export const STATE_VERSION = 5;
 
 export function initialState(board: Board): TeamState {
   const entry = board.labyrinths[0]?.entry;
@@ -41,6 +41,7 @@ export function initialState(board: Board): TeamState {
     portals: [],
     specialUses: {},
     shrine: null,
+    crypts: [],
     ca: { roomBonus: [], halls: {}, doors: [] },
   };
 }
@@ -96,8 +97,10 @@ function arrive(board: Board, state: TeamState, to: RoomId): TeamState {
   const room = board.rooms[to]!;
   // sys-08: the left room's task modifiers end with it (completed, bypassed or abandoned); floating ones settle on arrival
   const left = dropRoomModifiers(state, state.currentRoom);
+  // §7a: Bone Fragments and the Bone Key stay behind in the labyrinth they were found in
+  const crossed = room.labyrinth !== board.rooms[state.currentRoom]?.labyrinth;
   return bindModifiers(board, {
-    ...left,
+    ...(crossed ? dropLabyrinthItems(left) : left),
     previousRoom: state.currentRoom,
     currentRoom: to,
     currentRoomDone: !room.task || state.completed.includes(to) || state.bypassed.includes(to), // a cloaked room stays passable (item-02)

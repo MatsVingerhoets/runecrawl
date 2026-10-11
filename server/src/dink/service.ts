@@ -60,7 +60,7 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
     const counted = routed.counted.map((c) => ({ name: c.item, quantity: c.quantity, tracker: c.tracker }));
     const reasons = Object.fromEntries(routed.ignored.map((i) => [i.item, i.reason]));
     // reward-02: a completed Monster Room offers its reward (and may drop a key) in the same transaction
-    const rewarded = counted.length ? await grantRoomRewards(tx, ctx, ctx.board, ctx.team.id, state, routed.state) : { state: routed.state, pending: null, key: null };
+    const rewarded = counted.length ? await grantRoomRewards(tx, ctx, ctx.board, ctx.team.id, state, routed.state) : { state: routed.state, pending: null, key: null, bone: null };
     if (counted.length) {
       set(ctx.team.id, rewarded.state);
       await tx.insert(schema.drops).values(

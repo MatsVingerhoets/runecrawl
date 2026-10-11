@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
-import { autoResolve, bossRewardOn, earnsBossClear, monsterRewardOn, seededRng, type Board, type EventRules, type PendingReward, type TeamState } from '@runecrawl/shared';
+import { autoResolve, boneDropOn, bossRewardOn, earnsBossClear, monsterRewardOn, seededRng, type Board, type EventRules, type PendingReward, type TeamState } from '@runecrawl/shared';
 import { schema } from '../db/index.js';
 import type { Tx } from './service.js';
 
@@ -35,20 +35,22 @@ export const rewardRow = (ctx: RewardContext, teamId: string, userId: string | n
 });
 
 /**
- * The reward side of a room completion (`before` → `after`, one tracker step): creates the Monster offer and rolls the
- * key drop, logging the key as its own row. Called by the Dink path and the admin "room done" fix alike.
+ * The reward side of a room completion (`before` → `after`, one tracker step): creates the Monster offer, rolls the
+ * key drop and the Bone Fragment drop (crypt-01), logging each drop as its own row. Called by the Dink path and the
+ * admin "room done" fix alike.
  */
-export async function grantRoomRewards(tx: Tx, ctx: RewardContext, board: Board, teamId: string, before: TeamState, after: TeamState, now = new Date()): Promise<{ state: TeamState; pending: PendingReward | null; key: string | null; place: number | null }> {
+export async function grantRoomRewards(tx: Tx, ctx: RewardContext, board: Board, teamId: string, before: TeamState, after: TeamState, now = new Date()): Promise<{ state: TeamState; pending: PendingReward | null; key: string | null; bone: string | null; place: number | null }> {
   const id = randomUUID();
-  const r = monsterRewardOn(board, before, after, ctx.rules, seededRng(ctx.event.seed, 'key', teamId, after.currentRoom, after.completed.length), id, now);
-  if (r.key) {
-    await insertRewardRows(tx, [{ eventId: ctx.event.id, teamId, userId: null, source: 'key', pool: null, rarity: 'common', items: [{ item: r.key, rarity: 'common' }], modifiers: [], auto: false, pendingId: null, room: after.currentRoom, createdAt: now }]);
-  }
+  const monster = monsterRewardOn(board, before, after, ctx.rules, seededRng(ctx.event.seed, 'key', teamId, after.currentRoom, after.completed.length), id, now);
+  const bone = boneDropOn(board, before, monster.state, ctx.rules, seededRng(ctx.event.seed, 'bone', teamId, after.currentRoom, after.completed.length));
+  const r = { ...monster, state: bone.state, bone: bone.dropped };
+  const drop = (source: string, item: string): typeof schema.rewardLog.$inferInsert => ({ eventId: ctx.event.id, teamId, userId: null, source, pool: null, rarity: 'common', items: [{ item, rarity: 'common' }], modifiers: [], auto: false, pendingId: null, room: after.currentRoom, createdAt: now });
+  await insertRewardRows(tx, [...(r.key ? [drop('key', r.key)] : []), ...(r.bone ? [drop('bone', r.bone)] : [])]);
   if (!earnsBossClear(board, before, after)) return { ...r, place: null };
   const place = await recordBossClear(tx, ctx.event.id, after.currentRoom, teamId, now);
   if (place === null) return { ...r, place: null };
   const boss = bossRewardOn(r.state, after.currentRoom, place, ctx.rules, seededRng(ctx.event.seed, 'boss', after.currentRoom, place), `${id}:boss`, now);
-  return { state: boss.state, pending: boss.pending ?? r.pending, key: r.key, place };
+  return { state: boss.state, pending: boss.pending ?? r.pending, key: r.key, bone: r.bone, place };
 }
 
 /**

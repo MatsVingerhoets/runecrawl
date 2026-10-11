@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bossFeedEntry, feedEntry, newRivalEntries, type FeedSource } from './feed.js';
+import { bossFeedEntry, feedEntry, newRivalEntries, rewardFeedEntry, type FeedSource } from './feed.js';
 import { DEFAULT_RULES } from './rules.js';
 
 const red = { id: 'red', name: 'Red' };
@@ -55,5 +55,13 @@ describe('boss clear lines (boss-reward-02)', () => {
     expect(bossFeedEntry(clear, 'green')).toMatchObject({ text: 'Red cleared Tombs of Amascut: 1st, Legendary reward.', mine: false });
     expect(bossFeedEntry({ ...clear, place: 4, rarity: null }, 'green').text).toBe('Red cleared Tombs of Amascut: 4th.');
     expect(newRivalEntries([bossFeedEntry(clear, 'green')], new Set())).toHaveLength(1); // a rival's clear toasts
+  });
+});
+
+describe('rewardFeedEntry: bone drops (crypt-01)', () => {
+  const src = (item: string) => ({ id: 'r', at: '2026-10-11T12:00:00Z', source: 'bone', pool: null, items: [{ item, rarity: 'common' as const }], auto: false });
+  it('names a fragment drop, and the forge when the last one made the key', () => {
+    expect(rewardFeedEntry(src('bone-fragment')).text).toBe('A Bone Fragment dropped with the loot.');
+    expect(rewardFeedEntry(src('bone-key')).text).toBe('A Bone Fragment dropped with the loot: your fragments forged the Bone Key.');
   });
 });

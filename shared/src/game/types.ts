@@ -156,6 +156,8 @@ export interface TeamState {
   specialUses: Record<RoomId, number>;
   /** Cursed Shrine activated for the next boss (room-types-10). */
   shrine: { room: RoomId } | null;
+  /** Labyrinths whose crypt this team opened (crypt-04): no more Bone Fragments drop there (§7a). */
+  crypts: LabyrinthId[];
   /** Combat Achievement objectives: room bonuses earned, Hall choices, Challenge Doors opened (ca-*). */
   ca: { roomBonus: RoomId[]; halls: Record<RoomId, { choice: string }>; doors: string[] };
 }

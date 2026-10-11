@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addUnit, compareItems, consumeUnit, sealReason, sealUnit, stealableUnits, unsealUnit, isItem, ITEM_DEFS, ITEMS, itemDef, itemName, itemsByRarity, itemsInPool, KEY_METALS, nextRarity, rarityRank } from './items.js';
+import { addUnit, BONE_FRAGMENT, BONE_KEY, compareItems, dropLabyrinthItems, consumeUnit, sealReason, sealUnit, stealableUnits, unsealUnit, isItem, ITEM_DEFS, ITEMS, itemDef, itemName, itemsByRarity, itemsInPool, KEY_METALS, nextRarity, rarityRank } from './items.js';
 import { seededRng } from './rng.js';
 import { DEFAULT_RULES, RARITIES } from './rules.js';
 
@@ -11,15 +11,15 @@ const FINAL_IDS = [
 ];
 
 describe('item registry (sys-02)', () => {
-  it('has the final 29 items: the 28 named ids of the spec + the key family (Skeleton Key removed 2026-10-10)', () => {
-    expect(Object.keys(ITEMS).sort()).toEqual([...FINAL_IDS].sort());
-    expect(Object.keys(ITEMS).length + 1).toBe(29);
+  it('has the final 29 items: the 28 named ids of the spec + the key family (Skeleton Key removed 2026-10-10), plus the crypt progression items', () => {
+    expect(Object.keys(ITEMS).sort()).toEqual([...FINAL_IDS, BONE_FRAGMENT, BONE_KEY].sort());
+    expect(ITEM_DEFS.filter((d) => d.activation !== 'carried' && !d.id.startsWith('key:')).length + 1).toBe(29);
     expect(new Set(ITEM_DEFS.map((d) => d.id)).size).toBe(ITEM_DEFS.length);
     for (const d of ITEM_DEFS) expect(d.name && d.description, d.id).toBeTruthy();
   });
 
-  it('keeps legendaries out of a thief\'s reach and everything else stealable', () => {
-    for (const d of ITEM_DEFS) expect(d.stealable, d.id).toBe(d.rarity !== 'legendary');
+  it('keeps legendaries and progression items out of a thief\'s reach and everything else stealable', () => {
+    for (const d of ITEM_DEFS) expect(d.stealable, d.id).toBe(d.rarity !== 'legendary' && d.activation !== 'carried');
     expect(itemsByRarity('legendary').map((d) => d.id).sort()).toEqual(['ancient-compass', 'boss-locator', 'mirror-charm', 'swap-stone']);
   });
 
@@ -34,6 +34,20 @@ describe('item registry (sys-02)', () => {
     const by = (a: string) => ITEM_DEFS.filter((d) => d.activation === a).map((d) => d.id).sort();
     expect(by('held')).toEqual(['lucky-coin', 'mirror-charm', 'portal-anchor', 'shield']);
     expect(by('arm')).toEqual(['greedy-hands', 'mimic-lure', 'scavenger-bag']);
+    expect(by('carried')).toEqual([BONE_FRAGMENT, BONE_KEY]);
+  });
+
+  it('crypt-01: Bone Fragment and Bone Key are progression items — no pool, no theft, no seal, a Use reason, after the keys in the hotbar', () => {
+    for (const id of [BONE_FRAGMENT, BONE_KEY]) {
+      expect(itemDef(id)).toMatchObject({ pools: [], stealable: false, hostile: 'none', target: 'none' });
+      expect(itemDef(id)!.usage, id).toBeTruthy();
+      for (const pool of ['buff', 'sabotage', 'general'] as const) expect(itemsInPool(pool).map((d) => d.id)).not.toContain(id);
+      expect(itemsByRarity('common').map((d) => d.id)).not.toContain(id); // anvil / joker read this list
+      expect(sealReason({ inventory: { [id]: 1 }, pouched: {} }, id)).toBe('nothing to protect');
+    }
+    expect(stealableUnits({ inventory: { [BONE_FRAGMENT]: 2, [BONE_KEY]: 1, shield: 1 }, pouched: {} })).toEqual(['shield']);
+    expect([BONE_KEY, 'shield', BONE_FRAGMENT, 'key:steel'].sort(compareItems)).toEqual(['key:steel', BONE_FRAGMENT, BONE_KEY, 'shield']);
+    expect(dropLabyrinthItems({ inventory: { [BONE_FRAGMENT]: 2, shield: 1 }, pouched: { shield: 1 } })).toEqual({ inventory: { shield: 1 }, pouched: { shield: 1 } });
   });
 
   it('resolves keys as one family', () => {

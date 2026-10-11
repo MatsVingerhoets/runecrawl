@@ -4,6 +4,7 @@ export * from './validate.js';
 export * from './view.js';
 export * from './rules.js';
 export * from './items.js';
+export * from './crypt.js';
 export * from './rng.js';
 export * from './hostile.js';
 export * from './intel.js';

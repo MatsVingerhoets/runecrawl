@@ -233,7 +233,7 @@ Standalone: they expand a dungeon rule for the team, never touch items or rivals
 | Tomb-Seer's Eye | 1 | Rooms **two steps** from a visited room show their **kind** (not task, not contents) — one ring beyond the normal fog |
 | Forager's Pouch | 2 | Every logged drop that counts toward **no** task fills the pouch; at `crypt.pouchSize` (10) it gives **one roll from the normal Monster Room drop table** and starts over |
 
-State: `relics: RelicId[]`, `pouch: number`, `bone: { labyrinth, fragments, key, opened }`. Shown as chips in the
+State: `relics: RelicId[]`, `pouch: number`, `crypts: LabyrinthId[]` (crypts opened); fragments and the key are inventory items (`bone-fragment`, `bone-key`, activation `carried`) dropped on entering another labyrinth. Rules: `crypt.relics` (by labyrinth order), `crypt.fragmentChance`, `crypt.fragmentsPerKey`. Shown as chips in the
 team's effects row (pouch with its count).
 
 Boss room (existing) integrates: Cursed Shrine, Boss Locator, Dungeon Compass, CA (bonus objective), placement rewards.

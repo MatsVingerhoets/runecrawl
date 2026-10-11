@@ -29,6 +29,11 @@ describe('modalState (item-modal-03: Use item enabled or disabled + reason)', ()
     expect(modalState(view(doors), 'lucky-coin')).toEqual({ kind: 'disabled', reason: REASON.reroll });
   });
 
+  it('crypt-01: progression items are never used from the hotbar; the modal says what they do instead', () => {
+    expect(modalState(view(doors), 'bone-fragment')).toEqual({ kind: 'disabled', reason: 'Three Bone Fragments forge into the Bone Key on their own.' });
+    expect(modalState(view(doors), 'bone-key')).toEqual({ kind: 'disabled', reason: 'It opens the bone door to the crypt when you get there.' });
+  });
+
   it('items used on a place hand the board the rooms that qualify; none → the no-target reason (sys-12)', () => {
     expect(modalState(view(doors), 'footprints')).toEqual({ kind: 'select-target', item: 'footprints', targetKind: 'room', valid: ['C', 'E', 'N', 'S', 'W'] });
     expect(modalState(view(doors), 'lockpick-set')).toEqual({ kind: 'select-target', item: 'lockpick-set', targetKind: 'adjacent-gate', valid: ['N', 'W'] });

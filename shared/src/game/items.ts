@@ -1,5 +1,6 @@
 /**
- * Item registry (sys-02, `docs/DUNGEON-SYSTEMS.md` §3): the final 29 items as data (the Skeleton Key was removed 2026-10-10). Pools, targeting, the hotbar order
+ * Item registry (sys-02, `docs/DUNGEON-SYSTEMS.md` §3): the final 29 items as data (the Skeleton Key was removed 2026-10-10),
+ * plus the crypt's progression items (§7a). Pools, targeting, the hotbar order
  * and the rulebook text all read from here; effects are handlers keyed by id on the server (sys-04), not in this file.
  */
 import { RARITIES, type Rarity, type RewardPool } from './rules.js';
@@ -18,8 +19,11 @@ export type ItemTarget =
   | 'pending-reward'
   | 'team+task';
 
-/** use = effect now from the hotbar; held = protects from the inventory, consumed when it triggers; arm = used to arm it, then waits in `TeamState.armed`. */
-export type ItemActivation = 'use' | 'held' | 'arm';
+/**
+ * use = effect now from the hotbar; held = protects from the inventory, consumed when it triggers; arm = used to arm it,
+ * then waits in `TeamState.armed`; carried = never used from the hotbar, the dungeon uses it (progression items, §7a).
+ */
+export type ItemActivation = 'use' | 'held' | 'arm' | 'carried';
 
 /** `team` = aimed at another team, resolved through the hostile chain (§4); `trap` = a room trap that fires on another team. */
 export type ItemHostility = 'none' | 'team' | 'trap';
@@ -39,8 +43,10 @@ export interface ItemDef {
   description: string;
   /** The modal's warning line for one-way items (item-modal-04); hostile items carry none (owner, 2026-10-02). */
   warning?: string;
-  /** Thief's Hand may take it (false for every legendary). */
+  /** Thief's Hand may take it (false for every legendary and every progression item). */
   stealable: boolean;
+  /** `carried` items: why Use item is disabled, in the modal and the hero's line. */
+  usage?: string;
 }
 
 type Entry = Omit<ItemDef, 'pools' | 'hostile' | 'relocates' | 'activation' | 'stealable' | 'target'> & {
@@ -113,17 +119,36 @@ const keyDef = (metal: string): ItemDef => ({
   stealable: true,
 });
 
-/** All non-key items by id. */
-export const ITEMS: Readonly<Record<string, ItemDef>> = Object.fromEntries(LIST.map((d) => [d.id, d]));
+/** Crypt progression items (§7a, crypt-01): dropped by Monster Rooms of a crypt labyrinth, never rolled from a pool. */
+export const BONE_FRAGMENT = 'bone-fragment';
+export const BONE_KEY = 'bone-key';
 
-/** The 29 final items: 28 named items + the key family. */
-export const ITEM_DEFS: readonly ItemDef[] = [...LIST, ...KEY_METALS.map(keyDef)];
+/** Progression items: no pool, not stealable or sealable, no anvil / joker; bound to the labyrinth they were found in. */
+const progression = (e: Pick<ItemDef, 'id' | 'name' | 'description' | 'usage'>): ItemDef => ({ rarity: 'common', pools: [], target: 'none', hostile: 'none', relocates: false, activation: 'carried', stealable: false, ...e });
+
+const PROGRESSION: ItemDef[] = [
+  progression({ id: BONE_FRAGMENT, name: 'Bone Fragment', description: 'Found in Monster Rooms of a labyrinth with a crypt. Three forge into the Bone Key. Lost when you enter the next labyrinth.', usage: 'Three Bone Fragments forge into the Bone Key on their own.' }),
+  progression({ id: BONE_KEY, name: 'Bone Key', description: "Opens the bone door to this labyrinth's crypt and crumbles. Lost when you enter the next labyrinth.", usage: 'It opens the bone door to the crypt when you get there.' }),
+];
+
+/** All non-key items by id (the progression items included). */
+export const ITEMS: Readonly<Record<string, ItemDef>> = Object.fromEntries([...LIST, ...PROGRESSION].map((d) => [d.id, d]));
+
+/** The 29 final items (28 named items + the key family), then the progression items. */
+export const ITEM_DEFS: readonly ItemDef[] = [...LIST, ...KEY_METALS.map(keyDef), ...PROGRESSION];
 
 const KEYS: Readonly<Record<string, ItemDef>> = Object.fromEntries(KEY_METALS.map((m) => [`key:${m}`, keyDef(m)]));
 
 export const itemDef = (id: ItemType): ItemDef | undefined => ITEMS[id] ?? KEYS[id];
 export const isItem = (id: ItemType): boolean => itemDef(id) !== undefined;
 export const isKey = (id: ItemType): boolean => id.startsWith('key:');
+export const isProgression = (id: ItemType): boolean => itemDef(id)?.activation === 'carried';
+
+/** Entering another labyrinth: its progression items stay behind (§7a: fragments and the Bone Key vanish). */
+export function dropLabyrinthItems<S extends Pick<TeamState, 'inventory' | 'pouched'>>(state: S): S {
+  const keep = (r: Record<ItemType, number>) => Object.fromEntries(Object.entries(r).filter(([id]) => !isProgression(id)));
+  return Object.keys(state.inventory).some(isProgression) ? { ...state, inventory: keep(state.inventory), pouched: keep(state.pouched) } : state;
+}
 
 export const itemsInPool = (pool: RewardPool): ItemDef[] => LIST.filter((d) => d.pools.includes(pool));
 export const itemsByRarity = (rarity: Rarity, pool?: RewardPool): ItemDef[] =>
@@ -137,14 +162,15 @@ export const nextRarity = (r: Rarity): Rarity | null => RARITIES[rarityRank(r) +
 export const itemName = (id: ItemType): string => itemDef(id)?.name ?? id;
 
 /**
- * Slot order for the hotbar (jsonb inventories keep no pickup order): keys by metal, then by rarity (common first),
- * then by name; unknown ids last, A–Z.
+ * Slot order for the hotbar (jsonb inventories keep no pickup order): keys by metal, then the progression items, then
+ * by rarity (common first), then by name; unknown ids last, A–Z.
  */
 export function compareItems(a: ItemType, b: ItemType): number {
   const rank = (id: ItemType): [number, number, string] => {
     const d = itemDef(id);
     if (!d) return [2, 0, id];
     if (isKey(id)) return [0, KEY_METALS.indexOf(id.slice(4) as (typeof KEY_METALS)[number]), d.name];
+    if (d.activation === 'carried') return [0, KEY_METALS.length + PROGRESSION.indexOf(d), d.name];
     return [1, rarityRank(d.rarity), d.name];
   };
   const [x, y] = [rank(a), rank(b)];

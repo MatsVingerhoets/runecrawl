@@ -64,6 +64,7 @@ export async function useItem(
   const def: ItemDef | undefined = itemDef(item);
   if (!def) return { ok: false, reason: 'unknown item' };
   if (def.activation === 'held') return { ok: false, reason: 'this works on its own while you carry it' };
+  if (def.activation === 'carried') return { ok: false, reason: 'this is not used from the hotbar' };
   const handler = handlerFor(handlers, item);
   if (!handler || (def.activation !== 'arm' && !handler.apply)) return { ok: false, reason: 'not usable yet' };
   const parsed = parseTarget(def.target, input.target);
