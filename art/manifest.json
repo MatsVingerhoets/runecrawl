@@ -96,7 +96,7 @@
       "file": "wall_top_01.png",
       "w": 128,
       "h": 24,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
       "$comment": "Room kit ticket 3: top wall strip (hieroglyph border over one block course), 64×12 authored (cropped from a 64×16 take), drawn at (16,0) of the cell between the top corners."
     },
@@ -105,63 +105,63 @@
       "file": "wall_left_01.png",
       "w": 16,
       "h": 120,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Room kit ticket 4: left wall strip, 8×60 authored, drawn beside the floor from y 24 to 144; solid base line on the floor side."
+      "$comment": "Board HD (board-hd-02/03): untouched crop of the wall-stone texture art/gen/candidates/hd_wall_stone_a.png by scripts/board-hd-walls.mjs (floor hue, one step lighter)."
     },
     {
       "name": "wall_right_01",
       "file": "wall_right_01.png",
       "w": 16,
       "h": 120,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Room kit ticket 4: right (mirror of the left) wall strip, 8×60 authored, drawn beside the floor from y 24 to 144; solid base line on the floor side."
+      "$comment": "Board HD (board-hd-02/03): untouched crop of the wall-stone texture art/gen/candidates/hd_wall_stone_a.png by scripts/board-hd-walls.mjs (floor hue, one step lighter)."
     },
     {
       "name": "wall_bottom_01",
       "file": "wall_bottom_01.png",
       "w": 128,
       "h": 16,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Room kit ticket 5: bottom border strip, 64×8 authored (the side-wall masonry take rotated, base line on top), drawn over the floor's last rows at (16,144)."
+      "$comment": "Board HD (board-hd-02/03): untouched crop of the wall-stone texture art/gen/candidates/hd_wall_stone_a.png by scripts/board-hd-walls.mjs (floor hue, one step lighter)."
     },
     {
       "name": "corner_tl_01",
       "file": "corner_tl_01.png",
       "w": 16,
       "h": 24,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Room kit ticket 6: corner end block at (0,0), cut from the side-wall masonry with joint lines toward the strips it meets."
+      "$comment": "Board HD (board-hd-02/03): untouched crop of the wall-stone texture art/gen/candidates/hd_wall_stone_a.png by scripts/board-hd-walls.mjs (floor hue, one step lighter)."
     },
     {
       "name": "corner_tr_01",
       "file": "corner_tr_01.png",
       "w": 16,
       "h": 24,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Room kit ticket 6: corner end block at (144,0), cut from the side-wall masonry with joint lines toward the strips it meets."
+      "$comment": "Board HD (board-hd-02/03): untouched crop of the wall-stone texture art/gen/candidates/hd_wall_stone_a.png by scripts/board-hd-walls.mjs (floor hue, one step lighter)."
     },
     {
       "name": "corner_bl_01",
       "file": "corner_bl_01.png",
       "w": 16,
       "h": 16,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Room kit ticket 6: corner end block at (0,144), cut from the side-wall masonry with joint lines toward the strips it meets."
+      "$comment": "Board HD (board-hd-02/03): untouched crop of the wall-stone texture art/gen/candidates/hd_wall_stone_a.png by scripts/board-hd-walls.mjs (floor hue, one step lighter)."
     },
     {
       "name": "corner_br_01",
       "file": "corner_br_01.png",
       "w": 16,
       "h": 16,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Room kit ticket 6: corner end block at (144,144), cut from the side-wall masonry with joint lines toward the strips it meets."
+      "$comment": "Board HD (board-hd-02/03): untouched crop of the wall-stone texture art/gen/candidates/hd_wall_stone_a.png by scripts/board-hd-walls.mjs (floor hue, one step lighter)."
     },
     {
       "name": "door_top_01",

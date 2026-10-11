@@ -1,0 +1,38 @@
+// Board HD (art/BOARD-HD.md, board-hd-02/03, owner 2026-10-11: "the walls and floor do not match at all"): every wall
+// piece of the room frame is an untouched crop of ONE generated wall-stone texture (art/gen/candidates/hd_wall_stone_a.png:
+// the floor as reference + the floor's hue one step lighter as input_palette), so the frame shares the floor's tint,
+// stone drawing and chips. Also writes the corridors' wall bands (the floor strip between them stays the passage crop,
+// scripts/board-hd-passages.mjs must run first).
+// Usage: node scripts/board-hd-walls.mjs → art/gen/wall_{left,right,bottom}_01.png, corner_{tl,tr,bl,br}_01.png,
+//        corridor_{horizontal,vertical}_01.png (wall bands only)
+import fs from 'node:fs';
+import { PNG } from 'pngjs';
+
+const stone = PNG.sync.read(fs.readFileSync('art/gen/candidates/hd_wall_stone_a.png'));
+const crop = (x0, y0, w, h) => {
+  const out = new PNG({ width: w, height: h });
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const s = ((y0 + y) * stone.width + x0 + x) * 4, o = (y * w + x) * 4; stone.data.copy(out.data, o, s, s + 4); out.data[o + 3] = 255; }
+  return out;
+};
+const save = (name, png) => { fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(png)); console.log(name, png.width, png.height); };
+
+save('wall_left_01', crop(0, 4, 16, 120));
+save('wall_right_01', crop(112, 4, 16, 120));
+save('wall_bottom_01', crop(0, 112, 128, 16));
+save('corner_tl_01', crop(0, 0, 16, 24));
+save('corner_tr_01', crop(112, 0, 16, 24));
+save('corner_bl_01', crop(0, 112, 16, 16));
+save('corner_br_01', crop(112, 112, 16, 16));
+
+// corridor wall bands (18 px each side), over the passage pieces' floor strip
+const band = (name, isWall, sx, sy) => {
+  const p = PNG.sync.read(fs.readFileSync(`art/gen/${name}.png`));
+  for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) {
+    const w = isWall(x, y); if (!w) continue;
+    const [bx, by] = w, s = ((by) * stone.width + bx) * 4, o = (y * p.width + x) * 4;
+    stone.data.copy(p.data, o, s, s + 3); p.data[o + 3] = 255;
+  }
+  save(name, p);
+};
+band('corridor_horizontal_01', (x, y) => (y < 18 ? [40 + x, y] : y >= 62 ? [40 + x, 110 + y - 62] : null));
+band('corridor_vertical_01', (x, y) => (x < 18 ? [x, 40 + y] : x >= 62 ? [110 + x - 62, 40 + y] : null));
