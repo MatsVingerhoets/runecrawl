@@ -117,13 +117,12 @@ same lock via `input_palette`.
 
 ## Gates (owner brief 2026-09-29: heavy tomb portcullises for the doorways)
 
-> **Board HD v3 (2026-10-11) supersedes the sizes and construction below.** The RD takes of v2 were rejected by the owner
-> (too loud for the board); the gates are hand-authored at 1× by `scripts/gate-kit-hd.mjs` from six board tones — the wall is
-> the frame, only a dark bronze panel is added (rail, bars, braces, sill, outline). Footprints: `gate_top_*`
-> 64 × 24 face-on over the top wall; `gate_bottom_*` **64 × 32** and `gate_left/right_*` **32 × 64** drawn face-on and
-> spilling `GATE_SPILL` = 8 px over the wall edges (into the corridor and onto the room floor), because a gate squeezed
-> into the 16-px wall top read as stone trim. Open gates keep the rail, the bar tips and the sill, the door piece visible
-> between. `/preview?scene=gates` shows all eight pieces.
+> **Board HD v4 (2026-10-11) supersedes the construction below.** RD takes (v2) and an outlined panel spilling past the
+> wall (v3) were rejected by the owner; after a research round the gates are cut INTO the wall by `scripts/gate-kit-hd.mjs`
+> at 1× from six board tones: drawn only over the door piece, a dark reveal under the jamb stones, 3-px bars in the passage
+> shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal). Footprints as originally: `gate_top_*`
+> 64 × 24, `gate_bottom_*` 64 × 16, `gate_left/right_*` 16 × 64 — never past the wall footprint. Open gates keep the reveal
+> and the bar tips, the door floor visible. `/preview?scene=gates` shows all eight pieces.
 
 A doorway with a door shows a portcullis at both ends of the edge: **closed** while the door is locked
 (`edge.door.open === false`), **raised** once it has been unlocked (`open === true`) — the frame, the lintel and

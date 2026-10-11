@@ -206,34 +206,34 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway under the lintel; rail, thick bars over the passage shadow, braces with rivets, sill."
+      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); closed."
     },
     {
       "name": "gate_bottom_closed_01",
       "file": "gate_bottom_closed_01.png",
       "w": 64,
-      "h": 32,
+      "h": 16,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); rail, thick bars over the passage shadow, braces with rivets, sill."
+      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); closed."
     },
     {
       "name": "gate_left_closed_01",
       "file": "gate_left_closed_01.png",
-      "w": 32,
+      "w": 16,
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); rail, thick bars over the passage shadow, braces with rivets, sill."
+      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); closed."
     },
     {
       "name": "gate_right_closed_01",
       "file": "gate_right_closed_01.png",
-      "w": 32,
+      "w": 16,
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); rail, thick bars over the passage shadow, braces with rivets, sill."
+      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); closed."
     },
     {
       "name": "gate_top_open_01",
@@ -242,34 +242,34 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway under the lintel; raised: rail, bar tips, sill and outline, the door piece shows through."
+      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); raised: reveal + bar tips, the door floor visible."
     },
     {
       "name": "gate_bottom_open_01",
       "file": "gate_bottom_open_01.png",
       "w": 64,
-      "h": 32,
+      "h": 16,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); raised: rail, bar tips, sill and outline, the door piece shows through."
+      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); raised: reveal + bar tips, the door floor visible."
     },
     {
       "name": "gate_left_open_01",
       "file": "gate_left_open_01.png",
-      "w": 32,
+      "w": 16,
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); raised: rail, bar tips, sill and outline, the door piece shows through."
+      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); raised: reveal + bar tips, the door floor visible."
     },
     {
       "name": "gate_right_open_01",
       "file": "gate_right_open_01.png",
-      "w": 32,
+      "w": 16,
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); raised: rail, bar tips, sill and outline, the door piece shows through."
+      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); raised: reveal + bar tips, the door floor visible."
     },
     {
       "name": "boss_wall_top_01",

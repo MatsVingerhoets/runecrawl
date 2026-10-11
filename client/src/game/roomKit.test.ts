@@ -73,7 +73,7 @@ describe('roomParts gates (gate kit 1)', () => {
     expect(gate).toMatchObject({ x: door.x - 8, y: door.y, w: door.w + 16, h: door.h, layer: 'door' }); // the gate's sandstone frame extends 8 px over the wall strip on each side
     expect(gate.x + gate.w / 2).toBe(door.x + door.w / 2);
     const sideDoor = parts.find((p) => p.name === 'door_left_01')!, sideGate = parts.find((p) => p.name === 'gate_left_closed_01')!;
-    expect(sideGate).toMatchObject({ x: sideDoor.x - 8, y: sideDoor.y - 8, w: sideDoor.w + 16, h: sideDoor.h + 16 }); // side gates: frame above and below the opening; board-hd-04: the face-on gate spills 8 px into the corridor and onto the room floor
+    expect(sideGate).toMatchObject({ x: sideDoor.x, y: sideDoor.y - 8, w: sideDoor.w, h: sideDoor.h + 16 }); // side gates: frame above and below the opening — never past the wall footprint (board-hd-04 v4, owner: a gate past the wall edge reads as pasted on)
     expect(sideGate.y).toBeGreaterThanOrEqual(WALL_TOP); // never over the top band
     expect(parts.indexOf(gate)).toBeGreaterThan(parts.indexOf(door));
     expect(roomParts({ north: true, east: false, south: false, west: false, floorVariant: 'floor_base_01' }).map((p) => p.name)).not.toContain('gate_top_closed_01');
