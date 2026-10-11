@@ -39,7 +39,7 @@ stuff to follow the newer more detailed style."
 
 The floor stays quiet; the Egyptian / pyramid-tomb character lives in the walls, gates and content:
 - **Top wall band:** sandstone blocks with a carved strip of hieroglyphs (eye, ankh, scarab, birds, reeds), faded teal / red paint in the carvings, a thin worn-gold trim.
-- **Side + bottom walls, corners:** the same sandstone blocks; corners as small square pillars with a lotus / papyrus capital.
+- **Side + bottom walls, corners:** the same sandstone blocks. ~~Corners as lotus pillars~~ rejected (owner 2026-10-11): a pillar split over the top and bottom corners reads as one pillar torn in two. **Rule: every ornament must be complete inside ONE kit piece; judge each wall as a whole column / row, not each piece alone.** The side walls carry doorways, so no full-height pillar either.
 - **Gates:** sandstone frame, bronze bars (not plain iron).
 - **Content:** entrance as a pyramid doorway, chest with gold trim, scarab / ankh accents.
 

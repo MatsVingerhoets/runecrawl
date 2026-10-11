@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-11 — **No ornament may span several kit pieces (board-hd-03, owner rejected the lotus-pillar corners).** The capital sat in the top corner and the base in the bottom corner with 120 px of side wall between them, so each wall read as one pillar torn in two. Corners stay plain wall stone; a full-height pillar is impossible too, because the side walls carry doorways. Any ornament must be complete inside one piece, and frame parts are judged as a whole wall in the capture, not piece by piece.
+
 - 2026-10-11 — **All room floors are quarters of ONE 256×256 take (board-hd-01 v3, owner: "alike but just the stones ordered differently").** Separately generated floors drift in slab size (p3's huge slabs read as another dungeon). `floor_base_01…04` are the four untouched 128×128 quarters of `art/gen/candidates/hd_floor_big_b.png` (`scripts/board-hd-floors.mjs`), and the passages are cut from the same take, so stone size, chips and tone are identical and only the arrangement differs. More variants later = more windows of the same take, never a new generation. Note: a 256 output with a 128 reference just scales the reference up 2×.
 
 - 2026-10-11 — **The four room floors are F's darker siblings; F itself is not drawn (board-hd-01, owner screenshot).** Rooms with the brighter take F (lum 80) read as detached from their darker passages and neighbours (~66). `floor_base_01…04` = takes p2, p4, p1, p3 (F's prompt + F's palette); passages are cut from p1 (`scripts/board-hd-passages.mjs` reads the candidate file, not a floor slot). Rule for later variants: keep every room floor within a few lum points of the others.

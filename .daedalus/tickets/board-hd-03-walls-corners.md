@@ -11,4 +11,4 @@ Acceptance criteria:
 - [x] closed and open rooms look joined at 1920 and 1280
 - [ ] owner's picks installed untouched, logged
 
-2026-10-11: corridor transitions re-cut from the wall stone (owner: "the yellow blocks still look a bit off"). Lotus-pillar corners installed (take `hd_pillar_a`), waiting for the owner's OK.
+2026-10-11: corridor transitions re-cut from the wall stone (owner: "the yellow blocks still look a bit off"). Lotus-pillar corners REJECTED by the owner (capital and base split over the wall) → reverted to plain wall stone; waiting for the owner on plain vs complete corner blocks.

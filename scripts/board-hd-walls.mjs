@@ -3,7 +3,7 @@
 // the floor as reference + the floor's hue one step lighter as input_palette), so the frame shares the floor's tint,
 // stone drawing and chips. Also writes the corridors' wall bands (the floor strip between them stays the passage crop,
 // scripts/board-hd-passages.mjs must run first).
-// Usage: node scripts/board-hd-walls.mjs → art/gen/wall_{left,right,bottom}_01.png, corner_{tl,tr,bl,br}_01.png (lotus pillar),
+// Usage: node scripts/board-hd-walls.mjs → art/gen/wall_{left,right,bottom}_01.png, corner_{tl,tr,bl,br}_01.png,
 //        corridor_{horizontal,vertical}_01.png (wall bands only)
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -19,19 +19,12 @@ const save = (name, png) => { fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.w
 save('wall_left_01', crop(0, 4, 16, 120));
 save('wall_right_01', crop(112, 4, 16, 120));
 save('wall_bottom_01', crop(0, 112, 128, 16));
-// corners (board-hd-03, BOARD-HD.md pyramid identity): a 16×40 lotus pillar take (art/gen/candidates/hd_pillar_a.png,
-// wall stone as reference); top corners = its lotus capital (rows 0–23), bottom corners = its stepped base (rows 24–39)
-const pillar = PNG.sync.read(fs.readFileSync('art/gen/candidates/hd_pillar_a.png'));
-const cropPillar = (y0, h) => {
-  const out = new PNG({ width: 16, height: h });
-  pillar.data.copy(out.data, 0, y0 * 16 * 4, (y0 + h) * 16 * 4);
-  for (let i = 3; i < out.data.length; i += 4) out.data[i] = 255;
-  return out;
-};
-save('corner_tl_01', cropPillar(0, 24));
-save('corner_tr_01', cropPillar(0, 24));
-save('corner_bl_01', cropPillar(24, 16));
-save('corner_br_01', cropPillar(24, 16));
+// corners: plain wall stone. A lotus pillar split over the corners (capital top, base bottom) was rejected by the owner
+// 2026-10-11: with the side wall in between, the top and bottom halves read as one pillar torn in two.
+save('corner_tl_01', crop(0, 0, 16, 24));
+save('corner_tr_01', crop(112, 0, 16, 24));
+save('corner_bl_01', crop(0, 112, 16, 16));
+save('corner_br_01', crop(112, 112, 16, 16));
 
 // corridor wall bands (18 px each side), over the passage pieces' floor strip
 const band = (name, isWall, sx, sy) => {
