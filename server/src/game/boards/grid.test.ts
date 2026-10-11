@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { inShape, simpleTask, validateBoard } from '@runecrawl/shared';
-import { gridBoard, gridLabyrinth, TELEPORT_FAR_SHARE, type GridSpec } from './grid.js';
+import { DEFAULT_RULES, inShape, simpleTask, validateBoard, type Edge, type Room } from '@runecrawl/shared';
+import { gridBoard, gridLabyrinth, TELEPORT_FAR_SHARE, type GridRules, type GridSpec } from './grid.js';
 
 const L = ['####....', '####....', '####....', '####....', '########', '########', '########', '########'];
 const U = ['###..###', '###..###', '###..###', '###..###', '########', '########', '########'];
@@ -72,5 +72,106 @@ describe('boss teleport placement (boss-teleport-02)', () => {
       rows.add(tps[0]!.y);
     }
     expect(rows.size).toBeGreaterThan(3); // not always the same spot
+  });
+});
+
+describe('room-type distribution (room-types-02, crypt-05)', () => {
+  const rules = DEFAULT_RULES;
+  const shapes: [string, Partial<GridSpec>][] = [
+    ['7×7', { cols: 7, rows: 7 }],
+    ['6×8', { cols: 6, rows: 8, start: { x: 0, y: 7 } }],
+    ['10×5', { cols: 10, rows: 5, start: { x: 9, y: 0 } }],
+    ['L', { mask: [...L], rows: 8 }],
+  ];
+  const ruled = (over: Partial<GridSpec>, r: GridRules = rules): GridSpec => spec({ loops: 6, ...over, rules: r, crypt: true });
+  const kinds = (rooms: Room[]) => rooms.filter((r) => r.kind !== 'boss');
+  const count = (rooms: Room[], kind: string) => rooms.filter((r) => r.kind === kind).length;
+  const gate = (edges: Edge[], id: string) => edges.filter((e) => e.from === id || e.to === id);
+
+  for (const [name, shape] of shapes) {
+    it(`${name}: 500 seeds validate, keep the bounds, and wall vaults and crypts off behind one door`, () => {
+      for (let seed = 1; seed <= 500; seed++) {
+        const s = ruled({ ...shape, seed });
+        const { rooms, edges } = gridLabyrinth(s);
+        const cells = kinds(rooms);
+        const n = cells.length;
+        const v = validateBoard(gridBoard('b', 'B', [s]));
+        expect(v, `seed ${seed}`).toEqual({ ok: true, problems: [] });
+        expect(count(cells, 'task')).toBeGreaterThanOrEqual(Math.ceil(rules.rooms.monsterMinShare * n));
+        expect(count(cells, 'chest')).toBeLessThanOrEqual(Math.max(s.chests.length, Math.round((rules.rooms.chests[1] * n) / 49)));
+        expect(count(cells, 'trial')).toBeLessThanOrEqual(Math.round((rules.rooms.trials[1] * n) / 49));
+        expect(count(cells, 'ancient-portal')).not.toBe(1);
+        for (const [kind, { max }] of Object.entries(rules.rooms.specialPool)) expect(count(cells, kind)).toBeLessThanOrEqual(max);
+        expect(count(cells, 'crypt'), `seed ${seed}`).toBe(1);
+        for (const r of cells.filter((x) => x.kind === 'vault' || x.kind === 'crypt')) {
+          const g = gate(edges, r.id);
+          expect(g).toHaveLength(1);
+          expect(g[0]!.door?.key).toBe(r.kind === 'crypt' ? 'bone-key' : s.doorKeys[0]);
+        }
+        for (const r of cells.filter((x) => x.kind === 'trial')) expect(r.trial!.task.title).toMatch(/^Trial: /);
+      }
+    }, 60_000);
+  }
+
+  it('is deterministic per seed + rules, and keeps the maze stream: the teleport is where it was without rules', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      expect(gridLabyrinth(ruled({ seed }))).toEqual(gridLabyrinth(ruled({ seed })));
+      const tp = (s: GridSpec) => gridLabyrinth(s).rooms.find((r) => r.kind === 'teleport')!.id;
+      expect(tp(ruled({ seed }))).toBe(tp(spec({ seed, loops: 6 })));
+    }
+  });
+
+  it('a pool of only anvils gives at most one anvil; another pool without vaults changes only the kinds', () => {
+    const only = (kind: string): GridRules => ({ ...rules, rooms: { ...rules.rooms, specialPool: Object.fromEntries(Object.entries(rules.rooms.specialPool).map(([k, v]) => [k, { ...v, weight: k === kind ? 1 : 0 }])) as GridRules['rooms']['specialPool'] } });
+    for (let seed = 1; seed <= 50; seed++) {
+      const a = gridLabyrinth(ruled({ seed }, only('anvil')));
+      const kindsA = kinds(a.rooms).map((r) => r.kind);
+      expect(kindsA.filter((k) => !['start', 'teleport', 'task', 'chest', 'trial', 'hall', 'crypt'].includes(k)).every((k) => k === 'anvil')).toBe(true);
+      expect(count(a.rooms, 'anvil')).toBeLessThanOrEqual(1);
+      const b = gridLabyrinth(ruled({ seed }, only('joker')));
+      expect(b.edges).toEqual(a.edges);
+    }
+  });
+
+  it('hall: at most one, roughly ca.hall.chance of the labyrinths; trials and halls never cut the keyless way to the teleport (validator)', () => {
+    let halls = 0;
+    for (let seed = 1; seed <= 500; seed++) halls += count(gridLabyrinth(ruled({ seed })).rooms, 'hall');
+    expect(halls / 500).toBeGreaterThan(rules.ca.hall.chance - 0.06);
+    expect(halls / 500).toBeLessThan(rules.ca.hall.chance + 0.06);
+  });
+
+  it('mimics: about rooms.mimicChance of the chests without a key; none with mimicChance 0; never a key chest', () => {
+    let chests = 0;
+    let mimics = 0;
+    const none = { ...rules, rooms: { ...rules.rooms, mimicChance: 0 } };
+    for (let seed = 1; seed <= 500; seed++) {
+      for (const r of gridLabyrinth(ruled({ seed })).rooms.filter((x) => x.chest)) {
+        const hasKey = r.chest!.contents.some((c) => c.startsWith('key:'));
+        if (hasKey) expect(r.chest!.mimic).toBeUndefined();
+        else {
+          chests++;
+          if (r.chest!.mimic) mimics++;
+        }
+      }
+      if (seed <= 100) expect(gridLabyrinth(ruled({ seed }, none)).rooms.some((r) => r.chest?.mimic)).toBe(false);
+    }
+    expect(Math.abs(mimics / chests - rules.rooms.mimicChance)).toBeLessThan(0.05);
+  }, 60_000);
+
+  it('no crypt without the flag, and none in a labyrinth past crypt.relics on a board', () => {
+    expect(count(gridLabyrinth({ ...ruled({}), crypt: false }).rooms, 'crypt')).toBe(0);
+    const board = gridBoard('b', 'B', [spec({ id: 'a' }), spec({ id: 'b', seed: 2 }), spec({ id: 'c', seed: 3 })], rules);
+    expect(['a', 'b', 'c'].map((l) => Object.values(board.rooms).filter((r) => r.labyrinth === l && r.kind === 'crypt').length)).toEqual([1, 1, 0]);
+  });
+
+  it('the validator refuses a labyrinth where Monster Rooms are not the majority, or a trial on the only way to the teleport', () => {
+    const board = (cols: number) => gridBoard('b', 'B', [spec({ cols, rows: 1, loops: 0, chests: [], doorKeys: [] })]);
+    const trialAt = (b: ReturnType<typeof board>, id: string) => {
+      const flip = structuredClone(b);
+      flip.rooms[id] = { ...flip.rooms[id]!, kind: 'trial', task: undefined, trial: { task: simpleTask('Trial: x', 'Bones') } };
+      return validateBoard(flip).problems.join('\n');
+    };
+    expect(trialAt(board(3), 'lab-0-1')).toMatch(/not the majority/);
+    expect(trialAt(board(9), 'lab-0-4')).toMatch(/without keys or passing a vault, crypt, hall or trial/);
   });
 });

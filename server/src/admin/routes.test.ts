@@ -126,6 +126,13 @@ describe.skipIf(!handle)('admin API', () => {
     expect(started.json().status).toBe('running');
     expect(started.json().startsAt).toBeTruthy();
     expect((await asBoss('PUT', `/api/admin/users/${userIds.a}/rsn`, { rsn: 'Changed' })).statusCode).toBe(409);
+    // room-types-02: room / crypt rules shape the board, so they stay put while teams play on it; other rules may change
+    const rules = `/api/admin/events/${eventId}/rules`;
+    const shaping = await asBoss('PUT', rules, { rooms: { mimicChance: 0 } });
+    expect([shaping.statusCode, shaping.json().error]).toEqual([409, 'room and crypt rules shape the board: they cannot change while the event is running']);
+    expect((await asBoss('PUT', rules, { crypt: { relics: [] } })).statusCode).toBe(409);
+    expect((await asBoss('PUT', rules, { lockpick: { successChance: 0.7 } })).statusCode).toBe(200);
+    expect((await asBoss('PUT', rules, {})).statusCode).toBe(200);
 
     const ov = (await asBoss('GET', '/api/admin/overview')).json();
     expect(ov.passwords).toEqual([{ day: '2026-10-01', password: 'giant' }]);

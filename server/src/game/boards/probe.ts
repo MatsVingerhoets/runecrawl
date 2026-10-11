@@ -10,7 +10,8 @@ export function firstTaskNeighbour(board: Board, from: RoomId = board.labyrinths
 }
 
 export function lockedDoor(board: Board, labyrinth = board.labyrinths[0]!.id): { from: RoomId; to: RoomId; key: string } {
-  const e = board.edges.find((x) => x.door && board.rooms[x.from]!.labyrinth === labyrinth);
+  const gated = (id: RoomId) => board.rooms[id]!.kind === 'vault' || board.rooms[id]!.kind === 'crypt';
+  const e = board.edges.find((x) => x.door && board.rooms[x.from]!.labyrinth === labyrinth && !gated(x.from) && !gated(x.to)); // a shortcut, not a vault / crypt gate
   if (!e) throw new Error('no locked door');
   return { from: e.from, to: e.to, key: e.door!.key };
 }

@@ -1,8 +1,8 @@
 import { and, desc, eq, inArray, ne } from 'drizzle-orm';
-import { DEFAULT_RULES, effectiveTask, normalizeState, RELICS, resolveEventRules, reverseUnit, RulesError, taskComplete, validateRules, withdrawRoomRewards, type EventRules, type RulesOverride, type TeamState, type Tracker } from '@runecrawl/shared';
+import { DEFAULT_RULES, effectiveTask, normalizeState, RELICS, resolveEventRules, reverseUnit, RulesError, taskComplete, validateBoard, validateRules, withdrawRoomRewards, type EventRules, type RulesOverride, type TeamState, type Tracker } from '@runecrawl/shared';
 import { grantRoomRewards, voidBossClear } from '../game/rewardLog.js';
 import { schema, type Db } from '../db/index.js';
-import { getBoard } from '../game/boards/index.js';
+import { boardShape, getBoard } from '../game/boards/index.js';
 import { placeholderBoard } from '../game/boards/placeholder.js';
 import { withTeamStates } from '../game/service.js';
 import { setRsn } from '../users/service.js';
@@ -36,7 +36,7 @@ export async function overview(db: Db) {
   const passwords = event ? await db.select().from(schema.eventPasswords).where(eq(schema.eventPasswords.eventId, event.id)).orderBy(schema.eventPasswords.day) : [];
   const drops = event ? await db.select().from(schema.drops).where(and(eq(schema.drops.eventId, event.id), inArray(schema.drops.status, ['counted', 'pending', 'rejected', 'undone']))).orderBy(desc(schema.drops.createdAt)).limit(50) : []; // 'ignored' rows are the team panel's (team-panel-01), not the admin's
   const states = teams.length ? await db.select().from(schema.teamState).where(inArray(schema.teamState.teamId, teams.map((t) => t.id))) : [];
-  const board = event ? getBoard(event.boardId) : placeholderBoard;
+  const board = event ? getBoard(event.boardId, rulesProblems(event.rules).length ? DEFAULT_RULES : resolveEventRules(event.rules)) : placeholderBoard;
   return {
     event,
     users: users.map((u) => ({ id: u.id, username: u.username, displayName: u.displayName, rsn: u.rsn, isAdmin: u.isAdmin, lastLoginAt: u.lastLoginAt })),
@@ -131,8 +131,15 @@ export async function setEventRules(db: Db, eventId: string, override: unknown):
   const shape = validateRules(override, { partial: true });
   const errors = shape.length ? shape : rulesProblems(override);
   if (errors.length) throw new AdminError(errors.join('; '));
+  const next = resolveEventRules(override);
+  // room-types-02: room / crypt rules shape the board; a running event keeps the board its teams stand on
+  if (event.status === 'running' && boardShape(next) !== boardShape(resolveEventRules(event.rules))) {
+    throw new AdminError('room and crypt rules shape the board: they cannot change while the event is running', 409);
+  }
+  const check = validateBoard(getBoard(event.boardId, next));
+  if (!check.ok) throw new AdminError(`these rules generate a broken board: ${check.problems.slice(0, 3).join('; ')}`);
   await db.update(schema.events).set({ rules: override as RulesOverride }).where(eq(schema.events.id, eventId));
-  return resolveEventRules(override);
+  return next;
 }
 
 export async function setPassword(db: Db, eventId: string, day: string, password: string) {
@@ -194,8 +201,8 @@ export async function undoDrop(db: Db, dropId: string) {
   if (!drop) throw new AdminError('unknown drop', 404);
   if (drop.status !== 'counted') throw new AdminError(`drop is ${drop.status}`, 409);
   const event = (await db.query.events.findFirst({ where: eq(schema.events.id, drop.eventId) }))!;
-  const board = getBoard(event.boardId);
   const rules = resolveEventRules(event.rules);
+  const board = getBoard(event.boardId, rules);
   const r = await withTeamStates<{ recomputed: boolean; tracker: Tracker; state: TeamState }>(db, board, [drop.teamId], async ({ tx, get, set }) => {
     // re-checked under the team lock: two admins undoing the same drop at once must not both win
     const marked = await tx
@@ -245,8 +252,8 @@ export async function fixTeamState(db: Db, teamId: string, patch: { currentRoom?
   const team = await db.query.teams.findFirst({ where: eq(schema.teams.id, teamId) });
   if (!team) throw new AdminError('unknown team', 404);
   const event = (await db.query.events.findFirst({ where: eq(schema.events.id, team.eventId) }))!;
-  const board = getBoard(event.boardId);
   const rules = resolveEventRules(event.rules);
+  const board = getBoard(event.boardId, rules);
   const r = await withTeamStates(db, board, [team.id], async ({ tx, get, set }) => {
     const state = get(team.id);
     let next: TeamState = { ...state };

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { DEFAULT_RULES, initialState, teleportRoomOf, type TeamState } from '@runecrawl/shared';
+import { DEFAULT_RULES, initialState, isSpecialKind, teleportRoomOf, type TeamState } from '@runecrawl/shared';
 import { initDb, schema, type DbHandle } from '../../db/index.js';
 import { placeholderBoard } from '../boards/placeholder.js';
 import type { GameContext } from '../service.js';
@@ -59,14 +59,16 @@ describe.skipIf(!handle)('locators', () => {
     expect(g.hints).toEqual([]);
   });
 
-  it('dungeon compass leaves one hint and reveals no room; ancient compass finds no special room on this board and is kept', async () => {
+  it('dungeon compass leaves one hint and reveals no room; ancient compass reveals the generated special rooms (room-types-02)', async () => {
     const c = await useItem(handle!.db, red, { userId: null, item: 'dungeon-compass' });
     expect(c.ok).toBe(true);
     if (c.ok) expect(['N', 'E', 'S', 'W']).toContain(c.detail.direction);
     const s = await state(red.team.id);
     expect(s.intel).toEqual({});
     expect(s.hints[0]?.text).toMatch(/^Compass \(from /);
-    expect(await useItem(handle!.db, red, { userId: null, item: 'ancient-compass' })).toEqual({ ok: false, reason: 'nothing left to find in this labyrinth' });
-    expect((await state(red.team.id)).inventory['ancient-compass']).toBe(1);
+    expect(await useItem(handle!.db, red, { userId: null, item: 'ancient-compass' })).toMatchObject({ ok: true });
+    const after = await state(red.team.id);
+    expect(after.inventory['ancient-compass']).toBe(0);
+    expect(Object.keys(after.intel).some((id) => isSpecialKind(red.board.rooms[id]!.kind))).toBe(true);
   });
 });

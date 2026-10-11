@@ -1,8 +1,8 @@
 ---
 title: Generate room types from a configurable distribution
-status: doing
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-11
 ---
 
 **Goal:** The grid generator assigns room kinds from `rules.rooms.*`, scaled to each labyrinth's room count, deterministic per seed, with Monster Rooms always the majority.
@@ -26,14 +26,16 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `room-types-01-kinds-and-view`, `sys-01-rules-config`
 
 Acceptance criteria:
-- [ ] `grid.test.ts`: 500 seeds × each shape (7×7, 6×8, 10×5, one mask) pass `validateBoard` and the distribution bounds
-- [ ] Same seed + same rules → identical board (deep equal); a changed `specialPool` changes only kinds
-- [ ] No labyrinth over all seeds has exactly 1 ancient portal or more than 1 hall; per-kind max holds
-- [ ] Every vault sits on a dead end behind a door; teleport keyless-reachable without vault/hall/trial
-- [ ] Measured over seeds, mimic share of chests ≈ `mimicChance` (±0.05)
+- [x] `grid.test.ts`: 500 seeds × each shape (7×7, 6×8, 10×5, one mask) pass `validateBoard` and the distribution bounds
+- [x] Same seed + same rules → identical board (deep equal); a changed `specialPool` changes only kinds
+- [x] No labyrinth over all seeds has exactly 1 ancient portal or more than 1 hall; per-kind max holds
+- [x] Every vault sits on a dead end behind a door; teleport keyless-reachable without vault/hall/trial
+- [x] Measured over seeds, mimic share of chests ≈ `mimicChance` (±0.05)
 
 **Test scenarios:**
 - Given `specialPool` with only `anvil`, when generating, then specials are anvils up to their max and the rest become monster rooms.
 - Given `special` [6,6] on a 10×5 labyrinth with few dead ends, then a vault that cannot be placed is skipped, not forced.
 - Given the placeholder board, when regenerated with defaults, then the teleport cell is unchanged from today's seed.
 - Given an event override `mimicChance: 0`, then no chest has `mimic`.
+
+**Done 2026-10-11:** built as specified with these deviations (DECISIONS 2026-10-11): the hall chance is `ca.hall.chance` (0.15), not `rooms.hallChance`; the vault door takes the labyrinth's own metal key (Lockpick works too) until `key:any` exists; crypt + vault get a carved dead end when no natural one is free; trials use a placeholder "Trial: …" task until `trial.pool`. Crypt placement (`crypt-05`) folded in. Boards are per event (`getBoard(id, rules)`); board-shaping rules are locked while an event runs.

@@ -1,4 +1,4 @@
-import { inShape, type Board, type DropTask, type Edge, type ItemType, type Labyrinth, type LabyrinthGrid, type LabyrinthTheme, type Room } from '@runecrawl/shared';
+import { inShape, roll, type Board, type DropTask, type Edge, type EventRules, type ItemType, type Labyrinth, type LabyrinthGrid, type LabyrinthTheme, type Range, type Room, type RoomKind } from '@runecrawl/shared';
 
 /**
  * Generates one grid labyrinth (a rectangle, or any shape given by `mask`): a perfect maze (recursive backtracker) plus a few loops,
@@ -29,7 +29,16 @@ export interface GridSpec {
   boss: { name: string; task: DropTask };
   /** Row the boss room is drawn beside (data only: the boss is reached by the teleport; default: middle row). */
   exitRow?: number;
+  /**
+   * The room-type distribution (room-types-02, `docs/DUNGEON-SYSTEMS.md` §7): extra chests (some mimics), special rooms,
+   * trials and the hall. Without rules the labyrinth has only the fixed chests, the teleport and Monster Rooms.
+   */
+  rules?: GridRules;
+  /** This labyrinth holds a crypt behind a bone door (crypt-05; `gridBoard` sets it from `crypt.relics`). */
+  crypt?: boolean;
 }
+
+export type GridRules = Pick<EventRules, 'rooms' | 'ca' | 'rewards'>;
 
 export interface GridResult {
   labyrinth: Labyrinth;
@@ -64,6 +73,11 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
     const a = key(x1, y1);
     const b = key(x2, y2);
     open.add(a < b ? `${a}|${b}` : `${b}|${a}`);
+  };
+  const unlink = (x1: number, y1: number, x2: number, y2: number) => {
+    const a = key(x1, y1);
+    const b = key(x2, y2);
+    open.delete(a < b ? `${a}|${b}` : `${b}|${a}`);
   };
   const linked = (x1: number, y1: number, x2: number, y2: number) => {
     const a = key(x1, y1);
@@ -159,15 +173,21 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
     if (best && best.gain >= 4) doors.push({ a: best.a, b: best.b, key: doorKey });
   }
 
+  // room kinds (room-types-02): a separate random stream, so the maze, the fixed chests, the teleport and the doors
+  // stay exactly what this seed always gave
+  const special = spec.rules ? assignKinds(spec, spec.rules, { order, dist, teleportCell, startCell: key(sx, sy), chestCells, doors, key, linked, unlink, neighbours }) : new Map<string, SpecialCell>();
+
   // rooms
   const rooms: Room[] = [];
   let taskIndex = 0;
   for (const [x, y] of order) {
     const k = key(x, y);
     const rid = cellId(id, x, y);
+    const extra = special.get(k);
     if (k === key(sx, sy)) rooms.push({ id: rid, labyrinth: id, kind: 'start', name: 'Entrance', x, y });
     else if (k === teleportCell) rooms.push({ id: rid, labyrinth: id, kind: 'teleport', name: 'Teleport', x, y });
-    else if (chestCells.has(k)) rooms.push({ id: rid, labyrinth: id, kind: 'chest', name: 'Chest', x, y, chest: { contents: chestCells.get(k)! } });
+    else if (chestCells.has(k)) rooms.push({ id: rid, labyrinth: id, kind: 'chest', name: 'Chest', x, y, chest: { contents: chestCells.get(k)!, ...(extra?.mimic ? { mimic: true } : {}) } });
+    else if (extra && extra.kind !== 'chest') rooms.push({ id: rid, labyrinth: id, kind: extra.kind, name: KIND_NAME[extra.kind] ?? extra.kind, x, y, ...extra.fields });
     else {
       const task = spec.tasks[taskIndex++ % spec.tasks.length]!;
       rooms.push({ id: rid, labyrinth: id, kind: 'task', name: task.title, x, y, task });
@@ -185,14 +205,222 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
     edges.push({ from: cellId(id, ax, ay), to: cellId(id, bx, by) });
   }
   for (const d of doors) edges.push({ from: cellId(id, ...d.a), to: cellId(id, ...d.b), door: { key: d.key } });
+  // vault and crypt: their only way in becomes a door
+  const gates = new Map([...special].flatMap(([k, c]) => (c.door ? [[cellId(id, ...(k.split(',').map(Number) as [number, number])), c.door] as const] : [])));
+  for (const e of edges) {
+    const gate = gates.get(e.from) ?? gates.get(e.to);
+    if (gate && !e.door) e.door = { key: gate };
+  }
   edges.push({ from: cellId(id, ...tp), to: bossId, teleport: true });
 
   return { labyrinth: { id, name: spec.name, ...(spec.theme ? { theme: spec.theme } : {}), entry: cellId(id, sx, sy), boss: bossId, grid }, rooms, edges };
 }
 
-/** Chains grid labyrinths into a board: boss(i) → entry(i+1). */
-export function gridBoard(id: string, name: string, specs: GridSpec[]): Board {
-  const parts = specs.map(gridLabyrinth);
+type Cell = [number, number];
+type SpecialKind = Exclude<RoomKind, 'start' | 'task' | 'chest' | 'teleport' | 'boss'>;
+interface SpecialCell {
+  kind: SpecialKind | 'chest';
+  /** Extra fields of the room (a trial's task, a hall's challenges). */
+  fields?: Partial<Room>;
+  /** Its only edge becomes a door taking this key (vault, crypt). */
+  door?: ItemType;
+  mimic?: boolean;
+}
+
+const KIND_NAME: Partial<Record<SpecialKind, string>> = {
+  anvil: 'Anvil', joker: 'Joker', shrine: 'Shrine', vault: 'Vault', trial: 'Trial Chamber', altar: 'Altar', 'ancient-portal': 'Ancient Portal', hall: 'Hall of Champions', crypt: 'Crypt',
+};
+
+/** Rooms of a ~49-room labyrinth scaled to this one, then a random count in that range. */
+const scaled = (range: Range, n: number, rnd: () => number): number => {
+  const lo = Math.round((range[0] * n) / 49);
+  const hi = Math.max(lo, Math.round((range[1] * n) / 49));
+  return lo + Math.floor(rnd() * (hi - lo + 1));
+};
+
+/** Separates the kind stream from the maze stream of the same seed. */
+const KIND_SEED = 0x5eed_c0de;
+
+/**
+ * The room-type step (room-types-02, §7 Distribution): crypt and vault on unused dead ends behind a door, extra chests
+ * (rolled `general` contents; mimics by `rooms.mimicChance`, never a chest holding a key), the hall (`ca.hall.chance`),
+ * specials drawn from `rooms.specialPool` by weight up to each max (a lone ancient portal gets a twin or goes), trials.
+ * Monster Rooms keep at least `rooms.monsterMinShare` of the cells: specials go first, then trials, then extra chests.
+ * Hall and trial never sit on the keyless walk from the entrance to the teleport — when they would cut it, they move.
+ */
+function assignKinds(
+  spec: GridSpec,
+  rules: GridRules,
+  m: {
+    order: Cell[];
+    dist: Map<string, number>;
+    teleportCell: string;
+    startCell: string;
+    chestCells: Map<string, ItemType[]>;
+    doors: { a: Cell; b: Cell }[];
+    key: (x: number, y: number) => string;
+    linked: (x1: number, y1: number, x2: number, y2: number) => boolean;
+    unlink: (x1: number, y1: number, x2: number, y2: number) => void;
+    neighbours: (x: number, y: number) => Cell[];
+  },
+): Map<string, SpecialCell> {
+  const rnd = mulberry32((spec.seed ^ KIND_SEED) >>> 0);
+  const { key } = m;
+  const r = rules.rooms;
+  const n = m.order.length;
+  const out = new Map<string, SpecialCell>();
+  const taken = (k: string) => k === m.startCell || k === m.teleportCell || m.chestCells.has(k) || out.has(k);
+  const pick = <T>(list: T[]): T | undefined => (list.length ? list[Math.floor(rnd() * list.length)] : undefined);
+  const touchesDoor = (k: string) => m.doors.some((d) => key(...d.a) === k || key(...d.b) === k);
+  const open = (c: Cell) => m.neighbours(...c).filter(([nx, ny]) => m.linked(...c, nx, ny));
+  const deepest = [...m.order].sort((a, b) => m.dist.get(key(...b))! - m.dist.get(key(...a))!);
+  const free = (c: Cell) => !taken(key(...c)) && !touchesDoor(key(...c));
+  const freeDeadEnds = () => deepest.filter((c) => free(c) && open(c).length === 1);
+  /** Every cell but `without` still reachable from the entrance through open walls. */
+  const connectedWithout = (without: string) => {
+    const seen = new Set([m.startCell]);
+    const queue = [m.startCell];
+    while (queue.length) {
+      const [x, y] = queue.shift()!.split(',').map(Number) as Cell;
+      for (const n of open([x, y])) {
+        const nk = key(...n);
+        if (nk === without || seen.has(nk)) continue;
+        seen.add(nk);
+        queue.push(nk);
+      }
+    }
+    return seen.size === m.order.length - 1;
+  };
+  /**
+   * A dead end for a vault or crypt: the deepest free one, or else the deepest free cell the maze can do without —
+   * its walls close except the one towards the entrance (the loops leave few natural dead ends).
+   */
+  const deadEnd = (): Cell | undefined => {
+    const natural = freeDeadEnds()[0];
+    if (natural) return natural;
+    const c = deepest.find((c) => free(c) && connectedWithout(key(...c)));
+    if (!c) return undefined;
+    const [keep, ...close] = open(c).sort((a, b) => m.dist.get(key(...a))! - m.dist.get(key(...b))!);
+    if (!keep) return undefined;
+    for (const n of close) m.unlink(...c, ...n);
+    return c;
+  };
+
+  // budgets
+  const fixedChests = m.chestCells.size;
+  const budget = n - 2 - Math.ceil(r.monsterMinShare * n); // cells that may be something other than a Monster Room, besides entrance + teleport
+  let chests = Math.max(0, scaled(r.chests, n, rnd) - fixedChests);
+  let specials = scaled(r.specials, n, rnd);
+  let trials = scaled(r.trials, n, rnd);
+  const crypt = spec.crypt ? 1 : 0;
+  const hall = rnd() < rules.ca.hall.chance && r.specialPool.hall.max > 0 ? 1 : 0;
+  let over = fixedChests + crypt + chests + specials + trials - budget;
+  for (const cut of ['specials', 'trials', 'chests'] as const) {
+    const take = Math.max(0, Math.min(over, cut === 'specials' ? specials : cut === 'trials' ? trials : chests));
+    if (cut === 'specials') specials -= take;
+    else if (cut === 'trials') trials -= take;
+    else chests -= take;
+    over -= take;
+  }
+
+  // crypt: one per relic labyrinth, on the deepest free dead end, behind the bone door
+  if (crypt) {
+    const cell = deadEnd();
+    if (cell) out.set(key(...cell), { kind: 'crypt', door: 'bone-key' });
+  }
+
+  // the special draw (the hall takes one of the slots)
+  const drawn: SpecialKind[] = [];
+  if (hall && specials > 0) drawn.push('hall');
+  const used = (k: SpecialKind) => drawn.filter((d) => d === k).length;
+  while (drawn.length < specials) {
+    const pool = (Object.entries(r.specialPool) as [SpecialKind, { weight: number; max: number }][]).filter(
+      ([k, v]) => k !== 'hall' && v.weight > 0 && used(k) < v.max && (k !== 'vault' || used('vault') < 1 || freeDeadEnds().length > used('vault')),
+    );
+    const total = pool.reduce((t, [, v]) => t + v.weight, 0);
+    if (!total) break;
+    let at = rnd() * total;
+    const kind = (pool.find(([, v]) => (at -= v.weight) < 0) ?? pool[pool.length - 1]!)[0];
+    drawn.push(kind);
+  }
+  if (used('ancient-portal') === 1) {
+    const slack = budget - (fixedChests + crypt + chests + drawn.length + trials);
+    if (r.specialPool['ancient-portal'].max >= 2 && slack > 0) drawn.push('ancient-portal');
+    else drawn.splice(drawn.indexOf('ancient-portal'), 1);
+  }
+
+  // vaults: deepest free dead ends, behind the labyrinth's own metal door (key or Lockpick Set)
+  for (let i = used('vault'); i > 0; i--) {
+    const cell = deadEnd();
+    if (cell) out.set(key(...cell), { kind: 'vault', door: spec.doorKeys[0] ?? 'key:bronze' });
+  }
+
+  // hall + trials: anywhere free, but never cutting the keyless walk to the teleport
+  const blocking = new Set<string>();
+  const stillReaches = (k: string) => {
+    const avoid = new Set([...blocking, k, ...[...out].filter(([, c]) => c.door).map(([c]) => c)]);
+    const seen = new Set([m.startCell]);
+    const queue = [m.startCell];
+    while (queue.length) {
+      const cur = queue.shift()!;
+      if (cur === m.teleportCell) return true;
+      const [x, y] = cur.split(',').map(Number) as Cell;
+      for (const [nx, ny] of m.neighbours(x, y)) {
+        const nk = key(nx, ny);
+        if (!m.linked(x, y, nx, ny) || seen.has(nk) || avoid.has(nk)) continue;
+        seen.add(nk);
+        queue.push(nk);
+      }
+    }
+    return false;
+  };
+  const placeOffRoute = (cell: SpecialCell) => {
+    const options = m.order.filter((c) => !taken(key(...c)) && stillReaches(key(...c)));
+    const c = pick(options);
+    if (!c) return false;
+    out.set(key(...c), cell);
+    blocking.add(key(...c));
+    return true;
+  };
+  if (drawn.includes('hall')) placeOffRoute({ kind: 'hall', fields: { hall: { challenges: [] } } });
+  for (let i = 0; i < trials; i++) {
+    const base = spec.tasks[Math.floor(rnd() * spec.tasks.length)]!;
+    placeOffRoute({ kind: 'trial', fields: { trial: { task: trialTask(base) } } });
+  }
+
+  // the other specials: anywhere free
+  for (const kind of drawn.filter((d) => d !== 'vault' && d !== 'hall')) {
+    const c = pick(m.order.filter((c) => !taken(key(...c))));
+    if (c) out.set(key(...c), { kind });
+  }
+
+  // extra chests: free dead ends first (deepest), then anywhere; one general roll each
+  for (let i = 0; i < chests; i++) {
+    const c = freeDeadEnds()[0] ?? pick(m.order.filter((c) => !taken(key(...c))));
+    if (!c) break;
+    const rolled = roll('general', rules, rnd);
+    const contents: ItemType[] = rolled.ok ? [rolled.item] : [];
+    m.chestCells.set(key(...c), contents);
+  }
+  // mimics: any chest without a key in it
+  for (const [k, contents] of m.chestCells) {
+    const isMimic = rnd() < r.mimicChance;
+    if (isMimic && !contents.some((it) => it.startsWith('key:'))) out.set(k, { kind: 'chest', mimic: true });
+  }
+  return out;
+}
+
+/** Placeholder trial challenge until `trial.pool` exists (room-types-12): a Monster task of this labyrinth, doubled. */
+function trialTask(base: DropTask): DropTask {
+  return { ...base, title: `Trial: ${base.title}`, options: base.options.map((g) => g.map((req) => ({ ...req, count: req.count * 2 }))) };
+}
+
+/**
+ * Chains grid labyrinths into a board: boss(i) → entry(i+1). With `rules`, every labyrinth gets the room-type
+ * distribution, and labyrinth i a crypt when `crypt.relics[i]` exists (crypt-05).
+ */
+export function gridBoard(id: string, name: string, specs: GridSpec[], rules?: GridRules & Pick<EventRules, 'crypt'>): Board {
+  const parts = specs.map((s, i) => gridLabyrinth(rules ? { ...s, rules, crypt: i < rules.crypt.relics.length } : s));
   const rooms: Room[] = parts.flatMap((p) => p.rooms);
   const edges: Edge[] = parts.flatMap((p) => p.edges);
   parts.forEach((p, i) => {

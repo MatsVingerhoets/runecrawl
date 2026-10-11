@@ -1,10 +1,23 @@
-import type { Board } from '@runecrawl/shared';
-import { placeholderBoard } from './placeholder.js';
+import { DEFAULT_RULES, type Board, type EventRules } from '@runecrawl/shared';
+import { buildPlaceholder, placeholderBoard, PLACEHOLDER_ID } from './placeholder.js';
 
-const boards: Record<string, Board> = { [placeholderBoard.id]: placeholderBoard };
+const builders: Record<string, (rules: EventRules) => Board> = { [PLACEHOLDER_ID]: buildPlaceholder };
 
-export function getBoard(id: string): Board {
-  const board = boards[id];
-  if (!board) throw new Error(`unknown board ${id}`);
+/** The rules that shape a board (room-types-02): changing any of them regenerates the room kinds. */
+export const boardShape = (rules: EventRules): string =>
+  JSON.stringify({ rooms: rules.rooms, hall: rules.ca.hall, relics: rules.crypt.relics, general: rules.rewards.pools.general });
+
+const cache = new Map<string, Board>([[`${PLACEHOLDER_ID}|${boardShape(DEFAULT_RULES)}`, placeholderBoard]]);
+
+/** The board of an event: deterministic per board id + board-shaping rules, cached. */
+export function getBoard(id: string, rules: EventRules = DEFAULT_RULES): Board {
+  const build = builders[id];
+  if (!build) throw new Error(`unknown board ${id}`);
+  const k = `${id}|${boardShape(rules)}`;
+  let board = cache.get(k);
+  if (!board) {
+    board = build(rules);
+    cache.set(k, board);
+  }
   return board;
 }

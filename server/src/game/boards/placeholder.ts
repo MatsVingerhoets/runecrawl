@@ -1,5 +1,5 @@
-import { simpleTask as t, type DropTask } from '@runecrawl/shared';
-import { gridBoard } from './grid.js';
+import { DEFAULT_RULES, simpleTask as t, type DropTask } from '@runecrawl/shared';
+import { gridBoard, type GridRules, type GridSpec } from './grid.js';
 
 /**
  * Placeholder board: three rectangular grid labyrinths of ≈ 48 rooms — 7×7, 6×8 (tall) and 10×5 (a long gallery), each starting in another corner
@@ -12,7 +12,7 @@ const coxUniques = ['Dexterous prayer scroll', 'Arcane prayer scroll', 'Twisted 
 const tobUniques = ['Avernic defender hilt', 'Ghrazi rapier', 'Sanguinesti staff (uncharged)', 'Justiciar faceguard', 'Justiciar chestguard', 'Justiciar legguards', 'Scythe of vitur (uncharged)'];
 const toaUniques = ["Osmumten's fang", 'Lightbearer', "Elidinis' ward", 'Masori mask', 'Masori body', 'Masori chaps', "Tumeken's shadow (uncharged)"];
 
-export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon', [
+const specs: GridSpec[] = [
   {
     id: 'sewers',
     name: 'The Sunken Tombs',
@@ -81,4 +81,12 @@ export const placeholderBoard = gridBoard('placeholder-v2', 'Placeholder dungeon
     doorKeys: ['key:steel'],
     boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: any unique', tobUniques) },
   },
-]);
+];
+
+export const PLACEHOLDER_ID = 'placeholder-v2';
+
+/** The placeholder board under an event's rules (room-types-02: the room-type distribution comes from them). */
+export const buildPlaceholder = (rules: Parameters<typeof gridBoard>[3] & GridRules) => gridBoard(PLACEHOLDER_ID, 'Placeholder dungeon', specs, rules);
+
+/** The placeholder board under the default rules (every event without room / crypt overrides plays this one). */
+export const placeholderBoard = buildPlaceholder(DEFAULT_RULES);

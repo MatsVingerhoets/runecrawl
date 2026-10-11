@@ -27,7 +27,8 @@ export async function contextForUser(db: Db, userId: string): Promise<GameContex
     .limit(1);
   const team = rows[0]?.team;
   if (!team) return null;
-  return { event, board: getBoard(event.boardId), team, rules: rulesFor(event) };
+  const rules = rulesFor(event);
+  return { event, board: getBoard(event.boardId, rules), team, rules };
 }
 
 export async function loadState(db: Db, ctx: Pick<GameContext, 'event' | 'team' | 'board'>): Promise<TeamState> {

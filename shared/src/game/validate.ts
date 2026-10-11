@@ -54,6 +54,9 @@ export function validateBoard(board: Board): ValidationResult {
       if (m && (m.length !== lab.grid.rows || m.some((row) => row.length !== lab.grid!.cols || /[^#.]/.test(row)))) problems.push(`labyrinth ${lab.id} mask is not ${lab.grid.cols}×${lab.grid.rows} of '#' / '.'`);
       const seen = new Set(cells.map((c) => `${c.x},${c.y}`));
       if (seen.size !== cells.length) problems.push(`labyrinth ${lab.id} has two cells on one grid position`);
+      // room-types-02: Monster Rooms are the majority of a generated labyrinth
+      const monsters = cells.filter((c) => c.kind === 'task').length;
+      if (monsters * 2 <= cells.length) problems.push(`labyrinth ${lab.id} has ${monsters} Monster Rooms of ${cells.length} cells, not the majority`);
     }
     const entry = board.rooms[lab.entry];
     const boss = board.rooms[lab.boss];
@@ -82,6 +85,12 @@ export function validateBoard(board: Board): ValidationResult {
   });
   if (problems.length) return { ok: false, problems };
 
+  // room-types-02: the way to the boss never needs a key, nor a pass through a vault, crypt, hall or trial room
+  for (const lab of board.labyrinths) {
+    const goal = rooms.find((r) => r.labyrinth === lab.id && r.kind === 'teleport')?.id ?? lab.boss;
+    if (!flood(board, lab.entry, false, false, OFF_ROUTE).has(goal)) problems.push(`labyrinth ${lab.id}: ${goal} is unreachable from the entrance without keys or passing a vault, crypt, hall or trial`);
+  }
+
   const start = board.labyrinths[0]!.entry;
   const finalBoss = board.labyrinths[board.labyrinths.length - 1]!.boss;
 
@@ -105,8 +114,14 @@ function doorOnly(board: Board, room: RoomId): boolean {
   return into.length > 0 && into.every((e) => e.door);
 }
 
-/** Rooms reachable from `from`; doors only with `throughDoors`, or the doors of `from` itself with `ownDoorsOpen`. */
-function flood(board: Board, from: RoomId, throughDoors: boolean, ownDoorsOpen = false): Set<RoomId> {
+/** Rooms a route may end in but never pass through (room-types-02). */
+const OFF_ROUTE: ReadonlySet<string> = new Set(['vault', 'crypt', 'hall', 'trial']);
+
+/**
+ * Rooms reachable from `from`; doors only with `throughDoors`, or the doors of `from` itself with `ownDoorsOpen`. Rooms
+ * of a `noPass` kind are reached but never walked on from.
+ */
+function flood(board: Board, from: RoomId, throughDoors: boolean, ownDoorsOpen = false, noPass?: ReadonlySet<string>): Set<RoomId> {
   const seen = new Set<RoomId>([from]);
   const queue = [from];
   while (queue.length) {
@@ -116,7 +131,7 @@ function flood(board: Board, from: RoomId, throughDoors: boolean, ownDoorsOpen =
       const next = otherEnd(edge, cur);
       if (!seen.has(next)) {
         seen.add(next);
-        queue.push(next);
+        if (!noPass?.has(board.rooms[next]!.kind)) queue.push(next);
       }
     }
   }
