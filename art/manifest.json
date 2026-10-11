@@ -204,72 +204,72 @@
       "file": "gate_top_closed_01.png",
       "w": 64,
       "h": 24,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Gate kit ticket 1 v3 (art/ROOM-KIT.md, Gates): heavy portcullis of desaturated dark iron with a 4-px sandstone frame, over the top door piece + wall strip (x 48, y 0); authored by scripts/gate-kit.mjs."
+      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — stone jambs/lintel + bronze bars; replaces the gate-kit v3 piece."
     },
     {
       "name": "gate_bottom_closed_01",
       "file": "gate_bottom_closed_01.png",
       "w": 64,
       "h": 16,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Gate kit ticket 1 v3 (art/ROOM-KIT.md, Gates): heavy portcullis of desaturated dark iron with a 4-px sandstone frame, over the bottom door piece + wall strip; authored by scripts/gate-kit.mjs."
+      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — stone jambs/lintel + bronze bars; replaces the gate-kit v3 piece."
     },
     {
       "name": "gate_left_closed_01",
       "file": "gate_left_closed_01.png",
       "w": 16,
       "h": 64,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Gate kit ticket 1 v3 (art/ROOM-KIT.md, Gates): heavy portcullis of desaturated dark iron with a 4-px sandstone frame, over the left door piece + wall strip above/below; authored by scripts/gate-kit.mjs."
+      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — stone jambs/lintel + bronze bars; replaces the gate-kit v3 piece."
     },
     {
       "name": "gate_right_closed_01",
       "file": "gate_right_closed_01.png",
       "w": 16,
       "h": 64,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Gate kit ticket 1 v3 (art/ROOM-KIT.md, Gates): heavy portcullis of desaturated dark iron with a 4-px sandstone frame, over the right door piece + wall strip above/below; authored by scripts/gate-kit.mjs."
+      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — stone jambs/lintel + bronze bars; replaces the gate-kit v3 piece."
     },
     {
       "name": "gate_top_open_01",
       "file": "gate_top_open_01.png",
       "w": 64,
       "h": 24,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Gate kit ticket 2 (art/ROOM-KIT.md, Gates): the top portcullis raised into its lintel for an unlocked doorway (edge.door.open); authored by scripts/gate-kit.mjs."
+      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — raised: frame rows only, the door piece shows through; replaces the gate-kit v3 piece."
     },
     {
       "name": "gate_bottom_open_01",
       "file": "gate_bottom_open_01.png",
       "w": 64,
       "h": 16,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Gate kit ticket 2 (art/ROOM-KIT.md, Gates): the bottom portcullis raised into its lintel for an unlocked doorway (edge.door.open); authored by scripts/gate-kit.mjs."
+      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — raised: frame rows only, the door piece shows through; replaces the gate-kit v3 piece."
     },
     {
       "name": "gate_left_open_01",
       "file": "gate_left_open_01.png",
       "w": 16,
       "h": 64,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Gate kit ticket 2 (art/ROOM-KIT.md, Gates): the left portcullis raised into its lintel for an unlocked doorway (edge.door.open); authored by scripts/gate-kit.mjs."
+      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — raised: frame rows only, the door piece shows through; replaces the gate-kit v3 piece."
     },
     {
       "name": "gate_right_open_01",
       "file": "gate_right_open_01.png",
       "w": 16,
       "h": 64,
-      "scale": 2,
+      "scale": 1,
       "optional": true,
-      "$comment": "Gate kit ticket 2 (art/ROOM-KIT.md, Gates): the right portcullis raised into its lintel for an unlocked doorway (edge.door.open); authored by scripts/gate-kit.mjs."
+      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — raised: frame rows only, the door piece shows through; replaces the gate-kit v3 piece."
     },
     {
       "name": "boss_wall_top_01",
