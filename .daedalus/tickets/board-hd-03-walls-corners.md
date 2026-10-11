@@ -10,3 +10,5 @@ updated: 2026-10-11
 Acceptance criteria:
 - [ ] closed and open rooms look joined at 1920 and 1280
 - [ ] owner's picks installed untouched, logged
+
+2026-10-11: corridor transitions re-cut from the wall stone (owner: "the yellow blocks still look a bit off"). Left: lotus-pillar corners.

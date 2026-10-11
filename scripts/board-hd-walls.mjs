@@ -36,3 +36,23 @@ const band = (name, isWall, sx, sy) => {
 };
 band('corridor_horizontal_01', (x, y) => (y < 18 ? [40 + x, y] : y >= 62 ? [40 + x, 110 + y - 62] : null));
 band('corridor_vertical_01', (x, y) => (x < 18 ? [x, 40 + y] : x >= 62 ? [110 + x - 62, 40 + y] : null));
+
+// corridor transitions (board-hd-03, owner 2026-10-11: "the yellow blocks still look a bit off"): the end blocks over a
+// corridor's wall bands, cropped from the stone at the rows / columns the neighbouring room wall uses there, so the
+// block courses run on from the room wall into the corridor (transparent over the floor strip).
+const transition = (name, w, h, isWall, at) => {
+  const out = new PNG({ width: w, height: h });
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!isWall(x, y)) continue;
+    const [bx, by] = at(x, y), s = (by * stone.width + bx) * 4, o = (y * w + x) * 4;
+    stone.data.copy(out.data, o, s, s + 3); out.data[o + 3] = 255;
+  }
+  save(name, out);
+};
+const acrossH = (x, y) => y < 18 || y >= 62, acrossV = (x) => x < 18 || x >= 62;
+// horizontal corridor at room y 44; the side walls show stone row (room y − 20) → row 24 + y
+transition('corridor_transition_left_01', 16, 80, acrossH, (x, y) => [x, 24 + y]);
+transition('corridor_transition_right_01', 16, 80, acrossH, (x, y) => [112 + x, 24 + y]);
+// vertical corridor at room x 40; the bottom wall shows stone column (room x − 16) → column 24 + x
+transition('corridor_transition_top_01', 80, 16, acrossV, (x, y) => [24 + x, 96 + y]);
+transition('corridor_transition_bottom_01', 80, 16, acrossV, (x, y) => [24 + x, 112 + y]);
