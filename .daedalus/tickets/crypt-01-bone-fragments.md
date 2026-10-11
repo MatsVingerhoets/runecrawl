@@ -1,6 +1,6 @@
 ---
 title: Add Bone Fragments and the Bone Key
-status: todo
+status: doing
 created: 2026-10-11
 updated: 2026-10-11
 ---
