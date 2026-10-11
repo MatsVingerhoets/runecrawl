@@ -25,7 +25,7 @@ export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
 /** Sandstone frame of a gate on each side of the doorway, over the wall strip (gate kit v2), screen px. */
 export const GATE_FRAME = 8;
 
-export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03'] as const;
+export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03', 'floor_base_04'] as const;
 
 export type GateState = 'closed' | 'open' | false;
 export interface RoomSpec {
