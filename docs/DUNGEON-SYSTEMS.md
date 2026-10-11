@@ -204,6 +204,37 @@ teleport (boss) is reachable **without** keys, vaults or challenge doors, and Ha
 | altar | no | offering table: common → reveal the task of every room next to the altar; uncommon → better next Monster reward; rare → next boss −1 (min 1) | `altar.offerings`, `altar.usesPerTeam` 1 |
 | ancient-portal | no | entering activates it for the team; with ≥ 2 active, travel between them from any active portal room | `portals.*` |
 | hall | CA, optional | 3 CA challenges of rising tier; pick 1, the other 2 close for the team | `ca.hall.*` |
+| crypt | yes, committed | behind a **bone door** (only the Bone Key, §7a); see the task + relic first, Leave allowed until **Start**; after Start no way out until done; clearing it grants the labyrinth's **relic**; once per team | `crypt.*` (§7a) |
+
+### 7a. Crypts, bone fragments and relics (owner 2026-10-10, `item-13`)
+
+**Where:** one crypt in each labyrinth listed in `crypt.relics` (dev: labyrinth 1 → `tomb-seers-eye`, labyrinth 2 →
+`foragers-pouch`; the third labyrinth has **none**). Always on a **dead end** behind a bone door
+(`Edge.door.key = 'bone-key'`; no metal key, no Lockpick Set); the validator exempts it like the vault.
+
+**Bone fragments → Bone Key:** completing a Monster Room in a labyrinth with a crypt drops a Bone Fragment with
+`crypt.fragmentChance` (dev 0.25). A team holds **at most 3 fragments or 1 key**: the third fragment forges into the
+Bone Key at once (one hotbar stack, then the key), and no more fragments drop for that team in that labyrinth once it
+holds the key or has opened the crypt. Fragments and key are **progression items**: not in any reward pool, not
+stealable, not sealable, no anvil / joker; they work only in the labyrinth they were found in and **vanish when the
+team enters the next labyrinth**. The key is used up when it opens the bone door; the door stays open for that team.
+
+**Inside:** the panel shows the crypt task and the relic before anything happens. **Leave** walks back out the way
+the team came; **Start** commits. From Start until the task is done the team cannot leave: Smoke Bomb, Recall Stone
+and Random Teleport are refused, and a rival's Swap Stone can neither pull the team out nor swap anyone in. The start
+panel SAYS this in plain words before the team commits. Task: one from `crypt.taskPool` (admin-editable list in the
+event rules, sized ~2–3× a Monster Room). Every team can clear every crypt once, with its own key.
+
+**Relics:** permanent passive buffs for the clearing team, kept for the rest of the event, never stolen or lost.
+Standalone: they expand a dungeon rule for the team, never touch items or rivals.
+
+| Relic | Labyrinth | Passive |
+|---|---|---|
+| Tomb-Seer's Eye | 1 | Rooms **two steps** from a visited room show their **kind** (not task, not contents) — one ring beyond the normal fog |
+| Forager's Pouch | 2 | Every logged drop that counts toward **no** task fills the pouch; at `crypt.pouchSize` (10) it gives **one roll from the normal Monster Room drop table** and starts over |
+
+State: `relics: RelicId[]`, `pouch: number`, `bone: { labyrinth, fragments, key, opened }`. Shown as chips in the
+team's effects row (pouch with its count).
 
 Boss room (existing) integrates: Cursed Shrine, Boss Locator, Dungeon Compass, CA (bonus objective), placement rewards.
 
