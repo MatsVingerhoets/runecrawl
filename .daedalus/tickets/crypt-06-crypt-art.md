@@ -5,7 +5,7 @@ created: 2026-10-11
 updated: 2026-10-11
 ---
 
-Art for the crypt system: Bone Fragment, Bone Key, Tomb-Seer's Eye and Forager's Pouch icons as Retro Diffusion takes with the cloak's settings (`item-icons-02`); the crypt room and bone door in the room kit. Cost stated and approved before any spend.
+Art for the crypt system: Bone Fragment, Tomb-Seer's Eye and Forager's Pouch icons (the Bone Key is already in: bone key take 3 from item-icons-02 batch 1, installed 2026-10-11) as Retro Diffusion takes with the cloak's settings (`item-icons-02`); the crypt room and bone door in the room kit. Cost stated and approved before any spend.
 
 Acceptance criteria:
 - [ ] prompts written (sprite-prompt skill) and cost stated; owner OKs the spend

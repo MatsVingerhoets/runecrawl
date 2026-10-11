@@ -14,6 +14,7 @@ const PICKED = {
   ui_item_sealed_pouch_01: 'ui_item_sealed_pouch_rd-take1.png',
   ui_item_tracking_rune_01: 'ui_item_tracking_rune_rd-take1.png',
   ui_item_smoke_bomb_01: 'ui_item_smoke_bomb_rd-take5.png', // owner: "yea this works approved"
+  ui_item_key_bone_01: 'ui_item_key_bone_rd-take3.png', // owner's take-2-more-segmented refinement; installed with crypt-01 (owner 2026-10-11: "we already worked out the bone key")
   ui_item_key_iron_01: 'ui_item_key_iron_rd-take1.png', // bronze take 1 as reference + its seed (one key family)
   ui_item_key_steel_01: 'ui_item_key_steel_rd-take1.png',
   // item-icons-02 batch 2 (art/PROMPTS.md batch 16, owner 2026-10-09: "i like the portal anchor alot")
@@ -52,7 +53,7 @@ const PICKED = {
 };
 
 /** Icons with a real hole through them (white background showing inside): the enclosed white is cleared too. */
-const HOLES = new Set(['ui_item_key_bronze_01', 'ui_item_key_iron_01', 'ui_item_key_steel_01']);
+const HOLES = new Set(['ui_item_key_bronze_01', 'ui_item_key_iron_01', 'ui_item_key_steel_01', 'ui_item_key_bone_01']);
 
 for (const [name, take] of Object.entries(PICKED)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));

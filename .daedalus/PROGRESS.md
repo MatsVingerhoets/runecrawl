@@ -13,7 +13,7 @@
   - State: `TeamState.crypts` (opened crypts; STATE_VERSION 5).
   - `shared/src/game/crypt.ts`: `boneDropOn` (seeded stream `'bone'`) and `cryptRelic`. The engine's `arrive` calls `dropLabyrinthItems` when the labyrinth changes.
   - The server's `grantRoomRewards` writes `reward_log` rows with `source 'bone'`, which become feed lines.
-  - Verified: 467 tests, lint and typecheck pass. Live preview checked: https://runecrawl-dev.matsv.me/preview?scene=item-modal&item=bone-fragment&items=bone-fragment. The icons are the unknown placeholder until `crypt-06`.
+  - Verified: 467 tests, lint and typecheck pass. Live preview checked: https://runecrawl-dev.matsv.me/preview?scene=item-modal&item=bone-fragment&items=bone-fragment. Bone Key icon = the earlier bone key take 3 (installed; ring hole cleared like the metal keys), Bone Fragment shows the unknown placeholder until `crypt-06`.
 - **Exactly where we left off:** `crypt-01` is committed. The next ticket, `crypt-02`, has not been started, and the working tree is clean.
 - **Next concrete step — `crypt-02` (relics + Tomb-Seer's Eye):**
   - add `relics: RelicId[]` to TeamState;

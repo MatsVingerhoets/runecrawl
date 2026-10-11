@@ -35,6 +35,7 @@ const ICONS: Record<string, string> = {
   'scavenger-bag': 'ui_item_scavenger_bag_01',
   'key:iron': 'ui_item_key_iron_01',
   'key:steel': 'ui_item_key_steel_01',
+  'bone-key': 'ui_item_key_bone_01',
   'blood-contract': 'ui_item_blood_contract_01',
   'mimic-detector': 'ui_item_mimic_detector_01',
   'mimic-lure': 'ui_item_mimic_lure_01',
