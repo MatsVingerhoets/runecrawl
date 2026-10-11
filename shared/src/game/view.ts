@@ -138,7 +138,7 @@ export function knownRooms(board: Board, state: TeamState): Set<RoomId> {
  * Fog-of-war projection of the authoritative state. This is the ONLY shape that may leave the server.
  * `revealAll` (admin preview only) exposes every room and edge; chest contents stay hidden even then.
  */
-export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands'> = DEFAULT_RULES): TeamView {
+export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands' | 'crypt'> = DEFAULT_RULES): TeamView {
   const fog = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
   // crypt-02: the Tomb-Seer's Eye adds the ring beyond the fog as kind-only intel (computed, never stored)
   const seen = !revealAll && state.relics.includes('tomb-seers-eye') ? seerRing(board, fog) : new Set<RoomId>();

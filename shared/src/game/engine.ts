@@ -5,8 +5,8 @@ import { bindModifiers, dropRoomModifiers, effectiveTask } from './modifiers.js'
 
 export const edgeKey = (a: RoomId, b: RoomId): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
-/** Bump when TeamState gains or changes fields; `normalizeState` fills what older saves miss. 2 = sys-03 dungeon-system fields, 3 = `rev` (sys-16), 4 = intel layers `sightings` / `footprints` / `hints` (sys-06), 5 = `crypts` (crypt-01), 6 = `relics` (crypt-02). */
-export const STATE_VERSION = 6;
+/** Bump when TeamState gains or changes fields; `normalizeState` fills what older saves miss. 2 = sys-03 dungeon-system fields, 3 = `rev` (sys-16), 4 = intel layers `sightings` / `footprints` / `hints` (sys-06), 5 = `crypts` (crypt-01), 6 = `relics` (crypt-02), 7 = `pouch` (crypt-03). */
+export const STATE_VERSION = 7;
 
 export function initialState(board: Board): TeamState {
   const entry = board.labyrinths[0]?.entry;
@@ -43,6 +43,7 @@ export function initialState(board: Board): TeamState {
     shrine: null,
     crypts: [],
     relics: [],
+    pouch: 0,
     ca: { roomBonus: [], halls: {}, doors: [] },
   };
 }

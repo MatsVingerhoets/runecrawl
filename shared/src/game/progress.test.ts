@@ -117,3 +117,22 @@ describe('reverseUnit (admin undo)', () => {
     expect(reverseUnit(ca, 'ca-bonus', '', 1, 'a').ca.roomBonus).toEqual(['b']);
   });
 });
+
+describe("Forager's Pouch (crypt-03)", () => {
+  const forager = (s: TeamState): TeamState => ({ ...s, relics: ['foragers-pouch'] });
+  it('only drops that advanced no tracker fill the pouch, one per item line, and only with the relic', () => {
+    const r = routeProgress(board, forager(inA()), [unit('Coins', 5000), unit('Goblin mail'), unit('Bones', 3)]);
+    expect(r.counted.map((c) => c.item)).toEqual(['Goblin mail']);
+    expect(r.pouched).toBe(2);
+    expect(r.state.pouch).toBe(2);
+    expect(routeProgress(board, inA(), [unit('Coins')]).state.pouch).toBe(0); // no relic
+    expect(routeProgress(board, forager(inA()), [unit('Goblin mail')]).pouched).toBe(0); // on-task
+  });
+  it('a done room, a Blood Contract that does not want the item and an empty line count as off-task / nothing', () => {
+    const done = routeProgress(board, forager(inA()), [unit('Goblin mail')]).state;
+    expect(routeProgress(board, done, [unit('Goblin mail')]).pouched).toBe(1); // the room is complete: it counts toward no task
+    expect(routeProgress(board, contract(forager(inA())), [unit('Coins')]).pouched).toBe(1);
+    expect(routeProgress(board, contract(forager(inA())), [unit('Zulrah scale')]).pouched).toBe(0);
+    expect(routeProgress(board, forager(inA()), [unit('Coins', 0)]).pouched).toBe(0);
+  });
+});

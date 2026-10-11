@@ -28,6 +28,8 @@ export interface RouteResult {
   counted: (ProgressUnit & { tracker: Tracker })[];
   /** Units nothing wanted, with the reason (for the log). */
   ignored: (ProgressUnit & { reason: string })[];
+  /** Units that went into the Forager's Pouch instead (crypt-03): one per ignored item line, only with the relic. */
+  pouched: number;
 }
 
 type Rules = Pick<EventRules, 'taskModifiers'>;
@@ -55,9 +57,14 @@ export function routeUnit(board: Board, state: TeamState, item: string, quantity
   return { state, tracker: null, reason: room.reason };
 }
 
-/** Routes every unit of one Dink event, in order, each to the first tracker that wants it. */
+/**
+ * Routes every unit of one Dink event, in order, each to the first tracker that wants it. With the Forager's Pouch
+ * (crypt-03, §7a) every unit no tracker wanted fills the pouch by one — one per logged item line, whatever its
+ * quantity (a stack of coins is one drop). The payout is the caller's (`pouchRewardOn`).
+ */
 export function routeProgress(board: Board, state: TeamState, units: readonly ProgressUnit[], rules: Rules = DEFAULT_RULES): RouteResult {
-  const out: RouteResult = { state, units: [], counted: [], ignored: [] };
+  const out: RouteResult = { state, units: [], counted: [], ignored: [], pouched: 0 };
+  const forager = state.relics.includes('foragers-pouch');
   for (const u of units) {
     const r = routeUnit(board, out.state, u.item, u.quantity, rules);
     out.state = r.state;
@@ -67,8 +74,10 @@ export function routeProgress(board: Board, state: TeamState, units: readonly Pr
     } else {
       out.units.push({ ...u, tracker: null, reason: r.reason });
       out.ignored.push({ ...u, reason: r.reason });
+      if (forager && u.quantity >= 1) out.pouched++;
     }
   }
+  if (out.pouched) out.state = { ...out.state, pouch: out.state.pouch + out.pouched };
   return out;
 }
 

@@ -7,7 +7,7 @@ import { exits, otherEnd } from './engine.js';
 import { BONE_FRAGMENT, BONE_KEY } from './items.js';
 import { earnsMonsterReward } from './pending.js';
 import type { EventRules, RelicId } from './rules.js';
-import type { Board, LabyrinthId, RoomId, TeamState } from './types.js';
+import type { Board, LabyrinthId, PendingReward, RoomId, TeamState } from './types.js';
 
 type Rules = Pick<EventRules, 'crypt'>;
 
@@ -57,4 +57,21 @@ export function seerRing(board: Board, fog: ReadonlySet<RoomId>): Set<RoomId> {
     if (!fog.has(next)) ring.add(next);
   }
   return ring;
+}
+
+/**
+ * Forager's Pouch payout (crypt-03, §7a): every full pouch (`crypt.pouchSize`) becomes one normal Monster Room reward —
+ * a `choose-pool` offer with `source: 'pouch'`, answered like any other (pool choice, normal odds, Greedy Hands /
+ * Lucky Coin as usual, auto-resolved on leaving the room) — and the count starts over. `ids` names each offer.
+ */
+export function pouchRewardOn(state: TeamState, rules: Rules, ids: () => string, now: Date): { state: TeamState; pending: PendingReward[] } {
+  const size = rules.crypt.pouchSize;
+  if (!state.relics.includes('foragers-pouch') || state.pouch < size) return { state, pending: [] };
+  const pending: PendingReward[] = [];
+  let pouch = state.pouch;
+  while (pouch >= size) {
+    pouch -= size;
+    pending.push({ id: ids(), source: 'pouch', stage: 'choose-pool', room: state.currentRoom, items: [], mode: 'all', modifiers: [], createdAt: now.toISOString() });
+  }
+  return { state: { ...state, pouch, pendingRewards: [...state.pendingRewards, ...pending] }, pending };
 }

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { boneDropOn, cryptRelic, grantRelic, RELIC_TEXT } from './crypt.js';
+import { boneDropOn, cryptRelic, grantRelic, pouchRewardOn, RELIC_TEXT } from './crypt.js';
+import { choosePool } from './pending.js';
+import { seededRng } from './rng.js';
 import { activeEffects } from './effects.js';
 import { applyDrop, initialState, move, normalizeState, relocate } from './engine.js';
 import { tinyBoard } from './fixtures.js';
@@ -18,7 +20,7 @@ const drop = (before: TeamState, r = rules(), rng = always) => boneDropOn(board,
 
 describe('crypt rules (crypt-01)', () => {
   it('dev defaults: a crypt in labyrinths 1 and 2 only, 25 % per Monster Room, three fragments per key', () => {
-    expect(DEFAULT_RULES.crypt).toEqual({ relics: ['tomb-seers-eye', 'foragers-pouch'], fragmentChance: 0.25, fragmentsPerKey: 3 });
+    expect(DEFAULT_RULES.crypt).toEqual({ relics: ['tomb-seers-eye', 'foragers-pouch'], fragmentChance: 0.25, fragmentsPerKey: 3, pouchSize: 10 });
     expect(cryptRelic(board, 'L1', DEFAULT_RULES)).toBe('tomb-seers-eye');
     expect(cryptRelic(board, 'L2', DEFAULT_RULES)).toBe('foragers-pouch');
     expect(cryptRelic(board, 'L1', rules({ relics: [] }))).toBeNull();
@@ -77,5 +79,35 @@ describe('relics (crypt-02)', () => {
   it('shows each relic as a permanent chip with its name and passive', () => {
     const chips = activeEffects({ ...initialState(board), relics: ['tomb-seers-eye'] }, board, DEFAULT_RULES);
     expect(chips[0]).toEqual({ id: 'relic:tomb-seers-eye', type: 'relic', name: "Tomb-Seer's Eye", icon: 'tomb-seers-eye', description: RELIC_TEXT['tomb-seers-eye'].description, condition: 'Kept for the rest of the event.', expiresOn: 'permanent' });
+  });
+});
+
+describe("Forager's Pouch payout (crypt-03)", () => {
+  const now = new Date('2026-10-11T12:00:00Z');
+  let n = 0;
+  const ids = () => `p${++n}`;
+  const team = (pouch: number, relics: TeamState['relics'] = ['foragers-pouch']): TeamState => ({ ...inA(), relics, pouch });
+  it('a full pouch becomes one normal choose-pool offer in the current room and starts over', () => {
+    expect(pouchRewardOn(team(9), DEFAULT_RULES, ids, now).pending).toEqual([]);
+    const r = pouchRewardOn(team(11), DEFAULT_RULES, ids, now);
+    expect(r.pending).toHaveLength(1);
+    expect(r.pending[0]).toMatchObject({ source: 'pouch', stage: 'choose-pool', room: 'a', items: [], mode: 'all' });
+    expect(r.state.pouch).toBe(1);
+    expect(r.state.pendingRewards).toEqual(r.pending);
+    expect(pouchRewardOn(team(20), rules({ pouchSize: 5 }), ids, now).pending).toHaveLength(4);
+    expect(pouchRewardOn(team(30, []), DEFAULT_RULES, ids, now).pending).toEqual([]); // no relic, no payout
+  });
+  it('the offer rolls from the pool the team picks, like a Monster Room, without eating next-monster modifiers', () => {
+    const base = pouchRewardOn(team(10), DEFAULT_RULES, ids, now).state;
+    const withMod: TeamState = { ...base, rewardModifiers: [{ id: 'm', target: 'next-monster', extraRolls: 1, source: 'blood-altar' }] };
+    const r = choosePool(withMod, withMod.pendingRewards[0]!.id, 'buff', DEFAULT_RULES, seededRng('pouch'));
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.pending).toMatchObject({ source: 'pouch', stage: 'offer', pool: 'buff', modifiers: [] });
+    expect(r.pending.items).toHaveLength(1);
+    expect(r.state.rewardModifiers).toHaveLength(1);
+  });
+  it('the chip shows the pouch fill', () => {
+    const chip = activeEffects(team(7), board, DEFAULT_RULES).find((e) => e.id === 'relic:foragers-pouch');
+    expect(chip).toMatchObject({ name: "Forager's Pouch", progress: 7, target: 10, expiresOn: 'permanent' });
   });
 });

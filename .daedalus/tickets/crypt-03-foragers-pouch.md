@@ -1,6 +1,6 @@
 ---
 title: Add the Forager's Pouch relic
-status: doing
+status: done
 created: 2026-10-11
 updated: 2026-10-11
 ---
@@ -10,7 +10,9 @@ Every logged drop that counts toward no task fills the pouch; at `crypt.pouchSiz
 Blocked by: crypt-02-relics-tomb-seers-eye (relic state + chips).
 
 Acceptance criteria:
-- [ ] the progress router counts a drop into `pouch` only when it advanced no task, and only with the relic
-- [ ] at the pouch size: one Monster Room reward roll (normal odds, normal pending-reward flow), counter back to 0
-- [ ] the relic chip shows the count (e.g. 7 / 10); feed line when it pays out
-- [ ] router tests (on-task drop does not count, off-task does, payout at 10); lint + tests pass
+- [x] the progress router counts a drop into `pouch` only when it advanced no task, and only with the relic
+- [x] at the pouch size: one Monster Room reward roll (normal odds, normal pending-reward flow), counter back to 0
+- [x] the relic chip shows the count (e.g. 7 / 10); feed line when it pays out
+- [x] router tests (on-task drop does not count, off-task does, payout at 10); lint + tests pass
+
+Done 2026-10-11: `TeamState.pouch` (STATE_VERSION 7), `crypt.pouchSize` 10; `routeProgress` fills the pouch (`pouched`) with one per ignored item line; `pouchRewardOn` (crypt.ts) turns each full pouch into a `source: 'pouch'` choose-pool offer (normal odds, no next-monster modifiers); Dink path saves the state and the ignored rows (replay-safe); chip shows the fill bar + "7 / 10"; "Pouch full!" modal; feed line on accept. Captures: /art/crypt-03-pouch-modal.png, /art/crypt-03-pouch-chip.png.

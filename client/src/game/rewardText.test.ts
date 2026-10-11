@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PendingReward } from '@runecrawl/shared';
-import { anItem, grantedLine, historyLine, holdsForBossSequence, offerAsk, offerTitle, rerollLine } from './rewardText';
+import { anItem, choosePoolText, choosePoolTitle, CHOOSE_POOL_TEXT, grantedLine, historyLine, holdsForBossSequence, offerAsk, offerTitle, rerollLine } from './rewardText';
 
 const p = (over: Partial<PendingReward>): PendingReward => ({ id: 'p', source: 'monster', stage: 'offer', room: 'a', pool: 'buff', items: [{ item: 'shield', rarity: 'rare' }], mode: 'all', modifiers: [], createdAt: '2026-10-02T00:00:00Z', ...over });
 
@@ -52,5 +52,16 @@ describe('historyLine (reward-07)', () => {
     expect(historyLine({ source: 'boss', pool: null, rarity: 'legendary', items: [{ item: 'ancient-compass', rarity: 'legendary' }], auto: false, by: 'Bob', modifiers: [] })).toBe('Ancient Compass (legendary) — Boss placement, taken by Bob');
     expect(historyLine({ source: 'scavenger', pool: 'general', rarity: 'common', items: [{ item: 'shield', rarity: 'common' }], auto: false, by: 'Bob', modifiers: ['scavenger-bag'] })).toBe('Shield (common) — Scavenger Bag, taken by Bob');
     expect(historyLine({ source: 'boss', pool: 'general', rarity: 'legendary', items: [{ item: 'boss-locator', rarity: 'legendary' }], auto: false, by: 'Bob', modifiers: [] })).toBe('Boss Locator (legendary) — Boss placement, taken by Bob');
+  });
+});
+
+describe("Forager's Pouch offers (crypt-03)", () => {
+  it('the pool step and the offer say the pouch was full', () => {
+    expect(choosePoolTitle({ source: 'pouch' })).toBe('Pouch full!');
+    expect(choosePoolText({ source: 'pouch' })).toContain("Forager's Pouch is full");
+    expect(choosePoolTitle({ source: 'monster' })).toBe('Room cleared!');
+    expect(choosePoolText({ source: 'monster' })).toBe(CHOOSE_POOL_TEXT);
+    const offer = { id: 'p', source: 'pouch', stage: 'offer', room: 'a', pool: 'buff', items: [{ item: 'shield', rarity: 'common' }], mode: 'all', modifiers: [], createdAt: '' } as PendingReward;
+    expect(offerAsk(offer)).toBe("Your full Forager's Pouch, from the Buff pool. Take it?");
   });
 });

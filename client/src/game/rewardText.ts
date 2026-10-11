@@ -25,13 +25,18 @@ export const offerTitle = (p: PendingReward): string =>
 
 /** The question under an offer: where it came from, and what pressing the button does. */
 export function offerAsk(p: PendingReward): string {
-  const from = p.source === 'boss' && p.place ? `Your ${ordinal(p.place)}-place reward for the boss` : p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.pool ? `From the ${POOL_LABEL[p.pool] ?? p.pool}` : 'Your reward';
+  const from = p.source === 'boss' && p.place ? `Your ${ordinal(p.place)}-place reward for the boss` : p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.source === 'pouch' && p.pool ? `Your full Forager's Pouch, from the ${POOL_LABEL[p.pool] ?? p.pool}` : p.pool ? `From the ${POOL_LABEL[p.pool] ?? p.pool}` : 'Your reward';
   if (p.mode === 'pick-one') return `${from}. Pick one.`;
   return `${from}. ${p.items.length === 1 ? 'Take it?' : 'Take them?'}`;
 }
 
 /** The choose-pool step's explanation (the two pools, in the rulebook's words). */
 export const CHOOSE_POOL_TEXT = 'The room is cleared. Draw your reward from the Buff pool (things that help you) or the Sabotage pool (things that hinder the others).';
+
+/** The choose-pool step's title and text for an offer: a cleared room, or a full Forager's Pouch (crypt-03). */
+export const choosePoolTitle = (p: Pick<PendingReward, 'source'>): string => (p.source === 'pouch' ? 'Pouch full!' : 'Room cleared!');
+export const choosePoolText = (p: Pick<PendingReward, 'source'>): string =>
+  p.source === 'pouch' ? 'Your Forager\'s Pouch is full. Draw a reward from the Buff pool (things that help you) or the Sabotage pool (things that hinder the others).' : CHOOSE_POOL_TEXT;
 
 /** The hero's line after a Lucky Coin reroll (reward-04): what went back, the modal shows what came. */
 export function rerollLine(replaced: readonly string[]): string {
@@ -52,7 +57,7 @@ export function holdsForBossSequence(prev: Pick<TeamView['state'], 'currentRoom'
 }
 
 /** reward-07: where a logged reward came from, for the history list. */
-export const SOURCE_LABEL: Record<string, string> = { monster: 'Monster Room', scavenger: 'Scavenger Bag', boss: 'Boss placement', key: 'Key drop', chest: 'Chest' };
+export const SOURCE_LABEL: Record<string, string> = { monster: 'Monster Room', scavenger: 'Scavenger Bag', boss: 'Boss placement', key: 'Key drop', chest: 'Chest', pouch: "Forager's Pouch", bone: 'Bone drop' };
 export const sourceLabel = (source: string): string => SOURCE_LABEL[source] ?? source;
 
 /** One history line: "Shield (rare) — Buff pool, picked by Alice" / "Bronze key — found" / "Smoke Bomb (common) — Sabotage pool, resolved itself". */

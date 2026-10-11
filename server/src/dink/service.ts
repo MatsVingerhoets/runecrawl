@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { and, eq, gt } from 'drizzle-orm';
-import { routeProgress, type TeamState, type Tracker } from '@runecrawl/shared';
+import { randomUUID } from 'node:crypto';
+import { pouchRewardOn, routeProgress, type TeamState, type Tracker } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { grantRoomRewards } from '../game/rewardLog.js';
 import { withTeamStates, type GameContext } from '../game/service.js';
@@ -60,9 +61,12 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
     const counted = routed.counted.map((c) => ({ name: c.item, quantity: c.quantity, tracker: c.tracker }));
     const reasons = Object.fromEntries(routed.ignored.map((i) => [i.item, i.reason]));
     // reward-02: a completed Monster Room offers its reward (and may drop a key) in the same transaction
-    const rewarded = counted.length ? await grantRoomRewards(tx, ctx, ctx.board, ctx.team.id, state, routed.state) : { state: routed.state, pending: null, key: null, bone: null };
+    const granted = counted.length ? await grantRoomRewards(tx, ctx, ctx.board, ctx.team.id, state, routed.state) : { state: routed.state, pending: null, key: null, bone: null };
+    // crypt-03: off-task drops filled the Forager's Pouch; a full one offers a normal Monster Room reward
+    const pouch = pouchRewardOn(granted.state, ctx.rules, randomUUID, new Date());
+    const rewarded = { ...granted, state: pouch.state, pending: granted.pending ?? pouch.pending[0] ?? null };
+    if (counted.length || routed.pouched) set(ctx.team.id, rewarded.state);
     if (counted.length) {
-      set(ctx.team.id, rewarded.state);
       await tx.insert(schema.drops).values(
         counted.map((c) => ({
           eventId: ctx.event.id,
@@ -82,7 +86,8 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
       );
     }
     // team-panel-01: items no task wanted are kept as 'ignored' rows only when the panel is configured to show them
-    if (ctx.rules.dropFeed.showCommonDrops && routed.ignored.length) {
+    // (also when they filled the Forager's Pouch: the rows carry the Dink hash, so a Dink retry cannot fill it twice)
+    if ((ctx.rules.dropFeed.showCommonDrops || routed.pouched) && routed.ignored.length) {
       await tx.insert(schema.drops).values(
         routed.ignored.map((i) => ({
           eventId: ctx.event.id,

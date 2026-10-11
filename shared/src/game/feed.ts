@@ -119,6 +119,10 @@ export function rewardFeedEntry(src: RewardSource): FeedEntry {
   if (src.source === 'key') return { ...base, text: `A key dropped with the loot: ${names}.` };
   if (src.source === 'bone') return { ...base, text: src.items[0]?.item === 'bone-key' ? 'A Bone Fragment dropped with the loot: your fragments forged the Bone Key.' : 'A Bone Fragment dropped with the loot.' };
   if (src.source === 'boss') return { ...base, text: src.auto ? `Your team left the boss room: the placement reward was ${names}.` : `${src.byUser || 'Your team'} took the boss placement reward: ${names}.` };
+  if (src.source === 'pouch') {
+    const from = src.pool ? ` from the ${POOL_LABEL[src.pool] ?? src.pool}` : '';
+    return { ...base, text: src.auto ? `Your team left before choosing: the full Forager's Pouch gave ${names}${from}.` : `The Forager's Pouch was full: ${src.byUser || 'your team'} took ${names}${from}.` };
+  }
   if (src.source === 'scavenger') return { ...base, text: src.auto ? `Your team left before looking: the Scavenger Bag had found ${names}.` : `${src.byUser || 'Your team'} took ${names} the Scavenger Bag found.` };
   const from = src.pool ? ` from the ${POOL_LABEL[src.pool] ?? src.pool}` : '';
   if (src.auto) return { ...base, text: `Your team left before choosing: the reward${from} was ${names}.` };

@@ -17,7 +17,7 @@ export interface ActiveEffect {
   description: string;
   /** When it triggers or ends — "Spent when it blocks." */
   condition?: string;
-  /** Only effects with a measurable goal carry progress / target (Blood Contract, Trial). */
+  /** Only effects with a measurable goal carry progress / target (Blood Contract, Trial, Forager's Pouch). */
   progress?: number;
   target?: number;
   /** How many of a held protection the team has (stacked Shields). */
@@ -26,7 +26,7 @@ export interface ActiveEffect {
   expiresOn: 'trigger' | 'completion' | 'manual' | 'permanent';
 }
 
-type Rules = Pick<EventRules, 'hostile' | 'scavengerBag' | 'greedyHands'>;
+type Rules = Pick<EventRules, 'hostile' | 'scavengerBag' | 'greedyHands' | 'crypt'>;
 
 const PROTECTION_TEXT: Record<string, { description: string; condition: string }> = {
   shield: { description: 'Blocks the next hostile item aimed at the team.', condition: 'Spent when it blocks.' },
@@ -65,7 +65,11 @@ const sourceName = (source: string): string => (source === 'cursed-shrine' ? 'Cu
  */
 export function activeEffects(state: TeamState, board: Board, rules: Rules): ActiveEffect[] {
   const out: ActiveEffect[] = [];
-  for (const r of state.relics) out.push({ id: `relic:${r}`, type: 'relic', name: RELIC_TEXT[r]?.name ?? r, icon: r, description: RELIC_TEXT[r]?.description ?? 'A relic from a crypt.', condition: 'Kept for the rest of the event.', expiresOn: 'permanent' });
+  for (const r of state.relics) {
+    // the pouch shows its fill as progress (7 / 10, crypt-03)
+    const fill = r === 'foragers-pouch' ? { progress: state.pouch, target: rules.crypt.pouchSize } : {};
+    out.push({ id: `relic:${r}`, type: 'relic', name: RELIC_TEXT[r]?.name ?? r, icon: r, description: RELIC_TEXT[r]?.description ?? 'A relic from a crypt.', condition: 'Kept for the rest of the event.', ...fill, expiresOn: 'permanent' });
+  }
   for (const p of rules.hostile.order) {
     const n = state.inventory[p] ?? 0;
     if (n > 0) out.push({ id: `held:${p}`, type: p, name: itemName(p), icon: p, ...PROTECTION_TEXT[p]!, count: n, expiresOn: 'trigger' });

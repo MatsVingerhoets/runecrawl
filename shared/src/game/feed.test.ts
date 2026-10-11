@@ -65,3 +65,11 @@ describe('rewardFeedEntry: bone drops (crypt-01)', () => {
     expect(rewardFeedEntry(src('bone-key')).text).toBe('A Bone Fragment dropped with the loot: your fragments forged the Bone Key.');
   });
 });
+
+describe("rewardFeedEntry: Forager's Pouch (crypt-03)", () => {
+  const src = (auto: boolean) => ({ id: 'r', at: '2026-10-11T12:00:00Z', source: 'pouch', pool: 'buff', items: [{ item: 'shield', rarity: 'common' as const }], auto, byUser: 'Mats' });
+  it('names the full pouch, who took what and from which pool', () => {
+    expect(rewardFeedEntry(src(false)).text).toBe("The Forager's Pouch was full: Mats took a Shield from the Buff pool.");
+    expect(rewardFeedEntry(src(true)).text).toBe("Your team left before choosing: the full Forager's Pouch gave a Shield from the Buff pool.");
+  });
+});

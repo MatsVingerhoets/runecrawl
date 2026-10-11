@@ -169,4 +169,25 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect(three.state.inventory['bone-key']).toBe(1);
     expect(three.state.inventory['bone-fragment']).toBeUndefined();
   });
+
+  it("crypt-03: with the Forager's Pouch, off-task Dink drops fill it (a retry does not), and a full pouch offers a Monster reward", async () => {
+    await handle!.db.update(schema.events).set({ rules: { rewards: { keyDropChance: 0 }, crypt: { fragmentChance: 0, pouchSize: 3 } } }).where(eq(schema.events.id, eventId));
+    const row = (await handle!.db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
+    await handle!.db.update(schema.teamState).set({ state: { ...row.state, relics: ['foragers-pouch'], pouch: 0, pendingRewards: [] } }).where(eq(schema.teamState.teamId, teamId));
+    const pouchOf = async () => ((await game()).view.activeEffects as { id: string; progress?: number }[]).find((e) => e.id === 'relic:foragers-pouch')?.progress;
+    await dink([{ name: 'Coins', quantity: 900 }, { name: 'Air rune', quantity: 30 }], 10);
+    expect(await pouchOf()).toBe(2);
+    await dink([{ name: 'Coins', quantity: 900 }, { name: 'Air rune', quantity: 30 }], 10); // the same body again: a Dink retry
+    expect(await pouchOf()).toBe(2);
+    const r = await dink([{ name: 'Feather', quantity: 5 }], 11);
+    expect(r.json()).toMatchObject({ reward: true });
+    const view = (await game()).view;
+    expect(await pouchOf()).toBe(0);
+    expect(view.pendingRewards).toEqual([expect.objectContaining({ source: 'pouch', stage: 'choose-pool' })]);
+    const id = view.pendingRewards[0].id as string;
+    expect((await post(`/api/game/rewards/${id}/choose-pool`, { pool: 'buff' })).statusCode).toBe(200);
+    expect((await post(`/api/game/rewards/${id}/accept`)).statusCode).toBe(200);
+    expect((await logRows()).filter((x) => x.source === 'pouch')).toHaveLength(1);
+    expect((await game()).view.feed.some((e: { text: string }) => e.text.startsWith("The Forager's Pouch was full"))).toBe(true);
+  });
 });

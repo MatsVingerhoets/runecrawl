@@ -160,6 +160,8 @@ export interface TeamState {
   crypts: LabyrinthId[];
   /** Relics earned in crypts (§7a, crypt-02): permanent passive buffs, never stolen or lost. */
   relics: RelicId[];
+  /** Forager's Pouch fill (crypt-03): logged drops that counted toward no task, since the last payout. */
+  pouch: number;
   /** Combat Achievement objectives: room bonuses earned, Hall choices, Challenge Doors opened (ca-*). */
   ca: { roomBonus: RoomId[]; halls: Record<RoomId, { choice: string }>; doors: string[] };
 }
@@ -240,7 +242,7 @@ export interface EncounterState {
  */
 export interface PendingReward {
   id: string;
-  /** 'monster' (a completed Monster Room); chests, boss places, vault, trial, CA, anvil, joker and the Scavenger Bag add theirs. */
+  /** 'monster' (a completed Monster Room), 'pouch' (a full Forager's Pouch, crypt-03); chests, boss places, vault, trial, CA, anvil, joker and the Scavenger Bag add theirs. */
   source: string;
   stage: 'choose-pool' | 'offer';
   /** The room it was earned in (and must be answered in). */

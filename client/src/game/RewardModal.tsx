@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { itemIcon } from './itemIcon';
 import { rarityLabel } from './itemModal';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './ModalFrame';
-import { CHOOSE_POOL_TEXT, offerAsk, offerTitle } from './rewardText';
+import { choosePoolText, choosePoolTitle, offerAsk, offerTitle } from './rewardText';
 
 const CLOSE_MS = 120;
 
@@ -61,8 +61,8 @@ export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll, 
         <ModalFrame>
           {pending.stage === 'choose-pool' ? (
             <>
-              <ModalPlaque><span id={titleId}>Room cleared!</span></ModalPlaque>
-              <ModalPanel>{CHOOSE_POOL_TEXT}</ModalPanel>
+              <ModalPlaque><span id={titleId}>{choosePoolTitle(pending)}</span></ModalPlaque>
+              <ModalPanel>{choosePoolText(pending)}</ModalPanel>
               <ModalDivider />
               <p className="modal-ask">Which pool?</p>
               <ModalButton look="use" onClick={() => onChoose(pending.id, 'buff')}>Buff pool</ModalButton>
