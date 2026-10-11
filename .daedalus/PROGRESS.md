@@ -7,7 +7,7 @@
 
 **HANDOFF 2026-10-11 — read this first.**
 - **Current focus:** the crypt system (spec `docs/DUNGEON-SYSTEMS.md` §7a; DECISIONS 2026-10-10 lists the rejected relic ideas, so don't re-propose them, and 2026-10-11 records the crypt-01 design). Tickets `crypt-01`…`crypt-06` in `.daedalus/tickets/`.
-- **Just completed: `crypt-02` DONE** (relics + Tomb-Seer's Eye: `TeamState.relics`, `seerRing` kind-only ring in `buildTeamView`, permanent chips, admin Relics checkboxes; your dev team holds the Eye — turn 'reveal board' off to see it; compare https://runecrawl-dev.matsv.me/art/crypt-02-seer-compare.png). **Before that, `crypt-01` DONE:**
+- **Just completed: `crypt-02` DONE** (relics + Tomb-Seer's Eye: `TeamState.relics`, `seerRing` kind-only ring in `buildTeamView` + the passage into each ring room (owner option B), permanent chips, admin Relics checkboxes; your dev team holds the Eye — turn 'reveal board' off to see it; compare https://runecrawl-dev.matsv.me/art/crypt-02-seer-compare.png). **Before that, `crypt-01` DONE:**
   - Bone Fragment / Bone Key are registry items with the new activation `carried` (no pool, not stealable or sealable, no Use; the modal shows `usage`); the hotbar order is keys → fragment → Bone Key → the rest.
   - Rules: `crypt: { relics: ['tomb-seers-eye','foragers-pouch'] (by labyrinth order), fragmentChance 0.25, fragmentsPerKey 3 }`.
   - State: `TeamState.crypts` (opened crypts; STATE_VERSION 5).

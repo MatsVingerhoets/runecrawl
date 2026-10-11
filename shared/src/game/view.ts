@@ -173,10 +173,12 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     return view;
   });
   // Only openings of VISITED cells are known (an edge between two merely-adjacent cells would reveal a wall layout) —
-  // plus every edge of a room whose exits were revealed (sys-06).
+  // plus every edge of a room whose exits were revealed (sys-06), plus the Tomb-Seer's passages into its ring.
   const exitsKnown = (id: RoomId) => state.visited.includes(id) || !!state.intel[id]?.exits;
+  // crypt-02 (owner: option B): the Eye also shows the passage from the fog into each ring room — never a ring room's other exits
+  const seerPassage = (e: { from: RoomId; to: RoomId; teleport?: boolean }) => !e.teleport && ((seen.has(e.from) && fog.has(e.to)) || (seen.has(e.to) && fog.has(e.from)));
   const edges: EdgeView[] = board.edges
-    .filter((e) => known.has(e.from) && known.has(e.to) && (revealAll || exitsKnown(e.from) || exitsKnown(e.to)))
+    .filter((e) => known.has(e.from) && known.has(e.to) && (revealAll || exitsKnown(e.from) || exitsKnown(e.to) || seerPassage(e)))
     .map((e) => {
       const v: EdgeView = { from: e.from, to: e.to };
       if (e.oneWay) v.oneWay = true;

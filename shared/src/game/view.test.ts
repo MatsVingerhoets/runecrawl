@@ -87,12 +87,14 @@ describe('task modifiers in the view (sys-08)', () => {
 
 describe("Tomb-Seer's Eye (crypt-02)", () => {
   const seer = (s: TeamState): TeamState => ({ ...s, relics: ['tomb-seers-eye'] });
-  it('adds the ring one step beyond the fog, kind only: no name, task, chest contents, exits or edges', () => {
+  it('adds the ring one step beyond the fog, kind only: no name, task or chest contents; only the passage in from the fog', () => {
     const s1 = (move(board, initialState(board), 'a') as { state: TeamState }).state; // fog: start, a, boss1, chest
     expect(buildTeamView(board, s1, []).rooms.map((r) => r.id)).not.toContain('entry2');
     const v = buildTeamView(board, seer(s1), []);
     expect(v.rooms.find((r) => r.id === 'entry2')).toEqual({ id: 'entry2', labyrinth: 'L2', kind: 'task', name: '', x: 3, y: 0, visited: false, intel: { kind: true } });
-    expect(v.edges.some((e) => e.from === 'entry2' || e.to === 'entry2')).toBe(false);
+    // the passage boss1 → entry2 shows (owner option B); entry2's own exits (to b, the door to boss2) do not
+    expect(v.edges.filter((e) => e.from === 'entry2' || e.to === 'entry2')).toEqual([{ from: 'boss1', to: 'entry2' }]);
+    expect(buildTeamView(board, s1, []).edges.some((e) => e.to === 'entry2')).toBe(false);
     expect(JSON.stringify(v)).not.toContain('Big bones');
     // from the entrance: the chest room two steps out shows it is a chest, never whether it was emptied
     const chest = buildTeamView(board, seer(initialState(board)), []).rooms.find((r) => r.id === 'chest');

@@ -15,3 +15,5 @@ Acceptance criteria:
 - [x] view tests prove kind-only; owner sees the extra ring on the dev board; lint + tests pass
 
 Done 2026-10-11: `TeamState.relics` (STATE_VERSION 6), `grantRelic` / `seerRing` / `RELIC_TEXT` in `shared/src/game/crypt.ts`; the ring is computed in `buildTeamView` as kind-only intel (drawn like other scouted rooms); permanent chips in Active Effects; admin "Relics" checkboxes on the team (via `PUT /api/admin/teams/:id/state`, logged as `team.state.fix`). Owner's dev team holds the Eye for review. Relic icons are placeholders until crypt-06.
+
+2026-10-11 follow-up (owner, option B): the ring also shows the passage from the fog into each ring room; the ring rooms' other exits stay hidden.
