@@ -30,6 +30,7 @@ describe('tap on the own room (hud-02)', () => {
     expect(hereAction(view({}, { task: undefined, chest: { emptied: true } as never }), null)).toBe('chest-empty');
     expect(hereAction(view({}, { task: undefined }), 'teleport')).toBe('prompt');
     expect(hereAction(view({}), null)).toBeNull();
+    expect(hereAction(view({}, { task: undefined, kind: 'anvil' }), null)).toBe('special'); // room-types-03: reopens the room's modal
   });
 });
 

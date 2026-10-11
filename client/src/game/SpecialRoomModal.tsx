@@ -1,0 +1,98 @@
+import type { RoomView, SpecialKind, TeamView } from '@runecrawl/shared';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque } from './ModalFrame';
+import { ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, type RoomActionDef, type RoomModalEvent } from './specialRoom';
+
+const CLOSE_MS = 120;
+
+interface SpecialRoomModalProps {
+  view: TeamView;
+  room: RoomView & { kind: SpecialKind };
+  /** Sends one action; resolves true when the server took it, or with the refusal's reason. */
+  onAction: (action: RoomActionDef) => Promise<true | { reason: string }>;
+  /** "Leave it": the modal hides until the team taps its own room (or enters another special room). */
+  onClose: () => void;
+}
+
+/**
+ * The special room modal (room-types-03; owner 2026-10-11: a modal in the approved frame, never a panel during play).
+ * Opens when the team stands in a special room; every action goes through a confirm step listing what is spent and
+ * gained, and one request at a time. Content per kind comes from `ROOM_CONTENT`.
+ */
+export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomModalProps) {
+  const [closing, setClosing] = useState(false);
+  const [m, setM] = useState(ROOM_MODAL_START);
+  const state = useRef(m);
+  const dialog = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const content = ROOM_CONTENT[room.kind];
+  const actions = content.actions(view, room);
+  const close = useCallback(() => setClosing(true), []);
+  useEffect(() => {
+    if (!closing) return;
+    const t = setTimeout(onClose, CLOSE_MS + 40);
+    return () => clearTimeout(t);
+  }, [closing, onClose]);
+
+  // the reducer runs on a ref too, so a double click inside one frame still sees the lock
+  const step = useCallback((e: RoomModalEvent) => {
+    const advance = (ev: RoomModalEvent) => {
+      const r = roomModalStep(state.current, ev);
+      state.current = r.state;
+      setM(r.state);
+      return r.send;
+    };
+    const send = advance(e);
+    if (send) void onAction(send).then((res) => advance(res === true ? { type: 'done' } : { type: 'refused', reason: res.reason }));
+  }, [onAction]);
+
+  const opener = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    opener.current = document.activeElement;
+    return () => { if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus(); };
+  }, []);
+  useEffect(() => { dialog.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus(); }, [m.stage]);
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') { e.preventDefault(); if (m.stage === 'confirm') step({ type: 'back' }); else close(); return; }
+    if (e.key !== 'Tab' || !dialog.current) return;
+    const focusable = Array.from(dialog.current.querySelectorAll<HTMLElement>('button:not(:disabled)'));
+    if (focusable.length === 0) return;
+    const first = focusable[0]!, last = focusable[focusable.length - 1]!;
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+
+  const ask = m.reason ?? (actions.length ? 'What will you do?' : 'Nothing to do here yet.');
+  return (
+    <div className={`modal-backdrop${closing ? ' is-closing' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget && !m.busy) close(); }}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-dialog modal-room" onKeyDown={onKeyDown}>
+        <ModalFrame>
+          <ModalPlaque><span id={titleId}>{content.title}</span></ModalPlaque>
+          {m.stage === 'confirm' && m.action ? (
+            <>
+              <ModalPanel>
+                {m.action.spend.length > 0 && <p className="modal-trade"><b>You give:</b> {m.action.spend.join(', ')}</p>}
+                <p className="modal-trade"><b>You get:</b> {m.action.gain.length ? m.action.gain.join(', ') : 'nothing'}</p>
+              </ModalPanel>
+              <ModalDivider />
+              <p className="modal-ask">{m.busy ? 'One moment…' : `${m.action.label}?`}</p>
+              <ModalButton look="use" disabled={m.busy} onClick={() => step({ type: 'confirm' })}>Confirm</ModalButton>
+              <ModalButton look="cancel" disabled={m.busy} onClick={() => step({ type: 'back' })}>Back</ModalButton>
+            </>
+          ) : (
+            <>
+              <ModalPanel>{content.text(room)}</ModalPanel>
+              <ModalDivider />
+              <p className={`modal-ask${m.reason ? ' is-refused' : ''}`}>{ask}</p>
+              {actions.map((a) => (
+                <ModalButton key={a.id} look="use" disabled={!!a.disabled} onClick={() => step({ type: 'pick', action: a })}>{a.label}</ModalButton>
+              ))}
+              {actions.filter((a) => a.disabled).map((a) => <p key={`${a.id}-why`} className="modal-reason">{a.label}: {a.disabled}</p>)}
+              <ModalButton look="cancel" onClick={close}>Leave it</ModalButton>
+            </>
+          )}
+        </ModalFrame>
+      </div>
+    </div>
+  );
+}

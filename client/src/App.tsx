@@ -12,6 +12,8 @@ import { itemIcon } from './game/itemIcon';
 import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { RewardModal } from './game/RewardModal';
+import { SpecialRoomModal } from './game/SpecialRoomModal';
+import { specialRoomHere, type RoomActionDef } from './game/specialRoom';
 import { BOSS_REWARD_HOLD_MS, grantedLine, holdsForBossSequence, rerollLine } from './game/rewardText';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
@@ -172,6 +174,17 @@ export function App() {
   }, [targetMode, pendingTarget, runUseItem, cancelTarget]);
   if (pendingTarget && !targetMode) setPendingTarget(null); // the mode ended (used up, view changed) while the confirm was open
   const rewardShowing = !!pendingReward && rewardHidden !== pendingReward.id && rewardHeld !== pendingReward.id && !targetMode && !pendingTarget;
+  // room-types-03: the special room the team stands in gets its modal; "Leave it" hides it until the own-room tap
+  const specialHere = view ? specialRoomHere(view) : null;
+  const [roomHidden, setRoomHidden] = useState<string | null>(null);
+  const curRoom = view?.state.currentRoom;
+  const [roomSeen, setRoomSeen] = useState(curRoom);
+  if (curRoom !== roomSeen) { setRoomSeen(curRoom); setRoomHidden(null); } // every new visit opens it again
+  const onRoomAction = useCallback(async (a: RoomActionDef): Promise<true | { reason: string }> => {
+    let refused: string | null = null;
+    const r = await act('room-action', { room: specialHere?.id, action: a.id, args: a.args ?? {} }, (reason) => { refused = refusalLine(reason); });
+    return r ? true : { reason: refused ?? 'The room changed. Have another look.' };
+  }, [act, specialHere?.id]);
   useEffect(() => {
     if (!targeting) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelTarget(); };
@@ -222,6 +235,7 @@ export function App() {
     if (h === 'chest') open();
     else if (h === 'chest-empty' && v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: 'This chest is empty. Someone has been here before us.' });
     else if (h === 'prompt') reopen();
+    else if (h === 'special') setRoomHidden(null);
   }, []);
   const onHere = hereNow ? onHereTap : undefined;
   // dev: `?effects=N` shows N preview effects in the play screen's effects card (display only, the team's state is untouched)
@@ -405,6 +419,7 @@ export function App() {
           )}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
           {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} onClose={() => setRewardHidden(pendingReward.id)} />} {/* reward-02 */}
+          {view && specialHere && roomHidden !== specialHere.id && !rewardShowing && !targetMode && !pendingTarget && !(boss.open && boss.prompt) && <SpecialRoomModal key={specialHere.id} view={view} room={specialHere} onAction={onRoomAction} onClose={() => setRoomHidden(specialHere.id)} />} {/* room-types-03 */}
           {!game.event && <p className="status">No event is running, or you are not on a team yet.</p>}
           {error && <div className="toast toast-error" role="alert">{error}</div>} {/* hud-04: a failed action, where the panel used to print it */}
           {me.isAdmin && textPanel && ( // hud-04: dev aid only

@@ -419,6 +419,10 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .modal-rarity-inline { color: #6b5a30; }
 .modal-also { margin: 6px 0 0; font-size: 20px; line-height: 20px; color: #6b5a30; }
 .standings .standing { margin-right: 0.5rem; }
+/* room-types-03: the special room modal's confirm step and a refused press */
+.modal-trade { margin: 0; text-align: left; }
+.modal-trade + .modal-trade { margin-top: 6px; }
+.modal-ask.is-refused { color: #7e2120; }
 .reward-waiting { color: #2a1a0a; background: #d0a048; border-color: #8a6a28; font-weight: bold; }
 
 /* sys-12: the slot whose item the board is aiming (tap again to cancel) */

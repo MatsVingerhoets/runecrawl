@@ -1,4 +1,4 @@
-import { requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
+import { isSpecialKind, requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
 
 /** One line of the HUD task plaque (hud-01): what to collect and how far the team is. */
 export interface TaskLine {
@@ -42,11 +42,12 @@ export function plaqueFor(view: TeamView): { title: string; lines: TaskLine[][] 
 }
 
 /** What a tap on the team's own room does (hud-02): open the chest, say it is empty, bring back a boss prompt, or nothing. */
-export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' | null | undefined): 'chest' | 'chest-empty' | 'prompt' | null {
+export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' | null | undefined): 'chest' | 'chest-empty' | 'prompt' | 'special' | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
   if (!here) return null;
   if (here.chest) return here.chest.emptied ? 'chest-empty' : 'chest';
   if (bossPrompt) return 'prompt';
+  if (here.kind && isSpecialKind(here.kind)) return 'special'; // room-types-03: reopens the room's modal
   return null;
 }
 
