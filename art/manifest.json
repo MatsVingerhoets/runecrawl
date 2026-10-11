@@ -206,7 +206,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); closed."
+      "$comment": "Gate kit HD v6 (board-hd-04, owner's second gate brief): a Retro Diffusion take per orientation at 1× (rd_pro__default, wall stone hd_wall_stone_a as reference, palette hd_gate_palette_v3), installed by scripts/board-hd-gates.mjs (PICKED; open takes: white → transparent only). Housed gate inside the wall footprint: sandstone jamb blocks with riveted bronze brackets, riveted lintel + sill beams, thick dark-outlined bronze bars over black gaps, a few verdigris spots; hand kit scripts/gate-kit-hd.mjs is the fallback; closed."
     },
     {
       "name": "gate_bottom_closed_01",
@@ -215,7 +215,7 @@
       "h": 16,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); closed."
+      "$comment": "Gate kit HD v6 (board-hd-04, owner's second gate brief): a Retro Diffusion take per orientation at 1× (rd_pro__default, wall stone hd_wall_stone_a as reference, palette hd_gate_palette_v3), installed by scripts/board-hd-gates.mjs (PICKED; open takes: white → transparent only). Housed gate inside the wall footprint: sandstone jamb blocks with riveted bronze brackets, riveted lintel + sill beams, thick dark-outlined bronze bars over black gaps, a few verdigris spots; hand kit scripts/gate-kit-hd.mjs is the fallback; closed."
     },
     {
       "name": "gate_left_closed_01",
@@ -224,7 +224,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); closed."
+      "$comment": "Gate kit HD v6 (board-hd-04, owner's second gate brief): a Retro Diffusion take per orientation at 1× (rd_pro__default, wall stone hd_wall_stone_a as reference, palette hd_gate_palette_v3), installed by scripts/board-hd-gates.mjs (PICKED; open takes: white → transparent only). Housed gate inside the wall footprint: sandstone jamb blocks with riveted bronze brackets, riveted lintel + sill beams, thick dark-outlined bronze bars over black gaps, a few verdigris spots; hand kit scripts/gate-kit-hd.mjs is the fallback; closed."
     },
     {
       "name": "gate_right_closed_01",
@@ -233,7 +233,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); closed."
+      "$comment": "Gate kit HD v6 (board-hd-04, owner's second gate brief): a Retro Diffusion take per orientation at 1× (rd_pro__default, wall stone hd_wall_stone_a as reference, palette hd_gate_palette_v3), installed by scripts/board-hd-gates.mjs (PICKED; open takes: white → transparent only). Housed gate inside the wall footprint: sandstone jamb blocks with riveted bronze brackets, riveted lintel + sill beams, thick dark-outlined bronze bars over black gaps, a few verdigris spots; hand kit scripts/gate-kit-hd.mjs is the fallback; closed."
     },
     {
       "name": "gate_top_open_01",
@@ -242,7 +242,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); raised: reveal + bar tips, the door floor visible."
+      "$comment": "Gate kit HD v6 (board-hd-04, owner's second gate brief): a Retro Diffusion take per orientation at 1× (rd_pro__default, wall stone hd_wall_stone_a as reference, palette hd_gate_palette_v3), installed by scripts/board-hd-gates.mjs (PICKED; open takes: white → transparent only). Housed gate inside the wall footprint: sandstone jamb blocks with riveted bronze brackets, riveted lintel + sill beams, thick dark-outlined bronze bars over black gaps, a few verdigris spots; hand kit scripts/gate-kit-hd.mjs is the fallback; raised: reveal + bar tips, the door floor visible."
     },
     {
       "name": "gate_bottom_open_01",
@@ -251,7 +251,7 @@
       "h": 16,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); raised: reveal + bar tips, the door floor visible."
+      "$comment": "Gate kit HD v6 (board-hd-04, owner's second gate brief): a Retro Diffusion take per orientation at 1× (rd_pro__default, wall stone hd_wall_stone_a as reference, palette hd_gate_palette_v3), installed by scripts/board-hd-gates.mjs (PICKED; open takes: white → transparent only). Housed gate inside the wall footprint: sandstone jamb blocks with riveted bronze brackets, riveted lintel + sill beams, thick dark-outlined bronze bars over black gaps, a few verdigris spots; hand kit scripts/gate-kit-hd.mjs is the fallback; raised: reveal + bar tips, the door floor visible."
     },
     {
       "name": "gate_left_open_01",
@@ -260,7 +260,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); raised: reveal + bar tips, the door floor visible."
+      "$comment": "Gate kit HD v6 (board-hd-04, owner's second gate brief): a Retro Diffusion take per orientation at 1× (rd_pro__default, wall stone hd_wall_stone_a as reference, palette hd_gate_palette_v3), installed by scripts/board-hd-gates.mjs (PICKED; open takes: white → transparent only). Housed gate inside the wall footprint: sandstone jamb blocks with riveted bronze brackets, riveted lintel + sill beams, thick dark-outlined bronze bars over black gaps, a few verdigris spots; hand kit scripts/gate-kit-hd.mjs is the fallback; raised: reveal + bar tips, the door floor visible."
     },
     {
       "name": "gate_right_open_01",
@@ -269,7 +269,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v4 (board-hd-04, hand-authored at 1× by scripts/gate-kit-hd.mjs from six board tones, after the owner-approved research direction): the gate is cut into the wall — drawn only over the door piece inside the wall footprint, a dark reveal under the jamb stones, 3-px bars in the passage shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal); raised: reveal + bar tips, the door floor visible."
+      "$comment": "Gate kit HD v6 (board-hd-04, owner's second gate brief): a Retro Diffusion take per orientation at 1× (rd_pro__default, wall stone hd_wall_stone_a as reference, palette hd_gate_palette_v3), installed by scripts/board-hd-gates.mjs (PICKED; open takes: white → transparent only). Housed gate inside the wall footprint: sandstone jamb blocks with riveted bronze brackets, riveted lintel + sill beams, thick dark-outlined bronze bars over black gaps, a few verdigris spots; hand kit scripts/gate-kit-hd.mjs is the fallback; raised: reveal + bar tips, the door floor visible."
     },
     {
       "name": "boss_wall_top_01",

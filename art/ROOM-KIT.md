@@ -117,7 +117,12 @@ same lock via `input_palette`.
 
 ## Gates (owner brief 2026-09-29: heavy tomb portcullises for the doorways)
 
-> **Board HD v4 (2026-10-11) supersedes the construction below.** RD takes (v2) and an outlined panel spilling past the
+> **Board HD v6 (2026-10-11) is the installed set:** after the owner's second gate brief the eight pieces are Retro Diffusion
+> takes per orientation (wall stone as reference, palette v3, footprints at 1×), picked in `scripts/board-hd-gates.mjs`: sandstone
+> jamb blocks with riveted bronze brackets, riveted lintel + sill beams, thick dark-outlined bronze bars over black gaps, open =
+> beams + bar tips over a transparent opening. Prompts in `art/PROMPTS.md` batch 17; the v4/v5 hand kit below is the fallback.
+>
+> **Board HD v4 (2026-10-11) superseded the construction below.** RD takes (v2) and an outlined panel spilling past the
 > wall (v3) were rejected by the owner; after a research round the gates are cut INTO the wall by `scripts/gate-kit-hd.mjs`
 > at 1× from six board tones: drawn only over the door piece, a dark reveal under the jamb stones, 3-px bars in the passage
 > shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal). Footprints as originally: `gate_top_*`
