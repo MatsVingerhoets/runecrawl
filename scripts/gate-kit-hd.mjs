@@ -5,7 +5,7 @@
 // So every gate is drawn ONLY over its door piece (art/gen/door_*_01.png, passages v2: 2-px jamb lines, 2-px sill on the
 // room edge), inside the wall footprint, from six tones of the board's value range:
 //   a recess shadow line under the jamb blocks · 3-px bars (lit edge, body, shadow) with TRANSPARENT gaps (the passage floor shows) ·
-//   two braces with one rivet per bar · wear: one bar end broken off, a rust streak, a chipped reveal.
+//   two braces with one rivet per bar · wear: a rust streak and a chipped reveal (a broken bar end read as an error).
 // Open = the reveal + 3-px bar tips under it (the gate winched up into the wall), the door floor visible.
 //   gate_top_*_01    64×24 at (DOOR_X-8, 0): door region x 8–55; bars hang from the top reveal to the sill (rows 22–23)
 //   gate_bottom_*_01 64×16 at (DOOR_X-8, CELL-16): door region x 8–55; sill rows 0–1 stay, bars rows 2–15
@@ -35,7 +35,7 @@ function barsDown(c, x0, y0, w, h, open, braces, wear) {
   const xs = []; for (let x = x0 + 2; x + BAR <= x0 + w - 2; x += BAR * 2) xs.push(x);
   const barH = open ? TIP : h - 2;
   xs.forEach((bx, i) => {
-    let bh = barH; if (!open && wear && i === wear.broken) bh -= wear.by;
+    const bh = barH; // every bar runs the full height (owner 2026-10-11: a short bar read as a drawing error, not wear)
     rect(bx, y0 + 2, 1, bh, C.lit); rect(bx + 1, y0 + 2, 1, bh, C.body); rect(bx + 2, y0 + 2, 1, bh, C.dark);
     rect(bx, y0 + 2 + bh - 1, BAR, 1, C.dark); // foot / tip
     if (!open && wear && i === wear.rusty) rect(bx + 1, y0 + 2 + wear.rustAt, 1, wear.rustLen, C.rust);
@@ -50,7 +50,7 @@ function barsAlong(c, x0, y0, w, h, open, braces, wear) {
   const xs = [x0 + 1, x0 + 6, x0 + 11]; // three 3-px bars, 2-px gaps, ending on the sill
   const barH = open ? TIP : h - 2;
   xs.forEach((bx, i) => {
-    let bh = barH; if (!open && wear && i === wear.broken) bh -= wear.by;
+    const bh = barH; // every bar runs the full height (owner 2026-10-11: a short bar read as a drawing error, not wear)
     rect(bx, y0 + 1, 1, bh, C.lit); rect(bx + 1, y0 + 1, 1, bh, C.body); rect(bx + 2, y0 + 1, 1, bh, C.dark);
     rect(bx, y0 + 1 + bh - 1, BAR, 1, C.dark);
     if (!open && wear && i === wear.rusty) rect(bx + 1, y0 + 1 + wear.rustAt, 1, wear.rustLen, C.rust);
