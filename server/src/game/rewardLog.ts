@@ -45,7 +45,10 @@ export async function grantRoomRewards(tx: Tx, ctx: RewardContext, board: Board,
   const bone = boneDropOn(board, before, monster.state, ctx.rules, seededRng(ctx.event.seed, 'bone', teamId, after.currentRoom, after.completed.length));
   const r = { ...monster, state: bone.state, bone: bone.dropped };
   const drop = (source: string, item: string): typeof schema.rewardLog.$inferInsert => ({ eventId: ctx.event.id, teamId, userId: null, source, pool: null, rarity: 'common', items: [{ item, rarity: 'common' }], modifiers: [], auto: false, pendingId: null, room: after.currentRoom, createdAt: now });
-  await insertRewardRows(tx, [...(r.key ? [drop('key', r.key)] : []), ...(r.bone ? [drop('bone', r.bone)] : [])]);
+  // crypt-04: the unit that finished a started crypt granted its relic (the router did); logged for the feed + history
+  const relic = before.cryptRun && !after.cryptRun ? after.relics.find((x) => !before.relics.includes(x)) : undefined;
+  const cleared = relic ? [{ ...drop('crypt', relic), rarity: 'legendary', items: [{ item: relic, rarity: 'legendary' as const }], room: before.cryptRun!.room }] : [];
+  await insertRewardRows(tx, [...(r.key ? [drop('key', r.key)] : []), ...(r.bone ? [drop('bone', r.bone)] : []), ...cleared]);
   if (!earnsBossClear(board, before, after)) return { ...r, place: null };
   const place = await recordBossClear(tx, ctx.event.id, after.currentRoom, teamId, now);
   if (place === null) return { ...r, place: null };

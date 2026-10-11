@@ -1,3 +1,5 @@
+import type { DropTask } from './types.js';
+
 /**
  * Event rules (sys-01, `docs/DUNGEON-SYSTEMS.md` §2): every tunable number of the dungeon systems in one typed object.
  * `DEFAULT_RULES` holds the DEV DEFAULTS from the spec — starting values the owner balances per event, not permanent
@@ -100,7 +102,7 @@ export interface EventRules {
    * `fragmentsPerKey` of them forge into the Bone Key. `pouchSize`: off-task drops per Forager's Pouch payout; only a loot line worth at
    * least `pouchMinValue` gp (Dink's GE price × quantity) counts (crypt-03, owner 2026-10-11).
    */
-  crypt: { relics: RelicId[]; fragmentChance: number; fragmentsPerKey: number; pouchSize: number; pouchMinValue: number };
+  crypt: { relics: RelicId[]; fragmentChance: number; fragmentsPerKey: number; pouchSize: number; pouchMinValue: number; taskPool: DropTask[] };
   ca: {
     monsterBonusChance: number;
     monsterBonusMaxPerLabyrinth: number;
@@ -111,6 +113,16 @@ export interface EventRules {
     tierRewards: Record<DungeonTier, TierReward>;
   };
 }
+
+/**
+ * Dev crypt tasks (crypt-04, §7a: ~2–3× a Monster Room; admins replace them per event in `crypt.taskPool`). Placeholder
+ * content like the board's own tasks; item names are exact in-game names (what Dink reports).
+ */
+const CRYPT_TASKS: DropTask[] = [
+  { title: 'Crypt: 12 Bones', options: [[{ items: ['Bones'], count: 12 }]] },
+  { title: 'Crypt: 8 Big bones', options: [[{ items: ['Big bones'], count: 8 }]] },
+  { title: 'Crypt: 5 Dragon bones', options: [[{ items: ['Dragon bones'], count: 5 }]] },
+];
 
 /** Dev defaults from `docs/DUNGEON-SYSTEMS.md` (agreed 2026-10-01). Starting values only. */
 export const DEFAULT_RULES: EventRules = {
@@ -174,7 +186,7 @@ export const DEFAULT_RULES: EventRules = {
       rare: { effect: 'next-boss-delta', delta: -1 },
     },
   },
-  crypt: { relics: ['tomb-seers-eye', 'foragers-pouch'], fragmentChance: 0.25, fragmentsPerKey: 3, pouchSize: 10, pouchMinValue: 100_000 }, // owner 2026-10-11 (item-13)
+  crypt: { relics: ['tomb-seers-eye', 'foragers-pouch'], fragmentChance: 0.25, fragmentsPerKey: 3, pouchSize: 10, pouchMinValue: 100_000, taskPool: CRYPT_TASKS }, // owner 2026-10-11 (item-13)
   ca: {
     monsterBonusChance: 0.15,
     monsterBonusMaxPerLabyrinth: 3,
@@ -190,6 +202,12 @@ export const DEFAULT_RULES: EventRules = {
     },
   },
 };
+
+/** A drop task as an admin may type it into the rules (crypt.taskPool): a title, and options of requirements with items and a count. */
+function isDropTask(t: unknown): t is DropTask {
+  if (!isObject(t) || typeof t.title !== 'string' || !t.title.trim() || !Array.isArray(t.options) || t.options.length === 0) return false;
+  return t.options.every((g) => Array.isArray(g) && g.length > 0 && g.every((r) => isObject(r) && Array.isArray(r.items) && r.items.length > 0 && r.items.every((i) => typeof i === 'string' && i.trim()) && Number.isInteger(r.count) && (r.count as number) > 0));
+}
 
 /** An event's stored overrides: any subset of the rules. */
 export type RulesOverride = { [K in keyof EventRules]?: DeepPartial<EventRules[K]> };
@@ -213,7 +231,7 @@ export function mergeRules(base: EventRules, override: unknown): EventRules {
 // The defaults give the shape and the leaf types; CHECKS add ranges and enums by path ('*' matches one key).
 // Paths listed in OPEN_RECORDS accept any key (item ids) whose value passes the record's check.
 
-type Check = { chance: true } | { int: true; min?: number; max?: number } | { num: true; min?: number; max?: number } | { oneOf: readonly string[] } | { range: true } | { listOf: readonly string[]; nonEmpty?: boolean };
+type Check = { tasks: true } | { chance: true } | { int: true; min?: number; max?: number } | { num: true; min?: number; max?: number } | { oneOf: readonly string[] } | { range: true } | { listOf: readonly string[]; nonEmpty?: boolean };
 
 const CHECKS: [string, Check][] = [
   ['visibility.rivals', { oneOf: ['always', 'in-sight'] }],
@@ -278,6 +296,7 @@ const CHECKS: [string, Check][] = [
   ['crypt.fragmentsPerKey', { int: true, min: 1, max: 10 }],
   ['crypt.pouchSize', { int: true, min: 1, max: 100 }],
   ['crypt.pouchMinValue', { int: true, min: 0 }],
+  ['crypt.taskPool', { tasks: true }],
   ['ca.monsterBonusChance', { chance: true }],
   ['ca.monsterBonusMaxPerLabyrinth', { int: true, min: 0 }],
   ['ca.monsterBonusScope', { oneOf: ['in-room'] }],
@@ -298,6 +317,7 @@ const matches = (pattern: string, path: string) => {
 };
 
 function checkLeaf(path: string, value: unknown, check: Check | undefined, sample: unknown): string | null {
+  if (check && 'tasks' in check) return Array.isArray(value) && value.length > 0 && value.every(isDropTask) ? null : `${path} must be a non-empty list of tasks ({ title, options: [[{ items, count }]] })`;
   if (check && 'chance' in check) return typeof value === 'number' && value >= 0 && value <= 1 ? null : `${path} must be a number 0..1`;
   if (check && ('int' in check || 'num' in check)) {
     const kind = 'int' in check ? 'an integer' : 'a number';

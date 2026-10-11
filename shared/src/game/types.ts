@@ -54,6 +54,8 @@ export interface Room {
   chest?: { contents: ItemType[]; mimic?: boolean };
   /** Trial Chamber challenge (room-types-12 fills in the reward); progress is routed here while the team is in the room with the trial accepted (sys-10). */
   trial?: { task: DropTask };
+  /** A crypt's task (crypt-04, from `crypt.taskPool`): tracked only after the team pressed Start, and it holds them until done (§7a). */
+  crypt?: { task: DropTask };
   /** A Hall's Combat Achievement objectives (ca tickets; ids for now). */
   hall?: { challenges: string[] };
   /** Optional Combat Achievement bonus of a Monster Room (ca-04); counted in parallel with the task, only while in the room (sys-10). */
@@ -167,6 +169,8 @@ export interface TeamState {
   specialUses: Record<RoomId, number>;
   /** Cursed Shrine activated for the next boss (room-types-10). */
   shrine: { room: RoomId } | null;
+  /** The crypt the team started and has not finished (crypt-04): no way out until its task is done (§7a). */
+  cryptRun: { room: RoomId; progress: Record<string, number> } | null;
   /** Labyrinths whose crypt this team opened (crypt-04): no more Bone Fragments drop there (§7a). */
   crypts: LabyrinthId[];
   /** Relics earned in crypts (§7a, crypt-02): permanent passive buffs, never stolen or lost. */

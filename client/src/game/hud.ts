@@ -10,10 +10,10 @@ export interface TaskLine {
 }
 
 /** "Fishing bait 3/10" per requirement of the current room's task; options (A OR B) become separate groups. */
-export function taskLines(view: TeamView, task: DropTask, base?: DropTask): TaskLine[][] {
+export function taskLines(view: TeamView, task: DropTask, base?: DropTask, progress = view.state.progress): TaskLine[][] {
   return task.options.map((group, gi) =>
     group.map((r, ri) => {
-      const score = requirementScore(r, view.state.progress);
+      const score = requirementScore(r, progress);
       const was = base?.options[gi]?.[ri]?.count;
       return {
         label: r.items.length === 1 ? r.items[0]! : `${r.items.length} items`,
@@ -38,6 +38,9 @@ export function plaqueFor(view: TeamView): { title: string; lines: TaskLine[][] 
     return { title: shortTitle(here.task.title), lines: taskLines(view, here.task, here.taskBase) };
   }
   if (here.chest) return { title: here.name, state: here.chest.emptied ? 'chest emptied' : 'a chest' };
+  // crypt-04: a started crypt shows its task like a room's; it holds the team until done
+  const run = view.state.cryptRun;
+  if (here.crypt && run?.room === here.id) return { title: shortTitle(here.crypt.task.title), lines: taskLines(view, here.crypt.task, undefined, run.progress) };
   return null;
 }
 

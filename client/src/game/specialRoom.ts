@@ -1,4 +1,4 @@
-import { isSpecialKind, type RoomView, type SpecialKind, type TeamView } from '@runecrawl/shared';
+import { isSpecialKind, RELIC_TEXT, type RoomView, type SpecialKind, type TeamView } from '@runecrawl/shared';
 
 /**
  * The special room modal's content (room-types-03): one entry per kind, so every room ticket only adds its own actions
@@ -20,9 +20,39 @@ export interface RoomActionDef {
 
 export interface RoomContent {
   title: string;
-  text: (room: RoomView) => string;
+  text: (room: RoomView, view: TeamView) => string;
   actions: (view: TeamView, room: RoomView) => RoomActionDef[];
+  /** The line above the buttons when it is not the default question (e.g. "Finish the task to get out."). */
+  ask?: (view: TeamView, room: RoomView) => string | null;
 }
+
+/** The crypt's state for this team (crypt-04): not started, started (held inside), or cleared (holds the relic). */
+export function cryptStage(view: TeamView, room: RoomView): 'closed' | 'running' | 'cleared' {
+  if (room.crypt?.relic && view.state.relics?.includes(room.crypt.relic)) return 'cleared';
+  return view.state.cryptRun?.room === room.id ? 'running' : 'closed';
+}
+
+const relicName = (room: RoomView) => (room.crypt?.relic ? RELIC_TEXT[room.crypt.relic].name : 'relic');
+
+/** The crypt (crypt-04, §7a): task + relic first, then Start — which says in plain words that there is no way out. */
+const CRYPT: RoomContent = {
+  title: 'Crypt',
+  text: (room, view) => {
+    const task = (room.crypt?.task.title ?? 'its task').replace(/^Crypt:\s*/, ''); // the plaque already says Crypt
+    const stage = cryptStage(view, room);
+    if (stage === 'cleared') return `You cleared this crypt. The ${relicName(room)} is yours for the rest of the event.`;
+    if (stage === 'running') return `The crypt holds you until its task is done: ${task}.`;
+    return `The crypt asks for ${task}. Clear it and the ${relicName(room)} is yours for the rest of the event. Once you start, there is no way out until the task is done.`;
+  },
+  actions: (view, room) =>
+    cryptStage(view, room) === 'closed'
+      ? [{ id: 'start', label: 'Start', spend: ['your way out until the task is done (no walking out, no Smoke Bomb, Recall Stone, Random Teleport or Swap Stone)'], gain: [`the ${relicName(room)} when the task is done`] }]
+      : [],
+  ask: (view, room) => {
+    const stage = cryptStage(view, room);
+    return stage === 'running' ? 'Finish the task to get out.' : stage === 'cleared' ? 'Nothing more to find here.' : null;
+  },
+};
 
 const none = (): RoomActionDef[] => [];
 
@@ -35,7 +65,7 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
   altar: { title: 'Blood Altar', text: () => 'Place an offering on the altar. The rarer the offering, the stronger the blessing.', actions: none },
   'ancient-portal': { title: 'Ancient Portal', text: () => 'Step into the portal to wake it for your team. With two awake, you can travel between them.', actions: none },
   hall: { title: 'Hall of Champions', text: () => "The champions' challenges wait here. Pick one, and the others close for your team.", actions: none },
-  crypt: { title: 'Crypt', text: () => 'A crypt sealed with bone. Its relic belongs to the team that finishes the task inside.', actions: none },
+  crypt: CRYPT,
 };
 
 /** The special room the team stands in, or null: the modal's open condition (restores after a reload from the view alone). */

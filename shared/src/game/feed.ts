@@ -4,7 +4,9 @@
  * into the line ONE viewer may read — §4: the user's team sees everything, the target sees the item and the outcome
  * (and who did it only with `rules.hostile.revealAttacker`), every other team nothing.
  */
+import { RELIC_TEXT } from './crypt.js';
 import { itemName } from './items.js';
+import type { RelicId } from './rules.js';
 import { ordinal } from './pending.js';
 import type { EventRules, Rarity } from './rules.js';
 import type { ItemType, PendingReward } from './types.js';
@@ -118,6 +120,7 @@ export function rewardFeedEntry(src: RewardSource): FeedEntry {
   const base = { id: src.id, at: src.at, kind: 'reward' as const, mine: true, item: src.items[0]?.item };
   if (src.source === 'key') return { ...base, text: `A key dropped with the loot: ${names}.` };
   if (src.source === 'bone') return { ...base, text: src.items[0]?.item === 'bone-key' ? 'A Bone Fragment dropped with the loot: your fragments forged the Bone Key.' : 'A Bone Fragment dropped with the loot.' };
+  if (src.source === 'crypt') return { ...base, text: `Your team cleared the crypt: the ${RELIC_TEXT[src.items[0]?.item as RelicId]?.name ?? 'relic'} is yours for the rest of the event.` };
   if (src.source === 'boss') return { ...base, text: src.auto ? `Your team left the boss room: the placement reward was ${names}.` : `${src.byUser || 'Your team'} took the boss placement reward: ${names}.` };
   if (src.source === 'pouch') {
     const from = src.pool ? ` from the ${POOL_LABEL[src.pool] ?? src.pool}` : '';

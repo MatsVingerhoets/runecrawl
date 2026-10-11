@@ -30,7 +30,7 @@ export const REASON = ITEM_REASONS;
 export function modalState(view: TeamView, item: string, rivals: readonly TeamToken[] = []): ModalState {
   const def = itemDef(item);
   if (def?.activation === 'held') return { kind: 'disabled', reason: def.target === 'pending-reward' ? REASON.reroll : REASON.held };
-  if (def?.activation === 'carried') return { kind: 'disabled', reason: def.usage ?? REASON.notYet };
+  if (def?.activation === 'carried' && !(def.target === 'adjacent-gate' && hotbarAction(view, item, rivals).kind === 'doors')) return { kind: 'disabled', reason: def.usage ?? REASON.notYet };
   const a = hotbarAction(view, item, rivals);
   if (a.kind === 'info') return { kind: 'disabled', reason: a.note === 'None of the doors here take this key.' ? REASON.noDoor : a.note === NO_TARGET_NOTE ? REASON.noTarget : a.note === NO_RIVAL_NOTE ? REASON.noRival : a.note === NO_RIVAL_HERE_NOTE ? REASON.noRivalHere : a.note === NO_OWN_ITEM_NOTE ? REASON.noOwnItem : REASON.notYet };
   if (a.kind === 'doors') return { kind: 'doors', doors: a.doors.map((d) => ({ to: d.to, label: d.label[0]!.toUpperCase() + d.label.slice(1) })) };

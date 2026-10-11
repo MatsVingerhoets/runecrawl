@@ -144,7 +144,7 @@ export const chestOpenings = pgTable(
 export const dropSource = pgEnum('drop_source', ['dink', 'manual', 'admin']);
 export const dropStatus = pgEnum('drop_status', ['counted', 'pending', 'rejected', 'undone', 'ignored']); // ignored: a Dink item no task wanted, kept only for the team panel (team-panel-01)
 /** Which tracker the drop advanced (sys-10 progress router); admin undo reverses exactly that one. */
-export const dropTracker = pgEnum('drop_tracker', ['room', 'encounter', 'contract', 'trial', 'ca-bonus']);
+export const dropTracker = pgEnum('drop_tracker', ['room', 'encounter', 'contract', 'trial', 'ca-bonus', 'crypt']);
 
 /** Every detected or claimed drop; auto (Dink) counts immediately, manual waits for approval. */
 export const drops = pgTable(

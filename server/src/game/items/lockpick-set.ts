@@ -8,6 +8,7 @@ import type { ItemHandler } from './types.js';
 export const lockpickSetHandler: ItemHandler = {
   validate({ ctx, target }, { get }) {
     const door = lockedDoorTo(ctx.board, get(ctx.team.id), target.to!);
+    if (door.ok && !door.key.startsWith('key:')) return 'a lockpick does not work on a bone door'; // §7a: only the Bone Key
     return door.ok ? null : door.reason;
   },
   apply({ ctx, target, rng }, { get, set }) {

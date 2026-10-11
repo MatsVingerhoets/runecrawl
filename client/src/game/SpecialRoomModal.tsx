@@ -62,7 +62,7 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   };
 
-  const ask = m.reason ?? (actions.length ? 'What will you do?' : 'Nothing to do here yet.');
+  const ask = m.reason ?? content.ask?.(view, room) ?? (actions.length ? 'What will you do?' : 'Nothing to do here yet.');
   return (
     <div className={`modal-backdrop${closing ? ' is-closing' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget && !m.busy) close(); }}>
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-dialog modal-room" onKeyDown={onKeyDown}>
@@ -81,7 +81,7 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
             </>
           ) : (
             <>
-              <ModalPanel>{content.text(room)}</ModalPanel>
+              <ModalPanel>{content.text(room, view)}</ModalPanel>
               <ModalDivider />
               <p className={`modal-ask${m.reason ? ' is-refused' : ''}`}>{ask}</p>
               {actions.map((a) => (

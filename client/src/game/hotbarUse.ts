@@ -85,9 +85,9 @@ function mistCells(view: TeamView): string[] {
 export function validTargets(view: TeamView, item: string): { targetKind: TargetKind; valid: string[] } | null {
   const def = itemDef(item);
   const here = view.state.currentRoom;
-  if (!def || item.startsWith('key:')) return null; // keys keep their door step in the modal
+  if (!def || item.startsWith('key:') || def.activation === 'carried') return null; // keys keep their door step in the modal
   if (def.target === 'adjacent-gate') {
-    const valid = view.edges.filter((e) => (e.from === here || e.to === here) && e.door && !e.door.open).map((e) => (e.from === here ? e.to : e.from));
+    const valid = view.edges.filter((e) => (e.from === here || e.to === here) && e.door && !e.door.open && e.door.key.startsWith('key:')).map((e) => (e.from === here ? e.to : e.from)); // a Lockpick Set never opens a bone door (§7a)
     return { targetKind: 'adjacent-gate', valid: [...new Set(valid)].sort() };
   }
   if (def.target === 'known-chest') return { targetKind: 'known-chest', valid: view.rooms.filter((r) => r.chest && !r.chest.emptied).map((r) => r.id).sort() };
@@ -187,6 +187,10 @@ export function hotbarAction(view: TeamView, item: string, rivals: readonly Team
   if (!item.startsWith('key:')) {
     const def = itemDef(item);
     if (def?.activation === 'held') return { kind: 'info', note: 'It works on its own while I carry it.' };
+    if (def?.activation === 'carried' && def.target === 'adjacent-gate') { // the Bone Key (crypt-04): a key for its bone door, else its usage line
+      const at = keyDoors(view, item);
+      if (at) return at;
+    }
     if (def?.activation === 'carried') return { kind: 'info', note: def.usage ?? "I don't know how to use this yet." };
     if (!def) return { kind: 'info', note: "I don't know how to use this yet." };
     const targets = validTargets(view, item);
@@ -210,11 +214,16 @@ export function hotbarAction(view: TeamView, item: string, rivals: readonly Team
     if (def.target !== 'none' && def.target !== 'current-room') return { kind: 'info', note: "I don't know how to use this yet." };
     return { kind: 'use-item', item };
   }
+  return keyDoors(view, item) ?? { kind: 'info', note: 'None of the doors here take this key.' };
+}
+
+/** The closed doors next to the team that take `item`, as the modal's door step; null when there are none. */
+function keyDoors(view: TeamView, item: string): HotbarAction | null {
   const here = view.state.currentRoom;
   const doors = view.edges
     .filter((e) => (e.from === here || e.to === here) && e.door?.key === item && !e.door.open)
     .map((e) => (e.from === here ? e.to : e.from));
-  if (doors.length === 0) return { kind: 'info', note: 'None of the doors here take this key.' };
+  if (doors.length === 0) return null;
   return { kind: 'doors', doors: doors.map((to) => ({ to, label: `the ${direction(view, here, to)} door` })) };
 }
 

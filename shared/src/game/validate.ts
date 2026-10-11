@@ -30,6 +30,7 @@ export function validateBoard(board: Board): ValidationResult {
     // room-types-01: special rooms never carry a task of their own; a trial carries its challenge
     if (isSpecialKind(room.kind) && room.task) problems.push(`${room.kind} room ${room.id} must not have a task`);
     if (room.kind === 'trial' && !room.trial?.task) problems.push(`trial room ${room.id} has no trial task`);
+    if (room.kind === 'crypt' && !room.crypt?.task) problems.push(`crypt room ${room.id} has no crypt task`);
     if (room.task && (room.task.options.length === 0 || room.task.options.some((g) => g.length === 0 || g.some((r) => r.items.length === 0 || r.count <= 0)))) {
       problems.push(`room ${room.id} task has an empty option/requirement`);
     }

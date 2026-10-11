@@ -109,6 +109,7 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
           expect(g[0]!.door?.key).toBe(r.kind === 'crypt' ? 'bone-key' : s.doorKeys[0]);
         }
         for (const r of cells.filter((x) => x.kind === 'trial')) expect(r.trial!.task.title).toMatch(/^Trial: /);
+        for (const r of cells.filter((x) => x.kind === 'crypt')) expect(rules.crypt.taskPool).toContainEqual(r.crypt!.task); // crypt-04
       }
     }, 60_000);
   }

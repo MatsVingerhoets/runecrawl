@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { boneDropOn, cryptRelic, grantRelic, pouchRewardOn, RELIC_TEXT } from './crypt.js';
+import { boneDropOn, CRYPT_HOLDS, cryptRelic, grantRelic, pouchRewardOn, RELIC_TEXT, startCrypt } from './crypt.js';
+import { reverseUnit, routeProgress, trackerComplete } from './progress.js';
+import { swapReason } from './swap.js';
 import { choosePool } from './pending.js';
 import { seededRng } from './rng.js';
 import { activeEffects } from './effects.js';
-import { applyDrop, initialState, move, normalizeState, relocate } from './engine.js';
+import { applyDrop, edgeKey, escapeTo, initialState, move, normalizeState, randomTeleport, recallTo, relocate, simpleTask } from './engine.js';
 import { tinyBoard } from './fixtures.js';
 import { BONE_FRAGMENT, BONE_KEY } from './items.js';
 import { DEFAULT_RULES, validateRules, type EventRules } from './rules.js';
-import type { TeamState } from './types.js';
+import type { Board, TeamState } from './types.js';
 
 const board = tinyBoard();
 const ok = <T extends { ok: boolean }>(r: T): Extract<T, { ok: true }> => { if (!r.ok) throw new Error((r as { reason?: string }).reason); return r as Extract<T, { ok: true }>; };
@@ -20,7 +22,8 @@ const drop = (before: TeamState, r = rules(), rng = always) => boneDropOn(board,
 
 describe('crypt rules (crypt-01)', () => {
   it('dev defaults: a crypt in labyrinths 1 and 2 only, 25 % per Monster Room, three fragments per key', () => {
-    expect(DEFAULT_RULES.crypt).toEqual({ relics: ['tomb-seers-eye', 'foragers-pouch'], fragmentChance: 0.25, fragmentsPerKey: 3, pouchSize: 10, pouchMinValue: 100_000 });
+    expect(DEFAULT_RULES.crypt).toEqual({ relics: ['tomb-seers-eye', 'foragers-pouch'], fragmentChance: 0.25, fragmentsPerKey: 3, pouchSize: 10, pouchMinValue: 100_000, taskPool: DEFAULT_RULES.crypt.taskPool });
+    expect(DEFAULT_RULES.crypt.taskPool.map((t) => t.title)).toEqual(['Crypt: 12 Bones', 'Crypt: 8 Big bones', 'Crypt: 5 Dragon bones']);
     expect(cryptRelic(board, 'L1', DEFAULT_RULES)).toBe('tomb-seers-eye');
     expect(cryptRelic(board, 'L2', DEFAULT_RULES)).toBe('foragers-pouch');
     expect(cryptRelic(board, 'L1', rules({ relics: [] }))).toBeNull();
@@ -111,5 +114,65 @@ describe("Forager's Pouch payout (crypt-03)", () => {
     expect(chip).toMatchObject({ name: "Forager's Pouch", progress: 7, target: 10, expiresOn: 'permanent', description: 'Drops worth 100k+ that count toward no task fill the pouch; 10 of them give a Monster Room reward.' });
     const cheap = activeEffects(team(1), board, rules({ pouchMinValue: 1_500_000, pouchSize: 5 })).find((e) => e.id === 'relic:foragers-pouch');
     expect(cheap?.description).toBe('Drops worth 1.5m+ that count toward no task fill the pouch; 5 of them give a Monster Room reward.');
+  });
+});
+
+describe('the crypt room (crypt-04)', () => {
+  // tinyBoard + a crypt off room 'a' behind its bone door
+  const crypted: Board = (() => {
+    const b = tinyBoard();
+    b.rooms.crypt = { id: 'crypt', labyrinth: 'L1', kind: 'crypt', name: 'Crypt', x: 0, y: 1, crypt: { task: simpleTask('Crypt: 2 Big bones', 'Big bones', 2) } };
+    b.edges.push({ from: 'a', to: 'crypt', door: { key: BONE_KEY } });
+    return b;
+  })();
+  const inCrypt = (extra: Partial<TeamState> = {}): TeamState => ({ ...ok(relocate(crypted, complete(inA()), 'crypt')).state, openedDoors: [edgeKey('a', 'crypt')], ...extra }); // came in through the bone door
+  const started = (extra: Partial<TeamState> = {}) => ok(startCrypt(crypted, inCrypt(extra), DEFAULT_RULES)).state;
+
+  it('Start commits the team: the room is no longer done, so no move leads out', () => {
+    expect(inCrypt().currentRoomDone).toBe(true); // before Start the team may walk back out
+    const s = started();
+    expect(s.cryptRun).toEqual({ room: 'crypt', progress: {} });
+    expect(s.currentRoomDone).toBe(false);
+    expect(move(crypted, s, 'a')).toEqual({ ok: false, reason: 'task-incomplete' });
+  });
+
+  it('Start is refused outside a crypt, twice, once cleared, during a Blood Contract, and in a labyrinth without a relic', () => {
+    expect(startCrypt(crypted, complete(inA()), DEFAULT_RULES)).toEqual({ ok: false, reason: 'there is no crypt here' });
+    expect(startCrypt(crypted, started(), DEFAULT_RULES)).toEqual({ ok: false, reason: 'the crypt has started already' });
+    expect(startCrypt(crypted, inCrypt({ relics: ['tomb-seers-eye'] }), DEFAULT_RULES)).toEqual({ ok: false, reason: 'you have cleared this crypt already' });
+    expect(startCrypt(crypted, inCrypt({ contract: { task: simpleTask('x', 'Bones'), progress: {} } as never }), DEFAULT_RULES)).toEqual({ ok: false, reason: 'finish your Blood Contract first' });
+    expect(startCrypt(crypted, inCrypt(), rules({ relics: [] }))).toEqual({ ok: false, reason: 'this crypt holds no relic' });
+  });
+
+  it('only the crypt task counts; the unit that completes it grants the relic and frees the team', () => {
+    const one = routeProgress(crypted, started(), [{ item: 'Bones', quantity: 5 }, { item: 'Big bones', quantity: 1 }]);
+    expect(one.units.map((u) => u.tracker)).toEqual([null, 'crypt']);
+    expect(one.ignored[0]!.reason).toBe('Bones is not needed for the crypt');
+    expect(one.state.cryptRun!.progress).toEqual({ 'big bones': 1 });
+    expect(one.state.relics).toEqual([]);
+    const done = routeProgress(crypted, one.state, [{ item: 'Big bones', quantity: 1 }]);
+    expect(done.counted.map((u) => u.tracker)).toEqual(['crypt']);
+    expect(trackerComplete(crypted, done.state, 'crypt')).toBe(true);
+    expect(done.state).toMatchObject({ cryptRun: null, currentRoomDone: true, relics: ['tomb-seers-eye'] });
+    expect(move(crypted, done.state, 'a')).toMatchObject({ ok: true });
+    expect(startCrypt(crypted, done.state, DEFAULT_RULES)).toEqual({ ok: false, reason: 'you have cleared this crypt already' });
+  });
+
+  it('Smoke Bomb, Recall Stone, Random Teleport and Swap Stone (either side, or into a crypt) are refused', () => {
+    const s = started();
+    expect(escapeTo(crypted, s)).toEqual({ ok: false, reason: CRYPT_HOLDS });
+    expect(recallTo(crypted, s)).toEqual({ ok: false, reason: CRYPT_HOLDS });
+    expect(randomTeleport(crypted, s, DEFAULT_RULES, always)).toEqual({ ok: false, reason: CRYPT_HOLDS });
+    const rival = complete(inA());
+    expect(swapReason(crypted, s, rival)).toBe('a crypt holds your team here');
+    expect(swapReason(crypted, rival, s)).toBe('a crypt holds that team where it is');
+    expect(swapReason(crypted, rival, inCrypt())).toBe('nobody is swapped into a crypt'); // not started: still no swap in or out
+  });
+
+  it('an admin undo gives units back to an open run; a finished crypt keeps its relic', () => {
+    const one = routeProgress(crypted, started(), [{ item: 'Big bones', quantity: 1 }]).state;
+    expect(reverseUnit(one, 'crypt', 'Big bones', 1, 'crypt').cryptRun!.progress).toEqual({});
+    const done = routeProgress(crypted, one, [{ item: 'Big bones', quantity: 1 }]).state;
+    expect(reverseUnit(done, 'crypt', 'Big bones', 1, 'crypt').relics).toEqual(['tomb-seers-eye']);
   });
 });

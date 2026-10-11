@@ -128,7 +128,7 @@ const progression = (e: Pick<ItemDef, 'id' | 'name' | 'description' | 'usage'>):
 
 const PROGRESSION: ItemDef[] = [
   progression({ id: BONE_FRAGMENT, name: 'Bone Fragment', description: 'Found in Monster Rooms of a labyrinth with a crypt. Three forge into the Bone Key. Lost when you enter the next labyrinth.', usage: 'Three Bone Fragments forge into the Bone Key on their own.' }),
-  progression({ id: BONE_KEY, name: 'Bone Key', description: "Opens the bone door to this labyrinth's crypt and crumbles. Lost when you enter the next labyrinth.", usage: 'It opens the bone door to the crypt when you get there.' }),
+  { ...progression({ id: BONE_KEY, name: 'Bone Key', description: "Opens the bone door to this labyrinth's crypt and crumbles. Lost when you enter the next labyrinth.", usage: 'It opens the bone door to the crypt when you get there.' }), target: 'adjacent-gate' }, // crypt-04: used on the bone door like a key
 ];
 
 /** All non-key items by id (the progression items included). */

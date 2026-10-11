@@ -11,6 +11,7 @@ import { footprintsHandler } from './footprints.js';
 import { greedyHandsHandler } from './greedy-hands.js';
 import { trackingRuneHandler } from './tracking-rune.js';
 import { treasureMapHandler } from './treasure-map.js';
+import { boneKeyHandler } from './bone-key.js';
 import { keyHandler } from './key.js';
 import { lockpickSetHandler } from './lockpick-set.js';
 import { randomTeleportHandler } from './random-teleport.js';
@@ -29,6 +30,7 @@ export type ItemHandlers = Readonly<Record<string, ItemHandler>>;
 
 export const ITEM_HANDLERS: ItemHandlers = {
   key: keyHandler,
+  'bone-key': boneKeyHandler,
   cloak: cloakHandler,
   'smoke-bomb': smokeBombHandler,
   'recall-stone': recallStoneHandler,

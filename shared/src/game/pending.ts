@@ -50,7 +50,7 @@ export function earnsBossClear(board: Board, before: TeamState, after: TeamState
 /** The metal of a dropped key: one the doors of this labyrinth take (else any metal), picked with `rng`. */
 export function keyMetalFor(board: Board, room: RoomId, rng: Rng): ItemType {
   const lab = board.rooms[room]?.labyrinth;
-  const metals = [...new Set(board.edges.filter((e) => e.door && !e.door.key.endsWith(':any') && (board.rooms[e.from]?.labyrinth === lab || board.rooms[e.to]?.labyrinth === lab)).map((e) => e.door!.key))];
+  const metals = [...new Set(board.edges.filter((e) => e.door && e.door.key.startsWith('key:') && !e.door.key.endsWith(':any') && (board.rooms[e.from]?.labyrinth === lab || board.rooms[e.to]?.labyrinth === lab)).map((e) => e.door!.key))];
   const pool = metals.length ? metals : KEY_METALS.map((m) => `key:${m}`);
   return pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))]!;
 }

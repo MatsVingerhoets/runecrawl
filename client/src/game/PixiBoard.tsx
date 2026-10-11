@@ -691,7 +691,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           const edge = neighbour ? edgeBetween(r.id, neighbour.id) : undefined;
           if (!edge) continue;
           if (edge.door) {
-            const l = text(edge.door.open ? 'open' : `${edge.door.key.replace('key:', '')} key`, edge.door.open ? FONT.dim : FONT.label); // a locked door's key is a label (content-kit 9)
+            const l = text(edge.door.open ? 'open' : edge.door.key === 'bone-key' ? 'bone door' : `${edge.door.key.replace('key:', '')} key`, edge.door.open ? FONT.dim : FONT.label); // a locked door's key is a label (content-kit 9)
             l.anchor.set(0.5, 0.5);
             l.position.set(mx, my);
             contents.addChild(l);

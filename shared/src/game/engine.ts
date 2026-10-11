@@ -2,11 +2,12 @@ import type { Board, DropRequirement, DropTask, Edge, EngineResult, ItemType, Ro
 import { DEFAULT_RULES, type EventRules } from './rules.js';
 import { dropLabyrinthItems, migrateInventory } from './items.js';
 import { bindModifiers, dropRoomModifiers, effectiveTask } from './modifiers.js';
+import { CRYPT_HOLDS, cryptHolds } from './crypt.js';
 
 export const edgeKey = (a: RoomId, b: RoomId): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 /** Bump when TeamState gains or changes fields; `normalizeState` fills what older saves miss. 2 = sys-03 dungeon-system fields, 3 = `rev` (sys-16), 4 = intel layers `sightings` / `footprints` / `hints` (sys-06), 5 = `crypts` (crypt-01), 6 = `relics` (crypt-02), 7 = `pouch` (crypt-03). */
-export const STATE_VERSION = 7;
+export const STATE_VERSION = 8;
 
 export function initialState(board: Board): TeamState {
   const entry = board.labyrinths[0]?.entry;
@@ -37,6 +38,7 @@ export function initialState(board: Board): TeamState {
     encounter: null,
     pendingRewards: [],
     trial: null,
+    cryptRun: null,
     trialsDone: [],
     portals: [],
     specialUses: {},
@@ -105,6 +107,7 @@ function arrive(board: Board, state: TeamState, to: RoomId): TeamState {
     ...(crossed ? dropLabyrinthItems(left) : left),
     previousRoom: state.currentRoom,
     currentRoom: to,
+    cryptRun: null, // a run only ends by its task (every way out is refused); an admin move abandons it
     currentRoomDone: !room.task || state.completed.includes(to) || state.bypassed.includes(to), // a cloaked room stays passable (item-02)
     progress: {},
     visited: state.visited.includes(to) ? state.visited : [...state.visited, to],
@@ -151,6 +154,7 @@ const labyrinthOf = (board: Board, room: RoomId) => board.labyrinths.find((l) =>
 /** Smoke Bomb (item-03): retreat to the room you came from, abandoning the task or fight you are in. */
 export function escapeTo(board: Board, state: TeamState): EngineResult {
   const room = board.rooms[state.currentRoom]!;
+  if (cryptHolds(state)) return { ok: false, reason: CRYPT_HOLDS };
   if (room.kind === 'boss') return { ok: false, reason: 'no way back from the boss room' };
   if (!state.encounter && (!room.task || state.currentRoomDone)) return { ok: false, reason: 'nothing to escape from' };
   if (!state.previousRoom) return { ok: false, reason: 'nowhere to run back to' };
@@ -162,6 +166,7 @@ export function escapeTo(board: Board, state: TeamState): EngineResult {
 export function recallTo(board: Board, state: TeamState): EngineResult {
   const room = board.rooms[state.currentRoom]!;
   if (room.kind === 'boss') return { ok: false, reason: 'no way back from the boss room' };
+  if (cryptHolds(state)) return { ok: false, reason: CRYPT_HOLDS };
   const lab = labyrinthOf(board, state.currentRoom);
   if (!lab) return { ok: false, reason: 'no labyrinth here' };
   if (lab.entry === state.currentRoom) return { ok: false, reason: 'you are at the entrance already' };
@@ -195,6 +200,7 @@ export function randomTeleportCandidates(board: Board, state: TeamState, rules: 
 /** Random Teleport (item-04): one uniform pick among the candidates with the caller's seeded `rng`. */
 export function randomTeleport(board: Board, state: TeamState, rules: Pick<EventRules, 'randomTeleport'>, rng: () => number): EngineResult {
   if (board.rooms[state.currentRoom]!.kind === 'boss') return { ok: false, reason: 'no way back from the boss room' };
+  if (cryptHolds(state)) return { ok: false, reason: CRYPT_HOLDS };
   const options = randomTeleportCandidates(board, state, rules);
   if (options.length === 0) return { ok: false, reason: 'nowhere to teleport to' };
   return relocate(board, state, options[Math.min(options.length - 1, Math.floor(rng() * options.length))]!);

@@ -2,13 +2,16 @@ import { randomUUID } from 'node:crypto';
 import { isSpecialKind, seededRng } from '@runecrawl/shared';
 import type { Db } from '../../db/index.js';
 import { viewForTeam, withTeamStates, type GameContext } from '../service.js';
+import { cryptStart } from './crypt.js';
 import type { RoomHandlers } from './types.js';
 
 /**
  * The special rooms' actions, per kind (room-types-03). Empty until the room tickets add theirs (anvil `room-types-08`,
  * joker `-09`, shrine `-10`, vault `-11`, trial `-12`, altar `-14`, portals `-15`, crypt `crypt-04`).
  */
-export const ROOM_ACTIONS: RoomHandlers = {};
+export const ROOM_ACTIONS: RoomHandlers = {
+  crypt: { start: cryptStart },
+};
 
 export type RoomActionOutcome = { ok: true; view: Awaited<ReturnType<typeof viewForTeam>>; detail: Record<string, unknown> } | { ok: false; reason: string };
 

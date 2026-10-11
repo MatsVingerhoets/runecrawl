@@ -3,6 +3,7 @@
  * them under both row locks after the hostile chain (a Portal Anchor or Shield on the target stops it; the Mirror never
  * reflects a relocation — a reflected swap is the same swap).
  */
+import { cryptHolds } from './crypt.js';
 import { relocate } from './engine.js';
 import type { Board, TeamState } from './types.js';
 
@@ -19,6 +20,9 @@ export function swapReason(board: Board, user: TeamState, other: TeamState): str
   if (here.id === there.id) return 'you are in the same room already';
   if (NOT_SWAPPABLE[here.kind]) return `not out of ${NOT_SWAPPABLE[here.kind]}`;
   if (NOT_SWAPPABLE[there.kind]) return `not into ${NOT_SWAPPABLE[there.kind]}`;
+  if (cryptHolds(user)) return 'a crypt holds your team here';
+  if (cryptHolds(other)) return 'a crypt holds that team where it is';
+  if (here.kind === 'crypt' || there.kind === 'crypt') return 'nobody is swapped into a crypt'; // §7a: it is entered with the Bone Key only
   if (user.trial?.room === user.currentRoom) return 'a trial holds your team here';
   if (other.trial?.room === other.currentRoom) return 'a trial holds that team where it is';
   return null;

@@ -3,11 +3,11 @@
  * into the Bone Key (crypt-01). Pure and seeded; the server calls `boneDropOn` next to the Monster reward. Fragments and
  * key vanish when the team enters another labyrinth (`dropLabyrinthItems`, in the engine's arrival).
  */
-import { exits, otherEnd } from './engine.js';
+import { exits, norm, otherEnd, taskComplete, taskWants } from './engine.js';
 import { BONE_FRAGMENT, BONE_KEY } from './items.js';
 import { earnsMonsterReward } from './pending.js';
 import type { EventRules, RelicId } from './rules.js';
-import type { Board, LabyrinthId, PendingReward, RoomId, TeamState } from './types.js';
+import type { Board, EngineResult, LabyrinthId, PendingReward, RoomId, TeamState } from './types.js';
 
 type Rules = Pick<EventRules, 'crypt'>;
 
@@ -48,6 +48,47 @@ export const RELIC_TEXT: Readonly<Record<RelicId, { name: string; description: s
   'tomb-seers-eye': { name: "Tomb-Seer's Eye", description: 'Rooms two steps from where you have been show what kind of room they are.' },
   'foragers-pouch': { name: "Forager's Pouch", description: 'Drops worth 100k+ that count toward no task fill the pouch; a full pouch gives a Monster Room reward.' },
 };
+
+/** Why the team cannot leave right now (§7a: after Start, no way out until the crypt's task is done), or null. */
+export const CRYPT_HOLDS = 'the crypt holds you until its task is done';
+export const cryptHolds = (state: TeamState): string | null => (state.cryptRun && state.cryptRun.room === state.currentRoom ? CRYPT_HOLDS : null);
+
+/** Has this team cleared the crypt in `room` (it holds that crypt's relic)? */
+export const cryptCleared = (board: Board, state: TeamState, room: RoomId, rules: Rules): boolean => {
+  const relic = cryptRelic(board, board.rooms[room]?.labyrinth, rules);
+  return !!relic && state.relics.includes(relic);
+};
+
+/**
+ * Start (crypt-04, §7a): the team commits to the crypt's task. From here the room counts as not done — no move, no
+ * teleport — and Smoke Bomb, Recall Stone, Random Teleport and Swap Stone are refused (`cryptHolds`) until the task is
+ * done. Refused while a Blood Contract runs (no dungeon task would progress) or when this crypt is cleared already.
+ */
+export function startCrypt(board: Board, state: TeamState, rules: Rules): EngineResult {
+  const room = board.rooms[state.currentRoom];
+  if (room?.kind !== 'crypt' || !room.crypt) return { ok: false, reason: 'there is no crypt here' };
+  if (state.cryptRun) return { ok: false, reason: 'the crypt has started already' };
+  if (!cryptRelic(board, room.labyrinth, rules)) return { ok: false, reason: 'this crypt holds no relic' };
+  if (cryptCleared(board, state, room.id, rules)) return { ok: false, reason: 'you have cleared this crypt already' };
+  if (state.contract) return { ok: false, reason: 'finish your Blood Contract first' };
+  return { ok: true, state: { ...state, cryptRun: { room: room.id, progress: {} }, currentRoomDone: false } };
+}
+
+/**
+ * The crypt tracker (progress router, crypt-04): while a crypt run holds the team, only the crypt's task counts. The
+ * unit that completes it grants the labyrinth's relic, ends the run and frees the team. Null: no run here.
+ */
+export function routeCrypt(board: Board, state: TeamState, item: string, quantity: number, rules: Rules): { state: TeamState; tracker: 'crypt'; relic?: RelicId } | { state: TeamState; tracker: null; reason: string } | null {
+  if (!cryptHolds(state)) return null;
+  const run = state.cryptRun!;
+  const task = board.rooms[run.room]?.crypt?.task;
+  if (!task || !taskWants(task, item)) return { state, tracker: null, reason: `${item} is not needed for the crypt` };
+  const progress = { ...run.progress, [norm(item)]: (run.progress[norm(item)] ?? 0) + quantity };
+  if (!taskComplete(task, progress)) return { state: { ...state, cryptRun: { ...run, progress } }, tracker: 'crypt' };
+  const relic = cryptRelic(board, board.rooms[run.room]!.labyrinth, rules);
+  const freed: TeamState = { ...state, cryptRun: null, currentRoomDone: true };
+  return { state: relic ? grantRelic(freed, relic) : freed, tracker: 'crypt', ...(relic ? { relic } : {}) };
+}
 
 /** A relic joins the team for good (a cleared crypt; until crypt-04, the admin). Holding it already changes nothing. */
 export const grantRelic = (state: TeamState, relic: RelicId): TeamState => (state.relics.includes(relic) ? state : { ...state, relics: [...state.relics, relic] });

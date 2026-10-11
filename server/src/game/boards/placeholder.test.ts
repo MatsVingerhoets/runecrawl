@@ -17,7 +17,8 @@ describe('placeholder board', () => {
     const rooms = Object.values(placeholderBoard.rooms);
     expect(rooms.filter((r) => r.kind === 'chest').length).toBe(18); // 9 fixed + the generated ones (room-types-02)
     expect(rooms.filter((r) => r.kind === 'boss').map((r) => r.name)).toEqual(['Tombs of Amascut', 'Chambers of Xeric', 'Theatre of Blood']);
-    expect(placeholderBoard.edges.filter((e) => e.door).length).toBe(3 + 2 + 1); // shortcuts + crypt gates + the vault
+    const vaults = rooms.filter((r) => r.kind === 'vault').length;
+    expect(placeholderBoard.edges.filter((e) => e.door).length).toBe(3 + 2 + vaults); // shortcuts + crypt gates + vault gates
     // every key type behind a door exists in a chest of the same labyrinth
     for (const lab of placeholderBoard.labyrinths) {
       const { key } = lockedDoor(placeholderBoard, lab.id);

@@ -39,7 +39,7 @@ describe('item registry (sys-02)', () => {
 
   it('crypt-01: Bone Fragment and Bone Key are progression items — no pool, no theft, no seal, a Use reason, after the keys in the hotbar', () => {
     for (const id of [BONE_FRAGMENT, BONE_KEY]) {
-      expect(itemDef(id)).toMatchObject({ pools: [], stealable: false, hostile: 'none', target: 'none' });
+      expect(itemDef(id)).toMatchObject({ pools: [], stealable: false, hostile: 'none', target: id === BONE_KEY ? 'adjacent-gate' : 'none' }); // crypt-04: the key opens its bone door
       expect(itemDef(id)!.usage, id).toBeTruthy();
       for (const pool of ['buff', 'sabotage', 'general'] as const) expect(itemsInPool(pool).map((d) => d.id)).not.toContain(id);
       expect(itemsByRarity('common').map((d) => d.id)).not.toContain(id); // anvil / joker read this list

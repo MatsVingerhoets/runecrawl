@@ -78,6 +78,13 @@
       "when": 1791039331916,
       "tag": "0010_team_drops",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1791733775410,
+      "tag": "0011_crypt_tracker",
+      "breakpoints": true
     }
   ]
 }

@@ -223,7 +223,7 @@ team enters the next labyrinth**. The key is used up when it opens the bone door
 the team came; **Start** commits. From Start until the task is done the team cannot leave: Smoke Bomb, Recall Stone
 and Random Teleport are refused, and a rival's Swap Stone can neither pull the team out nor swap anyone in. The start
 panel SAYS this in plain words before the team commits. Task: one from `crypt.taskPool` (admin-editable list in the
-event rules, sized ~2–3× a Monster Room). Every team can clear every crypt once, with its own key.
+event rules, sized ~2–3× a Monster Room). Built 2026-10-11 (crypt-04): the task is picked per crypt at board generation; Start is refused during a Blood Contract; "Leave" = close the modal and walk back out; the run is `TeamState.cryptRun` and the progress router's `crypt` tracker. Every team can clear every crypt once, with its own key.
 
 **Relics:** permanent passive buffs for the clearing team, kept for the rest of the event, never stolen or lost.
 Standalone: they expand a dungeon rule for the team, never touch items or rivals.

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIAL_KINDS, type RoomView, type TeamView } from '@runecrawl/shared';
-import { ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, specialRoomHere, type RoomActionDef } from './specialRoom';
+import { hotbarAction } from './hotbarUse';
+import { plaqueFor } from './hud';
+import { modalState } from './itemModal';
+import { cryptStage, ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, specialRoomHere, type RoomActionDef } from './specialRoom';
 
 const view = (kind: string | undefined, current = 'r1'): TeamView =>
   ({ state: { currentRoom: current }, rooms: [{ id: 'r1', labyrinth: 'l', name: 'x', kind }, { id: 'r2', labyrinth: 'l', name: 'y', kind: 'task' }] }) as unknown as TeamView;
@@ -16,7 +19,7 @@ describe('special room modal (room-types-03)', () => {
   it('every kind has a title and its text; a trial names its challenge', () => {
     for (const kind of SPECIAL_KINDS) expect(ROOM_CONTENT[kind].title).toBeTruthy();
     const trial = { id: 'r1', labyrinth: 'l', name: 'x', kind: 'trial' as const, trial: { task: { title: 'Trial: 6 Bones', options: [] } } } as unknown as RoomView;
-    expect(ROOM_CONTENT.trial.text(trial)).toMatch(/^Trial: 6 Bones\. /);
+    expect(ROOM_CONTENT.trial.text(trial, view('trial'))).toMatch(/^Trial: 6 Bones\. /);
   });
 
   it('picking opens the confirm step with what is spent and gained; Back sends nothing', () => {
@@ -42,5 +45,47 @@ describe('special room modal (room-types-03)', () => {
 
   it('confirm without a picked action sends nothing', () => {
     expect(roomModalStep(ROOM_MODAL_START, { type: 'confirm' }).send).toBeUndefined();
+  });
+});
+
+describe('the crypt in the modal (crypt-04)', () => {
+  const task = { title: 'Crypt: 8 Big bones', options: [[{ items: ['Big bones'], count: 8 }]] };
+  const room = { id: 'c', labyrinth: 'l', name: 'Crypt', kind: 'crypt', crypt: { task, relic: 'tomb-seers-eye' } } as unknown as RoomView;
+  const at = (state: Record<string, unknown>): TeamView =>
+    ({ state: { currentRoom: 'c', currentRoomDone: true, progress: {}, inventory: {}, relics: [], cryptRun: null, ...state }, rooms: [room], edges: [] }) as unknown as TeamView;
+  const closed = at({});
+  const running = at({ cryptRun: { room: 'c', progress: { 'big bones': 3 } }, currentRoomDone: false });
+  const cleared = at({ relics: ['tomb-seers-eye'] });
+
+  it('before Start: task, relic and the plain-words warning; Start confirms what it costs', () => {
+    expect(cryptStage(closed, room)).toBe('closed');
+    const text = ROOM_CONTENT.crypt.text(room, closed);
+    expect(text).toBe("The crypt asks for 8 Big bones. Clear it and the Tomb-Seer's Eye is yours for the rest of the event. Once you start, there is no way out until the task is done.");
+    const [start] = ROOM_CONTENT.crypt.actions(closed, room);
+    expect(start).toMatchObject({ id: 'start', label: 'Start', gain: ["the Tomb-Seer's Eye when the task is done"] });
+    expect(start!.spend[0]).toMatch(/no Smoke Bomb, Recall Stone, Random Teleport or Swap Stone/);
+  });
+
+  it('running: no actions, it says the crypt holds you; cleared: nothing more to do', () => {
+    expect(cryptStage(running, room)).toBe('running');
+    expect(ROOM_CONTENT.crypt.actions(running, room)).toEqual([]);
+    expect(ROOM_CONTENT.crypt.ask!(running, room)).toBe('Finish the task to get out.');
+    expect(cryptStage(cleared, room)).toBe('cleared');
+    expect(ROOM_CONTENT.crypt.actions(cleared, room)).toEqual([]);
+    expect(ROOM_CONTENT.crypt.text(room, cleared)).toBe("You cleared this crypt. The Tomb-Seer's Eye is yours for the rest of the event.");
+  });
+
+  it('the HUD plaque shows a running crypt task with its own progress', () => {
+    expect(plaqueFor(running)).toEqual({ title: 'Crypt', lines: [[{ label: 'Big bones', count: '3/8', modified: false, done: false }]] });
+    expect(plaqueFor(closed)).toBeNull();
+  });
+
+  it('the Bone Key: its door step next to the bone door, its usage line elsewhere; a Lockpick never aims at a bone door', () => {
+    const door = { from: 'a', to: 'c', door: { key: 'bone-key', open: false } };
+    const outside = (inventory: Record<string, number>) => ({ ...at({ currentRoom: 'a', inventory }), rooms: [{ id: 'a', labyrinth: 'l', name: 'x', kind: 'task', x: 0, y: 0 }, { ...room, x: 1, y: 0 }], edges: [door] }) as unknown as TeamView;
+    expect(hotbarAction(outside({ 'bone-key': 1 }), 'bone-key')).toEqual({ kind: 'doors', doors: [{ to: 'c', label: 'the east door' }] });
+    expect(modalState(outside({ 'bone-key': 1 }), 'bone-key')).toEqual({ kind: 'doors', doors: [{ to: 'c', label: 'The east door' }] });
+    expect(modalState(closed, 'bone-key')).toEqual({ kind: 'disabled', reason: 'It opens the bone door to the crypt when you get there.' });
+    expect(hotbarAction(outside({ 'lockpick-set': 1 }), 'lockpick-set')).toMatchObject({ kind: 'info' });
   });
 });

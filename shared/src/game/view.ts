@@ -1,8 +1,8 @@
 import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
-import { DEFAULT_RULES, type EventRules } from './rules.js';
+import { DEFAULT_RULES, type EventRules, type RelicId } from './rules.js';
 import { effectiveTask, modifierSummary } from './modifiers.js';
 import { activeEffects, type ActiveEffect } from './effects.js';
-import { seerRing } from './crypt.js';
+import { cryptRelic, seerRing } from './crypt.js';
 import type { FeedEntry } from './feed.js';
 import type { LabyrinthId, Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, PendingReward, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
 
@@ -39,6 +39,8 @@ export interface RoomView {
   chest?: { emptied: boolean };
   /** A Trial Chamber's challenge (room-types-01): like a task, only for visited rooms or `intel.content`. */
   trial?: { task: DropTask };
+  /** A crypt's task (crypt-04), same visibility as `trial`. */
+  crypt?: { task: DropTask; relic?: RelicId };
   /** A Hall's objectives, same visibility as `trial`. */
   hall?: { challenges: string[] };
   /** A reward sprite to show in the room's right lane (content kit). Not sent by the server yet: which rooms carry one is decided in content-kit-10. */
@@ -91,6 +93,10 @@ export interface TeamView {
     rev: number;
     /** Armed items waiting for their trigger (Greedy Hands, Scavenger Bag, Mimic Lure), by id; out of the hotbar. */
     armed?: string[];
+    /** A started crypt (crypt-04): its room and progress; the team cannot leave until it is done. */
+    cryptRun?: { room: RoomId; progress: Record<string, number> } | null;
+    /** Relics held (crypt-04: a crypt whose relic the team holds is cleared). */
+    relics?: RelicId[];
   };
   /** Tracking Rune snapshot of the rivals (sys-06 / item-11); absent in fixtures. */
   sightings?: Sighting[];
@@ -173,6 +179,10 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     if (state.bypassed.includes(id)) view.bypassed = true;
     if (content && r.chest) view.chest = { emptied: emptiedChests.includes(id) }; // never `mimic` (room-types-01)
     if (content && r.trial) view.trial = { task: r.trial.task };
+    if (content && r.crypt) {
+      const relic = cryptRelic(board, r.labyrinth, rules);
+      view.crypt = { task: r.crypt.task, ...(relic ? { relic } : {}) };
+    }
     if (content && r.hall) view.hall = { challenges: [...r.hall.challenges] };
     if (kindKnown && r.kind === 'teleport') view.portal = true;
     if (inFog && r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';
@@ -206,6 +216,8 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       moves: availableMoves(board, state),
       rev: state.rev,
       armed: state.armed.map((a) => a.item),
+      cryptRun: state.cryptRun,
+      relics: state.relics,
     },
     sightings: state.sightings,
     hints: state.hints,

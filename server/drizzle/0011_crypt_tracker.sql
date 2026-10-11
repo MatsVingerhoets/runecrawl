@@ -1,0 +1,1 @@
+ALTER TYPE "public"."drop_tracker" ADD VALUE 'crypt';

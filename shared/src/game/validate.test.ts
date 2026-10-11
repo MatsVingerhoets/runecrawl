@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { teleportBoard, tinyBoard } from './fixtures.js';
+import { simpleTask } from './engine.js';
 import { validateBoard } from './validate.js';
 import type { Board, Room } from './types.js';
 
@@ -94,10 +95,10 @@ describe('special room kinds (room-types-01)', () => {
     expect(problems(withRooms([{ kind: 'trial' }]))).toMatch(/trial room s0 has no trial task/);
     expect(problems(withRooms([{ kind: 'ancient-portal' }]))).toMatch(/single ancient portal/);
     expect(problems(withRooms([{ kind: 'hall' }, { kind: 'hall' }]))).toMatch(/2 hall rooms, at most 1/);
-    expect(problems(withRooms([{ kind: 'crypt' }, { kind: 'crypt' }], 'bone-key'))).toMatch(/2 crypt rooms, at most 1/);
+    expect(problems(withRooms([{ kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }, { kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }], 'bone-key'))).toMatch(/2 crypt rooms, at most 1/);
   });
   it('a vault or crypt reached only through its door is no soft-lock: the team inside walks out the way it came', () => {
-    expect(validateBoard(withRooms([{ kind: 'crypt' }], 'bone-key'))).toEqual({ ok: true, problems: [] });
+    expect(validateBoard(withRooms([{ kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }], 'bone-key'))).toEqual({ ok: true, problems: [] });
     expect(validateBoard(withRooms([{ kind: 'vault' }], 'key:iron'))).toEqual({ ok: true, problems: [] });
     // entered by a keyless one-way tunnel, left only through a door: still a soft-lock
     const b = withRooms([{ kind: 'vault' }], 'key:iron');

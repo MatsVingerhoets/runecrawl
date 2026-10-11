@@ -86,7 +86,7 @@ const specs: GridSpec[] = [
 export const PLACEHOLDER_ID = 'placeholder-v2';
 
 /** The placeholder board under an event's rules (room-types-02: the room-type distribution comes from them). */
-export const buildPlaceholder = (rules: Parameters<typeof gridBoard>[3] & GridRules) => gridBoard(PLACEHOLDER_ID, 'Placeholder dungeon', specs, rules);
+export const buildPlaceholder = (rules: GridRules) => gridBoard(PLACEHOLDER_ID, 'Placeholder dungeon', specs, rules);
 
 /** The placeholder board under the default rules (every event without room / crypt overrides plays this one). */
 export const placeholderBoard = buildPlaceholder(DEFAULT_RULES);

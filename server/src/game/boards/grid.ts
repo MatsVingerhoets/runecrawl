@@ -38,7 +38,7 @@ export interface GridSpec {
   crypt?: boolean;
 }
 
-export type GridRules = Pick<EventRules, 'rooms' | 'ca' | 'rewards'>;
+export type GridRules = Pick<EventRules, 'rooms' | 'ca' | 'rewards' | 'crypt'>;
 
 export interface GridResult {
   labyrinth: Labyrinth;
@@ -326,7 +326,8 @@ function assignKinds(
   // crypt: one per relic labyrinth, on the deepest free dead end, behind the bone door
   if (crypt) {
     const cell = deadEnd();
-    if (cell) out.set(key(...cell), { kind: 'crypt', door: 'bone-key' });
+    const task = rules.crypt.taskPool[Math.floor(rnd() * rules.crypt.taskPool.length)];
+    if (cell && task) out.set(key(...cell), { kind: 'crypt', door: 'bone-key', fields: { crypt: { task } } });
   }
 
   // the special draw (the hall takes one of the slots)
@@ -419,7 +420,7 @@ function trialTask(base: DropTask): DropTask {
  * Chains grid labyrinths into a board: boss(i) → entry(i+1). With `rules`, every labyrinth gets the room-type
  * distribution, and labyrinth i a crypt when `crypt.relics[i]` exists (crypt-05).
  */
-export function gridBoard(id: string, name: string, specs: GridSpec[], rules?: GridRules & Pick<EventRules, 'crypt'>): Board {
+export function gridBoard(id: string, name: string, specs: GridSpec[], rules?: GridRules): Board {
   const parts = specs.map((s, i) => gridLabyrinth(rules ? { ...s, rules, crypt: i < rules.crypt.relics.length } : s));
   const rooms: Room[] = parts.flatMap((p) => p.rooms);
   const edges: Edge[] = parts.flatMap((p) => p.edges);
