@@ -811,3 +811,13 @@ Round-2 directions: common — faint warm light glow / a few quiet drifting dust
 | glow-2 | 64 | 9732 | glow prompt, `bypass_prompt_expansion` | clean, but every frame is a different orb/medallion — not one glow pulsing |
 
 **Finding:** RD's automatic prompt expansion turns small-effect prompts into scenes/creatures; with `bypass_prompt_expansion` the output is clean. Use ≥ 48 px.
+
+## Batch 17 — Board HD, ToA (`art/BOARD-HD.md`, owner 2026-10-11: board in the detailed item style, ~$15)
+
+### `board-hd-01` floor — `rd_pro__default` 128×128 (1×), `bypass_prompt_expansion`, 2 images per row
+
+| takes | settings | prompt | cost | verdict |
+|---|---|---|---|---|
+| a, b | `tile_x` + `tile_y` ON | "top-down view of an ancient desert tomb floor, large worn rough-cut sandstone slabs in a loose irregular grid, thin dark mortar joints, soft shallow chips on the slab edges, a faint dusting of sand, warm dark brown and muted ochre tones, low contrast, calm and even flat lighting, no symbols, no objects, no cracks across slabs" | $0.36, balance $13.77 | **Unusable:** a ~64-px tile in the middle of a grey frame full of red pseudo-text, the same frame in both takes. |
+| c, d | `tile_x` + `tile_y` ON | "A seamless floor texture that fills the entire image edge to edge, no border, no frame, no background, no text. Seen straight from above: the floor of a dark ancient desert tomb, large worn rough-cut sandstone slabs of uneven sizes laid in a loose irregular pattern, thin dark brown mortar joints, soft shallow chips on the slab edges, a faint dusting of sand in the joints. Dark warm brown and muted dusty ochre, low contrast, calm, evenly lit, no highlights, no symbols, no objects." | $0.36, balance $13.41 | **Unusable, identical frame + red text in the same pixels** → not the prompt: RD Pro with BOTH tiling flags at 128×128 is broken. Do not use tile flags at this size. |
+| **e, f** | tiling OFF (at 1× the room floor is ONE 128×120 piece, it never repeats inside a room) | as c, d without "seamless" | $0.36, balance $13.05 | **Clean.** e: lum 87, 29 colours, lighter and darker slabs mixed (busier). f: lum 80, 33 colours, calmer, strong dark joints. In a real room: `/art/board-hd-01-floor-compare.png` (old · e · f), full screens `/art/board-hd-01-old-1920.png`, `-takeE-1920.png`, `-takeF-1920.png`. My pick **f**; awaiting the owner. |

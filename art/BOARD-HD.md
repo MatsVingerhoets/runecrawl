@@ -67,8 +67,10 @@ heroes, never on the floor.
 
 ## 4. Generation recipe
 
-- `rd_pro__default` ($0.18 a take); `tile_x` / `tile_y` ON for the floor and wall strips so they
-  repeat seamlessly; width/height = the file size above (≤ 256).
+- `rd_pro__default` ($0.18 a take); width/height = the file size above (≤ 256).
+- **No `tile_x` + `tile_y` at 128×128**: RD Pro returns a small tile inside a grey frame with red
+  pseudo-text (batch 17 takes a–d, $0.72 lost). At 1× nothing needs to tile: a room's floor is one
+  128×120 piece, and the strips are as long as the room. (`tile_x` alone worked on the 46-px hotbar.)
 - Quiet parts (floor, walls): **prompt expansion OFF** (it adds props); content: ON, like the icons.
 - Every part after the floor gets the **approved floor (and walls) as `reference_images`**, so
   the set stays one family.
