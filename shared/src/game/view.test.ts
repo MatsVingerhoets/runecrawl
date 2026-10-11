@@ -84,3 +84,28 @@ describe('task modifiers in the view (sys-08)', () => {
     expect(plain.taskModifiers).toBeUndefined();
   });
 });
+
+describe("Tomb-Seer's Eye (crypt-02)", () => {
+  const seer = (s: TeamState): TeamState => ({ ...s, relics: ['tomb-seers-eye'] });
+  it('adds the ring one step beyond the fog, kind only: no name, task, chest contents, exits or edges', () => {
+    const s1 = (move(board, initialState(board), 'a') as { state: TeamState }).state; // fog: start, a, boss1, chest
+    expect(buildTeamView(board, s1, []).rooms.map((r) => r.id)).not.toContain('entry2');
+    const v = buildTeamView(board, seer(s1), []);
+    expect(v.rooms.find((r) => r.id === 'entry2')).toEqual({ id: 'entry2', labyrinth: 'L2', kind: 'task', name: '', x: 3, y: 0, visited: false, intel: { kind: true } });
+    expect(v.edges.some((e) => e.from === 'entry2' || e.to === 'entry2')).toBe(false);
+    expect(JSON.stringify(v)).not.toContain('Big bones');
+    // from the entrance: the chest room two steps out shows it is a chest, never whether it was emptied
+    const chest = buildTeamView(board, seer(initialState(board)), []).rooms.find((r) => r.id === 'chest');
+    expect(chest).toMatchObject({ kind: 'chest', name: '', intel: { kind: true } });
+    expect(chest?.chest).toBeUndefined();
+  });
+  it('fog rooms stay as they are, stored intel keeps its extra layers, and a teleport is never seen through', () => {
+    const s0 = seer(initialState(board));
+    expect(buildTeamView(board, s0, []).rooms.find((r) => r.id === 'a')?.intel).toBeUndefined();
+    const withExits = buildTeamView(board, { ...s0, intel: { boss1: { exits: true } } }, []).rooms.find((r) => r.id === 'boss1');
+    expect(withExits?.intel).toEqual({ kind: true, exits: true });
+    const tb = teleportBoard();
+    const atTp: TeamState = { ...seer(initialState(tb)), currentRoom: 'a', visited: ['start', 'a'] }; // fog: start, a, tp
+    expect(buildTeamView(tb, atTp, []).rooms.map((r) => r.id)).not.toContain('boss1');
+  });
+});

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import {
   itemName,
   RARITIES,
+  RELIC_TEXT,
+  RELICS,
   REWARD_POOLS,
   type EventRules,
   type TeamState,
@@ -323,6 +325,31 @@ export function AdminPage() {
                 </label>{" "}
                 <button>Apply</button>
               </form>
+              {t.state && (
+                <form
+                  className="fix"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const f = new FormData(e.currentTarget);
+                    void run("PUT", `/api/admin/teams/${t.id}/state`, {
+                      relics: RELICS.filter((r) => f.get(r) === "on"),
+                    });
+                  }}
+                >
+                  Relics (until crypts exist):{" "}
+                  {RELICS.map((r) => (
+                    <label key={r}>
+                      <input
+                        type="checkbox"
+                        name={r}
+                        defaultChecked={t.state!.relics?.includes(r)}
+                      />{" "}
+                      {RELIC_TEXT[r].name}{" "}
+                    </label>
+                  ))}
+                  <button>Save relics</button>
+                </form>
+              )}
             </div>
           ))}
           {ov.teams.length < ov.limits.maxTeams && (

@@ -2,6 +2,7 @@ import type { Board, DropTask, RoomId, TeamState } from './types.js';
 import type { EventRules } from './rules.js';
 import { itemName } from './items.js';
 import { requirementScore } from './engine.js';
+import { RELIC_TEXT } from './crypt.js';
 
 /**
  * One row of the team panel's Active Effects (team-panel-02, docs/TEAM-ACTIVITY-PANEL.md §2): everything the generic
@@ -21,7 +22,8 @@ export interface ActiveEffect {
   target?: number;
   /** How many of a held protection the team has (stacked Shields). */
   count?: number;
-  expiresOn: 'trigger' | 'completion' | 'manual';
+  /** `permanent`: a relic (crypt-02), kept for the rest of the event. */
+  expiresOn: 'trigger' | 'completion' | 'manual' | 'permanent';
 }
 
 type Rules = Pick<EventRules, 'hostile' | 'scavengerBag' | 'greedyHands'>;
@@ -58,11 +60,12 @@ const sourceName = (source: string): string => (source === 'cursed-shrine' ? 'Cu
 
 /**
  * The team's persistent, pending and conditional effects, derived from its state alone (never another team's):
- * held protections, pouched units, armed items, the Blood Contract, task and reward modifiers, the Cursed Shrine, an
+ * relics, held protections, pouched units, armed items, the Blood Contract, task and reward modifiers, the Cursed Shrine, an
  * accepted Trial. A new effect is a new branch here — the panel renders whatever comes out.
  */
 export function activeEffects(state: TeamState, board: Board, rules: Rules): ActiveEffect[] {
   const out: ActiveEffect[] = [];
+  for (const r of state.relics) out.push({ id: `relic:${r}`, type: 'relic', name: RELIC_TEXT[r]?.name ?? r, icon: r, description: RELIC_TEXT[r]?.description ?? 'A relic from a crypt.', condition: 'Kept for the rest of the event.', expiresOn: 'permanent' });
   for (const p of rules.hostile.order) {
     const n = state.inventory[p] ?? 0;
     if (n > 0) out.push({ id: `held:${p}`, type: p, name: itemName(p), icon: p, ...PROTECTION_TEXT[p]!, count: n, expiresOn: 'trigger' });

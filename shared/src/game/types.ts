@@ -1,6 +1,6 @@
 /** Pure board + team-state model. No hidden information is stripped here: that is the server's job (fog of war). */
 
-import type { Rarity, RewardPool } from './rules.js';
+import type { Rarity, RelicId, RewardPool } from './rules.js';
 
 export type RoomId = string;
 export type LabyrinthId = string;
@@ -158,6 +158,8 @@ export interface TeamState {
   shrine: { room: RoomId } | null;
   /** Labyrinths whose crypt this team opened (crypt-04): no more Bone Fragments drop there (§7a). */
   crypts: LabyrinthId[];
+  /** Relics earned in crypts (§7a, crypt-02): permanent passive buffs, never stolen or lost. */
+  relics: RelicId[];
   /** Combat Achievement objectives: room bonuses earned, Hall choices, Challenge Doors opened (ca-*). */
   ca: { roomBonus: RoomId[]; halls: Record<RoomId, { choice: string }>; doors: string[] };
 }

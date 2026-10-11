@@ -7,18 +7,15 @@
 
 **HANDOFF 2026-10-11 — read this first.**
 - **Current focus:** the crypt system (spec `docs/DUNGEON-SYSTEMS.md` §7a; DECISIONS 2026-10-10 lists the rejected relic ideas, so don't re-propose them, and 2026-10-11 records the crypt-01 design). Tickets `crypt-01`…`crypt-06` in `.daedalus/tickets/`.
-- **Just completed: `crypt-01` DONE.**
+- **Just completed: `crypt-02` DONE** (relics + Tomb-Seer's Eye: `TeamState.relics`, `seerRing` kind-only ring in `buildTeamView`, permanent chips, admin Relics checkboxes; your dev team holds the Eye — turn 'reveal board' off to see it; compare https://runecrawl-dev.matsv.me/art/crypt-02-seer-compare.png). **Before that, `crypt-01` DONE:**
   - Bone Fragment / Bone Key are registry items with the new activation `carried` (no pool, not stealable or sealable, no Use; the modal shows `usage`); the hotbar order is keys → fragment → Bone Key → the rest.
   - Rules: `crypt: { relics: ['tomb-seers-eye','foragers-pouch'] (by labyrinth order), fragmentChance 0.25, fragmentsPerKey 3 }`.
   - State: `TeamState.crypts` (opened crypts; STATE_VERSION 5).
   - `shared/src/game/crypt.ts`: `boneDropOn` (seeded stream `'bone'`) and `cryptRelic`. The engine's `arrive` calls `dropLabyrinthItems` when the labyrinth changes.
   - The server's `grantRoomRewards` writes `reward_log` rows with `source 'bone'`, which become feed lines.
-  - Verified: 467 tests, lint and typecheck pass. Live preview checked: https://runecrawl-dev.matsv.me/preview?scene=item-modal&item=bone-fragment&items=bone-fragment. Bone Key icon = the earlier bone key take 3 (installed; ring hole cleared like the metal keys), Bone Fragment shows the unknown placeholder until `crypt-06`.
-- **Exactly where we left off:** `crypt-01` is committed. The next ticket, `crypt-02`, has not been started, and the working tree is clean.
-- **Next concrete step — `crypt-02` (relics + Tomb-Seer's Eye):**
-  - add `relics: RelicId[]` to TeamState;
-  - add a dev grant;
-  - add the Eye in `shared/src/game/view.ts`: room KIND two steps beyond visited rooms, not task / contents;
+  - Verified: 467 test- **Exactly where we left off:** `crypt-02` committed; `crypt-03` not started; working tree clean.
+- **Next concrete step — `crypt-03` (Forager's Pouch):** `pouch: number` in TeamState + `crypt.pouchSize` (10) rule; in the progress router (`shared/src/game/progress.ts` / server Dink path) count units that went to NO tracker while the team holds `foragers-pouch`; at `pouchSize` create a normal Monster Room offer (`source: 'pouch'`, reuse `monsterRewardOn`-style choose-pool) and reset; chip shows the count; feed line; tests.
+/view.ts`: room KIND two steps beyond visited rooms, not task / contents;
   - add relic chips in the team effects row.
   - Then `crypt-03` (Forager's Pouch: `pouch` count + `crypt.pouchSize` 10; off-task drops via the progress router `shared/src/game/progress.ts`; a roll from the normal Monster table).
 - **Blockers:** `crypt-04` (the room, the bone door opened by `bone-key`, `crypt.taskPool`, sets `crypts`) needs `room-types-01` / `03`; `crypt-05` (generator) needs `room-types-02`. `RoomKind` is still start/task/chest/boss/teleport. `crypt-06` art: state the RD cost and get the owner's OK before any spend.
@@ -125,7 +122,7 @@ Art threads alongside, owner-paced (one sprite at a time): `sys-15` effect visua
 - `scaffold-monorepo` done: npm workspaces (shared/server/client), Fastify + Vite middleware on one port in dev, static serving in prod, `/api/health`, Vitest, ESLint + typecheck, multi-stage Dockerfile. Dev command registered (`npm run dev`).
 
 ## In progress / where we left off
-- **2026-10-11: see the HANDOFF block at the top** — `crypt-01` done; next `crypt-02`. Entries below are older and may be stale.
+- **2026-10-11: see the HANDOFF block at the top** — `crypt-01` + `crypt-02` done; next `crypt-03`. Entries below are older and may be stale.
 - **item-icons-01 (doing, 2026-10-03): pass 4 built and committed (`f43065e`), waiting for the owner's verdict** — see the NOW block above for the exact next step. Tooling for the loop: `scripts/icon-kit.mjs` (authoring, letter map K), `scripts/kit-palette.mjs` (`ITEM_ROWS`), `scripts/content-check.mjs --icon`, `scripts/sprite-scale.mjs`, `scripts/icon-row.mjs`, `scripts/design-index.mjs`; icon map `client/src/game/itemIcon.ts` (+ fallback test). Prompt log: `art/PROMPTS.md` batch 12 (pass-3 table, rows 13–31, pass-4 table). Headless-browser notes: tabs freeze after timeouts — close via CDP (`curl http://172.23.0.3:9222/json/list` → `/json/close/<id>`), retry if the sidecar restarts, and check `ls -t /tmp/daedalus-browse/*.png | head -1` before cropping.
 - **Fog of war 5 (doing, 2026-09-29): integration verified, waiting on the owner's sign-off.** Checked on `/` with the seeded event (dev `login-as` route; moves via the admin state endpoint so updates arrive as real WS nudges): mist retreat / close and veil fade trigger from real updates, reveal-all shows every room with no veil, 58 fps canvas, ~9 ms per mist redraw. Evidence table (15 criteria) in `art/FOG-OF-WAR.md`, captures `/art/fog-live-settled|retreat|close|reveal.png`, layering table in `art/ROOM-KIT.md`, `cloudPuffCut` moved into `FOG`, reveal-all test (119 tests). The owner's dev team state was restored after testing (visited Entrance + Giant rats, current `sewers-1-0`); 4 `team.state.fix` rows were added to `admin_log`. **Next:** the owner judges the `FOG` values, in particular `veilOpacity` 0.65 (the neighbour's enemy sprite + label stay readable, criterion 4) → record the agreed values, close the ticket and the fog epic.
 - Fog of war v3 (tickets 03 + 04 done, owner-approved): `fogField()` + `fogMist.ts` (CPU mist, 4 px, 12 fps), transitions in `PixiBoard.tsx`; `/preview?scene=fog-a|c|d|b`.
@@ -137,7 +134,7 @@ Art threads alongside, owner-paced (one sprite at a time): `sys-15` effect visua
 - Dev hook: `window.__rc = { world, layer, app, fog }` on `/preview` (captures: stop `app.ticker`, call `mist.update(clock, mix)` to pin a transition frame).
 
 ## Next steps
-- **First: `crypt-02` → `crypt-03`, then room-types-01/02/03, then `crypt-04` → `crypt-05`, `crypt-06` art (RD cost first). Details in the HANDOFF block.** The older list below predates it.
+- **First: `crypt-03`, then room-types-01/02/03, then `crypt-04` → `crypt-05`, `crypt-06` art (RD cost first). Details in the HANDOFF block.** The older list below predates it.
 0. Owner verdict on `item-icons-01` pass 4 + cloak pass 5 and on `hud-05` (bigger board, HUD row + team panel at board width) → close the icons ticket (ticket file + `FEATURES.md`) or one more pass on the named icons / layout tuning.
 0b. `anim-01-chest-open` (chest item animation in the HUD, after the icons).
 0c. Owner decisions still open: `boss-reward-03-placement-badge` form (owner's pick before drawing), room-types track order (`room-types-01-kinds-and-view` unblocks mimic chests), `sys-09` kill path.

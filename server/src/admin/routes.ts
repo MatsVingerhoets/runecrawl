@@ -148,7 +148,7 @@ export async function adminRoutes(app: FastifyInstance, opts: { db: Db }): Promi
   app.put<{ Params: { id: string }; Body: Parameters<typeof admin.fixTeamState>[2] }>('/api/admin/teams/:id/state', guard, async (req, reply) => {
     try {
       const state = await admin.fixTeamState(db, req.params.id, req.body ?? {});
-      await admin.logAdmin(db, req.auth!.userId, 'team.state.fix', { teamId: req.params.id, patch: req.body, result: { currentRoom: state.currentRoom, currentRoomDone: state.currentRoomDone } });
+      await admin.logAdmin(db, req.auth!.userId, 'team.state.fix', { teamId: req.params.id, patch: req.body, result: { currentRoom: state.currentRoom, currentRoomDone: state.currentRoomDone, relics: state.relics } });
       await nudge();
       return { ok: true, state };
     } catch (err) {

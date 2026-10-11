@@ -191,6 +191,14 @@ describe.skipIf(!handle)('admin API', () => {
     const after = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.a })).json().view;
     expect(after.state.currentRoom).toBe(boss);
 
+    // crypt-02: relics are granted / taken here until crypts exist; the team panel shows them as permanent effects
+    expect((await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { relics: ['wishing-well'] })).statusCode).toBe(400);
+    const granted = await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { relics: ['tomb-seers-eye'] });
+    expect(granted.json().state.relics).toEqual(['tomb-seers-eye']);
+    const seer = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.a })).json().view;
+    expect(seer.activeEffects).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'relic:tomb-seers-eye', expiresOn: 'permanent' })]));
+    expect((await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { relics: [] })).json().state.relics).toEqual([]);
+
     const log = await handle!.db.select().from(schema.adminLog).where(eq(schema.adminLog.adminUserId, userIds.boss!));
     expect(log.map((l) => l.action)).toEqual(expect.arrayContaining(['event.create', 'team.create', 'user.rsn', 'event.password', 'drop.undo', 'team.state.fix']));
     await handle!.db.delete(schema.adminLog).where(eq(schema.adminLog.adminUserId, userIds.boss!));

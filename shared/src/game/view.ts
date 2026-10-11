@@ -2,6 +2,7 @@ import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './eng
 import { DEFAULT_RULES, type EventRules } from './rules.js';
 import { effectiveTask, modifierSummary } from './modifiers.js';
 import { activeEffects, type ActiveEffect } from './effects.js';
+import { seerRing } from './crypt.js';
 import type { FeedEntry } from './feed.js';
 import type { LabyrinthId, Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, PendingReward, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
 
@@ -139,9 +140,11 @@ export function knownRooms(board: Board, state: TeamState): Set<RoomId> {
  */
 export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands'> = DEFAULT_RULES): TeamView {
   const fog = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
-  const known = revealAll ? fog : knownRooms(board, state);
+  // crypt-02: the Tomb-Seer's Eye adds the ring beyond the fog as kind-only intel (computed, never stored)
+  const seen = !revealAll && state.relics.includes('tomb-seers-eye') ? seerRing(board, fog) : new Set<RoomId>();
+  const known = revealAll ? fog : new Set([...knownRooms(board, state), ...seen]);
   const intelOf = (id: RoomId): RoomIntel | undefined => {
-    const i = state.intel[id];
+    const i = seen.has(id) ? { kind: true as const, ...state.intel[id] } : state.intel[id];
     return i && Object.keys(i).length > 0 ? i : undefined;
   };
   const rooms: RoomView[] = [...known].map((id) => {

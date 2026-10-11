@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, ne } from 'drizzle-orm';
-import { DEFAULT_RULES, effectiveTask, normalizeState, resolveEventRules, reverseUnit, RulesError, taskComplete, validateRules, withdrawRoomRewards, type EventRules, type RulesOverride, type TeamState, type Tracker } from '@runecrawl/shared';
+import { DEFAULT_RULES, effectiveTask, normalizeState, RELICS, resolveEventRules, reverseUnit, RulesError, taskComplete, validateRules, withdrawRoomRewards, type EventRules, type RulesOverride, type TeamState, type Tracker } from '@runecrawl/shared';
 import { grantRoomRewards, voidBossClear } from '../game/rewardLog.js';
 import { schema, type Db } from '../db/index.js';
 import { getBoard } from '../game/boards/index.js';
@@ -241,7 +241,7 @@ export async function undoDrop(db: Db, dropId: string) {
 }
 
 /** Admin override of a team's position/state. Everything is validated against the board. */
-export async function fixTeamState(db: Db, teamId: string, patch: { currentRoom?: string; currentRoomDone?: boolean; inventory?: Record<string, number> }) {
+export async function fixTeamState(db: Db, teamId: string, patch: { currentRoom?: string; currentRoomDone?: boolean; inventory?: Record<string, number>; relics?: string[] }) {
   const team = await db.query.teams.findFirst({ where: eq(schema.teams.id, teamId) });
   if (!team) throw new AdminError('unknown team', 404);
   const event = (await db.query.events.findFirst({ where: eq(schema.events.id, team.eventId) }))!;
@@ -275,6 +275,11 @@ export async function fixTeamState(db: Db, teamId: string, patch: { currentRoom?
         if (n > 0) inv[item.trim()] = n;
       }
       next.inventory = inv;
+    }
+    if (patch.relics !== undefined) {
+      // crypt-02: until crypts exist (crypt-04) relics are granted / taken here; the set replaces the team's list
+      if (!Array.isArray(patch.relics) || patch.relics.some((r) => !(RELICS as readonly string[]).includes(r))) throw new AdminError(`relics must be a list of ${RELICS.join(', ')}`);
+      next.relics = RELICS.filter((r) => patch.relics!.includes(r));
     }
     next = normalizeState(board, next);
     // reward-02: an admin confirming "room done" is a completion like any other — the offer and the key roll follow

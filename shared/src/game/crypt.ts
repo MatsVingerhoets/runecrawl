@@ -3,10 +3,11 @@
  * into the Bone Key (crypt-01). Pure and seeded; the server calls `boneDropOn` next to the Monster reward. Fragments and
  * key vanish when the team enters another labyrinth (`dropLabyrinthItems`, in the engine's arrival).
  */
+import { exits, otherEnd } from './engine.js';
 import { BONE_FRAGMENT, BONE_KEY } from './items.js';
 import { earnsMonsterReward } from './pending.js';
 import type { EventRules, RelicId } from './rules.js';
-import type { Board, LabyrinthId, TeamState } from './types.js';
+import type { Board, LabyrinthId, RoomId, TeamState } from './types.js';
 
 type Rules = Pick<EventRules, 'crypt'>;
 
@@ -33,4 +34,27 @@ export function boneDropOn(board: Board, before: TeamState, after: TeamState, ru
   const inventory: Record<string, number> = { ...after.inventory, [BONE_KEY]: 1 };
   delete inventory[BONE_FRAGMENT];
   return { state: { ...after, inventory }, dropped: BONE_KEY };
+}
+
+/** Relic names and their passive, in the words the team panel shows (§7a table). */
+export const RELIC_TEXT: Readonly<Record<RelicId, { name: string; description: string }>> = {
+  'tomb-seers-eye': { name: "Tomb-Seer's Eye", description: 'Rooms two steps from where you have been show what kind of room they are.' },
+  'foragers-pouch': { name: "Forager's Pouch", description: 'Drops that count toward no task fill the pouch; a full pouch gives a Monster Room reward.' },
+};
+
+/** A relic joins the team for good (a cleared crypt; until crypt-04, the admin). Holding it already changes nothing. */
+export const grantRelic = (state: TeamState, relic: RelicId): TeamState => (state.relics.includes(relic) ? state : { ...state, relics: [...state.relics, relic] });
+
+/**
+ * Tomb-Seer's Eye (§7a): the ring one step beyond the normal fog — rooms reached by one more exit from a room the team
+ * sees (`fog`: visited + their neighbours), never across a teleport, not already in the fog. The view shows their KIND only.
+ */
+export function seerRing(board: Board, fog: ReadonlySet<RoomId>): Set<RoomId> {
+  const ring = new Set<RoomId>();
+  for (const id of fog) for (const e of exits(board, id)) {
+    if (e.teleport) continue;
+    const next = otherEnd(e, id);
+    if (!fog.has(next)) ring.add(next);
+  }
+  return ring;
 }

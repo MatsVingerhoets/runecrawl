@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { boneDropOn, cryptRelic } from './crypt.js';
-import { applyDrop, initialState, move, relocate } from './engine.js';
+import { boneDropOn, cryptRelic, grantRelic, RELIC_TEXT } from './crypt.js';
+import { activeEffects } from './effects.js';
+import { applyDrop, initialState, move, normalizeState, relocate } from './engine.js';
 import { tinyBoard } from './fixtures.js';
 import { BONE_FRAGMENT, BONE_KEY } from './items.js';
 import { DEFAULT_RULES, validateRules, type EventRules } from './rules.js';
@@ -62,5 +63,19 @@ describe('Bone Fragments (crypt-01)', () => {
     expect(ok(move(board, atBoss, 'entry2')).state.inventory).toEqual({ shield: 1 });
     expect(ok(move(board, { ...atBoss, currentRoom: 'a', inventory: { [BONE_KEY]: 1 } }, 'boss1')).state.inventory).toEqual({ [BONE_KEY]: 1 }); // same labyrinth: kept
     expect(ok(relocate(board, { ...atBoss, inventory: { [BONE_KEY]: 1 } }, 'b')).state.inventory).toEqual({});
+  });
+});
+
+describe('relics (crypt-02)', () => {
+  it('a relic is granted once and kept; older saves get an empty list', () => {
+    const s = grantRelic(grantRelic(initialState(board), 'tomb-seers-eye'), 'tomb-seers-eye');
+    expect(s.relics).toEqual(['tomb-seers-eye']);
+    const old = { ...initialState(board) } as Partial<TeamState> & Pick<TeamState, 'currentRoom'>;
+    delete old.relics;
+    expect(normalizeState(board, old).relics).toEqual([]);
+  });
+  it('shows each relic as a permanent chip with its name and passive', () => {
+    const chips = activeEffects({ ...initialState(board), relics: ['tomb-seers-eye'] }, board, DEFAULT_RULES);
+    expect(chips[0]).toEqual({ id: 'relic:tomb-seers-eye', type: 'relic', name: "Tomb-Seer's Eye", icon: 'tomb-seers-eye', description: RELIC_TEXT['tomb-seers-eye'].description, condition: 'Kept for the rest of the event.', expiresOn: 'permanent' });
   });
 });
