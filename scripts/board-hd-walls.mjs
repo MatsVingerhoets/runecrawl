@@ -27,7 +27,7 @@ save('corner_bl_01', crop(0, 112, 16, 16));
 save('corner_br_01', crop(112, 112, 16, 16));
 
 // corridor wall bands (18 px each side), over the passage pieces' floor strip
-const band = (name, isWall, sx, sy) => {
+const band = (name, isWall) => {
   const p = PNG.sync.read(fs.readFileSync(`art/gen/${name}.png`));
   for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) {
     const w = isWall(x, y); if (!w) continue;

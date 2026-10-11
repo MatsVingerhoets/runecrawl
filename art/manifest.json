@@ -206,34 +206,34 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — stone jambs/lintel + bronze bars; replaces the gate-kit v3 piece."
+      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — face-on over the top wall; thick bronze bars, rails, rivets, verdigris."
     },
     {
       "name": "gate_bottom_closed_01",
       "file": "gate_bottom_closed_01.png",
       "w": 64,
-      "h": 16,
+      "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — stone jambs/lintel + bronze bars; replaces the gate-kit v3 piece."
+      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the bottom wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); thick bronze bars, rails, rivets, verdigris."
     },
     {
       "name": "gate_left_closed_01",
       "file": "gate_left_closed_01.png",
-      "w": 16,
+      "w": 32,
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — stone jambs/lintel + bronze bars; replaces the gate-kit v3 piece."
+      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the left wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); thick bronze bars, rails, rivets, verdigris."
     },
     {
       "name": "gate_right_closed_01",
       "file": "gate_right_closed_01.png",
-      "w": 16,
+      "w": 32,
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — stone jambs/lintel + bronze bars; replaces the gate-kit v3 piece."
+      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the right wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); thick bronze bars, rails, rivets, verdigris."
     },
     {
       "name": "gate_top_open_01",
@@ -242,34 +242,34 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — raised: frame rows only, the door piece shows through; replaces the gate-kit v3 piece."
+      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — face-on over the top wall; raised: rails, posts and bar tips, the white opening made transparent."
     },
     {
       "name": "gate_bottom_open_01",
       "file": "gate_bottom_open_01.png",
       "w": 64,
-      "h": 16,
+      "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — raised: frame rows only, the door piece shows through; replaces the gate-kit v3 piece."
+      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the bottom wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); raised: rails, posts and bar tips, the white opening made transparent."
     },
     {
       "name": "gate_left_open_01",
       "file": "gate_left_open_01.png",
-      "w": 16,
+      "w": 32,
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — raised: frame rows only, the door piece shows through; replaces the gate-kit v3 piece."
+      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the left wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); raised: rails, posts and bar tips, the white opening made transparent."
     },
     {
       "name": "gate_right_open_01",
       "file": "gate_right_open_01.png",
-      "w": 16,
+      "w": 32,
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-04): untouched crop of the generated closed gate hd_gate_closed_c.png (wall stone reference + stone/bronze palette) cut by scripts/board-hd-gates.mjs at 1× — raised: frame rows only, the door piece shows through; replaces the gate-kit v3 piece."
+      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the right wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); raised: rails, posts and bar tips, the white opening made transparent."
     },
     {
       "name": "boss_wall_top_01",

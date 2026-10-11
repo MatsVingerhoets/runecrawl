@@ -101,6 +101,28 @@ export const contentSceneView: TeamView = {
 };
 export const contentSceneTeams: TeamToken[] = [];
 
+/**
+ * Gates (board-hd-04): `/preview?scene=gates` — one room with a gated doorway on every side (north + west locked,
+ * east + south unlocked), so all eight gate pieces (top / bottom / left / right × closed / open) stand in real walls.
+ */
+export const gatesSceneView: TeamView = {
+  board: { id: 'gates-scene', name: 'Gates scene', labyrinths: [{ id: 'g', name: 'Gates — four doorways', theme: 'toa', grid: { cols: 3, rows: 3 } }] },
+  rooms: [
+    { id: 'g-c', labyrinth: 'g', kind: 'start', name: 'Entrance', x: 1, y: 1, visited: true },
+    { id: 'g-n', labyrinth: 'g', kind: 'task', name: 'Skeletons: 5 Bones', x: 1, y: 0, visited: true, task: t('Skeletons: 5 Bones', 'Bones', 5) },
+    { id: 'g-e', labyrinth: 'g', kind: 'task', name: 'Ghouls: 4 Bones', x: 2, y: 1, visited: true, task: t('Ghouls: 4 Bones', 'Bones', 4) },
+    { id: 'g-s', labyrinth: 'g', kind: 'chest', name: 'Chest', x: 1, y: 2, visited: true, chest: { emptied: false } },
+    { id: 'g-w', labyrinth: 'g', kind: 'task', name: 'Giant rats: 3 Bones', x: 0, y: 1, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
+  ],
+  edges: [
+    { from: 'g-c', to: 'g-n', door: { key: 'key:bronze', open: false } },
+    { from: 'g-c', to: 'g-w', door: { key: 'key:bronze', open: false } },
+    { from: 'g-c', to: 'g-e', door: { key: 'key:bronze', open: true } },
+    { from: 'g-c', to: 'g-s', door: { key: 'key:bronze', open: true } },
+  ],
+  state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
+};
+
 /** `/preview?scene=intel` (sys-07): Team Green is a live rival next door; Team Blue is a Tracking Rune ghost in the scouted skeleton room, seen 12 minutes ago. */
 export const intelSceneTeams: TeamToken[] = [
   previewTeams[0]!,
