@@ -117,13 +117,13 @@ same lock via `input_palette`.
 
 ## Gates (owner brief 2026-09-29: heavy tomb portcullises for the doorways)
 
-> **Board HD v2 (2026-10-11, owner's gate brief) supersedes the sizes and construction below.** Every orientation and
-> state is its own Retro Diffusion take (`art/PROMPTS.md` batch 17, `scripts/board-hd-gates.mjs` PICKED): `gate_top_*`
+> **Board HD v3 (2026-10-11) supersedes the sizes and construction below.** The RD takes of v2 were rejected by the owner
+> (too loud for the board); the gates are hand-authored at 1× by `scripts/gate-kit-hd.mjs` from six board tones — the wall is
+> the frame, only a dark bronze panel is added (rail, bars, braces, sill, outline). Footprints: `gate_top_*`
 > 64 × 24 face-on over the top wall; `gate_bottom_*` **64 × 32** and `gate_left/right_*` **32 × 64** drawn face-on and
 > spilling `GATE_SPILL` = 8 px over the wall edges (into the corridor and onto the room floor), because a gate squeezed
-> into the 16-px wall top read as stone trim. Bronze is a bright outlined set (palette v3: wall-stone tones + near-black
-> outline + five bronze + two verdigris), never the stone's browns. Open gates keep posts, rails and the bar tips; their
-> white opening is made transparent so the door piece shows through. `/preview?scene=gates` shows all eight pieces.
+> into the 16-px wall top read as stone trim. Open gates keep the rail, the bar tips and the sill, the door piece visible
+> between. `/preview?scene=gates` shows all eight pieces.
 
 A doorway with a door shows a portcullis at both ends of the edge: **closed** while the door is locked
 (`edge.door.open === false`), **raised** once it has been unlocked (`open === true`) — the frame, the lintel and

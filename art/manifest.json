@@ -206,7 +206,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — face-on over the top wall; thick bronze bars, rails, rivets, verdigris."
+      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway under the lintel; rail, thick bars over the passage shadow, braces with rivets, sill."
     },
     {
       "name": "gate_bottom_closed_01",
@@ -215,7 +215,7 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the bottom wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); thick bronze bars, rails, rivets, verdigris."
+      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); rail, thick bars over the passage shadow, braces with rivets, sill."
     },
     {
       "name": "gate_left_closed_01",
@@ -224,7 +224,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the left wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); thick bronze bars, rails, rivets, verdigris."
+      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); rail, thick bars over the passage shadow, braces with rivets, sill."
     },
     {
       "name": "gate_right_closed_01",
@@ -233,7 +233,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the right wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); thick bronze bars, rails, rivets, verdigris."
+      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); rail, thick bars over the passage shadow, braces with rivets, sill."
     },
     {
       "name": "gate_top_open_01",
@@ -242,7 +242,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — face-on over the top wall; raised: rails, posts and bar tips, the white opening made transparent."
+      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway under the lintel; raised: rail, bar tips, sill and outline, the door piece shows through."
     },
     {
       "name": "gate_bottom_open_01",
@@ -251,7 +251,7 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the bottom wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); raised: rails, posts and bar tips, the white opening made transparent."
+      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); raised: rail, bar tips, sill and outline, the door piece shows through."
     },
     {
       "name": "gate_left_open_01",
@@ -260,7 +260,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the left wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); raised: rails, posts and bar tips, the white opening made transparent."
+      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); raised: rail, bar tips, sill and outline, the door piece shows through."
     },
     {
       "name": "gate_right_open_01",
@@ -269,7 +269,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD gates v2 (board-hd-04, owner gate brief): its own Retro Diffusion take (see scripts/board-hd-gates.mjs PICKED) — the right wall is seen from above, so the gate is drawn face-on and spills 8 px over the wall edges (GATE_SPILL); raised: rails, posts and bar tips, the white opening made transparent."
+      "$comment": "Gate kit HD (board-hd-04 v3, hand-authored at 1× by scripts/gate-kit-hd.mjs from the board tones): a dark oxidised-bronze panel the size of the doorway, spilling GATE_SPILL over the wall edges (the margins are transparent, the wall is the frame); raised: rail, bar tips, sill and outline, the door piece shows through."
     },
     {
       "name": "boss_wall_top_01",
