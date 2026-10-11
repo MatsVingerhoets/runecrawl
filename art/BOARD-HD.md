@@ -35,6 +35,14 @@ stuff to follow the newer more detailed style."
 | "everything can be a bit bigger"; 48-px icons liked most | readable at the real zoom; judged at **1920 × 950 and 1280** |
 | Portal "more purple / magenta" | saturated colour is **reserved for magic** (portal, glows), never stone |
 
+## Pyramid identity (owner 2026-10-11: "we still need to make sure it looks like a pyramid styled dungeon")
+
+The floor stays quiet; the Egyptian / pyramid-tomb character lives in the walls, gates and content:
+- **Top wall band:** sandstone blocks with a carved strip of hieroglyphs (eye, ankh, scarab, birds, reeds), faded teal / red paint in the carvings, a thin worn-gold trim.
+- **Side + bottom walls, corners:** the same sandstone blocks; corners as small square pillars with a lotus / papyrus capital.
+- **Gates:** sandstone frame, bronze bars (not plain iron).
+- **Content:** entrance as a pyramid doorway, chest with gold trim, scarab / ankh accents.
+
 ## 1. Density
 
 - **Authored at 1×**: one art pixel = one screen pixel at board zoom 1 (was 2×2). The cell is

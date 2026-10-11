@@ -1,6 +1,6 @@
 ---
 title: Generate the HD floor tile
-status: doing
+status: done
 created: 2026-10-11
 updated: 2026-10-11
 ---
@@ -15,4 +15,4 @@ Acceptance criteria:
 - [x] passage floors (owner): door pieces + corridors at 1× with F's floor (`scripts/board-hd-passages.mjs`)
 - [x] owner: variants "look great"; passages must line up better → v2: one continuous strip per passage + sill line (`/art/board-hd-01-passages-compare.png`)
 - [x] owner: lighter F rooms looked detached → F out of the rotation, four even variants
-- [ ] owner OKs the even floors + v2 passages
+- [x] owner OKs the even floors + v2 passages ("looks great")
