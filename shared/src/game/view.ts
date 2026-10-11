@@ -35,8 +35,12 @@ export interface RoomView {
   taskBase?: DropTask;
   /** The modifiers on this room for this team: source item + delta each (never another team's). */
   taskModifiers?: { source: string; delta: number }[];
-  /** Chest present (contents unknown until opened); emptied = already taken by some team. */
+  /** Chest present (contents unknown until opened); emptied = already taken by some team. Never the mimic flag. */
   chest?: { emptied: boolean };
+  /** A Trial Chamber's challenge (room-types-01): like a task, only for visited rooms or `intel.content`. */
+  trial?: { task: DropTask };
+  /** A Hall's objectives, same visibility as `trial`. */
+  hall?: { challenges: string[] };
   /** A reward sprite to show in the room's right lane (content kit). Not sent by the server yet: which rooms carry one is decided in content-kit-10. */
   reward?: 'key';
   /** The room holds a portal (art/PORTAL.md): a teleport room (boss-teleport-01). */
@@ -167,7 +171,9 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       }
     }
     if (state.bypassed.includes(id)) view.bypassed = true;
-    if (content && r.chest) view.chest = { emptied: emptiedChests.includes(id) };
+    if (content && r.chest) view.chest = { emptied: emptiedChests.includes(id) }; // never `mimic` (room-types-01)
+    if (content && r.trial) view.trial = { task: r.trial.task };
+    if (content && r.hall) view.hall = { challenges: [...r.hall.challenges] };
     if (kindKnown && r.kind === 'teleport') view.portal = true;
     if (inFog && r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';
     return view;

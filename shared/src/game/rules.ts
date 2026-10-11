@@ -118,7 +118,7 @@ export const DEFAULT_RULES: EventRules = {
   hostile: { order: ['portal-anchor', 'mirror-charm', 'shield'], revealAttacker: true }, // Mirror before Shield (Q6)
   lockpick: { successChance: 0.5 },
   cloak: { allowBoss: false, allowDuringContract: false },
-  randomTeleport: { exclude: ['boss', 'teleport', 'vault'] },
+  randomTeleport: { exclude: ['boss', 'teleport', 'vault', 'crypt'] }, // never into a crypt: it is entered with the Bone Key (§7a)
   oracleEye: { rooms: 3, mode: 'line' },
   dungeonCompass: { mode: 'path' },
   footprints: { nameTeams: false },
@@ -219,7 +219,7 @@ const CHECKS: [string, Check][] = [
   ['visibility.rivals', { oneOf: ['always', 'in-sight'] }],
   ['hostile.order', { listOf: ['portal-anchor', 'mirror-charm', 'shield'] }],
   ['lockpick.successChance', { chance: true }],
-  ['randomTeleport.exclude', { listOf: ['start', 'task', 'chest', 'boss', 'teleport', 'anvil', 'joker', 'shrine', 'vault', 'altar', 'ancient-portal', 'hall', 'trial'] }],
+  ['randomTeleport.exclude', { listOf: ['start', 'task', 'chest', 'boss', 'teleport', 'anvil', 'joker', 'shrine', 'vault', 'altar', 'ancient-portal', 'hall', 'trial', 'crypt'] }],
   ['oracleEye.rooms', { int: true, min: 1, max: 10 }],
   ['oracleEye.mode', { oneOf: ['line', 'corridor'] }],
   ['dungeonCompass.mode', { oneOf: ['path', 'straight'] }],

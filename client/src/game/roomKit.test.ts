@@ -287,6 +287,8 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     expect(resolveContent({ kind: 'task', enemy: 'enemy_rat_01' }, ART, 'Giant rats')).toMatchObject({ type: 'task', enemy: undefined }); // no art → no sprite, the label still shows
     expect(resolveContent({ kind: 'boss' }, ART, 'Boss')).toMatchObject({ type: 'boss', sprite: undefined });
     expect(resolveContent({ kind: 'task' }, [], '')).toMatchObject({ type: 'empty' });
+    // room-types-01: special rooms draw as empty rooms until their art exists, never with an enemy
+    for (const kind of ['anvil', 'trial', 'crypt', 'ancient-portal'] as const) expect(resolveContent({ kind, enemy: 'enemy_skeleton_01' }, ART, 'Smith')).toMatchObject({ type: 'empty', enemy: undefined, sprite: undefined });
   });
   it('swapping a sprite name changes only that part; unknown names draw nothing', () => {
     const a = configParts({ type: 'chest', sprite: 'content_chest_01', label: 'Chest' });

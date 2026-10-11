@@ -28,8 +28,17 @@ export interface DropTask {
   options: DropRequirement[][];
 }
 
-/** 'teleport': no task; the only way to its labyrinth's boss room (boss-teleport-01). */
-export type RoomKind = 'start' | 'task' | 'chest' | 'boss' | 'teleport';
+/**
+ * Special rooms (room-types-01, `docs/DUNGEON-SYSTEMS.md` §7 + §7a): none carries a `task` of its own — the room's
+ * behaviour comes from `rules` and its ticket (`room-types-04…16`, `crypt-04`). A trial's challenge is `Room.trial`; a
+ * crypt's task is drawn when the team starts it; a hall's objectives are `Room.hall`.
+ */
+export const SPECIAL_KINDS = ['anvil', 'joker', 'shrine', 'vault', 'trial', 'altar', 'ancient-portal', 'hall', 'crypt'] as const;
+export type SpecialKind = (typeof SPECIAL_KINDS)[number];
+export const isSpecialKind = (kind: string): kind is SpecialKind => (SPECIAL_KINDS as readonly string[]).includes(kind);
+
+/** 'task' = a Monster Room; 'teleport': no task, the only way to its labyrinth's boss room (boss-teleport-01). */
+export type RoomKind = 'start' | 'task' | 'chest' | 'boss' | 'teleport' | SpecialKind;
 
 export interface Room {
   id: RoomId;
@@ -41,10 +50,12 @@ export interface Room {
   y: number;
   /** Required for task/boss rooms; chest and start rooms have no task. */
   task?: DropTask;
-  /** Hidden until opened; first team to open takes everything (race rule). */
-  chest?: { contents: ItemType[] };
+  /** Hidden until opened; first team to open takes everything (race rule). `mimic`: server only, never in a view (room-types-04). */
+  chest?: { contents: ItemType[]; mimic?: boolean };
   /** Trial Chamber challenge (room-types-12 fills in the reward); progress is routed here while the team is in the room with the trial accepted (sys-10). */
   trial?: { task: DropTask };
+  /** A Hall's Combat Achievement objectives (ca tickets; ids for now). */
+  hall?: { challenges: string[] };
   /** Optional Combat Achievement bonus of a Monster Room (ca-04); counted in parallel with the task, only while in the room (sys-10). */
   caBonus?: { caId: string };
 }

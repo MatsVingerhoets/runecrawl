@@ -1,5 +1,5 @@
 import { exits, otherEnd } from './engine.js';
-import { inShape, type Board, type RoomId } from './types.js';
+import { inShape, isSpecialKind, type Board, type RoomId } from './types.js';
 
 export interface ValidationResult {
   ok: boolean;
@@ -27,6 +27,9 @@ export function validateBoard(board: Board): ValidationResult {
       if (out.length !== 1 || out[0]!.to !== boss) problems.push(`teleport room ${room.id} must have exactly one teleport, to its labyrinth's boss room`);
       if (room.task) problems.push(`teleport room ${room.id} must not have a task`);
     }
+    // room-types-01: special rooms never carry a task of their own; a trial carries its challenge
+    if (isSpecialKind(room.kind) && room.task) problems.push(`${room.kind} room ${room.id} must not have a task`);
+    if (room.kind === 'trial' && !room.trial?.task) problems.push(`trial room ${room.id} has no trial task`);
     if (room.task && (room.task.options.length === 0 || room.task.options.some((g) => g.length === 0 || g.some((r) => r.items.length === 0 || r.count <= 0)))) {
       problems.push(`room ${room.id} task has an empty option/requirement`);
     }
@@ -60,6 +63,9 @@ export function validateBoard(board: Board): ValidationResult {
     if (i === 0 && entry && entry.kind !== 'start') problems.push(`first room ${lab.entry} must be kind start`);
     const bossCount = rooms.filter((r) => r.labyrinth === lab.id && r.kind === 'boss').length;
     if (bossCount !== 1) problems.push(`labyrinth ${lab.id} has ${bossCount} boss rooms, expected 1`);
+    const count = (kind: string) => rooms.filter((r) => r.labyrinth === lab.id && r.kind === kind).length;
+    if (count('ancient-portal') === 1) problems.push(`labyrinth ${lab.id} has a single ancient portal (0 or at least 2)`);
+    for (const kind of ['hall', 'crypt']) if (count(kind) > 1) problems.push(`labyrinth ${lab.id} has ${count(kind)} ${kind} rooms, at most 1`);
     const next = board.labyrinths[i + 1];
     if (next) {
       const gate = board.edges.find((e) => e.from === lab.boss && e.to === next.entry && !e.door);
@@ -83,21 +89,30 @@ export function validateBoard(board: Board): ValidationResult {
   const reachableWithKeys = flood(board, start, true);
   for (const room of rooms) if (!reachableWithKeys.has(room.id)) problems.push(`room ${room.id} is unreachable from the start`);
 
-  // Soft-lock check: from every room, the final boss is reachable without keys.
+  // Soft-lock check: from every room, the final boss is reachable without keys. A room that can only be ENTERED
+  // through doors (a vault, a crypt behind its bone door) has those doors open for the team inside: they walk out the
+  // way they came (room-types-01).
   for (const room of rooms) {
-    if (!flood(board, room.id, false).has(finalBoss)) problems.push(`soft-lock: from ${room.id} the final boss is unreachable without a key`);
+    if (!flood(board, room.id, false, doorOnly(board, room.id)).has(finalBoss)) problems.push(`soft-lock: from ${room.id} the final boss is unreachable without a key`);
   }
 
   return { ok: problems.length === 0, problems };
 }
 
-function flood(board: Board, from: RoomId, throughDoors: boolean): Set<RoomId> {
+/** Every way INTO the room has a door (and there is at least one): whoever stands inside opened one of them. */
+function doorOnly(board: Board, room: RoomId): boolean {
+  const into = board.edges.filter((e) => !e.teleport && (e.to === room || (e.from === room && !e.oneWay)));
+  return into.length > 0 && into.every((e) => e.door);
+}
+
+/** Rooms reachable from `from`; doors only with `throughDoors`, or the doors of `from` itself with `ownDoorsOpen`. */
+function flood(board: Board, from: RoomId, throughDoors: boolean, ownDoorsOpen = false): Set<RoomId> {
   const seen = new Set<RoomId>([from]);
   const queue = [from];
   while (queue.length) {
     const cur = queue.shift()!;
     for (const edge of exits(board, cur)) {
-      if (edge.door && !throughDoors) continue;
+      if (edge.door && !throughDoors && !(ownDoorsOpen && cur === from)) continue;
       const next = otherEnd(edge, cur);
       if (!seen.has(next)) {
         seen.add(next);

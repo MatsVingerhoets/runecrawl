@@ -6,7 +6,7 @@
  * pure (no Pixi) so the layout is unit-tested; the renderer turns the parts into sprites.
  * All sizes are screen px (the atlas frames are authored at half size and upscaled ×2).
  */
-import type { LabyrinthTheme } from '@runecrawl/shared';
+import type { LabyrinthTheme, RoomKind } from '@runecrawl/shared';
 import wearOverlays from './wearOverlays.json';
 import wardenChunks from './wardenChunks.json';
 
@@ -765,7 +765,9 @@ export const slotBounds = (slot: ContentSlot): Rect => slotRect(slot, slot.maxW,
 /** Kept for the renderer's placeholder until content-kit-10: the primary slot's maximum box. */
 export const CONTENT_SLOT = slotBounds(CONTENT_SLOTS.primary);
 
-export type RoomKindLike = 'start' | 'task' | 'chest' | 'boss' | 'teleport'; // a teleport room shows its portal (RoomView.portal) + label
+// a teleport room shows its portal (RoomView.portal); special rooms (room-types-01) draw as plain rooms until their art
+// (room-types-17) — no text labels in rooms (owner, 2026-09-30)
+export type RoomKindLike = RoomKind;
 export interface RoomContent {
   kind: RoomKindLike;
   chestEmptied?: boolean;
@@ -819,7 +821,8 @@ export function resolveContent(content: RoomContent, available: readonly string[
   const sprite = role ? CONTENT_BY_ROLE[role].find((n) => available.includes(n)) : undefined;
   const enemy = content.kind === 'task' && content.enemy && available.includes(content.enemy) && CONTENT[content.enemy] ? content.enemy : undefined;
   const reward = content.reward ? CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n)) : undefined;
-  const type: RoomContentConfig['type'] = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? 'chest' : content.kind === 'boss' ? 'boss' : enemy || label ? 'task' : 'empty';
+  // special rooms (room-types-01) have no content art yet (room-types-17): an empty room, never a Monster Room
+  const type: RoomContentConfig['type'] = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? 'chest' : content.kind === 'boss' ? 'boss' : content.kind !== 'task' ? 'empty' : enemy || label ? 'task' : 'empty';
   return { type, sprite, enemy, reward, label, marker };
 }
 

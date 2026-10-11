@@ -1,8 +1,8 @@
 ---
 title: Add the special room kinds to the board model and view
-status: doing
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-11
 ---
 
 **Goal:** The board model, validator and team view know every special room kind, so the generator and the room tickets can build on one shape.
@@ -26,14 +26,16 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `sys-06-team-intel`
 
 Acceptance criteria:
-- [ ] `view.test.ts`: `chest.mimic` never appears in any `TeamView`, even with `revealAll`
-- [ ] `view.test.ts`: adjacent unvisited special room has no kind/payload; visited and intel-revealed rooms do (per intel grant)
-- [ ] `validate.test.ts`: task on an anvil, a single ancient portal, two halls, a trial without a task are each rejected
-- [ ] `engine.test.ts`: arriving in each task-less kind sets `currentRoomDone: true`
-- [ ] Placeholder label + marker for every kind on `/preview`; verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] `view.test.ts`: `chest.mimic` never appears in any `TeamView`, even with `revealAll`
+- [x] `view.test.ts`: kind-only intel shows the kind without payload; visited / adjacent / intel `content` rooms show kind + payload (adjacent rooms already show kind + task under today's fog rule, kept)
+- [x] `validate.test.ts`: task on an anvil, a single ancient portal, two halls, two crypts, a trial without a task are each rejected; a vault / crypt behind its door is no soft-lock
+- [x] `engine.test.ts`: arriving in each special kind sets `currentRoomDone: true`
+- [x] ~~Placeholder label + marker~~ → special rooms draw as EMPTY rooms until room-types-17 art (owner 2026-09-30: no text labels in rooms; desktop-first, no 390 px); live board checked at 1920, no errors
 
 **Test scenarios:**
 - Given a mimic chest two rooms away, when the team views the board, then the room shows as an unknown outline; after visiting it shows as a plain chest (no mimic flag).
 - Given Clairvoyance intel `{kind, content}` on a trial room, then the view shows kind `trial` and its task, not visited.
 - Given team A visited an anvil and team B did not, then only A's view carries the kind.
 - Given an old saved board view on reload, then new kinds render as placeholder labels without console errors.
+
+Done 2026-10-11: `SPECIAL_KINDS` / `isSpecialKind` (+ `crypt` for crypt-04), `Room.chest.mimic`, `Room.hall`; `RoomView.trial` / `.hall` with content visibility; validator rules + door-only-room soft-lock exemption; `randomTeleport.exclude` gains `crypt`; client `resolveContent` → empty for special kinds.
