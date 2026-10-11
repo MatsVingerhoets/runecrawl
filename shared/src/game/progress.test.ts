@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { initialState, move, simpleTask } from './engine.js';
 import { tinyBoard } from './fixtures.js';
+import { DEFAULT_RULES } from './rules.js';
 import { reverseUnit, routeAchievement, routeProgress, routeUnit, trackerComplete } from './progress.js';
 import type { Board, TeamState } from './types.js';
 
@@ -120,19 +121,21 @@ describe('reverseUnit (admin undo)', () => {
 
 describe("Forager's Pouch (crypt-03)", () => {
   const forager = (s: TeamState): TeamState => ({ ...s, relics: ['foragers-pouch'] });
-  it('only drops that advanced no tracker fill the pouch, one per item line, and only with the relic', () => {
-    const r = routeProgress(board, forager(inA()), [unit('Coins', 5000), unit('Goblin mail'), unit('Bones', 3)]);
+  const worth = (item: string, value: number, quantity = 1) => ({ item, quantity, value });
+  it('only off-task lines worth pouchMinValue (100k) or more fill the pouch, one per line, and only with the relic', () => {
+    const r = routeProgress(board, forager(inA()), [worth('Coins', 150_000, 150_000), worth('Goblin mail', 500_000), worth('Bones', 300, 3), worth('Dragon med helm', 100_000), unit('Unpriced thing')]);
     expect(r.counted.map((c) => c.item)).toEqual(['Goblin mail']);
-    expect(r.pouched).toBe(2);
+    expect(r.pouched).toBe(2); // the coin stack (by its total) and the helm at exactly 100k; bones too cheap, no price never counts
     expect(r.state.pouch).toBe(2);
-    expect(routeProgress(board, inA(), [unit('Coins')]).state.pouch).toBe(0); // no relic
-    expect(routeProgress(board, forager(inA()), [unit('Goblin mail')]).pouched).toBe(0); // on-task
+    expect(routeProgress(board, inA(), [worth('Coins', 1e6)]).state.pouch).toBe(0); // no relic
+    expect(routeProgress(board, forager(inA()), [worth('Goblin mail', 1e6)]).pouched).toBe(0); // on-task
+    expect(routeProgress(board, forager(inA()), [worth('Bones', 300)], { ...DEFAULT_RULES, crypt: { ...DEFAULT_RULES.crypt, pouchMinValue: 0 } }).pouched).toBe(1);
   });
   it('a done room, a Blood Contract that does not want the item and an empty line count as off-task / nothing', () => {
     const done = routeProgress(board, forager(inA()), [unit('Goblin mail')]).state;
-    expect(routeProgress(board, done, [unit('Goblin mail')]).pouched).toBe(1); // the room is complete: it counts toward no task
-    expect(routeProgress(board, contract(forager(inA())), [unit('Coins')]).pouched).toBe(1);
-    expect(routeProgress(board, contract(forager(inA())), [unit('Zulrah scale')]).pouched).toBe(0);
-    expect(routeProgress(board, forager(inA()), [unit('Coins', 0)]).pouched).toBe(0);
+    expect(routeProgress(board, done, [worth('Goblin mail', 2e5)]).pouched).toBe(1); // the room is complete: it counts toward no task
+    expect(routeProgress(board, contract(forager(inA())), [worth('Coins', 2e5)]).pouched).toBe(1);
+    expect(routeProgress(board, contract(forager(inA())), [worth('Zulrah scale', 2e5)]).pouched).toBe(0);
+    expect(routeProgress(board, forager(inA()), [worth('Coins', 2e5, 0)]).pouched).toBe(0);
   });
 });

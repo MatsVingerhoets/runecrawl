@@ -55,7 +55,7 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
     const routed = routeProgress(
       ctx.board,
       state,
-      loot.items.map((i) => ({ item: i.name, quantity: i.quantity })),
+      loot.items.map((i) => ({ item: i.name, quantity: i.quantity, ...(i.priceEach !== null ? { value: i.priceEach * i.quantity } : {}) })),
       ctx.rules,
     );
     const counted = routed.counted.map((c) => ({ name: c.item, quantity: c.quantity, tracker: c.tracker }));

@@ -36,10 +36,17 @@ export function boneDropOn(board: Board, before: TeamState, after: TeamState, ru
   return { state: { ...after, inventory }, dropped: BONE_KEY };
 }
 
-/** Relic names and their passive, in the words the team panel shows (§7a table). */
+/** "100k", "1.5m", "750": a gp amount the way OSRS players write it. */
+export const gp = (n: number): string => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}m` : n >= 1e3 ? `${+(n / 1e3).toFixed(1)}k` : `${n}`);
+
+/** A relic's passive in the event's own numbers (the pouch threshold is a rule). */
+export const relicDescription = (relic: RelicId, rules: Rules): string =>
+  relic === 'foragers-pouch' ? `Drops worth ${gp(rules.crypt.pouchMinValue)}+ that count toward no task fill the pouch; ${rules.crypt.pouchSize} of them give a Monster Room reward.` : RELIC_TEXT[relic].description;
+
+/** Relic names and their passive with the dev defaults, in the words the team panel shows (§7a table). */
 export const RELIC_TEXT: Readonly<Record<RelicId, { name: string; description: string }>> = {
   'tomb-seers-eye': { name: "Tomb-Seer's Eye", description: 'Rooms two steps from where you have been show what kind of room they are.' },
-  'foragers-pouch': { name: "Forager's Pouch", description: 'Drops that count toward no task fill the pouch; a full pouch gives a Monster Room reward.' },
+  'foragers-pouch': { name: "Forager's Pouch", description: 'Drops worth 100k+ that count toward no task fill the pouch; a full pouch gives a Monster Room reward.' },
 };
 
 /** A relic joins the team for good (a cleared crypt; until crypt-04, the admin). Holding it already changes nothing. */

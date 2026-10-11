@@ -31,7 +31,7 @@ describe.skipIf(!handle)('pending rewards', () => {
   let cookie: Record<string, string> = {};
   let pausedEvents: string[] = [];
   const firstCell = firstTaskNeighbour(placeholderBoard);
-  const dink = (items: { name: string; quantity: number }[], killCount: number) => app.inject({ method: 'POST', url: `/api/dink/${token}`, payload: { type: 'LOOT', playerName: 'Rew Ard', extra: { items, killCount } } });
+  const dink = (items: { name: string; quantity: number; priceEach?: number }[], killCount: number) => app.inject({ method: 'POST', url: `/api/dink/${token}`, payload: { type: 'LOOT', playerName: 'Rew Ard', extra: { items, killCount } } });
   const game = async () => (await app.inject({ method: 'GET', url: '/api/game', cookies: cookie })).json();
   const post = (url: string, payload: Record<string, unknown> = {}) => app.inject({ method: 'POST', url, cookies: cookie, payload });
   const logRows = () => handle!.db.select().from(schema.rewardLog).where(eq(schema.rewardLog.teamId, teamId)).orderBy(schema.rewardLog.createdAt);
@@ -175,11 +175,12 @@ describe.skipIf(!handle)('pending rewards', () => {
     const row = (await handle!.db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
     await handle!.db.update(schema.teamState).set({ state: { ...row.state, relics: ['foragers-pouch'], pouch: 0, pendingRewards: [] } }).where(eq(schema.teamState.teamId, teamId));
     const pouchOf = async () => ((await game()).view.activeEffects as { id: string; progress?: number }[]).find((e) => e.id === 'relic:foragers-pouch')?.progress;
-    await dink([{ name: 'Coins', quantity: 900 }, { name: 'Air rune', quantity: 30 }], 10);
+    // Dink's GE price per unit: only lines worth 100k+ (price × quantity) count
+    await dink([{ name: 'Coins', quantity: 150_000, priceEach: 1 }, { name: 'Abyssal whip', quantity: 1, priceEach: 1_500_000 }, { name: 'Air rune', quantity: 30, priceEach: 4 }, { name: 'Bones', quantity: 1 }], 10);
     expect(await pouchOf()).toBe(2);
-    await dink([{ name: 'Coins', quantity: 900 }, { name: 'Air rune', quantity: 30 }], 10); // the same body again: a Dink retry
+    await dink([{ name: 'Coins', quantity: 150_000, priceEach: 1 }, { name: 'Abyssal whip', quantity: 1, priceEach: 1_500_000 }, { name: 'Air rune', quantity: 30, priceEach: 4 }, { name: 'Bones', quantity: 1 }], 10); // the same body again: a Dink retry
     expect(await pouchOf()).toBe(2);
-    const r = await dink([{ name: 'Feather', quantity: 5 }], 11);
+    const r = await dink([{ name: 'Dragon med helm', quantity: 1, priceEach: 100_000 }], 11);
     expect(r.json()).toMatchObject({ reward: true });
     const view = (await game()).view;
     expect(await pouchOf()).toBe(0);

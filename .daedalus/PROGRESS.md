@@ -10,7 +10,7 @@
 - **Just completed (2026-10-11): `crypt-01`, `crypt-02`, `crypt-03` DONE.**
   - `crypt-01`: Bone Fragments / Bone Key (`carried` progression items, `crypt` rules, drop/forge/vanish, feed line; Bone Key icon = earlier take 3).
   - `crypt-02`: relics + Tomb-Seer's Eye (`TeamState.relics`, kind-only ring + the passage into each ring room, owner option B; chips; admin Relics checkboxes).
-  - `crypt-03`: Forager's Pouch (`TeamState.pouch`, `crypt.pouchSize` 10, router fills it per ignored loot line, `pouchRewardOn` → `source: 'pouch'` choose-pool offer, "Pouch full!" modal, chip "7 / 10", feed line).
+  - `crypt-03`: Forager's Pouch (`TeamState.pouch`, `crypt.pouchSize` 10, router fills it per ignored loot line worth `crypt.pouchMinValue` 100k+ (Dink `priceEach` × qty, owner option A), `pouchRewardOn` → `source: 'pouch'` choose-pool offer, "Pouch full!" modal, chip "7 / 10", feed line).
   - 479 tests + lint + typecheck green. The owner's dev board was reset 2026-10-11; their dev team now holds BOTH relics (pouch at 7) for review.
 - **Exactly where we left off:** `crypt-03` committed; working tree clean. The remaining crypt tickets are blocked: `crypt-04` (crypt room) needs `room-types-01` / `03`, `crypt-05` (generator) needs `room-types-02`; `crypt-06` is art (Bone Fragment + two relic icons; RD cost first).
 - **Next concrete step:** ask the owner which way: (a) the room-types foundation (`room-types-01` kinds + view, `-02` generator, `-03`) that unblocks the crypt room, or (b) `crypt-06` art (prompts via the sprite-prompt skill, estimate cost, owner OK before spending).

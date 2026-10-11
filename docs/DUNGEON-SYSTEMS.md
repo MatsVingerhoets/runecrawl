@@ -231,7 +231,7 @@ Standalone: they expand a dungeon rule for the team, never touch items or rivals
 | Relic | Labyrinth | Passive |
 |---|---|---|
 | Tomb-Seer's Eye | 1 | Rooms **two steps** from a visited room show their **kind** (not task, not contents) — one ring beyond the normal fog — plus the passage leading into each from the fog (owner 2026-10-11), never their other exits |
-| Forager's Pouch | 2 | Every logged drop (one per loot line, whatever the quantity) that counts toward **no** task fills the pouch; at `crypt.pouchSize` (10) it gives **one roll from the normal Monster Room drop table** (the usual Buff / Sabotage choice) and starts over |
+| Forager's Pouch | 2 | Every logged drop **worth `crypt.pouchMinValue` (100k) gp or more** (Dink's GE price × quantity, one per loot line) that counts toward **no** task fills the pouch; at `crypt.pouchSize` (10) it gives **one roll from the normal Monster Room drop table** (the usual Buff / Sabotage choice) and starts over |
 
 State: `relics: RelicId[]`, `pouch: number`, `crypts: LabyrinthId[]` (crypts opened); fragments and the key are inventory items (`bone-fragment`, `bone-key`, activation `carried`) dropped on entering another labyrinth. Rules: `crypt.relics` (by labyrinth order), `crypt.fragmentChance`, `crypt.fragmentsPerKey`. Shown as chips in the
 team's effects row (pouch with its count).

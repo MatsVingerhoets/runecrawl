@@ -3,7 +3,8 @@ export interface DinkLoot {
   type: 'LOOT';
   playerName: string;
   source: string | null;
-  items: { name: string; quantity: number; id: number | null }[];
+  /** `priceEach`: Dink's GE price per unit (null when it sent none) — the Forager's Pouch threshold reads it (crypt-03). */
+  items: { name: string; quantity: number; id: number | null; priceEach: number | null }[];
 }
 
 export type DinkParse = { kind: 'loot'; loot: DinkLoot } | { kind: 'other'; type: string } | { kind: 'invalid'; reason: string };
@@ -23,7 +24,7 @@ export function parseDinkPayload(raw: unknown): DinkParse {
       const o = (it ?? {}) as Record<string, unknown>;
       const name = typeof o.name === 'string' ? o.name.trim() : '';
       const quantity = typeof o.quantity === 'number' && o.quantity > 0 ? Math.floor(o.quantity) : 1;
-      return { name, quantity, id: typeof o.id === 'number' ? o.id : null };
+      return { name, quantity, id: typeof o.id === 'number' ? o.id : null, priceEach: typeof o.priceEach === 'number' && o.priceEach >= 0 ? o.priceEach : null };
     })
     .filter((it) => it.name);
   return { kind: 'loot', loot: { type: 'LOOT', playerName, source: typeof extra.source === 'string' ? extra.source : null, items } };

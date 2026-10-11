@@ -2,7 +2,7 @@ import type { Board, DropTask, RoomId, TeamState } from './types.js';
 import type { EventRules } from './rules.js';
 import { itemName } from './items.js';
 import { requirementScore } from './engine.js';
-import { RELIC_TEXT } from './crypt.js';
+import { RELIC_TEXT, relicDescription } from './crypt.js';
 
 /**
  * One row of the team panel's Active Effects (team-panel-02, docs/TEAM-ACTIVITY-PANEL.md §2): everything the generic
@@ -68,7 +68,7 @@ export function activeEffects(state: TeamState, board: Board, rules: Rules): Act
   for (const r of state.relics) {
     // the pouch shows its fill as progress (7 / 10, crypt-03)
     const fill = r === 'foragers-pouch' ? { progress: state.pouch, target: rules.crypt.pouchSize } : {};
-    out.push({ id: `relic:${r}`, type: 'relic', name: RELIC_TEXT[r]?.name ?? r, icon: r, description: RELIC_TEXT[r]?.description ?? 'A relic from a crypt.', condition: 'Kept for the rest of the event.', ...fill, expiresOn: 'permanent' });
+    out.push({ id: `relic:${r}`, type: 'relic', name: RELIC_TEXT[r]?.name ?? r, icon: r, description: RELIC_TEXT[r] ? relicDescription(r, rules) : 'A relic from a crypt.', condition: 'Kept for the rest of the event.', ...fill, expiresOn: 'permanent' });
   }
   for (const p of rules.hostile.order) {
     const n = state.inventory[p] ?? 0;

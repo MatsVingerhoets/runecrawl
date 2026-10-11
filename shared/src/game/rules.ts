@@ -97,9 +97,10 @@ export interface EventRules {
   /**
    * Crypts (§7a): `relics[i]` is the relic of the crypt in labyrinth i + 1; labyrinths past the list have no crypt (dev:
    * none in the third). Monster Rooms of a crypt labyrinth drop a Bone Fragment with `fragmentChance`;
-   * `fragmentsPerKey` of them forge into the Bone Key. `pouchSize`: off-task drops per Forager's Pouch payout (crypt-03).
+   * `fragmentsPerKey` of them forge into the Bone Key. `pouchSize`: off-task drops per Forager's Pouch payout; only a loot line worth at
+   * least `pouchMinValue` gp (Dink's GE price × quantity) counts (crypt-03, owner 2026-10-11).
    */
-  crypt: { relics: RelicId[]; fragmentChance: number; fragmentsPerKey: number; pouchSize: number };
+  crypt: { relics: RelicId[]; fragmentChance: number; fragmentsPerKey: number; pouchSize: number; pouchMinValue: number };
   ca: {
     monsterBonusChance: number;
     monsterBonusMaxPerLabyrinth: number;
@@ -173,7 +174,7 @@ export const DEFAULT_RULES: EventRules = {
       rare: { effect: 'next-boss-delta', delta: -1 },
     },
   },
-  crypt: { relics: ['tomb-seers-eye', 'foragers-pouch'], fragmentChance: 0.25, fragmentsPerKey: 3, pouchSize: 10 }, // owner 2026-10-11 (item-13)
+  crypt: { relics: ['tomb-seers-eye', 'foragers-pouch'], fragmentChance: 0.25, fragmentsPerKey: 3, pouchSize: 10, pouchMinValue: 100_000 }, // owner 2026-10-11 (item-13)
   ca: {
     monsterBonusChance: 0.15,
     monsterBonusMaxPerLabyrinth: 3,
@@ -276,6 +277,7 @@ const CHECKS: [string, Check][] = [
   ['crypt.fragmentChance', { chance: true }],
   ['crypt.fragmentsPerKey', { int: true, min: 1, max: 10 }],
   ['crypt.pouchSize', { int: true, min: 1, max: 100 }],
+  ['crypt.pouchMinValue', { int: true, min: 0 }],
   ['ca.monsterBonusChance', { chance: true }],
   ['ca.monsterBonusMaxPerLabyrinth', { int: true, min: 0 }],
   ['ca.monsterBonusScope', { oneOf: ['in-room'] }],

@@ -20,7 +20,7 @@ const drop = (before: TeamState, r = rules(), rng = always) => boneDropOn(board,
 
 describe('crypt rules (crypt-01)', () => {
   it('dev defaults: a crypt in labyrinths 1 and 2 only, 25 % per Monster Room, three fragments per key', () => {
-    expect(DEFAULT_RULES.crypt).toEqual({ relics: ['tomb-seers-eye', 'foragers-pouch'], fragmentChance: 0.25, fragmentsPerKey: 3, pouchSize: 10 });
+    expect(DEFAULT_RULES.crypt).toEqual({ relics: ['tomb-seers-eye', 'foragers-pouch'], fragmentChance: 0.25, fragmentsPerKey: 3, pouchSize: 10, pouchMinValue: 100_000 });
     expect(cryptRelic(board, 'L1', DEFAULT_RULES)).toBe('tomb-seers-eye');
     expect(cryptRelic(board, 'L2', DEFAULT_RULES)).toBe('foragers-pouch');
     expect(cryptRelic(board, 'L1', rules({ relics: [] }))).toBeNull();
@@ -108,6 +108,8 @@ describe("Forager's Pouch payout (crypt-03)", () => {
   });
   it('the chip shows the pouch fill', () => {
     const chip = activeEffects(team(7), board, DEFAULT_RULES).find((e) => e.id === 'relic:foragers-pouch');
-    expect(chip).toMatchObject({ name: "Forager's Pouch", progress: 7, target: 10, expiresOn: 'permanent' });
+    expect(chip).toMatchObject({ name: "Forager's Pouch", progress: 7, target: 10, expiresOn: 'permanent', description: 'Drops worth 100k+ that count toward no task fill the pouch; 10 of them give a Monster Room reward.' });
+    const cheap = activeEffects(team(1), board, rules({ pouchMinValue: 1_500_000, pouchSize: 5 })).find((e) => e.id === 'relic:foragers-pouch');
+    expect(cheap?.description).toBe('Drops worth 1.5m+ that count toward no task fill the pouch; 5 of them give a Monster Room reward.');
   });
 });

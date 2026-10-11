@@ -10,9 +10,13 @@ describe('parseDinkPayload', () => {
     expect(r.loot.playerName).toBe('TheMatss');
     expect(r.loot.source).toBe('Giant rat');
     expect(r.loot.items).toEqual([
-      { name: 'Bones', quantity: 1, id: 526 },
-      { name: 'Coins', quantity: 12, id: 995 },
+      { name: 'Bones', quantity: 1, id: 526, priceEach: 0 },
+      { name: 'Coins', quantity: 12, id: 995, priceEach: 1 },
     ]);
+  });
+  it("keeps Dink's GE price per unit (the Forager's Pouch threshold); a missing or negative price is null", () => {
+    const r = parseDinkPayload({ type: 'LOOT', playerName: 'x', extra: { items: [{ name: 'Whip', quantity: 1, priceEach: 1_500_000 }, { name: 'Odd', quantity: 1, priceEach: -5 }, { name: 'Bare', quantity: 2 }] } });
+    expect(r.kind === 'loot' && r.loot.items.map((i) => i.priceEach)).toEqual([1_500_000, null, null]);
   });
   it('flags other notification types and garbage', () => {
     expect(parseDinkPayload({ type: 'LEVEL', playerName: 'x' })).toEqual({ kind: 'other', type: 'LEVEL' });

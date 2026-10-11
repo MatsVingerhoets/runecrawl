@@ -16,3 +16,5 @@ Acceptance criteria:
 - [x] router tests (on-task drop does not count, off-task does, payout at 10); lint + tests pass
 
 Done 2026-10-11: `TeamState.pouch` (STATE_VERSION 7), `crypt.pouchSize` 10; `routeProgress` fills the pouch (`pouched`) with one per ignored item line; `pouchRewardOn` (crypt.ts) turns each full pouch into a `source: 'pouch'` choose-pool offer (normal odds, no next-monster modifiers); Dink path saves the state and the ignored rows (replay-safe); chip shows the fill bar + "7 / 10"; "Pouch full!" modal; feed line on accept. Captures: /art/crypt-03-pouch-modal.png, /art/crypt-03-pouch-chip.png.
+
+2026-10-11 follow-up (owner, option A): only off-task loot lines worth `crypt.pouchMinValue` (100k) gp or more count — Dink `priceEach` × quantity is parsed now; unpriced lines never count. The chip text names the threshold.
