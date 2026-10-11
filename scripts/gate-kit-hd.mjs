@@ -4,7 +4,7 @@
 // nothing ever reaches past the wall footprint, and the opening is weathered like the stone around it.
 // So every gate is drawn ONLY over its door piece (art/gen/door_*_01.png, passages v2: 2-px jamb lines, 2-px sill on the
 // room edge), inside the wall footprint, from six tones of the board's value range:
-//   reveal rows/columns (outline tone) under the jamb blocks · 3-px bars (lit edge, body, shadow) over the passage shadow ·
+//   a recess shadow line under the jamb blocks · 3-px bars (lit edge, body, shadow) with TRANSPARENT gaps (the passage floor shows) ·
 //   two braces with one rivet per bar · wear: one bar end broken off, a rust streak, a chipped reveal.
 // Open = the reveal + 3-px bar tips under it (the gate winched up into the wall), the door floor visible.
 //   gate_top_*_01    64×24 at (DOOR_X-8, 0): door region x 8–55; bars hang from the top reveal to the sill (rows 22–23)
@@ -31,9 +31,7 @@ const save = (name, { png }) => { fs.writeFileSync(`art/gen/${name}.png`, PNG.sy
  */
 function barsDown(c, x0, y0, w, h, open, braces, wear) {
   const { put, rect } = c;
-  rect(x0, y0, w, open ? 2 + TIP : h, C.gap);
-  rect(x0, y0, w, 2, C.reveal); // recess under the lintel
-  rect(x0, y0, 2, open ? 2 + TIP : h, C.reveal); rect(x0 + w - 2, y0, 2, open ? 2 + TIP : h, C.reveal); // side reveals
+  rect(x0, y0, w, 2, C.reveal); // recess shadow under the lintel; the gaps between the bars stay transparent (owner 2026-10-11)
   const xs = []; for (let x = x0 + 2; x + BAR <= x0 + w - 2; x += BAR * 2) xs.push(x);
   const barH = open ? TIP : h - 2;
   xs.forEach((bx, i) => {
@@ -43,28 +41,25 @@ function barsDown(c, x0, y0, w, h, open, braces, wear) {
     if (!open && wear && i === wear.rusty) rect(bx + 1, y0 + 2 + wear.rustAt, 1, wear.rustLen, C.rust);
   });
   if (!open) for (const by of braces) { rect(x0 + 2, y0 + by, w - 4, 1, C.lit); rect(x0 + 2, y0 + by + 1, w - 4, 1, C.dark); for (const bx of xs) put(bx + 1, y0 + by, C.rivet); }
-  if (wear) put(x0 + wear.chipX, y0 + 1, C.gap); // a chip in the reveal
+  if (wear) clear(c, x0 + wear.chipX, y0 + 1); // a chip in the reveal
 }
 /** Bars running ALONG the doorway (side gates): opening x0..x0+w, rows y0..y0+h; reveal rows top + bottom, bars vertical. */
 function barsAlong(c, x0, y0, w, h, open, braces, wear) {
   const { put, rect } = c;
-  rect(x0, y0, w, h, open ? null : C.gap) ; // (null = skip, open gates keep the door floor)
-  rect(x0, y0, w, 1, C.reveal); rect(x0, y0 + h - 1, w, 1, C.reveal); // recess under the jamb blocks
-  rect(x0, y0, 1, h, C.reveal); // corridor-side reveal
+  rect(x0, y0, w, 1, C.reveal); rect(x0, y0 + h - 1, w, 1, C.reveal); // recess shadow under the jamb blocks; gaps transparent (owner 2026-10-11)
   const xs = [x0 + 1, x0 + 6, x0 + 11]; // three 3-px bars, 2-px gaps, ending on the sill
   const barH = open ? TIP : h - 2;
   xs.forEach((bx, i) => {
     let bh = barH; if (!open && wear && i === wear.broken) bh -= wear.by;
-    if (open) rect(bx, y0 + 1, BAR, TIP, C.gap);
     rect(bx, y0 + 1, 1, bh, C.lit); rect(bx + 1, y0 + 1, 1, bh, C.body); rect(bx + 2, y0 + 1, 1, bh, C.dark);
     rect(bx, y0 + 1 + bh - 1, BAR, 1, C.dark);
     if (!open && wear && i === wear.rusty) rect(bx + 1, y0 + 1 + wear.rustAt, 1, wear.rustLen, C.rust);
   });
   if (!open) for (const by of braces) { rect(x0 + 1, y0 + by, w - 1, 1, C.lit); rect(x0 + 1, y0 + by + 1, w - 1, 1, C.dark); for (const bx of xs) put(bx + 1, y0 + by, C.rivet); }
-  if (wear) put(x0 + wear.chipX, y0, C.gap);
+  if (wear) clear(c, x0 + wear.chipX, y0);
 }
-// rect with null colour = no-op (open side gate keeps the floor)
-const guard = (c) => ({ ...c, rect: (x, y, w, h, col) => { if (col) c.rect(x, y, w, h, col); } });
+const guard = (c) => c;
+const clear = ({ png }, x, y) => { png.data[(y * png.width + x) * 4 + 3] = 0; };
 
 for (const open of [false, true]) {
   const s = open ? 'open' : 'closed';
