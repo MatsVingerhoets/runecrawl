@@ -41,14 +41,15 @@ const save = (name, { png }) => { fs.writeFileSync(`art/gen/${name}.png`, PNG.sy
  * to the opening. Into that the opening is cut: a long lintel stone under the ledge (its face tiled from the band's own
  * block face), a joint line along its underside and down both jamb faces, the recess, the lattice. Nothing is outlined.
  */
-function squareGateOnBand({ bandFile, bandX, W, H, ix0, ix1, lintelTop, lintelBot, floor, open = false }) {
+function squareGateOnBand({ bandFile, bandX, W, H, ix0, ix1, lintelTop, lintelBot, floor, open = false, brickLen = 0, brickOff = 0 }) {
   const band = PNG.sync.read(fs.readFileSync(bandFile));
   const c = canvas(W, H); const { put, rect } = c;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = ((y) * band.width + bandX + x) * 4; if (band.data[i + 3]) put(x, y, '#' + [0, 1, 2].map((k) => band.data[i + k].toString(16).padStart(2, '0')).join('')); }
   // lintel: one long stone from the ledge down to lintelBot, its face tiled from a plain stretch of the band's block face
   const faceX0 = bandX + 2, faceW = 18; // cols 34–51 of the band: block face without a joint
-  for (let y = lintelTop; y <= lintelBot; y++) for (let x = ix0 - 1; x <= ix1 + 1; x++) { const sx = faceX0 + ((x - ix0 + 7) % faceW); const i = (y * band.width + sx) * 4; put(x, y, '#' + [0, 1, 2].map((k) => band.data[i + k].toString(16).padStart(2, '0')).join('')); }
+  for (let y = lintelTop; y <= lintelBot; y++) for (let x = ix0 - 1; x <= ix1 + 1; x++) { const brick = brickLen ? Math.floor((x - ix0 + 1 - brickOff + brickLen) / brickLen) : 0; const sx = faceX0 + ((x - ix0 + 7 + brick * 5) % faceW); const i = (y * band.width + sx) * 4; put(x, y, '#' + [0, 1, 2].map((k) => band.data[i + k].toString(16).padStart(2, '0')).join('')); }
   rect(ix0 - 1, lintelTop, 1, lintelBot - lintelTop + 1, T.joint); rect(ix1 + 1, lintelTop, 1, lintelBot - lintelTop + 1, T.joint); // the lintel's ends rest on the jambs
+  if (brickLen) for (let x = ix0 - 1 + brickOff; x <= ix1; x += brickLen) rect(x, lintelTop, 1, lintelBot - lintelTop + 1, T.joint); // owner 2026-10-12: the lintel is a course of stone bricks like the wall, not one bar
   rect(ix0 - 1, lintelBot + 1, ix1 - ix0 + 3, 1, T.joint); // the joint under the lintel
   // the opening: jamb faces (a joint-tone line, the stone edge catching light) around the recess
   rect(ix0 - 1, lintelBot + 2, 1, floor - lintelBot - 2, T.joint); rect(ix1 + 1, lintelBot + 2, 1, floor - lintelBot - 2, T.joint);
@@ -68,5 +69,5 @@ function squareGateOnBand({ bandFile, bandX, W, H, ix0, ix1, lintelTop, lintelBo
   return c;
 }
 
-const top = squareGateOnBand({ bandFile: 'art/gen/wall_top_01.png', bandX: 32, W: 64, H: 24, ix0: 10, ix1: 53, lintelTop: 2, lintelBot: 6, floor: 22 });
+const top = squareGateOnBand({ bandFile: 'art/gen/wall_top_01.png', bandX: 32, W: 64, H: 24, ix0: 10, ix1: 53, lintelTop: 2, lintelBot: 4, floor: 22, brickLen: 11, brickOff: 6 }); // 3-row brick lintel under the ledge (owner: smaller top bar, bricks like the wall)
 save('gate_top_closed_01', top);
