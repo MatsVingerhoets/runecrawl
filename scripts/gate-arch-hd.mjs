@@ -144,9 +144,11 @@ function thresholdGate(open) {
   // translucent darkening: over a transparent pixel = black with that alpha (shadow on the floor beneath); over an opaque pixel = the pixel darkened
   const darken = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4, d = c.png.data; if (d[o + 3] === 255) { const k = 1 - a / 255; d[o] = Math.round(d[o] * k); d[o + 1] = Math.round(d[o + 1] * k); d[o + 2] = Math.round(d[o + 2] * k); } else { d[o] = 0; d[o + 1] = 0; d[o + 2] = 0; d[o + 3] = Math.min(255, Math.max(d[o + 3], a)); } };
   // the lintel: two heavy blocks across the passage mouth, resting on the corridor walls at both ends
-  rect(0, 0, W, 1, S.lit); rect(0, 1, W, 6, S.face); rect(0, 7, W, 1, S.under);
-  for (let i = 0; i < 20; i++) put(Math.floor(rnd9() * W), 1 + Math.floor(rnd9() * 6), S.faceDk); // weathered face
-  rect(21, 0, 2, 8, S.joint); // two blocks: the joint between them
+  // the lintel IS the top wall's own course (v9e, owner: "it needs to fit the other top walls"): rows 0–5 copied from
+  // wall_top_01 cols 2–45 — ledge, block-top outline, the faces of two blocks with their joint — then the underside and the slot
+  const band = PNG.sync.read(fs.readFileSync('art/gen/wall_top_01.png'));
+  for (let y = 0; y < 6; y++) for (let x = 0; x < W; x++) { const h = wallPx(band, 2 + x, y); if (h) put(x, y, h); }
+  rect(0, 6, W, 1, S.under);
   rect(0, 7, W, 1, S.slot); // the slot in the underside the portcullis drops out of
   const ox0 = 0, ow = 44, top = 8, bottom = 32; // the opening (cell y 0–23)
   // the recess: the doorway floor behind the gate, in the lintel's shadow — darkest at the top, lighter toward the sill
