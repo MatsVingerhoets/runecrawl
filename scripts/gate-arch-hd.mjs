@@ -18,17 +18,17 @@ const T = {
   stone: '#8c6444',  // arch stones, one shade lighter than the wall (#825c3f)
   stoneLit: '#966b49', // keystone + lit stone edges
   stoneDk: '#77553a',  // stone shade toward the recess
-  // the metal: a muted bronze ramp (owner 2026-10-12: "more bronze like in colour and shades, right now it feels like the wall")
-  barDk: '#3e2810',  // bar shadow side
-  bar: '#6a4418',    // bar body
-  barLit: '#8f6424', // bar lit edge (owner 2026-10-12: a bit darker)
-  head: '#c49a3c',   // the lit head / rivet — the only bright pixel, used sparingly
-  rail: '#6a4418',   // crossbar body
-  railDk: '#3e2810', // crossbar shadow line
+  // the metal: a muted bronze ramp (owner 2026-10-12: "more bronze like in colour and shades"; then "a bit darker"; then "30% darker" — every metal tone ×0.7)
+  barDk: '#2b1c0b',  // bar shadow side
+  bar: '#4a3011',    // bar body
+  barLit: '#644619', // bar lit edge (owner 2026-10-12: a bit darker)
+  head: '#896c2a',   // the lit head / rivet — the only bright pixel, used sparingly
+  rail: '#4a3011',   // crossbar body
+  railDk: '#2b1c0b', // crossbar shadow line
   // wear (owner 2026-10-12: "bronze that is losing its colour"): dull tarnish over the lit edge and a few patina spots; the bars run whole to the sill
-  tarnish: '#5a4426',
-  patina: '#4a6b55',
-  patinaDk: '#2f5a48',
+  tarnish: '#3f301b',
+  patina: '#344b3b',
+  patinaDk: '#213f32',
 };
 // seeded wear so every build draws the same pixels
 let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
