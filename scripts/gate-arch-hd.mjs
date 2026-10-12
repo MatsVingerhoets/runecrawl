@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
 const V = process.env.GATE_VARIANT || 'c'; // c = bars only (reads as a gate at 1×); b = Raou lattice with two thin rails (read as a grate at 1×); a = heavy rails (rejected)
-const [RAIL_SHADOW, RAIL_FIRST, RAIL_PITCH, BAR_PITCH] = { a: [true, 3, 4, 3], b: [false, 4, 5, 3], c: [false, 6, 99, 4] }[V];
+const [RAIL_FIRST, RAIL_PITCH, BAR_PITCH] = { b: [4, 5, 4], c: [7, 99, 5] }[V]; // c = one crossbar; b = two rails (the Raou lattice)
 const T = {
   recess: '#2c2016', // near-black wall tone — the darkness is the barrier
   cut: '#3d2c1e',    // the line that cuts the ring into the wall face
@@ -18,10 +18,13 @@ const T = {
   stone: '#8c6444',  // arch stones, one shade lighter than the wall (#825c3f)
   stoneLit: '#966b49', // keystone + lit stone edges
   stoneDk: '#77553a',  // stone shade toward the recess
-  rail: '#77553a',   // lattice rails
-  railDk: '#4b3524', // shadow line under each rail
-  bar: '#634630',    // thin vertical bars
-  head: '#966b49',   // lit bar head under each rail (the Raou sparkle)
+  // the metal: a muted bronze ramp (owner 2026-10-12: "more bronze like in colour and shades, right now it feels like the wall")
+  barDk: '#4a2f12',  // bar shadow side
+  bar: '#7a4f1c',    // bar body
+  barLit: '#a8762a', // bar lit edge
+  head: '#d4a640',   // the lit head / rivet — the only bright pixel, used sparingly
+  rail: '#7a4f1c',   // crossbar body
+  railDk: '#4a2f12', // crossbar shadow line
 };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const canvas = (W, H) => {
@@ -47,7 +50,7 @@ function squareGateOnBand({ bandFile, bandX, W, H, ix0, ix1, lintelTop, lintelBo
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = ((y) * band.width + bandX + x) * 4; if (band.data[i + 3]) put(x, y, '#' + [0, 1, 2].map((k) => band.data[i + k].toString(16).padStart(2, '0')).join('')); }
   // lintel: one long stone from the ledge down to lintelBot, its face tiled from a plain stretch of the band's block face
   const faceX0 = bandX + 2, faceW = 18; // cols 34–51 of the band: block face without a joint
-  for (let y = lintelTop; y <= lintelBot; y++) for (let x = ix0 - 1; x <= ix1 + 1; x++) { const brick = brickLen ? Math.floor((x - ix0 + 1 - brickOff + brickLen) / brickLen) : 0; const sx = faceX0 + ((x - ix0 + 7 + brick * 5) % faceW); const i = (y * band.width + sx) * 4; put(x, y, '#' + [0, 1, 2].map((k) => band.data[i + k].toString(16).padStart(2, '0')).join('')); }
+  for (let y = lintelTop; y <= lintelBot; y++) for (let x = ix0 - 1; x <= ix1 + 1; x++) { const sx = faceX0 + ((x - ix0 + 7) % faceW); const i = (y * band.width + sx) * 4; put(x, y, '#' + [0, 1, 2].map((k) => band.data[i + k].toString(16).padStart(2, '0')).join('')); }
   rect(ix0 - 1, lintelTop, 1, lintelBot - lintelTop + 1, T.joint); rect(ix1 + 1, lintelTop, 1, lintelBot - lintelTop + 1, T.joint); // the lintel's ends rest on the jambs
   if (brickLen) for (let x = ix0 - 1 + brickOff; x <= ix1; x += brickLen) rect(x, lintelTop, 1, lintelBot - lintelTop + 1, T.joint); // owner 2026-10-12: the lintel is a course of stone bricks like the wall, not one bar
   rect(ix0 - 1, lintelBot + 1, ix1 - ix0 + 3, 1, T.joint); // the joint under the lintel
@@ -59,15 +62,17 @@ function squareGateOnBand({ bandFile, bandX, W, H, ix0, ix1, lintelTop, lintelBo
   // lattice
   const top = lintelBot + 2;
   const rails = []; for (let y = top + RAIL_FIRST; y < floor - 1; y += RAIL_PITCH) rails.push(y);
-  const bars = []; for (let x = ix0 + 2; x <= ix1 - 1; x += BAR_PITCH) bars.push(x);
+  const bars = []; for (let x = ix0 + 1; x + 2 <= ix1; x += BAR_PITCH) bars.push(x);
+  const barAt = (x, y0, h) => { rect(x, y0, 1, h, T.barLit); rect(x + 1, y0, 1, h, T.bar); rect(x + 2, y0, 1, h, T.barDk); }; // a 3-px shaded bronze bar: lit edge, body, shadow
   if (!open) {
-    for (const x of bars) { rect(x, top, 1, floor - top, T.bar); put(x, top, T.head); }
-    for (const y of rails) { rect(ix0, y, ix1 - ix0 + 1, 1, T.rail); if (RAIL_SHADOW) rect(ix0, y + 1, ix1 - ix0 + 1, 1, T.railDk); for (const x of bars) put(x, y + (RAIL_SHADOW ? 2 : 1), T.head); }
+    for (const x of bars) { barAt(x, top, floor - top); }
+    for (const y of rails) { rect(ix0, y, ix1 - ix0 + 1, 1, T.rail); rect(ix0, y + 1, ix1 - ix0 + 1, 1, T.railDk); bars.forEach((x, i) => { if (i % 2 === 0) put(x + 1, y, T.head); }); }
+    bars.forEach((x, i) => { if (i % 2 === 1) put(x + 1, top, T.head); }); // a few lit heads under the lintel
   } else {
-    for (const x of bars) { put(x, top, T.head); put(x, top + 1, T.bar); }
+    for (const x of bars) { barAt(x, top, 2); }
   }
   return c;
 }
 
-const top = squareGateOnBand({ bandFile: 'art/gen/wall_top_01.png', bandX: 32, W: 64, H: 24, ix0: 10, ix1: 53, lintelTop: 2, lintelBot: 4, floor: 22, brickLen: 11, brickOff: 6 }); // 3-row brick lintel under the ledge (owner: smaller top bar, bricks like the wall)
+const top = squareGateOnBand({ bandFile: 'art/gen/wall_top_01.png', bandX: 32, W: 64, H: 24, ix0: 10, ix1: 53, lintelTop: 2, lintelBot: 4, floor: 22, brickLen: 22, brickOff: 22 }); // 3-row lintel of two wall-sized blocks under the ledge (owner: smaller top bar, bricks like the wall; 11-px bricks read as a broken row)
 save('gate_top_closed_01', top);
