@@ -620,7 +620,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const closing = (x: number, y: number) => now - visAt < FOG.hiddenToAdjacentMs && (prevVis.get(`${x},${y}`) ?? 'hidden') !== 'hidden';
 
     // --- corridors in the gaps: one per connected pair with a known end (corridor-kit) + its wear; empty gap otherwise.
-    // Drawn BEFORE the cells: the bottom-wall gate stands GATE_DROP px into the passage mouth (board-hd-04 v7) and must cover the corridor there.
+    // Drawn BEFORE the cells: a threshold gate hangs below the bottom wall band over the passage mouth (board-hd-04 v9) and must cover the corridor there.
     for (const c of maze.corridors) {
       const o = cellOrigin(lab, c.x, c.y);
       for (const part of c.parts) {

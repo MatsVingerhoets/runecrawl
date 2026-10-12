@@ -24,8 +24,10 @@ export const DOOR_X = (CELL - DOOR) / 2; // 56
 export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
 /** Sandstone frame of a gate on each side of the doorway, over the wall strip (gate kit v2), screen px. */
 export const GATE_FRAME = 8;
-/** Board HD gates v7 (owner 2026-10-12: the bottom gate looked like "the dwarf version"): the bottom-wall gate is drawn 24 px tall like the top gate — the wall's 16 px plus this much standing into the passage mouth below it (over the corridor, never over the room floor or sideways over the wall). */
-export const GATE_DROP = 8;
+/** Board HD gates v9 south threshold (owner compare 2026-10-13). Option 1 'hang': the bottom band is the lintel seen from above; the piece starts GATE_SLOT px inside the band's far edge (underside + slot) and the 24-px barrier hangs below it over the passage mouth. Option 2 'rise': the north piece standing on the band's far edge, rising over the room floor. */
+export const GATE_SOUTH_MODE: 'hang' | 'rise' = 'hang';
+export const GATE_SLOT = 2;
+export const GATE_HANG = 24;
 /** Board HD gates v9 (owner brief 2026-10-12, single portcullis at the room threshold): the north gate piece is exactly the 44-px clear opening (door minus the 2-px jambs) and rises this much above the wall's top edge, its lintel spanning the passage mouth between the corridor walls — a vertical barrier standing in the doorway, taller than the wall like the owner's reference; nothing is drawn over the band or the corridor walls (v9d, owner: the wider lintel clipped the end blocks). */
 export const GATE_RISE = 8;
 
@@ -93,7 +95,7 @@ export function roomParts(spec: RoomSpec): Part[] {
   ];
   const doors: ['north' | 'south' | 'west' | 'east', string, string, Rect, Rect][] = [
     ['north', 'door_top_01', 'top', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }, { x: DOOR_X + 2, y: -GATE_RISE, w: DOOR - 4, h: WALL_TOP + GATE_RISE }], // v9 threshold gate: lintel + bars in the clear opening, over the doorway floor
-    ['south', 'door_bottom_01', 'bottom', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }, { x: DOOR_X - GATE_FRAME, y: CELL - WALL, w: DOOR + 2 * GATE_FRAME, h: WALL + GATE_DROP }],
+    ['south', 'door_bottom_01', 'bottom', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }, GATE_SOUTH_MODE === 'hang' ? { x: DOOR_X + 2, y: CELL - GATE_SLOT, w: DOOR - 4, h: GATE_SLOT + GATE_HANG } : { x: DOOR_X + 2, y: CELL - WALL_TOP - GATE_RISE, w: DOOR - 4, h: WALL_TOP + GATE_RISE }], // v9 threshold gate (south): hanging below the band / rising over the floor
     ['west', 'door_left_01', 'left', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }, { x: 0, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
     ['east', 'door_right_01', 'right', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }, { x: CELL - WALL, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
   ];

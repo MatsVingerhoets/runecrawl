@@ -118,7 +118,7 @@ export const gatesSceneView: TeamView = {
     { from: 'g-n', to: 'g-c', door: { key: 'key:bronze', open: false } }, // the gate stands on the `to` room's threshold: the centre room's north doorway (v9 reference gate)
     { from: 'g-c', to: 'g-w', door: { key: 'key:bronze', open: false } },
     { from: 'g-c', to: 'g-e', door: { key: 'key:bronze', open: true } },
-    { from: 'g-c', to: 'g-s', door: { key: 'key:bronze', open: true } },
+    { from: 'g-s', to: 'g-c', door: { key: 'key:bronze', open: false } }, // closed gate on the centre room's south threshold (v9 south compare)
   ],
   state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 };

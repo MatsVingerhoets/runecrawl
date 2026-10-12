@@ -140,18 +140,24 @@ const S = { // sandstone (the wall's own palette) and warm dark iron
   ironLit: '#7f6e5b', ironMid: '#605244', iron: '#4c4034', ironDk: '#342a21', ironEdge: '#2c2016', rust: '#5c4634', rustLit: '#6e5440', pit: '#2a2016', nick: '#8c7a66',
 };
 let seed9 = 11; const rnd9 = () => { seed9 = (seed9 * 1103515245 + 12345) & 0x7fffffff; return seed9 / 0x7fffffff; };
-function thresholdGate(open) {
-  const W = 44, H = 32, c = canvas(W, H); const { put, rect } = c; // v9d: the lintel spans the 44-px opening only and butts against the corridor walls (owner: its ends over the end blocks clipped their masonry)
+/**
+ * `head`: 'lintel' = the north presentation (8 rows of the top wall's own course + slot above the 24-row barrier, 44×32);
+ * 'hang' = the south presentation, option 1 (owner compare 2026-10-13): the bottom wall band IS the lintel seen from above, the
+ * piece starts with a 2-row underside + slot at the band's far edge and the same 24-row barrier hangs below it over the
+ * passage mouth (44×26 at cell (58, 158)); the barrier rows are byte-identical to the north gate's.
+ */
+function thresholdGate(open, head = 'lintel') {
+  const HEAD = head === 'lintel' ? 8 : 2;
+  const W = 44, H = HEAD + 24, c = canvas(W, H); const { put, rect } = c; // v9d: the lintel spans the 44-px opening only and butts against the corridor walls (owner: its ends over the end blocks clipped their masonry)
   // translucent darkening: over a transparent pixel = black with that alpha (shadow on the floor beneath); over an opaque pixel = the pixel darkened
   const darken = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4, d = c.png.data; if (d[o + 3] === 255) { const k = 1 - a / 255; d[o] = Math.round(d[o] * k); d[o + 1] = Math.round(d[o + 1] * k); d[o + 2] = Math.round(d[o + 2] * k); } else { d[o] = 0; d[o + 1] = 0; d[o + 2] = 0; d[o + 3] = Math.min(255, Math.max(d[o + 3], a)); } };
   // the lintel: two heavy blocks across the passage mouth, resting on the corridor walls at both ends
   // the lintel IS the top wall's own course (v9e, owner: "it needs to fit the other top walls"): rows 0–5 copied from
   // wall_top_01 cols 2–45 — ledge, block-top outline, the faces of two blocks with their joint — then the underside and the slot
-  const band = PNG.sync.read(fs.readFileSync('art/gen/wall_top_01.png'));
-  for (let y = 0; y < 6; y++) for (let x = 0; x < W; x++) { const h = wallPx(band, 2 + x, y); if (h) put(x, y, h); }
-  rect(0, 6, W, 1, S.under);
-  rect(0, 7, W, 1, S.slot); // the slot in the underside the portcullis drops out of
-  const ox0 = 0, ow = 44, top = 8, bottom = 32; // the opening (cell y 0–23)
+  if (head === 'lintel') { const band = PNG.sync.read(fs.readFileSync('art/gen/wall_top_01.png')); for (let y = 0; y < 6; y++) for (let x = 0; x < W; x++) { const h = wallPx(band, 2 + x, y); if (h) put(x, y, h); } }
+  rect(0, HEAD - 2, W, 1, S.under);
+  rect(0, HEAD - 1, W, 1, S.slot); // the slot in the underside the portcullis drops out of
+  const ox0 = 0, ow = 44, top = HEAD, bottom = HEAD + 24; // the opening (north: cell y 0–23; south: cell y 160–183, the passage mouth)
   // the recess: the doorway floor behind the gate, in the lintel's shadow — darkest at the top, lighter toward the sill
   const shade = open ? [120, 80, 50] : Array.from({ length: bottom - top }, (_, k) => Math.round(185 - (115 * k) / (bottom - top - 1)));
   shade.forEach((a, k) => { for (let x = ox0; x < ox0 + ow; x++) darken(x, top + k, a); });
@@ -176,4 +182,8 @@ function thresholdGate(open) {
 }
 save('gate_top_closed_01', thresholdGate(false));
 save('gate_top_open_01', thresholdGate(true));
-for (const open of [false, true]) for (const side of ['bottom', 'left', 'right']) save(`gate_${side}_${open ? 'open' : 'closed'}_01`, gate(side, open)); // v8 pieces until adapted to v9
+// south threshold: GATE_SOUTH=hang (default, option 1: hanging below the band over the passage mouth) | rise (option 2: the north piece standing on the band, rising over the room floor)
+const SOUTH = process.env.GATE_SOUTH || 'hang';
+save('gate_bottom_closed_01', thresholdGate(false, SOUTH === 'rise' ? 'lintel' : 'hang'));
+save('gate_bottom_open_01', thresholdGate(true, SOUTH === 'rise' ? 'lintel' : 'hang'));
+for (const open of [false, true]) for (const side of ['left', 'right']) save(`gate_${side}_${open ? 'open' : 'closed'}_01`, gate(side, open)); // v8 pieces until adapted to v9

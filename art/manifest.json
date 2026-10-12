@@ -211,11 +211,11 @@
     {
       "name": "gate_bottom_closed_01",
       "file": "gate_bottom_closed_01.png",
-      "w": 64,
-      "h": 24,
+      "w": 44,
+      "h": 26,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 64\u00d724 from wall_bottom_01 cols 32\u201395 + 8 rows standing into the passage mouth (GATE_DROP): rail at the room-side edge (rows 6\u20137), recess + reinforcement inside the wall (rows 8\u201315), rows 16\u201323 bars only over the corridor floor; rendering area x 10\u201353. Closed: the barrier spans the clear passage."
+      "$comment": "Gate v9 south presentation (board-hd-04, owner 2026-10-13): the same portcullis as gate_top_* at the south threshold, option 1 'hang' — the bottom wall band is the lintel seen from above; 44×26 at cell (58, 158): a 2-row underside + slot inside the band's far edge, then the north gate's 24 barrier rows hanging below it over the passage mouth (corridors draw before cells). thresholdGate(open, 'hang') in scripts/gate-arch-hd.mjs. Closed: bars from the slot to the end of the mouth."
     },
     {
       "name": "gate_left_closed_01",
@@ -247,11 +247,11 @@
     {
       "name": "gate_bottom_open_01",
       "file": "gate_bottom_open_01.png",
-      "w": 64,
-      "h": 24,
+      "w": 44,
+      "h": 26,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 64\u00d724 from wall_bottom_01 cols 32\u201395 + 8 rows standing into the passage mouth (GATE_DROP): rail at the room-side edge (rows 6\u20137), recess + reinforcement inside the wall (rows 8\u201315), rows 16\u201323 bars only over the corridor floor; rendering area x 10\u201353. Open: the barrier is drawn back \u2014 only 2-px iron bar tips show under the rail, the passage is clear (the door floor shows)."
+      "$comment": "Gate v9 south presentation (board-hd-04, owner 2026-10-13): the same portcullis as gate_top_* at the south threshold, option 1 'hang' — the bottom wall band is the lintel seen from above; 44×26 at cell (58, 158): a 2-row underside + slot inside the band's far edge, then the north gate's 24 barrier rows hanging below it over the passage mouth (corridors draw before cells). thresholdGate(open, 'hang') in scripts/gate-arch-hd.mjs. Open: raised — 4-px bar tips under the slot, the mouth clear."
     },
     {
       "name": "gate_left_open_01",

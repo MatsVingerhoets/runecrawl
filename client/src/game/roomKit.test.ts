@@ -77,7 +77,7 @@ describe('roomParts gates (gate kit 1)', () => {
     expect(sideGate.y).toBeGreaterThanOrEqual(WALL_TOP); // never over the top band
     const south = roomParts({ north: false, east: false, south: true, west: false, floorVariant: 'floor_base_01', gates: { south: 'closed' } });
     const bDoor = south.find((p) => p.name === 'door_bottom_01')!, bGate = south.find((p) => p.name === 'gate_bottom_closed_01')!;
-    expect(bGate).toMatchObject({ x: bDoor.x - 8, y: bDoor.y, w: bDoor.w + 16, h: bDoor.h + 8 }); // the bottom gate stands 8 px into the passage mouth (GATE_DROP), as tall as the top gate — never up onto the room floor
+    expect(bGate).toMatchObject({ x: bDoor.x + 2, y: bDoor.y + 14, w: bDoor.w - 4, h: 26 }); // v9 south 'hang': the clear opening, from 2 px inside the band's far edge (slot) hanging 24 px below it over the passage mouth — never onto the room floor
     expect(parts.indexOf(gate)).toBeGreaterThan(parts.indexOf(door));
     expect(roomParts({ north: true, east: false, south: false, west: false, floorVariant: 'floor_base_01' }).map((p) => p.name)).not.toContain('gate_top_closed_01');
     expect(roomParts({ north: true, east: true, south: false, west: false, floorVariant: 'floor_base_01', gates: { north: 'open', east: 'closed' } }).map((p) => p.name)).toEqual(expect.arrayContaining(['gate_top_open_01', 'gate_right_closed_01'])); // gate-kit-02: raised gate on an unlocked door
