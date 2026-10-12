@@ -206,7 +206,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v7 (board-hd-04, owner 2026-10-12: the Raou arch, client/public/art/ref/gates-raou-front-arches.png): hand-authored at 1× by scripts/gate-arch-hd.mjs from wall-stone tones only — a 4-px ring of lighter arch stones with a keystone cut into the front face (dark cut line), a near-black recess, a lattice of rails + thin bars with lit heads; the door piece sill stays visible. Top closed = the first piece, awaiting the owner's verdict; the other seven are still the v6 RD takes."
+      "$comment": "Gate kit HD v7 square (board-hd-04, owner 2026-10-12: square not arched, must look meant to be there): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as wall_top_01 cols 32–95 (the band pixels under the footprint, so margins and jambs ARE the wall), then a long lintel stone under the ledge, a joint line under it and down the jamb faces, a near-black recess and thin bars with lit heads (variant c; b = Raou lattice). Top closed = first piece, awaiting the owner's verdict; the other seven are still the v6 RD takes."
     },
     {
       "name": "gate_bottom_closed_01",
