@@ -127,8 +127,8 @@ same lock via `input_palette`.
 > floor). The top gate also carries a 3-row lintel course of two wall-sized blocks under the wall's ledge. Open = the same
 > housing with 2-px bar tips under the rail, the opening transparent so the door floor shows. Metal tones are the muted bronze
 > ramp ×0.7 (owner: "30% darker"). Footprints: `gate_top_*` 64 × 24, `gate_bottom_*` 64 × 24 (the wall's 16 px + `GATE_DROP` 8 px standing into
-> the passage mouth over the corridor — the owner found the 16-px version "the dwarf version"; corridors draw before cells so the
-> gate covers the corridor there), `gate_left/right_*` 16 × 64 — never sideways past the wall, never onto the room floor. Earlier rounds (RD v2 / v6, hand kits v3–v5, the arch v7a) live in git history and
+> the passage mouth over the corridor — the owner found the 16-px version "the dwarf version"; only the bars continue past the wall, the corridor floor between
+> them — recess and jamb lines stay inside the wall; corridors draw before cells so the bars cover the corridor there), `gate_left/right_*` 16 × 64 — never sideways past the wall, never onto the room floor. Earlier rounds (RD v2 / v6, hand kits v3–v5, the arch v7a) live in git history and
 > `art/PROMPTS.md` batch 17. `/preview?scene=gates` shows all eight pieces; captures `/art/board-hd-04-gates-v7-*.png`.
 
 A doorway with a door shows a portcullis at both ends of the edge: **closed** while the door is locked

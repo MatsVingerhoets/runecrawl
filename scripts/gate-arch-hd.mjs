@@ -6,7 +6,7 @@
 // floor). Open = the same housing with 2-px bar tips under the rail and the opening transparent (the door floor shows).
 // Top closed APPROVED by the owner 2026-10-12 ("we got something great now") — keep its pixels byte-identical when touching this file.
 //   gate_top_*    64×24 ← wall_top_01 cols 32–95 (gate at cell x 48, band at x 16); 3-row lintel of two wall-sized blocks; opening x 10–53, rows 6–23
-//   gate_bottom_* 64×24 ← wall_bottom_01 cols 32–95 (rows 0–15) + 8 rows standing into the passage mouth (GATE_DROP; the margins there stay transparent);
+//   gate_bottom_* 64×24 ← wall_bottom_01 cols 32–95 (rows 0–15) + 8 rows standing into the passage mouth (GATE_DROP; only the bars continue there, the corridor floor shows between them);
 //                 3-row lintel course under the wall's edge; opening x 10–53, rows 6–23 — as tall as the top gate (owner: "the dwarf version")
 //   gate_left_*   16×64 ← wall_left_01 rows 28–91 (gate at cell y 52, wall at y 24); opening x 2–12, rows 10–53 (wall above / below)
 //   gate_right_*  16×64 ← wall_right_01 rows 28–91; opening x 3–13 (mirror of left)
@@ -48,7 +48,7 @@ const save = (name, { png }) => { fs.writeFileSync(`art/gen/${name}.png`, PNG.sy
  * brick joints every brickLen px. crossAt: rows of the riveted crossbars. topJoint / bottomJoint: a joint line along the
  * stone edge above / below the opening when there is no lintel there (bottom and side gates).
  */
-function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, crossAt = [], topJoint = false, bottomJoint = false, open = false }) {
+function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, crossAt = [], topJoint = false, bottomJoint = false, open = false, dropFrom = Infinity }) {
   const wall = PNG.sync.read(fs.readFileSync(wallFile));
   const c = canvas(W, H); const { put, rect } = c;
   const hex = (i) => '#' + [0, 1, 2].map((k) => wall.data[i + k].toString(16).padStart(2, '0')).join('');
@@ -83,13 +83,16 @@ function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, cross
     for (const x of bars) barAt(x, top, 2);
   }
   bars.forEach((x, i) => { if (i % 2 === 1) put(x + 1, oy0, T.head); }); // rivet heads on the header rail
+  // rows from dropFrom stand in the passage mouth, past the wall (GATE_DROP): only the bars continue there, the corridor floor
+  // shows between them — no recess, no jamb lines (owner 2026-10-12: painted over the corridor they read as placed ON the wall)
+  for (let y = dropFrom; y < H; y++) for (let x = 0; x < W; x++) { const onBar = !open && bars.some((bx) => x >= bx && x <= bx + 2); if (!onBar) c.png.data[(y * W + x) * 4 + 3] = 0; }
   return c;
 }
 
 for (const open of [false, true]) {
   const st = open ? 'open' : 'closed';
   save(`gate_top_${st}_01`, gate({ wallFile: 'art/gen/wall_top_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [15], open }));
-  save(`gate_bottom_${st}_01`, gate({ wallFile: 'art/gen/wall_bottom_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [15], open })); // owner 2026-10-12: the bottom gate needs the stones on top too, and the same height as the top gate → the same 3-row lintel course under the wall's edge
+  save(`gate_bottom_${st}_01`, gate({ wallFile: 'art/gen/wall_bottom_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [13], open, dropFrom: 16 })); // owner 2026-10-12: the bottom gate needs the stones on top too, and the same height as the top gate; past the wall only the bars continue → the same 3-row lintel course under the wall's edge
   save(`gate_left_${st}_01`, gate({ wallFile: 'art/gen/wall_left_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 2, ox1: 12, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
   save(`gate_right_${st}_01`, gate({ wallFile: 'art/gen/wall_right_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 3, ox1: 13, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
 }
