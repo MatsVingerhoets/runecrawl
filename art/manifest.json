@@ -206,7 +206,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v6 (board-hd-04, owner's second gate brief): a Retro Diffusion take per orientation at 1× (rd_pro__default, wall stone hd_wall_stone_a as reference, palette hd_gate_palette_v3), installed by scripts/board-hd-gates.mjs (PICKED; open takes: white → transparent only). Housed gate inside the wall footprint: sandstone jamb blocks with riveted bronze brackets, riveted lintel + sill beams, thick dark-outlined bronze bars over black gaps, a few verdigris spots; hand kit scripts/gate-kit-hd.mjs is the fallback; closed."
+      "$comment": "Gate kit HD v7 (board-hd-04, owner 2026-10-12: the Raou arch, client/public/art/ref/gates-raou-front-arches.png): hand-authored at 1× by scripts/gate-arch-hd.mjs from wall-stone tones only — a 4-px ring of lighter arch stones with a keystone cut into the front face (dark cut line), a near-black recess, a lattice of rails + thin bars with lit heads; the door piece sill stays visible. Top closed = the first piece, awaiting the owner's verdict; the other seven are still the v6 RD takes."
     },
     {
       "name": "gate_bottom_closed_01",
