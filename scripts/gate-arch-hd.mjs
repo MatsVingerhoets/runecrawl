@@ -18,6 +18,10 @@ const BAR_PITCH = 5; // 3-px bars, 2-px gaps (the Raou lattice variant with rail
 const T = {
   recess: '#2c2016', // near-black wall tone — the darkness is the barrier
   joint: '#593f2b',  // mortar joint tone: the cut stone edges around the opening
+  revealDk: '#4b3524', // the wall's cut faces inside the opening, in shadow (top, left — light from the top-left)
+  revealDk2: '#3d2c1e',
+  revealLit: '#8c6444', // the right cut face, catching the light
+  revealLit2: '#77553a',
   // the metal: a muted bronze ramp (owner 2026-10-12: "more bronze like in colour and shades"; then "a bit darker"; then "30% darker" — every metal tone ×0.7)
   barDk: '#2b1c0b',  // bar shadow side
   bar: '#4a3011',    // bar body
@@ -48,7 +52,8 @@ const save = (name, { png }) => { fs.writeFileSync(`art/gen/${name}.png`, PNG.sy
  * brick joints every brickLen px. crossAt: rows of the riveted crossbars. topJoint / bottomJoint: a joint line along the
  * stone edge above / below the opening when there is no lintel there (bottom and side gates).
  */
-function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, crossAt = [], topJoint = false, bottomJoint = false, open = false, dropFrom = Infinity }) {
+function gate({ wallFile, wx, wy, W, H, ox0: OX0, ox1: OX1, oy0: OY0, oy1, lintel = null, crossAt = [], topJoint = false, bottomJoint = false, open = false, dropFrom = Infinity, reveal = 0 }) {
+  let ox0 = OX0, ox1 = OX1, oy0 = OY0;
   const wall = PNG.sync.read(fs.readFileSync(wallFile));
   const c = canvas(W, H); const { put, rect } = c;
   const hex = (i) => '#' + [0, 1, 2].map((k) => wall.data[i + k].toString(16).padStart(2, '0')).join('');
@@ -63,6 +68,13 @@ function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, cross
   if (topJoint) rect(ox0 - 1, oy0 - 1, ox1 - ox0 + 3, 1, T.joint);
   if (bottomJoint) rect(ox0 - 1, oy1 + 1, ox1 - ox0 + 3, 1, T.joint);
   rect(ox0 - 1, oy0, 1, oy1 - oy0 + 1, T.joint); rect(ox1 + 1, oy0, 1, oy1 - oy0 + 1, T.joint); // jamb faces: the stone edge catching light
+  if (reveal) { // owner 2026-10-12: "the front gate is on the same level as the wall, it should be in the wall a bit" → the opening is set
+    // back: the wall's cut faces show around it — the lintel's underside and the left face in shadow, the right face lit — and the
+    // rail + bars sit inside, `reveal` px behind the wall face
+    for (let x = ox0; x <= ox1; x++) { put(x, oy0, T.revealDk); if (reveal > 1) put(x, oy0 + 1, T.revealDk2); }
+    for (let y = oy0 + reveal; y <= oy1; y++) { put(ox0, y, T.revealDk); if (reveal > 1) put(ox0 + 1, y, T.revealDk2); put(ox1, y, T.revealLit); if (reveal > 1) put(ox1 - 1, y, T.revealLit2); }
+    ox0 += reveal; ox1 -= reveal; oy0 += reveal;
+  }
   if (open) { for (let y = oy0; y <= oy1; y++) for (let x = ox0; x <= ox1; x++) c.png.data[(y * W + x) * 4 + 3] = 0; } // raised: the door floor shows
   else rect(ox0, oy0, ox1 - ox0 + 1, oy1 - oy0 + 1, T.recess);
   // the bronze header rail bolted under the stone (owner: the lintel must belong with the gate), 1 px over each jamb face + bracket feet
@@ -91,7 +103,7 @@ function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, cross
 
 for (const open of [false, true]) {
   const st = open ? 'open' : 'closed';
-  save(`gate_top_${st}_01`, gate({ wallFile: 'art/gen/wall_top_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [15], open }));
+  save(`gate_top_${st}_01`, gate({ wallFile: 'art/gen/wall_top_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [16], open, reveal: 2 })); // set 2 px into the wall (owner 2026-10-12)
   save(`gate_bottom_${st}_01`, gate({ wallFile: 'art/gen/wall_bottom_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [13], open, dropFrom: 16 })); // owner 2026-10-12: the bottom gate needs the stones on top too, and the same height as the top gate; past the wall only the bars continue → the same 3-row lintel course under the wall's edge
   save(`gate_left_${st}_01`, gate({ wallFile: 'art/gen/wall_left_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 2, ox1: 12, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
   save(`gate_right_${st}_01`, gate({ wallFile: 'art/gen/wall_right_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 3, ox1: 13, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
