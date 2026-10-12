@@ -8,8 +8,8 @@
 //   gate_top_*    64×24 ← wall_top_01 cols 32–95 (gate at cell x 48, band at x 16); 3-row lintel of two wall-sized blocks; opening x 10–53, rows 6–23
 //   gate_bottom_* 64×24 ← wall_bottom_01 cols 32–95 (rows 0–15) + 8 rows standing into the passage mouth (GATE_DROP; only the bars continue there, the corridor floor shows between them);
 //                 3-row lintel course under the wall's edge; opening x 10–53, rows 6–23 — as tall as the top gate (owner: "the dwarf version")
-//   gate_left_*   16×64 ← wall_left_01 rows 28–91 (gate at cell y 52, wall at y 24); opening x 2–12, rows 10–53 (wall above / below)
-//   gate_right_*  16×64 ← wall_right_01 rows 28–91; opening x 3–13 (mirror of left)
+//   gate_left_*   16×64 ← wall_left_01 rows 28–91 (gate at cell y 52, wall at y 24); the bottom gate's construction turned, inside the wall: see sideGate()
+//   gate_right_*  16×64 ← wall_right_01 rows 28–91; mirror of left
 // Usage: node scripts/gate-arch-hd.mjs → art/gen/gate_{top,bottom,left,right}_{closed,open}_01.png, then npm run art:build
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -89,10 +89,46 @@ function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, cross
   return c;
 }
 
+
+/**
+ * Side gate (owner 2026-10-12, after the in-scene mock: "make them less wide so it looks more top down; when the gate is
+ * open you should just see the top part of the bar stick out from the tile"). The bottom gate's construction turned 90°,
+ * kept INSIDE the wall's 16 px: from the room side — inner edge 2 | stone course 3 | edge line 1 | rail 2 | bars 8 to the
+ * wall's outer edge. Bars cross the doorway slot (3 px thick, lit top row), one crossbar, rivets on the rail, seeded wear.
+ * Open: only 2-px bar tips sticking out of the wall tile where the rail was — no rail, no recess, nothing over the stone.
+ */
+function sideGate({ side, open }) {
+  const wall = PNG.sync.read(fs.readFileSync(`art/gen/wall_${side}_01.png`));
+  const W = 16, H = 64, c = canvas(W, H); const { put, rect } = c;
+  const hex = (i) => '#' + [0, 1, 2].map((k) => wall.data[i + k].toString(16).padStart(2, '0')).join('');
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = ((28 + y) * wall.width + x) * 4; if (wall.data[i + 3]) put(x, y, hex(i)); }
+  const oy0 = 10, oy1 = 53; // the opening along the wall (door rows 8–55 minus the 2-px jamb lines)
+  const col = (k) => (side === 'left' ? W - 1 - k : k); // k = 0 at the room side
+  const span = (k0, k1) => [Math.min(col(k0), col(k1)), Math.abs(col(k1) - col(k0)) + 1]; // x, w of columns k0..k1
+  const bars = []; for (let y = oy0 + 1; y + 2 <= oy1; y += BAR_PITCH) bars.push(y);
+  if (open) { // the gate drawn back into the wall: only the bar tips show
+    const [tx, tw] = span(8, 9);
+    for (const y of bars) { rect(tx, y, tw, 1, T.barLit); rect(tx, y + 1, tw, 1, T.bar); rect(tx, y + 2, tw, 1, T.barDk); }
+    return c;
+  }
+  const LIGHTER = { '#825c3f': '#8c6444', '#8c6444': '#966b49', '#77553a': '#825c3f', '#6d4e35': '#77553a' };
+  for (let k = 2; k <= 4; k++) for (let y = oy0 - 1; y <= oy1 + 1; y++) { const sy = 28 + 2 + ((y - oy0 + 7) % 18); const i = (sy * wall.width + (side === 'left' ? 13 - (k - 2) : 2 + (k - 2))) * 4; const h = hex(i); put(col(k), y, LIGHTER[h] || h); } // the course, tiled from the wall's own face
+  { const [cx, cw] = span(2, 4); for (const y of [oy0 - 1, oy1 + 1, oy0 - 1 + 22]) rect(cx, y, cw, 1, T.joint); } // block joints: ends + the middle
+  rect(col(5), oy0 - 1, 1, oy1 - oy0 + 3, T.joint); // the edge line under the course
+  for (let k = 6; k <= 15; k++) { put(col(k), oy0 - 1, T.joint); put(col(k), oy1 + 1, T.joint); } // the stone edges above and below the opening
+  { const [rx, rw] = span(6, 15); rect(rx, oy0, rw, oy1 - oy0 + 1, T.recess); }
+  rect(col(6), oy0 - 1, 1, oy1 - oy0 + 3, T.rail); rect(col(7), oy0 - 1, 1, oy1 - oy0 + 3, T.railDk); // the rail
+  const [bx, bw] = span(8, 15); // bars: 8 px from the rail to the wall's outer edge
+  for (const y of bars) { rect(bx, y, bw, 1, T.barLit); rect(bx, y + 1, bw, 1, T.bar); rect(bx, y + 2, bw, 1, T.barDk); }
+  { const cx = col(12); rect(cx, oy0, 1, oy1 - oy0 + 1, T.rail); rect(cx + (side === 'left' ? -1 : 1), oy0, 1, oy1 - oy0 + 1, T.railDk); bars.forEach((y, i) => { if (i % 2 === 0) put(cx, y + 1, T.head); }); } // one crossbar
+  bars.forEach((y, i) => { if (i % 2 === 1) put(col(6), y + 1, T.head); }); // rivets on the rail
+  for (const y of bars) { if (rnd() < 0.7) { const x0 = bx + 1 + Math.floor(rnd() * 4), w = 2 + Math.floor(rnd() * 2); rect(x0, y, w, 1, T.tarnish); } rnd(); if (rnd() < 0.35) { const x = bx + 1 + Math.floor(rnd() * 5); put(x, y + 1, T.patina); if (rnd() < 0.5) put(x + 1, y + 1, T.patinaDk); } }
+  return c;
+}
 for (const open of [false, true]) {
   const st = open ? 'open' : 'closed';
   save(`gate_top_${st}_01`, gate({ wallFile: 'art/gen/wall_top_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [15], open }));
   save(`gate_bottom_${st}_01`, gate({ wallFile: 'art/gen/wall_bottom_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [13], open, dropFrom: 16 })); // owner 2026-10-12: the bottom gate needs the stones on top too, and the same height as the top gate; past the wall only the bars continue → the same 3-row lintel course under the wall's edge
-  save(`gate_left_${st}_01`, gate({ wallFile: 'art/gen/wall_left_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 2, ox1: 12, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
-  save(`gate_right_${st}_01`, gate({ wallFile: 'art/gen/wall_right_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 3, ox1: 13, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
+  save(`gate_left_${st}_01`, sideGate({ side: 'left', open }));
+  save(`gate_right_${st}_01`, sideGate({ side: 'right', open }));
 }
