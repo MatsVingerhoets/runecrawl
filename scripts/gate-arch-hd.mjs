@@ -135,12 +135,14 @@ function gate(side, open) {
 //   Stationary frame: the lintel + slot (+ the wall's jambs). Movable barrier: top member + bars + reinforcement.
 const S = { // sandstone (the wall's own palette) and warm dark iron
   lit: '#8c6444', face: '#825c3f', faceDk: '#77553a', joint: '#593f2b', under: '#3d2c1e', slot: '#1e1610',
-  ironLit: '#6b6054', iron: '#4a423a', ironDk: '#352e28', ironEdge: '#241f1a', rust: '#5c4634', rustLit: '#6e5440', pit: '#2a2420', nick: '#7d7063',
+  // v9c bar ramp (owner 2026-10-13: more dimensional shading, a little more distinct at 1×, never bright silver): warm lit edge → mid → body → shadow → dark edge
+  ironLit: '#7a6e60', ironMid: '#5c534a', iron: '#4a423a', ironDk: '#352e28', ironEdge: '#241f1a', rust: '#5c4634', rustLit: '#6e5440', pit: '#2a2420', nick: '#8a7d6e',
 };
 let seed9 = 11; const rnd9 = () => { seed9 = (seed9 * 1103515245 + 12345) & 0x7fffffff; return seed9 / 0x7fffffff; };
 function thresholdGate(open) {
   const W = 56, H = 32, c = canvas(W, H); const { put, rect } = c;
-  const putA = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; c.png.data[o] = 0; c.png.data[o + 1] = 0; c.png.data[o + 2] = 0; c.png.data[o + 3] = a; }; // translucent black: the recess shadow over the floor
+  // translucent darkening: over a transparent pixel = black with that alpha (shadow on the floor beneath); over an opaque pixel = the pixel darkened
+  const darken = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4, d = c.png.data; if (d[o + 3] === 255) { const k = 1 - a / 255; d[o] = Math.round(d[o] * k); d[o + 1] = Math.round(d[o + 1] * k); d[o + 2] = Math.round(d[o + 2] * k); } else { d[o] = 0; d[o + 1] = 0; d[o + 2] = 0; d[o + 3] = Math.min(255, Math.max(d[o + 3], a)); } };
   // the lintel: two heavy blocks across the passage mouth, resting on the corridor walls at both ends
   rect(0, 0, W, 1, S.lit); rect(0, 1, W, 6, S.face); rect(0, 7, W, 1, S.under);
   for (let i = 0; i < 26; i++) put(1 + Math.floor(rnd9() * 54), 1 + Math.floor(rnd9() * 6), S.faceDk); // weathered face
@@ -148,22 +150,25 @@ function thresholdGate(open) {
   rect(6, 7, 44, 1, S.slot); // the slot in the underside the portcullis drops out of
   const ox0 = 6, ow = 44, top = 8, bottom = 32; // the opening (cell y 0–23)
   // the recess: the doorway floor behind the gate, in the lintel's shadow — darkest at the top, lighter toward the sill
-  const shade = open ? [110, 70, 40] : Array.from({ length: bottom - top }, (_, k) => Math.round(170 - (110 * k) / (bottom - top - 1)));
-  shade.forEach((a, k) => { for (let x = ox0; x < ox0 + ow; x++) putA(x, top + k, a); });
-  const bars = [6, 19, 32, 45]; // four 5-px bars, 8-px gaps: the end bars run in the jamb grooves
-  const barTop = top + 2, barH = open ? 3 : bottom - barTop;
-  // the top member: the portcullis's own beam under the slot (goes up with the gate)
-  if (!open) { rect(ox0, top, ow, 1, S.iron); rect(ox0, top + 1, ow, 1, S.ironDk); for (const x of [13, 26, 39]) put(x, top, S.ironLit); }
-  for (const x of bars) { rect(x, barTop, 1, barH, S.ironLit); rect(x + 1, barTop, 2, barH, S.iron); rect(x + 3, barTop, 1, barH, S.ironDk); rect(x + 4, barTop, 1, barH, S.ironEdge); }
+  const shade = open ? [120, 80, 50] : Array.from({ length: bottom - top }, (_, k) => Math.round(185 - (115 * k) / (bottom - top - 1)));
+  shade.forEach((a, k) => { for (let x = ox0; x < ox0 + ow; x++) darken(x, top + k, a); });
+  // four 5-px bars, inset 1 px from the jambs (the gate hangs in the opening, not flush with the wall front); 7-px gaps, the cast shadow fills the right margin
+  const bars = [7, 19, 31, 43];
+  const barH = open ? 4 : bottom - top; // closed: from behind the lintel to the sill; open: raised, tips under the slot
+  for (const x of bars) { rect(x, top, 1, barH, S.ironLit); put(x + 1, top, S.ironMid); rect(x + 1, top, 1, barH, S.ironMid); rect(x + 2, top, 1, barH, S.iron); rect(x + 3, top, 1, barH, S.ironDk); rect(x + 4, top, 1, barH, S.ironEdge); }
   if (!open) {
-    const ry = top + 12; rect(ox0, ry, ow, 1, S.iron); rect(ox0, ry + 1, ow, 1, S.ironDk); // one subtle reinforcement at mid-height
-    bars.forEach((x, i) => { if (i % 2 === 0) put(x + 2, ry, S.ironLit); });
+    const ry = top + 13; rect(ox0 + 1, ry, ow - 2, 1, S.iron); rect(ox0 + 1, ry + 1, ow - 2, 1, S.ironDk); // one subtle reinforcement, behind the jambs' edge
+    bars.forEach((x, i) => { if (i % 2 === 0) put(x + 2, ry, S.ironMid); });
     for (const x of bars) { // wear, seeded: rust on the lit edge and body, pits, a lit nick or two — the bars stay whole
-      for (let n = 0; n < 4; n++) { const y = barTop + 1 + Math.floor(rnd9() * (barH - 2)); put(x + (rnd9() < 0.5 ? 0 : 1), y, rnd9() < 0.6 ? S.rust : S.rustLit); }
-      for (let n = 0; n < 3; n++) put(x + 1 + Math.floor(rnd9() * 2), barTop + 1 + Math.floor(rnd9() * (barH - 2)), S.pit);
-      if (rnd9() < 0.7) put(x, barTop + 1 + Math.floor(rnd9() * (barH - 2)), S.nick);
+      for (let n = 0; n < 4; n++) { const y = top + 1 + Math.floor(rnd9() * (barH - 2)); put(x + (rnd9() < 0.5 ? 0 : 1), y, rnd9() < 0.6 ? S.rust : S.rustLit); }
+      for (let n = 0; n < 3; n++) put(x + 1 + Math.floor(rnd9() * 2), top + 1 + Math.floor(rnd9() * (barH - 2)), S.pit);
+      if (rnd9() < 0.7) put(x, top + 1 + Math.floor(rnd9() * (barH - 2)), S.nick);
     }
+    for (const x of bars) for (let y = top; y < bottom; y++) { darken(x + 5, y, 95); darken(x + 6, y, 45); } // the bars' cast shadow on the floor behind them (light from the top-left)
+    for (let y = ry; y < ry + 2; y++) for (let x = ox0; x < ox0 + ow; x++) darken(x, y + 2, 70); // the reinforcement's shadow
   }
+  // mounted BEHIND the lintel: its shadow falls over the top of the bars, which continue up into the slot
+  [150, 105, 60].forEach((a, k) => { for (let x = ox0; x < ox0 + ow; x++) darken(x, top + k, open ? Math.round(a * 0.6) : a); });
   return c;
 }
 save('gate_top_closed_01', thresholdGate(false));
