@@ -49,7 +49,7 @@ const save = (name, { png }) => { fs.writeFileSync(`art/gen/${name}.png`, PNG.sy
  * stone edge above / below the opening when there is no lintel there (bottom and side gates).
  */
 function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, crossAt = [], topJoint = false, bottomJoint = false, open = false, dropFrom = Infinity, lift = 0 }) {
-  oy0 -= lift; oy1 -= lift; crossAt = crossAt.map((y) => y - lift); // owner 2026-10-12: "move the gate 4px back, the whole gate" — opening, rail, bars, crossbar all `lift` px up into the wall
+  oy0 -= lift; crossAt = crossAt.map((y) => y - lift); // owner 2026-10-12: "move the gate 4px back" — the gate's top goes `lift` px up under the stones; the bottom stays on the floor (lifting it too left a strip of wall under the bars, which the owner rejected)
   const wall = PNG.sync.read(fs.readFileSync(wallFile));
   const c = canvas(W, H); const { put, rect } = c;
   const hex = (i) => '#' + [0, 1, 2].map((k) => wall.data[i + k].toString(16).padStart(2, '0')).join('');
