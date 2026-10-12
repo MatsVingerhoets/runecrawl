@@ -204,7 +204,9 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
     const [bx, by] = b.split(',').map(Number) as [number, number];
     edges.push({ from: cellId(id, ax, ay), to: cellId(id, bx, by) });
   }
-  for (const d of doors) edges.push({ from: cellId(id, ...d.a), to: cellId(id, ...d.b), door: { key: d.key } });
+  // a door edge points INTO the room behind the door (the deeper one by walking distance): the board draws the single
+  // gate on the `to` room's threshold (board-hd-04 v9, owner 2026-10-12: one gate per blocked passage, on the closed-room side)
+  for (const d of doors) { const [a, b] = dist.get(key(...d.a))! <= dist.get(key(...d.b))! ? [d.a, d.b] : [d.b, d.a]; edges.push({ from: cellId(id, ...a), to: cellId(id, ...b), door: { key: d.key } }); }
   // vault and crypt: their only way in becomes a door
   const gates = new Map([...special].flatMap(([k, c]) => (c.door ? [[cellId(id, ...(k.split(',').map(Number) as [number, number])), c.door] as const] : [])));
   for (const e of edges) {

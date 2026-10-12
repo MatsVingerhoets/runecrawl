@@ -117,7 +117,15 @@ same lock via `input_palette`.
 
 ## Gates (owner brief 2026-09-29: heavy tomb portcullises for the doorways)
 
-> **Board HD v8 (2026-10-12) is the installed set — the owner's "Gate Visual Rework" brief: ONE gate system, four directional
+> **Board HD v9 (2026-10-12/13) — single gate per blocked passage, reference = the north threshold.** Owner's brief after v8: one
+> portcullis per locked edge, at the doorway threshold on the closed-room side; it is a vertical barrier and may stand over the floor
+> plane. `mazeLayout` draws it on the `to` room of the door edge (the generator points door edges into the deeper room). North
+> presentation `gate_top_*` 56 × 30 at cell (52, −6): frame = two 6-px sandstone posts over the jambs, a lintel 6 px above the wall's
+> top edge bridging the passage mouth, a bronze rail; barrier = five 4-px steel bars with 6-px transparent gaps (the doorway floor
+> shows through) from the rail to the sill, one reinforcement; open = frame + 3-px bar tips. Bottom / left / right still use the v8
+> pieces below until the reference is approved and adapted. Captures `/art/board-hd-04-gates-v9-*.png`.
+>
+> **Board HD v8 (2026-10-12) was the previous set — the owner's "Gate Visual Rework" brief: ONE gate system, four directional
 > presentations, no image generation.** Every piece is hand-authored by `scripts/gate-arch-hd.mjs` and STARTS as the pixels of
 > the wall it sits in (`wall_top_01` cols 32–95, `wall_bottom_01` cols 32–95, `wall_left/right_01` rows 28–91): margins and jambs
 > ARE the wall, so nothing can overlap masonry. Two components, drawn barrier-then-frame so the fixed structure occludes the grille:

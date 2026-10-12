@@ -100,10 +100,10 @@ export function mazeLayout(
   const doorState = new Map<string, GateState>();
   for (const e of edges) {
     linked.add(`${e.from}>${e.to}`); linked.add(`${e.to}>${e.from}`);
-    if (e.door) { const g: GateState = e.door.open ? 'open' : 'closed'; doorState.set(`${e.from}>${e.to}`, g); doorState.set(`${e.to}>${e.from}`, g); }
+    if (e.door) doorState.set(`${e.from}>${e.to}`, e.door.open ? 'open' : 'closed'); // one gate per door edge: on the `to` room's threshold, facing `from` (board-hd-04 v9)
   }
   const connected = (a: LayoutRoom | undefined, b: LayoutRoom | undefined) => !!a && !!b && linked.has(`${a.id}>${b.id}`);
-  const gated = (a: LayoutRoom | undefined, b: LayoutRoom | undefined): GateState => (a && b && doorState.get(`${a.id}>${b.id}`)) || false;
+  const gated = (room: LayoutRoom | undefined, from: LayoutRoom | undefined): GateState => (room && from && doorState.get(`${from.id}>${room.id}`)) || false; // the gate stands in `room`'s doorway toward `from`
   const stateOf = (r: LayoutRoom | undefined): FogState => (!r ? 'unknown' : visited(r.id) ? 'visited' : 'known');
   const floors = FLOORS.filter((f) => available.includes(f));
   const overlayNames = available.filter((n) => n.startsWith('overlay_'));

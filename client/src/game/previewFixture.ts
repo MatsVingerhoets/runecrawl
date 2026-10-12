@@ -115,7 +115,7 @@ export const gatesSceneView: TeamView = {
     { id: 'g-w', labyrinth: 'g', kind: 'task', name: 'Giant rats: 3 Bones', x: 0, y: 1, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
   ],
   edges: [
-    { from: 'g-c', to: 'g-n', door: { key: 'key:bronze', open: false } },
+    { from: 'g-n', to: 'g-c', door: { key: 'key:bronze', open: false } }, // the gate stands on the `to` room's threshold: the centre room's north doorway (v9 reference gate)
     { from: 'g-c', to: 'g-w', door: { key: 'key:bronze', open: false } },
     { from: 'g-c', to: 'g-e', door: { key: 'key:bronze', open: true } },
     { from: 'g-c', to: 'g-s', door: { key: 'key:bronze', open: true } },

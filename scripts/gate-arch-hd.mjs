@@ -1,4 +1,4 @@
-// Gate system HD v8 (board-hd-04; owner brief 2026-10-12 "Gate Visual Rework": one gate system, four directional
+// Gate system HD v8 → v9 (board-hd-04; owner brief 2026-10-12 "Gate Visual Rework": one gate system, four directional
 // presentations, no image generation, strict geometry, permanent doorway structure + movable iron barrier).
 //
 // GEOMETRY (client/src/game/roomKit.ts — the numbers here are those constants, not guesses):
@@ -121,4 +121,45 @@ function gate(side, open) {
   return c;
 }
 
-for (const open of [false, true]) for (const side of ['top', 'bottom', 'left', 'right']) save(`gate_${side}_${open ? 'open' : 'closed'}_01`, gate(side, open));
+// ---------------------------------------------------------------------------------------------------------------------
+// v9 (owner brief 2026-10-12, "single gate per blocked passage"): ONE portcullis at the room threshold, on the closed-room
+// side (mazeLayout puts it on the `to` room of a door edge). Reference = the owner's screenshot: a top-down portcullis in a
+// north doorway, two stone pillars standing in front of the wall, a lintel level with (slightly above) the wall top, bars
+// from the lintel to the floor line, the passage floor visible through the gaps. North presentation first (face-on, like
+// the north wall); the other three are adapted from this once it is approved.
+//   gate_top_* 56×30 at cell (52, −6): x 0–5 / 50–55 = the posts (over the 2-px jambs + 4 px of the band's face),
+//   x 6–49 = the 44-px clear opening; rows 0–5 = the lintel (cell y −6…−1, above the wall's top edge, over the passage
+//   mouth), rows 6–7 = the bronze rail (cell y 0–1, where the band's ledge was), rows 8–29 = bars down to the sill (cell y 2–23).
+//   Stationary frame: posts + lintel + rail. Movable barrier: 5 bars of 4 px with 6-px gaps (4·5 + 6·4 = 44, the end
+//   bars touch the posts), one reinforcement at mid-height. Gaps are transparent — the doorway floor shows through.
+const S = { // sandstone frame, the wall's own palette
+  lit: '#966b49', face: '#825c3f', shade: '#634630', joint: '#593f2b', dark: '#2c2016',
+  // steel barrier: dark iron with enough value against the dark passage floor (#4b3828) and the orange band
+  steelLit: '#8a8c84', steel: '#5f625b', steelDk: '#3b3d38', rail: '#6a4418', railDk: '#3e2810', rivet: '#896c2a',
+};
+function thresholdGate(open) {
+  const W = 56, H = 30, c = canvas(W, H); const { put, rect } = c;
+  // lintel: lit top edge, face with block joints, dark underside — spans the posts
+  rect(0, 0, W, 1, S.lit); rect(0, 1, W, 4, S.face); rect(0, 5, W, 1, S.dark);
+  for (const x of [0, 13, 27, 41, 55]) rect(x, 1, 1, 4, S.joint);
+  // posts: dark outline, lit left edge, face, shade right edge; block joints every 8 rows
+  for (const x0 of [0, 50]) {
+    rect(x0, 6, 1, 24, S.dark); rect(x0 + 1, 6, 1, 24, S.lit); rect(x0 + 2, 6, 2, 24, S.face); rect(x0 + 4, 6, 1, 24, S.shade); rect(x0 + 5, 6, 1, 24, S.dark);
+    for (const y of [13, 21]) rect(x0 + 1, y, 4, 1, S.joint);
+  }
+  // rail under the lintel, between the posts; rivets over every other bar
+  rect(6, 6, 44, 1, S.rail); rect(6, 7, 44, 1, S.railDk);
+  const bars = [6, 16, 26, 36, 46];
+  bars.forEach((x, i) => { if (i % 2 === 0) put(x + 1, 6, S.rivet); });
+  const top = 8, bottom = 30; // bars from under the rail to the sill (cell y 2–23)
+  const barH = open ? 3 : bottom - top;
+  for (const x of bars) { rect(x, top, 1, barH, S.steelLit); rect(x + 1, top, 2, barH, S.steel); rect(x + 3, top, 1, barH, S.steelDk); }
+  if (!open) { // one reinforcement across the bars at mid-height: iron body + shadow line, rivets on the bars
+    const ry = 18; rect(6, ry, 44, 1, S.steel); rect(6, ry + 1, 44, 1, S.steelDk);
+    bars.forEach((x, i) => { if (i % 2 === 1) put(x + 1, ry, S.rivet); });
+  }
+  return c;
+}
+save('gate_top_closed_01', thresholdGate(false));
+save('gate_top_open_01', thresholdGate(true));
+for (const open of [false, true]) for (const side of ['bottom', 'left', 'right']) save(`gate_${side}_${open ? 'open' : 'closed'}_01`, gate(side, open)); // v8 pieces until adapted to v9

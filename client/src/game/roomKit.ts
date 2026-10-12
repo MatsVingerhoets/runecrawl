@@ -26,6 +26,9 @@ export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
 export const GATE_FRAME = 8;
 /** Board HD gates v7 (owner 2026-10-12: the bottom gate looked like "the dwarf version"): the bottom-wall gate is drawn 24 px tall like the top gate — the wall's 16 px plus this much standing into the passage mouth below it (over the corridor, never over the room floor or sideways over the wall). */
 export const GATE_DROP = 8;
+/** Board HD gates v9 (owner brief 2026-10-12, single portcullis at the room threshold): the north gate's stone posts stand over the 2-px jambs plus this much of the wall band on each side (posts 6 px wide), and its lintel rises this much above the wall's top edge over the passage mouth — a vertical barrier standing in the doorway, taller than the wall like the owner's reference. */
+export const GATE_POST = 4;
+export const GATE_RISE = 6;
 
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03', 'floor_base_04'] as const;
 
@@ -90,7 +93,7 @@ export function roomParts(spec: RoomSpec): Part[] {
     { name: 'corner_br_01', x: CELL - WALL, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
   ];
   const doors: ['north' | 'south' | 'west' | 'east', string, string, Rect, Rect][] = [
-    ['north', 'door_top_01', 'top', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }, { x: DOOR_X - GATE_FRAME, y: 0, w: DOOR + 2 * GATE_FRAME, h: WALL_TOP }],
+    ['north', 'door_top_01', 'top', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }, { x: DOOR_X - GATE_POST, y: -GATE_RISE, w: DOOR + 2 * GATE_POST, h: WALL_TOP + GATE_RISE }], // v9 threshold gate: posts + lintel + bars, over the doorway floor
     ['south', 'door_bottom_01', 'bottom', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }, { x: DOOR_X - GATE_FRAME, y: CELL - WALL, w: DOOR + 2 * GATE_FRAME, h: WALL + GATE_DROP }],
     ['west', 'door_left_01', 'left', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }, { x: 0, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
     ['east', 'door_right_01', 'right', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }, { x: CELL - WALL, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
