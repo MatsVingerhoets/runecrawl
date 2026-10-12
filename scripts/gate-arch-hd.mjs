@@ -25,9 +25,8 @@ const T = {
   head: '#c49a3c',   // the lit head / rivet — the only bright pixel, used sparingly
   rail: '#6a4418',   // crossbar body
   railDk: '#3e2810', // crossbar shadow line
-  // wear (owner 2026-10-12: "bronze that is losing its colour"): dull tarnish over the lit edge, dark grime near the sill, a few patina spots
+  // wear (owner 2026-10-12: "bronze that is losing its colour"): dull tarnish over the lit edge and a few patina spots; the bars run whole to the sill
   tarnish: '#5a4426',
-  grime: '#2f1e0e',
   patina: '#4a6b55',
   patinaDk: '#2f5a48',
 };
@@ -76,7 +75,7 @@ function squareGateOnBand({ bandFile, bandX, W, H, ix0, ix1, lintelTop, lintelBo
     // wear: a tarnish streak on the lit edge of most bars, grime where the bars meet the sill, a few patina spots
     for (const x of bars) {
       if (rnd() < 0.7) { const y0 = top + 1 + Math.floor(rnd() * (floor - top - 5)), h = 2 + Math.floor(rnd() * 3); rect(x, y0, 1, h, T.tarnish); }
-      if (rnd() < 0.5) { rect(x, floor - 2, 2, 2, T.grime); put(x + 1, floor - 3, T.grime); } else rect(x + 1, floor - 1, 2, 1, T.grime);
+      rnd(); // (grime at the bar feet removed — owner 2026-10-12: the bars run to the floor, only the discolouring stays; the draw keeps the seed sequence)
       if (rnd() < 0.35) { const y = top + 2 + Math.floor(rnd() * (floor - top - 4)); put(x + 1, y, T.patina); if (rnd() < 0.5) put(x + 1, y + 1, T.patinaDk); }
     }
     for (const y of rails) { rect(ix0, y, ix1 - ix0 + 1, 1, T.rail); rect(ix0, y + 1, ix1 - ix0 + 1, 1, T.railDk); bars.forEach((x, i) => { if (i % 2 === 0) put(x + 1, y, T.head); }); for (let k = 0; k < 3; k++) { const x = ix0 + 2 + Math.floor(rnd() * (ix1 - ix0 - 4)); rect(x, y, 2, 1, T.tarnish); } }

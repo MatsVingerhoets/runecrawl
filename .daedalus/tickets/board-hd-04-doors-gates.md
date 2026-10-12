@@ -38,3 +38,5 @@ Acceptance criteria:
 2026-10-12 owner: "the tiles above are a bit weird, and make the gate more bronze like in colour and shades, right now it feels like the wall" → lintel = two wall-sized blocks (centre joint, face sampled continuously; the 11-px bricks read as a broken row); bars = 3-px shaded bronze (lit #a8762a / body #7a4f1c / shadow #4a2f12, pitch 5), one bronze crossbar with #d4a640 rivets on every other bar, a few lit heads under the lintel. Captures `-v7-*` refreshed. Waiting for the verdict.
 
 2026-10-12 owner: "starting to look really good, make the bars a bit darker and add some wear like bronze losing its colour" → darker ramp (#8f6424 / #6a4418 / #3e2810, heads #c49a3c), seeded wear: tarnish streaks on the lit edges, grime where the bars meet the sill, a few dull patina spots, tarnish breaks on the crossbar. Captures `-v7-*` refreshed. Waiting for the verdict.
+
+2026-10-12 owner: "remove the tear part, make the bronze bars go to the floor, only the discolouring should stay" → grime at the bar feet removed, every bar runs whole to the sill; tarnish streaks + patina spots stay. Captures `-v7-*` refreshed. Waiting for the verdict.
