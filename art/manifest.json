@@ -206,7 +206,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 64×24 from wall_top_01 cols 32–95 with a 3-row lintel course of two wall-sized blocks; opening x 10–53, rows 6–23, one crossbar; closed: recess + shaded bronze bars with seeded tarnish / patina."
+      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 64\u00d724 from wall_top_01 cols 32\u201395, seen face-on: rail under the lintel (row 6\u20137), bars hang down the face to the floor line; rendering area x 10\u201353 rows 6\u201323. Closed: the barrier spans the clear passage."
     },
     {
       "name": "gate_bottom_closed_01",
@@ -215,7 +215,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 64×24 from wall_bottom_01 cols 32–95 plus 8 rows standing into the passage mouth (GATE_DROP) with the same 3-row lintel course under the wall's edge; opening x 10–53, rows 6–23, one crossbar; closed: recess + shaded bronze bars with seeded tarnish / patina."
+      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 64\u00d724 from wall_bottom_01 cols 32\u201395 + 8 rows standing into the passage mouth (GATE_DROP): rail at the room-side edge (rows 6\u20137), recess + reinforcement inside the wall (rows 8\u201315), rows 16\u201323 bars only over the corridor floor; rendering area x 10\u201353. Closed: the barrier spans the clear passage."
     },
     {
       "name": "gate_left_closed_01",
@@ -224,7 +224,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 16×64 from wall_left_01 rows 28–91 (sideGate(): the bottom gate's construction turned, all inside the wall — course + rail on the room side, 8-px bars crossing the doorway to the outer edge, one crossbar); rows 10–53; closed: recess + shaded bronze bars with seeded tarnish / patina."
+      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 16\u00d764 from wall_left_01 rows 28\u201391, the same grille laid into the wall thickness: course + rail on the room side (cols 11\u201313 / 8\u20139), bars crossing the doorway to the wall's outer edge (cols 0\u20137); rendering area rows 10\u201353. Closed: the barrier spans the clear passage."
     },
     {
       "name": "gate_right_closed_01",
@@ -233,7 +233,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 16×64 from wall_right_01 rows 28–91, mirror of left; closed: recess + shaded bronze bars with seeded tarnish / patina."
+      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 16\u00d764 from wall_right_01 rows 28\u201391, mirror of left (course cols 2\u20134, rail cols 6\u20137, bars cols 8\u201315); rendering area rows 10\u201353. Closed: the barrier spans the clear passage."
     },
     {
       "name": "gate_top_open_01",
@@ -242,7 +242,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 64×24 from wall_top_01 cols 32–95 with a 3-row lintel course of two wall-sized blocks; opening x 10–53, rows 6–23, one crossbar; open: 2-px bar tips only (sides: where the rail was, nothing over the stone; top / bottom: under the rail, opening transparent)."
+      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 64\u00d724 from wall_top_01 cols 32\u201395, seen face-on: rail under the lintel (row 6\u20137), bars hang down the face to the floor line; rendering area x 10\u201353 rows 6\u201323. Open: the barrier is drawn back \u2014 only 2-px iron bar tips show under the rail, the passage is clear (the door floor shows)."
     },
     {
       "name": "gate_bottom_open_01",
@@ -251,7 +251,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 64×24 from wall_bottom_01 cols 32–95 plus 8 rows standing into the passage mouth (GATE_DROP) with the same 3-row lintel course under the wall's edge; opening x 10–53, rows 6–23, one crossbar; open: 2-px bar tips only (sides: where the rail was, nothing over the stone; top / bottom: under the rail, opening transparent)."
+      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 64\u00d724 from wall_bottom_01 cols 32\u201395 + 8 rows standing into the passage mouth (GATE_DROP): rail at the room-side edge (rows 6\u20137), recess + reinforcement inside the wall (rows 8\u201315), rows 16\u201323 bars only over the corridor floor; rendering area x 10\u201353. Open: the barrier is drawn back \u2014 only 2-px iron bar tips show under the rail, the passage is clear (the door floor shows)."
     },
     {
       "name": "gate_left_open_01",
@@ -260,7 +260,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 16×64 from wall_left_01 rows 28–91 (sideGate(): the bottom gate's construction turned, all inside the wall — course + rail on the room side, 8-px bars crossing the doorway to the outer edge, one crossbar); rows 10–53; open: 2-px bar tips only (sides: where the rail was, nothing over the stone; top / bottom: under the rail, opening transparent)."
+      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 16\u00d764 from wall_left_01 rows 28\u201391, the same grille laid into the wall thickness: course + rail on the room side (cols 11\u201313 / 8\u20139), bars crossing the doorway to the wall's outer edge (cols 0\u20137); rendering area rows 10\u201353. Open: the barrier is drawn back \u2014 only 2-px iron bar tips show under the rail, the passage is clear (the door floor shows)."
     },
     {
       "name": "gate_right_open_01",
@@ -269,7 +269,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 16×64 from wall_right_01 rows 28–91, mirror of left; open: 2-px bar tips only (sides: where the rail was, nothing over the stone; top / bottom: under the rail, opening transparent)."
+      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 16\u00d764 from wall_right_01 rows 28\u201391, mirror of left (course cols 2\u20134, rail cols 6\u20137, bars cols 8\u201315); rendering area rows 10\u201353. Open: the barrier is drawn back \u2014 only 2-px iron bar tips show under the rail, the passage is clear (the door floor shows)."
     },
     {
       "name": "boss_wall_top_01",

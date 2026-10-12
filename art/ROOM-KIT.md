@@ -117,19 +117,24 @@ same lock via `input_palette`.
 
 ## Gates (owner brief 2026-09-29: heavy tomb portcullises for the doorways)
 
-> **Board HD v7 (2026-10-12) is the installed set — owner-approved construction ("we got something great now").** After the
-> Raou reference (`client/public/art/ref/gates-raou-front-arches.png`, gitignored) the owner asked for square gates that look
-> meant to be there, so every piece is hand-authored by `scripts/gate-arch-hd.mjs` and STARTS as the pixels of the wall it sits in
-> (`wall_top_01` cols 32–95, `wall_bottom_01` cols 32–95, `wall_left/right_01` rows 28–91): margins and jambs ARE the wall. Into
-> that the opening is cut: joint-tone lines along the stone edges, a near-black recess, a bronze header rail bolted under the
-> stone (rivet heads, 1-px brackets down the jamb faces) with 3-px shaded bars hanging from it (lit edge / body / shadow,
-> pitch 5), one riveted crossbar (two on the sides), seeded wear (tarnish streaks + patina spots only — the bars run whole to the
-> floor). The top gate also carries a 3-row lintel course of two wall-sized blocks under the wall's ledge. Open = the same
-> housing with 2-px bar tips under the rail, the opening transparent so the door floor shows. Metal tones are the muted bronze
-> ramp ×0.7 (owner: "30% darker"). Footprints: `gate_top_*` 64 × 24, `gate_bottom_*` 64 × 24 (the wall's 16 px + `GATE_DROP` 8 px standing into
-> the passage mouth over the corridor — the owner found the 16-px version "the dwarf version"; only the bars continue past the wall, the corridor floor between
-> them — recess and jamb lines stay inside the wall; corridors draw before cells so the bars cover the corridor there), `gate_left/right_*` 16 × 64 — never sideways past the wall, never onto the room floor. Earlier rounds (RD v2 / v6, hand kits v3–v5, the arch v7a) live in git history and
-> `art/PROMPTS.md` batch 17. `/preview?scene=gates` shows all eight pieces; captures `/art/board-hd-04-gates-v7-*.png`.
+> **Board HD v8 (2026-10-12) is the installed set — the owner's "Gate Visual Rework" brief: ONE gate system, four directional
+> presentations, no image generation.** Every piece is hand-authored by `scripts/gate-arch-hd.mjs` and STARTS as the pixels of
+> the wall it sits in (`wall_top_01` cols 32–95, `wall_bottom_01` cols 32–95, `wall_left/right_01` rows 28–91): margins and jambs
+> ARE the wall, so nothing can overlap masonry. Two components, drawn barrier-then-frame so the fixed structure occludes the grille:
+> **frame** (permanent doorway structure — the stone course of two wall-sized blocks over the opening, tiled from the wall's own
+> face; joint-tone lines around the opening; the bronze header rail bolted into the jambs with a rivet over every other bar;
+> identical in both states, so an open gate still shows where it belongs) and **barrier** (the movable portcullis — 3-px
+> dark weathered iron bars `#6b5f4f / #463d33 / #2a241e` at pitch 5 over a near-black recess, one iron reinforcement bar with
+> rivets, seeded rust streaks; no breaks, no spikes, no ornament). Closed: the barrier spans the 44-px clear passage. Open: the
+> barrier is drawn back into the wall — 2-px bar tips under the rail, the passage transparent so the door floor shows.
+> Rendering areas come from `roomKit.ts` (`DOOR` 48 minus the 2-px jambs = 44 clear): `gate_top_*` 64 × 24, face-on, bars hang
+> from under the lintel (rows 6–7 rail) to the floor line, x 10–53; `gate_bottom_*` 64 × 24 = the wall's 16 px + `GATE_DROP` 8 px
+> standing into the passage mouth — rail at the room-side edge, recess + reinforcement inside the wall (rows 8–15), rows 16–23 bars
+> only over the corridor (corridors draw before cells so the bars cover it); `gate_left/right_*` 16 × 64, the same grille laid
+> into the wall thickness (course + rail on the room side, bars crossing the doorway to the outer edge), rows 10–53 — never
+> sideways past the wall, never onto the room floor. The light stays top / left in every orientation (not a blind rotation).
+> Earlier rounds (RD v2 / v6, hand kits v3–v5, the arch, bronze v7) live in git history and `art/PROMPTS.md` batch 17.
+> `/preview?scene=gates` shows all eight pieces; captures `/art/board-hd-04-gates-v8-*.png`.
 
 A doorway with a door shows a portcullis at both ends of the edge: **closed** while the door is locked
 (`edge.door.open === false`), **raised** once it has been unlocked (`open === true`) — the frame, the lintel and
