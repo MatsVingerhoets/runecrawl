@@ -138,6 +138,9 @@ const S = { // sandstone (the wall's own palette) and warm dark iron
   // v9c bar ramp (owner 2026-10-13: more dimensional shading, a little more distinct at 1×, never bright silver): warm lit edge → mid → body → shadow → dark edge
   ironLit: '#7a6e60', ironMid: '#5c534a', iron: '#4a423a', ironDk: '#352e28', ironEdge: '#241f1a', rust: '#5c4634', rustLit: '#6e5440', pit: '#2a2420', nick: '#8a7d6e',
 };
+// GATE_VARIANT=warm → the bars in a ramp pulled toward the board's own darks and browns (owner 2026-10-13 compare); writes to art/gen/candidates/
+const VARIANT = process.env.GATE_VARIANT || '';
+if (VARIANT === 'warm') Object.assign(S, { ironLit: '#7f6e5b', ironMid: '#605244', iron: '#4c4034', ironDk: '#342a21', ironEdge: '#2c2016', pit: '#2a2016', nick: '#8c7a66' });
 let seed9 = 11; const rnd9 = () => { seed9 = (seed9 * 1103515245 + 12345) & 0x7fffffff; return seed9 / 0x7fffffff; };
 function thresholdGate(open) {
   const W = 44, H = 32, c = canvas(W, H); const { put, rect } = c; // v9d: the lintel spans the 44-px opening only and butts against the corridor walls (owner: its ends over the end blocks clipped their masonry)
@@ -173,6 +176,7 @@ function thresholdGate(open) {
   [150, 105, 60].forEach((a, k) => { for (let x = ox0; x < ox0 + ow; x++) darken(x, top + k, open ? Math.round(a * 0.6) : a); });
   return c;
 }
+if (VARIANT) { for (const st of ['closed', 'open']) { const c = thresholdGate(st === 'open'); fs.writeFileSync(`art/gen/candidates/gate_top_${st}_${VARIANT}.png`, PNG.sync.write(c.png)); console.log('candidate', st, VARIANT); } process.exit(0); }
 save('gate_top_closed_01', thresholdGate(false));
 save('gate_top_open_01', thresholdGate(true));
 for (const open of [false, true]) for (const side of ['bottom', 'left', 'right']) save(`gate_${side}_${open ? 'open' : 'closed'}_01`, gate(side, open)); // v8 pieces until adapted to v9
