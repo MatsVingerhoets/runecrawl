@@ -6,7 +6,8 @@
 // floor). Open = the same housing with 2-px bar tips under the rail and the opening transparent (the door floor shows).
 // Top closed APPROVED by the owner 2026-10-12 ("we got something great now") — keep its pixels byte-identical when touching this file.
 //   gate_top_*    64×24 ← wall_top_01 cols 32–95 (gate at cell x 48, band at x 16); 3-row lintel of two wall-sized blocks; opening x 10–53, rows 6–23
-//   gate_bottom_* 64×16 ← wall_bottom_01 cols 32–95; 3-row lintel course under the wall's edge; opening x 10–53, rows 6–15
+//   gate_bottom_* 64×24 ← wall_bottom_01 cols 32–95 (rows 0–15) + 8 rows standing into the passage mouth (GATE_DROP; the margins there stay transparent);
+//                 3-row lintel course under the wall's edge; opening x 10–53, rows 6–23 — as tall as the top gate (owner: "the dwarf version")
 //   gate_left_*   16×64 ← wall_left_01 rows 28–91 (gate at cell y 52, wall at y 24); opening x 2–12, rows 10–53 (wall above / below)
 //   gate_right_*  16×64 ← wall_right_01 rows 28–91; opening x 3–13 (mirror of left)
 // Usage: node scripts/gate-arch-hd.mjs → art/gen/gate_{top,bottom,left,right}_{closed,open}_01.png, then npm run art:build
@@ -88,7 +89,7 @@ function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, cross
 for (const open of [false, true]) {
   const st = open ? 'open' : 'closed';
   save(`gate_top_${st}_01`, gate({ wallFile: 'art/gen/wall_top_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [15], open }));
-  save(`gate_bottom_${st}_01`, gate({ wallFile: 'art/gen/wall_bottom_01.png', wx: 32, wy: 0, W: 64, H: 16, ox0: 10, ox1: 53, oy0: 6, oy1: 15, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [11], open })); // owner 2026-10-12: the bottom gate needs the stones on top too → the same 3-row lintel course under the wall's edge
+  save(`gate_bottom_${st}_01`, gate({ wallFile: 'art/gen/wall_bottom_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [15], open })); // owner 2026-10-12: the bottom gate needs the stones on top too, and the same height as the top gate → the same 3-row lintel course under the wall's edge
   save(`gate_left_${st}_01`, gate({ wallFile: 'art/gen/wall_left_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 2, ox1: 12, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
   save(`gate_right_${st}_01`, gate({ wallFile: 'art/gen/wall_right_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 3, ox1: 13, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
 }

@@ -619,6 +619,19 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     /** a room that just became hidden stays drawn (fading) while the mist closes over it */
     const closing = (x: number, y: number) => now - visAt < FOG.hiddenToAdjacentMs && (prevVis.get(`${x},${y}`) ?? 'hidden') !== 'hidden';
 
+    // --- corridors in the gaps: one per connected pair with a known end (corridor-kit) + its wear; empty gap otherwise.
+    // Drawn BEFORE the cells: the bottom-wall gate stands GATE_DROP px into the passage mouth (board-hd-04 v7) and must cover the corridor there.
+    for (const c of maze.corridors) {
+      const o = cellOrigin(lab, c.x, c.y);
+      for (const part of c.parts) {
+        if (!hasArt(part.name)) continue;
+        const p = sprite(part.name);
+        p.position.set(o.x + part.x, o.y + part.y);
+        p.tint = KIT_TINT[lab.theme]; // brightness comes from the veil / cloud layers above, not from the corridor
+        rooms.addChild(p);
+      }
+    }
+
     // --- cells: floor + wall bands each
     for (const mc of maze.cells) {
       {
@@ -661,18 +674,6 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const cell = roomContent(o, dim, mc, sprites, !!r.portal); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
         makeInteractive(cell, r);
         contents.addChild(cell);
-      }
-    }
-
-    // --- corridors in the gaps: one per connected pair with a known end (corridor-kit) + its wear; empty gap otherwise
-    for (const c of maze.corridors) {
-      const o = cellOrigin(lab, c.x, c.y);
-      for (const part of c.parts) {
-        if (!hasArt(part.name)) continue;
-        const p = sprite(part.name);
-        p.position.set(o.x + part.x, o.y + part.y);
-        p.tint = KIT_TINT[lab.theme]; // brightness comes from the veil / cloud layers above, not from the corridor
-        rooms.addChild(p);
       }
     }
 
