@@ -70,7 +70,7 @@ describe('roomParts gates (gate kit 1)', () => {
     expect(names).not.toContain('gate_right_closed_01'); // east open but not gated
     expect(names).not.toContain('gate_bottom_closed_01'); // south gated but closed → no door, no gate
     const door = parts.find((p) => p.name === 'door_top_01')!, gate = parts.find((p) => p.name === 'gate_top_closed_01')!;
-    expect(gate).toMatchObject({ x: door.x - 4, y: door.y - 8, w: door.w + 8, h: door.h + 8, layer: 'door' }); // v9: the lintel rests 4 px over the band on each side and rises 8 px above the wall's top edge; bars down to the sill
+    expect(gate).toMatchObject({ x: door.x + 2, y: door.y - 8, w: door.w - 4, h: door.h + 8, layer: 'door' }); // v9: exactly the clear opening, the lintel rising 8 px above the wall's top edge between the corridor walls; bars down to the sill
     expect(gate.x + gate.w / 2).toBe(door.x + door.w / 2);
     const sideDoor = parts.find((p) => p.name === 'door_left_01')!, sideGate = parts.find((p) => p.name === 'gate_left_closed_01')!;
     expect(sideGate).toMatchObject({ x: sideDoor.x, y: sideDoor.y - 8, w: sideDoor.w, h: sideDoor.h + 16 }); // side gates: frame above and below the opening — never past the wall footprint (board-hd-04 v4, owner: a gate past the wall edge reads as pasted on)

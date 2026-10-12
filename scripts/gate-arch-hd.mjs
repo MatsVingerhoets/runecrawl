@@ -130,8 +130,8 @@ function gate(side, open) {
 //   no posts — the wall's own jambs are the frame; a heavy lintel of two blocks in the wall's stone resting over the passage
 //   mouth, with a near-black slot in its underside the gate drops out of; the opening behind the gate is shaded (translucent,
 //   darkest under the lintel) so the gate sits recessed; four heavy 5-px bars of warm dark iron with seeded wear, a subtle top
-//   member and one reinforcement, no bronze. gate_top_* 56×32 at cell (52, −8): rows 0–7 = the lintel (cell y −8…−1),
-//   rows 8–31 = the doorway (cell y 0–23); x 6–49 = the 44-px opening, x 0–5 / 50–55 transparent below the lintel (the band).
+//   member and one reinforcement, no bronze. gate_top_* 44×32 at cell (58, −8): rows 0–7 = the lintel (cell y −8…−1, between the corridor walls),
+//   rows 8–31 = the doorway (cell y 0–23); the piece is exactly the 44-px clear opening — nothing is drawn over any stone.
 //   Stationary frame: the lintel + slot (+ the wall's jambs). Movable barrier: top member + bars + reinforcement.
 const S = { // sandstone (the wall's own palette) and warm dark iron
   lit: '#8c6444', face: '#825c3f', faceDk: '#77553a', joint: '#593f2b', under: '#3d2c1e', slot: '#1e1610',
@@ -140,20 +140,20 @@ const S = { // sandstone (the wall's own palette) and warm dark iron
 };
 let seed9 = 11; const rnd9 = () => { seed9 = (seed9 * 1103515245 + 12345) & 0x7fffffff; return seed9 / 0x7fffffff; };
 function thresholdGate(open) {
-  const W = 56, H = 32, c = canvas(W, H); const { put, rect } = c;
+  const W = 44, H = 32, c = canvas(W, H); const { put, rect } = c; // v9d: the lintel spans the 44-px opening only and butts against the corridor walls (owner: its ends over the end blocks clipped their masonry)
   // translucent darkening: over a transparent pixel = black with that alpha (shadow on the floor beneath); over an opaque pixel = the pixel darkened
   const darken = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4, d = c.png.data; if (d[o + 3] === 255) { const k = 1 - a / 255; d[o] = Math.round(d[o] * k); d[o + 1] = Math.round(d[o + 1] * k); d[o + 2] = Math.round(d[o + 2] * k); } else { d[o] = 0; d[o + 1] = 0; d[o + 2] = 0; d[o + 3] = Math.min(255, Math.max(d[o + 3], a)); } };
   // the lintel: two heavy blocks across the passage mouth, resting on the corridor walls at both ends
   rect(0, 0, W, 1, S.lit); rect(0, 1, W, 6, S.face); rect(0, 7, W, 1, S.under);
-  for (let i = 0; i < 26; i++) put(1 + Math.floor(rnd9() * 54), 1 + Math.floor(rnd9() * 6), S.faceDk); // weathered face
-  for (const x of [0, 27, 28, 55]) rect(x, 0, 1, 8, S.joint);
-  rect(6, 7, 44, 1, S.slot); // the slot in the underside the portcullis drops out of
-  const ox0 = 6, ow = 44, top = 8, bottom = 32; // the opening (cell y 0–23)
+  for (let i = 0; i < 20; i++) put(Math.floor(rnd9() * W), 1 + Math.floor(rnd9() * 6), S.faceDk); // weathered face
+  rect(21, 0, 2, 8, S.joint); // two blocks: the joint between them
+  rect(0, 7, W, 1, S.slot); // the slot in the underside the portcullis drops out of
+  const ox0 = 0, ow = 44, top = 8, bottom = 32; // the opening (cell y 0–23)
   // the recess: the doorway floor behind the gate, in the lintel's shadow — darkest at the top, lighter toward the sill
   const shade = open ? [120, 80, 50] : Array.from({ length: bottom - top }, (_, k) => Math.round(185 - (115 * k) / (bottom - top - 1)));
   shade.forEach((a, k) => { for (let x = ox0; x < ox0 + ow; x++) darken(x, top + k, a); });
   // four 5-px bars, inset 1 px from the jambs (the gate hangs in the opening, not flush with the wall front); 7-px gaps, the cast shadow fills the right margin
-  const bars = [7, 19, 31, 43];
+  const bars = [1, 13, 25, 37];
   const barH = open ? 4 : bottom - top; // closed: from behind the lintel to the sill; open: raised, tips under the slot
   for (const x of bars) { rect(x, top, 1, barH, S.ironLit); put(x + 1, top, S.ironMid); rect(x + 1, top, 1, barH, S.ironMid); rect(x + 2, top, 1, barH, S.iron); rect(x + 3, top, 1, barH, S.ironDk); rect(x + 4, top, 1, barH, S.ironEdge); }
   if (!open) {
