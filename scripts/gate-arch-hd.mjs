@@ -18,10 +18,6 @@ const BAR_PITCH = 5; // 3-px bars, 2-px gaps (the Raou lattice variant with rail
 const T = {
   recess: '#2c2016', // near-black wall tone — the darkness is the barrier
   joint: '#593f2b',  // mortar joint tone: the cut stone edges around the opening
-  revealDk: '#4b3524', // the wall's cut faces inside the opening, in shadow (top, left — light from the top-left)
-  revealDk2: '#3d2c1e',
-  revealLit: '#8c6444', // the right cut face, catching the light
-  revealLit2: '#77553a',
   // the metal: a muted bronze ramp (owner 2026-10-12: "more bronze like in colour and shades"; then "a bit darker"; then "30% darker" — every metal tone ×0.7)
   barDk: '#2b1c0b',  // bar shadow side
   bar: '#4a3011',    // bar body
@@ -68,14 +64,13 @@ function gate({ wallFile, wx, wy, W, H, ox0: OX0, ox1: OX1, oy0: OY0, oy1, linte
   if (topJoint) rect(ox0 - 1, oy0 - 1, ox1 - ox0 + 3, 1, T.joint);
   if (bottomJoint) rect(ox0 - 1, oy1 + 1, ox1 - ox0 + 3, 1, T.joint);
   rect(ox0 - 1, oy0, 1, oy1 - oy0 + 1, T.joint); rect(ox1 + 1, oy0, 1, oy1 - oy0 + 1, T.joint); // jamb faces: the stone edge catching light
-  if (reveal) { // owner 2026-10-12: "the front gate is on the same level as the wall, it should be in the wall a bit" → the opening is set
-    // back: the wall's cut faces show around it — the lintel's underside and the left face in shadow, the right face lit — and the
-    // rail + bars sit inside, `reveal` px behind the wall face
-    for (let x = ox0; x <= ox1; x++) { put(x, oy0, T.revealDk); if (reveal > 1) put(x, oy0 + 1, T.revealDk2); }
-    for (let y = oy0 + reveal; y <= oy1; y++) { put(ox0, y, T.revealDk); if (reveal > 1) put(ox0 + 1, y, T.revealDk2); put(ox1, y, T.revealLit); if (reveal > 1) put(ox1 - 1, y, T.revealLit2); }
+  if (reveal) { // owner 2026-10-12: "the front gate is on the same level as the wall, it should be in the wall a bit" → the metal is set
+    // `reveal` px back inside the recess: a margin of darkness between the stone edges and the rail / bars, the way the Raou reference
+    // does it. (Painted cut faces — shadow bands top + left, a lit band right — were tried first and read as extra bars; owner: "weird bar".)
+    if (!open) rect(ox0, oy0, ox1 - ox0 + 1, oy1 - oy0 + 1, T.recess);
     ox0 += reveal; ox1 -= reveal; oy0 += reveal;
   }
-  if (open) { for (let y = oy0; y <= oy1; y++) for (let x = ox0; x <= ox1; x++) c.png.data[(y * W + x) * 4 + 3] = 0; } // raised: the door floor shows
+  if (open) { for (let y = OY0; y <= oy1; y++) for (let x = OX0; x <= OX1; x++) c.png.data[(y * W + x) * 4 + 3] = 0; } // raised: the door floor shows
   else rect(ox0, oy0, ox1 - ox0 + 1, oy1 - oy0 + 1, T.recess);
   // the bronze header rail bolted under the stone (owner: the lintel must belong with the gate), 1 px over each jamb face + bracket feet
   rect(ox0 - 1, oy0, ox1 - ox0 + 3, 1, T.rail); rect(ox0 - 1, oy0 + 1, ox1 - ox0 + 3, 1, T.railDk);
