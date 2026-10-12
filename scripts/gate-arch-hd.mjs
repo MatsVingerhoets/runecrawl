@@ -124,39 +124,45 @@ function gate(side, open) {
 // ---------------------------------------------------------------------------------------------------------------------
 // v9 (owner brief 2026-10-12, "single gate per blocked passage"): ONE portcullis at the room threshold, on the closed-room
 // side (mazeLayout puts it on the `to` room of a door edge). Reference = the owner's screenshot: a top-down portcullis in a
-// north doorway, two stone pillars standing in front of the wall, a lintel level with (slightly above) the wall top, bars
-// from the lintel to the floor line, the passage floor visible through the gaps. North presentation first (face-on, like
-// the north wall); the other three are adapted from this once it is approved.
-//   gate_top_* 56×30 at cell (52, −6): x 0–5 / 50–55 = the posts (over the 2-px jambs + 4 px of the band's face),
-//   x 6–49 = the 44-px clear opening; rows 0–5 = the lintel (cell y −6…−1, above the wall's top edge, over the passage
-//   mouth), rows 6–7 = the bronze rail (cell y 0–1, where the band's ledge was), rows 8–29 = bars down to the sill (cell y 2–23).
-//   Stationary frame: posts + lintel + rail. Movable barrier: 5 bars of 4 px with 6-px gaps (4·5 + 6·4 = 44, the end
-//   bars touch the posts), one reinforcement at mid-height. Gaps are transparent — the doorway floor shows through.
-const S = { // sandstone frame, the wall's own palette
-  lit: '#966b49', face: '#825c3f', shade: '#634630', joint: '#593f2b', dark: '#2c2016',
-  // steel barrier: dark iron with enough value against the dark passage floor (#4b3828) and the orange band
-  steelLit: '#8a8c84', steel: '#5f625b', steelDk: '#3b3d38', rail: '#6a4418', railDk: '#3e2810', rivet: '#896c2a',
+// north doorway, a lintel over the passage mouth, bars from the lintel to the floor line, the passage floor visible through
+// the gaps. North presentation first (face-on, like the north wall); the other three are adapted once it is approved.
+// v9b (owner 2026-10-13: "a heavy iron portcullis recessed into a sandstone doorway, not a metal window inserted into it"):
+//   no posts — the wall's own jambs are the frame; a heavy lintel of two blocks in the wall's stone resting over the passage
+//   mouth, with a near-black slot in its underside the gate drops out of; the opening behind the gate is shaded (translucent,
+//   darkest under the lintel) so the gate sits recessed; four heavy 5-px bars of warm dark iron with seeded wear, a subtle top
+//   member and one reinforcement, no bronze. gate_top_* 56×32 at cell (52, −8): rows 0–7 = the lintel (cell y −8…−1),
+//   rows 8–31 = the doorway (cell y 0–23); x 6–49 = the 44-px opening, x 0–5 / 50–55 transparent below the lintel (the band).
+//   Stationary frame: the lintel + slot (+ the wall's jambs). Movable barrier: top member + bars + reinforcement.
+const S = { // sandstone (the wall's own palette) and warm dark iron
+  lit: '#8c6444', face: '#825c3f', faceDk: '#77553a', joint: '#593f2b', under: '#3d2c1e', slot: '#1e1610',
+  ironLit: '#6b6054', iron: '#4a423a', ironDk: '#352e28', ironEdge: '#241f1a', rust: '#5c4634', rustLit: '#6e5440', pit: '#2a2420', nick: '#7d7063',
 };
+let seed9 = 11; const rnd9 = () => { seed9 = (seed9 * 1103515245 + 12345) & 0x7fffffff; return seed9 / 0x7fffffff; };
 function thresholdGate(open) {
-  const W = 56, H = 30, c = canvas(W, H); const { put, rect } = c;
-  // lintel: lit top edge, face with block joints, dark underside — spans the posts
-  rect(0, 0, W, 1, S.lit); rect(0, 1, W, 4, S.face); rect(0, 5, W, 1, S.dark);
-  for (const x of [0, 13, 27, 41, 55]) rect(x, 1, 1, 4, S.joint);
-  // posts: dark outline, lit left edge, face, shade right edge; block joints every 8 rows
-  for (const x0 of [0, 50]) {
-    rect(x0, 6, 1, 24, S.dark); rect(x0 + 1, 6, 1, 24, S.lit); rect(x0 + 2, 6, 2, 24, S.face); rect(x0 + 4, 6, 1, 24, S.shade); rect(x0 + 5, 6, 1, 24, S.dark);
-    for (const y of [13, 21]) rect(x0 + 1, y, 4, 1, S.joint);
-  }
-  // rail under the lintel, between the posts; rivets over every other bar
-  rect(6, 6, 44, 1, S.rail); rect(6, 7, 44, 1, S.railDk);
-  const bars = [6, 16, 26, 36, 46];
-  bars.forEach((x, i) => { if (i % 2 === 0) put(x + 1, 6, S.rivet); });
-  const top = 8, bottom = 30; // bars from under the rail to the sill (cell y 2–23)
-  const barH = open ? 3 : bottom - top;
-  for (const x of bars) { rect(x, top, 1, barH, S.steelLit); rect(x + 1, top, 2, barH, S.steel); rect(x + 3, top, 1, barH, S.steelDk); }
-  if (!open) { // one reinforcement across the bars at mid-height: iron body + shadow line, rivets on the bars
-    const ry = 18; rect(6, ry, 44, 1, S.steel); rect(6, ry + 1, 44, 1, S.steelDk);
-    bars.forEach((x, i) => { if (i % 2 === 1) put(x + 1, ry, S.rivet); });
+  const W = 56, H = 32, c = canvas(W, H); const { put, rect } = c;
+  const putA = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; c.png.data[o] = 0; c.png.data[o + 1] = 0; c.png.data[o + 2] = 0; c.png.data[o + 3] = a; }; // translucent black: the recess shadow over the floor
+  // the lintel: two heavy blocks across the passage mouth, resting on the corridor walls at both ends
+  rect(0, 0, W, 1, S.lit); rect(0, 1, W, 6, S.face); rect(0, 7, W, 1, S.under);
+  for (let i = 0; i < 26; i++) put(1 + Math.floor(rnd9() * 54), 1 + Math.floor(rnd9() * 6), S.faceDk); // weathered face
+  for (const x of [0, 27, 28, 55]) rect(x, 0, 1, 8, S.joint);
+  rect(6, 7, 44, 1, S.slot); // the slot in the underside the portcullis drops out of
+  const ox0 = 6, ow = 44, top = 8, bottom = 32; // the opening (cell y 0–23)
+  // the recess: the doorway floor behind the gate, in the lintel's shadow — darkest at the top, lighter toward the sill
+  const shade = open ? [110, 70, 40] : Array.from({ length: bottom - top }, (_, k) => Math.round(170 - (110 * k) / (bottom - top - 1)));
+  shade.forEach((a, k) => { for (let x = ox0; x < ox0 + ow; x++) putA(x, top + k, a); });
+  const bars = [6, 19, 32, 45]; // four 5-px bars, 8-px gaps: the end bars run in the jamb grooves
+  const barTop = top + 2, barH = open ? 3 : bottom - barTop;
+  // the top member: the portcullis's own beam under the slot (goes up with the gate)
+  if (!open) { rect(ox0, top, ow, 1, S.iron); rect(ox0, top + 1, ow, 1, S.ironDk); for (const x of [13, 26, 39]) put(x, top, S.ironLit); }
+  for (const x of bars) { rect(x, barTop, 1, barH, S.ironLit); rect(x + 1, barTop, 2, barH, S.iron); rect(x + 3, barTop, 1, barH, S.ironDk); rect(x + 4, barTop, 1, barH, S.ironEdge); }
+  if (!open) {
+    const ry = top + 12; rect(ox0, ry, ow, 1, S.iron); rect(ox0, ry + 1, ow, 1, S.ironDk); // one subtle reinforcement at mid-height
+    bars.forEach((x, i) => { if (i % 2 === 0) put(x + 2, ry, S.ironLit); });
+    for (const x of bars) { // wear, seeded: rust on the lit edge and body, pits, a lit nick or two — the bars stay whole
+      for (let n = 0; n < 4; n++) { const y = barTop + 1 + Math.floor(rnd9() * (barH - 2)); put(x + (rnd9() < 0.5 ? 0 : 1), y, rnd9() < 0.6 ? S.rust : S.rustLit); }
+      for (let n = 0; n < 3; n++) put(x + 1 + Math.floor(rnd9() * 2), barTop + 1 + Math.floor(rnd9() * (barH - 2)), S.pit);
+      if (rnd9() < 0.7) put(x, barTop + 1 + Math.floor(rnd9() * (barH - 2)), S.nick);
+    }
   }
   return c;
 }

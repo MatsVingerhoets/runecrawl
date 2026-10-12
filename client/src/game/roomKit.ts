@@ -26,9 +26,9 @@ export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
 export const GATE_FRAME = 8;
 /** Board HD gates v7 (owner 2026-10-12: the bottom gate looked like "the dwarf version"): the bottom-wall gate is drawn 24 px tall like the top gate — the wall's 16 px plus this much standing into the passage mouth below it (over the corridor, never over the room floor or sideways over the wall). */
 export const GATE_DROP = 8;
-/** Board HD gates v9 (owner brief 2026-10-12, single portcullis at the room threshold): the north gate's stone posts stand over the 2-px jambs plus this much of the wall band on each side (posts 6 px wide), and its lintel rises this much above the wall's top edge over the passage mouth — a vertical barrier standing in the doorway, taller than the wall like the owner's reference. */
+/** Board HD gates v9 (owner brief 2026-10-12, single portcullis at the room threshold): the north gate's stone posts stand over the 2-px jambs plus this much of the wall band on each side (v9b: no posts — the piece is transparent there below the lintel, the wall's own jambs are the frame), and its lintel rises this much above the wall's top edge over the passage mouth — a vertical barrier standing in the doorway, taller than the wall like the owner's reference. */
 export const GATE_POST = 4;
-export const GATE_RISE = 6;
+export const GATE_RISE = 8;
 
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03', 'floor_base_04'] as const;
 

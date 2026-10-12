@@ -203,10 +203,10 @@
       "name": "gate_top_closed_01",
       "file": "gate_top_closed_01.png",
       "w": 56,
-      "h": 30,
+      "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9 — the single portcullis at the room threshold (board-hd-04, owner brief 2026-10-12: one gate per blocked passage on the closed-room side, a real iron barrier standing in the opening, reference = the owner's screenshot of a top-down portcullis taller than its wall). Hand-authored at 1× by scripts/gate-arch-hd.mjs thresholdGate(): 56×30 placed at cell (52, −6) — stationary frame = two 6-px sandstone posts over the jambs (rows 6–29) under a 6-row stone lintel that rises above the wall's top edge, a bronze rail with rivets under the lintel; movable barrier = five 4-px steel bars (lit / body / shadow) with 6-px gaps hanging from the rail to the sill, one iron reinforcement at mid-height. The gaps are transparent: the doorway floor shows through the bars. Closed: bars span the opening."
+      "$comment": "Gate v9b — the single portcullis at the room threshold (board-hd-04; owner 2026-10-12/13: one gate per blocked passage on the closed-room side, a heavy iron portcullis recessed into a sandstone doorway, not a metal window). Hand-authored at 1× by scripts/gate-arch-hd.mjs thresholdGate(): 56×32 at cell (52, −8). Stationary frame = a lintel of two heavy blocks in the wall's stone (rows 0–7, above the wall top, resting on the corridor walls) with a near-black slot in its underside; the wall's own jambs are the sides (the piece is transparent beside the opening). Movable barrier = four 5-px bars of warm dark iron with seeded wear, a subtle top member and one reinforcement. The opening behind the gate is a translucent shadow (recess), darkest under the lintel, so the doorway floor shows through, darkened. Closed: bars from the slot to the sill."
     },
     {
       "name": "gate_bottom_closed_01",
@@ -239,10 +239,10 @@
       "name": "gate_top_open_01",
       "file": "gate_top_open_01.png",
       "w": 56,
-      "h": 30,
+      "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9 — the single portcullis at the room threshold (board-hd-04, owner brief 2026-10-12: one gate per blocked passage on the closed-room side, a real iron barrier standing in the opening, reference = the owner's screenshot of a top-down portcullis taller than its wall). Hand-authored at 1× by scripts/gate-arch-hd.mjs thresholdGate(): 56×30 placed at cell (52, −6) — stationary frame = two 6-px sandstone posts over the jambs (rows 6–29) under a 6-row stone lintel that rises above the wall's top edge, a bronze rail with rivets under the lintel; movable barrier = five 4-px steel bars (lit / body / shadow) with 6-px gaps hanging from the rail to the sill, one iron reinforcement at mid-height. The gaps are transparent: the doorway floor shows through the bars. Open: bars raised — 3-px tips under the rail, the opening clear."
+      "$comment": "Gate v9b — the single portcullis at the room threshold (board-hd-04; owner 2026-10-12/13: one gate per blocked passage on the closed-room side, a heavy iron portcullis recessed into a sandstone doorway, not a metal window). Hand-authored at 1× by scripts/gate-arch-hd.mjs thresholdGate(): 56×32 at cell (52, −8). Stationary frame = a lintel of two heavy blocks in the wall's stone (rows 0–7, above the wall top, resting on the corridor walls) with a near-black slot in its underside; the wall's own jambs are the sides (the piece is transparent beside the opening). Movable barrier = four 5-px bars of warm dark iron with seeded wear, a subtle top member and one reinforcement. The opening behind the gate is a translucent shadow (recess), darkest under the lintel, so the doorway floor shows through, darkened. Open: raised — 3-px bar tips under the slot, the opening clear."
     },
     {
       "name": "gate_bottom_open_01",
