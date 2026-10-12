@@ -98,7 +98,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Room kit ticket 3: top wall strip (hieroglyph border over one block course), 64×12 authored (cropped from a 64×16 take), drawn at (16,0) of the cell between the top corners."
+      "$comment": "Board HD top band: carved RD take i (board-hd-02, owner pick; prompts in art/PROMPTS.md batch 17), 128×24 at 1×, drawn at (16,0) of the cell between the top corners. Its gold trim row was turned into the corners' lit stone ledge by scripts/board-hd-band-ledge.mjs (board-hd-04, owner 2026-10-12: the yellow bar over the gate had to go) — the only two rows touched."
     },
     {
       "name": "wall_left_01",
