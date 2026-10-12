@@ -87,3 +87,5 @@ Acceptance criteria:
 
 2026-10-13 owner on v9d: "better but still a bit lazy, it needs to fit the other top walls" → **v9e**: the lintel is no longer hand-drawn — rows 0–5 are copied from `wall_top_01` cols 2–45 (the band's own ledge rows, block-top outline row, two block faces and their joint), then the underside row and the slot. Same stone course as the band, pixel for pixel. Viewed at 6× / 4× / 1×. Lint + 515 tests green. Captures `/art/board-hd-04-gates-v9e-*.png`. Waiting for the owner's verdict; east/west untouched.
 
+2026-10-13 owner asked whether the gate colour matches the labyrinth → assessment: neutral grey reads slightly cool beside the sandstone; proposal = share the board's outline black and nudge the mids warm. Side-by-side built on the real scene (`/art/board-hd-04-gates-v9f-compare.png`, `-1x.png`); owner: "really subtle but definitely a good change" → **v9f INSTALLED**: bar ramp #7f6e5b / #605244 / #4c4034 / #342a21 / #2c2016 (dark edge = the kit's outline black). North reference gate (closed + open) now has the owner's OK on construction, lintel and colour. Next: adapt to the south threshold, then east / west.
+
