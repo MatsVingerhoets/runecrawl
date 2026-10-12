@@ -63,7 +63,7 @@ function squareGateOnBand({ bandFile, bandX, W, H, ix0, ix1, lintelTop, lintelBo
   // the opening: jamb faces (a joint-tone line, the stone edge catching light) around the recess
   rect(ix0 - 1, lintelBot + 2, 1, floor - lintelBot - 2, T.joint); rect(ix1 + 1, lintelBot + 2, 1, floor - lintelBot - 2, T.joint);
   rect(ix0, lintelBot + 2, ix1 - ix0 + 1, floor - lintelBot - 2, T.recess);
-  // the sill rows of the door piece stay visible under the lattice
+  // rows below `floor` (if any) stay transparent — none since 2026-10-12, the door sill under the bars read as a stray bar
   for (let y = floor; y < H; y++) for (let x = ix0 - 1; x <= ix1 + 1; x++) c.png.data[(y * W + x) * 4 + 3] = 0;
   // lattice
   const top = lintelBot + 2;
@@ -86,5 +86,5 @@ function squareGateOnBand({ bandFile, bandX, W, H, ix0, ix1, lintelTop, lintelBo
   return c;
 }
 
-const top = squareGateOnBand({ bandFile: 'art/gen/wall_top_01.png', bandX: 32, W: 64, H: 24, ix0: 10, ix1: 53, lintelTop: 2, lintelBot: 4, floor: 22, brickLen: 22, brickOff: 22 }); // 3-row lintel of two wall-sized blocks under the ledge (owner: smaller top bar, bricks like the wall; 11-px bricks read as a broken row)
+const top = squareGateOnBand({ bandFile: 'art/gen/wall_top_01.png', bandX: 32, W: 64, H: 24, ix0: 10, ix1: 53, lintelTop: 2, lintelBot: 4, floor: 24, brickLen: 22, brickOff: 22 }); // floor = the piece bottom: the bars meet the room floor, no sill line under them (owner 2026-10-12) // 3-row lintel of two wall-sized blocks under the ledge (owner: smaller top bar, bricks like the wall; 11-px bricks read as a broken row)
 save('gate_top_closed_01', top);

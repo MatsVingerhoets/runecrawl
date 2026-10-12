@@ -40,3 +40,5 @@ Acceptance criteria:
 2026-10-12 owner: "starting to look really good, make the bars a bit darker and add some wear like bronze losing its colour" → darker ramp (#8f6424 / #6a4418 / #3e2810, heads #c49a3c), seeded wear: tarnish streaks on the lit edges, grime where the bars meet the sill, a few dull patina spots, tarnish breaks on the crossbar. Captures `-v7-*` refreshed. Waiting for the verdict.
 
 2026-10-12 owner: "remove the tear part, make the bronze bars go to the floor, only the discolouring should stay" → grime at the bar feet removed, every bar runs whole to the sill; tarnish streaks + patina spots stay. Captures `-v7-*` refreshed. Waiting for the verdict.
+
+2026-10-12 owner: "there is like this bar at the bottom, get rid of it" → it was the door piece sill (rows 22–23) showing under the bars; the recess + bars now run to the piece bottom (`floor: 24`), the room floor meets the bars directly. Captures `-v7-*` refreshed. Waiting for the verdict.
