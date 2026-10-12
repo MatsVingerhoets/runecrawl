@@ -206,7 +206,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 64×24 from wall_top_01 cols 32–95 with a 3-row lintel course of two wall-sized blocks; opening x 10–53, rows 6–23, the rail + bars inset 2 px inside the recess (a margin of darkness to the stone), one crossbar; closed: recess + shaded bronze bars with seeded tarnish / patina."
+      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 64×24 from wall_top_01 cols 32–95 with a 3-row lintel course of two wall-sized blocks; opening x 10–53, rows 6–23, the rail + bars inset 2 px inside the recess and lit as set back (lintel + jamb shadows, recess lightening toward the floor, opening edge in the outline tone, lintel one step lighter), one crossbar; closed: recess + shaded bronze bars with seeded tarnish / patina."
     },
     {
       "name": "gate_bottom_closed_01",
@@ -242,7 +242,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 64×24 from wall_top_01 cols 32–95 with a 3-row lintel course of two wall-sized blocks; opening x 10–53, rows 6–23, the rail + bars inset 2 px inside the recess (a margin of darkness to the stone), one crossbar; open: the same housing with 2-px bar tips under the rail, the opening transparent (door floor shows)."
+      "$comment": "Gate kit HD v7 (board-hd-04, owner-approved 2026-10-12): hand-authored at 1× by scripts/gate-arch-hd.mjs — the piece starts as the wall's own pixels under its footprint, then the opening is cut in (joint lines, near-black recess, bronze header rail with rivets + brackets, 3-px shaded bars, riveted crossbar). 64×24 from wall_top_01 cols 32–95 with a 3-row lintel course of two wall-sized blocks; opening x 10–53, rows 6–23, the rail + bars inset 2 px inside the recess and lit as set back (lintel + jamb shadows, recess lightening toward the floor, opening edge in the outline tone, lintel one step lighter), one crossbar; open: the same housing with 2-px bar tips under the rail, the opening transparent (door floor shows)."
     },
     {
       "name": "gate_bottom_open_01",
