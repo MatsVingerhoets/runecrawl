@@ -48,12 +48,18 @@ const save = (name, { png }) => { fs.writeFileSync(`art/gen/${name}.png`, PNG.sy
  * brick joints every brickLen px. crossAt: rows of the riveted crossbars. topJoint / bottomJoint: a joint line along the
  * stone edge above / below the opening when there is no lintel there (bottom and side gates).
  */
-function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, crossAt = [], topJoint = false, bottomJoint = false, open = false, dropFrom = Infinity, lift = 0 }) {
-  oy0 -= lift; crossAt = crossAt.map((y) => y - lift); // owner 2026-10-12: "move the gate 4px back" — the gate's top goes `lift` px up under the stones; the bottom stays on the floor (lifting it too left a strip of wall under the bars, which the owner rejected)
+function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, crossAt = [], topJoint = false, bottomJoint = false, open = false, dropFrom = Infinity }) {
   const wall = PNG.sync.read(fs.readFileSync(wallFile));
   const c = canvas(W, H); const { put, rect } = c;
   const hex = (i) => '#' + [0, 1, 2].map((k) => wall.data[i + k].toString(16).padStart(2, '0')).join('');
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = ((wy + y) * wall.width + wx + x) * 4; if (wall.data[i + 3]) put(x, y, hex(i)); }
+  if (lintel) { // a stone course over the opening: its face tiled from a plain stretch of the wall's block face, two wall-sized blocks
+    const { top, bot, brickLen, brickOff } = lintel; const faceX0 = wx + 2, faceW = 18;
+    for (let y = top; y <= bot; y++) for (let x = ox0 - 1; x <= ox1 + 1; x++) { const sx = faceX0 + ((x - ox0 + 7) % faceW); put(x, y, hex(((wy + y) * wall.width + sx) * 4)); }
+    rect(ox0 - 1, top, 1, bot - top + 1, T.joint); rect(ox1 + 1, top, 1, bot - top + 1, T.joint); // the course ends on the jambs
+    for (let x = ox0 - 1 + brickOff; x <= ox1; x += brickLen) rect(x, top, 1, bot - top + 1, T.joint);
+    rect(ox0 - 1, bot + 1, ox1 - ox0 + 3, 1, T.joint); // the joint under the course
+  }
   if (topJoint) rect(ox0 - 1, oy0 - 1, ox1 - ox0 + 3, 1, T.joint);
   if (bottomJoint) rect(ox0 - 1, oy1 + 1, ox1 - ox0 + 3, 1, T.joint);
   rect(ox0 - 1, oy0, 1, oy1 - oy0 + 1, T.joint); rect(ox1 + 1, oy0, 1, oy1 - oy0 + 1, T.joint); // jamb faces: the stone edge catching light
@@ -77,13 +83,6 @@ function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, cross
     for (const x of bars) barAt(x, top, 2);
   }
   bars.forEach((x, i) => { if (i % 2 === 1) put(x + 1, oy0, T.head); }); // rivet heads on the header rail
-  if (lintel) { // drawn LAST so the stones lie over the gate (owner 2026-10-12: "make sure the stones on top of it are over the gate") — a stone course over the opening: its face tiled from a plain stretch of the wall's block face, two wall-sized blocks
-    const { top, bot, brickLen, brickOff } = lintel; const faceX0 = wx + 2, faceW = 18;
-    for (let y = top; y <= bot; y++) for (let x = ox0 - 1; x <= ox1 + 1; x++) { const sx = faceX0 + ((x - ox0 + 7) % faceW); put(x, y, hex(((wy + y) * wall.width + sx) * 4)); }
-    rect(ox0 - 1, top, 1, bot - top + 1, T.joint); rect(ox1 + 1, top, 1, bot - top + 1, T.joint); // the course ends on the jambs
-    for (let x = ox0 - 1 + brickOff; x <= ox1; x += brickLen) rect(x, top, 1, bot - top + 1, T.joint);
-    rect(ox0 - 1, bot + 1, ox1 - ox0 + 3, 1, T.joint); // the joint under the course
-  }
   // rows from dropFrom stand in the passage mouth, past the wall (GATE_DROP): only the bars continue there, the corridor floor
   // shows between them — no recess, no jamb lines (owner 2026-10-12: painted over the corridor they read as placed ON the wall)
   for (let y = dropFrom; y < H; y++) for (let x = 0; x < W; x++) { const onBar = !open && bars.some((bx) => x >= bx && x <= bx + 2); if (!onBar) c.png.data[(y * W + x) * 4 + 3] = 0; }
@@ -92,7 +91,7 @@ function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, cross
 
 for (const open of [false, true]) {
   const st = open ? 'open' : 'closed';
-  save(`gate_top_${st}_01`, gate({ wallFile: 'art/gen/wall_top_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [15], open, lift: 4 }));
+  save(`gate_top_${st}_01`, gate({ wallFile: 'art/gen/wall_top_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [15], open }));
   save(`gate_bottom_${st}_01`, gate({ wallFile: 'art/gen/wall_bottom_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [13], open, dropFrom: 16 })); // owner 2026-10-12: the bottom gate needs the stones on top too, and the same height as the top gate; past the wall only the bars continue → the same 3-row lintel course under the wall's edge
   save(`gate_left_${st}_01`, gate({ wallFile: 'art/gen/wall_left_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 2, ox1: 12, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
   save(`gate_right_${st}_01`, gate({ wallFile: 'art/gen/wall_right_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 3, ox1: 13, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
