@@ -19,13 +19,20 @@ const T = {
   stoneLit: '#966b49', // keystone + lit stone edges
   stoneDk: '#77553a',  // stone shade toward the recess
   // the metal: a muted bronze ramp (owner 2026-10-12: "more bronze like in colour and shades, right now it feels like the wall")
-  barDk: '#4a2f12',  // bar shadow side
-  bar: '#7a4f1c',    // bar body
-  barLit: '#a8762a', // bar lit edge
-  head: '#d4a640',   // the lit head / rivet — the only bright pixel, used sparingly
-  rail: '#7a4f1c',   // crossbar body
-  railDk: '#4a2f12', // crossbar shadow line
+  barDk: '#3e2810',  // bar shadow side
+  bar: '#6a4418',    // bar body
+  barLit: '#8f6424', // bar lit edge (owner 2026-10-12: a bit darker)
+  head: '#c49a3c',   // the lit head / rivet — the only bright pixel, used sparingly
+  rail: '#6a4418',   // crossbar body
+  railDk: '#3e2810', // crossbar shadow line
+  // wear (owner 2026-10-12: "bronze that is losing its colour"): dull tarnish over the lit edge, dark grime near the sill, a few patina spots
+  tarnish: '#5a4426',
+  grime: '#2f1e0e',
+  patina: '#4a6b55',
+  patinaDk: '#2f5a48',
 };
+// seeded wear so every build draws the same pixels
+let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const canvas = (W, H) => {
   const png = new PNG({ width: W, height: H });
@@ -66,7 +73,13 @@ function squareGateOnBand({ bandFile, bandX, W, H, ix0, ix1, lintelTop, lintelBo
   const barAt = (x, y0, h) => { rect(x, y0, 1, h, T.barLit); rect(x + 1, y0, 1, h, T.bar); rect(x + 2, y0, 1, h, T.barDk); }; // a 3-px shaded bronze bar: lit edge, body, shadow
   if (!open) {
     for (const x of bars) { barAt(x, top, floor - top); }
-    for (const y of rails) { rect(ix0, y, ix1 - ix0 + 1, 1, T.rail); rect(ix0, y + 1, ix1 - ix0 + 1, 1, T.railDk); bars.forEach((x, i) => { if (i % 2 === 0) put(x + 1, y, T.head); }); }
+    // wear: a tarnish streak on the lit edge of most bars, grime where the bars meet the sill, a few patina spots
+    for (const x of bars) {
+      if (rnd() < 0.7) { const y0 = top + 1 + Math.floor(rnd() * (floor - top - 5)), h = 2 + Math.floor(rnd() * 3); rect(x, y0, 1, h, T.tarnish); }
+      if (rnd() < 0.5) { rect(x, floor - 2, 2, 2, T.grime); put(x + 1, floor - 3, T.grime); } else rect(x + 1, floor - 1, 2, 1, T.grime);
+      if (rnd() < 0.35) { const y = top + 2 + Math.floor(rnd() * (floor - top - 4)); put(x + 1, y, T.patina); if (rnd() < 0.5) put(x + 1, y + 1, T.patinaDk); }
+    }
+    for (const y of rails) { rect(ix0, y, ix1 - ix0 + 1, 1, T.rail); rect(ix0, y + 1, ix1 - ix0 + 1, 1, T.railDk); bars.forEach((x, i) => { if (i % 2 === 0) put(x + 1, y, T.head); }); for (let k = 0; k < 3; k++) { const x = ix0 + 2 + Math.floor(rnd() * (ix1 - ix0 - 4)); rect(x, y, 2, 1, T.tarnish); } }
     bars.forEach((x, i) => { if (i % 2 === 1) put(x + 1, top, T.head); }); // a few lit heads under the lintel
   } else {
     for (const x of bars) { barAt(x, top, 2); }
