@@ -1,23 +1,22 @@
 // Gate kit HD v7 — square gates cut into the wall (board-hd-04; owner 2026-10-12, after the Raou reference
 // client/public/art/ref/gates-raou-front-arches.png: "make them square instead of arched … it needs to look like it was meant to be there").
-// The gate is architecture, not a prop: a ring of the wall's own stones (one shade lighter, cut into the front face with a
-// dark line), a near-black recess inside it, and a fine lattice (rails + thin bars with lit heads) in front of the recess.
-// Nothing reaches past the wall footprint; the sill rows of the door piece stay visible under the lattice.
-// Tones: all from the wall stone hd_wall_stone_a.png (+ the carved band): no bronze, no verdigris — contrast comes from the recess.
-//   gate_top_closed_01 64×24 at (DOOR_X-8, 0): door region x 8–55; ring x 6–57, recess x 10–53; sill rows 22–23 untouched.
-// Usage: node scripts/gate-arch-hd.mjs → art/gen/gate_top_closed_01.png (other pieces follow after the owner's verdict)
+// Every piece STARTS as the pixels of the wall it sits in (so margins and jambs ARE the wall), then the opening is cut in:
+// joint lines along the stone edges, a near-black recess, a bronze header rail bolted under the stone with the bars hanging
+// from it, one or two riveted crossbars, seeded wear (tarnish streaks + patina spots — no breaks, the bars run whole to the
+// floor). Open = the same housing with 2-px bar tips under the rail and the opening transparent (the door floor shows).
+// Top closed APPROVED by the owner 2026-10-12 ("we got something great now") — keep its pixels byte-identical when touching this file.
+//   gate_top_*    64×24 ← wall_top_01 cols 32–95 (gate at cell x 48, band at x 16); 3-row lintel of two wall-sized blocks; opening x 10–53, rows 6–23
+//   gate_bottom_* 64×16 ← wall_bottom_01 cols 32–95; opening x 10–53, rows 2–15 (the wall's top edge rows 0–1 stay)
+//   gate_left_*   16×64 ← wall_left_01 rows 28–91 (gate at cell y 52, wall at y 24); opening x 2–12, rows 10–53 (wall above / below)
+//   gate_right_*  16×64 ← wall_right_01 rows 28–91; opening x 3–13 (mirror of left)
+// Usage: node scripts/gate-arch-hd.mjs → art/gen/gate_{top,bottom,left,right}_{closed,open}_01.png, then npm run art:build
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
-const V = process.env.GATE_VARIANT || 'c'; // c = bars only (reads as a gate at 1×); b = Raou lattice with two thin rails (read as a grate at 1×); a = heavy rails (rejected)
-const [RAIL_FIRST, RAIL_PITCH, BAR_PITCH] = { b: [4, 5, 4], c: [7, 99, 5] }[V]; // c = one crossbar; b = two rails (the Raou lattice)
+const BAR_PITCH = 5; // 3-px bars, 2-px gaps (the Raou lattice variant with rails every 5 rows read as a grate at 1× and was dropped)
 const T = {
   recess: '#2c2016', // near-black wall tone — the darkness is the barrier
-  cut: '#3d2c1e',    // the line that cuts the ring into the wall face
-  joint: '#593f2b',  // mortar joints between the arch stones
-  stone: '#8c6444',  // arch stones, one shade lighter than the wall (#825c3f)
-  stoneLit: '#966b49', // keystone + lit stone edges
-  stoneDk: '#77553a',  // stone shade toward the recess
+  joint: '#593f2b',  // mortar joint tone: the cut stone edges around the opening
   // the metal: a muted bronze ramp (owner 2026-10-12: "more bronze like in colour and shades"; then "a bit darker"; then "30% darker" — every metal tone ×0.7)
   barDk: '#2b1c0b',  // bar shadow side
   bar: '#4a3011',    // bar body
@@ -42,54 +41,54 @@ const canvas = (W, H) => {
 };
 const save = (name, { png }) => { fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(png)); console.log(name, png.width, png.height); };
 
-// The arched version (v7a) was rejected by the owner the same day ("make them square") — it lives in git history (1a4e1c9).
 /**
- * v7b — SQUARE gate (owner 2026-10-12: "make them square instead of arched … it needs to look like it was meant to be there").
- * The piece STARTS as the band's own pixels under the gate footprint (wall_top_01 cols 32–95: the gate sits at cell x 48,
- * the band at x 16), so the 8-px margins are pixel-identical to the wall and the jambs are the band's blocks continuing
- * to the opening. Into that the opening is cut: a long lintel stone under the ledge (its face tiled from the band's own
- * block face), a joint line along its underside and down both jamb faces, the recess, the lattice. Nothing is outlined.
+ * One gate piece. The canvas starts as the wall's pixels at (wx, wy); the opening [ox0..ox1] × [oy0..oy1] is cut into it.
+ * lintel (top gate only): rows top..bot of a stone course over the opening, tiled from the wall's own block face, with
+ * brick joints every brickLen px. crossAt: rows of the riveted crossbars. topJoint / bottomJoint: a joint line along the
+ * stone edge above / below the opening when there is no lintel there (bottom and side gates).
  */
-function squareGateOnBand({ bandFile, bandX, W, H, ix0, ix1, lintelTop, lintelBot, floor, open = false, brickLen = 0, brickOff = 0, header = false }) {
-  const band = PNG.sync.read(fs.readFileSync(bandFile));
+function gate({ wallFile, wx, wy, W, H, ox0, ox1, oy0, oy1, lintel = null, crossAt = [], topJoint = false, bottomJoint = false, open = false }) {
+  const wall = PNG.sync.read(fs.readFileSync(wallFile));
   const c = canvas(W, H); const { put, rect } = c;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = ((y) * band.width + bandX + x) * 4; if (band.data[i + 3]) put(x, y, '#' + [0, 1, 2].map((k) => band.data[i + k].toString(16).padStart(2, '0')).join('')); }
-  // lintel: one long stone from the ledge down to lintelBot, its face tiled from a plain stretch of the band's block face
-  const faceX0 = bandX + 2, faceW = 18; // cols 34–51 of the band: block face without a joint
-  for (let y = lintelTop; y <= lintelBot; y++) for (let x = ix0 - 1; x <= ix1 + 1; x++) { const sx = faceX0 + ((x - ix0 + 7) % faceW); const i = (y * band.width + sx) * 4; put(x, y, '#' + [0, 1, 2].map((k) => band.data[i + k].toString(16).padStart(2, '0')).join('')); }
-  rect(ix0 - 1, lintelTop, 1, lintelBot - lintelTop + 1, T.joint); rect(ix1 + 1, lintelTop, 1, lintelBot - lintelTop + 1, T.joint); // the lintel's ends rest on the jambs
-  if (brickLen) for (let x = ix0 - 1 + brickOff; x <= ix1; x += brickLen) rect(x, lintelTop, 1, lintelBot - lintelTop + 1, T.joint); // owner 2026-10-12: the lintel is a course of stone bricks like the wall, not one bar
-  rect(ix0 - 1, lintelBot + 1, ix1 - ix0 + 3, 1, T.joint); // the joint under the lintel
-  // the opening: jamb faces (a joint-tone line, the stone edge catching light) around the recess
-  rect(ix0 - 1, lintelBot + 2, 1, floor - lintelBot - 2, T.joint); rect(ix1 + 1, lintelBot + 2, 1, floor - lintelBot - 2, T.joint);
-  rect(ix0, lintelBot + 2, ix1 - ix0 + 1, floor - lintelBot - 2, T.recess);
-  // rows below `floor` (if any) stay transparent — none since 2026-10-12, the door sill under the bars read as a stray bar
-  for (let y = floor; y < H; y++) for (let x = ix0 - 1; x <= ix1 + 1; x++) c.png.data[(y * W + x) * 4 + 3] = 0;
-  // lattice
-  let top = lintelBot + 2;
-  if (header) { // owner 2026-10-12: the lintel must belong with the gate → a bronze header rail bolted under the stone, the bars hang from it
-    rect(ix0 - 1, top, ix1 - ix0 + 3, 1, T.rail); rect(ix0 - 1, top + 1, ix1 - ix0 + 3, 1, T.railDk); // rail body + shadow, 1 px over each jamb face (the brackets)
-    put(ix0 - 1, top + 2, T.railDk); put(ix1 + 1, top + 2, T.railDk); // bracket feet down the jamb faces
-    top += 2;
+  const hex = (i) => '#' + [0, 1, 2].map((k) => wall.data[i + k].toString(16).padStart(2, '0')).join('');
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = ((wy + y) * wall.width + wx + x) * 4; if (wall.data[i + 3]) put(x, y, hex(i)); }
+  if (lintel) { // a stone course over the opening: its face tiled from a plain stretch of the wall's block face, two wall-sized blocks
+    const { top, bot, brickLen, brickOff } = lintel; const faceX0 = wx + 2, faceW = 18;
+    for (let y = top; y <= bot; y++) for (let x = ox0 - 1; x <= ox1 + 1; x++) { const sx = faceX0 + ((x - ox0 + 7) % faceW); put(x, y, hex(((wy + y) * wall.width + sx) * 4)); }
+    rect(ox0 - 1, top, 1, bot - top + 1, T.joint); rect(ox1 + 1, top, 1, bot - top + 1, T.joint); // the course ends on the jambs
+    for (let x = ox0 - 1 + brickOff; x <= ox1; x += brickLen) rect(x, top, 1, bot - top + 1, T.joint);
+    rect(ox0 - 1, bot + 1, ox1 - ox0 + 3, 1, T.joint); // the joint under the course
   }
-  const rails = []; for (let y = top + RAIL_FIRST; y < floor - 1; y += RAIL_PITCH) rails.push(y);
-  const bars = []; for (let x = ix0 + 1; x + 2 <= ix1; x += BAR_PITCH) bars.push(x);
-  const barAt = (x, y0, h) => { rect(x, y0, 1, h, T.barLit); rect(x + 1, y0, 1, h, T.bar); rect(x + 2, y0, 1, h, T.barDk); }; // a 3-px shaded bronze bar: lit edge, body, shadow
+  if (topJoint) rect(ox0 - 1, oy0 - 1, ox1 - ox0 + 3, 1, T.joint);
+  if (bottomJoint) rect(ox0 - 1, oy1 + 1, ox1 - ox0 + 3, 1, T.joint);
+  rect(ox0 - 1, oy0, 1, oy1 - oy0 + 1, T.joint); rect(ox1 + 1, oy0, 1, oy1 - oy0 + 1, T.joint); // jamb faces: the stone edge catching light
+  if (open) { for (let y = oy0; y <= oy1; y++) for (let x = ox0; x <= ox1; x++) c.png.data[(y * W + x) * 4 + 3] = 0; } // raised: the door floor shows
+  else rect(ox0, oy0, ox1 - ox0 + 1, oy1 - oy0 + 1, T.recess);
+  // the bronze header rail bolted under the stone (owner: the lintel must belong with the gate), 1 px over each jamb face + bracket feet
+  rect(ox0 - 1, oy0, ox1 - ox0 + 3, 1, T.rail); rect(ox0 - 1, oy0 + 1, ox1 - ox0 + 3, 1, T.railDk);
+  put(ox0 - 1, oy0 + 2, T.railDk); put(ox1 + 1, oy0 + 2, T.railDk);
+  const top = oy0 + 2, floor = oy1 + 1;
+  const bars = []; for (let x = ox0 + 1; x + 2 <= ox1; x += BAR_PITCH) bars.push(x);
+  const barAt = (x, y0, h) => { rect(x, y0, 1, h, T.barLit); rect(x + 1, y0, 1, h, T.bar); rect(x + 2, y0, 1, h, T.barDk); }; // lit edge, body, shadow
   if (!open) {
-    for (const x of bars) { barAt(x, top, floor - top); }
-    // wear: a tarnish streak on the lit edge of most bars, grime where the bars meet the sill, a few patina spots
-    for (const x of bars) {
+    for (const x of bars) barAt(x, top, floor - top);
+    for (const x of bars) { // wear — the rnd() call order is part of the approved top gate, keep it
       if (rnd() < 0.7) { const y0 = top + 1 + Math.floor(rnd() * (floor - top - 5)), h = 2 + Math.floor(rnd() * 3); rect(x, y0, 1, h, T.tarnish); }
-      rnd(); // (grime at the bar feet removed — owner 2026-10-12: the bars run to the floor, only the discolouring stays; the draw keeps the seed sequence)
+      rnd();
       if (rnd() < 0.35) { const y = top + 2 + Math.floor(rnd() * (floor - top - 4)); put(x + 1, y, T.patina); if (rnd() < 0.5) put(x + 1, y + 1, T.patinaDk); }
     }
-    for (const y of rails) { rect(ix0, y, ix1 - ix0 + 1, 1, T.rail); rect(ix0, y + 1, ix1 - ix0 + 1, 1, T.railDk); bars.forEach((x, i) => { if (i % 2 === 0) put(x + 1, y, T.head); }); for (let k = 0; k < 3; k++) { const x = ix0 + 2 + Math.floor(rnd() * (ix1 - ix0 - 4)); rect(x, y, 2, 1, T.tarnish); } }
-    bars.forEach((x, i) => { if (i % 2 === 1) put(x + 1, header ? top - 2 : top, T.head); }); // rivet heads on the header rail (or lit heads under the lintel without one)
+    for (const y of crossAt) { rect(ox0, y, ox1 - ox0 + 1, 1, T.rail); rect(ox0, y + 1, ox1 - ox0 + 1, 1, T.railDk); bars.forEach((x, i) => { if (i % 2 === 0) put(x + 1, y, T.head); }); for (let k = 0; k < 3; k++) { const x = ox0 + 2 + Math.floor(rnd() * (ox1 - ox0 - 4)); rect(x, y, 2, 1, T.tarnish); } }
   } else {
-    for (const x of bars) { barAt(x, top, 2); }
+    for (const x of bars) barAt(x, top, 2);
   }
+  bars.forEach((x, i) => { if (i % 2 === 1) put(x + 1, oy0, T.head); }); // rivet heads on the header rail
   return c;
 }
 
-const top = squareGateOnBand({ bandFile: 'art/gen/wall_top_01.png', bandX: 32, W: 64, H: 24, ix0: 10, ix1: 53, lintelTop: 2, lintelBot: 4, floor: 24, brickLen: 22, brickOff: 22, header: true }); // floor = the piece bottom: the bars meet the room floor, no sill line under them (owner 2026-10-12) // 3-row lintel of two wall-sized blocks under the ledge (owner: smaller top bar, bricks like the wall; 11-px bricks read as a broken row)
-save('gate_top_closed_01', top);
+for (const open of [false, true]) {
+  const st = open ? 'open' : 'closed';
+  save(`gate_top_${st}_01`, gate({ wallFile: 'art/gen/wall_top_01.png', wx: 32, wy: 0, W: 64, H: 24, ox0: 10, ox1: 53, oy0: 6, oy1: 23, lintel: { top: 2, bot: 4, brickLen: 22, brickOff: 22 }, crossAt: [15], open }));
+  save(`gate_bottom_${st}_01`, gate({ wallFile: 'art/gen/wall_bottom_01.png', wx: 32, wy: 0, W: 64, H: 16, ox0: 10, ox1: 53, oy0: 2, oy1: 15, topJoint: true, crossAt: [9], open }));
+  save(`gate_left_${st}_01`, gate({ wallFile: 'art/gen/wall_left_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 2, ox1: 12, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
+  save(`gate_right_${st}_01`, gate({ wallFile: 'art/gen/wall_right_01.png', wx: 0, wy: 28, W: 16, H: 64, ox0: 3, ox1: 13, oy0: 10, oy1: 53, topJoint: true, bottomJoint: true, crossAt: [26, 40], open }));
+}

@@ -117,17 +117,18 @@ same lock via `input_palette`.
 
 ## Gates (owner brief 2026-09-29: heavy tomb portcullises for the doorways)
 
-> **Board HD v6 (2026-10-11) is the installed set:** after the owner's second gate brief the eight pieces are Retro Diffusion
-> takes per orientation (wall stone as reference, palette v3, footprints at 1×), picked in `scripts/board-hd-gates.mjs`: sandstone
-> jamb blocks with riveted bronze brackets, riveted lintel + sill beams, thick dark-outlined bronze bars over black gaps, open =
-> beams + bar tips over a transparent opening. Prompts in `art/PROMPTS.md` batch 17; the v4/v5 hand kit below is the fallback.
->
-> **Board HD v4 (2026-10-11) superseded the construction below.** RD takes (v2) and an outlined panel spilling past the
-> wall (v3) were rejected by the owner; after a research round the gates are cut INTO the wall by `scripts/gate-kit-hd.mjs`
-> at 1× from six board tones: drawn only over the door piece, a dark reveal under the jamb stones, 3-px bars in the passage
-> shadow, braces with rivets, wear (broken bar end, rust streak, chipped reveal). Footprints as originally: `gate_top_*`
-> 64 × 24, `gate_bottom_*` 64 × 16, `gate_left/right_*` 16 × 64 — never past the wall footprint. Open gates keep the reveal
-> and the bar tips, the door floor visible. `/preview?scene=gates` shows all eight pieces.
+> **Board HD v7 (2026-10-12) is the installed set — owner-approved construction ("we got something great now").** After the
+> Raou reference (`client/public/art/ref/gates-raou-front-arches.png`, gitignored) the owner asked for square gates that look
+> meant to be there, so every piece is hand-authored by `scripts/gate-arch-hd.mjs` and STARTS as the pixels of the wall it sits in
+> (`wall_top_01` cols 32–95, `wall_bottom_01` cols 32–95, `wall_left/right_01` rows 28–91): margins and jambs ARE the wall. Into
+> that the opening is cut: joint-tone lines along the stone edges, a near-black recess, a bronze header rail bolted under the
+> stone (rivet heads, 1-px brackets down the jamb faces) with 3-px shaded bars hanging from it (lit edge / body / shadow,
+> pitch 5), one riveted crossbar (two on the sides), seeded wear (tarnish streaks + patina spots only — the bars run whole to the
+> floor). The top gate also carries a 3-row lintel course of two wall-sized blocks under the wall's ledge. Open = the same
+> housing with 2-px bar tips under the rail, the opening transparent so the door floor shows. Metal tones are the muted bronze
+> ramp ×0.7 (owner: "30% darker"). Footprints unchanged: `gate_top_*` 64 × 24, `gate_bottom_*` 64 × 16, `gate_left/right_*`
+> 16 × 64 — never past the wall. Earlier rounds (RD v2 / v6, hand kits v3–v5, the arch v7a) live in git history and
+> `art/PROMPTS.md` batch 17. `/preview?scene=gates` shows all eight pieces; captures `/art/board-hd-04-gates-v7-*.png`.
 
 A doorway with a door shows a portcullis at both ends of the edge: **closed** while the door is locked
 (`edge.door.open === false`), **raised** once it has been unlocked (`open === true`) — the frame, the lintel and

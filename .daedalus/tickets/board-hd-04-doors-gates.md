@@ -9,7 +9,7 @@ Doors and corridors cut from the approved floor (no pixel changed); gates (close
 
 Acceptance criteria:
 - [x] doorways and corridors seamless with the new floor (board-hd-01 passages v2)
-- [ ] gates read as locked / open at board zoom; owner approved
+- [x] gates read as locked / open at board zoom; owner approved the top closed gate 2026-10-12 ("we got something great now"); the other seven built in the same construction (awaiting a look)
 
 2026-10-11 owner: "continue with the bars" → doors + corridors were already cut from the floor (board-hd-01 passages v2); this ticket is now the HD gates: sandstone frame + bronze bars, closed and open, generated with the wall stone as reference.
 
@@ -46,3 +46,5 @@ Acceptance criteria:
 2026-10-12 owner: "make the bars 30% darker" → every metal tone ×0.7 (lit #644619 / body #4a3011 / shadow #2b1c0b, heads #896c2a, tarnish #3f301b, patina #344b3b / #213f32). Captures `-v7-*` refreshed. Waiting for the verdict.
 
 2026-10-12 owner: "adjust the top bar so it looks like it belongs with the gate" → a bronze header rail (body + shadow row) bolted under the stone lintel, the bars hang from it, rivet heads sit on the rail, 1-px brackets down both jamb faces (`header: true`). Captures `-v7-*` refreshed. Waiting for the verdict.
+
+2026-10-12 owner: "ok i think we got something great now!" → **top closed gate APPROVED.** The same construction carried to the other seven pieces (`scripts/gate-arch-hd.mjs` now writes all eight; `gate()` takes the wall file + offset, the opening rect, optional lintel course, crossbar rows): bottom gate from `wall_bottom_01` (opening rows 2–15 under the wall's top edge, one crossbar), side gates from `wall_left/right_01` rows 28–91 (opening x 2–12 / 3–13 inside the wall thickness, two bars, two crossbars, joint lines above and below), open states = housing + 2-px bar tips over a transparent opening. The approved top gate is byte-identical. Old generators removed (`scripts/gate-kit-hd.mjs` v4/v5, `scripts/board-hd-gates.mjs` v6 installer — git history). Captures `/art/board-hd-04-gates-v7-zoom.png` (3×), `-native.png`, `-west.png` (5×), `-bottom.png` (5×), `-1280.png`. Waiting for the owner's look at the full set; then this ticket closes.
