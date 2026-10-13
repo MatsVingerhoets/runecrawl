@@ -137,29 +137,30 @@ for (const [name, from] of [['doorway_north_01', 23], ['doorway_north_02', 48]])
 // opening (as the band has beside the corridor floor), the wall's shaded row + base line `2c2016` at the bottom. The
 // fill is the render's LEFT pillar stone mapped to the wall palette; the right pillar is its mirror. The lintel is the
 // opening's exact width (44) on top. Structure = 80 × h at (40, 24 − h).
-const WALL_PAL = ['2c2016', '3d2c1e', '4b3524', '593f2b', '634630', '6d4e35', '77553a', '825c3f', '8c6444', '966b49'].map((h) => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]);
-const nearest = (r, g, b) => WALL_PAL.reduce((best, c) => { const d = (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2; return d < best.d ? { d, c } : best; }, { d: Infinity, c: WALL_PAL[0] }).c;
-const H6 = (h) => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+// Owner on the palette-mapped version: "its still not fitting completely" — the pillar's own block outlines and joints
+// did not continue the hallway wall. So the pillar IS the hallway wall: the corridor band's own pixels (corridor_vertical_01,
+// left band cols 0–17 / right band cols 62–79) continued down through the room's wall band, picked from interior rows so
+// the junction at the band's end has no joint, and ending on the top wall's own rows 22–23 (base line) at the same x.
+const corr = PNG.sync.read(fs.readFileSync('art/gen/corridor_vertical_01.png')); // 80 × 48
+const wallTop = PNG.sync.read(fs.readFileSync('art/gen/wall_top_01.png')); // 128 × 24 at room x 16
+const px = (png, x, y) => png.data.subarray((y * png.width + x) * 4, (y * png.width + x) * 4 + 4);
 for (const [name, lintelRows] of [['doorway_north_01', 10], ['doorway_north_02', 5]]) {
-  const f = PNG.sync.read(fs.readFileSync(`art/gen/${name}.png`)); // 76 × h: left pillar cols 0–15, lintel from col 16, right pillar cols 60–75
+  const f = PNG.sync.read(fs.readFileSync(`art/gen/${name}.png`)); // 76 × h: the lintel from col 16
   const H = f.height, out = new PNG({ width: 80, height: H });
-  const src = (x, y) => f.data.subarray((y * f.width + x) * 4, (y * f.width + x) * 4 + 4);
-  const put = (x, y, rgb) => { const o = (y * 80 + x) * 4; out.data[o] = rgb[0]; out.data[o + 1] = rgb[1]; out.data[o + 2] = rgb[2]; out.data[o + 3] = 255; };
-  // the left pillar: 18 columns = lit edge | 14 stone columns (the render's left pillar cols 1–14, wall palette) | dark, dark | lit sliver
-  const pillarCol = (c, y) => { // c 0..17 → rgb
-    if (c === 0 || c === 17) return H6('966b49');
-    if (c === 15 || c === 16) return H6('2c2016');
-    const s = src(c, y); return s[3] ? nearest(s[0], s[1], s[2]) : H6('825c3f');
-  };
-  for (let y = 0; y < H; y++) for (let c = 0; c < 18; c++) {
-    const rgb = y === H - 1 ? H6('2c2016') : y === H - 2 && c > 0 && c < 17 ? H6('634630') : pillarCol(c, y); // the wall's shaded row + base line at the bottom
-    put(c, y, rgb); // left
-    put(79 - c, y, rgb); // right = the mirror, same colours
+  const put = (x, y, rgba) => out.data.set(rgba.subarray(0, 4), (y * 80 + x) * 4);
+  // source rows: left band rows 11… (interior after the joint at 7–9), right band rows 0… (interior before the joint at 22);
+  // the 49-row variant simply runs on and shows a joint, like the hallway does
+  for (let y = 0; y < H - 2; y++) for (let c = 0; c < 18; c++) {
+    put(c, y, px(corr, c, (11 + y) % 48)); // left pillar = the left band continued
+    put(62 + c, y, px(corr, 62 + c, y % 48)); // right pillar = the right band continued
   }
-  // the lintel: the render's beam, the opening's width exactly (cols 16–59 of the cut → 18–61)
-  for (let y = 0; y < lintelRows; y++) for (let x = 0; x < 44; x++) { const s = src(16 + x, y); if (s[3]) put(18 + x, y, s); }
+  for (let y = H - 2; y < H; y++) for (let c = 0; c < 18; c++) { // the top wall's own last two rows (shaded row + base line) at the same x
+    put(c, y, px(wallTop, 40 - 16 + c, 22 + (y - (H - 2))));
+    put(62 + c, y, px(wallTop, 102 - 16 + c, 22 + (y - (H - 2))));
+  }
+  for (let y = 0; y < lintelRows; y++) for (let x = 0; x < 44; x++) { const s = px(f, 16 + x, y); if (s[3]) put(18 + x, y, s); } // the lintel = the opening's width
   fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(out));
-  console.log(name, 'embedded pillars', out.width, out.height);
+  console.log(name, 'pillars = the hallway walls continued', out.width, out.height);
 }
 { // sheet: both variants at 4×
   const items = ['doorway_north_01', 'doorway_north_02'].map((n) => PNG.sync.read(fs.readFileSync(`art/gen/${n}.png`)));

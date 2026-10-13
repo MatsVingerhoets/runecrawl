@@ -215,7 +215,7 @@
       "h": 49,
       "scale": 1,
       "optional": true,
-      "$comment": "The north DOORWAY structure from the owner's render (uploads/paste-20261013-215026; drawn-pixel grid 6.355): the lintel + the pillar feet beside the opening (the opening transparent), 80 × 49 — the render's 42-px opening widened to our 44 with two plain lintel columns, the dark outer outlines trimmed; the corridor's own wall bands stay above it (owner). Bottom on the top band's bottom edge (doorwayNorthRect: (40, −25)). Raw cut: candidates/doorway_north_raw.png. scripts/north-door-parts.mjs. Pillar feet embedded in the wall (owner): 18 px = the corridor band's width, the band's lit outer edge + dark inner edge + the wall's base line, the render's left pillar stone mapped to the wall palette, right = mirror; lintel = the 44-px opening."
+      "$comment": "The north DOORWAY structure from the owner's render (uploads/paste-20261013-215026; drawn-pixel grid 6.355): the lintel + the pillar feet beside the opening (the opening transparent), 80 × 49 — the render's 42-px opening widened to our 44 with two plain lintel columns, the dark outer outlines trimmed; the corridor's own wall bands stay above it (owner). Bottom on the top band's bottom edge (doorwayNorthRect: (40, −25)). Raw cut: candidates/doorway_north_raw.png. scripts/north-door-parts.mjs. Pillar feet = the hallway walls continued (owner: embedded, lined up, same colours): the corridor band's own pixels (corridor_vertical_01 cols 0–17 / 62–79, interior rows so the junction has no joint) through the wall band, ending on wall_top_01's own rows 22–23 at the same x; lintel = the 44-px opening."
     },
     {
       "name": "doorway_north_02",
@@ -224,7 +224,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "The north doorway structure SLANTED FORWARDS (owner: the doorway as tall as the wall): lintel 5 rows + opening 19 rows = the 24-px top band, rows picked from the render's own; 80 × 24 at (40, 0). The door is not slanted yet. scripts/north-door-parts.mjs. Pillar feet embedded in the wall (owner): 18 px = the corridor band's width, the band's lit outer edge + dark inner edge + the wall's base line, the render's left pillar stone mapped to the wall palette, right = mirror; lintel = the 44-px opening."
+      "$comment": "The north doorway structure SLANTED FORWARDS (owner: the doorway as tall as the wall): lintel 5 rows + opening 19 rows = the 24-px top band, rows picked from the render's own; 80 × 24 at (40, 0). The door is not slanted yet. scripts/north-door-parts.mjs. Pillar feet = the hallway walls continued (owner: embedded, lined up, same colours): the corridor band's own pixels (corridor_vertical_01 cols 0–17 / 62–79, interior rows so the junction has no joint) through the wall band, ending on wall_top_01's own rows 22–23 at the same x; lintel = the 44-px opening."
     },
     {
       "name": "door_north_01",
