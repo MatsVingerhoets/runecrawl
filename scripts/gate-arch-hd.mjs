@@ -3,7 +3,7 @@
 // Hand-authored at 1× — no image generation. Pieces are exactly the doorway's clear opening (nothing over masonry):
 //   gate_top_*    44×32 at cell (58, −8): the top wall's own course as the lintel + slot, the barrier hanging to the sill (face-on)
 //   gate_bottom_* 44×26 at cell (58, 158): the band is the lintel seen from above; slot inside its far edge, the barrier hangs over the passage mouth
-//   gate_left/right_* 16×48 at the side doorway: see sideGate9() — the band is a wall top, two candidate presentations
+//   gate_left/right_* 16×48 at the side doorway: a 16-px vertical slice of the north gate standing in the opening (sideGate9())
 // Barrier: four 5-px bars of warm dark iron (5-step ramp, the dark edge = the kit's outline black), seeded wear, one reinforcement,
 // cast shadows on a translucent recess; open = bar tips under the slot, the opening clear. v8 and older: git history (≤ 35d0b75).
 // Usage: node scripts/gate-arch-hd.mjs → art/gen/gate_*_01.png, then npm run art:build
@@ -86,52 +86,37 @@ save('gate_top_open_01', thresholdGate(true));
 save('gate_bottom_closed_01', thresholdGate(false, 'hang'));
 save('gate_bottom_open_01', thresholdGate(true, 'hang'));
 /**
- * East / west thresholds (v9, owner compare 2026-10-13). The side bands are wall TOPS seen from above, so a portcullis across
- * an east/west doorway has no visible face. Two candidates, both exactly the doorway's 16×48 footprint (the door piece: jambs
- * at rows 0–1 / 46–47 stay the door piece's, the piece draws only across the 44-px opening):
- *   'top'   — the housing seen from above: an 8-px stone threshold band across the opening (the band's palette) with a 5-px
- *             near-black slot, the four bar ENDS as 5×5 iron squares in it joined by the top rail, a cast shadow on the floor
- *             on the room side. Open: the housing with an empty slot.
- *   'cross' — the rotated convention (Buch / Zelda-like): the gate hangs from a slot at the corridor-side edge and its four
- *             5-px bars cross the band's thickness toward the room, over a translucent recess, cast shadows below them.
- *             Open: the slot with 4-px bar tips.
- * `k` = distance from the room side (left gate: room side is x 15; right gate: x 0).
+ * East / west thresholds (v9, owner 2026-10-13: "a narrow vertical slice of the same portcullis system, spanning the doorway
+ * opening from top edge to bottom edge"). The side bands are wall TOPS seen from above, so the gate is drawn as a 16-px slice
+ * of the north gate standing in the doorway: exactly the doorway's 16×48 footprint over the door piece (the jamb rows 0–1 /
+ * 46–47 stay the door piece's), a slot along the top edge of the opening, two 5-px bars running from under it to the bottom
+ * edge over the translucent recess, one reinforcement across, cast shadows to the right, seeded wear. Open: 4-px bar tips
+ * under the slot, the opening clear. Rejected candidates (history 0757ee5): the housing seen from above (a thin strip) and
+ * bars crossing the band (a side rail). Left and right are identical: the light stays top-left.
  */
-function sideGate9(open, side, mode) {
-  const W = 16, H = 48, c = canvas(W, H); const { put } = c;
+function sideGate9(open, side) {
+  const W = 16, H = 48, c = canvas(W, H); const { put, rect } = c;
   const col = (k) => (side === 'left' ? W - 1 - k : k);
   const darken = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4, d = c.png.data; if (d[o + 3] === 255) { const f = 1 - a / 255; d[o] = Math.round(d[o] * f); d[o + 1] = Math.round(d[o + 1] * f); d[o + 2] = Math.round(d[o + 2] * f); } else { d[o] = 0; d[o + 1] = 0; d[o + 2] = 0; d[o + 3] = Math.min(255, Math.max(d[o + 3], a)); } };
   const oy0 = 2, oh = 44; // the clear opening, rows 2–45
   const bars = [3, 15, 27, 39]; // bar positions along the opening (5 px each, pitch 12), centred
-  if (mode === 'top') {
-    const k0 = 4; // the housing band: k 4–11 (x 4–11 either way)
-    for (let y = oy0; y < oy0 + oh; y++) { put(col(k0 + 7), y, S.lit); put(col(k0 + 6), y, S.face); put(col(k0 + 1), y, S.faceDk); put(col(k0), y, S.under); for (let k = k0 + 2; k <= k0 + 5; k++) put(col(k), y, S.slot); }
-    put(col(k0 + 7), oy0, S.under); put(col(k0 + 7), oy0 + oh - 1, S.under);
+  {
+    // a narrow vertical slice of the north gate (owner 2026-10-13): slot along the top edge of the opening, two 5-px bars running
+    // from under it to the bottom edge over the recess, one reinforcement across, cast shadows to the right — same system, 16 px wide
+    rect(0, oy0, W, 1, S.under); rect(0, oy0 + 1, W, 1, S.slot);
+    const top = oy0 + 2, bottom = oy0 + oh; // bars rows 4–45
+    const shade = open ? [120, 80, 50] : Array.from({ length: bottom - top }, (_, k) => Math.round(185 - (115 * k) / (bottom - top - 1)));
+    shade.forEach((a, k) => { for (let x = 0; x < W; x++) darken(x, top + k, a); });
+    const vbars = [1, 10]; const barH = open ? 4 : bottom - top;
+    for (const x of vbars) { rect(x, top, 1, barH, S.ironLit); rect(x + 1, top, 1, barH, S.ironMid); rect(x + 2, top, 1, barH, S.iron); rect(x + 3, top, 1, barH, S.ironDk); rect(x + 4, top, 1, barH, S.ironEdge); }
     if (!open) {
-      for (const y of bars) for (let dy = 0; dy < 5; dy++) for (let dk = 0; dk < 5; dk++) { // the bar ends: 5×5 iron, lit toward the top-left
-        const t = dy === 0 || dk === 4 ? S.ironLit : dy === 4 || dk === 0 ? S.ironEdge : dy === 3 || dk === 1 ? S.ironDk : dy === 1 ? S.ironMid : S.iron;
-        put(col(k0 + 1 + dk), y + dy, t);
-      }
-      for (let y = oy0 + 1; y < oy0 + oh - 1; y++) if (!bars.some((b) => y >= b && y < b + 5)) { put(col(k0 + 3), y, S.ironDk); put(col(k0 + 4), y, S.iron); } // the top rail joining the bar ends
-      for (let y = oy0; y < oy0 + oh; y++) { darken(col(k0 - 1), y, 95); darken(col(k0 - 2), y, 45); } // cast shadow on the floor, room side
-      for (const y of bars) { put(col(k0 + 2), y + 1 + Math.floor(rnd9() * 3), S.rust); if (rnd9() < 0.5) put(col(k0 + 3), y + Math.floor(rnd9() * 5), S.pit); }
+      const ry = top + Math.floor((bottom - top) / 2) - 1; rect(0, ry, W, 1, S.iron); rect(0, ry + 1, W, 1, S.ironDk); put(3, ry, S.ironMid); put(12, ry, S.ironMid); // one reinforcement across
+      for (const x of vbars) { for (let n = 0; n < 5; n++) { const y = top + 1 + Math.floor(rnd9() * (barH - 2)); put(x + (rnd9() < 0.5 ? 0 : 1), y, rnd9() < 0.6 ? S.rust : S.rustLit); } for (let n = 0; n < 3; n++) put(x + 1 + Math.floor(rnd9() * 2), top + 1 + Math.floor(rnd9() * (barH - 2)), S.pit); if (rnd9() < 0.7) put(x, top + 1 + Math.floor(rnd9() * (barH - 2)), S.nick); }
+      for (const x of vbars) for (let y = top; y < bottom; y++) { darken(x + 5, y, 95); darken(x + 6, y, 45); }
+      for (let x = 0; x < W; x++) { darken(x, ry + 2, 70); darken(x, ry + 3, 70); }
     }
-  } else {
-    // 'cross': slot at the corridor-side edge (k 15, 14), bars from k 13 toward the room (k 0)
-    for (let y = oy0; y < oy0 + oh; y++) { put(col(15), y, S.slot); put(col(14), y, S.under); }
-    const shade = open ? [120, 80, 50] : Array.from({ length: 14 }, (_, i) => Math.round(185 - (115 * i) / 13));
-    shade.forEach((a, i) => { for (let y = oy0; y < oy0 + oh; y++) darken(col(13 - i), y, a); });
-    const len = open ? 4 : 14;
-    for (const y of bars) for (let i = 0; i < len; i++) { const x = col(13 - i); put(x, y, S.ironLit); put(x, y + 1, S.ironMid); put(x, y + 2, S.iron); put(x, y + 3, S.ironDk); put(x, y + 4, S.ironEdge); }
-    if (!open) {
-      const rk = 7; for (let y = oy0; y < oy0 + oh; y++) { put(col(rk), y, S.iron); put(col(rk - 1), y, S.ironDk); } // one reinforcement crossing the bars
-      bars.forEach((y, i) => { if (i % 2 === 0) put(col(rk), y + 2, S.ironMid); });
-      for (const y of bars) for (let i = 0; i < 14; i++) { darken(col(13 - i), y + 5, 95); darken(col(13 - i), y + 6, 45); } // cast shadows below the bars
-      for (const y of bars) { put(col(2 + Math.floor(rnd9() * 10)), y + (rnd9() < 0.5 ? 0 : 1), S.rust); put(col(2 + Math.floor(rnd9() * 10)), y + 2, S.pit); }
-    }
-    [150, 105, 60].forEach((a, i) => { for (let y = oy0; y < oy0 + oh; y++) darken(col(13 - i), y, open ? Math.round(a * 0.6) : a); }); // the slot's shadow over the bar roots
+    [150, 105, 60].forEach((a, k) => { for (let x = 0; x < W; x++) darken(x, top + k, open ? Math.round(a * 0.6) : a); }); // the slot's shadow over the bar roots
   }
   return c;
 }
-const SIDE = process.env.GATE_SIDE || 'cross'; // compare 2026-10-13: GATE_SIDE=top | cross (cross installed as the recommendation, pending the owner's pick)
-for (const open of [false, true]) for (const side of ['left', 'right']) save(`gate_${side}_${open ? 'open' : 'closed'}_01`, sideGate9(open, side, SIDE));
+for (const open of [false, true]) for (const side of ['left', 'right']) save(`gate_${side}_${open ? 'open' : 'closed'}_01`, sideGate9(open, side));
