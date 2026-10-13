@@ -50,10 +50,10 @@ export const GATE_TOP = {
  * above it (owner: "the parts in red should just be the normal wall"). Dev switch, owner's pick pending.
  */
 export const NORTH_DOORWAY = { name: 'doorway_north_02', h: 24 };
-export const DOORWAY_NORTH = { x: DOOR_X + 2 - 16, w: 76 } as const; // x 42: the pillar feet on the corridor bands' line, inside their 2-px outer edges
+export const DOORWAY_NORTH = { x: DOOR_X + 2 - 18, w: 80 } as const; // x 40: the pillar feet are the corridor bands' 18-px columns continued through the wall band
 /** The structure's rect: bottom on the top band's bottom edge, its height per variant. */
 export const doorwayNorthRect = () => ({ ...DOORWAY_NORTH, y: WALL_TOP - NORTH_DOORWAY.h, h: NORTH_DOORWAY.h });
-export const DOOR_NORTH = { x: DOORWAY_NORTH.x + 16, y: WALL_TOP - 39, w: 44, h: 39 } as const; // (58, −15): the 44-px opening under the _01 lintel (not slanted yet)
+export const DOOR_NORTH = { x: DOORWAY_NORTH.x + 18, y: WALL_TOP - 39, w: 44, h: 39 } as const; // (58, −15): the 44-px opening under the _01 lintel (not slanted yet)
 /** South closed, placeholder: the whole render gate face-on on the bottom band (lintel on the band, leaf down the corridor). */
 export const GATE_FACE_SOUTH = { x: CELL / 2 - 21, y: CELL - WALL - 1, w: 41, h: 49 } as const;
 /** The open leaf in the room, hung on one jamb of its doorway (the hinge corner is where the render's south leaf has it: on the wall's outer edge). */

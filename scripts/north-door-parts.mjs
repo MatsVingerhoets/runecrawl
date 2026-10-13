@@ -129,3 +129,44 @@ for (const [name, from] of [['doorway_north_01', 23], ['doorway_north_02', 48]])
   fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(out));
   console.log(name, 'trimmed to', out.width, out.height);
 }
+
+// --- owner 2026-10-13: "the pillar is not part of the wall, it should be embedded into it … make the pillar the width of
+// the wall hallway on top so it lines up. same for the right side. also give the left and right pillar the same colors.
+// the color should match the wall colors palette." → each pillar foot becomes 18 px (the corridor band's width) and
+// carries the band's own edges: lit outer column `966b49`, 2-px dark inner edge `2c2016` + lit sliver beside the
+// opening (as the band has beside the corridor floor), the wall's shaded row + base line `2c2016` at the bottom. The
+// fill is the render's LEFT pillar stone mapped to the wall palette; the right pillar is its mirror. The lintel is the
+// opening's exact width (44) on top. Structure = 80 × h at (40, 24 − h).
+const WALL_PAL = ['2c2016', '3d2c1e', '4b3524', '593f2b', '634630', '6d4e35', '77553a', '825c3f', '8c6444', '966b49'].map((h) => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]);
+const nearest = (r, g, b) => WALL_PAL.reduce((best, c) => { const d = (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2; return d < best.d ? { d, c } : best; }, { d: Infinity, c: WALL_PAL[0] }).c;
+const H6 = (h) => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+for (const [name, lintelRows] of [['doorway_north_01', 10], ['doorway_north_02', 5]]) {
+  const f = PNG.sync.read(fs.readFileSync(`art/gen/${name}.png`)); // 76 × h: left pillar cols 0–15, lintel from col 16, right pillar cols 60–75
+  const H = f.height, out = new PNG({ width: 80, height: H });
+  const src = (x, y) => f.data.subarray((y * f.width + x) * 4, (y * f.width + x) * 4 + 4);
+  const put = (x, y, rgb) => { const o = (y * 80 + x) * 4; out.data[o] = rgb[0]; out.data[o + 1] = rgb[1]; out.data[o + 2] = rgb[2]; out.data[o + 3] = 255; };
+  // the left pillar: 18 columns = lit edge | 14 stone columns (the render's left pillar cols 1–14, wall palette) | dark, dark | lit sliver
+  const pillarCol = (c, y) => { // c 0..17 → rgb
+    if (c === 0 || c === 17) return H6('966b49');
+    if (c === 15 || c === 16) return H6('2c2016');
+    const s = src(c, y); return s[3] ? nearest(s[0], s[1], s[2]) : H6('825c3f');
+  };
+  for (let y = 0; y < H; y++) for (let c = 0; c < 18; c++) {
+    const rgb = y === H - 1 ? H6('2c2016') : y === H - 2 && c > 0 && c < 17 ? H6('634630') : pillarCol(c, y); // the wall's shaded row + base line at the bottom
+    put(c, y, rgb); // left
+    put(79 - c, y, rgb); // right = the mirror, same colours
+  }
+  // the lintel: the render's beam, the opening's width exactly (cols 16–59 of the cut → 18–61)
+  for (let y = 0; y < lintelRows; y++) for (let x = 0; x < 44; x++) { const s = src(16 + x, y); if (s[3]) put(18 + x, y, s); }
+  fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(out));
+  console.log(name, 'embedded pillars', out.width, out.height);
+}
+{ // sheet: both variants at 4×
+  const items = ['doorway_north_01', 'doorway_north_02'].map((n) => PNG.sync.read(fs.readFileSync(`art/gen/${n}.png`)));
+  const SW = items.reduce((a, p) => a + p.width * K + gap, gap), SH = Math.max(...items.map((p) => p.height)) * K + 2 * gap;
+  const sheet = new PNG({ width: SW, height: SH });
+  for (let i = 0; i < sheet.data.length; i += 4) { sheet.data[i] = 0x12; sheet.data[i + 1] = 0x10; sheet.data[i + 2] = 0x0e; sheet.data[i + 3] = 255; }
+  let ox = gap;
+  for (const p of items) { for (let y = 0; y < p.height * K; y++) for (let x = 0; x < p.width * K; x++) { const s = (((y / K) | 0) * p.width + ((x / K) | 0)) * 4; if (!p.data[s + 3]) continue; sheet.data.set(p.data.subarray(s, s + 4), ((y + gap) * SW + ox + x) * 4); } ox += p.width * K + gap; }
+  fs.writeFileSync('client/public/art/north-doorway-slant.png', PNG.sync.write(sheet));
+}

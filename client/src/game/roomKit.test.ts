@@ -56,7 +56,7 @@ describe('roomParts', () => {
     expect(GATE_TOP.west.y).toBeGreaterThanOrEqual(DOOR_Y + 2);
     expect(GATE_TOP.west.y + GATE_TOP.west.h).toBeLessThanOrEqual(DOOR_Y + DOOR - 2);
     // the structure's pillars stand on the corridor's wall bands, feet on the top band's bottom edge; the door fills the clear opening
-    expect(doorwayNorthRect()).toMatchObject({ x: CORRIDOR_V.x + 2, w: CORRIDOR_V.w - 4 }); // the pillar feet on the corridor bands' line, inside their 2-px outer edges
+    expect(doorwayNorthRect()).toMatchObject({ x: CORRIDOR_V.x, w: CORRIDOR_V.w }); // the pillar feet = the corridor bands' columns continued through the wall band
     expect(doorwayNorthRect().y + doorwayNorthRect().h).toBe(WALL_TOP); // bottom on the top band's bottom edge; the corridor's own bands stay above
     expect(DOOR_NORTH).toMatchObject({ x: DOOR_X + 2, w: CORRIDOR_FLOOR }); // fills the clear opening
     expect(DOOR_NORTH.y + DOOR_NORTH.h).toBe(WALL_TOP);
