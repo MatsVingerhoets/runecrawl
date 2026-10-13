@@ -182,8 +182,7 @@ function thresholdGate(open, head = 'lintel') {
 }
 save('gate_top_closed_01', thresholdGate(false));
 save('gate_top_open_01', thresholdGate(true));
-// south threshold: GATE_SOUTH=hang (default, option 1: hanging below the band over the passage mouth) | rise (option 2: the north piece standing on the band, rising over the room floor)
-const SOUTH = process.env.GATE_SOUTH || 'hang';
-save('gate_bottom_closed_01', thresholdGate(false, SOUTH === 'rise' ? 'lintel' : 'hang'));
-save('gate_bottom_open_01', thresholdGate(true, SOUTH === 'rise' ? 'lintel' : 'hang'));
+// south threshold: hanging below the band over the passage mouth (owner's pick 2026-10-13 over the 'rise' alternative, history 3a1e526)
+save('gate_bottom_closed_01', thresholdGate(false, 'hang'));
+save('gate_bottom_open_01', thresholdGate(true, 'hang'));
 for (const open of [false, true]) for (const side of ['left', 'right']) save(`gate_${side}_${open ? 'open' : 'closed'}_01`, gate(side, open)); // v8 pieces until adapted to v9
