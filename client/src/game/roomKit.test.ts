@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ChunkMotion, ABOVE_WEAR, DOORWAY_WEST, JAMB, JAMB_PROUD, WEAR_KEEP_OUT, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { type ChunkMotion, DOORWAY_WEST, JAMB, WEAR_KEEP_OUT, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -28,21 +28,20 @@ describe('roomParts', () => {
     expect(byName.door_top_01).toMatchObject({ x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP });
     expect(byName.door_bottom_01).toMatchObject({ x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL });
     expect(byName.door_right_01).toMatchObject({ x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR });
-    // the west doorway (doorway-west-01): jambs as thick as the corridor band above and below the same 44-px passage,
-    // from the corridor's end block (x −16) to 4 px proud of the wall face; the passage itself is unchanged
-    expect(byName.doorway_left_01).toMatchObject({ x: -WALL, y: DOOR_Y + 2 - JAMB, w: 2 * WALL + JAMB_PROUD, h: 2 * JAMB + DOOR - 4 });
-    expect(DOORWAY_WEST.y + JAMB).toBe(DOOR_Y + 2); // top jamb ends where the passage floor starts
+    // the west doorway (doorway-west-01): a compact piece inside the wall strip — a jamb stone above and below the same
+    // 44-px opening, flush with the wall's footprint; the opening itself is unchanged
+    expect(byName.doorway_left_01).toMatchObject({ x: 0, y: DOOR_Y + 2 - JAMB, w: WALL, h: 2 * JAMB + DOOR - 4 });
+    expect(DOORWAY_WEST.y + JAMB).toBe(DOOR_Y + 2); // top jamb ends where the opening's floor starts
     expect(DOORWAY_WEST.y + DOORWAY_WEST.h - JAMB).toBe(DOOR_Y + DOOR - 2); // bottom jamb starts where it ends
-    expect(DOORWAY_WEST.y).toBe(CORRIDOR_H.y); // the jambs are the corridor's wall bands, continued
-    expect(DOORWAY_WEST.h).toBe(CORRIDOR_H.h);
-    expect(JAMB).toBe(CORRIDOR_WALL);
+    expect(DOORWAY_WEST.y).toBeGreaterThanOrEqual(WALL_TOP); // inside the side wall strip
+    expect(DOORWAY_WEST.y + DOORWAY_WEST.h).toBeLessThanOrEqual(CELL - WALL);
     expect(DOOR_X * 2 + DOOR).toBe(CELL); // horizontally centred
     expect(DOOR_Y - WALL_TOP).toBe(CELL - WALL - (DOOR_Y + DOOR)); // vertically centred on the floor
   });
 
-  it('never places a part outside the cell (the west doorway hangs one wall into the gap), and the walls frame the floor exactly', () => {
+  it('never places a part outside the cell, and the walls frame the floor exactly', () => {
     for (const p of roomParts(open)) {
-      expect(p.x).toBeGreaterThanOrEqual(p.name === 'doorway_left_01' ? -WALL : 0);
+      expect(p.x).toBeGreaterThanOrEqual(0);
       expect(p.y).toBeGreaterThanOrEqual(0);
       expect(p.x + p.w).toBeLessThanOrEqual(CELL);
       // the 128px floor tile may run under the bottom strip; everything else stays inside
@@ -120,15 +119,9 @@ describe('overlayParts', () => {
   const doors = roomParts({ north: true, east: true, south: true, west: true, floorVariant: 'floor_base_01' }).filter((p) => p.layer === 'door');
   const def = (p: Part) => WEAR.find((d) => d.name === p.name)!;
 
-  it('keeps wear off the passages: the full strips, and the west doorway up to the wall face (its proud nib is drawn above the wear)', () => {
+  it('keeps wear off the four door pieces (the west doorway with its jambs)', () => {
     expect(WEAR_KEEP_OUT).toHaveLength(4);
-    for (const d of doors) {
-      const k = WEAR_KEEP_OUT.find((r) => r.x === d.x && r.y === d.y)!;
-      expect(k).toBeDefined();
-      expect(k.h).toBe(d.h);
-      expect(k.w).toBe(d.name === 'doorway_left_01' ? d.w - JAMB_PROUD : d.w);
-    }
-    expect(ABOVE_WEAR.has('doorway_left_01')).toBe(true);
+    for (const d of doors) expect(WEAR_KEEP_OUT).toContainEqual({ x: d.x, y: d.y, w: d.w, h: d.h });
   });
 
   it('has a large set of small pieces over five zones, in the three owner groupings, plus a few big ones', () => {

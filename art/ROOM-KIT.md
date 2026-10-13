@@ -77,7 +77,7 @@ same name. Kinds and parts:
 - `floor_base_01`, `floor_base_02`, …
 - `wall_top_01`, `wall_left_01`, `wall_right_01`, `wall_bottom_01`
 - `corner_tl_01`, `corner_tr_01`, `corner_bl_01`, `corner_br_01`
-- `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (the passage strips); `doorway_left_01` (the built west doorway, §Doorways)
+- `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (the passage strips); `doorway_left_01` flush / `doorway_left_02` shallow recess (the west doorway module, §Doorways)
 - `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_left/right/top/bottom_01`
 - `overlay_corridor_crack_01`, `overlay_corridor_rubble_01`, `overlay_corridor_sand_01`
 - wear: `overlay_hiero_fade/gap_NN`, `overlay_ledge_crack/block/chip_NN` (topWall); `overlay_wall_crack/corner/chip/streak/discolour/notch_NN` (sideWall); `overlay_bottom_chip/crack/block_NN` (bottomEdge); `overlay_floor_crack/wear/scuff/stain/sand_NN` (floor); `overlay_sand_edge_NN`, `overlay_corner_dust_<corner>`, `overlay_corner_rubble_NN`, `overlay_fragment_NN` (corner); big: `*_long_NN`, `*_wide_NN`, `*_big_NN`, `overlay_collapse_NN` — the set is defined in `scripts/wear-overlays.mjs`
@@ -116,30 +116,38 @@ same lock via `input_palette`.
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.
 - Layering per corridor: base → overlay → transitions → key text / arrow.
 
-## Doorways (doorway-west-01, owner 2026-10-13: "a permanent, purpose-built architectural doorway", west first)
+## Doorways (doorway-west-01, owner 2026-10-13: "a cleaner west doorway entity that feels like a natural architectural part of the room")
 
-A doorway is **built**, not cut: the plain floor strip through the wall (`door_*_01`) stays the passage, and ONE
-doorway piece per side frames it from the board's own wall stone. The west side is the prototype; north / south / east
-keep their strips until the owner has judged it. No gates, no metal, no ornament — a gate, when designed, hangs in this
-frame.
+A doorway is a **dedicated module**, not a hole: the plain floor strip through the wall (`door_*_01`) stays the opening,
+and ONE compact doorway piece per side frames it from the board's own wall stone, **inside the wall strip's own
+footprint** — the corridor's end block, the wall courses above and below and the floor are untouched, so the wall
+rhythm runs on. Round 1 (a 36 × 80 piece with jambs through the whole wall thickness, 4 px proud, a two-stone
+threshold) was rejected by the owner: "reads like a box attached to the wall … too bulky and visually dominant"
+(`art/gen/candidates/doorway_left_v1_box.png`). The west side is the prototype; north / south / east keep their strips
+until the owner has picked. No gates, no metal, no ornament — a gate, when designed, hangs in this frame.
 
-`doorway_left_01` (36 × 80, `scripts/board-hd-doorway.mjs`), drawn at room **(−16, 44)** — the only kit part that hangs
-out of its cell (over the corridor's end block, which is drawn first):
+Both candidates are 16 × 64 at room **(0, 52)** (`DOORWAY_WEST`, `scripts/board-hd-doorway.mjs`):
 
 | part | where (room px) | what |
 |---|---|---|
-| top jamb | x −16–20, y 44–62 | one monolithic dressed stone, 36 × 18 = the corridor band's full thickness: from the corridor's end, through the room wall, **4 px proud** of the wall face into the room. Fill = an untouched crop of a wide block of `hd_wall_stone_a` (a different course per jamb); 1-px mortar / base-line outline, lit top + left (`966b49`), shaded right + bottom (`634630` / `593f2b`) |
-| passage | x −16–12, y 62–106 | the 44-px floor strip exactly as before (door_left_01 / corridor crop, untouched); the top jamb throws a **2-px shadow** onto it (the floor's own darker tones) — the recess |
-| threshold | x 12–20, y 62–106 | two dressed sill stones 8 × 22 with a joint, one step below the wall top (`77553a`, lit `825c3f`, shaded `634630`), base line on the room side continuing the jambs' outline — the room face reads as one ⊏ frame |
-| bottom jamb | x −16–20, y 106–124 | as the top jamb; its passage-facing top edge is lit (light from the top-left) |
+| jamb stones | x 0–16, y 52–62 and 106–116 | one small dressed stone each (16 × 10): 1-px mortar joints to the course above / below and to the corridor's end block, lit top + left (`966b49`), shaded right + bottom (`634630` / `593f2b`), the wall's base line continued on the room side; fill = an untouched crop of a wall-stone block |
+| opening | x 0–13, y 62–106 | the 44-px floor strip exactly as before (`door_left_01` crop, untouched) |
+| sill | x 13–16 | 3 px at the room face in place of the dark 2-px line: lit edge `77553a`, flat `6d4e35`, shaded `593f2b` — one step below the wall top, above the floor |
 
-Rules: the clear passage stays 44 px (gameplay, corridor strip and hero path untouched); wear keeps off the doorway up
-to the wall face (`WEAR_KEEP_OUT`) and the piece is drawn **above** the wear (`ABOVE_WEAR`), so a floor mark may run under
-the proud nib or the threshold, never over them. Camera: the initial world position is rounded to whole pixels
-(`PixiBoard` initial camera) — on a half pixel `roundPixels` split neighbouring sprites (a 1-px sliver beside the left
-wall, a mortar line across the passage at 1920 × 950).
+- **`doorway_left_01` — flush:** jambs flush with the wall face; the sill spans the opening only.
+- **`doorway_left_02` — shallow recess:** the wall face steps back 3 px over the doorway's height (y 52–116): the jambs
+  are 13 wide behind their own base line, the notch beside them is floor again (the strip's rows above / below the
+  opening), the sill runs from jamb to jamb across the notch, the wall above throws 1 px of shadow into the notch and the
+  top jamb 1 px onto the opening.
 
-Captures: `/art/doorway-west-01-compare.png` (before / after at zoom 1), `/art/doorway-west-01-zoom3.png` (3× detail).
+Rules: the clear opening stays 44 px (gameplay, corridor strip and hero path untouched); wear keeps off every door piece
+(`WEAR_KEEP_OUT`). `WEST_DOORWAY.name` picks the frame in use (dev: `/preview?scene=doorway&doorway=02` compares the
+recess in place). Camera: the initial world position is rounded to whole pixels (`PixiBoard` initial camera) — on a half
+pixel `roundPixels` split neighbouring sprites (a 1-px sliver beside the left wall, a mortar line across the opening at
+1920 × 950).
+
+Captures: `/art/doorway-west-01-variants.png` (flush above, recess below, zoom 1), `/art/doorway-west-01-variants-zoom3.png`
+(3× detail, flush left / recess right); round 1: `/art/doorway-west-01-compare.png`, `-zoom3.png`.
 
 ## Gates
 
@@ -208,7 +216,7 @@ Every atlas frame and the code that draws it. `npm run art:build` packs `art/man
 | floors | `floor_base_01…03` (128 × 128, ×2) | `roomParts()` → `floorVariantFor()` picks one per room from the room hash; `roomCell()` in `PixiBoard.tsx` |
 | wall strips | `wall_top_01`, `wall_left_01`, `wall_right_01`, `wall_bottom_01` | `roomParts()`, one per side, over the floor |
 | corners | `corner_tl/tr/bl/br_01` | `roomParts()`, the strips' end blocks |
-| door pieces | `door_top/bottom/right_01`, `doorway_left_01` (west: the built doorway, `DOORWAY_WEST`, hangs 16 px into the gap) | `roomParts(spec)` adds one per open side, over its wall strip; `door_left_01` stays the source strip of the doorway piece |
+| door pieces | `door_top/bottom/right_01`, `doorway_left_01` / `_02` (west: the doorway module, `DOORWAY_WEST`, inside the wall strip) | `roomParts(spec)` adds one per open side, over its wall strip; `door_left_01` stays the source strip of the doorway piece |
 | corridors | `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_*_01` | `corridorParts(dir)`; `mazeLayout()` lists a corridor per known edge; drawn dimmed by the brighter end |
 | wear overlays | `overlay_*` (77, registry `client/src/game/wearOverlays.json` from `scripts/wear-overlays.mjs`) | `overlayParts(key)` per room by wear level and zone; `corridorOverlayParts()` on corridors |
 | room content | `content_entrance_01`, `content_chest_01`, `content_chest_open_01`, `content_key_01` | `resolveContent()` → `configParts()` on the lane contact points; `roomContent()` container; the key also marks locked corridors |

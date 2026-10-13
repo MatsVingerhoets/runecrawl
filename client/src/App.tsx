@@ -18,6 +18,12 @@ import { BOSS_REWARD_HOLD_MS, grantedLine, holdsForBossSequence, rerollLine } fr
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
+import { WEST_DOORWAY } from './game/roomKit';
+// dev: doorway-west-01 — `/preview?scene=doorway&doorway=02` shows the recessed west doorway candidate instead of the flush one
+if (import.meta.env.DEV && window.location.pathname === '/preview') {
+  const v = new URLSearchParams(window.location.search).get('doorway');
+  if (v) WEST_DOORWAY.name = `doorway_left_${v}`;
+}
 import { bossDoorSceneView, contentSceneTeams, contentSceneView, doorwaySceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 import { DesignPage } from './docs/DesignPage';
