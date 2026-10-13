@@ -102,8 +102,9 @@ export const contentSceneView: TeamView = {
 export const contentSceneTeams: TeamToken[] = [];
 
 /**
- * Gates (board-hd-04): `/preview?scene=gates` — one room with a gated doorway on every side (north + west locked,
- * east + south unlocked), so all eight gate pieces (top / bottom / left / right × closed / open) stand in real walls.
+ * Gates (board-hd-04): `/preview?scene=gates` — the centre room is the closed-off room: every door edge leads INTO it, so its
+ * four thresholds carry the doorways and gates (north / south / west locked, east unlocked); the four outer rooms show the
+ * plain door strips at the far ends of the passages.
  */
 export const gatesSceneView: TeamView = {
   board: { id: 'gates-scene', name: 'Gates scene', labyrinths: [{ id: 'g', name: 'Gates — four doorways', theme: 'toa', grid: { cols: 3, rows: 3 } }] },
@@ -116,8 +117,8 @@ export const gatesSceneView: TeamView = {
   ],
   edges: [
     { from: 'g-n', to: 'g-c', door: { key: 'key:bronze', open: false } }, // the gate stands on the `to` room's threshold: the centre room's north doorway (v9 reference gate)
-    { from: 'g-c', to: 'g-w', door: { key: 'key:bronze', open: false } },
-    { from: 'g-c', to: 'g-e', door: { key: 'key:bronze', open: true } },
+    { from: 'g-w', to: 'g-c', door: { key: 'key:bronze', open: false } }, // every door leads INTO the centre room (owner 2026-10-13: all four doorways on the inside, part of the closed-off room)
+    { from: 'g-e', to: 'g-c', door: { key: 'key:bronze', open: true } },
     { from: 'g-s', to: 'g-c', door: { key: 'key:bronze', open: false } }, // closed gate on the centre room's south threshold (v9 south compare)
   ],
   state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
