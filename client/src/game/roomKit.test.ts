@@ -36,7 +36,7 @@ describe('roomParts', () => {
   it('draws a gate by state on every doorway: closed = the beam in the wall line, open = the leaf swung into the room', () => {
     const parts = roomParts({ north: true, east: true, south: true, west: true, floorVariant: 'floor_base_01', gates: { north: 'closed', south: 'open', west: 'closed', east: 'open' } });
     const names = parts.map((p) => p.name);
-    expect(names.filter((n) => n === 'doorway_north_01')).toHaveLength(1); // north: the render's doorway structure
+    expect(names.filter((n) => n.startsWith('doorway_north_'))).toHaveLength(1); // north: the render's doorway structure
     expect(names.filter((n) => n === 'door_north_01')).toHaveLength(1); // … with its door when closed
     expect(names.filter((n) => n === 'gate_top_side_01')).toHaveLength(1); // west closed
     expect(names).toContain('gate_open_south_01');
@@ -44,9 +44,10 @@ describe('roomParts', () => {
     expect(names).not.toContain('gate_open_north_01');
     expect(names).not.toContain('gate_open_west_01');
     const byName = Object.fromEntries(parts.map((p) => [p.name, p]));
-    expect(byName.doorway_north_01).toMatchObject({ ...DOORWAY_NORTH, layer: 'door' });
+    const structure = parts.find((p) => p.name.startsWith('doorway_north_'))!;
+    expect(structure).toMatchObject({ ...DOORWAY_NORTH, layer: 'door' });
     expect(byName.door_north_01).toMatchObject({ ...DOOR_NORTH, layer: 'door' });
-    expect(parts.indexOf(byName.door_north_01!)).toBeGreaterThan(parts.indexOf(byName.doorway_north_01!)); // the door in the structure's opening
+    expect(parts.indexOf(byName.door_north_01!)).toBeGreaterThan(parts.indexOf(structure)); // the door in the structure's opening
     expect(byName.gate_top_side_01).toMatchObject({ ...GATE_TOP.west, layer: 'door' });
     expect(byName.gate_open_east_01).toMatchObject({ ...GATE_OPEN.east, layer: 'door' });
     expect(byName.gate_open_south_01).toMatchObject({ ...GATE_OPEN.south, layer: 'door' });

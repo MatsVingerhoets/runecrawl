@@ -21,7 +21,7 @@ import { useGame } from './game/useGame';
 import { GATE_PREVIEW } from './game/roomKit';
 // dev: doorway-west-01 — `/preview?scene=doorway&gates=1`: the middle room's north + west doorways closed (the door's top part in the wall line), its south + east open (the leaf swung into the room)
 if (import.meta.env.DEV && window.location.pathname === '/preview' && new URLSearchParams(window.location.search).has('gates')) {
-  GATE_PREVIEW['dw-4'] = { north: 'closed', south: 'open', west: 'closed', east: 'open' };
+  GATE_PREVIEW['dw-4'] = { north: 'open', south: 'open', west: 'closed', east: 'open' }; // north open = the doorway structure alone (the owner judges the slanted doorway without the door)
 }
 import { bossDoorSceneView, contentSceneTeams, contentSceneView, doorwaySceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';

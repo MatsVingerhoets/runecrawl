@@ -89,3 +89,31 @@ console.log('door_north_01 fitted', dfit.width, dfit.height);
   for (const p of items) { for (let y = 0; y < p.height * K; y++) for (let x = 0; x < p.width * K; x++) { const s = (((y / K) | 0) * p.width + ((x / K) | 0)) * 4; if (!p.data[s + 3]) continue; sheet.data.set(p.data.subarray(s, s + 4), ((y + gap) * W + ox + x) * 4); } ox += p.width * K + gap; }
   fs.writeFileSync('client/public/art/north-door-parts.png', PNG.sync.write(sheet));
 }
+
+// --- doorway_north_02: the doorway slanted forwards (owner: "the height of the door with the doorway should be the
+// height of the wall"): the lintel + the opening are foreshortened from 49 rows to the top band's 24 (lintel 10 → 5,
+// opening 39 → 19, rows picked from the render's own), the pillars keep running the corridor's 48 px above (the
+// pillar course is continued with the render's block rows). Structure only — the door follows if the owner likes it.
+{
+  const f = PNG.sync.read(fs.readFileSync('art/gen/doorway_north_01.png')); // 76 × 72: pillars rows 0–22, lintel 23–32, opening 33–71
+  const W = f.width, row = (y) => f.data.subarray(y * W * 4, (y + 1) * W * 4);
+  const pick = (from, to, n) => Array.from({ length: n }, (_, i) => Math.round(from + (i * (to - from)) / (n - 1)));
+  const rows = [
+    ...Array.from({ length: 23 }, (_, i) => i), // the pillars above the lintel as they are
+    ...Array.from({ length: 25 }, (_, i) => 34 + i), // + 25 rows of the pillars' tall block (the opening columns are transparent there) → 48 rows of corridor
+    ...[23, 25, 27, 30, 32], // the lintel: lit top edge … dark bottom edge, 5 rows
+    ...pick(33, 71, 19), // the opening beside the pillars: 19 rows, the pillar feet kept
+  ];
+  const out = new PNG({ width: W, height: rows.length });
+  rows.forEach((sy, y) => out.data.set(row(sy), y * W * 4));
+  fs.writeFileSync('art/gen/doorway_north_02.png', PNG.sync.write(out));
+  console.log('doorway_north_02 slanted', out.width, out.height, 'lintel rows 48–52, opening rows 53–71');
+  // sheet: the two doorways side by side at 4×
+  const items = [fit, out];
+  const SW = items.reduce((a, p) => a + p.width * K + gap, gap), SH = Math.max(...items.map((p) => p.height)) * K + 2 * gap;
+  const sheet = new PNG({ width: SW, height: SH });
+  for (let i = 0; i < sheet.data.length; i += 4) { sheet.data[i] = 0x12; sheet.data[i + 1] = 0x10; sheet.data[i + 2] = 0x0e; sheet.data[i + 3] = 255; }
+  let ox = gap;
+  for (const p of items) { for (let y = 0; y < p.height * K; y++) for (let x = 0; x < p.width * K; x++) { const s = (((y / K) | 0) * p.width + ((x / K) | 0)) * 4; if (!p.data[s + 3]) continue; sheet.data.set(p.data.subarray(s, s + 4), ((y + gap) * SW + ox + x) * 4); } ox += p.width * K + gap; }
+  fs.writeFileSync('client/public/art/north-doorway-slant.png', PNG.sync.write(sheet));
+}
