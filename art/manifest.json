@@ -221,19 +221,19 @@
       "name": "gate_left_closed_01",
       "file": "gate_left_closed_01.png",
       "w": 16,
-      "h": 64,
+      "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 16\u00d764 from wall_left_01 rows 28\u201391, the same grille laid into the wall thickness: course + rail on the room side (cols 11\u201313 / 8\u20139), bars crossing the doorway to the wall's outer edge (cols 0\u20137); rendering area rows 10\u201353. Closed: the barrier spans the clear passage."
+      "$comment": "Gate v9 east/west presentation (board-hd-04, owner compare 2026-10-13, candidates 'top' / 'cross' in sideGate9() of scripts/gate-arch-hd.mjs): the threshold gate at a side doorway, exactly the doorway's 16×48 footprint over the door piece (the band is a wall top seen from above; the jamb rows stay the door piece's). closed state; left."
     },
     {
       "name": "gate_right_closed_01",
       "file": "gate_right_closed_01.png",
       "w": 16,
-      "h": 64,
+      "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 16\u00d764 from wall_right_01 rows 28\u201391, mirror of left (course cols 2\u20134, rail cols 6\u20137, bars cols 8\u201315); rendering area rows 10\u201353. Closed: the barrier spans the clear passage."
+      "$comment": "Gate v9 east/west presentation (board-hd-04, owner compare 2026-10-13, candidates 'top' / 'cross' in sideGate9() of scripts/gate-arch-hd.mjs): the threshold gate at a side doorway, exactly the doorway's 16×48 footprint over the door piece (the band is a wall top seen from above; the jamb rows stay the door piece's). closed state; right, mirror of left."
     },
     {
       "name": "gate_top_open_01",
@@ -257,19 +257,19 @@
       "name": "gate_left_open_01",
       "file": "gate_left_open_01.png",
       "w": 16,
-      "h": 64,
+      "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 16\u00d764 from wall_left_01 rows 28\u201391, the same grille laid into the wall thickness: course + rail on the room side (cols 11\u201313 / 8\u20139), bars crossing the doorway to the wall's outer edge (cols 0\u20137); rendering area rows 10\u201353. Open: the barrier is drawn back \u2014 only 2-px iron bar tips show under the rail, the passage is clear (the door floor shows)."
+      "$comment": "Gate v9 east/west presentation (board-hd-04, owner compare 2026-10-13, candidates 'top' / 'cross' in sideGate9() of scripts/gate-arch-hd.mjs): the threshold gate at a side doorway, exactly the doorway's 16×48 footprint over the door piece (the band is a wall top seen from above; the jamb rows stay the door piece's). open state; left."
     },
     {
       "name": "gate_right_open_01",
       "file": "gate_right_open_01.png",
       "w": 16,
-      "h": 64,
+      "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate system HD v8 (board-hd-04, owner brief 2026-10-12 'Gate Visual Rework', no image generation): one gate system with four directional presentations, hand-authored at 1× by scripts/gate-arch-hd.mjs from the wall's own pixels under the footprint. Two components: FRAME (permanent: the stone course of two wall-sized blocks over the opening, joint lines, the bronze header rail with rivets \u2014 identical in both states) and BARRIER (movable: 3-px dark weathered iron bars at pitch 5 over a near-black recess, one iron reinforcement with rivets, seeded rust); barrier drawn first, frame over it. 16\u00d764 from wall_right_01 rows 28\u201391, mirror of left (course cols 2\u20134, rail cols 6\u20137, bars cols 8\u201315); rendering area rows 10\u201353. Open: the barrier is drawn back \u2014 only 2-px iron bar tips show under the rail, the passage is clear (the door floor shows)."
+      "$comment": "Gate v9 east/west presentation (board-hd-04, owner compare 2026-10-13, candidates 'top' / 'cross' in sideGate9() of scripts/gate-arch-hd.mjs): the threshold gate at a side doorway, exactly the doorway's 16×48 footprint over the door piece (the band is a wall top seen from above; the jamb rows stay the door piece's). open state; right, mirror of left."
     },
     {
       "name": "boss_wall_top_01",

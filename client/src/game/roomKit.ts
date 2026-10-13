@@ -95,8 +95,8 @@ export function roomParts(spec: RoomSpec): Part[] {
   const doors: ['north' | 'south' | 'west' | 'east', string, string, Rect, Rect][] = [
     ['north', 'door_top_01', 'top', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }, { x: DOOR_X + 2, y: -GATE_RISE, w: DOOR - 4, h: WALL_TOP + GATE_RISE }], // v9 threshold gate: lintel + bars in the clear opening, over the doorway floor
     ['south', 'door_bottom_01', 'bottom', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }, { x: DOOR_X + 2, y: CELL - GATE_SLOT, w: DOOR - 4, h: GATE_SLOT + GATE_HANG }], // v9 threshold gate (south): hanging below the band over the passage mouth
-    ['west', 'door_left_01', 'left', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }, { x: 0, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
-    ['east', 'door_right_01', 'right', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }, { x: CELL - WALL, y: DOOR_Y - GATE_FRAME, w: WALL, h: DOOR + 2 * GATE_FRAME }],
+    ['west', 'door_left_01', 'left', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }, { x: 0, y: DOOR_Y, w: WALL, h: DOOR }], // v9 side gates: exactly the doorway footprint (the band is a wall top: the gate is drawn in the opening only)
+    ['east', 'door_right_01', 'right', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }, { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }],
   ];
   for (const [side, door, gateSide, doorRect, gateRect] of doors) {
     if (!spec[side]) continue;
