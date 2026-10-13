@@ -73,14 +73,11 @@ describe('roomParts gates (gate kit 1)', () => {
     expect(gate).toMatchObject({ x: door.x + 2, y: door.y - 8, w: door.w - 4, h: door.h + 8, layer: 'door' }); // v9: exactly the clear opening, the lintel rising 8 px above the wall's top edge between the corridor walls; bars down to the sill
     expect(gate.x + gate.w / 2).toBe(door.x + door.w / 2);
     const sideDoor = parts.find((p) => p.name === 'door_left_01')!, sideGate = parts.find((p) => p.name === 'gate_left_closed_01')!;
-    expect(sideGate).toMatchObject({ x: sideDoor.x - 8, y: sideDoor.y + 2, w: sideDoor.w + 8, h: sideDoor.h - 4 }); // v9g side gates: the clear opening plus 8 px of the corridor mouth (GATE_SIDE_OUT) — never over the band's stone or the corridor walls
+    expect(sideGate).toMatchObject({ x: sideDoor.x, y: sideDoor.y, w: sideDoor.w, h: sideDoor.h }); // v10 side gates: exactly the door rect — never past the wall, never over the band's stone
     expect(sideGate.y).toBeGreaterThanOrEqual(WALL_TOP); // never over the top band
-    const east = roomParts({ north: false, east: true, south: false, west: false, floorVariant: 'floor_base_01', gates: { east: 'closed' } });
-    const eDoor = east.find((p) => p.name === 'door_right_01')!, eGate = east.find((p) => p.name === 'gate_right_closed_01')!;
-    expect(eGate).toMatchObject({ x: eDoor.x, y: eDoor.y + 2, w: eDoor.w + 8, h: eDoor.h - 4 }); // the east gate reaches into its corridor mouth on the right
     const south = roomParts({ north: false, east: false, south: true, west: false, floorVariant: 'floor_base_01', gates: { south: 'closed' } });
     const bDoor = south.find((p) => p.name === 'door_bottom_01')!, bGate = south.find((p) => p.name === 'gate_bottom_closed_01')!;
-    expect(bGate).toMatchObject({ x: bDoor.x + 2, y: bDoor.y + 14, w: bDoor.w - 4, h: 26 }); // v9 south 'hang': the clear opening, from 2 px inside the band's far edge (slot) hanging 24 px below it over the passage mouth — never onto the room floor
+    expect(bGate).toMatchObject({ x: bDoor.x + 2, y: bDoor.y, w: bDoor.w - 4, h: 32 }); // v9 south 'hang': the clear opening, from 2 px inside the band's far edge (slot) hanging 24 px below it over the passage mouth — never onto the room floor
     expect(parts.indexOf(gate)).toBeGreaterThan(parts.indexOf(door));
     expect(roomParts({ north: true, east: false, south: false, west: false, floorVariant: 'floor_base_01' }).map((p) => p.name)).not.toContain('gate_top_closed_01');
     expect(roomParts({ north: true, east: true, south: false, west: false, floorVariant: 'floor_base_01', gates: { north: 'open', east: 'closed' } }).map((p) => p.name)).toEqual(expect.arrayContaining(['gate_top_open_01', 'gate_right_closed_01'])); // gate-kit-02: raised gate on an unlocked door

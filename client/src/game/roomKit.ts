@@ -24,13 +24,12 @@ export const DOOR_X = (CELL - DOOR) / 2; // 56
 export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
 /** Sandstone frame of a gate on each side of the doorway, over the wall strip (gate kit v2), screen px. */
 export const GATE_FRAME = 8;
-/** Board HD gates v9 south threshold (owner's pick 2026-10-13 after a side-by-side: "definitely the hanging one"): the bottom wall band is the lintel seen from above; the piece starts GATE_SLOT px inside the band's far edge (underside + slot) and the 24-px barrier hangs below it over the passage mouth (corridors draw before cells). The rejected alternative stood the north piece on the band rising over the room floor. */
-export const GATE_SLOT = 2;
-/** East / west gates (v9g, owner 2026-10-13: a readable blocked doorway, not a side view): the piece is the clear opening (door minus the 2-px jambs) plus this much of the corridor mouth, drawn as a recessed hole with threshold seats and bars — never over the band or the corridor walls. */
-export const GATE_SIDE_OUT = 8;
-export const GATE_HANG = 24;
-/** Board HD gates v9 (owner brief 2026-10-12, single portcullis at the room threshold): the north gate piece is exactly the 44-px clear opening (door minus the 2-px jambs) and rises this much above the wall's top edge, its lintel spanning the passage mouth between the corridor walls — a vertical barrier standing in the doorway, taller than the wall like the owner's reference; nothing is drawn over the band or the corridor walls (v9d, owner: the wider lintel clipped the end blocks). */
-export const GATE_RISE = 8;
+/** Board HD gates v10 (owner 2026-10-13, one gate system of three parts — fixed frame / closed barrier / open remainder): every north or south piece is the 44-px clear opening (door minus the 2-px jambs) × GATE_LINTEL + GATE_BARS. The lintel (the wall's own course + underside + slot) is this tall; north it rises above the top wall's edge over the passage mouth (the gate is a vertical barrier taller than the wall, like the owner's reference), south it sits at the band's level so the band's course bridges the door. Nothing is drawn over masonry. */
+export const GATE_LINTEL = 8;
+/** The barrier below the lintel: north = the wall face down to the sill; south = 8 px over the door strip + 16 px hanging into the corridor mouth (corridors draw before cells). East / west gates are the door rect itself (16 × 48): the jamb stone is their lintel. */
+export const GATE_BARS = WALL_TOP;
+/** @deprecated v9 name of GATE_LINTEL, kept for the kit docs. */
+export const GATE_RISE = GATE_LINTEL;
 
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03', 'floor_base_04'] as const;
 
@@ -95,10 +94,10 @@ export function roomParts(spec: RoomSpec): Part[] {
     { name: 'corner_br_01', x: CELL - WALL, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
   ];
   const doors: ['north' | 'south' | 'west' | 'east', string, string, Rect, Rect][] = [
-    ['north', 'door_top_01', 'top', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }, { x: DOOR_X + 2, y: -GATE_RISE, w: DOOR - 4, h: WALL_TOP + GATE_RISE }], // v9 threshold gate: lintel + bars in the clear opening, over the doorway floor
-    ['south', 'door_bottom_01', 'bottom', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }, { x: DOOR_X + 2, y: CELL - GATE_SLOT, w: DOOR - 4, h: GATE_SLOT + GATE_HANG }], // v9 threshold gate (south): hanging below the band over the passage mouth
-    ['west', 'door_left_01', 'left', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }, { x: -GATE_SIDE_OUT, y: DOOR_Y + 2, w: WALL + GATE_SIDE_OUT, h: DOOR - 4 }], // v9g side gates: the clear opening + the corridor mouth, a recessed doorway
-    ['east', 'door_right_01', 'right', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }, { x: CELL - WALL, y: DOOR_Y + 2, w: WALL + GATE_SIDE_OUT, h: DOOR - 4 }],
+    ['north', 'door_top_01', 'top', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }, { x: DOOR_X + 2, y: -GATE_LINTEL, w: DOOR - 4, h: GATE_LINTEL + GATE_BARS }], // v9 threshold gate: lintel + bars in the clear opening, over the doorway floor
+    ['south', 'door_bottom_01', 'bottom', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }, { x: DOOR_X + 2, y: CELL - WALL, w: DOOR - 4, h: GATE_LINTEL + GATE_BARS }], // v10: the same 44×32 piece as the north gate, its lintel at the band's level, the bars hanging into the corridor mouth
+    ['west', 'door_left_01', 'left', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }, { x: 0, y: DOOR_Y, w: WALL, h: DOOR }], // v10 side gates: the door rect — slot in the jamb line, recess + iron slab in the opening
+    ['east', 'door_right_01', 'right', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }, { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }],
   ];
   for (const [side, door, gateSide, doorRect, gateRect] of doors) {
     if (!spec[side]) continue;

@@ -206,34 +206,34 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9b — the single portcullis at the room threshold (board-hd-04; owner 2026-10-12/13: one gate per blocked passage on the closed-room side, a heavy iron portcullis recessed into a sandstone doorway, not a metal window). Hand-authored at 1× by scripts/gate-arch-hd.mjs thresholdGate(): 44×32 at cell (58, −8) — exactly the clear opening, nothing drawn over the band or the corridor walls. Stationary frame = a lintel that is the top wall's own course (rows 0–5 copied from wall_top_01 cols 2–45: ledge, block-top outline, two block faces and their joint; v9e) above the wall top between the corridor walls, an underside row and a near-black slot; the wall's own jambs are the sides. Movable barrier = four 5-px bars of warm dark iron (5-step ramp, v9c; v9f: pulled toward the board's darks, dark edge = the kit's outline black) with seeded wear and one reinforcement, inset from the jambs, rising behind the lintel under its shadow, each casting a translucent shadow on the floor behind it. The opening behind the gate is a translucent shadow (recess), darkest under the lintel, so the doorway floor shows through, darkened. Closed: bars from the slot to the sill."
+      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). North: 44×32 at cell (58, −8) = the clear opening; frame = lintel (rows 0–5, the top wall's own course from wall_top_01 cols 2–45, raised above the wall's edge over the passage mouth) + underside + slot + translucent recess; barrier = four 5-px warm-iron bars (5-step ramp, seeded wear, one reinforcement, cast shadows) from the slot to the sill. Closed: the bars span the opening."
     },
     {
       "name": "gate_bottom_closed_01",
       "file": "gate_bottom_closed_01.png",
       "w": 44,
-      "h": 26,
+      "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9 south presentation (board-hd-04, owner 2026-10-13): the same portcullis as gate_top_* at the south threshold, option 1 'hang' — the bottom wall band is the lintel seen from above; 44×26 at cell (58, 158): a 2-row underside + slot inside the band's far edge, then the north gate's 24 barrier rows hanging below it over the passage mouth (corridors draw before cells). thresholdGate(open, 'hang') in scripts/gate-arch-hd.mjs. Closed: bars from the slot to the end of the mouth."
+      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). South: the same 44×32 piece at cell (58, 144) — the lintel is the bottom band's own course (wall_bottom_01 cols 2–45) at the band's level, so the band bridges the door; the bars hang 8 px over the door strip and 16 px into the corridor mouth (corridors draw before cells). Closed: the bars span the opening."
     },
     {
       "name": "gate_left_closed_01",
       "file": "gate_left_closed_01.png",
-      "w": 24,
-      "h": 44,
+      "w": 16,
+      "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9g east/west presentation (board-hd-04, owner 2026-10-13: a readable retro blocked doorway of the same gate family, not a literal side view): sideGate9() in scripts/gate-arch-hd.mjs — the doorway itself is the gate: the 44-px clear opening plus 8 px of the corridor mouth (GATE_SIDE_OUT) drawn as a deep recessed hole, 24×44 at cell (−8, 62), sandstone threshold seats closing its top and bottom with a slot under the top one, three 5-px warm-iron bars standing between the seats, one reinforcement, cast shadows, seeded wear. Never over the band or the corridor walls. Closed: the bars span the recess."
+      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). East/west: the door rect, 16×48 at cell (0, 60) — a stylized blocked doorway, not a side profile: frame = the band's jamb stone above the opening + underside and slot in the jamb line (rows 0–1) + translucent recess over the clear opening; barrier = three of the same 5-px bars abutting (x 1 / 6 / 11), a dark iron slab with three ridges filling the opening, no reinforcement. Closed: the bars span the opening."
     },
     {
       "name": "gate_right_closed_01",
       "file": "gate_right_closed_01.png",
-      "w": 24,
-      "h": 44,
+      "w": 16,
+      "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9g east/west presentation (board-hd-04, owner 2026-10-13: a readable retro blocked doorway of the same gate family, not a literal side view): sideGate9() in scripts/gate-arch-hd.mjs — the doorway itself is the gate: the 44-px clear opening plus 8 px of the corridor mouth (GATE_SIDE_OUT) drawn as a deep recessed hole, 24×44 at cell (144, 62), sandstone threshold seats closing its top and bottom with a slot under the top one, three 5-px warm-iron bars standing between the seats, one reinforcement, cast shadows, seeded wear. Never over the band or the corridor walls. Closed: the bars span the recess."
+      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). East/west: the door rect, 16×48 at cell (144, 60) — a stylized blocked doorway, not a side profile: frame = the band's jamb stone above the opening + underside and slot in the jamb line (rows 0–1) + translucent recess over the clear opening; barrier = three of the same 5-px bars abutting (x 1 / 6 / 11), a dark iron slab with three ridges filling the opening, no reinforcement. Closed: the bars span the opening."
     },
     {
       "name": "gate_top_open_01",
@@ -242,34 +242,34 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9b — the single portcullis at the room threshold (board-hd-04; owner 2026-10-12/13: one gate per blocked passage on the closed-room side, a heavy iron portcullis recessed into a sandstone doorway, not a metal window). Hand-authored at 1× by scripts/gate-arch-hd.mjs thresholdGate(): 44×32 at cell (58, −8) — exactly the clear opening, nothing drawn over the band or the corridor walls. Stationary frame = a lintel that is the top wall's own course (rows 0–5 copied from wall_top_01 cols 2–45: ledge, block-top outline, two block faces and their joint; v9e) above the wall top between the corridor walls, an underside row and a near-black slot; the wall's own jambs are the sides. Movable barrier = four 5-px bars of warm dark iron (5-step ramp, v9c; v9f: pulled toward the board's darks, dark edge = the kit's outline black) with seeded wear and one reinforcement, inset from the jambs, rising behind the lintel under its shadow, each casting a translucent shadow on the floor behind it. The opening behind the gate is a translucent shadow (recess), darkest under the lintel, so the doorway floor shows through, darkened. Open: raised — 3-px bar tips under the slot, the opening clear."
+      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). North: 44×32 at cell (58, −8) = the clear opening; frame = lintel (rows 0–5, the top wall's own course from wall_top_01 cols 2–45, raised above the wall's edge over the passage mouth) + underside + slot + translucent recess; barrier = four 5-px warm-iron bars (5-step ramp, seeded wear, one reinforcement, cast shadows) from the slot to the sill. Open: slot + light recess + 4-px bar tips, the opening clear."
     },
     {
       "name": "gate_bottom_open_01",
       "file": "gate_bottom_open_01.png",
       "w": 44,
-      "h": 26,
+      "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9 south presentation (board-hd-04, owner 2026-10-13): the same portcullis as gate_top_* at the south threshold, option 1 'hang' — the bottom wall band is the lintel seen from above; 44×26 at cell (58, 158): a 2-row underside + slot inside the band's far edge, then the north gate's 24 barrier rows hanging below it over the passage mouth (corridors draw before cells). thresholdGate(open, 'hang') in scripts/gate-arch-hd.mjs. Open: raised — 4-px bar tips under the slot, the mouth clear."
+      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). South: the same 44×32 piece at cell (58, 144) — the lintel is the bottom band's own course (wall_bottom_01 cols 2–45) at the band's level, so the band bridges the door; the bars hang 8 px over the door strip and 16 px into the corridor mouth (corridors draw before cells). Open: slot + light recess + 4-px bar tips, the opening clear."
     },
     {
       "name": "gate_left_open_01",
       "file": "gate_left_open_01.png",
-      "w": 24,
-      "h": 44,
+      "w": 16,
+      "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9g east/west presentation (board-hd-04, owner 2026-10-13: a readable retro blocked doorway of the same gate family, not a literal side view): sideGate9() in scripts/gate-arch-hd.mjs — the doorway itself is the gate: the 44-px clear opening plus 8 px of the corridor mouth (GATE_SIDE_OUT) drawn as a deep recessed hole, 24×44 at cell (−8, 62), sandstone threshold seats closing its top and bottom with a slot under the top one, three 5-px warm-iron bars standing between the seats, one reinforcement, cast shadows, seeded wear. Never over the band or the corridor walls. Open: raised — 4-px tips under the slot, the floor shows through the opening."
+      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). East/west: the door rect, 16×48 at cell (0, 60) — a stylized blocked doorway, not a side profile: frame = the band's jamb stone above the opening + underside and slot in the jamb line (rows 0–1) + translucent recess over the clear opening; barrier = three of the same 5-px bars abutting (x 1 / 6 / 11), a dark iron slab with three ridges filling the opening, no reinforcement. Open: slot + light recess + 4-px bar tips, the opening clear."
     },
     {
       "name": "gate_right_open_01",
       "file": "gate_right_open_01.png",
-      "w": 24,
-      "h": 44,
+      "w": 16,
+      "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9g east/west presentation (board-hd-04, owner 2026-10-13: a readable retro blocked doorway of the same gate family, not a literal side view): sideGate9() in scripts/gate-arch-hd.mjs — the doorway itself is the gate: the 44-px clear opening plus 8 px of the corridor mouth (GATE_SIDE_OUT) drawn as a deep recessed hole, 24×44 at cell (144, 62), sandstone threshold seats closing its top and bottom with a slot under the top one, three 5-px warm-iron bars standing between the seats, one reinforcement, cast shadows, seeded wear. Never over the band or the corridor walls. Open: raised — 4-px tips under the slot, the floor shows through the opening."
+      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). East/west: the door rect, 16×48 at cell (144, 60) — a stylized blocked doorway, not a side profile: frame = the band's jamb stone above the opening + underside and slot in the jamb line (rows 0–1) + translucent recess over the clear opening; barrier = three of the same 5-px bars abutting (x 1 / 6 / 11), a dark iron slab with three ridges filling the opening, no reinforcement. Open: slot + light recess + 4-px bar tips, the opening clear."
     },
     {
       "name": "boss_wall_top_01",
