@@ -23,21 +23,22 @@ export const FLOOR_RECT = { x: WALL, y: WALL_TOP, w: CELL - 2 * WALL, h: CELL - 
 export const DOOR_X = (CELL - DOOR) / 2; // 56
 export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
 /**
- * Side doorways, round 6 (doorway-west-01, owner 2026-10-13: the pieces are CUT out of the owner's RD render at its own
- * drawn-pixel grid, nothing redrawn — "its fine to have detailed gates"). Placed where the render places them: the
- * plank PANEL (`panel_west_01` / `panel_east_01`, 12 × 63) stands in the wall line of the side doorway from the top of
- * the corridor's upper band to the bottom of the opening (the housing, always there); the closed state adds the
- * render's GATE (`gate_north_01`, 41 × 49: wooden lintel + barred leaf with hinges and lock) standing upright across the
- * corridor mouth beside the panel; the open state shows the panel alone, the passage clear. The render's north gate
- * sits 24 px above the room's top edge and through the top band (`GATE_NORTH`); the swinging south leaf is not used.
+ * Side doorways, round 7 (doorway-west-01, owner 2026-10-13: "envision yourself looking down upon a room like this,
+ * what would you see? only the top part right? so only render the top part, when the gates are open we can show it
+ * then when the door itself is swung out"). Every piece is cut out of the owner's RD render at its drawn-pixel grid
+ * (`scripts/gate-from-render.mjs`), nothing redrawn. CLOSED: only the door's top part — the gate's lintel beam — lies in
+ * the wall line across the opening (`gate_top_side_01`, 10 × 41; the north door's beam is `gate_top_01`, 41 × 10).
+ * OPEN: the render's swung-open leaf stands in the room, hung on a jamb (`gate_open_west_01` on the north jamb,
+ * `gate_open_east_01` on the south jamb; `gate_open_south_01` is the render's own south leaf). The plank panels and the
+ * frontal gate of round 6 are retired (`art/gen/candidates/`).
  */
-export const PANEL = { west: { x: 3, y: DOOR_Y - 19, w: 12, h: 63 }, east: { x: CELL - 15, y: DOOR_Y - 19, w: 12, h: 63 } } as const; // (3, 41) / (145, 41)
-/** Where the closed gate stands: upright across the corridor mouth, its lintel on the corridor's upper band, against the panel. */
-export const GATE_RECT = { west: { x: PANEL.west.x - 41, y: DOOR_Y - 6, w: 41, h: 49 }, east: { x: PANEL.east.x + PANEL.east.w, y: DOOR_Y - 6, w: 41, h: 49 } } as const;
-/** The render's north gate: centred on the north door, from 24 px up the corridor to 1 px below the top band. */
+export const GATE_TOP = { west: { x: 3, y: DOOR_Y + 3, w: 10, h: 41 }, east: { x: CELL - WALL + 3, y: DOOR_Y + 3, w: 10, h: 41 } } as const; // the beam in the wall line, the base line kept
+export const GATE_OPEN = { west: { x: WALL, y: DOOR_Y + 2, w: 56, h: 42 }, east: { x: CELL - WALL - 56, y: DOOR_Y + DOOR - 2 - 42, w: 56, h: 42 } } as const; // hinge corners at (16, 62) / (144, 106)
+/** The render's north gate (lintel + leaf), centred on the north door, 24 px up the corridor to 1 px below the top band — for the north design later. */
 export const GATE_NORTH = { x: CELL / 2 - 21, y: -24, w: 41, h: 49 } as const;
-/** Dev preview only (no gameplay yet): gate sprites per room id and side, read by mazeLayout (`/preview?scene=doorway&gates=1`). */
-export const GATE_PREVIEW: Record<string, { west?: string; east?: string }> = {};
+export type GateState = 'closed' | 'open';
+/** Dev preview only (no gameplay yet): gate state per room id and side, read by mazeLayout (`/preview?scene=doorway&gates=1`). */
+export const GATE_PREVIEW: Record<string, { west?: GateState; east?: GateState }> = {};
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03', 'floor_base_04'] as const;
 
 export interface RoomSpec {
@@ -46,8 +47,8 @@ export interface RoomSpec {
   south: boolean;
   west: boolean;
   floorVariant: string;
-  /** closed-gate sprite per side doorway (dev preview; gameplay wiring comes with the gate ticket) */
-  gates?: { west?: string; east?: string };
+  /** gate state per side doorway (dev preview; gameplay wiring comes with the gate ticket) */
+  gates?: { west?: GateState; east?: GateState };
 }
 
 export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition' | 'overlay' | 'content';
@@ -108,8 +109,9 @@ export function roomParts(spec: RoomSpec): Part[] {
   for (const [side, door, rect] of doors) if (spec[side]) parts.push({ name: door, ...rect, layer: 'door' });
   for (const side of ['west', 'east'] as const) {
     if (!spec[side]) continue;
-    parts.push({ name: `panel_${side}_01`, ...PANEL[side], layer: 'door' }); // the plank panel in the wall line (the housing)
-    if (spec.gates?.[side]) parts.push({ name: spec.gates[side]!, ...GATE_RECT[side], layer: 'door' }); // closed: the gate across the corridor mouth
+    const state = spec.gates?.[side];
+    if (state === 'closed') parts.push({ name: 'gate_top_side_01', ...GATE_TOP[side], layer: 'door' }); // top-down: only the door's top part
+    if (state === 'open') parts.push({ name: `gate_open_${side}_01`, ...GATE_OPEN[side], layer: 'door' }); // the leaf swung into the room
   }
   return parts;
 }
@@ -640,7 +642,7 @@ type R = { x: number; y: number; w: number; h: number };
 const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 export type Doors = Pick<RoomSpec, 'north' | 'east' | 'south' | 'west'>;
 export const ALL_DOORS: Doors = { north: true, east: true, south: true, west: true };
-/** Where wear may never sit in a room with these doors: its door pieces and the side doorways' plank panels. */
+/** Where wear may never sit in a room with these doors: its door pieces. */
 export const wearKeepOut = (doors: Doors): R[] => roomParts({ ...doors, floorVariant: '' }).filter((p) => p.layer === 'door').map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h }));
 /** The keep-out of a room with all four doors — the most restrictive case. */
 export const WEAR_KEEP_OUT: readonly R[] = wearKeepOut(ALL_DOORS);

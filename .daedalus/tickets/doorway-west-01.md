@@ -1,5 +1,5 @@
 ---
-title: Side doorways cut from the owner's render — plank panels + the render's gate (west closed, east open)
+title: Side gates from the owner's render, top-down — closed = top beam, open = swung leaf (west closed, east open)
 status: doing
 created: 2026-10-13
 updated: 2026-10-13
@@ -16,7 +16,8 @@ Acceptance criteria:
 - [x] round 4: east + west as one system — `doorway_left_01` / `doorway_right_01` (housings with pockets, grooves, sunken opening, sill) + `gate_closed_01` / `gate_open_01` leaves (closed west, open east), captures `/art/doorway-system-01.png` + `-zoom4.png`
 - [x] round 5: round 4 removed; a copy of the owner's render — `housing_west_01` / `housing_east_01` plank panels at the thresholds + `gate_leaves_01` closed leaves; captures `/art/doorway-system-02.png`, `-zoom4.png`, `-vs-reference.png`
 - [x] round 6: round 5 removed; pieces cut from the render at its drawn-pixel grid (`scripts/gate-from-render.mjs`): `panel_west_01` / `panel_east_01` in the wall line, `gate_north_01` across the west corridor mouth (closed), east open; captures `/art/doorway-system-03.png`, `-zoom4.png`, `-vs-reference.png`
-- [ ] owner reviews the side pair + gate before north / south and before any gameplay wiring
+- [x] round 7: top-down states — closed = the gate's lintel beam in the wall line (`gate_top_side_01`), open = the render's swung leaf in the room (`gate_open_west/east_01`); panels retired; captures `/art/doorway-system-04.png`, `-zoom4.png`
+- [ ] owner reviews the two states before north / south and before any gameplay wiring
 
 2026-10-13: v1 built (jambs 36 × 18 through the wall thickness, 4 px proud; two-stone threshold, 8 px; 2-px recess shadow); v1's 6-px near-floor threshold read as a stray line at zoom 1 → v3 tones one step below the wall top. Found and fixed on the way: the initial camera could sit on a half pixel (1-px seams along the walls). Waiting for the owner's review before north / south / east.
 
@@ -29,3 +30,5 @@ Acceptance criteria:
 2026-10-13 (round 5): round 4 was "nothing like the image" — the attached render had never been opened after a context reset. Round 4 removed on the owner's order; round 5 built as a measured copy of the render (wooden plank housing panels standing in the room at the side thresholds, wood-framed barred leaves closed on the west, east open with the panel alone). Waiting for the verdict.
 
 2026-10-13 (round 6): round 5 still read as "bars in it". Root causes named to the owner: the gate was always confined to the 16-px wall thickness, and I drew from the text instead of the picture. Owner: no downscaling, detailed gates are fine, match the board's pixel-art feel. The render turned out to be at the board's density (6.355 screen px per drawn pixel, room 159 ≈ 160), so round 6 lifts the render's own pixels: panels in the side doorways, the render's north gate standing across the west corridor mouth for the closed state, east open with the panel alone. Waiting for the verdict.
+
+2026-10-13 (round 7): the owner corrected the perspective — from above a closed side door shows only its top part; open shows the leaf swung into the room. Built from the render's own pieces (lintel beam, masked south leaf turned for the sides). Waiting for the verdict; the turned leaf's perspective is flagged.

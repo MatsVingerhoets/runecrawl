@@ -77,7 +77,7 @@ same name. Kinds and parts:
 - `floor_base_01`, `floor_base_02`, …
 - `wall_top_01`, `wall_left_01`, `wall_right_01`, `wall_bottom_01`
 - `corner_tl_01`, `corner_tr_01`, `corner_bl_01`, `corner_br_01`
-- `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (the passage strips); `panel_west_01` / `panel_east_01` (the side doorway panels, §Doorways); `gate_north_01` / `gate_leaf_01` (the gate, cut from the owner's render)
+- `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (the passage strips); `gate_top_side_01` / `gate_open_west_01` / `gate_open_east_01` (the side gates' closed / open states, cut from the owner's render, §Doorways); `gate_north_01`, `gate_top_01`, `gate_open_south_01` (north / south pieces for later)
 - `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_left/right/top/bottom_01`
 - `overlay_corridor_crack_01`, `overlay_corridor_rubble_01`, `overlay_corridor_sand_01`
 - wear: `overlay_hiero_fade/gap_NN`, `overlay_ledge_crack/block/chip_NN` (topWall); `overlay_wall_crack/corner/chip/streak/discolour/notch_NN` (sideWall); `overlay_bottom_chip/crack/block_NN` (bottomEdge); `overlay_floor_crack/wear/scuff/stain/sand_NN` (floor); `overlay_sand_edge_NN`, `overlay_corner_dust_<corner>`, `overlay_corner_rubble_NN`, `overlay_fragment_NN` (corner); big: `*_long_NN`, `*_wide_NN`, `*_big_NN`, `overlay_collapse_NN` — the set is defined in `scripts/wear-overlays.mjs`
@@ -116,35 +116,36 @@ same lock via `input_palette`.
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.
 - Layering per corridor: base → overlay → transitions → key text / arrow.
 
-## Doorways (doorway-west-01, round 6 — owner 2026-10-13: "you dont need to downscale … its fine to have detailed gates. it needs to follow the pixelart feeling of the rest of the board")
+## Doorways (doorway-west-01, round 7 — owner 2026-10-13: "envision yourself looking down upon a room like this, what would you see? only the top part right? so only render the top part, when the gates are open we can show it then when the door itself is swung out")
 
-The pieces are **cut straight out of the owner's RD render** (`~/.claude-state/uploads/paste-20261013-215026-f353ccea.png`),
-nothing redrawn or recoloured. The render is pixel art shown at 6.355 screen px per drawn pixel (measured from its
-colour-change grid, uniform on both axes); its room is 159 drawn px wide against our 160-px cell, so lifting each drawn
-pixel once lands the pieces at the board's own density with all their detail (`scripts/gate-from-render.mjs`). A 1×
-copy of the whole render is at `/art/reference-render-1x.png` (`-zoom4.png`). Earlier rounds (stone jambs, pockets,
-grilles, hand-drawn wood) were authored instead of copied and are gone.
+Top-down rule for side doors: **closed shows only the door's top part** in the wall line; **open shows the leaf swung
+out into the room**. Every piece is **cut out of the owner's RD render** (`~/.claude-state/uploads/paste-20261013-215026-f353ccea.png`),
+nothing redrawn or recoloured. The render is pixel art shown at 6.355 screen px per drawn pixel (measured, uniform);
+its room is 159 drawn px wide against our 160-px cell, so each drawn pixel is lifted once and lands at the board's own
+density with all its detail (`scripts/gate-from-render.mjs`). A 1× copy of the whole render: `/art/reference-render-1x.png`
+(`-zoom4.png`). Turning a cut for a side wall is orientation only.
 
-| part | sprite | where (room px) | what |
+| state | sprite | where (room px) | what |
 |---|---|---|---|
-| side panel (housing) | `panel_west_01` / `panel_east_01` 12 × 63 | (3, 41) / (145, 41) (`PANEL`) — in the wall line of the side doorway, from the top of the corridor's upper band to the bottom of the opening, the base line kept at col 15 | the render's plank panel with its shadow gap on the wall side; always drawn on a side that has a doorway; shown alone = OPEN, passage clear |
-| closed gate | `gate_north_01` 41 × 49 | west (−38, 54), east (157, 54) (`GATE_RECT`) — upright across the corridor mouth, the lintel on the corridor's upper band, the leaf within the 44-px floor, against the panel | the render's north gate: wooden lintel, barred leaf with hinges and lock plate (frontal convention, like the render's own upright side panels) |
-| north gate place | `gate_north_01` | (59, −24) (`GATE_NORTH`) — centred on the north door, 24 px up the corridor to 1 px below the top band, exactly where the render has it | not drawn yet (no north gate state in the preview) |
-| spare | `gate_leaf_01` 41 × 39 | — | the leaf without the lintel |
+| closed, side | `gate_top_side_01` 10 × 41 | west (3, 63) / east (147, 63) (`GATE_TOP`) — in the wall line across the clear opening, the base line kept | the gate's lintel beam = the top part of the closed door seen from above |
+| open, side | `gate_open_west_01` / `gate_open_east_01` 56 × 42 | west (16, 62), hinge at the north jamb / east (88, 64), hinge at the south jamb (`GATE_OPEN`) — in the room | the render's swung-open south leaf, masked to its own outline (convex hull of its lit wood + 1 px) so our floor shows around it, turned for the side |
+| closed, north (later) | `gate_top_01` 41 × 10 | — | the beam for the north door |
+| open, south (later) | `gate_open_south_01` 42 × 56 | — | the render's south leaf as it is |
+| reference | `gate_north_01` 41 × 49 | `GATE_NORTH` (59, −24) | the render's whole north gate (lintel + barred leaf, hinges, lock) — its place on the north door, not drawn yet |
 
-The opening itself stays the plain strip (`door_left_01` / `door_right_01`); the clear 44-px passage, corridor strips and
-hero path are untouched (the gate is a drawing over the corridor, not a layout change). Wear keeps off the door strips and
-the panels (`wearKeepOut(doors)`). The render's diagonal swinging south leaf is not used (owner: no swinging leaf). Dev
-preview: `RoomSpec.gates` / `GATE_PREVIEW`, `/preview?scene=doorway&gates=1` — the middle room's west closed, east open.
-No gameplay wiring until the owner approves.
+The opening stays the plain strip (`door_left_01` / `door_right_01`); the clear 44-px passage, corridor strips and hero
+path are untouched. Retired to `art/gen/candidates/`: the plank panels of round 6 (`panel_west_01` / `panel_east_01`).
+Wear keeps off the door strips (`wearKeepOut(doors)`); the open leaf stands on the floor and may meet wear or content —
+to settle with the gameplay wiring. Dev preview: `RoomSpec.gates` (`'closed' | 'open'`), `GATE_PREVIEW`,
+`/preview?scene=doorway&gates=1` — the middle room's west closed, east open. No gameplay wiring until approved.
 
-Captures: `/art/doorway-system-03.png` (zoom 1), `/art/doorway-system-03-zoom4.png` (4×),
-`/art/doorway-system-03-vs-reference.png` (the render's north gate + west panel beside our west doorway, both 4×).
+Captures: `/art/doorway-system-04.png` (zoom 1), `/art/doorway-system-04-zoom4.png` (4×).
 
 ## Gates
 
-Round 6's `gate_north_01` (above) is the gate: the render's own. North / south placement (`GATE_NORTH`) and the open
-state's animation are not designed yet; every attempt before 2026-10-13 was removed for a fresh start (git history).
+Round 7 (above) defines the gate's two states for the side doors from the render's own pieces. Open questions for the
+owner: the swung leaf is the render's south leaf turned 90° — its drawn perspective was made for a south door, so a
+west-/east-swung leaf may want its own render; north / south placement follows once the side pair is approved.
 
 ## Boss room (boss-teleport 3, owner 2026-09-29)
 

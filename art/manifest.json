@@ -200,40 +200,58 @@
       "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls."
     },
     {
-      "name": "panel_west_01",
-      "file": "panel_west_01.png",
-      "w": 12,
-      "h": 63,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Side doorway panel, west (doorway-west-01 round 6): cut straight out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px, measured; nothing redrawn or recoloured) by scripts/gate-from-render.mjs — the plank panel standing in the wall line of the west doorway at room (3, 41), from the top of the corridor's upper band to the bottom of the opening (the housing; shown alone = open)."
-    },
-    {
-      "name": "panel_east_01",
-      "file": "panel_east_01.png",
-      "w": 12,
-      "h": 63,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Side doorway panel, east: the render's east panel, at room (145, 41). scripts/gate-from-render.mjs."
-    },
-    {
       "name": "gate_north_01",
       "file": "gate_north_01.png",
       "w": 41,
       "h": 49,
       "scale": 1,
       "optional": true,
-      "$comment": "Closed gate (doorway-west-01 round 6): cut straight out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px, measured; nothing redrawn or recoloured) by scripts/gate-from-render.mjs — the render's north gate: wooden lintel + barred leaf with hinges and lock plate. Used upright across a side corridor mouth beside the panel (GATE_RECT) for the closed state; GATE_NORTH is its place on the north door (centred, 24 px up the corridor)."
+      "$comment": "The render's north gate, whole (lintel + barred leaf with hinges and lock), cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs. Its place on the north door is GATE_NORTH (centred, 24 px up the corridor); not drawn yet — the north design comes after the side pair."
     },
     {
-      "name": "gate_leaf_01",
-      "file": "gate_leaf_01.png",
+      "name": "gate_top_01",
+      "file": "gate_top_01.png",
       "w": 41,
-      "h": 39,
+      "h": 10,
       "scale": 1,
       "optional": true,
-      "$comment": "The same gate's leaf without the lintel (round 6, spare for a leaf-only placement). scripts/gate-from-render.mjs."
+      "$comment": "The gate's lintel beam = the top part of a closed door seen from above (round 7: 'only render the top part'); for the north door. scripts/gate-from-render.mjs."
+    },
+    {
+      "name": "gate_top_side_01",
+      "file": "gate_top_side_01.png",
+      "w": 10,
+      "h": 41,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The same beam turned along a side wall: the CLOSED side door, lying in the wall line across the opening at GATE_TOP (west (3, 63) / east (147, 63)). Orientation only, no redraw."
+    },
+    {
+      "name": "gate_open_south_01",
+      "file": "gate_open_south_01.png",
+      "w": 42,
+      "h": 56,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The render's swung-open south leaf, cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs, masked to its own outline (convex hull of its lit wood + 1 px) so our floor shows around it; for the south door later."
+    },
+    {
+      "name": "gate_open_west_01",
+      "file": "gate_open_west_01.png",
+      "w": 56,
+      "h": 42,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The swung leaf turned for the west doorway (hinge at its top-left = the north jamb), standing in the room at GATE_OPEN.west (16, 62): the OPEN side door."
+    },
+    {
+      "name": "gate_open_east_01",
+      "file": "gate_open_east_01.png",
+      "w": 56,
+      "h": 42,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The swung leaf turned for the east doorway (hinge at its bottom-right = the south jamb), at GATE_OPEN.east (88, 64): the OPEN side door."
     },
     {
       "name": "boss_wall_top_01",
