@@ -41,7 +41,7 @@ The floor stays quiet; the Egyptian / pyramid-tomb character lives in the walls 
 - **Top wall band:** sandstone blocks with a carved strip of hieroglyphs (eye, ankh, scarab, birds, reeds), faded teal / red paint in the carvings, a thin worn-gold trim.
 - **Side + bottom walls, corners:** the same sandstone blocks. ~~Corners as lotus pillars~~ rejected (owner 2026-10-11): a pillar split over the top and bottom corners reads as one pillar torn in two. **Rule: every ornament must be complete inside ONE kit piece; judge each wall as a whole column / row, not each piece alone.** The side walls carry doorways, so no full-height pillar either.
 - **Doorways:** the opening stays the plain strip; the gate carries the state (round 7, 2026-10-13, `ROOM-KIT.md` §Doorways). All pieces are cut out of the owner's RD render at its drawn-pixel grid (the render is at board density); rounds 1–6 (authored, or the frontal gate across the corridor) were rejected and removed / retired.
-- **Gates:** top-down: closed = the door's top part only (the gate's lintel beam in the wall line, `gate_top_side_01`); open = the render's swung-open leaf standing in the room (`gate_open_<side>_01`), on all four doorways (round 8). Dev preview only until approved.
+- **Gates:** north / south as the render shows them — closed = the render's gate face-on in the corridor mouth (`gate_north_01`, `GATE_FACE`), open = the swung leaf in the room; sides top-down — closed = the door's top part only (`gate_top_side_01` in the wall line), open = the leaf swung into the room (`gate_open_<side>_01`). Dev preview only until approved.
 - **Content:** entrance as a pyramid doorway, chest with gold trim, scarab / ankh accents.
 
 ## 1. Density
