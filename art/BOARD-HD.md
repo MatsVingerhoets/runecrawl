@@ -40,8 +40,8 @@ stuff to follow the newer more detailed style."
 The floor stays quiet; the Egyptian / pyramid-tomb character lives in the walls and content:
 - **Top wall band:** sandstone blocks with a carved strip of hieroglyphs (eye, ankh, scarab, birds, reeds), faded teal / red paint in the carvings, a thin worn-gold trim.
 - **Side + bottom walls, corners:** the same sandstone blocks. ~~Corners as lotus pillars~~ rejected (owner 2026-10-11): a pillar split over the top and bottom corners reads as one pillar torn in two. **Rule: every ornament must be complete inside ONE kit piece; judge each wall as a whole column / row, not each piece alone.** The side walls carry doorways, so no full-height pillar either.
-- **Doorways:** round 5 (2026-10-13) copies the owner's RD concept render: a wooden plank panel standing inside the room at each side threshold (`housing_west_01` / `housing_east_01`, `ROOM-KIT.md` §Doorways); the opening stays the plain strip. Rounds 1–4 (stone jambs / pockets authored from the wall stone instead of the picture) were rejected and removed. Awaiting the owner's verdict before north / south.
-- **Gates:** candidate `gate_leaves_01`: two wood-framed barred leaves (the render's north-gate construction) meeting in the side opening; open = stowed in the panel, no sprite. Dev preview only until approved.
+- **Doorways:** round 6 (2026-10-13) cuts the pieces straight out of the owner's RD render at its drawn-pixel grid (the render is at the board's density): plank panels in the wall line of the side doorways (`panel_west_01` / `panel_east_01`), `ROOM-KIT.md` §Doorways. Rounds 1–5 (authored instead of copied) were rejected and removed. Awaiting the owner's verdict.
+- **Gates:** `gate_north_01` = the render's north gate (lintel + barred leaf, hinges, lock), standing across the corridor mouth beside the panel for the closed state; open = panel only. Dev preview only until approved.
 - **Content:** entrance as a pyramid doorway, chest with gold trim, scarab / ankh accents.
 
 ## 1. Density

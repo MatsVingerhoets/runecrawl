@@ -200,31 +200,40 @@
       "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls."
     },
     {
-      "name": "housing_west_01",
-      "file": "housing_west_01.png",
+      "name": "panel_west_01",
+      "file": "panel_west_01.png",
       "w": 12,
-      "h": 48,
+      "h": 63,
       "scale": 1,
       "optional": true,
-      "$comment": "Side doorway housing, west (doorway-west-01 round 5): a copy of the owner's RD concept render (uploads/paste-20261013-203924, ≈2.5× → 1×, hand-cleaned, its own sampled tones) — a wooden plank panel standing inside the room against the west wall face at the threshold (room (16, 58), spanning the opening + 2 px): sandstone cap blocks top and bottom, dark frame, three vertical planks, a cross rail at two thirds, a 1-px shadow gap against the wall. The leaves stow behind it. scripts/doorway-wood.mjs."
+      "$comment": "Side doorway panel, west (doorway-west-01 round 6): cut straight out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px, measured; nothing redrawn or recoloured) by scripts/gate-from-render.mjs — the plank panel standing in the wall line of the west doorway at room (3, 41), from the top of the corridor's upper band to the bottom of the opening (the housing; shown alone = open)."
     },
     {
-      "name": "housing_east_01",
-      "file": "housing_east_01.png",
+      "name": "panel_east_01",
+      "file": "panel_east_01.png",
       "w": 12,
-      "h": 48,
+      "h": 63,
       "scale": 1,
       "optional": true,
-      "$comment": "Side doorway housing, east: the west panel mirrored, at room (132, 58). scripts/doorway-wood.mjs."
+      "$comment": "Side doorway panel, east: the render's east panel, at room (145, 41). scripts/gate-from-render.mjs."
     },
     {
-      "name": "gate_leaves_01",
-      "file": "gate_leaves_01.png",
-      "w": 16,
-      "h": 44,
+      "name": "gate_north_01",
+      "file": "gate_north_01.png",
+      "w": 41,
+      "h": 49,
       "scale": 1,
       "optional": true,
-      "$comment": "Side gate CLOSED (doorway-west-01 round 5): a copy of the owner's RD concept render (uploads/paste-20261013-203924, ≈2.5× → 1×, hand-cleaned, its own sampled tones) — two barred leaves 16×22 meeting in the opening (the render's north-gate construction: wood frame + cross rail, three iron bars with the floor showing between them, a 2-px meeting rail each, dark seam), drawn over the door strip at room (0, 60) / (144, 60). Open = no sprite (the leaves are stowed in the housing panel). scripts/doorway-wood.mjs."
+      "$comment": "Closed gate (doorway-west-01 round 6): cut straight out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px, measured; nothing redrawn or recoloured) by scripts/gate-from-render.mjs — the render's north gate: wooden lintel + barred leaf with hinges and lock plate. Used upright across a side corridor mouth beside the panel (GATE_RECT) for the closed state; GATE_NORTH is its place on the north door (centred, 24 px up the corridor)."
+    },
+    {
+      "name": "gate_leaf_01",
+      "file": "gate_leaf_01.png",
+      "w": 41,
+      "h": 39,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The same gate's leaf without the lintel (round 6, spare for a leaf-only placement). scripts/gate-from-render.mjs."
     },
     {
       "name": "boss_wall_top_01",

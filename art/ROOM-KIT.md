@@ -77,7 +77,7 @@ same name. Kinds and parts:
 - `floor_base_01`, `floor_base_02`, …
 - `wall_top_01`, `wall_left_01`, `wall_right_01`, `wall_bottom_01`
 - `corner_tl_01`, `corner_tr_01`, `corner_bl_01`, `corner_br_01`
-- `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (the passage strips); `housing_west_01` / `housing_east_01` (the side doorway panels, §Doorways); `gate_leaves_01` (the closed leaves, candidate)
+- `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (the passage strips); `panel_west_01` / `panel_east_01` (the side doorway panels, §Doorways); `gate_north_01` / `gate_leaf_01` (the gate, cut from the owner's render)
 - `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_left/right/top/bottom_01`
 - `overlay_corridor_crack_01`, `overlay_corridor_rubble_01`, `overlay_corridor_sand_01`
 - wear: `overlay_hiero_fade/gap_NN`, `overlay_ledge_crack/block/chip_NN` (topWall); `overlay_wall_crack/corner/chip/streak/discolour/notch_NN` (sideWall); `overlay_bottom_chip/crack/block_NN` (bottomEdge); `overlay_floor_crack/wear/scuff/stain/sand_NN` (floor); `overlay_sand_edge_NN`, `overlay_corner_dust_<corner>`, `overlay_corner_rubble_NN`, `overlay_fragment_NN` (corner); big: `*_long_NN`, `*_wide_NN`, `*_big_NN`, `overlay_collapse_NN` — the set is defined in `scripts/wear-overlays.mjs`
@@ -116,35 +116,35 @@ same lock via `input_palette`.
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.
 - Layering per corridor: base → overlay → transitions → key text / arrow.
 
-## Doorways (doorway-west-01, round 5 — owner 2026-10-13: a copy of the owner's RD concept render, "side doorway housings and barred door leaves … west CLOSED, east OPEN")
+## Doorways (doorway-west-01, round 6 — owner 2026-10-13: "you dont need to downscale … its fine to have detailed gates. it needs to follow the pixelart feeling of the rest of the board")
 
-The reference is the owner's render (`~/.claude-state/uploads/paste-20261013-203924-61433b5b.png`, ≈2.5× the board
-scale): at each side threshold a **wooden plank panel** stands inside the room against the wall face — the housing the
-gate leaves stow in — and the gate is a pair of **wood-framed barred leaves** built like the render's north gate. Brought
-to 1× and hand-cleaned in the render's own sampled tones (`scripts/doorway-wood.mjs`); the opening itself stays the plain
-wall strip (`door_left_01` / `door_right_01`). Rounds 1–4 (stone jambs, pockets, an iron grille — authored from the wall
-stone, never from the picture) were rejected and removed; the lesson is in memory (open the attached image first).
+The pieces are **cut straight out of the owner's RD render** (`~/.claude-state/uploads/paste-20261013-215026-f353ccea.png`),
+nothing redrawn or recoloured. The render is pixel art shown at 6.355 screen px per drawn pixel (measured from its
+colour-change grid, uniform on both axes); its room is 159 drawn px wide against our 160-px cell, so lifting each drawn
+pixel once lands the pieces at the board's own density with all their detail (`scripts/gate-from-render.mjs`). A 1×
+copy of the whole render is at `/art/reference-render-1x.png` (`-zoom4.png`). Earlier rounds (stone jambs, pockets,
+grilles, hand-drawn wood) were authored instead of copied and are gone.
 
 | part | sprite | where (room px) | what |
 |---|---|---|---|
-| housing panel | `housing_west_01` / `housing_east_01` 12 × 48 | (16, 58) / (132, 58) — on the floor against the inner wall face, spanning the opening + 2 px (`HOUSING`) | sandstone cap blocks top and bottom (`785838` / `705038` / `886850`), a dark frame `301808`, three vertical planks (`805840` lit, `604028` body, `403020` seam) with grain marks, a cross rail (`503820` + frame) at two thirds, a 1-px shadow gap `382010` against the wall; east = west mirrored |
-| closed leaves | `gate_leaves_01` 16 × 44 | the opening (0, 60) / (144, 60) (`GATE_RECT`), drawn over the strip, under the panel | two leaves 16 × 22 meeting in the middle: outline `301808`, wood frame (`805840` lit / `584028`), a cross rail, three iron bars (`605848` + `402818`) with the floor showing between them, a 2-px meeting rail each and a dark seam |
-| open | — | — | no leaf sprite: the leaves are stowed in the panel, the 44-px opening is clear |
+| side panel (housing) | `panel_west_01` / `panel_east_01` 12 × 63 | (3, 41) / (145, 41) (`PANEL`) — in the wall line of the side doorway, from the top of the corridor's upper band to the bottom of the opening, the base line kept at col 15 | the render's plank panel with its shadow gap on the wall side; always drawn on a side that has a doorway; shown alone = OPEN, passage clear |
+| closed gate | `gate_north_01` 41 × 49 | west (−38, 54), east (157, 54) (`GATE_RECT`) — upright across the corridor mouth, the lintel on the corridor's upper band, the leaf within the 44-px floor, against the panel | the render's north gate: wooden lintel, barred leaf with hinges and lock plate (frontal convention, like the render's own upright side panels) |
+| north gate place | `gate_north_01` | (59, −24) (`GATE_NORTH`) — centred on the north door, 24 px up the corridor to 1 px below the top band, exactly where the render has it | not drawn yet (no north gate state in the preview) |
+| spare | `gate_leaf_01` 41 × 39 | — | the leaf without the lintel |
 
-Rules: the clear opening stays 44 px (gameplay, corridor strip and hero path untouched); the panel stands on the floor
-and wear keeps off it and the door strips (`wearKeepOut(doors)` — the room's real doors; an empty wear zone falls through
-to the next). Camera: the initial world position is rounded to whole pixels (`PixiBoard`). Dev preview:
-`RoomSpec.gates` (`GATE_PREVIEW`, `/preview?scene=doorway&gates=1`: the middle room's west closed, east open); no
-gameplay wiring until the owner approves the pair.
+The opening itself stays the plain strip (`door_left_01` / `door_right_01`); the clear 44-px passage, corridor strips and
+hero path are untouched (the gate is a drawing over the corridor, not a layout change). Wear keeps off the door strips and
+the panels (`wearKeepOut(doors)`). The render's diagonal swinging south leaf is not used (owner: no swinging leaf). Dev
+preview: `RoomSpec.gates` / `GATE_PREVIEW`, `/preview?scene=doorway&gates=1` — the middle room's west closed, east open.
+No gameplay wiring until the owner approves.
 
-Captures: `/art/doorway-system-02.png` (zoom 1: west closed, east open in the middle room), `/art/doorway-system-02-zoom4.png`
-(4×), `/art/doorway-system-02-vs-reference.png` (the render's west threshold beside ours at the same scale).
+Captures: `/art/doorway-system-03.png` (zoom 1), `/art/doorway-system-03-zoom4.png` (4×),
+`/art/doorway-system-03-vs-reference.png` (the render's north gate + west panel beside our west doorway, both 4×).
 
 ## Gates
 
-Round 5's `gate_leaves_01` (above) is the gate candidate: two wood-framed barred leaves that meet in the side opening and
-stow in the housing panel. North / south have no design yet; every earlier attempt was removed on 2026-10-13 for a
-fresh start (git history).
+Round 6's `gate_north_01` (above) is the gate: the render's own. North / south placement (`GATE_NORTH`) and the open
+state's animation are not designed yet; every attempt before 2026-10-13 was removed for a fresh start (git history).
 
 ## Boss room (boss-teleport 3, owner 2026-09-29)
 

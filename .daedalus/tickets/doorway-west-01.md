@@ -1,5 +1,5 @@
 ---
-title: Side doorways from the owner's render — plank housing panels + barred leaves (west closed, east open)
+title: Side doorways cut from the owner's render — plank panels + the render's gate (west closed, east open)
 status: doing
 created: 2026-10-13
 updated: 2026-10-13
@@ -15,7 +15,8 @@ Acceptance criteria:
 - [x] gate test (owner): a closed iron grille prototype in the round-3 socket — spans, mounts via the grooves, frontal convention; not committed
 - [x] round 4: east + west as one system — `doorway_left_01` / `doorway_right_01` (housings with pockets, grooves, sunken opening, sill) + `gate_closed_01` / `gate_open_01` leaves (closed west, open east), captures `/art/doorway-system-01.png` + `-zoom4.png`
 - [x] round 5: round 4 removed; a copy of the owner's render — `housing_west_01` / `housing_east_01` plank panels at the thresholds + `gate_leaves_01` closed leaves; captures `/art/doorway-system-02.png`, `-zoom4.png`, `-vs-reference.png`
-- [ ] owner reviews the side pair + leaves before north / south and before any gameplay wiring
+- [x] round 6: round 5 removed; pieces cut from the render at its drawn-pixel grid (`scripts/gate-from-render.mjs`): `panel_west_01` / `panel_east_01` in the wall line, `gate_north_01` across the west corridor mouth (closed), east open; captures `/art/doorway-system-03.png`, `-zoom4.png`, `-vs-reference.png`
+- [ ] owner reviews the side pair + gate before north / south and before any gameplay wiring
 
 2026-10-13: v1 built (jambs 36 × 18 through the wall thickness, 4 px proud; two-stone threshold, 8 px; 2-px recess shadow); v1's 6-px near-floor threshold read as a stray line at zoom 1 → v3 tones one step below the wall top. Found and fixed on the way: the initial camera could sit on a half pixel (1-px seams along the walls). Waiting for the owner's review before north / south / east.
 
@@ -26,3 +27,5 @@ Acceptance criteria:
 2026-10-13 (gate test → round 4): the owner paused refinement for a gate test (a 12 × 44 closed grille in the round-3 socket; verdict: it spans and mounts, 16-px wall depth caps the visible gate at 12 px), then sent an RD concept render as inspiration: side housings + barred leaves, east/west as one family, no swinging leaf. Round 4 built: the jamb stones become housings with a pocket each, the east wall gets the mirrored piece, two sliding barred leaves as an overlay — closed shown on the west, open on the east (`/preview?scene=doorway&gates=1`). Wear keep-out now follows the room's real doors. Waiting for the verdict.
 
 2026-10-13 (round 5): round 4 was "nothing like the image" — the attached render had never been opened after a context reset. Round 4 removed on the owner's order; round 5 built as a measured copy of the render (wooden plank housing panels standing in the room at the side thresholds, wood-framed barred leaves closed on the west, east open with the panel alone). Waiting for the verdict.
+
+2026-10-13 (round 6): round 5 still read as "bars in it". Root causes named to the owner: the gate was always confined to the 16-px wall thickness, and I drew from the text instead of the picture. Owner: no downscaling, detailed gates are fine, match the board's pixel-art feel. The render turned out to be at the board's density (6.355 screen px per drawn pixel, room 159 ≈ 160), so round 6 lifts the render's own pixels: panels in the side doorways, the render's north gate standing across the west corridor mouth for the closed state, east open with the panel alone. Waiting for the verdict.
