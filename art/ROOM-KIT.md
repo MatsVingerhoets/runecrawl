@@ -145,7 +145,7 @@ is the SAME three parts, whatever the direction or state:
 
 1. **Fixed doorway frame** (both states) — a sandstone **lintel** that is the wall's own course bridging the opening (north:
    raised above the top wall's edge over the passage mouth; south: the bottom band's course at the band's level; east/west: the
-   band's jamb stone already above the opening, whose south face is drawn over the top of the opening like the north wall's face), its **underside + slot** (2 rows, `#3d2c1e` / `#1e1610`) and the **recess**
+   doorway's own pillars — the gate piece only adds its underside + slot rows over the top reveal), its **underside + slot** (2 rows, `#3d2c1e` / `#1e1610`) and the **recess**
    (translucent black, α 185 → 70 top → bottom) that makes the opening a hole.
 2. **Closed barrier** — 5-px bars of warm dark iron (`#7f6e5b / #605244 / #4c4034 / #342a21 / #2c2016`, seeded rust / pits /
    nicks) hanging from the slot through the whole opening, under the slot's shadow.
@@ -157,9 +157,9 @@ is the SAME three parts, whatever the direction or state:
 | `gate_iron_bottom_closed/open_01` | 44 × 32 | (58, 144) | the **same piece** with `wall_bottom_01` as the lintel, at the band's level so the band bridges the door; the bars hang 8 px over the door strip + 16 px into the corridor mouth (corridors draw before cells) |
 | `gate_iron_left/right_closed/open_01` | 16 × 48 | (0, 60) / (144, 60) | only the gate (v11): the housing's underside + slot rows over the doorway's top reveal, the gate's own recess shadow, two 5-px bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below; open = slot + light recess + tips (`sideGate(open)`). The doorway's pillars, reveals and recess come from `doorway_left/right_01` |
 
-Rects: `client/src/game/roomKit.ts` (`GATE_LINTEL 8`, `GATE_BARS 24`, the `doors` table in `roomParts()`), tests in
+Rects: `doorway(side).gate` in `client/src/game/roomKit.ts` (`GATE_LINTEL 8`, `GATE_BARS 24`), tests in
 `roomKit.test.ts` / `mazeLayout.test.ts`. `/preview?scene=gates` shows closed north / south / west and the open east threshold;
-captures `/art/board-hd-04-gates-v10-*.png`. History: v8 (four-way rotation of one grille, read as vents and rails), v9 (south
+captures `/art/board-hd-04-gates-v11-*.png`. History: v8 (four-way rotation of one grille, read as vents and rails), v9 (south
 2-row hanging head), the E/W 'top' / 'cross' / 'slice' / v9g-seats candidates (`0757ee5`, `5aad5d9`, `999397d`), RD v2 / v6,
 hand kits v3–v5, the arch, bronze v7 — all in git and `art/PROMPTS.md` batch 17.
 
