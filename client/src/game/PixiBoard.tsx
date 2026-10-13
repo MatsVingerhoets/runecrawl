@@ -8,7 +8,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasA
 import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
-import type { Part } from './roomKit';
+import type { GateKind, Part } from './roomKit';
 import { enemyFor, enemySprite } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
@@ -55,6 +55,8 @@ export interface PixiBoardProps {
   onHere?: () => void;
   /** Admin preview: every cell's walls are known. */
   revealAll?: boolean;
+  /** the gate sprites in the doorways (default `iron`; `none` = bare doorways, the doorways preview scene) */
+  gateKind?: GateKind;
   /** Dev scenes: how many labyrinths to draw (the live board draws LABYRINTHS_SHOWN). */
   labyrinthsShown?: number;
   /** What our hero says: a speech bubble over its name plate (hotbar feedback, owner 2026-10-01). */
@@ -290,10 +292,10 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, gateKind }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
-  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech });
+  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech, gateKind });
   const centeredOnce = useRef(false);
 
   useEffect(() => {
@@ -345,9 +347,9 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
   }, []);
 
   useEffect(() => {
-    latest.current = { ...latest.current, view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown };
+    latest.current = { ...latest.current, view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, gateKind };
     if (sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce);
-  }, [view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown]);
+  }, [view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, gateKind]);
 
   useEffect(() => {
     latest.current = { ...latest.current, speech };
@@ -495,7 +497,7 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
 }
 
 function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: boolean }) {
-  const { view, teams, myTeamId, onMove, onHere, revealAll } = props;
+  const { view, teams, myTeamId, onMove, onHere, revealAll, gateKind } = props;
   const { layer, app, world } = scene;
   layer.removeChildren().forEach((c) => c.destroy({ children: true }));
   const labs = layouts(view, props.labyrinthsShown);
@@ -570,7 +572,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
 
     // --- the maze: per-cell room data + corridors from the edges the client knows (mazeLayout, tested)
     const labRooms = view.rooms.filter((r) => r.labyrinth === lab.id && r.kind !== 'boss').map((r) => { const kind = enemyFor(r.task?.title); return kind ? { ...r, enemy: enemySprite(kind) } : r; });
-    const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)), lab.inShape);
+    const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)), lab.inShape, gateKind);
 
     // --- fog of war (v2): visibility per cell relative to the current room; hidden cells are not drawn at all and get
     // the mist, adjacent cells are drawn under the veil, revealed cells under the darker veil, visible / discovered plain

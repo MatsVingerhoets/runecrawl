@@ -319,7 +319,7 @@ export function App() {
     return (
       <main className="splash">
         <h1>{APP_NAME}</h1>
-        <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : scene === 'hotbar' ? staleSample : null)} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
+        <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" gateKind={scene === 'doorways' ? 'none' : undefined} labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : scene === 'hotbar' ? staleSample : null)} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
         {/* item-modal-03: the real modal over the dimmed board (`item=<id>`); Use item / doors log to window.__items / __keys */}
         {scene === 'item-modal' && previewModal && (
           <ItemModal item={modalItem} view={hotbarView} preview={modalPreview} onClose={() => setPreviewModal(false)} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item) => ((window as unknown as { __items: string[] }).__items ??= []).push(item)} />

@@ -12,9 +12,13 @@ describe('roomParts', () => {
     expect(parts.some((p) => p.layer === 'door')).toBe(false);
   });
 
-  it('adds one doorway piece per open side, after everything else', () => {
+  it('adds one plain door strip per ungated open side, after everything else; the doorway entity only where the side is gated (one doorway per passage, owner 2026-10-13)', () => {
     const doors = roomParts(open).filter((p) => p.layer === 'door');
-    expect(doors.map((d) => d.name).sort()).toEqual(['doorway_bottom_01', 'doorway_left_01', 'doorway_right_01', 'doorway_top_01']);
+    expect(doors.map((d) => d.name).sort()).toEqual(['door_bottom_01', 'door_left_01', 'door_right_01', 'door_top_01']);
+    const gatedAll = roomParts({ ...open, gates: { north: 'closed', east: 'open', south: 'closed', west: 'open' } }).filter((p) => p.layer === 'door').map((p) => p.name).sort();
+    expect(gatedAll).toEqual(['doorway_bottom_01', 'doorway_left_01', 'doorway_right_01', 'doorway_top_01', 'gate_iron_bottom_closed_01', 'gate_iron_left_open_01', 'gate_iron_right_open_01', 'gate_iron_top_closed_01']);
+    const bare = roomParts({ ...open, gates: { north: 'closed' }, gateKind: 'none' }).filter((p) => p.layer === 'door').map((p) => p.name).sort();
+    expect(bare).toEqual(['door_bottom_01', 'door_left_01', 'door_right_01', 'doorway_top_01']); // kind `none`: the doorway with nothing in its slot
     const all = roomParts(open);
     expect(all.slice(-4).every((p) => p.layer === 'door')).toBe(true);
     for (const side of ['north', 'east', 'south', 'west'] as const) {
@@ -24,7 +28,12 @@ describe('roomParts', () => {
   });
 
   it('centres the doorways on their wall strips and keeps them inside the strip (the pillars take the band beside the opening)', () => {
-    const byName = Object.fromEntries(roomParts(open).map((p) => [p.name, p]));
+    const byName = Object.fromEntries(roomParts({ ...open, gates: { north: 'closed', east: 'closed', south: 'closed', west: 'closed' } }).map((p) => [p.name, p]));
+    const strips = Object.fromEntries(roomParts(open).map((p) => [p.name, p]));
+    expect(strips.door_top_01).toMatchObject({ x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP });
+    expect(strips.door_bottom_01).toMatchObject({ x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL });
+    expect(strips.door_left_01).toMatchObject({ x: 0, y: DOOR_Y, w: WALL, h: DOOR });
+    expect(strips.door_right_01).toMatchObject({ x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR });
     expect(byName.doorway_top_01).toMatchObject({ x: DOOR_X - DOORWAY_JAMB, y: 0, w: DOOR + 2 * DOORWAY_JAMB, h: WALL_TOP });
     expect(byName.doorway_bottom_01).toMatchObject({ x: DOOR_X - DOORWAY_JAMB, y: CELL - WALL, w: DOOR + 2 * DOORWAY_JAMB, h: WALL });
     expect(byName.doorway_left_01).toMatchObject({ x: 0, y: DOOR_Y - DOORWAY_SIDE_JAMB, w: WALL, h: DOOR + 2 * DOORWAY_SIDE_JAMB });

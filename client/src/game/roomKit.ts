@@ -34,8 +34,8 @@ export const GATE_FRAME = 8;
 export const DOORWAY_JAMB = 8;
 /** Pillar height along an east/west wall (the band is only 16 wide, so the posts are read by their height). */
 export const DOORWAY_SIDE_JAMB = 10;
-/** Gate kinds that exist as sprites; `iron` is the portcullis of scripts/gate-arch-hd.mjs. */
-export const GATE_KINDS = ['iron'] as const;
+/** Gate kinds that exist as sprites; `iron` is the portcullis of scripts/gate-arch-hd.mjs. `none` = the doorway with nothing in its slot (an open archway; also how the doorway is judged on its own). */
+export const GATE_KINDS = ['iron', 'none'] as const;
 export type GateKind = (typeof GATE_KINDS)[number];
 /** The iron gate's housing above the slot: north it rises above the top wall's edge over the passage mouth (a vertical barrier taller than the wall, like the owner's reference), south it sits at the band's level so the band's course bridges the door. */
 export const GATE_LINTEL = 8;
@@ -56,7 +56,14 @@ export interface Doorway {
   /** where a gate sprite of this orientation is drawn (the slot plus the gate's own housing rows) */
   gate: Rect;
 }
-/** The doorway entity of one side of a cell. */
+/** The plain door strips (board-hd-01): the passage floor through the wall with jamb lines and a sill — what an ungated open side shows. */
+export const DOOR_STRIP: Record<Side, { name: string; rect: Rect }> = {
+  north: { name: 'door_top_01', rect: { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP } },
+  south: { name: 'door_bottom_01', rect: { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL } },
+  west: { name: 'door_left_01', rect: { x: 0, y: DOOR_Y, w: WALL, h: DOOR } },
+  east: { name: 'door_right_01', rect: { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR } },
+};
+/** The doorway entity of one side of a cell — drawn only on a gated side (one per passage, on the gated room's threshold). */
 export function doorway(side: Side): Doorway {
   switch (side) {
     case 'north': return { name: 'doorway_top_01', sprite: 'top', rect: { x: DOOR_X - DOORWAY_JAMB, y: 0, w: DOOR + 2 * DOORWAY_JAMB, h: WALL_TOP }, slot: { x: DOOR_X + 2, y: 0, w: DOOR - 4, h: WALL_TOP }, gate: { x: DOOR_X + 2, y: -GATE_LINTEL, w: DOOR - 4, h: GATE_LINTEL + GATE_BARS } };
@@ -75,9 +82,9 @@ export interface RoomSpec {
   south: boolean;
   west: boolean;
   floorVariant: string;
-  /** Gates in the doorways: a side with a door shows `gate_<kind>_<sprite>_closed_01` (locked) or `..._open_01` (unlocked, raised) in its doorway's slot. */
+  /** Gated sides: ONE doorway per passage, on the gated room's threshold (owner 2026-10-13) — the side gets the doorway entity with `gate_<kind>_<sprite>_closed_01` (locked) or `..._open_01` (unlocked, raised) in its slot; an ungated open side keeps the plain door strip. */
   gates?: { north?: GateState; east?: GateState; south?: GateState; west?: GateState };
-  /** which gate sprites go into this room's doorways (default `iron`) */
+  /** which gate sprites go into this room's doorways (default `iron`; `none` = the bare doorway) */
   gateKind?: GateKind;
 }
 
@@ -132,10 +139,11 @@ export function roomParts(spec: RoomSpec): Part[] {
   ];
   for (const side of ['north', 'south', 'west', 'east'] as const) {
     if (!spec[side]) continue;
-    const d = doorway(side);
-    parts.push({ name: d.name, ...d.rect, layer: 'door' });
     const state = spec.gates?.[side];
-    if (state) parts.push({ name: `gate_${spec.gateKind ?? 'iron'}_${d.sprite}_${state}_01`, ...d.gate, layer: 'door' }); // the gate sits in the doorway's slot (plus its own housing rows)
+    if (!state) { parts.push({ name: DOOR_STRIP[side].name, ...DOOR_STRIP[side].rect, layer: 'door' }); continue; } // the far end of a passage: the plain floor strip through the wall
+    const d = doorway(side), kind = spec.gateKind ?? 'iron';
+    parts.push({ name: d.name, ...d.rect, layer: 'door' });
+    if (kind !== 'none') parts.push({ name: `gate_${kind}_${d.sprite}_${state}_01`, ...d.gate, layer: 'door' }); // the gate sits in the doorway's slot (plus its own housing rows)
   }
   return parts;
 }
@@ -663,7 +671,7 @@ export function slotsFor(place: WearPlace, w: number, h: number): Slot[] {
 
 type R = { x: number; y: number; w: number; h: number };
 const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-/** Which sides of a room have a doorway (its wear keeps clear of the doorway entities, pillars included). */
+/** Which sides of a room are open (its wear keeps clear of the doorway footprint there, pillars included — whether the side carries the doorway entity or the plain strip). */
 export type OpenSides = { north: boolean; east: boolean; south: boolean; west: boolean };
 export const ALL_SIDES: OpenSides = { north: true, east: true, south: true, west: true };
 const doorRects = (open: OpenSides): R[] => (['north', 'east', 'south', 'west'] as const).filter((side) => open[side]).map((side) => doorway(side).rect);

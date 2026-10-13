@@ -117,14 +117,15 @@ same lock via `input_palette`.
 
 ## Doorways (doorway kit, 2026-10-13 — the doorway is an entity; gates are a kind placed into it)
 
-Every open side of a room gets a **doorway piece** drawn over the wall band (`roomKit.doorway(side)`; `scripts/doorway-kit.mjs`,
+A passage has ONE doorway, on the gated room's threshold — the side the gate is on (owner 2026-10-13); an ungated open side keeps
+the plain door strip (`DOOR_STRIP`). A gated side gets the **doorway piece** drawn over the wall band (`roomKit.doorway(side)`; `scripts/doorway-kit.mjs`,
 hand-authored at 1×). One construction in four orientations: two **jamb pillars** — solid outlined sandstone posts that stand
 taller than the wall and show a lit cap + a south face (the kit's one depth cue) — over the band at both ends of the opening,
 8 px wide along a north/south wall (`DOORWAY_JAMB`), 10 px tall along an east/west wall (`DOORWAY_SIDE_JAMB`); between them the
 passage floor (the untouched door strip of board-hd-01, its 2-px sill kept at the room edge) sunk into a **recess** deepest at
 the far end of the tunnel, with 2-px **reveals** = the pillars' inner faces (east-pointing shaded, west-pointing lit,
 south-pointing a lit face, north-pointing the underside). The doorway exposes a **slot** (the 44-px clear opening) that a gate
-sprite of any kind is placed into: `gate_<kind>_<top|bottom|left|right>_<closed|open>_01` (`RoomSpec.gateKind`, default `iron`).
+sprite of any kind is placed into: `gate_<kind>_<top|bottom|left|right>_<closed|open>_01` (`RoomSpec.gateKind`, default `iron`; `none` = the bare doorway).
 
 | piece | size | where (cell px) | slot |
 |---|---|---|---|

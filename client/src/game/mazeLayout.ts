@@ -10,7 +10,7 @@
  * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
-import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, type GateState, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
+import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, type GateState, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel, type GateKind } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
@@ -93,6 +93,8 @@ export function mazeLayout(
   visited: (id: string) => boolean,
   available: readonly string[],
   inShape: (x: number, y: number) => boolean = () => true,
+  /** the gate sprites in this board's doorways (default `iron`; `none` shows the bare doorways — the doorways preview scene) */
+  gateKind?: GateKind,
 ): MazeLayout {
   const byPos = new Map<string, LayoutRoom>();
   for (const r of rooms) byPos.set(`${r.x},${r.y}`, r);
@@ -127,6 +129,7 @@ export function mazeLayout(
         x, y, id: r?.id, state, key, ...(intel ? { intel } : {}),
         north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0),
         gates: { north: gate(0, -1), east: gate(1, 0), south: gate(0, 1), west: gate(-1, 0) },
+        ...(gateKind ? { gateKind } : {}),
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
         overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames, { north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0) }),
