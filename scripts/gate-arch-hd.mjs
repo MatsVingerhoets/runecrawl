@@ -4,13 +4,13 @@
 // v10 (owner 2026-10-13, "redefine the gate system from first principles"): every piece = the same THREE parts —
 //   1. fixed doorway frame (both states): a sandstone LINTEL = the wall's own course bridging the opening (north: raised above
 //      the top wall's edge; south: the bottom band's course at the band's level; east/west: the band's jamb stone that is
-//      already there), its UNDERSIDE + SLOT (2 rows) and the RECESS (translucent black) that makes the opening a hole;
+//      already there, its south face shown like the north wall's), its UNDERSIDE + SLOT (2 rows) and the RECESS (translucent black) that makes the opening a hole;
 //   2. closed barrier: 5-px bars of warm dark iron hanging from the slot through the whole opening (north/south: four bars
-//      with 8-px gaps and a reinforcement; east/west: three bars abutting = a dark iron slab filling the 16-px opening);
+//      with 8-px gaps and a reinforcement; east/west: a small two-bar gate standing inside the recessed opening);
 //   3. open remainder: frame + slot + 4-px bar tips, the opening clear.
 //   gate_top_*    44×32 at cell (58, −8): lintel from wall_top_01 + slot, bars to the sill   (thresholdGate(open, 'wall_top_01'))
 //   gate_bottom_* 44×32 at cell (58, 144): lintel from wall_bottom_01 + slot, bars hanging 16 px into the corridor mouth (thresholdGate(open, 'wall_bottom_01'))
-//   gate_left/right_* 16×48 at cell (0/144, 60): slot under the jamb stone, recess, three bars (sideGate(open))
+//   gate_left/right_* 16×48 at cell (0/144, 60): the upper jamb's face + slot over a recessed opening, a small two-bar gate inside it (sideGate(open))
 // Barrier: four 5-px bars of warm dark iron (5-step ramp, the dark edge = the kit's outline black), seeded wear, one reinforcement,
 // cast shadows on a translucent recess; open = bar tips under the slot, the opening clear. v8 and older: git history (≤ 35d0b75).
 // Usage: node scripts/gate-arch-hd.mjs → art/gen/gate_*_01.png, then npm run art:build
@@ -94,26 +94,31 @@ save('gate_top_open_01', thresholdGate(true));
 save('gate_bottom_closed_01', thresholdGate(false, 'wall_bottom_01'));
 save('gate_bottom_open_01', thresholdGate(true, 'wall_bottom_01'));
 /**
- * East / west thresholds, v10 (owner 2026-10-13: "a stylized blocked doorway in the same gate family — not a literal side
- * profile, not bars pasted into a side wall, not a chunky side-mounted mechanism"). The piece is the door rect, 16×48, and the
- * three parts are the north gate's, adapted to the opening's shape: (1) frame — the lintel is the band's jamb stone already
- * above the opening, so the piece starts with the underside + slot in the jamb line (rows 0–1) and the recess over the clear
- * opening (rows 2–45; the bottom jamb line, rows 46–47, stays the door's); (2) barrier — three of the same 5-px bars abutting
- * at x 1 / 6 / 11, so the narrow opening is filled by a dark iron slab with three ridges (a blocked doorway at a glance; the
- * floor between bars is what made the earlier slices read as strips), no reinforcement (two uprights + a rung read as a
- * ladder), col 0 = the recess; (3) open — slot, light recess, 4-px tips, the floor shows. Rejected: v8 rotation, 'top' /
- * 'cross' / 'slice' (0757ee5, 5aad5d9), v9g seats + corridor-mouth box (999397d).
+ * East / west thresholds, v10b (owner 2026-10-13, Zelda side-door reference for perspective only: "represent a recessed side
+ * doorway in the wall, and place a gate inside that recessed opening — the doorway shape and shadow do the readability work").
+ * The piece is the door rect, 16×48, three parts: (1) permanent doorway/recess — the upper jamb's south FACE is visible in this
+ * projection exactly like the north wall's face, so rows 0–5 are the north wall's face pixels (wall_top_01 rows 13–18, a
+ * joint-free window) standing over the top of the opening (the perspective cheat that carves the doorway into the wall),
+ * then the underside + slot (rows 6–7) and the recess shadow over the opening (rows 8–45; the door's bottom jamb line stays);
+ * (2) closed barrier — a SMALL gate inside the recess: two of the same 5-px bars abutting at x 3 / 8 with 3 px of dark recess
+ * on both sides and 2 rows of recess floor below (rows 8–43), seeded wear, cast shadow to the right, the slot's shadow over the
+ * roots — no reinforcement; (3) open — the same doorway (face, slot, a light recess fading down the opening) with 4-px tips, the floor showing.
+ * Rejected: v8 rotation, 'top' / 'cross' / 'slice' (0757ee5, 5aad5d9), v9g seats (999397d), v10 edge-to-edge slab (e2431e1).
  */
 function sideGate(open) {
   const W = 16, H = 48, c = canvas(W, H); const { put, rect } = c;
   const darken = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4, d = c.png.data; if (d[o + 3] === 255) { const f = 1 - a / 255; d[o] = Math.round(d[o] * f); d[o + 1] = Math.round(d[o + 1] * f); d[o + 2] = Math.round(d[o + 2] * f); } else { d[o] = 0; d[o + 1] = 0; d[o + 2] = 0; d[o + 3] = Math.min(255, Math.max(d[o + 3], a)); } };
-  rect(0, 0, W, 1, S.under); rect(0, 1, W, 1, S.slot);
-  const top = 2, bottom = 46; // the clear opening
-  const shade = open ? [120, 80, 50] : Array.from({ length: bottom - top }, (_, k) => Math.round(185 - (115 * k) / (bottom - top - 1)));
+  { const wall = PNG.sync.read(fs.readFileSync('art/gen/wall_top_01.png')); for (let y = 0; y < 6; y++) for (let x = 0; x < W; x++) { const h = wallPx(wall, 25 + x, 13 + y); if (h) put(x, y, h); } }
+  rect(0, 6, W, 1, S.under); rect(0, 7, W, 1, S.slot);
+  const top = 8, bottom = 46; // the opening below the jamb face
+  const shade = open ? Array.from({ length: bottom - top }, (_, k) => [120, 80, 50][k] ?? Math.round(50 - (35 * k) / (bottom - top - 1))) : Array.from({ length: bottom - top }, (_, k) => Math.round(185 - (115 * k) / (bottom - top - 1)));
   shade.forEach((a, k) => { for (let x = 0; x < W; x++) darken(x, top + k, a); });
-  const bars = [1, 6, 11]; const barH = open ? 4 : bottom - top;
+  const bars = [3, 8]; const barH = open ? 4 : bottom - top - 2;
   for (const x of bars) { rect(x, top, 1, barH, S.ironLit); rect(x + 1, top, 1, barH, S.ironMid); rect(x + 2, top, 1, barH, S.iron); rect(x + 3, top, 1, barH, S.ironDk); rect(x + 4, top, 1, barH, S.ironEdge); }
-  if (!open) for (const x of bars) { for (let n = 0; n < 5; n++) { const y = top + 1 + Math.floor(rnd9() * (barH - 2)); put(x + (rnd9() < 0.5 ? 0 : 1), y, rnd9() < 0.6 ? S.rust : S.rustLit); } for (let n = 0; n < 3; n++) put(x + 1 + Math.floor(rnd9() * 2), top + 1 + Math.floor(rnd9() * (barH - 2)), S.pit); if (rnd9() < 0.7) put(x, top + 1 + Math.floor(rnd9() * (barH - 2)), S.nick); }
+  if (!open) {
+    for (const x of bars) { for (let n = 0; n < 5; n++) { const y = top + 1 + Math.floor(rnd9() * (barH - 2)); put(x + (rnd9() < 0.5 ? 0 : 1), y, rnd9() < 0.6 ? S.rust : S.rustLit); } for (let n = 0; n < 3; n++) put(x + 1 + Math.floor(rnd9() * 2), top + 1 + Math.floor(rnd9() * (barH - 2)), S.pit); if (rnd9() < 0.7) put(x, top + 1 + Math.floor(rnd9() * (barH - 2)), S.nick); }
+    for (let y = top; y < top + barH; y++) { darken(13, y, 95); darken(14, y, 45); }
+  }
   [150, 105, 60].forEach((a, k) => { for (let x = 0; x < W; x++) darken(x, top + k, open ? Math.round(a * 0.6) : a); });
   return c;
 }

@@ -224,7 +224,7 @@
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). East/west: the door rect, 16×48 at cell (0, 60) — a stylized blocked doorway, not a side profile: frame = the band's jamb stone above the opening + underside and slot in the jamb line (rows 0–1) + translucent recess over the clear opening; barrier = three of the same 5-px bars abutting (x 1 / 6 / 11), a dark iron slab with three ridges filling the opening, no reinforcement. Closed: the bars span the opening."
+      "$comment": "Gate v10b east/west (board-hd-04, owner 2026-10-13, Zelda side-door reference for perspective only: a recessed side doorway in the wall with a gate inside that recessed opening; sideGate() in scripts/gate-arch-hd.mjs). The door rect, 16×48 at cell (0, 60), three parts: (1) permanent doorway/recess — the upper jamb's south face (wall_top_01 face pixels, rows 0–5) standing over the top of the opening, underside + slot (rows 6–7), a translucent recess over the opening (rows 8–45); (2) closed barrier — a small gate inside the recess: two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below, seeded wear, cast shadow right, the slot's shadow over the roots; (3) open — face + slot + light recess + 4-px tips. Closed: the bars span the recess."
     },
     {
       "name": "gate_right_closed_01",
@@ -233,7 +233,7 @@
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). East/west: the door rect, 16×48 at cell (144, 60) — a stylized blocked doorway, not a side profile: frame = the band's jamb stone above the opening + underside and slot in the jamb line (rows 0–1) + translucent recess over the clear opening; barrier = three of the same 5-px bars abutting (x 1 / 6 / 11), a dark iron slab with three ridges filling the opening, no reinforcement. Closed: the bars span the opening."
+      "$comment": "Gate v10b east/west (board-hd-04, owner 2026-10-13, Zelda side-door reference for perspective only: a recessed side doorway in the wall with a gate inside that recessed opening; sideGate() in scripts/gate-arch-hd.mjs). The door rect, 16×48 at cell (144, 60), three parts: (1) permanent doorway/recess — the upper jamb's south face (wall_top_01 face pixels, rows 0–5) standing over the top of the opening, underside + slot (rows 6–7), a translucent recess over the opening (rows 8–45); (2) closed barrier — a small gate inside the recess: two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below, seeded wear, cast shadow right, the slot's shadow over the roots; (3) open — face + slot + light recess + 4-px tips. Closed: the bars span the recess."
     },
     {
       "name": "gate_top_open_01",
@@ -260,7 +260,7 @@
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). East/west: the door rect, 16×48 at cell (0, 60) — a stylized blocked doorway, not a side profile: frame = the band's jamb stone above the opening + underside and slot in the jamb line (rows 0–1) + translucent recess over the clear opening; barrier = three of the same 5-px bars abutting (x 1 / 6 / 11), a dark iron slab with three ridges filling the opening, no reinforcement. Open: slot + light recess + 4-px bar tips, the opening clear."
+      "$comment": "Gate v10b east/west (board-hd-04, owner 2026-10-13, Zelda side-door reference for perspective only: a recessed side doorway in the wall with a gate inside that recessed opening; sideGate() in scripts/gate-arch-hd.mjs). The door rect, 16×48 at cell (0, 60), three parts: (1) permanent doorway/recess — the upper jamb's south face (wall_top_01 face pixels, rows 0–5) standing over the top of the opening, underside + slot (rows 6–7), a translucent recess over the opening (rows 8–45); (2) closed barrier — a small gate inside the recess: two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below, seeded wear, cast shadow right, the slot's shadow over the roots; (3) open — face + slot + light recess + 4-px tips. Open: the obstruction retracted, the passage reads traversable."
     },
     {
       "name": "gate_right_open_01",
@@ -269,7 +269,7 @@
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). East/west: the door rect, 16×48 at cell (144, 60) — a stylized blocked doorway, not a side profile: frame = the band's jamb stone above the opening + underside and slot in the jamb line (rows 0–1) + translucent recess over the clear opening; barrier = three of the same 5-px bars abutting (x 1 / 6 / 11), a dark iron slab with three ridges filling the opening, no reinforcement. Open: slot + light recess + 4-px bar tips, the opening clear."
+      "$comment": "Gate v10b east/west (board-hd-04, owner 2026-10-13, Zelda side-door reference for perspective only: a recessed side doorway in the wall with a gate inside that recessed opening; sideGate() in scripts/gate-arch-hd.mjs). The door rect, 16×48 at cell (144, 60), three parts: (1) permanent doorway/recess — the upper jamb's south face (wall_top_01 face pixels, rows 0–5) standing over the top of the opening, underside + slot (rows 6–7), a translucent recess over the opening (rows 8–45); (2) closed barrier — a small gate inside the recess: two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below, seeded wear, cast shadow right, the slot's shadow over the roots; (3) open — face + slot + light recess + 4-px tips. Open: the obstruction retracted, the passage reads traversable."
     },
     {
       "name": "boss_wall_top_01",
