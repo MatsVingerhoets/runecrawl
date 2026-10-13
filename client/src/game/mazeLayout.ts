@@ -129,7 +129,7 @@ export function mazeLayout(
         gates: { north: gate(0, -1), east: gate(1, 0), south: gate(0, 1), west: gate(-1, 0) },
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
-        overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames),
+        overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames, { north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0) }),
         config,
         content: configParts(config),
       });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ChunkMotion, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { type ChunkMotion, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, DOORWAY_JAMB, DOORWAY_SIDE_JAMB, doorway } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -12,9 +12,9 @@ describe('roomParts', () => {
     expect(parts.some((p) => p.layer === 'door')).toBe(false);
   });
 
-  it('adds one door piece per open side, after everything else', () => {
+  it('adds one doorway piece per open side, after everything else', () => {
     const doors = roomParts(open).filter((p) => p.layer === 'door');
-    expect(doors.map((d) => d.name).sort()).toEqual(['door_bottom_01', 'door_left_01', 'door_right_01', 'door_top_01']);
+    expect(doors.map((d) => d.name).sort()).toEqual(['doorway_bottom_01', 'doorway_left_01', 'doorway_right_01', 'doorway_top_01']);
     const all = roomParts(open);
     expect(all.slice(-4).every((p) => p.layer === 'door')).toBe(true);
     for (const side of ['north', 'east', 'south', 'west'] as const) {
@@ -23,12 +23,13 @@ describe('roomParts', () => {
     }
   });
 
-  it('centres the doors on their wall strips and keeps them inside the strip', () => {
+  it('centres the doorways on their wall strips and keeps them inside the strip (the pillars take the band beside the opening)', () => {
     const byName = Object.fromEntries(roomParts(open).map((p) => [p.name, p]));
-    expect(byName.door_top_01).toMatchObject({ x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP });
-    expect(byName.door_bottom_01).toMatchObject({ x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL });
-    expect(byName.door_left_01).toMatchObject({ x: 0, y: DOOR_Y, w: WALL, h: DOOR });
-    expect(byName.door_right_01).toMatchObject({ x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR });
+    expect(byName.doorway_top_01).toMatchObject({ x: DOOR_X - DOORWAY_JAMB, y: 0, w: DOOR + 2 * DOORWAY_JAMB, h: WALL_TOP });
+    expect(byName.doorway_bottom_01).toMatchObject({ x: DOOR_X - DOORWAY_JAMB, y: CELL - WALL, w: DOOR + 2 * DOORWAY_JAMB, h: WALL });
+    expect(byName.doorway_left_01).toMatchObject({ x: 0, y: DOOR_Y - DOORWAY_SIDE_JAMB, w: WALL, h: DOOR + 2 * DOORWAY_SIDE_JAMB });
+    expect(byName.doorway_right_01).toMatchObject({ x: CELL - WALL, y: DOOR_Y - DOORWAY_SIDE_JAMB, w: WALL, h: DOOR + 2 * DOORWAY_SIDE_JAMB });
+    for (const side of ['north', 'east', 'south', 'west'] as const) { const d = doorway(side); expect(d.slot.x).toBeGreaterThanOrEqual(d.rect.x); expect(d.slot.y).toBeGreaterThanOrEqual(d.rect.y); expect(d.slot.x + d.slot.w).toBeLessThanOrEqual(d.rect.x + d.rect.w); expect(d.slot.y + d.slot.h).toBeLessThanOrEqual(d.rect.y + d.rect.h); } // the slot is inside the doorway
     expect(DOOR_X * 2 + DOOR).toBe(CELL); // horizontally centred
     expect(DOOR_Y - WALL_TOP).toBe(CELL - WALL - (DOOR_Y + DOOR)); // vertically centred on the floor
   });
@@ -61,26 +62,27 @@ describe('floorVariantFor', () => {
   });
 });
 
-describe('roomParts gates (gate kit 1)', () => {
-  it('lays a closed gate on the door piece of a gated open side, same footprint, after the door', () => {
+describe('roomParts gates (doorway kit: a gate of a kind goes into the doorway slot)', () => {
+  it('puts a closed gate into the doorway of a gated open side, after the doorway', () => {
     const parts = roomParts({ north: true, east: true, south: false, west: true, floorVariant: 'floor_base_01', gates: { north: 'closed', west: 'closed', south: 'closed' } });
     const names = parts.map((p) => p.name);
-    expect(names).toContain('gate_top_closed_01');
-    expect(names).toContain('gate_left_closed_01');
-    expect(names).not.toContain('gate_right_closed_01'); // east open but not gated
-    expect(names).not.toContain('gate_bottom_closed_01'); // south gated but closed → no door, no gate
-    const door = parts.find((p) => p.name === 'door_top_01')!, gate = parts.find((p) => p.name === 'gate_top_closed_01')!;
-    expect(gate).toMatchObject({ x: door.x + 2, y: door.y - 8, w: door.w - 4, h: door.h + 8, layer: 'door' }); // v9: exactly the clear opening, the lintel rising 8 px above the wall's top edge between the corridor walls; bars down to the sill
+    expect(names).toContain('gate_iron_top_closed_01');
+    expect(names).toContain('gate_iron_left_closed_01');
+    expect(names).not.toContain('gate_iron_right_closed_01'); // east open but not gated
+    expect(names).not.toContain('gate_iron_bottom_closed_01'); // south gated but closed → no doorway, no gate
+    const door = parts.find((p) => p.name === 'doorway_top_01')!, gate = parts.find((p) => p.name === 'gate_iron_top_closed_01')!;
+    expect(gate).toMatchObject({ x: doorway('north').slot.x, y: door.y - 8, w: doorway('north').slot.w, h: door.h + 8, layer: 'door' }); // v9: exactly the clear opening, the lintel rising 8 px above the wall's top edge between the corridor walls; bars down to the sill
     expect(gate.x + gate.w / 2).toBe(door.x + door.w / 2);
-    const sideDoor = parts.find((p) => p.name === 'door_left_01')!, sideGate = parts.find((p) => p.name === 'gate_left_closed_01')!;
-    expect(sideGate).toMatchObject({ x: sideDoor.x, y: sideDoor.y, w: sideDoor.w, h: sideDoor.h }); // v10 side gates: exactly the door rect — never past the wall, never over the band's stone
+    const sideDoor = parts.find((p) => p.name === 'doorway_left_01')!, sideGate = parts.find((p) => p.name === 'gate_iron_left_closed_01')!;
+    expect(sideGate).toMatchObject({ x: sideDoor.x, y: DOOR_Y, w: sideDoor.w, h: DOOR }); // v10 side gates: exactly the door rect — never past the wall, never over the band's stone
     expect(sideGate.y).toBeGreaterThanOrEqual(WALL_TOP); // never over the top band
     const south = roomParts({ north: false, east: false, south: true, west: false, floorVariant: 'floor_base_01', gates: { south: 'closed' } });
-    const bDoor = south.find((p) => p.name === 'door_bottom_01')!, bGate = south.find((p) => p.name === 'gate_bottom_closed_01')!;
-    expect(bGate).toMatchObject({ x: bDoor.x + 2, y: bDoor.y, w: bDoor.w - 4, h: 32 }); // v9 south 'hang': the clear opening, from 2 px inside the band's far edge (slot) hanging 24 px below it over the passage mouth — never onto the room floor
+    const bDoor = south.find((p) => p.name === 'doorway_bottom_01')!, bGate = south.find((p) => p.name === 'gate_iron_bottom_closed_01')!;
+    expect(bGate).toMatchObject({ x: doorway('south').slot.x, y: bDoor.y, w: doorway('south').slot.w, h: 32 }); // v9 south 'hang': the clear opening, from 2 px inside the band's far edge (slot) hanging 24 px below it over the passage mouth — never onto the room floor
     expect(parts.indexOf(gate)).toBeGreaterThan(parts.indexOf(door));
-    expect(roomParts({ north: true, east: false, south: false, west: false, floorVariant: 'floor_base_01' }).map((p) => p.name)).not.toContain('gate_top_closed_01');
-    expect(roomParts({ north: true, east: true, south: false, west: false, floorVariant: 'floor_base_01', gates: { north: 'open', east: 'closed' } }).map((p) => p.name)).toEqual(expect.arrayContaining(['gate_top_open_01', 'gate_right_closed_01'])); // gate-kit-02: raised gate on an unlocked door
+    expect(roomParts({ north: true, east: false, south: false, west: false, floorVariant: 'floor_base_01' }).map((p) => p.name)).not.toContain('gate_iron_top_closed_01');
+    expect(roomParts({ north: true, east: true, south: false, west: false, floorVariant: 'floor_base_01', gates: { north: 'open', east: 'closed' } }).map((p) => p.name)).toEqual(expect.arrayContaining(['gate_iron_top_open_01', 'gate_iron_right_closed_01'])); // gate-kit
+    expect(roomParts({ north: true, east: false, south: false, west: false, floorVariant: 'floor_base_01', gates: { north: 'closed' }, gateKind: 'iron' }).map((p) => p.name)).toContain('gate_iron_top_closed_01'); // the gate kind picks the sprite set that goes into the same doorway-02: raised gate on an unlocked door
   });
 });
 
@@ -157,7 +159,7 @@ describe('overlayParts', () => {
 
   it('decorates by level: clean rooms bare, worn rooms 2–3 pieces, weathered rooms 3–5 with at most one big piece', () => {
     for (const k of keys) {
-      const parts = overlayParts(k, ALL);
+      const parts = overlayParts(k, ALL); // all four doorways: the tightest case
       const level = wearLevelFor(k);
       if (level === 'clean') expect(parts).toEqual([]);
       if (level === 'worn') { expect(parts.length).toBeGreaterThanOrEqual(1); expect(parts.length).toBeLessThanOrEqual(3); }
@@ -190,10 +192,13 @@ describe('overlayParts', () => {
   it('only uses pieces that exist, uses every piece somewhere, and never repeats a decorated room in a 7×7 grid', () => {
     const few = ['overlay_floor_crack_01'];
     for (const k of keys) for (const p of overlayParts(k, few)) expect(p.name).toBe('overlay_floor_crack_01');
-    const used = new Set(keys.flatMap((k) => overlayParts(k, ALL).map((p) => p.name)));
+    // rooms have one to four doorways; the tallest side pieces and the widest band pieces only fit beside a wall WITHOUT one (the doorway pillars take the band next to the opening)
+    const sides = (k: string) => { const h = hash(k + ':sides'); return { north: !!(h & 1), east: !!(h & 2), south: !!(h & 4), west: !!(h & 8) }; };
+    const used = new Set(keys.flatMap((k) => overlayParts(k, ALL, sides(k)).map((p) => p.name)));
     expect([...used].sort()).toEqual([...ALL].sort());
     expect(overlayParts('x', [])).toEqual([]);
     const grid = Array.from({ length: 49 }, (_, i) => overlayParts(`toa:${i % 7},${Math.floor(i / 7)}`, ALL).map((p) => `${p.name}@${p.x},${p.y}`).join('+')).filter(Boolean);
+    for (const k of keys.slice(0, 200)) for (const p of overlayParts(k, ALL, sides(k))) for (const side of ['north', 'east', 'south', 'west'] as const) if (sides(k)[side]) { const d = doorway(side).rect; expect(p.x < d.x + d.w && d.x < p.x + p.w && p.y < d.y + d.h && d.y < p.y + p.h).toBe(false); } // never on a doorway the room has
     expect(new Set(grid).size).toBe(grid.length);
   });
 });

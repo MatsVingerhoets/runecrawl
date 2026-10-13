@@ -115,7 +115,27 @@ same lock via `input_palette`.
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.
 - Layering per corridor: base → overlay → transitions → key text / arrow.
 
-## Gates (Board HD v10, 2026-10-13 — one portcullis per blocked passage, three parts)
+## Doorways (doorway kit, 2026-10-13 — the doorway is an entity; gates are a kind placed into it)
+
+Every open side of a room gets a **doorway piece** drawn over the wall band (`roomKit.doorway(side)`; `scripts/doorway-kit.mjs`,
+hand-authored at 1×). One construction in four orientations: two **jamb pillars** — solid outlined sandstone posts that stand
+taller than the wall and show a lit cap + a south face (the kit's one depth cue) — over the band at both ends of the opening,
+8 px wide along a north/south wall (`DOORWAY_JAMB`), 10 px tall along an east/west wall (`DOORWAY_SIDE_JAMB`); between them the
+passage floor (the untouched door strip of board-hd-01, its 2-px sill kept at the room edge) sunk into a **recess** deepest at
+the far end of the tunnel, with 2-px **reveals** = the pillars' inner faces (east-pointing shaded, west-pointing lit,
+south-pointing a lit face, north-pointing the underside). The doorway exposes a **slot** (the 44-px clear opening) that a gate
+sprite of any kind is placed into: `gate_<kind>_<top|bottom|left|right>_<closed|open>_01` (`RoomSpec.gateKind`, default `iron`).
+
+| piece | size | where (cell px) | slot |
+|---|---|---|---|
+| `doorway_top_01` | 64 × 24 | (48, 0) | x 58–101, y 0–23 |
+| `doorway_bottom_01` | 64 × 16 | (48, 144) | x 58–101, y 144–159 |
+| `doorway_left_01` / `doorway_right_01` | 16 × 68 | (0, 50) / (144, 50) | y 62–105 |
+
+`/preview?scene=doorways` shows the four bare doorways in real walls; captures `/art/board-hd-04-doorways-v1-*.png`. The old
+`door_*_01` strips are now only the floor source of the doorway pieces.
+
+## Gates (Board HD v11 — the `iron` kind, one portcullis per blocked passage, three parts)
 
 One gate per locked door edge, on the **closed-room side**: `server/src/game/boards/grid.ts` points door edges into the deeper room
 (`from` → `to`), `client/src/game/mazeLayout.ts` draws the gate on the `to` room's threshold facing `from`. A doorway without a
@@ -133,9 +153,9 @@ is the SAME three parts, whatever the direction or state:
 
 | piece | size | where (cell px) | presentation |
 |---|---|---|---|
-| `gate_top_closed/open_01` | 44 × 32 | (58, −8) | the clear opening of the north door, face-on: lintel rows 0–5 from `wall_top_01` cols 2–45, four bars with 8-px gaps, one reinforcement, cast shadows, to the sill (`thresholdGate(open, 'wall_top_01')`) |
-| `gate_bottom_closed/open_01` | 44 × 32 | (58, 144) | the **same piece** with `wall_bottom_01` as the lintel, at the band's level so the band bridges the door; the bars hang 8 px over the door strip + 16 px into the corridor mouth (corridors draw before cells) |
-| `gate_left/right_closed/open_01` | 16 × 48 | (0, 60) / (144, 60) | the door rect — **a carved side doorway with a small gate inside it** (v10b, Zelda side doors as the perspective reference): the upper jamb's south face (six rows of `wall_top_01` face pixels, cols 25–40) stands over the top of the opening, then underside + slot (rows 6–7) and the recess over the opening; closed = two bars abutting at x 3 / 8 with 3 px of dark recess either side and 2 rows of recess floor below, no reinforcement; open = face + slot + a light recess fading down + tips (`sideGate(open)`) |
+| `gate_iron_top_closed/open_01` | 44 × 32 | (58, −8) | the clear opening of the north door, face-on: lintel rows 0–5 from `wall_top_01` cols 2–45, four bars with 8-px gaps, one reinforcement, cast shadows, to the sill (`thresholdGate(open, 'wall_top_01')`) |
+| `gate_iron_bottom_closed/open_01` | 44 × 32 | (58, 144) | the **same piece** with `wall_bottom_01` as the lintel, at the band's level so the band bridges the door; the bars hang 8 px over the door strip + 16 px into the corridor mouth (corridors draw before cells) |
+| `gate_iron_left/right_closed/open_01` | 16 × 48 | (0, 60) / (144, 60) | only the gate (v11): the housing's underside + slot rows over the doorway's top reveal, the gate's own recess shadow, two 5-px bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below; open = slot + light recess + tips (`sideGate(open)`). The doorway's pillars, reveals and recess come from `doorway_left/right_01` |
 
 Rects: `client/src/game/roomKit.ts` (`GATE_LINTEL 8`, `GATE_BARS 24`, the `doors` table in `roomParts()`), tests in
 `roomKit.test.ts` / `mazeLayout.test.ts`. `/preview?scene=gates` shows closed north / south / west and the open east threshold;

@@ -123,6 +123,12 @@ export const gatesSceneView: TeamView = {
   state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 };
 
+/**
+ * Doorways (board-hd-04 doorway kit): `/preview?scene=doorways` — the gates scene with NO doors on its edges, so the four
+ * doorway pieces (top / bottom / left / right) stand in real walls on their own, with nothing in their slots.
+ */
+export const doorwaysSceneView: TeamView = { ...gatesSceneView, board: { ...gatesSceneView.board, id: 'doorways-scene', name: 'Doorways scene' }, edges: gatesSceneView.edges.map(({ from, to }) => ({ from, to })) };
+
 /** `/preview?scene=intel` (sys-07): Team Green is a live rival next door; Team Blue is a Tracking Rune ghost in the scouted skeleton room, seen 12 minutes ago. */
 export const intelSceneTeams: TeamToken[] = [
   previewTeams[0]!,

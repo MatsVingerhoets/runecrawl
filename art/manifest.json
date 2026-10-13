@@ -170,7 +170,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls."
+      "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls. Since the doorway kit (2026-10-13) this strip is the floor SOURCE of doorway_*_01 (scripts/doorway-kit.mjs) and is no longer placed by roomKit itself."
     },
     {
       "name": "door_bottom_01",
@@ -179,7 +179,7 @@
       "h": 16,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls."
+      "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls. Since the doorway kit (2026-10-13) this strip is the floor SOURCE of doorway_*_01 (scripts/doorway-kit.mjs) and is no longer placed by roomKit itself."
     },
     {
       "name": "door_left_01",
@@ -188,7 +188,7 @@
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls."
+      "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls. Since the doorway kit (2026-10-13) this strip is the floor SOURCE of doorway_*_01 (scripts/doorway-kit.mjs) and is no longer placed by roomKit itself."
     },
     {
       "name": "door_right_01",
@@ -197,79 +197,115 @@
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls."
+      "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls. Since the doorway kit (2026-10-13) this strip is the floor SOURCE of doorway_*_01 (scripts/doorway-kit.mjs) and is no longer placed by roomKit itself."
     },
     {
-      "name": "gate_top_closed_01",
-      "file": "gate_top_closed_01.png",
+      "name": "doorway_top_01",
+      "file": "doorway_top_01.png",
+      "w": 64,
+      "h": 24,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Doorway kit (board-hd-04, owner 2026-10-13: \"the doorway is an entity and different gates can be put into it\"; scripts/doorway-kit.mjs, hand-authored, no image generation). North doorway, 64×24 at cell (48, 0): two 8-px jamb pillars (outline, cap, south face) over the band at both ends of the opening, the passage floor (door_top_01 cols 2–45, its sill kept at the room edge) sunk into a recess deepest at the corridor end, 2-px reveals = the pillars' inner faces (east-pointing shaded, west-pointing lit). Slot x 58–101."
+    },
+    {
+      "name": "doorway_bottom_01",
+      "file": "doorway_bottom_01.png",
+      "w": 64,
+      "h": 16,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Doorway kit (board-hd-04, owner 2026-10-13: \"the doorway is an entity and different gates can be put into it\"; scripts/doorway-kit.mjs, hand-authored, no image generation). South doorway, 64×16 at cell (48, 144): the same construction at the band's height, sill at the room edge (top), recess deepest at the corridor end (bottom). Slot x 58–101."
+    },
+    {
+      "name": "doorway_left_01",
+      "file": "doorway_left_01.png",
+      "w": 16,
+      "h": 68,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Doorway kit (board-hd-04, owner 2026-10-13: \"the doorway is an entity and different gates can be put into it\"; scripts/doorway-kit.mjs, hand-authored, no image generation). West doorway, 16×68 at cell (0, 50): two 10-px-tall jamb pillars above and below the opening (cap + south face — posts taller than the wall), the floor (door_left_01 rows 2–45, sill at the room edge) sunk into a recess deepest at the far end (x 0), the top pillar's inner face as a lit reveal, the bottom one's hidden face as its underside. Slot y 62–105."
+    },
+    {
+      "name": "doorway_right_01",
+      "file": "doorway_right_01.png",
+      "w": 16,
+      "h": 68,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Doorway kit (board-hd-04, owner 2026-10-13: \"the doorway is an entity and different gates can be put into it\"; scripts/doorway-kit.mjs, hand-authored, no image generation). East doorway, 16×68 at cell (144, 50): mirror of doorway_left_01 (sill at x 0–1, recess deepest at x 15). Slot y 62–105."
+    },
+    {
+      "name": "gate_iron_top_closed_01",
+      "file": "gate_iron_top_closed_01.png",
       "w": 44,
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). North: 44×32 at cell (58, −8) = the clear opening; frame = lintel (rows 0–5, the top wall's own course from wall_top_01 cols 2–45, raised above the wall's edge over the passage mouth) + underside + slot + translucent recess; barrier = four 5-px warm-iron bars (5-step ramp, seeded wear, one reinforcement, cast shadows) from the slot to the sill. Closed: the bars span the opening."
+      "$comment": "Iron gate kind for the doorway kit (gate_<kind>_<side>_<state>_01 goes into doorway_<side>_01's slot; roomKit doorway()). Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). North: 44×32 at cell (58, −8) = the clear opening; frame = lintel (rows 0–5, the top wall's own course from wall_top_01 cols 2–45, raised above the wall's edge over the passage mouth) + underside + slot + translucent recess; barrier = four 5-px warm-iron bars (5-step ramp, seeded wear, one reinforcement, cast shadows) from the slot to the sill. Closed: the bars span the opening."
     },
     {
-      "name": "gate_bottom_closed_01",
-      "file": "gate_bottom_closed_01.png",
+      "name": "gate_iron_bottom_closed_01",
+      "file": "gate_iron_bottom_closed_01.png",
       "w": 44,
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). South: the same 44×32 piece at cell (58, 144) — the lintel is the bottom band's own course (wall_bottom_01 cols 2–45) at the band's level, so the band bridges the door; the bars hang 8 px over the door strip and 16 px into the corridor mouth (corridors draw before cells). Closed: the bars span the opening."
+      "$comment": "Iron gate kind for the doorway kit (gate_<kind>_<side>_<state>_01 goes into doorway_<side>_01's slot; roomKit doorway()). Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). South: the same 44×32 piece at cell (58, 144) — the lintel is the bottom band's own course (wall_bottom_01 cols 2–45) at the band's level, so the band bridges the door; the bars hang 8 px over the door strip and 16 px into the corridor mouth (corridors draw before cells). Closed: the bars span the opening."
     },
     {
-      "name": "gate_left_closed_01",
-      "file": "gate_left_closed_01.png",
+      "name": "gate_iron_left_closed_01",
+      "file": "gate_iron_left_closed_01.png",
       "w": 16,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10b east/west (board-hd-04, owner 2026-10-13, Zelda side-door reference for perspective only: a recessed side doorway in the wall with a gate inside that recessed opening; sideGate() in scripts/gate-arch-hd.mjs). The door rect, 16×48 at cell (0, 60), three parts: (1) permanent doorway/recess — the upper jamb's south face (wall_top_01 face pixels, rows 0–5) standing over the top of the opening, underside + slot (rows 6–7), a translucent recess over the opening (rows 8–45); (2) closed barrier — a small gate inside the recess: two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below, seeded wear, cast shadow right, the slot's shadow over the roots; (3) open — face + slot + light recess + 4-px tips. Closed: the bars span the recess."
+      "$comment": "Iron gate kind for the doorway kit (gate_<kind>_<side>_<state>_01 goes into doorway_<side>_01's slot; roomKit doorway()). Gate v11 east/west: 16×48 at cell (0, 60) — the slot rows (underside + slot) over the doorway's top reveal, the gate's recess shadow over the opening, two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below; closed: the bars span the opening. The doorway (pillars, reveals, recess) is doorway_left_01."
     },
     {
-      "name": "gate_right_closed_01",
-      "file": "gate_right_closed_01.png",
+      "name": "gate_iron_right_closed_01",
+      "file": "gate_iron_right_closed_01.png",
       "w": 16,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10b east/west (board-hd-04, owner 2026-10-13, Zelda side-door reference for perspective only: a recessed side doorway in the wall with a gate inside that recessed opening; sideGate() in scripts/gate-arch-hd.mjs). The door rect, 16×48 at cell (144, 60), three parts: (1) permanent doorway/recess — the upper jamb's south face (wall_top_01 face pixels, rows 0–5) standing over the top of the opening, underside + slot (rows 6–7), a translucent recess over the opening (rows 8–45); (2) closed barrier — a small gate inside the recess: two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below, seeded wear, cast shadow right, the slot's shadow over the roots; (3) open — face + slot + light recess + 4-px tips. Closed: the bars span the recess."
+      "$comment": "Iron gate kind for the doorway kit (gate_<kind>_<side>_<state>_01 goes into doorway_<side>_01's slot; roomKit doorway()). Gate v11 east/west: 16×48 at cell (144, 60) — the slot rows (underside + slot) over the doorway's top reveal, the gate's recess shadow over the opening, two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below; closed: the bars span the opening. The doorway (pillars, reveals, recess) is doorway_right_01."
     },
     {
-      "name": "gate_top_open_01",
-      "file": "gate_top_open_01.png",
+      "name": "gate_iron_top_open_01",
+      "file": "gate_iron_top_open_01.png",
       "w": 44,
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). North: 44×32 at cell (58, −8) = the clear opening; frame = lintel (rows 0–5, the top wall's own course from wall_top_01 cols 2–45, raised above the wall's edge over the passage mouth) + underside + slot + translucent recess; barrier = four 5-px warm-iron bars (5-step ramp, seeded wear, one reinforcement, cast shadows) from the slot to the sill. Open: slot + light recess + 4-px bar tips, the opening clear."
+      "$comment": "Iron gate kind for the doorway kit (gate_<kind>_<side>_<state>_01 goes into doorway_<side>_01's slot; roomKit doorway()). Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). North: 44×32 at cell (58, −8) = the clear opening; frame = lintel (rows 0–5, the top wall's own course from wall_top_01 cols 2–45, raised above the wall's edge over the passage mouth) + underside + slot + translucent recess; barrier = four 5-px warm-iron bars (5-step ramp, seeded wear, one reinforcement, cast shadows) from the slot to the sill. Open: slot + light recess + 4-px bar tips, the opening clear."
     },
     {
-      "name": "gate_bottom_open_01",
-      "file": "gate_bottom_open_01.png",
+      "name": "gate_iron_bottom_open_01",
+      "file": "gate_iron_bottom_open_01.png",
       "w": 44,
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). South: the same 44×32 piece at cell (58, 144) — the lintel is the bottom band's own course (wall_bottom_01 cols 2–45) at the band's level, so the band bridges the door; the bars hang 8 px over the door strip and 16 px into the corridor mouth (corridors draw before cells). Open: slot + light recess + 4-px bar tips, the opening clear."
+      "$comment": "Iron gate kind for the doorway kit (gate_<kind>_<side>_<state>_01 goes into doorway_<side>_01's slot; roomKit doorway()). Gate v10 (board-hd-04, owner 2026-10-13: one gate system of three parts — fixed doorway frame, closed barrier, open remainder; scripts/gate-arch-hd.mjs). South: the same 44×32 piece at cell (58, 144) — the lintel is the bottom band's own course (wall_bottom_01 cols 2–45) at the band's level, so the band bridges the door; the bars hang 8 px over the door strip and 16 px into the corridor mouth (corridors draw before cells). Open: slot + light recess + 4-px bar tips, the opening clear."
     },
     {
-      "name": "gate_left_open_01",
-      "file": "gate_left_open_01.png",
+      "name": "gate_iron_left_open_01",
+      "file": "gate_iron_left_open_01.png",
       "w": 16,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10b east/west (board-hd-04, owner 2026-10-13, Zelda side-door reference for perspective only: a recessed side doorway in the wall with a gate inside that recessed opening; sideGate() in scripts/gate-arch-hd.mjs). The door rect, 16×48 at cell (0, 60), three parts: (1) permanent doorway/recess — the upper jamb's south face (wall_top_01 face pixels, rows 0–5) standing over the top of the opening, underside + slot (rows 6–7), a translucent recess over the opening (rows 8–45); (2) closed barrier — a small gate inside the recess: two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below, seeded wear, cast shadow right, the slot's shadow over the roots; (3) open — face + slot + light recess + 4-px tips. Open: the obstruction retracted, the passage reads traversable."
+      "$comment": "Iron gate kind for the doorway kit (gate_<kind>_<side>_<state>_01 goes into doorway_<side>_01's slot; roomKit doorway()). Gate v11 east/west: 16×48 at cell (0, 60) — the slot rows (underside + slot) over the doorway's top reveal, the gate's recess shadow over the opening, two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below; open: slot + light recess + 4-px tips. The doorway (pillars, reveals, recess) is doorway_left_01."
     },
     {
-      "name": "gate_right_open_01",
-      "file": "gate_right_open_01.png",
+      "name": "gate_iron_right_open_01",
+      "file": "gate_iron_right_open_01.png",
       "w": 16,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v10b east/west (board-hd-04, owner 2026-10-13, Zelda side-door reference for perspective only: a recessed side doorway in the wall with a gate inside that recessed opening; sideGate() in scripts/gate-arch-hd.mjs). The door rect, 16×48 at cell (144, 60), three parts: (1) permanent doorway/recess — the upper jamb's south face (wall_top_01 face pixels, rows 0–5) standing over the top of the opening, underside + slot (rows 6–7), a translucent recess over the opening (rows 8–45); (2) closed barrier — a small gate inside the recess: two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below, seeded wear, cast shadow right, the slot's shadow over the roots; (3) open — face + slot + light recess + 4-px tips. Open: the obstruction retracted, the passage reads traversable."
+      "$comment": "Iron gate kind for the doorway kit (gate_<kind>_<side>_<state>_01 goes into doorway_<side>_01's slot; roomKit doorway()). Gate v11 east/west: 16×48 at cell (144, 60) — the slot rows (underside + slot) over the doorway's top reveal, the gate's recess shadow over the opening, two 5-px warm-iron bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below; open: slot + light recess + 4-px tips. The doorway (pillars, reveals, recess) is doorway_right_01."
     },
     {
       "name": "boss_wall_top_01",
