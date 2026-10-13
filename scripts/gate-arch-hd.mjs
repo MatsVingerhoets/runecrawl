@@ -94,12 +94,10 @@ save('gate_bottom_open_01', thresholdGate(true, 'hang'));
  * under the slot, the opening clear. Rejected candidates (history 0757ee5): the housing seen from above (a thin strip) and
  * bars crossing the band (a side rail). Left and right are identical: the light stays top-left.
  */
-function sideGate9(open, side) {
+function sideGate9(open, _side) {
   const W = 16, H = 48, c = canvas(W, H); const { put, rect } = c;
-  const col = (k) => (side === 'left' ? W - 1 - k : k);
   const darken = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4, d = c.png.data; if (d[o + 3] === 255) { const f = 1 - a / 255; d[o] = Math.round(d[o] * f); d[o + 1] = Math.round(d[o + 1] * f); d[o + 2] = Math.round(d[o + 2] * f); } else { d[o] = 0; d[o + 1] = 0; d[o + 2] = 0; d[o + 3] = Math.min(255, Math.max(d[o + 3], a)); } };
   const oy0 = 2, oh = 44; // the clear opening, rows 2–45
-  const bars = [3, 15, 27, 39]; // bar positions along the opening (5 px each, pitch 12), centred
   {
     // a narrow vertical slice of the north gate (owner 2026-10-13): slot along the top edge of the opening, two 5-px bars running
     // from under it to the bottom edge over the recess, one reinforcement across, cast shadows to the right — same system, 16 px wide
