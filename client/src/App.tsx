@@ -19,9 +19,9 @@ import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
 import { GATE_PREVIEW } from './game/roomKit';
-// dev: doorway-west-01 — `/preview?scene=doorway&gates=1` shows the gate leaves: closed in the middle room's west doorway, open in its east
+// dev: doorway-west-01 — `/preview?scene=doorway&gates=1`: the middle room's west doorway closed (leaves in the opening), its east open (panel only)
 if (import.meta.env.DEV && window.location.pathname === '/preview' && new URLSearchParams(window.location.search).has('gates')) {
-  GATE_PREVIEW['dw-4'] = { west: 'gate_closed_01', east: 'gate_open_01' };
+  GATE_PREVIEW['dw-4'] = { west: 'gate_leaves_01' };
 }
 import { bossDoorSceneView, contentSceneTeams, contentSceneView, doorwaySceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';

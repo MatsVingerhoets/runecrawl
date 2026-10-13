@@ -40,8 +40,8 @@ stuff to follow the newer more detailed style."
 The floor stays quiet; the Egyptian / pyramid-tomb character lives in the walls and content:
 - **Top wall band:** sandstone blocks with a carved strip of hieroglyphs (eye, ankh, scarab, birds, reeds), faded teal / red paint in the carvings, a thin worn-gold trim.
 - **Side + bottom walls, corners:** the same sandstone blocks. ~~Corners as lotus pillars~~ rejected (owner 2026-10-11): a pillar split over the top and bottom corners reads as one pillar torn in two. **Rule: every ornament must be complete inside ONE kit piece; judge each wall as a whole column / row, not each piece alone.** The side walls carry doorways, so no full-height pillar either.
-- **Doorways:** one compact module per side from the wall stone inside the wall strip — round 4 `doorway_left_01` / `doorway_right_01` (2026-10-13, `ROOM-KIT.md` §Doorways: housing stones with a pocket above and below the opening, grooves as the leaves' track, the sunken opening, a sill at the room face); rounds 1 (box), 2 (strip) and 3 (solid jambs) are in `art/gen/candidates/`. Awaiting the owner's verdict on the side pair before north / south.
-- **Gates:** candidate `gate_closed_01` / `gate_open_01` (`ROOM-KIT.md` §Gates): two barred iron leaves that slide out of the housings and meet in the opening; dev preview only until approved.
+- **Doorways:** round 5 (2026-10-13) copies the owner's RD concept render: a wooden plank panel standing inside the room at each side threshold (`housing_west_01` / `housing_east_01`, `ROOM-KIT.md` §Doorways); the opening stays the plain strip. Rounds 1–4 (stone jambs / pockets authored from the wall stone instead of the picture) were rejected and removed. Awaiting the owner's verdict before north / south.
+- **Gates:** candidate `gate_leaves_01`: two wood-framed barred leaves (the render's north-gate construction) meeting in the side opening; open = stowed in the panel, no sprite. Dev preview only until approved.
 - **Content:** entrance as a pyramid doorway, chest with gold trim, scarab / ankh accents.
 
 ## 1. Density
