@@ -10,7 +10,7 @@
  * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
-import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
+import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, GATE_PREVIEW, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
@@ -117,12 +117,14 @@ export function mazeLayout(
       const config: RoomContentConfig = r && state !== 'unknown' && (r.kind || r.name || r.enemy)
         ? resolveContent({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, reward: r.reward, enemy: r.enemy }, available, r.name ?? '', state === 'known' ? 'unknown' : undefined)
         : { type: 'empty', label: '' };
+      const doors = { north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0) };
       cells.push({
         x, y, id: r?.id, state, key, ...(intel ? { intel } : {}),
-        north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0),
+        ...doors,
+        ...(r && GATE_PREVIEW[r.id] ? { gates: GATE_PREVIEW[r.id] } : {}),
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
-        overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames),
+        overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames, doors),
         config,
         content: configParts(config),
       });

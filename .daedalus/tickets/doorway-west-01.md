@@ -1,5 +1,5 @@
 ---
-title: Redesign the west doorway as a built architectural feature
+title: Side doorways as a built system — housings + sliding barred leaves (west closed, east open)
 status: doing
 created: 2026-10-13
 updated: 2026-10-13
@@ -12,10 +12,14 @@ Acceptance criteria:
 - [x] the doorway module built from the board's own wall stone by `scripts/board-hd-doorway.mjs` (round 3: `doorway_left_01`, 16 × 80 inside the wall strip — jambs, grooves, sunken socket, sill); the 44-px opening stays fully traversable, no gameplay / connectivity change
 - [x] captures at zoom 1 shown to the owner (round 1 `/art/doorway-west-01-compare.png`; round 2 `/art/doorway-west-01-variants.png` + `-zoom3.png`; round 3 `/art/doorway-west-01-v3.png` + `-v3-zoom3.png`)
 - [x] lint + tests green, atlas rebuilt
-- [ ] owner reviews the design before the other sides are touched
+- [x] gate test (owner): a closed iron grille prototype in the round-3 socket — spans, mounts via the grooves, frontal convention; not committed
+- [x] round 4: east + west as one system — `doorway_left_01` / `doorway_right_01` (housings with pockets, grooves, sunken opening, sill) + `gate_closed_01` / `gate_open_01` leaves (closed west, open east), captures `/art/doorway-system-01.png` + `-zoom4.png`
+- [ ] owner reviews the side pair + leaves before north / south and before any gameplay wiring
 
 2026-10-13: v1 built (jambs 36 × 18 through the wall thickness, 4 px proud; two-stone threshold, 8 px; 2-px recess shadow); v1's 6-px near-floor threshold read as a stray line at zoom 1 → v3 tones one step below the wall top. Found and fixed on the way: the initial camera could sit on a half pixel (1-px seams along the walls). Waiting for the owner's review before north / south / east.
 
 2026-10-13 (later): round 1 REJECTED by the owner — "reads like a box attached to the wall", too bulky, awkward, interrupts the wall rhythm. Round 2 keeps the module idea but shrinks it into the wall strip (16 × 64): small jamb stones + a thin sill; two candidates, flush (`_01`) and a 3-px recess (`_02`), shown side by side. Waiting for the owner's pick.
 
 2026-10-13 (round 3): round 2 rejected ("not it"; no thin strips / edge tweaks). Round 3 follows the owner's part list: upper + lower jamb stones at the corridor band's height, a distinct sunken socket with grooves between them for a later gate, a sill at the room face, subtle shadow only; still inside the wall strip. Waiting for the verdict.
+
+2026-10-13 (gate test → round 4): the owner paused refinement for a gate test (a 12 × 44 closed grille in the round-3 socket; verdict: it spans and mounts, 16-px wall depth caps the visible gate at 12 px), then sent an RD concept render as inspiration: side housings + barred leaves, east/west as one family, no swinging leaf. Round 4 built: the jamb stones become housings with a pocket each, the east wall gets the mirrored piece, two sliding barred leaves as an overlay — closed shown on the west, open on the east (`/preview?scene=doorway&gates=1`). Wear keep-out now follows the room's real doors. Waiting for the verdict.

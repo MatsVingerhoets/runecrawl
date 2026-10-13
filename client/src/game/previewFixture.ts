@@ -107,15 +107,17 @@ export const contentSceneTeams: TeamToken[] = [];
  * (wear never sits on a doorway); the current room is the boss alcove, so no hero or frame covers the rooms.
  */
 export const doorwaySceneView: TeamView = {
-  board: { id: 'doorway-scene', name: 'Doorway scene', labyrinths: [{ id: 'dw', name: 'Doorway — west', theme: 'toa', grid: { cols: 2, rows: 1 } }] },
+  board: { id: 'doorway-scene', name: 'Doorway scene', labyrinths: [{ id: 'dw', name: 'Doorways — west closed, east open', theme: 'toa', grid: { cols: 3, rows: 1 } }] },
   rooms: [
     { id: 'dw-3', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 0, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) }, // no rat art → an empty room
-    { id: 'dw-4', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 1, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
-    { id: 'dw-boss', labyrinth: 'dw', kind: 'boss', name: 'Tombs of Amascut', x: 2, y: 0, visited: false, task: { title: 'Tombs of Amascut: any unique', options: [[{ items: ["Osmumten's fang"], count: 1 }]] } },
+    { id: 'dw-4', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 1, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) }, // the middle room carries the gates (`&gates=1`)
+    { id: 'dw-1', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 2, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
+    { id: 'dw-boss', labyrinth: 'dw', kind: 'boss', name: 'Tombs of Amascut', x: 3, y: 0, visited: false, task: { title: 'Tombs of Amascut: any unique', options: [[{ items: ["Osmumten's fang"], count: 1 }]] } },
   ],
   edges: [
     { from: 'dw-3', to: 'dw-4' },
-    { from: 'dw-4', to: 'dw-boss' },
+    { from: 'dw-4', to: 'dw-1' },
+    { from: 'dw-1', to: 'dw-boss' },
   ],
   state: { currentRoom: 'dw-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 };

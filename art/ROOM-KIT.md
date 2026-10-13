@@ -77,7 +77,7 @@ same name. Kinds and parts:
 - `floor_base_01`, `floor_base_02`, …
 - `wall_top_01`, `wall_left_01`, `wall_right_01`, `wall_bottom_01`
 - `corner_tl_01`, `corner_tr_01`, `corner_bl_01`, `corner_br_01`
-- `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (the passage strips); `doorway_left_01` (the west doorway module, §Doorways)
+- `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (the passage strips); `doorway_left_01` / `doorway_right_01` (the side doorway modules, §Doorways); `gate_closed_01` / `gate_open_01` (the leaves, §Gates, candidates)
 - `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_left/right/top/bottom_01`
 - `overlay_corridor_crack_01`, `overlay_corridor_rubble_01`, `overlay_corridor_sand_01`
 - wear: `overlay_hiero_fade/gap_NN`, `overlay_ledge_crack/block/chip_NN` (topWall); `overlay_wall_crack/corner/chip/streak/discolour/notch_NN` (sideWall); `overlay_bottom_chip/crack/block_NN` (bottomEdge); `overlay_floor_crack/wear/scuff/stain/sand_NN` (floor); `overlay_sand_edge_NN`, `overlay_corner_dust_<corner>`, `overlay_corner_rubble_NN`, `overlay_fragment_NN` (corner); big: `*_long_NN`, `*_wide_NN`, `*_big_NN`, `overlay_collapse_NN` — the set is defined in `scripts/wear-overlays.mjs`
@@ -116,39 +116,47 @@ same lock via `input_palette`.
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.
 - Layering per corridor: base → overlay → transitions → key text / arrow.
 
-## Doorways (doorway-west-01, owner 2026-10-13: "a compact sandstone side doorway … a clear upper jamb and lower jamb … between the jambs a distinct doorway socket where a gate can later be placed")
+## Doorways (doorway-west-01, round 4 — owner 2026-10-13: "side doorway housings and barred door leaves … one coherent system … west CLOSED, east OPEN")
 
-A doorway is a **dedicated module**, not a hole: the plain floor strip through the wall (`door_*_01`) stays the
-opening, and ONE compact doorway piece per side frames it from the board's own wall stone, **inside the wall strip's own
-footprint** — the corridor's end block, the wall courses beyond the jambs and the floor are untouched. Rejected on the
-way (owner, same day, in `art/gen/candidates/`): round 1 `doorway_left_v1_box` (36 × 80 across the shared wall, jambs 4 px
-proud: "a box attached to the wall, too bulky"), round 2 `doorway_left_v2_flush` / `_v2_recess` (16 × 64, 10-px jambs,
-3-px sill: "a thin strip / small wall-edge tweak"). The west side is the prototype; north / south / east keep their
-strips until the owner has approved it. No gates, no metal, no ornament — a gate, when designed, hangs in the socket.
+A side doorway is a **dedicated module**, not a hole: the plain floor strip through the wall (`door_left_01` /
+`door_right_01`) stays the opening, and ONE compact piece per side frames it from the board's own wall stone, **inside
+the wall strip's own footprint** — the corridor's end block, the wall courses beyond and the floor are untouched. East
+and west are the same drawing mirrored (`doorway_left_01` / `doorway_right_01`, 16 × 96 at room **(0, 36)** /
+**(144, 36)**, `DOORWAY_WEST` / `DOORWAY_EAST`, `scripts/board-hd-doorway.mjs`). The gate is part of the same system: two
+barred leaves that slide along the wall — out of the housings into the opening (closed), back into the housings (open).
+No swinging leaf, nothing in the room. Rejected on the way (owner, same day, in `art/gen/candidates/`): round 1
+`doorway_left_v1_box` (36 × 80 across the shared wall: "a box attached to the wall"), round 2 `_v2_flush` / `_v2_recess`
+(16 × 64: "a thin strip / wall-edge tweak"), round 3 `_v3_jambs` (16 × 80, solid jamb stones — superseded by the
+housings once the RD concept showed where the leaves go). North / south keep their plain strips until the side pair is
+approved.
 
-`doorway_left_01` (round 3) is 16 × 80 at room **(0, 44)** (`DOORWAY_WEST`, `scripts/board-hd-doorway.mjs`):
-
-| part | where (room px) | what |
+| part | where (room px, west; east mirrored) | what |
 |---|---|---|
-| upper / lower jamb | x 0–16, y 44–60 and 108–124 | a dressed stone 16 × 16 each — the height of the corridor's wall band, so band end block → jamb → wall read as one line; 1-px mortar joints to the course beyond and to the corridor block, lit top + left (`966b49`), shaded right + bottom (`634630` / `593f2b`), the wall's base line continued on the room side; fill = an untouched crop of a wall-stone block |
-| grooves | y 60–62 and 106–108 | 2 px dark (`3d2c1e` + `2c2016`) between each jamb and the opening — the gate's track; where the strip's jamb lines were |
-| socket | x 0–13, y 62–106 | the 44-px opening floor (`door_left_01` crop) one step DOWN in its own tones (it lies in the wall's shadow); a 2-px shadow under the upper jamb; a 1-px shaded lip on the corridor side |
-| sill | x 13–16, y 62–106 | 3 px at the room face: lit edge `77553a`, flat `6d4e35`, shaded `593f2b` — the threshold step into the room |
+| upper / lower housing | x 0–16, y 36–60 and 108–132 | a stone frame 16 × 24 (1-px mortar joint to the course beyond and to the corridor block, lit far row + corridor-side column `966b49`, shaded room-side column `634630`, the wall's base line on the room side) around a **pocket** 12 × 22 open towards the opening — the opening's floor texture continued into the slot, shaded (0.60–0.76) so it reads as a recess, not a pit; lit side wall on the corridor side |
+| grooves | y 60–62 and 106–108 | 2 px dark (`3d2c1e` + `2c2016`) across the wall between each housing and the opening — the leaves' track |
+| opening | x 0–13, y 62–106 | the 44-px floor strip one step DOWN in its own tones; a 2-px shadow under the upper groove; a 1-px shaded lip on the corridor side |
+| sill | x 13–16, y 62–106 | 3 px at the room face: lit edge `77553a`, flat `6d4e35`, shaded `593f2b` |
 
-Rules: the clear opening stays 44 px (gameplay, corridor strip and hero path untouched); wear keeps off every door piece
-(`WEAR_KEEP_OUT`). `WEST_DOORWAY.name` picks the frame in use (dev: `/preview?scene=doorway&doorway=NN` compares a
-candidate in place). Camera: the initial world position is rounded to whole pixels (`PixiBoard` initial camera) — on a
-half pixel `roundPixels` split neighbouring sprites (a 1-px sliver beside the left wall, a mortar line across the opening
-at 1920 × 950).
+Rules: the clear opening stays 44 px (gameplay, corridor strip and hero path untouched). Wear keeps off the door pieces a
+room really has (`wearKeepOut(doors)`): beside a side doorway the wall column has no room for a chip, so side-wall wear
+only sits on doorless sides, and a zone that cannot place a piece is skipped for the next in the room's order. Camera:
+the initial world position is rounded to whole pixels (`PixiBoard`) — on a half pixel `roundPixels` split neighbouring
+sprites.
 
-Captures: `/art/doorway-west-01-v3.png` (zoom 1), `/art/doorway-west-01-v3-zoom3.png` (3×); earlier rounds
-`/art/doorway-west-01-compare.png`, `-zoom3.png` (round 1), `-variants.png`, `-variants-zoom3.png` (round 2).
+Captures: `/art/doorway-system-01.png` (zoom 1: west closed, east open in the middle room; empty housings in the
+others), `/art/doorway-system-01-zoom4.png` (4×); earlier rounds `/art/doorway-west-01-v3.png` + `-v3-zoom3.png`
+(round 3), `-variants.png` + `-variants-zoom3.png` (round 2), `-compare.png` + `-zoom3.png` (round 1).
 
-## Gates
+## Gates (candidate, round 4 — same ticket)
 
-None yet. Every gate and doorway attempt so far (gate kits v1–v3, Board HD gate rounds v2–v11, the doorway kit) was
-removed on 2026-10-13 at the owner's request for a fresh start; they live only in git history before that date. A locked
-edge is gameplay-only on the board until a new gate design is approved.
+`gate_closed_01` / `gate_open_01` (12 × 96, `scripts/board-hd-doorway.mjs`) are transparent overlays on the doorway's
+middle column (room (2, 36) / (146, 36), `GATE_RECT`), drawn above the doorway piece: two barred iron leaves 12 × 22
+(1-px frame, three vertical bars — lit `5c5c66` + dark `26262c` columns with transparent gaps — and a 3-px rail
+`5c5c66` / `3a3a42` / `26262c` on the meeting edge; outline `141416`). **Closed:** the leaves meet in the middle of the
+opening (rails at y 81–87), the pockets empty. **Open:** each leaf parked in its housing's pocket (rails at the groove
+mouths), the 44-px opening clear. Frontal convention (a true top-down gate across a side passage would be a 2-px
+line). Dev preview only: `RoomSpec.gates` (`GATE_PREVIEW`, `/preview?scene=doorway&gates=1` puts closed on the middle
+room's west and open on its east); no gameplay wiring until the owner approves the system.
 
 ## Boss room (boss-teleport 3, owner 2026-09-29)
 

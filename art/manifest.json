@@ -203,10 +203,37 @@
       "name": "doorway_left_01",
       "file": "doorway_left_01.png",
       "w": 16,
-      "h": 80,
+      "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "Doorway kit, west (doorway-west-01 round 3): one piece inside the west wall strip at room (0, 44) — a dressed jamb stone 16×16 above and below the 44-px opening (the corridor band's height; untouched wall-stone block crops + the kit's edge tones) each ending in a 2-px groove, the opening = the door_left_01 strip one step down in its own tones (the socket), a 2-px shadow under the top jamb, a 3-px sill at the room face. Built by scripts/board-hd-doorway.mjs."
+      "$comment": "Doorway system, west (doorway-west-01 round 4): one piece inside the west wall strip at room (0, 36) — a HOUSING 16×24 above and below the 44-px opening: a stone frame (mortar joint, lit top, the wall's lit / shaded columns, base line on the room side) around a dark 12×22 pocket open towards the doorway, each ending in a 2-px groove (the leaf's track); the opening = the door_left_01 strip one step down in its own tones, a 2-px shadow, a 3-px sill at the room face. scripts/board-hd-doorway.mjs."
+    },
+    {
+      "name": "doorway_right_01",
+      "file": "doorway_right_01.png",
+      "w": 16,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Doorway system, east: the west piece's counterpart at room (144, 36) — base line + sill on the room side (x 0–3), lit column and mortar joint on the corridor side, floor from the door_right_01 strip. scripts/board-hd-doorway.mjs."
+    },
+    {
+      "name": "gate_closed_01",
+      "file": "gate_closed_01.png",
+      "w": 12,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Gate leaves, CLOSED (candidate, round 4): overlay on the doorway's middle 12 px (room (2, 36) / (146, 36)) — two barred iron leaves 12×22 meeting in the opening (meeting rails + a dark seam), the housings' pockets empty. Frontal, basic geometry, dark iron, one highlight. scripts/board-hd-doorway.mjs."
+    },
+    {
+      "name": "gate_open_01",
+      "file": "gate_open_01.png",
+      "w": 12,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Gate leaves, OPEN (candidate, round 4): the same leaves stowed in the housings' pockets (meeting rails at the groove mouths), the opening clear. scripts/board-hd-doorway.mjs."
     },
     {
       "name": "boss_wall_top_01",

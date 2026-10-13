@@ -18,11 +18,10 @@ import { BOSS_REWARD_HOLD_MS, grantedLine, holdsForBossSequence, rerollLine } fr
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
-import { WEST_DOORWAY } from './game/roomKit';
-// dev: doorway-west-01 — `/preview?scene=doorway&doorway=02` shows the recessed west doorway candidate instead of the flush one
-if (import.meta.env.DEV && window.location.pathname === '/preview') {
-  const v = new URLSearchParams(window.location.search).get('doorway');
-  if (v) WEST_DOORWAY.name = `doorway_left_${v}`;
+import { GATE_PREVIEW } from './game/roomKit';
+// dev: doorway-west-01 — `/preview?scene=doorway&gates=1` shows the gate leaves: closed in the middle room's west doorway, open in its east
+if (import.meta.env.DEV && window.location.pathname === '/preview' && new URLSearchParams(window.location.search).has('gates')) {
+  GATE_PREVIEW['dw-4'] = { west: 'gate_closed_01', east: 'gate_open_01' };
 }
 import { bossDoorSceneView, contentSceneTeams, contentSceneView, doorwaySceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';

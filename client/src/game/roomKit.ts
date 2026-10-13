@@ -23,16 +23,21 @@ export const FLOOR_RECT = { x: WALL, y: WALL_TOP, w: CELL - 2 * WALL, h: CELL - 
 export const DOOR_X = (CELL - DOOR) / 2; // 56
 export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
 /**
- * West doorway (doorway-west-01, owner 2026-10-13: a compact sandstone side doorway — clear upper and lower jambs framing
- * the opening, between them a distinct doorway SOCKET where a gate can later hang, subtle depth only, mostly flush).
- * ONE piece inside the west wall strip's own footprint: a dressed jamb stone (16 × JAMB, the corridor band's height)
- * above and below the 44-px opening, each ending in a 2-px groove; the opening's floor a step down with a 3-px sill at
- * the room face. North / south / east keep the plain strips until the owner has judged it.
+ * Doorway system, east + west (doorway-west-01 round 4, owner 2026-10-13): compact HOUSINGS built into the wall above
+ * and below the opening, and two barred LEAVES that meet in the doorway when closed and slide back into the housings
+ * when open (no swinging leaf, nothing in the room). ONE piece per side inside the wall strip's own footprint: a dressed
+ * housing stone (16 × HOUSING, a framed dark pocket open towards the opening) above and below the 44-px opening, each
+ * ending in a 2-px groove (the leaves' track); the opening's floor a step down with a 3-px sill at the room face. The
+ * gate leaves are a transparent overlay over the whole column: in the opening (closed) or in the pockets (open).
+ * North / south keep the plain strips until the owner has judged the side pair.
  */
-export const JAMB = 16; // = CORRIDOR_WALL − 2: the jamb plus its groove span the corridor band's 18 px
-export const DOORWAY_WEST = { x: 0, y: DOOR_Y + 2 - JAMB - 2, w: WALL, h: 2 * JAMB + DOOR } as const; // (0, 44) 16 × 80
-/** The west doorway frame in use; dev previews may switch it (`/preview?scene=doorway&doorway=NN`) to compare candidates in place. */
-export const WEST_DOORWAY = { name: 'doorway_left_01' };
+export const HOUSING = 24; // a stone frame around a 12 × 22 pocket; the grooves are the opening's own 2-px end rows
+export const DOORWAY_WEST = { x: 0, y: DOOR_Y - HOUSING, w: WALL, h: 2 * HOUSING + DOOR } as const; // (0, 36) 16 × 96
+export const DOORWAY_EAST = { x: CELL - WALL, y: DOORWAY_WEST.y, w: WALL, h: DOORWAY_WEST.h } as const; // (144, 36)
+/** Where a gate's leaves go: the doorway's middle column over both housings' pockets and the opening (the lip and the sill stay visible). */
+export const GATE_RECT = { west: { x: 2, y: DOORWAY_WEST.y, w: 12, h: DOORWAY_WEST.h }, east: { x: CELL - WALL + 2, y: DOORWAY_EAST.y, w: 12, h: DOORWAY_EAST.h } } as const;
+/** Dev preview only (no gameplay yet): gate sprites per room id and side, read by mazeLayout (`/preview?scene=doorway&gates=1`). */
+export const GATE_PREVIEW: Record<string, { west?: string; east?: string }> = {};
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03', 'floor_base_04'] as const;
 
 export interface RoomSpec {
@@ -41,6 +46,8 @@ export interface RoomSpec {
   south: boolean;
   west: boolean;
   floorVariant: string;
+  /** gate sprites to draw in the side doorways' sockets (dev preview; gameplay wiring comes with the gate ticket) */
+  gates?: { west?: string; east?: string };
 }
 
 export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition' | 'overlay' | 'content';
@@ -95,10 +102,11 @@ export function roomParts(spec: RoomSpec): Part[] {
   const doors: ['north' | 'south' | 'west' | 'east', string, Rect][] = [
     ['north', 'door_top_01', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }],
     ['south', 'door_bottom_01', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }],
-    ['west', WEST_DOORWAY.name, DOORWAY_WEST],
-    ['east', 'door_right_01', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }],
+    ['west', 'doorway_left_01', DOORWAY_WEST],
+    ['east', 'doorway_right_01', DOORWAY_EAST],
   ];
   for (const [side, door, rect] of doors) if (spec[side]) parts.push({ name: door, ...rect, layer: 'door' });
+  for (const side of ['west', 'east'] as const) if (spec[side] && spec.gates?.[side]) parts.push({ name: spec.gates[side]!, ...GATE_RECT[side], layer: 'door' });
   return parts;
 }
 
@@ -626,11 +634,15 @@ export function slotsFor(place: WearPlace, w: number, h: number): Slot[] {
 
 type R = { x: number; y: number; w: number; h: number };
 const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-/** Where wear may never sit: the four door pieces (the west doorway's jambs included). */
-export const WEAR_KEEP_OUT: readonly R[] = roomParts({ north: true, east: true, south: true, west: true, floorVariant: '' }).filter((p) => p.layer === 'door').map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h }));
+export type Doors = Pick<RoomSpec, 'north' | 'east' | 'south' | 'west'>;
+export const ALL_DOORS: Doors = { north: true, east: true, south: true, west: true };
+/** Where wear may never sit in a room with these doors: its door pieces (the side doorways' housings included). */
+export const wearKeepOut = (doors: Doors): R[] => roomParts({ ...doors, floorVariant: '' }).filter((p) => p.layer === 'door').map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h }));
+/** The keep-out of a room with all four doors — the most restrictive case. */
+export const WEAR_KEEP_OUT: readonly R[] = wearKeepOut(ALL_DOORS);
 
 /** One piece of a zone for a room: the def from the hash, then the first of its slots (from the hash) that hits nothing already placed, the centre or a door. */
-function pickOne(defs: readonly WearDef[], available: readonly string[], h: number, placed: Part[]): Part | undefined {
+function pickOne(defs: readonly WearDef[], available: readonly string[], h: number, placed: Part[], keepOut: readonly R[]): Part | undefined {
   const have = defs.filter((d) => available.includes(d.name));
   if (!have.length) return undefined;
   const def = have[h % have.length]!;
@@ -638,7 +650,7 @@ function pickOne(defs: readonly WearDef[], available: readonly string[], h: numb
   for (let i = 0; i < slots.length; i++) {
     const s = slots[((h >>> 8) + i) % slots.length]!;
     const p: Part = { name: def.name, x: s.x, y: s.y, w: def.w, h: def.h, layer: 'overlay' };
-    if (overlaps(p, CLEAR_RECT) || WEAR_KEEP_OUT.some((d) => overlaps(p, d)) || placed.some((q) => overlaps(p, q))) continue;
+    if (overlaps(p, CLEAR_RECT) || keepOut.some((d) => overlaps(p, d)) || placed.some((q) => overlaps(p, q))) continue;
     return p;
   }
   return undefined;
@@ -648,19 +660,23 @@ function pickOne(defs: readonly WearDef[], available: readonly string[], h: numb
  * The wear overlays of one room: its level picks how many of the five zones get a piece (clean 0,
  * slightly worn 2–3, more weathered 4–5); zones are chosen and ordered from the hash; each zone takes
  * one small piece, and a weathered room may swap ONE of them for a big piece. Centre clear, doors clear,
- * no overlaps. `available` = names that exist in the atlas.
+ * no overlaps. `available` = names that exist in the atlas. `doors` = the room's real doors: beside a side doorway's
+ * housings the wall column has no room for wear, so side-wall pieces only sit on doorless sides; a zone that cannot
+ * place anything is skipped for the next zone in the room's order, so the count still holds.
  */
-export function overlayParts(key: string, available: readonly string[]): Part[] {
+export function overlayParts(key: string, available: readonly string[], doors: Doors = ALL_DOORS): Part[] {
   const level = wearLevelFor(key);
   const [min, max] = WEAR_LEVELS[level].zones;
   if (max === 0) return [];
   const h = hash(key + ':zones');
   const count = min + (h % (max - min + 1));
-  // a hash-ordered permutation of the zones; take the first `count`
-  const order = [...WEAR_ZONES].sort((a, b) => hash(`${key}:${a}`) - hash(`${key}:${b}`)).slice(0, count);
-  const bigZone = level === 'weathered' && (h >>> 4) % 2 === 0 ? order[(h >>> 5) % order.length] : undefined;
+  const keepOut = wearKeepOut(doors);
+  // a hash-ordered permutation of the zones; the first `count` that can place something
+  const order = [...WEAR_ZONES].sort((a, b) => hash(`${key}:${a}`) - hash(`${key}:${b}`));
+  const bigZone = level === 'weathered' && (h >>> 4) % 2 === 0 ? order[(h >>> 5) % count] : undefined;
   const parts: Part[] = [];
   for (const zone of order) {
+    if (parts.length >= count) break;
     const size: WearSize = zone === bigZone ? 'big' : 'small';
     let defs = WEAR.filter((d) => d.zone === zone && d.size === size);
     if (!defs.length) defs = WEAR.filter((d) => d.zone === zone);
@@ -670,7 +686,7 @@ export function overlayParts(key: string, available: readonly string[]): Part[] 
       const marks = defs.filter((d) => d.kind === 'mark');
       pool = marks.length ? marks : WEAR.filter((d) => d.zone === zone && d.kind === 'mark');
     }
-    const p = pickOne(pool, available, hash(`${key}:${zone}:pick`), parts);
+    const p = pickOne(pool, available, hash(`${key}:${zone}:pick`), parts, keepOut);
     if (p) parts.push(p);
   }
   return parts;
