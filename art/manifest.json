@@ -220,20 +220,20 @@
     {
       "name": "gate_left_closed_01",
       "file": "gate_left_closed_01.png",
-      "w": 16,
-      "h": 48,
+      "w": 24,
+      "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9 east/west presentation (board-hd-04, owner 2026-10-13: a narrow vertical slice of the same portcullis system spanning the doorway from top edge to bottom edge): sideGate9() in scripts/gate-arch-hd.mjs — exactly the doorway's 16×48 footprint over the door piece (the band is a wall top; the jamb rows stay the door piece's), a slot along the top edge, two 5-px warm-iron bars running to the bottom edge over a translucent recess, one reinforcement, cast shadows, seeded wear. Closed: bars span the opening."
+      "$comment": "Gate v9g east/west presentation (board-hd-04, owner 2026-10-13: a readable retro blocked doorway of the same gate family, not a literal side view): sideGate9() in scripts/gate-arch-hd.mjs — the doorway itself is the gate: the 44-px clear opening plus 8 px of the corridor mouth (GATE_SIDE_OUT) drawn as a deep recessed hole, 24×44 at cell (−8, 62), sandstone threshold seats closing its top and bottom with a slot under the top one, three 5-px warm-iron bars standing between the seats, one reinforcement, cast shadows, seeded wear. Never over the band or the corridor walls. Closed: the bars span the recess."
     },
     {
       "name": "gate_right_closed_01",
       "file": "gate_right_closed_01.png",
-      "w": 16,
-      "h": 48,
+      "w": 24,
+      "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9 east/west presentation (board-hd-04, owner 2026-10-13: a narrow vertical slice of the same portcullis system spanning the doorway from top edge to bottom edge): sideGate9() in scripts/gate-arch-hd.mjs — exactly the doorway's 16×48 footprint over the door piece (the band is a wall top; the jamb rows stay the door piece's), a slot along the top edge, two 5-px warm-iron bars running to the bottom edge over a translucent recess, one reinforcement, cast shadows, seeded wear. Closed: bars span the opening. Right = left (the light stays top-left)."
+      "$comment": "Gate v9g east/west presentation (board-hd-04, owner 2026-10-13: a readable retro blocked doorway of the same gate family, not a literal side view): sideGate9() in scripts/gate-arch-hd.mjs — the doorway itself is the gate: the 44-px clear opening plus 8 px of the corridor mouth (GATE_SIDE_OUT) drawn as a deep recessed hole, 24×44 at cell (144, 62), sandstone threshold seats closing its top and bottom with a slot under the top one, three 5-px warm-iron bars standing between the seats, one reinforcement, cast shadows, seeded wear. Never over the band or the corridor walls. Closed: the bars span the recess."
     },
     {
       "name": "gate_top_open_01",
@@ -256,20 +256,20 @@
     {
       "name": "gate_left_open_01",
       "file": "gate_left_open_01.png",
-      "w": 16,
-      "h": 48,
+      "w": 24,
+      "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9 east/west presentation (board-hd-04, owner 2026-10-13: a narrow vertical slice of the same portcullis system spanning the doorway from top edge to bottom edge): sideGate9() in scripts/gate-arch-hd.mjs — exactly the doorway's 16×48 footprint over the door piece (the band is a wall top; the jamb rows stay the door piece's), a slot along the top edge, two 5-px warm-iron bars running to the bottom edge over a translucent recess, one reinforcement, cast shadows, seeded wear. Open: raised — 4-px tips under the slot, the opening clear."
+      "$comment": "Gate v9g east/west presentation (board-hd-04, owner 2026-10-13: a readable retro blocked doorway of the same gate family, not a literal side view): sideGate9() in scripts/gate-arch-hd.mjs — the doorway itself is the gate: the 44-px clear opening plus 8 px of the corridor mouth (GATE_SIDE_OUT) drawn as a deep recessed hole, 24×44 at cell (−8, 62), sandstone threshold seats closing its top and bottom with a slot under the top one, three 5-px warm-iron bars standing between the seats, one reinforcement, cast shadows, seeded wear. Never over the band or the corridor walls. Open: raised — 4-px tips under the slot, the floor shows through the opening."
     },
     {
       "name": "gate_right_open_01",
       "file": "gate_right_open_01.png",
-      "w": 16,
-      "h": 48,
+      "w": 24,
+      "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "Gate v9 east/west presentation (board-hd-04, owner 2026-10-13: a narrow vertical slice of the same portcullis system spanning the doorway from top edge to bottom edge): sideGate9() in scripts/gate-arch-hd.mjs — exactly the doorway's 16×48 footprint over the door piece (the band is a wall top; the jamb rows stay the door piece's), a slot along the top edge, two 5-px warm-iron bars running to the bottom edge over a translucent recess, one reinforcement, cast shadows, seeded wear. Open: raised — 4-px tips under the slot, the opening clear. Right = left (the light stays top-left)."
+      "$comment": "Gate v9g east/west presentation (board-hd-04, owner 2026-10-13: a readable retro blocked doorway of the same gate family, not a literal side view): sideGate9() in scripts/gate-arch-hd.mjs — the doorway itself is the gate: the 44-px clear opening plus 8 px of the corridor mouth (GATE_SIDE_OUT) drawn as a deep recessed hole, 24×44 at cell (144, 62), sandstone threshold seats closing its top and bottom with a slot under the top one, three 5-px warm-iron bars standing between the seats, one reinforcement, cast shadows, seeded wear. Never over the band or the corridor walls. Open: raised — 4-px tips under the slot, the floor shows through the opening."
     },
     {
       "name": "boss_wall_top_01",

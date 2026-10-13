@@ -115,62 +115,28 @@ same lock via `input_palette`.
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.
 - Layering per corridor: base → overlay → transitions → key text / arrow.
 
-## Gates (owner brief 2026-09-29: heavy tomb portcullises for the doorways)
+## Gates (Board HD v9, 2026-10-12/13 — one portcullis per blocked passage)
 
-> **Board HD v9 (2026-10-12/13) — single gate per blocked passage, reference = the north threshold.** Owner's brief after v8: one
-> portcullis per locked edge, at the doorway threshold on the closed-room side; it is a vertical barrier and may stand over the floor
-> plane. `mazeLayout` draws it on the `to` room of the door edge (the generator points door edges into the deeper room). North
-> presentation `gate_top_*` 56 × 30 at cell (52, −6): frame = two 6-px sandstone posts over the jambs, a lintel 6 px above the wall's
-> top edge bridging the passage mouth, a bronze rail; barrier = five 4-px steel bars with 6-px transparent gaps (the doorway floor
-> shows through) from the rail to the sill, one reinforcement; open = frame + 3-px bar tips. Bottom / left / right still use the v8
-> pieces below until the reference is approved and adapted. Captures `/art/board-hd-04-gates-v9-*.png`.
->
-> **Board HD v8 (2026-10-12) was the previous set — the owner's "Gate Visual Rework" brief: ONE gate system, four directional
-> presentations, no image generation.** Every piece is hand-authored by `scripts/gate-arch-hd.mjs` and STARTS as the pixels of
-> the wall it sits in (`wall_top_01` cols 32–95, `wall_bottom_01` cols 32–95, `wall_left/right_01` rows 28–91): margins and jambs
-> ARE the wall, so nothing can overlap masonry. Two components, drawn barrier-then-frame so the fixed structure occludes the grille:
-> **frame** (permanent doorway structure — the stone course of two wall-sized blocks over the opening, tiled from the wall's own
-> face; joint-tone lines around the opening; the bronze header rail bolted into the jambs with a rivet over every other bar;
-> identical in both states, so an open gate still shows where it belongs) and **barrier** (the movable portcullis — 3-px
-> dark weathered iron bars `#6b5f4f / #463d33 / #2a241e` at pitch 5 over a near-black recess, one iron reinforcement bar with
-> rivets, seeded rust streaks; no breaks, no spikes, no ornament). Closed: the barrier spans the 44-px clear passage. Open: the
-> barrier is drawn back into the wall — 2-px bar tips under the rail, the passage transparent so the door floor shows.
-> Rendering areas come from `roomKit.ts` (`DOOR` 48 minus the 2-px jambs = 44 clear): `gate_top_*` 64 × 24, face-on, bars hang
-> from under the lintel (rows 6–7 rail) to the floor line, x 10–53; `gate_bottom_*` 64 × 24 = the wall's 16 px + `GATE_DROP` 8 px
-> standing into the passage mouth — rail at the room-side edge, recess + reinforcement inside the wall (rows 8–15), rows 16–23 bars
-> only over the corridor (corridors draw before cells so the bars cover it); `gate_left/right_*` 16 × 64, the same grille laid
-> into the wall thickness (course + rail on the room side, bars crossing the doorway to the outer edge), rows 10–53 — never
-> sideways past the wall, never onto the room floor. The light stays top / left in every orientation (not a blind rotation).
-> Earlier rounds (RD v2 / v6, hand kits v3–v5, the arch, bronze v7) live in git history and `art/PROMPTS.md` batch 17.
-> `/preview?scene=gates` shows all eight pieces; captures `/art/board-hd-04-gates-v8-*.png`.
+One gate per locked door edge, on the **closed-room side**: `server/src/game/boards/grid.ts` points door edges into the deeper room
+(`from` → `to`), `client/src/game/mazeLayout.ts` draws the gate on the `to` room's threshold facing `from`. A doorway without a
+door shows the bare door piece. The gate is a vertical barrier and may stand over the floor plane, but never over masonry (the
+band, the corridor walls, the wall caps). Every piece is hand-authored by `scripts/gate-arch-hd.mjs` (no image generation) and
+the eight pieces share one construction: a **frame** that is the wall's own stone (mounting cues, identical in both states) and a
+**barrier** of 5-px warm-iron bars (`#7f6e5b / #605244 / #4c4034 / #342a21 / #2c2016`, seeded rust / pits / nicks, one
+reinforcement, cast shadows to the right) standing in a translucent recess (black α 185 → 70 top → bottom) under the slot's
+shadow. Open = the frame, the slot and a light recess with 4-px bar tips, the floor showing through.
 
-A doorway with a door shows a portcullis at both ends of the edge: **closed** while the door is locked
-(`edge.door.open === false`), **raised** once it has been unlocked (`open === true`) — the frame, the lintel and
-the bar tips hanging below it, the passage clear. A doorway without a door shows the bare door piece. Same projection, pixel
-size and stone as the room, but the **metal is a separate, desaturated set** so it reads as metal, not stone or
-wood: the gate is one of the darkest things in a room. Authored by `scripts/gate-kit.mjs` (v3; v1 read as a
-lattice / ladders, v2 was still sandstone-coloured).
+| piece | size | where (cell px) | presentation |
+|---|---|---|---|
+| `gate_top_closed/open_01` | 44 × 32 | (58, −8) | the 44-px clear opening of the north door, face-on: lintel = the band's own course copied from `wall_top_01` (rows 0–5), underside + slot, bars from the slot to the sill (`thresholdGate(open, 'lintel')`) |
+| `gate_bottom_closed/open_01` | 44 × 26 | (58, 158) | the same barrier **hanging below** the bottom band into the corridor mouth: 2-px head (underside + slot) + 24 bar rows (`thresholdGate(open, 'hang')`); corridors draw before cells so the bars cover the corridor |
+| `gate_left/right_closed/open_01` | 24 × 44 | (−8, 62) / (144, 62) | **v9g — a readable blocked doorway, not a side view** (owner 2026-10-13): the 44-px clear opening plus `GATE_SIDE_OUT` 8 px of the corridor mouth drawn as a deep recessed hole, sandstone threshold seats across its top and bottom (slot under the top one), three bars standing between the seats, one reinforcement, cast shadows; open = seats + slot + light recess + tips (`sideGate9(open)`) |
 
-| piece | size (screen / authored) | where |
-|---|---|---|
-| `gate_top_closed_01` | 64 × 24 (32 × 12) | over `door_top_01` and 8 px of wall strip on each side (`GATE_FRAME`) |
-| `gate_bottom_closed_01` | 64 × 16 (32 × 8) | over `door_bottom_01` + 8 px of wall strip each side |
-| `gate_left_closed_01` / `gate_right_closed_01` | 16 × 64 (8 × 32) | over `door_left/right_01` + 8 px of wall strip above and below |
-| `gate_top/bottom/left/right_open_01` | same footprints | the raised gate for an unlocked door (gate-kit-02): frame + lintel + 2–3 px of bar tips with lit bronze ends, over a **recessed opening** (`#5c4527`, a `#48351e` shade band and a `#352615` cast-shadow line under the tips) so open reads at a glance against closed |
-
-- **Construction:** a 4-authored-px sandstone frame on both sides of the 24-px opening (`#745c3a`, lit edge
-  `#896a3e` facing the opening, joint `#2c1f10` on the outer edge, one inset line `#5f4828` — the only
-  decoration), a lintel row, then the metal: top/bottom gates carry **five 3-px vertical bars** with 2 px of
-  floor between them and **two (top) / one (bottom) plain reinforcement bars**; side gates carry **three 2-px
-  bars running along the doorway** with two reinforcement bars across, so they read as a barred block, never
-  as a ladder.
-- **Metal palette (desaturated charcoal-brown, saturation ≈ 0.26):** body `#26211c`, reinforcement `#3a332b`,
-  edge column `#4a4236`, muted bronze highlight row `#6b5d3e`, rust flecks `#4e3a2a`. No sandstone tones on
-  the bars, no bright metal, nothing on the bars but two rust flecks.
-- **Placement:** `roomParts(spec)` adds `gate_<side>_<state>_01` right after its door piece when
-  `spec.gates.<side>` is `'closed'` or `'open'`, on the door rect grown by `GATE_FRAME` (8 screen px) along the
-  wall; `mazeLayout()` sets the state from the edge's door.
-  The corridor keeps the key label + key sprite.
+Rects: `client/src/game/roomKit.ts` (`GATE_RISE 8`, `GATE_SLOT 2`, `GATE_HANG 24`, `GATE_SIDE_OUT 8`, the `doors` table in
+`roomParts()`), tests in `roomKit.test.ts` / `mazeLayout.test.ts`. `/preview?scene=gates` shows closed north / south / west and the
+open east threshold; captures `/art/board-hd-04-gates-v9*-*.png`. History: v8 (four-way rotation of one grille, read as vents
+and rails), the E/W 'top' / 'cross' / 'slice' candidates (`0757ee5`, `5aad5d9`), RD v2 / v6, hand kits v3–v5, the arch, bronze
+v7 — all in git and `art/PROMPTS.md` batch 17.
 
 ## Boss room (boss-teleport 3, owner 2026-09-29)
 
