@@ -660,7 +660,7 @@
     "h": 80
    }
   },
-  "corridor_transition_left_01": {
+  "doorway_left_01": {
    "frame": {
     "x": 891,
     "y": 407,
@@ -680,7 +680,7 @@
     "h": 80
    }
   },
-  "corridor_transition_right_01": {
+  "corridor_transition_left_01": {
    "frame": {
     "x": 908,
     "y": 407,
@@ -700,9 +700,29 @@
     "h": 80
    }
   },
-  "portal_01_f00": {
+  "corridor_transition_right_01": {
    "frame": {
     "x": 925,
+    "y": 407,
+    "w": 16,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 80
+   }
+  },
+  "portal_01_f00": {
+   "frame": {
+    "x": 942,
     "y": 407,
     "w": 56,
     "h": 68
@@ -1377,46 +1397,6 @@
    },
    "sourceSize": {
     "w": 64,
-    "h": 64
-   }
-  },
-  "doorway_left_01": {
-   "frame": {
-    "x": 929,
-    "y": 577,
-    "w": 16,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 16,
-    "h": 64
-   }
-  },
-  "doorway_left_02": {
-   "frame": {
-    "x": 946,
-    "y": 577,
-    "w": 16,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 16,
     "h": 64
    }
   },
@@ -3983,7 +3963,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "runecrawl-32.png?v=b568ac0ba8",
+  "image": "runecrawl-32.png?v=2668e324b6",
   "format": "RGBA8888",
   "size": {
    "w": 1024,

@@ -23,15 +23,15 @@ export const FLOOR_RECT = { x: WALL, y: WALL_TOP, w: CELL - 2 * WALL, h: CELL - 
 export const DOOR_X = (CELL - DOOR) / 2; // 56
 export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
 /**
- * West doorway (doorway-west-01, owner 2026-10-13: a built doorway entity, compact, "a natural architectural part of the
- * room"). ONE piece inside the west wall strip's own footprint: two small dressed jamb stones (16 × JAMB) directly above
- * and below the 44-px opening, the opening's floor strip untouched, a 3-px sill at the room face. Two candidate variants
- * share the geometry: `doorway_left_01` flush with the wall face, `doorway_left_02` set back 3 px (a shallow recess).
- * North / south / east keep the plain strips until the owner has judged it.
+ * West doorway (doorway-west-01, owner 2026-10-13: a compact sandstone side doorway — clear upper and lower jambs framing
+ * the opening, between them a distinct doorway SOCKET where a gate can later hang, subtle depth only, mostly flush).
+ * ONE piece inside the west wall strip's own footprint: a dressed jamb stone (16 × JAMB, the corridor band's height)
+ * above and below the 44-px opening, each ending in a 2-px groove; the opening's floor a step down with a 3-px sill at
+ * the room face. North / south / east keep the plain strips until the owner has judged it.
  */
-export const JAMB = 10;
-export const DOORWAY_WEST = { x: 0, y: DOOR_Y + 2 - JAMB, w: WALL, h: 2 * JAMB + DOOR - 4 } as const; // (0, 52) 16 × 64
-/** The west doorway frame in use; dev previews switch it (`/preview?scene=doorway&doorway=02`) to compare candidates in place. */
+export const JAMB = 16; // = CORRIDOR_WALL − 2: the jamb plus its groove span the corridor band's 18 px
+export const DOORWAY_WEST = { x: 0, y: DOOR_Y + 2 - JAMB - 2, w: WALL, h: 2 * JAMB + DOOR } as const; // (0, 44) 16 × 80
+/** The west doorway frame in use; dev previews may switch it (`/preview?scene=doorway&doorway=NN`) to compare candidates in place. */
 export const WEST_DOORWAY = { name: 'doorway_left_01' };
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03', 'floor_base_04'] as const;
 

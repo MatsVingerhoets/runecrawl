@@ -30,9 +30,11 @@ describe('roomParts', () => {
     expect(byName.door_right_01).toMatchObject({ x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR });
     // the west doorway (doorway-west-01): a compact piece inside the wall strip — a jamb stone above and below the same
     // 44-px opening, flush with the wall's footprint; the opening itself is unchanged
-    expect(byName.doorway_left_01).toMatchObject({ x: 0, y: DOOR_Y + 2 - JAMB, w: WALL, h: 2 * JAMB + DOOR - 4 });
-    expect(DOORWAY_WEST.y + JAMB).toBe(DOOR_Y + 2); // top jamb ends where the opening's floor starts
-    expect(DOORWAY_WEST.y + DOORWAY_WEST.h - JAMB).toBe(DOOR_Y + DOOR - 2); // bottom jamb starts where it ends
+    expect(byName.doorway_left_01).toMatchObject({ x: 0, y: DOOR_Y - JAMB, w: WALL, h: 2 * JAMB + DOOR });
+    expect(DOORWAY_WEST.y + JAMB + 2).toBe(DOOR_Y + 2); // top jamb + its 2-px groove end where the opening's floor starts
+    expect(DOORWAY_WEST.y + DOORWAY_WEST.h - JAMB - 2).toBe(DOOR_Y + DOOR - 2); // the groove + bottom jamb start where it ends
+    expect(DOORWAY_WEST.y).toBe(CORRIDOR_H.y); // the jambs line up with the corridor's wall bands
+    expect(DOORWAY_WEST.h).toBe(CORRIDOR_H.h);
     expect(DOORWAY_WEST.y).toBeGreaterThanOrEqual(WALL_TOP); // inside the side wall strip
     expect(DOORWAY_WEST.y + DOORWAY_WEST.h).toBeLessThanOrEqual(CELL - WALL);
     expect(DOOR_X * 2 + DOOR).toBe(CELL); // horizontally centred

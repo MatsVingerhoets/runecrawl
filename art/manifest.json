@@ -203,19 +203,10 @@
       "name": "doorway_left_01",
       "file": "doorway_left_01.png",
       "w": 16,
-      "h": 64,
+      "h": 80,
       "scale": 1,
       "optional": true,
-      "$comment": "Doorway kit, west, FLUSH candidate (doorway-west-01 round 2): one piece inside the west wall strip at room (0, 52) — a dressed jamb stone 16×10 above and below the 44-px opening (untouched wall-stone block crops + the kit's edge tones), the opening = the door_left_01 strip untouched, a 3-px sill at the room face. Built by scripts/board-hd-doorway.mjs."
-    },
-    {
-      "name": "doorway_left_02",
-      "file": "doorway_left_02.png",
-      "w": 16,
-      "h": 64,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Doorway kit, west, SHALLOW RECESS candidate (doorway-west-01 round 2): as doorway_left_01, but the wall face steps back 3 px over the doorway's height — jambs 13 wide behind their own base line, the sill runs jamb to jamb across the notch, 1 px of shadow under the top jamb. Built by scripts/board-hd-doorway.mjs."
+      "$comment": "Doorway kit, west (doorway-west-01 round 3): one piece inside the west wall strip at room (0, 44) — a dressed jamb stone 16×16 above and below the 44-px opening (the corridor band's height; untouched wall-stone block crops + the kit's edge tones) each ending in a 2-px groove, the opening = the door_left_01 strip one step down in its own tones (the socket), a 2-px shadow under the top jamb, a 3-px sill at the room face. Built by scripts/board-hd-doorway.mjs."
     },
     {
       "name": "boss_wall_top_01",

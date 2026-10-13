@@ -9,11 +9,13 @@ Fresh start after the gates reset (DECISIONS 2026-10-13). The west entrance is r
 
 Acceptance criteria:
 - [x] the current west entrance is identified (parts, offsets) and documented
-- [x] the doorway module built from the board's own wall stone by `scripts/board-hd-doorway.mjs` (round 2: `doorway_left_01` flush, `doorway_left_02` shallow recess, 16 × 64 inside the wall strip); the 44-px opening stays fully traversable, no gameplay / connectivity change
-- [x] captures at zoom 1 shown to the owner (round 1 `/art/doorway-west-01-compare.png`; round 2 `/art/doorway-west-01-variants.png` + `-zoom3.png`)
+- [x] the doorway module built from the board's own wall stone by `scripts/board-hd-doorway.mjs` (round 3: `doorway_left_01`, 16 × 80 inside the wall strip — jambs, grooves, sunken socket, sill); the 44-px opening stays fully traversable, no gameplay / connectivity change
+- [x] captures at zoom 1 shown to the owner (round 1 `/art/doorway-west-01-compare.png`; round 2 `/art/doorway-west-01-variants.png` + `-zoom3.png`; round 3 `/art/doorway-west-01-v3.png` + `-v3-zoom3.png`)
 - [x] lint + tests green, atlas rebuilt
 - [ ] owner reviews the design before the other sides are touched
 
 2026-10-13: v1 built (jambs 36 × 18 through the wall thickness, 4 px proud; two-stone threshold, 8 px; 2-px recess shadow); v1's 6-px near-floor threshold read as a stray line at zoom 1 → v3 tones one step below the wall top. Found and fixed on the way: the initial camera could sit on a half pixel (1-px seams along the walls). Waiting for the owner's review before north / south / east.
 
 2026-10-13 (later): round 1 REJECTED by the owner — "reads like a box attached to the wall", too bulky, awkward, interrupts the wall rhythm. Round 2 keeps the module idea but shrinks it into the wall strip (16 × 64): small jamb stones + a thin sill; two candidates, flush (`_01`) and a 3-px recess (`_02`), shown side by side. Waiting for the owner's pick.
+
+2026-10-13 (round 3): round 2 rejected ("not it"; no thin strips / edge tweaks). Round 3 follows the owner's part list: upper + lower jamb stones at the corridor band's height, a distinct sunken socket with grooves between them for a later gate, a sill at the room face, subtle shadow only; still inside the wall strip. Waiting for the verdict.
