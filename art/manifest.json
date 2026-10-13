@@ -209,6 +209,15 @@
       "$comment": "The render's north gate, whole (lintel + barred leaf with hinges and lock), cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs. Its place on the north door is GATE_NORTH (centred, 24 px up the corridor); not drawn yet — the north design comes after the side pair."
     },
     {
+      "name": "doorway_corner_01",
+      "file": "doorway_corner_01.png",
+      "w": 18,
+      "h": 24,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The wall's DOORWAY CORNER piece (owner 2026-10-13: 'something that tells the user there is a doorway here, which we can later put the door in'): 18 × 24 = the corridor band's width × the top wall band; keeps the band's edges (lit outer column, 2-px dark inner edge + lit sliver, the top wall's own base-line rows) and stacks two dressed quoin stones (untouched wall-stone crops + the kit's dressed-edge tones, a mortar joint between). Left side as is, right side mirrored. Built from the board's own tones by scripts/doorway-corner.mjs."
+    },
+    {
       "name": "doorway_north_01",
       "file": "doorway_north_01.png",
       "w": 80,
@@ -224,7 +233,7 @@
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "The north doorway structure SLANTED FORWARDS (owner: the doorway as tall as the wall): lintel 5 rows + opening 19 rows = the 24-px top band, rows picked from the render's own; 80 × 24 at (40, 0). The door is not slanted yet. scripts/north-door-parts.mjs. Pillar feet = the hallway walls continued (owner: embedded, lined up, same colours): the corridor band's own pixels (corridor_vertical_01 cols 0–17 / 62–79, interior rows so the junction has no joint) through the wall band, ending on wall_top_01's own rows 22–23 at the same x; lintel = the 44-px opening."
+      "$comment": "The north doorway, slanted (24 rows = the top wall band): doorway_corner_01 | the render's lintel beam (44 wide, 5 rows) | doorway_corner_01 mirrored = 80 × 24 at (40, 0). scripts/doorway-corner.mjs (the lintel comes from scripts/north-door-parts.mjs)."
     },
     {
       "name": "door_north_01",

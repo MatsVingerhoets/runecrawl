@@ -2280,9 +2280,29 @@
     "h": 24
    }
   },
-  "corner_tl_01": {
+  "doorway_corner_01": {
    "frame": {
     "x": 872,
+    "y": 696,
+    "w": 18,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 24
+   }
+  },
+  "corner_tl_01": {
+   "frame": {
+    "x": 891,
     "y": 696,
     "w": 16,
     "h": 24
@@ -2302,7 +2322,7 @@
   },
   "corner_tr_01": {
    "frame": {
-    "x": 889,
+    "x": 908,
     "y": 696,
     "w": 16,
     "h": 24
@@ -2322,7 +2342,7 @@
   },
   "overlay_wall_streak_01": {
    "frame": {
-    "x": 906,
+    "x": 925,
     "y": 696,
     "w": 6,
     "h": 24
@@ -2342,7 +2362,7 @@
   },
   "boss_door_01_sealed": {
    "frame": {
-    "x": 913,
+    "x": 932,
     "y": 696,
     "w": 72,
     "h": 22
@@ -4123,7 +4143,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "runecrawl-32.png?v=eb4ba9a7c9",
+  "image": "runecrawl-32.png?v=62da191a73",
   "format": "RGBA8888",
   "size": {
    "w": 1024,

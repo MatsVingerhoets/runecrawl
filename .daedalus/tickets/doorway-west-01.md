@@ -43,3 +43,5 @@ Acceptance criteria:
 2026-10-13 (north parts): the owner rejected the beam-only north state and asked for the render's north door as two separate sprites (structure + door); built, then fitted to the corridor by duplicating the render's own pixels (opening 44, pillars the corridor's full length, outer outlines trimmed). Waiting for the owner's tweaks.
 
 2026-10-13 (slant): the owner finds the door too large — the doorway should be as tall as the wall, slanted forwards. `doorway_north_02` = lintel + opening foreshortened 49 → 24 rows (structure only, as asked); shown without the door. Waiting: is it something?
+
+2026-10-13 (corner piece): owner — the continued wall lost the doorway; make a wall corner piece that marks the doorway, the door goes in later. `doorway_corner_01` built (two dressed quoin stones in the band's footprint), north doorway composed from it + the lintel. Waiting.
