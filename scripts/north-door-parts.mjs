@@ -50,3 +50,42 @@ for (const p of items) {
 }
 fs.writeFileSync('client/public/art/north-door-parts.png', PNG.sync.write(sheet));
 console.log('sheet', W, H);
+
+// --- fit to the room kit (owner: "adjust the wall corners of the rooms and the beams of the doorway so its a better fit")
+// The render's opening is 42 px, our corridor floor is 44 and its wall bands 18 → the structure becomes 80 wide so both
+// pillars sit exactly on the bands, and 72 tall so the pillars run the corridor's full 48 px to the next room's wall.
+// Only the render's own pixels are used: plain lintel columns and a pillar block course are duplicated, nothing drawn.
+const dup = (png, axis, at, n, from = at) => { // insert n columns (axis 'x') / rows ('y') at index `at`, copied from index `from` on
+  const W = png.width, H = png.height, out = new PNG({ width: axis === 'x' ? W + n : W, height: axis === 'y' ? H + n : H });
+  for (let y = 0; y < out.height; y++) for (let x = 0; x < out.width; x++) {
+    const sx = axis === 'x' ? (x < at ? x : x < at + n ? from + ((x - at) % 2) : x - n) : x; // for pairs, alternate the two source columns
+    const sy = axis === 'y' ? (y < at ? y : y < at + n ? from + (y - at) : y - n) : y;
+    out.data.set(png.data.subarray((sy * W + sx) * 4, (sy * W + sx) * 4 + 4), (y * out.width + x) * 4);
+  }
+  return out;
+};
+fs.copyFileSync('art/gen/doorway_north_01.png', 'art/gen/candidates/doorway_north_raw.png');
+fs.copyFileSync('art/gen/door_north_01.png', 'art/gen/candidates/door_north_raw.png');
+let fit = dup(structure, 'x', 34, 2); // lintel: two plain grain columns (34, 35) repeated → opening 18–62 (44), right pillar 62–80
+fit = dup(fit, 'y', 7, 14, 24); // pillars: 14 rows of the tall block below the lintel (rows 24–37, the opening transparent there) inserted under the cap's joint → one course taller, the lintel untouched
+// the pillars' outer dark outlines (the render's edge against black) would sit on the corridor bands' lit outer edges and
+// read as a gap: trim 2 px on each side → 76 wide, the bands' own 2-px edges carry on past the pillars
+{ const t = new PNG({ width: fit.width - 4, height: fit.height }); for (let y = 0; y < t.height; y++) t.data.set(fit.data.subarray((y * fit.width + 2) * 4, (y * fit.width + 2 + t.width) * 4), y * t.width * 4); fit = t; }
+fs.writeFileSync('art/gen/doorway_north_01.png', PNG.sync.write(fit));
+console.log('doorway_north_01 fitted', fit.width, fit.height, 'opening at (16, 33) 44×39');
+let dfit = dup(door, 'x', 11, 1); // door: one plain panel column in the second panel …
+dfit = dup(dfit, 'x', 28, 1); // … and one in the fourth → 44 wide, bars stay even
+fs.writeFileSync('art/gen/door_north_01.png', PNG.sync.write(dfit));
+console.log('door_north_01 fitted', dfit.width, dfit.height);
+// the sheet again with the fitted parts
+{
+  const assembled = new PNG({ width: fit.width, height: fit.height }); assembled.data.set(fit.data);
+  for (let y = 0; y < dfit.height; y++) for (let x = 0; x < dfit.width; x++) { const s = (y * dfit.width + x) * 4, d = ((y + 33) * assembled.width + x + 18) * 4; assembled.data.set(dfit.data.subarray(s, s + 4), d); }
+  const items = [fit, dfit, assembled];
+  const W = items.reduce((a, p) => a + p.width * K + gap, gap), H = Math.max(...items.map((p) => p.height)) * K + 2 * gap;
+  const sheet = new PNG({ width: W, height: H });
+  for (let i = 0; i < sheet.data.length; i += 4) { sheet.data[i] = 0x12; sheet.data[i + 1] = 0x10; sheet.data[i + 2] = 0x0e; sheet.data[i + 3] = 255; }
+  let ox = gap;
+  for (const p of items) { for (let y = 0; y < p.height * K; y++) for (let x = 0; x < p.width * K; x++) { const s = (((y / K) | 0) * p.width + ((x / K) | 0)) * 4; if (!p.data[s + 3]) continue; sheet.data.set(p.data.subarray(s, s + 4), ((y + gap) * W + ox + x) * 4); } ox += p.width * K + gap; }
+  fs.writeFileSync('client/public/art/north-door-parts.png', PNG.sync.write(sheet));
+}

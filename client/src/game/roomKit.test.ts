@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ChunkMotion, GATE_OPEN, GATE_TOP, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { type ChunkMotion, DOOR_NORTH, DOORWAY_NORTH, GATE_OPEN, GATE_TOP, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -36,14 +36,17 @@ describe('roomParts', () => {
   it('draws a gate by state on every doorway: closed = the beam in the wall line, open = the leaf swung into the room', () => {
     const parts = roomParts({ north: true, east: true, south: true, west: true, floorVariant: 'floor_base_01', gates: { north: 'closed', south: 'open', west: 'closed', east: 'open' } });
     const names = parts.map((p) => p.name);
-    expect(names.filter((n) => n === 'gate_top_01')).toHaveLength(1); // north closed
+    expect(names.filter((n) => n === 'doorway_north_01')).toHaveLength(1); // north: the render's doorway structure
+    expect(names.filter((n) => n === 'door_north_01')).toHaveLength(1); // … with its door when closed
     expect(names.filter((n) => n === 'gate_top_side_01')).toHaveLength(1); // west closed
     expect(names).toContain('gate_open_south_01');
     expect(names).toContain('gate_open_east_01');
     expect(names).not.toContain('gate_open_north_01');
     expect(names).not.toContain('gate_open_west_01');
     const byName = Object.fromEntries(parts.map((p) => [p.name, p]));
-    expect(byName.gate_top_01).toMatchObject({ ...GATE_TOP.north, layer: 'door' });
+    expect(byName.doorway_north_01).toMatchObject({ ...DOORWAY_NORTH, layer: 'door' });
+    expect(byName.door_north_01).toMatchObject({ ...DOOR_NORTH, layer: 'door' });
+    expect(parts.indexOf(byName.door_north_01!)).toBeGreaterThan(parts.indexOf(byName.doorway_north_01!)); // the door in the structure's opening
     expect(byName.gate_top_side_01).toMatchObject({ ...GATE_TOP.west, layer: 'door' });
     expect(byName.gate_open_east_01).toMatchObject({ ...GATE_OPEN.east, layer: 'door' });
     expect(byName.gate_open_south_01).toMatchObject({ ...GATE_OPEN.south, layer: 'door' });
@@ -51,10 +54,11 @@ describe('roomParts', () => {
     expect(GATE_TOP.west.x + GATE_TOP.west.w).toBeLessThanOrEqual(WALL - 1);
     expect(GATE_TOP.west.y).toBeGreaterThanOrEqual(DOOR_Y + 2);
     expect(GATE_TOP.west.y + GATE_TOP.west.h).toBeLessThanOrEqual(DOOR_Y + DOOR - 2);
-    expect(GATE_TOP.north.y + GATE_TOP.north.h).toBeLessThanOrEqual(WALL_TOP);
-    expect(GATE_TOP.north.x).toBeGreaterThanOrEqual(DOOR_X + 2);
-    expect(GATE_TOP.north.x + GATE_TOP.north.w).toBeLessThanOrEqual(DOOR_X + DOOR - 2);
-    expect(GATE_TOP.south.y).toBeGreaterThanOrEqual(CELL - WALL);
+    // the structure's pillars stand on the corridor's wall bands, feet on the top band's bottom edge; the door fills the clear opening
+    expect(DOORWAY_NORTH).toMatchObject({ x: CORRIDOR_V.x + 2, y: -GAP, w: CORRIDOR_V.w - 4 }); // on the corridor's bands inside their 2-px outer edges, its full length
+    expect(DOORWAY_NORTH.y + DOORWAY_NORTH.h).toBe(WALL_TOP);
+    expect(DOOR_NORTH).toMatchObject({ x: DOOR_X + 2, w: CORRIDOR_FLOOR }); // fills the clear opening
+    expect(DOOR_NORTH.y + DOOR_NORTH.h).toBe(WALL_TOP);
     // open leaves hang on a jamb of their doorway and stay inside the cell
     expect(GATE_OPEN.west.x).toBe(WALL);
     expect(GATE_OPEN.east.x + GATE_OPEN.east.w).toBe(CELL - WALL);
@@ -64,7 +68,7 @@ describe('roomParts', () => {
     for (const r of Object.values(GATE_OPEN)) { expect(r.x).toBeGreaterThanOrEqual(0); expect(r.y).toBeGreaterThanOrEqual(0); expect(r.x + r.w).toBeLessThanOrEqual(CELL); expect(r.y + r.h).toBeLessThanOrEqual(CELL); }
     expect(parts.indexOf(byName.gate_top_side_01!)).toBeGreaterThan(parts.indexOf(byName.door_left_01!)); // above the strip
     const noWest = roomParts({ north: false, east: true, south: false, west: false, floorVariant: 'floor_base_01', gates: { west: 'closed', east: 'closed', north: 'open' } });
-    expect(noWest.filter((p) => p.name.startsWith('gate_'))).toEqual([expect.objectContaining({ name: 'gate_top_side_01', ...GATE_TOP.east })]);
+    expect(noWest.filter((p) => p.name.startsWith('gate_') || p.name.endsWith('_north_01'))).toEqual([expect.objectContaining({ name: 'gate_top_side_01', ...GATE_TOP.east })]);
   });
 
   it('never places a part outside the cell, and the walls frame the floor exactly', () => {

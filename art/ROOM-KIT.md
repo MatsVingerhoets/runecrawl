@@ -116,34 +116,27 @@ same lock via `input_palette`.
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.
 - Layering per corridor: base → overlay → transitions → key text / arrow.
 
-## Doorways (doorway-west-01, round 7 — owner 2026-10-13: "envision yourself looking down upon a room like this, what would you see? only the top part right? so only render the top part, when the gates are open we can show it then when the door itself is swung out")
+## Doorways (doorway-west-01 — owner 2026-10-13: the north door of the owner's render as two sprites, "the doorway itself … and the door … create these separately so we can tweak them easier")
 
-Side doors (owner's top-down rule): **closed shows only the door's top part** in the wall line; **open shows the leaf
-swung out into the room**. North / south doors are copied from the render as it shows them: the closed gate **face-on in
-the corridor mouth**, the open leaf swung into the room (round 9, owner: "i gave you the exact image for the north and
-south gates … copy the north and south gates as sprites"). Every piece is **cut out of the owner's RD render** (`~/.claude-state/uploads/paste-20261013-215026-f353ccea.png`),
-nothing redrawn or recoloured. The render is pixel art shown at 6.355 screen px per drawn pixel (measured, uniform);
-its room is 159 drawn px wide against our 160-px cell, so each drawn pixel is lifted once and lands at the board's own
-density with all its detail (`scripts/gate-from-render.mjs`). A 1× copy of the whole render: `/art/reference-render-1x.png`
-(`-zoom4.png`). Turning a cut for a side wall is orientation only.
+Every piece is **cut out of the owner's RD render** (`~/.claude-state/uploads/paste-20261013-215026-f353ccea.png`),
+nothing redrawn or recoloured. The render is pixel art shown at 6.355 screen px per drawn pixel (measured, uniform); its
+room is 159 drawn px wide against our 160-px cell, so each drawn pixel is lifted once at the board's own density with
+all its detail. A 1× copy of the whole render: `/art/reference-render-1x.png` (`-zoom4.png`).
 
-| state | sprite | where (room px) | what |
+**North doorway = two parts** (`scripts/north-door-parts.mjs`; sheet `/art/north-door-parts.png` = structure | door |
+assembled, 4×; raw cuts in `art/gen/candidates/*_raw.png`):
+
+| part | sprite | where (room px) | what |
 |---|---|---|---|
-| closed, west / east | `gate_top_side_01` 10 × 41 | (3, 63) / (147, 63) (`GATE_TOP`) — in the wall line across the clear opening, the base line kept | the gate's lintel beam = the top part of the closed door seen from above |
-| closed, north / south | `gate_north_01` 41 × 49 | north (59, −24) / south (59, 143) (`GATE_FACE`) — face-on in the corridor mouth over the wall band, centred on the door, exactly where the render has it | the render's whole gate: wooden lintel, barred leaf with hinges and lock plate |
-| open, west / east | `gate_open_west_01` / `gate_open_east_01` 56 × 42 | west (16, 62), hinge on the north jamb / east (88, 64), hinge on the south jamb (`GATE_OPEN`) — in the room | the render's swung-open south leaf, masked to its own outline (convex hull of its lit wood + 1 px) so our floor shows around it, turned for the side |
-| open, south | `gate_open_south_01` 42 × 56 | (58, 104), hinge on the west jamb at the wall's outer edge — the render's own placement | the render's south leaf as it is |
-| open, north | `gate_open_north_01` 42 × 56 | (60, 0), hinge on the east jamb | the south leaf turned around |
+| doorway structure | `doorway_north_01` 76 × 72 | (42, −48) (`DOORWAY_NORTH`): the pillars on the corridor's wall bands inside their lit 2-px outer edges, running the corridor's full 48 px, feet on the top band's bottom edge | the two stone pillars + the wooden lintel; the opening and the corridor above the lintel transparent. Fitted with the render's own pixels: the 42-px opening widened to our 44 (two plain lintel columns repeated), the pillars one block course taller (14 rows of the tall block repeated under the cap's joint), the dark outer outlines trimmed |
+| door | `door_north_01` 44 × 39 | (58, −15) (`DOOR_NORTH`): in the structure's opening, under the lintel, bottom on the top band's bottom edge | the barred leaf with hinges and lock; 42 → 44 by one plain panel column in two panels (bars stay even). Drawn when the north gate is closed; the structure stays when open |
+| closed, west / east | `gate_top_side_01` 10 × 41 | (3, 63) / (147, 63) (`GATE_TOP`) | top-down: the gate's lintel beam = the door's top part in the wall line (interim, until the sides get their parts) |
+| open, any side | `gate_open_<side>_01` | `GATE_OPEN` | the render's swung-open south leaf (masked to its outline), turned per side (interim) |
+| closed, south | `gate_north_01` 41 × 49 | `GATE_FACE_SOUTH` (59, 143) | the whole render gate face-on (placeholder until the south gets its parts) |
 
-The opening stays the plain strip (`door_left_01` / `door_right_01`); the clear 44-px passage, corridor strips and hero
-path are untouched. Retired to `art/gen/candidates/`: the plank panels of round 6 (`panel_west_01` / `panel_east_01`).
-Wear keeps off the door strips (`wearKeepOut(doors)`); the open leaf stands on the floor and may meet wear or content —
-to settle with the gameplay wiring. Dev preview: `RoomSpec.gates` (`'closed' | 'open'` per side), `GATE_PREVIEW`,
-`/preview?scene=doorway&gates=1` — the middle room of a cross: north + west closed, south + east open. No gameplay wiring
-until approved. The open leaves reach into the room's centre (the content slots) — to settle with the wiring.
-
-Captures: `/art/doorway-system-06.png` (the cross at zoom 1), `/art/doorway-system-06-zoom3.png` (the middle room with its north gate, 3×); round 8 `/art/doorway-system-05.png`, `-zoom4.png`;
-round 7 (sides only) `/art/doorway-system-04.png`, `-zoom4.png`.
+Captures: `/art/north-door-fit.png` (zoom 1), `/art/north-door-fit-zoom4.png` (4×) — the middle room's north doorway
+with its corridor. Dev preview `/preview?scene=doorway&gates=1` (`RoomSpec.gates` per side, `GATE_PREVIEW`); no
+gameplay wiring until approved.
 
 ## Gates
 

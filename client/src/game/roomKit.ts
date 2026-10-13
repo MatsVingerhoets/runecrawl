@@ -32,12 +32,22 @@ export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
  * `gate_open_east_01` on the south jamb; `gate_open_south_01` is the render's own south leaf). The plank panels and the
  * frontal gate of round 6 are retired (`art/gen/candidates/`).
  */
+/** CLOSED side doors: only the door's top part (the beam) in the wall line across the clear opening, the base line kept. */
 export const GATE_TOP = {
-  north: { x: CELL / 2 - 20, y: (WALL_TOP - 10) / 2, w: 41, h: 10 }, // the beam across the north opening, centred in the top band (60, 7)
-  south: { x: CELL / 2 - 20, y: CELL - WALL + (WALL - 10) / 2, w: 41, h: 10 }, // (60, 147)
-  west: { x: 3, y: DOOR_Y + 3, w: 10, h: 41 }, // the beam in the wall line across the clear opening, the base line kept (3, 63)
+  west: { x: 3, y: DOOR_Y + 3, w: 10, h: 41 }, // (3, 63)
   east: { x: CELL - WALL + 3, y: DOOR_Y + 3, w: 10, h: 41 }, // (147, 63)
 } as const;
+/**
+ * The north doorway from the owner's render, in two parts (scripts/north-door-parts.mjs): the STRUCTURE (two stone
+ * pillars on the corridor's wall bands + the wooden lintel, fitted to 80 × 72: the render's 42-px opening widened to our
+ * 44 and the pillars raised one course to run the corridor's full length) stands with its feet on the top band's bottom
+ * edge, and the DOOR (44 × 39) sits in its opening. Closed = both; open =
+ * the structure alone for now.
+ */
+export const DOORWAY_NORTH = { x: DOOR_X + 2 - 16, y: -GAP, w: 76, h: GAP + WALL_TOP } as const; // (42, −48) 76 × 72: the pillars on the corridor's wall bands (their lit 2-px outer edges kept), the corridor's full length
+export const DOOR_NORTH = { x: DOORWAY_NORTH.x + 16, y: DOORWAY_NORTH.y + 33, w: 44, h: 39 } as const; // (58, −15): the 44-px opening under the lintel
+/** South closed, placeholder: the whole render gate face-on on the bottom band (lintel on the band, leaf down the corridor). */
+export const GATE_FACE_SOUTH = { x: CELL / 2 - 21, y: CELL - WALL - 1, w: 41, h: 49 } as const;
 /** The open leaf in the room, hung on one jamb of its doorway (the hinge corner is where the render's south leaf has it: on the wall's outer edge). */
 export const GATE_OPEN = {
   north: { x: DOOR_X + 2 + 44 - 42, y: 0, w: 42, h: 56 }, // hinge top-right on the east jamb (102, 0)
@@ -122,7 +132,15 @@ export function roomParts(spec: RoomSpec): Part[] {
   for (const side of ['north', 'east', 'south', 'west'] as const) {
     if (!spec[side]) continue;
     const state = spec.gates?.[side];
-    if (state === 'closed') parts.push({ name: side === 'north' || side === 'south' ? 'gate_top_01' : 'gate_top_side_01', ...GATE_TOP[side], layer: 'door' }); // top-down: only the door's top part
+    if (!state) continue;
+    if (side === 'north') { // the render's doorway: structure always, the door when closed
+      parts.push({ name: 'doorway_north_01', ...DOORWAY_NORTH, layer: 'door' });
+      if (state === 'closed') parts.push({ name: 'door_north_01', ...DOOR_NORTH, layer: 'door' });
+      continue;
+    }
+    if (state === 'closed') parts.push(side === 'south'
+      ? { name: 'gate_north_01', ...GATE_FACE_SOUTH, layer: 'door' } // south: the render's gate face-on, until it gets its own parts
+      : { name: 'gate_top_side_01', ...GATE_TOP[side], layer: 'door' }); // sides, top-down: only the door's top part
     if (state === 'open') parts.push({ name: `gate_open_${side}_01`, ...GATE_OPEN[side], layer: 'door' }); // the leaf swung into the room
   }
   return parts;

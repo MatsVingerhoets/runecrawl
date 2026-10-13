@@ -209,13 +209,22 @@
       "$comment": "The render's north gate, whole (lintel + barred leaf with hinges and lock), cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs. Its place on the north door is GATE_NORTH (centred, 24 px up the corridor); not drawn yet — the north design comes after the side pair."
     },
     {
-      "name": "gate_top_01",
-      "file": "gate_top_01.png",
-      "w": 41,
-      "h": 10,
+      "name": "doorway_north_01",
+      "file": "doorway_north_01.png",
+      "w": 76,
+      "h": 72,
       "scale": 1,
       "optional": true,
-      "$comment": "The gate's lintel beam = the top part of a closed door seen from above (round 7: 'only render the top part'): the CLOSED north / south door, in the wall band across the opening at GATE_TOP north (60, 7) / south (60, 147). scripts/gate-from-render.mjs."
+      "$comment": "The north DOORWAY structure from the owner's render (uploads/paste-20261013-215026; drawn-pixel grid 6.355): the two stone pillars + the wooden lintel, the opening and the corridor above the lintel transparent. Fitted to the kit with the render's own pixels (two plain lintel columns and one pillar block course duplicated): 76 × 72 so the pillars sit on the corridor's bands (inside their lit 2-px outer edges, the render's dark outer outlines trimmed) for its full 48 px and the opening is our 44. At DOORWAY_NORTH (42, −48), feet on the top band's bottom edge. Raw cut: candidates/doorway_north_raw.png. scripts/north-door-parts.mjs."
+    },
+    {
+      "name": "door_north_01",
+      "file": "door_north_01.png",
+      "w": 44,
+      "h": 39,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The north DOOR from the render: the barred leaf with hinges and lock, widened 42 → 44 by one plain panel column in two panels (bars stay even). In the structure's opening at DOOR_NORTH (58, −15) when closed. Raw cut: candidates/door_north_raw.png. scripts/north-door-parts.mjs."
     },
     {
       "name": "gate_top_side_01",

@@ -19,7 +19,8 @@ Acceptance criteria:
 - [x] round 7: top-down states — closed = the gate's lintel beam in the wall line (`gate_top_side_01`), open = the render's swung leaf in the room (`gate_open_west/east_01`); panels retired; captures `/art/doorway-system-04.png`, `-zoom4.png`
 - [x] round 8: north / south with the same states (`gate_top_01` beams, `gate_open_south_01` as in the render, `gate_open_north_01` turned); cross preview; captures `/art/doorway-system-05.png`, `-zoom4.png`
 - [x] round 9: north / south closed = the render's gate face-on in the corridor mouth (`gate_north_01` at `GATE_FACE`), as the render shows it; beam retired; captures `/art/doorway-system-06.png`, `-zoom3.png`
-- [ ] owner reviews all four doorways' states before any gameplay wiring
+- [x] north doorway as two render cuts — `doorway_north_01` (structure) + `door_north_01` (door), fitted to the corridor (80→76 × 72, door 44); sheet `/art/north-door-parts.png`, fit `/art/north-door-fit(-zoom4).png`
+- [ ] owner tweaks the north parts / corners → then south, west, east the same way → gameplay wiring
 
 2026-10-13: v1 built (jambs 36 × 18 through the wall thickness, 4 px proud; two-stone threshold, 8 px; 2-px recess shadow); v1's 6-px near-floor threshold read as a stray line at zoom 1 → v3 tones one step below the wall top. Found and fixed on the way: the initial camera could sit on a half pixel (1-px seams along the walls). Waiting for the owner's review before north / south / east.
 
@@ -38,3 +39,5 @@ Acceptance criteria:
 2026-10-13 (round 8): north and south added on the owner's ask, same rule. Waiting for the verdict on all four; then the gameplay wiring (locked edges → closed, opened → open) and the open-leaf vs content-slot question.
 
 2026-10-13 (round 9): the owner caught round 8 applying the sides' top-part rule to north / south; the render shows the north gate face-on, so that is what north / south closed draw now, at the render's placement. Waiting for the verdict.
+
+2026-10-13 (north parts): the owner rejected the beam-only north state and asked for the render's north door as two separate sprites (structure + door); built, then fitted to the corridor by duplicating the render's own pixels (opening 44, pillars the corridor's full length, outer outlines trimmed). Waiting for the owner's tweaks.
