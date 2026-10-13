@@ -212,19 +212,19 @@
       "name": "doorway_north_01",
       "file": "doorway_north_01.png",
       "w": 76,
-      "h": 72,
+      "h": 49,
       "scale": 1,
       "optional": true,
-      "$comment": "The north DOORWAY structure from the owner's render (uploads/paste-20261013-215026; drawn-pixel grid 6.355): the two stone pillars + the wooden lintel, the opening and the corridor above the lintel transparent. Fitted to the kit with the render's own pixels (two plain lintel columns and one pillar block course duplicated): 76 × 72 so the pillars sit on the corridor's bands (inside their lit 2-px outer edges, the render's dark outer outlines trimmed) for its full 48 px and the opening is our 44. At DOORWAY_NORTH (42, −48), feet on the top band's bottom edge. Raw cut: candidates/doorway_north_raw.png. scripts/north-door-parts.mjs."
+      "$comment": "The north DOORWAY structure from the owner's render (uploads/paste-20261013-215026; drawn-pixel grid 6.355): the lintel + the pillar feet beside the opening (the opening transparent), 76 × 49 — the render's 42-px opening widened to our 44 with two plain lintel columns, the dark outer outlines trimmed; the corridor's own wall bands stay above it (owner). Bottom on the top band's bottom edge (doorwayNorthRect: (42, −25)). Raw cut: candidates/doorway_north_raw.png. scripts/north-door-parts.mjs."
     },
     {
       "name": "doorway_north_02",
       "file": "doorway_north_02.png",
       "w": 76,
-      "h": 72,
+      "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "The north doorway structure SLANTED FORWARDS (owner: the doorway should be as tall as the wall): the lintel + the opening foreshortened from 49 rows to the top band's 24 (lintel 5 rows, opening 19), rows picked from the render's own; the pillars keep the corridor's 48 px above. Same place as _01 (DOORWAY_NORTH). Candidate; the door is not slanted yet. scripts/north-door-parts.mjs."
+      "$comment": "The north doorway structure SLANTED FORWARDS (owner: the doorway as tall as the wall): lintel 5 rows + opening 19 rows = the 24-px top band, rows picked from the render's own; 76 × 24 at (42, 0). The door is not slanted yet. scripts/north-door-parts.mjs."
     },
     {
       "name": "door_north_01",

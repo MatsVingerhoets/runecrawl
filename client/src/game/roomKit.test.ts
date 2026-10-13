@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ChunkMotion, DOOR_NORTH, DOORWAY_NORTH, GATE_OPEN, GATE_TOP, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { type ChunkMotion, DOOR_NORTH, doorwayNorthRect, GATE_OPEN, GATE_TOP, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -45,7 +45,7 @@ describe('roomParts', () => {
     expect(names).not.toContain('gate_open_west_01');
     const byName = Object.fromEntries(parts.map((p) => [p.name, p]));
     const structure = parts.find((p) => p.name.startsWith('doorway_north_'))!;
-    expect(structure).toMatchObject({ ...DOORWAY_NORTH, layer: 'door' });
+    expect(structure).toMatchObject({ ...doorwayNorthRect(), layer: 'door' });
     expect(byName.door_north_01).toMatchObject({ ...DOOR_NORTH, layer: 'door' });
     expect(parts.indexOf(byName.door_north_01!)).toBeGreaterThan(parts.indexOf(structure)); // the door in the structure's opening
     expect(byName.gate_top_side_01).toMatchObject({ ...GATE_TOP.west, layer: 'door' });
@@ -56,8 +56,8 @@ describe('roomParts', () => {
     expect(GATE_TOP.west.y).toBeGreaterThanOrEqual(DOOR_Y + 2);
     expect(GATE_TOP.west.y + GATE_TOP.west.h).toBeLessThanOrEqual(DOOR_Y + DOOR - 2);
     // the structure's pillars stand on the corridor's wall bands, feet on the top band's bottom edge; the door fills the clear opening
-    expect(DOORWAY_NORTH).toMatchObject({ x: CORRIDOR_V.x + 2, y: -GAP, w: CORRIDOR_V.w - 4 }); // on the corridor's bands inside their 2-px outer edges, its full length
-    expect(DOORWAY_NORTH.y + DOORWAY_NORTH.h).toBe(WALL_TOP);
+    expect(doorwayNorthRect()).toMatchObject({ x: CORRIDOR_V.x + 2, w: CORRIDOR_V.w - 4 }); // the pillar feet on the corridor bands' line, inside their 2-px outer edges
+    expect(doorwayNorthRect().y + doorwayNorthRect().h).toBe(WALL_TOP); // bottom on the top band's bottom edge; the corridor's own bands stay above
     expect(DOOR_NORTH).toMatchObject({ x: DOOR_X + 2, w: CORRIDOR_FLOOR }); // fills the clear opening
     expect(DOOR_NORTH.y + DOOR_NORTH.h).toBe(WALL_TOP);
     // open leaves hang on a jamb of their doorway and stay inside the cell

@@ -44,10 +44,16 @@ export const GATE_TOP = {
  * edge, and the DOOR (44 × 39) sits in its opening. Closed = both; open =
  * the structure alone for now.
  */
-export const DOORWAY_NORTH = { x: DOOR_X + 2 - 16, y: -GAP, w: 76, h: GAP + WALL_TOP } as const; // (42, −48) 76 × 72: the pillars on the corridor's wall bands (their lit 2-px outer edges kept), the corridor's full length
-/** Which north doorway structure is drawn: `_01` as cut, `_02` slanted forwards (lintel + opening as tall as the wall band). Dev switch, owner's pick pending. */
-export const NORTH_DOORWAY = { name: 'doorway_north_02' };
-export const DOOR_NORTH = { x: DOORWAY_NORTH.x + 16, y: DOORWAY_NORTH.y + 33, w: 44, h: 39 } as const; // (58, −15): the 44-px opening under the lintel
+/**
+ * Which north doorway structure is drawn and how tall it is: `_01` as cut from the render (lintel + opening, 49 rows,
+ * the lintel 25 px up the corridor), `_02` slanted forwards (24 rows = the top band). The corridor's own wall bands stay
+ * above it (owner: "the parts in red should just be the normal wall"). Dev switch, owner's pick pending.
+ */
+export const NORTH_DOORWAY = { name: 'doorway_north_02', h: 24 };
+export const DOORWAY_NORTH = { x: DOOR_X + 2 - 16, w: 76 } as const; // x 42: the pillar feet on the corridor bands' line, inside their 2-px outer edges
+/** The structure's rect: bottom on the top band's bottom edge, its height per variant. */
+export const doorwayNorthRect = () => ({ ...DOORWAY_NORTH, y: WALL_TOP - NORTH_DOORWAY.h, h: NORTH_DOORWAY.h });
+export const DOOR_NORTH = { x: DOORWAY_NORTH.x + 16, y: WALL_TOP - 39, w: 44, h: 39 } as const; // (58, −15): the 44-px opening under the _01 lintel (not slanted yet)
 /** South closed, placeholder: the whole render gate face-on on the bottom band (lintel on the band, leaf down the corridor). */
 export const GATE_FACE_SOUTH = { x: CELL / 2 - 21, y: CELL - WALL - 1, w: 41, h: 49 } as const;
 /** The open leaf in the room, hung on one jamb of its doorway (the hinge corner is where the render's south leaf has it: on the wall's outer edge). */
@@ -136,7 +142,7 @@ export function roomParts(spec: RoomSpec): Part[] {
     const state = spec.gates?.[side];
     if (!state) continue;
     if (side === 'north') { // the render's doorway: structure always, the door when closed
-      parts.push({ name: NORTH_DOORWAY.name, ...DOORWAY_NORTH, layer: 'door' });
+      parts.push({ name: NORTH_DOORWAY.name, ...doorwayNorthRect(), layer: 'door' });
       if (state === 'closed') parts.push({ name: 'door_north_01', ...DOOR_NORTH, layer: 'door' });
       continue;
     }

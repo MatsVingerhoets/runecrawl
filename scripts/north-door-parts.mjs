@@ -117,3 +117,15 @@ console.log('door_north_01 fitted', dfit.width, dfit.height);
   for (const p of items) { for (let y = 0; y < p.height * K; y++) for (let x = 0; x < p.width * K; x++) { const s = (((y / K) | 0) * p.width + ((x / K) | 0)) * 4; if (!p.data[s + 3]) continue; sheet.data.set(p.data.subarray(s, s + 4), ((y + gap) * SW + ox + x) * 4); } ox += p.width * K + gap; }
   fs.writeFileSync('client/public/art/north-doorway-slant.png', PNG.sync.write(sheet));
 }
+
+// --- owner 2026-10-13: "the parts in red should just be the normal wall" — the pillars must NOT run up the corridor
+// (the corridor's own wall bands stay); the structure is only the lintel + the pillar feet beside the opening, i.e. the
+// part inside the room's top wall band. _01 keeps the render's full-height doorway (49 rows, lintel 25 px up the
+// corridor), _02 the slanted one (24 rows = the band).
+for (const [name, from] of [['doorway_north_01', 23], ['doorway_north_02', 48]]) {
+  const f = PNG.sync.read(fs.readFileSync(`art/gen/${name}.png`));
+  const out = new PNG({ width: f.width, height: f.height - from });
+  out.data.set(f.data.subarray(from * f.width * 4));
+  fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(out));
+  console.log(name, 'trimmed to', out.width, out.height);
+}
