@@ -10,7 +10,7 @@
  * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
-import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, type GateState, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel, type GateKind } from './roomKit';
+import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
@@ -30,7 +30,7 @@ export interface LayoutRoom {
 export interface LayoutEdge {
   from: string;
   to: string;
-  /** a door on the edge → a gate on both door pieces: closed while locked, raised once open (gate kit) */
+  /** a door on the edge (locked while `open` is false) — gameplay only: the board draws no gate yet */
   door?: { open: boolean };
 }
 
@@ -93,19 +93,12 @@ export function mazeLayout(
   visited: (id: string) => boolean,
   available: readonly string[],
   inShape: (x: number, y: number) => boolean = () => true,
-  /** the gate sprites in this board's doorways (default `iron`; `none` shows the bare doorways — the doorways preview scene) */
-  gateKind?: GateKind,
 ): MazeLayout {
   const byPos = new Map<string, LayoutRoom>();
   for (const r of rooms) byPos.set(`${r.x},${r.y}`, r);
   const linked = new Set<string>();
-  const doorState = new Map<string, GateState>();
-  for (const e of edges) {
-    linked.add(`${e.from}>${e.to}`); linked.add(`${e.to}>${e.from}`);
-    if (e.door) doorState.set(`${e.from}>${e.to}`, e.door.open ? 'open' : 'closed'); // one gate per door edge: on the `to` room's threshold, facing `from` (board-hd-04 v9)
-  }
+  for (const e of edges) { linked.add(`${e.from}>${e.to}`); linked.add(`${e.to}>${e.from}`); }
   const connected = (a: LayoutRoom | undefined, b: LayoutRoom | undefined) => !!a && !!b && linked.has(`${a.id}>${b.id}`);
-  const gated = (room: LayoutRoom | undefined, from: LayoutRoom | undefined): GateState => (room && from && doorState.get(`${from.id}>${room.id}`)) || false; // the gate stands in `room`'s doorway toward `from`
   const stateOf = (r: LayoutRoom | undefined): FogState => (!r ? 'unknown' : visited(r.id) ? 'visited' : 'known');
   const floors = FLOORS.filter((f) => available.includes(f));
   const overlayNames = available.filter((n) => n.startsWith('overlay_'));
@@ -119,7 +112,6 @@ export function mazeLayout(
       const state = stateOf(r);
       const key = r?.id ?? `${labId}:${x},${y}`;
       const open = (dx: number, dy: number) => state !== 'unknown' && connected(r, byPos.get(`${x + dx},${y + dy}`));
-      const gate = (dx: number, dy: number): GateState => open(dx, dy) && gated(r, byPos.get(`${x + dx},${y + dy}`));
       const intel = r && state !== 'visited' && r.intel ? (r.intel.content ? 'content' : r.intel.kind ? 'kind' : r.intel.exits ? 'exits' : undefined) : undefined;
       // a bare position or exits-only room has no kind: nothing to draw inside (sys-06)
       const config: RoomContentConfig = r && state !== 'unknown' && (r.kind || r.name || r.enemy)
@@ -128,11 +120,9 @@ export function mazeLayout(
       cells.push({
         x, y, id: r?.id, state, key, ...(intel ? { intel } : {}),
         north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0),
-        gates: { north: gate(0, -1), east: gate(1, 0), south: gate(0, 1), west: gate(-1, 0) },
-        ...(gateKind ? { gateKind } : {}),
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
-        overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames, { north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0) }),
+        overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames),
         config,
         content: configParts(config),
       });

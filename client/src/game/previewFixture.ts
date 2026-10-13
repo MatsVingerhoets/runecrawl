@@ -94,42 +94,12 @@ export const contentSceneView: TeamView = {
     { from: 'scene-entrance-1', to: 'scene-chest-0' },
     { from: 'scene-chest-0', to: 'scene-enemy-6', door: { key: 'key:bronze', open: false } },
     { from: 'scene-enemy-6', to: 'scene-key-2' },
-    { from: 'scene-key-2', to: 'scene-weathered-2', door: { key: 'key:bronze', open: true } }, // unlocked: raised gates (gate-kit-02)
+    { from: 'scene-key-2', to: 'scene-weathered-2', door: { key: 'key:bronze', open: true } }, // unlockedd gates (gate-kit-02)
     { from: 'scene-weathered-2', to: 'scene-boss' },
   ],
   state: { currentRoom: 'scene-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 }, // current room = the alcove, so no frame or token covers the six rooms
 };
 export const contentSceneTeams: TeamToken[] = [];
-
-/**
- * Gates (board-hd-04): `/preview?scene=gates` — the centre room is the closed-off room: every door edge leads INTO it, so its
- * four thresholds carry the doorways and gates (north / south / west locked, east unlocked); the four outer rooms show the
- * plain door strips at the far ends of the passages.
- */
-export const gatesSceneView: TeamView = {
-  board: { id: 'gates-scene', name: 'Gates scene', labyrinths: [{ id: 'g', name: 'Gates — four doorways', theme: 'toa', grid: { cols: 3, rows: 3 } }] },
-  rooms: [
-    { id: 'g-c', labyrinth: 'g', kind: 'start', name: 'Entrance', x: 1, y: 1, visited: true },
-    { id: 'g-n', labyrinth: 'g', kind: 'task', name: 'Skeletons: 5 Bones', x: 1, y: 0, visited: true, task: t('Skeletons: 5 Bones', 'Bones', 5) },
-    { id: 'g-e', labyrinth: 'g', kind: 'task', name: 'Ghouls: 4 Bones', x: 2, y: 1, visited: true, task: t('Ghouls: 4 Bones', 'Bones', 4) },
-    { id: 'g-s', labyrinth: 'g', kind: 'chest', name: 'Chest', x: 1, y: 2, visited: true, chest: { emptied: false } },
-    { id: 'g-w', labyrinth: 'g', kind: 'task', name: 'Giant rats: 3 Bones', x: 0, y: 1, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
-  ],
-  edges: [
-    { from: 'g-n', to: 'g-c', door: { key: 'key:bronze', open: false } }, // the gate stands on the `to` room's threshold: the centre room's north doorway (v9 reference gate)
-    { from: 'g-w', to: 'g-c', door: { key: 'key:bronze', open: false } }, // every door leads INTO the centre room (owner 2026-10-13: all four doorways on the inside, part of the closed-off room)
-    { from: 'g-e', to: 'g-c', door: { key: 'key:bronze', open: true } },
-    { from: 'g-s', to: 'g-c', door: { key: 'key:bronze', open: false } }, // closed gate on the centre room's south threshold (v9 south compare)
-  ],
-  state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
-};
-
-/**
- * Doorways (board-hd-04 doorway kit): `/preview?scene=doorways` — the gates scene's edges (so every passage has its ONE
- * doorway, on the gated room's threshold) drawn with gate kind `none`: the four doorway pieces stand in real walls with
- * nothing in their slots, the other end of each passage shows the plain door strip.
- */
-export const doorwaysSceneView: TeamView = { ...gatesSceneView, board: { ...gatesSceneView.board, id: 'doorways-scene', name: 'Doorways scene' } };
 
 /** `/preview?scene=intel` (sys-07): Team Green is a live rival next door; Team Blue is a Tracking Rune ghost in the scouted skeleton room, seen 12 minutes ago. */
 export const intelSceneTeams: TeamToken[] = [

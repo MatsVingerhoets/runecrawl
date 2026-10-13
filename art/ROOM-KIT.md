@@ -115,54 +115,11 @@ same lock via `input_palette`.
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.
 - Layering per corridor: base → overlay → transitions → key text / arrow.
 
-## Doorways (doorway kit, 2026-10-13 — the doorway is an entity; gates are a kind placed into it)
+## Gates
 
-A passage has ONE doorway, on the gated room's threshold — the side the gate is on (owner 2026-10-13); an ungated open side keeps
-the plain door strip (`DOOR_STRIP`). A gated side gets the **doorway piece** drawn over the wall band (`roomKit.doorway(side)`; `scripts/doorway-kit.mjs`,
-hand-authored at 1×). One construction in four orientations: two **jamb pillars** — solid outlined sandstone posts that stand
-taller than the wall and show a lit cap + a south face (the kit's one depth cue) — over the band at both ends of the opening,
-8 px wide along a north/south wall (`DOORWAY_JAMB`), 10 px tall along an east/west wall (`DOORWAY_SIDE_JAMB`); between them the
-passage floor (the untouched door strip of board-hd-01, its 2-px sill kept at the room edge) sunk into a **recess** deepest at
-the far end of the tunnel, with 2-px **reveals** = the pillars' inner faces (east-pointing shaded, west-pointing lit,
-south-pointing a lit face, north-pointing the underside). The doorway exposes a **slot** (the 44-px clear opening) that a gate
-sprite of any kind is placed into: `gate_<kind>_<top|bottom|left|right>_<closed|open>_01` (`RoomSpec.gateKind`, default `iron`; `none` = the bare doorway).
-
-| piece | size | where (cell px) | slot |
-|---|---|---|---|
-| `doorway_top_01` | 64 × 24 | (48, 0) | x 58–101, y 0–23 |
-| `doorway_bottom_01` | 64 × 16 | (48, 144) | x 58–101, y 144–159 |
-| `doorway_left_01` / `doorway_right_01` | 16 × 68 | (0, 50) / (144, 50) | y 62–105 |
-
-`/preview?scene=doorways` shows the four bare doorways in real walls; captures `/art/board-hd-04-doorways-v1-*.png`. The old
-`door_*_01` strips are now only the floor source of the doorway pieces.
-
-## Gates (Board HD v11 — the `iron` kind, one portcullis per blocked passage, three parts)
-
-One gate per locked door edge, on the **closed-room side**: `server/src/game/boards/grid.ts` points door edges into the deeper room
-(`from` → `to`), `client/src/game/mazeLayout.ts` draws the gate on the `to` room's threshold facing `from`. A doorway without a
-door shows the bare door piece. The gate is a vertical barrier and may stand over the floor plane, but never over masonry (the
-band, the corridor walls, the wall caps). Every piece is hand-authored by `scripts/gate-arch-hd.mjs` (no image generation) and
-is the SAME three parts, whatever the direction or state:
-
-1. **Fixed doorway frame** (both states) — a sandstone **lintel** that is the wall's own course bridging the opening (north:
-   raised above the top wall's edge over the passage mouth; south: the bottom band's course at the band's level; east/west: the
-   doorway's own pillars — the gate piece only adds its underside + slot rows over the top reveal), its **underside + slot** (2 rows, `#3d2c1e` / `#1e1610`) and the **recess**
-   (translucent black, α 185 → 70 top → bottom) that makes the opening a hole.
-2. **Closed barrier** — 5-px bars of warm dark iron (`#7f6e5b / #605244 / #4c4034 / #342a21 / #2c2016`, seeded rust / pits /
-   nicks) hanging from the slot through the whole opening, under the slot's shadow.
-3. **Open remainder** — the frame, the slot, a light recess (α 120 / 80 / 50) and 4-px bar tips. Always lighter than closed.
-
-| piece | size | where (cell px) | presentation |
-|---|---|---|---|
-| `gate_iron_top_closed/open_01` | 44 × 32 | (58, −8) | the clear opening of the north door, face-on: lintel rows 0–5 from `wall_top_01` cols 2–45, four bars with 8-px gaps, one reinforcement, cast shadows, to the sill (`thresholdGate(open, 'wall_top_01')`) |
-| `gate_iron_bottom_closed/open_01` | 44 × 32 | (58, 144) | the **same piece** with `wall_bottom_01` as the lintel, at the band's level so the band bridges the door; the bars hang 8 px over the door strip + 16 px into the corridor mouth (corridors draw before cells) |
-| `gate_iron_left/right_closed/open_01` | 16 × 48 | (0, 60) / (144, 60) | only the gate (v11): the housing's underside + slot rows over the doorway's top reveal, the gate's own recess shadow, two 5-px bars abutting at x 3 / 8 with 3 px of recess either side and 2 rows of recess floor below; open = slot + light recess + tips (`sideGate(open)`). The doorway's pillars, reveals and recess come from `doorway_left/right_01` |
-
-Rects: `doorway(side).gate` in `client/src/game/roomKit.ts` (`GATE_LINTEL 8`, `GATE_BARS 24`), tests in
-`roomKit.test.ts` / `mazeLayout.test.ts`. `/preview?scene=gates` shows closed north / south / west and the open east threshold;
-captures `/art/board-hd-04-gates-v11-*.png`. History: v8 (four-way rotation of one grille, read as vents and rails), v9 (south
-2-row hanging head), the E/W 'top' / 'cross' / 'slice' / v9g-seats candidates (`0757ee5`, `5aad5d9`, `999397d`), RD v2 / v6,
-hand kits v3–v5, the arch, bronze v7 — all in git and `art/PROMPTS.md` batch 17.
+None yet. Every gate and doorway attempt so far (gate kits v1–v3, Board HD gate rounds v2–v11, the doorway kit) was
+removed on 2026-10-13 at the owner's request for a fresh start; they live only in git history before that date. A locked
+edge is gameplay-only on the board until a new gate design is approved.
 
 ## Boss room (boss-teleport 3, owner 2026-09-29)
 
@@ -187,7 +144,7 @@ Placed 96 px right of the grid, centred on it (`bossRoomParts()` in `roomKit.ts`
 2. floor overlays
 3. walls: top, left, right, bottom
 4. corners
-5. door pieces (opaque, over their wall), then a closed gate over the door piece of a locked doorway
+5. door pieces (opaque, over their wall)
 6. wall / corner overlays
 7. special-room content through the CONTENT SLOT (32 × 32 in the clear centre, `CONTENT_SLOT`): start stairs, closed / opened chest; encounter art later through the same slot; boss = the alcove, keys = edge markers — never baked into the base parts — the sprites that go in here follow `art/CONTENT-KIT.md` (content kit: same density, palette envelope, dark-brown outlines, checked with `scripts/content-check.mjs`)
 8. ~~label~~ — removed (owner, 2026-09-30): rooms carry no text on the board; the task shows in the panel under it

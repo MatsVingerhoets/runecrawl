@@ -8,7 +8,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasA
 import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
-import type { GateKind, Part } from './roomKit';
+import type { Part } from './roomKit';
 import { enemyFor, enemySprite } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
@@ -55,8 +55,6 @@ export interface PixiBoardProps {
   onHere?: () => void;
   /** Admin preview: every cell's walls are known. */
   revealAll?: boolean;
-  /** the gate sprites in the doorways (default `iron`; `none` = bare doorways, the doorways preview scene) */
-  gateKind?: GateKind;
   /** Dev scenes: how many labyrinths to draw (the live board draws LABYRINTHS_SHOWN). */
   labyrinthsShown?: number;
   /** What our hero says: a speech bubble over its name plate (hotbar feedback, owner 2026-10-01). */
@@ -292,10 +290,10 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, gateKind }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
-  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech, gateKind });
+  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech });
   const centeredOnce = useRef(false);
 
   useEffect(() => {
@@ -347,9 +345,9 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
   }, []);
 
   useEffect(() => {
-    latest.current = { ...latest.current, view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, gateKind };
+    latest.current = { ...latest.current, view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown };
     if (sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce);
-  }, [view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, gateKind]);
+  }, [view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown]);
 
   useEffect(() => {
     latest.current = { ...latest.current, speech };
@@ -497,7 +495,7 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
 }
 
 function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: boolean }) {
-  const { view, teams, myTeamId, onMove, onHere, revealAll, gateKind } = props;
+  const { view, teams, myTeamId, onMove, onHere, revealAll } = props;
   const { layer, app, world } = scene;
   layer.removeChildren().forEach((c) => c.destroy({ children: true }));
   const labs = layouts(view, props.labyrinthsShown);
@@ -572,7 +570,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
 
     // --- the maze: per-cell room data + corridors from the edges the client knows (mazeLayout, tested)
     const labRooms = view.rooms.filter((r) => r.labyrinth === lab.id && r.kind !== 'boss').map((r) => { const kind = enemyFor(r.task?.title); return kind ? { ...r, enemy: enemySprite(kind) } : r; });
-    const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)), lab.inShape, gateKind);
+    const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)), lab.inShape);
 
     // --- fog of war (v2): visibility per cell relative to the current room; hidden cells are not drawn at all and get
     // the mist, adjacent cells are drawn under the veil, revealed cells under the darker veil, visible / discovered plain
@@ -622,7 +620,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const closing = (x: number, y: number) => now - visAt < FOG.hiddenToAdjacentMs && (prevVis.get(`${x},${y}`) ?? 'hidden') !== 'hidden';
 
     // --- corridors in the gaps: one per connected pair with a known end (corridor-kit) + its wear; empty gap otherwise.
-    // Drawn BEFORE the cells: a threshold gate hangs below the bottom wall band over the passage mouth (board-hd-04 v9) and must cover the corridor there.
+    // Drawn BEFORE the cells, so anything a cell hangs into a passage mouth later covers the corridor there.
     for (const c of maze.corridors) {
       const o = cellOrigin(lab, c.x, c.y);
       for (const part of c.parts) {
@@ -679,7 +677,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
     }
 
-    // --- edge markers on known cells: one-way arrows (door keys / labels were dropped once the gates showed the state themselves)
+    // --- edge markers on known cells: one-way arrows (door keys / labels were dropped by the owner 2026-10-11)
     for (let y = 0; y < lab.rows; y++) {
       for (let x = 0; x < lab.cols; x++) {
         const r = byPos.get(`${lab.id}:${x},${y}`);
@@ -693,8 +691,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           const neighbour = byPos.get(`${lab.id}:${x + dx},${y + dy}`);
           const edge = neighbour ? edgeBetween(r.id, neighbour.id) : undefined;
           if (!edge) continue;
-          // a door carries no label or key sprite any more: the gate itself shows locked / raised (board-hd-04 v5, owner 2026-10-11:
-          // "remove the bronze key as well, it's just in the way"); which key a door needs is told when the team tries to pass
+          // a door carries no label or key sprite (owner 2026-10-11: "remove the bronze key as well, it's just in the way");
+          // which key a door needs is told when the team tries to pass
           if (edge.oneWay) { // one-way passage: the kit marker (marker-kit 1), pointing along the allowed direction
             const ar = sprite('ui_marker_oneway_01');
             ar.anchor.set(0.5, 0.5);

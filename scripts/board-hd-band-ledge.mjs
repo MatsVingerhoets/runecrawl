@@ -2,7 +2,7 @@
 // art/gen/candidates/hd_wall_band_i.png) was prompted with "a thin dull worn gold trim line along the top edge". That gold
 // row is now the lit stone tone the corner pieces carry on their top row, and the dark shade row under it the corners' second
 // row, so the band's ledge runs into the corners as plain stone. Only these two rows change; the carvings stay untouched.
-// Usage: node scripts/board-hd-band-ledge.mjs → art/gen/wall_top_01.png (then node scripts/gate-arch-hd.mjs — the top gate copies the band — and npm run art:build)
+// Usage: node scripts/board-hd-band-ledge.mjs → art/gen/wall_top_01.png, then npm run art:build
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 

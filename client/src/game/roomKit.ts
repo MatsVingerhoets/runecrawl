@@ -22,70 +22,14 @@ export const FLOOR_RECT = { x: WALL, y: WALL_TOP, w: CELL - 2 * WALL, h: CELL - 
 /** Door offsets: centred on the top/bottom strip and on the side strips. */
 export const DOOR_X = (CELL - DOOR) / 2; // 56
 export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
-/** Sandstone frame of a gate on each side of the doorway, over the wall strip (gate kit v2), screen px. */
-export const GATE_FRAME = 8;
-/**
- * Doorway kit (board-hd-04, owner 2026-10-13: "the doorway is an entity and different gates can be put into it"). A doorway
- * is a permanent piece of architecture drawn over the wall band where a passage leaves the room — two jamb pillars standing
- * taller than the wall at the ends of the opening, the passage floor sunk into a recess between them (scripts/doorway-kit.mjs).
- * It exposes a SLOT (the 44-px clear opening) that a gate sprite of any kind (`gate_<kind>_<sprite>_<state>_01`) is placed
- * into, so every room reuses the same doorway with whatever gate it needs. Pillar width along a north/south wall:
- */
-export const DOORWAY_JAMB = 8;
-/** Pillar height along an east/west wall (the band is only 16 wide, so the posts are read by their height). */
-export const DOORWAY_SIDE_JAMB = 10;
-/** Gate kinds that exist as sprites; `iron` is the portcullis of scripts/gate-arch-hd.mjs. `none` = the doorway with nothing in its slot (an open archway; also how the doorway is judged on its own). */
-export const GATE_KINDS = ['iron', 'none'] as const;
-export type GateKind = (typeof GATE_KINDS)[number];
-/** The iron gate's housing above the slot: north it rises above the top wall's edge over the passage mouth (a vertical barrier taller than the wall, like the owner's reference), south it sits at the band's level so the band's course bridges the door. */
-export const GATE_LINTEL = 8;
-/** The iron barrier below the lintel: north = the wall face down to the sill; south = 8 px over the door strip + 16 px hanging into the corridor mouth (corridors draw before cells). East / west gates are the slot plus its 2-px reveal rows (16 × 48). */
-export const GATE_BARS = WALL_TOP;
-/** @deprecated v9 name of GATE_LINTEL, kept for the kit docs. */
-export const GATE_RISE = GATE_LINTEL;
-
-export type Side = 'north' | 'east' | 'south' | 'west';
-export interface Doorway {
-  /** the doorway sprite and where it sits in the cell (over the band; the band's own stone beside the opening becomes the pillars) */
-  name: string;
-  rect: Rect;
-  /** the clear opening a gate goes into */
-  slot: Rect;
-  /** the orientation suffix shared by every gate kind's sprites */
-  sprite: 'top' | 'bottom' | 'left' | 'right';
-  /** where a gate sprite of this orientation is drawn (the slot plus the gate's own housing rows) */
-  gate: Rect;
-}
-/** The plain door strips (board-hd-01): the passage floor through the wall with jamb lines and a sill — what an ungated open side shows. */
-export const DOOR_STRIP: Record<Side, { name: string; rect: Rect }> = {
-  north: { name: 'door_top_01', rect: { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP } },
-  south: { name: 'door_bottom_01', rect: { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL } },
-  west: { name: 'door_left_01', rect: { x: 0, y: DOOR_Y, w: WALL, h: DOOR } },
-  east: { name: 'door_right_01', rect: { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR } },
-};
-/** The doorway entity of one side of a cell — drawn only on a gated side (one per passage, on the gated room's threshold). */
-export function doorway(side: Side): Doorway {
-  switch (side) {
-    case 'north': return { name: 'doorway_top_01', sprite: 'top', rect: { x: DOOR_X - DOORWAY_JAMB, y: 0, w: DOOR + 2 * DOORWAY_JAMB, h: WALL_TOP }, slot: { x: DOOR_X + 2, y: 0, w: DOOR - 4, h: WALL_TOP }, gate: { x: DOOR_X + 2, y: -GATE_LINTEL, w: DOOR - 4, h: GATE_LINTEL + GATE_BARS } };
-    case 'south': return { name: 'doorway_bottom_01', sprite: 'bottom', rect: { x: DOOR_X - DOORWAY_JAMB, y: CELL - WALL, w: DOOR + 2 * DOORWAY_JAMB, h: WALL }, slot: { x: DOOR_X + 2, y: CELL - WALL, w: DOOR - 4, h: WALL }, gate: { x: DOOR_X + 2, y: CELL - WALL, w: DOOR - 4, h: GATE_LINTEL + GATE_BARS } };
-    case 'west': return { name: 'doorway_left_01', sprite: 'left', rect: { x: 0, y: DOOR_Y - DOORWAY_SIDE_JAMB, w: WALL, h: DOOR + 2 * DOORWAY_SIDE_JAMB }, slot: { x: 0, y: DOOR_Y + 2, w: WALL, h: DOOR - 4 }, gate: { x: 0, y: DOOR_Y, w: WALL, h: DOOR } };
-    case 'east': return { name: 'doorway_right_01', sprite: 'right', rect: { x: CELL - WALL, y: DOOR_Y - DOORWAY_SIDE_JAMB, w: WALL, h: DOOR + 2 * DOORWAY_SIDE_JAMB }, slot: { x: CELL - WALL, y: DOOR_Y + 2, w: WALL, h: DOOR - 4 }, gate: { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR } };
-  }
-}
-
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03', 'floor_base_04'] as const;
 
-export type GateState = 'closed' | 'open' | false;
 export interface RoomSpec {
   north: boolean;
   east: boolean;
   south: boolean;
   west: boolean;
   floorVariant: string;
-  /** Gated sides: ONE doorway per passage, on the gated room's threshold (owner 2026-10-13) — the side gets the doorway entity with `gate_<kind>_<sprite>_closed_01` (locked) or `..._open_01` (unlocked, raised) in its slot; an ungated open side keeps the plain door strip. */
-  gates?: { north?: GateState; east?: GateState; south?: GateState; west?: GateState };
-  /** which gate sprites go into this room's doorways (default `iron`; `none` = the bare doorway) */
-  gateKind?: GateKind;
 }
 
 export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition' | 'overlay' | 'content';
@@ -137,14 +81,13 @@ export function roomParts(spec: RoomSpec): Part[] {
     { name: 'corner_bl_01', x: 0, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
     { name: 'corner_br_01', x: CELL - WALL, y: CELL - WALL, w: WALL, h: WALL, layer: 'corner' },
   ];
-  for (const side of ['north', 'south', 'west', 'east'] as const) {
-    if (!spec[side]) continue;
-    const state = spec.gates?.[side];
-    if (!state) { parts.push({ name: DOOR_STRIP[side].name, ...DOOR_STRIP[side].rect, layer: 'door' }); continue; } // the far end of a passage: the plain floor strip through the wall
-    const d = doorway(side), kind = spec.gateKind ?? 'iron';
-    parts.push({ name: d.name, ...d.rect, layer: 'door' });
-    if (kind !== 'none') parts.push({ name: `gate_${kind}_${d.sprite}_${state}_01`, ...d.gate, layer: 'door' }); // the gate sits in the doorway's slot (plus its own housing rows)
-  }
+  const doors: ['north' | 'south' | 'west' | 'east', string, Rect][] = [
+    ['north', 'door_top_01', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }],
+    ['south', 'door_bottom_01', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }],
+    ['west', 'door_left_01', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }],
+    ['east', 'door_right_01', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }],
+  ];
+  for (const [side, door, rect] of doors) if (spec[side]) parts.push({ name: door, ...rect, layer: 'door' });
   return parts;
 }
 
@@ -629,11 +572,12 @@ export function wearLevelFor(key: string): WearLevel {
 
 interface Slot { x: number; y: number }
 const M = 2; // margin inside a band
+const DOOR_TOP = DOOR_Y, DOOR_BOTTOM = DOOR_Y + DOOR; // the side columns' door band (y)
+const DOOR_L = DOOR_X, DOOR_R = DOOR_X + DOOR; // the top/bottom strips' door band (x)
 const range = (from: number, to: number, step: number) => { const out: number[] = []; for (let v = from; v <= to; v += step) out.push(v); return out; };
-// slots run the whole band / column; the room's actual doorway entities (pillars included) are cut out by pickOne, so a wall without a doorway takes the tallest / widest pieces
-const bandXs = (w: number) => range(WALL + M, CELL - WALL - M - w, 10);
+const bandXs = (w: number) => [...range(WALL + M, DOOR_L - M - w, 10), ...range(DOOR_R + M, CELL - WALL - M - w, 10)];
 
-/** Candidate positions for an overlay of (w,h) in a placement family. Every slot avoids the clear centre by construction; pickOne drops those on the room's doorways. */
+/** Candidate positions for an overlay of (w,h) in a placement family. Every slot avoids the doorways and the clear centre by construction. */
 export function slotsFor(place: WearPlace, w: number, h: number): Slot[] {
   const out: Slot[] = [];
   const FL = FLOOR_RECT.x, FR = FLOOR_RECT.x + FLOOR_RECT.w, FT = FLOOR_RECT.y, FB = FLOOR_RECT.y + FLOOR_RECT.h;
@@ -644,8 +588,8 @@ export function slotsFor(place: WearPlace, w: number, h: number): Slot[] {
       return bandXs(w).map((x) => ({ x, y: WALL_TOP - h }));
     case 'bottom': // the bottom band
       return bandXs(w).map((x) => ({ x, y: CELL - WALL + M }));
-    case 'side': // side wall columns
-      for (const x of [M, CELL - M - w]) for (const y of range(WALL_TOP + M, CELL - WALL - M - h, 8)) out.push({ x, y });
+    case 'side': // side wall columns, above and below the door band
+      for (const x of [M, CELL - M - w]) for (const y of [...range(WALL_TOP + M, DOOR_TOP - M - h, 8), ...range(DOOR_BOTTOM + M, CELL - WALL - M - h, 8)]) out.push({ x, y });
       return out;
     case 'floorEdge': { // the floor's edge band outside the clear centre
       const c = CLEAR_RECT;
@@ -671,24 +615,19 @@ export function slotsFor(place: WearPlace, w: number, h: number): Slot[] {
 
 type R = { x: number; y: number; w: number; h: number };
 const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-/** Which sides of a room are open (its wear keeps clear of the doorway footprint there, pillars included — whether the side carries the doorway entity or the plain strip). */
-export type OpenSides = { north: boolean; east: boolean; south: boolean; west: boolean };
-export const ALL_SIDES: OpenSides = { north: true, east: true, south: true, west: true };
-const doorRects = (open: OpenSides): R[] => (['north', 'east', 'south', 'west'] as const).filter((side) => open[side]).map((side) => doorway(side).rect);
+const DOOR_RECTS: R[] = roomParts({ north: true, east: true, south: true, west: true, floorVariant: '' }).filter((p) => p.layer === 'door');
 
-/** One piece of a zone for a room: the def from the hash — or, when none of its slots is free, the next def of the zone — at the first of its slots (from the hash) that hits nothing already placed, the centre or a doorway. */
-function pickOne(defs: readonly WearDef[], available: readonly string[], h: number, placed: Part[], doors: R[]): Part | undefined {
+/** One piece of a zone for a room: the def from the hash, then the first of its slots (from the hash) that hits nothing already placed, the centre or a door. */
+function pickOne(defs: readonly WearDef[], available: readonly string[], h: number, placed: Part[]): Part | undefined {
   const have = defs.filter((d) => available.includes(d.name));
   if (!have.length) return undefined;
-  for (let k = 0; k < have.length; k++) {
-    const def = have[(h + k) % have.length]!;
-    const slots = slotsFor(def.place, def.w, def.h);
-    for (let i = 0; i < slots.length; i++) {
-      const s = slots[((h >>> 8) + i) % slots.length]!;
-      const p: Part = { name: def.name, x: s.x, y: s.y, w: def.w, h: def.h, layer: 'overlay' };
-      if (overlaps(p, CLEAR_RECT) || doors.some((d) => overlaps(p, d)) || placed.some((q) => overlaps(p, q))) continue;
-      return p;
-    }
+  const def = have[h % have.length]!;
+  const slots = slotsFor(def.place, def.w, def.h);
+  for (let i = 0; i < slots.length; i++) {
+    const s = slots[((h >>> 8) + i) % slots.length]!;
+    const p: Part = { name: def.name, x: s.x, y: s.y, w: def.w, h: def.h, layer: 'overlay' };
+    if (overlaps(p, CLEAR_RECT) || DOOR_RECTS.some((d) => overlaps(p, d)) || placed.some((q) => overlaps(p, q))) continue;
+    return p;
   }
   return undefined;
 }
@@ -696,12 +635,11 @@ function pickOne(defs: readonly WearDef[], available: readonly string[], h: numb
 /**
  * The wear overlays of one room: its level picks how many of the five zones get a piece (clean 0,
  * slightly worn 2–3, more weathered 4–5); zones are chosen and ordered from the hash; each zone takes
- * one small piece, and a weathered room may swap ONE of them for a big piece. Centre clear, the room's doorways
- * clear (`open`: which sides have one; default all four), no overlaps. `available` = names that exist in the atlas.
+ * one small piece, and a weathered room may swap ONE of them for a big piece. Centre clear, doors clear,
+ * no overlaps. `available` = names that exist in the atlas.
  */
-export function overlayParts(key: string, available: readonly string[], open: OpenSides = ALL_SIDES): Part[] {
+export function overlayParts(key: string, available: readonly string[]): Part[] {
   const level = wearLevelFor(key);
-  const doors = doorRects(open);
   const [min, max] = WEAR_LEVELS[level].zones;
   if (max === 0) return [];
   const h = hash(key + ':zones');
@@ -720,7 +658,7 @@ export function overlayParts(key: string, available: readonly string[], open: Op
       const marks = defs.filter((d) => d.kind === 'mark');
       pool = marks.length ? marks : WEAR.filter((d) => d.zone === zone && d.kind === 'mark');
     }
-    const p = pickOne(pool, available, hash(`${key}:${zone}:pick`), parts, doors);
+    const p = pickOne(pool, available, hash(`${key}:${zone}:pick`), parts);
     if (p) parts.push(p);
   }
   return parts;

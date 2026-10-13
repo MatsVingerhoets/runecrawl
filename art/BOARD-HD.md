@@ -37,10 +37,10 @@ stuff to follow the newer more detailed style."
 
 ## Pyramid identity (owner 2026-10-11: "we still need to make sure it looks like a pyramid styled dungeon")
 
-The floor stays quiet; the Egyptian / pyramid-tomb character lives in the walls, gates and content:
+The floor stays quiet; the Egyptian / pyramid-tomb character lives in the walls and content:
 - **Top wall band:** sandstone blocks with a carved strip of hieroglyphs (eye, ankh, scarab, birds, reeds), faded teal / red paint in the carvings, a thin worn-gold trim.
 - **Side + bottom walls, corners:** the same sandstone blocks. ~~Corners as lotus pillars~~ rejected (owner 2026-10-11): a pillar split over the top and bottom corners reads as one pillar torn in two. **Rule: every ornament must be complete inside ONE kit piece; judge each wall as a whole column / row, not each piece alone.** The side walls carry doorways, so no full-height pillar either.
-- **Gates:** sandstone frame, bronze bars (not plain iron).
+- **Gates:** no design yet — every attempt was removed 2026-10-13 for a fresh start (git history).
 - **Content:** entrance as a pyramid doorway, chest with gold trim, scarab / ankh accents.
 
 ## 1. Density
@@ -57,7 +57,7 @@ The floor stays quiet; the Egyptian / pyramid-tomb character lives in the walls,
 | layer | parts | detail | contrast | light | outline |
 |---|---|---|---|---|---|
 | **floor** — quietest | floor tiles, door/corridor floor | big worn slabs, soft chips, faint sand; no symbols | lowest: tones within a narrow band, no highlight pixels | flat | none |
-| **walls** — middle | top band, sides, bottom, corners, gates | rough chipped blocks, carved band on the top wall with faint hieroglyphs | medium: 3–4 tones per material | soft from the top-left (lit top edges) | dark-brown 1–2 px base line where wall meets floor |
+| **walls** — middle | top band, sides, bottom, corners | rough chipped blocks, carved band on the top wall with faint hieroglyphs | medium: 3–4 tones per material | soft from the top-left (lit top edges) | dark-brown 1–2 px base line where wall meets floor |
 | **content** — loudest | entrance, chest, key, enemies, boss pieces, portal | item-icon level: character, own materials | full: 3–4 tones per material + highlights | top-left, like the icons | bold dark outline, as the icons |
 
 A room must read as **"stage, then actor"**: at a glance the eye lands on the content and the
@@ -96,7 +96,7 @@ heroes, never on the floor.
 | 1 | `board-hd-01` | floor tile (+1 variant after approval) | 2 + 1 | $0.54 |
 | 2 | `board-hd-02` | top wall band (carved) | 2 | $0.36 |
 | 3 | `board-hd-03` | side walls, bottom wall, 4 corners | 3 | $0.54 |
-| 4 | `board-hd-04` | door pieces + corridors (cut from the floor), gates (closed / open) | 2 | $0.36 |
+| 4 | `board-hd-04` | door pieces + corridors (cut from the floor — done under board-hd-01); gates: removed 2026-10-13, fresh start pending | 2 | $0.36 |
 | 5 | `board-hd-05` | wear: a small set (~6) of generated marks, or none | 2–3 | $0.54 |
 | 6 | `board-hd-06` | content: entrance, chest closed + open, key, skeleton | 6 | $1.08 |
 | 7 | `board-hd-07` | boss room: back wall, corners, path, dais, pillars, braziers | 6–8 | $1.44 |
