@@ -22,6 +22,18 @@ export const FLOOR_RECT = { x: WALL, y: WALL_TOP, w: CELL - 2 * WALL, h: CELL - 
 /** Door offsets: centred on the top/bottom strip and on the side strips. */
 export const DOOR_X = (CELL - DOOR) / 2; // 56
 export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
+/**
+ * West doorway (doorway-west-01, owner 2026-10-13: a purpose-built doorway, not a hole in the wall). ONE piece replaces the
+ * floor strip on the west wall: two monolithic jamb stones as thick as the corridor's wall band (JAMB), running from the
+ * corridor's end block through the room wall and JAMB_PROUD px into the room, with the 44-px passage and a threshold slab
+ * at the room face between them. It hangs WALL px into the corridor gap (over the corridor's end block, which is drawn
+ * first) — the only kit part outside its cell. North / south / east keep the plain strips until their own round.
+ */
+export const JAMB = 18; // = CORRIDOR_WALL
+export const JAMB_PROUD = 4;
+export const DOORWAY_WEST = { x: -WALL, y: DOOR_Y + 2 - JAMB, w: 2 * WALL + JAMB_PROUD, h: 2 * JAMB + DOOR - 4 } as const; // (−16, 44) 36 × 80
+/** Parts drawn ABOVE the wear overlays (the renderer's z-order): the doorway's proud nib and threshold may cover a floor mark, never the other way round. */
+export const ABOVE_WEAR: ReadonlySet<string> = new Set(['doorway_left_01']);
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03', 'floor_base_04'] as const;
 
 export interface RoomSpec {
@@ -84,7 +96,7 @@ export function roomParts(spec: RoomSpec): Part[] {
   const doors: ['north' | 'south' | 'west' | 'east', string, Rect][] = [
     ['north', 'door_top_01', { x: DOOR_X, y: 0, w: DOOR, h: WALL_TOP }],
     ['south', 'door_bottom_01', { x: DOOR_X, y: CELL - WALL, w: DOOR, h: WALL }],
-    ['west', 'door_left_01', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }],
+    ['west', 'doorway_left_01', DOORWAY_WEST],
     ['east', 'door_right_01', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }],
   ];
   for (const [side, door, rect] of doors) if (spec[side]) parts.push({ name: door, ...rect, layer: 'door' });
@@ -615,7 +627,14 @@ export function slotsFor(place: WearPlace, w: number, h: number): Slot[] {
 
 type R = { x: number; y: number; w: number; h: number };
 const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-const DOOR_RECTS: R[] = roomParts({ north: true, east: true, south: true, west: true, floorVariant: '' }).filter((p) => p.layer === 'door');
+/**
+ * Where wear may never sit: the four passages. The west doorway keeps wear off its stone up to the WALL FACE; its 4-px proud
+ * nib and the threshold stand on the floor and are drawn above the wear (ABOVE_WEAR), so a floor-corner mark may run under
+ * them — otherwise the 26-px corner pieces would have no slot left at all.
+ */
+export const WEAR_KEEP_OUT: readonly R[] = roomParts({ north: true, east: true, south: true, west: true, floorVariant: '' })
+  .filter((p) => p.layer === 'door')
+  .map((p) => (p.name === 'doorway_left_01' ? { x: p.x, y: p.y, w: p.w - JAMB_PROUD, h: p.h } : { x: p.x, y: p.y, w: p.w, h: p.h }));
 
 /** One piece of a zone for a room: the def from the hash, then the first of its slots (from the hash) that hits nothing already placed, the centre or a door. */
 function pickOne(defs: readonly WearDef[], available: readonly string[], h: number, placed: Part[]): Part | undefined {
@@ -626,7 +645,7 @@ function pickOne(defs: readonly WearDef[], available: readonly string[], h: numb
   for (let i = 0; i < slots.length; i++) {
     const s = slots[((h >>> 8) + i) % slots.length]!;
     const p: Part = { name: def.name, x: s.x, y: s.y, w: def.w, h: def.h, layer: 'overlay' };
-    if (overlaps(p, CLEAR_RECT) || DOOR_RECTS.some((d) => overlaps(p, d)) || placed.some((q) => overlaps(p, q))) continue;
+    if (overlaps(p, CLEAR_RECT) || WEAR_KEEP_OUT.some((d) => overlaps(p, d)) || placed.some((q) => overlaps(p, q))) continue;
     return p;
   }
   return undefined;

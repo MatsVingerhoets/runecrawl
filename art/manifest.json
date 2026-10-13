@@ -200,6 +200,15 @@
       "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls."
     },
     {
+      "name": "doorway_left_01",
+      "file": "doorway_left_01.png",
+      "w": 36,
+      "h": 80,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Doorway kit, west (doorway-west-01): one piece at room (−16, 44) over the corridor's end block, the west wall and 4 px of floor — two monolithic jamb stones (36×18, an untouched crop of a wall-stone block each + the kit's edge tones), the passage floor = the door_left_01 strip untouched, a 6×44 threshold slab at the room face, a 2-px shadow under the top jamb in the floor's own tones. Built by scripts/board-hd-doorway.mjs."
+    },
+    {
       "name": "boss_wall_top_01",
       "file": "boss_wall_top_01.png",
       "w": 336,

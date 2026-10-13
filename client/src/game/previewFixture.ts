@@ -101,6 +101,25 @@ export const contentSceneView: TeamView = {
 };
 export const contentSceneTeams: TeamToken[] = [];
 
+/**
+ * Doorway scene (doorway-west-01): two plain rooms joined by one horizontal corridor, so the right-hand room's WEST
+ * doorway can be judged at zoom 1 with nothing else in frame (`/preview?scene=doorway`). Ids hash to worn / clean wear
+ * (wear never sits on a doorway); the current room is the boss alcove, so no hero or frame covers the rooms.
+ */
+export const doorwaySceneView: TeamView = {
+  board: { id: 'doorway-scene', name: 'Doorway scene', labyrinths: [{ id: 'dw', name: 'Doorway — west', theme: 'toa', grid: { cols: 2, rows: 1 } }] },
+  rooms: [
+    { id: 'dw-3', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 0, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) }, // no rat art → an empty room
+    { id: 'dw-4', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 1, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
+    { id: 'dw-boss', labyrinth: 'dw', kind: 'boss', name: 'Tombs of Amascut', x: 2, y: 0, visited: false, task: { title: 'Tombs of Amascut: any unique', options: [[{ items: ["Osmumten's fang"], count: 1 }]] } },
+  ],
+  edges: [
+    { from: 'dw-3', to: 'dw-4' },
+    { from: 'dw-4', to: 'dw-boss' },
+  ],
+  state: { currentRoom: 'dw-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
+};
+
 /** `/preview?scene=intel` (sys-07): Team Green is a live rival next door; Team Blue is a Tracking Rune ghost in the scouted skeleton room, seen 12 minutes ago. */
 export const intelSceneTeams: TeamToken[] = [
   previewTeams[0]!,

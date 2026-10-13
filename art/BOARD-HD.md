@@ -40,7 +40,8 @@ stuff to follow the newer more detailed style."
 The floor stays quiet; the Egyptian / pyramid-tomb character lives in the walls and content:
 - **Top wall band:** sandstone blocks with a carved strip of hieroglyphs (eye, ankh, scarab, birds, reeds), faded teal / red paint in the carvings, a thin worn-gold trim.
 - **Side + bottom walls, corners:** the same sandstone blocks. ~~Corners as lotus pillars~~ rejected (owner 2026-10-11): a pillar split over the top and bottom corners reads as one pillar torn in two. **Rule: every ornament must be complete inside ONE kit piece; judge each wall as a whole column / row, not each piece alone.** The side walls carry doorways, so no full-height pillar either.
-- **Gates:** no design yet — every attempt was removed 2026-10-13 for a fresh start (git history).
+- **Doorways:** built from the wall stone, one side at a time — west prototype `doorway_left_01` (2026-10-13, `ROOM-KIT.md` §Doorways: monolithic jambs through the wall thickness, a threshold at the room face, a shadow in the recess), awaiting the owner's verdict before the other sides.
+- **Gates:** no design yet — every attempt was removed 2026-10-13 for a fresh start (git history); a gate will hang in the doorway frame.
 - **Content:** entrance as a pyramid doorway, chest with gold trim, scarab / ankh accents.
 
 ## 1. Density

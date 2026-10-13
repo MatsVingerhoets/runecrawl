@@ -14,6 +14,8 @@ ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.
 await new Promise((r) => (ws.onopen = r));
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+await send('Network.enable');
+await send('Network.setCacheDisabled', { cacheDisabled: true }); // a rebuilt atlas / sprite must show, not the cached one (doorway-west-01)
 await send('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, deviceScaleFactor: 1, mobile: false });
 await send('Page.navigate', { url: login });
 await sleep(6000);
