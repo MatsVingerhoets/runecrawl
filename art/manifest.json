@@ -215,7 +215,7 @@
       "h": 10,
       "scale": 1,
       "optional": true,
-      "$comment": "The gate's lintel beam = the top part of a closed door seen from above (round 7: 'only render the top part'); for the north door. scripts/gate-from-render.mjs."
+      "$comment": "The gate's lintel beam = the top part of a closed door seen from above (round 7: 'only render the top part'): the CLOSED north / south door, in the wall band across the opening at GATE_TOP north (60, 7) / south (60, 147). scripts/gate-from-render.mjs."
     },
     {
       "name": "gate_top_side_01",
@@ -233,7 +233,7 @@
       "h": 56,
       "scale": 1,
       "optional": true,
-      "$comment": "The render's swung-open south leaf, cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs, masked to its own outline (convex hull of its lit wood + 1 px) so our floor shows around it; for the south door later."
+      "$comment": "The render's swung-open south leaf, cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs, masked to its own outline (convex hull of its lit wood + 1 px) so our floor shows around it; the OPEN south door at GATE_OPEN.south (58, 104), hinge on the west jamb — the render's own placement."
     },
     {
       "name": "gate_open_west_01",
@@ -252,6 +252,15 @@
       "scale": 1,
       "optional": true,
       "$comment": "The swung leaf turned for the east doorway (hinge at its bottom-right = the south jamb), at GATE_OPEN.east (88, 64): the OPEN side door."
+    },
+    {
+      "name": "gate_open_north_01",
+      "file": "gate_open_north_01.png",
+      "w": 42,
+      "h": 56,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The swung leaf turned around for the north doorway (hinge at its top-right = the east jamb), at GATE_OPEN.north (60, 0): the OPEN north door. Orientation only."
     },
     {
       "name": "boss_wall_top_01",

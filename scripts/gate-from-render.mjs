@@ -92,3 +92,9 @@ const saveP = (name, png) => { fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.
   saveP('gate_open_west_01', rot(out, true)); // hinge (the leaf's bottom-left) → top-left: hung on the west doorway's north jamb, swung into the room
   saveP('gate_open_east_01', rot(out, false)); // hinge → bottom-right: hung on the east doorway's south jamb
 }
+
+// --- north: the south leaf turned around (hinge → top-right: hung on the north doorway's east jamb, swung down into the room)
+{
+  const south = PNG.sync.read(fs.readFileSync('art/gen/gate_open_south_01.png'));
+  saveP('gate_open_north_01', rot(rot(south, true), true));
+}

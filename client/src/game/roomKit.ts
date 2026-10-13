@@ -32,13 +32,25 @@ export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
  * `gate_open_east_01` on the south jamb; `gate_open_south_01` is the render's own south leaf). The plank panels and the
  * frontal gate of round 6 are retired (`art/gen/candidates/`).
  */
-export const GATE_TOP = { west: { x: 3, y: DOOR_Y + 3, w: 10, h: 41 }, east: { x: CELL - WALL + 3, y: DOOR_Y + 3, w: 10, h: 41 } } as const; // the beam in the wall line, the base line kept
-export const GATE_OPEN = { west: { x: WALL, y: DOOR_Y + 2, w: 56, h: 42 }, east: { x: CELL - WALL - 56, y: DOOR_Y + DOOR - 2 - 42, w: 56, h: 42 } } as const; // hinge corners at (16, 62) / (144, 106)
-/** The render's north gate (lintel + leaf), centred on the north door, 24 px up the corridor to 1 px below the top band — for the north design later. */
+export const GATE_TOP = {
+  north: { x: CELL / 2 - 20, y: (WALL_TOP - 10) / 2, w: 41, h: 10 }, // the beam across the north opening, centred in the top band (60, 7)
+  south: { x: CELL / 2 - 20, y: CELL - WALL + (WALL - 10) / 2, w: 41, h: 10 }, // (60, 147)
+  west: { x: 3, y: DOOR_Y + 3, w: 10, h: 41 }, // the beam in the wall line across the clear opening, the base line kept (3, 63)
+  east: { x: CELL - WALL + 3, y: DOOR_Y + 3, w: 10, h: 41 }, // (147, 63)
+} as const;
+/** The open leaf in the room, hung on one jamb of its doorway (the hinge corner is where the render's south leaf has it: on the wall's outer edge). */
+export const GATE_OPEN = {
+  north: { x: DOOR_X + 2 + 44 - 42, y: 0, w: 42, h: 56 }, // hinge top-right on the east jamb (102, 0)
+  south: { x: DOOR_X + 2, y: CELL - 56, w: 42, h: 56 }, // hinge bottom-left on the west jamb (58, 160) — the render's own placement
+  west: { x: WALL, y: DOOR_Y + 2, w: 56, h: 42 }, // hinge top-left on the north jamb (16, 62)
+  east: { x: CELL - WALL - 56, y: DOOR_Y + DOOR - 2 - 42, w: 56, h: 42 }, // hinge bottom-right on the south jamb (144, 106)
+} as const;
+/** The render's north gate (lintel + leaf), centred on the north door, 24 px up the corridor to 1 px below the top band — kept as the reference cut. */
 export const GATE_NORTH = { x: CELL / 2 - 21, y: -24, w: 41, h: 49 } as const;
 export type GateState = 'closed' | 'open';
+export type Side = 'north' | 'east' | 'south' | 'west';
 /** Dev preview only (no gameplay yet): gate state per room id and side, read by mazeLayout (`/preview?scene=doorway&gates=1`). */
-export const GATE_PREVIEW: Record<string, { west?: GateState; east?: GateState }> = {};
+export const GATE_PREVIEW: Record<string, Partial<Record<Side, GateState>>> = {};
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03', 'floor_base_04'] as const;
 
 export interface RoomSpec {
@@ -47,8 +59,8 @@ export interface RoomSpec {
   south: boolean;
   west: boolean;
   floorVariant: string;
-  /** gate state per side doorway (dev preview; gameplay wiring comes with the gate ticket) */
-  gates?: { west?: GateState; east?: GateState };
+  /** gate state per doorway (dev preview; gameplay wiring comes with the gate ticket) */
+  gates?: Partial<Record<Side, GateState>>;
 }
 
 export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition' | 'overlay' | 'content';
@@ -107,10 +119,10 @@ export function roomParts(spec: RoomSpec): Part[] {
     ['east', 'door_right_01', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }],
   ];
   for (const [side, door, rect] of doors) if (spec[side]) parts.push({ name: door, ...rect, layer: 'door' });
-  for (const side of ['west', 'east'] as const) {
+  for (const side of ['north', 'east', 'south', 'west'] as const) {
     if (!spec[side]) continue;
     const state = spec.gates?.[side];
-    if (state === 'closed') parts.push({ name: 'gate_top_side_01', ...GATE_TOP[side], layer: 'door' }); // top-down: only the door's top part
+    if (state === 'closed') parts.push({ name: side === 'north' || side === 'south' ? 'gate_top_01' : 'gate_top_side_01', ...GATE_TOP[side], layer: 'door' }); // top-down: only the door's top part
     if (state === 'open') parts.push({ name: `gate_open_${side}_01`, ...GATE_OPEN[side], layer: 'door' }); // the leaf swung into the room
   }
   return parts;

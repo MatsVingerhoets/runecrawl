@@ -33,23 +33,38 @@ describe('roomParts', () => {
     expect(DOOR_Y - WALL_TOP).toBe(CELL - WALL - (DOOR_Y + DOOR)); // vertically centred on the floor
   });
 
-  it('draws a gate by state: closed = the beam in the wall line, open = the leaf swung into the room, only on sides with a doorway', () => {
-    const parts = roomParts({ north: true, east: true, south: false, west: true, floorVariant: 'floor_base_01', gates: { west: 'closed', east: 'open' } });
+  it('draws a gate by state on every doorway: closed = the beam in the wall line, open = the leaf swung into the room', () => {
+    const parts = roomParts({ north: true, east: true, south: true, west: true, floorVariant: 'floor_base_01', gates: { north: 'closed', south: 'open', west: 'closed', east: 'open' } });
+    const names = parts.map((p) => p.name);
+    expect(names.filter((n) => n === 'gate_top_01')).toHaveLength(1); // north closed
+    expect(names.filter((n) => n === 'gate_top_side_01')).toHaveLength(1); // west closed
+    expect(names).toContain('gate_open_south_01');
+    expect(names).toContain('gate_open_east_01');
+    expect(names).not.toContain('gate_open_north_01');
+    expect(names).not.toContain('gate_open_west_01');
     const byName = Object.fromEntries(parts.map((p) => [p.name, p]));
+    expect(byName.gate_top_01).toMatchObject({ ...GATE_TOP.north, layer: 'door' });
     expect(byName.gate_top_side_01).toMatchObject({ ...GATE_TOP.west, layer: 'door' });
     expect(byName.gate_open_east_01).toMatchObject({ ...GATE_OPEN.east, layer: 'door' });
-    expect(byName.gate_open_west_01).toBeUndefined();
-    expect(GATE_TOP.west.x + GATE_TOP.west.w).toBeLessThanOrEqual(WALL - 1); // inside the wall strip, the base line kept
-    expect(GATE_TOP.west.y).toBeGreaterThanOrEqual(DOOR_Y + 2); // within the clear opening
+    expect(byName.gate_open_south_01).toMatchObject({ ...GATE_OPEN.south, layer: 'door' });
+    // beams lie inside their wall strip across the clear opening
+    expect(GATE_TOP.west.x + GATE_TOP.west.w).toBeLessThanOrEqual(WALL - 1);
+    expect(GATE_TOP.west.y).toBeGreaterThanOrEqual(DOOR_Y + 2);
     expect(GATE_TOP.west.y + GATE_TOP.west.h).toBeLessThanOrEqual(DOOR_Y + DOOR - 2);
-    expect(GATE_OPEN.west.x).toBe(WALL); // hung on the west doorway's north jamb, in the room
-    expect(GATE_OPEN.west.y).toBe(DOOR_Y + 2);
-    expect(GATE_OPEN.east.x + GATE_OPEN.east.w).toBe(CELL - WALL); // hung on the east doorway's south jamb
-    expect(GATE_OPEN.east.y + GATE_OPEN.east.h).toBe(DOOR_Y + DOOR - 2);
-    for (const p of [byName.gate_top_side_01!, byName.gate_open_east_01!]) { expect(p.x).toBeGreaterThanOrEqual(0); expect(p.x + p.w).toBeLessThanOrEqual(CELL); }
+    expect(GATE_TOP.north.y + GATE_TOP.north.h).toBeLessThanOrEqual(WALL_TOP);
+    expect(GATE_TOP.north.x).toBeGreaterThanOrEqual(DOOR_X + 2);
+    expect(GATE_TOP.north.x + GATE_TOP.north.w).toBeLessThanOrEqual(DOOR_X + DOOR - 2);
+    expect(GATE_TOP.south.y).toBeGreaterThanOrEqual(CELL - WALL);
+    // open leaves hang on a jamb of their doorway and stay inside the cell
+    expect(GATE_OPEN.west.x).toBe(WALL);
+    expect(GATE_OPEN.east.x + GATE_OPEN.east.w).toBe(CELL - WALL);
+    expect(GATE_OPEN.north.x + GATE_OPEN.north.w).toBe(DOOR_X + DOOR - 2);
+    expect(GATE_OPEN.south.x).toBe(DOOR_X + 2);
+    expect(GATE_OPEN.south.y + GATE_OPEN.south.h).toBe(CELL);
+    for (const r of Object.values(GATE_OPEN)) { expect(r.x).toBeGreaterThanOrEqual(0); expect(r.y).toBeGreaterThanOrEqual(0); expect(r.x + r.w).toBeLessThanOrEqual(CELL); expect(r.y + r.h).toBeLessThanOrEqual(CELL); }
     expect(parts.indexOf(byName.gate_top_side_01!)).toBeGreaterThan(parts.indexOf(byName.door_left_01!)); // above the strip
-    const noWest = roomParts({ north: false, east: true, south: false, west: false, floorVariant: 'floor_base_01', gates: { west: 'closed', east: 'closed' } });
-    expect(noWest.filter((p) => p.name === 'gate_top_side_01')).toHaveLength(1);
+    const noWest = roomParts({ north: false, east: true, south: false, west: false, floorVariant: 'floor_base_01', gates: { west: 'closed', east: 'closed', north: 'open' } });
+    expect(noWest.filter((p) => p.name.startsWith('gate_'))).toEqual([expect.objectContaining({ name: 'gate_top_side_01', ...GATE_TOP.east })]);
   });
 
   it('never places a part outside the cell, and the walls frame the floor exactly', () => {
