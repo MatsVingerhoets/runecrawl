@@ -1,111 +1,125 @@
-// Barrier kit (barrier-01, art/ROOM-KIT.md §Barriers; owner brief 2026-10-14): the MASTER magical seal that fills a locked
-// corridor — not a beam or a line but a glowing, slightly translucent veil with body, seen from straight above like the
-// rest of the board. Built like the portal (scripts/portal-kit.mjs): quantised tones, baked frames.
-//   1 body     — the veil across the corridor's whole 44-px floor, a slab ~26 px deep; translucent (the floor shows
-//                through), its two faces (towards each room) wobble like a membrane
-//   2 shimmer  — wisps of light drifting through the veil (two domain-warped waves), so it has body and ripples
-//   3 rims     — the faces glow brightest, with a faint halo onto the floor and onto the corridor walls' inner faces
-//                (the veil is set INTO the passage, wall to wall)
-//   4 runes    — faint ancient glyphs inside the veil that brighten and fade in turn
-//   5 motes    — a few pale specks drifting along the veil
-// 48 × 38 screen px (44 floor + 2 px halo onto each wall; 26 deep + wobble + 3 px light spill), centred on the corridor floor's centre.
-// 24 frames at 12 fps = a 2-s seamless loop. Variants (barrier-02) swap SEAL (colour ramp), the glyph set and the motes.
-// Usage: node scripts/barrier-kit.mjs → art/gen/barrier_seal_01_f00.png … _f23.png
+// Barrier kit (barrier-01, art/ROOM-KIT.md §Barriers): the MASTER barrier, approved by the owner 2026-10-14 ("YES YES YES!
+// fantastic!") after the OSRS barriers (https://oldschool.runescape.wiki/w/Barrier): a Gauntlet-style thorned knot over a
+// Ferox-style sheet of stepped colour bands, in ancient violet. Every variant (barrier-02) is this kit with another RAMP (and
+// later its own emblem); nothing else may differ.
+//   v (vertical corridor, north / south)  44 × 48: the sheet face-on across the corridor floor (opaque at its bright floor
+//                                          line, fading up in steps) + the knot standing on it
+//   h (horizontal corridor, west / east)  48 × 44: the same sheet seen from the side — angled straight back from a floor line
+//                                          down the corridor's centre, top and bottom level with the floor — + the WHOLE knot
+//                                          in its plane, squished to 0.36 (owner: angled, "straight back", "squish it more",
+//                                          keep the cross). East = this one mirrored (the renderer flips it).
+// Motion (owner OK 2026-10-14): a brighter band drifts up the sheet, floor line → top, once per loop; the knot's fill breathes
+// fill → light → fill. Whole pixels, ramp tones only, no blur. FRAMES frames at FPS = a 2-s seamless loop.
+// Shapes are geometry masks → dark outline + rim-lit edge + flat fill (the OSRS emblem language), sampled per screen pixel.
+// Usage: node scripts/barrier-kit.mjs → art/gen/barrier_master_<v|h>_f00.png … (FRAMES each)
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
-export const SEAL = { // soft cyan / turquoise, old and mystical: deep sea-teal → turquoise → pale aqua (no pure white)
-  tones: ['#123d48', '#175a66', '#1e7a82', '#2a9c9c', '#4cc2b8', '#94e4d6', '#d2f6ec'],
-  alpha: [96, 120, 150, 180, 210, 235, 250], // the dark body stays see-through, the light rims and ripples carry the glow
-};
-export const W = 48, H = 38, FRAMES = 24, FPS = 12;
-const CX = (W - 1) / 2, CY = (H - 1) / 2, HALF = 13, WALL_HALO = 2; // the veil: x 2–45 (the floor), half-depth 13 ± wobble
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+/** Ancient violet (owner's pick of four colourways; Nex's barrier). Variants swap this ramp. */
+export const RAMP = { outline: '#1c0c2a', deep: '#3e1c5e', fill: '#6a2f94', mid: '#8240ac', light: '#9a52c4', rim: '#c88ce6', peak: '#f0d6fa' };
+export const FRAMES = 26, FPS = 13;
 const TAU = 2 * Math.PI;
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
-// 5 × 5 glyphs: carved-looking, no single culture's script (like the portal's notches)
-const GLYPHS = [
-  ['..#..', '.#.#.', '..#..', '..#..', '.###.'], // looped staff
-  ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'], // crossed
-  ['.###.', '#...#', '#.#.#', '#...#', '.###.'], // eye ring
-  ['#.#.#', '#.#.#', '#####', '..#..', '..#..'], // trident
-];
-const RUNES = [ // glyph, top-left (screen px), brightening phase — around the sigil, never on it
-  { g: 0, x: 7, y: 10, p: 0 },
-  { g: 1, x: 35, y: 18, p: 1 / 3 },
-  { g: 3, x: 34, y: 9, p: 2 / 3 },
-  { g: 2, x: 8, y: 19, p: 0.5 },
-];
-const MOTES = Array.from({ length: 6 }, (_, i) => ({ x0: (i * 37 + 5) % 44, y: 9 + ((i * 7) % 16), dir: i % 2 ? 1 : -1, ph: i / 6 }));
+function canvas(w, h) {
+  const png = new PNG({ width: w, height: h });
+  const put = (x, y, hex, a = 255) => {
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    const o = (y * w + x) * 4, [r, g, b] = rgb(hex), k = a / 255, ka = png.data[o + 3] / 255, out = k + ka * (1 - k);
+    if (out <= 0) return;
+    for (const [i, v] of [[0, r], [1, g], [2, b]]) png.data[o + i] = Math.round((v * k + png.data[o + i] * ka * (1 - k)) / out);
+    png.data[o + 3] = Math.round(out * 255);
+  };
+  return { png, put, w, h };
+}
+const blit = (dst, src, ox, oy) => { for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { const o = (y * src.w + x) * 4; if (src.png.data[o + 3]) dst.put(ox + x, oy + y, '#' + [0, 1, 2].map((i) => src.png.data[o + i].toString(16).padStart(2, '0')).join(''), src.png.data[o + 3]); } };
 
-/** The veil's half-depth at column x (its faces wobble like a membrane; two waves, whole cycles per loop → seamless). */
-const halfDepth = (x, t, side) => HALF + 1.3 * Math.sin(TAU * (x / 23) + t + side * 1.7) + 0.7 * Math.sin(TAU * (x / 9) - 2 * t + side);
-
-// the seal's sigil at the veil's centre: a ring with a slow pulse (variants put their gate's glyph inside, barrier-02)
-const SIGIL_R = 5.6;
-
-function frame(f) {
-  const t = (TAU * f) / FRAMES;
-  const png = new PNG({ width: W, height: H });
-  const level = new Float32Array(W * H).fill(-1); // −1 = empty, else 0..1 brightness
-  const pulse = 0.5 + 0.5 * Math.sin(t); // the sigil breathes once per loop
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const onWall = x < WALL_HALO || x >= W - WALL_HALO;
-    const fx = Math.min(Math.max(x, WALL_HALO), W - 1 - WALL_HALO) - WALL_HALO; // floor column 0..43
-    const dy = y - CY, side = dy < 0 ? -1 : 1;
-    const edge = halfDepth(fx, t, side); // distance from the centre line to this face
-    const d = edge - Math.abs(dy); // > 0 inside the veil; how far in from the face
-    if (d < -3) continue; // beyond the light spill
-    let v;
-    if (d < 0) v = d > -1.5 ? 0.2 : 0.1; // light spilling onto the floor just outside a face
-    else {
-      // shimmer: flowing wisps of light — two domain-warped waves (each bends the other's phase), summed, so the light
-      // drifts through the veil in soft organic streaks rather than stripes or a lattice
-      const w1 = Math.sin(TAU * fx / 17 + 1.4 * Math.sin(TAU * dy / 11 + t) - t);
-      const w2 = Math.sin(TAU * dy / 13 + 1.2 * Math.sin(TAU * fx / 19 - t) + t);
-      const shimmer = Math.max(0, (w1 + w2) / 2) ** 1.5; // bright where both crest, gone in the troughs
-      const swell = 0.5 + 0.5 * Math.sin(TAU * fx / 44 - t); // a slow broad swell travelling along the veil
-      const rim = d < 1 ? 0.55 : d < 2 ? 0.3 : d < 3.5 ? 0.12 : 0; // the faces glow
-      v = 0.3 + 0.12 * swell + 0.45 * shimmer + rim;
-      // the sigil: a ring at the centre, brighter on the pulse; its inside slightly lit
-      const r = Math.hypot(x - CX, dy);
-      if (Math.abs(r - SIGIL_R) < 0.75) v = Math.max(v, 0.62 + 0.3 * pulse);
-      else if (r < SIGIL_R - 0.75) v += 0.08 + 0.1 * pulse;
-    }
-    if (onWall) v = Math.min(v, 0.34) * 0.8; // the glow laps onto the wall's inner face, dimmer
-    level[y * W + x] = Math.min(1, v);
+/** A mask → an emblem: dark outline around it, rim-lit inner edge (peak on its upper-left edges), flat fill, light core. */
+function emblem(w, h, inside, core, fill) {
+  const m = (x, y) => x >= 0 && y >= 0 && x < w && y < h && inside(x, y);
+  const c = canvas(w + 2, h + 2);
+  for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) {
+    if (m(x, y)) {
+      const edge = !m(x - 1, y) || !m(x + 1, y) || !m(x, y - 1) || !m(x, y + 1);
+      const upper = !m(x, y - 1) || !m(x - 1, y);
+      c.put(x + 1, y + 1, edge ? (upper ? RAMP.peak : RAMP.rim) : core(x, y) ? RAMP.light : fill);
+    } else if (m(x - 1, y) || m(x + 1, y) || m(x, y - 1) || m(x, y + 1)) c.put(x + 1, y + 1, RAMP.outline);
   }
-  // runes: brighten and fade in turn, never fully gone (faint carving in the light)
-  for (const r of RUNES) {
-    const glow = 0.5 + 0.5 * Math.cos(t - TAU * r.p); // 1 at its peak
-    GLYPHS[r.g].forEach((row, j) => [...row].forEach((c, i) => {
-      if (c !== '#') return;
-      const o = (r.y + j) * W + r.x + i;
-      if (level[o] >= 0) level[o] = Math.min(1, Math.max(level[o], 0.48 + 0.42 * glow ** 2));
-    }));
-  }
-  // motes: pale specks drifting along the veil, twinkling
-  for (const m of MOTES) {
-    const x = Math.round(WALL_HALO + ((m.x0 + m.dir * 44 * (f / FRAMES) + 44) % 44));
-    const tw = 0.5 + 0.5 * Math.sin(2 * t + TAU * m.ph);
-    const o = m.y * W + x;
-    if (level[o] >= 0 && tw > 0.35) level[o] = Math.max(level[o], 0.8 + 0.2 * tw);
-  }
-  // quantise to the tone ramp (pixel art, no blur)
-  const n = SEAL.tones.length;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const v = level[y * W + x];
-    if (v < 0) continue;
-    const k = Math.min(n - 1, Math.round(v * (n - 1))); // nearest tone: clustered shading, no checker dither
-    const [r, g, b] = rgb(SEAL.tones[k]);
-    const o = (y * W + x) * 4;
-    png.data[o] = r; png.data[o + 1] = g; png.data[o + 2] = b;
-    png.data[o + 3] = v <= 0.2 ? (v <= 0.1 ? 40 : 70) : SEAL.alpha[k]; // the spill is the faintest
-  }
-  return png;
+  return c;
 }
 
+// --- the knot (the Gauntlet / Zalcano sigil): an oval ring pierced by a four-point star, thorns on the diagonals. 27 × 29.
+const KNOT = { w: 27, h: 29, cx: 13, cy: 14 };
+function knotMask(x, y) {
+  const { cx, cy } = KNOT;
+  const e = ((x - cx) / 9.6) ** 2 + ((y - cy) / 11.8) ** 2, e2 = ((x - cx) / 6.4) ** 2 + ((y - cy) / 8.2) ** 2;
+  const ring = e <= 1 && e2 > 1;
+  const star = Math.abs(x - cx) / 3.2 + Math.abs(y - cy) / 13.5 <= 1 || Math.abs(x - cx) / 11.5 + Math.abs(y - cy) / 2.6 <= 1;
+  const hub = ((x - cx) / 2.6) ** 2 + ((y - cy) / 2.6) ** 2 <= 1;
+  let thorn = false; // thorns curling off the ring on the diagonals (the Gauntlet sigil's brambles)
+  for (const a of [0.8, 2.35, 3.95, 5.5]) {
+    const ux = Math.cos(a), uy = Math.sin(a), px = x - cx, py = (y - cy) * 0.82;
+    const along = px * ux + py * uy, across = px * uy - py * ux;
+    if (along > 7 && along < 12.5 && Math.abs(across - (along - 7) * 0.35) <= 1.5 * (12.5 - along) / 5.5) thorn = true;
+  }
+  return ring || star || hub || thorn;
+}
+const knotCore = (x, y) => Math.abs(x - KNOT.cx) <= 1 && Math.abs(y - KNOT.cy) <= 1;
+const knotFront = (fill) => emblem(KNOT.w, KNOT.h, knotMask, knotCore, fill);
+/** The knot from the side, lying in the angled sheet: its vertical axis runs east (top → away from the floor line), squished
+ *  by `squash`; its horizontal axis runs along the corridor. The whole knot, cross and hub included. */
+function knotSide(squash, fill) {
+  const map = (x, y) => [y, Math.round(KNOT.h - 1 - x / squash)];
+  return emblem(Math.round(KNOT.h * squash), KNOT.w, (x, y) => knotMask(...map(x, y)), (x, y) => knotCore(...map(x, y)), fill);
+}
+export const SIDE_SQUASH = 0.36;
+
+// --- the sheet: stepped bands by height above its floor line (Ferox), opaque low → faint high; a brighter band drifts up
+const BANDS = [200, 150, 115, 85, 62, 44, 30, 18]; // alpha per band, floor → top
+const BAND_TONE = (b) => (b === 0 || b >= 4 ? RAMP.light : RAMP.fill);
+/** Band index at height `h` (0 = just above the floor line) of a sheet `depth` tall, lifted by the drifting glow at `glowAt`. */
+function bandAt(h, depth, glowAt) {
+  const b = Math.min(BANDS.length - 1, Math.floor(h / (depth / BANDS.length)));
+  const d = Math.abs(h - glowAt);
+  return Math.max(0, b - (d < 1 ? 2 : d < 2.5 ? 1 : 0)); // the glow: two bands brighter at its centre, one at its edges
+}
+function sheetFront(c, y0, depth, glowAt) { // face-on: floor line on the bottom row, height grows upward
+  for (let y = 0; y < depth; y++) {
+    const b = bandAt(depth - 1 - y, depth, glowAt);
+    for (let x = 0; x < c.w; x++) c.put(x, y0 + y, BAND_TONE(b), BANDS[b]);
+  }
+  for (let x = 0; x < c.w; x++) { c.put(x, y0 + depth - 1, RAMP.rim); c.put(x, y0 + depth - 2, RAMP.light, 200); } // the bright floor line
+}
+function sheetSide(c, x0, depth, glowAt) { // angled straight back: floor line on the left column, height grows east
+  for (let k = depth - 1; k >= 0; k--) {
+    const b = bandAt(k, depth, glowAt);
+    for (let y = 0; y < c.h; y++) c.put(x0 + k, y, BAND_TONE(b), BANDS[b]);
+  }
+  for (let y = 0; y < c.h; y++) { c.put(x0, y, RAMP.rim); c.put(x0 + 1, y, RAMP.light, 200); }
+}
+
+const FRONT_DEPTH = 26, SIDE_DEPTH = 18, SIDE_X0 = 15;
+/** One frame of the loop. `glowAt` travels from below the floor line to past the top; the knot's fill breathes. */
+function frame(o, f) {
+  const t = f / FRAMES, pulse = 0.5 - 0.5 * Math.cos(TAU * t);
+  const fill = pulse < 0.34 ? RAMP.fill : pulse < 0.67 ? RAMP.mid : RAMP.light;
+  if (o === 'v') {
+    const c = canvas(44, 48);
+    sheetFront(c, 11, FRONT_DEPTH, -3 + t * (FRONT_DEPTH + 6));
+    const k = knotFront(fill);
+    blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 1);
+    return c;
+  }
+  const c = canvas(48, 44);
+  sheetSide(c, SIDE_X0, SIDE_DEPTH, -3 + t * (SIDE_DEPTH + 6));
+  const k = knotSide(SIDE_SQUASH, fill);
+  blit(c, k, SIDE_X0 + ((SIDE_DEPTH - k.w) >> 1), (c.h - k.h) >> 1);
+  return c;
+}
+
+export const frameName = (o, f) => `barrier_master_${o}_f${String(f).padStart(2, '0')}`;
 if (process.argv[1]?.endsWith('barrier-kit.mjs')) {
-  for (let f = 0; f < FRAMES; f++) fs.writeFileSync(`art/gen/barrier_seal_01_f${String(f).padStart(2, '0')}.png`, PNG.sync.write(frame(f)));
-  console.log(`barrier_seal_01: ${FRAMES} frames ${W}×${H} → art/gen/`);
+  for (const o of ['v', 'h']) for (let f = 0; f < FRAMES; f++) fs.writeFileSync(`art/gen/${frameName(o, f)}.png`, PNG.sync.write(frame(o, f).png));
+  console.log(`barrier_master: v 44×48 + h 48×44, ${FRAMES} frames each at ${FPS} fps → art/gen/`);
 }

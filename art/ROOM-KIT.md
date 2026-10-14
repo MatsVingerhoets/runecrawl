@@ -117,7 +117,7 @@ same lock via `input_palette`.
 
 ## Barriers (owner 2026-10-14 — replace doorways and gates)
 
-A locked edge shows as a **magical seal filling its corridor**. It needs no doorway piece, so every side's doorway stays the plain `door_*_01` strip (§Grid). The earlier doorway / gate work is shelved:
+A locked edge shows as a **barrier across its corridor**: an emblem over a banded sheet. It needs no doorway piece, so every side's doorway stays the plain `door_*_01` strip (§Grid). The earlier doorway / gate work is shelved:
 `wall_top_door_01` and the text-map pipeline stay in the repo (the pipeline for other kit pieces, the band as a
 candidate), and the doorway preview scene goes when the barriers are wired (ticket `barrier-04-wiring`).
 
@@ -126,17 +126,18 @@ Every barrier is the master with three things swapped. Nothing else may differ:
 
 | derived | what changes | what stays (the master) |
 |---|---|---|
-| colour | the `SEAL` ramp (7 tones dark → light, with their alphas) | the veil's shape, size, rims, shimmer and timing |
-| glyph | the gate's glyph inside the sigil ring, plus its set of faint runes | the ring, its pulse, the rune timing |
-| motes | count, drift, which tone they use | mote size (1 px), twinkle |
+| colour | `RAMP` (outline, deep, fill, mid, light, rim, peak) | the sheet's bands, sizes, side view, motion |
+| emblem | the gate's own emblem (the shortcut keeps the knot) | the outline / rim-lit / flat-fill language, its place and size, the side squash |
 
-- **What it is (owner 2026-10-14, after the beam was rejected: "a glowing magical seal curtain occupying the doorway, clearly preventing passage"; no beams, no laser lines, no flat sci-fi forcefield):** a translucent cyan / turquoise veil that fills the corridor **wall to wall** across its 44-px floor and about 26 px deep, centred in the 48-px gap. Its two faces ripple like a membrane and glow brightest. Wisps of light drift through its body, a sigil ring at its centre breathes, faint ancient runes brighten in turn and a few motes twinkle. Light spills about 3 px onto the floor and 2 px onto the walls' inner faces, so the veil sits *in* the passage.
-- **Top-down, orthographic (§Projection):** a horizontal corridor gets the same frames turned 90°. Light has no direction, so the turn is exact.
-- **Sprite:** `barrier_seal_01_f00…f23`, 48 × 38, 24 frames at 12 fps (a 2-s seamless loop). They are baked by `scripts/barrier-kit.mjs` like the portal, using quantised tones from the `SEAL` ramp (7 tones, the dark ones see-through), with no dither, blur or resampling. The rejected RD beam is in `art/gen/candidates/barrier_master_*`.
-- **Derived variants (barrier-02):** `barrier-kit.mjs` takes a variant's colour ramp, the glyph inside the sigil and its rune / mote set. Shape, size and motion stay the master's by construction.
-- **States:** locked (the loop) → **dissolving** (about 500 ms, when the opener is used; still to build) → gone (a plain corridor).
-- **Palette exception:** energy tones are the one place the kit allows saturated colour and glow. They stay inside the 48 × 38 footprint.
-- **Layer:** `contents` (board layer 3); the door key labels and key sprites on corridors go away. Preview: `/preview?scene=barrier` (dev, `BARRIER_PREVIEW`). The live board is unchanged until barrier-04.
+- **Approved look (owner 2026-10-14, "YES YES YES! fantastic!", after three rejected rounds: an RD beam, a shimmering seal, and four OSRS-style concepts):** the OSRS barrier language from https://oldschool.runescape.wiki/w/Barrier. A **Gauntlet-style thorned knot** (oval ring, four-point star, hub, thorns on the diagonals) with a dark outline and a rim lit on its upper-left edges stands over a **Ferox-style sheet of stepped colour bands**, opaque at its bright floor line and fading in 8 steps toward its top. The colour is **ancient violet** (`RAMP` in `scripts/barrier-kit.mjs`).
+- **Vertical corridor (north / south):** `barrier_master_v` 44 × 48, the sheet face-on across the corridor floor (26 px tall, floor line at row 36) with the knot (27 × 29) on it.
+- **Horizontal corridor (west / east):** `barrier_master_h` 48 × 44. The same sheet is seen from the side, angled **straight back** from a floor line down the corridor's centre (x 15), 18 px deep, its top and bottom level with the floor. The **whole** knot lies in its plane, squished to 0.36 (`SIDE_SQUASH`). The cross and hub always stay, because without them it "looks like a different barrier". East is the west sprite mirrored (`scale.x = −1`). Interim rule: a side sheet leans toward the labyrinth's middle column; barrier-04 decides the real one.
+- **Motion:** 26 frames at 13 fps (a 2-s loop). A brighter band drifts from the floor line to the top, and the knot's fill breathes fill → mid → light. Only whole pixels and ramp tones, no blur.
+- **Placement:** centred on the corridor floor (`corridorFloorCentre`), on the board's `contents` layer. One per known locked edge.
+- **Derived variants (barrier-02):** another `RAMP`, and later the gate's own emblem in the same outline / rim language. Sheet, sizes, side view and motion stay the master's.
+- **States:** locked (the loop) → **dissolving** (still to build) → gone (a plain corridor).
+- **Retired:** the RD beam, the seal v2 and concepts 1 / 3 / 4 + colourways a / b / d are in `art/gen/candidates/` (`barrier/barrier-concepts.mjs` generated the concepts).
+- **Preview:** `/preview?scene=barrier` (dev, `BARRIER_PREVIEW`) locks all four corridors of the middle room. The live board is unchanged until barrier-04.
 
 **Variants (one per gate kind; the metal tiers are gone, owner 2026-10-14):**
 
