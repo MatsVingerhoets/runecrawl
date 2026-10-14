@@ -180,13 +180,13 @@ function frame(o, f) {
   return c;
 }
 
-// --- the dissolve (barrier-01, owner: "try it and i will say if i like it or not"): a one-shot DISSOLVE_FRAMES at FPS
-// (0.5 s), starting from the idle loop's frame 0 (the renderer switches when the loop wraps, so there is no pop):
+// --- the dissolve (barrier-01, owner: "try it and i will say if i like it or not", then "a bit slower"): a one-shot
+// DISSOLVE_FRAMES at FPS (DISSOLVE_S = 0.8 s; the times below are on the original 0.5-s script, stretched ×1.6), starting from the idle loop's frame 0 (the renderer switches when the loop wraps, so there is no pop):
 //   0.00–0.15 s  the knot flares: its fill and edge fade up to the peak tone, the outline lifts to the deep tone
 //   0.10–0.35 s  the knot breaks into KNOT_PIECES wedges that drift apart and up (each its own speed), fading out
 //   0.05–0.45 s  the sheet drains from the top down — the ragged edge sinks, unevenly per column — and fades
 //   0.35–0.50 s  the bright floor line goes last
-export const DISSOLVE_FRAMES = 30;
+export const DISSOLVE_S = 0.8, DISSOLVE_FRAMES = 48; // owner: "make the animation a bit slower" (was 0.5 s / 30 frames); the phases below scale with it
 const KNOT_PIECES = 7;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const ease = (v) => v * v * (3 - 2 * v);
@@ -216,7 +216,7 @@ function shattered(dst, knot, ox, oy, s, alpha, up) {
   }
 }
 function dissolveFrame(o, f) {
-  const sec = (f / (DISSOLVE_FRAMES - 1)) * 0.5, at = (a, b) => clamp01((sec - a) / (b - a));
+  const sec = (f / (DISSOLVE_FRAMES - 1)) * 0.5, /* phase time on the 0.5-s script, played over DISSOLVE_S */ at = (a, b) => clamp01((sec - a) / (b - a));
   const flare = ease(at(0, 0.15)), brk = ease(at(0.1, 0.35)), drain = ease(at(0.05, 0.45)), line = 1 - ease(at(0.35, 0.5));
   const knotA = 1 - at(0.15, 0.35), fill = { base: RAMP.fill, over: RAMP.mid, a: 0 }; // idle frame 0: fill, not yet breathing
   // the top sinks as one slow wavy edge (neighbouring columns close together — fast variation read as a barcode); the sheet fades as it goes

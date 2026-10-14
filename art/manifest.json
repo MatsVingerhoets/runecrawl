@@ -4535,7 +4535,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 0 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 0 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x01",
@@ -4544,7 +4544,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 1 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 1 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x02",
@@ -4553,7 +4553,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 2 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 2 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x03",
@@ -4562,7 +4562,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 3 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 3 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x04",
@@ -4571,7 +4571,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 4 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 4 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x05",
@@ -4580,7 +4580,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 5 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 5 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x06",
@@ -4589,7 +4589,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 6 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 6 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x07",
@@ -4598,7 +4598,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 7 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 7 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x08",
@@ -4607,7 +4607,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 8 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 8 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x09",
@@ -4616,7 +4616,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 9 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 9 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x10",
@@ -4625,7 +4625,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 10 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 10 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x11",
@@ -4634,7 +4634,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 11 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 11 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x12",
@@ -4643,7 +4643,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 12 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 12 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x13",
@@ -4652,7 +4652,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 13 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 13 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x14",
@@ -4661,7 +4661,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 14 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 14 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x15",
@@ -4670,7 +4670,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 15 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 15 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x16",
@@ -4679,7 +4679,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 16 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 16 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x17",
@@ -4688,7 +4688,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 17 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 17 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x18",
@@ -4697,7 +4697,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 18 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 18 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x19",
@@ -4706,7 +4706,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 19 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 19 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x20",
@@ -4715,7 +4715,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 20 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 20 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x21",
@@ -4724,7 +4724,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 21 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 21 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x22",
@@ -4733,7 +4733,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 22 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 22 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x23",
@@ -4742,7 +4742,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 23 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 23 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x24",
@@ -4751,7 +4751,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 24 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 24 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x25",
@@ -4760,7 +4760,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 25 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 25 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x26",
@@ -4769,7 +4769,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 26 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 26 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x27",
@@ -4778,7 +4778,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 27 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 27 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x28",
@@ -4787,7 +4787,7 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 28 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 28 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_v_x29",
@@ -4796,7 +4796,169 @@
       "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (vertical corridor), frame 29 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 29 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x30",
+      "file": "barrier_master_v_x30.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 30 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x31",
+      "file": "barrier_master_v_x31.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 31 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x32",
+      "file": "barrier_master_v_x32.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 32 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x33",
+      "file": "barrier_master_v_x33.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 33 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x34",
+      "file": "barrier_master_v_x34.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 34 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x35",
+      "file": "barrier_master_v_x35.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 35 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x36",
+      "file": "barrier_master_v_x36.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 36 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x37",
+      "file": "barrier_master_v_x37.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 37 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x38",
+      "file": "barrier_master_v_x38.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 38 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x39",
+      "file": "barrier_master_v_x39.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 39 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x40",
+      "file": "barrier_master_v_x40.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 40 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x41",
+      "file": "barrier_master_v_x41.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 41 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x42",
+      "file": "barrier_master_v_x42.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 42 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x43",
+      "file": "barrier_master_v_x43.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 43 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x44",
+      "file": "barrier_master_v_x44.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 44 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x45",
+      "file": "barrier_master_v_x45.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 45 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x46",
+      "file": "barrier_master_v_x46.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 46 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_x47",
+      "file": "barrier_master_v_x47.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (vertical corridor), frame 47 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x00",
@@ -4805,7 +4967,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 0 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 0 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x01",
@@ -4814,7 +4976,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 1 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 1 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x02",
@@ -4823,7 +4985,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 2 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 2 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x03",
@@ -4832,7 +4994,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 3 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 3 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x04",
@@ -4841,7 +5003,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 4 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 4 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x05",
@@ -4850,7 +5012,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 5 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 5 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x06",
@@ -4859,7 +5021,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 6 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 6 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x07",
@@ -4868,7 +5030,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 7 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 7 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x08",
@@ -4877,7 +5039,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 8 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 8 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x09",
@@ -4886,7 +5048,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 9 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 9 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x10",
@@ -4895,7 +5057,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 10 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 10 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x11",
@@ -4904,7 +5066,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 11 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 11 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x12",
@@ -4913,7 +5075,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 12 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 12 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x13",
@@ -4922,7 +5084,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 13 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 13 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x14",
@@ -4931,7 +5093,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 14 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 14 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x15",
@@ -4940,7 +5102,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 15 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 15 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x16",
@@ -4949,7 +5111,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 16 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 16 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x17",
@@ -4958,7 +5120,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 17 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 17 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x18",
@@ -4967,7 +5129,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 18 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 18 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x19",
@@ -4976,7 +5138,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 19 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 19 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x20",
@@ -4985,7 +5147,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 20 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 20 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x21",
@@ -4994,7 +5156,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 21 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 21 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x22",
@@ -5003,7 +5165,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 22 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 22 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x23",
@@ -5012,7 +5174,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 23 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 23 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x24",
@@ -5021,7 +5183,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 24 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 24 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x25",
@@ -5030,7 +5192,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 25 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 25 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x26",
@@ -5039,7 +5201,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 26 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 26 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x27",
@@ -5048,7 +5210,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 27 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 27 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x28",
@@ -5057,7 +5219,7 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 28 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 28 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "barrier_master_h_x29",
@@ -5066,7 +5228,169 @@
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier's dissolve (horizontal corridor), frame 29 of 30 at 60 fps (0.5 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 29 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x30",
+      "file": "barrier_master_h_x30.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 30 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x31",
+      "file": "barrier_master_h_x31.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 31 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x32",
+      "file": "barrier_master_h_x32.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 32 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x33",
+      "file": "barrier_master_h_x33.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 33 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x34",
+      "file": "barrier_master_h_x34.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 34 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x35",
+      "file": "barrier_master_h_x35.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 35 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x36",
+      "file": "barrier_master_h_x36.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 36 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x37",
+      "file": "barrier_master_h_x37.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 37 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x38",
+      "file": "barrier_master_h_x38.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 38 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x39",
+      "file": "barrier_master_h_x39.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 39 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x40",
+      "file": "barrier_master_h_x40.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 40 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x41",
+      "file": "barrier_master_h_x41.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 41 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x42",
+      "file": "barrier_master_h_x42.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 42 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x43",
+      "file": "barrier_master_h_x43.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 43 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x44",
+      "file": "barrier_master_h_x44.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 44 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x45",
+      "file": "barrier_master_h_x45.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 45 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x46",
+      "file": "barrier_master_h_x46.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 46 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_x47",
+      "file": "barrier_master_h_x47.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier's dissolve (horizontal corridor), frame 47 of 48 at 60 fps (0.8 s, one-shot): the knot flares, breaks into drifting wedges, the sheet drains top-down, the floor line goes last. scripts/barrier-kit.mjs."
     },
     {
       "name": "wall_top_door_01",
