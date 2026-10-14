@@ -1,6 +1,6 @@
 ---
 title: Build the master energy barrier in a real corridor
-status: todo
+status: doing
 created: 2026-10-14
 updated: 2026-10-14
 ---
