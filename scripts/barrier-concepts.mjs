@@ -9,7 +9,14 @@
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
-const RAMP = { outline: '#0c2a31', deep: '#14505a', fill: '#1e7a82', light: '#3faeaa', rim: '#8fe0d2', peak: '#d6f7ee' };
+let RAMP = { outline: '#0c2a31', deep: '#14505a', fill: '#1e7a82', light: '#3faeaa', rim: '#8fe0d2', peak: '#d6f7ee' };
+/** Colourways for the owner's pick, concept 2 (owner 2026-10-14: "i like the gauntlet + ferox one! i would adjust the color"). */
+const COLOURWAYS = {
+  a: { outline: '#2a0a0c', deep: '#5c1418', fill: '#9c2224', light: '#d4483a', rim: '#f08a6a', peak: '#ffd2b8' }, // Gauntlet crimson
+  b: { outline: '#2c1a06', deep: '#6a400e', fill: '#a8681a', light: '#dc9a32', rim: '#f4c866', peak: '#fff0bc' }, // tomb amber (ToA sand-gold)
+  c: { outline: '#1c0c2a', deep: '#3e1c5e', fill: '#6a2f94', light: '#9a52c4', rim: '#c88ce6', peak: '#f0d6fa' }, // ancient violet (Nex)
+  d: { outline: '#0a2626', deep: '#0f5552', fill: '#16867c', light: '#2cbca6', rim: '#7ef0d2', peak: '#dcfff2' }, // corrupted cyan-green (the Corrupted Gauntlet)
+};
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
 function canvas(w, h) {
@@ -113,10 +120,16 @@ function sheet(w, h, alphas = [200, 150, 115, 85, 62, 44, 30, 18]) {
   for (let x = 0; x < w; x++) { c.put(x, h - 1, RAMP.rim); c.put(x, h - 2, RAMP.light, 200); } // the bright floor line
   return c;
 }
-/** The same sheet seen edge-on from above (a horizontal corridor): a lit strip down the corridor's middle. */
-function sheetEdge(len) {
-  const c = canvas(6, len);
-  for (let y = 0; y < len; y++) { c.put(0, y, RAMP.deep, 90); c.put(1, y, RAMP.fill, 170); c.put(2, y, RAMP.rim); c.put(3, y, RAMP.peak); c.put(4, y, RAMP.fill, 170); c.put(5, y, RAMP.deep, 90); }
+/** The same sheet seen edge-on from above (a horizontal corridor): a lit strip down the corridor's middle. Owner (concept 2):
+ *  the west one is the line alone, no icon, a bit thicker → 12 px, the sheet's stepped bands mirrored around a 2-px core. */
+function sheetEdge(len, thick = false) {
+  const cols = thick
+    ? [[RAMP.deep, 50], [RAMP.deep, 90], [RAMP.fill, 130], [RAMP.fill, 180], [RAMP.light, 225], [RAMP.peak, 255]]
+    : [[RAMP.deep, 90], [RAMP.fill, 170], [RAMP.rim, 255]];
+  const strip = [...cols, ...cols.slice().reverse()];
+  if (thick) strip[5] = [RAMP.rim, 255]; // the core: rim | peak
+  const c = canvas(strip.length, len);
+  for (let y = 0; y < len; y++) strip.forEach(([hex, a], x) => c.put(x, y, hex, a));
   return c;
 }
 const floorGlint = (c, cx, y, rx) => { for (let x = -rx; x <= rx; x++) { const k = 1 - Math.abs(x) / (rx + 1); c.put(cx + x, y, k > 0.7 ? RAMP.rim : RAMP.fill, Math.round(60 + 140 * k)); } };
@@ -139,5 +152,19 @@ const CONCEPTS = {
   4: (o) => { const c = canvas(...(o === 'v' ? [44, 48] : [48, 44])), k = eye(); floorGlint(c, c.w >> 1, c.h - 8, 11); blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 3); return c; },
 };
 
+/** Concept 2 as picked: the knot over the banded sheet in a vertical corridor; in a horizontal one the sheet's line alone, thicker. */
+const picked = (o) => {
+  const c = canvas(...(o === 'v' ? [44, 48] : [48, 44]));
+  if (o === 'h') { const e = sheetEdge(44, true); blit(c, e, (c.w - e.w) >> 1, 0); return c; }
+  blit(c, sheet(44, 26), 0, 11);
+  const k = knot();
+  blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 1);
+  return c;
+};
+
 for (const [n, make] of Object.entries(CONCEPTS)) for (const o of ['v', 'h']) fs.writeFileSync(`art/gen/barrier_concept_${n}_${o}.png`, PNG.sync.write(make(o).png));
-console.log('barrier concepts 1–4 (v 44×48, h 48×44) → art/gen/');
+for (const [k, ramp] of Object.entries(COLOURWAYS)) {
+  RAMP = ramp;
+  for (const o of ['v', 'h']) fs.writeFileSync(`art/gen/barrier_concept_2${k}_${o}.png`, PNG.sync.write(picked(o).png));
+}
+console.log('barrier concepts 1–4 + concept 2 colourways a–d (v 44×48, h 48×44) → art/gen/');

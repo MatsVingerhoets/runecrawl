@@ -16,3 +16,5 @@ Acceptance criteria:
 - [ ] lint + tests green
 
 2026-10-14: the teal-beam master (`barrier_master_01`) was rejected by the owner ("not at all what i was going for"). Waiting for their example image; the next master copies it.
+
+2026-10-14: round 3 = four OSRS-style concepts (after https://oldschool.runescape.wiki/w/Barrier). The owner picked concept 2 (Gauntlet knot over a Ferox banded sheet); horizontal corridors show only the line, 12 px. Colour pick pending (`/art/barrier-concept-2-colours.png`).
