@@ -1,6 +1,6 @@
 ---
 title: Side gates from the owner's render, top-down — closed = top beam, open = swung leaf (west closed, east open)
-status: doing
+status: todo
 created: 2026-10-13
 updated: 2026-10-14
 ---
@@ -47,3 +47,6 @@ Acceptance criteria:
 2026-10-13 (slant): the owner finds the door too large — the doorway should be as tall as the wall, slanted forwards. `doorway_north_02` = lintel + opening foreshortened 49 → 24 rows (structure only, as asked); shown without the door. Waiting: is it something?
 
 2026-10-13 (corner piece): owner — the continued wall lost the doorway; make a wall corner piece that marks the doorway, the door goes in later. `doorway_corner_01` built (two dressed quoin stones in the band's footprint), north doorway composed from it + the lintel. Waiting.
+
+
+2026-10-14: SUPERSEDED. The owner switched to energy barriers (barrier-01…05), so this ticket stops here. Owner: delete it or keep it as history?

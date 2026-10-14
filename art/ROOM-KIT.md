@@ -43,8 +43,7 @@ atlas (`scale: 2` in `art/manifest.json`). Sizes below are **screen px (authored
   strip, so a wall strip is never sliced; a side is "open" simply by adding the door sprite.
   A door piece is the room floor continuing through the wall between two 2 px joint lines
   (jambs), so the clear passage is 44 px; it needs no generation (built from the floor, 2026-09-28).
-  Since 2026-10-13 the west side is a BUILT doorway (§Doorways: `doorway_left_01` frames the same strip with jambs
-  and a threshold); the other three sides keep the plain strip until the owner has judged it.
+  Every side keeps this plain strip; a locked edge is shown by a barrier in the corridor (§Barriers), not in the wall.
 - **Centre stays clear:** the middle 60 % of the floor (x 41–119, y 48–120 of the cell) never
   gets an overlay. Labels sit on the bottom rows of the floor, tokens stand above them.
 
@@ -77,7 +76,7 @@ same name. Kinds and parts:
 - `floor_base_01`, `floor_base_02`, …
 - `wall_top_01`, `wall_left_01`, `wall_right_01`, `wall_bottom_01`
 - `corner_tl_01`, `corner_tr_01`, `corner_bl_01`, `corner_br_01`
-- `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (the passage strips); `gate_top_side_01` / `gate_open_west_01` / `gate_open_east_01` (the side gates' closed / open states, cut from the owner's render, §Doorways); `gate_north_01` / `gate_open_north_01` / `gate_open_south_01` (north / south)
+- `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (the passage strips) (locked edges: §Barriers; the gate cuts are retired with `barrier-04-wiring`)
 - `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_left/right/top/bottom_01`
 - `overlay_corridor_crack_01`, `overlay_corridor_rubble_01`, `overlay_corridor_sand_01`
 - wear: `overlay_hiero_fade/gap_NN`, `overlay_ledge_crack/block/chip_NN` (topWall); `overlay_wall_crack/corner/chip/streak/discolour/notch_NN` (sideWall); `overlay_bottom_chip/crack/block_NN` (bottomEdge); `overlay_floor_crack/wear/scuff/stain/sand_NN` (floor); `overlay_sand_edge_NN`, `overlay_corner_dust_<corner>`, `overlay_corner_rubble_NN`, `overlay_fragment_NN` (corner); big: `*_long_NN`, `*_wide_NN`, `*_big_NN`, `overlay_collapse_NN` — the set is defined in `scripts/wear-overlays.mjs`
@@ -116,34 +115,46 @@ same lock via `input_palette`.
   Door-key labels and one-way arrows sit on the corridor, not on the room edge.
 - Layering per corridor: base → overlay → transitions → key text / arrow.
 
-## Doorways (doorway-west-01 — owner 2026-10-13: the north door of the owner's render as two sprites, "the doorway itself … and the door … create these separately so we can tweak them easier")
+## Barriers (owner 2026-10-14 — replace doorways and gates)
 
-Every piece is **cut out of the owner's RD render** (`~/.claude-state/uploads/paste-20261013-215026-f353ccea.png`),
-nothing redrawn or recoloured. The render is pixel art shown at 6.355 screen px per drawn pixel (measured, uniform); its
-room is 159 drawn px wide against our 160-px cell, so each drawn pixel is lifted once at the board's own density with
-all its detail. A 1× copy of the whole render: `/art/reference-render-1x.png` (`-zoom4.png`).
+A locked edge shows as an **energy barrier across its corridor**. It never touches the walls, the door strips or the room,
+so every side's doorway stays the plain `door_*_01` strip (§Grid). The earlier doorway / gate work is shelved:
+`wall_top_door_01` and the text-map pipeline stay in the repo (the pipeline for other kit pieces, the band as a
+candidate), and the doorway preview scene goes when the barriers are wired (ticket `barrier-04-wiring`).
 
-**North doorway = the wall band itself + the door** (owner 2026-10-14, "one piece"; then "not drawing blind": the band is a TEXT
-MAP, `art/maps/wall_top_door_01.pix`, built by `scripts/pixmap.mjs` — STANDARDS §Sprite authoring. The earlier overlay structure
-(`doorway_north_01/02`, in `art/gen/candidates/`) and the render-sampled bands (stretched columns = "a muddle of pixels") are gone):
+**One master, derived variants (owner: "they all should have 1 master barrier which they get derived from").**
+Every barrier is the master with three things swapped. Nothing else may differ:
 
-| part | sprite | where (room px) | what |
-|---|---|---|---|
-| doorway band | `wall_top_door_01` 128 × 24 | (16, 0), in place of `wall_top_01` (and `door_top_01`) whenever the north has a gate state; footprint `DOORWAY_NORTH` (40, 0) 80 × 24 is wear keep-out | the wall band in the kit's own block language: the beam (rows 0–6: lit top, lit face, lit ledge as the wall has them, face, shade, dark underline) split by [shade dark lit] joints into cap (x 40–59) / lintel (60–99) / cap (100–119), caps 2 px proud over the opening; the shafts (rows 7–22, x 40–57 / 102–119) = the corridor band's own block, pixel-identical (`same:` checks), on the wall's base line; the opening (x 58–101) = the corridor floor continued, no base line; the wall verbatim outside, its eye carving replaced by plain face where the right pillar cuts it |
-| door | `door_north_01` 44 × 39 | (58, −15) (`DOOR_NORTH`): in the structure's opening, under the lintel, bottom on the top band's bottom edge | the barred leaf with hinges and lock; 42 → 44 by one plain panel column in two panels (bars stay even). Drawn when the north gate is closed; the structure stays when open |
-| closed, west / east | `gate_top_side_01` 10 × 41 | (3, 63) / (147, 63) (`GATE_TOP`) | top-down: the gate's lintel beam = the door's top part in the wall line (interim, until the sides get their parts) |
-| open, any side | `gate_open_<side>_01` | `GATE_OPEN` | the render's swung-open south leaf (masked to its outline), turned per side (interim) |
-| closed, south | `gate_north_01` 41 × 49 | `GATE_FACE_SOUTH` (59, 143) | the whole render gate face-on (placeholder until the south gets its parts) |
+| derived | what changes | what stays (the master) |
+|---|---|---|
+| colour | a 4-tone energy ramp (core / bright / mid / dim) mapped onto the master's tone indices | the shape, size, tone layout, outline-free edge |
+| glyph | a 7 × 7 (authored) glyph node in the band's centre, drawn in the core / bright tones | the node's frame, its place |
+| sparks | count, drift direction, colour index | spark size (1 authored px), grid snapping, lifetime range |
 
-Captures: `/art/wall-top-door-view8.png` (the band beside `wall_top_01` at 8× with the grid), `/art/wall-top-door-fit.png` (zoom 1), `/art/wall-top-door-fit-zoom4.png` (4×) — the middle room's north doorway
-with its corridor. Dev preview `/preview?scene=doorway&gates=1` (`RoomSpec.gates` per side, `GATE_PREVIEW`); no
-gameplay wiring until approved.
+- **Placement:** the middle of the corridor's 48-px gap, across its 44-px floor. One per locked edge the client knows (`view.edges`), dimmed like its corridor.
+- **Top-down, orthographic (§Projection):** seen from above, a barrier is a glowing band. A vertical corridor gets a horizontal band, and a horizontal corridor gets the same map turned 90°. A glow has no lighting direction, so the turn is exact.
+- **Footprint:** 44 × 16 screen (22 × 8 authored), centred on the corridor's centre line: a 2-row core, then the bright, mid and dim rows outward, and the dim rows spilling onto the floor. This is final once the master is approved.
+- **Authoring:** the master's frame is a text map (`art/maps/barrier_master.pix`, STANDARDS §Sprite authoring). Its characters are **tone indices**, not colours, and each variant is a palette file that maps them. The glyphs are 7 × 7 text maps of their own. Everything is checked and judged at 8× like any kit piece.
+- **Motion (Pixi, snapped to the grid):** a slow pulse that steps tone indices up and down one level (no alpha blur), plus a few 1-px sparks. These are the only animated things on the corridor.
+- **States:** locked (idle) → **dissolving** (the band breaks into its own pixels, which scatter and fade over about 500 ms when the opener is used) → gone (a plain corridor). The board does not show an "open barrier" state.
+- **Palette exception:** energy tones are the one place the kit allows saturated colour and glow. They stay inside the barrier's footprint and never tint walls or floor beyond the dim spill rows.
+- **Layer:** `contents` (board layer 3), where the door key labels sat. The key labels and key sprites on corridors go.
 
-## Gates
+**Variants (one per gate kind; the metal tiers are gone, owner 2026-10-14):**
 
-Rounds 7–8 (above) define the gate's two states on all four doorways from the render's own pieces. Open question for the
-owner: the west / east / north leaves are the render's south leaf turned — its drawn perspective was made for a south
-door, so the other sides may want their own render.
+| gate | edge | opened by | colour | glyph |
+|---|---|---|---|---|
+| shortcut | a locked shortcut edge | Shortcut Rune / Null Shard (chance) | the kit's carving teal family | open passage / chevron |
+| vault | the vault's door | Vault Rune / Null Shard (chance) | amber | eye |
+| crypt | the bone door | Bone Rune only | sickly bone-green | skull |
+| challenge | a Challenge Door | its Combat Achievement (no item) | crimson | crossed blades |
+
+Colours and glyphs are proposals until the owner judges the master + the first variant in a real corridor.
+
+**Runes = the openers (owner: "some kind of rune stone which looks different per different gate").** There is no
+lock, so the keys become rune stones with **one master stone** too: the same stone body, carrying the colour and
+glyph of the barrier it opens. That keeps the link readable on the hotbar. The icons follow the item-icon rules and go
+through the sprite-prompt skill (RD prompts, stop before generating).
 
 ## Boss room (boss-teleport 3, owner 2026-09-29)
 
