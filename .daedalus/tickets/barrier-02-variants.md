@@ -10,8 +10,8 @@ Shortcut, vault, crypt and challenge barriers: each one is the master with only 
 Acceptance criteria:
 - [x] layered build: per-gate sheet + emblem layers baked by `scripts/barrier-kit.mjs`, composed by `makeBarrier` (`client/src/game/barrier.ts`); the shortcut recomposes the approved master (`barrier.test.ts`)
 - [x] shortcut = the purple knot master
-- [ ] vault = amber + eye — built, in the preview south + east, waiting for the owner
-- [ ] crypt = bone-green + skull
+- [x] vault = amber + eye — approved by the owner ("holy shit that eye looks sick", 2026-10-14)
+- [ ] crypt = bone-green + skull and crossbones — built, preview `&kinds=vault,crypt` (crypt south + east), waiting for the owner
 - [ ] challenge = crimson + crossed blades
 - [ ] each variant approved by the owner in a corridor, all four judged side by side in one capture
 - [ ] lint + tests green

@@ -9,10 +9,10 @@ import { hasArt, tex } from './art';
  *   - the emblem's dissolve (flare + wedges).
  * Sheet + emblem at the bob equal the approved master frame for frame (barrier.test.ts checks against the kit).
  */
-export type BarrierKind = 'shortcut' | 'vault';
+export type BarrierKind = 'shortcut' | 'vault' | 'crypt';
 export type BarrierDir = 'v' | 'h';
-/** The gate kinds with art (the shortcut is the approved purple master, owner 2026-10-14). */
-export const BARRIER_KINDS: readonly BarrierKind[] = ['shortcut', 'vault'];
+/** The gate kinds with art (shortcut = the approved purple master, vault = amber eye, crypt = bone-green skull). */
+export const BARRIER_KINDS: readonly BarrierKind[] = ['shortcut', 'vault', 'crypt'];
 
 /** Baked at 30 fps (every 2nd frame of the master's 60-fps timeline): a 4-s loop and a 0.8-s dissolve. */
 export const BARRIER_LOOP = { frames: 120, fps: 30, dissolveFrames: 24, bob: 2, bobs: 2, bobFps: 16 } as const;

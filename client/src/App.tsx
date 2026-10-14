@@ -19,12 +19,17 @@ import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
 import { BARRIER_PREVIEW, GATE_PREVIEW } from './game/roomKit';
+import { BARRIER_KINDS, type BarrierKind } from './game/barrier';
 // dev: doorway-west-01 — `/preview?scene=doorway&gates=1`: the middle room's north + west doorways closed (the door's top part in the wall line), its south + east open (the leaf swung into the room)
 if (import.meta.env.DEV && window.location.pathname === '/preview' && new URLSearchParams(window.location.search).has('gates')) {
   GATE_PREVIEW['dw-4'] = { north: 'open', south: 'open', west: 'closed', east: 'open' }; // north open = the doorway structure alone (the owner judges the slanted doorway without the door)
 }
 // dev: barrier-01 — `/preview?scene=barrier`: the four locked corridors of the middle room draw the master barrier
-if (import.meta.env.DEV && window.location.pathname === '/preview' && new URLSearchParams(window.location.search).get('scene') === 'barrier') BARRIER_PREVIEW.on = true;
+if (import.meta.env.DEV && window.location.pathname === '/preview' && new URLSearchParams(window.location.search).get('scene') === 'barrier') {
+  BARRIER_PREVIEW.on = true;
+  const kinds = new URLSearchParams(window.location.search).get('kinds')?.split(',').filter((k): k is BarrierKind => (BARRIER_KINDS as readonly string[]).includes(k));
+  if (kinds?.length === 2) BARRIER_PREVIEW.kinds = [kinds[0]!, kinds[1]!]; // `&kinds=vault,crypt`: north + west, south + east
+}
 import { barrierSceneView, bossDoorSceneView, contentSceneTeams, contentSceneView, doorwaySceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 import { DesignPage } from './docs/DesignPage';

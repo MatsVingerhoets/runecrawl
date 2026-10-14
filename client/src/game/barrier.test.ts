@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { BARRIER_LOOP, bobAt, breatheAt, emblemName, sheetFrames } from './barrier';
+import { BARRIER_KINDS, BARRIER_LOOP, bobAt, breatheAt, emblemDissolve, emblemName, sheetDissolve, sheetFrames } from './barrier';
 // @ts-expect-error — the art kit is a plain .mjs script
 import * as kit from '../../../scripts/barrier-kit.mjs';
 
@@ -50,8 +50,16 @@ describe('barrier layers (barrier-02)', () => {
       expect(worst, `${o} frame ${k}`).toBeLessThanOrEqual(1);
     }
   });
-  it('colour the vault sheet as the master sheet mapped onto its ramp', () => {
-    const purple = read('barrier_sheet_shortcut_v_f030'), vault = read('barrier_sheet_vault_v_f030');
-    expect(Buffer.from(kit.recolour(purple, kit.AMBER).data).equals(vault.data)).toBe(true);
+  it('colour each gate sheet as the master sheet mapped onto its ramp', () => {
+    for (const [kind, ramp] of [['vault', kit.AMBER], ['crypt', kit.BONE]] as const) {
+      const purple = read('barrier_sheet_shortcut_v_f030'), sheet = read(`barrier_sheet_${kind}_v_f030`);
+      expect(Buffer.from(kit.recolour(purple, ramp).data).equals(sheet.data), kind).toBe(true);
+    }
+  });
+  it('have every layer of every gate kind in the manifest', () => {
+    const names = new Set((JSON.parse(readFileSync('art/manifest.json', 'utf8')) as { entries: { name: string }[] }).entries.map((e) => e.name));
+    for (const kind of BARRIER_KINDS) for (const o of ['v', 'h'] as const) {
+      for (const n of [...sheetFrames(kind, o), ...sheetDissolve(kind, o), ...emblemDissolve(kind, o), emblemName(kind, o, 'base'), emblemName(kind, o, 'mid'), emblemName(kind, o, 'light')]) expect(names.has(n), n).toBe(true);
+    }
   });
 });

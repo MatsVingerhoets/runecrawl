@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-14 — **Vault barrier APPROVED** (amber + the eye; owner: "holy shit that eye looks sick"). The eye is the bar for the remaining gate emblems: bold shapes, the knot's thorns, one catchlight.
+
 - 2026-10-14 — **Gate barriers: the shortcut IS the approved purple master; the vault is amber with an eye.** Purple reads as plain magic, and the shortcut is the most common locked edge, so the barrier players see most is the approved one. The rarer gates get colours that say something (vault = treasure). Owner: "ait lets go with that then".
 
 - 2026-10-14 — **Barriers are layered and baked per gate at 30 fps.** Each gate has its own sheet frames (the master's sheet mapped onto its ramp by luminance) plus emblem layers that the board moves (bob) and fades (breathing) in code; `makeBarrier` in `client/src/game/barrier.ts`. Full frames per gate at 60 fps would not fit the atlas (1024 × 8192+). Recolouring one purple sheet at runtime stalled the headless renderer when the new texture arrived during board start-up, so that was dropped. 30 fps is invisible here: the bob is stepped at 16 fps and the bands and tongues glide by alpha.

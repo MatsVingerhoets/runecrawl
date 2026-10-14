@@ -7,6 +7,7 @@
  * All sizes are screen px (the atlas frames are authored at half size and upscaled ×2).
  */
 import type { LabyrinthTheme, RoomKind } from '@runecrawl/shared';
+import type { BarrierKind } from './barrier';
 import wearOverlays from './wearOverlays.json';
 import wardenChunks from './wardenChunks.json';
 
@@ -572,9 +573,9 @@ export const DOORWAY_NORTH = { x: CORRIDOR_V.x, y: 0, w: CORRIDOR_V.w, h: WALL_T
 /** The north door (closed state) over the doorway's opening: 44 wide, bottom on the band's bottom edge (not slanted yet, 39 tall). */
 export const DOOR_NORTH = { x: DOOR_X + 2, y: WALL_TOP - 39, w: CORRIDOR_FLOOR, h: 39 } as const;
 
-/** Barriers (barrier-01, art/ROOM-KIT.md §Barriers): the master across the corridor floor's centre. Preview-only until approved. */
 /** The barriers themselves (layers, gate kinds, dissolve) live in ./barrier.ts. */
-export const BARRIER_PREVIEW = { on: false };
+/** `kinds`: the gate kinds drawn on the north + west and the south + east corridors (`/preview?scene=barrier&kinds=vault,crypt`). */
+export const BARRIER_PREVIEW: { on: boolean; kinds: [BarrierKind, BarrierKind] } = { on: false, kinds: ['shortcut', 'vault'] };
 /** The centre of a corridor's floor, relative to the origin of the room on its west ('h') or north ('v') side. */
 export function corridorFloorCentre(dir: 'h' | 'v'): { x: number; y: number } {
   const c = dir === 'h' ? CORRIDOR_H : CORRIDOR_V;
