@@ -9,8 +9,8 @@
 //                                          in its plane, squished to 0.36 (owner: angled, "straight back", "squish it more",
 //                                          keep the cross). East = this one mirrored (the renderer flips it).
 // Motion (owner 2026-10-14): a brighter band drifts up the sheet, floor line → top, once per loop; the knot's fill breathes
-// fill → light → fill (faded, not stepped); the knot bobs up and down like the portal but less (0–4 px, twice per loop; on the
-// side view "up" is east, 0–3 px), in whole pixels like the portal. Band tones and alphas blend continuously. FRAMES frames at FPS = a 4-s seamless loop (owner: slower).
+// fill → light → fill (faded, not stepped); the knot bobs up and down like the portal but less (0–3 px, twice per loop, a step
+// every ~0.3 s; on the side view "up" is east, the same 0–3 px), in whole pixels like the portal. Band tones and alphas blend continuously. FRAMES frames at FPS = a 4-s seamless loop (owner: slower).
 // Shapes are geometry masks → dark outline + rim-lit edge + flat fill (the OSRS emblem language), sampled per screen pixel.
 // Usage: node scripts/barrier-kit.mjs → art/gen/barrier_master_<v|h>_f00.png … (FRAMES each)
 import fs from 'node:fs';
@@ -19,9 +19,12 @@ import { PNG } from 'pngjs';
 /** Ancient violet (owner's pick of four colourways; Nex's barrier). Variants swap this ramp. */
 export const RAMP = { outline: '#1c0c2a', deep: '#3e1c5e', fill: '#6a2f94', mid: '#8240ac', light: '#9a52c4', rim: '#c88ce6', peak: '#f0d6fa' };
 export const FRAMES = 240, FPS = 60; // a 4-s loop at display rate (owner: "the gates should animate slower", then "blocky" twice; was 26 at 13, 48 at 12, 120 at 30)
-/** The knot floats like the portal but less (owner): 0 → BOB → 0 screen px, eased, in whole pixels, BOBS times per loop —
- *  a 2-s bob, 4 px/s (owner: "the icon moves 1 px per second it needs to move faster"; it was 3 px once per 4 s). */
-export const BOB = 4, BOBS = 2;
+/** The knot floats like the portal but less (owner): 0 → BOB → 0 screen px in whole pixels, BOBS times per loop — a 2-s
+ *  bob at an EVEN rhythm, one pixel step every ~0.3 s (owner: "faster", then "slower but still smoother": the eased bob
+ *  hopped every 0.2 s mid-move and paused 0.45 s at the ends, which read as jerky). */
+export const BOB = 3, BOBS = 2;
+/** 0 → 1 → 0 over one bob: a triangle (even steps) with a quarter of an eased cosine mixed in to soften the turns. */
+const bobCurve = (t) => { const u = (BOBS * t) % 1; return 0.75 * (1 - Math.abs(1 - 2 * u)) + 0.25 * (0.5 - 0.5 * Math.cos(TAU * u)); };
 const TAU = 2 * Math.PI;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
@@ -115,7 +118,7 @@ const FRONT_DEPTH = 26, SIDE_DEPTH = 18, SIDE_X0 = 15;
 function frame(o, f) {
   const t = f / FRAMES, pulse = 0.5 - 0.5 * Math.cos(TAU * t);
   const p = pulse * 2, fill = p < 1 ? { base: RAMP.fill, over: RAMP.mid, a: Math.round(255 * p) } : { base: RAMP.mid, over: RAMP.light, a: Math.round(255 * (p - 1)) }; // fades fill → mid → light, not 3 hard steps
-  const rise = 0.5 - 0.5 * Math.cos(TAU * BOBS * t); // 0 → 1 → 0, eased at both ends (like the portal's float), BOBS times
+  const rise = bobCurve(t);
   if (o === 'v') {
     const c = canvas(44, 48);
     sheetFront(c, 11, FRONT_DEPTH, -3 + t * (FRONT_DEPTH + 6));
@@ -126,7 +129,7 @@ function frame(o, f) {
   const c = canvas(48, 44);
   sheetSide(c, SIDE_X0, SIDE_DEPTH, -3 + t * (SIDE_DEPTH + 6));
   const k = knotSide(SIDE_SQUASH, fill);
-  blit(c, k, SIDE_X0 + ((SIDE_DEPTH - k.w) >> 1) + Math.round((BOB - 1) * rise), (c.h - k.h) >> 1); // up = east here, foreshortened
+  blit(c, k, SIDE_X0 + ((SIDE_DEPTH - k.w) >> 1) + Math.round(BOB * rise), (c.h - k.h) >> 1); // up = east here; the full BOB so all four sides keep one rhythm
   return c;
 }
 
