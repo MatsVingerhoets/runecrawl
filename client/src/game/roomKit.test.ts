@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ChunkMotion, DOOR_NORTH, doorwayNorthRect, GATE_OPEN, GATE_TOP, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
+import { type ChunkMotion, DOOR_NORTH, DOORWAY_NORTH, WALL_TOP_DOOR, GATE_OPEN, GATE_TOP, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -36,7 +36,9 @@ describe('roomParts', () => {
   it('draws a gate by state on every doorway: closed = the beam in the wall line, open = the leaf swung into the room', () => {
     const parts = roomParts({ north: true, east: true, south: true, west: true, floorVariant: 'floor_base_01', gates: { north: 'closed', south: 'open', west: 'closed', east: 'open' } });
     const names = parts.map((p) => p.name);
-    expect(names.filter((n) => n.startsWith('doorway_north_'))).toHaveLength(1); // north: the render's doorway structure
+    expect(names.filter((n) => n === WALL_TOP_DOOR)).toHaveLength(1); // north: the doorway is baked into the wall band …
+    expect(names).not.toContain('wall_top_01'); // … in place of the plain band
+    expect(names).not.toContain('door_top_01'); // … and of the plain door strip
     expect(names.filter((n) => n === 'door_north_01')).toHaveLength(1); // … with its door when closed
     expect(names.filter((n) => n === 'gate_top_side_01')).toHaveLength(1); // west closed
     expect(names).toContain('gate_open_south_01');
@@ -44,8 +46,8 @@ describe('roomParts', () => {
     expect(names).not.toContain('gate_open_north_01');
     expect(names).not.toContain('gate_open_west_01');
     const byName = Object.fromEntries(parts.map((p) => [p.name, p]));
-    const structure = parts.find((p) => p.name.startsWith('doorway_north_'))!;
-    expect(structure).toMatchObject({ ...doorwayNorthRect(), layer: 'door' });
+    const structure = byName[WALL_TOP_DOOR]!;
+    expect(structure).toMatchObject({ x: WALL, y: 0, w: CELL - 2 * WALL, h: WALL_TOP, layer: 'wall' });
     expect(byName.door_north_01).toMatchObject({ ...DOOR_NORTH, layer: 'door' });
     expect(parts.indexOf(byName.door_north_01!)).toBeGreaterThan(parts.indexOf(structure)); // the door in the structure's opening
     expect(byName.gate_top_side_01).toMatchObject({ ...GATE_TOP.west, layer: 'door' });
@@ -56,8 +58,7 @@ describe('roomParts', () => {
     expect(GATE_TOP.west.y).toBeGreaterThanOrEqual(DOOR_Y + 2);
     expect(GATE_TOP.west.y + GATE_TOP.west.h).toBeLessThanOrEqual(DOOR_Y + DOOR - 2);
     // the structure's pillars stand on the corridor's wall bands, feet on the top band's bottom edge; the door fills the clear opening
-    expect(doorwayNorthRect()).toMatchObject({ x: CORRIDOR_V.x, w: CORRIDOR_V.w }); // the pillar feet = the corridor bands' columns continued through the wall band
-    expect(doorwayNorthRect().y + doorwayNorthRect().h).toBe(WALL_TOP); // bottom on the top band's bottom edge; the corridor's own bands stay above
+    expect(DOORWAY_NORTH).toEqual({ x: CORRIDOR_V.x, y: 0, w: CORRIDOR_V.w, h: WALL_TOP }); // the pillars on the corridor bands' columns, the whole band tall
     expect(DOOR_NORTH).toMatchObject({ x: DOOR_X + 2, w: CORRIDOR_FLOOR }); // fills the clear opening
     expect(DOOR_NORTH.y + DOOR_NORTH.h).toBe(WALL_TOP);
     // open leaves hang on a jamb of their doorway and stay inside the cell
@@ -153,9 +154,10 @@ describe('overlayParts', () => {
   const def = (p: Part) => WEAR.find((d) => d.name === p.name)!;
 
   it('keeps wear off the door pieces a room really has (the side doorways with their housings)', () => {
-    expect(WEAR_KEEP_OUT).toHaveLength(4);
+    expect(WEAR_KEEP_OUT).toHaveLength(5); // four door strips + the north doorway's footprint
+    expect(WEAR_KEEP_OUT).toContainEqual({ ...DOORWAY_NORTH });
     for (const d of doors) expect(WEAR_KEEP_OUT).toContainEqual({ x: d.x, y: d.y, w: d.w, h: d.h });
-    expect(wearKeepOut({ north: true, east: false, south: false, west: true })).toHaveLength(2);
+    expect(wearKeepOut({ north: true, east: false, south: false, west: true })).toHaveLength(3); // two strips + the north doorway
     expect(wearKeepOut({ north: false, east: false, south: false, west: false })).toEqual([]);
   });
   // the 16 door combinations, cycled over the keys: side-wall wear only fits beside a doorless side wall

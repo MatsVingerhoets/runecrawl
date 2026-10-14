@@ -209,22 +209,13 @@
       "$comment": "The render's north gate, whole (lintel + barred leaf with hinges and lock), cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs. Its place on the north door is GATE_NORTH (centred, 24 px up the corridor); not drawn yet — the north design comes after the side pair."
     },
     {
-      "name": "doorway_north_01",
-      "file": "doorway_north_01.png",
-      "w": 80,
-      "h": 49,
-      "scale": 1,
-      "optional": true,
-      "$comment": "The north doorway structure from the owner's render (uploads/paste-20261013-215026): the render's pillars, 18 px = the hallway wall's width on the corridor bands' columns, the left one mirrored for the right (same colours), every pixel mapped to the wall palette, outlines and joints kept; the render's lintel (44 wide) on top; opening transparent. 80 × 49 at (40, −25) (the full-height cut: lintel 25 px up the corridor). scripts/north-door-parts.mjs."
-    },
-    {
-      "name": "doorway_north_02",
-      "file": "doorway_north_02.png",
-      "w": 80,
+      "name": "wall_top_door_01",
+      "file": "wall_top_door_01.png",
+      "w": 128,
       "h": 24,
       "scale": 1,
       "optional": true,
-      "$comment": "The north doorway, slanted to the top wall band (owner): the same render pillars (18 px, mirrored, wall palette) foreshortened to 24 rows with the lintel 5 rows; 80 × 24 at (40, 0). scripts/north-door-parts.mjs."
+      "$comment": "The north wall band with its doorway baked in (owner 2026-10-14, one piece): wall_top_01 + the render's pillars on the corridor bands' columns (x 40–57 / 102–119, their outer columns = the band's own) + the lintel (wall palette) over the 44-px opening + the corridor floor continuing under it. Drawn at (16, 0) in place of wall_top_01 when the north has a gate state; the door is a separate part. scripts/wall-top-door.mjs."
     },
     {
       "name": "door_north_01",

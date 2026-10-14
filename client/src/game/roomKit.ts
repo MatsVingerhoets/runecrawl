@@ -49,11 +49,9 @@ export const GATE_TOP = {
  * the lintel 25 px up the corridor), `_02` slanted forwards (24 rows = the top band). The corridor's own wall bands stay
  * above it (owner: "the parts in red should just be the normal wall"). Dev switch, owner's pick pending.
  */
-export const NORTH_DOORWAY = { name: 'doorway_north_02', h: 24 };
-export const DOORWAY_NORTH = { x: DOOR_X + 2 - 18, w: 80 } as const; // x 40: the pillar feet are the corridor bands' 18-px columns continued through the wall band
+/** The north doorway is baked into its wall band: `wall_top_door_01` (owner 2026-10-14, one piece) replaces wall_top_01 + door_top_01 when the north has a gate state. */
+export const WALL_TOP_DOOR = 'wall_top_door_01';
 /** The structure's rect: bottom on the top band's bottom edge, its height per variant. */
-export const doorwayNorthRect = () => ({ ...DOORWAY_NORTH, y: WALL_TOP - NORTH_DOORWAY.h, h: NORTH_DOORWAY.h });
-export const DOOR_NORTH = { x: DOORWAY_NORTH.x + 18, y: WALL_TOP - 39, w: 44, h: 39 } as const; // (58, −15): the 44-px opening under the _01 lintel (not slanted yet)
 /** South closed, placeholder: the whole render gate face-on on the bottom band (lintel on the band, leaf down the corridor). */
 export const GATE_FACE_SOUTH = { x: CELL / 2 - 21, y: CELL - WALL - 1, w: 41, h: 49 } as const;
 /** The open leaf in the room, hung on one jamb of its doorway (the hinge corner is where the render's south leaf has it: on the wall's outer edge). */
@@ -119,9 +117,10 @@ export function floorVariantFor(key: string, available: readonly string[] = FLOO
 
 /** The parts of one cell in z-order: floor, walls, corners, doors. Offsets are relative to the cell origin. */
 export function roomParts(spec: RoomSpec): Part[] {
+  const northDoorway = !!(spec.north && spec.gates?.north); // the doorway lives in the wall band itself
   const parts: Part[] = [
     { name: spec.floorVariant, x: FLOOR_RECT.x, y: FLOOR_RECT.y, w: 128, h: 128, layer: 'floor' },
-    { name: 'wall_top_01', x: WALL, y: 0, w: CELL - 2 * WALL, h: WALL_TOP, layer: 'wall' },
+    { name: northDoorway ? WALL_TOP_DOOR : 'wall_top_01', x: WALL, y: 0, w: CELL - 2 * WALL, h: WALL_TOP, layer: 'wall' },
     { name: 'wall_left_01', x: 0, y: WALL_TOP, w: WALL, h: FLOOR_RECT.h, layer: 'wall' },
     { name: 'wall_right_01', x: CELL - WALL, y: WALL_TOP, w: WALL, h: FLOOR_RECT.h, layer: 'wall' },
     { name: 'wall_bottom_01', x: WALL, y: CELL - WALL, w: CELL - 2 * WALL, h: WALL, layer: 'wall' },
@@ -136,13 +135,12 @@ export function roomParts(spec: RoomSpec): Part[] {
     ['west', 'door_left_01', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }],
     ['east', 'door_right_01', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }],
   ];
-  for (const [side, door, rect] of doors) if (spec[side]) parts.push({ name: door, ...rect, layer: 'door' });
+  for (const [side, door, rect] of doors) if (spec[side] && !(side === 'north' && northDoorway)) parts.push({ name: door, ...rect, layer: 'door' });
   for (const side of ['north', 'east', 'south', 'west'] as const) {
     if (!spec[side]) continue;
     const state = spec.gates?.[side];
     if (!state) continue;
-    if (side === 'north') { // the render's doorway: structure always, the door when closed
-      parts.push({ name: NORTH_DOORWAY.name, ...doorwayNorthRect(), layer: 'door' });
+    if (side === 'north') { // the doorway is the wall band (WALL_TOP_DOOR); only the door is a part, when closed
       if (state === 'closed') parts.push({ name: 'door_north_01', ...DOOR_NORTH, layer: 'door' });
       continue;
     }
@@ -569,6 +567,10 @@ export const CORRIDOR_FLOOR = CORRIDOR_ACROSS - 2 * CORRIDOR_WALL; // 44 = DOOR 
 /** Where a corridor sits, relative to the origin of the room on its west (horizontal) or north (vertical) side. */
 export const CORRIDOR_H = { x: CELL, y: DOOR_Y + 2 - CORRIDOR_WALL, w: GAP, h: CORRIDOR_ACROSS } as const; // y 44
 export const CORRIDOR_V = { x: DOOR_X + 2 - CORRIDOR_WALL, y: CELL, w: CORRIDOR_ACROSS, h: GAP } as const; // x 40
+/** The north doorway's footprint in the top wall band: the pillars on the corridor bands' columns, the lintel over the clear opening (part of WALL_TOP_DOOR, kept wear-free). */
+export const DOORWAY_NORTH = { x: CORRIDOR_V.x, y: 0, w: CORRIDOR_V.w, h: WALL_TOP } as const; // (40, 0) 80 × 24
+/** The north door (closed state) over the doorway's opening: 44 wide, bottom on the band's bottom edge (not slanted yet, 39 tall). */
+export const DOOR_NORTH = { x: DOOR_X + 2, y: WALL_TOP - 39, w: CORRIDOR_FLOOR, h: 39 } as const;
 
 /**
  * The parts of the corridor joining a room to its east ('h') or south ('v') neighbour, in z-order,
@@ -681,7 +683,10 @@ const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y
 export type Doors = Pick<RoomSpec, 'north' | 'east' | 'south' | 'west'>;
 export const ALL_DOORS: Doors = { north: true, east: true, south: true, west: true };
 /** Where wear may never sit in a room with these doors: its door pieces. */
-export const wearKeepOut = (doors: Doors): R[] => roomParts({ ...doors, floorVariant: '' }).filter((p) => p.layer === 'door').map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h }));
+export const wearKeepOut = (doors: Doors): R[] => [
+  ...roomParts({ ...doors, floorVariant: '' }).filter((p) => p.layer === 'door').map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })),
+  ...(doors.north ? [{ ...DOORWAY_NORTH }] : []), // the doorway's pillars and lintel too
+];
 /** The keep-out of a room with all four doors — the most restrictive case. */
 export const WEAR_KEEP_OUT: readonly R[] = wearKeepOut(ALL_DOORS);
 

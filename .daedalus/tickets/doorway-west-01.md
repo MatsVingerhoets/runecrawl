@@ -2,7 +2,7 @@
 title: Side gates from the owner's render, top-down — closed = top beam, open = swung leaf (west closed, east open)
 status: doing
 created: 2026-10-13
-updated: 2026-10-13
+updated: 2026-10-14
 ---
 
 Fresh start after the gates reset (DECISIONS 2026-10-13). The west entrance is redesigned alone first: a permanent, purpose-built sandstone doorway in the existing kit language (jambs, threshold, recessed depth), no gates, no metal, no ornament, no new pixel density. North / south / east wait for the owner's verdict. Spec: `art/ROOM-KIT.md` §Doorways.
@@ -18,6 +18,7 @@ Acceptance criteria:
 - [x] round 6: round 5 removed; pieces cut from the render at its drawn-pixel grid (`scripts/gate-from-render.mjs`): `panel_west_01` / `panel_east_01` in the wall line, `gate_north_01` across the west corridor mouth (closed), east open; captures `/art/doorway-system-03.png`, `-zoom4.png`, `-vs-reference.png`
 - [x] round 7: top-down states — closed = the gate's lintel beam in the wall line (`gate_top_side_01`), open = the render's swung leaf in the room (`gate_open_west/east_01`); panels retired; captures `/art/doorway-system-04.png`, `-zoom4.png`
 - [x] round 8: north / south with the same states (`gate_top_01` beams, `gate_open_south_01` as in the render, `gate_open_north_01` turned); cross preview; captures `/art/doorway-system-05.png`, `-zoom4.png`
+- [x] north doorway as one piece (2026-10-14): `wall_top_door_01` = the wall band with pillars, lintel and opening baked in, in place of wall_top_01 + door_top_01 (`scripts/wall-top-door.mjs`); overlay structure retired; captures `/art/wall-top-door-fit.png`, `-zoom4.png`
 - [x] round 9: north / south closed = the render's gate face-on in the corridor mouth (`gate_north_01` at `GATE_FACE`), as the render shows it; beam retired; captures `/art/doorway-system-06.png`, `-zoom3.png`
 - [x] north doorway as two render cuts — `doorway_north_01` (structure) + `door_north_01` (door), fitted to the corridor (80→76 × 72, door 44); sheet `/art/north-door-parts.png`, fit `/art/north-door-fit(-zoom4).png`
 - [ ] owner tweaks the north parts / corners → then south, west, east the same way → gameplay wiring
