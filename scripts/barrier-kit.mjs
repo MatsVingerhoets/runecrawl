@@ -8,8 +8,9 @@
 //                                          down the corridor's centre, top and bottom level with the floor — + the WHOLE knot
 //                                          in its plane, squished to 0.36 (owner: angled, "straight back", "squish it more",
 //                                          keep the cross). East = this one mirrored (the renderer flips it).
-// Motion (owner OK 2026-10-14): a brighter band drifts up the sheet, floor line → top, once per loop; the knot's fill breathes
-// fill → light → fill. Whole pixels, ramp tones only, no blur. FRAMES frames at FPS = a 2-s seamless loop.
+// Motion (owner 2026-10-14): a brighter band drifts up the sheet, floor line → top, once per loop; the knot's fill breathes
+// fill → light → fill; the knot bobs up and down like the portal but less (0–3 px; on the side view "up" is east, foreshortened
+// to 0–2 px). Whole pixels, ramp tones only, no blur. FRAMES frames at FPS = a 4-s seamless loop (owner: slower).
 // Shapes are geometry masks → dark outline + rim-lit edge + flat fill (the OSRS emblem language), sampled per screen pixel.
 // Usage: node scripts/barrier-kit.mjs → art/gen/barrier_master_<v|h>_f00.png … (FRAMES each)
 import fs from 'node:fs';
@@ -17,7 +18,9 @@ import { PNG } from 'pngjs';
 
 /** Ancient violet (owner's pick of four colourways; Nex's barrier). Variants swap this ramp. */
 export const RAMP = { outline: '#1c0c2a', deep: '#3e1c5e', fill: '#6a2f94', mid: '#8240ac', light: '#9a52c4', rim: '#c88ce6', peak: '#f0d6fa' };
-export const FRAMES = 26, FPS = 13;
+export const FRAMES = 48, FPS = 12; // a 4-s loop (owner: "the gates should animate slower"; was 26 at 13 = 2 s)
+/** The knot floats like the portal but less (owner): 0 → BOB → 0 screen px over the loop, eased, in whole pixels. */
+export const BOB = 3;
 const TAU = 2 * Math.PI;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
@@ -104,17 +107,18 @@ const FRONT_DEPTH = 26, SIDE_DEPTH = 18, SIDE_X0 = 15;
 function frame(o, f) {
   const t = f / FRAMES, pulse = 0.5 - 0.5 * Math.cos(TAU * t);
   const fill = pulse < 0.34 ? RAMP.fill : pulse < 0.67 ? RAMP.mid : RAMP.light;
+  const rise = 0.5 - 0.5 * Math.cos(TAU * t); // 0 → 1 → 0, eased at both ends (like the portal's float)
   if (o === 'v') {
     const c = canvas(44, 48);
     sheetFront(c, 11, FRONT_DEPTH, -3 + t * (FRONT_DEPTH + 6));
     const k = knotFront(fill);
-    blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 1);
+    blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 1 - Math.round(BOB * rise));
     return c;
   }
   const c = canvas(48, 44);
   sheetSide(c, SIDE_X0, SIDE_DEPTH, -3 + t * (SIDE_DEPTH + 6));
   const k = knotSide(SIDE_SQUASH, fill);
-  blit(c, k, SIDE_X0 + ((SIDE_DEPTH - k.w) >> 1), (c.h - k.h) >> 1);
+  blit(c, k, SIDE_X0 + ((SIDE_DEPTH - k.w) >> 1) + Math.round((BOB - 1) * rise), (c.h - k.h) >> 1); // up = east here, foreshortened
   return c;
 }
 
