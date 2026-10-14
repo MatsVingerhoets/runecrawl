@@ -182,7 +182,7 @@ const CONCEPTS = {
 const picked = (o) => {
   const c = canvas(...(o === 'v' ? [44, 48] : [48, 44]));
   if (o === 'h') { // the angled sheet with the knot in its plane, seen from the side (owner)
-    const c = sheetAngled(), k = knotSide(18 / 26); // the side sheet is 18 px deep where the face-on one is 26 px tall
+    const c = sheetAngled(), k = knotSide(0.5); // owner: squished more than the sheet's own 18/26, so it reads as edge-on
     blit(c, k, 15 + ((18 - k.w) >> 1), (c.h - k.h) >> 1);
     return c;
   }
