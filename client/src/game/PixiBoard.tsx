@@ -698,6 +698,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
             const b = sprite(`barrier_concept_${BARRIER_PREVIEW.concept}_${dx ? 'h' : 'v'}`);
             b.anchor.set(0.5, 0.5);
             b.position.set(o.x + fc.x, o.y + fc.y);
+            // the side sheet leans toward the labyrinth's middle column (owner: the right one is the left one mirrored) — interim rule until gameplay wiring decides
+            if (dx && x + 0.5 >= (lab.cols - 1) / 2) b.scale.x = -1;
             contents.addChild(b);
           } else if (BARRIER_PREVIEW.on && edge.door && !edge.door.open && BARRIER.frames.every((n) => hasArt(n))) { // barrier-01: the master seal fills the corridor wall to wall, turned 90° in a horizontal corridor
             const fc = corridorFloorCentre(dx ? 'h' : 'v');
