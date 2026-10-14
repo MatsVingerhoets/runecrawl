@@ -5,11 +5,11 @@ created: 2026-10-14
 updated: 2026-10-14
 ---
 
-The one barrier every gate is derived from (spec `art/ROOM-KIT.md` §Barriers, owner 2026-10-14). Built and judged first, before any variant. Preview only, no gameplay.
+The one barrier every gate is derived from (spec `art/ROOM-KIT.md` §Barriers, owner 2026-10-14). Built and judged first, before any variant. Preview only, no gameplay. Owner 2026-10-14: RD may be used for barriers, so the master is an RD Pro take (untouched), not a text map.
 
 Acceptance criteria:
-- [ ] `art/maps/barrier_master.pix` (tone indices, 22 × 8 authored) + a test palette, built by `pixmap.mjs` with checks
-- [ ] 8× grid view beside the corridor band, then in a real vertical AND horizontal corridor (turned 90°) at 1× and 4×
+- [x] master = `barrier_master_01` 44 × 20 (RD Pro topdown take 1, $0.18; take 2 lost its energy to bg removal → candidates), in the atlas
+- [x] in a real vertical AND horizontal corridor (turned 90°): `/preview?scene=barrier`, captures `/art/barrier-master-01.png` (1×), `-zoom3.png`
 - [ ] idle pulse (tone steps) + sparks snapped to the grid; dissolve (~500 ms) playable in the preview scene
 - [ ] owner approves the master; footprint / tones / timing written back into §Barriers
 - [ ] lint + tests green

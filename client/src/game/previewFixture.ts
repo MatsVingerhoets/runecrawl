@@ -126,6 +126,13 @@ export const doorwaySceneView: TeamView = {
   state: { currentRoom: 'dw-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 };
 
+/** Barrier scene (barrier-01): the doorway scene's cross with the north and west corridors locked, so the master shows in a vertical and a horizontal corridor (`/preview?scene=barrier`). */
+export const barrierSceneView: TeamView = {
+  ...doorwaySceneView,
+  board: { id: 'barrier-scene', name: 'Barrier scene', labyrinths: [{ id: 'dw', name: 'Barriers — north + west locked', theme: 'toa', grid: { cols: 3, rows: 3 } }] },
+  edges: doorwaySceneView.edges.map((e) => (e.from === 'dw-n' || e.from === 'dw-3' ? { ...e, door: { key: 'key:bronze', open: false } } : e)),
+};
+
 /** `/preview?scene=intel` (sys-07): Team Green is a live rival next door; Team Blue is a Tracking Rune ghost in the scouted skeleton room, seen 12 minutes ago. */
 export const intelSceneTeams: TeamToken[] = [
   previewTeams[0]!,

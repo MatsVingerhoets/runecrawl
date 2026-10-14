@@ -572,6 +572,15 @@ export const DOORWAY_NORTH = { x: CORRIDOR_V.x, y: 0, w: CORRIDOR_V.w, h: WALL_T
 /** The north door (closed state) over the doorway's opening: 44 wide, bottom on the band's bottom edge (not slanted yet, 39 tall). */
 export const DOOR_NORTH = { x: DOOR_X + 2, y: WALL_TOP - 39, w: CORRIDOR_FLOOR, h: 39 } as const;
 
+/** Barriers (barrier-01, art/ROOM-KIT.md §Barriers): the master across the corridor floor's centre. Preview-only until approved. */
+export const BARRIER = { name: 'barrier_master_01', w: CORRIDOR_FLOOR, h: 20 } as const;
+export const BARRIER_PREVIEW = { on: false };
+/** The centre of a corridor's floor, relative to the origin of the room on its west ('h') or north ('v') side. */
+export function corridorFloorCentre(dir: 'h' | 'v'): { x: number; y: number } {
+  const c = dir === 'h' ? CORRIDOR_H : CORRIDOR_V;
+  return dir === 'h' ? { x: c.x + c.w / 2, y: c.y + CORRIDOR_WALL + CORRIDOR_FLOOR / 2 } : { x: c.x + CORRIDOR_WALL + CORRIDOR_FLOOR / 2, y: c.y + c.h / 2 };
+}
+
 /**
  * The parts of the corridor joining a room to its east ('h') or south ('v') neighbour, in z-order,
  * relative to that room's origin: the base, then the two transition end blocks over its ends.

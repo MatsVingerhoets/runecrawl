@@ -5,7 +5,7 @@ import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamV
 import { agoLabel } from './ago';
 import { posKey } from './hotbarUse';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -693,6 +693,14 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           if (!edge) continue;
           // a door carries no label or key sprite (owner 2026-10-11: "remove the bronze key as well, it's just in the way");
           // which key a door needs is told when the team tries to pass
+          if (BARRIER_PREVIEW.on && edge.door && !edge.door.open && hasArt(BARRIER.name)) { // barrier-01: the master across the corridor floor, turned 90° in a horizontal corridor
+            const fc = corridorFloorCentre(dx ? 'h' : 'v');
+            const b = sprite(BARRIER.name);
+            b.anchor.set(0.5, 0.5);
+            b.position.set(o.x + fc.x, o.y + fc.y);
+            if (dx) b.rotation = Math.PI / 2;
+            contents.addChild(b);
+          }
           if (edge.oneWay) { // one-way passage: the kit marker (marker-kit 1), pointing along the allowed direction
             const ar = sprite('ui_marker_oneway_01');
             ar.anchor.set(0.5, 0.5);

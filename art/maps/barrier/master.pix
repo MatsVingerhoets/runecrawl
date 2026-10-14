@@ -1,0 +1,24 @@
+# The master barrier (barrier-01, art/ROOM-KIT.md §Barriers): an energy band seen from straight above, 44 × 16 at the
+# board's 1× density, across a vertical corridor's floor between its two end blocks (rows 16–31 of the 48-px gap).
+# Characters are TONE INDICES, not colours — a variant's palette (art/maps/barrier/<variant>.txt) maps them:
+#   . transparent   s spill (tone 1, sparse, glow on the floor)   1 dim   2 mid   3 bright   4 core
+#   f glyph node frame (tone 3)   n glyph node ground (tone 0, the deep tone); the variant's 8 × 8 glyph is drawn into the
+#   node's 8 × 8 interior at (18, 4) in tone 4. The node is drawn upright in both orientations.
+# scripts/barrier.mjs builds the frames (idle shimmer + sparks, dissolve) per variant and orientation.
+size: 44 16
+...s......s.....s......s.....s......s.....s.
+.s....s.....s.....s.s.....s.....s.....s.....
+..s.s...s.s..s.s.....s.s...s.s.s..s.s...s.s.
+.s.1s.s1..s1s.1.s.ffffffff.s1..s.1s.s1.s.s..
+s1.11s1.11s1.111sfnnnnnnnnf.s11s1.1s11s.1s1.
+11211221122121121fnnnnnnnnf21121221122121211
+23332333333323333fnnnnnnnnf33333233333333332
+34444444444444444fnnnnnnnnf44444444444444443
+34444444444444444fnnnnnnnnf44444444444444443
+23333233333332333fnnnnnnnnf23333333233333332
+11212211211221121fnnnnnnnnf21221121121122111
+.1s11.1s1.11s.11sfnnnnnnnnfs11.s1s1.11s.1s1s
+.s.1.s..1s.s1..s.1ffffffffs.1s..s1.s..1s.s..
+..s.s.s...s..s.s.s...s..s.s...s..s.s.s...s..
+.s.....s.....s......s.....s.....s......s....
+....s......s.....s.....s......s.....s.....s.
