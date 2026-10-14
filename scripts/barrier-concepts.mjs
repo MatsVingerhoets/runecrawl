@@ -133,19 +133,19 @@ function sheetEdge(len, thick = false) {
   return c;
 }
 /** The sheet in a horizontal corridor, seen at an angle (owner 2026-10-14: the edge-on line "looks like a laser beam … maybe
- *  angle it a bit and make the top more translucent"): the base stands on the corridor floor's centre line (a bright floor
- *  line, top to bottom of the 44-px floor), and the sheet's height leans to the east and slightly up (an oblique view), in
- *  the same stepped bands as the face-on sheet, fading toward its top edge. Canvas 48 × 60: the floor is rows 8–51, so the
- *  lean can rise over the corridor's north wall band and the sprite still centres on the floor. */
-function sheetAngled(alphas = [200, 150, 115, 85, 62, 44, 30, 18], lean = 18, rise = 0.45) {
-  const c = canvas(48, 60), x0 = 15, top = 8, len = 44;
+ *  angle it a bit and make the top more translucent"; then: no rise — "make the beam go straight back … lower the right
+ *  edges so it all aligns"): the base stands on the corridor floor's centre line (a bright floor line down the 44-px floor)
+ *  and the sheet's height runs straight east, its top and bottom edges level with the floor's, in the face-on sheet's
+ *  stepped bands fading toward its far edge. 48 × 44 like the corridor floor. */
+function sheetAngled(alphas = [200, 150, 115, 85, 62, 44, 30, 18], lean = 18) {
+  const c = canvas(48, 44), x0 = 15, len = 44;
   const tones = [RAMP.light, RAMP.fill, RAMP.fill, RAMP.fill, RAMP.light, RAMP.light, RAMP.light, RAMP.light];
   const band = lean / alphas.length;
   for (let k = lean - 1; k >= 0; k--) { // back to front, so the bright base sits on top
-    const b = Math.min(alphas.length - 1, Math.floor(k / band)), up = Math.round(k * rise);
-    for (let y = 0; y < len; y++) c.put(x0 + k, top + y - up, tones[b], alphas[b]);
+    const b = Math.min(alphas.length - 1, Math.floor(k / band));
+    for (let y = 0; y < len; y++) c.put(x0 + k, y, tones[b], alphas[b]);
   }
-  for (let y = 0; y < len; y++) { c.put(x0, top + y, RAMP.rim); c.put(x0 + 1, top + y, RAMP.light, 200); } // the bright floor line
+  for (let y = 0; y < len; y++) { c.put(x0, y, RAMP.rim); c.put(x0 + 1, y, RAMP.light, 200); } // the bright floor line
   return c;
 }
 const floorGlint = (c, cx, y, rx) => { for (let x = -rx; x <= rx; x++) { const k = 1 - Math.abs(x) / (rx + 1); c.put(cx + x, y, k > 0.7 ? RAMP.rim : RAMP.fill, Math.round(60 + 140 * k)); } };
