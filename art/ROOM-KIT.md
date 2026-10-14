@@ -138,7 +138,7 @@ Every barrier is the master with three things swapped. Nothing else may differ:
 - **Dissolve (first take, owner: "try it and i will say if i like it or not"):** a one-shot `barrier_master_<v|h>_x00…x47`, 48 frames at 60 fps = **0.8 s** (owner: "a bit slower"; first take 0.5 s — the phase times below are on the 0.5-s script, stretched ×1.6), starting from idle frame 0 (switch when the idle loop wraps, so nothing pops) and ending empty. 0–0.15 s the knot flares (fill/edge toward the peak tone, outline lifted but still dark, so the shape holds); 0.10–0.35 s it breaks into 7 wedges that drift apart and up (each its own speed), fading; 0.05–0.45 s the sheet's top sinks as one slow wavy edge and the sheet fades; 0.35–0.50 s the floor line goes last. Preview: on `/preview?scene=barrier` every idle loop ends in the dissolve, then 1 s open, then the barrier is back. Atlas is now 1024 × 4096.
 - **Placement:** centred on the corridor floor (`corridorFloorCentre`), on the board's `contents` layer. One per known locked edge.
 - **Derived variants (barrier-02):** another `RAMP`, and later the gate's own emblem in the same outline / rim language. Sheet, sizes, side view and motion stay the master's.
-- **States:** locked (the loop) → **dissolving** (still to build) → gone (a plain corridor).
+- **States:** locked (the idle loop) → **dissolving** (the 0.8-s one-shot, approved) → gone (a plain corridor).
 - **Retired:** the RD beam, the seal v2 and concepts 1 / 3 / 4 + colourways a / b / d are in `art/gen/candidates/` (`barrier/barrier-concepts.mjs` generated the concepts).
 - **Preview:** `/preview?scene=barrier` (dev, `BARRIER_PREVIEW`) locks all four corridors of the middle room. The live board is unchanged until barrier-04.
 

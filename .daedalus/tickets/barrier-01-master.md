@@ -1,6 +1,6 @@
 ---
 title: Build the master energy barrier in a real corridor
-status: doing
+status: done
 created: 2026-10-14
 updated: 2026-10-14
 ---
@@ -14,7 +14,7 @@ Acceptance criteria:
 - [x] sheet engulfs the knot (v 44 × 64), ragged top of flame tongues moving independently, darker purple RAMP
 - [x] idle loop: two colour bands rising up the sheet in a seamless loop, the knot's fill breathing, the knot floating like the boss portal, lower and slower (0–2 px eased, a 2-s float, 16-fps steps); 240 frames at 60 fps, 4 s
 - [x] owner approves the master look and idle motion ("this looks great", 2026-10-14); footprint / tones / timing written back into §Barriers
-- [ ] dissolve (~500 ms) playable in the preview scene — built, 0.8 s (`barrier_master_<v|h>_x00…47`, owner: "a bit slower"; demoed every loop on /preview?scene=barrier), waiting for the owner's verdict
+- [x] dissolve playable in the preview scene — 0.8 s (`barrier_master_<v|h>_x00…47`, owner: "a bit slower"; demoed every loop on /preview?scene=barrier), owner: "yea that is nice"
 - [x] lint + tests green
 
 2026-10-14: the teal-beam master (`barrier_master_01`) was rejected by the owner ("not at all what i was going for"). Waiting for their example image; the next master copies it.
