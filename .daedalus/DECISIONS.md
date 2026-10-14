@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-14 — **Master barrier APPROVED as a whole (owner: "this looks great").** The sheet rises past the knot (v 44 × 64, h 48 × 44). Its top is a ragged edge of flame tongues that move independently over a slow swell. Two colour bands rise in a seamless loop, each with its own light. The ramp is darker purple (fill #4a1c70), and the knot floats 0–2 px. This is the reference every gate variant (barrier-02) derives from; only the ramp and the emblem change.
+
 - 2026-10-14 — **Barrier idle motion APPROVED (owner: "i think i like this :D").** The sheet loops in 4 s at 60 fps (a band drifts up, the knot's fill breathes, both fading continuously). The knot floats 0–2 whole px on the portal's eased cosine over 2 s at 16-fps steps. The route there: copy the portal (6 px / 2 s), then less high (4 px / 1.33 s), slower (4 px / 2 s), and 40 % lower (2 px). Variants (barrier-02) keep this motion unchanged.
 
 - 2026-10-14 — **The barrier knot floats exactly like the boss portal (0–6 whole px, eased cosine, a 2-s float, 16-fps steps).** Owner, after four rounds of "blocky": "look at the animation of the boss portal and copy that … check why that one worked and yours did not". Why: whole-pixel motion reads smooth only when the steps come fast. The portal's 6 px/s steps every 0.06–0.13 s mid-move; "a bit less than the portal" (3–4 px over the same time) stepped every 0.15–0.38 s, which shows each hop. More fps and a sub-pixel blend never addressed that. Floating sprites reuse the portal's float profile.
