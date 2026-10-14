@@ -2,7 +2,7 @@
 // fantastic!") after the OSRS barriers (https://oldschool.runescape.wiki/w/Barrier): a Gauntlet-style thorned knot over a
 // Ferox-style sheet of stepped colour bands, in ancient violet. Every variant (barrier-02) is this kit with another RAMP (and
 // later its own emblem); nothing else may differ.
-//   v (vertical corridor, north / south)  44 × 48: the sheet face-on across the corridor floor (opaque at its bright floor
+//   v (vertical corridor, north / south)  44 × 64: the sheet face-on across the corridor floor (opaque at its bright floor
 //                                          line, fading up in steps) + the knot standing on it
 //   h (horizontal corridor, west / east)  48 × 44: the same sheet seen from the side — angled straight back from a floor line
 //                                          down the corridor's centre, top and bottom level with the floor — + the WHOLE knot
@@ -88,7 +88,7 @@ function knotSide(squash, fill) {
 export const SIDE_SQUASH = 0.36;
 
 // --- the sheet: stepped bands by height above its floor line (Ferox), opaque low → faint high; a brighter band drifts up
-const BANDS = [200, 150, 115, 85, 62, 44, 30, 18]; // alpha per band, floor → top
+const BANDS = [200, 150, 120, 95, 78, 64, 54, 46]; // alpha per band, floor → top (the top raised so the ragged edge reads)
 const BAND_TONE = (b) => (b === 0 || b >= 4 ? RAMP.light : RAMP.fill);
 /** Band at height `h` (0 = just above the floor line) of a sheet `depth` tall, lifted by the drifting glow at `glowAt`:
  *  { tone, a }: colour and alpha. The glow lifts up to two bands at its centre, fading out over 2.5 px,
@@ -99,43 +99,75 @@ function bandAt(h, depth, glowAt) {
   const a = BANDS[lo] + (BANDS[Math.min(BANDS.length - 1, lo + 1)] - BANDS[lo]) * (e - lo);
   return { tone: mix(BAND_TONE(lo), BAND_TONE(Math.min(BANDS.length - 1, lo + 1)), e - lo), a: Math.round(a) }; // tone blended too, no flips
 }
-function sheetFront(c, y0, depth, glowAt) { // face-on: floor line on the bottom row, height grows upward
-  for (let y = 0; y < depth; y++) {
-    const { tone, a } = bandAt(depth - 1 - y, depth, glowAt);
-    for (let x = 0; x < c.w; x++) c.put(x, y0 + y, tone, a);
-  }
-  for (let x = 0; x < c.w; x++) { c.put(x, y0 + depth - 1, RAMP.rim); c.put(x, y0 + depth - 2, RAMP.light, 200); } // the bright floor line
+/** The sheet's ragged top (owner: "not end as a square on top, some not perfect parts … they should also move independently
+ *  from each other"): flame-like tongues along the edge, each its own width, height and rhythm (whole cycles per loop, so the
+ *  loop stays seamless), rising and sinking on their own. Extra height above the sheet's base depth at position `u` along the
+ *  edge, time `t` (0–1); fractional, so the topmost pixel of each column is drawn partly transparent and the edge glides. */
+function tongues(list, swell) {
+  return (u, t) => {
+    // under the tongues a slow uneven swell (two waves travelling opposite ways), so the edge between them is never flat
+    let e = swell * (0.55 + 0.25 * Math.sin(TAU * (u / 29 + t)) + 0.2 * Math.sin(TAU * (u / 11 - 2 * t + 0.3)));
+    for (const g of list) {
+      const s = 0.5 - 0.5 * Math.cos(TAU * (g.n * t + g.ph)); // 0 → 1 → 0, eased, g.n times per loop
+      e = Math.max(e, g.lo + (g.hi - g.lo) * s - Math.abs((u - g.at) / g.w) ** 1.6 * g.hi); // a softer flank than a parabola
+    }
+    return Math.max(0, e);
+  };
 }
-function sheetSide(c, x0, depth, glowAt) { // angled straight back: floor line on the left column, height grows east
-  for (let k = depth - 1; k >= 0; k--) {
-    const { tone, a } = bandAt(k, depth, glowAt);
-    for (let y = 0; y < c.h; y++) c.put(x0 + k, y, tone, a);
+// front: 44 wide; side: 44 along the corridor. Hand-placed so neighbours differ in size, speed and phase.
+const RAG_FRONT = tongues([
+  { at: 3, w: 8, lo: 3, hi: 8, n: 2, ph: 0.1 }, { at: 12, w: 5, lo: 3, hi: 11, n: 1, ph: 0.55 }, { at: 21, w: 9, lo: 2, hi: 7, n: 3, ph: 0.3 },
+  { at: 29, w: 5.5, lo: 4, hi: 10, n: 2, ph: 0.8 }, { at: 36, w: 7, lo: 1, hi: 6, n: 1, ph: 0.2 }, { at: 42, w: 6, lo: 4, hi: 9, n: 3, ph: 0.65 },
+], 3);
+const RAG_SIDE = tongues([
+  { at: 3, w: 6.5, lo: 1, hi: 5, n: 1, ph: 0.4 }, { at: 10, w: 4, lo: 2, hi: 7, n: 3, ph: 0.05 }, { at: 17, w: 7, lo: 1, hi: 4.5, n: 2, ph: 0.6 },
+  { at: 24, w: 4.5, lo: 2.5, hi: 6.5, n: 1, ph: 0.9 }, { at: 31, w: 8, lo: 1, hi: 4.5, n: 2, ph: 0.25 }, { at: 37, w: 4, lo: 2, hi: 6, n: 3, ph: 0.75 },
+  { at: 43, w: 6, lo: 1, hi: 5, n: 2, ph: 0.45 },
+], 2);
+/** One column of the sheet: heights 0 (floor line) … depth + extra, bands by height, the top pixel faded by its fraction. */
+function sheetColumn(put, depth, extra, glowAt) {
+  const top = depth + extra;
+  for (let h = 0; h < Math.ceil(top); h++) {
+    const { tone, a } = bandAt(Math.min(h, depth - 1), depth, glowAt);
+    const frac = Math.min(1, top - h);
+    put(h, tone, Math.round(a * frac));
+    if (h === Math.ceil(top) - 1) put(h, RAMP.rim, Math.round(90 * frac)); // a crest so the ragged edge reads
   }
+}
+function sheetFront(c, floorY, depth, glowAt, t) { // face-on: floor line on row floorY, height grows upward
+  for (let x = 0; x < c.w; x++) sheetColumn((h, tone, a) => c.put(x, floorY - h, tone, a), depth, RAG_FRONT(x, t), glowAt);
+  for (let x = 0; x < c.w; x++) { c.put(x, floorY, RAMP.rim); c.put(x, floorY - 1, RAMP.light, 200); } // the bright floor line
+}
+function sheetSide(c, x0, depth, glowAt, t) { // angled straight back: floor line on column x0, height grows east
+  for (let y = 0; y < c.h; y++) sheetColumn((h, tone, a) => c.put(x0 + h, y, tone, a), depth, RAG_SIDE(y, t), glowAt);
   for (let y = 0; y < c.h; y++) { c.put(x0, y, RAMP.rim); c.put(x0 + 1, y, RAMP.light, 200); }
 }
 
-const FRONT_DEPTH = 26, SIDE_DEPTH = 18, SIDE_X0 = 15;
+// The sheet rises past the knot so it is fully engulfed (owner: it "stops somewhere halfway"): front 31 px base + tongues up to 9
+// (was 26, the knot's top half stuck out), side 20 + tongues up to 6 (was 18). The front sprite grew 8 px top AND bottom (48 → 64) so
+// its centre — the renderer's anchor — and so the floor line stay where they were.
+const FRONT_W = 44, FRONT_H = 64, FRONT_FLOOR = 44, FRONT_DEPTH = 29, SIDE_DEPTH = 20, SIDE_X0 = 15, SIDE_KNOT = 4;
 /** One frame of the loop. `glowAt` travels from below the floor line to past the top; the knot's fill breathes. */
 function frame(o, f) {
   const t = f / FRAMES, pulse = 0.5 - 0.5 * Math.cos(TAU * t);
   const p = pulse * 2, fill = p < 1 ? { base: RAMP.fill, over: RAMP.mid, a: Math.round(255 * p) } : { base: RAMP.mid, over: RAMP.light, a: Math.round(255 * (p - 1)) }; // fades fill → mid → light, not 3 hard steps
   const rise = bobRise(t);
   if (o === 'v') {
-    const c = canvas(44, 48);
-    sheetFront(c, 11, FRONT_DEPTH, -3 + t * (FRONT_DEPTH + 6));
+    const c = canvas(FRONT_W, FRONT_H);
+    sheetFront(c, FRONT_FLOOR, FRONT_DEPTH, -3 + t * (FRONT_DEPTH + 6), t);
     const k = knotFront(fill);
     blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 1 - Math.round(BOB * rise));
     return c;
   }
   const c = canvas(48, 44);
-  sheetSide(c, SIDE_X0, SIDE_DEPTH, -3 + t * (SIDE_DEPTH + 6));
+  sheetSide(c, SIDE_X0, SIDE_DEPTH, -3 + t * (SIDE_DEPTH + 6), t);
   const k = knotSide(SIDE_SQUASH, fill);
-  blit(c, k, SIDE_X0 + Math.max(0, SIDE_DEPTH - k.w - BOB) + Math.round(BOB * rise), (c.h - k.h) >> 1); // up = east here, the same BOB; rests low enough to stay in the sheet
+  blit(c, k, SIDE_X0 + SIDE_KNOT + Math.round(BOB * rise), (c.h - k.h) >> 1); // up = east here, the same BOB
   return c;
 }
 
 export const frameName = (o, f) => `barrier_master_${o}_f${String(f).padStart(3, '0')}`;
 if (process.argv[1]?.endsWith('barrier-kit.mjs')) {
   for (const o of ['v', 'h']) for (let f = 0; f < FRAMES; f++) fs.writeFileSync(`art/gen/${frameName(o, f)}.png`, PNG.sync.write(frame(o, f).png));
-  console.log(`barrier_master: v 44×48 + h 48×44, ${FRAMES} frames each at ${FPS} fps → art/gen/`);
+  console.log(`barrier_master: v ${FRONT_W}×${FRONT_H} + h 48×44, ${FRAMES} frames each at ${FPS} fps → art/gen/`);
 }
