@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { hasOwnIcon, itemIcon } from './itemIcon';
 
 describe('itemIcon (item-modal-05)', () => {
-  it('returns the drawn icon for the bronze key', () => {
+  it('returns the drawn icon for the Shortcut Rune (the bronze key icon stands in until barrier-05)', () => {
     expect(itemIcon('rune:shortcut')).toBe('/art/ui/ui_item_key_bronze_01.png');
     expect(hasOwnIcon('rune:shortcut')).toBe(true);
   });
