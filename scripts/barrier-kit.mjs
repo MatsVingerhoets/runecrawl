@@ -284,7 +284,7 @@ export const VARIANTS = {
   vault: { ramp: AMBER, mask: eyeMask, core: eyeCore },
   crypt: { ramp: BONE, mask: skullMask, core: skullCore },
 };
-export const emblemPreview = (kind, fill) => withRamp(VARIANTS[kind].ramp, () => emblemFront(VARIANTS[kind], { base: RAMP.fill, over: RAMP.mid, a: 0 }));
+export const emblemPreview = (kind) => withRamp(VARIANTS[kind].ramp, () => emblemFront(VARIANTS[kind], { base: RAMP.fill, over: RAMP.mid, a: 0 }));
 const emblemFront = (v, fill) => emblem(KNOT.w, KNOT.h, v.mask, v.core, fill);
 function emblemSide(v, fill) {
   const map = (x, y) => [y, Math.round(KNOT.h - 1 - x / SIDE_SQUASH)];
