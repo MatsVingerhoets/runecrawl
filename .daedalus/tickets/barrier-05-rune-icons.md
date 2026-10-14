@@ -1,6 +1,6 @@
 ---
 title: Rune stone icons from one master stone
-status: doing
+status: done
 created: 2026-10-14
 updated: 2026-10-14
 ---
@@ -10,6 +10,6 @@ Hotbar icons for the Shortcut, Vault and Bone Runes and the Null Shard: one mast
 Acceptance criteria:
 - [x] master stone: Shortcut Rune take 1 APPROVED (owner: "i actually really like that master stone in take one"), installed as `ui_item_rune_shortcut_01`
 - [x] Vault Rune take 1 APPROVED (owner: "the other ones look fantastic"), installed as `ui_item_rune_vault_01`
-- [ ] Bone Rune take 1 + Null Shard take 2 (take 1 missed) generated after the owner's top-up — waiting for the owner
-- [ ] icons generated (cost stated first), judged as a row on the hotbar, approved
-- [ ] `itemIcon` mapping updated; old key icons retired to candidates
+- [x] Bone Rune take 1 + Null Shard take 2 APPROVED (owner: "oh i like the retake, all runes look good!")
+- [x] icons generated (cost stated first; 5 takes, $0.90), judged as a row on the hotbar (`/art/runes-hotbar-row.png`), approved
+- [x] `itemIcon` mapping updated; old key icons retired to candidates (installed PNGs deleted, takes kept)

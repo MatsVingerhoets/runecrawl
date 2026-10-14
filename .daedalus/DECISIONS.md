@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-14 — **Rune icons APPROVED** (owner: "all runes look good!"). One master stone generated without a reference, then each variant generated with it as `reference_images` + seed 6401, changing only the glyph and light words (the key-family recipe, now proven twice). The Null Shard is a broken chunk of the same stone with icy light in its cracks; its first take, two bare spikes, did not read.
+
 - 2026-10-14 — **Keys became runes (barrier-03).** `rune:shortcut` / `rune:vault` / `rune:bone` / `null-shard` replace the metal keys, the Bone Key and the Lockpick Set; saved inventories convert on load (`RETIRED_ITEMS`). Every shortcut barrier takes the one Shortcut Rune (no metal tiers). A rune drop becomes a Vault Rune with `rewards.vaultRuneChance` (0.3) only while that labyrinth's vault is still shut for the team, so Vault Runes never pile up uselessly. The rule `lockpick` is renamed `nullShard`, and stored overrides are renamed when they resolve. `keyDropChance` and `fragmentsPerKey` keep their names so stored overrides stay valid.
 
 - 2026-10-14 — **Rune icons: a tall rough standing stone of dark basalt, coloured only by its barrier's glowing glyph** (barrier-05, RD like every item, the key-family recipe). The shape was chosen against the row: the recall stone is an oval pendant, the swap stone a disc, the tracking rune a square tablet and the random teleport a purple gem.

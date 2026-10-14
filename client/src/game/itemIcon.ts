@@ -9,10 +9,9 @@
 /** Item type → icon file under /art/ui (authored by scripts/hotbar-kit.mjs; one entry per drawn icon). */
 const ICONS: Record<string, string> = {
   'rune:shortcut': 'ui_item_rune_shortcut_01', // barrier-05: the master rune stone (RD batch 17 take 1)
-  // barrier-03: the other runes show the old key icons as stand-ins until their RD icons are picked (barrier-05)
   'oracle-eye': 'ui_item_oracle_eye_01',
   'smoke-bomb': 'ui_item_smoke_bomb_01',
-  'null-shard': 'ui_item_lockpick_set_01', // stand-in until barrier-05
+  'null-shard': 'ui_item_null_shard_01', // barrier-05 (RD batch 17 take 4b)
   'sealed-pouch': 'ui_item_sealed_pouch_01',
   'tracking-rune': 'ui_item_tracking_rune_01',
   shield: 'ui_item_shield_01',
@@ -35,7 +34,7 @@ const ICONS: Record<string, string> = {
   'greedy-hands': 'ui_item_greedy_hands_01',
   'scavenger-bag': 'ui_item_scavenger_bag_01',
   'rune:vault': 'ui_item_rune_vault_01', // barrier-05 (RD batch 17 take 2)
-  'rune:bone': 'ui_item_key_bone_01',
+  'rune:bone': 'ui_item_rune_bone_01', // barrier-05 (RD batch 17 take 3)
   'blood-contract': 'ui_item_blood_contract_01',
   'mimic-detector': 'ui_item_mimic_detector_01',
   'mimic-lure': 'ui_item_mimic_lure_01',

@@ -9,14 +9,9 @@ import { PNG } from 'pngjs';
 const PICKED = {
   ui_item_cloak_01: 'ui_item_cloak_rd-take3.png', // owner 2026-10-04: "take 3 looks the best", 48 px over 64
   // item-icons-02 batch 1 (art/PROMPTS.md batch 16, owner 2026-10-09)
-  ui_item_key_bronze_01: 'ui_item_key_bronze_rd-take1.png',
-  ui_item_lockpick_set_01: 'ui_item_lockpick_set_rd-take1.png',
   ui_item_sealed_pouch_01: 'ui_item_sealed_pouch_rd-take1.png',
   ui_item_tracking_rune_01: 'ui_item_tracking_rune_rd-take1.png',
   ui_item_smoke_bomb_01: 'ui_item_smoke_bomb_rd-take5.png', // owner: "yea this works approved"
-  ui_item_key_bone_01: 'ui_item_key_bone_rd-take3.png', // owner's take-2-more-segmented refinement; installed with crypt-01 (owner 2026-10-11: "we already worked out the bone key")
-  ui_item_key_iron_01: 'ui_item_key_iron_rd-take1.png', // bronze take 1 as reference + its seed (one key family)
-  ui_item_key_steel_01: 'ui_item_key_steel_rd-take1.png',
   // item-icons-02 batch 2 (art/PROMPTS.md batch 16, owner 2026-10-09: "i like the portal anchor alot")
   ui_item_shield_01: 'ui_item_shield_rd-take1.png',
   ui_item_mirror_charm_01: 'ui_item_mirror_charm_rd-take1.png',
@@ -51,12 +46,16 @@ const PICKED = {
   // batch 17: rune stones (barrier-05, owner 2026-10-14: "i actually really like that master stone in take one")
   ui_item_rune_shortcut_01: 'ui_item_rune_shortcut_rd-take1.png',
   ui_item_rune_vault_01: 'ui_item_rune_vault_rd-take1.png', // master as reference + seed 6401 (owner: "the other ones look fantastic")
+  ui_item_rune_bone_01: 'ui_item_rune_bone_rd-take1.png', // owner: "all runes look good!"
+  ui_item_null_shard_01: 'ui_item_null_shard_rd-take2.png', // take 2 (owner: "oh i like the retake")
+  // retired 2026-10-14 (barrier-03/05: keys became runes): the bronze / iron / steel / bone keys and the lockpick set; their
+  // takes stay in art/gen/candidates (ui_item_key_*_rd-take*.png, ui_item_lockpick_set_rd-take1.png)
   ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };
 
 /** Icons with a real hole through them (white background showing inside): the enclosed white is cleared too. */
-const HOLES = new Set(['ui_item_key_bronze_01', 'ui_item_key_iron_01', 'ui_item_key_steel_01', 'ui_item_key_bone_01']);
+const HOLES = new Set(); // the keys' ring holes needed this; no installed icon does since the keys were retired (barrier-05)
 
 for (const [name, take] of Object.entries(PICKED)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
