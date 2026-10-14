@@ -1,6 +1,6 @@
 ---
 title: Derive the four barrier variants from the master
-status: doing
+status: done
 created: 2026-10-14
 updated: 2026-10-14
 ---
@@ -14,5 +14,5 @@ Acceptance criteria:
 - [x] crypt = grey + crossed femurs, the darker take — approved by the owner ("yea i like this a bit more", 2026-10-14; the bone-green skull was rejected as "a poison room")
 - [x] challenge = crimson + crossed swords, points up — approved by the owner ("yea thats clean", 2026-10-14)
 - [x] each variant approved by the owner in a corridor
-- [ ] all four judged side by side: `client/public/art/barrier-four-gates.png` + `/preview?scene=barrier&kinds=shortcut,vault,crypt,challenge` — shown, waiting for the owner
+- [x] all four judged side by side: `client/public/art/barrier-four-gates.png` + `/preview?scene=barrier&kinds=shortcut,vault,crypt,challenge` — owner: "MAN THIS IS SO SICK!"
 - [x] lint + tests green
