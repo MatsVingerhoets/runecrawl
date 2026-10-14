@@ -13,3 +13,5 @@ Acceptance criteria:
 - [ ] idle pulse (tone steps) + sparks snapped to the grid; dissolve (~500 ms) playable in the preview scene
 - [ ] owner approves the master; footprint / tones / timing written back into §Barriers
 - [ ] lint + tests green
+
+2026-10-14: the teal-beam master (`barrier_master_01`) was rejected by the owner ("not at all what i was going for"). Waiting for their example image; the next master copies it.
