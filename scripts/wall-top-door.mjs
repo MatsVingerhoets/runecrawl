@@ -1,8 +1,8 @@
 // wall_top_door_01: the north wall band WITH its doorway baked in (owner 2026-10-14, "option A" — one piece instead of
 // wall_top_01 + door_top_01 + a doorway overlay stacked). 128 × 24, drawn at (16, 0) of the cell in place of wall_top_01.
-//   • wall_top_01 is the base; the render's pillars (doorway_north_02, 18 px each, wall palette) sit at cell x 40–57 / 102–119,
-//     the corridor bands' columns. Their two outer columns are the corridor band's own outer columns (corridor_vertical_01),
-//     so the hallway wall's edge runs straight down into the room; the wall's mortar joint at x 39 / x 120 is the only joint.
+//   • wall_top_01 is the base; the pillars at cell x 40–57 / 102–119 are the corridor bands' full 18-px width: the band's own edge
+//     columns (corridor_vertical_01) around the render pillar's stone (doorway_north_02) widened to fill them, so the hallway
+//     wall runs straight down into the room; the wall's mortar joint at x 39 / x 120 is the only joint.
 //   • the pillars stand on the wall's base line (row 23 = wall_top_01's own row).
 //   • the lintel (the render's, mapped to the wall palette) spans the 44-px opening on rows 0–3 with its underside shadow on row 4.
 //   • under the lintel the corridor floor continues (corridor_vertical_01's floor columns, lit edge and all), the lintel's
@@ -28,15 +28,21 @@ const out = new PNG({ width: 128, height: 24 });
 out.data.set(wall.data);
 const set = (x, y, [r, g, b, a = 255]) => { const o = (y * 128 + x) * 4; out.data[o] = r; out.data[o + 1] = g; out.data[o + 2] = b; out.data[o + 3] = a; };
 
-// pillars: the render's, opaque pixels only; outer 2 columns = the corridor band's outer columns continued; feet on the base line
-for (const [cx, dx, bx] of [[PILLAR.x, 0, 0], [CELL_R(), 62, 62]]) {
-  for (let y = 0; y < 24; y++) for (let i = 0; i < PILLAR.w; i++) {
-    const px = get(dw, dx + i, y);
-    if (px[3] > 127) set(cx + i - OX, y, px);
+// pillars, as wide as the corridor's wall band (owner 2026-10-14: "widen the pillars until they hit the width of the wall of
+// the pathway"): the band's own edge columns (corridor_vertical_01 — left: the lit outer col 0 + the inner face cols 14–17;
+// right: the inner face cols 62–65 + the shadowed outer col 79) with the render pillar's stone (doorway_north_02 cols 6–16, the
+// blocks between its outlines) widened to fill the 13 columns between — the render's own columns repeated, nothing drawn.
+const STONE = [6, 16]; // the render pillar's block columns
+const widen = (c, n) => STONE[0] + Math.round((c * (STONE[1] - STONE[0])) / (n - 1)); // local col → source col
+for (const side of ['left', 'right']) {
+  const cx = side === 'left' ? PILLAR.x : CELL_R();
+  for (let y = 0; y < 23; y++) for (let c = 0; c < PILLAR.w; c++) {
+    let px;
+    if (side === 'left') px = c === 0 || c >= 14 ? get(cor, c, 24 + y) : get(dw, widen(c - 1, 13), y);
+    else px = c <= 3 || c === 17 ? get(cor, 62 + c, 24 + y) : get(dw, widen(12 - (c - 4), 13), y);
+    set(cx + c - OX, y, px);
   }
-  const outer = dx === 0 ? [0, 1] : [78, 79];
-  for (let y = 0; y < 23; y++) for (const c of outer) set(cx + (c - bx) - OX, y, get(cor, c, 24 + y));
-  for (let i = 0; i < PILLAR.w; i++) set(cx + i - OX, 23, get(wall, cx + i - OX, 23)); // the wall's base line under the foot
+  for (let c = 0; c < PILLAR.w; c++) set(cx + c - OX, 23, get(wall, cx + c - OX, 23)); // the wall's base line under the foot
 }
 function CELL_R() { return 160 - PILLAR.x - PILLAR.w; } // 102
 
