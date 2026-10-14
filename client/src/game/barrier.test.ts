@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { BARRIER_KINDS, BARRIER_LOOP, bobAt, breatheAt, emblemDissolve, emblemName, sheetDissolve, sheetFrames } from './barrier';
+import { BARRIER_FRAME, BARRIER_KINDS, BARRIER_LOOP, SHEET_CROP, bobAt, breatheAt, emblemDissolve, emblemName, sheetDissolve, sheetFrames } from './barrier';
 // @ts-expect-error — the art kit is a plain .mjs script
 import * as kit from '../../../scripts/barrier-kit.mjs';
 
@@ -9,7 +9,9 @@ const read = (name: string) => PNG.sync.read(readFileSync(`art/gen/${name}.png`)
 
 /** Lay the emblem layers over a baked sheet frame the way the board does (normal alpha blending, moved by the bob). */
 function compose(kind: 'shortcut' | 'vault', o: 'v' | 'h', k: number): PNG {
-  const out = read(sheetFrames(kind, o)[k]!), b = bobAt(k), { mid, light } = breatheAt(k), [dx, dy] = o === 'v' ? [0, -b] : [b, 0];
+  const sheet = read(sheetFrames(kind, o)[k]!), c = SHEET_CROP[o], out = new PNG({ width: BARRIER_FRAME[o].w, height: BARRIER_FRAME[o].h });
+  for (let y = 0; y < c.h; y++) sheet.data.copy(out.data, ((y + c.y) * out.width + c.x) * 4, y * c.w * 4, (y + 1) * c.w * 4);
+  const b = bobAt(k), { mid, light } = breatheAt(k), [dx, dy] = o === 'v' ? [0, -b] : [b, 0];
   const lay = (layer: 'base' | 'mid' | 'light', alpha: number) => {
     if (alpha <= 0) return;
     const e = read(emblemName(kind, o, layer));
@@ -34,6 +36,7 @@ describe('barrier layers (barrier-02)', () => {
     expect(BARRIER_LOOP.fps).toBe(kit.BAKED_FPS);
     expect(BARRIER_LOOP.dissolveFrames).toBe(kit.BAKED_DISSOLVE);
     expect(BARRIER_LOOP.bob).toBe(kit.BOB);
+    expect(SHEET_CROP).toEqual(kit.SHEET_CROP);
   });
   it('bob the emblem exactly like the kit, every frame', () => {
     for (let k = 0; k < BARRIER_LOOP.frames; k++) expect(bobAt(k)).toBe(kit.bobAt(k / BARRIER_LOOP.frames));
@@ -51,7 +54,7 @@ describe('barrier layers (barrier-02)', () => {
     }
   });
   it('colour each gate sheet as the master sheet mapped onto its ramp', () => {
-    for (const [kind, ramp] of [['vault', kit.AMBER], ['crypt', kit.GREY]] as const) {
+    for (const [kind, ramp] of [['vault', kit.AMBER], ['crypt', kit.GREY], ['challenge', kit.CRIMSON]] as const) {
       const purple = read('barrier_sheet_shortcut_v_f030'), sheet = read(`barrier_sheet_${kind}_v_f030`);
       expect(Buffer.from(kit.recolour(purple, ramp).data).equals(sheet.data), kind).toBe(true);
     }

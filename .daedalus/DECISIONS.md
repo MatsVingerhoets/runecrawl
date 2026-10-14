@@ -2,6 +2,12 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-14 — **Barrier sheets are baked cropped to their used area** (`SHEET_CROP` in the kit and in `barrier.ts`, checked equal by the test). With the fourth gate the atlas grew to 1024 × 8192 and the headless board stopped loading. Cropping saves ~40 % per sheet, so four gates fit in 1024 × 4096 (filled to y 3246).
+
+- 2026-10-14 — **Challenge emblem: crossed swords, points up and hilts down**, so it never reads as the crypt's crossed femurs (both are an X).
+
+- 2026-10-14 — **Crypt barrier APPROVED, the darker grey** (fill #2a2b32; owner: "yea i like this a bit more" over the lighter #383a42). The gates stay dark; their emblems carry the light.
+
 - 2026-10-14 — **Crypt barrier: grey with crossed femurs, not bone-green with a skull.** Owner: the green skull "looks like a poison room"; they asked for a grey barrier with crossed femurs. Green now reads as poison here, so no gate should use it.
 
 - 2026-10-14 — **Vault barrier APPROVED** (amber + the eye; owner: "holy shit that eye looks sick"). The eye is the bar for the remaining gate emblems: bold shapes, the knot's thorns, one catchlight.

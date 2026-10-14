@@ -276,10 +276,33 @@ const femursCore = (x, y) => { // a shine down the top bone's middle
   const along = px * ux + py * uy, across = px * uy - py * ux;
   return Math.abs(along) <= 5 && Math.abs(across) <= 0.5;
 };
+/** The challenge (barrier-02): crimson, as dark as the approved gates. */
+export const CRIMSON = { outline: '#160406', deep: '#340a10', fill: '#58121c', mid: '#6c1824', light: '#86202e', rim: '#c24c56', peak: '#f0b4ae' };
+/** The challenge's crossed swords: points up, hilts down (so they do not read as the crypt's femurs), each a 3-px blade
+ *  with a tapered point, a wide guard, a grip and a round pommel; the sword pointing up-right lies on top. Same 27 × 29 box. */
+const SWORD = { a: 0.86, tip: 13.6, taper: 4, blade: 2.1, guardAt: -7.4, guard: 4.4, grip: -11.6, pommel: -13.2, cy: 13.4 };
+function sword(x, y, right, grow = 0) {
+  const ux = right ? Math.cos(SWORD.a) : -Math.cos(SWORD.a), uy = -Math.sin(SWORD.a), px = x - KNOT.cx, py = y - SWORD.cy;
+  const along = px * ux + py * uy, across = Math.abs(px * uy - py * ux), { tip, taper, blade } = SWORD;
+  if (along >= SWORD.guardAt && along <= tip && across <= Math.min(blade, (blade * (tip - along)) / taper) + grow) return true;
+  if (along >= SWORD.guardAt - 1.8 - grow && along < SWORD.guardAt + grow && across <= SWORD.guard + grow) return true;
+  if (along >= SWORD.grip - grow && along < SWORD.guardAt && across <= 1.1 + grow) return true;
+  return Math.hypot(along - SWORD.pommel, across) <= 2.1 + grow;
+}
+const swordsMask = (x, y) => sword(x, y, true) || (sword(x, y, false) && !sword(x, y, true, 1.2));
+const swordsCore = (x, y) => { // the fuller down each blade
+  for (const right of [true, false]) {
+    const ux = right ? Math.cos(SWORD.a) : -Math.cos(SWORD.a), uy = -Math.sin(SWORD.a), px = x - KNOT.cx, py = y - SWORD.cy;
+    const along = px * ux + py * uy, across = Math.abs(px * uy - py * ux);
+    if (along >= SWORD.guardAt + 1 && along <= SWORD.tip - SWORD.taper && across <= 0.5) return true;
+  }
+  return false;
+};
 export const VARIANTS = {
   shortcut: { ramp: PURPLE, mask: knotMask, core: knotCore },
   vault: { ramp: AMBER, mask: eyeMask, core: eyeCore },
   crypt: { ramp: GREY, mask: femursMask, core: femursCore },
+  challenge: { ramp: CRIMSON, mask: swordsMask, core: swordsCore },
 };
 export const emblemPreview = (kind) => withRamp(VARIANTS[kind].ramp, () => emblemFront(VARIANTS[kind], { base: RAMP.fill, over: RAMP.mid, a: 0 }));
 const emblemFront = (v, fill) => emblem(KNOT.w, KNOT.h, v.mask, v.core, fill);
@@ -345,6 +368,18 @@ export const dissolveName = (o, f) => `barrier_master_${o}_x${String(f).padStart
 // the board started up stalled the (headless) renderer for minutes; baked, a gate's barrier is plain atlas art like the rest.
 // 30 fps keeps the atlas at 1024 × 4096: the bob is stepped at 16 fps anyway and the bands / tongues glide by alpha.
 export const BAKE_STEP = 2, BAKED_FRAMES = FRAMES / BAKE_STEP, BAKED_FPS = FPS / BAKE_STEP, BAKED_DISSOLVE = DISSOLVE_FRAMES / BAKE_STEP;
+/** The sheet's used area inside its frame (1 px slack): the baked sheet frames are cropped to it and the board places them at
+ *  this offset (barrier.ts SHEET_CROP), which keeps four gates in the 1024 × 4096 atlas. `crop` refuses to cut a drawn pixel. */
+export const SHEET_CROP = { v: { x: 0, y: 4, w: 44, h: 42 }, h: { x: 14, y: 0, w: 29, h: 44 } };
+function crop(c, r, what) {
+  const d = c.png.data, W = c.png.width, out = new PNG({ width: r.w, height: r.h });
+  for (let y = 0; y < c.png.height; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, inside = x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+    if (!inside) { if (d[i + 3]) throw new Error(`${what}: pixel (${x}, ${y}) outside the sheet crop`); continue; }
+    d.copy(out.data, ((y - r.y) * r.w + x - r.x) * 4, i, i + 4);
+  }
+  return { png: out };
+}
 export const sheetName = (kind, o, k) => `barrier_sheet_${kind}_${o}_f${String(k).padStart(3, '0')}`;
 export const sheetDissolveName = (kind, o, k) => `barrier_sheet_${kind}_${o}_x${String(k).padStart(2, '0')}`;
 export const emblemName = (kind, o, layer) => `barrier_emblem_${kind}_${o}${layer === 'base' ? '' : '_' + layer}`;
@@ -363,8 +398,8 @@ if (process.argv[1]?.endsWith('barrier-kit.mjs')) {
   const out = (name, c) => fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(c.png));
   const tinted = (c, kind) => { if (kind !== 'shortcut') recolour(c.png, VARIANTS[kind].ramp); return c; };
   for (const o of ['v', 'h']) for (const kind of Object.keys(VARIANTS)) {
-    for (let k = 0; k < BAKED_FRAMES; k++) out(sheetName(kind, o, k), tinted(sheetFrame(o, k * BAKE_STEP), kind));
-    for (let k = 0; k < BAKED_DISSOLVE; k++) out(sheetDissolveName(kind, o, k), tinted(sheetDissolve(o, k * BAKE_STEP), kind));
+    for (let k = 0; k < BAKED_FRAMES; k++) out(sheetName(kind, o, k), tinted(crop(sheetFrame(o, k * BAKE_STEP), SHEET_CROP[o], sheetName(kind, o, k)), kind));
+    for (let k = 0; k < BAKED_DISSOLVE; k++) out(sheetDissolveName(kind, o, k), tinted(crop(sheetDissolve(o, k * BAKE_STEP), SHEET_CROP[o], sheetDissolveName(kind, o, k)), kind));
     for (const layer of ['base', 'mid', 'light']) out(emblemName(kind, o, layer), emblemLayer(VARIANTS[kind], o, layer));
     for (let k = 0; k < BAKED_DISSOLVE; k++) out(emblemDissolveName(kind, o, k), emblemDissolve(VARIANTS[kind], o, k * BAKE_STEP));
   }

@@ -9,13 +9,17 @@ import { hasArt, tex } from './art';
  *   - the emblem's dissolve (flare + wedges).
  * Sheet + emblem at the bob equal the approved master frame for frame (barrier.test.ts checks against the kit).
  */
-export type BarrierKind = 'shortcut' | 'vault' | 'crypt';
+export type BarrierKind = 'shortcut' | 'vault' | 'crypt' | 'challenge';
 export type BarrierDir = 'v' | 'h';
-/** The gate kinds with art (shortcut = the approved purple master, vault = amber eye, crypt = bone-green skull). */
-export const BARRIER_KINDS: readonly BarrierKind[] = ['shortcut', 'vault', 'crypt'];
+/** The gate kinds with art (shortcut = the approved purple master, vault = amber eye, crypt = grey femurs, challenge = crimson swords). */
+export const BARRIER_KINDS: readonly BarrierKind[] = ['shortcut', 'vault', 'crypt', 'challenge'];
 
 /** Baked at 30 fps (every 2nd frame of the master's 60-fps timeline): a 4-s loop and a 0.8-s dissolve. */
 export const BARRIER_LOOP = { frames: 120, fps: 30, dissolveFrames: 24, bob: 2, bobs: 2, bobFps: 16 } as const;
+/** The full barrier frame (the sheet's crop and the emblem layers are laid out in it, centred on the corridor floor). */
+export const BARRIER_FRAME = { v: { w: 44, h: 64 }, h: { w: 48, h: 44 } } as const;
+/** The sheet frames are baked cropped to their used area (the kit's SHEET_CROP), placed at this offset in the full frame. */
+export const SHEET_CROP = { v: { x: 0, y: 4, w: 44, h: 42 }, h: { x: 14, y: 0, w: 29, h: 44 } } as const;
 const pad = (n: number, w: number) => String(n).padStart(w, '0');
 export const sheetFrames = (kind: BarrierKind, o: BarrierDir) => Array.from({ length: BARRIER_LOOP.frames }, (_, f) => `barrier_sheet_${kind}_${o}_f${pad(f, 3)}`);
 export const sheetDissolve = (kind: BarrierKind, o: BarrierDir) => Array.from({ length: BARRIER_LOOP.dissolveFrames }, (_, f) => `barrier_sheet_${kind}_${o}_x${pad(f, 2)}`);
@@ -52,7 +56,7 @@ export function makeBarrier(kind: BarrierKind, o: BarrierDir): Barrier {
   const idle = sheetFrames(kind, o).map((n) => tex(n)), goneSheet = sheetDissolve(kind, o).map((n) => tex(n));
   const sheet = new AnimatedSprite(idle);
   const centred = (s: Sprite) => { s.anchor.set(0.5, 0.5); return s; };
-  centred(sheet);
+  sheet.position.set(SHEET_CROP[o].x - BARRIER_FRAME[o].w / 2, SHEET_CROP[o].y - BARRIER_FRAME[o].h / 2);
   const emblem = new Container();
   const base = centred(new Sprite(tex(emblemName(kind, o, 'base'))));
   const mid = centred(new Sprite(tex(emblemName(kind, o, 'mid'))));

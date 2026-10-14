@@ -11,7 +11,7 @@ Acceptance criteria:
 - [x] layered build: per-gate sheet + emblem layers baked by `scripts/barrier-kit.mjs`, composed by `makeBarrier` (`client/src/game/barrier.ts`); the shortcut recomposes the approved master (`barrier.test.ts`)
 - [x] shortcut = the purple knot master
 - [x] vault = amber + eye — approved by the owner ("holy shit that eye looks sick", 2026-10-14)
-- [ ] crypt = grey + crossed femurs (owner: the green skull "looks like a poison room") — built, preview `&kinds=vault,crypt` (crypt south + east), waiting for the owner
-- [ ] challenge = crimson + crossed blades
+- [x] crypt = grey + crossed femurs, the darker take — approved by the owner ("yea i like this a bit more", 2026-10-14; the bone-green skull was rejected as "a poison room")
+- [ ] challenge = crimson + crossed swords (points up, hilts down, so not a second set of femurs) — built, preview `&kinds=crypt,challenge` (challenge south + east), waiting for the owner
 - [ ] each variant approved by the owner in a corridor, all four judged side by side in one capture
 - [ ] lint + tests green
