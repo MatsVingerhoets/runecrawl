@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
+import { BARRIER_LOOP, bobAt, breatheAt, emblemName, sheetFrames } from './barrier';
+// @ts-expect-error — the art kit is a plain .mjs script
+import * as kit from '../../../scripts/barrier-kit.mjs';
+
+const read = (name: string) => PNG.sync.read(readFileSync(`art/gen/${name}.png`));
+
+/** Lay the emblem layers over a baked sheet frame the way the board does (normal alpha blending, moved by the bob). */
+function compose(kind: 'shortcut' | 'vault', o: 'v' | 'h', k: number): PNG {
+  const out = read(sheetFrames(kind, o)[k]!), b = bobAt(k), { mid, light } = breatheAt(k), [dx, dy] = o === 'v' ? [0, -b] : [b, 0];
+  const lay = (layer: 'base' | 'mid' | 'light', alpha: number) => {
+    if (alpha <= 0) return;
+    const e = read(emblemName(kind, o, layer));
+    for (let y = 0; y < e.height; y++) for (let x = 0; x < e.width; x++) {
+      const i = (y * e.width + x) * 4, ea = (e.data[i + 3]! / 255) * alpha;
+      const X = x + dx, Y = y + dy;
+      if (!ea || X < 0 || Y < 0 || X >= out.width || Y >= out.height) continue;
+      const j = (Y * out.width + X) * 4, sa = out.data[j + 3]! / 255, oa = ea + sa * (1 - ea);
+      for (let c = 0; c < 3; c++) out.data[j + c] = Math.round((e.data[i + c]! * ea + out.data[j + c]! * sa * (1 - ea)) / oa);
+      out.data[j + 3] = Math.round(oa * 255);
+    }
+  };
+  lay('base', 1);
+  lay('mid', mid);
+  lay('light', light);
+  return out;
+}
+
+describe('barrier layers (barrier-02)', () => {
+  it('bake the kit timeline at 30 fps', () => {
+    expect(BARRIER_LOOP.frames).toBe(kit.BAKED_FRAMES);
+    expect(BARRIER_LOOP.fps).toBe(kit.BAKED_FPS);
+    expect(BARRIER_LOOP.dissolveFrames).toBe(kit.BAKED_DISSOLVE);
+    expect(BARRIER_LOOP.bob).toBe(kit.BOB);
+  });
+  it('bob the emblem exactly like the kit, every frame', () => {
+    for (let k = 0; k < BARRIER_LOOP.frames; k++) expect(bobAt(k)).toBe(kit.bobAt(k / BARRIER_LOOP.frames));
+  });
+  it('breathe once per loop: fill at frame 0, full light half-way', () => {
+    expect(breatheAt(0)).toEqual({ mid: 0, light: 0 });
+    expect(breatheAt(BARRIER_LOOP.frames / 2)).toEqual({ mid: 1, light: 1 });
+  });
+  it('compose the shortcut into the approved master frames', () => {
+    for (const o of ['v', 'h'] as const) for (const k of [0, 7, 30, 61, 90, 119]) {
+      const mine = compose('shortcut', o, k).data, ref = kit.frame(o, k * kit.BAKE_STEP).png.data as Buffer;
+      let worst = 0;
+      for (let i = 0; i < mine.length; i++) worst = Math.max(worst, Math.abs(mine[i]! - ref[i]!));
+      expect(worst, `${o} frame ${k}`).toBeLessThanOrEqual(1);
+    }
+  });
+  it('colour the vault sheet as the master sheet mapped onto its ramp', () => {
+    const purple = read('barrier_sheet_shortcut_v_f030'), vault = read('barrier_sheet_vault_v_f030');
+    expect(Buffer.from(kit.recolour(purple, kit.AMBER).data).equals(vault.data)).toBe(true);
+  });
+});

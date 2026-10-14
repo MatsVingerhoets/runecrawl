@@ -18,7 +18,11 @@ import { PNG } from 'pngjs';
 
 /** Ancient violet (owner's pick of four colourways; Nex's barrier), then darker (owner: "can you make the barriers a more dark
  *  purple?" — was fill #6a2f94 / light #9a52c4 / rim #c88ce6). Variants swap this ramp. */
-export const RAMP = { outline: '#120720', deep: '#2a0f44', fill: '#4a1c70', mid: '#5c2486', light: '#7034a0', rim: '#9c5cc4', peak: '#d6b0ec' };
+export const PURPLE = { outline: '#120720', deep: '#2a0f44', fill: '#4a1c70', mid: '#5c2486', light: '#7034a0', rim: '#9c5cc4', peak: '#d6b0ec' };
+/** The current ramp: the sheet is always baked in PURPLE (the client recolours it per gate kind); an emblem is baked in its
+ *  gate's own ramp (VARIANTS). */
+export let RAMP = PURPLE;
+const withRamp = (ramp, fn) => { const keep = RAMP; RAMP = ramp; try { return fn(); } finally { RAMP = keep; } };
 export const FRAMES = 240, FPS = 60; // a 4-s loop at display rate (owner: "the gates should animate slower", then "blocky" twice; was 26 at 13, 48 at 12, 120 at 30)
 const TAU = 2 * Math.PI;
 /** The knot floats like the boss portal (scripts/portal-kit.mjs; owner: "look at the animation of the boss portal and
@@ -162,7 +166,7 @@ const glowAt = (span, t) => (h) => {
   return d;
 };
 /** One frame of the loop: the glows rise, the tongues move, the knot's fill breathes and the knot floats. */
-function frame(o, f) {
+export function frame(o, f) {
   const t = f / FRAMES, pulse = 0.5 - 0.5 * Math.cos(TAU * t);
   const p = pulse * 2, fill = p < 1 ? { base: RAMP.fill, over: RAMP.mid, a: Math.round(255 * p) } : { base: RAMP.mid, over: RAMP.light, a: Math.round(255 * (p - 1)) }; // fades fill → mid → light, not 3 hard steps
   const rise = bobRise(t);
@@ -236,10 +240,134 @@ function dissolveFrame(o, f) {
   return c;
 }
 
+// --- gate kinds (barrier-02, owner 2026-10-14): one master, a variant per gate = another ramp + another emblem. The shortcut
+// IS the approved purple master (owner: "lets go with that"); the vault is amber with an eye.
+export const AMBER = { outline: '#1c1004', deep: '#3e2306', fill: '#6e420c', mid: '#865212', light: '#a2661a', rim: '#cc9238', peak: '#f2d494' };
+/** The vault's eye, in the knot's language: a lens-shaped lid ring, an iris with a slit pupil, the knot's vertical star arm
+ *  as spikes above and below, and its four thorns. Same 27 × 29 box and centre as the knot. */
+function eyeMask(x, y) {
+  const { cx, cy } = KNOT, u = (x - cx) / 13.4, lid = 1 - u * u, dy = Math.abs(y - cy);
+  const outer = dy <= 10.5 * lid, inner = dy <= 10.5 * lid - 4.2 && Math.abs(u) < 0.74; // a bold lid, as heavy as the knot's ring
+  const iris = ((x - cx) / 5.2) ** 2 + ((y - cy) / 5.2) ** 2 <= 1, pupil = Math.abs(x - cx) <= 0.5 && dy <= 3;
+  const spike = Math.abs(x - cx) / 3.2 + dy / 14 <= 1 && dy > 8; // the knot's vertical star arm, above and below the lid
+  let thorn = false; // the knot's four thorns, rooted in the lid
+  for (const a of [0.62, 2.52, 3.76, 5.66]) {
+    const ux = Math.cos(a), uy = Math.sin(a), px = x - cx, py = (y - cy) * 0.82;
+    const along = px * ux + py * uy, across = px * uy - py * ux;
+    if (along > 6.5 && along < 12.5 && Math.abs(across - (along - 6.5) * 0.35) <= 1.6 * (12.5 - along) / 6) thorn = true;
+  }
+  return ((outer && !inner) || (iris && !pupil) || spike || thorn);
+}
+const eyeCore = (x, y) => x === KNOT.cx - 2 && (y === KNOT.cy - 2 || y === KNOT.cy - 1); // the iris catchlight, beside the pupil
+export const VARIANTS = {
+  shortcut: { ramp: PURPLE, mask: knotMask, core: knotCore },
+  vault: { ramp: AMBER, mask: eyeMask, core: eyeCore },
+};
+const emblemFront = (v, fill) => emblem(KNOT.w, KNOT.h, v.mask, v.core, fill);
+function emblemSide(v, fill) {
+  const map = (x, y) => [y, Math.round(KNOT.h - 1 - x / SIDE_SQUASH)];
+  return emblem(Math.round(KNOT.h * SIDE_SQUASH), KNOT.w, (x, y) => v.mask(...map(x, y)), (x, y) => v.core(...map(x, y)), fill);
+}
+
+// --- the layers the client composes (barrier-02): the sheet on its own (recoloured per gate in the client), and per gate
+// the emblem at rest on a transparent frame of the same size, plus two breathing overlays (its fill pixels in mid / light;
+// the client fades them in with the loop) and its own dissolve. The client moves the emblem layers by the bob in code
+// (BOB px, the 16-fps cosine below), so the composite equals frame(o, f) of the approved master.
+const FRAME_SIZE = { v: [FRONT_W, FRONT_H], h: [48, 44] };
+const EMBLEM_AT = { v: (k) => [(FRONT_W - k.w) >> 1, ((FRONT_H - k.h) >> 1) - 1], h: (k) => [SIDE_X0 + SIDE_KNOT, (44 - k.h) >> 1] };
+function sheetFrame(o, f) {
+  const t = f / FRAMES, c = canvas(...FRAME_SIZE[o]);
+  if (o === 'v') sheetFront(c, FRONT_FLOOR, FRONT_DEPTH, glowAt(FRONT_DEPTH + 11, t), t);
+  else sheetSide(c, SIDE_X0, SIDE_DEPTH, glowAt(SIDE_DEPTH + 8, t), t);
+  return c;
+}
+function sheetDissolve(o, f) {
+  const sec = (f / (DISSOLVE_FRAMES - 1)) * 0.5, at = (a, b) => clamp01((sec - a) / (b - a));
+  const drain = ease(at(0.05, 0.45)), line = 1 - ease(at(0.35, 0.5)), fade = 1 - 0.6 * drain;
+  const cutAt = (full) => (u) => full * (1 - clamp01(drain * (1.3 + 0.2 * Math.sin(u * 0.29 + 0.6) + 0.1 * Math.sin(u * 0.13 + 2))));
+  const c = canvas(...FRAME_SIZE[o]);
+  if (o === 'v') sheetFront(c, FRONT_FLOOR, FRONT_DEPTH, glowAt(FRONT_DEPTH + 11, 0), 0, cutAt(FRONT_DEPTH + 11), fade, line);
+  else sheetSide(c, SIDE_X0, SIDE_DEPTH, glowAt(SIDE_DEPTH + 8, 0), 0, cutAt(SIDE_DEPTH + 8), fade, line);
+  return c;
+}
+/** The emblem at rest: 'base' (fill tone), or only its fill pixels in the 'mid' / 'light' tone (the breathing overlays). */
+function emblemLayer(v, o, layer) {
+  return withRamp(v.ramp, () => {
+    const c = canvas(...FRAME_SIZE[o]), make = o === 'v' ? emblemFront : emblemSide;
+    const base = make(v, { base: RAMP.fill, over: RAMP.mid, a: 0 });
+    if (layer === 'base') { blit(c, base, ...EMBLEM_AT[o](base)); return c; }
+    const tone = layer === 'mid' ? RAMP.mid : RAMP.light, [fr, fg, fb] = rgb(RAMP.fill), [x0, y0] = EMBLEM_AT[o](base);
+    for (let y = 0; y < base.h; y++) for (let x = 0; x < base.w; x++) {
+      const i = (y * base.w + x) * 4, d = base.png.data;
+      if (d[i + 3] && d[i] === fr && d[i + 1] === fg && d[i + 2] === fb) c.put(x0 + x, y0 + y, tone);
+    }
+    return c;
+  });
+}
+function emblemDissolve(v, o, f) {
+  return withRamp(v.ramp, () => {
+    const sec = (f / (DISSOLVE_FRAMES - 1)) * 0.5, at = (a, b) => clamp01((sec - a) / (b - a));
+    const flare = ease(at(0, 0.15)), brk = ease(at(0.1, 0.35)), knotA = 1 - at(0.15, 0.35), fill = { base: RAMP.fill, over: RAMP.mid, a: 0 };
+    const c = canvas(...FRAME_SIZE[o]);
+    if (knotA <= 0) return c;
+    const k = flared((o === 'v' ? emblemFront : emblemSide)(v, fill), flare), [x, y] = EMBLEM_AT[o](k);
+    if (o === 'v') shattered(c, k, x, y, brk, knotA, [0, -6]);
+    else shattered(c, k, x, y, brk * 0.7, knotA, [4, 0]);
+    return c;
+  });
+}
+/** The emblem's offset at loop time t, screen px (front: up = −y; side: up = +x) — the client mirrors this exactly. */
+export const bobAt = (t) => Math.round(BOB * bobRise(t));
+
 export const frameName = (o, f) => `barrier_master_${o}_f${String(f).padStart(3, '0')}`;
 export const dissolveName = (o, f) => `barrier_master_${o}_x${String(f).padStart(2, '0')}`;
+// Baked for the board (barrier-02): every BAKE_STEP-th frame of the 60-fps timeline = 30 fps, the sheet once PER GATE in its
+// own colours (recolour below). The board used to recolour one purple sheet at runtime, but swapping a fresh texture in while
+// the board started up stalled the (headless) renderer for minutes; baked, a gate's barrier is plain atlas art like the rest.
+// 30 fps keeps the atlas at 1024 × 4096: the bob is stepped at 16 fps anyway and the bands / tongues glide by alpha.
+export const BAKE_STEP = 2, BAKED_FRAMES = FRAMES / BAKE_STEP, BAKED_FPS = FPS / BAKE_STEP, BAKED_DISSOLVE = DISSOLVE_FRAMES / BAKE_STEP;
+export const sheetName = (kind, o, k) => `barrier_sheet_${kind}_${o}_f${String(k).padStart(3, '0')}`;
+export const sheetDissolveName = (kind, o, k) => `barrier_sheet_${kind}_${o}_x${String(k).padStart(2, '0')}`;
+export const emblemName = (kind, o, layer) => `barrier_emblem_${kind}_${o}${layer === 'base' ? '' : '_' + layer}`;
+export const emblemDissolveName = (kind, o, k) => `barrier_emblem_${kind}_${o}_x${String(k).padStart(2, '0')}`;
+
+/** The composite the client draws (sheet + emblem layers at the bob) — for the check against the approved frames. */
+export function composite(kind, o, f) {
+  const t = f / FRAMES, p = (0.5 - 0.5 * Math.cos(TAU * t)) * 2, c = sheetFrame(o, f), v = VARIANTS[kind], b = bobAt(t);
+  const [dx, dy] = o === 'v' ? [0, -b] : [b, 0];
+  const lay = (layer, a) => { const e = emblemLayer(v, o, layer); for (let y = 0; y < e.h; y++) for (let x = 0; x < e.w; x++) { const i = (y * e.w + x) * 4; if (e.png.data[i + 3]) c.put(x + dx, y + dy, '#' + [0, 1, 2].map((k) => e.png.data[i + k].toString(16).padStart(2, '0')).join(''), Math.round(e.png.data[i + 3] * a)); } };
+  lay('base', 1); if (p > 0) lay('mid', Math.min(1, p)); if (p > 1) lay('light', p - 1);
+  return c;
+}
+
 if (process.argv[1]?.endsWith('barrier-kit.mjs')) {
-  for (const o of ['v', 'h']) for (let f = 0; f < FRAMES; f++) fs.writeFileSync(`art/gen/${frameName(o, f)}.png`, PNG.sync.write(frame(o, f).png));
-  for (const o of ['v', 'h']) for (let f = 0; f < DISSOLVE_FRAMES; f++) fs.writeFileSync(`art/gen/${dissolveName(o, f)}.png`, PNG.sync.write(dissolveFrame(o, f).png));
-  console.log(`barrier_master: v ${FRONT_W}×${FRONT_H} + h 48×44, ${FRAMES} idle frames + ${DISSOLVE_FRAMES} dissolve frames each at ${FPS} fps → art/gen/`);
+  const out = (name, c) => fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(c.png));
+  const tinted = (c, kind) => { if (kind !== 'shortcut') recolour(c.png, VARIANTS[kind].ramp); return c; };
+  for (const o of ['v', 'h']) for (const kind of Object.keys(VARIANTS)) {
+    for (let k = 0; k < BAKED_FRAMES; k++) out(sheetName(kind, o, k), tinted(sheetFrame(o, k * BAKE_STEP), kind));
+    for (let k = 0; k < BAKED_DISSOLVE; k++) out(sheetDissolveName(kind, o, k), tinted(sheetDissolve(o, k * BAKE_STEP), kind));
+    for (const layer of ['base', 'mid', 'light']) out(emblemName(kind, o, layer), emblemLayer(VARIANTS[kind], o, layer));
+    for (let k = 0; k < BAKED_DISSOLVE; k++) out(emblemDissolveName(kind, o, k), emblemDissolve(VARIANTS[kind], o, k * BAKE_STEP));
+  }
+  if (process.argv.includes('--master')) for (const o of ['v', 'h']) { // the approved full 60-fps frames, for reference / the check
+    for (let f = 0; f < FRAMES; f++) out(frameName(o, f), frame(o, f));
+    for (let f = 0; f < DISSOLVE_FRAMES; f++) out(dissolveName(o, f), dissolveFrame(o, f));
+  }
+  console.log(`barrier: ${Object.keys(VARIANTS).join(', ')} — sheet v ${FRONT_W}×${FRONT_H} + h 48×44, ${BAKED_FRAMES} idle + ${BAKED_DISSOLVE} dissolve frames at ${BAKED_FPS} fps, emblem layers → art/gen/`);
+}
+
+/** A gate's sheet colours (barrier-02): a gradient map from PURPLE onto `ramp` by luminance — each pixel finds its place
+ *  between two neighbouring PURPLE tones and takes the same place between the gate's tones; alpha untouched. */
+export function recolour(png, ramp) {
+  const keys = ['outline', 'deep', 'fill', 'mid', 'light', 'rim', 'peak'], lum = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
+  const from = keys.map((k) => rgb(PURPLE[k])), to = keys.map((k) => rgb(ramp[k])), L = from.map(lum), d = png.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    const l = lum([d[i], d[i + 1], d[i + 2]]);
+    let k = 0;
+    while (k < L.length - 2 && l > L[k + 1]) k++;
+    const t = clamp01((l - L[k]) / (L[k + 1] - L[k]));
+    for (let c = 0; c < 3; c++) d[i + c] = Math.round(to[k][c] + (to[k + 1][c] - to[k][c]) * t);
+  }
+  return png;
 }

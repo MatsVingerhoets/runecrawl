@@ -1,13 +1,17 @@
 ---
 title: Derive the four barrier variants from the master
-status: todo
+status: doing
 created: 2026-10-14
 updated: 2026-10-14
 ---
 
-Shortcut, vault, crypt and challenge barriers: each one is the master with only its colour ramp, glyph and spark settings swapped (§Barriers). One variant at a time, judged in a real corridor. Blocked by: barrier-01-master.
+Shortcut, vault, crypt and challenge barriers: each one is the master with only its colour ramp and emblem swapped (§Barriers). The shortcut IS the approved purple master (owner 2026-10-14). One variant at a time, judged in a real corridor. Blocked by: barrier-01-master.
 
 Acceptance criteria:
-- [ ] variant palettes + 7 × 7 glyph maps (passage, eye, skull, crossed blades) with checks; shape and timing untouched by construction
+- [x] layered build: per-gate sheet + emblem layers baked by `scripts/barrier-kit.mjs`, composed by `makeBarrier` (`client/src/game/barrier.ts`); the shortcut recomposes the approved master (`barrier.test.ts`)
+- [x] shortcut = the purple knot master
+- [ ] vault = amber + eye — built, in the preview south + east, waiting for the owner
+- [ ] crypt = bone-green + skull
+- [ ] challenge = crimson + crossed blades
 - [ ] each variant approved by the owner in a corridor, all four judged side by side in one capture
 - [ ] lint + tests green

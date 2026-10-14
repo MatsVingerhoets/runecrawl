@@ -5,7 +5,8 @@ import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamV
 import { agoLabel } from './ago';
 import { posKey } from './hotbarUse';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
+import { type BarrierKind, barrierReady, makeBarrier } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -693,33 +694,19 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           if (!edge) continue;
           // a door carries no label or key sprite (owner 2026-10-11: "remove the bronze key as well, it's just in the way");
           // which key a door needs is told when the team tries to pass
-          if (BARRIER_PREVIEW.on && edge.door && !edge.door.open && BARRIER.frames(dx ? 'h' : 'v').every((n) => hasArt(n))) { // barrier-01: the master on a locked corridor (preview only until barrier-04)
-            const fc = corridorFloorCentre(dx ? 'h' : 'v');
-            const b = new AnimatedSprite(BARRIER.frames(dx ? 'h' : 'v').map((n) => tex(n)));
-            b.animationSpeed = BARRIER.fps / 60;
-            b.play();
-            b.anchor.set(0.5, 0.5);
-            b.position.set(o.x + fc.x, o.y + fc.y);
+          // barrier-01/02: a barrier on a locked corridor (preview only until barrier-04). Preview: the shortcut (the approved
+          // purple master) on the north and west corridors, the vault on the south and east, so each pair compares like for like
+          const bdir = dx ? 'h' : 'v';
+          const bkind: BarrierKind = (dx ? x + 0.5 < (lab.cols - 1) / 2 : y + 0.5 < (lab.rows - 1) / 2) ? 'shortcut' : 'vault';
+          if (BARRIER_PREVIEW.on && edge.door && !edge.door.open && barrierReady(bkind, bdir)) {
+            const fc = corridorFloorCentre(bdir);
+            const b = makeBarrier(bkind, bdir);
+            b.view.position.set(o.x + fc.x, o.y + fc.y);
             // the side sheet leans toward the labyrinth's middle column (owner: the right one is the left one mirrored) — interim rule until barrier-04 decides
-            if (dx && x + 0.5 >= (lab.cols - 1) / 2) b.scale.x = -1;
-            contents.addChild(b);
-            const gone = BARRIER.dissolve(dx ? 'h' : 'v');
-            if (gone.every((n) => hasArt(n))) { // preview demo of the dissolve: every idle loop ends in it, then 1 s open, then the barrier is back
-              const idle = b.textures, goneTex = gone.map((n) => tex(n));
-              const cycle = (): void => {
-                b.onLoop = () => { // the idle loop just wrapped to frame 0 — the dissolve's first frame — so the switch does not pop
-                  b.onLoop = undefined;
-                  b.textures = goneTex;
-                  b.loop = false;
-                  b.onComplete = () => {
-                    b.visible = false;
-                    setTimeout(() => { if (b.destroyed) return; b.textures = idle; b.loop = true; b.visible = true; b.gotoAndPlay(0); cycle(); }, 1000);
-                  };
-                  b.gotoAndPlay(0);
-                };
-              };
-              cycle();
-            }
+            if (dx && x + 0.5 >= (lab.cols - 1) / 2) b.view.scale.x = -1;
+            contents.addChild(b.view);
+            const demo = (): void => b.dissolve(() => setTimeout(() => { if (b.view.destroyed) return; b.reset(); demo(); }, 1000)); // preview: dissolve every loop, 1 s open, back
+            demo();
           }
           if (edge.oneWay) { // one-way passage: the kit marker (marker-kit 1), pointing along the allowed direction
             const ar = sprite('ui_marker_oneway_01');
