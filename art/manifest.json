@@ -293,10 +293,10 @@
       "name": "barrier_concept_2a_h",
       "file": "barrier_concept_2a_h.png",
       "w": 48,
-      "h": 44,
+      "h": 60,
       "scale": 1,
       "optional": true,
-      "$comment": "Barrier concept 2 (owner's pick: Gauntlet knot + Ferox sheet), colourway a = Gauntlet crimson; horizontal corridor: the sheet line alone, thicker (owner). scripts/barrier-concepts.mjs. Preview: /preview?scene=barrier&concept=2a."
+      "$comment": "Barrier concept 2 (owner's pick: Gauntlet knot + Ferox sheet), colourway a = Gauntlet crimson; horizontal corridor: the sheet alone at an angle, fading to its top (owner). scripts/barrier-concepts.mjs. Preview: /preview?scene=barrier&concept=2a."
     },
     {
       "name": "barrier_concept_2b_v",
@@ -311,10 +311,10 @@
       "name": "barrier_concept_2b_h",
       "file": "barrier_concept_2b_h.png",
       "w": 48,
-      "h": 44,
+      "h": 60,
       "scale": 1,
       "optional": true,
-      "$comment": "Barrier concept 2 (owner's pick: Gauntlet knot + Ferox sheet), colourway b = tomb amber; horizontal corridor: the sheet line alone, thicker (owner). scripts/barrier-concepts.mjs. Preview: /preview?scene=barrier&concept=2b."
+      "$comment": "Barrier concept 2 (owner's pick: Gauntlet knot + Ferox sheet), colourway b = tomb amber; horizontal corridor: the sheet alone at an angle, fading to its top (owner). scripts/barrier-concepts.mjs. Preview: /preview?scene=barrier&concept=2b."
     },
     {
       "name": "barrier_concept_2c_v",
@@ -329,10 +329,10 @@
       "name": "barrier_concept_2c_h",
       "file": "barrier_concept_2c_h.png",
       "w": 48,
-      "h": 44,
+      "h": 60,
       "scale": 1,
       "optional": true,
-      "$comment": "Barrier concept 2 (owner's pick: Gauntlet knot + Ferox sheet), colourway c = ancient violet; horizontal corridor: the sheet line alone, thicker (owner). scripts/barrier-concepts.mjs. Preview: /preview?scene=barrier&concept=2c."
+      "$comment": "Barrier concept 2 (owner's pick: Gauntlet knot + Ferox sheet), colourway c = ancient violet; horizontal corridor: the sheet alone at an angle, fading to its top (owner). scripts/barrier-concepts.mjs. Preview: /preview?scene=barrier&concept=2c."
     },
     {
       "name": "barrier_concept_2d_v",
@@ -347,10 +347,10 @@
       "name": "barrier_concept_2d_h",
       "file": "barrier_concept_2d_h.png",
       "w": 48,
-      "h": 44,
+      "h": 60,
       "scale": 1,
       "optional": true,
-      "$comment": "Barrier concept 2 (owner's pick: Gauntlet knot + Ferox sheet), colourway d = corrupted cyan-green; horizontal corridor: the sheet line alone, thicker (owner). scripts/barrier-concepts.mjs. Preview: /preview?scene=barrier&concept=2d."
+      "$comment": "Barrier concept 2 (owner's pick: Gauntlet knot + Ferox sheet), colourway d = corrupted cyan-green; horizontal corridor: the sheet alone at an angle, fading to its top (owner). scripts/barrier-concepts.mjs. Preview: /preview?scene=barrier&concept=2d."
     },
     {
       "name": "barrier_seal_01_f00",
