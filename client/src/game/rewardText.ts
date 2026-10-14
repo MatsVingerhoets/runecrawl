@@ -1,9 +1,9 @@
-import { isKey, itemName, ordinal, RELIC_TEXT, type PendingReward, type RelicId, type TeamView } from '@runecrawl/shared';
+import { itemName, ordinal, RELIC_TEXT, type PendingReward, type RelicId, type TeamView } from '@runecrawl/shared';
 import { EXIT_DOOR_MS } from './roomKit';
 
-/** "a Shield" / "an Oracle Eye" / "a bronze key" — the article the hero and the modal use. */
+/** "a Shield" / "an Oracle Eye" / "a Shortcut Rune" — the article the hero and the modal use. */
 export const anItem = (item: string): string => {
-  const name = isKey(item) ? `${item.slice(4)} key` : itemName(item);
+  const name = itemName(item);
   return `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
 };
 
@@ -14,7 +14,7 @@ export const POOL_LABEL: Record<string, string> = { buff: 'Buff pool', sabotage:
 /** The hero's line once a reward is in the bag (reward-02). */
 export function grantedLine(items: readonly string[]): string {
   if (items.length === 0) return 'Nothing in there after all.';
-  const names = items.map((i) => (isKey(i) ? `${i.slice(4)} key` : itemName(i)));
+  const names = items.map((i) => itemName(i));
   const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
   return `${cap(anItem(items[0]!))}${items.length > 1 ? ` and ${list(names.slice(1).map((n, k) => anItem(items[k + 1]!)))}` : ''}! Into the bag.`;
 }
@@ -40,7 +40,7 @@ export const choosePoolText = (p: Pick<PendingReward, 'source'>): string =>
 
 /** The hero's line after a Lucky Coin reroll (reward-04): what went back, the modal shows what came. */
 export function rerollLine(replaced: readonly string[]): string {
-  const names = replaced.map((i) => (isKey(i) ? `${i.slice(4)} key` : itemName(i)));
+  const names = replaced.map((i) => itemName(i));
   return names.length ? `Flip! The ${list(names)} ${names.length > 1 ? 'go' : 'goes'} back. Let's see what comes instead.` : 'Flip! A fresh roll.';
 }
 
@@ -57,11 +57,11 @@ export function holdsForBossSequence(prev: Pick<TeamView['state'], 'currentRoom'
 }
 
 /** reward-07: where a logged reward came from, for the history list. */
-export const SOURCE_LABEL: Record<string, string> = { monster: 'Monster Room', scavenger: 'Scavenger Bag', boss: 'Boss placement', key: 'Key drop', chest: 'Chest', pouch: "Forager's Pouch", bone: 'Bone drop', crypt: 'Crypt cleared' };
+export const SOURCE_LABEL: Record<string, string> = { monster: 'Monster Room', scavenger: 'Scavenger Bag', boss: 'Boss placement', key: 'Rune drop', chest: 'Chest', pouch: "Forager's Pouch", bone: 'Bone drop', crypt: 'Crypt cleared' };
 export const sourceLabel = (source: string): string => SOURCE_LABEL[source] ?? source;
 
-/** One history line: "Shield (rare) — Buff pool, picked by Alice" / "Bronze key — found" / "Smoke Bomb (common) — Sabotage pool, resolved itself". */
-const label = (id: string): string => (isKey(id) ? `${id.slice(4)} key` : RELIC_TEXT[id as RelicId]?.name ?? itemName(id));
+/** One history line: "Shield (rare) — Buff pool, picked by Alice" / "Shortcut Rune — found" / "Smoke Bomb (common) — Sabotage pool, resolved itself". */
+const label = (id: string): string => RELIC_TEXT[id as RelicId]?.name ?? itemName(id);
 export function historyLine(row: { source: string; pool: string | null; rarity: string; items: readonly { item: string; rarity: string }[]; auto: boolean; by: string | null; modifiers: readonly string[] }): string {
   const what = row.items.map((i) => (row.source === 'key' || row.source === 'crypt' ? label(i.item) : `${label(i.item)} (${i.rarity})`)).join(' + ');
   const where = row.source === 'key' ? 'found' : row.source === 'monster' && row.pool ? (POOL_LABEL[row.pool] ?? row.pool) : sourceLabel(row.source);

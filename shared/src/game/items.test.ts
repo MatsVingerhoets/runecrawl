@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { addUnit, BONE_FRAGMENT, BONE_KEY, compareItems, dropLabyrinthItems, consumeUnit, sealReason, sealUnit, stealableUnits, unsealUnit, isItem, ITEM_DEFS, ITEMS, itemDef, itemName, itemsByRarity, itemsInPool, KEY_METALS, nextRarity, rarityRank } from './items.js';
+import { addUnit, BONE_FRAGMENT, BONE_RUNE, compareItems, dropLabyrinthItems, consumeUnit, sealReason, sealUnit, stealableUnits, unsealUnit, isItem, ITEM_DEFS, ITEMS, itemDef, itemName, itemsByRarity, itemsInPool, GATE_RUNES, nextRarity, rarityRank } from './items.js';
 import { seededRng } from './rng.js';
 import { DEFAULT_RULES, RARITIES } from './rules.js';
 
 const FINAL_IDS = [
   'cloak', 'boss-locator', 'shield', 'mimic-detector', 'clairvoyance', 'random-teleport', 'curse-of-burden', 'thiefs-hand',
-  'smoke-bomb', 'lucky-coin', 'recall-stone', 'tracking-rune', 'ancient-compass', 'bait-chest', 'footprints', 'lockpick-set',
+  'smoke-bomb', 'lucky-coin', 'recall-stone', 'tracking-rune', 'ancient-compass', 'bait-chest', 'footprints', 'null-shard',
   'swap-stone', 'greedy-hands', 'scavenger-bag', 'mirror-charm', 'dungeon-compass', 'mimic-lure', 'cartographers-ink',
   'sealed-pouch', 'portal-anchor', 'treasure-map', 'oracle-eye', 'blood-contract',
 ];
 
 describe('item registry (sys-02)', () => {
-  it('has the final 29 items: the 28 named ids of the spec + the key family (Skeleton Key removed 2026-10-10), plus the crypt progression items', () => {
-    expect(Object.keys(ITEMS).sort()).toEqual([...FINAL_IDS, BONE_FRAGMENT, BONE_KEY].sort());
-    expect(ITEM_DEFS.filter((d) => d.activation !== 'carried' && !d.id.startsWith('key:')).length + 1).toBe(29);
+  it('has the final items: the 28 named ids of the spec + the gate runes (barrier-03: they replaced the key family), plus the crypt progression items', () => {
+    expect(Object.keys(ITEMS).sort()).toEqual([...FINAL_IDS, ...GATE_RUNES, BONE_FRAGMENT, BONE_RUNE].sort());
+    expect(ITEM_DEFS.filter((d) => d.activation !== 'carried' && !(GATE_RUNES as readonly string[]).includes(d.id)).length).toBe(28);
     expect(new Set(ITEM_DEFS.map((d) => d.id)).size).toBe(ITEM_DEFS.length);
     for (const d of ITEM_DEFS) expect(d.name && d.description, d.id).toBeTruthy();
   });
@@ -34,34 +34,36 @@ describe('item registry (sys-02)', () => {
     const by = (a: string) => ITEM_DEFS.filter((d) => d.activation === a).map((d) => d.id).sort();
     expect(by('held')).toEqual(['lucky-coin', 'mirror-charm', 'portal-anchor', 'shield']);
     expect(by('arm')).toEqual(['greedy-hands', 'mimic-lure', 'scavenger-bag']);
-    expect(by('carried')).toEqual([BONE_FRAGMENT, BONE_KEY]);
+    expect(by('carried')).toEqual([BONE_FRAGMENT, BONE_RUNE]);
   });
 
-  it('crypt-01: Bone Fragment and Bone Key are progression items — no pool, no theft, no seal, a Use reason, after the keys in the hotbar', () => {
-    for (const id of [BONE_FRAGMENT, BONE_KEY]) {
-      expect(itemDef(id)).toMatchObject({ pools: [], stealable: false, hostile: 'none', target: id === BONE_KEY ? 'adjacent-gate' : 'none' }); // crypt-04: the key opens its bone door
+  it('crypt-01: Bone Fragment and Bone Rune are progression items — no pool, no theft, no seal, a Use reason, after the keys in the hotbar', () => {
+    for (const id of [BONE_FRAGMENT, BONE_RUNE]) {
+      expect(itemDef(id)).toMatchObject({ pools: [], stealable: false, hostile: 'none', target: id === BONE_RUNE ? 'adjacent-gate' : 'none' }); // crypt-04: the key opens its bone door
       expect(itemDef(id)!.usage, id).toBeTruthy();
       for (const pool of ['buff', 'sabotage', 'general'] as const) expect(itemsInPool(pool).map((d) => d.id)).not.toContain(id);
       expect(itemsByRarity('common').map((d) => d.id)).not.toContain(id); // anvil / joker read this list
       expect(sealReason({ inventory: { [id]: 1 }, pouched: {} }, id)).toBe('nothing to protect');
     }
-    expect(stealableUnits({ inventory: { [BONE_FRAGMENT]: 2, [BONE_KEY]: 1, shield: 1 }, pouched: {} })).toEqual(['shield']);
-    expect([BONE_KEY, 'shield', BONE_FRAGMENT, 'key:steel'].sort(compareItems)).toEqual(['key:steel', BONE_FRAGMENT, BONE_KEY, 'shield']);
+    expect(stealableUnits({ inventory: { [BONE_FRAGMENT]: 2, [BONE_RUNE]: 1, shield: 1 }, pouched: {} })).toEqual(['shield']);
+    expect([BONE_RUNE, 'shield', BONE_FRAGMENT, 'rune:vault'].sort(compareItems)).toEqual(['rune:vault', BONE_FRAGMENT, BONE_RUNE, 'shield']);
     expect(dropLabyrinthItems({ inventory: { [BONE_FRAGMENT]: 2, shield: 1 }, pouched: { shield: 1 } })).toEqual({ inventory: { shield: 1 }, pouched: { shield: 1 } });
   });
 
-  it('resolves keys as one family', () => {
-    for (const m of KEY_METALS) expect(itemDef(`key:${m}`)).toMatchObject({ rarity: 'common', target: 'adjacent-gate', pools: [] });
-    expect(itemName('key:iron')).toBe('Iron Key');
-    expect(isItem('key:mithril')).toBe(false);
+  it('resolves the gate runes as one family; the metal keys are gone (barrier-03)', () => {
+    for (const id of GATE_RUNES) expect(itemDef(id)).toMatchObject({ rarity: 'common', target: 'adjacent-gate', pools: [] });
+    expect(itemName('rune:shortcut')).toBe('Shortcut Rune');
+    expect(itemName('rune:vault')).toBe('Vault Rune');
+    expect(itemName('rune:bone')).toBe('Bone Rune');
+    expect(isItem('key:bronze')).toBe(false);
     expect(isItem('foo')).toBe(false);
     expect(itemName('foo')).toBe('foo');
   });
 
-  it('fills the pools as in spec §6: buff without keys or hostile items, sabotage = the six sabotage items, general = all but keys', () => {
+  it('fills the pools as in spec §6: buff without runes or hostile items, sabotage = the six sabotage items, general = all but runes', () => {
     const buff = itemsInPool('buff');
-    expect(buff.some((d) => d.id.startsWith('key:') || d.hostile !== 'none')).toBe(false);
-    expect(buff.map((d) => d.id)).toEqual(expect.arrayContaining(['lockpick-set']));
+    expect(buff.some((d) => d.id.startsWith('rune:') || d.hostile !== 'none')).toBe(false);
+    expect(buff.map((d) => d.id)).toEqual(expect.arrayContaining(['null-shard']));
     expect(itemsInPool('sabotage').map((d) => d.id).sort()).toEqual(['bait-chest', 'blood-contract', 'curse-of-burden', 'swap-stone', 'thiefs-hand', 'tracking-rune']);
     expect(itemsInPool('general')).toHaveLength(28);
     // every item weight in the dev rules points at a registry item of that pool
@@ -96,8 +98,8 @@ describe('item registry (sys-02)', () => {
   });
 
   it('orders items keys first by metal, then by rarity and name, unknown ids last', () => {
-    const ids = ['zebra', 'swap-stone', 'cloak', 'key:steel', 'shield', 'blood-contract', 'key:bronze', 'apple', 'footprints'];
-    expect([...ids].sort(compareItems)).toEqual(['key:bronze', 'key:steel', 'footprints', 'shield', 'blood-contract', 'cloak', 'swap-stone', 'apple', 'zebra']);
+    const ids = ['zebra', 'swap-stone', 'cloak', 'rune:vault', 'shield', 'blood-contract', 'rune:shortcut', 'apple', 'footprints'];
+    expect([...ids].sort(compareItems)).toEqual(['rune:shortcut', 'rune:vault', 'footprints', 'shield', 'blood-contract', 'cloak', 'swap-stone', 'apple', 'zebra']);
   });
 
 });
@@ -105,8 +107,8 @@ describe('item registry (sys-02)', () => {
 describe("stealable units (item-07) and the one-unit helpers", () => {
   const base = { inventory: {}, pouched: {} };
   it('lists one entry per loose unit, sorted by id; sealed units, legendaries, armed and unknown ids are left out', () => {
-    const state = { inventory: { shield: 3, 'swap-stone': 1, 'key:bronze': 2, cloak: 1, banana: 4, footprints: 0 }, pouched: { shield: 1, cloak: 1 } };
-    expect(stealableUnits(state)).toEqual(['key:bronze', 'key:bronze', 'shield', 'shield']);
+    const state = { inventory: { shield: 3, 'swap-stone': 1, 'rune:shortcut': 2, cloak: 1, banana: 4, footprints: 0 }, pouched: { shield: 1, cloak: 1 } };
+    expect(stealableUnits(state)).toEqual(['rune:shortcut', 'rune:shortcut', 'shield', 'shield']);
     expect(stealableUnits(base)).toEqual([]);
   });
   it('consumeUnit spends loose units before sealed ones and never leaves pouched above inventory', () => {

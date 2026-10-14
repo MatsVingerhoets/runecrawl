@@ -82,6 +82,13 @@ describe('movement', () => {
     expect(s.pouched).toEqual({ shield: 1 });
   });
 
+  it('turns keys into runes on load (barrier-03): metal keys → Shortcut Rune, Bone Key → Bone Rune, Lockpick Set → Null Shard, sealed units too', () => {
+    const old = { currentRoom: 'start', inventory: { 'key:bronze': 1, 'key:iron': 2, 'key:steel': 1, 'bone-key': 1, 'lockpick-set': 2, shield: 1 }, pouched: { 'key:iron': 1, 'lockpick-set': 1 } };
+    const s = normalizeState(board, old as never);
+    expect(s.inventory).toEqual({ 'rune:shortcut': 4, 'rune:bone': 1, 'null-shard': 2, shield: 1 });
+    expect(s.pouched).toEqual({ 'rune:shortcut': 1, 'null-shard': 1 });
+  });
+
   it('remembers the previous room on every move', () => {
     const s = initialState(board);
     expect(s.previousRoom).toBeNull();
@@ -100,24 +107,24 @@ describe('movement', () => {
 describe('doors, keys and chests', () => {
   const atEntry2 = (): TeamState => ({ ...initialState(board), currentRoom: 'entry2', currentRoomDone: true });
 
-  it('never passes a locked door without the key', () => {
+  it('never passes a barrier without its rune', () => {
     const s = atEntry2();
-    expect(availableMoves(board, s)).toContainEqual({ to: 'boss2', blocked: 'locked', door: 'key:bronze' });
+    expect(availableMoves(board, s)).toContainEqual({ to: 'boss2', blocked: 'locked', door: 'rune:shortcut' });
     expect(move(board, s, 'boss2')).toEqual({ ok: false, reason: 'locked' });
-    expect(useKey(board, s, 'boss2')).toEqual({ ok: false, reason: 'needs key:bronze' });
+    expect(useKey(board, s, 'boss2')).toEqual({ ok: false, reason: 'needs rune:shortcut' });
   });
 
   it('a chest gives its contents once; a key opens the door and is consumed', () => {
     let s: TeamState = { ...initialState(board), currentRoom: 'chest', currentRoomDone: true };
     expect(openChest(board, s, ['chest'])).toEqual({ ok: false, reason: 'chest is empty' });
     s = ok(openChest(board, s, []));
-    expect(s.inventory).toEqual({ 'key:bronze': 1 });
+    expect(s.inventory).toEqual({ 'rune:shortcut': 1 });
 
     s = { ...s, currentRoom: 'entry2' };
     s = ok(useKey(board, s, 'boss2'));
-    expect(s.inventory).toEqual({ 'key:bronze': 0 });
+    expect(s.inventory).toEqual({ 'rune:shortcut': 0 });
     expect(useKey(board, s, 'boss2')).toEqual({ ok: false, reason: 'door already open' });
-    expect(availableMoves(board, s)).toContainEqual({ to: 'boss2', door: 'key:bronze' });
+    expect(availableMoves(board, s)).toContainEqual({ to: 'boss2', door: 'rune:shortcut' });
     s = ok(move(board, s, 'boss2'));
     expect(s.currentRoom).toBe('boss2');
   });

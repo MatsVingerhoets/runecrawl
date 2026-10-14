@@ -102,11 +102,11 @@ describe.skipIf(!handle)('admin API', () => {
     expect(fresh.effective).toEqual(fresh.defaults);
     expect(fresh.errors).toEqual([]);
 
-    expect((await asBoss('PUT', url, { lockpick: { successChance: 0.8 } })).json().effective.lockpick.successChance).toBe(0.8);
-    const bad = await asBoss('PUT', url, { lockpick: { successChance: 2 }, nope: 1 });
+    expect((await asBoss('PUT', url, { nullShard: { successChance: 0.8 } })).json().effective.nullShard.successChance).toBe(0.8);
+    const bad = await asBoss('PUT', url, { nullShard: { successChance: 2 }, nope: 1 });
     expect(bad.statusCode).toBe(400);
-    expect(bad.json().error).toBe('lockpick.successChance must be a number 0..1; nope is not a known rule');
-    expect((await asBoss('GET', url)).json().override).toEqual({ lockpick: { successChance: 0.8 } }); // unchanged
+    expect(bad.json().error).toBe('nullShard.successChance must be a number 0..1; nope is not a known rule');
+    expect((await asBoss('GET', url)).json().override).toEqual({ nullShard: { successChance: 0.8 } }); // unchanged
 
     // stored rules that became invalid (e.g. a key renamed by a code change) block the start
     await handle!.db.update(schema.events).set({ rules: { oldKey: true } as never }).where(eq(schema.events.id, eventId));
@@ -131,7 +131,7 @@ describe.skipIf(!handle)('admin API', () => {
     const shaping = await asBoss('PUT', rules, { rooms: { mimicChance: 0 } });
     expect([shaping.statusCode, shaping.json().error]).toEqual([409, 'room and crypt rules shape the board: they cannot change while the event is running']);
     expect((await asBoss('PUT', rules, { crypt: { relics: [] } })).statusCode).toBe(409);
-    expect((await asBoss('PUT', rules, { lockpick: { successChance: 0.7 } })).statusCode).toBe(200);
+    expect((await asBoss('PUT', rules, { nullShard: { successChance: 0.7 } })).statusCode).toBe(200);
     expect((await asBoss('PUT', rules, {})).statusCode).toBe(200);
 
     const ov = (await asBoss('GET', '/api/admin/overview')).json();
@@ -150,7 +150,7 @@ describe.skipIf(!handle)('admin API', () => {
     expect(res.json().view.rooms.length).toBe(150);
     expect(JSON.stringify(res.json())).not.toContain('contents');
     // only the public subset of the rules reaches the client (sys-01)
-    expect(res.json().rules.lockpick).toEqual({ successChance: 0.5 });
+    expect(res.json().rules.nullShard).toEqual({ successChance: 0.5 });
     expect(JSON.stringify(res.json().rules)).not.toContain('keyDropChance');
   });
 
@@ -191,9 +191,9 @@ describe.skipIf(!handle)('admin API', () => {
 
     expect((await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { currentRoom: 'nowhere' })).statusCode).toBe(400);
     const boss = placeholderBoard.labyrinths[0]!.boss;
-    const fixed = await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { currentRoom: boss, currentRoomDone: true, inventory: { 'key:bronze': 2, shield: 0 } });
+    const fixed = await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { currentRoom: boss, currentRoomDone: true, inventory: { 'rune:shortcut': 2, shield: 0 } });
     expect(fixed.statusCode).toBe(200);
-    expect(fixed.json().state).toMatchObject({ currentRoom: boss, currentRoomDone: true, inventory: { 'key:bronze': 2 } });
+    expect(fixed.json().state).toMatchObject({ currentRoom: boss, currentRoomDone: true, inventory: { 'rune:shortcut': 2 } });
     expect(fixed.json().state.visited).toContain(boss);
     const after = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.a })).json().view;
     expect(after.state.currentRoom).toBe(boss);

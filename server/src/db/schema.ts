@@ -70,7 +70,7 @@ export const events = pgTable('events', {
   endsAt: timestamp('ends_at', { withTimezone: true }),
   /** Overrides of the dev-default rules (sys-01, `shared/src/game/rules.ts`); `{}` = the defaults. */
   rules: jsonb('rules').$type<RulesOverride>().notNull().default({}),
-  /** Seed for the server's random rolls (rewards, lockpicks, …), fixed per event so tests and replays are deterministic. */
+  /** Seed for the server's random rolls (rewards, Null Shards, …), fixed per event so tests and replays are deterministic. */
   seed: integer('seed').notNull().default(sql`floor(random() * 2147483647)::integer`),
   createdAt: createdAt(),
 });

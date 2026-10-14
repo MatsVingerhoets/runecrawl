@@ -11,10 +11,10 @@ import { roomAction } from './index.js';
 const handle: DbHandle | null = await initDb();
 const board = placeholderBoard;
 const crypt = Object.values(board.rooms).find((r) => r.kind === 'crypt' && r.labyrinth === 'sewers')!;
-const gate = board.edges.find((e) => e.door?.key === 'bone-key' && (e.from === crypt.id || e.to === crypt.id))!;
+const gate = board.edges.find((e) => e.door?.key === 'rune:bone' && (e.from === crypt.id || e.to === crypt.id))!;
 const outside = gate.from === crypt.id ? gate.to : gate.from;
 
-/** crypt-04 end to end: Bone Key opens the bone door, Start commits, Dink drops finish it, the relic is granted and logged. */
+/** crypt-04 end to end: Bone Rune opens the bone door, Start commits, Dink drops finish it, the relic is granted and logged. */
 describe.skipIf(!handle)('the crypt (crypt-04)', () => {
   let event: typeof schema.events.$inferSelect;
   let red: GameContext;
@@ -42,13 +42,13 @@ describe.skipIf(!handle)('the crypt (crypt-04)', () => {
   const state = async () => (await handle!.db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, red.team.id) }))!.state as TeamState;
   const loot = (name: string, quantity: number) => recordLoot(handle!.db, red, userId, { type: 'LOOT', playerName: 'x', source: 'Crypt', items: [{ name, quantity, id: null, priceEach: null }] }, {});
 
-  it('the bone door takes only the Bone Key: a Lockpick Set is refused; the key is spent and the crypt counts as opened', async () => {
-    await put({ inventory: { 'lockpick-set': 1, 'bone-key': 1 } });
-    expect(await useItem(handle!.db, red, { userId, item: 'lockpick-set', target: { to: crypt.id } })).toEqual({ ok: false, reason: 'a lockpick does not work on a bone door' });
+  it('the crypt barrier takes only the Bone Rune: a Null Shard is refused; the rune is spent and the crypt counts as opened', async () => {
+    await put({ inventory: { 'null-shard': 1, 'rune:bone': 1 } });
+    expect(await useItem(handle!.db, red, { userId, item: 'null-shard', target: { to: crypt.id } })).toEqual({ ok: false, reason: 'a Null Shard does not work on this barrier' });
     expect(await useKeyForTeam(handle!.db, red, crypt.id, userId)).toMatchObject({ ok: true });
     const s = await state();
-    expect(s.inventory['bone-key']).toBe(0);
-    expect(s.inventory['lockpick-set']).toBe(1);
+    expect(s.inventory['rune:bone']).toBe(0);
+    expect(s.inventory['null-shard']).toBe(1);
     expect(s.openedDoors).toContain(edgeKey(gate.from, gate.to));
     expect(s.crypts).toEqual(['sewers']);
   });

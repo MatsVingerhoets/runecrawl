@@ -41,16 +41,16 @@ describe.skipIf(!handle)("thief's hand", () => {
   });
 
   it('takes exactly one loose, stealable unit; legendary and sealed units are never taken; the response names only the stolen item', async () => {
-    await put(green.team.id, { inventory: { 'lockpick-set': 2, 'swap-stone': 1, 'smoke-bomb': 1, 'mirror-charm': 0 }, pouched: { 'smoke-bomb': 1 } });
+    await put(green.team.id, { inventory: { 'null-shard': 2, 'swap-stone': 1, 'smoke-bomb': 1, 'mirror-charm': 0 }, pouched: { 'smoke-bomb': 1 } });
     const r = await steal();
-    expect(r).toMatchObject({ ok: true, outcome: 'applied', detail: { stole: 'lockpick-set', spent: [] }, teams: [red.team.id, green.team.id].sort() });
-    expect(await state(green.team.id)).toMatchObject({ inventory: { 'lockpick-set': 1, 'swap-stone': 1, 'smoke-bomb': 1 }, pouched: { 'smoke-bomb': 1 } });
-    expect(await state(red.team.id)).toMatchObject({ inventory: { 'thiefs-hand': 0, 'lockpick-set': 1 } });
+    expect(r).toMatchObject({ ok: true, outcome: 'applied', detail: { stole: 'null-shard', spent: [] }, teams: [red.team.id, green.team.id].sort() });
+    expect(await state(green.team.id)).toMatchObject({ inventory: { 'null-shard': 1, 'swap-stone': 1, 'smoke-bomb': 1 }, pouched: { 'smoke-bomb': 1 } });
+    expect(await state(red.team.id)).toMatchObject({ inventory: { 'thiefs-hand': 0, 'null-shard': 1 } });
     // the user's view carries nothing of Green's inventory
     const text = JSON.stringify(r.ok ? { view: r.view, detail: r.detail } : r);
     expect(text).not.toContain('swap-stone');
     expect(text).not.toContain('smoke-bomb');
-    expect(await logged()).toMatchObject([{ item: 'thiefs-hand', targetTeamId: green.team.id, outcome: 'applied', detail: { stole: 'lockpick-set' } }]);
+    expect(await logged()).toMatchObject([{ item: 'thiefs-hand', targetTeamId: green.team.id, outcome: 'applied', detail: { stole: 'null-shard' } }]);
   });
 
   it('spends the hand even when there is nothing to steal (no-effect), so an empty bag cannot be probed for free', async () => {
@@ -88,13 +88,13 @@ describe.skipIf(!handle)("thief's hand", () => {
     const taken: Record<string, number> = {};
     for (let i = 0; i < 60; i++) {
       await put(red.team.id, { inventory: { 'thiefs-hand': 1 } });
-      await put(green.team.id, { inventory: { 'smoke-bomb': 3, 'lockpick-set': 1 } });
+      await put(green.team.id, { inventory: { 'smoke-bomb': 3, 'null-shard': 1 } });
       const r = await steal();
       const stole = r.ok ? (r.detail.stole as string) : 'none';
       taken[stole] = (taken[stole] ?? 0) + 1;
     }
     expect(taken['smoke-bomb']).toBeGreaterThan(30);
-    expect(taken['lockpick-set']).toBeGreaterThan(3);
-    expect((taken['smoke-bomb'] ?? 0) + (taken['lockpick-set'] ?? 0)).toBe(60);
+    expect(taken['null-shard']).toBeGreaterThan(3);
+    expect((taken['smoke-bomb'] ?? 0) + (taken['null-shard'] ?? 0)).toBe(60);
   });
 });

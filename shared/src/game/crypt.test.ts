@@ -7,7 +7,7 @@ import { seededRng } from './rng.js';
 import { activeEffects } from './effects.js';
 import { applyDrop, edgeKey, escapeTo, initialState, move, normalizeState, randomTeleport, recallTo, relocate, simpleTask } from './engine.js';
 import { tinyBoard } from './fixtures.js';
-import { BONE_FRAGMENT, BONE_KEY } from './items.js';
+import { BONE_FRAGMENT, BONE_RUNE } from './items.js';
 import { DEFAULT_RULES, validateRules, type EventRules } from './rules.js';
 import type { Board, TeamState } from './types.js';
 
@@ -50,15 +50,15 @@ describe('Bone Fragments (crypt-01)', () => {
     expect(boneDropOn(board, before, { ...before, currentRoomDone: true, bypassed: ['a'] }, rules(), always).dropped).toBeNull();
   });
 
-  it('the third fragment forges the Bone Key at once: one stack, then the key', () => {
+  it('the third fragment forges the Bone Rune at once: one stack, then the key', () => {
     const r = drop(inA({ [BONE_FRAGMENT]: 2, shield: 1 }));
-    expect(r.dropped).toBe(BONE_KEY);
-    expect(r.state.inventory).toEqual({ [BONE_KEY]: 1, shield: 1 });
-    expect(drop(inA({ [BONE_FRAGMENT]: 1 }), rules({ fragmentsPerKey: 2 })).dropped).toBe(BONE_KEY);
+    expect(r.dropped).toBe(BONE_RUNE);
+    expect(r.state.inventory).toEqual({ [BONE_RUNE]: 1, shield: 1 });
+    expect(drop(inA({ [BONE_FRAGMENT]: 1 }), rules({ fragmentsPerKey: 2 })).dropped).toBe(BONE_RUNE);
   });
 
   it('cap: none once the team holds the key or opened that crypt', () => {
-    expect(drop(inA({ [BONE_KEY]: 1 })).dropped).toBeNull();
+    expect(drop(inA({ [BONE_RUNE]: 1 })).dropped).toBeNull();
     expect(drop(inA({}, { crypts: ['L1'] })).dropped).toBeNull();
     expect(drop(inA({}, { crypts: ['L2'] })).dropped).toBe(BONE_FRAGMENT); // another labyrinth's crypt does not count
   });
@@ -66,8 +66,8 @@ describe('Bone Fragments (crypt-01)', () => {
   it('fragments and key vanish when the team enters the next labyrinth, by walking or by relocation', () => {
     const atBoss: TeamState = { ...initialState(board), currentRoom: 'boss1', currentRoomDone: true, inventory: { [BONE_FRAGMENT]: 2, shield: 1 }, completed: ['boss1'] };
     expect(ok(move(board, atBoss, 'entry2')).state.inventory).toEqual({ shield: 1 });
-    expect(ok(move(board, { ...atBoss, currentRoom: 'a', inventory: { [BONE_KEY]: 1 } }, 'boss1')).state.inventory).toEqual({ [BONE_KEY]: 1 }); // same labyrinth: kept
-    expect(ok(relocate(board, { ...atBoss, inventory: { [BONE_KEY]: 1 } }, 'b')).state.inventory).toEqual({});
+    expect(ok(move(board, { ...atBoss, currentRoom: 'a', inventory: { [BONE_RUNE]: 1 } }, 'boss1')).state.inventory).toEqual({ [BONE_RUNE]: 1 }); // same labyrinth: kept
+    expect(ok(relocate(board, { ...atBoss, inventory: { [BONE_RUNE]: 1 } }, 'b')).state.inventory).toEqual({});
   });
 });
 
@@ -122,7 +122,7 @@ describe('the crypt room (crypt-04)', () => {
   const crypted: Board = (() => {
     const b = tinyBoard();
     b.rooms.crypt = { id: 'crypt', labyrinth: 'L1', kind: 'crypt', name: 'Crypt', x: 0, y: 1, crypt: { task: simpleTask('Crypt: 2 Big bones', 'Big bones', 2) } };
-    b.edges.push({ from: 'a', to: 'crypt', door: { key: BONE_KEY } });
+    b.edges.push({ from: 'a', to: 'crypt', door: { key: BONE_RUNE } });
     return b;
   })();
   const inCrypt = (extra: Partial<TeamState> = {}): TeamState => ({ ...ok(relocate(crypted, complete(inA()), 'crypt')).state, openedDoors: [edgeKey('a', 'crypt')], ...extra }); // came in through the bone door

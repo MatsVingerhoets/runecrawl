@@ -53,7 +53,7 @@ describe('the view projects exactly the intel (sys-06)', () => {
     expect(byId(s, 'chest')).toMatchObject({ kind: 'chest', name: 'Dusty alcove', chest: { emptied: false } });
     const json = JSON.stringify(buildTeamView(board, s, []));
     expect(json).not.toContain('contents');
-    expect(json).not.toContain('key:bronze');
+    expect(json).not.toContain('rune:shortcut');
     expect(json).not.toContain('mimic');
     // only the Mimic Detector puts the flag in the view
     expect(byId(revealMimic(s, 'chest', true), 'chest')?.intel).toEqual({ kind: true, content: true, mimic: true });
@@ -75,7 +75,7 @@ describe('the view projects exactly the intel (sys-06)', () => {
     }
     const es = v.edges.filter((e) => e.from === 'entry2' || e.to === 'entry2').map((e) => `${e.from}>${e.to}${e.door ? ':door' : ''}`).sort();
     expect(es).toEqual(['boss1>entry2', 'entry2>b', 'entry2>boss2:door']);
-    expect(v.edges.find((e) => e.door)?.door).toEqual({ key: 'key:bronze', open: false });
+    expect(v.edges.find((e) => e.door)?.door).toEqual({ key: 'rune:shortcut', open: false });
     expect(v.edges.some((e) => e.from === 'b' && e.to === 'boss2')).toBe(false); // neither end's exits are known
   });
 

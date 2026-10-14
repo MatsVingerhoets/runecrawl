@@ -31,14 +31,14 @@ export const previewView: TeamView = {
     { from: 'sewers-0-1', to: 'sewers-1-1' },
     { from: 'sewers-1-1', to: 'sewers-1-2', oneWay: true }, // one-way east: the marker (marker-kit 1)
     { from: 'sewers-1-1', to: 'sewers-2-1' },
-    { from: 'sewers-0-1', to: 'sewers-0-2', door: { key: 'key:bronze', open: false } },
+    { from: 'sewers-0-1', to: 'sewers-0-2', door: { key: 'rune:shortcut', open: false } },
     { from: 'sewers-3-6', to: 'sewers-boss' },
   ],
   state: {
     currentRoom: 'sewers-1-1',
     currentRoomDone: true,
     progress: { 'swamp tar': 5 },
-    inventory: { 'key:bronze': 1 },
+    inventory: { 'rune:shortcut': 1 },
     finished: false,
     moves: [{ to: 'sewers-0-1' }, { to: 'sewers-1-2' }, { to: 'sewers-2-1' }],
     rev: 0,
@@ -62,7 +62,7 @@ export const intelSceneView: TeamView = {
   ],
   edges: [
     ...previewView.edges,
-    { from: 'sewers-4-1', to: 'sewers-4-0', door: { key: 'key:iron', open: false } },
+    { from: 'sewers-4-1', to: 'sewers-4-0', door: { key: 'rune:shortcut', open: false } },
     { from: 'sewers-4-1', to: 'sewers-5-1', oneWay: true },
   ],
 };
@@ -92,9 +92,9 @@ export const contentSceneView: TeamView = {
   edges: [
     { from: 'scene-empty-5', to: 'scene-entrance-1' },
     { from: 'scene-entrance-1', to: 'scene-chest-0' },
-    { from: 'scene-chest-0', to: 'scene-enemy-6', door: { key: 'key:bronze', open: false } },
+    { from: 'scene-chest-0', to: 'scene-enemy-6', door: { key: 'rune:shortcut', open: false } },
     { from: 'scene-enemy-6', to: 'scene-key-2' },
-    { from: 'scene-key-2', to: 'scene-weathered-2', door: { key: 'key:bronze', open: true } }, // unlockedd gates (gate-kit-02)
+    { from: 'scene-key-2', to: 'scene-weathered-2', door: { key: 'rune:shortcut', open: true } }, // unlockedd gates (gate-kit-02)
     { from: 'scene-weathered-2', to: 'scene-boss' },
   ],
   state: { currentRoom: 'scene-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 }, // current room = the alcove, so no frame or token covers the six rooms
@@ -130,7 +130,7 @@ export const doorwaySceneView: TeamView = {
 export const barrierSceneView: TeamView = {
   ...doorwaySceneView,
   board: { id: 'barrier-scene', name: 'Barrier scene', labyrinths: [{ id: 'dw', name: 'Barriers — all four sides locked', theme: 'toa', grid: { cols: 3, rows: 3 } }] },
-  edges: doorwaySceneView.edges.map((e) => (e.from === 'dw-n' || e.from === 'dw-3' || e.to === 'dw-1' || e.to === 'dw-s' ? { ...e, door: { key: 'key:bronze', open: false } } : e)),
+  edges: doorwaySceneView.edges.map((e) => (e.from === 'dw-n' || e.from === 'dw-3' || e.to === 'dw-1' || e.to === 'dw-s' ? { ...e, door: { key: 'rune:shortcut', open: false } } : e)),
 };
 
 /** `/preview?scene=intel` (sys-07): Team Green is a live rival next door; Team Blue is a Tracking Rune ghost in the scouted skeleton room, seen 12 minutes ago. */

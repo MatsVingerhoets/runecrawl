@@ -15,8 +15,8 @@ describe('DEFAULT_RULES', () => {
 
 describe('mergeRules', () => {
   it('merges objects key by key and keeps every other default', () => {
-    const r = mergeRules(DEFAULT_RULES, { lockpick: { successChance: 0.8 } });
-    expect(r.lockpick.successChance).toBe(0.8);
+    const r = mergeRules(DEFAULT_RULES, { nullShard: { successChance: 0.8 } });
+    expect(r.nullShard.successChance).toBe(0.8);
     expect(r.oracleEye).toEqual(DEFAULT_RULES.oracleEye);
     expect(r.rewards).toEqual(DEFAULT_RULES.rewards);
   });
@@ -37,14 +37,14 @@ describe('validateRules', () => {
   const errorsOf = (override: unknown) => validateRules(mergeRules(DEFAULT_RULES, override));
 
   it('rejects out-of-range values with their path', () => {
-    expect(errorsOf({ lockpick: { successChance: 1.5 } })).toEqual(['lockpick.successChance must be a number 0..1']);
+    expect(errorsOf({ nullShard: { successChance: 1.5 } })).toEqual(['nullShard.successChance must be a number 0..1']);
     expect(errorsOf({ oracleEye: { rooms: 2.5 } })).toEqual(['oracleEye.rooms must be an integer']);
     expect(errorsOf({ rooms: { chests: [7, 5] } })).toEqual(['rooms.chests must be [min, max] with whole numbers 0 ≤ min ≤ max']);
     expect(errorsOf({ rewards: { pools: { buff: { rarityWeights: { rare: -1 } } } } })).toEqual(['rewards.pools.buff.rarityWeights.rare must be ≥ 0']);
   });
 
   it('rejects unknown keys, wrong enums and wrong types', () => {
-    expect(errorsOf({ lockpick: { odds: 0.5 } })).toEqual(['lockpick.odds is not a known rule']);
+    expect(errorsOf({ nullShard: { odds: 0.5 } })).toEqual(['nullShard.odds is not a known rule']);
     expect(errorsOf({ nope: 1 })).toEqual(['nope is not a known rule']);
     expect(errorsOf({ visibility: { rivals: 'never' } })).toEqual(['visibility.rivals must be one of always, in-sight']);
     expect(errorsOf({ hostile: { order: ['shield', 'shield'] } })).toEqual(['hostile.order must not repeat a value']);
@@ -62,9 +62,9 @@ describe('validateRules', () => {
 
   it('reports missing keys on full rules but not on a partial override', () => {
     const rest: Partial<EventRules> = structuredClone(DEFAULT_RULES);
-    delete rest.lockpick;
-    expect(validateRules(rest)).toEqual(['lockpick is missing']);
-    expect(validateRules({ lockpick: { successChance: 0.6 } }, { partial: true })).toEqual([]);
+    delete rest.nullShard;
+    expect(validateRules(rest)).toEqual(['nullShard is missing']);
+    expect(validateRules({ nullShard: { successChance: 0.6 } }, { partial: true })).toEqual([]);
   });
 });
 
@@ -74,13 +74,18 @@ describe('resolveRules', () => {
     expect(resolveRules(null)).toEqual(DEFAULT_RULES);
   });
 
+  it('reads an override stored before barrier-03: `lockpick` is the Null Shard rule now', () => {
+    expect(resolveRules({ lockpick: { successChance: 0.7 } }).nullShard.successChance).toBe(0.7);
+    expect(resolveRules({ lockpick: { successChance: 0.7 }, nullShard: { successChance: 0.2 } }).nullShard.successChance).toBe(0.2); // the new name wins
+  });
+
   it('throws a RulesError listing every problem', () => {
     try {
-      resolveRules({ lockpick: { successChance: 2 }, nope: true });
+      resolveRules({ nullShard: { successChance: 2 }, nope: true });
       expect.unreachable();
     } catch (err) {
       expect(err).toBeInstanceOf(RulesError);
-      expect((err as RulesError).errors).toEqual(['lockpick.successChance must be a number 0..1', 'nope is not a known rule']);
+      expect((err as RulesError).errors).toEqual(['nullShard.successChance must be a number 0..1', 'nope is not a known rule']);
     }
   });
 });
@@ -88,7 +93,7 @@ describe('resolveRules', () => {
 describe('publicRules', () => {
   it('only carries what the client renders', () => {
     const pub = publicRules(DEFAULT_RULES);
-    expect(Object.keys(pub).sort()).toEqual(['lockpick', 'oracleEye', 'rewards', 'visibility']);
+    expect(Object.keys(pub).sort()).toEqual(['nullShard', 'oracleEye', 'rewards', 'visibility']);
     expect(pub.rewards.pools.sabotage).toEqual({ rarityWeights: DEFAULT_RULES.rewards.pools.sabotage.rarityWeights });
     expect(JSON.stringify(pub)).not.toContain('itemWeights');
     expect(JSON.stringify(pub)).not.toContain('keyDropChance');

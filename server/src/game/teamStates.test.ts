@@ -49,11 +49,11 @@ describe.skipIf(!handle)('withTeamStates', () => {
       return { ok: true, value: null };
     });
     await sleep(30);
-    const fix = fixTeamState(handle!.db, id, { inventory: { shield: 1, 'key:bronze': 1 } });
+    const fix = fixTeamState(handle!.db, id, { inventory: { shield: 1, 'rune:shortcut': 1 } });
     await Promise.all([drop, fix]);
     const s = (await row(id)).state as TeamState;
     expect(s.progress).toEqual({ bones: 2 });
-    expect(s.inventory).toEqual({ shield: 1, 'key:bronze': 1 });
+    expect(s.inventory).toEqual({ shield: 1, 'rune:shortcut': 1 });
   });
 
   it('two actions locking the same two teams in opposite order finish without a deadlock, one after the other', async () => {

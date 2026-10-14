@@ -11,9 +11,9 @@ const view = (edges: TeamView['edges']): TeamView => ({
   state: { currentRoom: 'C', currentRoomDone: true, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 });
 const doors: TeamView['edges'] = [
-  { from: 'N', to: 'C', door: { key: 'key:bronze', open: false } },
-  { from: 'C', to: 'E', door: { key: 'key:bronze', open: true } },
-  { from: 'C', to: 'W', door: { key: 'key:iron', open: false } },
+  { from: 'N', to: 'C', door: { key: 'rune:shortcut', open: false } },
+  { from: 'C', to: 'E', door: { key: 'rune:shortcut', open: true } },
+  { from: 'C', to: 'W', door: { key: 'rune:vault', open: false } },
   { from: 'C', to: 'S' },
 ];
 
@@ -30,13 +30,13 @@ describe('modalState (item-modal-03: Use item enabled or disabled + reason)', ()
   });
 
   it('crypt-01: progression items are never used from the hotbar; the modal says what they do instead', () => {
-    expect(modalState(view(doors), 'bone-fragment')).toEqual({ kind: 'disabled', reason: 'Three Bone Fragments forge into the Bone Key on their own.' });
-    expect(modalState(view(doors), 'bone-key')).toEqual({ kind: 'disabled', reason: 'It opens the bone door to the crypt when you get there.' });
+    expect(modalState(view(doors), 'bone-fragment')).toEqual({ kind: 'disabled', reason: 'Three Bone Fragments forge into the Bone Rune on their own.' });
+    expect(modalState(view(doors), 'rune:bone')).toEqual({ kind: 'disabled', reason: 'It opens the crypt barrier when you get there.' });
   });
 
   it('items used on a place hand the board the rooms that qualify; none → the no-target reason (sys-12)', () => {
     expect(modalState(view(doors), 'footprints')).toEqual({ kind: 'select-target', item: 'footprints', targetKind: 'room', valid: ['C', 'E', 'N', 'S', 'W'] });
-    expect(modalState(view(doors), 'lockpick-set')).toEqual({ kind: 'select-target', item: 'lockpick-set', targetKind: 'adjacent-gate', valid: ['N', 'W'] });
+    expect(modalState(view(doors), 'null-shard')).toEqual({ kind: 'select-target', item: 'null-shard', targetKind: 'adjacent-gate', valid: ['N', 'W'] });
     expect(modalState(view(doors), 'mimic-detector')).toEqual({ kind: 'disabled', reason: REASON.noTarget });
     expect(modalState(view(doors), 'oracle-eye')).toMatchObject({ kind: 'pick-direction', item: 'oracle-eye' }); // the direction step (sys-13)
     expect(modalState(view(doors), 'thiefs-hand')).toEqual({ kind: 'disabled', reason: REASON.noRival });
@@ -49,12 +49,12 @@ describe('modalState (item-modal-03: Use item enabled or disabled + reason)', ()
     expect(modalState(view(doors), 'foo')).toEqual({ kind: 'disabled', reason: REASON.notYet });
   });
 
-  it('keys: the fitting locked doors next to you (capitalised for buttons), else the no-door reason', () => {
-    expect(modalState(view(doors), 'key:bronze')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'The north door' }] });
-    const two = view([...doors.slice(0, 2), { from: 'C', to: 'S', door: { key: 'key:bronze', open: false } }]);
-    expect(modalState(two, 'key:bronze')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'The north door' }, { to: 'S', label: 'The south door' }] });
-    expect(modalState(view(doors), 'key:steel')).toEqual({ kind: 'disabled', reason: REASON.noDoor });
-    expect(modalState(view(doors.slice(1)), 'key:bronze')).toEqual({ kind: 'disabled', reason: REASON.noDoor }); // only an opened bronze door left
+  it('runes: the fitting barriers next to you (capitalised for buttons), else the no-barrier reason', () => {
+    expect(modalState(view(doors), 'rune:shortcut')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'The north barrier' }] });
+    const two = view([...doors.slice(0, 2), { from: 'C', to: 'S', door: { key: 'rune:shortcut', open: false } }]);
+    expect(modalState(two, 'rune:shortcut')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'The north barrier' }, { to: 'S', label: 'The south barrier' }] });
+    expect(modalState(view(doors.filter((d) => d.door?.key !== 'rune:vault')), 'rune:vault')).toEqual({ kind: 'disabled', reason: REASON.noDoor });
+    expect(modalState(view(doors.slice(1)), 'rune:shortcut')).toEqual({ kind: 'disabled', reason: REASON.noDoor }); // only an opened bronze door left
   });
 });
 

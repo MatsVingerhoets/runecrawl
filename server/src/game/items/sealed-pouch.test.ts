@@ -53,14 +53,14 @@ describe.skipIf(!handle)('sealed pouch', () => {
     expect(await logged()).toEqual([]);
   });
 
-  it("a Thief's Hand never takes the sealed unit: with 2 Lockpick Sets, 1 sealed, exactly the loose one goes", async () => {
-    await put(red.team.id, { inventory: { 'lockpick-set': 2 }, pouched: { 'lockpick-set': 1 } });
+  it("a Thief's Hand never takes the sealed unit: with 2 Null Shards, 1 sealed, exactly the loose one goes", async () => {
+    await put(red.team.id, { inventory: { 'null-shard': 2 }, pouched: { 'null-shard': 1 } });
     await put(green.team.id, { inventory: { 'thiefs-hand': 2 } });
     const steal = () => useItem(handle!.db, green, { userId: null, item: 'thiefs-hand', target: { team: red.team.id } });
-    expect(await steal()).toMatchObject({ ok: true, outcome: 'applied', detail: { stole: 'lockpick-set' } });
-    expect(await state(red.team.id)).toMatchObject({ inventory: { 'lockpick-set': 1 }, pouched: { 'lockpick-set': 1 } });
+    expect(await steal()).toMatchObject({ ok: true, outcome: 'applied', detail: { stole: 'null-shard' } });
+    expect(await state(red.team.id)).toMatchObject({ inventory: { 'null-shard': 1 }, pouched: { 'null-shard': 1 } });
     expect(await steal()).toMatchObject({ ok: true, outcome: 'no-effect' });
-    expect(await state(red.team.id)).toMatchObject({ inventory: { 'lockpick-set': 1 }, pouched: { 'lockpick-set': 1 } });
+    expect(await state(red.team.id)).toMatchObject({ inventory: { 'null-shard': 1 }, pouched: { 'null-shard': 1 } });
   });
 
   it('using the sealed item spends the loose unit first; the last unit leaves the pouch with it', async () => {

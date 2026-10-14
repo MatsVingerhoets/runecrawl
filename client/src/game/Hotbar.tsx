@@ -17,7 +17,7 @@ import { ItemModal } from './ItemModal';
 export const HOTBAR_SLOTS = 10; // owner 2026-10-03: one more square (was 9); the minimum — wider rows get more (hudLayout, owner 2026-10-04)
 
 /** The registry name (unknown ids show raw); keys read naturally in a sentence ("the bronze key"). */
-export const itemLabel = (item: string) => (item.startsWith('key:') ? `${item.slice(4)} key` : itemName(item));
+export const itemLabel = (item: string) => itemName(item);
 /** Tooltip: name, count, how many sit sealed in a pouch (item-08) and the rulebook text. */
 const itemTitle = (item: string, n: number, sealed: number) => [`${itemName(item)}${n > 1 ? ` ×${n}` : ''}${sealed > 0 ? ` (${sealed} sealed in a pouch)` : ''}`, itemDef(item)?.description].filter(Boolean).join('\n');
 

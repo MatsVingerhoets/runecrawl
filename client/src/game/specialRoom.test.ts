@@ -80,12 +80,12 @@ describe('the crypt in the modal (crypt-04)', () => {
     expect(plaqueFor(closed)).toBeNull();
   });
 
-  it('the Bone Key: its door step next to the bone door, its usage line elsewhere; a Lockpick never aims at a bone door', () => {
-    const door = { from: 'a', to: 'c', door: { key: 'bone-key', open: false } };
+  it('the Bone Rune: its barrier step next to the crypt barrier, its usage line elsewhere; a Null Shard never aims at a crypt barrier', () => {
+    const door = { from: 'a', to: 'c', door: { key: 'rune:bone', open: false } };
     const outside = (inventory: Record<string, number>) => ({ ...at({ currentRoom: 'a', inventory }), rooms: [{ id: 'a', labyrinth: 'l', name: 'x', kind: 'task', x: 0, y: 0 }, { ...room, x: 1, y: 0 }], edges: [door] }) as unknown as TeamView;
-    expect(hotbarAction(outside({ 'bone-key': 1 }), 'bone-key')).toEqual({ kind: 'doors', doors: [{ to: 'c', label: 'the east door' }] });
-    expect(modalState(outside({ 'bone-key': 1 }), 'bone-key')).toEqual({ kind: 'doors', doors: [{ to: 'c', label: 'The east door' }] });
-    expect(modalState(closed, 'bone-key')).toEqual({ kind: 'disabled', reason: 'It opens the bone door to the crypt when you get there.' });
-    expect(hotbarAction(outside({ 'lockpick-set': 1 }), 'lockpick-set')).toMatchObject({ kind: 'info' });
+    expect(hotbarAction(outside({ 'rune:bone': 1 }), 'rune:bone')).toEqual({ kind: 'doors', doors: [{ to: 'c', label: 'the east barrier' }] });
+    expect(modalState(outside({ 'rune:bone': 1 }), 'rune:bone')).toEqual({ kind: 'doors', doors: [{ to: 'c', label: 'The east barrier' }] });
+    expect(modalState(closed, 'rune:bone')).toEqual({ kind: 'disabled', reason: 'It opens the crypt barrier when you get there.' });
+    expect(hotbarAction(outside({ 'null-shard': 1 }), 'null-shard')).toMatchObject({ kind: 'info' });
   });
 });

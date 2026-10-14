@@ -1,4 +1,4 @@
-import { isKey, type ItemType } from '@runecrawl/shared';
+import { isGateRune, type ItemType } from '@runecrawl/shared';
 import { handler as ancientCompassHandler } from './ancient-compass.js';
 import { handler as bossLocatorHandler } from './boss-locator.js';
 import { handler as cartographersInkHandler } from './cartographers-ink.js';
@@ -11,9 +11,9 @@ import { footprintsHandler } from './footprints.js';
 import { greedyHandsHandler } from './greedy-hands.js';
 import { trackingRuneHandler } from './tracking-rune.js';
 import { treasureMapHandler } from './treasure-map.js';
-import { boneKeyHandler } from './bone-key.js';
-import { keyHandler } from './key.js';
-import { lockpickSetHandler } from './lockpick-set.js';
+import { boneRuneHandler } from './bone-rune.js';
+import { runeHandler } from './rune.js';
+import { nullShardHandler } from './null-shard.js';
 import { randomTeleportHandler } from './random-teleport.js';
 import { recallStoneHandler } from './recall-stone.js';
 import { scavengerBagHandler } from './scavenger-bag.js';
@@ -25,12 +25,12 @@ import type { ItemHandler } from './types.js';
 
 export type { ItemHandler, ItemOutcome, ItemResult, ItemTargetInput, ItemUse } from './types.js';
 
-/** Handlers by registry id (`key:<metal>` share one under 'key'). An item without a handler is "not usable yet". */
+/** Handlers by registry id (the gate runes share one under 'rune'). An item without a handler is "not usable yet". */
 export type ItemHandlers = Readonly<Record<string, ItemHandler>>;
 
 export const ITEM_HANDLERS: ItemHandlers = {
-  key: keyHandler,
-  'bone-key': boneKeyHandler,
+  rune: runeHandler,
+  'rune:bone': boneRuneHandler,
   cloak: cloakHandler,
   'smoke-bomb': smokeBombHandler,
   'recall-stone': recallStoneHandler,
@@ -48,9 +48,9 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'sealed-pouch': sealedPouchHandler,
   'swap-stone': swapStoneHandler,
   'curse-of-burden': curseOfBurdenHandler,
-  'lockpick-set': lockpickSetHandler,
+  'null-shard': nullShardHandler,
   'scavenger-bag': scavengerBagHandler,
   'greedy-hands': greedyHandsHandler,
 };
 
-export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isKey(item) ? 'key' : item];
+export const handlerFor = (handlers: ItemHandlers, item: ItemType): ItemHandler | undefined => handlers[isGateRune(item) ? 'rune' : item];

@@ -1,4 +1,4 @@
-import { inShape, roll, type Board, type DropTask, type Edge, type EventRules, type ItemType, type Labyrinth, type LabyrinthGrid, type LabyrinthTheme, type Range, type Room, type RoomKind } from '@runecrawl/shared';
+import { BONE_RUNE, inShape, roll, SHORTCUT_RUNE, VAULT_RUNE, type Board, type DropTask, type Edge, type EventRules, type ItemType, type Labyrinth, type LabyrinthGrid, type LabyrinthTheme, type Range, type Room, type RoomKind } from '@runecrawl/shared';
 
 /**
  * Generates one grid labyrinth (a rectangle, or any shape given by `mask`): a perfect maze (recursive backtracker) plus a few loops,
@@ -22,8 +22,8 @@ export interface GridSpec {
   tasks: DropTask[];
   /** Chest contents, one entry per chest; placed on the deepest dead ends. */
   chests: ItemType[][];
-  /** One locked shortcut door per key type. The matching key should be in one of the chests. */
-  doorKeys: ItemType[];
+  /** How many shortcut barriers (barrier-03: each opens with a Shortcut Rune; one should be in a chest). */
+  shortcuts: number;
   /** Extra openings added to the perfect maze so routes have choices. */
   loops: number;
   boss: { name: string; task: DropTask };
@@ -34,7 +34,7 @@ export interface GridSpec {
    * trials and the hall. Without rules the labyrinth has only the fixed chests, the teleport and Monster Rooms.
    */
   rules?: GridRules;
-  /** This labyrinth holds a crypt behind a bone door (crypt-05; `gridBoard` sets it from `crypt.relics`). */
+  /** This labyrinth holds a crypt behind a crypt barrier (crypt-05; `gridBoard` sets it from `crypt.relics`). */
   crypt?: boolean;
 }
 
@@ -156,9 +156,9 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
   const tp = far[Math.floor(rnd() * far.length)]!;
   const teleportCell = key(...tp);
 
-  // locked shortcut doors: closed walls whose opening saves the most steps
+  // shortcut barriers: closed walls whose opening saves the most steps
   const doors: { a: [number, number]; b: [number, number]; key: ItemType }[] = [];
-  for (const doorKey of spec.doorKeys) {
+  for (let n = 0; n < spec.shortcuts; n++) {
     let best: { a: [number, number]; b: [number, number]; gain: number } | null = null;
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
@@ -170,7 +170,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
         }
       }
     }
-    if (best && best.gain >= 4) doors.push({ a: best.a, b: best.b, key: doorKey });
+    if (best && best.gain >= 4) doors.push({ a: best.a, b: best.b, key: SHORTCUT_RUNE });
   }
 
   // room kinds (room-types-02): a separate random stream, so the maze, the fixed chests, the teleport and the doors
@@ -223,7 +223,7 @@ interface SpecialCell {
   kind: SpecialKind | 'chest';
   /** Extra fields of the room (a trial's task, a hall's challenges). */
   fields?: Partial<Room>;
-  /** Its only edge becomes a door taking this key (vault, crypt). */
+  /** Its only edge becomes a barrier taking this rune (vault, crypt). */
   door?: ItemType;
   mimic?: boolean;
 }
@@ -324,11 +324,11 @@ function assignKinds(
     over -= take;
   }
 
-  // crypt: one per relic labyrinth, on the deepest free dead end, behind the bone door
+  // crypt: one per relic labyrinth, on the deepest free dead end, behind the crypt barrier (Bone Rune)
   if (crypt) {
     const cell = deadEnd();
     const task = rules.crypt.taskPool[Math.floor(rnd() * rules.crypt.taskPool.length)];
-    if (cell && task) out.set(key(...cell), { kind: 'crypt', door: 'bone-key', fields: { crypt: { task } } });
+    if (cell && task) out.set(key(...cell), { kind: 'crypt', door: BONE_RUNE, fields: { crypt: { task } } });
   }
 
   // the special draw (the hall takes one of the slots)
@@ -351,10 +351,10 @@ function assignKinds(
     else drawn.splice(drawn.indexOf('ancient-portal'), 1);
   }
 
-  // vaults: deepest free dead ends, behind the labyrinth's own metal door (key or Lockpick Set)
+  // vaults: deepest free dead ends, behind the vault barrier (Vault Rune or Null Shard)
   for (let i = used('vault'); i > 0; i--) {
     const cell = deadEnd();
-    if (cell) out.set(key(...cell), { kind: 'vault', door: spec.doorKeys[0] ?? 'key:bronze' });
+    if (cell) out.set(key(...cell), { kind: 'vault', door: VAULT_RUNE });
   }
 
   // hall + trials: anywhere free, but never cutting the keyless walk to the teleport

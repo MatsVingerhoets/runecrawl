@@ -1,4 +1,4 @@
-import { compareItems, inShape, itemDef, itemName, type Direction, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { compareItems, inShape, isGateRune, itemDef, itemName, SHORTCUT_RUNE, VAULT_RUNE, type Direction, type TeamToken, type TeamView } from '@runecrawl/shared';
 
 /**
  * What tapping an item in the hotbar can lead to (ticket inventory-hotbar). Pure, so the rules are tested without a
@@ -8,7 +8,7 @@ import { compareItems, inShape, itemDef, itemName, type Direction, type TeamToke
  * everything).
  */
 export type HotbarAction =
-  /** A key: the locked doors next to you that take it (at least one). */
+  /** A rune: the barriers next to you that take it (at least one). */
   | { kind: 'doors'; doors: { to: string; label: string }[] }
   /** An item without a target: offer to use it. */
   | { kind: 'use-item'; item: string }
@@ -85,9 +85,9 @@ function mistCells(view: TeamView): string[] {
 export function validTargets(view: TeamView, item: string): { targetKind: TargetKind; valid: string[] } | null {
   const def = itemDef(item);
   const here = view.state.currentRoom;
-  if (!def || item.startsWith('key:') || def.activation === 'carried') return null; // keys keep their door step in the modal
+  if (!def || isGateRune(item) || def.activation === 'carried') return null; // runes keep their barrier step in the modal
   if (def.target === 'adjacent-gate') {
-    const valid = view.edges.filter((e) => (e.from === here || e.to === here) && e.door && !e.door.open && e.door.key.startsWith('key:')).map((e) => (e.from === here ? e.to : e.from)); // a Lockpick Set never opens a bone door (§7a)
+    const valid = view.edges.filter((e) => (e.from === here || e.to === here) && e.door && !e.door.open && (e.door.key === SHORTCUT_RUNE || e.door.key === VAULT_RUNE)).map((e) => (e.from === here ? e.to : e.from)); // a Null Shard never breaks a crypt barrier (§7a)
     return { targetKind: 'adjacent-gate', valid: [...new Set(valid)].sort() };
   }
   if (def.target === 'known-chest') return { targetKind: 'known-chest', valid: view.rooms.filter((r) => r.chest && !r.chest.emptied).map((r) => r.id).sort() };
@@ -129,12 +129,12 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
       if (detail.swapped === true) return 'Swapped! We stand where they stood, and they where we did.';
       if (detail.cursed === 'room') return 'Cursed! Their task just got heavier.';
       if (detail.cursed === 'next-monster') return 'Cursed! Their next task will be heavier.';
-      if (detail.picked === true) return 'Click! The lock gave way.';
+      if (detail.picked === true) return 'Crack! The barrier gave way.';
       return stole ? `Got it! Their ${stole} is ours now.` : null;
     case 'armed':
       return ARMED_LINES[String(detail.armed)] ?? 'Armed and waiting.';
     case 'no-effect':
-      if (detail.picked === false) return 'The lockpick snapped. The door stays shut.';
+      if (detail.picked === false) return 'The shard fizzled. The barrier holds.';
       return detail.nothingToSteal ? 'They had nothing I could take.' : 'Nothing happened.';
     case 'blocked:shield':
       return 'Their Shield blocked it.';
@@ -184,10 +184,10 @@ function direction(view: TeamView, from: string, to: string): string {
 
 /** `rivals`: the other teams of the event (own token left out), for the team step. */
 export function hotbarAction(view: TeamView, item: string, rivals: readonly TeamToken[] = []): HotbarAction {
-  if (!item.startsWith('key:')) {
+  if (!isGateRune(item)) {
     const def = itemDef(item);
     if (def?.activation === 'held') return { kind: 'info', note: 'It works on its own while I carry it.' };
-    if (def?.activation === 'carried' && def.target === 'adjacent-gate') { // the Bone Key (crypt-04): a key for its bone door, else its usage line
+    if (def?.activation === 'carried' && def.target === 'adjacent-gate') { // the Bone Rune (crypt-04): a rune for its crypt barrier, else its usage line
       const at = keyDoors(view, item);
       if (at) return at;
     }
@@ -214,7 +214,7 @@ export function hotbarAction(view: TeamView, item: string, rivals: readonly Team
     if (def.target !== 'none' && def.target !== 'current-room') return { kind: 'info', note: "I don't know how to use this yet." };
     return { kind: 'use-item', item };
   }
-  return keyDoors(view, item) ?? { kind: 'info', note: 'None of the doors here take this key.' };
+  return keyDoors(view, item) ?? { kind: 'info', note: 'None of the barriers here take this rune.' };
 }
 
 /** The closed doors next to the team that take `item`, as the modal's door step; null when there are none. */
@@ -224,7 +224,7 @@ function keyDoors(view: TeamView, item: string): HotbarAction | null {
     .filter((e) => (e.from === here || e.to === here) && e.door?.key === item && !e.door.open)
     .map((e) => (e.from === here ? e.to : e.from));
   if (doors.length === 0) return null;
-  return { kind: 'doors', doors: doors.map((to) => ({ to, label: `the ${direction(view, here, to)} door` })) };
+  return { kind: 'doors', doors: doors.map((to) => ({ to, label: `the ${direction(view, here, to)} barrier` })) };
 }
 
 /**

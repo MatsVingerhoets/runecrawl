@@ -2,16 +2,17 @@ import { lockedDoorTo, openDoor } from '@runecrawl/shared';
 import type { ItemHandler } from './types.js';
 
 /**
- * The Bone Key (crypt-04, §7a): opens the adjacent bone door to this labyrinth's crypt, for this team only, and is spent.
+ * The Bone Rune (crypt-04, §7a; the Bone Key until barrier-03): opens the adjacent crypt barrier of this labyrinth, for this
+ * team only, and is spent.
  * Opening marks the crypt as opened (`crypts`): no more Bone Fragments drop for the team in that labyrinth.
  */
-export const boneKeyHandler: ItemHandler = {
+export const boneRuneHandler: ItemHandler = {
   validateFirst: true, // reads only the team's own doors
-  missing: () => 'needs the Bone Key',
+  missing: () => 'needs the Bone Rune',
   validate({ ctx, item, target }, { get }) {
     const door = lockedDoorTo(ctx.board, get(ctx.team.id), target.to!);
     if (!door.ok) return door.reason;
-    if (door.key !== item) return `that door takes ${door.key}`;
+    if (door.key !== item) return `that barrier takes ${door.key}`;
     return null;
   },
   apply({ ctx, target }, { get, set }) {

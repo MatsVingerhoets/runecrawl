@@ -1,4 +1,4 @@
-import { DEFAULT_RULES, simpleTask as t, type DropTask } from '@runecrawl/shared';
+import { DEFAULT_RULES, SHORTCUT_RUNE, simpleTask as t, type DropTask } from '@runecrawl/shared';
 import { gridBoard, type GridRules, type GridSpec } from './grid.js';
 
 /**
@@ -32,8 +32,8 @@ const specs: GridSpec[] = [
       t('Ghouls: 4 Bones', 'Bones', 4),
       { title: 'Fang + Lightbearer, or a Shadow', options: [[{ items: ["Osmumten's fang"], count: 1 }, { items: ['Lightbearer'], count: 1 }], [{ items: ["Tumeken's shadow (uncharged)"], count: 1 }]] },
     ],
-    chests: [['key:bronze'], ['shield'], ['smoke-bomb']],
-    doorKeys: ['key:bronze'],
+    chests: [[SHORTCUT_RUNE], ['shield'], ['smoke-bomb']],
+    shortcuts: 1,
     boss: { name: 'Tombs of Amascut', task: anyOf('Tombs of Amascut: any unique', toaUniques) },
   },
   {
@@ -57,8 +57,8 @@ const specs: GridSpec[] = [
         options: [[{ items: ['Bandos chestplate', 'Bandos tassets', 'Bandos boots', 'Bandos hilt', 'Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'], count: 150, points: { 'Bandos chestplate': 100, 'Bandos tassets': 100, 'Bandos boots': 50, 'Bandos hilt': 150, 'Godsword shard 1': 25, 'Godsword shard 2': 25, 'Godsword shard 3': 25 } }]],
       },
     ],
-    chests: [['key:iron', 'footprints'], ['clairvoyance'], ['shield']],
-    doorKeys: ['key:iron'],
+    chests: [[SHORTCUT_RUNE, 'footprints'], ['clairvoyance'], ['shield']],
+    shortcuts: 1,
     boss: { name: 'Chambers of Xeric', task: anyOf('Chambers of Xeric: any unique', coxUniques) },
   },
   {
@@ -77,8 +77,8 @@ const specs: GridSpec[] = [
       t('TzHaar: 500 Tokkul', 'Tokkul', 500),
       t('Vampyre juvinates: Vampyre dust', 'Vampyre dust'),
     ],
-    chests: [['cloak'], ['thiefs-hand'], ['key:steel']],
-    doorKeys: ['key:steel'],
+    chests: [['cloak'], ['thiefs-hand'], [SHORTCUT_RUNE]],
+    shortcuts: 1,
     boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: any unique', tobUniques) },
   },
 ];

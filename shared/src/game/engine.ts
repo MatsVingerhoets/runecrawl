@@ -101,7 +101,7 @@ function arrive(board: Board, state: TeamState, to: RoomId): TeamState {
   const room = board.rooms[to]!;
   // sys-08: the left room's task modifiers end with it (completed, bypassed or abandoned); floating ones settle on arrival
   const left = dropRoomModifiers(state, state.currentRoom);
-  // §7a: Bone Fragments and the Bone Key stay behind in the labyrinth they were found in
+  // §7a: Bone Fragments and the Bone Rune stay behind in the labyrinth they were found in
   const crossed = room.labyrinth !== board.rooms[state.currentRoom]?.labyrinth;
   return bindModifiers(board, {
     ...(crossed ? dropLabyrinthItems(left) : left),
@@ -286,7 +286,7 @@ export function normalizeState(board: Board, state: Partial<TeamState> & Pick<Te
   const base = initialState(board);
   // older saves miss the newer fields: the defaults fill them; `ca` merges so a partial object keeps its defaults
   const merged: TeamState = { ...base, ...state, completed: state.completed ?? [], ca: { ...base.ca, ...state.ca }, stateVersion: STATE_VERSION };
-  // retired items (Steal → Thief's Hand, Dash / Skip / Skeleton Key dropped); unknown ids stay as they are. Sealed
+  // retired items (Steal → Thief's Hand, Dash / Skip / Skeleton Key dropped, keys → runes, barrier-03); unknown ids stay as they are. Sealed
   // units go through the same map, so a sealed retired item leaves no seal behind
   merged.inventory = migrateInventory(merged.inventory);
   merged.pouched = migrateInventory(merged.pouched);

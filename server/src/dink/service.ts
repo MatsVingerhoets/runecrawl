@@ -60,7 +60,7 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
     );
     const counted = routed.counted.map((c) => ({ name: c.item, quantity: c.quantity, tracker: c.tracker }));
     const reasons = Object.fromEntries(routed.ignored.map((i) => [i.item, i.reason]));
-    // reward-02: a completed Monster Room offers its reward (and may drop a key) in the same transaction
+    // reward-02: a completed Monster Room offers its reward (and may drop a rune) in the same transaction
     const granted = counted.length ? await grantRoomRewards(tx, ctx, ctx.board, ctx.team.id, state, routed.state) : { state: routed.state, pending: null, key: null, bone: null };
     // crypt-03: off-task drops filled the Forager's Pouch; a full one offers a normal Monster Room reward
     const pouch = pouchRewardOn(granted.state, ctx.rules, randomUUID, new Date());

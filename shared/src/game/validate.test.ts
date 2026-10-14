@@ -95,13 +95,13 @@ describe('special room kinds (room-types-01)', () => {
     expect(problems(withRooms([{ kind: 'trial' }]))).toMatch(/trial room s0 has no trial task/);
     expect(problems(withRooms([{ kind: 'ancient-portal' }]))).toMatch(/single ancient portal/);
     expect(problems(withRooms([{ kind: 'hall' }, { kind: 'hall' }]))).toMatch(/2 hall rooms, at most 1/);
-    expect(problems(withRooms([{ kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }, { kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }], 'bone-key'))).toMatch(/2 crypt rooms, at most 1/);
+    expect(problems(withRooms([{ kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }, { kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }], 'rune:bone'))).toMatch(/2 crypt rooms, at most 1/);
   });
   it('a vault or crypt reached only through its door is no soft-lock: the team inside walks out the way it came', () => {
-    expect(validateBoard(withRooms([{ kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }], 'bone-key'))).toEqual({ ok: true, problems: [] });
-    expect(validateBoard(withRooms([{ kind: 'vault' }], 'key:iron'))).toEqual({ ok: true, problems: [] });
+    expect(validateBoard(withRooms([{ kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }], 'rune:bone'))).toEqual({ ok: true, problems: [] });
+    expect(validateBoard(withRooms([{ kind: 'vault' }], 'rune:vault'))).toEqual({ ok: true, problems: [] });
     // entered by a keyless one-way tunnel, left only through a door: still a soft-lock
-    const b = withRooms([{ kind: 'vault' }], 'key:iron');
+    const b = withRooms([{ kind: 'vault' }], 'rune:vault');
     b.edges.push({ from: 'chest', to: 's0', oneWay: true });
     expect(problems(b)).toMatch(/soft-lock: from s0/);
   });

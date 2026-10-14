@@ -6,7 +6,7 @@
  * are listed from the registry so an item without its own icon shows the stand-in and says so.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ITEMS, KEY_METALS } from '@runecrawl/shared';
+import { ITEMS } from '@runecrawl/shared';
 import { hasOwnIcon, itemIcon } from '../game/itemIcon';
 
 interface Sprite { name: string; family: string; section: string; w: number; h: number; screenW: number; screenH: number; note: string; data: string }
@@ -45,7 +45,7 @@ function FamilyCard({ fam, byName }: { fam: Family; byName: Map<string, Sprite> 
 function ItemGrid({ byName }: { byName: Map<string, Sprite> }) {
   // the icon's PNG comes from the index when it is there (one request for the whole page), else from /art/ui
   const icon = (id: string) => { const url = itemIcon(id); return byName.get(url.slice('/art/ui/'.length, -'.png'.length))?.data ?? url; };
-  const ids = [...KEY_METALS.map((m) => `key:${m}`), ...Object.keys(ITEMS)];
+  const ids = Object.keys(ITEMS);
   return (
     <div className="design-grid design-grid-items">
       {ids.map((id) => {
@@ -108,7 +108,7 @@ export function DesignPage() {
             if (sec.id === 'items') {
               return (
                 <section key={sec.id} className="design-section" id={sec.id}>
-                  <h2>{sec.title} <small>{Object.keys(ITEMS).length + KEY_METALS.length} items</small></h2>
+                  <h2>{sec.title} <small>{Object.keys(ITEMS).length} items</small></h2>
                   <p className="design-blurb">{sec.blurb}</p>
                   <ItemGrid byName={byName} />
                 </section>

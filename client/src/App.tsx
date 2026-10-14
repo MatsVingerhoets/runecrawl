@@ -312,12 +312,12 @@ export function App() {
     const view = scene === 'content' ? contentSceneView : scene === 'doorway' ? doorwaySceneView : scene === 'barrier' ? barrierSceneView : scene === 'portal' ? portalSceneView : scene === 'intel' ? intelSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
     // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures
     const itemsParam = new URLSearchParams(window.location.search).get('items');
-    const sampleInventory = itemsParam ? Object.fromEntries(itemsParam.split(',').filter(Boolean).map((id) => [id, 1])) : { 'key:bronze': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 };
+    const sampleInventory = itemsParam ? Object.fromEntries(itemsParam.split(',').filter(Boolean).map((id) => [id, 1])) : { 'rune:shortcut': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 };
     const hotbarView = { ...view, state: { ...view.state, inventory: sampleInventory } };
     // dev: `ask=1` shows a sample question bubble (the preview has no room with two locked doors)
     const ask = new URLSearchParams(window.location.search).has('ask');
     // dev: `item=<id>` picks the item in the item-modal scene; `doors=1` the door-choice step, `pressed=1` / `hover=1` the button faces
-    const modalItem = new URLSearchParams(window.location.search).get('item') ?? 'key:bronze';
+    const modalItem = new URLSearchParams(window.location.search).get('item') ?? 'rune:shortcut';
     const modalPreview = { pressed: new URLSearchParams(window.location.search).has('pressed'), hover: new URLSearchParams(window.location.search).has('hover'), doors: new URLSearchParams(window.location.search).has('doors') };
     // dev: `stale=1` shows the line the hero says when a teammate moved first (sys-16)
     const staleSample: Speech | null = new URLSearchParams(window.location.search).has('stale') ? { id: -2, stamp: speechStamp(hotbarView), text: STALE_LINE } : null;

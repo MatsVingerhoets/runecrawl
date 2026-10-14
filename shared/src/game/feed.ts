@@ -5,7 +5,7 @@
  * (and who did it only with `rules.hostile.revealAttacker`), every other team nothing.
  */
 import { RELIC_TEXT } from './crypt.js';
-import { itemName } from './items.js';
+import { BONE_RUNE, itemName } from './items.js';
 import type { RelicId } from './rules.js';
 import { ordinal } from './pending.js';
 import type { EventRules, Rarity } from './rules.js';
@@ -49,12 +49,12 @@ function effect(detail: Record<string, unknown>, side: 'actor' | 'victim'): stri
   if (detail.swapped === true) return 'you traded places';
   if (typeof detail.sealed === 'string') return `sealed ${an(itemName(detail.sealed))}`;
   if (typeof detail.takeOut === 'string') return `took ${an(itemName(detail.takeOut))} out of its pouch`;
-  if (detail.opened === true || detail.picked === true) return 'opened a door';
+  if (detail.opened === true || detail.picked === true) return 'opened a barrier';
   if (detail.reroll && typeof detail.reroll === 'object') {
     const r = detail.reroll as { from?: string[]; to?: string[] };
     return `rerolled a reward: ${(r.from ?? []).map(itemName).join(' / ') || '?'} → ${(r.to ?? []).map(itemName).join(' / ') || '?'}`;
   }
-  if (detail.picked === false) return 'the lock held';
+  if (detail.picked === false) return 'the barrier held';
   return null;
 }
 
@@ -118,8 +118,8 @@ const POOL_LABEL: Record<string, string> = { buff: 'Buff pool', sabotage: 'Sabot
 export function rewardFeedEntry(src: RewardSource): FeedEntry {
   const names = list(src.items.map((i) => an(itemName(i.item))));
   const base = { id: src.id, at: src.at, kind: 'reward' as const, mine: true, item: src.items[0]?.item };
-  if (src.source === 'key') return { ...base, text: `A key dropped with the loot: ${names}.` };
-  if (src.source === 'bone') return { ...base, text: src.items[0]?.item === 'bone-key' ? 'A Bone Fragment dropped with the loot: your fragments forged the Bone Key.' : 'A Bone Fragment dropped with the loot.' };
+  if (src.source === 'key') return { ...base, text: `A rune dropped with the loot: ${names}.` };
+  if (src.source === 'bone') return { ...base, text: src.items[0]?.item === BONE_RUNE ? 'A Bone Fragment dropped with the loot: your fragments forged the Bone Rune.' : 'A Bone Fragment dropped with the loot.' };
   if (src.source === 'crypt') return { ...base, text: `Your team cleared the crypt: the ${RELIC_TEXT[src.items[0]?.item as RelicId]?.name ?? 'relic'} is yours for the rest of the event.` };
   if (src.source === 'boss') return { ...base, text: src.auto ? `Your team left the boss room: the placement reward was ${names}.` : `${src.byUser || 'Your team'} took the boss placement reward: ${names}.` };
   if (src.source === 'pouch') {

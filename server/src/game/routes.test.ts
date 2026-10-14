@@ -215,7 +215,7 @@ describe.skipIf(!handle)('game API', () => {
     const none = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'blood-contract' } });
     expect(none.statusCode).toBe(400);
     expect(none.json()).toEqual({ error: 'not usable yet' });
-    const missing = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'key:steel', target: { to: door.to } } });
+    const missing = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'rune:vault', target: { to: door.to } } });
     expect(missing.statusCode).toBe(400);
     expect((await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 })).json().view.state.inventory).toEqual({ [door.key]: 1 });
 

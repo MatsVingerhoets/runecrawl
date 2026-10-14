@@ -4,7 +4,7 @@
  * rolls, Accept moves the items into the inventory. Nothing here blocks movement: `autoResolve` settles every open
  * entry when the team leaves the room (the server calls it inside the same transaction as the move). Pure and seeded.
  */
-import { consumeUnit, isKey, KEY_METALS } from './items.js';
+import { consumeUnit, isGateRune, SHORTCUT_RUNE, VAULT_RUNE } from './items.js';
 import { RARITIES, type EventRules, type Rarity, type RewardPool } from './rules.js';
 import { roll, rollDistinct } from './rewards.js';
 import type { Board, ItemType, PendingReward, RewardModifier, RewardRollSpec, RoomId, TeamState } from './types.js';
@@ -47,12 +47,14 @@ export function earnsBossClear(board: Board, before: TeamState, after: TeamState
   return !before.completed.includes(room.id) && !after.bypassed.includes(room.id);
 }
 
-/** The metal of a dropped key: one the doors of this labyrinth take (else any metal), picked with `rng`. */
-export function keyMetalFor(board: Board, room: RoomId, rng: Rng): ItemType {
+/**
+ * The rune a rune drop gives (barrier-03): a Shortcut Rune, or — while this labyrinth holds a vault barrier the team has
+ * not opened — a Vault Rune with `rewards.vaultRuneChance` (owner 2026-10-14: "some key drops become a Vault Rune").
+ */
+export function runeDropFor(board: Board, state: TeamState, room: RoomId, rules: Rules, rng: Rng): ItemType {
   const lab = board.rooms[room]?.labyrinth;
-  const metals = [...new Set(board.edges.filter((e) => e.door && e.door.key.startsWith('key:') && !e.door.key.endsWith(':any') && (board.rooms[e.from]?.labyrinth === lab || board.rooms[e.to]?.labyrinth === lab)).map((e) => e.door!.key))];
-  const pool = metals.length ? metals : KEY_METALS.map((m) => `key:${m}`);
-  return pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))]!;
+  const vaultShut = board.edges.some((e) => e.door?.key === VAULT_RUNE && board.rooms[e.to]?.labyrinth === lab && !state.openedDoors.includes(e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`)); // edgeKey (engine imports this module's importers)
+  return vaultShut && rng() < rules.rewards.vaultRuneChance ? VAULT_RUNE : SHORTCUT_RUNE;
 }
 
 export interface CompletionRewards {
@@ -159,7 +161,7 @@ export function rerollOffer(state: TeamState, id: string, rules: Rules, rng: Rng
 
 /**
  * The reward side of a room completion: `before` → `after` is one tracker step (a drop, an admin fix). Creates the
- * Monster Room offer, the Scavenger extra and rolls the independent key drop. Never throws, never touches progress or completion.
+ * Monster Room offer, the Scavenger extra and rolls the independent rune drop. Never throws, never touches progress or completion.
  */
 export function monsterRewardOn(board: Board, before: TeamState, after: TeamState, rules: Rules, rng: Rng, id: string, now: Date): CompletionRewards {
   const scav = scavengerOn(board, before, after, rules, rng, `${id}:scavenger`, now);
@@ -170,7 +172,7 @@ export function monsterRewardOn(board: Board, before: TeamState, after: TeamStat
   let state: TeamState = { ...scav.state, pendingRewards: [...after.pendingRewards, pending, ...extras] };
   let key: ItemType | null = null;
   if (rng() < rules.rewards.keyDropChance) {
-    key = keyMetalFor(board, after.currentRoom, rng);
+    key = runeDropFor(board, after, after.currentRoom, rules, rng);
     state = { ...state, inventory: { ...state.inventory, [key]: (state.inventory[key] ?? 0) + 1 } };
   }
   return { state, pending, key, extras };
@@ -290,5 +292,5 @@ export function autoResolve(state: TeamState, rules: Rules, rngFor: (pending: Pe
 /** Drops the unanswered offers of a room whose completion was undone (admin): Monster pool, Scavenger extra, boss place. Accepted rewards stay: the admin fixes the inventory. */
 export const withdrawRoomRewards = (state: TeamState, room: RoomId): TeamState => ({ ...state, pendingRewards: state.pendingRewards.filter((p) => p.room !== room) });
 
-/** Items a reward may name in words: keys read as "a bronze key", the rest by registry name (the client formats). */
-export const grantedIsKey = (item: ItemType): boolean => isKey(item);
+/** Items a reward may name in words: the gate runes (the client formats). */
+export const grantedIsRune = (item: ItemType): boolean => isGateRune(item);

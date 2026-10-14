@@ -5,14 +5,14 @@ import { anItem, choosePoolText, choosePoolTitle, CHOOSE_POOL_TEXT, grantedLine,
 const p = (over: Partial<PendingReward>): PendingReward => ({ id: 'p', source: 'monster', stage: 'offer', room: 'a', pool: 'buff', items: [{ item: 'shield', rarity: 'rare' }], mode: 'all', modifiers: [], createdAt: '2026-10-02T00:00:00Z', ...over });
 
 describe('reward text (reward-02)', () => {
-  it('articles: a Shield, an Oracle Eye, a bronze key', () => {
+  it('articles: a Shield, an Oracle Eye, a Shortcut Rune', () => {
     expect(anItem('shield')).toBe('a Shield');
     expect(anItem('oracle-eye')).toBe('an Oracle Eye');
-    expect(anItem('key:bronze')).toBe('a bronze key');
+    expect(anItem('rune:shortcut')).toBe('a Shortcut Rune');
   });
   it('the hero names what went into the bag', () => {
     expect(grantedLine(['shield'])).toBe('A Shield! Into the bag.');
-    expect(grantedLine(['oracle-eye', 'key:iron'])).toBe('An Oracle Eye and an iron key! Into the bag.');
+    expect(grantedLine(['oracle-eye', 'rune:vault'])).toBe('An Oracle Eye and a Vault Rune! Into the bag.');
     expect(grantedLine([])).toBe('Nothing in there after all.');
   });
   it('the reroll line names what went back', () => {
@@ -48,7 +48,7 @@ describe('historyLine (reward-07)', () => {
   it('names the item, rarity, pool and who answered', () => {
     expect(historyLine({ source: 'monster', pool: 'buff', rarity: 'rare', items: [{ item: 'shield', rarity: 'rare' }], auto: false, by: 'Alice', modifiers: [] })).toBe('Shield (rare) — Buff pool, taken by Alice');
     expect(historyLine({ source: 'monster', pool: 'sabotage', rarity: 'common', items: [{ item: 'smoke-bomb', rarity: 'common' }], auto: true, by: null, modifiers: ['greedy-hands'] })).toBe('Smoke Bomb (common) — Sabotage pool, resolved itself · Greedy Hands');
-    expect(historyLine({ source: 'key', pool: null, rarity: 'common', items: [{ item: 'key:bronze', rarity: 'common' }], auto: false, by: null, modifiers: [] })).toBe('bronze key — found');
+    expect(historyLine({ source: 'key', pool: null, rarity: 'common', items: [{ item: 'rune:shortcut', rarity: 'common' }], auto: false, by: null, modifiers: [] })).toBe('Shortcut Rune — found');
     expect(historyLine({ source: 'boss', pool: null, rarity: 'legendary', items: [{ item: 'ancient-compass', rarity: 'legendary' }], auto: false, by: 'Bob', modifiers: [] })).toBe('Ancient Compass (legendary) — Boss placement, taken by Bob');
     expect(historyLine({ source: 'scavenger', pool: 'general', rarity: 'common', items: [{ item: 'shield', rarity: 'common' }], auto: false, by: 'Bob', modifiers: ['scavenger-bag'] })).toBe('Shield (common) — Scavenger Bag, taken by Bob');
     expect(historyLine({ source: 'boss', pool: 'general', rarity: 'legendary', items: [{ item: 'boss-locator', rarity: 'legendary' }], auto: false, by: 'Bob', modifiers: [] })).toBe('Boss Locator (legendary) — Boss placement, taken by Bob');

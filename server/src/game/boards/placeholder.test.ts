@@ -39,7 +39,7 @@ describe('placeholder board', () => {
       expect(cells.filter((k) => k === 'task').length).toBeGreaterThanOrEqual(Math.ceil(DEFAULT_RULES.rooms.monsterMinShare * cells.length));
     }
     const crypts = Object.values(placeholderBoard.rooms).filter((r) => r.kind === 'crypt');
-    for (const c of crypts) expect(placeholderBoard.edges.filter((e) => e.from === c.id || e.to === c.id).map((e) => e.door?.key)).toEqual(['bone-key']);
+    for (const c of crypts) expect(placeholderBoard.edges.filter((e) => e.from === c.id || e.to === c.id).map((e) => e.door?.key)).toEqual(['rune:bone']);
   });
 
   it('starts at the entrance next to the first, easiest task', () => {

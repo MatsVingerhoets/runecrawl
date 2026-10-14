@@ -8,10 +8,11 @@
 
 /** Item type → icon file under /art/ui (authored by scripts/hotbar-kit.mjs; one entry per drawn icon). */
 const ICONS: Record<string, string> = {
-  'key:bronze': 'ui_item_key_bronze_01',
+  // barrier-03: the runes show the old key icons as stand-ins until their RD icons are picked (barrier-05)
+  'rune:shortcut': 'ui_item_key_bronze_01',
   'oracle-eye': 'ui_item_oracle_eye_01',
   'smoke-bomb': 'ui_item_smoke_bomb_01',
-  'lockpick-set': 'ui_item_lockpick_set_01',
+  'null-shard': 'ui_item_lockpick_set_01', // stand-in until barrier-05
   'sealed-pouch': 'ui_item_sealed_pouch_01',
   'tracking-rune': 'ui_item_tracking_rune_01',
   shield: 'ui_item_shield_01',
@@ -33,9 +34,8 @@ const ICONS: Record<string, string> = {
   'lucky-coin': 'ui_item_lucky_coin_01',
   'greedy-hands': 'ui_item_greedy_hands_01',
   'scavenger-bag': 'ui_item_scavenger_bag_01',
-  'key:iron': 'ui_item_key_iron_01',
-  'key:steel': 'ui_item_key_steel_01',
-  'bone-key': 'ui_item_key_bone_01',
+  'rune:vault': 'ui_item_key_steel_01',
+  'rune:bone': 'ui_item_key_bone_01',
   'blood-contract': 'ui_item_blood_contract_01',
   'mimic-detector': 'ui_item_mimic_detector_01',
   'mimic-lure': 'ui_item_mimic_lure_01',

@@ -1,14 +1,14 @@
 import { lockedDoorTo, openDoor } from '@runecrawl/shared';
 import type { ItemHandler } from './types.js';
 
-/** `key:<metal>` (item-01): opens the adjacent locked gate that takes this metal, for this team only. */
-export const keyHandler: ItemHandler = {
+/** A gate rune (`rune:shortcut`, `rune:vault`; barrier-03): opens the adjacent barrier of its kind, for this team only. */
+export const runeHandler: ItemHandler = {
   validateFirst: true, // reads only the team's own doors
   missing: (item) => `needs ${item}`,
   validate({ ctx, item, target }, { get }) {
     const door = lockedDoorTo(ctx.board, get(ctx.team.id), target.to!);
     if (!door.ok) return door.reason;
-    if (door.key !== item) return `that door takes ${door.key}`;
+    if (door.key !== item) return `that barrier takes ${door.key}`;
     return null;
   },
   apply({ ctx, target }, { get, set }) {
@@ -19,4 +19,3 @@ export const keyHandler: ItemHandler = {
     return { outcome: 'applied', detail: { to: target.to, opened: true } };
   },
 };
-

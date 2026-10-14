@@ -37,8 +37,8 @@ describe('feed lines (sys-11)', () => {
     expect(feedEntry(src({ item: 'sealed-pouch', targetTeam: null, detail: { sealed: 'shield' } }), 'red', DEFAULT_RULES)!.text).toBe('Ben sealed a Shield.');
     expect(feedEntry(src({ item: 'sealed-pouch', targetTeam: null, detail: { takeOut: 'oracle-eye' } }), 'red', DEFAULT_RULES)!.text).toBe('Ben took an Oracle Eye out of its pouch.');
     expect(feedEntry(src({ item: 'oracle-eye', targetTeam: null, detail: {} }), 'green', DEFAULT_RULES)).toBeNull();
-    expect(feedEntry(src({ item: 'lockpick-set', targetTeam: null, outcome: 'no-effect', detail: { picked: false } }), 'red', DEFAULT_RULES)!.text).toBe('Ben used a Lockpick Set: the lock held.');
-    expect(feedEntry(src({ item: 'key:bronze', targetTeam: null, detail: { opened: true } }), 'red', DEFAULT_RULES)!.text).toBe('Ben used a Bronze Key: opened a door.');
+    expect(feedEntry(src({ item: 'null-shard', targetTeam: null, outcome: 'no-effect', detail: { picked: false } }), 'red', DEFAULT_RULES)!.text).toBe('Ben used a Null Shard: the barrier held.');
+    expect(feedEntry(src({ item: 'rune:shortcut', targetTeam: null, detail: { opened: true } }), 'red', DEFAULT_RULES)!.text).toBe('Ben used a Shortcut Rune: opened a barrier.');
   });
   it('newRivalEntries: unseen entries by other teams only', () => {
     const a = feedEntry(src({ id: 'a' }), 'green', DEFAULT_RULES)!;
@@ -62,7 +62,7 @@ describe('rewardFeedEntry: bone drops (crypt-01)', () => {
   const src = (item: string) => ({ id: 'r', at: '2026-10-11T12:00:00Z', source: 'bone', pool: null, items: [{ item, rarity: 'common' as const }], auto: false });
   it('names a fragment drop, and the forge when the last one made the key', () => {
     expect(rewardFeedEntry(src('bone-fragment')).text).toBe('A Bone Fragment dropped with the loot.');
-    expect(rewardFeedEntry(src('bone-key')).text).toBe('A Bone Fragment dropped with the loot: your fragments forged the Bone Key.');
+    expect(rewardFeedEntry(src('rune:bone')).text).toBe('A Bone Fragment dropped with the loot: your fragments forged the Bone Rune.');
   });
 });
 

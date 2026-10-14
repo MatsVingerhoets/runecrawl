@@ -63,7 +63,7 @@ const def = (e: Entry): ItemDef => {
 export const ITEM_REASONS = {
   held: 'It works on its own while you carry it.',
   reroll: "It is spent from a reward's Reroll button.",
-  noDoor: 'None of the doors here take this key.',
+  noDoor: 'None of the barriers here take this rune.',
   notYet: 'This item cannot be used yet.',
   noTarget: 'Nothing on the board to use it on right now.',
   noRival: 'No rival team to use it on.',
@@ -71,7 +71,7 @@ export const ITEM_REASONS = {
   noOwnItem: 'Nothing in your inventory to use it on.',
 } as const;
 
-/** The final list in the order of the §3 table (keys are a family, see `KEY_METALS`). */
+/** The final list in the order of the §3 table (the gate runes are a family, see `GATE_RUNES`). */
 const LIST: ItemDef[] = [
   def({ id: 'cloak', name: 'Cloak of Invisibility', rarity: 'rare', pool: 'buff', target: 'current-room', description: 'Skip the room you are in. It counts as passed, but gives no reward. Not in a boss room.' }),
   def({ id: 'boss-locator', name: 'Boss Locator', rarity: 'legendary', pool: 'buff', description: 'Shows the teleport room to the boss on your map. Kept if you already know it.' }),
@@ -88,7 +88,7 @@ const LIST: ItemDef[] = [
   def({ id: 'ancient-compass', name: 'Ancient Compass', rarity: 'legendary', pool: 'buff', description: 'Reveals the nearest special room you have not visited, and what kind it is. Kept if there is nothing left to find.' }),
   def({ id: 'bait-chest', name: 'Bait Chest', rarity: 'rare', pool: 'sabotage', target: 'room', hostile: 'trap', description: 'Leaves a mimic trap in a room your team completed. The first rival team to enter springs it.' }),
   def({ id: 'footprints', name: 'Footprints', rarity: 'common', pool: 'buff', target: 'room', description: 'Pick a room you know. Shows whether rival teams have passed through it or completed it.' }),
-  def({ id: 'lockpick-set', name: 'Lockpick Set', rarity: 'common', pool: 'buff', target: 'adjacent-gate', description: 'Try to pick a locked door next to you. It may fail. Used up either way.' }),
+  def({ id: 'null-shard', name: 'Null Shard', rarity: 'common', pool: 'buff', target: 'adjacent-gate', description: 'Try to break a shortcut or vault barrier next to you. It may fail. Used up either way.' }),
   def({ id: 'swap-stone', name: 'Swap Stone', rarity: 'legendary', pool: 'sabotage', target: 'team', hostile: 'team', relocates: true, description: 'Swaps your team\'s position with a rival team in the same labyrinth. Both teams abandon the task they were on. Not into or out of boss, teleport or vault rooms.' }),
   def({ id: 'greedy-hands', name: 'Greedy Hands', rarity: 'uncommon', pool: 'buff', activation: 'arm', description: 'Arm it now. Your next item reward offers three items of the same rarity, and you pick one.' }),
   def({ id: 'scavenger-bag', name: 'Scavenger Bag', rarity: 'common', pool: 'buff', activation: 'arm', description: 'Arm it now. The next Monster Room you complete gives an extra common item.' }),
@@ -103,48 +103,57 @@ const LIST: ItemDef[] = [
   def({ id: 'blood-contract', name: 'Blood Contract', rarity: 'rare', pool: 'sabotage', target: 'team+task', hostile: 'team', description: 'Pick one of three tasks and bind a rival team to it. Their dungeon tasks are frozen until they finish it. One contract per team at a time.' }),
 ];
 
-/** Key metals, in hotbar order. A key is `key:<metal>` and opens the doors that take that metal. */
-export const KEY_METALS = ['bronze', 'iron', 'steel'] as const;
+/** The gate runes (barrier-03, owner 2026-10-14: no locks, so no keys): a rune opens the adjacent barrier of its kind. */
+export const SHORTCUT_RUNE = 'rune:shortcut';
+export const VAULT_RUNE = 'rune:vault';
+/** The gate runes in hotbar order (the Bone Rune is a progression item, below). */
+export const GATE_RUNES = [SHORTCUT_RUNE, VAULT_RUNE] as const;
 
-const keyDef = (metal: string): ItemDef => ({
-  id: `key:${metal}`,
-  name: `${metal[0]!.toUpperCase()}${metal.slice(1)} Key`,
+const runeDef = (id: string, name: string, description: string): ItemDef => ({
+  id,
+  name,
   rarity: 'common',
   pools: [], // drops and chests only, never rolled from a pool
   target: 'adjacent-gate',
   hostile: 'none',
   relocates: false,
   activation: 'use',
-  description: `Opens a locked door next to you that takes ${/^[aeiou]/.test(metal) ? 'an' : 'a'} ${metal} key.`,
+  description,
   stealable: true,
 });
 
+const RUNES: ItemDef[] = [
+  runeDef(SHORTCUT_RUNE, 'Shortcut Rune', 'Opens a shortcut barrier next to you. Used up.'),
+  runeDef(VAULT_RUNE, 'Vault Rune', "Opens the vault barrier next to you. Used up."),
+];
+
 /** Crypt progression items (§7a, crypt-01): dropped by Monster Rooms of a crypt labyrinth, never rolled from a pool. */
 export const BONE_FRAGMENT = 'bone-fragment';
-export const BONE_KEY = 'bone-key';
+export const BONE_RUNE = 'rune:bone';
 
 /** Progression items: no pool, not stealable or sealable, no anvil / joker; bound to the labyrinth they were found in. */
 const progression = (e: Pick<ItemDef, 'id' | 'name' | 'description' | 'usage'>): ItemDef => ({ rarity: 'common', pools: [], target: 'none', hostile: 'none', relocates: false, activation: 'carried', stealable: false, ...e });
 
 const PROGRESSION: ItemDef[] = [
-  progression({ id: BONE_FRAGMENT, name: 'Bone Fragment', description: 'Found in Monster Rooms of a labyrinth with a crypt. Three forge into the Bone Key. Lost when you enter the next labyrinth.', usage: 'Three Bone Fragments forge into the Bone Key on their own.' }),
-  { ...progression({ id: BONE_KEY, name: 'Bone Key', description: "Opens the bone door to this labyrinth's crypt and crumbles. Lost when you enter the next labyrinth.", usage: 'It opens the bone door to the crypt when you get there.' }), target: 'adjacent-gate' }, // crypt-04: used on the bone door like a key
+  progression({ id: BONE_FRAGMENT, name: 'Bone Fragment', description: 'Found in Monster Rooms of a labyrinth with a crypt. Three forge into the Bone Rune. Lost when you enter the next labyrinth.', usage: 'Three Bone Fragments forge into the Bone Rune on their own.' }),
+  { ...progression({ id: BONE_RUNE, name: 'Bone Rune', description: "Opens the crypt barrier of this labyrinth and crumbles. Lost when you enter the next labyrinth.", usage: 'It opens the crypt barrier when you get there.' }), target: 'adjacent-gate' }, // crypt-04: used on the crypt barrier like a rune
 ];
 
-/** All non-key items by id (the progression items included). */
-export const ITEMS: Readonly<Record<string, ItemDef>> = Object.fromEntries([...LIST, ...PROGRESSION].map((d) => [d.id, d]));
+/** All items by id (the gate runes and the progression items included). */
+export const ITEMS: Readonly<Record<string, ItemDef>> = Object.fromEntries([...LIST, ...RUNES, ...PROGRESSION].map((d) => [d.id, d]));
 
-/** The 29 final items (28 named items + the key family), then the progression items. */
-export const ITEM_DEFS: readonly ItemDef[] = [...LIST, ...KEY_METALS.map(keyDef), ...PROGRESSION];
+/** The final items (28 named items + the gate runes), then the progression items. */
+export const ITEM_DEFS: readonly ItemDef[] = [...LIST, ...RUNES, ...PROGRESSION];
 
-const KEYS: Readonly<Record<string, ItemDef>> = Object.fromEntries(KEY_METALS.map((m) => [`key:${m}`, keyDef(m)]));
-
-export const itemDef = (id: ItemType): ItemDef | undefined => ITEMS[id] ?? KEYS[id];
+export const itemDef = (id: ItemType): ItemDef | undefined => ITEMS[id];
 export const isItem = (id: ItemType): boolean => itemDef(id) !== undefined;
-export const isKey = (id: ItemType): boolean => id.startsWith('key:');
+/** A gate rune (Shortcut / Vault): drops and chests only, never in a pool. The Bone Rune is a progression item. */
+export const isGateRune = (id: ItemType): boolean => (GATE_RUNES as readonly string[]).includes(id);
+/** Any rune that opens a barrier (the gate runes and the Bone Rune). */
+export const isRune = (id: ItemType): boolean => isGateRune(id) || id === BONE_RUNE;
 export const isProgression = (id: ItemType): boolean => itemDef(id)?.activation === 'carried';
 
-/** Entering another labyrinth: its progression items stay behind (§7a: fragments and the Bone Key vanish). */
+/** Entering another labyrinth: its progression items stay behind (§7a: fragments and the Bone Rune vanish). */
 export function dropLabyrinthItems<S extends Pick<TeamState, 'inventory' | 'pouched'>>(state: S): S {
   const keep = (r: Record<ItemType, number>) => Object.fromEntries(Object.entries(r).filter(([id]) => !isProgression(id)));
   return Object.keys(state.inventory).some(isProgression) ? { ...state, inventory: keep(state.inventory), pouched: keep(state.pouched) } : state;
@@ -162,15 +171,15 @@ export const nextRarity = (r: Rarity): Rarity | null => RARITIES[rarityRank(r) +
 export const itemName = (id: ItemType): string => itemDef(id)?.name ?? id;
 
 /**
- * Slot order for the hotbar (jsonb inventories keep no pickup order): keys by metal, then the progression items, then
+ * Slot order for the hotbar (jsonb inventories keep no pickup order): the gate runes, then the progression items, then
  * by rarity (common first), then by name; unknown ids last, A–Z.
  */
 export function compareItems(a: ItemType, b: ItemType): number {
   const rank = (id: ItemType): [number, number, string] => {
     const d = itemDef(id);
     if (!d) return [2, 0, id];
-    if (isKey(id)) return [0, KEY_METALS.indexOf(id.slice(4) as (typeof KEY_METALS)[number]), d.name];
-    if (d.activation === 'carried') return [0, KEY_METALS.length + PROGRESSION.indexOf(d), d.name];
+    if (isGateRune(id)) return [0, (GATE_RUNES as readonly string[]).indexOf(id), d.name];
+    if (d.activation === 'carried') return [0, GATE_RUNES.length + PROGRESSION.indexOf(d), d.name];
     return [1, rarityRank(d.rarity), d.name];
   };
   const [x, y] = [rank(a), rank(b)];
@@ -180,9 +189,13 @@ export function compareItems(a: ItemType, b: ItemType): number {
 /**
  * Retired item ids (owner 2026-10-01, §12 Q5): Steal became Thief's Hand, Dash and Skip are dropped, Clairvoyance keeps
  * its id (now one room); the Skeleton Key was removed 2026-10-10 (a bone key for a special room replaces it, item-13).
+ * Barrier-03 (2026-10-14): no locks, so no keys — metal keys → Shortcut Rune, Bone Key → Bone Rune, Lockpick Set → Null Shard.
  * `null` = removed on load.
  */
-export const RETIRED_ITEMS: Readonly<Record<string, ItemType | null>> = { steal: 'thiefs-hand', dash: null, skip: null, 'skeleton-key': null };
+export const RETIRED_ITEMS: Readonly<Record<string, ItemType | null>> = {
+  steal: 'thiefs-hand', dash: null, skip: null, 'skeleton-key': null,
+  'key:bronze': SHORTCUT_RUNE, 'key:iron': SHORTCUT_RUNE, 'key:steel': SHORTCUT_RUNE, 'bone-key': BONE_RUNE, 'lockpick-set': 'null-shard',
+};
 
 /** Maps retired ids in an inventory; unknown ids are kept as they are (shown raw, never crash). */
 export function migrateInventory(inventory: Record<ItemType, number>): Record<ItemType, number> {

@@ -76,16 +76,18 @@ describe('reward generator (reward-01)', () => {
     expect(few.ok && few.items.length).toBe(legendaries);
   });
 
-  it('validatePools rejects unknown items, keys, items outside the pool and pools that cannot roll', () => {
+  it('validatePools rejects unknown items, runes, items outside the pool and pools that cannot roll', () => {
     expect(validatePools(rules)).toEqual([]);
-    expect(validatePools(over({ rewards: { pools: { buff: { itemWeights: { banana: 1, 'key:bronze': 1, 'swap-stone': 2 } } } } }))).toEqual([
+    expect(validatePools(over({ rewards: { pools: { buff: { itemWeights: { banana: 1, 'rune:shortcut': 1, 'swap-stone': 2 } } } } }))).toEqual([
       'rewards.pools.buff.itemWeights.banana is not an item',
-      'rewards.pools.buff.itemWeights.key:bronze: keys are never in a pool',
+      'rewards.pools.buff.itemWeights.rune:shortcut: runes are never in a pool',
       'rewards.pools.buff.itemWeights.swap-stone is not in that pool',
     ]);
     const dead = over({ rewards: { pools: { sabotage: { rarityWeights: { common: 1, uncommon: 0, rare: 0, legendary: 0 } } } } });
     expect(validatePools(dead)).toEqual(['rewards.pools.sabotage has no item it can roll']); // sabotage has no commons
     expect(() => resolveEventRules({ rewards: { pools: { buff: { itemWeights: { banana: 1 } } } } })).toThrow(/banana is not an item/);
     expect(resolveEventRules({})).toEqual(DEFAULT_RULES);
+    // barrier-03: a stored weight for the Lockpick Set moves to the Null Shard
+    expect(resolveEventRules({ rewards: { pools: { buff: { itemWeights: { 'lockpick-set': 3 } } } } }).rewards.pools.buff.itemWeights).toEqual({ 'null-shard': 3 });
   });
 });

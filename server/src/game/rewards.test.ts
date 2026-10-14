@@ -118,7 +118,7 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect(view.feed.some((e: { kind: string; text: string }) => e.kind === 'reward' && e.text.startsWith('Rew Ard took'))).toBe(true);
   });
 
-  it('keyDropChance 1 adds a key with the offer; leaving the room auto-resolves with the auto pool and logs auto: true', async () => {
+  it('keyDropChance 1 adds a rune with the offer; leaving the room auto-resolves with the auto pool and logs auto: true', async () => {
     await handle!.db.update(schema.events).set({ rules: { rewards: { keyDropChance: 1 }, crypt: { fragmentChance: 0 } } }).where(eq(schema.events.id, eventId));
     const before = (await game()).view;
     const next = before.state.moves.find((m: { to: string; blocked?: string }) => !m.blocked && placeholderBoard.rooms[m.to]?.task && m.to !== firstCell)?.to as string;
@@ -129,7 +129,7 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect(r.json()).toMatchObject({ roomDone: true, reward: true });
     const mid = (await game()).view;
     expect(mid.pendingRewards).toHaveLength(1);
-    const keys = Object.keys(mid.state.inventory).filter((k) => k.startsWith('key:'));
+    const keys = Object.keys(mid.state.inventory).filter((k) => k.startsWith('rune:'));
     expect(keys).toHaveLength(1);
     expect((await logRows()).filter((row) => row.source === 'key')).toHaveLength(1);
 
@@ -144,7 +144,7 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect(await handle!.db.select().from(schema.rewardLog).where(and(eq(schema.rewardLog.teamId, teamId), eq(schema.rewardLog.auto, true)))).toHaveLength(1);
   });
 
-  it('crypt-01: Monster Rooms of a crypt labyrinth drop Bone Fragments; the last one forges the Bone Key, logged and in the feed', async () => {
+  it('crypt-01: Monster Rooms of a crypt labyrinth drop Bone Fragments; the last one forges the Bone Rune, logged and in the feed', async () => {
     await handle!.db.update(schema.events).set({ rules: { rewards: { keyDropChance: 0 }, crypt: { fragmentChance: 1, fragmentsPerKey: 2 } } }).where(eq(schema.events.id, eventId));
     // places the team in an untouched Monster Room of labyrinth 1 (a crypt labyrinth) and completes it through Dink
     const clearNext = async (kc: number) => {
@@ -161,12 +161,12 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect(one.state.inventory['bone-fragment']).toBe(1);
     const two = await clearNext(5);
     expect(two.state.inventory['bone-fragment']).toBeUndefined();
-    expect(two.state.inventory['bone-key']).toBe(1);
+    expect(two.state.inventory['rune:bone']).toBe(1);
     const bone = (await logRows()).filter((row) => row.source === 'bone').map((row) => row.items[0]!.item);
-    expect(bone).toEqual(['bone-fragment', 'bone-key']);
-    expect(two.feed.some((e: { kind: string; text: string }) => e.kind === 'reward' && e.text.includes('forged the Bone Key'))).toBe(true);
+    expect(bone).toEqual(['bone-fragment', 'rune:bone']);
+    expect(two.feed.some((e: { kind: string; text: string }) => e.kind === 'reward' && e.text.includes('forged the Bone Rune'))).toBe(true);
     const three = await clearNext(6); // holding the key: no more fragments
-    expect(three.state.inventory['bone-key']).toBe(1);
+    expect(three.state.inventory['rune:bone']).toBe(1);
     expect(three.state.inventory['bone-fragment']).toBeUndefined();
   });
 

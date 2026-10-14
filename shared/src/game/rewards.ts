@@ -5,7 +5,7 @@
  * `rewards.rarityFallback`. Membership comes from the item registry (`ItemDef.pools`), never from here; no number in
  * this file is a balancing value. `rng` is injected (seeded per action on the server, §9).
  */
-import { itemDef, itemsInPool, type ItemDef } from './items.js';
+import { isGateRune, itemDef, itemsInPool, RETIRED_ITEMS, type ItemDef } from './items.js';
 import { RARITIES, resolveRules, REWARD_POOLS, RulesError, type EventRules, type Rarity, type RewardPool } from './rules.js';
 import type { ItemType } from './types.js';
 
@@ -24,7 +24,7 @@ export type DistinctResult = { ok: true; items: ItemType[]; rarity: Rarity } | {
 
 const rank = (r: Rarity) => RARITIES.indexOf(r);
 
-/** The registry items a pool may roll (keys never: they are drops and chest contents only). */
+/** The registry items a pool may roll (runes never: they are drops and chest contents only). */
 export const poolItems = (pool: RewardPool): ItemDef[] => itemsInPool(pool);
 
 /** The weight of one item inside its rarity (unlisted = 1). */
@@ -94,7 +94,7 @@ export function rollDistinct(n: number, pool: RewardPool, rules: Rules, rng: () 
 
 /**
  * Pool configuration against the registry (reward-01; runs next to `validateRules`, which cannot see the registry):
- * every weighted id is an item and not a key; every pool can roll something at a rarity it gives weight to.
+ * every weighted id is an item and not a rune; every pool can roll something at a rarity it gives weight to.
  */
 export function validatePools(rules: Rules): string[] {
   const errors: string[] = [];
@@ -103,7 +103,7 @@ export function validatePools(rules: Rules): string[] {
     for (const id of Object.keys(cfg.itemWeights)) {
       const def = itemDef(id);
       if (!def) errors.push(`rewards.pools.${pool}.itemWeights.${id} is not an item`);
-      else if (id.startsWith('key:')) errors.push(`rewards.pools.${pool}.itemWeights.${id}: keys are never in a pool`);
+      else if (isGateRune(id)) errors.push(`rewards.pools.${pool}.itemWeights.${id}: runes are never in a pool`);
       else if (!def.pools.includes(pool)) errors.push(`rewards.pools.${pool}.itemWeights.${id} is not in that pool`);
     }
     const rollable = RARITIES.some((r) => cfg.rarityWeights[r] > 0 && candidates(pool, rules, r, []).length > 0);
@@ -112,12 +112,31 @@ export function validatePools(rules: Rules): string[] {
   return errors;
 }
 
+/** Pool weights naming a retired item id (`RETIRED_ITEMS`, e.g. `lockpick-set` → `null-shard`) move to its new id; removed ones drop. */
+export function renameRetiredWeights(override: unknown): unknown {
+  const pools = (override as { rewards?: { pools?: Record<string, { itemWeights?: Record<string, number> }> } } | null)?.rewards?.pools;
+  if (!pools || typeof pools !== 'object') return override;
+  let changed = false;
+  const next: Record<string, unknown> = {};
+  for (const [pool, cfg] of Object.entries(pools)) {
+    const weights = cfg?.itemWeights;
+    if (!weights || typeof weights !== 'object' || !Object.keys(weights).some((id) => id in RETIRED_ITEMS)) { next[pool] = cfg; continue; }
+    changed = true;
+    const w: Record<string, number> = {};
+    for (const [id, n] of Object.entries(weights)) { const to = id in RETIRED_ITEMS ? RETIRED_ITEMS[id] : id; if (to && !(to in w)) w[to] = n; }
+    next[pool] = { ...cfg, itemWeights: w };
+  }
+  if (!changed) return override;
+  const o = override as { rewards: Record<string, unknown> };
+  return { ...o, rewards: { ...o.rewards, pools: next } };
+}
+
 /**
  * The effective rules of an event with the registry-aware pool check on top of `resolveRules` (which cannot import the
  * registry). Throws `RulesError` like `resolveRules`; use this wherever rules are resolved for play or saved.
  */
 export function resolveEventRules(override: unknown): EventRules {
-  const rules = resolveRules(override);
+  const rules = resolveRules(renameRetiredWeights(override));
   const errors = validatePools(rules);
   if (errors.length) throw new RulesError(errors);
   return rules;

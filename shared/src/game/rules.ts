@@ -43,7 +43,7 @@ export interface TierReward {
 export interface EventRules {
   visibility: { rivals: 'always' | 'in-sight' };
   hostile: { order: Protection[]; revealAttacker: boolean };
-  lockpick: { successChance: number };
+  nullShard: { successChance: number };
   cloak: { allowBoss: boolean; allowDuringContract: boolean };
   /** Room kinds a Random Teleport never lands in (item-04). */
   randomTeleport: { exclude: string[] };
@@ -64,6 +64,8 @@ export interface EventRules {
     rarityFallback: 'lower-then-higher' | 'higher-then-lower';
     autoPool: 'buff' | 'sabotage';
     keyDropChance: number;
+    /** A rune drop is a Vault Rune instead of a Shortcut Rune while the labyrinth's vault is shut for the team (barrier-03). */
+    vaultRuneChance: number;
   };
   luckyCoin: { keepRarity: boolean };
   /** `stack`: may a second Greedy Hands be armed while one waits (reward-05). */
@@ -99,7 +101,7 @@ export interface EventRules {
   /**
    * Crypts (§7a): `relics[i]` is the relic of the crypt in labyrinth i + 1; labyrinths past the list have no crypt (dev:
    * none in the third). Monster Rooms of a crypt labyrinth drop a Bone Fragment with `fragmentChance`;
-   * `fragmentsPerKey` of them forge into the Bone Key. `pouchSize`: off-task drops per Forager's Pouch payout; only a loot line worth at
+   * `fragmentsPerKey` of them forge into the Bone Rune. `pouchSize`: off-task drops per Forager's Pouch payout; only a loot line worth at
    * least `pouchMinValue` gp (Dink's GE price × quantity) counts (crypt-03, owner 2026-10-11).
    */
   crypt: { relics: RelicId[]; fragmentChance: number; fragmentsPerKey: number; pouchSize: number; pouchMinValue: number; taskPool: DropTask[] };
@@ -128,9 +130,9 @@ const CRYPT_TASKS: DropTask[] = [
 export const DEFAULT_RULES: EventRules = {
   visibility: { rivals: 'in-sight' }, // owner 2026-10-01 (Q1)
   hostile: { order: ['portal-anchor', 'mirror-charm', 'shield'], revealAttacker: true }, // Mirror before Shield (Q6)
-  lockpick: { successChance: 0.5 },
+  nullShard: { successChance: 0.5 },
   cloak: { allowBoss: false, allowDuringContract: false },
-  randomTeleport: { exclude: ['boss', 'teleport', 'vault', 'crypt'] }, // never into a crypt: it is entered with the Bone Key (§7a)
+  randomTeleport: { exclude: ['boss', 'teleport', 'vault', 'crypt'] }, // never into a crypt: it is entered with the Bone Rune (§7a)
   oracleEye: { rooms: 3, mode: 'line' },
   dungeonCompass: { mode: 'path' },
   footprints: { nameTeams: false },
@@ -149,6 +151,7 @@ export const DEFAULT_RULES: EventRules = {
     rarityFallback: 'lower-then-higher',
     autoPool: 'buff',
     keyDropChance: 0.15,
+    vaultRuneChance: 0.3,
   },
   luckyCoin: { keepRarity: false },
   greedyHands: { options: 3, appliesToExtras: false, stack: false },
@@ -236,7 +239,7 @@ type Check = { tasks: true } | { chance: true } | { int: true; min?: number; max
 const CHECKS: [string, Check][] = [
   ['visibility.rivals', { oneOf: ['always', 'in-sight'] }],
   ['hostile.order', { listOf: ['portal-anchor', 'mirror-charm', 'shield'] }],
-  ['lockpick.successChance', { chance: true }],
+  ['nullShard.successChance', { chance: true }],
   ['randomTeleport.exclude', { listOf: ['start', 'task', 'chest', 'boss', 'teleport', 'anvil', 'joker', 'shrine', 'vault', 'altar', 'ancient-portal', 'hall', 'trial', 'crypt'] }],
   ['oracleEye.rooms', { int: true, min: 1, max: 10 }],
   ['oracleEye.mode', { oneOf: ['line', 'corridor'] }],
@@ -255,6 +258,7 @@ const CHECKS: [string, Check][] = [
   ['rewards.rarityFallback', { oneOf: ['lower-then-higher', 'higher-then-lower'] }],
   ['rewards.autoPool', { oneOf: ['buff', 'sabotage'] }],
   ['rewards.keyDropChance', { chance: true }],
+  ['rewards.vaultRuneChance', { chance: true }],
   ['greedyHands.options', { int: true, min: 2, max: 5 }],
   ['scavengerBag.count', { int: true, min: 1 }],
   ['scavengerBag.rarity', { oneOf: RARITIES }],
@@ -391,8 +395,19 @@ export class RulesError extends Error {
   }
 }
 
+/**
+ * Stored overrides from before a rename keep working (barrier-03: the Lockpick Set became the Null Shard, so
+ * `lockpick` → `nullShard`). Item ids inside pool weights are renamed by `resolveEventRules`, which knows the registry.
+ */
+export function renameLegacyRules(override: unknown): unknown {
+  if (!override || typeof override !== 'object' || Array.isArray(override) || !('lockpick' in override)) return override;
+  const { lockpick, ...rest } = override as Record<string, unknown>;
+  return 'nullShard' in rest ? rest : { ...rest, nullShard: lockpick };
+}
+
 /** The effective rules of an event: its stored override over the defaults. Throws `RulesError` when invalid. */
 export function resolveRules(override: unknown): EventRules {
+  override = renameLegacyRules(override);
   const shape = validateRules(override ?? {}, { partial: true });
   if (shape.length) throw new RulesError(shape);
   const rules = mergeRules(DEFAULT_RULES, override);
@@ -404,7 +419,7 @@ export function resolveRules(override: unknown): EventRules {
 /** What the client may know: only values it renders (odds in tooltips, the rival rule). Everything else stays on the server. */
 export interface PublicRules {
   visibility: EventRules['visibility'];
-  lockpick: EventRules['lockpick'];
+  nullShard: EventRules['nullShard'];
   oracleEye: Pick<EventRules['oracleEye'], 'rooms'>;
   rewards: { pools: Record<RewardPool, Pick<PoolRules, 'rarityWeights'>> };
 }
@@ -413,7 +428,7 @@ export function publicRules(r: EventRules): PublicRules {
   const pool = (p: RewardPool) => ({ rarityWeights: { ...r.rewards.pools[p].rarityWeights } });
   return {
     visibility: { ...r.visibility },
-    lockpick: { ...r.lockpick },
+    nullShard: { ...r.nullShard },
     oracleEye: { rooms: r.oracleEye.rooms },
     rewards: { pools: { buff: pool('buff'), sabotage: pool('sabotage'), general: pool('general') } },
   };

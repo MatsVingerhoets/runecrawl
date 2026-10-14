@@ -14,7 +14,7 @@ const grid = (): Board => {
   const rooms: Room[] = [
     { id: 'g-0-0', labyrinth: 'L', kind: 'start', name: 'Entrance', x: 0, y: 0 },
     { id: 'g-1-0', labyrinth: 'L', kind: 'task', name: 'Rats', x: 1, y: 0, task: task('Bones', 'Bones') },
-    { id: 'g-2-0', labyrinth: 'L', kind: 'chest', name: 'Alcove', x: 2, y: 0, chest: { contents: ['key:iron'], mimic: true } as Room['chest'] },
+    { id: 'g-2-0', labyrinth: 'L', kind: 'chest', name: 'Alcove', x: 2, y: 0, chest: { contents: ['rune:vault'], mimic: true } as Room['chest'] },
     { id: 'g-3-0', labyrinth: 'L', kind: 'task', name: 'Ghouls', x: 3, y: 0, task: task('Skull', 'Skull') },
     { id: 'g-0-1', labyrinth: 'L', kind: 'task', name: 'Slimes', x: 0, y: 1, task: task('Tar', 'Tar') },
     { id: 'g-1-1', labyrinth: 'L', kind: 'task', name: 'Giants', x: 1, y: 1, task: task('Big bones', 'Big bones') },
@@ -25,7 +25,7 @@ const grid = (): Board => {
     rooms: Object.fromEntries(rooms.map((r) => [r.id, r])),
     edges: [
       { from: 'g-0-0', to: 'g-1-0' }, { from: 'g-1-0', to: 'g-2-0' }, { from: 'g-2-0', to: 'g-3-0' }, { from: 'g-3-0', to: 'boss' },
-      { from: 'g-0-0', to: 'g-0-1' }, { from: 'g-1-0', to: 'g-1-1', door: { key: 'key:iron' } }, { from: 'g-0-1', to: 'g-1-1', oneWay: true },
+      { from: 'g-0-0', to: 'g-0-1' }, { from: 'g-1-0', to: 'g-1-1', door: { key: 'rune:vault' } }, { from: 'g-0-1', to: 'g-1-1', oneWay: true },
     ],
   };
 };
@@ -79,7 +79,7 @@ describe("Cartographer's Ink (item-10)", () => {
     expect(v.rooms.find((x) => x.id === 'g-3-0')!.task).toBeUndefined();
     const ink = useCartographersInk(board, me(), 'g-1-0', 'now');
     const iv = buildTeamView(board, ink.ok ? ink.state : me(), []);
-    expect(iv.edges).toContainEqual({ from: 'g-1-0', to: 'g-1-1', door: { key: 'key:iron', open: false } });
+    expect(iv.edges).toContainEqual({ from: 'g-1-0', to: 'g-1-1', door: { key: 'rune:vault', open: false } });
     expect(useCartographersInk(board, ink.ok ? ink.state : me(), 'g-1-0', 'x')).toEqual({ ok: false, reason: 'you already know its exits' });
     expect(useCartographersInk(board, me(), 'g-0-0', 'x')).toEqual({ ok: false, reason: 'you have been there already' });
   });

@@ -3,8 +3,8 @@ import { hasOwnIcon, itemIcon } from './itemIcon';
 
 describe('itemIcon (item-modal-05)', () => {
   it('returns the drawn icon for the bronze key', () => {
-    expect(itemIcon('key:bronze')).toBe('/art/ui/ui_item_key_bronze_01.png');
-    expect(hasOwnIcon('key:bronze')).toBe(true);
+    expect(itemIcon('rune:shortcut')).toBe('/art/ui/ui_item_key_bronze_01.png');
+    expect(hasOwnIcon('rune:shortcut')).toBe(true);
   });
 
   it('returns the Oracle Eye icon (item-icons-01 prototype)', () => {

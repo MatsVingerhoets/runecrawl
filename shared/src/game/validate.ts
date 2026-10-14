@@ -100,7 +100,7 @@ export function validateBoard(board: Board): ValidationResult {
   for (const room of rooms) if (!reachableWithKeys.has(room.id)) problems.push(`room ${room.id} is unreachable from the start`);
 
   // Soft-lock check: from every room, the final boss is reachable without keys. A room that can only be ENTERED
-  // through doors (a vault, a crypt behind its bone door) has those doors open for the team inside: they walk out the
+  // through doors (a vault, a crypt behind its barrier) has those doors open for the team inside: they walk out the
   // way they came (room-types-01).
   for (const room of rooms) {
     if (!flood(board, room.id, false, doorOnly(board, room.id)).has(finalBoss)) problems.push(`soft-lock: from ${room.id} the final boss is unreachable without a key`);

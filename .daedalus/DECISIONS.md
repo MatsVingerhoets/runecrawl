@@ -2,6 +2,10 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-14 — **Keys became runes (barrier-03).** `rune:shortcut` / `rune:vault` / `rune:bone` / `null-shard` replace the metal keys, the Bone Key and the Lockpick Set; saved inventories convert on load (`RETIRED_ITEMS`). Every shortcut barrier takes the one Shortcut Rune (no metal tiers). A rune drop becomes a Vault Rune with `rewards.vaultRuneChance` (0.3) only while that labyrinth's vault is still shut for the team, so Vault Runes never pile up uselessly. The rule `lockpick` is renamed `nullShard`, and stored overrides are renamed when they resolve. `keyDropChance` and `fragmentsPerKey` keep their names so stored overrides stay valid.
+
+- 2026-10-14 — **Rune icons: a tall rough standing stone of dark basalt, coloured only by its barrier's glowing glyph** (barrier-05, RD like every item, the key-family recipe). The shape was chosen against the row: the recall stone is an oval pendant, the swap stone a disc, the tracking rune a square tablet and the random teleport a purple gem.
+
 - 2026-10-14 — **barrier-02 done: the four gates approved together** (owner on the four-up: "MAN THIS IS SO SICK!"). Shortcut purple knot, vault amber eye, crypt dark-grey femurs, challenge crimson swords.
 
 - 2026-10-14 — **Challenge barrier APPROVED** (crimson + crossed swords; owner: "yea thats clean"). All four gate variants are approved one by one.

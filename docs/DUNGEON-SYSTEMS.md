@@ -11,7 +11,7 @@
 |---|---|---|
 | dungeon (7×7 maze) | `Labyrinth` with a `grid` (7×7, 6×8, 10×5; `shared/src/game/types.ts`) | Rules must not assume 7×7: scale with the labyrinth's room count |
 | Monster Room | `RoomKind 'task'` with a `DropTask` | Stays the dominant kind |
-| gate / locked gate | `Edge.door` (`key: 'key:bronze'` …), per-team `openedDoors` | Existing metal keys stay (§12 Q4) |
+| gate / locked gate | `Edge.door` (`key: 'rune:shortcut'` …), per-team `openedDoors`; drawn as a **barrier** (`art/ROOM-KIT.md` §Barriers) | Metal keys replaced by rune stones (barrier-03, owner 2026-10-14) |
 | Boss Room | `RoomKind 'boss'`, reached only through the `teleport` room | No way back (DECISIONS 2026-09-30) |
 | boss teleport/location | the labyrinth's `teleport` room | Boss Locator / Dungeon Compass point at it |
 | team position | `TeamState.currentRoom` | Rival tokens only in rooms the viewing team can see (§12 Q1) |
@@ -56,7 +56,7 @@ and waits in `TeamState.armed` for its trigger.
 | 6 | `random-teleport` | Random Teleport | rare | buff | – | – | use | now |
 | 7 | `curse-of-burden` | Curse of Burden | rare | sabotage | a team | yes | use | now → task modifier on the target |
 | 8 | `thiefs-hand` | Thief's Hand | rare | sabotage | a team | yes | use | now |
-| 9 | `key:<metal>` | Key | common | none (drops, chests) | adjacent locked gate | – | use | now |
+| 9 | `rune:shortcut`, `rune:vault` | Shortcut Rune, Vault Rune | common | none (drops, chests) | adjacent barrier of its kind | – | use | now; replaced the metal keys `key:<metal>` (barrier-03, 2026-10-14: no locks, so no keys) |
 | 10 | `smoke-bomb` | Smoke Bomb | common | buff | – | – | use | now |
 | 11 | `lucky-coin` | Lucky Coin | uncommon | buff | a pending reward | – | held | spent from the offer's Reroll button (§6); stealable until spent |
 | 12 | `recall-stone` | Recall Stone | uncommon | buff | – | – | use | now |
@@ -64,7 +64,7 @@ and waits in `TeamState.armed` for its trigger.
 | 14 | `ancient-compass` | Ancient Compass | legendary | buff | – | – | use | now |
 | 15 | `bait-chest` | Bait Chest / Mimic Trap | rare | sabotage | a room this team completed | room trap (§4) | use | trap fires on the first other team entering |
 | 16 | `footprints` | Footprints | common | buff | a room | – | use | now |
-| 17 | `lockpick-set` | Lockpick Set | common | buff | adjacent locked gate | – | use | now; `lockpick.successChance` 0.5; consumed on success **and** failure |
+| 17 | `null-shard` | Null Shard | common | buff | adjacent shortcut or vault barrier | – | use | now; `nullShard.successChance` 0.5; consumed on success **and** failure; was the Lockpick Set (`lockpick-set`, barrier-03) |
 | 18 | `swap-stone` | Swap Stone | legendary | sabotage (low weight) | a team | yes (relocation) | use | now |
 | 19 | `greedy-hands` | Greedy Hands | uncommon | buff | – | – | arm | the next item reward (§6) |
 | 20 | `scavenger-bag` | Scavenger Bag | common | buff | – | – | arm | the next completed Monster Room |
@@ -83,7 +83,7 @@ and waits in `TeamState.armed` for its trigger.
 there is something to reveal …). Rejections give a reason and keep the item. Exception: Thief's Hand on a target with
 nothing stealable is still consumed (otherwise it would leak the target's inventory, as in `steal-item`).
 
-Existing strings: `shield` and `key:*` keep their ids. `dash`, `skip`, `steal`, `clairvoyance` (3×3) from the earlier
+Existing strings: `shield` keeps its id. Barrier-03 (2026-10-14) retired `key:bronze|iron|steel` → `rune:shortcut`, `bone-key` → `rune:bone`, `lockpick-set` → `null-shard` (`RETIRED_ITEMS`, held and sealed units converted on load; a stored rules override's `lockpick` and `itemWeights['lockpick-set']` are renamed when the rules resolve). `dash`, `skip`, `steal`, `clairvoyance` (3×3) from the earlier
 backlog are not in the final list; `skip` ≈ Cloak, `steal` = Thief's Hand, `clairvoyance` is redefined (one room).
 `normalizeState` maps old ids on load (§12 Q5).
 
@@ -152,10 +152,10 @@ Rarity first (`rewards.pools[pool].rarityWeights`), then an item of that rarity 
 
 Pools *(dev defaults, owner to balance)*:
 - `buff`: rarity weights common 55 / uncommon 28 / rare 14 / legendary 3; items = every item whose Pool column in §3 says
-  `buff` (Lockpick Set included; `key:*` never).
+  `buff` (Null Shard included; runes never).
 - `sabotage`: rare 92 / legendary 8; items = curse-of-burden, thiefs-hand, bait-chest, tracking-rune, blood-contract,
   swap-stone (`itemWeights['swap-stone']` 0.5).
-- `general` (chests, vault, boss placement, anvil/joker targets, CA rewards): all items except keys, the pool's own weights.
+- `general` (chests, vault, boss placement, anvil/joker targets, CA rewards): all items except runes, the pool's own weights.
 
 **Pending reward lifecycle** (persisted in `pendingRewards`, survives reload):
 1. A Monster Room is completed → `{ stage: 'choose-pool', source: 'monster' }`; the team picks **Buff** or **Sabotage**.
@@ -173,7 +173,7 @@ changes `openChest` / `openChestForTeam` and the `anim-01` flow (owned by `rewar
 — Blood Altar uncommon offering *(dev default: next Monster reward min `uncommon`)*; Cursed Shrine (§7).
 
 Extras on Monster completion: armed **Scavenger Bag** → +1 `common` from the `general` pool (separate offer, consumed);
-key drop → `rewards.keyDropChance` *(dev default 0.15)* adds a key (independent of pools). Bypassed rooms give nothing.
+rune drop → `rewards.keyDropChance` *(dev default 0.15)* adds a Shortcut Rune (independent of pools); while the labyrinth holds a vault this team has not opened, the drop is a **Vault Rune** instead with `rewards.vaultRuneChance` *(dev default 0.3)* (owner 2026-10-14: "some key drops become a Vault Rune"). Bypassed rooms give nothing.
 
 **Boss placement:** first / second / third team to clear a labyrinth's boss gets a `legendary` / `rare` / `common`
 from `general` (`bossPlacement.rewards` *(dev default `['legendary','rare','common']`)*, 4th gets none). Cursed Shrine
@@ -188,42 +188,42 @@ adds its bonus on top (§7).
 monster ≥ 0.62·n (≈ 30–34), chest 5–7, special 4–6 (picked from `rooms.specialPool` with per-kind weight and max per
 labyrinth — not every kind appears), trial 1–2, entrance 1, teleport 1, the rest monster. `hall`: max 1 per labyrinth,
 `ca.hall.chance` 0.15 (very rare). `ancient-portal`: 0 or ≥ 2 in a labyrinth (one alone is useless). `vault`: on a dead end behind
-a vault door (target `Edge.door.key = 'key:any'`: any metal key or a Lockpick Set; built 2026-10-11 with the labyrinth's own metal key until `key:any` lands); `vault` and `crypt` get a carved dead end when no natural one is free; the soft-lock validator exempts
+a vault barrier (`Edge.door.key = 'rune:vault'`: the Vault Rune, or a Null Shard by chance); `vault` and `crypt` get a carved dead end when no natural one is free; the soft-lock validator exempts
 rooms whose only way in is a door. The generator stays deterministic per seed; the validator guarantees: monster rooms are the majority; the
-teleport (boss) is reachable **without** keys, vaults or challenge doors, and Hall / Trial rooms are never required pass-through rooms
+teleport (boss) is reachable **without** runes, vaults or challenge doors, and Hall / Trial rooms are never required pass-through rooms
 (not bridges on the keyless route).
 
 | Kind | Task inside | Rule summary | Config |
 |---|---|---|---|
 | chest | no | normal or **mimic** (`rooms.mimicChance` 0.25); mimic = optional fight mini-task (`mimic.taskPool`) → `mimic.fightItems` (2) general rolls replacing the fixed contents; leaving is allowed; Detector adds "steal `mimic.stealItems` (1), no fight"; a fighting team reserves the chest (`mimic.reserveWhileFighting` true; new reservation state next to `chest_openings`) | `mimic.*` |
-| anvil | no | sacrifice 2 items of the same rarity → 1 random of the next rarity; not Legendary, not keys / progression items | `anvil.usesPerTeam` 1 |
+| anvil | no | sacrifice 2 items of the same rarity → 1 random of the next rarity; not Legendary, not runes / progression items | `anvil.usesPerTeam` 1 |
 | joker | no | sacrifice 1 → 1 different random item of the same rarity (never the same id) | `joker.usesPerTeam` 1 |
 | shrine | no | activate (after seeing risk + reward) → next boss task +`shrine.bossDelta` (1), boss loot `shrine.reward` = { `extraRolls` 1, `minRarity` 'rare', `legendaryChanceBonus` 0.1 }; only this team | `shrine.*` |
-| vault | no | locked door: Key / Lockpick; inside `vault.reward` (dev: 1 guaranteed rare + 1 general roll), once per team | `vault.*` |
+| vault | no | vault barrier: Vault Rune / Null Shard; inside `vault.reward` (dev: 1 guaranteed rare + 1 general roll), once per team | `vault.*` |
 | trial | yes, optional | shows the challenge + known reward; Accept / Leave; tracked while in the chamber; leaving keeps progress (`trial.keepProgress` true) | `trial.pool`, `trial.reward` |
 | altar | no | offering table: common → reveal the task of every room next to the altar; uncommon → better next Monster reward; rare → next boss −1 (min 1) | `altar.offerings`, `altar.usesPerTeam` 1 |
 | ancient-portal | no | entering activates it for the team; with ≥ 2 active, travel between them from any active portal room | `portals.*` |
 | hall | CA, optional | 3 CA challenges of rising tier; pick 1, the other 2 close for the team | `ca.hall.*` |
-| crypt | yes, committed | behind a **bone door** (only the Bone Key, §7a); see the task + relic first, Leave allowed until **Start**; after Start no way out until done; clearing it grants the labyrinth's **relic**; once per team | `crypt.*` (§7a) |
+| crypt | yes, committed | behind a **crypt barrier** (only the Bone Rune, §7a); see the task + relic first, Leave allowed until **Start**; after Start no way out until done; clearing it grants the labyrinth's **relic**; once per team | `crypt.*` (§7a) |
 
 ### 7a. Crypts, bone fragments and relics (owner 2026-10-10, `item-13`)
 
 **Where:** one crypt in each labyrinth listed in `crypt.relics` (dev: labyrinth 1 → `tomb-seers-eye`, labyrinth 2 →
 `foragers-pouch`; the third labyrinth has **none**). Always on a **dead end** behind a bone door
-(`Edge.door.key = 'bone-key'`; no metal key, no Lockpick Set); the validator exempts it like the vault.
+(`Edge.door.key = 'rune:bone'`; no other rune, no Null Shard); the validator exempts it like the vault.
 
-**Bone fragments → Bone Key:** completing a Monster Room in a labyrinth with a crypt drops a Bone Fragment with
-`crypt.fragmentChance` (dev 0.25). A team holds **at most 3 fragments or 1 key**: the third fragment forges into the
-Bone Key at once (one hotbar stack, then the key), and no more fragments drop for that team in that labyrinth once it
-holds the key or has opened the crypt. Fragments and key are **progression items**: not in any reward pool, not
+**Bone fragments → Bone Rune** (the Bone Key until barrier-03)**:** completing a Monster Room in a labyrinth with a crypt drops a Bone Fragment with
+`crypt.fragmentChance` (dev 0.25). A team holds **at most 3 fragments or 1 rune**: the third fragment forges into the
+Bone Rune at once (one hotbar stack, then the rune), and no more fragments drop for that team in that labyrinth once it
+holds the rune or has opened the crypt. Fragments and rune are **progression items**: not in any reward pool, not
 stealable, not sealable, no anvil / joker; they work only in the labyrinth they were found in and **vanish when the
-team enters the next labyrinth**. The key is used up when it opens the bone door; the door stays open for that team.
+team enters the next labyrinth**. The rune is used up when it opens the crypt barrier; the barrier stays open for that team.
 
 **Inside:** the panel shows the crypt task and the relic before anything happens. **Leave** walks back out the way
 the team came; **Start** commits. From Start until the task is done the team cannot leave: Smoke Bomb, Recall Stone
 and Random Teleport are refused, and a rival's Swap Stone can neither pull the team out nor swap anyone in. The start
 panel SAYS this in plain words before the team commits. Task: one from `crypt.taskPool` (admin-editable list in the
-event rules, sized ~2–3× a Monster Room). Built 2026-10-11 (crypt-04): the task is picked per crypt at board generation; Start is refused during a Blood Contract; "Leave" = close the modal and walk back out; the run is `TeamState.cryptRun` and the progress router's `crypt` tracker. Every team can clear every crypt once, with its own key.
+event rules, sized ~2–3× a Monster Room). Built 2026-10-11 (crypt-04): the task is picked per crypt at board generation; Start is refused during a Blood Contract; "Leave" = close the modal and walk back out; the run is `TeamState.cryptRun` and the progress router's `crypt` tracker. Every team can clear every crypt once, with its own rune.
 
 **Relics:** permanent passive buffs for the clearing team, kept for the rest of the event, never stolen or lost.
 Standalone: they expand a dungeon rule for the team, never touch items or rivals.
@@ -233,7 +233,7 @@ Standalone: they expand a dungeon rule for the team, never touch items or rivals
 | Tomb-Seer's Eye | 1 | Rooms **two steps** from a visited room show their **kind** (not task, not contents) — one ring beyond the normal fog — plus the passage leading into each from the fog (owner 2026-10-11), never their other exits |
 | Forager's Pouch | 2 | Every logged drop **worth `crypt.pouchMinValue` (100k) gp or more** (Dink's GE price × quantity, one per loot line) that counts toward **no** task fills the pouch; at `crypt.pouchSize` (10) it gives **one roll from the normal Monster Room drop table** (the usual Buff / Sabotage choice) and starts over |
 
-State: `relics: RelicId[]`, `pouch: number`, `crypts: LabyrinthId[]` (crypts opened); fragments and the key are inventory items (`bone-fragment`, `bone-key`, activation `carried`) dropped on entering another labyrinth. Rules: `crypt.relics` (by labyrinth order), `crypt.fragmentChance`, `crypt.fragmentsPerKey`. Shown as chips in the
+State: `relics: RelicId[]`, `pouch: number`, `crypts: LabyrinthId[]` (crypts opened); fragments and the rune are inventory items (`bone-fragment`, `rune:bone`, activation `carried`) dropped on entering another labyrinth. Rules: `crypt.relics` (by labyrinth order), `crypt.fragmentChance`, `crypt.fragmentsPerKey` (fragments per Bone Rune; the name is kept so stored overrides stay valid). Shown as chips in the
 team's effects row (pouch with its count).
 
 Boss room (existing) integrates: Cursed Shrine, Boss Locator, Dungeon Compass, CA (bonus objective), placement rewards.
@@ -304,7 +304,7 @@ No tickets for Oracle Chamber, Forgotten Library, Fountain of Fortune, Gambler's
    message counts 1), never the total, so pre-event kills cannot be stacked.
 3. **Contract size:** reference = a team of 3–4 doing ≈ 30–60 min of work ("Kill 50 Zulrah"); pool entries carry
    `expectedTeamMinutes`, `contract.targetMinutes` *(dev default [30, 60])* bounds the pool.
-4. **Keys:** metal keys stay; vault doors take any metal.
+4. **Keys:** ~~metal keys stay; vault doors take any metal~~ → replaced 2026-10-14 by rune stones (barrier-03): Shortcut Rune, Vault Rune, Bone Rune, Null Shard.
 5. **Old items:** Dash and Skip dropped; Thief's Hand replaces Steal; Clairvoyance = one room; old tickets deleted.
 6. **Protection order:** Mirror Charm first, then Shield.
 7. **CA repeats:** OSRS setting "Combat Achievement Tasks – Repeat completion" ON → Dink re-sends completions → repeatable.

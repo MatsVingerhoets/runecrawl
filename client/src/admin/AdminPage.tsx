@@ -534,7 +534,7 @@ function RulesPanel({ eventId }: { eventId: string }) {
       <p className="hint">
         Dev defaults from <code>docs/DUNGEON-SYSTEMS.md</code>. Store only what
         you change, e.g.{" "}
-        <code>{'{ "lockpick": { "successChance": 0.6 } }'}</code>.
+        <code>{'{ "nullShard": { "successChance": 0.6 } }'}</code>.
       </p>
       {data?.errors.length ? (
         <p className="bad">

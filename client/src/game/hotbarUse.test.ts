@@ -12,23 +12,23 @@ const view = (edges: TeamView['edges']): TeamView => ({
   state: { currentRoom: 'C', currentRoomDone: true, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 });
 const doors: TeamView['edges'] = [
-  { from: 'N', to: 'C', door: { key: 'key:bronze', open: false } },
-  { from: 'C', to: 'E', door: { key: 'key:bronze', open: true } },
-  { from: 'C', to: 'W', door: { key: 'key:iron', open: false } },
+  { from: 'N', to: 'C', door: { key: 'rune:shortcut', open: false } },
+  { from: 'C', to: 'E', door: { key: 'rune:shortcut', open: true } },
+  { from: 'C', to: 'W', door: { key: 'rune:vault', open: false } },
   { from: 'C', to: 'S' },
 ];
 
 describe('hotbarAction', () => {
-  it('offers the locked doors next to you that take the key (either edge direction)', () => {
-    expect(hotbarAction(view(doors), 'key:bronze')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'the north door' }] });
-    expect(hotbarAction(view(doors), 'key:iron')).toEqual({ kind: 'doors', doors: [{ to: 'W', label: 'the west door' }] });
-    const v = view([...doors.slice(0, 2), { from: 'C', to: 'S', door: { key: 'key:bronze', open: false } }]);
-    expect(hotbarAction(v, 'key:bronze')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'the north door' }, { to: 'S', label: 'the south door' }] });
+  it('offers the barriers next to you that take the rune (either edge direction)', () => {
+    expect(hotbarAction(view(doors), 'rune:shortcut')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'the north barrier' }] });
+    expect(hotbarAction(view(doors), 'rune:vault')).toEqual({ kind: 'doors', doors: [{ to: 'W', label: 'the west barrier' }] });
+    const v = view([...doors.slice(0, 2), { from: 'C', to: 'S', door: { key: 'rune:shortcut', open: false } }]);
+    expect(hotbarAction(v, 'rune:shortcut')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'the north barrier' }, { to: 'S', label: 'the south barrier' }] });
   });
 
   it('explains why when an item cannot be used from here', () => {
-    expect(hotbarAction(view(doors), 'key:steel')).toEqual({ kind: 'info', note: 'None of the doors here take this key.' });
-    expect(hotbarAction(view(doors.slice(1)), 'key:bronze').kind).toBe('info'); // the only bronze door left is already open
+    expect(hotbarAction(view(doors.filter((d) => d.door?.key !== 'rune:vault')), 'rune:vault')).toEqual({ kind: 'info', note: 'None of the barriers here take this rune.' });
+    expect(hotbarAction(view(doors.slice(1)), 'rune:shortcut').kind).toBe('info'); // the only shortcut barrier left is already open
     expect(hotbarAction(view(doors), 'shield')).toEqual({ kind: 'info', note: 'It works on its own while I carry it.' });
     expect(hotbarAction(view(doors), 'footprints')).toEqual({ kind: 'select-target', item: 'footprints', targetKind: 'room', valid: ['C', 'E', 'N', 'S', 'W'] }); // the board picks the room (sys-12)
     expect(hotbarAction(view(doors), 'blood-contract')).toEqual({ kind: 'info', note: "I don't know how to use this yet." }); // team + task cards (contract-04)
@@ -42,10 +42,10 @@ describe('hotbarAction', () => {
 
 describe('hotbarItems', () => {
   it('orders slots by the registry (keys by metal, then rarity, then name; unknown last) and drops used-up items', () => {
-    const inv = { zebra: 1, 'mirror-charm': 1, cloak: 1, shield: 1, 'key:steel': 2, apple: 1, 'lucky-coin': 1, 'key:bronze': 1, footprints: 0 };
+    const inv = { zebra: 1, 'mirror-charm': 1, cloak: 1, shield: 1, 'rune:vault': 2, apple: 1, 'lucky-coin': 1, 'rune:shortcut': 1, footprints: 0 };
     expect(hotbarItems(inv)).toEqual([
-      ['key:bronze', 1],
-      ['key:steel', 2],
+      ['rune:shortcut', 1],
+      ['rune:vault', 2],
       ['shield', 1], // common
       ['lucky-coin', 1], // uncommon
       ['cloak', 1], // rare
@@ -88,13 +88,13 @@ describe('validTargets (sys-12)', () => {
     expect(validTargets(chests, 'mimic-detector')).toEqual({ targetKind: 'known-chest', valid: ['N'] });
   });
 
-  it('the rooms behind the locked doors next to you for the Lockpick Set — any metal, never an opened door', () => {
-    expect(validTargets(v, 'lockpick-set')).toEqual({ targetKind: 'adjacent-gate', valid: ['N', 'W'] });
-    expect(validTargets(view(doors.slice(1)), 'lockpick-set')).toEqual({ targetKind: 'adjacent-gate', valid: ['W'] });
+  it('the rooms behind the locked doors next to you for the Null Shard — shortcut and vault barriers, never an opened one', () => {
+    expect(validTargets(v, 'null-shard')).toEqual({ targetKind: 'adjacent-gate', valid: ['N', 'W'] });
+    expect(validTargets(view(doors.slice(1)), 'null-shard')).toEqual({ targetKind: 'adjacent-gate', valid: ['W'] });
   });
 
   it('null for items without a board target', () => {
-    for (const item of ['smoke-bomb', 'shield', 'oracle-eye', 'swap-stone', 'key:bronze', 'foo']) expect(validTargets(v, item)).toBeNull();
+    for (const item of ['smoke-bomb', 'shield', 'oracle-eye', 'swap-stone', 'rune:shortcut', 'foo']) expect(validTargets(v, item)).toBeNull();
   });
 });
 
@@ -127,8 +127,8 @@ describe('team and own-item pickers (sys-13)', () => {
   });
 
   it('the Sealed Pouch offers unpouched units of other items only', () => {
-    const v = { ...view(doors), state: { ...view(doors).state, inventory: { 'sealed-pouch': 1, shield: 2, 'key:bronze': 1, cloak: 1 }, pouched: { shield: 1, cloak: 1 } } };
-    expect(itemChoices(v, 'sealed-pouch')).toEqual([{ item: 'key:bronze', name: 'Bronze Key', count: 1 }, { item: 'shield', name: 'Shield', count: 1 }]);
+    const v = { ...view(doors), state: { ...view(doors).state, inventory: { 'sealed-pouch': 1, shield: 2, 'rune:shortcut': 1, cloak: 1 }, pouched: { shield: 1, cloak: 1 } } };
+    expect(itemChoices(v, 'sealed-pouch')).toEqual([{ item: 'rune:shortcut', name: 'Shortcut Rune', count: 1 }, { item: 'shield', name: 'Shield', count: 1 }]);
     expect(hotbarAction(v, 'sealed-pouch')).toMatchObject({ kind: 'pick-item', item: 'sealed-pouch' });
     expect(itemChoices(v, 'shield')).toEqual([]);
   });
@@ -139,8 +139,8 @@ describe('resultLine (item-07)', () => {
     expect(resultLine('applied', { stole: 'shield' })).toBe('Got it! Their Shield is ours now.');
     expect(resultLine('applied', { room: 'x' })).toBeNull();
     expect(resultLine('no-effect', { nothingToSteal: true })).toBe('They had nothing I could take.');
-    expect(resultLine('no-effect', { picked: false, to: 'N' })).toBe('The lockpick snapped. The door stays shut.');
-    expect(resultLine('applied', { picked: true, to: 'N' })).toBe('Click! The lock gave way.');
+    expect(resultLine('no-effect', { picked: false, to: 'N' })).toBe('The shard fizzled. The barrier holds.');
+    expect(resultLine('applied', { picked: true, to: 'N' })).toBe('Crack! The barrier gave way.');
     expect(resultLine('applied', { opened: true, to: 'N' })).toBeNull(); // the door opening shows on the board
     expect(resultLine('blocked:shield', {})).toBe('Their Shield blocked it.');
     expect(resultLine('blocked:portal-anchor', {})).toBe('Their Portal Anchor held them in place.');
@@ -157,10 +157,10 @@ describe('resultLine (item-07)', () => {
 });
 
 describe('pouched units (item-08)', () => {
-  const v = { ...view(doors), state: { ...view(doors).state, inventory: { shield: 2, cloak: 1, 'smoke-bomb': 3, footprints: 1 }, pouched: { shield: 1, cloak: 1, 'smoke-bomb': 3, 'key:bronze': 2 } } };
+  const v = { ...view(doors), state: { ...view(doors).state, inventory: { shield: 2, cloak: 1, 'smoke-bomb': 3, footprints: 1 }, pouched: { shield: 1, cloak: 1, 'smoke-bomb': 3, 'rune:shortcut': 2 } } };
   it('counts sealed units, never above the inventory, and words the note by how many are loose', () => {
     expect(pouchedCount(v, 'shield')).toBe(1);
-    expect(pouchedCount(v, 'key:bronze')).toBe(0);
+    expect(pouchedCount(v, 'rune:shortcut')).toBe(0);
     expect(pouchedNote(v, 'shield')).toBe('1 of 2 sealed in a pouch: a thief can only take the loose ones.');
     expect(pouchedNote(v, 'cloak')).toBe('Sealed in a pouch: no thief can take it.');
     expect(pouchedNote(v, 'smoke-bomb')).toBe('All 3 sealed in pouches: no thief can take them.');

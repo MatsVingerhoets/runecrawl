@@ -873,3 +873,11 @@ Owner 2026-10-11: "i still get the feeling that the walls and floor do not match
 
 
 **2026-10-12 — band i ledge:** the owner asked to remove the "yellow bar" over the top gate = the band's gold trim row from the prompt above. `scripts/board-hd-band-ledge.mjs` recolours that row (+ the shade row under it) to the corners' stone ledge tones; carvings untouched; no new take ($0).
+
+## Batch 17 — rune stones (barrier-05, owner 2026-10-14: "since this is an item i want to use RD for this just like you did with the other items")
+
+Settings as batch 16 (skill §17): `rd_pro__default` 48×48, expansion ON, detail cap + framing ending, white flood-filled locally, installed untouched via `scripts/rd-icons.mjs`. **One master stone** (the Shortcut Rune, no reference); after the owner picks it, the Vault Rune, Bone Rune and Null Shard are generated with the picked take as `reference_images` + its seed, changing only the glyph and glow words (the key-family recipe). Shape chosen against the row: a tall rough standing stone, unlike the recall stone (oval pendant), swap stone (disc), tracking rune (square tablet), random teleport (purple faceted gem) and the keys; dark neutral basalt so the colour comes only from the barrier's glyph.
+
+| # | item | prompt | seed | cost | verdict |
+|---|---|---|---|---|---|
+| 1 | Shortcut Rune `rune:shortcut` (master) | "a rune stone: a tall narrow standing stone of dark charcoal basalt, slightly tilted, rough chipped edges and a broken pointed top, a heavier base with one chunk missing, matte grey stone planes with a few dark cracks, a glyph carved deep into its front face and glowing violet from inside: an oval ring pierced by a four-point star with a small round hub, violet light filling the carved grooves, a faint violet glint on the nearby stone edges, three-quarter view" + cap + framing | 6401 | $0.18, balance $0.45 | take 1: dark rounded-top standing stone with cracks, a violet ring glyph on its face — reads as a rune stone and stands apart from the row; weakest: the top came out rounded (a little gravestone-like) and the glyph is a ring with an eye-like centre rather than the knot's star. Sheet `/art/icons-rune-master-take1.png`; waiting for the owner |

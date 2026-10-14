@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyDrop, cloakRoom, initialState, move } from './engine.js';
 import { tinyBoard } from './fixtures.js';
 import { itemDef } from './items.js';
-import { acceptReward, autoResolve, bossRewardOn, choosePool, earnsMonsterReward, keyMetalFor, monsterRewardOn, ordinal, PENDING_REASONS, placementReward, rerollOffer, withdrawRoomRewards } from './pending.js';
+import { acceptReward, autoResolve, bossRewardOn, choosePool, earnsMonsterReward, monsterRewardOn, runeDropFor, ordinal, PENDING_REASONS, placementReward, rerollOffer, withdrawRoomRewards } from './pending.js';
 import { DEFAULT_RULES, type EventRules } from './rules.js';
 import { seededRng } from './rng.js';
 import type { PendingReward, TeamState } from './types.js';
@@ -40,14 +40,18 @@ describe('monsterRewardOn (reward-02)', () => {
     const always: EventRules = { ...DEFAULT_RULES, rewards: { ...DEFAULT_RULES.rewards, keyDropChance: 1 } };
     for (const seed of ['a', 'b', 'c']) {
       const r = earn(always, seed);
-      expect(['key:bronze', 'key:iron', 'key:steel']).toContain(r.key); // L1 has no doors: any metal
+      expect(r.key).toBe('rune:shortcut'); // no vault on this board: always a Shortcut Rune
       expect(r.state.inventory[r.key!]).toBe(1);
       expect(earn(noKeys, seed).key).toBeNull();
     }
-    expect(keyMetalFor(board, 'entry2', () => 0.5)).toBe('key:bronze'); // L2's only door takes bronze
-    const bare = { ...board, edges: board.edges.filter((e) => !e.door) };
-    expect(keyMetalFor(bare, 'a', () => 0.99)).toBe('key:steel'); // no doors at all: any metal
-    expect(keyMetalFor(bare, 'a', () => 0)).toBe('key:bronze');
+    // barrier-03: a Vault Rune only while this labyrinth's vault barrier is shut for the team, with rewards.vaultRuneChance
+    const vaulted = { ...board, edges: board.edges.map((e) => (e.door ? { ...e, door: { key: 'rune:vault' } } : e)) }; // L2's barrier now guards a vault
+    const s0 = initialState(vaulted);
+    expect(runeDropFor(board, s0, 'entry2', DEFAULT_RULES, () => 0)).toBe('rune:shortcut'); // a shortcut barrier only
+    expect(runeDropFor(vaulted, s0, 'entry2', DEFAULT_RULES, () => 0)).toBe('rune:vault');
+    expect(runeDropFor(vaulted, s0, 'entry2', DEFAULT_RULES, () => DEFAULT_RULES.rewards.vaultRuneChance)).toBe('rune:shortcut');
+    expect(runeDropFor(vaulted, s0, 'a', DEFAULT_RULES, () => 0)).toBe('rune:shortcut'); // the vault is in another labyrinth
+    expect(runeDropFor(vaulted, { ...s0, openedDoors: ['boss2|entry2'] }, 'entry2', DEFAULT_RULES, () => 0)).toBe('rune:shortcut'); // opened: no more Vault Runes
   });
 });
 

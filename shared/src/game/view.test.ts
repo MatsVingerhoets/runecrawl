@@ -23,7 +23,7 @@ describe('fog of war view', () => {
   it('never leaks chest contents or unknown rooms', () => {
     const s: TeamState = { ...initialState(board), currentRoom: 'chest', visited: ['start', 'a', 'chest'] };
     const json = JSON.stringify(buildTeamView(board, s, []));
-    expect(json).not.toContain('key:bronze');
+    expect(json).not.toContain('rune:shortcut');
     expect(json).not.toContain('contents');
     expect(json).not.toContain('entry2');
     expect(json).not.toContain('boss2');
@@ -33,8 +33,8 @@ describe('fog of war view', () => {
   it('reports doors as locked/open for this team and includes available moves', () => {
     const s: TeamState = { ...initialState(board), currentRoom: 'entry2', currentRoomDone: true, visited: ['start', 'a', 'boss1', 'entry2'] };
     const v = buildTeamView(board, s, []);
-    expect(v.edges.find((e) => e.door)?.door).toEqual({ key: 'key:bronze', open: false });
-    expect(v.state.moves).toContainEqual({ to: 'boss2', blocked: 'locked', door: 'key:bronze' });
+    expect(v.edges.find((e) => e.door)?.door).toEqual({ key: 'rune:shortcut', open: false });
+    expect(v.state.moves).toContainEqual({ to: 'boss2', blocked: 'locked', door: 'rune:shortcut' });
     expect(v.state.moves).toContainEqual({ to: 'b' });
     const opened = buildTeamView(board, { ...s, openedDoors: ['boss2|entry2'] }, ['chest']);
     expect(opened.edges.find((e) => e.door)?.door?.open).toBe(true);
