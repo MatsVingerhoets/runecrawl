@@ -10,7 +10,7 @@
 //                                          keep the cross). East = this one mirrored (the renderer flips it).
 // Motion (owner 2026-10-14): a brighter band drifts up the sheet, floor line → top, once per loop; the knot's fill breathes
 // fill → light → fill (faded, not stepped); the knot bobs up and down like the portal but less (0–3 px; on the side view "up" is east, foreshortened
-// to 0–2 px). Whole pixels, ramp tones only, no blur. FRAMES frames at FPS = a 4-s seamless loop (owner: slower).
+// to 0–2 px). Everything moves continuously: the bob is sub-pixel (two placements blended), band tones and alphas blend. FRAMES frames at FPS = a 4-s seamless loop (owner: slower).
 // Shapes are geometry masks → dark outline + rim-lit edge + flat fill (the OSRS emblem language), sampled per screen pixel.
 // Usage: node scripts/barrier-kit.mjs → art/gen/barrier_master_<v|h>_f00.png … (FRAMES each)
 import fs from 'node:fs';
@@ -18,11 +18,13 @@ import { PNG } from 'pngjs';
 
 /** Ancient violet (owner's pick of four colourways; Nex's barrier). Variants swap this ramp. */
 export const RAMP = { outline: '#1c0c2a', deep: '#3e1c5e', fill: '#6a2f94', mid: '#8240ac', light: '#9a52c4', rim: '#c88ce6', peak: '#f0d6fa' };
-export const FRAMES = 120, FPS = 30; // a 4-s loop (owner: "the gates should animate slower", then "looks blocky, use more frames per second"; was 26 at 13, then 48 at 12)
+export const FRAMES = 240, FPS = 60; // a 4-s loop at display rate (owner: "the gates should animate slower", then "blocky" twice; was 26 at 13, 48 at 12, 120 at 30)
 /** The knot floats like the portal but less (owner): 0 → BOB → 0 screen px over the loop, eased, in whole pixels. */
 export const BOB = 3;
 const TAU = 2 * Math.PI;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+const mix = (a, b, t) => hex(rgb(a).map((v, i) => v + (rgb(b)[i] - v) * t));
 
 function canvas(w, h) {
   const png = new PNG({ width: w, height: h });
@@ -37,6 +39,23 @@ function canvas(w, h) {
   return { png, put, w, h };
 }
 const blit = (dst, src, ox, oy) => { for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { const o = (y * src.w + x) * 4; if (src.png.data[o + 3]) dst.put(ox + x, oy + y, '#' + [0, 1, 2].map((i) => src.png.data[o + i].toString(16).padStart(2, '0')).join(''), src.png.data[o + 3]); } };
+
+/** `src` onto `dst` at a FRACTIONAL offset along x or y: the two nearest whole-pixel placements blended across the step
+ *  (premultiplied), so the knot glides instead of hopping a pixel at a time (owner: "i want the animation to be smooth"). */
+function blitSub(dst, src, ox, oy, axis, off) {
+  const i0 = Math.floor(off), w = dst.w, h = dst.h;
+  // the blend only spans the middle half of each 1-px step (eased): crisp at whole pixels most of the time, a short glide
+  // between them — blended all the way, the knot sat half-washed (grey outline) for half the loop
+  const g = Math.min(1, Math.max(0, (off - i0 - 0.25) / 0.5)), f = g * g * (3 - 2 * g);
+  const place = (d) => { const t = canvas(w, h); blit(t, src, ox + (axis === 'x' ? d : 0), oy + (axis === 'y' ? d : 0)); return t.png.data; };
+  const A = place(i0), B = place(i0 + 1);
+  for (let p = 0; p < w * h * 4; p += 4) {
+    const a = A[p + 3] * (1 - f) + B[p + 3] * f;
+    if (a < 1) continue;
+    const ch = [0, 1, 2].map((k) => (A[p + k] * A[p + 3] * (1 - f) + B[p + k] * B[p + 3] * f) / a);
+    dst.put((p / 4) % w, Math.floor(p / 4 / w), hex(ch), Math.round(a));
+  }
+}
 
 /** A mask → an emblem: dark outline around it, rim-lit inner edge (peak on its upper-left edges), flat fill, light core.
  *  `fill` = { base, over, a }: the fill tone, with the next ramp tone laid over it at alpha `a` (the breathing fades). */
@@ -84,25 +103,25 @@ export const SIDE_SQUASH = 0.36;
 const BANDS = [200, 150, 115, 85, 62, 44, 30, 18]; // alpha per band, floor → top
 const BAND_TONE = (b) => (b === 0 || b >= 4 ? RAMP.light : RAMP.fill);
 /** Band at height `h` (0 = just above the floor line) of a sheet `depth` tall, lifted by the drifting glow at `glowAt`:
- *  { b: the band whose tone it takes, a: its alpha }. The glow lifts up to two bands at its centre, fading out over 2.5 px,
+ *  { tone, a }: colour and alpha. The glow lifts up to two bands at its centre, fading out over 2.5 px,
  *  and the alpha is interpolated between bands so the glow glides instead of jumping a band per step (owner: "blocky"). */
 function bandAt(h, depth, glowAt) {
   const b = Math.min(BANDS.length - 1, Math.floor(h / (depth / BANDS.length)));
   const lift = Math.min(2, Math.max(0, 2.6 - Math.abs(h - glowAt))), e = Math.max(0, b - lift), lo = Math.floor(e);
   const a = BANDS[lo] + (BANDS[Math.min(BANDS.length - 1, lo + 1)] - BANDS[lo]) * (e - lo);
-  return { b: Math.round(e), a: Math.round(a) };
+  return { tone: mix(BAND_TONE(lo), BAND_TONE(Math.min(BANDS.length - 1, lo + 1)), e - lo), a: Math.round(a) }; // tone blended too, no flips
 }
 function sheetFront(c, y0, depth, glowAt) { // face-on: floor line on the bottom row, height grows upward
   for (let y = 0; y < depth; y++) {
-    const { b, a } = bandAt(depth - 1 - y, depth, glowAt);
-    for (let x = 0; x < c.w; x++) c.put(x, y0 + y, BAND_TONE(b), a);
+    const { tone, a } = bandAt(depth - 1 - y, depth, glowAt);
+    for (let x = 0; x < c.w; x++) c.put(x, y0 + y, tone, a);
   }
   for (let x = 0; x < c.w; x++) { c.put(x, y0 + depth - 1, RAMP.rim); c.put(x, y0 + depth - 2, RAMP.light, 200); } // the bright floor line
 }
 function sheetSide(c, x0, depth, glowAt) { // angled straight back: floor line on the left column, height grows east
   for (let k = depth - 1; k >= 0; k--) {
-    const { b, a } = bandAt(k, depth, glowAt);
-    for (let y = 0; y < c.h; y++) c.put(x0 + k, y, BAND_TONE(b), a);
+    const { tone, a } = bandAt(k, depth, glowAt);
+    for (let y = 0; y < c.h; y++) c.put(x0 + k, y, tone, a);
   }
   for (let y = 0; y < c.h; y++) { c.put(x0, y, RAMP.rim); c.put(x0 + 1, y, RAMP.light, 200); }
 }
@@ -117,13 +136,13 @@ function frame(o, f) {
     const c = canvas(44, 48);
     sheetFront(c, 11, FRONT_DEPTH, -3 + t * (FRONT_DEPTH + 6));
     const k = knotFront(fill);
-    blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 1 - Math.round(BOB * rise));
+    blitSub(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 1, 'y', -BOB * rise);
     return c;
   }
   const c = canvas(48, 44);
   sheetSide(c, SIDE_X0, SIDE_DEPTH, -3 + t * (SIDE_DEPTH + 6));
   const k = knotSide(SIDE_SQUASH, fill);
-  blit(c, k, SIDE_X0 + ((SIDE_DEPTH - k.w) >> 1) + Math.round((BOB - 1) * rise), (c.h - k.h) >> 1); // up = east here, foreshortened
+  blitSub(c, k, SIDE_X0 + ((SIDE_DEPTH - k.w) >> 1), (c.h - k.h) >> 1, 'x', (BOB - 1) * rise); // up = east here, foreshortened
   return c;
 }
 
