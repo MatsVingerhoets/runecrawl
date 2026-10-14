@@ -48,6 +48,8 @@ const PICKED = {
   ui_item_mimic_detector_01: 'ui_item_mimic_detector_rd-take1.png',
   ui_item_mimic_lure_01: 'ui_item_mimic_lure_rd-take1.png',
   ui_item_bait_chest_01: 'ui_item_bait_chest_rd-take1.png',
+  // batch 17: rune stones (barrier-05, owner 2026-10-14: "i actually really like that master stone in take one")
+  ui_item_rune_shortcut_01: 'ui_item_rune_shortcut_rd-take1.png',
   ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };

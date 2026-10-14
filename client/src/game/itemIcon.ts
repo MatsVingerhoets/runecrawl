@@ -8,8 +8,8 @@
 
 /** Item type → icon file under /art/ui (authored by scripts/hotbar-kit.mjs; one entry per drawn icon). */
 const ICONS: Record<string, string> = {
-  // barrier-03: the runes show the old key icons as stand-ins until their RD icons are picked (barrier-05)
-  'rune:shortcut': 'ui_item_key_bronze_01',
+  'rune:shortcut': 'ui_item_rune_shortcut_01', // barrier-05: the master rune stone (RD batch 17 take 1)
+  // barrier-03: the other runes show the old key icons as stand-ins until their RD icons are picked (barrier-05)
   'oracle-eye': 'ui_item_oracle_eye_01',
   'smoke-bomb': 'ui_item_smoke_bomb_01',
   'null-shard': 'ui_item_lockpick_set_01', // stand-in until barrier-05
