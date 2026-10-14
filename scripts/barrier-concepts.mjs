@@ -51,12 +51,13 @@ const blit = (dst, src, ox, oy) => { for (let y = 0; y < src.h; y++) for (let x 
 // --- emblems -------------------------------------------------------------------------------------------------------
 /** 1 · Seal knot (the Gauntlet / Zalcano sigil): an oval ring pierced by a four-point star, thorns on the diagonals. 27 × 29. */
 const KNOT = { w: 27, h: 29, cx: 13, cy: 14 };
-function knotMask(x, y) {
+function knotMask(x, y, side = false) {
   const { cx, cy } = KNOT;
   const e = ((x - cx) / 9.6) ** 2 + ((y - cy) / 11.8) ** 2, e2 = ((x - cx) / 6.4) ** 2 + ((y - cy) / 8.2) ** 2;
   const ring = e <= 1 && e2 > 1;
-  const star = Math.abs(x - cx) / 3.2 + Math.abs(y - cy) / 13.5 <= 1 || Math.abs(x - cx) / 11.5 + Math.abs(y - cy) / 2.6 <= 1;
-  const hub = ((x - cx) / 2.6) ** 2 + ((y - cy) / 2.6) ** 2 <= 1;
+  // edge-on (side) the vertical star arm and the hub would fill the squashed centre: only the cross-arm stays (owner: "remove from the center if needed")
+  const star = (!side && Math.abs(x - cx) / 3.2 + Math.abs(y - cy) / 13.5 <= 1) || Math.abs(x - cx) / 11.5 + Math.abs(y - cy) / 2.6 <= 1;
+  const hub = !side && ((x - cx) / 2.6) ** 2 + ((y - cy) / 2.6) ** 2 <= 1;
   let thorn = false; // thorns curling off the ring on the diagonals (the Gauntlet sigil's brambles)
   for (const a of [0.8, 2.35, 3.95, 5.5]) {
     const ux = Math.cos(a), uy = Math.sin(a), px = x - cx, py = (y - cy) * 0.82;
@@ -74,7 +75,7 @@ function knot() { return emblem(KNOT.w, KNOT.h, knotMask, knotCore); }
 function knotSide(squash) {
   const w = Math.round(KNOT.h * squash), h = KNOT.w;
   const map = (x, y) => [y, Math.round(KNOT.h - 1 - x / squash)]; // screen (x east, y down) → knot (x across, y down)
-  return emblem(w, h, (x, y) => knotMask(...map(x, y)), (x, y) => knotCore(...map(x, y)));
+  return emblem(w, h, (x, y) => knotMask(...map(x, y), true), () => false);
 }
 /** 3 · Ancient cross (Nex's barrier): a cross pattée with a ring hole. 23 × 23. */
 function cross() {
@@ -182,7 +183,7 @@ const CONCEPTS = {
 const picked = (o) => {
   const c = canvas(...(o === 'v' ? [44, 48] : [48, 44]));
   if (o === 'h') { // the angled sheet with the knot in its plane, seen from the side (owner)
-    const c = sheetAngled(), k = knotSide(0.5); // owner: squished more than the sheet's own 18/26, so it reads as edge-on
+    const c = sheetAngled(), k = knotSide(0.36); // owner: squished well past the sheet's own 18/26 so it reads as edge-on (0.7 → 0.5 → 0.36)
     blit(c, k, 15 + ((18 - k.w) >> 1), (c.h - k.h) >> 1);
     return c;
   }
