@@ -1,6 +1,0 @@
-# Shortcut barrier (barrier-01 test palette; becomes the shortcut variant in barrier-02). Tones 0–5:
-# deep (node ground), dim, mid, bright, core, flash (shimmer peak + dissolve flare only).
-ramp: 163231 2a5c58 3a857c 67b5a3 b5e8d4 dcf7ec
-glyph: passage
-sparks: 4
-seed: 11

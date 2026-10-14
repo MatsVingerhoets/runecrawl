@@ -573,7 +573,7 @@ export const DOORWAY_NORTH = { x: CORRIDOR_V.x, y: 0, w: CORRIDOR_V.w, h: WALL_T
 export const DOOR_NORTH = { x: DOOR_X + 2, y: WALL_TOP - 39, w: CORRIDOR_FLOOR, h: 39 } as const;
 
 /** Barriers (barrier-01, art/ROOM-KIT.md §Barriers): the master across the corridor floor's centre. Preview-only until approved. */
-export const BARRIER = { name: 'barrier_master_01', w: CORRIDOR_FLOOR, h: 20 } as const;
+export const BARRIER = { w: CORRIDOR_FLOOR + 4, h: 38, fps: 12, frames: Array.from({ length: 24 }, (_, f) => `barrier_seal_01_f${String(f).padStart(2, '0')}`) } as const; // scripts/barrier-kit.mjs
 export const BARRIER_PREVIEW = { on: false };
 /** The centre of a corridor's floor, relative to the origin of the room on its west ('h') or north ('v') side. */
 export function corridorFloorCentre(dir: 'h' | 'v'): { x: number; y: number } {

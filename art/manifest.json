@@ -209,13 +209,220 @@
       "$comment": "The render's north gate, whole (lintel + barred leaf with hinges and lock), cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs. Its place on the north door is GATE_NORTH (centred, 24 px up the corridor); not drawn yet — the north design comes after the side pair."
     },
     {
-      "name": "barrier_master_01",
-      "file": "barrier_master_01.png",
-      "w": 44,
-      "h": 20,
+      "name": "barrier_seal_01_f00",
+      "file": "barrier_seal_01_f00.png",
+      "w": 48,
+      "h": 38,
       "scale": 1,
       "optional": true,
-      "$comment": "The master energy barrier (barrier-01, art/ROOM-KIT.md §Barriers): RD Pro topdown take 1, untouched (white removed by RD). Across the corridor's 44-px floor at its centre; turned 90° in horizontal corridors. Preview only (/preview?scene=barrier) until approved."
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 0 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f01",
+      "file": "barrier_seal_01_f01.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 1 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f02",
+      "file": "barrier_seal_01_f02.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 2 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f03",
+      "file": "barrier_seal_01_f03.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 3 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f04",
+      "file": "barrier_seal_01_f04.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 4 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f05",
+      "file": "barrier_seal_01_f05.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 5 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f06",
+      "file": "barrier_seal_01_f06.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 6 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f07",
+      "file": "barrier_seal_01_f07.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 7 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f08",
+      "file": "barrier_seal_01_f08.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 8 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f09",
+      "file": "barrier_seal_01_f09.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 9 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f10",
+      "file": "barrier_seal_01_f10.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 10 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f11",
+      "file": "barrier_seal_01_f11.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 11 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f12",
+      "file": "barrier_seal_01_f12.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 12 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f13",
+      "file": "barrier_seal_01_f13.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 13 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f14",
+      "file": "barrier_seal_01_f14.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 14 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f15",
+      "file": "barrier_seal_01_f15.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 15 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f16",
+      "file": "barrier_seal_01_f16.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 16 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f17",
+      "file": "barrier_seal_01_f17.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 17 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f18",
+      "file": "barrier_seal_01_f18.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 18 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f19",
+      "file": "barrier_seal_01_f19.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 19 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f20",
+      "file": "barrier_seal_01_f20.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 20 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f21",
+      "file": "barrier_seal_01_f21.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 21 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f22",
+      "file": "barrier_seal_01_f22.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 22 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_seal_01_f23",
+      "file": "barrier_seal_01_f23.png",
+      "w": 48,
+      "h": 38,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master magical seal (barrier-01, art/ROOM-KIT.md §Barriers), frame 23 of 24 at 12 fps: a translucent rippling cyan veil filling the locked corridor wall to wall. scripts/barrier-kit.mjs."
     },
     {
       "name": "wall_top_door_01",
@@ -1836,384 +2043,6 @@
       "file": "win_chest_open.png",
       "w": 64,
       "h": 64
-    },
-    {
-      "name": "barrier_empty_v",
-      "file": "barrier_empty_v.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier preview: a transparent frame (the corridor after the dissolve); scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_empty_h",
-      "file": "barrier_empty_h.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier preview: a transparent frame (the corridor after the dissolve); scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i00",
-      "file": "barrier_shortcut_v_i00.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i01",
-      "file": "barrier_shortcut_v_i01.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i02",
-      "file": "barrier_shortcut_v_i02.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i03",
-      "file": "barrier_shortcut_v_i03.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i04",
-      "file": "barrier_shortcut_v_i04.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i05",
-      "file": "barrier_shortcut_v_i05.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i06",
-      "file": "barrier_shortcut_v_i06.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i07",
-      "file": "barrier_shortcut_v_i07.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i08",
-      "file": "barrier_shortcut_v_i08.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i09",
-      "file": "barrier_shortcut_v_i09.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i10",
-      "file": "barrier_shortcut_v_i10.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_i11",
-      "file": "barrier_shortcut_v_i11.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_d00",
-      "file": "barrier_shortcut_v_d00.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_d01",
-      "file": "barrier_shortcut_v_d01.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_d02",
-      "file": "barrier_shortcut_v_d02.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_d03",
-      "file": "barrier_shortcut_v_d03.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_d04",
-      "file": "barrier_shortcut_v_d04.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_d05",
-      "file": "barrier_shortcut_v_d05.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_d06",
-      "file": "barrier_shortcut_v_d06.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_v_d07",
-      "file": "barrier_shortcut_v_d07.png",
-      "w": 44,
-      "h": 16,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i00",
-      "file": "barrier_shortcut_h_i00.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i01",
-      "file": "barrier_shortcut_h_i01.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i02",
-      "file": "barrier_shortcut_h_i02.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i03",
-      "file": "barrier_shortcut_h_i03.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i04",
-      "file": "barrier_shortcut_h_i04.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i05",
-      "file": "barrier_shortcut_h_i05.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i06",
-      "file": "barrier_shortcut_h_i06.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i07",
-      "file": "barrier_shortcut_h_i07.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i08",
-      "file": "barrier_shortcut_h_i08.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i09",
-      "file": "barrier_shortcut_h_i09.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i10",
-      "file": "barrier_shortcut_h_i10.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_i11",
-      "file": "barrier_shortcut_h_i11.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; idle frame of 12 at 8 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_d00",
-      "file": "barrier_shortcut_h_d00.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_d01",
-      "file": "barrier_shortcut_h_d01.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_d02",
-      "file": "barrier_shortcut_h_d02.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_d03",
-      "file": "barrier_shortcut_h_d03.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_d04",
-      "file": "barrier_shortcut_h_d04.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_d05",
-      "file": "barrier_shortcut_h_d05.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_d06",
-      "file": "barrier_shortcut_h_d06.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
-    },
-    {
-      "name": "barrier_shortcut_h_d07",
-      "file": "barrier_shortcut_h_d07.png",
-      "w": 16,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier shortcut (art/ROOM-KIT.md §Barriers): the master map with the shortcut palette / glyph; dissolve frame of 8 at 16 fps; scripts/barrier.mjs."
     }
   ]
 }
