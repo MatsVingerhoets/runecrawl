@@ -34,7 +34,7 @@ const ICONS: Record<string, string> = {
   'lucky-coin': 'ui_item_lucky_coin_01',
   'greedy-hands': 'ui_item_greedy_hands_01',
   'scavenger-bag': 'ui_item_scavenger_bag_01',
-  'rune:vault': 'ui_item_key_steel_01',
+  'rune:vault': 'ui_item_rune_vault_01', // barrier-05 (RD batch 17 take 2)
   'rune:bone': 'ui_item_key_bone_01',
   'blood-contract': 'ui_item_blood_contract_01',
   'mimic-detector': 'ui_item_mimic_detector_01',
