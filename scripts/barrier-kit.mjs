@@ -9,8 +9,8 @@
 //                                          in its plane, squished to 0.36 (owner: angled, "straight back", "squish it more",
 //                                          keep the cross). East = this one mirrored (the renderer flips it).
 // Motion (owner 2026-10-14): a brighter band drifts up the sheet, floor line → top, once per loop; the knot's fill breathes
-// fill → light → fill (faded, not stepped); the knot bobs up and down like the portal but less (0–3 px; on the side view "up" is east, foreshortened
-// to 0–2 px). Everything moves continuously: the bob is sub-pixel (two placements blended), band tones and alphas blend. FRAMES frames at FPS = a 4-s seamless loop (owner: slower).
+// fill → light → fill (faded, not stepped); the knot bobs up and down like the portal but less (0–4 px, twice per loop; on the
+// side view "up" is east, 0–3 px), in whole pixels like the portal. Band tones and alphas blend continuously. FRAMES frames at FPS = a 4-s seamless loop (owner: slower).
 // Shapes are geometry masks → dark outline + rim-lit edge + flat fill (the OSRS emblem language), sampled per screen pixel.
 // Usage: node scripts/barrier-kit.mjs → art/gen/barrier_master_<v|h>_f00.png … (FRAMES each)
 import fs from 'node:fs';
@@ -19,8 +19,9 @@ import { PNG } from 'pngjs';
 /** Ancient violet (owner's pick of four colourways; Nex's barrier). Variants swap this ramp. */
 export const RAMP = { outline: '#1c0c2a', deep: '#3e1c5e', fill: '#6a2f94', mid: '#8240ac', light: '#9a52c4', rim: '#c88ce6', peak: '#f0d6fa' };
 export const FRAMES = 240, FPS = 60; // a 4-s loop at display rate (owner: "the gates should animate slower", then "blocky" twice; was 26 at 13, 48 at 12, 120 at 30)
-/** The knot floats like the portal but less (owner): 0 → BOB → 0 screen px over the loop, eased, in whole pixels. */
-export const BOB = 3;
+/** The knot floats like the portal but less (owner): 0 → BOB → 0 screen px, eased, in whole pixels, BOBS times per loop —
+ *  a 2-s bob, 4 px/s (owner: "the icon moves 1 px per second it needs to move faster"; it was 3 px once per 4 s). */
+export const BOB = 4, BOBS = 2;
 const TAU = 2 * Math.PI;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
@@ -39,23 +40,6 @@ function canvas(w, h) {
   return { png, put, w, h };
 }
 const blit = (dst, src, ox, oy) => { for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { const o = (y * src.w + x) * 4; if (src.png.data[o + 3]) dst.put(ox + x, oy + y, '#' + [0, 1, 2].map((i) => src.png.data[o + i].toString(16).padStart(2, '0')).join(''), src.png.data[o + 3]); } };
-
-/** `src` onto `dst` at a FRACTIONAL offset along x or y: the two nearest whole-pixel placements blended across the step
- *  (premultiplied), so the knot glides instead of hopping a pixel at a time (owner: "i want the animation to be smooth"). */
-function blitSub(dst, src, ox, oy, axis, off) {
-  const i0 = Math.floor(off), w = dst.w, h = dst.h;
-  // the blend only spans the middle half of each 1-px step (eased): crisp at whole pixels most of the time, a short glide
-  // between them — blended all the way, the knot sat half-washed (grey outline) for half the loop
-  const g = Math.min(1, Math.max(0, (off - i0 - 0.25) / 0.5)), f = g * g * (3 - 2 * g);
-  const place = (d) => { const t = canvas(w, h); blit(t, src, ox + (axis === 'x' ? d : 0), oy + (axis === 'y' ? d : 0)); return t.png.data; };
-  const A = place(i0), B = place(i0 + 1);
-  for (let p = 0; p < w * h * 4; p += 4) {
-    const a = A[p + 3] * (1 - f) + B[p + 3] * f;
-    if (a < 1) continue;
-    const ch = [0, 1, 2].map((k) => (A[p + k] * A[p + 3] * (1 - f) + B[p + k] * B[p + 3] * f) / a);
-    dst.put((p / 4) % w, Math.floor(p / 4 / w), hex(ch), Math.round(a));
-  }
-}
 
 /** A mask → an emblem: dark outline around it, rim-lit inner edge (peak on its upper-left edges), flat fill, light core.
  *  `fill` = { base, over, a }: the fill tone, with the next ramp tone laid over it at alpha `a` (the breathing fades). */
@@ -131,18 +115,18 @@ const FRONT_DEPTH = 26, SIDE_DEPTH = 18, SIDE_X0 = 15;
 function frame(o, f) {
   const t = f / FRAMES, pulse = 0.5 - 0.5 * Math.cos(TAU * t);
   const p = pulse * 2, fill = p < 1 ? { base: RAMP.fill, over: RAMP.mid, a: Math.round(255 * p) } : { base: RAMP.mid, over: RAMP.light, a: Math.round(255 * (p - 1)) }; // fades fill → mid → light, not 3 hard steps
-  const rise = 0.5 - 0.5 * Math.cos(TAU * t); // 0 → 1 → 0, eased at both ends (like the portal's float)
+  const rise = 0.5 - 0.5 * Math.cos(TAU * BOBS * t); // 0 → 1 → 0, eased at both ends (like the portal's float), BOBS times
   if (o === 'v') {
     const c = canvas(44, 48);
     sheetFront(c, 11, FRONT_DEPTH, -3 + t * (FRONT_DEPTH + 6));
     const k = knotFront(fill);
-    blitSub(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 1, 'y', -BOB * rise);
+    blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 1 - Math.round(BOB * rise));
     return c;
   }
   const c = canvas(48, 44);
   sheetSide(c, SIDE_X0, SIDE_DEPTH, -3 + t * (SIDE_DEPTH + 6));
   const k = knotSide(SIDE_SQUASH, fill);
-  blitSub(c, k, SIDE_X0 + ((SIDE_DEPTH - k.w) >> 1), (c.h - k.h) >> 1, 'x', (BOB - 1) * rise); // up = east here, foreshortened
+  blit(c, k, SIDE_X0 + ((SIDE_DEPTH - k.w) >> 1) + Math.round((BOB - 1) * rise), (c.h - k.h) >> 1); // up = east here, foreshortened
   return c;
 }
 
