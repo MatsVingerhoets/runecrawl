@@ -260,7 +260,7 @@ function eyeMask(x, y) {
 }
 const eyeCore = (x, y) => x === KNOT.cx - 2 && (y === KNOT.cy - 2 || y === KNOT.cy - 1); // the iris catchlight, beside the pupil
 /** The crypt (barrier-02): bone grey, as dark as the approved purple (owner: green + a skull "looks like a poison room"). */
-export const GREY = { outline: '#0c0c10', deep: '#202228', fill: '#383a42', mid: '#464852', light: '#585b66', rim: '#9a9ca6', peak: '#e2e2e6' };
+export const GREY = { outline: '#08080b', deep: '#18191e', fill: '#2a2b32', mid: '#34363e', light: '#42444d', rim: '#7a7c86', peak: '#c4c4ca' }; // owner: "a bit darker" (was fill #383a42, rim #9a9ca6, peak #e2e2e6)
 /** The crypt's crossed femurs: two long bones in an X, a knobbed end on each of the knot's four thorn diagonals; the bone
  *  rising to the right lies on top, an outline gap where it crosses the other. Same 27 × 29 box. */
 const FEMUR = { a: 0.86, half: 12.2, shaft: 1.9, knob: 2.3, knobAt: 2.1 };
