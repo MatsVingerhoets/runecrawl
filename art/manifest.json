@@ -209,6 +209,78 @@
       "$comment": "The render's north gate, whole (lintel + barred leaf with hinges and lock), cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs. Its place on the north door is GATE_NORTH (centred, 24 px up the corridor); not drawn yet — the north design comes after the side pair."
     },
     {
+      "name": "barrier_concept_1_v",
+      "file": "barrier_concept_1_v.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier concept 1 (vertical corridor), round 3 after the OSRS Wiki barriers (scripts/barrier-concepts.mjs). Preview: /preview?scene=barrier&concept=1."
+    },
+    {
+      "name": "barrier_concept_1_h",
+      "file": "barrier_concept_1_h.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier concept 1 (horizontal corridor), round 3 after the OSRS Wiki barriers (scripts/barrier-concepts.mjs). Preview: /preview?scene=barrier&concept=1."
+    },
+    {
+      "name": "barrier_concept_2_v",
+      "file": "barrier_concept_2_v.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier concept 2 (vertical corridor), round 3 after the OSRS Wiki barriers (scripts/barrier-concepts.mjs). Preview: /preview?scene=barrier&concept=2."
+    },
+    {
+      "name": "barrier_concept_2_h",
+      "file": "barrier_concept_2_h.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier concept 2 (horizontal corridor), round 3 after the OSRS Wiki barriers (scripts/barrier-concepts.mjs). Preview: /preview?scene=barrier&concept=2."
+    },
+    {
+      "name": "barrier_concept_3_v",
+      "file": "barrier_concept_3_v.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier concept 3 (vertical corridor), round 3 after the OSRS Wiki barriers (scripts/barrier-concepts.mjs). Preview: /preview?scene=barrier&concept=3."
+    },
+    {
+      "name": "barrier_concept_3_h",
+      "file": "barrier_concept_3_h.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier concept 3 (horizontal corridor), round 3 after the OSRS Wiki barriers (scripts/barrier-concepts.mjs). Preview: /preview?scene=barrier&concept=3."
+    },
+    {
+      "name": "barrier_concept_4_v",
+      "file": "barrier_concept_4_v.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier concept 4 (vertical corridor), round 3 after the OSRS Wiki barriers (scripts/barrier-concepts.mjs). Preview: /preview?scene=barrier&concept=4."
+    },
+    {
+      "name": "barrier_concept_4_h",
+      "file": "barrier_concept_4_h.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier concept 4 (horizontal corridor), round 3 after the OSRS Wiki barriers (scripts/barrier-concepts.mjs). Preview: /preview?scene=barrier&concept=4."
+    },
+    {
       "name": "barrier_seal_01_f00",
       "file": "barrier_seal_01_f00.png",
       "w": 48,

@@ -1,0 +1,143 @@
+// Barrier concepts, round 3 (barrier-01; owner 2026-10-14: "does not look like it belongs here — look at the barriers on
+// https://oldschool.runescape.wiki/w/Barrier, come up with some designs you would think fit here"). OSRS barriers are a
+// BOLD FLAT EMBLEM (Gauntlet / Zalcano knot sigil, Temple of the Eye eye + blades, Nex cross, GotR diamond + sword) with a
+// thick dark outline and a lighter glowing rim, sometimes over a flat sheet of stepped colour bands (Ferox, Sepulchre);
+// one emblem recoloured per place (Gauntlet red / Corrupted cyan). Four concepts in that language, still frames for the
+// owner to pick from; motion comes after the pick. Shapes are geometry masks → outline + rim passes, quantised to one
+// ramp (no dither, no blur). The emblem stays upright in both corridor directions; only the sheet turns.
+// Usage: node scripts/barrier-concepts.mjs → art/gen/barrier_concept_<n>_<v|h>.png
+import fs from 'node:fs';
+import { PNG } from 'pngjs';
+
+const RAMP = { outline: '#0c2a31', deep: '#14505a', fill: '#1e7a82', light: '#3faeaa', rim: '#8fe0d2', peak: '#d6f7ee' };
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+function canvas(w, h) {
+  const png = new PNG({ width: w, height: h });
+  const put = (x, y, hex, a = 255) => {
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    const o = (y * w + x) * 4, [r, g, b] = rgb(hex), k = a / 255, ka = png.data[o + 3] / 255, out = k + ka * (1 - k);
+    if (out <= 0) return;
+    for (const [i, v] of [[0, r], [1, g], [2, b]]) png.data[o + i] = Math.round((v * k + png.data[o + i] * ka * (1 - k)) / out);
+    png.data[o + 3] = Math.round(out * 255);
+  };
+  return { png, put, w, h };
+}
+
+/** A mask (w × h booleans) → an emblem: dark outline around it, rim-lit inner edge, flat fill, optional light core. */
+function emblem(w, h, inside, core = () => false) {
+  const m = (x, y) => x >= 0 && y >= 0 && x < w && y < h && inside(x, y);
+  const c = canvas(w + 2, h + 2);
+  for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) {
+    const X = x + 1, Y = y + 1;
+    if (m(x, y)) {
+      const edge = !m(x - 1, y) || !m(x + 1, y) || !m(x, y - 1) || !m(x, y + 1);
+      const upper = !m(x, y - 1) || !m(x - 1, y); // the rim catches the light on its upper-left edges
+      c.put(X, Y, edge ? (upper ? RAMP.peak : RAMP.rim) : core(x, y) ? RAMP.light : RAMP.fill);
+    } else if (m(x - 1, y) || m(x + 1, y) || m(x, y - 1) || m(x, y + 1)) c.put(X, Y, RAMP.outline);
+  }
+  return c;
+}
+const blit = (dst, src, ox, oy) => { for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { const o = (y * src.w + x) * 4; if (src.png.data[o + 3]) dst.put(ox + x, oy + y, '#' + [0, 1, 2].map((i) => src.png.data[o + i].toString(16).padStart(2, '0')).join(''), src.png.data[o + 3]); } };
+
+// --- emblems -------------------------------------------------------------------------------------------------------
+/** 1 · Seal knot (the Gauntlet / Zalcano sigil): an oval ring pierced by a four-point star. 23 × 27. */
+function knot() {
+  const W = 27, H = 29, cx = 13, cy = 14;
+  return emblem(W, H, (x, y) => {
+    const e = ((x - cx) / 9.6) ** 2 + ((y - cy) / 11.8) ** 2, e2 = ((x - cx) / 6.4) ** 2 + ((y - cy) / 8.2) ** 2;
+    const ring = e <= 1 && e2 > 1;
+    const star = Math.abs(x - cx) / 3.2 + Math.abs(y - cy) / 13.5 <= 1 || Math.abs(x - cx) / 11.5 + Math.abs(y - cy) / 2.6 <= 1;
+    const hub = ((x - cx) / 2.6) ** 2 + ((y - cy) / 2.6) ** 2 <= 1;
+    let thorn = false; // thorns curling off the ring on the diagonals (the Gauntlet sigil's brambles)
+    for (const a of [0.8, 2.35, 3.95, 5.5]) {
+      const ux = Math.cos(a), uy = Math.sin(a), px = x - cx, py = (y - cy) * 0.82;
+      const along = px * ux + py * uy, across = px * uy - py * ux;
+      if (along > 7 && along < 12.5 && Math.abs(across - (along - 7) * 0.35) <= 1.5 * (12.5 - along) / 5.5) thorn = true;
+    }
+    return ring || star || hub || thorn;
+  }, (x, y) => Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1);
+}
+/** 3 · Ancient cross (Nex's barrier): a cross pattée with a ring hole. 23 × 23. */
+function cross() {
+  const W = 23, H = 23, c = 11;
+  return emblem(W, H, (x, y) => {
+    const dx = Math.abs(x - c), dy = Math.abs(y - c);
+    const arm = (a, b) => b <= 11 && a <= 2 + b * 0.45; // flares toward its end
+    const hole = (dx ** 2 + dy ** 2) <= 3.2 ** 2 && (dx ** 2 + dy ** 2) > 1.4 ** 2;
+    return (arm(dx, dy) || arm(dy, dx) || dx ** 2 + dy ** 2 <= 5.5 ** 2) && !hole;
+  });
+}
+/** 4 · Eye of the tomb (Temple of the Eye, in ToA's Egyptian tongue): an almond eye with rays, a tear-spike below, two blades. 31 × 27. */
+function eye() {
+  const W = 31, H = 27, cx = 15, ey = 10;
+  const eyeMask = (x, y) => {
+    const dx = (x - cx) / 9.5, t = 1 - dx * dx;
+    if (t <= 0) return false;
+    const half = 5.2 * t; // almond
+    const inAlmond = Math.abs(y - ey) <= half;
+    const iris = (x - cx) ** 2 + (y - ey) ** 2 <= 2.4 ** 2 && (x - cx) ** 2 + (y - ey) ** 2 > 1.1 ** 2;
+    return inAlmond && !iris;
+  };
+  const rays = (x, y) => { // five short spikes fanning above the eye
+    for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) {
+      const ux = Math.sin(a), uy = -Math.cos(a), px = x - cx, py = y - ey;
+      const along = px * ux + py * uy, across = Math.abs(px * uy - py * ux);
+      if (along > 6.2 && along < 10 && across <= 1.6 * (10 - along) / 3.8) return true;
+    }
+    return false;
+  };
+  const spike = (x, y) => y >= 17 && y <= 24 && Math.abs(x - cx) <= (24 - y) * 0.42 + 0.3;
+  const blade = (x, y, side) => { // a short blade, tip up and outward
+    const bx = cx + side * 11.5, by = 15, ang = side * 0.42;
+    const px = x - bx, py = y - by, ux = Math.sin(ang), uy = -Math.cos(ang);
+    const along = px * ux + py * uy, across = Math.abs(px * uy - py * ux);
+    if (along > -7 && along < 5 && across <= 1.2) return true; // the blade
+    if (along >= 5 && along < 8 && across <= 1.2 * (8 - along) / 3) return true; // the tip
+    if (along > -5 && along < -3.6 && across <= 3) return true; // the guard
+    return false;
+  };
+  return emblem(W, H, (x, y) => eyeMask(x, y) || rays(x, y) || spike(x, y) || blade(x, y, -1) || blade(x, y, 1), (x, y) => Math.abs(y - ey) <= 1 && Math.abs(x - cx) <= 4);
+}
+
+// --- sheets ----------------------------------------------------------------------------------------------------------
+/** A flat sheet of stepped bands (Ferox): opaque at the floor line, fading up in clean steps. Face-on, w × h. */
+function sheet(w, h, alphas = [200, 150, 115, 85, 62, 44, 30, 18]) {
+  const c = canvas(w, h), tones = [RAMP.light, RAMP.fill, RAMP.fill, RAMP.fill, RAMP.light, RAMP.light, RAMP.light, RAMP.light];
+  const band = Math.ceil(h / alphas.length);
+  for (let y = 0; y < h; y++) {
+    const k = Math.min(alphas.length - 1, Math.floor((h - 1 - y) / band));
+    for (let x = 0; x < w; x++) c.put(x, y, tones[k], alphas[k]);
+  }
+  for (let x = 0; x < w; x++) { c.put(x, h - 1, RAMP.rim); c.put(x, h - 2, RAMP.light, 200); } // the bright floor line
+  return c;
+}
+/** The same sheet seen edge-on from above (a horizontal corridor): a lit strip down the corridor's middle. */
+function sheetEdge(len) {
+  const c = canvas(6, len);
+  for (let y = 0; y < len; y++) { c.put(0, y, RAMP.deep, 90); c.put(1, y, RAMP.fill, 170); c.put(2, y, RAMP.rim); c.put(3, y, RAMP.peak); c.put(4, y, RAMP.fill, 170); c.put(5, y, RAMP.deep, 90); }
+  return c;
+}
+const floorGlint = (c, cx, y, rx) => { for (let x = -rx; x <= rx; x++) { const k = 1 - Math.abs(x) / (rx + 1); c.put(cx + x, y, k > 0.7 ? RAMP.rim : RAMP.fill, Math.round(60 + 140 * k)); } };
+
+// --- the four concepts, as placed in a vertical corridor (v: 44 × 48, the corridor floor) and a horizontal one (h: 48 × 44)
+const CONCEPTS = {
+  1: (o) => { const c = canvas(...(o === 'v' ? [44, 48] : [48, 44])), k = knot(); floorGlint(c, c.w >> 1, c.h - 9, 9); blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 3); return c; },
+  2: (o) => {
+    const c = canvas(...(o === 'v' ? [44, 48] : [48, 44]));
+    if (o === 'v') blit(c, sheet(44, 26), 0, 11); else blit(c, sheetEdge(44), 21, 0);
+    const k = knot(); // the sigil, small, on the sheet
+    blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 1);
+    return c;
+  },
+  3: (o) => {
+    const c = canvas(...(o === 'v' ? [44, 48] : [48, 44]));
+    if (o === 'v') blit(c, sheet(44, 34, [140, 105, 80, 60, 44, 32, 22, 14]), 0, 4); else blit(c, sheetEdge(44), 21, 0);
+    const k = cross(); blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 2); return c;
+  },
+  4: (o) => { const c = canvas(...(o === 'v' ? [44, 48] : [48, 44])), k = eye(); floorGlint(c, c.w >> 1, c.h - 8, 11); blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 3); return c; },
+};
+
+for (const [n, make] of Object.entries(CONCEPTS)) for (const o of ['v', 'h']) fs.writeFileSync(`art/gen/barrier_concept_${n}_${o}.png`, PNG.sync.write(make(o).png));
+console.log('barrier concepts 1–4 (v 44×48, h 48×44) → art/gen/');

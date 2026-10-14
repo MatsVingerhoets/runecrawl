@@ -24,7 +24,7 @@ if (import.meta.env.DEV && window.location.pathname === '/preview' && new URLSea
   GATE_PREVIEW['dw-4'] = { north: 'open', south: 'open', west: 'closed', east: 'open' }; // north open = the doorway structure alone (the owner judges the slanted doorway without the door)
 }
 // dev: barrier-01 — `/preview?scene=barrier`: locked corridors draw the master barrier
-if (import.meta.env.DEV && window.location.pathname === '/preview' && new URLSearchParams(window.location.search).get('scene') === 'barrier') BARRIER_PREVIEW.on = true;
+if (import.meta.env.DEV && window.location.pathname === '/preview' && new URLSearchParams(window.location.search).get('scene') === 'barrier') Object.assign(BARRIER_PREVIEW, { on: true, concept: new URLSearchParams(window.location.search).get('concept') ?? undefined });
 import { barrierSceneView, bossDoorSceneView, contentSceneTeams, contentSceneView, doorwaySceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 import { DesignPage } from './docs/DesignPage';

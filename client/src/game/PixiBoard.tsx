@@ -693,7 +693,13 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           if (!edge) continue;
           // a door carries no label or key sprite (owner 2026-10-11: "remove the bronze key as well, it's just in the way");
           // which key a door needs is told when the team tries to pass
-          if (BARRIER_PREVIEW.on && edge.door && !edge.door.open && BARRIER.frames.every((n) => hasArt(n))) { // barrier-01: the master seal fills the corridor wall to wall, turned 90° in a horizontal corridor
+          if (BARRIER_PREVIEW.on && BARRIER_PREVIEW.concept && edge.door && !edge.door.open && hasArt(`barrier_concept_${BARRIER_PREVIEW.concept}_${dx ? 'h' : 'v'}`)) { // barrier round 3: the OSRS-style concept stills, one per corridor direction
+            const fc = corridorFloorCentre(dx ? 'h' : 'v');
+            const b = sprite(`barrier_concept_${BARRIER_PREVIEW.concept}_${dx ? 'h' : 'v'}`);
+            b.anchor.set(0.5, 0.5);
+            b.position.set(o.x + fc.x, o.y + fc.y);
+            contents.addChild(b);
+          } else if (BARRIER_PREVIEW.on && edge.door && !edge.door.open && BARRIER.frames.every((n) => hasArt(n))) { // barrier-01: the master seal fills the corridor wall to wall, turned 90° in a horizontal corridor
             const fc = corridorFloorCentre(dx ? 'h' : 'v');
             const b = new AnimatedSprite(BARRIER.frames.map((n) => tex(n)));
             b.animationSpeed = BARRIER.fps / 60;
