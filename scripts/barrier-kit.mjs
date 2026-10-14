@@ -16,8 +16,9 @@
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
-/** Ancient violet (owner's pick of four colourways; Nex's barrier). Variants swap this ramp. */
-export const RAMP = { outline: '#1c0c2a', deep: '#3e1c5e', fill: '#6a2f94', mid: '#8240ac', light: '#9a52c4', rim: '#c88ce6', peak: '#f0d6fa' };
+/** Ancient violet (owner's pick of four colourways; Nex's barrier), then darker (owner: "can you make the barriers a more dark
+ *  purple?" — was fill #6a2f94 / light #9a52c4 / rim #c88ce6). Variants swap this ramp. */
+export const RAMP = { outline: '#120720', deep: '#2a0f44', fill: '#4a1c70', mid: '#5c2486', light: '#7034a0', rim: '#9c5cc4', peak: '#d6b0ec' };
 export const FRAMES = 240, FPS = 60; // a 4-s loop at display rate (owner: "the gates should animate slower", then "blocky" twice; was 26 at 13, 48 at 12, 120 at 30)
 const TAU = 2 * Math.PI;
 /** The knot floats like the boss portal (scripts/portal-kit.mjs; owner: "look at the animation of the boss portal and
