@@ -149,7 +149,7 @@ Every barrier is the master with three things swapped. Nothing else may differ:
 |---|---|---|---|---|
 | shortcut | a locked shortcut edge | Shortcut Rune / Null Shard (chance) | **the approved purple master** (owner 2026-10-14) | the knot |
 | vault | the vault's door | Vault Rune / Null Shard (chance) | **amber** (`AMBER`: fill #6e420c, light #a2661a, rim #cc9238) — built | **eye**: a bold lens lid, an iris with a slit pupil, the knot's spikes and thorns — built |
-| crypt | the bone door | Bone Rune only | **bone-green** (`BONE`: fill #22502f, light #3a7c48, rim #7cb07a, peak #dcecc4) — built | **skull and crossbones**: domed cranium, two sockets, a nose hole, teeth cut by 1-px gaps, the bones' knobbed ends on the knot's thorn diagonals — built |
+| crypt | the bone door | Bone Rune only | **bone grey** (`GREY`: fill #383a42, light #585b66, rim #9a9ca6, peak #e2e2e6) — built; bone-green was rejected ("looks like a poison room") | **crossed femurs**: two long bones in an X, knobbed ends on the knot's thorn diagonals, the bone rising right on top with an outline gap, a shine down its middle — built (the skull and crossbones was rejected with the green) |
 | challenge | a Challenge Door | its Combat Achievement (no item) | crimson | crossed blades |
 
 Colours and glyphs are proposals until the owner judges the master + the first variant in a real corridor.

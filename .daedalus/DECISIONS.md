@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-14 — **Crypt barrier: grey with crossed femurs, not bone-green with a skull.** Owner: the green skull "looks like a poison room"; they asked for a grey barrier with crossed femurs. Green now reads as poison here, so no gate should use it.
+
 - 2026-10-14 — **Vault barrier APPROVED** (amber + the eye; owner: "holy shit that eye looks sick"). The eye is the bar for the remaining gate emblems: bold shapes, the knot's thorns, one catchlight.
 
 - 2026-10-14 — **Gate barriers: the shortcut IS the approved purple master; the vault is amber with an eye.** Purple reads as plain magic, and the shortcut is the most common locked edge, so the barrier players see most is the approved one. The rarer gates get colours that say something (vault = treasure). Owner: "ait lets go with that then".

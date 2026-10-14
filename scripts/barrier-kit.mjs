@@ -259,30 +259,27 @@ function eyeMask(x, y) {
   return ((outer && !inner) || (iris && !pupil) || spike || thorn);
 }
 const eyeCore = (x, y) => x === KNOT.cx - 2 && (y === KNOT.cy - 2 || y === KNOT.cy - 1); // the iris catchlight, beside the pupil
-/** The crypt (barrier-02): a sickly bone-green, as dark as the approved purple. */
-export const BONE = { outline: '#07130b', deep: '#123020', fill: '#22502f', mid: '#2c643a', light: '#3a7c48', rim: '#7cb07a', peak: '#dcecc4' };
-/** The crypt's skull and crossbones, in the knot's language: a domed cranium with two big sockets and a nose hole, a narrower
- *  jaw with teeth cut by 1-px gaps, and four bones on the diagonals where the knot has its thorns. Same 27 × 29 box. */
-function skullMask(x, y) {
-  const { cx } = KNOT, X = x - cx;
-  const body = (g) => ((X / (7.8 + g)) ** 2 + ((y - 11.5) / (8 + g)) ** 2 <= 1 && y <= 18 + g) || (Math.abs(X) <= 5.2 + g - Math.max(0, y - 22) * 1.2 && y >= 17 && y <= 23 + g);
-  const socket = ((Math.abs(X) - 3.6) / 2.4) ** 2 + ((y - 11.5) / 2.4) ** 2 <= 1;
-  const nose = y >= 14.5 && y <= 17 && Math.abs(X) <= (y - 14) * 0.6;
-  const teeth = y >= 19 && y <= 22 && (X === -3 || X === 0 || X === 3), mouth = y === 19 && Math.abs(X) <= 4;
-  let bone = false; // crossed bones behind the skull, their knobbed ends out on the diagonals
-  for (const a of [0.8, 2.34, 3.94, 5.48]) {
-    const ux = Math.cos(a), uy = Math.sin(a), px = X, py = (y - 13) * 0.92;
-    const along = px * ux + py * uy, across = px * uy - py * ux;
-    if (along > 6 && along < 12.2 && Math.abs(across) <= 1.1) bone = true;
-    if (Math.hypot(along - 12, across - 1.5) <= 1.8 || Math.hypot(along - 12, across + 1.5) <= 1.8) bone = true;
-  }
-  return (body(0) && !socket && !nose && !teeth && !mouth) || (bone && !body(1.6)); // a gap of outline between bones and skull
+/** The crypt (barrier-02): bone grey, as dark as the approved purple (owner: green + a skull "looks like a poison room"). */
+export const GREY = { outline: '#0c0c10', deep: '#202228', fill: '#383a42', mid: '#464852', light: '#585b66', rim: '#9a9ca6', peak: '#e2e2e6' };
+/** The crypt's crossed femurs: two long bones in an X, a knobbed end on each of the knot's four thorn diagonals; the bone
+ *  rising to the right lies on top, an outline gap where it crosses the other. Same 27 × 29 box. */
+const FEMUR = { a: 0.86, half: 12.2, shaft: 1.9, knob: 2.3, knobAt: 2.1 };
+function femur(x, y, a, grow = 0) {
+  const ux = Math.cos(a), uy = Math.sin(a), px = x - KNOT.cx, py = y - KNOT.cy;
+  const along = px * ux + py * uy, across = px * uy - py * ux, end = Math.abs(along);
+  if (end <= FEMUR.half - 1 && Math.abs(across) <= FEMUR.shaft + grow) return true;
+  return Math.hypot(end - FEMUR.half, across - FEMUR.knobAt) <= FEMUR.knob + grow || Math.hypot(end - FEMUR.half, across + FEMUR.knobAt) <= FEMUR.knob + grow;
 }
-const skullCore = (x, y) => (x === KNOT.cx - 5 && y >= 7 && y <= 8) || (x === KNOT.cx - 4 && y === 6); // a shine on the dome
+const femursMask = (x, y) => femur(x, y, -FEMUR.a) || (femur(x, y, FEMUR.a) && !femur(x, y, -FEMUR.a, 1.2));
+const femursCore = (x, y) => { // a shine down the top bone's middle
+  const ux = Math.cos(-FEMUR.a), uy = Math.sin(-FEMUR.a), px = x - KNOT.cx, py = y - KNOT.cy;
+  const along = px * ux + py * uy, across = px * uy - py * ux;
+  return Math.abs(along) <= 5 && Math.abs(across) <= 0.5;
+};
 export const VARIANTS = {
   shortcut: { ramp: PURPLE, mask: knotMask, core: knotCore },
   vault: { ramp: AMBER, mask: eyeMask, core: eyeCore },
-  crypt: { ramp: BONE, mask: skullMask, core: skullCore },
+  crypt: { ramp: GREY, mask: femursMask, core: femursCore },
 };
 export const emblemPreview = (kind) => withRamp(VARIANTS[kind].ramp, () => emblemFront(VARIANTS[kind], { base: RAMP.fill, over: RAMP.mid, a: 0 }));
 const emblemFront = (v, fill) => emblem(KNOT.w, KNOT.h, v.mask, v.core, fill);

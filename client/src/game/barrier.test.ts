@@ -51,7 +51,7 @@ describe('barrier layers (barrier-02)', () => {
     }
   });
   it('colour each gate sheet as the master sheet mapped onto its ramp', () => {
-    for (const [kind, ramp] of [['vault', kit.AMBER], ['crypt', kit.BONE]] as const) {
+    for (const [kind, ramp] of [['vault', kit.AMBER], ['crypt', kit.GREY]] as const) {
       const purple = read('barrier_sheet_shortcut_v_f030'), sheet = read(`barrier_sheet_${kind}_v_f030`);
       expect(Buffer.from(kit.recolour(purple, ramp).data).equals(sheet.data), kind).toBe(true);
     }
