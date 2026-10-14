@@ -33,12 +33,16 @@ const set = (x, y, [r, g, b, a = 255]) => { const o = (y * 128 + x) * 4; out.dat
 // right: the inner face cols 62–65 + the shadowed outer col 79) with the render pillar's stone (doorway_north_02 cols 6–16, the
 // blocks between its outlines) widened to fill the 13 columns between — the render's own columns repeated, nothing drawn.
 const STONE = [6, 16]; // the render pillar's block columns
+const CAP = 6; // the cap block + its shade row (the mortar line under it is row 7) — kept as the render drew it (owner: the top parts show there are pillars)
 const widen = (c, n) => STONE[0] + Math.round((c * (STONE[1] - STONE[0])) / (n - 1)); // local col → source col
 for (const side of ['left', 'right']) {
   const cx = side === 'left' ? PILLAR.x : CELL_R();
   for (let y = 0; y < 23; y++) for (let c = 0; c < PILLAR.w; c++) {
     let px;
-    if (side === 'left') px = c === 0 || c >= 14 ? get(cor, c, 24 + y) : get(dw, widen(c - 1, 13), y);
+    if (y <= CAP) { // the capital: the render's cap rows at their full width (its outline marks the pillar), the band's lit edge outside it
+      if (side === 'left') px = c < 2 ? get(cor, c, 24 + y) : get(dw, c, y);
+      else px = c >= 16 ? get(cor, 62 + c, 24 + y) : get(dw, 17 - c, y);
+    } else if (side === 'left') px = c === 0 || c >= 14 ? get(cor, c, 24 + y) : get(dw, widen(c - 1, 13), y);
     else px = c <= 3 || c === 17 ? get(cor, 62 + c, 24 + y) : get(dw, widen(12 - (c - 4), 13), y);
     set(cx + c - OX, y, px);
   }
