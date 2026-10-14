@@ -12,6 +12,7 @@ Acceptance criteria:
 - [x] shortcut = the purple knot master
 - [x] vault = amber + eye — approved by the owner ("holy shit that eye looks sick", 2026-10-14)
 - [x] crypt = grey + crossed femurs, the darker take — approved by the owner ("yea i like this a bit more", 2026-10-14; the bone-green skull was rejected as "a poison room")
-- [ ] challenge = crimson + crossed swords (points up, hilts down, so not a second set of femurs) — built, preview `&kinds=crypt,challenge` (challenge south + east), waiting for the owner
-- [ ] each variant approved by the owner in a corridor, all four judged side by side in one capture
-- [ ] lint + tests green
+- [x] challenge = crimson + crossed swords, points up — approved by the owner ("yea thats clean", 2026-10-14)
+- [x] each variant approved by the owner in a corridor
+- [ ] all four judged side by side: `client/public/art/barrier-four-gates.png` + `/preview?scene=barrier&kinds=shortcut,vault,crypt,challenge` — shown, waiting for the owner
+- [x] lint + tests green

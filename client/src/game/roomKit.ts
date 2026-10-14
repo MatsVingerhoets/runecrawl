@@ -574,8 +574,9 @@ export const DOORWAY_NORTH = { x: CORRIDOR_V.x, y: 0, w: CORRIDOR_V.w, h: WALL_T
 export const DOOR_NORTH = { x: DOOR_X + 2, y: WALL_TOP - 39, w: CORRIDOR_FLOOR, h: 39 } as const;
 
 /** The barriers themselves (layers, gate kinds, dissolve) live in ./barrier.ts. */
-/** `kinds`: the gate kinds drawn on the north + west and the south + east corridors (`/preview?scene=barrier&kinds=vault,crypt`). */
-export const BARRIER_PREVIEW: { on: boolean; kinds: [BarrierKind, BarrierKind] } = { on: false, kinds: ['shortcut', 'vault'] };
+/** `kinds`: two gate kinds for the north + west and the south + east corridors (`/preview?scene=barrier&kinds=vault,crypt`), or
+ *  four for north, west, south, east (`&kinds=shortcut,vault,crypt,challenge`). */
+export const BARRIER_PREVIEW: { on: boolean; kinds: BarrierKind[] } = { on: false, kinds: ['shortcut', 'vault'] };
 /** The centre of a corridor's floor, relative to the origin of the room on its west ('h') or north ('v') side. */
 export function corridorFloorCentre(dir: 'h' | 'v'): { x: number; y: number } {
   const c = dir === 'h' ? CORRIDOR_H : CORRIDOR_V;

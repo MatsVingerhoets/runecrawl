@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-14 — **Challenge barrier APPROVED** (crimson + crossed swords; owner: "yea thats clean"). All four gate variants are approved one by one.
+
 - 2026-10-14 — **Barrier sheets are baked cropped to their used area** (`SHEET_CROP` in the kit and in `barrier.ts`, checked equal by the test). With the fourth gate the atlas grew to 1024 × 8192 and the headless board stopped loading. Cropping saves ~40 % per sheet, so four gates fit in 1024 × 4096 (filled to y 3246).
 
 - 2026-10-14 — **Challenge emblem: crossed swords, points up and hilts down**, so it never reads as the crypt's crossed femurs (both are an X).

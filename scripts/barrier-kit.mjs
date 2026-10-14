@@ -388,6 +388,7 @@ export const emblemDissolveName = (kind, o, k) => `barrier_emblem_${kind}_${o}_x
 /** The composite the client draws (sheet + emblem layers at the bob) — for the check against the approved frames. */
 export function composite(kind, o, f) {
   const t = f / FRAMES, p = (0.5 - 0.5 * Math.cos(TAU * t)) * 2, c = sheetFrame(o, f), v = VARIANTS[kind], b = bobAt(t);
+  if (kind !== 'shortcut') recolour(c.png, v.ramp); // the sheet in the gate's colours, as baked
   const [dx, dy] = o === 'v' ? [0, -b] : [b, 0];
   const lay = (layer, a) => { const e = emblemLayer(v, o, layer); for (let y = 0; y < e.h; y++) for (let x = 0; x < e.w; x++) { const i = (y * e.w + x) * 4; if (e.png.data[i + 3]) c.put(x + dx, y + dy, '#' + [0, 1, 2].map((k) => e.png.data[i + k].toString(16).padStart(2, '0')).join(''), Math.round(e.png.data[i + 3] * a)); } };
   lay('base', 1); if (p > 0) lay('mid', Math.min(1, p)); if (p > 1) lay('light', p - 1);

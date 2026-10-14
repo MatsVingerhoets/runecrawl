@@ -694,10 +694,10 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           if (!edge) continue;
           // a door carries no label or key sprite (owner 2026-10-11: "remove the bronze key as well, it's just in the way");
           // which key a door needs is told when the team tries to pass
-          // barrier-01/02: a barrier on a locked corridor (preview only until barrier-04). Preview: BARRIER_PREVIEW.kinds — the
-          // first on the north and west corridors, the second on the south and east, so each pair compares like for like
+          // barrier-01/02: a barrier on a locked corridor (preview only until barrier-04). Preview: BARRIER_PREVIEW.kinds — two
+          // (north + west, south + east: each pair compares like for like) or four (north, west, south, east)
           const bdir = dx ? 'h' : 'v';
-          const bkind: BarrierKind = BARRIER_PREVIEW.kinds[(dx ? x + 0.5 < (lab.cols - 1) / 2 : y + 0.5 < (lab.rows - 1) / 2) ? 0 : 1];
+          const bkind: BarrierKind = (() => { const near = dx ? x + 0.5 < (lab.cols - 1) / 2 : y + 0.5 < (lab.rows - 1) / 2, k = BARRIER_PREVIEW.kinds; return k.length === 4 ? k[(dx ? 1 : 0) + (near ? 0 : 2)]! : k[near ? 0 : 1]!; })();
           if (BARRIER_PREVIEW.on && edge.door && !edge.door.open && barrierReady(bkind, bdir)) {
             const fc = corridorFloorCentre(bdir);
             const b = makeBarrier(bkind, bdir);
