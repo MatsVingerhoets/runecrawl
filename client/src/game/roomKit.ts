@@ -574,7 +574,12 @@ export const DOOR_NORTH = { x: DOOR_X + 2, y: WALL_TOP - 39, w: CORRIDOR_FLOOR, 
 
 /** Barriers (barrier-01, art/ROOM-KIT.md §Barriers): the master across the corridor floor's centre. Preview-only until approved. */
 /** The master barrier (owner-approved 2026-10-14; scripts/barrier-kit.mjs): 'v' face-on in a vertical corridor, 'h' the sheet angled straight back in a horizontal one (east = mirrored). */
-export const BARRIER = { fps: 60, frames: (o: 'v' | 'h') => Array.from({ length: 240 }, (_, f) => `barrier_master_${o}_f${String(f).padStart(3, '0')}`) } as const;
+export const BARRIER = {
+  fps: 60,
+  frames: (o: 'v' | 'h') => Array.from({ length: 240 }, (_, f) => `barrier_master_${o}_f${String(f).padStart(3, '0')}`),
+  /** The one-shot dissolve (0.5 s at `fps`): starts from idle frame 0, so switch when the idle loop wraps; ends empty. */
+  dissolve: (o: 'v' | 'h') => Array.from({ length: 30 }, (_, f) => `barrier_master_${o}_x${String(f).padStart(2, '0')}`),
+} as const;
 export const BARRIER_PREVIEW = { on: false };
 /** The centre of a corridor's floor, relative to the origin of the room on its west ('h') or north ('v') side. */
 export function corridorFloorCentre(dir: 'h' | 'v'): { x: number; y: number } {

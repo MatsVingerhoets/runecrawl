@@ -703,6 +703,23 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
             // the side sheet leans toward the labyrinth's middle column (owner: the right one is the left one mirrored) — interim rule until barrier-04 decides
             if (dx && x + 0.5 >= (lab.cols - 1) / 2) b.scale.x = -1;
             contents.addChild(b);
+            const gone = BARRIER.dissolve(dx ? 'h' : 'v');
+            if (gone.every((n) => hasArt(n))) { // preview demo of the dissolve: every idle loop ends in it, then 1 s open, then the barrier is back
+              const idle = b.textures, goneTex = gone.map((n) => tex(n));
+              const cycle = (): void => {
+                b.onLoop = () => { // the idle loop just wrapped to frame 0 — the dissolve's first frame — so the switch does not pop
+                  b.onLoop = undefined;
+                  b.textures = goneTex;
+                  b.loop = false;
+                  b.onComplete = () => {
+                    b.visible = false;
+                    setTimeout(() => { if (b.destroyed) return; b.textures = idle; b.loop = true; b.visible = true; b.gotoAndPlay(0); cycle(); }, 1000);
+                  };
+                  b.gotoAndPlay(0);
+                };
+              };
+              cycle();
+            }
           }
           if (edge.oneWay) { // one-way passage: the kit marker (marker-kit 1), pointing along the allowed direction
             const ar = sprite('ui_marker_oneway_01');

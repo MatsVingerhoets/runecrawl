@@ -126,8 +126,10 @@ const RAG_SIDE = tongues([
   { at: 43, w: 6, lo: 1, hi: 5, n: 2, ph: 0.45 },
 ], 2);
 /** One column of the sheet: heights 0 (floor line) … depth + extra, bands by height, the top pixel faded by its fraction. */
-function sheetColumn(put, depth, extra, glow) {
-  const top = depth + extra;
+function sheetColumn(put, depth, extra, glow, cut = Infinity, fade = 1) {
+  const top = Math.min(depth + extra, cut); // the dissolve lowers `cut` (the sheet drains from the top) and `fade`
+  if (top <= 0) return;
+  const p0 = put; put = (h, tone, a) => p0(h, tone, Math.round(a * fade));
   for (let h = 0; h < Math.ceil(top); h++) {
     const d = glow(h), { tone, a } = bandAt(Math.min(h, depth - 1), depth, d); // the glow runs on up through the tongues
     const frac = Math.min(1, top - h);
@@ -136,13 +138,13 @@ function sheetColumn(put, depth, extra, glow) {
     if (h === Math.ceil(top) - 1) put(h, RAMP.rim, Math.round(90 * frac)); // a crest so the ragged edge reads
   }
 }
-function sheetFront(c, floorY, depth, glow, t) { // face-on: floor line on row floorY, height grows upward
-  for (let x = 0; x < c.w; x++) sheetColumn((h, tone, a) => c.put(x, floorY - h, tone, a), depth, RAG_FRONT(x, t), glow);
-  for (let x = 0; x < c.w; x++) { c.put(x, floorY, RAMP.rim); c.put(x, floorY - 1, RAMP.light, 200); } // the bright floor line
+function sheetFront(c, floorY, depth, glow, t, cut = () => Infinity, fade = 1, line = 1) { // face-on: floor line on row floorY, height grows upward
+  for (let x = 0; x < c.w; x++) sheetColumn((h, tone, a) => c.put(x, floorY - h, tone, a), depth, RAG_FRONT(x, t), glow, cut(x), fade);
+  if (line > 0) for (let x = 0; x < c.w; x++) { c.put(x, floorY, RAMP.rim, Math.round(255 * line)); c.put(x, floorY - 1, RAMP.light, Math.round(200 * line)); } // the bright floor line
 }
-function sheetSide(c, x0, depth, glow, t) { // angled straight back: floor line on column x0, height grows east
-  for (let y = 0; y < c.h; y++) sheetColumn((h, tone, a) => c.put(x0 + h, y, tone, a), depth, RAG_SIDE(y, t), glow);
-  for (let y = 0; y < c.h; y++) { c.put(x0, y, RAMP.rim); c.put(x0 + 1, y, RAMP.light, 200); }
+function sheetSide(c, x0, depth, glow, t, cut = () => Infinity, fade = 1, line = 1) { // angled straight back: floor line on column x0, height grows east
+  for (let y = 0; y < c.h; y++) sheetColumn((h, tone, a) => c.put(x0 + h, y, tone, a), depth, RAG_SIDE(y, t), glow, cut(y), fade);
+  if (line > 0) for (let y = 0; y < c.h; y++) { c.put(x0, y, RAMP.rim, Math.round(255 * line)); c.put(x0 + 1, y, RAMP.light, Math.round(200 * line)); }
 }
 
 // The sheet rises past the knot so it is fully engulfed (owner: it "stops somewhere halfway"): front 31 px base + tongues up to 9
@@ -178,8 +180,66 @@ function frame(o, f) {
   return c;
 }
 
+// --- the dissolve (barrier-01, owner: "try it and i will say if i like it or not"): a one-shot DISSOLVE_FRAMES at FPS
+// (0.5 s), starting from the idle loop's frame 0 (the renderer switches when the loop wraps, so there is no pop):
+//   0.00–0.15 s  the knot flares: its fill and edge fade up to the peak tone, the outline lifts to the deep tone
+//   0.10–0.35 s  the knot breaks into KNOT_PIECES wedges that drift apart and up (each its own speed), fading out
+//   0.05–0.45 s  the sheet drains from the top down — the ragged edge sinks, unevenly per column — and fades
+//   0.35–0.50 s  the bright floor line goes last
+export const DISSOLVE_FRAMES = 30;
+const KNOT_PIECES = 7;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const ease = (v) => v * v * (3 - 2 * v);
+/** The knot, flared by `k` (0 = idle, 1 = full flare): every non-outline pixel blended toward the peak tone. */
+function flared(knot, k) {
+  const c = canvas(knot.w, knot.h), [pr, pg, pb] = rgb(RAMP.peak), [dr, dg, db] = rgb(RAMP.deep), [or, og, ob] = rgb(RAMP.outline);
+  for (let i = 0; i < knot.png.data.length; i += 4) {
+    const d = knot.png.data, a = d[i + 3];
+    if (!a) continue;
+    const isOutline = d[i] === or && d[i + 1] === og && d[i + 2] === ob;
+    const [tr, tg, tb] = isOutline ? [dr, dg, db] : [pr, pg, pb], m = isOutline ? k * 0.35 : k * 0.55; // the outline stays dark enough that the knot keeps its shape
+    c.png.data[i] = Math.round(d[i] + (tr - d[i]) * m); c.png.data[i + 1] = Math.round(d[i + 1] + (tg - d[i + 1]) * m);
+    c.png.data[i + 2] = Math.round(d[i + 2] + (tb - d[i + 2]) * m); c.png.data[i + 3] = a;
+  }
+  return c;
+}
+/** The knot broken into wedges around its centre, each pushed out along its own direction (+ `up`), faded by `alpha`. */
+function shattered(dst, knot, ox, oy, s, alpha, up) {
+  const cx = knot.w / 2, cy = knot.h / 2;
+  for (let y = 0; y < knot.h; y++) for (let x = 0; x < knot.w; x++) {
+    const o = (y * knot.w + x) * 4, a = knot.png.data[o + 3];
+    if (!a) continue;
+    const ang = Math.atan2(y - cy, x - cx), piece = Math.floor(((ang + Math.PI) / TAU) * KNOT_PIECES) % KNOT_PIECES;
+    const mid = ((piece + 0.5) / KNOT_PIECES) * TAU - Math.PI, speed = 6 + ((piece * 5) % 7); // each wedge its own speed
+    const dx = Math.round(Math.cos(mid) * speed * s + up[0] * s), dy = Math.round(Math.sin(mid) * speed * s + up[1] * s);
+    dst.put(ox + x + dx, oy + y + dy, '#' + [0, 1, 2].map((i) => knot.png.data[o + i].toString(16).padStart(2, '0')).join(''), Math.round(a * alpha));
+  }
+}
+function dissolveFrame(o, f) {
+  const sec = (f / (DISSOLVE_FRAMES - 1)) * 0.5, at = (a, b) => clamp01((sec - a) / (b - a));
+  const flare = ease(at(0, 0.15)), brk = ease(at(0.1, 0.35)), drain = ease(at(0.05, 0.45)), line = 1 - ease(at(0.35, 0.5));
+  const knotA = 1 - at(0.15, 0.35), fill = { base: RAMP.fill, over: RAMP.mid, a: 0 }; // idle frame 0: fill, not yet breathing
+  // the top sinks as one slow wavy edge (neighbouring columns close together — fast variation read as a barcode); the sheet fades as it goes
+  const cutAt = (full) => (u) => full * (1 - clamp01(drain * (1.3 + 0.2 * Math.sin(u * 0.29 + 0.6) + 0.1 * Math.sin(u * 0.13 + 2)))); // ≥ 1 at the end: nothing left
+  const fade = 1 - 0.6 * drain;
+  if (o === 'v') {
+    const c = canvas(FRONT_W, FRONT_H);
+    sheetFront(c, FRONT_FLOOR, FRONT_DEPTH, glowAt(FRONT_DEPTH + 11, 0), 0, cutAt(FRONT_DEPTH + 11), fade, line);
+    const k = flared(knotFront(fill), flare), x = (c.w - k.w) >> 1, y = ((c.h - k.h) >> 1) - 1;
+    if (knotA > 0) shattered(c, k, x, y, brk, knotA, [0, -6]);
+    return c;
+  }
+  const c = canvas(48, 44);
+  sheetSide(c, SIDE_X0, SIDE_DEPTH, glowAt(SIDE_DEPTH + 8, 0), 0, cutAt(SIDE_DEPTH + 8), fade, line);
+  const k = flared(knotSide(SIDE_SQUASH, fill), flare);
+  if (knotA > 0) shattered(c, k, SIDE_X0 + SIDE_KNOT, (c.h - k.h) >> 1, brk * 0.7, knotA, [4, 0]); // up = east, squished like the knot
+  return c;
+}
+
 export const frameName = (o, f) => `barrier_master_${o}_f${String(f).padStart(3, '0')}`;
+export const dissolveName = (o, f) => `barrier_master_${o}_x${String(f).padStart(2, '0')}`;
 if (process.argv[1]?.endsWith('barrier-kit.mjs')) {
   for (const o of ['v', 'h']) for (let f = 0; f < FRAMES; f++) fs.writeFileSync(`art/gen/${frameName(o, f)}.png`, PNG.sync.write(frame(o, f).png));
-  console.log(`barrier_master: v ${FRONT_W}×${FRONT_H} + h 48×44, ${FRAMES} frames each at ${FPS} fps → art/gen/`);
+  for (const o of ['v', 'h']) for (let f = 0; f < DISSOLVE_FRAMES; f++) fs.writeFileSync(`art/gen/${dissolveName(o, f)}.png`, PNG.sync.write(dissolveFrame(o, f).png));
+  console.log(`barrier_master: v ${FRONT_W}×${FRONT_H} + h 48×44, ${FRAMES} idle frames + ${DISSOLVE_FRAMES} dissolve frames each at ${FPS} fps → art/gen/`);
 }
