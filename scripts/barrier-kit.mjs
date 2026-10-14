@@ -8,7 +8,7 @@
 //                                          down the corridor's centre, top and bottom level with the floor — + the WHOLE knot
 //                                          in its plane, squished to 0.36 (owner: angled, "straight back", "squish it more",
 //                                          keep the cross). East = this one mirrored (the renderer flips it).
-// Motion (owner 2026-10-14): a brighter band drifts up the sheet, floor line → top, once per loop; the knot's fill breathes
+// Motion (owner 2026-10-14): brighter bands rise up the sheet in a seamless loop (two, half a loop apart, floor line → tongues); the knot's fill breathes
 // fill → light → fill (faded, not stepped); the knot floats like the boss portal, lower and
 // slower (0–2 px eased, a 2-s float at 16 fps, whole pixels; on the side view "up" is east, the same 2 px). Band tones and alphas blend continuously. FRAMES frames at FPS = a 4-s seamless loop (owner: slower).
 // Shapes are geometry masks → dark outline + rim-lit edge + flat fill (the OSRS emblem language), sampled per screen pixel.
@@ -90,12 +90,12 @@ export const SIDE_SQUASH = 0.36;
 // --- the sheet: stepped bands by height above its floor line (Ferox), opaque low → faint high; a brighter band drifts up
 const BANDS = [200, 150, 120, 95, 78, 64, 54, 46]; // alpha per band, floor → top (the top raised so the ragged edge reads)
 const BAND_TONE = (b) => (b === 0 || b >= 4 ? RAMP.light : RAMP.fill);
-/** Band at height `h` (0 = just above the floor line) of a sheet `depth` tall, lifted by the drifting glow at `glowAt`:
+/** Band at height `h` (0 = just above the floor line) of a sheet `depth` tall, lifted by a drifting glow `d` px away:
  *  { tone, a }: colour and alpha. The glow lifts up to two bands at its centre, fading out over 2.5 px,
  *  and the alpha is interpolated between bands so the glow glides instead of jumping a band per step (owner: "blocky"). */
-function bandAt(h, depth, glowAt) {
+function bandAt(h, depth, d) { // d = distance (px) from this height to the nearest glow
   const b = Math.min(BANDS.length - 1, Math.floor(h / (depth / BANDS.length)));
-  const lift = Math.min(2, Math.max(0, 2.6 - Math.abs(h - glowAt))), e = Math.max(0, b - lift), lo = Math.floor(e);
+  const lift = Math.min(1, Math.max(0, 1.6 - d)), e = Math.max(0, b - lift), lo = Math.floor(e);
   const a = BANDS[lo] + (BANDS[Math.min(BANDS.length - 1, lo + 1)] - BANDS[lo]) * (e - lo);
   return { tone: mix(BAND_TONE(lo), BAND_TONE(Math.min(BANDS.length - 1, lo + 1)), e - lo), a: Math.round(a) }; // tone blended too, no flips
 }
@@ -125,21 +125,22 @@ const RAG_SIDE = tongues([
   { at: 43, w: 6, lo: 1, hi: 5, n: 2, ph: 0.45 },
 ], 2);
 /** One column of the sheet: heights 0 (floor line) … depth + extra, bands by height, the top pixel faded by its fraction. */
-function sheetColumn(put, depth, extra, glowAt) {
+function sheetColumn(put, depth, extra, glow) {
   const top = depth + extra;
   for (let h = 0; h < Math.ceil(top); h++) {
-    const { tone, a } = bandAt(Math.min(h, depth - 1), depth, glowAt);
+    const d = glow(h), { tone, a } = bandAt(Math.min(h, depth - 1), depth, d); // the glow runs on up through the tongues
     const frac = Math.min(1, top - h);
     put(h, tone, Math.round(a * frac));
+    if (d < GLOW_R) put(h, RAMP.light, Math.round(GLOW_A * (1 - d / GLOW_R) * frac)); // the glow's own light: as visible at the top as low down
     if (h === Math.ceil(top) - 1) put(h, RAMP.rim, Math.round(90 * frac)); // a crest so the ragged edge reads
   }
 }
-function sheetFront(c, floorY, depth, glowAt, t) { // face-on: floor line on row floorY, height grows upward
-  for (let x = 0; x < c.w; x++) sheetColumn((h, tone, a) => c.put(x, floorY - h, tone, a), depth, RAG_FRONT(x, t), glowAt);
+function sheetFront(c, floorY, depth, glow, t) { // face-on: floor line on row floorY, height grows upward
+  for (let x = 0; x < c.w; x++) sheetColumn((h, tone, a) => c.put(x, floorY - h, tone, a), depth, RAG_FRONT(x, t), glow);
   for (let x = 0; x < c.w; x++) { c.put(x, floorY, RAMP.rim); c.put(x, floorY - 1, RAMP.light, 200); } // the bright floor line
 }
-function sheetSide(c, x0, depth, glowAt, t) { // angled straight back: floor line on column x0, height grows east
-  for (let y = 0; y < c.h; y++) sheetColumn((h, tone, a) => c.put(x0 + h, y, tone, a), depth, RAG_SIDE(y, t), glowAt);
+function sheetSide(c, x0, depth, glow, t) { // angled straight back: floor line on column x0, height grows east
+  for (let y = 0; y < c.h; y++) sheetColumn((h, tone, a) => c.put(x0 + h, y, tone, a), depth, RAG_SIDE(y, t), glow);
   for (let y = 0; y < c.h; y++) { c.put(x0, y, RAMP.rim); c.put(x0 + 1, y, RAMP.light, 200); }
 }
 
@@ -147,20 +148,30 @@ function sheetSide(c, x0, depth, glowAt, t) { // angled straight back: floor lin
 // (was 26, the knot's top half stuck out), side 20 + tongues up to 6 (was 18). The front sprite grew 8 px top AND bottom (48 → 64) so
 // its centre — the renderer's anchor — and so the floor line stay where they were.
 const FRONT_W = 44, FRONT_H = 64, FRONT_FLOOR = 44, FRONT_DEPTH = 29, SIDE_DEPTH = 20, SIDE_X0 = 15, SIDE_KNOT = 4;
-/** One frame of the loop. `glowAt` travels from below the floor line to past the top; the knot's fill breathes. */
+/** The rising glow as a continuous loop (owner: "there is a color animation going upward, this looks a bit weird right now,
+ *  can you take this in loop"): GLOWS bright bands spaced evenly over the loop, each rising from below the floor line to
+ *  past the tallest tongue and wrapping round unseen, so one is always on its way up — no stall at the old sheet top, no
+ *  restart. Returns the distance from height h to the nearest band at time t. */
+const GLOWS = 2, GLOW_R = 3, GLOW_A = 70; // two bands; each ~5 px tall, a light overlay up to alpha 70 at its centre
+const glowAt = (span, t) => (h) => {
+  let d = Infinity;
+  for (let k = 0; k < GLOWS; k++) d = Math.min(d, Math.abs(h - ((((t + k / GLOWS) % 1) * (span + 6)) - 3)));
+  return d;
+};
+/** One frame of the loop: the glows rise, the tongues move, the knot's fill breathes and the knot floats. */
 function frame(o, f) {
   const t = f / FRAMES, pulse = 0.5 - 0.5 * Math.cos(TAU * t);
   const p = pulse * 2, fill = p < 1 ? { base: RAMP.fill, over: RAMP.mid, a: Math.round(255 * p) } : { base: RAMP.mid, over: RAMP.light, a: Math.round(255 * (p - 1)) }; // fades fill → mid → light, not 3 hard steps
   const rise = bobRise(t);
   if (o === 'v') {
     const c = canvas(FRONT_W, FRONT_H);
-    sheetFront(c, FRONT_FLOOR, FRONT_DEPTH, -3 + t * (FRONT_DEPTH + 6), t);
+    sheetFront(c, FRONT_FLOOR, FRONT_DEPTH, glowAt(FRONT_DEPTH + 11, t), t);
     const k = knotFront(fill);
     blit(c, k, (c.w - k.w) >> 1, ((c.h - k.h) >> 1) - 1 - Math.round(BOB * rise));
     return c;
   }
   const c = canvas(48, 44);
-  sheetSide(c, SIDE_X0, SIDE_DEPTH, -3 + t * (SIDE_DEPTH + 6), t);
+  sheetSide(c, SIDE_X0, SIDE_DEPTH, glowAt(SIDE_DEPTH + 8, t), t);
   const k = knotSide(SIDE_SQUASH, fill);
   blit(c, k, SIDE_X0 + SIDE_KNOT + Math.round(BOB * rise), (c.h - k.h) >> 1); // up = east here, the same BOB
   return c;
