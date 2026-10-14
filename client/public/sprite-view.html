@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Sprite viewer (STANDARDS §Sprite authoring, rule 4): atlas sprites at a big zoom with a pixel grid, stacked with rulers, so a
+     piece is judged pixel by pixel beside its neighbours BEFORE the in-room capture.
+     /sprite-view.html?sprites=wall_top_door_01,wall_top_01,corridor_vertical_01&zoom=8   (grid=0 hides the grid) -->
+<html><head><meta charset="utf-8"><title>loading</title>
+<style>body{margin:0;background:#1a1410;color:#c9b68c;font:12px monospace}canvas{display:block;image-rendering:pixelated}</style></head>
+<body><canvas id="c"></canvas><script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const names = (q.get('sprites') || 'wall_top_01').split(',');
+  const Z = +(q.get('zoom') || 8), GRID = q.get('grid') !== '0', PAD = 24, GAP = 16;
+  const atlas = await (await fetch('/tiles/runecrawl-32.json', { cache: 'no-store' })).json();
+  const img = new Image(); img.src = '/tiles/runecrawl-32.png?' + Date.now(); await img.decode();
+  const frames = names.map((n) => ({ n, f: atlas.frames[n]?.frame })).filter((x) => x.f);
+  const W = Math.max(...frames.map((x) => x.f.w)) * Z + PAD * 2, H = frames.reduce((s, x) => s + x.f.h * Z + GAP + 14, PAD) + PAD;
+  const c = document.getElementById('c'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#1a1410'; g.fillRect(0, 0, W, H);
+  let y = PAD;
+  for (const { n, f } of frames) {
+    g.fillStyle = '#c9b68c'; g.font = '12px monospace'; g.fillText(`${n}  ${f.w}×${f.h}  @${Z}×`, PAD, y + 10); y += 14;
+    g.drawImage(img, f.x, f.y, f.w, f.h, PAD, y, f.w * Z, f.h * Z);
+    if (GRID) {
+      g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1;
+      for (let i = 0; i <= f.w; i++) { g.beginPath(); g.moveTo(PAD + i * Z + 0.5, y); g.lineTo(PAD + i * Z + 0.5, y + f.h * Z); g.stroke(); }
+      for (let j = 0; j <= f.h; j++) { g.beginPath(); g.moveTo(PAD, y + j * Z + 0.5); g.lineTo(PAD + f.w * Z, y + j * Z + 0.5); g.stroke(); }
+      g.strokeStyle = 'rgba(255,220,120,0.35)';
+      for (let i = 0; i <= f.w; i += 8) { g.beginPath(); g.moveTo(PAD + i * Z + 0.5, y); g.lineTo(PAD + i * Z + 0.5, y + f.h * Z); g.stroke(); }
+      for (let j = 0; j <= f.h; j += 8) { g.beginPath(); g.moveTo(PAD, y + j * Z + 0.5); g.lineTo(PAD + f.w * Z, y + j * Z + 0.5); g.stroke(); }
+      g.fillStyle = '#c9b68c'; g.font = '9px monospace';
+      for (let i = 0; i < f.w; i += 8) g.fillText(i, PAD + i * Z + 1, y - 2 + 0);
+      for (let j = 0; j < f.h; j += 8) g.fillText(j, 2, y + j * Z + 9);
+    }
+    y += f.h * Z + GAP;
+  }
+  document.title = 'ready';
+})();
+</script></body></html>

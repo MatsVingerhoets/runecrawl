@@ -123,21 +123,19 @@ nothing redrawn or recoloured. The render is pixel art shown at 6.355 screen px 
 room is 159 drawn px wide against our 160-px cell, so each drawn pixel is lifted once at the board's own density with
 all its detail. A 1× copy of the whole render: `/art/reference-render-1x.png` (`-zoom4.png`).
 
-**North doorway = the wall band itself + the door** (owner 2026-10-14, "one piece": the earlier overlay structure
-(`doorway_north_01/02`, now in `art/gen/candidates/`) stacked five sprites inside 80 × 24 — wall blocks, door strip, corridor end
-block, pillars, lintel — and every edge disagreed: a 3-px black bar where the pillar's outline met the wall's mortar joint,
-a double dark line under the corridor's end block, the old door strip's jambs under the lintel, three different base lines.
-`scripts/wall-top-door.mjs` bakes it all into one sprite; sheet `/art/wall-top-door.png` = plain band | doorway band, 4×):
+**North doorway = the wall band itself + the door** (owner 2026-10-14, "one piece"; then "not drawing blind": the band is a TEXT
+MAP, `art/maps/wall_top_door_01.pix`, built by `scripts/pixmap.mjs` — STANDARDS §Sprite authoring. The earlier overlay structure
+(`doorway_north_01/02`, in `art/gen/candidates/`) and the render-sampled bands (stretched columns = "a muddle of pixels") are gone):
 
 | part | sprite | where (room px) | what |
 |---|---|---|---|
-| doorway band | `wall_top_door_01` 128 × 24 | (16, 0), in place of `wall_top_01` (and `door_top_01`) whenever the north has a gate state; footprint `DOORWAY_NORTH` (40, 0) 80 × 24 is wear keep-out | `wall_top_01` with the pillars filling the corridor bands' full 18-px columns x 40–57 / 102–119 (owner: as wide as the pathway's wall): the band's own edge columns (`corridor_vertical_01` — lit outer col, dark inner face) around the render pillar's stone (`doorway_north_02` cols 6–16, the blocks between its outlines) widened by repeating its own columns, under the render's cap (rows 0–6 as drawn, its outline marks the pillar top), so the hallway wall runs straight down into the room and the wall's mortar joint at x 39 / 120 is the only seam; feet on the wall's base line (row 23); the render's lintel (wall palette) on rows 0–3 over the 44-px opening with its underside line on row 4; under it the corridor floor continues (lit edge included, the lintel's shadow on its first row), no base line — an opening the floor runs through |
+| doorway band | `wall_top_door_01` 128 × 24 | (16, 0), in place of `wall_top_01` (and `door_top_01`) whenever the north has a gate state; footprint `DOORWAY_NORTH` (40, 0) 80 × 24 is wear keep-out | the wall band in the kit's own block language: the beam (rows 0–6: lit top, lit face, lit ledge as the wall has them, face, shade, dark underline) split by [shade dark lit] joints into cap (x 40–59) / lintel (60–99) / cap (100–119), caps 2 px proud over the opening; the shafts (rows 7–22, x 40–57 / 102–119) = the corridor band's own block, pixel-identical (`same:` checks), on the wall's base line; the opening (x 58–101) = the corridor floor continued, no base line; the wall verbatim outside, its eye carving replaced by plain face where the right pillar cuts it |
 | door | `door_north_01` 44 × 39 | (58, −15) (`DOOR_NORTH`): in the structure's opening, under the lintel, bottom on the top band's bottom edge | the barred leaf with hinges and lock; 42 → 44 by one plain panel column in two panels (bars stay even). Drawn when the north gate is closed; the structure stays when open |
 | closed, west / east | `gate_top_side_01` 10 × 41 | (3, 63) / (147, 63) (`GATE_TOP`) | top-down: the gate's lintel beam = the door's top part in the wall line (interim, until the sides get their parts) |
 | open, any side | `gate_open_<side>_01` | `GATE_OPEN` | the render's swung-open south leaf (masked to its outline), turned per side (interim) |
 | closed, south | `gate_north_01` 41 × 49 | `GATE_FACE_SOUTH` (59, 143) | the whole render gate face-on (placeholder until the south gets its parts) |
 
-Captures: `/art/wall-top-door-fit.png` (zoom 1), `/art/wall-top-door-fit-zoom4.png` (4×) — the middle room's north doorway
+Captures: `/art/wall-top-door-view8.png` (the band beside `wall_top_01` at 8× with the grid), `/art/wall-top-door-fit.png` (zoom 1), `/art/wall-top-door-fit-zoom4.png` (4×) — the middle room's north doorway
 with its corridor. Dev preview `/preview?scene=doorway&gates=1` (`RoomSpec.gates` per side, `GATE_PREVIEW`); no
 gameplay wiring until approved.
 
