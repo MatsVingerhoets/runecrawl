@@ -10,7 +10,7 @@
 //                                          keep the cross). East = this one mirrored (the renderer flips it).
 // Motion (owner 2026-10-14): a brighter band drifts up the sheet, floor line → top, once per loop; the knot's fill breathes
 // fill → light → fill (faded, not stepped); the knot floats like the boss portal, lower and
-// slower (0–4 px eased, a 2-s float at 16 fps, whole pixels; on the side view "up" is east, the same 4 px). Band tones and alphas blend continuously. FRAMES frames at FPS = a 4-s seamless loop (owner: slower).
+// slower (0–2 px eased, a 2-s float at 16 fps, whole pixels; on the side view "up" is east, the same 2 px). Band tones and alphas blend continuously. FRAMES frames at FPS = a 4-s seamless loop (owner: slower).
 // Shapes are geometry masks → dark outline + rim-lit edge + flat fill (the OSRS emblem language), sampled per screen pixel.
 // Usage: node scripts/barrier-kit.mjs → art/gen/barrier_master_<v|h>_f00.png … (FRAMES each)
 import fs from 'node:fs';
@@ -25,7 +25,7 @@ const TAU = 2 * Math.PI;
  *  sampled at the portal's 16 fps. Lower = a shorter float, so the pixel steps stay as close together as the portal's. Why the portal reads smooth and the earlier knots did not: it covers 6 px in 1 s, so mid-float it steps a pixel
  *  every 0.06–0.13 s and the eye sees motion; the knot's 3–4 px (owner: "a bit less") stepped every 0.15–0.38 s, slow
  *  enough to see each pixel hop. With whole pixels, a smaller lift over the same time = slower = choppier. */
-export const BOB = 4, BOBS = 2, BOB_FPS = 16; // 4 px in a 2-s float (owner: "now slow down the animation"; was 1.33 s): a step every ~0.15–0.2 s mid-move
+export const BOB = 2, BOBS = 2, BOB_FPS = 16; // 2 px in a 2-s float (owner: "now slow down the animation", then "reduce the height difference by 40%": 4 × 0.6 = 2.4 → 2 whole px)
 const bobRise = (t) => { const u = Math.floor(((BOBS * t) % 1) * BOB_FPS * 2) / (BOB_FPS * 2); return 0.5 - 0.5 * Math.cos(TAU * u); };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
