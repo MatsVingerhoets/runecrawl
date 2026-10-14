@@ -209,868 +209,2164 @@
       "$comment": "The render's north gate, whole (lintel + barred leaf with hinges and lock), cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs. Its place on the north door is GATE_NORTH (centred, 24 px up the corridor); not drawn yet — the north design comes after the side pair."
     },
     {
-      "name": "barrier_master_v_f00",
-      "file": "barrier_master_v_f00.png",
+      "name": "barrier_master_v_f000",
+      "file": "barrier_master_v_f000.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 0 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 0 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f01",
-      "file": "barrier_master_v_f01.png",
+      "name": "barrier_master_v_f001",
+      "file": "barrier_master_v_f001.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 1 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 1 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f02",
-      "file": "barrier_master_v_f02.png",
+      "name": "barrier_master_v_f002",
+      "file": "barrier_master_v_f002.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 2 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 2 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f03",
-      "file": "barrier_master_v_f03.png",
+      "name": "barrier_master_v_f003",
+      "file": "barrier_master_v_f003.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 3 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 3 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f04",
-      "file": "barrier_master_v_f04.png",
+      "name": "barrier_master_v_f004",
+      "file": "barrier_master_v_f004.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 4 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 4 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f05",
-      "file": "barrier_master_v_f05.png",
+      "name": "barrier_master_v_f005",
+      "file": "barrier_master_v_f005.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 5 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 5 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f06",
-      "file": "barrier_master_v_f06.png",
+      "name": "barrier_master_v_f006",
+      "file": "barrier_master_v_f006.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 6 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 6 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f07",
-      "file": "barrier_master_v_f07.png",
+      "name": "barrier_master_v_f007",
+      "file": "barrier_master_v_f007.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 7 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 7 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f08",
-      "file": "barrier_master_v_f08.png",
+      "name": "barrier_master_v_f008",
+      "file": "barrier_master_v_f008.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 8 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 8 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f09",
-      "file": "barrier_master_v_f09.png",
+      "name": "barrier_master_v_f009",
+      "file": "barrier_master_v_f009.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 9 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 9 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f10",
-      "file": "barrier_master_v_f10.png",
+      "name": "barrier_master_v_f010",
+      "file": "barrier_master_v_f010.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 10 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 10 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f11",
-      "file": "barrier_master_v_f11.png",
+      "name": "barrier_master_v_f011",
+      "file": "barrier_master_v_f011.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 11 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 11 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f12",
-      "file": "barrier_master_v_f12.png",
+      "name": "barrier_master_v_f012",
+      "file": "barrier_master_v_f012.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 12 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 12 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f13",
-      "file": "barrier_master_v_f13.png",
+      "name": "barrier_master_v_f013",
+      "file": "barrier_master_v_f013.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 13 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 13 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f14",
-      "file": "barrier_master_v_f14.png",
+      "name": "barrier_master_v_f014",
+      "file": "barrier_master_v_f014.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 14 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 14 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f15",
-      "file": "barrier_master_v_f15.png",
+      "name": "barrier_master_v_f015",
+      "file": "barrier_master_v_f015.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 15 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 15 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f16",
-      "file": "barrier_master_v_f16.png",
+      "name": "barrier_master_v_f016",
+      "file": "barrier_master_v_f016.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 16 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 16 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f17",
-      "file": "barrier_master_v_f17.png",
+      "name": "barrier_master_v_f017",
+      "file": "barrier_master_v_f017.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 17 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 17 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f18",
-      "file": "barrier_master_v_f18.png",
+      "name": "barrier_master_v_f018",
+      "file": "barrier_master_v_f018.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 18 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 18 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f19",
-      "file": "barrier_master_v_f19.png",
+      "name": "barrier_master_v_f019",
+      "file": "barrier_master_v_f019.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 19 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 19 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f20",
-      "file": "barrier_master_v_f20.png",
+      "name": "barrier_master_v_f020",
+      "file": "barrier_master_v_f020.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 20 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 20 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f21",
-      "file": "barrier_master_v_f21.png",
+      "name": "barrier_master_v_f021",
+      "file": "barrier_master_v_f021.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 21 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 21 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f22",
-      "file": "barrier_master_v_f22.png",
+      "name": "barrier_master_v_f022",
+      "file": "barrier_master_v_f022.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 22 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 22 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f23",
-      "file": "barrier_master_v_f23.png",
+      "name": "barrier_master_v_f023",
+      "file": "barrier_master_v_f023.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 23 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 23 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f24",
-      "file": "barrier_master_v_f24.png",
+      "name": "barrier_master_v_f024",
+      "file": "barrier_master_v_f024.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 24 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 24 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f25",
-      "file": "barrier_master_v_f25.png",
+      "name": "barrier_master_v_f025",
+      "file": "barrier_master_v_f025.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 25 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 25 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f26",
-      "file": "barrier_master_v_f26.png",
+      "name": "barrier_master_v_f026",
+      "file": "barrier_master_v_f026.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 26 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 26 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f27",
-      "file": "barrier_master_v_f27.png",
+      "name": "barrier_master_v_f027",
+      "file": "barrier_master_v_f027.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 27 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 27 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f28",
-      "file": "barrier_master_v_f28.png",
+      "name": "barrier_master_v_f028",
+      "file": "barrier_master_v_f028.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 28 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 28 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f29",
-      "file": "barrier_master_v_f29.png",
+      "name": "barrier_master_v_f029",
+      "file": "barrier_master_v_f029.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 29 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 29 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f30",
-      "file": "barrier_master_v_f30.png",
+      "name": "barrier_master_v_f030",
+      "file": "barrier_master_v_f030.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 30 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 30 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f31",
-      "file": "barrier_master_v_f31.png",
+      "name": "barrier_master_v_f031",
+      "file": "barrier_master_v_f031.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 31 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 31 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f32",
-      "file": "barrier_master_v_f32.png",
+      "name": "barrier_master_v_f032",
+      "file": "barrier_master_v_f032.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 32 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 32 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f33",
-      "file": "barrier_master_v_f33.png",
+      "name": "barrier_master_v_f033",
+      "file": "barrier_master_v_f033.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 33 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 33 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f34",
-      "file": "barrier_master_v_f34.png",
+      "name": "barrier_master_v_f034",
+      "file": "barrier_master_v_f034.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 34 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 34 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f35",
-      "file": "barrier_master_v_f35.png",
+      "name": "barrier_master_v_f035",
+      "file": "barrier_master_v_f035.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 35 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 35 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f36",
-      "file": "barrier_master_v_f36.png",
+      "name": "barrier_master_v_f036",
+      "file": "barrier_master_v_f036.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 36 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 36 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f37",
-      "file": "barrier_master_v_f37.png",
+      "name": "barrier_master_v_f037",
+      "file": "barrier_master_v_f037.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 37 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 37 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f38",
-      "file": "barrier_master_v_f38.png",
+      "name": "barrier_master_v_f038",
+      "file": "barrier_master_v_f038.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 38 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 38 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f39",
-      "file": "barrier_master_v_f39.png",
+      "name": "barrier_master_v_f039",
+      "file": "barrier_master_v_f039.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 39 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 39 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f40",
-      "file": "barrier_master_v_f40.png",
+      "name": "barrier_master_v_f040",
+      "file": "barrier_master_v_f040.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 40 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 40 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f41",
-      "file": "barrier_master_v_f41.png",
+      "name": "barrier_master_v_f041",
+      "file": "barrier_master_v_f041.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 41 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 41 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f42",
-      "file": "barrier_master_v_f42.png",
+      "name": "barrier_master_v_f042",
+      "file": "barrier_master_v_f042.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 42 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 42 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f43",
-      "file": "barrier_master_v_f43.png",
+      "name": "barrier_master_v_f043",
+      "file": "barrier_master_v_f043.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 43 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 43 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f44",
-      "file": "barrier_master_v_f44.png",
+      "name": "barrier_master_v_f044",
+      "file": "barrier_master_v_f044.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 44 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 44 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f45",
-      "file": "barrier_master_v_f45.png",
+      "name": "barrier_master_v_f045",
+      "file": "barrier_master_v_f045.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 45 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 45 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f46",
-      "file": "barrier_master_v_f46.png",
+      "name": "barrier_master_v_f046",
+      "file": "barrier_master_v_f046.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 46 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 46 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_v_f47",
-      "file": "barrier_master_v_f47.png",
+      "name": "barrier_master_v_f047",
+      "file": "barrier_master_v_f047.png",
       "w": 44,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 47 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 47 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f00",
-      "file": "barrier_master_h_f00.png",
+      "name": "barrier_master_v_f048",
+      "file": "barrier_master_v_f048.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 48 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f049",
+      "file": "barrier_master_v_f049.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 49 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f050",
+      "file": "barrier_master_v_f050.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 50 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f051",
+      "file": "barrier_master_v_f051.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 51 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f052",
+      "file": "barrier_master_v_f052.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 52 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f053",
+      "file": "barrier_master_v_f053.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 53 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f054",
+      "file": "barrier_master_v_f054.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 54 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f055",
+      "file": "barrier_master_v_f055.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 55 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f056",
+      "file": "barrier_master_v_f056.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 56 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f057",
+      "file": "barrier_master_v_f057.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 57 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f058",
+      "file": "barrier_master_v_f058.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 58 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f059",
+      "file": "barrier_master_v_f059.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 59 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f060",
+      "file": "barrier_master_v_f060.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 60 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f061",
+      "file": "barrier_master_v_f061.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 61 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f062",
+      "file": "barrier_master_v_f062.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 62 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f063",
+      "file": "barrier_master_v_f063.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 63 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f064",
+      "file": "barrier_master_v_f064.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 64 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f065",
+      "file": "barrier_master_v_f065.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 65 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f066",
+      "file": "barrier_master_v_f066.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 66 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f067",
+      "file": "barrier_master_v_f067.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 67 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f068",
+      "file": "barrier_master_v_f068.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 68 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f069",
+      "file": "barrier_master_v_f069.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 69 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f070",
+      "file": "barrier_master_v_f070.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 70 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f071",
+      "file": "barrier_master_v_f071.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 71 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f072",
+      "file": "barrier_master_v_f072.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 72 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f073",
+      "file": "barrier_master_v_f073.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 73 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f074",
+      "file": "barrier_master_v_f074.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 74 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f075",
+      "file": "barrier_master_v_f075.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 75 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f076",
+      "file": "barrier_master_v_f076.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 76 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f077",
+      "file": "barrier_master_v_f077.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 77 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f078",
+      "file": "barrier_master_v_f078.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 78 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f079",
+      "file": "barrier_master_v_f079.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 79 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f080",
+      "file": "barrier_master_v_f080.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 80 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f081",
+      "file": "barrier_master_v_f081.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 81 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f082",
+      "file": "barrier_master_v_f082.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 82 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f083",
+      "file": "barrier_master_v_f083.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 83 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f084",
+      "file": "barrier_master_v_f084.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 84 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f085",
+      "file": "barrier_master_v_f085.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 85 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f086",
+      "file": "barrier_master_v_f086.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 86 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f087",
+      "file": "barrier_master_v_f087.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 87 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f088",
+      "file": "barrier_master_v_f088.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 88 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f089",
+      "file": "barrier_master_v_f089.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 89 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f090",
+      "file": "barrier_master_v_f090.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 90 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f091",
+      "file": "barrier_master_v_f091.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 91 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f092",
+      "file": "barrier_master_v_f092.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 92 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f093",
+      "file": "barrier_master_v_f093.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 93 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f094",
+      "file": "barrier_master_v_f094.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 94 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f095",
+      "file": "barrier_master_v_f095.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 95 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f096",
+      "file": "barrier_master_v_f096.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 96 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f097",
+      "file": "barrier_master_v_f097.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 97 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f098",
+      "file": "barrier_master_v_f098.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 98 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f099",
+      "file": "barrier_master_v_f099.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 99 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f100",
+      "file": "barrier_master_v_f100.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 100 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f101",
+      "file": "barrier_master_v_f101.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 101 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f102",
+      "file": "barrier_master_v_f102.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 102 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f103",
+      "file": "barrier_master_v_f103.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 103 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f104",
+      "file": "barrier_master_v_f104.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 104 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f105",
+      "file": "barrier_master_v_f105.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 105 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f106",
+      "file": "barrier_master_v_f106.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 106 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f107",
+      "file": "barrier_master_v_f107.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 107 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f108",
+      "file": "barrier_master_v_f108.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 108 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f109",
+      "file": "barrier_master_v_f109.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 109 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f110",
+      "file": "barrier_master_v_f110.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 110 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f111",
+      "file": "barrier_master_v_f111.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 111 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f112",
+      "file": "barrier_master_v_f112.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 112 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f113",
+      "file": "barrier_master_v_f113.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 113 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f114",
+      "file": "barrier_master_v_f114.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 114 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f115",
+      "file": "barrier_master_v_f115.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 115 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f116",
+      "file": "barrier_master_v_f116.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 116 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f117",
+      "file": "barrier_master_v_f117.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 117 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f118",
+      "file": "barrier_master_v_f118.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 118 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_v_f119",
+      "file": "barrier_master_v_f119.png",
+      "w": 44,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), vertical corridor, face-on, frame 119 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f000",
+      "file": "barrier_master_h_f000.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 0 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 0 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f01",
-      "file": "barrier_master_h_f01.png",
+      "name": "barrier_master_h_f001",
+      "file": "barrier_master_h_f001.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 1 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 1 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f02",
-      "file": "barrier_master_h_f02.png",
+      "name": "barrier_master_h_f002",
+      "file": "barrier_master_h_f002.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 2 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 2 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f03",
-      "file": "barrier_master_h_f03.png",
+      "name": "barrier_master_h_f003",
+      "file": "barrier_master_h_f003.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 3 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 3 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f04",
-      "file": "barrier_master_h_f04.png",
+      "name": "barrier_master_h_f004",
+      "file": "barrier_master_h_f004.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 4 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 4 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f05",
-      "file": "barrier_master_h_f05.png",
+      "name": "barrier_master_h_f005",
+      "file": "barrier_master_h_f005.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 5 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 5 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f06",
-      "file": "barrier_master_h_f06.png",
+      "name": "barrier_master_h_f006",
+      "file": "barrier_master_h_f006.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 6 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 6 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f07",
-      "file": "barrier_master_h_f07.png",
+      "name": "barrier_master_h_f007",
+      "file": "barrier_master_h_f007.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 7 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 7 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f08",
-      "file": "barrier_master_h_f08.png",
+      "name": "barrier_master_h_f008",
+      "file": "barrier_master_h_f008.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 8 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 8 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f09",
-      "file": "barrier_master_h_f09.png",
+      "name": "barrier_master_h_f009",
+      "file": "barrier_master_h_f009.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 9 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 9 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f10",
-      "file": "barrier_master_h_f10.png",
+      "name": "barrier_master_h_f010",
+      "file": "barrier_master_h_f010.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 10 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 10 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f11",
-      "file": "barrier_master_h_f11.png",
+      "name": "barrier_master_h_f011",
+      "file": "barrier_master_h_f011.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 11 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 11 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f12",
-      "file": "barrier_master_h_f12.png",
+      "name": "barrier_master_h_f012",
+      "file": "barrier_master_h_f012.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 12 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 12 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f13",
-      "file": "barrier_master_h_f13.png",
+      "name": "barrier_master_h_f013",
+      "file": "barrier_master_h_f013.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 13 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 13 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f14",
-      "file": "barrier_master_h_f14.png",
+      "name": "barrier_master_h_f014",
+      "file": "barrier_master_h_f014.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 14 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 14 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f15",
-      "file": "barrier_master_h_f15.png",
+      "name": "barrier_master_h_f015",
+      "file": "barrier_master_h_f015.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 15 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 15 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f16",
-      "file": "barrier_master_h_f16.png",
+      "name": "barrier_master_h_f016",
+      "file": "barrier_master_h_f016.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 16 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 16 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f17",
-      "file": "barrier_master_h_f17.png",
+      "name": "barrier_master_h_f017",
+      "file": "barrier_master_h_f017.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 17 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 17 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f18",
-      "file": "barrier_master_h_f18.png",
+      "name": "barrier_master_h_f018",
+      "file": "barrier_master_h_f018.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 18 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 18 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f19",
-      "file": "barrier_master_h_f19.png",
+      "name": "barrier_master_h_f019",
+      "file": "barrier_master_h_f019.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 19 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 19 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f20",
-      "file": "barrier_master_h_f20.png",
+      "name": "barrier_master_h_f020",
+      "file": "barrier_master_h_f020.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 20 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 20 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f21",
-      "file": "barrier_master_h_f21.png",
+      "name": "barrier_master_h_f021",
+      "file": "barrier_master_h_f021.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 21 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 21 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f22",
-      "file": "barrier_master_h_f22.png",
+      "name": "barrier_master_h_f022",
+      "file": "barrier_master_h_f022.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 22 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 22 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f23",
-      "file": "barrier_master_h_f23.png",
+      "name": "barrier_master_h_f023",
+      "file": "barrier_master_h_f023.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 23 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 23 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f24",
-      "file": "barrier_master_h_f24.png",
+      "name": "barrier_master_h_f024",
+      "file": "barrier_master_h_f024.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 24 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 24 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f25",
-      "file": "barrier_master_h_f25.png",
+      "name": "barrier_master_h_f025",
+      "file": "barrier_master_h_f025.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 25 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 25 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f26",
-      "file": "barrier_master_h_f26.png",
+      "name": "barrier_master_h_f026",
+      "file": "barrier_master_h_f026.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 26 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 26 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f27",
-      "file": "barrier_master_h_f27.png",
+      "name": "barrier_master_h_f027",
+      "file": "barrier_master_h_f027.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 27 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 27 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f28",
-      "file": "barrier_master_h_f28.png",
+      "name": "barrier_master_h_f028",
+      "file": "barrier_master_h_f028.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 28 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 28 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f29",
-      "file": "barrier_master_h_f29.png",
+      "name": "barrier_master_h_f029",
+      "file": "barrier_master_h_f029.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 29 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 29 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f30",
-      "file": "barrier_master_h_f30.png",
+      "name": "barrier_master_h_f030",
+      "file": "barrier_master_h_f030.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 30 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 30 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f31",
-      "file": "barrier_master_h_f31.png",
+      "name": "barrier_master_h_f031",
+      "file": "barrier_master_h_f031.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 31 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 31 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f32",
-      "file": "barrier_master_h_f32.png",
+      "name": "barrier_master_h_f032",
+      "file": "barrier_master_h_f032.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 32 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 32 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f33",
-      "file": "barrier_master_h_f33.png",
+      "name": "barrier_master_h_f033",
+      "file": "barrier_master_h_f033.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 33 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 33 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f34",
-      "file": "barrier_master_h_f34.png",
+      "name": "barrier_master_h_f034",
+      "file": "barrier_master_h_f034.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 34 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 34 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f35",
-      "file": "barrier_master_h_f35.png",
+      "name": "barrier_master_h_f035",
+      "file": "barrier_master_h_f035.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 35 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 35 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f36",
-      "file": "barrier_master_h_f36.png",
+      "name": "barrier_master_h_f036",
+      "file": "barrier_master_h_f036.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 36 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 36 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f37",
-      "file": "barrier_master_h_f37.png",
+      "name": "barrier_master_h_f037",
+      "file": "barrier_master_h_f037.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 37 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 37 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f38",
-      "file": "barrier_master_h_f38.png",
+      "name": "barrier_master_h_f038",
+      "file": "barrier_master_h_f038.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 38 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 38 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f39",
-      "file": "barrier_master_h_f39.png",
+      "name": "barrier_master_h_f039",
+      "file": "barrier_master_h_f039.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 39 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 39 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f40",
-      "file": "barrier_master_h_f40.png",
+      "name": "barrier_master_h_f040",
+      "file": "barrier_master_h_f040.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 40 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 40 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f41",
-      "file": "barrier_master_h_f41.png",
+      "name": "barrier_master_h_f041",
+      "file": "barrier_master_h_f041.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 41 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 41 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f42",
-      "file": "barrier_master_h_f42.png",
+      "name": "barrier_master_h_f042",
+      "file": "barrier_master_h_f042.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 42 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 42 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f43",
-      "file": "barrier_master_h_f43.png",
+      "name": "barrier_master_h_f043",
+      "file": "barrier_master_h_f043.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 43 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 43 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f44",
-      "file": "barrier_master_h_f44.png",
+      "name": "barrier_master_h_f044",
+      "file": "barrier_master_h_f044.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 44 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 44 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f45",
-      "file": "barrier_master_h_f45.png",
+      "name": "barrier_master_h_f045",
+      "file": "barrier_master_h_f045.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 45 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 45 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f46",
-      "file": "barrier_master_h_f46.png",
+      "name": "barrier_master_h_f046",
+      "file": "barrier_master_h_f046.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 46 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 46 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_master_h_f47",
-      "file": "barrier_master_h_f47.png",
+      "name": "barrier_master_h_f047",
+      "file": "barrier_master_h_f047.png",
       "w": 48,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, the sheet angled straight back with the knot squished in its plane (east = mirrored), frame 47 of 48 at 12 fps. scripts/barrier-kit.mjs."
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 47 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f048",
+      "file": "barrier_master_h_f048.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 48 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f049",
+      "file": "barrier_master_h_f049.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 49 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f050",
+      "file": "barrier_master_h_f050.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 50 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f051",
+      "file": "barrier_master_h_f051.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 51 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f052",
+      "file": "barrier_master_h_f052.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 52 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f053",
+      "file": "barrier_master_h_f053.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 53 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f054",
+      "file": "barrier_master_h_f054.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 54 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f055",
+      "file": "barrier_master_h_f055.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 55 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f056",
+      "file": "barrier_master_h_f056.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 56 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f057",
+      "file": "barrier_master_h_f057.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 57 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f058",
+      "file": "barrier_master_h_f058.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 58 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f059",
+      "file": "barrier_master_h_f059.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 59 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f060",
+      "file": "barrier_master_h_f060.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 60 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f061",
+      "file": "barrier_master_h_f061.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 61 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f062",
+      "file": "barrier_master_h_f062.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 62 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f063",
+      "file": "barrier_master_h_f063.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 63 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f064",
+      "file": "barrier_master_h_f064.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 64 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f065",
+      "file": "barrier_master_h_f065.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 65 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f066",
+      "file": "barrier_master_h_f066.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 66 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f067",
+      "file": "barrier_master_h_f067.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 67 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f068",
+      "file": "barrier_master_h_f068.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 68 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f069",
+      "file": "barrier_master_h_f069.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 69 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f070",
+      "file": "barrier_master_h_f070.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 70 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f071",
+      "file": "barrier_master_h_f071.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 71 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f072",
+      "file": "barrier_master_h_f072.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 72 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f073",
+      "file": "barrier_master_h_f073.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 73 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f074",
+      "file": "barrier_master_h_f074.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 74 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f075",
+      "file": "barrier_master_h_f075.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 75 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f076",
+      "file": "barrier_master_h_f076.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 76 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f077",
+      "file": "barrier_master_h_f077.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 77 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f078",
+      "file": "barrier_master_h_f078.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 78 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f079",
+      "file": "barrier_master_h_f079.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 79 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f080",
+      "file": "barrier_master_h_f080.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 80 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f081",
+      "file": "barrier_master_h_f081.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 81 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f082",
+      "file": "barrier_master_h_f082.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 82 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f083",
+      "file": "barrier_master_h_f083.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 83 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f084",
+      "file": "barrier_master_h_f084.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 84 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f085",
+      "file": "barrier_master_h_f085.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 85 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f086",
+      "file": "barrier_master_h_f086.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 86 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f087",
+      "file": "barrier_master_h_f087.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 87 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f088",
+      "file": "barrier_master_h_f088.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 88 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f089",
+      "file": "barrier_master_h_f089.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 89 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f090",
+      "file": "barrier_master_h_f090.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 90 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f091",
+      "file": "barrier_master_h_f091.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 91 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f092",
+      "file": "barrier_master_h_f092.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 92 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f093",
+      "file": "barrier_master_h_f093.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 93 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f094",
+      "file": "barrier_master_h_f094.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 94 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f095",
+      "file": "barrier_master_h_f095.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 95 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f096",
+      "file": "barrier_master_h_f096.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 96 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f097",
+      "file": "barrier_master_h_f097.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 97 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f098",
+      "file": "barrier_master_h_f098.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 98 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f099",
+      "file": "barrier_master_h_f099.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 99 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f100",
+      "file": "barrier_master_h_f100.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 100 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f101",
+      "file": "barrier_master_h_f101.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 101 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f102",
+      "file": "barrier_master_h_f102.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 102 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f103",
+      "file": "barrier_master_h_f103.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 103 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f104",
+      "file": "barrier_master_h_f104.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 104 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f105",
+      "file": "barrier_master_h_f105.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 105 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f106",
+      "file": "barrier_master_h_f106.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 106 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f107",
+      "file": "barrier_master_h_f107.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 107 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f108",
+      "file": "barrier_master_h_f108.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 108 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f109",
+      "file": "barrier_master_h_f109.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 109 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f110",
+      "file": "barrier_master_h_f110.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 110 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f111",
+      "file": "barrier_master_h_f111.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 111 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f112",
+      "file": "barrier_master_h_f112.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 112 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f113",
+      "file": "barrier_master_h_f113.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 113 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f114",
+      "file": "barrier_master_h_f114.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 114 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f115",
+      "file": "barrier_master_h_f115.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 115 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f116",
+      "file": "barrier_master_h_f116.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 116 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f117",
+      "file": "barrier_master_h_f117.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 117 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f118",
+      "file": "barrier_master_h_f118.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 118 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_master_h_f119",
+      "file": "barrier_master_h_f119.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "The master barrier (owner-approved 2026-10-14: purple Gauntlet knot over a Ferox banded sheet), horizontal corridor, angled straight back (east mirrors it), frame 119 of 120 at 30 fps (4-s loop). scripts/barrier-kit.mjs."
     },
     {
       "name": "wall_top_door_01",

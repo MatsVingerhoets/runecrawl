@@ -11,7 +11,7 @@ Acceptance criteria:
 - [x] master v2 (owner brief after the beam was rejected): `barrier_seal_01` 48 × 38, 24 frames at 12 fps, a translucent rippling seal filling the corridor wall to wall (`scripts/barrier-kit.mjs`); the RD beam takes → candidates
 - [x] in a real vertical AND horizontal corridor (turned 90°): `/preview?scene=barrier`, captures `/art/barrier-seal-01.png` (1×), `-zoom3.png`, `-frames.png` (6 loop frames at 5×)
 - [x] approved look = purple Gauntlet knot over a Ferox banded sheet, side view angled straight back with the knot squished 0.36, east mirrored (`scripts/barrier-kit.mjs` → `barrier_master_v/h_f00…25`)
-- [x] idle loop: a brighter band drifting up the sheet, the knot's fill breathing (26 frames, 13 fps)
+- [x] idle loop: a brighter band drifting up the sheet, the knot's fill breathing, the knot bobbing 0–3 px; 120 frames at 30 fps (4 s), glow and breathing faded so motion is smooth (owner: slower, then "blocky")
 - [ ] dissolve (~500 ms) playable in the preview scene (after the owner OKs the look)
 - [ ] owner approves the master; footprint / tones / timing written back into §Barriers
 - [ ] lint + tests green

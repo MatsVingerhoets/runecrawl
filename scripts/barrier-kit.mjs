@@ -9,7 +9,7 @@
 //                                          in its plane, squished to 0.36 (owner: angled, "straight back", "squish it more",
 //                                          keep the cross). East = this one mirrored (the renderer flips it).
 // Motion (owner 2026-10-14): a brighter band drifts up the sheet, floor line → top, once per loop; the knot's fill breathes
-// fill → light → fill; the knot bobs up and down like the portal but less (0–3 px; on the side view "up" is east, foreshortened
+// fill → light → fill (faded, not stepped); the knot bobs up and down like the portal but less (0–3 px; on the side view "up" is east, foreshortened
 // to 0–2 px). Whole pixels, ramp tones only, no blur. FRAMES frames at FPS = a 4-s seamless loop (owner: slower).
 // Shapes are geometry masks → dark outline + rim-lit edge + flat fill (the OSRS emblem language), sampled per screen pixel.
 // Usage: node scripts/barrier-kit.mjs → art/gen/barrier_master_<v|h>_f00.png … (FRAMES each)
@@ -18,7 +18,7 @@ import { PNG } from 'pngjs';
 
 /** Ancient violet (owner's pick of four colourways; Nex's barrier). Variants swap this ramp. */
 export const RAMP = { outline: '#1c0c2a', deep: '#3e1c5e', fill: '#6a2f94', mid: '#8240ac', light: '#9a52c4', rim: '#c88ce6', peak: '#f0d6fa' };
-export const FRAMES = 48, FPS = 12; // a 4-s loop (owner: "the gates should animate slower"; was 26 at 13 = 2 s)
+export const FRAMES = 120, FPS = 30; // a 4-s loop (owner: "the gates should animate slower", then "looks blocky, use more frames per second"; was 26 at 13, then 48 at 12)
 /** The knot floats like the portal but less (owner): 0 → BOB → 0 screen px over the loop, eased, in whole pixels. */
 export const BOB = 3;
 const TAU = 2 * Math.PI;
@@ -38,7 +38,8 @@ function canvas(w, h) {
 }
 const blit = (dst, src, ox, oy) => { for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { const o = (y * src.w + x) * 4; if (src.png.data[o + 3]) dst.put(ox + x, oy + y, '#' + [0, 1, 2].map((i) => src.png.data[o + i].toString(16).padStart(2, '0')).join(''), src.png.data[o + 3]); } };
 
-/** A mask → an emblem: dark outline around it, rim-lit inner edge (peak on its upper-left edges), flat fill, light core. */
+/** A mask → an emblem: dark outline around it, rim-lit inner edge (peak on its upper-left edges), flat fill, light core.
+ *  `fill` = { base, over, a }: the fill tone, with the next ramp tone laid over it at alpha `a` (the breathing fades). */
 function emblem(w, h, inside, core, fill) {
   const m = (x, y) => x >= 0 && y >= 0 && x < w && y < h && inside(x, y);
   const c = canvas(w + 2, h + 2);
@@ -46,7 +47,8 @@ function emblem(w, h, inside, core, fill) {
     if (m(x, y)) {
       const edge = !m(x - 1, y) || !m(x + 1, y) || !m(x, y - 1) || !m(x, y + 1);
       const upper = !m(x, y - 1) || !m(x - 1, y);
-      c.put(x + 1, y + 1, edge ? (upper ? RAMP.peak : RAMP.rim) : core(x, y) ? RAMP.light : fill);
+      if (edge || core(x, y)) c.put(x + 1, y + 1, edge ? (upper ? RAMP.peak : RAMP.rim) : RAMP.light);
+      else { c.put(x + 1, y + 1, fill.base); if (fill.a) c.put(x + 1, y + 1, fill.over, fill.a); }
     } else if (m(x - 1, y) || m(x + 1, y) || m(x, y - 1) || m(x, y + 1)) c.put(x + 1, y + 1, RAMP.outline);
   }
   return c;
@@ -81,23 +83,26 @@ export const SIDE_SQUASH = 0.36;
 // --- the sheet: stepped bands by height above its floor line (Ferox), opaque low → faint high; a brighter band drifts up
 const BANDS = [200, 150, 115, 85, 62, 44, 30, 18]; // alpha per band, floor → top
 const BAND_TONE = (b) => (b === 0 || b >= 4 ? RAMP.light : RAMP.fill);
-/** Band index at height `h` (0 = just above the floor line) of a sheet `depth` tall, lifted by the drifting glow at `glowAt`. */
+/** Band at height `h` (0 = just above the floor line) of a sheet `depth` tall, lifted by the drifting glow at `glowAt`:
+ *  { b: the band whose tone it takes, a: its alpha }. The glow lifts up to two bands at its centre, fading out over 2.5 px,
+ *  and the alpha is interpolated between bands so the glow glides instead of jumping a band per step (owner: "blocky"). */
 function bandAt(h, depth, glowAt) {
   const b = Math.min(BANDS.length - 1, Math.floor(h / (depth / BANDS.length)));
-  const d = Math.abs(h - glowAt);
-  return Math.max(0, b - (d < 1 ? 2 : d < 2.5 ? 1 : 0)); // the glow: two bands brighter at its centre, one at its edges
+  const lift = Math.min(2, Math.max(0, 2.6 - Math.abs(h - glowAt))), e = Math.max(0, b - lift), lo = Math.floor(e);
+  const a = BANDS[lo] + (BANDS[Math.min(BANDS.length - 1, lo + 1)] - BANDS[lo]) * (e - lo);
+  return { b: Math.round(e), a: Math.round(a) };
 }
 function sheetFront(c, y0, depth, glowAt) { // face-on: floor line on the bottom row, height grows upward
   for (let y = 0; y < depth; y++) {
-    const b = bandAt(depth - 1 - y, depth, glowAt);
-    for (let x = 0; x < c.w; x++) c.put(x, y0 + y, BAND_TONE(b), BANDS[b]);
+    const { b, a } = bandAt(depth - 1 - y, depth, glowAt);
+    for (let x = 0; x < c.w; x++) c.put(x, y0 + y, BAND_TONE(b), a);
   }
   for (let x = 0; x < c.w; x++) { c.put(x, y0 + depth - 1, RAMP.rim); c.put(x, y0 + depth - 2, RAMP.light, 200); } // the bright floor line
 }
 function sheetSide(c, x0, depth, glowAt) { // angled straight back: floor line on the left column, height grows east
   for (let k = depth - 1; k >= 0; k--) {
-    const b = bandAt(k, depth, glowAt);
-    for (let y = 0; y < c.h; y++) c.put(x0 + k, y, BAND_TONE(b), BANDS[b]);
+    const { b, a } = bandAt(k, depth, glowAt);
+    for (let y = 0; y < c.h; y++) c.put(x0 + k, y, BAND_TONE(b), a);
   }
   for (let y = 0; y < c.h; y++) { c.put(x0, y, RAMP.rim); c.put(x0 + 1, y, RAMP.light, 200); }
 }
@@ -106,7 +111,7 @@ const FRONT_DEPTH = 26, SIDE_DEPTH = 18, SIDE_X0 = 15;
 /** One frame of the loop. `glowAt` travels from below the floor line to past the top; the knot's fill breathes. */
 function frame(o, f) {
   const t = f / FRAMES, pulse = 0.5 - 0.5 * Math.cos(TAU * t);
-  const fill = pulse < 0.34 ? RAMP.fill : pulse < 0.67 ? RAMP.mid : RAMP.light;
+  const p = pulse * 2, fill = p < 1 ? { base: RAMP.fill, over: RAMP.mid, a: Math.round(255 * p) } : { base: RAMP.mid, over: RAMP.light, a: Math.round(255 * (p - 1)) }; // fades fill → mid → light, not 3 hard steps
   const rise = 0.5 - 0.5 * Math.cos(TAU * t); // 0 → 1 → 0, eased at both ends (like the portal's float)
   if (o === 'v') {
     const c = canvas(44, 48);
@@ -122,7 +127,7 @@ function frame(o, f) {
   return c;
 }
 
-export const frameName = (o, f) => `barrier_master_${o}_f${String(f).padStart(2, '0')}`;
+export const frameName = (o, f) => `barrier_master_${o}_f${String(f).padStart(3, '0')}`;
 if (process.argv[1]?.endsWith('barrier-kit.mjs')) {
   for (const o of ['v', 'h']) for (let f = 0; f < FRAMES; f++) fs.writeFileSync(`art/gen/${frameName(o, f)}.png`, PNG.sync.write(frame(o, f).png));
   console.log(`barrier_master: v 44×48 + h 48×44, ${FRAMES} frames each at ${FPS} fps → art/gen/`);
