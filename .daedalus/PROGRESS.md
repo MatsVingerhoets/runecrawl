@@ -5,6 +5,8 @@
 
 ## Current focus
 
+**BARRIERS INSTEAD OF DOORWAYS/GATES (owner 2026-10-14) — DISCUSSION ONLY, no code yet.** Owner: drop doorways/gates for barriers that work independently of walls and rooms; "don't change code, let's work this out first". Answers so far: (1) energy fields, (2) mid-corridor, (3) every gated room has its own barrier design, all derived from ONE master barrier, (4) the key dissolves it, and the keys get a new design since there's no lock. Gated edges today: metal shortcut doors (`key:bronze/iron/steel`), vault (`key:any` + Lockpick Set), crypt bone door (`bone-key`), Challenge Door (CA completion, no key). Round-2 questions sent to the owner: variant = per gate kind or per metal; key concept (rune stone proposed: the key's glyph = its barrier's glyph); what happens to the Lockpick Set; bone fragments → Bone Rune? **Next:** owner's round-2 answers → write the master barrier spec (`art/ROOM-KIT.md` §Barriers) + tickets (master, variants, key redesign, gameplay wiring) → build the master first, approved in a real corridor. The doorway band `wall_top_door_01` + text-map pipeline stay (pipeline for other kit pieces). Doorway notes below are superseded.
+
 **HANDOFF 2026-10-11 — read this first.**
 - **Current focus:** the crypt system (spec `docs/DUNGEON-SYSTEMS.md` §7a; DECISIONS 2026-10-10 lists the rejected relic ideas, so don't re-propose them, and 2026-10-11 records the crypt-01 design). Tickets `crypt-01`…`crypt-06` in `.daedalus/tickets/`.
 - **Just completed (2026-10-11): `crypt-01`, `crypt-02`, `crypt-03` DONE.**
