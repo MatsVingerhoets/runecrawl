@@ -10,7 +10,7 @@ import { useItem } from '../useItem.js';
 const handle: DbHandle | null = await initDb();
 const board = placeholderBoard;
 const door = lockedDoor(board);
-const wrongKey = door.key === 'rune:shortcut' ? 'rune:vault' : 'rune:shortcut';
+const wrongKey = 'rune:bone'; // the vault takes the Vault Rune only
 // a passage from the door's room that is not the door
 const passage = board.edges.find((e) => (e.from === door.from || e.to === door.from) && !e.door && !e.teleport)!;
 const plainTo = passage.from === door.from ? passage.to : passage.from;

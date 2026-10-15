@@ -5,14 +5,14 @@ import { simpleTask as task } from './engine.js';
 /**
  * Tiny two-labyrinth test board:
  *   start ─ a ─ boss1 ─ entry2 ─ b ─ boss2
- *           │              └─[barrier:rune:shortcut]─ boss2
- *           chest(rune:shortcut)   (shortcut around b)
+ *           │              └─[barrier:rune:vault]─ boss2
+ *           chest(rune:vault)   (a locked way around b)
  */
 export function tinyBoard(): Board {
   const rooms: Room[] = [
     { id: 'start', labyrinth: 'L1', kind: 'start', name: 'Entrance', x: 0, y: 0 },
     { id: 'a', labyrinth: 'L1', kind: 'task', name: 'Goblin den', x: 1, y: 0, task: task('Goblin mail', 'Goblin mail') },
-    { id: 'chest', labyrinth: 'L1', kind: 'chest', name: 'Dusty alcove', x: 1, y: 1, chest: { contents: ['rune:shortcut'] } },
+    { id: 'chest', labyrinth: 'L1', kind: 'chest', name: 'Dusty alcove', x: 1, y: 1, chest: { contents: ['rune:vault'] } },
     { id: 'boss1', labyrinth: 'L1', kind: 'boss', name: 'Giant lair', x: 2, y: 0, task: task('Giant key', 'Giant key') },
     { id: 'entry2', labyrinth: 'L2', kind: 'task', name: 'Crypt gate', x: 3, y: 0, task: task('Bones', 'Big bones', 2) },
     { id: 'b', labyrinth: 'L2', kind: 'task', name: 'Ossuary', x: 4, y: 0, task: task('Skull', 'Skull') },
@@ -33,7 +33,7 @@ export function tinyBoard(): Board {
       { from: 'boss1', to: 'entry2' },
       { from: 'entry2', to: 'b' },
       { from: 'b', to: 'boss2' },
-      { from: 'entry2', to: 'boss2', door: { key: 'rune:shortcut' } },
+      { from: 'entry2', to: 'boss2', door: { key: 'rune:vault' } },
     ],
   };
 }

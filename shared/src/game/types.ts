@@ -4,7 +4,7 @@ import type { Rarity, RelicId, RewardPool } from './rules.js';
 
 export type RoomId = string;
 export type LabyrinthId = string;
-export type ItemType = string; // inventory item id from the registry (items.ts): 'rune:shortcut', 'shield', 'cloak', …
+export type ItemType = string; // inventory item id from the registry (items.ts): 'rune:vault', 'shield', 'cloak', …
 
 /**
  * One requirement: reach `count` using any of `items` (exact in-game names as Dink reports them,
@@ -65,14 +65,14 @@ export interface Room {
 }
 
 export interface Door {
-  /** Inventory item that opens it (a rune, barrier-03), e.g. 'rune:shortcut'. */
+  /** Inventory item that opens it (a rune, barrier-03), e.g. 'rune:vault'. */
   key: ItemType;
 }
 
 export interface Edge {
   from: RoomId;
   to: RoomId;
-  /** Locked doors are shortcuts only: the validator guarantees a keyless route always exists. */
+  /** Locked doors guard optional rooms only (vault, crypt): the validator guarantees a keyless route always exists. */
   door?: Door;
   /** Traversable only from → to (trapdoor / one-way tunnel). */
   oneWay?: boolean;

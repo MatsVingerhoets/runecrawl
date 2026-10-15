@@ -88,7 +88,7 @@ const LIST: ItemDef[] = [
   def({ id: 'ancient-compass', name: 'Ancient Compass', rarity: 'legendary', pool: 'buff', description: 'Reveals the nearest special room you have not visited, and what kind it is. Kept if there is nothing left to find.' }),
   def({ id: 'bait-chest', name: 'Bait Chest', rarity: 'rare', pool: 'sabotage', target: 'room', hostile: 'trap', description: 'Leaves a mimic trap in a room your team completed. The first rival team to enter springs it.' }),
   def({ id: 'footprints', name: 'Footprints', rarity: 'common', pool: 'buff', target: 'room', description: 'Pick a room you know. Shows whether rival teams have passed through it or completed it.' }),
-  def({ id: 'null-shard', name: 'Null Shard', rarity: 'common', pool: 'buff', target: 'adjacent-gate', description: 'Try to break a shortcut or vault barrier next to you. It may fail. Used up either way.' }),
+  def({ id: 'null-shard', name: 'Null Shard', rarity: 'common', pool: 'buff', target: 'adjacent-gate', description: 'Try to break the vault barrier next to you. It may fail. Used up either way.' }),
   def({ id: 'swap-stone', name: 'Swap Stone', rarity: 'legendary', pool: 'sabotage', target: 'team', hostile: 'team', relocates: true, description: 'Swaps your team\'s position with a rival team in the same labyrinth. Both teams abandon the task they were on. Not into or out of boss, teleport or vault rooms.' }),
   def({ id: 'greedy-hands', name: 'Greedy Hands', rarity: 'uncommon', pool: 'buff', activation: 'arm', description: 'Arm it now. Your next item reward offers three items of the same rarity, and you pick one.' }),
   def({ id: 'scavenger-bag', name: 'Scavenger Bag', rarity: 'common', pool: 'buff', activation: 'arm', description: 'Arm it now. The next Monster Room you complete gives an extra common item.' }),
@@ -103,11 +103,13 @@ const LIST: ItemDef[] = [
   def({ id: 'blood-contract', name: 'Blood Contract', rarity: 'rare', pool: 'sabotage', target: 'team+task', hostile: 'team', description: 'Pick one of three tasks and bind a rival team to it. Their dungeon tasks are frozen until they finish it. One contract per team at a time.' }),
 ];
 
-/** The gate runes (barrier-03, owner 2026-10-14: no locks, so no keys): a rune opens the adjacent barrier of its kind. */
-export const SHORTCUT_RUNE = 'rune:shortcut';
+/**
+ * The gate runes (barrier-03, owner 2026-10-14: no locks, so no keys): a rune opens the adjacent barrier of its kind.
+ * The Shortcut Rune is gone with the shortcut barriers (owner 2026-10-15: purple now marks an uncleared room).
+ */
 export const VAULT_RUNE = 'rune:vault';
 /** The gate runes in hotbar order (the Bone Rune is a progression item, below). */
-export const GATE_RUNES = [SHORTCUT_RUNE, VAULT_RUNE] as const;
+export const GATE_RUNES = [VAULT_RUNE] as const;
 
 const runeDef = (id: string, name: string, description: string): ItemDef => ({
   id,
@@ -123,7 +125,6 @@ const runeDef = (id: string, name: string, description: string): ItemDef => ({
 });
 
 const RUNES: ItemDef[] = [
-  runeDef(SHORTCUT_RUNE, 'Shortcut Rune', 'Opens a shortcut barrier next to you. Used up.'),
   runeDef(VAULT_RUNE, 'Vault Rune', "Opens the vault barrier next to you. Used up."),
 ];
 
@@ -147,7 +148,7 @@ export const ITEM_DEFS: readonly ItemDef[] = [...LIST, ...RUNES, ...PROGRESSION]
 
 export const itemDef = (id: ItemType): ItemDef | undefined => ITEMS[id];
 export const isItem = (id: ItemType): boolean => itemDef(id) !== undefined;
-/** A gate rune (Shortcut / Vault): drops and chests only, never in a pool. The Bone Rune is a progression item. */
+/** A gate rune (the Vault Rune): drops and chests only, never in a pool. The Bone Rune is a progression item. */
 export const isGateRune = (id: ItemType): boolean => (GATE_RUNES as readonly string[]).includes(id);
 /** Any rune that opens a barrier (the gate runes and the Bone Rune). */
 export const isRune = (id: ItemType): boolean => isGateRune(id) || id === BONE_RUNE;
@@ -190,11 +191,12 @@ export function compareItems(a: ItemType, b: ItemType): number {
  * Retired item ids (owner 2026-10-01, §12 Q5): Steal became Thief's Hand, Dash and Skip are dropped, Clairvoyance keeps
  * its id (now one room); the Skeleton Key was removed 2026-10-10 (a bone key for a special room replaces it, item-13).
  * Barrier-03 (2026-10-14): no locks, so no keys — metal keys → Shortcut Rune, Bone Key → Bone Rune, Lockpick Set → Null Shard.
+ * 2026-10-15: the shortcut barriers are gone (purple = an uncleared room), so a Shortcut Rune (and a metal key) → Null Shard.
  * `null` = removed on load.
  */
 export const RETIRED_ITEMS: Readonly<Record<string, ItemType | null>> = {
   steal: 'thiefs-hand', dash: null, skip: null, 'skeleton-key': null,
-  'key:bronze': SHORTCUT_RUNE, 'key:iron': SHORTCUT_RUNE, 'key:steel': SHORTCUT_RUNE, 'bone-key': BONE_RUNE, 'lockpick-set': 'null-shard',
+  'key:bronze': 'null-shard', 'key:iron': 'null-shard', 'key:steel': 'null-shard', 'rune:shortcut': 'null-shard', 'bone-key': BONE_RUNE, 'lockpick-set': 'null-shard',
 };
 
 /** Maps retired ids in an inventory; unknown ids are kept as they are (shown raw, never crash). */

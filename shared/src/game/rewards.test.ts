@@ -78,9 +78,9 @@ describe('reward generator (reward-01)', () => {
 
   it('validatePools rejects unknown items, runes, items outside the pool and pools that cannot roll', () => {
     expect(validatePools(rules)).toEqual([]);
-    expect(validatePools(over({ rewards: { pools: { buff: { itemWeights: { banana: 1, 'rune:shortcut': 1, 'swap-stone': 2 } } } } }))).toEqual([
+    expect(validatePools(over({ rewards: { pools: { buff: { itemWeights: { banana: 1, 'rune:vault': 1, 'swap-stone': 2 } } } } }))).toEqual([
       'rewards.pools.buff.itemWeights.banana is not an item',
-      'rewards.pools.buff.itemWeights.rune:shortcut: runes are never in a pool',
+      'rewards.pools.buff.itemWeights.rune:vault: runes are never in a pool',
       'rewards.pools.buff.itemWeights.swap-stone is not in that pool',
     ]);
     const dead = over({ rewards: { pools: { sabotage: { rarityWeights: { common: 1, uncommon: 0, rare: 0, legendary: 0 } } } } });

@@ -11,7 +11,10 @@ import { hasArt, tex } from './art';
  */
 export type BarrierKind = 'shortcut' | 'vault' | 'crypt' | 'challenge';
 export type BarrierDir = 'v' | 'h';
-/** The gate kinds with art (shortcut = the approved purple master, vault = amber eye, crypt = grey femurs, challenge = crimson swords). */
+/**
+ * The gate kinds with art (shortcut = the approved purple master, vault = amber eye, crypt = grey femurs, challenge = crimson
+ * swords). `shortcut` is only the purple art's id now: since 2026-10-15 it marks a corridor next to an uncleared room.
+ */
 export const BARRIER_KINDS: readonly BarrierKind[] = ['shortcut', 'vault', 'crypt', 'challenge'];
 
 /** Baked at 30 fps (every 2nd frame of the master's 60-fps timeline): a 4-s loop and a 0.8-s dissolve. */
@@ -43,7 +46,7 @@ export const barrierReady = (kind: BarrierKind, o: BarrierDir): boolean =>
   [...sheetFrames(kind, o), ...sheetDissolve(kind, o), ...emblemDissolve(kind, o), emblemName(kind, o, 'base'), emblemName(kind, o, 'mid'), emblemName(kind, o, 'light')].every((n) => hasArt(n));
 
 /** The gate kind whose barrier stands on a door taking `key` (barrier-04); null for a door no barrier is drawn for yet. */
-export const barrierKindFor = (key: string): BarrierKind | null => ({ 'rune:shortcut': 'shortcut', 'rune:vault': 'vault', 'rune:bone': 'crypt' } as Record<string, BarrierKind>)[key] ?? null;
+export const barrierKindFor = (key: string): BarrierKind | null => ({ 'rune:vault': 'vault', 'rune:bone': 'crypt' } as Record<string, BarrierKind>)[key] ?? null;
 /** The loop frame at time `ms` on a shared clock, so every barrier — and a barrier redrawn mid-loop — stays in phase. */
 export const loopFrameAt = (ms: number): number => Math.floor((ms * BARRIER_LOOP.fps) / 1000) % BARRIER_LOOP.frames;
 /** The dissolve frame `ms` after it started; ≥ dissolveFrames once it is over. */

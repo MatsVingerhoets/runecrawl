@@ -319,16 +319,16 @@ export function App() {
     const view = unlocked ? { ...shown, edges: shown.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : shown;
     // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures
     const itemsParam = new URLSearchParams(window.location.search).get('items');
-    const sampleInventory = itemsParam ? Object.fromEntries(itemsParam.split(',').filter(Boolean).map((id) => [id, 1])) : { 'rune:shortcut': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 };
+    const sampleInventory = itemsParam ? Object.fromEntries(itemsParam.split(',').filter(Boolean).map((id) => [id, 1])) : { 'rune:vault': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 };
     const hotbarView = { ...view, state: { ...view.state, inventory: sampleInventory } };
     // dev: `ask=1` shows a sample question bubble (the preview has no room with two barriers)
     const ask = new URLSearchParams(window.location.search).has('ask');
     // dev: `item=<id>` picks the item in the item-modal scene; `doors=1` the door-choice step, `pressed=1` / `hover=1` the button faces
-    const modalItem = new URLSearchParams(window.location.search).get('item') ?? 'rune:shortcut';
+    const modalItem = new URLSearchParams(window.location.search).get('item') ?? 'rune:vault';
     const modalPreview = { pressed: new URLSearchParams(window.location.search).has('pressed'), hover: new URLSearchParams(window.location.search).has('hover'), doors: new URLSearchParams(window.location.search).has('doors') };
     // dev: `stale=1` shows the line the hero says when a teammate moved first (sys-16)
     const staleSample: Speech | null = new URLSearchParams(window.location.search).has('stale') ? { id: -2, stamp: speechStamp(hotbarView), text: STALE_LINE } : null;
-    const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which barrier should I open with the Shortcut Rune?', options: [{ label: 'the north barrier', pick: () => undefined }, { label: 'the east barrier', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
+    const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which barrier should I open with the Vault Rune?', options: [{ label: 'the north barrier', pick: () => undefined }, { label: 'the east barrier', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
     const sceneTeams = scene === 'portal' ? portalSceneTeams : scene === 'intel' ? intelSceneTeams : scene === 'content' || scene === 'barrier' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
     // dev: `heroes=1` stands heroes in the content scene's chest, enemy, key and boss rooms, or in the portal rooms (hero vs content overlap)
     const heroes = new URLSearchParams(window.location.search).has('heroes');
@@ -421,7 +421,7 @@ export function App() {
       {toast && <Toast entry={toast} onClose={() => setToast(null)} />}
       {game ? (
         <>
-          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
+          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} clearBarriers labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
           {game.event && view && (
             <div className="hud-row" ref={hudRef} style={hudVars}> {/* owner 2026-10-04: the hotbar alone, full width: ×4 slots, more of them on wider windows */}
               <Hotbar view={devInventory ? { ...view, state: { ...view.state, inventory: devInventory } } : view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} slots={hudSlots} />

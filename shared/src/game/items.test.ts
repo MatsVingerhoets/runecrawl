@@ -50,9 +50,9 @@ describe('item registry (sys-02)', () => {
     expect(dropLabyrinthItems({ inventory: { [BONE_FRAGMENT]: 2, shield: 1 }, pouched: { shield: 1 } })).toEqual({ inventory: { shield: 1 }, pouched: { shield: 1 } });
   });
 
-  it('resolves the gate runes as one family; the metal keys are gone (barrier-03)', () => {
+  it('resolves the gate runes as one family; the metal keys and the Shortcut Rune are gone', () => {
     for (const id of GATE_RUNES) expect(itemDef(id)).toMatchObject({ rarity: 'common', target: 'adjacent-gate', pools: [] });
-    expect(itemName('rune:shortcut')).toBe('Shortcut Rune');
+    expect(isItem('rune:shortcut')).toBe(false); // gone with the shortcut barriers (2026-10-15)
     expect(itemName('rune:vault')).toBe('Vault Rune');
     expect(itemName('rune:bone')).toBe('Bone Rune');
     expect(isItem('key:bronze')).toBe(false);
@@ -98,8 +98,8 @@ describe('item registry (sys-02)', () => {
   });
 
   it('orders items keys first by metal, then by rarity and name, unknown ids last', () => {
-    const ids = ['zebra', 'swap-stone', 'cloak', 'rune:vault', 'shield', 'blood-contract', 'rune:shortcut', 'apple', 'footprints'];
-    expect([...ids].sort(compareItems)).toEqual(['rune:shortcut', 'rune:vault', 'footprints', 'shield', 'blood-contract', 'cloak', 'swap-stone', 'apple', 'zebra']);
+    const ids = ['zebra', 'swap-stone', 'cloak', 'rune:vault', 'shield', 'blood-contract', 'rune:bone', 'apple', 'footprints'];
+    expect([...ids].sort(compareItems)).toEqual(['rune:vault', 'rune:bone', 'footprints', 'shield', 'blood-contract', 'cloak', 'swap-stone', 'apple', 'zebra']);
   });
 
 });
@@ -107,8 +107,8 @@ describe('item registry (sys-02)', () => {
 describe("stealable units (item-07) and the one-unit helpers", () => {
   const base = { inventory: {}, pouched: {} };
   it('lists one entry per loose unit, sorted by id; sealed units, legendaries, armed and unknown ids are left out', () => {
-    const state = { inventory: { shield: 3, 'swap-stone': 1, 'rune:shortcut': 2, cloak: 1, banana: 4, footprints: 0 }, pouched: { shield: 1, cloak: 1 } };
-    expect(stealableUnits(state)).toEqual(['rune:shortcut', 'rune:shortcut', 'shield', 'shield']);
+    const state = { inventory: { shield: 3, 'swap-stone': 1, 'rune:vault': 2, cloak: 1, banana: 4, footprints: 0 }, pouched: { shield: 1, cloak: 1 } };
+    expect(stealableUnits(state)).toEqual(['rune:vault', 'rune:vault', 'shield', 'shield']);
     expect(stealableUnits(base)).toEqual([]);
   });
   it('consumeUnit spends loose units before sealed ones and never leaves pouched above inventory', () => {

@@ -2,6 +2,15 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-15 — **Uncleared barriers APPROVED and live; shortcuts removed** (owner: "ok this looks good we can continue"). Done:
+  - The generator places no shortcut doors. Their loop never used the seeded stream, so maze, chests and teleport stay the same; room kinds can shift because `assignKinds` saw those doors.
+  - `rune:shortcut` is removed from the registry. Held Shortcut Runes, and the metal keys that became them, load as Null Shards (`RETIRED_ITEMS`).
+  - A rune drop gives a Vault Rune while a vault is shut (same rate as before), otherwise nothing.
+  - The Null Shard works on vaults only.
+  - The placeholder chests that held a Shortcut Rune hold a Null Shard.
+  - Barriers draw above the fog veil, so the half-corridor veil no longer cuts them in two.
+  - The art id `shortcut` stays for the purple sheets (no atlas rebuild).
+
 - 2026-10-15 — **The purple barrier becomes the uncleared barrier (owner proposal, preview first):** every plain corridor next to a room the team has not cleared shows the purple barrier. It is passable, not a lock, and it dissolves once both rooms are cleared. Each team sees its own state; fog applies; vault (amber) and crypt (grey) keep their own barriers. Built behind `PixiBoard` `clearBarriers` and tried at `/preview?scene=walk` (real dev board + engine in the browser, shortcut doors hidden). **If approved:** the Shortcut Rune and shortcut doors go, and `clearBarriers` turns on in the live game.
 
 - 2026-10-15 — **The CA trial room (Hall of Champions) per the owner:** always a dead end. The team gets 1 hour for the CA it chose; success pays the item of that difficulty; failure pushes the team back to the room it came from (spent). **No more time-based ideas** (owner: "stop trying to go for time based shit"). **Challenge Doors are dropped** (the owner found the shortcut worth too little); the crimson crossed-swords barrier is free for a completely different room, to be picked.

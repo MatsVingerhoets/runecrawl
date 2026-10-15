@@ -148,7 +148,7 @@ Every barrier is the master with three things swapped. Nothing else may differ:
 
 | gate | edge | opened by | colour | glyph |
 |---|---|---|---|---|
-| shortcut | a locked shortcut edge | Shortcut Rune / Null Shard (chance) | **the approved purple master** (owner 2026-10-14) | the knot |
+| uncleared (art id `shortcut`) | every plain corridor next to a room the team has not cleared — passable, not a lock; dissolves once both rooms are cleared (owner 2026-10-15; the shortcut barriers and the Shortcut Rune are gone) | clearing the rooms | **the approved purple master** (owner 2026-10-14) | the knot |
 | vault | the vault's door | Vault Rune / Null Shard (chance) | **amber** (`AMBER`: fill #6e420c, light #a2661a, rim #cc9238) — built | **eye**: a bold lens lid, an iris with a slit pupil, the knot's spikes and thorns — built |
 | crypt | the bone door | Bone Rune only | **bone grey** (`GREY`: fill #2a2b32, light #42444d, rim #7a7c86, peak #c4c4ca; darkened once on the owner's ask) — built; bone-green was rejected ("looks like a poison room") | **crossed femurs**: two long bones in an X, knobbed ends on the knot's thorn diagonals, the bone rising right on top with an outline gap, a shine down its middle — built (the skull and crossbones was rejected with the green) |
 | challenge | a Challenge Door | its Combat Achievement (no item) | **crimson** (`CRIMSON`: fill #58121c, light #86202e, rim #c24c56, peak #f0b4ae) — built | **crossed swords**, points up and hilts down (unlike the crypt's femurs): 5-px blades with a fuller and a tapered point, guard, grip, round pommel; the up-right sword on top — built |

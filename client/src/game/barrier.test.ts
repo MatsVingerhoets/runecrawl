@@ -69,7 +69,7 @@ describe('barrier layers (barrier-02)', () => {
 
 describe('barriers on the board (barrier-04)', () => {
   it('pick the variant from the rune the door takes', () => {
-    expect(barrierKindFor('rune:shortcut')).toBe('shortcut');
+    expect(barrierKindFor('rune:shortcut')).toBeNull(); // the shortcut barriers are gone; purple marks an uncleared room
     expect(barrierKindFor('rune:vault')).toBe('vault');
     expect(barrierKindFor('rune:bone')).toBe('crypt');
     expect(barrierKindFor('key:bronze')).toBeNull();

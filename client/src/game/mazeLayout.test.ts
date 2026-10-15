@@ -10,7 +10,7 @@ const rooms = [
   { id: 'D', x: 1, y: 1, name: 'Zombies: 10 Fishing bait', enemy: 'enemy_zombie_01' },
 ];
 const edges = [
-  { from: 'A', to: 'B', door: { key: 'rune:shortcut', open: false } }, // locked: gameplay only, nothing drawn for it yet
+  { from: 'A', to: 'B', door: { key: 'rune:vault', open: false } }, // locked: gameplay only, nothing drawn for it yet
   { from: 'C', to: 'A' }, // direction does not matter for the layout
 ];
 const AVAILABLE = [...FLOORS, ...WEAR.map((d) => d.name), 'content_entrance_01', 'content_chest_01', 'content_chest_open_01', 'enemy_skeleton_01'];

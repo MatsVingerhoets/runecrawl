@@ -12,23 +12,22 @@ const view = (edges: TeamView['edges']): TeamView => ({
   state: { currentRoom: 'C', currentRoomDone: true, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 });
 const doors: TeamView['edges'] = [
-  { from: 'N', to: 'C', door: { key: 'rune:shortcut', open: false } },
-  { from: 'C', to: 'E', door: { key: 'rune:shortcut', open: true } },
-  { from: 'C', to: 'W', door: { key: 'rune:vault', open: false } },
+  { from: 'N', to: 'C', door: { key: 'rune:vault', open: false } },
+  { from: 'C', to: 'E', door: { key: 'rune:vault', open: true } },
+  { from: 'C', to: 'W', door: { key: 'rune:other', open: false } }, // a barrier of another kind
   { from: 'C', to: 'S' },
 ];
 
 describe('hotbarAction', () => {
   it('offers the barriers next to you that take the rune (either edge direction)', () => {
-    expect(hotbarAction(view(doors), 'rune:shortcut')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'the north barrier' }] });
-    expect(hotbarAction(view(doors), 'rune:vault')).toEqual({ kind: 'doors', doors: [{ to: 'W', label: 'the west barrier' }] });
-    const v = view([...doors.slice(0, 2), { from: 'C', to: 'S', door: { key: 'rune:shortcut', open: false } }]);
-    expect(hotbarAction(v, 'rune:shortcut')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'the north barrier' }, { to: 'S', label: 'the south barrier' }] });
+    expect(hotbarAction(view(doors), 'rune:vault')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'the north barrier' }] });
+    const v = view([...doors.slice(0, 2), { from: 'C', to: 'S', door: { key: 'rune:vault', open: false } }]);
+    expect(hotbarAction(v, 'rune:vault')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'the north barrier' }, { to: 'S', label: 'the south barrier' }] });
   });
 
   it('explains why when an item cannot be used from here', () => {
     expect(hotbarAction(view(doors.filter((d) => d.door?.key !== 'rune:vault')), 'rune:vault')).toEqual({ kind: 'info', note: 'None of the barriers here take this rune.' });
-    expect(hotbarAction(view(doors.slice(1)), 'rune:shortcut').kind).toBe('info'); // the only shortcut barrier left is already open
+    expect(hotbarAction(view(doors.slice(1)), 'rune:vault').kind).toBe('info'); // the only vault barrier left is already open
     expect(hotbarAction(view(doors), 'shield')).toEqual({ kind: 'info', note: 'It works on its own while I carry it.' });
     expect(hotbarAction(view(doors), 'footprints')).toEqual({ kind: 'select-target', item: 'footprints', targetKind: 'room', valid: ['C', 'E', 'N', 'S', 'W'] }); // the board picks the room (sys-12)
     expect(hotbarAction(view(doors), 'blood-contract')).toEqual({ kind: 'info', note: "I don't know how to use this yet." }); // team + task cards (contract-04)
@@ -42,10 +41,10 @@ describe('hotbarAction', () => {
 
 describe('hotbarItems', () => {
   it('orders slots by the registry (keys by metal, then rarity, then name; unknown last) and drops used-up items', () => {
-    const inv = { zebra: 1, 'mirror-charm': 1, cloak: 1, shield: 1, 'rune:vault': 2, apple: 1, 'lucky-coin': 1, 'rune:shortcut': 1, footprints: 0 };
+    const inv = { zebra: 1, 'mirror-charm': 1, cloak: 1, shield: 1, 'rune:vault': 2, apple: 1, 'lucky-coin': 1, 'rune:bone': 1, footprints: 0 };
     expect(hotbarItems(inv)).toEqual([
-      ['rune:shortcut', 1],
       ['rune:vault', 2],
+      ['rune:bone', 1],
       ['shield', 1], // common
       ['lucky-coin', 1], // uncommon
       ['cloak', 1], // rare
@@ -88,13 +87,13 @@ describe('validTargets (sys-12)', () => {
     expect(validTargets(chests, 'mimic-detector')).toEqual({ targetKind: 'known-chest', valid: ['N'] });
   });
 
-  it('the rooms behind the locked doors next to you for the Null Shard — shortcut and vault barriers, never an opened one', () => {
-    expect(validTargets(v, 'null-shard')).toEqual({ targetKind: 'adjacent-gate', valid: ['N', 'W'] });
-    expect(validTargets(view(doors.slice(1)), 'null-shard')).toEqual({ targetKind: 'adjacent-gate', valid: ['W'] });
+  it('the rooms behind the locked doors next to you for the Null Shard — vault barriers only, never an opened one', () => {
+    expect(validTargets(v, 'null-shard')).toEqual({ targetKind: 'adjacent-gate', valid: ['N'] });
+    expect(validTargets(view(doors.slice(1)), 'null-shard')).toEqual({ targetKind: 'adjacent-gate', valid: [] });
   });
 
   it('null for items without a board target', () => {
-    for (const item of ['smoke-bomb', 'shield', 'oracle-eye', 'swap-stone', 'rune:shortcut', 'foo']) expect(validTargets(v, item)).toBeNull();
+    for (const item of ['smoke-bomb', 'shield', 'oracle-eye', 'swap-stone', 'rune:vault', 'foo']) expect(validTargets(v, item)).toBeNull();
   });
 });
 
@@ -127,8 +126,8 @@ describe('team and own-item pickers (sys-13)', () => {
   });
 
   it('the Sealed Pouch offers unpouched units of other items only', () => {
-    const v = { ...view(doors), state: { ...view(doors).state, inventory: { 'sealed-pouch': 1, shield: 2, 'rune:shortcut': 1, cloak: 1 }, pouched: { shield: 1, cloak: 1 } } };
-    expect(itemChoices(v, 'sealed-pouch')).toEqual([{ item: 'rune:shortcut', name: 'Shortcut Rune', count: 1 }, { item: 'shield', name: 'Shield', count: 1 }]);
+    const v = { ...view(doors), state: { ...view(doors).state, inventory: { 'sealed-pouch': 1, shield: 2, 'rune:vault': 1, cloak: 1 }, pouched: { shield: 1, cloak: 1 } } };
+    expect(itemChoices(v, 'sealed-pouch')).toEqual([{ item: 'rune:vault', name: 'Vault Rune', count: 1 }, { item: 'shield', name: 'Shield', count: 1 }]);
     expect(hotbarAction(v, 'sealed-pouch')).toMatchObject({ kind: 'pick-item', item: 'sealed-pouch' });
     expect(itemChoices(v, 'shield')).toEqual([]);
   });
@@ -157,10 +156,10 @@ describe('resultLine (item-07)', () => {
 });
 
 describe('pouched units (item-08)', () => {
-  const v = { ...view(doors), state: { ...view(doors).state, inventory: { shield: 2, cloak: 1, 'smoke-bomb': 3, footprints: 1 }, pouched: { shield: 1, cloak: 1, 'smoke-bomb': 3, 'rune:shortcut': 2 } } };
+  const v = { ...view(doors), state: { ...view(doors).state, inventory: { shield: 2, cloak: 1, 'smoke-bomb': 3, footprints: 1 }, pouched: { shield: 1, cloak: 1, 'smoke-bomb': 3, 'rune:vault': 2 } } };
   it('counts sealed units, never above the inventory, and words the note by how many are loose', () => {
     expect(pouchedCount(v, 'shield')).toBe(1);
-    expect(pouchedCount(v, 'rune:shortcut')).toBe(0);
+    expect(pouchedCount(v, 'rune:vault')).toBe(0);
     expect(pouchedNote(v, 'shield')).toBe('1 of 2 sealed in a pouch: a thief can only take the loose ones.');
     expect(pouchedNote(v, 'cloak')).toBe('Sealed in a pouch: no thief can take it.');
     expect(pouchedNote(v, 'smoke-bomb')).toBe('All 3 sealed in pouches: no thief can take them.');

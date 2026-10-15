@@ -5,9 +5,17 @@
 
 ## Current focus
 
-**UNCLEARED BARRIERS — PREVIEW READY, AWAITING OWNER (2026-10-15).** The owner's idea: the purple barrier on every plain corridor next to an uncleared room; passable; it dissolves when both rooms are cleared. Built: `PixiBoard` prop `clearBarriers`, `drawBarrier` generalized (key / kind / open / flip), and the dev scene `client/src/game/ClearWalk.tsx` at `/preview?scene=walk`. It is lazy-loaded from App, uses the real `buildPlaceholder` board and the engine, strips shortcut doors, and exposes `window.__walk`. Verified by walking it: barriers show, and the start → room barrier dissolves after the clear. Owner: the barriers clipped with the shadows, because the veil darkens the near half of a corridor into an unexplored room. Fixed by drawing all barriers in their own `barriers` layer above veil + mist (vault / crypt too). **Next if approved:** remove the Shortcut Rune and shortcut doors (`GridSpec.shortcuts`, `rune:shortcut` → `RETIRED_ITEMS`; Null Shard then vault only), turn `clearBarriers` on for the live board (`App.tsx` ~line 424), and update ROOM-KIT §Barriers. Headless tip: `cdp-shot.mjs` hangs on this page (a 6 s idle sleep then eval never returns). Drive it with a script that polls `Runtime.evaluate` every 250 ms instead (pattern in this session: /tmp/walk.mjs).
+**UNCLEARED BARRIERS DONE AND LIVE (2026-10-15, ticket `barrier-06-uncleared`).**
+- Owner approved the `/preview?scene=walk` try-out. Every plain corridor next to a room the team has not cleared carries the purple barrier; it is passable and dissolves once both rooms are cleared. `clearBarriers` is on for the live board (`App.tsx`).
+- Barriers sit in their own layer above the fog veil and the mist.
+- The shortcut doors, the Shortcut Rune and the CA Challenge Doors are gone. Held Shortcut Runes load as Null Shards (the owner's dev team now has 2).
+- A rune drop gives a Vault Rune while a vault is shut, else nothing. The Null Shard works on vaults only.
+- Tickets `ca-08` / `ca-09` were deleted (Challenge Doors dropped). The crimson barrier art is unused.
+- With the admin "reveal board" toggle on, every corridor shows purple (the team has cleared nothing there); that is expected.
+- Headless tip: `cdp-shot.mjs` hangs on board pages (a 6 s idle sleep, then eval). Drive them with a script that polls `Runtime.evaluate` every 250 ms; /tmp/walk.mjs had the pattern but /tmp is wiped. Clear old vitest SSR dirs from /tmp when it fills up (256 MB).
+- **Next:** `ca-03` detection (below), unless the owner picks something else.
 
-**COMBAT ACHIEVEMENTS EPIC STARTED (owner 2026-10-15: "lets go with combat achievements").** Order: `ca-01` registry → `ca-02` tier rewards → `ca-03` detection (needs `sys-09` kill-count tasks first, or at least its KILL_COUNT parsing) → `ca-08/09` Challenge Doors (crimson barrier ready) → `ca-04…07` room bonus / Hall → `ca-10` prestige.
+**COMBAT ACHIEVEMENTS EPIC STARTED (owner 2026-10-15: "lets go with combat achievements").** Order: `ca-01` registry → `ca-02` tier rewards → `ca-03` detection (needs `sys-09` kill-count tasks first, or at least its KILL_COUNT parsing) → `ca-04…07` room bonus / Hall (= the CA trial room) → `ca-10` prestige. Challenge Doors dropped.
 - **`ca-01` DONE (2026-10-15).** The registry holds the owner's 9 CAs (`shared/src/game/ca.ts`). All four places stay (monster bonus, Hall with 2–3 per board, Challenge Door, prestige list). Tiers stay, with no easy tier: hard / extreme / prestige.
 - **`ca-02` DONE (2026-10-15):** owner amounts are hard 1 uncommon, extreme 1 rare, prestige 1 legendary, no badge. `grantCaReward` in `pending.ts`.
 - **Hall expiry = spent (owner).** Challenge Doors DROPPED; the Hall = the CA trial room (dead end, 1 h, fail → pushed back; ca-06 updated). Open: what the free crimson barrier guards (owner wants a completely different room, NOT time-based); ideas offered 2026-10-15.

@@ -88,7 +88,7 @@ describe('Random Teleport (item-04)', () => {
   const withLockedSide = (): Board => {
     const b = tinyBoard();
     b.rooms.side = { id: 'side', labyrinth: 'L2', kind: 'task', name: 'Side', x: 4, y: 1, task: board.rooms.b!.task! };
-    b.edges.push({ from: 'entry2', to: 'side', door: { key: 'rune:shortcut' } });
+    b.edges.push({ from: 'entry2', to: 'side', door: { key: 'rune:vault' } });
     return b;
   };
 

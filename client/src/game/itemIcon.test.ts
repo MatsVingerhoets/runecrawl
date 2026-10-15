@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { hasOwnIcon, itemIcon } from './itemIcon';
 
 describe('itemIcon (item-modal-05)', () => {
-  it('returns the drawn icon for the Shortcut Rune (the RD master rune stone)', () => {
-    expect(itemIcon('rune:shortcut')).toBe('/art/ui/ui_item_rune_shortcut_01.png');
-    expect(hasOwnIcon('rune:shortcut')).toBe(true);
+  it('returns the drawn icon for the Vault Rune; the retired Shortcut Rune has none', () => {
+    expect(itemIcon('rune:vault')).toBe('/art/ui/ui_item_rune_vault_01.png');
+    expect(hasOwnIcon('rune:vault')).toBe(true);
+    expect(hasOwnIcon('rune:shortcut')).toBe(false);
   });
 
   it('returns the Oracle Eye icon (item-icons-01 prototype)', () => {

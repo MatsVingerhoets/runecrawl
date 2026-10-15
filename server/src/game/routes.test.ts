@@ -32,7 +32,7 @@ const provider: AuthProvider = {
 const start = placeholderBoard.labyrinths[0]!.entry;
 const first = firstTaskNeighbour(placeholderBoard);
 const door = lockedDoor(placeholderBoard);
-const chest = chestCell(placeholderBoard, door.key);
+const chest = chestCell(placeholderBoard, 'null-shard'); // the first fixed chest of the first labyrinth
 
 describe.skipIf(!handle)('game API', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
@@ -160,8 +160,8 @@ describe.skipIf(!handle)('game API', () => {
 
     const red = await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p1 });
     expect(red.statusCode).toBe(200);
-    expect(red.json().items).toEqual([door.key]);
-    expect(red.json().view.state.inventory).toEqual({ [door.key]: 1 });
+    expect(red.json().items).toEqual(['null-shard']);
+    expect(red.json().view.state.inventory).toEqual({ 'null-shard': 1 });
     expect(red.json().view.rooms.find((r: { id: string }) => r.id === chest).chest).toEqual({ emptied: true });
 
     const green = await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p3 });
@@ -215,7 +215,7 @@ describe.skipIf(!handle)('game API', () => {
     const none = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'blood-contract' } });
     expect(none.statusCode).toBe(400);
     expect(none.json()).toEqual({ error: 'not usable yet' });
-    const missing = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'rune:vault', target: { to: door.to } } });
+    const missing = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'null-shard', target: { to: door.to } } });
     expect(missing.statusCode).toBe(400);
     expect((await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 })).json().view.state.inventory).toEqual({ [door.key]: 1 });
 

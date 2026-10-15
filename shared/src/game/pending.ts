@@ -5,7 +5,7 @@
  * entry when the team leaves the room (the server calls it inside the same transaction as the move). Pure and seeded.
  */
 import { caById } from './ca.js';
-import { consumeUnit, isGateRune, SHORTCUT_RUNE, VAULT_RUNE } from './items.js';
+import { consumeUnit, isGateRune, VAULT_RUNE } from './items.js';
 import { RARITIES, type EventRules, type Rarity, type RewardPool } from './rules.js';
 import { roll, rollDistinct } from './rewards.js';
 import type { Board, ItemType, PendingReward, RewardModifier, RewardRollSpec, RoomId, TeamState } from './types.js';
@@ -49,13 +49,14 @@ export function earnsBossClear(board: Board, before: TeamState, after: TeamState
 }
 
 /**
- * The rune a rune drop gives (barrier-03): a Shortcut Rune, or — while this labyrinth holds a vault barrier the team has
- * not opened — a Vault Rune with `rewards.vaultRuneChance` (owner 2026-10-14: "some key drops become a Vault Rune").
+ * The rune a rune drop gives (barrier-03): while this labyrinth holds a vault barrier the team has not opened, a Vault
+ * Rune with `rewards.vaultRuneChance` (owner 2026-10-14: "some key drops become a Vault Rune"); otherwise nothing — the
+ * Shortcut Rune is gone (2026-10-15), so the Vault Rune keeps its old rate.
  */
-export function runeDropFor(board: Board, state: TeamState, room: RoomId, rules: Rules, rng: Rng): ItemType {
+export function runeDropFor(board: Board, state: TeamState, room: RoomId, rules: Rules, rng: Rng): ItemType | null {
   const lab = board.rooms[room]?.labyrinth;
   const vaultShut = board.edges.some((e) => e.door?.key === VAULT_RUNE && board.rooms[e.to]?.labyrinth === lab && !state.openedDoors.includes(e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`)); // edgeKey (engine imports this module's importers)
-  return vaultShut && rng() < rules.rewards.vaultRuneChance ? VAULT_RUNE : SHORTCUT_RUNE;
+  return vaultShut && rng() < rules.rewards.vaultRuneChance ? VAULT_RUNE : null;
 }
 
 export interface CompletionRewards {
@@ -174,7 +175,7 @@ export function monsterRewardOn(board: Board, before: TeamState, after: TeamStat
   let key: ItemType | null = null;
   if (rng() < rules.rewards.keyDropChance) {
     key = runeDropFor(board, after, after.currentRoom, rules, rng);
-    state = { ...state, inventory: { ...state.inventory, [key]: (state.inventory[key] ?? 0) + 1 } };
+    if (key) state = { ...state, inventory: { ...state.inventory, [key]: (state.inventory[key] ?? 0) + 1 } };
   }
   return { state, pending, key, extras };
 }

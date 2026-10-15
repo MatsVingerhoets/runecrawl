@@ -118,8 +118,8 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect(view.feed.some((e: { kind: string; text: string }) => e.kind === 'reward' && e.text.startsWith('Rew Ard took'))).toBe(true);
   });
 
-  it('keyDropChance 1 adds a rune with the offer; leaving the room auto-resolves with the auto pool and logs auto: true', async () => {
-    await handle!.db.update(schema.events).set({ rules: { rewards: { keyDropChance: 1 }, crypt: { fragmentChance: 0 } } }).where(eq(schema.events.id, eventId));
+  it('keyDropChance 1 adds a Vault Rune with the offer (the vault still shut); leaving the room auto-resolves with the auto pool and logs auto: true', async () => {
+    await handle!.db.update(schema.events).set({ rules: { rewards: { keyDropChance: 1, vaultRuneChance: 1 }, crypt: { fragmentChance: 0 } } }).where(eq(schema.events.id, eventId));
     const before = (await game()).view;
     const next = before.state.moves.find((m: { to: string; blocked?: string }) => !m.blocked && placeholderBoard.rooms[m.to]?.task && m.to !== firstCell)?.to as string;
     expect(next).toBeTruthy();

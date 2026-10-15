@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RULES, initialState, move, validateBoard } from '@runecrawl/shared';
 import { placeholderBoard } from './placeholder.js';
-import { chestCell, firstTaskNeighbour, lockedDoor } from './probe.js';
+import { firstTaskNeighbour } from './probe.js';
 
 describe('placeholder board', () => {
   it('passes the soft-lock validator', () => {
     expect(validateBoard(placeholderBoard)).toEqual({ ok: true, problems: [] });
   });
 
-  it('is three rectangles (7×7, 6×8, 10×5) with chests, locked shortcuts and raid bosses', () => {
+  it('is three rectangles (7×7, 6×8, 10×5) with chests, vault / crypt gates and raid bosses', () => {
     expect(placeholderBoard.labyrinths.map((l) => l.grid)).toEqual([
       { cols: 7, rows: 7 },
       { cols: 6, rows: 8 },
@@ -18,12 +18,10 @@ describe('placeholder board', () => {
     expect(rooms.filter((r) => r.kind === 'chest').length).toBe(18); // 9 fixed + the generated ones (room-types-02)
     expect(rooms.filter((r) => r.kind === 'boss').map((r) => r.name)).toEqual(['Tombs of Amascut', 'Chambers of Xeric', 'Theatre of Blood']);
     const vaults = rooms.filter((r) => r.kind === 'vault').length;
-    expect(placeholderBoard.edges.filter((e) => e.door).length).toBe(3 + 2 + vaults); // shortcuts + crypt gates + vault gates
-    // every key type behind a door exists in a chest of the same labyrinth
-    for (const lab of placeholderBoard.labyrinths) {
-      const { key } = lockedDoor(placeholderBoard, lab.id);
-      expect(chestCell(placeholderBoard, key, lab.id)).toBeTruthy();
-    }
+    // locked doors guard the vaults and crypts only: no shortcut barriers (owner 2026-10-15)
+    const gated = placeholderBoard.edges.filter((e) => e.door);
+    expect(gated.length).toBe(2 + vaults);
+    expect(gated.every((e) => ['vault', 'crypt'].includes(placeholderBoard.rooms[e.to]!.kind) || ['vault', 'crypt'].includes(placeholderBoard.rooms[e.from]!.kind))).toBe(true);
     expect(placeholderBoard.labyrinths.map((l) => l.theme)).toEqual(['toa', 'cox', 'tob']);
     // each labyrinth starts in a different corner (owner, 2026-09-30)
     expect(placeholderBoard.labyrinths.map((l) => [placeholderBoard.rooms[l.entry]!.x, placeholderBoard.rooms[l.entry]!.y])).toEqual([[0, 0], [0, 7], [9, 0]]);

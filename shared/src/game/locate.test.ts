@@ -28,7 +28,7 @@ const grid = (): Board => {
     rooms: Object.fromEntries(rooms.map((r) => [r.id, r])),
     edges: [
       { from: 'S', to: 'N' }, { from: 'N', to: 'M' }, { from: 'M', to: 'T' },
-      { from: 'S', to: 'D', door: { key: 'rune:shortcut' } }, { from: 'D', to: 'T' },
+      { from: 'S', to: 'D', door: { key: 'rune:vault' } }, { from: 'D', to: 'T' },
       { from: 'D', to: 'X', oneWay: true }, { from: 'T', to: 'Y' },
       { from: 'T', to: 'boss', teleport: true },
     ],

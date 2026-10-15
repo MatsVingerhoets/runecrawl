@@ -9,7 +9,7 @@ export interface ValidationResult {
 /**
  * No-soft-lock guarantee. Chests race (first team empties them), so keys are never guaranteed:
  * every room must reach the final boss through edges WITHOUT locked doors, honouring one-way edges.
- * Locked doors may only ever be shortcuts.
+ * Locked doors only ever guard optional rooms (vault, crypt).
  */
 export function validateBoard(board: Board): ValidationResult {
   const problems: string[] = [];

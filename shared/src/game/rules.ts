@@ -62,7 +62,7 @@ export interface EventRules {
     rarityFallback: 'lower-then-higher' | 'higher-then-lower';
     autoPool: 'buff' | 'sabotage';
     keyDropChance: number;
-    /** A rune drop is a Vault Rune instead of a Shortcut Rune while the labyrinth's vault is shut for the team (barrier-03). */
+    /** A rune drop gives a Vault Rune with this chance while the labyrinth's vault is shut for the team, else nothing (barrier-03; no Shortcut Rune since 2026-10-15). */
     vaultRuneChance: number;
   };
   luckyCoin: { keepRarity: boolean };

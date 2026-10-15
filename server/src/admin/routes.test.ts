@@ -208,9 +208,9 @@ describe.skipIf(!handle)('admin API', () => {
 
     expect((await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { currentRoom: 'nowhere' })).statusCode).toBe(400);
     const boss = placeholderBoard.labyrinths[0]!.boss;
-    const fixed = await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { currentRoom: boss, currentRoomDone: true, inventory: { 'rune:shortcut': 2, shield: 0 } });
+    const fixed = await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { currentRoom: boss, currentRoomDone: true, inventory: { 'rune:vault': 2, shield: 0 } });
     expect(fixed.statusCode).toBe(200);
-    expect(fixed.json().state).toMatchObject({ currentRoom: boss, currentRoomDone: true, inventory: { 'rune:shortcut': 2 } });
+    expect(fixed.json().state).toMatchObject({ currentRoom: boss, currentRoomDone: true, inventory: { 'rune:vault': 2 } });
     expect(fixed.json().state.visited).toContain(boss);
     const after = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.a })).json().view;
     expect(after.state.currentRoom).toBe(boss);

@@ -1,8 +1,8 @@
-import { BONE_RUNE, inShape, roll, SHORTCUT_RUNE, VAULT_RUNE, type Board, type DropTask, type Edge, type EventRules, type ItemType, type Labyrinth, type LabyrinthGrid, type LabyrinthTheme, type Range, type Room, type RoomKind } from '@runecrawl/shared';
+import { BONE_RUNE, inShape, roll, VAULT_RUNE, type Board, type DropTask, type Edge, type EventRules, type ItemType, type Labyrinth, type LabyrinthGrid, type LabyrinthTheme, type Range, type Room, type RoomKind } from '@runecrawl/shared';
 
 /**
  * Generates one grid labyrinth (a rectangle, or any shape given by `mask`): a perfect maze (recursive backtracker) plus a few loops,
- * chests on the deepest dead ends, locked shortcut doors on the walls that save the most steps, a teleport room in
+ * chests on the deepest dead ends, a teleport room in
  * one of the farthest rooms (the ONLY way to the boss room, which stands apart from the grid; boss-teleport-02).
  * Deterministic per seed so boards are reproducible.
  */
@@ -22,8 +22,6 @@ export interface GridSpec {
   tasks: DropTask[];
   /** Chest contents, one entry per chest; placed on the deepest dead ends. */
   chests: ItemType[][];
-  /** How many shortcut barriers (barrier-03: each opens with a Shortcut Rune; one should be in a chest). */
-  shortcuts: number;
   /** Extra openings added to the perfect maze so routes have choices. */
   loops: number;
   boss: { name: string; task: DropTask };
@@ -158,22 +156,8 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
   const tp = far[Math.floor(rnd() * far.length)]!;
   const teleportCell = key(...tp);
 
-  // shortcut barriers: closed walls whose opening saves the most steps
+  // locked doors: only the vault / crypt gates `assignKinds` adds (the shortcut barriers are gone, owner 2026-10-15)
   const doors: { a: [number, number]; b: [number, number]; key: ItemType }[] = [];
-  for (let n = 0; n < spec.shortcuts; n++) {
-    let best: { a: [number, number]; b: [number, number]; gain: number } | null = null;
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        if (!inShape(grid, x, y)) continue;
-        for (const [nx, ny] of neighbours(x, y)) {
-          if (linked(x, y, nx, ny) || doors.some((d) => (d.a[0] === x && d.a[1] === y && d.b[0] === nx && d.b[1] === ny) || (d.b[0] === x && d.b[1] === y && d.a[0] === nx && d.a[1] === ny))) continue;
-          const gain = Math.abs(dist.get(key(x, y))! - dist.get(key(nx, ny))!);
-          if (!best || gain > best.gain) best = { a: [x, y], b: [nx, ny], gain };
-        }
-      }
-    }
-    if (best && best.gain >= 4) doors.push({ a: best.a, b: best.b, key: SHORTCUT_RUNE });
-  }
 
   // room kinds (room-types-02): a separate random stream, so the maze, the fixed chests, the teleport and the doors
   // stay exactly what this seed always gave

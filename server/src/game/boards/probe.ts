@@ -1,4 +1,4 @@
-import { exits, otherEnd, type Board, type RoomId } from '@runecrawl/shared';
+import { exits, otherEnd, VAULT_RUNE, type Board, type RoomId } from '@runecrawl/shared';
 
 /** Test helpers: find interesting cells on a (generated) board instead of hardcoding ids. */
 export function firstTaskNeighbour(board: Board, from: RoomId = board.labyrinths[0]!.entry): RoomId {
@@ -9,11 +9,12 @@ export function firstTaskNeighbour(board: Board, from: RoomId = board.labyrinths
   return cell;
 }
 
-export function lockedDoor(board: Board, labyrinth = board.labyrinths[0]!.id): { from: RoomId; to: RoomId; key: string } {
-  const gated = (id: RoomId) => board.rooms[id]!.kind === 'vault' || board.rooms[id]!.kind === 'crypt';
-  const e = board.edges.find((x) => x.door && board.rooms[x.from]!.labyrinth === labyrinth && !gated(x.from) && !gated(x.to)); // a shortcut, not a vault / crypt gate
-  if (!e) throw new Error('no locked door');
-  return { from: e.from, to: e.to, key: e.door!.key };
+/** A vault barrier (the only gate a Vault Rune / Null Shard opens; the shortcut barriers are gone, 2026-10-15); `from` is outside, `to` the vault. */
+export function lockedDoor(board: Board, labyrinth?: string): { from: RoomId; to: RoomId; key: string } {
+  const e = board.edges.find((x) => x.door?.key === VAULT_RUNE && (!labyrinth || board.rooms[x.from]!.labyrinth === labyrinth));
+  if (!e) throw new Error('no vault barrier');
+  const [from, to] = board.rooms[e.from]!.kind === 'vault' ? [e.to, e.from] : [e.from, e.to];
+  return { from, to, key: e.door!.key };
 }
 
 export function chestCell(board: Board, containing: string, labyrinth = board.labyrinths[0]!.id): RoomId {

@@ -11,7 +11,8 @@
 |---|---|---|
 | dungeon (7×7 maze) | `Labyrinth` with a `grid` (7×7, 6×8, 10×5; `shared/src/game/types.ts`) | Rules must not assume 7×7: scale with the labyrinth's room count |
 | Monster Room | `RoomKind 'task'` with a `DropTask` | Stays the dominant kind |
-| gate / locked gate | `Edge.door` (`key: 'rune:shortcut'` …), per-team `openedDoors`; drawn as a **barrier** (`art/ROOM-KIT.md` §Barriers) | Metal keys replaced by rune stones (barrier-03, owner 2026-10-14) |
+| gate / locked gate | `Edge.door` (`key: 'rune:vault'` / `'rune:bone'`), per-team `openedDoors`; drawn as a **barrier** (`art/ROOM-KIT.md` §Barriers) | Metal keys replaced by rune stones (barrier-03, owner 2026-10-14); the shortcut barriers are gone (2026-10-15) |
+| uncleared barrier | client only (`PixiBoard` `clearBarriers`): the purple barrier on every plain corridor next to a room this team has not cleared; passable, dissolves once both rooms are cleared | owner 2026-10-15 |
 | Boss Room | `RoomKind 'boss'`, reached only through the `teleport` room | No way back (DECISIONS 2026-09-30) |
 | boss teleport/location | the labyrinth's `teleport` room | Boss Locator / Dungeon Compass point at it |
 | team position | `TeamState.currentRoom` | Rival tokens only in rooms the viewing team can see (§12 Q1) |
@@ -56,7 +57,7 @@ and waits in `TeamState.armed` for its trigger.
 | 6 | `random-teleport` | Random Teleport | rare | buff | – | – | use | now |
 | 7 | `curse-of-burden` | Curse of Burden | rare | sabotage | a team | yes | use | now → task modifier on the target |
 | 8 | `thiefs-hand` | Thief's Hand | rare | sabotage | a team | yes | use | now |
-| 9 | `rune:shortcut`, `rune:vault` | Shortcut Rune, Vault Rune | common | none (drops, chests) | adjacent barrier of its kind | – | use | now; replaced the metal keys `key:<metal>` (barrier-03, 2026-10-14: no locks, so no keys) |
+| 9 | `rune:vault` | Vault Rune | common | none (drops) | the adjacent vault barrier | – | use | now; replaced the metal keys `key:<metal>` (barrier-03, 2026-10-14: no locks, so no keys); the Shortcut Rune `rune:shortcut` was removed 2026-10-15 with the shortcut barriers |
 | 10 | `smoke-bomb` | Smoke Bomb | common | buff | – | – | use | now |
 | 11 | `lucky-coin` | Lucky Coin | uncommon | buff | a pending reward | – | held | spent from the offer's Reroll button (§6); stealable until spent |
 | 12 | `recall-stone` | Recall Stone | uncommon | buff | – | – | use | now |
@@ -64,7 +65,7 @@ and waits in `TeamState.armed` for its trigger.
 | 14 | `ancient-compass` | Ancient Compass | legendary | buff | – | – | use | now |
 | 15 | `bait-chest` | Bait Chest / Mimic Trap | rare | sabotage | a room this team completed | room trap (§4) | use | trap fires on the first other team entering |
 | 16 | `footprints` | Footprints | common | buff | a room | – | use | now |
-| 17 | `null-shard` | Null Shard | common | buff | adjacent shortcut or vault barrier | – | use | now; `nullShard.successChance` 0.5; consumed on success **and** failure; was the Lockpick Set (`lockpick-set`, barrier-03) |
+| 17 | `null-shard` | Null Shard | common | buff | the adjacent vault barrier | – | use | now; `nullShard.successChance` 0.5; consumed on success **and** failure; was the Lockpick Set (`lockpick-set`, barrier-03) |
 | 18 | `swap-stone` | Swap Stone | legendary | sabotage (low weight) | a team | yes (relocation) | use | now |
 | 19 | `greedy-hands` | Greedy Hands | uncommon | buff | – | – | arm | the next item reward (§6) |
 | 20 | `scavenger-bag` | Scavenger Bag | common | buff | – | – | arm | the next completed Monster Room |
@@ -83,7 +84,7 @@ and waits in `TeamState.armed` for its trigger.
 there is something to reveal …). Rejections give a reason and keep the item. Exception: Thief's Hand on a target with
 nothing stealable is still consumed (otherwise it would leak the target's inventory, as in `steal-item`).
 
-Existing strings: `shield` keeps its id. Barrier-03 (2026-10-14) retired `key:bronze|iron|steel` → `rune:shortcut`, `bone-key` → `rune:bone`, `lockpick-set` → `null-shard` (`RETIRED_ITEMS`, held and sealed units converted on load; a stored rules override's `lockpick` and `itemWeights['lockpick-set']` are renamed when the rules resolve). `dash`, `skip`, `steal`, `clairvoyance` (3×3) from the earlier
+Existing strings: `shield` keeps its id. Barrier-03 (2026-10-14) retired `key:bronze|iron|steel` → `rune:shortcut`, `bone-key` → `rune:bone`, `lockpick-set` → `null-shard`; 2026-10-15 retired `rune:shortcut` (and the metal keys) → `null-shard` (`RETIRED_ITEMS`, held and sealed units converted on load; a stored rules override's `lockpick` and `itemWeights['lockpick-set']` are renamed when the rules resolve). `dash`, `skip`, `steal`, `clairvoyance` (3×3) from the earlier
 backlog are not in the final list; `skip` ≈ Cloak, `steal` = Thief's Hand, `clairvoyance` is redefined (one room).
 `normalizeState` maps old ids on load (§12 Q5).
 
@@ -173,7 +174,7 @@ changes `openChest` / `openChestForTeam` and the `anim-01` flow (owned by `rewar
 — Blood Altar uncommon offering *(dev default: next Monster reward min `uncommon`)*; Cursed Shrine (§7).
 
 Extras on Monster completion: armed **Scavenger Bag** → +1 `common` from the `general` pool (separate offer, consumed);
-rune drop → `rewards.keyDropChance` *(dev default 0.15)* adds a Shortcut Rune (independent of pools); while the labyrinth holds a vault this team has not opened, the drop is a **Vault Rune** instead with `rewards.vaultRuneChance` *(dev default 0.3)* (owner 2026-10-14: "some key drops become a Vault Rune"). Bypassed rooms give nothing.
+rune drop → `rewards.keyDropChance` *(dev default 0.15)* rolls a rune drop (independent of pools): while the labyrinth holds a vault this team has not opened, it is a **Vault Rune** with `rewards.vaultRuneChance` *(dev default 0.3)* (owner 2026-10-14: "some key drops become a Vault Rune"), otherwise nothing (the Shortcut Rune is gone since 2026-10-15; the Vault Rune keeps its old rate). Bypassed rooms give nothing.
 
 **Boss placement:** first / second / third team to clear a labyrinth's boss gets a `legendary` / `rare` / `common`
 from `general` (`bossPlacement.rewards` *(dev default `['legendary','rare','common']`)*, 4th gets none). Cursed Shrine

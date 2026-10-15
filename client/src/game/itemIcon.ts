@@ -8,7 +8,6 @@
 
 /** Item type → icon file under /art/ui (authored by scripts/hotbar-kit.mjs; one entry per drawn icon). */
 const ICONS: Record<string, string> = {
-  'rune:shortcut': 'ui_item_rune_shortcut_01', // barrier-05: the master rune stone (RD batch 17 take 1)
   'oracle-eye': 'ui_item_oracle_eye_01',
   'smoke-bomb': 'ui_item_smoke_bomb_01',
   'null-shard': 'ui_item_null_shard_01', // barrier-05 (RD batch 17 take 4b)

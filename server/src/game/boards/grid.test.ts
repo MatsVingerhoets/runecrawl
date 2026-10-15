@@ -5,7 +5,7 @@ import { gridBoard, gridLabyrinth, TELEPORT_FAR_SHARE, type GridRules, type Grid
 const L = ['####....', '####....', '####....', '####....', '########', '########', '########', '########'];
 const U = ['###..###', '###..###', '###..###', '###..###', '########', '########', '########'];
 const spec = (over: Partial<GridSpec>): GridSpec => ({
-  id: 'lab', name: 'Lab', cols: 8, rows: 8, seed: 1, loops: 5, tasks: [simpleTask('Rats: Bones', 'Bones')], chests: [['rune:shortcut'], ['shield']], shortcuts: 1,
+  id: 'lab', name: 'Lab', cols: 8, rows: 8, seed: 1, loops: 5, tasks: [simpleTask('Rats: Bones', 'Bones')], chests: [['null-shard'], ['shield']],
   boss: { name: 'Boss', task: simpleTask('Boss: Bones', 'Bones') }, ...over,
 });
 
@@ -177,7 +177,7 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
   });
 
   it('the validator refuses a labyrinth where Monster Rooms are not the majority, or a trial on the only way to the teleport', () => {
-    const board = (cols: number) => gridBoard('b', 'B', [spec({ cols, rows: 1, loops: 0, chests: [], shortcuts: 1 })]);
+    const board = (cols: number) => gridBoard('b', 'B', [spec({ cols, rows: 1, loops: 0, chests: [] })]);
     const trialAt = (b: ReturnType<typeof board>, id: string) => {
       const flip = structuredClone(b);
       flip.rooms[id] = { ...flip.rooms[id]!, kind: 'trial', task: undefined, trial: { task: simpleTask('Trial: x', 'Bones') } };

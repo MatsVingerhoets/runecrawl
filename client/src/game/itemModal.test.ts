@@ -11,9 +11,9 @@ const view = (edges: TeamView['edges']): TeamView => ({
   state: { currentRoom: 'C', currentRoomDone: true, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 });
 const doors: TeamView['edges'] = [
-  { from: 'N', to: 'C', door: { key: 'rune:shortcut', open: false } },
-  { from: 'C', to: 'E', door: { key: 'rune:shortcut', open: true } },
-  { from: 'C', to: 'W', door: { key: 'rune:vault', open: false } },
+  { from: 'N', to: 'C', door: { key: 'rune:vault', open: false } },
+  { from: 'C', to: 'E', door: { key: 'rune:vault', open: true } },
+  { from: 'C', to: 'W', door: { key: 'rune:other', open: false } }, // a barrier of another kind
   { from: 'C', to: 'S' },
 ];
 
@@ -36,7 +36,7 @@ describe('modalState (item-modal-03: Use item enabled or disabled + reason)', ()
 
   it('items used on a place hand the board the rooms that qualify; none → the no-target reason (sys-12)', () => {
     expect(modalState(view(doors), 'footprints')).toEqual({ kind: 'select-target', item: 'footprints', targetKind: 'room', valid: ['C', 'E', 'N', 'S', 'W'] });
-    expect(modalState(view(doors), 'null-shard')).toEqual({ kind: 'select-target', item: 'null-shard', targetKind: 'adjacent-gate', valid: ['N', 'W'] });
+    expect(modalState(view(doors), 'null-shard')).toEqual({ kind: 'select-target', item: 'null-shard', targetKind: 'adjacent-gate', valid: ['N'] }); // vault barriers only
     expect(modalState(view(doors), 'mimic-detector')).toEqual({ kind: 'disabled', reason: REASON.noTarget });
     expect(modalState(view(doors), 'oracle-eye')).toMatchObject({ kind: 'pick-direction', item: 'oracle-eye' }); // the direction step (sys-13)
     expect(modalState(view(doors), 'thiefs-hand')).toEqual({ kind: 'disabled', reason: REASON.noRival });
@@ -50,11 +50,11 @@ describe('modalState (item-modal-03: Use item enabled or disabled + reason)', ()
   });
 
   it('runes: the fitting barriers next to you (capitalised for buttons), else the no-barrier reason', () => {
-    expect(modalState(view(doors), 'rune:shortcut')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'The north barrier' }] });
-    const two = view([...doors.slice(0, 2), { from: 'C', to: 'S', door: { key: 'rune:shortcut', open: false } }]);
-    expect(modalState(two, 'rune:shortcut')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'The north barrier' }, { to: 'S', label: 'The south barrier' }] });
+    expect(modalState(view(doors), 'rune:vault')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'The north barrier' }] });
+    const two = view([...doors.slice(0, 2), { from: 'C', to: 'S', door: { key: 'rune:vault', open: false } }]);
+    expect(modalState(two, 'rune:vault')).toEqual({ kind: 'doors', doors: [{ to: 'N', label: 'The north barrier' }, { to: 'S', label: 'The south barrier' }] });
     expect(modalState(view(doors.filter((d) => d.door?.key !== 'rune:vault')), 'rune:vault')).toEqual({ kind: 'disabled', reason: REASON.noDoor });
-    expect(modalState(view(doors.slice(1)), 'rune:shortcut')).toEqual({ kind: 'disabled', reason: REASON.noDoor }); // only an opened bronze door left
+    expect(modalState(view(doors.slice(1)), 'rune:vault')).toEqual({ kind: 'disabled', reason: REASON.noDoor }); // only an opened vault barrier and a crypt barrier left
   });
 });
 

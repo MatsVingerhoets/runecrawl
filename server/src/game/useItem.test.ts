@@ -143,7 +143,7 @@ describe.skipIf(!handle)('useItem', () => {
   });
 
   it('a rune only opens the barrier of its kind', async () => {
-    const wrong = door.key === 'rune:shortcut' ? 'rune:vault' : 'rune:shortcut';
+    const wrong = 'rune:bone'; // the vault takes the Vault Rune only
     await put(red.team.id, { inventory: { [wrong]: 1 } });
     expect(await useItem(handle!.db, red, { userId: null, item: wrong, target: { to: door.to } })).toEqual({ ok: false, reason: `that barrier takes ${door.key}` });
     expect((await state(red.team.id)).inventory[wrong]).toBe(1);

@@ -38,7 +38,7 @@ describe('feed lines (sys-11)', () => {
     expect(feedEntry(src({ item: 'sealed-pouch', targetTeam: null, detail: { takeOut: 'oracle-eye' } }), 'red', DEFAULT_RULES)!.text).toBe('Ben took an Oracle Eye out of its pouch.');
     expect(feedEntry(src({ item: 'oracle-eye', targetTeam: null, detail: {} }), 'green', DEFAULT_RULES)).toBeNull();
     expect(feedEntry(src({ item: 'null-shard', targetTeam: null, outcome: 'no-effect', detail: { picked: false } }), 'red', DEFAULT_RULES)!.text).toBe('Ben used a Null Shard: the barrier held.');
-    expect(feedEntry(src({ item: 'rune:shortcut', targetTeam: null, detail: { opened: true } }), 'red', DEFAULT_RULES)!.text).toBe('Ben used a Shortcut Rune: opened a barrier.');
+    expect(feedEntry(src({ item: 'rune:vault', targetTeam: null, detail: { opened: true } }), 'red', DEFAULT_RULES)!.text).toBe('Ben used a Vault Rune: opened a barrier.');
   });
   it('newRivalEntries: unseen entries by other teams only', () => {
     const a = feedEntry(src({ id: 'a' }), 'green', DEFAULT_RULES)!;

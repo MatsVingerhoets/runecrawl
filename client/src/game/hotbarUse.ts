@@ -1,4 +1,4 @@
-import { compareItems, inShape, isGateRune, itemDef, itemName, SHORTCUT_RUNE, VAULT_RUNE, type Direction, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { compareItems, inShape, isGateRune, itemDef, itemName, VAULT_RUNE, type Direction, type TeamToken, type TeamView } from '@runecrawl/shared';
 
 /**
  * What tapping an item in the hotbar can lead to (ticket inventory-hotbar). Pure, so the rules are tested without a
@@ -87,7 +87,7 @@ export function validTargets(view: TeamView, item: string): { targetKind: Target
   const here = view.state.currentRoom;
   if (!def || isGateRune(item) || def.activation === 'carried') return null; // runes keep their barrier step in the modal
   if (def.target === 'adjacent-gate') {
-    const valid = view.edges.filter((e) => (e.from === here || e.to === here) && e.door && !e.door.open && (e.door.key === SHORTCUT_RUNE || e.door.key === VAULT_RUNE)).map((e) => (e.from === here ? e.to : e.from)); // a Null Shard never breaks a crypt barrier (§7a)
+    const valid = view.edges.filter((e) => (e.from === here || e.to === here) && e.door && !e.door.open && e.door.key === VAULT_RUNE).map((e) => (e.from === here ? e.to : e.from)); // a Null Shard never breaks a crypt barrier (§7a)
     return { targetKind: 'adjacent-gate', valid: [...new Set(valid)].sort() };
   }
   if (def.target === 'known-chest') return { targetKind: 'known-chest', valid: view.rooms.filter((r) => r.chest && !r.chest.emptied).map((r) => r.id).sort() };

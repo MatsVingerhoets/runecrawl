@@ -1,7 +1,7 @@
 import { caById, itemName, ordinal, RELIC_TEXT, type PendingReward, type RelicId, type TeamView } from '@runecrawl/shared';
 import { EXIT_DOOR_MS } from './roomKit';
 
-/** "a Shield" / "an Oracle Eye" / "a Shortcut Rune" — the article the hero and the modal use. */
+/** "a Shield" / "an Oracle Eye" / "a Vault Rune" — the article the hero and the modal use. */
 export const anItem = (item: string): string => {
   const name = itemName(item);
   return `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
@@ -61,7 +61,7 @@ export function holdsForBossSequence(prev: Pick<TeamView['state'], 'currentRoom'
 export const SOURCE_LABEL: Record<string, string> = { monster: 'Monster Room', scavenger: 'Scavenger Bag', boss: 'Boss placement', key: 'Rune drop', chest: 'Chest', pouch: "Forager's Pouch", bone: 'Bone drop', crypt: 'Crypt cleared', 'ca-bonus': 'CA room bonus', 'ca-hall': 'Hall of Champions', 'ca-door': 'Challenge Door', 'ca-prestige': 'Prestige CA' };
 export const sourceLabel = (source: string): string => SOURCE_LABEL[source] ?? source;
 
-/** One history line: "Shield (rare) — Buff pool, picked by Alice" / "Shortcut Rune — found" / "Smoke Bomb (common) — Sabotage pool, resolved itself". */
+/** One history line: "Shield (rare) — Buff pool, picked by Alice" / "Vault Rune — found" / "Smoke Bomb (common) — Sabotage pool, resolved itself". */
 const label = (id: string): string => RELIC_TEXT[id as RelicId]?.name ?? itemName(id);
 export function historyLine(row: { source: string; pool: string | null; rarity: string; items: readonly { item: string; rarity: string }[]; auto: boolean; by: string | null; modifiers: readonly string[] }): string {
   const what = row.items.map((i) => (row.source === 'key' || row.source === 'crypt' ? label(i.item) : `${label(i.item)} (${i.rarity})`)).join(' + ');

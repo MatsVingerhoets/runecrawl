@@ -36,22 +36,20 @@ describe('monsterRewardOn (reward-02)', () => {
     expect(earnsMonsterReward(board, initialState(board), before)).toBe(false); // arriving in a room is not completing it
     expect(monsterRewardOn(board, before, before, noKeys, seededRng('x'), 'p', now).pending).toBeNull();
   });
-  it('keyDropChance 0 never and 1 always adds a key of a metal the labyrinth uses', () => {
+  it('keyDropChance 0 never and 1 always rolls a rune drop: a Vault Rune while the vault is shut, else nothing', () => {
     const always: EventRules = { ...DEFAULT_RULES, rewards: { ...DEFAULT_RULES.rewards, keyDropChance: 1 } };
     for (const seed of ['a', 'b', 'c']) {
       const r = earn(always, seed);
-      expect(r.key).toBe('rune:shortcut'); // no vault on this board: always a Shortcut Rune
-      expect(r.state.inventory[r.key!]).toBe(1);
+      expect(r.key).toBeNull(); // no vault in this labyrinth: no Shortcut Rune any more (2026-10-15), so nothing drops
+      expect(r.pending).not.toBeNull();
       expect(earn(noKeys, seed).key).toBeNull();
     }
     // barrier-03: a Vault Rune only while this labyrinth's vault barrier is shut for the team, with rewards.vaultRuneChance
-    const vaulted = { ...board, edges: board.edges.map((e) => (e.door ? { ...e, door: { key: 'rune:vault' } } : e)) }; // L2's barrier now guards a vault
-    const s0 = initialState(vaulted);
-    expect(runeDropFor(board, s0, 'entry2', DEFAULT_RULES, () => 0)).toBe('rune:shortcut'); // a shortcut barrier only
-    expect(runeDropFor(vaulted, s0, 'entry2', DEFAULT_RULES, () => 0)).toBe('rune:vault');
-    expect(runeDropFor(vaulted, s0, 'entry2', DEFAULT_RULES, () => DEFAULT_RULES.rewards.vaultRuneChance)).toBe('rune:shortcut');
-    expect(runeDropFor(vaulted, s0, 'a', DEFAULT_RULES, () => 0)).toBe('rune:shortcut'); // the vault is in another labyrinth
-    expect(runeDropFor(vaulted, { ...s0, openedDoors: ['boss2|entry2'] }, 'entry2', DEFAULT_RULES, () => 0)).toBe('rune:shortcut'); // opened: no more Vault Runes
+    const s0 = initialState(board); // the tiny board's L2 barrier guards a vault
+    expect(runeDropFor(board, s0, 'entry2', DEFAULT_RULES, () => 0)).toBe('rune:vault');
+    expect(runeDropFor(board, s0, 'entry2', DEFAULT_RULES, () => DEFAULT_RULES.rewards.vaultRuneChance)).toBeNull();
+    expect(runeDropFor(board, s0, 'a', DEFAULT_RULES, () => 0)).toBeNull(); // the vault is in another labyrinth
+    expect(runeDropFor(board, { ...s0, openedDoors: ['boss2|entry2'] }, 'entry2', DEFAULT_RULES, () => 0)).toBeNull(); // opened: no more Vault Runes
   });
 });
 
@@ -211,7 +209,7 @@ describe('Greedy Hands (reward-05)', () => {
     const before: TeamState = { ...greedy(inA()), armed: [{ item: 'greedy-hands', since: 't' }, { item: 'scavenger-bag', since: 't' }] };
     const always: EventRules = { ...DEFAULT_RULES, rewards: { ...DEFAULT_RULES.rewards, keyDropChance: 1 } };
     const r = monsterRewardOn(board, before, complete(before), always, seededRng('k'), 'p1', now);
-    expect(r.key).toBeTruthy(); // the key is granted plainly
+    expect(r.key).toBeNull(); // no vault in this labyrinth: the rune drop gives nothing (and a Vault Rune would come plainly)
     expect(r.extras[0]!.mode).toBe('all');
     expect(r.extras[0]!.items).toHaveLength(1);
     expect(r.state.armed.map((a) => a.item)).toEqual(['greedy-hands']); // waits for the pool offer
