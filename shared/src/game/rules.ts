@@ -32,14 +32,10 @@ export interface PoolRules {
   itemWeights: Record<string, number>;
 }
 
+/** What completing a Combat Achievement of a tier pays: `items` items of exactly `rarity` from the general pool (ca-02). */
 export interface TierReward {
-  /** Item rolls from the general pool. */
-  rolls: number;
-  minRarity: Rarity;
-  maxRarity: Rarity;
-  /** Chance that one roll is upgraded to legendary. */
-  legendaryChance: number;
-  badge: boolean;
+  items: number;
+  rarity: Rarity;
 }
 
 export interface EventRules {
@@ -205,10 +201,11 @@ export const DEFAULT_RULES: EventRules = {
     prestige: { firstTeamOnly: false },
     enabled: [],
     disabled: [],
+    // ca-02 (owner 2026-10-15): "hard is 1 uncommon item, extreme 1 rare and prestige 1 legendary", no badge
     tierRewards: {
-      hard: { rolls: 1, minRarity: 'rare', maxRarity: 'rare', legendaryChance: 0, badge: false },
-      extreme: { rolls: 2, minRarity: 'rare', maxRarity: 'legendary', legendaryChance: 0.25, badge: false },
-      prestige: { rolls: 2, minRarity: 'legendary', maxRarity: 'legendary', legendaryChance: 1, badge: true },
+      hard: { items: 1, rarity: 'uncommon' },
+      extreme: { items: 1, rarity: 'rare' },
+      prestige: { items: 1, rarity: 'legendary' },
     },
   },
 };
@@ -317,10 +314,8 @@ const CHECKS: [string, Check][] = [
   ['ca.doors.perLabyrinth', { int: true, min: 0 }],
   ['ca.enabled', { listOf: CA_IDS }],
   ['ca.disabled', { listOf: CA_IDS }],
-  ['ca.tierRewards.*.rolls', { int: true, min: 0 }],
-  ['ca.tierRewards.*.minRarity', { oneOf: RARITIES }],
-  ['ca.tierRewards.*.maxRarity', { oneOf: RARITIES }],
-  ['ca.tierRewards.*.legendaryChance', { chance: true }],
+  ['ca.tierRewards.*.items', { int: true, min: 1, max: 5 }],
+  ['ca.tierRewards.*.rarity', { oneOf: RARITIES }],
 ];
 const OPEN_RECORDS = ['rewards.pools.*.itemWeights'];
 
@@ -393,9 +388,6 @@ function crossChecks(r: EventRules): string[] {
   for (const pool of REWARD_POOLS) {
     if (RARITIES.every((rarity) => r.rewards.pools[pool].rarityWeights[rarity] === 0)) errors.push(`rewards.pools.${pool}.rarityWeights must not all be 0`);
   }
-  for (const [tier, t] of Object.entries(r.ca.tierRewards)) {
-    if (RARITIES.indexOf(t.minRarity) > RARITIES.indexOf(t.maxRarity)) errors.push(`ca.tierRewards.${tier}.minRarity must not be above maxRarity`);
-  }
   return errors;
 }
 
@@ -422,10 +414,13 @@ export function renameLegacyRules(override: unknown): unknown {
     delete hall.chance;
     out = { ...out, ca: { ...out.ca, hall } };
   }
-  // ca-01 (owner 2026-10-15): the challenging tier is gone
-  if (isObject(out.ca) && isObject(out.ca.tierRewards) && 'challenging' in out.ca.tierRewards) {
-    const tierRewards = { ...out.ca.tierRewards };
-    delete tierRewards.challenging;
+  // ca-01 / ca-02 (owner 2026-10-15): the challenging tier is gone, and a tier pays one item of a set rarity (the old
+  // rolls / min / max / legendaryChance / badge shape is dropped, so the new defaults apply)
+  if (isObject(out.ca) && isObject(out.ca.tierRewards)) {
+    const old = ['rolls', 'minRarity', 'maxRarity', 'legendaryChance', 'badge'];
+    const tierRewards = Object.fromEntries(Object.entries(out.ca.tierRewards)
+      .filter(([tier]) => tier !== 'challenging')
+      .map(([tier, t]) => [tier, isObject(t) ? Object.fromEntries(Object.entries(t).filter(([k]) => !old.includes(k))) : t]));
     out = { ...out, ca: { ...out.ca, tierRewards } };
   }
   return out;

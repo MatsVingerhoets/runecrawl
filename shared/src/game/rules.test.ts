@@ -57,7 +57,7 @@ describe('validateRules', () => {
 
   it('checks rules that span several keys', () => {
     expect(errorsOf({ rewards: { pools: { sabotage: { rarityWeights: { rare: 0, legendary: 0 } } } } })).toEqual(['rewards.pools.sabotage.rarityWeights must not all be 0']);
-    expect(errorsOf({ ca: { tierRewards: { hard: { minRarity: 'legendary', maxRarity: 'rare' } } } })).toEqual(['ca.tierRewards.hard.minRarity must not be above maxRarity']);
+    expect(validateRules({ ca: { tierRewards: { hard: { items: 0, rarity: 'mythic' } } } }, { partial: true })).toEqual(['ca.tierRewards.hard.items must be ≥ 1', 'ca.tierRewards.hard.rarity must be one of common, uncommon, rare, legendary']);
   });
 
   it('reports missing keys on full rules but not on a partial override', () => {
@@ -84,8 +84,8 @@ describe('resolveRules', () => {
     expect(validateRules({ ca: { hall: { perBoard: [3, 2] } } }, { partial: true })).toEqual(['ca.hall.perBoard must be [min, max] with whole numbers 0 ≤ min ≤ max']);
   });
 
-  it('reads an override stored with the retired challenging tier (owner 2026-10-15: no easy CAs)', () => {
-    expect(resolveRules({ ca: { tierRewards: { challenging: { rolls: 3 }, hard: { rolls: 2 } } } }).ca.tierRewards).toEqual({ ...DEFAULT_RULES.ca.tierRewards, hard: { ...DEFAULT_RULES.ca.tierRewards.hard, rolls: 2 } });
+  it('reads an override stored with the retired challenging tier and the old reward shape (owner 2026-10-15)', () => {
+    expect(resolveRules({ ca: { tierRewards: { challenging: { rolls: 3 }, hard: { rolls: 2, badge: true }, extreme: { items: 2 } } } }).ca.tierRewards).toEqual({ ...DEFAULT_RULES.ca.tierRewards, extreme: { items: 2, rarity: 'rare' } });
     expect(Object.keys(DEFAULT_RULES.ca.tierRewards)).toEqual(['hard', 'extreme', 'prestige']);
   });
 

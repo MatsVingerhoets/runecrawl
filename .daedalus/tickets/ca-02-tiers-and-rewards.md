@@ -1,8 +1,8 @@
 ---
 title: Define CA dungeon tiers and their rewards
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-15
 ---
 
 **Goal:** Each dungeon tier (hard, extreme, prestige; no easy tier, owner 2026-10-15) maps to a configurable reward that is granted through the normal pending-reward pipeline.
@@ -37,3 +37,5 @@ Acceptance criteria:
 - Given an extreme reward whose bonus roll rolls legendary and the pool has no legendary left after `excludeIds`, then the fallback rule of `reward-01` applies, no throw.
 - Given a prestige `reveal-info: teleport` on a team that already knows the teleport, then the badge and item are still granted and the reveal is a logged no-op.
 - Given two teams completing the same CA, then each gets its own reward (multi-team).
+
+Done 2026-10-15, simplified by the owner: "remove the badge from prestige, hard is 1 uncommon item, extreme 1 rare and prestige 1 legendary". So `TierReward` = `{ items, rarity }` and there are no badge, bonus-roll, reveal-info, open-shortcut or `rewardOverride` kinds; old stored shapes load with those keys dropped. `grantCaReward` in `shared/src/game/pending.ts` (tests `ca-rewards.test.ts`) goes through `buildOffer`, so Greedy Hands and Lucky Coin apply and leaving the room accepts it. The offer carries `ca` and the modal says "Your reward for <CA>". `reward_log` gets the `ca-*` source through the normal accept path once `ca-03` calls it; the admin history filter lists the four sources.

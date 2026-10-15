@@ -721,7 +721,17 @@ interface RewardsResponse {
     }[];
   }[];
 }
-const SOURCES = ["monster", "scavenger", "boss", "key", "chest"];
+const SOURCES = [
+  "monster",
+  "scavenger",
+  "boss",
+  "key",
+  "chest",
+  "ca-bonus",
+  "ca-hall",
+  "ca-door",
+  "ca-prestige",
+];
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /**

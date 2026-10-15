@@ -276,6 +276,8 @@ export interface PendingReward {
   rerolls?: number;
   /** Boss placement offers (boss-reward-01): the place the clear earned. */
   place?: number;
+  /** Combat Achievement offers (ca-02): the CA that paid it. */
+  ca?: string;
   /** The reward modifiers this roll consumed (by source), logged on accept. */
   modifiers: string[];
   /** ISO time. */

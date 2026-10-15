@@ -253,9 +253,9 @@ our own judgement), `contexts` (`monster-bonus | hall | challenge-door | prestig
   Repeatable.
 - `manual`: screenshot proof approved by an admin (`manual-upload-approval`).
 
-**Tier rewards** (`ca.tierRewards`, dev defaults): hard → guaranteed
-rare; extreme → rare + 1 bonus roll with `legendaryChance` 0.25; prestige → guaranteed legendary + 1 bonus roll + badge
-(+ optional unique effect, §8 Prestige).
+**Tier rewards** (`ca.tierRewards` `{ items, rarity }`, owner 2026-10-15): hard → 1 uncommon; extreme → 1 rare;
+prestige → 1 legendary; no badge, no bonus rolls. `grantCaReward` (`shared/src/game/pending.ts`) makes it a normal offer
+from the general pool (sources `ca-bonus | ca-hall | ca-door | ca-prestige`; Greedy Hands and Lucky Coin apply).
 
 **Contexts:**
 - Monster-room bonus: at generation `ca.monsterBonusChance` (0.15) of eligible rooms (activity has an enabled CA with

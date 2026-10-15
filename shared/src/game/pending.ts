@@ -4,6 +4,7 @@
  * rolls, Accept moves the items into the inventory. Nothing here blocks movement: `autoResolve` settles every open
  * entry when the team leaves the room (the server calls it inside the same transaction as the move). Pure and seeded.
  */
+import { caById } from './ca.js';
 import { consumeUnit, isGateRune, SHORTCUT_RUNE, VAULT_RUNE } from './items.js';
 import { RARITIES, type EventRules, type Rarity, type RewardPool } from './rules.js';
 import { roll, rollDistinct } from './rewards.js';
@@ -205,6 +206,26 @@ export function bossRewardOn(state: TeamState, room: RoomId, place: number, rule
   if (!built.ok) return { state, pending: null };
   const consumed = new Set(mods.map((m) => m.id));
   return { state: { ...built.state, rewardModifiers: state.rewardModifiers.filter((m) => !consumed.has(m.id)), pendingRewards: [...state.pendingRewards, built.pending] }, pending: built.pending };
+}
+
+/** Where a Combat Achievement reward came from (reward_log.source). */
+export type CaRewardSource = 'ca-bonus' | 'ca-hall' | 'ca-door' | 'ca-prestige';
+export const CA_REWARD_SOURCES: readonly CaRewardSource[] = ['ca-bonus', 'ca-hall', 'ca-door', 'ca-prestige'];
+
+/**
+ * A completed Combat Achievement's reward (ca-02, §8 Tier rewards): its tier's `ca.tierRewards` entry — `items` items of
+ * exactly that rarity from the general pool — as an offer in the room the team stands in, like any other reward: no
+ * Buff / Sabotage choice, Greedy Hands and Lucky Coin apply, leaving the room accepts it. Pure and seeded; numbers come
+ * only from the rules. An unknown CA or an empty pool grants nothing.
+ */
+export function grantCaReward(state: TeamState, rules: Rules & Pick<EventRules, 'ca'>, rng: Rng, o: { caId: string; source: CaRewardSource; id: string; now: Date }): { state: TeamState; pending: PendingReward | null } {
+  const def = caById(o.caId);
+  if (!def) return { state, pending: null };
+  const tier = rules.ca.tierRewards[def.dungeonTier];
+  const pending: PendingReward = { id: o.id, source: o.source, stage: 'offer', room: state.currentRoom, items: [], mode: 'all', modifiers: [], createdAt: o.now.toISOString(), ca: def.id };
+  const built = buildOffer(state, pending, { pool: 'general', rarity: tier.rarity, minRarity: 'common', legendaryBonus: 0, count: tier.items, extra: 0 }, rules, rng, false);
+  if (!built.ok) return { state, pending: null };
+  return { state: { ...built.state, pendingRewards: [...built.state.pendingRewards, built.pending] }, pending: built.pending };
 }
 
 /** The reward modifiers that apply to a source ('monster' → `next-monster`, 'boss' → `next-boss`). */
