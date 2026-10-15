@@ -16,7 +16,8 @@ export const REWARD_POOLS: readonly RewardPool[] = ['buff', 'sabotage', 'general
 
 export type Protection = 'portal-anchor' | 'mirror-charm' | 'shield';
 export type SpecialRoomKind = 'anvil' | 'joker' | 'shrine' | 'vault' | 'altar' | 'ancient-portal' | 'hall';
-export type DungeonTier = 'challenging' | 'hard' | 'extreme' | 'prestige';
+/** How hard a Combat Achievement is inside the dungeon; sets its reward. No easy tier (owner 2026-10-15: "i dont want them to be easy"). */
+export type DungeonTier = 'hard' | 'extreme' | 'prestige';
 /** Crypt relics (§7a): permanent passive buffs, one per crypt. */
 export type RelicId = 'tomb-seers-eye' | 'foragers-pouch';
 export const RELICS: readonly RelicId[] = ['tomb-seers-eye', 'foragers-pouch'];
@@ -205,7 +206,6 @@ export const DEFAULT_RULES: EventRules = {
     enabled: [],
     disabled: [],
     tierRewards: {
-      challenging: { rolls: 1, minRarity: 'common', maxRarity: 'uncommon', legendaryChance: 0, badge: false },
       hard: { rolls: 1, minRarity: 'rare', maxRarity: 'rare', legendaryChance: 0, badge: false },
       extreme: { rolls: 2, minRarity: 'rare', maxRarity: 'legendary', legendaryChance: 0.25, badge: false },
       prestige: { rolls: 2, minRarity: 'legendary', maxRarity: 'legendary', legendaryChance: 1, badge: true },
@@ -421,6 +421,12 @@ export function renameLegacyRules(override: unknown): unknown {
     const hall = { ...out.ca.hall };
     delete hall.chance;
     out = { ...out, ca: { ...out.ca, hall } };
+  }
+  // ca-01 (owner 2026-10-15): the challenging tier is gone
+  if (isObject(out.ca) && isObject(out.ca.tierRewards) && 'challenging' in out.ca.tierRewards) {
+    const tierRewards = { ...out.ca.tierRewards };
+    delete tierRewards.challenging;
+    out = { ...out, ca: { ...out.ca, tierRewards } };
   }
   return out;
 }

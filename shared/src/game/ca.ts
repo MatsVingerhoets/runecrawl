@@ -9,7 +9,7 @@ import type { DungeonTier, EventRules } from './rules.js';
 /** Jagex's own tier. */
 export type OfficialTier = 'easy' | 'medium' | 'hard' | 'elite' | 'master' | 'grandmaster';
 export const OFFICIAL_TIERS: readonly OfficialTier[] = ['easy', 'medium', 'hard', 'elite', 'master', 'grandmaster'];
-export const DUNGEON_TIERS: readonly DungeonTier[] = ['challenging', 'hard', 'extreme', 'prestige'];
+export const DUNGEON_TIERS: readonly DungeonTier[] = ['hard', 'extreme', 'prestige'];
 /** Where a CA may appear in the dungeon. */
 export type CaContext = 'monster-bonus' | 'hall' | 'challenge-door' | 'prestige';
 export const CA_CONTEXTS: readonly CaContext[] = ['monster-bonus', 'hall', 'challenge-door', 'prestige'];

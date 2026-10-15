@@ -11,7 +11,7 @@ updated: 2026-10-15
 
 **Functional requirements:**
 - Room kind `hall`, at most 1 per labyrinth; **placement is built (2026-10-15):** `gridBoard` gives `ca.hall.perBoard` [2, 3] labyrinths a Hall (owner: "at least 2 hall of champions over the 3 boards"), off the keyless route. This ticket fills `hall.challenges`.
-- At generation: 3 trials with slot tiers from `rules.ca.hall.slots` (dev `[['challenging'], ['hard','extreme'], ['prestige']]`), drawn from enabled CAs with context `hall`, three distinct activities; not enough candidates → no hall in that labyrinth (logged), never a partial one.
+- At generation: 3 trials with slot tiers from `rules.ca.hall.slots` (dev `[['hard'], ['extreme'], ['prestige']]`; owner 2026-10-15: no easy slot), drawn from enabled CAs with context `hall`, three distinct activities; not enough candidates → no hall in that labyrinth (logged), never a partial one.
 - `Room.hall = { trials: [caId, caId, caId] }`.
 - `POST /api/game/hall/:room/choose { slot }`: only while the team is in the hall; one choice per team per hall; the other two are closed for that team permanently; any member may choose, first answer wins (409 afterwards).
 - Tracking scope `rules.ca.hall.scope` (dev `'anywhere'`): after choosing, the chosen CA counts wherever the team is; only completions after the choice count.

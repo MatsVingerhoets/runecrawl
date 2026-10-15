@@ -84,6 +84,11 @@ describe('resolveRules', () => {
     expect(validateRules({ ca: { hall: { perBoard: [3, 2] } } }, { partial: true })).toEqual(['ca.hall.perBoard must be [min, max] with whole numbers 0 ≤ min ≤ max']);
   });
 
+  it('reads an override stored with the retired challenging tier (owner 2026-10-15: no easy CAs)', () => {
+    expect(resolveRules({ ca: { tierRewards: { challenging: { rolls: 3 }, hard: { rolls: 2 } } } }).ca.tierRewards).toEqual({ ...DEFAULT_RULES.ca.tierRewards, hard: { ...DEFAULT_RULES.ca.tierRewards.hard, rolls: 2 } });
+    expect(Object.keys(DEFAULT_RULES.ca.tierRewards)).toEqual(['hard', 'extreme', 'prestige']);
+  });
+
   it('throws a RulesError listing every problem', () => {
     try {
       resolveRules({ nullShard: { successChance: 2 }, nope: true });

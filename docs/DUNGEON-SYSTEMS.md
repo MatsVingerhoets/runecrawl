@@ -241,7 +241,7 @@ Boss room (existing) integrates: Cursed Shrine, Boss Locator, Dungeon Compass, C
 ## 8. Combat Achievements
 
 **Registry** (`shared/src/game/ca.ts` `CA_REGISTRY` data + `validateCaRegistry`, checked at server start; not code branches; per event `ca.enabled` / `ca.disabled` id lists, lookup `caFor(rules, { context, activity?, tier? })`; admin list `GET /api/admin/events/:id/ca`): `id`, `name`, `activity` (matches
-a task's `activity`, e.g. `corrupted-gauntlet`), `officialTier`, `dungeonTier` (`challenging | hard | extreme | prestige`,
+a task's `activity`, e.g. `corrupted-gauntlet`), `officialTier`, `dungeonTier` (`hard | extreme | prestige` — no easy tier, owner 2026-10-15,
 our own judgement), `contexts` (`monster-bonus | hall | challenge-door | prestige`), `expectedMinutes`, `repeatable`,
 `detection`, `enabled`, optional `rewardOverride`.
 
@@ -253,7 +253,7 @@ our own judgement), `contexts` (`monster-bonus | hall | challenge-door | prestig
   Repeatable.
 - `manual`: screenshot proof approved by an admin (`manual-upload-approval`).
 
-**Tier rewards** (`ca.tierRewards`, dev defaults): challenging → 1 roll min common, max uncommon; hard → guaranteed
+**Tier rewards** (`ca.tierRewards`, dev defaults): hard → guaranteed
 rare; extreme → rare + 1 bonus roll with `legendaryChance` 0.25; prestige → guaranteed legendary + 1 bonus roll + badge
 (+ optional unique effect, §8 Prestige).
 
@@ -261,7 +261,7 @@ rare; extreme → rare + 1 bonus roll with `legendaryChance` 0.25; prestige → 
 - Monster-room bonus: at generation `ca.monsterBonusChance` (0.15) of eligible rooms (activity has an enabled CA with
   context `monster-bonus`), `ca.monsterBonusMaxPerLabyrinth` 3. Visible with the room's task. Counts only while the
   team is in that room; never blocks the room; bypassed rooms forfeit it.
-- Hall of Champions: 3 challenges, slot tiers `[challenging, hard|extreme, prestige]`, distinct activities.
+- Hall of Champions: 3 challenges, slot tiers `[hard, extreme, prestige]`, distinct activities (owner 2026-10-15: none easy); 2–3 Halls per board (`ca.hall.perBoard`).
 - Challenge Door: an extra edge (never a bridge of the keyless spanning route); opens permanently per team on
   completion by any member after the team has discovered it (`ca.doors.requireDiscovery` true).
 - One CA completion satisfies **every** active objective of the team for that CA at once (room bonus, Hall choice,

@@ -5,12 +5,12 @@ created: 2026-10-01
 updated: 2026-10-01
 ---
 
-**Goal:** Each dungeon tier (challenging, hard, extreme, prestige) maps to a configurable reward that is granted through the normal pending-reward pipeline.
+**Goal:** Each dungeon tier (hard, extreme, prestige; no easy tier, owner 2026-10-15) maps to a configurable reward that is granted through the normal pending-reward pipeline.
 
 **Description:** Owner brief 2026-10-01: Challenging gives e.g. an extra Common/Uncommon, Hard a guaranteed Rare, Extreme Rare + bonus roll + Legendary chance, Prestige a guaranteed Legendary or something unique (shortcut, info, badge). `docs/DUNGEON-SYSTEMS.md` §8 Tier rewards, §6 Pending reward lifecycle.
 
 **Functional requirements:**
-- `rules.ca.tierRewards` dev defaults: challenging → 1 roll min common, max uncommon; hard → 1 roll rarity rare; extreme → 1 rare + 1 bonus roll with `legendaryChance` 0.25; prestige → 1 legendary + 1 bonus roll + badge.
+- `rules.ca.tierRewards` dev defaults: hard → 1 roll rarity rare; extreme → 1 rare + 1 bonus roll with `legendaryChance` 0.25; prestige → 1 legendary + 1 bonus roll + badge.
 - Typed reward kinds (a list per tier): `{ kind: 'item', pool, rarity? , minRarity?, maxRarity? }`, `{ kind: 'bonus-roll', pool, legendaryChance? }`, `{ kind: 'badge', badgeId }`, `{ kind: 'reveal-info', what: 'teleport' | 'labyrinth-kinds' }`, `{ kind: 'open-shortcut', target: 'nearest-challenge-door' | 'labyrinth-doors' }`.
 - `CaDef.rewardOverride` replaces the tier list for that CA (same type, same validation).
 - `grantCaReward(state, rules, rng, { caId, source: 'ca-bonus' | 'ca-hall' | 'ca-door' | 'ca-prestige' })`: item kinds become `PendingReward`s (stage `offer`, pool `general`, no Buff/Sabotage choice); badge/reveal/shortcut kinds apply directly and are logged.

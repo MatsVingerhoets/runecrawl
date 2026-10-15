@@ -1,6 +1,6 @@
 ---
 title: Add the Combat Achievement registry
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-15
 ---
@@ -39,3 +39,5 @@ Acceptance criteria:
 - Given two events with different enable lists, then each sees only its own set (multi-event).
 
 Notes (2026-10-15): built in `shared/src/game/ca.ts` (+ `ca.test.ts`), checked in `buildApp`, admin `GET /api/admin/events/:id/ca` + the Combat Achievements panel (desktop capture; phone not checked, owner is desktop-first). Changes from the brief are logged in DECISIONS 2026-10-15: `underSeconds`, and repeatable `ca-unlock` CAs. **Waiting for the owner's review** of the dungeon tiers and expected minutes (every entry has `ownerReview: true`).
+
+Done 2026-10-15 after three owner review rounds. The final set is the owner's 9 CAs (DECISIONS 2026-10-15). All four contexts stay: monster bonus, Hall (2–3 per board), Challenge Door and prestige list. Tiers stay with no easy tier: `DungeonTier` = hard | extreme | prestige.
