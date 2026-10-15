@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-15 — **Hall of Champions time limit: 1 hour** (owner: "i think 1 hour is a good start"). `ca.hall.timeLimitMinutes` (dev 60) runs from the team's choice; completions after it don't count. It is written into `ca-06` (the Hall engine is not built yet). Open: may a team retry after expiry, and does the limit also apply to Challenge Doors?
+
 - 2026-10-15 — **CA design confirmed (owner): all four places stay, the tiers stay, no easy tier.** The places are the monster-room bonus, the Hall of Champions, Challenge Doors and the prestige list. Tiers decide the reward size. **`challenging` is removed** ("i dont want them to be easy"): `DungeonTier` = hard | extreme | prestige, `ca.tierRewards` lost its challenging entry (stored overrides load with it dropped), and the Hall's three slots are hard / extreme / prestige.
 
 - 2026-10-15 — **At least 2 Halls of Champions per board** (owner: "there should be atleast 2 hall of champions over the 3 boards"). The per-labyrinth `ca.hall.chance` (0.15, usually no Hall at all) became `ca.hall.perBoard` [2, 3]. `hallLabyrinths` picks that many labyrinths per board, by seed, at most one Hall each; the Hall no longer takes one of the special slots. The old per-labyrinth roll is still drawn so the rest of the room-kind stream (and live boards) stay as they were. Stored overrides with `ca.hall.chance` load with it dropped (`renameLegacyRules`). The dev board now has Halls in catacombs and volcano.

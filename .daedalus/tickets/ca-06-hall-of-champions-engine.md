@@ -15,11 +15,12 @@ updated: 2026-10-15
 - `Room.hall = { trials: [caId, caId, caId] }`.
 - `POST /api/game/hall/:room/choose { slot }`: only while the team is in the hall; one choice per team per hall; the other two are closed for that team permanently; any member may choose, first answer wins (409 afterwards).
 - Tracking scope `rules.ca.hall.scope` (dev `'anywhere'`): after choosing, the chosen CA counts wherever the team is; only completions after the choice count.
+- **Time limit (owner 2026-10-15: "1 hour is a good start"):** `rules.ca.hall.timeLimitMinutes` (dev 60) starts at the choice. A completion after it does not count; when it runs out the choice becomes `expired` and the Hall is spent for that team (proposed: no second try, pending the owner's answer). The Hall card and the HUD show the time left (server time, no client clock trust); a hero line / feed entry when it expires.
 - Completion → `grantCaReward` (`ca-02`) with source `ca-hall`, state `done`; no reward for unchosen trials even if completed.
 - The hall has no task: entering and leaving are free; `validateBoard` never needs the hall on a route.
 
 **Technical notes:**
-- `RoomKind` + `Room.hall` in `shared/src/game/types.ts`; `TeamState.ca.hall: Record<RoomId, { choice: 0|1|2, state: 'active'|'done', at }>` (spec §5 shows a single `{ room, choice }`; a record keeps one per labyrinth).
+- `RoomKind` + `Room.hall` in `shared/src/game/types.ts`; `TeamState.ca.hall: Record<RoomId, { choice: 0|1|2, state: 'active'|'done'|'expired', at, until }>` (spec §5 shows a single `{ room, choice }`; a record keeps one per labyrinth).
 - Placement in `server/src/game/boards/grid.ts` with `room-types-02-generator-distribution`; never a start, teleport or the teleport's only approach.
 - Choose endpoint in `server/src/game/routes.ts` through `withTeamStates` (`sys-03`); completion handler in the `sys-10` router via `ca-03`.
 
@@ -30,6 +31,7 @@ Acceptance criteria:
 - [ ] Choosing slot 2 then slot 1 → 409; the team's view marks slots 0 and 1 closed
 - [ ] A completion before the choice does not count; after it, counts anywhere (dev scope)
 - [ ] Completing the chosen trial grants the tier reward once; reload keeps the state
+- [ ] A completion 61 minutes after the choice (dev 60) counts nothing and the choice reads `expired`; one at 59 minutes pays
 - [ ] `validateBoard` passes with the hall removed from every route (teleport reachable without it)
 
 **Test scenarios:**
