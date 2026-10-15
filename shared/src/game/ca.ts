@@ -37,7 +37,6 @@ export const ACTIVITIES: readonly Activity[] = [
   { id: 'vorkath', name: 'Vorkath' },
   { id: 'corrupted-gauntlet', name: 'Corrupted Gauntlet' },
   { id: 'doom-of-mokhaiotl', name: 'Doom of Mokhaiotl' },
-  { id: 'inferno', name: 'The Inferno' },
 ];
 
 export interface CaDef {
@@ -70,6 +69,7 @@ export interface CaDef {
  * Starter set (owner brief 2026-10-01). Names, Jagex tiers, task texts and thresholds fetched from the OSRS Wiki
  * `combat_achievement` bucket (https://oldschool.runescape.wiki/api.php?action=bucket, 2026-10-15); Dink's boss names
  * from DinkPlugin `KillCountService` (Corrupted Gauntlet → "Corrupted Hunllef"). Dungeon tiers are our judgement.
+ * No Inferno CAs (owner 2026-10-15: "i would not do the inferno achievements").
  */
 export const CA_REGISTRY: readonly CaDef[] = [
   {
@@ -97,7 +97,7 @@ export const CA_REGISTRY: readonly CaDef[] = [
   {
     id: 'corrupted-gauntlet-speed-runner', name: 'Corrupted Gauntlet Speed-Runner', task: 'Complete a Corrupted Gauntlet in less than 6 minutes and 5 seconds.',
     activity: 'corrupted-gauntlet', boss: 'Corrupted Hunllef', officialTier: 'grandmaster', dungeonTier: 'extreme', contexts: ['monster-bonus', 'hall', 'challenge-door'],
-    expectedMinutes: 45, repeatable: true, enabled: true, detection: { mode: 'kill-time', boss: 'Corrupted Hunllef', underSeconds: 365 }, ownerReview: true,
+    expectedMinutes: 45, repeatable: true, enabled: true, detection: { mode: 'kill-time', boss: 'Corrupted Hunllef', underSeconds: 365 }, ownerReview: false, // owner 2026-10-15: "a really good fit"
   },
   {
     id: 'vorkath-speed-runner', name: 'Vorkath Speed-Runner', task: 'Kill Vorkath in less than 54 seconds.',
@@ -109,11 +109,6 @@ export const CA_REGISTRY: readonly CaDef[] = [
     activity: 'doom-of-mokhaiotl', boss: 'Doom of Mokhaiotl', officialTier: 'grandmaster', dungeonTier: 'prestige', contexts: ['prestige', 'hall'],
     expectedMinutes: 90, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: "It's Dark Down Here" },
     notes: 'The delve level is not in a kill-count message, so only the CA unlock (or a screenshot) proves it.', ownerReview: true,
-  },
-  {
-    id: 'inferno-speed-runner', name: 'Inferno Speed-Runner', task: 'Complete the Inferno in less than 65 minutes.',
-    activity: 'inferno', boss: 'TzKal-Zuk', officialTier: 'grandmaster', dungeonTier: 'prestige', contexts: ['prestige', 'hall'],
-    expectedMinutes: 90, repeatable: true, enabled: true, detection: { mode: 'kill-time', boss: 'TzKal-Zuk', underSeconds: 65 * 60 }, ownerReview: true,
   },
 ];
 

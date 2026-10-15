@@ -8,8 +8,8 @@ const broken = (patch: Partial<CaDef>) => validateCaRegistry([{ ...zulrah, ...pa
 describe('Combat Achievement registry (ca-01)', () => {
   it('the starter set validates and waits for the owner', () => {
     expect(validateCaRegistry(CA_REGISTRY)).toEqual([]);
-    expect(CA_REGISTRY).toHaveLength(8);
-    expect(CA_REGISTRY.every((d) => d.ownerReview)).toBe(true);
+    expect(CA_REGISTRY).toHaveLength(7);
+    expect(CA_REGISTRY.filter((d) => !d.ownerReview).map((d) => d.id)).toEqual(['corrupted-gauntlet-speed-runner']); // owner 2026-10-15
     expect(new Set(CA_REGISTRY.map((d) => d.activity))).toEqual(new Set(ACTIVITIES.map((a) => a.id)));
   });
 
@@ -20,7 +20,7 @@ describe('Combat Achievement registry (ca-01)', () => {
     expect(under('corrupted-gauntlet-speed-chaser')).toBe(425); // 7:05
     expect(under('corrupted-gauntlet-speed-runner')).toBe(365); // 6:05
     expect(under('vorkath-speed-runner')).toBe(54);
-    expect(under('inferno-speed-runner')).toBe(3900); // 65 min
+    expect(CA_REGISTRY.some((d) => d.activity === 'inferno')).toBe(false); // owner 2026-10-15: no Inferno CAs
     expect(caById('perfect-zulrah')!.detection).toEqual({ mode: 'ca-unlock', taskName: 'Perfect Zulrah' });
     expect(caById('its-dark-down-here')!.detection).toEqual({ mode: 'ca-unlock', taskName: "It's Dark Down Here" });
   });
@@ -39,7 +39,7 @@ describe('Combat Achievement registry (ca-01)', () => {
   it('caFor: the monster-room bonus for the Corrupted Gauntlet is the Speed-Chaser and Speed-Runner, never a prestige CA', () => {
     expect(caFor(DEFAULT_RULES, { context: 'monster-bonus', activity: 'corrupted-gauntlet' }).map((d) => d.id)).toEqual(['corrupted-gauntlet-speed-chaser', 'corrupted-gauntlet-speed-runner']);
     expect(caFor(DEFAULT_RULES, { context: 'monster-bonus' }).some((d) => d.dungeonTier === 'prestige')).toBe(false);
-    expect(caFor(DEFAULT_RULES, { context: 'prestige' }).map((d) => d.id)).toEqual(['its-dark-down-here', 'inferno-speed-runner']);
+    expect(caFor(DEFAULT_RULES, { context: 'prestige' }).map((d) => d.id)).toEqual(['its-dark-down-here']);
     expect(caFor(DEFAULT_RULES, { context: 'hall', tier: 'extreme' }).map((d) => d.id)).toEqual(['corrupted-gauntlet-speed-runner', 'vorkath-speed-runner']);
   });
 
@@ -50,7 +50,7 @@ describe('Combat Achievement registry (ca-01)', () => {
     const none = mergeRules(DEFAULT_RULES, { ca: { disabled: [...CA_IDS] } });
     for (const context of ['monster-bonus', 'hall', 'challenge-door', 'prestige'] as const) expect(caFor(none, { context })).toEqual([]);
     expect(validateRules({ ca: { disabled: ['vorkath-speed-runer'] } }, { partial: true })[0]).toMatch(/^ca\.disabled must be a list of /);
-    expect(validateRules({ ca: { enabled: ['inferno-speed-runner'] } }, { partial: true })).toEqual([]);
+    expect(validateRules({ ca: { enabled: ['its-dark-down-here'] } }, { partial: true })).toEqual([]);
     expect(validateRules(noVork)).toEqual([]);
   });
 
