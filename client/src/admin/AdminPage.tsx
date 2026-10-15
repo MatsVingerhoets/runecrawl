@@ -641,7 +641,7 @@ function CaPanel({ eventId, rev }: { eventId: string; rev: number }) {
       <h2>Combat Achievements</h2>
       <p className="hint">
         Read-only registry. Turn one off for this event with{" "}
-        <code>{'{ "ca": { "disabled": ["vorkath-speed-runner"] } }'}</code> in
+        <code>{'{ "ca": { "disabled": ["perfect-doom"] } }'}</code> in
         the rules.
       </p>
       {note && <p className="bad">{note}</p>}

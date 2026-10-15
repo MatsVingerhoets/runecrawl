@@ -101,9 +101,9 @@ describe.skipIf(!handle)('admin API', () => {
     expect(all.find((c) => c.id === 'corrupted-gauntlet-speed-runner')).toMatchObject({ name: 'Corrupted Gauntlet Speed-Runner', activityName: 'Corrupted Gauntlet' });
     const rules = `/api/admin/events/${eventId}/rules`;
     const before = (await asBoss('GET', rules)).json().override;
-    expect((await asBoss('PUT', rules, { ...before, ca: { disabled: ['vorkath-speed-runner'] } })).statusCode).toBe(200);
-    expect(((await asBoss('GET', url)).json().cas as typeof all).filter((c) => !c.enabledHere).map((c) => c.id)).toEqual(['vorkath-speed-runner']);
-    const unknown = await asBoss('PUT', rules, { ca: { disabled: ['vorkath-speed-runer'] } });
+    expect((await asBoss('PUT', rules, { ...before, ca: { disabled: ['perfect-doom'] } })).statusCode).toBe(200);
+    expect(((await asBoss('GET', url)).json().cas as typeof all).filter((c) => !c.enabledHere).map((c) => c.id)).toEqual(['perfect-doom']);
+    const unknown = await asBoss('PUT', rules, { ca: { disabled: ['perfect-dooom'] } });
     expect(unknown.statusCode).toBe(400);
     expect((await asBoss('PUT', rules, before)).statusCode).toBe(200);
     expect((await asBoss('GET', '/api/admin/events/00000000-0000-0000-0000-000000000000/ca')).statusCode).toBe(404);

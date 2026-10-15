@@ -31,12 +31,14 @@ export interface Activity {
   name: string;
 }
 
-/** The activities the starter CAs use; the task pool tickets (sys-09, contract-01) tag their tasks with these ids. */
+/** The activities the registry's CAs use; the task pool tickets (sys-09, contract-01) tag their tasks with these ids. */
 export const ACTIVITIES: readonly Activity[] = [
-  { id: 'zulrah', name: 'Zulrah' },
-  { id: 'vorkath', name: 'Vorkath' },
   { id: 'corrupted-gauntlet', name: 'Corrupted Gauntlet' },
   { id: 'doom-of-mokhaiotl', name: 'Doom of Mokhaiotl' },
+  { id: 'fortis-colosseum', name: 'Fortis Colosseum' },
+  { id: 'yama', name: 'Yama' },
+  { id: 'araxxor', name: 'Araxxor' },
+  { id: 'fight-caves', name: 'TzHaar Fight Cave' },
 ];
 
 export interface CaDef {
@@ -66,61 +68,60 @@ export interface CaDef {
 }
 
 /**
- * Starter set (owner brief 2026-10-01). Names, Jagex tiers, task texts and thresholds fetched from the OSRS Wiki
- * `combat_achievement` bucket (https://oldschool.runescape.wiki/api.php?action=bucket, 2026-10-15); Dink's boss names
- * from DinkPlugin `KillCountService` (Corrupted Gauntlet → "Corrupted Hunllef"). Dungeon tiers are our judgement.
- * No Inferno CAs (owner 2026-10-15: "i would not do the inferno achievements").
+ * The event's CAs, picked by the owner (2026-10-15: kept CG Speed-Runner, Doom Racer, Perfect Doom, dropped every CA not
+ * approved, added the six below theirs). Names, Jagex tiers and task texts from the OSRS Wiki `combat_achievement` bucket
+ * (https://oldschool.runescape.wiki/api.php?action=bucket, 2026-10-15); Dink's boss names from DinkPlugin
+ * `KillCountService` (Corrupted Gauntlet → "Corrupted Hunllef"). Dungeon tiers and minutes are our judgement.
  */
+const CA_UNLOCK_ONLY = 'Only the CA unlock (or a screenshot) proves it.';
 export const CA_REGISTRY: readonly CaDef[] = [
-  {
-    id: 'zulrah-speed-trialist', name: 'Zulrah Speed-Trialist', task: 'Kill Zulrah in less than 1 minute 20 seconds, without a slayer task.',
-    activity: 'zulrah', boss: 'Zulrah', officialTier: 'elite', dungeonTier: 'challenging', contexts: ['monster-bonus', 'hall', 'challenge-door'],
-    expectedMinutes: 15, repeatable: true, enabled: true, detection: { mode: 'kill-time', boss: 'Zulrah', underSeconds: 80 },
-    notes: 'The CA requires no slayer task; a kill-time match cannot see that.', ownerReview: true,
-  },
-  {
-    id: 'vorkath-speed-chaser', name: 'Vorkath Speed-Chaser', task: 'Kill Vorkath in less than 1 minute and 15 seconds.',
-    activity: 'vorkath', boss: 'Vorkath', officialTier: 'master', dungeonTier: 'hard', contexts: ['monster-bonus', 'hall', 'challenge-door'],
-    expectedMinutes: 20, repeatable: true, enabled: true, detection: { mode: 'kill-time', boss: 'Vorkath', underSeconds: 75 }, ownerReview: true,
-  },
-  {
-    id: 'corrupted-gauntlet-speed-chaser', name: 'Corrupted Gauntlet Speed-Chaser', task: 'Complete a Corrupted Gauntlet in less than 7 minutes and 5 seconds.',
-    activity: 'corrupted-gauntlet', boss: 'Corrupted Hunllef', officialTier: 'master', dungeonTier: 'hard', contexts: ['monster-bonus', 'hall', 'challenge-door'],
-    expectedMinutes: 30, repeatable: true, enabled: true, detection: { mode: 'kill-time', boss: 'Corrupted Hunllef', underSeconds: 425 }, ownerReview: true,
-  },
-  {
-    id: 'perfect-zulrah', name: 'Perfect Zulrah', task: "Kill Zulrah whilst taking no damage from the following: Snakelings, Venom Clouds, Zulrah's Green or Crimson phase.",
-    activity: 'zulrah', boss: 'Zulrah', officialTier: 'master', dungeonTier: 'hard', contexts: ['monster-bonus', 'hall', 'challenge-door'],
-    expectedMinutes: 30, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'Perfect Zulrah' },
-    notes: 'Only the CA unlock shows it: players who own it need the repeat-completion setting ON.', ownerReview: true,
-  },
   {
     id: 'corrupted-gauntlet-speed-runner', name: 'Corrupted Gauntlet Speed-Runner', task: 'Complete a Corrupted Gauntlet in less than 6 minutes and 5 seconds.',
     activity: 'corrupted-gauntlet', boss: 'Corrupted Hunllef', officialTier: 'grandmaster', dungeonTier: 'extreme', contexts: ['monster-bonus', 'hall', 'challenge-door'],
-    expectedMinutes: 45, repeatable: true, enabled: true, detection: { mode: 'kill-time', boss: 'Corrupted Hunllef', underSeconds: 365 }, ownerReview: false, // owner 2026-10-15: "a really good fit"
-  },
-  {
-    id: 'vorkath-speed-runner', name: 'Vorkath Speed-Runner', task: 'Kill Vorkath in less than 54 seconds.',
-    activity: 'vorkath', boss: 'Vorkath', officialTier: 'grandmaster', dungeonTier: 'extreme', contexts: ['monster-bonus', 'hall', 'challenge-door'],
-    expectedMinutes: 40, repeatable: true, enabled: true, detection: { mode: 'kill-time', boss: 'Vorkath', underSeconds: 54 }, ownerReview: true,
+    expectedMinutes: 45, repeatable: true, enabled: true, detection: { mode: 'kill-time', boss: 'Corrupted Hunllef', underSeconds: 365 }, ownerReview: false,
   },
   {
     id: 'doom-racer', name: 'Doom Racer', task: 'Defeat the Doom of Mokhaiotl levels 1-8 in less than 7:15.',
     activity: 'doom-of-mokhaiotl', boss: 'Doom of Mokhaiotl', officialTier: 'grandmaster', dungeonTier: 'extreme', contexts: ['monster-bonus', 'hall', 'challenge-door'],
     expectedMinutes: 45, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'Doom Racer' },
-    notes: 'Dink sends no Doom kill time, so only the CA unlock (or a screenshot) proves it.', ownerReview: false, // owner 2026-10-15
+    notes: 'Dink sends no Doom kill time, so only the CA unlock (or a screenshot) proves it.', ownerReview: false,
   },
   {
     id: 'perfect-doom', name: 'Perfect Doom', task: 'Defeat the Doom of Mokhaiotl levels 1-8 without taking any damage from the boss, letting any grubs be absorbed, or stepping in acid blood.',
     activity: 'doom-of-mokhaiotl', boss: 'Doom of Mokhaiotl', officialTier: 'grandmaster', dungeonTier: 'extreme', contexts: ['monster-bonus', 'hall', 'challenge-door'],
-    expectedMinutes: 60, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'Perfect Doom' },
-    notes: 'Only the CA unlock (or a screenshot) proves it.', ownerReview: false, // owner 2026-10-15
+    expectedMinutes: 60, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'Perfect Doom' }, notes: CA_UNLOCK_ONLY, ownerReview: false,
   },
   {
-    id: 'its-dark-down-here', name: "It's Dark Down Here", task: 'Defeat the Doom of Mokhaiotl at delve level 16.',
-    activity: 'doom-of-mokhaiotl', boss: 'Doom of Mokhaiotl', officialTier: 'grandmaster', dungeonTier: 'prestige', contexts: ['prestige', 'hall'],
-    expectedMinutes: 90, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: "It's Dark Down Here" },
-    notes: 'The delve level is not in a kill-count message, so only the CA unlock (or a screenshot) proves it.', ownerReview: true,
+    id: 'showboating', name: 'Showboating', task: 'Defeat Sol Heredit after using Fortis Salute to the north, east, south and west of the arena while he is below 10% hitpoints.',
+    activity: 'fortis-colosseum', boss: 'Sol Heredit', officialTier: 'master', dungeonTier: 'prestige', contexts: ['prestige', 'hall'],
+    expectedMinutes: 60, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'Showboating' },
+    notes: 'Needs a full Colosseum clear, so prestige rather than its Jagex tier. ' + CA_UNLOCK_ONLY, ownerReview: false,
+  },
+  {
+    id: 'no-toppings-no-drinks-thanks', name: 'No toppings, no drinks, thanks', task: 'Defeat Yama without anybody healing using anything other than plain pizza and without anybody drinking any potions.',
+    activity: 'yama', boss: 'Yama', officialTier: 'master', dungeonTier: 'hard', contexts: ['monster-bonus', 'hall', 'challenge-door'],
+    expectedMinutes: 20, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'No toppings, no drinks, thanks' }, notes: CA_UNLOCK_ONLY, ownerReview: false,
+  },
+  {
+    id: 'araxxor-speed-runner', name: 'Araxxor Speed-Runner', task: 'Kill Araxxor 6 times in 10:00.',
+    activity: 'araxxor', boss: 'Araxxor', officialTier: 'grandmaster', dungeonTier: 'extreme', contexts: ['monster-bonus', 'hall', 'challenge-door'],
+    expectedMinutes: 20, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'Araxxor Speed-Runner' },
+    notes: 'Six kills in one window: a single kill time cannot show it. ' + CA_UNLOCK_ONLY, ownerReview: false,
+  },
+  {
+    id: 'fight-caves-speed-chaser', name: 'Fight Caves Speed-Chaser', task: 'Complete the Fight Caves in less than 30 minutes.',
+    activity: 'fight-caves', boss: 'TzTok-Jad', officialTier: 'master', dungeonTier: 'hard', contexts: ['monster-bonus', 'hall', 'challenge-door'],
+    expectedMinutes: 35, repeatable: true, enabled: true, detection: { mode: 'kill-time', boss: 'TzTok-Jad', underSeconds: 30 * 60 }, ownerReview: false,
+  },
+  {
+    id: 'egniol-diet-ii', name: 'Egniol Diet II', task: 'Kill the Corrupted Hunllef without making an egniol potion within the Corrupted Gauntlet.',
+    activity: 'corrupted-gauntlet', boss: 'Corrupted Hunllef', officialTier: 'grandmaster', dungeonTier: 'extreme', contexts: ['monster-bonus', 'hall', 'challenge-door'],
+    expectedMinutes: 15, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'Egniol Diet II' }, notes: CA_UNLOCK_ONLY, ownerReview: false,
+  },
+  {
+    id: 'wolf-puncher-ii', name: 'Wolf Puncher II', task: 'Kill the Corrupted Hunllef without making more than one attuned weapon.',
+    activity: 'corrupted-gauntlet', boss: 'Corrupted Hunllef', officialTier: 'grandmaster', dungeonTier: 'extreme', contexts: ['monster-bonus', 'hall', 'challenge-door'],
+    expectedMinutes: 15, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'Wolf Puncher II' }, notes: CA_UNLOCK_ONLY, ownerReview: false,
   },
 ];
 
