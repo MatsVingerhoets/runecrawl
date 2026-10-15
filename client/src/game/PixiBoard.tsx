@@ -556,11 +556,14 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const leaving = new Container(); // rooms the mist is closing over (fading out under it)
   const veil = new Container(); // fog of war (art/FOG-OF-WAR.md): the adjacent-room veil and the mist are their own layers above rooms + contents, below the UI (frames, tokens, chrome)
   const fog = new Container();
+  // barriers above the veil and mist: a barrier sits mid-corridor, so the veil over the near half of a corridor into an
+  // unexplored room cut it in two (owner 2026-10-15: "clipping with the shadows"); an energy field lights itself
+  const barriers = new Container();
   const frames = new Graphics();
   const targets = new Container(); // select-mode highlights (sys-12): over rooms and frames, under tokens
   const tokens = new Container();
   const chrome = new Container();
-  layer.addChild(plates, rooms, contents, leaving, veil, fog, frames, targets, tokens, chrome);
+  layer.addChild(plates, rooms, contents, leaving, veil, fog, barriers, frames, targets, tokens, chrome);
   scene.targets = targets;
   scene.cells = new Map();
   const now = performance.now();
@@ -738,9 +741,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           // which rune a barrier takes is told when the team tries to pass
           const dir = dx ? 'h' : 'v', seen = known(r) || known(neighbour);
           // the side sheet leans into the room it guards: the door edge points into the room behind the door
-          if (edge.door && seen) drawBarrier(scene, contents, `${edge.from}|${edge.to}`, doorKind(lab, edge.door, x, y, dir), edge.door.open, dir, o, dir === 'h' && edge.to === r.id, BARRIER_PREVIEW.on);
+          if (edge.door && seen) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, doorKind(lab, edge.door, x, y, dir), edge.door.open, dir, o, dir === 'h' && edge.to === r.id, BARRIER_PREVIEW.on);
           // uncleared barriers: a plain corridor stays sealed in purple until both its rooms are cleared; it leans into the uncleared one
-          else if (props.clearBarriers && seen && !edge.teleport) drawBarrier(scene, contents, `${edge.from}|${edge.to}`, 'shortcut', cleared(r) && cleared(neighbour), dir, o, dir === 'h' && !cleared(r));
+          else if (props.clearBarriers && seen && !edge.teleport) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, 'shortcut', cleared(r) && cleared(neighbour), dir, o, dir === 'h' && !cleared(r));
           if (!known(r)) continue;
           if (edge.oneWay) { // one-way passage: the kit marker (marker-kit 1), pointing along the allowed direction
             const ar = sprite('ui_marker_oneway_01');
