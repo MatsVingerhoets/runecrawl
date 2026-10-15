@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-15 — **The purple barrier becomes the uncleared barrier (owner proposal, preview first):** every plain corridor next to a room the team has not cleared shows the purple barrier. It is passable, not a lock, and it dissolves once both rooms are cleared. Each team sees its own state; fog applies; vault (amber) and crypt (grey) keep their own barriers. Built behind `PixiBoard` `clearBarriers` and tried at `/preview?scene=walk` (real dev board + engine in the browser, shortcut doors hidden). **If approved:** the Shortcut Rune and shortcut doors go, and `clearBarriers` turns on in the live game.
+
 - 2026-10-15 — **The CA trial room (Hall of Champions) per the owner:** always a dead end. The team gets 1 hour for the CA it chose; success pays the item of that difficulty; failure pushes the team back to the room it came from (spent). **No more time-based ideas** (owner: "stop trying to go for time based shit"). **Challenge Doors are dropped** (the owner found the shortcut worth too little); the crimson crossed-swords barrier is free for a completely different room, to be picked.
 
 - 2026-10-15 — **CA rewards are one item per tier, no badge** (owner: "remove the badge from prestige, hard is 1 uncommon item, extreme 1 rare and prestige 1 legendary"). `ca.tierRewards` = `{ items, rarity }` from the general pool, a normal offer (Greedy Hands / Lucky Coin apply; a Lucky Coin keeps the forced rarity). The ca-02 brief's badges, bonus rolls, reveal-info, open-shortcut and per-CA `rewardOverride` are not built; `TeamState.ca.badges` is not needed.

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+const ClearWalk = lazy(() => import('./game/ClearWalk')); // dev preview only (scene=walk): pulls the board generator in
 import { APP_NAME, ITEM_DEFS, newRivalEntries, type ActiveEffect, type FeedEntry, type Me, type MeResponse, type Rarity, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
@@ -301,6 +302,7 @@ export function App() {
         </main>
       );
     }
+    if (scene === 'walk') return <Suspense fallback={null}><ClearWalk /></Suspense>; // uncleared barriers: walk + clear on the real dev board
     if (scene === 'effects') {
       const n = Number(new URLSearchParams(window.location.search).get('effects') ?? 3);
       const effectsView = { ...previewView, activeEffects: SAMPLE_EFFECTS.slice(0, n) };
