@@ -15,7 +15,7 @@ updated: 2026-10-15
 - `Room.hall = { trials: [caId, caId, caId] }`.
 - `POST /api/game/hall/:room/choose { slot }`: only while the team is in the hall; one choice per team per hall; the other two are closed for that team permanently; any member may choose, first answer wins (409 afterwards).
 - Tracking scope `rules.ca.hall.scope` (dev `'anywhere'`): after choosing, the chosen CA counts wherever the team is; only completions after the choice count.
-- **Time limit (owner 2026-10-15: "1 hour is a good start"):** `rules.ca.hall.timeLimitMinutes` (dev 60) starts at the choice. A completion after it does not count; when it runs out the choice becomes `expired` and the Hall is spent for that team (proposed: no second try, pending the owner's answer). The Hall card and the HUD show the time left (server time, no client clock trust); a hero line / feed entry when it expires.
+- **Time limit (owner 2026-10-15: "1 hour is a good start"):** `rules.ca.hall.timeLimitMinutes` (dev 60) starts at the choice. A completion after it does not count; when it runs out the choice becomes `expired` and the Hall is spent for that team: no second try (owner 2026-10-15: "it is spent"). The Hall card and the HUD show the time left (server time, no client clock trust); a hero line / feed entry when it expires.
 - Completion → `grantCaReward` (`ca-02`) with source `ca-hall`, state `done`; no reward for unchosen trials even if completed.
 - The hall has no task: entering and leaving are free; `validateBoard` never needs the hall on a route.
 

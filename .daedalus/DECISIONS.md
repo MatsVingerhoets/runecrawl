@@ -4,7 +4,7 @@
 
 - 2026-10-15 — **CA rewards are one item per tier, no badge** (owner: "remove the badge from prestige, hard is 1 uncommon item, extreme 1 rare and prestige 1 legendary"). `ca.tierRewards` = `{ items, rarity }` from the general pool, a normal offer (Greedy Hands / Lucky Coin apply; a Lucky Coin keeps the forced rarity). The ca-02 brief's badges, bonus rolls, reveal-info, open-shortcut and per-CA `rewardOverride` are not built; `TeamState.ca.badges` is not needed.
 
-- 2026-10-15 — **Hall of Champions time limit: 1 hour** (owner: "i think 1 hour is a good start"). `ca.hall.timeLimitMinutes` (dev 60) runs from the team's choice; completions after it don't count. It is written into `ca-06` (the Hall engine is not built yet). Open: may a team retry after expiry, and does the limit also apply to Challenge Doors?
+- 2026-10-15 — **Hall of Champions time limit: 1 hour** (owner: "i think 1 hour is a good start"). `ca.hall.timeLimitMinutes` (dev 60) runs from the team's choice; completions after it don't count. It is written into `ca-06` (the Hall engine is not built yet). After expiry the Hall is **spent** for that team, with no second try (owner). Challenge Door time limit: owner unsure, recommendation pending.
 
 - 2026-10-15 — **CA design confirmed (owner): all four places stay, the tiers stay, no easy tier.** The places are the monster-room bonus, the Hall of Champions, Challenge Doors and the prestige list. Tiers decide the reward size. **`challenging` is removed** ("i dont want them to be easy"): `DungeonTier` = hard | extreme | prestige, `ca.tierRewards` lost its challenging entry (stored overrides load with it dropped), and the Hall's three slots are hard / extreme / prestige.
 
