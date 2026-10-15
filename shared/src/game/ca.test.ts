@@ -8,8 +8,8 @@ const broken = (patch: Partial<CaDef>) => validateCaRegistry([{ ...zulrah, ...pa
 describe('Combat Achievement registry (ca-01)', () => {
   it('the starter set validates and waits for the owner', () => {
     expect(validateCaRegistry(CA_REGISTRY)).toEqual([]);
-    expect(CA_REGISTRY).toHaveLength(7);
-    expect(CA_REGISTRY.filter((d) => !d.ownerReview).map((d) => d.id)).toEqual(['corrupted-gauntlet-speed-runner']); // owner 2026-10-15
+    expect(CA_REGISTRY).toHaveLength(9);
+    expect(CA_REGISTRY.filter((d) => !d.ownerReview).map((d) => d.id)).toEqual(['corrupted-gauntlet-speed-runner', 'doom-racer', 'perfect-doom']); // owner 2026-10-15
     expect(new Set(CA_REGISTRY.map((d) => d.activity))).toEqual(new Set(ACTIVITIES.map((a) => a.id)));
   });
 
@@ -40,7 +40,7 @@ describe('Combat Achievement registry (ca-01)', () => {
     expect(caFor(DEFAULT_RULES, { context: 'monster-bonus', activity: 'corrupted-gauntlet' }).map((d) => d.id)).toEqual(['corrupted-gauntlet-speed-chaser', 'corrupted-gauntlet-speed-runner']);
     expect(caFor(DEFAULT_RULES, { context: 'monster-bonus' }).some((d) => d.dungeonTier === 'prestige')).toBe(false);
     expect(caFor(DEFAULT_RULES, { context: 'prestige' }).map((d) => d.id)).toEqual(['its-dark-down-here']);
-    expect(caFor(DEFAULT_RULES, { context: 'hall', tier: 'extreme' }).map((d) => d.id)).toEqual(['corrupted-gauntlet-speed-runner', 'vorkath-speed-runner']);
+    expect(caFor(DEFAULT_RULES, { context: 'hall', tier: 'extreme' }).map((d) => d.id)).toEqual(['corrupted-gauntlet-speed-runner', 'vorkath-speed-runner', 'doom-racer', 'perfect-doom']);
   });
 
   it('per event: ca.disabled removes a CA, disabling all leaves every context empty, and unknown ids are rejected', () => {

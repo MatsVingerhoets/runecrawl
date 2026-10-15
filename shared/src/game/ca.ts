@@ -105,6 +105,18 @@ export const CA_REGISTRY: readonly CaDef[] = [
     expectedMinutes: 40, repeatable: true, enabled: true, detection: { mode: 'kill-time', boss: 'Vorkath', underSeconds: 54 }, ownerReview: true,
   },
   {
+    id: 'doom-racer', name: 'Doom Racer', task: 'Defeat the Doom of Mokhaiotl levels 1-8 in less than 7:15.',
+    activity: 'doom-of-mokhaiotl', boss: 'Doom of Mokhaiotl', officialTier: 'grandmaster', dungeonTier: 'extreme', contexts: ['monster-bonus', 'hall', 'challenge-door'],
+    expectedMinutes: 45, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'Doom Racer' },
+    notes: 'Dink sends no Doom kill time, so only the CA unlock (or a screenshot) proves it.', ownerReview: false, // owner 2026-10-15
+  },
+  {
+    id: 'perfect-doom', name: 'Perfect Doom', task: 'Defeat the Doom of Mokhaiotl levels 1-8 without taking any damage from the boss, letting any grubs be absorbed, or stepping in acid blood.',
+    activity: 'doom-of-mokhaiotl', boss: 'Doom of Mokhaiotl', officialTier: 'grandmaster', dungeonTier: 'extreme', contexts: ['monster-bonus', 'hall', 'challenge-door'],
+    expectedMinutes: 60, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'Perfect Doom' },
+    notes: 'Only the CA unlock (or a screenshot) proves it.', ownerReview: false, // owner 2026-10-15
+  },
+  {
     id: 'its-dark-down-here', name: "It's Dark Down Here", task: 'Defeat the Doom of Mokhaiotl at delve level 16.',
     activity: 'doom-of-mokhaiotl', boss: 'Doom of Mokhaiotl', officialTier: 'grandmaster', dungeonTier: 'prestige', contexts: ['prestige', 'hall'],
     expectedMinutes: 90, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: "It's Dark Down Here" },
