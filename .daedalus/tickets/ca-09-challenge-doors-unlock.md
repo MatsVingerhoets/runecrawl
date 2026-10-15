@@ -15,22 +15,22 @@ updated: 2026-10-01
 - Unlock → `availableMoves` no longer blocks it for that team; other teams still see it sealed.
 - Route helpers (Dungeon/Ancient Compass hints, Random Teleport, Recall Stone, Boss Locator paths) treat the door as open only for the unlocking team.
 - Door info card on tap/hover: CA name, OSRS activity, dungeon tier, expected time, one-time-unlock hint, state (sealed / open for your team).
-- Render: closed gate art from `gate-kit-01` plus a CA marker while sealed; open gate (`gate-kit-02`) once unlocked; a short open animation the first time the team sees it open.
+- Render: the crimson Challenge barrier (crossed swords, `barrier.ts` kind `challenge`, already built and approved) on the sealed corridor; it dissolves once when the team unlocks it and shows nothing after — reuse `drawBarrier` / `nextBarrierState` from barrier-04 (map `edge.challenge` → `'challenge'`, open = unlocked for this team).
 - Optional extra reward on unlock only via `rewardOverride` (`ca-02`); default is the shortcut itself.
 
 **Technical notes:**
 - `availableMoves` in `shared/src/game/engine.ts`: `edge.challenge && !state.ca.doors.includes(edgeKey(...))` → `'challenge'`.
 - Router handler in `sys-10` via `ca-03`; discovery from the team's visible set (`visibleRooms` in `shared/src/game/view.ts`) or `TeamState.intel` (`sys-06`).
-- Client: `mazeLayout` (`client/src/game/mazeLayout.ts`) sets `RoomSpec.gates` from challenge edges (state per team); marker sprite through the content kit, one part at a time for owner approval; animation alongside `sys-15-item-effect-visuals`.
+- Client: the view's edge carries `challenge` + its per-team open state; `PixiBoard.tsx` `drawBarrier` picks kind `challenge` for it (the old `RoomSpec.gates` path is retired).
 
-**Dependencies:** Blocked by: `ca-08-challenge-doors-map`, `ca-03-detection`, `gate-kit-02-open-gates`
+**Dependencies:** Blocked by: `ca-08-challenge-doors-map`, `ca-03-detection` (the art is done: barrier-02)
 
 Acceptance criteria:
 - [ ] Engine test: completion after discovery opens the door for team A only; team B still blocked
 - [ ] With `requireDiscovery` true, a completion before discovery opens nothing; a later completion after discovery does (if the CA is repeatable)
 - [ ] Compass/route hints use the door only for the unlocking team (test)
-- [ ] Sealed door shows the gate + CA marker and info card; unlocked shows the open gate with the one-time animation; reload shows it open without replaying
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone), console clean
+- [ ] Sealed door shows the crimson barrier and the info card; unlocking plays the dissolve once; reload shows the corridor open without replaying
+- [ ] Verified with daedalus-browse screenshots (desktop 1280 + 1920 × 950), console clean
 
 **Test scenarios:**
 - Given a non-repeatable `ca-unlock` CA completed before the door was discovered, then the card explains it cannot reopen and suggests manual proof (one-time caveat).
