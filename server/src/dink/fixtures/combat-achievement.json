@@ -1,0 +1,18 @@
+{
+  "content": "TheMatss has completed elite combat task: Doom Racer",
+  "extra": {
+    "tier": "ELITE",
+    "task": "Doom Racer",
+    "taskPoints": 4,
+    "totalPoints": 1337,
+    "tierProgress": 517,
+    "tierTotalPoints": 645,
+    "totalPossiblePoints": 14814,
+    "currentTier": "ELITE",
+    "nextTier": "MASTER"
+  },
+  "type": "COMBAT_ACHIEVEMENT",
+  "playerName": "TheMatss",
+  "accountType": "NORMAL",
+  "dinkAccountHash": "abc123"
+}

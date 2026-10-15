@@ -1,3 +1,5 @@
+import { isoDurationSeconds } from '@runecrawl/shared';
+
 /** The slice of a Dink webhook we act on. See https://github.com/pajlads/DinkPlugin/blob/master/docs/json-examples.md */
 export interface DinkLoot {
   type: 'LOOT';
@@ -7,17 +9,54 @@ export interface DinkLoot {
   items: { name: string; quantity: number; id: number | null; priceEach: number | null }[];
 }
 
-export type DinkParse = { kind: 'loot'; loot: DinkLoot } | { kind: 'other'; type: string } | { kind: 'invalid'; reason: string };
+/** A Combat Achievement task completed (or completed again, with the OSRS repeat setting on; ca-03). */
+export interface DinkCa {
+  type: 'COMBAT_ACHIEVEMENT';
+  playerName: string;
+  task: string;
+  /** Jagex's tier as Dink sends it (`GRANDMASTER`), for the log. */
+  tier: string | null;
+}
+
+/** A boss kill / activity completion with its count and, when Dink found one, its duration (ca-03 kill-time). */
+export interface DinkKill {
+  type: 'KILL_COUNT';
+  playerName: string;
+  boss: string;
+  count: number | null;
+  /** `extra.time` in seconds; null when Dink sent no time or one that is not an ISO-8601 duration. */
+  seconds: number | null;
+}
+
+export type DinkParse =
+  | { kind: 'loot'; loot: DinkLoot }
+  | { kind: 'ca'; ca: DinkCa }
+  | { kind: 'kill'; kill: DinkKill }
+  | { kind: 'other'; type: string }
+  | { kind: 'invalid'; reason: string };
+
+const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 
 export function parseDinkPayload(raw: unknown): DinkParse {
   if (!raw || typeof raw !== 'object') return { kind: 'invalid', reason: 'payload is not an object' };
   const p = raw as Record<string, unknown>;
   const type = typeof p.type === 'string' ? p.type : '';
   if (!type) return { kind: 'invalid', reason: 'missing type' };
-  if (type !== 'LOOT') return { kind: 'other', type };
-  const playerName = typeof p.playerName === 'string' ? p.playerName.trim() : '';
+  if (type !== 'LOOT' && type !== 'COMBAT_ACHIEVEMENT' && type !== 'KILL_COUNT') return { kind: 'other', type };
+  const playerName = str(p.playerName);
   if (!playerName) return { kind: 'invalid', reason: 'missing playerName' };
   const extra = (p.extra ?? {}) as Record<string, unknown>;
+  if (type === 'COMBAT_ACHIEVEMENT') {
+    const task = str(extra.task);
+    if (!task) return { kind: 'invalid', reason: 'missing extra.task' };
+    return { kind: 'ca', ca: { type, playerName, task, tier: str(extra.tier) || null } };
+  }
+  if (type === 'KILL_COUNT') {
+    const boss = str(extra.boss);
+    if (!boss) return { kind: 'invalid', reason: 'missing extra.boss' };
+    const count = typeof extra.count === 'number' && extra.count >= 0 ? Math.floor(extra.count) : null;
+    return { kind: 'kill', kill: { type, playerName, boss, count, seconds: isoDurationSeconds(extra.time) } };
+  }
   const rawItems = Array.isArray(extra.items) ? extra.items : [];
   const items = rawItems
     .map((it) => {

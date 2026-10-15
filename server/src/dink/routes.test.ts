@@ -4,6 +4,8 @@ import { buildApp } from '../app.js';
 import { SESSION_COOKIE } from '../auth/plugin.js';
 import type { AuthProvider, Identity } from '../auth/provider.js';
 import { initDb, schema, type DbHandle } from '../db/index.js';
+import ca from './fixtures/combat-achievement.json' with { type: 'json' };
+import kill from './fixtures/kill-count.json' with { type: 'json' };
 import loot from './fixtures/loot.json' with { type: 'json' };
 import { placeholderBoard } from '../game/boards/placeholder.js';
 import { firstTaskNeighbour } from '../game/boards/probe.js';
@@ -67,6 +69,7 @@ describe.skipIf(!handle)('Dink webhook', () => {
     for (const id of pausedEvents) await db.update(schema.events).set({ status: 'running' }).where(eq(schema.events.id, id));
     if (eventId) await db.delete(schema.events).where(eq(schema.events.id, eventId));
     await db.delete(schema.users).where(eq(schema.users.keycloakSub, player.sub));
+    await db.delete(schema.users).where(eq(schema.users.keycloakSub, 'dink-p2'));
     await app.close();
   });
 
@@ -125,9 +128,49 @@ describe.skipIf(!handle)('Dink webhook', () => {
     expect(rows.filter((r) => r.tileId === second)).toHaveLength(2);
   });
 
+  it('records a Combat Achievement from a CA unlock once per team: a second member’s Dink of the same kill and a retry are not counted again (ca-03)', async () => {
+    const db = handle!.db;
+    const r = await app.inject({ method: 'POST', url: url(), payload: ca });
+    expect(r.json()).toEqual({ ca: ['doom-racer'], duplicates: [] });
+    const room = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookie })).json().view.state.currentRoom;
+    const rows = await db.select().from(schema.caCompletions).where(eq(schema.caCompletions.teamId, teamId));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ caId: 'doom-racer', source: 'dink-ca', status: 'counted', tileId: room, eventId });
+    expect((await app.inject({ method: 'POST', url: url(), payload: ca })).json()).toEqual({ ignored: 'duplicate webhook', ca: [] });
+    // a teammate in the same group kill: their own Dink, the same CA → one completion
+    const [mate] = await db.insert(schema.users).values({ keycloakSub: 'dink-p2', username: 'dinkp2', rsn: 'Mate Two' }).returning();
+    await db.insert(schema.teamMembers).values({ teamId, userId: mate!.id });
+    expect((await app.inject({ method: 'POST', url: `/api/dink/${mate!.dinkToken}`, payload: { ...ca, playerName: 'Mate Two' } })).json()).toEqual({ ca: [], duplicates: ['doom-racer'] });
+    expect(await db.select().from(schema.caCompletions).where(eq(schema.caCompletions.teamId, teamId))).toHaveLength(1);
+    // CAs repeat (owner Q7): outside the team window the same CA counts again
+    await db.update(schema.events).set({ rules: { ca: { teamWindowSeconds: 0 } } }).where(eq(schema.events.id, eventId));
+    expect((await app.inject({ method: 'POST', url: url(), payload: { ...ca, extra: { ...ca.extra, totalPoints: 1337 }, content: 'again' } })).json()).toEqual({ ca: ['doom-racer'], duplicates: [] });
+    expect(await db.select().from(schema.caCompletions).where(eq(schema.caCompletions.teamId, teamId))).toHaveLength(2);
+    await db.update(schema.events).set({ rules: {} }).where(eq(schema.events.id, eventId));
+  });
+
+  it('a timed kill completes a kill-time CA only under its limit; other CA tasks, RSN mismatches and disabled CAs count nothing', async () => {
+    const db = handle!.db;
+    const mp = multipart(kill); // PT6M2.4S < 365 s
+    expect((await app.inject({ method: 'POST', url: url(), payload: mp.body, headers: { 'content-type': mp.contentType } })).json()).toEqual({ ca: ['corrupted-gauntlet-speed-runner'], duplicates: [] });
+    const slow = { ...kill, extra: { ...kill.extra, count: 70, time: 'PT6M5S' } };
+    expect((await app.inject({ method: 'POST', url: url(), payload: slow })).json()).toEqual({ ca: [], duplicates: [] });
+    const untimed = { ...kill, extra: { boss: 'Corrupted Hunllef', count: 71 } };
+    expect((await app.inject({ method: 'POST', url: url(), payload: untimed })).json()).toEqual({ ca: [], duplicates: [] });
+    expect((await app.inject({ method: 'POST', url: url(), payload: { ...ca, extra: { ...ca.extra, task: 'Peach Conjurer' } } })).json()).toEqual({ ca: [], duplicates: [] });
+    expect((await app.inject({ method: 'POST', url: url(), payload: { ...ca, playerName: 'Somebody Else' } })).statusCode).toBe(403);
+    await db.update(schema.events).set({ rules: { ca: { disabled: ['perfect-doom'] } } }).where(eq(schema.events.id, eventId));
+    expect((await app.inject({ method: 'POST', url: url(), payload: { ...ca, extra: { ...ca.extra, task: 'Perfect Doom' } } })).json()).toEqual({ ca: [], duplicates: [] });
+    await db.update(schema.events).set({ rules: {} }).where(eq(schema.events.id, eventId));
+    const rows = await db.select().from(schema.caCompletions).where(eq(schema.caCompletions.teamId, teamId));
+    expect(rows.filter((r) => r.caId === 'corrupted-gauntlet-speed-runner').map((r) => r.source)).toEqual(['dink-kill']);
+    expect(rows).toHaveLength(3);
+  });
+
   it('ignores drops outside the event window', async () => {
     await handle!.db.update(schema.events).set({ endsAt: new Date(Date.now() - 1000) }).where(eq(schema.events.id, eventId));
     expect((await app.inject({ method: 'POST', url: url(), payload: loot })).json()).toEqual({ ignored: 'outside the event window' });
+    expect((await app.inject({ method: 'POST', url: url(), payload: ca })).json()).toEqual({ ignored: 'outside the event window' });
     await handle!.db.update(schema.events).set({ endsAt: null, startsAt: new Date(Date.now() + 60_000) }).where(eq(schema.events.id, eventId));
     expect((await app.inject({ method: 'POST', url: url(), payload: loot })).json()).toEqual({ ignored: 'outside the event window' });
   });

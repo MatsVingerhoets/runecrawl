@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACTIVITIES, CA_IDS, CA_REGISTRY, caById, caEnabled, caFor, type CaDef, validateCaRegistry } from './ca.js';
+import { ACTIVITIES, CA_IDS, CA_REGISTRY, caById, caEnabled, caFor, casCompletedBy, type CaDef, isoDurationSeconds, validateCaRegistry } from './ca.js';
 import { DEFAULT_RULES, mergeRules, validateRules } from './rules.js';
 
 const cg = caById('corrupted-gauntlet-speed-runner')!;
@@ -62,5 +62,38 @@ describe('Combat Achievement registry (ca-01)', () => {
     const task = (activity: string) => ({ crypt: { taskPool: [{ title: 'x', activity, options: [[{ items: ['Bones'], count: 1 }]] }] } });
     expect(validateRules(task('yama'), { partial: true })).toEqual([]);
     expect(validateRules(task('zulrahh'), { partial: true })).toHaveLength(1);
+  });
+});
+
+describe('CA detection (ca-03)', () => {
+  it('reads ISO-8601 durations as Dink sends them', () => {
+    expect(isoDurationSeconds('PT46M34S')).toBe(2794);
+    expect(isoDurationSeconds('PT6M5.4S')).toBeCloseTo(365.4);
+    expect(isoDurationSeconds('PT1H2M')).toBe(3720);
+    expect(isoDurationSeconds('P1DT2H')).toBe(93600);
+    expect(isoDurationSeconds('PT59S')).toBe(59);
+    for (const bad of ['', 'PT', 'P1DT', '46:34', 'P1Y', 'PT-5S', 12, null, undefined]) expect(isoDurationSeconds(bad)).toBeNull();
+  });
+
+  it('a CA unlock matches by task name, case and spaces aside', () => {
+    expect(casCompletedBy(DEFAULT_RULES, { kind: 'ca-unlock', task: 'doom racer' }).map((d) => d.id)).toEqual(['doom-racer']);
+    expect(casCompletedBy(DEFAULT_RULES, { kind: 'ca-unlock', task: '  Perfect   Doom ' }).map((d) => d.id)).toEqual(['perfect-doom']);
+    expect(casCompletedBy(DEFAULT_RULES, { kind: 'ca-unlock', task: 'Peach Conjurer' })).toEqual([]);
+    expect(casCompletedBy(DEFAULT_RULES, { kind: 'ca-unlock', task: 'Corrupted Gauntlet Speed-Runner' })).toEqual([]); // a kill-time CA: the time decides, not the unlock
+  });
+
+  it('a kill matches by boss with a time strictly under the limit; no time, no match', () => {
+    const kill = (boss: string, seconds: number | null) => casCompletedBy(DEFAULT_RULES, { kind: 'kill', boss, seconds }).map((d) => d.id);
+    expect(kill('Corrupted Hunllef', 364.8)).toEqual(['corrupted-gauntlet-speed-runner']);
+    expect(kill('corrupted hunllef', 365)).toEqual([]);
+    expect(kill('Corrupted Hunllef', null)).toEqual([]);
+    expect(kill('TzTok-Jad', 29 * 60 + 59)).toEqual(['fight-caves-speed-chaser']);
+    expect(kill('TzTok-Jad', 30 * 60)).toEqual([]);
+    expect(kill('Doom of Mokhaiotl', 10)).toEqual([]);
+  });
+
+  it('only CAs enabled for the event count', () => {
+    const off = mergeRules(DEFAULT_RULES, { ca: { disabled: ['doom-racer'] } });
+    expect(casCompletedBy(off, { kind: 'ca-unlock', task: 'Doom Racer' })).toEqual([]);
   });
 });

@@ -85,6 +85,13 @@
       "when": 1791733775410,
       "tag": "0011_crypt_tracker",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1792101102815,
+      "tag": "0012_ca_completions",
+      "breakpoints": true
     }
   ]
 }

@@ -67,6 +67,17 @@ export async function adminRoutes(app: FastifyInstance, opts: { db: Db }): Promi
     }
   });
 
+  app.post<{ Params: { id: string } }>('/api/admin/ca-completions/:id/undo', guard, async (req, reply) => {
+    try {
+      const row = await admin.undoCaCompletion(db, req.params.id);
+      await admin.logAdmin(db, req.auth!.userId, 'ca.undo', { completionId: row.id, caId: row.caId, teamId: row.teamId });
+      app.live.broadcast({ type: 'update', eventId: row.eventId });
+      return { completion: row };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
   /** Body = the full override object (replaces the stored one); `{}` resets to the dev defaults. */
   // reward-07: every reward of the event, filtered + paged, with per-pool rarity counts against the configured weights.
   app.get<{ Params: { id: string }; Querystring: Record<string, string | undefined> }>('/api/admin/events/:id/rewards', guard, async (req, reply) => {

@@ -1,0 +1,57 @@
+import { and, eq, gt } from 'drizzle-orm';
+import { casCompletedBy, type CaSignal } from '@runecrawl/shared';
+import { schema, type Db } from '../../db/index.js';
+import { withTeamStates, type GameContext } from '../service.js';
+
+export interface CaOutcome {
+  /** CAs this notification completed for the team: one new `counted` row each. */
+  counted: string[];
+  /** CAs it matched that the team already completed inside `rules.ca.teamWindowSeconds` (another member's Dink of the same kill). */
+  duplicates: string[];
+  /** The same webhook body again from this team inside `rules.dink.replayWindowSeconds`: nothing changed. */
+  replay: boolean;
+}
+
+/**
+ * Records the Combat Achievements a Dink signal completes for the player's team (ca-03, §8 Detection): only CAs enabled
+ * for the event, under the team lock so two members' notifications of one kill make one row. The bonus, Hall and
+ * prestige features (ca-04 … ca-10) read the rows; nothing is granted here yet.
+ */
+export async function recordCaCompletion(db: Db, ctx: GameContext, userId: string, signal: CaSignal, raw: Record<string, unknown>, hash: string | null = null): Promise<CaOutcome> {
+  const source = signal.kind === 'ca-unlock' ? ('dink-ca' as const) : ('dink-kill' as const);
+  const matched = casCompletedBy(ctx.rules, signal).map((d) => d.id);
+  const none: CaOutcome = { counted: [], duplicates: [], replay: false };
+  if (!matched.length) return none;
+  const r = await withTeamStates(db, ctx.board, [ctx.team.id], async ({ tx, get }) => {
+    const recent = (seconds: number) => new Date(Date.now() - seconds * 1000);
+    if (hash && ctx.rules.dink.replayWindowSeconds > 0) {
+      const seen = await tx
+        .select({ id: schema.caCompletions.id })
+        .from(schema.caCompletions)
+        .where(and(eq(schema.caCompletions.teamId, ctx.team.id), eq(schema.caCompletions.dinkHash, hash), gt(schema.caCompletions.createdAt, recent(ctx.rules.dink.replayWindowSeconds))))
+        .limit(1);
+      if (seen.length) return { ok: true, value: { ...none, replay: true } };
+    }
+    const counted: string[] = [];
+    const duplicates: string[] = [];
+    for (const caId of matched) {
+      const window = ctx.rules.ca.teamWindowSeconds;
+      const already = window > 0
+        ? await tx
+            .select({ id: schema.caCompletions.id })
+            .from(schema.caCompletions)
+            .where(and(eq(schema.caCompletions.teamId, ctx.team.id), eq(schema.caCompletions.caId, caId), eq(schema.caCompletions.status, 'counted'), gt(schema.caCompletions.createdAt, recent(window))))
+            .limit(1)
+        : [];
+      if (already.length) duplicates.push(caId);
+      else counted.push(caId);
+    }
+    if (counted.length) {
+      const tileId = get(ctx.team.id).currentRoom;
+      await tx.insert(schema.caCompletions).values(counted.map((caId) => ({ eventId: ctx.event.id, teamId: ctx.team.id, userId, caId, source, tileId, dinkHash: hash, raw })));
+    }
+    return { ok: true, value: { counted, duplicates, replay: false } };
+  });
+  if (!r.ok) throw new Error(r.reason); // the callback never rejects
+  return r.value;
+}

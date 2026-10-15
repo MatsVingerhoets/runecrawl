@@ -129,7 +129,24 @@ export async function eventCas(db: Db, eventId: string) {
   if (!event) throw new AdminError('unknown event', 404);
   const rules = rulesProblems(event.rules).length ? DEFAULT_RULES : resolveEventRules(event.rules);
   const activity = (id: string) => ACTIVITIES.find((a) => a.id === id)?.name ?? id;
-  return { cas: CA_REGISTRY.map((d) => ({ ...d, activityName: activity(d.activity), enabledHere: caEnabled(rules, d) })) };
+  // ca-03: every completion this event recorded, newest first, with who and which team
+  const completions = await db
+    .select({ id: schema.caCompletions.id, caId: schema.caCompletions.caId, source: schema.caCompletions.source, status: schema.caCompletions.status, at: schema.caCompletions.createdAt, team: schema.teams.name, player: schema.users.username })
+    .from(schema.caCompletions)
+    .innerJoin(schema.teams, eq(schema.teams.id, schema.caCompletions.teamId))
+    .leftJoin(schema.users, eq(schema.users.id, schema.caCompletions.userId))
+    .where(eq(schema.caCompletions.eventId, eventId))
+    .orderBy(desc(schema.caCompletions.createdAt));
+  return { cas: CA_REGISTRY.map((d) => ({ ...d, activityName: activity(d.activity), enabledHere: caEnabled(rules, d) })), completions };
+}
+
+/** Admin undo of a CA completion (ca-03): the row stays, marked `undone`. What a completion grants is undone by its feature (ca-04 …). */
+export async function undoCaCompletion(db: Db, id: string) {
+  const row = await db.query.caCompletions.findFirst({ where: eq(schema.caCompletions.id, id) });
+  if (!row) throw new AdminError('unknown completion', 404);
+  if (row.status === 'undone') throw new AdminError('already undone', 409);
+  const [done] = await db.update(schema.caCompletions).set({ status: 'undone', undoneAt: new Date() }).where(eq(schema.caCompletions.id, id)).returning();
+  return done!;
 }
 
 /** Replaces the event's overrides. Invalid input is rejected whole (400) and the stored rules stay as they were. */

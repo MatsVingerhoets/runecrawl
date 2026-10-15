@@ -1,0 +1,14 @@
+{
+  "content": "TheMatss has defeated Corrupted Hunllef with a completion count of 69",
+  "extra": {
+    "boss": "Corrupted Hunllef",
+    "count": 69,
+    "gameMessage": "Your Corrupted Gauntlet completion count is: 69.",
+    "time": "PT6M2.4S",
+    "isPersonalBest": true
+  },
+  "type": "KILL_COUNT",
+  "playerName": "TheMatss",
+  "accountType": "NORMAL",
+  "dinkAccountHash": "abc123"
+}

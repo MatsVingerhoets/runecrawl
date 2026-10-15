@@ -2,6 +2,13 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-15 — **CA detection (ca-03):**
+  - One completion per team per kill: the same CA from the same team inside `ca.teamWindowSeconds` (300 s) counts once, because in a group kill Dink sends one notification per member. Outside the window it counts again (CAs are repeatable, owner Q7).
+  - There's no unique index, since every CA is repeatable. The check runs inside the team lock.
+  - Kill-time CAs need a time strictly under the limit (the CA text says "less than"); no time → no match.
+  - Dink setup now says to use the **Primary Webhook URL** with the Loot, Kill Count and Combat Achievements notifiers on, plus the OSRS repeat-completion setting. Other notification types are ignored by the server.
+  - Nothing is granted on a completion yet; the consumers (ca-04 …) read the rows.
+
 - 2026-10-15 — **Uncleared barriers APPROVED and live; shortcuts removed** (owner: "ok this looks good we can continue"). Done:
   - The generator places no shortcut doors. Their loop never used the seeded stream, so maze, chests and teleport stay the same; room kinds can shift because `assignKinds` saw those doors.
   - `rune:shortcut` is removed from the registry. Held Shortcut Runes, and the metal keys that became them, load as Null Shards (`RETIRED_ITEMS`).

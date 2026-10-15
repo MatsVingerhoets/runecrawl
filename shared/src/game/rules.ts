@@ -115,6 +115,8 @@ export interface EventRules {
     enabled: string[];
     disabled: string[];
     tierRewards: Record<DungeonTier, TierReward>;
+    /** The same CA from the same team within this many seconds is one completion: in a group kill Dink sends one per member (ca-03). */
+    teamWindowSeconds: number;
   };
 }
 
@@ -207,6 +209,7 @@ export const DEFAULT_RULES: EventRules = {
       extreme: { items: 1, rarity: 'rare' },
       prestige: { items: 1, rarity: 'legendary' },
     },
+    teamWindowSeconds: 300,
   },
 };
 
@@ -313,6 +316,7 @@ const CHECKS: [string, Check][] = [
   ['ca.hall.scope', { oneOf: ['anywhere', 'in-room'] }],
   ['ca.doors.perLabyrinth', { int: true, min: 0 }],
   ['ca.enabled', { listOf: CA_IDS }],
+  ['ca.teamWindowSeconds', { int: true, min: 0, max: 3600 }],
   ['ca.disabled', { listOf: CA_IDS }],
   ['ca.tierRewards.*.items', { int: true, min: 1, max: 5 }],
   ['ca.tierRewards.*.rarity', { oneOf: RARITIES }],

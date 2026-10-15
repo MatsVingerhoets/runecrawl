@@ -13,7 +13,8 @@
 - Tickets `ca-08` / `ca-09` were deleted (Challenge Doors dropped). The crimson barrier art is unused.
 - With the admin "reveal board" toggle on, every corridor shows purple (the team has cleared nothing there); that is expected.
 - Headless tip: `cdp-shot.mjs` hangs on board pages (a 6 s idle sleep, then eval). Drive them with a script that polls `Runtime.evaluate` every 250 ms; /tmp/walk.mjs had the pattern but /tmp is wiped. Clear old vitest SSR dirs from /tmp when it fills up (256 MB).
-- **Next:** `ca-03` detection (below), unless the owner picks something else.
+- **`ca-03` DONE (2026-10-15).** Dink `COMBAT_ACHIEVEMENT` / `KILL_COUNT` → `casCompletedBy` → `recordCaCompletion` → `ca_completions` (migration 0012). Team dedupe `ca.teamWindowSeconds` 300; admin CA panel lists completions with Undo; the Setup menu says Primary Webhook URL + the three notifiers + the OSRS repeat setting. The manual CA claim moved to `manual-upload-approval`. 552 tests green.
+- **Next:** `ca-04` monster-room CA bonus engine, or `ca-06` Hall (the CA trial room: dead end, 1 h, fail → pushed back, spent). Both read `ca_completions` now. Ask the owner which first if unclear.
 
 **COMBAT ACHIEVEMENTS EPIC STARTED (owner 2026-10-15: "lets go with combat achievements").** Order: `ca-01` registry → `ca-02` tier rewards → `ca-03` detection (needs `sys-09` kill-count tasks first, or at least its KILL_COUNT parsing) → `ca-04…07` room bonus / Hall (= the CA trial room) → `ca-10` prestige. Challenge Doors dropped.
 - **`ca-01` DONE (2026-10-15).** The registry holds the owner's 9 CAs (`shared/src/game/ca.ts`). All four places stay (monster bonus, Hall with 2–3 per board, Challenge Door, prestige list). Tiers stay, with no easy tier: hard / extreme / prestige.

@@ -109,6 +109,20 @@ describe.skipIf(!handle)('admin API', () => {
     expect((await asBoss('GET', '/api/admin/events/00000000-0000-0000-0000-000000000000/ca')).statusCode).toBe(404);
   });
 
+  it('lists the event’s CA completions and undoes one: the row stays, marked undone, logged (ca-03)', async () => {
+    const db = handle!.db;
+    const [row] = await db.insert(schema.caCompletions).values({ eventId, teamId, userId: userIds.a, caId: 'doom-racer', source: 'dink-ca', tileId: 'sewers-0-0' }).returning();
+    const listed = (await asBoss('GET', `/api/admin/events/${eventId}/ca`)).json().completions;
+    expect(listed).toEqual([expect.objectContaining({ id: row!.id, caId: 'doom-racer', source: 'dink-ca', status: 'counted', team: 'Red' })]);
+    const undo = `/api/admin/ca-completions/${row!.id}/undo`;
+    expect((await app.inject({ method: 'POST', url: undo, cookies: cookies.a })).statusCode).toBe(403);
+    expect((await asBoss('POST', undo)).json().completion).toMatchObject({ status: 'undone' });
+    expect((await asBoss('POST', undo)).statusCode).toBe(409);
+    expect((await asBoss('POST', '/api/admin/ca-completions/00000000-0000-0000-0000-000000000000/undo')).statusCode).toBe(404);
+    const log = await db.select().from(schema.adminLog).where(eq(schema.adminLog.action, 'ca.undo'));
+    expect(log.some((l) => (l.details as { completionId?: string }).completionId === row!.id)).toBe(true);
+  });
+
   it('stores validated rule overrides per event and refuses to start with invalid ones (sys-01)', async () => {
     const url = `/api/admin/events/${eventId}/rules`;
     expect((await app.inject({ method: 'GET', url, cookies: cookies.a })).statusCode).toBe(403);

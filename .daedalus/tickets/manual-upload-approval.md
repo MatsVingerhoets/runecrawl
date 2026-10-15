@@ -15,3 +15,4 @@ Acceptance criteria:
 - [ ] Admin sees the image next to that day's password; approve / reject
 - [ ] Image metadata shown when present, never trusted
 - [ ] Review/approve/reject uploads from the admin panel (moved here from admin-panel)
+- [ ] A player can claim a Combat Achievement with a screenshot; approval writes one `ca_completions` row with source `manual` (moved here from ca-03)

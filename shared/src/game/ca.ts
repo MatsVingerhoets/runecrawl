@@ -170,3 +170,34 @@ export function caFor(rules: Pick<EventRules, 'ca'>, q: { context: CaContext; ac
 
 /** Shown wherever a `ca-unlock` CA is offered: Dink only re-sends an owned CA with the OSRS repeat setting on. */
 export const CA_UNLOCK_HINT = 'Already have this CA? Turn on "Combat Achievement Tasks – Repeat completion" in the OSRS settings, or use screenshot proof.';
+
+/**
+ * Seconds in an ISO-8601 duration as Dink sends `extra.time` (`PT46M34S`, `PT6M5.4S`, `PT1H2M`, `P1DT2H`); null for
+ * anything else. Years and months are refused (no fixed length; no kill takes that long).
+ */
+export function isoDurationSeconds(s: unknown): number | null {
+  if (typeof s !== 'string') return null;
+  const m = /^P(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$/.exec(s.trim());
+  if (!m || (!m[1] && !m[2] && !m[3] && !m[4]) || s.trim().endsWith('T')) return null;
+  const [d, h, min, sec] = [m[1], m[2], m[3], m[4]].map((x) => (x ? Number(x) : 0)) as [number, number, number, number];
+  return d * 86400 + h * 3600 + min * 60 + sec;
+}
+
+/** What a Dink notification says happened, reduced to what CA detection reads (ca-03). */
+export type CaSignal = { kind: 'ca-unlock'; task: string } | { kind: 'kill'; boss: string; seconds: number | null };
+
+/** Case and whitespace don't matter when comparing names Dink sends with the registry's. */
+const sameName = (a: string, b: string): boolean => a.trim().toLowerCase().replace(/\s+/g, ' ') === b.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/**
+ * The CAs of this event a Dink signal completes: a CA unlock by its task name, a kill by its boss with a time strictly
+ * under the CA's limit (no time → no match). Only CAs enabled for the event count.
+ */
+export function casCompletedBy(rules: Pick<EventRules, 'ca'>, signal: CaSignal): CaDef[] {
+  return CA_REGISTRY.filter((d) => {
+    if (!caEnabled(rules, d)) return false;
+    const det = d.detection;
+    if (signal.kind === 'ca-unlock') return det.mode === 'ca-unlock' && sameName(det.taskName, signal.task);
+    return det.mode === 'kill-time' && sameName(det.boss, signal.boss) && signal.seconds !== null && signal.seconds < det.underSeconds;
+  });
+}

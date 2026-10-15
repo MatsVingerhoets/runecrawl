@@ -588,6 +588,17 @@ function RulesPanel({
   );
 }
 
+/** One recorded CA completion (ca-03). */
+interface CaCompletionRow {
+  id: string;
+  caId: string;
+  source: string;
+  status: 'counted' | 'undone';
+  at: string;
+  team: string;
+  player: string | null;
+}
+
 interface CaRow {
   id: string;
   name: string;
@@ -622,20 +633,32 @@ const detectionText = (d: CaRow["detection"]) =>
  */
 function CaPanel({ eventId, rev }: { eventId: string; rev: number }) {
   const [rows, setRows] = useState<CaRow[] | null>(null);
+  const [done, setDone] = useState<CaCompletionRow[]>([]);
   const [note, setNote] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  const undo = async (id: string) => {
+    const res = await fetch(`/api/admin/ca-completions/${id}/undo`, { method: 'POST' });
+    if (!res.ok) setNote(`undo failed (HTTP ${res.status})`);
+    setTick((t) => t + 1);
+  };
   useEffect(() => {
     let active = true;
     fetch(`/api/admin/events/${eventId}/ca`)
       .then(async (res) => {
         if (!active) return;
-        if (res.ok) setRows(((await res.json()) as { cas: CaRow[] }).cas);
+        if (res.ok) {
+          const body = (await res.json()) as { cas: CaRow[]; completions: CaCompletionRow[] };
+          setRows(body.cas);
+          setDone(body.completions);
+        }
         else setNote(`cannot load Combat Achievements (HTTP ${res.status})`);
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [eventId, rev]);
+  }, [eventId, rev, tick]);
+  const caName = (id: string) => rows?.find((c) => c.id === id)?.name ?? id;
   return (
     <section>
       <h2>Combat Achievements</h2>
@@ -679,6 +702,39 @@ function CaPanel({ eventId, rev }: { eventId: string; rev: number }) {
                     {c.ownerReview && <span className="bad">owner review </span>}
                     {c.notes}
                   </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <h3>Completions</h3>
+      {done.length === 0 ? (
+        <p className="hint">None yet. Dink sends a CA unlock (or a timed kill) and it shows up here.</p>
+      ) : (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Team</th>
+                <th>Player</th>
+                <th>CA</th>
+                <th>From</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {done.map((d) => (
+                <tr key={d.id} className={d.status === 'undone' ? 'muted' : ''}>
+                  <td>{new Date(d.at).toLocaleString()}</td>
+                  <td>{d.team}</td>
+                  <td>{d.player ?? '—'}</td>
+                  <td>{caName(d.caId)}</td>
+                  <td>{d.source}</td>
+                  <td>{d.status}</td>
+                  <td>{d.status === 'counted' && <button onClick={() => void undo(d.id)}>Undo</button>}</td>
                 </tr>
               ))}
             </tbody>

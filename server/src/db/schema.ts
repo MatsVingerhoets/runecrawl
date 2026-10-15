@@ -261,6 +261,41 @@ export const rewardLog = pgTable(
 );
 
 /** Boss clears in order (boss-reward-01): the place decides the placement reward. A voided row (admin undo) keeps its place. */
+/** How a CA completion reached us (ca-03): a Dink CA unlock, a Dink kill under the CA's time, a screenshot claim, an admin. */
+export const caSource = pgEnum('ca_source', ['dink-ca', 'dink-kill', 'manual', 'admin']);
+export const caStatus = pgEnum('ca_status', ['counted', 'undone']);
+
+/**
+ * One row per Combat Achievement a team completed during an event (ca-03, docs/DUNGEON-SYSTEMS.md §8). CAs are
+ * repeatable (owner, Q7), so a team may have several counted rows per CA; the same CA from the same team inside
+ * `rules.ca.teamWindowSeconds` is one completion (a group kill sends one Dink per member). Admin undo marks it `undone`.
+ */
+export const caCompletions = pgTable(
+  'ca_completions',
+  {
+    id: id(),
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    caId: text('ca_id').notNull(),
+    source: caSource('source').notNull(),
+    status: caStatus('status').notNull().default('counted'),
+    /** The room the team stood in: the monster bonus / Hall read it (ca-04, ca-06). */
+    tileId: text('tile_id').notNull(),
+    /** sha256 of the Dink body: the same body again from this team is a retry. */
+    dinkHash: text('dink_hash'),
+    /** Raw webhook payload / claim metadata, never trusted for decisions. */
+    raw: jsonb('raw').$type<Record<string, unknown>>(),
+    createdAt: createdAt(),
+    undoneAt: timestamp('undone_at', { withTimezone: true }),
+  },
+  (t) => [index('ca_completions_team_idx').on(t.teamId, t.caId), index('ca_completions_event_idx').on(t.eventId)],
+);
+
 export const bossClears = pgTable(
   'boss_clears',
   {

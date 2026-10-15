@@ -250,9 +250,16 @@ our own judgement), `contexts` (`monster-bonus | hall | challenge-door | prestig
 - `ca-unlock`: Dink `COMBAT_ACHIEVEMENT` payload, task name matched. Repeat completions work when the player turns ON
   the OSRS setting "Combat Achievement Tasks – Repeat completion" (Dink then fires again for an owned task), so CAs
   are repeatable; the Dink setup page tells players to switch it on. A repeat is told apart by `totalPoints` not rising.
-- `kill-time`: Dink `KILL_COUNT` with a completion time ≤ `threshold` for the activity (speedrun-style CAs).
-  Repeatable.
-- `manual`: screenshot proof approved by an admin (`manual-upload-approval`).
+- `kill-time`: Dink `KILL_COUNT` whose `extra.time` (ISO-8601 duration) is strictly under the CA's `underSeconds`
+  for its `boss`; no time → no match. Repeatable.
+- `manual`: screenshot proof approved by an admin (`manual-upload-approval`, not built yet).
+- Built (ca-03, 2026-10-15): `parseDinkPayload` → `casCompletedBy(rules, signal)` (shared, enabled CAs only) →
+  `recordCaCompletion` (`server/src/game/ca/service.ts`, under the team lock) writes `ca_completions` rows (source
+  `dink-ca | dink-kill | manual | admin`, status `counted | undone`, the team's room in `tile_id`). A Dink retry
+  (same body hash inside `dink.replayWindowSeconds`) changes nothing; the same CA from the same team inside
+  `ca.teamWindowSeconds` *(300)* is one completion (a group kill sends one Dink per member). Admin: the CA panel lists
+  completions with Undo (`POST /api/admin/ca-completions/:id/undo`, logged `ca.undo`; the row stays, `undone`).
+  Nothing is granted yet: the bonus / Hall / prestige features (ca-04 …) read the rows.
 
 **Tier rewards** (`ca.tierRewards` `{ items, rarity }`, owner 2026-10-15): hard → 1 uncommon; extreme → 1 rare;
 prestige → 1 legendary; no badge, no bonus rolls. `grantCaReward` (`shared/src/game/pending.ts`) makes it a normal offer

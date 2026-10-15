@@ -407,8 +407,10 @@ export function App() {
             <summary title="Dink setup">Setup</summary>
             <div className="menu-panel">
               <p><strong>RSN:</strong> {me.rsn ?? 'not set yet — ask the dungeon master'}</p>
-              <p>In RuneLite, open the "Dink for Discord" plugin, set Min Loot Value to 0 and paste this as the Loot webhook URL. Keep it private: it identifies you.</p>
+              <p>In RuneLite, open the "Dink for Discord" plugin and paste this as the Primary Webhook URL. Keep it private: it identifies you.</p>
               <code>{me.dinkWebhookUrl}</code>
+              <p>Turn on these notifiers: Loot (Min Loot Value 0), Kill Count and Combat Achievements.</p>
+              <p>In the OSRS settings, turn on "Combat Achievement Tasks – Repeat completion", so a task you already own still counts here.</p>
             </div>
           </details>
           <form method="post" action="/api/auth/logout">

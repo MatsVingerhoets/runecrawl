@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { eq } from 'drizzle-orm';
 import { schema, type Db } from '../db/index.js';
+import { recordCaCompletion } from '../game/ca/service.js';
 import { contextForUser } from '../game/service.js';
 import { parseDinkPayload, sameRsn } from './parse.js';
 import { dinkHash, recordLoot, withinEventWindow } from './service.js';
@@ -49,14 +50,28 @@ export async function dinkRoutes(app: FastifyInstance, opts: { db: Db }): Promis
     if (parsed.kind === 'invalid') return reply.code(400).send({ error: parsed.reason });
     if (parsed.kind === 'other') return { ignored: `notification type ${parsed.type}` };
 
-    if (!sameRsn(parsed.loot.playerName, user.rsn)) {
-      req.log.warn({ user: user.username, playerName: parsed.loot.playerName }, 'dink: RSN mismatch');
-      return reply.code(403).send({ error: `drop is for ${parsed.loot.playerName}, this token belongs to RSN ${user.rsn ?? '(not set)'}` });
+    const playerName = parsed.kind === 'loot' ? parsed.loot.playerName : parsed.kind === 'ca' ? parsed.ca.playerName : parsed.kill.playerName;
+    if (!sameRsn(playerName, user.rsn)) {
+      req.log.warn({ user: user.username, playerName }, 'dink: RSN mismatch');
+      return reply.code(403).send({ error: `notification is for ${playerName}, this token belongs to RSN ${user.rsn ?? '(not set)'}` });
     }
 
     const ctx = await contextForUser(db, user.id);
     if (!ctx) return { ignored: 'no running event or not on a team' };
     if (!withinEventWindow(ctx.event)) return { ignored: 'outside the event window' };
+
+    // ca-03: a CA unlock or a timed kill may complete one of the event's Combat Achievements
+    if (parsed.kind !== 'loot') {
+      const signal = parsed.kind === 'ca' ? { kind: 'ca-unlock' as const, task: parsed.ca.task } : { kind: 'kill' as const, boss: parsed.kill.boss, seconds: parsed.kill.seconds };
+      const raw = req.isMultipart() ? { ...(parsed.kind === 'ca' ? parsed.ca : parsed.kill) } : (req.body as Record<string, unknown>);
+      const outcome = await recordCaCompletion(db, ctx, user.id, signal, raw, dinkHash(body));
+      if (outcome.replay) return { ignored: 'duplicate webhook', ca: [] };
+      if (outcome.counted.length) {
+        req.log.info({ team: ctx.team.id, ca: outcome.counted }, 'dink: combat achievement completed');
+        app.live.broadcast({ type: 'update', eventId: ctx.event.id });
+      }
+      return { ca: outcome.counted, duplicates: outcome.duplicates };
+    }
 
     const raw = { ...(req.isMultipart() ? {} : (req.body as Record<string, unknown>)), type: 'LOOT', playerName: parsed.loot.playerName, items: parsed.loot.items, source: parsed.loot.source };
     const outcome = await recordLoot(db, ctx, user.id, parsed.loot, raw, dinkHash(body));

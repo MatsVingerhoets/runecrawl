@@ -1,8 +1,8 @@
 ---
 title: Detect Combat Achievement completions
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-15
 ---
 
 **Goal:** A CA completion is recorded once per team from Dink (CA unlock or kill time) or an approved screenshot, and handed to the progress router so the bonus, Hall, door and prestige features can react.
@@ -27,11 +27,11 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `ca-01-registry`, `sys-09-kill-count-tasks`, `sys-10-progress-router`
 
 Acceptance criteria:
-- [ ] Fixture tests: CA payload parsed to task/tier, kill payload to boss/count/seconds; malformed `time` → no kill-time match
-- [ ] Route tests: RSN mismatch 403, outside window ignored, a second identical CA for the same team is not double counted
-- [ ] A `kill-time` completion under the threshold creates one counted row and reaches the router; over the threshold creates none
-- [ ] Manual claim stays pending until approval; approval counts it once; admin undo marks it `undone`
-- [ ] A `repeatable` CA can be counted twice; a non-repeatable one cannot (unique index test)
+- [x] Fixture tests: CA payload parsed to task/tier, kill payload to boss/count/seconds; malformed `time` → no kill-time match
+- [x] Route tests: RSN mismatch 403, outside window ignored, a second identical CA for the same team is not double counted
+- [x] A `kill-time` completion under the threshold creates one counted row; over the threshold creates none (the router hand-off waits for its consumers, ca-04 …)
+- [ ] Manual claim stays pending until approval; approval counts it once → moved to `manual-upload-approval`. Admin undo marks it `undone`: done
+- [x] A CA can be counted twice (all nine are repeatable, owner Q7); the same CA from one team inside `ca.teamWindowSeconds` counts once
 
 **Test scenarios:**
 - Given a player who already owns Corrupted Gauntlet Speed-Runner, when they beat it again, then no `COMBAT_ACHIEVEMENT` arrives but the `KILL_COUNT` time still matches the `kill-time` detection.
@@ -40,5 +40,7 @@ Acceptance criteria:
 - Given a server restart between the webhook and the view refresh, then the completion is still shown (reload).
 
 2026-10-01 owner research answer (DECISIONS Q7): with the OSRS setting "Combat Achievement Tasks – Repeat completion" ON, the game prints the completion again and Dink re-sends `COMBAT_ACHIEVEMENT` (Dink warns it "will fire duplicates" — we want them). So CAs are repeatable by default; a repeat has an unchanged `totalPoints`. Extra criteria:
-- [ ] Dink setup panel tells players to turn the repeat-completion setting ON
-- [ ] Repeat payload (same task, `totalPoints` unchanged) counts as a completion during the event (fixture test)
+- [x] Dink setup panel tells players to turn the repeat-completion setting ON (and to use the Primary Webhook URL with Loot, Kill Count and Combat Achievements on)
+- [x] Repeat payload (same task, `totalPoints` unchanged) counts as a completion during the event (route test)
+
+Notes (2026-10-15): built the Dink paths. `isoDurationSeconds` + `casCompletedBy` (shared `ca.ts`), parser kinds `ca` / `kill`, `recordCaCompletion` (`server/src/game/ca/service.ts`), migration `0012_ca_completions`, admin list + Undo, rule `ca.teamWindowSeconds` (300). No unique index: every CA is repeatable, so one completion per team is decided inside the team lock (dedupe window). Not done here: the manual claim (needs `manual-upload-approval`), kill-count TASKS (`sys-09`), and reverting what a completion granted (each consumer does that when it grants something).
