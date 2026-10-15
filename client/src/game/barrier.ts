@@ -42,16 +42,39 @@ export function breatheAt(f: number): { mid: number; light: number } {
 export const barrierReady = (kind: BarrierKind, o: BarrierDir): boolean =>
   [...sheetFrames(kind, o), ...sheetDissolve(kind, o), ...emblemDissolve(kind, o), emblemName(kind, o, 'base'), emblemName(kind, o, 'mid'), emblemName(kind, o, 'light')].every((n) => hasArt(n));
 
+/** The gate kind whose barrier stands on a door taking `key` (barrier-04); null for a door no barrier is drawn for yet. */
+export const barrierKindFor = (key: string): BarrierKind | null => ({ 'rune:shortcut': 'shortcut', 'rune:vault': 'vault', 'rune:bone': 'crypt' } as Record<string, BarrierKind>)[key] ?? null;
+/** The loop frame at time `ms` on a shared clock, so every barrier — and a barrier redrawn mid-loop — stays in phase. */
+export const loopFrameAt = (ms: number): number => Math.floor((ms * BARRIER_LOOP.fps) / 1000) % BARRIER_LOOP.frames;
+/** The dissolve frame `ms` after it started; ≥ dissolveFrames once it is over. */
+export const dissolveFrameAt = (ms: number): number => Math.floor((Math.max(0, ms) * BARRIER_LOOP.fps) / 1000);
+
+/** What the board remembers per door edge between redraws (barrier-04). */
+export type BarrierState = { state: 'locked' | 'dissolving' | 'open'; start?: number };
+/**
+ * The next state of a door edge's barrier at time `t` (ms, shared clock): a locked door shows the barrier; a door that
+ * opens after we saw it locked dissolves once from `t`; a dissolve that has run its frames is open; a door first seen
+ * open draws nothing.
+ */
+export function nextBarrierState(was: BarrierState | undefined, open: boolean, t: number): BarrierState {
+  if (!open) return { state: 'locked' };
+  if (was?.state === 'locked') return { state: 'dissolving', start: t };
+  if (was?.state === 'dissolving' && dissolveFrameAt(t - was.start!) < BARRIER_LOOP.dissolveFrames) return was;
+  return { state: 'open' };
+}
+
 export interface Barrier {
   view: Container;
   /** Dissolve at the next loop wrap (the dissolve starts from loop frame 0), then hide; `done` after the last frame. */
   dissolve(done?: () => void): void;
+  /** Dissolve right away from dissolve frame `from` (the live board: the rune was just used), then hide; `done` after the last frame. */
+  dissolveNow(from: number, done?: () => void): void;
   /** Back to the locked loop from frame 0 (the preview's demo). */
   reset(): void;
 }
 
 /** A barrier of `kind` across a corridor (`o`: 'v' face-on, 'h' side view); the view is centred on the frame's centre. */
-export function makeBarrier(kind: BarrierKind, o: BarrierDir): Barrier {
+export function makeBarrier(kind: BarrierKind, o: BarrierDir, startFrame = 0): Barrier {
   const view = new Container();
   const idle = sheetFrames(kind, o).map((n) => tex(n)), goneSheet = sheetDissolve(kind, o).map((n) => tex(n));
   const sheet = new AnimatedSprite(idle);
@@ -74,22 +97,27 @@ export function makeBarrier(kind: BarrierKind, o: BarrierDir): Barrier {
   };
   sheet.animationSpeed = BARRIER_LOOP.fps / 60;
   sheet.onFrameChange = pose;
-  pose(0);
-  sheet.play();
+  sheet.gotoAndPlay(startFrame % BARRIER_LOOP.frames);
+  pose(startFrame % BARRIER_LOOP.frames);
+  const goNow = (from: number, done?: () => void) => {
+    sheet.onLoop = undefined;
+    sheet.onFrameChange = (f) => gone.gotoAndStop(f); // the emblem's dissolve follows the sheet's frame for frame
+    emblem.visible = false;
+    gone.visible = true;
+    gone.gotoAndStop(from);
+    sheet.textures = goneSheet;
+    sheet.loop = false;
+    sheet.onComplete = () => { view.visible = false; done?.(); };
+    sheet.gotoAndPlay(from);
+  };
   return {
     view,
+    dissolveNow(from, done) {
+      if (from >= BARRIER_LOOP.dissolveFrames) { view.visible = false; done?.(); return; }
+      goNow(from, done);
+    },
     dissolve(done) {
-      sheet.onLoop = () => { // the loop just wrapped to frame 0 — the dissolve's first frame — so nothing pops
-        sheet.onLoop = undefined;
-        sheet.onFrameChange = (f) => gone.gotoAndStop(f); // the emblem's dissolve follows the sheet's frame for frame
-        emblem.visible = false;
-        gone.visible = true;
-        gone.gotoAndStop(0);
-        sheet.textures = goneSheet;
-        sheet.loop = false;
-        sheet.onComplete = () => { view.visible = false; done?.(); };
-        sheet.gotoAndPlay(0);
-      };
+      sheet.onLoop = () => goNow(0, done); // the loop just wrapped to frame 0 — the dissolve's first frame — so nothing pops
     },
     reset() {
       sheet.onComplete = undefined;

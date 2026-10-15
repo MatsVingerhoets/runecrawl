@@ -200,15 +200,6 @@
       "$comment": "Board HD (board-hd-01): built by scripts/board-hd-passages.mjs at 1× — floor = untouched crop of floor_base_01 (take F); jamb lines / wall bands = the legacy half-size piece ×2 until the HD walls."
     },
     {
-      "name": "gate_north_01",
-      "file": "gate_north_01.png",
-      "w": 41,
-      "h": 49,
-      "scale": 1,
-      "optional": true,
-      "$comment": "The render's north gate, whole (lintel + barred leaf with hinges and lock), cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs. Its place on the north door is GATE_NORTH (centred, 24 px up the corridor); not drawn yet — the north design comes after the side pair."
-    },
-    {
       "name": "barrier_sheet_shortcut_v_f000",
       "file": "barrier_sheet_shortcut_v_f000.png",
       "w": 44,
@@ -12519,69 +12510,6 @@
       "scale": 1,
       "optional": true,
       "$comment": "Barrier emblem, challenge (h), dissolve frame 23 of 24 (flare + wedges). scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "wall_top_door_01",
-      "file": "wall_top_door_01.png",
-      "w": 128,
-      "h": 24,
-      "scale": 1,
-      "optional": true,
-      "$comment": "The north wall band with its doorway baked in (owner 2026-10-14, one piece): wall_top_01 + the render's pillars on the corridor bands' columns (x 40–57 / 102–119, their outer columns = the band's own) + the lintel (wall palette) over the 44-px opening + the corridor floor continuing under it. Drawn at (16, 0) in place of wall_top_01 when the north has a gate state; the door is a separate part. scripts/wall-top-door.mjs."
-    },
-    {
-      "name": "door_north_01",
-      "file": "door_north_01.png",
-      "w": 44,
-      "h": 39,
-      "scale": 1,
-      "optional": true,
-      "$comment": "The north DOOR from the render: the barred leaf with hinges and lock, widened 42 → 44 by one plain panel column in two panels (bars stay even). In the structure's opening at DOOR_NORTH (58, −15) when closed. Raw cut: candidates/door_north_raw.png. scripts/north-door-parts.mjs."
-    },
-    {
-      "name": "gate_top_side_01",
-      "file": "gate_top_side_01.png",
-      "w": 10,
-      "h": 41,
-      "scale": 1,
-      "optional": true,
-      "$comment": "The same beam turned along a side wall: the CLOSED side door, lying in the wall line across the opening at GATE_TOP (west (3, 63) / east (147, 63)). Orientation only, no redraw."
-    },
-    {
-      "name": "gate_open_south_01",
-      "file": "gate_open_south_01.png",
-      "w": 42,
-      "h": 56,
-      "scale": 1,
-      "optional": true,
-      "$comment": "The render's swung-open south leaf, cut out of the owner's RD render (uploads/paste-20261013-215026, drawn-pixel grid 6.355 screen px; nothing redrawn or recoloured) by scripts/gate-from-render.mjs, masked to its own outline (convex hull of its lit wood + 1 px) so our floor shows around it; the OPEN south door at GATE_OPEN.south (58, 104), hinge on the west jamb — the render's own placement."
-    },
-    {
-      "name": "gate_open_west_01",
-      "file": "gate_open_west_01.png",
-      "w": 56,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "The swung leaf turned for the west doorway (hinge at its top-left = the north jamb), standing in the room at GATE_OPEN.west (16, 62): the OPEN side door."
-    },
-    {
-      "name": "gate_open_east_01",
-      "file": "gate_open_east_01.png",
-      "w": 56,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "The swung leaf turned for the east doorway (hinge at its bottom-right = the south jamb), at GATE_OPEN.east (88, 64): the OPEN side door."
-    },
-    {
-      "name": "gate_open_north_01",
-      "file": "gate_open_north_01.png",
-      "w": 42,
-      "h": 56,
-      "scale": 1,
-      "optional": true,
-      "$comment": "The swung leaf turned around for the north doorway (hinge at its top-right = the east jamb), at GATE_OPEN.north (60, 0): the OPEN north door. Orientation only."
     },
     {
       "name": "boss_wall_top_01",

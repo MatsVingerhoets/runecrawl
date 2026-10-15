@@ -94,24 +94,20 @@ export const contentSceneView: TeamView = {
     { from: 'scene-entrance-1', to: 'scene-chest-0' },
     { from: 'scene-chest-0', to: 'scene-enemy-6', door: { key: 'rune:shortcut', open: false } },
     { from: 'scene-enemy-6', to: 'scene-key-2' },
-    { from: 'scene-key-2', to: 'scene-weathered-2', door: { key: 'rune:shortcut', open: true } }, // unlockedd gates (gate-kit-02)
+    { from: 'scene-key-2', to: 'scene-weathered-2', door: { key: 'rune:shortcut', open: true } }, // an opened barrier
     { from: 'scene-weathered-2', to: 'scene-boss' },
   ],
   state: { currentRoom: 'scene-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 }, // current room = the alcove, so no frame or token covers the six rooms
 };
 export const contentSceneTeams: TeamToken[] = [];
 
-/**
- * Doorway scene (doorway-west-01): two plain rooms joined by one horizontal corridor, so the right-hand room's WEST
- * doorway can be judged at zoom 1 with nothing else in frame (`/preview?scene=doorway`). Ids hash to worn / clean wear
- * (wear never sits on a doorway); the current room is the boss alcove, so no hero or frame covers the rooms.
- */
-export const doorwaySceneView: TeamView = {
-  board: { id: 'doorway-scene', name: 'Doorway scene', labyrinths: [{ id: 'dw', name: 'Gates — north + west closed, south + east open', theme: 'toa', grid: { cols: 3, rows: 3 } }] },
+/** The barrier scene's cross: five plain rooms around the middle one, the boss alcove as the current room so no hero or frame covers them. */
+const crossSceneView: TeamView = {
+  board: { id: 'doorway-scene', name: 'Doorway scene', labyrinths: [{ id: 'dw', name: 'Cross', theme: 'toa', grid: { cols: 3, rows: 3 } }] },
   rooms: [
     { id: 'dw-n', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 1, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) }, // no rat art → empty rooms
     { id: 'dw-3', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 0, y: 1, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
-    { id: 'dw-4', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 1, y: 1, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) }, // the middle room carries the gates (`&gates=1`)
+    { id: 'dw-4', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 1, y: 1, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) }, // the middle room
     { id: 'dw-1', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 2, y: 1, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
     { id: 'dw-s', labyrinth: 'dw', kind: 'task', name: 'Giant rats: 3 Bones', x: 1, y: 2, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
     { id: 'dw-boss', labyrinth: 'dw', kind: 'boss', name: 'Tombs of Amascut', x: 3, y: 1, visited: false, task: { title: 'Tombs of Amascut: any unique', options: [[{ items: ["Osmumten's fang"], count: 1 }]] } },
@@ -126,11 +122,11 @@ export const doorwaySceneView: TeamView = {
   state: { currentRoom: 'dw-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 };
 
-/** Barrier scene (barrier-01): the doorway scene's cross with all four corridors locked, so the master shows on every side of the middle room (`/preview?scene=barrier`). */
+/** Barrier scene (barrier-01): the cross with all four corridors locked, so the master shows on every side of the middle room (`/preview?scene=barrier`). */
 export const barrierSceneView: TeamView = {
-  ...doorwaySceneView,
+  ...crossSceneView,
   board: { id: 'barrier-scene', name: 'Barrier scene', labyrinths: [{ id: 'dw', name: 'Barriers — all four sides locked', theme: 'toa', grid: { cols: 3, rows: 3 } }] },
-  edges: doorwaySceneView.edges.map((e) => (e.from === 'dw-n' || e.from === 'dw-3' || e.to === 'dw-1' || e.to === 'dw-s' ? { ...e, door: { key: 'rune:shortcut', open: false } } : e)),
+  edges: crossSceneView.edges.map((e) => (e.from === 'dw-n' || e.from === 'dw-3' || e.to === 'dw-1' || e.to === 'dw-s' ? { ...e, door: { key: 'rune:shortcut', open: false } } : e)),
 };
 
 /** `/preview?scene=intel` (sys-07): Team Green is a live rival next door; Team Blue is a Tracking Rune ghost in the scouted skeleton room, seen 12 minutes ago. */

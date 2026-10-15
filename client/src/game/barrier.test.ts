@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { BARRIER_FRAME, BARRIER_KINDS, BARRIER_LOOP, SHEET_CROP, bobAt, breatheAt, emblemDissolve, emblemName, sheetDissolve, sheetFrames } from './barrier';
+import { BARRIER_FRAME, BARRIER_KINDS, BARRIER_LOOP, barrierKindFor, dissolveFrameAt, loopFrameAt, nextBarrierState, SHEET_CROP, bobAt, breatheAt, emblemDissolve, emblemName, sheetDissolve, sheetFrames } from './barrier';
 // @ts-expect-error — the art kit is a plain .mjs script
 import * as kit from '../../../scripts/barrier-kit.mjs';
 
@@ -64,5 +64,31 @@ describe('barrier layers (barrier-02)', () => {
     for (const kind of BARRIER_KINDS) for (const o of ['v', 'h'] as const) {
       for (const n of [...sheetFrames(kind, o), ...sheetDissolve(kind, o), ...emblemDissolve(kind, o), emblemName(kind, o, 'base'), emblemName(kind, o, 'mid'), emblemName(kind, o, 'light')]) expect(names.has(n), n).toBe(true);
     }
+  });
+});
+
+describe('barriers on the board (barrier-04)', () => {
+  it('pick the variant from the rune the door takes', () => {
+    expect(barrierKindFor('rune:shortcut')).toBe('shortcut');
+    expect(barrierKindFor('rune:vault')).toBe('vault');
+    expect(barrierKindFor('rune:bone')).toBe('crypt');
+    expect(barrierKindFor('key:bronze')).toBeNull();
+  });
+  it('run every barrier on one clock, so a redraw continues the loop', () => {
+    expect(loopFrameAt(0)).toBe(0);
+    expect(loopFrameAt(1000)).toBe(30);
+    expect(loopFrameAt(4000)).toBe(0); // a 4-s loop
+    expect(loopFrameAt(4100)).toBe(loopFrameAt(100));
+    expect(dissolveFrameAt(799)).toBe(23);
+    expect(dissolveFrameAt(800)).toBe(24); // over
+  });
+  it('dissolve only a door we saw locked, once, carrying on across redraws', () => {
+    expect(nextBarrierState(undefined, false, 0)).toEqual({ state: 'locked' });
+    expect(nextBarrierState(undefined, true, 0)).toEqual({ state: 'open' }); // already open when first seen: nothing to dissolve
+    const d = nextBarrierState({ state: 'locked' }, true, 5000);
+    expect(d).toEqual({ state: 'dissolving', start: 5000 });
+    expect(nextBarrierState(d, true, 5400)).toBe(d); // a redraw mid-dissolve keeps its start
+    expect(nextBarrierState(d, true, 5800)).toEqual({ state: 'open' });
+    expect(nextBarrierState({ state: 'open' }, false, 9000)).toEqual({ state: 'locked' }); // shut again (an admin fix): the barrier is back
   });
 });

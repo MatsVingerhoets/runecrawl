@@ -10,7 +10,7 @@
  * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
-import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, GATE_PREVIEW, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
+import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
@@ -30,7 +30,7 @@ export interface LayoutRoom {
 export interface LayoutEdge {
   from: string;
   to: string;
-  /** a door on the edge (locked while `open` is false) — gameplay only: the board draws no gate yet */
+  /** a door on the edge (locked while `open` is false) — drawn as its barrier (barrier-04) */
   door?: { open: boolean };
 }
 
@@ -121,7 +121,6 @@ export function mazeLayout(
       cells.push({
         x, y, id: r?.id, state, key, ...(intel ? { intel } : {}),
         ...doors,
-        ...(r && GATE_PREVIEW[r.id] ? { gates: GATE_PREVIEW[r.id] } : {}),
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
         overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames, doors),

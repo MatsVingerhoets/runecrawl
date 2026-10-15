@@ -23,51 +23,7 @@ export const FLOOR_RECT = { x: WALL, y: WALL_TOP, w: CELL - 2 * WALL, h: CELL - 
 /** Door offsets: centred on the top/bottom strip and on the side strips. */
 export const DOOR_X = (CELL - DOOR) / 2; // 56
 export const DOOR_Y = WALL_TOP + (FLOOR_RECT.h - DOOR) / 2; // 60
-/**
- * Side doorways, round 7 (doorway-west-01, owner 2026-10-13: "envision yourself looking down upon a room like this,
- * what would you see? only the top part right? so only render the top part, when the gates are open we can show it
- * then when the door itself is swung out"). Every piece is cut out of the owner's RD render at its drawn-pixel grid
- * (`scripts/gate-from-render.mjs`), nothing redrawn. CLOSED: only the door's top part — the gate's lintel beam — lies in
- * the wall line across the opening (`gate_top_side_01`, 10 × 41; the north door's beam is `gate_top_01`, 41 × 10).
- * OPEN: the render's swung-open leaf stands in the room, hung on a jamb (`gate_open_west_01` on the north jamb,
- * `gate_open_east_01` on the south jamb; `gate_open_south_01` is the render's own south leaf). The plank panels and the
- * frontal gate of round 6 are retired (`art/gen/candidates/`).
- */
-/** CLOSED side doors: only the door's top part (the beam) in the wall line across the clear opening, the base line kept. */
-export const GATE_TOP = {
-  west: { x: 3, y: DOOR_Y + 3, w: 10, h: 41 }, // (3, 63)
-  east: { x: CELL - WALL + 3, y: DOOR_Y + 3, w: 10, h: 41 }, // (147, 63)
-} as const;
-/**
- * The north doorway from the owner's render, in two parts (scripts/north-door-parts.mjs): the STRUCTURE (two stone
- * pillars on the corridor's wall bands + the wooden lintel, fitted to 80 × 72: the render's 42-px opening widened to our
- * 44 and the pillars raised one course to run the corridor's full length) stands with its feet on the top band's bottom
- * edge, and the DOOR (44 × 39) sits in its opening. Closed = both; open =
- * the structure alone for now.
- */
-/**
- * Which north doorway structure is drawn and how tall it is: `_01` as cut from the render (lintel + opening, 49 rows,
- * the lintel 25 px up the corridor), `_02` slanted forwards (24 rows = the top band). The corridor's own wall bands stay
- * above it (owner: "the parts in red should just be the normal wall"). Dev switch, owner's pick pending.
- */
-/** The north doorway is baked into its wall band: `wall_top_door_01` (owner 2026-10-14, one piece) replaces wall_top_01 + door_top_01 when the north has a gate state. */
-export const WALL_TOP_DOOR = 'wall_top_door_01';
-/** The structure's rect: bottom on the top band's bottom edge, its height per variant. */
-/** South closed, placeholder: the whole render gate face-on on the bottom band (lintel on the band, leaf down the corridor). */
-export const GATE_FACE_SOUTH = { x: CELL / 2 - 21, y: CELL - WALL - 1, w: 41, h: 49 } as const;
-/** The open leaf in the room, hung on one jamb of its doorway (the hinge corner is where the render's south leaf has it: on the wall's outer edge). */
-export const GATE_OPEN = {
-  north: { x: DOOR_X + 2 + 44 - 42, y: 0, w: 42, h: 56 }, // hinge top-right on the east jamb (102, 0)
-  south: { x: DOOR_X + 2, y: CELL - 56, w: 42, h: 56 }, // hinge bottom-left on the west jamb (58, 160) — the render's own placement
-  west: { x: WALL, y: DOOR_Y + 2, w: 56, h: 42 }, // hinge top-left on the north jamb (16, 62)
-  east: { x: CELL - WALL - 56, y: DOOR_Y + DOOR - 2 - 42, w: 56, h: 42 }, // hinge bottom-right on the south jamb (144, 106)
-} as const;
-/** The render's north gate (lintel + leaf), centred on the north door, 24 px up the corridor to 1 px below the top band — kept as the reference cut. */
-export const GATE_NORTH = { x: CELL / 2 - 21, y: -24, w: 41, h: 49 } as const;
-export type GateState = 'closed' | 'open';
 export type Side = 'north' | 'east' | 'south' | 'west';
-/** Dev preview only (no gameplay yet): gate state per room id and side, read by mazeLayout (`/preview?scene=doorway&gates=1`). */
-export const GATE_PREVIEW: Record<string, Partial<Record<Side, GateState>>> = {};
 export const FLOORS = ['floor_base_01', 'floor_base_02', 'floor_base_03', 'floor_base_04'] as const;
 
 export interface RoomSpec {
@@ -76,8 +32,6 @@ export interface RoomSpec {
   south: boolean;
   west: boolean;
   floorVariant: string;
-  /** gate state per doorway (dev preview; gameplay wiring comes with the gate ticket) */
-  gates?: Partial<Record<Side, GateState>>;
 }
 
 export type PartLayer = 'floor' | 'wall' | 'corner' | 'door' | 'corridor' | 'transition' | 'overlay' | 'content';
@@ -118,10 +72,9 @@ export function floorVariantFor(key: string, available: readonly string[] = FLOO
 
 /** The parts of one cell in z-order: floor, walls, corners, doors. Offsets are relative to the cell origin. */
 export function roomParts(spec: RoomSpec): Part[] {
-  const northDoorway = !!(spec.north && spec.gates?.north); // the doorway lives in the wall band itself
   const parts: Part[] = [
     { name: spec.floorVariant, x: FLOOR_RECT.x, y: FLOOR_RECT.y, w: 128, h: 128, layer: 'floor' },
-    { name: northDoorway ? WALL_TOP_DOOR : 'wall_top_01', x: WALL, y: 0, w: CELL - 2 * WALL, h: WALL_TOP, layer: 'wall' },
+    { name: 'wall_top_01', x: WALL, y: 0, w: CELL - 2 * WALL, h: WALL_TOP, layer: 'wall' },
     { name: 'wall_left_01', x: 0, y: WALL_TOP, w: WALL, h: FLOOR_RECT.h, layer: 'wall' },
     { name: 'wall_right_01', x: CELL - WALL, y: WALL_TOP, w: WALL, h: FLOOR_RECT.h, layer: 'wall' },
     { name: 'wall_bottom_01', x: WALL, y: CELL - WALL, w: CELL - 2 * WALL, h: WALL, layer: 'wall' },
@@ -136,20 +89,7 @@ export function roomParts(spec: RoomSpec): Part[] {
     ['west', 'door_left_01', { x: 0, y: DOOR_Y, w: WALL, h: DOOR }],
     ['east', 'door_right_01', { x: CELL - WALL, y: DOOR_Y, w: WALL, h: DOOR }],
   ];
-  for (const [side, door, rect] of doors) if (spec[side] && !(side === 'north' && northDoorway)) parts.push({ name: door, ...rect, layer: 'door' });
-  for (const side of ['north', 'east', 'south', 'west'] as const) {
-    if (!spec[side]) continue;
-    const state = spec.gates?.[side];
-    if (!state) continue;
-    if (side === 'north') { // the doorway is the wall band (WALL_TOP_DOOR); only the door is a part, when closed
-      if (state === 'closed') parts.push({ name: 'door_north_01', ...DOOR_NORTH, layer: 'door' });
-      continue;
-    }
-    if (state === 'closed') parts.push(side === 'south'
-      ? { name: 'gate_north_01', ...GATE_FACE_SOUTH, layer: 'door' } // south: the render's gate face-on, until it gets its own parts
-      : { name: 'gate_top_side_01', ...GATE_TOP[side], layer: 'door' }); // sides, top-down: only the door's top part
-    if (state === 'open') parts.push({ name: `gate_open_${side}_01`, ...GATE_OPEN[side], layer: 'door' }); // the leaf swung into the room
-  }
+  for (const [side, door, rect] of doors) if (spec[side]) parts.push({ name: door, ...rect, layer: 'door' });
   return parts;
 }
 
@@ -568,10 +508,8 @@ export const CORRIDOR_FLOOR = CORRIDOR_ACROSS - 2 * CORRIDOR_WALL; // 44 = DOOR 
 /** Where a corridor sits, relative to the origin of the room on its west (horizontal) or north (vertical) side. */
 export const CORRIDOR_H = { x: CELL, y: DOOR_Y + 2 - CORRIDOR_WALL, w: GAP, h: CORRIDOR_ACROSS } as const; // y 44
 export const CORRIDOR_V = { x: DOOR_X + 2 - CORRIDOR_WALL, y: CELL, w: CORRIDOR_ACROSS, h: GAP } as const; // x 40
-/** The north doorway's footprint in the top wall band: the pillars on the corridor bands' columns, the lintel over the clear opening (part of WALL_TOP_DOOR, kept wear-free). */
+/** The north doorway's footprint in the top wall band: the pillars on the corridor bands' columns, the lintel over the clear opening (kept wear-free). */
 export const DOORWAY_NORTH = { x: CORRIDOR_V.x, y: 0, w: CORRIDOR_V.w, h: WALL_TOP } as const; // (40, 0) 80 × 24
-/** The north door (closed state) over the doorway's opening: 44 wide, bottom on the band's bottom edge (not slanted yet, 39 tall). */
-export const DOOR_NORTH = { x: DOOR_X + 2, y: WALL_TOP - 39, w: CORRIDOR_FLOOR, h: 39 } as const;
 
 /** The barriers themselves (layers, gate kinds, dissolve) live in ./barrier.ts. */
 /** `kinds`: two gate kinds for the north + west and the south + east corridors (`/preview?scene=barrier&kinds=vault,crypt`), or

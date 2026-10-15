@@ -6,7 +6,7 @@ import { agoLabel } from './ago';
 import { posKey } from './hotbarUse';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
-import { type BarrierKind, barrierReady, makeBarrier } from './barrier';
+import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -74,6 +74,9 @@ interface Scene {
   fog: FogScene;
   /** boss exit doors (boss-exit-door): the last state seen per boss room, and when its reveal started (survives redraws) */
   doors: Map<string, { state: 'sealed' | 'open'; start?: number }>;
+  /** barriers (barrier-04): the last state seen per door edge, and when its dissolve started (survives redraws, so a
+   *  barrier only dissolves when we saw it locked, and a redraw mid-dissolve carries on instead of restarting) */
+  barriers: Map<string, BarrierState>;
   /** this draw's animated doors, driven by doorTicker */
   doorObjs: DoorObj[];
   /** the speech bubble layer (screen space, over the board) and where our hero's name plate tops out this draw (world px) */
@@ -315,7 +318,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const speechLayer = new Container(); // screen space, over the board: the bubble keeps its size at any zoom
       world.addChild(layer);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), doorObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, plates: [], target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, plates: [], target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
       sceneRef.current = scene;
       app.ticker.add(fogTicker(scene));
       app.ticker.add(doorTicker(scene));
@@ -493,6 +496,36 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
     c.addChild(p);
   }
   return c;
+}
+
+/**
+ * The barrier on a door edge (barrier-04, art/ROOM-KIT.md §Barriers): the gate's variant while the door is locked; when it
+ * opens while we watch (the team used the rune), the dissolve plays once — a redraw mid-dissolve carries on from the
+ * right frame — and an edge that was already open when we first saw it draws nothing. The idle loop runs on a shared
+ * clock, so redraws never restart it. The preview scene (`BARRIER_PREVIEW`) picks the kinds and dissolves every loop.
+ */
+function drawBarrier(scene: Scene, contents: Container, lab: { cols: number; rows: number }, edge: { from: string; to: string; door?: { key: string; open: boolean } }, x: number, y: number, dir: 'h' | 'v', o: { x: number; y: number }, westOrNorth: string): void {
+  const door = edge.door!, key = `${edge.from}|${edge.to}`, t = performance.now(), was = scene.barriers.get(key);
+  const preview = BARRIER_PREVIEW.on;
+  const kind: BarrierKind | null = preview
+    ? (() => { const near = dir === 'h' ? x + 0.5 < (lab.cols - 1) / 2 : y + 0.5 < (lab.rows - 1) / 2, k = BARRIER_PREVIEW.kinds; return k.length === 4 ? k[(dir === 'h' ? 1 : 0) + (near ? 0 : 2)]! : k[near ? 0 : 1]!; })()
+    : barrierKindFor(door.key);
+  const now = nextBarrierState(was, door.open, t);
+  scene.barriers.set(key, now);
+  if (!kind || now.state === 'open' || !barrierReady(kind, dir) || (preview && door.open)) return;
+  const b = makeBarrier(kind, dir, loopFrameAt(t));
+  const fc = corridorFloorCentre(dir);
+  b.view.position.set(o.x + fc.x, o.y + fc.y);
+  // the side sheet leans into the room it guards (the door edge points into the room behind the door); the west room is
+  // the guarded one → the east-leaning sprite mirrored (owner: the right one is the left one mirrored)
+  if (dir === 'h' && edge.to === westOrNorth) b.view.scale.x = -1;
+  contents.addChild(b.view);
+  if (preview) {
+    const demo = (): void => b.dissolve(() => setTimeout(() => { if (b.view.destroyed) return; b.reset(); demo(); }, 1000)); // preview: dissolve every loop, 1 s open, back
+    demo();
+  } else if (now.state === 'dissolving') {
+    b.dissolveNow(dissolveFrameAt(t - now.start!), () => { if (scene.barriers.get(key)?.state === 'dissolving') scene.barriers.set(key, { state: 'open' }); });
+  }
 }
 
 function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: boolean }) {
@@ -678,11 +711,11 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
     }
 
-    // --- edge markers on known cells: one-way arrows (door keys / labels were dropped by the owner 2026-10-11)
+    // --- edge markers: one-way arrows on known cells; barriers on locked corridors next to a known cell (barrier-04)
     for (let y = 0; y < lab.rows; y++) {
       for (let x = 0; x < lab.cols; x++) {
         const r = byPos.get(`${lab.id}:${x},${y}`);
-        if (!r || !known(r)) continue;
+        if (!r) continue;
         const o = cellOrigin(lab, x, y);
         const sides: [dx: number, dy: number, mx: number, my: number][] = [
           [1, 0, o.x + CW + GAP / 2, o.y + CH / 2],
@@ -693,21 +726,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           const edge = neighbour ? edgeBetween(r.id, neighbour.id) : undefined;
           if (!edge) continue;
           // a door carries no label or key sprite (owner 2026-10-11: "remove the bronze key as well, it's just in the way");
-          // which key a door needs is told when the team tries to pass
-          // barrier-01/02: a barrier on a locked corridor (preview only until barrier-04). Preview: BARRIER_PREVIEW.kinds — two
-          // (north + west, south + east: each pair compares like for like) or four (north, west, south, east)
-          const bdir = dx ? 'h' : 'v';
-          const bkind: BarrierKind = (() => { const near = dx ? x + 0.5 < (lab.cols - 1) / 2 : y + 0.5 < (lab.rows - 1) / 2, k = BARRIER_PREVIEW.kinds; return k.length === 4 ? k[(dx ? 1 : 0) + (near ? 0 : 2)]! : k[near ? 0 : 1]!; })();
-          if (BARRIER_PREVIEW.on && edge.door && !edge.door.open && barrierReady(bkind, bdir)) {
-            const fc = corridorFloorCentre(bdir);
-            const b = makeBarrier(bkind, bdir);
-            b.view.position.set(o.x + fc.x, o.y + fc.y);
-            // the side sheet leans toward the labyrinth's middle column (owner: the right one is the left one mirrored) — interim rule until barrier-04 decides
-            if (dx && x + 0.5 >= (lab.cols - 1) / 2) b.view.scale.x = -1;
-            contents.addChild(b.view);
-            const demo = (): void => b.dissolve(() => setTimeout(() => { if (b.view.destroyed) return; b.reset(); demo(); }, 1000)); // preview: dissolve every loop, 1 s open, back
-            demo();
-          }
+          // which rune a barrier takes is told when the team tries to pass
+          if (edge.door && (known(r) || known(neighbour))) drawBarrier(scene, contents, lab, edge, x, y, dx ? 'h' : 'v', o, r.id);
+          if (!known(r)) continue;
           if (edge.oneWay) { // one-way passage: the kit marker (marker-kit 1), pointing along the allowed direction
             const ar = sprite('ui_marker_oneway_01');
             ar.anchor.set(0.5, 0.5);
