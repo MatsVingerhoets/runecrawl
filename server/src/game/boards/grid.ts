@@ -1,4 +1,4 @@
-import { BONE_RUNE, inShape, roll, VAULT_RUNE, type Board, type DropTask, type Edge, type EventRules, type ItemType, type Labyrinth, type LabyrinthGrid, type LabyrinthTheme, type Range, type Room, type RoomKind } from '@runecrawl/shared';
+import { BONE_RUNE, caFor, inShape, roll, VAULT_RUNE, type Board, type DropTask, type Edge, type EventRules, type ItemType, type Labyrinth, type LabyrinthGrid, type LabyrinthTheme, type Range, type Room, type RoomKind } from '@runecrawl/shared';
 
 /**
  * Generates one grid labyrinth (a rectangle, or any shape given by `mask`): a perfect maze (recursive backtracker) plus a few loops,
@@ -179,6 +179,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
       rooms.push({ id: rid, labyrinth: id, kind: 'task', name: task.title, x, y, task });
     }
   }
+  if (spec.rules) addCaBonuses(spec, spec.rules, rooms);
   const bossId = `${id}-boss`;
   rooms.push({ id: bossId, labyrinth: id, kind: 'boss', name: spec.boss.name, x: cols, y: exitRow, task: spec.boss.task });
 
@@ -401,6 +402,30 @@ function assignKinds(
 /** Placeholder trial challenge until `trial.pool` exists (room-types-12): a Monster task of this labyrinth, doubled. */
 function trialTask(base: DropTask): DropTask {
   return { ...base, title: `Trial: ${base.title}`, options: base.options.map((g) => g.map((req) => ({ ...req, count: req.count * 2 }))) };
+}
+
+/** Separates the CA bonus draw from the maze and kind streams of the same seed. */
+const BONUS_SEED = 0xb0_7a5c_a1;
+
+/**
+ * Monster-room CA bonuses (ca-04, §8): every Monster Room whose task belongs to an activity with an enabled
+ * `monster-bonus` CA rolls `ca.monsterBonusChance`, in walking order, until `ca.monsterBonusMaxPerLabyrinth`; the CA is
+ * picked among that activity's candidates. Its own stream, so the maze, kinds and tasks stay what this seed gave.
+ */
+function addCaBonuses(spec: GridSpec, rules: GridRules, rooms: Room[]): void {
+  const rnd = mulberry32((spec.seed ^ BONUS_SEED) >>> 0);
+  let placed = 0;
+  for (const room of rooms) {
+    if (placed >= rules.ca.monsterBonusMaxPerLabyrinth) return;
+    const activity = room.kind === 'task' ? room.task?.activity : undefined;
+    if (!activity) continue;
+    const candidates = caFor(rules, { context: 'monster-bonus', activity });
+    if (!candidates.length) continue;
+    const roll = rnd(), pick = rnd(); // two draws per eligible room, so a changed chance never reshuffles the picks
+    if (roll >= rules.ca.monsterBonusChance) continue;
+    room.caBonus = { caId: candidates[Math.floor(pick * candidates.length)]!.id };
+    placed++;
+  }
 }
 
 /** Separates the board's hall draw from the labyrinths' own streams. */

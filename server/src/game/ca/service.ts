@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { and, eq, gt } from 'drizzle-orm';
-import { casCompletedBy, type CaSignal } from '@runecrawl/shared';
+import { caBonusOn, casCompletedBy, seededRng, type CaSignal } from '@runecrawl/shared';
 import { schema, type Db } from '../../db/index.js';
 import { withTeamStates, type GameContext } from '../service.js';
 
@@ -10,19 +11,21 @@ export interface CaOutcome {
   duplicates: string[];
   /** The same webhook body again from this team inside `rules.dink.replayWindowSeconds`: nothing changed. */
   replay: boolean;
+  /** CAs that earned the bonus of the Monster Room the team stands in (ca-04): each left a reward offer there. */
+  bonus: string[];
 }
 
 /**
  * Records the Combat Achievements a Dink signal completes for the player's team (ca-03, §8 Detection): only CAs enabled
- * for the event, under the team lock so two members' notifications of one kill make one row. The bonus, Hall and
- * prestige features (ca-04 … ca-10) read the rows; nothing is granted here yet.
+ * for the event, under the team lock so two members' notifications of one kill make one row. A CA that is the bonus
+ * of the room the team stands in pays its tier reward there (ca-04, `caBonusOn`), in the same transaction.
  */
 export async function recordCaCompletion(db: Db, ctx: GameContext, userId: string, signal: CaSignal, raw: Record<string, unknown>, hash: string | null = null): Promise<CaOutcome> {
   const source = signal.kind === 'ca-unlock' ? ('dink-ca' as const) : ('dink-kill' as const);
   const matched = casCompletedBy(ctx.rules, signal).map((d) => d.id);
-  const none: CaOutcome = { counted: [], duplicates: [], replay: false };
+  const none: CaOutcome = { counted: [], duplicates: [], replay: false, bonus: [] };
   if (!matched.length) return none;
-  const r = await withTeamStates(db, ctx.board, [ctx.team.id], async ({ tx, get }) => {
+  const r = await withTeamStates(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
     const recent = (seconds: number) => new Date(Date.now() - seconds * 1000);
     if (hash && ctx.rules.dink.replayWindowSeconds > 0) {
       const seen = await tx
@@ -46,11 +49,18 @@ export async function recordCaCompletion(db: Db, ctx: GameContext, userId: strin
       if (already.length) duplicates.push(caId);
       else counted.push(caId);
     }
+    const bonus: string[] = [];
     if (counted.length) {
-      const tileId = get(ctx.team.id).currentRoom;
-      await tx.insert(schema.caCompletions).values(counted.map((caId) => ({ eventId: ctx.event.id, teamId: ctx.team.id, userId, caId, source, tileId, dinkHash: hash, raw })));
+      let state = get(ctx.team.id);
+      await tx.insert(schema.caCompletions).values(counted.map((caId) => ({ eventId: ctx.event.id, teamId: ctx.team.id, userId, caId, source, tileId: state.currentRoom, dinkHash: hash, raw })));
+      for (const caId of counted) {
+        const earned = caBonusOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-bonus', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: new Date() });
+        if (earned.pending) bonus.push(caId);
+        state = earned.state;
+      }
+      if (bonus.length) set(ctx.team.id, state);
     }
-    return { ok: true, value: { counted, duplicates, replay: false } };
+    return { ok: true, value: { counted, duplicates, replay: false, bonus } };
   });
   if (!r.ok) throw new Error(r.reason); // the callback never rejects
   return r.value;

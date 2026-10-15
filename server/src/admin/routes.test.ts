@@ -160,7 +160,7 @@ describe.skipIf(!handle)('admin API', () => {
     // room-types-02: room / crypt rules shape the board, so they stay put while teams play on it; other rules may change
     const rules = `/api/admin/events/${eventId}/rules`;
     const shaping = await asBoss('PUT', rules, { rooms: { mimicChance: 0 } });
-    expect([shaping.statusCode, shaping.json().error]).toEqual([409, 'room and crypt rules shape the board: they cannot change while the event is running']);
+    expect([shaping.statusCode, shaping.json().error]).toEqual([409, 'room, crypt and CA rules shape the board: they cannot change while the event is running']);
     expect((await asBoss('PUT', rules, { crypt: { relics: [] } })).statusCode).toBe(409);
     expect((await asBoss('PUT', rules, { nullShard: { successChance: 0.7 } })).statusCode).toBe(200);
     expect((await asBoss('PUT', rules, {})).statusCode).toBe(200);

@@ -160,7 +160,7 @@ export async function setEventRules(db: Db, eventId: string, override: unknown):
   const next = resolveEventRules(override);
   // room-types-02: room / crypt rules shape the board; a running event keeps the board its teams stand on
   if (event.status === 'running' && boardShape(next) !== boardShape(resolveEventRules(event.rules))) {
-    throw new AdminError('room and crypt rules shape the board: they cannot change while the event is running', 409);
+    throw new AdminError('room, crypt and CA rules shape the board: they cannot change while the event is running', 409);
   }
   const check = validateBoard(getBoard(event.boardId, next));
   if (!check.ok) throw new AdminError(`these rules generate a broken board: ${check.problems.slice(0, 3).join('; ')}`);

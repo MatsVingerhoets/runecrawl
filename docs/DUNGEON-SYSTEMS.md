@@ -268,7 +268,12 @@ from the general pool (sources `ca-bonus | ca-hall | ca-door | ca-prestige`; Gre
 **Contexts:**
 - Monster-room bonus: at generation `ca.monsterBonusChance` (0.15) of eligible rooms (activity has an enabled CA with
   context `monster-bonus`), `ca.monsterBonusMaxPerLabyrinth` 3. Visible with the room's task. Counts only while the
-  team is in that room; never blocks the room; bypassed rooms forfeit it.
+  team is in that room; never blocks the room; bypassed rooms forfeit it. Built (ca-04, 2026-10-15): `addCaBonuses` in
+  `grid.ts` (own seeded stream, walking order, `Room.caBonus = { caId }`), `caBonusOn` (`shared/src/game/caBonus.ts`)
+  called by `recordCaCompletion` → a `ca-bonus` offer of the CA's tier reward in the room, `TeamState.ca.roomBonus`
+  += room; view `RoomView.caBonus = { caId, state: open | done | forfeited }`; validator checks the room's activity. The
+  CA bonus rules (chance, max, `ca.enabled` / `ca.disabled`) shape the board, so they're locked while an event runs.
+- Challenge Doors: DROPPED (owner 2026-10-15); the lines below are history.
 - Hall of Champions: 3 challenges, slot tiers `[hard, extreme, prestige]`, a **time limit** from the choice (`ca.hall.timeLimitMinutes` 60, owner 2026-10-15), distinct activities (owner 2026-10-15: none easy); 2–3 Halls per board (`ca.hall.perBoard`).
 - Challenge Door: an extra edge (never a bridge of the keyless spanning route); opens permanently per team on
   completion by any member after the team has discovered it (`ca.doors.requireDiscovery` true).

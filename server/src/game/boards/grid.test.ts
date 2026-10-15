@@ -187,3 +187,45 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
     expect(trialAt(board(9), 'lab-0-4')).toMatch(/without keys or passing a vault, crypt, hall or trial/);
   });
 });
+
+describe('Monster-room CA bonuses (ca-04)', () => {
+  const cgTask = { ...simpleTask('Corrupted Gauntlet: 7 Crystal shard', 'Crystal shard', 7), activity: 'corrupted-gauntlet' };
+  const tasks = [simpleTask('Rats: Bones', 'Bones'), cgTask];
+  const withBonus = (chance: number, max: number): GridRules => ({ ...DEFAULT_RULES, ca: { ...DEFAULT_RULES.ca, monsterBonusChance: chance, monsterBonusMaxPerLabyrinth: max } });
+  const shapes = [[7, 7], [6, 8], [10, 5]] as const;
+
+  it('only on Monster Rooms of a CA activity, at most the max per labyrinth, at the chance on average (200 seeds per shape)', () => {
+    const rules = withBonus(DEFAULT_RULES.ca.monsterBonusChance, 1000);
+    for (const [cols, rows] of shapes) {
+      let eligible = 0, bonus = 0;
+      for (let seed = 1; seed <= 200; seed++) {
+        const rooms = gridLabyrinth(spec({ cols, rows, seed, tasks, loops: 6, rules, crypt: false })).rooms;
+        for (const r of rooms) {
+          if (r.caBonus) {
+            expect(r.kind).toBe('task');
+            expect(r.task?.activity).toBe('corrupted-gauntlet');
+            expect(['corrupted-gauntlet-speed-runner', 'egniol-diet-ii', 'wolf-puncher-ii']).toContain(r.caBonus.caId);
+          }
+          if (r.kind === 'task' && r.task?.activity) eligible++;
+          if (r.caBonus) bonus++;
+        }
+        const capped = gridLabyrinth(spec({ cols, rows, seed, tasks, loops: 6, rules: withBonus(0.5, 3), crypt: false })).rooms;
+        expect(capped.filter((r) => r.caBonus).length).toBeLessThanOrEqual(3);
+      }
+      expect(Math.abs(bonus / eligible - DEFAULT_RULES.ca.monsterBonusChance)).toBeLessThan(0.03);
+    }
+  }, 60_000);
+
+  it('same seed, same bonus rooms; chance 0 or the CA switched off → none; the board validates', () => {
+    const at = (rules: GridRules) => gridLabyrinth(spec({ seed: 7, tasks, loops: 6, rules, crypt: false })).rooms.filter((r) => r.caBonus).map((r) => r.id);
+    const on = withBonus(0.5, 3);
+    expect(at(on).length).toBeGreaterThan(0);
+    expect(at(on)).toEqual(at(on));
+    expect(at(withBonus(0, 3))).toEqual([]);
+    expect(at({ ...on, ca: { ...on.ca, disabled: ['corrupted-gauntlet-speed-runner', 'egniol-diet-ii', 'wolf-puncher-ii'] } })).toEqual([]);
+    // the bonus draw has its own stream: the maze, kinds and tasks are what the seed gave without it
+    const plain = gridLabyrinth(spec({ seed: 7, tasks, loops: 6, rules: withBonus(0, 3), crypt: false })).rooms.map((r) => [r.id, r.kind, r.task?.title]);
+    expect(gridLabyrinth(spec({ seed: 7, tasks, loops: 6, rules: on, crypt: false })).rooms.map((r) => [r.id, r.kind, r.task?.title])).toEqual(plain);
+    expect(validateBoard(gridBoard('b', 'B', [spec({ seed: 7, tasks, loops: 6 })], on))).toEqual({ ok: true, problems: [] });
+  });
+});

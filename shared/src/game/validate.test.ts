@@ -9,6 +9,15 @@ describe('validateBoard', () => {
     expect(validateBoard(tinyBoard())).toEqual({ ok: true, problems: [] });
   });
 
+  it('a CA bonus sits on a Monster Room of its CA activity only (ca-04)', () => {
+    const b = tinyBoard();
+    b.rooms.a = { ...b.rooms.a!, task: { ...b.rooms.a!.task!, activity: 'corrupted-gauntlet' }, caBonus: { caId: 'corrupted-gauntlet-speed-runner' } };
+    expect(validateBoard(b).problems).toEqual([]);
+    b.rooms.b = { ...b.rooms.b!, caBonus: { caId: 'corrupted-gauntlet-speed-runner' } }; // no activity on its task
+    b.rooms.chest = { ...b.rooms.chest!, caBonus: { caId: 'nope' } };
+    expect(validateBoard(b).problems).toEqual(['room chest has an unknown CA bonus nope', 'room b: CA bonus corrupted-gauntlet-speed-runner needs a Monster Room of corrupted-gauntlet']);
+  });
+
   it('rejects a locked door that is the only way forward', () => {
     const b = tinyBoard();
     b.edges = b.edges.filter((e) => !(e.from === 'entry2' && e.to === 'b')); // now only the locked shortcut leads on

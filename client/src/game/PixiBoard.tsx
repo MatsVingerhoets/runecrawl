@@ -743,7 +743,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           // the side sheet leans into the room it guards: the door edge points into the room behind the door
           if (edge.door && seen) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, doorKind(lab, edge.door, x, y, dir), edge.door.open, dir, o, dir === 'h' && edge.to === r.id, BARRIER_PREVIEW.on);
           // uncleared barriers: a plain corridor stays sealed in purple until both its rooms are cleared; it leans into the uncleared one
-          else if (props.clearBarriers && seen && !edge.teleport) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, 'shortcut', cleared(r) && cleared(neighbour), dir, o, dir === 'h' && !cleared(r));
+          // only beside rooms the team walked (not the admin reveal): ~150 animated barriers over a revealed board stalled the page
+          else if (props.clearBarriers && (r.visited || !!neighbour?.visited) && !edge.teleport) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, 'shortcut', cleared(r) && cleared(neighbour), dir, o, dir === 'h' && !cleared(r));
           if (!known(r)) continue;
           if (edge.oneWay) { // one-way passage: the kit marker (marker-kit 1), pointing along the allowed direction
             const ar = sprite('ui_marker_oneway_01');

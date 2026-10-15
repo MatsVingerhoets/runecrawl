@@ -1,8 +1,8 @@
 ---
 title: Roll optional CA objectives on Monster Rooms
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-15
 ---
 
 **Goal:** A few Monster Rooms per labyrinth carry an optional CA bonus objective that pays a tier reward when completed in the room and never affects normal completion.
@@ -26,11 +26,13 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `ca-01-registry`, `ca-02-tiers-and-rewards`, `ca-03-detection`, `room-types-02-generator-distribution`
 
 Acceptance criteria:
-- [ ] Over 200 seeds per shape (7×7, 6×8, 10×5): bonuses only on eligible task rooms, ≤ max per labyrinth, mean rate ≈ chance (±3 pp)
-- [ ] Same seed → same bonus rooms; `monsterBonusChance: 0` → none
-- [ ] Engine test: completing the CA in-room grants one reward and leaves `currentRoomDone` unchanged; outside the room nothing happens
-- [ ] Bypassed room → forfeited, no reward
-- [ ] The normal task of a bonus room completes and moves on identically to a room without one
+- [x] Over 200 seeds per shape (7×7, 6×8, 10×5): bonuses only on eligible task rooms, ≤ max per labyrinth, mean rate ≈ chance (±3 pp)
+- [x] Same seed → same bonus rooms; `monsterBonusChance: 0` → none
+- [x] Engine test: completing the CA in-room grants one reward and leaves `currentRoomDone` unchanged; outside the room nothing happens
+- [x] Bypassed room → forfeited, no reward
+- [x] The normal task of a bonus room completes and moves on identically to a room without one (the bonus never touches task, progress or completion; route test)
+
+Notes (2026-10-15): built. `addCaBonuses` (grid.ts, own stream), `caBonusOn` / `caBonusState` (shared `caBonus.ts`), hook in `recordCaCompletion`, `RoomView.caBonus`, validator check, CA bonus rules in `boardShape`. Kept `TeamState.ca.roomBonus: RoomId[]` (done); forfeited = the room is in `bypassed`. Not built: `monsterBonusForfeitOnLeave` (dev false, no ask for it). The dev board got CA-activity tasks from the OSRS Wiki (Corrupted Gauntlet 7 Crystal shard, Araxxor Araxyte venom sac, Doom 100 Demon tear) → 4 bonus rooms. The board shows nothing yet: `ca-05` is the UI.
 
 **Test scenarios:**
 - Given a team that ignores the bonus, when it finishes the drop task, then it moves on with the normal reward only.

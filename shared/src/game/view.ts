@@ -2,6 +2,7 @@ import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './eng
 import { DEFAULT_RULES, type EventRules, type RelicId } from './rules.js';
 import { effectiveTask, modifierSummary } from './modifiers.js';
 import { activeEffects, type ActiveEffect } from './effects.js';
+import { caBonusState, type CaBonusState } from './caBonus.js';
 import { cryptRelic, seerRing } from './crypt.js';
 import type { FeedEntry } from './feed.js';
 import type { LabyrinthId, Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, PendingReward, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
@@ -37,6 +38,8 @@ export interface RoomView {
   taskModifiers?: { source: string; delta: number }[];
   /** Chest present (contents unknown until opened); emptied = already taken by some team. Never the mimic flag. */
   chest?: { emptied: boolean };
+  /** The room's optional Combat Achievement (ca-04): like a task, only for visited rooms or `intel.content`. */
+  caBonus?: { caId: string; state: CaBonusState };
   /** A Trial Chamber's challenge (room-types-01): like a task, only for visited rooms or `intel.content`. */
   trial?: { task: DropTask };
   /** A crypt's task (crypt-04), same visibility as `trial`. */
@@ -177,6 +180,8 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       }
     }
     if (state.bypassed.includes(id)) view.bypassed = true;
+    // ca-04: the room's optional CA, wherever its task is visible; earned, or forfeited by passing the room with a Cloak
+    if (content && r.caBonus) view.caBonus = { caId: r.caBonus.caId, state: caBonusState(state, id) };
     if (content && r.chest) view.chest = { emptied: emptiedChests.includes(id) }; // never `mimic` (room-types-01)
     if (content && r.trial) view.trial = { task: r.trial.task };
     if (content && r.crypt) {

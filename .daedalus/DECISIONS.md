@@ -2,6 +2,13 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-15 — **CA bonus on Monster Rooms (ca-04):**
+  - The bonus rules (`ca.monsterBonusChance`, `monsterBonusMaxPerLabyrinth`, `ca.enabled` / `ca.disabled`) are part of `boardShape`, so they're locked while an event runs, like the room rules. The admin error now says "room, crypt and CA rules shape the board".
+  - Forfeited = passed with a Cloak (`bypassed`); no extra state.
+  - The bonus pays through the same offer flow as other rewards; leaving the room accepts it.
+  - Uncleared barriers with the admin reveal on show only beside rooms the team visited: ~150 animated barriers over the whole revealed board were too heavy.
+  - The dev board got three CA-activity Monster tasks (drop names from the OSRS Wiki); they're appended, so earlier tasks keep their rooms' order.
+
 - 2026-10-15 — **CA detection (ca-03):**
   - One completion per team per kill: the same CA from the same team inside `ca.teamWindowSeconds` (300 s) counts once, because in a group kill Dink sends one notification per member. Outside the window it counts again (CAs are repeatable, owner Q7).
   - There's no unique index, since every CA is repeatable. The check runs inside the team lock.

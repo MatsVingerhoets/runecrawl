@@ -1,3 +1,4 @@
+import { caById } from './ca.js';
 import { exits, otherEnd } from './engine.js';
 import { inShape, isSpecialKind, type Board, type RoomId } from './types.js';
 
@@ -31,6 +32,11 @@ export function validateBoard(board: Board): ValidationResult {
     if (isSpecialKind(room.kind) && room.task) problems.push(`${room.kind} room ${room.id} must not have a task`);
     if (room.kind === 'trial' && !room.trial?.task) problems.push(`trial room ${room.id} has no trial task`);
     if (room.kind === 'crypt' && !room.crypt?.task) problems.push(`crypt room ${room.id} has no crypt task`);
+    if (room.caBonus) { // ca-04: a Monster Room of the CA's own activity, never another kind
+      const ca = caById(room.caBonus.caId);
+      if (!ca) problems.push(`room ${room.id} has an unknown CA bonus ${room.caBonus.caId}`);
+      else if (room.kind !== 'task' || !ca.contexts.includes('monster-bonus') || room.task?.activity !== ca.activity) problems.push(`room ${room.id}: CA bonus ${ca.id} needs a Monster Room of ${ca.activity}`);
+    }
     if (room.task && (room.task.options.length === 0 || room.task.options.some((g) => g.length === 0 || g.some((r) => r.items.length === 0 || r.count <= 0)))) {
       problems.push(`room ${room.id} task has an empty option/requirement`);
     }

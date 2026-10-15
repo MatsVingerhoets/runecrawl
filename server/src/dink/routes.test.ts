@@ -167,6 +167,22 @@ describe.skipIf(!handle)('Dink webhook', () => {
     expect(rows).toHaveLength(3);
   });
 
+  it('a CA completed in its bonus room pays the tier reward there, once (ca-04)', async () => {
+    const db = handle!.db;
+    const room = Object.values(placeholderBoard.rooms).find((r) => r.caBonus?.caId === 'doom-racer')!.id;
+    const row = (await db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
+    await db.update(schema.teamState).set({ state: { ...row.state, currentRoom: room, currentRoomDone: false, visited: [...row.state.visited, room], pendingRewards: [] } }).where(eq(schema.teamState.teamId, teamId));
+    await db.update(schema.events).set({ rules: { ca: { teamWindowSeconds: 0 } } }).where(eq(schema.events.id, eventId));
+    const r = await app.inject({ method: 'POST', url: url(), payload: { ...ca, content: 'in the bonus room' } });
+    expect(r.json()).toEqual({ ca: ['doom-racer'], duplicates: [], bonus: ['doom-racer'] });
+    const view = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookie })).json().view;
+    expect(view.pendingRewards).toEqual([expect.objectContaining({ source: 'ca-bonus', ca: 'doom-racer', room })]);
+    expect(view.rooms.find((x: { id: string }) => x.id === room).caBonus).toEqual({ caId: 'doom-racer', state: 'done' });
+    expect(view.state.currentRoomDone).toBe(false); // the room's own task is untouched
+    expect((await app.inject({ method: 'POST', url: url(), payload: { ...ca, content: 'again in the bonus room' } })).json()).toEqual({ ca: ['doom-racer'], duplicates: [] }); // counted, no second bonus
+    await db.update(schema.events).set({ rules: {} }).where(eq(schema.events.id, eventId));
+  });
+
   it('ignores drops outside the event window', async () => {
     await handle!.db.update(schema.events).set({ endsAt: new Date(Date.now() - 1000) }).where(eq(schema.events.id, eventId));
     expect((await app.inject({ method: 'POST', url: url(), payload: loot })).json()).toEqual({ ignored: 'outside the event window' });
