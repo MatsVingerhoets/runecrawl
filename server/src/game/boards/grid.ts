@@ -36,6 +36,8 @@ export interface GridSpec {
   rules?: GridRules;
   /** This labyrinth holds a crypt behind a crypt barrier (crypt-05; `gridBoard` sets it from `crypt.relics`). */
   crypt?: boolean;
+  /** This labyrinth holds a Hall of Champions (`gridBoard` picks `ca.hall.perBoard` labyrinths; owner 2026-10-15: at least 2 over the board). */
+  hall?: boolean;
 }
 
 export type GridRules = Pick<EventRules, 'rooms' | 'ca' | 'rewards' | 'crypt'>;
@@ -244,7 +246,7 @@ const KIND_SEED = 0x5eed_c0de;
 
 /**
  * The room-type step (room-types-02, §7 Distribution): crypt and vault on unused dead ends behind a door, extra chests
- * (rolled `general` contents; mimics by `rooms.mimicChance`, never a chest holding a key), the hall (`ca.hall.chance`),
+ * (rolled `general` contents; mimics by `rooms.mimicChance`, never a chest holding a key), the hall (when `spec.hall`),
  * specials drawn from `rooms.specialPool` by weight up to each max (a lone ancient portal gets a twin or goes), trials.
  * Monster Rooms keep at least `rooms.monsterMinShare` of the cells: specials go first, then trials, then extra chests.
  * Hall and trial never sit on the keyless walk from the entrance to the teleport — when they would cut it, they move.
@@ -314,8 +316,9 @@ function assignKinds(
   let specials = scaled(r.specials, n, rnd);
   let trials = scaled(r.trials, n, rnd);
   const crypt = spec.crypt ? 1 : 0;
-  const hall = rnd() < rules.ca.hall.chance && r.specialPool.hall.max > 0 ? 1 : 0;
-  let over = fixedChests + crypt + chests + specials + trials - budget;
+  rnd(); // was the per-labyrinth hall roll: still drawn so the rest of the kind stream (and the live boards) stay put
+  const hall = spec.hall ? 1 : 0;
+  let over = fixedChests + crypt + hall + chests + specials + trials - budget;
   for (const cut of ['specials', 'trials', 'chests'] as const) {
     const take = Math.max(0, Math.min(over, cut === 'specials' ? specials : cut === 'trials' ? trials : chests));
     if (cut === 'specials') specials -= take;
@@ -331,9 +334,8 @@ function assignKinds(
     if (cell && task) out.set(key(...cell), { kind: 'crypt', door: BONE_RUNE, fields: { crypt: { task } } });
   }
 
-  // the special draw (the hall takes one of the slots)
+  // the special draw (the hall is placed on its own, below)
   const drawn: SpecialKind[] = [];
-  if (hall && specials > 0) drawn.push('hall');
   const used = (k: SpecialKind) => drawn.filter((d) => d === k).length;
   while (drawn.length < specials) {
     const pool = (Object.entries(r.specialPool) as [SpecialKind, { weight: number; max: number }][]).filter(
@@ -346,7 +348,7 @@ function assignKinds(
     drawn.push(kind);
   }
   if (used('ancient-portal') === 1) {
-    const slack = budget - (fixedChests + crypt + chests + drawn.length + trials);
+    const slack = budget - (fixedChests + crypt + hall + chests + drawn.length + trials);
     if (r.specialPool['ancient-portal'].max >= 2 && slack > 0) drawn.push('ancient-portal');
     else drawn.splice(drawn.indexOf('ancient-portal'), 1);
   }
@@ -384,7 +386,7 @@ function assignKinds(
     blocking.add(key(...c));
     return true;
   };
-  if (drawn.includes('hall')) placeOffRoute({ kind: 'hall', fields: { hall: { challenges: [] } } });
+  if (hall) placeOffRoute({ kind: 'hall', fields: { hall: { challenges: [] } } });
   for (let i = 0; i < trials; i++) {
     const base = spec.tasks[Math.floor(rnd() * spec.tasks.length)]!;
     placeOffRoute({ kind: 'trial', fields: { trial: { task: trialTask(base) } } });
@@ -417,12 +419,28 @@ function trialTask(base: DropTask): DropTask {
   return { ...base, title: `Trial: ${base.title}`, options: base.options.map((g) => g.map((req) => ({ ...req, count: req.count * 2 }))) };
 }
 
+/** Separates the board's hall draw from the labyrinths' own streams. */
+const HALL_SEED = 0x4a11_c4a5;
+
+/** Which labyrinths get a Hall of Champions: between `perBoard` min and max of them (at most one each), seeded by the board. */
+export function hallLabyrinths(specs: GridSpec[], [min, max]: [number, number]): Set<number> {
+  const rnd = mulberry32((specs.reduce((h, s) => Math.imul(h ^ s.seed, 0x9e3779b1), HALL_SEED)) >>> 0);
+  const count = Math.min(specs.length, min + Math.floor(rnd() * (max - min + 1)));
+  const order = specs.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [order[i], order[j]] = [order[j]!, order[i]!];
+  }
+  return new Set(order.slice(0, count));
+}
+
 /**
  * Chains grid labyrinths into a board: boss(i) → entry(i+1). With `rules`, every labyrinth gets the room-type
  * distribution, and labyrinth i a crypt when `crypt.relics[i]` exists (crypt-05).
  */
 export function gridBoard(id: string, name: string, specs: GridSpec[], rules?: GridRules): Board {
-  const parts = specs.map((s, i) => gridLabyrinth(rules ? { ...s, rules, crypt: i < rules.crypt.relics.length } : s));
+  const halls = rules ? hallLabyrinths(specs, rules.ca.hall.perBoard) : new Set<number>();
+  const parts = specs.map((s, i) => gridLabyrinth(rules ? { ...s, rules, crypt: i < rules.crypt.relics.length, hall: halls.has(i) } : s));
   const rooms: Room[] = parts.flatMap((p) => p.rooms);
   const edges: Edge[] = parts.flatMap((p) => p.edges);
   parts.forEach((p, i) => {

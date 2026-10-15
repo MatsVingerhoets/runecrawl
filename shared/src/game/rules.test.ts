@@ -79,6 +79,11 @@ describe('resolveRules', () => {
     expect(resolveRules({ lockpick: { successChance: 0.7 }, nullShard: { successChance: 0.2 } }).nullShard.successChance).toBe(0.2); // the new name wins
   });
 
+  it('reads an override stored before the Hall count: `ca.hall.chance` is dropped, `ca.hall.perBoard` [2, 3] applies (owner 2026-10-15)', () => {
+    expect(resolveRules({ ca: { hall: { chance: 0.5, scope: 'in-room' } } }).ca.hall).toEqual({ perBoard: [2, 3], scope: 'in-room' });
+    expect(validateRules({ ca: { hall: { perBoard: [3, 2] } } }, { partial: true })).toEqual(['ca.hall.perBoard must be [min, max] with whole numbers 0 ≤ min ≤ max']);
+  });
+
   it('throws a RulesError listing every problem', () => {
     try {
       resolveRules({ nullShard: { successChance: 2 }, nope: true });

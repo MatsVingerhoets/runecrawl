@@ -134,12 +134,23 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
     }
   });
 
-  it('hall: at most one, roughly ca.hall.chance of the labyrinths; trials and halls never cut the keyless way to the teleport (validator)', () => {
-    let halls = 0;
-    for (let seed = 1; seed <= 500; seed++) halls += count(gridLabyrinth(ruled({ seed })).rooms, 'hall');
-    expect(halls / 500).toBeGreaterThan(rules.ca.hall.chance - 0.06);
-    expect(halls / 500).toBeLessThan(rules.ca.hall.chance + 0.06);
-  });
+  it('hall: ca.hall.perBoard halls over the board (owner: at least 2 over the 3), at most one per labyrinth, never cutting the keyless way (validator)', () => {
+    const counts = new Set<number>();
+    for (let seed = 1; seed <= 100; seed++) {
+      const specs = shapes.slice(0, 3).map(([, shape], i) => spec({ loops: 6, ...shape, id: `l${i}`, seed: seed * 7 + i }));
+      const board = gridBoard('b', 'B', specs, rules);
+      const halls = Object.values(board.rooms).filter((r) => r.kind === 'hall');
+      counts.add(halls.length);
+      expect(halls.length).toBeGreaterThanOrEqual(2);
+      expect(halls.length).toBeLessThanOrEqual(3);
+      expect(new Set(halls.map((r) => r.labyrinth)).size).toBe(halls.length);
+      expect(validateBoard(board)).toEqual({ ok: true, problems: [] });
+    }
+    expect(counts).toEqual(new Set([2, 3])); // both ends of the [2, 3] default happen
+    expect(gridBoard('b', 'B', [spec({ seed: 4 })], { ...rules, ca: { ...rules.ca, hall: { ...rules.ca.hall, perBoard: [0, 0] } } }).rooms).not.toContainEqual(expect.objectContaining({ kind: 'hall' }));
+    expect(count(gridLabyrinth(ruled({ seed: 5 })).rooms, 'hall')).toBe(0); // a lone labyrinth without `hall` gets none
+    expect(count(gridLabyrinth(ruled({ seed: 5, hall: true })).rooms, 'hall')).toBe(1);
+  }, 30_000);
 
   it('mimics: about rooms.mimicChance of the chests without a key; none with mimicChance 0; never a key chest', () => {
     let chests = 0;

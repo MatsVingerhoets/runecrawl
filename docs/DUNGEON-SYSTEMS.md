@@ -187,7 +187,7 @@ adds its bonus on top (§7).
 **Distribution** (`rooms.distribution`, scaled to the labyrinth's room count *n*; dev defaults for n≈49):
 monster ≥ 0.62·n (≈ 30–34), chest 5–7, special 4–6 (picked from `rooms.specialPool` with per-kind weight and max per
 labyrinth — not every kind appears), trial 1–2, entrance 1, teleport 1, the rest monster. `hall`: max 1 per labyrinth,
-`ca.hall.chance` 0.15 (very rare). `ancient-portal`: 0 or ≥ 2 in a labyrinth (one alone is useless). `vault`: on a dead end behind
+`ca.hall.perBoard` [2, 3] Halls over the board, picked per board by seed (owner 2026-10-15: "at least 2 hall of champions over the 3 boards"). `ancient-portal`: 0 or ≥ 2 in a labyrinth (one alone is useless). `vault`: on a dead end behind
 a vault barrier (`Edge.door.key = 'rune:vault'`: the Vault Rune, or a Null Shard by chance); `vault` and `crypt` get a carved dead end when no natural one is free; the soft-lock validator exempts
 rooms whose only way in is a door. The generator stays deterministic per seed; the validator guarantees: monster rooms are the majority; the
 teleport (boss) is reachable **without** runes, vaults or challenge doors, and Hall / Trial rooms are never required pass-through rooms

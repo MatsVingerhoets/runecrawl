@@ -110,7 +110,8 @@ export interface EventRules {
     monsterBonusChance: number;
     monsterBonusMaxPerLabyrinth: number;
     monsterBonusScope: 'in-room';
-    hall: { chance: number; scope: 'anywhere' | 'in-room' };
+    /** Halls of Champions per board, [min, max], at most one per labyrinth (owner 2026-10-15: "at least 2 hall of champions over the 3 boards"). */
+    hall: { perBoard: Range; scope: 'anywhere' | 'in-room' };
     doors: { perLabyrinth: number; requireDiscovery: boolean };
     prestige: { firstTeamOnly: boolean };
     /** CA ids switched on / off for this event on top of the registry's own `enabled` flag (ca-01). */
@@ -173,7 +174,7 @@ export const DEFAULT_RULES: EventRules = {
       vault: { weight: 1, max: 1 },
       altar: { weight: 1, max: 1 },
       'ancient-portal': { weight: 1, max: 3 },
-      hall: { weight: 0, max: 1 }, // the Hall is placed by `ca.hall.chance`, not from the pool
+      hall: { weight: 0, max: 1 }, // the Hall is placed by `ca.hall.perBoard`, not from the pool
     },
     mimicChance: 0.25,
   },
@@ -198,7 +199,7 @@ export const DEFAULT_RULES: EventRules = {
     monsterBonusChance: 0.15,
     monsterBonusMaxPerLabyrinth: 3,
     monsterBonusScope: 'in-room',
-    hall: { chance: 0.15, scope: 'anywhere' },
+    hall: { perBoard: [2, 3], scope: 'anywhere' },
     doors: { perLabyrinth: 1, requireDiscovery: true },
     prestige: { firstTeamOnly: false },
     enabled: [],
@@ -311,7 +312,7 @@ const CHECKS: [string, Check][] = [
   ['ca.monsterBonusChance', { chance: true }],
   ['ca.monsterBonusMaxPerLabyrinth', { int: true, min: 0 }],
   ['ca.monsterBonusScope', { oneOf: ['in-room'] }],
-  ['ca.hall.chance', { chance: true }],
+  ['ca.hall.perBoard', { range: true }],
   ['ca.hall.scope', { oneOf: ['anywhere', 'in-room'] }],
   ['ca.doors.perLabyrinth', { int: true, min: 0 }],
   ['ca.enabled', { listOf: CA_IDS }],
@@ -409,9 +410,19 @@ export class RulesError extends Error {
  * `lockpick` → `nullShard`). Item ids inside pool weights are renamed by `resolveEventRules`, which knows the registry.
  */
 export function renameLegacyRules(override: unknown): unknown {
-  if (!override || typeof override !== 'object' || Array.isArray(override) || !('lockpick' in override)) return override;
-  const { lockpick, ...rest } = override as Record<string, unknown>;
-  return 'nullShard' in rest ? rest : { ...rest, nullShard: lockpick };
+  if (!isObject(override)) return override;
+  let out: Record<string, unknown> = override;
+  if ('lockpick' in out) {
+    const { lockpick, ...rest } = out;
+    out = 'nullShard' in rest ? rest : { ...rest, nullShard: lockpick };
+  }
+  // ca-01 (owner 2026-10-15): the per-labyrinth `ca.hall.chance` became `ca.hall.perBoard`
+  if (isObject(out.ca) && isObject(out.ca.hall) && 'chance' in out.ca.hall) {
+    const hall = { ...out.ca.hall };
+    delete hall.chance;
+    out = { ...out, ca: { ...out.ca, hall } };
+  }
+  return out;
 }
 
 /** The effective rules of an event: its stored override over the defaults. Throws `RulesError` when invalid. */
