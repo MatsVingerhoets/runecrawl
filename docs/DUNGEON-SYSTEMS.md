@@ -269,7 +269,8 @@ from the general pool (sources `ca-bonus | ca-hall | ca-door | ca-prestige`; Gre
 - Monster-room bonus: at generation `ca.monsterBonusChance` (0.15) of eligible rooms (activity has an enabled CA with
   context `monster-bonus`), `ca.monsterBonusMaxPerLabyrinth` 3. Visible with the room's task. Counts only while the
   team is in that room and its task is not done yet (owner 2026-10-15: "the CA must be completed in the task, if the
-  room is cleared the CA extra disappears" → state `missed`); never blocks the room; bypassed rooms forfeit it. Built (ca-04, 2026-10-15): `addCaBonuses` in
+  room is cleared the CA extra disappears" → state `missed`; grace `ca.clearGraceSeconds` *(30)*: a CA still pays when
+  the drop that cleared the room landed that recently, since one kill's drop and kill time are two Dinks in either order); never blocks the room; bypassed rooms forfeit it. Built (ca-04, 2026-10-15): `addCaBonuses` in
   `grid.ts` (own seeded stream, walking order, `Room.caBonus = { caId }`), `caBonusOn` (`shared/src/game/caBonus.ts`)
   called by `recordCaCompletion` → a `ca-bonus` offer of the CA's tier reward in the room, `TeamState.ca.roomBonus`
   += room; view `RoomView.caBonus = { caId, state: open | done | forfeited | missed, reward }`; validator checks the room's activity. The

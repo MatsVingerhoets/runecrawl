@@ -3,6 +3,7 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
 - 2026-10-15 — **A CA bonus closes when the room is cleared (owner):** "the ca must be completed in the task, if the room is cleared the ca extra dissapears". `caBonusState` → `missed` once the room is in `completed`; `caBonusOn` pays nothing then, and the board shows no swords. Leaving and coming back keeps it open only while the task is still not done.
+  - Grace (owner picked option B): one kill's drop and kill time are two Dinks in either order, so a CA still pays if the drop that cleared the room landed within `ca.clearGraceSeconds` (30 s, admin 0–300). `recordCaCompletion` finds that drop: the room's latest counted room-tracker drop, by `resolvedAt`. A done room counts no more room drops, so that drop is the clearing one. This absorbs the delivery order and isn't meant as a timer.
 
 - 2026-10-15 — **CA bonus on the board (ca-05):**
   - The board marks it on the barrier, not the room. The purple uncleared barrier into a bonus room swaps its knot for the crimson crossed swords. Owner: "adjust the icon on the barrier instead of adding a random tag to the room"; the room badge `ui_marker_ca_01` was dropped.

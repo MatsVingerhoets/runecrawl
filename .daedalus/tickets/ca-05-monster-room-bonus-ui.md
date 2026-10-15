@@ -11,7 +11,7 @@ updated: 2026-10-15
 - A first take put an 11×11 swords badge in the room (`ui_marker_ca_01`). The owner rejected it ("adjust the icon on the barrier instead of adding a random tag to the room"), and it was removed.
 - `RoomView.caBonus` carries `{ caId, state, reward }`; the reward is the event's `ca.tierRewards[dungeonTier]`.
 - Hero line `caBonusLine()` (`rewardText.ts`, tests), said once on walking in via `useCaBonusLine` (App + the walk preview), never on a page load: "This room holds a Combat Achievement: <name>. Do it here for a rare item."
-- Owner 2026-10-15: the CA must be done during the task. Once the room is cleared the bonus is `missed` (engine + view), so there's nothing left to mark.
+- Owner 2026-10-15: the CA must be done during the task. Once the room is cleared the bonus is `missed` (engine + view), so there's nothing left to mark. Grace (owner option B): `ca.clearGraceSeconds` 30 s after the clearing drop, for the same kill's Dink arriving second.
 - Not built: the one-time-unlock hint and the screenshot claim. Both belong to `manual-upload-approval`.
 - Try it: `/preview?scene=walk&room=sewers-1-3` (the barrier east), then clear the room and walk east into `sewers-1-4`.
 

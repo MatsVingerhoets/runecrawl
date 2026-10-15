@@ -117,6 +117,11 @@ export interface EventRules {
     tierRewards: Record<DungeonTier, TierReward>;
     /** The same CA from the same team within this many seconds is one completion: in a group kill Dink sends one per member (ca-03). */
     teamWindowSeconds: number;
+    /**
+     * A room's CA bonus still pays this many seconds after the drop that cleared the room (owner 2026-10-15, option B):
+     * Dink sends one kill's drop and its kill time as two messages in either order. Absorbs that order, not a timer.
+     */
+    clearGraceSeconds: number;
   };
 }
 
@@ -210,6 +215,7 @@ export const DEFAULT_RULES: EventRules = {
       prestige: { items: 1, rarity: 'legendary' },
     },
     teamWindowSeconds: 300,
+    clearGraceSeconds: 30,
   },
 };
 
@@ -317,6 +323,7 @@ const CHECKS: [string, Check][] = [
   ['ca.doors.perLabyrinth', { int: true, min: 0 }],
   ['ca.enabled', { listOf: CA_IDS }],
   ['ca.teamWindowSeconds', { int: true, min: 0, max: 3600 }],
+  ['ca.clearGraceSeconds', { int: true, min: 0, max: 300 }],
   ['ca.disabled', { listOf: CA_IDS }],
   ['ca.tierRewards.*.items', { int: true, min: 1, max: 5 }],
   ['ca.tierRewards.*.rarity', { oneOf: RARITIES }],

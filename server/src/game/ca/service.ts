@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, gt } from 'drizzle-orm';
-import { caBonusOn, casCompletedBy, seededRng, type CaSignal } from '@runecrawl/shared';
+import { caBonusOn, caBonusState, casCompletedBy, seededRng, type CaSignal } from '@runecrawl/shared';
 import { schema, type Db } from '../../db/index.js';
 import { withTeamStates, type GameContext } from '../service.js';
 
@@ -52,9 +52,22 @@ export async function recordCaCompletion(db: Db, ctx: GameContext, userId: strin
     const bonus: string[] = [];
     if (counted.length) {
       let state = get(ctx.team.id);
+      // option B (owner 2026-10-15): a cleared room's bonus still pays if the drop that cleared it landed inside
+      // `ca.clearGraceSeconds` — one kill's drop and kill time are two Dinks in either order. A done room counts no more
+      // room drops, so its latest counted room drop is the clearing one.
+      let justCleared = false;
+      const grace = ctx.rules.ca.clearGraceSeconds;
+      if (grace > 0 && caBonusState(state, state.currentRoom) === 'missed') {
+        const clearing = await tx
+          .select({ id: schema.drops.id })
+          .from(schema.drops)
+          .where(and(eq(schema.drops.teamId, ctx.team.id), eq(schema.drops.tileId, state.currentRoom), eq(schema.drops.status, 'counted'), eq(schema.drops.tracker, 'room'), gt(schema.drops.resolvedAt, recent(grace))))
+          .limit(1);
+        justCleared = clearing.length > 0;
+      }
       await tx.insert(schema.caCompletions).values(counted.map((caId) => ({ eventId: ctx.event.id, teamId: ctx.team.id, userId, caId, source, tileId: state.currentRoom, dinkHash: hash, raw })));
       for (const caId of counted) {
-        const earned = caBonusOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-bonus', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: new Date() });
+        const earned = caBonusOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-bonus', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: new Date(), justCleared });
         if (earned.pending) bonus.push(caId);
         state = earned.state;
       }

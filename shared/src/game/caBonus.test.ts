@@ -43,6 +43,9 @@ describe('Monster-room CA bonus (ca-04)', () => {
     expect(caBonusState(cleared, 'a')).toBe('missed');
     expect(earn(cleared).pending).toBeNull();
     expect(buildTeamView(board, cleared, []).rooms.find((r) => r.id === 'a')!.caBonus?.state).toBe('missed');
+    // option B: the same kill's CA arriving just after the clearing drop (the caller saw the drop inside the grace)
+    expect(caBonusOn(board, cleared, CA, DEFAULT_RULES, seededRng('x'), { id: 'p1', now, justCleared: true }).pending).not.toBeNull();
+    expect(caBonusOn(board, inA({ completed: ['a'], bypassed: ['a'] }), CA, DEFAULT_RULES, seededRng('x'), { id: 'p1', now, justCleared: true }).pending).toBeNull();
   });
 
   it('a later return still earns it while the task is not done (leaving forfeits nothing); each team earns its own', () => {

@@ -183,6 +183,23 @@ describe.skipIf(!handle)('Dink webhook', () => {
     await db.update(schema.events).set({ rules: {} }).where(eq(schema.events.id, eventId));
   });
 
+  it('a cleared bonus room pays only for a CA right after the clearing drop (owner option B: ca.clearGraceSeconds)', async () => {
+    const db = handle!.db;
+    const room = Object.values(placeholderBoard.rooms).find((r) => r.caBonus?.caId === 'doom-racer')!.id;
+    const row = (await db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
+    const cleared = { ...row.state, currentRoom: room, currentRoomDone: true, completed: [...row.state.completed, room], visited: [...row.state.visited, room], pendingRewards: [], ca: { ...row.state.ca, roomBonus: [] } };
+    await db.update(schema.teamState).set({ state: cleared }).where(eq(schema.teamState.teamId, teamId));
+    await db.update(schema.events).set({ rules: { ca: { teamWindowSeconds: 0 } } }).where(eq(schema.events.id, eventId));
+    const clearingDrop = { eventId, teamId, userId: null, tileId: room, itemName: 'Demon tear', quantity: 1, source: 'dink' as const, status: 'counted' as const, tracker: 'room' as const };
+    // the clearing drop is a minute old: the room is missed
+    await db.insert(schema.drops).values({ ...clearingDrop, resolvedAt: new Date(Date.now() - 60_000) });
+    expect((await app.inject({ method: 'POST', url: url(), payload: { ...ca, content: 'late' } })).json()).toEqual({ ca: ['doom-racer'], duplicates: [] });
+    // the same kill's drop landed just now (the Dinks came in the other order): the bonus still pays
+    await db.insert(schema.drops).values({ ...clearingDrop, resolvedAt: new Date() });
+    expect((await app.inject({ method: 'POST', url: url(), payload: { ...ca, content: 'same kill' } })).json()).toEqual({ ca: ['doom-racer'], duplicates: [], bonus: ['doom-racer'] });
+    await db.update(schema.events).set({ rules: {} }).where(eq(schema.events.id, eventId));
+  });
+
   it('ignores drops outside the event window', async () => {
     await handle!.db.update(schema.events).set({ endsAt: new Date(Date.now() - 1000) }).where(eq(schema.events.id, eventId));
     expect((await app.inject({ method: 'POST', url: url(), payload: loot })).json()).toEqual({ ignored: 'outside the event window' });
