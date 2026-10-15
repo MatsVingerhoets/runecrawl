@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-15 — **A CA bonus closes when the room is cleared (owner):** "the ca must be completed in the task, if the room is cleared the ca extra dissapears". `caBonusState` → `missed` once the room is in `completed`; `caBonusOn` pays nothing then, and the board shows no swords. Leaving and coming back keeps it open only while the task is still not done.
+
 - 2026-10-15 — **CA bonus on the board (ca-05):**
   - The board marks it on the barrier, not the room. The purple uncleared barrier into a bonus room swaps its knot for the crimson crossed swords. Owner: "adjust the icon on the barrier instead of adding a random tag to the room"; the room badge `ui_marker_ca_01` was dropped.
   - The hero speaks a line on walking in. There is no task panel line (owner rule: no text panels during play), and phone checks are dropped (desktop-first).
