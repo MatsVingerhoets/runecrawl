@@ -240,7 +240,7 @@ Boss room (existing) integrates: Cursed Shrine, Boss Locator, Dungeon Compass, C
 
 ## 8. Combat Achievements
 
-**Registry** (`server/src/game/ca/registry.ts` data + validation, not code branches): `id`, `name`, `activity` (matches
+**Registry** (`shared/src/game/ca.ts` `CA_REGISTRY` data + `validateCaRegistry`, checked at server start; not code branches; per event `ca.enabled` / `ca.disabled` id lists, lookup `caFor(rules, { context, activity?, tier? })`; admin list `GET /api/admin/events/:id/ca`): `id`, `name`, `activity` (matches
 a task's `activity`, e.g. `corrupted-gauntlet`), `officialTier`, `dungeonTier` (`challenging | hard | extreme | prestige`,
 our own judgement), `contexts` (`monster-bonus | hall | challenge-door | prestige`), `expectedMinutes`, `repeatable`,
 `detection`, `enabled`, optional `rewardOverride`.

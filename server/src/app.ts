@@ -1,5 +1,5 @@
 import Fastify, { type FastifyInstance } from 'fastify';
-import { APP_NAME, type HealthResponse } from '@runecrawl/shared';
+import { APP_NAME, CA_REGISTRY, validateCaRegistry, type HealthResponse } from '@runecrawl/shared';
 import { authPlugin } from './auth/plugin.js';
 import type { AuthProvider } from './auth/provider.js';
 import type { DbHandle } from './db/index.js';
@@ -16,6 +16,8 @@ export interface AppOptions {
 }
 
 export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> {
+  const caProblems = validateCaRegistry(CA_REGISTRY); // ca-01: a broken registry edit fails the start loudly, never drops CAs silently
+  if (caProblems.length) throw new Error(`invalid Combat Achievement registry: ${caProblems.join('; ')}`);
   const app = Fastify({ logger: process.env.NODE_ENV !== 'test', trustProxy: true });
   const db = opts.db ?? null;
   const auth = opts.auth ?? null;

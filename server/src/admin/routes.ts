@@ -59,6 +59,14 @@ export async function adminRoutes(app: FastifyInstance, opts: { db: Db }): Promi
     }
   });
 
+  app.get<{ Params: { id: string } }>('/api/admin/events/:id/ca', guard, async (req, reply) => {
+    try {
+      return await admin.eventCas(db, req.params.id);
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
   /** Body = the full override object (replaces the stored one); `{}` resets to the dev defaults. */
   // reward-07: every reward of the event, filtered + paged, with per-pool rarity counts against the configured weights.
   app.get<{ Params: { id: string }; Querystring: Record<string, string | undefined> }>('/api/admin/events/:id/rewards', guard, async (req, reply) => {

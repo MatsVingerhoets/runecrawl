@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, ne } from 'drizzle-orm';
-import { DEFAULT_RULES, effectiveTask, normalizeState, RELICS, resolveEventRules, reverseUnit, RulesError, taskComplete, validateBoard, validateRules, withdrawRoomRewards, type EventRules, type RulesOverride, type TeamState, type Tracker } from '@runecrawl/shared';
+import { ACTIVITIES, CA_REGISTRY, caEnabled, DEFAULT_RULES, effectiveTask, normalizeState, RELICS, resolveEventRules, reverseUnit, RulesError, taskComplete, validateBoard, validateRules, withdrawRoomRewards, type EventRules, type RulesOverride, type TeamState, type Tracker } from '@runecrawl/shared';
 import { grantRoomRewards, voidBossClear } from '../game/rewardLog.js';
 import { schema, type Db } from '../db/index.js';
 import { boardShape, getBoard } from '../game/boards/index.js';
@@ -121,6 +121,15 @@ export async function eventRules(db: Db, eventId: string): Promise<{ override: R
   if (!event) throw new AdminError('unknown event', 404);
   const errors = rulesProblems(event.rules);
   return { override: event.rules, effective: errors.length ? null : resolveEventRules(event.rules), defaults: DEFAULT_RULES, errors };
+}
+
+/** The Combat Achievement registry with each CA's enabled state for this event (ca-01, read-only). */
+export async function eventCas(db: Db, eventId: string) {
+  const event = await db.query.events.findFirst({ where: eq(schema.events.id, eventId) });
+  if (!event) throw new AdminError('unknown event', 404);
+  const rules = rulesProblems(event.rules).length ? DEFAULT_RULES : resolveEventRules(event.rules);
+  const activity = (id: string) => ACTIVITIES.find((a) => a.id === id)?.name ?? id;
+  return { cas: CA_REGISTRY.map((d) => ({ ...d, activityName: activity(d.activity), enabledHere: caEnabled(rules, d) })) };
 }
 
 /** Replaces the event's overrides. Invalid input is rejected whole (400) and the stored rules stay as they were. */

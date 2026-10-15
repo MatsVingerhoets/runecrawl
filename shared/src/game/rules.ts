@@ -1,4 +1,5 @@
 import type { DropTask } from './types.js';
+import { ACTIVITIES, CA_IDS } from './ca.js';
 
 /**
  * Event rules (sys-01, `docs/DUNGEON-SYSTEMS.md` §2): every tunable number of the dungeon systems in one typed object.
@@ -112,6 +113,9 @@ export interface EventRules {
     hall: { chance: number; scope: 'anywhere' | 'in-room' };
     doors: { perLabyrinth: number; requireDiscovery: boolean };
     prestige: { firstTeamOnly: boolean };
+    /** CA ids switched on / off for this event on top of the registry's own `enabled` flag (ca-01). */
+    enabled: string[];
+    disabled: string[];
     tierRewards: Record<DungeonTier, TierReward>;
   };
 }
@@ -197,6 +201,8 @@ export const DEFAULT_RULES: EventRules = {
     hall: { chance: 0.15, scope: 'anywhere' },
     doors: { perLabyrinth: 1, requireDiscovery: true },
     prestige: { firstTeamOnly: false },
+    enabled: [],
+    disabled: [],
     tierRewards: {
       challenging: { rolls: 1, minRarity: 'common', maxRarity: 'uncommon', legendaryChance: 0, badge: false },
       hard: { rolls: 1, minRarity: 'rare', maxRarity: 'rare', legendaryChance: 0, badge: false },
@@ -209,6 +215,7 @@ export const DEFAULT_RULES: EventRules = {
 /** A drop task as an admin may type it into the rules (crypt.taskPool): a title, and options of requirements with items and a count. */
 function isDropTask(t: unknown): t is DropTask {
   if (!isObject(t) || typeof t.title !== 'string' || !t.title.trim() || !Array.isArray(t.options) || t.options.length === 0) return false;
+  if (t.activity !== undefined && !ACTIVITIES.some((x) => x.id === t.activity)) return false;
   return t.options.every((g) => Array.isArray(g) && g.length > 0 && g.every((r) => isObject(r) && Array.isArray(r.items) && r.items.length > 0 && r.items.every((i) => typeof i === 'string' && i.trim()) && Number.isInteger(r.count) && (r.count as number) > 0));
 }
 
@@ -307,6 +314,8 @@ const CHECKS: [string, Check][] = [
   ['ca.hall.chance', { chance: true }],
   ['ca.hall.scope', { oneOf: ['anywhere', 'in-room'] }],
   ['ca.doors.perLabyrinth', { int: true, min: 0 }],
+  ['ca.enabled', { listOf: CA_IDS }],
+  ['ca.disabled', { listOf: CA_IDS }],
   ['ca.tierRewards.*.rolls', { int: true, min: 0 }],
   ['ca.tierRewards.*.minRarity', { oneOf: RARITIES }],
   ['ca.tierRewards.*.maxRarity', { oneOf: RARITIES }],

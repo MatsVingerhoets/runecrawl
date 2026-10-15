@@ -92,6 +92,23 @@ describe.skipIf(!handle)('admin API', () => {
     expect((await asBoss('DELETE', `/api/admin/teams/${green.id}`)).statusCode).toBe(200);
   });
 
+  it('lists the Combat Achievements with their enabled state for the event (ca-01)', async () => {
+    const url = `/api/admin/events/${eventId}/ca`;
+    expect((await app.inject({ method: 'GET', url, cookies: cookies.a })).statusCode).toBe(403);
+    const all = (await asBoss('GET', url)).json().cas as { id: string; name: string; activityName: string; enabledHere: boolean }[];
+    expect(all).toHaveLength(8);
+    expect(all.every((c) => c.enabledHere)).toBe(true);
+    expect(all.find((c) => c.id === 'corrupted-gauntlet-speed-runner')).toMatchObject({ name: 'Corrupted Gauntlet Speed-Runner', activityName: 'Corrupted Gauntlet' });
+    const rules = `/api/admin/events/${eventId}/rules`;
+    const before = (await asBoss('GET', rules)).json().override;
+    expect((await asBoss('PUT', rules, { ...before, ca: { disabled: ['vorkath-speed-runner'] } })).statusCode).toBe(200);
+    expect(((await asBoss('GET', url)).json().cas as typeof all).filter((c) => !c.enabledHere).map((c) => c.id)).toEqual(['vorkath-speed-runner']);
+    const unknown = await asBoss('PUT', rules, { ca: { disabled: ['vorkath-speed-runer'] } });
+    expect(unknown.statusCode).toBe(400);
+    expect((await asBoss('PUT', rules, before)).statusCode).toBe(200);
+    expect((await asBoss('GET', '/api/admin/events/00000000-0000-0000-0000-000000000000/ca')).statusCode).toBe(404);
+  });
+
   it('stores validated rule overrides per event and refuses to start with invalid ones (sys-01)', async () => {
     const url = `/api/admin/events/${eventId}/rules`;
     expect((await app.inject({ method: 'GET', url, cookies: cookies.a })).statusCode).toBe(403);

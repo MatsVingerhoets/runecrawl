@@ -3,6 +3,7 @@ export * from './engine.js';
 export * from './validate.js';
 export * from './view.js';
 export * from './rules.js';
+export * from './ca.js';
 export * from './items.js';
 export * from './crypt.js';
 export * from './rng.js';

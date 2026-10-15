@@ -21,6 +21,8 @@ export interface DropRequirement {
 
 export interface DropTask {
   title: string;
+  /** The OSRS activity it belongs to (`ACTIVITIES` in ca.ts), so Combat Achievements can attach to it (ca-01). */
+  activity?: string;
   /**
    * Alternatives: the task is complete when ANY option is satisfied; an option is satisfied when
    * ALL its requirements are met. "A or B" → [[A], [B]]; "A and B" → [[A, B]].

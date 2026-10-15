@@ -76,6 +76,7 @@ async function call(
 export function AdminPage() {
   const [ov, setOv] = useState<Overview | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [rulesRev, setRulesRev] = useState(0); // the CA list follows saved rules (ca.enabled / ca.disabled)
   const reload = useCallback(async () => {
     const res = await fetch("/api/admin/overview");
     if (res.ok) setOv((await res.json()) as Overview);
@@ -223,7 +224,14 @@ export function AdminPage() {
         )}
       </section>
 
-      {ev && <RulesPanel key={ev.id} eventId={ev.id} />}
+      {ev && (
+        <RulesPanel
+          key={ev.id}
+          eventId={ev.id}
+          onSaved={() => setRulesRev((n) => n + 1)}
+        />
+      )}
+      {ev && <CaPanel key={`ca-${ev.id}`} eventId={ev.id} rev={rulesRev} />}
       {ev && (
         <RewardsPanel key={`rw-${ev.id}`} eventId={ev.id} teams={ov.teams} />
       )}
@@ -487,7 +495,13 @@ interface RulesResponse {
  * Event rules (sys-01): the event stores only what differs from the dev defaults; the server validates every save and
  * rejects it whole when anything is wrong. The effective rules (defaults + overrides) are shown read-only.
  */
-function RulesPanel({ eventId }: { eventId: string }) {
+function RulesPanel({
+  eventId,
+  onSaved,
+}: {
+  eventId: string;
+  onSaved: () => void;
+}) {
   const url = `/api/admin/events/${eventId}/rules`;
   const [data, setData] = useState<RulesResponse | null>(null);
   const [text, setText] = useState("");
@@ -518,7 +532,10 @@ function RulesPanel({ eventId }: { eventId: string }) {
     setNote(
       r.ok ? { ok: true, text: "rules saved" } : { ok: false, text: r.error! },
     );
-    if (r.ok) await load();
+    if (r.ok) {
+      await load();
+      onSaved();
+    }
   };
   const submit = () => {
     try {
@@ -566,6 +583,107 @@ function RulesPanel({ eventId }: { eventId: string }) {
           <summary>Effective rules</summary>
           <pre>{JSON.stringify(data.effective, null, 2)}</pre>
         </details>
+      )}
+    </section>
+  );
+}
+
+interface CaRow {
+  id: string;
+  name: string;
+  task: string;
+  activityName: string;
+  officialTier: string;
+  dungeonTier: string;
+  contexts: string[];
+  expectedMinutes: number;
+  detection:
+    | { mode: "ca-unlock"; taskName: string }
+    | { mode: "kill-time"; boss: string; underSeconds: number }
+    | { mode: "manual" };
+  notes?: string;
+  ownerReview: boolean;
+  enabledHere: boolean;
+}
+const clock = (s: number) =>
+  s >= 3600 || s % 60 === 0 && s >= 600
+    ? `${Math.floor(s / 60)} min`
+    : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const detectionText = (d: CaRow["detection"]) =>
+  d.mode === "kill-time"
+    ? `${d.boss} kill under ${clock(d.underSeconds)}`
+    : d.mode === "ca-unlock"
+      ? "CA unlock (Dink)"
+      : "screenshot";
+
+/**
+ * Combat Achievements (ca-01): the registry, read-only, with each CA's state for this event. Switch CAs on or off with
+ * `ca.enabled` / `ca.disabled` in the rules above.
+ */
+function CaPanel({ eventId, rev }: { eventId: string; rev: number }) {
+  const [rows, setRows] = useState<CaRow[] | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/admin/events/${eventId}/ca`)
+      .then(async (res) => {
+        if (!active) return;
+        if (res.ok) setRows(((await res.json()) as { cas: CaRow[] }).cas);
+        else setNote(`cannot load Combat Achievements (HTTP ${res.status})`);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [eventId, rev]);
+  return (
+    <section>
+      <h2>Combat Achievements</h2>
+      <p className="hint">
+        Read-only registry. Turn one off for this event with{" "}
+        <code>{'{ "ca": { "disabled": ["vorkath-speed-runner"] } }'}</code> in
+        the rules.
+      </p>
+      {note && <p className="bad">{note}</p>}
+      {rows && (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>On</th>
+                <th>Name</th>
+                <th>Activity</th>
+                <th>OSRS tier</th>
+                <th>Dungeon tier</th>
+                <th>Contexts</th>
+                <th>Detection</th>
+                <th>~min</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((c) => (
+                <tr key={c.id} className={c.enabledHere ? "" : "muted"}>
+                  <td>{c.enabledHere ? "✓" : "off"}</td>
+                  <td title={c.task}>
+                    {c.name}
+                    <div className="muted">{c.id}</div>
+                  </td>
+                  <td>{c.activityName}</td>
+                  <td>{c.officialTier}</td>
+                  <td>{c.dungeonTier}</td>
+                  <td>{c.contexts.join(", ")}</td>
+                  <td>{detectionText(c.detection)}</td>
+                  <td>{c.expectedMinutes}</td>
+                  <td>
+                    {c.ownerReview && <span className="bad">owner review </span>}
+                    {c.notes}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

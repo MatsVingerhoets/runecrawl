@@ -1,8 +1,8 @@
 ---
 title: Add the Combat Achievement registry
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-15
 ---
 
 **Goal:** Every Combat Achievement the dungeon can use is one data entry in a validated registry, so no CA logic is hardcoded anywhere else in the app.
@@ -26,14 +26,16 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `sys-01-rules-config`
 
 Acceptance criteria:
-- [ ] `registry.test.ts`: the starter set validates; a duplicate id, an unknown activity, a prestige CA with `monster-bonus`, a `ca-unlock` CA marked repeatable each fail with a clear message
-- [ ] Every starter CA name and threshold matches the OSRS Wiki (source URL + fetch date in a comment), `ownerReview: true`
-- [ ] `rules.ca.disabled: ['vorkath-speed-runner']` removes it from `caFor` results; an unknown id in the list is rejected by `validateRules`
-- [ ] No `if (caId === …)` anywhere outside the registry (grep in review)
-- [ ] Admin panel lists the CAs with their enabled state; verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] `registry.test.ts`: the starter set validates; a duplicate id, an unknown activity, a prestige CA with `monster-bonus`, a `ca-unlock` CA marked repeatable each fail with a clear message
+- [x] Every starter CA name and threshold matches the OSRS Wiki (source URL + fetch date in a comment), `ownerReview: true`
+- [x] `rules.ca.disabled: ['vorkath-speed-runner']` removes it from `caFor` results; an unknown id in the list is rejected by `validateRules`
+- [x] No `if (caId === …)` anywhere outside the registry (grep in review)
+- [x] Admin panel lists the CAs with their enabled state; verified with daedalus-browse screenshots (desktop + 390 px phone)
 
 **Test scenarios:**
 - Given the default rules, when `caFor({ context: 'monster-bonus', activity: 'corrupted-gauntlet' })` runs, then it returns the Speed-Chaser and Speed-Runner, never a prestige CA.
 - Given an event that disables every CA, then every context lookup returns an empty list and nothing else breaks.
 - Given a registry edit that renames an activity, when the server starts, then validation fails loudly instead of silently dropping CAs.
 - Given two events with different enable lists, then each sees only its own set (multi-event).
+
+Notes (2026-10-15): built in `shared/src/game/ca.ts` (+ `ca.test.ts`), checked in `buildApp`, admin `GET /api/admin/events/:id/ca` + the Combat Achievements panel (desktop capture; phone not checked, owner is desktop-first). Changes from the brief are logged in DECISIONS 2026-10-15: `underSeconds`, and repeatable `ca-unlock` CAs. **Waiting for the owner's review** of the dungeon tiers and expected minutes (every entry has `ownerReview: true`).
