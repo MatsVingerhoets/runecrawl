@@ -1,9 +1,16 @@
 ---
 title: Show optional CA objectives on Monster Rooms
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-15
 ---
+
+**Built 2026-10-15 (awaiting the owner's verdict on the badge):** the owner approved the narrower shape on 2026-10-15 ("i think those can work"): a board badge plus a hero line, with no task panel. The owner's standing rules (no text panels during play, desktop-first) replace the panel and 390-px items below.
+- Badge `ui_marker_ca_01`: crossed swords, 11×11 text map in `scripts/marker-kit.mjs` (crimson blades, gold hilts). It sits on the content kit's marker slot (room top-left) via `PixiBoard.tsx`, at alpha 0.4 once done or forfeited. One CA crimson for now, not per-tier colours (the dev board only has extreme-tier rooms).
+- `RoomView.caBonus` carries `{ caId, state, reward }`; the reward is the event's `ca.tierRewards[dungeonTier]`.
+- Hero line `caBonusLine()` (`rewardText.ts`, tests), said once on walking in via `useCaBonusLine` (App + the walk preview), never on a page load: "This room holds a Combat Achievement: <name>. Do it here for a rare item."
+- Not built: the one-time-unlock hint and the screenshot claim. Both belong to `manual-upload-approval`.
+- Try it: `/preview?scene=walk&room=sewers-1-3`, clear the room, then walk east into `sewers-1-4`.
 
 **Goal:** Players see a Monster Room's optional CA bonus before entering (when the task is known) and while doing it, clearly marked as optional, with its tier, reward and state.
 

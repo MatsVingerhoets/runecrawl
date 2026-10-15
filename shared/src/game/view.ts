@@ -1,5 +1,6 @@
 import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
-import { DEFAULT_RULES, type EventRules, type RelicId } from './rules.js';
+import { DEFAULT_RULES, type EventRules, type RelicId, type TierReward } from './rules.js';
+import { caById } from './ca.js';
 import { effectiveTask, modifierSummary } from './modifiers.js';
 import { activeEffects, type ActiveEffect } from './effects.js';
 import { caBonusState, type CaBonusState } from './caBonus.js';
@@ -39,7 +40,7 @@ export interface RoomView {
   /** Chest present (contents unknown until opened); emptied = already taken by some team. Never the mimic flag. */
   chest?: { emptied: boolean };
   /** The room's optional Combat Achievement (ca-04): like a task, only for visited rooms or `intel.content`. */
-  caBonus?: { caId: string; state: CaBonusState };
+  caBonus?: { caId: string; state: CaBonusState; reward: TierReward };
   /** A Trial Chamber's challenge (room-types-01): like a task, only for visited rooms or `intel.content`. */
   trial?: { task: DropTask };
   /** A crypt's task (crypt-04), same visibility as `trial`. */
@@ -151,7 +152,7 @@ export function knownRooms(board: Board, state: TeamState): Set<RoomId> {
  * Fog-of-war projection of the authoritative state. This is the ONLY shape that may leave the server.
  * `revealAll` (admin preview only) exposes every room and edge; chest contents stay hidden even then.
  */
-export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands' | 'crypt'> = DEFAULT_RULES): TeamView {
+export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands' | 'crypt' | 'ca'> = DEFAULT_RULES): TeamView {
   const fog = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
   // crypt-02: the Tomb-Seer's Eye adds the ring beyond the fog as kind-only intel (computed, never stored)
   const seen = !revealAll && state.relics.includes('tomb-seers-eye') ? seerRing(board, fog) : new Set<RoomId>();
@@ -181,7 +182,10 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     }
     if (state.bypassed.includes(id)) view.bypassed = true;
     // ca-04: the room's optional CA, wherever its task is visible; earned, or forfeited by passing the room with a Cloak
-    if (content && r.caBonus) view.caBonus = { caId: r.caBonus.caId, state: caBonusState(state, id) };
+    if (content && r.caBonus) {
+      const def = caById(r.caBonus.caId);
+      if (def) view.caBonus = { caId: def.id, state: caBonusState(state, id), reward: rules.ca.tierRewards[def.dungeonTier] };
+    }
     if (content && r.chest) view.chest = { emptied: emptiedChests.includes(id) }; // never `mimic` (room-types-01)
     if (content && r.trial) view.trial = { task: r.trial.task };
     if (content && r.crypt) {

@@ -177,7 +177,7 @@ describe.skipIf(!handle)('Dink webhook', () => {
     expect(r.json()).toEqual({ ca: ['doom-racer'], duplicates: [], bonus: ['doom-racer'] });
     const view = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookie })).json().view;
     expect(view.pendingRewards).toEqual([expect.objectContaining({ source: 'ca-bonus', ca: 'doom-racer', room })]);
-    expect(view.rooms.find((x: { id: string }) => x.id === room).caBonus).toEqual({ caId: 'doom-racer', state: 'done' });
+    expect(view.rooms.find((x: { id: string }) => x.id === room).caBonus).toMatchObject({ caId: 'doom-racer', state: 'done' });
     expect(view.state.currentRoomDone).toBe(false); // the room's own task is untouched
     expect((await app.inject({ method: 'POST', url: url(), payload: { ...ca, content: 'again in the bonus room' } })).json()).toEqual({ ca: ['doom-racer'], duplicates: [] }); // counted, no second bonus
     await db.update(schema.events).set({ rules: {} }).where(eq(schema.events.id, eventId));

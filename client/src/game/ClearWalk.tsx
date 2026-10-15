@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { buildTeamView, DEFAULT_RULES, initialState, move, teleport, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
+import type { Speech } from './hotbarUse';
 import { PixiBoard } from './PixiBoard';
+import { useCaBonusLine } from './useCaBonusLine';
 import { previewTeams } from './previewFixture';
 
 /**
@@ -10,8 +12,14 @@ import { previewTeams } from './previewFixture';
  */
 export default function ClearWalk() {
   const board = useMemo<Board>(() => buildPlaceholder(DEFAULT_RULES), []);
-  const [state, setState] = useState<TeamState>(() => initialState(board));
+  // `&room=<id>` starts the walk in that room (e.g. a CA bonus room, ca-05)
+  const [state, setState] = useState<TeamState>(() => {
+    const s = initialState(board), at = new URLSearchParams(window.location.search).get('room');
+    return at && board.rooms[at] ? { ...s, currentRoom: at, visited: [at], currentRoomDone: false } : s;
+  });
   const view = useMemo(() => buildTeamView(board, state, []), [board, state]);
+  const [speech, setSpeech] = useState<Speech | null>(null);
+  useCaBonusLine(view, setSpeech);
   const onMove = useCallback((to: string) => setState((s) => {
     const r = move(board, s, to);
     if (r.ok) return r.state;
@@ -24,7 +32,7 @@ export default function ClearWalk() {
   return (
     <main className="splash">
       <p className="hint">Click a neighbouring room to walk in · click your own room to clear it · <a href="/preview?scene=walk">start over</a></p>
-      <PixiBoard view={view} teams={teams} myTeamId="me" onMove={onMove} onHere={onHere} clearBarriers />
+      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} onMove={onMove} onHere={onHere} clearBarriers />
     </main>
   );
 }

@@ -10,6 +10,7 @@ import { hereAction } from './game/hud';
 import { ItemModal } from './game/ItemModal';
 import { ModalSprite } from './game/ModalFrame';
 import { itemIcon } from './game/itemIcon';
+import { useCaBonusLine } from './game/useCaBonusLine';
 import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { RewardModal } from './game/RewardModal';
@@ -102,6 +103,7 @@ export function App() {
     const v = game?.view;
     return v && freeMove ? withFreeMoves(v) : v;
   }, [game, freeMove]);
+  useCaBonusLine(view, setSpeech);
   const onUseKey = useCallback((to: string) => void act('use-key', { to }), [act]);
   // item refusals are said by the hero, not printed under the board
   // the hero reports a refusal, or an outcome the board cannot show (a stolen item, a Shield that blocked it)

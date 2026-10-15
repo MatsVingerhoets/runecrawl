@@ -46,5 +46,13 @@
     "screenW": 20,
     "screenH": 18,
     "note": "Marker kit ticket 1 (art/CONTENT-KIT.md, ui_marker_*): one-way passage arrow pointing east, rotated per direction by the renderer, on the corridor centre; authored by scripts/marker-kit.mjs (10×9 authored)."
+  },
+  {
+    "name": "ui_marker_ca_01",
+    "w": 11,
+    "h": 11,
+    "screenW": 22,
+    "screenH": 22,
+    "note": "ca-05: the Combat Achievement badge on a Monster Room with a CA bonus — crossed swords, crimson blades + gold hilts, authored by scripts/marker-kit.mjs (11×11 authored); dimmed by the renderer once done or forfeited."
   }
 ]

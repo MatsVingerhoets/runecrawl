@@ -5,7 +5,7 @@ import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamV
 import { agoLabel } from './ago';
 import { posKey } from './hotbarUse';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre, CONTENT_SLOTS } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -435,6 +435,9 @@ const darken = (color: number, f: number) => {
  * `cell.content` — sprites on their lane contact points (placement rules) and the label (label rules).
  * Swap a sprite name in the config and nothing else changes.
  */
+/** The Combat Achievement badge on a Monster Room with a CA bonus (ca-05, scripts/marker-kit.mjs). */
+const CA_BADGE = 'ui_marker_ca_01';
+
 function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal = false): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
@@ -718,6 +721,14 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         sprites.alpha = veilNow(scene.fog.shows.get(key)!, now);
         scene.fog.veilObjs.push({ g: sprites, key, tweens: scene.fog.shows });
         const cell = roomContent(o, dim, mc, sprites, !!r.portal); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
+        // ca-05: a Monster Room's optional Combat Achievement — the crossed-swords badge in the marker slot (left lane, top),
+        // faded once this team earned it or passed the room with a Cloak; it fades with the room's other content
+        if (r.caBonus && hasArt(CA_BADGE)) {
+          const badge = sprite(CA_BADGE), slot = CONTENT_SLOTS.marker;
+          badge.position.set(slot.cx - Math.round(badge.width / 2), slot.cy - badge.height);
+          if (r.caBonus.state !== 'open') badge.alpha = 0.4;
+          sprites.addChild(badge);
+        }
         makeInteractive(cell, r);
         contents.addChild(cell);
       }

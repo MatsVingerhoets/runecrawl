@@ -47,9 +47,9 @@ describe('Monster-room CA bonus (ca-04)', () => {
 
   it('the team view shows the bonus where the task is visible, with its state', () => {
     const v = buildTeamView(board, inA(), []);
-    expect(v.rooms.find((r) => r.id === 'a')!.caBonus).toEqual({ caId: CA, state: 'open' });
+    expect(v.rooms.find((r) => r.id === 'a')!.caBonus).toEqual({ caId: CA, state: 'open', reward: DEFAULT_RULES.ca.tierRewards.extreme });
     const done = buildTeamView(board, earn(inA()).state, []);
-    expect(done.rooms.find((r) => r.id === 'a')!.caBonus).toEqual({ caId: CA, state: 'done' });
+    expect(done.rooms.find((r) => r.id === 'a')!.caBonus).toEqual({ caId: CA, state: 'done', reward: DEFAULT_RULES.ca.tierRewards.extreme });
     const hidden: Board = { ...board, rooms: { ...board.rooms, b: { ...board.rooms.b!, task: { ...board.rooms.b!.task!, activity: 'corrupted-gauntlet' }, caBonus: { caId: CA } } } };
     const far = buildTeamView(hidden, initialState(hidden), []); // 'b' is in the next labyrinth: its task, and so its bonus, stay hidden
     expect(far.rooms.find((r) => r.id === 'b')?.caBonus).toBeUndefined();

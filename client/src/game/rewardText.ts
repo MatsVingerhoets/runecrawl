@@ -1,4 +1,4 @@
-import { caById, itemName, ordinal, RELIC_TEXT, type PendingReward, type RelicId, type TeamView } from '@runecrawl/shared';
+import { caById, itemName, ordinal, RELIC_TEXT, type PendingReward, type RelicId, type RoomView, type TeamView } from '@runecrawl/shared';
 import { EXIT_DOOR_MS } from './roomKit';
 
 /** "a Shield" / "an Oracle Eye" / "a Vault Rune" — the article the hero and the modal use. */
@@ -70,4 +70,13 @@ export function historyLine(row: { source: string; pool: string | null; rarity: 
   const mods = row.modifiers.filter((m) => !(row.source === 'scavenger' && m === 'scavenger-bag')); // the bag's own extra does not list itself
   const tail = mods.length ? ` · ${mods.map((m) => itemName(m)).join(', ')}` : '';
   return `${what} — ${where}${who}${tail}`;
+}
+
+/** ca-05: the hero's line on walking into a room whose Combat Achievement bonus is still open; null otherwise. */
+export function caBonusLine(bonus: RoomView['caBonus']): string | null {
+  const ca = bonus?.state === 'open' ? caById(bonus.caId) : undefined;
+  if (!bonus || !ca) return null;
+  const { items, rarity } = bonus.reward;
+  const pays = items === 1 ? `${/^[aeiou]/.test(rarity) ? 'an' : 'a'} ${rarity} item` : `${items} ${rarity} items`;
+  return `This room holds a Combat Achievement: ${ca.name}. Do it here for ${pays}.`;
 }

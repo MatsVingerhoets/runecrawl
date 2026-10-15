@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PendingReward } from '@runecrawl/shared';
-import { anItem, choosePoolText, choosePoolTitle, CHOOSE_POOL_TEXT, grantedLine, historyLine, holdsForBossSequence, offerAsk, offerTitle, rerollLine } from './rewardText';
+import { anItem, caBonusLine, choosePoolText, choosePoolTitle, CHOOSE_POOL_TEXT, grantedLine, historyLine, holdsForBossSequence, offerAsk, offerTitle, rerollLine } from './rewardText';
 
 const p = (over: Partial<PendingReward>): PendingReward => ({ id: 'p', source: 'monster', stage: 'offer', room: 'a', pool: 'buff', items: [{ item: 'shield', rarity: 'rare' }], mode: 'all', modifiers: [], createdAt: '2026-10-02T00:00:00Z', ...over });
 
@@ -64,5 +64,18 @@ describe("Forager's Pouch offers (crypt-03)", () => {
     expect(choosePoolText({ source: 'monster' })).toBe(CHOOSE_POOL_TEXT);
     const offer = { id: 'p', source: 'pouch', stage: 'offer', room: 'a', pool: 'buff', items: [{ item: 'shield', rarity: 'common' }], mode: 'all', modifiers: [], createdAt: '' } as PendingReward;
     expect(offerAsk(offer)).toBe("Your full Forager's Pouch, from the Buff pool. Take it?");
+  });
+});
+
+describe('caBonusLine (ca-05)', () => {
+  it('names the open CA and what it pays', () => {
+    expect(caBonusLine({ caId: 'doom-racer', state: 'open', reward: { items: 1, rarity: 'rare' } })).toBe('This room holds a Combat Achievement: Doom Racer. Do it here for a rare item.');
+    expect(caBonusLine({ caId: 'doom-racer', state: 'open', reward: { items: 1, rarity: 'uncommon' } })).toMatch(/for an uncommon item\.$/);
+    expect(caBonusLine({ caId: 'doom-racer', state: 'open', reward: { items: 2, rarity: 'legendary' } })).toMatch(/for 2 legendary items\.$/);
+  });
+  it('stays quiet once done or forfeited, or without a bonus', () => {
+    expect(caBonusLine({ caId: 'doom-racer', state: 'done', reward: { items: 1, rarity: 'rare' } })).toBeNull();
+    expect(caBonusLine({ caId: 'doom-racer', state: 'forfeited', reward: { items: 1, rarity: 'rare' } })).toBeNull();
+    expect(caBonusLine(undefined)).toBeNull();
   });
 });
