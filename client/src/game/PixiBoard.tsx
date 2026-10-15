@@ -5,7 +5,7 @@ import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamV
 import { agoLabel } from './ago';
 import { posKey } from './hotbarUse';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre, CONTENT_SLOTS } from './roomKit';
+import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -436,8 +436,6 @@ const darken = (color: number, f: number) => {
  * Swap a sprite name in the config and nothing else changes.
  */
 /** The Combat Achievement badge on a Monster Room with a CA bonus (ca-05, scripts/marker-kit.mjs). */
-const CA_BADGE = 'ui_marker_ca_01';
-
 function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal = false): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
@@ -513,12 +511,12 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
  * already open when we first saw it draws nothing. The idle loop runs on a shared clock, so redraws never restart it.
  * The preview scene (`BARRIER_PREVIEW`) picks the kinds and dissolves every loop. `flip`: the side sheet leans west.
  */
-function drawBarrier(scene: Scene, contents: Container, key: string, kind: BarrierKind | null, open: boolean, dir: 'h' | 'v', o: { x: number; y: number }, flip: boolean, demo = false): void {
+function drawBarrier(scene: Scene, contents: Container, key: string, kind: BarrierKind | null, open: boolean, dir: 'h' | 'v', o: { x: number; y: number }, flip: boolean, demo = false, mark?: BarrierKind): void {
   const t = performance.now(), was = scene.barriers.get(key);
   const now = nextBarrierState(was, open, t);
   scene.barriers.set(key, now);
-  if (!kind || now.state === 'open' || !barrierReady(kind, dir) || (demo && open)) return;
-  const b = makeBarrier(kind, dir, loopFrameAt(t));
+  if (!kind || now.state === 'open' || !barrierReady(kind, dir) || (mark && !barrierReady(mark, dir)) || (demo && open)) return;
+  const b = makeBarrier(kind, dir, loopFrameAt(t), mark);
   const fc = corridorFloorCentre(dir);
   b.view.position.set(o.x + fc.x, o.y + fc.y);
   if (flip) b.view.scale.x = -1; // the east-leaning sprite mirrored (owner: the right one is the left one mirrored)
@@ -551,6 +549,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const known = (r: RoomView | undefined) => !!r && (r.visited || !!revealAll);
   /** This team cleared the room: its task done (or passed with a Cloak), or a visited room without a task. */
   const cleared = (r: RoomView | undefined) => !!r && (r.id === cur ? view.state.currentRoomDone : !!r.completed || !!r.bypassed || (r.visited && !r.task));
+  // ca-05 (owner): a corridor into a room with an open CA bonus shows the crossed swords on its barrier, no tag on the room;
+  // not the bonus room you stand in, or its exits would read as bonuses in the rooms beyond
+  const caBonusOpen = (r: RoomView | undefined) => !!r && r.id !== cur && r.caBonus?.state === 'open' && !cleared(r);
   const cellOrigin = (lab: LabLayout, x: number, y: number) => ({ x: lab.ox + x * PITCH, y: lab.oy + y * PITCH });
 
   const plates = new Container();
@@ -721,14 +722,6 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         sprites.alpha = veilNow(scene.fog.shows.get(key)!, now);
         scene.fog.veilObjs.push({ g: sprites, key, tweens: scene.fog.shows });
         const cell = roomContent(o, dim, mc, sprites, !!r.portal); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
-        // ca-05: a Monster Room's optional Combat Achievement — the crossed-swords badge in the marker slot (left lane, top),
-        // faded once this team earned it or passed the room with a Cloak; it fades with the room's other content
-        if (r.caBonus && hasArt(CA_BADGE)) {
-          const badge = sprite(CA_BADGE), slot = CONTENT_SLOTS.marker;
-          badge.position.set(slot.cx - Math.round(badge.width / 2), slot.cy - badge.height);
-          if (r.caBonus.state !== 'open') badge.alpha = 0.4;
-          sprites.addChild(badge);
-        }
         makeInteractive(cell, r);
         contents.addChild(cell);
       }
@@ -755,7 +748,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           if (edge.door && seen) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, doorKind(lab, edge.door, x, y, dir), edge.door.open, dir, o, dir === 'h' && edge.to === r.id, BARRIER_PREVIEW.on);
           // uncleared barriers: a plain corridor stays sealed in purple until both its rooms are cleared; it leans into the uncleared one
           // only beside rooms the team walked (not the admin reveal): ~150 animated barriers over a revealed board stalled the page
-          else if (props.clearBarriers && (r.visited || !!neighbour?.visited) && !edge.teleport) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, 'shortcut', cleared(r) && cleared(neighbour), dir, o, dir === 'h' && !cleared(r));
+          else if (props.clearBarriers && (r.visited || !!neighbour?.visited) && !edge.teleport) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, 'shortcut', cleared(r) && cleared(neighbour), dir, o, dir === 'h' && !cleared(r), false, caBonusOpen(r) || caBonusOpen(neighbour) ? 'challenge' : undefined);
           if (!known(r)) continue;
           if (edge.oneWay) { // one-way passage: the kit marker (marker-kit 1), pointing along the allowed direction
             const ar = sprite('ui_marker_oneway_01');

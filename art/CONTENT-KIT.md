@@ -151,7 +151,7 @@ optional: true, $comment: "Content kit ticket N: …" }`, atlas frame = the name
 | `content_` — architecture and containers | `content_entrance_01`, `content_chest_01`, `content_chest_open_01`, `content_chest_damaged_01`, `content_urn_01`, `content_key_01` |
 | `enemy_` — encounter sprites | `enemy_skeleton_01`, `enemy_rat_01`, `enemy_zombie_01`, `enemy_ghoul_01`, `enemy_slime_01`, `enemy_hill_giant_01`, `enemy_moss_giant_01` |
 | `reward_` — dropped/loot objects | `reward_bones_01`, `reward_bait_01`, `reward_big_bones_01` |
-| `ui_marker_` — gameplay markers drawn in the world | `ui_marker_oneway_01` (done, marker-kit-01: an east-pointing arrow the renderer rotates), `ui_marker_ca_01` (ca-05: crossed swords on a CA-bonus room, marker slot, built by `scripts/marker-kit.mjs`), `ui_marker_boss_01`, `ui_marker_locked_01` (the key sprite + gate cover locked doors today) |
+| `ui_marker_` — gameplay markers drawn in the world | `ui_marker_oneway_01` (done, marker-kit-01: an east-pointing arrow the renderer rotates), `ui_marker_boss_01`, `ui_marker_locked_01` (the key sprite + gate cover locked doors today) |
 
 Rejected takes → `art/gen/candidates/<name>-takeN.png`; every generation logged in
 `art/PROMPTS.md` (batch 8) with style, size, palette, references, prompt, cost, verdict.

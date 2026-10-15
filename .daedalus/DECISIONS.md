@@ -3,10 +3,11 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
 - 2026-10-15 — **CA bonus on the board (ca-05):**
-  - The board shows it with a crossed-swords badge (`ui_marker_ca_01`, on the marker slot) and a hero line on walking in. There is no task panel line (owner rule: no text panels during play), and phone checks are dropped (desktop-first).
-  - Done and forfeited bonuses keep the badge at 40 % alpha. That way a team can still see where the bonus was, and the badge can't be mistaken for an open one.
+  - The board marks it on the barrier, not the room. The purple uncleared barrier into a bonus room swaps its knot for the crimson crossed swords. Owner: "adjust the icon on the barrier instead of adding a random tag to the room"; the room badge `ui_marker_ca_01` was dropped.
+  - The hero speaks a line on walking in. There is no task panel line (owner rule: no text panels during play), and phone checks are dropped (desktop-first).
+  - The bonus room you stand in leaves its exits plain; otherwise they would read as bonuses in the rooms beyond. A done, forfeited or cleared bonus shows no swords.
   - The hero line fires only on a move into the room, never on a page load, so it can't repeat on every reload.
-  - The badge uses a single CA crimson for now, not per-tier colours. Tier colours come in when a second tier appears on the board (ca-07 / ca-10).
+  - The swords keep their crimson on the purple field rather than being re-baked purple: they read clearly, and they carry the CA colour.
 
 - 2026-10-15 — **CA bonus on Monster Rooms (ca-04):**
   - The bonus rules (`ca.monsterBonusChance`, `monsterBonusMaxPerLabyrinth`, `ca.enabled` / `ca.disabled`) are part of `boardShape`, so they're locked while an event runs, like the room rules. The admin error now says "room, crypt and CA rules shape the board".

@@ -13,7 +13,8 @@ export type BarrierKind = 'shortcut' | 'vault' | 'crypt' | 'challenge';
 export type BarrierDir = 'v' | 'h';
 /**
  * The gate kinds with art (shortcut = the approved purple master, vault = amber eye, crypt = grey femurs, challenge = crimson
- * swords). `shortcut` is only the purple art's id now: since 2026-10-15 it marks a corridor next to an uncleared room.
+ * swords). `shortcut` is only the purple art's id now: since 2026-10-15 it marks a corridor next to an uncleared room. The
+ * challenge's sheets are unused since the Challenge Doors were dropped; its swords mark the way into a CA-bonus room (ca-05).
  */
 export const BARRIER_KINDS: readonly BarrierKind[] = ['shortcut', 'vault', 'crypt', 'challenge'];
 
@@ -76,19 +77,22 @@ export interface Barrier {
   reset(): void;
 }
 
-/** A barrier of `kind` across a corridor (`o`: 'v' face-on, 'h' side view); the view is centred on the frame's centre. */
-export function makeBarrier(kind: BarrierKind, o: BarrierDir, startFrame = 0): Barrier {
+/**
+ * A barrier of `kind` across a corridor (`o`: 'v' face-on, 'h' side view); the view is centred on the frame's centre.
+ * `mark` swaps the emblem for another kind's (ca-05: the purple barrier into a CA-bonus room carries the crossed swords).
+ */
+export function makeBarrier(kind: BarrierKind, o: BarrierDir, startFrame = 0, mark: BarrierKind = kind): Barrier {
   const view = new Container();
   const idle = sheetFrames(kind, o).map((n) => tex(n)), goneSheet = sheetDissolve(kind, o).map((n) => tex(n));
   const sheet = new AnimatedSprite(idle);
   const centred = (s: Sprite) => { s.anchor.set(0.5, 0.5); return s; };
   sheet.position.set(SHEET_CROP[o].x - BARRIER_FRAME[o].w / 2, SHEET_CROP[o].y - BARRIER_FRAME[o].h / 2);
   const emblem = new Container();
-  const base = centred(new Sprite(tex(emblemName(kind, o, 'base'))));
-  const mid = centred(new Sprite(tex(emblemName(kind, o, 'mid'))));
-  const light = centred(new Sprite(tex(emblemName(kind, o, 'light'))));
+  const base = centred(new Sprite(tex(emblemName(mark, o, 'base'))));
+  const mid = centred(new Sprite(tex(emblemName(mark, o, 'mid'))));
+  const light = centred(new Sprite(tex(emblemName(mark, o, 'light'))));
   emblem.addChild(base, mid, light);
-  const gone = new AnimatedSprite(emblemDissolve(kind, o).map((n) => tex(n)));
+  const gone = new AnimatedSprite(emblemDissolve(mark, o).map((n) => tex(n)));
   centred(gone);
   gone.visible = false;
   view.addChild(sheet, emblem, gone);
