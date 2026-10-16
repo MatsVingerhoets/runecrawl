@@ -86,7 +86,8 @@ export interface EventRules {
   baitChest: { rewardItems: number };
   /** room-types-08: forges per team per anvil; `ownedWeight` multiplies the weight of an item the team already has (owner 2026-10-16: fewer dupes). */
   anvil: { usesPerTeam: number; ownedWeight: number };
-  joker: { usesPerTeam: number };
+  /** room-types-09: swaps per team per Joker's Room; `ownedWeight` as the anvil's (owner 2026-10-16: fewer dupes). */
+  joker: { usesPerTeam: number; ownedWeight: number };
   shrine: { bossDelta: number; reward: { extraRolls: number; minRarity: Rarity; legendaryChanceBonus: number } };
   vault: { reward: { guaranteed: Rarity[]; rolls: number } };
   altar: {
@@ -193,7 +194,7 @@ export const DEFAULT_RULES: EventRules = {
   mimicLure: { fightItems: 2, minRarity: 'uncommon', extraRolls: 1, includeContents: false },
   baitChest: { rewardItems: 0 },
   anvil: { usesPerTeam: 1, ownedWeight: 0.25 },
-  joker: { usesPerTeam: 1 },
+  joker: { usesPerTeam: 1, ownedWeight: 0.25 },
   shrine: { bossDelta: 1, reward: { extraRolls: 1, minRarity: 'rare', legendaryChanceBonus: 0.1 } },
   vault: { reward: { guaranteed: ['rare'], rolls: 1 } },
   altar: {
@@ -301,6 +302,7 @@ const CHECKS: [string, Check][] = [
   ['anvil.usesPerTeam', { int: true, min: 0 }],
   ['anvil.ownedWeight', { chance: true }],
   ['joker.usesPerTeam', { int: true, min: 0 }],
+  ['joker.ownedWeight', { chance: true }],
   ['shrine.bossDelta', { int: true, min: 0 }],
   ['shrine.reward.extraRolls', { int: true, min: 0 }],
   ['shrine.reward.minRarity', { oneOf: RARITIES }],

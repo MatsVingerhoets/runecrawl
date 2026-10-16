@@ -116,11 +116,16 @@ const none = (): RoomActionDef[] => [];
 export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
   anvil: {
     title: "Smith's Anvil",
-    text: () => 'Lay two items of the same rarity on the anvil and the smith forges one random item of the next rarity. Legendary items, runes and bone items cannot be forged.',
+    text: () => 'Lay two items of the same rarity on the anvil and the smith forges one random item of the next rarity. Legendary items, runes, bone items and items in the Sealed Pouch cannot be forged.',
     actions: none, // room-types-08: the picker in the modal (AnvilForge) makes the one action, anvilForgeAction
     ask: (_view, room) => ((room.anvil?.usesLeft ?? 0) > 0 ? null : 'Your team has used this anvil.'),
   },
-  joker: { title: "Joker's Room", text: () => 'Hand the joker one item and he hands back a different random item of the same rarity.', actions: none },
+  joker: {
+    title: "Joker's Room",
+    text: () => 'Hand the joker one item and he hands back a different random item of the same rarity. Runes, bone items and items in the Sealed Pouch stay with you.',
+    actions: none, // room-types-09: the picker in the modal (JokerSwap) makes the one action, jokerSwapAction
+    ask: (_view, room) => ((room.joker?.usesLeft ?? 0) > 0 ? null : 'Your team has used this room.'),
+  },
   shrine: { title: 'Cursed Shrine', text: () => 'Wake the shrine and your next boss demands more from you, but its loot is richer. Only your team is touched by it.', actions: none },
   vault: { title: 'Sealed Vault', text: () => 'The vault is open to you. Its treasure is yours, once.', actions: none },
   altar: { title: 'Blood Altar', text: () => 'Place an offering on the altar. The rarer the offering, the stronger the blessing.', actions: none },
@@ -128,6 +133,9 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
   hall: HALL,
   crypt: CRYPT,
 };
+
+/** The Joker's Room's one action (room-types-09): the item handed over, with the plain confirm (owner 2026-10-16). */
+export const jokerSwapAction = (item: string): RoomActionDef => ({ id: 'swap', label: 'Swap', args: { item }, sure: 'Are you sure? There is no going back.', spend: [], gain: [] });
 
 /** The Smith's Anvil's one action (room-types-08): the two items laid on it, with the plain confirm (owner 2026-10-16). */
 export const anvilForgeAction = (items: readonly string[]): RoomActionDef => ({ id: 'forge', label: 'Forge', args: { items: [...items] }, sure: 'Are you sure? There is no going back.', spend: [], gain: [] });

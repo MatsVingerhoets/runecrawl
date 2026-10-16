@@ -1,8 +1,9 @@
 import type { RoomView, SpecialKind, TeamView } from '@runecrawl/shared';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { AnvilForge } from './AnvilForge';
+import { JokerSwap } from './JokerSwap';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque } from './ModalFrame';
-import { anvilForgeAction, ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, type RoomActionDef, type RoomModalEvent } from './specialRoom';
+import { anvilForgeAction, jokerSwapAction, ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, type RoomActionDef, type RoomModalEvent } from './specialRoom';
 
 const CLOSE_MS = 120;
 /** Longer labels (a Hall trial's CA name, ca-07) drop to the font's 2× grid so they stay on one line in the 272-px button. */
@@ -25,7 +26,7 @@ interface SpecialRoomModalProps {
 export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomModalProps) {
   const [closing, setClosing] = useState(false);
   const [m, setM] = useState(ROOM_MODAL_START);
-  const [picked, setPicked] = useState<string[]>([]); // room-types-08: the items laid on the anvil, kept across Back
+  const [picked, setPicked] = useState<string[]>([]); // room-types-08 / 09: the items laid on the anvil or handed to the joker, kept across Back
   const state = useRef(m);
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -98,6 +99,8 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
               <ModalDivider />
               {room.kind === 'anvil' && (room.anvil?.usesLeft ?? 0) > 0 ? (
                 <AnvilForge view={view} picked={picked} onPicked={setPicked} reason={m.reason} onForge={() => step({ type: 'pick', action: anvilForgeAction(picked) })} />
+              ) : room.kind === 'joker' && (room.joker?.usesLeft ?? 0) > 0 ? (
+                <JokerSwap view={view} picked={picked} onPicked={setPicked} reason={m.reason} onSwap={() => step({ type: 'pick', action: jokerSwapAction(picked[0]!) })} />
               ) : (
                 <p className={`modal-ask${m.reason ? ' is-refused' : ''}`}>{ask}</p>
               )}

@@ -1,9 +1,16 @@
 ---
 title: Add the Joker's Room
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-16
 ---
+
+**BUILT 2026-10-16, waiting for the owner's verdict.** Owner answers: items in the Sealed Pouch cannot be swapped (nor forged at the Anvil), the new item pops up like a reward, and the roll leans toward items the team lacks (`joker.ownedWeight` 0.25).
+- Engine `shared/src/game/joker.ts` (`swapAtJoker`, `swappable`, `jokerUsesLeft`); room action `joker swap { item }` (`server/src/game/rooms/joker.ts`); `RoomView.joker.usesLeft`.
+- The offer has source `joker`, one item, no roll spec (no Lucky Coin reroll, no Greedy Hands), and is logged in `reward_log` when taken.
+- UI `client/src/game/JokerSwap.tsx`: the Anvil's look with one slot, Swap → the plain confirm → the reward pop-up "The joker swapped this for you. Take it?".
+- Tests: `shared/src/game/joker.test.ts`, `server/src/game/rooms/joker.test.ts`, `client/src/game/JokerSwap.test.ts`. Desktop only (owner: no phone work).
+- Try it: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-5-3&items=shield:2,smoke-bomb:1,lucky-coin:1,cloak:1,swap-stone:1
 
 **Goal:** In the Joker's Room a team swaps one owned item for a different random item of exactly the same rarity.
 

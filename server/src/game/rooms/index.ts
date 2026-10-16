@@ -5,6 +5,7 @@ import { viewForTeam, withTeamStates, type GameContext } from '../service.js';
 import { anvilForge } from './anvil.js';
 import { cryptStart } from './crypt.js';
 import { hallChoose } from './hall.js';
+import { jokerSwap } from './joker.js';
 import type { RoomHandlers } from './types.js';
 
 /**
@@ -15,6 +16,7 @@ export const ROOM_ACTIONS: RoomHandlers = {
   anvil: { forge: anvilForge },
   crypt: { start: cryptStart },
   hall: { choose: hallChoose },
+  joker: { swap: jokerSwap },
 };
 
 export type RoomActionOutcome = { ok: true; view: Awaited<ReturnType<typeof viewForTeam>>; detail: Record<string, unknown> } | { ok: false; reason: string };

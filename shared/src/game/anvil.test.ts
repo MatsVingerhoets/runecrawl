@@ -81,7 +81,9 @@ describe("Smith's Anvil (room-types-08)", () => {
     expect(share(0)).toBe(1); // weight 0: never an item the team has, while one is left
   });
 
-  it('a sealed unit is spent last, like any other use (the pouch keeps the rest)', () => {
+  it('items in the Sealed Pouch cannot be forged (owner 2026-10-16); the loose units can, the pouch keeps its own', () => {
+    expect(forge(at({ shield: 2 }, { pouched: { shield: 1 } }), ['shield', 'shield'])).toEqual({ ok: false, reason: 'items in the Sealed Pouch cannot be forged' });
+    expect(forge(at({ shield: 1, 'smoke-bomb': 1 }, { pouched: { 'smoke-bomb': 1 } }), ['shield', 'smoke-bomb'])).toEqual({ ok: false, reason: 'items in the Sealed Pouch cannot be forged' });
     const r = forge(at({ shield: 3 }, { pouched: { shield: 1 } }), ['shield', 'shield']);
     if (!r.ok) throw new Error(r.reason);
     expect([r.state.inventory.shield, r.state.pouched.shield]).toEqual([1, 1]);

@@ -4,7 +4,7 @@
  * toward items the team does not have (`anvil.ownedWeight`). Legendary items, runes and progression items cannot be forged. `rules.anvil.usesPerTeam`
  * forges per anvil, counted in `TeamState.specialUses[room]`. Pure and seeded.
  */
-import { consumeUnit, isProgression, isRune, itemDef, nextRarity } from './items.js';
+import { consumeUnit, isProgression, isRune, itemDef, looseUnits, nextRarity } from './items.js';
 import { roll } from './rewards.js';
 import type { EventRules, Rarity } from './rules.js';
 import type { Board, ItemType, PendingReward, RoomId, TeamState } from './types.js';
@@ -30,7 +30,7 @@ export const ownedItems = (state: Pick<TeamState, 'inventory' | 'armed' | 'pendi
 
 /**
  * One forge (`POST /api/game/room-action` anvil `forge { items: [a, b] }`): only in an anvil with a use left; two
- * owned units (two of the same id need two units; sealed units are spent last), both forgeable and of one rarity. The
+ * owned units outside the Sealed Pouch (two of the same id need two units; owner 2026-10-16: pouched items cannot be forged), both forgeable and of one rarity. The
  * forged item is a `general` item of exactly the next rarity, an item the team already has weighted by
  * `anvil.ownedWeight`, offered like any reward (owner 2026-10-16: it pops up like rewards do) — one item, no Greedy
  * Hands alternatives, no Lucky Coin reroll (no roll spec). Any refusal spends nothing.
@@ -43,6 +43,7 @@ export function forgeAtAnvil(board: Board, state: TeamState, items: unknown, rul
   const [a, b] = items as [ItemType, ItemType];
   const need = a === b ? 2 : 1;
   if ((state.inventory[a] ?? 0) < need || (state.inventory[b] ?? 0) < need) return { ok: false, reason: 'your team does not have those items' };
+  if (looseUnits(state, a) < need || looseUnits(state, b) < need) return { ok: false, reason: 'items in the Sealed Pouch cannot be forged' };
   if (!forgeable(a) || !forgeable(b)) return { ok: false, reason: 'legendary items, runes and bone items cannot be forged' };
   const rarity = itemDef(a)!.rarity;
   if (itemDef(b)!.rarity !== rarity) return { ok: false, reason: 'both items must be of the same rarity' };

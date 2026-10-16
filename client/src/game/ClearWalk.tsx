@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, move, teleport, type Board, type TeamState } from '@runecrawl/shared';
+import { buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, move, swapAtJoker, teleport, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
@@ -21,7 +21,7 @@ export default function ClearWalk() {
   // `&room=<id>` starts the walk in that room (e.g. a CA bonus room, ca-05)
   const [state, setState] = useState<TeamState>(() => {
     const s = initialState(board), at = new URLSearchParams(window.location.search).get('room');
-    // `&items=shield:2,lucky-coin:1` fills the inventory (room-types-08: try the Smith's Anvil)
+    // `&items=shield:2,lucky-coin:1` fills the inventory (room-types-08 / 09: try the Smith's Anvil, the Joker's Room)
     const items = Object.fromEntries((new URLSearchParams(window.location.search).get('items') ?? '').split(',').filter(Boolean).map((p) => { const [id, n] = p.split(':'); return [id!, Number(n ?? 1)]; }));
     // `&reward=pool` opens a Monster Room reward: its pool drawn 70 % Buff / 30 % Sabotage (owner 2026-10-16), only Take it
     const base = { ...s, inventory: { ...s.inventory, ...items } };
@@ -48,6 +48,13 @@ export default function ClearWalk() {
       if (!f.ok) return { reason: f.reason };
       setState(f.state);
       setHidden(f.state.currentRoom); // the forged item pops up as a reward (owner)
+      return true;
+    }
+    if (a.id === 'swap') { // room-types-09: the Joker's Room, played locally
+      const f = swapAtJoker(board, state, a.args?.item, DEFAULT_RULES, Math.random, { id: `swap-${Date.now()}`, now: new Date() });
+      if (!f.ok) return { reason: f.reason };
+      setState(f.state);
+      setHidden(f.state.currentRoom); // the new item pops up as a reward (owner)
       return true;
     }
     if (a.id !== 'choose') return { reason: 'Not in this preview.' };

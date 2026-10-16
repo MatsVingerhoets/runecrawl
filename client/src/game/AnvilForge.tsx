@@ -2,13 +2,20 @@ import { forgeable, itemDef, itemName, nextRarity, RARITIES, type ItemType, type
 import { itemIcon } from './itemIcon';
 import { ModalButton } from './ModalFrame';
 
-/** The team's forgeable items, rarest last, then by name: one slot per item, with how many units are still free. */
-export function forgeableItems(view: TeamView, picked: readonly ItemType[]): { id: ItemType; left: number }[] {
+/**
+ * The team's items that `may` take, rarest last, then by name: one slot per item, with how many units are still free.
+ * Units in the Sealed Pouch never count (owner 2026-10-16: pouched items cannot be forged or swapped).
+ */
+export function loosePickable(view: TeamView, picked: readonly ItemType[], may: (id: ItemType) => boolean): { id: ItemType; left: number }[] {
   return Object.entries(view.state.inventory)
-    .filter(([id, n]) => n > 0 && forgeable(id))
-    .map(([id, n]) => ({ id, left: n - picked.filter((p) => p === id).length }))
+    .map(([id, n]) => ({ id, loose: n - (view.state.pouched?.[id] ?? 0) }))
+    .filter(({ id, loose }) => loose > 0 && may(id))
+    .map(({ id, loose }) => ({ id, left: loose - picked.filter((p) => p === id).length }))
     .sort((a, b) => RARITIES.indexOf(itemDef(a.id)!.rarity) - RARITIES.indexOf(itemDef(b.id)!.rarity) || itemName(a.id).localeCompare(itemName(b.id)));
 }
+
+/** The team's forgeable items (room-types-08). */
+export const forgeableItems = (view: TeamView, picked: readonly ItemType[]) => loosePickable(view, picked, forgeable);
 
 /** The question above the Forge button: what to pick, or what the two picked items become. */
 export function anvilAsk(view: TeamView, picked: readonly ItemType[]): string {

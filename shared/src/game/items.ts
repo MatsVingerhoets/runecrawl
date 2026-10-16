@@ -239,6 +239,9 @@ export function consumeUnit<S extends Pick<TeamState, 'inventory' | 'pouched'>>(
   };
 }
 
+/** The units of `item` outside the Sealed Pouch: the only ones the Anvil and the Joker take (owner 2026-10-16). */
+export const looseUnits = (state: Pick<TeamState, 'inventory' | 'pouched'>, item: ItemType): number => Math.max(0, (state.inventory[item] ?? 0) - (state.pouched[item] ?? 0));
+
 /** One unit arrives (a stolen item, a reward); never sealed. */
 export const addUnit = <S extends Pick<TeamState, 'inventory'>>(state: S, item: ItemType): S => ({ ...state, inventory: { ...state.inventory, [item]: (state.inventory[item] ?? 0) + 1 } });
 

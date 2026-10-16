@@ -2,6 +2,12 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **Joker's Room built the Anvil's way; items in the Sealed Pouch can't go to the Anvil or the Joker (owner).**
+  - Owner: "items inside the pouch cannot be swapped or used for the forge" (they had misread the earlier Anvil question). Only loose units count (`looseUnits`); the pickers list only those, and the server refuses a sealed unit. This replaces the earlier "sealed units may be forged".
+  - The swapped item pops up like a reward (owner), source `joker`, with only Take it and no Lucky Coin / Greedy Hands, same as the Anvil.
+  - The roll leans toward items the team lacks (owner: "yes"): `joker.ownedWeight` 0.25, its own rule so the two rooms can be tuned apart.
+  - Legendaries may be swapped (ticket); runes and bone items may not. No other item of that rarity → refused before anything is spent.
+
 - 2026-10-16 — **The Monster Room reward pool is drawn, not chosen: 70 % Buff, 30 % Sabotage (owner: "i dont like that the user can choose… a split in odds between 30% sabotage and 70% helpfull").**
   - The server draws the pool (`rewards.buffChance` 0.7, editable per event) and rolls the item at once, so the pop-up opens straight on the item with only Take it (plus Reroll / the Greedy Hands pick). The Forager's Pouch draws the same way.
   - Lucky Coin rerolls stay in the drawn pool; leaving the room settles the drawn offer.

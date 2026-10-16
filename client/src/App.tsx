@@ -210,7 +210,7 @@ export function App() {
       setRoomHidden(specialHere?.id ?? null);
       setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: hallChosenLine(chosen, specialHere?.hall?.minutes ?? 60) });
     }
-    if (a.id === 'forge' && r) setRoomHidden(specialHere?.id ?? null); // room-types-08: the forged item pops up as a reward (owner)
+    if ((a.id === 'forge' || a.id === 'swap') && r) setRoomHidden(specialHere?.id ?? null); // room-types-08 / 09: the new item pops up as a reward (owner)
     return r ? true : { reason: refused ?? 'The room changed. Have another look.' };
   }, [act, specialHere?.id, specialHere?.hall?.minutes]);
   useEffect(() => {
