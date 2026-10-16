@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, forgeAtAnvil, hallLeft, initialState, move, teleport, type Board, type TeamState } from '@runecrawl/shared';
+import { buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, move, teleport, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
@@ -23,9 +23,10 @@ export default function ClearWalk() {
     const s = initialState(board), at = new URLSearchParams(window.location.search).get('room');
     // `&items=shield:2,lucky-coin:1` fills the inventory (room-types-08: try the Smith's Anvil)
     const items = Object.fromEntries((new URLSearchParams(window.location.search).get('items') ?? '').split(',').filter(Boolean).map((p) => { const [id, n] = p.split(':'); return [id!, Number(n ?? 1)]; }));
-    // `&reward=pool` opens a Monster Room reward at its Buff / Sabotage step (no "Later" since 2026-10-16)
-    const pool = new URLSearchParams(window.location.search).get('reward') === 'pool' ? [{ id: 'preview-pool', source: 'monster', stage: 'choose-pool' as const, room: at ?? s.currentRoom, items: [], mode: 'all' as const, modifiers: [], createdAt: new Date().toISOString() }] : [];
-    const filled = { ...s, inventory: { ...s.inventory, ...items }, pendingRewards: pool };
+    // `&reward=pool` opens a Monster Room reward: its pool drawn 70 % Buff / 30 % Sabotage (owner 2026-10-16), only Take it
+    const base = { ...s, inventory: { ...s.inventory, ...items } };
+    const entry = { id: 'preview-pool', source: 'monster', stage: 'choose-pool' as const, room: at ?? s.currentRoom, items: [], mode: 'all' as const, modifiers: [], createdAt: new Date().toISOString() };
+    const filled = new URLSearchParams(window.location.search).get('reward') === 'pool' ? drawPoolOffer({ ...base, pendingRewards: [entry] }, entry, DEFAULT_RULES, Math.random).state : base;
     return at && board.rooms[at] ? { ...filled, currentRoom: at, visited: [at], currentRoomDone: !board.rooms[at].task } : filled;
   });
   const view = useMemo(() => buildTeamView(board, state, []), [board, state]);

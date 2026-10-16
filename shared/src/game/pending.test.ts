@@ -17,11 +17,14 @@ const earn = (rules: EventRules = noKeys, seed = 'k') => {
   const before = inA();
   return monsterRewardOn(board, before, complete(before), rules, seededRng(seed), 'p1', now);
 };
+/** A completed room with an unanswered `choose-pool` entry: saves from before 2026-10-16, still answered by `choosePool` / `autoResolve`. */
+const pooled = (): TeamState => ({ ...complete(inA()), pendingRewards: [{ id: 'p1', source: 'monster', stage: 'choose-pool', room: 'a', items: [], mode: 'all', modifiers: [], createdAt: now.toISOString() }] });
 
 describe('monsterRewardOn (reward-02)', () => {
-  it('a first completion of a task room creates exactly one choose-pool entry', () => {
+  it('a first completion of a task room creates exactly one offer, its pool drawn (owner 2026-10-16: no team choice)', () => {
     const r = earn();
-    expect(r.pending).toMatchObject({ id: 'p1', source: 'monster', stage: 'choose-pool', room: 'a', items: [], mode: 'all' });
+    expect(r.pending).toMatchObject({ id: 'p1', source: 'monster', stage: 'offer', room: 'a', mode: 'all' });
+    expect(r.pending!.items).toHaveLength(1);
     expect(r.state.pendingRewards).toEqual([r.pending]);
     expect(r.key).toBeNull();
     expect(r.state.progress).toEqual(complete(inA()).progress); // completion untouched
@@ -51,11 +54,21 @@ describe('monsterRewardOn (reward-02)', () => {
     expect(runeDropFor(board, s0, 'a', DEFAULT_RULES, () => 0)).toBeNull(); // the vault is in another labyrinth
     expect(runeDropFor(board, { ...s0, openedDoors: ['boss2|entry2'] }, 'entry2', DEFAULT_RULES, () => 0)).toBeNull(); // opened: no more Vault Runes
   });
+
+  it('the pool is Buff with rewards.buffChance (0.7), else Sabotage', () => {
+    const pools = Array.from({ length: 400 }, (_, i) => earn(noKeys, `pool${i}`).pending!.pool);
+    const buff = pools.filter((p) => p === 'buff').length / pools.length;
+    expect(buff).toBeGreaterThan(0.62);
+    expect(buff).toBeLessThan(0.78);
+    expect(new Set(pools)).toEqual(new Set(['buff', 'sabotage']));
+    const all = (buffChance: number) => earn({ ...noKeys, rewards: { ...noKeys.rewards, buffChance } }, 'x').pending!.pool;
+    expect([all(1), all(0)]).toEqual(['buff', 'sabotage']);
+  });
 });
 
-describe('choosePool / acceptReward', () => {
+describe('choosePool / acceptReward (saves from before the drawn pool)', () => {
   it('choose-pool rolls an offer from that pool and saves it; accept puts the item in the bag and removes the entry', () => {
-    const s = earn().state;
+    const s = pooled();
     const chosen = ok(choosePool(s, 'p1', 'sabotage', DEFAULT_RULES, seededRng('roll')));
     expect(chosen.pending.stage).toBe('offer');
     expect(chosen.pending.pool).toBe('sabotage');
@@ -74,7 +87,7 @@ describe('choosePool / acceptReward', () => {
     expect(acceptReward(taken.state, 'p1')).toEqual({ ok: false, reason: PENDING_REASONS.taken }); // the second member's tap
   });
   it('a Blood Altar modifier raises the minimum rarity, adds its extra rolls and is consumed and named', () => {
-    const s: TeamState = { ...earn().state, rewardModifiers: [{ id: 'm1', target: 'next-monster', extraRolls: 1, minRarity: 'rare', source: 'blood-altar' }, { id: 'm2', target: 'next-boss', extraRolls: 0, source: 'cursed-shrine' }] };
+    const s: TeamState = { ...pooled(), rewardModifiers: [{ id: 'm1', target: 'next-monster', extraRolls: 1, minRarity: 'rare', source: 'blood-altar' }, { id: 'm2', target: 'next-boss', extraRolls: 0, source: 'cursed-shrine' }] };
     for (const seed of ['a', 'b', 'c', 'd']) {
       const r = ok(choosePool(s, 'p1', 'buff', DEFAULT_RULES, seededRng(seed)));
       expect(r.pending.items).toHaveLength(2);
@@ -95,7 +108,7 @@ describe('choosePool / acceptReward', () => {
 
 describe('autoResolve (leaving the room)', () => {
   it('a choose-pool entry takes the auto pool and its first option; an offer takes its first option; both leave the list', () => {
-    const s = earn().state;
+    const s = pooled();
     const offer = ok(choosePool({ ...s, pendingRewards: [...s.pendingRewards, { ...s.pendingRewards[0]!, id: 'p2' }] }, 'p2', 'sabotage', DEFAULT_RULES, seededRng('o')));
     const r = autoResolve(offer.state, DEFAULT_RULES, (p) => seededRng('auto', p.id));
     expect(r.resolved).toHaveLength(2);
@@ -108,7 +121,7 @@ describe('autoResolve (leaving the room)', () => {
     expect(autoResolve(inA(), DEFAULT_RULES, () => seededRng('x')).resolved).toEqual([]);
   });
   it('withdrawRoomRewards drops the unanswered Monster offer of that room only', () => {
-    const s = earn().state;
+    const s = pooled();
     const other: PendingReward = { ...s.pendingRewards[0]!, id: 'c', source: 'chest' };
     expect(withdrawRoomRewards({ ...s, pendingRewards: [...s.pendingRewards, other] }, 'a').pendingRewards).toEqual([]); // every unanswered offer of the undone room
     expect(withdrawRoomRewards({ ...s, pendingRewards: [...s.pendingRewards, { ...other, room: 'b' }] }, 'a').pendingRewards).toEqual([{ ...other, room: 'b' }]);
@@ -172,7 +185,7 @@ describe('Scavenger Bag (reward-06)', () => {
 describe('Greedy Hands (reward-05)', () => {
   const greedy = (s: TeamState): TeamState => ({ ...s, armed: [...s.armed, { item: 'greedy-hands', since: '2026-10-02T00:00:00Z' }] });
   it('the next pool offer has three distinct items of one rarity, pick one; the armed entry is gone and the log names it', () => {
-    const s = greedy(earn().state);
+    const s = greedy(pooled());
     for (const seed of ['a', 'b', 'c']) {
       const r = ok(choosePool(s, 'p1', 'buff', DEFAULT_RULES, seededRng(seed)));
       expect(r.pending.mode).toBe('pick-one');
@@ -191,14 +204,14 @@ describe('Greedy Hands (reward-05)', () => {
   });
   it('a rarity with fewer candidates than options offers what exists', () => {
     // the sabotage pool has a single legendary (Swap Stone): force a legendary offer through a modifier bonus
-    const s: TeamState = { ...greedy(earn().state), rewardModifiers: [{ id: 'm', target: 'next-monster', extraRolls: 0, legendaryChanceBonus: 1, source: 'cursed-shrine' }] };
+    const s: TeamState = { ...greedy(pooled()), rewardModifiers: [{ id: 'm', target: 'next-monster', extraRolls: 0, legendaryChanceBonus: 1, source: 'cursed-shrine' }] };
     const r = ok(choosePool(s, 'p1', 'sabotage', DEFAULT_RULES, seededRng('x')));
     expect(r.pending.items).toEqual([{ item: 'swap-stone', rarity: 'legendary' }]);
     expect(r.pending.mode).toBe('all'); // one candidate: nothing to pick between
     expect(r.state.armed).toEqual([]); // the hands are still spent: they fired on this offer
   });
   it('a multi-item reward: only the first roll becomes the choice, the extra roll is always granted', () => {
-    const s: TeamState = { ...greedy(earn().state), rewardModifiers: [{ id: 'm', target: 'next-monster', extraRolls: 1, source: 'blood-altar' }] };
+    const s: TeamState = { ...greedy(pooled()), rewardModifiers: [{ id: 'm', target: 'next-monster', extraRolls: 1, source: 'blood-altar' }] };
     const r = ok(choosePool(s, 'p1', 'buff', DEFAULT_RULES, seededRng('e')));
     expect(r.pending.items).toHaveLength(4);
     expect(r.pending.choice).toBe(3);
@@ -212,11 +225,13 @@ describe('Greedy Hands (reward-05)', () => {
     expect(r.key).toBeNull(); // no vault in this labyrinth: the rune drop gives nothing (and a Vault Rune would come plainly)
     expect(r.extras[0]!.mode).toBe('all');
     expect(r.extras[0]!.items).toHaveLength(1);
-    expect(r.state.armed.map((a) => a.item)).toEqual(['greedy-hands']); // waits for the pool offer
+    expect(r.pending!.mode).toBe('pick-one'); // the room's own offer, rolled at once (owner 2026-10-16), takes the Greedy Hands
+    expect(r.state.armed).toEqual([]);
     const applies: EventRules = { ...always, greedyHands: { ...always.greedyHands, appliesToExtras: true } };
     const r2 = monsterRewardOn(board, before, complete(before), applies, seededRng('k'), 'p1', now);
     expect(r2.extras[0]!.mode).toBe('pick-one');
     expect(r2.extras[0]!.items).toHaveLength(3);
+    expect(r2.pending!.mode).toBe('all'); // the extra was rolled first and used them up
     expect(r2.state.armed).toEqual([]);
   });
 });
@@ -225,7 +240,7 @@ describe('Lucky Coin (reward-04)', () => {
   const coins = (s: TeamState, n = 1): TeamState => ({ ...s, inventory: { ...s.inventory, 'lucky-coin': n } });
   const offered = (s: TeamState, pool: 'buff' | 'sabotage' = 'buff', seed = 'o') => ok(choosePool(s, 'p1', pool, DEFAULT_RULES, seededRng(seed)));
   it('spends one coin, replaces the offer from the same pool, remembers the count; the old item is never granted', () => {
-    const o = offered(coins(earn().state, 2));
+    const o = offered(coins(pooled(), 2));
     expect(o.pending.roll).toMatchObject({ pool: 'buff', count: 1, extra: 0 });
     const r = ok(rerollOffer(o.state, 'p1', DEFAULT_RULES, seededRng('r1')));
     expect(r.state.inventory['lucky-coin']).toBe(1);
@@ -245,15 +260,15 @@ describe('Lucky Coin (reward-04)', () => {
     expect(auto.resolved[0]!.granted).toEqual([again.pending.items[0]!.item]);
   });
   it('choose-pool cannot be rerolled and the coin stays; no coin → refused', () => {
-    const s = coins(earn().state);
+    const s = coins(pooled());
     const r = rerollOffer(s, 'p1', DEFAULT_RULES, seededRng('x'));
     expect(r).toEqual({ ok: false, reason: PENDING_REASONS.nothingToReroll });
-    expect(rerollOffer(offered(earn().state).state, 'p1', DEFAULT_RULES, seededRng('x'))).toEqual({ ok: false, reason: PENDING_REASONS.noCoin });
+    expect(rerollOffer(offered(pooled()).state, 'p1', DEFAULT_RULES, seededRng('x'))).toEqual({ ok: false, reason: PENDING_REASONS.noCoin });
     expect(rerollOffer(s, 'nope', DEFAULT_RULES, seededRng('x'))).toEqual({ ok: false, reason: PENDING_REASONS.unknown });
   });
   it('keepRarity false re-rolls the rarity, true keeps it; a forced rarity always stays', () => {
     const keep: EventRules = { ...DEFAULT_RULES, luckyCoin: { keepRarity: true } };
-    const o = offered(coins(earn().state, 50), 'buff', 'rare-seed');
+    const o = offered(coins(pooled(), 50), 'buff', 'rare-seed');
     const rarities = new Set<string>();
     let s = o.state;
     for (let i = 0; i < 12; i++) {
@@ -279,7 +294,7 @@ describe('Lucky Coin (reward-04)', () => {
     }
   });
   it('a Greedy offer rerolls all its alternatives', () => {
-    const s: TeamState = { ...coins(earn().state), armed: [{ item: 'greedy-hands', since: 't' }] };
+    const s: TeamState = { ...coins(pooled()), armed: [{ item: 'greedy-hands', since: 't' }] };
     const o = offered(s);
     expect(o.pending.choice).toBe(3);
     const r = ok(rerollOffer(o.state, 'p1', DEFAULT_RULES, seededRng('g')));
@@ -289,7 +304,7 @@ describe('Lucky Coin (reward-04)', () => {
     expect(r.state.armed).toEqual([]); // nothing re-armed, nothing re-spent
   });
   it('a coin sealed in a pouch is spent all the same (and un-pouched)', () => {
-    const o = offered({ ...coins(earn().state), pouched: { 'lucky-coin': 1 } });
+    const o = offered({ ...coins(pooled()), pouched: { 'lucky-coin': 1 } });
     const r = ok(rerollOffer(o.state, 'p1', DEFAULT_RULES, seededRng('p')));
     expect(r.state.inventory['lucky-coin']).toBe(0);
     expect(r.state.pouched['lucky-coin'] ?? 0).toBe(0);

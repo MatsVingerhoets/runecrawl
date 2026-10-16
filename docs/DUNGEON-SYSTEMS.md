@@ -158,8 +158,10 @@ Pools *(dev defaults, owner to balance)*:
 - `general` (chests, vault, boss placement, anvil/joker targets, CA rewards): all items except runes, the pool's own weights.
 
 **Pending reward lifecycle** (persisted in `pendingRewards`, survives reload):
-1. A Monster Room is completed → `{ stage: 'choose-pool', source: 'monster' }`; the team picks **Buff** or **Sabotage**.
-2. The server rolls → `{ stage: 'offer', items }`. Armed **Greedy Hands** → 3 distinct items of the same rarity, pick 1
+1. A Monster Room is completed → the server **draws** the pool: **Buff** with `rewards.buffChance` *(0.7)*, else
+   **Sabotage** (owner 2026-10-16: no team choice, 70 / 30). The Forager's Pouch draws the same way.
+2. The server rolls at once → `{ stage: 'offer', items }` (`drawPoolOffer`; old saved `choose-pool` entries still
+   answer through the choose-pool route). Armed **Greedy Hands** → 3 distinct items of the same rarity, pick 1
    (other 2 discarded). Held **Lucky Coin** → may reroll the offer once per coin (same generator call: same pool,
    rarity re-rolled unless `luckyCoin.keepRarity` *(dev default false)*).
 3. Accept → inventory; `reward_log` row (source, pool, rarity, item, modifiers).
@@ -231,7 +233,7 @@ Standalone: they expand a dungeon rule for the team, never touch items or rivals
 | Relic | Labyrinth | Passive |
 |---|---|---|
 | Tomb-Seer's Eye | 1 | Rooms **two steps** from a visited room show their **kind** (not task, not contents) — one ring beyond the normal fog — plus the passage leading into each from the fog (owner 2026-10-11), never their other exits |
-| Forager's Pouch | 2 | Every logged drop **worth `crypt.pouchMinValue` (100k) gp or more** (Dink's GE price × quantity, one per loot line) that counts toward **no** task fills the pouch; at `crypt.pouchSize` (10) it gives **one roll from the normal Monster Room drop table** (the usual Buff / Sabotage choice) and starts over |
+| Forager's Pouch | 2 | Every logged drop **worth `crypt.pouchMinValue` (100k) gp or more** (Dink's GE price × quantity, one per loot line) that counts toward **no** task fills the pouch; at `crypt.pouchSize` (10) it gives **one roll from the normal Monster Room drop table** (the pool drawn 70 / 30 Buff / Sabotage) and starts over |
 
 State: `relics: RelicId[]`, `pouch: number`, `crypts: LabyrinthId[]` (crypts opened); fragments and the rune are inventory items (`bone-fragment`, `rune:bone`, activation `carried`) dropped on entering another labyrinth. Rules: `crypt.relics` (by labyrinth order), `crypt.fragmentChance`, `crypt.fragmentsPerKey` (fragments per Bone Rune; the name is kept so stored overrides stay valid). Shown as chips in the
 team's effects row (pouch with its count).

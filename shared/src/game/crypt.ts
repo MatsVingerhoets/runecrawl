@@ -5,7 +5,7 @@
  */
 import { exits, norm, otherEnd, taskComplete, taskWants } from './engine.js';
 import { BONE_FRAGMENT, BONE_RUNE } from './items.js';
-import { earnsMonsterReward } from './pending.js';
+import { drawPoolOffer, earnsMonsterReward } from './pending.js';
 import type { EventRules, RelicId } from './rules.js';
 import type { Board, EngineResult, LabyrinthId, PendingReward, RoomId, TeamState } from './types.js';
 
@@ -109,10 +109,11 @@ export function seerRing(board: Board, fog: ReadonlySet<RoomId>): Set<RoomId> {
 
 /**
  * Forager's Pouch payout (crypt-03, §7a): every full pouch (`crypt.pouchSize`) becomes one normal Monster Room reward —
- * a `choose-pool` offer with `source: 'pouch'`, answered like any other (pool choice, normal odds, Greedy Hands /
- * Lucky Coin as usual, auto-resolved on leaving the room) — and the count starts over. `ids` names each offer.
+ * an offer with `source: 'pouch'`, like any other (the pool drawn — owner 2026-10-16 — normal odds, Greedy Hands /
+ * Lucky Coin as usual, auto-resolved on leaving the room) — and the count starts over. `ids` names each offer, `rngFor`
+ * seeds its roll.
  */
-export function pouchRewardOn(state: TeamState, rules: Rules, ids: () => string, now: Date): { state: TeamState; pending: PendingReward[] } {
+export function pouchRewardOn(state: TeamState, rules: Rules & Parameters<typeof drawPoolOffer>[2], ids: () => string, now: Date, rngFor: (id: string) => () => number): { state: TeamState; pending: PendingReward[] } {
   const size = rules.crypt.pouchSize;
   if (!state.relics.includes('foragers-pouch') || state.pouch < size) return { state, pending: [] };
   const pending: PendingReward[] = [];
@@ -121,5 +122,12 @@ export function pouchRewardOn(state: TeamState, rules: Rules, ids: () => string,
     pouch -= size;
     pending.push({ id: ids(), source: 'pouch', stage: 'choose-pool', room: state.currentRoom, items: [], mode: 'all', modifiers: [], createdAt: now.toISOString() });
   }
-  return { state: { ...state, pouch, pendingRewards: [...state.pendingRewards, ...pending] }, pending };
+  let next: TeamState = { ...state, pouch, pendingRewards: [...state.pendingRewards, ...pending] };
+  const offers: PendingReward[] = [];
+  for (const p of pending) {
+    const drawn = drawPoolOffer(next, p, rules, rngFor(p.id));
+    next = drawn.state;
+    if (drawn.pending) offers.push(drawn.pending);
+  }
+  return { state: next, pending: offers };
 }

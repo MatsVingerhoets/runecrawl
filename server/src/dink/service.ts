@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { and, eq, gt } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { pouchRewardOn, routeProgress, type TeamState, type Tracker } from '@runecrawl/shared';
+import { pouchRewardOn, routeProgress, seededRng, type TeamState, type Tracker } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { grantRoomRewards } from '../game/rewardLog.js';
 import { withTeamStates, type GameContext } from '../game/service.js';
@@ -63,7 +63,7 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
     // reward-02: a completed Monster Room offers its reward (and may drop a rune) in the same transaction
     const granted = counted.length ? await grantRoomRewards(tx, ctx, ctx.board, ctx.team.id, state, routed.state) : { state: routed.state, pending: null, key: null, bone: null };
     // crypt-03: off-task drops filled the Forager's Pouch; a full one offers a normal Monster Room reward
-    const pouch = pouchRewardOn(granted.state, ctx.rules, randomUUID, new Date());
+    const pouch = pouchRewardOn(granted.state, ctx.rules, randomUUID, new Date(), (id) => seededRng(ctx.event.seed, 'reward', id, 'roll'));
     const rewarded = { ...granted, state: pouch.state, pending: granted.pending ?? pouch.pending[0] ?? null };
     if (counted.length || routed.pouched) set(ctx.team.id, rewarded.state);
     if (counted.length) {

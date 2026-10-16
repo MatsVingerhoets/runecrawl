@@ -2,8 +2,10 @@
 title: Let the team choose a reward pool and take the item
 status: todo
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-16
 ---
+
+> **2026-10-16 (owner): no pool choice any more.** The server draws the pool 70 % Buff / 30 % Sabotage (`rewards.buffChance`), so the pop-up opens on the item with only Take it. The pool step below is legacy (old saved entries only).
 
 **Goal:** After a Monster Room the team sees a panel to pick Buff or Sabotage, then the rolled item card with Take (and Reroll / pick-1-of-3 when available).
 

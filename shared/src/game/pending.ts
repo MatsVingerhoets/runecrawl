@@ -61,7 +61,7 @@ export function runeDropFor(board: Board, state: TeamState, room: RoomId, rules:
 
 export interface CompletionRewards {
   state: TeamState;
-  /** The `choose-pool` entry created, if the completion earned one. */
+  /** The Monster Room offer (pool drawn, items rolled), if the completion earned one. */
   pending: PendingReward | null;
   /** The key that dropped alongside (`rewards.keyDropChance`), already in the inventory. */
   key: ItemType | null;
@@ -162,6 +162,17 @@ export function rerollOffer(state: TeamState, id: string, rules: Rules, rng: Rng
 }
 
 /**
+ * The pool is drawn, not chosen (owner 2026-10-16: "i dont like that the user can choose"): a `choose-pool` entry gets
+ * Buff with `rewards.buffChance` (0.7), else Sabotage, and its offer is rolled at once — the team only takes it. Nothing
+ * to roll drops the entry (null).
+ */
+export function drawPoolOffer(state: TeamState, pending: PendingReward, rules: Rules, rng: Rng): { state: TeamState; pending: PendingReward | null } {
+  const pool: RewardPool = rng() < rules.rewards.buffChance ? 'buff' : 'sabotage';
+  const rolled = rollOffer(state, pending, pool, rules, rng);
+  return rolled.ok ? rolled : { state: { ...state, pendingRewards: state.pendingRewards.filter((p) => p.id !== pending.id) }, pending: null };
+}
+
+/**
  * The reward side of a room completion: `before` → `after` is one tracker step (a drop, an admin fix). Creates the
  * Monster Room offer, the Scavenger extra and rolls the independent rune drop. Never throws, never touches progress or completion.
  */
@@ -169,9 +180,11 @@ export function monsterRewardOn(board: Board, before: TeamState, after: TeamStat
   const scav = scavengerOn(board, before, after, rules, rng, `${id}:scavenger`, now);
   const extras = scav.extra ? [scav.extra] : [];
   if (!earnsMonsterReward(board, before, after)) return { state: scav.state, pending: null, key: null, extras };
-  const pending: PendingReward = { id, source: 'monster', stage: 'choose-pool', room: after.currentRoom, items: [], mode: 'all', modifiers: [], createdAt: now.toISOString() };
-  // the pool choice is listed first: the team answers it before the extra
-  let state: TeamState = { ...scav.state, pendingRewards: [...after.pendingRewards, pending, ...extras] };
+  const entry: PendingReward = { id, source: 'monster', stage: 'choose-pool', room: after.currentRoom, items: [], mode: 'all', modifiers: [], createdAt: now.toISOString() };
+  // the room's reward is listed first, before the extra; its pool is drawn and the offer rolled at once (owner 2026-10-16)
+  const drawn = drawPoolOffer({ ...scav.state, pendingRewards: [...after.pendingRewards, entry, ...extras] }, entry, rules, rng);
+  let state: TeamState = drawn.state;
+  const pending = drawn.pending;
   let key: ItemType | null = null;
   if (rng() < rules.rewards.keyDropChance) {
     key = runeDropFor(board, after, after.currentRoom, rules, rng);

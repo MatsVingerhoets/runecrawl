@@ -63,29 +63,25 @@ describe.skipIf(!handle)('pending rewards', () => {
     await app.close();
   });
 
-  it('completing a Monster Room via Dink creates one choose-pool offer that survives a reload', async () => {
+  it('completing a Monster Room via Dink creates one offer, its pool drawn (owner 2026-10-16), that survives a reload', async () => {
     const r = await dink([{ name: 'Bones', quantity: 3 }], 1);
     expect(r.json()).toMatchObject({ roomDone: true, reward: true });
     const view = (await game()).view;
     expect(view.pendingRewards).toHaveLength(1);
-    expect(view.pendingRewards[0]).toMatchObject({ source: 'monster', stage: 'choose-pool', room: firstCell, items: [] });
+    expect(view.pendingRewards[0]).toMatchObject({ source: 'monster', stage: 'offer', room: firstCell, mode: 'all' });
+    expect(['buff', 'sabotage']).toContain(view.pendingRewards[0].pool);
+    expect(view.pendingRewards[0].items).toHaveLength(1);
     expect(Object.keys(view.state.inventory)).toEqual([]); // keyDropChance 0: no key
     // a second drop in a done room earns nothing more
     expect((await dink([{ name: 'Bones', quantity: 1 }], 2)).json()).toMatchObject({ counted: [], reward: false });
     expect((await game()).view.pendingRewards).toHaveLength(1);
   });
 
-  it('choose-pool → offer → accept puts the item in the inventory and writes one reward_log row; the first answer wins', async () => {
-    const id = (await game()).view.pendingRewards[0].id as string;
-    expect((await post(`/api/game/rewards/${id}/accept`)).statusCode).toBe(400); // choose a pool first
-    expect((await post(`/api/game/rewards/${id}/choose-pool`, { pool: 'treasure' })).statusCode).toBe(400);
-    const chosen = await post(`/api/game/rewards/${id}/choose-pool`, { pool: 'sabotage' });
-    expect(chosen.statusCode).toBe(200);
-    const offer = chosen.json().pending;
-    expect(offer).toMatchObject({ id, stage: 'offer', pool: 'sabotage', mode: 'all' });
-    expect(offer.items).toHaveLength(1);
+  it('offer → accept puts the item in the inventory and writes one reward_log row; the first answer wins', async () => {
+    const offer = (await game()).view.pendingRewards[0];
+    const id = offer.id as string;
     expect((await game()).view.pendingRewards[0]).toEqual(offer); // a reload shows the same offer, no re-roll
-    expect((await post(`/api/game/rewards/${id}/choose-pool`, { pool: 'buff' })).statusCode).toBe(409); // a teammate answered first
+    expect((await post(`/api/game/rewards/${id}/choose-pool`, { pool: 'buff' })).statusCode).toBe(409); // already rolled: no pool to choose
 
     // reward-04: a Lucky Coin rerolls the offer; without one the reroll is refused
     expect((await post(`/api/game/rewards/${id}/reroll`)).json()).toEqual({ error: 'no Lucky Coin to spend' });
@@ -94,7 +90,7 @@ describe.skipIf(!handle)('pending rewards', () => {
     const rerolled = await post(`/api/game/rewards/${id}/reroll`);
     expect(rerolled.statusCode).toBe(200);
     expect(rerolled.json().replaced).toEqual([offer.items[0].item]);
-    expect(rerolled.json().pending).toMatchObject({ id, stage: 'offer', pool: 'sabotage', rerolls: 1 });
+    expect(rerolled.json().pending).toMatchObject({ id, stage: 'offer', pool: offer.pool, rerolls: 1 });
     const offer2 = rerolled.json().pending;
     expect((await game()).view.state.inventory['lucky-coin'] ?? 0).toBe(0);
     expect((await game()).view.pendingRewards[0]).toEqual(offer2);
@@ -113,12 +109,12 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect(view.pendingRewards).toEqual([]);
     const rows = await logRows();
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ source: 'monster', pool: 'sabotage', rarity: offer.items[0].rarity, items: offer.items, auto: false, pendingId: id, room: firstCell });
+    expect(rows[0]).toMatchObject({ source: 'monster', pool: offer.pool, rarity: offer.items[0].rarity, items: offer.items, auto: false, pendingId: id, room: firstCell });
     expect(rows[0]!.userId).toBeTruthy();
     expect(view.feed.some((e: { kind: string; text: string }) => e.kind === 'reward' && e.text.startsWith('Rew Ard took'))).toBe(true);
   });
 
-  it('keyDropChance 1 adds a Vault Rune with the offer (the vault still shut); leaving the room auto-resolves with the auto pool and logs auto: true', async () => {
+  it('keyDropChance 1 adds a Vault Rune with the offer (the vault still shut); leaving the room auto-resolves the drawn offer and logs auto: true', async () => {
     await handle!.db.update(schema.events).set({ rules: { rewards: { keyDropChance: 1, vaultRuneChance: 1 }, crypt: { fragmentChance: 0 } } }).where(eq(schema.events.id, eventId));
     const before = (await game()).view;
     const next = before.state.moves.find((m: { to: string; blocked?: string }) => !m.blocked && placeholderBoard.rooms[m.to]?.task && m.to !== firstCell)?.to as string;
@@ -138,7 +134,7 @@ describe.skipIf(!handle)('pending rewards', () => {
     const after = (await game()).view;
     expect(after.pendingRewards).toEqual([]);
     const auto = (await logRows()).find((row) => row.auto);
-    expect(auto).toMatchObject({ source: 'monster', pool: 'buff', room: next, userId: null });
+    expect(auto).toMatchObject({ source: 'monster', pool: mid.pendingRewards[0].pool, room: next, userId: null });
     expect(after.state.inventory[auto!.items[0]!.item]).toBeGreaterThanOrEqual(1);
     expect(after.feed.some((e: { kind: string; text: string }) => e.kind === 'reward' && e.text.includes('left before choosing'))).toBe(true);
     expect(await handle!.db.select().from(schema.rewardLog).where(and(eq(schema.rewardLog.teamId, teamId), eq(schema.rewardLog.auto, true)))).toHaveLength(1);
@@ -184,9 +180,8 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect(r.json()).toMatchObject({ reward: true });
     const view = (await game()).view;
     expect(await pouchOf()).toBe(0);
-    expect(view.pendingRewards).toEqual([expect.objectContaining({ source: 'pouch', stage: 'choose-pool' })]);
+    expect(view.pendingRewards).toEqual([expect.objectContaining({ source: 'pouch', stage: 'offer' })]);
     const id = view.pendingRewards[0].id as string;
-    expect((await post(`/api/game/rewards/${id}/choose-pool`, { pool: 'buff' })).statusCode).toBe(200);
     expect((await post(`/api/game/rewards/${id}/accept`)).statusCode).toBe(200);
     expect((await logRows()).filter((x) => x.source === 'pouch')).toHaveLength(1);
     expect((await game()).view.feed.some((e: { text: string }) => e.text.startsWith("The Forager's Pouch was full"))).toBe(true);

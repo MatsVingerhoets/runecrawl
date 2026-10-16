@@ -61,6 +61,8 @@ export interface EventRules {
     pools: Record<RewardPool, PoolRules>;
     rarityFallback: 'lower-then-higher' | 'higher-then-lower';
     autoPool: 'buff' | 'sabotage';
+    /** Owner 2026-10-16: a Monster Room / Forager's Pouch reward draws its pool, Buff with this chance, else Sabotage (no team choice). */
+    buffChance: number;
     keyDropChance: number;
     /** A rune drop gives a Vault Rune with this chance while the labyrinth's vault is shut for the team, else nothing (barrier-03; no Shortcut Rune since 2026-10-15). */
     vaultRuneChance: number;
@@ -164,6 +166,7 @@ export const DEFAULT_RULES: EventRules = {
     },
     rarityFallback: 'lower-then-higher',
     autoPool: 'buff',
+    buffChance: 0.7,
     keyDropChance: 0.15,
     vaultRuneChance: 0.3,
   },
@@ -274,6 +277,7 @@ const CHECKS: [string, Check][] = [
   ['rewards.pools.*.itemWeights.*', { num: true, min: 0 }],
   ['rewards.rarityFallback', { oneOf: ['lower-then-higher', 'higher-then-lower'] }],
   ['rewards.autoPool', { oneOf: ['buff', 'sabotage'] }],
+  ['rewards.buffChance', { chance: true }],
   ['rewards.keyDropChance', { chance: true }],
   ['rewards.vaultRuneChance', { chance: true }],
   ['greedyHands.options', { int: true, min: 2, max: 5 }],

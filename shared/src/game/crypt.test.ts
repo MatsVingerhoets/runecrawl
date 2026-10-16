@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { boneDropOn, CRYPT_HOLDS, cryptRelic, grantRelic, pouchRewardOn, RELIC_TEXT, startCrypt } from './crypt.js';
 import { reverseUnit, routeProgress, trackerComplete } from './progress.js';
 import { swapReason } from './swap.js';
-import { choosePool } from './pending.js';
 import { seededRng } from './rng.js';
 import { activeEffects } from './effects.js';
 import { applyDrop, edgeKey, escapeTo, initialState, move, normalizeState, randomTeleport, recallTo, relocate, simpleTask } from './engine.js';
@@ -90,23 +89,23 @@ describe("Forager's Pouch payout (crypt-03)", () => {
   let n = 0;
   const ids = () => `p${++n}`;
   const team = (pouch: number, relics: TeamState['relics'] = ['foragers-pouch']): TeamState => ({ ...inA(), relics, pouch });
-  it('a full pouch becomes one normal choose-pool offer in the current room and starts over', () => {
-    expect(pouchRewardOn(team(9), DEFAULT_RULES, ids, now).pending).toEqual([]);
-    const r = pouchRewardOn(team(11), DEFAULT_RULES, ids, now);
+  const pay = (s: TeamState, r: Parameters<typeof pouchRewardOn>[1] = DEFAULT_RULES) => pouchRewardOn(s, r, ids, now, (id) => seededRng('pouch', id));
+  it('a full pouch becomes one normal offer in the current room, its pool drawn (owner 2026-10-16), and starts over', () => {
+    expect(pay(team(9)).pending).toEqual([]);
+    const r = pay(team(11));
     expect(r.pending).toHaveLength(1);
-    expect(r.pending[0]).toMatchObject({ source: 'pouch', stage: 'choose-pool', room: 'a', items: [], mode: 'all' });
+    expect(r.pending[0]).toMatchObject({ source: 'pouch', stage: 'offer', room: 'a', mode: 'all' });
+    expect(['buff', 'sabotage']).toContain(r.pending[0]!.pool);
+    expect(r.pending[0]!.items).toHaveLength(1);
     expect(r.state.pouch).toBe(1);
     expect(r.state.pendingRewards).toEqual(r.pending);
-    expect(pouchRewardOn(team(20), rules({ pouchSize: 5 }), ids, now).pending).toHaveLength(4);
-    expect(pouchRewardOn(team(30, []), DEFAULT_RULES, ids, now).pending).toEqual([]); // no relic, no payout
+    expect(pay(team(20), rules({ pouchSize: 5 })).pending).toHaveLength(4);
+    expect(pay(team(30, [])).pending).toEqual([]); // no relic, no payout
   });
-  it('the offer rolls from the pool the team picks, like a Monster Room, without eating next-monster modifiers', () => {
-    const base = pouchRewardOn(team(10), DEFAULT_RULES, ids, now).state;
-    const withMod: TeamState = { ...base, rewardModifiers: [{ id: 'm', target: 'next-monster', extraRolls: 1, source: 'blood-altar' }] };
-    const r = choosePool(withMod, withMod.pendingRewards[0]!.id, 'buff', DEFAULT_RULES, seededRng('pouch'));
-    if (!r.ok) throw new Error(r.reason);
-    expect(r.pending).toMatchObject({ source: 'pouch', stage: 'offer', pool: 'buff', modifiers: [] });
-    expect(r.pending.items).toHaveLength(1);
+  it('the offer does not eat next-monster modifiers', () => {
+    const withMod: TeamState = { ...team(10), rewardModifiers: [{ id: 'm', target: 'next-monster', extraRolls: 1, source: 'blood-altar' }] };
+    const r = pay(withMod);
+    expect(r.pending[0]).toMatchObject({ modifiers: [] });
     expect(r.state.rewardModifiers).toHaveLength(1);
   });
   it('the chip shows the pouch fill', () => {
