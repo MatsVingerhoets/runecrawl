@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildTeamView, DEFAULT_RULES, initialState, move, teleport, type Board, type TeamState } from '@runecrawl/shared';
+import { buildTeamView, caById, chooseHallTrial, DEFAULT_RULES, hallLeft, initialState, move, teleport, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
-import type { Speech } from './hotbarUse';
+import { HallLeaveModal } from './HallLeaveModal';
+import { TaskPlaque } from './Hud';
+import { nextSpeechId, speechStamp, type Speech } from './hotbarUse';
+import { hallChosenLine } from './rewardText';
+import { SpecialRoomModal } from './SpecialRoomModal';
+import { hallStage, specialRoomHere, type RoomActionDef } from './specialRoom';
 import { PixiBoard } from './PixiBoard';
 import { useCaBonusLine } from './useCaBonusLine';
 import { previewTeams } from './previewFixture';
@@ -15,24 +20,46 @@ export default function ClearWalk() {
   // `&room=<id>` starts the walk in that room (e.g. a CA bonus room, ca-05)
   const [state, setState] = useState<TeamState>(() => {
     const s = initialState(board), at = new URLSearchParams(window.location.search).get('room');
-    return at && board.rooms[at] ? { ...s, currentRoom: at, visited: [at], currentRoomDone: false } : s;
+    return at && board.rooms[at] ? { ...s, currentRoom: at, visited: [at], currentRoomDone: !board.rooms[at].task } : s;
   });
   const view = useMemo(() => buildTeamView(board, state, []), [board, state]);
   const [speech, setSpeech] = useState<Speech | null>(null);
   useCaBonusLine(view, setSpeech);
   const onMove = useCallback((to: string) => setState((s) => {
     const r = move(board, s, to);
-    if (r.ok) return r.state;
+    if (r.ok) return hallLeft(s, r.state); // ca-07: walking out of the Hall gives a running trial up
     if (r.reason === 'use-teleport') { const tp = teleport(board, s); if (tp.ok) return tp.state; }
     return s;
   }), [board]);
   const onHere = useCallback(() => setState((s) => (s.currentRoomDone ? s : { ...s, currentRoomDone: true, completed: [...s.completed, s.currentRoom] })), []);
-  useEffect(() => { (window as unknown as { __walk: object }).__walk = { move: onMove, clear: onHere, state }; }, [onMove, onHere, state]); // headless checks drive the walk
+  // ca-07: the special room modal and the Hall's trial, played locally like the server would (no expiry here)
+  const here = specialRoomHere(view);
+  const [hidden, setHidden] = useState<string | null>(null);
+  const onAction = useCallback(async (a: RoomActionDef): Promise<true | { reason: string }> => {
+    if (a.id !== 'choose') return { reason: 'Not in this preview.' };
+    const r = chooseHallTrial(board, state, a.args?.slot, DEFAULT_RULES, new Date());
+    if (!r.ok) return { reason: r.reason };
+    setState(r.state);
+    setHidden(r.state.currentRoom); // ca-07: the modal steps aside so the hero's line is seen
+    const run = r.state.ca.halls[r.state.currentRoom]!;
+    setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, r.state, [])), text: hallChosenLine(board.rooms[r.state.currentRoom]!.hall!.challenges[run.choice]!, DEFAULT_RULES.ca.hall.timeLimitMinutes) });
+    return true;
+  }, [board, state]);
+  const [leave, setLeave] = useState<{ to: string; trial: string } | null>(null);
+  const walk = useCallback((to: string) => {
+    const r = view.rooms.find((x) => x.id === view.state.currentRoom);
+    if (r?.hall?.run && to !== r.id && hallStage(r) === 'running') setLeave({ to, trial: caById(r.hall.challenges[r.hall.run.choice]!)?.name ?? 'the trial' });
+    else onMove(to);
+  }, [view, onMove]);
+  useEffect(() => { (window as unknown as { __walk: object }).__walk = { move: onMove, go: walk, clear: onHere, state }; }, [onMove, walk, onHere, state]); // headless checks drive the walk
   const teams = useMemo(() => [{ ...previewTeams[0]!, room: state.currentRoom }], [state.currentRoom]);
   return (
     <main className="splash">
       <p className="hint">Click a neighbouring room to walk in · click your own room to clear it · <a href="/preview?scene=walk">start over</a></p>
-      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} onMove={onMove} onHere={onHere} clearBarriers />
+      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} onMove={walk} onHere={() => (here ? setHidden(null) : onHere())} clearBarriers />
+      <div className="play-task"><TaskPlaque view={view} /></div>
+      {here && hidden !== here.id && !leave && <SpecialRoomModal key={here.id} view={view} room={here} onAction={onAction} onClose={() => setHidden(here.id)} />}
+      {leave && <HallLeaveModal trial={leave.trial} onLeave={() => { onMove(leave.to); setLeave(null); }} onStay={() => setLeave(null)} />}
     </main>
   );
 }

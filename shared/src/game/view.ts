@@ -49,7 +49,7 @@ export interface RoomView {
    * A Hall of Champions (ca-06), same visibility as `trial`: its three trials with each one's tier reward, and this team's
    * run there (`run.until` is server time; the client counts down from it).
    */
-  hall?: { challenges: string[]; rewards: TierReward[]; run?: HallRun };
+  hall?: { challenges: string[]; rewards: TierReward[]; minutes: number; run?: HallRun };
   /** A reward sprite to show in the room's right lane (content kit). Not sent by the server yet: which rooms carry one is decided in content-kit-10. */
   reward?: 'key';
   /** The room holds a portal (art/PORTAL.md): a teleport room (boss-teleport-01). */
@@ -197,7 +197,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     }
     if (content && r.hall) {
       const run = state.ca.halls[id];
-      view.hall = { challenges: [...r.hall.challenges], rewards: r.hall.challenges.map((c) => rules.ca.tierRewards[caById(c)?.dungeonTier ?? 'hard']), ...(run ? { run } : {}) };
+      view.hall = { challenges: [...r.hall.challenges], rewards: r.hall.challenges.map((c) => rules.ca.tierRewards[caById(c)?.dungeonTier ?? 'hard']), minutes: rules.ca.hall.timeLimitMinutes, ...(run ? { run } : {}) };
     }
     if (kindKnown && r.kind === 'teleport') view.portal = true;
     if (inFog && r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';

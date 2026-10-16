@@ -1027,6 +1027,8 @@ function targetTicker(scene: Scene) {
 function drawSpeech(scene: Scene, props: PixiBoardProps) {
   const st = scene.speech;
   const sp = props.speech;
+  // a move (or a changed bag) silences a remark for good: walking back must not bring an old line back (ca-07)
+  if (sp && sp.stamp !== speechStamp(props.view)) st.faded = sp.id;
   const live = !!sp && !!st.heroTop && sp.stamp === speechStamp(props.view) && sp.id !== st.faded;
   if (live && st.id === sp.id && st.layer.children.length) return; // the same remark on a redraw: speechTicker follows the hero
   if (st.hide) clearTimeout(st.hide);

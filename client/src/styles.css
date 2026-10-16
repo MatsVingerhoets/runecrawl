@@ -409,7 +409,9 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .modal-button-art > .pixel-box > .pixel-box-content { box-sizing: border-box; height: 60px; display: flex; align-items: center; justify-content: center; padding-bottom: 2px; font-size: 30px; line-height: 28px; letter-spacing: 1px; color: #f4e4b8; }
 .modal-button.is-pressed .modal-button-art > .pixel-box > .pixel-box-content { padding: 4px 0 0; }
 .modal-button-disabled .modal-button-art > .pixel-box > .pixel-box-content { color: #a8875a; text-shadow: none; }
+.modal-button-long { font-size: 20px; line-height: 20px; letter-spacing: 0; } /* ca-07: long CA names on the 2× grid, one line */
 .modal-reason { margin: 8px 12px 0; font-size: 20px; line-height: 20px; color: #6b5a30; }
+.modal-note { margin: 2px 12px 6px; font-size: 18px; line-height: 18px; color: #6b5a30; } /* ca-07: a Hall trial's tier and prize under its button */
 .modal-rarity { margin: 0; font-size: 20px; line-height: 20px; color: #6b5a30; }
 .modal-warning { margin: 8px 12px 0; font-size: 20px; line-height: 20px; color: #7e2120; }
 /* reward-02: several rolled items in one offer */

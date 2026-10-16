@@ -4,6 +4,8 @@ import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque } from '
 import { ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, type RoomActionDef, type RoomModalEvent } from './specialRoom';
 
 const CLOSE_MS = 120;
+/** Longer labels (a Hall trial's CA name, ca-07) drop to the font's 2× grid so they stay on one line in the 272-px button. */
+const LONG_LABEL = 16;
 
 interface SpecialRoomModalProps {
   view: TeamView;
@@ -71,6 +73,7 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
           {m.stage === 'confirm' && m.action ? (
             <>
               <ModalPanel>
+                {m.action.detail && <p className="modal-trade">{m.action.detail}</p>}
                 {m.action.spend.length > 0 && <p className="modal-trade"><b>You give:</b> {m.action.spend.join(', ')}</p>}
                 <p className="modal-trade"><b>You get:</b> {m.action.gain.length ? m.action.gain.join(', ') : 'nothing'}</p>
               </ModalPanel>
@@ -84,8 +87,11 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
               <ModalPanel>{content.text(room, view)}</ModalPanel>
               <ModalDivider />
               <p className={`modal-ask${m.reason ? ' is-refused' : ''}`}>{ask}</p>
-              {actions.map((a) => (
-                <ModalButton key={a.id} look="use" disabled={!!a.disabled} onClick={() => step({ type: 'pick', action: a })}>{a.label}</ModalButton>
+              {actions.map((a, i) => (
+                <div key={`${a.id}-${i}`}>
+                  <ModalButton look="use" disabled={!!a.disabled} onClick={() => step({ type: 'pick', action: a })}>{a.label.length > LONG_LABEL ? <span className="modal-button-long">{a.label}</span> : a.label}</ModalButton>
+                  {a.note && <p className="modal-note">{a.note}</p>}
+                </div>
               ))}
               {actions.filter((a) => a.disabled).map((a) => <p key={`${a.id}-why`} className="modal-reason">{a.label}: {a.disabled}</p>)}
               <ModalButton look="cancel" onClick={close}>Leave it</ModalButton>

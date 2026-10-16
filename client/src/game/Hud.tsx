@@ -1,6 +1,6 @@
 import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
 import { itemIcon, UNKNOWN_ICON } from './itemIcon';
-import { type CSSProperties, useCallback, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { HOTBAR_SLOTS } from './Hotbar';
 import { HUD_EDGE, HUD_ICON, HOTBAR_ICON, hudLayout, plaqueFor } from './hud';
 
@@ -9,7 +9,16 @@ import { HUD_EDGE, HUD_ICON, HOTBAR_ICON, hudLayout, plaqueFor } from './hud';
  * answer to "what do I need here?", so the text panel's task line can go (owner: no text lists on the play screen).
  */
 export function TaskPlaque({ view }: { view: TeamView }) {
-  const p = plaqueFor(view);
+  // ca-07: a running Hall trial counts down, so the plaque re-renders every few seconds while one runs
+  const running = view.rooms.find((r) => r.id === view.state.currentRoom)?.hall?.run?.state === 'active';
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    const tick = () => setNow(Date.now());
+    const first = window.setTimeout(tick, 0), t = window.setInterval(tick, 5000);
+    return () => { window.clearTimeout(first); window.clearInterval(t); };
+  }, [running]);
+  const p = plaqueFor(view, now);
   if (!p) return null;
   return (
     <div className="hud-plaque" role="status" aria-label={`Task: ${p.title}`} title={p.title}>

@@ -1,4 +1,6 @@
-import { isSpecialKind, RELIC_TEXT, type RoomView, type SpecialKind, type TeamView } from '@runecrawl/shared';
+import { caById, isSpecialKind, RELIC_TEXT, type HallRun, type RoomView, type SpecialKind, type TeamView } from '@runecrawl/shared';
+
+import { hallTime, tierPrize } from './rewardText';
 
 /**
  * The special room modal's content (room-types-03): one entry per kind, so every room ticket only adds its own actions
@@ -13,6 +15,10 @@ export interface RoomActionDef {
   args?: Record<string, unknown>;
   /** Why it cannot be pressed right now (the button greys out and the line shows under it). */
   disabled?: string;
+  /** A small line under the button (ca-07: a Hall trial's tier and prize). */
+  note?: string;
+  /** Shown above the trade in the confirm step (ca-07: the CA's own task text). */
+  detail?: string;
   /** What the confirm step lists before anything is sent. */
   spend: string[];
   gain: string[];
@@ -54,6 +60,55 @@ const CRYPT: RoomContent = {
   },
 };
 
+/** Where this team stands in a Hall (ca-07): no choice yet, its trial running, beaten, or over (time ran out / walked out). */
+export function hallStage(room: RoomView, now = Date.now()): 'open' | 'running' | 'done' | 'spent' {
+  const run = room.hall?.run;
+  if (!run) return 'open';
+  if (run.state === 'active') return Date.parse(run.until) > now ? 'running' : 'spent';
+  return run.state === 'done' ? 'done' : 'spent';
+}
+/** Whole minutes left on a running trial, rounded up (server time `until`; the client only counts down). */
+export const hallMinutesLeft = (run: HallRun, now = Date.now()): number => Math.max(0, Math.ceil((Date.parse(run.until) - now) / 60_000));
+/** The repeat-setting caveat for an unlock-detected CA (ca-03 `CA_UNLOCK_HINT`), short enough for the confirm step. */
+const HALL_REPEAT_HINT = 'Own it already? Turn on the OSRS repeat setting for Combat Achievements.';
+const TIER_NAME = { hard: 'Hard', extreme: 'Extreme', prestige: 'Prestige' } as const;
+const chosenCa = (room: RoomView) => (room.hall?.run ? caById(room.hall.challenges[room.hall.run.choice]!) : undefined);
+
+/**
+ * The Hall of Champions (ca-07, owner 2026-10-16): three trials as buttons with their tier and prize; the confirm step
+ * shows the CA's task. Once chosen, the panel names the trial and the plaque counts down.
+ */
+const HALL: RoomContent = {
+  title: 'Hall of Champions',
+  text: (room) => {
+    const stage = hallStage(room), ca = chosenCa(room);
+    if (stage === 'running') return `Your trial: ${ca?.name}. ${ca?.task ?? ''}`;
+    if (stage === 'done') return `You beat ${ca?.name}. The Hall has nothing more for your team.`;
+    if (stage === 'spent') return 'Your trial here is over. The Hall is closed to your team.';
+    return `Three champions' trials. Choose one and complete its Combat Achievement here within ${hallTime(room.hall?.minutes ?? 60).toLowerCase()}. The other two close for your team, and leaving the Hall gives the trial up.`;
+  },
+  actions: (_view, room) => {
+    if (hallStage(room) !== 'open' || !room.hall) return [];
+    const { challenges, rewards, minutes } = room.hall;
+    return challenges.flatMap((id, slot) => {
+      const ca = caById(id), reward = rewards[slot];
+      if (!ca || !reward) return [];
+      const prize = tierPrize(reward);
+      return [{
+        id: 'choose', label: ca.name, args: { slot }, note: `${TIER_NAME[ca.dungeonTier]} · ${prize}`,
+        detail: `${ca.task}${ca.detection.mode === 'ca-unlock' ? ` ${HALL_REPEAT_HINT}` : ''}`,
+        spend: ['the other two trials'],
+        gain: [`${prize} if you do it here within ${hallTime(minutes).toLowerCase()}`],
+      }];
+    });
+  },
+  ask: (_view, room) => {
+    const stage = hallStage(room);
+    if (stage === 'running' && room.hall?.run) return `${hallMinutesLeft(room.hall.run)} min left. Do it here.`;
+    return stage === 'open' ? 'Which trial will you take?' : 'Nothing more to find here.';
+  },
+};
+
 const none = (): RoomActionDef[] => [];
 
 export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
@@ -64,7 +119,7 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
   trial: { title: 'Trial Chamber', text: (room) => `${room.trial ? `${room.trial.task.title}. ` : ''}Take the trial and finish it while you stay in this chamber for its reward. You may leave at any time and keep your progress.`, actions: none },
   altar: { title: 'Blood Altar', text: () => 'Place an offering on the altar. The rarer the offering, the stronger the blessing.', actions: none },
   'ancient-portal': { title: 'Ancient Portal', text: () => 'Step into the portal to wake it for your team. With two awake, you can travel between them.', actions: none },
-  hall: { title: 'Hall of Champions', text: () => "The champions' challenges wait here. Pick one, and the others close for your team.", actions: none },
+  hall: HALL,
   crypt: CRYPT,
 };
 

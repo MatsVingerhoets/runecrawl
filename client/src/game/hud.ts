@@ -1,4 +1,5 @@
-import { isSpecialKind, requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
+import { caById, isSpecialKind, requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
+import { hallMinutesLeft, hallStage } from './specialRoom';
 
 /** One line of the HUD task plaque (hud-01): what to collect and how far the team is. */
 export interface TaskLine {
@@ -29,7 +30,7 @@ export function taskLines(view: TeamView, task: DropTask, base?: DropTask, progr
 export const shortTitle = (title: string): string => title.split(':')[0]!.trim() || title;
 
 /** What the plaque says for the current room: the task lines, or the room's state when there is nothing to collect. */
-export function plaqueFor(view: TeamView): { title: string; lines: TaskLine[][] } | { title: string; state: string } | null {
+export function plaqueFor(view: TeamView, now = Date.now()): { title: string; lines: TaskLine[][] } | { title: string; state: string } | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
   if (!here) return null;
   if (view.state.finished) return { title: here.name, state: 'dungeon cleared' };
@@ -41,6 +42,12 @@ export function plaqueFor(view: TeamView): { title: string; lines: TaskLine[][] 
   // crypt-04: a started crypt shows its task like a room's; it holds the team until done
   const run = view.state.cryptRun;
   if (here.crypt && run?.room === here.id) return { title: shortTitle(here.crypt.task.title), lines: taskLines(view, here.crypt.task, undefined, run.progress) };
+  // ca-07: the Hall's running trial counts down on the plaque
+  const trial = here.hall?.run;
+  if (here.hall && trial) {
+    const title = caById(here.hall.challenges[trial.choice]!)?.name ?? here.name, stage = hallStage(here, now);
+    return { title, state: stage === 'running' ? `${hallMinutesLeft(trial, now)} min left` : stage === 'done' ? 'trial beaten' : 'Hall closed' };
+  }
   return null;
 }
 

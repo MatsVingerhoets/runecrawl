@@ -48,7 +48,7 @@ describe.skipIf(!handle)('the Hall of Champions (ca-06)', () => {
     expect(board.edges.filter((e) => e.from === hall.id || e.to === hall.id)).toHaveLength(1);
     await enter();
     const v = (await viewForTeam(handle!.db, red)).rooms.find((r) => r.id === hall.id)!;
-    expect(v.hall).toEqual({ challenges: hall.hall!.challenges, rewards: hall.hall!.challenges.map((c) => DEFAULT_RULES.ca.tierRewards[caById(c)!.dungeonTier]) });
+    expect(v.hall).toEqual({ challenges: hall.hall!.challenges, rewards: hall.hall!.challenges.map((c) => DEFAULT_RULES.ca.tierRewards[caById(c)!.dungeonTier]), minutes: 60 });
   });
 
   it('one choice per team; the chosen CA pays its tier item in the Hall, an unchosen one nothing', async () => {

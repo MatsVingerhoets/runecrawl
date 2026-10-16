@@ -1,9 +1,18 @@
 ---
 title: Show the Hall of Champions
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-16
 ---
+
+**Built 2026-10-16 (owner approved the shape: "this sounds good"); waiting for the owner's verdict. The Hall's board look is still open.** The owner's rules replace the panel and phone items below: no text panels during play, desktop-first, confirms in the modal and never in the bubble.
+- **Modal:** the special-room modal with the Hall content (`specialRoom.ts` `HALL`). The intro line is followed by three trial buttons (the CA name, with tier and prize under it; long names drop to the font's 2× grid). The confirm step shows the CA's task, a short repeat-setting hint for unlock-detected CAs, and "You give: the other two trials / You get: <prize> if you do it here within one hour".
+- **Running:** after choosing, the modal steps aside and the hero says "<CA> it is. One hour, and we do it here. Let's go!". The task plaque shows "<CA> · N min left", ticking every 5 s; reopening the modal names the trial and the time left.
+- **Walking out during the trial:** `HallLeaveModal` asks "Leave the Hall?" (Give it up / Stay, with Stay focused).
+- **Expired:** the hero says "Out of time. The Hall is closed to us now." (`useHallExpiredLine`). Done or spent: the plaque reads "trial beaten" / "Hall closed".
+- **Fix on the way:** a hero line silenced by a move no longer comes back when the team walks back into that room (`drawSpeech`).
+- **Preview:** `/preview?scene=walk&room=catacombs-1-4` plays the Hall locally (no expiry there). The live board still shows only the first labyrinth (`LABYRINTHS_SHOWN`), and both dev Halls are in the catacombs and the volcano.
+- **Open:** the Hall's look on the board (point 5, a separate part to approve on its own).
 
 **Goal:** The Hall of Champions feels prestigious: a dedicated panel with three trial cards, a deliberate choose-one confirm, and clear progress and completed states.
 

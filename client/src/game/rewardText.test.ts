@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PendingReward } from '@runecrawl/shared';
-import { anItem, caBonusLine, choosePoolText, choosePoolTitle, CHOOSE_POOL_TEXT, grantedLine, historyLine, holdsForBossSequence, offerAsk, offerTitle, rerollLine } from './rewardText';
+import { anItem, caBonusLine, hallChosenLine, hallTime, tierPrize, choosePoolText, choosePoolTitle, CHOOSE_POOL_TEXT, grantedLine, historyLine, holdsForBossSequence, offerAsk, offerTitle, rerollLine } from './rewardText';
 
 const p = (over: Partial<PendingReward>): PendingReward => ({ id: 'p', source: 'monster', stage: 'offer', room: 'a', pool: 'buff', items: [{ item: 'shield', rarity: 'rare' }], mode: 'all', modifiers: [], createdAt: '2026-10-02T00:00:00Z', ...over });
 
@@ -77,5 +77,14 @@ describe('caBonusLine (ca-05)', () => {
     expect(caBonusLine({ caId: 'doom-racer', state: 'done', reward: { items: 1, rarity: 'rare' } })).toBeNull();
     expect(caBonusLine({ caId: 'doom-racer', state: 'forfeited', reward: { items: 1, rarity: 'rare' } })).toBeNull();
     expect(caBonusLine(undefined)).toBeNull();
+  });
+});
+
+describe('Hall lines (ca-07)', () => {
+  it('names the chosen trial and the time', () => {
+    expect(hallChosenLine('doom-racer', 60)).toBe("Doom Racer it is. One hour, and we do it here. Let's go!");
+    expect(hallTime(45)).toBe('45 minutes');
+    expect(hallTime(120)).toBe('2 hours');
+    expect(tierPrize({ items: 1, rarity: 'legendary' })).toBe('a legendary item');
   });
 });

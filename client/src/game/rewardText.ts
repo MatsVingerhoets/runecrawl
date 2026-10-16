@@ -1,4 +1,4 @@
-import { caById, itemName, ordinal, RELIC_TEXT, type PendingReward, type RelicId, type RoomView, type TeamView } from '@runecrawl/shared';
+import { caById, itemName, ordinal, RELIC_TEXT, type PendingReward, type RelicId, type RoomView, type TeamView, type TierReward } from '@runecrawl/shared';
 import { EXIT_DOOR_MS } from './roomKit';
 
 /** "a Shield" / "an Oracle Eye" / "a Vault Rune" — the article the hero and the modal use. */
@@ -76,7 +76,17 @@ export function historyLine(row: { source: string; pool: string | null; rarity: 
 export function caBonusLine(bonus: RoomView['caBonus']): string | null {
   const ca = bonus?.state === 'open' ? caById(bonus.caId) : undefined;
   if (!bonus || !ca) return null;
-  const { items, rarity } = bonus.reward;
-  const pays = items === 1 ? `${/^[aeiou]/.test(rarity) ? 'an' : 'a'} ${rarity} item` : `${items} ${rarity} items`;
-  return `This room holds a Combat Achievement: ${ca.name}. Do it here for ${pays}.`;
+  return `This room holds a Combat Achievement: ${ca.name}. Do it here for ${tierPrize(bonus.reward)}.`;
 }
+
+/** What a CA tier pays, in words: "a rare item", "an uncommon item", "2 legendary items". */
+export const tierPrize = ({ items, rarity }: TierReward): string => (items === 1 ? `${/^[aeiou]/.test(rarity) ? 'an' : 'a'} ${rarity} item` : `${items} ${rarity} items`);
+
+/** "One hour" / "45 minutes": the Hall's time limit in the hero's words (ca-07). */
+export const hallTime = (minutes: number): string => (minutes === 60 ? 'One hour' : minutes % 60 === 0 ? `${minutes / 60} hours` : `${minutes} minutes`);
+
+/** ca-07: the hero's line right after the team chose its Hall trial. */
+export const hallChosenLine = (caId: string, minutes: number): string => `${caById(caId)?.name ?? 'The trial'} it is. ${hallTime(minutes)}, and we do it here. Let's go!`;
+
+/** ca-07: the hero's line when the hour ran out and the team was put back outside the Hall. */
+export const HALL_EXPIRED_LINE = 'Out of time. The Hall is closed to us now.';

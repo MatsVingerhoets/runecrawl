@@ -2,6 +2,12 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **Hall of Champions UI (ca-07), owner-approved shape:**
+  - The Hall uses the existing special-room modal, not a new panel. The trials are its buttons, with the tier and prize on a small line under each; the CA's task text only shows in the confirm step, which keeps the first view short.
+  - After choosing, the modal steps aside so the hero's line is seen. The countdown lives on the task plaque.
+  - Walking out asks in a modal ("Give it up" / "Stay", Stay focused), never in the bubble.
+  - A hero remark silenced by a move stays silenced; walking back into the room used to bring it back.
+
 - 2026-10-16 — **Hall of Champions engine (ca-06):**
   - The trial runs in the Hall. The owner's "failure pushes the team back" only works if the team is there, so leaving the Hall during the trial gives it up (`abandoned`), the same as the hour running out (`expired`, put back in the room it came from).
   - The team is not locked in; the UI asks before a move out. `ca.hall.scope` is dropped.

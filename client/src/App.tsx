@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 const ClearWalk = lazy(() => import('./game/ClearWalk')); // dev preview only (scene=walk): pulls the board generator in
-import { APP_NAME, ITEM_DEFS, newRivalEntries, type ActiveEffect, type FeedEntry, type Me, type MeResponse, type Rarity, type TeamView } from '@runecrawl/shared';
+import { APP_NAME, caById, ITEM_DEFS, newRivalEntries, type ActiveEffect, type FeedEntry, type Me, type MeResponse, type Rarity, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
@@ -11,12 +11,14 @@ import { ItemModal } from './game/ItemModal';
 import { ModalSprite } from './game/ModalFrame';
 import { itemIcon } from './game/itemIcon';
 import { useCaBonusLine } from './game/useCaBonusLine';
+import { useHallExpiredLine } from './game/useHallLine';
+import { HallLeaveModal } from './game/HallLeaveModal';
 import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { RewardModal } from './game/RewardModal';
 import { SpecialRoomModal } from './game/SpecialRoomModal';
-import { specialRoomHere, type RoomActionDef } from './game/specialRoom';
-import { BOSS_REWARD_HOLD_MS, grantedLine, holdsForBossSequence, rerollLine } from './game/rewardText';
+import { hallStage, specialRoomHere, type RoomActionDef } from './game/specialRoom';
+import { BOSS_REWARD_HOLD_MS, grantedLine, hallChosenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
@@ -104,6 +106,7 @@ export function App() {
     return v && freeMove ? withFreeMoves(v) : v;
   }, [game, freeMove]);
   useCaBonusLine(view, setSpeech);
+  useHallExpiredLine(view, setSpeech);
   const onUseKey = useCallback((to: string) => void act('use-key', { to }), [act]);
   // item refusals are said by the hero, not printed under the board
   // the hero reports a refusal, or an outcome the board cannot show (a stolen item, a Shield that blocked it)
@@ -202,8 +205,13 @@ export function App() {
   const onRoomAction = useCallback(async (a: RoomActionDef): Promise<true | { reason: string }> => {
     let refused: string | null = null;
     const r = await act('room-action', { room: specialHere?.id, action: a.id, args: a.args ?? {} }, (reason) => { refused = refusalLine(reason); });
+    const chosen = (r?.detail as { ca?: unknown } | undefined)?.ca, v = r?.view as TeamView | undefined;
+    if (a.id === 'choose' && typeof chosen === 'string' && v) { // ca-07: the modal steps aside so the hero's line is seen
+      setRoomHidden(specialHere?.id ?? null);
+      setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: hallChosenLine(chosen, specialHere?.hall?.minutes ?? 60) });
+    }
     return r ? true : { reason: refused ?? 'The room changed. Have another look.' };
-  }, [act, specialHere?.id]);
+  }, [act, specialHere?.id, specialHere?.hall?.minutes]);
   useEffect(() => {
     if (!targeting) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelTarget(); };
@@ -230,8 +238,12 @@ export function App() {
   // on the board, the teleport and the open gate after a boss ask first (BossPrompts.tsx) instead of moving at once
   const bossRef = useRef({ view, boss, onMove });
   useEffect(() => { bossRef.current = { view, boss, onMove }; });
+  // ca-07: walking out of the Hall while the trial runs asks first (it gives the trial up)
+  const [leaveHall, setLeaveHall] = useState<{ to: string; trial: string } | null>(null);
   const onBoardMove = useCallback((to: string) => {
     const { view: v, boss: b, onMove: move } = bossRef.current;
+    const here = v?.rooms.find((r) => r.id === v.state.currentRoom);
+    if (here?.hall?.run && to !== here.id && hallStage(here) === 'running') { setLeaveHall({ to, trial: caById(here.hall.challenges[here.hall.run.choice]!)?.name ?? 'the trial' }); return; }
     if (v?.state.moves.some((m) => m.to === to && m.teleport) || (b.prompt?.kind === 'continue' && b.prompt.to === to)) b.reopen();
     else move(to);
   }, []);
@@ -443,6 +455,7 @@ export function App() {
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
           {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} onClose={() => setRewardHidden(pendingReward.id)} />} {/* reward-02 */}
           {view && specialHere && roomHidden !== specialHere.id && !rewardShowing && !targetMode && !pendingTarget && !(boss.open && boss.prompt) && <SpecialRoomModal key={specialHere.id} view={view} room={specialHere} onAction={onRoomAction} onClose={() => setRoomHidden(specialHere.id)} />} {/* room-types-03 */}
+          {leaveHall && <HallLeaveModal trial={leaveHall.trial} onLeave={() => { onMove(leaveHall.to); setLeaveHall(null); }} onStay={() => setLeaveHall(null)} />} {/* ca-07 */}
           {!game.event && <p className="status">No event is running, or you are not on a team yet.</p>}
           {error && <div className="toast toast-error" role="alert">{error}</div>} {/* hud-04: a failed action, where the panel used to print it */}
           {me.isAdmin && textPanel && ( // hud-04: dev aid only
