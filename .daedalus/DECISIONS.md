@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **The Hall names the boss with the CA (owner: "also mention the boss it is for now it just says the ca name").** The hero line reads "The champions set us <CA> at <boss>!" and the plaque's second line reads "<boss> · N min left". `CaDef.boss` is the Dink/Wiki boss name, e.g. Corrupted Hunllef or Sol Heredit. The plaque widens to fit the longest one.
+
 - 2026-10-16 — **The Hall's confirm step is a plain "are you sure" (owner: the old text "is complete bullshit, it does make no sense at all").** After a difficulty is picked, the panel holds one centred line, "Are you sure? There is no going back.", with no divider, no separate ask line, no give/get trade and no CA wording. The owner asked why the two sentences were split, so they share one line. This comes from `RoomActionDef.sure` (one string), which replaces the old `detail`. The other special rooms keep their trade.
 
 - 2026-10-16 — **It's Dark Down Here joins the prestige Hall CAs (owner: "also add the delve 16 of doom to the prestige one").** The name and task come from the OSRS Wiki `combat_achievement` bucket (Grandmaster, "Defeat the Doom of Mokhaiotl at delve level 16."). It goes on the prestige tier with the contexts `prestige` and `hall`, so it is never a monster-room bonus. Dink sends no delve level, so only the CA unlock proves it. This reverses its 2026-10-15 removal. The Prestige pick is now a real blind draw between it and Showboating.

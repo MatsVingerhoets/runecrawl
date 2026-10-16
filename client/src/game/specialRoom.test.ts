@@ -117,10 +117,10 @@ describe('Hall of Champions modal (ca-07)', () => {
     expect(hallMinutesLeft(running as never, t0 + 60_000)).toBe(59);
     expect(ROOM_CONTENT.hall.actions(v(room), room)).toEqual([]);
     expect(ROOM_CONTENT.hall.text(room, v(room))).toMatch(/^Your trial: Doom Racer\. Defeat .* Own it already\?/);
-    expect(plaqueFor(v(room), t0 + 30 * 60_000)).toEqual({ title: 'Doom Racer', state: '30 min left' });
+    expect(plaqueFor(v(room), t0 + 30 * 60_000)).toEqual({ title: 'Doom Racer', state: 'Doom of Mokhaiotl · 30 min left' });
     expect(hallStage(room, t0 + 3_600_001)).toBe('spent');
     expect(hallStage(hall({ ...running, state: 'done' }))).toBe('done');
     expect(hallStage(hall({ ...running, state: 'abandoned' }))).toBe('spent');
-    expect(plaqueFor(v(hall({ ...running, state: 'expired' })))).toEqual({ title: 'Doom Racer', state: 'Hall closed' });
+    expect(plaqueFor(v(hall({ ...running, state: 'expired' })))).toEqual({ title: 'Doom Racer', state: 'Doom of Mokhaiotl · Hall closed' });
   });
 });

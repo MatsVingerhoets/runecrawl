@@ -82,7 +82,7 @@ describe('caBonusLine (ca-05)', () => {
 
 describe('Hall lines (ca-07)', () => {
   it('names the chosen trial and the time', () => {
-    expect(hallChosenLine('doom-racer', 60)).toBe("The champions set us Doom Racer! One hour, and we do it here. Let's go!");
+    expect(hallChosenLine('doom-racer', 60)).toBe("The champions set us Doom Racer at Doom of Mokhaiotl! One hour, and we do it here. Let's go!");
     expect(hallTime(45)).toBe('45 minutes');
     expect(hallTime(120)).toBe('2 hours');
     expect(tierPrize({ items: 1, rarity: 'legendary' })).toBe('a legendary item');

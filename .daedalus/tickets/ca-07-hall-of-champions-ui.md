@@ -48,3 +48,4 @@ Acceptance criteria:
 - Given a 390 px phone, then each card fits without horizontal scrolling.
 - 2026-10-16: the Prestige pool is now Showboating + It's Dark Down Here (Doom delve 16, owner's ask), so the prestige pick is really blind.
 - 2026-10-16: owner rejected the confirm text; it is now one centred line in the panel, "Are you sure? There is no going back." (`RoomActionDef.sure`), with no split ask line.
+- 2026-10-16: the boss is named with the CA (hero line "… <CA> at <boss>!", plaque "<boss> · N min left"), on the owner's ask.
