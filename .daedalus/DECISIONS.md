@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **The Hall's confirm step is a plain "are you sure" (owner: the old text "is complete bullshit, it does make no sense at all").** After a difficulty is picked, the panel says only "There is no going back." and asks "Are you sure?". There is no give/get trade and no CA wording. This comes from `RoomActionDef.sure`, which replaces the old `detail`. The other special rooms keep their trade.
+
 - 2026-10-16 — **It's Dark Down Here joins the prestige Hall CAs (owner: "also add the delve 16 of doom to the prestige one").** The name and task come from the OSRS Wiki `combat_achievement` bucket (Grandmaster, "Defeat the Doom of Mokhaiotl at delve level 16."). It goes on the prestige tier with the contexts `prestige` and `hall`, so it is never a monster-room bonus. Dink sends no delve level, so only the CA unlock proves it. This reverses its 2026-10-15 removal. The Prestige pick is now a real blind draw between it and Showboating.
 
 - 2026-10-16 — **Hall difficulty buttons go from greyish red to clear red (owner):** button looks `hard` / `extreme` / `prestige` (`modalFrame.ts` `TIER_SHIFT`) keep the Use button's gold ring and shift its red face in HSL: saturation × 0.3 / 0.7 / 1.25 and lightness × 1.05 / 1.05 / 1.25, hover twins included. They're derived rather than hand-picked, so a later Use-red tweak carries over.

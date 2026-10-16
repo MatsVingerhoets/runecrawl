@@ -20,8 +20,8 @@ export interface RoomActionDef {
   look?: TierLook;
   /** A small line under the button (ca-07: a Hall trial's tier and prize). */
   note?: string;
-  /** Shown above the trade in the confirm step (ca-07: the CA's own task text). */
-  detail?: string;
+  /** A plain "are you sure" confirm in place of the give/get trade (ca-07 Hall, owner 2026-10-16). */
+  sure?: { text: string; ask: string };
   /** What the confirm step lists before anything is sent. */
   spend: string[];
   gain: string[];
@@ -98,7 +98,7 @@ const HALL: RoomContent = {
       const prize = tierPrize(reward);
       return {
         id: 'choose', label: TIER_NAME[tier], look: tier, args: { slot }, note: prize,
-        detail: `A random ${TIER_NAME[tier]} Combat Achievement. You see which once you choose, and there is no changing it.`,
+        sure: { text: 'There is no going back.', ask: 'Are you sure?' },
         spend: ['the other two difficulties'],
         gain: [`${prize} if you do it here within ${hallTime(minutes).toLowerCase()}`],
       };

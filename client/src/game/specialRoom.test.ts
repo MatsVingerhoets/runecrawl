@@ -106,7 +106,7 @@ describe('Hall of Champions modal (ca-07)', () => {
       ['Extreme', 'a rare item', { slot: 1 }],
       ['Prestige', 'a legendary item', { slot: 2 }],
     ]);
-    expect(actions[1]!.detail).toBe('A random Extreme Combat Achievement. You see which once you choose, and there is no changing it.');
+    expect(actions[1]!.sure).toEqual({ text: 'There is no going back.', ask: 'Are you sure?' }); // owner: a plain confirm, no trade text
     expect([actions[1]!.spend, actions[1]!.gain]).toEqual([['the other two difficulties'], ['a rare item if you do it here within one hour']]);
     expect(ROOM_CONTENT.hall.text(hall(), v(hall()))).toMatch(/unseen until you choose\. Complete it here within one hour/);
   });

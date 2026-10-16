@@ -73,12 +73,15 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
           {m.stage === 'confirm' && m.action ? (
             <>
               <ModalPanel>
-                {m.action.detail && <p className="modal-trade">{m.action.detail}</p>}
-                {m.action.spend.length > 0 && <p className="modal-trade"><b>You give:</b> {m.action.spend.join(', ')}</p>}
-                <p className="modal-trade"><b>You get:</b> {m.action.gain.length ? m.action.gain.join(', ') : 'nothing'}</p>
+                {m.action.sure ? <p className="modal-trade">{m.action.sure.text}</p> : (
+                  <>
+                    {m.action.spend.length > 0 && <p className="modal-trade"><b>You give:</b> {m.action.spend.join(', ')}</p>}
+                    <p className="modal-trade"><b>You get:</b> {m.action.gain.length ? m.action.gain.join(', ') : 'nothing'}</p>
+                  </>
+                )}
               </ModalPanel>
               <ModalDivider />
-              <p className="modal-ask">{m.busy ? 'One moment…' : `${m.action.label}?`}</p>
+              <p className="modal-ask">{m.busy ? 'One moment…' : m.action.sure?.ask ?? `${m.action.label}?`}</p>
               <ModalButton look="use" disabled={m.busy} onClick={() => step({ type: 'confirm' })}>Confirm</ModalButton>
               <ModalButton look="cancel" disabled={m.busy} onClick={() => step({ type: 'back' })}>Back</ModalButton>
             </>
