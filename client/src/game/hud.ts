@@ -69,6 +69,24 @@ export function plaqueFor(view: TeamView, now = Date.now()): Plaque | null {
   return null;
 }
 
+/**
+ * room-types-14 (owner 2026-10-16, option 1): a room whose task the team has scouted (Blood Altar, Clairvoyance, Oracle
+ * Eye) but not entered shows that task on the plaque while hovered — the counts it asks, no progress. Any other room → null
+ * (a neighbour's task stays unseen until scouted or entered).
+ */
+export function scoutedPlaque(view: TeamView, room: string | null): Plaque | null {
+  const r = room ? view.rooms.find((x) => x.id === room) : undefined;
+  if (!r || r.visited || !r.intel?.content || !r.task || r.id === view.state.currentRoom) return null;
+  const lines = r.task.options.map((group, gi) =>
+    group.map((q, qi) => {
+      const was = r.taskBase?.options[gi]?.[qi]?.count;
+      return { label: q.items.length === 1 ? q.items[0]! : `${q.items.length} items`, count: String(q.count), modified: was !== undefined && was !== q.count, done: false };
+    }),
+  );
+  const bonus = plaqueBonus(r.caBonus);
+  return { title: shortTitle(r.task.title), lines, ...(bonus ? { bonus } : {}) };
+}
+
 /** What a tap on the team's own room does (hud-02): open the chest, say it is empty, bring back a boss prompt, or nothing. */
 export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' | null | undefined): 'chest' | 'chest-empty' | 'prompt' | 'special' | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);

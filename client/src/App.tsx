@@ -199,6 +199,7 @@ export function App() {
   // room-types-03: the special room the team stands in gets its modal; "Leave it" hides it until the own-room tap
   const specialHere = view ? specialRoomHere(view) : null;
   const [roomHidden, setRoomHidden] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null); // room-types-14: a hovered scouted room shows its task on the plaque
   const curRoom = view?.state.currentRoom;
   const [roomSeen, setRoomSeen] = useState(curRoom);
   if (curRoom !== roomSeen) { setRoomSeen(curRoom); setRoomHidden(null); } // every new visit opens it again
@@ -446,7 +447,7 @@ export function App() {
       {toast && <Toast entry={toast} onClose={() => setToast(null)} />}
       {game ? (
         <>
-          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode} onTarget={onTarget} revealAll={!!game.revealAll} clearBarriers labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
+          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode} onTarget={onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
           {game.event && view && (
             <div className="hud-row" ref={hudRef} style={hudVars}> {/* owner 2026-10-04: the hotbar alone, full width: ×4 slots, more of them on wider windows */}
               <Hotbar view={devInventory ? { ...view, state: { ...view.state, inventory: devInventory } } : view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} slots={hudSlots} />
@@ -455,7 +456,7 @@ export function App() {
           {game.event && view && (
             <div className="play-bottom"> {/* owner 2026-10-04: the task card moved down beside the team panel's two cards */}
               <div className="play-task">
-                <TaskPlaque view={view} />
+                <TaskPlaque view={view} hover={hovered} />
                 <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}
               </div>
               <TeamPanel view={devEffects ? { ...view, activeEffects: devEffects } : view} /> {/* team-panel-01: latest drops + active effects */}

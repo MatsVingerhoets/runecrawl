@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TeamView } from '@runecrawl/shared';
-import { hereAction, hudLayout, plaqueFor, taskLines } from './hud';
+import { hereAction, hudLayout, plaqueFor, taskLines, scoutedPlaque } from './hud';
 
 const task = { title: 'Zombies: 10 Fishing bait', options: [[{ items: ['Fishing bait'], count: 10 }]] } as unknown as TeamView['rooms'][number]['task'] & object;
 const view = (over: Partial<TeamView['state']>, room: Partial<TeamView['rooms'][number]> = {}): TeamView =>
@@ -49,5 +49,17 @@ describe('HUD row layout (hud-05)', () => {
   it('falls back to the stylesheet default and ten slots when ten sections do not fit', () => {
     expect(hudLayout(1100)).toEqual({ slot: 0, slots: 10 });
     expect(hudLayout(390)).toEqual({ slot: 0, slots: 10 });
+  });
+});
+
+describe('scoutedPlaque (room-types-14, owner option 1)', () => {
+  const task = { title: 'Ghouls: 4 Bones', options: [[{ items: ['Bones'], count: 4 }]] };
+  const v = (r: object) => ({ state: { currentRoom: 'a', progress: {} }, rooms: [{ id: 'a', x: 0, y: 0 }, { id: 'e', x: 1, y: 0, visited: false, task, ...r }] }) as never;
+  it('a scouted, unentered room shows its task counts while hovered; anything else shows nothing', () => {
+    expect(scoutedPlaque(v({ intel: { content: true } }), 'e')).toEqual({ title: 'Ghouls', lines: [[{ label: 'Bones', count: '4', modified: false, done: false }]] });
+    expect(scoutedPlaque(v({}), 'e')).toBeNull(); // a neighbour nobody scouted
+    expect(scoutedPlaque(v({ intel: { content: true }, visited: true }), 'e')).toBeNull();
+    expect(scoutedPlaque(v({ intel: { content: true } }), null)).toBeNull();
+    expect(scoutedPlaque(v({ intel: { content: true } }), 'a')).toBeNull();
   });
 });

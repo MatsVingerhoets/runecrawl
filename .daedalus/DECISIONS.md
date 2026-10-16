@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **Hover shows a scouted room's task on the task plaque (owner: option 1).** While the pointer is over a room the team has scouted (Blood Altar, Clairvoyance, Oracle Eye) but not entered, the plaque under the board shows that room's task — its counts, no progress — and goes back to the current room when the pointer leaves. Plain neighbours stay hidden (their task is in the view by the fog rule but never shown), so scouting keeps its value. No new board marker.
+
 - 2026-10-16 — **Blood Altar: legendaries not offerable; uncommon = the shrine's bonus (owner).** A reward modifier's `minRarity` now floors only its own extra rolls (`extraMinRarity`); the room's own item is no longer lifted, so the altar's uncommon blessing is exactly "one extra item, at least rare" like the shrine's. The common blessing's rooms were already in the team's view (fog), but nothing on the board shows a scouted task, so the hero names them by direction — how revealed tasks should show on the board is an open owner question. Also fixed a flaky Hall test (a kill-time CA drawn at random was faked as an unlock).
 
 - 2026-10-16 — **Cursed Shrine built from the confirmed ticket rules, plus one loophole closed.** Wake → plain confirm → hero line; the next boss asks `shrine.bossDelta` more and pays the shrine's extra roll (≥ rare, +10 % legendary), even at a 4th+ place. **Not in the ticket:** a team that leaves the cursed boss unbeaten (Smoke Bomb / Cloak) would have kept the better loot but dropped the +1, so the +1 goes back onto the next boss instead. No board badge for the curse (owner rule: no new tags in rooms); it is listed in the team panel's effects.

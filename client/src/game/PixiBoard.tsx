@@ -69,6 +69,8 @@ export interface PixiBoardProps {
    * carries the purple barrier — passable, not a lock — and it dissolves once both its rooms are cleared.
    */
   clearBarriers?: boolean;
+  /** The pointer entered a room (its id) or left it (null). */
+  onHover?: (room: string | null) => void;
 }
 
 interface Scene {
@@ -95,6 +97,8 @@ interface Scene {
   /** select mode (sys-12): the current mode + callback (read by the cell taps), this draw's cells and rects, the highlight layer and its pulsing outlines */
   target: { mode: { item: string; valid: string[] } | null; onTarget?: (room: string) => void };
   cells: Map<string, { c: Container; cursor: string }>;
+  /** The hover callback (room-types-14: a scouted room's task shows on the plaque while hovered); swapped without a redraw. */
+  hover?: (room: string | null) => void;
   anchors: Map<string, Rect>;
   targets: Container | null;
   targetObjs: Graphics[];
@@ -299,7 +303,7 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech, clearBarriers });
@@ -325,6 +329,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       app.stage.addChild(world, speechLayer);
       scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, plates: [], target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
       sceneRef.current = scene;
+      scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
       app.ticker.add(doorTicker(scene));
       app.ticker.add(speechTicker(scene));
@@ -352,6 +357,11 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       }
     };
   }, []);
+
+  useEffect(() => {
+    latest.current = { ...latest.current, onHover };
+    if (sceneRef.current) sceneRef.current.hover = onHover;
+  }, [onHover]);
 
   useEffect(() => {
     latest.current = { ...latest.current, view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, clearBarriers };
@@ -588,6 +598,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     c.eventMode = 'static';
     c.cursor = move ? (move.blocked ? 'not-allowed' : 'pointer') : here ? 'pointer' : 'default';
     scene.cells.set(r.id, { c, cursor: c.cursor });
+    c.on('pointerover', () => scene.hover?.(r.id));
+    c.on('pointerout', () => scene.hover?.(null));
     c.on('pointertap', () => {
       const t = scene.target;
       if (t.mode) { // select mode (sys-12): a valid room is the pick, anything else is ignored; nobody moves

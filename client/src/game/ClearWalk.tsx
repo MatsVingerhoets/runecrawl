@@ -38,6 +38,7 @@ export default function ClearWalk() {
   });
   const view = useMemo(() => buildTeamView(board, state, []), [board, state]);
   const [speech, setSpeech] = useState<Speech | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null); // room-types-14: hover a scouted room for its task
   useCaBonusLine(view, setSpeech);
   const onMove = useCallback((to: string) => setState((s) => {
     const r = move(board, s, to);
@@ -108,8 +109,8 @@ export default function ClearWalk() {
   return (
     <main className="splash">
       <p className="hint">Click a neighbouring room to walk in · click your own room to clear it · <a href="/preview?scene=walk">start over</a></p>
-      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} onMove={walk} onHere={() => (here ? setHidden(null) : onHere())} clearBarriers />
-      <div className="play-task"><TaskPlaque view={view} /></div>
+      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} onMove={walk} onHere={() => (here ? setHidden(null) : onHere())} onHover={setHovered} clearBarriers />
+      <div className="play-task"><TaskPlaque view={view} hover={hovered} /></div>
       {here && hidden !== here.id && !leave && !offer && <SpecialRoomModal key={here.id} view={view} room={here} onAction={onAction} onClose={() => setHidden(here.id)} />}
       {offer && <RewardModal pending={offer} onChoose={() => {}} onAccept={onAccept} />}
       {leave && <HallLeaveModal trial={leave.trial} onLeave={() => { onMove(leave.to); setLeave(null); }} onStay={() => setLeave(null)} />}

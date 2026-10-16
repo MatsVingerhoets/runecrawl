@@ -2,13 +2,13 @@ import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
 import { itemIcon, UNKNOWN_ICON } from './itemIcon';
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { HOTBAR_SLOTS } from './Hotbar';
-import { HUD_EDGE, HUD_ICON, HOTBAR_ICON, hudLayout, plaqueFor } from './hud';
+import { HUD_EDGE, HUD_ICON, HOTBAR_ICON, hudLayout, plaqueFor, scoutedPlaque } from './hud';
 
 /**
  * The HUD (hud-01): a small pixel plaque in the hotbar row with the current room's task and progress — the game's own
  * answer to "what do I need here?", so the text panel's task line can go (owner: no text lists on the play screen).
  */
-export function TaskPlaque({ view }: { view: TeamView }) {
+export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-types-14: a hovered scouted room shows its task instead. */ hover?: string | null }) {
   // ca-07: a running Hall trial counts down, so the plaque re-renders every few seconds while one runs
   const running = view.rooms.find((r) => r.id === view.state.currentRoom)?.hall?.run?.state === 'active';
   const [now, setNow] = useState(() => Date.now());
@@ -18,7 +18,7 @@ export function TaskPlaque({ view }: { view: TeamView }) {
     const first = window.setTimeout(tick, 0), t = window.setInterval(tick, 5000);
     return () => { window.clearTimeout(first); window.clearInterval(t); };
   }, [running]);
-  const p = plaqueFor(view, now);
+  const p = scoutedPlaque(view, hover) ?? plaqueFor(view, now);
   if (!p) return null;
   return (
     <div className="hud-plaque" role="status" aria-label={`Task: ${p.title}`} title={p.title}>
