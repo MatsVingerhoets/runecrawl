@@ -23,7 +23,9 @@ export default function ClearWalk() {
     const s = initialState(board), at = new URLSearchParams(window.location.search).get('room');
     // `&items=shield:2,lucky-coin:1` fills the inventory (room-types-08: try the Smith's Anvil)
     const items = Object.fromEntries((new URLSearchParams(window.location.search).get('items') ?? '').split(',').filter(Boolean).map((p) => { const [id, n] = p.split(':'); return [id!, Number(n ?? 1)]; }));
-    const filled = { ...s, inventory: { ...s.inventory, ...items } };
+    // `&reward=pool` opens a Monster Room reward at its Buff / Sabotage step (no "Later" since 2026-10-16)
+    const pool = new URLSearchParams(window.location.search).get('reward') === 'pool' ? [{ id: 'preview-pool', source: 'monster', stage: 'choose-pool' as const, room: at ?? s.currentRoom, items: [], mode: 'all' as const, modifiers: [], createdAt: new Date().toISOString() }] : [];
+    const filled = { ...s, inventory: { ...s.inventory, ...items }, pendingRewards: pool };
     return at && board.rooms[at] ? { ...filled, currentRoom: at, visited: [at], currentRoomDone: !board.rooms[at].task } : filled;
   });
   const view = useMemo(() => buildTeamView(board, state, []), [board, state]);
@@ -57,8 +59,7 @@ export default function ClearWalk() {
     return true;
   }, [board, state]);
   // room-types-08: an open offer (the anvil's forged item) pops up like in the game; taking it is local too
-  const [offerHidden, setOfferHidden] = useState<string | null>(null);
-  const offer = state.pendingRewards.find((p) => p.id !== offerHidden);
+  const offer = state.pendingRewards[0];
   const onAccept = useCallback((id: string, pick?: number) => {
     const r = acceptReward(state, id, pick);
     if (!r.ok) return;
@@ -79,7 +80,7 @@ export default function ClearWalk() {
       <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} onMove={walk} onHere={() => (here ? setHidden(null) : onHere())} clearBarriers />
       <div className="play-task"><TaskPlaque view={view} /></div>
       {here && hidden !== here.id && !leave && !offer && <SpecialRoomModal key={here.id} view={view} room={here} onAction={onAction} onClose={() => setHidden(here.id)} />}
-      {offer && <RewardModal pending={offer} onChoose={() => {}} onAccept={onAccept} onClose={() => setOfferHidden(offer.id)} />}
+      {offer && <RewardModal pending={offer} onChoose={() => {}} onAccept={onAccept} />}
       {leave && <HallLeaveModal trial={leave.trial} onLeave={() => { onMove(leave.to); setLeave(null); }} onStay={() => setLeave(null)} />}
     </main>
   );

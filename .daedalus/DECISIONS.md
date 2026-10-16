@@ -2,6 +2,10 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **No "Later" on any reward pop-up (owner: "remove the later option from the other pop ups too").** Every reward modal stays until the team answers: Buff / Sabotage at the pool step, then Take it (or the Greedy Hands pick, or Reroll). There's no Later button, and Escape or a click outside does nothing.
+  - An offer can still wait in the reward bag while the boss sequence holds it or an item is being aimed. The bag brings it back, and leaving the room still settles any open offer.
+  - The walk preview gained `&reward=pool` to show the pool step.
+
 - 2026-10-16 — **The Anvil's forged item pops up like a reward, leans toward items the team lacks, and sealed items may be forged (owner).**
   - The forge makes a normal `anvil` offer (one item, `mode: 'all'`). The reward modal shows it ("The smith forged this for you. Take it?") with **only Take it**. There's no "Later", and Escape or a click outside does not close it (owner: "there should not be a later option"). Leaving the room would still take it, and taking it writes the `reward_log` row. This replaces the straight-to-inventory grant and the hero line.
   - It has no roll spec, so Lucky Coin can't reroll it, and Greedy Hands doesn't apply. That way the dupe skew can't be bypassed.

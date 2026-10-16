@@ -28,6 +28,7 @@
 - **CA EPIC DONE (2026-10-16).** `ca-10` closed unbuilt: Prestige = the Hall's Prestige difficulty (owner).
 - **ROOM TYPES EPIC STARTED (owner 2026-10-16: "lets go with room types"; the rules in the tickets are confirmed).** The Trial Chamber is REMOVED (owner). Order: the Anvil first (owner), then the Joker likely.
   - **`room-types-08` Anvil BUILT, waiting for the owner's verdict.** The engine is in, and the UI is option A (owner): the picker inside the modal (`AnvilForge.tsx`), the plain confirm, and the forged item popping up as a reward offer (owner). Items the team already has weigh `anvil.ownedWeight` 0.25 (owner: fewer dupes), and sealed units may be forged (owner). Dev anvils: `sewers-4-5`, `volcano-2-2`. Try it: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-4-5&items=shield:2,smoke-bomb:1,lucky-coin:2,cloak:1. 591 tests green.
+  - Owner 2026-10-16: **no "Later" on any reward pop-up** (removed from `RewardModal` for every source; no Escape or outside-click close).
   - Next after the verdict: `room-types-09` Joker's Room (one item → a different random item of the same rarity; the same picker with one slot).
 
 **COMBAT ACHIEVEMENTS EPIC STARTED (owner 2026-10-15: "lets go with combat achievements").** Order: `ca-01` registry → `ca-02` tier rewards → `ca-03` detection (needs `sys-09` kill-count tasks first, or at least its KILL_COUNT parsing) → `ca-04…07` room bonus / Hall (= the CA trial room) → `ca-10` prestige. Challenge Doors dropped.

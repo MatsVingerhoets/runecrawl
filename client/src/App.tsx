@@ -131,7 +131,7 @@ export function App() {
     [act],
   );
   const onTeleport = useCallback(() => void act('teleport'), [act]);
-  // reward-02: the first open offer gets the modal; "Later" hides it until the panel's button (or a new offer) brings it back
+  // reward-02: the first open offer gets the modal; owner 2026-10-16: no "Later", it stays until answered (a held or aimed offer waits in the bag)
   const pendingReward = view?.pendingRewards?.[0] ?? null;
   const [rewardHidden, setRewardHidden] = useState<string | null>(null);
   // boss-reward-02: a placement offer that just landed waits for the boss death + door sequence on the board
@@ -454,7 +454,7 @@ export function App() {
             </div>
           )}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
-          {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} onClose={() => setRewardHidden(pendingReward.id)} />} {/* reward-02 */}
+          {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} />} {/* reward-02 */}
           {view && specialHere && roomHidden !== specialHere.id && !rewardShowing && !targetMode && !pendingTarget && !(boss.open && boss.prompt) && <SpecialRoomModal key={specialHere.id} view={view} room={specialHere} onAction={onRoomAction} onClose={() => setRoomHidden(specialHere.id)} />} {/* room-types-03 */}
           {leaveHall && <HallLeaveModal trial={leaveHall.trial} onLeave={() => { onMove(leaveHall.to); setLeaveHall(null); }} onStay={() => setLeaveHall(null)} />} {/* ca-07 */}
           {!game.event && <p className="status">No event is running, or you are not on a team yet.</p>}

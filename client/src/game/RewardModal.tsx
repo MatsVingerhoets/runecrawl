@@ -1,11 +1,9 @@
 import { itemDef, itemName, type PendingReward } from '@runecrawl/shared';
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { itemIcon } from './itemIcon';
 import { rarityLabel } from './itemModal';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque, ModalSprite } from './ModalFrame';
 import { choosePoolText, choosePoolTitle, offerAsk, offerTitle } from './rewardText';
-
-const CLOSE_MS = 120;
 
 interface RewardModalProps {
   pending: PendingReward;
@@ -14,25 +12,16 @@ interface RewardModalProps {
   onChoose: (id: string, pool: 'buff' | 'sabotage') => void;
   onAccept: (id: string, pick?: number) => void;
   onReroll?: (id: string) => void;
-  /** "Later": the offer stays until the team leaves the room (then it resolves itself). */
-  onClose: () => void;
 }
 
 /**
  * The reward modal (reward-02): the same approved frame as the item modal. `choose-pool` asks Buff or Sabotage;
- * `offer` shows the rolled item(s) and takes them on the button. Nothing is rolled or granted without a press; "Later"
- * keeps the offer, and leaving the room settles it (spec §6.4). Focus is trapped inside like the item modal.
+ * `offer` shows the rolled item(s) and takes them on the button. Nothing is rolled or granted without a press, and
+ * there is no "Later" (owner 2026-10-16): the modal stays until the team answers. Focus is trapped inside like the item modal.
  */
-export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll, onClose }: RewardModalProps) {
-  const [closing, setClosing] = useState(false);
+export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll }: RewardModalProps) {
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const close = useCallback(() => setClosing(true), []);
-  useEffect(() => {
-    if (!closing) return;
-    const t = setTimeout(onClose, CLOSE_MS + 40);
-    return () => clearTimeout(t);
-  }, [closing, onClose]);
   const opener = useRef<Element | null>(null);
   useLayoutEffect(() => {
     opener.current = document.activeElement;
@@ -40,10 +29,9 @@ export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll, 
     return () => { if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus(); };
   }, []);
   useEffect(() => { dialog.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus(); }, [pending.stage]);
-  // room-types-08 (owner 2026-10-16): a forged item has no "Later" — the modal hands it over, it never closes without it
-  const mustTake = pending.source === 'anvil';
+  // owner 2026-10-16: no "Later" on any reward — the modal hands the item over and never closes without an answer
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); if (!mustTake) close(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); return; }
     if (e.key !== 'Tab' || !dialog.current) return;
     const focusable = Array.from(dialog.current.querySelectorAll<HTMLElement>('button:not(:disabled)'));
     if (focusable.length === 0) return;
@@ -58,7 +46,7 @@ export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll, 
   const options = pending.items.slice(0, choice);
   const alsoYours = pending.items.slice(choice);
   return (
-    <div className={`modal-backdrop${closing ? ' is-closing' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget && !mustTake) close(); }}>
+    <div className="modal-backdrop">
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-dialog modal-reward" onKeyDown={onKeyDown}>
         <ModalFrame>
           {pending.stage === 'choose-pool' ? (
@@ -69,7 +57,6 @@ export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll, 
               <p className="modal-ask">Which pool?</p>
               <ModalButton look="use" onClick={() => onChoose(pending.id, 'buff')}>Buff pool</ModalButton>
               <ModalButton look="use" onClick={() => onChoose(pending.id, 'sabotage')}>Sabotage pool</ModalButton>
-              <ModalButton look="cancel" onClick={close}>Later</ModalButton>
             </>
           ) : (
             <>
@@ -92,7 +79,6 @@ export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll, 
                 ? options.map((it, i) => <ModalButton key={`${it.item}-${i}`} look="use" onClick={() => onAccept(pending.id, i)}>{itemName(it.item)}</ModalButton>)
                 : <ModalButton look="use" onClick={() => onAccept(pending.id)}>{pending.items.length === 1 ? 'Take it' : 'Take them'}</ModalButton>}
               {coins > 0 && onReroll && pending.roll && <ModalButton look="cancel" onClick={() => onReroll(pending.id)}>Reroll ({coins} {coins > 1 ? 'coins' : 'coin'})</ModalButton>}
-              {!mustTake && <ModalButton look="cancel" onClick={close}>Later</ModalButton>}
             </>
           )}
         </ModalFrame>
