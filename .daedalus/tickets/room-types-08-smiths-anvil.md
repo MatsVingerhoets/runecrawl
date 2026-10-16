@@ -1,9 +1,15 @@
 ---
 title: Add the Smith's Anvil room
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-16
 ---
+
+**Engine BUILT 2026-10-16 (owner: "start with the anvil"; rules confirmed "yes looks good"). The UI waits for the owner's pick of the item-picking screen.**
+- `shared/src/game/anvil.ts`: `forgeAtAnvil`, `forgeable`, `anvilUsesLeft`. Two units of one rarity in (two of the same id are allowed), and one `general` item of exactly the next rarity out, straight into the inventory. Legendary items, runes and progression (bone) items are refused. `anvil.usesPerTeam` (1) per anvil is counted in `specialUses`, and any refusal spends nothing.
+- Sealed (pouched) units are spent last, like every other item use (`consumeUnit`). I didn't add a separate "take it out first" rule.
+- `server/src/game/rooms/anvil.ts`: the room action `forge { items: [a, b] }` logs a `reward_log` row (source `anvil`, `offered` = the two items given). Detail `{ gave, item, rarity }`. History label "Smith's Anvil".
+- Tests: `shared/src/game/anvil.test.ts` (rarity property over seeds, every refusal, uses, pouch) and `server/src/game/rooms/anvil.test.ts` (end to end, log row, two presses at once → one forge).
 
 **Goal:** In a Smith's Anvil room a team sacrifices 2 items of the same rarity for 1 random item of the next rarity.
 

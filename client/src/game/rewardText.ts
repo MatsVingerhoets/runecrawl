@@ -58,7 +58,7 @@ export function holdsForBossSequence(prev: Pick<TeamView['state'], 'currentRoom'
 }
 
 /** reward-07: where a logged reward came from, for the history list. */
-export const SOURCE_LABEL: Record<string, string> = { monster: 'Monster Room', scavenger: 'Scavenger Bag', boss: 'Boss placement', key: 'Rune drop', chest: 'Chest', pouch: "Forager's Pouch", bone: 'Bone drop', crypt: 'Crypt cleared', 'ca-bonus': 'CA room bonus', 'ca-hall': 'Hall of Champions', 'ca-door': 'Challenge Door', 'ca-prestige': 'Prestige CA' };
+export const SOURCE_LABEL: Record<string, string> = { monster: 'Monster Room', scavenger: 'Scavenger Bag', boss: 'Boss placement', key: 'Rune drop', chest: 'Chest', pouch: "Forager's Pouch", bone: 'Bone drop', crypt: 'Crypt cleared', 'ca-bonus': 'CA room bonus', 'ca-hall': 'Hall of Champions', 'ca-door': 'Challenge Door', 'ca-prestige': 'Prestige CA', anvil: "Smith's Anvil" };
 export const sourceLabel = (source: string): string => SOURCE_LABEL[source] ?? source;
 
 /** One history line: "Shield (rare) — Buff pool, picked by Alice" / "Vault Rune — found" / "Smoke Bomb (common) — Sabotage pool, resolved itself". */

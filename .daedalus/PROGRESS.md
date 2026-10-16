@@ -25,7 +25,9 @@
 - ca-05 addition (owner 2026-10-16): the task plaque shows "Bonus: <CA>" with a pixel check box (empty / ticked; gone when the room is cleared without it, owner). Done state checked by injecting the markup, since the preview cannot complete a CA.
 - ca-05 (owner 2026-10-16): skipping a room (Cloak / Smoke Bomb) keeps its CA bonus open; the `forfeited` state is gone. Only clearing the room without the CA closes it.
 - **`ca-05` DONE (2026-10-16, owner: "ok lets continue").**
-- **CA EPIC DONE (2026-10-16).** `ca-10` closed unbuilt: Prestige = the Hall's Prestige difficulty (owner). **Next:** the owner picks the next epic.
+- **CA EPIC DONE (2026-10-16).** `ca-10` closed unbuilt: Prestige = the Hall's Prestige difficulty (owner).
+- **ROOM TYPES EPIC STARTED (owner 2026-10-16: "lets go with room types"; the rules in the tickets are confirmed).** The Trial Chamber is REMOVED (owner). Order: the Anvil first (owner), then the Joker likely.
+  - **`room-types-08` Anvil: engine DONE, UI waiting for the owner's pick** of how two items are chosen (proposal in chat: A = the items as slots inside the modal, B = pick on the hotbar while the hero points). Dev anvils: `sewers-4-5`, `volcano-2-2`. Next: build the chosen UI in `specialRoom.ts` (`ROOM_CONTENT.anvil` actions) + `SpecialRoomModal`, then the hero line with the forged item, and verify at 1280 and 1920×950.
 
 **COMBAT ACHIEVEMENTS EPIC STARTED (owner 2026-10-15: "lets go with combat achievements").** Order: `ca-01` registry → `ca-02` tier rewards → `ca-03` detection (needs `sys-09` kill-count tasks first, or at least its KILL_COUNT parsing) → `ca-04…07` room bonus / Hall (= the CA trial room) → `ca-10` prestige. Challenge Doors dropped.
 - **`ca-01` DONE (2026-10-15).** The registry holds the owner's 10 CAs (It's Dark Down Here added 2026-10-16) (`shared/src/game/ca.ts`). All four places stay (monster bonus, Hall with 2–3 per board, Challenge Door, prestige list). Tiers stay, with no easy tier: hard / extreme / prestige.

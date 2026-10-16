@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { isSpecialKind, seededRng } from '@runecrawl/shared';
 import type { Db } from '../../db/index.js';
 import { viewForTeam, withTeamStates, type GameContext } from '../service.js';
+import { anvilForge } from './anvil.js';
 import { cryptStart } from './crypt.js';
 import { hallChoose } from './hall.js';
 import type { RoomHandlers } from './types.js';
@@ -11,6 +12,7 @@ import type { RoomHandlers } from './types.js';
  * joker `-09`, shrine `-10`, vault `-11`, altar `-14`, portals `-15`, crypt `crypt-04`).
  */
 export const ROOM_ACTIONS: RoomHandlers = {
+  anvil: { forge: anvilForge },
   crypt: { start: cryptStart },
   hall: { choose: hallChoose },
 };
