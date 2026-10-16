@@ -288,9 +288,9 @@ from the general pool (sources `ca-bonus | ca-hall | ca-door | ca-prestige`; Gre
   completion by any member after the team has discovered it (`ca.doors.requireDiscovery` true).
 - One CA completion satisfies **every** active objective of the team for that CA at once (room bonus, Hall choice,
   door, prestige), so a non-repeatable CA is never "used up" by one context.
-- Prestige: a registry flag set (a prestige CA may also carry `hall` for Trial III and `challenge-door`), never used as Monster tasks, Blood Contract tasks, Trial tasks or required route.
-  Event-wide prestige list, each team may earn each once (`ca.prestige.firstTeamOnly` false). Completions are announced
-  to every team.
+- Prestige: the Hall's Prestige difficulty, and nothing more (owner 2026-10-16). A prestige CA is never a Monster task,
+  Monster bonus, Blood Contract task, Trial task or on the required route. There is NO separate event-wide prestige list,
+  announcement or badge; `ca.prestige.firstTeamOnly` and the `ca-prestige` reward source are unused leftovers.
 
 ## 9. Concurrency and persistence
 

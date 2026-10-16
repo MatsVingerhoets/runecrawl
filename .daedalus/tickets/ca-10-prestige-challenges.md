@@ -1,9 +1,11 @@
 ---
 title: Add Prestige Challenges
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-16
 ---
+
+**CLOSED 2026-10-16, not built (owner: "i tought we already finished this").** Prestige IS the Hall's Prestige difficulty (ca-06/07): a random prestige CA (Showboating or It's Dark Down Here), 1 legendary. There is no separate event-wide prestige list, announcement or badge. Everything below is the old plan, kept for history only.
 
 **Goal:** An event-wide list of Prestige Challenges that any team may complete once each for exceptional rewards, announced to every team, and never required for anything.
 
