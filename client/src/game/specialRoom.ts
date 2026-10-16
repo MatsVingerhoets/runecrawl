@@ -20,8 +20,8 @@ export interface RoomActionDef {
   look?: TierLook;
   /** A small line under the button (ca-07: a Hall trial's tier and prize). */
   note?: string;
-  /** A plain "are you sure" confirm in place of the give/get trade (ca-07 Hall, owner 2026-10-16). */
-  sure?: { text: string; ask: string };
+  /** A plain one-line "are you sure" confirm in place of the give/get trade (ca-07 Hall, owner 2026-10-16). */
+  sure?: string;
   /** What the confirm step lists before anything is sent. */
   spend: string[];
   gain: string[];
@@ -98,7 +98,7 @@ const HALL: RoomContent = {
       const prize = tierPrize(reward);
       return {
         id: 'choose', label: TIER_NAME[tier], look: tier, args: { slot }, note: prize,
-        sure: { text: 'There is no going back.', ask: 'Are you sure?' },
+        sure: 'Are you sure? There is no going back.',
         spend: ['the other two difficulties'],
         gain: [`${prize} if you do it here within ${hallTime(minutes).toLowerCase()}`],
       };

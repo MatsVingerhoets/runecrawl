@@ -424,6 +424,8 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* room-types-03: the special room modal's confirm step and a refused press */
 .modal-trade { margin: 0; text-align: left; }
 .modal-trade + .modal-trade { margin-top: 6px; }
+.modal-sure { margin: 0; text-align: center; }
+.modal-panel:has(.modal-sure) { margin-bottom: 12px; } /* ca-07: the Hall's one-line confirm, the whole message in the panel */
 .modal-ask.is-refused { color: #7e2120; }
 .reward-waiting { color: #2a1a0a; background: #d0a048; border-color: #8a6a28; font-weight: bold; }
 
