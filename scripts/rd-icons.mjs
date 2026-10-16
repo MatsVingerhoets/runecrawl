@@ -51,7 +51,7 @@ const PICKED = {
   // retired 2026-10-14 (barrier-03/05: keys became runes): the bronze / iron / steel / bone keys and the lockpick set; their
   // takes stay in art/gen/candidates (ui_item_key_*_rd-take*.png, ui_item_lockpick_set_rd-take1.png)
   ui_room_anvil_01: 'ui_room_anvil_rd-take1.png', // room-types-17: the Smith's Anvil's modal icon in place of its title (owner 2026-10-16), take 1 (owner: "the anvil looks sick")
-  ui_room_joker_01: 'ui_room_joker_rd-take1.png', // room-types-17: the Joker's Room's modal icon (owner 2026-10-16: "ye splease"), take 1
+  ui_room_joker_01: 'ui_room_joker_rd-take1.png', // room-types-17: the Joker's Room's modal icon (owner 2026-10-16: "looks good!"), take 1
   ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };
