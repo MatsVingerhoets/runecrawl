@@ -125,6 +125,7 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
   },
   joker: {
     title: "Joker's Room",
+    icon: 'ui_room_joker_01',
     text: () => 'Hand the joker one item and he hands back a different random item of the same rarity. Runes, bone items and items in the Sealed Pouch stay with you.',
     actions: none, // room-types-09: the picker in the modal (JokerSwap) makes the one action, jokerSwapAction
     ask: (_view, room) => ((room.joker?.usesLeft ?? 0) > 0 ? null : 'Your team has used this room.'),
