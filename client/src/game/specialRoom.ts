@@ -148,6 +148,7 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
   vault: { title: 'Sealed Vault', text: () => 'The vault is open to you. Its treasure is yours, once.', actions: none }, // never opened: specialRoomHere skips the vault
   altar: {
     title: 'Blood Altar',
+    icon: 'ui_room_altar_01',
     text: (room) => (room.altar ? altarText(room.altar.offerings) : 'Place an offering on the altar. The rarer the offering, the stronger the blessing.'),
     actions: none, // room-types-14: the picker in the modal (AltarOffer) makes the one action, altarOfferAction
     ask: (_view, room) => ((room.altar?.usesLeft ?? 0) > 0 ? null : 'Your team has used this altar.'),

@@ -47,3 +47,4 @@ Acceptance criteria:
 - Given a reload after an offering, then the revealed exits and modifiers remain.
 
 2026-10-01 owner: common offering = reveal the task of every room next to the altar (not the connections, which duplicated Cartographer's Ink).
+- 2026-10-16: the task card stays (owner: "thats better"); modal icon `ui_room_altar_01` RD take 1 installed ($0.18) in place of the title — awaiting the owner.
