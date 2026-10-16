@@ -38,7 +38,7 @@ describe('Hall of Champions (ca-06)', () => {
 
   it('a Hall is offered only when every difficulty has a CA to draw', () => {
     expect(hallCanOffer(DEFAULT_RULES)).toBe(true);
-    expect(hallCanOffer({ ca: { ...DEFAULT_RULES.ca, disabled: ['showboating'] } })).toBe(false); // the only prestige Hall CA
+    expect(hallCanOffer({ ca: { ...DEFAULT_RULES.ca, disabled: ['showboating', 'its-dark-down-here'] } })).toBe(false); // every prestige Hall CA off
   });
 
   it('the CA is drawn at the choice, from the picked difficulty only (owner: pick the difficulty, not the task)', () => {
@@ -50,7 +50,8 @@ describe('Hall of Champions (ca-06)', () => {
     }
     expect(drawn.size).toBeGreaterThan(1); // more than one extreme Hall CA comes up
     expect(caById(chosen(0).ca.halls.h!.caId)!.dungeonTier).toBe('hard');
-    expect(chosen(2).ca.halls.h!.caId).toBe('showboating');
+    const prestige = new Set(Array.from({ length: 30 }, (_, i) => chosen(2, `p${i}`).ca.halls.h!.caId));
+    expect([...prestige].sort()).toEqual(['its-dark-down-here', 'showboating']); // owner 2026-10-16: Doom delve 16 joins Showboating
   });
 
   it('choosing: only in the Hall, once, a slot 0–2; the time limit starts at the choice', () => {
@@ -58,7 +59,8 @@ describe('Hall of Champions (ca-06)', () => {
     expect(choose(inHall(), 3)).toMatchObject({ ok: false, reason: 'pick trial 1, 2 or 3' });
     expect(choose(inHall(), '1')).toMatchObject({ ok: false });
     const s = chosen(2);
-    expect(s.ca.halls.h).toEqual({ choice: 2, caId: 'showboating', state: 'active', at: t0.toISOString(), until: later(60).toISOString(), from: 'a' });
+    expect(s.ca.halls.h).toEqual({ choice: 2, caId: s.ca.halls.h!.caId, state: 'active', at: t0.toISOString(), until: later(60).toISOString(), from: 'a' });
+    expect(caById(s.ca.halls.h!.caId)!.dungeonTier).toBe('prestige');
     expect(choose(s, 0)).toEqual({ ok: false, reason: 'your team has chosen its trial here already' });
   });
 

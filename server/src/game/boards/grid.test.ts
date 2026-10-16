@@ -155,7 +155,7 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
     expect(count(gridLabyrinth(ruled({ seed: 5 })).rooms, 'hall')).toBe(0); // a lone labyrinth without `hall` gets none
     expect(count(gridLabyrinth(ruled({ seed: 5, hall: true })).rooms, 'hall')).toBe(1);
     // no enabled prestige Hall CA: no Hall at all, never a partial one
-    const noPrestige = { ...rules, ca: { ...rules.ca, disabled: ['showboating'] } };
+    const noPrestige = { ...rules, ca: { ...rules.ca, disabled: ['showboating', 'its-dark-down-here'] } };
     expect(count(gridLabyrinth(ruled({ seed: 5, hall: true }, noPrestige)).rooms, 'hall')).toBe(0);
   }, 30_000);
 

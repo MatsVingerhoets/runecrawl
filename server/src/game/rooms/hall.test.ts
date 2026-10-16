@@ -53,9 +53,10 @@ describe.skipIf(!handle)('the Hall of Champions (ca-06)', () => {
 
   it('one pick per team; the drawn CA pays its tier item in the Hall, another CA nothing', async () => {
     await enter();
-    const prestige = 'showboating'; // the only prestige Hall CA: the draw is known
     const r = await choose(2);
-    expect(r).toMatchObject({ ok: true, detail: { ca: prestige } });
+    if (!r.ok) throw new Error(r.reason);
+    const prestige = (r.detail as { ca: string }).ca;
+    expect(caById(prestige)!.dungeonTier).toBe('prestige');
     expect(await choose(0)).toEqual({ ok: false, reason: 'your team has chosen its trial here already' });
     expect((await unlock('doom-racer')).hall).toEqual([]);
     expect((await unlock(prestige)).hall).toEqual([prestige]);

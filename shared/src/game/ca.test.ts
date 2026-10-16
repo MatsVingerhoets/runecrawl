@@ -9,7 +9,7 @@ const at = 'CA corrupted-gauntlet-speed-runner';
 describe('Combat Achievement registry (ca-01)', () => {
   it('the owner\'s set validates (2026-10-15)', () => {
     expect(validateCaRegistry(CA_REGISTRY)).toEqual([]);
-    expect(CA_REGISTRY.map((d) => d.id)).toEqual(['corrupted-gauntlet-speed-runner', 'doom-racer', 'perfect-doom', 'showboating', 'no-toppings-no-drinks-thanks', 'araxxor-speed-runner', 'fight-caves-speed-chaser', 'egniol-diet-ii', 'wolf-puncher-ii']);
+    expect(CA_REGISTRY.map((d) => d.id)).toEqual(['corrupted-gauntlet-speed-runner', 'doom-racer', 'perfect-doom', 'showboating', 'its-dark-down-here', 'no-toppings-no-drinks-thanks', 'araxxor-speed-runner', 'fight-caves-speed-chaser', 'egniol-diet-ii', 'wolf-puncher-ii']);
     expect(CA_REGISTRY.every((d) => !d.ownerReview)).toBe(true);
     expect(new Set(CA_REGISTRY.map((d) => d.activity))).toEqual(new Set(ACTIVITIES.map((a) => a.id)));
   });
@@ -36,7 +36,7 @@ describe('Combat Achievement registry (ca-01)', () => {
   it('caFor: context, activity and tier narrow the list; prestige CAs are never a monster-room bonus', () => {
     expect(caFor(DEFAULT_RULES, { context: 'monster-bonus', activity: 'corrupted-gauntlet' }).map((d) => d.id)).toEqual(['corrupted-gauntlet-speed-runner', 'egniol-diet-ii', 'wolf-puncher-ii']);
     expect(caFor(DEFAULT_RULES, { context: 'monster-bonus' }).some((d) => d.dungeonTier === 'prestige')).toBe(false);
-    expect(caFor(DEFAULT_RULES, { context: 'prestige' }).map((d) => d.id)).toEqual(['showboating']);
+    expect(caFor(DEFAULT_RULES, { context: 'prestige' }).map((d) => d.id)).toEqual(['showboating', 'its-dark-down-here']);
     expect(caFor(DEFAULT_RULES, { context: 'hall', tier: 'hard' }).map((d) => d.id)).toEqual(['no-toppings-no-drinks-thanks', 'fight-caves-speed-chaser']);
   });
 

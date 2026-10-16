@@ -46,3 +46,4 @@ Acceptance criteria:
 - Given team B enters a hall where team A already chose, then team B still sees three open trials (multi-team).
 - Given the chosen trial is completed while no one has the tab open, then the next load shows the done seal and the pending reward.
 - Given a 390 px phone, then each card fits without horizontal scrolling.
+- 2026-10-16: the Prestige pool is now Showboating + It's Dark Down Here (Doom delve 16, owner's ask), so the prestige pick is really blind.

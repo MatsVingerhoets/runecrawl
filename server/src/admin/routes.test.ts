@@ -96,7 +96,7 @@ describe.skipIf(!handle)('admin API', () => {
     const url = `/api/admin/events/${eventId}/ca`;
     expect((await app.inject({ method: 'GET', url, cookies: cookies.a })).statusCode).toBe(403);
     const all = (await asBoss('GET', url)).json().cas as { id: string; name: string; activityName: string; enabledHere: boolean }[];
-    expect(all).toHaveLength(9);
+    expect(all).toHaveLength(10);
     expect(all.every((c) => c.enabledHere)).toBe(true);
     expect(all.find((c) => c.id === 'corrupted-gauntlet-speed-runner')).toMatchObject({ name: 'Corrupted Gauntlet Speed-Runner', activityName: 'Corrupted Gauntlet' });
     const rules = `/api/admin/events/${eventId}/rules`;

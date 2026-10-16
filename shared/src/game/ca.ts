@@ -98,6 +98,12 @@ export const CA_REGISTRY: readonly CaDef[] = [
     notes: 'Needs a full Colosseum clear, so prestige rather than its Jagex tier. ' + CA_UNLOCK_ONLY, ownerReview: false,
   },
   {
+    id: 'its-dark-down-here', name: "It's Dark Down Here", task: 'Defeat the Doom of Mokhaiotl at delve level 16.',
+    activity: 'doom-of-mokhaiotl', boss: 'Doom of Mokhaiotl', officialTier: 'grandmaster', dungeonTier: 'prestige', contexts: ['prestige', 'hall'],
+    expectedMinutes: 60, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: "It's Dark Down Here" },
+    notes: 'Owner 2026-10-16: the second prestige Hall trial. Dink sends no delve level. ' + CA_UNLOCK_ONLY, ownerReview: false,
+  },
+  {
     id: 'no-toppings-no-drinks-thanks', name: 'No toppings, no drinks, thanks', task: 'Defeat Yama without anybody healing using anything other than plain pizza and without anybody drinking any potions.',
     activity: 'yama', boss: 'Yama', officialTier: 'master', dungeonTier: 'hard', contexts: ['monster-bonus', 'hall', 'challenge-door'],
     expectedMinutes: 20, repeatable: true, enabled: true, detection: { mode: 'ca-unlock', taskName: 'No toppings, no drinks, thanks' }, notes: CA_UNLOCK_ONLY, ownerReview: false,
