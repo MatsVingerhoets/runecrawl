@@ -91,5 +91,8 @@ export const hallChosenLine = (caId: string, minutes: number): string => {
   return `The champions set us ${ca ? `${ca.name} at ${ca.boss}` : 'a trial'}! ${hallTime(minutes)}, and we do it here. Let's go!`;
 };
 
+/** room-types-08: the hero's line after a forge at the Smith's Anvil. */
+export const forgedLine = (item: string): string => `The smith forged us ${anItem(item)}!`;
+
 /** ca-07: the hero's line when the hour ran out and the team was put back outside the Hall. */
 export const HALL_EXPIRED_LINE = 'Out of time. The Hall is closed to us now.';

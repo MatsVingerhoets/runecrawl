@@ -18,7 +18,7 @@ import { PixiBoard } from './game/PixiBoard';
 import { RewardModal } from './game/RewardModal';
 import { SpecialRoomModal } from './game/SpecialRoomModal';
 import { hallStage, specialRoomHere, type RoomActionDef } from './game/specialRoom';
-import { BOSS_REWARD_HOLD_MS, grantedLine, hallChosenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
+import { BOSS_REWARD_HOLD_MS, forgedLine, grantedLine, hallChosenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
@@ -209,6 +209,11 @@ export function App() {
     if (a.id === 'choose' && typeof chosen === 'string' && v) { // ca-07: the modal steps aside so the hero's line is seen
       setRoomHidden(specialHere?.id ?? null);
       setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: hallChosenLine(chosen, specialHere?.hall?.minutes ?? 60) });
+    }
+    const forged = (r?.detail as { item?: unknown } | undefined)?.item;
+    if (a.id === 'forge' && typeof forged === 'string' && v) { // room-types-08: the modal steps aside for the hero's line
+      setRoomHidden(specialHere?.id ?? null);
+      setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: forgedLine(forged) });
     }
     return r ? true : { reason: refused ?? 'The room changed. Have another look.' };
   }, [act, specialHere?.id, specialHere?.hall?.minutes]);

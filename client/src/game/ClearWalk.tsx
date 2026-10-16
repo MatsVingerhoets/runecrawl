@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildTeamView, caById, chooseHallTrial, DEFAULT_RULES, hallLeft, initialState, move, teleport, type Board, type TeamState } from '@runecrawl/shared';
+import { buildTeamView, caById, chooseHallTrial, DEFAULT_RULES, forgeAtAnvil, hallLeft, initialState, move, teleport, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
 import { nextSpeechId, speechStamp, type Speech } from './hotbarUse';
-import { hallChosenLine } from './rewardText';
+import { forgedLine, hallChosenLine } from './rewardText';
 import { SpecialRoomModal } from './SpecialRoomModal';
 import { hallStage, specialRoomHere, type RoomActionDef } from './specialRoom';
 import { PixiBoard } from './PixiBoard';
@@ -20,7 +20,10 @@ export default function ClearWalk() {
   // `&room=<id>` starts the walk in that room (e.g. a CA bonus room, ca-05)
   const [state, setState] = useState<TeamState>(() => {
     const s = initialState(board), at = new URLSearchParams(window.location.search).get('room');
-    return at && board.rooms[at] ? { ...s, currentRoom: at, visited: [at], currentRoomDone: !board.rooms[at].task } : s;
+    // `&items=shield:2,lucky-coin:1` fills the inventory (room-types-08: try the Smith's Anvil)
+    const items = Object.fromEntries((new URLSearchParams(window.location.search).get('items') ?? '').split(',').filter(Boolean).map((p) => { const [id, n] = p.split(':'); return [id!, Number(n ?? 1)]; }));
+    const filled = { ...s, inventory: { ...s.inventory, ...items } };
+    return at && board.rooms[at] ? { ...filled, currentRoom: at, visited: [at], currentRoomDone: !board.rooms[at].task } : filled;
   });
   const view = useMemo(() => buildTeamView(board, state, []), [board, state]);
   const [speech, setSpeech] = useState<Speech | null>(null);
@@ -36,6 +39,14 @@ export default function ClearWalk() {
   const here = specialRoomHere(view);
   const [hidden, setHidden] = useState<string | null>(null);
   const onAction = useCallback(async (a: RoomActionDef): Promise<true | { reason: string }> => {
+    if (a.id === 'forge') { // room-types-08: the Smith's Anvil, played locally
+      const f = forgeAtAnvil(board, state, a.args?.items, DEFAULT_RULES, Math.random);
+      if (!f.ok) return { reason: f.reason };
+      setState(f.state);
+      setHidden(f.state.currentRoom);
+      setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, f.state, [])), text: forgedLine(f.item) });
+      return true;
+    }
     if (a.id !== 'choose') return { reason: 'Not in this preview.' };
     const r = chooseHallTrial(board, state, a.args?.slot, DEFAULT_RULES, new Date(), Math.random);
     if (!r.ok) return { reason: r.reason };
@@ -51,7 +62,7 @@ export default function ClearWalk() {
     if (r?.hall?.run && to !== r.id && hallStage(r) === 'running') setLeave({ to, trial: caById(r.hall.run.caId)?.name ?? 'the trial' });
     else onMove(to);
   }, [view, onMove]);
-  useEffect(() => { (window as unknown as { __walk: object }).__walk = { move: onMove, go: walk, clear: onHere, state }; }, [onMove, walk, onHere, state]); // headless checks drive the walk
+  useEffect(() => { (window as unknown as { __walk: object }).__walk = { move: onMove, go: walk, clear: onHere, open: () => setHidden(null), state }; }, [onMove, walk, onHere, state]); // headless checks drive the walk
   const teams = useMemo(() => [{ ...previewTeams[0]!, room: state.currentRoom }], [state.currentRoom]);
   return (
     <main className="splash">

@@ -2,6 +2,11 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **The Smith's Anvil picks its items inside the modal (owner: option A).**
+  - The modal shows two anvil slots and the team's forgeable items as slots under them. Forge goes to the plain "Are you sure? There is no going back." confirm, and the hero line names the forged item.
+  - The forged item goes straight into the inventory (ticket: no offer, so Greedy Hands does not apply).
+  - A pouched (sealed) unit is spent last, as with every other item use. I didn't add a separate "take it out of the pouch first" rule; that's flagged to the owner.
+
 - 2026-10-16 — **The Trial Chamber is removed (owner: "the trial chamber can be removed"), because it duplicated the Hall of Champions.**
   - Deleted: the `trial` kind, `Room.trial`, `RoomView.trial`, `TeamState.trial`/`trialsDone`, the `trial` progress tracker and its effect and swap rules, the `trial` and `rooms.trials` rules, and the generator placement (with its now-unused off-route helper).
   - Old saves and rule overrides drop those fields (`normalizeState`, `renameLegacyRules`). An old `trial` drop row undoes as a no-op. The DB enum value stays, since Postgres can't drop it cheaply.

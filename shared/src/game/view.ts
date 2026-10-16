@@ -1,5 +1,6 @@
 import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
 import { DEFAULT_RULES, type DungeonTier, type EventRules, type RelicId, type TierReward } from './rules.js';
+import { anvilUsesLeft } from './anvil.js';
 import { caById } from './ca.js';
 import { effectiveTask, modifierSummary } from './modifiers.js';
 import { activeEffects, type ActiveEffect } from './effects.js';
@@ -48,6 +49,8 @@ export interface RoomView {
    * is drawn when the team picks — and this team's run there (`run.caId` once drawn; `run.until` is server time).
    */
   hall?: { slots: { tier: DungeonTier; reward: TierReward }[]; minutes: number; run?: HallRun };
+  /** A Smith's Anvil (room-types-08), same visibility as `crypt`: the forges this team has left here. */
+  anvil?: { usesLeft: number };
   /** A reward sprite to show in the room's right lane (content kit). Not sent by the server yet: which rooms carry one is decided in content-kit-10. */
   reward?: 'key';
   /** The room holds a portal (art/PORTAL.md): a teleport room (boss-teleport-01). */
@@ -153,7 +156,7 @@ export function knownRooms(board: Board, state: TeamState): Set<RoomId> {
  * Fog-of-war projection of the authoritative state. This is the ONLY shape that may leave the server.
  * `revealAll` (admin preview only) exposes every room and edge; chest contents stay hidden even then.
  */
-export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands' | 'crypt' | 'ca'> = DEFAULT_RULES): TeamView {
+export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands' | 'crypt' | 'ca' | 'anvil'> = DEFAULT_RULES): TeamView {
   const fog = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
   // crypt-02: the Tomb-Seer's Eye adds the ring beyond the fog as kind-only intel (computed, never stored)
   const seen = !revealAll && state.relics.includes('tomb-seers-eye') ? seerRing(board, fog) : new Set<RoomId>();
@@ -196,6 +199,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       const run = state.ca.halls[id];
       view.hall = { slots: r.hall.slots.map((tier) => ({ tier, reward: rules.ca.tierRewards[tier] })), minutes: rules.ca.hall.timeLimitMinutes, ...(run ? { run } : {}) };
     }
+    if (content && r.kind === 'anvil') view.anvil = { usesLeft: anvilUsesLeft(state, id, rules) };
     if (kindKnown && r.kind === 'teleport') view.portal = true;
     if (inFog && r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';
     return view;

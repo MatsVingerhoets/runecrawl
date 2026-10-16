@@ -1,7 +1,8 @@
 import type { RoomView, SpecialKind, TeamView } from '@runecrawl/shared';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { AnvilForge } from './AnvilForge';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque } from './ModalFrame';
-import { ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, type RoomActionDef, type RoomModalEvent } from './specialRoom';
+import { anvilForgeAction, ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, type RoomActionDef, type RoomModalEvent } from './specialRoom';
 
 const CLOSE_MS = 120;
 /** Longer labels (a Hall trial's CA name, ca-07) drop to the font's 2× grid so they stay on one line in the 272-px button. */
@@ -24,6 +25,7 @@ interface SpecialRoomModalProps {
 export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomModalProps) {
   const [closing, setClosing] = useState(false);
   const [m, setM] = useState(ROOM_MODAL_START);
+  const [picked, setPicked] = useState<string[]>([]); // room-types-08: the items laid on the anvil, kept across Back
   const state = useRef(m);
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -45,7 +47,10 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
       return r.send;
     };
     const send = advance(e);
-    if (send) void onAction(send).then((res) => advance(res === true ? { type: 'done' } : { type: 'refused', reason: res.reason }));
+    if (send) void onAction(send).then((res) => {
+      if (res === true) setPicked([]);
+      advance(res === true ? { type: 'done' } : { type: 'refused', reason: res.reason });
+    });
   }, [onAction]);
 
   const opener = useRef<Element | null>(null);
@@ -91,7 +96,11 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
             <>
               <ModalPanel>{content.text(room, view)}</ModalPanel>
               <ModalDivider />
-              <p className={`modal-ask${m.reason ? ' is-refused' : ''}`}>{ask}</p>
+              {room.kind === 'anvil' && (room.anvil?.usesLeft ?? 0) > 0 ? (
+                <AnvilForge view={view} picked={picked} onPicked={setPicked} reason={m.reason} onForge={() => step({ type: 'pick', action: anvilForgeAction(picked) })} />
+              ) : (
+                <p className={`modal-ask${m.reason ? ' is-refused' : ''}`}>{ask}</p>
+              )}
               {actions.map((a, i) => (
                 <div key={`${a.id}-${i}`}>
                   <ModalButton look={a.look ?? 'use'} disabled={!!a.disabled} onClick={() => step({ type: 'pick', action: a })}>{a.label.length > LONG_LABEL ? <span className="modal-button-long">{a.label}</span> : a.label}</ModalButton>
