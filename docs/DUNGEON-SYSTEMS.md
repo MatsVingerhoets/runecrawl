@@ -196,11 +196,10 @@ teleport (boss) is reachable **without** runes, vaults or challenge doors, and H
 | Kind | Task inside | Rule summary | Config |
 |---|---|---|---|
 | chest | no | normal or **mimic** (`rooms.mimicChance` 0.25); mimic = optional fight mini-task (`mimic.taskPool`) → `mimic.fightItems` (2) general rolls replacing the fixed contents; leaving is allowed; Detector adds "steal `mimic.stealItems` (1), no fight"; a fighting team reserves the chest (`mimic.reserveWhileFighting` true; new reservation state next to `chest_openings`) | `mimic.*` |
-| anvil | no | sacrifice 2 items of the same rarity → 1 random of the next rarity; not Legendary, not runes / progression items | `anvil.usesPerTeam` 1 |
+| anvil | no | sacrifice 2 items of the same rarity → an offer (pops up like a reward) of 1 random `general` item of the next rarity; items the team already has weigh `anvil.ownedWeight` 0.25 (owner 2026-10-16: fewer dupes); not Legendary, not runes / progression items; sealed units may go in | `anvil.usesPerTeam` 1 |
 | joker | no | sacrifice 1 → 1 different random item of the same rarity (never the same id) | `joker.usesPerTeam` 1 |
 | shrine | no | activate (after seeing risk + reward) → next boss task +`shrine.bossDelta` (1), boss loot `shrine.reward` = { `extraRolls` 1, `minRarity` 'rare', `legendaryChanceBonus` 0.1 }; only this team | `shrine.*` |
 | vault | no | vault barrier: Vault Rune / Null Shard; inside `vault.reward` (dev: 1 guaranteed rare + 1 general roll), once per team | `vault.*` |
-| anvil (built 2026-10-16) | — | two items of one rarity → an offer of one `general` item of the next rarity; items the team has weigh `anvil.ownedWeight` (0.25); legendary, runes and bone items can't be forged; `anvil.usesPerTeam` per anvil |
 | ~~trial~~ | — | **REMOVED 2026-10-16 (owner): the Hall of Champions covers the optional hard challenge.** |
 | altar | no | offering table: common → reveal the task of every room next to the altar; uncommon → better next Monster reward; rare → next boss −1 (min 1) | `altar.offerings`, `altar.usesPerTeam` 1 |
 | ancient-portal | no | entering activates it for the team; with ≥ 2 active, travel between them from any active portal room | `portals.*` |
