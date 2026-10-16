@@ -3,7 +3,7 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
 - 2026-10-16 — **The task plaque names the room's CA bonus (owner: "the ca in the challenge room should be mentioned in the bottom box aswell, with a checkmark if its done or not").**
-  - Under the task lines, or under "cleared", there is a line "Bonus: <CA>" with a 9 × 9 pixel check box: empty and crimson while open; green with a parchment tick when done; dim grey once missed or forfeited.
+  - Under the task lines, or under "cleared", there is a line "Bonus: <CA>" with a 9 × 9 pixel check box: empty and crimson while open; green with a parchment tick when done. The line is GONE once the room is cleared without the CA (owner: then the CA reward is gone, and no extra 'missed' look).
   - The hover hint gives the boss and the task text. The boss isn't on the line itself because the room's title already names it.
   - This is an existing element carrying the state, not a new panel (the no-text-panel rule).
 

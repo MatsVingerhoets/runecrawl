@@ -38,7 +38,7 @@ export function TaskPlaque({ view }: { view: TeamView }) {
         ))
       )}
       {p.bonus && (
-        <span className={`hud-bonus${p.bonus.done ? ' is-done' : ''}${p.bonus.closed ? ' is-closed' : ''}`} title={p.bonus.hint}>
+        <span className={`hud-bonus${p.bonus.done ? ' is-done' : ''}`} title={p.bonus.hint}>
           <CheckBox done={p.bonus.done} /> {p.bonus.label}
         </span>
       )}
