@@ -74,7 +74,7 @@ export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll }
                 </ModalPanel>
               )}
               <ModalDivider />
-              <p className="modal-ask">{offerAsk(pending)}</p>
+              {offerAsk(pending) && <p className="modal-ask">{offerAsk(pending)}</p>}
               {pending.mode === 'pick-one'
                 ? options.map((it, i) => <ModalButton key={`${it.item}-${i}`} look="use" onClick={() => onAccept(pending.id, i)}>{itemName(it.item)}</ModalButton>)
                 : <ModalButton look="use" onClick={() => onAccept(pending.id)}>{pending.items.length === 1 ? 'Take it' : 'Take them'}</ModalButton>}

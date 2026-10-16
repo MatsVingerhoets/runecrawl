@@ -23,10 +23,11 @@ export function grantedLine(items: readonly string[]): string {
 export const offerTitle = (p: PendingReward): string =>
   p.source === 'boss' && p.place ? `${ordinal(p.place)} place!` : p.items.length === 1 ? itemName(p.items[0]!.item) : p.mode === 'pick-one' ? 'Greedy Hands: pick one' : `${['Two', 'Three', 'Four', 'Five'][p.items.length - 2] ?? p.items.length} rewards`;
 
-/** The question under an offer: where it came from, and what pressing the button does. */
-export function offerAsk(p: PendingReward): string {
+/** The line under an offer: where it came from, and what pressing the button does; none for a plain reward (owner 2026-10-16). */
+export function offerAsk(p: PendingReward): string | null {
   const ca = p.ca ? caById(p.ca) : undefined; // ca-02: name the Combat Achievement that paid it
-  const from = ca ? `Your reward for ${ca.name}` : p.source === 'boss' && p.place ? `Your ${ordinal(p.place)}-place reward for the boss` : p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.source === 'anvil' ? 'The smith forged this for you' : p.source === 'pouch' ? "Your full Forager's Pouch gave this" : 'Your reward'; // no pool named (owner 2026-10-16: the pool is drawn)
+  const from = ca ? `Your reward for ${ca.name}` : p.source === 'boss' && p.place ? `Your ${ordinal(p.place)}-place reward for the boss` : p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.source === 'anvil' ? 'The smith forged this for you' : p.source === 'pouch' ? "Your full Forager's Pouch gave this" : null; // no pool named, no "Your reward. Take it?" (owner 2026-10-16)
+  if (!from) return null;
   if (p.mode === 'pick-one') return `${from}. Pick one.`;
   return `${from}. ${p.items.length === 1 ? 'Take it?' : 'Take them?'}`;
 }

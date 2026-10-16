@@ -24,11 +24,11 @@ describe('reward text (reward-02)', () => {
     expect(offerTitle(p({}))).toBe('Shield');
     expect(offerTitle(p({ items: [{ item: 'shield', rarity: 'rare' }, { item: 'cloak', rarity: 'rare' }] }))).toBe('Two rewards');
     expect(offerTitle(p({ mode: 'pick-one', choice: 2, items: [{ item: 'shield', rarity: 'rare' }, { item: 'cloak', rarity: 'rare' }] }))).toBe('Greedy Hands: pick one');
-    expect(offerAsk(p({}))).toBe('Your reward. Take it?');
+    expect(offerAsk(p({}))).toBeNull();
     expect(offerAsk(p({ source: 'ca-hall', pool: 'general', ca: 'wolf-puncher-ii' }))).toBe('Your reward for Wolf Puncher II. Take it?'); // ca-02
-    expect(offerAsk(p({ pool: 'sabotage', items: [{ item: 'shield', rarity: 'rare' }, { item: 'cloak', rarity: 'rare' }] }))).toBe('Your reward. Take them?');
-    expect(offerAsk(p({ mode: 'pick-one' }))).toBe('Your reward. Pick one.');
-    expect(offerAsk(p({ pool: undefined }))).toBe('Your reward. Take it?');
+    expect(offerAsk(p({ pool: 'sabotage', items: [{ item: 'shield', rarity: 'rare' }, { item: 'cloak', rarity: 'rare' }] }))).toBeNull();
+    expect(offerAsk(p({ mode: 'pick-one' }))).toBeNull();
+    expect(offerAsk(p({ pool: undefined }))).toBeNull();
     expect(offerAsk(p({ source: 'pouch', pool: 'sabotage' }))).toBe("Your full Forager's Pouch gave this. Take it?"); // no pool named (owner)
     expect(offerAsk(p({ source: 'scavenger', pool: 'general' }))).toBe('Your Scavenger Bag found this. Take it?');
     expect(offerAsk(p({ source: 'boss', place: 2, pool: 'general' }))).toBe('Your 2nd-place reward for the boss. Take it?');
