@@ -94,3 +94,7 @@ export const hallChosenLine = (caId: string, minutes: number): string => {
 
 /** ca-07: the hero's line when the hour ran out and the team was put back outside the Hall. */
 export const HALL_EXPIRED_LINE = 'Out of time. The Hall is closed to us now.';
+
+/** room-types-10: the hero's line once the team woke a Cursed Shrine. */
+export const shrineWokenLine = (bossDelta: number): string =>
+  `The shrine's curse is on us. The next boss wants ${bossDelta === 1 ? 'one' : bossDelta} more, but pays better!`;

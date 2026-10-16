@@ -130,7 +130,20 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
     actions: none, // room-types-09: the picker in the modal (JokerSwap) makes the one action, jokerSwapAction
     ask: (_view, room) => ((room.joker?.usesLeft ?? 0) > 0 ? null : 'Your team has used this room.'),
   },
-  shrine: { title: 'Cursed Shrine', text: () => 'Wake the shrine and your next boss demands more from you, but its loot is richer. Only your team is touched by it.', actions: none },
+  shrine: {
+    title: 'Cursed Shrine',
+    text: (room) => {
+      const s = room.shrine;
+      if (!s) return 'Wake the shrine and your next boss demands more from you, but its loot is richer. Only your team is touched by it.';
+      const more = s.reward.extraRolls === 1 ? 'one extra item' : `${s.reward.extraRolls} extra items`;
+      const trade = `asks for ${s.bossDelta} more. In return it pays ${more}, at least ${s.reward.minRarity}, with a ${Math.round(s.reward.legendaryChanceBonus * 100)}% better chance of a legendary.`;
+      if (s.used) return s.active ? `Your team woke this shrine. Your next boss ${trade}` : 'Your team woke this shrine and its boss has fallen. The curse is spent.';
+      return `Wake the shrine and your next boss ${trade} Only your team is touched by it.`;
+    },
+    // room-types-10: one action, the plain confirm (as the Anvil and the Joker)
+    actions: (_view, room) => (room.shrine && !room.shrine.used && !room.shrine.cursed ? [{ id: 'wake', label: 'Wake the shrine', sure: 'Are you sure? There is no going back.', spend: [], gain: [] }] : []),
+    ask: (_view, room) => (room.shrine?.used ? 'Your team has woken this shrine.' : room.shrine?.cursed ? "Your team already carries a shrine's curse." : null),
+  },
   vault: { title: 'Sealed Vault', text: () => 'The vault is open to you. Its treasure is yours, once.', actions: none }, // never opened: specialRoomHere skips the vault
   altar: { title: 'Blood Altar', text: () => 'Place an offering on the altar. The rarer the offering, the stronger the blessing.', actions: none },
   'ancient-portal': { title: 'Ancient Portal', text: () => 'Step into the portal to wake it for your team. With two awake, you can travel between them.', actions: none },

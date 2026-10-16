@@ -98,7 +98,7 @@ export function teleport(board: Board, state: TeamState): EngineResult {
 function arrive(board: Board, state: TeamState, to: RoomId): TeamState {
   const room = board.rooms[to]!;
   // sys-08: the left room's task modifiers end with it (completed, bypassed or abandoned); floating ones settle on arrival
-  const left = dropRoomModifiers(state, state.currentRoom);
+  const left = dropRoomModifiers(state, state.currentRoom, !state.completed.includes(state.currentRoom));
   // §7a: Bone Fragments and the Bone Rune stay behind in the labyrinth they were found in
   const crossed = room.labyrinth !== board.rooms[state.currentRoom]?.labyrinth;
   return bindModifiers(board, {

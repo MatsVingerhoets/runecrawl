@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, type Board, type TeamState } from '@runecrawl/shared';
+import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
 import { nextSpeechId, speechStamp, type Speech } from './hotbarUse';
-import { grantedLine, hallChosenLine } from './rewardText';
+import { grantedLine, hallChosenLine, shrineWokenLine } from './rewardText';
 import { RewardModal } from './RewardModal';
 import { SpecialRoomModal } from './SpecialRoomModal';
 import { hallStage, specialRoomHere, type RoomActionDef } from './specialRoom';
@@ -55,6 +55,14 @@ export default function ClearWalk() {
       if (!f.ok) return { reason: f.reason };
       setState(f.state);
       setHidden(f.state.currentRoom); // the forged item pops up as a reward (owner)
+      return true;
+    }
+    if (a.id === 'wake') { // room-types-10: the Cursed Shrine, played locally
+      const w = wakeShrine(board, state, DEFAULT_RULES, `shrine-${Date.now()}`);
+      if (!w.ok) return { reason: w.reason };
+      setState(w.state);
+      setHidden(w.state.currentRoom);
+      setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, w.state, [])), text: shrineWokenLine(DEFAULT_RULES.shrine.bossDelta) });
       return true;
     }
     if (a.id === 'swap') { // room-types-09: the Joker's Room, played locally

@@ -18,7 +18,7 @@ import { PixiBoard } from './game/PixiBoard';
 import { RewardModal } from './game/RewardModal';
 import { SpecialRoomModal } from './game/SpecialRoomModal';
 import { hallStage, specialRoomHere, type RoomActionDef } from './game/specialRoom';
-import { BOSS_REWARD_HOLD_MS, grantedLine, hallChosenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
+import { BOSS_REWARD_HOLD_MS, grantedLine, hallChosenLine, shrineWokenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
@@ -209,6 +209,10 @@ export function App() {
     if (a.id === 'choose' && typeof chosen === 'string' && v) { // ca-07: the modal steps aside so the hero's line is seen
       setRoomHidden(specialHere?.id ?? null);
       setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: hallChosenLine(chosen, specialHere?.hall?.minutes ?? 60) });
+    }
+    if (a.id === 'wake' && r && v) { // room-types-10: the modal steps aside for the hero's line
+      setRoomHidden(specialHere?.id ?? null);
+      setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: shrineWokenLine((r.detail as { bossDelta?: number } | undefined)?.bossDelta ?? 1) });
     }
     if ((a.id === 'forge' || a.id === 'swap') && r) setRoomHidden(specialHere?.id ?? null); // room-types-08 / 09: the new item pops up as a reward (owner)
     return r ? true : { reason: refused ?? 'The room changed. Have another look.' };

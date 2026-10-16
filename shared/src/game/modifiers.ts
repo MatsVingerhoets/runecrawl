@@ -53,10 +53,14 @@ export function bindModifiers(board: Board, state: TeamState, room: RoomId): Tea
   return { ...state, taskModifiers: state.taskModifiers.map((m) => (binds(m) ? { ...m, target: { room } } : m)) };
 }
 
-/** A room's modifiers end with its task: completed, bypassed, or left behind. */
-export function dropRoomModifiers(state: TeamState, room: RoomId): TeamState {
+/**
+ * A room's modifiers end with its task: completed, bypassed, or left behind. Leaving a boss unbeaten (`unbeaten`) puts
+ * a Cursed Shrine's curse back on the next boss instead (room-types-10): its better loot still waits, so must its price.
+ */
+export function dropRoomModifiers(state: TeamState, room: RoomId, unbeaten = false): TeamState {
   if (!roomModifiers(state, room).length) return state;
-  return { ...state, taskModifiers: state.taskModifiers.filter((m) => !(typeof m.target === 'object' && m.target.room === room)) };
+  const bound = (m: TaskModifier) => typeof m.target === 'object' && m.target.room === room;
+  return { ...state, taskModifiers: state.taskModifiers.flatMap((m) => (!bound(m) ? [m] : unbeaten && m.source === 'cursed-shrine' ? [{ ...m, target: 'next-boss' as const }] : [])) };
 }
 
 /** What the view tells about a room's modifiers: source item + delta each, in order. */

@@ -1,9 +1,18 @@
 ---
 title: Add the Cursed Shrine room
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-16
 ---
+
+**BUILT 2026-10-16, waiting for the owner's verdict** (owner: "yyea continue").
+- `shared/src/game/shrine.ts` (`wakeShrine`, `shrineUsed`); room action `shrine wake` (`server/src/game/rooms/shrine.ts`); `RoomView.shrine` carries the trade from the rules plus `used` / `cursed` / `active`.
+- Modal: the trade in numbers from the rules, **Wake the shrine** → "Are you sure? There is no going back." → the modal steps aside and the hero says "The shrine's curse is on us. The next boss wants one more, but pays better!". Once woken it says so; while another shrine's curse is on the team, no wake.
+- The next boss: the existing `next-boss` task modifier (+`bossDelta`) and reward modifier (extra roll ≥ `minRarity`, legendary bonus). The boss falling lifts the curse (`bossRewardOn`), and a 4th+ place still gets the shrine's extra roll as a boss offer.
+- Loophole closed: leaving the boss unbeaten (Smoke Bomb / Cloak) puts the +1 back on the next boss instead of dropping it, since the better loot still waits.
+- The curse shows as an active effect in the team panel (existing `activeEffects`); no new badge on the board (owner: no new tags in rooms).
+- Tests: `shared/src/game/shrine.test.ts`, `server/src/game/rooms/shrine.test.ts`, `client/src/game/JokerSwap.test.ts` (modal text). Desktop only.
+- Try it: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-1-6
 
 **Goal:** A team may activate a Cursed Shrine to make its next Boss task harder in exchange for improved loot from that boss.
 

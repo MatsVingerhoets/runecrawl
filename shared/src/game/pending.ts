@@ -209,19 +209,23 @@ export const ordinal = (n: number): string => {
 
 /**
  * Boss placement reward (boss-reward-01, §6): the team's place at a boss decides a forced rarity from the placement pool;
- * `next-boss` reward modifiers (Cursed Shrine) add their extra rolls / minimum / legendary bonus and are consumed. No
- * reward beyond the list (the place is still recorded by the server). Greedy Hands and the Lucky Coin apply as usual.
+ * `next-boss` reward modifiers (Cursed Shrine) add their extra rolls / minimum / legendary bonus and are consumed. Beyond
+ * the list only those extra rolls pay (room-types-10: a 4th-place cursed team still gets its shrine bonus); the place
+ * is recorded by the server either way. The boss falling lifts the team's shrine curse. Greedy Hands and the Lucky Coin apply as usual.
  */
 export function bossRewardOn(state: TeamState, room: RoomId, place: number, rules: Rules, rng: Rng, id: string, now: Date): { state: TeamState; pending: PendingReward | null } {
   const rarity = placementReward(place, rules);
-  if (!rarity) return { state, pending: null };
   const mods = modifiersFor(state, 'boss');
-  const minRarity = mods.reduce<Rarity>((acc, m) => (isRarity(m.minRarity) ? maxRarity(acc, m.minRarity) : acc), 'common');
+  const lifted = state.shrine ? { ...state, shrine: null } : state; // room-types-10: the boss fell, the shrine's curse is spent
   const extra = mods.reduce((n, m) => n + Math.max(0, Math.floor(m.extraRolls)), 0);
+  if (!rarity && extra === 0) return { state: lifted, pending: null };
+  const minRarity = mods.reduce<Rarity>((acc, m) => (isRarity(m.minRarity) ? maxRarity(acc, m.minRarity) : acc), 'common');
   const legendaryBonus = mods.reduce((n, m) => n + (m.legendaryChanceBonus ?? 0), 0);
   const pending: PendingReward = { id, source: 'boss', stage: 'offer', room, items: [], mode: 'all', modifiers: mods.map((m) => m.source), createdAt: now.toISOString(), place };
-  const built = buildOffer(state, pending, { pool: rules.bossPlacement.pool, rarity, minRarity, legendaryBonus, count: 1, extra }, rules, rng, false);
-  if (!built.ok) return { state, pending: null };
+  // no placement reward (4th+): the shrine's extra rolls still pay, each at least its minimum (room-types-10)
+  const spec = rarity ? { pool: rules.bossPlacement.pool, rarity, minRarity, legendaryBonus, count: 1, extra } : { pool: rules.bossPlacement.pool, minRarity, legendaryBonus, count: 1, extra: extra - 1 };
+  const built = buildOffer(lifted, pending, spec, rules, rng, false);
+  if (!built.ok) return { state: lifted, pending: null };
   const consumed = new Set(mods.map((m) => m.id));
   return { state: { ...built.state, rewardModifiers: state.rewardModifiers.filter((m) => !consumed.has(m.id)), pendingRewards: [...state.pendingRewards, built.pending] }, pending: built.pending };
 }
