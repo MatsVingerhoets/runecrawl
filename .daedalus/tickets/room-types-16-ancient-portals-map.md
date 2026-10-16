@@ -36,3 +36,4 @@ Acceptance criteria:
 - Given zoomed out, then the portal still reads as a portal and not as the boss teleport.
 
 2026-10-16: owner picked the item flow (A) and travel before art (A). BUILT: modal Travel → hero "Which portal?" → the awake portals outlined on the board (camera zooms out to frame far ones) → modal confirm naming the direction → "Through the portal!". Preview: `/preview?scene=walk&room=catacombs-6-2&awake=catacombs-1-1`. Open: the Ancient Portal sprite (owner approves one take in a real room next to the boss portal); desktop only now (owner: no phone work), so the 390 px check is dropped.
+- 2026-10-16: owner: travel "works nicely". Sprite candidate 1 (grey stone + jade recolour of the boss portal) in place, awaiting the owner.

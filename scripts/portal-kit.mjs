@@ -11,6 +11,7 @@
 // 28 × 34 authored (24-px ring + 2 px of glow, room to rise 3 px and for the shadow below) → baked at 56 × 68 screen; 32
 // frames at 16 fps = a 2-s loop (the swirl repeats every 16 frames = 1 s; the float, rune light and glow once per loop). Palette: violet / purple / muted magenta + one pale lilac highlight, no theme colours.
 // Usage: node scripts/portal-kit.mjs → art/gen/portal_01_f00.png … portal_01_f31.png
+//        node scripts/portal-kit.mjs ancient → art/gen/portal_ancient_f00.png … (room-types-16: the Ancient Portal, same shape and loop, its own colours)
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -22,6 +23,18 @@ export const PORTAL = { // owner, 2026-09-30: "more purple / magenta" (concept 1
   swirl: ['#2a1245', '#44206a', '#652c8c', '#8c3fa3', '#b862b8', '#e7b3e2'], // deep violet → purple → muted magenta → pale lilac
   glow: '#a64fb0',
 };
+/** room-types-16: the Ancient Portal — the same portal in weathered grey stone with jade runes and a jade swirl, so it
+ * never reads as the boss teleport's purple (nor the purple barriers); still theme-neutral (no sandstone, moss, crimson). */
+export const ANCIENT = {
+  outline: '#1a1a17',
+  contact: '#0e100f',
+  rim: '#5e5c55', rimLit: '#7a776e', rimShade: '#43423d',
+  rune: '#3f9c84', runeLit: '#74c9ad', runePeak: '#d2f2e6',
+  swirl: ['#0f2b28', '#17423c', '#205f52', '#2f7f6a', '#57ab90', '#c2ead8'], // deep jade → jade → pale mint
+  glow: '#3f9c84',
+};
+const VARIANT = process.argv[2] === 'ancient' ? 'ancient' : '01';
+const PAL = VARIANT === 'ancient' ? ANCIENT : PORTAL;
 const S = 28, H = 34, CX = (S - 1) / 2, REST_Y = 16.5, LIFT = 3, R_OUT = 11.6, R_IN = 8.8, FRAMES = 32;
 /** The ring's centre at rest, authored px inside the frame (the renderer anchors the portal here). */
 export const PORTAL_REST = { x: CX, y: REST_Y };
@@ -56,7 +69,7 @@ function frame(f) {
   const shY = REST_Y + 12.5, shRx = 10.5 - 0.8 * lift, shRy = 3.3 - 0.3 * lift, shA = 150 - 28 * lift;
   for (let y = 0; y < H; y++) for (let x = 0; x < S; x++) {
     const e = ((x - CX) / shRx) ** 2 + ((y - shY) / shRy) ** 2;
-    if (e <= 1) sh.put(x, y, PORTAL.contact, Math.round(e < 0.45 ? shA : shA * 0.55)); // a darker core, a lighter rim
+    if (e <= 1) sh.put(x, y, PAL.contact, Math.round(e < 0.45 ? shA : shA * 0.55)); // a darker core, a lighter rim
   }
   // 2–4 the ring, glow and centre, at rest; lifted when doubled
   const ring = layer(), put = ring.put;
@@ -67,20 +80,20 @@ function frame(f) {
     if (r > R_OUT && r <= R_OUT + 2.4) {
       const breathe = 0.5 + 0.5 * Math.sin(loop);
       const a = (r <= R_OUT + 1.2 ? 0.55 : 0.25) * (0.35 + 0.65 * breathe);
-      if (a > 0.08) put(x, y, PORTAL.glow, Math.round(255 * a));
+      if (a > 0.08) put(x, y, PAL.glow, Math.round(255 * a));
       continue;
     }
     if (r > R_OUT) continue;
     // 2 rune ring
-    if (r > R_OUT - 0.9 || (r > R_IN && r <= R_IN + 0.7)) { put(x, y, PORTAL.outline); continue; }
+    if (r > R_OUT - 0.9 || (r > R_IN && r <= R_IN + 0.7)) { put(x, y, PAL.outline); continue; }
     if (r > R_IN) {
       const side = dx + dy; // kit lighting: upper-left lit, lower-right shaded
-      put(x, y, side < -3 ? PORTAL.rimLit : side > 3 ? PORTAL.rimShade : PORTAL.rim);
+      put(x, y, side < -3 ? PAL.rimLit : side > 3 ? PAL.rimShade : PAL.rim);
       const k = Math.round(((th + Math.PI) / (2 * Math.PI)) * 8) % 8; // nearest of eight notches
       const off = Math.abs(th + Math.PI - (k * 2 * Math.PI) / 8);
       if (Math.min(off, 2 * Math.PI - off) * r < 0.75 && r > R_IN + 0.8 && r < R_OUT - 1.0) {
         const m = (((k - runeAt) % 8) + 8) % 8; // how far this rune is ahead of the light (7.x = just behind it)
-        put(x, y, m < 0.5 || m > 7.5 ? PORTAL.runePeak : m > 6.5 ? PORTAL.runeLit : PORTAL.rune); // peak + a trailing afterglow
+        put(x, y, m < 0.5 || m > 7.5 ? PAL.runePeak : m > 6.5 ? PAL.runeLit : PAL.rune); // peak + a trailing afterglow
       }
       continue;
     }
@@ -88,8 +101,8 @@ function frame(f) {
     const arm = 0.5 + 0.5 * Math.sin(2 * th - 1.05 * r + phase);
     const depth = 1 - r / R_IN;
     const v = arm * 0.66 + depth * 0.5 + (BAYER[(y % 4) * 4 + (x % 4)] - 0.5) * 0.16;
-    const tone = Math.max(0, Math.min(PORTAL.swirl.length - 2, Math.floor(v * (PORTAL.swirl.length - 1))));
-    put(x, y, r < 1.3 && f % 16 < 8 ? PORTAL.swirl[5] : PORTAL.swirl[tone]); // the pale eye flickers half the time
+    const tone = Math.max(0, Math.min(PAL.swirl.length - 2, Math.floor(v * (PAL.swirl.length - 1))));
+    put(x, y, r < 1.3 && f % 16 < 8 ? PAL.swirl[5] : PAL.swirl[tone]); // the pale eye flickers half the time
   }
   // double both (nearest), the ring lifted by liftPx screen px, composited over the shadow
   const out = new PNG({ width: S * 2, height: H * 2 });
@@ -106,5 +119,5 @@ function frame(f) {
 }
 
 fs.mkdirSync('art/gen', { recursive: true });
-for (let f = 0; f < FRAMES; f++) fs.writeFileSync(`art/gen/portal_01_f${String(f).padStart(2, '0')}.png`, PNG.sync.write(frame(f)));
-console.log(`wrote portal_01_f00…f${FRAMES - 1} (${S * 2}×${H * 2} screen, ${FRAMES} frames, floating ${LIFT * 2} screen px)`);
+for (let f = 0; f < FRAMES; f++) fs.writeFileSync(`art/gen/portal_${VARIANT}_f${String(f).padStart(2, '0')}.png`, PNG.sync.write(frame(f)));
+console.log(`wrote portal_${VARIANT}_f00…f${FRAMES - 1} (${S * 2}×${H * 2} screen, ${FRAMES} frames, floating ${LIFT * 2} screen px)`);

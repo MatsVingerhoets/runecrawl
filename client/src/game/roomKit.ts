@@ -495,10 +495,12 @@ export const PORTAL_REST = { x: 28, y: 34 } as const;
 export const PORTAL_LIFT = 6;
 export const PORTAL_FRAMES = Array.from({ length: 32 }, (_, f) => `portal_01_f${String(f).padStart(2, '0')}`);
 export const PORTAL_FPS = 16;
+/** room-types-16: the Ancient Portal — the same loop in grey stone and jade (`scripts/portal-kit.mjs ancient`). */
+export const ANCIENT_PORTAL_FRAMES = Array.from({ length: 32 }, (_, f) => `portal_ancient_f${String(f).padStart(2, '0')}`);
 export const PORTAL_CENTRE = { x: CELL / 2, y: FLOOR_RECT.y + FLOOR_RECT.h / 2 - 26 } as const; // (80, 58): lifted 16 px with the room content, so a hero stands clear of it (owner, 2026-10-01)
 /** The portal as an animated part centred on (cx, cy) — a cell's PORTAL_CENTRE by default. */
-export function portalPart(cx: number = PORTAL_CENTRE.x, cy: number = PORTAL_CENTRE.y): Part {
-  return { name: PORTAL_FRAMES[0]!, x: cx - PORTAL_REST.x, y: cy - PORTAL_REST.y, w: PORTAL_SIZE.w, h: PORTAL_SIZE.h, layer: 'content', frames: PORTAL_FRAMES, fps: PORTAL_FPS, phase: 0 };
+export function portalPart(cx: number = PORTAL_CENTRE.x, cy: number = PORTAL_CENTRE.y, frames: readonly string[] = PORTAL_FRAMES): Part {
+  return { name: frames[0]!, x: cx - PORTAL_REST.x, y: cy - PORTAL_REST.y, w: PORTAL_SIZE.w, h: PORTAL_SIZE.h, layer: 'content', frames: [...frames], fps: PORTAL_FPS, phase: 0 };
 }
 
 /** Corridor geometry (art/ROOM-KIT.md, Corridors): 80 across = 18 wall + 44 floor + 18 wall, matching the door passage. */
