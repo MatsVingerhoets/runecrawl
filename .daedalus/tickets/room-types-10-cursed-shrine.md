@@ -10,6 +10,7 @@ updated: 2026-10-16
 - Modal: the trade in numbers from the rules, **Wake the shrine** → "Are you sure? There is no going back." → the modal steps aside and the hero says "The shrine's curse is on us. The next boss wants one more, but pays better!". Once woken it says so; while another shrine's curse is on the team, no wake.
 - The next boss: the existing `next-boss` task modifier (+`bossDelta`) and reward modifier (extra roll ≥ `minRarity`, legendary bonus). The boss falling lifts the curse (`bossRewardOn`), and a 4th+ place still gets the shrine's extra roll as a boss offer.
 - Loophole closed: leaving the boss unbeaten (Smoke Bomb / Cloak) puts the +1 back on the next boss instead of dropping it, since the better loot still waits.
+- Owner 2026-10-16: the "Only your team is touched by it" line removed ("useless"); the modal shows the RD shrine icon (`ui_room_shrine_01`) in place of the title.
 - The curse shows as an active effect in the team panel (existing `activeEffects`); no new badge on the board (owner: no new tags in rooms).
 - Tests: `shared/src/game/shrine.test.ts`, `server/src/game/rooms/shrine.test.ts`, `client/src/game/JokerSwap.test.ts` (modal text). Desktop only.
 - Try it: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-1-6

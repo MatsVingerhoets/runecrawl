@@ -132,13 +132,14 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
   },
   shrine: {
     title: 'Cursed Shrine',
+    icon: 'ui_room_shrine_01',
     text: (room) => {
       const s = room.shrine;
-      if (!s) return 'Wake the shrine and your next boss demands more from you, but its loot is richer. Only your team is touched by it.';
+      if (!s) return 'Wake the shrine and your next boss demands more from you, but its loot is richer.';
       const more = s.reward.extraRolls === 1 ? 'one extra item' : `${s.reward.extraRolls} extra items`;
       const trade = `asks for ${s.bossDelta} more. In return it pays ${more}, at least ${s.reward.minRarity}, with a ${Math.round(s.reward.legendaryChanceBonus * 100)}% better chance of a legendary.`;
       if (s.used) return s.active ? `Your team woke this shrine. Your next boss ${trade}` : 'Your team woke this shrine and its boss has fallen. The curse is spent.';
-      return `Wake the shrine and your next boss ${trade} Only your team is touched by it.`;
+      return `Wake the shrine and your next boss ${trade}`; // owner 2026-10-16: no "only your team" line
     },
     // room-types-10: one action, the plain confirm (as the Anvil and the Joker)
     actions: (_view, room) => (room.shrine && !room.shrine.used && !room.shrine.cursed ? [{ id: 'wake', label: 'Wake the shrine', sure: 'Are you sure? There is no going back.', spend: [], gain: [] }] : []),

@@ -29,7 +29,7 @@ describe('Cursed Shrine modal (room-types-10)', () => {
   const room = (shrine: object) => ({ id: 's', kind: 'shrine', shrine: { used: false, cursed: false, active: false, bossDelta: 1, reward: { extraRolls: 1, minRarity: 'rare', legendaryChanceBonus: 0.1 }, ...shrine } }) as never;
   const c = ROOM_CONTENT.shrine;
   it('names the trade from the rules, offers one wake with the plain confirm, and says why not once woken or cursed', () => {
-    expect(c.text(room({}), {} as never)).toBe('Wake the shrine and your next boss asks for 1 more. In return it pays one extra item, at least rare, with a 10% better chance of a legendary. Only your team is touched by it.');
+    expect(c.text(room({}), {} as never)).toBe('Wake the shrine and your next boss asks for 1 more. In return it pays one extra item, at least rare, with a 10% better chance of a legendary.');
     expect(c.actions({} as never, room({}))).toEqual([expect.objectContaining({ id: 'wake', label: 'Wake the shrine', sure: 'Are you sure? There is no going back.' })]);
     expect(c.actions({} as never, room({ used: true, cursed: true, active: true }))).toEqual([]);
     expect(c.ask!({} as never, room({ used: true, cursed: true, active: true }))).toBe('Your team has woken this shrine.');
