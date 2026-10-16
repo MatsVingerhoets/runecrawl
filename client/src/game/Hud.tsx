@@ -37,7 +37,22 @@ export function TaskPlaque({ view }: { view: TeamView }) {
           </span>
         ))
       )}
+      {p.bonus && (
+        <span className={`hud-bonus${p.bonus.done ? ' is-done' : ''}${p.bonus.closed ? ' is-closed' : ''}`} title={p.bonus.hint}>
+          <CheckBox done={p.bonus.done} /> {p.bonus.label}
+        </span>
+      )}
     </div>
+  );
+}
+
+/** ca-05: a pixel check box (9 × 9 art px at ×2), empty until the CA is done, then a parchment tick. */
+function CheckBox({ done }: { done: boolean }) {
+  return (
+    <svg className="hud-check" viewBox="0 0 9 9" width="18" height="18" shapeRendering="crispEdges" aria-label={done ? 'done' : 'not done'} role="img">
+      <path d="M0 0h9v1H0zM0 8h9v1H0zM0 1h1v7H0zM8 1h1v7H8z" fill="currentColor" />
+      {done && <path d="M2 4h1v1H2zM2 5h2v1H2zM3 6h2v1H3zM4 5h2v1H4zM5 4h2v1H5zM6 3h1v1H6zM6 2h1v1H6z" fill="#e8d9b0" />}
+    </svg>
   );
 }
 

@@ -202,6 +202,11 @@ button.secondary:hover { background: #4a3826; }
 .hud-line.is-done .hud-count { color: #a9b86a; }
 .hud-line.is-modified .hud-count { color: #ff8a65; }
 .hud-state { color: #a9b86a; }
+/* ca-05 (owner 2026-10-16): the room's CA bonus under the task, a pixel check box ticked once done */
+.hud-bonus { display: flex; align-items: center; gap: 6px; color: #d27a6a; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.hud-bonus.is-done { color: #a9b86a; }
+.hud-bonus.is-closed { color: #5f5546; }
+.hud-check { flex: none; image-rendering: pixelated; }
 /* hud-02: right of the hotbar — armed items (dim, green edge) and the reward bag (gold glow, pulsing) */
 .hud-side { display: flex; align-items: center; gap: 4px; }
 .hud-armed, .hud-reward {

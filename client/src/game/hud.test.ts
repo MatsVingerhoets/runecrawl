@@ -22,6 +22,14 @@ describe('HUD task plaque (hud-01)', () => {
     expect(plaqueFor(view({}, { task: undefined }))).toBeNull();
     expect(plaqueFor(view({ finished: true }))).toEqual({ title: 'Zombies', state: 'dungeon cleared' });
   });
+  it('names the room\'s CA bonus under the task, ticked when done, dim once it can no longer be done (ca-05, owner 2026-10-16)', () => {
+    const bonus = (state: string, over: Partial<TeamView['state']> = {}) => plaqueFor(view(over, { caBonus: { caId: 'doom-racer', state } as never }))!.bonus;
+    expect(bonus('open')).toEqual({ label: 'Bonus: Doom Racer', hint: expect.stringMatching(/^Doom Racer at Doom of Mokhaiotl: /), done: false, closed: false });
+    expect(bonus('done', { currentRoomDone: true })).toMatchObject({ done: true, closed: false });
+    expect(bonus('missed', { currentRoomDone: true })).toMatchObject({ done: false, closed: true });
+    expect(bonus('forfeited')).toMatchObject({ closed: true });
+    expect(plaqueFor(view({}))!.bonus).toBeUndefined();
+  });
 });
 
 describe('tap on the own room (hud-02)', () => {

@@ -29,14 +29,32 @@ export function taskLines(view: TeamView, task: DropTask, base?: DropTask, progr
 /** "Zombies: 10 Fishing bait" → "Zombies": the plaque's title is the room's name part; the lines carry the counts. */
 export const shortTitle = (title: string): string => title.split(':')[0]!.trim() || title;
 
+/** ca-05 (owner 2026-10-16): the room's CA bonus under the task, ticked once done; dim once it can no longer be done. */
+export interface PlaqueBonus {
+  label: string;
+  /** The full CA for the tooltip: name, boss and task text. */
+  hint: string;
+  done: boolean;
+  closed: boolean;
+}
+
+export type Plaque = ({ title: string; lines: TaskLine[][] } | { title: string; state: string }) & { bonus?: PlaqueBonus };
+
+const plaqueBonus = (bonus: TeamView['rooms'][number]['caBonus']): PlaqueBonus | undefined => {
+  const ca = bonus && caById(bonus.caId);
+  if (!bonus || !ca) return undefined;
+  return { label: `Bonus: ${ca.name}`, hint: `${ca.name} at ${ca.boss}: ${ca.task}`, done: bonus.state === 'done', closed: bonus.state === 'missed' || bonus.state === 'forfeited' };
+};
+
 /** What the plaque says for the current room: the task lines, or the room's state when there is nothing to collect. */
-export function plaqueFor(view: TeamView, now = Date.now()): { title: string; lines: TaskLine[][] } | { title: string; state: string } | null {
+export function plaqueFor(view: TeamView, now = Date.now()): Plaque | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
   if (!here) return null;
   if (view.state.finished) return { title: here.name, state: 'dungeon cleared' };
   if (here.task) {
-    if (view.state.currentRoomDone) return { title: shortTitle(here.task.title), state: 'cleared' };
-    return { title: shortTitle(here.task.title), lines: taskLines(view, here.task, here.taskBase) };
+    const bonus = plaqueBonus(here.caBonus), extra = bonus ? { bonus } : {};
+    if (view.state.currentRoomDone) return { title: shortTitle(here.task.title), state: 'cleared', ...extra };
+    return { title: shortTitle(here.task.title), lines: taskLines(view, here.task, here.taskBase), ...extra };
   }
   if (here.chest) return { title: here.name, state: here.chest.emptied ? 'chest emptied' : 'a chest' };
   // crypt-04: a started crypt shows its task like a room's; it holds the team until done

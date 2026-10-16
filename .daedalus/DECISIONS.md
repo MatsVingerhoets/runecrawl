@@ -2,6 +2,11 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **The task plaque names the room's CA bonus (owner: "the ca in the challenge room should be mentioned in the bottom box aswell, with a checkmark if its done or not").**
+  - Under the task lines, or under "cleared", there is a line "Bonus: <CA>" with a 9 × 9 pixel check box: empty and crimson while open; green with a parchment tick when done; dim grey once missed or forfeited.
+  - The hover hint gives the boss and the task text. The boss isn't on the line itself because the room's title already names it.
+  - This is an existing element carrying the state, not a new panel (the no-text-panel rule).
+
 - 2026-10-16 — **The Hall names the boss with the CA (owner: "also mention the boss it is for now it just says the ca name").** The hero line reads "The champions set us <CA> at <boss>!" and the plaque's second line reads "<boss> · N min left". `CaDef.boss` is the Dink/Wiki boss name, e.g. Corrupted Hunllef or Sol Heredit. The plaque widens to fit the longest one.
 
 - 2026-10-16 — **The Hall's confirm step is a plain "are you sure" (owner: the old text "is complete bullshit, it does make no sense at all").** After a difficulty is picked, the panel holds one centred line, "Are you sure? There is no going back.", with no divider, no separate ask line, no give/get trade and no CA wording. The owner asked why the two sentences were split, so they share one line. This comes from `RoomActionDef.sure` (one string), which replaces the old `detail`. The other special rooms keep their trade.

@@ -2,7 +2,7 @@
 title: Show optional CA objectives on Monster Rooms
 status: doing
 created: 2026-10-01
-updated: 2026-10-15
+updated: 2026-10-16
 ---
 
 **Built 2026-10-15, reworked on the owner's call (awaiting the verdict).** The owner approved a board mark plus a hero line, with no task panel. The owner's standing rules (no text panels during play, desktop-first) replace the panel and 390-px items below.
@@ -46,3 +46,4 @@ Acceptance criteria:
 - Given a completed bonus, when another team looks at the same room, then they still see it as available for themselves (multi-team).
 - Given a forfeited bonus (Cloak), then the panel says forfeited and offers no claim button.
 - Given a 390 px phone, then the CA line wraps without pushing the task off screen.
+- 2026-10-16 (owner): the task plaque names the bonus, "Bonus: <CA>", with a pixel check box: empty while open, ticked when done, dim once missed or forfeited; the hover gives the boss and the task (`plaqueFor().bonus`, `CheckBox` in `Hud.tsx`).
