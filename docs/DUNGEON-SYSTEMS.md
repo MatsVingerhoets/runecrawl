@@ -204,7 +204,7 @@ teleport (boss) is reachable **without** runes, vaults or challenge doors, and H
 | vault | no | vault barrier: Vault Rune / Null Shard; walking in the first time pops up `vault.reward` as one offer (dev: 1 guaranteed rare + 1 general roll; Greedy Hands / Lucky Coin apply), once per team, each team its own copy; no room modal | `vault.*` |
 | ~~trial~~ | — | **REMOVED 2026-10-16 (owner): the Hall of Champions covers the optional hard challenge.** |
 | altar | no | destroy 1 item (loose, no rune / bone item; legendary not offerable, owner 2026-10-16): common → the task of every room next to the altar (the hero names them); uncommon → next Monster Room +1 item ≥ rare, +10 % legendary (the shrine's bonus, owner); rare → next boss −1 (min 1) | `altar.offerings`, `altar.usesPerTeam` 1 |
-| ancient-portal | no | entering activates it for the team; with ≥ 2 active, travel between them from any active portal room | `portals.*` |
+| ancient-portal | no | entering wakes it for the team (any way in); with ≥ 2 awake in the labyrinth, travel between them from any awake portal: free and unlimited (owner 2026-10-16), never across labyrinths, refused while a crypt holds the team; lands by the normal arrival rules and settles like walking out | – |
 | hall | CA, optional | 3 CA challenges of rising tier; pick 1, the other 2 close for the team | `ca.hall.*` |
 | crypt | yes, committed | behind a **crypt barrier** (only the Bone Rune, §7a); see the task + relic first, Leave allowed until **Start**; after Start no way out until done; clearing it grants the labyrinth's **relic**; once per team | `crypt.*` (§7a) |
 

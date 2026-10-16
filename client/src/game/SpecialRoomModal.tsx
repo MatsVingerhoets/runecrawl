@@ -17,6 +17,11 @@ interface SpecialRoomModalProps {
   onAction: (action: RoomActionDef) => Promise<true | { reason: string }>;
   /** "Leave it": the modal hides until the team taps its own room (or enters another special room). */
   onClose: () => void;
+  /** room-types-16: an `aim` action (the portal's Travel) hands over to the board pick. */
+  onAim?: (action: RoomActionDef) => void;
+  /** room-types-16: the board pick came back — the modal opens on its confirm; Back returns to the pick (`onBack`). */
+  confirm?: RoomActionDef;
+  onBack?: () => void;
 }
 
 /**
@@ -24,9 +29,9 @@ interface SpecialRoomModalProps {
  * Opens when the team stands in a special room; every action goes through a confirm step listing what is spent and
  * gained, and one request at a time. Content per kind comes from `ROOM_CONTENT`.
  */
-export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomModalProps) {
+export function SpecialRoomModal({ view, room, onAction, onClose, onAim, confirm, onBack }: SpecialRoomModalProps) {
   const [closing, setClosing] = useState(false);
-  const [m, setM] = useState(ROOM_MODAL_START);
+  const [m, setM] = useState(() => (confirm ? roomModalStep(ROOM_MODAL_START, { type: 'pick', action: confirm }).state : ROOM_MODAL_START));
   const [picked, setPicked] = useState<string[]>([]); // room-types-08 / 09: the items laid on the anvil or handed to the joker, kept across Back
   const state = useRef(m);
   const dialog = useRef<HTMLDivElement>(null);
@@ -61,8 +66,9 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
     return () => { if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus(); };
   }, []);
   useEffect(() => { dialog.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus(); }, [m.stage]);
+  const back = () => { if (onBack && !m.busy) onBack(); else step({ type: 'back' }); };
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); if (m.stage === 'confirm') step({ type: 'back' }); else close(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (m.stage === 'confirm') back(); else close(); return; }
     if (e.key !== 'Tab' || !dialog.current) return;
     const focusable = Array.from(dialog.current.querySelectorAll<HTMLElement>('button:not(:disabled)'));
     if (focusable.length === 0) return;
@@ -96,7 +102,7 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
                 </>
               )}
               <ModalButton look="use" disabled={m.busy} onClick={() => step({ type: 'confirm' })}>Confirm</ModalButton>
-              <ModalButton look="cancel" disabled={m.busy} onClick={() => step({ type: 'back' })}>Back</ModalButton>
+              <ModalButton look="cancel" disabled={m.busy} onClick={back}>Back</ModalButton>
             </>
           ) : (
             <>
@@ -113,7 +119,7 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
               )}
               {actions.map((a, i) => (
                 <div key={`${a.id}-${i}`}>
-                  <ModalButton look={a.look ?? 'use'} disabled={!!a.disabled} onClick={() => step({ type: 'pick', action: a })}>{a.label.length > LONG_LABEL ? <span className="modal-button-long">{a.label}</span> : a.label}</ModalButton>
+                  <ModalButton look={a.look ?? 'use'} disabled={!!a.disabled} onClick={() => (a.aim ? onAim?.(a) : step({ type: 'pick', action: a }))}>{a.label.length > LONG_LABEL ? <span className="modal-button-long">{a.label}</span> : a.label}</ModalButton>
                   {a.note && <p className="modal-note">{a.note}</p>}
                 </div>
               ))}

@@ -376,8 +376,10 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
   useEffect(() => {
     latest.current = { ...latest.current, targetMode, onTarget };
     if (!sceneRef.current) return;
+    const was = sceneRef.current.target.mode;
     sceneRef.current.target = { mode: targetMode ?? null, onTarget };
     drawTargets(sceneRef.current);
+    if (targetMode && !was) frameTargets(sceneRef.current, [latest.current.view.state.currentRoom, ...targetMode.valid]); // room-types-16: a far portal comes into view
   }, [targetMode, onTarget]);
 
   return <div ref={hostRef} className="pixi-host" />;
@@ -1007,6 +1009,22 @@ const TARGET = { outline: 0xffb000, width: 4, dim: 0x000000, dimAlpha: 0.45, pul
  * Select mode (sys-12): valid rooms get a pulsing gold outline, every other known room a dark wash; cursors follow.
  * Nothing when no mode is active (the wash is for picking only — visited rooms stay fully lit otherwise, owner rule).
  */
+/** Select mode starts with every pickable room on screen (room-types-16: an awake portal far away): when one is off
+ * screen the camera zooms out (never in) just enough to show them and the hero, centred; otherwise it stays put. */
+function frameTargets(scene: Scene, ids: readonly string[]) {
+  const rects = ids.map((id) => scene.anchors.get(id)).filter((a): a is NonNullable<typeof a> => !!a);
+  if (rects.length < 2) return;
+  const x0 = Math.min(...rects.map((a) => a.x)), y0 = Math.min(...rects.map((a) => a.y));
+  const x1 = Math.max(...rects.map((a) => a.x + a.w)), y1 = Math.max(...rects.map((a) => a.y + a.h));
+  const { world, app } = scene;
+  const s0 = world.scale.x, W = app.screen.width, H = app.screen.height, M = 80;
+  const onScreen = world.position.x + x0 * s0 >= M && world.position.y + y0 * s0 >= M && world.position.x + x1 * s0 <= W - M && world.position.y + y1 * s0 <= H - M;
+  if (onScreen) return;
+  const s = Math.min(s0, (W - 2 * M) / (x1 - x0), (H - 2 * M) / (y1 - y0));
+  world.scale.set(s);
+  world.position.set(Math.round(W / 2 - ((x0 + x1) / 2) * s), Math.round(H / 2 - ((y0 + y1) / 2) * s));
+}
+
 function drawTargets(scene: Scene) {
   const layer = scene.targets;
   if (!layer) return;

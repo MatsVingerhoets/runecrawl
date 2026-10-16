@@ -3,7 +3,7 @@ import { SPECIAL_KINDS, type RoomView, type TeamView } from '@runecrawl/shared';
 import { hotbarAction } from './hotbarUse';
 import { plaqueFor } from './hud';
 import { modalState } from './itemModal';
-import { cryptStage, hallMinutesLeft, hallStage, ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, specialRoomHere, type RoomActionDef } from './specialRoom';
+import { compassWord, cryptStage, hallMinutesLeft, hallStage, portalTravelAction, ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, specialRoomHere, type RoomActionDef } from './specialRoom';
 
 const view = (kind: string | undefined, current = 'r1'): TeamView =>
   ({ state: { currentRoom: current }, rooms: [{ id: 'r1', labyrinth: 'l', name: 'x', kind }, { id: 'r2', labyrinth: 'l', name: 'y', kind: 'task' }] }) as unknown as TeamView;
@@ -120,5 +120,26 @@ describe('Hall of Champions modal (ca-07)', () => {
     expect(hallStage(hall({ ...running, state: 'done' }))).toBe('done');
     expect(hallStage(hall({ ...running, state: 'abandoned' }))).toBe('spent');
     expect(plaqueFor(v(hall({ ...running, state: 'expired' })))).toEqual({ title: 'Doom Racer', state: 'Doom of Mokhaiotl · Hall closed' });
+  });
+});
+
+describe('Ancient Portal modal (room-types-16)', () => {
+  const portal = (x: number, y: number, id: string): RoomView => ({ id, labyrinth: 'l', name: 'Ancient Portal', kind: 'ancient-portal', x, y, ancientPortal: { awake: true } }) as unknown as RoomView;
+  const at = (targets: string[]): TeamView => ({ state: { currentRoom: 'p1', portalTargets: targets }, rooms: [portal(2, 6, 'p1'), portal(1, 1, 'p2'), portal(6, 2, 'p3')] }) as unknown as TeamView;
+
+  it('one awake portal: no Travel, it asks for another; two or more: Travel hands over to the board', () => {
+    const alone = at([]);
+    expect(ROOM_CONTENT['ancient-portal'].actions(alone, alone.rooms[0]!)).toEqual([]);
+    expect(ROOM_CONTENT['ancient-portal'].ask!(alone, alone.rooms[0]!)).toBe('Find another portal first.');
+    const two = at(['p2', 'p3']);
+    expect(ROOM_CONTENT['ancient-portal'].actions(two, two.rooms[0]!)).toEqual([{ id: 'travel', label: 'Travel', aim: true, spend: [], gain: [] }]);
+    expect(ROOM_CONTENT['ancient-portal'].text(two.rooms[0]!, two)).toMatch(/woken 2 other portals in this labyrinth/);
+  });
+
+  it('the confirm names the picked portal by its compass direction', () => {
+    const v = at(['p2', 'p3']);
+    expect(portalTravelAction(v, 'p2')).toMatchObject({ id: 'travel', args: { to: 'p2' }, sure: 'Step through to the portal to the north?' });
+    expect(compassWord(v, 'p1', 'p3')).toBe('north-east');
+    expect(compassWord(v, 'p2', 'p1')).toBe('south');
   });
 });

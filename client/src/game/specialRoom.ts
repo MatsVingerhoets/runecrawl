@@ -20,6 +20,8 @@ export interface RoomActionDef {
   look?: TierLook;
   /** A small line under the button (ca-07: a Hall trial's tier and prize). */
   note?: string;
+  /** room-types-16: the button hands over to the board pick (the Ancient Portal's Travel) instead of the confirm step. */
+  aim?: true;
   /** A plain one-line "are you sure" confirm in place of the give/get trade (ca-07 Hall, owner 2026-10-16). */
   sure?: string;
   /** What the confirm step lists before anything is sent. */
@@ -153,13 +155,37 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
     actions: none, // room-types-14: the picker in the modal (AltarOffer) makes the one action, altarOfferAction
     ask: (_view, room) => ((room.altar?.usesLeft ?? 0) > 0 ? null : 'Your team has used this altar.'),
   },
-  'ancient-portal': { title: 'Ancient Portal', text: () => 'Step into the portal to wake it for your team. With two awake, you can travel between them.', actions: none },
+  'ancient-portal': {
+    title: 'Ancient Portal',
+    text: (_room, view) => {
+      const others = view.state.portalTargets?.length ?? 0;
+      if (others === 0) return 'The portal woke for your team. Wake another portal in this labyrinth and you can travel between them, as often as you like.';
+      return `The portal is awake. Your team has woken ${others === 1 ? 'one other portal' : `${others} other portals`} in this labyrinth: step through to any of them, as often as you like.`;
+    },
+    // room-types-16 (owner 2026-10-16: option A): Travel hands over to the board, the picked portal comes back here to confirm
+    actions: (view) => ((view.state.portalTargets?.length ?? 0) > 0 ? [{ id: 'travel', label: 'Travel', aim: true, spend: [], gain: [] }] : []),
+    ask: (view) => ((view.state.portalTargets?.length ?? 0) > 0 ? null : 'Find another portal first.'),
+  },
   hall: HALL,
   crypt: CRYPT,
 };
 
 /** The Blood Altar's one action (room-types-14): the item destroyed, with the plain confirm. */
 export const altarOfferAction = (item: string): RoomActionDef => ({ id: 'offer', label: 'Offer', args: { item }, sure: 'Are you sure? There is no going back.', spend: [], gain: [] });
+
+/** Where `to` lies from `from`, in eight directions (a far portal is rarely straight north). */
+export function compassWord(view: TeamView, from: string, to: string): string {
+  const a = view.rooms.find((r) => r.id === from), b = view.rooms.find((r) => r.id === to);
+  if (!a || !b) return 'that way';
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const ns = dy < 0 ? 'north' : 'south', ew = dx > 0 ? 'east' : 'west';
+  if (dx === 0 || Math.abs(dy) > 2 * Math.abs(dx)) return ns;
+  if (dy === 0 || Math.abs(dx) > 2 * Math.abs(dy)) return ew;
+  return `${ns}-${ew}`;
+}
+
+/** The Ancient Portal's confirm (room-types-16): names the picked portal; sent to `POST /api/game/portal-travel`. */
+export const portalTravelAction = (view: TeamView, to: string): RoomActionDef => ({ id: 'travel', label: 'Travel', args: { to }, sure: `Step through to the portal to the ${compassWord(view, view.state.currentRoom, to)}?`, spend: [], gain: [] });
 
 /** The Joker's Room's one action (room-types-09): the item handed over, with the plain confirm (owner 2026-10-16). */
 export const jokerSwapAction = (item: string): RoomActionDef => ({ id: 'swap', label: 'Swap', args: { item }, sure: 'Are you sure? There is no going back.', spend: [], gain: [] });

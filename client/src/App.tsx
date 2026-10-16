@@ -17,7 +17,7 @@ import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speec
 import { PixiBoard } from './game/PixiBoard';
 import { RewardModal } from './game/RewardModal';
 import { SpecialRoomModal } from './game/SpecialRoomModal';
-import { hallStage, specialRoomHere, type RoomActionDef } from './game/specialRoom';
+import { hallStage, portalTravelAction, specialRoomHere, type RoomActionDef } from './game/specialRoom';
 import { BOSS_REWARD_HOLD_MS, grantedLine, altarLine, hallChosenLine, shrineWokenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
@@ -195,7 +195,18 @@ export function App() {
     void runUseItem(item, target);
   }, [targetMode, pendingTarget, runUseItem, cancelTarget]);
   if (pendingTarget && !targetMode) setPendingTarget(null); // the mode ended (used up, view changed) while the confirm was open
-  const rewardShowing = !!pendingReward && rewardHidden !== pendingReward.id && rewardHeld !== pendingReward.id && !targetMode && !pendingTarget;
+  // room-types-16 (owner: option A): the Ancient Portal's Travel — the hero asks, the other awake portals light up, the pick comes back to the modal to confirm
+  const [portalAim, setPortalAim] = useState(false);
+  const [portalPick, setPortalPick] = useState<string | null>(null);
+  const portalTargets = view?.state.portalTargets;
+  const portalMode = useMemo(() => (portalAim && portalTargets?.length ? { item: 'ancient-portal', valid: portalTargets } : null), [portalAim, portalTargets]);
+  if (portalAim && !portalMode) { setPortalAim(false); setPortalPick(null); } // a teammate moved on: nothing left to pick
+  const cancelPortal = useCallback(() => { setPortalAim(false); setPortalPick(null); setSpeech(null); }, []);
+  const onAimPortal = useCallback(() => {
+    setPortalAim(true);
+    if (view) setSpeech({ id: nextSpeechId(), stamp: speechStamp(view), text: 'Which portal?', options: [{ label: 'never mind', pick: cancelPortal }] });
+  }, [view, cancelPortal]);
+  const rewardShowing = !!pendingReward && rewardHidden !== pendingReward.id && rewardHeld !== pendingReward.id && !targetMode && !pendingTarget && !portalMode;
   // room-types-03: the special room the team stands in gets its modal; "Leave it" hides it until the own-room tap
   const specialHere = view ? specialRoomHere(view) : null;
   const [roomHidden, setRoomHidden] = useState<string | null>(null);
@@ -205,6 +216,17 @@ export function App() {
   if (curRoom !== roomSeen) { setRoomSeen(curRoom); setRoomHidden(null); } // every new visit opens it again
   const onRoomAction = useCallback(async (a: RoomActionDef): Promise<true | { reason: string }> => {
     let refused: string | null = null;
+    if (a.id === 'travel') { // room-types-16: not a room action — the team leaves, so it goes through the walk pipeline
+      const r = await act('portal-travel', { to: a.args?.to }, (reason) => { refused = refusalLine(reason); });
+      const v = r?.view as TeamView | undefined;
+      if (r && v) {
+        setPortalAim(false);
+        setPortalPick(null);
+        setRoomHidden(v.state.currentRoom); // the portal it stepped out of stays quiet; a tap on the own room opens it
+        setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: 'Through the portal!' });
+      }
+      return r ? true : { reason: refused ?? 'The portal changed. Have another look.' };
+    }
     const r = await act('room-action', { room: specialHere?.id, action: a.id, args: a.args ?? {} }, (reason) => { refused = refusalLine(reason); });
     const chosen = (r?.detail as { ca?: unknown } | undefined)?.ca, v = r?.view as TeamView | undefined;
     if (a.id === 'choose' && typeof chosen === 'string' && v) { // ca-07: the modal steps aside so the hero's line is seen
@@ -222,6 +244,12 @@ export function App() {
     if ((a.id === 'forge' || a.id === 'swap') && r) setRoomHidden(specialHere?.id ?? null); // room-types-08 / 09: the new item pops up as a reward (owner)
     return r ? true : { reason: refused ?? 'The room changed. Have another look.' };
   }, [act, specialHere?.id, specialHere?.hall?.minutes]);
+  useEffect(() => {
+    if (!portalAim) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !portalPick) cancelPortal(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [portalAim, portalPick, cancelPortal]);
   useEffect(() => {
     if (!targeting) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelTarget(); };
@@ -447,7 +475,7 @@ export function App() {
       {toast && <Toast entry={toast} onClose={() => setToast(null)} />}
       {game ? (
         <>
-          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode} onTarget={onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
+          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode ?? portalMode} onTarget={portalMode ? setPortalPick : onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
           {game.event && view && (
             <div className="hud-row" ref={hudRef} style={hudVars}> {/* owner 2026-10-04: the hotbar alone, full width: ×4 slots, more of them on wider windows */}
               <Hotbar view={devInventory ? { ...view, state: { ...view.state, inventory: devInventory } } : view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} slots={hudSlots} />
@@ -464,7 +492,8 @@ export function App() {
           )}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
           {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} />} {/* reward-02 */}
-          {view && specialHere && roomHidden !== specialHere.id && !rewardShowing && !targetMode && !pendingTarget && !(boss.open && boss.prompt) && <SpecialRoomModal key={specialHere.id} view={view} room={specialHere} onAction={onRoomAction} onClose={() => setRoomHidden(specialHere.id)} />} {/* room-types-03 */}
+          {view && specialHere && roomHidden !== specialHere.id && !rewardShowing && !targetMode && !pendingTarget && !portalMode && !(boss.open && boss.prompt) && <SpecialRoomModal key={specialHere.id} view={view} room={specialHere} onAction={onRoomAction} onAim={onAimPortal} onClose={() => setRoomHidden(specialHere.id)} />} {/* room-types-03 */}
+          {view && specialHere && portalMode && portalPick && <SpecialRoomModal key={`travel-${portalPick}`} view={view} room={specialHere} confirm={portalTravelAction(view, portalPick)} onAction={onRoomAction} onBack={() => setPortalPick(null)} onClose={cancelPortal} />} {/* room-types-16: Back returns to the pick */}
           {leaveHall && <HallLeaveModal trial={leaveHall.trial} onLeave={() => { onMove(leaveHall.to); setLeaveHall(null); }} onStay={() => setLeaveHall(null)} />} {/* ca-07 */}
           {!game.event && <p className="status">No event is running, or you are not on a team yet.</p>}
           {error && <div className="toast toast-error" role="alert">{error}</div>} {/* hud-04: a failed action, where the panel used to print it */}

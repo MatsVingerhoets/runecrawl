@@ -109,6 +109,8 @@ function arrive(board: Board, state: TeamState, to: RoomId): TeamState {
     currentRoomDone: !room.task || state.completed.includes(to) || state.bypassed.includes(to), // a cloaked room stays passable (item-02)
     progress: {},
     visited: state.visited.includes(to) ? state.visited : [...state.visited, to],
+    // room-types-15: arriving at an Ancient Portal (any way in) wakes it for this team
+    portals: room.kind === 'ancient-portal' && !state.portals.includes(to) ? [...state.portals, to] : state.portals,
   }, to);
 }
 
@@ -292,6 +294,9 @@ export function normalizeState(board: Board, state: Partial<TeamState> & Pick<Te
   // units go through the same map, so a sealed retired item leaves no seal behind
   merged.inventory = migrateInventory(merged.inventory);
   merged.pouched = migrateInventory(merged.pouched);
+  // room-types-15: portals walked into before they could wake count as woken
+  const missed = merged.visited.filter((id) => board.rooms[id]?.kind === 'ancient-portal' && !merged.portals.includes(id));
+  if (missed.length) merged.portals = [...merged.portals, ...missed];
   const room = board.rooms[merged.currentRoom];
   if (room?.task && merged.currentRoomDone && !merged.completed.includes(room.id)) merged.completed = [...merged.completed, room.id];
   return merged;

@@ -2,6 +2,7 @@ import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './eng
 import { DEFAULT_RULES, type DungeonTier, type EventRules, type RelicId, type TierReward } from './rules.js';
 import { anvilUsesLeft } from './anvil.js';
 import { jokerUsesLeft } from './joker.js';
+import { portalAwake, portalDestinations } from './portals.js';
 import { vaultLooted } from './vault.js';
 import { shrineUsed } from './shrine.js';
 import { altarUsesLeft } from './altar.js';
@@ -57,6 +58,8 @@ export interface RoomView {
   anvil?: { usesLeft: number };
   /** room-types-09: swaps this team has left in this Joker's Room. */
   joker?: { usesLeft: number };
+  /** room-types-15: an Ancient Portal and whether this team has woken it. */
+  ancientPortal?: { awake: boolean };
   /** room-types-11: whether this team has emptied this Sealed Vault. */
   vault?: { looted: boolean };
   /** room-types-14: offerings this team has left here and what each rarity buys (from the rules). */
@@ -117,6 +120,8 @@ export interface TeamView {
     cryptRun?: { room: RoomId; progress: Record<string, number> } | null;
     /** Relics held (crypt-04: a crypt whose relic the team holds is cleared). */
     relics?: RelicId[];
+    /** room-types-15: the awake portals the team can travel to from here (empty unless it stands on an awake portal). */
+    portalTargets?: RoomId[];
   };
   /** Tracking Rune snapshot of the rivals (sys-06 / item-11); absent in fixtures. */
   sightings?: Sighting[];
@@ -215,6 +220,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     if (content && r.kind === 'altar') view.altar = { usesLeft: altarUsesLeft(state, id, rules), offerings: rules.altar.offerings };
     if (content && r.kind === 'shrine') view.shrine = { used: shrineUsed(state, id), cursed: !!state.shrine, active: state.shrine?.room === id, bossDelta: rules.shrine.bossDelta, reward: rules.shrine.reward };
     if (content && r.kind === 'vault') view.vault = { looted: vaultLooted(state, id) };
+    if (content && r.kind === 'ancient-portal') view.ancientPortal = { awake: portalAwake(state, id) };
     if (content && r.kind === 'joker') view.joker = { usesLeft: jokerUsesLeft(state, id, rules) };
     if (kindKnown && r.kind === 'teleport') view.portal = true;
     if (inFog && r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';
@@ -250,6 +256,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       armed: state.armed.map((a) => a.item),
       cryptRun: state.cryptRun,
       relics: state.relics,
+      portalTargets: portalDestinations(board, state),
     },
     sightings: state.sightings,
     hints: state.hints,

@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { publicRules } from '@runecrawl/shared';
 import type { Db } from '../db/index.js';
-import { contextForUser, expireHallTrials, moveTeam, openChestForTeam, STALE, teamTokens, teleportTeam, viewForTeam } from './service.js';
+import { contextForUser, expireHallTrials, moveTeam, openChestForTeam, portalTravelTeam, STALE, teamTokens, teleportTeam, viewForTeam } from './service.js';
 import { acceptRewardForTeam, ANSWERED, choosePoolForTeam, rerollRewardForTeam } from './rewards.js';
 import { teamRewardHistory } from './rewardHistory.js';
 import { takeOut, useItem, useKeyForTeam } from './useItem.js';
@@ -179,6 +179,19 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
     const ctx = await contextForUser(db, req.auth!.userId);
     if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
     const outcome = await teleportTeam(db, ctx, revOf(req.body));
+    if (!outcome.ok) {
+      const r = refusal(outcome.reason);
+      return reply.code(r.code).send(r.body);
+    }
+    app.live.broadcast({ type: 'update', eventId: ctx.event.id });
+    return { view: outcome.view, teams: await teamTokens(db, ctx) };
+  });
+
+  app.post<{ Body: { to?: string; rev?: number } }>('/api/game/portal-travel', { preHandler: app.requireUser }, async (req, reply) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
+    const to = typeof req.body?.to === 'string' ? req.body.to : '';
+    const outcome = await portalTravelTeam(db, ctx, to, revOf(req.body));
     if (!outcome.ok) {
       const r = refusal(outcome.reason);
       return reply.code(r.code).send(r.body);

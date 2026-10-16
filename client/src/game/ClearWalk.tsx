@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, offerAtAltar, type Board, type TeamState } from '@runecrawl/shared';
+import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, offerAtAltar, portalTravel, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
@@ -7,7 +7,7 @@ import { nextSpeechId, speechStamp, type Speech } from './hotbarUse';
 import { altarLine, grantedLine, hallChosenLine, shrineWokenLine } from './rewardText';
 import { RewardModal } from './RewardModal';
 import { SpecialRoomModal } from './SpecialRoomModal';
-import { hallStage, specialRoomHere, type RoomActionDef } from './specialRoom';
+import { hallStage, portalTravelAction, specialRoomHere, type RoomActionDef } from './specialRoom';
 import { PixiBoard } from './PixiBoard';
 import { useCaBonusLine } from './useCaBonusLine';
 import { previewTeams } from './previewFixture';
@@ -29,7 +29,9 @@ export default function ClearWalk() {
     const filled = new URLSearchParams(window.location.search).get('reward') === 'pool' ? drawPoolOffer({ ...base, pendingRewards: [entry] }, entry, DEFAULT_RULES, Math.random).state : base;
     if (!at || !board.rooms[at]) return filled;
     // room-types-11: a held rune opens the barriers next to the start room, as if the team had used it (the preview has no hotbar)
-    let placed: TeamState = { ...filled, currentRoom: at, visited: [at], currentRoomDone: !board.rooms[at].task };
+    // room-types-16: `&awake=<id>,<id>` wakes those Ancient Portals as if the team had walked in (standing on one wakes it too)
+    const awake = (new URLSearchParams(window.location.search).get('awake') ?? '').split(',').filter((id) => board.rooms[id]?.kind === 'ancient-portal');
+    let placed: TeamState = { ...filled, currentRoom: at, visited: [at, ...awake], currentRoomDone: !board.rooms[at].task, portals: [...new Set([...(board.rooms[at].kind === 'ancient-portal' ? [at] : []), ...awake])] };
     for (const m of availableMoves(board, placed)) {
       const opened = m.door ? openDoor(board, placed, m.to) : null; // before the room is cleared every move reads 'task-incomplete'
       if (opened?.ok) placed = opened.state;
@@ -50,6 +52,16 @@ export default function ClearWalk() {
   // ca-07: the special room modal and the Hall's trial, played locally like the server would (no expiry here)
   const here = specialRoomHere(view);
   const [hidden, setHidden] = useState<string | null>(null);
+  // room-types-16: Travel → the hero asks, the awake portals light up, the pick comes back to the modal to confirm
+  const [aim, setAim] = useState(false);
+  const [pick, setPick] = useState<string | null>(null);
+  const targets = view.state.portalTargets;
+  const portalMode = useMemo(() => (aim && targets?.length ? { item: 'ancient-portal', valid: targets } : null), [aim, targets]);
+  const cancelAim = useCallback(() => { setAim(false); setPick(null); setSpeech(null); }, []);
+  const onAim = useCallback(() => {
+    setAim(true);
+    setSpeech({ id: nextSpeechId(), stamp: speechStamp(view), text: 'Which portal?', options: [{ label: 'never mind', pick: cancelAim }] });
+  }, [view, cancelAim]);
   const onAction = useCallback(async (a: RoomActionDef): Promise<true | { reason: string }> => {
     if (a.id === 'forge') { // room-types-08: the Smith's Anvil, played locally
       const f = forgeAtAnvil(board, state, a.args?.items, DEFAULT_RULES, Math.random, { id: `forge-${Date.now()}`, now: new Date() });
@@ -81,6 +93,16 @@ export default function ClearWalk() {
       setHidden(f.state.currentRoom); // the new item pops up as a reward (owner)
       return true;
     }
+    if (a.id === 'travel') { // room-types-16: the Ancient Portal, played locally
+      const t = portalTravel(board, state, String(a.args?.to));
+      if (!t.ok) return { reason: t.reason };
+      setState(lootVaultOn(board, state, hallLeft(state, t.state), DEFAULT_RULES, Math.random, { id: `vault-${Date.now()}`, now: new Date() }));
+      setAim(false);
+      setPick(null);
+      setHidden(t.state.currentRoom);
+      setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, t.state, [])), text: 'Through the portal!' });
+      return true;
+    }
     if (a.id !== 'choose') return { reason: 'Not in this preview.' };
     const r = chooseHallTrial(board, state, a.args?.slot, DEFAULT_RULES, new Date(), Math.random);
     if (!r.ok) return { reason: r.reason };
@@ -109,9 +131,10 @@ export default function ClearWalk() {
   return (
     <main className="splash">
       <p className="hint">Click a neighbouring room to walk in · click your own room to clear it · <a href="/preview?scene=walk">start over</a></p>
-      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} onMove={walk} onHere={() => (here ? setHidden(null) : onHere())} onHover={setHovered} clearBarriers />
+      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} onMove={walk} onHere={() => (here ? setHidden(null) : onHere())} onHover={setHovered} targetMode={portalMode} onTarget={setPick} clearBarriers />
       <div className="play-task"><TaskPlaque view={view} hover={hovered} /></div>
-      {here && hidden !== here.id && !leave && !offer && <SpecialRoomModal key={here.id} view={view} room={here} onAction={onAction} onClose={() => setHidden(here.id)} />}
+      {here && hidden !== here.id && !leave && !offer && !portalMode && <SpecialRoomModal key={here.id} view={view} room={here} onAction={onAction} onAim={onAim} onClose={() => setHidden(here.id)} />}
+      {here && portalMode && pick && <SpecialRoomModal key={`travel-${pick}`} view={view} room={here} confirm={portalTravelAction(view, pick)} onAction={onAction} onBack={() => setPick(null)} onClose={cancelAim} />}
       {offer && <RewardModal pending={offer} onChoose={() => {}} onAccept={onAccept} />}
       {leave && <HallLeaveModal trial={leave.trial} onLeave={() => { onMove(leave.to); setLeave(null); }} onStay={() => setLeave(null)} />}
     </main>

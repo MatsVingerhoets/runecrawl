@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { buildTeamView, expireHall, hallLeft, initialState, lootVaultOn, seededRng, move, normalizeState, openChest, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { buildTeamView, expireHall, hallLeft, initialState, lootVaultOn, seededRng, move, normalizeState, openChest, portalTravel, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { bossStandings, feedForTeam } from './feed.js';
 import { recentDrops } from './teamDrops.js';
@@ -237,6 +237,11 @@ export async function openChestForTeam(db: Db, ctx: GameContext, rev?: number): 
 /** Take the current room's teleport to the boss room (the client asks the team first: there is no way back). */
 export async function teleportTeam(db: Db, ctx: GameContext, rev?: number): Promise<MoveOutcome> {
   return engineAction(db, ctx, (state) => teleport(ctx.board, state), rev);
+}
+
+/** room-types-15: travel from the awake Ancient Portal the team stands on to another awake one of its labyrinth (settles like walking out). */
+export async function portalTravelTeam(db: Db, ctx: GameContext, to: string, rev?: number): Promise<MoveOutcome> {
+  return engineAction(db, ctx, (state) => portalTravel(ctx.board, state, to), rev);
 }
 
 /**

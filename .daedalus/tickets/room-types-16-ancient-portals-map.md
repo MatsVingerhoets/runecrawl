@@ -1,8 +1,8 @@
 ---
 title: Show Ancient Portals on the board
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-16
 ---
 
 **Goal:** Ancient Portal rooms are visible on the board as unknown or activated portals, and the team picks a travel destination directly on the board.
@@ -34,3 +34,5 @@ Acceptance criteria:
 - Given a teammate travels, then this device animates the token out and in after the nudge.
 - Given a reload mid-labyrinth, then active portals show active without replaying the effect.
 - Given zoomed out, then the portal still reads as a portal and not as the boss teleport.
+
+2026-10-16: owner picked the item flow (A) and travel before art (A). BUILT: modal Travel → hero "Which portal?" → the awake portals outlined on the board (camera zooms out to frame far ones) → modal confirm naming the direction → "Through the portal!". Preview: `/preview?scene=walk&room=catacombs-6-2&awake=catacombs-1-1`. Open: the Ancient Portal sprite (owner approves one take in a real room next to the boss portal); desktop only now (owner: no phone work), so the 390 px check is dropped.
