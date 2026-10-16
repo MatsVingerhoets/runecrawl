@@ -1,11 +1,11 @@
 ---
 title: Show the Hall of Champions
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-16
 ---
 
-**Built 2026-10-16 (owner approved the shape: "this sounds good"); waiting for the owner's verdict. The Hall's board look is still open.** The owner's rules replace the panel and phone items below: no text panels during play, desktop-first, confirms in the modal and never in the bubble.
+**DONE 2026-10-16: owner approved ("looks good").** The Hall's look on the board moves to `room-types-17-special-room-art` (hall sprite). **Final state:** Hard / Extreme / Prestige buttons shade from greyish red to clear red. The confirm is one line, "Are you sure? There is no going back.". The hero says "The champions set us <CA> at <boss>!" and the plaque shows "<CA>" over "<boss> · N min left". The bullets below are the history. The owner's rules replace the panel and phone items below: no text panels during play, desktop-first, confirms in the modal and never in the bubble.
 - **Blind pick (owner 2026-10-16):** the buttons are **Hard / Extreme / Prestige** with their prize; the confirm says "A random <tier> Combat Achievement. You see which once you choose, and there is no changing it." The hero reveals the draw: "The champions set us <CA>! One hour…". The repeat-setting hint shows in the running panel for unlock-detected CAs. This supersedes the trial-name buttons described below.
 - **Modal (first take):** the special-room modal with the Hall content (`specialRoom.ts` `HALL`). The intro line is followed by three trial buttons (the CA name, with tier and prize under it; long names drop to the font's 2× grid). The confirm step shows the CA's task, a short repeat-setting hint for unlock-detected CAs, and "You give: the other two trials / You get: <prize> if you do it here within one hour".
 - **Running:** after choosing, the modal steps aside and the hero says "<CA> it is. One hour, and we do it here. Let's go!". The task plaque shows "<CA> · N min left", ticking every 5 s; reopening the modal names the trial and the time left.
