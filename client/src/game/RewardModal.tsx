@@ -40,8 +40,10 @@ export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll, 
     return () => { if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus(); };
   }, []);
   useEffect(() => { dialog.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus(); }, [pending.stage]);
+  // room-types-08 (owner 2026-10-16): a forged item has no "Later" — the modal hands it over, it never closes without it
+  const mustTake = pending.source === 'anvil';
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (!mustTake) close(); return; }
     if (e.key !== 'Tab' || !dialog.current) return;
     const focusable = Array.from(dialog.current.querySelectorAll<HTMLElement>('button:not(:disabled)'));
     if (focusable.length === 0) return;
@@ -56,7 +58,7 @@ export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll, 
   const options = pending.items.slice(0, choice);
   const alsoYours = pending.items.slice(choice);
   return (
-    <div className={`modal-backdrop${closing ? ' is-closing' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className={`modal-backdrop${closing ? ' is-closing' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget && !mustTake) close(); }}>
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-dialog modal-reward" onKeyDown={onKeyDown}>
         <ModalFrame>
           {pending.stage === 'choose-pool' ? (
@@ -90,7 +92,7 @@ export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll, 
                 ? options.map((it, i) => <ModalButton key={`${it.item}-${i}`} look="use" onClick={() => onAccept(pending.id, i)}>{itemName(it.item)}</ModalButton>)
                 : <ModalButton look="use" onClick={() => onAccept(pending.id)}>{pending.items.length === 1 ? 'Take it' : 'Take them'}</ModalButton>}
               {coins > 0 && onReroll && pending.roll && <ModalButton look="cancel" onClick={() => onReroll(pending.id)}>Reroll ({coins} {coins > 1 ? 'coins' : 'coin'})</ModalButton>}
-              <ModalButton look="cancel" onClick={close}>Later</ModalButton>
+              {!mustTake && <ModalButton look="cancel" onClick={close}>Later</ModalButton>}
             </>
           )}
         </ModalFrame>

@@ -3,7 +3,7 @@
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
 - 2026-10-16 — **The Anvil's forged item pops up like a reward, leans toward items the team lacks, and sealed items may be forged (owner).**
-  - The forge makes a normal `anvil` offer (one item, `mode: 'all'`). The reward modal shows it ("The smith forged this for you. Take it?"), "Later" keeps it, leaving the room takes it, and taking it writes the `reward_log` row. This replaces the straight-to-inventory grant and the hero line.
+  - The forge makes a normal `anvil` offer (one item, `mode: 'all'`). The reward modal shows it ("The smith forged this for you. Take it?") with **only Take it**. There's no "Later", and Escape or a click outside does not close it (owner: "there should not be a later option"). Leaving the room would still take it, and taking it writes the `reward_log` row. This replaces the straight-to-inventory grant and the hero line.
   - It has no roll spec, so Lucky Coin can't reroll it, and Greedy Hands doesn't apply. That way the dupe skew can't be bypassed.
   - Owner: "skew the new forged item to have higher weight on the items the users do not have". An item the team already has (carried, armed or in an open offer) weighs `anvil.ownedWeight` (0.25, i.e. a quarter) in the roll (`RollOptions.owned`). Owned items can still come up, just less often; 0 would mean never while an unowned one is left.
   - Pouch-protected units can be forged (owner: "ofcourse"), spent last as with any use.
