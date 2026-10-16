@@ -551,7 +551,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const cleared = (r: RoomView | undefined) => !!r && (r.id === cur ? view.state.currentRoomDone : !!r.completed || !!r.bypassed || (r.visited && !r.task));
   // ca-05 (owner): a corridor into a room with an open CA bonus shows the crossed swords on its barrier, no tag on the room;
   // not the bonus room you stand in, or its exits would read as bonuses in the rooms beyond
-  const caBonusOpen = (r: RoomView | undefined) => !!r && r.id !== cur && r.caBonus?.state === 'open' && !cleared(r);
+  const caBonusOpen = (r: RoomView | undefined) => !!r && r.id !== cur && r.caBonus?.state === 'open'; // a skipped room keeps it (owner 2026-10-16)
   const cellOrigin = (lab: LabLayout, x: number, y: number) => ({ x: lab.ox + x * PITCH, y: lab.oy + y * PITCH });
 
   const plates = new Container();

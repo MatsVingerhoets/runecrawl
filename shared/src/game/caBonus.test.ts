@@ -30,12 +30,12 @@ describe('Monster-room CA bonus (ca-04)', () => {
     expect(earn(r.state).pending).toBeNull(); // once per team
   });
 
-  it('nothing for another CA, in another room (in-room scope) or after a Cloak pass (forfeited)', () => {
+  it('nothing for another CA or in another room (in-room scope); a skipped room (Cloak) keeps it open (owner 2026-10-16)', () => {
     expect(earn(inA(), 'egniol-diet-ii').pending).toBeNull();
     expect(earn(inA({ currentRoom: 'start' })).pending).toBeNull();
     const cloaked = inA({ bypassed: ['a'] });
-    expect(caBonusState(cloaked, 'a')).toBe('forfeited');
-    expect(earn(cloaked).pending).toBeNull();
+    expect(caBonusState(cloaked, 'a')).toBe('open');
+    expect(earn(cloaked).pending).not.toBeNull();
   });
 
   it('closes once the room is cleared: a CA after the task pays nothing (owner 2026-10-15)', () => {
@@ -45,7 +45,6 @@ describe('Monster-room CA bonus (ca-04)', () => {
     expect(buildTeamView(board, cleared, []).rooms.find((r) => r.id === 'a')!.caBonus?.state).toBe('missed');
     // option B: the same kill's CA arriving just after the clearing drop (the caller saw the drop inside the grace)
     expect(caBonusOn(board, cleared, CA, DEFAULT_RULES, seededRng('x'), { id: 'p1', now, justCleared: true }).pending).not.toBeNull();
-    expect(caBonusOn(board, inA({ completed: ['a'], bypassed: ['a'] }), CA, DEFAULT_RULES, seededRng('x'), { id: 'p1', now, justCleared: true }).pending).toBeNull();
   });
 
   it('a later return still earns it while the task is not done (leaving forfeits nothing); each team earns its own', () => {

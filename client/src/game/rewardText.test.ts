@@ -73,9 +73,9 @@ describe('caBonusLine (ca-05)', () => {
     expect(caBonusLine({ caId: 'doom-racer', state: 'open', reward: { items: 1, rarity: 'uncommon' } })).toMatch(/for an uncommon item\.$/);
     expect(caBonusLine({ caId: 'doom-racer', state: 'open', reward: { items: 2, rarity: 'legendary' } })).toMatch(/for 2 legendary items\.$/);
   });
-  it('stays quiet once done or forfeited, or without a bonus', () => {
+  it('stays quiet once done or missed, or without a bonus', () => {
     expect(caBonusLine({ caId: 'doom-racer', state: 'done', reward: { items: 1, rarity: 'rare' } })).toBeNull();
-    expect(caBonusLine({ caId: 'doom-racer', state: 'forfeited', reward: { items: 1, rarity: 'rare' } })).toBeNull();
+    expect(caBonusLine({ caId: 'doom-racer', state: 'missed', reward: { items: 1, rarity: 'rare' } })).toBeNull();
     expect(caBonusLine(undefined)).toBeNull();
   });
 });

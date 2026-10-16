@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **Skipping a room does not close its CA bonus (owner: "skipping a room or using smoke bomb does not clear the ca").** The `forfeited` state is removed; `CaBonusState` is open | done | missed. Only clearing the room's task without the CA closes it (`missed`). A Cloak-bypassed room, or one left by Smoke Bomb, keeps its bonus open, and the barrier keeps the swords. My earlier "a Cloak pass forfeits it" was my own rule and never the owner's.
+
 - 2026-10-16 — **The task plaque names the room's CA bonus (owner: "the ca in the challenge room should be mentioned in the bottom box aswell, with a checkmark if its done or not").**
   - Under the task lines, or under "cleared", there is a line "Bonus: <CA>" with a 9 × 9 pixel check box: empty and crimson while open; green with a parchment tick when done. The line is GONE once the room is cleared without the CA (owner: then the CA reward is gone, and no extra 'missed' look).
   - The hover hint gives the boss and the task text. The boss isn't on the line itself because the room's title already names it.

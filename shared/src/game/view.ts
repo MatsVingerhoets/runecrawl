@@ -184,7 +184,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       }
     }
     if (state.bypassed.includes(id)) view.bypassed = true;
-    // ca-04: the room's optional CA, wherever its task is visible; earned, or forfeited by passing the room with a Cloak
+    // ca-04: the room's optional CA, wherever its task is visible; earned, open, or missed once the room is cleared
     if (content && r.caBonus) {
       const def = caById(r.caBonus.caId);
       if (def) view.caBonus = { caId: def.id, state: caBonusState(state, id), reward: rules.ca.tierRewards[def.dungeonTier] };

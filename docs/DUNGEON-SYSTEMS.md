@@ -117,7 +117,7 @@ spent unpouched units first; a pouched unit still protects.
 | Field | Used by |
 |---|---|
 | `previousRoom: RoomId \| null` | Smoke Bomb (set on every arrival, any method) |
-| `bypassed: RoomId[]` | Cloak: the room is passable for this team, **not** in `completed`, no loot, no CA bonus |
+| `bypassed: RoomId[]` | Cloak: the room is passable for this team, **not** in `completed`, no loot; its CA bonus stays open (owner 2026-10-16) |
 | `armed: { item, since }[]` | Greedy Hands, Scavenger Bag, Mimic Lure |
 | `pouched: Record<ItemType, number>` | Sealed Pouch: units protected from theft; using a pouched item un-pouches it; "take out" discards the pouch |
 | `intel` | per-room knowledge beyond fog: `kind`, `content` (task / chest / trial), `exits`; `sightings` (Tracking Rune snapshot); `footprints`; `hints` (compass) — see `sys-06` |
@@ -270,10 +270,10 @@ from the general pool (sources `ca-bonus | ca-hall | ca-door | ca-prestige`; Gre
   context `monster-bonus`), `ca.monsterBonusMaxPerLabyrinth` 3. Visible with the room's task. Counts only while the
   team is in that room and its task is not done yet (owner 2026-10-15: "the CA must be completed in the task, if the
   room is cleared the CA extra disappears" → state `missed`; grace `ca.clearGraceSeconds` *(30)*: a CA still pays when
-  the drop that cleared the room landed that recently, since one kill's drop and kill time are two Dinks in either order); never blocks the room; bypassed rooms forfeit it. Built (ca-04, 2026-10-15): `addCaBonuses` in
+  the drop that cleared the room landed that recently, since one kill's drop and kill time are two Dinks in either order); never blocks the room; skipping the room (Cloak, Smoke Bomb) does not close it (owner 2026-10-16), only clearing it does. Built (ca-04, 2026-10-15): `addCaBonuses` in
   `grid.ts` (own seeded stream, walking order, `Room.caBonus = { caId }`), `caBonusOn` (`shared/src/game/caBonus.ts`)
   called by `recordCaCompletion` → a `ca-bonus` offer of the CA's tier reward in the room, `TeamState.ca.roomBonus`
-  += room; view `RoomView.caBonus = { caId, state: open | done | forfeited | missed, reward }`; validator checks the room's activity. The
+  += room; view `RoomView.caBonus = { caId, state: open | done | missed, reward }`; validator checks the room's activity. The
   CA bonus rules (chance, max, `ca.enabled` / `ca.disabled`) shape the board, so they're locked while an event runs.
 - Challenge Doors: DROPPED (owner 2026-10-15); the lines below are history.
 - Hall of Champions: 3 challenges, slot tiers `ca.hall.slots` `[hard, extreme, prestige]`, a **time limit** from the choice (`ca.hall.timeLimitMinutes` 60, owner 2026-10-15), distinct activities (owner 2026-10-15: none easy); 2–3 Halls per board (`ca.hall.perBoard`).

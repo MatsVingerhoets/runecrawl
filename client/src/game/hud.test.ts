@@ -27,7 +27,6 @@ describe('HUD task plaque (hud-01)', () => {
     expect(bonus('open')).toEqual({ label: 'Bonus: Doom Racer', hint: expect.stringMatching(/^Doom Racer at Doom of Mokhaiotl: /), done: false });
     expect(bonus('done', { currentRoomDone: true })).toMatchObject({ done: true });
     expect(bonus('missed', { currentRoomDone: true })).toBeUndefined();
-    expect(bonus('forfeited')).toBeUndefined();
     expect(plaqueFor(view({}))!.bonus).toBeUndefined();
   });
 });

@@ -47,3 +47,4 @@ Acceptance criteria:
 - Given a forfeited bonus (Cloak), then the panel says forfeited and offers no claim button.
 - Given a 390 px phone, then the CA line wraps without pushing the task off screen.
 - 2026-10-16 (owner): the task plaque names the bonus, "Bonus: <CA>", with a pixel check box: empty while open, ticked when done, gone once the room is cleared without it (owner: no 'missed' look); the hover gives the boss and the task (`plaqueFor().bonus`, `CheckBox` in `Hud.tsx`).
+- 2026-10-16 (owner): skipping the room (Cloak, Smoke Bomb) does NOT close the bonus; `forfeited` removed. Only clearing the room without the CA closes it (`missed`).
