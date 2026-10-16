@@ -29,6 +29,8 @@ export interface RoomActionDef {
 
 export interface RoomContent {
   title: string;
+  /** An icon under /art/ui shown in place of the title plaque (owner 2026-10-16: "instead of the titles … an icon"); the title stays its label. */
+  icon?: string;
   text: (room: RoomView, view: TeamView) => string;
   actions: (view: TeamView, room: RoomView) => RoomActionDef[];
   /** The line above the buttons when it is not the default question (e.g. "Finish the task to get out."). */
@@ -116,6 +118,7 @@ const none = (): RoomActionDef[] => [];
 export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
   anvil: {
     title: "Smith's Anvil",
+    icon: 'ui_room_anvil_01',
     text: () => 'Lay two items of the same rarity on the anvil and the smith forges one random item of the next rarity. Legendary items, runes, bone items and items in the Sealed Pouch cannot be forged.',
     actions: none, // room-types-08: the picker in the modal (AnvilForge) makes the one action, anvilForgeAction
     ask: (_view, room) => ((room.anvil?.usesLeft ?? 0) > 0 ? null : 'Your team has used this anvil.'),

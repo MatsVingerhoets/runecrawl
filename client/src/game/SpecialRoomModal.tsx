@@ -75,7 +75,11 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
     <div className={`modal-backdrop${closing ? ' is-closing' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget && !m.busy) close(); }}>
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-dialog modal-room" onKeyDown={onKeyDown}>
         <ModalFrame>
-          <ModalPlaque><span id={titleId}>{content.title}</span></ModalPlaque>
+          {content.icon ? (
+            <div className="modal-room-icon"><img id={titleId} src={`/art/ui/${content.icon}.png`} alt={content.title} title={content.title} width={96} height={96} /></div>
+          ) : (
+            <ModalPlaque><span id={titleId}>{content.title}</span></ModalPlaque>
+          )}
           {m.stage === 'confirm' && m.action ? (
             <>
               {m.action.sure ? (

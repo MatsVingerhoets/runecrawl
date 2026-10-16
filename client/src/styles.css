@@ -507,3 +507,7 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
   .design .design-slot-row { gap: 3px; }
   .design .design-palette-label { width: 100%; }
 }
+
+/* room-types-17 (owner 2026-10-16): a special room's icon in place of its title plaque — the 48-px RD take at 2×. */
+.modal-room-icon { display: flex; justify-content: center; margin: 2px 0 6px; }
+.modal-room-icon img { display: block; width: 96px; height: 96px; image-rendering: pixelated; }

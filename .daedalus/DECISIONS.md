@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **Special room modals show an icon instead of the title (owner: "change it with an icon, like a smithing anvil and jesters hat").** `RoomContent.icon` names a Retro Diffusion take under `/art/ui` (`ui_room_<kind>_01`, 48 px shown at 2× = 96 px) in place of the title plaque; the title stays as the image's label. Rooms without an icon keep the plaque until theirs is made. The anvil take is in; the jester's hat waits for the owner's OK on the spend (RD batch 18).
+
 - 2026-10-16 — **Joker's Room built the Anvil's way; items in the Sealed Pouch can't go to the Anvil or the Joker (owner).**
   - Owner: "items inside the pouch cannot be swapped or used for the forge" (they had misread the earlier Anvil question). Only loose units count (`looseUnits`); the pickers list only those, and the server refuses a sealed unit. This replaces the earlier "sealed units may be forged".
   - The swapped item pops up like a reward (owner), source `joker`, with only Take it and no Lucky Coin / Greedy Hands, same as the Anvil.

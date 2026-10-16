@@ -50,6 +50,7 @@ const PICKED = {
   ui_item_null_shard_01: 'ui_item_null_shard_rd-take2.png', // take 2 (owner: "oh i like the retake")
   // retired 2026-10-14 (barrier-03/05: keys became runes): the bronze / iron / steel / bone keys and the lockpick set; their
   // takes stay in art/gen/candidates (ui_item_key_*_rd-take*.png, ui_item_lockpick_set_rd-take1.png)
+  ui_room_anvil_01: 'ui_room_anvil_rd-take1.png', // room-types-17: the Smith's Anvil's modal icon in place of its title (owner 2026-10-16), take 1 — waiting for the owner
   ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };
@@ -70,8 +71,8 @@ for (const [name, take] of Object.entries(PICKED)) {
   const seen = new Uint8Array(W * H), stack = [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]];
   // item icons: start from every edge pixel too — background the object boxes in against the canvas edge (the portal
   // anchor's base touches the bottom edge) is still background
-  if (name.startsWith('ui_item_')) for (let i = 0; i < W; i++) stack.push([i, 0], [i, H - 1]);
-  if (name.startsWith('ui_item_')) for (let i = 0; i < H; i++) stack.push([0, i], [W - 1, i]);
+  if (/^ui_(item|room)_/.test(name)) for (let i = 0; i < W; i++) stack.push([i, 0], [i, H - 1]);
+  if (/^ui_(item|room)_/.test(name)) for (let i = 0; i < H; i++) stack.push([0, i], [W - 1, i]);
   while (stack.length) {
     const [x, y] = stack.pop();
     if (x < 0 || y < 0 || x >= W || y >= H || seen[y * W + x]) continue;
