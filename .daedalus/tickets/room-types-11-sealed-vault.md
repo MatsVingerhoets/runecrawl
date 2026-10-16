@@ -1,11 +1,11 @@
 ---
 title: Add the Sealed Vault room
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-16
 ---
 
-**BUILT 2026-10-16, waiting for the owner's verdict** (owner: "the sealed vault is the next logical step").
+**DONE 2026-10-16 (owner: "ok this looks good to me").**
 - The door was already done by barrier-03/05: the vault barrier opens with a Vault Rune or a Null Shard (the key / Lockpick wording below is outdated).
 - Walking in the first time pops up the treasure as one reward offer (source `vault`): `vault.reward` = 1 guaranteed rare + 1 general roll. One per team per vault (`specialUses`), every team its own copy; walking out without taking it takes it (auto-resolve). Greedy Hands and Lucky Coin apply, the reroll keeps the guarantee (`RewardRollSpec.more`).
 - `shared/src/game/vault.ts` (`lootVaultOn`, `vaultLooted`), hooked in `withTeamStates` after settling (any move into the vault); `RoomView.vault.looted`.
