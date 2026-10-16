@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **Ancient Portal colour follows its board (owner).** The boss portal's sprite recoloured: a grey stone ring on every board (the "ancient" read, and it separates the portal from any floor), runes / swirl / glow in the board's colour — brownish on ToA, green on CoX, a somewhat dark red on ToB — so it never reads as the boss teleport's purple. Picked by the labyrinth's theme, not its order.
+
 - 2026-10-16 — **Ancient Portals: the item flow, free and unlimited, travel before art (owner: 1 A, 2 free and unlimited, 3 A).** Travel works like an aimed item: the portal modal's Travel → the hero asks "Which portal?" → the other awake portals of the labyrinth light up on the board → the pick comes back to the modal for a plain confirm naming its compass direction. No cost, no cooldown, so no `portals.*` rules. Travel goes through the walk pipeline (`engineAction`), not the room-action route, so leaving settles offers / the Hall / the vault exactly as walking out. When a pickable room is off screen, select mode zooms the camera out (never in) to frame the hero and every target. Portals walked into before this existed count as awake (`normalizeState`). The board sprite comes later, one take agreed in a real room.
 
 - 2026-10-16 — **The task card under the board is permanent (owner: "i dont like that the card appears and disappears").** A room with nothing to collect (special rooms, cleared or empty rooms) still shows the card: its name (special rooms: the modal title, e.g. "Blood Altar") and "no task here". Hovering a scouted room only swaps the card's content; the card itself never comes or goes.

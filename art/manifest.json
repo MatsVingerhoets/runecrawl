@@ -14057,260 +14057,772 @@
       "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 31/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
     },
     {
-      "name": "portal_ancient_f00",
-      "file": "portal_ancient_f00.png",
+      "name": "portal_ancient_toa_f00",
+      "file": "portal_ancient_toa_f00.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 0/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 0/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f01",
-      "file": "portal_ancient_f01.png",
+      "name": "portal_ancient_toa_f01",
+      "file": "portal_ancient_toa_f01.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 1/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 1/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f02",
-      "file": "portal_ancient_f02.png",
+      "name": "portal_ancient_toa_f02",
+      "file": "portal_ancient_toa_f02.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 2/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 2/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f03",
-      "file": "portal_ancient_f03.png",
+      "name": "portal_ancient_toa_f03",
+      "file": "portal_ancient_toa_f03.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 3/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 3/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f04",
-      "file": "portal_ancient_f04.png",
+      "name": "portal_ancient_toa_f04",
+      "file": "portal_ancient_toa_f04.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 4/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 4/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f05",
-      "file": "portal_ancient_f05.png",
+      "name": "portal_ancient_toa_f05",
+      "file": "portal_ancient_toa_f05.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 5/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 5/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f06",
-      "file": "portal_ancient_f06.png",
+      "name": "portal_ancient_toa_f06",
+      "file": "portal_ancient_toa_f06.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 6/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 6/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f07",
-      "file": "portal_ancient_f07.png",
+      "name": "portal_ancient_toa_f07",
+      "file": "portal_ancient_toa_f07.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 7/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 7/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f08",
-      "file": "portal_ancient_f08.png",
+      "name": "portal_ancient_toa_f08",
+      "file": "portal_ancient_toa_f08.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 8/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 8/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f09",
-      "file": "portal_ancient_f09.png",
+      "name": "portal_ancient_toa_f09",
+      "file": "portal_ancient_toa_f09.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 9/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 9/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f10",
-      "file": "portal_ancient_f10.png",
+      "name": "portal_ancient_toa_f10",
+      "file": "portal_ancient_toa_f10.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 10/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 10/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f11",
-      "file": "portal_ancient_f11.png",
+      "name": "portal_ancient_toa_f11",
+      "file": "portal_ancient_toa_f11.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 11/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 11/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f12",
-      "file": "portal_ancient_f12.png",
+      "name": "portal_ancient_toa_f12",
+      "file": "portal_ancient_toa_f12.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 12/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 12/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f13",
-      "file": "portal_ancient_f13.png",
+      "name": "portal_ancient_toa_f13",
+      "file": "portal_ancient_toa_f13.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 13/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 13/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f14",
-      "file": "portal_ancient_f14.png",
+      "name": "portal_ancient_toa_f14",
+      "file": "portal_ancient_toa_f14.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 14/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 14/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f15",
-      "file": "portal_ancient_f15.png",
+      "name": "portal_ancient_toa_f15",
+      "file": "portal_ancient_toa_f15.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 15/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 15/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f16",
-      "file": "portal_ancient_f16.png",
+      "name": "portal_ancient_toa_f16",
+      "file": "portal_ancient_toa_f16.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 16/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 16/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f17",
-      "file": "portal_ancient_f17.png",
+      "name": "portal_ancient_toa_f17",
+      "file": "portal_ancient_toa_f17.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 17/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 17/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f18",
-      "file": "portal_ancient_f18.png",
+      "name": "portal_ancient_toa_f18",
+      "file": "portal_ancient_toa_f18.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 18/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 18/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f19",
-      "file": "portal_ancient_f19.png",
+      "name": "portal_ancient_toa_f19",
+      "file": "portal_ancient_toa_f19.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 19/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 19/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f20",
-      "file": "portal_ancient_f20.png",
+      "name": "portal_ancient_toa_f20",
+      "file": "portal_ancient_toa_f20.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 20/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 20/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f21",
-      "file": "portal_ancient_f21.png",
+      "name": "portal_ancient_toa_f21",
+      "file": "portal_ancient_toa_f21.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 21/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 21/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f22",
-      "file": "portal_ancient_f22.png",
+      "name": "portal_ancient_toa_f22",
+      "file": "portal_ancient_toa_f22.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 22/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 22/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f23",
-      "file": "portal_ancient_f23.png",
+      "name": "portal_ancient_toa_f23",
+      "file": "portal_ancient_toa_f23.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 23/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 23/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f24",
-      "file": "portal_ancient_f24.png",
+      "name": "portal_ancient_toa_f24",
+      "file": "portal_ancient_toa_f24.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 24/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 24/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f25",
-      "file": "portal_ancient_f25.png",
+      "name": "portal_ancient_toa_f25",
+      "file": "portal_ancient_toa_f25.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 25/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 25/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f26",
-      "file": "portal_ancient_f26.png",
+      "name": "portal_ancient_toa_f26",
+      "file": "portal_ancient_toa_f26.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 26/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 26/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f27",
-      "file": "portal_ancient_f27.png",
+      "name": "portal_ancient_toa_f27",
+      "file": "portal_ancient_toa_f27.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 27/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 27/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f28",
-      "file": "portal_ancient_f28.png",
+      "name": "portal_ancient_toa_f28",
+      "file": "portal_ancient_toa_f28.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 28/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 28/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f29",
-      "file": "portal_ancient_f29.png",
+      "name": "portal_ancient_toa_f29",
+      "file": "portal_ancient_toa_f29.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 29/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 29/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f30",
-      "file": "portal_ancient_f30.png",
+      "name": "portal_ancient_toa_f30",
+      "file": "portal_ancient_toa_f30.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 30/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 30/31; scripts/portal-kit.mjs ancient-toa."
     },
     {
-      "name": "portal_ancient_f31",
-      "file": "portal_ancient_f31.png",
+      "name": "portal_ancient_toa_f31",
+      "file": "portal_ancient_toa_f31.png",
       "w": 56,
       "h": 68,
       "optional": true,
-      "$comment": "room-types-16: the Ancient Portal — portal_01 in weathered grey stone with jade runes and swirl, frame 31/31; scripts/portal-kit.mjs ancient."
+      "$comment": "room-types-16: the Ancient Portal on a toa board, brown (The Sunken Tombs) — portal_01 in grey stone with runes and swirl in the board's colour, frame 31/31; scripts/portal-kit.mjs ancient-toa."
+    },
+    {
+      "name": "portal_ancient_cox_f00",
+      "file": "portal_ancient_cox_f00.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 0/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f01",
+      "file": "portal_ancient_cox_f01.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 1/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f02",
+      "file": "portal_ancient_cox_f02.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 2/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f03",
+      "file": "portal_ancient_cox_f03.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 3/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f04",
+      "file": "portal_ancient_cox_f04.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 4/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f05",
+      "file": "portal_ancient_cox_f05.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 5/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f06",
+      "file": "portal_ancient_cox_f06.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 6/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f07",
+      "file": "portal_ancient_cox_f07.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 7/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f08",
+      "file": "portal_ancient_cox_f08.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 8/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f09",
+      "file": "portal_ancient_cox_f09.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 9/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f10",
+      "file": "portal_ancient_cox_f10.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 10/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f11",
+      "file": "portal_ancient_cox_f11.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 11/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f12",
+      "file": "portal_ancient_cox_f12.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 12/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f13",
+      "file": "portal_ancient_cox_f13.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 13/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f14",
+      "file": "portal_ancient_cox_f14.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 14/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f15",
+      "file": "portal_ancient_cox_f15.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 15/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f16",
+      "file": "portal_ancient_cox_f16.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 16/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f17",
+      "file": "portal_ancient_cox_f17.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 17/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f18",
+      "file": "portal_ancient_cox_f18.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 18/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f19",
+      "file": "portal_ancient_cox_f19.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 19/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f20",
+      "file": "portal_ancient_cox_f20.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 20/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f21",
+      "file": "portal_ancient_cox_f21.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 21/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f22",
+      "file": "portal_ancient_cox_f22.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 22/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f23",
+      "file": "portal_ancient_cox_f23.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 23/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f24",
+      "file": "portal_ancient_cox_f24.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 24/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f25",
+      "file": "portal_ancient_cox_f25.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 25/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f26",
+      "file": "portal_ancient_cox_f26.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 26/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f27",
+      "file": "portal_ancient_cox_f27.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 27/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f28",
+      "file": "portal_ancient_cox_f28.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 28/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f29",
+      "file": "portal_ancient_cox_f29.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 29/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f30",
+      "file": "portal_ancient_cox_f30.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 30/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_cox_f31",
+      "file": "portal_ancient_cox_f31.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a cox board, green (The Mossy Chambers) — portal_01 in grey stone with runes and swirl in the board's colour, frame 31/31; scripts/portal-kit.mjs ancient-cox."
+    },
+    {
+      "name": "portal_ancient_tob_f00",
+      "file": "portal_ancient_tob_f00.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 0/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f01",
+      "file": "portal_ancient_tob_f01.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 1/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f02",
+      "file": "portal_ancient_tob_f02.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 2/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f03",
+      "file": "portal_ancient_tob_f03.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 3/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f04",
+      "file": "portal_ancient_tob_f04.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 4/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f05",
+      "file": "portal_ancient_tob_f05.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 5/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f06",
+      "file": "portal_ancient_tob_f06.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 6/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f07",
+      "file": "portal_ancient_tob_f07.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 7/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f08",
+      "file": "portal_ancient_tob_f08.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 8/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f09",
+      "file": "portal_ancient_tob_f09.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 9/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f10",
+      "file": "portal_ancient_tob_f10.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 10/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f11",
+      "file": "portal_ancient_tob_f11.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 11/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f12",
+      "file": "portal_ancient_tob_f12.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 12/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f13",
+      "file": "portal_ancient_tob_f13.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 13/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f14",
+      "file": "portal_ancient_tob_f14.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 14/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f15",
+      "file": "portal_ancient_tob_f15.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 15/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f16",
+      "file": "portal_ancient_tob_f16.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 16/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f17",
+      "file": "portal_ancient_tob_f17.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 17/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f18",
+      "file": "portal_ancient_tob_f18.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 18/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f19",
+      "file": "portal_ancient_tob_f19.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 19/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f20",
+      "file": "portal_ancient_tob_f20.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 20/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f21",
+      "file": "portal_ancient_tob_f21.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 21/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f22",
+      "file": "portal_ancient_tob_f22.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 22/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f23",
+      "file": "portal_ancient_tob_f23.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 23/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f24",
+      "file": "portal_ancient_tob_f24.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 24/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f25",
+      "file": "portal_ancient_tob_f25.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 25/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f26",
+      "file": "portal_ancient_tob_f26.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 26/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f27",
+      "file": "portal_ancient_tob_f27.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 27/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f28",
+      "file": "portal_ancient_tob_f28.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 28/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f29",
+      "file": "portal_ancient_tob_f29.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 29/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f30",
+      "file": "portal_ancient_tob_f30.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 30/31; scripts/portal-kit.mjs ancient-tob."
+    },
+    {
+      "name": "portal_ancient_tob_f31",
+      "file": "portal_ancient_tob_f31.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 31/31; scripts/portal-kit.mjs ancient-tob."
     },
     {
       "name": "win_chest_closed",

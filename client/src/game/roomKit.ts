@@ -495,8 +495,9 @@ export const PORTAL_REST = { x: 28, y: 34 } as const;
 export const PORTAL_LIFT = 6;
 export const PORTAL_FRAMES = Array.from({ length: 32 }, (_, f) => `portal_01_f${String(f).padStart(2, '0')}`);
 export const PORTAL_FPS = 16;
-/** room-types-16: the Ancient Portal — the same loop in grey stone and jade (`scripts/portal-kit.mjs ancient`). */
-export const ANCIENT_PORTAL_FRAMES = Array.from({ length: 32 }, (_, f) => `portal_ancient_f${String(f).padStart(2, '0')}`);
+/** room-types-16: the Ancient Portal — the same loop in grey stone, runes and swirl in its board's colour (owner 2026-10-16:
+ * brownish ToA, green CoX, dark red ToB; `scripts/portal-kit.mjs ancient-<theme>`). */
+export const ANCIENT_PORTAL_FRAMES: Record<LabyrinthTheme, string[]> = Object.fromEntries((['toa', 'cox', 'tob'] as const).map((t) => [t, Array.from({ length: 32 }, (_, f) => `portal_ancient_${t}_f${String(f).padStart(2, '0')}`)])) as Record<LabyrinthTheme, string[]>;
 export const PORTAL_CENTRE = { x: CELL / 2, y: FLOOR_RECT.y + FLOOR_RECT.h / 2 - 26 } as const; // (80, 58): lifted 16 px with the room content, so a hero stands clear of it (owner, 2026-10-01)
 /** The portal as an animated part centred on (cx, cy) — a cell's PORTAL_CENTRE by default. */
 export function portalPart(cx: number = PORTAL_CENTRE.x, cy: number = PORTAL_CENTRE.y, frames: readonly string[] = PORTAL_FRAMES): Part {

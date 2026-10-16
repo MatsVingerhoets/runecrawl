@@ -17,7 +17,13 @@ import { previewTeams } from './previewFixture';
  * played in the browser with nothing stored. Click a neighbour to walk there, click your own room to clear it.
  */
 export default function ClearWalk() {
-  const board = useMemo<Board>(() => buildPlaceholder(DEFAULT_RULES), []);
+  const board = useMemo<Board>(() => {
+    const b = buildPlaceholder(DEFAULT_RULES);
+    // room-types-16: `&portal=<id>` turns a task-free room into an Ancient Portal (the sewers board has none on the dev seed)
+    const p = new URLSearchParams(window.location.search).get('portal'), r = p ? b.rooms[p] : undefined;
+    if (r && !r.task && r.kind !== 'boss') b.rooms[p!] = { ...r, kind: 'ancient-portal', name: 'Ancient Portal' };
+    return b;
+  }, []);
   // `&room=<id>` starts the walk in that room (e.g. a CA bonus room, ca-05)
   const [state, setState] = useState<TeamState>(() => {
     const s = initialState(board), at = new URLSearchParams(window.location.search).get('room');
