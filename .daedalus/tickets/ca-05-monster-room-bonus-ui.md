@@ -1,11 +1,11 @@
 ---
 title: Show optional CA objectives on Monster Rooms
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-16
 ---
 
-**Built 2026-10-15, reworked on the owner's call (awaiting the verdict).** The owner approved a board mark plus a hero line, with no task panel. The owner's standing rules (no text panels during play, desktop-first) replace the panel and 390-px items below.
+**DONE 2026-10-16 (owner: "ok lets continue" after the last fix).** Final: swords on the barrier into an open bonus room, the hero line, the plaque line "Bonus: <CA>" with a check box; the bonus closes only when the room is cleared without it. History below. **Built 2026-10-15, reworked on the owner's call.** The owner approved a board mark plus a hero line, with no task panel. The owner's standing rules (no text panels during play, desktop-first) replace the panel and 390-px items below.
 - Board: the purple uncleared barrier on a corridor into a room with an open bonus carries the crimson crossed swords from the old Challenge Door art, instead of its purple knot (`makeBarrier(..., mark)`).
 - The bonus room you stand in leaves its own exits plain, so they don't read as bonuses beyond. Done, forfeited or cleared bonus rooms show no swords.
 - A first take put an 11×11 swords badge in the room (`ui_marker_ca_01`). The owner rejected it ("adjust the icon on the barrier instead of adding a random tag to the room"), and it was removed.
