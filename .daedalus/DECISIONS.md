@@ -5,6 +5,7 @@
 - 2026-10-16 — **The Monster Room reward pool is drawn, not chosen: 70 % Buff, 30 % Sabotage (owner: "i dont like that the user can choose… a split in odds between 30% sabotage and 70% helpfull").**
   - The server draws the pool (`rewards.buffChance` 0.7, editable per event) and rolls the item at once, so the pop-up opens straight on the item with only Take it (plus Reroll / the Greedy Hands pick). The Forager's Pouch draws the same way.
   - Lucky Coin rerolls stay in the drawn pool; leaving the room settles the drawn offer.
+  - The modal never names the pool (owner: "no need to mention the pool in the modal"): a drawn offer asks "Your reward. Take it?", a full Forager's Pouch "Your full Forager's Pouch gave this. Take it?". The reward history list still names the pool.
   - Old saved `choose-pool` entries still work through the existing step and route, so nothing in a running event breaks.
 
 - 2026-10-16 — **No "Later" on any reward pop-up (owner: "remove the later option from the other pop ups too").** Every reward modal stays until the team answers: Buff / Sabotage at the pool step, then Take it (or the Greedy Hands pick, or Reroll). There's no Later button, and Escape or a click outside does nothing.

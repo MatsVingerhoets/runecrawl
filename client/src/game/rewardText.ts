@@ -26,7 +26,7 @@ export const offerTitle = (p: PendingReward): string =>
 /** The question under an offer: where it came from, and what pressing the button does. */
 export function offerAsk(p: PendingReward): string {
   const ca = p.ca ? caById(p.ca) : undefined; // ca-02: name the Combat Achievement that paid it
-  const from = ca ? `Your reward for ${ca.name}` : p.source === 'boss' && p.place ? `Your ${ordinal(p.place)}-place reward for the boss` : p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.source === 'anvil' ? 'The smith forged this for you' : p.source === 'pouch' && p.pool ? `Your full Forager's Pouch, from the ${POOL_LABEL[p.pool] ?? p.pool}` : p.pool ? `From the ${POOL_LABEL[p.pool] ?? p.pool}` : 'Your reward';
+  const from = ca ? `Your reward for ${ca.name}` : p.source === 'boss' && p.place ? `Your ${ordinal(p.place)}-place reward for the boss` : p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.source === 'anvil' ? 'The smith forged this for you' : p.source === 'pouch' ? "Your full Forager's Pouch gave this" : 'Your reward'; // no pool named (owner 2026-10-16: the pool is drawn)
   if (p.mode === 'pick-one') return `${from}. Pick one.`;
   return `${from}. ${p.items.length === 1 ? 'Take it?' : 'Take them?'}`;
 }
