@@ -1,4 +1,5 @@
 import { caById, itemName, ordinal, RELIC_TEXT, type PendingReward, type RelicId, type RoomView, type TeamView, type TierReward } from '@runecrawl/shared';
+import { direction } from './hotbarUse';
 import { EXIT_DOOR_MS } from './roomKit';
 
 /** "a Shield" / "an Oracle Eye" / "a Vault Rune" — the article the hero and the modal use. */
@@ -98,3 +99,15 @@ export const HALL_EXPIRED_LINE = 'Out of time. The Hall is closed to us now.';
 /** room-types-10: the hero's line once the team woke a Cursed Shrine. */
 export const shrineWokenLine = (bossDelta: number): string =>
   `The shrine's curse is on us. The next boss wants ${bossDelta === 1 ? 'one' : bossDelta} more, but pays better!`;
+
+/**
+ * room-types-14: the hero's line once the team made an offering at a Blood Altar, per effect. A reveal names each
+ * revealed room's task by direction (the board itself does not show a scouted room's task).
+ */
+export function altarLine(effect: string, view?: TeamView, altar?: string): string {
+  if (effect === 'better-next-monster-reward') return 'The altar blessed us: our next Monster Room pays better!';
+  if (effect === 'next-boss-delta') return 'The altar blessed us: the next boss wants one less!';
+  const around = view && altar ? view.rooms.filter((r) => r.id !== altar && r.intel?.content && !r.visited && r.task && view.state.moves.some((m) => m.to === r.id)) : [];
+  if (!around.length) return 'The altar showed us what waits in the rooms around it!';
+  return `The altar shows us: ${around.map((r) => `${direction(view!, altar!, r.id)}, ${r.task!.title}`).join('; ')}.`;
+}

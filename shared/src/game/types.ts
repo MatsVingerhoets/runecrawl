@@ -305,6 +305,8 @@ export interface RewardRollSpec {
   extra: number;
   /** Greedy Hands fired on this offer: the first roll is this many alternatives. */
   greedy?: number;
+  /** The floor of the `extra` rolls when it differs from the base roll's (room-types-14: a Blood Altar's extra item is ≥ rare, the room's own item is not lifted). */
+  extraMinRarity?: Rarity;
   /** One more item of each of these rarities after the base rolls (room-types-11: a vault's further guaranteed items). */
   more?: Rarity[];
 }

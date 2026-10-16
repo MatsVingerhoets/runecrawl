@@ -18,7 +18,7 @@ import { PixiBoard } from './game/PixiBoard';
 import { RewardModal } from './game/RewardModal';
 import { SpecialRoomModal } from './game/SpecialRoomModal';
 import { hallStage, specialRoomHere, type RoomActionDef } from './game/specialRoom';
-import { BOSS_REWARD_HOLD_MS, grantedLine, hallChosenLine, shrineWokenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
+import { BOSS_REWARD_HOLD_MS, grantedLine, altarLine, hallChosenLine, shrineWokenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
@@ -209,6 +209,10 @@ export function App() {
     if (a.id === 'choose' && typeof chosen === 'string' && v) { // ca-07: the modal steps aside so the hero's line is seen
       setRoomHidden(specialHere?.id ?? null);
       setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: hallChosenLine(chosen, specialHere?.hall?.minutes ?? 60) });
+    }
+    if (a.id === 'offer' && r && v) { // room-types-14: the modal steps aside for the hero's line
+      setRoomHidden(specialHere?.id ?? null);
+      setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: altarLine(String((r.detail as { effect?: unknown } | undefined)?.effect ?? ''), v, specialHere?.id) });
     }
     if (a.id === 'wake' && r && v) { // room-types-10: the modal steps aside for the hero's line
       setRoomHidden(specialHere?.id ?? null);

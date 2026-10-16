@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { TeamView } from '@runecrawl/shared';
 import { forgeableItems } from './AnvilForge';
 import { jokerAsk, swappableItems } from './JokerSwap';
-import { jokerSwapAction, ROOM_CONTENT } from './specialRoom';
-import { offerAsk, shrineWokenLine } from './rewardText';
+import { altarOfferAction, jokerSwapAction, ROOM_CONTENT } from './specialRoom';
+import { altarAsk, altarText, offerableItems } from './AltarOffer';
+import { altarLine, offerAsk, shrineWokenLine } from './rewardText';
 
 const view = (inventory: Record<string, number>, pouched: Record<string, number> = {}) => ({ state: { inventory, pouched } }) as unknown as TeamView;
 
@@ -38,5 +39,23 @@ describe('Cursed Shrine modal (room-types-10)', () => {
     expect(c.actions({} as never, room({ cursed: true }))).toEqual([]);
     expect(c.ask!({} as never, room({ cursed: true }))).toBe("Your team already carries a shrine's curse.");
     expect(shrineWokenLine(1)).toBe("The shrine's curse is on us. The next boss wants one more, but pays better!");
+  });
+});
+
+describe('Blood Altar picker (room-types-14)', () => {
+  const room = { id: 'a', kind: 'altar', altar: { usesLeft: 1, offerings: { common: { effect: 'reveal-neighbour-tasks', radius: 1 }, uncommon: { effect: 'better-next-monster-reward', extraRolls: 1, minRarity: 'rare', legendaryChanceBonus: 0.1 }, rare: { effect: 'next-boss-delta', delta: -1 } } } } as never;
+  it('lists the table, leaves out legendaries / runes / sealed units, and names the blessing of the picked item', () => {
+    expect(altarText((room as { altar: { offerings: never } }).altar.offerings)).toBe('Destroy one item on the altar. Its rarity decides the blessing. Common: see the task of every room next to the altar. Uncommon: your next Monster Room pays one extra item, at least rare. Rare: your next boss asks for 1 less.');
+    const v = view({ shield: 1, 'swap-stone': 1, 'rune:vault': 1, cloak: 1, 'lucky-coin': 1 }, { 'lucky-coin': 1 });
+    expect(offerableItems(v, room, []).map((i) => i.id)).toEqual(['shield', 'cloak']);
+    expect(altarAsk(v, room, ['shield'])).toBe('Destroy it to see the task of every room next to the altar?');
+    expect(altarAsk(v, room, ['cloak'])).toBe('Destroy it so your next boss asks for 1 less?');
+    expect(altarAsk(view({ 'swap-stone': 1 }), room, [])).toBe('You have no item the altar takes.');
+    expect(altarOfferAction('shield')).toMatchObject({ id: 'offer', args: { item: 'shield' }, sure: 'Are you sure? There is no going back.' });
+  });
+  it('the hero names the revealed tasks by direction', () => {
+    const v = { state: { moves: [{ to: 'e' }, { to: 'w' }] }, rooms: [{ id: 'a', x: 1, y: 1 }, { id: 'e', x: 2, y: 1, visited: false, intel: { content: true }, task: { title: 'Ghouls: 4 Bones' } }, { id: 'w', x: 0, y: 1, visited: false, intel: { content: true }, task: { title: 'Giant rats: 3 Bones' } }] } as never;
+    expect(altarLine('reveal-neighbour-tasks', v, 'a')).toBe('The altar shows us: east, Ghouls: 4 Bones; west, Giant rats: 3 Bones.');
+    expect(altarLine('next-boss-delta')).toBe('The altar blessed us: the next boss wants one less!');
   });
 });

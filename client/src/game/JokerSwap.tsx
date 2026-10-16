@@ -12,27 +12,30 @@ export function jokerAsk(view: TeamView, picked: readonly ItemType[]): string {
   return swappableItems(view, []).length ? 'Pick one item to hand the joker.' : 'You have no item the joker takes.';
 }
 
-interface JokerSwapProps {
-  view: TeamView;
+interface OneSlotProps {
+  items: { id: ItemType; left: number }[];
   picked: ItemType[];
   onPicked: (picked: ItemType[]) => void;
-  onSwap: () => void;
-  /** The server's last refusal, shown in place of the question. */
+  onGo: () => void;
+  /** The button. */
+  label: string;
+  /** The question above it; the server's last refusal replaces it. */
+  ask: string;
   reason: string | null;
+  /** "Hand X to the joker" / "Offer X on the altar". */
+  verb: (name: string) => string;
 }
 
 /**
- * The Joker's Room in the room modal (room-types-09, the Smith's Anvil's look, owner 2026-10-16): one slot for the joker,
- * the team's swappable items under it. A click hands an item over; a click on the slot takes it back. Swap goes to the
- * usual confirm.
+ * One slot over the team's items (room-types-09 / 14, the Smith's Anvil's look, owner 2026-10-16): a click puts an item
+ * in the slot, a click on the slot takes it back; the button goes to the usual confirm.
  */
-export function JokerSwap({ view, picked, onPicked, onSwap, reason }: JokerSwapProps) {
-  const items = swappableItems(view, picked);
+export function OneSlot({ items, picked, onPicked, onGo, label, ask, reason, verb }: OneSlotProps) {
   const icon = (id: ItemType) => <img src={itemIcon(id)} alt="" width={48} height={48} />;
   const id = picked[0];
   return (
     <>
-      <div className="anvil-on" aria-label="For the joker">
+      <div className="anvil-on" aria-label="The slot">
         <button type="button" className="anvil-slot is-anvil" disabled={!id} title={id ? `${itemName(id)}: click to take it back` : 'Empty'} aria-label={id ? `Take back ${itemName(id)}` : 'Empty slot'} onClick={() => onPicked([])}>
           {id && icon(id)}
         </button>
@@ -42,7 +45,7 @@ export function JokerSwap({ view, picked, onPicked, onSwap, reason }: JokerSwapP
           {items.map(({ id: item, left }) => {
             const rarity = itemDef(item)!.rarity;
             return (
-              <button key={item} type="button" className={`anvil-slot rarity-${rarity}`} disabled={left < 1 || !!id} title={`${itemName(item)} (${rarity})`} aria-label={`Hand ${itemName(item)} to the joker, ${left} left`} onClick={() => onPicked([item])}>
+              <button key={item} type="button" className={`anvil-slot rarity-${rarity}`} disabled={left < 1 || !!id} title={`${itemName(item)} (${rarity})`} aria-label={`${verb(itemName(item))}, ${left} left`} onClick={() => onPicked([item])}>
                 {icon(item)}
                 <span className="anvil-count">{left}</span>
               </button>
@@ -50,8 +53,22 @@ export function JokerSwap({ view, picked, onPicked, onSwap, reason }: JokerSwapP
           })}
         </div>
       )}
-      <p className={`modal-ask${reason ? ' is-refused' : ''}`}>{reason ?? jokerAsk(view, picked)}</p>
-      <ModalButton look="use" disabled={!id} onClick={onSwap}>Swap</ModalButton>
+      <p className={`modal-ask${reason ? ' is-refused' : ''}`}>{reason ?? ask}</p>
+      <ModalButton look="use" disabled={!id} onClick={onGo}>{label}</ModalButton>
     </>
   );
+}
+
+interface JokerSwapProps {
+  view: TeamView;
+  picked: ItemType[];
+  onPicked: (picked: ItemType[]) => void;
+  onSwap: () => void;
+  /** The server's last refusal, shown in place of the question. */
+  reason: string | null;
+}
+
+/** The Joker's Room in the room modal (room-types-09): one slot for the joker, the team's swappable items under it. */
+export function JokerSwap({ view, picked, onPicked, onSwap, reason }: JokerSwapProps) {
+  return <OneSlot items={swappableItems(view, picked)} picked={picked} onPicked={onPicked} onGo={onSwap} label="Swap" ask={jokerAsk(view, picked)} reason={reason} verb={(n) => `Hand ${n} to the joker`} />;
 }

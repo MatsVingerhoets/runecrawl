@@ -86,12 +86,12 @@ describe('choosePool / acceptReward (saves from before the drawn pool)', () => {
     expect(taken.state.pendingRewards).toEqual([]);
     expect(acceptReward(taken.state, 'p1')).toEqual({ ok: false, reason: PENDING_REASONS.taken }); // the second member's tap
   });
-  it('a Blood Altar modifier raises the minimum rarity, adds its extra rolls and is consumed and named', () => {
+  it('a Blood Altar modifier adds its extra rolls at its minimum rarity (the room item is not lifted), and is consumed and named', () => {
     const s: TeamState = { ...pooled(), rewardModifiers: [{ id: 'm1', target: 'next-monster', extraRolls: 1, minRarity: 'rare', source: 'blood-altar' }, { id: 'm2', target: 'next-boss', extraRolls: 0, source: 'cursed-shrine' }] };
     for (const seed of ['a', 'b', 'c', 'd']) {
       const r = ok(choosePool(s, 'p1', 'buff', DEFAULT_RULES, seededRng(seed)));
       expect(r.pending.items).toHaveLength(2);
-      for (const it of r.pending.items) expect(['rare', 'legendary']).toContain(it.rarity);
+      expect(['rare', 'legendary']).toContain(r.pending.items[1]!.rarity);
       expect(r.pending.modifiers).toEqual(['blood-altar']);
       expect(r.state.rewardModifiers.map((m) => m.id)).toEqual(['m2']); // the boss modifier waits for the boss
       expect(ok(acceptReward(r.state, 'p1')).granted).toHaveLength(2); // mode 'all': extra rolls are all taken

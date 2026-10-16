@@ -1,9 +1,19 @@
 ---
 title: Add the Blood Altar room
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-16
 ---
+
+**BUILT 2026-10-16, waiting for the owner's verdict.** Owner answers: legendary items are NOT offerable; the uncommon blessing is the shrine's bonus for now (one extra item ≥ rare, +10 % legendary on the next Monster Room).
+- `shared/src/game/altar.ts` (`offerAtAltar`, `offerable`, `altarUsesLeft`, effects as a handler map keyed by `effect`); room action `altar offer { item }`; `RoomView.altar = { usesLeft, offerings }`.
+- UI: the Joker's one slot (`OneSlot` in `JokerSwap.tsx`, `AltarOffer.tsx`); the panel lists what each rarity buys; the question names the picked item's blessing; Offer → plain confirm → the hero's line.
+- Common: the neighbour rooms get `intel.content`. Those rooms' tasks were already in the team's view (fog rule: next to a visited room) but the board never shows a scouted task, so the hero NAMES them by direction ("The altar shows us: east, Ghouls: 4 Bones; west, …"). Raised with the owner: how should revealed tasks show on the board?
+- Uncommon: a `next-monster` reward modifier; its `minRarity` now floors only the extra rolls (`RewardRollSpec.extraMinRarity`), the room's own item is not lifted — same as the shrine at the boss.
+- Rare: a `next-boss` −1 task modifier, never below one; stacks with the shrine's +1.
+- Not logged in `item_events` (nothing in the feed reads altar rows yet).
+- Tests: `shared/src/game/altar.test.ts`, `server/src/game/rooms/altar.test.ts`, `client/src/game/JokerSwap.test.ts`. Desktop only.
+- Try it: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-0-4&items=shield:1,lucky-coin:1,cloak:1,swap-stone:1
 
 **Goal:** At a Blood Altar a team destroys an item for a direct non-item effect chosen by the item's rarity from a configurable offering table.
 

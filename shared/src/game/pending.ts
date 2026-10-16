@@ -114,7 +114,7 @@ function rollItems(spec: RollSpec, rules: Rules, rng: Rng): { items: PendingRewa
     if (r.ok) items.push({ item: r.item, rarity: r.rarity });
   }
   for (let i = 0; i < spec.extra; i++) {
-    const r = roll(spec.pool, rules, rng, { minRarity: spec.minRarity });
+    const r = roll(spec.pool, rules, rng, { minRarity: spec.extraMinRarity ?? spec.minRarity });
     if (r.ok) items.push({ item: r.item, rarity: r.rarity });
   }
   return { items, choice };
@@ -255,15 +255,17 @@ export const modifiersFor = (state: Pick<TeamState, 'rewardModifiers'>, source: 
   state.rewardModifiers.filter((m) => (source === 'monster' && m.target === 'next-monster') || (source === 'boss' && m.target === 'next-boss'));
 
 /**
- * Rolls the offer for a pool: the base roll (min rarity from the consumed modifiers; `legendaryChanceBonus` may force a
- * legendary) plus one more roll per `extraRolls`. Every modifier that applied is consumed and named in the entry.
+ * Rolls the offer for a pool: the base roll (`legendaryChanceBonus` may force a legendary) plus one more roll per
+ * `extraRolls`, each at least the modifiers' `minRarity` — the room's own item is not lifted (room-types-14, owner
+ * 2026-10-16: the Blood Altar's bonus is the shrine's, one extra item ≥ rare). Every modifier that applied is consumed
+ * and named in the entry.
  */
 export function rollOffer(state: TeamState, pending: PendingReward, pool: RewardPool, rules: Rules, rng: Rng): PendingResult<{ pending: PendingReward }> {
   const mods = modifiersFor(state, pending.source);
   const minRarity = mods.reduce<Rarity>((acc, m) => (isRarity(m.minRarity) ? maxRarity(acc, m.minRarity) : acc), 'common');
   const extra = mods.reduce((n, m) => n + Math.max(0, Math.floor(m.extraRolls)), 0);
   const legendaryBonus = mods.reduce((n, m) => n + (m.legendaryChanceBonus ?? 0), 0);
-  const built = buildOffer(state, { ...pending, modifiers: mods.map((m) => m.source) }, { pool, minRarity, legendaryBonus, count: 1, extra }, rules, rng, false);
+  const built = buildOffer(state, { ...pending, modifiers: mods.map((m) => m.source) }, { pool, minRarity: 'common', ...(minRarity !== 'common' ? { extraMinRarity: minRarity } : {}), legendaryBonus, count: 1, extra }, rules, rng, false);
   if (!built.ok) return built;
   const consumed = new Set(mods.map((m) => m.id));
   return {

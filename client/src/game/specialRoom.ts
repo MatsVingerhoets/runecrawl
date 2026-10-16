@@ -1,5 +1,5 @@
 import { caById, isSpecialKind, RELIC_TEXT, type HallRun, type RoomView, type SpecialKind, type TeamView } from '@runecrawl/shared';
-
+import { altarText } from './AltarOffer';
 import type { TierLook } from './modalFrame';
 import { hallTime, tierPrize } from './rewardText';
 
@@ -146,11 +146,19 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
     ask: (_view, room) => (room.shrine?.used ? 'Your team has woken this shrine.' : room.shrine?.cursed ? "Your team already carries a shrine's curse." : null),
   },
   vault: { title: 'Sealed Vault', text: () => 'The vault is open to you. Its treasure is yours, once.', actions: none }, // never opened: specialRoomHere skips the vault
-  altar: { title: 'Blood Altar', text: () => 'Place an offering on the altar. The rarer the offering, the stronger the blessing.', actions: none },
+  altar: {
+    title: 'Blood Altar',
+    text: (room) => (room.altar ? altarText(room.altar.offerings) : 'Place an offering on the altar. The rarer the offering, the stronger the blessing.'),
+    actions: none, // room-types-14: the picker in the modal (AltarOffer) makes the one action, altarOfferAction
+    ask: (_view, room) => ((room.altar?.usesLeft ?? 0) > 0 ? null : 'Your team has used this altar.'),
+  },
   'ancient-portal': { title: 'Ancient Portal', text: () => 'Step into the portal to wake it for your team. With two awake, you can travel between them.', actions: none },
   hall: HALL,
   crypt: CRYPT,
 };
+
+/** The Blood Altar's one action (room-types-14): the item destroyed, with the plain confirm. */
+export const altarOfferAction = (item: string): RoomActionDef => ({ id: 'offer', label: 'Offer', args: { item }, sure: 'Are you sure? There is no going back.', spend: [], gain: [] });
 
 /** The Joker's Room's one action (room-types-09): the item handed over, with the plain confirm (owner 2026-10-16). */
 export const jokerSwapAction = (item: string): RoomActionDef => ({ id: 'swap', label: 'Swap', args: { item }, sure: 'Are you sure? There is no going back.', spend: [], gain: [] });

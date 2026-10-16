@@ -94,7 +94,7 @@ export interface EventRules {
     usesPerTeam: number;
     offerings: {
       common: { effect: 'reveal-neighbour-tasks'; radius: number };
-      uncommon: { effect: 'better-next-monster-reward'; minRarity: Rarity };
+      uncommon: { effect: 'better-next-monster-reward'; extraRolls: number; minRarity: Rarity; legendaryChanceBonus: number };
       rare: { effect: 'next-boss-delta'; delta: number };
     };
   };
@@ -201,7 +201,7 @@ export const DEFAULT_RULES: EventRules = {
     usesPerTeam: 1,
     offerings: {
       common: { effect: 'reveal-neighbour-tasks', radius: 1 }, // owner 2026-10-01 (Q9)
-      uncommon: { effect: 'better-next-monster-reward', minRarity: 'uncommon' },
+      uncommon: { effect: 'better-next-monster-reward', extraRolls: 1, minRarity: 'rare', legendaryChanceBonus: 0.1 }, // owner 2026-10-16: the shrine's bonus
       rare: { effect: 'next-boss-delta', delta: -1 },
     },
   },
@@ -314,6 +314,8 @@ const CHECKS: [string, Check][] = [
   ['altar.offerings.common.radius', { int: true, min: 1, max: 3 }],
   ['altar.offerings.uncommon.effect', { oneOf: ['better-next-monster-reward'] }],
   ['altar.offerings.uncommon.minRarity', { oneOf: RARITIES }],
+  ['altar.offerings.uncommon.extraRolls', { int: true, min: 0 }],
+  ['altar.offerings.uncommon.legendaryChanceBonus', { chance: true }],
   ['altar.offerings.rare.effect', { oneOf: ['next-boss-delta'] }],
   ['altar.offerings.rare.delta', { int: true, max: -1 }],
   ['crypt.relics', { listOf: RELICS }],

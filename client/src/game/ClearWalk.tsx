@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, type Board, type TeamState } from '@runecrawl/shared';
+import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, offerAtAltar, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
 import { nextSpeechId, speechStamp, type Speech } from './hotbarUse';
-import { grantedLine, hallChosenLine, shrineWokenLine } from './rewardText';
+import { altarLine, grantedLine, hallChosenLine, shrineWokenLine } from './rewardText';
 import { RewardModal } from './RewardModal';
 import { SpecialRoomModal } from './SpecialRoomModal';
 import { hallStage, specialRoomHere, type RoomActionDef } from './specialRoom';
@@ -55,6 +55,14 @@ export default function ClearWalk() {
       if (!f.ok) return { reason: f.reason };
       setState(f.state);
       setHidden(f.state.currentRoom); // the forged item pops up as a reward (owner)
+      return true;
+    }
+    if (a.id === 'offer') { // room-types-14: the Blood Altar, played locally
+      const o = offerAtAltar(board, state, a.args?.item, DEFAULT_RULES, `altar-${Date.now()}`);
+      if (!o.ok) return { reason: o.reason };
+      setState(o.state);
+      setHidden(o.state.currentRoom);
+      setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, o.state, [])), text: altarLine(o.effect, buildTeamView(board, o.state, []), o.state.currentRoom) });
       return true;
     }
     if (a.id === 'wake') { // room-types-10: the Cursed Shrine, played locally

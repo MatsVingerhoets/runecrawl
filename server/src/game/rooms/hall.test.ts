@@ -42,7 +42,11 @@ describe.skipIf(!handle)('the Hall of Champions (ca-06)', () => {
   };
   const state = async () => (await handle!.db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, red.team.id) }))!.state as TeamState;
   const choose = (slot: number) => roomAction(handle!.db, red, { userId, room: hall.id, action: 'choose', args: { slot } });
-  const unlock = (caId: string) => recordCaCompletion(handle!.db, red, userId, { kind: 'ca-unlock', task: (caById(caId)!.detection as { taskName: string }).taskName }, {});
+  /** Dink's signal for a CA: its unlock, or a kill under its time for a kill-time CA (the draw may pick either). */
+  const unlock = (caId: string) => {
+    const d = caById(caId)!.detection;
+    return recordCaCompletion(handle!.db, red, userId, d.mode === 'kill-time' ? { kind: 'kill', boss: d.boss, seconds: d.underSeconds - 1 } : { kind: 'ca-unlock', task: d.mode === 'ca-unlock' ? d.taskName : '' }, {});
+  };
 
   it('the dev board has a Hall in a dead end; the view offers three difficulties, never the CA', async () => {
     expect(board.edges.filter((e) => e.from === hall.id || e.to === hall.id)).toHaveLength(1);

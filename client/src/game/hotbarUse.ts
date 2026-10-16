@@ -173,7 +173,7 @@ export function hotbarItems(inventory: Record<string, number>): [string, number]
 }
 
 /** Compass direction from one room to a neighbour, by grid position. */
-function direction(view: TeamView, from: string, to: string): string {
+export function direction(view: TeamView, from: string, to: string): string {
   const a = view.rooms.find((r) => r.id === from);
   const b = view.rooms.find((r) => r.id === to);
   if (!a || !b) return 'that way';

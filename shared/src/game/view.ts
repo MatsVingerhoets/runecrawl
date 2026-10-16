@@ -4,6 +4,7 @@ import { anvilUsesLeft } from './anvil.js';
 import { jokerUsesLeft } from './joker.js';
 import { vaultLooted } from './vault.js';
 import { shrineUsed } from './shrine.js';
+import { altarUsesLeft } from './altar.js';
 import { caById } from './ca.js';
 import { effectiveTask, modifierSummary } from './modifiers.js';
 import { activeEffects, type ActiveEffect } from './effects.js';
@@ -58,6 +59,8 @@ export interface RoomView {
   joker?: { usesLeft: number };
   /** room-types-11: whether this team has emptied this Sealed Vault. */
   vault?: { looted: boolean };
+  /** room-types-14: offerings this team has left here and what each rarity buys (from the rules). */
+  altar?: { usesLeft: number; offerings: EventRules['altar']['offerings'] };
   /** room-types-10: the shrine's trade (from the rules); whether this team woke it, carries a curse, and whether that curse is this shrine's. */
   shrine?: { used: boolean; cursed: boolean; active: boolean; bossDelta: number; reward: EventRules['shrine']['reward'] };
   /** A reward sprite to show in the room's right lane (content kit). Not sent by the server yet: which rooms carry one is decided in content-kit-10. */
@@ -165,7 +168,7 @@ export function knownRooms(board: Board, state: TeamState): Set<RoomId> {
  * Fog-of-war projection of the authoritative state. This is the ONLY shape that may leave the server.
  * `revealAll` (admin preview only) exposes every room and edge; chest contents stay hidden even then.
  */
-export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands' | 'crypt' | 'ca' | 'anvil' | 'joker' | 'shrine'> = DEFAULT_RULES): TeamView {
+export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands' | 'crypt' | 'ca' | 'anvil' | 'joker' | 'shrine' | 'altar'> = DEFAULT_RULES): TeamView {
   const fog = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
   // crypt-02: the Tomb-Seer's Eye adds the ring beyond the fog as kind-only intel (computed, never stored)
   const seen = !revealAll && state.relics.includes('tomb-seers-eye') ? seerRing(board, fog) : new Set<RoomId>();
@@ -209,6 +212,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       view.hall = { slots: r.hall.slots.map((tier) => ({ tier, reward: rules.ca.tierRewards[tier] })), minutes: rules.ca.hall.timeLimitMinutes, ...(run ? { run } : {}) };
     }
     if (content && r.kind === 'anvil') view.anvil = { usesLeft: anvilUsesLeft(state, id, rules) };
+    if (content && r.kind === 'altar') view.altar = { usesLeft: altarUsesLeft(state, id, rules), offerings: rules.altar.offerings };
     if (content && r.kind === 'shrine') view.shrine = { used: shrineUsed(state, id), cursed: !!state.shrine, active: state.shrine?.room === id, bossDelta: rules.shrine.bossDelta, reward: rules.shrine.reward };
     if (content && r.kind === 'vault') view.vault = { looted: vaultLooted(state, id) };
     if (content && r.kind === 'joker') view.joker = { usesLeft: jokerUsesLeft(state, id, rules) };

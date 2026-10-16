@@ -2,8 +2,9 @@ import type { RoomView, SpecialKind, TeamView } from '@runecrawl/shared';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { AnvilForge } from './AnvilForge';
 import { JokerSwap } from './JokerSwap';
+import { AltarOffer } from './AltarOffer';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque } from './ModalFrame';
-import { anvilForgeAction, jokerSwapAction, ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, type RoomActionDef, type RoomModalEvent } from './specialRoom';
+import { altarOfferAction, anvilForgeAction, jokerSwapAction, ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, type RoomActionDef, type RoomModalEvent } from './specialRoom';
 
 const CLOSE_MS = 120;
 /** Longer labels (a Hall trial's CA name, ca-07) drop to the font's 2× grid so they stay on one line in the 272-px button. */
@@ -103,6 +104,8 @@ export function SpecialRoomModal({ view, room, onAction, onClose }: SpecialRoomM
               <ModalDivider />
               {room.kind === 'anvil' && (room.anvil?.usesLeft ?? 0) > 0 ? (
                 <AnvilForge view={view} picked={picked} onPicked={setPicked} reason={m.reason} onForge={() => step({ type: 'pick', action: anvilForgeAction(picked) })} />
+              ) : room.kind === 'altar' && room.altar && room.altar.usesLeft > 0 ? (
+                <AltarOffer view={view} room={room} picked={picked} onPicked={setPicked} reason={m.reason} onOffer={() => step({ type: 'pick', action: altarOfferAction(picked[0]!) })} />
               ) : room.kind === 'joker' && (room.joker?.usesLeft ?? 0) > 0 ? (
                 <JokerSwap view={view} picked={picked} onPicked={setPicked} reason={m.reason} onSwap={() => step({ type: 'pick', action: jokerSwapAction(picked[0]!) })} />
               ) : (
