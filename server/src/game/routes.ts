@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { publicRules } from '@runecrawl/shared';
 import type { Db } from '../db/index.js';
-import { contextForUser, moveTeam, openChestForTeam, STALE, teamTokens, teleportTeam, viewForTeam } from './service.js';
+import { contextForUser, expireHallTrials, moveTeam, openChestForTeam, STALE, teamTokens, teleportTeam, viewForTeam } from './service.js';
 import { acceptRewardForTeam, ANSWERED, choosePoolForTeam, rerollRewardForTeam } from './rewards.js';
 import { teamRewardHistory } from './rewardHistory.js';
 import { takeOut, useItem, useKeyForTeam } from './useItem.js';
@@ -17,8 +17,22 @@ const revOf = (body: unknown): number | undefined => {
 const refusal = (reason: string) => ({ code: reason === STALE || ANSWERED.includes(reason) ? 409 : 400, body: { error: reason } });
 
 /** Player-facing game API. Every handler goes through the fogged view: raw state never leaves here. */
+/** How often the server settles Hall trials whose time ran out (ca-06). */
+const HALL_SWEEP_MS = 10_000;
+
 export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promise<void> {
   const { db } = opts;
+
+  // ca-06: Hall trials whose hour ran out are settled every few seconds, so the team is put back even when nobody acts
+  if (process.env.NODE_ENV !== 'test') {
+    const sweep = setInterval(() => {
+      expireHallTrials(db)
+        .then((r) => { if (r?.teams.length) app.live.broadcast({ type: 'update', eventId: r.eventId, teams: r.teams }); })
+        .catch((err: unknown) => app.log.error({ err }, 'hall sweep failed'));
+    }, HALL_SWEEP_MS);
+    sweep.unref();
+    app.addHook('onClose', async () => clearInterval(sweep));
+  }
 
   app.get<{ Querystring: { reveal?: string } }>('/api/game', { preHandler: app.requireUser }, async (req) => {
     const ctx = await contextForUser(db, req.auth!.userId);

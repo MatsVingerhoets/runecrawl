@@ -95,16 +95,25 @@ describe('special room kinds (room-types-01)', () => {
     return b;
   };
   const problems = (b: Board) => validateBoard(b).problems.join('\n');
+  const hall = { challenges: ['fight-caves-speed-chaser', 'doom-racer', 'showboating'] };
   it('accepts every special kind without a task (a trial with its challenge)', () => {
-    const b = withRooms([{ kind: 'anvil' }, { kind: 'joker' }, { kind: 'shrine' }, { kind: 'altar' }, { kind: 'hall', hall: { challenges: ['ca-1'] } }, { kind: 'trial', trial: { task } }, { kind: 'ancient-portal' }, { kind: 'ancient-portal' }]);
+    const b = withRooms([{ kind: 'anvil' }, { kind: 'joker' }, { kind: 'shrine' }, { kind: 'altar' }, { kind: 'hall', hall }, { kind: 'trial', trial: { task } }, { kind: 'ancient-portal' }, { kind: 'ancient-portal' }]);
     expect(validateBoard(b)).toEqual({ ok: true, problems: [] });
   });
   it('rejects a task on an anvil, a trial without its challenge, a single ancient portal, two halls and two crypts', () => {
     expect(problems(withRooms([{ kind: 'anvil', task }]))).toMatch(/anvil room s0 must not have a task/);
     expect(problems(withRooms([{ kind: 'trial' }]))).toMatch(/trial room s0 has no trial task/);
     expect(problems(withRooms([{ kind: 'ancient-portal' }]))).toMatch(/single ancient portal/);
-    expect(problems(withRooms([{ kind: 'hall' }, { kind: 'hall' }]))).toMatch(/2 hall rooms, at most 1/);
+    expect(problems(withRooms([{ kind: 'hall', hall }, { kind: 'hall', hall }]))).toMatch(/2 hall rooms, at most 1/);
     expect(problems(withRooms([{ kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }, { kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }], 'rune:bone'))).toMatch(/2 crypt rooms, at most 1/);
+  });
+  it('a hall needs three Hall CAs of three activities, in a dead end without a barrier (ca-06)', () => {
+    expect(problems(withRooms([{ kind: 'hall', hall: { challenges: ['doom-racer'] } }]))).toMatch(/hall s0 needs three Hall CAs/);
+    expect(problems(withRooms([{ kind: 'hall', hall: { challenges: ['fight-caves-speed-chaser', 'doom-racer', 'perfect-doom'] } }]))).toMatch(/three different activities/);
+    expect(problems(withRooms([{ kind: 'hall', hall }], 'rune:vault'))).toMatch(/hall s0 must be a dead end with an open way in/);
+    const twoWays = withRooms([{ kind: 'hall', hall }]);
+    twoWays.edges.push({ from: 'chest', to: 's0' });
+    expect(problems(twoWays)).toMatch(/hall s0 must be a dead end/);
   });
   it('a vault or crypt reached only through its door is no soft-lock: the team inside walks out the way it came', () => {
     expect(validateBoard(withRooms([{ kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }], 'rune:bone'))).toEqual({ ok: true, problems: [] });

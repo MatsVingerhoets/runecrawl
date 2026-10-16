@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, gt } from 'drizzle-orm';
-import { caBonusOn, caBonusState, casCompletedBy, seededRng, type CaSignal } from '@runecrawl/shared';
+import { caBonusOn, caBonusState, casCompletedBy, hallOn, seededRng, type CaSignal } from '@runecrawl/shared';
 import { schema, type Db } from '../../db/index.js';
 import { withTeamStates, type GameContext } from '../service.js';
 
@@ -13,6 +13,8 @@ export interface CaOutcome {
   replay: boolean;
   /** CAs that earned the bonus of the Monster Room the team stands in (ca-04): each left a reward offer there. */
   bonus: string[];
+  /** CAs that completed the team's running Hall trial (ca-06): each left a reward offer in the Hall. */
+  hall: string[];
 }
 
 /**
@@ -23,7 +25,7 @@ export interface CaOutcome {
 export async function recordCaCompletion(db: Db, ctx: GameContext, userId: string, signal: CaSignal, raw: Record<string, unknown>, hash: string | null = null): Promise<CaOutcome> {
   const source = signal.kind === 'ca-unlock' ? ('dink-ca' as const) : ('dink-kill' as const);
   const matched = casCompletedBy(ctx.rules, signal).map((d) => d.id);
-  const none: CaOutcome = { counted: [], duplicates: [], replay: false, bonus: [] };
+  const none: CaOutcome = { counted: [], duplicates: [], replay: false, bonus: [], hall: [] };
   if (!matched.length) return none;
   const r = await withTeamStates(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
     const recent = (seconds: number) => new Date(Date.now() - seconds * 1000);
@@ -50,6 +52,7 @@ export async function recordCaCompletion(db: Db, ctx: GameContext, userId: strin
       else counted.push(caId);
     }
     const bonus: string[] = [];
+    const hall: string[] = [];
     if (counted.length) {
       let state = get(ctx.team.id);
       // option B (owner 2026-10-15): a cleared room's bonus still pays if the drop that cleared it landed inside
@@ -70,10 +73,14 @@ export async function recordCaCompletion(db: Db, ctx: GameContext, userId: strin
         const earned = caBonusOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-bonus', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: new Date(), justCleared });
         if (earned.pending) bonus.push(caId);
         state = earned.state;
+        // ca-06: the team's running Hall trial, when it is this CA and inside its time
+        const trial = hallOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-hall', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: new Date() });
+        if (trial.pending) hall.push(caId);
+        state = trial.state;
       }
-      if (bonus.length) set(ctx.team.id, state);
+      if (bonus.length || hall.length) set(ctx.team.id, state);
     }
-    return { ok: true, value: { counted, duplicates, replay: false, bonus } };
+    return { ok: true, value: { counted, duplicates, replay: false, bonus, hall } };
   });
   if (!r.ok) throw new Error(r.reason); // the callback never rejects
   return r.value;

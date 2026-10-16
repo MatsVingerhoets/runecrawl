@@ -6,7 +6,7 @@ import { activeEffects, type ActiveEffect } from './effects.js';
 import { caBonusState, type CaBonusState } from './caBonus.js';
 import { cryptRelic, seerRing } from './crypt.js';
 import type { FeedEntry } from './feed.js';
-import type { LabyrinthId, Board, DropTask, Footprints, Hint, LabyrinthGrid, LabyrinthTheme, PendingReward, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
+import type { LabyrinthId, Board, DropTask, Footprints, HallRun, Hint, LabyrinthGrid, LabyrinthTheme, PendingReward, Room, RoomId, RoomIntel, Sighting, TeamState } from './types.js';
 
 /**
  * A room as a team is allowed to see it. Never carries chest contents. Fog rooms (visited / next to a visited one)
@@ -45,8 +45,11 @@ export interface RoomView {
   trial?: { task: DropTask };
   /** A crypt's task (crypt-04), same visibility as `trial`. */
   crypt?: { task: DropTask; relic?: RelicId };
-  /** A Hall's objectives, same visibility as `trial`. */
-  hall?: { challenges: string[] };
+  /**
+   * A Hall of Champions (ca-06), same visibility as `trial`: its three trials with each one's tier reward, and this team's
+   * run there (`run.until` is server time; the client counts down from it).
+   */
+  hall?: { challenges: string[]; rewards: TierReward[]; run?: HallRun };
   /** A reward sprite to show in the room's right lane (content kit). Not sent by the server yet: which rooms carry one is decided in content-kit-10. */
   reward?: 'key';
   /** The room holds a portal (art/PORTAL.md): a teleport room (boss-teleport-01). */
@@ -192,7 +195,10 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       const relic = cryptRelic(board, r.labyrinth, rules);
       view.crypt = { task: r.crypt.task, ...(relic ? { relic } : {}) };
     }
-    if (content && r.hall) view.hall = { challenges: [...r.hall.challenges] };
+    if (content && r.hall) {
+      const run = state.ca.halls[id];
+      view.hall = { challenges: [...r.hall.challenges], rewards: r.hall.challenges.map((c) => rules.ca.tierRewards[caById(c)?.dungeonTier ?? 'hard']), ...(run ? { run } : {}) };
+    }
     if (kindKnown && r.kind === 'teleport') view.portal = true;
     if (inFog && r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';
     return view;

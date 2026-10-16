@@ -70,7 +70,7 @@ export async function dinkRoutes(app: FastifyInstance, opts: { db: Db }): Promis
         req.log.info({ team: ctx.team.id, ca: outcome.counted }, 'dink: combat achievement completed');
         app.live.broadcast({ type: 'update', eventId: ctx.event.id });
       }
-      return { ca: outcome.counted, duplicates: outcome.duplicates, ...(outcome.bonus.length ? { bonus: outcome.bonus } : {}) };
+      return { ca: outcome.counted, duplicates: outcome.duplicates, ...(outcome.bonus.length ? { bonus: outcome.bonus } : {}), ...(outcome.hall.length ? { hall: outcome.hall } : {}) };
     }
 
     const raw = { ...(req.isMultipart() ? {} : (req.body as Record<string, unknown>)), type: 'LOOT', playerName: parsed.loot.playerName, items: parsed.loot.items, source: parsed.loot.source };

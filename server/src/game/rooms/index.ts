@@ -3,6 +3,7 @@ import { isSpecialKind, seededRng } from '@runecrawl/shared';
 import type { Db } from '../../db/index.js';
 import { viewForTeam, withTeamStates, type GameContext } from '../service.js';
 import { cryptStart } from './crypt.js';
+import { hallChoose } from './hall.js';
 import type { RoomHandlers } from './types.js';
 
 /**
@@ -11,6 +12,7 @@ import type { RoomHandlers } from './types.js';
  */
 export const ROOM_ACTIONS: RoomHandlers = {
   crypt: { start: cryptStart },
+  hall: { choose: hallChoose },
 };
 
 export type RoomActionOutcome = { ok: true; view: Awaited<ReturnType<typeof viewForTeam>>; detail: Record<string, unknown> } | { ok: false; reason: string };

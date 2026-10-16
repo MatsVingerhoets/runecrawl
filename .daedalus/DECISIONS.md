@@ -2,6 +2,12 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **Hall of Champions engine (ca-06):**
+  - The trial runs in the Hall. The owner's "failure pushes the team back" only works if the team is there, so leaving the Hall during the trial gives it up (`abandoned`), the same as the hour running out (`expired`, put back in the room it came from).
+  - The team is not locked in; the UI asks before a move out. `ca.hall.scope` is dropped.
+  - Expiry is settled on every locked load (`withTeamStates`) and by a 10-s server sweep with a WebSocket nudge, so nobody has to act for it to happen. It isn't a timer the client trusts: the view sends `until`, and the client only counts down.
+  - Hall trials come from their own seeded stream. The old off-route pick is still drawn, so the trials and specials after it keep their draws.
+
 - 2026-10-15 — **A CA bonus closes when the room is cleared (owner):** "the ca must be completed in the task, if the room is cleared the ca extra dissapears". `caBonusState` → `missed` once the room is in `completed`; `caBonusOn` pays nothing then, and the board shows no swords. Leaving and coming back keeps it open only while the task is still not done.
   - Grace (owner picked option B): one kill's drop and kill time are two Dinks in either order, so a CA still pays if the drop that cleared the room landed within `ca.clearGraceSeconds` (30 s, admin 0–300). `recordCaCompletion` finds that drop: the room's latest counted room-tracker drop, by `resolvedAt`. A done room counts no more room drops, so that drop is the clearing one. This absorbs the delivery order and isn't meant as a timer.
 

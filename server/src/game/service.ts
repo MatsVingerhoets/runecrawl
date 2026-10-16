@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { buildTeamView, initialState, move, normalizeState, openChest, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { buildTeamView, expireHall, hallLeft, initialState, move, normalizeState, openChest, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { bossStandings, feedForTeam } from './feed.js';
 import { recentDrops } from './teamDrops.js';
@@ -103,6 +103,12 @@ export async function withTeamStates<T>(
       const rows = await tx.select().from(schema.teamState).where(inArray(schema.teamState.teamId, ids)).orderBy(asc(schema.teamState.teamId)).for('update');
       const before = new Map(rows.map((r) => [r.teamId, normalizeState(board, r.state)]));
       const after = new Map<string, TeamState>();
+      // ca-06: a Hall trial whose time ran out puts the team back where it came from, before anything else reads it
+      const now = new Date();
+      for (const [teamId, state] of before) {
+        const expired = expireHall(board, state, now);
+        if (expired !== state) after.set(teamId, expired);
+      }
       const known = (teamId: string) => {
         if (!before.has(teamId)) throw new Error(`team ${teamId} was not locked by this transaction`);
       };
@@ -122,6 +128,7 @@ export async function withTeamStates<T>(
         },
       });
       if (!outcome.ok) throw new Rejected(outcome.reason);
+      for (const [teamId, state] of after) after.set(teamId, hallLeft(before.get(teamId)!, state)); // ca-06: leaving the Hall gives its trial up
       if (settle) for (const [teamId, state] of after) after.set(teamId, await settleOnLeave(tx, settle, teamId, before.get(teamId)!, state));
       for (const [teamId, state] of after) {
         const old = before.get(teamId)!;
@@ -227,4 +234,24 @@ export async function openChestForTeam(db: Db, ctx: GameContext, rev?: number): 
 /** Take the current room's teleport to the boss room (the client asks the team first: there is no way back). */
 export async function teleportTeam(db: Db, ctx: GameContext, rev?: number): Promise<MoveOutcome> {
   return engineAction(db, ctx, (state) => teleport(ctx.board, state), rev);
+}
+
+/**
+ * ca-06: every Hall trial of the running event whose time ran out is settled (the team put back, the Hall spent) — the
+ * server's sweep, so a team that is not acting still sees it happen. Returns the teams that changed.
+ */
+export async function expireHallTrials(db: Db): Promise<{ eventId: string; teams: string[] } | null> {
+  const event = await db.query.events.findFirst({ where: eq(schema.events.status, 'running') });
+  if (!event) return null;
+  const rows = await db
+    .select({ teamId: schema.teamState.teamId, state: schema.teamState.state })
+    .from(schema.teamState)
+    .innerJoin(schema.teams, eq(schema.teams.id, schema.teamState.teamId))
+    .where(eq(schema.teams.eventId, event.id));
+  const now = Date.now();
+  const due = rows.filter((r) => Object.values((r.state as TeamState).ca?.halls ?? {}).some((h) => h.state === 'active' && Date.parse(h.until) < now)).map((r) => r.teamId);
+  if (!due.length) return { eventId: event.id, teams: [] };
+  const board = getBoard(event.boardId, rulesFor(event));
+  await withTeamStates(db, board, due, () => ({ ok: true, value: null }));
+  return { eventId: event.id, teams: due };
 }

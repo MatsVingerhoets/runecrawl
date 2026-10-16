@@ -1,9 +1,16 @@
 ---
 title: Add the Hall of Champions challenge choice
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-15
+updated: 2026-10-16
 ---
+
+**Done 2026-10-16.** `shared/src/game/hall.ts` (`hallTrials`, `chooseHallTrial`, `hallOn`, `hallLeft`, `expireHall`), `server/src/game/rooms/hall.ts` (room action `choose`), `recordCaCompletion` → `hallOn`, `withTeamStates` settles expiry + leaving, a 10-s sweep `expireHallTrials` broadcasts, and the view has `RoomView.hall.run`. Tests: `hall.test.ts` (engine), `rooms/hall.test.ts` (end to end), grid + validator.
+- Departure from the brief: there's no `scope` rule. Owner: failure pushes the team back, so the trial runs in the Hall, and **leaving the Hall gives it up** (`abandoned`), the same as the hour running out. The team isn't locked in. `ca.hall.scope` is dropped from stored rules.
+- `ca.hall.slots` is a rule, checked as three non-empty tier lists.
+- The choose endpoint is the generic room action (`POST /api/game/room-action { room, action: 'choose', args: { slot } }`). A second choice is refused with "your team has chosen its trial here already".
+- The dev board's later labyrinths reshuffled (the Hall moved to a dead end); the first labyrinth is unchanged.
+- Halls on the dev board: `catacombs-1-4` (Fight Caves Speed-Chaser / Egniol Diet II / Showboating), `volcano-4-6` (No toppings… / Wolf Puncher II / Showboating).
 
 **Goal:** A very rare Hall of Champions room offers three CA trials of rising tier; each team picks one, the other two close for that team, and completing it pays its reward.
 
@@ -28,12 +35,12 @@ updated: 2026-10-15
 **Dependencies:** Blocked by: `ca-01-registry`, `ca-02-tiers-and-rewards`, `ca-03-detection`, `room-types-02-generator-distribution`
 
 Acceptance criteria:
-- [ ] Over 200 seeds per shape: ≤ 1 hall per labyrinth, rate ≈ chance, each hall has 3 distinct activities with the configured slot tiers
-- [ ] Choosing slot 2 then slot 1 → 409; the team's view marks slots 0 and 1 closed
-- [ ] A completion before the choice does not count; after it, counts anywhere (dev scope)
-- [ ] Completing the chosen trial grants the tier reward once; reload keeps the state
-- [ ] A completion 61 minutes after the choice (dev 60) counts nothing and the choice reads `expired`; one at 59 minutes pays
-- [ ] `validateBoard` passes with the hall removed from every route (teleport reachable without it)
+- [x] Over 200 seeds per shape: ≤ 1 hall per labyrinth, rate ≈ chance, each hall has 3 distinct activities with the configured slot tiers
+- [x] Choosing slot 2 then slot 1 → 409; the team's view marks slots 0 and 1 closed
+- [x] A completion before the choice does not count; after it, counts anywhere (dev scope)
+- [x] Completing the chosen trial grants the tier reward once; reload keeps the state
+- [x] A completion 61 minutes after the choice (dev 60) counts nothing and the choice reads `expired`; one at 59 minutes pays
+- [x] `validateBoard` passes with the hall removed from every route (teleport reachable without it)
 
 **Test scenarios:**
 - Given an event that disables every prestige CA with context `hall`, then no hall is generated in any labyrinth.

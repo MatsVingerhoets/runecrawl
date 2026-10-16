@@ -80,7 +80,7 @@ describe('resolveRules', () => {
   });
 
   it('reads an override stored before the Hall count: `ca.hall.chance` is dropped, `ca.hall.perBoard` [2, 3] applies (owner 2026-10-15)', () => {
-    expect(resolveRules({ ca: { hall: { chance: 0.5, scope: 'in-room' } } }).ca.hall).toEqual({ perBoard: [2, 3], scope: 'in-room' });
+    expect(resolveRules({ ca: { hall: { chance: 0.5, scope: 'in-room' } } }).ca.hall).toEqual(DEFAULT_RULES.ca.hall);
     expect(validateRules({ ca: { hall: { perBoard: [3, 2] } } }, { partial: true })).toEqual(['ca.hall.perBoard must be [min, max] with whole numbers 0 ≤ min ≤ max']);
   });
 

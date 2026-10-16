@@ -276,7 +276,14 @@ from the general pool (sources `ca-bonus | ca-hall | ca-door | ca-prestige`; Gre
   += room; view `RoomView.caBonus = { caId, state: open | done | forfeited | missed, reward }`; validator checks the room's activity. The
   CA bonus rules (chance, max, `ca.enabled` / `ca.disabled`) shape the board, so they're locked while an event runs.
 - Challenge Doors: DROPPED (owner 2026-10-15); the lines below are history.
-- Hall of Champions: 3 challenges, slot tiers `[hard, extreme, prestige]`, a **time limit** from the choice (`ca.hall.timeLimitMinutes` 60, owner 2026-10-15), distinct activities (owner 2026-10-15: none easy); 2–3 Halls per board (`ca.hall.perBoard`).
+- Hall of Champions: 3 challenges, slot tiers `ca.hall.slots` `[hard, extreme, prestige]`, a **time limit** from the choice (`ca.hall.timeLimitMinutes` 60, owner 2026-10-15), distinct activities (owner 2026-10-15: none easy); 2–3 Halls per board (`ca.hall.perBoard`).
+  Built (ca-06, 2026-10-16), `shared/src/game/hall.ts`:
+  - Generation: `hallTrials` uses its own seeded stream. The Hall sits on a dead end with an open way in (validator: exactly one edge, no door). A labyrinth whose slots can't all be filled gets no Hall.
+  - Choice: room action hall `choose { slot }` → `TeamState.ca.halls[room] = { choice, state: 'active', at, until, from }`.
+  - Payout: the chosen CA, completed in the Hall before `until`, pays its tier reward as a `ca-hall` offer → `done`.
+  - Leaving the Hall during the trial → `abandoned` (`hallLeft`, applied in `withTeamStates`).
+  - Expiry: past `until` the team is relocated to `from` → `expired` (`expireHall`). It runs on every locked load, plus a 10-s server sweep (`expireHallTrials`).
+  - Anything but `active` = the Hall is spent for the team. View `RoomView.hall = { challenges, rewards, run? }`.
 - Challenge Door: an extra edge (never a bridge of the keyless spanning route); opens permanently per team on
   completion by any member after the team has discovered it (`ca.doors.requireDiscovery` true).
 - One CA completion satisfies **every** active objective of the team for that CA at once (room bonus, Hall choice,

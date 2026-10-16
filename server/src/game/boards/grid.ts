@@ -1,4 +1,4 @@
-import { BONE_RUNE, caFor, inShape, roll, VAULT_RUNE, type Board, type DropTask, type Edge, type EventRules, type ItemType, type Labyrinth, type LabyrinthGrid, type LabyrinthTheme, type Range, type Room, type RoomKind } from '@runecrawl/shared';
+import { BONE_RUNE, caFor, hallTrials, inShape, roll, VAULT_RUNE, type Board, type DropTask, type Edge, type EventRules, type ItemType, type Labyrinth, type LabyrinthGrid, type LabyrinthTheme, type Range, type Room, type RoomKind } from '@runecrawl/shared';
 
 /**
  * Generates one grid labyrinth (a rectangle, or any shape given by `mask`): a perfect maze (recursive backtracker) plus a few loops,
@@ -371,7 +371,14 @@ function assignKinds(
     blocking.add(key(...c));
     return true;
   };
-  if (hall) placeOffRoute({ kind: 'hall', fields: { hall: { challenges: [] } } });
+  // the Hall of Champions (ca-06, owner 2026-10-15): always a dead end, without a barrier; its trials come from their own
+  // stream, and a labyrinth whose slots cannot all be filled gets no Hall
+  if (hall) {
+    rnd(); // was the off-route pick: still drawn so the trials and specials below keep their draws
+    const challenges = hallTrials(rules, mulberry32((spec.seed ^ TRIALS_SEED) >>> 0));
+    const cell = challenges ? deadEnd() : undefined;
+    if (cell && challenges) out.set(key(...cell), { kind: 'hall', fields: { hall: { challenges } } });
+  }
   for (let i = 0; i < trials; i++) {
     const base = spec.tasks[Math.floor(rnd() * spec.tasks.length)]!;
     placeOffRoute({ kind: 'trial', fields: { trial: { task: trialTask(base) } } });
@@ -427,6 +434,9 @@ function addCaBonuses(spec: GridSpec, rules: GridRules, rooms: Room[]): void {
     placed++;
   }
 }
+
+/** Separates a Hall's trial draw from the labyrinth's other streams (ca-06). */
+const TRIALS_SEED = 0x7a1a_c4a0;
 
 /** Separates the board's hall draw from the labyrinths' own streams. */
 const HALL_SEED = 0x4a11_c4a5;

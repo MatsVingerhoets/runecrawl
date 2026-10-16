@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_RULES, inShape, simpleTask, validateBoard, type Edge, type Room } from '@runecrawl/shared';
+import { caById, DEFAULT_RULES, inShape, simpleTask, validateBoard, type Edge, type Room } from '@runecrawl/shared';
 import { gridBoard, gridLabyrinth, TELEPORT_FAR_SHARE, type GridRules, type GridSpec } from './grid.js';
 
 const L = ['####....', '####....', '####....', '####....', '########', '########', '########', '########'];
@@ -144,12 +144,21 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
       expect(halls.length).toBeGreaterThanOrEqual(2);
       expect(halls.length).toBeLessThanOrEqual(3);
       expect(new Set(halls.map((r) => r.labyrinth)).size).toBe(halls.length);
+      for (const h of halls) { // ca-06: a dead end with three trials, one per slot tier, three activities
+        expect(board.edges.filter((e) => e.from === h.id || e.to === h.id)).toHaveLength(1);
+        const trials = h.hall!.challenges.map((id) => caById(id)!);
+        expect(trials.map((d) => d.dungeonTier)).toEqual(['hard', 'extreme', 'prestige']);
+        expect(new Set(trials.map((d) => d.activity)).size).toBe(3);
+      }
       expect(validateBoard(board)).toEqual({ ok: true, problems: [] });
     }
     expect(counts).toEqual(new Set([2, 3])); // both ends of the [2, 3] default happen
     expect(gridBoard('b', 'B', [spec({ seed: 4 })], { ...rules, ca: { ...rules.ca, hall: { ...rules.ca.hall, perBoard: [0, 0] } } }).rooms).not.toContainEqual(expect.objectContaining({ kind: 'hall' }));
     expect(count(gridLabyrinth(ruled({ seed: 5 })).rooms, 'hall')).toBe(0); // a lone labyrinth without `hall` gets none
     expect(count(gridLabyrinth(ruled({ seed: 5, hall: true })).rooms, 'hall')).toBe(1);
+    // no enabled prestige Hall CA: no Hall at all, never a partial one
+    const noPrestige = { ...rules, ca: { ...rules.ca, disabled: ['showboating'] } };
+    expect(count(gridLabyrinth(ruled({ seed: 5, hall: true }, noPrestige)).rooms, 'hall')).toBe(0);
   }, 30_000);
 
   it('mimics: about rooms.mimicChance of the chests without a key; none with mimicChance 0; never a key chest', () => {

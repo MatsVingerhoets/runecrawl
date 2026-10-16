@@ -115,6 +115,19 @@ export interface Board {
 }
 
 /** Everything the server knows about a team's run. */
+/**
+ * A team's trial in one Hall of Champions (ca-06): the chosen slot (0–2, the CA is `Room.hall.challenges[choice]`), and
+ * where it stands — `active` until `until` (ISO), then `done` (paid), `expired` (the hour ran out: the team was put back
+ * in `from`) or `abandoned` (the team left the Hall). Anything but `active` means the Hall is spent for this team.
+ */
+export interface HallRun {
+  choice: number;
+  state: 'active' | 'done' | 'expired' | 'abandoned';
+  at: string;
+  until: string;
+  from: RoomId;
+}
+
 export interface TeamState {
   currentRoom: RoomId;
   /** Current room's task complete (or the room has none): the team may move. */
@@ -180,7 +193,7 @@ export interface TeamState {
   /** Forager's Pouch fill (crypt-03): logged drops that counted toward no task, since the last payout. */
   pouch: number;
   /** Combat Achievement objectives: room bonuses earned, Hall choices, Challenge Doors opened (ca-*). */
-  ca: { roomBonus: RoomId[]; halls: Record<RoomId, { choice: string }>; doors: string[] };
+  ca: { roomBonus: RoomId[]; halls: Record<RoomId, HallRun>; doors: string[] };
 }
 
 export interface RoomIntel {
