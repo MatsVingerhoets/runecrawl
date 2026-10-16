@@ -11,8 +11,8 @@ const forge: RoomActionDef = { id: 'forge', label: 'Forge', spend: ['Shield', 'S
 
 describe('special room modal (room-types-03)', () => {
   it('opens in every special room and in no other; leaving the room closes it', () => {
-    for (const kind of SPECIAL_KINDS) expect(specialRoomHere(view(kind))?.kind).toBe(kind);
-    for (const kind of ['start', 'task', 'chest', 'teleport', 'boss', undefined]) expect(specialRoomHere(view(kind))).toBeNull();
+    for (const kind of SPECIAL_KINDS.filter((k) => k !== 'vault')) expect(specialRoomHere(view(kind))?.kind).toBe(kind);
+    for (const kind of ['vault', 'start', 'task', 'chest', 'teleport', 'boss', undefined]) expect(specialRoomHere(view(kind))).toBeNull();
     expect(specialRoomHere(view('anvil', 'r2'))).toBeNull(); // walked on: the open condition is gone
   });
 

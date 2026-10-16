@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **The Sealed Vault pays on walking in, with no room modal.** The treasure (`vault.reward`: 1 guaranteed rare + 1 general roll) pops up as one reward offer the moment the team first walks in, once per team; walking out takes it automatically like every offer. There is no "Open" button (nothing is spent, so a button would only add a click) and no vault modal afterwards (it would be a text panel with nothing to do — owner: no text panels during play). Greedy Hands and the Lucky Coin apply as to other rolled rewards. Not built: the ticket's "choose k of n" mode and a preview of an unopened vault's reward (not asked for).
+
 - 2026-10-16 — **Special room modals show an icon instead of the title (owner: "change it with an icon, like a smithing anvil and jesters hat").** `RoomContent.icon` names a Retro Diffusion take under `/art/ui` (`ui_room_<kind>_01`, 48 px shown at 2× = 96 px) in place of the title plaque; the title stays as the image's label. Rooms without an icon keep the plaque until theirs is made. The anvil take is in; the jester's hat waits for the owner's OK on the spend (RD batch 18).
 
 - 2026-10-16 — **Joker's Room built the Anvil's way; items in the Sealed Pouch can't go to the Anvil or the Joker (owner).**

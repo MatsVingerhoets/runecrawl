@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { buildTeamView, expireHall, hallLeft, initialState, move, normalizeState, openChest, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { buildTeamView, expireHall, hallLeft, initialState, lootVaultOn, seededRng, move, normalizeState, openChest, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { bossStandings, feedForTeam } from './feed.js';
 import { recentDrops } from './teamDrops.js';
@@ -130,6 +131,8 @@ export async function withTeamStates<T>(
       if (!outcome.ok) throw new Rejected(outcome.reason);
       for (const [teamId, state] of after) after.set(teamId, hallLeft(before.get(teamId)!, state)); // ca-06: leaving the Hall gives its trial up
       if (settle) for (const [teamId, state] of after) after.set(teamId, await settleOnLeave(tx, settle, teamId, before.get(teamId)!, state));
+      // room-types-11: walking into a vault the team has not looted pops up its treasure (after settling, so it stays open)
+      if (settle) for (const [teamId, state] of after) after.set(teamId, lootVaultOn(board, before.get(teamId)!, state, settle.rules, seededRng(settle.event.seed, 'vault', teamId, state.currentRoom), { id: randomUUID(), now }));
       for (const [teamId, state] of after) {
         const old = before.get(teamId)!;
         if (JSON.stringify(state) === JSON.stringify(old)) continue;

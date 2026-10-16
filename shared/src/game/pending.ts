@@ -109,6 +109,10 @@ function rollItems(spec: RollSpec, rules: Rules, rng: Rng): { items: PendingRewa
     const r = roll(spec.pool, rules, rng, spec.rarity ? { rarity: spec.rarity } : { minRarity: spec.minRarity });
     if (r.ok) items.push({ item: r.item, rarity: r.rarity });
   }
+  for (const rarity of spec.more ?? []) {
+    const r = roll(spec.pool, rules, rng, { rarity });
+    if (r.ok) items.push({ item: r.item, rarity: r.rarity });
+  }
   for (let i = 0; i < spec.extra; i++) {
     const r = roll(spec.pool, rules, rng, { minRarity: spec.minRarity });
     if (r.ok) items.push({ item: r.item, rarity: r.rarity });

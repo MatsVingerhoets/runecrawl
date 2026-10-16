@@ -1,9 +1,18 @@
 ---
 title: Add the Sealed Vault room
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-10
+updated: 2026-10-16
 ---
+
+**BUILT 2026-10-16, waiting for the owner's verdict** (owner: "the sealed vault is the next logical step").
+- The door was already done by barrier-03/05: the vault barrier opens with a Vault Rune or a Null Shard (the key / Lockpick wording below is outdated).
+- Walking in the first time pops up the treasure as one reward offer (source `vault`): `vault.reward` = 1 guaranteed rare + 1 general roll. One per team per vault (`specialUses`), every team its own copy; walking out without taking it takes it (auto-resolve). Greedy Hands and Lucky Coin apply, the reroll keeps the guarantee (`RewardRollSpec.more`).
+- `shared/src/game/vault.ts` (`lootVaultOn`, `vaultLooted`), hooked in `withTeamStates` after settling (any move into the vault); `RoomView.vault.looted`.
+- No room modal for the vault: the pop-up is all (a "you emptied this vault" panel would be text with nothing to do). The "choose k of n" mode and the preview of an unopened vault's reward were not built — nobody asked for them; ask the owner if wanted.
+- Fixed on the way: a take-all offer with several items listed them twice ("Also yours: …"); that line now shows only next to a Greedy Hands pick.
+- Tests: `shared/src/game/vault.test.ts`, `server/src/game/rooms/vault.test.ts`. Desktop only (owner).
+- Try it: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-6-6&items=rune:vault:1 → clear the room, walk west into the vault.
 
 **Goal:** A Sealed Vault is a locked dead end that pays guaranteed premium loot, once per team, to whoever opens its door.
 

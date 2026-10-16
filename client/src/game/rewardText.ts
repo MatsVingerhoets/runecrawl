@@ -26,7 +26,7 @@ export const offerTitle = (p: PendingReward): string =>
 /** The line under an offer: where it came from, and what pressing the button does; none for a plain reward (owner 2026-10-16). */
 export function offerAsk(p: PendingReward): string | null {
   const ca = p.ca ? caById(p.ca) : undefined; // ca-02: name the Combat Achievement that paid it
-  const from = ca ? `Your reward for ${ca.name}` : p.source === 'boss' && p.place ? `Your ${ordinal(p.place)}-place reward for the boss` : p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.source === 'anvil' ? 'The smith forged this for you' : p.source === 'joker' ? 'The joker swapped this for you' : p.source === 'pouch' ? "Your full Forager's Pouch gave this" : null; // no pool named, no "Your reward. Take it?" (owner 2026-10-16)
+  const from = ca ? `Your reward for ${ca.name}` : p.source === 'boss' && p.place ? `Your ${ordinal(p.place)}-place reward for the boss` : p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.source === 'anvil' ? 'The smith forged this for you' : p.source === 'joker' ? 'The joker swapped this for you' : p.source === 'vault' ? "The vault's treasure" : p.source === 'pouch' ? "Your full Forager's Pouch gave this" : null; // no pool named, no "Your reward. Take it?" (owner 2026-10-16)
   if (!from) return null;
   if (p.mode === 'pick-one') return `${from}. Pick one.`;
   return `${from}. ${p.items.length === 1 ? 'Take it?' : 'Take them?'}`;
@@ -59,7 +59,7 @@ export function holdsForBossSequence(prev: Pick<TeamView['state'], 'currentRoom'
 }
 
 /** reward-07: where a logged reward came from, for the history list. */
-export const SOURCE_LABEL: Record<string, string> = { monster: 'Monster Room', scavenger: 'Scavenger Bag', boss: 'Boss placement', key: 'Rune drop', chest: 'Chest', pouch: "Forager's Pouch", bone: 'Bone drop', crypt: 'Crypt cleared', 'ca-bonus': 'CA room bonus', 'ca-hall': 'Hall of Champions', 'ca-door': 'Challenge Door', 'ca-prestige': 'Prestige CA', anvil: "Smith's Anvil", joker: "Joker's Room" };
+export const SOURCE_LABEL: Record<string, string> = { monster: 'Monster Room', scavenger: 'Scavenger Bag', boss: 'Boss placement', key: 'Rune drop', chest: 'Chest', pouch: "Forager's Pouch", bone: 'Bone drop', crypt: 'Crypt cleared', 'ca-bonus': 'CA room bonus', 'ca-hall': 'Hall of Champions', 'ca-door': 'Challenge Door', 'ca-prestige': 'Prestige CA', anvil: "Smith's Anvil", joker: "Joker's Room", vault: 'Sealed Vault' };
 export const sourceLabel = (source: string): string => SOURCE_LABEL[source] ?? source;
 
 /** One history line: "Shield (rare) — Buff pool, picked by Alice" / "Vault Rune — found" / "Smoke Bomb (common) — Sabotage pool, resolved itself". */

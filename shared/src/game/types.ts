@@ -305,6 +305,8 @@ export interface RewardRollSpec {
   extra: number;
   /** Greedy Hands fired on this offer: the first roll is this many alternatives. */
   greedy?: number;
+  /** One more item of each of these rarities after the base rolls (room-types-11: a vault's further guaranteed items). */
+  more?: Rarity[];
 }
 
 export type EngineResult<T = TeamState> = { ok: true; state: T } | { ok: false; reason: string };

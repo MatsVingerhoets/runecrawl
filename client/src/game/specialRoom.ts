@@ -131,7 +131,7 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
     ask: (_view, room) => ((room.joker?.usesLeft ?? 0) > 0 ? null : 'Your team has used this room.'),
   },
   shrine: { title: 'Cursed Shrine', text: () => 'Wake the shrine and your next boss demands more from you, but its loot is richer. Only your team is touched by it.', actions: none },
-  vault: { title: 'Sealed Vault', text: () => 'The vault is open to you. Its treasure is yours, once.', actions: none },
+  vault: { title: 'Sealed Vault', text: () => 'The vault is open to you. Its treasure is yours, once.', actions: none }, // never opened: specialRoomHere skips the vault
   altar: { title: 'Blood Altar', text: () => 'Place an offering on the altar. The rarer the offering, the stronger the blessing.', actions: none },
   'ancient-portal': { title: 'Ancient Portal', text: () => 'Step into the portal to wake it for your team. With two awake, you can travel between them.', actions: none },
   hall: HALL,
@@ -144,10 +144,13 @@ export const jokerSwapAction = (item: string): RoomActionDef => ({ id: 'swap', l
 /** The Smith's Anvil's one action (room-types-08): the two items laid on it, with the plain confirm (owner 2026-10-16). */
 export const anvilForgeAction = (items: readonly string[]): RoomActionDef => ({ id: 'forge', label: 'Forge', args: { items: [...items] }, sure: 'Are you sure? There is no going back.', spend: [], gain: [] });
 
-/** The special room the team stands in, or null: the modal's open condition (restores after a reload from the view alone). */
+/**
+ * The special room the team stands in, or null: the modal's open condition (restores after a reload from the view alone).
+ * A Sealed Vault has no modal: its treasure pops up on walking in and there is nothing else to do (room-types-11).
+ */
 export function specialRoomHere(view: TeamView): (RoomView & { kind: SpecialKind }) | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
-  return here?.kind && isSpecialKind(here.kind) ? (here as RoomView & { kind: SpecialKind }) : null;
+  return here?.kind && isSpecialKind(here.kind) && here.kind !== 'vault' ? (here as RoomView & { kind: SpecialKind }) : null;
 }
 
 /** The modal's own state: which step, the picked action, one request in flight, the last refusal. */

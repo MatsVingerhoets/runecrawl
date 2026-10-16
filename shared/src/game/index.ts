@@ -8,6 +8,7 @@ export * from './caBonus.js';
 export * from './hall.js';
 export * from './anvil.js';
 export * from './joker.js';
+export * from './vault.js';
 export * from './items.js';
 export * from './crypt.js';
 export * from './rng.js';

@@ -44,7 +44,7 @@ export function RewardModal({ pending, coins = 0, onChoose, onAccept, onReroll }
   const def = single ? itemDef(single.item) : undefined;
   const choice = pending.mode === 'pick-one' ? pending.choice ?? pending.items.length : 0;
   const options = pending.items.slice(0, choice);
-  const alsoYours = pending.items.slice(choice);
+  const alsoYours = choice ? pending.items.slice(choice) : []; // granted next to a Greedy Hands pick; a take-all list shows them once
   return (
     <div className="modal-backdrop">
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-dialog modal-reward" onKeyDown={onKeyDown}>

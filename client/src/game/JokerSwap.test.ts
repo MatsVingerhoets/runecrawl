@@ -20,6 +20,7 @@ describe("Joker's Room picker (room-types-09)", () => {
   });
   it('sends the item with the plain confirm; the new item pops up as a reward from the joker', () => {
     expect(jokerSwapAction('shield')).toMatchObject({ id: 'swap', args: { item: 'shield' }, sure: 'Are you sure? There is no going back.' });
+    expect(offerAsk({ source: 'vault', items: [{ item: 'cloak', rarity: 'rare' }, { item: 'shield', rarity: 'common' }], mode: 'all' } as never)).toBe("The vault's treasure. Take them?"); // room-types-11
     expect(offerAsk({ source: 'joker', items: [{ item: 'cloak', rarity: 'rare' }], mode: 'all' } as never)).toBe('The joker swapped this for you. Take it?');
   });
 });

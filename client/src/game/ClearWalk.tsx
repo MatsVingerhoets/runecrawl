@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, move, swapAtJoker, teleport, type Board, type TeamState } from '@runecrawl/shared';
+import { buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
@@ -22,7 +22,7 @@ export default function ClearWalk() {
   const [state, setState] = useState<TeamState>(() => {
     const s = initialState(board), at = new URLSearchParams(window.location.search).get('room');
     // `&items=shield:2,lucky-coin:1` fills the inventory (room-types-08 / 09: try the Smith's Anvil, the Joker's Room)
-    const items = Object.fromEntries((new URLSearchParams(window.location.search).get('items') ?? '').split(',').filter(Boolean).map((p) => { const [id, n] = p.split(':'); return [id!, Number(n ?? 1)]; }));
+    const items = Object.fromEntries((new URLSearchParams(window.location.search).get('items') ?? '').split(',').filter(Boolean).map((p) => { const at = p.lastIndexOf(':'); return at > 0 && /^\d+$/.test(p.slice(at + 1)) ? [p.slice(0, at), Number(p.slice(at + 1))] : [p, 1]; }));
     // `&reward=pool` opens a Monster Room reward: its pool drawn 70 % Buff / 30 % Sabotage (owner 2026-10-16), only Take it
     const base = { ...s, inventory: { ...s.inventory, ...items } };
     const entry = { id: 'preview-pool', source: 'monster', stage: 'choose-pool' as const, room: at ?? s.currentRoom, items: [], mode: 'all' as const, modifiers: [], createdAt: new Date().toISOString() };
@@ -32,9 +32,11 @@ export default function ClearWalk() {
   const view = useMemo(() => buildTeamView(board, state, []), [board, state]);
   const [speech, setSpeech] = useState<Speech | null>(null);
   useCaBonusLine(view, setSpeech);
-  const onMove = useCallback((to: string) => setState((s) => {
+  const onMove = useCallback((to: string) => setState((prev) => {
+    const opened = openDoor(board, prev, to); // room-types-11: a held Vault Rune opens the vault barrier on the way in (preview only)
+    const s = opened.ok ? opened.state : prev;
     const r = move(board, s, to);
-    if (r.ok) return hallLeft(s, r.state); // ca-07: walking out of the Hall gives a running trial up
+    if (r.ok) return lootVaultOn(board, s, hallLeft(s, r.state), DEFAULT_RULES, Math.random, { id: `vault-${Date.now()}`, now: new Date() }); // ca-07: walking out of the Hall gives a running trial up; room-types-11: a vault pops up its treasure
     if (r.reason === 'use-teleport') { const tp = teleport(board, s); if (tp.ok) return tp.state; }
     return s;
   }), [board]);

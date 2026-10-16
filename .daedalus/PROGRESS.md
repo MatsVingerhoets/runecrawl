@@ -33,7 +33,8 @@
   - Owner correction: items in the Sealed Pouch can NOT be forged or swapped (`looseUnits`).
   - **`room-types-09` Joker's Room DONE (2026-10-16, owner: "the swap looks good").** One slot in the Anvil's look, Swap → confirm → reward pop-up (source `joker`), `joker.ownedWeight` 0.25. Dev jokers: `sewers-5-3`, `volcano-3-0`. Try it: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-5-3&items=shield:2,smoke-bomb:1,lucky-coin:1,cloak:1,swap-stone:1. 605 tests green.
   - Room modal icons in place of titles (owner 2026-10-16): anvil take 1 APPROVED (owner: "the anvil looks sick"; `ui_room_anvil_01`, RD batch 18, $0.18); jester's hat take 1 APPROVED (owner: "looks good!"; `ui_room_joker_01`, $0.18). Other special rooms still show their title plaque until they get icons.
-  - Next after the verdict: pick the next room type with the owner (Cursed Shrine `-10`, Sealed Vault `-11`, Blood Altar `-14`, Ancient Portals `-15/16`, mimics `-04…07`).
+  - **`room-types-11` Sealed Vault BUILT (2026-10-16), waiting for the owner's verdict.** Walking in the first time pops up 1 rare + 1 random item (source `vault`), once per team; no vault modal. Try it: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-6-6&items=rune:vault:1 (clear the room, walk west). 612 tests green.
+  - Next after the verdict: Cursed Shrine `-10` (small), then Blood Altar `-14`, Ancient Portals `-15/16`, mimics `-04…07`.
   - Owner 2026-10-16: **no "Later" on any reward pop-up** (removed from `RewardModal` for every source; no Escape or outside-click close).
   - Next after the verdict: `room-types-09` Joker's Room (one item → a different random item of the same rarity; the same picker with one slot).
 
