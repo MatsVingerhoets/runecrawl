@@ -1,5 +1,5 @@
 import { caById, isSpecialKind, requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
-import { hallMinutesLeft, hallStage } from './specialRoom';
+import { hallMinutesLeft, hallStage, ROOM_CONTENT } from './specialRoom';
 
 /** One line of the HUD task plaque (hud-01): what to collect and how far the team is. */
 export interface TaskLine {
@@ -45,7 +45,7 @@ const plaqueBonus = (bonus: TeamView['rooms'][number]['caBonus']): PlaqueBonus |
   return { label: `Bonus: ${ca.name}`, hint: `${ca.name} at ${ca.boss}: ${ca.task}`, done: bonus.state === 'done' };
 };
 
-/** What the plaque says for the current room: the task lines, or the room's state when there is nothing to collect. */
+/** What the plaque says for the current room: the task lines, or the room's state when there is nothing to collect (always a card). */
 export function plaqueFor(view: TeamView, now = Date.now()): Plaque | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
   if (!here) return null;
@@ -66,7 +66,9 @@ export function plaqueFor(view: TeamView, now = Date.now()): Plaque | null {
     const state = stage === 'running' ? `${hallMinutesLeft(trial, now)} min left` : stage === 'done' ? 'trial beaten' : 'Hall closed';
     return { title, state: ca ? `${ca.boss} · ${state}` : state };
   }
-  return null;
+  // owner 2026-10-16: the card never comes and goes — a room with nothing to collect still shows what it is
+  const title = here.kind && isSpecialKind(here.kind) ? ROOM_CONTENT[here.kind].title : here.name;
+  return { title, state: 'no task here' };
 }
 
 /**

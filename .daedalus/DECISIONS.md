@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **The task card under the board is permanent (owner: "i dont like that the card appears and disappears").** A room with nothing to collect (special rooms, cleared or empty rooms) still shows the card: its name (special rooms: the modal title, e.g. "Blood Altar") and "no task here". Hovering a scouted room only swaps the card's content; the card itself never comes or goes.
+
 - 2026-10-16 — **Hover shows a scouted room's task on the task plaque (owner: option 1).** While the pointer is over a room the team has scouted (Blood Altar, Clairvoyance, Oracle Eye) but not entered, the plaque under the board shows that room's task — its counts, no progress — and goes back to the current room when the pointer leaves. Plain neighbours stay hidden (their task is in the view by the fog rule but never shown), so scouting keeps its value. No new board marker.
 
 - 2026-10-16 — **Blood Altar: legendaries not offerable; uncommon = the shrine's bonus (owner).** A reward modifier's `minRarity` now floors only its own extra rolls (`extraMinRarity`); the room's own item is no longer lifted, so the altar's uncommon blessing is exactly "one extra item, at least rare" like the shrine's. The common blessing's rooms were already in the team's view (fog), but nothing on the board shows a scouted task, so the hero names them by direction — how revealed tasks should show on the board is an open owner question. Also fixed a flaky Hall test (a kill-time CA drawn at random was faked as an unlock).

@@ -75,7 +75,7 @@ describe('the crypt in the modal (crypt-04)', () => {
 
   it('the HUD plaque shows a running crypt task with its own progress', () => {
     expect(plaqueFor(running)).toEqual({ title: 'Crypt', lines: [[{ label: 'Big bones', count: '3/8', modified: false, done: false }]] });
-    expect(plaqueFor(closed)).toBeNull();
+    expect(plaqueFor(closed)).toEqual({ title: 'Crypt', state: 'no task here' }); // owner 2026-10-16: the card stays
   });
 
   it('the Bone Rune: its barrier step next to the crypt barrier, its usage line elsewhere; a Null Shard never aims at a crypt barrier', () => {

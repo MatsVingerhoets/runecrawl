@@ -19,7 +19,8 @@ describe('HUD task plaque (hud-01)', () => {
     expect(taskLines(view({}), task!, base)[0]![0]!.modified).toBe(true);
     expect(plaqueFor(view({ currentRoomDone: true }))).toEqual({ title: 'Zombies', state: 'cleared' });
     expect(plaqueFor(view({}, { task: undefined, chest: { emptied: false } as never }))).toEqual({ title: 'Zombies', state: 'a chest' });
-    expect(plaqueFor(view({}, { task: undefined }))).toBeNull();
+    expect(plaqueFor(view({}, { task: undefined }))).toEqual({ title: 'Zombies', state: 'no task here' }); // owner: the card stays
+    expect(plaqueFor(view({}, { task: undefined, kind: 'altar' } as never))).toEqual({ title: 'Blood Altar', state: 'no task here' });
     expect(plaqueFor(view({ finished: true }))).toEqual({ title: 'Zombies', state: 'dungeon cleared' });
   });
   it('names the room\'s CA bonus under the task, ticked when done, gone once the room is cleared without it (ca-05, owner 2026-10-16)', () => {
