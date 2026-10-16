@@ -23,8 +23,6 @@ export function swapReason(board: Board, user: TeamState, other: TeamState): str
   if (cryptHolds(user)) return 'a crypt holds your team here';
   if (cryptHolds(other)) return 'a crypt holds that team where it is';
   if (here.kind === 'crypt' || there.kind === 'crypt') return 'nobody is swapped into a crypt'; // §7a: it is entered with the Bone Rune only
-  if (user.trial?.room === user.currentRoom) return 'a trial holds your team here';
-  if (other.trial?.room === other.currentRoom) return 'a trial holds that team where it is';
   return null;
 }
 

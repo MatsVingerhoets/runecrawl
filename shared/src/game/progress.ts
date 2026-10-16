@@ -6,15 +6,14 @@ import type { Board, TeamState } from './types.js';
 /**
  * Progress router (sys-10): one Dink unit advances exactly one tracker. Order, from `docs/DUNGEON-SYSTEMS.md` §5:
  *   1. `encounter` — a mimic fight / bait trap in the current room; the room's own task waits.
- *   2. `contract`  — an active Blood Contract; NO dungeon task (room, boss, trial) progresses while it is set.
+ *   2. `contract`  — an active Blood Contract; NO dungeon task (room, boss) progresses while it is set.
  *   3. `crypt`     — a started crypt (crypt-04): only its task counts until it is done; the completing unit grants the relic.
- *   4. `trial`     — the accepted Trial Chamber challenge, while the team stands in that chamber.
- *   5. `room`      — the current room's task as this team faces it (`effectiveTask`, sys-08).
+ *   4. `room`      — the current room's task as this team faces it (`effectiveTask`, sys-08).
  * `ca-bonus` is the one parallel tracker: a Combat Achievement never touches the room task (`routeAchievement`).
  * Trackers whose feature is not built yet are no-ops behind their state field being null, so this lands first.
  */
-export type Tracker = 'room' | 'encounter' | 'contract' | 'crypt' | 'trial' | 'ca-bonus';
-export const TRACKERS: readonly Tracker[] = ['room', 'encounter', 'contract', 'crypt', 'trial', 'ca-bonus'];
+export type Tracker = 'room' | 'encounter' | 'contract' | 'crypt' | 'ca-bonus';
+export const TRACKERS: readonly Tracker[] = ['room', 'encounter', 'contract', 'crypt', 'ca-bonus'];
 
 export interface ProgressUnit {
   item: string;
@@ -54,10 +53,6 @@ export function routeUnit(board: Board, state: TeamState, item: string, quantity
   }
   const crypt = routeCrypt(board, state, item, quantity, rules);
   if (crypt) return crypt;
-  const trialRoom = state.trial && state.trial.room === state.currentRoom ? board.rooms[state.trial.room] : null;
-  if (state.trial && trialRoom?.trial && taskWants(trialRoom.trial.task, item)) {
-    return { state: { ...state, trial: { ...state.trial, progress: add(state.trial.progress, item, quantity) } }, tracker: 'trial' };
-  }
   const room = applyDrop(board, state, item, quantity, rules);
   if (room.ok) return { state: room.state, tracker: 'room' };
   return { state, tracker: null, reason: room.reason };
@@ -88,17 +83,13 @@ export function routeProgress(board: Board, state: TeamState, units: readonly Pr
   return out;
 }
 
-/** Is the encounter / contract / trial the unit went to now complete? (Their follow-ups belong to their own tickets.) */
+/** Is the encounter / contract the unit went to now complete? (Their follow-ups belong to their own tickets.) */
 export function trackerComplete(board: Board, state: TeamState, tracker: Tracker): boolean {
   switch (tracker) {
     case 'encounter':
       return !!state.encounter && taskComplete(state.encounter.task, state.encounter.progress);
     case 'contract':
       return !!state.contract && taskComplete(state.contract.task, state.contract.progress);
-    case 'trial': {
-      const room = state.trial ? board.rooms[state.trial.room] : undefined;
-      return !!state.trial && !!room?.trial && taskComplete(room.trial.task, state.trial.progress);
-    }
     case 'crypt':
       return !state.cryptRun; // the completing unit ends the run (and granted the relic)
     case 'room':
@@ -137,8 +128,6 @@ export function reverseUnit(state: TeamState, tracker: Exclude<Tracker, 'room'>,
       return state.encounter && state.encounter.room === room ? { ...state, encounter: { ...state.encounter, progress: sub(state.encounter.progress) } } : state;
     case 'contract':
       return state.contract ? { ...state, contract: { ...state.contract, progress: sub(state.contract.progress) } } : state;
-    case 'trial':
-      return state.trial && state.trial.room === room ? { ...state, trial: { ...state.trial, progress: sub(state.trial.progress) } } : state;
     case 'crypt': // a finished crypt keeps its relic (§7a: never lost); an open run gives the units back
       return state.cryptRun && state.cryptRun.room === room ? { ...state, cryptRun: { ...state.cryptRun, progress: sub(state.cryptRun.progress) } } : state;
     case 'ca-bonus':

@@ -32,10 +32,10 @@ export interface DropTask {
 
 /**
  * Special rooms (room-types-01, `docs/DUNGEON-SYSTEMS.md` §7 + §7a): none carries a `task` of its own — the room's
- * behaviour comes from `rules` and its ticket (`room-types-04…16`, `crypt-04`). A trial's challenge is `Room.trial`; a
+ * behaviour comes from `rules` and its ticket (`room-types-04…16`, `crypt-04`). A
  * crypt's task is drawn when the team starts it; a hall's objectives are `Room.hall`.
  */
-export const SPECIAL_KINDS = ['anvil', 'joker', 'shrine', 'vault', 'trial', 'altar', 'ancient-portal', 'hall', 'crypt'] as const;
+export const SPECIAL_KINDS = ['anvil', 'joker', 'shrine', 'vault', 'altar', 'ancient-portal', 'hall', 'crypt'] as const;
 export type SpecialKind = (typeof SPECIAL_KINDS)[number];
 export const isSpecialKind = (kind: string): kind is SpecialKind => (SPECIAL_KINDS as readonly string[]).includes(kind);
 
@@ -54,8 +54,6 @@ export interface Room {
   task?: DropTask;
   /** Hidden until opened; first team to open takes everything (race rule). `mimic`: server only, never in a view (room-types-04). */
   chest?: { contents: ItemType[]; mimic?: boolean };
-  /** Trial Chamber challenge (room-types-12 fills in the reward); progress is routed here while the team is in the room with the trial accepted (sys-10). */
-  trial?: { task: DropTask };
   /** A crypt's task (crypt-04, from `crypt.taskPool`): tracked only after the team pressed Start, and it holds them until done (§7a). */
   crypt?: { task: DropTask };
   /** A Hall's Combat Achievement objectives (ca tickets; ids for now). */
@@ -178,9 +176,6 @@ export interface TeamState {
   encounter: EncounterState | null;
   /** Reward offers waiting for the team's choice (reward-02). */
   pendingRewards: PendingReward[];
-  /** Accepted Trial Chamber challenge, and the chambers already beaten (room-types-12). */
-  trial: { room: RoomId; progress: Record<string, number> } | null;
-  trialsDone: RoomId[];
   /** Ancient Portal rooms this team activated (room-types-15). */
   portals: RoomId[];
   /** Uses of Anvil / Joker / Altar rooms, per room (room-types-08 / 09 / 14). */
@@ -275,7 +270,7 @@ export interface EncounterState {
  */
 export interface PendingReward {
   id: string;
-  /** 'monster' (a completed Monster Room), 'pouch' (a full Forager's Pouch, crypt-03); chests, boss places, vault, trial, CA, anvil, joker and the Scavenger Bag add theirs. */
+  /** 'monster' (a completed Monster Room), 'pouch' (a full Forager's Pouch, crypt-03); chests, boss places, vault, CA, anvil, joker and the Scavenger Bag add theirs. */
   source: string;
   stage: 'choose-pool' | 'offer';
   /** The room it was earned in (and must be answered in). */

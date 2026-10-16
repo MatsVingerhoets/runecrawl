@@ -17,7 +17,7 @@ export interface ActiveEffect {
   description: string;
   /** When it triggers or ends — "Spent when it blocks." */
   condition?: string;
-  /** Only effects with a measurable goal carry progress / target (Blood Contract, Trial, Forager's Pouch). */
+  /** Only effects with a measurable goal carry progress / target (Blood Contract, Forager's Pouch). */
   progress?: number;
   target?: number;
   /** How many of a held protection the team has (stacked Shields). */
@@ -60,8 +60,7 @@ const sourceName = (source: string): string => (source === 'cursed-shrine' ? 'Cu
 
 /**
  * The team's persistent, pending and conditional effects, derived from its state alone (never another team's):
- * relics, held protections, pouched units, armed items, the Blood Contract, task and reward modifiers, the Cursed Shrine, an
- * accepted Trial. A new effect is a new branch here — the panel renders whatever comes out.
+ * relics, held protections, pouched units, armed items, the Blood Contract, task and reward modifiers, the Cursed Shrine. A new effect is a new branch here — the panel renders whatever comes out.
  */
 export function activeEffects(state: TeamState, board: Board, rules: Rules): ActiveEffect[] {
   const out: ActiveEffect[] = [];
@@ -102,11 +101,6 @@ export function activeEffects(state: TeamState, board: Board, rules: Rules): Act
     if (m.source === 'cursed-shrine' && state.shrine) continue;
     const bits = [m.extraRolls ? `+${m.extraRolls} roll${m.extraRolls > 1 ? 's' : ''}` : null, m.minRarity ? `at least ${m.minRarity}` : null, m.legendaryChanceBonus ? `+${Math.round(m.legendaryChanceBonus * 100)}% legendary` : null].filter(Boolean);
     out.push({ id: `reward-mod:${m.id}`, type: m.source, name: sourceName(m.source), icon: m.source, description: `Better reward from ${targetName(board, m.target)}${bits.length ? `: ${bits.join(', ')}` : ''}.`, condition: 'Consumed by that reward.', expiresOn: 'trigger' });
-  }
-  if (state.trial) {
-    const room = board.rooms[state.trial.room];
-    const task = room?.trial?.task;
-    out.push({ id: `trial:${state.trial.room}`, type: 'trial', name: 'Trial Chamber', icon: 'trial', description: task?.title ?? room?.name ?? 'A trial is under way.', ...(task ? taskGoal(task, state.trial.progress) : {}), expiresOn: 'completion' });
   }
   return out;
 }

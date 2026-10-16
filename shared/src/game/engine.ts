@@ -37,9 +37,7 @@ export function initialState(board: Board): TeamState {
     contract: null,
     encounter: null,
     pendingRewards: [],
-    trial: null,
     cryptRun: null,
-    trialsDone: [],
     portals: [],
     specialUses: {},
     shrine: null,
@@ -285,7 +283,11 @@ export function openChest(board: Board, state: TeamState, alreadyEmptied: readon
 export function normalizeState(board: Board, state: Partial<TeamState> & Pick<TeamState, 'currentRoom'>): TeamState {
   const base = initialState(board);
   // older saves miss the newer fields: the defaults fill them; `ca` merges so a partial object keeps its defaults
-  const merged: TeamState = { ...base, ...state, completed: state.completed ?? [], ca: { ...base.ca, ...state.ca }, stateVersion: STATE_VERSION };
+  // the Trial Chamber is gone (owner 2026-10-16): old saves drop its fields
+  const kept: Partial<TeamState> & Record<string, unknown> = { ...state };
+  delete kept.trial;
+  delete kept.trialsDone;
+  const merged: TeamState = { ...base, ...(kept as typeof state), completed: state.completed ?? [], ca: { ...base.ca, ...state.ca }, stateVersion: STATE_VERSION };
   // retired items (Steal → Thief's Hand, Dash / Skip / Skeleton Key dropped, keys → runes, barrier-03); unknown ids stay as they are. Sealed
   // units go through the same map, so a sealed retired item leaves no seal behind
   merged.inventory = migrateInventory(merged.inventory);

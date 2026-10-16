@@ -1,9 +1,11 @@
 ---
 title: Add Trial Chamber challenges and tracking
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-16
 ---
+
+**CLOSED 2026-10-16, REMOVED (owner: "the trial chamber can be removed").** The Hall of Champions covers the optional hard challenge. The kind, its rules, state fields, tracker and generator placement were deleted from the code. Kept for history only.
 
 **Goal:** Each Trial Chamber holds an optional high-difficulty OSRS challenge with a known premium reward that a team can accept, track while inside and complete for that reward.
 

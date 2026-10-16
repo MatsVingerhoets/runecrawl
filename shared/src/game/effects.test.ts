@@ -44,12 +44,6 @@ describe('active effects (team-panel-02)', () => {
     expect(list[1]!.description).toBe('Requirement +1 in Goblin den.');
     expect(list[2]!.description).toBe('Better reward from the next Monster Room: +1 roll, at least rare.');
   });
-  it('tracks an accepted Trial against the room task', () => {
-    const b = tinyBoard();
-    b.rooms.a!.trial = { task: { title: 'Three Goblin mail', options: [[{ items: ['Goblin mail'], count: 3 }]] } };
-    const [t] = activeEffects(normalizeState(b, { currentRoom: 'a', trial: { room: 'a', progress: { 'goblin mail': 1 } } }), b, DEFAULT_RULES);
-    expect(t).toMatchObject({ type: 'trial', description: 'Three Goblin mail', progress: 1, target: 3 });
-  });
   it('reaches the team view (own state only)', () => {
     const view = buildTeamView(board, state({ inventory: { shield: 1 } }), []);
     expect(view.activeEffects?.map((e) => e.type)).toEqual(['shield']);

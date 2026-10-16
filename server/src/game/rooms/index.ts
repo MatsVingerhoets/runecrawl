@@ -8,7 +8,7 @@ import type { RoomHandlers } from './types.js';
 
 /**
  * The special rooms' actions, per kind (room-types-03). Empty until the room tickets add theirs (anvil `room-types-08`,
- * joker `-09`, shrine `-10`, vault `-11`, trial `-12`, altar `-14`, portals `-15`, crypt `crypt-04`).
+ * joker `-09`, shrine `-10`, vault `-11`, altar `-14`, portals `-15`, crypt `crypt-04`).
  */
 export const ROOM_ACTIONS: RoomHandlers = {
   crypt: { start: cryptStart },

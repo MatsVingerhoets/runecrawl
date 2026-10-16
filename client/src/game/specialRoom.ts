@@ -5,7 +5,7 @@ import { hallTime, tierPrize } from './rewardText';
 
 /**
  * The special room modal's content (room-types-03): one entry per kind, so every room ticket only adds its own actions
- * (anvil `room-types-08`, joker `-09`, shrine `-10`, vault `-11`, trial `-13`, altar `-14`, portals `-16`, crypt `crypt-04`).
+ * (anvil `room-types-08`, joker `-09`, shrine `-10`, vault `-11`, altar `-14`, portals `-16`, crypt `crypt-04`).
  * Copy only — rule numbers come from the public rules once an action needs them, never typed in here.
  */
 export interface RoomActionDef {
@@ -118,7 +118,6 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
   joker: { title: "Joker's Room", text: () => 'Hand the joker one item and he hands back a different random item of the same rarity.', actions: none },
   shrine: { title: 'Cursed Shrine', text: () => 'Wake the shrine and your next boss demands more from you, but its loot is richer. Only your team is touched by it.', actions: none },
   vault: { title: 'Sealed Vault', text: () => 'The vault is open to you. Its treasure is yours, once.', actions: none },
-  trial: { title: 'Trial Chamber', text: (room) => `${room.trial ? `${room.trial.task.title}. ` : ''}Take the trial and finish it while you stay in this chamber for its reward. You may leave at any time and keep your progress.`, actions: none },
   altar: { title: 'Blood Altar', text: () => 'Place an offering on the altar. The rarer the offering, the stronger the blessing.', actions: none },
   'ancient-portal': { title: 'Ancient Portal', text: () => 'Step into the portal to wake it for your team. With two awake, you can travel between them.', actions: none },
   hall: HALL,

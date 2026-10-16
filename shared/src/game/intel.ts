@@ -12,7 +12,7 @@ const withRoom = (state: TeamState, room: RoomId, patch: Partial<RoomIntel>): Te
 /** The room's kind becomes known (Boss Locator, Ancient Compass, Treasure Map). */
 export const revealKind = (state: TeamState, room: RoomId): TeamState => withRoom(state, room, { kind: true });
 
-/** The room's task / chest / trial becomes known — and so its kind (Clairvoyance, Oracle Eye). */
+/** The room's task / chest becomes known — and so its kind (Clairvoyance, Oracle Eye). */
 export const revealContent = (state: TeamState, room: RoomId): TeamState => withRoom(state, room, { kind: true, content: true });
 
 /** The room's exits become known (Cartographer's Ink). Its neighbours show as bare positions only. */

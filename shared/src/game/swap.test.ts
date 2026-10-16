@@ -21,15 +21,13 @@ const board: Board = {
 const at = (room: string, extra = {}) => ({ ...initialState(board), currentRoom: room, visited: ['a0', room], ...extra });
 
 describe('swap stone rules (item-05)', () => {
-  it('refuses finished teams, other labyrinths, the same room, boss / teleport rooms on either side, and trials', () => {
+  it('refuses finished teams, other labyrinths, the same room, boss / teleport rooms on either side', () => {
     expect(swapReason(board, at('a1', { finished: true }), at('a2'))).toBe('your team has finished');
     expect(swapReason(board, at('a1'), at('a2', { finished: true }))).toBe('that team has finished');
     expect(swapReason(board, at('a1'), at('b0'))).toBe('that team is in another labyrinth');
     expect(swapReason(board, at('a1'), at('a1'))).toBe('you are in the same room already');
     expect(swapReason(board, at('ab'), at('a1'))).toBe('not out of a boss room');
     expect(swapReason(board, at('a1'), at('at'))).toBe('not into a teleport room');
-    expect(swapReason(board, at('a1', { trial: { room: 'a1', progress: {} } }), at('a2'))).toBe('a trial holds your team here');
-    expect(swapReason(board, at('a1'), at('a2', { trial: { room: 'a2', progress: {} } }))).toBe('a trial holds that team where it is');
     expect(swapReason(board, at('a1'), at('a2'))).toBeNull();
   });
 

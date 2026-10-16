@@ -120,14 +120,13 @@ spent unpouched units first; a pouched unit still protects.
 | `bypassed: RoomId[]` | Cloak: the room is passable for this team, **not** in `completed`, no loot; its CA bonus stays open (owner 2026-10-16) |
 | `armed: { item, since }[]` | Greedy Hands, Scavenger Bag, Mimic Lure |
 | `pouched: Record<ItemType, number>` | Sealed Pouch: units protected from theft; using a pouched item un-pouches it; "take out" discards the pouch |
-| `intel` | per-room knowledge beyond fog: `kind`, `content` (task / chest / trial), `exits`; `sightings` (Tracking Rune snapshot); `footprints`; `hints` (compass) — see `sys-06` |
+| `intel` | per-room knowledge beyond fog: `kind`, `content` (task / chest), `exits`; `sightings` (Tracking Rune snapshot); `footprints`; `hints` (compass) — see `sys-06` |
 | `taskModifiers: { id, target: {room} \| 'next-monster' \| 'next-boss', delta, source }[]` | Curse of Burden (+), Cursed Shrine (+), Blood Altar (−); points requirements move by `taskModifiers.pointsStep` per delta, stacking capped by `taskModifiers.maxStack` |
 | `rewardModifiers` | Blood Altar "better next Monster reward", Cursed Shrine "better boss loot" |
 | `contract: { id, task, progress, lockedRoom, by } \| null` | Blood Contract: while set, NO dungeon task (room or boss) can progress; the room's progress is kept |
 | `contractOffer: { tasks, rolledAt } \| null` | the caster's 3 rolled Blood Contract tasks (same offer on refresh) |
 | `encounter: { kind: 'mimic' \| 'bait', task, progress, room } \| null` | Mimic fights and bait traps: tracked before the room's own task |
 | `pendingRewards: PendingReward[]` | reward offers waiting for a choice (§6) |
-| `trial: { room, progress } \| null`, `trialsDone: RoomId[]` | Trial Chamber |
 | `portals: RoomId[]` | Ancient Portal rooms activated by this team |
 | `specialUses: Record<RoomId, number>` | Anvil / Joker / Altar use limits |
 | `shrine: { room } \| null` | Cursed Shrine active for the next boss |
@@ -182,7 +181,7 @@ adds its bonus on top (§7).
 
 ## 7. Room types
 
-`RoomKind` grows: `anvil`, `joker`, `shrine`, `vault`, `trial`, `altar`, `ancient-portal`, `hall`. Chest rooms gain a
+`RoomKind` grows: `anvil`, `joker`, `shrine`, `vault`, `altar`, `ancient-portal`, `hall`. Chest rooms gain a
 `mimic` flag. Challenge doors are an **edge** property (`Edge.challenge = { caId }`), not a room.
 
 **Distribution** (`rooms.distribution`, scaled to the labyrinth's room count *n*; dev defaults for n≈49):
@@ -191,7 +190,7 @@ labyrinth — not every kind appears), trial 1–2, entrance 1, teleport 1, the 
 `ca.hall.perBoard` [2, 3] Halls over the board, picked per board by seed (owner 2026-10-15: "at least 2 hall of champions over the 3 boards"). `ancient-portal`: 0 or ≥ 2 in a labyrinth (one alone is useless). `vault`: on a dead end behind
 a vault barrier (`Edge.door.key = 'rune:vault'`: the Vault Rune, or a Null Shard by chance); `vault` and `crypt` get a carved dead end when no natural one is free; the soft-lock validator exempts
 rooms whose only way in is a door. The generator stays deterministic per seed; the validator guarantees: monster rooms are the majority; the
-teleport (boss) is reachable **without** runes, vaults or challenge doors, and Hall / Trial rooms are never required pass-through rooms
+teleport (boss) is reachable **without** runes, vaults or challenge doors, and Hall rooms are never required pass-through rooms
 (not bridges on the keyless route).
 
 | Kind | Task inside | Rule summary | Config |
@@ -201,7 +200,7 @@ teleport (boss) is reachable **without** runes, vaults or challenge doors, and H
 | joker | no | sacrifice 1 → 1 different random item of the same rarity (never the same id) | `joker.usesPerTeam` 1 |
 | shrine | no | activate (after seeing risk + reward) → next boss task +`shrine.bossDelta` (1), boss loot `shrine.reward` = { `extraRolls` 1, `minRarity` 'rare', `legendaryChanceBonus` 0.1 }; only this team | `shrine.*` |
 | vault | no | vault barrier: Vault Rune / Null Shard; inside `vault.reward` (dev: 1 guaranteed rare + 1 general roll), once per team | `vault.*` |
-| trial | yes, optional | shows the challenge + known reward; Accept / Leave; tracked while in the chamber; leaving keeps progress (`trial.keepProgress` true) | `trial.pool`, `trial.reward` |
+| ~~trial~~ | — | **REMOVED 2026-10-16 (owner): the Hall of Champions covers the optional hard challenge.** |
 | altar | no | offering table: common → reveal the task of every room next to the altar; uncommon → better next Monster reward; rare → next boss −1 (min 1) | `altar.offerings`, `altar.usesPerTeam` 1 |
 | ancient-portal | no | entering activates it for the team; with ≥ 2 active, travel between them from any active portal room | `portals.*` |
 | hall | CA, optional | 3 CA challenges of rising tier; pick 1, the other 2 close for the team | `ca.hall.*` |
@@ -289,7 +288,7 @@ from the general pool (sources `ca-bonus | ca-hall | ca-door | ca-prestige`; Gre
 - One CA completion satisfies **every** active objective of the team for that CA at once (room bonus, Hall choice,
   door, prestige), so a non-repeatable CA is never "used up" by one context.
 - Prestige: the Hall's Prestige difficulty, and nothing more (owner 2026-10-16). A prestige CA is never a Monster task,
-  Monster bonus, Blood Contract task, Trial task or on the required route. There is NO separate event-wide prestige list,
+  Monster bonus, Blood Contract task or on the required route. There is NO separate event-wide prestige list,
   announcement or badge; `ca.prestige.firstTeamOnly` and the `ca-prestige` reward source are unused leftovers.
 
 ## 9. Concurrency and persistence

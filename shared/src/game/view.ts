@@ -41,12 +41,10 @@ export interface RoomView {
   chest?: { emptied: boolean };
   /** The room's optional Combat Achievement (ca-04): like a task, only for visited rooms or `intel.content`. */
   caBonus?: { caId: string; state: CaBonusState; reward: TierReward };
-  /** A Trial Chamber's challenge (room-types-01): like a task, only for visited rooms or `intel.content`. */
-  trial?: { task: DropTask };
-  /** A crypt's task (crypt-04), same visibility as `trial`. */
+  /** A crypt's task (crypt-04): like a task, only for visited rooms or `intel.content`. */
   crypt?: { task: DropTask; relic?: RelicId };
   /**
-   * A Hall of Champions (ca-06), same visibility as `trial`: its three difficulties with their prizes — never the CA, which
+   * A Hall of Champions (ca-06), same visibility as `crypt`: its three difficulties with their prizes — never the CA, which
    * is drawn when the team picks — and this team's run there (`run.caId` once drawn; `run.until` is server time).
    */
   hall?: { slots: { tier: DungeonTier; reward: TierReward }[]; minutes: number; run?: HallRun };
@@ -190,7 +188,6 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       if (def) view.caBonus = { caId: def.id, state: caBonusState(state, id), reward: rules.ca.tierRewards[def.dungeonTier] };
     }
     if (content && r.chest) view.chest = { emptied: emptiedChests.includes(id) }; // never `mimic` (room-types-01)
-    if (content && r.trial) view.trial = { task: r.trial.task };
     if (content && r.crypt) {
       const relic = cryptRelic(board, r.labyrinth, rules);
       view.crypt = { task: r.crypt.task, ...(relic ? { relic } : {}) };

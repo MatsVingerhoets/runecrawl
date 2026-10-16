@@ -28,9 +28,8 @@ export function validateBoard(board: Board): ValidationResult {
       if (out.length !== 1 || out[0]!.to !== boss) problems.push(`teleport room ${room.id} must have exactly one teleport, to its labyrinth's boss room`);
       if (room.task) problems.push(`teleport room ${room.id} must not have a task`);
     }
-    // room-types-01: special rooms never carry a task of their own; a trial carries its challenge
+    // room-types-01: special rooms never carry a task of their own
     if (isSpecialKind(room.kind) && room.task) problems.push(`${room.kind} room ${room.id} must not have a task`);
-    if (room.kind === 'trial' && !room.trial?.task) problems.push(`trial room ${room.id} has no trial task`);
     if (room.kind === 'crypt' && !room.crypt?.task) problems.push(`crypt room ${room.id} has no crypt task`);
     if (room.kind === 'hall') { // ca-06: three difficulties on offer, in a dead end (one way in, no barrier)
       const slots = room.hall?.slots ?? [];
@@ -98,10 +97,10 @@ export function validateBoard(board: Board): ValidationResult {
   });
   if (problems.length) return { ok: false, problems };
 
-  // room-types-02: the way to the boss never needs a key, nor a pass through a vault, crypt, hall or trial room
+  // room-types-02: the way to the boss never needs a key, nor a pass through a vault, crypt or hall room
   for (const lab of board.labyrinths) {
     const goal = rooms.find((r) => r.labyrinth === lab.id && r.kind === 'teleport')?.id ?? lab.boss;
-    if (!flood(board, lab.entry, false, false, OFF_ROUTE).has(goal)) problems.push(`labyrinth ${lab.id}: ${goal} is unreachable from the entrance without keys or passing a vault, crypt, hall or trial`);
+    if (!flood(board, lab.entry, false, false, OFF_ROUTE).has(goal)) problems.push(`labyrinth ${lab.id}: ${goal} is unreachable from the entrance without keys or passing a vault, crypt or hall`);
   }
 
   const start = board.labyrinths[0]!.entry;
@@ -128,7 +127,7 @@ function doorOnly(board: Board, room: RoomId): boolean {
 }
 
 /** Rooms a route may end in but never pass through (room-types-02). */
-const OFF_ROUTE: ReadonlySet<string> = new Set(['vault', 'crypt', 'hall', 'trial']);
+const OFF_ROUTE: ReadonlySet<string> = new Set(['vault', 'crypt', 'hall']);
 
 /**
  * Rooms reachable from `from`; doors only with `throughDoors`, or the doors of `from` itself with `ownDoorsOpen`. Rooms

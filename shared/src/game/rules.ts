@@ -76,7 +76,6 @@ export interface EventRules {
     /** Counts for a ~49-room labyrinth; scaled to the real room count by the generator. */
     chests: Range;
     specials: Range;
-    trials: Range;
     specialPool: Record<SpecialRoomKind, { weight: number; max: number }>;
     mimicChance: number;
   };
@@ -87,7 +86,6 @@ export interface EventRules {
   joker: { usesPerTeam: number };
   shrine: { bossDelta: number; reward: { extraRolls: number; minRarity: Rarity; legendaryChanceBonus: number } };
   vault: { reward: { guaranteed: Rarity[]; rolls: number } };
-  trial: { keepProgress: boolean; reward: { guaranteed: Rarity[]; rolls: number } };
   altar: {
     usesPerTeam: number;
     offerings: {
@@ -176,7 +174,6 @@ export const DEFAULT_RULES: EventRules = {
     monsterMinShare: 0.62,
     chests: [5, 7],
     specials: [4, 6],
-    trials: [1, 2],
     specialPool: {
       anvil: { weight: 1, max: 1 },
       joker: { weight: 1, max: 1 },
@@ -195,7 +192,6 @@ export const DEFAULT_RULES: EventRules = {
   joker: { usesPerTeam: 1 },
   shrine: { bossDelta: 1, reward: { extraRolls: 1, minRarity: 'rare', legendaryChanceBonus: 0.1 } },
   vault: { reward: { guaranteed: ['rare'], rolls: 1 } },
-  trial: { keepProgress: true, reward: { guaranteed: ['rare'], rolls: 1 } },
   altar: {
     usesPerTeam: 1,
     offerings: {
@@ -260,7 +256,7 @@ const CHECKS: [string, Check][] = [
   ['visibility.rivals', { oneOf: ['always', 'in-sight'] }],
   ['hostile.order', { listOf: ['portal-anchor', 'mirror-charm', 'shield'] }],
   ['nullShard.successChance', { chance: true }],
-  ['randomTeleport.exclude', { listOf: ['start', 'task', 'chest', 'boss', 'teleport', 'anvil', 'joker', 'shrine', 'vault', 'altar', 'ancient-portal', 'hall', 'trial', 'crypt'] }],
+  ['randomTeleport.exclude', { listOf: ['start', 'task', 'chest', 'boss', 'teleport', 'anvil', 'joker', 'shrine', 'vault', 'altar', 'ancient-portal', 'hall', 'crypt'] }],
   ['oracleEye.rooms', { int: true, min: 1, max: 10 }],
   ['oracleEye.mode', { oneOf: ['line', 'corridor'] }],
   ['dungeonCompass.mode', { oneOf: ['path', 'straight'] }],
@@ -288,7 +284,6 @@ const CHECKS: [string, Check][] = [
   ['rooms.monsterMinShare', { chance: true }],
   ['rooms.chests', { range: true }],
   ['rooms.specials', { range: true }],
-  ['rooms.trials', { range: true }],
   ['rooms.specialPool.*.weight', { num: true, min: 0 }],
   ['rooms.specialPool.*.max', { int: true, min: 0 }],
   ['rooms.mimicChance', { chance: true }],
@@ -306,8 +301,6 @@ const CHECKS: [string, Check][] = [
   ['shrine.reward.legendaryChanceBonus', { chance: true }],
   ['vault.reward.guaranteed', { listOf: RARITIES }],
   ['vault.reward.rolls', { int: true, min: 0 }],
-  ['trial.reward.guaranteed', { listOf: RARITIES }],
-  ['trial.reward.rolls', { int: true, min: 0 }],
   ['altar.usesPerTeam', { int: true, min: 0 }],
   ['altar.offerings.common.effect', { oneOf: ['reveal-neighbour-tasks'] }],
   ['altar.offerings.common.radius', { int: true, min: 1, max: 3 }],
@@ -447,6 +440,16 @@ export function renameLegacyRules(override: unknown): unknown {
       .filter(([tier]) => tier !== 'challenging')
       .map(([tier, t]) => [tier, isObject(t) ? Object.fromEntries(Object.entries(t).filter(([k]) => !old.includes(k))) : t]));
     out = { ...out, ca: { ...out.ca, tierRewards } };
+  }
+  // room-types (owner 2026-10-16): the Trial Chamber is gone; old overrides drop its rules
+  if ('trial' in out) {
+    out = { ...out };
+    delete out.trial;
+  }
+  if (isObject(out.rooms) && 'trials' in out.rooms) {
+    const rooms = { ...out.rooms };
+    delete rooms.trials;
+    out = { ...out, rooms };
   }
   return out;
 }

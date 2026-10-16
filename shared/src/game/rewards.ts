@@ -1,6 +1,6 @@
 /**
  * The seeded reward generator (reward-01, `docs/DUNGEON-SYSTEMS.md` §6): one pure function rolls every item reward —
- * Monster pools, chests, boss places, vault, trial, CA, anvil, joker. Rarity first (`rewards.pools[pool].rarityWeights`),
+ * Monster pools, chests, boss places, vault, CA, anvil, joker. Rarity first (`rewards.pools[pool].rarityWeights`),
  * then an item of that rarity from the pool (`itemWeights`, unlisted = 1); no item at the rolled rarity → walk
  * `rewards.rarityFallback`. Membership comes from the item registry (`ItemDef.pools`), never from here; no number in
  * this file is a balancing value. `rng` is injected (seeded per action on the server, §9).

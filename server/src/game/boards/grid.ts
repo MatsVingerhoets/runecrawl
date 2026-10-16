@@ -29,7 +29,7 @@ export interface GridSpec {
   exitRow?: number;
   /**
    * The room-type distribution (room-types-02, `docs/DUNGEON-SYSTEMS.md` §7): extra chests (some mimics), special rooms,
-   * trials and the hall. Without rules the labyrinth has only the fixed chests, the teleport and Monster Rooms.
+   * and the hall. Without rules the labyrinth has only the fixed chests, the teleport and Monster Rooms.
    */
   rules?: GridRules;
   /** This labyrinth holds a crypt behind a crypt barrier (crypt-05; `gridBoard` sets it from `crypt.relics`). */
@@ -208,7 +208,7 @@ type Cell = [number, number];
 type SpecialKind = Exclude<RoomKind, 'start' | 'task' | 'chest' | 'teleport' | 'boss'>;
 interface SpecialCell {
   kind: SpecialKind | 'chest';
-  /** Extra fields of the room (a trial's task, a hall's difficulties). */
+  /** Extra fields of the room (a hall's difficulties). */
   fields?: Partial<Room>;
   /** Its only edge becomes a barrier taking this rune (vault, crypt). */
   door?: ItemType;
@@ -216,7 +216,7 @@ interface SpecialCell {
 }
 
 const KIND_NAME: Partial<Record<SpecialKind, string>> = {
-  anvil: 'Anvil', joker: 'Joker', shrine: 'Shrine', vault: 'Vault', trial: 'Trial Chamber', altar: 'Altar', 'ancient-portal': 'Ancient Portal', hall: 'Hall of Champions', crypt: 'Crypt',
+  anvil: 'Anvil', joker: 'Joker', shrine: 'Shrine', vault: 'Vault', altar: 'Altar', 'ancient-portal': 'Ancient Portal', hall: 'Hall of Champions', crypt: 'Crypt',
 };
 
 /** Rooms of a ~49-room labyrinth scaled to this one, then a random count in that range. */
@@ -232,9 +232,9 @@ const KIND_SEED = 0x5eed_c0de;
 /**
  * The room-type step (room-types-02, §7 Distribution): crypt and vault on unused dead ends behind a door, extra chests
  * (rolled `general` contents; mimics by `rooms.mimicChance`, never a chest holding a key), the hall (when `spec.hall`),
- * specials drawn from `rooms.specialPool` by weight up to each max (a lone ancient portal gets a twin or goes), trials.
- * Monster Rooms keep at least `rooms.monsterMinShare` of the cells: specials go first, then trials, then extra chests.
- * Hall and trial never sit on the keyless walk from the entrance to the teleport — when they would cut it, they move.
+ * specials drawn from `rooms.specialPool` by weight up to each max (a lone ancient portal gets a twin or goes).
+ * Monster Rooms keep at least `rooms.monsterMinShare` of the cells: specials go first, then extra chests.
+ * The Hall sits in a dead end, so it never cuts the keyless walk from the entrance to the teleport.
  */
 function assignKinds(
   spec: GridSpec,
@@ -299,15 +299,13 @@ function assignKinds(
   const budget = n - 2 - Math.ceil(r.monsterMinShare * n); // cells that may be something other than a Monster Room, besides entrance + teleport
   let chests = Math.max(0, scaled(r.chests, n, rnd) - fixedChests);
   let specials = scaled(r.specials, n, rnd);
-  let trials = scaled(r.trials, n, rnd);
   const crypt = spec.crypt ? 1 : 0;
   rnd(); // was the per-labyrinth hall roll: still drawn so the rest of the kind stream (and the live boards) stay put
   const hall = spec.hall ? 1 : 0;
-  let over = fixedChests + crypt + hall + chests + specials + trials - budget;
-  for (const cut of ['specials', 'trials', 'chests'] as const) {
-    const take = Math.max(0, Math.min(over, cut === 'specials' ? specials : cut === 'trials' ? trials : chests));
+  let over = fixedChests + crypt + hall + chests + specials - budget;
+  for (const cut of ['specials', 'chests'] as const) {
+    const take = Math.max(0, Math.min(over, cut === 'specials' ? specials : chests));
     if (cut === 'specials') specials -= take;
-    else if (cut === 'trials') trials -= take;
     else chests -= take;
     over -= take;
   }
@@ -333,7 +331,7 @@ function assignKinds(
     drawn.push(kind);
   }
   if (used('ancient-portal') === 1) {
-    const slack = budget - (fixedChests + crypt + hall + chests + drawn.length + trials);
+    const slack = budget - (fixedChests + crypt + hall + chests + drawn.length);
     if (r.specialPool['ancient-portal'].max >= 2 && slack > 0) drawn.push('ancient-portal');
     else drawn.splice(drawn.indexOf('ancient-portal'), 1);
   }
@@ -344,43 +342,12 @@ function assignKinds(
     if (cell) out.set(key(...cell), { kind: 'vault', door: VAULT_RUNE });
   }
 
-  // hall + trials: anywhere free, but never cutting the keyless walk to the teleport
-  const blocking = new Set<string>();
-  const stillReaches = (k: string) => {
-    const avoid = new Set([...blocking, k, ...[...out].filter(([, c]) => c.door).map(([c]) => c)]);
-    const seen = new Set([m.startCell]);
-    const queue = [m.startCell];
-    while (queue.length) {
-      const cur = queue.shift()!;
-      if (cur === m.teleportCell) return true;
-      const [x, y] = cur.split(',').map(Number) as Cell;
-      for (const [nx, ny] of m.neighbours(x, y)) {
-        const nk = key(nx, ny);
-        if (!m.linked(x, y, nx, ny) || seen.has(nk) || avoid.has(nk)) continue;
-        seen.add(nk);
-        queue.push(nk);
-      }
-    }
-    return false;
-  };
-  const placeOffRoute = (cell: SpecialCell) => {
-    const options = m.order.filter((c) => !taken(key(...c)) && stillReaches(key(...c)));
-    const c = pick(options);
-    if (!c) return false;
-    out.set(key(...c), cell);
-    blocking.add(key(...c));
-    return true;
-  };
   // the Hall of Champions (ca-06, owner 2026-10-15): always a dead end, without a barrier; a labyrinth whose difficulties
   // have no CA to draw from gets no Hall
   if (hall) {
-    rnd(); // was the off-route pick: still drawn so the trials and specials below keep their draws
+    rnd(); // was the off-route pick: still drawn so the specials below keep their draws
     const cell = hallCanOffer(rules) ? deadEnd() : undefined;
     if (cell) out.set(key(...cell), { kind: 'hall', fields: { hall: { slots: [...rules.ca.hall.slots] } } });
-  }
-  for (let i = 0; i < trials; i++) {
-    const base = spec.tasks[Math.floor(rnd() * spec.tasks.length)]!;
-    placeOffRoute({ kind: 'trial', fields: { trial: { task: trialTask(base) } } });
   }
 
   // the other specials: anywhere free
@@ -405,10 +372,6 @@ function assignKinds(
   return out;
 }
 
-/** Placeholder trial challenge until `trial.pool` exists (room-types-12): a Monster task of this labyrinth, doubled. */
-function trialTask(base: DropTask): DropTask {
-  return { ...base, title: `Trial: ${base.title}`, options: base.options.map((g) => g.map((req) => ({ ...req, count: req.count * 2 }))) };
-}
 
 /** Separates the CA bonus draw from the maze and kind streams of the same seed. */
 const BONUS_SEED = 0xb0_7a5c_a1;

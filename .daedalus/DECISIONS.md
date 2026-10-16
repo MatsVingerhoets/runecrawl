@@ -2,6 +2,11 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **The Trial Chamber is removed (owner: "the trial chamber can be removed"), because it duplicated the Hall of Champions.**
+  - Deleted: the `trial` kind, `Room.trial`, `RoomView.trial`, `TeamState.trial`/`trialsDone`, the `trial` progress tracker and its effect and swap rules, the `trial` and `rooms.trials` rules, and the generator placement (with its now-unused off-route helper).
+  - Old saves and rule overrides drop those fields (`normalizeState`, `renameLegacyRules`). An old `trial` drop row undoes as a no-op. The DB enum value stays, since Postgres can't drop it cheaply.
+  - The dev board reshuffled a little. The Hall `catacombs-1-4` and the bonus room `sewers-1-4` stayed; the anvils are `sewers-4-5` and `volcano-2-2`.
+
 - 2026-10-16 — **Prestige is the Hall's Prestige difficulty; there is no separate prestige list (owner: "i tought we already finished this").** `ca-10` (event-wide list, announcements, first-team rule) is closed unbuilt. The **CA epic is done**: the bonus on Monster Rooms and the Hall of Champions.
 
 - 2026-10-16 — **Skipping a room does not close its CA bonus (owner: "skipping a room or using smoke bomb does not clear the ca").** The `forfeited` state is removed; `CaBonusState` is open | done | missed. Only clearing the room's task without the CA closes it (`missed`). A Cloak-bypassed room, or one left by Smoke Bomb, keeps its bonus open, and the barrier keeps the swords. My earlier "a Cloak pass forfeits it" was my own rule and never the owner's.

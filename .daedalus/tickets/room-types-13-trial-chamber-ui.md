@@ -1,9 +1,11 @@
 ---
 title: Show the Trial Chamber challenge and progress
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-16
 ---
+
+**CLOSED 2026-10-16, REMOVED (owner: "the trial chamber can be removed").** The Hall of Champions covers the optional hard challenge. The kind, its rules, state fields, tracker and generator placement were deleted from the code. Kept for history only.
 
 **Goal:** Players see a Trial Chamber's challenge and reward, accept or leave it, and follow its progress on the panel and the board.
 

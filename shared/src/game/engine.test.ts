@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDrop, availableMoves, initialState, move, normalizeState, openChest, simpleTask, STATE_VERSION, taskComplete, teleport, useKey } from './engine.js';
+import { applyDrop, availableMoves, initialState, move, normalizeState, openChest, STATE_VERSION, taskComplete, teleport, useKey } from './engine.js';
 import { teleportBoard, tinyBoard } from './fixtures.js';
 import { SPECIAL_KINDS, type TeamState } from './types.js';
 
@@ -217,7 +217,7 @@ describe('special rooms (room-types-01)', () => {
   it('arriving in any special room leaves the team free to move on: no task of its own', () => {
     for (const kind of SPECIAL_KINDS) {
       const b = tinyBoard();
-      b.rooms.chest = { ...b.rooms.chest!, kind, chest: undefined, ...(kind === 'trial' ? { trial: { task: simpleTask('Trial', 'Rope') } } : {}) };
+      b.rooms.chest = { ...b.rooms.chest!, kind, chest: undefined };
       const s = ok(move(b, ok(applyDrop(b, ok(move(b, initialState(b), 'a')), 'Goblin mail')), 'chest'));
       expect(s.currentRoomDone, kind).toBe(true);
       expect(s.completed, kind).not.toContain('chest');

@@ -113,28 +113,28 @@ describe("Tomb-Seer's Eye (crypt-02)", () => {
 });
 
 describe('special rooms in the view (room-types-01)', () => {
-  const trialBoard = () => {
+  const specialBoard = () => {
     const b = tinyBoard();
     b.rooms.chest = { ...b.rooms.chest!, chest: { contents: ['shield'], mimic: true } };
-    b.rooms.b = { ...b.rooms.b!, kind: 'trial', task: undefined, trial: { task: { title: 'Trial', options: [[{ items: ['Rope'], count: 3 }]] } } };
+    b.rooms.b = { ...b.rooms.b!, kind: 'crypt', task: undefined, crypt: { task: { title: 'Crypt', options: [[{ items: ['Rope'], count: 3 }]] } } };
     return b;
   };
   it('never sends the mimic flag, not even with revealAll', () => {
-    const b = trialBoard();
+    const b = specialBoard();
     const s: TeamState = { ...initialState(b), currentRoom: 'chest', visited: ['start', 'a', 'chest'] };
     for (const all of [false, true]) expect(JSON.stringify(buildTeamView(b, s, [], all))).not.toContain('mimic');
   });
-  it('a special room shows its kind in the fog; its payload (trial challenge) with content; kind-only intel shows no payload', () => {
-    const b = trialBoard();
+  it('a special room shows its kind in the fog; its payload (crypt task) with content; kind-only intel shows no payload', () => {
+    const b = specialBoard();
     const far = buildTeamView(b, initialState(b), []);
     expect(far.rooms.find((r) => r.id === 'b')).toBeUndefined(); // two labyrinths away
     const kindOnly = buildTeamView(b, { ...initialState(b), intel: { b: { kind: true } } }, []).rooms.find((r) => r.id === 'b');
-    expect(kindOnly).toMatchObject({ kind: 'trial', name: '' });
-    expect(kindOnly?.trial).toBeUndefined();
+    expect(kindOnly).toMatchObject({ kind: 'crypt', name: '' });
+    expect(kindOnly?.crypt).toBeUndefined();
     const content = buildTeamView(b, { ...initialState(b), intel: { b: { content: true } } }, []).rooms.find((r) => r.id === 'b');
-    expect(content).toMatchObject({ kind: 'trial', trial: { task: { title: 'Trial' } } });
+    expect(content).toMatchObject({ kind: 'crypt', crypt: { task: { title: 'Crypt' } } });
     const near: TeamState = { ...initialState(b), currentRoom: 'entry2', visited: ['start', 'a', 'boss1', 'entry2'] };
-    expect(buildTeamView(b, near, []).rooms.find((r) => r.id === 'b')).toMatchObject({ kind: 'trial', visited: false, trial: { task: { title: 'Trial' } } });
+    expect(buildTeamView(b, near, []).rooms.find((r) => r.id === 'b')).toMatchObject({ kind: 'crypt', visited: false, crypt: { task: { title: 'Crypt' } } });
   });
 });
 

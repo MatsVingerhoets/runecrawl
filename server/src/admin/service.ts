@@ -219,7 +219,7 @@ export async function removeMember(db: Db, teamId: string, userId: string) {
 /** Marks a drop undone and recomputes the team's progress if it concerns the room they are in. One transaction. */
 /**
  * Reverses one counted drop — exactly the tracker it advanced (sys-10). A room drop recomputes the room from the drops
- * still counted there (against the task as the team faces it); encounter / contract / trial drops take their units back off
+ * still counted there (against the task as the team faces it); encounter / contract drops take their units back off
  * that tracker's progress; a CA bonus drops the room's bonus mark.
  */
 export async function undoDrop(db: Db, dropId: string) {
@@ -229,7 +229,7 @@ export async function undoDrop(db: Db, dropId: string) {
   const event = (await db.query.events.findFirst({ where: eq(schema.events.id, drop.eventId) }))!;
   const rules = resolveEventRules(event.rules);
   const board = getBoard(event.boardId, rules);
-  const r = await withTeamStates<{ recomputed: boolean; tracker: Tracker; state: TeamState }>(db, board, [drop.teamId], async ({ tx, get, set }) => {
+  const r = await withTeamStates<{ recomputed: boolean; tracker: Tracker | 'trial'; state: TeamState }>(db, board, [drop.teamId], async ({ tx, get, set }) => {
     // re-checked under the team lock: two admins undoing the same drop at once must not both win
     const marked = await tx
       .update(schema.drops)
@@ -238,6 +238,7 @@ export async function undoDrop(db: Db, dropId: string) {
       .returning({ id: schema.drops.id });
     if (marked.length === 0) return { ok: false, reason: 'drop is undone' };
     const state = get(drop.teamId);
+    if (drop.tracker === 'trial') return { ok: true, value: { recomputed: false, tracker: drop.tracker, state } }; // the Trial Chamber is gone (2026-10-16)
     if (drop.tracker !== 'room') {
       const next = reverseUnit(state, drop.tracker, drop.itemName, drop.quantity, drop.tileId);
       if (next === state) return { ok: true, value: { recomputed: false, tracker: drop.tracker, state } };

@@ -99,7 +99,6 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
         expect(v, `seed ${seed}`).toEqual({ ok: true, problems: [] });
         expect(count(cells, 'task')).toBeGreaterThanOrEqual(Math.ceil(rules.rooms.monsterMinShare * n));
         expect(count(cells, 'chest')).toBeLessThanOrEqual(Math.max(s.chests.length, Math.round((rules.rooms.chests[1] * n) / 49)));
-        expect(count(cells, 'trial')).toBeLessThanOrEqual(Math.round((rules.rooms.trials[1] * n) / 49));
         expect(count(cells, 'ancient-portal')).not.toBe(1);
         for (const [kind, { max }] of Object.entries(rules.rooms.specialPool)) expect(count(cells, kind)).toBeLessThanOrEqual(max);
         expect(count(cells, 'crypt'), `seed ${seed}`).toBe(1);
@@ -108,7 +107,6 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
           expect(g).toHaveLength(1);
           expect(g[0]!.door?.key).toBe(r.kind === 'crypt' ? 'rune:bone' : 'rune:vault');
         }
-        for (const r of cells.filter((x) => x.kind === 'trial')) expect(r.trial!.task.title).toMatch(/^Trial: /);
         for (const r of cells.filter((x) => x.kind === 'crypt')) expect(rules.crypt.taskPool).toContainEqual(r.crypt!.task); // crypt-04
       }
     }, 60_000);
@@ -183,15 +181,15 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
     expect(['a', 'b', 'c'].map((l) => Object.values(board.rooms).filter((r) => r.labyrinth === l && r.kind === 'crypt').length)).toEqual([1, 1, 0]);
   });
 
-  it('the validator refuses a labyrinth where Monster Rooms are not the majority, or a trial on the only way to the teleport', () => {
+  it('the validator refuses a labyrinth where Monster Rooms are not the majority, or a crypt on the only way to the teleport', () => {
     const board = (cols: number) => gridBoard('b', 'B', [spec({ cols, rows: 1, loops: 0, chests: [] })]);
-    const trialAt = (b: ReturnType<typeof board>, id: string) => {
+    const cryptAt = (b: ReturnType<typeof board>, id: string) => {
       const flip = structuredClone(b);
-      flip.rooms[id] = { ...flip.rooms[id]!, kind: 'trial', task: undefined, trial: { task: simpleTask('Trial: x', 'Bones') } };
+      flip.rooms[id] = { ...flip.rooms[id]!, kind: 'crypt', task: undefined, crypt: { task: simpleTask('Crypt: x', 'Bones') } };
       return validateBoard(flip).problems.join('\n');
     };
-    expect(trialAt(board(3), 'lab-0-1')).toMatch(/not the majority/);
-    expect(trialAt(board(9), 'lab-0-4')).toMatch(/without keys or passing a vault, crypt, hall or trial/);
+    expect(cryptAt(board(3), 'lab-0-1')).toMatch(/not the majority/);
+    expect(cryptAt(board(9), 'lab-0-4')).toMatch(/without keys or passing a vault, crypt or hall/);
   });
 });
 
