@@ -1,5 +1,5 @@
 import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
-import { DEFAULT_RULES, type EventRules, type RelicId, type TierReward } from './rules.js';
+import { DEFAULT_RULES, type DungeonTier, type EventRules, type RelicId, type TierReward } from './rules.js';
 import { caById } from './ca.js';
 import { effectiveTask, modifierSummary } from './modifiers.js';
 import { activeEffects, type ActiveEffect } from './effects.js';
@@ -46,10 +46,10 @@ export interface RoomView {
   /** A crypt's task (crypt-04), same visibility as `trial`. */
   crypt?: { task: DropTask; relic?: RelicId };
   /**
-   * A Hall of Champions (ca-06), same visibility as `trial`: its three trials with each one's tier reward, and this team's
-   * run there (`run.until` is server time; the client counts down from it).
+   * A Hall of Champions (ca-06), same visibility as `trial`: its three difficulties with their prizes — never the CA, which
+   * is drawn when the team picks — and this team's run there (`run.caId` once drawn; `run.until` is server time).
    */
-  hall?: { challenges: string[]; rewards: TierReward[]; minutes: number; run?: HallRun };
+  hall?: { slots: { tier: DungeonTier; reward: TierReward }[]; minutes: number; run?: HallRun };
   /** A reward sprite to show in the room's right lane (content kit). Not sent by the server yet: which rooms carry one is decided in content-kit-10. */
   reward?: 'key';
   /** The room holds a portal (art/PORTAL.md): a teleport room (boss-teleport-01). */
@@ -197,7 +197,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     }
     if (content && r.hall) {
       const run = state.ca.halls[id];
-      view.hall = { challenges: [...r.hall.challenges], rewards: r.hall.challenges.map((c) => rules.ca.tierRewards[caById(c)?.dungeonTier ?? 'hard']), minutes: rules.ca.hall.timeLimitMinutes, ...(run ? { run } : {}) };
+      view.hall = { slots: r.hall.slots.map((tier) => ({ tier, reward: rules.ca.tierRewards[tier] })), minutes: rules.ca.hall.timeLimitMinutes, ...(run ? { run } : {}) };
     }
     if (kindKnown && r.kind === 'teleport') view.portal = true;
     if (inFog && r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';

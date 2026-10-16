@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { teleportBoard, tinyBoard } from './fixtures.js';
 import { simpleTask } from './engine.js';
 import { validateBoard } from './validate.js';
+import type { DungeonTier } from './rules.js';
 import type { Board, Room } from './types.js';
 
 describe('validateBoard', () => {
@@ -95,7 +96,7 @@ describe('special room kinds (room-types-01)', () => {
     return b;
   };
   const problems = (b: Board) => validateBoard(b).problems.join('\n');
-  const hall = { challenges: ['fight-caves-speed-chaser', 'doom-racer', 'showboating'] };
+  const hall = { slots: ['hard', 'extreme', 'prestige'] as DungeonTier[] };
   it('accepts every special kind without a task (a trial with its challenge)', () => {
     const b = withRooms([{ kind: 'anvil' }, { kind: 'joker' }, { kind: 'shrine' }, { kind: 'altar' }, { kind: 'hall', hall }, { kind: 'trial', trial: { task } }, { kind: 'ancient-portal' }, { kind: 'ancient-portal' }]);
     expect(validateBoard(b)).toEqual({ ok: true, problems: [] });
@@ -107,9 +108,9 @@ describe('special room kinds (room-types-01)', () => {
     expect(problems(withRooms([{ kind: 'hall', hall }, { kind: 'hall', hall }]))).toMatch(/2 hall rooms, at most 1/);
     expect(problems(withRooms([{ kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }, { kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }], 'rune:bone'))).toMatch(/2 crypt rooms, at most 1/);
   });
-  it('a hall needs three Hall CAs of three activities, in a dead end without a barrier (ca-06)', () => {
-    expect(problems(withRooms([{ kind: 'hall', hall: { challenges: ['doom-racer'] } }]))).toMatch(/hall s0 needs three Hall CAs/);
-    expect(problems(withRooms([{ kind: 'hall', hall: { challenges: ['fight-caves-speed-chaser', 'doom-racer', 'perfect-doom'] } }]))).toMatch(/three different activities/);
+  it('a hall needs three difficulties, in a dead end without a barrier (ca-06)', () => {
+    expect(problems(withRooms([{ kind: 'hall', hall: { slots: ['hard'] } }]))).toMatch(/hall s0 needs three difficulties/);
+    expect(problems(withRooms([{ kind: 'hall', hall: { slots: ['hard', 'easy', 'prestige'] as DungeonTier[] } }]))).toMatch(/hall s0 needs three difficulties/);
     expect(problems(withRooms([{ kind: 'hall', hall }], 'rune:vault'))).toMatch(/hall s0 must be a dead end with an open way in/);
     const twoWays = withRooms([{ kind: 'hall', hall }]);
     twoWays.edges.push({ from: 'chest', to: 's0' });

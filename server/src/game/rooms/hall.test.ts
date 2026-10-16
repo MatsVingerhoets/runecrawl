@@ -44,20 +44,20 @@ describe.skipIf(!handle)('the Hall of Champions (ca-06)', () => {
   const choose = (slot: number) => roomAction(handle!.db, red, { userId, room: hall.id, action: 'choose', args: { slot } });
   const unlock = (caId: string) => recordCaCompletion(handle!.db, red, userId, { kind: 'ca-unlock', task: (caById(caId)!.detection as { taskName: string }).taskName }, {});
 
-  it('the dev board has a Hall in a dead end, with three trials in the view', async () => {
+  it('the dev board has a Hall in a dead end; the view offers three difficulties, never the CA', async () => {
     expect(board.edges.filter((e) => e.from === hall.id || e.to === hall.id)).toHaveLength(1);
     await enter();
     const v = (await viewForTeam(handle!.db, red)).rooms.find((r) => r.id === hall.id)!;
-    expect(v.hall).toEqual({ challenges: hall.hall!.challenges, rewards: hall.hall!.challenges.map((c) => DEFAULT_RULES.ca.tierRewards[caById(c)!.dungeonTier]), minutes: 60 });
+    expect(v.hall).toEqual({ slots: [{ tier: 'hard', reward: DEFAULT_RULES.ca.tierRewards.hard }, { tier: 'extreme', reward: DEFAULT_RULES.ca.tierRewards.extreme }, { tier: 'prestige', reward: DEFAULT_RULES.ca.tierRewards.prestige }], minutes: 60 }); // no CA before the pick
   });
 
-  it('one choice per team; the chosen CA pays its tier item in the Hall, an unchosen one nothing', async () => {
+  it('one pick per team; the drawn CA pays its tier item in the Hall, another CA nothing', async () => {
     await enter();
-    const prestige = hall.hall!.challenges[2]!;
+    const prestige = 'showboating'; // the only prestige Hall CA: the draw is known
     const r = await choose(2);
     expect(r).toMatchObject({ ok: true, detail: { ca: prestige } });
     expect(await choose(0)).toEqual({ ok: false, reason: 'your team has chosen its trial here already' });
-    expect((await unlock(hall.hall!.challenges[1]!)).hall).toEqual([]);
+    expect((await unlock('doom-racer')).hall).toEqual([]);
     expect((await unlock(prestige)).hall).toEqual([prestige]);
     const s = await state();
     expect(s.ca.halls[hall.id]).toMatchObject({ choice: 2, state: 'done' });
@@ -77,9 +77,10 @@ describe.skipIf(!handle)('the Hall of Champions (ca-06)', () => {
     expect(await choose(1)).toMatchObject({ ok: true });
     const s = await state();
     const run = s.ca.halls[hall.id]!;
+    expect(caById(run.caId)!.dungeonTier).toBe('extreme');
     const late = { ...s, ca: { ...s.ca, halls: { [hall.id]: { ...run, until: new Date(Date.now() - 1000).toISOString() } } } };
     await handle!.db.update(schema.teamState).set({ state: late }).where(eq(schema.teamState.teamId, red.team.id));
-    expect((await unlock(hall.hall!.challenges[1]!)).hall).toEqual([]);
+    expect((await unlock(run.caId)).hall).toEqual([]);
     const after = await state();
     expect(after.currentRoom).toBe(outside);
     expect(after.ca.halls[hall.id]!.state).toBe('expired');

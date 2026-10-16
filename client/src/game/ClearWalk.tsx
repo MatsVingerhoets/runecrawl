@@ -37,18 +37,18 @@ export default function ClearWalk() {
   const [hidden, setHidden] = useState<string | null>(null);
   const onAction = useCallback(async (a: RoomActionDef): Promise<true | { reason: string }> => {
     if (a.id !== 'choose') return { reason: 'Not in this preview.' };
-    const r = chooseHallTrial(board, state, a.args?.slot, DEFAULT_RULES, new Date());
+    const r = chooseHallTrial(board, state, a.args?.slot, DEFAULT_RULES, new Date(), Math.random);
     if (!r.ok) return { reason: r.reason };
     setState(r.state);
     setHidden(r.state.currentRoom); // ca-07: the modal steps aside so the hero's line is seen
     const run = r.state.ca.halls[r.state.currentRoom]!;
-    setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, r.state, [])), text: hallChosenLine(board.rooms[r.state.currentRoom]!.hall!.challenges[run.choice]!, DEFAULT_RULES.ca.hall.timeLimitMinutes) });
+    setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, r.state, [])), text: hallChosenLine(run.caId, DEFAULT_RULES.ca.hall.timeLimitMinutes) });
     return true;
   }, [board, state]);
   const [leave, setLeave] = useState<{ to: string; trial: string } | null>(null);
   const walk = useCallback((to: string) => {
     const r = view.rooms.find((x) => x.id === view.state.currentRoom);
-    if (r?.hall?.run && to !== r.id && hallStage(r) === 'running') setLeave({ to, trial: caById(r.hall.challenges[r.hall.run.choice]!)?.name ?? 'the trial' });
+    if (r?.hall?.run && to !== r.id && hallStage(r) === 'running') setLeave({ to, trial: caById(r.hall.run.caId)?.name ?? 'the trial' });
     else onMove(to);
   }, [view, onMove]);
   useEffect(() => { (window as unknown as { __walk: object }).__walk = { move: onMove, go: walk, clear: onHere, state }; }, [onMove, walk, onHere, state]); // headless checks drive the walk

@@ -109,11 +109,12 @@ export interface EventRules {
     monsterBonusScope: 'in-room';
     /** Halls of Champions per board, [min, max], at most one per labyrinth (owner 2026-10-15: "at least 2 hall of champions over the 3 boards"). */
     /**
-     * Halls of Champions (ca-06). `slots`: the dungeon tiers each of the three trials may draw from (owner 2026-10-15: no
-     * easy slot). `timeLimitMinutes`: from the team's choice (owner: "1 hour is a good start"); a completion after it
+     * Halls of Champions (ca-06). `slots`: the three difficulties a team picks from (owner 2026-10-15: no easy slot); the
+     * CA is drawn from that tier only when the team picks (owner 2026-10-16: "pick the difficulty not knowing what task
+     * they will get"). `timeLimitMinutes`: from the team's choice (owner: "1 hour is a good start"); a completion after it
      * counts nothing, and the team is put back where it came from with the Hall spent.
      */
-    hall: { perBoard: Range; slots: DungeonTier[][]; timeLimitMinutes: number };
+    hall: { perBoard: Range; slots: DungeonTier[]; timeLimitMinutes: number };
     doors: { perLabyrinth: number; requireDiscovery: boolean };
     prestige: { firstTeamOnly: boolean };
     /** CA ids switched on / off for this event on top of the registry's own `enabled` flag (ca-01). */
@@ -208,7 +209,7 @@ export const DEFAULT_RULES: EventRules = {
     monsterBonusChance: 0.15,
     monsterBonusMaxPerLabyrinth: 3,
     monsterBonusScope: 'in-room',
-    hall: { perBoard: [2, 3], slots: [['hard'], ['extreme'], ['prestige']], timeLimitMinutes: 60 },
+    hall: { perBoard: [2, 3], slots: ['hard', 'extreme', 'prestige'], timeLimitMinutes: 60 },
     doors: { perLabyrinth: 1, requireDiscovery: true },
     prestige: { firstTeamOnly: false },
     enabled: [],
@@ -346,8 +347,8 @@ function checkLeaf(path: string, value: unknown, check: Check | undefined, sampl
   if (check && 'tasks' in check) return Array.isArray(value) && value.length > 0 && value.every(isDropTask) ? null : `${path} must be a non-empty list of tasks ({ title, options: [[{ items, count }]] })`;
   if (check && 'tierSlots' in check) {
     const tiers: readonly string[] = ['hard', 'extreme', 'prestige'];
-    const ok = Array.isArray(value) && value.length === 3 && value.every((s) => Array.isArray(s) && s.length > 0 && s.every((t) => tiers.includes(t)));
-    return ok ? null : `${path} must be three non-empty lists of hard, extreme, prestige`;
+    const ok = Array.isArray(value) && value.length === 3 && value.every((t) => tiers.includes(t));
+    return ok ? null : `${path} must be three of hard, extreme, prestige`;
   }
   if (check && 'chance' in check) return typeof value === 'number' && value >= 0 && value <= 1 ? null : `${path} must be a number 0..1`;
   if (check && ('int' in check || 'num' in check)) {

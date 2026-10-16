@@ -2,17 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { caById } from './ca.js';
 import { initialState, move } from './engine.js';
 import { tinyBoard } from './fixtures.js';
-import { chooseHallTrial, expireHall, hallLeft, hallOn, hallTrials } from './hall.js';
+import { chooseHallTrial, expireHall, hallCanOffer, hallLeft, hallOn } from './hall.js';
 import { DEFAULT_RULES } from './rules.js';
 import { seededRng } from './rng.js';
 import type { Board, TeamState } from './types.js';
 import { validateBoard } from './validate.js';
 
-const TRIALS = ['fight-caves-speed-chaser', 'doom-racer', 'showboating'];
 /** tinyBoard plus a Hall of Champions `h`, a dead end off room 'a'. */
 const board: Board = (() => {
   const b = tinyBoard();
-  b.rooms.h = { id: 'h', labyrinth: 'L1', kind: 'hall', name: 'Hall of Champions', x: 1, y: 2, hall: { challenges: TRIALS } };
+  b.rooms.h = { id: 'h', labyrinth: 'L1', kind: 'hall', name: 'Hall of Champions', x: 1, y: 2, hall: { slots: ['hard', 'extreme', 'prestige'] } };
   b.edges.push({ from: 'a', to: 'h' });
   return b;
 })();
@@ -26,9 +25,9 @@ const inHall = (): TeamState => {
   s = r.state;
   return s;
 };
-const choose = (s: TeamState, slot: unknown, now = t0) => chooseHallTrial(board, s, slot, DEFAULT_RULES, now);
-const chosen = (slot = 1): TeamState => {
-  const r = choose(inHall(), slot);
+const choose = (s: TeamState, slot: unknown, now = t0, seed = 'draw') => chooseHallTrial(board, s, slot, DEFAULT_RULES, now, seededRng(seed));
+const chosen = (slot = 1, seed = 'draw'): TeamState => {
+  const r = choose(inHall(), slot, t0, seed);
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };
@@ -37,34 +36,43 @@ const pay = (s: TeamState, caId: string, now: Date) => hallOn(board, s, caId, DE
 describe('Hall of Champions (ca-06)', () => {
   it('the fixture is a valid board', () => expect(validateBoard(board)).toEqual({ ok: true, problems: [] }));
 
-  it('trials: one per slot tier, three activities; none when a slot has no candidate', () => {
-    for (let i = 0; i < 50; i++) {
-      const t = hallTrials(DEFAULT_RULES, seededRng(`t${i}`))!;
-      expect(t.map((id) => caById(id)!.dungeonTier)).toEqual(['hard', 'extreme', 'prestige']);
-      expect(new Set(t.map((id) => caById(id)!.activity)).size).toBe(3);
+  it('a Hall is offered only when every difficulty has a CA to draw', () => {
+    expect(hallCanOffer(DEFAULT_RULES)).toBe(true);
+    expect(hallCanOffer({ ca: { ...DEFAULT_RULES.ca, disabled: ['showboating'] } })).toBe(false); // the only prestige Hall CA
+  });
+
+  it('the CA is drawn at the choice, from the picked difficulty only (owner: pick the difficulty, not the task)', () => {
+    const drawn = new Set<string>();
+    for (let i = 0; i < 60; i++) {
+      const s = chosen(1, `d${i}`), id = s.ca.halls.h!.caId;
+      expect(caById(id)!.dungeonTier).toBe('extreme');
+      drawn.add(id);
     }
-    expect(hallTrials({ ca: { ...DEFAULT_RULES.ca, disabled: ['showboating'] } }, seededRng('x'))).toBeNull();
+    expect(drawn.size).toBeGreaterThan(1); // more than one extreme Hall CA comes up
+    expect(caById(chosen(0).ca.halls.h!.caId)!.dungeonTier).toBe('hard');
+    expect(chosen(2).ca.halls.h!.caId).toBe('showboating');
   });
 
   it('choosing: only in the Hall, once, a slot 0–2; the time limit starts at the choice', () => {
-    expect(chooseHallTrial(board, { ...inHall(), currentRoom: 'a' }, 0, DEFAULT_RULES, t0)).toEqual({ ok: false, reason: 'there is no Hall here' });
+    expect(chooseHallTrial(board, { ...inHall(), currentRoom: 'a' }, 0, DEFAULT_RULES, t0, seededRng('x'))).toEqual({ ok: false, reason: 'there is no Hall here' });
     expect(choose(inHall(), 3)).toMatchObject({ ok: false, reason: 'pick trial 1, 2 or 3' });
     expect(choose(inHall(), '1')).toMatchObject({ ok: false });
     const s = chosen(2);
-    expect(s.ca.halls.h).toEqual({ choice: 2, state: 'active', at: t0.toISOString(), until: later(60).toISOString(), from: 'a' });
+    expect(s.ca.halls.h).toEqual({ choice: 2, caId: 'showboating', state: 'active', at: t0.toISOString(), until: later(60).toISOString(), from: 'a' });
     expect(choose(s, 0)).toEqual({ ok: false, reason: 'your team has chosen its trial here already' });
   });
 
-  it('the chosen CA inside the hour pays its tier item once; an unchosen trial or a late one pays nothing', () => {
-    const s = chosen(1); // doom-racer, extreme
-    expect(pay(s, 'fight-caves-speed-chaser', later(5)).pending).toBeNull(); // another trial of this Hall
-    expect(pay(s, 'doom-racer', later(61)).pending).toBeNull(); // after the hour
-    const r = pay(s, 'doom-racer', later(59));
-    expect(r.pending).toMatchObject({ source: 'ca-hall', ca: 'doom-racer', room: 'h' });
+  it('the drawn CA inside the hour pays its tier item once; another CA or a late one pays nothing', () => {
+    const s = chosen(1), ca = s.ca.halls.h!.caId; // an extreme CA
+    const other = ca === 'doom-racer' ? 'perfect-doom' : 'doom-racer';
+    expect(pay(s, other, later(5)).pending).toBeNull();
+    expect(pay(s, ca, later(61)).pending).toBeNull(); // after the hour
+    const r = pay(s, ca, later(59));
+    expect(r.pending).toMatchObject({ source: 'ca-hall', ca, room: 'h' });
     expect(r.pending!.items[0]!.rarity).toBe(DEFAULT_RULES.ca.tierRewards.extreme.rarity);
     expect(r.state.ca.halls.h!.state).toBe('done');
-    expect(pay(r.state, 'doom-racer', later(60)).pending).toBeNull(); // once
-    expect(pay(inHall(), 'doom-racer', later(1)).pending).toBeNull(); // nothing before a choice
+    expect(pay(r.state, ca, later(60)).pending).toBeNull(); // once
+    expect(pay(inHall(), ca, later(1)).pending).toBeNull(); // nothing before a choice
   });
 
   it('the hour runs out: the team is put back where it came from and the Hall is spent', () => {
@@ -81,7 +89,7 @@ describe('Hall of Champions (ca-06)', () => {
     const left = move(board, s, 'a');
     if (!left.ok) throw new Error(left.reason);
     expect(hallLeft(s, left.state).ca.halls.h!.state).toBe('abandoned');
-    const done = pay(s, 'fight-caves-speed-chaser', later(10)).state;
+    const done = pay(s, s.ca.halls.h!.caId, later(10)).state;
     const away = move(board, done, 'a');
     if (!away.ok) throw new Error(away.reason);
     expect(hallLeft(done, away.state).ca.halls.h!.state).toBe('done');

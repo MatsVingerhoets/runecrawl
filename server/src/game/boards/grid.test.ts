@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caById, DEFAULT_RULES, inShape, simpleTask, validateBoard, type Edge, type Room } from '@runecrawl/shared';
+import { DEFAULT_RULES, inShape, simpleTask, validateBoard, type Edge, type Room } from '@runecrawl/shared';
 import { gridBoard, gridLabyrinth, TELEPORT_FAR_SHARE, type GridRules, type GridSpec } from './grid.js';
 
 const L = ['####....', '####....', '####....', '####....', '########', '########', '########', '########'];
@@ -144,11 +144,9 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
       expect(halls.length).toBeGreaterThanOrEqual(2);
       expect(halls.length).toBeLessThanOrEqual(3);
       expect(new Set(halls.map((r) => r.labyrinth)).size).toBe(halls.length);
-      for (const h of halls) { // ca-06: a dead end with three trials, one per slot tier, three activities
+      for (const h of halls) { // ca-06: a dead end offering the three difficulties (the CA is drawn when a team picks)
         expect(board.edges.filter((e) => e.from === h.id || e.to === h.id)).toHaveLength(1);
-        const trials = h.hall!.challenges.map((id) => caById(id)!);
-        expect(trials.map((d) => d.dungeonTier)).toEqual(['hard', 'extreme', 'prestige']);
-        expect(new Set(trials.map((d) => d.activity)).size).toBe(3);
+        expect(h.hall).toEqual({ slots: ['hard', 'extreme', 'prestige'] });
       }
       expect(validateBoard(board)).toEqual({ ok: true, problems: [] });
     }

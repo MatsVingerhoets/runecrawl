@@ -94,30 +94,29 @@ describe('Hall of Champions modal (ca-07)', () => {
   const t0 = Date.parse('2026-10-16T12:00:00Z');
   const hall = (run?: object): RoomView => ({
     id: 'r1', labyrinth: 'l', name: 'Hall of Champions', kind: 'hall',
-    hall: { challenges: ['fight-caves-speed-chaser', 'doom-racer', 'showboating'], rewards: [{ items: 1, rarity: 'uncommon' }, { items: 1, rarity: 'rare' }, { items: 1, rarity: 'legendary' }], minutes: 60, ...(run ? { run } : {}) },
+    hall: { slots: [{ tier: 'hard', reward: { items: 1, rarity: 'uncommon' } }, { tier: 'extreme', reward: { items: 1, rarity: 'rare' } }, { tier: 'prestige', reward: { items: 1, rarity: 'legendary' } }], minutes: 60, ...(run ? { run } : {}) },
   }) as unknown as RoomView;
-  const running = { choice: 1, state: 'active', at: new Date(t0).toISOString(), until: new Date(t0 + 3_600_000).toISOString(), from: 'r2' };
+  const running = { choice: 1, caId: 'doom-racer', state: 'active', at: new Date(t0).toISOString(), until: new Date(t0 + 3_600_000).toISOString(), from: 'r2' };
   const v = (room: RoomView) => ({ state: { currentRoom: 'r1' }, rooms: [room] }) as unknown as TeamView;
 
-  it('three trials to choose from: the CA name, its tier and prize, the task and what is given up in the confirm', () => {
+  it('three difficulties to pick, never the task (owner: pick the difficulty not knowing the task)', () => {
     const actions = ROOM_CONTENT.hall.actions(v(hall()), hall());
     expect(actions.map((a) => [a.label, a.note, a.args])).toEqual([
-      ['Fight Caves Speed-Chaser', 'Hard · an uncommon item', { slot: 0 }],
-      ['Doom Racer', 'Extreme · a rare item', { slot: 1 }],
-      ['Showboating', 'Prestige · a legendary item', { slot: 2 }],
+      ['Hard', 'an uncommon item', { slot: 0 }],
+      ['Extreme', 'a rare item', { slot: 1 }],
+      ['Prestige', 'a legendary item', { slot: 2 }],
     ]);
-    expect(actions[1]!.detail).toMatch(/^Defeat the Doom of Mokhaiotl levels 1-8 in less than 7:15\. Own it already\?/);
-    expect(actions[0]!.detail).not.toMatch(/Own it/); // a kill-time CA needs no repeat setting
-    expect([actions[1]!.spend, actions[1]!.gain]).toEqual([['the other two trials'], ['a rare item if you do it here within one hour']]);
-    expect(ROOM_CONTENT.hall.text(hall(), v(hall()))).toMatch(/within one hour/);
+    expect(actions[1]!.detail).toBe('A random Extreme Combat Achievement. You see which once you choose, and there is no changing it.');
+    expect([actions[1]!.spend, actions[1]!.gain]).toEqual([['the other two difficulties'], ['a rare item if you do it here within one hour']]);
+    expect(ROOM_CONTENT.hall.text(hall(), v(hall()))).toMatch(/unseen until you choose\. Complete it here within one hour/);
   });
 
-  it('a running trial names itself and counts down; done and spent close the Hall', () => {
+  it('once drawn, the trial is named with its task and counts down; done and spent close the Hall', () => {
     const room = hall(running);
     expect(hallStage(room, t0 + 60_000)).toBe('running');
     expect(hallMinutesLeft(running as never, t0 + 60_000)).toBe(59);
     expect(ROOM_CONTENT.hall.actions(v(room), room)).toEqual([]);
-    expect(ROOM_CONTENT.hall.text(room, v(room))).toMatch(/^Your trial: Doom Racer\. Defeat/);
+    expect(ROOM_CONTENT.hall.text(room, v(room))).toMatch(/^Your trial: Doom Racer\. Defeat .* Own it already\?/);
     expect(plaqueFor(v(room), t0 + 30 * 60_000)).toEqual({ title: 'Doom Racer', state: '30 min left' });
     expect(hallStage(room, t0 + 3_600_001)).toBe('spent');
     expect(hallStage(hall({ ...running, state: 'done' }))).toBe('done');

@@ -2,6 +2,13 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **The Hall is a blind pick (owner: "i want the teams to be able to pick the difficulty not knowing what task they will get"):**
+  - A Hall offers three difficulties (`Room.hall.slots`, from `ca.hall.slots`, now a flat tier list). The CA is drawn from that tier's enabled Hall CAs when the team confirms, from the room action's seeded stream, and stored as `HallRun.caId`.
+  - Each team gets its own draw, so another team's pick tells you nothing. The view never carries a CA before the pick.
+  - There is no changing it after the draw. The hero reveals it ("The champions set us <CA>!").
+  - Distinct activities across the three slots no longer matter, since only one CA is ever drawn.
+  - A Hall is generated only when every offered tier has at least one CA (`hallCanOffer`).
+
 - 2026-10-16 — **Hall of Champions UI (ca-07), owner-approved shape:**
   - The Hall uses the existing special-room modal, not a new panel. The trials are its buttons, with the tier and prize on a small line under each; the CA's task text only shows in the confirm step, which keeps the first view short.
   - After choosing, the modal steps aside so the hero's line is seen. The countdown lives on the task plaque.

@@ -1,6 +1,6 @@
 /** Pure board + team-state model. No hidden information is stripped here: that is the server's job (fog of war). */
 
-import type { Rarity, RelicId, RewardPool } from './rules.js';
+import type { DungeonTier, Rarity, RelicId, RewardPool } from './rules.js';
 
 export type RoomId = string;
 export type LabyrinthId = string;
@@ -59,7 +59,8 @@ export interface Room {
   /** A crypt's task (crypt-04, from `crypt.taskPool`): tracked only after the team pressed Start, and it holds them until done (§7a). */
   crypt?: { task: DropTask };
   /** A Hall's Combat Achievement objectives (ca tickets; ids for now). */
-  hall?: { challenges: string[] };
+  /** A Hall of Champions (ca-06): the three difficulties on offer; the CA is drawn when a team picks one. */
+  hall?: { slots: DungeonTier[] };
   /** Optional Combat Achievement bonus of a Monster Room (ca-04); counted in parallel with the task, only while in the room (sys-10). */
   caBonus?: { caId: string };
 }
@@ -116,12 +117,14 @@ export interface Board {
 
 /** Everything the server knows about a team's run. */
 /**
- * A team's trial in one Hall of Champions (ca-06): the chosen slot (0–2, the CA is `Room.hall.challenges[choice]`), and
+ * A team's trial in one Hall of Champions (ca-06): the chosen slot (0–2, a difficulty of `Room.hall.slots`), the CA drawn
+ * for it at that moment (`caId`, owner 2026-10-16: the team picks the difficulty without knowing the task), and
  * where it stands — `active` until `until` (ISO), then `done` (paid), `expired` (the hour ran out: the team was put back
  * in `from`) or `abandoned` (the team left the Hall). Anything but `active` means the Hall is spent for this team.
  */
 export interface HallRun {
   choice: number;
+  caId: string;
   state: 'active' | 'done' | 'expired' | 'abandoned';
   at: string;
   until: string;

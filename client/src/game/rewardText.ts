@@ -85,8 +85,8 @@ export const tierPrize = ({ items, rarity }: TierReward): string => (items === 1
 /** "One hour" / "45 minutes": the Hall's time limit in the hero's words (ca-07). */
 export const hallTime = (minutes: number): string => (minutes === 60 ? 'One hour' : minutes % 60 === 0 ? `${minutes / 60} hours` : `${minutes} minutes`);
 
-/** ca-07: the hero's line right after the team chose its Hall trial. */
-export const hallChosenLine = (caId: string, minutes: number): string => `${caById(caId)?.name ?? 'The trial'} it is. ${hallTime(minutes)}, and we do it here. Let's go!`;
+/** ca-07: the hero's line right after the pick — the first time the team learns which CA the Hall drew. */
+export const hallChosenLine = (caId: string, minutes: number): string => `The champions set us ${caById(caId)?.name ?? 'a trial'}! ${hallTime(minutes)}, and we do it here. Let's go!`;
 
 /** ca-07: the hero's line when the hour ran out and the team was put back outside the Hall. */
 export const HALL_EXPIRED_LINE = 'Out of time. The Hall is closed to us now.';

@@ -45,7 +45,7 @@ export function plaqueFor(view: TeamView, now = Date.now()): { title: string; li
   // ca-07: the Hall's running trial counts down on the plaque
   const trial = here.hall?.run;
   if (here.hall && trial) {
-    const title = caById(here.hall.challenges[trial.choice]!)?.name ?? here.name, stage = hallStage(here, now);
+    const title = caById(trial.caId)?.name ?? here.name, stage = hallStage(here, now);
     return { title, state: stage === 'running' ? `${hallMinutesLeft(trial, now)} min left` : stage === 'done' ? 'trial beaten' : 'Hall closed' };
   }
   return null;

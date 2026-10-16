@@ -10,6 +10,7 @@ updated: 2026-10-16
 - `ca.hall.slots` is a rule, checked as three non-empty tier lists.
 - The choose endpoint is the generic room action (`POST /api/game/room-action { room, action: 'choose', args: { slot } }`). A second choice is refused with "your team has chosen its trial here already".
 - The dev board's later labyrinths reshuffled (the Hall moved to a dead end); the first labyrinth is unchanged.
+- Owner 2026-10-16: blind pick. A Hall offers three difficulties and the CA is drawn at the pick (`HallRun.caId`); `hallTrials` became `hallCanOffer`.
 - Halls on the dev board: `catacombs-1-4` (Fight Caves Speed-Chaser / Egniol Diet II / Showboating), `volcano-4-6` (No toppings… / Wolf Puncher II / Showboating).
 
 **Goal:** A very rare Hall of Champions room offers three CA trials of rising tier; each team picks one, the other two close for that team, and completing it pays its reward.

@@ -1,4 +1,4 @@
-import { caById } from './ca.js';
+import { caById, DUNGEON_TIERS } from './ca.js';
 import { exits, otherEnd } from './engine.js';
 import { inShape, isSpecialKind, type Board, type RoomId } from './types.js';
 
@@ -32,10 +32,9 @@ export function validateBoard(board: Board): ValidationResult {
     if (isSpecialKind(room.kind) && room.task) problems.push(`${room.kind} room ${room.id} must not have a task`);
     if (room.kind === 'trial' && !room.trial?.task) problems.push(`trial room ${room.id} has no trial task`);
     if (room.kind === 'crypt' && !room.crypt?.task) problems.push(`crypt room ${room.id} has no crypt task`);
-    if (room.kind === 'hall') { // ca-06: three trials of distinct activities, in a dead end (one way in, no barrier)
-      const trials = (room.hall?.challenges ?? []).map((id) => caById(id));
-      if (trials.length !== 3 || trials.some((d) => !d?.contexts.includes('hall'))) problems.push(`hall ${room.id} needs three Hall CAs`);
-      else if (new Set(trials.map((d) => d!.activity)).size !== 3) problems.push(`hall ${room.id}: its three trials need three different activities`);
+    if (room.kind === 'hall') { // ca-06: three difficulties on offer, in a dead end (one way in, no barrier)
+      const slots = room.hall?.slots ?? [];
+      if (slots.length !== 3 || slots.some((t) => !DUNGEON_TIERS.includes(t))) problems.push(`hall ${room.id} needs three difficulties`);
       const ways = board.edges.filter((e) => e.from === room.id || e.to === room.id);
       if (ways.length !== 1 || ways[0]!.door) problems.push(`hall ${room.id} must be a dead end with an open way in`);
     }

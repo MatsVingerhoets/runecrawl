@@ -243,7 +243,7 @@ export function App() {
   const onBoardMove = useCallback((to: string) => {
     const { view: v, boss: b, onMove: move } = bossRef.current;
     const here = v?.rooms.find((r) => r.id === v.state.currentRoom);
-    if (here?.hall?.run && to !== here.id && hallStage(here) === 'running') { setLeaveHall({ to, trial: caById(here.hall.challenges[here.hall.run.choice]!)?.name ?? 'the trial' }); return; }
+    if (here?.hall?.run && to !== here.id && hallStage(here) === 'running') { setLeaveHall({ to, trial: caById(here.hall.run.caId)?.name ?? 'the trial' }); return; }
     if (v?.state.moves.some((m) => m.to === to && m.teleport) || (b.prompt?.kind === 'continue' && b.prompt.to === to)) b.reopen();
     else move(to);
   }, []);
