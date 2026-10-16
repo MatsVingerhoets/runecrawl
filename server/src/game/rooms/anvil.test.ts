@@ -4,6 +4,7 @@ import { DEFAULT_RULES, initialState, itemDef, type TeamState } from '@runecrawl
 import { initDb, schema, type DbHandle } from '../../db/index.js';
 import { placeholderBoard } from '../boards/placeholder.js';
 import type { GameContext } from '../service.js';
+import { acceptRewardForTeam } from '../rewards.js';
 import { roomAction } from './index.js';
 
 const handle: DbHandle | null = await initDb();
@@ -45,7 +46,7 @@ describe.skipIf(!handle)("the Smith's Anvil (room-types-08)", () => {
     expect((await state()).inventory).toEqual({ shield: 1, 'lucky-coin': 1 });
   });
 
-  it('forges two commons into one uncommon, logged as an anvil reward; only one of two presses at once wins', async () => {
+  it('forges two commons into one uncommon offered like a reward, logged once taken; only one of two presses at once wins', async () => {
     await stand({ shield: 2, 'smoke-bomb': 2 });
     const [a, b] = await Promise.all([forge(['shield', 'shield']), forge(['smoke-bomb', 'smoke-bomb'])]);
     const won = [a!, b!].flatMap((r) => (r.ok ? [r] : []));
@@ -55,8 +56,10 @@ describe.skipIf(!handle)("the Smith's Anvil (room-types-08)", () => {
     expect(detail.rarity).toBe('uncommon');
     expect(itemDef(detail.item)!.rarity).toBe('uncommon');
     const s = await state();
-    expect(s.inventory[detail.item]).toBe(1);
     expect(s.inventory[detail.gave[0]!]).toBe(0);
+    expect(s.pendingRewards).toEqual([expect.objectContaining({ source: 'anvil', room: anvil.id, items: [{ item: detail.item, rarity: 'uncommon' }] })]);
+    expect(await acceptRewardForTeam(handle!.db, red, userId, s.pendingRewards[0]!.id, undefined)).toMatchObject({ ok: true });
+    expect((await state()).inventory[detail.item]).toBe(1);
     const rows = await handle!.db.select().from(schema.rewardLog).where(and(eq(schema.rewardLog.eventId, event.id), eq(schema.rewardLog.source, 'anvil')));
     expect(rows).toEqual([expect.objectContaining({ room: anvil.id, rarity: 'uncommon', items: [{ item: detail.item, rarity: 'uncommon' }], userId })]);
   });

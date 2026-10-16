@@ -1,13 +1,13 @@
 /**
  * Smith's Anvil (room-types-08, `docs/DUNGEON-SYSTEMS.md` §7): the team lays two items of the same rarity on the anvil
- * and gets one random item of the next rarity from the general pool, straight into the inventory (no offer, so Greedy
- * Hands does not apply). Legendary items, runes and progression items cannot be forged. `rules.anvil.usesPerTeam`
+ * and gets one random item of the next rarity from the general pool, offered like a reward (owner 2026-10-16), leaning
+ * toward items the team does not have (`anvil.ownedWeight`). Legendary items, runes and progression items cannot be forged. `rules.anvil.usesPerTeam`
  * forges per anvil, counted in `TeamState.specialUses[room]`. Pure and seeded.
  */
-import { addUnit, consumeUnit, isProgression, isRune, itemDef, nextRarity } from './items.js';
+import { consumeUnit, isProgression, isRune, itemDef, nextRarity } from './items.js';
 import { roll } from './rewards.js';
 import type { EventRules, Rarity } from './rules.js';
-import type { Board, ItemType, RoomId, TeamState } from './types.js';
+import type { Board, ItemType, PendingReward, RoomId, TeamState } from './types.js';
 
 type Rules = Pick<EventRules, 'anvil' | 'rewards'>;
 
@@ -21,13 +21,21 @@ export const forgeable = (id: ItemType): boolean => {
 export const anvilUsesLeft = (state: Pick<TeamState, 'specialUses'>, room: RoomId, rules: Pick<EventRules, 'anvil'>): number =>
   Math.max(0, rules.anvil.usesPerTeam - (state.specialUses[room] ?? 0));
 
-export type ForgeResult = { ok: true; state: TeamState; gave: [ItemType, ItemType]; item: ItemType; rarity: Rarity } | { ok: false; reason: string };
+export type ForgeResult = { ok: true; state: TeamState; gave: [ItemType, ItemType]; pending: PendingReward; item: ItemType; rarity: Rarity } | { ok: false; reason: string };
+
+/** What the team already has (owner 2026-10-16: the forge prefers the rest): carried, armed, or waiting in an offer. */
+export const ownedItems = (state: Pick<TeamState, 'inventory' | 'armed' | 'pendingRewards'>): ItemType[] => [
+  ...new Set([...Object.keys(state.inventory).filter((id) => (state.inventory[id] ?? 0) > 0), ...state.armed.map((a) => a.item), ...state.pendingRewards.flatMap((p) => p.items.map((i) => i.item))]),
+];
 
 /**
  * One forge (`POST /api/game/room-action` anvil `forge { items: [a, b] }`): only in an anvil with a use left; two
- * owned units (two of the same id need two units), both forgeable and of one rarity. Any refusal spends nothing.
+ * owned units (two of the same id need two units; sealed units are spent last), both forgeable and of one rarity. The
+ * forged item is a `general` item of exactly the next rarity, an item the team already has weighted by
+ * `anvil.ownedWeight`, offered like any reward (owner 2026-10-16: it pops up like rewards do) — one item, no Greedy
+ * Hands alternatives, no Lucky Coin reroll (no roll spec). Any refusal spends nothing.
  */
-export function forgeAtAnvil(board: Board, state: TeamState, items: unknown, rules: Rules, rng: () => number): ForgeResult {
+export function forgeAtAnvil(board: Board, state: TeamState, items: unknown, rules: Rules, rng: () => number, o: { id: string; now: Date }): ForgeResult {
   const room = board.rooms[state.currentRoom];
   if (room?.kind !== 'anvil') return { ok: false, reason: 'there is no anvil here' };
   if (anvilUsesLeft(state, room.id, rules) < 1) return { ok: false, reason: 'your team has used this anvil already' };
@@ -39,9 +47,16 @@ export function forgeAtAnvil(board: Board, state: TeamState, items: unknown, rul
   const rarity = itemDef(a)!.rarity;
   if (itemDef(b)!.rarity !== rarity) return { ok: false, reason: 'both items must be of the same rarity' };
   const next = nextRarity(rarity)!;
-  const rolled = roll('general', rules, rng, { rarity: next, minRarity: next, maxRarity: next });
-  if (!rolled.ok) return { ok: false, reason: `the smith has no ${next} item to forge` };
   const spent = consumeUnit(consumeUnit(state, a), b);
-  const forged = addUnit(spent, rolled.item);
-  return { ok: true, state: { ...forged, specialUses: { ...forged.specialUses, [room.id]: (forged.specialUses[room.id] ?? 0) + 1 } }, gave: [a, b], item: rolled.item, rarity: next };
+  const rolled = roll('general', rules, rng, { rarity: next, minRarity: next, maxRarity: next, owned: { ids: ownedItems(spent), factor: rules.anvil.ownedWeight } });
+  if (!rolled.ok) return { ok: false, reason: `the smith has no ${next} item to forge` };
+  const pending: PendingReward = { id: o.id, source: 'anvil', stage: 'offer', room: room.id, items: [{ item: rolled.item, rarity: next }], mode: 'all', modifiers: [], createdAt: o.now.toISOString() };
+  return {
+    ok: true,
+    state: { ...spent, pendingRewards: [...spent.pendingRewards, pending], specialUses: { ...spent.specialUses, [room.id]: (spent.specialUses[room.id] ?? 0) + 1 } },
+    gave: [a, b],
+    pending,
+    item: rolled.item,
+    rarity: next,
+  };
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TeamView } from '@runecrawl/shared';
 import { anvilAsk, forgeableItems } from './AnvilForge';
 import { anvilForgeAction } from './specialRoom';
-import { forgedLine } from './rewardText';
+import { offerAsk } from './rewardText';
 
 const view = (inventory: Record<string, number>) => ({ state: { inventory } }) as unknown as TeamView;
 
@@ -18,8 +18,8 @@ describe("Smith's Anvil picker (room-types-08)", () => {
     expect(anvilAsk(view({ shield: 1, 'lucky-coin': 1, 'swap-stone': 2 }), [])).toBe('You have no two items of the same rarity to forge.');
     expect(anvilAsk(view({ 'lucky-coin': 2 }), ['lucky-coin', 'lucky-coin'])).toBe('Forge them into a random rare item?');
   });
-  it('sends the two items with the plain confirm; the hero names the forged item', () => {
+  it('sends the two items with the plain confirm; the forged item pops up as a reward from the smith', () => {
     expect(anvilForgeAction(['shield', 'smoke-bomb'])).toMatchObject({ id: 'forge', args: { items: ['shield', 'smoke-bomb'] }, sure: 'Are you sure? There is no going back.' });
-    expect(forgedLine('lucky-coin')).toBe('The smith forged us a Lucky Coin!');
+    expect(offerAsk({ source: 'anvil', items: [{ item: 'lucky-coin', rarity: 'uncommon' }], mode: 'all' } as never)).toBe('The smith forged this for you. Take it?');
   });
 });

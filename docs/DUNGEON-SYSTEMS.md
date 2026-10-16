@@ -200,6 +200,7 @@ teleport (boss) is reachable **without** runes, vaults or challenge doors, and H
 | joker | no | sacrifice 1 → 1 different random item of the same rarity (never the same id) | `joker.usesPerTeam` 1 |
 | shrine | no | activate (after seeing risk + reward) → next boss task +`shrine.bossDelta` (1), boss loot `shrine.reward` = { `extraRolls` 1, `minRarity` 'rare', `legendaryChanceBonus` 0.1 }; only this team | `shrine.*` |
 | vault | no | vault barrier: Vault Rune / Null Shard; inside `vault.reward` (dev: 1 guaranteed rare + 1 general roll), once per team | `vault.*` |
+| anvil (built 2026-10-16) | — | two items of one rarity → an offer of one `general` item of the next rarity; items the team has weigh `anvil.ownedWeight` (0.25); legendary, runes and bone items can't be forged; `anvil.usesPerTeam` per anvil |
 | ~~trial~~ | — | **REMOVED 2026-10-16 (owner): the Hall of Champions covers the optional hard challenge.** |
 | altar | no | offering table: common → reveal the task of every room next to the altar; uncommon → better next Monster reward; rare → next boss −1 (min 1) | `altar.offerings`, `altar.usesPerTeam` 1 |
 | ancient-portal | no | entering activates it for the team; with ≥ 2 active, travel between them from any active portal room | `portals.*` |

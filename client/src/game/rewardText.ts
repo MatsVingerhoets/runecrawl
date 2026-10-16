@@ -26,7 +26,7 @@ export const offerTitle = (p: PendingReward): string =>
 /** The question under an offer: where it came from, and what pressing the button does. */
 export function offerAsk(p: PendingReward): string {
   const ca = p.ca ? caById(p.ca) : undefined; // ca-02: name the Combat Achievement that paid it
-  const from = ca ? `Your reward for ${ca.name}` : p.source === 'boss' && p.place ? `Your ${ordinal(p.place)}-place reward for the boss` : p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.source === 'pouch' && p.pool ? `Your full Forager's Pouch, from the ${POOL_LABEL[p.pool] ?? p.pool}` : p.pool ? `From the ${POOL_LABEL[p.pool] ?? p.pool}` : 'Your reward';
+  const from = ca ? `Your reward for ${ca.name}` : p.source === 'boss' && p.place ? `Your ${ordinal(p.place)}-place reward for the boss` : p.source === 'scavenger' ? 'Your Scavenger Bag found this' : p.source === 'anvil' ? 'The smith forged this for you' : p.source === 'pouch' && p.pool ? `Your full Forager's Pouch, from the ${POOL_LABEL[p.pool] ?? p.pool}` : p.pool ? `From the ${POOL_LABEL[p.pool] ?? p.pool}` : 'Your reward';
   if (p.mode === 'pick-one') return `${from}. Pick one.`;
   return `${from}. ${p.items.length === 1 ? 'Take it?' : 'Take them?'}`;
 }
@@ -90,9 +90,6 @@ export const hallChosenLine = (caId: string, minutes: number): string => {
   const ca = caById(caId);
   return `The champions set us ${ca ? `${ca.name} at ${ca.boss}` : 'a trial'}! ${hallTime(minutes)}, and we do it here. Let's go!`;
 };
-
-/** room-types-08: the hero's line after a forge at the Smith's Anvil. */
-export const forgedLine = (item: string): string => `The smith forged us ${anItem(item)}!`;
 
 /** ca-07: the hero's line when the hour ran out and the team was put back outside the Hall. */
 export const HALL_EXPIRED_LINE = 'Out of time. The Hall is closed to us now.';

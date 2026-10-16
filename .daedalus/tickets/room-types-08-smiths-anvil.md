@@ -8,7 +8,8 @@ updated: 2026-10-16
 **BUILT 2026-10-16, waiting for the owner's verdict.** The engine follows the confirmed rules. The UI is the owner's option A: the picker sits inside the modal.
 - **UI:** `client/src/game/AnvilForge.tsx` sits inside `SpecialRoomModal`. It shows two "on the anvil" slots above the team's forgeable items (hotbar slot art, 48-px icons, a count). A click lays an item on the anvil; a click on the anvil takes it back. Once one item is down, items of other rarities grey out.
   - The ask line reads "Pick two items of the same rarity." → "Forge them into a random <next> item?", or "You have no two items of the same rarity to forge."
-  - **Forge** → the plain confirm "Are you sure? There is no going back." → the modal steps aside and the hero says "The smith forged us a <item>!".
+  - **Forge** → the plain confirm "Are you sure? There is no going back." → the forged item **pops up as a reward** (owner 2026-10-16): "The smith forged this for you. Take it?", Take it / Later. It is logged on taking, with no Lucky Coin reroll.
+  - **Dupe skew (owner):** items the team already has weigh `anvil.ownedWeight` (0.25) in the roll. Sealed units may be forged (owner).
   - Afterwards the modal says "Your team has used this anvil." `RoomView.anvil.usesLeft` drives that, and the modal text now says "runes" instead of "keys".
   - Preview: `/preview?scene=walk&room=sewers-4-5&items=shield:2,lucky-coin:2` (`&items=` fills the inventory; `__walk.open()` reopens the modal).
 - `shared/src/game/anvil.ts`: `forgeAtAnvil`, `forgeable`, `anvilUsesLeft`. Two units of one rarity in (two of the same id are allowed), and one `general` item of exactly the next rarity out, straight into the inventory. Legendary items, runes and progression (bone) items are refused. `anvil.usesPerTeam` (1) per anvil is counted in `specialUses`, and any refusal spends nothing.

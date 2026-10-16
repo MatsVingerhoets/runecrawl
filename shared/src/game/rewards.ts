@@ -17,6 +17,8 @@ export interface RollOptions {
   minRarity?: Rarity;
   maxRarity?: Rarity;
   excludeIds?: readonly ItemType[];
+  /** The weight of each of these items is multiplied by `factor` (room-types-08: the anvil prefers items the team lacks). */
+  owned?: { ids: readonly ItemType[]; factor: number };
 }
 
 export type RollResult = { ok: true; item: ItemType; rarity: Rarity } | { ok: false; reason: string };
@@ -69,7 +71,8 @@ export function roll(pool: RewardPool, rules: Rules, rng: () => number, opts: Ro
   const exclude = opts.excludeIds ?? [];
   for (const rarity of fallbackOrder(start, rules, min, max)) {
     const items = candidates(pool, rules, rarity, exclude);
-    const pick = weightedPick(items, (d) => itemWeight(pool, rules, d.id), rng);
+    const owned = opts.owned;
+    const pick = weightedPick(items, (d) => itemWeight(pool, rules, d.id) * (owned?.ids.includes(d.id) ? owned.factor : 1), rng);
     if (pick) return { ok: true, item: pick.id, rarity };
   }
   return { ok: false, reason: `nothing left to roll in the ${pool} pool` };

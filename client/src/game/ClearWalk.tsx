@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildTeamView, caById, chooseHallTrial, DEFAULT_RULES, forgeAtAnvil, hallLeft, initialState, move, teleport, type Board, type TeamState } from '@runecrawl/shared';
+import { buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, forgeAtAnvil, hallLeft, initialState, move, teleport, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
 import { nextSpeechId, speechStamp, type Speech } from './hotbarUse';
-import { forgedLine, hallChosenLine } from './rewardText';
+import { grantedLine, hallChosenLine } from './rewardText';
+import { RewardModal } from './RewardModal';
 import { SpecialRoomModal } from './SpecialRoomModal';
 import { hallStage, specialRoomHere, type RoomActionDef } from './specialRoom';
 import { PixiBoard } from './PixiBoard';
@@ -40,11 +41,10 @@ export default function ClearWalk() {
   const [hidden, setHidden] = useState<string | null>(null);
   const onAction = useCallback(async (a: RoomActionDef): Promise<true | { reason: string }> => {
     if (a.id === 'forge') { // room-types-08: the Smith's Anvil, played locally
-      const f = forgeAtAnvil(board, state, a.args?.items, DEFAULT_RULES, Math.random);
+      const f = forgeAtAnvil(board, state, a.args?.items, DEFAULT_RULES, Math.random, { id: `forge-${Date.now()}`, now: new Date() });
       if (!f.ok) return { reason: f.reason };
       setState(f.state);
-      setHidden(f.state.currentRoom);
-      setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, f.state, [])), text: forgedLine(f.item) });
+      setHidden(f.state.currentRoom); // the forged item pops up as a reward (owner)
       return true;
     }
     if (a.id !== 'choose') return { reason: 'Not in this preview.' };
@@ -55,6 +55,15 @@ export default function ClearWalk() {
     const run = r.state.ca.halls[r.state.currentRoom]!;
     setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, r.state, [])), text: hallChosenLine(run.caId, DEFAULT_RULES.ca.hall.timeLimitMinutes) });
     return true;
+  }, [board, state]);
+  // room-types-08: an open offer (the anvil's forged item) pops up like in the game; taking it is local too
+  const [offerHidden, setOfferHidden] = useState<string | null>(null);
+  const offer = state.pendingRewards.find((p) => p.id !== offerHidden);
+  const onAccept = useCallback((id: string, pick?: number) => {
+    const r = acceptReward(state, id, pick);
+    if (!r.ok) return;
+    setState(r.state);
+    setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, r.state, [])), text: grantedLine(r.granted) });
   }, [board, state]);
   const [leave, setLeave] = useState<{ to: string; trial: string } | null>(null);
   const walk = useCallback((to: string) => {
@@ -69,7 +78,8 @@ export default function ClearWalk() {
       <p className="hint">Click a neighbouring room to walk in · click your own room to clear it · <a href="/preview?scene=walk">start over</a></p>
       <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} onMove={walk} onHere={() => (here ? setHidden(null) : onHere())} clearBarriers />
       <div className="play-task"><TaskPlaque view={view} /></div>
-      {here && hidden !== here.id && !leave && <SpecialRoomModal key={here.id} view={view} room={here} onAction={onAction} onClose={() => setHidden(here.id)} />}
+      {here && hidden !== here.id && !leave && !offer && <SpecialRoomModal key={here.id} view={view} room={here} onAction={onAction} onClose={() => setHidden(here.id)} />}
+      {offer && <RewardModal pending={offer} onChoose={() => {}} onAccept={onAccept} onClose={() => setOfferHidden(offer.id)} />}
       {leave && <HallLeaveModal trial={leave.trial} onLeave={() => { onMove(leave.to); setLeave(null); }} onStay={() => setLeave(null)} />}
     </main>
   );
