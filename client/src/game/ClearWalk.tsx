@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, type Board, type TeamState } from '@runecrawl/shared';
+import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
@@ -27,14 +27,19 @@ export default function ClearWalk() {
     const base = { ...s, inventory: { ...s.inventory, ...items } };
     const entry = { id: 'preview-pool', source: 'monster', stage: 'choose-pool' as const, room: at ?? s.currentRoom, items: [], mode: 'all' as const, modifiers: [], createdAt: new Date().toISOString() };
     const filled = new URLSearchParams(window.location.search).get('reward') === 'pool' ? drawPoolOffer({ ...base, pendingRewards: [entry] }, entry, DEFAULT_RULES, Math.random).state : base;
-    return at && board.rooms[at] ? { ...filled, currentRoom: at, visited: [at], currentRoomDone: !board.rooms[at].task } : filled;
+    if (!at || !board.rooms[at]) return filled;
+    // room-types-11: a held rune opens the barriers next to the start room, as if the team had used it (the preview has no hotbar)
+    let placed: TeamState = { ...filled, currentRoom: at, visited: [at], currentRoomDone: !board.rooms[at].task };
+    for (const m of availableMoves(board, placed)) {
+      const opened = m.door ? openDoor(board, placed, m.to) : null; // before the room is cleared every move reads 'task-incomplete'
+      if (opened?.ok) placed = opened.state;
+    }
+    return placed;
   });
   const view = useMemo(() => buildTeamView(board, state, []), [board, state]);
   const [speech, setSpeech] = useState<Speech | null>(null);
   useCaBonusLine(view, setSpeech);
-  const onMove = useCallback((to: string) => setState((prev) => {
-    const opened = openDoor(board, prev, to); // room-types-11: a held Vault Rune opens the vault barrier on the way in (preview only)
-    const s = opened.ok ? opened.state : prev;
+  const onMove = useCallback((to: string) => setState((s) => {
     const r = move(board, s, to);
     if (r.ok) return lootVaultOn(board, s, hallLeft(s, r.state), DEFAULT_RULES, Math.random, { id: `vault-${Date.now()}`, now: new Date() }); // ca-07: walking out of the Hall gives a running trial up; room-types-11: a vault pops up its treasure
     if (r.reason === 'use-teleport') { const tp = teleport(board, s); if (tp.ok) return tp.state; }

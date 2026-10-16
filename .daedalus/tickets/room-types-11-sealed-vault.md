@@ -12,7 +12,7 @@ updated: 2026-10-16
 - No room modal for the vault: the pop-up is all (a "you emptied this vault" panel would be text with nothing to do). The "choose k of n" mode and the preview of an unopened vault's reward were not built — nobody asked for them; ask the owner if wanted.
 - Fixed on the way: a take-all offer with several items listed them twice ("Also yours: …"); that line now shows only next to a Greedy Hands pick.
 - Tests: `shared/src/game/vault.test.ts`, `server/src/game/rooms/vault.test.ts`. Desktop only (owner).
-- Try it: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-6-6&items=rune:vault:1 → clear the room, walk west into the vault.
+- Try it: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-6-6&items=rune:vault:1 → the held rune opens the barrier at the start (the preview has no hotbar); click your room to clear it, then click the room to the west.
 
 **Goal:** A Sealed Vault is a locked dead end that pays guaranteed premium loot, once per team, to whoever opens its door.
 
