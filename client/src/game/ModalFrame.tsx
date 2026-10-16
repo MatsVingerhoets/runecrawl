@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Rarity } from '@runecrawl/shared';
 import { ItemShowcase } from './ItemShowcase';
-import { BUTTON_MIN, buttonArt, CREST_RISE, DIVIDER_MIN, dividerArt, MODAL_COLORS, MODAL_MIN, modalArt, PANEL_MIN, panelArt, PLAQUE_MIN, plaqueArt, STAGE, stageArt, type ArtGrid } from './modalFrame';
+import { BUTTON_MIN, buttonArt, CREST_RISE, DIVIDER_MIN, dividerArt, MODAL_COLORS, MODAL_MIN, modalArt, PANEL_MIN, panelArt, PLAQUE_MIN, plaqueArt, STAGE, stageArt, type ArtGrid, type ButtonLook } from './modalFrame';
 
 /** 1 art px = 2 screen px, the board's density (owner, 2026-10-01). */
 const SCALE = 2;
@@ -119,7 +119,7 @@ export function ModalDivider() {
 }
 
 interface ModalButtonProps {
-  look: 'use' | 'cancel';
+  look: Exclude<ButtonLook, 'disabled'>;
   disabled?: boolean;
   onClick?: () => void;
   children: ReactNode;

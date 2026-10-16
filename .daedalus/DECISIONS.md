@@ -2,6 +2,8 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-16 — **Hall difficulty buttons go from greyish red to clear red (owner):** button looks `hard` / `extreme` / `prestige` (`modalFrame.ts` `TIER_SHIFT`) keep the Use button's gold ring and shift its red face in HSL: saturation × 0.3 / 0.7 / 1.25 and lightness × 1.05 / 1.05 / 1.25, hover twins included. They're derived rather than hand-picked, so a later Use-red tweak carries over.
+
 - 2026-10-16 — **The Hall is a blind pick (owner: "i want the teams to be able to pick the difficulty not knowing what task they will get"):**
   - A Hall offers three difficulties (`Room.hall.slots`, from `ca.hall.slots`, now a flat tier list). The CA is drawn from that tier's enabled Hall CAs when the team confirms, from the room action's seeded stream, and stored as `HallRun.caId`.
   - Each team gets its own draw, so another team's pick tells you nothing. The view never carries a CA before the pick.

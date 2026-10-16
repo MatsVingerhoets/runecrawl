@@ -7,7 +7,7 @@
  */
 
 /** Palette keys → UI neutral rows (ITEM-MODAL.md §3b). */
-export const MODAL_COLORS: Readonly<Record<string, string>> = {
+const BASE_COLORS: Readonly<Record<string, string>> = {
   o: '#2c1f10', // outline
   j: '#6f5a40', s: '#977c5a', m: '#b89b75', l: '#cdb48c', // stone: joint / shade, mid-dark, block, lit edge
   p: '#e3c590', P: '#e8d9b0', q: '#c29d68', // parchment page, its lit rim, its shaded rim
@@ -26,6 +26,37 @@ export const MODAL_COLORS: Readonly<Record<string, string>> = {
   // hover (owner, 2026-10-01: option 1): the face one shade lighter — key + "1" is the lit twin of that key
   T1: '#b9423a', k1: '#6a1d20', u1: '#752322', v1: '#6d1d1d', B1: '#8f2a26', x1: '#862625', z1: '#842424',
   S1: '#8a6849', M1: '#523a2c', V1: '#5a3d2d', W1: '#4e3628', N1: '#6e4e38', X1: '#6a4b36', U1: '#634532',
+};
+
+/** The red face of the Use button (and its hover twins): what the tier looks recolour. The gold ring stays. */
+const FACE_KEYS = ['T', 'k', 'u', 'v', 'B', 'x', 'z'];
+export type TierLook = 'hard' | 'extreme' | 'prestige';
+/**
+ * ca-07 (owner 2026-10-16: "going from grayish red to clear red from hard to prestige"): the Hall's difficulty buttons
+ * share the Use button's face, shifted in HSL — saturation × `sat`, lightness × `light` — so Hard reads greyish, Prestige
+ * a clear red, Extreme in between.
+ */
+export const TIER_SHIFT: Readonly<Record<TierLook, { sat: number; light: number }>> = {
+  hard: { sat: 0.3, light: 1.05 },
+  extreme: { sat: 0.7, light: 1.05 },
+  prestige: { sat: 1.25, light: 1.25 },
+};
+function shift(hex: string, { sat, light }: { sat: number; light: number }): string {
+  const n = parseInt(hex.slice(1), 16), [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255) as [number, number, number];
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  const h = d === 0 ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const S = Math.min(1, s * sat), L = Math.min(1, l * light), C = (1 - Math.abs(2 * L - 1)) * S, X = C * (1 - Math.abs((h % 2) - 1)), m = L - C / 2;
+  const [R, G, B] = h < 1 ? [C, X, 0] : h < 2 ? [X, C, 0] : h < 3 ? [0, C, X] : h < 4 ? [0, X, C] : h < 5 ? [X, 0, C] : [C, 0, X];
+  return `#${[R, G, B].map((c) => Math.round((c + m) * 255).toString(16).padStart(2, '0')).join('')}`;
+}
+/** The full palette: the base keys plus `<key>.<tier>` (and its hover twin `<key>.<tier>1`) for each tier look. */
+export const MODAL_COLORS: Readonly<Record<string, string>> = {
+  ...BASE_COLORS,
+  ...Object.fromEntries((Object.keys(TIER_SHIFT) as TierLook[]).flatMap((tier) => FACE_KEYS.flatMap((k) => [
+    [`${k}.${tier}`, shift(BASE_COLORS[k]!, TIER_SHIFT[tier])],
+    [`${k}.${tier}1`, shift(BASE_COLORS[`${k}1`]!, TIER_SHIFT[tier])],
+  ]))),
 };
 
 /** A grid of palette keys, null = transparent. */
@@ -339,7 +370,7 @@ export function dividerArt(W: number, H: number): ArtGrid {
   return g;
 }
 
-export type ButtonLook = 'use' | 'cancel' | 'disabled';
+export type ButtonLook = 'use' | 'cancel' | 'disabled' | TierLook;
 /** Buttons are 15 × n reference pixels, each 2 × 2 art px (60 screen px tall — the reference's size at our modal width). */
 export const BUTTON_MIN = { w: 40, h: 30 };
 
@@ -348,7 +379,15 @@ const BUTTON_KEYS: Record<ButtonLook, string[]> = {
   use: ['Y', 'A', 'Q', 'O', 'Z', 'T', 'k', 'u', 'v', 'B', 'x', 'z', 'x'],
   cancel: ['C', 'f', 'h', 'F', 'C', 'S', 'M', 'V', 'W', 'N', 'X', 'U', 'X'],
   disabled: ['c', 'c', 'c', 'c', 'c', 's', 'j', 'j', 'j', 'j', 'j', 'j', 's'],
+  ...tierKeys('hard'),
+  ...tierKeys('extreme'),
+  ...tierKeys('prestige'),
 };
+/** A tier look: the Use button's gold ring with its face keys swapped for the tier's shifted twins (`TIER_SHIFT`). */
+function tierKeys(tier: TierLook): Record<TierLook, string[]> {
+  const [ring0, ring1, ring2, ring3, glint, ...face] = ['Y', 'A', 'Q', 'O', 'Z', 'T', 'k', 'u', 'v', 'B', 'x', 'z', 'x'];
+  return { [tier]: [ring0!, ring1!, ring2!, ring3!, glint!, ...face.map((k) => `${k}.${tier}`)] } as Record<TierLook, string[]>;
+}
 
 /**
  * A modal button (item-modal-02), copied from the owner's reference (owner, 2026-10-01: "copy the buttons exactly"):
@@ -368,7 +407,7 @@ export function buttonArt(look: ButtonLook, pressed = false, hover = false) {
     const [bTop, bLeft, bRight, bBottom, fill, lower, last, spot] = lit ? face.map((k) => `${k}1`) : face;
     const uw = Math.floor(W / 2), uh = Math.floor(H / 2);
     const u = grid(uw, uh);
-    const r = rng(uw * 31 + (look === 'use' ? 1 : look === 'cancel' ? 2 : 3));
+    const r = rng(uw * 31 + (look === 'cancel' ? 2 : look === 'disabled' ? 3 : 1)); // a tier look keeps the Use button's spots
     const spots = new Set(Array.from({ length: Math.floor(uw / 9) }, () => `${3 + Math.floor(r() * (uw - 6))},${3 + Math.floor(r() * (uh - 6))}`));
     for (let y = 0; y < uh; y++) for (let x = 0; x < uw; x++) {
       const l = x, t = y, rr = uw - 1 - x, b = uh - 1 - y;

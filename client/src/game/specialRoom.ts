@@ -1,5 +1,6 @@
 import { caById, isSpecialKind, RELIC_TEXT, type HallRun, type RoomView, type SpecialKind, type TeamView } from '@runecrawl/shared';
 
+import type { TierLook } from './modalFrame';
 import { hallTime, tierPrize } from './rewardText';
 
 /**
@@ -15,6 +16,8 @@ export interface RoomActionDef {
   args?: Record<string, unknown>;
   /** Why it cannot be pressed right now (the button greys out and the line shows under it). */
   disabled?: string;
+  /** The button's colours (ca-07: a Hall difficulty, greyish red → clear red); the Use red otherwise. */
+  look?: TierLook;
   /** A small line under the button (ca-07: a Hall trial's tier and prize). */
   note?: string;
   /** Shown above the trade in the confirm step (ca-07: the CA's own task text). */
@@ -94,7 +97,7 @@ const HALL: RoomContent = {
     return slots.map(({ tier, reward }, slot) => {
       const prize = tierPrize(reward);
       return {
-        id: 'choose', label: TIER_NAME[tier], args: { slot }, note: prize,
+        id: 'choose', label: TIER_NAME[tier], look: tier, args: { slot }, note: prize,
         detail: `A random ${TIER_NAME[tier]} Combat Achievement. You see which once you choose, and there is no changing it.`,
         spend: ['the other two difficulties'],
         gain: [`${prize} if you do it here within ${hallTime(minutes).toLowerCase()}`],
