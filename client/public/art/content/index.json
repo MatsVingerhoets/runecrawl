@@ -352,6 +352,14 @@
     "note": "room-types-17: the evil jester's idle loop (owner 2026-10-17: \"make him animate a bit\") — RD rd_advanced_animation__idle on content_joker_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs, frame 7/7 (8 fps)."
   },
   {
+    "name": "content_shrine_01",
+    "w": 40,
+    "h": 38,
+    "screenW": 40,
+    "screenH": 38,
+    "note": "room-types-17 / board-hd-06: the Cursed Shrine — a low stone block with a horned skull, two green-flame candles, red runes and moss, matching the approved modal icon; RD take 4 (art/PROMPTS.md batch 19, rd_pro__default 48 × 40, expansion off), background → transparent and trimmed only (scripts/content-props.mjs); primary slot."
+  },
+  {
     "name": "content_entrance_01",
     "w": 20,
     "h": 16,

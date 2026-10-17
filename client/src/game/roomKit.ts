@@ -811,6 +811,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_anvil_01: { w: 48, h: 38 },
   content_joker_01: { w: 36, h: 43 },
   content_joker_f00: { w: 36, h: 43 },
+  content_shrine_01: { w: 40, h: 38 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -861,6 +862,7 @@ export interface RoomContentConfig {
 const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
   anvil: ['content_anvil_01'],
   joker: ['content_joker_f00', 'content_joker_01'], // the idle loop, else the still
+  shrine: ['content_shrine_01'],
 };
 /**
  * room-types-17 (owner 2026-10-17: "add more stuff … stuff in the corners, item stands, different kinds of racks"): decor

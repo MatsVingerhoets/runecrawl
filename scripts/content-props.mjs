@@ -9,7 +9,8 @@ import { PNG } from 'pngjs';
  * background colour still counts as background — wider for takes with near-white specks on the outline. */
 const PICKED = {
   // the smith's tool rack and forge cooler were removed, owner 2026-10-17: "it really does not fit. just keep the anvil"
-  content_joker_01: { take: 'content_jester-take2.png', tol: 90, pocket: 1 }, // the Joker's Room: a full sinister jester (owner: "instead of just the hat show a full jester which looks a bit evil"), 40 × 48 canvas — IN REVIEW
+  content_joker_01: { take: 'content_jester-take2.png', tol: 90, pocket: 1 },
+  content_shrine_01: { take: 'content_shrine-take4.png', tol: 90, pocket: 1 }, // the Cursed Shrine, 48 × 40 canvas (takes 1–3 cropped / off-icon) — IN REVIEW // the Joker's Room: a full sinister jester (owner: "instead of just the hat show a full jester which looks a bit evil"), 40 × 48 canvas — IN REVIEW
 };
 
 for (const [name, { take, tol, pocket = 4 }] of Object.entries(PICKED)) {
