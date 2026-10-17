@@ -99,7 +99,7 @@ export function scoutedPlaque(view: TeamView, room: string | null): Plaque | nul
 export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' | null | undefined): 'chest' | 'chest-empty' | 'prompt' | 'special' | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
   if (!here) return null;
-  if (here.chest?.mimic) return 'special'; // room-types-04: a mimic the team found reopens its modal
+  if (here.chest?.mimic || here.bait?.task) return 'special'; // room-types-04 / 07: a found mimic or a rival's bait reopens its modal
   if (here.chest) return here.chest.emptied ? 'chest-empty' : 'chest';
   if (bossPrompt) return 'prompt';
   if (here.kind && isSpecialKind(here.kind)) return 'special'; // room-types-03: reopens the room's modal

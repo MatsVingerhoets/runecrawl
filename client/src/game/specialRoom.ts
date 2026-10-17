@@ -37,6 +37,8 @@ export interface RoomContent {
   actions: (view: TeamView, room: RoomView) => RoomActionDef[];
   /** The line above the buttons when it is not the default question (e.g. "Finish the task to get out."). */
   ask?: (view: TeamView, room: RoomView) => string | null;
+  /** The closing button's label when "Leave it" would be wrong (a Bait Chest cannot be left). */
+  close?: string;
 }
 
 /** The crypt's state for this team (crypt-04): not started, started (held inside), or cleared (holds the relic). */
@@ -117,8 +119,8 @@ const HALL: RoomContent = {
 
 const none = (): RoomActionDef[] => [];
 
-/** The rooms with a modal: the special rooms, and a chest once the team found its mimic (room-types-04). */
-export type ModalKind = SpecialKind | 'chest';
+/** The rooms with a modal: the special rooms, a chest once the team found its mimic (room-types-04), a rival's Bait Chest that caught the team (room-types-07). */
+export type ModalKind = SpecialKind | 'chest' | 'bait';
 
 /** "Mimic: 2 Bones" → "2 Bones". */
 const mimicAsk = (title: string): string => title.replace(/^Mimic:\s*/i, '');
@@ -197,6 +199,18 @@ export const ROOM_CONTENT: Record<ModalKind, RoomContent> = {
     },
     ask: (_view, room) => (room.chest?.mimic?.progress ? 'Finish the fight here.' : null),
   },
+  // room-types-07 (owner 2026-10-17): the catch pops up as a modal too, with the hero's line; nothing to choose
+  bait: {
+    title: 'Bait Chest',
+    icon: 'ui_item_bait_chest_01',
+    text: (room) => {
+      const task = room.bait?.task;
+      return `A rival team left a Bait Chest here, and it caught you! Get ${task ? mimicAsk(task.title) : 'its drops'} here to beat it. Only then do your drops count for this room. It pays nothing.`;
+    },
+    actions: none,
+    ask: () => 'Beat it here.',
+    close: 'Fight it',
+  },
 };
 
 /** The Blood Altar's one action (room-types-14): the item destroyed, with the plain confirm. */
@@ -228,6 +242,7 @@ export const anvilForgeAction = (items: readonly string[]): RoomActionDef => ({ 
  */
 export function specialRoomHere(view: TeamView): (RoomView & { kind: ModalKind }) | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
+  if (here?.bait?.task) return { ...here, kind: 'bait' } as unknown as RoomView & { kind: 'bait' }; // room-types-07: a rival's Bait Chest caught the team here (its own modal, the room stays a Monster Room)
   if (here?.kind === 'chest') return here.chest?.mimic ? (here as RoomView & { kind: 'chest' }) : null; // room-types-04: a mimic the team found
   return here?.kind && isSpecialKind(here.kind) && here.kind !== 'vault' ? (here as RoomView & { kind: SpecialKind }) : null;
 }

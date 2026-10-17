@@ -124,7 +124,7 @@ export function SpecialRoomModal({ view, room, onAction, onClose, onAim, confirm
                 </div>
               ))}
               {actions.filter((a) => a.disabled).map((a) => <p key={`${a.id}-why`} className="modal-reason">{a.label}: {a.disabled}</p>)}
-              <ModalButton look="cancel" onClick={close}>Leave it</ModalButton>
+              <ModalButton look="cancel" onClick={close}>{content.close ?? 'Leave it'}</ModalButton>
             </>
           )}
         </ModalFrame>

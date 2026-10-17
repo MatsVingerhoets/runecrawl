@@ -16,6 +16,18 @@ describe('special room modal (room-types-03)', () => {
     expect(specialRoomHere(view('anvil', 'r2'))).toBeNull(); // walked on: the open condition is gone
   });
 
+  it("a rival's Bait Chest that caught the team opens its own modal; it cannot be left (room-types-07)", () => {
+    const task = { title: 'Mimic: 2 Bones', options: [[{ items: ['Bones'], count: 2 }]] };
+    const caught = { state: { currentRoom: 'r1' }, rooms: [{ id: 'r1', labyrinth: 'l', name: 'x', kind: 'task', bait: { task, progress: {} } }] } as unknown as TeamView;
+    const here = specialRoomHere(caught)!;
+    expect(here.kind).toBe('bait');
+    expect(ROOM_CONTENT.bait.text(here, caught)).toMatch(/Get 2 Bones here to beat it/);
+    expect(ROOM_CONTENT.bait.actions(caught, here)).toEqual([]);
+    expect(ROOM_CONTENT.bait.close).toBe('Fight it');
+    const placed = { state: { currentRoom: 'r1' }, rooms: [{ id: 'r1', labyrinth: 'l', name: 'x', kind: 'task', bait: { mine: true } }] } as unknown as TeamView;
+    expect(specialRoomHere(placed)).toBeNull(); // the placer's own trap: nothing to fight
+  });
+
   it('every kind has a title', () => {
     for (const kind of SPECIAL_KINDS) expect(ROOM_CONTENT[kind].title).toBeTruthy();
   });
