@@ -53,10 +53,10 @@ export default function ClearWalk() {
   const [speech, setSpeech] = useState<Speech | null>(null);
   const [hovered, setHovered] = useState<string | null>(null); // room-types-14: hover a scouted room for its task
   useCaBonusLine(view, setSpeech);
-  // room-types-07: `&bait=<id>,<id>` (or `*`) — a rival left a Bait Chest in those rooms; walking in springs it, as on the server
+  // room-types-07: `&bait=<id>,<id>` (or `all`) — a rival left a Bait Chest in those rooms; walking in springs it, as on the server
   const baitTraps = useMemo(() => {
     const ids = (new URLSearchParams(window.location.search).get('bait') ?? '').split(',');
-    const rooms = ids.includes('*') ? Object.values(board.rooms).filter((r) => r.kind === 'task').map((r) => r.id) : ids.filter((id) => board.rooms[id]); // `*`: every Monster Room
+    const rooms = ids.includes('*') || ids.includes('all') ? Object.values(board.rooms).filter((r) => r.kind === 'task').map((r) => r.id) : ids.filter((id) => board.rooms[id]); // `all` (or `*`): every Monster Room
     return rooms.map((room) => ({ room, team: 'rival' }));
   }, [board]);
   const onMove = useCallback((to: string) => setState((s) => {
