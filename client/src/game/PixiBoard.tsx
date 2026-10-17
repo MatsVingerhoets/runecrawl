@@ -5,7 +5,7 @@ import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamV
 import { agoLabel } from './ago';
 import { posKey } from './hotbarUse';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
+import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -460,6 +460,13 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
   }
   for (const part of cell.content) {
     if (!hasArt(part.name)) continue;
+    if (part.shadow) { // room-types-17: the floor shadow under an object standing straight on the floor
+      const g = new Graphics();
+      for (const r of groundShadow(part)) g.rect(r.x, r.y, r.w, r.h);
+      g.fill({ color: 0x000000, alpha: GROUND_SHADOW_ALPHA });
+      g.tint = darken(0xffffff, dim);
+      sprites.addChild(g);
+    }
     const sp = partSprite(part); // animated when the part has frames (a known mimic breathing, room-types-05)
     sp.position.set(part.x, part.y);
     sp.tint = darken(0xffffff, dim);

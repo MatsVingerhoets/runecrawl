@@ -50,6 +50,8 @@ export interface Part {
   frames?: readonly string[];
   fps?: number;
   phase?: number;
+  /** room-types-17: draw a pixel floor shadow under this part (`groundShadow`) */
+  shadow?: boolean;
 }
 
 /** FNV-1a: a stable per-room number so a room keeps its variant across renders. */
@@ -811,7 +813,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_anvil_01: { w: 48, h: 38 },
   content_joker_01: { w: 36, h: 43 },
   content_joker_f00: { w: 36, h: 43 },
-  content_shrine_01: { w: 44, h: 40 },
+  content_shrine_01: { w: 38, h: 36 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -881,6 +883,26 @@ export const DECOR_SLOTS: Record<DecorSlotName, ContentSlot> = {
 export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string; slot: DecorSlotName }[]>> = {
 };
 
+/**
+ * room-types-17 (owner 2026-10-17: the shrine "on the floor is a bit weird"): objects that stand straight on the floor get a
+ * floor shadow drawn by the board (never baked into the RD art). The anvil carries its own under its slab.
+ */
+export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_shrine_01']);
+export const GROUND_SHADOW_ALPHA = 0.4;
+/**
+ * The floor shadow under a part as crisp pixel rows (a flat ellipse, 2 px wider than the part on each side, 3 rows down
+ * and 2 up from its bottom edge): drawn under the part, so only the rim beside and below it shows.
+ */
+export function groundShadow(p: Rect): Rect[] {
+  const rx = p.w / 2 + 2, ry = 3, cx = p.x + p.w / 2, cy = p.y + p.h - 1;
+  const rows: Rect[] = [];
+  for (let dy = -2; dy <= ry; dy++) {
+    const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2)));
+    if (half > 0) rows.push({ x: Math.round(cx - half), y: cy + dy, w: 2 * half, h: 1 });
+  }
+  return rows;
+}
+
 /** room-types-17: special-room sprites that are standing FIGURES, not objects — drawn on the enemy slot (40 × 48, on the floor), like a monster. */
 export const SPECIAL_FIGURES: ReadonlySet<string> = new Set(['content_joker_f00', 'content_joker_01']); // the sinister jester (owner 2026-10-17)
 
@@ -905,7 +927,7 @@ export function resolveContent(content: RoomContent, available: readonly string[
 /** The sprite parts of a content config, each standing on its slot's contact point (placement rules, ticket 4). */
 export function configParts(config: RoomContentConfig): Part[] {
   const parts: Part[] = [];
-  const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(CONTENT_LOOPS[name] ? { ...CONTENT_LOOPS[name], phase: 0 } : {}) }); };
+  const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(CONTENT_LOOPS[name] ? { ...CONTENT_LOOPS[name], phase: 0 } : {}), ...(GROUND_SHADOW.has(name) ? { shadow: true } : {}) }); };
   put(config.sprite, config.sprite && SPECIAL_FIGURES.has(config.sprite) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary);
   // room-types-07: with a bait mimic the pair shares the centre lane — the mimic left, the enemy right, one baseline
   const pair = config.mimic && config.enemy ? BAIT_PAIR_SHIFT : 0;

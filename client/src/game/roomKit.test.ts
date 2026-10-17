@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS } from './roomKit';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, groundShadow } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -300,7 +300,13 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     const joker = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01'], 'Joker'));
     expect(joker).toEqual([expect.objectContaining({ name: 'content_joker_01', ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);
     // the Cursed Shrine: an object on the primary slot
-    expect(configParts(resolveContent({ kind: 'shrine' }, [...ART, 'content_shrine_01'], 'Shrine'))).toEqual([expect.objectContaining({ name: 'content_shrine_01', ...slotRect(CONTENT_SLOTS.primary, 44, 40) })]);
+    expect(configParts(resolveContent({ kind: 'shrine' }, [...ART, 'content_shrine_01'], 'Shrine'))).toEqual([expect.objectContaining({ name: 'content_shrine_01', shadow: true, ...slotRect(CONTENT_SLOTS.primary, 38, 36) })]);
+    // its floor shadow: crisp 1-px rows, wider than the shrine, reaching 3 rows below its bottom edge, symmetric
+    const shrine = slotRect(CONTENT_SLOTS.primary, 38, 36);
+    const rows = groundShadow(shrine);
+    expect(Math.max(...rows.map((r) => r.w))).toBeGreaterThan(38);
+    expect(Math.max(...rows.map((r) => r.y))).toBe(shrine.y + shrine.h - 1 + 3);
+    for (const r of rows) { expect(r.h).toBe(1); expect(r.x + r.w / 2).toBeCloseTo(shrine.x + shrine.w / 2, 0); }
     // …animated once its RD idle frames exist (owner: "make him animate a bit")
     const idle = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01', 'content_joker_f00'], 'Joker'));
     expect(idle).toEqual([expect.objectContaining({ name: 'content_joker_f00', frames: JESTER_FRAMES, fps: JESTER_FPS, ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);

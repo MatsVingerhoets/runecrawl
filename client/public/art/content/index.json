@@ -353,11 +353,11 @@
   },
   {
     "name": "content_shrine_01",
-    "w": 44,
-    "h": 40,
-    "screenW": 44,
-    "screenH": 40,
-    "note": "room-types-17 / board-hd-06: the Cursed Shrine, carved from the room's own sandstone (owner 2026-10-17: the grey take \"does not look like it belongs to the room\"): RD take 5 (art/PROMPTS.md batch 19, rd_pro__default 48 × 40, the room's wall as reference image + room-tone palette), background → transparent and trimmed only (scripts/content-props.mjs); primary slot."
+    "w": 38,
+    "h": 36,
+    "screenW": 38,
+    "screenH": 36,
+    "note": "room-types-17 / board-hd-06: the Cursed Shrine, front-on in the room's darker stone with a pale skull (owner 2026-10-17: fit the room, sit right on the floor) — RD take 6 (art/PROMPTS.md batch 19, rd_pro__default 48 × 48, the room's wall as reference image + room palette with white), background → transparent and trimmed only (scripts/content-props.mjs); primary slot, board-drawn floor shadow (GROUND_SHADOW)."
   },
   {
     "name": "content_entrance_01",
