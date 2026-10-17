@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT } from './roomKit';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -296,6 +296,9 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith')).toMatchObject({ sprite: 'content_anvil_01', reward: undefined });
     // just the anvil (owner 2026-10-17: the tool rack and forge cooler "really does not fit")
     expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith').decor).toBeUndefined();
+    // the Joker's Room shows a standing jester on the enemy slot, not an object on the primary slot
+    const joker = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01'], 'Joker'));
+    expect(joker).toEqual([expect.objectContaining({ name: 'content_joker_01', ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);
   });
   it('swapping a sprite name changes only that part; unknown names draw nothing', () => {
     const a = configParts({ type: 'chest', sprite: 'content_chest_01', label: 'Chest' });
@@ -356,7 +359,7 @@ describe('content placement rules (ticket 4)', () => {
   it('every registered content sprite fits its slot and stands on the contact point', () => {
     for (const [name, size] of Object.entries(CONTENT)) {
       const decor = Object.values(SPECIAL_DECOR).flat().find((d) => d!.name === name);
-      const slot = decor ? DECOR_SLOTS[decor.slot] : name.startsWith('content_key') ? CONTENT_SLOTS.reward : name.startsWith('enemy_') ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary;
+      const slot = decor ? DECOR_SLOTS[decor.slot] : name.startsWith('content_key') ? CONTENT_SLOTS.reward : name.startsWith('enemy_') || SPECIAL_FIGURES.has(name) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary;
       expect(size.w, name).toBeLessThanOrEqual(slot.maxW);
       expect(size.h, name).toBeLessThanOrEqual(slot.maxH);
       const r = slotRect(slot, size.w, size.h);

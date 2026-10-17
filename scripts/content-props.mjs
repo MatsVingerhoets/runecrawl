@@ -1,25 +1,26 @@
-// room-types-17 (owner 2026-10-17: the smith's room dressing — "use RD for this too … stuff in the corners, item stands,
-// different kinds of racks"): RD room props, installed EXACTLY as generated — never redrawn or recoloured. The only steps:
-// the white background becomes transparent (flood fill from every edge pixel, plus enclosed white pockets of ≥ 4 px, e.g.
-// between a rack's posts), and the canvas is trimmed to the prop so it stands on its decor slot's contact point.
+// room-types-17: RD special-room sprites and props (owner 2026-10-17: "use RD for this too"), installed EXACTLY as generated — never redrawn or recoloured. The only steps:
+// the white background becomes transparent (flood fill from every edge pixel, plus enclosed pockets of the exact
+// background colour), and the canvas is trimmed so it stands on its slot's contact point.
 // Usage: node scripts/content-props.mjs → art/gen/content_<prop>.png
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
-/** prop sprite → the picked take in art/gen/candidates (art/PROMPTS.md batch 19). */
+/** prop sprite → the picked take in art/gen/candidates (art/PROMPTS.md batch 19), and how far (summed RGB) from the take's own
+ * background colour still counts as background — wider for takes with near-white specks on the outline. */
 const PICKED = {
-  // none installed: the smith's tool rack (take 4) and forge cooler (take 1) were removed, owner 2026-10-17: "it really does not fit. just keep the anvil"
+  // the smith's tool rack and forge cooler were removed, owner 2026-10-17: "it really does not fit. just keep the anvil"
+  content_joker_01: { take: 'content_jester-take2.png', tol: 90, pocket: 1 }, // the Joker's Room: a full sinister jester (owner: "instead of just the hat show a full jester which looks a bit evil"), 40 × 48 canvas — IN REVIEW
 };
 
-for (const [name, take] of Object.entries(PICKED)) {
+for (const [name, { take, tol, pocket = 4 }] of Object.entries(PICKED)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
   const { width: W, height: H } = png;
   const ch = png.data.length / (W * H);
   const rgba = new Uint8Array(W * H * 4);
   for (let i = 0; i < W * H; i++) { for (let c = 0; c < 3; c++) rgba[i * 4 + c] = png.data[i * ch + c]; rgba[i * 4 + 3] = 255; }
-  // the take's own background colour (its corner, e.g. #fdfdfd), ±6: near-white art (the cooler's steam, #eff3f7) stays
+  // the take's own background colour (its corner, e.g. #fdfdfd) within `tol`; enclosed near-white art (a pale face) is never reached
   const bg = [rgba[0], rgba[1], rgba[2]];
-  const isBg = (j) => Math.abs(rgba[j * 4] - bg[0]) + Math.abs(rgba[j * 4 + 1] - bg[1]) + Math.abs(rgba[j * 4 + 2] - bg[2]) <= 6;
+  const isBg = (j) => Math.abs(rgba[j * 4] - bg[0]) + Math.abs(rgba[j * 4 + 1] - bg[1]) + Math.abs(rgba[j * 4 + 2] - bg[2]) <= tol;
   const seen = new Uint8Array(W * H);
   const fill = (starts) => {
     const region = [], stack = starts.filter((j) => !seen[j] && isBg(j));
@@ -39,7 +40,9 @@ for (const [name, take] of Object.entries(PICKED)) {
   for (let x = 0; x < W; x++) edge.push(x, (H - 1) * W + x);
   for (let y = 0; y < H; y++) edge.push(y * W, y * W + W - 1);
   for (const j of fill(edge)) rgba[j * 4 + 3] = 0;
-  for (let j = 0; j < W * H; j++) if (!seen[j] && isBg(j)) { const r = fill([j]); if (r.length >= 4) for (const k of r) rgba[k * 4 + 3] = 0; }
+  // enclosed pockets of the exact background colour (±6), `pocket` px or more (e.g. between a rack's posts, a speck by a shoe)
+  const isExact = (j) => Math.abs(rgba[j * 4] - bg[0]) + Math.abs(rgba[j * 4 + 1] - bg[1]) + Math.abs(rgba[j * 4 + 2] - bg[2]) <= 6;
+  for (let j = 0; j < W * H; j++) if (!seen[j] && isExact(j)) { const r = fill([j]).filter(isExact); if (r.length >= pocket) for (const k of r) rgba[k * 4 + 3] = 0; }
   let x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rgba[(y * W + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const out = new PNG({ width: x1 - x0 + 1, height: y1 - y0 + 1 });
