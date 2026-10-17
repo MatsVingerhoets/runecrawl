@@ -11,3 +11,5 @@ Acceptance criteria:
 - [ ] list of every content sprite to redo agreed with the owner (incl. the mimic's idle loop: RD animation or the script loop on an HD chest)
 - [ ] each sprite approved in a real room, installed untouched
 - [ ] placement rules of `CONTENT-KIT.md` §5b still met
+
+2026-10-17: owner folded `room-types-17` (special-room art) into this round — the special-room sprites are made in this RD style first (anvil first), then the rest of the content.

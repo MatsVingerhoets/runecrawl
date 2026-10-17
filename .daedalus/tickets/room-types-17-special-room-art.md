@@ -1,11 +1,13 @@
 ---
 title: Draw content sprites for the special rooms
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-17
 ---
 
-**Goal:** Every special room shows its own content sprite drawn through the content kit, replacing the placeholder labels and markers.
+**Goal:** Every special room shows its own content sprite, made in the Board HD Retro Diffusion style (owner 2026-10-17: folded together with `board-hd-06`, so nothing is drawn twice).
+
+**2026-10-17 change (owner: "fold them together is the way to go"):** the sprites are RD takes per `art/BOARD-HD.md` (content layer, item-icon richness, 1× density, RD output untouched), not hand-authored content-kit sprites; the content-kit palette / closed-mimic rules below are superseded. Order: Smith's Anvil first (one test take, estimate first), then one at a time with the owner's OK. Takes logged in `art/PROMPTS.md` batch 19.
 
 **Description:** Owner brief 2026-10-01 and the owner art process: spec first, one sprite at a time approved in a real room, `art/CONTENT-KIT.md` is the strict reference, never whole painted rooms. `docs/DUNGEON-SYSTEMS.md` §10. The mimic chest's closed state must be identical to the normal chest (`content-kit-03`) so it cannot be spotted; only the revealed state differs.
 
