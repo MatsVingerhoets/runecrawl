@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ChunkMotion, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT } from './roomKit';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -294,6 +294,10 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     for (const kind of ['anvil', 'crypt', 'ancient-portal'] as const) expect(resolveContent({ kind, enemy: 'enemy_skeleton_01' }, ART, 'Smith')).toMatchObject({ type: 'empty', enemy: undefined, sprite: undefined });
     // room-types-17: once its art exists the anvil room draws the anvil in the centre
     expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith')).toMatchObject({ sprite: 'content_anvil_01', reward: undefined });
+    // the smith's props on their decor slots, never over the doorways or the hero's spot
+    const smith = resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01', 'content_toolrack_01'], 'Smith');
+    expect(smith.decor).toEqual([{ name: 'content_toolrack_01', slot: 'backRight' }]);
+    expect(configParts(smith).map((p) => p.name)).toEqual(['content_anvil_01', 'content_toolrack_01']);
   });
   it('swapping a sprite name changes only that part; unknown names draw nothing', () => {
     const a = configParts({ type: 'chest', sprite: 'content_chest_01', label: 'Chest' });
@@ -343,9 +347,18 @@ describe('content placement rules (ticket 4)', () => {
     expect(CONTENT_SLOTS.primary.cx).toBe(CELL / 2); // the subject is centred in the room
     expect(CONTENT_SLOTS.enemy.cx).toBe(CELL / 2);
   });
+  it('room-types-17: decor slots stay clear of the centre lane, the door pieces and each other', () => {
+    const back = Object.values(DECOR_SLOTS).map(slotBounds);
+    for (const r of back) {
+      expect(disjoint(r, slotBounds(CONTENT_SLOTS.primary))).toBe(true);
+      for (const k of WEAR_KEEP_OUT) expect(disjoint(r, k)).toBe(true);
+    }
+    expect(disjoint(back[0]!, back[1]!)).toBe(true);
+  });
   it('every registered content sprite fits its slot and stands on the contact point', () => {
     for (const [name, size] of Object.entries(CONTENT)) {
-      const slot = name.startsWith('content_key') ? CONTENT_SLOTS.reward : name.startsWith('enemy_') ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary;
+      const decor = Object.values(SPECIAL_DECOR).flat().find((d) => d!.name === name);
+      const slot = decor ? DECOR_SLOTS[decor.slot] : name.startsWith('content_key') ? CONTENT_SLOTS.reward : name.startsWith('enemy_') ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary;
       expect(size.w, name).toBeLessThanOrEqual(slot.maxW);
       expect(size.h, name).toBeLessThanOrEqual(slot.maxH);
       const r = slotRect(slot, size.w, size.h);

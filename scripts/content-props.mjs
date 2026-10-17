@@ -1,0 +1,47 @@
+// room-types-17 (owner 2026-10-17: the smith's room dressing — "use RD for this too … stuff in the corners, item stands,
+// different kinds of racks"): RD room props, installed EXACTLY as generated — never redrawn or recoloured. The only steps:
+// the white background becomes transparent (flood fill from every edge pixel, plus enclosed white pockets of ≥ 4 px, e.g.
+// between a rack's posts), and the canvas is trimmed to the prop so it stands on its decor slot's contact point.
+// Usage: node scripts/content-props.mjs → art/gen/content_<prop>.png
+import fs from 'node:fs';
+import { PNG } from 'pngjs';
+
+/** prop sprite → the picked take in art/gen/candidates (art/PROMPTS.md batch 19). */
+const PICKED = {
+  content_toolrack_01: 'content_toolrack-take2.png', // the smith's tool rack: tongs, hammer, file (IN REVIEW)
+};
+
+for (const [name, take] of Object.entries(PICKED)) {
+  const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
+  const { width: W, height: H } = png;
+  const ch = png.data.length / (W * H);
+  const rgba = new Uint8Array(W * H * 4);
+  for (let i = 0; i < W * H; i++) { for (let c = 0; c < 3; c++) rgba[i * 4 + c] = png.data[i * ch + c]; rgba[i * 4 + 3] = 255; }
+  const isBg = (j) => rgba[j * 4] > 235 && rgba[j * 4 + 1] > 235 && rgba[j * 4 + 2] > 235;
+  const seen = new Uint8Array(W * H);
+  const fill = (starts) => {
+    const region = [], stack = starts.filter((j) => !seen[j] && isBg(j));
+    for (const j of stack) seen[j] = 1;
+    while (stack.length) {
+      const j = stack.pop(); region.push(j);
+      const x = j % W, y = (j / W) | 0;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const n = ny * W + nx; if (seen[n] || !isBg(n)) continue;
+        seen[n] = 1; stack.push(n);
+      }
+    }
+    return region;
+  };
+  const edge = [];
+  for (let x = 0; x < W; x++) edge.push(x, (H - 1) * W + x);
+  for (let y = 0; y < H; y++) edge.push(y * W, y * W + W - 1);
+  for (const j of fill(edge)) rgba[j * 4 + 3] = 0;
+  for (let j = 0; j < W * H; j++) if (!seen[j] && isBg(j)) { const r = fill([j]); if (r.length >= 4) for (const k of r) rgba[k * 4 + 3] = 0; }
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rgba[(y * W + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const out = new PNG({ width: x1 - x0 + 1, height: y1 - y0 + 1 });
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.data.set(rgba.subarray((y * W + x) * 4, (y * W + x) * 4 + 4), ((y - y0) * out.width + x - x0) * 4);
+  fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(out));
+  console.log('wrote', name, `${out.width} × ${out.height}`, 'from', take);
+}

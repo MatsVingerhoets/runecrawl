@@ -809,6 +809,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
+  content_toolrack_01: { w: 38, h: 39 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -835,6 +836,8 @@ export interface RoomContentConfig {
   sprite?: string;
   /** a task room's enemy in the centre lane */
   enemy?: string;
+  /** room-types-17: a special room's props on their decor slots */
+  decor?: readonly { name: string; slot: DecorSlotName }[];
   /** a reward in the right lane */
   reward?: string;
   /** room-types-07: the bait's mimic, beside the enemy (or alone in the centre) */
@@ -848,6 +851,21 @@ export interface RoomContentConfig {
 /** room-types-17 (folded into board-hd-06, owner 2026-10-17): the special rooms' board sprites, RD takes in the Board HD style, one at a time. */
 const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
   anvil: ['content_anvil_01'],
+};
+/**
+ * room-types-17 (owner 2026-10-17: "add more stuff … stuff in the corners, item stands, different kinds of racks"): decor
+ * slots for a special room's RD props, around the centre subject and clear of the four doorways and the hero's spot
+ * (bottom centre). Back slots stand against the top wall, starting at the floor line (the wall band holds the north doorway's
+ * footprint). Contact = bottom centre, like every content slot.
+ */
+export type DecorSlotName = 'backLeft' | 'backRight';
+export const DECOR_SLOTS: Record<DecorSlotName, ContentSlot> = {
+  backRight: { maxW: 38, maxH: 40, cx: FLOOR_RECT.x + FLOOR_RECT.w - 2 - 19, cy: FLOOR_RECT.y + 40, lane: 'right' }, // x 104–142, contact (123, 64)
+  backLeft: { maxW: 38, maxH: 40, cx: FLOOR_RECT.x + 2 + 19, cy: FLOOR_RECT.y + 40, lane: 'left' }, // x 18–56, contact (37, 64)
+};
+/** A special room's props, one per decor slot, each an RD take installed by scripts/content-props.mjs. */
+export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string; slot: DecorSlotName }[]>> = {
+  anvil: [{ name: 'content_toolrack_01', slot: 'backRight' }],
 };
 /** room-types-17: a special room's side prop on the right lane (the hand-drawn smith's tools were rejected; RD props to come). */
 const SPECIAL_SIDE: Partial<Record<RoomKindLike, readonly string[]>> = {};
@@ -866,7 +884,8 @@ export function resolveContent(content: RoomContent, available: readonly string[
   // special rooms (room-types-01) have no content art yet (room-types-17): an empty room, never a Monster Room
   const type: RoomContentConfig['type'] = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? 'chest' : content.kind === 'boss' ? 'boss' : content.kind !== 'task' ? 'empty' : enemy || label ? 'task' : 'empty';
   const mimic = content.kind === 'task' && content.baitMimic ? CONTENT_BY_ROLE.chestMimic.find((n) => available.includes(n)) : undefined;
-  return { type, sprite, enemy, reward, label, marker, ...(mimic ? { mimic } : {}) };
+  const decor = SPECIAL_DECOR[content.kind]?.filter((d) => available.includes(d.name));
+  return { type, sprite, enemy, reward, label, marker, ...(mimic ? { mimic } : {}), ...(decor?.length ? { decor } : {}) };
 }
 
 /** The sprite parts of a content config, each standing on its slot's contact point (placement rules, ticket 4). */
@@ -879,6 +898,7 @@ export function configParts(config: RoomContentConfig): Part[] {
   put(config.mimic, pair ? { ...CONTENT_SLOTS.enemy, cx: CONTENT_SLOTS.enemy.cx - pair } : CONTENT_SLOTS.primary);
   put(config.enemy, pair ? { ...CONTENT_SLOTS.enemy, cx: CONTENT_SLOTS.enemy.cx + pair } : CONTENT_SLOTS.enemy);
   put(config.reward, CONTENT_SLOTS.reward);
+  for (const d of config.decor ?? []) put(d.name, DECOR_SLOTS[d.slot]);
   return parts;
 }
 

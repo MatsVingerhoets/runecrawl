@@ -119,14 +119,16 @@ export function mazeLayout(
         ? resolveContent({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, chestMimic: !!r.chest?.mimic, baitMimic: !!r.bait?.known, reward: r.reward, enemy: r.enemy }, available, r.name ?? '', state === 'known' ? 'unknown' : undefined)
         : { type: 'empty', label: '' };
       const doors = { north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0) };
+      const content = configParts(config);
       cells.push({
         x, y, id: r?.id, state, key, ...(intel ? { intel } : {}),
         ...doors,
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
-        overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames, doors),
+        // room-types-17: no wear under a room's props (a rubble pile under the tool rack)
+        overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames, doors).filter((o) => !content.some((c) => o.x < c.x + c.w && c.x < o.x + o.w && o.y < c.y + c.h && c.y < o.y + o.h)),
         config,
-        content: configParts(config),
+        content,
       });
       if (!r) continue;
       for (const [dx, dy, dir] of [[1, 0, 'h'], [0, 1, 'v']] as const) {

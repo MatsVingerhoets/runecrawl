@@ -14029,6 +14029,14 @@
       "$comment": "room-types-17 / board-hd-06: the Smith's Anvil on the primary slot of an anvil room — RD take 2 (art/PROMPTS.md batch 19, rd_pro__default 48 × 40) with owner-asked edits (2026-10-17): the sandstone block removed, the anvil on the shared stone slab (scripts/lib/content-slab.mjs) (scripts/content-anvil.mjs), 48 × 38."
     },
     {
+      "name": "content_toolrack_01",
+      "file": "content_toolrack_01.png",
+      "w": 38,
+      "h": 39,
+      "optional": true,
+      "$comment": "room-types-17: the Smith's room tool rack (tongs, hammer, file) on the backRight decor slot — RD take 2 (art/PROMPTS.md batch 19, rd_pro__default 48 × 48, expansion off), white → transparent and trimmed only (scripts/content-props.mjs)."
+    },
+    {
       "name": "content_entrance_01",
       "file": "content_entrance_01.png",
       "w": 40,
