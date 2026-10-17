@@ -31980,11 +31980,11 @@
     "h": 32
    }
   },
-  "content_anvil_03": {
+  "overlay_wall_crack_02": {
    "frame": {
     "x": 447,
     "y": 3577,
-    "w": 40,
+    "w": 12,
     "h": 30
    },
    "rotated": false,
@@ -31992,37 +31992,37 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 40,
+    "w": 12,
     "h": 30
    },
    "sourceSize": {
-    "w": 40,
+    "w": 12,
     "h": 30
    }
   },
-  "overlay_wall_crack_02": {
+  "content_anvil_03": {
    "frame": {
-    "x": 488,
+    "x": 460,
     "y": 3577,
-    "w": 12,
-    "h": 30
+    "w": 36,
+    "h": 28
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 12,
-    "h": 30
+    "w": 36,
+    "h": 28
    },
    "sourceSize": {
-    "w": 12,
-    "h": 30
+    "w": 36,
+    "h": 28
    }
   },
   "overlay_floor_crack_06": {
    "frame": {
-    "x": 501,
+    "x": 497,
     "y": 3577,
     "w": 14,
     "h": 28
@@ -32042,7 +32042,7 @@
   },
   "boss_sunglow_01_f1": {
    "frame": {
-    "x": 516,
+    "x": 512,
     "y": 3577,
     "w": 40,
     "h": 26
@@ -32062,7 +32062,7 @@
   },
   "boss_sunglow_01_f2": {
    "frame": {
-    "x": 557,
+    "x": 553,
     "y": 3577,
     "w": 40,
     "h": 26
@@ -32082,7 +32082,7 @@
   },
   "boss_sunglow_01_f3": {
    "frame": {
-    "x": 598,
+    "x": 594,
     "y": 3577,
     "w": 40,
     "h": 26
@@ -32102,7 +32102,7 @@
   },
   "boss_sunglow_01_f4": {
    "frame": {
-    "x": 639,
+    "x": 635,
     "y": 3577,
     "w": 40,
     "h": 26
@@ -32122,7 +32122,7 @@
   },
   "boss_sunglow_01_f5": {
    "frame": {
-    "x": 680,
+    "x": 676,
     "y": 3577,
     "w": 40,
     "h": 26
@@ -32142,7 +32142,7 @@
   },
   "overlay_corner_rubble_02": {
    "frame": {
-    "x": 721,
+    "x": 717,
     "y": 3577,
     "w": 26,
     "h": 26
@@ -32162,7 +32162,7 @@
   },
   "overlay_wall_crack_01": {
    "frame": {
-    "x": 748,
+    "x": 744,
     "y": 3577,
     "w": 12,
     "h": 26
@@ -32182,7 +32182,7 @@
   },
   "wall_top_01": {
    "frame": {
-    "x": 761,
+    "x": 757,
     "y": 3577,
     "w": 128,
     "h": 24
@@ -32202,7 +32202,7 @@
   },
   "door_top_01": {
    "frame": {
-    "x": 890,
+    "x": 886,
     "y": 3577,
     "w": 48,
     "h": 24
@@ -32222,7 +32222,7 @@
   },
   "content_chest_01": {
    "frame": {
-    "x": 939,
+    "x": 935,
     "y": 3577,
     "w": 32,
     "h": 24
@@ -32242,7 +32242,7 @@
   },
   "overlay_collapse_01": {
    "frame": {
-    "x": 972,
+    "x": 968,
     "y": 3577,
     "w": 24,
     "h": 24
@@ -32262,7 +32262,7 @@
   },
   "overlay_collapse_02": {
    "frame": {
-    "x": 997,
+    "x": 993,
     "y": 3577,
     "w": 24,
     "h": 24
@@ -34123,7 +34123,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "runecrawl-32.png?v=aa8fc2eb15",
+  "image": "runecrawl-32.png?v=75df205a0e",
   "format": "RGBA8888",
   "size": {
    "w": 1024,

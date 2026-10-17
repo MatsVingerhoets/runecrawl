@@ -812,7 +812,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
   content_anvil_02: { w: 36, h: 32 },
-  content_anvil_03: { w: 40, h: 30 },
+  content_anvil_03: { w: 36, h: 28 },
   content_joker_01: { w: 36, h: 43 },
   content_joker_f00: { w: 36, h: 43 },
   content_shrine_01: { w: 38, h: 36 },
@@ -864,7 +864,7 @@ export interface RoomContentConfig {
 
 /** room-types-17 (folded into board-hd-06, owner 2026-10-17): the special rooms' board sprites, RD takes in the Board HD style, one at a time. */
 const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
-  anvil: ['content_anvil_03', 'content_anvil_02', 'content_anvil_01'], // 03: RD take 6 with the plinth cut short by hand (owner); 02: take 6 as generated; 01: the RD take on the hand-drawn slab
+  anvil: ['content_anvil_03', 'content_anvil_02', 'content_anvil_01'], // 03: RD take 4 (the v5 anvil) with the plinth cut short by hand (owner); 02: take 4 as generated; 01: the RD take on the hand-drawn slab
   joker: ['content_joker_f00', 'content_joker_01'], // the idle loop, else the still
   shrine: ['content_shrine_01'],
 };

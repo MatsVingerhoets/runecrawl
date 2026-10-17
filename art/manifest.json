@@ -14039,10 +14039,10 @@
     {
       "name": "content_anvil_03",
       "file": "content_anvil_03.png",
-      "w": 40,
-      "h": 30,
+      "w": 36,
+      "h": 28,
       "optional": true,
-      "$comment": "room-types-17: the Smith's Anvil with its stone plinth cut short BY HAND on the owner's call (2026-10-17: \"i dont want to waste more creds on it. can you try to manually shorten the stone it is sitting on?\") — content_anvil_02 (RD take 6) with the plinth top lowered to the feet and five stone rows dropped below them (scripts/content-anvil-short.mjs); the iron is untouched; board-drawn floor shadow."
+      "$comment": "room-types-17: the Smith's Anvil with a shorter stone plinth, cut by hand on the owner's call (\"can you try to manually shorten the stone\"; then \"https://runecrawl-dev.matsv.me/art/anvil-v5-room.png … this is the one i want to lessen the height for\" — same width and length). RD take 4 (content_anvil_02): plinth top beside the anvil moved from row 7 to row 14, rows 23–24 and 28–29 dropped; the take's own pixels, no new colours (scripts/content-anvil-short.mjs). Board-drawn floor shadow."
     },
     {
       "name": "content_joker_01",
