@@ -1,12 +1,13 @@
 ---
-title: Regenerate ToA room content in HD
+title: Regenerate all room content sprites in HD
 status: todo
 created: 2026-10-11
-updated: 2026-10-11
+updated: 2026-10-17
 ---
 
-Entrance, chest closed + open, key, skeleton at item-icon richness (`art/BOARD-HD.md` loudest layer), new room as reference. Blocked by: board-hd-04-doors-gates.
+Owner 2026-10-17: **every content sprite needs work** — part of the Board HD redesign (detailed RD artwork, as done for the floor and the items). Today's hand-authored content-kit sprites are stand-ins until then: entrance, chest closed + open, the breathing mimic (`content_mimic_f*`, approved "for now"), key, skeleton and other enemies, plus special-room art (`room-types-17`). Spec `art/BOARD-HD.md` (loudest layer, item-icon richness); the approved HD room is the reference. RD rules: cost estimate first, one sprite at a time, never edit RD output.
 
 Acceptance criteria:
+- [ ] list of every content sprite to redo agreed with the owner (incl. the mimic's idle loop: RD animation or the script loop on an HD chest)
 - [ ] each sprite approved in a real room, installed untouched
 - [ ] placement rules of `CONTENT-KIT.md` §5b still met

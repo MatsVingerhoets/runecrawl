@@ -1,5 +1,9 @@
 # Content kit — visual specification (Epic: Egyptian Tomb Content Asset Integration)
 
+> **Owner 2026-10-17: all content sprites made with this kit need work.** They are stand-ins until the Board HD redesign
+> (`art/BOARD-HD.md`, ticket `board-hd-06`) regenerates them as detailed RD artwork, like the floor and the items;
+> room rubble (`board-hd-05`) and floors (`board-hd-10`) are redone in the same round.
+
 > Ticket `content-kit-01`. Binding for every sprite that is placed INSIDE a room or corridor:
 > entrance, chest, keys, rewards, enemies, interactables, markers. The **approved room kit
 > (`art/ROOM-KIT.md`, `floor_base_01`, `wall_*_01`, corners, doors, corridors) is the source of

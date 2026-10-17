@@ -98,10 +98,11 @@ heroes, never on the floor.
 | 2 | `board-hd-02` | top wall band (carved) | 2 | $0.36 |
 | 3 | `board-hd-03` | side walls, bottom wall, 4 corners | 3 | $0.54 |
 | 4 | `board-hd-04` | door pieces + corridors (cut from the floor — done under board-hd-01); gates: removed 2026-10-13, fresh start pending | 2 | $0.36 |
-| 5 | `board-hd-05` | wear: a small set (~6) of generated marks, or none | 2–3 | $0.54 |
-| 6 | `board-hd-06` | content: entrance, chest closed + open, key, skeleton | 6 | $1.08 |
+| 5 | `board-hd-05` | rubble / wear: redo (owner 2026-10-17), a small generated set | 2–3 | $0.54 |
+| 6 | `board-hd-06` | content: **all** content sprites (owner 2026-10-17) — entrance, chest closed + open, mimic, key, enemies, special-room art | 6 | $1.08 |
 | 7 | `board-hd-07` | boss room: back wall, corners, path, dais, pillars, braziers | 6–8 | $1.44 |
 | 8 | `board-hd-08` | boss door frames + Warden + portal (animations: priced separately first) | — | quote |
+| 10 | `board-hd-10` | floors redone (owner 2026-10-17; scope: ToA only or per board, to agree) | — | quote |
 | 9 | `board-hd-09` | cleanup: old half-size parts out, docs, captures at 1920 + 1280 | — | $0 |
 
 Static parts ≈ **$5–6**; the animated pieces (#8) are quoted on their own before anything is spent.
