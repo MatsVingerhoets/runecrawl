@@ -183,9 +183,16 @@ export const ROOM_CONTENT: Record<ModalKind, RoomContent> = {
       if (!m) return 'Just a chest.';
       const prize = m.items === 1 ? 'one item' : `${m.items} items`;
       if (m.progress) return `Your team is fighting the mimic. Get ${mimicAsk(m.task.title)} here to beat it and it pays ${prize}. Walk out and the fight starts over.`;
-      return `The chest is a mimic! Get ${mimicAsk(m.task.title)} here to beat it and it pays ${prize}. Leave it and it waits for you.`;
+      // room-types-05: the Mimic Detector found it, so it can be robbed instead
+      const steal = m.steal ? ` Or steal ${m.steal === 1 ? 'one item' : `${m.steal} items`} without the fight: your Mimic Detector showed you how.` : '';
+      return `The chest is a mimic! Get ${mimicAsk(m.task.title)} here to beat it and it pays ${prize}.${steal} Leave it and it waits for you.`;
     },
-    actions: (_view, room) => (room.chest?.mimic && !room.chest.mimic.progress ? [{ id: 'fight', label: 'Fight', sure: 'Fight the mimic?', spend: [], gain: [] }] : []),
+    actions: (_view, room) => {
+      const m = room.chest?.mimic;
+      if (!m || m.progress) return [];
+      const fight: RoomActionDef = { id: 'fight', label: 'Fight', sure: 'Fight the mimic?', spend: [], gain: [] };
+      return m.steal ? [fight, { id: 'steal', label: 'Steal', sure: 'Steal from the mimic? It stays behind for good.', spend: [], gain: [] }] : [fight];
+    },
     ask: (_view, room) => (room.chest?.mimic?.progress ? 'Finish the fight here.' : null),
   },
 };

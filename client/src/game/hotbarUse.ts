@@ -130,6 +130,8 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
       if (detail.cursed === 'room') return 'Cursed! Their task just got heavier.';
       if (detail.cursed === 'next-monster') return 'Cursed! Their next task will be heavier.';
       if (detail.picked === true) return 'Crack! The barrier gave way.';
+      if (detail.mimic === true) return 'That chest is a mimic! Now we know how to rob it.'; // room-types-05
+      if (detail.mimic === false) return 'That chest is just a chest.';
       return stole ? `Got it! Their ${stole} is ours now.` : null;
     case 'armed':
       return ARMED_LINES[String(detail.armed)] ?? 'Armed and waiting.';

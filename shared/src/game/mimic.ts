@@ -70,3 +70,36 @@ export function mimicRewardOn(before: TeamState, after: TeamState, rules: Parame
   if (!built.ok) return { state: done, pending: null };
   return { state: { ...built.state, pendingRewards: [...built.state.pendingRewards, built.pending] }, pending: built.pending };
 }
+
+/** room-types-05: whether the Mimic Detector answered for the chest in `room` (a detected mimic may be stolen from). */
+export const mimicDetected = (state: Pick<TeamState, 'intel'>, room: RoomId): boolean => state.intel[room]?.detected === true;
+
+/**
+ * Mimic Detector (room-types-05): asks one chest the team knows (visited, in sight, or on its map) and has not emptied
+ * whether it is a mimic; the answer is this team's intel. A chest already answered — detected, or a mimic found by
+ * opening it — is refused (the item kept).
+ */
+export function detectMimic(board: Board, state: TeamState, room: RoomId, known: ReadonlySet<RoomId>): { ok: true; state: TeamState; mimic: boolean } | { ok: false; reason: string } {
+  const r = board.rooms[room];
+  if (!r?.chest || !known.has(room)) return { ok: false, reason: 'pick a chest you know' };
+  if (chestLooted(state, room)) return { ok: false, reason: 'your team has emptied that chest' };
+  if (mimicDetected(state, room) || mimicRevealed(state, room)) return { ok: false, reason: 'you know that chest already' };
+  const mimic = r.chest.mimic === true;
+  return { ok: true, state: { ...state, intel: { ...state.intel, [room]: { ...state.intel[room], kind: true, mimic, detected: true } } }, mimic };
+}
+
+/** Steal (room-types-05): at a detected mimic, take `mimic.stealItems` general items without the fight; the chest is the team's emptied. */
+export function stealFromMimic(board: Board, state: TeamState, rules: Parameters<typeof buildOffer>[3] & Pick<EventRules, 'mimic'>, rng: () => number, o: { id: string; now: Date }): { ok: true; state: TeamState; pending: PendingReward | null } | { ok: false; reason: string } {
+  const room = board.rooms[state.currentRoom]!;
+  if (!room.chest?.mimic || !mimicRevealed(state, room.id)) return { ok: false, reason: 'there is no mimic here' };
+  if (!mimicDetected(state, room.id)) return { ok: false, reason: 'only a Mimic Detector shows you how to steal from it' };
+  if (chestLooted(state, room.id)) return { ok: false, reason: 'your team has emptied this chest' };
+  if (state.encounter?.room === room.id) return { ok: false, reason: 'you are fighting it' };
+  const done = looted(state, room.id);
+  const n = Math.max(0, Math.floor(rules.mimic.stealItems));
+  if (n === 0) return { ok: true, state: done, pending: null };
+  const pending: PendingReward = { id: o.id, source: 'mimic-steal', stage: 'offer', room: room.id, items: [], mode: 'all', modifiers: [], createdAt: o.now.toISOString() };
+  const built = buildOffer(done, pending, { pool: 'general', minRarity: 'common', legendaryBonus: 0, count: 1, extra: n - 1 }, rules, rng, false);
+  if (!built.ok) return { ok: true, state: done, pending: null };
+  return { ok: true, state: { ...built.state, pendingRewards: [...built.state.pendingRewards, built.pending] }, pending: built.pending };
+}

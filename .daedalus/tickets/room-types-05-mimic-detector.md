@@ -1,8 +1,8 @@
 ---
 title: Add the Mimic Detector
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-17
 ---
 
 **Goal:** The Mimic Detector reveals whether a known chest is a mimic and, if it is, lets that team steal 1 item from it without the fight.
@@ -35,3 +35,5 @@ Acceptance criteria:
 - Given team B is fighting the detected mimic, when team A tries Steal, then A is refused (reserved).
 - Given the chest is emptied between detection and arrival, then Steal is refused and the intel stays.
 - Given a reload after detection, then the marker and option B are still there.
+
+2026-10-17: BUILT per the ticket, per team (owner's rule from room-types-04). `detectMimic` / `stealFromMimic` in `shared/src/game/mimic.ts`, handler `mimic-detector.ts`, room action `chest.steal`. No reservation (void). No board marker yet (owner's no-new-tags rule: would be a mimic chest sprite, ask first); the modal opens on walking into a detected mimic. A chest whose mimic was found by opening it refuses the Detector. Awaiting the owner; desktop only.

@@ -201,8 +201,10 @@ export interface RoomIntel {
   content?: true;
   /** Its exits are known (Cartographer's Ink). */
   exits?: true;
-  /** Mimic Detector's answer for a chest room (only this reveals the flag). */
+  /** Whether the chest is a mimic, once this team knows: opening it (true), or the Mimic Detector's answer (true / false). */
   mimic?: boolean;
+  /** room-types-05: the Mimic Detector answered for this chest (a detected mimic may be stolen from). */
+  detected?: true;
 }
 
 /** Tracking Rune snapshot of one rival team (sys-06 / item-11). */

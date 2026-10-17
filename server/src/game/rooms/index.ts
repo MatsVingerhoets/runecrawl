@@ -7,7 +7,7 @@ import { anvilForge } from './anvil.js';
 import { cryptStart } from './crypt.js';
 import { hallChoose } from './hall.js';
 import { jokerSwap } from './joker.js';
-import { mimicFight } from './mimic.js';
+import { mimicFight, mimicSteal } from './mimic.js';
 import { shrineWake } from './shrine.js';
 import type { RoomHandlers } from './types.js';
 
@@ -18,7 +18,7 @@ import type { RoomHandlers } from './types.js';
 export const ROOM_ACTIONS: RoomHandlers = {
   altar: { offer: altarOffer },
   anvil: { forge: anvilForge },
-  chest: { fight: mimicFight }, // room-types-04: a mimic the team found
+  chest: { fight: mimicFight, steal: mimicSteal }, // room-types-04 / 05: a mimic the team found
   crypt: { start: cryptStart },
   hall: { choose: hallChoose },
   joker: { swap: jokerSwap },

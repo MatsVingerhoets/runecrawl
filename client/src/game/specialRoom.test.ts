@@ -163,3 +163,13 @@ describe('the mimic in the modal (room-types-04)', () => {
     expect(plaqueFor(v(room()))).toEqual({ title: 'Mimic', state: 'not fought yet' });
   });
 });
+
+describe('a detected mimic (room-types-05)', () => {
+  const task = { title: 'Mimic: 2 Bones', options: [[{ items: ['Bones'], count: 2 }]] };
+  const room = { id: 'm', labyrinth: 'l', name: 'Chest', kind: 'chest', chest: { emptied: false, mimic: { task, items: 2, steal: 1 } } } as unknown as RoomView;
+  const v = { state: { currentRoom: 'm', progress: {} }, rooms: [room] } as unknown as TeamView;
+  it('offers Steal next to Fight and says why', () => {
+    expect(ROOM_CONTENT.chest.actions(v, room).map((a) => a.id)).toEqual(['fight', 'steal']);
+    expect(ROOM_CONTENT.chest.text(room, v)).toBe('The chest is a mimic! Get 2 Bones here to beat it and it pays 2 items. Or steal one item without the fight: your Mimic Detector showed you how. Leave it and it waits for you.');
+  });
+});

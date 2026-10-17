@@ -245,7 +245,7 @@ export function App() {
       setRoomHidden(specialHere?.id ?? null);
       setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: 'Have at you, mimic!' });
     }
-    if ((a.id === 'forge' || a.id === 'swap') && r) setRoomHidden(specialHere?.id ?? null); // room-types-08 / 09: the new item pops up as a reward (owner)
+    if ((a.id === 'forge' || a.id === 'swap' || a.id === 'steal') && r) setRoomHidden(specialHere?.id ?? null); // room-types-05: the stolen item pops up too // room-types-08 / 09: the new item pops up as a reward (owner)
     return r ? true : { reason: refused ?? 'The room changed. Have another look.' };
   }, [act, specialHere?.id, specialHere?.hall?.minutes]);
   useEffect(() => {

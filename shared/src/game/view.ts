@@ -3,7 +3,7 @@ import { DEFAULT_RULES, type DungeonTier, type EventRules, type RelicId, type Ti
 import { anvilUsesLeft } from './anvil.js';
 import { jokerUsesLeft } from './joker.js';
 import { portalAwake, portalDestinations } from './portals.js';
-import { chestLooted, mimicRevealed, mimicTask } from './mimic.js';
+import { chestLooted, mimicDetected, mimicRevealed, mimicTask } from './mimic.js';
 import { vaultLooted } from './vault.js';
 import { shrineUsed } from './shrine.js';
 import { altarUsesLeft } from './altar.js';
@@ -45,7 +45,7 @@ export interface RoomView {
   /** The modifiers on this room for this team: source item + delta each (never another team's). */
   taskModifiers?: { source: string; delta: number }[];
   /** `emptied`: by THIS team (owner 2026-10-17: every team its own chest). `mimic`: only once this team found it (room-types-04) — its fight, what it pays, and the progress while the team fights it. */
-  chest?: { emptied: boolean; mimic?: { task: DropTask; items: number; progress?: Record<string, number> } };
+  chest?: { emptied: boolean; mimic?: { task: DropTask; items: number; steal?: number; progress?: Record<string, number> } };
   /** The room's optional Combat Achievement (ca-04): like a task, only for visited rooms or `intel.content`. */
   caBonus?: { caId: string; state: CaBonusState; reward: TierReward };
   /** A crypt's task (crypt-04): like a task, only for visited rooms or `intel.content`. */
@@ -212,7 +212,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       // owner 2026-10-17: every team its own chest; a mimic shows only once this team found it (never `r.chest.mimic` itself)
       view.chest = { emptied: chestLooted(state, id) || emptiedChests.includes(id) };
       const task = mimicRevealed(state, id) && !view.chest.emptied ? mimicTask(board, id, rules) : null;
-      if (task) view.chest.mimic = { task, items: rules.mimic.fightItems, ...(state.encounter?.room === id ? { progress: state.encounter.progress } : {}) };
+      if (task) view.chest.mimic = { task, items: rules.mimic.fightItems, ...(mimicDetected(state, id) ? { steal: rules.mimic.stealItems } : {}), ...(state.encounter?.room === id ? { progress: state.encounter.progress } : {}) };
     }
     if (content && r.crypt) {
       const relic = cryptRelic(board, r.labyrinth, rules);

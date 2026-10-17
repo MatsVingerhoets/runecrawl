@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, offerAtAltar, portalTravel, chestLooted, fightMimic, mimicRewardOn, norm, openChestFor, type Board, type TeamState } from '@runecrawl/shared';
+import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, offerAtAltar, portalTravel, chestLooted, fightMimic, mimicRewardOn, norm, openChestFor, stealFromMimic, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
@@ -37,7 +37,10 @@ export default function ClearWalk() {
     // room-types-11: a held rune opens the barriers next to the start room, as if the team had used it (the preview has no hotbar)
     // room-types-16: `&awake=<id>,<id>` wakes those Ancient Portals as if the team had walked in (standing on one wakes it too)
     const awake = (new URLSearchParams(window.location.search).get('awake') ?? '').split(',').filter((id) => board.rooms[id]?.kind === 'ancient-portal');
-    let placed: TeamState = { ...filled, currentRoom: at, visited: [at, ...awake], currentRoomDone: !board.rooms[at].task, portals: [...new Set([...(board.rooms[at].kind === 'ancient-portal' ? [at] : []), ...awake])] };
+    // room-types-05: `&detected=<id>,<id>` as if the team had used a Mimic Detector on those chests
+    const detected = (new URLSearchParams(window.location.search).get('detected') ?? '').split(',').filter((id) => board.rooms[id]?.chest);
+    const intel = Object.fromEntries(detected.map((id) => [id, { kind: true as const, mimic: board.rooms[id]!.chest!.mimic === true, detected: true as const }]));
+    let placed: TeamState = { ...filled, currentRoom: at, visited: [at, ...awake], currentRoomDone: !board.rooms[at].task, portals: [...new Set([...(board.rooms[at].kind === 'ancient-portal' ? [at] : []), ...awake])], intel: { ...filled.intel, ...intel } };
     for (const m of availableMoves(board, placed)) {
       const opened = m.door ? openDoor(board, placed, m.to) : null; // before the room is cleared every move reads 'task-incomplete'
       if (opened?.ok) placed = opened.state;
@@ -105,6 +108,13 @@ export default function ClearWalk() {
       setState(f.state);
       setHidden(f.state.currentRoom);
       setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, f.state, [])), text: 'Have at you, mimic!' });
+      return true;
+    }
+    if (a.id === 'steal') { // room-types-05: the detected mimic robbed, played locally
+      const t = stealFromMimic(board, state, DEFAULT_RULES, Math.random, { id: `steal-${Date.now()}`, now: new Date() });
+      if (!t.ok) return { reason: t.reason };
+      setState(t.state);
+      setHidden(t.state.currentRoom);
       return true;
     }
     if (a.id === 'travel') { // room-types-16: the Ancient Portal, played locally

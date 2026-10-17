@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { initialState, move } from './engine.js';
 import { tinyBoard } from './fixtures.js';
 import { itemDef } from './items.js';
-import { chestLooted, fightMimic, mimicRewardOn, openChestFor } from './mimic.js';
+import { chestLooted, detectMimic, fightMimic, mimicRewardOn, openChestFor, stealFromMimic } from './mimic.js';
 import { routeProgress } from './progress.js';
 import { seededRng } from './rng.js';
 import { DEFAULT_RULES } from './rules.js';
@@ -84,5 +84,39 @@ describe('mimics (room-types-04)', () => {
     if (!back.ok) throw new Error(back.reason);
     const again = fightMimic(board, back.state, DEFAULT_RULES);
     expect(again.ok && again.state.encounter?.progress).toEqual({});
+  });
+});
+
+describe('Mimic Detector (room-types-05)', () => {
+  const known = new Set(['chest', 'mimic']);
+  const now = { id: 's', now: new Date('2026-10-17T10:00:00Z') };
+
+  it("answers mimic or not for a known chest, as this team's intel; unknown, emptied or answered chests are refused", () => {
+    const yes = detectMimic(board, at('start'), 'mimic', known);
+    expect(yes).toMatchObject({ ok: true, mimic: true });
+    const no = detectMimic(board, at('start'), 'chest', known);
+    expect(no).toMatchObject({ ok: true, mimic: false });
+    expect(detectMimic(board, at('start'), 'mimic', new Set())).toEqual({ ok: false, reason: 'pick a chest you know' });
+    expect(detectMimic(board, at('start'), 'a', known)).toEqual({ ok: false, reason: 'pick a chest you know' });
+    expect(detectMimic(board, yes.ok ? yes.state : at('start'), 'mimic', known)).toEqual({ ok: false, reason: 'you know that chest already' });
+    expect(detectMimic(board, open(at('mimic')).state, 'mimic', known)).toEqual({ ok: false, reason: 'you know that chest already' });
+    expect(detectMimic(board, open(at('chest')).state, 'chest', known)).toEqual({ ok: false, reason: 'your team has emptied that chest' });
+    // a detected normal chest still opens as normal
+    expect(open({ ...(no.ok ? no.state : at('chest')), currentRoom: 'chest' }).items).toHaveLength(2);
+  });
+
+  it('walking into a detected mimic shows Steal next to Fight; Steal pops up stealItems and empties the chest; without the Detector, no Steal', () => {
+    const d = detectMimic(board, at('start'), 'mimic', known);
+    if (!d.ok) throw new Error(d.reason);
+    const inside = { ...d.state, currentRoom: 'mimic' };
+    expect(buildTeamView(board, inside, []).rooms.find((x) => x.id === 'mimic')?.chest).toEqual({ emptied: false, mimic: { task, items: 2, steal: 1 } });
+    const s = stealFromMimic(board, inside, DEFAULT_RULES, seededRng('s'), now);
+    if (!s.ok) throw new Error(s.reason);
+    expect(s.pending).toMatchObject({ source: 'mimic-steal', stage: 'offer', room: 'mimic' });
+    expect(s.pending!.items).toHaveLength(1);
+    expect(chestLooted(s.state, 'mimic')).toBe(true);
+    expect(stealFromMimic(board, open(at('mimic')).state, DEFAULT_RULES, seededRng('s'), now)).toEqual({ ok: false, reason: 'only a Mimic Detector shows you how to steal from it' });
+    const fighting = fightMimic(board, inside, DEFAULT_RULES);
+    expect(fighting.ok && stealFromMimic(board, fighting.state, DEFAULT_RULES, seededRng('s'), now)).toEqual({ ok: false, reason: 'you are fighting it' });
   });
 });

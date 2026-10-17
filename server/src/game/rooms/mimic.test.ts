@@ -5,6 +5,7 @@ import { initDb, schema, type DbHandle } from '../../db/index.js';
 import { recordLoot } from '../../dink/service.js';
 import { placeholderBoard } from '../boards/placeholder.js';
 import { openChestForTeam, type GameContext } from '../service.js';
+import { useItem } from '../useItem.js';
 import { roomAction } from './index.js';
 
 const handle: DbHandle | null = await initDb();
@@ -64,5 +65,19 @@ describe.skipIf(!handle)('mimic chests (room-types-04)', () => {
     expect(await openChestForTeam(handle!.db, ctx.blue)).toMatchObject({ ok: true, mimic: true });
     expect(await fight(ctx.blue)).toMatchObject({ ok: true });
     expect((await state(ctx.blue)).encounter).toMatchObject({ kind: 'mimic', room: mimic.id });
+  });
+
+  it('Mimic Detector (room-types-05): blue checks the second mimic chest, then steals one item from it without the fight', async () => {
+    const other = Object.values(board.rooms).find((r) => r.chest?.mimic && r.id !== mimic.id && r.labyrinth === mimic.labyrinth)!;
+    await handle!.db.update(schema.teamState).set({ state: { ...initialState(board), currentRoom: other.id, currentRoomDone: true, visited: [board.labyrinths[0]!.entry, other.id], inventory: { 'mimic-detector': 1 } } }).where(eq(schema.teamState.teamId, ctx.blue.team.id));
+    const used = await useItem(handle!.db, ctx.blue, { userId: null, item: 'mimic-detector', target: { room: other.id } });
+    expect(used).toMatchObject({ ok: true, detail: { room: other.id, mimic: true } });
+    expect((await state(ctx.blue)).inventory['mimic-detector']).toBe(0);
+    expect(used.ok && used.view.rooms.find((x) => x.id === other.id)?.chest?.mimic?.steal).toBe(1);
+    expect(await roomAction(handle!.db, ctx.blue, { userId, room: other.id, action: 'steal' })).toMatchObject({ ok: true });
+    const s = await state(ctx.blue);
+    expect(s.pendingRewards).toEqual([expect.objectContaining({ source: 'mimic-steal', room: other.id })]);
+    expect(s.specialUses[other.id]).toBe(1);
+    expect(await roomAction(handle!.db, ctx.red, { userId, room: other.id, action: 'steal' })).toMatchObject({ ok: false }); // red is not there, and found nothing
   });
 });
