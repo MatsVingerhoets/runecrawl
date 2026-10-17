@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT } from './roomKit';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -299,6 +299,9 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     // the Joker's Room shows a standing jester on the enemy slot, not an object on the primary slot
     const joker = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01'], 'Joker'));
     expect(joker).toEqual([expect.objectContaining({ name: 'content_joker_01', ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);
+    // …animated once its RD idle frames exist (owner: "make him animate a bit")
+    const idle = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01', 'content_joker_f00'], 'Joker'));
+    expect(idle).toEqual([expect.objectContaining({ name: 'content_joker_f00', frames: JESTER_FRAMES, fps: JESTER_FPS, ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);
   });
   it('swapping a sprite name changes only that part; unknown names draw nothing', () => {
     const a = configParts({ type: 'chest', sprite: 'content_chest_01', label: 'Chest' });

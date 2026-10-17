@@ -50,3 +50,29 @@ for (const [name, { take, tol, pocket = 4 }] of Object.entries(PICKED)) {
   fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(out));
   console.log('wrote', name, `${out.width} × ${out.height}`, 'from', take);
 }
+
+/** RD animation sheets (cols × rows of n × n frames, transparent already): sliced in reading order, all frames cropped to their
+ * shared bounding box so the loop never jitters, written as <base>_f00… (art/PROMPTS.md batch 19). */
+const SHEETS = {
+  content_joker: { take: 'content_jester-idle-take1.png', n: 56, cols: 4, rows: 2 }, // the jester's idle (owner: "make him animate a bit") — IN REVIEW
+};
+for (const [base, { take, n, cols, rows }] of Object.entries(SHEETS)) {
+  const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
+  const frames = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) frames.push([c * n, r * n]);
+  let x0 = n, y0 = n, x1 = -1, y1 = -1;
+  for (const [fx, fy] of frames) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (png.data[((fy + y) * png.width + fx + x) * 4 + 3] < 128) continue;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  frames.forEach(([fx, fy], i) => {
+    const out = new PNG({ width: x1 - x0 + 1, height: y1 - y0 + 1 });
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const o = ((fy + y) * png.width + fx + x) * 4;
+      const a = png.data[o + 3] < 128 ? 0 : 255; // hard pixel-art alpha
+      out.data.set([png.data[o], png.data[o + 1], png.data[o + 2], a], ((y - y0) * out.width + x - x0) * 4);
+    }
+    fs.writeFileSync(`art/gen/${base}_f${String(i).padStart(2, '0')}.png`, PNG.sync.write(out));
+  });
+  console.log('wrote', base, `${frames.length} frames`, `${x1 - x0 + 1} × ${y1 - y0 + 1}`, 'from', take);
+}

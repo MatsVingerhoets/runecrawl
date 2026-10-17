@@ -10,9 +10,9 @@
 - **Hand-drawn smith's tools REJECTED and removed** ("pixelated random stuff" next to the RD anvil). The owner wants RD props and more of them (corners, item stands, racks).
 - **Smith's room dressing DROPPED (owner 2026-10-17: "get rid of both, it really does not fit. just keep the anvil").** The tool rack and forge cooler were removed, and the other planned props are cancelled. The anvil room shows only the anvil on its slab. Balance $7.21.
 - **Headless browser flaky:** board captures hang at random, and the same code passes on a retry. Loop the capture up to 5 times. 1920 × 950 has not worked lately.
-- **Joker's Room: a full evil jester, waiting for the owner** (owner: "instead of just the hat show a full jester which looks a bit evil"). `content_joker_01` is RD take 2 on a 40 × 48 canvas, 36 × 43, standing on the enemy slot (`SPECIAL_FIGURES`), no slab. The hat-on-slab version was replaced and `scripts/content-joker.mjs` deleted. Capture: https://runecrawl-dev.matsv.me/art/joker-board-zoom.png. Balance $6.67.
+- **Joker's Room evil jester APPROVED** (owner: "yea that is nice"). **Idle animation BUILT, waiting for the owner** ("make him animate a bit"): an RD idle loop of 8 frames at 8 fps, `content_joker_f00…f07`. It plays through the generic `CONTENT_LOOPS` in `roomKit.ts`, the same path the mimic uses. Frames: https://runecrawl-dev.matsv.me/art/joker-idle-frames.png. Live: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-5-3 . Balance $6.35.
 - **Offline room capture:** `npx tsx scripts/room-shot.ts <kind> <roomKey> <out.png> [zoom] [hero]` renders a room from roomKit + atlas when the headless browser hangs.
-- **Next after the Joker verdict:** Shrine, Altar, Hall, Vault and portal centre sprites, one at a time. Each is an RD take on a ≤ 32-px canvas, below the hero, on the shared slab.
+- **Next after the Joker verdict:** Cursed Shrine (`shrine`, dev room `sewers-1-6`; the stopped duplicate run's take was never saved), Altar, Hall, Vault and portal centre sprites, one at a time. Each is an RD take on a ≤ 32-px canvas, below the hero, on the shared slab.
 - Done this session: mimic board sprite (breathing lid), `room-types-05/06/07` (Detector, Lure, Bait Chest) approved. 666 tests green. RD balance $8.29.
 
 **UNCLEARED BARRIERS DONE AND LIVE (2026-10-15, ticket `barrier-06-uncleared`).**

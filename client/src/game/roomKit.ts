@@ -810,6 +810,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
   content_joker_01: { w: 36, h: 43 },
+  content_joker_f00: { w: 36, h: 43 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -817,6 +818,14 @@ export const CONTENT_ART = Object.keys(CONTENT);
 /** The mimic's breathing loop (scripts/content-mimic.mjs): 32 frames at 16 fps, baked at screen size. */
 export const MIMIC_FRAMES = Array.from({ length: 32 }, (_, f) => `content_mimic_f${String(f).padStart(2, '0')}`);
 export const MIMIC_FPS = 16;
+/** room-types-17: the evil jester's RD idle loop (owner 2026-10-17: "make him animate a bit"), 8 frames. */
+export const JESTER_FRAMES = Array.from({ length: 8 }, (_, f) => `content_joker_f${String(f).padStart(2, '0')}`);
+export const JESTER_FPS = 8;
+/** Animated content: frame 0's name → its loop. */
+const CONTENT_LOOPS: Record<string, { frames: readonly string[]; fps: number }> = {
+  [MIMIC_FRAMES[0]!]: { frames: MIMIC_FRAMES, fps: MIMIC_FPS },
+  [JESTER_FRAMES[0]!]: { frames: JESTER_FRAMES, fps: JESTER_FPS },
+};
 const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'chestMimic' | 'key', readonly string[]> = {
   entrance: ['content_entrance_01'],
   chestClosed: ['content_chest_01'],
@@ -851,7 +860,7 @@ export interface RoomContentConfig {
 /** room-types-17 (folded into board-hd-06, owner 2026-10-17): the special rooms' board sprites, RD takes in the Board HD style, one at a time. */
 const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
   anvil: ['content_anvil_01'],
-  joker: ['content_joker_01'],
+  joker: ['content_joker_f00', 'content_joker_01'], // the idle loop, else the still
 };
 /**
  * room-types-17 (owner 2026-10-17: "add more stuff … stuff in the corners, item stands, different kinds of racks"): decor
@@ -871,7 +880,7 @@ export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string
 };
 
 /** room-types-17: special-room sprites that are standing FIGURES, not objects — drawn on the enemy slot (40 × 48, on the floor), like a monster. */
-export const SPECIAL_FIGURES: ReadonlySet<string> = new Set(['content_joker_01']); // the sinister jester (owner 2026-10-17)
+export const SPECIAL_FIGURES: ReadonlySet<string> = new Set(['content_joker_f00', 'content_joker_01']); // the sinister jester (owner 2026-10-17)
 
 /** room-types-07: how far the bait mimic and the enemy step apart from the centre (mimic 36–68, enemy 76–116 on a 160 cell). */
 export const BAIT_PAIR_SHIFT = 16;
@@ -894,7 +903,7 @@ export function resolveContent(content: RoomContent, available: readonly string[
 /** The sprite parts of a content config, each standing on its slot's contact point (placement rules, ticket 4). */
 export function configParts(config: RoomContentConfig): Part[] {
   const parts: Part[] = [];
-  const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(name === MIMIC_FRAMES[0] ? { frames: MIMIC_FRAMES, fps: MIMIC_FPS, phase: 0 } : {}) }); };
+  const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(CONTENT_LOOPS[name] ? { ...CONTENT_LOOPS[name], phase: 0 } : {}) }); };
   put(config.sprite, config.sprite && SPECIAL_FIGURES.has(config.sprite) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary);
   // room-types-07: with a bait mimic the pair shares the centre lane — the mimic left, the enemy right, one baseline
   const pair = config.mimic && config.enemy ? BAIT_PAIR_SHIFT : 0;

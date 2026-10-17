@@ -14037,6 +14037,70 @@
       "$comment": "room-types-17 / board-hd-06: the Joker's Room — a full sinister jester (owner 2026-10-17: \"instead of just the hat show a full jester which looks a bit evil\"), RD take 2 (art/PROMPTS.md batch 19, rd_pro__default 40 × 48, expansion off), background → transparent and trimmed only (scripts/content-props.mjs); a standing figure on the enemy slot (SPECIAL_FIGURES)."
     },
     {
+      "name": "content_joker_f00",
+      "file": "content_joker_f00.png",
+      "w": 36,
+      "h": 43,
+      "optional": true,
+      "$comment": "room-types-17: the evil jester's idle loop (owner 2026-10-17: \"make him animate a bit\") — RD rd_advanced_animation__idle on content_joker_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs, frame 0/7 (8 fps)."
+    },
+    {
+      "name": "content_joker_f01",
+      "file": "content_joker_f01.png",
+      "w": 36,
+      "h": 43,
+      "optional": true,
+      "$comment": "room-types-17: the evil jester's idle loop (owner 2026-10-17: \"make him animate a bit\") — RD rd_advanced_animation__idle on content_joker_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs, frame 1/7 (8 fps)."
+    },
+    {
+      "name": "content_joker_f02",
+      "file": "content_joker_f02.png",
+      "w": 36,
+      "h": 43,
+      "optional": true,
+      "$comment": "room-types-17: the evil jester's idle loop (owner 2026-10-17: \"make him animate a bit\") — RD rd_advanced_animation__idle on content_joker_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs, frame 2/7 (8 fps)."
+    },
+    {
+      "name": "content_joker_f03",
+      "file": "content_joker_f03.png",
+      "w": 36,
+      "h": 43,
+      "optional": true,
+      "$comment": "room-types-17: the evil jester's idle loop (owner 2026-10-17: \"make him animate a bit\") — RD rd_advanced_animation__idle on content_joker_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs, frame 3/7 (8 fps)."
+    },
+    {
+      "name": "content_joker_f04",
+      "file": "content_joker_f04.png",
+      "w": 36,
+      "h": 43,
+      "optional": true,
+      "$comment": "room-types-17: the evil jester's idle loop (owner 2026-10-17: \"make him animate a bit\") — RD rd_advanced_animation__idle on content_joker_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs, frame 4/7 (8 fps)."
+    },
+    {
+      "name": "content_joker_f05",
+      "file": "content_joker_f05.png",
+      "w": 36,
+      "h": 43,
+      "optional": true,
+      "$comment": "room-types-17: the evil jester's idle loop (owner 2026-10-17: \"make him animate a bit\") — RD rd_advanced_animation__idle on content_joker_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs, frame 5/7 (8 fps)."
+    },
+    {
+      "name": "content_joker_f06",
+      "file": "content_joker_f06.png",
+      "w": 36,
+      "h": 43,
+      "optional": true,
+      "$comment": "room-types-17: the evil jester's idle loop (owner 2026-10-17: \"make him animate a bit\") — RD rd_advanced_animation__idle on content_joker_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs, frame 6/7 (8 fps)."
+    },
+    {
+      "name": "content_joker_f07",
+      "file": "content_joker_f07.png",
+      "w": 36,
+      "h": 43,
+      "optional": true,
+      "$comment": "room-types-17: the evil jester's idle loop (owner 2026-10-17: \"make him animate a bit\") — RD rd_advanced_animation__idle on content_joker_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs, frame 7/7 (8 fps)."
+    },
+    {
       "name": "content_entrance_01",
       "file": "content_entrance_01.png",
       "w": 40,
