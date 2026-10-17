@@ -1,8 +1,8 @@
 ---
 title: Add the Blood Altar room
-status: doing
+status: done
 created: 2026-10-01
-updated: 2026-10-16
+updated: 2026-10-17
 ---
 
 **BUILT 2026-10-16, waiting for the owner's verdict.** Owner answers: legendary items are NOT offerable; the uncommon blessing is the shrine's bonus for now (one extra item ≥ rare, +10 % legendary on the next Monster Room).
@@ -34,11 +34,11 @@ updated: 2026-10-16
 **Dependencies:** Blocked by: `room-types-03-special-room-panel`, `sys-08-task-modifiers`, `sys-06-team-intel`, `reward-02-pending-rewards`
 
 Acceptance criteria:
-- [ ] Each dev effect applies and the item is gone; no item is ever granted
-- [ ] Unmapped rarity, key, pouched or no uses left → rejected, nothing spent
-- [ ] Boss −1 stacks with Cursed Shrine +1 and never goes below 1 (engine test)
-- [ ] Better-reward modifier is consumed by the next completed Monster Room only, not by bypassed rooms
-- [ ] Panel with rarity → effect preview; verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] Each dev effect applies and the item is gone; no item is ever granted
+- [x] Unmapped rarity, key, pouched or no uses left → rejected, nothing spent
+- [x] Boss −1 stacks with Cursed Shrine +1 and never goes below 1 (engine test)
+- [x] Better-reward modifier is consumed by the next completed Monster Room only, not by bypassed rooms
+- [x] Panel with rarity → effect preview; verified with daedalus-browse screenshots (desktop + 390 px phone)
 
 **Test scenarios:**
 - Given a common offered, then the neighbour rooms' exits appear for this team only.
@@ -48,3 +48,4 @@ Acceptance criteria:
 
 2026-10-01 owner: common offering = reveal the task of every room next to the altar (not the connections, which duplicated Cartographer's Ink).
 - 2026-10-16: the task card stays (owner: "thats better"); modal icon `ui_room_altar_01` RD take 1 installed ($0.18) in place of the title — owner: "i like it alot" (icon approved).
+- 2026-10-17: owner: "yes blood altar is finished" → done.
