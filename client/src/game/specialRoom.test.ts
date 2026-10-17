@@ -143,3 +143,23 @@ describe('Ancient Portal modal (room-types-16)', () => {
     expect(compassWord(v, 'p2', 'p1')).toBe('south');
   });
 });
+
+describe('the mimic in the modal (room-types-04)', () => {
+  const task = { title: 'Mimic: 2 Bones', options: [[{ items: ['Bones'], count: 2 }]] };
+  const room = (progress?: Record<string, number>) => ({ id: 'm', labyrinth: 'l', name: 'Chest', kind: 'chest', chest: { emptied: false, mimic: { task, items: 2, ...(progress ? { progress } : {}) } } }) as unknown as RoomView;
+  const v = (r: RoomView) => ({ state: { currentRoom: 'm', progress: {} }, rooms: [r] }) as unknown as TeamView;
+
+  it('a found mimic opens the modal: its task, its prize, Fight; a plain chest has no modal', () => {
+    expect(specialRoomHere(v(room()))?.kind).toBe('chest');
+    expect(specialRoomHere(v({ ...room(), chest: { emptied: false } } as RoomView))).toBeNull();
+    expect(ROOM_CONTENT.chest.text(room(), v(room()))).toBe('The chest is a mimic! Get 2 Bones here to beat it and it pays 2 items. Leave it and it waits for you.');
+    expect(ROOM_CONTENT.chest.actions(v(room()), room()).map((a) => a.id)).toEqual(['fight']);
+  });
+
+  it('while fighting: no Fight, the task card shows its progress', () => {
+    const fighting = room({ bones: 1 });
+    expect(ROOM_CONTENT.chest.actions(v(fighting), fighting)).toEqual([]);
+    expect(plaqueFor(v(fighting))).toEqual({ title: 'Mimic', lines: [[{ label: 'Bones', count: '1/2', modified: false, done: false }]] });
+    expect(plaqueFor(v(room()))).toEqual({ title: 'Mimic', state: 'not fought yet' });
+  });
+});

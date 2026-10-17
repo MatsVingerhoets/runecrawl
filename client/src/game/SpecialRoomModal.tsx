@@ -1,10 +1,10 @@
-import type { RoomView, SpecialKind, TeamView } from '@runecrawl/shared';
+import type { RoomView, TeamView } from '@runecrawl/shared';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { AnvilForge } from './AnvilForge';
 import { JokerSwap } from './JokerSwap';
 import { AltarOffer } from './AltarOffer';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque } from './ModalFrame';
-import { altarOfferAction, anvilForgeAction, jokerSwapAction, ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, type RoomActionDef, type RoomModalEvent } from './specialRoom';
+import { altarOfferAction, anvilForgeAction, jokerSwapAction, ROOM_CONTENT, ROOM_MODAL_START, roomModalStep, type ModalKind, type RoomActionDef, type RoomModalEvent } from './specialRoom';
 
 const CLOSE_MS = 120;
 /** Longer labels (a Hall trial's CA name, ca-07) drop to the font's 2× grid so they stay on one line in the 272-px button. */
@@ -12,7 +12,7 @@ const LONG_LABEL = 16;
 
 interface SpecialRoomModalProps {
   view: TeamView;
-  room: RoomView & { kind: SpecialKind };
+  room: RoomView & { kind: ModalKind };
   /** Sends one action; resolves true when the server took it, or with the refusal's reason. */
   onAction: (action: RoomActionDef) => Promise<true | { reason: string }>;
   /** "Leave it": the modal hides until the team taps its own room (or enters another special room). */

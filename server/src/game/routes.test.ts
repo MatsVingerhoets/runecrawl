@@ -153,23 +153,25 @@ describe.skipIf(!handle)('game API', () => {
     expect(JSON.stringify(again.json())).not.toContain('contents');
   });
 
-  it('opens a chest once per event: first team takes the contents, the next finds it empty', async () => {
+  it('every team opens a chest once, its own roll (owner 2026-10-17): the next team finds it full', async () => {
     await place(redTeamId, chest);
     await place(greenTeamId, chest);
     expect((await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p2 })).statusCode).toBe(409);
 
     const red = await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p1 });
     expect(red.statusCode).toBe(200);
-    expect(red.json().items).toEqual(['null-shard']);
-    expect(red.json().view.state.inventory).toEqual({ 'null-shard': 1 });
+    expect(red.json()).toMatchObject({ mimic: false });
+    expect(red.json().items).toHaveLength(1);
+    expect(red.json().view.state.inventory).toEqual({ [red.json().items[0]]: 1 });
     expect(red.json().view.rooms.find((r: { id: string }) => r.id === chest).chest).toEqual({ emptied: true });
+    expect((await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p1 })).json()).toEqual({ error: 'your team has emptied this chest' });
 
+    const before = await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p3 });
+    expect(before.json().view.rooms.find((r: { id: string }) => r.id === chest).chest).toEqual({ emptied: false });
     const green = await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p3 });
-    expect(green.statusCode).toBe(400);
-    expect(green.json()).toEqual({ error: 'chest is empty' });
-    const greenView = await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p3 });
-    expect(greenView.json().view.state.inventory).toEqual({});
-    expect(greenView.json().view.rooms.find((r: { id: string }) => r.id === chest).chest).toEqual({ emptied: true });
+    expect(green.statusCode).toBe(200);
+    expect(green.json().items).toHaveLength(1);
+    expect(green.json().view.rooms.find((r: { id: string }) => r.id === chest).chest).toEqual({ emptied: true });
 
     await place(redTeamId, first, { inventory: { [door.key]: 1 } });
     expect((await app.inject({ method: 'POST', url: '/api/game/open-chest', cookies: cookies.p1 })).json()).toEqual({ error: 'no chest here' });

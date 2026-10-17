@@ -3,6 +3,7 @@ import { DEFAULT_RULES, type DungeonTier, type EventRules, type RelicId, type Ti
 import { anvilUsesLeft } from './anvil.js';
 import { jokerUsesLeft } from './joker.js';
 import { portalAwake, portalDestinations } from './portals.js';
+import { chestLooted, mimicRevealed, mimicTask } from './mimic.js';
 import { vaultLooted } from './vault.js';
 import { shrineUsed } from './shrine.js';
 import { altarUsesLeft } from './altar.js';
@@ -43,8 +44,8 @@ export interface RoomView {
   taskBase?: DropTask;
   /** The modifiers on this room for this team: source item + delta each (never another team's). */
   taskModifiers?: { source: string; delta: number }[];
-  /** Chest present (contents unknown until opened); emptied = already taken by some team. Never the mimic flag. */
-  chest?: { emptied: boolean };
+  /** `emptied`: by THIS team (owner 2026-10-17: every team its own chest). `mimic`: only once this team found it (room-types-04) — its fight, what it pays, and the progress while the team fights it. */
+  chest?: { emptied: boolean; mimic?: { task: DropTask; items: number; progress?: Record<string, number> } };
   /** The room's optional Combat Achievement (ca-04): like a task, only for visited rooms or `intel.content`. */
   caBonus?: { caId: string; state: CaBonusState; reward: TierReward };
   /** A crypt's task (crypt-04): like a task, only for visited rooms or `intel.content`. */
@@ -173,7 +174,7 @@ export function knownRooms(board: Board, state: TeamState): Set<RoomId> {
  * Fog-of-war projection of the authoritative state. This is the ONLY shape that may leave the server.
  * `revealAll` (admin preview only) exposes every room and edge; chest contents stay hidden even then.
  */
-export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands' | 'crypt' | 'ca' | 'anvil' | 'joker' | 'shrine' | 'altar'> = DEFAULT_RULES): TeamView {
+export function buildTeamView(board: Board, state: TeamState, emptiedChests: readonly RoomId[], revealAll = false, rules: Pick<EventRules, 'taskModifiers' | 'hostile' | 'scavengerBag' | 'greedyHands' | 'crypt' | 'ca' | 'anvil' | 'joker' | 'shrine' | 'altar' | 'mimic'> = DEFAULT_RULES): TeamView {
   const fog = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
   // crypt-02: the Tomb-Seer's Eye adds the ring beyond the fog as kind-only intel (computed, never stored)
   const seen = !revealAll && state.relics.includes('tomb-seers-eye') ? seerRing(board, fog) : new Set<RoomId>();
@@ -207,7 +208,12 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       const def = caById(r.caBonus.caId);
       if (def) view.caBonus = { caId: def.id, state: caBonusState(state, id), reward: rules.ca.tierRewards[def.dungeonTier] };
     }
-    if (content && r.chest) view.chest = { emptied: emptiedChests.includes(id) }; // never `mimic` (room-types-01)
+    if (content && r.chest) {
+      // owner 2026-10-17: every team its own chest; a mimic shows only once this team found it (never `r.chest.mimic` itself)
+      view.chest = { emptied: chestLooted(state, id) || emptiedChests.includes(id) };
+      const task = mimicRevealed(state, id) && !view.chest.emptied ? mimicTask(board, id, rules) : null;
+      if (task) view.chest.mimic = { task, items: rules.mimic.fightItems, ...(state.encounter?.room === id ? { progress: state.encounter.progress } : {}) };
+    }
     if (content && r.crypt) {
       const relic = cryptRelic(board, r.labyrinth, rules);
       view.crypt = { task: r.crypt.task, ...(relic ? { relic } : {}) };

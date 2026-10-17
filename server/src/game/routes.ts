@@ -73,7 +73,7 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
       return reply.code(r.code).send(r.body);
     }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
-    return { view: outcome.view, items: outcome.items, teams: await teamTokens(db, ctx) };
+    return { view: outcome.view, items: outcome.items, mimic: outcome.mimic, teams: await teamTokens(db, ctx) };
   });
 
   app.post<{ Body: { to?: string; rev?: number } }>('/api/game/use-key', { preHandler: app.requireUser }, async (req, reply) => {

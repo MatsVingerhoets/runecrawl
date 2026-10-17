@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { buildTeamView, expireHall, hallLeft, initialState, lootVaultOn, seededRng, move, normalizeState, openChest, portalTravel, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { buildTeamView, expireHall, hallLeft, initialState, lootVaultOn, seededRng, move, normalizeState, openChestFor, portalTravel, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { bossStandings, feedForTeam } from './feed.js';
 import { recentDrops } from './teamDrops.js';
@@ -146,11 +146,6 @@ export async function withTeamStates<T>(
   }
 }
 
-export async function emptiedChests(db: Queryable, eventId: string): Promise<string[]> {
-  const rows = await db.select({ roomId: schema.chestOpenings.roomId }).from(schema.chestOpenings).where(eq(schema.chestOpenings.eventId, eventId));
-  return rows.map((r) => r.roomId);
-}
-
 /** Every team of the event with its (normalized) state — server-side only; handlers copy out single facts (item-11). */
 export async function allTeamStates(db: Queryable, eventId: string, board: Board): Promise<{ team: typeof schema.teams.$inferSelect; state: TeamState }[]> {
   const rows = await db
@@ -178,7 +173,7 @@ export async function teamTokens(db: Db, ctx: GameContext, revealAll = false): P
 
 export async function viewForTeam(db: Db, ctx: GameContext, revealAll = false): Promise<TeamView> {
   const state = await loadState(db, ctx);
-  const view = buildTeamView(ctx.board, state, await emptiedChests(db, ctx.event.id), revealAll, ctx.rules);
+  const view = buildTeamView(ctx.board, state, [], revealAll, ctx.rules); // every team its own chests (owner 2026-10-17)
   return { ...view, feed: await feedForTeam(db, ctx), bossStandings: await bossStandings(db, ctx), recentDrops: await recentDrops(db, ctx) }; // sys-11 / boss-reward-02 / team-panel-01: read on every build, so reloads show the truth
 }
 
@@ -211,27 +206,22 @@ async function engineAction(db: Db, ctx: GameContext, step: (state: TeamState) =
 /** The stale guard for the caller's own team, when the client sent the rev it saw. */
 export const seenRev = (ctx: GameContext, rev: number | undefined): Seen | undefined => (rev === undefined ? undefined : { teamId: ctx.team.id, rev });
 
-export type ChestOutcome = { ok: true; view: TeamView; items: string[] } | { ok: false; reason: string };
+export type ChestOutcome = { ok: true; view: TeamView; items: string[]; mimic: boolean } | { ok: false; reason: string };
 
-/** Race rule: the unique (event, room) row decides who empties the chest; losers see "chest is empty". The claim and the inventory commit together. */
+/**
+ * Open the chest in the team's room (owner 2026-10-17: every team loots every chest once, its own seeded roll — no race):
+ * the items go straight into the bag, or a mimic is revealed to the team (room-types-04) and gives nothing yet.
+ */
 export async function openChestForTeam(db: Db, ctx: GameContext, rev?: number): Promise<ChestOutcome> {
-  const r = await withTeamStates(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
+  const r = await withTeamStates(db, ctx.board, [ctx.team.id], ({ get, set }) => {
     const state = get(ctx.team.id);
-    const room = ctx.board.rooms[state.currentRoom]!;
-    if (!room.chest) return { ok: false, reason: 'no chest here' };
-    const claimed = await tx
-      .insert(schema.chestOpenings)
-      .values({ eventId: ctx.event.id, roomId: room.id, teamId: ctx.team.id })
-      .onConflictDoNothing()
-      .returning({ roomId: schema.chestOpenings.roomId });
-    if (claimed.length === 0) return { ok: false, reason: 'chest is empty' };
-    const result = openChest(ctx.board, state, []);
+    const result = openChestFor(ctx.board, state, ctx.rules, seededRng(ctx.event.seed, 'chest', ctx.team.id, state.currentRoom));
     if (!result.ok) return result;
     set(ctx.team.id, result.state);
-    return { ok: true, value: { items: [...room.chest.contents] } };
+    return { ok: true, value: { items: result.items, mimic: result.mimic } };
   }, seenRev(ctx, rev));
   if (!r.ok) return r;
-  return { ok: true, view: await viewForTeam(db, ctx), items: r.value.items };
+  return { ok: true, view: await viewForTeam(db, ctx), items: r.value.items, mimic: r.value.mimic };
 }
 
 /** Take the current room's teleport to the boss room (the client asks the team first: there is no way back). */

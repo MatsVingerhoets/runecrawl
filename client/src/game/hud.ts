@@ -55,6 +55,10 @@ export function plaqueFor(view: TeamView, now = Date.now()): Plaque | null {
     if (view.state.currentRoomDone) return { title: shortTitle(here.task.title), state: 'cleared', ...extra };
     return { title: shortTitle(here.task.title), lines: taskLines(view, here.task, here.taskBase), ...extra };
   }
+  // room-types-04: a mimic the team fights shows its task like a room's; found but not fought, it says so
+  const mimic = here.chest?.mimic;
+  if (mimic?.progress) return { title: 'Mimic', lines: taskLines(view, mimic.task, undefined, mimic.progress) };
+  if (mimic) return { title: 'Mimic', state: 'not fought yet' };
   if (here.chest) return { title: here.name, state: here.chest.emptied ? 'chest emptied' : 'a chest' };
   // crypt-04: a started crypt shows its task like a room's; it holds the team until done
   const run = view.state.cryptRun;
@@ -93,6 +97,7 @@ export function scoutedPlaque(view: TeamView, room: string | null): Plaque | nul
 export function hereAction(view: TeamView, bossPrompt: 'teleport' | 'continue' | null | undefined): 'chest' | 'chest-empty' | 'prompt' | 'special' | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
   if (!here) return null;
+  if (here.chest?.mimic) return 'special'; // room-types-04: a mimic the team found reopens its modal
   if (here.chest) return here.chest.emptied ? 'chest-empty' : 'chest';
   if (bossPrompt) return 'prompt';
   if (here.kind && isSpecialKind(here.kind)) return 'special'; // room-types-03: reopens the room's modal

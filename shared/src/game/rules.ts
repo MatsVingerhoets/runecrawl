@@ -81,7 +81,11 @@ export interface EventRules {
     specialPool: Record<SpecialRoomKind, { weight: number; max: number }>;
     mimicChance: number;
   };
-  mimic: { fightItems: number; stealItems: number; reserveWhileFighting: boolean };
+  /**
+   * Mimic chests (room-types-04). Every team fights its own copy (owner 2026-10-17: no reservation); `taskPool`: the
+   * fight's drop task, one picked per mimic chest at generation (~ half a Monster Room, owner option A).
+   */
+  mimic: { fightItems: number; stealItems: number; taskPool: DropTask[] };
   mimicLure: { fightItems: number; minRarity: Rarity; extraRolls: number; includeContents: boolean };
   baitChest: { rewardItems: number };
   /** room-types-08: forges per team per anvil; `ownedWeight` multiplies the weight of an item the team already has (owner 2026-10-16: fewer dupes). */
@@ -143,6 +147,16 @@ const CRYPT_TASKS: DropTask[] = [
   { title: 'Crypt: 5 Dragon bones', options: [[{ items: ['Dragon bones'], count: 5 }]] },
 ];
 
+/**
+ * Dev mimic fights (room-types-04, owner 2026-10-17 option A: a short task of its own, about half a Monster Room; admins
+ * replace them per event in `mimic.taskPool`). Placeholder content; item names are exact in-game names (what Dink reports).
+ */
+const MIMIC_TASKS: DropTask[] = [
+  { title: 'Mimic: 2 Bones', options: [[{ items: ['Bones'], count: 2 }]] },
+  { title: 'Mimic: 2 Big bones', options: [[{ items: ['Big bones'], count: 2 }]] },
+  { title: 'Mimic: 1 Dragon bones', options: [[{ items: ['Dragon bones'], count: 1 }]] },
+];
+
 /** Dev defaults from `docs/DUNGEON-SYSTEMS.md` (agreed 2026-10-01). Starting values only. */
 export const DEFAULT_RULES: EventRules = {
   visibility: { rivals: 'in-sight' }, // owner 2026-10-01 (Q1)
@@ -190,7 +204,7 @@ export const DEFAULT_RULES: EventRules = {
     },
     mimicChance: 0.25,
   },
-  mimic: { fightItems: 2, stealItems: 1, reserveWhileFighting: true },
+  mimic: { fightItems: 2, stealItems: 1, taskPool: MIMIC_TASKS }, // owner 2026-10-17: every team its own mimic
   mimicLure: { fightItems: 2, minRarity: 'uncommon', extraRolls: 1, includeContents: false },
   baitChest: { rewardItems: 0 },
   anvil: { usesPerTeam: 1, ownedWeight: 0.25 },
@@ -324,6 +338,7 @@ const CHECKS: [string, Check][] = [
   ['crypt.pouchSize', { int: true, min: 1, max: 100 }],
   ['crypt.pouchMinValue', { int: true, min: 0 }],
   ['crypt.taskPool', { tasks: true }],
+  ['mimic.taskPool', { tasks: true }],
   ['ca.monsterBonusChance', { chance: true }],
   ['ca.monsterBonusMaxPerLabyrinth', { int: true, min: 0 }],
   ['ca.monsterBonusScope', { oneOf: ['in-room'] }],

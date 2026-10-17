@@ -98,9 +98,9 @@ describe.skipIf(!handle)('withTeamStates', () => {
     await expect(withTeamStates(handle!.db, board, [teams[0]!.id], ({ get }) => (get(teams[1]!.id), { ok: true, value: null }))).rejects.toThrow('was not locked');
   });
 
-  it('two players of one team opening the same chest at once: one claim, the items once', async () => {
+  it('two players of one team opening the same chest at once: the team lock lets one in, the items once', async () => {
     const team = teams[0]!;
-    const chest = Object.values(board.rooms).find((r) => r.chest)!;
+    const chest = Object.values(board.rooms).find((r) => r.chest && !r.chest.mimic)!;
     await withTeamStates(handle!.db, board, [team.id], ({ get, set }) => {
       set(team.id, { ...get(team.id), currentRoom: chest.id, currentRoomDone: true, inventory: {} });
       return { ok: true, value: null };
@@ -108,11 +108,11 @@ describe.skipIf(!handle)('withTeamStates', () => {
     const ctx: GameContext = { event, board, team, rules: DEFAULT_RULES };
     const [x, y] = await Promise.all([openChestForTeam(handle!.db, ctx), openChestForTeam(handle!.db, ctx)]);
     expect([x.ok, y.ok].sort()).toEqual([false, true]);
-    expect([x, y].find((o) => !o.ok)).toEqual({ ok: false, reason: 'chest is empty' });
-    const claims = await handle!.db.select().from(schema.chestOpenings).where(eq(schema.chestOpenings.eventId, event.id));
-    expect(claims).toHaveLength(1);
+    expect([x, y].find((o) => !o.ok)).toEqual({ ok: false, reason: 'your team has emptied this chest' });
+    const got = [x, y].find((o) => o.ok)!;
     const inv: Record<string, number> = {};
-    for (const item of chest.chest!.contents) inv[item] = (inv[item] ?? 0) + 1;
+    for (const item of got.ok ? got.items : []) inv[item] = (inv[item] ?? 0) + 1;
+    expect(Object.values(inv).reduce((a, b) => a + b, 0)).toBe(chest.chest!.contents.length);
     expect((await row(team.id)).state.inventory).toEqual(inv);
   });
 

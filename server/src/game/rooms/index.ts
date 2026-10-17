@@ -7,6 +7,7 @@ import { anvilForge } from './anvil.js';
 import { cryptStart } from './crypt.js';
 import { hallChoose } from './hall.js';
 import { jokerSwap } from './joker.js';
+import { mimicFight } from './mimic.js';
 import { shrineWake } from './shrine.js';
 import type { RoomHandlers } from './types.js';
 
@@ -17,6 +18,7 @@ import type { RoomHandlers } from './types.js';
 export const ROOM_ACTIONS: RoomHandlers = {
   altar: { offer: altarOffer },
   anvil: { forge: anvilForge },
+  chest: { fight: mimicFight }, // room-types-04: a mimic the team found
   crypt: { start: cryptStart },
   hall: { choose: hallChoose },
   joker: { swap: jokerSwap },
@@ -36,8 +38,8 @@ export async function roomAction(
 ): Promise<RoomActionOutcome> {
   if (typeof input.room !== 'string' || typeof input.action !== 'string') return { ok: false, reason: 'room and action are required' };
   const room = ctx.board.rooms[input.room];
-  if (!room || !isSpecialKind(room.kind)) return { ok: false, reason: 'nothing to do there' };
-  const handler = ROOM_ACTIONS[room.kind]?.[input.action];
+  if (!room || !(isSpecialKind(room.kind) || room.kind === 'chest')) return { ok: false, reason: 'nothing to do there' };
+  const handler = ROOM_ACTIONS[room.kind as keyof RoomHandlers]?.[input.action];
   if (!handler) return { ok: false, reason: 'nothing to do with that here' };
   const args = typeof input.args === 'object' && input.args !== null && !Array.isArray(input.args) ? (input.args as Record<string, unknown>) : {};
   const id = randomUUID();

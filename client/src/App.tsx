@@ -241,6 +241,10 @@ export function App() {
       setRoomHidden(specialHere?.id ?? null);
       setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: shrineWokenLine((r.detail as { bossDelta?: number } | undefined)?.bossDelta ?? 1) });
     }
+    if (a.id === 'fight' && r && v) { // room-types-04: the modal steps aside, the fight is on the task card
+      setRoomHidden(specialHere?.id ?? null);
+      setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: 'Have at you, mimic!' });
+    }
     if ((a.id === 'forge' || a.id === 'swap') && r) setRoomHidden(specialHere?.id ?? null); // room-types-08 / 09: the new item pops up as a reward (owner)
     return r ? true : { reason: refused ?? 'The room changed. Have another look.' };
   }, [act, specialHere?.id, specialHere?.hall?.minutes]);
@@ -291,7 +295,8 @@ export function App() {
       const items = (r.items as string[]) ?? [];
       setLastLoot(items);
       const v = r.view as TeamView | undefined;
-      if (v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: items.length ? grantedLine(items) : 'An empty chest. Someone was quicker.' }); // hud-02: the hero announces the find
+      if (r.mimic && v) setRoomHidden(null); // room-types-04: the mimic's modal opens
+      if (v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: r.mimic ? "It's a mimic!" : items.length ? grantedLine(items) : 'The chest is empty.' }); // hud-02: the hero announces the find
     }),
     [act],
   );

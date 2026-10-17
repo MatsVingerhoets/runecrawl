@@ -11,7 +11,7 @@ const board = placeholderBoard;
 const lab = board.labyrinths[0]!;
 const chests = Object.values(board.rooms).filter((r) => r.labyrinth === lab.id && r.kind === 'chest').map((r) => r.id).sort();
 
-/** item-11 target-less items through the pipeline: Tracking Rune snapshot, Treasure Map pick + chest_openings. */
+/** item-11 target-less items through the pipeline: Tracking Rune snapshot, Treasure Map pick (per-team chests). */
 describe.skipIf(!handle)('tracking items', () => {
   let event: typeof schema.events.$inferSelect;
   let red: GameContext;
@@ -56,7 +56,7 @@ describe.skipIf(!handle)('tracking items', () => {
     expect((await state(green.team.id)).sightings).toEqual([]);
   });
 
-  it('treasure map marks an unopened chest (kind only), prefers unknown ones, skips chests anyone opened, none left → kept', async () => {
+  it('treasure map marks an unopened chest (kind only), prefers unknown ones, skips chests this team emptied (owner 2026-10-17: every team its own chests), none left → kept', async () => {
     expect(chests.length).toBeGreaterThanOrEqual(2);
     const first = await useItem(handle!.db, red, { userId: null, item: 'treasure-map' });
     expect(first.ok).toBe(true);
@@ -73,9 +73,11 @@ describe.skipIf(!handle)('tracking items', () => {
     // the second map prefers a chest Red does not know yet
     const second = await useItem(handle!.db, red, { userId: null, item: 'treasure-map' });
     expect(second.ok && second.detail!.room).not.toBe(picked);
-    // every chest opened by someone → refused, kept
-    await handle!.db.insert(schema.chestOpenings).values(chests.map((roomId) => ({ eventId: event.id, roomId, teamId: green.team.id })));
+    // a rival emptying every chest changes nothing for Red; Red emptying them all → refused, kept
+    await put(green.team.id, { ...(await state(green.team.id)), specialUses: Object.fromEntries(chests.map((c) => [c, 1])) });
     await put(red.team.id, { ...(await state(red.team.id)), inventory: { 'treasure-map': 1 } });
+    expect((await useItem(handle!.db, red, { userId: null, item: 'treasure-map' })).ok).toBe(true);
+    await put(red.team.id, { ...(await state(red.team.id)), inventory: { 'treasure-map': 1 }, specialUses: Object.fromEntries(chests.map((c) => [c, 1])) });
     expect(await useItem(handle!.db, red, { userId: null, item: 'treasure-map' })).toEqual({ ok: false, reason: 'no unopened chest left in this labyrinth' });
     expect((await state(red.team.id)).inventory['treasure-map']).toBe(1);
   });

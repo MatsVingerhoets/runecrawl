@@ -52,8 +52,8 @@ export interface Room {
   y: number;
   /** Required for task/boss rooms; chest and start rooms have no task. */
   task?: DropTask;
-  /** Hidden until opened; first team to open takes everything (race rule). `mimic`: server only, never in a view (room-types-04). */
-  chest?: { contents: ItemType[]; mimic?: boolean };
+  /** Every team loots its own copy, once, its own roll (owner 2026-10-17); `contents` sets how many items. `mimic` / `mimicTask`: server only, a view shows them only once this team found the mimic (room-types-04). */
+  chest?: { contents: ItemType[]; mimic?: boolean; mimicTask?: DropTask };
   /** A crypt's task (crypt-04, from `crypt.taskPool`): tracked only after the team pressed Start, and it holds them until done (§7a). */
   crypt?: { task: DropTask };
   /** A Hall's Combat Achievement objectives (ca tickets; ids for now). */

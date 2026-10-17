@@ -38,7 +38,7 @@ export interface GridSpec {
   hall?: boolean;
 }
 
-export type GridRules = Pick<EventRules, 'rooms' | 'ca' | 'rewards' | 'crypt'>;
+export type GridRules = Pick<EventRules, 'rooms' | 'ca' | 'rewards' | 'crypt' | 'mimic'>;
 
 export interface GridResult {
   labyrinth: Labyrinth;
@@ -172,7 +172,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
     const extra = special.get(k);
     if (k === key(sx, sy)) rooms.push({ id: rid, labyrinth: id, kind: 'start', name: 'Entrance', x, y });
     else if (k === teleportCell) rooms.push({ id: rid, labyrinth: id, kind: 'teleport', name: 'Teleport', x, y });
-    else if (chestCells.has(k)) rooms.push({ id: rid, labyrinth: id, kind: 'chest', name: 'Chest', x, y, chest: { contents: chestCells.get(k)!, ...(extra?.mimic ? { mimic: true } : {}) } });
+    else if (chestCells.has(k)) rooms.push({ id: rid, labyrinth: id, kind: 'chest', name: 'Chest', x, y, chest: { contents: chestCells.get(k)!, ...(extra?.mimic ? { mimic: true } : {}), ...(extra?.mimicTask ? { mimicTask: extra.mimicTask } : {}) } });
     else if (extra && extra.kind !== 'chest') rooms.push({ id: rid, labyrinth: id, kind: extra.kind, name: KIND_NAME[extra.kind] ?? extra.kind, x, y, ...extra.fields });
     else {
       const task = spec.tasks[taskIndex++ % spec.tasks.length]!;
@@ -213,6 +213,7 @@ interface SpecialCell {
   /** Its only edge becomes a barrier taking this rune (vault, crypt). */
   door?: ItemType;
   mimic?: boolean;
+  mimicTask?: DropTask;
 }
 
 const KIND_NAME: Partial<Record<SpecialKind, string>> = {
@@ -367,7 +368,11 @@ function assignKinds(
   // mimics: any chest without a key in it
   for (const [k, contents] of m.chestCells) {
     const isMimic = rnd() < r.mimicChance;
-    if (isMimic && !contents.some((it) => it.startsWith('key:'))) out.set(k, { kind: 'chest', mimic: true });
+    if (!isMimic || contents.some((it) => it.startsWith('key:'))) continue;
+    // room-types-04: its fight task, picked from the cell (not `rnd`, so adding it moved no other draw)
+    const pool = rules.mimic.taskPool;
+    const task = pool.length ? pool[[...`${spec.id}:${k}`].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % pool.length] : undefined;
+    out.set(k, { kind: 'chest', mimic: true, ...(task ? { mimicTask: task } : {}) });
   }
   return out;
 }

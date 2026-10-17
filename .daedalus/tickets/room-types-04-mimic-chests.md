@@ -1,8 +1,8 @@
 ---
 title: Add Mimic chests and the mimic encounter
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-17
 ---
 
 **Goal:** Opening a mimic chest reveals the mimic and offers Fight (a mini-task that pays 2 items) or Leave, tracked per team as an encounter.
@@ -39,3 +39,5 @@ Acceptance criteria:
 - Given A reloads mid-fight, then the encounter and its progress are shown unchanged.
 - Given a drop that matches both the encounter and nothing else, then it counts for the encounter only.
 - Given `fightItems: 3` in the event override, then the reward has 3 items.
+
+2026-10-17: owner changed the rules: every team can enter and fight its own mimic (no reservation) and every chest is looted by every team, each its own roll (1 B); mimic task = own list (2 A); reveal = hero line + modal with an RD icon (3 A). BUILT: `shared/src/game/mimic.ts` (`openChestFor`, `fightMimic`, `mimicRewardOn`), generator `mimicTask`, room action `chest.fight`, win in `grantRoomRewards`, view `chest.mimic`, modal + plaque + preview. The reservation criteria and scenarios above are void. Awaiting the owner's verdict; desktop only (no 390 px).

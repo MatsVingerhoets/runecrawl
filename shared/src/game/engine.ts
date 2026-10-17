@@ -1,4 +1,4 @@
-import type { Board, DropRequirement, DropTask, Edge, EngineResult, ItemType, Room, RoomId, TeamState } from './types.js';
+import type { Board, DropRequirement, DropTask, Edge, EngineResult, ItemType, RoomId, TeamState } from './types.js';
 import { DEFAULT_RULES, type EventRules } from './rules.js';
 import { dropLabyrinthItems, migrateInventory } from './items.js';
 import { bindModifiers, dropRoomModifiers, effectiveTask } from './modifiers.js';
@@ -105,6 +105,7 @@ function arrive(board: Board, state: TeamState, to: RoomId): TeamState {
     ...(crossed ? dropLabyrinthItems(left) : left),
     previousRoom: state.currentRoom,
     currentRoom: to,
+    encounter: state.encounter?.room === to ? state.encounter : null, // room-types-04: walking out drops a fight (its progress too)
     cryptRun: null, // a run only ends by its task (every way out is refused); an admin move abandons it
     currentRoomDone: !room.task || state.completed.includes(to) || state.bypassed.includes(to), // a cloaked room stays passable (item-02)
     progress: {},
@@ -269,16 +270,6 @@ export function useKey(board: Board, state: TeamState, to: RoomId): EngineResult
   const have = state.inventory[door.key] ?? 0;
   if (have < 1) return { ok: false, reason: `needs ${door.key}` };
   return { ok: true, state: openDoor({ ...state, inventory: { ...state.inventory, [door.key]: have - 1 } }, door.edge) };
-}
-
-/** Empties the chest in the current room into the team inventory. The caller enforces the board-wide race rule. */
-export function openChest(board: Board, state: TeamState, alreadyEmptied: readonly RoomId[]): EngineResult {
-  const room: Room = board.rooms[state.currentRoom]!;
-  if (!room.chest) return { ok: false, reason: 'no chest here' };
-  if (alreadyEmptied.includes(room.id)) return { ok: false, reason: 'chest is empty' };
-  const inventory = { ...state.inventory };
-  for (const item of room.chest.contents) inventory[item] = (inventory[item] ?? 0) + 1;
-  return { ok: true, state: { ...state, inventory } };
 }
 
 /** Upgrades states saved by older engine versions (missing fields) to the current shape. */

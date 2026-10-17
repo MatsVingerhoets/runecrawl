@@ -1,21 +1,20 @@
-import { addHint, knownRooms, revealKind, walkFrom, type RoomId } from '@runecrawl/shared';
-import { emptiedChests } from '../service.js';
+import { addHint, chestLooted, knownRooms, revealKind, walkFrom, type RoomId } from '@runecrawl/shared';
 import type { ItemHandler, ItemUse } from './types.js';
 import type { TeamStatesTx } from '../service.js';
 
 /**
- * Treasure Map (item-11): marks one chest room of the current labyrinth nobody has opened yet (`chest_openings`),
+ * Treasure Map (item-11): marks one chest room of the current labyrinth this team has not emptied yet (owner 2026-10-17:
+ * every team its own chests),
  * preferring chests this team has not seen (not visited, not next to a visited room, no intel), then the nearest by walking distance (unreachable last), lower id on
  * a tie. The room becomes kind-only intel: never its contents or a mimic flag. Refused (kept) when none is left.
  */
-async function pick({ ctx }: ItemUse, { tx, get }: TeamStatesTx): Promise<RoomId | null> {
+async function pick({ ctx }: ItemUse, { get }: TeamStatesTx): Promise<RoomId | null> {
   const state = get(ctx.team.id);
   const here = ctx.board.rooms[state.currentRoom]!;
-  const opened = new Set(await emptiedChests(tx, ctx.event.id));
   const dist = walkFrom(ctx.board, state.currentRoom, state.openedDoors);
   const known = knownRooms(ctx.board, state); // visited, fog-adjacent or intel: the map prefers a chest the team has not seen at all
   const candidates = Object.values(ctx.board.rooms)
-    .filter((r) => r.labyrinth === here.labyrinth && r.kind === 'chest' && !opened.has(r.id))
+    .filter((r) => r.labyrinth === here.labyrinth && r.kind === 'chest' && !chestLooted(state, r.id))
     .map((r) => ({ id: r.id, unknown: known.has(r.id) ? 0 : 1, dist: dist.get(r.id)?.dist ?? Number.POSITIVE_INFINITY }))
     .sort((a, b) => b.unknown - a.unknown || a.dist - b.dist || (a.id < b.id ? -1 : 1));
   return candidates[0]?.id ?? null;

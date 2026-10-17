@@ -31,4 +31,5 @@ export interface RoomActionResult {
   detail?: Record<string, unknown>;
 }
 
-export type RoomHandlers = Partial<Record<SpecialKind, Record<string, RoomActionHandler>>>;
+/** Special rooms, plus the chest for a mimic the team found (room-types-04). */
+export type RoomHandlers = Partial<Record<SpecialKind | 'chest', Record<string, RoomActionHandler>>>;

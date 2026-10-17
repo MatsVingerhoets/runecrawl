@@ -117,7 +117,13 @@ const HALL: RoomContent = {
 
 const none = (): RoomActionDef[] => [];
 
-export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
+/** The rooms with a modal: the special rooms, and a chest once the team found its mimic (room-types-04). */
+export type ModalKind = SpecialKind | 'chest';
+
+/** "Mimic: 2 Bones" → "2 Bones". */
+const mimicAsk = (title: string): string => title.replace(/^Mimic:\s*/i, '');
+
+export const ROOM_CONTENT: Record<ModalKind, RoomContent> = {
   anvil: {
     title: "Smith's Anvil",
     icon: 'ui_room_anvil_01',
@@ -168,6 +174,20 @@ export const ROOM_CONTENT: Record<SpecialKind, RoomContent> = {
   },
   hall: HALL,
   crypt: CRYPT,
+  // room-types-04 (owner 2026-10-17, option A): the hero cries "It's a mimic!", this opens; every team its own mimic
+  chest: {
+    title: 'Mimic',
+    icon: 'ui_room_mimic_01',
+    text: (room) => {
+      const m = room.chest?.mimic;
+      if (!m) return 'Just a chest.';
+      const prize = m.items === 1 ? 'one item' : `${m.items} items`;
+      if (m.progress) return `Your team is fighting the mimic. Get ${mimicAsk(m.task.title)} here to beat it and it pays ${prize}. Walk out and the fight starts over.`;
+      return `The chest is a mimic! Get ${mimicAsk(m.task.title)} here to beat it and it pays ${prize}. Leave it and it waits for you.`;
+    },
+    actions: (_view, room) => (room.chest?.mimic && !room.chest.mimic.progress ? [{ id: 'fight', label: 'Fight', sure: 'Fight the mimic?', spend: [], gain: [] }] : []),
+    ask: (_view, room) => (room.chest?.mimic?.progress ? 'Finish the fight here.' : null),
+  },
 };
 
 /** The Blood Altar's one action (room-types-14): the item destroyed, with the plain confirm. */
@@ -197,8 +217,9 @@ export const anvilForgeAction = (items: readonly string[]): RoomActionDef => ({ 
  * The special room the team stands in, or null: the modal's open condition (restores after a reload from the view alone).
  * A Sealed Vault has no modal: its treasure pops up on walking in and there is nothing else to do (room-types-11).
  */
-export function specialRoomHere(view: TeamView): (RoomView & { kind: SpecialKind }) | null {
+export function specialRoomHere(view: TeamView): (RoomView & { kind: ModalKind }) | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
+  if (here?.kind === 'chest') return here.chest?.mimic ? (here as RoomView & { kind: 'chest' }) : null; // room-types-04: a mimic the team found
   return here?.kind && isSpecialKind(here.kind) && here.kind !== 'vault' ? (here as RoomView & { kind: SpecialKind }) : null;
 }
 

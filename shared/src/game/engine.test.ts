@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDrop, availableMoves, initialState, move, normalizeState, openChest, STATE_VERSION, taskComplete, teleport, useKey } from './engine.js';
+import { applyDrop, availableMoves, initialState, move, normalizeState, STATE_VERSION, taskComplete, teleport, useKey } from './engine.js';
 import { teleportBoard, tinyBoard } from './fixtures.js';
 import { SPECIAL_KINDS, type TeamState } from './types.js';
 
@@ -114,11 +114,8 @@ describe('doors, keys and chests', () => {
     expect(useKey(board, s, 'boss2')).toEqual({ ok: false, reason: 'needs rune:vault' });
   });
 
-  it('a chest gives its contents once; a key opens the door and is consumed', () => {
-    let s: TeamState = { ...initialState(board), currentRoom: 'chest', currentRoomDone: true };
-    expect(openChest(board, s, ['chest'])).toEqual({ ok: false, reason: 'chest is empty' });
-    s = ok(openChest(board, s, []));
-    expect(s.inventory).toEqual({ 'rune:vault': 1 });
+  it('a key opens the door and is consumed (chests: mimic.test.ts)', () => {
+    let s: TeamState = { ...initialState(board), currentRoom: 'chest', currentRoomDone: true, inventory: { 'rune:vault': 1 } };
 
     s = { ...s, currentRoom: 'entry2' };
     s = ok(useKey(board, s, 'boss2'));
