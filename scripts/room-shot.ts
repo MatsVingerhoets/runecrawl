@@ -1,0 +1,48 @@
+// Offline room capture (room-types-17, 2026-10-17): the headless browser hangs on board pages at random, so a room's kit is
+// rendered here from the SAME code and atlas the board uses — roomParts + overlayParts + resolveContent/configParts from
+// client/src/game/roomKit.ts, frames 1:1 from client/public/tiles/runecrawl-32.{png,json} — plus the stand-in hero
+// (dungeon-ii knight, 16 × 28 at 2×, feet where PixiBoard puts them). No fog, tint or labels.
+// Usage: npx tsx scripts/room-shot.ts <roomKind> <roomKey> <out.png> [zoom=4] [hero=1]
+import fs from 'node:fs';
+import { PNG } from 'pngjs';
+import { CELL, FLOORS, configParts, floorVariantFor, overlayParts, resolveContent, roomParts, type Part, type RoomKindLike } from '../client/src/game/roomKit';
+
+const [kind = 'anvil', key = 'sewers-4-5', out = 'room.png', zoomArg = '4', heroArg = '1'] = process.argv.slice(2);
+const Z = Number(zoomArg);
+const atlas = PNG.sync.read(fs.readFileSync('client/public/tiles/runecrawl-32.png'));
+const frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> = JSON.parse(fs.readFileSync('client/public/tiles/runecrawl-32.json', 'utf8')).frames;
+const available = Object.keys(frames);
+const canvas = new PNG({ width: CELL, height: CELL });
+canvas.data.fill(0);
+for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
+
+const blit = (src: PNG, sx: number, sy: number, w: number, h: number, dx: number, dy: number, scale = 1) => {
+  for (let y = 0; y < h * scale; y++) for (let x = 0; x < w * scale; x++) {
+    const tx = dx + x, ty = dy + y;
+    if (tx < 0 || ty < 0 || tx >= CELL || ty >= CELL) continue;
+    const s = ((sy + Math.floor(y / scale)) * src.width + sx + Math.floor(x / scale)) * 4, d = (ty * CELL + tx) * 4;
+    const a = src.data[s + 3] / 255;
+    for (let c = 0; c < 3; c++) canvas.data[d + c] = Math.round(src.data[s + c] * a + canvas.data[d + c] * (1 - a));
+  }
+};
+const draw = (p: Part) => {
+  const f = frames[p.name]?.frame;
+  if (!f) return;
+  const w = p.ox === undefined && p.oy === undefined ? f.w : p.w, h = p.ox === undefined && p.oy === undefined ? f.h : p.h;
+  blit(atlas, f.x + (p.ox ?? 0), f.y + (p.oy ?? 0), w, h, p.x, p.y);
+};
+const doors = { north: true, east: true, south: true, west: true };
+const spec = { ...doors, floorVariant: floorVariantFor(key, FLOORS.filter((n) => available.includes(n))) ?? FLOORS[0]! };
+const content = configParts(resolveContent({ kind: kind as RoomKindLike }, available, ''));
+const overlays = overlayParts(key, available.filter((n) => n.startsWith('overlay_')), doors)
+  .filter((o) => !content.some((c) => o.x < c.x + c.w && c.x < o.x + o.w && o.y < c.y + c.h && c.y < o.y + o.h));
+for (const p of [...roomParts(spec), ...overlays, ...content]) draw(p);
+if (heroArg !== '0') {
+  const tiles = PNG.sync.read(fs.readFileSync('client/public/tiles/dungeon-ii.png'));
+  const [, x, y, w, h] = fs.readFileSync('client/public/tiles/dungeon-ii-tiles.txt', 'utf8').split('\n').find((l) => l.startsWith('knight_m_idle_anim_f0 '))!.split(' ').map(Number);
+  blit(tiles, x!, y!, w!, h!, CELL / 2 - w!, 138 - 2 * h!, 2); // PixiBoard: feet = cell − WALL − 2 × FONT_SIZE − 8 + 6 + HERO_DROP = 136, sprite bottom 2 below
+}
+const big = new PNG({ width: CELL * Z, height: CELL * Z });
+for (let y = 0; y < CELL * Z; y++) for (let x = 0; x < CELL * Z; x++) big.data.set(canvas.data.subarray(((Math.floor(y / Z)) * CELL + Math.floor(x / Z)) * 4, ((Math.floor(y / Z)) * CELL + Math.floor(x / Z)) * 4 + 4), (y * CELL * Z + x) * 4);
+fs.writeFileSync(out, PNG.sync.write(big));
+console.log('wrote', out, `${kind} ${key}`, `${CELL * Z} px`);

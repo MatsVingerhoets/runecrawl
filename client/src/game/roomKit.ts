@@ -809,6 +809,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
+  content_joker_01: { w: 48, h: 36 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -850,6 +851,7 @@ export interface RoomContentConfig {
 /** room-types-17 (folded into board-hd-06, owner 2026-10-17): the special rooms' board sprites, RD takes in the Board HD style, one at a time. */
 const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
   anvil: ['content_anvil_01'],
+  joker: ['content_joker_01'],
 };
 /**
  * room-types-17 (owner 2026-10-17: "add more stuff … stuff in the corners, item stands, different kinds of racks"): decor

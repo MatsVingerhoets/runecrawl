@@ -280,6 +280,14 @@
     "note": "room-types-17 / board-hd-06: the Smith's Anvil on the primary slot of an anvil room — RD take 2 (art/PROMPTS.md batch 19, rd_pro__default 48 × 40) with owner-asked edits (2026-10-17): the sandstone block removed, the anvil on the shared stone slab (scripts/lib/content-slab.mjs) (scripts/content-anvil.mjs), 48 × 38."
   },
   {
+    "name": "content_joker_01",
+    "w": 48,
+    "h": 36,
+    "screenW": 48,
+    "screenH": 36,
+    "note": "room-types-17 / board-hd-06: the Joker's Room board prop — the jester's hat (RD take 2, art/PROMPTS.md batch 19, rd_pro__default 32 × 28, expansion off; background → transparent and trimmed only) on the shared stone slab (scripts/content-joker.mjs, scripts/lib/content-slab.mjs)."
+  },
+  {
     "name": "content_entrance_01",
     "w": 20,
     "h": 16,

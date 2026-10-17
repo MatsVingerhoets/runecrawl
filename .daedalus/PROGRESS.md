@@ -11,10 +11,9 @@
 - **Smith's room dressing DROPPED (owner 2026-10-17: "get rid of both, it really does not fit. just keep the anvil").** The tool rack and forge cooler were removed, and the other planned props are cancelled. The anvil room shows only the anvil on its slab. Balance $7.21.
 - **Headless browser flaky:** board captures hang at random, and the same code passes on a retry. Loop the capture up to 5 times. 1920 × 950 has not worked lately.
 - **Next:** the Joker board prop (below), then the other special-room centre sprites one at a time (Shrine, Altar, Hall, Vault, portals), each on the shared slab.
-- **Joker board prop HALF-DONE, uncommitted.** A duplicate run (stopped) generated RD take 1 (`art/gen/candidates/content_joker-take1.png`, about $0.18) and wrote `scripts/content-joker.mjs` (the hat on the shared slab, 48 × 42).
-  - It is 42 px tall, over the primary slot's 40, so it fails the roomKit slot test.
-  - Next step: trim it to ≤ 40 rows (or drop the slab 2 rows), re-add `content_joker_01` to `CONTENT` / `SPECIAL_CONTENT` and the manifest (the entry is saved in `/tmp/joker-entry.json`, lost on a restart), then capture it and show the owner.
-  - It's not shown to the owner yet, and no PROMPTS row exists yet.
+- **Joker board prop BUILT, waiting for the owner:** `content_joker_01`, the jester's hat (RD take 2, 32 × 28 canvas) on the shared slab, 48 × 36 (`scripts/content-joker.mjs`). Take 1 was hero-sized and was not shown. Capture: https://runecrawl-dev.matsv.me/art/joker-board-zoom.png. Balance $7.03.
+- **Offline room capture:** `npx tsx scripts/room-shot.ts <kind> <roomKey> <out.png> [zoom] [hero]` renders a room from roomKit + atlas when the headless browser hangs.
+- **Next after the Joker verdict:** Shrine, Altar, Hall, Vault and portal centre sprites, one at a time. Each is an RD take on a ≤ 32-px canvas, below the hero, on the shared slab.
 - Done this session: mimic board sprite (breathing lid), `room-types-05/06/07` (Detector, Lure, Bait Chest) approved. 666 tests green. RD balance $8.29.
 
 **UNCLEARED BARRIERS DONE AND LIVE (2026-10-15, ticket `barrier-06-uncleared`).**
