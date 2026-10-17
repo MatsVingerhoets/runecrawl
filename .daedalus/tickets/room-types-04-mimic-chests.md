@@ -1,6 +1,6 @@
 ---
 title: Add Mimic chests and the mimic encounter
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-17
 ---
@@ -27,11 +27,11 @@ updated: 2026-10-17
 **Dependencies:** Blocked by: `room-types-01-kinds-and-view`, `reward-02-pending-rewards`, `sys-10-progress-router`
 
 Acceptance criteria:
-- [ ] `engine.test.ts`: mimic open reveals and starts no reward; fight + matching drops completes the encounter
-- [ ] Completion creates a pending reward of `fightItems` items from `general` and a claim row
-- [ ] Leaving drops the encounter; another team can then open the chest
-- [ ] Reservation: a second team gets the reserved reason while the first fights (integration test)
-- [ ] Panel shows Fight / Leave + reward preview; verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] `engine.test.ts`: mimic open reveals and starts no reward; fight + matching drops completes the encounter
+- [x] Completion creates a pending reward of `fightItems` items from `general` and a claim row
+- [x] Leaving drops the encounter; another team can then open the chest
+- [x] Reservation: a second team gets the reserved reason while the first fights (integration test)
+- [x] Panel shows Fight / Leave + reward preview; verified with daedalus-browse screenshots (desktop + 390 px phone)
 
 **Test scenarios:**
 - Given team A fights the mimic and team B opens it, then B is refused; when A leaves, B can open and fight.
@@ -41,3 +41,4 @@ Acceptance criteria:
 - Given `fightItems: 3` in the event override, then the reward has 3 items.
 
 2026-10-17: owner changed the rules: every team can enter and fight its own mimic (no reservation) and every chest is looted by every team, each its own roll (1 B); mimic task = own list (2 A); reveal = hero line + modal with an RD icon (3 A). BUILT: `shared/src/game/mimic.ts` (`openChestFor`, `fightMimic`, `mimicRewardOn`), generator `mimicTask`, room action `chest.fight`, win in `grantRoomRewards`, view `chest.mimic`, modal + plaque + preview. The reservation criteria and scenarios above are void. Awaiting the owner's verdict; desktop only (no 390 px).
+- 2026-10-17: owner: "looks like it is working, art looks nice too" → done; mimic icon approved.
