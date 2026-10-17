@@ -13765,6 +13765,262 @@
       "$comment": "Content kit ticket 8 (art/CONTENT-KIT.md): the emptied chest — the approved chest with its lid flipped up behind the box, interior dark and empty; same script (scripts/content-chest.mjs), same palette; 16×16 authored."
     },
     {
+      "name": "content_mimic_f00",
+      "file": "content_mimic_f00.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 0/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f01",
+      "file": "content_mimic_f01.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 1/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f02",
+      "file": "content_mimic_f02.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 2/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f03",
+      "file": "content_mimic_f03.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 3/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f04",
+      "file": "content_mimic_f04.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 4/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f05",
+      "file": "content_mimic_f05.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 5/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f06",
+      "file": "content_mimic_f06.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 6/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f07",
+      "file": "content_mimic_f07.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 7/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f08",
+      "file": "content_mimic_f08.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 8/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f09",
+      "file": "content_mimic_f09.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 9/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f10",
+      "file": "content_mimic_f10.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 10/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f11",
+      "file": "content_mimic_f11.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 11/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f12",
+      "file": "content_mimic_f12.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 12/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f13",
+      "file": "content_mimic_f13.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 13/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f14",
+      "file": "content_mimic_f14.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 14/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f15",
+      "file": "content_mimic_f15.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 15/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f16",
+      "file": "content_mimic_f16.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 16/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f17",
+      "file": "content_mimic_f17.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 17/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f18",
+      "file": "content_mimic_f18.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 18/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f19",
+      "file": "content_mimic_f19.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 19/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f20",
+      "file": "content_mimic_f20.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 20/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f21",
+      "file": "content_mimic_f21.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 21/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f22",
+      "file": "content_mimic_f22.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 22/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f23",
+      "file": "content_mimic_f23.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 23/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f24",
+      "file": "content_mimic_f24.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 24/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f25",
+      "file": "content_mimic_f25.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 25/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f26",
+      "file": "content_mimic_f26.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 26/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f27",
+      "file": "content_mimic_f27.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 27/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f28",
+      "file": "content_mimic_f28.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 28/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f29",
+      "file": "content_mimic_f29.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 29/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f30",
+      "file": "content_mimic_f30.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 30/31 (16 fps)."
+    },
+    {
+      "name": "content_mimic_f31",
+      "file": "content_mimic_f31.png",
+      "w": 32,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 31/31 (16 fps)."
+    },
+    {
       "name": "content_entrance_01",
       "file": "content_entrance_01.png",
       "w": 40,

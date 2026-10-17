@@ -37,3 +37,5 @@ Acceptance criteria:
 - Given a reload after detection, then the marker and option B are still there.
 
 2026-10-17: BUILT per the ticket, per team (owner's rule from room-types-04). `detectMimic` / `stealFromMimic` in `shared/src/game/mimic.ts`, handler `mimic-detector.ts`, room action `chest.steal`. No reservation (void). No board marker yet (owner's no-new-tags rule: would be a mimic chest sprite, ask first); the modal opens on walking into a detected mimic. A chest whose mimic was found by opening it refuses the Detector. Awaiting the owner; desktop only.
+
+2026-10-17: owner asked for a mimic sprite with an idle animation. Built: `scripts/content-mimic.mjs` → `content_mimic_f00..f31` (the chest with its lid breathing over bone teeth, 2 s loop, 1-px steps), shown whenever the team knows the chest is a mimic (detected or opened); beaten → open chest. Awaiting the owner's verdict on sprite + Detector.

@@ -19,7 +19,7 @@ export interface LayoutRoom {
   /** the room's label (task title, "Chest", "Entrance"…) */
   name?: string;
   kind?: RoomKindLike;
-  chest?: { emptied: boolean };
+  chest?: { emptied: boolean; mimic?: object };
   /** a reward to show in the room's right lane */
   reward?: RewardKind;
   /** the enemy sprite name of a task room */
@@ -115,7 +115,7 @@ export function mazeLayout(
       const intel = r && state !== 'visited' && r.intel ? (r.intel.content ? 'content' : r.intel.kind ? 'kind' : r.intel.exits ? 'exits' : undefined) : undefined;
       // a bare position or exits-only room has no kind: nothing to draw inside (sys-06)
       const config: RoomContentConfig = r && state !== 'unknown' && (r.kind || r.name || r.enemy)
-        ? resolveContent({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, reward: r.reward, enemy: r.enemy }, available, r.name ?? '', state === 'known' ? 'unknown' : undefined)
+        ? resolveContent({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, chestMimic: !!r.chest?.mimic, reward: r.reward, enemy: r.enemy }, available, r.name ?? '', state === 'known' ? 'unknown' : undefined)
         : { type: 'empty', label: '' };
       const doors = { north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0) };
       cells.push({

@@ -789,6 +789,8 @@ export type RoomKindLike = RoomKind;
 export interface RoomContent {
   kind: RoomKindLike;
   chestEmptied?: boolean;
+  /** the team knows this chest is a mimic (room-types-05): it shows as one, breathing, until beaten (then emptied) */
+  chestMimic?: boolean;
   /** a reward shown in the right lane (content-kit 5; which rooms show one is content-kit-10's call) */
   reward?: RewardKind;
   /** the enemy sprite of a task room (`enemy_<kind>_01`, content-kit 6–7), drawn in the centre lane on the enemy slot */
@@ -803,14 +805,19 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_entrance_01: { w: 40, h: 32 },
   content_chest_01: { w: 32, h: 24 },
   content_chest_open_01: { w: 32, h: 32 },
+  content_mimic_f00: { w: 32, h: 32 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
 export const CONTENT_ART = Object.keys(CONTENT);
-const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'key', readonly string[]> = {
+/** The mimic's breathing loop (scripts/content-mimic.mjs): 32 frames at 16 fps, baked at screen size. */
+export const MIMIC_FRAMES = Array.from({ length: 32 }, (_, f) => `content_mimic_f${String(f).padStart(2, '0')}`);
+export const MIMIC_FPS = 16;
+const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'chestMimic' | 'key', readonly string[]> = {
   entrance: ['content_entrance_01'],
   chestClosed: ['content_chest_01'],
   chestOpen: ['content_chest_open_01'],
+  chestMimic: ['content_mimic_f00'],
   key: ['content_key_01'],
 };
 export type RewardKind = 'key';
@@ -835,8 +842,8 @@ export interface RoomContentConfig {
 
 /** Resolve a room's content config: first available sprite per role, enemies only in task rooms. */
 export function resolveContent(content: RoomContent, available: readonly string[], label = '', marker?: 'unknown'): RoomContentConfig {
-  const role = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? (content.chestEmptied ? 'chestOpen' : 'chestClosed') : undefined;
-  const sprite = role ? CONTENT_BY_ROLE[role].find((n) => available.includes(n)) : undefined;
+  const role = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? (content.chestEmptied ? 'chestOpen' : content.chestMimic ? 'chestMimic' : 'chestClosed') : undefined;
+  const sprite = role ? (CONTENT_BY_ROLE[role].find((n) => available.includes(n)) ?? (role === 'chestMimic' ? CONTENT_BY_ROLE.chestClosed.find((n) => available.includes(n)) : undefined)) : undefined;
   const enemy = content.kind === 'task' && content.enemy && available.includes(content.enemy) && CONTENT[content.enemy] ? content.enemy : undefined;
   const reward = content.reward ? CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n)) : undefined;
   // special rooms (room-types-01) have no content art yet (room-types-17): an empty room, never a Monster Room
@@ -847,7 +854,7 @@ export function resolveContent(content: RoomContent, available: readonly string[
 /** The sprite parts of a content config, each standing on its slot's contact point (placement rules, ticket 4). */
 export function configParts(config: RoomContentConfig): Part[] {
   const parts: Part[] = [];
-  const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content' }); };
+  const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(name === MIMIC_FRAMES[0] ? { frames: MIMIC_FRAMES, fps: MIMIC_FPS, phase: 0 } : {}) }); };
   put(config.sprite, CONTENT_SLOTS.primary);
   put(config.enemy, CONTENT_SLOTS.enemy);
   put(config.reward, CONTENT_SLOTS.reward);

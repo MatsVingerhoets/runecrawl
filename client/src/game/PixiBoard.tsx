@@ -460,7 +460,7 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
   }
   for (const part of cell.content) {
     if (!hasArt(part.name)) continue;
-    const sp = sprite(part.name);
+    const sp = partSprite(part); // animated when the part has frames (a known mimic breathing, room-types-05)
     sp.position.set(part.x, part.y);
     sp.tint = darken(0xffffff, dim);
     sprites.addChild(sp);
