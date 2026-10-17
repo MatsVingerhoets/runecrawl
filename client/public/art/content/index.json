@@ -274,10 +274,10 @@
   {
     "name": "content_anvil_01",
     "w": 48,
-    "h": 30,
+    "h": 38,
     "screenW": 48,
-    "screenH": 30,
-    "note": "room-types-17 / board-hd-06: the Smith's Anvil on the primary slot of an anvil room — RD take 2 (art/PROMPTS.md batch 19, rd_pro__default 48 × 40) with the owner-asked edit (2026-10-17): the sandstone block removed, the foot closed, a see-through floor shadow added (scripts/content-anvil.mjs)."
+    "screenH": 38,
+    "note": "room-types-17 / board-hd-06: the Smith's Anvil on the primary slot of an anvil room — RD take 2 (art/PROMPTS.md batch 19, rd_pro__default 48 × 40) with the owner-asked edit (2026-10-17): the sandstone block removed, the foot closed, a see-through floor shadow added (scripts/content-anvil.mjs); then (owner 2026-10-17) a low square stone slab under it in the floor's browns, 48 × 38."
   },
   {
     "name": "content_entrance_01",

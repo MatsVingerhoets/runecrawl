@@ -5,9 +5,10 @@
 
 ## Current focus
 
-**NOW (2026-10-17): `room-types-17` special-room sprites, folded into `board-hd-06` (owner), WAITING for the owner's verdict on the anvil v3.**
+**NOW (2026-10-17): `room-types-17` special-room sprites, folded into `board-hd-06` (owner), WAITING for the owner's verdict on the anvil v4 (on a stone slab).**
 - `content_anvil_01` (48 × 30) is built by `scripts/content-anvil.mjs` from RD take 2 (`art/gen/candidates/content_anvil-take2.png`). It keeps the anvil rows, removes the grey block, closes the foot with a dark line and adds a see-through shadow. This edit was an owner-asked exception to "never edit RD sprites". It's wired via `SPECIAL_CONTENT` in `client/src/game/roomKit.ts`.
-- Captures: https://runecrawl-dev.matsv.me/art/anvil-board-v3-zoom.png (also `-1280`, `-10x`). The RD inpainting combine attempt failed; never link failed takes.
+- Owner on v3 (on the floor): "already much better", then asked for a square slab to stand on → v4: the same script draws a low stone slab under it (wall-stone browns, 2-px outline for the half-size board draw), 48 × 38.
+- Captures: https://runecrawl-dev.matsv.me/art/anvil-board-v4-zoom.png (also `-1280`, `-1920`, `-10x`). The RD inpainting combine attempt failed; never link failed takes.
 - I recommended no new smithy room, because the kit stays modular.
 - Next, after approval: special-room sprites one at a time, estimating cost first (Joker, Shrine, Altar, Hall, Vault, portals). Then the rest of `board-hd-06`, then `board-hd-05` (rubble) and `board-hd-10` (floors; agree the scope first).
 - Done this session: mimic board sprite (breathing lid), `room-types-05/06/07` (Detector, Lure, Bait Chest) approved. 666 tests green. RD balance $8.29.
