@@ -5,6 +5,13 @@
 
 ## Current focus
 
+**NOW (2026-10-17): `room-types-17` special-room sprites, folded into `board-hd-06` (owner), WAITING for the owner's verdict on the anvil v3.**
+- `content_anvil_01` (48 × 30) is built by `scripts/content-anvil.mjs` from RD take 2 (`art/gen/candidates/content_anvil-take2.png`). It keeps the anvil rows, removes the grey block, closes the foot with a dark line and adds a see-through shadow. This edit was an owner-asked exception to "never edit RD sprites". It's wired via `SPECIAL_CONTENT` in `client/src/game/roomKit.ts`.
+- Captures: https://runecrawl-dev.matsv.me/art/anvil-board-v3-zoom.png (also `-1280`, `-10x`). The RD inpainting combine attempt failed; never link failed takes.
+- I recommended no new smithy room, because the kit stays modular.
+- Next, after approval: special-room sprites one at a time, estimating cost first (Joker, Shrine, Altar, Hall, Vault, portals). Then the rest of `board-hd-06`, then `board-hd-05` (rubble) and `board-hd-10` (floors; agree the scope first).
+- Done this session: mimic board sprite (breathing lid), `room-types-05/06/07` (Detector, Lure, Bait Chest) approved. 666 tests green. RD balance $8.29.
+
 **UNCLEARED BARRIERS DONE AND LIVE (2026-10-15, ticket `barrier-06-uncleared`).**
 - Owner approved the `/preview?scene=walk` try-out. Every plain corridor next to a room the team has not cleared carries the purple barrier; it is passable and dissolves once both rooms are cleared. `clearBarriers` is on for the live board (`App.tsx`).
 - Barriers sit in their own layer above the fog veil and the mist.
