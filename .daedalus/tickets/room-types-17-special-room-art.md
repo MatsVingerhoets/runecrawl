@@ -47,3 +47,4 @@ Acceptance criteria:
 - Given a missing sprite, then the room falls back to the placeholder label without errors.
 - Given a ToA, CoX and ToB room, then each sprite reads on all three themes' floors.
 - Given the room is fogged to 'known', then the sprite is hidden like other content.
+- 2026-10-17: Anvil redone with the shrine recipe (owner) — `content_anvil_02` (RD take 4, 36 × 32, board shadow), in review.

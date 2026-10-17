@@ -294,6 +294,7 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     for (const kind of ['anvil', 'crypt', 'ancient-portal'] as const) expect(resolveContent({ kind, enemy: 'enemy_skeleton_01' }, ART, 'Smith')).toMatchObject({ type: 'empty', enemy: undefined, sprite: undefined });
     // room-types-17: once its art exists the anvil room draws the anvil in the centre
     expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith')).toMatchObject({ sprite: 'content_anvil_01', reward: undefined });
+    expect(configParts(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01', 'content_anvil_02'], 'Smith'))).toEqual([expect.objectContaining({ name: 'content_anvil_02', shadow: true })]); // the front-on take wins
     // just the anvil (owner 2026-10-17: the tool rack and forge cooler "really does not fit")
     expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith').decor).toBeUndefined();
     // the Joker's Room shows a standing jester on the enemy slot, not an object on the primary slot

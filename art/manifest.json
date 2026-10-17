@@ -14029,6 +14029,14 @@
       "$comment": "room-types-17 / board-hd-06: the Smith's Anvil on the primary slot of an anvil room — RD take 2 (art/PROMPTS.md batch 19, rd_pro__default 48 × 40) with owner-asked edits (2026-10-17): the sandstone block removed, the anvil on the shared stone slab (scripts/lib/content-slab.mjs) (scripts/content-anvil.mjs), 48 × 38."
     },
     {
+      "name": "content_anvil_02",
+      "file": "content_anvil_02.png",
+      "w": 36,
+      "h": 32,
+      "optional": true,
+      "$comment": "room-types-17 / board-hd-06: the Smith's Anvil redone like the Cursed Shrine (owner 2026-10-17: \"we need to do the same as with the shrine\") — front-on on a base of the room's stone; RD take 4 (art/PROMPTS.md batch 19, rd_pro__default 48 × 48, wall reference + room/iron palette), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow."
+    },
+    {
       "name": "content_joker_01",
       "file": "content_joker_01.png",
       "w": 36,
