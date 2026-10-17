@@ -49,3 +49,4 @@ Acceptance criteria:
 - Given the room is fogged to 'known', then the sprite is hidden like other content.
 - 2026-10-17: Anvil redone with the shrine recipe (owner) — `content_anvil_02` (RD take 4, 36 × 32, board shadow), in review.
 - 2026-10-17: Owner: anvil stone "too high" → take 6, a short one-row plinth (`content_anvil_02` 40 × 35), in review.
+- 2026-10-17: Owner: take 6's stone "even higher", no more credits → plinth cut short by hand, `content_anvil_03` 40 × 30, in review.
