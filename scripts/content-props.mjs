@@ -57,6 +57,7 @@ for (const [name, { take, tol, pocket = 4 }] of Object.entries(PICKED)) {
  * shared bounding box so the loop never jitters, written as <base>_f00… (art/PROMPTS.md batch 19). */
 const SHEETS = {
   content_joker: { take: 'content_jester-idle-take1.png', n: 56, cols: 4, rows: 2 }, // the jester's idle (owner: "make him animate a bit") — IN REVIEW
+  content_shrine: { take: 'anim/content_shrine-idle-take1.png', n: 56, cols: 4, rows: 2 }, // the shrine's candle flames (owner: "animate the shrine a bit like the flames") — IN REVIEW
 };
 for (const [base, { take, n, cols, rows }] of Object.entries(SHEETS)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));

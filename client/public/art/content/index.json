@@ -384,6 +384,70 @@
     "note": "room-types-17 / board-hd-06: the Cursed Shrine, front-on in the room's darker stone with a pale skull (owner 2026-10-17: fit the room, sit right on the floor) — RD take 6 (art/PROMPTS.md batch 19, rd_pro__default 48 × 48, the room's wall as reference image + room palette with white), background → transparent and trimmed only (scripts/content-props.mjs); primary slot, board-drawn floor shadow (GROUND_SHADOW)."
   },
   {
+    "name": "content_shrine_f00",
+    "w": 38,
+    "h": 36,
+    "screenW": 38,
+    "screenH": 36,
+    "note": "room-types-17: the Cursed Shrine's candle flames (owner 2026-10-17: \"animate the shrine a bit like the flames\") — RD rd_advanced_animation__subtle_motion on content_shrine_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs; only the flames change; frame 0/7 (8 fps)."
+  },
+  {
+    "name": "content_shrine_f01",
+    "w": 38,
+    "h": 36,
+    "screenW": 38,
+    "screenH": 36,
+    "note": "room-types-17: the Cursed Shrine's candle flames (owner 2026-10-17: \"animate the shrine a bit like the flames\") — RD rd_advanced_animation__subtle_motion on content_shrine_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs; only the flames change; frame 1/7 (8 fps)."
+  },
+  {
+    "name": "content_shrine_f02",
+    "w": 38,
+    "h": 36,
+    "screenW": 38,
+    "screenH": 36,
+    "note": "room-types-17: the Cursed Shrine's candle flames (owner 2026-10-17: \"animate the shrine a bit like the flames\") — RD rd_advanced_animation__subtle_motion on content_shrine_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs; only the flames change; frame 2/7 (8 fps)."
+  },
+  {
+    "name": "content_shrine_f03",
+    "w": 38,
+    "h": 36,
+    "screenW": 38,
+    "screenH": 36,
+    "note": "room-types-17: the Cursed Shrine's candle flames (owner 2026-10-17: \"animate the shrine a bit like the flames\") — RD rd_advanced_animation__subtle_motion on content_shrine_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs; only the flames change; frame 3/7 (8 fps)."
+  },
+  {
+    "name": "content_shrine_f04",
+    "w": 38,
+    "h": 36,
+    "screenW": 38,
+    "screenH": 36,
+    "note": "room-types-17: the Cursed Shrine's candle flames (owner 2026-10-17: \"animate the shrine a bit like the flames\") — RD rd_advanced_animation__subtle_motion on content_shrine_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs; only the flames change; frame 4/7 (8 fps)."
+  },
+  {
+    "name": "content_shrine_f05",
+    "w": 38,
+    "h": 36,
+    "screenW": 38,
+    "screenH": 36,
+    "note": "room-types-17: the Cursed Shrine's candle flames (owner 2026-10-17: \"animate the shrine a bit like the flames\") — RD rd_advanced_animation__subtle_motion on content_shrine_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs; only the flames change; frame 5/7 (8 fps)."
+  },
+  {
+    "name": "content_shrine_f06",
+    "w": 38,
+    "h": 36,
+    "screenW": 38,
+    "screenH": 36,
+    "note": "room-types-17: the Cursed Shrine's candle flames (owner 2026-10-17: \"animate the shrine a bit like the flames\") — RD rd_advanced_animation__subtle_motion on content_shrine_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs; only the flames change; frame 6/7 (8 fps)."
+  },
+  {
+    "name": "content_shrine_f07",
+    "w": 38,
+    "h": 36,
+    "screenW": 38,
+    "screenH": 36,
+    "note": "room-types-17: the Cursed Shrine's candle flames (owner 2026-10-17: \"animate the shrine a bit like the flames\") — RD rd_advanced_animation__subtle_motion on content_shrine_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs; only the flames change; frame 7/7 (8 fps)."
+  },
+  {
     "name": "content_entrance_01",
     "w": 20,
     "h": 16,

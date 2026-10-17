@@ -820,6 +820,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_anvil_04: { w: 50, h: 22 },
   content_joker_01: { w: 36, h: 43 },
   content_joker_f00: { w: 36, h: 43 },
+  content_shrine_f00: { w: 38, h: 36 },
   content_shrine_01: { w: 38, h: 36 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
@@ -831,10 +832,15 @@ export const MIMIC_FPS = 16;
 /** room-types-17: the evil jester's RD idle loop (owner 2026-10-17: "make him animate a bit"), 8 frames. */
 export const JESTER_FRAMES = Array.from({ length: 8 }, (_, f) => `content_joker_f${String(f).padStart(2, '0')}`);
 export const JESTER_FPS = 8;
+/** room-types-17: the Cursed Shrine's candle flames (owner 2026-10-17: "animate the shrine a bit like the flames"), an RD
+ * subtle-motion loop of the approved still: only the two flames change between frames. */
+export const SHRINE_FRAMES = Array.from({ length: 8 }, (_, f) => `content_shrine_f${String(f).padStart(2, '0')}`);
+export const SHRINE_FPS = 8;
 /** Animated content: frame 0's name → its loop. */
 const CONTENT_LOOPS: Record<string, { frames: readonly string[]; fps: number }> = {
   [MIMIC_FRAMES[0]!]: { frames: MIMIC_FRAMES, fps: MIMIC_FPS },
   [JESTER_FRAMES[0]!]: { frames: JESTER_FRAMES, fps: JESTER_FPS },
+  [SHRINE_FRAMES[0]!]: { frames: SHRINE_FRAMES, fps: SHRINE_FPS },
 };
 const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'chestMimic' | 'key', readonly string[]> = {
   entrance: ['content_entrance_01'],
@@ -871,7 +877,7 @@ export interface RoomContentConfig {
 const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
   anvil: ['content_anvil_04', 'content_anvil_03', 'content_anvil_02', 'content_anvil_01'], // 04: 03 without its stone (owner); 03: RD take 4 (the v5 anvil) with the plinth cut short by hand (owner); 02: take 4 as generated; 01: the RD take on the hand-drawn slab
   joker: ['content_joker_f00', 'content_joker_01'], // the idle loop, else the still
-  shrine: ['content_shrine_01'],
+  shrine: ['content_shrine_f00', 'content_shrine_01'], // the flame loop, else the still
 };
 /**
  * room-types-17 (owner 2026-10-17: "add more stuff … stuff in the corners, item stands, different kinds of racks"): decor
@@ -894,7 +900,7 @@ export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string
  * room-types-17 (owner 2026-10-17: the shrine "on the floor is a bit weird"): objects that stand straight on the floor get a
  * floor shadow drawn by the board (never baked into the RD art). The old anvil (content_anvil_01) carries its own under its slab.
  */
-export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_shrine_01', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
+export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_shrine_01', 'content_shrine_f00', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
 export const GROUND_SHADOW_ALPHA = 0.4;
 /**
  * Where an object touches the floor, as columns of its sprite (x from the sprite's left edge, w wide), when that is not
