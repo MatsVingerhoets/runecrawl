@@ -808,7 +808,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_chest_01: { w: 32, h: 24 },
   content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
-  content_anvil_01: { w: 48, h: 40 },
+  content_anvil_01: { w: 48, h: 30 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };

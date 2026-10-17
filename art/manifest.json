@@ -14024,9 +14024,9 @@
       "name": "content_anvil_01",
       "file": "content_anvil_01.png",
       "w": 48,
-      "h": 40,
+      "h": 30,
       "optional": true,
-      "$comment": "room-types-17 / board-hd-06 (owner 2026-10-17: special-room art in the Board HD RD style): the Smith's Anvil on the primary slot of an anvil room; rd_pro__default 48 × 40, take 2 (art/PROMPTS.md batch 19), untouched but white → transparent (scripts/rd-icons.mjs)."
+      "$comment": "room-types-17 / board-hd-06: the Smith's Anvil on the primary slot of an anvil room — RD take 2 (art/PROMPTS.md batch 19, rd_pro__default 48 × 40) with the owner-asked edit (2026-10-17): the sandstone block removed, the foot closed, a see-through floor shadow added (scripts/content-anvil.mjs)."
     },
     {
       "name": "content_entrance_01",

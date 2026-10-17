@@ -55,7 +55,6 @@ const PICKED = {
   ui_room_shrine_01: 'ui_room_shrine_rd-take1.png', // room-types-17: the Cursed Shrine's modal icon (owner 2026-10-16: "that shrine is sexy"), take 1
   ui_room_altar_01: 'ui_room_altar_rd-take1.png', // room-types-17: the Blood Altar's modal icon, take 1 (owner 2026-10-16: "i like it alot")
   ui_room_mimic_01: 'ui_room_mimic_rd-take1.png', // room-types-04: the mimic's modal icon (owner 2026-10-17, option A), take 1
-  content_anvil_01: 'content_anvil-take2.png', // room-types-17 / board-hd-06: the Smith's Anvil's board sprite, 48 × 40 (PROMPTS batch 19), take 2 — IN REVIEW with the owner
   ui_bar_capL_01: 'ui_bar_capL_rd-take3.png', // hotbar bar ends (batch 15), 12 × 46, generated on dark brown; left take 3 = mirror of the right (owner: top-left corner looked cut)
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };
