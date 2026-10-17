@@ -1,8 +1,8 @@
 ---
 title: Show Ancient Portals on the board
-status: doing
+status: done
 created: 2026-10-01
-updated: 2026-10-16
+updated: 2026-10-17
 ---
 
 **Goal:** Ancient Portal rooms are visible on the board as unknown or activated portals, and the team picks a travel destination directly on the board.
@@ -38,3 +38,4 @@ Acceptance criteria:
 2026-10-16: owner picked the item flow (A) and travel before art (A). BUILT: modal Travel → hero "Which portal?" → the awake portals outlined on the board (camera zooms out to frame far ones) → modal confirm naming the direction → "Through the portal!". Preview: `/preview?scene=walk&room=catacombs-6-2&awake=catacombs-1-1`. Open: the Ancient Portal sprite (owner approves one take in a real room next to the boss portal); desktop only now (owner: no phone work), so the 390 px check is dropped.
 - 2026-10-16: owner: travel "works nicely". Sprite candidate 1 (grey stone + jade recolour of the boss portal) in place, awaiting the owner.
 - 2026-10-16: owner: "thats sick" → per-board colours (ToA brown, CoX green, ToB dark red), awaiting the owner.
+- 2026-10-17: owner: "yea theyre nice" → per-board colours APPROVED; ticket done. A sleeping look for seen-but-not-woken portals was offered, not asked for.
