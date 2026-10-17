@@ -809,6 +809,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
+  content_anvil_tools_01: { w: 20, h: 20 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -849,6 +850,10 @@ export interface RoomContentConfig {
 const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
   anvil: ['content_anvil_01'],
 };
+/** room-types-17 (owner 2026-10-17: "add like a hammer and smiths tools in the room"): a special room's side prop on the right lane. */
+const SPECIAL_SIDE: Partial<Record<RoomKindLike, readonly string[]>> = {
+  anvil: ['content_anvil_tools_01'],
+};
 
 /** room-types-07: how far the bait mimic and the enemy step apart from the centre (mimic 36–68, enemy 76–116 on a 160 cell). */
 export const BAIT_PAIR_SHIFT = 16;
@@ -860,7 +865,7 @@ export function resolveContent(content: RoomContent, available: readonly string[
   const byRole = role ? (CONTENT_BY_ROLE[role].find((n) => available.includes(n)) ?? (role === 'chestMimic' ? CONTENT_BY_ROLE.chestClosed.find((n) => available.includes(n)) : undefined)) : undefined;
   const sprite = special ?? byRole;
   const enemy = content.kind === 'task' && content.enemy && available.includes(content.enemy) && CONTENT[content.enemy] ? content.enemy : undefined;
-  const reward = content.reward ? CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n)) : undefined;
+  const reward = content.reward ? CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n)) : SPECIAL_SIDE[content.kind]?.find((n) => available.includes(n));
   // special rooms (room-types-01) have no content art yet (room-types-17): an empty room, never a Monster Room
   const type: RoomContentConfig['type'] = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? 'chest' : content.kind === 'boss' ? 'boss' : content.kind !== 'task' ? 'empty' : enemy || label ? 'task' : 'empty';
   const mimic = content.kind === 'task' && content.baitMimic ? CONTENT_BY_ROLE.chestMimic.find((n) => available.includes(n)) : undefined;

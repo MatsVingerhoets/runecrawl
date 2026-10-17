@@ -5,12 +5,13 @@
 
 ## Current focus
 
-**NOW (2026-10-17): `room-types-17` special-room sprites, folded into `board-hd-06` (owner), WAITING for the owner's verdict on the anvil v4 (on a stone slab).**
-- `content_anvil_01` (48 × 30) is built by `scripts/content-anvil.mjs` from RD take 2 (`art/gen/candidates/content_anvil-take2.png`). It keeps the anvil rows, removes the grey block, closes the foot with a dark line and adds a see-through shadow. This edit was an owner-asked exception to "never edit RD sprites". It's wired via `SPECIAL_CONTENT` in `client/src/game/roomKit.ts`.
-- Owner on v3 (on the floor): "already much better", then asked for a square slab to stand on → v4: the same script draws a low stone slab under it (wall-stone browns, 2-px outline for the half-size board draw), 48 × 38.
-- Captures: https://runecrawl-dev.matsv.me/art/anvil-board-v4-zoom.png (also `-1280`, `-1920`, `-10x`). The RD inpainting combine attempt failed; never link failed takes.
-- I recommended no new smithy room, because the kit stays modular.
-- Next, after approval: special-room sprites one at a time, estimating cost first (Joker, Shrine, Altar, Hall, Vault, portals). Then the rest of `board-hd-06`, then `board-hd-05` (rubble) and `board-hd-10` (floors; agree the scope first).
+**NOW (2026-10-17): `room-types-17` special-room sprites, folded into `board-hd-06` (owner).**
+- **Anvil on its slab APPROVED** (owner: "ooh thats nice, good job!"). The slab is shared by every special-room prop: `scripts/lib/content-slab.mjs`.
+- **Smith's tools BUILT, waiting for the owner:** a hammer on the slab, plus `content_anvil_tools_01` (a quench bucket with tongs) on the right lane via `SPECIAL_SIDE` in `roomKit.ts`. Captures: https://runecrawl-dev.matsv.me/art/anvil-board-v5-zoom.png (also `-1280`, `-1920`).
+- **Joker board prop HALF-DONE, uncommitted.** A duplicate run (stopped) generated RD take 1 (`art/gen/candidates/content_joker-take1.png`, about $0.18) and wrote `scripts/content-joker.mjs` (the hat on the shared slab, 48 × 42).
+  - It is 42 px tall, over the primary slot's 40, so it fails the roomKit slot test.
+  - Next step: trim it to ≤ 40 rows (or drop the slab 2 rows), re-add `content_joker_01` to `CONTENT` / `SPECIAL_CONTENT` and the manifest (the entry is saved in `/tmp/joker-entry.json`, lost on a restart), then capture it and show the owner.
+  - It's not shown to the owner yet, and no PROMPTS row exists yet.
 - Done this session: mimic board sprite (breathing lid), `room-types-05/06/07` (Detector, Lure, Bait Chest) approved. 666 tests green. RD balance $8.29.
 
 **UNCLEARED BARRIERS DONE AND LIVE (2026-10-15, ticket `barrier-06-uncleared`).**
