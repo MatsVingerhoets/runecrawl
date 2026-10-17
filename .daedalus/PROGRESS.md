@@ -10,7 +10,6 @@
 - **Hand-drawn smith's tools REJECTED and removed** ("pixelated random stuff" next to the RD anvil). The owner wants RD props and more of them (corners, item stands, racks).
 - **Smith's room dressing DROPPED (owner 2026-10-17: "get rid of both, it really does not fit. just keep the anvil").** The tool rack and forge cooler were removed, and the other planned props are cancelled. The anvil room shows only the anvil on its slab. Balance $7.21.
 - **Headless browser flaky:** board captures hang at random, and the same code passes on a retry. Loop the capture up to 5 times. 1920 × 950 has not worked lately.
-- **Next:** the Joker board prop (below), then the other special-room centre sprites one at a time (Shrine, Altar, Hall, Vault, portals), each on the shared slab.
 - **Joker board prop BUILT, waiting for the owner:** `content_joker_01`, the jester's hat (RD take 2, 32 × 28 canvas) on the shared slab, 48 × 36 (`scripts/content-joker.mjs`). Take 1 was hero-sized and was not shown. Capture: https://runecrawl-dev.matsv.me/art/joker-board-zoom.png. Balance $7.03.
 - **Offline room capture:** `npx tsx scripts/room-shot.ts <kind> <roomKey> <out.png> [zoom] [hero]` renders a room from roomKit + atlas when the headless browser hangs.
 - **Next after the Joker verdict:** Shrine, Altar, Hall, Vault and portal centre sprites, one at a time. Each is an RD take on a ≤ 32-px canvas, below the hero, on the shared slab.
