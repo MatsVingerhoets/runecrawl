@@ -14045,6 +14045,14 @@
       "$comment": "room-types-17: the Smith's Anvil with a shorter stone plinth, cut by hand on the owner's call (\"can you try to manually shorten the stone\"; then \"https://runecrawl-dev.matsv.me/art/anvil-v5-room.png … this is the one i want to lessen the height for\" — same width and length). RD take 4 (content_anvil_02): plinth top beside the anvil moved from row 7 to row 14, rows 23–24 and 28–29 dropped; then lengthened 36 → 52 px by repeating near-identical columns (owner: \"it should be lengthier and a bit wider\"); the take's own pixels, no new colours (scripts/content-anvil-short.mjs). Board-drawn floor shadow."
     },
     {
+      "optional": true,
+      "name": "content_anvil_04",
+      "file": "content_anvil_04.png",
+      "w": 50,
+      "h": 22,
+      "$comment": "room-types-17: the Smith's Anvil without its stone (owner 2026-10-17: \"lets remove the stone alltogether its difficult to get right it seems\") — content_anvil_03 (RD take 4, cut and lengthened) with every stone pixel and the slab's outline removed; the anvil's own outline stays (scripts/content-anvil-bare.mjs). Board-drawn floor shadow."
+    },
+    {
       "name": "content_joker_01",
       "file": "content_joker_01.png",
       "w": 36,
