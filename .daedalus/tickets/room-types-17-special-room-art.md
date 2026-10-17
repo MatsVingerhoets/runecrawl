@@ -48,3 +48,4 @@ Acceptance criteria:
 - Given a ToA, CoX and ToB room, then each sprite reads on all three themes' floors.
 - Given the room is fogged to 'known', then the sprite is hidden like other content.
 - 2026-10-17: Anvil redone with the shrine recipe (owner) — `content_anvil_02` (RD take 4, 36 × 32, board shadow), in review.
+- 2026-10-17: Owner: anvil stone "too high" → take 6, a short one-row plinth (`content_anvil_02` 40 × 35), in review.
