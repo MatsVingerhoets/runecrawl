@@ -776,6 +776,10 @@ export const CONTENT_SLOTS: Record<ContentSlotName, ContentSlot> = {
   reward: { maxW: frac(FLOOR_RECT.w, 5 / 32), maxH: frac(FLOOR_RECT.w, 5 / 32), cx: CONTENT_AREA.x + CONTENT_AREA.w - 10, cy: CONTENT_AREA.y + CONTENT_AREA.h - 8, lane: 'right' }, // 20 × 20, contact (116, 72)
   marker: { maxW: frac(FLOOR_RECT.w, 1 / 8), maxH: frac(FLOOR_RECT.w, 1 / 8), cx: CONTENT_AREA.x + 10, cy: CONTENT_AREA.y + 18, lane: 'left' }, // 16 × 16, contact (44, 50)
 };
+/** Long, low floor objects may run wider than the primary slot (owner 2026-10-17: the anvil "should be lengthier"); they
+ * stay low (≤ maxH) and well inside the content area (x 34–126). */
+export const WIDE_OBJECTS: ReadonlySet<string> = new Set(['content_anvil_03']);
+export const WIDE_MAX_W = 56;
 /** The rect a sprite of w × h occupies in a slot (bottom-centre on the contact point). */
 export function slotRect(slot: ContentSlot, w: number, h: number): Rect {
   return { x: slot.cx - Math.floor(w / 2), y: slot.cy - h, w, h };
@@ -812,7 +816,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
   content_anvil_02: { w: 36, h: 32 },
-  content_anvil_03: { w: 36, h: 28 },
+  content_anvil_03: { w: 52, h: 28 },
   content_joker_01: { w: 36, h: 43 },
   content_joker_f00: { w: 36, h: 43 },
   content_shrine_01: { w: 38, h: 36 },

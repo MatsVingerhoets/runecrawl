@@ -4,7 +4,11 @@
 // The anvil's iron is untouched and no new colours are used; only the plinth is cut, using the take's own pixels:
 //  - beside the anvil: the plinth's top drops from row 7 to row 14 — stone beside the anvil in rows 7–13 goes (the anvil's own outline stays), stone pixels
 //    inside the anvil's outline span become outline, and row 14 beside the anvil becomes the plinth's new top outline;
-//  - below the feet: rows 23–24 (middle course) and 28–29 (dark lower course) are dropped.
+//  - below the feet: rows 23–24 (middle course) and 28–29 (dark lower course) are dropped;
+//  - then made LONGER (owner: "this is waay too small … it should be lengthier and a bit wider", a red box ~55 px wide):
+//    columns that are (nearly) identical to their right neighbour are repeated, so flat runs grow and no detail is
+//    stretched — horn (3, 4, 6, 7), the anvil's plain middle (21) and the slab's right end (31); the hot spot (26–27) and
+//    the feet keep their size. 36 → 52 px wide.
 // Usage (after scripts/content-props.mjs): node scripts/content-anvil-short.mjs → art/gen/content_anvil_03.png
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -41,7 +45,9 @@ for (let y = 0; y < H; y++) {
   }
   rows.push(row);
 }
-const out = new PNG({ width: W, height: rows.length });
-rows.forEach((r, y) => r.copy(out.data, y * W * 4));
+const REPEAT = { 3: 1, 4: 2, 6: 2, 7: 1, 21: 7, 31: 3 }; // source column → extra copies
+const cols = [...Array(W).keys()].flatMap((x) => Array(1 + (REPEAT[x] ?? 0)).fill(x));
+const out = new PNG({ width: cols.length, height: rows.length });
+rows.forEach((r, y) => cols.forEach((sx, x) => r.copy(out.data, (y * cols.length + x) * 4, sx * 4, sx * 4 + 4)));
 fs.writeFileSync('art/gen/content_anvil_03.png', PNG.sync.write(out));
-console.log(`wrote content_anvil_03 ${W} × ${rows.length} (plinth cut from content_anvil_02, take 4)`);
+console.log(`wrote content_anvil_03 ${cols.length} × ${rows.length} (plinth cut and lengthened from content_anvil_02, take 4)`);

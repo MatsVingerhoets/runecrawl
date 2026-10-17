@@ -52,3 +52,4 @@ Acceptance criteria:
 - 2026-10-17: Owner: take 6's stone "even higher", no more credits → plinth cut short by hand, `content_anvil_03` 40 × 30, in review.
 - 2026-10-17: Owner: take 6 base "even higher", wants shorter. RD edits (takes 7–8) did not lower it; take 4 restored; options (squat canvas / no base) put to the owner.
 - 2026-10-17: Owner: cut the v5 anvil (take 4), not take 6 — same width/length, less height. `content_anvil_03` re-cut from take 4, 36 × 28, in review.
+- 2026-10-17: Owner: height good, but "lengthier and a bit wider" (red box ~55 px). The anvil was lengthened by column repeats to 52 × 28; `WIDE_OBJECTS` lets it pass the 48-px slot. In review (v9).
