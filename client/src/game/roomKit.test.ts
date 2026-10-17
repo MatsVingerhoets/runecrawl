@@ -300,7 +300,7 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     const joker = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01'], 'Joker'));
     expect(joker).toEqual([expect.objectContaining({ name: 'content_joker_01', ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);
     // the Cursed Shrine: an object on the primary slot
-    expect(configParts(resolveContent({ kind: 'shrine' }, [...ART, 'content_shrine_01'], 'Shrine'))).toEqual([expect.objectContaining({ name: 'content_shrine_01', ...slotRect(CONTENT_SLOTS.primary, 40, 38) })]);
+    expect(configParts(resolveContent({ kind: 'shrine' }, [...ART, 'content_shrine_01'], 'Shrine'))).toEqual([expect.objectContaining({ name: 'content_shrine_01', ...slotRect(CONTENT_SLOTS.primary, 44, 40) })]);
     // …animated once its RD idle frames exist (owner: "make him animate a bit")
     const idle = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01', 'content_joker_f00'], 'Joker'));
     expect(idle).toEqual([expect.objectContaining({ name: 'content_joker_f00', frames: JESTER_FRAMES, fps: JESTER_FPS, ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);
