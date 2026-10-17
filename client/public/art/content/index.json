@@ -281,11 +281,11 @@
   },
   {
     "name": "content_anvil_02",
-    "w": 40,
-    "h": 35,
-    "screenW": 40,
-    "screenH": 35,
-    "note": "room-types-17 / board-hd-06: the Smith's Anvil redone like the Cursed Shrine (owner 2026-10-17: \"we need to do the same as with the shrine\") — front-on on a base of the room's stone; RD take 6 (a short one-row stone plinth — owner: take 4's stone \"too high\") (art/PROMPTS.md batch 19, rd_pro__default 48 × 48, wall reference + room/iron palette), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow."
+    "w": 36,
+    "h": 32,
+    "screenW": 36,
+    "screenH": 32,
+    "note": "room-types-17 / board-hd-06: the Smith's Anvil redone like the Cursed Shrine (owner 2026-10-17: \"we need to do the same as with the shrine\") — front-on on a base of the room's stone; RD take 4 (base still too high per the owner; takes 5–8 did not get it lower) (art/PROMPTS.md batch 19, rd_pro__default 48 × 48, wall reference + room/iron palette), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow."
   },
   {
     "name": "content_anvil_03",

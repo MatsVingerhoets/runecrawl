@@ -10,7 +10,7 @@ import { PNG } from 'pngjs';
 const PICKED = {
   // the smith's tool rack and forge cooler were removed, owner 2026-10-17: "it really does not fit. just keep the anvil"
   content_joker_01: { take: 'content_jester-take2.png', tol: 90, pocket: 1 },
-  content_anvil_02: { take: 'content_anvil-take6.png', tol: 30, pocket: 4 }, // the Smith's Anvil redone like the shrine (owner: "we need to do the same as with the shrine") — IN REVIEW
+  content_anvil_02: { take: 'content_anvil-take4.png', tol: 30, pocket: 4 }, // the Smith's Anvil redone like the shrine (owner: "we need to do the same as with the shrine") — IN REVIEW
   content_shrine_01: { take: 'content_shrine-take6.png', tol: 30, pocket: 4 }, // the Cursed Shrine, front-on in the room's darker stone (take 6: wall reference + room palette with white) — IN REVIEW
 };
 
