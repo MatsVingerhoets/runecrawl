@@ -205,6 +205,8 @@ export interface RoomIntel {
   mimic?: boolean;
   /** room-types-05: the Mimic Detector answered for this chest (a detected mimic may be stolen from). */
   detected?: true;
+  /** room-types-06: this team's Mimic Lure turned the chest into its own mimic (other teams see a normal chest). */
+  lured?: true;
 }
 
 /** Tracking Rune snapshot of one rival team (sys-06 / item-11). */

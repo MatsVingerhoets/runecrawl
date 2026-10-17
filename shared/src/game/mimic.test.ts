@@ -61,10 +61,10 @@ describe('mimics (room-types-04)', () => {
     if (!f.ok) throw new Error(f.reason);
     expect(f.state.encounter).toEqual({ kind: 'mimic', room: 'mimic', task, progress: {} });
     const one = routeProgress(board, f.state, [{ item: 'Bones', quantity: 1 }]).state;
-    expect(mimicRewardOn(f.state, one, DEFAULT_RULES, seededRng('m'), { id: 'p', now: new Date() }).pending).toBeNull();
+    expect(mimicRewardOn(board, f.state, one, DEFAULT_RULES, seededRng('m'), { id: 'p', now: new Date() }).pending).toBeNull();
     expect(buildTeamView(board, one, []).rooms.find((x) => x.id === 'mimic')?.chest?.mimic?.progress).toEqual({ bones: 1 });
     const two = routeProgress(board, one, [{ item: 'Bones', quantity: 1 }]).state;
-    const won = mimicRewardOn(one, two, DEFAULT_RULES, seededRng('m'), { id: 'p', now: new Date('2026-10-17T10:00:00Z') });
+    const won = mimicRewardOn(board, one, two, DEFAULT_RULES, seededRng('m'), { id: 'p', now: new Date('2026-10-17T10:00:00Z') });
     expect(won.state.encounter).toBeNull();
     expect(chestLooted(won.state, 'mimic')).toBe(true);
     expect(won.pending).toMatchObject({ id: 'p', source: 'mimic', stage: 'offer', room: 'mimic', pool: 'general', mode: 'all' });
@@ -118,5 +118,55 @@ describe('Mimic Detector (room-types-05)', () => {
     expect(stealFromMimic(board, open(at('mimic')).state, DEFAULT_RULES, seededRng('s'), now)).toEqual({ ok: false, reason: 'only a Mimic Detector shows you how to steal from it' });
     const fighting = fightMimic(board, inside, DEFAULT_RULES);
     expect(fighting.ok && stealFromMimic(board, fighting.state, DEFAULT_RULES, seededRng('s'), now)).toEqual({ ok: false, reason: 'you are fighting it' });
+  });
+});
+
+describe('Mimic Lure (room-types-06, owner 2026-10-17: only the lure team sees its mimic)', () => {
+  const lured = (s: TeamState): TeamState => ({ ...s, armed: [{ item: 'mimic-lure', since: '2026-10-17T10:00:00Z' }] });
+  const now = { id: 'l', now: new Date('2026-10-17T10:00:00Z') };
+
+  it("an armed lure turns the team's next normal chest into its own mimic and is spent; other teams still loot a chest", () => {
+    const r = open(lured(at('chest')));
+    expect(r).toMatchObject({ mimic: true, items: [] });
+    expect(r.state.armed).toEqual([]);
+    expect(r.state.inventory).toEqual({});
+    const chest = buildTeamView(board, r.state, []).rooms.find((x) => x.id === 'chest')?.chest;
+    expect(chest).toMatchObject({ emptied: false, mimic: { items: 3, lured: true } }); // fightItems 2 + extraRolls 1
+    expect(chest?.mimic?.steal).toBeUndefined();
+    expect(open(at('chest'), 'rival').items).toHaveLength(2); // another team: its normal roll
+    expect(buildTeamView(board, at('chest'), []).rooms.find((x) => x.id === 'chest')?.chest).toEqual({ emptied: false });
+  });
+
+  it('a natural mimic keeps the lure armed', () => {
+    const r = open(lured(at('mimic')));
+    expect(r.mimic).toBe(true);
+    expect(r.state.armed).toHaveLength(1);
+  });
+
+  it('walking away leaves the lured mimic waiting for the team; the win pays fightItems + extraRolls of at least uncommon', () => {
+    const opened = open(lured(at('chest'))).state;
+    const out = move(board, opened, 'a');
+    if (!out.ok) throw new Error(out.reason);
+    const back = move(board, { ...out.state, currentRoomDone: true }, 'chest');
+    if (!back.ok) throw new Error(back.reason);
+    expect(open(back.state)).toMatchObject({ mimic: true, items: [] }); // still its mimic, nothing looted
+    const f = fightMimic(board, back.state, DEFAULT_RULES);
+    if (!f.ok) throw new Error(f.reason);
+    const t = f.state.encounter!.task;
+    const done = routeProgress(board, f.state, t.options[0]!.map((q) => ({ item: q.items[0]!, quantity: q.count }))).state;
+    const won = mimicRewardOn(board, f.state, done, DEFAULT_RULES, seededRng('w'), now);
+    expect(won.pending).toMatchObject({ source: 'mimic-lure', modifiers: ['mimic-lure'] });
+    expect(won.pending!.items).toHaveLength(3);
+    for (const it of won.pending!.items) expect(it.rarity).not.toBe('common');
+    expect(chestLooted(won.state, 'chest')).toBe(true);
+  });
+
+  it('a lured mimic cannot be stolen from, even after a Detector said the chest was normal', () => {
+    const d = detectMimic(board, at('start'), 'chest', new Set(['chest']));
+    if (!d.ok) throw new Error(d.reason);
+    const r = open(lured({ ...d.state, currentRoom: 'chest' }));
+    expect(r.mimic).toBe(true);
+    expect(buildTeamView(board, r.state, []).rooms.find((x) => x.id === 'chest')?.chest?.mimic?.steal).toBeUndefined();
+    expect(stealFromMimic(board, r.state, DEFAULT_RULES, seededRng('s'), now).ok).toBe(false);
   });
 });

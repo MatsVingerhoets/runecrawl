@@ -44,7 +44,7 @@ export async function grantRoomRewards(tx: Tx, ctx: RewardContext, board: Board,
   const monster = monsterRewardOn(board, before, after, ctx.rules, seededRng(ctx.event.seed, 'key', teamId, after.currentRoom, after.completed.length), id, now);
   const bone = boneDropOn(board, before, monster.state, ctx.rules, seededRng(ctx.event.seed, 'bone', teamId, after.currentRoom, after.completed.length));
   // room-types-04: the unit that finished a mimic fight pops up its items
-  const mimic = mimicRewardOn(before, bone.state, ctx.rules, seededRng(ctx.event.seed, 'mimic', teamId, before.encounter?.room ?? ''), { id: `${id}:mimic`, now });
+  const mimic = mimicRewardOn(board, before, bone.state, ctx.rules, seededRng(ctx.event.seed, 'mimic', teamId, before.encounter?.room ?? ''), { id: `${id}:mimic`, now });
   const r = { ...monster, state: mimic.state, bone: bone.dropped, pending: monster.pending ?? mimic.pending };
   const drop = (source: string, item: string): typeof schema.rewardLog.$inferInsert => ({ eventId: ctx.event.id, teamId, userId: null, source, pool: null, rarity: 'common', items: [{ item, rarity: 'common' }], modifiers: [], auto: false, pendingId: null, room: after.currentRoom, createdAt: now });
   // crypt-04: the unit that finished a started crypt granted its relic (the router did); logged for the feed + history

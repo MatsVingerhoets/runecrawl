@@ -1,6 +1,6 @@
 ---
 title: Add the Mimic Detector
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-17
 ---
@@ -25,10 +25,10 @@ updated: 2026-10-17
 **Dependencies:** Blocked by: `room-types-04-mimic-chests`, `sys-12-board-target-mode`
 
 Acceptance criteria:
-- [ ] Handler tests: mimic → intel true + item consumed; normal → intel false + consumed; emptied/unknown → rejected, kept
-- [ ] Steal gives `stealItems` items and empties the chest; no encounter row
-- [ ] Other teams' views carry no detection result (view test)
-- [ ] Board marker + panel option B shown; verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] Handler tests: mimic → intel true + item consumed; normal → intel false + consumed; emptied/unknown → rejected, kept
+- [x] Steal gives `stealItems` items and empties the chest; no encounter row
+- [x] Other teams' views carry no detection result (view test)
+- [x] Board marker (the breathing mimic sprite) + modal option B shown; verified with screenshots at 1280 (desktop only, owner rule)
 
 **Test scenarios:**
 - Given a detected mimic, when the team enters and picks Steal, then they get 1 item and the chest shows emptied to everyone.
@@ -39,3 +39,5 @@ Acceptance criteria:
 2026-10-17: BUILT per the ticket, per team (owner's rule from room-types-04). `detectMimic` / `stealFromMimic` in `shared/src/game/mimic.ts`, handler `mimic-detector.ts`, room action `chest.steal`. No reservation (void). No board marker yet (owner's no-new-tags rule: would be a mimic chest sprite, ask first); the modal opens on walking into a detected mimic. A chest whose mimic was found by opening it refuses the Detector. Awaiting the owner; desktop only.
 
 2026-10-17: owner asked for a mimic sprite with an idle animation. Built: `scripts/content-mimic.mjs` → `content_mimic_f00..f31` (the chest with its lid breathing over bone teeth, 2 s loop, 1-px steps), shown whenever the team knows the chest is a mimic (detected or opened); beaten → open chest. Awaiting the owner's verdict on sprite + Detector.
+
+2026-10-17: owner: "the mimic detector is good" → DONE.

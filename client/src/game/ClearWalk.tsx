@@ -30,7 +30,9 @@ export default function ClearWalk() {
     // `&items=shield:2,lucky-coin:1` fills the inventory (room-types-08 / 09: try the Smith's Anvil, the Joker's Room)
     const items = Object.fromEntries((new URLSearchParams(window.location.search).get('items') ?? '').split(',').filter(Boolean).map((p) => { const at = p.lastIndexOf(':'); return at > 0 && /^\d+$/.test(p.slice(at + 1)) ? [p.slice(0, at), Number(p.slice(at + 1))] : [p, 1]; }));
     // `&reward=pool` opens a Monster Room reward: its pool drawn 70 % Buff / 30 % Sabotage (owner 2026-10-16), only Take it
-    const base = { ...s, inventory: { ...s.inventory, ...items } };
+    // room-types-06: `&lure=1` arms a Mimic Lure, as if the team had used one (the next normal chest is the team's mimic)
+    const lure = new URLSearchParams(window.location.search).get('lure') ? [{ item: 'mimic-lure' as const, since: new Date().toISOString() }] : [];
+    const base = { ...s, inventory: { ...s.inventory, ...items }, armed: [...s.armed, ...lure] };
     const entry = { id: 'preview-pool', source: 'monster', stage: 'choose-pool' as const, room: at ?? s.currentRoom, items: [], mode: 'all' as const, modifiers: [], createdAt: new Date().toISOString() };
     const filled = new URLSearchParams(window.location.search).get('reward') === 'pool' ? drawPoolOffer({ ...base, pendingRewards: [entry] }, entry, DEFAULT_RULES, Math.random).state : base;
     if (!at || !board.rooms[at]) return filled;
@@ -156,7 +158,7 @@ export default function ClearWalk() {
     const fight = state.encounter?.room === state.currentRoom ? state.encounter : null;
     if (fight) {
       const progress = Object.fromEntries(fight.task.options[0]!.map((q) => [norm(q.items[0]!), q.count]));
-      setState(mimicRewardOn(state, { ...state, encounter: { ...fight, progress } }, DEFAULT_RULES, Math.random, { id: `mimic-${Date.now()}`, now: new Date() }).state);
+      setState(mimicRewardOn(board, state, { ...state, encounter: { ...fight, progress } }, DEFAULT_RULES, Math.random, { id: `mimic-${Date.now()}`, now: new Date() }).state);
       return;
     }
     if (here) { setHidden(null); return; }
@@ -166,8 +168,9 @@ export default function ClearWalk() {
     if (!o.ok) return;
     setState(o.state);
     setHidden(null);
-    setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, o.state, [])), text: o.mimic ? "It's a mimic!" : grantedLine(o.items) });
+    setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, o.state, [])), text: o.mimic ? (o.state.intel[state.currentRoom]?.lured ? 'The lure worked: a mimic!' : "It's a mimic!") : grantedLine(o.items) });
   }, [board, state, here, onHere]);
+  useEffect(() => { (window as unknown as { __walk: Record<string, unknown> }).__walk.tap = onTapHere; }, [onTapHere]); // headless checks: a tap on the own room
   const teams = useMemo(() => [{ ...previewTeams[0]!, room: state.currentRoom }], [state.currentRoom]);
   return (
     <main className="splash">

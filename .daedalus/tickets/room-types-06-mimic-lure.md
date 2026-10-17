@@ -1,8 +1,8 @@
 ---
 title: Add the Mimic Lure
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-17
 ---
 
 **Goal:** An armed Mimic Lure turns the team's next normal chest opening into a mimic encounter with an improved reward.
@@ -25,13 +25,15 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `room-types-04-mimic-chests`, `sys-04-use-item-pipeline`
 
 Acceptance criteria:
-- [ ] Engine test: armed lure + normal chest → encounter, lure removed from `armed`
-- [ ] Engine test: armed lure + natural mimic → lure stays armed
-- [ ] Win gives `fightItems + extraRolls` items, all ≥ `minRarity`
-- [ ] Armed lure badge on the hotbar + lure panel text; verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] Engine test: armed lure + normal chest → the team's own mimic (modal, then Fight, as natural mimics), lure removed from `armed`
+- [x] Engine test: armed lure + natural mimic → lure stays armed
+- [x] Win gives `fightItems + extraRolls` items, all ≥ `minRarity`
+- [x] Armed lure in the effects card; lure modal text + hero line; verified with screenshots at 1280 (desktop only)
 
 **Test scenarios:**
 - Given an armed lure, when team A opens a normal chest, then A sees a mimic; team B entering later sees a normal unopened chest.
 - Given A leaves the lured mimic, when A opens another chest, then it is normal (lure gone).
 - Given Greedy Hands is also armed, then the lure reward follows the Greedy rule for the offer (`reward-02`), both consumed.
 - Given a reload during the lured fight, then the encounter and improved reward preview persist.
+
+2026-10-17: BUILT with the owner's rule ("B but only for the team that used the lure"): opening a normal chest with an armed lure makes it **this team's mimic** (`intel.lured`), the lure spent; walking away keeps it as the team's mimic to come back to (not "chest stays available" as above); other teams see and loot a normal chest. Reveal → modal → Fight like a natural mimic (owner's 3 A), win = `mimicLure.fightItems + extraRolls` of ≥ `minRarity` (source `mimic-lure`, modifier logged); no Steal on a lured mimic. A lured chest has no own `mimicTask`: picked from `mimic.taskPool` by the room id. Handler: one lure armed at a time. Preview `&lure=1`. Waiting for the owner.

@@ -76,7 +76,7 @@ const SAMPLE_EFFECTS: ActiveEffect[] = [
   { id: 's7', type: 'protection', name: 'Portal Anchor', icon: 'portal-anchor', description: 'Blocks the next forced teleport or Swap Stone.', condition: 'Spent when it blocks.', expiresOn: 'trigger' },
   { id: 's8', type: 'cloak', name: 'Cloak of Invisibility', icon: 'cloak', description: 'Your team is hidden from rivals.', condition: 'Until you enter the next room.', expiresOn: 'trigger' },
   { id: 's9', type: 'luck', name: 'Lucky Coin', icon: 'lucky-coin', description: 'Double drops for this task.', condition: 'Ends with the task.', progress: 1, target: 3, expiresOn: 'completion' },
-  { id: 's10', type: 'contract', name: 'Mimic Lure', icon: 'mimic-lure', description: 'The next chest a rival opens is a mimic.', condition: 'Spent when a rival opens a chest.', expiresOn: 'trigger' },
+  { id: 's10', type: 'contract', name: 'Mimic Lure', icon: 'mimic-lure', description: 'The next normal chest your team opens is a mimic.', condition: 'Spent at the next chest.', expiresOn: 'trigger' },
 ];
 
 export function App() {
@@ -296,7 +296,7 @@ export function App() {
       setLastLoot(items);
       const v = r.view as TeamView | undefined;
       if (r.mimic && v) setRoomHidden(null); // room-types-04: the mimic's modal opens
-      if (v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: r.mimic ? "It's a mimic!" : items.length ? grantedLine(items) : 'The chest is empty.' }); // hud-02: the hero announces the find
+      if (v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: r.mimic ? (v.rooms.find((x) => x.id === v.state.currentRoom)?.chest?.mimic?.lured ? 'The lure worked: a mimic!' : "It's a mimic!") : items.length ? grantedLine(items) : 'The chest is empty.' }); // hud-02: the hero announces the find
     }),
     [act],
   );
