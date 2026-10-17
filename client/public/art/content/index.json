@@ -281,11 +281,11 @@
   },
   {
     "name": "content_toolrack_01",
-    "w": 38,
-    "h": 39,
-    "screenW": 38,
-    "screenH": 39,
-    "note": "room-types-17: the Smith's room tool rack (tongs, hammer, file) on the backRight decor slot — RD take 2 (art/PROMPTS.md batch 19, rd_pro__default 48 × 48, expansion off), white → transparent and trimmed only (scripts/content-props.mjs)."
+    "w": 28,
+    "h": 30,
+    "screenW": 28,
+    "screenH": 30,
+    "note": "room-types-17: the Smith's room tool rack (tongs, hammer) on the backRight decor slot — RD take 4 (art/PROMPTS.md batch 19, rd_pro__default 32 × 32, expansion off; take 2 at 48 px was taller than the hero), white → transparent and trimmed only (scripts/content-props.mjs)."
   },
   {
     "name": "content_entrance_01",

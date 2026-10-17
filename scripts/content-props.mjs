@@ -8,7 +8,7 @@ import { PNG } from 'pngjs';
 
 /** prop sprite → the picked take in art/gen/candidates (art/PROMPTS.md batch 19). */
 const PICKED = {
-  content_toolrack_01: 'content_toolrack-take2.png', // the smith's tool rack: tongs, hammer, file (IN REVIEW)
+  content_toolrack_01: 'content_toolrack-take4.png', // the smith's tool rack, take 4 on a 32-px canvas (take 2 was taller than the hero, owner) — IN REVIEW
 };
 
 for (const [name, take] of Object.entries(PICKED)) {

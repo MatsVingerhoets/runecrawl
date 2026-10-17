@@ -809,7 +809,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
-  content_toolrack_01: { w: 38, h: 39 },
+  content_toolrack_01: { w: 28, h: 30 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -856,12 +856,13 @@ const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
  * room-types-17 (owner 2026-10-17: "add more stuff … stuff in the corners, item stands, different kinds of racks"): decor
  * slots for a special room's RD props, around the centre subject and clear of the four doorways and the hero's spot
  * (bottom centre). Back slots stand against the top wall, starting at the floor line (the wall band holds the north doorway's
- * footprint). Contact = bottom centre, like every content slot.
+ * footprint). At most 32 px tall: props stay below the hero's ~40 px (owner 2026-10-17: a 39-px rack was "bigger than the
+ * character"). Contact = bottom centre, like every content slot.
  */
 export type DecorSlotName = 'backLeft' | 'backRight';
 export const DECOR_SLOTS: Record<DecorSlotName, ContentSlot> = {
-  backRight: { maxW: 38, maxH: 40, cx: FLOOR_RECT.x + FLOOR_RECT.w - 2 - 19, cy: FLOOR_RECT.y + 40, lane: 'right' }, // x 104–142, contact (123, 64)
-  backLeft: { maxW: 38, maxH: 40, cx: FLOOR_RECT.x + 2 + 19, cy: FLOOR_RECT.y + 40, lane: 'left' }, // x 18–56, contact (37, 64)
+  backRight: { maxW: 38, maxH: 32, cx: FLOOR_RECT.x + FLOOR_RECT.w - 2 - 19, cy: FLOOR_RECT.y + 32, lane: 'right' }, // x 104–142, contact (123, 56)
+  backLeft: { maxW: 38, maxH: 32, cx: FLOOR_RECT.x + 2 + 19, cy: FLOOR_RECT.y + 32, lane: 'left' }, // x 18–56, contact (37, 56)
 };
 /** A special room's props, one per decor slot, each an RD take installed by scripts/content-props.mjs. */
 export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string; slot: DecorSlotName }[]>> = {
