@@ -791,6 +791,8 @@ export interface RoomContent {
   chestEmptied?: boolean;
   /** the team knows this chest is a mimic (room-types-05): it shows as one, breathing, until beaten (then emptied) */
   chestMimic?: boolean;
+  /** room-types-07 (owner 2026-10-17): a rival's Bait Chest caught the team here; the mimic stands beside the room's enemy until beaten */
+  baitMimic?: boolean;
   /** a reward shown in the right lane (content-kit 5; which rooms show one is content-kit-10's call) */
   reward?: RewardKind;
   /** the enemy sprite of a task room (`enemy_<kind>_01`, content-kit 6–7), drawn in the centre lane on the enemy slot */
@@ -834,11 +836,16 @@ export interface RoomContentConfig {
   enemy?: string;
   /** a reward in the right lane */
   reward?: string;
+  /** room-types-07: the bait's mimic, beside the enemy (or alone in the centre) */
+  mimic?: string;
   /** the label text (UI layer, content-kit 9) */
   label: string;
   /** interaction marker: 'unknown' = known but not visited yet */
   marker?: 'unknown';
 }
+
+/** room-types-07: how far the bait mimic and the enemy step apart from the centre (mimic 36–68, enemy 76–116 on a 160 cell). */
+export const BAIT_PAIR_SHIFT = 16;
 
 /** Resolve a room's content config: first available sprite per role, enemies only in task rooms. */
 export function resolveContent(content: RoomContent, available: readonly string[], label = '', marker?: 'unknown'): RoomContentConfig {
@@ -848,7 +855,8 @@ export function resolveContent(content: RoomContent, available: readonly string[
   const reward = content.reward ? CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n)) : undefined;
   // special rooms (room-types-01) have no content art yet (room-types-17): an empty room, never a Monster Room
   const type: RoomContentConfig['type'] = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? 'chest' : content.kind === 'boss' ? 'boss' : content.kind !== 'task' ? 'empty' : enemy || label ? 'task' : 'empty';
-  return { type, sprite, enemy, reward, label, marker };
+  const mimic = content.kind === 'task' && content.baitMimic ? CONTENT_BY_ROLE.chestMimic.find((n) => available.includes(n)) : undefined;
+  return { type, sprite, enemy, reward, label, marker, ...(mimic ? { mimic } : {}) };
 }
 
 /** The sprite parts of a content config, each standing on its slot's contact point (placement rules, ticket 4). */
@@ -856,7 +864,10 @@ export function configParts(config: RoomContentConfig): Part[] {
   const parts: Part[] = [];
   const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(name === MIMIC_FRAMES[0] ? { frames: MIMIC_FRAMES, fps: MIMIC_FPS, phase: 0 } : {}) }); };
   put(config.sprite, CONTENT_SLOTS.primary);
-  put(config.enemy, CONTENT_SLOTS.enemy);
+  // room-types-07: with a bait mimic the pair shares the centre lane — the mimic left, the enemy right, one baseline
+  const pair = config.mimic && config.enemy ? BAIT_PAIR_SHIFT : 0;
+  put(config.mimic, pair ? { ...CONTENT_SLOTS.enemy, cx: CONTENT_SLOTS.enemy.cx - pair } : CONTENT_SLOTS.primary);
+  put(config.enemy, pair ? { ...CONTENT_SLOTS.enemy, cx: CONTENT_SLOTS.enemy.cx + pair } : CONTENT_SLOTS.enemy);
   put(config.reward, CONTENT_SLOTS.reward);
   return parts;
 }

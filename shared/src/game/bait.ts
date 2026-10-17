@@ -48,7 +48,7 @@ export function springBait(board: Board, teamId: string, before: TeamState, afte
     const spent = res.spent[0]!.item;
     return { state: { ...after, inventory: { ...after.inventory, [spent]: (after.inventory[spent] ?? 0) - 1 }, baited: [...after.baited, room] }, trap, outcome: 'blocked:shield' };
   }
-  return { state: { ...after, encounter: { kind: 'bait', room, task, progress: {} } }, trap, outcome: 'applied' };
+  return { state: { ...after, encounter: { kind: 'bait', room, task, progress: {} }, intel: { ...after.intel, [room]: { ...after.intel[room], bait: true } } }, trap, outcome: 'applied' };
 }
 
 /** The step `before` → `after` (one drop routed) beat the bait: the fight ends, the room's task counts from now on. */

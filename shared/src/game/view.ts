@@ -46,7 +46,7 @@ export interface RoomView {
   taskModifiers?: { source: string; delta: number }[];
   /** `emptied`: by THIS team (owner 2026-10-17: every team its own chest). `mimic`: only once this team found it (room-types-04) — its fight, what it pays, and the progress while the team fights it. */
   /** room-types-07: a Bait Chest — `mine`: this team left it here; `task` / `progress`: the team is fighting a rival's bait here. */
-  bait?: { mine?: true; task?: DropTask; progress?: Record<string, number> };
+  bait?: { mine?: true; known?: true; task?: DropTask; progress?: Record<string, number> };
   chest?: { emptied: boolean; mimic?: { task: DropTask; items: number; lured?: true; steal?: number; progress?: Record<string, number> } };
   /** The room's optional Combat Achievement (ca-04): like a task, only for visited rooms or `intel.content`. */
   caBonus?: { caId: string; state: CaBonusState; reward: TierReward };
@@ -218,6 +218,8 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       if (task) view.chest.mimic = { task, items: rules.mimic.fightItems, ...(lured ? { lured: true as const } : {}), ...(mimicDetected(state, id) && r.chest.mimic ? { steal: rules.mimic.stealItems } : {}), ...(state.encounter?.room === id ? { progress: state.encounter.progress } : {}) };
     }
     if (state.traps.includes(id)) view.bait = { mine: true };
+    // owner 2026-10-17: a team the bait caught (and that got away, e.g. by Smoke Bomb) sees the mimic in the room until it beats it
+    if (state.intel[id]?.bait && !state.baited.includes(id)) view.bait = { ...view.bait, known: true };
     if (state.encounter?.kind === 'bait' && state.encounter.room === id) view.bait = { ...view.bait, task: state.encounter.task, progress: state.encounter.progress };
     if (content && r.crypt) {
       const relic = cryptRelic(board, r.labyrinth, rules);

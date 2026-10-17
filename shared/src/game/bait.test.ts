@@ -36,7 +36,7 @@ describe('Bait Chest (room-types-07, owner: catches every rival team that walks 
     expect(s?.outcome).toBe('applied');
     expect(s!.state.encounter).toMatchObject({ kind: 'bait', room: 'a', progress: {} });
     const task = s!.state.encounter!.task;
-    expect(buildTeamView(board, s!.state, []).rooms.find((r) => r.id === 'a')?.bait).toEqual({ task, progress: {} });
+    expect(buildTeamView(board, s!.state, []).rooms.find((r) => r.id === 'a')?.bait).toEqual({ known: true, task, progress: {} }); // the mimic shows while it fights there too
     const room = routeProgress(board, s!.state, [{ item: 'Goblin mail', quantity: 1 }]);
     expect(room.state.currentRoomDone).toBe(false); // the room's own drop does not count yet
     const hit = routeProgress(board, s!.state, task.options[0]!.map((q) => ({ item: q.items[0]!, quantity: q.count }))).state;
@@ -65,6 +65,9 @@ describe('Bait Chest (room-types-07, owner: catches every rival team that walks 
     expect(out.state.encounter).toBeNull();
     const back = walkIn(out.state);
     expect(springBait(board, 'blue', back.before, back.after, traps, DEFAULT_RULES)?.outcome).toBe('applied');
+    // owner 2026-10-17: the team that got away sees the mimic in the room until it beats it
+    expect(buildTeamView(board, out.state, []).rooms.find((r) => r.id === 'a')?.bait).toEqual({ known: true });
+    expect(buildTeamView(board, { ...out.state, baited: ['a'] }, []).rooms.find((r) => r.id === 'a')?.bait).toBeUndefined();
   });
 
   it('a Shield blocks it (spent) and the bait is done for that team; a Mirror Charm does nothing', () => {

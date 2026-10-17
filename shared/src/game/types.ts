@@ -209,6 +209,8 @@ export interface RoomIntel {
   mimic?: boolean;
   /** room-types-05: the Mimic Detector answered for this chest (a detected mimic may be stolen from). */
   detected?: true;
+  /** room-types-07: a rival's Bait Chest caught this team here (the board shows the mimic until the team beats it). */
+  bait?: true;
   /** room-types-06: this team's Mimic Lure turned the chest into its own mimic (other teams see a normal chest). */
   lured?: true;
 }

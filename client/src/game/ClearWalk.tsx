@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, offerAtAltar, portalTravel, chestLooted, fightMimic, mimicRewardOn, springBait, baitDoneOn, norm, openChestFor, stealFromMimic, type Board, type TeamState } from '@runecrawl/shared';
+import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, offerAtAltar, portalTravel, chestLooted, escapeTo, fightMimic, mimicRewardOn, springBait, baitDoneOn, norm, openChestFor, stealFromMimic, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
@@ -176,7 +176,7 @@ export default function ClearWalk() {
     setHidden(null);
     setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, o.state, [])), text: o.mimic ? (o.state.intel[state.currentRoom]?.lured ? 'The lure worked: a mimic!' : "It's a mimic!") : grantedLine(o.items) });
   }, [board, state, here, onHere]);
-  useEffect(() => { (window as unknown as { __walk: Record<string, unknown> }).__walk.tap = onTapHere; }, [onTapHere]); // headless checks: a tap on the own room
+  useEffect(() => { Object.assign((window as unknown as { __walk: Record<string, unknown> }).__walk, { tap: onTapHere, smoke: () => setState((s) => { const r = escapeTo(board, s); return r.ok ? r.state : s; }) }); }, [onTapHere, board]); // headless checks: a tap on the own room, a Smoke Bomb out
   const teams = useMemo(() => [{ ...previewTeams[0]!, room: state.currentRoom }], [state.currentRoom]);
   return (
     <main className="splash">
