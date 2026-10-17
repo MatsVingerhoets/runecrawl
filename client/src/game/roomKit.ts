@@ -810,6 +810,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
   content_toolrack_01: { w: 28, h: 30 },
+  content_cooler_01: { w: 34, h: 28 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -866,7 +867,7 @@ export const DECOR_SLOTS: Record<DecorSlotName, ContentSlot> = {
 };
 /** A special room's props, one per decor slot, each an RD take installed by scripts/content-props.mjs. */
 export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string; slot: DecorSlotName }[]>> = {
-  anvil: [{ name: 'content_toolrack_01', slot: 'backRight' }],
+  anvil: [{ name: 'content_cooler_01', slot: 'backLeft' }, { name: 'content_toolrack_01', slot: 'backRight' }],
 };
 /** room-types-17: a special room's side prop on the right lane (the hand-drawn smith's tools were rejected; RD props to come). */
 const SPECIAL_SIDE: Partial<Record<RoomKindLike, readonly string[]>> = {};

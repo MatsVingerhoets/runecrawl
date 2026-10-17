@@ -18,7 +18,7 @@ updated: 2026-10-17
 - Spec line per sprite in `art/CONTENT-KIT.md` (and `art/PROMPTS.md` if generated) before drawing.
 - Retro Diffusion: estimate cost first and state it; a single test < $0.25 may go ahead, a batch needs owner OK; or author by script like `scripts/gate-kit.mjs`.
 
-**Smith's room dressing — APPROVED plan (owner 2026-10-17: "yes go ahead"); 1/5 tool rack built, in review:**
+**Smith's room dressing — APPROVED plan (owner 2026-10-17: "yes go ahead"); tool rack approved (take 4, 28 × 30); forge cooler added on the owner's ask (backLeft), in review:**
 - Owner: hand-drawn tools "not fitting at all … pixelated random stuff" next to the RD anvil → "use RD for this too", and "add more stuff … stuff in the corners, item stands, different kinds of racks".
 - Props, each one RD take (`rd_pro__default`, expansion off, white background, RD anvil take 2 as reference image for style), $0.18 each:
   1. Tool rack on the back wall, top-right: tongs, hammers, a file and a chisel hanging on pegs (~28 × 32).

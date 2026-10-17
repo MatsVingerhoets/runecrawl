@@ -14037,6 +14037,14 @@
       "$comment": "room-types-17: the Smith's room tool rack (tongs, hammer) on the backRight decor slot — RD take 4 (art/PROMPTS.md batch 19, rd_pro__default 32 × 32, expansion off; take 2 at 48 px was taller than the hero), white → transparent and trimmed only (scripts/content-props.mjs)."
     },
     {
+      "name": "content_cooler_01",
+      "file": "content_cooler_01.png",
+      "w": 34,
+      "h": 28,
+      "optional": true,
+      "$comment": "room-types-17: the Smith's room forge cooler (a quench trough with steam and tongs) on the backLeft decor slot (owner 2026-10-17: \"now also add a forge cooler\") — RD take 1 (art/PROMPTS.md batch 19, rd_pro__default 36 × 28, expansion off), background → transparent and trimmed only (scripts/content-props.mjs)."
+    },
+    {
       "name": "content_entrance_01",
       "file": "content_entrance_01.png",
       "w": 40,

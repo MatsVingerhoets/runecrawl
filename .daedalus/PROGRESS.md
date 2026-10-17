@@ -9,8 +9,10 @@
 - **Anvil on its slab APPROVED** (owner: "ooh thats nice, good job!"). The slab is shared by every special-room prop: `scripts/lib/content-slab.mjs`.
 - **Hand-drawn smith's tools REJECTED and removed** ("pixelated random stuff" next to the RD anvil). The owner wants RD props and more of them (corners, item stands, racks).
 - **Smith's room RD dressing APPROVED as a plan** (owner: "yes go ahead"; 5 props, one at a time; spec in the ticket `room-types-17`).
-  - **1/5 tool rack, take 4 waiting for the owner:** take 2 (38 × 39) was rejected as bigger than the hero. Take 4 is from a 32-px canvas, 28 × 30, against the wall (`backRight`, ≤ 32 px tall, contact y 56). Capture with the hero: https://runecrawl-dev.matsv.me/art/smith-room-rack-zoom.png. **Size props against the hero (~40 px); the canvas sets the size.**
-  - Next, after the verdict: the armour stand (left of the anvil, so a new slot is needed: `backLeft` holds the weapon rack), the weapon rack (`backLeft`), the quench barrel and the bar stack (front corners, which need new slots clear of the hero's bottom-centre spot and the side doors at y 60–108). Each prop is one RD take on a ≤ 32-px canvas, $0.18. Balance $7.39.
+  - **Tool rack APPROVED** (owner: "ok thats better"): take 4, 28 × 30, `backRight`.
+  - **Forge cooler BUILT, waiting for the owner** (owner asked: "now also add a forge cooler"): `content_cooler_01` (RD take 1 on a 36 × 28 canvas, 34 × 28) on `backLeft`; the rubble there is filtered out. Capture: https://runecrawl-dev.matsv.me/art/smith-room-cooler-zoom.png. Balance $7.21.
+  - `scripts/content-props.mjs` now removes only the take's own background colour (±6), so near-white art such as steam stays.
+  - Next, after the verdict: the remaining props need new slots, because `backLeft` now holds the cooler: the armour stand, the weapon rack, the quench barrel and the bar stack (front corners, which need new slots clear of the hero's bottom-centre spot and the side doors at y 60–108). Each prop is one RD take on a ≤ 32-px canvas, $0.18. Balance $7.39.
   - **Headless browser flaky:** board captures hang at random (Debugger.pause gets no answer either), and the same code passes on a retry. Loop the capture up to 4 times; 1920 × 950 has not worked since.
 - **Joker board prop HALF-DONE, uncommitted.** A duplicate run (stopped) generated RD take 1 (`art/gen/candidates/content_joker-take1.png`, about $0.18) and wrote `scripts/content-joker.mjs` (the hat on the shared slab, 48 × 42).
   - It is 42 px tall, over the primary slot's 40, so it fails the roomKit slot test.

@@ -295,9 +295,9 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     // room-types-17: once its art exists the anvil room draws the anvil in the centre
     expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith')).toMatchObject({ sprite: 'content_anvil_01', reward: undefined });
     // the smith's props on their decor slots, never over the doorways or the hero's spot
-    const smith = resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01', 'content_toolrack_01'], 'Smith');
-    expect(smith.decor).toEqual([{ name: 'content_toolrack_01', slot: 'backRight' }]);
-    expect(configParts(smith).map((p) => p.name)).toEqual(['content_anvil_01', 'content_toolrack_01']);
+    const smith = resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01', 'content_toolrack_01', 'content_cooler_01'], 'Smith');
+    expect(smith.decor).toEqual([{ name: 'content_cooler_01', slot: 'backLeft' }, { name: 'content_toolrack_01', slot: 'backRight' }]);
+    expect(configParts(smith).map((p) => p.name)).toEqual(['content_anvil_01', 'content_cooler_01', 'content_toolrack_01']);
   });
   it('swapping a sprite name changes only that part; unknown names draw nothing', () => {
     const a = configParts({ type: 'chest', sprite: 'content_chest_01', label: 'Chest' });

@@ -9,6 +9,7 @@ import { PNG } from 'pngjs';
 /** prop sprite → the picked take in art/gen/candidates (art/PROMPTS.md batch 19). */
 const PICKED = {
   content_toolrack_01: 'content_toolrack-take4.png', // the smith's tool rack, take 4 on a 32-px canvas (take 2 was taller than the hero, owner) — IN REVIEW
+  content_cooler_01: 'content_cooler-take1.png', // the forge cooler (quench trough), 36 × 28 canvas (owner: "now also add a forge cooler") — IN REVIEW
 };
 
 for (const [name, take] of Object.entries(PICKED)) {
@@ -17,7 +18,9 @@ for (const [name, take] of Object.entries(PICKED)) {
   const ch = png.data.length / (W * H);
   const rgba = new Uint8Array(W * H * 4);
   for (let i = 0; i < W * H; i++) { for (let c = 0; c < 3; c++) rgba[i * 4 + c] = png.data[i * ch + c]; rgba[i * 4 + 3] = 255; }
-  const isBg = (j) => rgba[j * 4] > 235 && rgba[j * 4 + 1] > 235 && rgba[j * 4 + 2] > 235;
+  // the take's own background colour (its corner, e.g. #fdfdfd), ±6: near-white art (the cooler's steam, #eff3f7) stays
+  const bg = [rgba[0], rgba[1], rgba[2]];
+  const isBg = (j) => Math.abs(rgba[j * 4] - bg[0]) + Math.abs(rgba[j * 4 + 1] - bg[1]) + Math.abs(rgba[j * 4 + 2] - bg[2]) <= 6;
   const seen = new Uint8Array(W * H);
   const fill = (starts) => {
     const region = [], stack = starts.filter((j) => !seen[j] && isBg(j));
