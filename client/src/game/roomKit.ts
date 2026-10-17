@@ -897,11 +897,21 @@ export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string
 export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_shrine_01', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
 export const GROUND_SHADOW_ALPHA = 0.4;
 /**
- * The floor shadow under a part as crisp pixel rows (a flat ellipse, 2 px wider than the part on each side, 3 rows down
- * and 2 up from its bottom edge): drawn under the part, so only the rim beside and below it shows.
+ * Where an object touches the floor, as columns of its sprite (x from the sprite's left edge, w wide), when that is not
+ * its whole width. The anvil stands on its feet (columns 15–42 of 50); its horn hangs in the air to the left
+ * (owner 2026-10-17: the shadow under the whole sprite "is not aligned with it at all").
  */
-export function groundShadow(p: Rect): Rect[] {
-  const rx = p.w / 2 + 2, ry = 3, cx = p.x + p.w / 2, cy = p.y + p.h - 1;
+export const SHADOW_FOOT: Readonly<Record<string, { x: number; w: number }>> = {
+  content_anvil_04: { x: 15, w: 28 },
+};
+/**
+ * The floor shadow under a part as crisp pixel rows (a flat ellipse, 2 px wider than its footprint on each side, 3 rows
+ * down and 2 up from its bottom edge): drawn under the part, so only the rim beside and below it shows. The footprint is
+ * the part's whole width unless SHADOW_FOOT names the columns that stand on the floor.
+ */
+export function groundShadow(p: Rect & { name?: string }): Rect[] {
+  const foot = (p.name && SHADOW_FOOT[p.name]) || { x: 0, w: p.w };
+  const rx = foot.w / 2 + 2, ry = 3, cx = p.x + foot.x + foot.w / 2, cy = p.y + p.h - 1;
   const rows: Rect[] = [];
   for (let dy = -2; dy <= ry; dy++) {
     const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2)));

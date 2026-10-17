@@ -308,6 +308,12 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     expect(Math.max(...rows.map((r) => r.w))).toBeGreaterThan(38);
     expect(Math.max(...rows.map((r) => r.y))).toBe(shrine.y + shrine.h - 1 + 3);
     for (const r of rows) { expect(r.h).toBe(1); expect(r.x + r.w / 2).toBeCloseTo(shrine.x + shrine.w / 2, 0); }
+    // the anvil's shadow sits under its feet (columns 15–42), not under the horn that hangs in the air
+    const anvil = { name: 'content_anvil_04', ...slotRect(CONTENT_SLOTS.primary, 50, 22) };
+    const under = groundShadow(anvil);
+    for (const r of under) expect(r.x + r.w / 2).toBeCloseTo(anvil.x + 15 + 28 / 2, 0);
+    expect(Math.min(...under.map((r) => r.x))).toBeGreaterThanOrEqual(anvil.x + 15 - 2);
+    expect(Math.max(...under.map((r) => r.x + r.w))).toBeLessThanOrEqual(anvil.x + 15 + 28 + 2);
     // …animated once its RD idle frames exist (owner: "make him animate a bit")
     const idle = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01', 'content_joker_f00'], 'Joker'));
     expect(idle).toEqual([expect.objectContaining({ name: 'content_joker_f00', frames: JESTER_FRAMES, fps: JESTER_FPS, ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);

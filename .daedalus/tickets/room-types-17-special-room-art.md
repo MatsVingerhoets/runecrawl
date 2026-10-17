@@ -54,3 +54,4 @@ Acceptance criteria:
 - 2026-10-17: Owner: cut the v5 anvil (take 4), not take 6 — same width/length, less height. `content_anvil_03` re-cut from take 4, 36 × 28, in review.
 - 2026-10-17: Owner: height good, but "lengthier and a bit wider" (red box ~55 px). The anvil was lengthened by column repeats to 52 × 28; `WIDE_OBJECTS` lets it pass the 48-px slot. In review (v9).
 - 2026-10-17: Owner: remove the stone altogether. `content_anvil_04` (50 × 22) is the long anvil without its stone, on the board shadow. In review (v10).
+- 2026-10-17: Owner: the shadow was not aligned with the anvil. It is now centred under the feet (`SHADOW_FOOT`), v11, in review.
