@@ -94,7 +94,7 @@ const LIST: ItemDef[] = [
   def({ id: 'scavenger-bag', name: 'Scavenger Bag', rarity: 'common', pool: 'buff', activation: 'arm', description: 'Arm it now. The next Monster Room you complete gives an extra common item.' }),
   def({ id: 'mirror-charm', name: 'Mirror Charm', rarity: 'legendary', pool: 'buff', activation: 'held', description: 'Reflects the next hostile item used on your team back at its user. Used up when it reflects.' }),
   def({ id: 'dungeon-compass', name: 'Dungeon Compass', rarity: 'uncommon', pool: 'buff', description: 'Points the way to the teleport room to the boss: north, east, south or west. Never the room itself.' }),
-  def({ id: 'mimic-lure', name: 'Mimic Lure', rarity: 'rare', pool: 'buff', activation: 'arm', description: 'Arm it now. Your next normal chest turns into a mimic: beat it for a better reward.' }),
+  def({ id: 'mimic-lure', name: 'Mimic Lure', rarity: 'rare', pool: 'buff', activation: 'arm', description: 'Arm it now. Your next normal chest turns into a mimic: beat it for its reward.' }),
   def({ id: 'cartographers-ink', name: "Cartographer's Ink", rarity: 'uncommon', pool: 'buff', target: 'room', description: 'Reveals the exits of one unrevealed room: its doors and where they lead. Nothing about what is inside.' }),
   def({ id: 'sealed-pouch', name: 'Sealed Pouch', rarity: 'uncommon', pool: 'buff', target: 'own-item', description: 'Seals one of your items so it cannot be stolen. The seal holds until you use the item or take it out.' }),
   def({ id: 'portal-anchor', name: 'Portal Anchor', rarity: 'uncommon', pool: 'buff', activation: 'held', description: 'Blocks the next item that would move your team against its will. Used up when it blocks.' }),

@@ -131,7 +131,7 @@ describe('Mimic Lure (room-types-06, owner 2026-10-17: only the lure team sees i
     expect(r.state.armed).toEqual([]);
     expect(r.state.inventory).toEqual({});
     const chest = buildTeamView(board, r.state, []).rooms.find((x) => x.id === 'chest')?.chest;
-    expect(chest).toMatchObject({ emptied: false, mimic: { items: 3, lured: true } }); // fightItems 2 + extraRolls 1
+    expect(chest).toMatchObject({ emptied: false, mimic: { items: 2, lured: true } }); // the same as any mimic (owner)
     expect(chest?.mimic?.steal).toBeUndefined();
     expect(open(at('chest'), 'rival').items).toHaveLength(2); // another team: its normal roll
     expect(buildTeamView(board, at('chest'), []).rooms.find((x) => x.id === 'chest')?.chest).toEqual({ emptied: false });
@@ -143,7 +143,7 @@ describe('Mimic Lure (room-types-06, owner 2026-10-17: only the lure team sees i
     expect(r.state.armed).toHaveLength(1);
   });
 
-  it('walking away leaves the lured mimic waiting for the team; the win pays fightItems + extraRolls of at least uncommon', () => {
+  it('walking away leaves the lured mimic waiting for the team; the win pays like any mimic', () => {
     const opened = open(lured(at('chest'))).state;
     const out = move(board, opened, 'a');
     if (!out.ok) throw new Error(out.reason);
@@ -156,8 +156,7 @@ describe('Mimic Lure (room-types-06, owner 2026-10-17: only the lure team sees i
     const done = routeProgress(board, f.state, t.options[0]!.map((q) => ({ item: q.items[0]!, quantity: q.count }))).state;
     const won = mimicRewardOn(board, f.state, done, DEFAULT_RULES, seededRng('w'), now);
     expect(won.pending).toMatchObject({ source: 'mimic-lure', modifiers: ['mimic-lure'] });
-    expect(won.pending!.items).toHaveLength(3);
-    for (const it of won.pending!.items) expect(it.rarity).not.toBe('common');
+    expect(won.pending!.items).toHaveLength(DEFAULT_RULES.mimic.fightItems);
     expect(chestLooted(won.state, 'chest')).toBe(true);
   });
 

@@ -59,7 +59,7 @@ All persistent, pending or conditional effects affecting the team: what is activ
 ends, progress where relevant. Candidates: Shield (blocks next hostile item), Sealed Pouch (protects one item),
 Portal Anchor (blocks one forced teleport / Swap Stone), Cursed Shrine (next boss harder, better boss reward),
 Scavenger Bag (+1 Common on next Monster Room completion), Blood Contract (task locked; contract task + progress),
-Curse of Burden (requirement increased), Mimic Lure (next chest is a mimic, better reward), Mirror Charm (reflects
+Curse of Burden (requirement increased), Mimic Lure (next chest is a mimic), Mirror Charm (reflects
 next hostile item). Any future persistent effect uses the same data-driven presentation.
 
 Entry: icon, name, short description, trigger / expiry condition, progress where meaningful (optional small pixel

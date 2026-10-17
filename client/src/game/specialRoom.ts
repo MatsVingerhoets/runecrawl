@@ -181,7 +181,7 @@ export const ROOM_CONTENT: Record<ModalKind, RoomContent> = {
     text: (room) => {
       const m = room.chest?.mimic;
       if (!m) return 'Just a chest.';
-      const prize = m.items === 1 ? `one ${m.lured ? 'better ' : ''}item` : `${m.items} ${m.lured ? 'better ' : ''}items`;
+      const prize = m.items === 1 ? 'one item' : `${m.items} items`;
       // room-types-06 (owner 2026-10-17): the team's own lured mimic — only this team sees it, and it waits for the team
       if (m.lured && !m.progress) return `Your lure made this chest a mimic! Get ${mimicAsk(m.task.title)} here to beat it and it pays ${prize}. Leave it and it waits for you.`;
       if (m.progress) return `Your team is fighting the mimic. Get ${mimicAsk(m.task.title)} here to beat it and it pays ${prize}. Walk out and the fight starts over.`;

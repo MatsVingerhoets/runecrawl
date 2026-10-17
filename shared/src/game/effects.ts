@@ -41,7 +41,7 @@ const ARMED_TEXT = (item: string, rules: Rules): { description: string; conditio
     case 'greedy-hands':
       return { description: `The next reward offers ${rules.greedyHands.options} items; keep one.`, condition: 'Triggers on the next reward offer.' };
     case 'mimic-lure':
-      return { description: 'The next normal chest becomes a Mimic. Better reward on winning the fight.', condition: 'Triggers at the next chest.' };
+      return { description: 'The next normal chest your team opens becomes a mimic.', condition: 'Triggers at the next chest.' };
     default:
       return { description: 'Armed and waiting.', condition: 'Triggers on its event.' };
   }

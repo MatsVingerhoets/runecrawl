@@ -9,7 +9,7 @@
 import { buildOffer } from './pending.js';
 import { roll } from './rewards.js';
 import { taskComplete } from './engine.js';
-import type { EventRules, Rarity } from './rules.js';
+import type { EventRules } from './rules.js';
 import type { Board, DropTask, ItemType, PendingReward, RoomId, TeamState } from './types.js';
 
 /** Whether this team has emptied the chest in `room` (looted it, or beaten its mimic). */
@@ -81,23 +81,15 @@ export function fightMimic(board: Board, state: TeamState, rules: Pick<EventRule
  * The step `before` → `after` (one drop routed) finished the team's mimic fight: the encounter ends, the chest is this
  * team's emptied, and `mimic.fightItems` general items wait as one offer. Anything else returns `after` unchanged.
  */
-/** What beating the mimic in `room` pays this team: a lured one `mimicLure.fightItems + extraRolls` of at least `minRarity`, a natural one `mimic.fightItems`. */
-export function mimicPrize(board: Board, state: Pick<TeamState, 'intel'>, room: RoomId, rules: Pick<EventRules, 'mimic' | 'mimicLure'>): { items: number; minRarity: Rarity; lured: boolean } {
-  if (!mimicLured(state, room) || board.rooms[room]?.chest?.mimic) return { items: Math.max(0, Math.floor(rules.mimic.fightItems)), minRarity: 'common', lured: false };
-  const l = rules.mimicLure;
-  const contents = l.includeContents ? Math.max(1, board.rooms[room]?.chest?.contents.length ?? 0) : 0; // the chest's own roll on top, when the event says so
-  return { items: Math.max(0, Math.floor(l.fightItems) + Math.floor(l.extraRolls) + contents), minRarity: l.minRarity, lured: true };
-}
-
-export function mimicRewardOn(board: Board, before: TeamState, after: TeamState, rules: Parameters<typeof buildOffer>[3] & Pick<EventRules, 'mimic' | 'mimicLure'>, rng: () => number, o: { id: string; now: Date }): { state: TeamState; pending: PendingReward | null } {
+export function mimicRewardOn(board: Board, before: TeamState, after: TeamState, rules: Parameters<typeof buildOffer>[3] & Pick<EventRules, 'mimic'>, rng: () => number, o: { id: string; now: Date }): { state: TeamState; pending: PendingReward | null } {
   const fight = after.encounter;
   if (!fight || fight.kind !== 'mimic' || !taskComplete(fight.task, fight.progress) || !before.encounter) return { state: after, pending: null };
   const done = looted({ ...after, encounter: null }, fight.room);
-  const prize = mimicPrize(board, after, fight.room, rules);
-  const n = prize.items;
+  const n = Math.max(0, Math.floor(rules.mimic.fightItems)); // a lured mimic pays the same (owner 2026-10-17: "just make it act like normal mimic rewards")
   if (n === 0) return { state: done, pending: null };
-  const pending: PendingReward = { id: o.id, source: prize.lured ? 'mimic-lure' : 'mimic', stage: 'offer', room: fight.room, items: [], mode: 'all', modifiers: prize.lured ? ['mimic-lure'] : [], createdAt: o.now.toISOString() };
-  const built = buildOffer(done, pending, { pool: 'general', minRarity: prize.minRarity, legendaryBonus: 0, count: 1, extra: n - 1 }, rules, rng, false);
+  const lured = mimicLured(after, fight.room) && !board.rooms[fight.room]?.chest?.mimic;
+  const pending: PendingReward = { id: o.id, source: lured ? 'mimic-lure' : 'mimic', stage: 'offer', room: fight.room, items: [], mode: 'all', modifiers: lured ? ['mimic-lure'] : [], createdAt: o.now.toISOString() };
+  const built = buildOffer(done, pending, { pool: 'general', minRarity: 'common', legendaryBonus: 0, count: 1, extra: n - 1 }, rules, rng, false);
   if (!built.ok) return { state: done, pending: null };
   return { state: { ...built.state, pendingRewards: [...built.state.pendingRewards, built.pending] }, pending: built.pending };
 }
