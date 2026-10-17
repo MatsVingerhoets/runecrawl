@@ -8,8 +8,7 @@ import { PNG } from 'pngjs';
 
 /** prop sprite → the picked take in art/gen/candidates (art/PROMPTS.md batch 19). */
 const PICKED = {
-  content_toolrack_01: 'content_toolrack-take4.png', // the smith's tool rack, take 4 on a 32-px canvas (take 2 was taller than the hero, owner) — IN REVIEW
-  content_cooler_01: 'content_cooler-take1.png', // the forge cooler (quench trough), 36 × 28 canvas (owner: "now also add a forge cooler") — IN REVIEW
+  // none installed: the smith's tool rack (take 4) and forge cooler (take 1) were removed, owner 2026-10-17: "it really does not fit. just keep the anvil"
 };
 
 for (const [name, take] of Object.entries(PICKED)) {

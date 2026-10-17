@@ -8,12 +8,9 @@
 **NOW (2026-10-17): `room-types-17` special-room sprites, folded into `board-hd-06` (owner).**
 - **Anvil on its slab APPROVED** (owner: "ooh thats nice, good job!"). The slab is shared by every special-room prop: `scripts/lib/content-slab.mjs`.
 - **Hand-drawn smith's tools REJECTED and removed** ("pixelated random stuff" next to the RD anvil). The owner wants RD props and more of them (corners, item stands, racks).
-- **Smith's room RD dressing APPROVED as a plan** (owner: "yes go ahead"; 5 props, one at a time; spec in the ticket `room-types-17`).
-  - **Tool rack APPROVED** (owner: "ok thats better"): take 4, 28 × 30, `backRight`.
-  - **Forge cooler BUILT, waiting for the owner** (owner asked: "now also add a forge cooler"): `content_cooler_01` (RD take 1 on a 36 × 28 canvas, 34 × 28) on `backLeft`; the rubble there is filtered out. Capture: https://runecrawl-dev.matsv.me/art/smith-room-cooler-zoom.png. Balance $7.21.
-  - `scripts/content-props.mjs` now removes only the take's own background colour (±6), so near-white art such as steam stays.
-  - Next, after the verdict: the remaining props need new slots, because `backLeft` now holds the cooler: the armour stand, the weapon rack, the quench barrel and the bar stack (front corners, which need new slots clear of the hero's bottom-centre spot and the side doors at y 60–108). Each prop is one RD take on a ≤ 32-px canvas, $0.18. Balance $7.39.
-  - **Headless browser flaky:** board captures hang at random (Debugger.pause gets no answer either), and the same code passes on a retry. Loop the capture up to 4 times; 1920 × 950 has not worked since.
+- **Smith's room dressing DROPPED (owner 2026-10-17: "get rid of both, it really does not fit. just keep the anvil").** The tool rack and forge cooler were removed, and the other planned props are cancelled. The anvil room shows only the anvil on its slab. Balance $7.21.
+- **Headless browser flaky:** board captures hang at random, and the same code passes on a retry. Loop the capture up to 5 times. 1920 × 950 has not worked lately.
+- **Next:** the Joker board prop (below), then the other special-room centre sprites one at a time (Shrine, Altar, Hall, Vault, portals), each on the shared slab.
 - **Joker board prop HALF-DONE, uncommitted.** A duplicate run (stopped) generated RD take 1 (`art/gen/candidates/content_joker-take1.png`, about $0.18) and wrote `scripts/content-joker.mjs` (the hat on the shared slab, 48 × 42).
   - It is 42 px tall, over the primary slot's 40, so it fails the roomKit slot test.
   - Next step: trim it to ≤ 40 rows (or drop the slab 2 rows), re-add `content_joker_01` to `CONTENT` / `SPECIAL_CONTENT` and the manifest (the entry is saved in `/tmp/joker-entry.json`, lost on a restart), then capture it and show the owner.

@@ -809,8 +809,6 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
-  content_toolrack_01: { w: 28, h: 30 },
-  content_cooler_01: { w: 34, h: 28 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -865,12 +863,10 @@ export const DECOR_SLOTS: Record<DecorSlotName, ContentSlot> = {
   backRight: { maxW: 38, maxH: 32, cx: FLOOR_RECT.x + FLOOR_RECT.w - 2 - 19, cy: FLOOR_RECT.y + 32, lane: 'right' }, // x 104–142, contact (123, 56)
   backLeft: { maxW: 38, maxH: 32, cx: FLOOR_RECT.x + 2 + 19, cy: FLOOR_RECT.y + 32, lane: 'left' }, // x 18–56, contact (37, 56)
 };
-/** A special room's props, one per decor slot, each an RD take installed by scripts/content-props.mjs. */
+/** A special room's props, one per decor slot, each an RD take installed by scripts/content-props.mjs. Empty: the smith's tool
+ * rack and forge cooler were removed (owner 2026-10-17: "it really does not fit. just keep the anvil"). */
 export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string; slot: DecorSlotName }[]>> = {
-  anvil: [{ name: 'content_cooler_01', slot: 'backLeft' }, { name: 'content_toolrack_01', slot: 'backRight' }],
 };
-/** room-types-17: a special room's side prop on the right lane (the hand-drawn smith's tools were rejected; RD props to come). */
-const SPECIAL_SIDE: Partial<Record<RoomKindLike, readonly string[]>> = {};
 
 /** room-types-07: how far the bait mimic and the enemy step apart from the centre (mimic 36–68, enemy 76–116 on a 160 cell). */
 export const BAIT_PAIR_SHIFT = 16;
@@ -882,7 +878,7 @@ export function resolveContent(content: RoomContent, available: readonly string[
   const byRole = role ? (CONTENT_BY_ROLE[role].find((n) => available.includes(n)) ?? (role === 'chestMimic' ? CONTENT_BY_ROLE.chestClosed.find((n) => available.includes(n)) : undefined)) : undefined;
   const sprite = special ?? byRole;
   const enemy = content.kind === 'task' && content.enemy && available.includes(content.enemy) && CONTENT[content.enemy] ? content.enemy : undefined;
-  const reward = content.reward ? CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n)) : SPECIAL_SIDE[content.kind]?.find((n) => available.includes(n));
+  const reward = content.reward ? CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n)) : undefined;
   // special rooms (room-types-01) have no content art yet (room-types-17): an empty room, never a Monster Room
   const type: RoomContentConfig['type'] = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? 'chest' : content.kind === 'boss' ? 'boss' : content.kind !== 'task' ? 'empty' : enemy || label ? 'task' : 'empty';
   const mimic = content.kind === 'task' && content.baitMimic ? CONTENT_BY_ROLE.chestMimic.find((n) => available.includes(n)) : undefined;

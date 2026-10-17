@@ -294,10 +294,8 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     for (const kind of ['anvil', 'crypt', 'ancient-portal'] as const) expect(resolveContent({ kind, enemy: 'enemy_skeleton_01' }, ART, 'Smith')).toMatchObject({ type: 'empty', enemy: undefined, sprite: undefined });
     // room-types-17: once its art exists the anvil room draws the anvil in the centre
     expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith')).toMatchObject({ sprite: 'content_anvil_01', reward: undefined });
-    // the smith's props on their decor slots, never over the doorways or the hero's spot
-    const smith = resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01', 'content_toolrack_01', 'content_cooler_01'], 'Smith');
-    expect(smith.decor).toEqual([{ name: 'content_cooler_01', slot: 'backLeft' }, { name: 'content_toolrack_01', slot: 'backRight' }]);
-    expect(configParts(smith).map((p) => p.name)).toEqual(['content_anvil_01', 'content_cooler_01', 'content_toolrack_01']);
+    // just the anvil (owner 2026-10-17: the tool rack and forge cooler "really does not fit")
+    expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith').decor).toBeUndefined();
   });
   it('swapping a sprite name changes only that part; unknown names draw nothing', () => {
     const a = configParts({ type: 'chest', sprite: 'content_chest_01', label: 'Chest' });
