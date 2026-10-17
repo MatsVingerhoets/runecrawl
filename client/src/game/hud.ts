@@ -50,6 +50,8 @@ export function plaqueFor(view: TeamView, now = Date.now()): Plaque | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
   if (!here) return null;
   if (view.state.finished) return { title: here.name, state: 'dungeon cleared' };
+  // room-types-07: a rival's Bait Chest holds the room's task until the team beats it
+  if (here.bait?.task) return { title: 'Bait Chest', lines: taskLines(view, here.bait.task, undefined, here.bait.progress ?? {}) };
   if (here.task) {
     const bonus = plaqueBonus(here.caBonus), extra = bonus ? { bonus } : {};
     if (view.state.currentRoomDone) return { title: shortTitle(here.task.title), state: 'cleared', ...extra };

@@ -13,6 +13,7 @@ export * from './shrine.js';
 export * from './altar.js';
 export * from './portals.js';
 export * from './mimic.js';
+export * from './bait.js';
 export * from './items.js';
 export * from './crypt.js';
 export * from './rng.js';

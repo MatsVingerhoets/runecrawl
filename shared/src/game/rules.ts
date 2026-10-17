@@ -86,7 +86,6 @@ export interface EventRules {
    * fight's drop task, one picked per mimic chest at generation (~ half a Monster Room, owner option A).
    */
   mimic: { fightItems: number; stealItems: number; taskPool: DropTask[] };
-  baitChest: { rewardItems: number };
   /** room-types-08: forges per team per anvil; `ownedWeight` multiplies the weight of an item the team already has (owner 2026-10-16: fewer dupes). */
   anvil: { usesPerTeam: number; ownedWeight: number };
   /** room-types-09: swaps per team per Joker's Room; `ownedWeight` as the anvil's (owner 2026-10-16: fewer dupes). */
@@ -204,7 +203,6 @@ export const DEFAULT_RULES: EventRules = {
     mimicChance: 0.25,
   },
   mimic: { fightItems: 2, stealItems: 1, taskPool: MIMIC_TASKS }, // owner 2026-10-17: every team its own mimic
-  baitChest: { rewardItems: 0 },
   anvil: { usesPerTeam: 1, ownedWeight: 0.25 },
   joker: { usesPerTeam: 1, ownedWeight: 0.25 },
   shrine: { bossDelta: 1, reward: { extraRolls: 1, minRarity: 'rare', legendaryChanceBonus: 0.1 } },
@@ -307,7 +305,6 @@ const CHECKS: [string, Check][] = [
   ['rooms.mimicChance', { chance: true }],
   ['mimic.fightItems', { int: true, min: 0 }],
   ['mimic.stealItems', { int: true, min: 0 }],
-  ['baitChest.rewardItems', { int: true, min: 0 }],
   ['anvil.usesPerTeam', { int: true, min: 0 }],
   ['anvil.ownedWeight', { chance: true }],
   ['joker.usesPerTeam', { int: true, min: 0 }],

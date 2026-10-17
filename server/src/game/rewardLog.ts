@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
-import { autoResolve, boneDropOn, bossRewardOn, earnsBossClear, mimicRewardOn, monsterRewardOn, seededRng, type Board, type EventRules, type PendingReward, type TeamState } from '@runecrawl/shared';
+import { autoResolve, baitDoneOn, boneDropOn, bossRewardOn, earnsBossClear, mimicRewardOn, monsterRewardOn, seededRng, type Board, type EventRules, type PendingReward, type TeamState } from '@runecrawl/shared';
 import { schema } from '../db/index.js';
 import type { Tx } from './service.js';
 
@@ -45,7 +45,8 @@ export async function grantRoomRewards(tx: Tx, ctx: RewardContext, board: Board,
   const bone = boneDropOn(board, before, monster.state, ctx.rules, seededRng(ctx.event.seed, 'bone', teamId, after.currentRoom, after.completed.length));
   // room-types-04: the unit that finished a mimic fight pops up its items
   const mimic = mimicRewardOn(board, before, bone.state, ctx.rules, seededRng(ctx.event.seed, 'mimic', teamId, before.encounter?.room ?? ''), { id: `${id}:mimic`, now });
-  const r = { ...monster, state: mimic.state, bone: bone.dropped, pending: monster.pending ?? mimic.pending };
+  // room-types-07: the unit that beat a rival's Bait Chest ends that fight (it pays nothing); the room's task counts from now on
+  const r = { ...monster, state: baitDoneOn(before, mimic.state), bone: bone.dropped, pending: monster.pending ?? mimic.pending };
   const drop = (source: string, item: string): typeof schema.rewardLog.$inferInsert => ({ eventId: ctx.event.id, teamId, userId: null, source, pool: null, rarity: 'common', items: [{ item, rarity: 'common' }], modifiers: [], auto: false, pendingId: null, room: after.currentRoom, createdAt: now });
   // crypt-04: the unit that finished a started crypt granted its relic (the router did); logged for the feed + history
   const relic = before.cryptRun && !after.cryptRun ? after.relics.find((x) => !before.relics.includes(x)) : undefined;

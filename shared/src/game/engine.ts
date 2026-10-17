@@ -45,6 +45,8 @@ export function initialState(board: Board): TeamState {
     relics: [],
     pouch: 0,
     ca: { roomBonus: [], halls: {}, doors: [] },
+    traps: [],
+    baited: [],
   };
 }
 

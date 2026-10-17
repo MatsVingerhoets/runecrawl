@@ -55,6 +55,7 @@ function effect(detail: Record<string, unknown>, side: 'actor' | 'victim'): stri
     return `rerolled a reward: ${(r.from ?? []).map(itemName).join(' / ') || '?'} → ${(r.to ?? []).map(itemName).join(' / ') || '?'}`;
   }
   if (detail.picked === false) return 'the barrier held';
+  if (detail.sprung === true) return side === 'actor' ? 'it caught them' : 'it caught you'; // room-types-07: the trap went off on arrival
   return null;
 }
 

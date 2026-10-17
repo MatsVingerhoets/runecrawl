@@ -192,6 +192,10 @@ export interface TeamState {
   pouch: number;
   /** Combat Achievement objectives: room bonuses earned, Hall choices, Challenge Doors opened (ca-*). */
   ca: { roomBonus: RoomId[]; halls: Record<RoomId, HallRun>; doors: string[] };
+  /** room-types-07: Monster Rooms where this team left a Bait Chest (it catches every rival team that walks in). */
+  traps: RoomId[];
+  /** room-types-07: rooms whose rival Bait Chest this team beat or blocked (it never catches the team there again). */
+  baited: RoomId[];
 }
 
 export interface RoomIntel {

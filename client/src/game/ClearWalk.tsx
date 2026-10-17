@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, offerAtAltar, portalTravel, chestLooted, fightMimic, mimicRewardOn, norm, openChestFor, stealFromMimic, type Board, type TeamState } from '@runecrawl/shared';
+import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, offerAtAltar, portalTravel, chestLooted, fightMimic, mimicRewardOn, springBait, baitDoneOn, norm, openChestFor, stealFromMimic, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
@@ -53,12 +53,18 @@ export default function ClearWalk() {
   const [speech, setSpeech] = useState<Speech | null>(null);
   const [hovered, setHovered] = useState<string | null>(null); // room-types-14: hover a scouted room for its task
   useCaBonusLine(view, setSpeech);
+  // room-types-07: `&bait=<id>,<id>` (or `*`) — a rival left a Bait Chest in those rooms; walking in springs it, as on the server
+  const baitTraps = useMemo(() => {
+    const ids = (new URLSearchParams(window.location.search).get('bait') ?? '').split(',');
+    const rooms = ids.includes('*') ? Object.values(board.rooms).filter((r) => r.kind === 'task').map((r) => r.id) : ids.filter((id) => board.rooms[id]); // `*`: every Monster Room
+    return rooms.map((room) => ({ room, team: 'rival' }));
+  }, [board]);
   const onMove = useCallback((to: string) => setState((s) => {
     const r = move(board, s, to);
-    if (r.ok) return lootVaultOn(board, s, hallLeft(s, r.state), DEFAULT_RULES, Math.random, { id: `vault-${Date.now()}`, now: new Date() }); // ca-07: walking out of the Hall gives a running trial up; room-types-11: a vault pops up its treasure
+    if (r.ok) { const next = lootVaultOn(board, s, hallLeft(s, r.state), DEFAULT_RULES, Math.random, { id: `vault-${Date.now()}`, now: new Date() }); return springBait(board, 'me', s, next, baitTraps, DEFAULT_RULES)?.state ?? next; } // ca-07: walking out of the Hall gives a running trial up; room-types-11: a vault pops up its treasure
     if (r.reason === 'use-teleport') { const tp = teleport(board, s); if (tp.ok) return tp.state; }
     return s;
-  }), [board]);
+  }), [board, baitTraps]);
   const onHere = useCallback(() => setState((s) => (s.currentRoomDone ? s : { ...s, currentRoomDone: true, completed: [...s.completed, s.currentRoom] })), []);
   // ca-07: the special room modal and the Hall's trial, played locally like the server would (no expiry here)
   const here = specialRoomHere(view);
@@ -152,13 +158,13 @@ export default function ClearWalk() {
     if (r?.hall?.run && to !== r.id && hallStage(r) === 'running') setLeave({ to, trial: caById(r.hall.run.caId)?.name ?? 'the trial' });
     else onMove(to);
   }, [view, onMove]);
-  useEffect(() => { (window as unknown as { __walk: object }).__walk = { move: onMove, go: walk, clear: onHere, open: () => setHidden(null), state }; }, [onMove, walk, onHere, state]); // headless checks drive the walk
+  useEffect(() => { (window as unknown as { __walk: object }).__walk = { move: onMove, go: walk, clear: onHere, open: () => setHidden(null), state, board }; }, [onMove, walk, onHere, state, board]); // headless checks drive the walk
   // room-types-04: a tap on the own room opens its chest (every team its own roll), or wins a running mimic fight (no drops here)
   const onTapHere = useCallback(() => {
     const fight = state.encounter?.room === state.currentRoom ? state.encounter : null;
     if (fight) {
       const progress = Object.fromEntries(fight.task.options[0]!.map((q) => [norm(q.items[0]!), q.count]));
-      setState(mimicRewardOn(board, state, { ...state, encounter: { ...fight, progress } }, DEFAULT_RULES, Math.random, { id: `mimic-${Date.now()}`, now: new Date() }).state);
+      setState(baitDoneOn(state, mimicRewardOn(board, state, { ...state, encounter: { ...fight, progress } }, DEFAULT_RULES, Math.random, { id: `mimic-${Date.now()}`, now: new Date() }).state)); // room-types-07: a bait fight ends the same way, paying nothing
       return;
     }
     if (here) { setHidden(null); return; }

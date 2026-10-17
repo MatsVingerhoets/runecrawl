@@ -96,7 +96,7 @@ export function validTargets(view: TeamView, item: string): { targetKind: Target
     switch (item) {
       case 'clairvoyance': return !r.visited && !r.intel?.content; // an unrevealed room: kind + task/content still unknown
       case 'cartographers-ink': return !r.visited && !r.intel?.exits; // exits still unknown
-      case 'bait-chest': return !!r.completed; // a room this team completed
+      case 'bait-chest': return !!r.completed && r.kind === 'task' && !r.bypassed && !r.bait?.mine; // a Monster Room this team completed, not trapped by it yet (room-types-07)
       case 'footprints': return !r.footprints; // any known room, once
       default: return true;
     }
@@ -132,6 +132,7 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
       if (detail.picked === true) return 'Crack! The barrier gave way.';
       if (detail.mimic === true) return 'That chest is a mimic! Now we know how to rob it.'; // room-types-05
       if (detail.mimic === false) return 'That chest is just a chest.';
+      if (detail.bait === true) return 'The bait is set. Every rival who walks in has to fight it.'; // room-types-07
       return stole ? `Got it! Their ${stole} is ours now.` : null;
     case 'armed':
       return ARMED_LINES[String(detail.armed)] ?? 'Armed and waiting.';

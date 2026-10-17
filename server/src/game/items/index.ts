@@ -11,6 +11,7 @@ import { footprintsHandler } from './footprints.js';
 import { greedyHandsHandler } from './greedy-hands.js';
 import { mimicDetectorHandler } from './mimic-detector.js';
 import { mimicLureHandler } from './mimic-lure.js';
+import { baitChestHandler } from './bait-chest.js';
 import { trackingRuneHandler } from './tracking-rune.js';
 import { treasureMapHandler } from './treasure-map.js';
 import { boneRuneHandler } from './bone-rune.js';
@@ -40,6 +41,7 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'boss-locator': bossLocatorHandler,
   'mimic-detector': mimicDetectorHandler,
   'mimic-lure': mimicLureHandler,
+  'bait-chest': baitChestHandler,
   'dungeon-compass': dungeonCompassHandler,
   'ancient-compass': ancientCompassHandler,
   'tracking-rune': trackingRuneHandler,

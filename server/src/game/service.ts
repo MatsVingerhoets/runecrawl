@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { buildTeamView, expireHall, hallLeft, initialState, lootVaultOn, seededRng, move, normalizeState, openChestFor, portalTravel, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { buildTeamView, springBait, type BaitTrap, expireHall, hallLeft, initialState, lootVaultOn, seededRng, move, normalizeState, openChestFor, portalTravel, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { bossStandings, feedForTeam } from './feed.js';
 import { recentDrops } from './teamDrops.js';
@@ -133,6 +133,7 @@ export async function withTeamStates<T>(
       if (settle) for (const [teamId, state] of after) after.set(teamId, await settleOnLeave(tx, settle, teamId, before.get(teamId)!, state));
       // room-types-11: walking into a vault the team has not looted pops up its treasure (after settling, so it stays open)
       if (settle) for (const [teamId, state] of after) after.set(teamId, lootVaultOn(board, before.get(teamId)!, state, settle.rules, seededRng(settle.event.seed, 'vault', teamId, state.currentRoom), { id: randomUUID(), now }));
+      if (settle) await springBaits(tx, board, settle, before, after, now);
       for (const [teamId, state] of after) {
         const old = before.get(teamId)!;
         if (JSON.stringify(state) === JSON.stringify(old)) continue;
@@ -143,6 +144,24 @@ export async function withTeamStates<T>(
   } catch (err) {
     if (err instanceof Rejected) return { ok: false, reason: err.reason };
     throw err;
+  }
+}
+
+/**
+ * room-types-07: a team that changed rooms in this transaction walks into any rival Bait Chest there (`springBait`).
+ * The traps are read from every team's state (the locked teams' fresh ones); a catch or a Shield block is logged as
+ * the placer's `bait-chest` event aimed at the caught team, so both read it in their feed.
+ */
+async function springBaits(tx: Tx, board: Board, ctx: RewardContext, before: Map<string, TeamState>, after: Map<string, TeamState>, now: Date): Promise<void> {
+  const moved = [...after].filter(([teamId, s]) => s.currentRoom !== before.get(teamId)!.currentRoom);
+  if (!moved.length) return;
+  const traps: BaitTrap[] = (await allTeamStates(tx, ctx.event.id, board)).flatMap(({ team, state }) => (after.get(team.id) ?? before.get(team.id) ?? state).traps.map((room) => ({ room, team: team.id })));
+  if (!traps.length) return;
+  for (const [teamId, state] of moved) {
+    const sprung = springBait(board, teamId, before.get(teamId)!, state, traps, ctx.rules);
+    if (!sprung) continue;
+    after.set(teamId, sprung.state);
+    await tx.insert(schema.itemEvents).values({ eventId: ctx.event.id, teamId: sprung.trap.team, userId: null, item: 'bait-chest', target: { room: sprung.trap.room }, targetTeamId: teamId, outcome: sprung.outcome, detail: { sprung: true, room: sprung.trap.room }, createdAt: now });
   }
 }
 

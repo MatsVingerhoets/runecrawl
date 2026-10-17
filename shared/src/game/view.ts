@@ -45,6 +45,8 @@ export interface RoomView {
   /** The modifiers on this room for this team: source item + delta each (never another team's). */
   taskModifiers?: { source: string; delta: number }[];
   /** `emptied`: by THIS team (owner 2026-10-17: every team its own chest). `mimic`: only once this team found it (room-types-04) — its fight, what it pays, and the progress while the team fights it. */
+  /** room-types-07: a Bait Chest — `mine`: this team left it here; `task` / `progress`: the team is fighting a rival's bait here. */
+  bait?: { mine?: true; task?: DropTask; progress?: Record<string, number> };
   chest?: { emptied: boolean; mimic?: { task: DropTask; items: number; lured?: true; steal?: number; progress?: Record<string, number> } };
   /** The room's optional Combat Achievement (ca-04): like a task, only for visited rooms or `intel.content`. */
   caBonus?: { caId: string; state: CaBonusState; reward: TierReward };
@@ -215,6 +217,8 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       const lured = mimicLured(state, id) && !r.chest.mimic; // room-types-06: the team's lured mimic pays like any mimic, and cannot be stolen from
       if (task) view.chest.mimic = { task, items: rules.mimic.fightItems, ...(lured ? { lured: true as const } : {}), ...(mimicDetected(state, id) && r.chest.mimic ? { steal: rules.mimic.stealItems } : {}), ...(state.encounter?.room === id ? { progress: state.encounter.progress } : {}) };
     }
+    if (state.traps.includes(id)) view.bait = { mine: true };
+    if (state.encounter?.kind === 'bait' && state.encounter.room === id) view.bait = { ...view.bait, task: state.encounter.task, progress: state.encounter.progress };
     if (content && r.crypt) {
       const relic = cryptRelic(board, r.labyrinth, rules);
       view.crypt = { task: r.crypt.task, ...(relic ? { relic } : {}) };

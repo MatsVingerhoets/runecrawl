@@ -1,8 +1,8 @@
 ---
 title: Add Bait Chest traps
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-17
 ---
 
 **Goal:** A team can plant a fake Mimic in a room it completed; the first other team entering must beat a Mimic mini-task before its drops count for the room's real task.
@@ -26,11 +26,11 @@ updated: 2026-10-01
 **Dependencies:** Blocked by: `room-types-04-mimic-chests`, `sys-05-hostile-resolution`, `sys-12-board-target-mode`
 
 Acceptance criteria:
-- [ ] Placement rejected for uncompleted, bypassed, non-monster or already-trapped rooms (item kept)
-- [ ] Victim's room drops do not count until the bait encounter completes (engine test)
-- [ ] Shield blocks: trap gone, shield consumed, both teams notified; Mirror ignored
-- [ ] Placer and teams that completed the room never trigger it (integration test)
-- [ ] Placer's trap marker + victim encounter panel; verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [x] Placement rejected for uncompleted, bypassed, non-monster or already-trapped rooms (item kept)
+- [x] Victim's room drops do not count until the bait encounter completes (engine test)
+- [x] Shield blocks (for that team; the trap stays for the others), shield consumed, both teams' feeds; Mirror ignored
+- [x] Placer and teams that completed the room never trigger it (engine + integration tests)
+- [ ] Placer's trap marker on the board (look to agree with the owner) · victim's task card + hero line verified at 1280 ✓
 
 **Test scenarios:**
 - Given A traps room R, when B and C enter R at the same moment, then exactly one of them gets the encounter.
@@ -38,3 +38,5 @@ Acceptance criteria:
 - Given B beats the bait, then B gets no reward and the room's task starts counting.
 - Given B leaves R by Smoke Bomb mid-encounter, then the trap stays fired (not re-armed).
 - Given a reload, then A still sees the trap marker and B still sees the encounter progress.
+
+2026-10-17: BUILT with the owner's rule B (every rival team that walks in, each fights it once) — not the first-team-only rule above. No `room_traps` table: the placer's `TeamState.traps` holds its rooms, the caught team's `TeamState.baited` the rooms it beat or blocked; `springBait` runs for every team that changed rooms inside `withTeamStates` (walks, teleports, swaps). Fight = a mimic task from `mimic.taskPool` (by room id); drops go to it first; beaten → the room's task counts; pays nothing (`baitChest.rewardItems` rule removed). A Smoke Bomb out drops the fight; it catches the team again on return until beaten. Shield blocks for that team only. Feed: the placer's `bait-chest` event aimed at the caught team (toast for the victim: "…: it caught you"). Task card "Bait Chest", hero "A Bait Chest! We have to beat it before this room counts.", placement line "The bait is set…". Preview `&bait=<id>|*`. No board mark yet.
