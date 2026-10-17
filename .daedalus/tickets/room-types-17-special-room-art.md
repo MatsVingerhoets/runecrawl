@@ -18,6 +18,18 @@ updated: 2026-10-17
 - Spec line per sprite in `art/CONTENT-KIT.md` (and `art/PROMPTS.md` if generated) before drawing.
 - Retro Diffusion: estimate cost first and state it; a single test < $0.25 may go ahead, a batch needs owner OK; or author by script like `scripts/gate-kit.mjs`.
 
+**Smith's room dressing — PROPOSED, waiting for the owner's OK (2026-10-17):**
+- Owner: hand-drawn tools "not fitting at all … pixelated random stuff" next to the RD anvil → "use RD for this too", and "add more stuff … stuff in the corners, item stands, different kinds of racks".
+- Props, each one RD take (`rd_pro__default`, expansion off, white background, RD anvil take 2 as reference image for style), $0.18 each:
+  1. Tool rack on the back wall, top-right: tongs, hammers, a file and a chisel hanging on pegs (~28 × 32).
+  2. Armour stand, left of the anvil: an OSRS-style iron platebody and full helm on a wooden stand (~24 × 36).
+  3. Weapon rack, top-left corner: scimitars and longswords leaning in a wooden rack (~28 × 32).
+  4. Quench barrel, bottom-right corner: a water barrel with iron hoops (~20 × 24).
+  5. Bar stack, bottom-left corner: a small crate with OSRS metal bars (bronze, iron, steel, mithril, adamant, rune) (~24 × 20).
+- Placement: new decor slots (top-left / top-right against the back wall, bottom-left / bottom-right in the floor corners, left of the primary), clear of the four door gaps and the hero's spot (bottom centre). Special rooms only; the anvil keeps the centre on its slab.
+- Order: the tool rack first, approved in the room, then one prop at a time.
+- First round 5 × $0.18 = $0.90 (+ retakes). Balance $8.11.
+
 **Technical notes:**
 - Register in `client/src/game/roomKit.ts` `CONTENT` + `resolveContent` (per kind role), atlas via `npm run art:build`; output in `art/gen/`.
 - `content-check` must PASS; registry test in `roomKit.test.ts` enforces slot caps.

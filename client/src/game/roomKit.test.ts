@@ -292,10 +292,8 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     expect(resolveContent({ kind: 'task' }, [], '')).toMatchObject({ type: 'empty' });
     // room-types-01: special rooms draw as empty rooms until their art exists, never with an enemy
     for (const kind of ['anvil', 'crypt', 'ancient-portal'] as const) expect(resolveContent({ kind, enemy: 'enemy_skeleton_01' }, ART, 'Smith')).toMatchObject({ type: 'empty', enemy: undefined, sprite: undefined });
-    // room-types-17: once its art exists the anvil room draws the anvil centre and the smith's tools on the right lane
-    const anvil = resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01', 'content_anvil_tools_01'], 'Smith');
-    expect(anvil).toMatchObject({ sprite: 'content_anvil_01', reward: 'content_anvil_tools_01' });
-    expect(configParts(anvil).map((p) => p.name)).toEqual(['content_anvil_01', 'content_anvil_tools_01']);
+    // room-types-17: once its art exists the anvil room draws the anvil in the centre
+    expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith')).toMatchObject({ sprite: 'content_anvil_01', reward: undefined });
   });
   it('swapping a sprite name changes only that part; unknown names draw nothing', () => {
     const a = configParts({ type: 'chest', sprite: 'content_chest_01', label: 'Chest' });
@@ -347,7 +345,7 @@ describe('content placement rules (ticket 4)', () => {
   });
   it('every registered content sprite fits its slot and stands on the contact point', () => {
     for (const [name, size] of Object.entries(CONTENT)) {
-      const slot = name.startsWith('content_key') || name === 'content_anvil_tools_01' ? CONTENT_SLOTS.reward : name.startsWith('enemy_') ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary;
+      const slot = name.startsWith('content_key') ? CONTENT_SLOTS.reward : name.startsWith('enemy_') ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary;
       expect(size.w, name).toBeLessThanOrEqual(slot.maxW);
       expect(size.h, name).toBeLessThanOrEqual(slot.maxH);
       const r = slotRect(slot, size.w, size.h);

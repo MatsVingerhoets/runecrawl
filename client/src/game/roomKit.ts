@@ -809,7 +809,6 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
-  content_anvil_tools_01: { w: 20, h: 20 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -850,10 +849,8 @@ export interface RoomContentConfig {
 const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
   anvil: ['content_anvil_01'],
 };
-/** room-types-17 (owner 2026-10-17: "add like a hammer and smiths tools in the room"): a special room's side prop on the right lane. */
-const SPECIAL_SIDE: Partial<Record<RoomKindLike, readonly string[]>> = {
-  anvil: ['content_anvil_tools_01'],
-};
+/** room-types-17: a special room's side prop on the right lane (the hand-drawn smith's tools were rejected; RD props to come). */
+const SPECIAL_SIDE: Partial<Record<RoomKindLike, readonly string[]>> = {};
 
 /** room-types-07: how far the bait mimic and the enemy step apart from the centre (mimic 36–68, enemy 76–116 on a 160 cell). */
 export const BAIT_PAIR_SHIFT = 16;

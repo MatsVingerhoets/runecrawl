@@ -7,7 +7,8 @@
 
 **NOW (2026-10-17): `room-types-17` special-room sprites, folded into `board-hd-06` (owner).**
 - **Anvil on its slab APPROVED** (owner: "ooh thats nice, good job!"). The slab is shared by every special-room prop: `scripts/lib/content-slab.mjs`.
-- **Smith's tools BUILT, waiting for the owner:** a hammer on the slab, plus `content_anvil_tools_01` (a quench bucket with tongs) on the right lane via `SPECIAL_SIDE` in `roomKit.ts`. Captures: https://runecrawl-dev.matsv.me/art/anvil-board-v5-zoom.png (also `-1280`, `-1920`).
+- **Hand-drawn smith's tools REJECTED and removed** ("pixelated random stuff" next to the RD anvil). The owner wants RD props and more of them (corners, item stands, racks).
+- **Spec PROPOSED in the ticket `room-types-17`** (tool rack, armour stand, weapon rack, quench barrel, bar stack; new decor slots; 5 × $0.18). **Waiting for the owner's OK** before any RD spend. The tool rack comes first.
 - **Joker board prop HALF-DONE, uncommitted.** A duplicate run (stopped) generated RD take 1 (`art/gen/candidates/content_joker-take1.png`, about $0.18) and wrote `scripts/content-joker.mjs` (the hat on the shared slab, 48 × 42).
   - It is 42 px tall, over the primary slot's 40, so it fails the roomKit slot test.
   - Next step: trim it to ≤ 40 rows (or drop the slab 2 rows), re-add `content_joker_01` to `CONTENT` / `SPECIAL_CONTENT` and the manifest (the entry is saved in `/tmp/joker-entry.json`, lost on a restart), then capture it and show the owner.

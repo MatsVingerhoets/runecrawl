@@ -6,8 +6,8 @@
 // trimmed so the foot stands on the slot's contact line.
 // Owner 2026-10-17 ("give the anvil something to stand on, like a square slab that sits on the floor"): the anvil now stands
 // on the shared low square stone slab (scripts/lib/content-slab.mjs).
-// Owner 2026-10-17 ("can you add like a hammer and smiths tools in the room"): a smith's hammer lying on the slab in front of
-// the foot, and a separate 20 × 20 sprite for the room's right lane, a quench bucket with tongs in it (content_anvil_tools_01). Usage: node scripts/content-anvil.mjs → art/gen/content_anvil_01.png + content_anvil_tools_01.png
+// (A hand-drawn hammer and quench bucket were tried and rejected 2026-10-17: "pixelated random stuff" next to the RD anvil —
+// the room's props come from RD instead.) Usage: node scripts/content-anvil.mjs → art/gen/content_anvil_01.png
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import { makeSlab, overSlab } from './lib/content-slab.mjs';
@@ -33,53 +33,5 @@ for (let y = 0; y <= FOOT; y++) for (let x = 0; x < W; x++) {
 const OUTLINE = [5, 4, 4];
 for (let x = 0; x < W; x++) if (opaque(x, FOOT)) put(x, FOOT + 1, OUTLINE);
 const done = overSlab(makeSlab(W, H, 17, { y0: 24, y1: 27, cx: 25.5, cy: 24.5, rx: 14, ry: 2.6 }), out);
-// 3. the tools: text maps in the anvil's own iron greys (k outline, H iron, L light, D dark), wood in the room's browns
-const hex = (h) => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-const TOOL = { k: hex('050404'), H: hex('6b6f77'), L: hex('abb6be'), D: hex('44464d'), o: hex('2c1f10'), A: hex('966b49'),
-  M: hex('825c3f'), d: hex('634630'), W: hex('a57444'), w: hex('6d4e35'), q: hex('25252f'), s: hex('3a3b44'), j: hex('71777f') };
-const stamp = (png, map, x0, y0) => map.forEach((row, y) => [...row].forEach((c, x) => {
-  if (c !== '.') png.data.set([...TOOL[c], 255], ((y0 + y) * png.width + x0 + x) * 4);
-}));
-const HAMMER = [ // lying on the slab, head left, handle right
-  '.kkk............',
-  'kLLLk...........',
-  'kHLHkkkkkkkkkk..',
-  'kHHHkWWWWWWWWWk.',
-  'kDHHkwwwwwwwwwk.',
-  'kDDDkkkkkkkkkk..',
-  '.kkk............',
-];
-const BUCKET = [ // a wooden quench bucket, two iron hoops, dark water, tongs leaning in it
-  '...........k...k....',
-  '..........kLk.kHk...',
-  '..........kHkkHk....',
-  '...........kHHk.....',
-  '...........kLk......',
-  '...........kHk......',
-  '...........kHk......',
-  '..........kLk.......',
-  '....oooookHkooooo...',
-  '...oAAAAkHkAAAAAAo..',
-  '..oAqqqkHkqqqqqqqAo.',
-  '..oAqqqkkqqqssqqqAo.',
-  '..oMAAAAAAAAAAAAAMo.',
-  '..ojjjjjjjjjjjjjjjo.',
-  '...oMdMMdMMdMMdMMo..',
-  '...oMdMMdMMdMMdMMo..',
-  '...ojjjjjjjjjjjjjo..',
-  '....odMMdMMdMMdMo...',
-  '.....ooooooooooo....',
-  '....................',
-];
-if (BUCKET.some((r) => r.length !== 20) || HAMMER.some((r) => r.length !== 16)) throw new Error('tool map width');
-stamp(done, HAMMER, 7, 23);
 fs.writeFileSync('art/gen/content_anvil_01.png', PNG.sync.write(done));
 console.log('wrote art/gen/content_anvil_01.png', W, H);
-const tools = new PNG({ width: 20, height: 20 });
-tools.data.fill(0);
-for (let y = 15; y < 20; y++) for (let x = 0; x < 20; x++) { // the see-through floor shadow, like the slab's
-  if (((x + 0.5 - 10.5) / 9) ** 2 + ((y + 0.5 - 18.5) / 1.6) ** 2 <= 1) tools.data.set([0, 0, 0, 90], (y * 20 + x) * 4);
-}
-stamp(tools, BUCKET, 0, 0);
-fs.writeFileSync('art/gen/content_anvil_tools_01.png', PNG.sync.write(tools));
-console.log('wrote art/gen/content_anvil_tools_01.png', 20, 20);
