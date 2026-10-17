@@ -808,6 +808,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_chest_01: { w: 32, h: 24 },
   content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
+  content_anvil_01: { w: 48, h: 40 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -844,13 +845,20 @@ export interface RoomContentConfig {
   marker?: 'unknown';
 }
 
+/** room-types-17 (folded into board-hd-06, owner 2026-10-17): the special rooms' board sprites, RD takes in the Board HD style, one at a time. */
+const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
+  anvil: ['content_anvil_01'],
+};
+
 /** room-types-07: how far the bait mimic and the enemy step apart from the centre (mimic 36–68, enemy 76–116 on a 160 cell). */
 export const BAIT_PAIR_SHIFT = 16;
 
 /** Resolve a room's content config: first available sprite per role, enemies only in task rooms. */
 export function resolveContent(content: RoomContent, available: readonly string[], label = '', marker?: 'unknown'): RoomContentConfig {
   const role = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? (content.chestEmptied ? 'chestOpen' : content.chestMimic ? 'chestMimic' : 'chestClosed') : undefined;
-  const sprite = role ? (CONTENT_BY_ROLE[role].find((n) => available.includes(n)) ?? (role === 'chestMimic' ? CONTENT_BY_ROLE.chestClosed.find((n) => available.includes(n)) : undefined)) : undefined;
+  const special = SPECIAL_CONTENT[content.kind]?.find((n) => available.includes(n)); // room-types-17: a special room's own sprite, once it exists
+  const byRole = role ? (CONTENT_BY_ROLE[role].find((n) => available.includes(n)) ?? (role === 'chestMimic' ? CONTENT_BY_ROLE.chestClosed.find((n) => available.includes(n)) : undefined)) : undefined;
+  const sprite = special ?? byRole;
   const enemy = content.kind === 'task' && content.enemy && available.includes(content.enemy) && CONTENT[content.enemy] ? content.enemy : undefined;
   const reward = content.reward ? CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n)) : undefined;
   // special rooms (room-types-01) have no content art yet (room-types-17): an empty room, never a Monster Room

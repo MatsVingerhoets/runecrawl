@@ -14021,6 +14021,14 @@
       "$comment": "room-types-05: a chest the team knows is a mimic — the content chest with its lid breathing open over bone teeth, dull-red eyes when widest; scripts/content-mimic.mjs, baked at screen size, frame 31/31 (16 fps)."
     },
     {
+      "name": "content_anvil_01",
+      "file": "content_anvil_01.png",
+      "w": 48,
+      "h": 40,
+      "optional": true,
+      "$comment": "room-types-17 / board-hd-06 (owner 2026-10-17: special-room art in the Board HD RD style): the Smith's Anvil on the primary slot of an anvil room; rd_pro__default 48 × 40, take 2 (art/PROMPTS.md batch 19), untouched but white → transparent (scripts/rd-icons.mjs)."
+    },
+    {
       "name": "content_entrance_01",
       "file": "content_entrance_01.png",
       "w": 40,
