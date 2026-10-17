@@ -1,6 +1,6 @@
 ---
 title: Add Bait Chest traps
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-17
 ---
@@ -44,3 +44,5 @@ Acceptance criteria:
 2026-10-17: owner: the catch must also pop up the modal → `ModalKind` 'bait' (`specialRoomHere` returns the caught room as kind 'bait'), RD item icon, text with the task, no actions, close button "Fight it"; a tap on the own room reopens it. Capture `/art/bait-chest-modal-1280.png`.
 
 2026-10-17: owner: Shield blocks for that team only (yes), caught again after a Smoke Bomb (yes), and a caught team that got away sees the mimic in the room beside the monster sprite → built (`intel.bait`, `RoomView.bait.known`, `baitMimic` content, `BAIT_PAIR_SHIFT`). Captures `/art/bait-chest-board-1280.png`, `-zoom.png`. Waiting for the owner's look.
+
+2026-10-17: owner: "yea this looks good" → DONE.
