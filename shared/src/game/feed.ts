@@ -120,7 +120,7 @@ export function rewardFeedEntry(src: RewardSource): FeedEntry {
   const names = list(src.items.map((i) => an(itemName(i.item))));
   const base = { id: src.id, at: src.at, kind: 'reward' as const, mine: true, item: src.items[0]?.item };
   if (src.source === 'key') return { ...base, text: `A rune dropped with the loot: ${names}.` };
-  if (src.source === 'bone') return { ...base, text: src.items[0]?.item === BONE_RUNE ? 'A Bone Fragment dropped with the loot: your fragments forged the Bone Rune.' : 'A Bone Fragment dropped with the loot.' };
+  if (src.source === 'bone') return { ...base, text: src.items[0]?.item === BONE_RUNE ? 'A Bone Rune Shard dropped with the loot: your shards forged the Bone Rune.' : 'A Bone Rune Shard dropped with the loot.' };
   if (src.source === 'crypt') return { ...base, text: `Your team cleared the crypt: the ${RELIC_TEXT[src.items[0]?.item as RelicId]?.name ?? 'relic'} is yours for the rest of the event.` };
   if (src.source === 'boss') return { ...base, text: src.auto ? `Your team left the boss room: the placement reward was ${names}.` : `${src.byUser || 'Your team'} took the boss placement reward: ${names}.` };
   if (src.source === 'pouch') {

@@ -37,7 +37,7 @@ describe('item registry (sys-02)', () => {
     expect(by('carried')).toEqual([BONE_FRAGMENT, BONE_RUNE]);
   });
 
-  it('crypt-01: Bone Fragment and Bone Rune are progression items — no pool, no theft, no seal, a Use reason, after the keys in the hotbar', () => {
+  it('crypt-01: Bone Rune Shard and Bone Rune are progression items — no pool, no theft, no seal, a Use reason, after the keys in the hotbar', () => {
     for (const id of [BONE_FRAGMENT, BONE_RUNE]) {
       expect(itemDef(id)).toMatchObject({ pools: [], stealable: false, hostile: 'none', target: id === BONE_RUNE ? 'adjacent-gate' : 'none' }); // crypt-04: the key opens its bone door
       expect(itemDef(id)!.usage, id).toBeTruthy();

@@ -102,7 +102,7 @@ export interface EventRules {
   };
   /**
    * Crypts (§7a): `relics[i]` is the relic of the crypt in labyrinth i + 1; labyrinths past the list have no crypt (dev:
-   * none in the third). Monster Rooms of a crypt labyrinth drop a Bone Fragment with `fragmentChance`;
+   * none in the third). Monster Rooms of a crypt labyrinth drop a Bone Rune Shard with `fragmentChance`;
    * `fragmentsPerKey` of them forge into the Bone Rune. `pouchSize`: off-task drops per Forager's Pouch payout; only a loot line worth at
    * least `pouchMinValue` gp (Dink's GE price × quantity) counts (crypt-03, owner 2026-10-11).
    */

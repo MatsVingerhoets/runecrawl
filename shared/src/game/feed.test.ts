@@ -61,8 +61,8 @@ describe('boss clear lines (boss-reward-02)', () => {
 describe('rewardFeedEntry: bone drops (crypt-01)', () => {
   const src = (item: string) => ({ id: 'r', at: '2026-10-11T12:00:00Z', source: 'bone', pool: null, items: [{ item, rarity: 'common' as const }], auto: false });
   it('names a fragment drop, and the forge when the last one made the key', () => {
-    expect(rewardFeedEntry(src('bone-fragment')).text).toBe('A Bone Fragment dropped with the loot.');
-    expect(rewardFeedEntry(src('rune:bone')).text).toBe('A Bone Fragment dropped with the loot: your fragments forged the Bone Rune.');
+    expect(rewardFeedEntry(src('bone-fragment')).text).toBe('A Bone Rune Shard dropped with the loot.');
+    expect(rewardFeedEntry(src('rune:bone')).text).toBe('A Bone Rune Shard dropped with the loot: your shards forged the Bone Rune.');
   });
 });
 

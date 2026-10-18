@@ -36,7 +36,7 @@ export const rewardRow = (ctx: RewardContext, teamId: string, userId: string | n
 
 /**
  * The reward side of a room completion (`before` → `after`, one tracker step): creates the Monster offer, rolls the
- * key drop and the Bone Fragment drop (crypt-01), logging each drop as its own row. Called by the Dink path and the
+ * key drop and the Bone Rune Shard drop (crypt-01), logging each drop as its own row. Called by the Dink path and the
  * admin "room done" fix alike.
  */
 export async function grantRoomRewards(tx: Tx, ctx: RewardContext, board: Board, teamId: string, before: TeamState, after: TeamState, now = new Date()): Promise<{ state: TeamState; pending: PendingReward | null; key: string | null; bone: string | null; place: number | null }> {

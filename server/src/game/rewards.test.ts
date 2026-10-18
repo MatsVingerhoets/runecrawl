@@ -140,7 +140,7 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect(await handle!.db.select().from(schema.rewardLog).where(and(eq(schema.rewardLog.teamId, teamId), eq(schema.rewardLog.auto, true)))).toHaveLength(1);
   });
 
-  it('crypt-01: Monster Rooms of a crypt labyrinth drop Bone Fragments; the last one forges the Bone Rune, logged and in the feed', async () => {
+  it('crypt-01: Monster Rooms of a crypt labyrinth drop Bone Rune Shards; the last one forges the Bone Rune, logged and in the feed', async () => {
     await handle!.db.update(schema.events).set({ rules: { rewards: { keyDropChance: 0 }, crypt: { fragmentChance: 1, fragmentsPerKey: 2 } } }).where(eq(schema.events.id, eventId));
     // places the team in an untouched Monster Room of labyrinth 1 (a crypt labyrinth) and completes it through Dink
     const clearNext = async (kc: number) => {

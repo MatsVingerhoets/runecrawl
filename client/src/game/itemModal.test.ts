@@ -30,7 +30,7 @@ describe('modalState (item-modal-03: Use item enabled or disabled + reason)', ()
   });
 
   it('crypt-01: progression items are never used from the hotbar; the modal says what they do instead', () => {
-    expect(modalState(view(doors), 'bone-fragment')).toEqual({ kind: 'disabled', reason: 'Three Bone Fragments forge into the Bone Rune on their own.' });
+    expect(modalState(view(doors), 'bone-fragment')).toEqual({ kind: 'disabled', reason: 'Three Bone Rune Shards forge into the Bone Rune on their own.' });
     expect(modalState(view(doors), 'rune:bone')).toEqual({ kind: 'disabled', reason: 'It opens the crypt barrier when you get there.' });
   });
 

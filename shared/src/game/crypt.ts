@@ -1,5 +1,5 @@
 /**
- * Crypts (`docs/DUNGEON-SYSTEMS.md` §7a): Bone Fragments drop in Monster Rooms of a labyrinth with a crypt and forge
+ * Crypts (`docs/DUNGEON-SYSTEMS.md` §7a): Bone Rune Shards drop in Monster Rooms of a labyrinth with a crypt and forge
  * into the Bone Rune (crypt-01). Pure and seeded; the server calls `boneDropOn` next to the Monster reward. Fragments and
  * key vanish when the team enters another labyrinth (`dropLabyrinthItems`, in the engine's arrival).
  */
@@ -18,7 +18,7 @@ export function cryptRelic(board: Board, labyrinth: LabyrinthId | undefined, rul
 }
 
 /**
- * A completed Monster Room's Bone Fragment roll (`before` → `after`, one tracker step). Only in a crypt labyrinth, and
+ * A completed Monster Room's Bone Rune Shard roll (`before` → `after`, one tracker step). Only in a crypt labyrinth, and
  * never once the team holds the Bone Rune or opened that crypt: a team holds at most `fragmentsPerKey - 1` fragments or
  * one key, because the last fragment forges the key at once. `dropped` says what changed: a fragment, or the forged key.
  */

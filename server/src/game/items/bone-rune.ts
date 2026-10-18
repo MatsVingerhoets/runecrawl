@@ -4,7 +4,7 @@ import type { ItemHandler } from './types.js';
 /**
  * The Bone Rune (crypt-04, §7a; the Bone Key until barrier-03): opens the adjacent crypt barrier of this labyrinth, for this
  * team only, and is spent.
- * Opening marks the crypt as opened (`crypts`): no more Bone Fragments drop for the team in that labyrinth.
+ * Opening marks the crypt as opened (`crypts`): no more Bone Rune Shards drop for the team in that labyrinth.
  */
 export const boneRuneHandler: ItemHandler = {
   validateFirst: true, // reads only the team's own doors

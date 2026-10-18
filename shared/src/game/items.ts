@@ -136,7 +136,7 @@ export const BONE_RUNE = 'rune:bone';
 const progression = (e: Pick<ItemDef, 'id' | 'name' | 'description' | 'usage'>): ItemDef => ({ rarity: 'common', pools: [], target: 'none', hostile: 'none', relocates: false, activation: 'carried', stealable: false, ...e });
 
 const PROGRESSION: ItemDef[] = [
-  progression({ id: BONE_FRAGMENT, name: 'Bone Fragment', description: 'Found in Monster Rooms of a labyrinth with a crypt. Three forge into the Bone Rune. Lost when you enter the next labyrinth.', usage: 'Three Bone Fragments forge into the Bone Rune on their own.' }),
+  progression({ id: BONE_FRAGMENT, name: 'Bone Rune Shard', description: 'Found in Monster Rooms of a labyrinth with a crypt. Three forge into the Bone Rune. Lost when you enter the next labyrinth.', usage: 'Three Bone Rune Shards forge into the Bone Rune on their own.' }),
   { ...progression({ id: BONE_RUNE, name: 'Bone Rune', description: "Opens the crypt barrier of this labyrinth and crumbles. Lost when you enter the next labyrinth.", usage: 'It opens the crypt barrier when you get there.' }), target: 'adjacent-gate' }, // crypt-04: used on the crypt barrier like a rune
 ];
 

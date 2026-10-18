@@ -184,7 +184,7 @@ export interface TeamState {
   shrine: { room: RoomId } | null;
   /** The crypt the team started and has not finished (crypt-04): no way out until its task is done (§7a). */
   cryptRun: { room: RoomId; progress: Record<string, number> } | null;
-  /** Labyrinths whose crypt this team opened (crypt-04): no more Bone Fragments drop there (§7a). */
+  /** Labyrinths whose crypt this team opened (crypt-04): no more Bone Rune Shards drop there (§7a). */
   crypts: LabyrinthId[];
   /** Relics earned in crypts (§7a, crypt-02): permanent passive buffs, never stolen or lost. */
   relics: RelicId[];

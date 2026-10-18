@@ -31,7 +31,7 @@ describe('crypt rules (crypt-01)', () => {
   });
 });
 
-describe('Bone Fragments (crypt-01)', () => {
+describe('Bone Rune Shards (crypt-01)', () => {
   it('a completed Monster Room of a crypt labyrinth drops a fragment with fragmentChance (seeded)', () => {
     const r = drop(inA());
     expect(r.dropped).toBe(BONE_FRAGMENT);

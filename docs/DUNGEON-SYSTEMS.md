@@ -208,13 +208,13 @@ teleport (boss) is reachable **without** runes, vaults or challenge doors, and H
 | hall | CA, optional | 3 CA challenges of rising tier; pick 1, the other 2 close for the team | `ca.hall.*` |
 | crypt | yes, committed | behind a **crypt barrier** (only the Bone Rune, §7a); see the task + relic first, Leave allowed until **Start**; after Start no way out until done; clearing it grants the labyrinth's **relic**; once per team | `crypt.*` (§7a) |
 
-### 7a. Crypts, bone fragments and relics (owner 2026-10-10, `item-13`)
+### 7a. Crypts, Bone Rune shards and relics (owner 2026-10-10, `item-13`)
 
 **Where:** one crypt in each labyrinth listed in `crypt.relics` (dev: labyrinth 1 → `tomb-seers-eye`, labyrinth 2 →
 `foragers-pouch`; the third labyrinth has **none**). Always on a **dead end** behind a bone door
 (`Edge.door.key = 'rune:bone'`; no other rune, no Null Shard); the validator exempts it like the vault.
 
-**Bone fragments → Bone Rune** (the Bone Key until barrier-03)**:** completing a Monster Room in a labyrinth with a crypt drops a Bone Fragment with
+**Bone Rune Shards → Bone Rune** (named Bone Fragments until 2026-10-18) (the Bone Key until barrier-03)**:** completing a Monster Room in a labyrinth with a crypt drops a Bone Rune Shard with
 `crypt.fragmentChance` (dev 0.25). A team holds **at most 3 fragments or 1 rune**: the third fragment forges into the
 Bone Rune at once (one hotbar stack, then the rune), and no more fragments drop for that team in that labyrinth once it
 holds the rune or has opened the crypt. Fragments and rune are **progression items**: not in any reward pool, not
