@@ -2,13 +2,23 @@
 // RD's 4 × 2 idle sheet → an 8-frame ping-pong of its smooth frames only (the jumpy ones left out), stray specks cleared.
 // Also used as-is for walk sheets (order 0,1,…,7) to clean RD's white background and magenta artefacts.
 // Frames are copied 1:1; nothing is redrawn. RD's magenta artefact (184,46,184) takes the same pixel from the nearest clean frame.
-// Usage: node scripts/hero-idle-curate.mjs <in.png> <out.png> <order> [x,y,frame ...]
+// Usage: node scripts/hero-idle-curate.mjs <in.png> <out.png> <order> [x,y,frame ...]  (strays: transparent)
+// FIX=x,y,f;x,y,f … : single wrong pixels (Bob's neckerchief red on a paw) take their neighbours' most common colour
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 const [src, out, orderArg, ...strays] = process.argv.slice(2);
 const order = orderArg.split(',').map(Number); // e.g. 0,7,6,5,4,5,6,7
 const a = PNG.sync.read(fs.readFileSync(src)), F = 64;
 for (const s of strays) { const [x, y, f] = s.split(',').map(Number); const i = ((Math.floor(f / 4) * F + y) * a.width + (f % 4) * F + x) * 4; a.data[i + 3] = 0; }
+if (process.env.FIX) for (const t of process.env.FIX.split(';')) {
+  const [x, y, f] = t.split(',').map(Number); const ox = (f % 4) * F, oy = Math.floor(f / 4) * F;
+  const count = new Map(); let best = null, bestN = 0;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+    const j = ((oy + y + dy) * a.width + ox + x + dx) * 4; const k = a.data.slice(j, j + 4).join();
+    const n = (count.get(k) ?? 0) + 1; count.set(k, n); if (n > bestN) { bestN = n; best = j; }
+  }
+  const i = ((oy + y) * a.width + ox + x) * 4; for (let c = 0; c < 4; c++) a.data[i + c] = a.data[best + c];
+}
 const at = (f, x, y) => ((Math.floor(f / 4) * F + y) * a.width + (f % 4) * F + x) * 4;
 const magenta = (i) => a.data[i] === 184 && a.data[i + 1] === 46 && a.data[i + 2] === 184 && a.data[i + 3] > 0;
 for (let f = 0; f < 8; f++) for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) {
