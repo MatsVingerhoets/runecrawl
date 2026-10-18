@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
-import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, type Texture, type Ticker, Rectangle } from 'pixi.js';
+import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, Texture, type Ticker, Rectangle } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { agoLabel } from './ago';
 import { posKey } from './hotbarUse';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, type RoomLight, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
+import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -136,16 +136,31 @@ const SEAL_EYE = { x: 34, y: 10, w: 4, h: 2 }; // the cartouche's red eye on the
 const SEAL_LIT = 0xe07c46, SEAL_HALO = 0xb8562f;
 
 /** Plays each opening door from its start time: slab frame, orb flare, rumble shake, dust (ticket boss-exit-door). */
-/** A room light that breathes (crypt-06): its Graphics, the light and its subject, and the step drawn last. */
-interface LightObj { g: Graphics; light: RoomLight; part: Part; step: number }
-/** One ring set per (sprite, step), shared by every draw: a breath only switches between cached sets. */
-const lightRuns = new Map<string, ReturnType<typeof roomLight>>();
-function drawLight(g: Graphics, light: RoomLight, part: Part, step: number) {
-  const key = `${part.name}:${part.x},${part.y}:${step}`;
-  let runs = lightRuns.get(key);
-  if (!runs) lightRuns.set(key, (runs = roomLight(light, part, step)));
-  g.clear();
-  for (const r of runs) g.rect(r.x, r.y, r.w, r.h).fill({ color: r.color, alpha: r.alpha });
+/** A room light that breathes (crypt-06): its sprite, the light and its subject, and the step shown last. */
+interface LightObj { g: Sprite; light: RoomLight; part: Part; doors: Doors; step: number }
+/**
+ * One texture per (sprite, spot, step), painted once from `roomLight`'s runs and shared by every draw: a breath only swaps
+ * textures. (Filling the ~3 200 runs as Graphics rects on every step stalled the page once the corridor fade came in.)
+ */
+const lightTextures = new Map<string, Texture>();
+function lightTexture(light: RoomLight, part: Part, step: number, doors: Doors): Texture {
+  const key = `${part.name}:${part.x},${part.y}:${+doors.north}${+doors.east}${+doors.south}${+doors.west}:${step}`;
+  const hit = lightTextures.get(key);
+  if (hit) return hit;
+  const size = CELL + 2 * LIGHT_FADE;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const img = ctx.createImageData(size, size);
+  for (const r of roomLight(light, part, step, doors)) {
+    const a = Math.round(r.alpha * 255);
+    for (let x = r.x; x < r.x + r.w; x++) img.data.set([(r.color >> 16) & 0xff, (r.color >> 8) & 0xff, r.color & 0xff, a], ((r.y + LIGHT_FADE) * size + x + LIGHT_FADE) * 4);
+  }
+  ctx.putImageData(img, 0, 0);
+  const texture = Texture.from(canvas);
+  texture.source.scaleMode = 'nearest';
+  lightTextures.set(key, texture);
+  return texture;
 }
 function lightTicker(scene: Scene) {
   return () => {
@@ -153,7 +168,7 @@ function lightTicker(scene: Scene) {
     for (const l of scene.lightObjs) {
       if (l.g.destroyed) continue;
       const step = lightStep(l.light, now);
-      if (step !== l.step) { drawLight(l.g, l.light, l.part, step); l.step = step; }
+      if (step !== l.step) { l.g.texture = lightTexture(l.light, l.part, step, l.doors); l.step = step; }
     }
   };
 }
@@ -485,9 +500,11 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
   }
   for (const part of cell.content) { // crypt-06: a lit room's light, under every sprite of the room
     if (!part.light || !hasArt(part.name)) continue;
-    const g = new Graphics(), light = ROOM_LIGHT[part.name]!, step = lights ? lightStep(light, performance.now()) : 0;
-    drawLight(g, light, part, step);
-    if (lights && light.pulse) lights.push({ g, light, part, step }); // breathes while the room is drawn live (not while the mist closes over it)
+    const light = ROOM_LIGHT[part.name]!, step = lights ? lightStep(light, performance.now()) : 0;
+    const doors = { north: cell.north, east: cell.east, south: cell.south, west: cell.west };
+    const g = new Sprite(lightTexture(light, part, step, doors)); // reaches half a corridor past the walls (the fade)
+    g.position.set(-LIGHT_FADE, -LIGHT_FADE);
+    if (lights && light.pulse) lights.push({ g, light, part, doors, step }); // breathes while the room is drawn live (not while the mist closes over it)
     g.tint = darken(0xffffff, dim);
     sprites.addChild(g);
   }

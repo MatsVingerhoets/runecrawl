@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS } from './roomKit';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -707,10 +707,25 @@ describe('room light (crypt-06)', () => {
   const runs = roomLight(ROOM_LIGHT.content_crypt_01!, coffin);
   const alphaAt = (x: number, y: number) => runs.find((r) => r.y === y && x >= r.x && x < r.x + r.w);
   it('the crypt coffin lights its room', () => expect(coffin.light).toBe(true));
-  it('covers every pixel at most once, inside the cell', () => {
-    const seen = new Set<number>();
-    for (const r of runs) for (let x = r.x; x < r.x + r.w; x++) { expect(seen.has(r.y * CELL + x)).toBe(false); seen.add(r.y * CELL + x); }
-    expect(runs.every((r) => r.x >= 0 && r.x + r.w <= CELL && r.y >= 0 && r.y < CELL)).toBe(true);
+  it('covers every pixel at most once, the cell plus half a corridor round it', () => {
+    const seen = new Set<string>();
+    for (const r of runs) for (let x = r.x; x < r.x + r.w; x++) { expect(seen.has(`${x},${r.y}`)).toBe(false); seen.add(`${x},${r.y}`); }
+    expect(runs.every((r) => r.x >= -LIGHT_FADE && r.x + r.w <= CELL + LIGHT_FADE && r.y >= -LIGHT_FADE && r.y < CELL + LIGHT_FADE)).toBe(true);
+  });
+  it('fades out step by step past the walls instead of stopping dead (owner: "starts abruptly")', () => {
+    const light = ROOM_LIGHT.content_crypt_01!, y = 80;
+    const along = Array.from({ length: LIGHT_FADE + 2 }, (_, k) => alphaAt(CELL - 1 + k, y)?.alpha ?? 0);
+    expect(along[0]).toBe(light.outer);
+    for (let k = 1; k < along.length; k++) expect(along[k]!).toBeLessThanOrEqual(along[k - 1]!);
+    expect(along[LIGHT_FADE + 1]).toBe(0); // nothing past half the corridor: the neighbour's half stays untouched
+    expect(Math.max(...along.slice(1).map((a, k) => along[k]! - a))).toBeLessThan(0.1); // no step bigger than ~0.07
+  });
+  it('fades only along the corridors of its doors, never on the board round the room (it read as a drop shadow)', () => {
+    expect(alphaAt(-5, 5)).toBeUndefined(); // beside the west wall, above the corridor
+    expect(alphaAt(-5, -5)).toBeUndefined(); // the corner
+    expect(alphaAt(-5, 80)!.alpha).toBeGreaterThan(0); // in the west corridor
+    const shut = roomLight(ROOM_LIGHT.content_crypt_01!, coffin, 0, { north: false, east: false, south: false, west: true });
+    expect(shut.some((r) => r.x >= CELL)).toBe(false); // no east door: nothing past the east wall
   });
   it('a pale pool on the coffin, darkest at the walls', () => {
     const c = alphaAt(coffin.x + coffin.w / 2, Math.round(coffin.y + coffin.h * 0.6))!;

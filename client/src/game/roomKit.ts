@@ -938,6 +938,9 @@ export interface RoomLight {
    *  back, once per `ms`, eased */
   pulse?: { ms: number; grow: number; glow: number };
 }
+/** How far the dark reaches past the room's walls (half a corridor), and in how many steps it fades out there. */
+export const LIGHT_FADE = GAP / 2;
+export const LIGHT_FADE_BANDS = 6;
 /** How many pool sizes a breath steps through (each one a cached ring set; the outer ring moves < 1 px per step). */
 export const LIGHT_STEPS = 48;
 /** The light's breath at `t` ms: a step 0…LIGHT_STEPS, eased in and out (0 = at rest, LIGHT_STEPS = fully grown). */
@@ -950,7 +953,7 @@ export const ROOM_LIGHT: Readonly<Record<string, RoomLight>> = { content_crypt_0
 export interface LightRect extends Rect { color: number; alpha: number }
 /** The light of a room whose subject stands at `p`, as one-row runs over the whole cell (the board fills each run); `step`
  *  = the breath (`lightStep`), 0 at rest. */
-export function roomLight(light: RoomLight, p: Rect, step = 0): LightRect[] {
+export function roomLight(light: RoomLight, p: Rect, step = 0, doors: Doors = ALL_DOORS): LightRect[] {
   const cx = p.x + p.w / 2, cy = p.y + p.h * light.cy;
   const k = step / LIGHT_STEPS, grow = 1 + (light.pulse?.grow ?? 0) * k, rx = light.rx * grow, ry = light.ry * grow;
   const pool = { color: light.pool.color, alpha: light.pool.alpha + (light.pulse?.glow ?? 0) * k };
@@ -960,11 +963,25 @@ export function roomLight(light: RoomLight, p: Rect, step = 0): LightRect[] {
     const ring = light.rings.find((r) => d < r.reach);
     return { color: light.dark, alpha: ring ? ring.alpha : light.outer };
   };
+  // beyond the walls the dark fades out in LIGHT_FADE_BANDS steps over the near half of each corridor (owner 2026-10-18: the
+  // shadow "starts abruptly to the next room"), so it never stops dead against a lit corridor; only on the corridors of the
+  // room's doors, never on the board around it (that read as a drop shadow round the room)
+  const inH = (y: number) => y >= CORRIDOR_H.y && y < CORRIDOR_H.y + CORRIDOR_H.h, inV = (x: number) => x >= CORRIDOR_V.x && x < CORRIDOR_V.x + CORRIDOR_V.w;
+  const inCorridor = (x: number, y: number) =>
+    (x < 0 && doors.west && inH(y)) || (x >= CELL && doors.east && inH(y)) || (y < 0 && doors.north && inV(x)) || (y >= CELL && doors.south && inV(x));
+  const none = { color: light.dark, alpha: 0 };
+  const shade = (x: number, y: number): { color: number; alpha: number } => {
+    const out = Math.max(-x, -y, x - (CELL - 1), y - (CELL - 1));
+    if (out <= 0) return at(x, y);
+    if (!inCorridor(x, y)) return none;
+    const band = Math.floor(((out - 1) * LIGHT_FADE_BANDS) / LIGHT_FADE);
+    return { color: light.dark, alpha: Math.round(light.outer * (1 - (band + 1) / (LIGHT_FADE_BANDS + 1)) * 1000) / 1000 };
+  };
   const runs: LightRect[] = [];
-  for (let y = 0; y < CELL; y++) {
-    let start = 0, cur = at(0, y);
-    for (let x = 1; x <= CELL; x++) {
-      const next = x < CELL ? at(x, y) : null;
+  for (let y = -LIGHT_FADE; y < CELL + LIGHT_FADE; y++) {
+    let start = -LIGHT_FADE, cur = shade(-LIGHT_FADE, y);
+    for (let x = -LIGHT_FADE + 1; x <= CELL + LIGHT_FADE; x++) {
+      const next = x < CELL + LIGHT_FADE ? shade(x, y) : null;
       if (next && next.color === cur.color && next.alpha === cur.alpha) continue;
       if (cur.alpha > 0) runs.push({ x: start, y, w: x - start, h: 1, ...cur });
       if (next) { start = x; cur = next; }

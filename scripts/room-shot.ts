@@ -38,7 +38,8 @@ const overlays = overlayParts(key, available.filter((n) => n.startsWith('overlay
   .filter((o) => !content.some((c) => o.x < c.x + c.w && c.x < o.x + o.w && o.y < c.y + c.h && c.y < o.y + o.h));
 for (const p of [...roomParts(spec), ...overlays]) draw(p);
 const step = Number(process.env.LIGHT_STEP ?? 0); // the room light's breath (crypt-06), 0 at rest … LIGHT_STEPS
-for (const p of content) if (p.light) for (const r of roomLight(ROOM_LIGHT[p.name]!, p, step)) for (let x = r.x; x < r.x + r.w; x++) { // the board's room light (PixiBoard)
+for (const p of content) if (p.light) for (const r of roomLight(ROOM_LIGHT[p.name]!, p, step, doors)) for (let x = r.x; x < r.x + r.w; x++) { // the board's room light (PixiBoard)
+  if (x < 0 || x >= CELL || r.y < 0 || r.y >= CELL) continue; // the fade past the walls lies in the corridors, outside this one-cell shot
   const d = (r.y * CELL + x) * 4;
   for (let c = 0; c < 3; c++) canvas.data[d + c] = Math.round(canvas.data[d + c] * (1 - r.alpha) + ((r.color >> (16 - 8 * c)) & 0xff) * r.alpha);
 }
