@@ -362,6 +362,11 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
   pointer-events: none;
 }
 .hotbar-count { position: absolute; right: 2px; bottom: 1px; }
+/* sys-14: the hotbar and, when open, the bag's rows of the same bar under it */
+.hotbar-stack { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hotbar-more-n { font-family: 'Tiny5', monospace; font-size: clamp(20px, calc(var(--slot, 56px) / 3.2), 40px); line-height: 1; color: #e8d9b0;
+  text-shadow: 2px 0 #2c1f10, -2px 0 #2c1f10, 0 2px #2c1f10, 0 -2px #2c1f10; pointer-events: none; }
+.hotbar-more.is-open .hotbar-more-n { color: #d0a048; } /* open: brass +N plus the brass well rim (below) */
 .hotbar-seal { position: absolute; left: 3px; top: 2px; color: #d0a048; } /* item-08: sealed units in a pouch — brass (modal palette), top-left, so it never reads as the stack count */
 
 @font-face { font-family: 'Jersey 10'; src: url('/fonts/Jersey10-Regular.ttf') format('truetype'); font-display: block; }
@@ -459,7 +464,7 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
    well, not the whole tile — a 1-art-px rim just inside the RD section's well (art x 8–36, y 9–36), brass on hover,
    bright orange while aiming, and the icon lifts one art px. Nothing is drawn over the stone. */
 .hud-row[style] button.hotbar-slot:hover, .hud-row[style] button.hotbar-slot:focus-visible, .hud-row[style] .hotbar-slot.is-targeting { outline: none; }
-.hud-row[style] button.hotbar-slot:hover::after, .hud-row[style] button.hotbar-slot:focus-visible::after, .hud-row[style] .hotbar-slot.is-targeting::after {
+.hud-row[style] button.hotbar-slot:hover::after, .hud-row[style] button.hotbar-slot:focus-visible::after, .hud-row[style] .hotbar-slot.is-targeting::after, .hud-row[style] .hotbar-more.is-open::after { /* sys-14: the open bag keeps its +N, rimmed */
   content: ''; position: absolute; pointer-events: none;
   left: calc(8px * var(--bar-k)); top: calc(9px * var(--bar-k)); width: calc(29px * var(--bar-k)); height: calc(28px * var(--bar-k));
   box-shadow: inset 0 0 0 calc(1px * var(--bar-k)) #d0a048;

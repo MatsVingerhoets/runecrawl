@@ -1,6 +1,6 @@
 import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { directionChoices, pouchedCount, pouchedNote, resultLine, hotbarAction, hotbarItems, itemChoices, NO_OWN_ITEM_NOTE, NO_RIVAL_HERE_NOTE, NO_RIVAL_NOTE, NO_TARGET_NOTE, parsePosKey, posKey, validTargets } from './hotbarUse';
+import { directionChoices, pouchedCount, pouchedNote, resultLine, hotbarAction, hotbarItems, itemChoices, splitHotbar, NO_OWN_ITEM_NOTE, NO_RIVAL_HERE_NOTE, NO_RIVAL_NOTE, NO_TARGET_NOTE, parsePosKey, posKey, validTargets } from './hotbarUse';
 
 // C(1,1) current; N(1,0) behind a bronze-key door, E(2,1) behind a bronze-key door already opened, W(0,1) behind an
 // iron-key door, S(1,2) open passage
@@ -36,6 +36,20 @@ describe('hotbarAction', () => {
     expect(hotbarAction(view(doors), 'mimic-detector')).toEqual({ kind: 'info', note: NO_TARGET_NOTE }); // no chest known
     expect(hotbarAction(view(doors), 'foo')).toEqual({ kind: 'info', note: "I don't know how to use this yet." });
     expect(hotbarAction(view(doors), 'smoke-bomb')).toEqual({ kind: 'use-item', item: 'smoke-bomb' });
+  });
+});
+
+describe('splitHotbar (sys-14)', () => {
+  const items = (n: number): [string, number][] => Array.from({ length: n }, (_, i) => [`item-${String(i).padStart(2, '0')}`, 1]);
+  it('everything fits: all in the row, no bag', () => {
+    expect(splitHotbar(items(10), 10)).toEqual({ bar: items(10), bag: [] });
+    expect(splitHotbar(items(3), 10)).toEqual({ bar: items(3), bag: [] });
+  });
+  it('12 item types in 10 slots: 9 in the row, the last slot opens the bag with the other 3, order kept', () => {
+    const { bar, bag } = splitHotbar(items(12), 10);
+    expect(bar).toEqual(items(9));
+    expect(bag).toEqual(items(12).slice(9));
+    expect([...bar, ...bag]).toEqual(items(12)); // nothing lost, nothing reshuffled
   });
 });
 

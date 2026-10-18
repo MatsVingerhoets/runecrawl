@@ -175,6 +175,15 @@ export function hotbarItems(inventory: Record<string, number>): [string, number]
     .sort(([a], [b]) => compareItems(a, b));
 }
 
+/**
+ * sys-14: the hotbar row and the bag. Up to `slots` item types fill the row; with more, the row keeps `slots - 1` and its
+ * last slot opens the bag, which holds the rest in the same order (registry order, never reshuffled).
+ */
+export function splitHotbar(items: readonly [string, number][], slots: number): { bar: [string, number][]; bag: [string, number][] } {
+  if (items.length <= slots) return { bar: [...items], bag: [] };
+  return { bar: items.slice(0, slots - 1), bag: items.slice(slots - 1) };
+}
+
 /** Compass direction from one room to a neighbour, by grid position. */
 export function direction(view: TeamView, from: string, to: string): string {
   const a = view.rooms.find((r) => r.id === from);

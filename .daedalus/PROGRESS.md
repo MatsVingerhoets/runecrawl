@@ -5,7 +5,9 @@
 
 ## Current focus
 
-**NOW (2026-10-18): `room-types-17` special-room sprites (folded into `board-hd-06`). Every sprite on the ticket is APPROVED. Waiting for the owner: close the ticket, or more special-room work first?**
+**NOW (2026-10-18): `sys-14` inventory bag — built, verified, shown to the owner; waiting for the OK (then set the ticket done).** Hotbar's last slot becomes "+N" when item types overflow and opens bag rows under the hotbar (`splitHotbar` in hotbarUse.ts, Hotbar.tsx, styles.css). Captures `/art/hotbar-bag-{closed,open}-{1280,1920}.png`; live https://runecrawl-dev.matsv.me/preview?scene=hotbar&items=… . Capture note: the headless browser fails a burst of >~13 new image loads with `net::ERR_INSUFFICIENT_RESOURCES` (environment, not the app) — captures reload failed imgs before the shot (`server/.tmp/shot.mjs` has `CACHE=1`, `NETLOG=1`).
+
+**Before that:** `room-types-17` special-room sprites — all approved and closed.
 
 **Done (all owner-approved, committed; latest commit f9cd02df):**
 - **Smith's Anvil:** `content_anvil_04`, 50 × 22. It is the v5 RD take 4, plinth cut lower by hand, lengthened, then the stone removed (`scripts/content-anvil-short.mjs` → `content_anvil_03`, `scripts/content-anvil-bare.mjs` → `_04`). Its shadow sits under the feet only (`SHADOW_FOOT`). RD never managed a low slab (takes 5–11), and the owner gave up on the stone.

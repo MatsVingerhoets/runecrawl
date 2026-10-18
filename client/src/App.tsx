@@ -395,14 +395,14 @@ export function App() {
       ? ['scene-chest-0', 'scene-enemy-6', 'scene-key-2', 'scene-boss'].map((room, i) => ({ ...previewTeams[i % previewTeams.length]!, room }))
       : heroes && scene === 'portal' ? sceneTeams.map((t) => ({ ...t, room: t.room.replace(/-a-5$/, '-portal-1') })) : sceneTeams;
     return (
-      <main className="splash">
+      <main className={scene === 'hotbar' ? 'game' : 'splash'}> {/* sys-14: the hotbar scene lays out like the play screen, so its HUD row gets the game's width */}
         <h1>{APP_NAME}</h1>
         <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : scene === 'hotbar' ? staleSample : null)} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
         {/* item-modal-03: the real modal over the dimmed board (`item=<id>`); Use item / doors log to window.__items / __keys */}
         {scene === 'item-modal' && previewModal && (
           <ItemModal item={modalItem} view={hotbarView} preview={modalPreview} onClose={() => setPreviewModal(false)} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item) => ((window as unknown as { __items: string[] }).__items ??= []).push(item)} />
         )}
-        {scene === 'hotbar' && <Hotbar view={hotbarView} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item) => ((window as unknown as { __items: string[] }).__items ??= []).push(item)} />} {/* inventory-hotbar: one key stack, registry items in registry order (sys-02) + empty slots */}
+        {scene === 'hotbar' && <div className="hud-row" ref={hudRef} style={hudVars}><Hotbar view={hotbarView} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item) => ((window as unknown as { __items: string[] }).__items ??= []).push(item)}  slots={hudSlots} /></div>} {/* inventory-hotbar: one key stack, registry items in registry order (sys-02) + empty slots */} {/* sys-14: the game's HUD row (bar art, slot count), so the preview matches the play screen */}
       </main>
     );
   }
