@@ -5,7 +5,7 @@
 // Usage: npx tsx scripts/room-shot.ts <roomKind> <roomKey> <out.png> [zoom=4] [hero=1]
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
-import { CELL, FLOORS, GROUND_SHADOW_ALPHA, configParts, groundShadow, floorVariantFor, overlayParts, resolveContent, roomParts, type Part, type RoomKindLike } from '../client/src/game/roomKit';
+import { CELL, FLOORS, GROUND_SHADOW_ALPHA, configParts, groundShadow, ROOM_LIGHT, roomLight, floorVariantFor, overlayParts, resolveContent, roomParts, type Part, type RoomKindLike } from '../client/src/game/roomKit';
 
 const [kind = 'anvil', key = 'sewers-4-5', out = 'room.png', zoomArg = '4', heroArg = '1'] = process.argv.slice(2);
 const Z = Number(zoomArg);
@@ -37,6 +37,10 @@ const content = configParts(resolveContent({ kind: kind as RoomKindLike }, avail
 const overlays = overlayParts(key, available.filter((n) => n.startsWith('overlay_')), doors)
   .filter((o) => !content.some((c) => o.x < c.x + c.w && c.x < o.x + o.w && o.y < c.y + c.h && c.y < o.y + o.h));
 for (const p of [...roomParts(spec), ...overlays]) draw(p);
+for (const p of content) if (p.light) for (const r of roomLight(ROOM_LIGHT[p.name]!, p)) for (let x = r.x; x < r.x + r.w; x++) { // the board's room light (PixiBoard)
+  const d = (r.y * CELL + x) * 4;
+  for (let c = 0; c < 3; c++) canvas.data[d + c] = Math.round(canvas.data[d + c] * (1 - r.alpha) + ((r.color >> (16 - 8 * c)) & 0xff) * r.alpha);
+}
 for (const p of content) {
   if (p.shadow) for (const r of groundShadow(p)) for (let x = r.x; x < r.x + r.w; x++) { // the board's floor shadow (PixiBoard)
     const d = (r.y * CELL + x) * 4;

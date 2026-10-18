@@ -52,6 +52,8 @@ export interface Part {
   phase?: number;
   /** room-types-17: draw a pixel floor shadow under this part (`groundShadow`) */
   shadow?: boolean;
+  /** crypt-06: this part lights its room (`ROOM_LIGHT`, drawn under the room's sprites by `roomLight`) */
+  light?: boolean;
 }
 
 /** FNV-1a: a stable per-room number so a room keeps its variant across renders. */
@@ -915,6 +917,48 @@ export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string
 export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
 export const GROUND_SHADOW_ALPHA = 0.4;
 /**
+ * crypt-06 (owner 2026-10-18: the crypt room "feels lackluster"): a centre subject that sets its room's light. The board
+ * draws it over the room shell and under the sprites: cold dark bands stepping in from the walls, and a pale pool round the
+ * subject. Stepped rings, never a smooth gradient, so it stays pixel art. Keyed by sprite, like GROUND_SHADOW.
+ */
+export interface RoomLight {
+  /** the dark's colour, and its alpha per ring outside the pool (`reach` = ellipse distance, 1 = the pool's edge) */
+  dark: number;
+  rings: readonly { reach: number; alpha: number }[];
+  /** the alpha beyond the last ring (the walls) */
+  outer: number;
+  /** the pool's tint inside the first ring */
+  pool: { color: number; alpha: number };
+  /** the pool's radii and how far below the subject's top its centre sits (fraction of its height) */
+  rx: number;
+  ry: number;
+  cy: number;
+}
+const CRYPT_LIGHT: RoomLight = { dark: 0x07080d, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0xb8c0d0, alpha: 0.045 }, rx: 30, ry: 26, cy: 0.6 };
+export const ROOM_LIGHT: Readonly<Record<string, RoomLight>> = { content_crypt_01: CRYPT_LIGHT };
+export interface LightRect extends Rect { color: number; alpha: number }
+/** The light of a room whose subject stands at `p`, as one-row runs over the whole cell (the board fills each run). */
+export function roomLight(light: RoomLight, p: Rect): LightRect[] {
+  const cx = p.x + p.w / 2, cy = p.y + p.h * light.cy;
+  const at = (x: number, y: number): { color: number; alpha: number } => {
+    const d = Math.hypot((x + 0.5 - cx) / light.rx, (y + 0.5 - cy) / light.ry);
+    if (d < light.rings[0]!.reach) return light.pool;
+    const ring = light.rings.find((r) => d < r.reach);
+    return { color: light.dark, alpha: ring ? ring.alpha : light.outer };
+  };
+  const runs: LightRect[] = [];
+  for (let y = 0; y < CELL; y++) {
+    let start = 0, cur = at(0, y);
+    for (let x = 1; x <= CELL; x++) {
+      const next = x < CELL ? at(x, y) : null;
+      if (next && next.color === cur.color && next.alpha === cur.alpha) continue;
+      if (cur.alpha > 0) runs.push({ x: start, y, w: x - start, h: 1, ...cur });
+      if (next) { start = x; cur = next; }
+    }
+  }
+  return runs;
+}
+/**
  * Where an object touches the floor, as columns of its sprite (x from the sprite's left edge, w wide), when that is not
  * its whole width. The anvil stands on its feet (columns 15–42 of 50); its horn hangs in the air to the left
  * (owner 2026-10-17: the shadow under the whole sprite "is not aligned with it at all").
@@ -988,7 +1032,7 @@ export function resolveContent(content: RoomContent, available: readonly string[
 /** The sprite parts of a content config, each standing on its slot's contact point (placement rules, ticket 4). */
 export function configParts(config: RoomContentConfig): Part[] {
   const parts: Part[] = [];
-  const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(CONTENT_LOOPS[name] ? { ...CONTENT_LOOPS[name], phase: 0 } : {}), ...(GROUND_SHADOW.has(name) ? { shadow: true } : {}) }); };
+  const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(CONTENT_LOOPS[name] ? { ...CONTENT_LOOPS[name], phase: 0 } : {}), ...(GROUND_SHADOW.has(name) ? { shadow: true } : {}), ...(ROOM_LIGHT[name] ? { light: true } : {}) }); };
   put(config.sprite, config.sprite && SPECIAL_FIGURES.has(config.sprite) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary);
   // room-types-07: with a bait mimic the pair shares the centre lane — the mimic left, the enemy right, one baseline
   const pair = config.mimic && config.enemy ? BAIT_PAIR_SHIFT : 0;

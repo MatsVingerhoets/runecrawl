@@ -25,7 +25,11 @@
 - The board draws the shadow; never bake one into the art.
 - **The owner OKs every RD prompt before it is sent** (memory `rd-prompt-review-first`).
 
-**2026-10-18, crypt room (owner: "continue with the crypt room") — take 1 SHOWN, awaiting the verdict:** prompt OK'd (`art/PROMPTS.md` batch 19 row 39), RD take 1 installed as `content_crypt_01` 28 × 45 (`SPECIAL_CONTENT.crypt`, `TALL_OBJECTS` with `TALL_MAX_H` raised 44 → 45, `GROUND_SHADOW`, manifest, `content-props.mjs` PICKED). Captures https://runecrawl-dev.matsv.me/art/crypt-v1-room.png and `crypt-v1-closeup.png`. Deviations: a skull at the foot (prompt said none), no grey seam glow. Tests 183 green, lint clean. Next: the owner's verdict (approve / retake / maybe a cleared-state variant or a glow loop like the shrine). Ticket `crypt-06` (doing) still has the icons (Bone Fragment, Tomb-Seer's Eye, Forager's Pouch); its bone door is done (crypt barrier). RD balance $1.96.
+**2026-10-18, crypt room — owner: take 1 "looks good but the whole room just feels lackluster"; owner picked options 1 + 2 + 3:**
+- **3 DONE (code, free):** room light — `ROOM_LIGHT` / `roomLight` in `roomKit.ts` (keyed by sprite, `Part.light`), drawn under the room's sprites by PixiBoard and by `scripts/room-shot.ts`: cold dark stepped rings from the walls (alpha 0 → 0.5) and a faint pale pool round the coffin. Capture https://runecrawl-dev.matsv.me/art/crypt-v2-room.png. Tests 186 green (new `room light (crypt-06)` block), lint clean. Not yet seen on the live board (the headless browser times out on board pages).
+- **1 PROMPT WRITTEN, not sent:** the coffin retaken in cold grey granite (`art/PROMPTS.md` batch 19 row 40; references = wall corner + shrine take 6 + crypt take 1; palette = white + crypt barrier greys + bone). Waiting for the owner's OK on the prompt ($0.18).
+- **2 after 1:** RD subtle-motion loop of a cold pale light breathing from the lid seam ($0.25), on the approved coffin (pad to 56 × 56, 8 frames, sheet → `SHEETS` in content-props, `CONTENT_LOOPS`, like the shrine).
+- Current sprite: take 1 as `content_crypt_01` 28 × 45 (`TALL_OBJECTS`, `TALL_MAX_H` 45), capture `crypt-v1-{room,closeup}.png`. RD balance $1.96. Ticket `crypt-06` (doing) still has the icons (Bone Fragment, Tomb-Seer's Eye, Forager's Pouch).
 
 **Where we left off (before):** nothing half-done, and the tree is clean. My last reply asked the owner whether to close `room-types-17` (portals already have board art; crypt art is ticket `crypt-06`).
 
