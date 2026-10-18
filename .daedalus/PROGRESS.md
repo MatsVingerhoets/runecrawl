@@ -5,7 +5,7 @@
 
 ## Current focus
 
-**NOW (2026-10-18): `team-characters-roster` (was team-tokens-pixellab, rewritten with the owner) — 10 OSRS characters (Wise Old Man, Nieve, Bob the Cat, Durial321, Duradel, Thurgo, Gnome child, King Roald, Awowogei, Hans), random per team, each still + idle + run via RD, one character at a time with the owner. Step now: Wise Old Man still take 1 generated (PROMPTS batch 21 row 1), shown — owner verdict pending (hat came out a wizard hat, not the party hat). Sending: `server/.tmp/rd.mjs` + `rdpoll.mjs` (direct API, files inlined — never hand-copy base64 into MCP calls, it corrupts). Wiki refs: `https://oldschool.runescape.wiki/images/<Name>.png` (Bob the Cat = `Bob_the_Jagex_cat.png`), downscaled to 128 px tall on white in /tmp/small_ref_*.png (re-download if /tmp was wiped). RD balance $10.63; ~$0.46 per character.**
+**NOW (2026-10-18): `team-characters-roster` (was team-tokens-pixellab, rewritten with the owner) — 10 OSRS characters (Wise Old Man, Nieve, Bob the Cat, Durial321, Duradel, Thurgo, Gnome child, King Roald, Awowogei, Hans), random per team, each still + idle + run via RD, one character at a time with the owner. Step now: Wise Old Man still take 1 generated (PROMPTS batch 21 row 1), shown — owner verdict pending (hat came out a wizard hat, not the party hat). Sending: `scripts/rd-send.mjs` + `scripts/rd-poll.mjs` (direct API, files inlined — never hand-copy base64 into MCP calls, it corrupts). Wiki refs: `https://oldschool.runescape.wiki/images/<Name>.png` (Bob the Cat = `Bob_the_Jagex_cat.png`), downscaled to 128 px tall on white in /tmp/small_ref_*.png (re-download if /tmp was wiped). RD balance $10.63; ~$0.46 per character.**
 
 **Before:** `sys-14` inventory bag DONE (owner: "that is really good").
 

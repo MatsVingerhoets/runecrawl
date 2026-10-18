@@ -969,7 +969,7 @@ Settings (sprite-prompt §17): `rd_pro__default` 48 × 48, prompt expansion ON, 
 
 ### Batch 21 — team characters (`team-characters-roster`, 2026-10-18)
 
-Recipe: `rd_pro__default` 48 × 48, expansion OFF, `reference_images` = the OSRS Wiki infobox render (downscaled to 128 px tall on white) + the room's 64 × 64 wall corner. Sent with `server/.tmp/rd.mjs` (POST /v2/inferences with the files inlined; poll `/v2/inferences/tasks/<id>`). Takes in `art/gen/candidates/hero_<id>-take<n>.png`; room check `HERO_IMG=… npx tsx scripts/room-shot.ts empty sewers-1-6 out.png 4 1`.
+Recipe: `rd_pro__default` 48 × 48, expansion OFF, `reference_images` = the OSRS Wiki infobox render (downscaled to 128 px tall on white) + the room's 64 × 64 wall corner. Sent with `scripts/rd-send.mjs <params.json> [check]` (POST /v2/inferences with the files inlined; then `scripts/rd-poll.mjs <task_id> <out>`). Takes in `art/gen/candidates/hero_<id>-take<n>.png`; room check `HERO_IMG=… npx tsx scripts/room-shot.ts empty sewers-1-6 out.png 4 1`.
 
 | # | Asset | Prompt | Cost | Result |
 |---|---|---|---|---|
