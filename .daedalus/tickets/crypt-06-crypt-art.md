@@ -10,5 +10,5 @@ Art for the crypt system: Bone Fragment, Tomb-Seer's Eye and Forager's Pouch ico
 Acceptance criteria:
 - [ ] prompts written (sprite-prompt skill) and cost stated; owner OKs the spend
 - [ ] four icons in `/art/ui` + `itemIcon.ts`; relic chips use them
-- [ ] crypt room + bone door sprites approved in a real room (room kit rules)
+- [x] crypt room + bone door sprites approved in a real room (room kit rules) — 2026-10-18: `content_crypt_02` grey sarcophagus + breathing `ROOM_LIGHT` (owner: "it is perfect"); the bone door is the crypt barrier (barrier-02)
 - [ ] owner approves each in the game
