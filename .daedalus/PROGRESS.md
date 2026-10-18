@@ -25,7 +25,9 @@
 - The board draws the shadow; never bake one into the art.
 - **The owner OKs every RD prompt before it is sent** (memory `rd-prompt-review-first`).
 
-**Where we left off:** nothing half-done, and the tree is clean. My last reply asked the owner whether to close `room-types-17` (portals already have board art; crypt art is ticket `crypt-06`).
+**2026-10-18, crypt room started (owner: "continue with the crypt room"):** the RD prompt for the crypt sprite (upright sarcophagus) is drafted in `art/PROMPTS.md` batch 19 row 39 and shown to the owner, **not sent**. Next: on the OK, send it with the room's wall corner + shrine take 6 as references, then install it as `content_crypt_01` in `SPECIAL_CONTENT.crypt` (+ `TALL_OBJECTS`/`GROUND_SHADOW`) and capture `crypt-v1-{room,closeup}.png`. Ticket `crypt-06` is still open for the icons too (Bone Fragment, Tomb-Seer's Eye, Forager's Pouch); its bone door is done (the crypt barrier, barrier-02).
+
+**Where we left off (before):** nothing half-done, and the tree is clean. My last reply asked the owner whether to close `room-types-17` (portals already have board art; crypt art is ticket `crypt-06`).
 
 **Next steps:**
 1. On the owner's word, set `.daedalus/tickets/room-types-17-special-room-art.md` to `status: done` (and update FEATURES if listed), or take the new special-room request.
