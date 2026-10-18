@@ -51,7 +51,7 @@ const PICKED = {
   // batch 20: crypt icons (crypt-06, owner 2026-10-18)
   ui_item_tomb_seers_eye_01: 'ui_item_tomb_seers_eye_rd-take1.png', // owner: "yea they look good"
   ui_item_foragers_pouch_01: 'ui_item_foragers_pouch_rd-take1.png', // owner: "yea they look good"
-  ui_item_bone_shard_01: 'ui_item_bone_shard_rd-take3.png', // the Bone Rune Shard, take 3 on a 32-px canvas (owner: take 2 "look like runes themselves") — IN REVIEW
+  ui_item_bone_shard_01: 'ui_item_bone_shard_rd-take3.png', // the Bone Rune Shard, take 3 on a 32-px canvas (owner: take 2 "look like runes themselves"; take 3: "yea that looks really nice")
   // retired 2026-10-14 (barrier-03/05: keys became runes): the bronze / iron / steel / bone keys and the lockpick set; their
   // takes stay in art/gen/candidates (ui_item_key_*_rd-take*.png, ui_item_lockpick_set_rd-take1.png)
   ui_room_anvil_01: 'ui_room_anvil_rd-take1.png', // room-types-17: the Smith's Anvil's modal icon in place of its title (owner 2026-10-16), take 1 (owner: "the anvil looks sick")
