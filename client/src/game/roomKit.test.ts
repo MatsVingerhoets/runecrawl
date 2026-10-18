@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W } from './roomKit';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -318,6 +318,9 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     expect(configParts(resolveContent({ kind: 'shrine' }, [...ART, 'content_shrine_01', 'content_shrine_f00'], 'Shrine'))).toEqual([expect.objectContaining({ name: 'content_shrine_f00', frames: SHRINE_FRAMES, fps: SHRINE_FPS, shadow: true, ...slotRect(CONTENT_SLOTS.primary, 38, 36) })]);
     // the Blood Altar: an object on the primary slot with the board shadow
     expect(configParts(resolveContent({ kind: 'altar' }, [...ART, 'content_altar_01'], 'Altar'))).toEqual([expect.objectContaining({ name: 'content_altar_01', shadow: true, ...slotRect(CONTENT_SLOTS.primary, 40, 34) })]);
+    // the Vault's hoard and the Hall's trophy: objects on the primary slot with the board shadow
+    expect(configParts(resolveContent({ kind: 'vault' }, [...ART, 'content_vault_01'], 'Vault'))).toEqual([expect.objectContaining({ name: 'content_vault_01', shadow: true, ...slotRect(CONTENT_SLOTS.primary, 48, 42) })]);
+    expect(configParts(resolveContent({ kind: 'hall' }, [...ART, 'content_hall_01'], 'Hall'))).toEqual([expect.objectContaining({ name: 'content_hall_01', shadow: true, ...slotRect(CONTENT_SLOTS.primary, 42, 43) })]);
     // …animated once its RD idle frames exist (owner: "make him animate a bit")
     const idle = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01', 'content_joker_f00'], 'Joker'));
     expect(idle).toEqual([expect.objectContaining({ name: 'content_joker_f00', frames: JESTER_FRAMES, fps: JESTER_FPS, ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);
@@ -382,7 +385,8 @@ describe('content placement rules (ticket 4)', () => {
     for (const [name, size] of Object.entries(CONTENT)) {
       const decor = Object.values(SPECIAL_DECOR).flat().find((d) => d!.name === name);
       const base = decor ? DECOR_SLOTS[decor.slot] : name.startsWith('content_key') ? CONTENT_SLOTS.reward : name.startsWith('enemy_') || SPECIAL_FIGURES.has(name) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary;
-      const slot = WIDE_OBJECTS.has(name) ? { ...base, maxW: WIDE_MAX_W } : base;
+      const slot = WIDE_OBJECTS.has(name) ? { ...base, maxW: WIDE_MAX_W } : TALL_OBJECTS.has(name) ? { ...base, maxH: TALL_MAX_H } : base;
+      if (TALL_OBJECTS.has(name)) expect(inside(slotRect(slot, size.w, size.h), FLOOR_RECT), name).toBe(true);
       if (WIDE_OBJECTS.has(name)) expect(inside(slotRect(slot, size.w, size.h), CONTENT_AREA), name).toBe(true);
       expect(size.w, name).toBeLessThanOrEqual(slot.maxW);
       expect(size.h, name).toBeLessThanOrEqual(slot.maxH);

@@ -456,6 +456,22 @@
     "note": "room-types-17: the Blood Altar board sprite — RD take 3 (art/PROMPTS.md batch 19 row 35: the owner-OK'd low-altar prompt, rd_pro__default 48 × 48, expansion off, references = the room's wall corner + the approved shrine on white, room/blood/bronze palette), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow."
   },
   {
+    "name": "content_vault_01",
+    "w": 48,
+    "h": 42,
+    "screenW": 48,
+    "screenH": 42,
+    "note": "room-types-17: the Vault's treasure hoard (gold coins, two gems, a goblet on a stone dais) — RD take 1 with the room-object recipe (owner OK'd the prompt; art/PROMPTS.md batch 19, rd_pro__default 48 × 48, expansion off, references = the room's wall corner + the approved shrine), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow."
+  },
+  {
+    "name": "content_hall_01",
+    "w": 42,
+    "h": 43,
+    "screenW": 42,
+    "screenH": 43,
+    "note": "room-types-17: the Hall of Champions' trophy pedestal (gold cup, crossed swords, red banner) — RD take 1 with the room-object recipe (owner OK'd the prompt; art/PROMPTS.md batch 19, rd_pro__default 48 × 48, expansion off, references = the room's wall corner + the approved shrine), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow."
+  },
+  {
     "name": "content_entrance_01",
     "w": 20,
     "h": 16,
