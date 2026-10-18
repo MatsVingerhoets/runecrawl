@@ -784,7 +784,7 @@ export const WIDE_OBJECTS: ReadonlySet<string> = new Set(['content_anvil_03', 'c
 export const WIDE_MAX_W = 56;
 /** Compact centre subjects that stand a little taller than the primary slot (owner-OK'd RD take 2026-10-18: the Hall's
  * trophy with its swords; 2026-10-18 the crypt's upright sarcophagus); still inside the floor and about the hero's height. */
-export const TALL_OBJECTS: ReadonlySet<string> = new Set(['content_hall_01', 'content_crypt_01']);
+export const TALL_OBJECTS: ReadonlySet<string> = new Set(['content_hall_01', 'content_crypt_01', 'content_crypt_02']);
 export const TALL_MAX_H = 45;
 /** The rect a sprite of w × h occupies in a slot (bottom-centre on the contact point). */
 export function slotRect(slot: ContentSlot, w: number, h: number): Rect {
@@ -832,6 +832,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_vault_02: { w: 42, h: 33 },
   content_hall_01: { w: 42, h: 43 },
   content_crypt_01: { w: 28, h: 45 },
+  content_crypt_02: { w: 26, h: 44 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -891,7 +892,7 @@ const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
   altar: ['content_altar_01'],
   vault: ['content_vault_02'], // on the floor in stacks (owner); take 1 on a dais was rejected
   hall: ['content_hall_01'],
-  crypt: ['content_crypt_01'], // crypt-06: the upright sarcophagus
+  crypt: ['content_crypt_02', 'content_crypt_01'], // crypt-06: the upright sarcophagus — 02 in cold grey granite (owner: the room "feels lackluster"), 01 in the room's browns
 };
 /**
  * room-types-17 (owner 2026-10-17: "add more stuff … stuff in the corners, item stands, different kinds of racks"): decor
@@ -914,7 +915,7 @@ export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string
  * room-types-17 (owner 2026-10-17: the shrine "on the floor is a bit weird"): objects that stand straight on the floor get a
  * floor shadow drawn by the board (never baked into the RD art). The old anvil (content_anvil_01) carries its own under its slab.
  */
-export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
+export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_crypt_02', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
 export const GROUND_SHADOW_ALPHA = 0.4;
 /**
  * crypt-06 (owner 2026-10-18: the crypt room "feels lackluster"): a centre subject that sets its room's light. The board
@@ -935,7 +936,7 @@ export interface RoomLight {
   cy: number;
 }
 const CRYPT_LIGHT: RoomLight = { dark: 0x07080d, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0xb8c0d0, alpha: 0.045 }, rx: 30, ry: 26, cy: 0.6 };
-export const ROOM_LIGHT: Readonly<Record<string, RoomLight>> = { content_crypt_01: CRYPT_LIGHT };
+export const ROOM_LIGHT: Readonly<Record<string, RoomLight>> = { content_crypt_01: CRYPT_LIGHT, content_crypt_02: CRYPT_LIGHT };
 export interface LightRect extends Rect { color: number; alpha: number }
 /** The light of a room whose subject stands at `p`, as one-row runs over the whole cell (the board fills each run). */
 export function roomLight(light: RoomLight, p: Rect): LightRect[] {

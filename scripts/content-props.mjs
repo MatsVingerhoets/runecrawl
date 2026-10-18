@@ -14,6 +14,7 @@ const PICKED = {
   content_altar_01: { take: 'content_altar-take3.png', tol: 30, pocket: 4 }, // the Blood Altar, shrine recipe + the shrine as a reference (owner OK'd) — IN REVIEW
   content_vault_02: { take: 'content_vault-take2.png', tol: 30, pocket: 4, inner: 'fdfdfd' }, // RD painted a stone-brown frame round the white background // the Vault's treasure on the floor in stacks (owner: "just put it on the floor and add more treasure stacks") — APPROVED
   content_hall_01: { take: 'content_hall-take1.png', tol: 30, pocket: 4 }, // the Hall of Champions' trophy pedestal (owner OK'd the prompt) — APPROVED
+  content_crypt_02: { take: 'content_crypt-take2.png', tol: 30, pocket: Infinity }, // the sarcophagus in cold grey granite (owner: the room "feels lackluster"); RD painted the background grey — the same grey as the coffin's face, so no pocket removal (the outline closes it)
   content_crypt_01: { take: 'content_crypt-take1.png', tol: 30, pocket: 4 }, // the crypt's upright sarcophagus (crypt-06, owner OK'd the prompt)
   content_shrine_01: { take: 'content_shrine-take6.png', tol: 30, pocket: 4 }, // the Cursed Shrine, front-on in the room's darker stone (take 6: wall reference + room palette with white) — IN REVIEW
 };

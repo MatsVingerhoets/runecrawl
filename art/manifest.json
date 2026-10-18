@@ -14229,6 +14229,14 @@
       "$comment": "crypt-06: the crypt's upright sarcophagus (carved face, crossed femurs, loose bones at its foot) — RD take 1 with the room-object recipe (owner OK'd the prompt; art/PROMPTS.md batch 19 row 39), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow; TALL_OBJECTS."
     },
     {
+      "name": "content_crypt_02",
+      "file": "content_crypt_02.png",
+      "w": 26,
+      "h": 44,
+      "optional": true,
+      "$comment": "crypt-06: the crypt's sarcophagus in cold grey granite (owner: the room \"feels lackluster\") — RD take 2 (art/PROMPTS.md batch 19 row 40; references = wall corner + shrine + take 1, palette = crypt barrier greys + bone), background → transparent and trimmed only (no pocket removal: the face shares the background grey); board shadow + ROOM_LIGHT; TALL_OBJECTS."
+    },
+    {
       "name": "content_entrance_01",
       "file": "content_entrance_01.png",
       "w": 40,
