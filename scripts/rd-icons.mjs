@@ -51,7 +51,7 @@ const PICKED = {
   // batch 20: crypt icons (crypt-06, owner 2026-10-18)
   ui_item_tomb_seers_eye_01: 'ui_item_tomb_seers_eye_rd-take1.png', // owner: "yea they look good"
   ui_item_foragers_pouch_01: 'ui_item_foragers_pouch_rd-take1.png', // owner: "yea they look good"
-  ui_item_bone_shard_01: 'ui_item_bone_shard_rd-take2.png', // the Bone Rune Shard, retake (take 1: a zigzag on a whole slab) — IN REVIEW
+  ui_item_bone_shard_01: 'ui_item_bone_shard_rd-take3.png', // the Bone Rune Shard, take 3 on a 32-px canvas (owner: take 2 "look like runes themselves") — IN REVIEW
   // retired 2026-10-14 (barrier-03/05: keys became runes): the bronze / iron / steel / bone keys and the lockpick set; their
   // takes stay in art/gen/candidates (ui_item_key_*_rd-take*.png, ui_item_lockpick_set_rd-take1.png)
   ui_room_anvil_01: 'ui_room_anvil_rd-take1.png', // room-types-17: the Smith's Anvil's modal icon in place of its title (owner 2026-10-16), take 1 (owner: "the anvil looks sick")
@@ -66,6 +66,9 @@ const PICKED = {
 /** Background tolerance (summed RGB difference from the corner colour), wider for takes with an off-white halo round the
  *  outline: the shard's #f6f7f7 fringe sits 22 from its #fefefe background, just past the default 18. */
 const TOL = { ui_item_bone_shard_01: 30 };
+/** Takes generated on a smaller canvas so the object comes out smaller (the canvas is RD's size control): placed in the
+ *  middle of an icon this size, pixel for pixel — never resampled. The shard is a third of a rune, so it sits smaller in its slot. */
+const PAD = { ui_item_bone_shard_01: 48 };
 /** Icons with a real hole through them (white background showing inside): the enclosed white is cleared too. */
 const HOLES = new Set(); // the keys' ring holes needed this; no installed icon does since the keys were retired (barrier-05)
 
@@ -113,7 +116,12 @@ for (const [name, take] of Object.entries(PICKED)) {
     }
     if (region.length >= 16) for (const j of region) out.data[j * 4 + 3] = 0;
   }
-  const buf = PNG.sync.write(out);
+  let final = out;
+  if (PAD[name]) {
+    final = new PNG({ width: PAD[name], height: PAD[name] }); // fully transparent
+    PNG.bitblt(out, final, 0, 0, W, H, (PAD[name] - W) >> 1, (PAD[name] - H) >> 1);
+  }
+  const buf = PNG.sync.write(final);
   for (const f of [`art/gen/${name}.png`, `client/public/art/ui/${name}.png`]) fs.writeFileSync(f, buf);
   console.log('wrote', name, `${W}×${H}`, 'from', take);
 }
