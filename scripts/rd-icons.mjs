@@ -48,6 +48,10 @@ const PICKED = {
   ui_item_rune_vault_01: 'ui_item_rune_vault_rd-take1.png', // master as reference + seed 6401 (owner: "the other ones look fantastic")
   ui_item_rune_bone_01: 'ui_item_rune_bone_rd-take1.png', // owner: "all runes look good!"
   ui_item_null_shard_01: 'ui_item_null_shard_rd-take2.png', // take 2 (owner: "oh i like the retake")
+  // batch 20: crypt icons (crypt-06, owner 2026-10-18)
+  ui_item_tomb_seers_eye_01: 'ui_item_tomb_seers_eye_rd-take1.png', // owner: "yea they look good"
+  ui_item_foragers_pouch_01: 'ui_item_foragers_pouch_rd-take1.png', // owner: "yea they look good"
+  ui_item_bone_shard_01: 'ui_item_bone_shard_rd-take2.png', // the Bone Rune Shard, retake (take 1: a zigzag on a whole slab) — IN REVIEW
   // retired 2026-10-14 (barrier-03/05: keys became runes): the bronze / iron / steel / bone keys and the lockpick set; their
   // takes stay in art/gen/candidates (ui_item_key_*_rd-take*.png, ui_item_lockpick_set_rd-take1.png)
   ui_room_anvil_01: 'ui_room_anvil_rd-take1.png', // room-types-17: the Smith's Anvil's modal icon in place of its title (owner 2026-10-16), take 1 (owner: "the anvil looks sick")
@@ -59,6 +63,9 @@ const PICKED = {
   ui_bar_capR_01: 'ui_bar_capR_rd-take3.png',
 };
 
+/** Background tolerance (summed RGB difference from the corner colour), wider for takes with an off-white halo round the
+ *  outline: the shard's #f6f7f7 fringe sits 22 from its #fefefe background, just past the default 18. */
+const TOL = { ui_item_bone_shard_01: 30 };
 /** Icons with a real hole through them (white background showing inside): the enclosed white is cleared too. */
 const HOLES = new Set(); // the keys' ring holes needed this; no installed icon does since the keys were retired (barrier-05)
 
@@ -71,7 +78,7 @@ for (const [name, take] of Object.entries(PICKED)) {
     out.data[i * 4 + 3] = 255;
   }
   const bg = [out.data[0], out.data[1], out.data[2]];
-  const isBg = (i) => Math.abs(out.data[i] - bg[0]) + Math.abs(out.data[i + 1] - bg[1]) + Math.abs(out.data[i + 2] - bg[2]) < 18;
+  const isBg = (i) => Math.abs(out.data[i] - bg[0]) + Math.abs(out.data[i + 1] - bg[1]) + Math.abs(out.data[i + 2] - bg[2]) < (TOL[name] ?? 18);
   const seen = new Uint8Array(W * H), stack = [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]];
   // item icons: start from every edge pixel too — background the object boxes in against the canvas edge (the portal
   // anchor's base touches the bottom edge) is still background

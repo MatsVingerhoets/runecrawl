@@ -67,6 +67,8 @@ function NotInvited() {
 
 /** dev preview `scene=effects` (team-panel-03): sample effects (preview wording, not the shared derivation), each way to end. */
 const SAMPLE_EFFECTS: ActiveEffect[] = [
+  { id: 'r1', type: 'relic', name: "Tomb-Seer's Eye", icon: 'tomb-seers-eye', description: 'Rooms two steps from where you have been show their kind.', condition: 'Kept for the rest of the event.', expiresOn: 'permanent' }, // crypt-06: the relic chips
+  { id: 'r2', type: 'relic', name: "Forager's Pouch", icon: 'foragers-pouch', description: 'Valuable drops that count toward no task fill the pouch; full, it gives a Monster Room reward.', condition: 'Kept for the rest of the event.', progress: 7, target: 10, expiresOn: 'permanent' },
   { id: 's1', type: 'protection', name: 'Shield', icon: 'shield', description: 'Blocks the next hostile item aimed at the team.', condition: 'Spent when it blocks.', count: 2, expiresOn: 'trigger' },
   { id: 's2', type: 'contract', name: 'Blood Contract', icon: 'blood-contract', description: 'Finish 5 tasks in a row without a reroll for a rare reward.', condition: 'Ends when the goal is reached.', progress: 2, target: 5, expiresOn: 'completion' },
   { id: 's3', type: 'curse', name: 'Curse of Burden', icon: 'curse-of-burden', description: 'Every task needs one more drop.', condition: 'Until a teammate lifts it.', expiresOn: 'manual' },

@@ -13,6 +13,14 @@ describe('itemIcon (item-modal-05)', () => {
     expect(hasOwnIcon('oracle-eye')).toBe(true);
   });
 
+  it('crypt-06: the Bone Rune Shard and both relics have their own icons, and every mapped file exists', async () => {
+    const { existsSync } = await import('node:fs');
+    for (const [item, file] of [['bone-fragment', 'ui_item_bone_shard_01'], ['tomb-seers-eye', 'ui_item_tomb_seers_eye_01'], ['foragers-pouch', 'ui_item_foragers_pouch_01']]) {
+      expect(itemIcon(item!)).toBe(`/art/ui/${file}.png`);
+      expect(existsSync(`client/public/art/ui/${file}.png`)).toBe(true);
+    }
+  });
+
   it('falls back to the stand-in bundle for any other item, never a missing file', () => {
     for (const item of ['not-an-item', 'key:mithril']) {
       expect(itemIcon(item)).toBe('/art/ui/ui_item_unknown_01.png');

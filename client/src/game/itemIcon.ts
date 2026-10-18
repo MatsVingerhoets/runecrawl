@@ -34,6 +34,9 @@ const ICONS: Record<string, string> = {
   'scavenger-bag': 'ui_item_scavenger_bag_01',
   'rune:vault': 'ui_item_rune_vault_01', // barrier-05 (RD batch 17 take 2)
   'rune:bone': 'ui_item_rune_bone_01', // barrier-05 (RD batch 17 take 3)
+  'bone-fragment': 'ui_item_bone_shard_01', // crypt-06: the Bone Rune Shard (RD batch 20, retake)
+  'tomb-seers-eye': 'ui_item_tomb_seers_eye_01', // crypt-06 relic chip (RD batch 20 take 1)
+  'foragers-pouch': 'ui_item_foragers_pouch_01', // crypt-06 relic chip (RD batch 20 take 1)
   'blood-contract': 'ui_item_blood_contract_01',
   'mimic-detector': 'ui_item_mimic_detector_01',
   'mimic-lure': 'ui_item_mimic_lure_01',
