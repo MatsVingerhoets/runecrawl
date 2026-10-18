@@ -925,7 +925,33 @@ export const SHADOW_FOOT: Readonly<Record<string, { x: number; w: number }>> = {
  * down and 2 up from its bottom edge): drawn under the part, so only the rim beside and below it shows. The footprint is
  * the part's whole width unless SHADOW_FOOT names the columns that stand on the floor.
  */
+/**
+ * Objects with an uneven bottom (a hoard: stacks, a heap, gems and loose coins in front) get a CONTACT shadow under every
+ * downward-facing edge that rests on the floor, instead of one flat ellipse at the lowest pixel, which left the stacks
+ * floating (owner 2026-10-18: "it looks like the stack is floating now"). `from`: the first sprite row that stands on the
+ * floor (edges above it hang in the air, e.g. the goblet's cup); the edges are taken from the art by roomKit.test.ts.
+ */
+export const SHADOW_CONTOUR: Readonly<Record<string, { from: number }>> = {
+  content_vault_02: { from: 19 },
+};
+/** The contact-shadow edges as per-column rows (opaque pixel with a transparent pixel below), filled in from the art. */
+export const SHADOW_EDGES: Readonly<Record<string, readonly (readonly number[])[]>> = {
+  // node: per column x, every row y >= from where the art is opaque and the pixel below is not (checked against art/gen)
+  content_vault_02: [[19], [19, 27], [20, 28], [20, 28], [20, 23, 28], [20, 23, 29], [22, 29], [29], [26], [23], [24], [25], [25, 30], [25, 31], [25, 32], [32], [32], [26, 31], [26, 30], [26], [27], [27], [27], [26], [26], [26], [26], [25], [27], [28], [28], [28], [28], [28], [28], [28], [29], [22, 30], [21, 30], [20, 30], [20, 29], [19, 28]],
+};
+/** Contact-shadow depth below each edge, and its spread past the outermost columns. */
+const CONTOUR_DEPTH = 2, CONTOUR_SPREAD = 2;
+function contourShadow(p: Rect, cols: readonly (readonly number[])[]): Rect[] {
+  const rows: Rect[] = [];
+  const at = (x: number, y: number) => rows.push({ x: p.x + x, y: p.y + y + 1, w: 1, h: CONTOUR_DEPTH });
+  cols.forEach((edges, x) => edges.forEach((y) => at(x, y)));
+  const first = cols.findIndex((e) => e.length), last = cols.length - 1 - [...cols].reverse().findIndex((e) => e.length);
+  for (let d = 1; d <= CONTOUR_SPREAD; d++) { at(first - d, Math.max(...cols[first]!)); at(last + d, Math.max(...cols[last]!)); }
+  return rows;
+}
 export function groundShadow(p: Rect & { name?: string }): Rect[] {
+  const edges = p.name && SHADOW_EDGES[p.name];
+  if (edges) return contourShadow(p, edges);
   const foot = (p.name && SHADOW_FOOT[p.name]) || { x: 0, w: p.w };
   const rx = foot.w / 2 + 2, ry = 3, cx = p.x + foot.x + foot.w / 2, cy = p.y + p.h - 1;
   const rows: Rect[] = [];

@@ -62,3 +62,4 @@ Acceptance criteria:
 - 2026-10-18: **Blood Altar APPROVED** (owner: "ok yea thats actually cool").
 - 2026-10-18: Vault hoard (`content_vault_01`, 48 × 42) and Hall trophy (`content_hall_01`, 42 × 43), first RD takes from owner-OK'd prompts, in review; `TALL_OBJECTS` allows up to 44 px.
 - 2026-10-18: Vault take 1 rejected (on a dais). Take 2 has the treasure on the floor in stacks (`content_vault_02`, 42 × 33), in review.
+- 2026-10-18: Owner: the vault stack looked like it was floating. It now has a contact shadow under every floor edge (`SHADOW_EDGES`), v3, in review.

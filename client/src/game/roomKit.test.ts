@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H } from './roomKit';
+import { readFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -321,6 +323,17 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     // the Vault's hoard and the Hall's trophy: objects on the primary slot with the board shadow
     expect(configParts(resolveContent({ kind: 'vault' }, [...ART, 'content_vault_02'], 'Vault'))).toEqual([expect.objectContaining({ name: 'content_vault_02', shadow: true, ...slotRect(CONTENT_SLOTS.primary, 42, 33) })]);
     expect(configParts(resolveContent({ kind: 'hall' }, [...ART, 'content_hall_01'], 'Hall'))).toEqual([expect.objectContaining({ name: 'content_hall_01', shadow: true, ...slotRect(CONTENT_SLOTS.primary, 42, 43) })]);
+    // the Vault's hoard: a contact shadow under every edge that rests on the floor, so no stack floats above its shadow…
+    const hoard = { name: 'content_vault_02', ...slotRect(CONTENT_SLOTS.primary, 42, 33) };
+    const contact = groundShadow(hoard);
+    SHADOW_EDGES.content_vault_02!.forEach((edges, x) => edges.forEach((y) => expect(contact.some((r) => r.x === hoard.x + x && r.y === hoard.y + y + 1), `column ${x} row ${y}`).toBe(true)));
+    // …and the stored edges are the art's own (opaque, transparent below, at or under the floor row)
+    for (const [name, { from }] of Object.entries(SHADOW_CONTOUR)) {
+      const png = PNG.sync.read(readFileSync(`art/gen/${name}.png`));
+      const op = (x: number, y: number) => y < png.height && png.data[(y * png.width + x) * 4 + 3]! >= 128;
+      const cols = Array.from({ length: png.width }, (_, x) => Array.from({ length: png.height }, (_, y) => y).filter((y) => y >= from && op(x, y) && !op(x, y + 1)));
+      expect(SHADOW_EDGES[name], name).toEqual(cols);
+    }
     // …animated once its RD idle frames exist (owner: "make him animate a bit")
     const idle = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01', 'content_joker_f00'], 'Joker'));
     expect(idle).toEqual([expect.objectContaining({ name: 'content_joker_f00', frames: JESTER_FRAMES, fps: JESTER_FPS, ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);
