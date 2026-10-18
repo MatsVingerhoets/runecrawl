@@ -30,7 +30,7 @@ if (import.meta.env.DEV && window.location.pathname === '/preview' && new URLSea
   const kinds = new URLSearchParams(window.location.search).get('kinds')?.split(',').filter((k): k is BarrierKind => (BARRIER_KINDS as readonly string[]).includes(k));
   if (kinds?.length === 2 || kinds?.length === 4) BARRIER_PREVIEW.kinds = kinds; // `&kinds=vault,crypt`: north + west, south + east; four: north, west, south, east
 }
-import { barrierSceneView, bossDoorSceneView, contentSceneTeams, contentSceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
+import { barrierSceneView, bossDoorSceneView, contentSceneTeams, contentSceneView, specialSceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 import { DesignPage } from './docs/DesignPage';
 
@@ -372,7 +372,7 @@ export function App() {
         </main>
       );
     }
-    const shown = scene === 'content' ? contentSceneView : scene === 'barrier' ? barrierSceneView : scene === 'portal' ? portalSceneView : scene === 'intel' ? intelSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
+    const shown = scene === 'content' ? contentSceneView : scene === 'special' ? specialSceneView : scene === 'barrier' ? barrierSceneView : scene === 'portal' ? portalSceneView : scene === 'intel' ? intelSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
     const view = unlocked ? { ...shown, edges: shown.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : shown;
     // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures
     const itemsParam = new URLSearchParams(window.location.search).get('items');
@@ -386,7 +386,7 @@ export function App() {
     // dev: `stale=1` shows the line the hero says when a teammate moved first (sys-16)
     const staleSample: Speech | null = new URLSearchParams(window.location.search).has('stale') ? { id: -2, stamp: speechStamp(hotbarView), text: STALE_LINE } : null;
     const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which barrier should I open with the Vault Rune?', options: [{ label: 'the north barrier', pick: () => undefined }, { label: 'the east barrier', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
-    const sceneTeams = scene === 'portal' ? portalSceneTeams : scene === 'intel' ? intelSceneTeams : scene === 'content' || scene === 'barrier' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
+    const sceneTeams = scene === 'portal' ? portalSceneTeams : scene === 'intel' ? intelSceneTeams : scene === 'content' || scene === 'special' || scene === 'barrier' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
     // dev: `heroes=1` stands heroes in the content scene's chest, enemy, key and boss rooms, or in the portal rooms (hero vs content overlap)
     const heroes = new URLSearchParams(window.location.search).has('heroes');
     const teams = heroes && scene === 'content'

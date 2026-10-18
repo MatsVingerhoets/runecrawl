@@ -101,6 +101,26 @@ export const contentSceneView: TeamView = {
 };
 export const contentSceneTeams: TeamToken[] = [];
 
+/** crypt-06 (owner 2026-10-18: "give me the animation live"): `/preview?scene=special` — the special rooms in a row, the crypt
+ *  in the middle with its breathing light as the current room (the camera centres on it; no hero token, no modal). */
+export const specialSceneView: TeamView = {
+  board: { id: 'special-scene', name: 'Special rooms scene', labyrinths: [{ id: 'sp', name: 'Special rooms', theme: 'toa', grid: { cols: 5, rows: 1 } }] },
+  rooms: [
+    { id: 'sp-shrine', labyrinth: 'sp', kind: 'shrine', name: 'Cursed Shrine', x: 0, y: 0, visited: true },
+    { id: 'sp-vault', labyrinth: 'sp', kind: 'vault', name: 'Vault', x: 1, y: 0, visited: true },
+    { id: 'sp-crypt', labyrinth: 'sp', kind: 'crypt', name: 'Crypt', x: 2, y: 0, visited: true },
+    { id: 'sp-hall', labyrinth: 'sp', kind: 'hall', name: 'Hall of Champions', x: 3, y: 0, visited: true },
+    { id: 'sp-altar', labyrinth: 'sp', kind: 'altar', name: 'Blood Altar', x: 4, y: 0, visited: true },
+  ],
+  edges: [
+    { from: 'sp-shrine', to: 'sp-vault' },
+    { from: 'sp-vault', to: 'sp-crypt', door: { key: 'rune:bone', open: true } },
+    { from: 'sp-crypt', to: 'sp-hall' },
+    { from: 'sp-hall', to: 'sp-altar' },
+  ],
+  state: { currentRoom: 'sp-crypt', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
+};
+
 /** The barrier scene's cross: five plain rooms around the middle one, the boss alcove as the current room so no hero or frame covers them. */
 const crossSceneView: TeamView = {
   board: { id: 'doorway-scene', name: 'Doorway scene', labyrinths: [{ id: 'dw', name: 'Cross', theme: 'toa', grid: { cols: 3, rows: 3 } }] },
