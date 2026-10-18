@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 const [id, out] = process.argv.slice(2);
-for (let i = 0; i < 60; i++) {
+for (let i = 0; i < 150; i++) {
   const r = await fetch(`https://api.retrodiffusion.ai/v2/inferences/tasks/${id}`, { headers: { 'X-RD-Token': process.env.RETRO_DIFFUSION_API_KEY } });
   const j = await r.json();
   if (j.status && !['pending', 'processing', 'accepted', 'queued', 'running'].includes(j.status) || j.base64_images || j.output_urls?.length) {
