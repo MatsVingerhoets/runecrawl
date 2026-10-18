@@ -948,7 +948,7 @@ export function lightStep(light: RoomLight, t: number): number {
   if (!light.pulse) return 0;
   return Math.round(LIGHT_STEPS * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / light.pulse.ms)));
 }
-const CRYPT_LIGHT: RoomLight = { dark: 0x07080d, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0xb8c0d0, alpha: 0.045 }, rx: 30, ry: 26, cy: 0.6, pulse: { ms: 3200, grow: 0.18, glow: 0.035 } };
+const CRYPT_LIGHT: RoomLight = { dark: 0x07080d, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0xb8c0d0, alpha: 0.045 }, rx: 21, ry: 18, cy: 0.6, pulse: { ms: 3200, grow: 0.18, glow: 0.035 } };
 export const ROOM_LIGHT: Readonly<Record<string, RoomLight>> = { content_crypt_01: CRYPT_LIGHT, content_crypt_02: CRYPT_LIGHT };
 export interface LightRect extends Rect { color: number; alpha: number }
 /** The light of a room whose subject stands at `p`, as one-row runs over the whole cell (the board fills each run); `step`
