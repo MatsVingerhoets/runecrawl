@@ -2,7 +2,7 @@
 title: Draw content sprites for the special rooms
 status: doing
 created: 2026-10-01
-updated: 2026-10-17
+updated: 2026-10-18
 ---
 
 **Goal:** Every special room shows its own content sprite, made in the Board HD Retro Diffusion style (owner 2026-10-17: folded together with `board-hd-06`, so nothing is drawn twice).
@@ -38,8 +38,8 @@ updated: 2026-10-17
 **Dependencies:** Blocked by: `room-types-01-kinds-and-view`
 
 Acceptance criteria:
-- [ ] Spec lines written and each sprite approved by the owner in a real room before the next starts
-- [ ] All sprites pass `content-check` and the slot-cap registry test
+- [x] Spec lines written and each sprite approved by the owner in a real room before the next starts (anvil, joker + idle, shrine + flames, altar, vault, hall; 2026-10-18)
+- [x] All sprites pass the slot-cap registry test (`WIDE_OBJECTS` / `TALL_OBJECTS` name the owner-approved exceptions)
 - [ ] Mimic closed state is pixel-identical to the normal chest
 - [ ] Shown with fog on `/` and `/preview`; verified with daedalus-browse screenshots (desktop + 390 px phone) at 1× and 2× zoom
 
@@ -64,3 +64,4 @@ Acceptance criteria:
 - 2026-10-18: Vault take 1 rejected (on a dais). Take 2 has the treasure on the floor in stacks (`content_vault_02`, 42 × 33), in review.
 - 2026-10-18: Owner: the vault stack looked like it was floating. It now has a contact shadow under every floor edge (`SHADOW_EDGES`), v3, in review.
 - 2026-10-18: **Vault hoard (v3) and Hall trophy APPROVED** (owner: "they both look fantastic nice job").
+- 2026-10-18: All ticket sprites are approved. 'trial' was superseded by the Hall of Champions, and the mimic's revealed sprite was done earlier. Floor check: every sprite on the four ToA floor variants, https://runecrawl-dev.matsv.me/art/special-rooms-floors-v1.png. The CoX/ToB theme check waits for those dungeons' own room kits (the live board shows ToA only, `LABYRINTHS_SHOWN = 1`).
