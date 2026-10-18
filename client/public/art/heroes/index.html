@@ -9,6 +9,8 @@
   canvas { image-rendering: pixelated; display: block; width: 480px; height: 480px; }
 </style>
 <p>Each character in a real room at 3×, 8 frames per second. The walk crosses the room and back, mirrored so it always faces the way it walks.</p>
+<h2>Together <small>(everyone idling side by side in one room)</small></h2>
+<canvas id="together" width="160" height="160" style="width:640px;height:640px"></canvas>
 <div id="roster"></div>
 <script>
 // name, sheets (4 × 2 of 64-px frames), feet row on the 64-px frame, which way the art faces, status
@@ -21,6 +23,19 @@ const FPS = 8, FEET = 136, FRAME = 64;
 const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; });
 const root = document.getElementById('roster');
 load('room-1x.png').then(async (room) => {
+  // everyone side by side, each on the hero's floor line, facing the art's own way
+  const all = await Promise.all(ROSTER.map((h) => load(h.idle)));
+  const order = ['Wise Old Man', 'Nieve', 'Bob the Cat'].map((n) => ROSTER.findIndex((h) => h.name === n)).filter((i) => i >= 0);
+  const xs = [34, 76, 120];
+  const tc = document.getElementById('together').getContext('2d'); tc.imageSmoothingEnabled = false;
+  const tick = (t) => {
+    const f = Math.floor(t / (1000 / FPS)) % 8;
+    tc.drawImage(room, 0, 0);
+    order.forEach((i, k) => tc.drawImage(all[i], (f % 4) * FRAME, Math.floor(f / 4) * FRAME, FRAME, FRAME, xs[k] - FRAME / 2, FEET - ROSTER[i].feet, FRAME, FRAME));
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
   for (const h of ROSTER) {
     const [idle, walk] = await Promise.all([load(h.idle), load(h.walk)]);
     root.insertAdjacentHTML('beforeend', `<h2>${h.name} <small>(${h.note})</small></h2><div class="row"></div>`);
