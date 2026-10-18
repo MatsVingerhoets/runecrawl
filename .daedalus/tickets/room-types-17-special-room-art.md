@@ -59,3 +59,4 @@ Acceptance criteria:
 - 2026-10-17: Shrine candle-flame loop (RD subtle motion, `content_shrine_f00…f07`), in review. Blood Altar take 1 not shown (crate-like); a revised prompt goes to the owner.
 - 2026-10-18: **Shrine candle flames APPROVED** (owner: "that is so sick!").
 - 2026-10-18: Blood Altar take 3 (`content_altar_01`, 40 × 34, references = wall corner + approved shrine), in review. Takes 1–2 not shown.
+- 2026-10-18: **Blood Altar APPROVED** (owner: "ok yea thats actually cool").
