@@ -5,7 +5,7 @@ import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamV
 import { agoLabel } from './ago';
 import { posKey } from './hotbarUse';
 import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
-import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
+import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, type RoomLight, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -86,6 +86,8 @@ interface Scene {
   barriers: Map<string, BarrierState>;
   /** this draw's animated doors, driven by doorTicker */
   doorObjs: DoorObj[];
+  /** this draw's breathing room lights (crypt-06), driven by lightTicker */
+  lightObjs: LightObj[];
   /** the speech bubble layer (screen space, over the board) and where our hero's name plate tops out this draw (world px) */
   speech: { layer: Container; id: number | null; heroTop: { x: number; y: number } | null; hide: number | null;
     /** the bubble's anchor (tail tip) inside its box, and the last remark that already faded (never shown again) */
@@ -134,6 +136,28 @@ const SEAL_EYE = { x: 34, y: 10, w: 4, h: 2 }; // the cartouche's red eye on the
 const SEAL_LIT = 0xe07c46, SEAL_HALO = 0xb8562f;
 
 /** Plays each opening door from its start time: slab frame, orb flare, rumble shake, dust (ticket boss-exit-door). */
+/** A room light that breathes (crypt-06): its Graphics, the light and its subject, and the step drawn last. */
+interface LightObj { g: Graphics; light: RoomLight; part: Part; step: number }
+/** One ring set per (sprite, step), shared by every draw: a breath only switches between cached sets. */
+const lightRuns = new Map<string, ReturnType<typeof roomLight>>();
+function drawLight(g: Graphics, light: RoomLight, part: Part, step: number) {
+  const key = `${part.name}:${part.x},${part.y}:${step}`;
+  let runs = lightRuns.get(key);
+  if (!runs) lightRuns.set(key, (runs = roomLight(light, part, step)));
+  g.clear();
+  for (const r of runs) g.rect(r.x, r.y, r.w, r.h).fill({ color: r.color, alpha: r.alpha });
+}
+function lightTicker(scene: Scene) {
+  return () => {
+    const now = performance.now();
+    for (const l of scene.lightObjs) {
+      if (l.g.destroyed) continue;
+      const step = lightStep(l.light, now);
+      if (step !== l.step) { drawLight(l.g, l.light, l.part, step); l.step = step; }
+    }
+  };
+}
+
 function doorTicker(scene: Scene) {
   return () => {
     const now = performance.now();
@@ -327,11 +351,12 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const speechLayer = new Container(); // screen space, over the board: the bubble keeps its size at any zoom
       world.addChild(layer);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, plates: [], target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, plates: [], target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
       app.ticker.add(doorTicker(scene));
+      app.ticker.add(lightTicker(scene));
       app.ticker.add(speechTicker(scene));
       app.ticker.add(plateTicker(scene));
       app.ticker.add(targetTicker(scene));
@@ -448,7 +473,7 @@ const darken = (color: number, f: number) => {
  * Swap a sprite name in the config and nothing else changes.
  */
 /** The Combat Achievement badge on a Monster Room with a CA bonus (ca-05, scripts/marker-kit.mjs). */
-function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal: readonly string[] | null = null): Container {
+function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal: readonly string[] | null = null, lights?: LightObj[]): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   c.addChild(sprites); // content sprites + label on their own, so fog of war can fade them out of a room that leaves view
@@ -460,8 +485,9 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
   }
   for (const part of cell.content) { // crypt-06: a lit room's light, under every sprite of the room
     if (!part.light || !hasArt(part.name)) continue;
-    const g = new Graphics();
-    for (const r of roomLight(ROOM_LIGHT[part.name]!, part)) g.rect(r.x, r.y, r.w, r.h).fill({ color: r.color, alpha: r.alpha });
+    const g = new Graphics(), light = ROOM_LIGHT[part.name]!, step = lights ? lightStep(light, performance.now()) : 0;
+    drawLight(g, light, part, step);
+    if (lights && light.pulse) lights.push({ g, light, part, step }); // breathes while the room is drawn live (not while the mist closes over it)
     g.tint = darken(0xffffff, dim);
     sprites.addChild(g);
   }
@@ -603,6 +629,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   scene.fog.veilObjs = [];
   for (const d of scene.doorObjs) for (const m of d.motes) m.g.destroy();
   scene.doorObjs = [];
+  scene.lightObjs = [];
   for (const l of fogPrev.values()) l.mist?.destroy();
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog, doors: scene.doors, scene }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
@@ -749,7 +776,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const sprites = new Container();
         sprites.alpha = veilNow(scene.fog.shows.get(key)!, now);
         scene.fog.veilObjs.push({ g: sprites, key, tweens: scene.fog.shows });
-        const cell = roomContent(o, dim, mc, sprites, r.portal ? PORTAL_FRAMES : r.kind === 'ancient-portal' ? ANCIENT_PORTAL_FRAMES[lab.theme] : null); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
+        const cell = roomContent(o, dim, mc, sprites, r.portal ? PORTAL_FRAMES : r.kind === 'ancient-portal' ? ANCIENT_PORTAL_FRAMES[lab.theme] : null, scene.lightObjs); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
         makeInteractive(cell, r);
         contents.addChild(cell);
       }

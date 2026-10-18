@@ -934,16 +934,29 @@ export interface RoomLight {
   rx: number;
   ry: number;
   cy: number;
+  /** the pool breathes (owner 2026-10-18, option B for the crypt): the radii grow by `grow` and the pool's alpha by `glow`, and
+   *  back, once per `ms`, eased */
+  pulse?: { ms: number; grow: number; glow: number };
 }
-const CRYPT_LIGHT: RoomLight = { dark: 0x07080d, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0xb8c0d0, alpha: 0.045 }, rx: 30, ry: 26, cy: 0.6 };
+/** How many pool sizes a breath steps through (each one a cached ring set; the outer ring moves < 1 px per step). */
+export const LIGHT_STEPS = 48;
+/** The light's breath at `t` ms: a step 0…LIGHT_STEPS, eased in and out (0 = at rest, LIGHT_STEPS = fully grown). */
+export function lightStep(light: RoomLight, t: number): number {
+  if (!light.pulse) return 0;
+  return Math.round(LIGHT_STEPS * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / light.pulse.ms)));
+}
+const CRYPT_LIGHT: RoomLight = { dark: 0x07080d, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0xb8c0d0, alpha: 0.045 }, rx: 30, ry: 26, cy: 0.6, pulse: { ms: 3200, grow: 0.18, glow: 0.035 } };
 export const ROOM_LIGHT: Readonly<Record<string, RoomLight>> = { content_crypt_01: CRYPT_LIGHT, content_crypt_02: CRYPT_LIGHT };
 export interface LightRect extends Rect { color: number; alpha: number }
-/** The light of a room whose subject stands at `p`, as one-row runs over the whole cell (the board fills each run). */
-export function roomLight(light: RoomLight, p: Rect): LightRect[] {
+/** The light of a room whose subject stands at `p`, as one-row runs over the whole cell (the board fills each run); `step`
+ *  = the breath (`lightStep`), 0 at rest. */
+export function roomLight(light: RoomLight, p: Rect, step = 0): LightRect[] {
   const cx = p.x + p.w / 2, cy = p.y + p.h * light.cy;
+  const k = step / LIGHT_STEPS, grow = 1 + (light.pulse?.grow ?? 0) * k, rx = light.rx * grow, ry = light.ry * grow;
+  const pool = { color: light.pool.color, alpha: light.pool.alpha + (light.pulse?.glow ?? 0) * k };
   const at = (x: number, y: number): { color: number; alpha: number } => {
-    const d = Math.hypot((x + 0.5 - cx) / light.rx, (y + 0.5 - cy) / light.ry);
-    if (d < light.rings[0]!.reach) return light.pool;
+    const d = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry);
+    if (d < light.rings[0]!.reach) return pool;
     const ring = light.rings.find((r) => d < r.reach);
     return { color: light.dark, alpha: ring ? ring.alpha : light.outer };
   };
