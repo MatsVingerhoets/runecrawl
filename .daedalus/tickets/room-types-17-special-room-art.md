@@ -58,3 +58,4 @@ Acceptance criteria:
 - 2026-10-17: **Smith's Anvil APPROVED** (owner: "yea this is good"): `content_anvil_04` with the shadow under its feet. Next: the Blood Altar.
 - 2026-10-17: Shrine candle-flame loop (RD subtle motion, `content_shrine_f00…f07`), in review. Blood Altar take 1 not shown (crate-like); a revised prompt goes to the owner.
 - 2026-10-18: **Shrine candle flames APPROVED** (owner: "that is so sick!").
+- 2026-10-18: Blood Altar take 3 (`content_altar_01`, 40 × 34, references = wall corner + approved shrine), in review. Takes 1–2 not shown.

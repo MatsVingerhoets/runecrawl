@@ -316,6 +316,8 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     expect(Math.max(...under.map((r) => r.x + r.w))).toBeLessThanOrEqual(anvil.x + 15 + 28 + 2);
     // the shrine's candle flames loop once its frames exist, with the same shadow and slot as the still
     expect(configParts(resolveContent({ kind: 'shrine' }, [...ART, 'content_shrine_01', 'content_shrine_f00'], 'Shrine'))).toEqual([expect.objectContaining({ name: 'content_shrine_f00', frames: SHRINE_FRAMES, fps: SHRINE_FPS, shadow: true, ...slotRect(CONTENT_SLOTS.primary, 38, 36) })]);
+    // the Blood Altar: an object on the primary slot with the board shadow
+    expect(configParts(resolveContent({ kind: 'altar' }, [...ART, 'content_altar_01'], 'Altar'))).toEqual([expect.objectContaining({ name: 'content_altar_01', shadow: true, ...slotRect(CONTENT_SLOTS.primary, 40, 34) })]);
     // …animated once its RD idle frames exist (owner: "make him animate a bit")
     const idle = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01', 'content_joker_f00'], 'Joker'));
     expect(idle).toEqual([expect.objectContaining({ name: 'content_joker_f00', frames: JESTER_FRAMES, fps: JESTER_FPS, ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);

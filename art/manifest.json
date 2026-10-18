@@ -14197,6 +14197,14 @@
       "$comment": "room-types-17: the Cursed Shrine's candle flames (owner 2026-10-17: \"animate the shrine a bit like the flames\") — RD rd_advanced_animation__subtle_motion on content_shrine_01 (art/PROMPTS.md batch 19), sliced by scripts/content-props.mjs; only the flames change; frame 7/7 (8 fps)."
     },
     {
+      "name": "content_altar_01",
+      "file": "content_altar_01.png",
+      "w": 40,
+      "h": 34,
+      "optional": true,
+      "$comment": "room-types-17: the Blood Altar board sprite — RD take 3 (art/PROMPTS.md batch 19 row 35: the owner-OK'd low-altar prompt, rd_pro__default 48 × 48, expansion off, references = the room's wall corner + the approved shrine on white, room/blood/bronze palette), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow."
+    },
+    {
       "name": "content_entrance_01",
       "file": "content_entrance_01.png",
       "w": 40,
