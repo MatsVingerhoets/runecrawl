@@ -17,7 +17,7 @@ for (let f = 0; f < 8; f++) for (let y = 0; y < F; y++) for (let x = 0; x < F; x
 }
 // RD's animations paint white background next to the figure: white touching transparency is background → transparent
 // (white enclosed by the figure — eye whites, highlights — stays)
-const isWhite = (i) => a.data[i + 3] > 0 && a.data[i] >= 245 && a.data[i + 1] >= 245 && a.data[i + 2] >= 245;
+const isWhite = (i) => a.data[i + 3] > 0 && a.data[i] >= 235 && a.data[i + 1] >= 235 && a.data[i + 2] >= 225; // white or a painted cream (Bob: 242,242,232); eyes (222,221,201) stay
 for (let changed = true; changed;) {
   changed = false;
   for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
@@ -37,6 +37,15 @@ for (let changed = true; changed;) {
     while (st.length) { const p = st.pop(); blob.push(p); const x = p % a.width, y = (p / a.width) | 0;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= a.width || ny >= a.height || Math.floor(nx / F) !== Math.floor(x / F) || Math.floor(ny / F) !== Math.floor(y / F)) continue; const q = ny * a.width + nx; if (!seen[q] && isWhite(q * 4)) { seen[q] = 1; st.push(q); } } }
     if (blob.length >= 4) for (const p of blob) a.data[p * 4 + 3] = 0;
+  }
+}
+// CLEAR_LIGHT_BELOW=n (per character, e.g. Bob 34): pale pixels (avg ≥ 190) below frame row n are background RD painted
+// between the legs; never for a character with pale clothes there (Nieve's skirt)
+if (process.env.CLEAR_LIGHT_BELOW) {
+  const below = Number(process.env.CLEAR_LIGHT_BELOW);
+  for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
+    const i = (y * a.width + x) * 4;
+    if (y % F > below && a.data[i + 3] && (a.data[i] + a.data[i + 1] + a.data[i + 2]) / 3 >= 190) a.data[i + 3] = 0;
   }
 }
 const o = new PNG({ width: 4 * F, height: 2 * F }); o.data.fill(0);
