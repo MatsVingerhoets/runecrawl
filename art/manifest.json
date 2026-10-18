@@ -14205,12 +14205,12 @@
       "$comment": "room-types-17: the Blood Altar board sprite — RD take 3 (art/PROMPTS.md batch 19 row 35: the owner-OK'd low-altar prompt, rd_pro__default 48 × 48, expansion off, references = the room's wall corner + the approved shrine on white, room/blood/bronze palette), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow."
     },
     {
-      "name": "content_vault_01",
-      "file": "content_vault_01.png",
-      "w": 48,
-      "h": 42,
+      "name": "content_vault_02",
+      "file": "content_vault_02.png",
+      "w": 42,
+      "h": 33,
       "optional": true,
-      "$comment": "room-types-17: the Vault's treasure hoard (gold coins, two gems, a goblet on a stone dais) — RD take 1 with the room-object recipe (owner OK'd the prompt; art/PROMPTS.md batch 19, rd_pro__default 48 × 48, expansion off, references = the room's wall corner + the approved shrine), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow."
+      "$comment": "room-types-17: the Vault's treasure lying on the floor in stacks (owner 2026-10-18: \"the vault treasure is on a dais again, just put it on the floor and add more treasure stacks\") — RD take 2 (art/PROMPTS.md batch 19 row 38, rd_pro__default 56 × 48, expansion off, references = the room's wall corner + the approved shrine), RD painted a stone-brown frame round the white background: frame + white → transparent and trimmed only (`inner`) (scripts/content-props.mjs); board-drawn floor shadow."
     },
     {
       "name": "content_hall_01",

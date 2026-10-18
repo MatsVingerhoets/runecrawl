@@ -319,7 +319,7 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     // the Blood Altar: an object on the primary slot with the board shadow
     expect(configParts(resolveContent({ kind: 'altar' }, [...ART, 'content_altar_01'], 'Altar'))).toEqual([expect.objectContaining({ name: 'content_altar_01', shadow: true, ...slotRect(CONTENT_SLOTS.primary, 40, 34) })]);
     // the Vault's hoard and the Hall's trophy: objects on the primary slot with the board shadow
-    expect(configParts(resolveContent({ kind: 'vault' }, [...ART, 'content_vault_01'], 'Vault'))).toEqual([expect.objectContaining({ name: 'content_vault_01', shadow: true, ...slotRect(CONTENT_SLOTS.primary, 48, 42) })]);
+    expect(configParts(resolveContent({ kind: 'vault' }, [...ART, 'content_vault_02'], 'Vault'))).toEqual([expect.objectContaining({ name: 'content_vault_02', shadow: true, ...slotRect(CONTENT_SLOTS.primary, 42, 33) })]);
     expect(configParts(resolveContent({ kind: 'hall' }, [...ART, 'content_hall_01'], 'Hall'))).toEqual([expect.objectContaining({ name: 'content_hall_01', shadow: true, ...slotRect(CONTENT_SLOTS.primary, 42, 43) })]);
     // …animated once its RD idle frames exist (owner: "make him animate a bit")
     const idle = configParts(resolveContent({ kind: 'joker' }, [...ART, 'content_joker_01', 'content_joker_f00'], 'Joker'));

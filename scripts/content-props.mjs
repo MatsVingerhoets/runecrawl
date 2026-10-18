@@ -12,19 +12,19 @@ const PICKED = {
   content_joker_01: { take: 'content_jester-take2.png', tol: 90, pocket: 1 },
   content_anvil_02: { take: 'content_anvil-take4.png', tol: 30, pocket: 4 }, // the Smith's Anvil redone like the shrine (owner: "we need to do the same as with the shrine") — IN REVIEW
   content_altar_01: { take: 'content_altar-take3.png', tol: 30, pocket: 4 }, // the Blood Altar, shrine recipe + the shrine as a reference (owner OK'd) — IN REVIEW
-  content_vault_01: { take: 'content_vault-take1.png', tol: 30, pocket: 4 }, // the Vault's treasure hoard (owner OK'd the prompt) — IN REVIEW
+  content_vault_02: { take: 'content_vault-take2.png', tol: 30, pocket: 4, inner: 'fdfdfd' }, // RD painted a stone-brown frame round the white background // the Vault's treasure on the floor in stacks (owner: "just put it on the floor and add more treasure stacks") — IN REVIEW
   content_hall_01: { take: 'content_hall-take1.png', tol: 30, pocket: 4 }, // the Hall of Champions' trophy pedestal (owner OK'd the prompt) — IN REVIEW
   content_shrine_01: { take: 'content_shrine-take6.png', tol: 30, pocket: 4 }, // the Cursed Shrine, front-on in the room's darker stone (take 6: wall reference + room palette with white) — IN REVIEW
 };
 
-for (const [name, { take, tol, pocket = 4 }] of Object.entries(PICKED)) {
+for (const [name, { take, tol, pocket = 4, inner }] of Object.entries(PICKED)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
   const { width: W, height: H } = png;
   const ch = png.data.length / (W * H);
   const rgba = new Uint8Array(W * H * 4);
   for (let i = 0; i < W * H; i++) { for (let c = 0; c < 3; c++) rgba[i * 4 + c] = png.data[i * ch + c]; rgba[i * 4 + 3] = 255; }
   // the take's own background colour (its corner, e.g. #fdfdfd) within `tol`; enclosed near-white art (a pale face) is never reached
-  const bg = [rgba[0], rgba[1], rgba[2]];
+  let bg = [rgba[0], rgba[1], rgba[2]];
   const isBg = (j) => Math.abs(rgba[j * 4] - bg[0]) + Math.abs(rgba[j * 4 + 1] - bg[1]) + Math.abs(rgba[j * 4 + 2] - bg[2]) <= tol;
   const seen = new Uint8Array(W * H);
   const fill = (starts) => {
@@ -45,6 +45,17 @@ for (const [name, { take, tol, pocket = 4 }] of Object.entries(PICKED)) {
   for (let x = 0; x < W; x++) edge.push(x, (H - 1) * W + x);
   for (let y = 0; y < H; y++) edge.push(y * W, y * W + W - 1);
   for (const j of fill(edge)) rgba[j * 4 + 3] = 0;
+  // `inner` (e.g. 'fdfdfd'): RD sometimes paints a frame round the canvas with the real white background inside it — once the
+  // frame is gone, the inner background is flooded from every pixel touching it (background only; the art is untouched)
+  if (inner) {
+    bg = [0, 2, 4].map((k) => parseInt(inner.slice(k, k + 2), 16));
+    const next = [];
+    for (let j = 0; j < W * H; j++) if (rgba[j * 4 + 3]) {
+      const x = j % W, y = (j / W) | 0;
+      if ([[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].some(([nx, ny]) => nx >= 0 && ny >= 0 && nx < W && ny < H && !rgba[(ny * W + nx) * 4 + 3])) next.push(j);
+    }
+    for (const j of fill(next)) rgba[j * 4 + 3] = 0;
+  }
   // enclosed pockets of the exact background colour (±6), `pocket` px or more (e.g. between a rack's posts, a speck by a shoe)
   const isExact = (j) => Math.abs(rgba[j * 4] - bg[0]) + Math.abs(rgba[j * 4 + 1] - bg[1]) + Math.abs(rgba[j * 4 + 2] - bg[2]) <= 6;
   for (let j = 0; j < W * H; j++) if (!seen[j] && isExact(j)) { const r = fill([j]).filter(isExact); if (r.length >= pocket) for (const k of r) rgba[k * 4 + 3] = 0; }
