@@ -12,8 +12,8 @@ const PICKED = {
   content_joker_01: { take: 'content_jester-take2.png', tol: 90, pocket: 1 },
   content_anvil_02: { take: 'content_anvil-take4.png', tol: 30, pocket: 4 }, // the Smith's Anvil redone like the shrine (owner: "we need to do the same as with the shrine") — IN REVIEW
   content_altar_01: { take: 'content_altar-take3.png', tol: 30, pocket: 4 }, // the Blood Altar, shrine recipe + the shrine as a reference (owner OK'd) — IN REVIEW
-  content_vault_02: { take: 'content_vault-take2.png', tol: 30, pocket: 4, inner: 'fdfdfd' }, // RD painted a stone-brown frame round the white background // the Vault's treasure on the floor in stacks (owner: "just put it on the floor and add more treasure stacks") — IN REVIEW
-  content_hall_01: { take: 'content_hall-take1.png', tol: 30, pocket: 4 }, // the Hall of Champions' trophy pedestal (owner OK'd the prompt) — IN REVIEW
+  content_vault_02: { take: 'content_vault-take2.png', tol: 30, pocket: 4, inner: 'fdfdfd' }, // RD painted a stone-brown frame round the white background // the Vault's treasure on the floor in stacks (owner: "just put it on the floor and add more treasure stacks") — APPROVED
+  content_hall_01: { take: 'content_hall-take1.png', tol: 30, pocket: 4 }, // the Hall of Champions' trophy pedestal (owner OK'd the prompt) — APPROVED
   content_shrine_01: { take: 'content_shrine-take6.png', tol: 30, pocket: 4 }, // the Cursed Shrine, front-on in the room's darker stone (take 6: wall reference + room palette with white) — IN REVIEW
 };
 
