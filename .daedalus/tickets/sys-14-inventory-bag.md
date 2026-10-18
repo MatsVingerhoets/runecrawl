@@ -11,7 +11,7 @@ updated: 2026-10-18
 
 **Functional requirements:**
 - More item types than slots → the row shows `slots − 1` items plus a "+N" slot (N = item types in the bag); otherwise no "+N".
-- "+N" opens the bag: more rows of the same stone bar right under the hotbar (pushing the page down, never over the board), the rest in the same order (`hotbarItems`).
+- "+N" opens the bag: more rows of the same stone bar right under the hotbar, collapsed into one grid (one shared wall between rows, owner 2026-10-18) (pushing the page down, never over the board), the rest in the same order (`hotbarItems`).
 - Open bag: "+N" stays, brass, with the brass well rim (same rim as hover).
 - A bag item works exactly like a hotbar item (tap → ItemModal → Use item).
 - The bag closes with "+N" again, with Escape (when no item modal is open — the modal takes the first Escape), and by itself when it becomes empty.

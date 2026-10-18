@@ -5,7 +5,7 @@
 
 ## Current focus
 
-**NOW (2026-10-18): `sys-14` inventory bag — built, verified, shown to the owner; waiting for the OK (then set the ticket done).** Hotbar's last slot becomes "+N" when item types overflow and opens bag rows under the hotbar (`splitHotbar` in hotbarUse.ts, Hotbar.tsx, styles.css). Captures `/art/hotbar-bag-{closed,open}-{1280,1920}.png`; live https://runecrawl-dev.matsv.me/preview?scene=hotbar&items=… . Capture note: the headless browser fails a burst of >~13 new image loads with `net::ERR_INSUFFICIENT_RESOURCES` (environment, not the app) — captures reload failed imgs before the shot (`server/.tmp/shot.mjs` has `CACHE=1`, `NETLOG=1`).
+**NOW (2026-10-18): `sys-14` inventory bag — built, verified, shown to the owner; waiting for the OK (then set the ticket done).** Hotbar's last slot becomes "+N" when item types overflow and opens bag rows under the hotbar (`splitHotbar` in hotbarUse.ts, Hotbar.tsx, styles.css). Captures `/art/hotbar-bag-{closed,open}-{1280,1920}.png`; owner asked for the rows collapsed into one grid → done (`.hotbar-bag` margin-top −9 art px), `/art/hotbar-bag-grid-{1280,1920}.png`; live https://runecrawl-dev.matsv.me/preview?scene=hotbar&items=… . Capture note: the headless browser fails a burst of >~13 new image loads with `net::ERR_INSUFFICIENT_RESOURCES` (environment, not the app) — captures reload failed imgs before the shot (`server/.tmp/shot.mjs` has `CACHE=1`, `NETLOG=1`).
 
 **Before that:** `room-types-17` special-room sprites — all approved and closed.
 

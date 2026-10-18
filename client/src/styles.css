@@ -318,6 +318,9 @@ button.secondary:hover { background: #4a3826; }
   /* the caps are the only wall at each end: they cover the first section's left pillar and the last one's right pillar (HUD_CAP_COVER) */
   .hud-row[style] .hotbar::before, .hud-row[style] .hotbar::after { position: relative; z-index: 1; }
   .hud-row[style] .hotbar::before { margin-right: calc(-8px * var(--bar-k)); } .hud-row[style] .hotbar::after { margin-left: calc(-9px * var(--bar-k)); }
+  /* sys-14 (owner 2026-10-18, "collapsed … one big grid"): the bag rows share one wall with the row above — the next row's
+     top rail (art y 0–8) covers this row's bottom rail (y 37–45), as the next section's pillar covers this one's (HUD_OVERLAP) */
+  .hud-row[style] .hotbar-stack { gap: 0; } .hud-row[style] .hotbar-bag { margin-top: calc(-9px * var(--bar-k)); }
 }
 /* owner 2026-10-04 ("use these sprites for all the cards and the board"): the hotbar's Retro Diffusion pieces frame the
    board and the play cards, untouched and at exactly 2×: the end caps stacked down the sides (a full cap pinned to the
