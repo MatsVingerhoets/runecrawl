@@ -5,20 +5,37 @@
 
 ## Current focus
 
-**NOW (2026-10-17): `room-types-17` special-room sprites, folded into `board-hd-06` (owner).**
-- **Anvil on its slab APPROVED** (owner: "ooh thats nice, good job!"). The slab is shared by every special-room prop: `scripts/lib/content-slab.mjs`.
-- **Hand-drawn smith's tools REJECTED and removed** ("pixelated random stuff" next to the RD anvil). The owner wants RD props and more of them (corners, item stands, racks).
-- **Smith's room dressing DROPPED (owner 2026-10-17: "get rid of both, it really does not fit. just keep the anvil").** The tool rack and forge cooler were removed, and the other planned props are cancelled. The anvil room shows only the anvil on its slab. Balance $7.21.
-- **Headless browser flaky:** board captures hang at random, and the same code passes on a retry. Loop the capture up to 5 times. 1920 × 950 has not worked lately.
-- **Joker's Room evil jester APPROVED** (owner: "yea that is nice"). **Idle animation APPROVED** (owner: "it looks good"): an RD idle loop of 8 frames at 8 fps, `content_joker_f00…f07`. It plays through the generic `CONTENT_LOOPS` in `roomKit.ts`, the same path the mimic uses. Frames: https://runecrawl-dev.matsv.me/art/joker-idle-frames.png. Live: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-5-3 . Balance $6.35.
-- **Offline room capture:** `npx tsx scripts/room-shot.ts <kind> <roomKey> <out.png> [zoom] [hero]` renders a room from roomKit + atlas when the headless browser hangs.
-- **Cursed Shrine take 6 APPROVED** (owner: "thats so good!"). Take 5 "looks a bit weird on the floor", so I proposed ideas A–D and the owner OK'd them. Take 6 is front-on, in darker room stone with a pale skull, a bold outline and space above, 38 × 36. Floor objects now get a board-drawn pixel shadow (`GROUND_SHADOW` / `groundShadow`). Captures: https://runecrawl-dev.matsv.me/art/shrine-v6-room.png and https://runecrawl-dev.matsv.me/art/shrine-v6-closeup.png. Balance $5.27. **Recipe for room objects: wall reference + room palette WITH white + front-on wording + 48 × 48 canvas.**
-- **Anvil (2026-10-17) — APPROVED (owner: "yea this is good"), v11: no stone, shadow under the feet.** `content_anvil_04` (50 × 22) is the long v5 anvil with its stone removed (owner). RD slab retries (takes 10–11, owner-approved prompt with the anvil as `input_image`) kept drawing the slab waist-high, so they were not used. The owner then said the shadow "is not aligned with it at all". Root cause: `groundShadow` centred the oval on the whole sprite, horn included. New `SHADOW_FOOT` (roomKit.ts) gives the columns that touch the floor (anvil: 15–42), and the shadow is centred under them. Captures: https://runecrawl-dev.matsv.me/art/anvil-v11-room.png and https://runecrawl-dev.matsv.me/art/anvil-v11-closeup.png. Next: the Blood Altar.
-- **Shrine candle flames — APPROVED 2026-10-18 (owner: "that is so sick!").** An RD subtle-motion loop of the approved still: `content_shrine_f00…f07`, 38 × 36, 8 fps (`SHRINE_FRAMES` / `CONTENT_LOOPS`, with the shrine's shadow). Only the two flames change between frames. Frames: https://runecrawl-dev.matsv.me/art/shrine-flames-frames.png. Live: https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-1-6 (the headless browser timed out on it, so check by eye).
-- **Blood Altar — APPROVED 2026-10-18 (owner: "ok yea thats actually cool"), take 3, PROMPTS row 35.** Takes 1–2 were not shown: a crate, then a block filling the canvas. Both used the 96 × 96 room crop as the reference. Take 3 used the wall corner plus the approved shrine as references, which fixed the framing and outline. `content_altar_01` is 40 × 34 on the primary slot with the board shadow. Captures: https://runecrawl-dev.matsv.me/art/altar-v1-room.png and https://runecrawl-dev.matsv.me/art/altar-v1-closeup.png. Lesson: reference the wall corner plus an approved sibling sprite, not a floor-heavy room crop. Next: Hall, Vault and portals.
-- **Vault + Hall — APPROVED 2026-10-18 (owner: "they both look fantastic nice job").** The owner rejected Vault take 1 ("on a dais again, just put it on the floor and add more treasure stacks"). **Vault take 2** (PROMPTS row 38) is `content_vault_02`, 42 × 33, on the floor with coin stacks. RD painted a frame round its white background, so content-props now has `inner: 'fdfdfd'`. The owner then said "it looks like the stack is floating now … the shadows". Root cause: the flat shadow ellipse sat at the sprite's lowest pixel (a loose coin in front), 3–5 px below the stacks and heap. Fix: `SHADOW_CONTOUR` / `SHADOW_EDGES` (roomKit) give the hoard a 2-px contact shadow under every downward edge from row 19 down (the goblet's cup is excluded), and a test checks the edges against the art. Captures (v3): https://runecrawl-dev.matsv.me/art/vault-v3-room.png and https://runecrawl-dev.matsv.me/art/vault-v3-closeup.png. The Hall trophy (`content_hall_01`, 42 × 43, row 37) is still waiting for a verdict; it is about the hero's height. `TALL_OBJECTS` / `TALL_MAX_H` (44) let the Hall trophy pass the 40-px primary slot, staying inside the floor. Hall captures: https://runecrawl-dev.matsv.me/art/hall-v1-room.png and https://runecrawl-dev.matsv.me/art/hall-v1-closeup.png. All ticket sprites are approved, and the floor check is done: https://runecrawl-dev.matsv.me/art/special-rooms-floors-v1.png. Portals already have board art (`PORTAL_FRAMES`, `ANCIENT_PORTAL_FRAMES`). Next step: ask the owner whether to close room-types-17 or carry on (crypt art is its own ticket, crypt-06). RD balance $2.14.
-- **Next after the Anvil verdict:** Blood Altar (`altar`), Hall, Vault, portal centre sprites, one at a time. Main objects use the 48 × 40 canvas (smaller canvases crop).
-- Done this session: mimic board sprite (breathing lid), `room-types-05/06/07` (Detector, Lure, Bait Chest) approved. 666 tests green. RD balance $8.29.
+**NOW (2026-10-18): `room-types-17` special-room sprites (folded into `board-hd-06`). Every sprite on the ticket is APPROVED. Waiting for the owner: close the ticket, or more special-room work first?**
+
+**Done (all owner-approved, committed; latest commit f9cd02df):**
+- **Smith's Anvil:** `content_anvil_04`, 50 × 22. It is the v5 RD take 4, plinth cut lower by hand, lengthened, then the stone removed (`scripts/content-anvil-short.mjs` → `content_anvil_03`, `scripts/content-anvil-bare.mjs` → `_04`). Its shadow sits under the feet only (`SHADOW_FOOT`). RD never managed a low slab (takes 5–11), and the owner gave up on the stone.
+- **Joker:** an evil jester plus an 8-frame idle loop (`content_joker_f00…f07`, enemy slot, `SPECIAL_FIGURES`).
+- **Cursed Shrine:** `content_shrine_01` plus an RD subtle-motion candle-flame loop, `content_shrine_f00…f07` at 8 fps (`SHRINE_FRAMES`).
+- **Blood Altar:** `content_altar_01`, 40 × 34 (take 3).
+- **Vault:** `content_vault_02`, 42 × 33, treasure on the floor in stacks with no dais. It has a contact shadow under every floor edge (`SHADOW_CONTOUR` / `SHADOW_EDGES`, which a test re-derives from the art).
+- **Hall of Champions:** `content_hall_01`, 42 × 43 (trophy, swords, banner). `TALL_OBJECTS` / `TALL_MAX_H` 44 lets it pass the 40-px slot.
+- **Floor check:** every sprite on the four ToA floor variants, https://runecrawl-dev.matsv.me/art/special-rooms-floors-v1.png.
+- **Code (`client/src/game/roomKit.ts`):** `SPECIAL_CONTENT`; `GROUND_SHADOW` / `groundShadow` with `SHADOW_FOOT` and `SHADOW_EDGES`; `WIDE_OBJECTS` (56 px); `TALL_OBJECTS`; `CONTENT_LOOPS`. `scripts/content-props.mjs` has a PICKED `inner` option for when RD paints a frame round the white background. The tests are in `roomKit.test.ts` (183 green), and lint is clean.
+
+**The recipe that works for room objects (art/PROMPTS.md batch 19, rows 22–38):**
+- `rd_pro__default`, 48 × 48 (56 × 48 for a wide hoard), `bypass_prompt_expansion` on.
+- `reference_images` = the room's 64 × 64 wall corner (`/tmp/ref.b64`; regenerate with `npx tsx scripts/room-shot.ts shrine sewers-1-6 /tmp/rs1.png 1 0` and crop (0,0) 64 × 64) plus the approved shrine take 6 on white (`art/gen/candidates/content_shrine-take6.png`). Never use a floor-heavy room crop: it gave floor-coloured blocks that filled the frame.
+- `input_palette` = white + the 8 room stones + the object's own colours.
+- Prompt: front-on, "wide empty white border", "bold dark outline all around", "nothing touching the edges", plain white background.
+- The board draws the shadow; never bake one into the art.
+- **The owner OKs every RD prompt before it is sent** (memory `rd-prompt-review-first`).
+
+**Where we left off:** nothing half-done, and the tree is clean. My last reply asked the owner whether to close `room-types-17` (portals already have board art; crypt art is ticket `crypt-06`).
+
+**Next steps:**
+1. On the owner's word, set `.daedalus/tickets/room-types-17-special-room-art.md` to `status: done` (and update FEATURES if listed), or take the new special-room request.
+2. The CoX/ToB theme check for these sprites waits until those dungeons get their own room kits (the live board shows ToA only, `LABYRINTHS_SHOWN = 1` in PixiBoard.tsx).
+3. Candidates for later: `crypt-06` crypt art, and the other tickets on the board.
+
+**Open questions / notes:**
+- RD balance is $2.14. One $0.18 charge on 2026-10-17 has no saved take; it was probably sent during an interrupted turn.
+- The headless browser (`daedalus-browse`) times out on board pages, so use `scripts/room-shot.ts` for room captures (close-up: a 1× render cropped to X 40, Y 16, 80 × 64 at 8×).
+- Use a new capture filename for every version (the owner's browser caches images).
 
 **UNCLEARED BARRIERS DONE AND LIVE (2026-10-15, ticket `barrier-06-uncleared`).**
 - Owner approved the `/preview?scene=walk` try-out. Every plain corridor next to a room the team has not cleared carries the purple barrier; it is passable and dissolves once both rooms are cleared. `clearBarriers` is on for the live board (`App.tsx`).
