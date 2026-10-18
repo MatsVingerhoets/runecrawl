@@ -9,4 +9,4 @@ Spec: `art/ROOM-KIT.md`. Blocked by: room-kit-12-special-rooms. Consistent names
 
 Acceptance criteria:
 - [x] Manifest lists only kit assets + markers/props still used; `npm run art:build` clean (105 frames: 21 kit + 77 wear + 4 content + 1 enemy + 2 win chest)
-- [x] `art/ROOM-KIT.md` documents how each asset is used in PixiJS ("Asset usage"); Kenney sheet + licence + index page gone; the 0x72 sheet stays only for the `hero_*` tokens until team-tokens-pixellab (documented)
+- [x] `art/ROOM-KIT.md` documents how each asset is used in PixiJS ("Asset usage"); Kenney sheet + licence + index page gone; the 0x72 sheet stays only for the `hero_*` tokens until team-characters-roster (documented)

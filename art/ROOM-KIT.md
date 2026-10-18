@@ -227,7 +227,7 @@ Every atlas frame and the code that draws it. `npm run art:build` packs `art/man
 | room content | `content_entrance_01`, `content_chest_01`, `content_chest_open_01`, `content_key_01` | `resolveContent()` → `configParts()` on the lane contact points; `roomContent()` container; the key also marks locked corridors |
 | enemies | `enemy_skeleton_01` (style test; the set waits for the OSRS boss list) | task title → `enemyFor()` → the enemy slot |
 | plate chrome | `win_chest_closed/open` | the win plate after the last labyrinth (until `board-plates-and-bosses`) |
-| still 0x72 stand-ins (not in the atlas) | `hero_*` team tokens, and the win chest when the atlas lacks it | `client/src/game/art.ts` `STANDIN` from `client/public/tiles/dungeon-ii.png` (CC0, licence beside it) until `team-tokens-pixellab` |
+| still 0x72 stand-ins (not in the atlas) | `hero_*` team tokens, and the win chest when the atlas lacks it | `client/src/game/art.ts` `STANDIN` from `client/public/tiles/dungeon-ii.png` (CC0, licence beside it) until `team-characters-roster` |
 
 Retired 2026-09-29 (removed from the manifest and `art/gen/`, still in git history): the pre-kit floor,
 `wall_h` / `wall_bricks`, `floor_crack/rubble/drain`, `door_closed/open` leaves, `chest_*`, `stairs`,

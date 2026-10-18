@@ -372,7 +372,7 @@ the corridors bare, never on the floor's centre line. The three dedicated pieces
 - `board-plates-and-bosses`: three background plates (roof + frame + alcove) and the three raid
   bosses (image-to-image from the OSRS Wiki render).
 - `cell-task-illustrations`: one 48×48 boss/monster per task, image-to-image from the wiki render.
-- `team-tokens-pixellab`: character roster in PixelLab, not here.
+- `team-characters-roster`: character roster in PixelLab, not here.
 
 ## Batch 8 — Content kit (`art/CONTENT-KIT.md`, tickets `content-kit-01…12`)
 

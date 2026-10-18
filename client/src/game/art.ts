@@ -44,7 +44,7 @@ const STANDIN: Record<string, StandIn> = {
   // plate chrome until board-plates-and-bosses
   win_chest_closed: { src: 'chest_full_open_anim_f0', w: 64, h: 64 },
   win_chest_open: { src: 'chest_empty_open_anim_f2', w: 64, h: 64 },
-  // team character stand-ins (the roster comes with team-tokens-pixellab)
+  // team character stand-ins (the roster comes with team-characters-roster)
   hero_knight: { src: 'knight_m_idle_anim_f0', w: 32, h: 56 },
   hero_elf: { src: 'elf_m_idle_anim_f0', w: 32, h: 56 },
   hero_wizard: { src: 'wizzard_m_idle_anim_f0', w: 32, h: 56 },

@@ -7,7 +7,7 @@ updated: 2026-10-01
 
 **Goal:** When a team moves, its hero visibly runs from the old room through the doorway into the new room, instead of jumping there.
 
-**Description:** Owner, 2026-10-01: "currently the user just jumps to the next room, it would be really cool if you can see him run". Takes "token walking between rooms" out of `anim-02-board-moments`. The stand-in heroes (0x72 sheet, CC0) already have 4-frame run cycles (`knight_m_run_anim_f0…3`, `elf_m_…`, `wizzard_m_…`, `dwarf_m_…` in `client/public/tiles/dungeon-ii-tiles.txt`); the PixelLab roster (`team-tokens-pixellab`) swaps its own walk sheets in later.
+**Description:** Owner, 2026-10-01: "currently the user just jumps to the next room, it would be really cool if you can see him run". Takes "token walking between rooms" out of `anim-02-board-moments`. The stand-in heroes (0x72 sheet, CC0) already have 4-frame run cycles (`knight_m_run_anim_f0…3`, `elf_m_…`, `wizzard_m_…`, `dwarf_m_…` in `client/public/tiles/dungeon-ii-tiles.txt`); the PixelLab roster (`team-characters-roster`) swaps its own walk sheets in later.
 
 **Functional requirements:**
 - A move to an adjacent room over a normal edge (open passage, opened door, one-way tunnel): the hero runs feet → doorway → corridor → doorway → feet of the new room, with the run cycle playing and the sprite facing the direction of travel (flipped for west; north/south keep the last facing).
