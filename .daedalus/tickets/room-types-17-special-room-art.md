@@ -1,6 +1,6 @@
 ---
 title: Draw content sprites for the special rooms
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-18
 ---
@@ -40,8 +40,8 @@ updated: 2026-10-18
 Acceptance criteria:
 - [x] Spec lines written and each sprite approved by the owner in a real room before the next starts (anvil, joker + idle, shrine + flames, altar, vault, hall; 2026-10-18)
 - [x] All sprites pass the slot-cap registry test (`WIDE_OBJECTS` / `TALL_OBJECTS` name the owner-approved exceptions)
-- [ ] Mimic closed state is pixel-identical to the normal chest
-- [ ] Shown with fog on `/` and `/preview`; verified with daedalus-browse screenshots (desktop + 390 px phone) at 1× and 2× zoom
+- [x] Mimic closed state is pixel-identical to the normal chest — by construction: the mimic flag is server-only until revealed/detected (room-types-01), so an unrevealed mimic is drawn with `content_chest_01` itself; only the known mimic uses `content_mimic_f00` (roomKit.test.ts)
+- [x] Shown with fog on `/` and `/preview`; verified with daedalus-browse screenshots (desktop + 390 px phone) at 1× and 2× zoom — 2026-10-18 on `/preview?scene=walk` (the real dev board): rooms under the mist show nothing, neighbours show their sprite dimmed like all content, the crypt's light stays in its room; 1280 and 1920 × 950 captures `/art/special-rooms-fog-{1280,crypt-1280,1920}.png`. Phone dropped (owner: desktop-first, no phone work)
 
 **Test scenarios:**
 - Given a missing sprite, then the room falls back to the placeholder label without errors.
@@ -65,3 +65,4 @@ Acceptance criteria:
 - 2026-10-18: Owner: the vault stack looked like it was floating. It now has a contact shadow under every floor edge (`SHADOW_EDGES`), v3, in review.
 - 2026-10-18: **Vault hoard (v3) and Hall trophy APPROVED** (owner: "they both look fantastic nice job").
 - 2026-10-18: All ticket sprites are approved. 'trial' was superseded by the Hall of Champions, and the mimic's revealed sprite was done earlier. Floor check: every sprite on the four ToA floor variants, https://runecrawl-dev.matsv.me/art/special-rooms-floors-v1.png. The CoX/ToB theme check waits for those dungeons' own room kits (the live board shows ToA only, `LABYRINTHS_SHOWN = 1`).
+- 2026-10-18: **Closed.** All sprites approved (anvil, joker + idle, shrine + flames, altar, vault, hall; the crypt in `crypt-06`). The Trial Chamber sprite is not needed (room removed 2026-10-16). The CoX / ToB floor check waits for those dungeons' room kits (the live board shows ToA only).
