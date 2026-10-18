@@ -7,16 +7,17 @@
   figure { margin: 0; } figcaption { margin-top: 6px; }
   canvas { image-rendering: pixelated; display: block; }
 </style>
-<p>Wise Old Man take 1 — 8 frames each at 8 fps, in a real room at 4× (board scale × 4). Idle stands on the hero's floor spot; run plays in place on the left and crosses the room on the right.</p>
+<p>Wise Old Man take 1 — 8 frames each at 8 fps, in a real room at 4× (board scale × 4). Idle B is RD's own frames with the two jumpy ones left out, played forward and back; idle stands on the hero's floor spot; run plays in place on the left and crosses the room on the right.</p>
 <div class="row">
-  <figure><canvas id="idle" width="160" height="160" style="width:640px;height:640px"></canvas><figcaption>Idle</figcaption></figure>
+  <figure><canvas id="idle2" width="160" height="160" style="width:640px;height:640px"></canvas><figcaption>Idle B — the smooth frames only (0 7 6 5 4 5 6 7)</figcaption></figure>
+  <figure><canvas id="idle" width="160" height="160" style="width:640px;height:640px"></canvas><figcaption>Idle A — RD as generated (clunky)</figcaption></figure>
   <figure><canvas id="run" width="160" height="160" style="width:640px;height:640px"></canvas><figcaption>Run (in place)</figcaption></figure>
   <figure><canvas id="cross" width="160" height="160" style="width:640px;height:640px"></canvas><figcaption>Run (crossing the room)</figcaption></figure>
 </div>
 <script>
 const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; });
 const FPS = 8, FEET = 136, FRAME = 64, FOOT_ROW = 58; // the still sits at y 12 on the 64-px canvas, feet on row 58
-Promise.all([load('room-1x.png'), load('wom-idle-take1.png'), load('wom-run-take1.png')]).then(([room, idle, run]) => {
+Promise.all([load('room-1x.png'), load('wom-idle-take1.png'), load('wom-run-take1.png'), load('wom-idle-curated.png')]).then(([room, idle, run, idle2]) => {
   const draw = (id, sheet, xAt) => {
     const c = document.getElementById(id).getContext('2d'); c.imageSmoothingEnabled = false;
     const tick = (t) => {
@@ -27,6 +28,7 @@ Promise.all([load('room-1x.png'), load('wom-idle-take1.png'), load('wom-run-take
     };
     requestAnimationFrame(tick);
   };
+  draw('idle2', idle2, () => 80);
   draw('idle', idle, () => 80);
   draw('run', run, () => 80);
   draw('cross', run, (t) => 20 + ((t / 1400) % 1) * 120); // ~0.9 s across the floor, like anim-03's dev speed
