@@ -10,7 +10,7 @@ updated: 2026-10-18
 **Description:** Rescoped by the owner on 2026-10-18. The roster is **Wise Old Man, Nieve, Bob the Cat, Durial321, Duradel, Thurgo, Gnome child, King Roald, Awowogei and Hans**. Teams get a character assigned at random (no admin pick). The art is Retro Diffusion rather than PixelLab (Claude generates it). Characters are made **one at a time with the owner**: the still first, then its idle loop, then its run loop. Each step gets prompt review and owner approval before the next character starts (memories `rd-prompt-review-first`, `motion-show-live`). References come from the OSRS Wiki's infobox renders (`osrs-wiki-source`).
 
 **Functional requirements:**
-- 10 characters, each a still facing right plus an idle loop and a run loop. West moves flip the sprite.
+- 10 characters, each a still plus an idle loop and a walk loop. Each character records which way its art faces (`faces: left | right`; the Wise Old Man faces left); the sprite is mirrored whenever the team moves the other way, so it always faces the way it walks (owner, 2026-10-18), and keeps its last facing on north/south moves.
 - Each character is about the stand-in hero's size (about 40 px tall on the board, feet on the room's floor spot), and the name plate sits just over its head.
 - Random assignment: a team's character comes from its id. Teams in one event never share a character while there are 10 or fewer teams.
 - Idle loop on the board for every visible team (ghosts too, at half alpha). The run loop is used by `anim-03-hero-run`.

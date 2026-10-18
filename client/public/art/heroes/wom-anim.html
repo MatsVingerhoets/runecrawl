@@ -11,19 +11,23 @@
 <div class="row">
   <figure><canvas id="idle2" width="160" height="160" style="width:640px;height:640px"></canvas><figcaption>Idle B — the smooth frames only (0 7 6 5 4 5 6 7)</figcaption></figure>
   <figure><canvas id="idle" width="160" height="160" style="width:640px;height:640px"></canvas><figcaption>Idle A — RD as generated (clunky)</figcaption></figure>
-  <figure><canvas id="run" width="160" height="160" style="width:640px;height:640px"></canvas><figcaption>Run (in place)</figcaption></figure>
-  <figure><canvas id="cross" width="160" height="160" style="width:640px;height:640px"></canvas><figcaption>Run (crossing the room)</figcaption></figure>
+  <figure><canvas id="run" width="160" height="160" style="width:640px;height:640px"></canvas><figcaption>Walk (in place)</figcaption></figure>
+  <figure><canvas id="cross" width="160" height="160" style="width:640px;height:640px"></canvas><figcaption>Walk across the room and back (mirrored when walking right)</figcaption></figure>
 </div>
 <script>
 const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; });
 const FPS = 8, FEET = 136, FRAME = 64, FOOT_ROW = 58; // the still sits at y 12 on the 64-px canvas, feet on row 58
 Promise.all([load('room-1x.png'), load('wom-idle-take1.png'), load('wom-run-take1.png'), load('wom-idle-curated.png')]).then(([room, idle, run, idle2]) => {
-  const draw = (id, sheet, xAt) => {
+  // the art faces LEFT (his cape hangs behind him on the right): moving right mirrors it (owner: "facing the way he is walking")
+  const draw = (id, sheet, xAt, rightAt = () => false) => {
     const c = document.getElementById(id).getContext('2d'); c.imageSmoothingEnabled = false;
     const tick = (t) => {
-      const f = Math.floor(t / (1000 / FPS)) % 8;
+      const f = Math.floor(t / (1000 / FPS)) % 8, x = Math.round(xAt(t)) - FRAME / 2;
       c.drawImage(room, 0, 0);
-      c.drawImage(sheet, (f % 4) * FRAME, Math.floor(f / 4) * FRAME, FRAME, FRAME, Math.round(xAt(t)) - FRAME / 2, FEET - FOOT_ROW, FRAME, FRAME);
+      c.save();
+      if (rightAt(t)) { c.translate(x + FRAME, 0); c.scale(-1, 1); } else c.translate(x, 0);
+      c.drawImage(sheet, (f % 4) * FRAME, Math.floor(f / 4) * FRAME, FRAME, FRAME, 0, FEET - FOOT_ROW, FRAME, FRAME);
+      c.restore();
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -31,6 +35,8 @@ Promise.all([load('room-1x.png'), load('wom-idle-take1.png'), load('wom-run-take
   draw('idle2', idle2, () => 80);
   draw('idle', idle, () => 80);
   draw('run', run, () => 80);
-  draw('cross', run, (t) => 20 + ((t / 1400) % 1) * 120); // ~0.9 s across the floor, like anim-03's dev speed
+  const LEG = 1400; // ~1.4 s across the floor and back again, turning at each end
+  const phase = (t) => (t / LEG) % 2;
+  draw('cross', run, (t) => (phase(t) < 1 ? 30 + phase(t) * 100 : 130 - (phase(t) - 1) * 100), (t) => phase(t) < 1);
 });
 </script>
