@@ -14221,6 +14221,14 @@
       "$comment": "room-types-17: the Hall of Champions' trophy pedestal (gold cup, crossed swords, red banner) — RD take 1 with the room-object recipe (owner OK'd the prompt; art/PROMPTS.md batch 19, rd_pro__default 48 × 48, expansion off, references = the room's wall corner + the approved shrine), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow."
     },
     {
+      "name": "content_crypt_01",
+      "file": "content_crypt_01.png",
+      "w": 28,
+      "h": 45,
+      "optional": true,
+      "$comment": "crypt-06: the crypt's upright sarcophagus (carved face, crossed femurs, loose bones at its foot) — RD take 1 with the room-object recipe (owner OK'd the prompt; art/PROMPTS.md batch 19 row 39), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow; TALL_OBJECTS."
+    },
+    {
       "name": "content_entrance_01",
       "file": "content_entrance_01.png",
       "w": 40,

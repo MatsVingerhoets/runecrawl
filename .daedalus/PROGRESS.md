@@ -25,7 +25,7 @@
 - The board draws the shadow; never bake one into the art.
 - **The owner OKs every RD prompt before it is sent** (memory `rd-prompt-review-first`).
 
-**2026-10-18, crypt room started (owner: "continue with the crypt room"):** the RD prompt for the crypt sprite (upright sarcophagus) is drafted in `art/PROMPTS.md` batch 19 row 39 and shown to the owner, **not sent**. Next: on the OK, send it with the room's wall corner + shrine take 6 as references, then install it as `content_crypt_01` in `SPECIAL_CONTENT.crypt` (+ `TALL_OBJECTS`/`GROUND_SHADOW`) and capture `crypt-v1-{room,closeup}.png`. Ticket `crypt-06` is still open for the icons too (Bone Fragment, Tomb-Seer's Eye, Forager's Pouch); its bone door is done (the crypt barrier, barrier-02).
+**2026-10-18, crypt room (owner: "continue with the crypt room") — take 1 SHOWN, awaiting the verdict:** prompt OK'd (`art/PROMPTS.md` batch 19 row 39), RD take 1 installed as `content_crypt_01` 28 × 45 (`SPECIAL_CONTENT.crypt`, `TALL_OBJECTS` with `TALL_MAX_H` raised 44 → 45, `GROUND_SHADOW`, manifest, `content-props.mjs` PICKED). Captures https://runecrawl-dev.matsv.me/art/crypt-v1-room.png and `crypt-v1-closeup.png`. Deviations: a skull at the foot (prompt said none), no grey seam glow. Tests 183 green, lint clean. Next: the owner's verdict (approve / retake / maybe a cleared-state variant or a glow loop like the shrine). Ticket `crypt-06` (doing) still has the icons (Bone Fragment, Tomb-Seer's Eye, Forager's Pouch); its bone door is done (crypt barrier). RD balance $1.96.
 
 **Where we left off (before):** nothing half-done, and the tree is clean. My last reply asked the owner whether to close `room-types-17` (portals already have board art; crypt art is ticket `crypt-06`).
 

@@ -781,9 +781,9 @@ export const CONTENT_SLOTS: Record<ContentSlotName, ContentSlot> = {
 export const WIDE_OBJECTS: ReadonlySet<string> = new Set(['content_anvil_03', 'content_anvil_04']);
 export const WIDE_MAX_W = 56;
 /** Compact centre subjects that stand a little taller than the primary slot (owner-OK'd RD take 2026-10-18: the Hall's
- * trophy with its swords); still inside the floor and about the hero's height. */
-export const TALL_OBJECTS: ReadonlySet<string> = new Set(['content_hall_01']);
-export const TALL_MAX_H = 44;
+ * trophy with its swords; 2026-10-18 the crypt's upright sarcophagus); still inside the floor and about the hero's height. */
+export const TALL_OBJECTS: ReadonlySet<string> = new Set(['content_hall_01', 'content_crypt_01']);
+export const TALL_MAX_H = 45;
 /** The rect a sprite of w × h occupies in a slot (bottom-centre on the contact point). */
 export function slotRect(slot: ContentSlot, w: number, h: number): Rect {
   return { x: slot.cx - Math.floor(w / 2), y: slot.cy - h, w, h };
@@ -829,6 +829,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_altar_01: { w: 40, h: 34 },
   content_vault_02: { w: 42, h: 33 },
   content_hall_01: { w: 42, h: 43 },
+  content_crypt_01: { w: 28, h: 45 },
   content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
@@ -888,6 +889,7 @@ const SPECIAL_CONTENT: Partial<Record<RoomKindLike, readonly string[]>> = {
   altar: ['content_altar_01'],
   vault: ['content_vault_02'], // on the floor in stacks (owner); take 1 on a dais was rejected
   hall: ['content_hall_01'],
+  crypt: ['content_crypt_01'], // crypt-06: the upright sarcophagus
 };
 /**
  * room-types-17 (owner 2026-10-17: "add more stuff … stuff in the corners, item stands, different kinds of racks"): decor
@@ -910,7 +912,7 @@ export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string
  * room-types-17 (owner 2026-10-17: the shrine "on the floor is a bit weird"): objects that stand straight on the floor get a
  * floor shadow drawn by the board (never baked into the RD art). The old anvil (content_anvil_01) carries its own under its slab.
  */
-export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
+export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
 export const GROUND_SHADOW_ALPHA = 0.4;
 /**
  * Where an object touches the floor, as columns of its sprite (x from the sprite's left edge, w wide), when that is not
