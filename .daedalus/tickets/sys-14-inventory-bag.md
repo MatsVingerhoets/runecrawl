@@ -1,6 +1,6 @@
 ---
 title: Let the inventory hold more item types than the hotbar
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-10-18
 ---
@@ -27,7 +27,7 @@ Acceptance criteria:
 - [x] `hotbarUse.test.ts`: 12 item types in 10 slots → 9 in the row, 3 in the bag, order stable; exactly 10 → no bag
 - [x] Bag opens / closes with "+N", Escape (after the modal), item modal opens from a bag item (checked live at 1920)
 - [x] Never over the board: captures at 1280 × 800 and 1920 × 950 (`/art/hotbar-bag-{closed,open}-{1280,1920}.png`)
-- [ ] Owner OK
+- [x] Owner OK ("that is really good", 2026-10-18)
 
 **Test scenarios:**
 - Given exactly as many item types as slots, then no "+N" slot is shown.
