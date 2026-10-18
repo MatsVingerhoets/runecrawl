@@ -50,10 +50,20 @@ for (const p of content) {
   }
   draw(p);
 }
+if (process.env.HERO_IMG) { // a candidate character (team-characters-roster): its white background flood-filled away, feet on the hero's floor spot
+  const img = PNG.sync.read(fs.readFileSync(process.env.HERO_IMG));
+  const white = (i: number) => img.data[i * 4 + 3]! > 0 && img.data[i * 4]! >= 245 && img.data[i * 4 + 1]! >= 245 && img.data[i * 4 + 2]! >= 245;
+  const todo: number[] = [];
+  for (let x = 0; x < img.width; x++) todo.push(x, (img.height - 1) * img.width + x);
+  for (let y = 0; y < img.height; y++) todo.push(y * img.width, y * img.width + img.width - 1);
+  while (todo.length) { const i = todo.pop()!; if (!white(i)) continue; img.data[i * 4 + 3] = 0; const x = i % img.width, y = (i / img.width) | 0; if (x > 0) todo.push(i - 1); if (x < img.width - 1) todo.push(i + 1); if (y > 0) todo.push(i - img.width); if (y < img.height - 1) todo.push(i + img.width); }
+  let bottom = 0; for (let i = 0; i < img.width * img.height; i++) if (img.data[i * 4 + 3]! > 0) bottom = Math.max(bottom, (i / img.width) | 0);
+  blit(img, 0, 0, img.width, img.height, CELL / 2 - (img.width >> 1) + Number(process.env.HERO_DX ?? 0), 136 - bottom);
+}
 if (heroArg !== '0') {
   const tiles = PNG.sync.read(fs.readFileSync('client/public/tiles/dungeon-ii.png'));
   const [, x, y, w, h] = fs.readFileSync('client/public/tiles/dungeon-ii-tiles.txt', 'utf8').split('\n').find((l) => l.startsWith('knight_m_idle_anim_f0 '))!.split(' ').map(Number);
-  blit(tiles, x!, y!, w!, h!, CELL / 2 - w!, 138 - 2 * h!, 2); // PixiBoard: feet = cell − WALL − 2 × FONT_SIZE − 8 + 6 + HERO_DROP = 136, sprite bottom 2 below
+  blit(tiles, x!, y!, w!, h!, CELL / 2 - w! + Number(process.env.KNIGHT_DX ?? 0), 138 - 2 * h!, 2); // PixiBoard: feet = cell − WALL − 2 × FONT_SIZE − 8 + 6 + HERO_DROP = 136, sprite bottom 2 below
 }
 const big = new PNG({ width: CELL * Z, height: CELL * Z });
 for (let y = 0; y < CELL * Z; y++) for (let x = 0; x < CELL * Z; x++) big.data.set(canvas.data.subarray(((Math.floor(y / Z)) * CELL + Math.floor(x / Z)) * 4, ((Math.floor(y / Z)) * CELL + Math.floor(x / Z)) * 4 + 4), (y * CELL * Z + x) * 4);
