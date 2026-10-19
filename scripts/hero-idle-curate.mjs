@@ -17,9 +17,11 @@ if (process.env.FACE) {
   const [fx0, fy0, fx1, fy1] = process.env.FACE.split(',').map(Number);
   for (let f = 0; f < 8; f++) for (let y = fy0; y <= fy1; y++) for (let x = fx0; x <= fx1; x++) {
     const i = ((Math.floor(f / 4) * F + y) * a.width + (f % 4) * F + x) * 4;
-    if (a.data[i + 3] && a.data[i] >= 240 && a.data[i + 1] >= 240 && a.data[i + 2] >= 240) fixes.push(`${x},${y},${f}`);
+    if (a.data[i + 3] && a.data[i] >= 220 && a.data[i + 1] >= 215 && a.data[i + 2] >= 170) fixes.push(`${x},${y},${f}`);
   }
 }
+const faceSet = new Set();
+if (process.env.FACE) for (const t of fixes) faceSet.add(t);
 if (fixes.length) for (const t of fixes) {
   const [x, y, f] = t.split(',').map(Number); const ox = (f % 4) * F, oy = Math.floor(f / 4) * F;
   const count = new Map(); let best = null, bestN = 0;
@@ -27,6 +29,7 @@ if (fixes.length) for (const t of fixes) {
     const j = ((oy + y + dy) * a.width + ox + x + dx) * 4; const k = a.data.slice(j, j + 4).join();
     const n = (count.get(k) ?? 0) + 1; count.set(k, n); if (n > bestN) { bestN = n; best = j; }
   }
+  if (faceSet.has(t) && !process.env.FIX?.split(';').includes(t)) best = ((oy + y) * a.width + ox + x + 1) * 4; // face strays: the skin right beside them
   const i = ((oy + y) * a.width + ox + x) * 4; for (let c = 0; c < 4; c++) a.data[i + c] = a.data[best + c];
 }
 const at = (f, x, y) => ((Math.floor(f / 4) * F + y) * a.width + (f % 4) * F + x) * 4;

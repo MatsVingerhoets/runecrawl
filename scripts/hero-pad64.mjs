@@ -23,9 +23,10 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const s = (y * W + x) 
 if (process.env.FACE) {
   const [fx0, fy0, fx1, fy1] = process.env.FACE.split(',').map(Number);
   for (let y = fy0; y <= fy1; y++) for (let x = fx0; x <= fx1; x++) {
-    const i = (y * 64 + x) * 4; if (!(o.data[i + 3] && o.data[i] >= 240 && o.data[i + 1] >= 240 && o.data[i + 2] >= 240)) continue;
+    const i = (y * 64 + x) * 4; if (!(o.data[i + 3] && o.data[i] >= 220 && o.data[i + 1] >= 215 && o.data[i + 2] >= 170)) continue; // white or Nieve's cream (226,221,178); skin 241,192,138 and hair 249,227,104 stay
     const count = new Map(); let best = i, bestN = 0;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const j = ((y + dy) * 64 + x + dx) * 4; const k = o.data.slice(j, j + 4).join(); const n = (count.get(k) ?? 0) + 1; count.set(k, n); if (n > bestN) { bestN = n; best = j; } }
+    best = (y * 64 + x + 1) * 4; // the skin right beside it (owner)
     for (let c = 0; c < 4; c++) o.data[i + c] = o.data[best + c];
   }
 }
