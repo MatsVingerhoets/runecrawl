@@ -19,5 +19,15 @@ while (st.length) { const i = st.pop(); if (seen[i] || !white(i)) continue; seen
 const o = new PNG({ width: 64, height: 64 }); o.data.fill(0);
 let feet = 0;
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const s = (y * W + x) * 4, d = ((y + 12) * 64 + x + 8) * 4; for (let c = 0; c < 4; c++) o.data[d + c] = a.data[s + c]; if (a.data[s + 3]) feet = Math.max(feet, y + 12); }
+// FACE=x0,y0,x1,y1 (64-px coordinates, as in hero-idle-curate): near-white strays in the face take their neighbours' colour
+if (process.env.FACE) {
+  const [fx0, fy0, fx1, fy1] = process.env.FACE.split(',').map(Number);
+  for (let y = fy0; y <= fy1; y++) for (let x = fx0; x <= fx1; x++) {
+    const i = (y * 64 + x) * 4; if (!(o.data[i + 3] && o.data[i] >= 240 && o.data[i + 1] >= 240 && o.data[i + 2] >= 240)) continue;
+    const count = new Map(); let best = i, bestN = 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const j = ((y + dy) * 64 + x + dx) * 4; const k = o.data.slice(j, j + 4).join(); const n = (count.get(k) ?? 0) + 1; count.set(k, n); if (n > bestN) { bestN = n; best = j; } }
+    for (let c = 0; c < 4; c++) o.data[i + c] = o.data[best + c];
+  }
+}
 fs.writeFileSync(out, PNG.sync.write(o));
 console.log('wrote', out, 'feet row', feet, 'background', [...bg].join(' / '));

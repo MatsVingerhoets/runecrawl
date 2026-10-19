@@ -10,7 +10,17 @@ const [src, out, orderArg, ...strays] = process.argv.slice(2);
 const order = orderArg.split(',').map(Number); // e.g. 0,7,6,5,4,5,6,7
 const a = PNG.sync.read(fs.readFileSync(src)), F = 64;
 for (const s of strays) { const [x, y, f] = s.split(',').map(Number); const i = ((Math.floor(f / 4) * F + y) * a.width + (f % 4) * F + x) * 4; a.data[i + 3] = 0; }
-if (process.env.FIX) for (const t of process.env.FIX.split(';')) {
+// FACE=x0,y0,x1,y1: near-white pixels inside that box (every frame) are strays, not eye whites (owner: Nieve's "2 white
+// pixels beneath her right eye") — they take their neighbours' most common colour
+const fixes = process.env.FIX ? process.env.FIX.split(';') : [];
+if (process.env.FACE) {
+  const [fx0, fy0, fx1, fy1] = process.env.FACE.split(',').map(Number);
+  for (let f = 0; f < 8; f++) for (let y = fy0; y <= fy1; y++) for (let x = fx0; x <= fx1; x++) {
+    const i = ((Math.floor(f / 4) * F + y) * a.width + (f % 4) * F + x) * 4;
+    if (a.data[i + 3] && a.data[i] >= 240 && a.data[i + 1] >= 240 && a.data[i + 2] >= 240) fixes.push(`${x},${y},${f}`);
+  }
+}
+if (fixes.length) for (const t of fixes) {
   const [x, y, f] = t.split(',').map(Number); const ox = (f % 4) * F, oy = Math.floor(f / 4) * F;
   const count = new Map(); let best = null, bestN = 0;
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
@@ -37,7 +47,7 @@ for (let changed = true; changed;) {
     if (open) { a.data[i + 3] = 0; changed = true; }
   }
 }
-// background pockets trapped inside the figure (between the spear and the arm): white blobs of 4+ px → transparent;
+// background pockets trapped inside the figure (between the spear and the arm): white blobs of 6+ px → transparent;
 // single white pixels (eye whites, glints) stay
 {
   const seen = new Uint8Array(a.width * a.height);
@@ -46,7 +56,7 @@ for (let changed = true; changed;) {
     const blob = [], st = [p0]; seen[p0] = 1;
     while (st.length) { const p = st.pop(); blob.push(p); const x = p % a.width, y = (p / a.width) | 0;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= a.width || ny >= a.height || Math.floor(nx / F) !== Math.floor(x / F) || Math.floor(ny / F) !== Math.floor(y / F)) continue; const q = ny * a.width + nx; if (!seen[q] && isWhite(q * 4)) { seen[q] = 1; st.push(q); } } }
-    if (blob.length >= 4) for (const p of blob) a.data[p * 4 + 3] = 0;
+    if (blob.length >= 6) for (const p of blob) a.data[p * 4 + 3] = 0; // 6+: Bob's 2 × 2 eye (4 px) is not a pocket
   }
 }
 // CLEAR_LIGHT_BELOW=n (per character, e.g. Bob 34): pale pixels (avg ≥ 190) below frame row n are background RD painted
