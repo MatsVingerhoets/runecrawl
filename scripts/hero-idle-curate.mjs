@@ -40,7 +40,9 @@ if (fixes.length) for (const t of fixes) {
   const i = ((oy + y) * a.width + ox + x) * 4; for (let c = 0; c < 4; c++) a.data[i + c] = a.data[best + c];
 }
 const at = (f, x, y) => ((Math.floor(f / 4) * F + y) * a.width + (f % 4) * F + x) * 4;
-const magenta = (i) => a.data[i] === 184 && a.data[i + 1] === 46 && a.data[i + 2] === 184 && a.data[i + 3] > 0;
+// ARTEFACT="r,g,b;…": more RD artefact colours handled like the magenta (Duradel's walk: a blue 46,45,184 in his topknot)
+const artefacts = [[184, 46, 184], ...(process.env.ARTEFACT ? process.env.ARTEFACT.split(';').map((t) => t.split(',').map(Number)) : [])];
+const magenta = (i) => a.data[i + 3] > 0 && artefacts.some(([r, g, b]) => a.data[i] === r && a.data[i + 1] === g && a.data[i + 2] === b);
 for (let f = 0; f < 8; f++) for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) {
   const i = at(f, x, y); if (!magenta(i)) continue;
   for (const d of [1, -1, 2, -2, 3, -3, 4]) { const j = at((f + d + 8) % 8, x, y); if (!magenta(j)) { for (let c = 0; c < 4; c++) a.data[i + c] = a.data[j + c]; break; } }
