@@ -15,7 +15,8 @@
 <script>
 // name, sheets (4 × 2 of 64-px frames), feet row on the 64-px frame, which way the art faces, status
 const ROSTER = [
-  { name: 'Bob the Cat', idle: 'bobN-idle-curated.png', walk: 'bobN-walk-clean.png', feet: 45, faces: 'right', note: 'NEW — drawn natively small (34 canvas); idle = open-eyed frames 0 1 2 1 0 7 6 7; walk as generated, 3 red specks fixed' },
+  { name: 'Durial321', idle: 'durial-idle-curated.png', walk: 'durial-walk-clean.png', feet: 59, faces: 'left', note: 'NEW — retry with "a low flat green paper crown" (take 1 grew a cone hat); the crown is stamped 1:1 from frame 0 into every frame so it never changes; idle = frames 0 1 2 3 3 2 1 0 (4–7 stretch the head)' },
+  { name: 'Bob the Cat', idle: 'bobN-idle-curated.png', walk: 'bobN-walk-clean.png', feet: 45, faces: 'right', note: 'approved — drawn natively small (34 canvas); idle = open-eyed frames 0 1 2 1 0 7 6 7; walk as generated, 3 red specks fixed' },
   { name: 'Nieve', idle: 'nieve-idle-curated.png', walk: 'nieve-walk2-clean.png', feet: 59, faces: 'right', note: 'approved' },
   { name: 'Wise Old Man', idle: 'wom-idle-curated.png', walk: 'wom-run-take1.png', feet: 58, faces: 'left', note: 'approved' },
 ];
@@ -25,12 +26,15 @@ const root = document.getElementById('roster');
 load('room-1x.png').then(async (room) => {
   // everyone side by side, each on the hero's floor line, facing the art's own way
   const all = await Promise.all(ROSTER.map((h) => load(h.idle)));
-  const order = ['Wise Old Man', 'Nieve', 'Bob the Cat'].map((n) => ROSTER.findIndex((h) => h.name === n)).filter((i) => i >= 0);
-  const xs = [34, 76, 120];
-  const tc = document.getElementById('together').getContext('2d'); tc.imageSmoothingEnabled = false;
+  const order = ['Wise Old Man', 'Nieve', 'Durial321', 'Bob the Cat'].map((n) => ROSTER.findIndex((h) => h.name === n)).filter((i) => i >= 0);
+  // the room repeats sideways as the roster grows (3 per room width), everyone evenly spaced on the floor line
+  const tiles = Math.ceil(order.length / 3), W = room.width * tiles, inner = 30;
+  const xs = order.map((_, k) => Math.round(inner + (k + 0.5) * (W - 2 * inner) / order.length));
+  const tcv = document.getElementById('together'); tcv.width = W; tcv.style.width = `${W * 3}px`; tcv.style.height = `${tcv.height * 3}px`;
+  const tc = tcv.getContext('2d'); tc.imageSmoothingEnabled = false;
   const tick = (t) => {
     const f = Math.floor(t / (1000 / FPS)) % 8;
-    tc.drawImage(room, 0, 0);
+    for (let t = 0; t < tiles; t++) tc.drawImage(room, t * room.width, 0);
     order.forEach((i, k) => tc.drawImage(all[i], (f % 4) * FRAME, Math.floor(f / 4) * FRAME, FRAME, FRAME, xs[k] - FRAME / 2, FEET - ROSTER[i].feet, FRAME, FRAME));
     requestAnimationFrame(tick);
   };
