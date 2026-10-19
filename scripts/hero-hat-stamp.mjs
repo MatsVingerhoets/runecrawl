@@ -2,6 +2,8 @@
 // shape but shift a few of its pixels per frame. Every frame gets the reference crown 1:1 instead — the take's own pixels,
 // moved with the head (offset = the frame's green bbox top-left vs the reference's), nothing redrawn.
 // Usage: node scripts/hero-hat-stamp.mjs <ref.png (64×64 still or a sheet)> <refFrame> <in sheet> <out sheet>
+// OFFSET="f:dx,dy;…" places the crown by hand where RD's own crown sat wrong on the head (owner: "in one of the frames the hat
+// jumps up a bit" — Durial idle frame 3: RD lifted hair + crown 2 px more than the face; the crown goes 8 px above the eyes as in every other frame)
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 const [refP, refF, src, out] = process.argv.slice(2);
@@ -23,7 +25,8 @@ const hatMask = (img, f) => { const b = bbox(img, f), m = [];
   return { b, m }; };
 const R = hatMask(ref, +refF);
 for (let f = 0; f < 8; f++) {
-  const own = hatMask(a, f), dx = own.b.x0 - R.b.x0, dy = own.b.y0 - R.b.y0;
+  const own = hatMask(a, f); let dx = own.b.x0 - R.b.x0, dy = own.b.y0 - R.b.y0;
+  const ov = (process.env.OFFSET ?? '').split(';').find((t) => t && +t.split(':')[0] === f); if (ov) [dx, dy] = ov.split(':')[1].split(',').map(Number);
   for (const [x, y] of own.m) a.data[px(a, f, x, y) + 3] = 0; // the frame's own crown out
   for (const [x, y] of R.m) { const s = px(ref, +refF, x, y), d = px(a, f, x + dx, y + dy); for (let c = 0; c < 4; c++) a.data[d + c] = ref.data[s + c]; }
   // RD's old crown tips left above the stamped crown's band (its top 3 rows, 2 px around) are not head: cleared
