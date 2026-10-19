@@ -10,7 +10,8 @@ const key = (i) => `${a.data[i * 4]},${a.data[i * 4 + 1]},${a.data[i * 4 + 2]}`;
 const edge = new Map(); // colours along the canvas edge: ≥ 8 edge pixels = a painted background colour
 for (let x = 0; x < W; x++) for (const i of [x, (H - 1) * W + x]) edge.set(key(i), (edge.get(key(i)) ?? 0) + 1);
 for (let y = 0; y < H; y++) for (const i of [y * W, y * W + W - 1]) edge.set(key(i), (edge.get(key(i)) ?? 0) + 1);
-const bg = new Set([...edge].filter(([, n]) => n >= 8).map(([k]) => k));
+// never the dark outline: Duradel's boots stand on the bottom edge, so their black sole outline counts ≥ 8 edge pixels
+const bg = new Set([...edge].filter(([k, n]) => n >= 8 && k.split(',').slice(0, 3).reduce((s, v) => s + +v, 0) >= 60).map(([k]) => k));
 const white = (i) => (a.data[i * 4] >= 245 && a.data[i * 4 + 1] >= 245 && a.data[i * 4 + 2] >= 245) || bg.has(key(i));
 const seen = new Uint8Array(W * H), st = [];
 for (let x = 0; x < W; x++) st.push(x, (H - 1) * W + x);
