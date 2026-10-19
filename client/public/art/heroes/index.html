@@ -15,6 +15,7 @@
 <script>
 // name, sheets (4 × 2 of 64-px frames), feet row on the 64-px frame, which way the art faces, status
 const ROSTER = [
+  { name: 'King Roald', idle: 'roald-idle-curated.png', walk: 'roald-walk-clean.png', feet: 59, faces: 'right', idleFps: 6, note: 'NEW — still take 1; idle + walk as generated, the still\'s crown stamped 1:1 into every frame (matched by his face) and the white wisps RD painted above it cleared' },
   { name: 'Gnome child', idle: 'gnome-idle-curated.png', walk: 'gnome-walk-clean.png', feet: 47, faces: 'left', idleFps: 6, note: 'approved — the meme (owner\'s reference): take 3 framed by take 1, shrunk 48 → 36, outline + face hand-cleaned; idle + walk as generated, the still\'s face stamped into every frame (RD made pupils + lips green), green specks cleared' },
   { name: 'Thurgo', idle: 'thurgo-idle-curated.png', walk: 'thurgo-walk-clean.png', feet: 48, faces: 'right', idleFps: 6, note: 'approved — take 1 shrunk 48 → 40 with RD k-centroid (dwarf size), boot outlines put back; idle = RD loop as generated (1 px breath) at 6 fps; walk as generated, frame 4\'s odd face replaced by frame 5\'s' },
   { name: 'Duradel', idle: 'duradel-idle-curated.png', walk: 'duradel-walk-clean.png', feet: 59, faces: 'left', idleFps: 5, note: 'approved — still framed by Durial321\'s still as input image (take 4); idle = breathing take 2, calm: frames 4 5 6 6 6 5 4 4 (1 px breath with holds; 3 dipped, 7 shrank a pauldron) at 5 fps; walk as generated, a blue artefact + white specks by the topknot cleared, mouth stamped from frame 0 into every frame (it moved)' },
@@ -29,7 +30,7 @@ const root = document.getElementById('roster');
 load('room-1x.png').then(async (room) => {
   // everyone side by side, each on the hero's floor line, facing the art's own way
   const all = await Promise.all(ROSTER.map((h) => load(h.idle)));
-  const order = ['Wise Old Man', 'Nieve', 'Durial321', 'Duradel', 'Thurgo', 'Gnome child', 'Bob the Cat'].map((n) => ROSTER.findIndex((h) => h.name === n)).filter((i) => i >= 0);
+  const order = ['Wise Old Man', 'Nieve', 'King Roald', 'Durial321', 'Duradel', 'Thurgo', 'Gnome child', 'Bob the Cat'].map((n) => ROSTER.findIndex((h) => h.name === n)).filter((i) => i >= 0);
   // the room repeats sideways as the roster grows (3 per room width), everyone evenly spaced on the floor line
   const tiles = Math.ceil(order.length / 3), W = room.width * tiles, inner = 30;
   const xs = order.map((_, k) => Math.round(inner + (k + 0.5) * (W - 2 * inner) / order.length));
