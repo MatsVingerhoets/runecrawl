@@ -12,6 +12,13 @@ const a = PNG.sync.read(fs.readFileSync(src)), F = 64;
 for (const s of strays) { const [x, y, f] = s.split(',').map(Number); const i = ((Math.floor(f / 4) * F + y) * a.width + (f % 4) * F + x) * 4; a.data[i + 3] = 0; }
 // FACE=x0,y0,x1,y1: near-white pixels inside that box (every frame) are strays, not eye whites (owner: Nieve's "2 white
 // pixels beneath her right eye") — they take their neighbours' most common colour
+// COPY="x,y,from:to1,to2;…": a face pixel RD drew in only some frames (Nieve's mouth at 33,22 exists in idle frames 6–7
+// only, so the loop showed it blinking) is copied from frame `from` into the others — the take's own pixel, nothing redrawn
+for (const t of process.env.COPY ? process.env.COPY.split(';') : []) {
+  const [xy, to] = [t.slice(0, t.lastIndexOf(':')), t.slice(t.lastIndexOf(':') + 1)]; const [x, y, from] = xy.split(',').map(Number);
+  const j = ((Math.floor(from / 4) * F + y) * a.width + (from % 4) * F + x) * 4;
+  for (const f of to.split(',').map(Number)) { const i = ((Math.floor(f / 4) * F + y) * a.width + (f % 4) * F + x) * 4; for (let c = 0; c < 4; c++) a.data[i + c] = a.data[j + c]; }
+}
 const fixes = process.env.FIX ? process.env.FIX.split(';') : [];
 if (process.env.FACE) {
   const [fx0, fy0, fx1, fy1] = process.env.FACE.split(',').map(Number);
