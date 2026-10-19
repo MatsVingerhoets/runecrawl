@@ -12,7 +12,9 @@ for (let x = 0; x < W; x++) for (const i of [x, (H - 1) * W + x]) edge.set(key(i
 for (let y = 0; y < H; y++) for (const i of [y * W, y * W + W - 1]) edge.set(key(i), (edge.get(key(i)) ?? 0) + 1);
 // never the dark outline: Duradel's boots stand on the bottom edge, so their black sole outline counts ≥ 8 edge pixels
 const bg = new Set([...edge].filter(([k, n]) => n >= 8 && k.split(',').slice(0, 3).reduce((s, v) => s + +v, 0) >= 60).map(([k]) => k));
-const white = (i) => (a.data[i * 4] >= 245 && a.data[i * 4 + 1] >= 245 && a.data[i * 4 + 2] >= 245) || bg.has(key(i));
+// STRICT=1 (white armour — Sir Amik Varze): only the painted edge colours count, so near-white highlights (252,245,247) on
+// the armour's edge stay
+const white = (i) => (!process.env.STRICT && a.data[i * 4] >= 245 && a.data[i * 4 + 1] >= 245 && a.data[i * 4 + 2] >= 245) || bg.has(key(i));
 const seen = new Uint8Array(W * H), st = [];
 for (let x = 0; x < W; x++) st.push(x, (H - 1) * W + x);
 for (let y = 0; y < H; y++) st.push(y * W, y * W + W - 1);
