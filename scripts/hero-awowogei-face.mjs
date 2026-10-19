@@ -1,0 +1,28 @@
+// Awowogei (team-characters-roster; take 3 framed by the wiki render): the face is an olive blob — his heavy brow,
+// squinting eyes and closed mouth (the render's look) go back in with the take's own colours: brow + mouth in its dark
+// olive-brown (72,64,48), eye slits in its outline black (3,3,2). White left from RD's background: pockets (≥ 3 px, between
+// crown and tail, inside the tail curl) become transparent, single white specks take their neighbours' colour.
+// Usage: node scripts/hero-awowogei-face.mjs <still64 in> <out>
+import fs from 'node:fs';
+import { PNG } from 'pngjs';
+const [src, out] = process.argv.slice(2);
+const a = PNG.sync.read(fs.readFileSync(src)), W = a.width, H = a.height;
+const i4 = (x, y) => (y * W + x) * 4;
+const white = (x, y) => x >= 0 && y >= 0 && x < W && y < H && a.data[i4(x, y) + 3] && a.data[i4(x, y)] > 230 && a.data[i4(x, y) + 1] > 230 && a.data[i4(x, y) + 2] > 230;
+const seen = new Set();
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  if (!white(x, y) || seen.has(`${x},${y}`)) continue;
+  const blob = [], st = [[x, y]]; seen.add(`${x},${y}`);
+  while (st.length) { const [px, py] = st.pop(); blob.push([px, py]); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${px + dx},${py + dy}`; if (!seen.has(k) && white(px + dx, py + dy)) { seen.add(k); st.push([px + dx, py + dy]); } } }
+  if (blob.length >= 3) for (const [bx, by] of blob) a.data[i4(bx, by) + 3] = 0;
+  else for (const [bx, by] of blob) { // neighbours' most common colour
+    const c = new Map(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const nx = bx + dx, ny = by + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H || white(nx, ny)) continue; const k = a.data.slice(i4(nx, ny), i4(nx, ny) + 4).join(); c.set(k, (c.get(k) ?? 0) + 1); }
+    const best = [...c].sort((p, q) => q[1] - p[1])[0]; if (best) a.data.set(best[0].split(',').map(Number), i4(bx, by));
+  }
+}
+const set = (pts, rgb) => { for (const [x, y] of pts) a.data.set([...rgb, 255], i4(x, y)); };
+set([[28, 30], [29, 30], [30, 30], [31, 30], [32, 30], [33, 30]], [72, 64, 48]); // heavy brow
+set([[28, 31], [29, 31], [31, 31], [32, 31]], [3, 3, 2]); // squinting eye slits
+set([[30, 31]], [138, 120, 59]); // the nose bridge between them, in the face's own olive
+set([[29, 34], [30, 34], [31, 34]], [72, 64, 48]); // closed mouth
+fs.writeFileSync(out, PNG.sync.write(a));
