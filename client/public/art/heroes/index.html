@@ -15,7 +15,7 @@
 <script>
 // name, sheets (4 × 2 of 64-px frames), feet row on the 64-px frame, which way the art faces, status
 const ROSTER = [
-  { name: 'Duradel', idle: 'duradel-idle-curated.png', walk: 'duradel-walk-clean.png', feet: 59, faces: 'left', note: 'NEW — still framed by Durial321\'s still as input image (take 4); idle retry = breathing take 2, frames 0 3 4 5 6 5 4 3 (shoulders + head rise and fall); walk as generated, a blue artefact + white specks by the topknot cleared' },
+  { name: 'Duradel', idle: 'duradel-idle-curated.png', walk: 'duradel-walk-clean.png', feet: 59, faces: 'left', idleFps: 5, note: 'NEW — still framed by Durial321\'s still as input image (take 4); idle = breathing take 2, calmer: frames 3 4 5 6 7 6 5 4 (head 2 px, the hunched frames left out) at 5 fps; walk as generated, a blue artefact + white specks by the topknot cleared' },
   { name: 'Durial321', idle: 'durial-idle-curated.png', walk: 'durial-walk-clean.png', feet: 59, faces: 'left', note: 'approved — retry with "a low flat green paper crown" (take 1 grew a cone hat); the crown is stamped 1:1 from frame 0 into every frame so it never changes; idle = frames 0 1 2 3 3 2 1 0 (4–7 stretch the head)' },
   { name: 'Bob the Cat', idle: 'bobN-idle-curated.png', walk: 'bobN-walk-clean.png', feet: 45, faces: 'right', note: 'approved — drawn natively small (34 canvas); idle = open-eyed frames 0 1 2 1 0 7 6 7; walk as generated, 3 red specks fixed' },
   { name: 'Nieve', idle: 'nieve-idle-curated.png', walk: 'nieve-walk2-clean.png', feet: 59, faces: 'right', note: 'approved' },
@@ -34,9 +34,8 @@ load('room-1x.png').then(async (room) => {
   const tcv = document.getElementById('together'); tcv.width = W; tcv.style.width = `${W * 3}px`; tcv.style.height = `${tcv.height * 3}px`;
   const tc = tcv.getContext('2d'); tc.imageSmoothingEnabled = false;
   const tick = (t) => {
-    const f = Math.floor(t / (1000 / FPS)) % 8;
     for (let t = 0; t < tiles; t++) tc.drawImage(room, t * room.width, 0);
-    order.forEach((i, k) => tc.drawImage(all[i], (f % 4) * FRAME, Math.floor(f / 4) * FRAME, FRAME, FRAME, xs[k] - FRAME / 2, FEET - ROSTER[i].feet, FRAME, FRAME));
+    order.forEach((i, k) => { const f = Math.floor(t / (1000 / (ROSTER[i].idleFps ?? FPS))) % 8; tc.drawImage(all[i], (f % 4) * FRAME, Math.floor(f / 4) * FRAME, FRAME, FRAME, xs[k] - FRAME / 2, FEET - ROSTER[i].feet, FRAME, FRAME); });
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -45,11 +44,11 @@ load('room-1x.png').then(async (room) => {
     const [idle, walk] = await Promise.all([load(h.idle), load(h.walk)]);
     root.insertAdjacentHTML('beforeend', `<h2>${h.name} <small>(${h.note})</small></h2><div class="row"></div>`);
     const row = root.lastElementChild;
-    const panel = (label, sheet, xAt, rightAt) => {
+    const panel = (label, sheet, xAt, rightAt, fps = FPS) => { // fps: per-character idle speed (idleFps)
       row.insertAdjacentHTML('beforeend', `<figure><canvas width="160" height="160"></canvas><figcaption>${label}</figcaption></figure>`);
       const c = row.lastElementChild.querySelector('canvas').getContext('2d'); c.imageSmoothingEnabled = false;
       const tick = (t) => {
-        const f = Math.floor(t / (1000 / FPS)) % 8, x = Math.round(xAt(t)) - FRAME / 2;
+        const f = Math.floor(t / (1000 / fps)) % 8, x = Math.round(xAt(t)) - FRAME / 2;
         const mirror = (rightAt(t) ? 'right' : 'left') !== h.faces;
         c.drawImage(room, 0, 0); c.save();
         if (mirror) { c.translate(x + FRAME, 0); c.scale(-1, 1); } else c.translate(x, 0);
@@ -59,7 +58,7 @@ load('room-1x.png').then(async (room) => {
       requestAnimationFrame(tick);
     };
     const LEG = 1400, phase = (t) => (t / LEG) % 2;
-    panel('Idle', idle, () => 80, () => h.faces === 'right');
+    panel(h.idleFps ? `Idle (${h.idleFps} fps)` : 'Idle', idle, () => 80, () => h.faces === 'right', h.idleFps ?? FPS);
     panel('Walk (in place)', walk, () => 80, () => h.faces === 'right');
     panel('Walk across and back', walk, (t) => (phase(t) < 1 ? 30 + phase(t) * 100 : 130 - (phase(t) - 1) * 100), (t) => phase(t) < 1);
   }
