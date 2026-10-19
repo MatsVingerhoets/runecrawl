@@ -30,6 +30,14 @@ else if (process.env.FACE === 'rd') {
   // default keeps a 2-px eye (25–26,31) like the right one; EYE=1 leaves a 1-px eye at 26,31, clear of the outline
   set([[31, 31], [25, 30]], [138, 120, 59]);
   if (process.env.EYE === '1') set([[25, 31]], [138, 120, 59]);
+  else if (process.env.EYE !== '2') {
+    // owner 2026-10-19: "move both eyes one pixel to the right, add a white pixel on the right of the black one for each
+    // eye" → each eye = black pupil + white to its right: left 26 black / 27 white, right 30 black / 31 white (RD's own
+    // white 254,254,253); the vacated 25 and 29 take the face olive
+    set([[25, 31], [29, 31]], [138, 120, 59]);
+    set([[26, 31], [30, 31]], [3, 3, 2]);
+    set([[27, 31], [31, 31]], [254, 254, 253]);
+  }
 }
 else if (process.env.FACE !== 'none') {
   set([[28, 30], [29, 30], [30, 30], [31, 30], [32, 30], [33, 30]], [72, 64, 48]); // heavy brow
