@@ -25,7 +25,7 @@ export function TeamLegend({ teams, myTeamId, shown, standing }: { teams: TeamTo
         const face = heroes.get(t.teamId) ? heroPortrait(heroes.get(t.teamId)!.id) : null;
         const lit = shown.includes(t.teamId);
         return (
-          <li key={t.teamId} className={`legend-row${lit ? ' is-shown' : ''}`} style={{ '--team': t.color } as CSSProperties} title={heroes.get(t.teamId)?.name}>
+          <li key={t.teamId} className={`legend-row${lit ? ' is-shown' : ''}${t.teamId === myTeamId ? ' is-mine' : ''}`} style={{ '--team': t.color } as CSSProperties} title={heroes.get(t.teamId)?.name}>
             <span className="legend-face">
               {face && <span style={{ width: PORTRAIT, height: PORTRAIT, backgroundImage: `url(${face.url})`, backgroundPosition: `${-face.x}px ${-face.y}px` }} />}
             </span>
