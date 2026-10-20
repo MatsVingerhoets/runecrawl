@@ -2,6 +2,7 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-20 — **Legend names shrink to fit instead of ending in "…" (owner: "i want to be able to see all team names").** `FitName` in `TeamLegend.tsx` steps a long name's font down 1 px at a time, to 12 px at the smallest, and re-measures when the row resizes. Short names keep the full 22 px.
 - 2026-10-20 — **The play screen reads in Jersey 10; Tiny5 is gone from the HUD.** Owner: the UI font "its so hard to read", and picked Jersey 10, already the speech bubble's and the modals' face, without a comparison round. Jersey 10 runs smaller than Tiny5 at the same px, so the panel text went up 2–4 px. The board's Pixi text (labyrinth plate titles) is still Tiny5 for now.
 - 2026-10-20 — **The event card shows start, end and a live countdown, not team count or rank.** Owner: the team count is "a bit useless when you can see all of them on the left", and so is the rank. The countdown runs in days, hours, minutes and seconds (to the start before the event begins).
 - 2026-10-20 — **The hotbar runs across the full width under the three columns, not under the board alone.** Ten slots at the owner's 3× need about 1230 px, and the board column is about 600 px at 1280, so under the board the bar would lose its stone art. Across the bottom it gets 10 slots at 1280 and 16 at 1920, aligned with the column edges. The owner approved the mockup with it ("the ratios look good"). Rules moved from the event card into the header navigation (owner).

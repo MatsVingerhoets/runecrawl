@@ -118,7 +118,7 @@ body { margin: 0; }
 .legend-row.is-shown { opacity: 1; }
 .legend-face { flex: none; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid var(--team); border-radius: 50%; background: #0f0b08; overflow: hidden; position: relative; }
 .legend-face > span { position: absolute; left: 0; top: 0; transform: translate(0, 1px) scale(2); transform-origin: 0 0; background-repeat: no-repeat; image-rendering: pixelated; }
-.legend-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend-name { white-space: nowrap; overflow: hidden; min-width: 0; flex: 0 1 auto; } /* FitName shrinks a long name to fit, no ellipsis (owner 2026-10-20) */
 .legend-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .legend-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .legend-medal { flex: none; width: 16px; height: 16px; border-radius: 50%; color: #221c16; font-size: 12px; line-height: 16px; text-align: center; box-shadow: inset 0 0 0 1px #0f0b08; }

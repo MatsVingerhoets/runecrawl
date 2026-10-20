@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useLayoutEffect, useRef } from 'react';
 import type { TeamToken } from '@runecrawl/shared';
 import { agoLabel } from './ago';
 import { PORTRAIT, assignHeroes, heroPortrait } from './art';
@@ -31,7 +31,7 @@ export function TeamLegend({ teams, myTeamId, shown, standing }: { teams: TeamTo
             </span>
             <span className="legend-text">
               <span className="legend-line">
-                <span className="legend-name">{t.name.replace(/^team\s+/i, '')}</span>
+                <FitName text={t.name.replace(/^team\s+/i, '')} />
                 {t.teamId === myTeamId && <span className="legend-note">you</span>}
                 {standing?.[t.teamId]?.medal && <span className="legend-medal" style={{ background: MEDALS[standing[t.teamId]!.medal!] }}>{standing[t.teamId]!.medal}</span>}
               </span>
@@ -43,4 +43,26 @@ export function TeamLegend({ teams, myTeamId, shown, standing }: { teams: TeamTo
       })}
     </ul>
   );
+}
+
+/** Owner 2026-10-20: every team name shows in full — a name too long for its row steps its font size down (1 px at a
+ * time, to NAME_MIN) until it fits, instead of ending in "…"; re-measured when the row's width changes. */
+const NAME_MIN = 12;
+function FitName({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.fontSize = '';
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth && size > NAME_MIN) el.style.fontSize = `${--size}px`;
+    };
+    fit();
+    void document.fonts?.ready.then(fit); // Jersey 10 may land after the first measure
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    ro?.observe(el.parentElement ?? el);
+    return () => ro?.disconnect();
+  }, [text]);
+  return <span ref={ref} className="legend-name">{text}</span>;
 }
