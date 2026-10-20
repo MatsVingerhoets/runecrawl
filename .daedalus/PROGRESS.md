@@ -5,6 +5,12 @@
 
 ## Current focus
 
+### FOCUS 2026-10-20 (latest) — play-screen layout (discovery done, confirmed by the owner)
+- **Result:** FEATURES #36 + DECISIONS (three entries, 2026-10-20). Three columns: legend left; board + hotbar middle; event card / task card / active effects right. Latest drops removed; slain count + time per team, no boss names; standing = rooms cleared, then end-boss finish order; Rules scroll from the event card.
+- **Done the same day:** frames at 2× (`--frame-k`); desktop only (phone criteria removed from the tickets).
+- **Next step:** break #36 into tickets (owner's call), then a **mockup at 1920 × 950** (and 1280) to approve before building. Likely first tickets: layout shell (columns + grid + frames), event card + standing (needs `ends_at` and a standing in the view), legend slain line + medals, drops card removal.
+- **Open questions:** rules scroll content (generated from the rules vs owner text); header (thin bar or into the event card); how "rooms cleared" counts across labyrinths.
+
 ### UPDATE 2026-10-20 (later) — team legend (ticket `team-legend`, done; owner has not reviewed it yet)
 - **Done:** name plates removed from the board (they covered the enemy/chest). Every character stands on a ring in its team colour. `client/src/game/TeamLegend.tsx` is a column left of the board (PixiBoard renders `.board-row` = legend + `.pixi-host`). Each row has the character's face, the team name, "you" for your own team (listed first) and "seen …" for sightings. A row is lit while that character is on screen (`visibleTicker` in PixiBoard, every 200 ms) and dimmed otherwise. The portrait crop is `heroPortrait()` / `HeroCharacter.face`. Feet are anchored with `HeroCharacter.cx`, which fixed the gnome child / Bob / Thurgo standing off their ring. On the play screen the legend uses the stone frame (`.game .team-legend`). DECISIONS has both entries.
 - **Next:** owner review at https://runecrawl-dev.matsv.me/preview?scene=hotbar (play layout) and https://runecrawl-dev.matsv.me/preview?scene=content&heroes=1. Possible follow-ups: legend at 1920, many teams (10 rows ≈ 440 px, scrolls). Then `anim-03-hero-run` as below.
