@@ -1,6 +1,5 @@
 import { type CSSProperties, useLayoutEffect, useRef } from 'react';
 import type { TeamToken } from '@runecrawl/shared';
-import { agoLabel } from './ago';
 import { PORTRAIT, assignHeroes, heroPortrait } from './art';
 
 /**
@@ -13,7 +12,6 @@ import { PORTRAIT, assignHeroes, heroPortrait } from './art';
  * which boss: that would give a rival's position away) and a medal once the team has beaten the end boss.
  */
 export interface LegendStanding { rooms: number; medal?: 1 | 2 | 3; members?: string[] }
-const PLACE = { 1: '1st', 2: '2nd', 3: '3rd' } as const;
 const MEDALS = { 1: '#e8b830', 2: '#c0c8d0', 3: '#c07838' } as const;
 export function TeamLegend({ teams, myTeamId, shown, standing }: { teams: TeamToken[]; myTeamId: string; shown: string[]; standing?: Record<string, LegendStanding> }) {
   const heroes = assignHeroes(teams.map((t) => t.teamId)); // the board's own assignment
@@ -37,7 +35,7 @@ export function TeamLegend({ teams, myTeamId, shown, standing }: { teams: TeamTo
                 {standing?.[t.teamId]?.medal && <span className="legend-medal" style={{ background: MEDALS[standing[t.teamId]!.medal!] }}>{standing[t.teamId]!.medal}</span>}
               </span>
             </span>
-            <TeamTip team={t} character={heroes.get(t.teamId)?.name} standing={standing?.[t.teamId]} lit={lit} />
+            <TeamTip team={t} standing={standing?.[t.teamId]} />
           </li>
         );
       })}
@@ -71,17 +69,14 @@ function FitName({ text }: { text: string }) {
 export const roomsCompleted = (n: number): string => `${n} ${n === 1 ? 'room' : 'rooms'} completed`;
 
 /** Owner 2026-10-20: the row is just face + name; hovering (or focusing) it shows the team's details in the HUD's retro
- * tooltip — its character, members, rooms completed, an end-boss place, and where it stands right now (on screen / out of
- * view / a Tracking Rune sighting). Never a room, boss or labyrinth of a rival. */
-function TeamTip({ team, character, standing, lit }: { team: TeamToken; character?: string; standing?: LegendStanding; lit: boolean }) {
+ * tooltip — its members and rooms completed (the owner dropped the character, end-boss and where-it-is lines). Never a room,
+ * boss or labyrinth of a rival. */
+function TeamTip({ team, standing }: { team: TeamToken; standing?: LegendStanding }) {
   return (
     <span className="legend-tip" role="tooltip">
       <span className="legend-tip-name">{team.name}</span>
-      {character && <span className="legend-tip-row">Plays as {character}</span>}
       {standing?.members && standing.members.length > 0 && <span className="legend-tip-row"><span className="legend-tip-k">Members</span> {standing.members.join(', ')}</span>}
       {standing && <span className="legend-tip-row">{roomsCompleted(standing.rooms)}</span>}
-      {standing?.medal && <span className="legend-tip-row legend-tip-gold">Beat the end boss — {PLACE[standing.medal]}</span>}
-      <span className="legend-tip-dim">{team.ghost ? `Seen ${agoLabel(team.ghost.at)} (Tracking Rune)` : lit ? 'On your screen' : 'Out of view'}</span>
     </span>
   );
 }

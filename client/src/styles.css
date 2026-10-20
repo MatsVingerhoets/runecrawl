@@ -125,8 +125,6 @@ body { margin: 0; }
 .legend-tip-name { color: var(--team); font-size: 28px; filter: brightness(1.25); }
 .legend-tip-row { color: #e8d9b0; font-size: 22px; }
 .legend-tip-k { color: #8a7a5a; }
-.legend-tip-gold { color: #ffb000; }
-.legend-tip-dim { color: #8a7a5a; font-size: 20px; }
 .legend-row:hover .legend-face, .legend-row:focus-visible .legend-face { box-shadow: 0 0 0 2px #e8d9b0; }
 .legend-row > :not(.legend-tip) { opacity: 0.4; transition: opacity 0.3s; } /* an off-screen team dims, its hover card does not */
 .legend-row.is-shown > * { opacity: 1; }
