@@ -28,3 +28,5 @@ Acceptance criteria:
 **Test scenarios:**
 - Given two standing clears, when the board renders, then two marks show in place order with the right team colours.
 - Given a voided clear, then its mark is gone after the next view.
+
+2026-10-20 (layout discovery, owner): the placement shows as a gold / silver / bronze medal next to the team in the legend. It is built in `layout-03-legend-slain-and-medals`; a board mark in the boss room stays open.

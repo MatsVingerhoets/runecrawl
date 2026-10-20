@@ -1,0 +1,14 @@
+---
+title: Add slain counts, standing order and medals to the legend
+status: todo
+created: 2026-10-20
+updated: 2026-10-20
+---
+
+Every legend row shows "7 slain · 12m ago": rooms cleared and when the last one was cleared. It never names the boss or room, because that would give a rival's position away (owner 2026-10-20). Rows run in standing order (`layout-02`), and a gold / silver / bronze medal marks a team that beat the end boss (`bossStandings`). This settles the form question in `boss-reward-03-placement-badge`.
+
+Acceptance criteria:
+- [ ] `TeamToken` (or the view) carries `slain` and `lastSlainAt` for every team, and nothing more (view test: no room, boss or labyrinth of a rival leaks)
+- [ ] Legend sorted by standing; own row marked "you"; medals follow `bossStandings` and drop off for voided clears
+- [ ] Live: a rival's clear updates their row without a reload (WS refresh)
+- [ ] Typecheck, lint and the full suite pass; checked at 1280 and 1920
