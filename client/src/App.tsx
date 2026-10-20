@@ -7,7 +7,9 @@ import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
 import { HudSide, TaskPlaque, useHudScale } from './game/Hud';
-import { TeamPanel } from './game/TeamPanel';
+import { ActiveEffectsCard } from './game/TeamPanel';
+import { TeamLegend } from './game/TeamLegend';
+import { EventCard, RulesModal } from './game/EventCard';
 import { hereAction } from './game/hud';
 import { ItemModal } from './game/ItemModal';
 import { ModalSprite } from './game/ModalFrame';
@@ -87,6 +89,8 @@ export function App() {
   const auth = useMe();
   const [speech, setSpeech] = useState<Speech | null>(null); // the hero's speech bubble (refusals, stale clicks)
   const [hudRef, hudVars, hudSlots] = useHudScale(); // hud-05: ×4 slots, as many as fit the row (owner 2026-10-04)
+  const [legendShown, setLegendShown] = useState<string[]>([]); // layout-01: the teams whose character is on screen (PixiBoard onShown)
+  const [rulesOpen, setRulesOpen] = useState(false); // layout-01: the rules scroll, from the header navigation
   const [previewModal, setPreviewModal] = useState(true); // dev: the item-modal scene after Cancel
   // dev: barrier-04 — `/preview?unlock=<s>` opens the preview's locked doors after <s> seconds, like a rune used while we watch (the live dissolve)
   const [unlocked, setUnlocked] = useState(false);
@@ -373,7 +377,7 @@ export function App() {
         <main className="game" style={{ minHeight: 0, paddingTop: '16rem' }}>
           <div className="play-bottom">
             <div className="play-task"><TaskPlaque view={previewView} /></div>
-            <TeamPanel view={effectsView} />
+            <ActiveEffectsCard view={effectsView} />
           </div>
         </main>
       );
@@ -436,7 +440,7 @@ export function App() {
 
   const me = auth.me;
   return (
-    <main className="game">
+    <main className="game play3"> {/* layout-01 (FEATURES #36): the three-column play screen */}
       <header className="topbar">
         <span className="brand">{APP_NAME}</span>
         <span className="who">
@@ -451,21 +455,25 @@ export function App() {
         </span>
         <nav>
           {me.isAdmin && (
-            <label className="reveal" title="Admin preview: show every cell (players always see fog)">
-              <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> reveal board
-            </label>
+            <details className="menu"> {/* layout-01: the admin's tools in one menu, so the header stays one line */}
+              <summary title="Admin tools">Admin</summary>
+              <div className="menu-panel menu-admin">
+                <a href="/admin">Dungeon master</a>
+                <label className="reveal" title="Admin preview: show every cell (players always see fog)">
+                  <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> reveal board
+                </label>
+                {import.meta.env.DEV && (
+                  <label className="reveal" title="Dev only: walk through any passage, ignoring tasks, locked doors and one-way arrows">
+                    <input type="checkbox" checked={freeMoveOn} onChange={(e) => setFreeMove(e.target.checked)} /> free move
+                  </label>
+                )}
+                <label className="reveal" title="Admin dev aid: the old text panel under the board (players never see it)">
+                  <input type="checkbox" checked={textPanel} onChange={(e) => setTextPanel(e.target.checked)} /> text panel
+                </label>
+              </div>
+            </details>
           )}
-          {import.meta.env.DEV && me.isAdmin && (
-            <label className="reveal" title="Dev only: walk through any passage, ignoring tasks, locked doors and one-way arrows">
-              <input type="checkbox" checked={freeMoveOn} onChange={(e) => setFreeMove(e.target.checked)} /> free move
-            </label>
-          )}
-          {me.isAdmin && (
-            <label className="reveal" title="Admin dev aid: the old text panel under the board (players never see it)">
-              <input type="checkbox" checked={textPanel} onChange={(e) => setTextPanel(e.target.checked)} /> text panel
-            </label>
-          )}
-          {me.isAdmin && <a href="/admin">Dungeon master</a>}
+          <button type="button" className="link" onClick={() => setRulesOpen(true)}>Rules</button> {/* layout-01: rules in the navigation (owner 2026-10-20) */}
           <details className="menu"> {/* hud-04: Dink setup moved off the play screen into a small header menu */}
             <summary title="Dink setup">Setup</summary>
             <div className="menu-panel">
@@ -486,25 +494,30 @@ export function App() {
       {toast && <Toast entry={toast} onClose={() => setToast(null)} />}
       {game ? (
         <>
-          {game.event && view && <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode ?? portalMode} onTarget={portalMode ? setPortalPick : onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} />} {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
           {game.event && view && (
-            <div className="hud-row" ref={hudRef} style={hudVars}> {/* owner 2026-10-04: the hotbar alone, full width: ×4 slots, more of them on wider windows */}
-              <Hotbar view={devInventory ? { ...view, state: { ...view.state, inventory: devInventory } } : view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} slots={hudSlots} />
-            </div>
-          )}
-          {game.event && view && (
-            <div className="play-bottom"> {/* owner 2026-10-04: the task card moved down beside the team panel's two cards */}
-              <div className="play-task">
-                <TaskPlaque view={view} hover={hovered} />
-                <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}
+            <div className="play3-grid"> {/* layout-01: teams left, board middle, event / task / effects right, the hotbar across the bottom */}
+              <aside className="play3-left"><TeamLegend teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} shown={legendShown} /></aside>
+              <div className="play3-mid">
+                <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode ?? portalMode} onTarget={portalMode ? setPortalPick : onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers noLegend onShown={setLegendShown} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} /> {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
               </div>
-              <TeamPanel view={devEffects ? { ...view, activeEffects: devEffects } : view} /> {/* team-panel-01: latest drops + active effects */}
+              <aside className="play3-right">
+                <EventCard name={game.event.name} endsAt={game.event.endsAt} teams={new Set((game.teams ?? []).map((t) => t.teamId)).size} rank={null} /> {/* the rank comes with layout-02 */}
+                <div className="play-task">
+                  <TaskPlaque view={view} hover={hovered} />
+                  <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}
+                </div>
+                <ActiveEffectsCard view={devEffects ? { ...view, activeEffects: devEffects } : view} /> {/* team-panel-02; the latest-drops card left the play screen (owner 2026-10-20) */}
+              </aside>
+              <div className="hud-row play3-bar" ref={hudRef} style={hudVars}> {/* ten 3× slots need ~1230 px: the full width, under all three columns */}
+                <Hotbar view={devInventory ? { ...view, state: { ...view.state, inventory: devInventory } } : view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} slots={hudSlots} />
+              </div>
             </div>
           )}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
           {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} />} {/* reward-02 */}
           {view && specialHere && roomHidden !== specialHere.id && !rewardShowing && !targetMode && !pendingTarget && !portalMode && !(boss.open && boss.prompt) && <SpecialRoomModal key={specialHere.id} view={view} room={specialHere} onAction={onRoomAction} onAim={onAimPortal} onClose={() => setRoomHidden(specialHere.id)} />} {/* room-types-03 */}
           {view && specialHere && portalMode && portalPick && <SpecialRoomModal key={`travel-${portalPick}`} view={view} room={specialHere} confirm={portalTravelAction(view, portalPick)} onAction={onRoomAction} onBack={() => setPortalPick(null)} onClose={cancelPortal} />} {/* room-types-16: Back returns to the pick */}
+          {rulesOpen && <RulesModal onClose={() => setRulesOpen(false)} />}
           {leaveHall && <HallLeaveModal trial={leaveHall.trial} onLeave={() => { onMove(leaveHall.to); setLeaveHall(null); }} onStay={() => setLeaveHall(null)} />} {/* ca-07 */}
           {!game.event && <p className="status">No event is running, or you are not on a team yet.</p>}
           {error && <div className="toast toast-error" role="alert">{error}</div>} {/* hud-04: a failed action, where the panel used to print it */}

@@ -1,6 +1,6 @@
 ---
 title: Add a roster of 10 OSRS team characters with idle and run animations
-status: doing
+status: todo
 created: 2026-09-27
 updated: 2026-10-20
 ---
@@ -35,3 +35,5 @@ Acceptance criteria:
 - Given 12 teams, then characters repeat only after all 10 are used.
 
 **Progress (2026-10-20):** all 10 approved; hero atlas `client/public/tiles/heroes-64.{png,json}` built from `art/heroes-manifest.json` (sheets in `art/gen/heroes/<id>_{idle,walk}.png`); `HERO_ROSTER` (feet, head, faces, idleFps) + `heroFrames` + `assignHeroes` in `client/src/game/art.ts`; board tokens play the idle loop with the plate over the head. **Left:** mirroring by move direction and the walk loop between rooms on the board (belongs with `anim-03-hero-run`), the 1920 capture.
+
+2026-10-20: back to todo while `layout-01` runs. All 10 characters are approved and on the board; only the 1920 capture box is open (`scripts/cdp-cap.mjs` with `DSF=0.67` captures the layout at 1920, but the board's WebGL comes out blank at that size).

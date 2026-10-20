@@ -179,6 +179,13 @@ button.link:hover { background: none; color: #e8d9b0; }
 .topbar .menu-panel { position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 45; width: min(92vw, 30rem); padding: 0.7rem 0.9rem; background: #2c1f10; color: #8a7a5a; border: 2px solid #d0a048; box-shadow: 0 4px 0 #0b0806; text-align: left; font-size: 1rem; }
 .topbar .menu-panel p { margin: 0 0 0.5rem; }
 .topbar .menu-panel strong { color: #e8d9b0; }
+/* layout-01 (owner 2026-10-20, "nothing lines up"): the header is one line — Rules, Admin, Setup and Log out read alike */
+.topbar .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.topbar nav { flex: none; }
+.topbar nav > a, .topbar .menu > summary { color: #e8d9b0; text-decoration: none; }
+.topbar nav > a:hover, .topbar .menu > summary:hover, .topbar .menu[open] > summary { color: #ffb000; }
+.topbar .menu-admin { width: auto; min-width: 13rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.topbar .menu-admin a { color: #ffb000; }
 .topbar .menu-panel code { display: block; padding: 0.5rem; background: #221c16; color: #e8d9b0; word-break: break-all; user-select: all; }
 .toast-error { top: 5.5rem; border-color: #ff7b5c; cursor: default; }
 /* dev spec viewer (/content-kit, /room-kit) */
