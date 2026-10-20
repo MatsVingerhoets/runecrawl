@@ -1,7 +1,8 @@
 // Awowogei (team-characters-roster): after the still's hat is stamped into every frame, bits of the "second tail" RD grew
 // out of the hat band are left floating beside the hat. Every opaque piece not connected (8-way) to the frame's main
 // figure is cleared; nothing is redrawn.
-// TEAL=1 also gives RD's teal specks (blue > red + 15) their neighbours' most common colour (transparent at the edge).
+// TEAL=1 also gives RD's teal specks (blue > red + 15) their neighbours' most common colour (transparent at the edge);
+// PURPLE=1 does the same for RD's magenta/purple artefacts (blue > green + 25 and red > green + 15 — Sir Amik's walk).
 // Usage: node scripts/hero-detached-clear.mjs <sheet> <out> [maxPieceSize=60]
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -28,8 +29,9 @@ for (let f = 0; f < a.width / F * (a.height / F); f++) {
   for (const p of cleared) for (const [x, y] of p) a.data[px(f, x, y) + 3] = 0;
   console.log('frame', f, 'pieces', pieces.map((p) => p.length).join(' '), '→ cleared', cleared.length);
 }
-if (process.env.TEAL) {
-  const W = a.width, teal = (i) => a.data[i + 3] && a.data[i + 2] > a.data[i] + 15, fixes = [];
+if (process.env.TEAL || process.env.PURPLE) {
+  const W = a.width, fixes = [];
+  const teal = (i) => a.data[i + 3] && (process.env.PURPLE ? a.data[i + 2] > a.data[i + 1] + 25 && a.data[i] > a.data[i + 1] + 15 : a.data[i + 2] > a.data[i] + 15);
   for (let y = 0; y < a.height; y++) for (let x = 0; x < W; x++) {
     const i = (y * W + x) * 4; if (!teal(i)) continue;
     const c = new Map();
