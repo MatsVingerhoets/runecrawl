@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 const ClearWalk = lazy(() => import('./game/ClearWalk')); // dev preview only (scene=walk): pulls the board generator in
+const HeroScene = lazy(() => import('./game/HeroScene')); // dev preview only (scene=heroes): the 10 team characters idling + walking
 import { APP_NAME, caById, ITEM_DEFS, newRivalEntries, type ActiveEffect, type FeedEntry, type Me, type MeResponse, type Rarity, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
@@ -325,6 +326,7 @@ export function App() {
     const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
     if (scene === 'fog-b') return <FogWalk />;
     if (scene === 'boss-door') return <DoorScene />;
+    if (scene === 'heroes' || scene === 'heroes-walk') return <main className="splash"><h1>{APP_NAME}</h1><Suspense fallback={null}><HeroScene walk={scene === 'heroes-walk'} /></Suspense></main>; // team-characters-roster
     // dev: team-panel-03 — the bottom row with `effects=N` sample effects (icon chips, tooltips, "+N"); `tip=<i>` opens chip i's tooltip
     // dev: item-anim-01 — the cloak at every rarity side by side: one shared animation, told apart by colour family
     if (scene === 'showcase-auras') {
