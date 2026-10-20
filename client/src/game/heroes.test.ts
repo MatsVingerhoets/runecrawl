@@ -33,6 +33,7 @@ describe('assignHeroes', () => {
     for (const h of HERO_ROSTER) {
       expect(h.head).toBeLessThan(h.feet);
       expect(h.feet).toBeLessThan(64);
+      for (const v of h.face) expect(v >= 10 && v <= 54).toBe(true); // the portrait square stays inside the frame
       expect(Number.isInteger(h.cx) && h.cx > 0 && h.cx < 64).toBe(true); // whole px: the sprite stays on the pixel grid
       expect(['left', 'right']).toContain(h.faces);
     }

@@ -65,6 +65,8 @@ export interface HeroCharacter {
   /** the feet's centre column in the frame (RD drew the small characters left of the frame centre): the token's anchor x */
   cx: number;
   head: number;
+  /** the face's centre in the idle loop's first frame: the legend portrait is the PORTRAIT-px square around it */
+  face: [number, number];
   faces: 'left' | 'right';
   idleFps: number;
 }
@@ -73,16 +75,16 @@ export const HERO_FRAME = 64;
 export const HERO_WALK_FPS = 8;
 /** Values from the owner-approved roster page (client/public/art/heroes/index.html); cx = the idle loop's mean feet centre (heroes-64), whole px so the sprite stays on the pixel grid; head = the sprite's top over its head columns (Bob: his ears, not the raised tail). */
 export const HERO_ROSTER: readonly HeroCharacter[] = [
-  { id: 'wise_old_man', name: 'Wise Old Man', feet: 58, cx: 32, head: 14, faces: 'left', idleFps: 8 },
-  { id: 'nieve', name: 'Nieve', feet: 59, cx: 32, head: 14, faces: 'right', idleFps: 8 },
-  { id: 'bob', name: 'Bob the Cat', feet: 45, cx: 24, head: 18, faces: 'right', idleFps: 8 },
-  { id: 'durial321', name: 'Durial321', feet: 59, cx: 32, head: 10, faces: 'left', idleFps: 8 },
-  { id: 'duradel', name: 'Duradel', feet: 59, cx: 34, head: 10, faces: 'left', idleFps: 5 },
-  { id: 'thurgo', name: 'Thurgo', feet: 48, cx: 26, head: 15, faces: 'right', idleFps: 6 },
-  { id: 'gnome_child', name: 'Gnome child', feet: 47, cx: 26, head: 11, faces: 'left', idleFps: 6 },
-  { id: 'king_roald', name: 'King Roald', feet: 59, cx: 32, head: 9, faces: 'right', idleFps: 6 },
-  { id: 'awowogei', name: 'Awowogei', feet: 59, cx: 32, head: 11, faces: 'left', idleFps: 6 },
-  { id: 'sir_amik_varze', name: 'Sir Amik Varze', feet: 59, cx: 32, head: 13, faces: 'left', idleFps: 6 },
+  { id: 'wise_old_man', name: 'Wise Old Man', feet: 58, cx: 32, head: 14, face: [33, 25], faces: 'left', idleFps: 8 },
+  { id: 'nieve', name: 'Nieve', feet: 59, cx: 32, head: 14, face: [30, 21], faces: 'right', idleFps: 8 },
+  { id: 'bob', name: 'Bob the Cat', feet: 45, cx: 24, head: 18, face: [33, 23], faces: 'right', idleFps: 8 },
+  { id: 'durial321', name: 'Durial321', feet: 59, cx: 32, head: 10, face: [32, 21], faces: 'left', idleFps: 8 },
+  { id: 'duradel', name: 'Duradel', feet: 59, cx: 34, head: 10, face: [33, 20], faces: 'left', idleFps: 5 },
+  { id: 'thurgo', name: 'Thurgo', feet: 48, cx: 26, head: 15, face: [29, 22], faces: 'right', idleFps: 6 },
+  { id: 'gnome_child', name: 'Gnome child', feet: 47, cx: 26, head: 11, face: [26, 25], faces: 'left', idleFps: 6 },
+  { id: 'king_roald', name: 'King Roald', feet: 59, cx: 32, head: 9, face: [32, 21], faces: 'right', idleFps: 6 },
+  { id: 'awowogei', name: 'Awowogei', feet: 59, cx: 32, head: 11, face: [26, 32], faces: 'left', idleFps: 6 },
+  { id: 'sir_amik_varze', name: 'Sir Amik Varze', feet: 59, cx: 32, head: 13, face: [28, 21], faces: 'left', idleFps: 6 },
 ];
 
 let source: TextureSource | null = null;
@@ -246,6 +248,17 @@ export function heroFrames(id: string, loop: 'idle' | 'walk'): Texture[] | null 
     frames.push(t);
   }
   return frames;
+}
+
+/** The legend's head portrait (team-legend): a PORTRAIT-px square of the idle loop's first frame around the face, as a
+ * spot in the hero atlas image (CSS background) — null when the hero atlas is missing. */
+export const PORTRAIT = 20;
+export function heroPortrait(id: string): { url: string; x: number; y: number } | null {
+  const c = HERO_ROSTER.find((h) => h.id === id);
+  const f = heroFrames(id, 'idle')?.[0]?.frame;
+  if (!c || !f) return null;
+  const image = heroAtlas?.data.meta.image; // the versioned sheet name (cache-busted like the board's)
+  return { url: image ? `/tiles/${image}` : HERO_ATLAS_URL.replace(/\.json$/, '.png'), x: f.x + c.face[0] - PORTRAIT / 2, y: f.y + c.face[1] - PORTRAIT / 2 };
 }
 
 const hash = (s: string): number => {

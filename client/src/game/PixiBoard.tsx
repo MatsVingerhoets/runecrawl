@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, Texture, type Ticker, Rectangle } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
-import { agoLabel } from './ago';
+import { TeamLegend } from './TeamLegend';
 import { posKey } from './hotbarUse';
-import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
+import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
@@ -45,7 +45,7 @@ const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (o
  */
 const KIT_TINT: Record<LabyrinthTheme, number> = { toa: 0xffffff, cox: 0xa4c2a0, tob: 0xd8949f };
 const WALL_PLACEHOLDER = 0x3a2c18;
-const GHOST_ALPHA = 0.5; // sys-07: a sighting's hero is see-through; its plate says when it was seen // flat band under the wall strips (shows through until every part exists)
+const GHOST_ALPHA = 0.5; // sys-07: a sighting's hero is see-through; the legend says when it was seen // flat band under the wall strips (shows through until every part exists)
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -58,7 +58,7 @@ export interface PixiBoardProps {
   revealAll?: boolean;
   /** Dev scenes: how many labyrinths to draw (the live board draws LABYRINTHS_SHOWN). */
   labyrinthsShown?: number;
-  /** What our hero says: a speech bubble over its name plate (hotbar feedback, owner 2026-10-01). */
+  /** What our hero says: a speech bubble over its head (hotbar feedback, owner 2026-10-01). */
   speech?: Speech | null;
   /** Select mode (sys-12): the item being aimed and the rooms it can be used on; tap-to-move is off meanwhile. */
   targetMode?: { item: string; valid: string[] } | null;
@@ -71,6 +71,8 @@ export interface PixiBoardProps {
   clearBarriers?: boolean;
   /** The pointer entered a room (its id) or left it (null). */
   onHover?: (room: string | null) => void;
+  /** team-legend: no legend beside the board (dev scenes that frame a single room) */
+  noLegend?: boolean;
 }
 
 interface Scene {
@@ -88,14 +90,16 @@ interface Scene {
   doorObjs: DoorObj[];
   /** this draw's breathing room lights (crypt-06), driven by lightTicker */
   lightObjs: LightObj[];
-  /** the speech bubble layer (screen space, over the board) and where our hero's name plate tops out this draw (world px) */
+  /** the speech bubble layer (screen space, over the board) and where our hero's head tops out this draw (world px) */
   speech: { layer: Container; id: number | null; heroTop: { x: number; y: number } | null; hide: number | null;
     /** the bubble's anchor (tail tip) inside its box, and the last remark that already faded (never shown again) */
     tip: { x: number; y: number }; faded: number | null;
     /** hud-02: the bubble's width and tail, so placeSpeech can keep it on screen near the board's edges and re-aim the tail */
     box?: { w: number; cx: number; tailAt: number; drawTail: (tx: number) => void } };
-  /** this draw's team name plates: counter-scaled on zoom-out so the names keep their size on screen (plateTicker) */
-  plates: Container[];
+  /** team-legend: this draw's characters (world px, feet) and the teams last reported on screen (visibleTicker) */
+  spots: { teamId: string; x: number; y: number }[];
+  shown: string;
+  onShown?: (ids: string[]) => void;
   /** select mode (sys-12): the current mode + callback (read by the cell taps), this draw's cells and rects, the highlight layer and its pulsing outlines */
   target: { mode: { item: string; valid: string[] } | null; onTarget?: (room: string) => void };
   cells: Map<string, { c: Container; cursor: string }>;
@@ -342,11 +346,13 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover, noLegend = false }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech, clearBarriers });
   const centeredOnce = useRef(false);
+  const [ready, setReady] = useState(false);
+  const [shown, setShown] = useState<string[]>([]); // team-legend: the teams whose character is on screen (visibleTicker)
 
   useEffect(() => {
     const host = hostRef.current!;
@@ -366,17 +372,18 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const speechLayer = new Container(); // screen space, over the board: the bubble keeps its size at any zoom
       world.addChild(layer);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, plates: [], target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], shown: '', onShown: setShown, target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
       app.ticker.add(doorTicker(scene));
       app.ticker.add(lightTicker(scene));
       app.ticker.add(speechTicker(scene));
-      app.ticker.add(plateTicker(scene));
+      app.ticker.add(visibleTicker(scene));
       app.ticker.add(targetTicker(scene));
       installPanZoom(app, world);
       draw(scene, latest.current, centeredOnce);
+      setReady(true); // the legend's portraits need the hero atlas
     })();
     const onVisible = () => { if (!document.hidden && sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce); }; // a waiting boss sequence starts
     document.addEventListener('visibilitychange', onVisible);
@@ -422,7 +429,12 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
     if (targetMode && !was) frameTargets(sceneRef.current, [latest.current.view.state.currentRoom, ...targetMode.valid]); // room-types-16: a far portal comes into view
   }, [targetMode, onTarget]);
 
-  return <div ref={hostRef} className="pixi-host" />;
+  return (
+    <div className="board-row"> {/* team-legend: the teams in a column beside the board, never over it */}
+      {ready && !noLegend && teams.length > 0 && <TeamLegend teams={teams} myTeamId={myTeamId} shown={shown} />}
+      <div ref={hostRef} className="pixi-host" />
+    </div>
+  );
 }
 
 interface Rect {
@@ -991,7 +1003,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
 
   // --- tokens (only in rooms we know)
   scene.speech.heroTop = null;
-  scene.plates = [];
+  scene.spots = [];
   const heroes = assignHeroes(teams.map((t) => t.teamId)); // every team in the event, so characters stay distinct
   const perRoom = new Map<string, TeamToken[]>();
   for (const t of teams) if (anchors.has(t.room)) perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
@@ -1004,8 +1016,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       token.position.set(a.x + a.w / 2 + off, a.y + feet);
       const color = parseInt(t.color.replace('#', ''), 16) || 0x888888;
       const shadow = new Graphics();
+      // team-legend (owner 2026-10-20): every character stands on a ring in its team's colour — the legend beside the board names it
       shadow.ellipse(0, 0, 16, 6).fill({ color: 0x000000, alpha: t.ghost ? 0.2 : 0.45 });
-      if (t.teamId === myTeamId) shadow.ellipse(0, 0, 18, 8).stroke({ width: 2, color: 0xffb000 });
+      shadow.ellipse(0, 0, 18, 8).stroke({ width: 2, color, alpha: t.ghost ? 0.5 : 1 });
       token.addChild(shadow);
       // the team's character (team-characters-roster): its idle loop, feet on the token's floor spot, at its own speed and on
       // the clock (so a redraw never restarts it; teams start apart); the stand-in hero only when the hero atlas is missing
@@ -1029,19 +1042,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       if (t.ghost) hero.alpha = GHOST_ALPHA; // a Tracking Rune sighting, not a live rival (sys-07)
       token.addChild(hero);
       tokens.addChild(token);
-      // name plate just above the hero, in the small font (owner, 2026-09-30: was pinned to the top of the room)
-      const name = text(t.name.replace(/^team\s+/i, '') + (t.ghost ? ` · seen ${agoLabel(t.ghost.at)}` : ''), FONT.small, { size: SMALL_FONT_SIZE });
-      name.anchor.set(0.5, 1);
-      const plateBg = new Graphics();
-      plateBg.roundRect(-name.width / 2 - 3, -name.height - 2, name.width + 6, name.height + 4, 2).fill({ color, alpha: t.ghost ? 0.55 : 0.9 }).stroke({ width: 1, color: 0x000000 });
-      const plateC = new Container();
-      // dev example (owner 2026-10-20, option A): `plate=feet` puts the plate under the feet, over the bottom wall strip, clear of the room content
-      const underFeet = import.meta.env.DEV && new URLSearchParams(window.location.search).get('plate') === 'feet';
-      plateC.position.set(a.x + a.w / 2 + off, underFeet ? a.y + feet + 8 + name.height + 2 : a.y + feet + headTop - 2); // 2 px over the head
-      plateC.addChild(plateBg, name); // origin = the plate's bottom centre, so a counter-scale keeps it sitting over the head
-      tokens.addChild(plateC);
-      scene.plates.push(plateC);
-      if (t.teamId === myTeamId) scene.speech.heroTop = { x: plateC.x, y: underFeet ? a.y + feet + headTop - 2 : plateC.y - name.height - 2 };
+      // no name plate over the room content (owner 2026-10-20): the legend beside the board names the team; the bubble stands over the head
+      scene.spots.push({ teamId: t.teamId, x: a.x + a.w / 2 + off, y: a.y + feet });
+      if (t.teamId === myTeamId) scene.speech.heroTop = { x: a.x + a.w / 2 + off, y: a.y + feet + headTop - 2 };
     });
   }
 
@@ -1220,11 +1223,26 @@ function placeSpeech(scene: Scene) {
 
 const speechTicker = (scene: Scene) => () => placeSpeech(scene);
 
-/** Zoomed out, the name plates keep their 1× size on screen (owner, 2026-10-01: names became unreadable); zoomed in they
- * grow with the board as before. */
-const plateTicker = (scene: Scene) => () => {
-  const k = Math.max(1, 1 / scene.world.scale.x);
-  for (const p of scene.plates) if (!p.destroyed && p.scale.x !== k) p.scale.set(k);
+/** team-legend (owner 2026-10-20): which teams' characters are on screen, reported when that set changes — the legend lights
+ * their rows. A character counts once its ring is inside the board's view. */
+const visibleTicker = (scene: Scene) => {
+  let since = Infinity;
+  return (ticker: Ticker) => {
+    since += ticker.deltaMS;
+    if (since < 200) return;
+    since = 0;
+    const { world, app } = scene;
+    const W = app.screen.width, H = app.screen.height, s = world.scale.x;
+    const ids = [...new Set(scene.spots.filter((p) => {
+      const x = world.position.x + p.x * s, y = world.position.y + p.y * s;
+      return x >= 0 && x <= W && y >= 0 && y <= H;
+    }).map((p) => p.teamId))].sort();
+    const key = ids.join('\n');
+    if (key !== scene.shown) {
+      scene.shown = key;
+      scene.onShown?.(ids);
+    }
+  };
 };
 
 /** The heroes stand this much lower than they used to (owner, 2026-10-01): the bottom strip is free since room labels went,

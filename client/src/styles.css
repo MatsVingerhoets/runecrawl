@@ -104,6 +104,22 @@ body { margin: 0; }
   touch-action: none;
 }
 .pixi-host canvas { display: block; }
+/* team-legend (owner 2026-10-20): the board and, beside it on the left, the teams — the HUD's dark pixel plate, one row per
+   team, lit while its character is on screen, dimmed while out of view */
+.board-row { display: flex; gap: 0.6rem; align-items: flex-start; min-width: 0; }
+.board-row > .pixi-host { flex: 1 1 0; min-width: 0; }
+.team-legend {
+  flex: none; box-sizing: border-box; margin: 0; padding: 6px 8px; list-style: none; max-height: 100%; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 4px; max-width: 13rem;
+  background: #221c16; border: 3px solid #5a2d0c; box-shadow: inset 0 0 0 2px #0f0b08, 3px 3px 0 #0f0b08;
+  font-family: 'Tiny5', monospace; font-size: 18px; line-height: 1; color: #e8d9b0; image-rendering: pixelated;
+}
+.legend-row { display: flex; align-items: center; gap: 6px; opacity: 0.4; transition: opacity 0.3s; }
+.legend-row.is-shown { opacity: 1; }
+.legend-face { flex: none; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid var(--team); border-radius: 50%; background: #0f0b08; overflow: hidden; position: relative; }
+.legend-face > span { position: absolute; left: 0; top: 0; transform: translate(0, 1px) scale(2); transform-origin: 0 0; background-repeat: no-repeat; image-rendering: pixelated; }
+.legend-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend-note { flex: none; color: #8a7a5a; font-size: 14px; }
 @media (max-width: 559px) { .pixi-host { height: min(62vh, 44rem); } } /* a phone board is width-bound: more height is only black */
 
 .game { max-width: min(96vw, 150rem); margin: 0 auto; padding: 0.5rem; } /* owner 2026-10-04: board + HUD + panels widen with the window (was 72rem) */
@@ -112,7 +128,9 @@ body { margin: 0; }
 .game { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 .game { padding-bottom: 2rem; } /* owner 2026-10-04: a little air under the bottom cards — the board (flex 1) gives up the height */
 .game > * { flex: none; }
-.game > .pixi-host { flex: 1 1 0; height: auto; min-height: 18rem; }
+.game > .board-row { flex: 1 1 0; min-height: 18rem; align-items: stretch; overflow: hidden; }
+.game > .board-row > .pixi-host { height: auto; }
+.game > .board-row > .team-legend { align-self: flex-start; }
 .topbar {
   display: flex;
   align-items: center;
@@ -327,7 +345,7 @@ button.secondary:hover { background: #4a3826; }
    bottom so every side ends in a rounded block), the section's top / bottom rails along the edges (it tiles sideways),
    and the well's own dark brown (#312721) over the middle so the section's wells and pillars never show */
 @media (min-width: 560px) {
-  .game > .pixi-host, .play-task .hud-plaque, .play-bottom .team-panel-section {
+  .game > .board-row > .pixi-host, .game .team-legend, .play-task .hud-plaque, .play-bottom .team-panel-section {
     box-sizing: border-box; border: solid transparent; border-width: calc(9px * var(--bar-k)) calc(12px * var(--bar-k)); box-shadow: none; image-rendering: pixelated;
     background:
       linear-gradient(#312721, #312721) center / calc(100% - 24px * var(--bar-k)) calc(100% - 18px * var(--bar-k)) no-repeat border-box,
