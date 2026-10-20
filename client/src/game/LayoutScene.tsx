@@ -10,11 +10,10 @@ import { type LegendStanding, TeamLegend } from './TeamLegend';
 /**
  * Dev-only `/preview?scene=layout` (FEATURES #36, owner 2026-10-20): the mockup of the three-column play screen from the
  * real pieces — team legend left; board middle; event card, task card and active effects right; the hotbar across the bottom — with sample
- * standings (slain counts, a medal) and placeholder event facts and the Rules scroll in the header navigation, for the owner to judge at 1920 × 950 and 1280.
+ * standings (rooms completed, a medal) and placeholder event facts and the Rules scroll in the header navigation, for the owner to judge at 1920 × 950 and 1280.
  */
 const HOUR = 3_600_000;
-const at = (h: number) => new Date(Date.now() - h * HOUR).toISOString();
-const STANDING: Record<string, LegendStanding> = { far: { slain: 9, at: at(0.2), medal: 1 }, me: { slain: 7, at: at(0.4) }, other: { slain: 4, at: at(1.5) }, gold: { slain: 2, at: at(3) } };
+const STANDING: Record<string, LegendStanding> = { far: { rooms: 9, medal: 1 }, me: { rooms: 7 }, other: { rooms: 4 }, gold: { rooms: 1 } };
 const STARTS = new Date(Date.now() - 3 * 24 * HOUR).toISOString();
 const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
 

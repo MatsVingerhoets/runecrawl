@@ -33,6 +33,6 @@ Teams explore original, fog-covered labyrinths one room at a time; each room is 
 - Users live in our own database, linked to Keycloak by subject ID. The RSN is a separate field set by the admin and **locked while an event is running** (no name changes mid-event).
 - Board rules must guarantee there is always a way forward (no soft-locks).
 - Desktop only (owner 2026-10-20; phones not a target); English-only UI.
-- Play screen (owner 2026-10-20): three columns — teams left, board + hotbar middle, event / task / effects right. Always visible: board, hotbar, current task, team legend, active effects, event details. Other teams show only a slain count + time, never a boss name or anything that hints at their position (fog of war and tracking items must keep their value). Rules on demand.
+- Play screen (owner 2026-10-20): three columns — teams left, board + hotbar middle, event / task / effects right. Always visible: board, hotbar, current task, team legend, active effects, event details. Other teams show only a rooms-completed count (no time, owner 2026-10-20), never a boss name or anything that hints at their position (fog of war and tracking items must keep their value). Rules on demand.
 - One event runs at a time. Max 4 teams of 3.
 - Start date: TBD. Real board content: TBD (brainstorm together) — build with placeholders.

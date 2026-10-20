@@ -8,16 +8,17 @@ import { PORTRAIT, assignHeroes, heroPortrait } from './art';
  * team, its character's head in the team colour (the colour of the ring it stands on). A row is lit while that team's
  * character is on screen and dimmed while it is out of view; our own team comes first.
  * Play-screen layout (FEATURES #36, owner 2026-10-20): with `standing`, the rows run in standing order (end-boss finish
- * order first, then rooms cleared across every labyrinth), each with a "7 slain · 12m ago" line (a count and a time, never
+ * order first, then rooms cleared across every labyrinth), each with a "7 rooms completed" line (owner 2026-10-20: a count only — a
+ * time read like "last online"; never
  * which boss: that would give a rival's position away) and a medal once the team has beaten the end boss.
  */
-export interface LegendStanding { slain: number; at?: string; medal?: 1 | 2 | 3 }
+export interface LegendStanding { rooms: number; medal?: 1 | 2 | 3 }
 const MEDALS = { 1: '#e8b830', 2: '#c0c8d0', 3: '#c07838' } as const;
 export function TeamLegend({ teams, myTeamId, shown, standing }: { teams: TeamToken[]; myTeamId: string; shown: string[]; standing?: Record<string, LegendStanding> }) {
   const heroes = assignHeroes(teams.map((t) => t.teamId)); // the board's own assignment
   const byTeam = new Map<string, TeamToken>();
   for (const t of teams) if (!byTeam.has(t.teamId) || byTeam.get(t.teamId)!.ghost) byTeam.set(t.teamId, t); // a live token over a sighting
-  const rank = (id: string) => { const st = standing?.[id]; return st?.medal ? -100 + st.medal : -(st?.slain ?? 0) / 1000; };
+  const rank = (id: string) => { const st = standing?.[id]; return st?.medal ? -100 + st.medal : -(st?.rooms ?? 0) / 1000; };
   const rows = [...byTeam.values()].sort((a, b) => standing ? rank(a.teamId) - rank(b.teamId) : Number(b.teamId === myTeamId) - Number(a.teamId === myTeamId));
   return (
     <ul className="team-legend" aria-label="Teams">
@@ -34,7 +35,7 @@ export function TeamLegend({ teams, myTeamId, shown, standing }: { teams: TeamTo
                 <FitName text={t.name.replace(/^team\s+/i, '')} />
                 {standing?.[t.teamId]?.medal && <span className="legend-medal" style={{ background: MEDALS[standing[t.teamId]!.medal!] }}>{standing[t.teamId]!.medal}</span>}
               </span>
-              {standing?.[t.teamId] && <span className="legend-note">{standing[t.teamId]!.slain} slain{standing[t.teamId]!.at ? ` · ${agoLabel(standing[t.teamId]!.at!)}` : ''}</span>}
+              {standing?.[t.teamId] && <span className="legend-note">{roomsCompleted(standing[t.teamId]!.rooms)}</span>}
               {t.ghost && <span className="legend-note">seen {agoLabel(t.ghost.at)}</span>}
             </span>
           </li>
@@ -65,3 +66,6 @@ function FitName({ text }: { text: string }) {
   }, [text]);
   return <span ref={ref} className="legend-name">{text}</span>;
 }
+
+/** "1 room completed", "7 rooms completed". */
+export const roomsCompleted = (n: number): string => `${n} ${n === 1 ? 'room' : 'rooms'} completed`;
