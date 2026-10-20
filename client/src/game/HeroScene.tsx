@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { RoomView, TeamToken, TeamView } from '@runecrawl/shared';
-import { HERO_FRAME, HERO_ROSTER, HERO_WALK_FPS, assignHeroes } from './art';
+import { HERO_ROSTER, HERO_WALK_FPS, assignHeroes } from './art';
 import { PixiBoard } from './PixiBoard';
 
 /**
@@ -93,7 +93,7 @@ function WalkStrip() {
             ctx.save();
             ctx.translate(x, feet - (c.feet + 1));
             if ((right ? 'right' : 'left') !== c.faces) ctx.scale(-1, 1);
-            ctx.drawImage(heroes.img, f.x, f.y, f.w, f.h, -HERO_FRAME / 2, 0, f.w, f.h);
+            ctx.drawImage(heroes.img, f.x, f.y, f.w, f.h, -c.cx, 0, f.w, f.h);
             ctx.restore();
           }
           ctx.font = '10px "Jersey 10", sans-serif';

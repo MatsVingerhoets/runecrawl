@@ -62,6 +62,8 @@ export interface HeroCharacter {
   id: string;
   name: string;
   feet: number;
+  /** the feet's centre column in the frame (RD drew the small characters left of the frame centre): the token's anchor x */
+  cx: number;
   head: number;
   faces: 'left' | 'right';
   idleFps: number;
@@ -69,18 +71,18 @@ export interface HeroCharacter {
 export const HERO_FRAME = 64;
 /** The walk loop's speed (the roster review page's default). */
 export const HERO_WALK_FPS = 8;
-/** Values from the owner-approved roster page (client/public/art/heroes/index.html); head = the sprite's top over its head columns (Bob: his ears, not the raised tail). */
+/** Values from the owner-approved roster page (client/public/art/heroes/index.html); cx = the idle loop's mean feet centre (heroes-64), whole px so the sprite stays on the pixel grid; head = the sprite's top over its head columns (Bob: his ears, not the raised tail). */
 export const HERO_ROSTER: readonly HeroCharacter[] = [
-  { id: 'wise_old_man', name: 'Wise Old Man', feet: 58, head: 14, faces: 'left', idleFps: 8 },
-  { id: 'nieve', name: 'Nieve', feet: 59, head: 14, faces: 'right', idleFps: 8 },
-  { id: 'bob', name: 'Bob the Cat', feet: 45, head: 18, faces: 'right', idleFps: 8 },
-  { id: 'durial321', name: 'Durial321', feet: 59, head: 10, faces: 'left', idleFps: 8 },
-  { id: 'duradel', name: 'Duradel', feet: 59, head: 10, faces: 'left', idleFps: 5 },
-  { id: 'thurgo', name: 'Thurgo', feet: 48, head: 15, faces: 'right', idleFps: 6 },
-  { id: 'gnome_child', name: 'Gnome child', feet: 47, head: 11, faces: 'left', idleFps: 6 },
-  { id: 'king_roald', name: 'King Roald', feet: 59, head: 9, faces: 'right', idleFps: 6 },
-  { id: 'awowogei', name: 'Awowogei', feet: 59, head: 11, faces: 'left', idleFps: 6 },
-  { id: 'sir_amik_varze', name: 'Sir Amik Varze', feet: 59, head: 13, faces: 'left', idleFps: 6 },
+  { id: 'wise_old_man', name: 'Wise Old Man', feet: 58, cx: 32, head: 14, faces: 'left', idleFps: 8 },
+  { id: 'nieve', name: 'Nieve', feet: 59, cx: 32, head: 14, faces: 'right', idleFps: 8 },
+  { id: 'bob', name: 'Bob the Cat', feet: 45, cx: 24, head: 18, faces: 'right', idleFps: 8 },
+  { id: 'durial321', name: 'Durial321', feet: 59, cx: 32, head: 10, faces: 'left', idleFps: 8 },
+  { id: 'duradel', name: 'Duradel', feet: 59, cx: 34, head: 10, faces: 'left', idleFps: 5 },
+  { id: 'thurgo', name: 'Thurgo', feet: 48, cx: 26, head: 15, faces: 'right', idleFps: 6 },
+  { id: 'gnome_child', name: 'Gnome child', feet: 47, cx: 26, head: 11, faces: 'left', idleFps: 6 },
+  { id: 'king_roald', name: 'King Roald', feet: 59, cx: 32, head: 9, faces: 'right', idleFps: 6 },
+  { id: 'awowogei', name: 'Awowogei', feet: 59, cx: 32, head: 11, faces: 'left', idleFps: 6 },
+  { id: 'sir_amik_varze', name: 'Sir Amik Varze', feet: 59, cx: 32, head: 13, faces: 'left', idleFps: 6 },
 ];
 
 let source: TextureSource | null = null;

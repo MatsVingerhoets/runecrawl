@@ -1015,7 +1015,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       let headTop: number; // the head's top, in token coordinates (the name plate sits over it)
       if (who && idle) {
         const anim = new AnimatedSprite(idle);
-        anim.anchor.set(0.5, (who.feet + 1) / HERO_FRAME);
+        anim.anchor.set(who.cx / HERO_FRAME, (who.feet + 1) / HERO_FRAME); // the feet's centre over the shadow
         anim.animationSpeed = who.idleFps / 60;
         anim.gotoAndPlay((Math.floor((now / 1000) * who.idleFps) + (who.id.length + i) * 3) % idle.length);
         hero = anim;
@@ -1035,11 +1035,13 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       const plateBg = new Graphics();
       plateBg.roundRect(-name.width / 2 - 3, -name.height - 2, name.width + 6, name.height + 4, 2).fill({ color, alpha: t.ghost ? 0.55 : 0.9 }).stroke({ width: 1, color: 0x000000 });
       const plateC = new Container();
-      plateC.position.set(a.x + a.w / 2 + off, a.y + feet + headTop - 2); // 2 px over the head
+      // dev example (owner 2026-10-20, option A): `plate=feet` puts the plate under the feet, over the bottom wall strip, clear of the room content
+      const underFeet = import.meta.env.DEV && new URLSearchParams(window.location.search).get('plate') === 'feet';
+      plateC.position.set(a.x + a.w / 2 + off, underFeet ? a.y + feet + 8 + name.height + 2 : a.y + feet + headTop - 2); // 2 px over the head
       plateC.addChild(plateBg, name); // origin = the plate's bottom centre, so a counter-scale keeps it sitting over the head
       tokens.addChild(plateC);
       scene.plates.push(plateC);
-      if (t.teamId === myTeamId) scene.speech.heroTop = { x: plateC.x, y: plateC.y - name.height - 2 };
+      if (t.teamId === myTeamId) scene.speech.heroTop = { x: plateC.x, y: underFeet ? a.y + feet + headTop - 2 : plateC.y - name.height - 2 };
     });
   }
 
