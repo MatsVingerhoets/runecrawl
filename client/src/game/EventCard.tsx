@@ -4,9 +4,9 @@ import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque } from '
 /**
  * Play-screen layout (FEATURES #36, owner 2026-10-20): the event card at the top of the right column — event name, time
  * left, number of teams and the own team's rank (rooms cleared across every labyrinth until a team beats the end boss,
- * then finish order), with a Rules button that opens the rules scroll on demand.
+ * then finish order). The rules open from the header navigation (owner 2026-10-20), not from this card.
  */
-export function EventCard({ name, endsAt, teams, rank, onRules }: { name: string; endsAt: string | null; teams: number; rank: number | null; onRules: () => void }) {
+export function EventCard({ name, endsAt, teams, rank }: { name: string; endsAt: string | null; teams: number; rank: number | null }) {
   return (
     <section className="event-card" aria-label="Event">
       <h3>{name}</h3>
@@ -15,7 +15,6 @@ export function EventCard({ name, endsAt, teams, rank, onRules }: { name: string
         <div><dt>Teams</dt><dd>{teams}</dd></div>
         <div><dt>Your rank</dt><dd>{rank ? `${ordinal(rank)} of ${teams}` : '—'}</dd></div>
       </dl>
-      <button type="button" className="event-rules" onClick={onRules}>Rules</button>
     </section>
   );
 }

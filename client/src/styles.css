@@ -148,11 +148,9 @@ body { margin: 0; }
 .play3-right .play-task .hud-plaque { height: auto; flex: 1 1 auto; justify-content: flex-start; padding: 6px 12px 10px; }
 .event-card { padding: 4px 10px 8px; font-family: 'Tiny5', monospace; font-size: 20px; line-height: 1.15; color: #e8d9b0; image-rendering: pixelated; }
 .event-card h3 { margin: 0 0 6px; font-size: 20px; color: #ffb000; font-weight: normal; border-bottom: 1px solid #3a2a1a; padding-bottom: 4px; }
-.event-facts { margin: 0 0 8px; display: grid; gap: 2px; }
+.event-facts { margin: 0 0 4px; display: grid; gap: 2px; }
 .event-facts > div { display: flex; justify-content: space-between; gap: 0.6rem; }
 .event-facts dt { color: #8a7a5a; } .event-facts dd { margin: 0; }
-.event-rules { font-family: inherit; font-size: 18px; background: #3a2a1a; color: #e8d9b0; border: 2px solid #5a2d0c; padding: 2px 12px; cursor: pointer; }
-.event-rules:hover { background: #4a3826; }
 .topbar {
   display: flex;
   align-items: center;
@@ -167,6 +165,9 @@ body { margin: 0; }
 .topbar form { margin: 0; }
 button.link { background: none; box-shadow: none; color: #8a7a5a; padding: 0; margin: 0; text-decoration: underline; }
 button.link:hover { background: none; color: #e8d9b0; }
+/* owner 2026-10-20 (Rules in the navigation): the header's links read as one row — Rules, Setup and Log out alike */
+.topbar nav button.link { color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.topbar nav button.link:hover { color: #ffb000; }
 .game .board { max-width: none; margin-top: 0.6rem; }
 .game .dink { margin: 0.6rem 0; max-width: none; }
 .topbar .reveal { color: #8a7a5a; font-size: 1.1rem; cursor: pointer; }

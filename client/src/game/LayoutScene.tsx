@@ -10,7 +10,7 @@ import { type LegendStanding, TeamLegend } from './TeamLegend';
 /**
  * Dev-only `/preview?scene=layout` (FEATURES #36, owner 2026-10-20): the mockup of the three-column play screen from the
  * real pieces — team legend left; board middle; event card, task card and active effects right; the hotbar across the bottom — with sample
- * standings (slain counts, a medal) and placeholder event facts, for the owner to judge at 1920 × 950 and 1280.
+ * standings (slain counts, a medal) and placeholder event facts and the Rules scroll in the header navigation, for the owner to judge at 1920 × 950 and 1280.
  */
 const HOUR = 3_600_000;
 const at = (h: number) => new Date(Date.now() - h * HOUR).toISOString();
@@ -28,7 +28,10 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
       <header className="topbar">
         <span className="brand">RuneCrawl</span>
         <span className="who">Mats · <span className="swatch" style={{ background: '#e63946' }} /> Team Mats</span>
-        <nav><span className="link">Setup</span> <span className="link">Log out</span></nav>
+        <nav>
+          <button type="button" className="link" onClick={() => setRules(true)}>Rules</button> {/* owner 2026-10-20: rules in the navigation */}
+          <span className="link">Setup</span> <span className="link">Log out</span>
+        </nav>
       </header>
       <div className="play3-grid">
         <aside className="play3-left"><TeamLegend teams={all} myTeamId="me" shown={shown} standing={STANDING} /></aside>
@@ -36,7 +39,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
           <PixiBoard view={view} teams={all} myTeamId="me" noLegend onShown={setShown} onMove={() => undefined} />
         </div>
         <aside className="play3-right">
-          <EventCard name="RuneCrawl — Autumn event" endsAt={ENDS} teams={all.length} rank={2} onRules={() => setRules(true)} />
+          <EventCard name="RuneCrawl — Autumn event" endsAt={ENDS} teams={all.length} rank={2} />
           <div className="play-task"><TaskPlaque view={view} /><HudSide view={view} /></div>
           <ActiveEffectsCard view={withEffects} />
         </aside>
