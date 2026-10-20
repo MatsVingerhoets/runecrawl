@@ -2,7 +2,7 @@
 title: Add a roster of 10 OSRS team characters with idle and run animations
 status: doing
 created: 2026-09-27
-updated: 2026-10-18
+updated: 2026-10-20
 ---
 
 **Goal:** Every team plays as one of 10 OSRS characters, idling in its room and running between rooms, instead of the 0x72 stand-in heroes.
@@ -25,11 +25,13 @@ updated: 2026-10-18
 **Dependencies:** none (`board-32px-foundation` done). The run loop feeds `anim-03-hero-run`.
 
 Acceptance criteria:
-- [ ] 10 characters, each still + idle + run, approved by the owner one by one
-- [ ] Teams get distinct random characters (unit test: 10 teams → 10 different, stable per team id)
-- [ ] Idle loop plays on the board; a live preview shows idle and run
-- [ ] Captures at 1280 and 1920 × 950 in a real room; tests and lint green
+- [x] 10 characters, each still + idle + run, approved by the owner one by one (2026-10-20; review page client/public/art/heroes/index.html)
+- [x] Teams get distinct random characters (unit test: 10 teams → 10 different, stable per team id) — `assignHeroes` in client/src/game/art.ts, client/src/game/heroes.test.ts
+- [ ] Idle loop plays on the board (done: PixiBoard tokens, on the clock); a live preview shows idle and run (the roster page does; `/preview?scene=heroes` not built)
+- [ ] Captures at 1280 and 1920 × 950 in a real room; tests and lint green (1280 /preview OK, 681 tests + lint green; the 1920 capture times out in the headless browser)
 
 **Test scenarios:**
 - Given 3 teams in an event, then each has a different character, and reloading keeps the same ones.
 - Given 12 teams, then characters repeat only after all 10 are used.
+
+**Progress (2026-10-20):** all 10 approved; hero atlas `client/public/tiles/heroes-64.{png,json}` built from `art/heroes-manifest.json` (sheets in `art/gen/heroes/<id>_{idle,walk}.png`); `HERO_ROSTER` (feet, head, faces, idleFps) + `heroFrames` + `assignHeroes` in `client/src/game/art.ts`; board tokens play the idle loop with the plate over the head. **Left:** mirroring by move direction and the walk loop between rooms (belongs with `anim-03-hero-run`), a `/preview?scene=heroes` scene, the 1920 capture.

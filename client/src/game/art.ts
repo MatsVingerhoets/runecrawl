@@ -10,6 +10,8 @@ import type { LabyrinthTheme } from '@runecrawl/shared';
 export const TILE = 32;
 
 const ATLAS_URL = '/tiles/runecrawl-32.json';
+/** team characters (team-characters-roster): their own sheet of 64-px frames, `hero_<id>_{idle,walk}_f00…f07` */
+const HERO_ATLAS_URL = '/tiles/heroes-64.json';
 const SHEET_URL = '/tiles/dungeon-ii.png';
 const LIST_URL = '/tiles/dungeon-ii-tiles.txt';
 const FONT_URL = '/fonts/Tiny5-Regular.ttf';
@@ -44,7 +46,7 @@ const STANDIN: Record<string, StandIn> = {
   // plate chrome until board-plates-and-bosses
   win_chest_closed: { src: 'chest_full_open_anim_f0', w: 64, h: 64 },
   win_chest_open: { src: 'chest_empty_open_anim_f2', w: 64, h: 64 },
-  // team character stand-ins (the roster comes with team-characters-roster)
+  // team character stand-ins: only when the hero atlas is missing (HERO_ROSTER is the real roster)
   hero_knight: { src: 'knight_m_idle_anim_f0', w: 32, h: 56 },
   hero_elf: { src: 'elf_m_idle_anim_f0', w: 32, h: 56 },
   hero_wizard: { src: 'wizzard_m_idle_anim_f0', w: 32, h: 56 },
@@ -53,23 +55,54 @@ const STANDIN: Record<string, StandIn> = {
 
 const HEROES = Object.keys(STANDIN).filter((k) => k.startsWith('hero_'));
 
+/** A team character (team-characters-roster, art/PROMPTS.md batch 21): RD idle + walk loops of 8 frames on a 64 × 64 canvas.
+ * `feet`: the canvas row the feet stand on; `head`: the top row of the head (the name plate sits over it); `faces`: the way
+ * the art looks — the sprite is mirrored to face the other way; `idleFps`: the owner-tuned idle speed. */
+export interface HeroCharacter {
+  id: string;
+  name: string;
+  feet: number;
+  head: number;
+  faces: 'left' | 'right';
+  idleFps: number;
+}
+export const HERO_FRAME = 64;
+/** The walk loop's speed (the roster review page's default). */
+export const HERO_WALK_FPS = 8;
+/** Values from the owner-approved roster page (client/public/art/heroes/index.html); head = the sprite's top over its head columns. */
+export const HERO_ROSTER: readonly HeroCharacter[] = [
+  { id: 'wise_old_man', name: 'Wise Old Man', feet: 58, head: 14, faces: 'left', idleFps: 8 },
+  { id: 'nieve', name: 'Nieve', feet: 59, head: 14, faces: 'right', idleFps: 8 },
+  { id: 'bob', name: 'Bob the Cat', feet: 45, head: 12, faces: 'right', idleFps: 8 },
+  { id: 'durial321', name: 'Durial321', feet: 59, head: 10, faces: 'left', idleFps: 8 },
+  { id: 'duradel', name: 'Duradel', feet: 59, head: 10, faces: 'left', idleFps: 5 },
+  { id: 'thurgo', name: 'Thurgo', feet: 48, head: 15, faces: 'right', idleFps: 6 },
+  { id: 'gnome_child', name: 'Gnome child', feet: 47, head: 11, faces: 'left', idleFps: 6 },
+  { id: 'king_roald', name: 'King Roald', feet: 59, head: 9, faces: 'right', idleFps: 6 },
+  { id: 'awowogei', name: 'Awowogei', feet: 59, head: 11, faces: 'left', idleFps: 6 },
+  { id: 'sir_amik_varze', name: 'Sir Amik Varze', feet: 59, head: 13, faces: 'left', idleFps: 6 },
+];
+
 let source: TextureSource | null = null;
 let atlas: Spritesheet | null = null;
+let heroAtlas: Spritesheet | null = null;
 const rects = new Map<string, Rectangle>();
 const cache = new Map<string, Texture>();
 let loading: Promise<void> | null = null;
 
 export function loadArt(): Promise<void> {
   loading ??= (async () => {
-    const [tex, list, , sheet] = await Promise.all([
+    const [tex, list, , sheet, heroes] = await Promise.all([
       Assets.load<Texture>(SHEET_URL),
       fetch(LIST_URL).then((r) => r.text()),
       Promise.all([Assets.load({ src: FONT_URL, data: { family: 'Tiny5' } }), Assets.load({ src: SPEECH_FONT.src, data: { family: SPEECH_FONT.family } })]),
-      loadAtlas(),
+      loadAtlas(ATLAS_URL),
+      loadAtlas(HERO_ATLAS_URL),
     ]);
     tex.source.scaleMode = 'nearest';
     source = tex.source;
     atlas = sheet;
+    heroAtlas = heroes;
     for (const line of list.split('\n')) {
       const [name, x, y, w, h] = line.trim().split(/\s+/);
       if (name && x && y && w && h) rects.set(name, new Rectangle(Number(x), Number(y), Number(w), Number(h)));
@@ -80,11 +113,11 @@ export function loadArt(): Promise<void> {
 }
 
 /** The generated atlas is optional until the art tickets land: a missing file is not an error. */
-async function loadAtlas(): Promise<Spritesheet | null> {
+async function loadAtlas(url: string): Promise<Spritesheet | null> {
   try {
-    const head = await fetch(ATLAS_URL, { method: 'HEAD' });
+    const head = await fetch(url, { method: 'HEAD' });
     if (!head.ok || !(head.headers.get('content-type') ?? '').includes('json')) return null;
-    const sheet = await Assets.load<Spritesheet>(ATLAS_URL);
+    const sheet = await Assets.load<Spritesheet>(url);
     sheet.textureSource.scaleMode = 'nearest';
     return sheet;
   } catch {
@@ -198,4 +231,42 @@ export function pick<Tn extends readonly string[]>(variants: Tn, seed: string): 
   return variants[h % variants.length]!;
 }
 
+/** Stand-in hero tile for a team, used only when the hero atlas is missing. */
 export const heroFor = (seed: string): string => pick(HEROES, seed);
+
+/** The 8 frames of a character's idle or walk loop, or null when the hero atlas (or a frame) is missing — show the stand-in then. */
+export function heroFrames(id: string, loop: 'idle' | 'walk'): Texture[] | null {
+  if (!heroAtlas) return null;
+  const frames: Texture[] = [];
+  for (let i = 0; i < 8; i++) {
+    const t = heroAtlas.textures[`hero_${id}_${loop}_f${String(i).padStart(2, '0')}`];
+    if (!t) return null;
+    frames.push(t);
+  }
+  return frames;
+}
+
+const hash = (s: string): number => {
+  let h = 0;
+  for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h;
+};
+
+/**
+ * Each team's character (team-characters-roster): random by team id, and distinct within the event while there are no more
+ * teams than characters — teams are taken in a fixed order (hash, then id), each gets its hashed pick or the next free one;
+ * once all are used a new round starts. The same team set always gives the same characters (a reload keeps them).
+ */
+export function assignHeroes(teamIds: readonly string[], roster: readonly HeroCharacter[] = HERO_ROSTER): Map<string, HeroCharacter> {
+  const ids = [...new Set(teamIds)].sort((a, b) => hash(a) - hash(b) || (a < b ? -1 : a > b ? 1 : 0));
+  const out = new Map<string, HeroCharacter>();
+  let taken = new Set<number>();
+  for (const id of ids) {
+    if (taken.size === roster.length) taken = new Set();
+    let i = hash(id) % roster.length;
+    while (taken.has(i)) i = (i + 1) % roster.length;
+    taken.add(i);
+    out.set(id, roster[i]!);
+  }
+  return out;
+}

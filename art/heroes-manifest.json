@@ -1,0 +1,347 @@
+{
+ "$comment": "Team characters (team-characters-roster, art/PROMPTS.md batch 21): each character's owner-approved idle and walk loops, 4 \u00d7 2 sheets of 64 \u00d7 64 frames copied from client/public/art/heroes/ (the roster review page), cut into hero_<id>_{idle,walk}_f00\u2026f07. Their own atlas (client/public/tiles/heroes-64.{png,json}) because the 32-px board atlas is at its 4096-px height. Roster metadata (feet row, facing, idle fps, head row) lives in client/src/game/art.ts HERO_ROSTER.",
+ "tile": 64,
+ "themes": {},
+ "entries": [
+  {
+   "name": "hero_wise_old_man_idle",
+   "file": "heroes/wise_old_man_idle.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_wise_old_man_idle_f00",
+    "hero_wise_old_man_idle_f01",
+    "hero_wise_old_man_idle_f02",
+    "hero_wise_old_man_idle_f03",
+    "hero_wise_old_man_idle_f04",
+    "hero_wise_old_man_idle_f05",
+    "hero_wise_old_man_idle_f06",
+    "hero_wise_old_man_idle_f07"
+   ]
+  },
+  {
+   "name": "hero_wise_old_man_walk",
+   "file": "heroes/wise_old_man_walk.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_wise_old_man_walk_f00",
+    "hero_wise_old_man_walk_f01",
+    "hero_wise_old_man_walk_f02",
+    "hero_wise_old_man_walk_f03",
+    "hero_wise_old_man_walk_f04",
+    "hero_wise_old_man_walk_f05",
+    "hero_wise_old_man_walk_f06",
+    "hero_wise_old_man_walk_f07"
+   ]
+  },
+  {
+   "name": "hero_nieve_idle",
+   "file": "heroes/nieve_idle.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_nieve_idle_f00",
+    "hero_nieve_idle_f01",
+    "hero_nieve_idle_f02",
+    "hero_nieve_idle_f03",
+    "hero_nieve_idle_f04",
+    "hero_nieve_idle_f05",
+    "hero_nieve_idle_f06",
+    "hero_nieve_idle_f07"
+   ]
+  },
+  {
+   "name": "hero_nieve_walk",
+   "file": "heroes/nieve_walk.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_nieve_walk_f00",
+    "hero_nieve_walk_f01",
+    "hero_nieve_walk_f02",
+    "hero_nieve_walk_f03",
+    "hero_nieve_walk_f04",
+    "hero_nieve_walk_f05",
+    "hero_nieve_walk_f06",
+    "hero_nieve_walk_f07"
+   ]
+  },
+  {
+   "name": "hero_bob_idle",
+   "file": "heroes/bob_idle.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_bob_idle_f00",
+    "hero_bob_idle_f01",
+    "hero_bob_idle_f02",
+    "hero_bob_idle_f03",
+    "hero_bob_idle_f04",
+    "hero_bob_idle_f05",
+    "hero_bob_idle_f06",
+    "hero_bob_idle_f07"
+   ]
+  },
+  {
+   "name": "hero_bob_walk",
+   "file": "heroes/bob_walk.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_bob_walk_f00",
+    "hero_bob_walk_f01",
+    "hero_bob_walk_f02",
+    "hero_bob_walk_f03",
+    "hero_bob_walk_f04",
+    "hero_bob_walk_f05",
+    "hero_bob_walk_f06",
+    "hero_bob_walk_f07"
+   ]
+  },
+  {
+   "name": "hero_durial321_idle",
+   "file": "heroes/durial321_idle.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_durial321_idle_f00",
+    "hero_durial321_idle_f01",
+    "hero_durial321_idle_f02",
+    "hero_durial321_idle_f03",
+    "hero_durial321_idle_f04",
+    "hero_durial321_idle_f05",
+    "hero_durial321_idle_f06",
+    "hero_durial321_idle_f07"
+   ]
+  },
+  {
+   "name": "hero_durial321_walk",
+   "file": "heroes/durial321_walk.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_durial321_walk_f00",
+    "hero_durial321_walk_f01",
+    "hero_durial321_walk_f02",
+    "hero_durial321_walk_f03",
+    "hero_durial321_walk_f04",
+    "hero_durial321_walk_f05",
+    "hero_durial321_walk_f06",
+    "hero_durial321_walk_f07"
+   ]
+  },
+  {
+   "name": "hero_duradel_idle",
+   "file": "heroes/duradel_idle.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_duradel_idle_f00",
+    "hero_duradel_idle_f01",
+    "hero_duradel_idle_f02",
+    "hero_duradel_idle_f03",
+    "hero_duradel_idle_f04",
+    "hero_duradel_idle_f05",
+    "hero_duradel_idle_f06",
+    "hero_duradel_idle_f07"
+   ]
+  },
+  {
+   "name": "hero_duradel_walk",
+   "file": "heroes/duradel_walk.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_duradel_walk_f00",
+    "hero_duradel_walk_f01",
+    "hero_duradel_walk_f02",
+    "hero_duradel_walk_f03",
+    "hero_duradel_walk_f04",
+    "hero_duradel_walk_f05",
+    "hero_duradel_walk_f06",
+    "hero_duradel_walk_f07"
+   ]
+  },
+  {
+   "name": "hero_thurgo_idle",
+   "file": "heroes/thurgo_idle.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_thurgo_idle_f00",
+    "hero_thurgo_idle_f01",
+    "hero_thurgo_idle_f02",
+    "hero_thurgo_idle_f03",
+    "hero_thurgo_idle_f04",
+    "hero_thurgo_idle_f05",
+    "hero_thurgo_idle_f06",
+    "hero_thurgo_idle_f07"
+   ]
+  },
+  {
+   "name": "hero_thurgo_walk",
+   "file": "heroes/thurgo_walk.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_thurgo_walk_f00",
+    "hero_thurgo_walk_f01",
+    "hero_thurgo_walk_f02",
+    "hero_thurgo_walk_f03",
+    "hero_thurgo_walk_f04",
+    "hero_thurgo_walk_f05",
+    "hero_thurgo_walk_f06",
+    "hero_thurgo_walk_f07"
+   ]
+  },
+  {
+   "name": "hero_gnome_child_idle",
+   "file": "heroes/gnome_child_idle.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_gnome_child_idle_f00",
+    "hero_gnome_child_idle_f01",
+    "hero_gnome_child_idle_f02",
+    "hero_gnome_child_idle_f03",
+    "hero_gnome_child_idle_f04",
+    "hero_gnome_child_idle_f05",
+    "hero_gnome_child_idle_f06",
+    "hero_gnome_child_idle_f07"
+   ]
+  },
+  {
+   "name": "hero_gnome_child_walk",
+   "file": "heroes/gnome_child_walk.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_gnome_child_walk_f00",
+    "hero_gnome_child_walk_f01",
+    "hero_gnome_child_walk_f02",
+    "hero_gnome_child_walk_f03",
+    "hero_gnome_child_walk_f04",
+    "hero_gnome_child_walk_f05",
+    "hero_gnome_child_walk_f06",
+    "hero_gnome_child_walk_f07"
+   ]
+  },
+  {
+   "name": "hero_king_roald_idle",
+   "file": "heroes/king_roald_idle.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_king_roald_idle_f00",
+    "hero_king_roald_idle_f01",
+    "hero_king_roald_idle_f02",
+    "hero_king_roald_idle_f03",
+    "hero_king_roald_idle_f04",
+    "hero_king_roald_idle_f05",
+    "hero_king_roald_idle_f06",
+    "hero_king_roald_idle_f07"
+   ]
+  },
+  {
+   "name": "hero_king_roald_walk",
+   "file": "heroes/king_roald_walk.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_king_roald_walk_f00",
+    "hero_king_roald_walk_f01",
+    "hero_king_roald_walk_f02",
+    "hero_king_roald_walk_f03",
+    "hero_king_roald_walk_f04",
+    "hero_king_roald_walk_f05",
+    "hero_king_roald_walk_f06",
+    "hero_king_roald_walk_f07"
+   ]
+  },
+  {
+   "name": "hero_awowogei_idle",
+   "file": "heroes/awowogei_idle.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_awowogei_idle_f00",
+    "hero_awowogei_idle_f01",
+    "hero_awowogei_idle_f02",
+    "hero_awowogei_idle_f03",
+    "hero_awowogei_idle_f04",
+    "hero_awowogei_idle_f05",
+    "hero_awowogei_idle_f06",
+    "hero_awowogei_idle_f07"
+   ]
+  },
+  {
+   "name": "hero_awowogei_walk",
+   "file": "heroes/awowogei_walk.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_awowogei_walk_f00",
+    "hero_awowogei_walk_f01",
+    "hero_awowogei_walk_f02",
+    "hero_awowogei_walk_f03",
+    "hero_awowogei_walk_f04",
+    "hero_awowogei_walk_f05",
+    "hero_awowogei_walk_f06",
+    "hero_awowogei_walk_f07"
+   ]
+  },
+  {
+   "name": "hero_sir_amik_varze_idle",
+   "file": "heroes/sir_amik_varze_idle.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_sir_amik_varze_idle_f00",
+    "hero_sir_amik_varze_idle_f01",
+    "hero_sir_amik_varze_idle_f02",
+    "hero_sir_amik_varze_idle_f03",
+    "hero_sir_amik_varze_idle_f04",
+    "hero_sir_amik_varze_idle_f05",
+    "hero_sir_amik_varze_idle_f06",
+    "hero_sir_amik_varze_idle_f07"
+   ]
+  },
+  {
+   "name": "hero_sir_amik_varze_walk",
+   "file": "heroes/sir_amik_varze_walk.png",
+   "w": 256,
+   "h": 128,
+   "split": 64,
+   "as": [
+    "hero_sir_amik_varze_walk_f00",
+    "hero_sir_amik_varze_walk_f01",
+    "hero_sir_amik_varze_walk_f02",
+    "hero_sir_amik_varze_walk_f03",
+    "hero_sir_amik_varze_walk_f04",
+    "hero_sir_amik_varze_walk_f05",
+    "hero_sir_amik_varze_walk_f06",
+    "hero_sir_amik_varze_walk_f07"
+   ]
+  }
+ ]
+}

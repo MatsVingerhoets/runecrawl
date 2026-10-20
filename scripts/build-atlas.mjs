@@ -247,4 +247,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`atlas: ${result.frames.length} frames → client/public/tiles/runecrawl-32.{png,json}`);
   for (const w of result.warnings) console.warn('  warning: ' + w);
   if (result.missing.length) console.log(`  not generated yet (stand-ins stay in use): ${result.missing.join(', ')}`);
+  // team characters: their own sheet (64-px frames; the board atlas is at its 4096-px height)
+  const heroes = buildAtlas({
+    genDir: join(ROOT, 'art/gen'),
+    manifestPath: join(ROOT, 'art/heroes-manifest.json'),
+    outDir: join(ROOT, 'client/public/tiles'),
+    name: 'heroes-64',
+    log: (s) => console.log('  ' + s),
+  });
+  console.log(`heroes: ${heroes.frames.length} frames → client/public/tiles/heroes-64.{png,json}`);
+  for (const w of heroes.warnings) console.warn('  warning: ' + w);
+  if (heroes.missing.length) console.log(`  heroes missing: ${heroes.missing.join(', ')}`);
 }

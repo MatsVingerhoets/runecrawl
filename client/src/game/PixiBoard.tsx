@@ -4,7 +4,7 @@ import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, T
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { agoLabel } from './ago';
 import { posKey } from './hotbarUse';
-import { DEFAULT_THEME, FONT, FONT_SIZE, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, hasArt, heroFor, loadArt, sprite, tex, THEMES } from './art';
+import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SMALL_FONT_SIZE, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
@@ -992,6 +992,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   // --- tokens (only in rooms we know)
   scene.speech.heroTop = null;
   scene.plates = [];
+  const heroes = assignHeroes(teams.map((t) => t.teamId)); // every team in the event, so characters stay distinct
   const perRoom = new Map<string, TeamToken[]>();
   for (const t of teams) if (anchors.has(t.room)) perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
   for (const [roomId, list] of perRoom) {
@@ -1006,8 +1007,24 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       shadow.ellipse(0, 0, 16, 6).fill({ color: 0x000000, alpha: t.ghost ? 0.2 : 0.45 });
       if (t.teamId === myTeamId) shadow.ellipse(0, 0, 18, 8).stroke({ width: 2, color: 0xffb000 });
       token.addChild(shadow);
-      const hero: Sprite = sprite(heroFor(t.teamId));
-      hero.anchor.set(0.5, 1);
+      // the team's character (team-characters-roster): its idle loop, feet on the token's floor spot, at its own speed and on
+      // the clock (so a redraw never restarts it; teams start apart); the stand-in hero only when the hero atlas is missing
+      const who = heroes.get(t.teamId);
+      const idle = who ? heroFrames(who.id, 'idle') : null;
+      let hero: Sprite;
+      let headTop: number; // the head's top, in token coordinates (the name plate sits over it)
+      if (who && idle) {
+        const anim = new AnimatedSprite(idle);
+        anim.anchor.set(0.5, (who.feet + 1) / HERO_FRAME);
+        anim.animationSpeed = who.idleFps / 60;
+        anim.gotoAndPlay((Math.floor((now / 1000) * who.idleFps) + (who.id.length + i) * 3) % idle.length);
+        hero = anim;
+        headTop = 2 - (who.feet + 1 - who.head);
+      } else {
+        hero = sprite(heroFor(t.teamId));
+        hero.anchor.set(0.5, 1);
+        headTop = 2 - hero.height + 14; // the stand-in heroes start 14–18 px below their box top
+      }
       hero.position.set(0, 2);
       if (t.ghost) hero.alpha = GHOST_ALPHA; // a Tracking Rune sighting, not a live rival (sys-07)
       token.addChild(hero);
@@ -1018,7 +1035,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       const plateBg = new Graphics();
       plateBg.roundRect(-name.width / 2 - 3, -name.height - 2, name.width + 6, name.height + 4, 2).fill({ color, alpha: t.ghost ? 0.55 : 0.9 }).stroke({ width: 1, color: 0x000000 });
       const plateC = new Container();
-      plateC.position.set(a.x + a.w / 2 + off, a.y + feet + 2 - hero.height + 12); // the stand-in heroes start 14–18 px below their box top: 2–6 px over the head
+      plateC.position.set(a.x + a.w / 2 + off, a.y + feet + headTop - 2); // 2 px over the head
       plateC.addChild(plateBg, name); // origin = the plate's bottom centre, so a counter-scale keeps it sitting over the head
       tokens.addChild(plateC);
       scene.plates.push(plateC);
