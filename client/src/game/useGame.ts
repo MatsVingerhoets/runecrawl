@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PublicRules, TeamToken, TeamView } from '@runecrawl/shared';
 
 export interface GameSnapshot {
-  event: { id: string; name: string; endsAt: string | null } | null;
+  event: { id: string; name: string; startsAt: string | null; endsAt: string | null } | null;
   revealAll?: boolean;
   team?: { id: string; name: string; color: string };
   view?: TeamView;

@@ -1,14 +1,14 @@
 ---
-title: Show real event facts and the own team's rank
-status: todo
+title: Show the event's start, end and countdown
+status: done
 created: 2026-10-20
 updated: 2026-10-20
 ---
 
-The event card shows the event name, time left (`events.ends_at`), the number of teams and the own rank. Standing (owner 2026-10-20): rooms cleared across every labyrinth, until a team beats the end boss; from then on, finish order ranks above everyone still playing.
+The event card shows the event name, its start and end, and a live countdown. Owner 2026-10-20: the team count and the own rank left the card ("a bit useless when you can see all of them on the left"); the standing order lives in the legend (`layout-03`).
 
 Acceptance criteria:
-- [ ] `TeamView` carries the event name, `endsAt` and team count; the card shows "—" when there is no end date
-- [ ] One shared `standings()` function ranks teams by the rule above (unit tests: ties, finished teams, voided boss clears)
-- [ ] The own rank in the card matches the legend order
-- [ ] Typecheck, lint and the full suite pass
+- [x] `/api/game` sends `event.startsAt` next to `endsAt`; the card shows "Sat 24 Oct, 18:00" style dates, "—" when unset
+- [x] Countdown in days, hours, minutes and seconds, ticking every second, to the end (to the start, labelled "Starts in", before the event begins; "ended" after)
+- [x] `countdown()` unit tests; typecheck, lint and 684 tests pass
+- [x] Checked in the mockup at 1280 (`/preview?scene=layout`); the dev event has no dates yet (set them under Dungeon master)

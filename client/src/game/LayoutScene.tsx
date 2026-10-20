@@ -15,6 +15,7 @@ import { type LegendStanding, TeamLegend } from './TeamLegend';
 const HOUR = 3_600_000;
 const at = (h: number) => new Date(Date.now() - h * HOUR).toISOString();
 const STANDING: Record<string, LegendStanding> = { far: { slain: 9, at: at(0.2), medal: 1 }, me: { slain: 7, at: at(0.4) }, other: { slain: 4, at: at(1.5) }, gold: { slain: 2, at: at(3) } };
+const STARTS = new Date(Date.now() - 3 * 24 * HOUR).toISOString();
 const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
 
 export default function LayoutScene({ view, teams, effects }: { view: TeamView; teams: TeamToken[]; effects: ActiveEffect[] }) {
@@ -39,7 +40,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
           <PixiBoard view={view} teams={all} myTeamId="me" noLegend onShown={setShown} onMove={() => undefined} />
         </div>
         <aside className="play3-right">
-          <EventCard name="RuneCrawl — Autumn event" endsAt={ENDS} teams={all.length} rank={2} />
+          <EventCard name="RuneCrawl — Autumn event" startsAt={STARTS} endsAt={ENDS} />
           <div className="play-task"><TaskPlaque view={view} /><HudSide view={view} /></div>
           <ActiveEffectsCard view={withEffects} />
         </aside>

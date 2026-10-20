@@ -501,7 +501,7 @@ export function App() {
                 <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode ?? portalMode} onTarget={portalMode ? setPortalPick : onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers noLegend onShown={setLegendShown} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} /> {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
               </div>
               <aside className="play3-right">
-                <EventCard name={game.event.name} endsAt={game.event.endsAt} teams={new Set((game.teams ?? []).map((t) => t.teamId)).size} rank={null} /> {/* the rank comes with layout-02 */}
+                <EventCard name={game.event.name} startsAt={game.event.startsAt} endsAt={game.event.endsAt} />
                 <div className="play-task">
                   <TaskPlaque view={view} hover={hovered} />
                   <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}

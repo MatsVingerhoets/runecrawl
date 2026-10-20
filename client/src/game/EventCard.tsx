@@ -1,32 +1,46 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque } from './ModalFrame';
 
 /**
- * Play-screen layout (FEATURES #36, owner 2026-10-20): the event card at the top of the right column — event name, time
- * left, number of teams and the own team's rank (rooms cleared across every labyrinth until a team beats the end boss,
- * then finish order). The rules open from the header navigation (owner 2026-10-20), not from this card.
+ * Play-screen layout (FEATURES #36, owner 2026-10-20): the event card at the top of the right column — the event name, its
+ * start and end, and a live countdown (days, hours, minutes, seconds) to the end, or to the start before it begins. The
+ * team count and rank left the card (owner: the legend already shows every team). The rules open from the header navigation.
  */
-export function EventCard({ name, endsAt, teams, rank }: { name: string; endsAt: string | null; teams: number; rank: number | null }) {
+export function EventCard({ name, startsAt, endsAt }: { name: string; startsAt: string | null; endsAt: string | null }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const before = startsAt !== null && Date.parse(startsAt) > now;
+  const target = before ? startsAt : endsAt;
   return (
     <section className="event-card" aria-label="Event">
       <h3>{name}</h3>
       <dl className="event-facts">
-        <div><dt>Ends in</dt><dd>{endsAt ? timeLeft(endsAt) : '—'}</dd></div>
-        <div><dt>Teams</dt><dd>{teams}</dd></div>
-        <div><dt>Your rank</dt><dd>{rank ? `${ordinal(rank)} of ${teams}` : '—'}</dd></div>
+        <div><dt>Starts</dt><dd>{startsAt ? eventDate(startsAt) : '—'}</dd></div>
+        <div><dt>Ends</dt><dd>{endsAt ? eventDate(endsAt) : '—'}</dd></div>
       </dl>
+      <div className="event-timer">
+        <span className="event-timer-label">{before ? 'Starts in' : 'Ends in'}</span>
+        <span className="event-timer-value">{target ? countdown(target, now) : '—'}</span>
+      </div>
     </section>
   );
 }
 
-/** "2d 4h", "5h 12m", "12m"; "ended" once past. */
-export function timeLeft(endsAt: string, now: number = Date.now()): string {
-  const min = Math.floor((Date.parse(endsAt) - now) / 60_000);
-  if (!(min > 0)) return 'ended';
-  const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
-  return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
+/** "Sat 24 Oct, 18:00" in the player's own time zone. */
+export const eventDate = (iso: string): string =>
+  new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+/** "2d 04h 12m 09s" until `iso`; "ended" once it has passed. */
+export function countdown(iso: string, now: number = Date.now()): string {
+  const total = Math.floor((Date.parse(iso) - now) / 1000);
+  if (!(total > 0)) return 'ended';
+  const d = Math.floor(total / 86_400), h = Math.floor((total % 86_400) / 3600), m = Math.floor((total % 3600) / 60), sec = total % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d}d ${pad(h)}h ${pad(m)}m ${pad(sec)}s`;
 }
-const ordinal = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
 
 /** The rules scroll — placeholder text for now (owner 2026-10-20), in the approved modal frame. */
 export function RulesModal({ onClose }: { onClose: () => void }) {

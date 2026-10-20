@@ -40,7 +40,7 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
     // Admins may preview the whole board (design/testing); players always get fog.
     const revealAll = req.auth!.isAdmin && req.query.reveal === '1';
     return {
-      event: { id: ctx.event.id, name: ctx.event.name, endsAt: ctx.event.endsAt },
+      event: { id: ctx.event.id, name: ctx.event.name, startsAt: ctx.event.startsAt, endsAt: ctx.event.endsAt },
       team: { id: ctx.team.id, name: ctx.team.name, color: ctx.team.color },
       view: await viewForTeam(db, ctx, revealAll),
       teams: await teamTokens(db, ctx, revealAll),
