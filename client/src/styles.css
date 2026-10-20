@@ -119,7 +119,10 @@ body { margin: 0; }
 .legend-face { flex: none; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid var(--team); border-radius: 50%; background: #0f0b08; overflow: hidden; position: relative; }
 .legend-face > span { position: absolute; left: 0; top: 0; transform: translate(0, 1px) scale(2); transform-origin: 0 0; background-repeat: no-repeat; image-rendering: pixelated; }
 .legend-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.legend-note { flex: none; color: #8a7a5a; font-size: 14px; }
+.legend-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.legend-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.legend-medal { flex: none; width: 16px; height: 16px; border-radius: 50%; color: #221c16; font-size: 12px; line-height: 16px; text-align: center; box-shadow: inset 0 0 0 1px #0f0b08; }
+.legend-note { flex: none; color: #a89870; font-size: 15px; }
 @media (max-width: 559px) { .pixi-host { height: min(62vh, 44rem); } } /* a phone board is width-bound: more height is only black */
 
 .game { max-width: min(96vw, 150rem); margin: 0 auto; padding: 0.5rem; } /* owner 2026-10-04: board + HUD + panels widen with the window (was 72rem) */
@@ -128,9 +131,28 @@ body { margin: 0; }
 .game { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 .game { padding-bottom: 2rem; } /* owner 2026-10-04: a little air under the bottom cards — the board (flex 1) gives up the height */
 .game > * { flex: none; }
-.game > .board-row { flex: 1 1 0; min-height: 18rem; align-items: stretch; overflow: hidden; }
+.game > .board-row { flex: 1 1 0; min-height: 18rem; align-items: stretch; }
 .game > .board-row > .pixi-host { height: auto; }
 .game > .board-row > .team-legend { align-self: flex-start; }
+/* Play-screen layout (FEATURES #36, owner 2026-10-20): three columns on one grid — teams left, board + hotbar middle,
+   event / task / effects right; the board takes the height the header leaves, the side columns stack from the top */
+.play3-grid { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 15rem minmax(0, 1fr) 22rem; grid-template-rows: minmax(18rem, 1fr) auto; gap: 0.6rem; align-items: stretch; }
+.play3-bar { grid-column: 1 / -1; margin: 0; }
+.play3-left, .play3-right { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; min-height: 0; }
+.play3-left .team-legend { max-width: none; max-height: 100%; }
+.play3-mid { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; min-height: 0; }
+.play3-mid > .board-row { flex: 1 1 0; min-height: 18rem; align-items: stretch; }
+.play3-mid > .board-row > .pixi-host { height: auto; }
+.play3-mid > .hud-row { margin: 0; }
+.play3-right .play-task { display: flex; gap: 0.6rem; }
+.play3-right .play-task .hud-plaque { height: auto; flex: 1 1 auto; justify-content: flex-start; padding: 6px 12px 10px; }
+.event-card { padding: 4px 10px 8px; font-family: 'Tiny5', monospace; font-size: 20px; line-height: 1.15; color: #e8d9b0; image-rendering: pixelated; }
+.event-card h3 { margin: 0 0 6px; font-size: 20px; color: #ffb000; font-weight: normal; border-bottom: 1px solid #3a2a1a; padding-bottom: 4px; }
+.event-facts { margin: 0 0 8px; display: grid; gap: 2px; }
+.event-facts > div { display: flex; justify-content: space-between; gap: 0.6rem; }
+.event-facts dt { color: #8a7a5a; } .event-facts dd { margin: 0; }
+.event-rules { font-family: inherit; font-size: 18px; background: #3a2a1a; color: #e8d9b0; border: 2px solid #5a2d0c; padding: 2px 12px; cursor: pointer; }
+.event-rules:hover { background: #4a3826; }
 .topbar {
   display: flex;
   align-items: center;
@@ -348,7 +370,7 @@ button.secondary:hover { background: #4a3826; }
    bottom so every side ends in a rounded block), the section's top / bottom rails along the edges (it tiles sideways),
    and the well's own dark brown (#312721) over the middle so the section's wells and pillars never show */
 @media (min-width: 560px) {
-  .game > .board-row > .pixi-host, .game .team-legend, .play-task .hud-plaque, .play-bottom .team-panel-section {
+  .game > .board-row > .pixi-host, .play3-mid .pixi-host, .game .team-legend, .play3 .event-card, .play3 .team-panel-section, .play-task .hud-plaque, .play-bottom .team-panel-section {
     box-sizing: border-box; border: solid transparent; border-width: calc(9px * var(--frame-k)) calc(12px * var(--frame-k)); box-shadow: none; image-rendering: pixelated;
     background:
       linear-gradient(#312721, #312721) center / calc(100% - 24px * var(--frame-k)) calc(100% - 18px * var(--frame-k)) no-repeat border-box,

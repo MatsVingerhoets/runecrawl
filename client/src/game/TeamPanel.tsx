@@ -51,6 +51,18 @@ export function TeamPanel({ view }: { view: TeamView }) {
   );
 }
 
+/** Play-screen layout (FEATURES #36, owner 2026-10-20): the active-effects card on its own, for the right column — the
+ * latest-drops section leaves the play screen. */
+export function ActiveEffectsCard({ view }: { view: TeamView }) {
+  const effects = view.activeEffects ?? [];
+  return (
+    <section className="team-panel-section team-effects" aria-label="Active effects">
+      <h3>Active effects</h3>
+      {effects.length === 0 ? <p className="team-panel-empty">No active effects</p> : <EffectChips effects={effects} />}
+    </section>
+  );
+}
+
 /** team-panel-03: the effects as one row of chips that fits its width; the rest behind a "+N" chip (its tooltip names them). */
 function EffectChips({ effects }: { effects: readonly ActiveEffect[] }) {
   const [capacity, setCapacity] = useState(effects.length);

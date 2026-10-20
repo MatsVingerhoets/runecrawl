@@ -1,0 +1,49 @@
+import { useState } from 'react';
+import type { ActiveEffect, TeamToken, TeamView } from '@runecrawl/shared';
+import { EventCard, RulesModal } from './EventCard';
+import { Hotbar } from './Hotbar';
+import { HudSide, TaskPlaque, useHudScale } from './Hud';
+import { PixiBoard } from './PixiBoard';
+import { ActiveEffectsCard } from './TeamPanel';
+import { type LegendStanding, TeamLegend } from './TeamLegend';
+
+/**
+ * Dev-only `/preview?scene=layout` (FEATURES #36, owner 2026-10-20): the mockup of the three-column play screen from the
+ * real pieces — team legend left; board middle; event card, task card and active effects right; the hotbar across the bottom — with sample
+ * standings (slain counts, a medal) and placeholder event facts, for the owner to judge at 1920 × 950 and 1280.
+ */
+const HOUR = 3_600_000;
+const at = (h: number) => new Date(Date.now() - h * HOUR).toISOString();
+const STANDING: Record<string, LegendStanding> = { far: { slain: 9, at: at(0.2), medal: 1 }, me: { slain: 7, at: at(0.4) }, other: { slain: 4, at: at(1.5) }, gold: { slain: 2, at: at(3) } };
+const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
+
+export default function LayoutScene({ view, teams, effects }: { view: TeamView; teams: TeamToken[]; effects: ActiveEffect[] }) {
+  const [shown, setShown] = useState<string[]>([]);
+  const [rules, setRules] = useState(false);
+  const [hudRef, hudVars, hudSlots] = useHudScale();
+  const all = [...teams, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: teams[1]?.room ?? '', finished: false, roomsVisited: 3 }];
+  const withEffects = { ...view, activeEffects: effects };
+  return (
+    <main className="game play3">
+      <header className="topbar">
+        <span className="brand">RuneCrawl</span>
+        <span className="who">Mats · <span className="swatch" style={{ background: '#e63946' }} /> Team Mats</span>
+        <nav><span className="link">Setup</span> <span className="link">Log out</span></nav>
+      </header>
+      <div className="play3-grid">
+        <aside className="play3-left"><TeamLegend teams={all} myTeamId="me" shown={shown} standing={STANDING} /></aside>
+        <div className="play3-mid">
+          <PixiBoard view={view} teams={all} myTeamId="me" noLegend onShown={setShown} onMove={() => undefined} />
+        </div>
+        <aside className="play3-right">
+          <EventCard name="RuneCrawl — Autumn event" endsAt={ENDS} teams={all.length} rank={2} onRules={() => setRules(true)} />
+          <div className="play-task"><TaskPlaque view={view} /><HudSide view={view} /></div>
+          <ActiveEffectsCard view={withEffects} />
+        </aside>
+        {/* the hotbar needs ~1230 px for ten 3× slots: only the full width gives it that at 1280, so it spans all three columns */}
+        <div className="hud-row play3-bar" ref={hudRef} style={hudVars}><Hotbar view={view} onUseKey={() => undefined} onUseItem={() => undefined} slots={hudSlots} /></div>
+      </div>
+      {rules && <RulesModal onClose={() => setRules(false)} />}
+    </main>
+  );
+}

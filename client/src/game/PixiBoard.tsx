@@ -71,8 +71,10 @@ export interface PixiBoardProps {
   clearBarriers?: boolean;
   /** The pointer entered a room (its id) or left it (null). */
   onHover?: (room: string | null) => void;
-  /** team-legend: no legend beside the board (dev scenes that frame a single room) */
+  /** team-legend: no legend beside the board (dev scenes that frame a single room, or a page that places the legend itself) */
   noLegend?: boolean;
+  /** team-legend: the teams whose character is on screen, reported when that set changes (for a legend placed by the page) */
+  onShown?: (teamIds: string[]) => void;
 }
 
 interface Scene {
@@ -346,7 +348,7 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover, noLegend = false }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover, noLegend = false, onShown }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech, clearBarriers });
@@ -372,7 +374,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const speechLayer = new Container(); // screen space, over the board: the bubble keeps its size at any zoom
       world.addChild(layer);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], shown: '', onShown: setShown, target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], shown: '', onShown: (ids) => { setShown(ids); latest.current.onShown?.(ids); }, target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -404,6 +406,10 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       }
     };
   }, []);
+
+  useEffect(() => {
+    latest.current = { ...latest.current, onShown };
+  }, [onShown]);
 
   useEffect(() => {
     latest.current = { ...latest.current, onHover };
