@@ -193,6 +193,9 @@ button.secondary:hover { background: #4a3826; }
 
 /* owner 2026-10-04: the stone bar / frame art scale — whole steps only (keep in step with BAR_SCALE in game/hud.ts) */
 :root { --bar-k: 3; }
+/* owner 2026-10-20 ("the borders are extremely thick"): the board / card / legend frames use the same stone pieces at their
+   own whole step — the hotbar keeps --bar-k */
+:root { --frame-k: 2; }
 /* Inventory hotbar under the board (ticket inventory-hotbar): 56-px slots = the 28×28 authored ui_slot_01 at ×2; narrower
    screens step down to ui_slot_01_m (48 px) and ui_slot_01_xs (36 px) so 10 slots fit (breakpoints = HOTBAR_* in Hotbar.tsx) */
 @font-face { font-family: 'Tiny5'; src: url('/fonts/Tiny5-Regular.ttf') format('truetype'); font-display: block; }
@@ -346,22 +349,22 @@ button.secondary:hover { background: #4a3826; }
    and the well's own dark brown (#312721) over the middle so the section's wells and pillars never show */
 @media (min-width: 560px) {
   .game > .board-row > .pixi-host, .game .team-legend, .play-task .hud-plaque, .play-bottom .team-panel-section {
-    box-sizing: border-box; border: solid transparent; border-width: calc(9px * var(--bar-k)) calc(12px * var(--bar-k)); box-shadow: none; image-rendering: pixelated;
+    box-sizing: border-box; border: solid transparent; border-width: calc(9px * var(--frame-k)) calc(12px * var(--frame-k)); box-shadow: none; image-rendering: pixelated;
     background:
-      linear-gradient(#312721, #312721) center / calc(100% - 24px * var(--bar-k)) calc(100% - 18px * var(--bar-k)) no-repeat border-box,
-      url('/art/ui/ui_bar_capL_01.png') left bottom / calc(12px * var(--bar-k)) calc(46px * var(--bar-k)) no-repeat border-box,
-      url('/art/ui/ui_bar_capR_01.png') right bottom / calc(12px * var(--bar-k)) calc(46px * var(--bar-k)) no-repeat border-box,
-      url('/art/ui/ui_bar_capL_01.png') left top / calc(12px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-y border-box,
-      url('/art/ui/ui_bar_capR_01.png') right top / calc(12px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-y border-box,
+      linear-gradient(#312721, #312721) center / calc(100% - 24px * var(--frame-k)) calc(100% - 18px * var(--frame-k)) no-repeat border-box,
+      url('/art/ui/ui_bar_capL_01.png') left bottom / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) no-repeat border-box,
+      url('/art/ui/ui_bar_capR_01.png') right bottom / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) no-repeat border-box,
+      url('/art/ui/ui_bar_capL_01.png') left top / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-y border-box,
+      url('/art/ui/ui_bar_capR_01.png') right top / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-y border-box,
       /* owner 2026-10-04 ("the bottom cards' left top corner"): the caps' rounded outer corners are transparent pixels —
          the page colour behind the outer 4 art px of each side, so the rail never shows through them (as on the hotbar,
          where nothing sits behind a cap's outer edge) */
-      linear-gradient(#14110f, #14110f) left top / calc(4px * var(--bar-k)) 100% no-repeat border-box,
-      linear-gradient(#14110f, #14110f) right top / calc(4px * var(--bar-k)) 100% no-repeat border-box,
+      linear-gradient(#14110f, #14110f) left top / calc(4px * var(--frame-k)) 100% no-repeat border-box,
+      linear-gradient(#14110f, #14110f) right top / calc(4px * var(--frame-k)) 100% no-repeat border-box,
       /* the bottom rail above the top one: on a card under two sections tall the top section's lower rows (pillars,
          well) would otherwise show in the bottom border; the middle fill hides everything between the rails */
-      url('/art/ui/ui_bar_mid_01.png') left bottom / calc(46px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-x border-box,
-      url('/art/ui/ui_bar_mid_01.png') left top / calc(46px * var(--bar-k)) calc(46px * var(--bar-k)) repeat-x border-box;
+      url('/art/ui/ui_bar_mid_01.png') left bottom / calc(46px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-x border-box,
+      url('/art/ui/ui_bar_mid_01.png') left top / calc(46px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-x border-box;
   }
   .play-task .hud-plaque, .play-bottom .team-panel-section { padding: 2px 6px 4px; }
   /* owner 2026-10-04 ("the top corners of the bottom cards are cutting off"): a card at least one cap tall (46 art px) —
