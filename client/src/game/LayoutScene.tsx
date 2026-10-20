@@ -13,7 +13,7 @@ import { type LegendStanding, TeamLegend } from './TeamLegend';
  * standings (rooms completed, a medal) and placeholder event facts and the Rules scroll in the header navigation, for the owner to judge at 1920 × 950 and 1280.
  */
 const HOUR = 3_600_000;
-const STANDING: Record<string, LegendStanding> = { far: { rooms: 9, medal: 1 }, me: { rooms: 7 }, other: { rooms: 4 }, gold: { rooms: 1 } };
+const STANDING: Record<string, LegendStanding> = { far: { rooms: 9, medal: 1, members: ['Zezima', 'Woox', 'B0aty'] }, me: { rooms: 7, members: ['Mats', 'Durial321', 'Lynx Titan'] }, other: { rooms: 4, members: ['Settled', 'Framed'] }, gold: { rooms: 1, members: ['Odablock', 'Skill Specs', 'Coxie'] } };
 const STARTS = new Date(Date.now() - 3 * 24 * HOUR).toISOString();
 const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
 

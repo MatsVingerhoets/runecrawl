@@ -109,13 +109,26 @@ body { margin: 0; }
 .board-row { display: flex; gap: 0.6rem; align-items: flex-start; min-width: 0; }
 .board-row > .pixi-host { flex: 1 1 0; min-width: 0; }
 .team-legend {
-  flex: none; box-sizing: border-box; margin: 0; padding: 6px 8px; list-style: none; max-height: 100%; overflow-y: auto;
+  flex: none; box-sizing: border-box; margin: 0; padding: 6px 8px; list-style: none; /* no scroll: at most 4 teams, and the hover card floats outside the box */
   display: flex; flex-direction: column; gap: 4px; max-width: 13rem;
   background: #221c16; border: 3px solid #5a2d0c; box-shadow: inset 0 0 0 2px #0f0b08, 3px 3px 0 #0f0b08;
   font-family: 'Jersey 10', sans-serif; font-size: 22px; line-height: 1; color: #e8d9b0; image-rendering: pixelated;
 }
-.legend-row { display: flex; align-items: center; gap: 6px; }
-.legend-row > * { opacity: 0.4; transition: opacity 0.3s; } /* only the contents dim, so every divider line keeps one strength */
+.legend-row { display: flex; align-items: center; gap: 6px; position: relative; cursor: default; outline: none; }
+/* owner 2026-10-20: the team's details on hover / focus, in the effect chips' retro tooltip, floating right over the board */
+.legend-tip {
+  display: none; position: absolute; left: calc(100% + 22px); top: -8px; z-index: 30; width: 300px; box-sizing: border-box; padding: 8px 12px 10px;
+  flex-direction: column; gap: 3px; white-space: normal;
+  background: #221c16; border: 3px solid #7a5c28; box-shadow: inset 0 0 0 2px #0f0b08, 3px 3px 0 #0f0b08; pointer-events: none;
+}
+.legend-row:hover > .legend-tip, .legend-row:focus-visible > .legend-tip { display: flex; }
+.legend-tip-name { color: var(--team); font-size: 28px; filter: brightness(1.25); }
+.legend-tip-row { color: #e8d9b0; font-size: 22px; }
+.legend-tip-k { color: #8a7a5a; }
+.legend-tip-gold { color: #ffb000; }
+.legend-tip-dim { color: #8a7a5a; font-size: 20px; }
+.legend-row:hover .legend-face, .legend-row:focus-visible .legend-face { box-shadow: 0 0 0 2px #e8d9b0; }
+.legend-row > :not(.legend-tip) { opacity: 0.4; transition: opacity 0.3s; } /* an off-screen team dims, its hover card does not */
 .legend-row.is-shown > * { opacity: 1; }
 .legend-row.is-mine .legend-name { text-decoration: underline 2px var(--team); text-underline-offset: 3px; } /* owner 2026-10-20: your own team's name is underlined in its colour (no "you" tag) */
 .legend-face { flex: none; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid var(--team); border-radius: 50%; background: #0f0b08; overflow: hidden; position: relative; }
@@ -141,7 +154,7 @@ body { margin: 0; }
 .play3-grid { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 15rem minmax(0, 1fr) 22rem; grid-template-rows: minmax(18rem, 1fr) auto; gap: 0.6rem; align-items: stretch; }
 .play3-bar { grid-column: 1 / -1; margin: 0; }
 .play3-left, .play3-right { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; min-height: 0; }
-.play3-left .team-legend { max-width: none; max-height: 100%; }
+.play3-left .team-legend { max-width: none; }
 .play3-mid { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; min-height: 0; }
 .play3-mid > .board-row { flex: 1 1 0; min-height: 18rem; align-items: stretch; }
 .play3-mid > .board-row > .pixi-host { height: auto; }

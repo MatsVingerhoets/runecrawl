@@ -12,7 +12,8 @@ import { PORTRAIT, assignHeroes, heroPortrait } from './art';
  * time read like "last online"; never
  * which boss: that would give a rival's position away) and a medal once the team has beaten the end boss.
  */
-export interface LegendStanding { rooms: number; medal?: 1 | 2 | 3 }
+export interface LegendStanding { rooms: number; medal?: 1 | 2 | 3; members?: string[] }
+const PLACE = { 1: '1st', 2: '2nd', 3: '3rd' } as const;
 const MEDALS = { 1: '#e8b830', 2: '#c0c8d0', 3: '#c07838' } as const;
 export function TeamLegend({ teams, myTeamId, shown, standing }: { teams: TeamToken[]; myTeamId: string; shown: string[]; standing?: Record<string, LegendStanding> }) {
   const heroes = assignHeroes(teams.map((t) => t.teamId)); // the board's own assignment
@@ -26,7 +27,7 @@ export function TeamLegend({ teams, myTeamId, shown, standing }: { teams: TeamTo
         const face = heroes.get(t.teamId) ? heroPortrait(heroes.get(t.teamId)!.id) : null;
         const lit = shown.includes(t.teamId);
         return (
-          <li key={t.teamId} className={`legend-row${lit ? ' is-shown' : ''}${t.teamId === myTeamId ? ' is-mine' : ''}`} style={{ '--team': t.color } as CSSProperties} title={heroes.get(t.teamId)?.name}>
+          <li key={t.teamId} className={`legend-row${lit ? ' is-shown' : ''}${t.teamId === myTeamId ? ' is-mine' : ''}`} style={{ '--team': t.color } as CSSProperties} tabIndex={0} aria-label={t.name}>
             <span className="legend-face">
               {face && <span style={{ width: PORTRAIT, height: PORTRAIT, backgroundImage: `url(${face.url})`, backgroundPosition: `${-face.x}px ${-face.y}px` }} />}
             </span>
@@ -35,9 +36,8 @@ export function TeamLegend({ teams, myTeamId, shown, standing }: { teams: TeamTo
                 <FitName text={t.name.replace(/^team\s+/i, '')} />
                 {standing?.[t.teamId]?.medal && <span className="legend-medal" style={{ background: MEDALS[standing[t.teamId]!.medal!] }}>{standing[t.teamId]!.medal}</span>}
               </span>
-              {standing?.[t.teamId] && <span className="legend-note">{roomsCompleted(standing[t.teamId]!.rooms)}</span>}
-              {t.ghost && <span className="legend-note">seen {agoLabel(t.ghost.at)}</span>}
             </span>
+            <TeamTip team={t} character={heroes.get(t.teamId)?.name} standing={standing?.[t.teamId]} lit={lit} />
           </li>
         );
       })}
@@ -69,3 +69,19 @@ function FitName({ text }: { text: string }) {
 
 /** "1 room completed", "7 rooms completed". */
 export const roomsCompleted = (n: number): string => `${n} ${n === 1 ? 'room' : 'rooms'} completed`;
+
+/** Owner 2026-10-20: the row is just face + name; hovering (or focusing) it shows the team's details in the HUD's retro
+ * tooltip — its character, members, rooms completed, an end-boss place, and where it stands right now (on screen / out of
+ * view / a Tracking Rune sighting). Never a room, boss or labyrinth of a rival. */
+function TeamTip({ team, character, standing, lit }: { team: TeamToken; character?: string; standing?: LegendStanding; lit: boolean }) {
+  return (
+    <span className="legend-tip" role="tooltip">
+      <span className="legend-tip-name">{team.name}</span>
+      {character && <span className="legend-tip-row">Plays as {character}</span>}
+      {standing?.members && standing.members.length > 0 && <span className="legend-tip-row"><span className="legend-tip-k">Members</span> {standing.members.join(', ')}</span>}
+      {standing && <span className="legend-tip-row">{roomsCompleted(standing.rooms)}</span>}
+      {standing?.medal && <span className="legend-tip-row legend-tip-gold">Beat the end boss — {PLACE[standing.medal]}</span>}
+      <span className="legend-tip-dim">{team.ghost ? `Seen ${agoLabel(team.ghost.at)} (Tracking Rune)` : lit ? 'On your screen' : 'Out of view'}</span>
+    </span>
+  );
+}
