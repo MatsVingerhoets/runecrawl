@@ -32,7 +32,6 @@ export function TeamLegend({ teams, myTeamId, shown, standing }: { teams: TeamTo
             <span className="legend-text">
               <span className="legend-line">
                 <FitName text={t.name.replace(/^team\s+/i, '')} />
-                {t.teamId === myTeamId && <span className="legend-note">you</span>}
                 {standing?.[t.teamId]?.medal && <span className="legend-medal" style={{ background: MEDALS[standing[t.teamId]!.medal!] }}>{standing[t.teamId]!.medal}</span>}
               </span>
               {standing?.[t.teamId] && <span className="legend-note">{standing[t.teamId]!.slain} slain{standing[t.teamId]!.at ? ` · ${agoLabel(standing[t.teamId]!.at!)}` : ''}</span>}

@@ -10,6 +10,6 @@ Every legend row shows "7 slain · 12m ago": rooms cleared and when the last one
 Acceptance criteria:
 - [ ] `TeamToken` (or the view) carries `slain` and `lastSlainAt` for every team, and nothing more (view test: no room, boss or labyrinth of a rival leaks)
 - [ ] One shared `standings()` ranks teams: rooms cleared across every labyrinth until a team beats the end boss, then finish order first (unit tests: ties, finished teams, voided boss clears)
-- [ ] Legend sorted by standing; own row marked "you"; medals follow `bossStandings` and drop off for voided clears
+- [ ] Legend sorted by standing; no "you" tag (owner 2026-10-20: not needed); medals follow `bossStandings` and drop off for voided clears
 - [ ] Live: a rival's clear updates their row without a reload (WS refresh)
 - [ ] Typecheck, lint and the full suite pass; checked at 1280 and 1920
