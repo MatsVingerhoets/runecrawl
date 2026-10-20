@@ -2,7 +2,7 @@
 title: Placement badge on the boss room
 status: todo
 created: 2026-10-03
-updated: 2026-10-03
+updated: 2026-10-20
 ---
 
 **Goal:** A cleared boss room shows who placed 1st / 2nd / 3rd on the board itself, not only in the panel's standings line.
@@ -12,7 +12,7 @@ updated: 2026-10-03
 **Functional requirements:**
 - One mark per standing (non-voided) clear, in place order, team colour + place metal.
 - Voided clears drop their mark on the next view refresh.
-- Readable at both board zoom levels and on a 390 px phone.
+- Readable at both board zoom levels (desktop only).
 
 **Technical notes:**
 - Data is already in `TeamView.bossStandings` (`shared/src/game/view.ts`).
@@ -23,7 +23,7 @@ updated: 2026-10-03
 Acceptance criteria:
 - [ ] Owner picks the form and approves the sprite in a real boss room before the rest is built
 - [ ] Marks match `bossStandings` (places, colours); voided clears disappear
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone)
+- [ ] Verified with daedalus-browse screenshots (desktop: 1280 and 1920)
 
 **Test scenarios:**
 - Given two standing clears, when the board renders, then two marks show in place order with the right team colours.

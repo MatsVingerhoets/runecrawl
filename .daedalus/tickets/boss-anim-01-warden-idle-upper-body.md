@@ -2,7 +2,7 @@
 title: Give the Warden's idle a living upper body (shoulders and head)
 status: todo
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-20
 ---
 
 **Goal:** The final boss's idle reads as a heavy stone breath in the shoulders and head, not as legs that shorten and grow.
@@ -28,7 +28,7 @@ Acceptance criteria:
 - [ ] Shoulders and head visibly move (head lagging the shoulders); legs and feet do not move
 - [ ] No gaps or stray pixels at any seam in any frame (checked frame by frame on a zoomed contact sheet)
 - [ ] Loop seamless; glow pulse unchanged; veil silhouette and death collapse still correct
-- [ ] Verified with daedalus-browse shots (boss room at 1× and zoomed, desktop + 390 px phone) and an old-vs-new capture; owner approves
+- [ ] Verified with daedalus-browse shots (boss room at 1× and zoomed, desktop: 1280 and 1920) and an old-vs-new capture; owner approves
 
 **Test scenarios:**
 - Given the boss room at 1×, when the loop plays, then the eye reads as a breathing statue: shoulders rise and fall, the head follows a moment later.

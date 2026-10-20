@@ -2,7 +2,7 @@
 title: Add board feedback for item effects
 status: todo
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-20
 ---
 
 **Goal:** Item effects are visible on the board: blocks, reflections, reveals, relocations and gate unlocks each get a short Pixi effect.
@@ -33,7 +33,7 @@ Acceptance criteria:
 - [ ] Effects fire once per new feed entry / view change and not on reload (client test on the trigger function)
 - [ ] No effect is drawn in a room the viewer cannot see
 - [ ] Works zoomed (0.5× and 3×) and panned
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone) for every approved effect
+- [ ] Verified with daedalus-browse screenshots (desktop: 1280 and 1920) for every approved effect
 
 **Test scenarios:**
 - Given team A's Shield blocks a curse, then A sees the flash on its own token; B (the attacker) sees it only if A's token is visible to B.

@@ -32,6 +32,6 @@ Teams explore original, fog-covered labyrinths one room at a time; each room is 
 - Self-hosted in Docker on the owner's server, public but gated behind the owner's **Keycloak** (OIDC). Themed login screen via Keycloakify.
 - Users live in our own database, linked to Keycloak by subject ID. The RSN is a separate field set by the admin and **locked while an event is running** (no name changes mid-event).
 - Board rules must guarantee there is always a way forward (no soft-locks).
-- Desktop-first board (tablets barely, phones not a target — owner 2026-10-03); English-only UI.
+- Desktop only (owner 2026-10-20; phones not a target); English-only UI.
 - One event runs at a time. Max 4 teams of 3.
 - Start date: TBD. Real board content: TBD (brainstorm together) — build with placeholders.

@@ -2,7 +2,7 @@
 title: Show Blood Contracts in the UI
 status: todo
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-20
 ---
 
 **Goal:** Casters can pick a target and one of three task cards, and contracted teams clearly see their locked task, the contract progress and who cast it.
@@ -28,11 +28,10 @@ Acceptance criteria:
 - [ ] Target sees locked task + kept progress + contract bar + caster name
 - [ ] Blocked / reflected / fulfilled messages appear for the right teams only
 - [ ] Token badge visible on the board; no contract details leak to third teams (view test)
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone) and a clean `daedalus-browse console`
+- [ ] Verified with daedalus-browse screenshots (desktop: 1280 and 1920) and a clean `daedalus-browse console`
 
 **Test scenarios:**
 - Given the caster reloads on the task-cards step, then the same three cards show.
 - Given every other team is already contracted, then the coin says why and the flow does not start.
 - Given a Mirror reflects the cast, then the caster's own task card turns locked within one WS nudge.
-- Given a 390 px phone, then the three cards stack and the confirm button stays reachable.
 - Given the contract is fulfilled while the target's tab is in the background, then on focus the lock is gone and the feed explains it.

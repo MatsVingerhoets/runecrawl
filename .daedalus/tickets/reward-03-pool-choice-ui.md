@@ -2,7 +2,7 @@
 title: Let the team choose a reward pool and take the item
 status: todo
 created: 2026-10-01
-updated: 2026-10-16
+updated: 2026-10-20
 ---
 
 > **2026-10-16 (owner): no pool choice any more.** The server draws the pool 70 % Buff / 30 % Sabotage (`rewards.buffChance`), so the pop-up opens on the item with only Take it. The pool step below is legacy (old saved entries only).
@@ -36,11 +36,10 @@ Acceptance criteria:
 - [ ] Reroll and pick-1-of-3 render only when applicable
 - [ ] Reload mid-choice restores the same stage and item
 - [ ] Two browsers on the same team: the second sees the panel close without an error dialog
-- [ ] Verified with daedalus-browse screenshots (desktop + 390 px phone); owner approves
+- [ ] Verified with daedalus-browse screenshots (desktop: 1280 and 1920); owner approves
 
 **Test scenarios:**
 - Given a pending `choose-pool`, when the page loads, then the panel opens with both pools and their odds.
 - Given member A chooses Buff while member B still sees the choice, when B clicks Sabotage, then B gets "a teammate already chose" and the offer A rolled.
 - Given two pending rewards (monster + scavenger extra), then they show one after the other, never both at once.
 - Given the WS drops and reconnects, then the panel re-fetches and shows the current stage.
-- Given a 390 px phone, then cards stack vertically and buttons stay ≥ 44 px tap targets.

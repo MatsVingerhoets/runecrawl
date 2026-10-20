@@ -21,7 +21,7 @@
 - In production a single container serves the built client and the API on PORT.
 - Uploads live under `DAEDALUS_DATA_DIR` (`/data`); never in the repo.
 - Config/secrets from env vars (Environment tab); no `.env` files.
-- English-only UI. **Desktop-first** (owner 2026-10-03: "stop doing extra work for phones, it needs to work on desktop and maybe barely tablets"): design, build and verify at 1280 px; a tablet width (~1024 px) may get a glance; no phone-specific layouts, assets or captures unless the owner asks.
+- English-only UI. **Desktop-first** (owner 2026-10-03: "stop doing extra work for phones, it needs to work on desktop and maybe barely tablets"): design, build and verify at 1280 px; no phone-specific layouts, assets or captures (owner 2026-10-20: "phone is not important, this is only for desktop"). Also check the owner's 1920 × 950 screen.
 - Commits: short imperative subject; tickets + .daedalus docs updated in the same commit.
 
 ## Sprite authoring (kit pieces) — owner 2026-10-14, "how can we make it so you are not drawing blind?"

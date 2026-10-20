@@ -2,7 +2,7 @@
 title: Animate heroes running between rooms
 status: todo
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-10-20
 ---
 
 **Goal:** When a team moves, its hero visibly runs from the old room through the doorway into the new room, instead of jumping there.
@@ -33,7 +33,7 @@ Acceptance criteria:
 - [ ] Teleport-style moves (boss teleport today) do not run; moving again mid-run snaps to the latest room without glitches
 - [ ] Plate and speech bubble stay on the hero during the run, also when panned/zoomed
 - [ ] Unit test for the path builder (room A feet → doorway → room B feet) on horizontal, vertical and one-way edges
-- [ ] Verified with daedalus-browse shots mid-run and on arrival (desktop + 390 px phone); owner approves the speed and look
+- [ ] Verified with daedalus-browse shots mid-run and on arrival (desktop: 1280 and 1920); owner approves the speed and look
 
 **Test scenarios:**
 - Given the team is in a room with an open east passage, when it moves east, then the hero runs right through the east doorway and the sprite faces right.
