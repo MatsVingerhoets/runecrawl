@@ -24,7 +24,7 @@
 
 **Open questions / blockers:**
 - Headless browser: 1920-wide captures time out; tabs freeze after many loads → close them via CDP `http://<getent ahosts browser>:9222/json/list` + `/json/close/<id>`.
-- RD balance ≈ $8.99 (owner topped up 2026-10-19). Rules: estimate first, owner OKs prompts; never hand-redraw faces (memory `never-edit-rd-sprites`); never ask RD to keep a circlet/crown "on his head" (drew a halo).
+- RD balance ≈ $9.27 after the Amik animations (owner topped up to $10.45). Rules: estimate first, owner OKs prompts; never hand-redraw faces (memory `never-edit-rd-sprites`); never ask RD to keep a circlet/crown "on his head" (drew a halo).
 
 **Recipe per character (for any future character):** still `rd_pro__default` 48 × 48 with refs (WOM/Nieve/Durial321 stills + `/tmp/ref_room.png`), framed by the OSRS wiki render box-scaled to 44 px as `input_image` (strength 0.75–0.85; enlarge the head with `scripts/hero-bighead-frame.mjs` if realistic proportions) → `scripts/hero-pad64.mjs` (`STRICT=1` for white subjects) → idle/walk `rd_advanced_animation__*` 64 × 64 8 frames ($0.14 each) → cleanup scripts (`hero-crown-stamp`, `hero-head-stamp`, `hero-block-copy`, `hero-bob`, `hero-row-carve`, `hero-detached-clear` TEAL/PURPLE, `hero-halo-clear`) → roster page → `art/gen/heroes/` + `art/heroes-manifest.json` + `HERO_ROSTER` → `npm run art:build`.
 
@@ -43,7 +43,7 @@
 - `scaffold-monorepo` done: npm workspaces (shared/server/client), Fastify + Vite middleware on one port in dev, static serving in prod, `/api/health`, Vitest, ESLint + typecheck, multi-stage Dockerfile. Dev command registered (`npm run dev`).
 
 ## In progress / where we left off
-- **2026-10-19: see the HANDOFF block at the top** — `team-characters-roster` (3 of 10 characters done; next Durial321). Entries below are older.
+- **2026-10-20: see the HANDOFF block at the top** — `team-characters-roster`: all 10 approved + on the board + preview scenes; next: owner feedback, then `anim-03-hero-run`. Entries below are older.
 - **2026-10-11: see the HANDOFF block at the top** — `crypt-01…03` done; next: room-types foundation or crypt-06 art (owner's pick). Entries below are older and may be stale.
 - **item-icons-01 (doing, 2026-10-03): pass 4 built and committed (`f43065e`), waiting for the owner's verdict** — see the NOW block above for the exact next step. Tooling for the loop: `scripts/icon-kit.mjs` (authoring, letter map K), `scripts/kit-palette.mjs` (`ITEM_ROWS`), `scripts/content-check.mjs --icon`, `scripts/sprite-scale.mjs`, `scripts/icon-row.mjs`, `scripts/design-index.mjs`; icon map `client/src/game/itemIcon.ts` (+ fallback test). Prompt log: `art/PROMPTS.md` batch 12 (pass-3 table, rows 13–31, pass-4 table). Headless-browser notes: tabs freeze after timeouts — close via CDP (`curl http://172.23.0.3:9222/json/list` → `/json/close/<id>`), retry if the sidecar restarts, and check `ls -t /tmp/daedalus-browse/*.png | head -1` before cropping.
 - **Fog of war 5 (doing, 2026-09-29): integration verified, waiting on the owner's sign-off.** Checked on `/` with the seeded event (dev `login-as` route; moves via the admin state endpoint so updates arrive as real WS nudges): mist retreat / close and veil fade trigger from real updates, reveal-all shows every room with no veil, 58 fps canvas, ~9 ms per mist redraw. Evidence table (15 criteria) in `art/FOG-OF-WAR.md`, captures `/art/fog-live-settled|retreat|close|reveal.png`, layering table in `art/ROOM-KIT.md`, `cloudPuffCut` moved into `FOG`, reveal-all test (119 tests). The owner's dev team state was restored after testing (visited Entrance + Giant rats, current `sewers-1-0`); 4 `team.state.fix` rows were added to `admin_log`. **Next:** the owner judges the `FOG` values, in particular `veilOpacity` 0.65 (the neighbour's enemy sprite + label stay readable, criterion 4) → record the agreed values, close the ticket and the fog epic.
@@ -56,7 +56,7 @@
 - Dev hook: `window.__rc = { world, layer, app, fog }` on `/preview` (captures: stop `app.ticker`, call `mist.update(clock, mix)` to pin a transition frame).
 
 ## Next steps
-- **First: the HANDOFF block at the top (team-characters-roster: Durial321 next).** The list below is older.
+- **First: the HANDOFF block at the top (owner feedback on the hero previews, then `anim-03-hero-run`).** The list below is older.
 - **First: room-types-01/02/03 (or crypt-06 art, owner's pick), then `crypt-04` → `crypt-05`, `crypt-06` art (RD cost first). Details in the HANDOFF block.** The older list below predates it.
 0. Owner verdict on `item-icons-01` pass 4 + cloak pass 5 and on `hud-05` (bigger board, HUD row + team panel at board width) → close the icons ticket (ticket file + `FEATURES.md`) or one more pass on the named icons / layout tuning.
 0b. `anim-01-chest-open` (chest item animation in the HUD, after the icons).
@@ -67,7 +67,7 @@
 - Note: headless browser tab freezes after reloads — `timeout 20 node /tmp/tabs.mjs close` (lost on restart: close via CDP `/json/close/<id>`).
 
 ## Open questions / blockers
-- 2026-10-19: none blocking the roster; RD balance ≈ $6.57.
+- 2026-10-20: none blocking; RD balance ≈ $9.27. 1920 × 950 captures time out in the headless browser.
 - Later the owner picks the crypt tasks (`crypt.taskPool`). `crypt-04/05` are blocked by the room-types tickets.
 - item-icons-01 / hud-05: none — blocked only on the owner's verdict on pass 4, the cloak copy and the wider HUD row. RD credits were not spent in pass 4 (all icons are authored grids); balance ≈ USD 8.41 at the last check.
 - **Desktop-first (owner 2026-10-03):** no more phone work or 390-px captures — verify at 1280 px, glance at ~1024 px for tablets at most. The existing phone CSS stays but is frozen.
