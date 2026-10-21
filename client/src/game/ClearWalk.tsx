@@ -177,7 +177,11 @@ export default function ClearWalk() {
     setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, o.state, [])), text: o.mimic ? (o.state.intel[state.currentRoom]?.lured ? 'The lure worked: a mimic!' : "It's a mimic!") : grantedLine(o.items) });
   }, [board, state, here, onHere]);
   useEffect(() => { Object.assign((window as unknown as { __walk: Record<string, unknown> }).__walk, { tap: onTapHere, smoke: () => setState((s) => { const r = escapeTo(board, s); return r.ok ? r.state : s; }) }); }, [onTapHere, board]); // headless checks: a tap on the own room, a Smoke Bomb out
-  const teams = useMemo(() => [{ ...previewTeams[0]!, room: state.currentRoom }], [state.currentRoom]);
+  // anim-03-hero-run: `__walk.rival(room)` puts Team Green in a room (null takes it off), like a live update would — a move
+  // to a neighbouring room shows its run
+  const [rival, setRival] = useState<string | null>(null);
+  useEffect(() => { Object.assign((window as unknown as { __walk: Record<string, unknown> }).__walk, { rival: setRival }); }, [state]); // after the effect above rebuilds __walk on each change
+  const teams = useMemo(() => [{ ...previewTeams[0]!, room: state.currentRoom }, ...(rival ? [{ ...previewTeams[1]!, room: rival }] : [])], [state.currentRoom, rival]);
   return (
     <main className="splash">
       <p className="hint">Click a neighbouring room to walk in · click your own room to clear it · <a href="/preview?scene=walk">start over</a></p>
