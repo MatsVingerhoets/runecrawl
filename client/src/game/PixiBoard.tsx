@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
-import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, Texture, type Ticker, Rectangle } from 'pixi.js';
+import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, Text, Texture, type Ticker, Rectangle } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { TeamLegend } from './TeamLegend';
 import { posKey } from './hotbarUse';
+import { agoLabel } from './ago';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
@@ -45,7 +46,7 @@ const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (o
  */
 const KIT_TINT: Record<LabyrinthTheme, number> = { toa: 0xffffff, cox: 0xa4c2a0, tob: 0xd8949f };
 const WALL_PLACEHOLDER = 0x3a2c18;
-const GHOST_ALPHA = 0.5; // sys-07: a sighting's hero is see-through; the legend says when it was seen // flat band under the wall strips (shows through until every part exists)
+const GHOST_ALPHA = 0.5; // sys-07: a sighting's hero is see-through; a small label over its head says when it was seen // flat band under the wall strips (shows through until every part exists)
 
 export interface PixiBoardProps {
   view: TeamView;
@@ -102,6 +103,8 @@ interface Scene {
   spots: { teamId: string; x: number; y: number }[];
   shown: string;
   onShown?: (ids: string[]) => void;
+  /** this draw's Tracking Rune ghost labels ("Seen 12m ago"), kept current by visibleTicker */
+  ghostLabels: { label: Text; at: string }[];
   /** select mode (sys-12): the current mode + callback (read by the cell taps), this draw's cells and rects, the highlight layer and its pulsing outlines */
   target: { mode: { item: string; valid: string[] } | null; onTarget?: (room: string) => void };
   cells: Map<string, { c: Container; cursor: string }>;
@@ -374,7 +377,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const speechLayer = new Container(); // screen space, over the board: the bubble keeps its size at any zoom
       world.addChild(layer);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], shown: '', onShown: (ids) => { setShown(ids); latest.current.onShown?.(ids); }, target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], shown: '', onShown: (ids) => { setShown(ids); latest.current.onShown?.(ids); }, target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -1010,6 +1013,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   // --- tokens (only in rooms we know)
   scene.speech.heroTop = null;
   scene.spots = [];
+  scene.ghostLabels = [];
   const heroes = assignHeroes(teams.map((t) => t.teamId)); // every team in the event, so characters stay distinct
   const perRoom = new Map<string, TeamToken[]>();
   for (const t of teams) if (anchors.has(t.room)) perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
@@ -1047,6 +1051,16 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       hero.position.set(0, 2);
       if (t.ghost) hero.alpha = GHOST_ALPHA; // a Tracking Rune sighting, not a live rival (sys-07)
       token.addChild(hero);
+      if (t.ghost) {
+        // owner 2026-10-21: how old the sighting is, small, just over the ghost's head (not in the legend's hover card). A canvas
+        // Text in Jersey 10 with a black outline: a BitmapText here froze the headless browser's software WebGL (2026-10-21)
+        const label = new Text({ text: seenLabel(t.ghost.at), style: { fontFamily: SEEN_FONT, fontSize: SEEN_SIZE, fill: 0xe8d9b0, stroke: { color: 0x000000, width: 3 } } });
+        label.scale.set(1 / scene.world.scale.x);
+        label.anchor.set(0.5, 1);
+        label.position.set(0, Math.round(headTop - 2));
+        token.addChild(label);
+        scene.ghostLabels.push({ label, at: t.ghost.at });
+      }
       tokens.addChild(token);
       // no name plate over the room content (owner 2026-10-20): the legend beside the board names the team; the bubble stands over the head
       scene.spots.push({ teamId: t.teamId, x: a.x + a.w / 2 + off, y: a.y + feet });
@@ -1229,11 +1243,19 @@ function placeSpeech(scene: Scene) {
 
 const speechTicker = (scene: Scene) => () => placeSpeech(scene);
 
+/** A Tracking Rune ghost's label over its head: its age, at 16 px on screen (owner 2026-10-21: "not too big like 16px"). */
+const seenLabel = (at: string) => `Seen ${agoLabel(at)}`;
+const SEEN_SIZE = 16;
+const SEEN_FONT = 'Jersey 10';
+
 /** team-legend (owner 2026-10-20): which teams' characters are on screen, reported when that set changes — the legend lights
- * their rows. A character counts once its ring is inside the board's view. */
+ * their rows. A character counts once its ring is inside the board's view. Also keeps the ghost labels at screen size (every
+ * frame, so a zoom never shows them scaled) and their age current. */
 const visibleTicker = (scene: Scene) => {
   let since = Infinity;
   return (ticker: Ticker) => {
+    const k = 1 / scene.world.scale.x;
+    for (const g of scene.ghostLabels) if (g.label.scale.x !== k) g.label.scale.set(k); // 16 px on screen at any zoom, like the speech bubble
     since += ticker.deltaMS;
     if (since < 200) return;
     since = 0;
@@ -1243,6 +1265,10 @@ const visibleTicker = (scene: Scene) => {
       const x = world.position.x + p.x * s, y = world.position.y + p.y * s;
       return x >= 0 && x <= W && y >= 0 && y <= H;
     }).map((p) => p.teamId))].sort();
+    for (const g of scene.ghostLabels) {
+      const str = seenLabel(g.at);
+      if (g.label.text !== str) g.label.text = str; // "Seen 12m ago" ticks over while the board stays put
+    }
     const key = ids.join('\n');
     if (key !== scene.shown) {
       scene.shown = key;
