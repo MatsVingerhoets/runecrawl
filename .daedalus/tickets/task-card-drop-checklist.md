@@ -14,3 +14,5 @@ Acceptance criteria:
 - [ ] Typecheck, lint and the full suite pass (697 tests); checked at 1280 and 1920 in the layout preview — live screen still to check (the headless browser wedged 2026-10-21; needs a workspace restart)
 
 Built 2026-10-21: `attemptDrops` (shared/src/game/taskDrops.ts), `taskDrops` (server/src/game/teamDrops.ts), `TeamView.taskDrops`, `TaskLine.checklist` + `DropChecklist` (client/src/game/hud.ts, Hud.tsx). A multi-item line still reads "4 items 3/4": tasks have no name for an item group yet.
+
+Owner approved the preview 2026-10-21 ("that is so good"). Only the live-screen capture is left (after a workspace restart).
