@@ -1,6 +1,6 @@
 ---
 title: Feed the legend: standing order, medals and the team hover card
-status: doing
+status: done
 created: 2026-10-20
 updated: 2026-10-21
 ---
@@ -14,4 +14,4 @@ Acceptance criteria:
 - [x] Live: a rival's clear updates their row without a reload (WS refresh) — every game action, Dink drop and admin change already broadcasts `update`; the client refetches the tokens
 - [x] Typecheck, lint and the full suite pass (690 tests); checked at 1280 (mockup + live) and 1920 (mockup)
 
-Built 2026-10-21; awaiting the owner's review.
+Built 2026-10-21; owner approved ("yea thats better", after the ghost label went to 12 px).
