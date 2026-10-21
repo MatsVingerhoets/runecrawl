@@ -222,6 +222,9 @@ export function requirementScore(req: DropRequirement, progress: Record<string, 
   return score;
 }
 
+/** A requirement's name on the task card: its `label`, else the one item, else "7 items". */
+export const requirementLabel = (req: DropRequirement): string => req.label ?? (req.items.length === 1 ? req.items[0]! : `${req.items.length} items`);
+
 export const requirementMet = (req: DropRequirement, progress: Record<string, number>): boolean => requirementScore(req, progress) >= req.count;
 
 export function taskComplete(task: DropTask, progress: Record<string, number>): boolean {

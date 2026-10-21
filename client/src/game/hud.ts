@@ -1,4 +1,4 @@
-import { caById, isSpecialKind, norm, requirementScore, type DropTask, type TaskDrop, type TeamView } from '@runecrawl/shared';
+import { caById, isSpecialKind, norm, requirementLabel, requirementScore, type DropTask, type TaskDrop, type TeamView } from '@runecrawl/shared';
 import { hallMinutesLeft, hallStage, ROOM_CONTENT } from './specialRoom';
 
 /** One line of the HUD task plaque (hud-01): what to collect and how far the team is. */
@@ -24,7 +24,7 @@ export function taskLines(view: TeamView, task: DropTask, base?: DropTask, progr
       const was = base?.options[gi]?.[ri]?.count;
       const items = new Set(r.items.map(norm));
       return {
-        label: r.items.length === 1 ? r.items[0]! : `${r.items.length} items`,
+        label: requirementLabel(r),
         count: `${Math.min(score, r.count)}/${r.count}`,
         modified: was !== undefined && was !== r.count,
         done: score >= r.count,
@@ -96,7 +96,7 @@ export function scoutedPlaque(view: TeamView, room: string | null): Plaque | nul
   const lines = r.task.options.map((group, gi) =>
     group.map((q, qi) => {
       const was = r.taskBase?.options[gi]?.[qi]?.count;
-      return { label: q.items.length === 1 ? q.items[0]! : `${q.items.length} items`, count: String(q.count), modified: was !== undefined && was !== q.count, done: false };
+      return { label: requirementLabel(q), count: String(q.count), modified: was !== undefined && was !== q.count, done: false };
     }),
   );
   const bonus = plaqueBonus(r.caBonus);

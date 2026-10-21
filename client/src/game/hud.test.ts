@@ -39,6 +39,11 @@ describe('drop checklist on the task card (task-card-drop-checklist, owner 2026-
     const v = { ...view({ progress: { 'serpentine visage': 1, 'magic fang': 1 } }), taskDrops: drops };
     expect(taskLines(v, uniques)[0]![0]!.checklist).toEqual({ got: drops.slice(0, 2), left: 2 });
   });
+  it('a line of several items shows its label, else "N items" (owner 2026-10-21)', () => {
+    const named = { title: 'Zulrah: 4 uniques', options: [[{ items: ['Magic fang', 'Serpentine visage'], count: 4, label: 'Zulrah uniques' }]] } as never;
+    expect(taskLines(view({}), named)[0]![0]!.label).toBe('Zulrah uniques');
+    expect(taskLines(view({}), uniques)[0]![0]!.label).toBe('4 items');
+  });
   it('a big count or a points task keeps just the count line; no drops on the view, no checklist', () => {
     expect(taskLines({ ...view({}), taskDrops: drops }, task!)[0]![0]!.checklist).toBeUndefined();
     const points = { title: 'p', options: [[{ items: ['Magic fang'], count: 4, points: { 'Magic fang': 2 } }]] } as never;

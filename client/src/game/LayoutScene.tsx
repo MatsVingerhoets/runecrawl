@@ -20,7 +20,7 @@ const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
 
 /** task-card-drop-checklist (owner 2026-10-21, look C): the task card on a sample Zulrah task, 3 of 4 uniques in — the real
  * plaque, fed sample drops (names made up). Only the card sees it; the board keeps the preview's own room. */
-const ZULRAH = { title: 'Zulrah: 4 uniques', options: [[{ items: ['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'], count: 4 }]] };
+const ZULRAH = { title: 'Zulrah: 4 uniques', options: [[{ items: ['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'], count: 4, label: 'Zulrah uniques' }]] };
 const taskView = (view: TeamView): TeamView => ({
   ...view,
   rooms: view.rooms.map((r) => (r.id === view.state.currentRoom ? { ...r, task: ZULRAH, taskBase: undefined, caBonus: undefined } : r)),

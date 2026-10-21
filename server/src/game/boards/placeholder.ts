@@ -6,7 +6,7 @@ import { gridBoard, type GridRules, type GridSpec } from './grid.js';
  * (owner, 2026-09-30: rectangles fit better than the L / U shapes; board-layouts-01), raid-gated in the order ToA → CoX → ToB (themes toa/cox/tob). Real content is brainstormed later.
  * Item names are exact in-game names from https://oldschool.runescape.wiki/ (what Dink reports).
  */
-const anyOf = (title: string, items: string[], count = 1): DropTask => ({ title, options: [[{ items, count }]] });
+const anyOf = (title: string, items: string[], count = 1, label?: string): DropTask => ({ title, options: [[{ items, count, ...(label ? { label } : {}) }]] });
 
 const coxUniques = ['Dexterous prayer scroll', 'Arcane prayer scroll', 'Twisted buckler', 'Dragon hunter crossbow', "Dinh's bulwark", 'Ancestral hat', 'Ancestral robe top', 'Ancestral robe bottom', 'Dragon claws', 'Elder maul', 'Kodai insignia', 'Twisted bow'];
 const tobUniques = ['Avernic defender hilt', 'Ghrazi rapier', 'Sanguinesti staff (uncharged)', 'Justiciar faceguard', 'Justiciar chestguard', 'Justiciar legguards', 'Scythe of vitur (uncharged)'];
@@ -35,7 +35,7 @@ const specs: GridSpec[] = [
       { ...t('Araxxor: Araxyte venom sac', 'Araxyte venom sac'), activity: 'araxxor' },
     ],
     chests: [['null-shard'], ['shield'], ['smoke-bomb']],
-    boss: { name: 'Tombs of Amascut', task: anyOf('Tombs of Amascut: any unique', toaUniques) },
+    boss: { name: 'Tombs of Amascut', task: anyOf('Tombs of Amascut: any unique', toaUniques, 1, 'Any unique') },
   },
   {
     id: 'catacombs',
@@ -55,13 +55,13 @@ const specs: GridSpec[] = [
       t('TzHaar: 500 Tokkul', 'Tokkul', 500),
       {
         title: '150p Bandos',
-        options: [[{ items: ['Bandos chestplate', 'Bandos tassets', 'Bandos boots', 'Bandos hilt', 'Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'], count: 150, points: { 'Bandos chestplate': 100, 'Bandos tassets': 100, 'Bandos boots': 50, 'Bandos hilt': 150, 'Godsword shard 1': 25, 'Godsword shard 2': 25, 'Godsword shard 3': 25 } }]],
+        options: [[{ items: ['Bandos chestplate', 'Bandos tassets', 'Bandos boots', 'Bandos hilt', 'Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'], count: 150, points: { 'Bandos chestplate': 100, 'Bandos tassets': 100, 'Bandos boots': 50, 'Bandos hilt': 150, 'Godsword shard 1': 25, 'Godsword shard 2': 25, 'Godsword shard 3': 25 }, label: 'Bandos points' }]],
       },
       { ...t('Doom of Mokhaiotl: 100 Demon tear', 'Demon tear', 100), activity: 'doom-of-mokhaiotl' },
       { ...t('Corrupted Gauntlet: 7 Crystal shard', 'Crystal shard', 7), activity: 'corrupted-gauntlet' },
     ],
     chests: [['null-shard', 'footprints'], ['clairvoyance'], ['shield']],
-    boss: { name: 'Chambers of Xeric', task: anyOf('Chambers of Xeric: any unique', coxUniques) },
+    boss: { name: 'Chambers of Xeric', task: anyOf('Chambers of Xeric: any unique', coxUniques, 1, 'Any unique') },
   },
   {
     id: 'volcano',
@@ -82,7 +82,7 @@ const specs: GridSpec[] = [
       { ...t('Doom of Mokhaiotl: 100 Demon tear', 'Demon tear', 100), activity: 'doom-of-mokhaiotl' },
     ],
     chests: [['cloak'], ['thiefs-hand'], ['null-shard']],
-    boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: any unique', tobUniques) },
+    boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: any unique', tobUniques, 1, 'Any unique') },
   },
 ];
 

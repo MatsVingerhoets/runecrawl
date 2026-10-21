@@ -17,6 +17,9 @@ export interface DropRequirement {
   items: string[];
   count: number;
   points?: Record<string, number>;
+  /** What the task card calls a line of several items ("Zulrah uniques", "Any unique"; owner 2026-10-21) — without it
+   * the card says "7 items" (`requirementLabel`). */
+  label?: string;
 }
 
 export interface DropTask {

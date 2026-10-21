@@ -238,7 +238,7 @@ export const DEFAULT_RULES: EventRules = {
 function isDropTask(t: unknown): t is DropTask {
   if (!isObject(t) || typeof t.title !== 'string' || !t.title.trim() || !Array.isArray(t.options) || t.options.length === 0) return false;
   if (t.activity !== undefined && !ACTIVITIES.some((x) => x.id === t.activity)) return false;
-  return t.options.every((g) => Array.isArray(g) && g.length > 0 && g.every((r) => isObject(r) && Array.isArray(r.items) && r.items.length > 0 && r.items.every((i) => typeof i === 'string' && i.trim()) && Number.isInteger(r.count) && (r.count as number) > 0));
+  return t.options.every((g) => Array.isArray(g) && g.length > 0 && g.every((r) => isObject(r) && Array.isArray(r.items) && r.items.length > 0 && r.items.every((i) => typeof i === 'string' && i.trim()) && Number.isInteger(r.count) && (r.count as number) > 0 && (r.label === undefined || (typeof r.label === 'string' && !!r.label.trim()))));
 }
 
 /** An event's stored overrides: any subset of the rules. */

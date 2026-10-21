@@ -111,7 +111,7 @@ function taskProgress(view: TeamView, task: DropTask, base?: DropTask): string {
   return task.options
     .map((group, gi) => group.map((r, ri) => {
       const was = base?.options[gi]?.[ri]?.count;
-      return `${requirementScore(r, view.state.progress)}/${r.count}${was !== undefined && was !== r.count ? ` (was ${was})` : ''} ${r.items.length === 1 ? r.items[0] : `of ${r.items.length} items`}`;
+      return `${requirementScore(r, view.state.progress)}/${r.count}${was !== undefined && was !== r.count ? ` (was ${was})` : ''} ${r.label ?? (r.items.length === 1 ? r.items[0] : `of ${r.items.length} items`)}`;
     }).join(' + '))
     .join('  OR  ');
 }
