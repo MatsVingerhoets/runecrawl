@@ -159,6 +159,30 @@ body { margin: 0; }
 .play3-mid > .hud-row { margin: 0; }
 .play3-right .play-task { display: flex; gap: 0.6rem; }
 .play3-right .play-task .hud-plaque { height: auto; flex: 1 1 auto; justify-content: flex-start; padding: 6px 12px 10px; }
+/* owner 2026-10-21 mockup (TaskDropsMock): the drops that counted towards the task, four looks */
+.tdm-list { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 2px; font-size: 20px; }
+.tdm .tdm-item { color: #e8d9b0; }
+.tdm .tdm-by { color: #8a7a5a; }
+.tdm-ledger { display: flex; align-items: baseline; gap: 6px; }
+.tdm-ledger .tdm-dots { flex: 1 1 auto; border-bottom: 2px dotted #4a3a28; transform: translateY(-4px); }
+.tdm-pips { display: flex; gap: 4px; margin: 2px 0 2px; }
+.tdm-pips > span { width: 14px; height: 14px; background: #0f0b08; box-shadow: inset 0 0 0 2px #5a4632; }
+.tdm-pips > span.is-got { background: #ffb000; box-shadow: inset 0 0 0 2px #b36b00; }
+.tdm-b .tdm-by { color: #e8d9b0; }
+.tdm-b .tdm-dash { color: #5a4632; }
+.tdm-b .tdm-item { color: #d9b25a; }
+.tdm-check { display: flex; align-items: center; gap: 8px; color: #5a4632; }
+.tdm-check.is-got { color: #a9b86a; }
+.tdm-check .tdm-by { margin-left: auto; font-size: 18px; }
+.tdm-check .tdm-open { color: #6a5a44; }
+.tdm-log { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 18px; line-height: 1.05; }
+.tdm-log li { display: flex; flex-direction: column; color: #4e4232; }
+.tdm-log li .tdm-item { color: inherit; }
+.tdm-log li.is-got .tdm-item { color: #ffb000; }
+.tdm-log li .tdm-by { font-size: 16px; }
+main.game.tdm-gallery { display: grid; grid-template-columns: repeat(auto-fill, 22rem); gap: 24px 40px; padding: 24px; align-items: start; justify-content: start; }
+.tdm-gallery section { width: 22rem; }
+.tdm-gallery h2 { margin: 0 0 8px; font-weight: normal; font-size: 24px; color: #ffb000; }
 .event-card { padding: 4px 10px 8px; font-family: 'Jersey 10', sans-serif; font-size: 22px; line-height: 1.15; color: #e8d9b0; image-rendering: pixelated; }
 .event-card h3 { margin: 0 0 6px; font-size: 24px; color: #ffb000; font-weight: normal; border-bottom: 1px solid #3a2a1a; padding-bottom: 4px; }
 .event-facts { margin: 0 0 4px; display: grid; gap: 2px; }

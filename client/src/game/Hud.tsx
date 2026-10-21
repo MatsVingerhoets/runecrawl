@@ -47,7 +47,7 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
 }
 
 /** ca-05: a pixel check box (9 × 9 art px at ×2), empty until the CA is done, then a parchment tick. */
-function CheckBox({ done }: { done: boolean }) {
+export function CheckBox({ done }: { done: boolean }) {
   return (
     <svg className="hud-check" viewBox="0 0 9 9" width="18" height="18" shapeRendering="crispEdges" aria-label={done ? 'done' : 'not done'} role="img">
       <path d="M0 0h9v1H0zM0 8h9v1H0zM0 1h1v7H0zM8 1h1v7H8z" fill="currentColor" />

@@ -6,6 +6,7 @@
 ## Current focus
 
 ### FOCUS 2026-10-20 (latest) — play-screen layout (discovery done, confirmed by the owner)
+- **2026-10-21 — task-card drop list (awaiting owner's pick):** owner wants the task card to list the drops that counted towards the goal ("4 Zulrah uniques 3/4" + "TheMatss – Serpentine visage"), counted drops only. Four looks in `client/src/game/TaskDropsMock.tsx` (A ledger, B pips, C checklist, D collection log); `/preview?scene=taskdrops` side by side, `/preview?scene=layout&drops=a…d` in context. Sample data (OSRS Wiki was down for maintenance). Data exists: `drops` rows have userId + itemName + tileId + status 'counted'. Once picked: ticket + wire it (view carries counted drops for the current task), then decide the old `recentDrops` / `rules.dropFeed` (owner leaning on replacing it with this).
 - **Result:** FEATURES #36 + DECISIONS (three entries, 2026-10-20). Three columns: legend left; board + hotbar middle; event card / task card / active effects right. Latest drops removed; slain count + time per team, no boss names; standing = rooms cleared, then end-boss finish order; Rules scroll from the event card.
 - **Done the same day:** frames at 2× (`--frame-k`); desktop only (phone criteria removed from the tickets).
 - **Next step:** break #36 into tickets (owner's call), then a **mockup at 1920 × 950** (and 1280) to approve before building. Likely first tickets: layout shell (columns + grid + frames), event card + standing (needs `ends_at` and a standing in the view), legend slain line + medals, drops card removal.

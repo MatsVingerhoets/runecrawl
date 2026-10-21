@@ -1,3 +1,4 @@
+import { DROPS_VARIANTS, TaskDropsMock } from './TaskDropsMock';
 import { useState } from 'react';
 import type { ActiveEffect, TeamToken, TeamView } from '@runecrawl/shared';
 import { EventCard, RulesModal } from './EventCard';
@@ -20,6 +21,7 @@ const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
 
 export default function LayoutScene({ view, teams, effects }: { view: TeamView; teams: TeamToken[]; effects: ActiveEffect[] }) {
   const [shown, setShown] = useState<string[]>([]);
+  const drops = DROPS_VARIANTS.find((v) => v === new URLSearchParams(window.location.search).get('drops')); // owner 2026-10-21: task-card drop list looks
   const [rules, setRules] = useState(false);
   const [hudRef, hudVars, hudSlots] = useHudScale();
   const all = [...teams, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: teams[1]?.room ?? '', finished: false, roomsVisited: 3, ghost: { at: SEEN } }].map((t) => ({ ...t, ...FACTS[t.teamId] }));
@@ -41,7 +43,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
         </div>
         <aside className="play3-right">
           <EventCard name="RuneCrawl — Autumn event" startsAt={STARTS} endsAt={ENDS} />
-          <div className="play-task"><TaskPlaque view={view} /><HudSide view={view} /></div>
+          <div className="play-task">{drops ? <TaskDropsMock variant={drops} /> : <TaskPlaque view={view} />}<HudSide view={view} /></div>
           <ActiveEffectsCard view={withEffects} />
         </aside>
         {/* the hotbar needs ~1230 px for ten 3× slots: only the full width gives it that at 1280, so it spans all three columns */}
