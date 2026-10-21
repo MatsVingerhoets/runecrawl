@@ -175,9 +175,40 @@ export async function allTeamStates(db: Queryable, eventId: string, board: Board
   return rows.map(({ team, state }) => ({ team, state: state ? normalizeState(board, state) : initialState(board) }));
 }
 
-/** Every team of the event with its current room (the raw positions: only for the server and the admin). */
+/**
+ * Every team of the event with its current room (the raw positions: only for the server and the admin), plus the legend's
+ * public facts (layout-03): rooms completed, member names and the end-boss finish place.
+ */
 export async function allTeamTokens(db: Queryable, eventId: string, board: Board): Promise<TeamToken[]> {
-  return (await allTeamStates(db, eventId, board)).map(({ team, state: s }) => ({ teamId: team.id, name: team.name, color: team.color, room: s.currentRoom, labyrinth: board.rooms[s.currentRoom]?.labyrinth, finished: s.finished, roomsVisited: s.visited.length }));
+  const teams = await allTeamStates(db, eventId, board);
+  const ids = teams.map((t) => t.team.id);
+  const members = ids.length
+    ? await db
+        .select({ teamId: schema.teamMembers.teamId, rsn: schema.users.rsn, displayName: schema.users.displayName, username: schema.users.username })
+        .from(schema.teamMembers)
+        .innerJoin(schema.users, eq(schema.users.id, schema.teamMembers.userId))
+        .where(inArray(schema.teamMembers.teamId, ids))
+        .orderBy(asc(schema.users.username))
+    : [];
+  const endBoss = board.labyrinths[board.labyrinths.length - 1]?.boss;
+  const finishes = endBoss
+    ? await db
+        .select({ teamId: schema.bossClears.teamId, place: schema.bossClears.place })
+        .from(schema.bossClears)
+        .where(and(eq(schema.bossClears.eventId, eventId), eq(schema.bossClears.bossRoom, endBoss), eq(schema.bossClears.voided, false)))
+    : [];
+  return teams.map(({ team, state: s }) => ({
+    teamId: team.id,
+    name: team.name,
+    color: team.color,
+    room: s.currentRoom,
+    labyrinth: board.rooms[s.currentRoom]?.labyrinth,
+    finished: s.finished,
+    roomsVisited: s.visited.length,
+    roomsCompleted: s.completed.length,
+    members: members.filter((m) => m.teamId === team.id).map((m) => m.rsn || m.displayName || m.username),
+    finishPlace: finishes.find((f) => f.teamId === team.id)?.place,
+  }));
 }
 
 /**

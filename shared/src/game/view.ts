@@ -99,6 +99,13 @@ export interface TeamToken {
   roomsVisited: number;
   /** A Tracking Rune sighting standing in for a hidden rival: `room` is where it was seen, `at` when (sys-07 / item-11). */
   ghost?: { at: string };
+  /** layout-03 (owner 2026-10-20), public facts for the team legend and its hover card — never a room, boss or labyrinth:
+   * rooms completed across every labyrinth, */
+  roomsCompleted?: number;
+  /** the members' names (RSN, else display name, else username), */
+  members?: string[];
+  /** and the team's place at the end boss (the last labyrinth's boss) once it beat it; voided clears do not count. */
+  finishPlace?: number;
 }
 
 export interface TeamView {

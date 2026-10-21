@@ -27,6 +27,14 @@ describe('visibleTokens (sys-07)', () => {
     expect(visibleTokens(board, me, 'me', tokens, inSight, true).map((t) => t.room)).toEqual(['start', 'a', 'chest', 'boss1']);
   });
 
+  it('layout-03: a hidden rival keeps its legend facts (rooms completed, members, finish place) and nothing positional', () => {
+    const facts = { roomsCompleted: 7, members: ['Zezima', 'Woox'], finishPlace: 2 };
+    const out = visibleTokens(board, me, 'me', [token('me', 'start'), { ...token('far', 'chest'), labyrinth: undefined, ...facts }], inSight);
+    expect(out[1]).toMatchObject({ teamId: 'far', room: '', ...facts });
+    expect(Object.keys(out[1]!).sort()).toEqual(['color', 'finishPlace', 'finished', 'ghost', 'labyrinth', 'members', 'name', 'room', 'roomsCompleted', 'roomsVisited', 'teamId']);
+    expect(JSON.stringify(out[1])).not.toContain('chest');
+  });
+
   it('a sighting stands in as a ghost for a hidden rival, and goes away when the rival is in sight again', () => {
     const seen = setSightings(me, [{ teamId: 'far', room: 'a', at: 't1' }, { teamId: 'boss', room: 'boss1', at: 't1' }]);
     const out = visibleTokens(board, seen, 'me', tokens, inSight);

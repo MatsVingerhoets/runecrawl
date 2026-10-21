@@ -5,7 +5,7 @@ import { Hotbar } from './Hotbar';
 import { HudSide, TaskPlaque, useHudScale } from './Hud';
 import { PixiBoard } from './PixiBoard';
 import { ActiveEffectsCard } from './TeamPanel';
-import { type LegendStanding, TeamLegend } from './TeamLegend';
+import { TeamLegend } from './TeamLegend';
 
 /**
  * Dev-only `/preview?scene=layout` (FEATURES #36, owner 2026-10-20): the mockup of the three-column play screen from the
@@ -13,7 +13,7 @@ import { type LegendStanding, TeamLegend } from './TeamLegend';
  * standings (rooms completed, a medal) and placeholder event facts and the Rules scroll in the header navigation, for the owner to judge at 1920 × 950 and 1280.
  */
 const HOUR = 3_600_000;
-const STANDING: Record<string, LegendStanding> = { far: { rooms: 9, medal: 1, members: ['Zezima', 'Woox', 'B0aty'] }, me: { rooms: 7, members: ['Mats', 'Durial321', 'Lynx Titan'] }, other: { rooms: 4, members: ['Settled', 'Framed'] }, gold: { rooms: 1, members: ['Odablock', 'Skill Specs', 'Coxie'] } };
+const FACTS: Record<string, Pick<TeamToken, 'roomsCompleted' | 'members' | 'finishPlace'>> = { far: { roomsCompleted: 9, finishPlace: 1, members: ['Zezima', 'Woox', 'B0aty'] }, me: { roomsCompleted: 7, members: ['Mats', 'Durial321', 'Lynx Titan'] }, other: { roomsCompleted: 4, members: ['Settled', 'Framed'] }, gold: { roomsCompleted: 1, members: ['Odablock', 'Skill Specs', 'Coxie'] } };
 const STARTS = new Date(Date.now() - 3 * 24 * HOUR).toISOString();
 const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
 
@@ -21,7 +21,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
   const [shown, setShown] = useState<string[]>([]);
   const [rules, setRules] = useState(false);
   const [hudRef, hudVars, hudSlots] = useHudScale();
-  const all = [...teams, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: teams[1]?.room ?? '', finished: false, roomsVisited: 3 }];
+  const all = [...teams, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: teams[1]?.room ?? '', finished: false, roomsVisited: 3 }].map((t) => ({ ...t, ...FACTS[t.teamId] }));
   const withEffects = { ...view, activeEffects: effects };
   return (
     <main className="game play3">
@@ -34,7 +34,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
         </nav>
       </header>
       <div className="play3-grid">
-        <aside className="play3-left"><TeamLegend teams={all} myTeamId="me" shown={shown} standing={STANDING} /></aside>
+        <aside className="play3-left"><TeamLegend teams={all} myTeamId="me" shown={shown} /></aside>
         <div className="play3-mid">
           <PixiBoard view={view} teams={all} myTeamId="me" noLegend onShown={setShown} onMove={() => undefined} />
         </div>
