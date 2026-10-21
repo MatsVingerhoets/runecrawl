@@ -1243,9 +1243,9 @@ function placeSpeech(scene: Scene) {
 
 const speechTicker = (scene: Scene) => () => placeSpeech(scene);
 
-/** A Tracking Rune ghost's label over its head: its age, at 12 px on screen (owner 2026-10-21: "not too big like 16px", then "smaller, 12px"). */
+/** A Tracking Rune ghost's label over its head: its age, at 14 px on screen (owner 2026-10-21: "not too big like 16px", then "smaller, 12px", then "make it 14px"). */
 const seenLabel = (at: string) => `Seen ${agoLabel(at)}`;
-const SEEN_SIZE = 12;
+const SEEN_SIZE = 14;
 const SEEN_FONT = 'Jersey 10';
 
 /** team-legend (owner 2026-10-20): which teams' characters are on screen, reported when that set changes — the legend lights
@@ -1255,7 +1255,7 @@ const visibleTicker = (scene: Scene) => {
   let since = Infinity;
   return (ticker: Ticker) => {
     const k = 1 / scene.world.scale.x;
-    for (const g of scene.ghostLabels) if (g.label.scale.x !== k) g.label.scale.set(k); // 12 px on screen at any zoom, like the speech bubble
+    for (const g of scene.ghostLabels) if (g.label.scale.x !== k) g.label.scale.set(k); // 14 px on screen at any zoom, like the speech bubble
     since += ticker.deltaMS;
     if (since < 200) return;
     since = 0;
