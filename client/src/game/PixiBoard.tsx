@@ -4,6 +4,7 @@ import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, T
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { posKey } from './hotbarUse';
 import { agoLabel } from './ago';
+import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Point, type RunDir } from './heroRun';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
@@ -102,6 +103,11 @@ interface Scene {
   onShown?: (ids: string[]) => void;
   /** this draw's Tracking Rune ghost labels ("Seen 12m ago"), kept current by visibleTicker */
   ghostLabels: { label: Text; at: string }[];
+  /** anim-03-hero-run: each drawn team's last room and spot (a room change to a corridor neighbour runs from there), the
+   * way each character faces since its last run, and the runs under way (they outlive a redraw: the new token picks up) */
+  lastSpot: Map<string, { room: string; x: number; y: number }>;
+  facing: Map<string, 'left' | 'right'>;
+  runs: Map<string, HeroRun>;
   /** select mode (sys-12): the current mode + callback (read by the cell taps), this draw's cells and rects, the highlight layer and its pulsing outlines */
   target: { mode: { item: string; valid: string[] } | null; onTarget?: (room: string) => void };
   cells: Map<string, { c: Container; cursor: string }>;
@@ -372,13 +378,14 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const speechLayer = new Container(); // screen space, over the board: the bubble keeps its size at any zoom
       world.addChild(layer);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
       app.ticker.add(doorTicker(scene));
       app.ticker.add(lightTicker(scene));
       app.ticker.add(speechTicker(scene));
+      app.ticker.add(runTicker(scene));
       app.ticker.add(visibleTicker(scene));
       app.ticker.add(targetTicker(scene));
       installPanZoom(app, world);
@@ -1007,6 +1014,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   scene.speech.heroTop = null;
   scene.spots = [];
   scene.ghostLabels = [];
+  const reduceMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const drawn = new Set<string>();
   const heroes = assignHeroes(teams.map((t) => t.teamId)); // every team in the event, so characters stay distinct
   const perRoom = new Map<string, TeamToken[]>();
   for (const t of teams) if (anchors.has(t.room)) perRoom.set(t.room, [...(perRoom.get(t.room) ?? []), t]);
@@ -1016,7 +1025,22 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     list.forEach((t, i) => {
       const token = new Container();
       const off = (i - (list.length - 1) / 2) * 44;
-      token.position.set(a.x + a.w / 2 + off, a.y + feet);
+      const spot = { x: a.x + a.w / 2 + off, y: a.y + feet };
+      token.position.set(spot.x, spot.y);
+      // anim-03-hero-run: a room change to a corridor neighbour runs there from the last spot (never a sighting, a
+      // teleport or with reduced motion); a run under way carries on in the new token, a newer move starts from its end
+      let run = scene.runs.get(t.teamId);
+      if (run && run.to !== roomId) { scene.runs.delete(t.teamId); run = undefined; }
+      const prev = scene.lastSpot.get(t.teamId), from = prev && anchors.get(prev.room);
+      const dir = !run && prev && from && prev.room !== roomId && !t.ghost && !reduceMotion && corridorBetween(view, prev.room, roomId) ? runDir(from, a) : null;
+      if (dir && prev && from) {
+        const path = runPath(from, prev, a, spot, dir);
+        run = { to: roomId, path, start: now, ms: runMs(path), dir, mine: t.teamId === myTeamId, headTop: 0 };
+        scene.runs.set(t.teamId, run);
+      }
+      if (run) run.path[run.path.length - 1] = spot; // another team arrived meanwhile: run to the spot it leaves us
+      scene.lastSpot.set(t.teamId, { room: roomId, ...spot });
+      drawn.add(t.teamId);
       const color = parseInt(t.color.replace('#', ''), 16) || 0x888888;
       const shadow = new Graphics();
       // team-legend (owner 2026-10-20): every character stands on a ring in its team's colour — the legend beside the board names it
@@ -1029,11 +1053,21 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       const idle = who ? heroFrames(who.id, 'idle') : null;
       let hero: Sprite;
       let headTop: number; // the head's top, in token coordinates (the name plate sits over it)
+      const walk = who && run ? heroFrames(who.id, 'walk') : null;
       if (who && idle) {
-        const anim = new AnimatedSprite(idle);
+        const anim = new AnimatedSprite(walk ?? idle);
         anim.anchor.set(who.cx / HERO_FRAME, (who.feet + 1) / HERO_FRAME); // the feet's centre over the shadow
-        anim.animationSpeed = who.idleFps / 60;
-        anim.gotoAndPlay((Math.floor((now / 1000) * who.idleFps) + (who.id.length + i) * 3) % idle.length);
+        if (run && walk) {
+          const facing = runFacing(run.dir, scene.facing.get(t.teamId) ?? who.faces);
+          scene.facing.set(t.teamId, facing);
+          anim.animationSpeed = RUN.fps / 60;
+          anim.gotoAndPlay(Math.floor(((now - run.start) / 1000) * RUN.fps) % walk.length);
+          run.idle = { frames: idle, fps: who.idleFps };
+        } else {
+          anim.animationSpeed = who.idleFps / 60;
+          anim.gotoAndPlay((Math.floor((now / 1000) * who.idleFps) + (who.id.length + i) * 3) % idle.length);
+        }
+        anim.scale.x = (scene.facing.get(t.teamId) ?? who.faces) === who.faces ? 1 : -1; // since its last run it faces the way it ran
         hero = anim;
         headTop = 2 - (who.feet + 1 - who.head);
       } else {
@@ -1056,10 +1090,16 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
       tokens.addChild(token);
       // no name plate over the room content (owner 2026-10-20): the legend beside the board names the team; the bubble stands over the head
-      scene.spots.push({ teamId: t.teamId, x: a.x + a.w / 2 + off, y: a.y + feet });
-      if (t.teamId === myTeamId) scene.speech.heroTop = { x: a.x + a.w / 2 + off, y: a.y + feet + headTop - 2 };
+      const at = run ? runPoint(run, now) : spot;
+      token.position.set(at.x, at.y);
+      const where = { teamId: t.teamId, x: at.x, y: at.y };
+      scene.spots.push(where);
+      if (t.teamId === myTeamId) scene.speech.heroTop = { x: at.x, y: at.y + headTop - 2 };
+      if (run) Object.assign(run, { token, hero, where, headTop });
     });
   }
+  // a team no longer drawn (out of sight, or gone) forgets its spot and run: when it shows again it appears, it does not run
+  for (const id of [...scene.lastSpot.keys()]) if (!drawn.has(id)) { scene.lastSpot.delete(id); scene.runs.delete(id); }
 
   drawTargets(scene); // select mode survives a redraw (a WS refresh recomputes the valid rooms upstream)
   drawSpeech(scene, props); // follows the hero; a move silences it (stamp)
@@ -1235,6 +1275,49 @@ function placeSpeech(scene: Scene) {
 }
 
 const speechTicker = (scene: Scene) => () => placeSpeech(scene);
+
+/** anim-03-hero-run: a run under way — its path, timing and the sprites of the token currently showing it (a redraw swaps them). */
+interface HeroRun {
+  to: string;
+  path: Point[];
+  start: number;
+  ms: number;
+  dir: RunDir;
+  mine: boolean;
+  headTop: number;
+  token?: Container;
+  hero?: Sprite;
+  where?: { x: number; y: number };
+  idle?: { frames: Texture[]; fps: number };
+}
+
+const runPoint = (run: HeroRun, now: number): Point => {
+  const p = pointAt(run.path, runProgress(now - run.start, run.ms));
+  return { x: Math.round(p.x), y: Math.round(p.y) }; // whole px: no shimmer on the pixel art
+};
+
+/** Two rooms joined by a walkable corridor this team knows (any non-teleport edge, either way): a move between them is a run. */
+const corridorBetween = (view: TeamView, a: string, b: string) => view.edges.some((e) => !e.teleport && ((e.from === a && e.to === b) || (e.from === b && e.to === a)));
+
+/** anim-03-hero-run: moves each running character along its path every frame (the speech bubble and the legend's
+ * on-screen spot follow); on arrival it drops back into its idle loop, facing the way it ran. */
+const runTicker = (scene: Scene) => () => {
+  if (scene.runs.size === 0) return;
+  const now = performance.now();
+  for (const [teamId, run] of scene.runs) {
+    const at = runPoint(run, now);
+    run.token?.position.set(at.x, at.y);
+    if (run.where) { run.where.x = at.x; run.where.y = at.y; }
+    if (run.mine) scene.speech.heroTop = { x: at.x, y: at.y + run.headTop - 2 };
+    if (now - run.start < run.ms) continue;
+    if (run.hero instanceof AnimatedSprite && run.idle) {
+      run.hero.textures = run.idle.frames;
+      run.hero.animationSpeed = run.idle.fps / 60;
+      run.hero.gotoAndPlay(0);
+    }
+    scene.runs.delete(teamId);
+  }
+};
 
 /** A Tracking Rune ghost's label over its head: its age, at 14 px on screen (owner 2026-10-21: "not too big like 16px", then "smaller, 12px", then "make it 14px"). */
 const seenLabel = (at: string) => `Seen ${agoLabel(at)}`;

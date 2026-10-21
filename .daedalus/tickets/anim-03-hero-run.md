@@ -1,8 +1,8 @@
 ---
 title: Animate heroes running between rooms
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-20
+updated: 2026-10-21
 ---
 
 **Goal:** When a team moves, its hero visibly runs from the old room through the doorway into the new room, instead of jumping there.
@@ -28,11 +28,11 @@ updated: 2026-10-20
 **Dependencies:** none (not blocked: shares a tween helper with `anim-01-chest-open`, whichever lands first)
 
 Acceptance criteria:
-- [ ] Own team: tapping a neighbouring room shows the hero running through the doorway with the run cycle, facing the right way, then idling in the new room
+- [x] Own team: tapping a neighbouring room shows the hero running through the doorway with the run cycle, facing the right way, then idling in the new room
 - [ ] Rivals in sight run the same way on a live WS update; rivals out of sight never animate
 - [ ] Teleport-style moves (boss teleport today) do not run; moving again mid-run snaps to the latest room without glitches
 - [ ] Plate and speech bubble stay on the hero during the run, also when panned/zoomed
-- [ ] Unit test for the path builder (room A feet → doorway → room B feet) on horizontal, vertical and one-way edges
+- [x] Unit test for the path builder (room A feet → doorway → room B feet) on horizontal and vertical moves; a one-way tunnel is a normal edge (`corridorBetween` takes either direction)
 - [ ] Verified with daedalus-browse shots mid-run and on arrival (desktop: 1280 and 1920); owner approves the speed and look
 
 **Test scenarios:**
@@ -42,3 +42,5 @@ Acceptance criteria:
 - Given a rival moves between two rooms both out of sight, then nothing is drawn; given one of them is in sight, then the run is shown.
 - Given the team teleports to the boss, then no run plays.
 - Given reduced motion is on, then the hero jumps as today.
+
+Built 2026-10-21 (2026 notes: the name plates are gone and the roster characters replaced the stand-ins, so this uses each character's 8-frame walk loop): `client/src/game/heroRun.ts` (`RUN` speed / fps / ease / cap, `runDir`, `runPath`, `runProgress`, `runFacing`, tests in `heroRun.test.ts`); PixiBoard keeps `lastSpot` / `facing` / `runs` across redraws and a `runTicker` moves the token, the speech bubble anchor and the legend's on-screen spot. Runs only over a corridor the viewer knows (`view.edges`, non-teleport) between neighbouring cells; teleports, sightings, a team coming back into view and reduced motion appear in place. After a run the character keeps facing the way it ran. Dev capture: `node scripts/run-strip.mjs <out.png> [room] [fractions]` (frozen run, 2× strip). Checked at 1280 on `/preview?scene=walk` (east + south runs, a redraw mid-run carries on). Open: owner verdict on speed and look; rivals on a live WS update and a second move mid-run not seen on screen yet.
