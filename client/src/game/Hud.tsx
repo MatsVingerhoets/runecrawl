@@ -1,6 +1,6 @@
-import { itemDef, itemName, type TeamView } from '@runecrawl/shared';
+import { itemDef, itemName, type TaskDrop, type TeamView } from '@runecrawl/shared';
 import { itemIcon, UNKNOWN_ICON } from './itemIcon';
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { HOTBAR_SLOTS } from './Hotbar';
 import { HUD_EDGE, HUD_ICON, HOTBAR_ICON, hudLayout, plaqueFor, scoutedPlaque } from './hud';
 
@@ -30,9 +30,12 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
           <span key={gi} className="hud-group">
             {gi > 0 && <span className="hud-or">or</span>}
             {group.map((l, i) => (
-              <span key={i} className={`hud-line${l.done ? ' is-done' : ''}${l.modified ? ' is-modified' : ''}`}>
-                <span className="hud-label">{l.label}</span> <span className="hud-count">{l.count}</span>
-              </span>
+              <Fragment key={i}>
+                <span className={`hud-line${l.done ? ' is-done' : ''}${l.modified ? ' is-modified' : ''}`}>
+                  <span className="hud-label">{l.label}</span> <span className="hud-count">{l.count}</span>
+                </span>
+                {l.checklist && <DropChecklist {...l.checklist} />}
+              </Fragment>
             ))}
           </span>
         ))
@@ -43,6 +46,29 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
         </span>
       )}
     </div>
+  );
+}
+
+/** task-card-drop-checklist (owner 2026-10-21, look C): a ticked row per drop that counted — item (× units when a stack
+ * counted more than one) and the member who got it — then one empty box for what is still to go. */
+function DropChecklist({ got, left }: { got: TaskDrop[]; left: number }) {
+  if (got.length === 0 && left === 0) return null;
+  return (
+    <ul className="hud-checklist">
+      {got.map((d, i) => (
+        <li key={i} className="is-got">
+          <CheckBox done />
+          <span className="hud-check-item">{d.item}{d.quantity > 1 ? ` ×${d.quantity}` : ''}</span>
+          <span className="hud-check-by">{d.by}</span>
+        </li>
+      ))}
+      {left > 0 && (
+        <li>
+          <CheckBox done={false} />
+          <span className="hud-check-open">{left} more to go</span>
+        </li>
+      )}
+    </ul>
   );
 }
 

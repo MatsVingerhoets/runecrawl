@@ -1,3 +1,4 @@
+import type { TaskDrop } from './taskDrops.js';
 import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
 import { DEFAULT_RULES, type DungeonTier, type EventRules, type RelicId, type TierReward } from './rules.js';
 import { anvilUsesLeft } from './anvil.js';
@@ -145,6 +146,8 @@ export interface TeamView {
   bossStandings?: BossStanding[];
   /** team-panel-01: the team's latest tracked drops (own team only), newest first; `visible` = how many the panel shows before "older". */
   recentDrops?: { visible: number; drops: TeamDrop[] };
+  /** task-card-drop-checklist: the own team's drops that counted towards the current attempt (room task, fight or crypt run), oldest first. */
+  taskDrops?: TaskDrop[];
   /** team-panel-02: the team's persistent / pending effects, data-driven (shared `activeEffects`). */
   activeEffects?: ActiveEffect[];
 }

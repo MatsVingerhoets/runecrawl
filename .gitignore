@@ -10,3 +10,4 @@ playwright-report
 
 # OSRS Wiki renders used only as sprite design references (Jagex copyright; fetched by scripts/sprite-ref.mjs)
 art/ref/wiki/
+server/.tmp/

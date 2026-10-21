@@ -1,4 +1,3 @@
-import { DROPS_VARIANTS, TaskDropsMock } from './TaskDropsMock';
 import { useState } from 'react';
 import type { ActiveEffect, TeamToken, TeamView } from '@runecrawl/shared';
 import { EventCard, RulesModal } from './EventCard';
@@ -19,9 +18,22 @@ const SEEN = new Date(Date.now() - 12 * 60_000).toISOString(); // Team Gold stan
 const STARTS = new Date(Date.now() - 3 * 24 * HOUR).toISOString();
 const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
 
+/** task-card-drop-checklist (owner 2026-10-21, look C): the task card on a sample Zulrah task, 3 of 4 uniques in — the real
+ * plaque, fed sample drops (names made up). Only the card sees it; the board keeps the preview's own room. */
+const ZULRAH = { title: 'Zulrah: 4 uniques', options: [[{ items: ['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'], count: 4 }]] };
+const taskView = (view: TeamView): TeamView => ({
+  ...view,
+  rooms: view.rooms.map((r) => (r.id === view.state.currentRoom ? { ...r, task: ZULRAH, taskBase: undefined, caBonus: undefined } : r)),
+  state: { ...view.state, currentRoomDone: false, progress: { 'serpentine visage': 1, 'magic fang': 1, 'tanzanite fang': 1 } },
+  taskDrops: [
+    { item: 'Serpentine visage', quantity: 1, by: 'TheMatss', at: STARTS },
+    { item: 'Magic fang', quantity: 1, by: 'Durial321', at: STARTS },
+    { item: 'Tanzanite fang', quantity: 1, by: 'TheMatss', at: STARTS },
+  ],
+});
+
 export default function LayoutScene({ view, teams, effects }: { view: TeamView; teams: TeamToken[]; effects: ActiveEffect[] }) {
   const [shown, setShown] = useState<string[]>([]);
-  const drops = DROPS_VARIANTS.find((v) => v === new URLSearchParams(window.location.search).get('drops')); // owner 2026-10-21: task-card drop list looks
   const [rules, setRules] = useState(false);
   const [hudRef, hudVars, hudSlots] = useHudScale();
   const all = [...teams, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: teams[1]?.room ?? '', finished: false, roomsVisited: 3, ghost: { at: SEEN } }].map((t) => ({ ...t, ...FACTS[t.teamId] }));
@@ -43,7 +55,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
         </div>
         <aside className="play3-right">
           <EventCard name="RuneCrawl — Autumn event" startsAt={STARTS} endsAt={ENDS} />
-          <div className="play-task">{drops ? <TaskDropsMock variant={drops} /> : <TaskPlaque view={view} />}<HudSide view={view} /></div>
+          <div className="play-task"><TaskPlaque view={taskView(view)} /><HudSide view={view} /></div>
           <ActiveEffectsCard view={withEffects} />
         </aside>
         {/* the hotbar needs ~1230 px for ten 3× slots: only the full width gives it that at 1280, so it spans all three columns */}

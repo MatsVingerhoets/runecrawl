@@ -32,6 +32,21 @@ describe('HUD task plaque (hud-01)', () => {
   });
 });
 
+describe('drop checklist on the task card (task-card-drop-checklist, owner 2026-10-21)', () => {
+  const uniques = { title: 'Zulrah: 4 uniques', options: [[{ items: ['Magic fang', 'Serpentine visage', 'Tanzanite fang', 'Uncut onyx'], count: 4 }]] } as never;
+  const drops = [{ item: 'Serpentine visage', quantity: 1, by: 'TheMatss', at: '1' }, { item: 'Magic fang', quantity: 1, by: 'Durial321', at: '2' }, { item: 'Zulrah scales', quantity: 50, by: 'TheMatss', at: '3' }];
+  it('a line that needs a few drops lists the ones that counted for it, and how many are left', () => {
+    const v = { ...view({ progress: { 'serpentine visage': 1, 'magic fang': 1 } }), taskDrops: drops };
+    expect(taskLines(v, uniques)[0]![0]!.checklist).toEqual({ got: drops.slice(0, 2), left: 2 });
+  });
+  it('a big count or a points task keeps just the count line; no drops on the view, no checklist', () => {
+    expect(taskLines({ ...view({}), taskDrops: drops }, task!)[0]![0]!.checklist).toBeUndefined();
+    const points = { title: 'p', options: [[{ items: ['Magic fang'], count: 4, points: { 'Magic fang': 2 } }]] } as never;
+    expect(taskLines({ ...view({}), taskDrops: drops }, points)[0]![0]!.checklist).toBeUndefined();
+    expect(taskLines(view({}), uniques)[0]![0]!.checklist).toBeUndefined();
+  });
+});
+
 describe('tap on the own room (hud-02)', () => {
   it('opens a chest, reports an emptied one, brings a boss prompt back, else nothing', () => {
     expect(hereAction(view({}, { task: undefined, chest: { emptied: false } as never }), null)).toBe('chest');

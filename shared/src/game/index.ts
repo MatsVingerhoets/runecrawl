@@ -22,6 +22,7 @@ export * from './intel.js';
 export * from './locate.js';
 export * from './tokens.js';
 export * from './standings.js';
+export * from './taskDrops.js';
 export * from './scout.js';
 export * from './swap.js';
 export * from './modifiers.js';

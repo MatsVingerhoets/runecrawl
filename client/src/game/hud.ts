@@ -1,4 +1,4 @@
-import { caById, isSpecialKind, requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
+import { caById, isSpecialKind, norm, requirementScore, type DropTask, type TaskDrop, type TeamView } from '@runecrawl/shared';
 import { hallMinutesLeft, hallStage, ROOM_CONTENT } from './specialRoom';
 
 /** One line of the HUD task plaque (hud-01): what to collect and how far the team is. */
@@ -8,19 +8,27 @@ export interface TaskLine {
   /** The effective count differs from the room's own (sys-08 modifier). */
   modified: boolean;
   done: boolean;
+  /** task-card-drop-checklist (owner 2026-10-21): for a line that needs a few drops, the ones that counted (who got them)
+   * and how many are still to go — the plaque ticks a box per drop. Absent for big counts and point tasks. */
+  checklist?: { got: TaskDrop[]; left: number };
 }
 
+/** A line gets the drop checklist up to this many drops (owner's example: 4 Zulrah uniques); above it the count says enough. */
+export const CHECKLIST_MAX = 6;
+
 /** "Fishing bait 3/10" per requirement of the current room's task; options (A OR B) become separate groups. */
-export function taskLines(view: TeamView, task: DropTask, base?: DropTask, progress = view.state.progress): TaskLine[][] {
+export function taskLines(view: TeamView, task: DropTask, base?: DropTask, progress = view.state.progress, drops = view.taskDrops): TaskLine[][] {
   return task.options.map((group, gi) =>
     group.map((r, ri) => {
       const score = requirementScore(r, progress);
       const was = base?.options[gi]?.[ri]?.count;
+      const items = new Set(r.items.map(norm));
       return {
         label: r.items.length === 1 ? r.items[0]! : `${r.items.length} items`,
         count: `${Math.min(score, r.count)}/${r.count}`,
         modified: was !== undefined && was !== r.count,
         done: score >= r.count,
+        ...(drops && !r.points && r.count <= CHECKLIST_MAX ? { checklist: { got: drops.filter((d) => items.has(norm(d.item))), left: Math.max(0, r.count - score) } } : {}),
       };
     }),
   );
