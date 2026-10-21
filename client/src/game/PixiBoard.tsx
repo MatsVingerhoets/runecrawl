@@ -1054,7 +1054,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       if (t.ghost) {
         // owner 2026-10-21: how old the sighting is, small, just over the ghost's head (not in the legend's hover card). A canvas
         // Text in Jersey 10 with a black outline: a BitmapText here froze the headless browser's software WebGL (2026-10-21)
-        const label = new Text({ text: seenLabel(t.ghost.at), style: { fontFamily: SEEN_FONT, fontSize: SEEN_SIZE, fill: 0xe8d9b0, stroke: { color: 0x000000, width: 3 } } });
+        const label = new Text({ text: seenLabel(t.ghost.at), style: { fontFamily: SEEN_FONT, fontSize: SEEN_SIZE, fill: 0xe8d9b0, stroke: { color: 0x000000, width: 2 } } });
         label.scale.set(1 / scene.world.scale.x);
         label.anchor.set(0.5, 1);
         label.position.set(0, Math.round(headTop - 2));
@@ -1243,9 +1243,9 @@ function placeSpeech(scene: Scene) {
 
 const speechTicker = (scene: Scene) => () => placeSpeech(scene);
 
-/** A Tracking Rune ghost's label over its head: its age, at 16 px on screen (owner 2026-10-21: "not too big like 16px"). */
+/** A Tracking Rune ghost's label over its head: its age, at 12 px on screen (owner 2026-10-21: "not too big like 16px", then "smaller, 12px"). */
 const seenLabel = (at: string) => `Seen ${agoLabel(at)}`;
-const SEEN_SIZE = 16;
+const SEEN_SIZE = 12;
 const SEEN_FONT = 'Jersey 10';
 
 /** team-legend (owner 2026-10-20): which teams' characters are on screen, reported when that set changes — the legend lights
@@ -1255,7 +1255,7 @@ const visibleTicker = (scene: Scene) => {
   let since = Infinity;
   return (ticker: Ticker) => {
     const k = 1 / scene.world.scale.x;
-    for (const g of scene.ghostLabels) if (g.label.scale.x !== k) g.label.scale.set(k); // 16 px on screen at any zoom, like the speech bubble
+    for (const g of scene.ghostLabels) if (g.label.scale.x !== k) g.label.scale.set(k); // 12 px on screen at any zoom, like the speech bubble
     since += ticker.deltaMS;
     if (since < 200) return;
     since = 0;
