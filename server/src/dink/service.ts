@@ -85,9 +85,9 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
         })),
       );
     }
-    // team-panel-01: items no task wanted are kept as 'ignored' rows only when the panel is configured to show them
-    // (also when they filled the Forager's Pouch: the rows carry the Dink hash, so a Dink retry cannot fill it twice)
-    if ((ctx.rules.dropFeed.showCommonDrops || routed.pouched) && routed.ignored.length) {
+    // items no task wanted are kept as 'ignored' rows only when they filled the Forager's Pouch: the rows carry the Dink
+    // hash, so a Dink retry cannot fill it twice (the players' drop list that also showed them is gone, layout-04)
+    if (routed.pouched && routed.ignored.length) {
       await tx.insert(schema.drops).values(
         routed.ignored.map((i) => ({
           eventId: ctx.event.id,

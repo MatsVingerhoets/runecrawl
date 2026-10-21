@@ -110,11 +110,8 @@ describe('publicRules', () => {
   });
 });
 
-describe('dropFeed rules (team-panel-01)', () => {
-  it('ships sensible defaults and validates the visible count and flags', () => {
-    expect(DEFAULT_RULES.dropFeed).toEqual({ maxVisible: 6, showUniquesOnly: false, showTaskRelevant: true, showCommonDrops: false });
-    expect(validateRules({ dropFeed: { maxVisible: 0 } }, { partial: true })).toEqual(['dropFeed.maxVisible must be ≥ 1']);
-    expect(validateRules({ dropFeed: { showCommonDrops: 'yes' } }, { partial: true })).toEqual(['dropFeed.showCommonDrops must be true or false']);
-    expect(validateRules({ dropFeed: { maxVisible: 8, showUniquesOnly: true } }, { partial: true })).toEqual([]);
+describe('dropFeed rules (layout-04: removed)', () => {
+  it('an old override with dropFeed still resolves, without it', () => {
+    expect('dropFeed' in resolveRules({ dropFeed: { maxVisible: 8 } })).toBe(false);
   });
 });

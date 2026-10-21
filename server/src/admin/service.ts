@@ -34,7 +34,7 @@ export async function overview(db: Db) {
   const teams = event ? await db.select().from(schema.teams).where(eq(schema.teams.eventId, event.id)).orderBy(schema.teams.createdAt) : [];
   const members = teams.length ? await db.select().from(schema.teamMembers).where(inArray(schema.teamMembers.teamId, teams.map((t) => t.id))) : [];
   const passwords = event ? await db.select().from(schema.eventPasswords).where(eq(schema.eventPasswords.eventId, event.id)).orderBy(schema.eventPasswords.day) : [];
-  const drops = event ? await db.select().from(schema.drops).where(and(eq(schema.drops.eventId, event.id), inArray(schema.drops.status, ['counted', 'pending', 'rejected', 'undone']))).orderBy(desc(schema.drops.createdAt)).limit(50) : []; // 'ignored' rows are the team panel's (team-panel-01), not the admin's
+  const drops = event ? await db.select().from(schema.drops).where(and(eq(schema.drops.eventId, event.id), inArray(schema.drops.status, ['counted', 'pending', 'rejected', 'undone']))).orderBy(desc(schema.drops.createdAt)).limit(50) : []; // 'ignored' rows only guard the Forager's Pouch against Dink retries, not the admin's
   const states = teams.length ? await db.select().from(schema.teamState).where(inArray(schema.teamState.teamId, teams.map((t) => t.id))) : [];
   const board = event ? getBoard(event.boardId, rulesProblems(event.rules).length ? DEFAULT_RULES : resolveEventRules(event.rules)) : placeholderBoard;
   return {

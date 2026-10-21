@@ -1,6 +1,6 @@
 // Inventory hotbar, step 1 (ticket inventory-hotbar + item-icons-01): one slot frame and the first item icon, authored
 // on the content-kit palette (art/CONTENT-KIT.md §3) at the kit's density — 1 authored px = 2 screen px.
-//   ui_slot_01           28×28 → 56×56 (_m 24×24 → 48, _s 20×20 → 40, _xs 18×18 → 36 on narrower screens): joint-brown outline, an inset bevel (dark top-left, light bottom-right) round a
+//   ui_slot_01           28×28 → 56×56 (desktop only; the phone sizes _m / _s / _xs went in layout-04): joint-brown outline, an inset bevel (dark top-left, light bottom-right) round a
 //                        recessed 16×16 well, like a Minecraft slot in tomb stone
 //   ui_item_key_bronze_01 24×24 → 48×48 (_m 20×20 → 40, _s 16×16 → 32): the room key (content_key_01) redrawn bigger — ring bow, shaft, two teeth —
 //                        in the same worn-gold tones
@@ -24,8 +24,8 @@ function write(name, rows) {
   console.log('wrote', name, W, H);
 }
 
-// the slot: outline, then the inset bevel, then the well. Three sizes (owner, 2026-10-01: 20 % bigger, then 20 % again) —
-// 28 × 28 → 56 px, 24 × 24 → 48 px (`_m`, below 560 px wide) and the first 20 × 20 → 40 px (`_s`, phones)
+// the slot: outline, then the inset bevel, then the well (owner, 2026-10-01: 20 % bigger, then 20 % again) —
+// 28 × 28 → 56 px (the phone sizes were dropped in layout-04, owner 2026-10-20: desktop only)
 const slotRows = (n) => Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => {
   const e = n - 1;
   if (x === 0 || y === 0 || x === e || y === e) return 'o';
@@ -34,8 +34,5 @@ const slotRows = (n) => Array.from({ length: n }, (_, y) => Array.from({ length:
   return 'w';
 }).join(''));
 write('ui_slot_01', slotRows(28));
-write('ui_slot_01_m', slotRows(24));
-write('ui_slot_01_s', slotRows(20));
-write('ui_slot_01_xs', slotRows(18)); // 36 px: ten slots on a 390-px phone (owner 2026-10-03: one more square)
 
 // The bronze key moved to scripts/icon-kit.mjs (item-icons-02, 2026-10-03): one 24-px authored grid, _m / _s by sprite-scale.

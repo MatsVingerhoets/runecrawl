@@ -136,7 +136,6 @@ body { margin: 0; }
 .legend-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .legend-medal { flex: none; width: 16px; height: 16px; border-radius: 50%; color: #221c16; font-size: 12px; line-height: 16px; text-align: center; box-shadow: inset 0 0 0 1px #0f0b08; }
 .legend-note { flex: none; color: #a89870; font-size: 18px; }
-@media (max-width: 559px) { .pixi-host { height: min(62vh, 44rem); } } /* a phone board is width-bound: more height is only black */
 
 .game { max-width: min(96vw, 150rem); margin: 0 auto; padding: 0.5rem; } /* owner 2026-10-04: board + HUD + panels widen with the window (was 72rem) */
 /* owner 2026-10-04: the play screen fits the window, no page scroll — the board takes whatever height the header, HUD row
@@ -146,7 +145,6 @@ body { margin: 0; }
 .game > * { flex: none; }
 .game > .board-row { flex: 1 1 0; min-height: 18rem; align-items: stretch; }
 .game > .board-row > .pixi-host { height: auto; }
-.game > .board-row > .team-legend { align-self: flex-start; }
 /* Play-screen layout (FEATURES #36, owner 2026-10-20): three columns on one grid — teams left, board + hotbar middle,
    event / task / effects right; the board takes the height the header leaves, the side columns stack from the top */
 .play3-grid { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 15rem minmax(0, 1fr) 22rem; grid-template-rows: minmax(18rem, 1fr) auto; gap: 0.6rem; align-items: stretch; }
@@ -246,15 +244,14 @@ button.secondary:hover { background: #4a3826; }
 /* owner 2026-10-20 ("the borders are extremely thick"): the board / card / legend frames use the same stone pieces at their
    own whole step — the hotbar keeps --bar-k */
 :root { --frame-k: 2; }
-/* Inventory hotbar under the board (ticket inventory-hotbar): 56-px slots = the 28×28 authored ui_slot_01 at ×2; narrower
-   screens step down to ui_slot_01_m (48 px) and ui_slot_01_xs (36 px) so 10 slots fit (breakpoints = HOTBAR_* in Hotbar.tsx) */
+/* Inventory hotbar (ticket inventory-hotbar): 56-px slots = the 28×28 authored ui_slot_01 at ×2. Desktop only (owner
+   2026-10-20): the phone sizes (_m 48 px, _s 40 px, _xs 36 px) are gone (layout-04) */
 @font-face { font-family: 'Tiny5'; src: url('/fonts/Tiny5-Regular.ttf') format('truetype'); font-display: block; }
 /* hud-05 (owner 2026-10-03): the HUD row spans the board's width — the plaque stretches, the slots take the biggest integer
    scale that fits (`--hud-slot` / `--hud-icon` set by useHudScale; default ×2 = 56 px) — and the team panel below matches it */
 .hud-row { display: flex; justify-content: center; align-items: center; gap: 0.6rem; margin: 0.5rem 0 0; flex-wrap: wrap; }
 /* owner 2026-10-04: bottom row = task card | latest drops | active effects */
 .play-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.6rem; margin: 0.6rem 0 0; }
-.play-bottom .team-panel { margin: 0; }
 .play-task { display: flex; gap: 0.6rem; align-items: stretch; min-width: 0; }
 .play-task .hud-plaque { height: auto; flex: 1 1 auto; justify-content: flex-start; padding: 6px 12px 10px; }
 .hud-row .hotbar { margin: 0; }
@@ -267,7 +264,7 @@ button.secondary:hover { background: #4a3826; }
 }
 .hud-title { color: #8a7a5a; font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .hud-group { display: flex; flex-wrap: wrap; gap: 0 0.6rem; align-items: baseline; }
-.hud-group:has(.hud-checklist) { align-self: stretch; } /* the drop checklist runs the full card width */
+.play-task .hud-group { align-self: stretch; } /* the drop checklist runs the full card width (a `:has(.hud-checklist)` here froze the headless browser on the live screen) */
 .hud-or { color: #8a7a5a; font-size: 22px; }
 .hud-line { white-space: nowrap; }
 .hud-count { color: #ffb000; }
@@ -298,22 +295,9 @@ button.secondary:hover { background: #4a3826; }
 .hud-reward { cursor: pointer; outline: 2px solid #ffb000; outline-offset: -4px; animation: hud-glow 1.4s ease-in-out infinite; }
 .hud-reward:hover, .hud-reward:focus-visible { background-color: transparent; outline-color: #ffe08a; }
 /* team-panel-01: Team Activity & Active Effects — dark neutral plate, Jersey 10 (owner 2026-10-20), muted gold / brown accents; secondary to the board */
-.team-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem; margin: 0.6rem 0 0; padding: 0; } /* hud-05: as wide as the board */
-@media (max-width: 559px) { .team-panel { grid-template-columns: 1fr; } }
 .team-panel-section { background: #221c16; border: 3px solid #5a2d0c; box-shadow: inset 0 0 0 2px #0f0b08, 3px 3px 0 #0f0b08; padding: 6px 12px 10px; font-family: 'Jersey 10', sans-serif; font-size: 24px; line-height: 1.15; color: #e8d9b0; image-rendering: pixelated; min-height: 5.5rem; }
 .team-panel-section h3 { margin: 0 0 4px; font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; color: #8a7a5a; font-weight: normal; border-bottom: 1px solid #3a2a1a; padding-bottom: 3px; }
 .team-panel-empty { margin: 6px 0 0; color: #8a7a5a; }
-.drop-list { list-style: none; margin: 0; padding: 0; }
-.drop-list.is-expanded { max-height: 15rem; overflow-y: auto; }
-.drop-entry { display: grid; grid-template-columns: auto 1fr; column-gap: 0.5rem; padding: 3px 0; border-bottom: 1px solid #3a2a1a; }
-.drop-entry:last-child { border-bottom: 0; }
-.drop-player { color: #d0a048; grid-row: 1 / span 2; align-self: start; min-width: 4.5rem; }
-.drop-item { color: #e8d9b0; }
-.drop-meta { color: #8a7a5a; font-size: 18px; }
-.drop-entry.rarity-unique .drop-item { color: #ffb000; }
-.drop-entry.rarity-common .drop-item { color: #a09070; }
-.team-panel-more { font: inherit; font-size: 18px; margin: 4px 0 0; padding: 1px 8px; background: #2c1f10; color: #d0a048; border: 2px solid #5a2d0c; border-radius: 0; box-shadow: none; cursor: pointer; }
-.team-panel-more:hover, .team-panel-more:focus-visible { color: #ffb000; outline: none; border-color: #8a6a28; }
 /* team-panel-02: active effects — icon | name, description, optional progress bar, muted condition */
 /* team-panel-03 (owner 2026-10-04, "lets go with the icons"): Active effects = ONE row of chips — a dark well like the
    hotbar's (#312721 is the RD section's well colour) with a 3-px rim by how the effect ends (brass = spent when it
@@ -345,23 +329,7 @@ button.secondary:hover { background: #4a3826; }
 .effect-tip-progress { color: #ffb000; font-size: 18px; }
 .effect-tip-cond { color: #8a7a5a; font-size: 18px; }
 @keyframes hud-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 176, 0, 0.0); } 50% { box-shadow: 0 0 10px 3px rgba(255, 176, 0, 0.55); } }
-@media (max-width: 559px) {
-  .hud-row { gap: 0.4rem 0.6rem; }
-  .hud-row .hotbar { order: 3; flex-basis: 100%; } /* phones: plaque + side markers on one row, the hotbar under them */
-  .hud-plaque { min-width: 0; height: 48px; padding: 3px 10px; }
-  .hud-armed, .hud-reward { width: 48px; height: 48px; background-size: 48px 48px; background-image: url('/art/ui/ui_slot_01_m.png'); }
-  .hud-armed img, .hud-reward img { width: 40px; height: 40px; }
-}
-@media (max-width: 459px) {
-  .hud-armed, .hud-reward { width: 36px; height: 36px; background-size: 36px 36px; background-image: url('/art/ui/ui_slot_01_xs.png'); }
-  .hud-armed img, .hud-reward img { width: 32px; height: 32px; }
-}
 .hotbar { display: flex; justify-content: center; margin: 0.5rem auto 0; --slot: var(--hud-slot, 56px); --icon: var(--hud-icon, 48px); --slot-art: url('/art/ui/ui_slot_01.png'); } /* slots touch: their outlines make the dividers */
-@media (max-width: 559px) { .hotbar { --slot: 48px; --icon: 40px; --slot-art: url('/art/ui/ui_slot_01_m.png'); } }
-@media (max-width: 459px) {
-  .hotbar { --slot: 36px; --icon: 32px; --slot-art: url('/art/ui/ui_slot_01_xs.png'); } /* 10 × 36 = 360 px on a 390-px phone */
-  .splash { padding: 0.5rem; }
-}
 .hotbar-slot, button.hotbar-slot {
   position: relative;
   width: var(--slot);
@@ -588,12 +556,6 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .design .design-palette-label { width: 6rem; color: #8a7a5a; font-size: 0.78rem; }
 .design .design-swatch { display: inline-block; width: 1.4rem; height: 1.4rem; border: 1px solid #0f0b08; }
 .design .design-empty { color: #8a7a5a; }
-@media (max-width: 560px) {
-  .design .design-grid { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
-  .design .design-grid-items { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
-  .design .design-slot-row { gap: 3px; }
-  .design .design-palette-label { width: 100%; }
-}
 
 /* room-types-17 (owner 2026-10-16): a special room's icon in place of its title plaque — the 48-px RD take at 2×. */
 .modal-room-icon { display: flex; justify-content: center; margin: 2px 0 6px; }

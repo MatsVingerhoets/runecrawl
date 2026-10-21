@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, Text, Texture, type Ticker, Rectangle } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
-import { TeamLegend } from './TeamLegend';
 import { posKey } from './hotbarUse';
 import { agoLabel } from './ago';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
@@ -72,9 +71,7 @@ export interface PixiBoardProps {
   clearBarriers?: boolean;
   /** The pointer entered a room (its id) or left it (null). */
   onHover?: (room: string | null) => void;
-  /** team-legend: no legend beside the board (dev scenes that frame a single room, or a page that places the legend itself) */
-  noLegend?: boolean;
-  /** team-legend: the teams whose character is on screen, reported when that set changes (for a legend placed by the page) */
+  /** team-legend: the teams whose character is on screen, reported when that set changes (the page places the legend) */
   onShown?: (teamIds: string[]) => void;
 }
 
@@ -351,13 +348,11 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover, noLegend = false, onShown }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover, onShown }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech, clearBarriers });
   const centeredOnce = useRef(false);
-  const [ready, setReady] = useState(false);
-  const [shown, setShown] = useState<string[]>([]); // team-legend: the teams whose character is on screen (visibleTicker)
 
   useEffect(() => {
     const host = hostRef.current!;
@@ -377,7 +372,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const speechLayer = new Container(); // screen space, over the board: the bubble keeps its size at any zoom
       world.addChild(layer);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], shown: '', onShown: (ids) => { setShown(ids); latest.current.onShown?.(ids); }, target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -388,7 +383,6 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       app.ticker.add(targetTicker(scene));
       installPanZoom(app, world);
       draw(scene, latest.current, centeredOnce);
-      setReady(true); // the legend's portraits need the hero atlas
     })();
     const onVisible = () => { if (!document.hidden && sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce); }; // a waiting boss sequence starts
     document.addEventListener('visibilitychange', onVisible);
@@ -439,8 +433,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
   }, [targetMode, onTarget]);
 
   return (
-    <div className="board-row"> {/* team-legend: the teams in a column beside the board, never over it */}
-      {ready && !noLegend && teams.length > 0 && <TeamLegend teams={teams} myTeamId={myTeamId} shown={shown} />}
+    <div className="board-row"> {/* layout-04: the page places the team legend (play3 left column); the board only reports who is on screen */}
       <div ref={hostRef} className="pixi-host" />
     </div>
   );

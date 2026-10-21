@@ -51,7 +51,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
       <div className="play3-grid">
         <aside className="play3-left"><TeamLegend teams={all} myTeamId="me" shown={shown} /></aside>
         <div className="play3-mid">
-          <PixiBoard view={view} teams={all} myTeamId="me" noLegend onShown={setShown} onMove={() => undefined} />
+          <PixiBoard view={view} teams={all} myTeamId="me" onShown={setShown} onMove={() => undefined} />
         </div>
         <aside className="play3-right">
           <EventCard name="RuneCrawl — Autumn event" startsAt={STARTS} endsAt={ENDS} />

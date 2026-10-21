@@ -5,6 +5,12 @@
 
 ## Current focus
 
+### FOCUS 2026-10-21 (latest) — play-screen layout DONE (FEATURES #36: layout-01…04 + task-card-drop-checklist all done)
+- **layout-04-cleanup done:** players' drop list removed end to end (`TeamPanel` drops, `recentDrops`, `TeamDrop`, `rules.dropFeed` → dropped from old overrides in `renameLegacyRules`; 'ignored' rows only for the Forager's Pouch); phone CSS + `ui_slot_01_m/_s/_xs` gone; the legend inside PixiBoard + `noLegend` gone (pages place `TeamLegend`, PixiBoard reports `onShown`). 692 tests.
+- **task-card-drop-checklist done** (owner approved; live checked). Found while checking live: `.hud-group:has(.hud-checklist)` froze the headless browser on `/` → replaced by `.play-task .hud-group`.
+- **Captures:** `scripts/cdp-poll.mjs <url> <out.png> [w] [h]` (polls while loading; `PRE=` js on the app origin first, `JS=` before the shot, `DSF=0.67` for 1920 — the 1920 live board still times out). Login: `node scripts/cdp-poll.mjs "http://workspace:5173/api/dev/login-as/matsvingerhoets?t=$(cat /tmp/runecrawl-dev-token)" /tmp/x.png`.
+- **Next (owner's pick):** `anim-03-hero-run`; FEATURES #37 first-login wizard (needs a short discovery); optional: a name for a task's item group so a line reads "Zulrah uniques 3/4" instead of "4 items 3/4"; board Pixi titles still Tiny5 (owner's call); OSRS item icons for the checklist once the wiki is back.
+
 ### FOCUS 2026-10-20 (latest) — play-screen layout (discovery done, confirmed by the owner)
 - **2026-10-21 — task card drop checklist (ticket `task-card-drop-checklist`, doing):** owner picked look C. Built and tested (697 tests): view `taskDrops`, `DropChecklist` under task lines with ≤ 6 drops. Preview `/preview?scene=layout` shows it on a sample Zulrah task. **Still open:** live-screen check — the headless browser wedged (even the preview stopped capturing); needs a workspace restart (/restart), then capture `/` at 1280. Mockup `TaskDropsMock.tsx` removed. **Owner approved** ("that is so good"). Next: then `layout-04-cleanup` (remove the old `recentDrops` / `rules.dropFeed` player list: this checklist replaces it).
 - **Result:** FEATURES #36 + DECISIONS (three entries, 2026-10-20). Three columns: legend left; board + hotbar middle; event card / task card / active effects right. Latest drops removed; slain count + time per team, no boss names; standing = rooms cleared, then end-boss finish order; Rules scroll from the event card.
