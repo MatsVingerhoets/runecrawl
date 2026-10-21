@@ -5,7 +5,7 @@ created: 2026-10-20
 updated: 2026-10-21
 ---
 
-Owner 2026-10-20: a legend row is just face + name (+ medal); hovering it shows a card (built in the mockup, `TeamTip` in `TeamLegend.tsx`) with the team's members and rooms completed across every labyrinth (owner dropped the character, end-boss and where-it-is lines). Open: a Tracking Rune sighting's "seen 3m ago" has no home since the plates and the card line went. It never names the boss or room, because that would give a rival's position away (owner 2026-10-20). Rows run in standing order, and a gold / silver / bronze medal marks a team that beat the end boss (`bossStandings`). This settles the form question in `boss-reward-03-placement-badge`.
+Owner 2026-10-20: a legend row is just face + name (+ medal); hovering it shows a card (built in the mockup, `TeamTip` in `TeamLegend.tsx`) with the team's members and rooms completed across every labyrinth (owner dropped the character, end-boss and where-it-is lines). A Tracking Rune sighting's age shows in the card as "Seen 12m ago" while that team is a ghost (owner 2026-10-21). It never names the boss or room, because that would give a rival's position away (owner 2026-10-20). Rows run in standing order, and a gold / silver / bronze medal marks a team that beat the end boss (`bossStandings`). This settles the form question in `boss-reward-03-placement-badge`.
 
 Acceptance criteria:
 - [x] `TeamToken` carries `roomsCompleted`, `members` (RSN, else display name, else username) and `finishPlace` for every team, and nothing more (`tokens.test.ts`: a hidden rival keeps only these + its public stats, `room ''`; `server/src/game/legend.test.ts` against the DB)

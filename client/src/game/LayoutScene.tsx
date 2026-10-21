@@ -14,6 +14,7 @@ import { TeamLegend } from './TeamLegend';
  */
 const HOUR = 3_600_000;
 const FACTS: Record<string, Pick<TeamToken, 'roomsCompleted' | 'members' | 'finishPlace'>> = { far: { roomsCompleted: 9, finishPlace: 1, members: ['Zezima', 'Woox', 'B0aty'] }, me: { roomsCompleted: 7, members: ['Mats', 'Durial321', 'Lynx Titan'] }, other: { roomsCompleted: 4, members: ['Settled', 'Framed'] }, gold: { roomsCompleted: 1, members: ['Odablock', 'Skill Specs', 'Coxie'] } };
+const SEEN = new Date(Date.now() - 12 * 60_000).toISOString(); // Team Gold stands in as a Tracking Rune ghost
 const STARTS = new Date(Date.now() - 3 * 24 * HOUR).toISOString();
 const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
 
@@ -21,7 +22,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
   const [shown, setShown] = useState<string[]>([]);
   const [rules, setRules] = useState(false);
   const [hudRef, hudVars, hudSlots] = useHudScale();
-  const all = [...teams, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: teams[1]?.room ?? '', finished: false, roomsVisited: 3 }].map((t) => ({ ...t, ...FACTS[t.teamId] }));
+  const all = [...teams, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: teams[1]?.room ?? '', finished: false, roomsVisited: 3, ghost: { at: SEEN } }].map((t) => ({ ...t, ...FACTS[t.teamId] }));
   const withEffects = { ...view, activeEffects: effects };
   return (
     <main className="game play3">

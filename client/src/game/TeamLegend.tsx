@@ -1,5 +1,6 @@
-import { type CSSProperties, useLayoutEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { compareStanding, type TeamToken } from '@runecrawl/shared';
+import { agoLabel } from './ago';
 import { PORTRAIT, assignHeroes, heroPortrait } from './art';
 
 /**
@@ -68,13 +69,26 @@ export const roomsCompleted = (n: number): string => `${n} ${n === 1 ? 'room' : 
 
 /** Owner 2026-10-20: the row is just face + name; hovering (or focusing) it shows the team's details in the HUD's retro
  * tooltip — its members and rooms completed (the owner dropped the character, end-boss and where-it-is lines). Never a room,
- * boss or labyrinth of a rival. */
+ * boss or labyrinth of a rival. Owner 2026-10-21: while a team shows as a Tracking Rune ghost, the card adds when it was
+ * seen ("Seen 12m ago") — the line the name plates used to carry. */
 function TeamTip({ team }: { team: TeamToken }) {
   return (
     <span className="legend-tip" role="tooltip">
       <span className="legend-tip-name">{team.name}</span>
       {team.members && team.members.length > 0 && <span className="legend-tip-row"><span className="legend-tip-k">Members</span> {team.members.join(', ')}</span>}
       {team.roomsCompleted !== undefined && <span className="legend-tip-row">{roomsCompleted(team.roomsCompleted)}</span>}
+      {team.ghost && <SeenAgo at={team.ghost.at} />}
     </span>
   );
+}
+
+/** "Seen 12m ago", re-read every 30 s so an open card does not go stale. */
+function SeenAgo({ at }: { at: string }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  const ago = agoLabel(at, now);
+  return <span className="legend-tip-row legend-tip-seen">Seen {ago}</span>;
 }
