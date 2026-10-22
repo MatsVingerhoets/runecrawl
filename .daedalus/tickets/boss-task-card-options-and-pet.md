@@ -1,6 +1,6 @@
 ---
 title: Boss task card: no group name, alternatives, the pet clears it
-status: doing
+status: done
 created: 2026-10-22
 updated: 2026-10-22
 ---
@@ -13,7 +13,7 @@ Found: at 1280 a tall task card pushes Active effects under the hotbar (the righ
 
 Open questions for the owner: does a pet clear every task tied to that boss (monster rooms and end bosses alike)? Pets come from Dink's PET notification, which the server ignores today (`server/src/dink/parse.ts`).
 
-Owner 2026-10-22: "i like C the most". Pet scope not answered: built as every task that names a `pet` (the placeholder's boss and boss-like tasks: ToA, CoX, ToB, KBD, Bandos, Corrupted Gauntlet, Araxxor, Doom).
+Owner 2026-10-22: "i like C the most". Pet scope (owner 2026-10-22, "yes"): a pet clears every boss task, the end-of-labyrinth raids included — built as every task that names a `pet` (the placeholder's boss and boss-like tasks: ToA, CoX, ToB, KBD, Bandos, Corrupted Gauntlet, Araxxor, Doom).
 
 Acceptance criteria:
 - [x] The card shows no group name; look C: "Get one of these", a section per way to finish (icon, name, count right, checklist), the pet last
@@ -21,4 +21,4 @@ Acceptance criteria:
 - [x] The right column never runs under the hotbar: the task card scrolls inside its frame in a short window (checked at 1280×800)
 - [x] OSRS Wiki icons on single-item lines and the pet (`scripts/osrs-icons.ts`); the checklist rows keep their tick boxes as in look C
 - [x] Typecheck, lint, full suite (701 tests); preview checked at 1280 (Vorkath, Zulrah)
-- [ ] Screenshot of the live screen and 1920 × 950: the headless browser wedged (needs a workspace restart); the live view data was checked over the API (ToA: pet "Tumeken's guardian")
+- [x] Screenshots after the restart: 1920 × 950 preview (the Vorkath card fits whole, no scroll); live screen at 1280 renders (the dev team's ToA is cleared by a real Osmumten's fang drop, so it shows "cleared"; its pet was checked over the API)
