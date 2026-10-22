@@ -20,6 +20,8 @@ import { HallLeaveModal } from './game/HallLeaveModal';
 import { hotbarAction, nextSpeechId, parsePosKey, refusalLine, resultLine, speechStamp, STALE_LINE, targetLabel, targetPrompt, type Speech, type TargetKind } from './game/hotbarUse';
 import { PixiBoard } from './game/PixiBoard';
 import { RewardModal } from './game/RewardModal';
+import { FoundModal } from './game/FoundModal';
+import { useChestFind } from './game/useChestFind';
 import { SpecialRoomModal } from './game/SpecialRoomModal';
 import { hallStage, portalTravelAction, specialRoomHere, type RoomActionDef } from './game/specialRoom';
 import { BOSS_REWARD_HOLD_MS, grantedLine, altarLine, hallChosenLine, shrineWokenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
@@ -297,6 +299,8 @@ export function App() {
     if (v?.state.moves.some((m) => m.to === to && m.teleport) || (b.prompt?.kind === 'continue' && b.prompt.to === to)) b.reopen();
     else move(to);
   }, []);
+  const chestFind = useChestFind(); // anim-01-chest-open: the item rises out of the chest, then the found-item modal
+  const { found: chestFound } = chestFind;
   const onOpenChest = useCallback(
     () => void act('open-chest').then((r) => {
       if (!r) return;
@@ -304,9 +308,10 @@ export function App() {
       setLastLoot(items);
       const v = r.view as TeamView | undefined;
       if (r.mimic && v) setRoomHidden(null); // room-types-04: the mimic's modal opens
-      if (v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: r.mimic ? (v.rooms.find((x) => x.id === v.state.currentRoom)?.chest?.mimic?.lured ? 'The lure worked: a mimic!' : "It's a mimic!") : items.length ? grantedLine(items) : 'The chest is empty.' }); // hud-02: the hero announces the find
+      if (r.mimic && v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: v.rooms.find((x) => x.id === v.state.currentRoom)?.chest?.mimic?.lured ? 'The lure worked: a mimic!' : "It's a mimic!" }); // hud-02: the hero announces it
+      else if (v) chestFound(v.state.currentRoom, items);
     }),
-    [act],
+    [act, chestFound],
   );
   // hud-02: a tap on the own room does what the panel's buttons did — undefined when there is nothing to do (no pointer cursor)
   const hereNow = view ? hereAction(view, boss.prompt?.kind) : null;
@@ -498,7 +503,7 @@ export function App() {
             <div className="play3-grid"> {/* layout-01: teams left, board middle, event / task / effects right, the hotbar across the bottom */}
               <aside className="play3-left"><TeamLegend teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} shown={legendShown} /></aside>
               <div className="play3-mid">
-                <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} onMove={onBoardMove} onHere={onHere} targetMode={targetMode ?? portalMode} onTarget={portalMode ? setPortalPick : onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers onShown={setLegendShown} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} /> {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
+                <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} burst={chestFind.burst} onBurst={chestFind.onBurst} onMove={onBoardMove} onHere={onHere} targetMode={targetMode ?? portalMode} onTarget={portalMode ? setPortalPick : onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers onShown={setLegendShown} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} /> {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
               </div>
               <aside className="play3-right">
                 <EventCard name={game.event.name} startsAt={game.event.startsAt} endsAt={game.event.endsAt} />
@@ -514,6 +519,7 @@ export function App() {
             </div>
           )}
           {view && targetMode && pendingTarget && <ItemModal item={targetMode.item} view={view} confirmTarget={{ label: targetLabel(view, pendingTarget) }} onUseTarget={onUseTarget} onClose={() => setPendingTarget(null)} onUseKey={onUseKey} onUseItem={onUseItem} />} {/* sys-12: Cancel goes back to picking */} {/* under the board, never over it (owner) */}
+          {chestFind.shown && <FoundModal items={chestFind.shown.items} from={chestFind.shown.from} onClose={chestFind.close} />} {/* anim-01-chest-open */}
           {rewardShowing && pendingReward && <RewardModal pending={pendingReward} coins={view?.state.inventory['lucky-coin'] ?? 0} onChoose={onChoosePool} onAccept={onAcceptReward} onReroll={onRerollReward} />} {/* reward-02 */}
           {view && specialHere && roomHidden !== specialHere.id && !rewardShowing && !targetMode && !pendingTarget && !portalMode && !(boss.open && boss.prompt) && <SpecialRoomModal key={specialHere.id} view={view} room={specialHere} onAction={onRoomAction} onAim={onAimPortal} onClose={() => setRoomHidden(specialHere.id)} />} {/* room-types-03 */}
           {view && specialHere && portalMode && portalPick && <SpecialRoomModal key={`travel-${portalPick}`} view={view} room={specialHere} confirm={portalTravelAction(view, portalPick)} onAction={onRoomAction} onBack={() => setPortalPick(null)} onClose={cancelPortal} />} {/* room-types-16: Back returns to the pick */}

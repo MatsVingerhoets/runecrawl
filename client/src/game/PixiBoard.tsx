@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
-import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, Text, Texture, type Ticker, Rectangle } from 'pixi.js';
+import { AnimatedSprite, Application, Assets, BitmapText, Container, Graphics, Sprite, Text, Texture, type Ticker, Rectangle } from 'pixi.js';
 import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { posKey } from './hotbarUse';
 import { agoLabel } from './ago';
 import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Point, type RunDir } from './heroRun';
+import { BURST, riseOffset, sparkAt, sparkSpray, type Spark } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
@@ -74,6 +75,32 @@ export interface PixiBoardProps {
   onHover?: (room: string | null) => void;
   /** team-legend: the teams whose character is on screen, reported when that set changes (the page places the legend) */
   onShown?: (teamIds: string[]) => void;
+  /** anim-01-chest-open: a chest in `room` just gave this item — its icon rises out of the chest with sparks (a new `id` plays once) */
+  burst?: ChestBurstEvent | null;
+  /** …and at the hand-off the icon's spot on the page (client px, its on-screen size), where the found-item modal picks it up */
+  onBurst?: (id: number, at: { x: number; y: number; size: number }) => void;
+}
+
+export interface ChestBurstEvent {
+  id: number;
+  room: string;
+  /** the item's icon URL (itemIcon) */
+  icon: string;
+  /** the sparks' colours: the item's rarity palette (SHOWCASE_TIERS) */
+  palette: readonly (readonly [number, number, number])[];
+}
+
+/** A chest opening under way (anim-01-chest-open): the rising icon and its mask, the sparks, and the chest's opening. */
+interface BurstObj {
+  id: number;
+  start: number;
+  /** the icon, its texture cropped each frame to the rows above the chest's inside bottom line (it comes up out of the chest) */
+  icon: Sprite;
+  sparks: Graphics;
+  spray: Spark[];
+  /** the chest's dark inside (world px): sparks start on its top line, the icon shows above its bottom line */
+  inside: { x: number; top: number; bottom: number; w: number; cx: number };
+  handed: boolean;
 }
 
 interface Scene {
@@ -116,6 +143,10 @@ interface Scene {
   anchors: Map<string, Rect>;
   targets: Container | null;
   targetObjs: Graphics[];
+  /** anim-01-chest-open: this draw's chests (world rect per room), the effects layer over the board, the burst under way */
+  chests: Map<string, Rect>;
+  fx: Container;
+  burst: BurstObj | null;
 }
 
 interface DoorObj {
@@ -354,7 +385,7 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover, onShown }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover, onShown, burst = null, onBurst }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech, clearBarriers });
@@ -376,9 +407,10 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const world = new Container();
       const layer = new Container();
       const speechLayer = new Container(); // screen space, over the board: the bubble keeps its size at any zoom
-      world.addChild(layer);
+      const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
+      world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [] };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -388,6 +420,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       app.ticker.add(runTicker(scene));
       app.ticker.add(visibleTicker(scene));
       app.ticker.add(targetTicker(scene));
+      app.ticker.add(burstTicker(scene, (id, at) => latest.current.onBurst?.(id, at)));
       installPanZoom(app, world);
       draw(scene, latest.current, centeredOnce);
     })();
@@ -424,6 +457,15 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
     latest.current = { ...latest.current, view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, clearBarriers };
     if (sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce);
   }, [view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, clearBarriers]);
+
+  useEffect(() => {
+    latest.current = { ...latest.current, onBurst };
+  }, [onBurst]);
+
+  // after the view's redraw above, so the chest already shows open and `scene.chests` knows where it stands
+  useEffect(() => {
+    if (burst && sceneRef.current && sceneRef.current.burst?.id !== burst.id) startBurst(sceneRef.current, burst, (id, at) => latest.current.onBurst?.(id, at));
+  }, [burst]);
 
   useEffect(() => {
     latest.current = { ...latest.current, speech };
@@ -672,6 +714,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog, doors: scene.doors, scene }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
   scene.anchors = anchors;
+  scene.chests = new Map();
 
   const makeInteractive = (c: Container, r: RoomView) => {
     const move = moves.get(r.id);
@@ -817,6 +860,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const cell = roomContent(o, dim, mc, sprites, r.portal ? PORTAL_FRAMES : r.kind === 'ancient-portal' ? ANCIENT_PORTAL_FRAMES[lab.theme] : null, scene.lightObjs); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
         makeInteractive(cell, r);
         contents.addChild(cell);
+        const chest = mc.content.find((part) => part.name.startsWith('content_chest'));
+        if (chest) scene.chests.set(r.id, { x: o.x + chest.x, y: o.y + chest.y, w: chest.w, h: chest.h });
       }
     }
 
@@ -1298,6 +1343,71 @@ const runPoint = (run: HeroRun, now: number): Point => {
 
 /** Two rooms joined by a walkable corridor this team knows (any non-teleport edge, either way): a move between them is a run. */
 const corridorBetween = (view: TeamView, a: string, b: string) => view.edges.some((e) => !e.teleport && ((e.from === a && e.to === b) || (e.from === b && e.to === a)));
+
+/**
+ * anim-01-chest-open: starts a chest's burst over the open chest in `ev.room` — once its icon has loaded. Reduced motion
+ * (or no chest drawn) skips the board half and hands over at once, from the chest's spot.
+ */
+function startBurst(scene: Scene, ev: ChestBurstEvent, onBurst: (id: number, at: { x: number; y: number; size: number }) => void): void {
+  const chest = scene.chests.get(ev.room);
+  if (scene.burst) endBurst(scene);
+  const handNow = (r: Rect) => {
+    const a = scene.world.toGlobal({ x: r.x, y: r.y }), b = scene.world.toGlobal({ x: r.x + r.w, y: r.y + r.h }), box = scene.app.canvas.getBoundingClientRect();
+    onBurst(ev.id, { x: box.left + a.x, y: box.top + a.y, size: Math.max(b.x - a.x, b.y - a.y) });
+  };
+  if (!chest || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (chest) handNow(chest);
+    else onBurst(ev.id, { x: window.innerWidth / 2, y: window.innerHeight / 2, size: 0 });
+    return;
+  }
+  // the open chest's dark inside, from its art (32 × 32: rows 16–24, columns 4–28 in world px)
+  const k = chest.w / 32;
+  const inside = { x: chest.x + 4 * k, top: chest.y + 16 * k, bottom: chest.y + 24 * k, w: 24 * k, cx: chest.x + chest.w / 2 };
+  scene.burst = { id: ev.id, start: Infinity, icon: new Sprite(), sparks: new Graphics(), spray: sparkSpray(ev.id, Math.round(inside.w), ev.palette), inside, handed: false };
+  const b = scene.burst;
+  void Assets.load<Texture>(ev.icon).then((t) => {
+    if (scene.burst !== b) return;
+    t.source.scaleMode = 'nearest';
+    b.icon.texture = new Texture({ source: t.source, frame: new Rectangle(0, 0, t.width, t.height) });
+    b.icon.scale.set(BURST_ICON / t.width);
+    scene.fx.addChild(b.sparks, b.icon); // the sparks spray from behind the item, never speckle it
+    b.start = performance.now();
+  }, () => { if (scene.burst === b) { scene.burst = null; handNow(chest); } });
+}
+
+function endBurst(scene: Scene): void {
+  const b = scene.burst;
+  if (!b) return;
+  for (const o of [b.icon, b.sparks]) o.destroy();
+  scene.burst = null;
+}
+
+/** The rising icon's size on the board (world px): the 48-px icon at 2/3, as wide as the chest. */
+const BURST_ICON = 32;
+
+/** anim-01-chest-open: the icon rises (whole pixels), the sparks fly and fall; at the hand-off the modal takes the icon over
+ * (the icon hides 120 ms later: the modal's sprite has taken off from the same spot). */
+const burstTicker = (scene: Scene, onBurst: (id: number, at: { x: number; y: number; size: number }) => void) => () => {
+  const b = scene.burst;
+  if (!b || !Number.isFinite(b.start)) return;
+  const t = performance.now() - b.start, { inside } = b, tex = b.icon.texture, k = BURST_ICON / tex.source.width;
+  const top = Math.round(inside.bottom - BURST_ICON - riseOffset(t, BURST_ICON)), shown = Math.max(0, Math.min(BURST_ICON, inside.bottom - top)); // world px above the line
+  const rows = Math.round(shown / k); // the icon's own rows that have come out
+  b.icon.visible = rows > 0 && !(b.handed && t >= BURST.handoffMs + 120);
+  if (rows > 0 && tex.frame.height !== rows) { tex.frame.height = rows; tex.update(); } // update(): the sprite re-reads the frame
+  b.icon.position.set(Math.round(inside.cx - BURST_ICON / 2), top);
+  b.sparks.clear();
+  for (const sp of b.spray) {
+    const at = sparkAt(sp, t);
+    if (at) b.sparks.rect(inside.x + at.x, inside.top + at.y, BURST.px, BURST.px).fill({ color: sp.color, alpha: at.alpha });
+  }
+  if (!b.handed && t >= BURST.handoffMs) {
+    b.handed = true;
+    const g = b.icon.getBounds(), box = scene.app.canvas.getBoundingClientRect();
+    onBurst(b.id, { x: box.left + g.x, y: box.top + g.y, size: g.width });
+  }
+  if (t >= BURST.spawnMs + 900 && t >= BURST.handoffMs + 120) endBurst(scene);
+};
 
 /** anim-03-hero-run: moves each running character along its path every frame (the speech bubble and the legend's
  * on-screen spot follow); on arrival it drops back into its idle loop, facing the way it ran. */

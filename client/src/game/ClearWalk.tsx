@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, offerAtAltar, portalTravel, chestLooted, escapeTo, fightMimic, mimicRewardOn, springBait, baitDoneOn, norm, openChestFor, stealFromMimic, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
+import { FoundModal } from './FoundModal';
 import { HallLeaveModal } from './HallLeaveModal';
 import { TaskPlaque } from './Hud';
 import { nextSpeechId, speechStamp, type Speech } from './hotbarUse';
@@ -10,6 +11,7 @@ import { SpecialRoomModal } from './SpecialRoomModal';
 import { hallStage, portalTravelAction, specialRoomHere, type RoomActionDef } from './specialRoom';
 import { PixiBoard } from './PixiBoard';
 import { useCaBonusLine } from './useCaBonusLine';
+import { useChestFind } from './useChestFind';
 import { previewTeams } from './previewFixture';
 
 /**
@@ -160,6 +162,8 @@ export default function ClearWalk() {
   }, [view, onMove]);
   useEffect(() => { (window as unknown as { __walk: object }).__walk = { move: onMove, go: walk, clear: onHere, open: () => setHidden(null), state, board }; }, [onMove, walk, onHere, state, board]); // headless checks drive the walk
   // room-types-04: a tap on the own room opens its chest (every team its own roll), or wins a running mimic fight (no drops here)
+  const chestFind = useChestFind(); // anim-01-chest-open: the item rises out of the chest, then the found-item modal
+  const { found: chestFound } = chestFind;
   const onTapHere = useCallback(() => {
     const fight = state.encounter?.room === state.currentRoom ? state.encounter : null;
     if (fight) {
@@ -174,8 +178,9 @@ export default function ClearWalk() {
     if (!o.ok) return;
     setState(o.state);
     setHidden(null);
-    setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, o.state, [])), text: o.mimic ? (o.state.intel[state.currentRoom]?.lured ? 'The lure worked: a mimic!' : "It's a mimic!") : grantedLine(o.items) });
-  }, [board, state, here, onHere]);
+    if (o.mimic) setSpeech({ id: nextSpeechId(), stamp: speechStamp(buildTeamView(board, o.state, [])), text: o.state.intel[state.currentRoom]?.lured ? 'The lure worked: a mimic!' : "It's a mimic!" });
+    else chestFound(state.currentRoom, o.items);
+  }, [board, state, here, onHere, chestFound]);
   useEffect(() => { Object.assign((window as unknown as { __walk: Record<string, unknown> }).__walk, { tap: onTapHere, smoke: () => setState((s) => { const r = escapeTo(board, s); return r.ok ? r.state : s; }) }); }, [onTapHere, board]); // headless checks: a tap on the own room, a Smoke Bomb out
   // anim-03-hero-run: `__walk.rival(room)` puts Team Green in a room (null takes it off), like a live update would — a move
   // to a neighbouring room shows its run
@@ -185,11 +190,12 @@ export default function ClearWalk() {
   return (
     <main className="splash">
       <p className="hint">Click a neighbouring room to walk in · click your own room to clear it · <a href="/preview?scene=walk">start over</a></p>
-      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} onMove={walk} onHere={onTapHere} onHover={setHovered} targetMode={portalMode} onTarget={setPick} clearBarriers />
+      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} onMove={walk} onHere={onTapHere} onHover={setHovered} targetMode={portalMode} onTarget={setPick} clearBarriers burst={chestFind.burst} onBurst={chestFind.onBurst} />
       <div className="play-task"><TaskPlaque view={view} hover={hovered} /></div>
       {here && hidden !== here.id && !leave && !offer && !portalMode && <SpecialRoomModal key={here.id} view={view} room={here} onAction={onAction} onAim={onAim} onClose={() => setHidden(here.id)} />}
       {here && portalMode && pick && <SpecialRoomModal key={`travel-${pick}`} view={view} room={here} confirm={portalTravelAction(view, pick)} onAction={onAction} onBack={() => setPick(null)} onClose={cancelAim} />}
       {offer && <RewardModal pending={offer} onChoose={() => {}} onAccept={onAccept} />}
+      {chestFind.shown && <FoundModal items={chestFind.shown.items} from={chestFind.shown.from} onClose={chestFind.close} />}
       {leave && <HallLeaveModal trial={leave.trial} onLeave={() => { onMove(leave.to); setLeave(null); }} onStay={() => setLeave(null)} />}
     </main>
   );
