@@ -6,6 +6,7 @@ import { HudSide, TaskPlaque, useHudScale } from './Hud';
 import { PixiBoard } from './PixiBoard';
 import { ActiveEffectsCard } from './TeamPanel';
 import { TeamLegend } from './TeamLegend';
+import { CARD_VARIANTS, MOCK_BOSSES, TaskCardMock, type CardVariant } from './TaskCardMock';
 
 /**
  * Dev-only `/preview?scene=layout` (FEATURES #36, owner 2026-10-20): the mockup of the three-column play screen from the
@@ -38,6 +39,8 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
   const [hudRef, hudVars, hudSlots] = useHudScale();
   const all = [...teams, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: teams[1]?.room ?? '', finished: false, roomsVisited: 3, ghost: { at: SEEN } }].map((t) => ({ ...t, ...FACTS[t.teamId] }));
   const withEffects = { ...view, activeEffects: effects };
+  const params = new URLSearchParams(window.location.search), cardParam = params.get('card'), bossParam = params.get('boss'); // owner 2026-10-22 mockup: `&card=a|b|c|d&boss=zulrah`
+  const card = CARD_VARIANTS.find((v): v is CardVariant => v === cardParam);
   return (
     <main className="game play3">
       <header className="topbar">
@@ -55,7 +58,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
         </div>
         <aside className="play3-right">
           <EventCard name="RuneCrawl — Autumn event" startsAt={STARTS} endsAt={ENDS} />
-          <div className="play-task"><TaskPlaque view={taskView(view)} /><HudSide view={view} /></div>
+          <div className="play-task">{card ? <TaskCardMock variant={card} boss={MOCK_BOSSES[bossParam === 'zulrah' ? 'zulrah' : 'vorkath']} /> : <TaskPlaque view={taskView(view)} />}<HudSide view={view} /></div>
           <ActiveEffectsCard view={withEffects} />
         </aside>
         {/* the hotbar needs ~1230 px for ten 3× slots: only the full width gives it that at 1280, so it spans all three columns */}

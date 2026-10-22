@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 const ClearWalk = lazy(() => import('./game/ClearWalk')); // dev preview only (scene=walk): pulls the board generator in
 const HeroScene = lazy(() => import('./game/HeroScene'));
 const LayoutScene = lazy(() => import('./game/LayoutScene')); // FEATURES #36 mockup // dev preview only (scene=heroes): the 10 team characters idling + walking
+const TaskCardScene = lazy(() => import('./game/TaskCardMock')); // dev mockup (owner 2026-10-22): boss task card looks
 import { APP_NAME, caById, ITEM_DEFS, newRivalEntries, type ActiveEffect, type FeedEntry, type Me, type MeResponse, type Rarity, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
@@ -331,6 +332,7 @@ export function App() {
     const scene = new URLSearchParams(window.location.search).get('scene') ?? ''; // 'content' (content-kit 11) or 'fog-a' … (fog-of-war scenes)
     if (scene === 'fog-b') return <FogWalk />;
     if (scene === 'boss-door') return <DoorScene />;
+    if (scene === 'taskcard') return <Suspense fallback={null}><TaskCardScene /></Suspense>;
     if (scene === 'layout') return <Suspense fallback={null}><LayoutScene view={{ ...previewView, state: { ...previewView.state, inventory: { 'rune:vault': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 } } }} teams={previewTeams} effects={SAMPLE_EFFECTS.slice(0, 4)} /></Suspense>; // FEATURES #36: the three-column play-screen mockup
     if (scene === 'heroes' || scene === 'heroes-walk') return <main className="splash"><h1>{APP_NAME}</h1><Suspense fallback={null}><HeroScene walk={scene === 'heroes-walk'} /></Suspense></main>; // team-characters-roster
     // dev: team-panel-03 — the bottom row with `effects=N` sample effects (icon chips, tooltips, "+N"); `tip=<i>` opens chip i's tooltip
