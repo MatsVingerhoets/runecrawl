@@ -131,7 +131,7 @@ interface ModalButtonProps {
 /**
  * A modal button (item-modal-02): Use item (red, brass trim) or Cancel (dark brown); disabled = flat hatched stone. The
  * face lights up one shade under a mouse (not on touch, where hover would stick), sinks while pressed (pointer or
- * Space / Enter held); keyboard focus draws a parchment ring (CSS).
+ * Space / Enter held); focus draws no ring (owner 2026-10-22: "the box should never be visible at all").
  */
 export function ModalButton({ look, disabled = false, onClick, children, forcePressed = false, forceHover = false }: ModalButtonProps) {
   const [down, setDown] = useState(false);

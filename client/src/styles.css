@@ -478,8 +478,7 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .modal-button { display: block; width: min(272px, 80%); margin: 4px auto 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; cursor: pointer; } /* no app-wide button shadow */
 .modal-button:hover, .modal-button:disabled { background: none; }
 .modal-button:disabled { cursor: not-allowed; }
-.modal-button:focus { outline: none; }
-.modal-button:focus-visible .pixel-box { outline: 2px solid #2c1f10; outline-offset: 2px; }
+.modal-button:focus { outline: none; } /* owner 2026-10-22: "the box should never be visible at all" — no focus ring on modal buttons */
 .modal-button-art > .pixel-box > .pixel-box-content { box-sizing: border-box; height: 60px; display: flex; align-items: center; justify-content: center; padding-bottom: 2px; font-size: 30px; line-height: 28px; letter-spacing: 1px; color: #f4e4b8; }
 .modal-button.is-pressed .modal-button-art > .pixel-box > .pixel-box-content { padding: 4px 0 0; }
 .modal-button-disabled .modal-button-art > .pixel-box > .pixel-box-content { color: #a8875a; text-shadow: none; }
