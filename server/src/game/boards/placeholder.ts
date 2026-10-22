@@ -4,9 +4,10 @@ import { gridBoard, type GridRules, type GridSpec } from './grid.js';
 /**
  * Placeholder board: three rectangular grid labyrinths of ≈ 48 rooms — 7×7, 6×8 (tall) and 10×5 (a long gallery), each starting in another corner
  * (owner, 2026-09-30: rectangles fit better than the L / U shapes; board-layouts-01), raid-gated in the order ToA → CoX → ToB (themes toa/cox/tob). Real content is brainstormed later.
- * Item names are exact in-game names from https://oldschool.runescape.wiki/ (what Dink reports).
+ * Item names are exact in-game names from https://oldschool.runescape.wiki/ (what Dink reports); so are the bosses' pets
+ * (owner 2026-10-22: a pet clears the boss's task at once).
  */
-const anyOf = (title: string, items: string[], count = 1, label?: string): DropTask => ({ title, options: [[{ items, count, ...(label ? { label } : {}) }]] });
+const anyOf = (title: string, items: string[], count = 1, pet?: string): DropTask => ({ title, options: [[{ items, count }]], ...(pet ? { pet } : {}) });
 
 const coxUniques = ['Dexterous prayer scroll', 'Arcane prayer scroll', 'Twisted buckler', 'Dragon hunter crossbow', "Dinh's bulwark", 'Ancestral hat', 'Ancestral robe top', 'Ancestral robe bottom', 'Dragon claws', 'Elder maul', 'Kodai insignia', 'Twisted bow'];
 const tobUniques = ['Avernic defender hilt', 'Ghrazi rapier', 'Sanguinesti staff (uncharged)', 'Justiciar faceguard', 'Justiciar chestguard', 'Justiciar legguards', 'Scythe of vitur (uncharged)'];
@@ -31,11 +32,11 @@ const specs: GridSpec[] = [
       t('Skeletons: 5 Bones', 'Bones', 5),
       t('Ghouls: 4 Bones', 'Bones', 4),
       { title: 'Fang + Lightbearer, or a Shadow', options: [[{ items: ["Osmumten's fang"], count: 1 }, { items: ['Lightbearer'], count: 1 }], [{ items: ["Tumeken's shadow (uncharged)"], count: 1 }]] },
-      { ...t('Corrupted Gauntlet: 7 Crystal shard', 'Crystal shard', 7), activity: 'corrupted-gauntlet' }, // ca-04: CA-activity tasks (OSRS Wiki drops)
-      { ...t('Araxxor: Araxyte venom sac', 'Araxyte venom sac'), activity: 'araxxor' },
+      { ...t('Corrupted Gauntlet: 7 Crystal shard', 'Crystal shard', 7), activity: 'corrupted-gauntlet', pet: 'Youngllef' }, // ca-04: CA-activity tasks (OSRS Wiki drops)
+      { ...t('Araxxor: Araxyte venom sac', 'Araxyte venom sac'), activity: 'araxxor', pet: 'Nid' },
     ],
     chests: [['null-shard'], ['shield'], ['smoke-bomb']],
-    boss: { name: 'Tombs of Amascut', task: anyOf('Tombs of Amascut: any unique', toaUniques, 1, 'Any unique') },
+    boss: { name: 'Tombs of Amascut', task: anyOf('Tombs of Amascut: any unique', toaUniques, 1, "Tumeken's guardian") },
   },
   {
     id: 'catacombs',
@@ -55,13 +56,14 @@ const specs: GridSpec[] = [
       t('TzHaar: 500 Tokkul', 'Tokkul', 500),
       {
         title: '150p Bandos',
-        options: [[{ items: ['Bandos chestplate', 'Bandos tassets', 'Bandos boots', 'Bandos hilt', 'Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'], count: 150, points: { 'Bandos chestplate': 100, 'Bandos tassets': 100, 'Bandos boots': 50, 'Bandos hilt': 150, 'Godsword shard 1': 25, 'Godsword shard 2': 25, 'Godsword shard 3': 25 }, label: 'Bandos points' }]],
+        options: [[{ items: ['Bandos chestplate', 'Bandos tassets', 'Bandos boots', 'Bandos hilt', 'Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'], count: 150, points: { 'Bandos chestplate': 100, 'Bandos tassets': 100, 'Bandos boots': 50, 'Bandos hilt': 150, 'Godsword shard 1': 25, 'Godsword shard 2': 25, 'Godsword shard 3': 25 } }]],
+        pet: 'Pet General Graardor',
       },
-      { ...t('Doom of Mokhaiotl: 100 Demon tear', 'Demon tear', 100), activity: 'doom-of-mokhaiotl' },
-      { ...t('Corrupted Gauntlet: 7 Crystal shard', 'Crystal shard', 7), activity: 'corrupted-gauntlet' },
+      { ...t('Doom of Mokhaiotl: 100 Demon tear', 'Demon tear', 100), activity: 'doom-of-mokhaiotl', pet: 'Dom' },
+      { ...t('Corrupted Gauntlet: 7 Crystal shard', 'Crystal shard', 7), activity: 'corrupted-gauntlet', pet: 'Youngllef' },
     ],
     chests: [['null-shard', 'footprints'], ['clairvoyance'], ['shield']],
-    boss: { name: 'Chambers of Xeric', task: anyOf('Chambers of Xeric: any unique', coxUniques, 1, 'Any unique') },
+    boss: { name: 'Chambers of Xeric', task: anyOf('Chambers of Xeric: any unique', coxUniques, 1, 'Olmlet') },
   },
   {
     id: 'volcano',
@@ -74,15 +76,15 @@ const specs: GridSpec[] = [
     loops: 5,
     tasks: [
       t('Green dragons: 2 Dragon bones', 'Dragon bones', 2),
-      t('King Black Dragon: Kbd heads', 'Kbd heads'),
+      { ...t('King Black Dragon: Kbd heads', 'Kbd heads'), pet: 'Prince Black Dragon' },
       t('Fire giants: Rune scimitar', 'Rune scimitar'),
       t('TzHaar: 500 Tokkul', 'Tokkul', 500),
       t('Vampyre juvinates: Vampyre dust', 'Vampyre dust'),
-      { ...t('Araxxor: Araxyte venom sac', 'Araxyte venom sac'), activity: 'araxxor' },
-      { ...t('Doom of Mokhaiotl: 100 Demon tear', 'Demon tear', 100), activity: 'doom-of-mokhaiotl' },
+      { ...t('Araxxor: Araxyte venom sac', 'Araxyte venom sac'), activity: 'araxxor', pet: 'Nid' },
+      { ...t('Doom of Mokhaiotl: 100 Demon tear', 'Demon tear', 100), activity: 'doom-of-mokhaiotl', pet: 'Dom' },
     ],
     chests: [['cloak'], ['thiefs-hand'], ['null-shard']],
-    boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: any unique', tobUniques, 1, 'Any unique') },
+    boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: any unique', tobUniques, 1, "Lil' Zik") },
   },
 ];
 

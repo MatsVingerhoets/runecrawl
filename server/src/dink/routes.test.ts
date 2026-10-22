@@ -84,6 +84,13 @@ describe.skipIf(!handle)('Dink webhook', () => {
     expect((await app.inject({ method: 'POST', url: url(), payload: 'x', headers: { 'content-type': 'text/plain' } })).statusCode).toBe(400);
   });
 
+  it('a PET notification goes the way of a drop: off its boss it counts nothing (owner 2026-10-22: a pet clears its boss)', async () => {
+    const r = await app.inject({ method: 'POST', url: url(), payload: { type: 'PET', playerName: 'TheMatss', extra: { petName: 'Vorki', milestone: '50 killcount' } } });
+    expect(r.statusCode).toBe(200);
+    expect(r.json()).toMatchObject({ counted: [], ignored: ['Vorki'], roomDone: false });
+    expect((await app.inject({ method: 'POST', url: url(), payload: { type: 'PET', playerName: 'TheMatss', extra: {} } })).json()).toEqual({ ignored: 'notification type PET without petName' });
+  });
+
   it('counts needed items from a multipart Dink post, ignores the rest, and unlocks the room when done', async () => {
     const mp = multipart(loot);
     const r1 = await app.inject({ method: 'POST', url: url(), payload: mp.body, headers: { 'content-type': mp.contentType } });

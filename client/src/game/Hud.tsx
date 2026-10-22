@@ -1,4 +1,4 @@
-import { itemDef, itemName, type TaskDrop, type TeamView } from '@runecrawl/shared';
+import { itemDef, itemName, osrsIconFile, type TaskDrop, type TeamView } from '@runecrawl/shared';
 import { itemIcon, UNKNOWN_ICON } from './itemIcon';
 import { type CSSProperties, Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { HOTBAR_SLOTS } from './Hotbar';
@@ -26,19 +26,28 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
       {'state' in p ? (
         <span className="hud-state">{p.state}</span>
       ) : (
-        p.lines.map((group, gi) => (
-          <span key={gi} className="hud-group">
-            {gi > 0 && <span className="hud-or">or</span>}
-            {group.map((l, i) => (
-              <Fragment key={i}>
-                <span className={`hud-line${l.done ? ' is-done' : ''}${l.modified ? ' is-modified' : ''}`}>
-                  <span className="hud-label">{l.label}</span> <span className="hud-count">{l.count}</span>
-                </span>
-                {l.checklist && <DropChecklist {...l.checklist} />}
-              </Fragment>
-            ))}
-          </span>
-        ))
+        // owner 2026-10-22 (look C, "Pick one"): one section per way to finish — item icon, name, count on the right, the
+        // drop checklist under it — then the boss's pet; "Get one of these" when the task itself has alternatives
+        <>
+          {p.lines.length > 1 && <span className="hud-sub">Get one of these</span>}
+          {p.lines.map((group, gi) => (
+            <span key={gi} className="hud-group hud-pick">
+              {group.map((l, i) => (
+                <Fragment key={i}>
+                  <span className={`hud-line${l.done ? ' is-done' : ''}${l.modified ? ' is-modified' : ''}`}>
+                    <OsrsIcon item={l.item} /><span className="hud-label">{l.label}</span><span className="hud-count">{l.count}</span>
+                  </span>
+                  {l.checklist && <DropChecklist {...l.checklist} single={!!l.item} />}
+                </Fragment>
+              ))}
+            </span>
+          ))}
+          {p.pet && (
+            <span className="hud-group hud-pick" title={`The pet clears ${p.title} at once`}>
+              <span className="hud-line hud-pet"><OsrsIcon item={p.pet} /><span className="hud-label">{p.pet} (pet)</span><span className="hud-count">0/1</span></span>
+            </span>
+          )}
+        </>
       )}
       {p.bonus && (
         <span className={`hud-bonus${p.bonus.done ? ' is-done' : ''}`} title={p.bonus.hint}>
@@ -49,17 +58,34 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
   );
 }
 
+/** An item's OSRS inventory icon from the wiki (scripts/osrs-icons.ts), centred in a 32-px box at 1×; a line of several
+ * items keeps the empty box so the names stay in one column, and a missing icon hides itself. */
+function OsrsIcon({ item }: { item?: string }) {
+  return (
+    <span className="hud-osrs-icon" aria-hidden>
+      {item && <img src={`/art/osrs/${osrsIconFile(item)}`} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />}
+    </span>
+  );
+}
+
 /** task-card-drop-checklist (owner 2026-10-21, look C): a ticked row per drop that counted — item (× units when a stack
- * counted more than one) and the member who got it — then one empty box for what is still to go. */
-function DropChecklist({ got, left }: { got: TaskDrop[]; left: number }) {
+ * counted more than one) and the member who got it — then one empty box for what is still to go. A line of one item
+ * (`single`, owner 2026-10-22) names only who got each, the item is on the line above. */
+function DropChecklist({ got, left, single = false }: { got: TaskDrop[]; left: number; single?: boolean }) {
   if (got.length === 0 && left === 0) return null;
   return (
     <ul className="hud-checklist">
       {got.map((d, i) => (
         <li key={i} className="is-got">
           <CheckBox done />
-          <span className="hud-check-item">{d.item}{d.quantity > 1 ? ` ×${d.quantity}` : ''}</span>
-          <span className="hud-check-by">{d.by}</span>
+          {single ? (
+            <span className="hud-check-item">{d.by}{d.quantity > 1 ? ` ×${d.quantity}` : ''}</span>
+          ) : (
+            <>
+              <span className="hud-check-item">{d.item}{d.quantity > 1 ? ` ×${d.quantity}` : ''}</span>
+              <span className="hud-check-by">{d.by}</span>
+            </>
+          )}
         </li>
       ))}
       {left > 0 && (

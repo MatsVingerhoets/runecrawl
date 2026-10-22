@@ -155,7 +155,11 @@ body { margin: 0; }
 .play3-mid > .board-row { flex: 1 1 0; min-height: 18rem; align-items: stretch; }
 .play3-mid > .board-row > .pixi-host { height: auto; }
 .play3-mid > .hud-row { margin: 0; }
-.play3-right .play-task { display: flex; gap: 0.6rem; }
+.play3-right .play-task { display: flex; gap: 0.6rem; flex: 0 1 auto; min-height: 0; }
+/* owner 2026-10-22: a long task card (alternatives + checklist + pet) never pushes the effects card under the hotbar —
+   in a short window the task card gives up height first and scrolls inside its frame */
+.play3-right .play-task .hud-plaque { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5a4632 transparent; }
+.play3-right .play-task .hud-plaque > * { flex-shrink: 0; } /* scroll, never squash: an `overflow: hidden` title would shrink to nothing */
 .play3-right .play-task .hud-plaque { height: auto; flex: 1 1 auto; justify-content: flex-start; padding: 6px 12px 10px; }
 .event-card { padding: 4px 10px 8px; font-family: 'Jersey 10', sans-serif; font-size: 22px; line-height: 1.15; color: #e8d9b0; image-rendering: pixelated; }
 .event-card h3 { margin: 0 0 6px; font-size: 24px; color: #ffb000; font-weight: normal; border-bottom: 1px solid #3a2a1a; padding-bottom: 4px; }
@@ -267,6 +271,17 @@ button.secondary:hover { background: #4a3826; }
 .play-task .hud-group { align-self: stretch; } /* the drop checklist runs the full card width (a `:has(.hud-checklist)` here froze the headless browser on the live screen) */
 .hud-or { color: #8a7a5a; font-size: 22px; }
 .hud-line { white-space: nowrap; }
+/* owner 2026-10-22 (look C): each way to finish is a section — icon, name, count on the right — under a thin rule */
+.hud-sub { color: #8a7a5a; font-size: 18px; }
+.hud-pick { flex-direction: column; flex-wrap: nowrap; align-items: stretch; border-top: 2px solid #3d3128; padding-top: 2px; }
+.hud-pick .hud-checklist { flex: none; }
+.hud-pick .hud-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hud-pick .hud-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hud-pick .hud-count { margin-left: auto; padding-left: 8px; }
+.hud-pet .hud-label { color: #a8987a; }
+.hud-pet .hud-osrs-icon img { opacity: 0.75; }
+.hud-osrs-icon { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+.hud-osrs-icon img { image-rendering: pixelated; }
 .hud-count { color: #ffb000; }
 .hud-line.is-done .hud-count { color: #a9b86a; }
 .hud-line.is-modified .hud-count { color: #ff8a65; }
@@ -560,22 +575,3 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* room-types-17 (owner 2026-10-16): a special room's icon in place of its title plaque — the 48-px RD take at 2×. */
 .modal-room-icon { display: flex; justify-content: center; margin: 2px 0 6px; }
 .modal-room-icon img { display: block; width: 96px; height: 96px; image-rendering: pixelated; }
-/* dev mockup (owner 2026-10-22, TaskCardMock.tsx): four looks of a boss task card — no group name, alternatives, the pet */
-.tcm-scene { display: grid; grid-template-columns: repeat(auto-fill, 360px); gap: 1rem 1.2rem; padding: 1rem; align-content: start; }
-.tcm-col { display: flex; flex-direction: column; gap: 0.6rem; }
-.tcm-col h2 { margin: 0; font: 22px 'Jersey 10', sans-serif; color: #ffb000; }
-.tcm-head { display: flex; align-items: center; align-self: stretch; gap: 8px; }
-.tcm-badge { margin-left: auto; }
-.tcm-icon { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
-.tcm-icon img { image-rendering: pixelated; }
-.tcm-icon.is-dim img { opacity: 0.75; }
-.tcm-empty { box-sizing: border-box; width: 26px; height: 26px; margin: 3px; border: 2px dashed #4a3c30; }
-.tcm-row { display: flex; align-items: center; gap: 8px; white-space: nowrap; min-width: 0; flex: 1 0 100%; }
-.tcm .hud-checklist li { min-height: 18px; }
-.tcm-b .hud-checklist li, .tcm-d .hud-checklist li { gap: 6px; }
-.tcm-pet .hud-label { color: #a8987a; }
-.tcm-note { color: #8a7a5a; font-size: 18px; }
-.tcm-pet-line { color: #8a7a5a; font-size: 18px; }
-.tcm-sub { color: #8a7a5a; font-size: 18px; }
-.tcm-pick { border-top: 2px solid #3d3128; padding-top: 2px; }
-.tcm-right { margin-left: auto; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDrop, availableMoves, initialState, move, normalizeState, STATE_VERSION, taskComplete, teleport, useKey } from './engine.js';
+import { applyDrop, availableMoves, initialState, move, normalizeState, STATE_VERSION, taskComplete, taskWants, teleport, useKey } from './engine.js';
 import { teleportBoard, tinyBoard } from './fixtures.js';
 import { SPECIAL_KINDS, type TeamState } from './types.js';
 
@@ -222,3 +222,13 @@ describe('special rooms (room-types-01)', () => {
   });
 });
 
+
+describe('a boss pet clears its task (owner 2026-10-22)', () => {
+  const vorkath = { title: 'Vorkath', options: [[{ items: ["Vorkath's head"], count: 4 }], [{ items: ['Dragonbone necklace'], count: 1 }]], pet: 'Vorki' };
+  it('the pet is wanted and finishes the task on its own, whatever the options need', () => {
+    expect(taskWants(vorkath, 'vorki')).toBe(true);
+    expect(taskComplete(vorkath, { "vorkath's head": 2 })).toBe(false);
+    expect(taskComplete(vorkath, { vorki: 1 })).toBe(true);
+    expect(taskComplete({ ...vorkath, pet: undefined }, { vorki: 1 })).toBe(false);
+  });
+});

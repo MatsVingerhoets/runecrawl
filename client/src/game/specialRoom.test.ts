@@ -86,7 +86,7 @@ describe('the crypt in the modal (crypt-04)', () => {
   });
 
   it('the HUD plaque shows a running crypt task with its own progress', () => {
-    expect(plaqueFor(running)).toEqual({ title: 'Crypt', lines: [[{ label: 'Big bones', count: '3/8', modified: false, done: false }]] });
+    expect(plaqueFor(running)).toEqual({ title: 'Crypt', lines: [[{ label: 'Big bones', count: '3/8', modified: false, done: false, item: 'Big bones' }]] });
     expect(plaqueFor(closed)).toEqual({ title: 'Crypt', state: 'no task here' }); // owner 2026-10-16: the card stays
   });
 
@@ -171,7 +171,7 @@ describe('the mimic in the modal (room-types-04)', () => {
   it('while fighting: no Fight, the task card shows its progress', () => {
     const fighting = room({ bones: 1 });
     expect(ROOM_CONTENT.chest.actions(v(fighting), fighting)).toEqual([]);
-    expect(plaqueFor(v(fighting))).toEqual({ title: 'Mimic', lines: [[{ label: 'Bones', count: '1/2', modified: false, done: false }]] });
+    expect(plaqueFor(v(fighting))).toEqual({ title: 'Mimic', lines: [[{ label: 'Bones', count: '1/2', modified: false, done: false, item: 'Bones' }]] });
     expect(plaqueFor(v(room()))).toEqual({ title: 'Mimic', state: 'not fought yet' });
   });
 });

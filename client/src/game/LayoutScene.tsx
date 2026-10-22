@@ -6,7 +6,6 @@ import { HudSide, TaskPlaque, useHudScale } from './Hud';
 import { PixiBoard } from './PixiBoard';
 import { ActiveEffectsCard } from './TeamPanel';
 import { TeamLegend } from './TeamLegend';
-import { CARD_VARIANTS, MOCK_BOSSES, TaskCardMock, type CardVariant } from './TaskCardMock';
 
 /**
  * Dev-only `/preview?scene=layout` (FEATURES #36, owner 2026-10-20): the mockup of the three-column play screen from the
@@ -19,19 +18,34 @@ const SEEN = new Date(Date.now() - 12 * 60_000).toISOString(); // Team Gold stan
 const STARTS = new Date(Date.now() - 3 * 24 * HOUR).toISOString();
 const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
 
-/** task-card-drop-checklist (owner 2026-10-21, look C): the task card on a sample Zulrah task, 3 of 4 uniques in — the real
- * plaque, fed sample drops (names made up). Only the card sees it; the board keeps the preview's own room. */
-const ZULRAH = { title: 'Zulrah: 4 uniques', options: [[{ items: ['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'], count: 4, label: 'Zulrah uniques' }]] };
-const taskView = (view: TeamView): TeamView => ({
-  ...view,
-  rooms: view.rooms.map((r) => (r.id === view.state.currentRoom ? { ...r, task: ZULRAH, taskBase: undefined, caBonus: undefined } : r)),
-  state: { ...view.state, currentRoomDone: false, progress: { 'serpentine visage': 1, 'magic fang': 1, 'tanzanite fang': 1 } },
-  taskDrops: [
-    { item: 'Serpentine visage', quantity: 1, by: 'TheMatss', at: STARTS },
-    { item: 'Magic fang', quantity: 1, by: 'Durial321', at: STARTS },
-    { item: 'Tanzanite fang', quantity: 1, by: 'TheMatss', at: STARTS },
-  ],
-});
+/** The task card (owner 2026-10-21 checklist, 2026-10-22 look C) on a sample Vorkath task — 4 heads or a Dragonbone
+ * necklace, or the pet; 2 heads in — the real plaque, fed sample drops (names made up). `&boss=zulrah`: 3 of any 4 Zulrah
+ * uniques. Only the card sees it; the board keeps the preview's own room. */
+const SAMPLES = {
+  vorkath: {
+    task: { title: 'Vorkath: 4 heads or a necklace', options: [[{ items: ["Vorkath's head"], count: 4 }], [{ items: ['Dragonbone necklace'], count: 1 }]], pet: 'Vorki' },
+    progress: { "vorkath's head": 2 },
+    drops: [{ item: "Vorkath's head", quantity: 1, by: 'TheMatss', at: STARTS }, { item: "Vorkath's head", quantity: 1, by: 'Durial321', at: STARTS }],
+  },
+  zulrah: {
+    task: { title: 'Zulrah: 4 uniques', options: [[{ items: ['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'], count: 4 }]], pet: 'Pet Snakeling' },
+    progress: { 'serpentine visage': 1, 'magic fang': 1, 'tanzanite fang': 1 },
+    drops: [
+      { item: 'Serpentine visage', quantity: 1, by: 'TheMatss', at: STARTS },
+      { item: 'Magic fang', quantity: 1, by: 'Durial321', at: STARTS },
+      { item: 'Tanzanite fang', quantity: 1, by: 'TheMatss', at: STARTS },
+    ],
+  },
+};
+const taskView = (view: TeamView): TeamView => {
+  const s = SAMPLES[new URLSearchParams(window.location.search).get('boss') === 'zulrah' ? 'zulrah' : 'vorkath'];
+  return {
+    ...view,
+    rooms: view.rooms.map((r) => (r.id === view.state.currentRoom ? { ...r, task: s.task, taskBase: undefined, caBonus: undefined } : r)),
+    state: { ...view.state, currentRoomDone: false, progress: s.progress },
+    taskDrops: s.drops,
+  };
+};
 
 export default function LayoutScene({ view, teams, effects }: { view: TeamView; teams: TeamToken[]; effects: ActiveEffect[] }) {
   const [shown, setShown] = useState<string[]>([]);
@@ -39,8 +53,6 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
   const [hudRef, hudVars, hudSlots] = useHudScale();
   const all = [...teams, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: teams[1]?.room ?? '', finished: false, roomsVisited: 3, ghost: { at: SEEN } }].map((t) => ({ ...t, ...FACTS[t.teamId] }));
   const withEffects = { ...view, activeEffects: effects };
-  const params = new URLSearchParams(window.location.search), cardParam = params.get('card'), bossParam = params.get('boss'); // owner 2026-10-22 mockup: `&card=a|b|c|d&boss=zulrah`
-  const card = CARD_VARIANTS.find((v): v is CardVariant => v === cardParam);
   return (
     <main className="game play3">
       <header className="topbar">
@@ -58,7 +70,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
         </div>
         <aside className="play3-right">
           <EventCard name="RuneCrawl — Autumn event" startsAt={STARTS} endsAt={ENDS} />
-          <div className="play-task">{card ? <TaskCardMock variant={card} boss={MOCK_BOSSES[bossParam === 'zulrah' ? 'zulrah' : 'vorkath']} /> : <TaskPlaque view={taskView(view)} />}<HudSide view={view} /></div>
+          <div className="play-task"><TaskPlaque view={taskView(view)} /><HudSide view={view} /></div>
           <ActiveEffectsCard view={withEffects} />
         </aside>
         {/* the hotbar needs ~1230 px for ten 3× slots: only the full width gives it that at 1280, so it spans all three columns */}

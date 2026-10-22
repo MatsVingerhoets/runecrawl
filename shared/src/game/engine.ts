@@ -222,19 +222,24 @@ export function requirementScore(req: DropRequirement, progress: Record<string, 
   return score;
 }
 
-/** A requirement's name on the task card: its `label`, else the one item, else "7 items". */
-export const requirementLabel = (req: DropRequirement): string => req.label ?? (req.items.length === 1 ? req.items[0]! : `${req.items.length} items`);
+/** A requirement's name on the task card: its `label`, else the one item, else "Points", "Any unique" or "Any 4 uniques"
+ * (owner 2026-10-22: the card's title names the boss, so the line never repeats it). */
+export const requirementLabel = (req: DropRequirement): string =>
+  req.label ?? (req.items.length === 1 ? req.items[0]! : req.points ? 'Points' : req.count === 1 ? 'Any unique' : `Any ${req.count} uniques`);
+
+/** Has the team got the task's pet in this attempt? */
+export const petGot = (task: DropTask, progress: Record<string, number>): boolean => !!task.pet && (progress[norm(task.pet)] ?? 0) >= 1;
 
 export const requirementMet = (req: DropRequirement, progress: Record<string, number>): boolean => requirementScore(req, progress) >= req.count;
 
 export function taskComplete(task: DropTask, progress: Record<string, number>): boolean {
-  return task.options.some((group) => group.every((r) => requirementMet(r, progress)));
+  return petGot(task, progress) || task.options.some((group) => group.every((r) => requirementMet(r, progress)));
 }
 
 /** Does any requirement of the task care about this item? */
 export function taskWants(task: DropTask, item: string): boolean {
   const key = norm(item);
-  return task.options.some((group) => group.some((r) => r.items.some((i) => norm(i) === key)));
+  return (!!task.pet && norm(task.pet) === key) || task.options.some((group) => group.some((r) => r.items.some((i) => norm(i) === key)));
 }
 
 /**

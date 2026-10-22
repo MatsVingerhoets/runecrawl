@@ -17,8 +17,8 @@ export interface DropRequirement {
   items: string[];
   count: number;
   points?: Record<string, number>;
-  /** What the task card calls a line of several items ("Zulrah uniques", "Any unique"; owner 2026-10-21) — without it
-   * the card says "7 items" (`requirementLabel`). */
+  /** The task card's name for a line of several items when the default ("Any unique", "Any 4 uniques", "Points";
+   * `requirementLabel`) does not fit. The card's title already names the boss (owner 2026-10-22), so never repeat it. */
   label?: string;
 }
 
@@ -31,6 +31,11 @@ export interface DropTask {
    * ALL its requirements are met. "A or B" → [[A], [B]]; "A and B" → [[A, B]].
    */
   options: DropRequirement[][];
+  /**
+   * The boss's pet (exact OSRS Wiki item name): owner 2026-10-22, "pet will also clear each boss immediately". One more
+   * way to finish the task, outside `options` so a task modifier never raises it (`taskWants` / `taskComplete`).
+   */
+  pet?: string;
 }
 
 /**

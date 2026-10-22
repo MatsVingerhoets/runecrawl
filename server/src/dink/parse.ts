@@ -42,7 +42,7 @@ export function parseDinkPayload(raw: unknown): DinkParse {
   const p = raw as Record<string, unknown>;
   const type = typeof p.type === 'string' ? p.type : '';
   if (!type) return { kind: 'invalid', reason: 'missing type' };
-  if (type !== 'LOOT' && type !== 'COMBAT_ACHIEVEMENT' && type !== 'KILL_COUNT') return { kind: 'other', type };
+  if (type !== 'LOOT' && type !== 'COMBAT_ACHIEVEMENT' && type !== 'KILL_COUNT' && type !== 'PET') return { kind: 'other', type };
   const playerName = str(p.playerName);
   if (!playerName) return { kind: 'invalid', reason: 'missing playerName' };
   const extra = (p.extra ?? {}) as Record<string, unknown>;
@@ -56,6 +56,13 @@ export function parseDinkPayload(raw: unknown): DinkParse {
     if (!boss) return { kind: 'invalid', reason: 'missing extra.boss' };
     const count = typeof extra.count === 'number' && extra.count >= 0 ? Math.floor(extra.count) : null;
     return { kind: 'kill', kill: { type, playerName, boss, count, seconds: isoDurationSeconds(extra.time) } };
+  }
+  // owner 2026-10-22: a boss's pet clears its task at once — Dink reports it as a PET notification, counted here as one
+  // drop of that pet (`DropTask.pet`). Without `extra.petName` (Dink could not tell which pet) there is nothing to count.
+  if (type === 'PET') {
+    const petName = str(extra.petName);
+    if (!petName) return { kind: 'other', type: 'PET without petName' };
+    return { kind: 'loot', loot: { type: 'LOOT', playerName, source: 'Pet', items: [{ name: petName, quantity: 1, id: null, priceEach: null }] } };
   }
   const rawItems = Array.isArray(extra.items) ? extra.items : [];
   const items = rawItems

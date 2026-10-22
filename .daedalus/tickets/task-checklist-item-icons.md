@@ -1,8 +1,8 @@
 ---
 title: OSRS item icons in the task card checklist
-status: todo
+status: done
 created: 2026-10-21
-updated: 2026-10-21
+updated: 2026-10-22
 ---
 
 Owner 2026-10-21 (small extras): each ticked row of the drop checklist ("Serpentine visage · TheMatss") gets the item's OSRS inventory icon.
@@ -15,3 +15,5 @@ Acceptance criteria:
 - [ ] A ticked row shows the item icon at a crisp integer scale next to the name
 - [ ] A missing icon falls back to the plain row; nothing breaks while the wiki is down
 - [ ] Checked at 1280 and 1920 in the layout preview and live
+
+2026-10-22: done another way — the owner picked look C of `boss-task-card-options-and-pet`, where the icons sit on the task's lines and the pet, and the checklist rows keep their tick boxes. Built there.

@@ -11,7 +11,7 @@ const view = (over: Partial<TeamView['state']>, room: Partial<TeamView['rooms'][
 
 describe('HUD task plaque (hud-01)', () => {
   it('shows each requirement with its count, capped at the requirement', () => {
-    expect(taskLines(view({ progress: { 'fishing bait': 3 } }), task!)).toEqual([[{ label: 'Fishing bait', count: '3/10', modified: false, done: false }]]);
+    expect(taskLines(view({ progress: { 'fishing bait': 3 } }), task!)).toEqual([[{ label: 'Fishing bait', count: '3/10', modified: false, done: false, item: 'Fishing bait' }]]);
     expect(taskLines(view({ progress: { 'fishing bait': 14 } }), task!)[0]![0]).toMatchObject({ count: '10/10', done: true });
   });
   it('marks a modified count and names the room state when there is nothing to collect', () => {
@@ -39,10 +39,18 @@ describe('drop checklist on the task card (task-card-drop-checklist, owner 2026-
     const v = { ...view({ progress: { 'serpentine visage': 1, 'magic fang': 1 } }), taskDrops: drops };
     expect(taskLines(v, uniques)[0]![0]!.checklist).toEqual({ got: drops.slice(0, 2), left: 2 });
   });
-  it('a line of several items shows its label, else "N items" (owner 2026-10-21)', () => {
-    const named = { title: 'Zulrah: 4 uniques', options: [[{ items: ['Magic fang', 'Serpentine visage'], count: 4, label: 'Zulrah uniques' }]] } as never;
-    expect(taskLines(view({}), named)[0]![0]!.label).toBe('Zulrah uniques');
-    expect(taskLines(view({}), uniques)[0]![0]!.label).toBe('4 items');
+  it('a line of several items never repeats the boss: "Any 4 uniques", "Any unique", "Points", or its own label (owner 2026-10-22)', () => {
+    const line = (r: object) => taskLines(view({}), { title: 't', options: [[r]] } as never)[0]![0]!;
+    expect(line({ items: ['Magic fang', 'Serpentine visage'], count: 4 }).label).toBe('Any 4 uniques');
+    expect(line({ items: ['Magic fang', 'Serpentine visage'], count: 1 })).toMatchObject({ label: 'Any unique' });
+    expect(line({ items: ['Magic fang', 'Serpentine visage'], count: 1 }).item).toBeUndefined();
+    expect(line({ items: ['Bandos hilt', 'Bandos boots'], count: 150, points: { 'Bandos hilt': 150 } }).label).toBe('Points');
+    expect(line({ items: ['Bones', 'Big bones'], count: 3, label: 'Any bones' }).label).toBe('Any bones');
+  });
+  it('a boss task names its pet as the last way to finish (owner 2026-10-22)', () => {
+    const vork = { title: "Vorkath: 4 heads or a necklace", options: [[{ items: ["Vorkath's head"], count: 4 }], [{ items: ['Dragonbone necklace'], count: 1 }]], pet: 'Vorki' } as never;
+    expect(plaqueFor(view({}, { task: vork }))).toMatchObject({ title: 'Vorkath', pet: 'Vorki' });
+    expect(plaqueFor(view({}))).not.toHaveProperty('pet');
   });
   it('a big count or a points task keeps just the count line; no drops on the view, no checklist', () => {
     expect(taskLines({ ...view({}), taskDrops: drops }, task!)[0]![0]!.checklist).toBeUndefined();
@@ -77,7 +85,7 @@ describe('scoutedPlaque (room-types-14, owner option 1)', () => {
   const task = { title: 'Ghouls: 4 Bones', options: [[{ items: ['Bones'], count: 4 }]] };
   const v = (r: object) => ({ state: { currentRoom: 'a', progress: {} }, rooms: [{ id: 'a', x: 0, y: 0 }, { id: 'e', x: 1, y: 0, visited: false, task, ...r }] }) as never;
   it('a scouted, unentered room shows its task counts while hovered; anything else shows nothing', () => {
-    expect(scoutedPlaque(v({ intel: { content: true } }), 'e')).toEqual({ title: 'Ghouls', lines: [[{ label: 'Bones', count: '4', modified: false, done: false }]] });
+    expect(scoutedPlaque(v({ intel: { content: true } }), 'e')).toEqual({ title: 'Ghouls', lines: [[{ label: 'Bones', count: '4', modified: false, done: false, item: 'Bones' }]] });
     expect(scoutedPlaque(v({}), 'e')).toBeNull(); // a neighbour nobody scouted
     expect(scoutedPlaque(v({ intel: { content: true }, visited: true }), 'e')).toBeNull();
     expect(scoutedPlaque(v({ intel: { content: true } }), null)).toBeNull();

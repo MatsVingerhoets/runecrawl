@@ -11,9 +11,12 @@ export interface TaskLine {
   /** task-card-drop-checklist (owner 2026-10-21): for a line that needs a few drops, the ones that counted (who got them)
    * and how many are still to go — the plaque ticks a box per drop. Absent for big counts and point tasks. */
   checklist?: { got: TaskDrop[]; left: number };
+  /** The line's one item (owner 2026-10-22, look C): the card shows its OSRS icon, and a checklist row names only who got it. */
+  item?: string;
 }
 
-/** A line gets the drop checklist up to this many drops (owner's example: 4 Zulrah uniques); above it the count says enough. */
+/** A line gets the drop checklist up to this many drops (owner's example: 4 Zulrah uniques); above it the count says enough,
+ * and a line of one drop has nothing to list (owner 2026-10-22, look C). */
 export const CHECKLIST_MAX = 6;
 
 /** "Fishing bait 3/10" per requirement of the current room's task; options (A OR B) become separate groups. */
@@ -28,7 +31,8 @@ export function taskLines(view: TeamView, task: DropTask, base?: DropTask, progr
         count: `${Math.min(score, r.count)}/${r.count}`,
         modified: was !== undefined && was !== r.count,
         done: score >= r.count,
-        ...(drops && !r.points && r.count <= CHECKLIST_MAX ? { checklist: { got: drops.filter((d) => items.has(norm(d.item))), left: Math.max(0, r.count - score) } } : {}),
+        ...(r.items.length === 1 ? { item: r.items[0]! } : {}),
+        ...(drops && !r.points && r.count > 1 && r.count <= CHECKLIST_MAX ? { checklist: { got: drops.filter((d) => items.has(norm(d.item))), left: Math.max(0, r.count - score) } } : {}),
       };
     }),
   );
@@ -45,7 +49,8 @@ export interface PlaqueBonus {
   done: boolean;
 }
 
-export type Plaque = ({ title: string; lines: TaskLine[][] } | { title: string; state: string }) & { bonus?: PlaqueBonus };
+/** owner 2026-10-22: a boss's pet clears its task at once, so the card lists it as the last way to finish (`DropTask.pet`). */
+export type Plaque = ({ title: string; lines: TaskLine[][]; pet?: string } | { title: string; state: string }) & { bonus?: PlaqueBonus };
 
 const plaqueBonus = (bonus: TeamView['rooms'][number]['caBonus']): PlaqueBonus | undefined => {
   const ca = bonus && caById(bonus.caId);
@@ -63,7 +68,7 @@ export function plaqueFor(view: TeamView, now = Date.now()): Plaque | null {
   if (here.task) {
     const bonus = plaqueBonus(here.caBonus), extra = bonus ? { bonus } : {};
     if (view.state.currentRoomDone) return { title: shortTitle(here.task.title), state: 'cleared', ...extra };
-    return { title: shortTitle(here.task.title), lines: taskLines(view, here.task, here.taskBase), ...extra };
+    return { title: shortTitle(here.task.title), lines: taskLines(view, here.task, here.taskBase), ...(here.task.pet ? { pet: here.task.pet } : {}), ...extra };
   }
   // room-types-04: a mimic the team fights shows its task like a room's; found but not fought, it says so
   const mimic = here.chest?.mimic;
@@ -96,11 +101,11 @@ export function scoutedPlaque(view: TeamView, room: string | null): Plaque | nul
   const lines = r.task.options.map((group, gi) =>
     group.map((q, qi) => {
       const was = r.taskBase?.options[gi]?.[qi]?.count;
-      return { label: requirementLabel(q), count: String(q.count), modified: was !== undefined && was !== q.count, done: false };
+      return { label: requirementLabel(q), count: String(q.count), modified: was !== undefined && was !== q.count, done: false, ...(q.items.length === 1 ? { item: q.items[0]! } : {}) };
     }),
   );
   const bonus = plaqueBonus(r.caBonus);
-  return { title: shortTitle(r.task.title), lines, ...(bonus ? { bonus } : {}) };
+  return { title: shortTitle(r.task.title), lines, ...(r.task.pet ? { pet: r.task.pet } : {}), ...(bonus ? { bonus } : {}) };
 }
 
 /** What a tap on the team's own room does (hud-02): open the chest, say it is empty, bring back a boss prompt, or nothing. */

@@ -34,6 +34,12 @@ describe('parseDinkPayload', () => {
     }
     expect(parseDinkPayload({ type: 'KILL_COUNT', playerName: 'x', extra: { count: 3 } }).kind).toBe('invalid');
   });
+  it('reads a PET notification as one drop of that pet (owner 2026-10-22: a pet clears its boss)', () => {
+    expect(parseDinkPayload({ type: 'PET', playerName: 'TheMatss', extra: { petName: 'Vorki', milestone: '50 killcount', duplicate: false } })).toEqual({
+      kind: 'loot', loot: { type: 'LOOT', playerName: 'TheMatss', source: 'Pet', items: [{ name: 'Vorki', quantity: 1, id: null, priceEach: null }] },
+    });
+    expect(parseDinkPayload({ type: 'PET', playerName: 'TheMatss', extra: {} }).kind).toBe('other'); // Dink could not tell which pet
+  });
   it('flags other notification types and garbage', () => {
     expect(parseDinkPayload({ type: 'LEVEL', playerName: 'x' })).toEqual({ kind: 'other', type: 'LEVEL' });
     expect(parseDinkPayload('nope').kind).toBe('invalid');
