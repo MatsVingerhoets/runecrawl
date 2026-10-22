@@ -13,3 +13,5 @@ Acceptance criteria:
 - [ ] placement rules of `CONTENT-KIT.md` §5b still met
 
 2026-10-17: owner folded `room-types-17` (special-room art) into this round — the special-room sprites are made in this RD style first (anvil first), then the rest of the content.
+
+2026-10-22: the chest goes first (owner asked during `anim-01-chest-open`, pending the go): closed chest ~40 × 36, then the open state from an RD lid-opening animation of the approved closed chest (its last frame), so the board's open chest and the opening match. The mimic shares the chest's look.
