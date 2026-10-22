@@ -5,7 +5,7 @@ import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamV
 import { posKey } from './hotbarUse';
 import { agoLabel } from './ago';
 import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Point, type RunDir } from './heroRun';
-import { BURST, riseOffset, sparkAt, sparkSpray, type Spark } from './chestBurst';
+import { BURST_STYLE, beamAt, flashAt, PX, riseOffset, shakeX, sparkAt, sparkSpray, stillClosed, type BurstStyle, type BurstStyleDef, type Spark } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
@@ -88,12 +88,22 @@ export interface ChestBurstEvent {
   icon: string;
   /** the sparks' colours: the item's rarity palette (SHOWCASE_TIERS) */
   palette: readonly (readonly [number, number, number])[];
+  /** how it plays (owner 2026-10-22: options to compare; chestBurst.ts), default 'rise' */
+  style?: BurstStyle;
 }
 
 /** A chest opening under way (anim-01-chest-open): the rising icon and its mask, the sparks, and the chest's opening. */
 interface BurstObj {
   id: number;
+  room: string;
+  style: BurstStyleDef;
   start: number;
+  /** the closed chest drawn over the open one while it rattles (styles with a `shakeMs`) */
+  closed: Sprite;
+  /** the beam and the opening flash, under the sparks */
+  glow: Graphics;
+  /** the colour of the beam and flash: the palette's lightest */
+  light: number;
   /** the icon, its texture cropped each frame to the rows above the chest's inside bottom line (it comes up out of the chest) */
   icon: Sprite;
   sparks: Graphics;
@@ -143,8 +153,8 @@ interface Scene {
   anchors: Map<string, Rect>;
   targets: Container | null;
   targetObjs: Graphics[];
-  /** anim-01-chest-open: this draw's chests (world rect per room), the effects layer over the board, the burst under way */
-  chests: Map<string, Rect>;
+  /** anim-01-chest-open: this draw's chests (world rect + the drawn sprite per room), the effects layer over the board, the burst under way */
+  chests: Map<string, Rect & { sprite?: Sprite }>;
   fx: Container;
   burst: BurstObj | null;
 }
@@ -551,7 +561,7 @@ const darken = (color: number, f: number) => {
  * Swap a sprite name in the config and nothing else changes.
  */
 /** The Combat Achievement badge on a Monster Room with a CA bonus (ca-05, scripts/marker-kit.mjs). */
-function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal: readonly string[] | null = null, lights?: LightObj[]): Container {
+function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal: readonly string[] | null = null, lights?: LightObj[], onSprite?: (part: Part, sp: Sprite) => void): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   c.addChild(sprites); // content sprites + label on their own, so fog of war can fade them out of a room that leaves view
@@ -584,6 +594,7 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
     sp.position.set(part.x, part.y);
     sp.tint = darken(0xffffff, dim);
     sprites.addChild(sp);
+    onSprite?.(part, sp);
   }
   c.hitArea = { contains: (px, py) => px >= FLOOR_LEFT && py >= FLOOR_TOP && px <= FLOOR_RIGHT && py <= FLOOR_BOTTOM };
   // no '?' marker for known-but-unvisited rooms any more: the fog-of-war veil is what says "not entered yet" (owner, 2026-09-29)
@@ -857,11 +868,10 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const sprites = new Container();
         sprites.alpha = veilNow(scene.fog.shows.get(key)!, now);
         scene.fog.veilObjs.push({ g: sprites, key, tweens: scene.fog.shows });
-        const cell = roomContent(o, dim, mc, sprites, r.portal ? PORTAL_FRAMES : r.kind === 'ancient-portal' ? ANCIENT_PORTAL_FRAMES[lab.theme] : null, scene.lightObjs); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
+        const onChest = (part: Part, sp: Sprite) => { if (part.name.startsWith('content_chest')) scene.chests.set(r.id, { x: o.x + part.x, y: o.y + part.y, w: part.w, h: part.h, sprite: sp }); }; // anim-01-chest-open
+        const cell = roomContent(o, dim, mc, sprites, r.portal ? PORTAL_FRAMES : r.kind === 'ancient-portal' ? ANCIENT_PORTAL_FRAMES[lab.theme] : null, scene.lightObjs, onChest); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
         makeInteractive(cell, r);
         contents.addChild(cell);
-        const chest = mc.content.find((part) => part.name.startsWith('content_chest'));
-        if (chest) scene.chests.set(r.id, { x: o.x + chest.x, y: o.y + chest.y, w: chest.w, h: chest.h });
       }
     }
 
@@ -1351,62 +1361,89 @@ const corridorBetween = (view: TeamView, a: string, b: string) => view.edges.som
 function startBurst(scene: Scene, ev: ChestBurstEvent, onBurst: (id: number, at: { x: number; y: number; size: number }) => void): void {
   const chest = scene.chests.get(ev.room);
   if (scene.burst) endBurst(scene);
-  const handNow = (r: Rect) => {
-    const a = scene.world.toGlobal({ x: r.x, y: r.y }), b = scene.world.toGlobal({ x: r.x + r.w, y: r.y + r.h }), box = scene.app.canvas.getBoundingClientRect();
-    onBurst(ev.id, { x: box.left + a.x, y: box.top + a.y, size: Math.max(b.x - a.x, b.y - a.y) });
-  };
+  const handNow = (r: Rect) => onBurst(ev.id, screenRect(scene, r));
   if (!chest || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (chest) handNow(chest);
     else onBurst(ev.id, { x: window.innerWidth / 2, y: window.innerHeight / 2, size: 0 });
     return;
   }
+  const style = BURST_STYLE[ev.style ?? 'rise'];
   // the open chest's dark inside, from its art (32 × 32: rows 16–24, columns 4–28 in world px)
   const k = chest.w / 32;
   const inside = { x: chest.x + 4 * k, top: chest.y + 16 * k, bottom: chest.y + 24 * k, w: 24 * k, cx: chest.x + chest.w / 2 };
-  scene.burst = { id: ev.id, start: Infinity, icon: new Sprite(), sparks: new Graphics(), spray: sparkSpray(ev.id, Math.round(inside.w), ev.palette), inside, handed: false };
+  const closed = sprite('content_chest_01');
+  closed.position.set(chest.x, chest.y + chest.h - closed.height); // the closed chest stands on the same floor line
+  closed.tint = chest.sprite?.tint ?? 0xffffff;
+  closed.visible = false;
+  const [r, g, bl] = ev.palette[0] ?? [255, 255, 255];
+  scene.burst = { id: ev.id, room: ev.room, style, start: Infinity, closed, glow: new Graphics(), light: (r << 16) | (g << 8) | bl, icon: new Sprite(), sparks: new Graphics(), spray: sparkSpray(style, ev.id, Math.round(inside.w), ev.palette), inside, handed: false };
   const b = scene.burst;
   void Assets.load<Texture>(ev.icon).then((t) => {
     if (scene.burst !== b) return;
     t.source.scaleMode = 'nearest';
     b.icon.texture = new Texture({ source: t.source, frame: new Rectangle(0, 0, t.width, t.height) });
     b.icon.scale.set(BURST_ICON / t.width);
-    scene.fx.addChild(b.sparks, b.icon); // the sparks spray from behind the item, never speckle it
+    scene.fx.addChild(b.closed, b.glow, b.sparks, b.icon); // the sparks spray from behind the item, never speckle it
     b.start = performance.now();
   }, () => { if (scene.burst === b) { scene.burst = null; handNow(chest); } });
+}
+
+/** A world rect on the page (client px; its larger on-screen side as `size`). */
+function screenRect(scene: Scene, r: Rect): { x: number; y: number; size: number } {
+  const a = scene.world.toGlobal({ x: r.x, y: r.y }), b = scene.world.toGlobal({ x: r.x + r.w, y: r.y + r.h }), box = scene.app.canvas.getBoundingClientRect();
+  return { x: box.left + a.x, y: box.top + a.y, size: Math.max(b.x - a.x, b.y - a.y) };
 }
 
 function endBurst(scene: Scene): void {
   const b = scene.burst;
   if (!b) return;
-  for (const o of [b.icon, b.sparks]) o.destroy();
+  const open = scene.chests.get(b.room)?.sprite;
+  if (open && !open.destroyed) open.visible = true;
+  for (const o of [b.closed, b.glow, b.icon, b.sparks]) o.destroy();
   scene.burst = null;
 }
 
 /** The rising icon's size on the board (world px): the 48-px icon at 2/3, as wide as the chest. */
 const BURST_ICON = 32;
 
-/** anim-01-chest-open: the icon rises (whole pixels), the sparks fly and fall; at the hand-off the modal takes the icon over
- * (the icon hides 120 ms later: the modal's sprite has taken off from the same spot). */
+/** anim-01-chest-open: the rattle, the icon rising (whole pixels), the beam / flash and the sparks; at the hand-off the
+ * modal takes the icon over (the icon hides 120 ms later: the modal's sprite has taken off from the same spot). */
 const burstTicker = (scene: Scene, onBurst: (id: number, at: { x: number; y: number; size: number }) => void) => () => {
   const b = scene.burst;
   if (!b || !Number.isFinite(b.start)) return;
-  const t = performance.now() - b.start, { inside } = b, tex = b.icon.texture, k = BURST_ICON / tex.source.width;
-  const top = Math.round(inside.bottom - BURST_ICON - riseOffset(t, BURST_ICON)), shown = Math.max(0, Math.min(BURST_ICON, inside.bottom - top)); // world px above the line
+  const s = b.style, t = performance.now() - b.start, { inside } = b, tex = b.icon.texture, k = BURST_ICON / tex.source.width;
+  // the rattle: the closed chest over the open one (a redraw makes a new open sprite, so hide it every frame)
+  const closedNow = stillClosed(s, t), open = scene.chests.get(b.room)?.sprite;
+  if (open && !open.destroyed) open.visible = !closedNow;
+  b.closed.visible = closedNow;
+  b.closed.x = Math.round(inside.cx - b.closed.width / 2 + shakeX(s, t));
+  const top = Math.round(inside.bottom - BURST_ICON - riseOffset(s, t, BURST_ICON)), shown = Math.max(0, Math.min(BURST_ICON, inside.bottom - top)); // world px above the line
   const rows = Math.round(shown / k); // the icon's own rows that have come out
-  b.icon.visible = rows > 0 && !(b.handed && t >= BURST.handoffMs + 120);
+  b.icon.visible = rows > 0 && !(b.handed && t >= s.handoffMs + 120);
   if (rows > 0 && tex.frame.height !== rows) { tex.frame.height = rows; tex.update(); } // update(): the sprite re-reads the frame
   b.icon.position.set(Math.round(inside.cx - BURST_ICON / 2), top);
+  b.glow.clear();
+  const beam = beamAt(s, t);
+  if (beam && beam.h > 0) { // a column of light in stepped bands, widest and faintest outside
+    for (const [inset, a] of [[0, 0.5], [4, 1], [8, 1.5]] as const) b.glow.rect(inside.x + inset, inside.top + 2 - beam.h, inside.w - 2 * inset, beam.h).fill({ color: b.light, alpha: Math.min(1, beam.alpha * a * 0.6) });
+  }
+  const flash = flashAt(s, t);
+  if (flash) for (let i = 0; i < 20; i++) { // a ring of pixels on the grid, out from the mouth
+    const ang = (i / 20) * Math.PI * 2, x = Math.round((inside.cx + Math.cos(ang) * flash.r) / PX) * PX, y = Math.round((inside.top + Math.sin(ang) * flash.r * 0.6) / PX) * PX;
+    b.glow.rect(x, y, PX, PX).fill({ color: b.light, alpha: flash.alpha });
+  }
   b.sparks.clear();
   for (const sp of b.spray) {
-    const at = sparkAt(sp, t);
-    if (at) b.sparks.rect(inside.x + at.x, inside.top + at.y, BURST.px, BURST.px).fill({ color: sp.color, alpha: at.alpha });
+    const at = sparkAt(s, sp, t);
+    if (at) b.sparks.rect(inside.x + at.x, inside.top + at.y, PX, PX).fill({ color: sp.color, alpha: at.alpha });
   }
-  if (!b.handed && t >= BURST.handoffMs) {
+  if (!b.handed && t >= s.handoffMs) {
     b.handed = true;
-    const g = b.icon.getBounds(), box = scene.app.canvas.getBoundingClientRect();
-    onBurst(b.id, { x: box.left + g.x, y: box.top + g.y, size: g.width });
+    if (s.item) { const gb = b.icon.getBounds(), box = scene.app.canvas.getBoundingClientRect(); onBurst(b.id, { x: box.left + gb.x, y: box.top + gb.y, size: gb.width }); }
+    else onBurst(b.id, screenRect(scene, { x: inside.cx - BURST_ICON / 2, y: inside.bottom - BURST_ICON, w: BURST_ICON, h: BURST_ICON })); // grows from the chest's mouth
   }
-  if (t >= BURST.spawnMs + 900 && t >= BURST.handoffMs + 120) endBurst(scene);
+  const sparksDone = t >= s.shakeMs + s.spawnMs + s.life[1];
+  if (sparksDone && t >= s.handoffMs + 200) endBurst(scene);
 };
 
 /** anim-03-hero-run: moves each running character along its path every frame (the speech bubble and the legend's

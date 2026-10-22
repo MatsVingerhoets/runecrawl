@@ -12,6 +12,7 @@ import { hallStage, portalTravelAction, specialRoomHere, type RoomActionDef } fr
 import { PixiBoard } from './PixiBoard';
 import { useCaBonusLine } from './useCaBonusLine';
 import { useChestFind } from './useChestFind';
+import { BURST_STYLES } from './chestBurst';
 import { previewTeams } from './previewFixture';
 
 /**
@@ -162,7 +163,8 @@ export default function ClearWalk() {
   }, [view, onMove]);
   useEffect(() => { (window as unknown as { __walk: object }).__walk = { move: onMove, go: walk, clear: onHere, open: () => setHidden(null), state, board }; }, [onMove, walk, onHere, state, board]); // headless checks drive the walk
   // room-types-04: a tap on the own room opens its chest (every team its own roll), or wins a running mimic fight (no drops here)
-  const chestFind = useChestFind(); // anim-01-chest-open: the item rises out of the chest, then the found-item modal
+  // anim-01-chest-open: the item rises out of the chest, then the found-item modal; `&burst=rise|pop|beam|flash` picks the style (owner 2026-10-22: options)
+  const chestFind = useChestFind(BURST_STYLES.find((v) => v === new URLSearchParams(window.location.search).get('burst')));
   const { found: chestFound } = chestFind;
   const onTapHere = useCallback(() => {
     const fight = state.encounter?.room === state.currentRoom ? state.encounter : null;
