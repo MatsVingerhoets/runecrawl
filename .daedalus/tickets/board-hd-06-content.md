@@ -23,3 +23,5 @@ Acceptance criteria:
 2026-10-23: HD mimic — owner reference + our chest via rd_pro, shrunk with tile_object (PROMPTS batch 19 rows 56–57); owner picked take 1 → `content_mimic_06` (31 × 28, outline, contour shadow under the slanted bottom), live in mimic rooms (https://runecrawl-dev.matsv.me/art/mimic-board-v1.png). Next: RD breathing loop of it (prompt + cost to the owner first), replacing the kit `content_mimic_f*` loop.
 
 2026-10-23: the HD mimic breathes on the board (RD subtle_motion take 1, teeth held still by `scripts/mimic-breathe-fix.mjs`, 1-px lid, 6 fps; owner: "yea this is workable", "i like the right one the most"). Replaces the kit `content_mimic_f*` loop wherever the art exists (chest mimic + bait mimic).
+
+2026-10-23: owner approved the breathing HD mimic on the board ("looks good!"). Chest (closed, rays opening, open) and mimic (still + loop) are DONE. Still on the kit stand-ins: entrance, key, skeleton/enemies; next = agree the order with the owner.
