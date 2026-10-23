@@ -3,19 +3,21 @@
 <title>Chest opening — four RD animations</title>
 <style>
   body { background: #111; color: #ddd; font: 14px system-ui, sans-serif; margin: 20px; }
-  .grid { display: grid; grid-template-columns: repeat(4, 400px); gap: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 400px); gap: 16px; }
   canvas { image-rendering: pixelated; display: block; border: 1px solid #333; }
   b { display: block; margin: 8px 0 2px; } span { color: #999; }
   button { font: inherit; padding: 4px 12px; margin-right: 8px; }
 </style>
-<h3>Chest opening — four RD animations of the approved chest, on the room floor (board zoom ×4)</h3>
+<h3>Chest opening — golden rays, three RD takes, on the room floor (board zoom ×4)</h3>
 <p><button id="slow">Slow (½ speed)</button><button id="normal">Normal</button></p>
 <div class="grid" id="grid"></div>
 <script>
 // board-hd-06 / anim-01 (owner 2026-10-23: "let rd create 4 different animations"): rd_advanced_animation__custom_action,
 // 48 × 48, 8 frames, input = content_chest_05 at the canvas bottom (chest bottom row 44). Loop: closed 900 ms → frames
 // 1–7 at FRAME ms → last frame 1400 ms. Synced: all four start together.
-const FX = [['rays', '1 · Golden rays'], ['sparkle', '2 · Sparkle burst'], ['rattle', '3 · Rattle then open'], ['glow', '4 · Magic glow']];
+// owner: "the golden rays are indeed the best, but for some frames it looks like its behind the chest" → two retries, rays
+// from inside the open chest, in front of the lid
+const FX = [['rays', 'Golden rays · take 1 (rays behind the lid)'], ['rays2', 'Golden rays · take 2'], ['rays3', 'Golden rays · take 3 (rays out of the mouth)']];
 const floor = new Image(); floor.src = 'chest-fx-floor.png';
 let FRAME = 110, t0 = performance.now();
 document.getElementById('slow').onclick = () => { FRAME = 220; t0 = performance.now(); };
