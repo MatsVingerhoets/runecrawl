@@ -27,3 +27,5 @@ Acceptance criteria:
 2026-10-23: owner approved the breathing HD mimic on the board ("looks good!"). Chest (closed, rays opening, open) and mimic (still + loop) are DONE. Still on the kit stand-ins: entrance, key, skeleton/enemies; next = agree the order with the owner.
 
 2026-10-23: the key is out of scope: keys became runes (2026-10-14) and the server never sends `reward: key` (only the preview fixture shows `content_key_01`). Owner asked whether it is still needed → proposed to drop it from this list and remove the dead `reward`/key path in board-hd-09 cleanup.
+
+2026-10-23: owner OK'd dropping the key (removal of the dead key path → board-hd-09).
