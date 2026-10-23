@@ -17,3 +17,5 @@ Acceptance criteria:
 2026-10-22: the chest goes first (owner asked during `anim-01-chest-open`, pending the go): closed chest ~40 × 36, then the open state from an RD lid-opening animation of the approved closed chest (its last frame), so the board's open chest and the opening match. The mimic shares the chest's look.
 
 2026-10-23: owner OK'd the closed-chest prompt ("go ahead with this"). Take 2 (PROMPTS batch 19 row 43) installed for review as `content_chest_02` (42 × 40, board shadow, `chestClosed` prefers it); take 1 not shown (three-quarter, blotchy brass). Next once approved: the lid-opening RD animation of it, whose last frame = `content_chest_open_02`; the mimic follows the chest's look.
+
+2026-10-23: **closed chest APPROVED** (owner: "yes i like this alot"): `content_chest_05` 26 × 20 = rd_tile__tile_object take 12 (PROMPTS batch 19 row 49) + a scripted 1-px #1e1610 outline (`outline` in content-props). The road there: rd_pro takes were too big (~40 px, as tall as the hero) and crop on small canvases; the room-stone palette made it blend into the floor. Next: the open chest + the lid opening for this chest (anim-01).

@@ -821,7 +821,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_chest_02: { w: 42, h: 40 },
   content_chest_03: { w: 40, h: 36 },
   content_chest_04: { w: 40, h: 36 },
-  content_chest_05: { w: 24, h: 18 },
+  content_chest_05: { w: 26, h: 20 },
   content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
@@ -859,7 +859,7 @@ const CONTENT_LOOPS: Record<string, { frames: readonly string[]; fps: number }> 
 };
 const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'chestMimic' | 'key', readonly string[]> = {
   entrance: ['content_entrance_01'],
-  chestClosed: ['content_chest_05', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_chest_01'], // board-hd-06: the HD chest straight on (RD, IN REVIEW), the three-quarter take, else the kit chest
+  chestClosed: ['content_chest_05', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_chest_01'], // board-hd-06: the approved HD chest (RD small prop + outline), earlier takes, else the kit chest
   chestOpen: ['content_chest_open_01'],
   chestMimic: ['content_mimic_f00'],
   key: ['content_key_01'],

@@ -33180,9 +33180,29 @@
     "h": 22
    }
   },
-  "overlay_floor_wear_02": {
+  "content_chest_05": {
    "frame": {
     "x": 75,
+    "y": 3669,
+    "w": 26,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 20
+   }
+  },
+  "overlay_floor_wear_02": {
+   "frame": {
+    "x": 102,
     "y": 3669,
     "w": 20,
     "h": 20
@@ -33202,7 +33222,7 @@
   },
   "overlay_fragment_03": {
    "frame": {
-    "x": 96,
+    "x": 123,
     "y": 3669,
     "w": 20,
     "h": 20
@@ -33222,7 +33242,7 @@
   },
   "overlay_wall_discolour_02": {
    "frame": {
-    "x": 117,
+    "x": 144,
     "y": 3669,
     "w": 10,
     "h": 20
@@ -33242,7 +33262,7 @@
   },
   "overlay_floor_wear_big_01": {
    "frame": {
-    "x": 128,
+    "x": 155,
     "y": 3669,
     "w": 40,
     "h": 18
@@ -33257,32 +33277,12 @@
    },
    "sourceSize": {
     "w": 40,
-    "h": 18
-   }
-  },
-  "content_chest_05": {
-   "frame": {
-    "x": 169,
-    "y": 3669,
-    "w": 24,
-    "h": 18
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 24,
-    "h": 18
-   },
-   "sourceSize": {
-    "w": 24,
     "h": 18
    }
   },
   "ui_marker_oneway_01": {
    "frame": {
-    "x": 194,
+    "x": 196,
     "y": 3669,
     "w": 20,
     "h": 18
@@ -33302,7 +33302,7 @@
   },
   "overlay_floor_sand_02": {
    "frame": {
-    "x": 215,
+    "x": 217,
     "y": 3669,
     "w": 18,
     "h": 18
@@ -33322,7 +33322,7 @@
   },
   "overlay_corner_dust_tl": {
    "frame": {
-    "x": 234,
+    "x": 236,
     "y": 3669,
     "w": 18,
     "h": 18
@@ -33342,7 +33342,7 @@
   },
   "overlay_corner_dust_tr": {
    "frame": {
-    "x": 253,
+    "x": 255,
     "y": 3669,
     "w": 18,
     "h": 18
@@ -33362,7 +33362,7 @@
   },
   "overlay_corner_dust_bl": {
    "frame": {
-    "x": 272,
+    "x": 274,
     "y": 3669,
     "w": 18,
     "h": 18
@@ -33382,7 +33382,7 @@
   },
   "overlay_corner_dust_br": {
    "frame": {
-    "x": 291,
+    "x": 293,
     "y": 3669,
     "w": 18,
     "h": 18
@@ -33402,7 +33402,7 @@
   },
   "wall_bottom_01": {
    "frame": {
-    "x": 310,
+    "x": 312,
     "y": 3669,
     "w": 128,
     "h": 16
@@ -33422,7 +33422,7 @@
   },
   "corridor_transition_top_01": {
    "frame": {
-    "x": 439,
+    "x": 441,
     "y": 3669,
     "w": 80,
     "h": 16
@@ -33442,7 +33442,7 @@
   },
   "corridor_transition_bottom_01": {
    "frame": {
-    "x": 520,
+    "x": 522,
     "y": 3669,
     "w": 80,
     "h": 16
@@ -33462,7 +33462,7 @@
   },
   "door_bottom_01": {
    "frame": {
-    "x": 601,
+    "x": 603,
     "y": 3669,
     "w": 48,
     "h": 16
@@ -33482,7 +33482,7 @@
   },
   "overlay_floor_crack_03": {
    "frame": {
-    "x": 650,
+    "x": 652,
     "y": 3669,
     "w": 36,
     "h": 16
@@ -33502,7 +33502,7 @@
   },
   "overlay_floor_wear_01": {
    "frame": {
-    "x": 687,
+    "x": 689,
     "y": 3669,
     "w": 24,
     "h": 16
@@ -33522,7 +33522,7 @@
   },
   "corner_bl_01": {
    "frame": {
-    "x": 712,
+    "x": 714,
     "y": 3669,
     "w": 16,
     "h": 16
@@ -33542,7 +33542,7 @@
   },
   "corner_br_01": {
    "frame": {
-    "x": 729,
+    "x": 731,
     "y": 3669,
     "w": 16,
     "h": 16
@@ -33562,7 +33562,7 @@
   },
   "overlay_wall_discolour_01": {
    "frame": {
-    "x": 746,
+    "x": 748,
     "y": 3669,
     "w": 10,
     "h": 16
@@ -33582,7 +33582,7 @@
   },
   "overlay_hiero_fade_wide_01": {
    "frame": {
-    "x": 757,
+    "x": 759,
     "y": 3669,
     "w": 34,
     "h": 14
@@ -33602,7 +33602,7 @@
   },
   "overlay_hiero_fade_02": {
    "frame": {
-    "x": 792,
+    "x": 794,
     "y": 3669,
     "w": 28,
     "h": 14
@@ -33622,7 +33622,7 @@
   },
   "overlay_floor_crack_01": {
    "frame": {
-    "x": 821,
+    "x": 823,
     "y": 3669,
     "w": 28,
     "h": 14
@@ -33642,7 +33642,7 @@
   },
   "overlay_floor_sand_01": {
    "frame": {
-    "x": 850,
+    "x": 852,
     "y": 3669,
     "w": 24,
     "h": 14
@@ -33662,7 +33662,7 @@
   },
   "overlay_hiero_fade_01": {
    "frame": {
-    "x": 875,
+    "x": 877,
     "y": 3669,
     "w": 20,
     "h": 14
@@ -33682,7 +33682,7 @@
   },
   "content_key_01": {
    "frame": {
-    "x": 896,
+    "x": 898,
     "y": 3669,
     "w": 20,
     "h": 14
@@ -33702,7 +33702,7 @@
   },
   "overlay_hiero_fade_03": {
    "frame": {
-    "x": 917,
+    "x": 919,
     "y": 3669,
     "w": 16,
     "h": 14
@@ -33722,7 +33722,7 @@
   },
   "overlay_sand_drift_big_01": {
    "frame": {
-    "x": 934,
+    "x": 936,
     "y": 3669,
     "w": 48,
     "h": 12
@@ -34483,7 +34483,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "runecrawl-32.png?v=1301f9f294",
+  "image": "runecrawl-32.png?v=a60d6ec0a3",
   "format": "RGBA8888",
   "size": {
    "w": 1024,

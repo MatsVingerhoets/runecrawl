@@ -19,11 +19,11 @@ const PICKED = {
   content_chest_02: { take: 'content_chest-take2.png', tol: 30, pocket: 4 }, // board-hd-06: the HD closed chest, shrine/vault recipe (owner OK'd the prompt 2026-10-23) — IN REVIEW
   content_chest_03: { take: 'content_chest-take3.png', tol: 30, pocket: 4 }, // board-hd-06: the HD chest straight on (owner: take 2 "too big", "not sure about the angle" → A) — IN REVIEW
   content_chest_04: { take: 'content_chest-take7.png', tol: 30, pocket: 4 }, // board-hd-06: reddish oak + bright brass (owner: "blending in the floor") — IN REVIEW
-  content_chest_05: { take: 'content_chest-take12.png', tol: 30, pocket: 4 }, // board-hd-06: half the hero's height (owner: "atleast twice as small"), rd_tile__tile_object 32 × 24 — IN REVIEW
+  content_chest_05: { take: 'content_chest-take12.png', tol: 30, pocket: 4, outline: '1e1610' }, // board-hd-06: half the hero's height (owner: "atleast twice as small"), rd_tile__tile_object 32 × 24, a 1-px outline (owner: "make it a bit clearer" → "yes i like this alot") — APPROVED
   content_shrine_01: { take: 'content_shrine-take6.png', tol: 30, pocket: 4 }, // the Cursed Shrine, front-on in the room's darker stone (take 6: wall reference + room palette with white) — IN REVIEW
 };
 
-for (const [name, { take, tol, pocket = 4, inner }] of Object.entries(PICKED)) {
+for (const [name, { take, tol, pocket = 4, inner, outline }] of Object.entries(PICKED)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
   const { width: W, height: H } = png;
   const ch = png.data.length / (W * H);
@@ -70,8 +70,18 @@ for (const [name, { take, tol, pocket = 4, inner }] of Object.entries(PICKED)) {
   if (ch === 4) for (let i = 0; i < W * H; i++) if (png.data[i * 4 + 3] < 128) rgba[i * 4 + 3] = 0;
   let x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rgba[(y * W + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  const out = new PNG({ width: x1 - x0 + 1, height: y1 - y0 + 1 });
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.data.set(rgba.subarray((y * W + x) * 4, (y * W + x) * 4 + 4), ((y - y0) * out.width + x - x0) * 4);
+  // `outline` (e.g. '1e1610', the kit's outline brown): a 1-px border round the art, 4-connected, so a small prop reads
+  // against the floor (owner 2026-10-23 on the chest: "yes i like this alot"); RD's own pixels stay untouched
+  const pad = outline ? 1 : 0;
+  const out = new PNG({ width: x1 - x0 + 1 + 2 * pad, height: y1 - y0 + 1 + 2 * pad });
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.data.set(rgba.subarray((y * W + x) * 4, (y * W + x) * 4 + 4), ((y - y0 + pad) * out.width + x - x0 + pad) * 4);
+  if (outline) {
+    const oc = [0, 2, 4].map((k) => parseInt(outline.slice(k, k + 2), 16)), OW = out.width, OH = out.height;
+    const solid = (x, y) => x >= 0 && y >= 0 && x < OW && y < OH && out.data[(y * OW + x) * 4 + 3] > 0;
+    const ring = [];
+    for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) if (!solid(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => solid(x + dx, y + dy))) ring.push((y * OW + x) * 4);
+    for (const i of ring) out.data.set([...oc, 255], i);
+  }
   fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(out));
   console.log('wrote', name, `${out.width} × ${out.height}`, 'from', take);
 }

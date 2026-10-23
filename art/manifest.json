@@ -13782,10 +13782,10 @@
     {
       "name": "content_chest_05",
       "file": "content_chest_05.png",
-      "w": 24,
-      "h": 18,
+      "w": 26,
+      "h": 20,
       "optional": true,
-      "$comment": "board-hd-06: the HD closed chest at half the hero's height (owner: \"atleast twice as small\") — RD take 12 (art/PROMPTS.md batch 19 row 49, rd_tile__tile_object 32 × 24, oak + brass palette), background → transparent and trimmed only (scripts/content-props.mjs); board floor shadow. IN REVIEW."
+      "$comment": "board-hd-06: the HD closed chest at half the hero's height (owner: \"atleast twice as small\") — RD take 12 (art/PROMPTS.md batch 19 row 49, rd_tile__tile_object 32 × 24, oak + brass palette), RD alpha kept, trimmed, a 1-px #1e1610 outline round it (owner: \"make it a bit clearer\" → \"yes i like this alot\") (scripts/content-props.mjs); board floor shadow. APPROVED 2026-10-23."
     },
     {
       "name": "content_chest_open_01",
