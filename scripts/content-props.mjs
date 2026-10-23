@@ -20,6 +20,7 @@ const PICKED = {
   content_chest_03: { take: 'content_chest-take3.png', tol: 30, pocket: 4 }, // board-hd-06: the HD chest straight on (owner: take 2 "too big", "not sure about the angle" → A) — IN REVIEW
   content_chest_04: { take: 'content_chest-take7.png', tol: 30, pocket: 4 }, // board-hd-06: reddish oak + bright brass (owner: "blending in the floor") — IN REVIEW
   content_chest_05: { take: 'content_chest-take12.png', tol: 30, pocket: 4, outline: '1e1610' }, // board-hd-06: half the hero's height (owner: "atleast twice as small"), rd_tile__tile_object 32 × 24, a 1-px outline (owner: "make it a bit clearer" → "yes i like this alot") — APPROVED
+  content_mimic_06: { take: 'content_mimic-small-take1.png', tol: 30, pocket: 4, outline: '1e1610' }, // board-hd-06: the HD mimic (owner's reference → rd_pro → tile_object at chest size; owner: "take 1 is indeed better"), the chest's 1-px outline — APPROVED
   content_shrine_01: { take: 'content_shrine-take6.png', tol: 30, pocket: 4 }, // the Cursed Shrine, front-on in the room's darker stone (take 6: wall reference + room palette with white) — IN REVIEW
 };
 

@@ -13788,6 +13788,14 @@
       "$comment": "board-hd-06: the HD closed chest at half the hero's height (owner: \"atleast twice as small\") — RD take 12 (art/PROMPTS.md batch 19 row 49, rd_tile__tile_object 32 × 24, oak + brass palette), RD alpha kept, trimmed, a 1-px #1e1610 outline round it (owner: \"make it a bit clearer\" → \"yes i like this alot\") (scripts/content-props.mjs); board floor shadow. APPROVED 2026-10-23."
     },
     {
+      "name": "content_mimic_06",
+      "file": "content_mimic_06.png",
+      "w": 31,
+      "h": 28,
+      "optional": true,
+      "$comment": "board-hd-06: the HD mimic — the owner's reference picture (art/ref/mimic-owner-reference.png) as RD reference with the approved chest as input (rd_pro, PROMPTS batch 19 row 56), brought to chest size by rd_tile__tile_object (row 57, take 1; owner: \"take 1 is indeed better\"), RD alpha kept, the chest's 1-px outline (scripts/content-props.mjs); contact shadow along its slanted bottom."
+    },
+    {
       "name": "content_chest_rays_f00",
       "file": "content_chest_rays_f00.png",
       "w": 40,
