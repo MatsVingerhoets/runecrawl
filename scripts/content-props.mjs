@@ -95,11 +95,16 @@ const SHEETS = {
   // anim-01 (owner 2026-10-23: "yea take 3 is definatly the best one"): the golden-rays opening of the approved chest; a fixed
   // box centred on the chest (columns 11–36, floor row 44 in every frame) so it lines up with content_chest_05 — APPROVED
   content_chest_rays: { take: 'anim/content_chest-fx-rays-take3.png', n: 48, cols: 4, rows: 2, box: [4, 3, 43, 44] },
+  // board-hd-06 (owner 2026-10-23: "yea this is workable"): the HD mimic's RD breathing loop, teeth held still by
+  // scripts/mimic-breathe-fix.mjs; `pick` skips frame 3 (the only 2-px lid lift), the box = content_mimic_06's columns, floor
+  // row 43, one row of headroom for the lid — APPROVED
+  content_mimic_06: { take: 'anim/content_mimic-breathe-take1-fixed.png', n: 48, cols: 4, rows: 2, box: [8, 15, 38, 43], pick: [0, 1, 2, 4, 5, 6, 7] },
 };
-for (const [base, { take, n, cols, rows, box }] of Object.entries(SHEETS)) {
+for (const [base, { take, n, cols, rows, box, pick }] of Object.entries(SHEETS)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
   const frames = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) frames.push([c * n, r * n]);
+  if (pick) frames.splice(0, frames.length, ...pick.map((i) => frames[i]));
   let x0 = n, y0 = n, x1 = -1, y1 = -1;
   for (const [fx, fy] of frames) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     if (png.data[((fy + y) * png.width + fx + x) * 4 + 3] < 128) continue;

@@ -21,3 +21,5 @@ Acceptance criteria:
 2026-10-23: **closed chest APPROVED** (owner: "yes i like this alot"): `content_chest_05` 26 × 20 = rd_tile__tile_object take 12 (PROMPTS batch 19 row 49) + a scripted 1-px #1e1610 outline (`outline` in content-props). The road there: rd_pro takes were too big (~40 px, as tall as the hero) and crop on small canvases; the room-stone palette made it blend into the floor. Next: the open chest + the lid opening for this chest (anim-01).
 
 2026-10-23: HD mimic — owner reference + our chest via rd_pro, shrunk with tile_object (PROMPTS batch 19 rows 56–57); owner picked take 1 → `content_mimic_06` (31 × 28, outline, contour shadow under the slanted bottom), live in mimic rooms (https://runecrawl-dev.matsv.me/art/mimic-board-v1.png). Next: RD breathing loop of it (prompt + cost to the owner first), replacing the kit `content_mimic_f*` loop.
+
+2026-10-23: the HD mimic breathes on the board (RD subtle_motion take 1, teeth held still by `scripts/mimic-breathe-fix.mjs`, 1-px lid, 6 fps; owner: "yea this is workable", "i like the right one the most"). Replaces the kit `content_mimic_f*` loop wherever the art exists (chest mimic + bait mimic).
