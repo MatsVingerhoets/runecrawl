@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Chest opening — RD take 1</title>
+<style>
+  body { background: #111; color: #ddd; font: 14px system-ui, sans-serif; margin: 24px; }
+  .row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  canvas { image-rendering: pixelated; display: block; border: 1px solid #333; }
+  label { display: block; margin: 6px 0 14px; color: #aaa; }
+  button { font: inherit; padding: 4px 12px; margin-right: 8px; }
+</style>
+<h3>Chest opening — RD take 1 (6 frames), on the room floor</h3>
+<p><button id="slow">Slow (½ speed)</button><button id="normal">Normal</button></p>
+<div class="row">
+  <div><canvas id="room" width="480" height="340"></canvas><label>board zoom ×4 (as in the room captures), shown ×2</label></div>
+  <div><canvas id="big" width="256" height="256"></canvas><label>frames at ×8, no floor</label></div>
+</div>
+<script>
+// board-hd-06 / anim-01: the approved chest (content_chest_05) sent to rd_advanced_animation__custom_action; frame 0 = closed,
+// frame 5 = open. Loop: closed 900 ms → frames 1–5 at FRAME ms → open 1400 ms.
+const sheet = new Image(), floor = new Image();
+sheet.src = 'chest-open-take1.png'; floor.src = 'chest-open-floor.png';
+let FRAME = 90, t0 = performance.now();
+document.getElementById('slow').onclick = () => { FRAME = 180; t0 = performance.now(); };
+document.getElementById('normal').onclick = () => { FRAME = 90; t0 = performance.now(); };
+const frameAt = (t) => { const hold0 = 900, play = 5 * FRAME, hold1 = 1400, u = t % (hold0 + play + hold1);
+  return u < hold0 ? 0 : u < hold0 + play ? 1 + Math.floor((u - hold0) / FRAME) : 5; };
+const room = document.getElementById('room').getContext('2d'), big = document.getElementById('big').getContext('2d');
+room.imageSmoothingEnabled = false; big.imageSmoothingEnabled = false;
+function draw(now) {
+  const k = frameAt(now - t0), sx = (k % 3) * 32, sy = Math.floor(k / 3) * 32;
+  room.drawImage(floor, 0, 0, 240, 170, 0, 0, 480, 340);
+  // the chest's box bottom (frame row 29) on the board chest's bottom line; 32 world px × 4 (board) × 2 (shown)
+  room.drawImage(sheet, sx, sy, 32, 32, 240 - 128, 272 - 30 * 8, 256, 256);
+  big.clearRect(0, 0, 256, 256); big.drawImage(sheet, sx, sy, 32, 32, 0, 0, 256, 256);
+  requestAnimationFrame(draw);
+}
+Promise.all([sheet.decode(), floor.decode()]).then(() => requestAnimationFrame(draw));
+</script>
