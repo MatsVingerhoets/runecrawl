@@ -1,8 +1,8 @@
 ---
 title: Regenerate all room content sprites in HD
-status: todo
+status: doing
 created: 2026-10-11
-updated: 2026-10-17
+updated: 2026-10-23
 ---
 
 Owner 2026-10-17: **every content sprite needs work** — part of the Board HD redesign (detailed RD artwork, as done for the floor and the items). Today's hand-authored content-kit sprites are stand-ins until then: entrance, chest closed + open, the breathing mimic (`content_mimic_f*`, approved "for now"), key, skeleton and other enemies, plus special-room art (`room-types-17`). Spec `art/BOARD-HD.md` (loudest layer, item-icon richness); the approved HD room is the reference. RD rules: cost estimate first, one sprite at a time, never edit RD output.
@@ -15,3 +15,5 @@ Acceptance criteria:
 2026-10-17: owner folded `room-types-17` (special-room art) into this round — the special-room sprites are made in this RD style first (anvil first), then the rest of the content.
 
 2026-10-22: the chest goes first (owner asked during `anim-01-chest-open`, pending the go): closed chest ~40 × 36, then the open state from an RD lid-opening animation of the approved closed chest (its last frame), so the board's open chest and the opening match. The mimic shares the chest's look.
+
+2026-10-23: owner OK'd the closed-chest prompt ("go ahead with this"). Take 2 (PROMPTS batch 19 row 43) installed for review as `content_chest_02` (42 × 40, board shadow, `chestClosed` prefers it); take 1 not shown (three-quarter, blotchy brass). Next once approved: the lid-opening RD animation of it, whose last frame = `content_chest_open_02`; the mimic follows the chest's look.

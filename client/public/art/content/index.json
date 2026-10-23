@@ -8,6 +8,14 @@
     "note": "Content kit ticket 3 (art/CONTENT-KIT.md): closed chest seen from above — aged-wood lid, two dark-bronze bands, lock plate; authored on the kit palette by scripts/content-chest.mjs (16×12 authored); centred in CONTENT_SLOT of a chest room."
   },
   {
+    "name": "content_chest_02",
+    "w": 42,
+    "h": 40,
+    "screenW": 42,
+    "screenH": 40,
+    "note": "board-hd-06: the HD closed chest — RD take 2 (art/PROMPTS.md batch 19 row 42, rd_pro__default 48 × 48, expansion off, references = the room's wall corner + the approved shrine, room stones + brass palette), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow. IN REVIEW."
+  },
+  {
     "name": "content_chest_open_01",
     "w": 16,
     "h": 16,
