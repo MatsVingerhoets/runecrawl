@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Mimic — RD take 1, breathing loop</title>
+<style>
+  body { background: #111; color: #ddd; font: 14px system-ui, sans-serif; margin: 24px; }
+  .row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  canvas { image-rendering: pixelated; display: block; border: 1px solid #333; }
+  label { display: block; margin: 6px 0 14px; color: #aaa; }
+  button { font: inherit; padding: 4px 12px; margin-right: 8px; }
+</style>
+<h3>Mimic — RD take 1 of the approved chest, two breathing loops, on the room floor</h3>
+<p><button data-ms="250">Normal (2 s breath)</button><button data-ms="180">Faster</button><button data-ms="350">Slower</button></p>
+<div class="row">
+  <div><canvas id="room" width="720" height="340"></canvas><label>board zoom ×4, shown ×2 — left: the plain chest · middle: loop A, mouth wide (frames 3 → 7) · right: loop B, lid ajar (frames 2 → 4)</label></div>
+  <div><canvas id="big" width="256" height="256"></canvas><label>frames at ×8, no floor</label></div>
+</div>
+<script>
+// board-hd-06: rd_advanced_animation__custom_action on content_chest_05 (32 × 32, chest bottom row 29). RD's frame 0 is the
+// plain chest, so the loop ping-pongs frames 3…7 (the mouth always open, teeth always showing).
+const LOOP = [3, 4, 5, 6, 7, 6, 5, 4], LOOP_B = [2, 3, 4, 3];
+const sheet = new Image(), floor = new Image(), chest = new Image();
+sheet.src = 'mimic-take1.png'; floor.src = 'chest-open-floor.png'; chest.src = 'chest-open-take1.png';
+let STEP = 250;
+for (const b of document.querySelectorAll('button')) b.onclick = () => { STEP = +b.dataset.ms; };
+const room = document.getElementById('room').getContext('2d'), big = document.getElementById('big').getContext('2d');
+room.imageSmoothingEnabled = false; big.imageSmoothingEnabled = false;
+function draw(now) {
+  const k = LOOP[Math.floor(now / STEP) % LOOP.length], sx = (k % 4) * 32, sy = Math.floor(k / 4) * 32;
+  const kb = LOOP_B[Math.floor(now / (STEP * 2)) % LOOP_B.length]; // same 2 s breath over half the frames
+  room.drawImage(floor, 0, 0, 240, 170, 0, 0, 480, 340);
+  room.drawImage(floor, 0, 0, 120, 170, 480, 0, 240, 340);
+  room.drawImage(sheet, (kb % 4) * 32, Math.floor(kb / 4) * 32, 32, 32, 464, 272 - 30 * 8, 256, 256); // loop B right
+  // 8 shown px per art px; frame bottom row 29 on the floor line (y 272)
+  room.drawImage(sheet, sx, sy, 32, 32, 228, 272 - 30 * 8, 256, 256); // the mimic right
+  room.drawImage(chest, 0, 0, 32, 32, -6, 272 - 30 * 8, 256, 256); // the plain chest left (the lid sheet's frame 0)
+  big.clearRect(0, 0, 256, 256); big.drawImage(sheet, sx, sy, 32, 32, 0, 0, 256, 256);
+  requestAnimationFrame(draw);
+}
+Promise.all([sheet.decode(), floor.decode(), chest.decode()]).then(() => requestAnimationFrame(draw));
+</script>
