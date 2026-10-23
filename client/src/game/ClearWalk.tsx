@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { availableMoves, buildTeamView, caById, acceptReward, chooseHallTrial, DEFAULT_RULES, drawPoolOffer, forgeAtAnvil, hallLeft, initialState, lootVaultOn, move, swapAtJoker, teleport, useKey as openDoor, wakeShrine, offerAtAltar, portalTravel, chestLooted, escapeTo, fightMimic, mimicRewardOn, springBait, baitDoneOn, norm, openChestFor, stealFromMimic, type Board, type TeamState } from '@runecrawl/shared';
 import { buildPlaceholder } from '../../../server/src/game/boards/placeholder';
 import { FoundModal } from './FoundModal';
@@ -189,10 +189,34 @@ export default function ClearWalk() {
   const [rival, setRival] = useState<string | null>(null);
   useEffect(() => { Object.assign((window as unknown as { __walk: Record<string, unknown> }).__walk, { rival: setRival }); }, [state]); // after the effect above rebuilds __walk on each change
   const teams = useMemo(() => [{ ...previewTeams[0]!, room: state.currentRoom }, ...(rival ? [{ ...previewTeams[1]!, room: rival }] : [])], [state.currentRoom, rival]);
+  // anim-01-chest-open (owner 2026-10-22: "a side by side"): `&auto=1` opens the chest, shows the card, closes it and
+  // shuts the chest again, over and over (the chest-open comparison frames this page); `&bare=1` is the board alone; `&zoom=2`
+  const params = new URLSearchParams(window.location.search);
+  const auto = params.get('auto') === '1', bare = params.get('bare') === '1', zoom = Number(params.get('zoom')) || undefined;
+  const preOpen = useRef<TeamState | null>(null), waiting = useRef(false);
+  const { shown: cardShown, close: closeCard } = chestFind;
+  useEffect(() => {
+    if (!auto) return;
+    if (cardShown) waiting.current = false;
+    let t = 0;
+    if (cardShown) t = window.setTimeout(closeCard, 2400);
+    else if (waiting.current) return; // the board half is still playing
+    else if (!chestLooted(state, state.currentRoom)) t = window.setTimeout(() => { preOpen.current = state; waiting.current = true; onTapHere(); }, 1200);
+    else if (preOpen.current) { const before = preOpen.current; t = window.setTimeout(() => setState(before), 900); }
+    return () => window.clearTimeout(t);
+  }, [auto, state, cardShown, closeCard, onTapHere]);
+  if (bare) {
+    return (
+      <main className="walk-bare">
+        <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} onMove={walk} onHere={onTapHere} burst={chestFind.burst} onBurst={chestFind.onBurst} startZoom={zoom} />
+        {chestFind.shown && <FoundModal items={chestFind.shown.items} from={chestFind.shown.from} onClose={chestFind.close} />}
+      </main>
+    );
+  }
   return (
     <main className="splash">
       <p className="hint">Click a neighbouring room to walk in · click your own room to clear it · <a href="/preview?scene=walk">start over</a></p>
-      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} onMove={walk} onHere={onTapHere} onHover={setHovered} targetMode={portalMode} onTarget={setPick} clearBarriers burst={chestFind.burst} onBurst={chestFind.onBurst} />
+      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} onMove={walk} onHere={onTapHere} onHover={setHovered} targetMode={portalMode} onTarget={setPick} clearBarriers burst={chestFind.burst} onBurst={chestFind.onBurst} startZoom={zoom} />
       <div className="play-task"><TaskPlaque view={view} hover={hovered} /></div>
       {here && hidden !== here.id && !leave && !offer && !portalMode && <SpecialRoomModal key={here.id} view={view} room={here} onAction={onAction} onAim={onAim} onClose={() => setHidden(here.id)} />}
       {here && portalMode && pick && <SpecialRoomModal key={`travel-${pick}`} view={view} room={here} confirm={portalTravelAction(view, pick)} onAction={onAction} onBack={() => setPick(null)} onClose={cancelAim} />}

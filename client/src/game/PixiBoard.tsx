@@ -79,6 +79,8 @@ export interface PixiBoardProps {
   burst?: ChestBurstEvent | null;
   /** …and at the hand-off the icon's spot on the page (client px, its on-screen size), where the found-item modal picks it up */
   onBurst?: (id: number, at: { x: number; y: number; size: number }) => void;
+  /** Dev scenes: the camera's first zoom on the own room (default 1) */
+  startZoom?: number;
 }
 
 export interface ChestBurstEvent {
@@ -395,10 +397,10 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover, onShown, burst = null, onBurst }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover, onShown, burst = null, onBurst, startZoom }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
-  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech, clearBarriers });
+  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech, clearBarriers, startZoom });
   const centeredOnce = useRef(false);
 
   useEffect(() => {
@@ -1174,7 +1176,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   } else if (!centeredOnce.current) {
     const a = anchors.get(cur);
     if (a) {
-      const s = 1;
+      const s = props.startZoom ?? 1;
       world.scale.set(s);
       // whole pixels: on a half-pixel world origin `roundPixels` rounds neighbouring kit sprites different ways (a wall strip
       // one way, the floor beside it the other), leaving 1-px slivers and seams along the walls (seen at 1920 × 950, doorway-west-01)

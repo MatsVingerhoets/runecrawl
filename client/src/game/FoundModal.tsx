@@ -32,8 +32,9 @@ export function FoundModal({ items, from = null, onClose }: FoundModalProps) {
     let fly: Animation | null = null;
     if (from && from.size > 0 && sprite && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const to = sprite.getBoundingClientRect(), icon = 144; // the 48-px icon at ×3 inside the showcase, centred
-      const dx = from.x + from.size / 2 - (to.left + to.width / 2), dy = from.y + from.size / 2 - (to.top + to.height / 2);
-      fly = sprite.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${from.size / icon})` }, { transform: 'none' }], { duration: FLY_MS, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
+      const k = to.width / (sprite.offsetWidth || to.width); // a CSS `zoom` on the card (the side-by-side frames) scales the move too
+      const dx = (from.x + from.size / 2 - (to.left + to.width / 2)) / k, dy = (from.y + from.size / 2 - (to.top + to.height / 2)) / k;
+      fly = sprite.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${from.size / (icon * k)})` }, { transform: 'none' }], { duration: FLY_MS, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
     }
     return () => {
       fly?.cancel(); // a second run (StrictMode) must measure the stage untransformed
