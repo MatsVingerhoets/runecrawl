@@ -29,7 +29,8 @@ if (!tap?.cx) { console.log('no burst', tap); process.exit(1); }
 const crop = async (clip) => PNG.sync.read(Buffer.from((await send('Page.captureScreenshot', { format: 'png', ...(clip ? { clip: { ...clip, scale: 1 } } : {}) })).result.data, 'base64'));
 const row1 = [];
 for (const ms of boardMs) {
-  await ev(`(() => { const s = window.__rc.scene, app = window.__rc.app; s.burst.start = performance.now() - ${ms}; s.burst.handed = true; app.ticker.update(); app.render(); return 1; })()`);
+  const dbg = await ev(`(() => { const s = window.__rc.scene, app = window.__rc.app; s.burst.start = performance.now() - ${ms}; s.burst.handed = true; app.ticker.update(); app.render(); const i = s.burst.icon; return JSON.stringify({ vis: i.visible, x: i.x, y: i.y, sc: i.scale.x, fh: i.texture.frame.height, sw: i.texture.source.width, sh: i.texture.source.height, cl: s.burst.closed.visible, ins: s.burst.inside }); })()`);
+  if (process.env.DEBUG) console.log(ms, dbg);
   row1.push(await crop({ x: Math.round(tap.cx - 150), y: Math.round(tap.cy - 210), width: 300, height: 300 }));
 }
 // the hand-off: back to live time, let the modal open, then freeze its fly-in

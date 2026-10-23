@@ -91,6 +91,7 @@ for (const [name, { take, tol, pocket = 4, inner, outline }] of Object.entries(P
 const SHEETS = {
   content_joker: { take: 'content_jester-idle-take1.png', n: 56, cols: 4, rows: 2 }, // the jester's idle (owner: "make him animate a bit") — IN REVIEW
   content_shrine: { take: 'anim/content_shrine-idle-take1.png', n: 56, cols: 4, rows: 2 }, // the shrine's candle flames (owner: "animate the shrine a bit like the flames") — APPROVED
+  content_chest_open: { take: 'anim/content_chest-open-take1.png', n: 32, cols: 3, rows: 2 }, // board-hd-06 / anim-01: the approved chest's lid opening (owner: "i like this one"); f00 closed … f05 open, cropped like content_chest_05 (same columns and floor line) — APPROVED
 };
 for (const [base, { take, n, cols, rows }] of Object.entries(SHEETS)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));

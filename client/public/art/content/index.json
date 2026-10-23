@@ -40,6 +40,54 @@
     "note": "board-hd-06: the HD closed chest at half the hero's height (owner: \"atleast twice as small\") — RD take 12 (art/PROMPTS.md batch 19 row 49, rd_tile__tile_object 32 × 24, oak + brass palette), RD alpha kept, trimmed, a 1-px #1e1610 outline round it (owner: \"make it a bit clearer\" → \"yes i like this alot\") (scripts/content-props.mjs); board floor shadow. APPROVED 2026-10-23."
   },
   {
+    "name": "content_chest_open_f00",
+    "w": 26,
+    "h": 27,
+    "screenW": 26,
+    "screenH": 27,
+    "note": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 0/5 (f05 = the open chest on the board)."
+  },
+  {
+    "name": "content_chest_open_f01",
+    "w": 26,
+    "h": 27,
+    "screenW": 26,
+    "screenH": 27,
+    "note": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 1/5 (f05 = the open chest on the board)."
+  },
+  {
+    "name": "content_chest_open_f02",
+    "w": 26,
+    "h": 27,
+    "screenW": 26,
+    "screenH": 27,
+    "note": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 2/5 (f05 = the open chest on the board)."
+  },
+  {
+    "name": "content_chest_open_f03",
+    "w": 26,
+    "h": 27,
+    "screenW": 26,
+    "screenH": 27,
+    "note": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 3/5 (f05 = the open chest on the board)."
+  },
+  {
+    "name": "content_chest_open_f04",
+    "w": 26,
+    "h": 27,
+    "screenW": 26,
+    "screenH": 27,
+    "note": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 4/5 (f05 = the open chest on the board)."
+  },
+  {
+    "name": "content_chest_open_f05",
+    "w": 26,
+    "h": 27,
+    "screenW": 26,
+    "screenH": 27,
+    "note": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 5/5 (f05 = the open chest on the board)."
+  },
+  {
     "name": "content_chest_open_01",
     "w": 16,
     "h": 16,

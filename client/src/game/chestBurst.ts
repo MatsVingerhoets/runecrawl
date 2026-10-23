@@ -7,8 +7,16 @@
  *
  * Owner 2026-10-22 ("not sure if im a fan of the animation, can you give me some options?"): four styles to compare live
  * on the walk preview (`&burst=rise|pop|beam|flash`).
+ *
+ * Owner 2026-10-23 ("i like this one"): the HD chest opens with its RD lid frames (`content_chest_open_f00…f05`) after the
+ * style's rattle; everything else starts once the lid is up (`openAt`). The rattle steps 1 px: the HD chest is drawn 1:1.
  */
 export const PX = 2;
+/** The lid: frames 1…5 of the RD opening, LID_FRAME_MS each (frame 0 = the closed chest, 5 = open). */
+export const LID_FRAMES = 6;
+export const LID_FRAME_MS = 90;
+export const LID_MS = (LID_FRAMES - 1) * LID_FRAME_MS;
+const SHAKE = 1;
 
 export type BurstStyle = 'rise' | 'pop' | 'beam' | 'flash';
 export const BURST_STYLES: BurstStyle[] = ['rise', 'pop', 'beam', 'flash'];
@@ -39,28 +47,34 @@ export interface BurstStyleDef {
 }
 
 export const BURST_STYLE: Record<BurstStyle, BurstStyleDef> = {
-  rise: { label: 'A · Rise', shakeMs: 0, item: true, riseMs: 560, lift: 6, overshoot: 0, beam: false, flash: false, sparks: 24, spawnMs: 300, vy: [60, 130], spread: 140, gravity: 140, life: [500, 900], handoffMs: 760 },
-  pop: { label: 'B · Rattle and pop', shakeMs: 360, item: true, riseMs: 380, lift: 8, overshoot: 12, beam: false, flash: true, sparks: 30, spawnMs: 120, vy: [110, 190], spread: 220, gravity: 320, life: [450, 750], handoffMs: 1120 },
-  beam: { label: 'C · Light beam', shakeMs: 360, item: true, riseMs: 900, lift: 14, overshoot: 0, beam: true, flash: false, sparks: 20, spawnMs: 900, vy: [20, 45], spread: 30, gravity: -10, life: [700, 1100], handoffMs: 1500 },
-  flash: { label: 'D · Flash, straight to the card', shakeMs: 360, item: false, riseMs: 0, lift: 0, overshoot: 0, beam: false, flash: true, sparks: 26, spawnMs: 100, vy: [90, 170], spread: 200, gravity: 260, life: [400, 700], handoffMs: 620 },
+  rise: { label: 'A · Rise', shakeMs: 0, item: true, riseMs: 560, lift: 6, overshoot: 0, beam: false, flash: false, sparks: 24, spawnMs: 300, vy: [60, 130], spread: 140, gravity: 140, life: [500, 900], handoffMs: 760 + LID_MS },
+  pop: { label: 'B · Rattle and pop', shakeMs: 360, item: true, riseMs: 380, lift: 8, overshoot: 12, beam: false, flash: true, sparks: 30, spawnMs: 120, vy: [110, 190], spread: 220, gravity: 320, life: [450, 750], handoffMs: 1120 + LID_MS },
+  beam: { label: 'C · Light beam', shakeMs: 360, item: true, riseMs: 900, lift: 14, overshoot: 0, beam: true, flash: false, sparks: 20, spawnMs: 900, vy: [20, 45], spread: 30, gravity: -10, life: [700, 1100], handoffMs: 1500 + LID_MS },
+  flash: { label: 'D · Flash, straight to the card', shakeMs: 360, item: false, riseMs: 0, lift: 0, overshoot: 0, beam: false, flash: true, sparks: 26, spawnMs: 100, vy: [90, 170], spread: 200, gravity: 260, life: [400, 700], handoffMs: 620 + LID_MS },
 };
 
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 const easeOut = (t: number) => 1 - (1 - clamp01(t)) ** 3;
 const grid = (v: number) => Math.round(v / PX) * PX;
 
-/** The rattle: the closed chest steps ±2 px every 60 ms while `shakeMs` lasts, else 0. */
-export const shakeX = (s: BurstStyleDef, t: number): number => (t >= 0 && t < s.shakeMs ? (Math.floor(t / 60) % 2 ? PX : -PX) : 0);
+/** The rattle: the closed chest steps ±1 px every 60 ms while `shakeMs` lasts, else 0. */
+export const shakeX = (s: BurstStyleDef, t: number): number => (t >= 0 && t < s.shakeMs ? (Math.floor(t / 60) % 2 ? SHAKE : -SHAKE) : 0);
 
-/** Is the chest still drawn closed (the rattle before it opens)? */
-export const stillClosed = (s: BurstStyleDef, t: number): boolean => t < s.shakeMs;
+/** When the lid is all the way up (ms from the tap): the rise, sparks, beam and flash start here. */
+export const openAt = (s: BurstStyleDef): number => s.shakeMs + LID_MS;
+
+/** Is the chest still drawn by the burst's own sprite (the rattle, then the lid frames) rather than the board's open chest? */
+export const stillClosed = (s: BurstStyleDef, t: number): boolean => t < openAt(s);
+
+/** The lid frame at `t`: 0 (closed) through the rattle, then 1…5, LID_FRAME_MS each; 5 once open. */
+export const lidFrame = (s: BurstStyleDef, t: number): number => (t < s.shakeMs ? 0 : Math.min(LID_FRAMES - 1, 1 + Math.floor((t - s.shakeMs) / LID_FRAME_MS)));
 
 /**
  * How far the icon's bottom edge stands above the chest's inside line, `t` ms from the tap: `-size` (all inside) until
- * the chest opens, then up to `lift` (a jump overshoots by `overshoot` at its peak and drops back), whole pixels.
+ * the lid is up, then up to `lift` (a jump overshoots by `overshoot` at its peak and drops back), whole pixels.
  */
 export function riseOffset(s: BurstStyleDef, t: number, size: number): number {
-  const u = (t - s.shakeMs) / Math.max(1, s.riseMs);
+  const u = (t - openAt(s)) / Math.max(1, s.riseMs);
   if (!s.item || u <= 0) return -size;
   if (!s.overshoot) return Math.round(-size + (size + s.lift) * easeOut(u));
   const up = clamp01(u / 0.6), down = clamp01((u - 0.6) / 0.4); // up past the end, then settle back
@@ -69,17 +83,17 @@ export function riseOffset(s: BurstStyleDef, t: number, size: number): number {
 
 /** The beam's height above the mouth (px, on the grid) and its alpha step, or null. */
 export function beamAt(s: BurstStyleDef, t: number): { h: number; alpha: number } | null {
-  const u = t - s.shakeMs;
+  const u = t - openAt(s);
   if (!s.beam || u <= 0 || t >= s.handoffMs + 200) return null;
   const fade = t > s.handoffMs ? 0.25 : 0.5;
-  return { h: grid(72 * easeOut(u / 300)), alpha: fade };
+  return { h: grid(48 * easeOut(u / 300)), alpha: fade };
 }
 
-/** The opening flash: a ring's radius (px, on the grid) for its first 240 ms after the chest opens, or null. */
+/** The opening flash: a ring's radius (px, on the grid) for its first 240 ms after the lid is up, or null. */
 export function flashAt(s: BurstStyleDef, t: number): { r: number; alpha: number } | null {
-  const u = t - s.shakeMs;
+  const u = t - openAt(s);
   if (!s.flash || u < 0 || u >= 240) return null;
-  return { r: grid(6 + 30 * easeOut(u / 240)), alpha: u < 120 ? 0.9 : 0.45 };
+  return { r: grid(6 + 20 * easeOut(u / 240)), alpha: u < 120 ? 0.9 : 0.45 };
 }
 
 export interface Spark { born: number; life: number; x: number; vx: number; vy: number; color: number }
@@ -90,7 +104,7 @@ export function sparkSpray(s: BurstStyleDef, seed: number, width: number, palett
   const rnd = () => { st ^= st << 13; st >>>= 0; st ^= st >> 17; st ^= st << 5; st >>>= 0; return st / 4294967296; };
   return Array.from({ length: s.sparks }, (_, i) => {
     const [r, g, b] = palette[i % palette.length]!;
-    return { born: s.shakeMs + rnd() * s.spawnMs, life: s.life[0] + rnd() * (s.life[1] - s.life[0]), x: Math.round(rnd() * (width - 1)), vx: (rnd() - 0.5) * s.spread, vy: -(s.vy[0] + rnd() * (s.vy[1] - s.vy[0])), color: (r << 16) | (g << 8) | b };
+    return { born: openAt(s) + rnd() * s.spawnMs, life: s.life[0] + rnd() * (s.life[1] - s.life[0]), x: Math.round(rnd() * (width - 1)), vx: (rnd() - 0.5) * s.spread, vy: -(s.vy[0] + rnd() * (s.vy[1] - s.vy[0])), color: (r << 16) | (g << 8) | b };
   });
 }
 

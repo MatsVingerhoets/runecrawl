@@ -1,29 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { BURST_STYLE, BURST_STYLES, beamAt, flashAt, riseOffset, shakeX, sparkAt, sparkSpray, stillClosed } from './chestBurst';
+import { BURST_STYLE, BURST_STYLES, beamAt, flashAt, LID_FRAME_MS, LID_MS, lidFrame, openAt, riseOffset, shakeX, sparkAt, sparkSpray, stillClosed } from './chestBurst';
 
 describe('chest burst (anim-01-chest-open)', () => {
   it('the icon starts inside the chest and settles just above its inside line, in whole pixels', () => {
     for (const k of BURST_STYLES) {
       const s = BURST_STYLE[k];
       expect(riseOffset(s, 0, 32)).toBe(-32);
-      expect(riseOffset(s, s.shakeMs + s.riseMs * 3, 32)).toBe(s.item ? s.lift : -32);
-      const ys = Array.from({ length: 30 }, (_, i) => riseOffset(s, (i * (s.shakeMs + s.riseMs)) / 29, 32));
+      expect(riseOffset(s, openAt(s) - 1, 32)).toBe(-32); // still inside while the lid opens
+      expect(riseOffset(s, openAt(s) + s.riseMs * 3, 32)).toBe(s.item ? s.lift : -32);
+      const ys = Array.from({ length: 30 }, (_, i) => riseOffset(s, (i * (openAt(s) + s.riseMs)) / 29, 32));
       expect(ys.every(Number.isInteger)).toBe(true);
     }
   });
   it('a pop jumps past its rest and drops back', () => {
-    const s = BURST_STYLE.pop, peak = Math.max(...Array.from({ length: 60 }, (_, i) => riseOffset(s, s.shakeMs + (i * s.riseMs) / 59, 32)));
+    const s = BURST_STYLE.pop, peak = Math.max(...Array.from({ length: 60 }, (_, i) => riseOffset(s, openAt(s) + (i * s.riseMs) / 59, 32)));
     expect(peak).toBeGreaterThan(s.lift);
   });
-  it('the rattle keeps the chest closed and steps on the 2-px grid; the beam and flash belong to their styles', () => {
-    expect(stillClosed(BURST_STYLE.pop, 100)).toBe(true);
-    expect(stillClosed(BURST_STYLE.rise, 0)).toBe(false);
-    expect(new Set(Array.from({ length: 6 }, (_, i) => shakeX(BURST_STYLE.pop, i * 60)))).toEqual(new Set([-2, 2]));
-    expect(shakeX(BURST_STYLE.pop, 400)).toBe(0);
-    expect(beamAt(BURST_STYLE.beam, 800)!.h % 2).toBe(0);
-    expect(beamAt(BURST_STYLE.rise, 800)).toBeNull();
-    expect(flashAt(BURST_STYLE.pop, BURST_STYLE.pop.shakeMs + 50)).not.toBeNull();
-    expect(flashAt(BURST_STYLE.beam, 500)).toBeNull();
+  it('the rattle steps 1 px on the closed chest, then the lid opens frame by frame; the beam and flash belong to their styles', () => {
+    const pop = BURST_STYLE.pop, rise = BURST_STYLE.rise;
+    expect(stillClosed(pop, 100)).toBe(true);
+    expect(new Set(Array.from({ length: 6 }, (_, i) => shakeX(pop, i * 60)))).toEqual(new Set([-1, 1]));
+    expect(shakeX(pop, pop.shakeMs)).toBe(0);
+    // the lid: frame 0 through the rattle, 1…5 one LID_FRAME_MS each, then the board's open chest takes over
+    expect(lidFrame(pop, 100)).toBe(0);
+    expect(Array.from({ length: 5 }, (_, i) => lidFrame(pop, pop.shakeMs + i * LID_FRAME_MS))).toEqual([1, 2, 3, 4, 5]);
+    expect(lidFrame(pop, openAt(pop) + 500)).toBe(5);
+    expect(stillClosed(rise, LID_MS - 1)).toBe(true);
+    expect(stillClosed(rise, LID_MS)).toBe(false);
+    for (const k of BURST_STYLES) expect(BURST_STYLE[k].handoffMs).toBeGreaterThan(openAt(BURST_STYLE[k])); // never before the lid is up
+    expect(beamAt(BURST_STYLE.beam, openAt(BURST_STYLE.beam) + 400)!.h % 2).toBe(0);
+    expect(beamAt(rise, openAt(rise) + 400)).toBeNull();
+    expect(flashAt(pop, openAt(pop) + 50)).not.toBeNull();
+    expect(flashAt(BURST_STYLE.beam, openAt(BURST_STYLE.beam) + 50)).toBeNull();
   });
   it('sparks are the same for the same burst, stay in the palette, rise first and fade in three steps', () => {
     const s = BURST_STYLE.rise, palette = [[255, 220, 96], [222, 84, 44]] as const;
