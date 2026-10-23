@@ -25,3 +25,5 @@ Acceptance criteria:
 2026-10-23: the HD mimic breathes on the board (RD subtle_motion take 1, teeth held still by `scripts/mimic-breathe-fix.mjs`, 1-px lid, 6 fps; owner: "yea this is workable", "i like the right one the most"). Replaces the kit `content_mimic_f*` loop wherever the art exists (chest mimic + bait mimic).
 
 2026-10-23: owner approved the breathing HD mimic on the board ("looks good!"). Chest (closed, rays opening, open) and mimic (still + loop) are DONE. Still on the kit stand-ins: entrance, key, skeleton/enemies; next = agree the order with the owner.
+
+2026-10-23: the key is out of scope: keys became runes (2026-10-14) and the server never sends `reward: key` (only the preview fixture shows `content_key_01`). Owner asked whether it is still needed → proposed to drop it from this list and remove the dead `reward`/key path in board-hd-09 cleanup.
