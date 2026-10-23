@@ -12,14 +12,15 @@
  * style's rattle; everything else starts once the lid is up (`openAt`). The rattle steps 1 px: the HD chest is drawn 1:1.
  */
 export const PX = 2;
-/** The lid: frames 1…5 of the RD opening, LID_FRAME_MS each (frame 0 = the closed chest, 5 = open). */
-export const LID_FRAMES = 6;
-export const LID_FRAME_MS = 90;
+/** The lid: frames 1…7 of the RD golden-rays opening (`content_chest_rays_f00…f07`), LID_FRAME_MS each (frame 0 = the
+ * closed chest, 7 = open with the rays fading; owner 2026-10-23: "take 3 is definatly the best one"). */
+export const LID_FRAMES = 8;
+export const LID_FRAME_MS = 110;
 export const LID_MS = (LID_FRAMES - 1) * LID_FRAME_MS;
 const SHAKE = 1;
 
-export type BurstStyle = 'rise' | 'pop' | 'beam' | 'flash';
-export const BURST_STYLES: BurstStyle[] = ['rise', 'pop', 'beam', 'flash'];
+export type BurstStyle = 'rays' | 'rise' | 'pop' | 'beam' | 'flash';
+export const BURST_STYLES: BurstStyle[] = ['rays', 'rise', 'pop', 'beam', 'flash'];
 
 export interface BurstStyleDef {
   label: string;
@@ -47,6 +48,9 @@ export interface BurstStyleDef {
 }
 
 export const BURST_STYLE: Record<BurstStyle, BurstStyleDef> = {
+  // the owner's pick (2026-10-23): RD's golden rays do all of it — no drawn sparks, beam or flash, no rising icon; the card
+  // grows out of the chest's mouth once the rays have faded
+  rays: { label: 'Golden rays (RD)', shakeMs: 0, item: false, riseMs: 0, lift: 0, overshoot: 0, beam: false, flash: false, sparks: 0, spawnMs: 0, vy: [0, 0], spread: 0, gravity: 0, life: [0, 0], handoffMs: 150 + LID_MS },
   rise: { label: 'A · Rise', shakeMs: 0, item: true, riseMs: 560, lift: 6, overshoot: 0, beam: false, flash: false, sparks: 24, spawnMs: 300, vy: [60, 130], spread: 140, gravity: 140, life: [500, 900], handoffMs: 760 + LID_MS },
   pop: { label: 'B · Rattle and pop', shakeMs: 360, item: true, riseMs: 380, lift: 8, overshoot: 12, beam: false, flash: true, sparks: 30, spawnMs: 120, vy: [110, 190], spread: 220, gravity: 320, life: [450, 750], handoffMs: 1120 + LID_MS },
   beam: { label: 'C · Light beam', shakeMs: 360, item: true, riseMs: 900, lift: 14, overshoot: 0, beam: true, flash: false, sparks: 20, spawnMs: 900, vy: [20, 45], spread: 30, gravity: -10, life: [700, 1100], handoffMs: 1500 + LID_MS },

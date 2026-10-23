@@ -822,7 +822,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_chest_03: { w: 40, h: 36 },
   content_chest_04: { w: 40, h: 36 },
   content_chest_05: { w: 26, h: 20 },
-  ...Object.fromEntries(Array.from({ length: 6 }, (_, f) => [`content_chest_open_f0${f}`, { w: 26, h: 27 }])), // its RD lid opening; f05 = open
+  content_chest_open_06: { w: 24, h: 23 }, // its RD golden-rays opening's last frame (content_chest_rays_f00…f07 play in the burst)
   content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
@@ -861,7 +861,7 @@ const CONTENT_LOOPS: Record<string, { frames: readonly string[]; fps: number }> 
 const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'chestMimic' | 'key', readonly string[]> = {
   entrance: ['content_entrance_01'],
   chestClosed: ['content_chest_05', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_chest_01'], // board-hd-06: the approved HD chest (RD small prop + outline), earlier takes, else the kit chest
-  chestOpen: ['content_chest_open_f05', 'content_chest_open_01'], // board-hd-06: the HD chest's last opening frame, else the kit's
+  chestOpen: ['content_chest_open_06', 'content_chest_open_01'], // board-hd-06: the HD chest after its golden rays, else the kit's
   chestMimic: ['content_mimic_f00'],
   key: ['content_key_01'],
 };
@@ -920,7 +920,7 @@ export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string
  * room-types-17 (owner 2026-10-17: the shrine "on the floor is a bit weird"): objects that stand straight on the floor get a
  * floor shadow drawn by the board (never baked into the RD art). The old anvil (content_anvil_01) carries its own under its slab.
  */
-export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_chest_05', 'content_chest_open_f05', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_crypt_02', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
+export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_chest_05', 'content_chest_open_06', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_crypt_02', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
 export const GROUND_SHADOW_ALPHA = 0.4;
 /**
  * crypt-06 (owner 2026-10-18: the crypt room "feels lackluster"): a centre subject that sets its room's light. The board

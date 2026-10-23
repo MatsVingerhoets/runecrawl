@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BURST_STYLE, BURST_STYLES, beamAt, flashAt, LID_FRAME_MS, LID_MS, lidFrame, openAt, riseOffset, shakeX, sparkAt, sparkSpray, stillClosed } from './chestBurst';
+import { BURST_STYLE, BURST_STYLES, beamAt, flashAt, LID_FRAME_MS, LID_FRAMES, LID_MS, lidFrame, openAt, riseOffset, shakeX, sparkAt, sparkSpray, stillClosed } from './chestBurst';
 
 describe('chest burst (anim-01-chest-open)', () => {
   it('the icon starts inside the chest and settles just above its inside line, in whole pixels', () => {
@@ -21,10 +21,10 @@ describe('chest burst (anim-01-chest-open)', () => {
     expect(stillClosed(pop, 100)).toBe(true);
     expect(new Set(Array.from({ length: 6 }, (_, i) => shakeX(pop, i * 60)))).toEqual(new Set([-1, 1]));
     expect(shakeX(pop, pop.shakeMs)).toBe(0);
-    // the lid: frame 0 through the rattle, 1…5 one LID_FRAME_MS each, then the board's open chest takes over
+    // the lid: frame 0 through the rattle, 1…7 one LID_FRAME_MS each, then the board's open chest takes over
     expect(lidFrame(pop, 100)).toBe(0);
-    expect(Array.from({ length: 5 }, (_, i) => lidFrame(pop, pop.shakeMs + i * LID_FRAME_MS))).toEqual([1, 2, 3, 4, 5]);
-    expect(lidFrame(pop, openAt(pop) + 500)).toBe(5);
+    expect(Array.from({ length: LID_FRAMES - 1 }, (_, i) => lidFrame(pop, pop.shakeMs + i * LID_FRAME_MS))).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(lidFrame(pop, openAt(pop) + 500)).toBe(LID_FRAMES - 1);
     expect(stillClosed(rise, LID_MS - 1)).toBe(true);
     expect(stillClosed(rise, LID_MS)).toBe(false);
     for (const k of BURST_STYLES) expect(BURST_STYLE[k].handoffMs).toBeGreaterThan(openAt(BURST_STYLE[k])); // never before the lid is up
@@ -46,5 +46,12 @@ describe('chest burst (anim-01-chest-open)', () => {
     expect(sparkAt(s, sp, sp.born - 1)).toBeNull();
     expect(sparkAt(s, sp, sp.born + sp.life)).toBeNull();
     expect(new Set(Array.from({ length: 50 }, (_, i) => sparkAt(s, sp, sp.born + (i * sp.life) / 50)?.alpha))).toEqual(new Set([1, 0.66, 0.33]));
+  });
+  it('golden rays (the owner pick) is RD only: no drawn sparks, beam, flash or rising icon; the card takes over after the rays', () => {
+    const r = BURST_STYLE.rays;
+    expect([r.item, r.beam, r.flash, r.sparks]).toEqual([false, false, false, 0]);
+    expect(r.handoffMs).toBeGreaterThanOrEqual(LID_MS);
+    expect(beamAt(r, LID_MS + 50)).toBeNull();
+    expect(flashAt(r, LID_MS + 50)).toBeNull();
   });
 });

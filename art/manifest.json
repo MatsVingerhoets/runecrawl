@@ -13788,52 +13788,76 @@
       "$comment": "board-hd-06: the HD closed chest at half the hero's height (owner: \"atleast twice as small\") — RD take 12 (art/PROMPTS.md batch 19 row 49, rd_tile__tile_object 32 × 24, oak + brass palette), RD alpha kept, trimmed, a 1-px #1e1610 outline round it (owner: \"make it a bit clearer\" → \"yes i like this alot\") (scripts/content-props.mjs); board floor shadow. APPROVED 2026-10-23."
     },
     {
-      "name": "content_chest_open_f00",
-      "file": "content_chest_open_f00.png",
-      "w": 26,
-      "h": 27,
+      "name": "content_chest_rays_f00",
+      "file": "content_chest_rays_f00.png",
+      "w": 40,
+      "h": 42,
       "optional": true,
-      "$comment": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 0/5 (f05 = the open chest on the board)."
+      "$comment": "anim-01: the approved chest content_chest_05 opening with golden rays — RD rd_advanced_animation__custom_action take 3 (art/PROMPTS.md batch 19 row 53; owner: \"take 3 is definatly the best one\"), sliced by scripts/content-props.mjs into a box centred on the chest; frame 0/7, played by the chest burst."
     },
     {
-      "name": "content_chest_open_f01",
-      "file": "content_chest_open_f01.png",
-      "w": 26,
-      "h": 27,
+      "name": "content_chest_rays_f01",
+      "file": "content_chest_rays_f01.png",
+      "w": 40,
+      "h": 42,
       "optional": true,
-      "$comment": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 1/5 (f05 = the open chest on the board)."
+      "$comment": "anim-01: the approved chest content_chest_05 opening with golden rays — RD rd_advanced_animation__custom_action take 3 (art/PROMPTS.md batch 19 row 53; owner: \"take 3 is definatly the best one\"), sliced by scripts/content-props.mjs into a box centred on the chest; frame 1/7, played by the chest burst."
     },
     {
-      "name": "content_chest_open_f02",
-      "file": "content_chest_open_f02.png",
-      "w": 26,
-      "h": 27,
+      "name": "content_chest_rays_f02",
+      "file": "content_chest_rays_f02.png",
+      "w": 40,
+      "h": 42,
       "optional": true,
-      "$comment": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 2/5 (f05 = the open chest on the board)."
+      "$comment": "anim-01: the approved chest content_chest_05 opening with golden rays — RD rd_advanced_animation__custom_action take 3 (art/PROMPTS.md batch 19 row 53; owner: \"take 3 is definatly the best one\"), sliced by scripts/content-props.mjs into a box centred on the chest; frame 2/7, played by the chest burst."
     },
     {
-      "name": "content_chest_open_f03",
-      "file": "content_chest_open_f03.png",
-      "w": 26,
-      "h": 27,
+      "name": "content_chest_rays_f03",
+      "file": "content_chest_rays_f03.png",
+      "w": 40,
+      "h": 42,
       "optional": true,
-      "$comment": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 3/5 (f05 = the open chest on the board)."
+      "$comment": "anim-01: the approved chest content_chest_05 opening with golden rays — RD rd_advanced_animation__custom_action take 3 (art/PROMPTS.md batch 19 row 53; owner: \"take 3 is definatly the best one\"), sliced by scripts/content-props.mjs into a box centred on the chest; frame 3/7, played by the chest burst."
     },
     {
-      "name": "content_chest_open_f04",
-      "file": "content_chest_open_f04.png",
-      "w": 26,
-      "h": 27,
+      "name": "content_chest_rays_f04",
+      "file": "content_chest_rays_f04.png",
+      "w": 40,
+      "h": 42,
       "optional": true,
-      "$comment": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 4/5 (f05 = the open chest on the board)."
+      "$comment": "anim-01: the approved chest content_chest_05 opening with golden rays — RD rd_advanced_animation__custom_action take 3 (art/PROMPTS.md batch 19 row 53; owner: \"take 3 is definatly the best one\"), sliced by scripts/content-props.mjs into a box centred on the chest; frame 4/7, played by the chest burst."
     },
     {
-      "name": "content_chest_open_f05",
-      "file": "content_chest_open_f05.png",
-      "w": 26,
-      "h": 27,
+      "name": "content_chest_rays_f05",
+      "file": "content_chest_rays_f05.png",
+      "w": 40,
+      "h": 42,
       "optional": true,
-      "$comment": "board-hd-06 / anim-01: the approved chest content_chest_05 opening — RD rd_advanced_animation__custom_action take 1 (art/PROMPTS.md batch 19 row 51; owner: \"i like this one\"), sliced by scripts/content-props.mjs; frame 5/5 (f05 = the open chest on the board)."
+      "$comment": "anim-01: the approved chest content_chest_05 opening with golden rays — RD rd_advanced_animation__custom_action take 3 (art/PROMPTS.md batch 19 row 53; owner: \"take 3 is definatly the best one\"), sliced by scripts/content-props.mjs into a box centred on the chest; frame 5/7, played by the chest burst."
+    },
+    {
+      "name": "content_chest_rays_f06",
+      "file": "content_chest_rays_f06.png",
+      "w": 40,
+      "h": 42,
+      "optional": true,
+      "$comment": "anim-01: the approved chest content_chest_05 opening with golden rays — RD rd_advanced_animation__custom_action take 3 (art/PROMPTS.md batch 19 row 53; owner: \"take 3 is definatly the best one\"), sliced by scripts/content-props.mjs into a box centred on the chest; frame 6/7, played by the chest burst."
+    },
+    {
+      "name": "content_chest_rays_f07",
+      "file": "content_chest_rays_f07.png",
+      "w": 40,
+      "h": 42,
+      "optional": true,
+      "$comment": "anim-01: the approved chest content_chest_05 opening with golden rays — RD rd_advanced_animation__custom_action take 3 (art/PROMPTS.md batch 19 row 53; owner: \"take 3 is definatly the best one\"), sliced by scripts/content-props.mjs into a box centred on the chest; frame 7/7, played by the chest burst."
+    },
+    {
+      "name": "content_chest_open_06",
+      "file": "content_chest_open_06.png",
+      "w": 24,
+      "h": 23,
+      "optional": true,
+      "$comment": "anim-01: the open HD chest — the golden-rays take 3 last frame, only the chest body (fading sparkles and ray stubs on its edge dropped by scripts/content-props.mjs STILLS); the chestOpen role."
     },
     {
       "name": "content_chest_open_01",

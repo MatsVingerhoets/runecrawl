@@ -91,9 +91,11 @@ for (const [name, { take, tol, pocket = 4, inner, outline }] of Object.entries(P
 const SHEETS = {
   content_joker: { take: 'content_jester-idle-take1.png', n: 56, cols: 4, rows: 2 }, // the jester's idle (owner: "make him animate a bit") — IN REVIEW
   content_shrine: { take: 'anim/content_shrine-idle-take1.png', n: 56, cols: 4, rows: 2 }, // the shrine's candle flames (owner: "animate the shrine a bit like the flames") — APPROVED
-  content_chest_open: { take: 'anim/content_chest-open-take1.png', n: 32, cols: 3, rows: 2 }, // board-hd-06 / anim-01: the approved chest's lid opening (owner: "i like this one"); f00 closed … f05 open, cropped like content_chest_05 (same columns and floor line) — APPROVED
+  // anim-01 (owner 2026-10-23: "yea take 3 is definatly the best one"): the golden-rays opening of the approved chest; a fixed
+  // box centred on the chest (columns 11–36, floor row 44 in every frame) so it lines up with content_chest_05 — APPROVED
+  content_chest_rays: { take: 'anim/content_chest-fx-rays-take3.png', n: 48, cols: 4, rows: 2, box: [4, 3, 43, 44] },
 };
-for (const [base, { take, n, cols, rows }] of Object.entries(SHEETS)) {
+for (const [base, { take, n, cols, rows, box }] of Object.entries(SHEETS)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
   const frames = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) frames.push([c * n, r * n]);
@@ -101,6 +103,10 @@ for (const [base, { take, n, cols, rows }] of Object.entries(SHEETS)) {
   for (const [fx, fy] of frames) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     if (png.data[((fy + y) * png.width + fx + x) * 4 + 3] < 128) continue;
     x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  if (box) { // a fixed crop (e.g. centred on a prop that must line up with its still), covering every frame's art
+    if (x0 < box[0] || y0 < box[1] || x1 > box[2] || y1 > box[3]) throw new Error(`${base}: art outside the box`);
+    [x0, y0, x1, y1] = box;
   }
   frames.forEach(([fx, fy], i) => {
     const out = new PNG({ width: x1 - x0 + 1, height: y1 - y0 + 1 });
@@ -112,4 +118,52 @@ for (const [base, { take, n, cols, rows }] of Object.entries(SHEETS)) {
     fs.writeFileSync(`art/gen/${base}_f${String(i).padStart(2, '0')}.png`, PNG.sync.write(out));
   });
   console.log('wrote', base, `${frames.length} frames`, `${x1 - x0 + 1} × ${y1 - y0 + 1}`, 'from', take);
+}
+
+/** A still from an RD sheet: one frame, only the art connected to its main body (8-connected; loose sparkles of a fading
+ * effect dropped), cropped. The art itself is untouched. */
+const STILLS = {
+  // anim-01: the open chest after the golden rays — the rays sheet's last frame without its fading sparkles — APPROVED
+  // `ray`: the rays' colour; its pixels on the body's outer edge are ray stubs still touching it, dropped too (the gold
+  // inside the chest is enclosed, so it stays)
+  content_chest_open_06: { take: 'anim/content_chest-fx-rays-take3.png', n: 48, cols: 4, frame: 7, ray: 'f8e27a' },
+};
+for (const [name, { take, n, cols, frame, ray }] of Object.entries(STILLS)) {
+  const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
+  const fx = (frame % cols) * n, fy = Math.floor(frame / cols) * n;
+  const solid = (x, y) => x >= 0 && y >= 0 && x < n && y < n && png.data[((fy + y) * png.width + fx + x) * 4 + 3] >= 128;
+  const comp = new Int32Array(n * n).fill(-1), sizes = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (!solid(x, y) || comp[y * n + x] >= 0) continue;
+    const id = sizes.length, stack = [[x, y]]; comp[y * n + x] = id; let size = 0;
+    while (stack.length) {
+      const [cx, cy] = stack.pop(); size++;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = cx + dx, ny = cy + dy;
+        if (solid(nx, ny) && comp[ny * n + nx] < 0) { comp[ny * n + nx] = id; stack.push([nx, ny]); }
+      }
+    }
+    sizes.push(size);
+  }
+  const main = sizes.indexOf(Math.max(...sizes));
+  if (ray) {
+    const rc = [0, 2, 4].map((k) => parseInt(ray.slice(k, k + 2), 16));
+    const isRay = (x, y) => rc.every((c, k) => png.data[((fy + y) * png.width + fx + x) * 4 + k] === c);
+    const kept = (x, y) => x >= 0 && y >= 0 && x < n && y < n && comp[y * n + x] === main;
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        if (kept(x, y) && isRay(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !kept(x + dx, y + dy))) { comp[y * n + x] = -2; changed = true; }
+      }
+    }
+  }
+  let x0 = n, y0 = n, x1 = -1, y1 = -1;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (comp[y * n + x] === main) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const out = new PNG({ width: x1 - x0 + 1, height: y1 - y0 + 1 });
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (comp[y * n + x] === main) {
+    const o = ((fy + y) * png.width + fx + x) * 4;
+    out.data.set([png.data[o], png.data[o + 1], png.data[o + 2], 255], ((y - y0) * out.width + x - x0) * 4);
+  }
+  fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(out));
+  console.log('wrote', name, `${out.width} × ${out.height}`, `at ${x0},${y0}`, `(${sizes.length - 1} loose bits dropped)`, 'from', take, 'frame', frame);
 }

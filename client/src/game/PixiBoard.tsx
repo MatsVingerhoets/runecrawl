@@ -5,7 +5,7 @@ import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamV
 import { posKey } from './hotbarUse';
 import { agoLabel } from './ago';
 import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Point, type RunDir } from './heroRun';
-import { BURST_STYLE, beamAt, flashAt, lidFrame, openAt, PX, riseOffset, shakeX, sparkAt, sparkSpray, stillClosed, type BurstStyle, type BurstStyleDef, type Spark } from './chestBurst';
+import { BURST_STYLE, beamAt, flashAt, LID_FRAMES, lidFrame, openAt, PX, riseOffset, shakeX, sparkAt, sparkSpray, stillClosed, type BurstStyle, type BurstStyleDef, type Spark } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
 import { type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
@@ -90,7 +90,7 @@ export interface ChestBurstEvent {
   icon: string;
   /** the sparks' colours: the item's rarity palette (SHOWCASE_TIERS) */
   palette: readonly (readonly [number, number, number])[];
-  /** how it plays (owner 2026-10-22: options to compare; chestBurst.ts), default 'rise' */
+  /** how it plays (chestBurst.ts), default 'rays' (owner 2026-10-23: RD's golden rays) */
   style?: BurstStyle;
 }
 
@@ -1371,14 +1371,15 @@ function startBurst(scene: Scene, ev: ChestBurstEvent, onBurst: (id: number, at:
     else onBurst(ev.id, { x: window.innerWidth / 2, y: window.innerHeight / 2, size: 0 });
     return;
   }
-  const style = BURST_STYLE[ev.style ?? 'rise'];
-  // the open chest's inside, from its art: the HD chest's glow (26 × 27: rows 9–13 above its front lip, columns 4–22), else
-  // the kit chest's dark inside (32 × 32: rows 16–24, columns 4–28)
-  const hd = chest.name?.startsWith('content_chest_open_f') ?? false, k = chest.w / 32;
-  const inside = hd ? { x: chest.x + 4, top: chest.y + 9, bottom: chest.y + 13, w: 18, cx: chest.x + chest.w / 2 } : { x: chest.x + 4 * k, top: chest.y + 16 * k, bottom: chest.y + 24 * k, w: 24 * k, cx: chest.x + chest.w / 2 };
-  // the HD chest plays its RD lid frames over the open one (the closed chest is frame 0); the kit chest only rattles shut
-  const lid = hd ? Array.from({ length: 6 }, (_, f) => tex(`content_chest_open_f0${f}`)) : null;
-  const closed = sprite(hd ? 'content_chest_open_f00' : 'content_chest_01');
+  const style = BURST_STYLE[ev.style ?? 'rays'];
+  // the open chest's inside, from its art: the HD chest's mouth (content_chest_open_06, 24 × 23: rows 4–13, columns 3–21;
+  // its centre is column 12), else the kit chest's dark inside (32 × 32: rows 16–24, columns 4–28)
+  const hd = chest.name === 'content_chest_open_06', k = chest.w / 32;
+  const inside = hd ? { x: chest.x + 3, top: chest.y + 4, bottom: chest.y + 13, w: 18, cx: chest.x + 12 } : { x: chest.x + 4 * k, top: chest.y + 16 * k, bottom: chest.y + 24 * k, w: 24 * k, cx: chest.x + chest.w / 2 };
+  // the HD chest plays its RD golden rays over the open one (40 × 42 frames, the chest centred, same floor line; frame 0 =
+  // the closed chest); the kit chest only rattles shut
+  const lid = hd ? Array.from({ length: LID_FRAMES }, (_, f) => tex(`content_chest_rays_f0${f}`)) : null;
+  const closed = sprite(hd ? 'content_chest_rays_f00' : 'content_chest_01');
   closed.position.set(chest.x, chest.y + chest.h - closed.height); // the closed chest stands on the same floor line
   closed.tint = chest.sprite?.tint ?? 0xffffff;
   closed.visible = !!lid; // the HD chest stays shut from the tap on (the view already shows it open) until its lid plays
