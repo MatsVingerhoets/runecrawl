@@ -1,8 +1,8 @@
 ---
 title: Animations 1: chest opening with the item bursting out
-status: doing
+status: done
 created: 2026-09-29
-updated: 2026-10-22
+updated: 2026-10-23
 ---
 
 Owner, 2026-09-29: board moments get animations. First: opening a chest. Sequence (owner): the lid opens → the item comes up out of the chest (with pixel-art particles) → it moves to the centre of the screen and grows big, under the title **"You have found <item>!"** → the player clicks a button to proceed → the card closes and the item is simply in the inventory hotbar (no fly-to-slot animation). Build a small reusable board-animation layer (above tokens, below chrome) so later moments reuse it. Needs item icons (`item-icons-01`); the item lands in the hotbar (`inventory-hotbar`).
@@ -29,3 +29,5 @@ Built 2026-10-22: `useChestFind` (client/src/game/useChestFind.ts) drives both s
 2026-10-23: the HD chest is in (board-hd-06: `content_chest_05` closed, approved) and its RD lid opening approved (owner: "i like this one"; PROMPTS batch 19 row 51). The board plays it: `content_chest_open_f00…f05` (26 × 27, cropped like the closed chest), f05 = the open chest (`chestOpen`). `chestBurst.ts`: `LID_MS` (5 × 90 ms) after the style's rattle (now ±1 px), `openAt` starts the rise / sparks / beam / flash, hand-offs + LID_MS; `lidFrame`. PixiBoard: the HD chest's inside (glow rows 9–13, columns 4–22), the lid frames on the burst's overlay, shut from the tap on (no open-chest flash while the icon loads); rising icon 24 px. Capture `/art/chest-open-board-pop.png`. Next: the owner picks a style on https://runecrawl-dev.matsv.me/preview?scene=chestfx. Open point: a dark item (smoke bomb) is hard to see rising over the dark floor in styles without light.
 
 2026-10-23 (later): owner: the code effects "do not fit the style of the chest" → four RD openings (PROMPTS row 52), picked golden rays, then rays take 3 (row 53: rays out of the mouth). **On the board now:** style `rays` (default) = RD frames only (`content_chest_rays_f00…f07`, 40 × 42, 110 ms each, centred on the chest), open chest `content_chest_open_06` (the last frame's chest body, loose sparkles + ray stubs dropped by content-props STILLS), no drawn sparks/beam/flash/rise; the card grows from the chest's mouth at 920 ms. Capture `/art/chest-rays-board.png`; the last frame and the open chest line up to the pixel. The earlier lid frames (`content_chest_open_f*`) are gone. Left: the four code styles + `/preview?scene=chestfx` are now unused (remove once the owner OKs the board), the mimic's HD look, ticket → done.
+
+2026-10-23: **DONE** (owner: "live board is ok"). Cleanup: the four drawn styles, their sparks / beam / flash / rising icon, `&burst=`, `&auto=1` and the `/preview?scene=chestfx` side-by-side are removed; `chestBurst.ts` is the rays' timing only (`lidFrame`, `stillOpening`, `HANDOFF_MS`), `ChestBurstEvent` = `{ id, room }`. `&bare=1` / `&zoom=` stay for dev captures. The mimic's HD look continues in `board-hd-06`.

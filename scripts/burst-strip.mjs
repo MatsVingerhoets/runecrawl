@@ -1,10 +1,11 @@
 // anim-01-chest-open dev capture (2026-10-22): on /preview?scene=walk&room=<chest room>, tap the own room (opens the chest),
 // freeze the board's burst at a few ms (ticker stopped, the burst's clock set back), then let the hand-off open the
 // found-item modal and freeze its fly-in at a few ms; stitch both rows into one PNG.
-// usage: [BURST=rise|pop|beam|flash] node scripts/burst-strip.mjs <out.png> [room] [board ms, e.g. 0,150,300,450,600] [fly ms, e.g. 0,120,240,480]
+// usage: node scripts/burst-strip.mjs <out.png> [room] [board ms, e.g. 0,220,440,660,800] [fly ms, e.g. 0,240,480]
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { PNG } from 'pngjs';
+const HANDOFF_MS = 7 * 110 + 150; // chestBurst.ts HANDOFF_MS
 const out = process.argv[2], room = process.argv[3] || 'sewers-0-2';
 const boardMs = (process.argv[4] || '0,150,300,450,600').split(',').map(Number), flyMs = (process.argv[5] || '0,120,240,480').split(',').map(Number);
 const host = execSync('getent ahosts browser').toString().split(/\s+/)[0];
@@ -18,7 +19,7 @@ ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.
 const ev = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.result?.value;
 await new Promise((r) => (ws.onopen = r));
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
-send('Page.navigate', { url: `http://workspace:5173/preview?scene=walk&room=${room}&burst=${process.env.BURST || 'rise'}` });
+send('Page.navigate', { url: `http://workspace:5173/preview?scene=walk&room=${room}` });
 const t0 = Date.now(); while (Date.now() - t0 < 12000) { await ev('1'); await new Promise((r) => setTimeout(r, 250)); }
 const tap = await ev(`new Promise((r) => { const s = window.__rc.scene; setTimeout(() => r('timeout'), 8000);
   window.__walk.tap();
@@ -29,12 +30,11 @@ if (!tap?.cx) { console.log('no burst', tap); process.exit(1); }
 const crop = async (clip) => PNG.sync.read(Buffer.from((await send('Page.captureScreenshot', { format: 'png', ...(clip ? { clip: { ...clip, scale: 1 } } : {}) })).result.data, 'base64'));
 const row1 = [];
 for (const ms of boardMs) {
-  const dbg = await ev(`(() => { const s = window.__rc.scene, app = window.__rc.app; s.burst.start = performance.now() - ${ms}; s.burst.handed = true; app.ticker.update(); app.render(); const i = s.burst.icon; return JSON.stringify({ vis: i.visible, x: i.x, y: i.y, sc: i.scale.x, fh: i.texture.frame.height, sw: i.texture.source.width, sh: i.texture.source.height, cl: s.burst.closed.visible, ins: s.burst.inside }); })()`);
-  if (process.env.DEBUG) console.log(ms, dbg);
+  await ev(`(() => { const s = window.__rc.scene, app = window.__rc.app; s.burst.start = performance.now() - ${ms}; s.burst.handed = true; app.ticker.update(); app.render(); return 1; })()`);
   row1.push(await crop({ x: Math.round(tap.cx - 150), y: Math.round(tap.cy - 210), width: 300, height: 300 }));
 }
 // the hand-off: back to live time, let the modal open, then freeze its fly-in
-await ev(`(() => { const s = window.__rc.scene; s.burst.handed = false; s.burst.start = performance.now() - s.burst.style.handoffMs + 10; window.__rc.app.ticker.start(); return 1; })()`);
+await ev(`(() => { const s = window.__rc.scene; s.burst.handed = false; s.burst.start = performance.now() - ${HANDOFF_MS} + 10; window.__rc.app.ticker.start(); return 1; })()`);
 await ev(`new Promise((r) => { const wait = () => { const a = document.querySelector('.modal-found .item-showcase')?.getAnimations?.()[0]; if (a) { window.__fly = a; a.pause(); r(1); } else setTimeout(wait, 10); }; wait(); setTimeout(() => r(0), 3000); })`);
 const row2 = [];
 for (const ms of flyMs) {

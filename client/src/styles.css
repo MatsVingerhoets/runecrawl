@@ -578,19 +578,6 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .modal-room-icon { display: flex; justify-content: center; margin: 2px 0 6px; }
 .modal-room-icon img { display: block; width: 96px; height: 96px; image-rendering: pixelated; }
 
-/* anim-01-chest-open (owner 2026-10-22: "a side by side"): the walk preview's board alone (`&bare=1`), and the comparison
-   page that frames four of them (`/preview?scene=chestfx`) */
+/* the walk preview's board alone (`&bare=1`), for dev captures */
 .walk-bare { position: fixed; inset: 0; background: #14110f; }
 .walk-bare .board-row, .walk-bare .pixi-host { width: 100%; height: 100%; border: 0; }
-@media (max-height: 640px) { .walk-bare .modal-dialog { zoom: 0.75; } } /* the card fits a small frame */
-@media (max-height: 500px) { .walk-bare .modal-dialog { zoom: 0.6; } }
-@media (max-height: 420px) { .walk-bare .modal-dialog { zoom: 0.5; } }
-.walk-bare .modal-backdrop { padding: 4px 0; scrollbar-width: none; }
-@media (max-height: 400px) { .walk-bare .modal-dialog { zoom: 0.52; } }
-.chestfx { min-height: 100vh; box-sizing: border-box; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; font-family: 'Jersey 10', sans-serif; color: #e8d9b0; }
-.chestfx-bar { display: flex; align-items: baseline; gap: 16px; font-size: 22px; }
-.chestfx-bar button { font: inherit; font-size: 20px; padding: 2px 12px; }
-.chestfx-grid { flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; min-height: 0; }
-.chestfx-cell { display: flex; flex-direction: column; min-height: 0; }
-.chestfx-cell h2 { margin: 0 0 4px; font: inherit; font-size: 24px; color: #ffb000; font-weight: normal; }
-.chestfx-cell iframe { flex: 1 1 auto; width: 100%; min-height: 330px; border: 2px solid #5a2d0c; background: #0b0908; }
