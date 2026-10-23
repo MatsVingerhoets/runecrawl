@@ -13764,6 +13764,14 @@
       "$comment": "board-hd-06: the HD closed chest — RD take 2 (art/PROMPTS.md batch 19 row 42, rd_pro__default 48 × 48, expansion off, references = the room's wall corner + the approved shrine, room stones + brass palette), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow. IN REVIEW."
     },
     {
+      "name": "content_chest_03",
+      "file": "content_chest_03.png",
+      "w": 40,
+      "h": 36,
+      "optional": true,
+      "$comment": "board-hd-06: the HD closed chest straight on (owner: take 2 too big, angle A) — RD take 3 (art/PROMPTS.md batch 19 row 44, rd_pro__default 48 × 48, 2 images, references + palette as row 42), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow. IN REVIEW."
+    },
+    {
       "name": "content_chest_open_01",
       "file": "content_chest_open_01.png",
       "w": 32,

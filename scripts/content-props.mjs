@@ -17,6 +17,7 @@ const PICKED = {
   content_crypt_02: { take: 'content_crypt-take2.png', tol: 30, pocket: Infinity }, // the sarcophagus in cold grey granite (owner: the room "feels lackluster"); RD painted the background grey — the same grey as the coffin's face, so no pocket removal (the outline closes it)
   content_crypt_01: { take: 'content_crypt-take1.png', tol: 30, pocket: 4 }, // the crypt's upright sarcophagus (crypt-06, owner OK'd the prompt)
   content_chest_02: { take: 'content_chest-take2.png', tol: 30, pocket: 4 }, // board-hd-06: the HD closed chest, shrine/vault recipe (owner OK'd the prompt 2026-10-23) — IN REVIEW
+  content_chest_03: { take: 'content_chest-take3.png', tol: 30, pocket: 4 }, // board-hd-06: the HD chest straight on (owner: take 2 "too big", "not sure about the angle" → A) — IN REVIEW
   content_shrine_01: { take: 'content_shrine-take6.png', tol: 30, pocket: 4 }, // the Cursed Shrine, front-on in the room's darker stone (take 6: wall reference + room palette with white) — IN REVIEW
 };
 
