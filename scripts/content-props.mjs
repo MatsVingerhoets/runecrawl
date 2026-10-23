@@ -19,6 +19,7 @@ const PICKED = {
   content_chest_02: { take: 'content_chest-take2.png', tol: 30, pocket: 4 }, // board-hd-06: the HD closed chest, shrine/vault recipe (owner OK'd the prompt 2026-10-23) — IN REVIEW
   content_chest_03: { take: 'content_chest-take3.png', tol: 30, pocket: 4 }, // board-hd-06: the HD chest straight on (owner: take 2 "too big", "not sure about the angle" → A) — IN REVIEW
   content_chest_04: { take: 'content_chest-take7.png', tol: 30, pocket: 4 }, // board-hd-06: reddish oak + bright brass (owner: "blending in the floor") — IN REVIEW
+  content_chest_05: { take: 'content_chest-take12.png', tol: 30, pocket: 4 }, // board-hd-06: half the hero's height (owner: "atleast twice as small"), rd_tile__tile_object 32 × 24 — IN REVIEW
   content_shrine_01: { take: 'content_shrine-take6.png', tol: 30, pocket: 4 }, // the Cursed Shrine, front-on in the room's darker stone (take 6: wall reference + room palette with white) — IN REVIEW
 };
 
@@ -64,6 +65,9 @@ for (const [name, { take, tol, pocket = 4, inner }] of Object.entries(PICKED)) {
   // enclosed pockets of the exact background colour (±6), `pocket` px or more (e.g. between a rack's posts, a speck by a shoe)
   const isExact = (j) => Math.abs(rgba[j * 4] - bg[0]) + Math.abs(rgba[j * 4 + 1] - bg[1]) + Math.abs(rgba[j * 4 + 2] - bg[2]) <= 6;
   for (let j = 0; j < W * H; j++) if (!seen[j] && isExact(j)) { const r = fill([j]).filter(isExact); if (r.length >= pocket) for (const k of r) rgba[k * 4 + 3] = 0; }
+  // takes that come back transparent already (rd_tile__tile_object) keep RD's alpha: their clear pixels still carry colours
+  // (an olive patch beside the chest, dark specks) that must never show
+  if (ch === 4) for (let i = 0; i < W * H; i++) if (png.data[i * 4 + 3] < 128) rgba[i * 4 + 3] = 0;
   let x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rgba[(y * W + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const out = new PNG({ width: x1 - x0 + 1, height: y1 - y0 + 1 });

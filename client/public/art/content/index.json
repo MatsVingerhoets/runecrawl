@@ -32,6 +32,14 @@
     "note": "board-hd-06: the HD closed chest in reddish oak + bright brass (owner: blending in the floor) — RD take 7 (art/PROMPTS.md batch 19 row 46, rd_pro__default 48 × 48, references as row 42, oak + brass palette), background → transparent and trimmed only (scripts/content-props.mjs); contact shadow. IN REVIEW."
   },
   {
+    "name": "content_chest_05",
+    "w": 24,
+    "h": 18,
+    "screenW": 24,
+    "screenH": 18,
+    "note": "board-hd-06: the HD closed chest at half the hero's height (owner: \"atleast twice as small\") — RD take 12 (art/PROMPTS.md batch 19 row 49, rd_tile__tile_object 32 × 24, oak + brass palette), background → transparent and trimmed only (scripts/content-props.mjs); board floor shadow. IN REVIEW."
+  },
+  {
     "name": "content_chest_open_01",
     "w": 16,
     "h": 16,
