@@ -24,6 +24,14 @@
     "note": "board-hd-06: the HD closed chest straight on (owner: take 2 too big, angle A) — RD take 3 (art/PROMPTS.md batch 19 row 44, rd_pro__default 48 × 48, 2 images, references + palette as row 42), background → transparent and trimmed only (scripts/content-props.mjs); board-drawn floor shadow. IN REVIEW."
   },
   {
+    "name": "content_chest_04",
+    "w": 40,
+    "h": 36,
+    "screenW": 40,
+    "screenH": 36,
+    "note": "board-hd-06: the HD closed chest in reddish oak + bright brass (owner: blending in the floor) — RD take 7 (art/PROMPTS.md batch 19 row 46, rd_pro__default 48 × 48, references as row 42, oak + brass palette), background → transparent and trimmed only (scripts/content-props.mjs); contact shadow. IN REVIEW."
+  },
+  {
     "name": "content_chest_open_01",
     "w": 16,
     "h": 16,

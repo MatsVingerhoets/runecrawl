@@ -820,6 +820,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_chest_01: { w: 32, h: 24 },
   content_chest_02: { w: 42, h: 40 },
   content_chest_03: { w: 40, h: 36 },
+  content_chest_04: { w: 40, h: 36 },
   content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
   content_anvil_01: { w: 48, h: 38 },
@@ -857,7 +858,7 @@ const CONTENT_LOOPS: Record<string, { frames: readonly string[]; fps: number }> 
 };
 const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'chestMimic' | 'key', readonly string[]> = {
   entrance: ['content_entrance_01'],
-  chestClosed: ['content_chest_03', 'content_chest_02', 'content_chest_01'], // board-hd-06: the HD chest straight on (RD, IN REVIEW), the three-quarter take, else the kit chest
+  chestClosed: ['content_chest_04', 'content_chest_03', 'content_chest_02', 'content_chest_01'], // board-hd-06: the HD chest straight on (RD, IN REVIEW), the three-quarter take, else the kit chest
   chestOpen: ['content_chest_open_01'],
   chestMimic: ['content_mimic_f00'],
   key: ['content_key_01'],
@@ -917,7 +918,7 @@ export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string
  * room-types-17 (owner 2026-10-17: the shrine "on the floor is a bit weird"): objects that stand straight on the floor get a
  * floor shadow drawn by the board (never baked into the RD art). The old anvil (content_anvil_01) carries its own under its slab.
  */
-export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_chest_03', 'content_chest_02', 'content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_crypt_02', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
+export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_chest_04', 'content_chest_03', 'content_chest_02', 'content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_crypt_02', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
 export const GROUND_SHADOW_ALPHA = 0.4;
 /**
  * crypt-06 (owner 2026-10-18: the crypt room "feels lackluster"): a centre subject that sets its room's light. The board
@@ -1016,12 +1017,14 @@ export const SHADOW_CONTOUR: Readonly<Record<string, { from: number }>> = {
   // corner on the right, so one flat ellipse at its lowest row left those edges in the air (owner 2026-10-23: "it looks like
   // its floating again")
   content_chest_02: { from: 30 },
+  content_chest_04: { from: 30 }, // the oak chest's side panel slants up on the left
 };
 /** The contact-shadow edges as per-column rows (opaque pixel with a transparent pixel below), filled in from the art. */
 export const SHADOW_EDGES: Readonly<Record<string, readonly (readonly number[])[]>> = {
   // node: per column x, every row y >= from where the art is opaque and the pixel below is not (checked against art/gen)
   content_vault_02: [[19], [19, 27], [20, 28], [20, 28], [20, 23, 28], [20, 23, 29], [22, 29], [29], [26], [23], [24], [25], [25, 30], [25, 31], [25, 32], [32], [32], [26, 31], [26, 30], [26], [27], [27], [27], [26], [26], [26], [26], [25], [27], [28], [28], [28], [28], [28], [28], [28], [29], [22, 30], [21, 30], [20, 30], [20, 29], [19, 28]],
   content_chest_02: [[30],[31],[32],[32],[33],[34],[35],[36],[37],[37],[38],[39],[39],[39],[39],[39],[39],[39],[38],[38],[38],[38],[38],[37],[37],[37],[37],[36],[36],[36],[36],[36],[35],[35],[35],[35],[35],[35],[34],[34],[33],[33]],
+  content_chest_04: [[30],[31],[31],[32],[33],[33],[34],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35],[35]],
 };
 /** Contact-shadow depth below each edge, and its spread past the outermost columns. */
 const CONTOUR_DEPTH = 2, CONTOUR_SPREAD = 2;
