@@ -9,21 +9,21 @@
   button { font: inherit; padding: 4px 12px; margin-right: 8px; }
   button.on { background: #e8c25a; }
 </style>
-<h3>Sand trickle v2 — fine sand sifting down the wall's grooves now and then (half-pixel grains, sand palette tones)</h3>
+<h3>Sand trickle v3 — fine sand sifting down the wall's grooves now and then (quarter-pixel grains, five sand tones)</h3>
 <p><button data-gap="2500">Often (every ~3 s, for judging)</button><button data-gap="7000" class="on">Normal (every ~7–12 s)</button></p>
 <div class="row">
   <div><canvas id="b2" width="320" height="320"></canvas><label>×2 (about board size)</label></div>
-  <div><canvas id="b4" width="640" height="640"></canvas><label>×4 — three sources: down the mortar groove beside the lotus panel from the top of the wall, out of the centre seam of the brick left of the doorway, and down the groove beside the eye panel from the top. Each sifts for 1–2 s at random times, then stops; the grains are half a wall pixel, slightly see-through, and fade where they land at the wall's foot.</label></div>
+  <div><canvas id="b4" width="640" height="640"></canvas><label>×4 — three sources: down the mortar groove beside the lotus panel from the top of the wall, out of the centre seam of the brick left of the doorway, and down the groove beside the eye panel from the top. Each sifts for 1–2 s at random times, then stops; the grains are a quarter of a wall pixel, each its own tone and transparency, and fade where they land at the wall's foot.</label></div>
 </div>
 <script>
 // board-hd-05 ambience C prototype (owner 2026-10-24: "periodically small streams of sand, not these big things"): grains of
 // 1 art px in three sand tones of sand_palette2, falling from a crack at the band's foot onto the floor's top row.
-const TONES = ['#af825a', '#c19971', '#d0b08a'];
+const TONES = ['#976b49', '#af825a', '#c19971', '#d0b08a', '#dec6a5']; // the lightest wall stone + the four sand tones of sand_palette2
 // art px in the 160 cell (wall_top_01 sits at x 16): the vertical mortar grooves at x 39 / 111 (from the top of the band,
 // y 2) and the horizontal centre seam at y 12 (out of the brick left of the doorway, x 48)
 const CRACKS = [{ x: 39, y: 2 }, { x: 48, y: 12 }, { x: 111, y: 2 }];
 const FLOOR = 31; // where the grains land: just past the band's foot (y 23), on the floor's top rows
-const P = 0.5; // grain size in art px (half a wall pixel)
+const P = 0.25; // grain size in art px (a quarter of a wall pixel)
 const G = 0.00006; // px / ms²
 let GAP = 7000;
 for (const b of document.querySelectorAll('button')) b.onclick = () => { GAP = +b.dataset.gap; document.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); };
@@ -36,21 +36,21 @@ function frame(now) {
   const dt = Math.min(50, now - last); last = now;
   for (const s of streams) {
     if (now >= s.next && now > s.end) { s.end = now + 1000 + Math.random() * 1000; s.next = s.end + GAP + Math.random() * GAP * 0.7; }
-    if (now < s.end && Math.random() < dt / 60) { // a grain about every 60 ms while it sifts (a sparse, broken thread)
+    for (let n = Math.floor(dt / 20) + (Math.random() < (dt % 20) / 20 ? 1 : 0); now < s.end && n > 0; n--) { // a grain about every 20 ms while it sifts
       const fade = Math.min(1, (s.end - now) / 300, (now - (s.end - 2000)) / 300); // thins in and out
-      if (Math.random() < fade) grains.push({ x: s.x + 0.25 + (Math.random() < 0.15 ? (Math.random() < 0.5 ? -P : P) : 0), y: s.y, v: 0, floor: FLOOR - (Math.random() < 0.5 ? P : 0), c: TONES[(Math.random() * 3) | 0] });
+      if (Math.random() < fade) grains.push({ x: s.x + 0.25 + (Math.floor(Math.random() * 3) - 1) * P * (Math.random() < 0.5 ? 1 : 0), y: s.y, v: Math.random() * 0.005, floor: FLOOR - Math.floor(Math.random() * 3) * P, c: TONES[(Math.random() * TONES.length) | 0], a: 0.45 + Math.random() * 0.45 });
     }
   }
   for (const g of grains) { g.v += G * dt; g.y += g.v * dt; }
-  for (const g of grains.filter((g) => g.y >= g.floor)) landed.push({ x: g.x + (Math.random() < 0.4 ? (Math.random() < 0.5 ? -P : P) : 0), y: g.floor, c: g.c, t: now });
+  for (const g of grains.filter((g) => g.y >= g.floor)) landed.push({ x: g.x + (Math.floor(Math.random() * 5) - 2) * P, y: g.floor, c: g.c, a: g.a, t: now });
   grains = grains.filter((g) => g.y < g.floor);
   landed = landed.filter((l) => now - l.t < 1400);
   for (const [c, S] of ctxs) {
     c.drawImage(bg, 0, 0, 160 * S, 160 * S);
     const snap = (v) => Math.floor(v / P) * P * S; // on the half-pixel grid
-    c.globalAlpha = 0.8;
-    for (const g of grains) { c.fillStyle = g.c; c.fillRect(snap(g.x), snap(g.y), P * S, P * S); }
-    for (const l of landed) { c.globalAlpha = 0.8 * (1 - (now - l.t) / 1400); c.fillStyle = l.c; c.fillRect(snap(l.x), snap(l.y), P * S, P * S); }
+    const dot = Math.max(1, P * S); // never under one screen pixel
+    for (const g of grains) { c.globalAlpha = g.a; c.fillStyle = g.c; c.fillRect(snap(g.x), snap(g.y), dot, dot); }
+    for (const l of landed) { c.globalAlpha = l.a * (1 - (now - l.t) / 1400); c.fillStyle = l.c; c.fillRect(snap(l.x), snap(l.y), dot, dot); }
     c.globalAlpha = 1;
   }
   requestAnimationFrame(frame);
