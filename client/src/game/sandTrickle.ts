@@ -67,10 +67,10 @@ export const TRICKLE = {
   heapMs: 10000,
   heapFadeMs: 3000,
   heapMax: 20,
-  /** the lightest wall stone + the four sand tones of art/gen/candidates/sand_palette2.png: the darker grains read as the wall's
-   *  own stone crumbling (owner 2026-10-24: "reinstate the darker colors … it looking like the wall is realistic"); the density
-   *  and opacity keep the stream visible */
-  tones: [0x976b49, 0xaf825a, 0xc19971, 0xd0b08a, 0xdec6a5],
+  /** the mortar of the grooves the sand runs out of, a step lighter (owner 2026-10-24: "a bit more like the gaps … so it
+   *  looks like the trickle was a part of it … just a bit lighter so it stays visible"): the gaps are #2c2016 / #3d2c1e, these
+   *  are four tones higher up the wall art's own ramp, between the gaps and the stone (#825c3f) (wall_top_01 + corridor_horizontal_01). Was the light sand ramp. */
+  tones: [0x5b432e, 0x634630, 0x6d4e35, 0x77553a],
   alpha: [0.75, 1],
 } as const;
 
