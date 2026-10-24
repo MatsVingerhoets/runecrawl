@@ -7,6 +7,7 @@ import { agoLabel } from './ago';
 import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Point, type RunDir } from './heroRun';
 import { HANDOFF_MS, LID_FRAMES, lidFrame, stillOpening } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
+import { grainsOf, stepTrickle, trickleState, type TrickleState } from './sandTrickle';
 import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
@@ -17,6 +18,8 @@ import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
+/** board-hd-05 ambience C: sand trickles only in dev builds until the owner approves it on the board. */
+const TRICKLE_ON = import.meta.env.DEV;
 const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART, ...SCONCE_FRAMES];
 
 /**
@@ -116,6 +119,10 @@ interface Scene {
   doorObjs: DoorObj[];
   /** this draw's breathing room lights (crypt-06), driven by lightTicker */
   lightObjs: LightObj[];
+  /** board-hd-05 ambience C: each room's sand sources (survive redraws, so a heap never vanishes mid-fade) and this draw's
+   *  layers to paint them on, driven by trickleTicker */
+  trickles: Map<string, TrickleState[]>;
+  trickleObjs: { g: Graphics; states: TrickleState[]; tint: number }[];
   /** the speech bubble layer (screen space, over the board) and where our hero's head tops out this draw (world px) */
   speech: { layer: Container; id: number | null; heroTop: { x: number; y: number } | null; hide: number | null;
     /** the bubble's anchor (tail tip) inside its box, and the last remark that already faded (never shown again) */
@@ -210,6 +217,22 @@ function lightTicker(scene: Scene) {
       if (l.g.destroyed) continue;
       const step = lightStep(l.light, now);
       if (step !== l.step) { l.g.texture = lightTexture(l.light, l.part, step, l.doors); l.step = step; }
+    }
+  };
+}
+
+/** board-hd-05: steps every drawn room's sand and repaints it; grains are 1 screen px (never under half an art px). */
+function trickleTicker(scene: Scene) {
+  return () => {
+    const now = performance.now(), size = Math.max(0.5, 1 / scene.world.scale.x);
+    for (const t of scene.trickleObjs) {
+      if (t.g.destroyed) continue;
+      t.g.clear();
+      for (const s of t.states) {
+        stepTrickle(s, now);
+        for (const p of grainsOf(s, now)) t.g.rect(Math.floor(p.x / size) * size, Math.floor(p.y / size) * size, size, size).fill({ color: p.tone, alpha: p.alpha }); // on the screen-pixel grid
+      }
+      t.g.tint = t.tint;
     }
   };
 }
@@ -408,12 +431,13 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
       app.ticker.add(doorTicker(scene));
       app.ticker.add(lightTicker(scene));
+      app.ticker.add(trickleTicker(scene));
       app.ticker.add(speechTicker(scene));
       app.ticker.add(runTicker(scene));
       app.ticker.add(visibleTicker(scene));
@@ -715,6 +739,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   for (const d of scene.doorObjs) for (const m of d.motes) m.g.destroy();
   scene.doorObjs = [];
   scene.lightObjs = [];
+  scene.trickleObjs = [];
   for (const l of fogPrev.values()) l.mist?.destroy();
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog, doors: scene.doors, scene }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
@@ -853,6 +878,15 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           continue;
         }
         rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
+        if (TRICKLE_ON && mc.trickles.length) { // board-hd-05 ambience C (dev builds only until the owner approves it on the board)
+          const key = `${lab.id}:${x},${y}`, now = performance.now();
+          const states = scene.trickles.get(key) ?? mc.trickles.map((src) => trickleState(src, now));
+          scene.trickles.set(key, states);
+          const g = new Graphics();
+          g.position.set(o.x, o.y);
+          rooms.addChild(g);
+          scene.trickleObjs.push({ g, states, tint: darken(KIT_TINT[lab.theme], dim) });
+        }
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         // content sprites + label fade out when the room leaves view (REVEALED) and back in when it comes into view again

@@ -10,6 +10,7 @@
  * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
+import { trickleSources, type TrickleSource } from './sandTrickle';
 import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, resolveContent, sconceParts, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
 
 export interface LayoutRoom {
@@ -51,6 +52,8 @@ export interface MazeCell extends RoomSpec {
   key: string;
   level: WearLevel;
   overlays: Part[];
+  /** board-hd-05 ambience C: where sand trickles down the top wall (sandTrickle.ts), none in most rooms */
+  trickles: TrickleSource[];
   /** What the room shows (content-kit 10): sprites per lane, label, marker — data, no Pixi. Empty label + no sprites for unknown positions. */
   config: RoomContentConfig;
   /** The content-layer sprite parts of `config` (each on its slot's contact point), drawn above the wear, below the label. */
@@ -129,6 +132,7 @@ export function mazeLayout(
         // room-types-17: no wear under a room's props (a rubble pile under the tool rack)
         // board-hd-05: the wall sconces first, and no wear under them either
         overlays: state === 'unknown' ? [] : [...sconces, ...overlayParts(key, overlayNames, doors).filter((o) => ![...content, ...sconces].some((c) => o.x < c.x + c.w && c.x < o.x + o.w && o.y < c.y + c.h && c.y < o.y + o.h))],
+        trickles: state === 'unknown' ? [] : trickleSources(key, doors, sconces.length > 0),
         config,
         content,
       });

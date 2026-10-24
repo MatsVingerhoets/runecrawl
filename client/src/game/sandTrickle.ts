@@ -1,0 +1,95 @@
+/**
+ * board-hd-05 ambience C — sand trickling down a room's top wall (owner 2026-10-24: "periodically small streams of sand, not
+ * these big things"; prototype /art/trickle-live.html v1–v5, then the critique's fixes: judge it on the real board, steady
+ * steps, a crumble at the source, a heap that lingers).
+ *
+ * Every few seconds a source pours for 1–2 s: first a few grains crumble loose, then a loose band of grains falls at one
+ * steady speed (sand reaches its speed at once, and even pixel steps read better than an accelerating shimmer, SLYNYRD
+ * Pixelblog 33) down the wall's groove and lands on the floor's first rows, right at the wall's foot. Landed grains stay
+ * as a faint heap for HEAP_MS, then fade. Pure: the board draws `grainsOf` each frame.
+ */
+import { hash, type Doors } from './roomKit';
+
+/** Art px in the 160 cell; `wall_top_01` sits at x 16 with its vertical mortar grooves at cell x 39 / 111 (beside the
+ *  lotus and eye panels, from the top of the band) and its horizontal centre seam at y 12 (the bricks either side). */
+export interface TrickleSource { x: number; y: number }
+export const TRICKLE_GROOVES: readonly TrickleSource[] = [{ x: 39, y: 2 }, { x: 111, y: 2 }];
+export const TRICKLE_SEAMS: readonly TrickleSource[] = [{ x: 48, y: 12 }, { x: 100, y: 12 }];
+/** A north doorway covers x 56–103 of the band. */
+const DOOR_SPAN = [56, 103] as const;
+/** One room in TRICKLE_SHARE gets sand (never one with sconces: one ambience per room). */
+export const TRICKLE_SHARE = 4;
+
+/** The room's sources: one or two grooves / seams, picked by the room's key; none in most rooms. */
+export function trickleSources(key: string, doors: Doors, hasSconces: boolean): TrickleSource[] {
+  const h = hash(key + ':trickle');
+  if (hasSconces || h % TRICKLE_SHARE !== 0) return [];
+  const free = [...TRICKLE_GROOVES, ...TRICKLE_SEAMS].filter((s) => !doors.north || s.x < DOOR_SPAN[0] || s.x > DOOR_SPAN[1]);
+  const first = free[(h >>> 4) % free.length]!;
+  const second = free.filter((s) => s !== first)[(h >>> 8) % (free.length - 1)];
+  return (h >>> 12) % 2 && second ? [first, second] : [first];
+}
+
+export const TRICKLE = {
+  /** the floor row the grains land on (the band ends at y 23), and how many rows the heap spreads over */
+  floor: 24,
+  heapRows: 2,
+  /** steady fall, art px per ms (≈ 1 px every 33 ms) */
+  speed: 0.03,
+  /** while pouring: one grain every `everyMs`; it starts up to `spread` px either side of the source */
+  everyMs: 40,
+  spread: 1,
+  /** the crumble that starts a pour: this many grains at once, up to 1 px either side, slower */
+  crumble: 3,
+  crumbleSpeed: 0.018,
+  pourMs: [1000, 2000],
+  /** the quiet between pours */
+  gapMs: [7000, 12000],
+  /** a landed grain stays this long, fading over the last `heapFadeMs`; at most `heapMax` per source */
+  heapMs: 10000,
+  heapFadeMs: 3000,
+  heapMax: 14,
+  /** the lightest wall stone + the four sand tones of art/gen/candidates/sand_palette2.png */
+  tones: [0x976b49, 0xaf825a, 0xc19971, 0xd0b08a, 0xdec6a5],
+  alpha: [0.45, 0.9],
+} as const;
+
+interface Grain { x: number; y0: number; born: number; speed: number; tone: number; alpha: number }
+interface Landed { x: number; y: number; tone: number; alpha: number; at: number }
+export interface TrickleState { src: TrickleSource; next: number; end: number; lastGrain: number; falling: Grain[]; heap: Landed[] }
+
+const between = (r: () => number, [a, b]: readonly [number, number]) => a + r() * (b - a);
+
+/** A source's state; its first pour starts within one gap from `now` (sources never pour in step). */
+export function trickleState(src: TrickleSource, now: number, r: () => number = Math.random): TrickleState {
+  return { src, next: now + r() * TRICKLE.gapMs[1], end: 0, lastGrain: 0, falling: [], heap: [] };
+}
+
+/** Advance a source to `now`: start / stop pours, drop grains, land them, age the heap. */
+export function stepTrickle(s: TrickleState, now: number, r: () => number = Math.random): void {
+  const grain = (dx: number, speed: number, born = now): Grain => ({ x: s.src.x + dx, y0: s.src.y, born, speed, tone: TRICKLE.tones[Math.floor(r() * TRICKLE.tones.length)]!, alpha: between(r, TRICKLE.alpha) });
+  if (now >= s.next && now >= s.end) { // a pour starts with a crumble
+    s.end = now + between(r, TRICKLE.pourMs);
+    s.next = s.end + between(r, TRICKLE.gapMs);
+    s.lastGrain = now;
+    for (let i = 0; i < TRICKLE.crumble; i++) s.falling.push(grain(Math.round(r() * 2 - 1), TRICKLE.crumbleSpeed));
+  }
+  if (now < s.end) {
+    const left = s.end - now, fade = Math.min(1, left / 300); // it thins out at the end
+    for (; now - s.lastGrain >= TRICKLE.everyMs; s.lastGrain += TRICKLE.everyMs) { // each grain at its own time, so a slow frame never drops a clump
+      if (r() < fade) s.falling.push(grain(Math.round((r() + r() - 1) * TRICKLE.spread * 2) / 2, TRICKLE.speed, s.lastGrain + TRICKLE.everyMs));
+    }
+  }
+  for (const g of s.falling.filter((g) => g.y0 + (now - g.born) * g.speed >= TRICKLE.floor)) {
+    s.heap.push({ x: g.x + Math.round(r() * 2 - 1), y: TRICKLE.floor + Math.floor(r() * TRICKLE.heapRows), tone: g.tone, alpha: g.alpha, at: now });
+  }
+  s.falling = s.falling.filter((g) => g.y0 + (now - g.born) * g.speed < TRICKLE.floor);
+  s.heap = s.heap.filter((l) => now - l.at < TRICKLE.heapMs).slice(-TRICKLE.heapMax);
+}
+
+/** The grains to draw at `now` (cell px, whole rows: the fall moves in even 1-px steps). */
+export function grainsOf(s: TrickleState, now: number): { x: number; y: number; tone: number; alpha: number }[] {
+  const fall = s.falling.map((g) => ({ x: g.x, y: Math.floor(g.y0 + (now - g.born) * g.speed), tone: g.tone, alpha: g.alpha }));
+  const heap = s.heap.map((l) => ({ x: l.x, y: l.y, tone: l.tone, alpha: l.alpha * Math.min(1, (TRICKLE.heapMs - (now - l.at)) / TRICKLE.heapFadeMs) }));
+  return [...heap, ...fall];
+}
