@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Wall sconce — RD flame loop, take 1</title>
+<style>
+  body { background: #111; color: #ddd; font: 14px system-ui, sans-serif; margin: 24px; }
+  .row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  canvas { image-rendering: pixelated; display: block; border: 1px solid #333; }
+  label { display: block; margin: 6px 0 14px; color: #aaa; }
+  button { font: inherit; padding: 4px 12px; margin-right: 8px; }
+  button.on { background: #e8c25a; }
+</style>
+<h3>Wall sconce (take 2, no outline) — RD flame loop in the room's top wall</h3>
+<p><button data-fps="6">Slow (6 fps)</button><button data-fps="8" class="on">Normal (8 fps)</button><button data-fps="11">Fast (11 fps)</button></p>
+<div class="row">
+  <div><canvas id="room" width="660" height="240"></canvas><label>board zoom ×2, shown ×2 — two sconces, the right one a few frames ahead so they never flicker in step</label></div>
+  <div><canvas id="big" width="256" height="256"></canvas><label>the loop at ×8</label></div>
+</div>
+<script>
+// board-hd-05 ambience A: rd_advanced_animation__subtle_motion on the approved sconce (PROMPTS batch 19 row 63), 8 frames of
+// 32 × 32 (the sconce at 8, 6); only the flame rows change. The room is a dev capture at board zoom 2.
+const sheet = new Image(), bg = new Image();
+sheet.src = 'sconce-flame-take1.png'; bg.src = 'sconce-bg.png';
+let FPS = 8;
+for (const b of document.querySelectorAll('button')) b.onclick = () => { FPS = +b.dataset.fps; document.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); };
+const room = document.getElementById('room').getContext('2d'), big = document.getElementById('big').getContext('2d');
+room.imageSmoothingEnabled = false; big.imageSmoothingEnabled = false;
+const S = 4; // shown px per art px (board zoom 2 × shown 2)
+const at = [[(876 - 795) * 2, (306 - 296) * 2], [(978 - 795) * 2, (306 - 296) * 2]];
+function draw(now) {
+  const f = Math.floor(now / (1000 / FPS));
+  room.drawImage(bg, 0, 0, 330, 120, 0, 0, 660, 240);
+  at.forEach(([x, y], i) => { const k = (f + i * 3) % 8; room.drawImage(sheet, (k % 4) * 32, Math.floor(k / 4) * 32, 32, 32, x, y, 32 * S, 32 * S); });
+  const k = f % 8; big.clearRect(0, 0, 256, 256); big.drawImage(sheet, (k % 4) * 32, Math.floor(k / 4) * 32, 32, 32, 0, 0, 256, 256);
+  requestAnimationFrame(draw);
+}
+Promise.all([sheet.decode(), bg.decode()]).then(() => requestAnimationFrame(draw));
+</script>
