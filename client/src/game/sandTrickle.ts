@@ -36,8 +36,9 @@ export const TRICKLE = {
   heapRows: 2,
   /** steady fall, art px per ms (≈ 1 px every 33 ms) */
   speed: 0.03,
-  /** while pouring: one grain every `everyMs`; it starts up to `spread` px either side of the source */
-  everyMs: 40,
+  /** while pouring: one grain every `everyMs` (closer than one row apart, so the stream reads as a line even zoomed out —
+   *  owner 2026-10-24: "a bit too invisible … zoomed out its hardly visible"); it starts up to `spread` px either side of the source */
+  everyMs: 25,
   spread: 1,
   /** the crumble that starts a pour: this many grains at once, up to 1 px either side, slower */
   crumble: 3,
@@ -49,9 +50,9 @@ export const TRICKLE = {
   heapMs: 10000,
   heapFadeMs: 3000,
   heapMax: 14,
-  /** the lightest wall stone + the four sand tones of art/gen/candidates/sand_palette2.png */
-  tones: [0x976b49, 0xaf825a, 0xc19971, 0xd0b08a, 0xdec6a5],
-  alpha: [0.45, 0.9],
+  /** the three lightest sand tones of art/gen/candidates/sand_palette2.png (the darker two vanished against the wall band) */
+  tones: [0xc19971, 0xd0b08a, 0xdec6a5],
+  alpha: [0.75, 1],
 } as const;
 
 interface Grain { x: number; y0: number; born: number; speed: number; tone: number; alpha: number }

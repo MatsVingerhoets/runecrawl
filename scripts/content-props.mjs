@@ -87,6 +87,23 @@ for (const [name, { take, tol, pocket = 4, inner, outline }] of Object.entries(P
   console.log('wrote', name, `${out.width} × ${out.height}`, 'from', take);
 }
 
+/** Clear every opaque pixel not 8-connected to the largest body (loose specks of an animation frame). */
+function dropLoose(png) {
+  const { width: W, height: H, data } = png, op = (x, y) => x >= 0 && y >= 0 && x < W && y < H && data[(y * W + x) * 4 + 3] >= 128;
+  const comp = new Int32Array(W * H).fill(-1), sizes = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!op(x, y) || comp[y * W + x] >= 0) continue;
+    const id = sizes.length, stack = [[x, y]];
+    comp[y * W + x] = id; sizes.push(0);
+    while (stack.length) {
+      const [a, b] = stack.pop(); sizes[id]++;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (op(a + dx, b + dy) && comp[(b + dy) * W + a + dx] < 0) { comp[(b + dy) * W + a + dx] = id; stack.push([a + dx, b + dy]); }
+    }
+  }
+  const main = sizes.indexOf(Math.max(...sizes));
+  for (let i = 0; i < W * H; i++) if (comp[i] >= 0 && comp[i] !== main) data[i * 4 + 3] = 0;
+}
+
 /** RD animation sheets (cols × rows of n × n frames, transparent already): sliced in reading order, all frames cropped to their
  * shared bounding box so the loop never jitters, written as <base>_f00… (art/PROMPTS.md batch 19). */
 const SHEETS = {
@@ -101,9 +118,10 @@ const SHEETS = {
   content_mimic_06: { take: 'anim/content_mimic-breathe-take1-fixed.png', n: 48, cols: 4, rows: 2, box: [8, 15, 38, 43], pick: [0, 1, 2, 4, 5, 6, 7] },
   // board-hd-05 ambience A (owner 2026-10-24: "normal is good, i like it"): the wall sconce's RD flame loop (take 2 of the still,
   // no outline); the box = the sconce's columns, the flame's highest row to the stick's foot — APPROVED
-  ambience_sconce: { take: 'anim/ambience-sconce-flame-take1-0.png', n: 32, cols: 4, rows: 2, box: [12, 5, 19, 27] },
+  // `loose`: drop specks not touching the flame (owner 2026-10-24: a pixel "lost" in one frame — frame 7's spark at its top)
+  ambience_sconce: { take: 'anim/ambience-sconce-flame-take1-0.png', n: 32, cols: 4, rows: 2, box: [12, 5, 19, 27], loose: true },
 };
-for (const [base, { take, n, cols, rows, box, pick }] of Object.entries(SHEETS)) {
+for (const [base, { take, n, cols, rows, box, pick, loose }] of Object.entries(SHEETS)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
   const frames = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) frames.push([c * n, r * n]);
@@ -124,6 +142,7 @@ for (const [base, { take, n, cols, rows, box, pick }] of Object.entries(SHEETS))
       const a = png.data[o + 3] < 128 ? 0 : 255; // hard pixel-art alpha
       out.data.set([png.data[o], png.data[o + 1], png.data[o + 2], a], ((y - y0) * out.width + x - x0) * 4);
     }
+    if (loose) dropLoose(out); // only the art connected to the frame's main body (8-connected); the art itself is untouched
     fs.writeFileSync(`art/gen/${base}_f${String(i).padStart(2, '0')}.png`, PNG.sync.write(out));
   });
   console.log('wrote', base, `${frames.length} frames`, `${x1 - x0 + 1} × ${y1 - y0 + 1}`, 'from', take);
