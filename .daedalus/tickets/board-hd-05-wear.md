@@ -22,3 +22,5 @@ Acceptance criteria:
 2026-10-24: A done pending the owner's look: sconce pairs on the board (one room in 3, not with a north door) with a stepped warm glow. Next: B sand drifts.
 
 2026-10-24: owner: sconces "look great" → A DONE. B (sand drifts) prompt drafted.
+
+2026-10-24: B sand drifts: rd_pro__topdown with room refs + wall palette gave a tiny block (32 × 16) and one-colour wedges (48 × 24); owner: "absolute garbage, its just a flat brown spot". Parked; $0.54 spent.
