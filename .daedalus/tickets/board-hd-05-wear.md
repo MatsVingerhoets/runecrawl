@@ -20,3 +20,5 @@ Acceptance criteria:
 2026-10-23: owner likes A–D, not E. Order: A sconce (+ flame loop + light pool) → B sand drifts → C sand trickle → D scarab. A step 1 drafted: `art/gen/candidates/ambience-sconce-take1.json` (tile_object 16 × 24, 2 takes, $0.12, palette `sconce_palette.png` = white + outline + the 10 wall stones + the chest brass + 4 flame tones); placed in the top wall band between two glyph panels. Awaiting the owner.
 
 2026-10-24: A done pending the owner's look: sconce pairs on the board (one room in 3, not with a north door) with a stepped warm glow. Next: B sand drifts.
+
+2026-10-24: owner: sconces "look great" → A DONE. B (sand drifts) prompt drafted.
