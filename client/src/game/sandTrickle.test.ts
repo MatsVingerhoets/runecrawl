@@ -61,15 +61,16 @@ describe('sand trickle (board-hd-05 ambience C)', () => {
 
   it('stops after its pour, and the heap lingers, then fades out', () => {
     const r = seeded(3), s = trickleState([{ x: 48, y: 12 }], 0, () => 0);
-    for (let t = 0; t <= 2600; t += 16) stepTrickle(s, t, r);
+    const over = TRICKLE.pourMs[1] + 600; // the longest pour, plus the fall
+    for (let t = 0; t <= over; t += 16) stepTrickle(s, t, r);
     expect(s.falling).toEqual([]); // the longest pour is over and every grain has landed
     const heap = s.heap.length;
     expect(heap).toBeGreaterThan(0);
     expect(heap).toBeLessThanOrEqual(TRICKLE.heapMax);
-    stepTrickle(s, 2600 + 5000, r);
-    expect(grainsOf(s, 7600).every((g) => g.alpha > 0)).toBe(true); // still there 5 s later
+    stepTrickle(s, over + 5000, r);
+    expect(grainsOf(s, over + 5000).every((g) => g.alpha > 0)).toBe(true); // still there 5 s later
     s.next = Infinity; // no new pour
-    stepTrickle(s, 2600 + TRICKLE.heapMs, r);
+    stepTrickle(s, over + TRICKLE.heapMs, r);
     expect(s.heap).toEqual([]); // gone once HEAP_MS has passed
   });
 });

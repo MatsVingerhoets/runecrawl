@@ -6,7 +6,7 @@
  * A sandy room has one or two streams on their own timers, so two pours sometimes overlap (owner 2026-10-24: more spots,
  * not more streams — then "i would like for multiple poors to still be possible"). Every few seconds a stream picks one of
  * the room's spots — a mortar groove from the top of the wall or a point on a brick's centre seam, never its last one nor
- * the other stream's — and pours for 1–2 s: first a few grains crumble loose, then a loose
+ * the other stream's — and pours for 3–5 s: first a few grains crumble loose, then a loose
  * band of grains falls at one steady speed (sand reaches its speed at once, and even pixel steps read better than an accelerating shimmer, SLYNYRD
  * Pixelblog 33) down the wall's groove and lands on the floor's first rows, right at the wall's foot. Landed grains stay
  * as a faint heap for HEAP_MS, then fade. Pure: the board draws `grainsOf` each frame.
@@ -48,13 +48,14 @@ export const TRICKLE = {
   /** the crumble that starts a pour: this many grains at once, up to 1 px either side, slower */
   crumble: 3,
   crumbleSpeed: 0.018,
-  pourMs: [1000, 2000],
+  /** how long a pour lasts (owner 2026-10-24: "make the poors last longer", was 1–2 s) */
+  pourMs: [3000, 5000],
   /** the quiet between pours */
   gapMs: [7000, 12000],
   /** a landed grain stays this long, fading over the last `heapFadeMs`; at most `heapMax` per source */
   heapMs: 10000,
   heapFadeMs: 3000,
-  heapMax: 14,
+  heapMax: 20,
   /** the lightest wall stone + the four sand tones of art/gen/candidates/sand_palette2.png: the darker grains read as the wall's
    *  own stone crumbling (owner 2026-10-24: "reinstate the darker colors … it looking like the wall is realistic"); the density
    *  and opacity keep the stream visible */
