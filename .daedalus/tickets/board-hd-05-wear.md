@@ -24,3 +24,5 @@ Acceptance criteria:
 2026-10-24: owner: sconces "look great" → A DONE. B (sand drifts) prompt drafted.
 
 2026-10-24: B sand drifts: rd_pro__topdown with room refs + wall palette gave a tiny block (32 × 16) and one-colour wedges (48 × 24); owner: "absolute garbage, its just a flat brown spot". Parked; $0.54 spent.
+
+2026-10-24: C sand trickle: RD still (row 66) too big/messy; owner wants "periodically small streams" → board-drawn 1-px grain prototype at /art/trickle-live.html, awaiting the owner.

@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sand trickle — periodic thin streams (prototype)</title>
+<style>
+  body { background: #111; color: #ddd; font: 14px system-ui, sans-serif; margin: 24px; }
+  .row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  canvas { image-rendering: pixelated; display: block; border: 1px solid #333; }
+  label { display: block; margin: 6px 0 14px; color: #aaa; max-width: 640px; }
+  button { font: inherit; padding: 4px 12px; margin-right: 8px; }
+  button.on { background: #e8c25a; }
+</style>
+<h3>Sand trickle — thin streams now and then (board-drawn 1-px grains, sand palette tones)</h3>
+<p><button data-gap="2500">Often (every ~3 s, for judging)</button><button data-gap="7000" class="on">Normal (every ~7–12 s)</button></p>
+<div class="row">
+  <div><canvas id="b2" width="320" height="320"></canvas><label>×2 (about board size)</label></div>
+  <div><canvas id="b4" width="640" height="640"></canvas><label>×4 — two cracks in the top wall (brick gaps either side of the doorway); each pours a 1-px stream for 1–2 s at random times, then stops. The grains land at the foot of the wall and fade.</label></div>
+</div>
+<script>
+// board-hd-05 ambience C prototype (owner 2026-10-24: "periodically small streams of sand, not these big things"): grains of
+// 1 art px in three sand tones of sand_palette2, falling from a crack at the band's foot onto the floor's top row.
+const TONES = ['#af825a', '#c19971', '#d0b08a'];
+const CRACKS = [{ x: 48, y: 22 }, { x: 107, y: 22 }]; // art px in the 160 cell: the lower edge of the top band
+const FALL = 9; // px from the crack to the floor where the grains land
+const G = 0.00009; // px / ms² — a grain needs ~ 450 ms for the fall
+let GAP = 7000;
+for (const b of document.querySelectorAll('button')) b.onclick = () => { GAP = +b.dataset.gap; document.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); };
+const bg = new Image(); bg.src = 'sand-room-bg.png';
+const streams = CRACKS.map((c, i) => ({ ...c, next: 800 + i * 1900, end: 0 }));
+let grains = [], landed = [];
+const ctxs = [['b2', 2], ['b4', 4]].map(([id, S]) => { const c = document.getElementById(id).getContext('2d'); c.imageSmoothingEnabled = false; return [c, S]; });
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(50, now - last); last = now;
+  for (const s of streams) {
+    if (now >= s.next && now > s.end) { s.end = now + 1000 + Math.random() * 1000; s.next = s.end + GAP + Math.random() * GAP * 0.7; }
+    if (now < s.end && Math.random() < dt / 45) { // a grain about every 45 ms while it pours (a broken 1-px line)
+      const fade = Math.min(1, (s.end - now) / 300); // thins out at the end
+      if (Math.random() < fade) grains.push({ x: s.x + (Math.random() < 0.12 ? (Math.random() < 0.5 ? -1 : 1) : 0), y: s.y, v: 0, floor: s.y + FALL, c: TONES[(Math.random() * 3) | 0] });
+    }
+  }
+  for (const g of grains) { g.v += G * dt; g.y += g.v * dt; }
+  for (const g of grains.filter((g) => g.y >= g.floor)) landed.push({ x: g.x + (Math.random() < 0.3 ? (Math.random() < 0.5 ? -1 : 1) : 0), y: g.floor, c: g.c, t: now });
+  grains = grains.filter((g) => g.y < g.floor);
+  landed = landed.filter((l) => now - l.t < 1400);
+  for (const [c, S] of ctxs) {
+    c.drawImage(bg, 0, 0, 160 * S, 160 * S);
+    for (const g of grains) { c.fillStyle = g.c; c.fillRect(g.x * S, Math.floor(g.y) * S, S, S); }
+    for (const l of landed) { c.globalAlpha = 1 - (now - l.t) / 1400; c.fillStyle = l.c; c.fillRect(l.x * S, l.y * S, S, S); }
+    c.globalAlpha = 1;
+  }
+  requestAnimationFrame(frame);
+}
+bg.decode().then(() => requestAnimationFrame(frame));
+</script>
