@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sand drift — RD takes 2 (48 × 24) in a room</title>
+<style>
+  body { background: #111; color: #ddd; font: 14px system-ui, sans-serif; margin: 24px; }
+  .row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  canvas { image-rendering: pixelated; display: block; border: 1px solid #333; }
+  label { display: block; margin: 6px 0 14px; color: #aaa; max-width: 640px; }
+</style>
+<h3>Sand drift — PROMPTS row 65, both takes in a real room (1× room shot)</h3>
+<div class="row">
+  <div><canvas id="b2" width="320" height="320"></canvas><label>×2 (about board size)</label></div>
+  <div><canvas id="b4" width="640" height="640"></canvas><label>×4 — take 1 along the foot of the bottom wall (left corner), take 2 in the bottom-right corner. Both are one flat colour (#976b49): the wall palette has no tone lighter than that, so RD could not shade the sand.</label></div>
+</div>
+<script>
+const bg = new Image(), t0 = new Image(), t1 = new Image();
+bg.src = 'sand-room-bg.png'; t0.src = 'sand-take2-0.png'; t1.src = 'sand-take2-1.png';
+Promise.all([bg.decode(), t0.decode(), t1.decode()]).then(() => {
+  for (const [id, S] of [['b2', 2], ['b4', 4]]) {
+    const c = document.getElementById(id).getContext('2d');
+    c.imageSmoothingEnabled = false;
+    c.drawImage(bg, 0, 0, 160 * S, 160 * S);
+    c.drawImage(t0, 16 * S, (144 - 24) * S, 48 * S, 24 * S); // art rows 9–23: the drift's foot on the floor's last row
+    c.drawImage(t1, (144 - 21) * S, (144 - 22) * S, 48 * S, 24 * S); // art cols 0–20: tucked into the corner
+  }
+});
+</script>
