@@ -40,3 +40,5 @@ Acceptance criteria:
 2026-10-24: owner: duration "somewhat random between a min and a max" → `TRICKLE.pourMs` [2000, 8000], picked evenly per pour (3–5 s read as one length). Live: 3.5–7.9 s over 15 pours.
 
 2026-10-24: owner: colours "a bit more like the gaps … so it looks like the trickle was a part of it", a bit lighter to stay visible → tones from the wall art's own ramp between the mortar (#2c2016 / #3d2c1e) and the stone (#825c3f): #5b432e #634630 #6d4e35 #77553a (a darker try, #4b3524…#6d4e35, vanished into the groove). In stills it reads as the groove itself; the motion is what shows it. Captures /art/trickle-mortar-room.png, /art/trickle-mortar-hall.png.
+
+2026-10-24: owner: mortar tones "too invisible now. make it lighter" → #8c6444 #966b49 (wall stone + highlight) + #af825a #c19971 (darkest sand tones). Capture /art/trickle-stone-v1.png (room + hallway).
