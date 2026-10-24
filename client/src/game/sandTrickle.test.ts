@@ -71,6 +71,15 @@ describe('sand trickle (board-hd-05 ambience C)', () => {
     expect(s.heap.every((l) => l.y >= floor && l.y < floor + TRICKLE.heapRows)).toBe(true);
   });
 
+  it('pour lengths spread over the whole [min, max] range', () => {
+    const r = seeded(9), s = trickleState([{ x: 39, y: 2 }], 0, () => 0), lengths: number[] = [];
+    for (let t = 0; t < 600000; t += 50) { const before = s.end; stepTrickle(s, t, r); if (s.end !== before) lengths.push(s.end - t); }
+    expect(lengths.every((l) => l >= TRICKLE.pourMs[0] && l <= TRICKLE.pourMs[1])).toBe(true);
+    const span = TRICKLE.pourMs[1] - TRICKLE.pourMs[0];
+    expect(Math.min(...lengths)).toBeLessThan(TRICKLE.pourMs[0] + span / 4); // short ones…
+    expect(Math.max(...lengths)).toBeGreaterThan(TRICKLE.pourMs[1] - span / 4); // …and long ones
+  });
+
   it('stops after its pour, and the heap lingers, then fades out', () => {
     const r = seeded(3), s = trickleState([{ x: 48, y: 12 }], 0, () => 0);
     const over = TRICKLE.pourMs[1] + 600; // the longest pour, plus the fall
@@ -79,9 +88,9 @@ describe('sand trickle (board-hd-05 ambience C)', () => {
     const heap = s.heap.length;
     expect(heap).toBeGreaterThan(0);
     expect(heap).toBeLessThanOrEqual(TRICKLE.heapMax);
+    s.next = Infinity; // no new pour
     stepTrickle(s, over + 5000, r);
     expect(grainsOf(s, over + 5000).every((g) => g.alpha > 0)).toBe(true); // still there 5 s later
-    s.next = Infinity; // no new pour
     stepTrickle(s, over + TRICKLE.heapMs, r);
     expect(s.heap).toEqual([]); // gone once HEAP_MS has passed
   });

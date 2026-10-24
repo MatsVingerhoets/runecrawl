@@ -6,7 +6,7 @@
  * A sandy room has one or two streams on their own timers, so two pours sometimes overlap (owner 2026-10-24: more spots,
  * not more streams — then "i would like for multiple poors to still be possible"). Every few seconds a stream picks one of
  * the room's spots — a mortar groove from the top of the wall or a point on a brick's centre seam, never its last one nor
- * the other stream's — and pours for 3–5 s: first a few grains crumble loose, then a loose
+ * the other stream's — and pours for 2–8 s: first a few grains crumble loose, then a loose
  * band of grains falls at one steady speed (sand reaches its speed at once, and even pixel steps read better than an accelerating shimmer, SLYNYRD
  * Pixelblog 33) down the wall's groove and lands on the floor's first rows, right at the wall's foot. Landed grains stay
  * as a faint heap for HEAP_MS, then fade. Pure: the board draws `grainsOf` each frame.
@@ -58,8 +58,9 @@ export const TRICKLE = {
   /** the crumble that starts a pour: this many grains at once, up to 1 px either side, slower */
   crumble: 3,
   crumbleSpeed: 0.018,
-  /** how long a pour lasts (owner 2026-10-24: "make the poors last longer", was 1–2 s) */
-  pourMs: [3000, 5000],
+  /** how long a pour lasts, [min, max], picked evenly per pour (owner 2026-10-24: "make the poors last longer" (was 1–2 s),
+   *  then "somewhat random between a min and a max" — 3–5 s read as one length, so the range is wide) */
+  pourMs: [2000, 8000],
   /** the quiet between pours */
   gapMs: [7000, 12000],
   /** a landed grain stays this long, fading over the last `heapFadeMs`; at most `heapMax` per source */

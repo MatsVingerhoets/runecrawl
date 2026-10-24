@@ -36,3 +36,5 @@ Acceptance criteria:
 2026-10-24: owner: "make the poors last longer" → pours 3–5 s (was 1–2 s), gaps unchanged (7–12 s), heap cap 20 grains (was 14). Live: pours measured 3.1–4.8 s.
 
 2026-10-24: owner: "make it so this works in the hallways" → horizontal corridors: one in TRICKLE_SHARE (by `${from}:h`), one stream, from the two full-height grooves where the wall meets the end blocks (corridor x 15 / 32, y 2), landing on its own floor row (corridor y 20; `TrickleSource.floor`). Vertical corridors have only side walls, so no sand. Capture /art/trickle-hallway-v1.png.
+
+2026-10-24: owner: duration "somewhat random between a min and a max" → `TRICKLE.pourMs` [2000, 8000], picked evenly per pour (3–5 s read as one length). Live: 3.5–7.9 s over 15 pours.
