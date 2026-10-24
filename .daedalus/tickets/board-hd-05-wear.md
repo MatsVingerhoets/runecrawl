@@ -28,3 +28,5 @@ Acceptance criteria:
 2026-10-24: C sand trickle: RD still (row 66) too big/messy; owner wants "periodically small streams" → board-drawn 1-px grain prototype at /art/trickle-live.html, awaiting the owner.
 
 2026-10-24: C on the board (dev builds only): sandTrickle.ts + trickleTicker; awaiting the owner. Then event triggers.
+
+2026-10-24: owner: never more streams at once, but more spots → one pour schedule per sandy room; each pour picks one of 10 spots (grooves x 39/70/89/111/137 from y 2, seam points x 44/52/62/94/104 at y 12; a north door removes x 56–103), never the same spot twice in a row. Live check: max 1 pour per room. Captures /art/trickle-board-v4-spots(-b).png. Awaiting the owner.

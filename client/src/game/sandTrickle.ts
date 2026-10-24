@@ -3,31 +3,30 @@
  * these big things"; prototype /art/trickle-live.html v1–v5, then the critique's fixes: judge it on the real board, steady
  * steps, a crumble at the source, a heap that lingers).
  *
- * Every few seconds a source pours for 1–2 s: first a few grains crumble loose, then a loose band of grains falls at one
- * steady speed (sand reaches its speed at once, and even pixel steps read better than an accelerating shimmer, SLYNYRD
+ * One pour at a time per room (owner 2026-10-24: "i dont want more at the same time but maybe more spots which they can
+ * spawn from"): every few seconds the room picks one of its spots — a mortar groove from the top of the wall or a point on a
+ * brick's centre seam, never the last one again — and it pours for 1–2 s: first a few grains crumble loose, then a loose
+ * band of grains falls at one steady speed (sand reaches its speed at once, and even pixel steps read better than an accelerating shimmer, SLYNYRD
  * Pixelblog 33) down the wall's groove and lands on the floor's first rows, right at the wall's foot. Landed grains stay
  * as a faint heap for HEAP_MS, then fade. Pure: the board draws `grainsOf` each frame.
  */
 import { hash, type Doors } from './roomKit';
 
-/** Art px in the 160 cell; `wall_top_01` sits at x 16 with its vertical mortar grooves at cell x 39 / 111 (beside the
- *  lotus and eye panels, from the top of the band) and its horizontal centre seam at y 12 (the bricks either side). */
+/** Art px in the 160 cell; `wall_top_01` sits at x 16 with its vertical mortar grooves at cell x 39 / 70 / 89 / 111 / 137
+ *  (the edges of the lotus, ankh and eye panels; sand runs down them from the top of the band) and the horizontal centre
+ *  seam at y 12 of the plain bricks (x 40–69 and 90–110). */
 export interface TrickleSource { x: number; y: number }
-export const TRICKLE_GROOVES: readonly TrickleSource[] = [{ x: 39, y: 2 }, { x: 111, y: 2 }];
-export const TRICKLE_SEAMS: readonly TrickleSource[] = [{ x: 48, y: 12 }, { x: 100, y: 12 }];
+export const TRICKLE_GROOVES: readonly TrickleSource[] = [39, 70, 89, 111, 137].map((x) => ({ x, y: 2 }));
+export const TRICKLE_SEAMS: readonly TrickleSource[] = [44, 52, 62, 94, 104].map((x) => ({ x, y: 12 }));
 /** A north doorway covers x 56–103 of the band. */
 const DOOR_SPAN = [56, 103] as const;
 /** One room in TRICKLE_SHARE gets sand (never one with sconces: one ambience per room). */
 export const TRICKLE_SHARE = 4;
 
-/** The room's sources: one or two grooves / seams, picked by the room's key; none in most rooms. */
+/** The spots a sandy room pours from (every groove and seam point a north doorway leaves free); none in most rooms. */
 export function trickleSources(key: string, doors: Doors, hasSconces: boolean): TrickleSource[] {
-  const h = hash(key + ':trickle');
-  if (hasSconces || h % TRICKLE_SHARE !== 0) return [];
-  const free = [...TRICKLE_GROOVES, ...TRICKLE_SEAMS].filter((s) => !doors.north || s.x < DOOR_SPAN[0] || s.x > DOOR_SPAN[1]);
-  const first = free[(h >>> 4) % free.length]!;
-  const second = free.filter((s) => s !== first)[(h >>> 8) % (free.length - 1)];
-  return (h >>> 12) % 2 && second ? [first, second] : [first];
+  if (hasSconces || hash(key + ':trickle') % TRICKLE_SHARE !== 0) return [];
+  return [...TRICKLE_GROOVES, ...TRICKLE_SEAMS].filter((s) => !doors.north || s.x < DOOR_SPAN[0] || s.x > DOOR_SPAN[1]);
 }
 
 export const TRICKLE = {
@@ -59,19 +58,21 @@ export const TRICKLE = {
 
 interface Grain { x: number; y0: number; born: number; speed: number; tone: number; alpha: number }
 interface Landed { x: number; y: number; tone: number; alpha: number; at: number }
-export interface TrickleState { src: TrickleSource; next: number; end: number; lastGrain: number; falling: Grain[]; heap: Landed[] }
+export interface TrickleState { spots: readonly TrickleSource[]; src: TrickleSource; next: number; end: number; lastGrain: number; falling: Grain[]; heap: Landed[] }
 
 const between = (r: () => number, [a, b]: readonly [number, number]) => a + r() * (b - a);
 
-/** A source's state; its first pour starts within one gap from `now` (sources never pour in step). */
-export function trickleState(src: TrickleSource, now: number, r: () => number = Math.random): TrickleState {
-  return { src, next: now + r() * TRICKLE.gapMs[1], end: 0, lastGrain: 0, falling: [], heap: [] };
+/** A room's sand: its spots, and its first pour within one gap from `now`. */
+export function trickleState(spots: readonly TrickleSource[], now: number, r: () => number = Math.random): TrickleState {
+  return { spots, src: spots[0]!, next: now + r() * TRICKLE.gapMs[1], end: 0, lastGrain: 0, falling: [], heap: [] };
 }
 
-/** Advance a source to `now`: start / stop pours, drop grains, land them, age the heap. */
+/** Advance a room's sand to `now`: start / stop pours (each from a fresh spot), drop grains, land them, age the heap. */
 export function stepTrickle(s: TrickleState, now: number, r: () => number = Math.random): void {
   const grain = (dx: number, speed: number, born = now): Grain => ({ x: s.src.x + dx, y0: s.src.y, born, speed, tone: TRICKLE.tones[Math.floor(r() * TRICKLE.tones.length)]!, alpha: between(r, TRICKLE.alpha) });
-  if (now >= s.next && now >= s.end) { // a pour starts with a crumble
+  if (now >= s.next && now >= s.end) { // a pour starts with a crumble, at a spot other than the last one
+    const others = s.spots.length > 1 ? s.spots.filter((p) => p !== s.src) : s.spots;
+    s.src = others[Math.floor(r() * others.length)]!;
     s.end = now + between(r, TRICKLE.pourMs);
     s.next = s.end + between(r, TRICKLE.gapMs);
     s.lastGrain = now;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { grainsOf, stepTrickle, TRICKLE, TRICKLE_SHARE, trickleSources, trickleState } from './sandTrickle';
+import { grainsOf, stepTrickle, TRICKLE, TRICKLE_GROOVES, TRICKLE_SEAMS, TRICKLE_SHARE, trickleSources, trickleState } from './sandTrickle';
 
 const open = { north: false, east: true, south: true, west: true };
 const keys = Array.from({ length: 400 }, (_, i) => `toa:room-${i}`);
@@ -7,17 +7,17 @@ const keys = Array.from({ length: 400 }, (_, i) => `toa:room-${i}`);
 const seeded = (seed: number) => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
 
 describe('sand trickle (board-hd-05 ambience C)', () => {
-  it('sand in about one room in TRICKLE_SHARE, one or two sources, never with sconces or in a north doorway', () => {
+  it('sand in about one room in TRICKLE_SHARE, from every groove and seam spot, never with sconces or in a north doorway', () => {
     const sandy = keys.filter((k) => trickleSources(k, open, false).length);
     expect(sandy.length / keys.length).toBeGreaterThan(0.75 / TRICKLE_SHARE);
     expect(sandy.length / keys.length).toBeLessThan(1.25 / TRICKLE_SHARE);
-    expect(new Set(sandy.map((k) => trickleSources(k, open, false).length))).toEqual(new Set([1, 2]));
+    expect(trickleSources(sandy[0]!, open, false)).toHaveLength(TRICKLE_GROOVES.length + TRICKLE_SEAMS.length);
     expect(keys.filter((k) => trickleSources(k, open, true).length)).toEqual([]);
     for (const k of keys) for (const s of trickleSources(k, { ...open, north: true }, false)) expect(s.x < 56 || s.x > 103).toBe(true);
   });
 
   it('pours with a crumble, falls in steady whole-pixel steps, and lands at the foot of the wall', () => {
-    const r = seeded(7), s = trickleState({ x: 39, y: 2 }, 0, () => 0);
+    const r = seeded(7), s = trickleState([{ x: 39, y: 2 }], 0, () => 0);
     stepTrickle(s, 0, r);
     expect(s.falling.length).toBe(TRICKLE.crumble); // the crumble comes first
     for (let t = 0; t <= 1500; t += 16) stepTrickle(s, t, r);
@@ -31,15 +31,29 @@ describe('sand trickle (board-hd-05 ambience C)', () => {
   });
 
   it('keeps its grains evenly spaced even when frames are slow (no clumps)', () => {
-    const s = trickleState({ x: 39, y: 2 }, 0, () => 0);
+    const s = trickleState([{ x: 39, y: 2 }], 0, () => 0);
     stepTrickle(s, 0, () => 0.5);
     stepTrickle(s, 400, () => 0.5); // one slow frame: ten grains due at once
     const rows = grainsOf(s, 400).filter((g) => g.y >= 2).map((g) => g.y);
     expect(new Set(rows).size).toBeGreaterThan(5);
   });
 
+  it('one pour at a time, each from a different spot than the last', () => {
+    const spots = trickleSources(keys.find((k) => trickleSources(k, open, false).length)!, open, false);
+    const r = seeded(11), s = trickleState(spots, 0, () => 0), used: number[] = [];
+    let pouring = 0;
+    for (let t = 0; t < 120000; t += 50) {
+      const before = s.end;
+      stepTrickle(s, t, r);
+      if (s.end !== before) { used.push(spots.indexOf(s.src)); expect(t >= pouring).toBe(true); pouring = s.end; } // never while one pours
+    }
+    expect(used.length).toBeGreaterThan(6);
+    used.slice(1).forEach((u, i) => expect(u).not.toBe(used[i]));
+    expect(new Set(used).size).toBeGreaterThan(4); // the spots get spread around
+  });
+
   it('stops after its pour, and the heap lingers, then fades out', () => {
-    const r = seeded(3), s = trickleState({ x: 48, y: 12 }, 0, () => 0);
+    const r = seeded(3), s = trickleState([{ x: 48, y: 12 }], 0, () => 0);
     for (let t = 0; t <= 2600; t += 16) stepTrickle(s, t, r);
     expect(s.falling).toEqual([]); // the longest pour is over and every grain has landed
     const heap = s.heap.length;

@@ -880,7 +880,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
         if (TRICKLE_ON && mc.trickles.length) { // board-hd-05 ambience C (dev builds only until the owner approves it on the board)
           const key = `${lab.id}:${x},${y}`, now = performance.now();
-          const states = scene.trickles.get(key) ?? mc.trickles.map((src) => trickleState(src, now));
+          const states = scene.trickles.get(key) ?? [trickleState(mc.trickles, now)]; // one pour at a time, from any of its spots
           scene.trickles.set(key, states);
           const g = new Graphics();
           g.position.set(o.x, o.y);
