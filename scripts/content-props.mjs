@@ -99,6 +99,9 @@ const SHEETS = {
   // scripts/mimic-breathe-fix.mjs; `pick` skips frame 3 (the only 2-px lid lift), the box = content_mimic_06's columns, floor
   // row 43, one row of headroom for the lid — APPROVED
   content_mimic_06: { take: 'anim/content_mimic-breathe-take1-fixed.png', n: 48, cols: 4, rows: 2, box: [8, 15, 38, 43], pick: [0, 1, 2, 4, 5, 6, 7] },
+  // board-hd-05 ambience A (owner 2026-10-24: "normal is good, i like it"): the wall sconce's RD flame loop (take 2 of the still,
+  // no outline); the box = the sconce's columns, the flame's highest row to the stick's foot — APPROVED
+  ambience_sconce: { take: 'anim/ambience-sconce-flame-take1-0.png', n: 32, cols: 4, rows: 2, box: [12, 5, 19, 27] },
 };
 for (const [base, { take, n, cols, rows, box, pick }] of Object.entries(SHEETS)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));

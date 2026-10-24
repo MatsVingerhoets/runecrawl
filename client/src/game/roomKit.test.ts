@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE } from './roomKit';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -743,5 +743,33 @@ describe('room light (crypt-06)', () => {
     const full = roomLight(light, coffin, LIGHT_STEPS);
     expect(area(full)).toBeGreaterThan(area(runs) * 1.25);
     expect(pool(full)[0]!.alpha).toBeGreaterThan(pool(runs)[0]!.alpha);
+  });
+});
+
+describe('wall sconces (board-hd-05 ambience A)', () => {
+  const keys = Array.from({ length: 300 }, (_, i) => `toa:room-${i}`);
+  const noNorth = { north: false, east: true, south: true, west: true };
+  it('a pair in the top band of about one room in three, each centred in a brick gap, flames out of step, never without the art', () => {
+    const lit = keys.filter((k) => sconceParts(k, SCONCE_FRAMES, noNorth).length);
+    expect(lit.length / keys.length).toBeGreaterThan(0.8 / SCONCE_SHARE);
+    expect(lit.length / keys.length).toBeLessThan(1.2 / SCONCE_SHARE);
+    const [l, r] = sconceParts(lit[0]!, SCONCE_FRAMES, noNorth);
+    [l, r].forEach((p, i) => { const [a, b] = SCONCE_GAPS[i]!; expect(Math.abs(p!.x + SCONCE.w / 2 - (a + b + 1) / 2)).toBeLessThanOrEqual(1); });
+    expect(l).toMatchObject({ y: 0, frames: SCONCE_FRAMES, fps: SCONCE_FPS, phase: 0 });
+    expect(r!.phase).not.toBe(l!.phase);
+    expect(l!.y + l!.h).toBeLessThanOrEqual(WALL_TOP); // inside the top wall band
+    expect(sconceParts(lit[0]!, SCONCE_FRAMES.slice(1), noNorth)).toEqual([]);
+  });
+  it('never in a room with a north doorway (it takes most of both gaps)', () => {
+    expect(SCONCE_X.some((x) => x + SCONCE.w > DOOR_X && x < DOOR_X + DOOR)).toBe(true);
+    expect(keys.filter((k) => sconceParts(k, SCONCE_FRAMES).length)).toEqual([]);
+  });
+  it('glows in warm stepped rings round its flame, brightest in the middle, inside the cell', () => {
+    const runs = sconceGlow({ x: SCONCE_X[0], y: 0, ...SCONCE });
+    const at = (x: number, y: number) => runs.find((r) => r.y === y && x >= r.x && x < r.x + r.w)?.alpha ?? 0;
+    expect(at(SCONCE_X[0] + 4, 5)).toBeGreaterThan(at(SCONCE_X[0] + 4, 18));
+    expect(at(SCONCE_X[0] + 4, 18)).toBeGreaterThan(0);
+    expect(runs.every((r) => r.x >= 0 && r.y >= 0 && r.x + r.w <= CELL)).toBe(true);
+    expect(new Set(runs.map((r) => r.alpha)).size).toBe(SCONCE_GLOW.rings.length);
   });
 });

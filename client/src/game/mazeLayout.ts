@@ -10,7 +10,7 @@
  * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
-import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, resolveContent, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
+import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, resolveContent, sconceParts, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
@@ -120,13 +120,15 @@ export function mazeLayout(
         : { type: 'empty', label: '' };
       const doors = { north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0) };
       const content = configParts(config);
+      const sconces = sconceParts(key, available, doors);
       cells.push({
         x, y, id: r?.id, state, key, ...(intel ? { intel } : {}),
         ...doors,
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
         level: wearLevelFor(key),
         // room-types-17: no wear under a room's props (a rubble pile under the tool rack)
-        overlays: state === 'unknown' ? [] : overlayParts(key, overlayNames, doors).filter((o) => !content.some((c) => o.x < c.x + c.w && c.x < o.x + o.w && o.y < c.y + c.h && c.y < o.y + o.h)),
+        // board-hd-05: the wall sconces first, and no wear under them either
+        overlays: state === 'unknown' ? [] : [...sconces, ...overlayParts(key, overlayNames, doors).filter((o) => ![...content, ...sconces].some((c) => o.x < c.x + c.w && c.x < o.x + o.w && o.y < c.y + c.h && c.y < o.y + o.h))],
         config,
         content,
       });

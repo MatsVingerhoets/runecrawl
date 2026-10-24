@@ -13846,6 +13846,63 @@
       "optional": true
     },
     {
+      "name": "ambience_sconce_f00",
+      "file": "ambience_sconce_f00.png",
+      "w": 8,
+      "h": 23,
+      "optional": true,
+      "$comment": "board-hd-05 ambience A: the wall sconce (rd_tile__tile_object take 2, no outline; PROMPTS batch 19 row 62) and its RD flame loop (row 63; owner: \"normal is good, i like it\"), sliced by scripts/content-props.mjs; a pair in the top wall band of one room in three (roomKit sconceParts)."
+    },
+    {
+      "name": "ambience_sconce_f01",
+      "file": "ambience_sconce_f01.png",
+      "w": 8,
+      "h": 23,
+      "optional": true
+    },
+    {
+      "name": "ambience_sconce_f02",
+      "file": "ambience_sconce_f02.png",
+      "w": 8,
+      "h": 23,
+      "optional": true
+    },
+    {
+      "name": "ambience_sconce_f03",
+      "file": "ambience_sconce_f03.png",
+      "w": 8,
+      "h": 23,
+      "optional": true
+    },
+    {
+      "name": "ambience_sconce_f04",
+      "file": "ambience_sconce_f04.png",
+      "w": 8,
+      "h": 23,
+      "optional": true
+    },
+    {
+      "name": "ambience_sconce_f05",
+      "file": "ambience_sconce_f05.png",
+      "w": 8,
+      "h": 23,
+      "optional": true
+    },
+    {
+      "name": "ambience_sconce_f06",
+      "file": "ambience_sconce_f06.png",
+      "w": 8,
+      "h": 23,
+      "optional": true
+    },
+    {
+      "name": "ambience_sconce_f07",
+      "file": "ambience_sconce_f07.png",
+      "w": 8,
+      "h": 23,
+      "optional": true
+    },
+    {
       "name": "content_chest_rays_f00",
       "file": "content_chest_rays_f00.png",
       "w": 40,

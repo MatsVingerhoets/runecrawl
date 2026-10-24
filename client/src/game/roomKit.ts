@@ -1065,6 +1065,40 @@ export function groundShadow(p: Rect & { name?: string }): Rect[] {
 /** room-types-17: special-room sprites that are standing FIGURES, not objects — drawn on the enemy slot (40 × 48, on the floor), like a monster. */
 export const SPECIAL_FIGURES: ReadonlySet<string> = new Set(['content_joker_f00', 'content_joker_01']); // the sinister jester (owner 2026-10-17)
 
+/**
+ * board-hd-05 ambience A (owner 2026-10-23: rooms should feel "more cohesive or alive"; sconce + flame approved 2026-10-24): a pair
+ * of RD wall sconces in the top wall band of one room in SCONCE_SHARE, each centred in a plain brick gap of `wall_top_01` (x 40–69
+ * and 90–110, either side of the ankh panel), their flames out of step. A north doorway (x 56–103) takes most of both gaps, so
+ * those rooms get none. Each throws a small warm glow (`sconceGlow`).
+ */
+export const SCONCE_FRAMES = Array.from({ length: 8 }, (_, f) => `ambience_sconce_f${String(f).padStart(2, '0')}`);
+export const SCONCE_FPS = 8;
+export const SCONCE = { w: 8, h: 23 } as const;
+export const SCONCE_X = [50, 96] as const;
+/** The plain brick gaps of the top band (cell x, inclusive) the sconces stand in. */
+export const SCONCE_GAPS = [[40, 69], [90, 110]] as const;
+export const SCONCE_SHARE = 3;
+export function sconceParts(key: string, available: readonly string[], doors: Doors = ALL_DOORS): Part[] {
+  if (doors.north || !SCONCE_FRAMES.every((n) => available.includes(n)) || hash(key + ':sconce') % SCONCE_SHARE !== 0) return [];
+  return SCONCE_X.map((x, i) => ({ name: SCONCE_FRAMES[0]!, x, y: 0, ...SCONCE, layer: 'overlay', frames: SCONCE_FRAMES, fps: SCONCE_FPS, phase: i * 3 }));
+}
+/** The sconce's glow: stepped warm rings round its flame (pixel art, no gradient), over the wall and the floor's top edge. */
+export const SCONCE_GLOW = { color: 0xffa040, cy: 6, rings: [{ r: 7, alpha: 0.26 }, { r: 13, alpha: 0.16 }, { r: 20, alpha: 0.09 }, { r: 28, alpha: 0.04 }] } as const;
+export function sconceGlow(p: Rect): LightRect[] {
+  const cx = p.x + p.w / 2, cy = p.y + SCONCE_GLOW.cy, R = SCONCE_GLOW.rings.at(-1)!.r;
+  const runs: LightRect[] = [];
+  for (let y = Math.max(0, Math.floor(cy - R)); y < Math.min(CELL, Math.ceil(cy + R)); y++) {
+    let start = 0, cur: number | undefined;
+    for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(CELL, Math.ceil(cx + R)); x++) {
+      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+      const a = x < Math.min(CELL, Math.ceil(cx + R)) ? SCONCE_GLOW.rings.find((r) => d < r.r)?.alpha : undefined;
+      if (a === cur) continue;
+      if (cur !== undefined) runs.push({ x: start, y, w: x - start, h: 1, color: SCONCE_GLOW.color, alpha: cur });
+      start = x; cur = a;
+    }
+  }
+  return runs;
+}
 /** room-types-07: how far the bait mimic and the enemy step apart from the centre (mimic 36–68, enemy 76–116 on a 160 cell). */
 export const BAIT_PAIR_SHIFT = 16;
 
