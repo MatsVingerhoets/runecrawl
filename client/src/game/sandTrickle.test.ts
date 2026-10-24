@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { grainsOf, stepTrickle, TRICKLE, TRICKLE_GROOVES, TRICKLE_SEAMS, TRICKLE_SHARE, trickleSources, trickleState } from './sandTrickle';
+import { grainsOf, stepTrickle, TRICKLE, TRICKLE_GROOVES, TRICKLE_SEAMS, TRICKLE_SHARE, trickleSources, trickleState, trickleStreams } from './sandTrickle';
 
 const open = { north: false, east: true, south: true, west: true };
 const keys = Array.from({ length: 400 }, (_, i) => `toa:room-${i}`);
@@ -38,18 +38,25 @@ describe('sand trickle (board-hd-05 ambience C)', () => {
     expect(new Set(rows).size).toBeGreaterThan(5);
   });
 
-  it('one pour at a time, each from a different spot than the last', () => {
+  it('one or two streams a room; they may overlap, never on one spot, and each moves to a new spot every pour', () => {
+    expect(new Set(keys.map(trickleStreams))).toEqual(new Set([1, 2]));
     const spots = trickleSources(keys.find((k) => trickleSources(k, open, false).length)!, open, false);
-    const r = seeded(11), s = trickleState(spots, 0, () => 0), used: number[] = [];
-    let pouring = 0;
-    for (let t = 0; t < 120000; t += 50) {
-      const before = s.end;
-      stepTrickle(s, t, r);
-      if (s.end !== before) { used.push(spots.indexOf(s.src)); expect(t >= pouring).toBe(true); pouring = s.end; } // never while one pours
+    const r = seeded(11), streams = [trickleState(spots, 0, r), trickleState(spots, 0, r)], used: number[][] = [[], []];
+    let overlaps = 0;
+    for (let t = 0; t < 300000; t += 50) {
+      streams.forEach((s, i) => {
+        const before = s.end;
+        stepTrickle(s, t, r, streams.filter((o) => o !== s).map((o) => o.src));
+        if (s.end !== before) used[i]!.push(spots.indexOf(s.src));
+      });
+      if (streams.every((s) => t < s.end)) { overlaps++; expect(streams[0]!.src).not.toBe(streams[1]!.src); }
     }
-    expect(used.length).toBeGreaterThan(6);
-    used.slice(1).forEach((u, i) => expect(u).not.toBe(used[i]));
-    expect(new Set(used).size).toBeGreaterThan(4); // the spots get spread around
+    expect(overlaps).toBeGreaterThan(0); // two pours at once still happen now and then
+    for (const u of used) {
+      expect(u.length).toBeGreaterThan(10);
+      u.slice(1).forEach((x, i) => expect(x).not.toBe(u[i]));
+      expect(new Set(u).size).toBeGreaterThan(5); // the spots get spread around
+    }
   });
 
   it('stops after its pour, and the heap lingers, then fades out', () => {

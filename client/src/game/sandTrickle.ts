@@ -3,9 +3,10 @@
  * these big things"; prototype /art/trickle-live.html v1–v5, then the critique's fixes: judge it on the real board, steady
  * steps, a crumble at the source, a heap that lingers).
  *
- * One pour at a time per room (owner 2026-10-24: "i dont want more at the same time but maybe more spots which they can
- * spawn from"): every few seconds the room picks one of its spots — a mortar groove from the top of the wall or a point on a
- * brick's centre seam, never the last one again — and it pours for 1–2 s: first a few grains crumble loose, then a loose
+ * A sandy room has one or two streams on their own timers, so two pours sometimes overlap (owner 2026-10-24: more spots,
+ * not more streams — then "i would like for multiple poors to still be possible"). Every few seconds a stream picks one of
+ * the room's spots — a mortar groove from the top of the wall or a point on a brick's centre seam, never its last one nor
+ * the other stream's — and pours for 1–2 s: first a few grains crumble loose, then a loose
  * band of grains falls at one steady speed (sand reaches its speed at once, and even pixel steps read better than an accelerating shimmer, SLYNYRD
  * Pixelblog 33) down the wall's groove and lands on the floor's first rows, right at the wall's foot. Landed grains stay
  * as a faint heap for HEAP_MS, then fade. Pure: the board draws `grainsOf` each frame.
@@ -27,6 +28,11 @@ export const TRICKLE_SHARE = 4;
 export function trickleSources(key: string, doors: Doors, hasSconces: boolean): TrickleSource[] {
   if (hasSconces || hash(key + ':trickle') % TRICKLE_SHARE !== 0) return [];
   return [...TRICKLE_GROOVES, ...TRICKLE_SEAMS].filter((s) => !doors.north || s.x < DOOR_SPAN[0] || s.x > DOOR_SPAN[1]);
+}
+
+/** How many streams a sandy room has: one or two, picked by the room's key. */
+export function trickleStreams(key: string): number {
+  return 1 + ((hash(key + ':trickle') >>> 12) % 2);
 }
 
 export const TRICKLE = {
@@ -62,17 +68,18 @@ export interface TrickleState { spots: readonly TrickleSource[]; src: TrickleSou
 
 const between = (r: () => number, [a, b]: readonly [number, number]) => a + r() * (b - a);
 
-/** A room's sand: its spots, and its first pour within one gap from `now`. */
+/** One stream of a room: its spots, and its first pour within one gap from `now` (streams never pour in step). */
 export function trickleState(spots: readonly TrickleSource[], now: number, r: () => number = Math.random): TrickleState {
-  return { spots, src: spots[0]!, next: now + r() * TRICKLE.gapMs[1], end: 0, lastGrain: 0, falling: [], heap: [] };
+  return { spots, src: spots[Math.floor(r() * spots.length)]!, next: now + r() * TRICKLE.gapMs[1], end: 0, lastGrain: 0, falling: [], heap: [] };
 }
 
-/** Advance a room's sand to `now`: start / stop pours (each from a fresh spot), drop grains, land them, age the heap. */
-export function stepTrickle(s: TrickleState, now: number, r: () => number = Math.random): void {
+/** Advance a stream to `now`: start / stop pours (each from a fresh spot, not one in `taken` by the room's other streams),
+ *  drop grains, land them, age the heap. */
+export function stepTrickle(s: TrickleState, now: number, r: () => number = Math.random, taken: readonly TrickleSource[] = []): void {
   const grain = (dx: number, speed: number, born = now): Grain => ({ x: s.src.x + dx, y0: s.src.y, born, speed, tone: TRICKLE.tones[Math.floor(r() * TRICKLE.tones.length)]!, alpha: between(r, TRICKLE.alpha) });
-  if (now >= s.next && now >= s.end) { // a pour starts with a crumble, at a spot other than the last one
-    const others = s.spots.length > 1 ? s.spots.filter((p) => p !== s.src) : s.spots;
-    s.src = others[Math.floor(r() * others.length)]!;
+  if (now >= s.next && now >= s.end) { // a pour starts with a crumble, at a spot other than the last one or another stream's
+    const free = s.spots.filter((p) => p !== s.src && !taken.includes(p));
+    if (free.length) s.src = free[Math.floor(r() * free.length)]!;
     s.end = now + between(r, TRICKLE.pourMs);
     s.next = s.end + between(r, TRICKLE.gapMs);
     s.lastGrain = now;

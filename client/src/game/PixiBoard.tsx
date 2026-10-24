@@ -7,7 +7,7 @@ import { agoLabel } from './ago';
 import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Point, type RunDir } from './heroRun';
 import { HANDOFF_MS, LID_FRAMES, lidFrame, stillOpening } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
-import { grainsOf, stepTrickle, trickleState, type TrickleState } from './sandTrickle';
+import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleState } from './sandTrickle';
 import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
@@ -229,7 +229,7 @@ function trickleTicker(scene: Scene) {
       if (t.g.destroyed) continue;
       t.g.clear();
       for (const s of t.states) {
-        stepTrickle(s, now);
+        stepTrickle(s, now, Math.random, t.states.filter((o) => o !== s).map((o) => o.src));
         for (const p of grainsOf(s, now)) t.g.rect(Math.floor(p.x / size) * size, Math.floor(p.y / size) * size, size, size).fill({ color: p.tone, alpha: p.alpha }); // on the screen-pixel grid
       }
       t.g.tint = t.tint;
@@ -880,7 +880,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
         if (TRICKLE_ON && mc.trickles.length) { // board-hd-05 ambience C (dev builds only until the owner approves it on the board)
           const key = `${lab.id}:${x},${y}`, now = performance.now();
-          const states = scene.trickles.get(key) ?? [trickleState(mc.trickles, now)]; // one pour at a time, from any of its spots
+          const states = scene.trickles.get(key) ?? Array.from({ length: trickleStreams(key) }, () => trickleState(mc.trickles, now)); // 1–2 streams on their own timers, from any of its spots
           scene.trickles.set(key, states);
           const g = new Graphics();
           g.position.set(o.x, o.y);
