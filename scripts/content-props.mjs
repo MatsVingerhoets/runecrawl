@@ -119,9 +119,11 @@ const SHEETS = {
   // board-hd-05 ambience A (owner 2026-10-24: "normal is good, i like it"): the wall sconce's RD flame loop (take 2 of the still,
   // no outline); the box = the sconce's columns, the flame's highest row to the stick's foot — APPROVED
   // `loose`: drop specks not touching the flame (owner 2026-10-24: a pixel "lost" in one frame — frame 7's spark at its top)
-  ambience_sconce: { take: 'anim/ambience-sconce-flame-take1-0.png', n: 32, cols: 4, rows: 2, box: [12, 5, 19, 27], loose: true },
+  // `fix`: frame 2's wisp above the flame has one pale #fff1b8 pixel that read as a white speck (owner 2026-10-24: "i can still
+  // see the white pixel on top of the sconce in one frame") → the wisp's own red
+  ambience_sconce: { take: 'anim/ambience-sconce-flame-take1-0.png', n: 32, cols: 4, rows: 2, box: [12, 5, 19, 27], loose: true, fix: [{ frame: 2, x: 4, y: 2, from: 'fff1b8', to: 'c2401c' }] },
 };
-for (const [base, { take, n, cols, rows, box, pick, loose }] of Object.entries(SHEETS)) {
+for (const [base, { take, n, cols, rows, box, pick, loose, fix = [] }] of Object.entries(SHEETS)) {
   const png = PNG.sync.read(fs.readFileSync(`art/gen/candidates/${take}`));
   const frames = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) frames.push([c * n, r * n]);
@@ -143,6 +145,11 @@ for (const [base, { take, n, cols, rows, box, pick, loose }] of Object.entries(S
       out.data.set([png.data[o], png.data[o + 1], png.data[o + 2], a], ((y - y0) * out.width + x - x0) * 4);
     }
     if (loose) dropLoose(out); // only the art connected to the frame's main body (8-connected); the art itself is untouched
+    for (const f of fix.filter((f) => f.frame === i)) { // a one-pixel detail fix, checked against the colour it replaces
+      const o = (f.y * out.width + f.x) * 4, was = [0, 1, 2].map((k) => out.data[o + k].toString(16).padStart(2, '0')).join('');
+      if (was !== f.from) throw new Error(`${base} f${i} (${f.x}, ${f.y}) is #${was}, not #${f.from}`);
+      out.data.set([0, 2, 4].map((k) => parseInt(f.to.slice(k, k + 2), 16)), o);
+    }
     fs.writeFileSync(`art/gen/${base}_f${String(i).padStart(2, '0')}.png`, PNG.sync.write(out));
   });
   console.log('wrote', base, `${frames.length} frames`, `${x1 - x0 + 1} × ${y1 - y0 + 1}`, 'from', take);
