@@ -22,7 +22,7 @@ const TONES = ['#976b49', '#af825a', '#c19971', '#d0b08a', '#dec6a5']; // the li
 // art px in the 160 cell (wall_top_01 sits at x 16): the vertical mortar grooves at x 39 / 111 (from the top of the band,
 // y 2) and the horizontal centre seam at y 12 (out of the brick left of the doorway, x 48)
 const CRACKS = [{ x: 39, y: 2 }, { x: 48, y: 12 }, { x: 111, y: 2 }];
-const FLOOR = 31; // where the grains land: just past the band's foot (y 23), on the floor's top rows
+const FLOOR = 24; // where the grains land: the floor's first row, right at the wall's foot (the band ends at y 23)
 const P = 0.25; // grain size in art px (a quarter of a wall pixel)
 const G = 0.00006; // px / ms²
 let GAP = 7000;
@@ -38,7 +38,7 @@ function frame(now) {
     if (now >= s.next && now > s.end) { s.end = now + 1000 + Math.random() * 1000; s.next = s.end + GAP + Math.random() * GAP * 0.7; }
     for (let n = Math.floor(dt / 20) + (Math.random() < (dt % 20) / 20 ? 1 : 0); now < s.end && n > 0; n--) { // a grain about every 20 ms while it sifts
       const fade = Math.min(1, (s.end - now) / 300, (now - (s.end - 2000)) / 300); // thins in and out
-      if (Math.random() < fade) grains.push({ x: s.x + 0.25 + (Math.floor(Math.random() * 3) - 1) * P * (Math.random() < 0.5 ? 1 : 0), y: s.y, v: Math.random() * 0.005, floor: FLOOR - Math.floor(Math.random() * 3) * P, c: TONES[(Math.random() * TONES.length) | 0], a: 0.45 + Math.random() * 0.45 });
+      if (Math.random() < fade) grains.push({ x: s.x + 0.25 + (Math.floor(Math.random() * 3) - 1) * P * (Math.random() < 0.5 ? 1 : 0), y: s.y, v: Math.random() * 0.005, floor: FLOOR + Math.floor(Math.random() * 3) * P, c: TONES[(Math.random() * TONES.length) | 0], a: 0.45 + Math.random() * 0.45 });
     }
   }
   for (const g of grains) { g.v += G * dt; g.y += g.v * dt; }
