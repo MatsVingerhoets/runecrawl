@@ -18,8 +18,6 @@ import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
-/** board-hd-05 ambience C: sand trickles only in dev builds until the owner approves it on the board. */
-const TRICKLE_ON = import.meta.env.DEV;
 const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART, ...SCONCE_FRAMES];
 
 /**
@@ -221,7 +219,7 @@ function lightTicker(scene: Scene) {
   };
 }
 
-/** board-hd-05 ambience C (dev builds only until the owner approves it on the board): a room's or corridor's sand, `streams`
+/** board-hd-05 ambience C (owner approved it on the board 2026-10-24): a room's or corridor's sand, `streams`
  *  on their own timers, from any of its spots; the states survive redraws by `key`. */
 function addTrickle(scene: Scene, layer: Container, key: string, spots: TrickleSource[], o: { x: number; y: number }, tint: number, streams: number) {
   const now = performance.now();
@@ -858,7 +856,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         p.tint = KIT_TINT[lab.theme]; // brightness comes from the veil / cloud layers above, not from the corridor
         rooms.addChild(p);
       }
-      if (TRICKLE_ON && c.trickles.length) addTrickle(scene, rooms, `${lab.id}:${c.from}:${c.dir}`, c.trickles, o, KIT_TINT[lab.theme], 1); // one stream: a corridor is narrow
+      if (c.trickles.length) addTrickle(scene, rooms, `${lab.id}:${c.from}:${c.dir}`, c.trickles, o, KIT_TINT[lab.theme], 1); // one stream: a corridor is narrow
     }
 
     // --- cells: floor + wall bands each
@@ -891,7 +889,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           continue;
         }
         rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
-        if (TRICKLE_ON && mc.trickles.length) addTrickle(scene, rooms, `${lab.id}:${x},${y}`, mc.trickles, o, darken(KIT_TINT[lab.theme], dim), trickleStreams(`${lab.id}:${x},${y}`));
+        if (mc.trickles.length) addTrickle(scene, rooms, `${lab.id}:${x},${y}`, mc.trickles, o, darken(KIT_TINT[lab.theme], dim), trickleStreams(`${lab.id}:${x},${y}`));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         // content sprites + label fade out when the room leaves view (REVEALED) and back in when it comes into view again

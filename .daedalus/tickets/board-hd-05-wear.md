@@ -2,7 +2,7 @@
 title: Redo room rubble and wear in HD
 status: todo
 created: 2026-10-11
-updated: 2026-10-17
+updated: 2026-10-24
 ---
 
 Owner 2026-10-17: the rubble in the rooms needs to be redone as part of the Board HD redesign (detailed RD artwork, like the floor and items). The 77 half-size wear overlays clash with the 1× art: replace them with a small generated set (`art/BOARD-HD.md` §5 row 5).
@@ -42,3 +42,5 @@ Acceptance criteria:
 2026-10-24: owner: colours "a bit more like the gaps … so it looks like the trickle was a part of it", a bit lighter to stay visible → tones from the wall art's own ramp between the mortar (#2c2016 / #3d2c1e) and the stone (#825c3f): #5b432e #634630 #6d4e35 #77553a (a darker try, #4b3524…#6d4e35, vanished into the groove). In stills it reads as the groove itself; the motion is what shows it. Captures /art/trickle-mortar-room.png, /art/trickle-mortar-hall.png.
 
 2026-10-24: owner: mortar tones "too invisible now. make it lighter" → #8c6444 #966b49 (wall stone + highlight) + #af825a #c19971 (darkest sand tones). Capture /art/trickle-stone-v1.png (room + hallway).
+
+2026-10-24: owner: "alright lets leave it at this" → C sand trickle DONE (rooms + horizontal hallways), dev-only flag removed. Event triggers / in-view-only parked. Next: D scarab, then retire the old wear overlays.
