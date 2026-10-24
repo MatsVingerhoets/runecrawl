@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sand trickle — RD takes in a room</title>
+<style>
+  body { background: #111; color: #ddd; font: 14px system-ui, sans-serif; margin: 24px; }
+  .row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  canvas { image-rendering: pixelated; display: block; border: 1px solid #333; }
+  label { display: block; margin: 6px 0 14px; color: #aaa; max-width: 640px; }
+  img { image-rendering: pixelated; }
+</style>
+<h3>Sand trickle — still (PROMPTS row 66), both takes in a real room (1× room shot)</h3>
+<p>Palette: the walls' 10 stones + 4 sand tones continuing their ramp<br><img src="sand-palette2.png" width="384" height="24"></p>
+<div class="row">
+  <div><canvas id="b2" width="320" height="320"></canvas><label>×2 (about board size)</label></div>
+  <div><canvas id="b4" width="640" height="640"></canvas><label>×4 — take 1 in the left brick gap of the top wall, take 2 in the right one; the stream starts in the wall band and the heap lands on the floor's top edge.</label></div>
+</div>
+<script>
+const bg = new Image(), t0 = new Image(), t1 = new Image();
+bg.src = 'sand-room-bg.png'; t0.src = 'trickle-take1-0.png'; t1.src = 'trickle-take1-1.png';
+Promise.all([bg.decode(), t0.decode(), t1.decode()]).then(() => {
+  for (const [id, S] of [['b2', 2], ['b4', 4]]) {
+    const c = document.getElementById(id).getContext('2d');
+    c.imageSmoothingEnabled = false;
+    c.drawImage(bg, 0, 0, 160 * S, 160 * S);
+    c.drawImage(t0, 46 * S, 4 * S, 16 * S, 32 * S);
+    c.drawImage(t1, 92 * S, 4 * S, 16 * S, 32 * S);
+  }
+});
+</script>
