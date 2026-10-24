@@ -25,6 +25,8 @@ const CRACKS = [{ x: 39, y: 2 }, { x: 48, y: 12 }, { x: 111, y: 2 }];
 const FLOOR = 24; // where the grains land: the floor's first row, right at the wall's foot (the band ends at y 23)
 const P = 0.25; // grain size in art px (a quarter of a wall pixel)
 const G = 0.00006; // px / ms²
+const SPREAD = 1; // art px either side of the groove a grain starts at (most near the middle)
+const DRIFT = 0.0016; // px / ms sideways, so a stream fans out a little as it falls
 let GAP = 7000;
 for (const b of document.querySelectorAll('button')) b.onclick = () => { GAP = +b.dataset.gap; document.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); };
 const bg = new Image(); bg.src = 'sand-room-bg.png';
@@ -38,11 +40,11 @@ function frame(now) {
     if (now >= s.next && now > s.end) { s.end = now + 1000 + Math.random() * 1000; s.next = s.end + GAP + Math.random() * GAP * 0.7; }
     for (let n = Math.floor(dt / 20) + (Math.random() < (dt % 20) / 20 ? 1 : 0); now < s.end && n > 0; n--) { // a grain about every 20 ms while it sifts
       const fade = Math.min(1, (s.end - now) / 300, (now - (s.end - 2000)) / 300); // thins in and out
-      if (Math.random() < fade) grains.push({ x: s.x + 0.25 + (Math.floor(Math.random() * 3) - 1) * P * (Math.random() < 0.5 ? 1 : 0), y: s.y, v: Math.random() * 0.005, floor: FLOOR + Math.floor(Math.random() * 3) * P, c: TONES[(Math.random() * TONES.length) | 0], a: 0.45 + Math.random() * 0.45 });
+      if (Math.random() < fade) grains.push({ x: s.x + 0.25 + (Math.random() + Math.random() - 1) * SPREAD, vx: (Math.random() - 0.5) * DRIFT, y: s.y, v: Math.random() * 0.005, floor: FLOOR + Math.floor(Math.random() * 3) * P, c: TONES[(Math.random() * TONES.length) | 0], a: 0.45 + Math.random() * 0.45 });
     }
   }
-  for (const g of grains) { g.v += G * dt; g.y += g.v * dt; }
-  for (const g of grains.filter((g) => g.y >= g.floor)) landed.push({ x: g.x + (Math.floor(Math.random() * 5) - 2) * P, y: g.floor, c: g.c, a: g.a, t: now });
+  for (const g of grains) { g.v += G * dt; g.y += g.v * dt; g.x += g.vx * dt; }
+  for (const g of grains.filter((g) => g.y >= g.floor)) landed.push({ x: g.x + (Math.floor(Math.random() * 7) - 3) * P, y: g.floor, c: g.c, a: g.a, t: now });
   grains = grains.filter((g) => g.y < g.floor);
   landed = landed.filter((l) => now - l.t < 1400);
   for (const [c, S] of ctxs) {
