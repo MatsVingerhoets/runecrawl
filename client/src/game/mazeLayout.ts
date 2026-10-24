@@ -10,7 +10,7 @@
  * to that neighbour. A corridor is drawn when either end is known; its dim is the brighter of the
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
-import { trickleSources, type TrickleSource } from './sandTrickle';
+import { corridorTrickleSources, trickleSources, type TrickleSource } from './sandTrickle';
 import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, resolveContent, sconceParts, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
 
 export interface LayoutRoom {
@@ -69,6 +69,8 @@ export interface MazeCorridor {
   dir: 'h' | 'v';
   state: FogState;
   parts: Part[];
+  /** board-hd-05 ambience C: where sand trickles down its wall (horizontal corridors only), none in most */
+  trickles: TrickleSource[];
 }
 
 export interface MazeLayout {
@@ -142,7 +144,7 @@ export function mazeLayout(
         if (!n || !connected(r, n)) continue;
         const s = brighter(stateOf(r), stateOf(n));
         if (s === 'unknown') continue;
-        corridors.push({ from: r.id, to: n.id, x, y, dir, state: s, parts: [...corridorParts(dir), ...corridorOverlayParts(`${r.id}:${dir}`, dir, overlayNames)] });
+        corridors.push({ from: r.id, to: n.id, x, y, dir, state: s, parts: [...corridorParts(dir), ...corridorOverlayParts(`${r.id}:${dir}`, dir, overlayNames)], trickles: corridorTrickleSources(`${r.id}:${dir}`, dir) });
       }
     }
   }

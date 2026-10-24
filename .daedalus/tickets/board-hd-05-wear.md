@@ -34,3 +34,5 @@ Acceptance criteria:
 2026-10-24: owner: "i would like for multiple poors to still be possible" → back to 1–2 streams per sandy room (`trickleStreams`, by hash) on their own timers, each pour from any of the 10 spots (not its last, not the other stream's). Live 90 s: one overlap, never on one spot. Capture /art/trickle-board-v5-overlap.png. Awaiting the owner.
 
 2026-10-24: owner: "make the poors last longer" → pours 3–5 s (was 1–2 s), gaps unchanged (7–12 s), heap cap 20 grains (was 14). Live: pours measured 3.1–4.8 s.
+
+2026-10-24: owner: "make it so this works in the hallways" → horizontal corridors: one in TRICKLE_SHARE (by `${from}:h`), one stream, from the two full-height grooves where the wall meets the end blocks (corridor x 15 / 32, y 2), landing on its own floor row (corridor y 20; `TrickleSource.floor`). Vertical corridors have only side walls, so no sand. Capture /art/trickle-hallway-v1.png.

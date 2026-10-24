@@ -11,12 +11,12 @@
  * Pixelblog 33) down the wall's groove and lands on the floor's first rows, right at the wall's foot. Landed grains stay
  * as a faint heap for HEAP_MS, then fade. Pure: the board draws `grainsOf` each frame.
  */
-import { hash, type Doors } from './roomKit';
+import { CORRIDOR_H, hash, type Doors } from './roomKit';
 
 /** Art px in the 160 cell; `wall_top_01` sits at x 16 with its vertical mortar grooves at cell x 39 / 70 / 89 / 111 / 137
  *  (the edges of the lotus, ankh and eye panels; sand runs down them from the top of the band) and the horizontal centre
  *  seam at y 12 of the plain bricks (x 40–69 and 90–110). */
-export interface TrickleSource { x: number; y: number }
+export interface TrickleSource { x: number; y: number; /** the row it lands on, when not the room's TRICKLE.floor */ floor?: number }
 export const TRICKLE_GROOVES: readonly TrickleSource[] = [39, 70, 89, 111, 137].map((x) => ({ x, y: 2 }));
 export const TRICKLE_SEAMS: readonly TrickleSource[] = [44, 52, 62, 94, 104].map((x) => ({ x, y: 12 }));
 /** A north doorway covers x 56–103 of the band. */
@@ -28,6 +28,16 @@ export const TRICKLE_SHARE = 4;
 export function trickleSources(key: string, doors: Doors, hasSconces: boolean): TrickleSource[] {
   if (hasSconces || hash(key + ':trickle') % TRICKLE_SHARE !== 0) return [];
   return [...TRICKLE_GROOVES, ...TRICKLE_SEAMS].filter((s) => !doors.north || s.x < DOOR_SPAN[0] || s.x > DOOR_SPAN[1]);
+}
+
+/** Horizontal corridors too (owner 2026-10-24: "make it so this works in the hallways"): `corridor_horizontal_01`'s wall face
+ *  (corridor rows 0–16, floor from row 20) has a full-height mortar groove where it meets each end block (corridor x 15 / 32).
+ *  Relative to the west room's origin, like the corridor's parts. Vertical corridors have only side walls — nothing to fall down. */
+export const CORRIDOR_TRICKLE: readonly TrickleSource[] = [15, 32].map((x) => ({ x: CORRIDOR_H.x + x, y: CORRIDOR_H.y + 2, floor: CORRIDOR_H.y + 20 }));
+
+/** A corridor's spots: one horizontal corridor in TRICKLE_SHARE (by its key), none in vertical ones. */
+export function corridorTrickleSources(key: string, dir: 'h' | 'v'): TrickleSource[] {
+  return dir === 'h' && hash(key + ':trickle') % TRICKLE_SHARE === 0 ? [...CORRIDOR_TRICKLE] : [];
 }
 
 /** How many streams a sandy room has: one or two, picked by the room's key. */
@@ -63,7 +73,7 @@ export const TRICKLE = {
   alpha: [0.75, 1],
 } as const;
 
-interface Grain { x: number; y0: number; born: number; speed: number; tone: number; alpha: number }
+interface Grain { x: number; y0: number; floor: number; born: number; speed: number; tone: number; alpha: number }
 interface Landed { x: number; y: number; tone: number; alpha: number; at: number }
 export interface TrickleState { spots: readonly TrickleSource[]; src: TrickleSource; next: number; end: number; lastGrain: number; falling: Grain[]; heap: Landed[] }
 
@@ -77,7 +87,7 @@ export function trickleState(spots: readonly TrickleSource[], now: number, r: ()
 /** Advance a stream to `now`: start / stop pours (each from a fresh spot, not one in `taken` by the room's other streams),
  *  drop grains, land them, age the heap. */
 export function stepTrickle(s: TrickleState, now: number, r: () => number = Math.random, taken: readonly TrickleSource[] = []): void {
-  const grain = (dx: number, speed: number, born = now): Grain => ({ x: s.src.x + dx, y0: s.src.y, born, speed, tone: TRICKLE.tones[Math.floor(r() * TRICKLE.tones.length)]!, alpha: between(r, TRICKLE.alpha) });
+  const grain = (dx: number, speed: number, born = now): Grain => ({ x: s.src.x + dx, y0: s.src.y, floor: s.src.floor ?? TRICKLE.floor, born, speed, tone: TRICKLE.tones[Math.floor(r() * TRICKLE.tones.length)]!, alpha: between(r, TRICKLE.alpha) });
   if (now >= s.next && now >= s.end) { // a pour starts with a crumble, at a spot other than the last one or another stream's
     const free = s.spots.filter((p) => p !== s.src && !taken.includes(p));
     if (free.length) s.src = free[Math.floor(r() * free.length)]!;
@@ -92,10 +102,10 @@ export function stepTrickle(s: TrickleState, now: number, r: () => number = Math
       if (r() < fade) s.falling.push(grain(Math.round((r() + r() - 1) * TRICKLE.spread * 2) / 2, TRICKLE.speed, s.lastGrain + TRICKLE.everyMs));
     }
   }
-  for (const g of s.falling.filter((g) => g.y0 + (now - g.born) * g.speed >= TRICKLE.floor)) {
-    s.heap.push({ x: g.x + Math.round(r() * 2 - 1), y: TRICKLE.floor + Math.floor(r() * TRICKLE.heapRows), tone: g.tone, alpha: g.alpha, at: now });
+  for (const g of s.falling.filter((g) => g.y0 + (now - g.born) * g.speed >= g.floor)) {
+    s.heap.push({ x: g.x + Math.round(r() * 2 - 1), y: g.floor + Math.floor(r() * TRICKLE.heapRows), tone: g.tone, alpha: g.alpha, at: now });
   }
-  s.falling = s.falling.filter((g) => g.y0 + (now - g.born) * g.speed < TRICKLE.floor);
+  s.falling = s.falling.filter((g) => g.y0 + (now - g.born) * g.speed < g.floor);
   s.heap = s.heap.filter((l) => now - l.at < TRICKLE.heapMs).slice(-TRICKLE.heapMax);
 }
 

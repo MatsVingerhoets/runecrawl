@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { grainsOf, stepTrickle, TRICKLE, TRICKLE_GROOVES, TRICKLE_SEAMS, TRICKLE_SHARE, trickleSources, trickleState, trickleStreams } from './sandTrickle';
+import { CORRIDOR_TRICKLE, corridorTrickleSources, grainsOf, stepTrickle, TRICKLE, TRICKLE_GROOVES, TRICKLE_SEAMS, TRICKLE_SHARE, trickleSources, trickleState, trickleStreams } from './sandTrickle';
 
 const open = { north: false, east: true, south: true, west: true };
 const keys = Array.from({ length: 400 }, (_, i) => `toa:room-${i}`);
@@ -57,6 +57,18 @@ describe('sand trickle (board-hd-05 ambience C)', () => {
       u.slice(1).forEach((x, i) => expect(x).not.toBe(u[i]));
       expect(new Set(u).size).toBeGreaterThan(5); // the spots get spread around
     }
+  });
+
+  it('horizontal corridors: about one in TRICKLE_SHARE, down their two grooves, landing at their own wall foot; never vertical ones', () => {
+    const sandy = keys.filter((k) => corridorTrickleSources(k, 'h').length);
+    expect(sandy.length / keys.length).toBeGreaterThan(0.75 / TRICKLE_SHARE);
+    expect(sandy.length / keys.length).toBeLessThan(1.25 / TRICKLE_SHARE);
+    expect(keys.filter((k) => corridorTrickleSources(k, 'v').length)).toEqual([]);
+    const r = seeded(5), s = trickleState(CORRIDOR_TRICKLE, 0, () => 0);
+    for (let t = 0; t <= TRICKLE.pourMs[1] + 1500; t += 16) stepTrickle(s, t, r);
+    const floor = CORRIDOR_TRICKLE[0]!.floor!;
+    expect(s.heap.length).toBeGreaterThan(0);
+    expect(s.heap.every((l) => l.y >= floor && l.y < floor + TRICKLE.heapRows)).toBe(true);
   });
 
   it('stops after its pour, and the heap lingers, then fades out', () => {

@@ -7,7 +7,7 @@ import { agoLabel } from './ago';
 import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Point, type RunDir } from './heroRun';
 import { HANDOFF_MS, LID_FRAMES, lidFrame, stillOpening } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
-import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleState } from './sandTrickle';
+import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
 import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
@@ -219,6 +219,18 @@ function lightTicker(scene: Scene) {
       if (step !== l.step) { l.g.texture = lightTexture(l.light, l.part, step, l.doors); l.step = step; }
     }
   };
+}
+
+/** board-hd-05 ambience C (dev builds only until the owner approves it on the board): a room's or corridor's sand, `streams`
+ *  on their own timers, from any of its spots; the states survive redraws by `key`. */
+function addTrickle(scene: Scene, layer: Container, key: string, spots: TrickleSource[], o: { x: number; y: number }, tint: number, streams: number) {
+  const now = performance.now();
+  const states = scene.trickles.get(key) ?? Array.from({ length: streams }, () => trickleState(spots, now));
+  scene.trickles.set(key, states);
+  const g = new Graphics();
+  g.position.set(o.x, o.y);
+  layer.addChild(g);
+  scene.trickleObjs.push({ g, states, tint });
 }
 
 /** board-hd-05: steps every drawn room's sand and repaints it; grains are 1 screen px (never under half an art px). */
@@ -846,6 +858,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         p.tint = KIT_TINT[lab.theme]; // brightness comes from the veil / cloud layers above, not from the corridor
         rooms.addChild(p);
       }
+      if (TRICKLE_ON && c.trickles.length) addTrickle(scene, rooms, `${lab.id}:${c.from}:${c.dir}`, c.trickles, o, KIT_TINT[lab.theme], 1); // one stream: a corridor is narrow
     }
 
     // --- cells: floor + wall bands each
@@ -878,15 +891,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           continue;
         }
         rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
-        if (TRICKLE_ON && mc.trickles.length) { // board-hd-05 ambience C (dev builds only until the owner approves it on the board)
-          const key = `${lab.id}:${x},${y}`, now = performance.now();
-          const states = scene.trickles.get(key) ?? Array.from({ length: trickleStreams(key) }, () => trickleState(mc.trickles, now)); // 1–2 streams on their own timers, from any of its spots
-          scene.trickles.set(key, states);
-          const g = new Graphics();
-          g.position.set(o.x, o.y);
-          rooms.addChild(g);
-          scene.trickleObjs.push({ g, states, tint: darken(KIT_TINT[lab.theme], dim) });
-        }
+        if (TRICKLE_ON && mc.trickles.length) addTrickle(scene, rooms, `${lab.id}:${x},${y}`, mc.trickles, o, darken(KIT_TINT[lab.theme], dim), trickleStreams(`${lab.id}:${x},${y}`));
         if (!r) continue;
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         // content sprites + label fade out when the room leaves view (REVEALED) and back in when it comes into view again
