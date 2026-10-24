@@ -50,8 +50,10 @@ export const TRICKLE = {
   heapMs: 10000,
   heapFadeMs: 3000,
   heapMax: 14,
-  /** the three lightest sand tones of art/gen/candidates/sand_palette2.png (the darker two vanished against the wall band) */
-  tones: [0xc19971, 0xd0b08a, 0xdec6a5],
+  /** the lightest wall stone + the four sand tones of art/gen/candidates/sand_palette2.png: the darker grains read as the wall's
+   *  own stone crumbling (owner 2026-10-24: "reinstate the darker colors … it looking like the wall is realistic"); the density
+   *  and opacity keep the stream visible */
+  tones: [0x976b49, 0xaf825a, 0xc19971, 0xd0b08a, 0xdec6a5],
   alpha: [0.75, 1],
 } as const;
 
