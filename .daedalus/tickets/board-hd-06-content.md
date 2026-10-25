@@ -29,3 +29,5 @@ Acceptance criteria:
 2026-10-23: the key is out of scope: keys became runes (2026-10-14) and the server never sends `reward: key` (only the preview fixture shows `content_key_01`). Owner asked whether it is still needed → proposed to drop it from this list and remove the dead `reward`/key path in board-hd-09 cleanup.
 
 2026-10-23: owner OK'd dropping the key (removal of the dead key path → board-hd-09).
+
+2026-10-25: owner: "i would like to work on the entrance first" (before board-hd-09). Today's stand-in: `content_entrance_01`, a half-size 20 × 16 stairwell drawn at 2× (https://runecrawl-dev.matsv.me/art/entrance-today.png). Proposed concepts (A stairwell down in HD, B a sealed stone hatch with a scarab/ankh carving, C a small pyramid-doorway shrine against the back wall per BOARD-HD §content) and a draft A prompt on the chest recipe (rd_tile__tile_object 32 × 32, 2 takes, $0.12 checked, wall-stone palette + scripted 1-px outline). Awaiting the owner's pick and prompt OK.
