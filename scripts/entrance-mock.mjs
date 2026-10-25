@@ -7,7 +7,7 @@ const mix = (x, y, col, a) => { if (x < 0 || y < 0 || x >= W || y >= b.height) r
 const set = (x, y, col) => mix(x, y, col, 1);
 const light = (x, y, col, a) => { if (x < 0 || y < 0 || x >= W || y >= b.height) return; const i = (y * W + x) * 4; for (let c = 0; c < 3; c++) { const v = b.data[i + c] / 255, l = (((col >> (16 - 8 * c)) & 255) / 255) * a; b.data[i + c] = Math.round(255 * (1 - (1 - v) * (1 - l))); } }; // screen: brightens, never greys
 if (variant === 'f') { // the RD concept's look (PROMPTS row 75): a cone of light widening to an oval patch, the rope cut out of the concept, all lifted clear of the hero
-  const G = process.env.G === '1', LIGHT = +(process.env.LIGHT ?? 1), LIFT = 27, SUNF = G ? 0xffc077 : 0xffc870, PX = 82, PY = 115 - LIFT, PRX = 44, PRY = 15; // K: the owner's dimmer on the concept's strength (G)
+  const G = process.env.G === '1', LIGHT = +(process.env.LIGHT ?? 1), LIFT = +(process.env.LIFT ?? 27), SUNF = G ? 0xffc077 : 0xffc870, PX = 82, PY = 115 - LIFT, PRX = 44, PRY = 15; // K: the owner's dimmer on the concept's strength (G)
   const screen = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= b.height) return; const i = (y * W + x) * 4; for (let k = 0; k < 3; k++) { const v = b.data[i + k] / 255, l = (((SUNF >> (16 - 8 * k)) & 255) / 255) * a * (G ? 0.65 * +(process.env.K ?? 1) : 1); b.data[i + k] = Math.round(255 * (1 - (1 - v) * (1 - l))); } };
   const topY = PY - PRY + 2;
   for (let y = 0; y < PY; y++) { // the cone: half-width 22 at the top to PRX at the patch; a core and a dimmer rim, stepped
@@ -25,7 +25,7 @@ if (variant === 'f') { // the RD concept's look (PROMPTS row 75): a cone of ligh
     if (a) screen(x, y, a);
   }
   for (const [x, y, a] of [[70, 14, 0.7], [88, 28, 0.55], [76, 42, 0.65], [95, 8, 0.5], [66, 54, 0.45]]) mix(x, y, 0xfff8e0, a);
-  if (!G) {
+  if (!G || process.env.ROPE === 'full') { // the concept's rope at full size
   const rope = PNG.sync.read(fs.readFileSync('art/gen/candidates/entrance-rope-cut1.png'));
     for (let y = 0; y < rope.height; y++) for (let x = 0; x < rope.width; x++) { const i = (y * rope.width + x) * 4; if (rope.data[i + 3] < 128) continue; const X = 55 + x, Y = 3 + y - LIFT; if (Y < 0) continue; set(X, Y, (rope.data[i] << 16) | (rope.data[i + 1] << 8) | rope.data[i + 2]); }
   } else { // the rope at 0.7 (RD k_centroid_downscale of the cut), its tangle on the patch; the hanging line carried up to the cell top with its own top rows
