@@ -44,3 +44,5 @@ Acceptance criteria:
 2026-10-24: owner: mortar tones "too invisible now. make it lighter" → #8c6444 #966b49 (wall stone + highlight) + #af825a #c19971 (darkest sand tones). Capture /art/trickle-stone-v1.png (room + hallway).
 
 2026-10-24: owner: "alright lets leave it at this" → C sand trickle DONE (rooms + horizontal hallways), dev-only flag removed. Event triggers / in-view-only parked. Next: D scarab, then retire the old wear overlays.
+
+2026-10-25: owner: "lets go with D" → scarab still drafted (PROMPTS row 67, `ambience-scarab-take1.json`, tile_object 16 × 16, 2 takes, $0.12 checked, palette `scarab_palette.png` = white + outline + 10 wall stones + glyph teals). Awaiting the owner's prompt review. Plan: still → walk frames → code moves it along a wall foot now and then.
