@@ -6,6 +6,28 @@ const b = PNG.sync.read(fs.readFileSync(base)); const W = b.width;
 const mix = (x, y, col, a) => { if (x < 0 || y < 0 || x >= W || y >= b.height) return; const i = (y * W + x) * 4; for (let c = 0; c < 3; c++) b.data[i + c] = Math.round(b.data[i + c] * (1 - a) + ((col >> (16 - 8 * c)) & 255) * a); };
 const set = (x, y, col) => mix(x, y, col, 1);
 const light = (x, y, col, a) => { if (x < 0 || y < 0 || x >= W || y >= b.height) return; const i = (y * W + x) * 4; for (let c = 0; c < 3; c++) { const v = b.data[i + c] / 255, l = (((col >> (16 - 8 * c)) & 255) / 255) * a; b.data[i + c] = Math.round(255 * (1 - (1 - v) * (1 - l))); } }; // screen: brightens, never greys
+if (variant === 'f') { // the RD concept's look (PROMPTS row 75): a cone of light widening to an oval patch, the rope cut out of the concept, all lifted clear of the hero
+  const LIGHT = +(process.env.LIGHT ?? 1), LIFT = 27, SUNF = 0xffc870, PX = 82, PY = 115 - LIFT, PRX = 44, PRY = 15;
+  const screen = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= b.height) return; const i = (y * W + x) * 4; for (let k = 0; k < 3; k++) { const v = b.data[i + k] / 255, l = (((SUNF >> (16 - 8 * k)) & 255) / 255) * a; b.data[i + k] = Math.round(255 * (1 - (1 - v) * (1 - l))); } };
+  const topY = PY - PRY + 2;
+  for (let y = 0; y < PY; y++) { // the cone: half-width 22 at the top to PRX at the patch; a core and a dimmer rim, stepped
+    const half = 22 + (PRX - 22) * Math.min(1, y / topY);
+    for (let x = Math.floor(PX - half - 1); x <= PX + half + 1; x++) {
+      const d = Math.abs(x + 0.5 - PX) / half;
+      if (y > PY - PRY / 2 && Math.hypot((x + 0.5 - PX) / PRX, (y + 0.5 - PY) / PRY) < 1) continue; // the patch takes over
+      const a = (d < 0.7 ? 0.17 : d < 1 ? 0.09 : 0) * (0.7 + 0.3 * y / PY) * LIGHT; // a touch stronger towards the floor
+      if (a) screen(x, y, a);
+    }
+  }
+  for (let y = PY - PRY; y <= PY + PRY; y++) for (let x = PX - PRX; x <= PX + PRX; x++) { // the patch: a bright oval with a clear edge, a soft rim
+    const d = Math.hypot((x + 0.5 - PX) / PRX, (y + 0.5 - PY) / PRY);
+    const a = (d < 0.82 ? 0.38 : d < 1 ? 0.2 : 0) * LIGHT;
+    if (a) screen(x, y, a);
+  }
+  for (const [x, y, a] of [[70, 14, 0.7], [88, 28, 0.55], [76, 42, 0.65], [95, 8, 0.5], [66, 54, 0.45]]) mix(x, y, 0xfff8e0, a);
+  const rope = PNG.sync.read(fs.readFileSync('art/gen/candidates/entrance-rope-cut1.png'));
+  for (let y = 0; y < rope.height; y++) for (let x = 0; x < rope.width; x++) { const i = (y * rope.width + x) * 4; if (rope.data[i + 3] < 128) continue; const X = 55 + x, Y = 3 + y - LIFT; if (Y < 0) continue; set(X, Y, (rope.data[i] << 16) | (rope.data[i + 1] << 8) | rope.data[i + 2]); }
+} else {
 const SUN = variant === 'c' ? 0xffcf7a : variant >= 'd' ? 0xffc870 : 0xfff0c4, CX = 80, CY = 66;
 // beam: a vertical shaft from the top of the cell down to the patch, a touch wider at the floor; stepped edges
 for (let y = 0; y < CY; y++) {
@@ -53,6 +75,7 @@ if (variant === 'e') {
     for (const [x, y] of px) set(x, y, y < ly - 1 ? ((x + y) % 3 ? L : M) : y <= ly + 1 ? ((x + y) % 3 ? M : L) : ((x + y) % 3 ? M : D));
   }
   for (let y = 0; y < ropeEnd - 3; y++) { const [p, q] = twist[y % 4]; set(ropeX - 1, y, O); set(ropeX, y, p); set(ropeX + 1, y, q); set(ropeX + 2, y, O); }
+}
 }
 const S = 4, o = new PNG({ width: W * S, height: b.height * S });
 for (let y = 0; y < o.height; y++) for (let x = 0; x < o.width; x++) { const s = ((y / S | 0) * W + (x / S | 0)) * 4, d = (y * o.width + x) * 4; for (let c = 0; c < 4; c++) o.data[d + c] = b.data[s + c]; }
