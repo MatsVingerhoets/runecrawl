@@ -50,3 +50,5 @@ Acceptance criteria:
 2026-10-25: scarab still sent (row 67, $0.12): take 1 unusable; take 0 a beetle but facing down with white eyes → scripted fix (eyes dark, rotated 90° lossless, head right). Shown to the owner in a room: /art/scarab-take1-room.png. Awaiting a pick (fixed take 0, or a retake without white in the palette).
 
 2026-10-25: owner: "better when it looks black and have a bit of shades" → retake drafted (row 68, black ramp palette `scarab_palette2.png`, $0.12 checked), awaiting the owner's prompt review.
+
+2026-10-25: black retake sent (row 68, $0.12, balance $2.44): take 1 = black scarab with grey shading (my pick), turned 90° to face right; take 0 messy. Shown to the owner; awaiting the pick. Next: walk frames (priced first).
