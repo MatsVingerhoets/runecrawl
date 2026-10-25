@@ -26,8 +26,8 @@ if (variant === 'f') { // the RD concept's look (PROMPTS row 75): a cone of ligh
   }
   for (const [x, y, a] of [[70, 14, 0.7], [88, 28, 0.55], [76, 42, 0.65], [95, 8, 0.5], [66, 54, 0.45]]) mix(x, y, 0xfff8e0, a);
   if (!G || process.env.ROPE === 'full') { // the concept's rope at full size
-  const rope = PNG.sync.read(fs.readFileSync('art/gen/candidates/entrance-rope-cut1.png'));
-    for (let y = 0; y < rope.height; y++) for (let x = 0; x < rope.width; x++) { const i = (y * rope.width + x) * 4; if (rope.data[i + 3] < 128) continue; const X = 55 + x, Y = 3 + y - LIFT; if (Y < 0) continue; set(X, Y, (rope.data[i] << 16) | (rope.data[i + 1] << 8) | rope.data[i + 2]); }
+  const rope = PNG.sync.read(fs.readFileSync(process.env.ROPEFILE ?? 'art/gen/candidates/entrance-rope-cut1.png'));
+    for (let y = 0; y < rope.height; y++) for (let x = 0; x < rope.width; x++) { const i = (y * rope.width + x) * 4; if (rope.data[i + 3] < 128) continue; const X = (process.env.ROPEFILE ? 53 : 55) + x, Y = (process.env.ROPEFILE ? 2 : 3) + y - LIFT; if (Y < 0) continue; set(X, Y, (rope.data[i] << 16) | (rope.data[i + 1] << 8) | rope.data[i + 2]); }
   } else { // the rope at 0.7 (RD k_centroid_downscale of the cut), its tangle on the patch; the hanging line carried up to the cell top with its own top rows
     const R80 = process.env.ROPE === '80', rope = PNG.sync.read(fs.readFileSync(`art/gen/candidates/entrance-rope-kc${R80 ? 80 : 70}.png`));
     const OX = R80 ? 60 : 62, OY = R80 ? -1 : 12, px = (x, y) => { const i = (y * rope.width + x) * 4; return rope.data[i + 3] < 128 ? null : (rope.data[i] << 16) | (rope.data[i + 1] << 8) | rope.data[i + 2]; };
