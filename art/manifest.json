@@ -13903,6 +13903,28 @@
       "optional": true
     },
     {
+      "name": "ambience_scarab_f00",
+      "file": "ambience_scarab_f00.png",
+      "w": 21,
+      "h": 21,
+      "optional": true,
+      "$comment": "board-hd-05 ambience D: the scarab that scurries across cleared rooms — hand-drawn (owner 2026-10-25: \"you did a better job than RD\"; art/gen/candidates/scarab-hand-v2.pix), head up on a 21 × 21 cell, legs on alternating tripods (frames 0 1 0 2), made by scripts/scarab-frames.mjs (GEN=1); the board turns it in 90° steps (client/src/game/scarab.ts)."
+    },
+    {
+      "name": "ambience_scarab_f01",
+      "file": "ambience_scarab_f01.png",
+      "w": 21,
+      "h": 21,
+      "optional": true
+    },
+    {
+      "name": "ambience_scarab_f02",
+      "file": "ambience_scarab_f02.png",
+      "w": 21,
+      "h": 21,
+      "optional": true
+    },
+    {
       "name": "content_chest_rays_f00",
       "file": "content_chest_rays_f00.png",
       "w": 40,

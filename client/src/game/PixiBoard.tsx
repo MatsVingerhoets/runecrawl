@@ -7,6 +7,7 @@ import { agoLabel } from './ago';
 import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Point, type RunDir } from './heroRun';
 import { HANDOFF_MS, LID_FRAMES, lidFrame, stillOpening } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
+import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, type Facing, type ScarabRun } from './scarab';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
 import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
@@ -18,7 +19,7 @@ import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
-const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART, ...SCONCE_FRAMES];
+const KIT_ART = [...FLOORS, ...WEAR.map((d) => d.name), ...CONTENT_ART, ...SCONCE_FRAMES, ...SCARAB_FRAMES];
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
@@ -121,6 +122,10 @@ interface Scene {
    *  layers to paint them on, driven by trickleTicker */
   trickles: Map<string, TrickleState[]>;
   trickleObjs: { g: Graphics; states: TrickleState[]; tint: number }[];
+  /** board-hd-05 ambience D: each cleared room's scarab (its next run or the run under way; survives redraws) and this
+   *  draw's sprites, driven by scarabTicker */
+  scarabs: Map<string, ScarabState>;
+  scarabObjs: { sprite: Sprite; state: ScarabState }[];
   /** the speech bubble layer (screen space, over the board) and where our hero's head tops out this draw (world px) */
   speech: { layer: Container; id: number | null; heroTop: { x: number; y: number } | null; hide: number | null;
     /** the bubble's anchor (tail tip) inside its box, and the last remark that already faded (never shown again) */
@@ -243,6 +248,52 @@ function trickleTicker(scene: Scene) {
         for (const p of grainsOf(s, now)) t.g.rect(Math.floor(p.x / size) * size, Math.floor(p.y / size) * size, size, size).fill({ color: p.tone, alpha: p.alpha }); // on the screen-pixel grid
       }
       t.g.tint = t.tint;
+    }
+  };
+}
+
+interface ScarabState { next: number; run: ScarabRun | null; facing: Facing | null }
+
+/** board-hd-05 ambience D: a cleared room's scarab — a sprite clipped to the floor, so it comes out from under one wall and
+ *  goes back under another (client/src/game/scarab.ts). Its first run starts somewhere within one gap from now. */
+function addScarab(scene: Scene, layer: Container, key: string, o: { x: number; y: number }, tint: number) {
+  const now = performance.now();
+  const state = scene.scarabs.get(key) ?? { next: now + Math.random() * SCARAB.gapMs[1], run: null, facing: null };
+  scene.scarabs.set(key, state);
+  const holder = new Container();
+  holder.position.set(o.x, o.y);
+  const clip = new Graphics().rect(SCARAB_CLIP.x, SCARAB_CLIP.y, SCARAB_CLIP.w, SCARAB_CLIP.h).fill(0xffffff);
+  const sp = sprite(SCARAB_FRAMES[0]);
+  sp.anchor.set(0.5);
+  sp.tint = tint;
+  sp.visible = false;
+  holder.addChild(clip, sp);
+  holder.mask = clip;
+  layer.addChild(holder);
+  scene.scarabObjs.push({ sprite: sp, state });
+}
+
+/** board-hd-05: starts, moves and ends every drawn cleared room's scarab run (quarter turns only: the pixels stay whole). */
+function scarabTicker(scene: Scene) {
+  const frames = SCARAB_FRAMES.map((n) => tex(n));
+  return () => {
+    const now = performance.now();
+    for (const { sprite: sp, state: s } of scene.scarabObjs) {
+      if (sp.destroyed) continue;
+      if (!s.run && now >= s.next) { s.run = planRun(now); s.facing = null; }
+      if (!s.run) { sp.visible = false; continue; }
+      const at = scarabAt(s.run, now, s.facing);
+      if (at.done) {
+        s.run = null;
+        s.next = now + SCARAB.gapMs[0] + Math.random() * (SCARAB.gapMs[1] - SCARAB.gapMs[0]);
+        sp.visible = false;
+        continue;
+      }
+      s.facing = at.facing;
+      sp.texture = frames[at.frame]!;
+      sp.position.set(at.x + 0.5, at.y + 0.5); // an odd-sized frame turns about its centre pixel's middle: stays on the grid
+      sp.rotation = (at.facing * Math.PI) / 2;
+      sp.visible = true;
     }
   };
 }
@@ -441,13 +492,14 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
       app.ticker.add(doorTicker(scene));
       app.ticker.add(lightTicker(scene));
       app.ticker.add(trickleTicker(scene));
+      app.ticker.add(scarabTicker(scene));
       app.ticker.add(speechTicker(scene));
       app.ticker.add(runTicker(scene));
       app.ticker.add(visibleTicker(scene));
@@ -750,6 +802,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   scene.doorObjs = [];
   scene.lightObjs = [];
   scene.trickleObjs = [];
+  scene.scarabObjs = [];
   for (const l of fogPrev.values()) l.mist?.destroy();
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog, doors: scene.doors, scene }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
@@ -891,6 +944,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
         if (mc.trickles.length) addTrickle(scene, rooms, `${lab.id}:${x},${y}`, mc.trickles, o, darken(KIT_TINT[lab.theme], dim), trickleStreams(`${lab.id}:${x},${y}`));
         if (!r) continue;
+        if (cleared(r)) addScarab(scene, rooms, `${lab.id}:${x},${y}`, o, darken(KIT_TINT[lab.theme], dim)); // only rooms this team cleared
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         // content sprites + label fade out when the room leaves view (REVEALED) and back in when it comes into view again
         const key = `${lab.id}:${x},${y}`, target = contentAlpha(visibilityAt.get(`${x},${y}`)!), was = scene.fog.shows.get(key);
