@@ -7,7 +7,7 @@ import { agoLabel } from './ago';
 import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Point, type RunDir } from './heroRun';
 import { HANDOFF_MS, LID_FRAMES, lidFrame, stillOpening } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
-import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, type Facing, type ScarabRun } from './scarab';
+import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
 import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, bossWearParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, WEAR, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
@@ -252,13 +252,13 @@ function trickleTicker(scene: Scene) {
   };
 }
 
-interface ScarabState { next: number; run: ScarabRun | null; facing: Facing | null }
+interface ScarabState { next: number; run: ScarabRun | null; heading: Heading | null }
 
 /** board-hd-05 ambience D: a cleared room's scarab — a sprite clipped to the floor, so it comes out from under one wall and
  *  goes back under another (client/src/game/scarab.ts). Its first run starts somewhere within one gap from now. */
 function addScarab(scene: Scene, layer: Container, key: string, o: { x: number; y: number }, tint: number) {
   const now = performance.now();
-  const state = scene.scarabs.get(key) ?? { next: now + Math.random() * SCARAB.gapMs[1], run: null, facing: null };
+  const state = scene.scarabs.get(key) ?? { next: now + Math.random() * SCARAB.gapMs[1], run: null, heading: null };
   scene.scarabs.set(key, state);
   const holder = new Container();
   holder.position.set(o.x, o.y);
@@ -273,26 +273,28 @@ function addScarab(scene: Scene, layer: Container, key: string, o: { x: number; 
   scene.scarabObjs.push({ sprite: sp, state });
 }
 
-/** board-hd-05: starts, moves and ends every drawn cleared room's scarab run (quarter turns only: the pixels stay whole). */
+/** board-hd-05: starts, moves and ends every drawn cleared room's scarab run (8 headings from 2 poses in quarter turns: the
+ *  pixels stay whole). */
 function scarabTicker(scene: Scene) {
   const frames = SCARAB_FRAMES.map((n) => tex(n));
   return () => {
     const now = performance.now();
     for (const { sprite: sp, state: s } of scene.scarabObjs) {
       if (sp.destroyed) continue;
-      if (!s.run && now >= s.next) { s.run = planRun(now); s.facing = null; }
+      if (!s.run && now >= s.next) { s.run = planRun(now); s.heading = null; }
       if (!s.run) { sp.visible = false; continue; }
-      const at = scarabAt(s.run, now, s.facing);
+      const at = scarabAt(s.run, now, s.heading);
       if (at.done) {
         s.run = null;
         s.next = now + SCARAB.gapMs[0] + Math.random() * (SCARAB.gapMs[1] - SCARAB.gapMs[0]);
         sp.visible = false;
         continue;
       }
-      s.facing = at.facing;
-      sp.texture = frames[at.frame]!;
+      s.heading = at.heading;
+      const { frame, quarter } = scarabSprite(at.heading, at.leg); // straight or diagonal pose, turned in quarter turns
+      sp.texture = frames[frame]!;
       sp.position.set(at.x + 0.5, at.y + 0.5); // an odd-sized frame turns about its centre pixel's middle: stays on the grid
-      sp.rotation = (at.facing * Math.PI) / 2;
+      sp.rotation = (quarter * Math.PI) / 2;
       sp.visible = true;
     }
   };

@@ -6,29 +6,30 @@
   .row { display: flex; gap: 32px; align-items: flex-start; }
 </style></head>
 <body>
-<h3>Scarab runs (hand-drawn, client/src/game/scarab.ts)</h3>
-<p>Comes out from under one wall, wanders quickly across the floor and goes back under another wall. On the board (live in /preview): cleared rooms only, one run per room every 15–40 s; here a new run every 1.5 s. Left: 3×. Right: 1× (board size) and 2×.</p>
+<h3>Scarab runs (hand-drawn, 8 headings, bursts and stops — client/src/game/scarab.ts)</h3>
+<p>Comes out from under one wall, wanders across the floor in short bursts with brief stops, head always the way it walks, and goes back under another wall. On the board (live in /preview): cleared rooms only, one run per room every 15–40 s; here a new run every 1.5 s. Left: 4×. Right: 1× (board size) and 2×.</p>
 <div class="row"><canvas id="c3"></canvas><div><canvas id="c1"></canvas><canvas id="c2"></canvas></div></div>
 <script type="module">
-import { planRun, scarabAt, SCARAB, SCARAB_CLIP as F } from '/src/game/scarab.ts';
+import { planRun, scarabAt, scarabSprite, SCARAB, SCARAB_CLIP as F } from '/src/game/scarab.ts';
 const room = new Image(), sheet = new Image();
 room.src = 'scarab-room.png'; sheet.src = 'scarab-frames.png';
-const views = [['c3', 3], ['c1', 1], ['c2', 2]].map(([id, s]) => { const c = document.getElementById(id); c.width = 160 * s; c.height = 160 * s; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; });
-let run = null, facing = null, nextAt = 0;
+const views = [['c3', 4], ['c1', 1], ['c2', 2]].map(([id, s]) => { const c = document.getElementById(id); c.width = 160 * s; c.height = 160 * s; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; });
+let run = null, heading = null, nextAt = 0;
 window.__scarab = { log: [] }; // for captures: every drawn position
 function draw(now) {
   if (window.__scarab.pause) return requestAnimationFrame(draw); // captures: hold the last drawn frame
-  if (!run && now >= nextAt) { run = planRun(now); facing = null; }
-  const at = run ? scarabAt(run, now, facing) : null;
-  if (at) { facing = at.facing; if (!at.done) window.__scarab.log.push([Math.round(now), at.x, at.y, at.facing, at.frame]); if (at.done) { run = null; nextAt = now + 1500; } }
+  if (!run && now >= nextAt) { run = planRun(now); heading = null; }
+  const at = run ? scarabAt(run, now, heading) : null;
+  if (at) { heading = at.heading; if (!at.done) window.__scarab.log.push([Math.round(now), at.x, at.y, at.heading, at.leg]); if (at.done) { run = null; nextAt = now + 1500; } }
   for (const { g, s } of views) {
     g.drawImage(room, 0, 0, 160, 160, 0, 0, 160 * s, 160 * s);
     if (!at || at.done) continue;
     g.save();
     g.beginPath(); g.rect(F.x * s, F.y * s, F.w * s, F.h * s); g.clip(); // the walls hide both ends
-    g.translate((at.x + 0.5) * s, (at.y + 0.5) * s); g.rotate((at.facing * Math.PI) / 2); // quarter turns only: lossless
+    const { frame, quarter } = scarabSprite(at.heading, at.leg);
+    g.translate((at.x + 0.5) * s, (at.y + 0.5) * s); g.rotate((quarter * Math.PI) / 2); // quarter turns only: lossless
     const h = SCARAB.size / 2;
-    g.drawImage(sheet, at.frame * SCARAB.size, 0, SCARAB.size, SCARAB.size, -h * s, -h * s, SCARAB.size * s, SCARAB.size * s);
+    g.drawImage(sheet, frame * SCARAB.size, 0, SCARAB.size, SCARAB.size, -h * s, -h * s, SCARAB.size * s, SCARAB.size * s);
     g.restore();
   }
   requestAnimationFrame(draw);
