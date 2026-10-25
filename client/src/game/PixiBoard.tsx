@@ -628,7 +628,7 @@ const darken = (color: number, f: number) => {
 
 /**
  * One cell of the room kit, tinted down for fog (`dim` 1 = visited): the parts from `roomParts()`
- * (floor, walls, corners, doors) and its wear overlays (`overlayParts()`) as sprites over a flat
+ * (floor, walls, corners, doors) as sprites over a flat
  * placeholder band; a part whose art does not exist yet is skipped so the placeholder shows through.
  */
 /**

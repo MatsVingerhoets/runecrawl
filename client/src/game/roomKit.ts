@@ -8,7 +8,6 @@
  */
 import type { LabyrinthTheme, RoomKind } from '@runecrawl/shared';
 import type { BarrierKind } from './barrier';
-import wearOverlays from './wearOverlays.json';
 import wardenChunks from './wardenChunks.json';
 
 export const CELL = 160;
@@ -455,38 +454,6 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
 }
 
 /**
- * Wear on the boss room (boss kit 6): the kit's own placement (`overlayParts`) run for each of the room's four
- * quarters (a quarter is a 160 cell at the grid pitch), keeping only the pieces that land where a cell's wall or floor
- * edge really is a wall or floor edge of the big room — outer side walls, the bottom strip, the two bottom corners, the
- * floor next to them — and never on the ceremonial back wall, the path, dais, pillars, braziers or the label band.
- */
-export function bossWearParts(key: string, available: readonly string[]): Part[] {
-  const byName = new Map(WEAR.map((d) => [d.name, d]));
-  const pad = 8, near = 28;
-  const features = bossRoomParts('floor_base_01').filter((p) => p.name.startsWith('boss_') && p.name !== 'boss_wall_top_01' && !p.name.startsWith('boss_corner'));
-  const label = { x: BOSS_SIZE / 2 - 80, y: BOSS_SIZE - WALL - 2 * 18 - 8, w: 160, h: 2 * 18 + 8 };
-  const hits = (a: Rect, b: Rect, m = 0) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
-  const kept: Part[] = [];
-  for (const [qx, qy] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
-    for (const p0 of overlayParts(`${key}:q${qx}${qy}`, available)) {
-      const def = byName.get(p0.name);
-      const p = { ...p0, x: p0.x + qx * PITCH, y: p0.y + qy * PITCH };
-      const outerSide = qx === 0 ? p0.x < CELL / 2 : p0.x > CELL / 2;
-      const ok =
-        def?.zone === 'sideWall' ? outerSide && p.y >= BOSS_WALL_TOP :
-        def?.zone === 'bottomEdge' ? qy === 1 :
-        def?.zone === 'corner' ? qy === 1 && outerSide :
-        def?.zone === 'floor' ? p.y >= BOSS_WALL_TOP + pad && (p.x - WALL <= near || BOSS_SIZE - WALL - (p.x + p.w) <= near || BOSS_SIZE - WALL - (p.y + p.h) <= near) :
-        false; // topWall pieces are sized for a room's 24-px band, not the ceremonial back wall
-      if (!ok) continue;
-      if (features.some((f) => hits(p, f, pad)) || hits(p, label) || kept.some((k) => hits(p, k, 2))) continue;
-      kept.push(p);
-    }
-  }
-  return kept;
-}
-
-/**
  * The portal (art/PORTAL.md, portal kit 1): a theme-neutral animated rune ring with a swirling centre, lying on the
  * floor in the MIDDLE of the room (owner) — nudged 8 px above the floor centre so its ring ends above the label band.
  * It floats 0–6 px up and down over a shadow on the floor (owner). 56 × 68 on screen (a 48-px ring, 4 px of glow, room
@@ -551,195 +518,12 @@ export function corridorParts(dir: 'h' | 'v'): Part[] {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Wear overlays (room-kit tickets 9–10). Owner's rules (2026-09-28): every room has a WEAR LEVEL —
-// clean / slightly worn / more weathered — and five zones (topWall, sideWall, bottomEdge, floor,
-// corner) that each take 0–1 small piece; the level decides how many zones are used, and only
-// weathered rooms may take one 'big' piece. Never in the middle 60% of the floor, never over a
-// doorway, never two pieces overlapping; small, sparse, mostly empty rooms. The set itself (names,
-// zones, placement families, size classes, sizes) is generated into wearOverlays.json by
-// scripts/wear-overlays.mjs; the slot families below turn a family + size into candidate rectangles.
+// Doors and rectangles shared by the kit. (The half-size wear overlays that used to live here — room-kit tickets 9–10,
+// corridor-kit-05, boss kit 6 — were retired in board-hd-05: the HD rooms get sconces, sand trickles and scarabs instead.)
 
-/** The centre of the floor that always stays clear (60% of the floor rect). */
 export interface Rect { x: number; y: number; w: number; h: number }
-export const CLEAR_RECT = { x: FLOOR_RECT.x + Math.round(FLOOR_RECT.w * 0.2), y: FLOOR_RECT.y + Math.round(FLOOR_RECT.h * 0.2), w: Math.round(FLOOR_RECT.w * 0.6), h: Math.round(FLOOR_RECT.h * 0.6) } as const; // x 42–118, y 48–120
-
-export type WearZone = 'topWall' | 'sideWall' | 'bottomEdge' | 'floor' | 'corner';
-export const WEAR_ZONES: readonly WearZone[] = ['topWall', 'sideWall', 'bottomEdge', 'floor', 'corner'];
-/** Slot families: the carved border / the ledge under it / the side columns / the bottom band / the floor's edge band / a floor corner (any, or a specific one for pieces drawn for that corner) / along the foot of a wall (horizontal / vertical strip). */
-export type WearPlace = 'border' | 'ledge' | 'side' | 'bottom' | 'floorEdge' | 'corner' | 'corner_tl' | 'corner_tr' | 'corner_bl' | 'corner_br' | 'footH' | 'footV';
-export type WearSize = 'small' | 'big';
-export type WearKind = 'mark' | 'tint'; // solid pixels vs translucent
-export interface WearDef { name: string; zone: WearZone; place: WearPlace; size: WearSize; kind: WearKind; w: number; h: number }
-
-export const WEAR: readonly WearDef[] = wearOverlays as WearDef[];
-/** The owner's three groupings. */
-export const wallDamage = WEAR.filter((d) => d.zone === 'topWall' || d.zone === 'sideWall' || d.zone === 'bottomEdge');
-export const floorDamage = WEAR.filter((d) => d.zone === 'floor');
-export const cornerDamage = WEAR.filter((d) => d.zone === 'corner');
-
-export type WearLevel = 'clean' | 'worn' | 'weathered';
-/** Share of rooms per level (clean 15%, slightly worn 45%, more weathered 40% — owner 2026-09-28, twice: the board read too quiet at 30/45/25 and 20/45/35) and how many of the five zones each level decorates. */
-export const WEAR_LEVELS: Record<WearLevel, { share: number; zones: [min: number, max: number] }> = {
-  clean: { share: 0.15, zones: [0, 0] },
-  worn: { share: 0.45, zones: [2, 3] },
-  weathered: { share: 0.4, zones: [4, 5] },
-};
-
-/** A room's wear level from its key. */
-export function wearLevelFor(key: string): WearLevel {
-  const r = (hash(key + ':level') % 1000) / 1000;
-  return r < WEAR_LEVELS.clean.share ? 'clean' : r < WEAR_LEVELS.clean.share + WEAR_LEVELS.worn.share ? 'worn' : 'weathered';
-}
-
-interface Slot { x: number; y: number }
-const M = 2; // margin inside a band
-const DOOR_TOP = DOOR_Y, DOOR_BOTTOM = DOOR_Y + DOOR; // the side columns' door band (y)
-const DOOR_L = DOOR_X, DOOR_R = DOOR_X + DOOR; // the top/bottom strips' door band (x)
-const range = (from: number, to: number, step: number) => { const out: number[] = []; for (let v = from; v <= to; v += step) out.push(v); return out; };
-const bandXs = (w: number) => [...range(WALL + M, DOOR_L - M - w, 10), ...range(DOOR_R + M, CELL - WALL - M - w, 10)];
-
-/** Candidate positions for an overlay of (w,h) in a placement family. Every slot avoids the doorways and the clear centre by construction. */
-export function slotsFor(place: WearPlace, w: number, h: number): Slot[] {
-  const out: Slot[] = [];
-  const FL = FLOOR_RECT.x, FR = FLOOR_RECT.x + FLOOR_RECT.w, FT = FLOOR_RECT.y, FB = FLOOR_RECT.y + FLOOR_RECT.h;
-  switch (place) {
-    case 'border': // the carved border row of the top strip, beside the door
-      return bandXs(w).map((x) => ({ x, y: 0 }));
-    case 'ledge': // the block ledge under the border
-      return bandXs(w).map((x) => ({ x, y: WALL_TOP - h }));
-    case 'bottom': // the bottom band
-      return bandXs(w).map((x) => ({ x, y: CELL - WALL + M }));
-    case 'side': // side wall columns, above and below the door band
-      for (const x of [M, CELL - M - w]) for (const y of [...range(WALL_TOP + M, DOOR_TOP - M - h, 8), ...range(DOOR_BOTTOM + M, CELL - WALL - M - h, 8)]) out.push({ x, y });
-      return out;
-    case 'floorEdge': { // the floor's edge band outside the clear centre
-      const c = CLEAR_RECT;
-      for (const x of range(FL + M, FR - M - w, 12)) { if (FT + M + h <= c.y) out.push({ x, y: FT + M }); if (FB - M - h >= c.y + c.h) out.push({ x, y: FB - M - h }); }
-      for (const y of range(FT + M, FB - M - h, 12)) { if (FL + M + w <= c.x) out.push({ x: FL + M, y }); if (FR - M - w >= c.x + c.w) out.push({ x: FR - M - w, y }); }
-      return out;
-    }
-    case 'corner': // the four floor corners, right against the walls' base lines
-      return [{ x: FL, y: FB - h }, { x: FR - w, y: FB - h }, { x: FL, y: FT }, { x: FR - w, y: FT }];
-    case 'corner_tl': return [{ x: FL, y: FT }];
-    case 'corner_tr': return [{ x: FR - w, y: FT }];
-    case 'corner_bl': return [{ x: FL, y: FB - h }];
-    case 'corner_br': return [{ x: FR - w, y: FB - h }];
-    case 'footH': // along the bottom / top wall inside the floor
-      for (const x of range(FL + M, FR - M - w, 16)) { out.push({ x, y: FB - 1 - h }); out.push({ x, y: FT + 1 }); }
-      return out;
-    case 'footV': // along the left / right wall inside the floor
-      for (const y of range(FT + M, FB - M - h, 16)) { out.push({ x: FL + 1, y }); out.push({ x: FR - 1 - w, y }); }
-      return out;
-  }
-  return out;
-}
-
-type R = { x: number; y: number; w: number; h: number };
-const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 export type Doors = Pick<RoomSpec, 'north' | 'east' | 'south' | 'west'>;
 export const ALL_DOORS: Doors = { north: true, east: true, south: true, west: true };
-/** Where wear may never sit in a room with these doors: its door pieces. */
-export const wearKeepOut = (doors: Doors): R[] => [
-  ...roomParts({ ...doors, floorVariant: '' }).filter((p) => p.layer === 'door').map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })),
-  ...(doors.north ? [{ ...DOORWAY_NORTH }] : []), // the doorway's pillars and lintel too
-];
-/** The keep-out of a room with all four doors — the most restrictive case. */
-export const WEAR_KEEP_OUT: readonly R[] = wearKeepOut(ALL_DOORS);
-
-/** One piece of a zone for a room: the def from the hash, then the first of its slots (from the hash) that hits nothing already placed, the centre or a door. */
-function pickOne(defs: readonly WearDef[], available: readonly string[], h: number, placed: Part[], keepOut: readonly R[]): Part | undefined {
-  const have = defs.filter((d) => available.includes(d.name));
-  if (!have.length) return undefined;
-  const def = have[h % have.length]!;
-  const slots = slotsFor(def.place, def.w, def.h);
-  for (let i = 0; i < slots.length; i++) {
-    const s = slots[((h >>> 8) + i) % slots.length]!;
-    const p: Part = { name: def.name, x: s.x, y: s.y, w: def.w, h: def.h, layer: 'overlay' };
-    if (overlaps(p, CLEAR_RECT) || keepOut.some((d) => overlaps(p, d)) || placed.some((q) => overlaps(p, q))) continue;
-    return p;
-  }
-  return undefined;
-}
-
-/**
- * The wear overlays of one room: its level picks how many of the five zones get a piece (clean 0,
- * slightly worn 2–3, more weathered 4–5); zones are chosen and ordered from the hash; each zone takes
- * one small piece, and a weathered room may swap ONE of them for a big piece. Centre clear, doors clear,
- * no overlaps. `available` = names that exist in the atlas. `doors` = the room's real doors: beside a side doorway's
- * housings the wall column has no room for wear, so side-wall pieces only sit on doorless sides; a zone that cannot
- * place anything is skipped for the next zone in the room's order, so the count still holds.
- */
-export function overlayParts(key: string, available: readonly string[], doors: Doors = ALL_DOORS): Part[] {
-  const level = wearLevelFor(key);
-  const [min, max] = WEAR_LEVELS[level].zones;
-  if (max === 0) return [];
-  const h = hash(key + ':zones');
-  const count = min + (h % (max - min + 1));
-  const keepOut = wearKeepOut(doors);
-  // a hash-ordered permutation of the zones; the first `count` that can place something
-  const order = [...WEAR_ZONES].sort((a, b) => hash(`${key}:${a}`) - hash(`${key}:${b}`));
-  const bigZone = level === 'weathered' && (h >>> 4) % 2 === 0 ? order[(h >>> 5) % count] : undefined;
-  const parts: Part[] = [];
-  for (const zone of order) {
-    if (parts.length >= count) break;
-    const size: WearSize = zone === bigZone ? 'big' : 'small';
-    let defs = WEAR.filter((d) => d.zone === zone && d.size === size);
-    if (!defs.length) defs = WEAR.filter((d) => d.zone === zone);
-    // the room's first piece is a solid mark (crack, chip, rubble…): translucent tints alone do not read as wear at 1×
-    let pool = defs;
-    if (parts.length === 0) {
-      const marks = defs.filter((d) => d.kind === 'mark');
-      pool = marks.length ? marks : WEAR.filter((d) => d.zone === zone && d.kind === 'mark');
-    }
-    const p = pickOne(pool, available, hash(`${key}:${zone}:pick`), parts, keepOut);
-    if (p) parts.push(p);
-  }
-  return parts;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Corridor wear (corridor-kit-05). No dedicated pieces: the small room pieces that fit a corridor's
-// 18px wall bands or its floor's edge strip are reused. Per corridor 0–1 piece, half the corridors
-// bare, never on the floor's centre line (the middle 22px of the 44px floor), never on the end blocks.
-
-/** Small pieces that fit somewhere in a corridor of direction `dir`: on a wall band (ledge / bottom-band pieces) or on the floor edge strip (floor pieces). */
-export function corridorWearFor(dir: 'h' | 'v'): WearDef[] {
-  const bandIn = CORRIDOR_WALL - 4; // room for a piece inside a wall band (2px margins)
-  const edgeIn = (CORRIDOR_FLOOR - 22) / 2; // the floor strip outside the centre line: 11px
-  return WEAR.filter((d) => {
-    if (d.size !== 'small') return false;
-    const across = dir === 'h' ? d.h : d.w; // the piece's extent across the corridor
-    const along = dir === 'h' ? d.w : d.h;
-    if (along > GAP - 2 * WALL - 4) return false; // must fit between the transition end blocks
-    if (d.zone === 'topWall' || d.zone === 'bottomEdge' || d.zone === 'sideWall') return across <= bandIn && d.place !== 'border';
-    if (d.zone === 'floor') return across <= edgeIn;
-    return false;
-  });
-}
-
-/** The wear of one corridor (relative to the origin of the room on its west / north side), from the corridor key. */
-export function corridorOverlayParts(key: string, dir: 'h' | 'v', available: readonly string[]): Part[] {
-  const h = hash(key + ':corridor-wear');
-  if (h & 1) return []; // half the corridors stay clean
-  const pool = corridorWearFor(dir).filter((d) => available.includes(d.name));
-  if (!pool.length) return [];
-  const def = pool[(h >>> 1) % pool.length]!;
-  const c = dir === 'h' ? CORRIDOR_H : CORRIDOR_V;
-  const onFloor = def.zone === 'floor';
-  const side = (h >>> 8) & 1; // which wall band / which floor edge
-  const along = WALL + 2 + ((h >>> 9) % Math.max(1, GAP - 2 * WALL - 4 - (dir === 'h' ? def.w : def.h) + 1)); // between the end blocks
-  let x: number, y: number;
-  if (dir === 'h') {
-    x = c.x + along;
-    y = onFloor
-      ? (side ? c.y + CORRIDOR_WALL + 1 : c.y + c.h - CORRIDOR_WALL - 1 - def.h) // floor edge strip, top or bottom
-      : (side ? c.y + 2 : c.y + c.h - 2 - def.h); // wall band, top or bottom
-  } else {
-    y = c.y + along;
-    x = onFloor ? (side ? c.x + CORRIDOR_WALL + 1 : c.x + c.w - CORRIDOR_WALL - 1 - def.w) : (side ? c.x + 2 : c.x + c.w - 2 - def.w);
-  }
-  return [{ name: def.name, x, y, w: def.w, h: def.h, layer: 'overlay' }];
-}
 
 // ---------------------------------------------------------------------------------------------
 // Special-room content (room-kit ticket 12). Start, chest, boss, key and encounter rooms are shown

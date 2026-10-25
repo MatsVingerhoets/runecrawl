@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FOG_DIM, mazeLayout } from './mazeLayout';
-import { FLOORS, WEAR } from './roomKit';
+import { FLOORS } from './roomKit';
 
 // a 3×2 corner of a maze: A–B joined east-west, A–C joined north-south, D known but unlinked, E unknown (not in the view)
 const rooms = [
@@ -13,7 +13,7 @@ const edges = [
   { from: 'A', to: 'B', door: { key: 'rune:vault', open: false } }, // locked: gameplay only, nothing drawn for it yet
   { from: 'C', to: 'A' }, // direction does not matter for the layout
 ];
-const AVAILABLE = [...FLOORS, ...WEAR.map((d) => d.name), 'content_entrance_01', 'content_chest_01', 'content_chest_open_01', 'enemy_skeleton_01'];
+const AVAILABLE = [...FLOORS, 'content_entrance_01', 'content_chest_01', 'content_chest_open_01', 'enemy_skeleton_01'];
 const visited = (id: string) => id === 'A' || id === 'B';
 
 describe('mazeLayout', () => {
@@ -27,7 +27,6 @@ describe('mazeLayout', () => {
     expect(cell(0, 1)).toMatchObject({ id: 'C', state: 'known', north: true, east: false });
     expect(cell(1, 1)).toMatchObject({ id: 'D', state: 'known', north: false, west: false });
     expect(FLOORS).toContain(cell(0, 0).floorVariant);
-    for (const c of layout.cells) expect(['clean', 'worn', 'weathered']).toContain(c.level);
   });
 
   it('resolves each room\'s content config (type, sprites per lane, label, marker) and its sprite parts', () => {

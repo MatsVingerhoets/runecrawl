@@ -11,7 +11,7 @@
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
 import { corridorTrickleSources, trickleSources, type TrickleSource } from './sandTrickle';
-import { configParts, corridorParts, FLOORS, floorVariantFor, resolveContent, sconceParts, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
+import { configParts, corridorParts, FLOORS, floorVariantFor, resolveContent, sconceParts, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
@@ -50,7 +50,6 @@ export interface MazeCell extends RoomSpec {
   intel?: 'kind' | 'content' | 'exits';
   /** Stable key for hashes (the room id, else the grid position). */
   key: string;
-  level: WearLevel;
   overlays: Part[];
   /** board-hd-05 ambience C: where sand trickles down the top wall (sandTrickle.ts), none in most rooms */
   trickles: TrickleSource[];
@@ -129,7 +128,6 @@ export function mazeLayout(
         x, y, id: r?.id, state, key, ...(intel ? { intel } : {}),
         ...doors,
         floorVariant: floorVariantFor(key, floors) ?? FLOORS[0],
-        level: wearLevelFor(key),
         // room-types-17: no wear under a room's props (a rubble pile under the tool rack)
         // board-hd-05: the wall sconces first, and no wear under them either
         overlays: state === 'unknown' ? [] : sconces, // board-hd-05: the old half-size wear overlays are retired (owner 2026-10-23: rubble did not fit; sconces / sand / scarabs make the rooms alive)

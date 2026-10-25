@@ -1,11 +1,11 @@
 // Offline room capture (room-types-17, 2026-10-17): the headless browser hangs on board pages at random, so a room's kit is
-// rendered here from the SAME code and atlas the board uses — roomParts + overlayParts + resolveContent/configParts from
+// rendered here from the SAME code and atlas the board uses — roomParts + resolveContent/configParts from
 // client/src/game/roomKit.ts, frames 1:1 from client/public/tiles/runecrawl-32.{png,json} — plus the stand-in hero
 // (dungeon-ii knight, 16 × 28 at 2×, feet where PixiBoard puts them). No fog, tint or labels.
 // Usage: npx tsx scripts/room-shot.ts <roomKind> <roomKey> <out.png> [zoom=4] [hero=1]
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
-import { CELL, FLOORS, GROUND_SHADOW_ALPHA, configParts, groundShadow, ROOM_LIGHT, roomLight, floorVariantFor, overlayParts, resolveContent, roomParts, type Part, type RoomKindLike } from '../client/src/game/roomKit';
+import { CELL, FLOORS, GROUND_SHADOW_ALPHA, configParts, groundShadow, ROOM_LIGHT, roomLight, floorVariantFor, resolveContent, roomParts, type Part, type RoomKindLike } from '../client/src/game/roomKit';
 
 const [kind = 'anvil', key = 'sewers-4-5', out = 'room.png', zoomArg = '4', heroArg = '1'] = process.argv.slice(2);
 const Z = Number(zoomArg);
@@ -34,9 +34,7 @@ const draw = (p: Part) => {
 const doors = { north: true, east: true, south: true, west: true };
 const spec = { ...doors, floorVariant: floorVariantFor(key, FLOORS.filter((n) => available.includes(n))) ?? FLOORS[0]! };
 const content = configParts(resolveContent({ kind: kind as RoomKindLike }, available, ''));
-const overlays = overlayParts(key, available.filter((n) => n.startsWith('overlay_')), doors)
-  .filter((o) => !content.some((c) => o.x < c.x + c.w && c.x < o.x + o.w && o.y < c.y + c.h && c.y < o.y + o.h));
-for (const p of [...roomParts(spec), ...overlays]) draw(p);
+for (const p of roomParts(spec)) draw(p);
 const step = Number(process.env.LIGHT_STEP ?? 0); // the room light's breath (crypt-06), 0 at rest … LIGHT_STEPS
 for (const p of content) if (p.light) for (const r of roomLight(ROOM_LIGHT[p.name]!, p, step, doors)) for (let x = r.x; x < r.x + r.w; x++) { // the board's room light (PixiBoard)
   if (x < 0 || x >= CELL || r.y < 0 || r.y >= CELL) continue; // the fade past the walls lies in the corridors, outside this one-cell shot

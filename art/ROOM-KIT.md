@@ -34,7 +34,7 @@ atlas (`scale: 2` in `art/manifest.json`). Sizes below are **screen px (authored
 | door_top | 48 × 24 (24 × 12) | replaces the middle of wall_top, x 56–104 |
 | door_bottom | 48 × 16 (24 × 8) | replaces the middle of wall_bottom, x 56–104 |
 | door_left / door_right | 16 × 48 (8 × 24) | replaces the middle of the side wall, y 60–108 |
-| overlays | ≤ 48 × 44 (24 × 22), transparent, 77 pieces (8 big) | edges and corners only, never the centre; five zones (topWall, sideWall, bottomEdge, floor, corner), 0–1 piece per zone; the room's wear level (clean 15% / slightly worn 45% / more weathered 40%) sets how many zones (0 / 2–3 / 4–5); only weathered rooms may take one big piece; the first piece is always a solid mark, never a translucent tint |
+| overlays (retired 2026-10-25) | ≤ 48 × 44 (24 × 22), transparent, 77 pieces (8 big) | edges and corners only, never the centre; five zones (topWall, sideWall, bottomEdge, floor, corner), 0–1 piece per zone; the room's wear level (clean 15% / slightly worn 45% / more weathered 40%) sets how many zones (0 / 2–3 / 4–5); only weathered rooms may take one big piece; the first piece is always a solid mark, never a translucent tint |
 
 - **Wall thickness:** 24 px top (room for the carved band; was 32, owner: too heavy), 16 px on the other three sides.
   Two adjacent cells therefore share a 32 px thick wall (16 + 16), and a doorway through it is a
@@ -79,7 +79,7 @@ same name. Kinds and parts:
 - `door_top_01`, `door_bottom_01`, `door_left_01`, `door_right_01` (the passage strips) (locked edges: §Barriers; the gate cuts are retired with `barrier-04-wiring`)
 - `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_left/right/top/bottom_01`
 - `overlay_corridor_crack_01`, `overlay_corridor_rubble_01`, `overlay_corridor_sand_01`
-- wear: `overlay_hiero_fade/gap_NN`, `overlay_ledge_crack/block/chip_NN` (topWall); `overlay_wall_crack/corner/chip/streak/discolour/notch_NN` (sideWall); `overlay_bottom_chip/crack/block_NN` (bottomEdge); `overlay_floor_crack/wear/scuff/stain/sand_NN` (floor); `overlay_sand_edge_NN`, `overlay_corner_dust_<corner>`, `overlay_corner_rubble_NN`, `overlay_fragment_NN` (corner); big: `*_long_NN`, `*_wide_NN`, `*_big_NN`, `overlay_collapse_NN` — the set is defined in `scripts/wear-overlays.mjs`
+- wear: `overlay_hiero_fade/gap_NN`, `overlay_ledge_crack/block/chip_NN` (topWall); `overlay_wall_crack/corner/chip/streak/discolour/notch_NN` (sideWall); `overlay_bottom_chip/crack/block_NN` (bottomEdge); `overlay_floor_crack/wear/scuff/stain/sand_NN` (floor); `overlay_sand_edge_NN`, `overlay_corner_dust_<corner>`, `overlay_corner_rubble_NN`, `overlay_fragment_NN` (corner); big: `*_long_NN`, `*_wide_NN`, `*_big_NN`, `overlay_collapse_NN` — the set is defined in `scripts/wear-overlays.mjs` — **retired 2026-10-25 (board-hd-05)**
 - Rejected takes go to `art/gen/candidates/` with a descriptive name; prompts, seeds and costs
   are logged in `art/PROMPTS.md` (batch 7).
 
@@ -106,7 +106,7 @@ same lock via `input_palette`.
 - A connected side is drawn as **room door piece → transition → corridor base → transition →
   door piece**; the door pieces of ticket 7 stay exactly as specified, the corridor never
   replaces them.
-- Wear: 0–1 overlay per corridor, half of the corridors bare, reusing the small room pieces that
+- Wear (retired 2026-10-25, board-hd-05): 0–1 overlay per corridor, half of the corridors bare, reusing the small room pieces that
   fit the wall bands (≤ 14 px across) or the floor edge strip (≤ 11 px across), between the end
   blocks, never on the centre line. No props, puddles or centre objects. A corridor must always
   read as passable.
@@ -223,7 +223,7 @@ Every atlas frame and the code that draws it. `npm run art:build` packs `art/man
 | corners | `corner_tl/tr/bl/br_01` | `roomParts()`, the strips' end blocks |
 | door pieces | `door_top/bottom/right_01`, `doorway_left_01` (west: the doorway module, `DOORWAY_WEST`, inside the wall strip) | `roomParts(spec)` adds one per open side, over its wall strip; `door_left_01` stays the source strip of the doorway piece |
 | corridors | `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_*_01` | `corridorParts(dir)`; `mazeLayout()` lists a corridor per known edge; drawn dimmed by the brighter end |
-| wear overlays | `overlay_*` (77, registry `client/src/game/wearOverlays.json` from `scripts/wear-overlays.mjs`) | `overlayParts(key)` per room by wear level and zone; `corridorOverlayParts()` on corridors |
+| ~~wear overlays~~ | retired 2026-10-25 (board-hd-05) | the board draws no wear; ambience: `sconceParts()`, `sandTrickle.ts`, `scarab.ts` |
 | room content | `content_entrance_01`, `content_chest_01`, `content_chest_open_01`, `content_key_01` | `resolveContent()` → `configParts()` on the lane contact points; `roomContent()` container; the key also marks locked corridors |
 | enemies | `enemy_skeleton_01` (style test; the set waits for the OSRS boss list) | task title → `enemyFor()` → the enemy slot |
 | plate chrome | `win_chest_closed/open` | the win plate after the last labyrinth (until `board-plates-and-bosses`) |

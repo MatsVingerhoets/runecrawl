@@ -2,12 +2,11 @@
  * Renders every door combination of one room-kit cell into a contact sheet (ticket 8 acceptance):
  *   npx tsx scripts/room-kit-sheet.ts  →  client/public/art/kit-room-combos-x3.png (16 door combinations)
  *                                        client/public/art/kit-corridors-x3.png (four rooms, one corridor per axis)
- *                                        client/public/art/kit-wear-x3.png (rows: clean / worn / worn / weathered rooms + every wear piece)
  * Uses the same roomParts() as the renderer and the authored (half-size) PNGs in art/gen.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { CELL, corridorOverlayParts, corridorParts, overlayParts, PITCH, roomParts, WEAR, wearLevelFor, type Part, type WearLevel } from '../client/src/game/roomKit';
+import { CELL, corridorParts, PITCH, roomParts, type Part } from '../client/src/game/roomKit';
 
 const S = 2; // authored px → screen px
 const read = (name: string) => PNG.sync.read(readFileSync(`art/gen/${name}.png`));
@@ -62,69 +61,14 @@ const blitParts = (out: PNG, parts: Part[], ox: number, oy: number) => {
     }
   }
 };
-const blitAlphaLater: ['h' | 'v', Part[]][] = [];
 const P = PITCH / S;
 const four = new PNG({ width: (2 * P) * K, height: (2 * P) * K });
 for (let i = 0; i < four.data.length; i += 4) { four.data[i] = 0x18; four.data[i + 1] = 0x14; four.data[i + 2] = 0x10; four.data[i + 3] = 255; }
 blitParts(four, corridorParts('h'), 0, 0);
 blitParts(four, corridorParts('v'), 0, 0);
-const ALL_WEAR = WEAR.map((d) => d.name);
-for (const k of ['sheet:tl:h', 'sheet:tl:h2', 'sheet:tl:h3']) { const o = corridorOverlayParts(k, 'h', ALL_WEAR); if (o.length) { blitAlphaLater.push(['h', o]); break; } }
-for (const k of ['sheet:tl:v', 'sheet:tl:v2', 'sheet:tl:v3']) { const o = corridorOverlayParts(k, 'v', ALL_WEAR); if (o.length) { blitAlphaLater.push(['v', o]); break; } }
 blitParts(four, roomParts({ north: false, east: true, south: true, west: false, floorVariant: 'floor_base_01' }), 0, 0);
 blitParts(four, roomParts({ north: false, east: false, south: false, west: true, floorVariant: 'floor_base_02' }), P, 0);
 blitParts(four, roomParts({ north: true, east: false, south: false, west: false, floorVariant: 'floor_base_03' }), 0, P);
 blitParts(four, roomParts({ north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' }), P, P);
-// (the corridor wear is blitted once blitAlpha exists, below, before the file is written)
-
-// --- wear: a 4×4 grid of rooms with their placed overlays, and a strip of every piece on a floor swatch
-const ALL = WEAR.map((d) => d.name);
-const wear = new PNG({ width: (4 * P + 4 * 3) * K, height: (4 * P + 4 * 3 + 40) * K });
-for (let i = 0; i < wear.data.length; i += 4) { wear.data[i] = 0x18; wear.data[i + 1] = 0x14; wear.data[i + 2] = 0x10; wear.data[i + 3] = 255; }
-const blitAlpha = (out: PNG, parts: Part[], ox: number, oy: number) => {
-  for (const part of parts) {
-    const p = img(part.name);
-    for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) {
-      const s = (y * p.width + x) * 4, a = p.data[s + 3]! / 255;
-      if (!a) continue;
-      const px = ox + Math.floor(part.x / S) + x, py = oy + Math.floor(part.y / S) + y; // slots may sit on odd screen px; the sheet rounds down
-      for (let ky = 0; ky < K; ky++) for (let kx = 0; kx < K; kx++) {
-        const X = px * K + kx, Y = py * K + ky;
-        if (X < 0 || Y < 0 || X >= out.width || Y >= out.height) continue;
-        const d = (Y * out.width + X) * 4;
-        out.data[d] = Math.round(out.data[d]! * (1 - a) + p.data[s]! * a);
-        out.data[d + 1] = Math.round(out.data[d + 1]! * (1 - a) + p.data[s + 1]! * a);
-        out.data[d + 2] = Math.round(out.data[d + 2]! * (1 - a) + p.data[s + 2]! * a);
-      }
-    }
-  }
-};
-// rows by wear level: clean, slightly worn, slightly worn, more weathered — the first keys of each level
-const rowsByLevel: WearLevel[] = ['clean', 'worn', 'worn', 'weathered'];
-const keysOf = (level: WearLevel, n: number, skip = 0) => { const out: string[] = []; for (let i = 0; out.length < n + skip; i++) if (wearLevelFor(`sheet:${i}`) === level) out.push(`sheet:${i}`); return out.slice(skip); };
-const sheetKeys = [...keysOf('clean', 4), ...keysOf('worn', 8), ...keysOf('weathered', 4)];
-for (const [, o] of blitAlphaLater) blitAlpha(four, o, 0, 0);
 writeFileSync('client/public/art/kit-corridors-x3.png', PNG.sync.write(four));
-console.log('wrote client/public/art/kit-corridors-x3.png (with corridor wear)');
-let decorated = 0;
-for (let i = 0; i < 16; i++) {
-  const key = sheetKeys[i]!;
-  const ox = (i % 4) * (P + 3), oy = Math.floor(i / 4) * (P + 3);
-  blitParts(wear, roomParts({ north: false, east: false, south: false, west: false, floorVariant: `floor_base_0${(i % 3) + 1}` }), ox, oy);
-  const o = overlayParts(key, ALL);
-  if (o.length) decorated++;
-  blitAlpha(wear, o, ox, oy);
-}
-void rowsByLevel;
-// the strip: every piece over a floor swatch, in registry order
-let sx = 2;
-const sy = 4 * P + 4 * 3 + 8;
-for (const d of WEAR) {
-  const w = d.w / S + 4, h = d.h / S + 4;
-  for (let y = 0; y < h * K; y++) for (let x = 0; x < w * K; x++) { const fp = img('floor_base_01'); const s = (((y / K | 0) % 64) * 64 + ((x / K | 0) % 64)) * 4; const dd = ((sy * K + y) * wear.width + sx * K + x) * 4; if (dd + 3 < wear.data.length) { wear.data[dd] = fp.data[s]!; wear.data[dd + 1] = fp.data[s + 1]!; wear.data[dd + 2] = fp.data[s + 2]!; } }
-  blitAlpha(wear, [{ name: d.name, x: 2 * S, y: 2 * S, w: d.w, h: d.h, layer: 'overlay' }], sx, sy);
-  sx += w + 2;
-  if (sx > 4 * P) break;
-}
-writeFileSync('client/public/art/kit-wear-x3.png', PNG.sync.write(wear));
-console.log(`wrote client/public/art/kit-wear-x3.png (${decorated}/16 rooms decorated, ${WEAR.length} pieces; rows = clean, worn, worn, weathered)`);
+console.log('wrote client/public/art/kit-corridors-x3.png');

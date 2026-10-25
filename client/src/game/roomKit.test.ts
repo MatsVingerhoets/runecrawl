@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, WEAR_KEEP_OUT, wearKeepOut, type Doors, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, bossWearParts, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, CLEAR_RECT, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_FLOOR, CORRIDOR_H, CORRIDOR_V, CORRIDOR_WALL, cornerDamage, corridorOverlayParts, corridorParts, corridorWearFor, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, floorDamage, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, overlayParts, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, wallDamage, WEAR, WEAR_ZONES, wearLevelFor, type Part, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE } from './roomKit';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -35,7 +35,7 @@ describe('roomParts', () => {
     expect(DOOR_Y - WALL_TOP).toBe(CELL - WALL - (DOOR_Y + DOOR)); // vertically centred on the floor
   });
 
-  it('keeps the north doorway footprint on the corridor bands (wear keep-out); doors draw no gate parts (barriers live in barrier.ts)', () => {
+  it('keeps the north doorway footprint on the corridor bands; doors draw no gate parts (barriers live in barrier.ts)', () => {
     expect(DOORWAY_NORTH).toEqual({ x: CORRIDOR_V.x, y: 0, w: CORRIDOR_V.w, h: WALL_TOP });
     expect(roomParts(open).filter((p) => p.name.startsWith('gate_') || p.name.endsWith('_north_01') || p.name === 'wall_top_door_01')).toEqual([]);
   });
@@ -112,126 +112,6 @@ describe('corridor transitions', () => {
   });
 });
 
-describe('overlayParts', () => {
-  const ALL = WEAR.map((d) => d.name);
-  const keys = Array.from({ length: 800 }, (_, i) => `toa:room-${i}`);
-  type R = { x: number; y: number; w: number; h: number };
-  const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-  const doors = roomParts({ north: true, east: true, south: true, west: true, floorVariant: 'floor_base_01' }).filter((p) => p.layer === 'door');
-  const def = (p: Part) => WEAR.find((d) => d.name === p.name)!;
-
-  it('keeps wear off the door pieces a room really has (the side doorways with their housings)', () => {
-    expect(WEAR_KEEP_OUT).toHaveLength(5); // four door strips + the north doorway's footprint
-    expect(WEAR_KEEP_OUT).toContainEqual({ ...DOORWAY_NORTH });
-    for (const d of doors) expect(WEAR_KEEP_OUT).toContainEqual({ x: d.x, y: d.y, w: d.w, h: d.h });
-    expect(wearKeepOut({ north: true, east: false, south: false, west: true })).toHaveLength(3); // two strips + the north doorway
-    expect(wearKeepOut({ north: false, east: false, south: false, west: false })).toEqual([]);
-  });
-  // the 16 door combinations, cycled over the keys: side-wall wear only fits beside a doorless side wall
-  const doorsOf = (i: number): Doors => ({ north: !!(i & 1), east: !!(i & 2), south: !!(i & 4), west: !!(i & 8) });
-
-  it('has a large set of small pieces over five zones, in the three owner groupings, plus a few big ones', () => {
-    expect(WEAR.length).toBeGreaterThanOrEqual(50);
-    for (const z of WEAR_ZONES) expect(WEAR.filter((d) => d.zone === z && d.size === 'small').length).toBeGreaterThanOrEqual(6);
-    expect(WEAR.filter((d) => d.size === 'big').length).toBeGreaterThanOrEqual(5);
-    expect(wallDamage.length + floorDamage.length + cornerDamage.length).toBe(WEAR.length);
-    for (const d of WEAR) { expect(d.w).toBeLessThanOrEqual(56); expect(d.h).toBeLessThanOrEqual(56); } // ≤ 28 authored px even for the big ones
-    expect(new Set(ALL).size).toBe(ALL.length);
-  });
-
-  it('assigns stable wear levels in roughly the configured shares', () => {
-    const n = { clean: 0, worn: 0, weathered: 0 };
-    for (const k of keys) n[wearLevelFor(k)]++;
-    expect(n.clean / keys.length).toBeGreaterThan(0.09);
-    expect(n.clean / keys.length).toBeLessThan(0.21);
-    expect(n.weathered / keys.length).toBeGreaterThan(0.33);
-    expect(n.weathered / keys.length).toBeLessThan(0.47);
-    expect(wearLevelFor('toa:room-1')).toBe(wearLevelFor('toa:room-1'));
-  });
-
-  it('decorates by level: clean rooms bare, worn rooms 2–3 pieces, weathered rooms 3–5 with at most one big piece', () => {
-    for (const k of keys) {
-      const parts = overlayParts(k, ALL);
-      const level = wearLevelFor(k);
-      if (level === 'clean') expect(parts).toEqual([]);
-      if (level === 'worn') { expect(parts.length).toBeGreaterThanOrEqual(1); expect(parts.length).toBeLessThanOrEqual(3); }
-      if (level === 'weathered') { expect(parts.length).toBeGreaterThanOrEqual(3); expect(parts.length).toBeLessThanOrEqual(5); }
-      const big = parts.filter((p) => def(p).size === 'big');
-      expect(big.length).toBeLessThanOrEqual(1);
-      if (big.length) expect(level).toBe('weathered');
-      expect(new Set(parts.map((p) => def(p).zone)).size).toBe(parts.length); // one piece per zone
-      if (parts.length) expect(def(parts[0]!).kind).toBe('mark'); // wear always starts with a solid piece
-    }
-    expect(keys.some((k) => overlayParts(k, ALL).some((p) => def(p).size === 'big'))).toBe(true);
-  });
-
-  it('never places a piece in the clear centre, a doorway, outside the cell, or over another piece', () => {
-    for (const k of keys) {
-      const parts = overlayParts(k, ALL, doorsOf(keys.indexOf(k)));
-      for (const p of parts) {
-        expect(p.layer).toBe('overlay');
-        expect(overlaps(p, CLEAR_RECT)).toBe(false);
-        for (const d of wearKeepOut(doorsOf(keys.indexOf(k)))) expect(overlaps(p, d)).toBe(false);
-        expect(p.x).toBeGreaterThanOrEqual(0);
-        expect(p.y).toBeGreaterThanOrEqual(0);
-        expect(p.x + p.w).toBeLessThanOrEqual(CELL);
-        expect(p.y + p.h).toBeLessThanOrEqual(CELL);
-      }
-      for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) expect(overlaps(parts[i]!, parts[j]!)).toBe(false);
-    }
-  });
-
-  it('only uses pieces that exist, uses every piece somewhere, and never repeats a decorated room in a 7×7 grid', () => {
-    const few = ['overlay_floor_crack_01'];
-    for (const k of keys) for (const p of overlayParts(k, few)) expect(p.name).toBe('overlay_floor_crack_01');
-    const used = new Set(keys.flatMap((k, i) => overlayParts(k, ALL, doorsOf(i)).map((p) => p.name)));
-    expect([...used].sort()).toEqual([...ALL].sort());
-    expect(overlayParts('x', [])).toEqual([]);
-    const grid = Array.from({ length: 49 }, (_, i) => overlayParts(`toa:${i % 7},${Math.floor(i / 7)}`, ALL).map((p) => `${p.name}@${p.x},${p.y}`).join('+')).filter(Boolean);
-    expect(new Set(grid).size).toBe(grid.length);
-  });
-});
-
-describe('corridorOverlayParts', () => {
-  const ALL = WEAR.map((d) => d.name);
-  const keys = Array.from({ length: 400 }, (_, i) => `toa:room-${i}:east`);
-  type R = { x: number; y: number; w: number; h: number };
-  const overlaps = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-
-  it('has a pool of small pieces for each direction', () => {
-    expect(corridorWearFor('h').length).toBeGreaterThanOrEqual(8);
-    expect(corridorWearFor('v').length).toBeGreaterThanOrEqual(8);
-    for (const d of corridorWearFor('h')) expect(d.size).toBe('small');
-  });
-
-  it('gives half the corridors nothing and the rest one piece, stably', () => {
-    const n = keys.filter((k) => corridorOverlayParts(k, 'h', ALL).length).length;
-    expect(n).toBeGreaterThan(keys.length * 0.35);
-    expect(n).toBeLessThan(keys.length * 0.65);
-    for (const k of keys) expect(corridorOverlayParts(k, 'h', ALL).length).toBeLessThanOrEqual(1);
-    expect(corridorOverlayParts('k', 'v', ALL)).toEqual(corridorOverlayParts('k', 'v', ALL));
-    expect(corridorOverlayParts('k', 'v', [])).toEqual([]);
-  });
-
-  it('keeps every piece inside the corridor, off its end blocks and off the floor centre line', () => {
-    for (const dir of ['h', 'v'] as const) {
-      const c = dir === 'h' ? CORRIDOR_H : CORRIDOR_V;
-      const [, a, b] = corridorParts(dir);
-      const centre: R = dir === 'h'
-        ? { x: c.x, y: c.y + CORRIDOR_WALL + (CORRIDOR_FLOOR - 22) / 2, w: c.w, h: 22 }
-        : { x: c.x + CORRIDOR_WALL + (CORRIDOR_FLOOR - 22) / 2, y: c.y, w: 22, h: c.h };
-      for (const k of keys) for (const p of corridorOverlayParts(k, dir, ALL)) {
-        expect(p.x).toBeGreaterThanOrEqual(c.x);
-        expect(p.y).toBeGreaterThanOrEqual(c.y);
-        expect(p.x + p.w).toBeLessThanOrEqual(c.x + c.w);
-        expect(p.y + p.h).toBeLessThanOrEqual(c.y + c.h);
-        expect(overlaps(p, a!)).toBe(false);
-        expect(overlaps(p, b!)).toBe(false);
-        expect(overlaps(p, centre)).toBe(false);
-      }
-    }
-  });
-});
 
 describe('contentParts', () => {
   const ART = ['content_entrance_01', 'content_chest_01', 'content_chest_open_01'];
@@ -390,9 +270,10 @@ describe('content placement rules (ticket 4)', () => {
   });
   it('room-types-17: decor slots stay clear of the centre lane, the door pieces and each other', () => {
     const back = Object.values(DECOR_SLOTS).map(slotBounds);
+    const doors = [...roomParts({ ...open, floorVariant: '' }).filter((p) => p.layer === 'door'), DOORWAY_NORTH]; // the door pieces, and the north doorway's pillars and lintel
     for (const r of back) {
       expect(disjoint(r, slotBounds(CONTENT_SLOTS.primary))).toBe(true);
-      for (const k of WEAR_KEEP_OUT) expect(disjoint(r, k)).toBe(true);
+      for (const k of doors) expect(disjoint(r, k)).toBe(true);
     }
     expect(disjoint(back[0]!, back[1]!)).toBe(true);
   });
@@ -492,25 +373,6 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
       for (const p of parts.filter((q) => q.name.startsWith('boss_pillar'))) expect(gap(b, p)).toBeGreaterThanOrEqual(24);
       expect(b.x).toBeGreaterThanOrEqual(WALL + 16);
     }
-  });
-  it('wears the boss room only on its outer walls / floor edges, never on the back wall, the features or the label', () => {
-    const names = WEAR.map((d) => d.name);
-    const features = parts.filter((p) => p.name.startsWith('boss_') && p.name !== 'boss_wall_top_01' && !p.name.startsWith('boss_corner'));
-    const hits = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-    let total = 0;
-    for (const key of ['toa:boss', 'cox:boss', 'tob:boss', 'x:boss', 'y:boss']) {
-      const wear = bossWearParts(key, names);
-      total += wear.length;
-      for (const w of wear) {
-        expect(w.x).toBeGreaterThanOrEqual(0);
-        expect(w.x + w.w).toBeLessThanOrEqual(BOSS_SIZE);
-        expect(w.y).toBeGreaterThanOrEqual(BOSS_WALL_TOP);
-        expect(w.y + w.h).toBeLessThanOrEqual(BOSS_SIZE);
-        for (const f of features) expect(hits(w, f)).toBe(false);
-        for (const v of wear) if (v !== w) expect(hits(w, v)).toBe(false);
-      }
-    }
-    expect(total).toBeGreaterThan(5); // it does get worn
   });
   it('pulses a glow over the sun disk: centred on the axis, over the back wall, a ping-pong loop', () => {
     const glow = parts.find((p) => p.name.startsWith('boss_sunglow'))!;

@@ -1,15 +1,15 @@
 ---
 title: Redo room rubble and wear in HD
-status: todo
+status: done
 created: 2026-10-11
-updated: 2026-10-24
+updated: 2026-10-25
 ---
 
 Owner 2026-10-17: the rubble in the rooms needs to be redone as part of the Board HD redesign (detailed RD artwork, like the floor and items). The 77 half-size wear overlays clash with the 1× art: replace them with a small generated set (`art/BOARD-HD.md` §5 row 5).
 
 Acceptance criteria:
-- [ ] new rubble / wear set generated, each mark approved in a real room
-- [ ] old half-size overlays no longer drawn
+- [x] ~~new rubble / wear set generated~~ → replaced by room ambience (owner 2026-10-23), each piece approved in a real room: A sconces, C sand trickle, D scarab (B parked, E rejected)
+- [x] old half-size overlays no longer drawn (and removed)
 
 2026-10-23: owner: "the rubble and the cracks in the rooms should be updated" (next after the HD chest + mimic). Today: https://runecrawl-dev.matsv.me/art/wear-today.png — 77 half-size overlays, the floor rubble reads as a blurry blob. Proposed plan (awaiting the owner): replace them with a few RD pieces made like the chest (rd_tile__tile_object, small, own palette), one at a time, each approved in a real room: 1) floor rubble pile, 2) floor crack, 3) wall crack / chip, 4) corner rubble; the wear-level rules (zones, never mid-floor, sparse) stay. Piece 1 prompt drafted: `art/gen/candidates/wear-rubble-take1.json` (24 × 16, 2 takes, $0.12).
 
@@ -68,3 +68,5 @@ Acceptance criteria:
 2026-10-25: owner: "50% smaller and the head needs to look the way its walking … running at the same speed the whole time, it should mimic the movement of a real scarab" → new tiny hand-drawn poses (`art/gen/candidates/scarab-tiny-{n0,n1,d0,d1}.pix`: head up 7 × 8, head up-right 8 × 8, two leg frames each, black head + lighter shell so the front reads) on 9 × 9 cells (`ambience_scarab_{n0,n1,d0,d1}`, scripts/scarab-frames.mjs); 8 headings from quarter turns, switching 30° past the current one; motion in bursts (half-sine speed 40–75 px/s, 260–700 ms) with stops (90–450 ms, legs still), legs step with distance walked; waypoints only sideways of the a→b line (no hairpins). A sibling `claude -p` run of the superseded "70%" message was editing the same files — stopped; its burst model kept. Preview /art/scarab-preview.html, board /art/scarab-board-v2.png. Awaiting the owner.
 
 2026-10-25: owner: "ok yea the scarab fits really well, good job" → D scarab DONE (cleared rooms only, ships in every build). The drafted rd_pro__pixelate take (PROMPTS row 71) was never sent and is dropped. Ambience: A sconces DONE, C sand trickle DONE, D scarab DONE, B sand drifts parked, E jars rejected. Left in this ticket: retire the old 77 half-size wear overlays.
+
+2026-10-25: owner: "continue" → old wear overlays retired: no longer drawn (16d3aff4), then removed — `overlayParts` / `corridorOverlayParts` / `bossWearParts` / wear levels from roomKit.ts, `wearOverlays.json`, `scripts/wear-overlays.mjs`, the 77 manifest entries and 84 `art/gen/overlay_*.png`; room-kit-sheet / room-shot / design-index no longer use them; atlas rebuilt (1676 frames). 708 tests. /preview checked. Ticket DONE.

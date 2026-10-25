@@ -325,6 +325,8 @@ tidy jamb block against the room wall instead of a cut block.
 
 ### Ticket 9 — wear overlay set ✅ 77 pieces, three wear levels (owner 2026-09-28, two rounds)
 
+**Retired 2026-10-25 (board-hd-05):** the half-size set clashed with the 1× art; code, PNGs and `scripts/wear-overlays.mjs` were removed (see git history before that date). The rooms get ambience instead: sconces, sand trickles, scarabs.
+
 Everything is produced/registered by `node scripts/wear-overlays.mjs` (→ `art/gen/overlay_*.png`,
 `client/src/game/wearOverlays.json`, the manifest block). Sizes are authored px (×2 on the board).
 Round 1 ("many small subtle variants, three categories") gave 41 pieces; round 2 ("three wear levels,

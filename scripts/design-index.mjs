@@ -19,7 +19,6 @@ const SECTIONS = [
   { id: 'content', title: 'Room content', blurb: 'What stands inside a room: entrance, chests, key, enemies, plate chrome (CONTENT-KIT.md).', test: (n) => /^(content|enemy|reward|win)_/.test(n) },
   { id: 'boss', title: 'Boss room', blurb: 'The boss room kit and the Warden with its idle frames, death and parts (BOSS-ROOM.md).', test: (n) => /^boss_/.test(n) },
   { id: 'portal', title: 'Portal', blurb: 'The teleport portal animation (PORTAL.md).', test: (n) => /^portal_/.test(n) },
-  { id: 'overlays', title: 'Wear overlays', blurb: 'Cracks, chips, sand and stains layered over the room kit (ROOM-KIT.md); registry client/src/game/wearOverlays.json.', test: (n) => /^overlay_/.test(n), collapsed: true },
 ];
 const sectionOf = (name) => SECTIONS.find((s) => s.test(name))?.id ?? 'other';
 /** A sprite's family: its name without frame / state / part / size suffixes, so the Warden and its 12 idle frames share one card. */
