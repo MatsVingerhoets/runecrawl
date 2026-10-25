@@ -56,3 +56,5 @@ Acceptance criteria:
 2026-10-25: owner on take 2: "horrendous, lets try a scarab instead of a beetle" → scarab-shaped retake drafted (row 69, 24 × 24, $0.12 checked), awaiting the owner's prompt review.
 
 2026-10-25: scarab-shaped retake (row 69, $0.12, balance $2.32): neither take is a scarab (tick / stag beetle). Proposed to the owner: a reference image (theirs, or the scarab via rd_pro with a reference, $0.18 a take) instead of more prompt-only tile_object takes; or park D.
+
+2026-10-25: owner gave a photo reference (`art/ref/scarab-owner-reference.png`), "fairly small … scurrying over the floor". RD downscale + palette (row 70, $0.006) = dark blobs, legs lost. Drafted rd_pro__pixelate from the photo (row 71, 16 × 16, $0.18 checked), awaiting the owner's OK.
