@@ -54,3 +54,5 @@ Acceptance criteria:
 2026-10-25: black retake sent (row 68, $0.12, balance $2.44): take 1 = black scarab with grey shading (my pick), turned 90° to face right; take 0 messy. Shown to the owner; awaiting the pick. Next: walk frames (priced first).
 
 2026-10-25: owner on take 2: "horrendous, lets try a scarab instead of a beetle" → scarab-shaped retake drafted (row 69, 24 × 24, $0.12 checked), awaiting the owner's prompt review.
+
+2026-10-25: scarab-shaped retake (row 69, $0.12, balance $2.32): neither take is a scarab (tick / stag beetle). Proposed to the owner: a reference image (theirs, or the scarab via rd_pro with a reference, $0.18 a take) instead of more prompt-only tile_object takes; or park D.
