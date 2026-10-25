@@ -1,0 +1,8 @@
+{
+ "prompt": "a square stone stairwell in a sandstone floor seen from directly above: worn sandstone steps descending into deep darkness, a thick carved sandstone rim around the opening, bold dark outline, plain white background",
+ "prompt_style": "rd_tile__tile_object",
+ "width": 32,
+ "height": 32,
+ "num_images": 2,
+ "input_palette": "@art/gen/candidates/entrance_palette.png"
+}

@@ -1,0 +1,8 @@
+{
+ "prompt": "a small stone pyramid doorway seen straight from the front and slightly above, symmetrical: a squat sandstone pyramid with a dark open doorway at its base, a carved lintel over the doorway with a small teal eye glyph, two worn steps leading up into the dark entrance, bold dark outline, plain white background",
+ "prompt_style": "rd_tile__tile_object",
+ "width": 32,
+ "height": 32,
+ "num_images": 2,
+ "input_palette": "@art/gen/candidates/entrance_palette_glyph.png"
+}
