@@ -7,7 +7,8 @@
     "build": "tsup",
     "start": "node dist/index.js",
     "db:generate": "drizzle-kit generate",
-    "seed:dev": "tsx src/dev/seed.ts"
+    "seed:dev": "tsx src/dev/seed.ts",
+    "reset:dev": "tsx src/dev/resetTeam.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.2",
