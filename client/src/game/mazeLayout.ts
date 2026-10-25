@@ -11,7 +11,7 @@
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
 import { corridorTrickleSources, trickleSources, type TrickleSource } from './sandTrickle';
-import { configParts, corridorOverlayParts, corridorParts, FLOORS, floorVariantFor, overlayParts, resolveContent, sconceParts, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
+import { configParts, corridorParts, FLOORS, floorVariantFor, resolveContent, sconceParts, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec, wearLevelFor, type WearLevel } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
@@ -107,7 +107,6 @@ export function mazeLayout(
   const connected = (a: LayoutRoom | undefined, b: LayoutRoom | undefined) => !!a && !!b && linked.has(`${a.id}>${b.id}`);
   const stateOf = (r: LayoutRoom | undefined): FogState => (!r ? 'unknown' : visited(r.id) ? 'visited' : 'known');
   const floors = FLOORS.filter((f) => available.includes(f));
-  const overlayNames = available.filter((n) => n.startsWith('overlay_'));
 
   const cells: MazeCell[] = [];
   const corridors: MazeCorridor[] = [];
@@ -133,7 +132,7 @@ export function mazeLayout(
         level: wearLevelFor(key),
         // room-types-17: no wear under a room's props (a rubble pile under the tool rack)
         // board-hd-05: the wall sconces first, and no wear under them either
-        overlays: state === 'unknown' ? [] : [...sconces, ...overlayParts(key, overlayNames, doors).filter((o) => ![...content, ...sconces].some((c) => o.x < c.x + c.w && c.x < o.x + o.w && o.y < c.y + c.h && c.y < o.y + o.h))],
+        overlays: state === 'unknown' ? [] : sconces, // board-hd-05: the old half-size wear overlays are retired (owner 2026-10-23: rubble did not fit; sconces / sand / scarabs make the rooms alive)
         trickles: state === 'unknown' ? [] : trickleSources(key, doors, sconces.length > 0),
         config,
         content,
@@ -144,7 +143,7 @@ export function mazeLayout(
         if (!n || !connected(r, n)) continue;
         const s = brighter(stateOf(r), stateOf(n));
         if (s === 'unknown') continue;
-        corridors.push({ from: r.id, to: n.id, x, y, dir, state: s, parts: [...corridorParts(dir), ...corridorOverlayParts(`${r.id}:${dir}`, dir, overlayNames)], trickles: corridorTrickleSources(`${r.id}:${dir}`, dir) });
+        corridors.push({ from: r.id, to: n.id, x, y, dir, state: s, parts: corridorParts(dir), trickles: corridorTrickleSources(`${r.id}:${dir}`, dir) });
       }
     }
   }
