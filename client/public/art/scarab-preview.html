@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Scarab scurry — board-hd-05 D</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 8px 0 24px; }
+  .row { display: flex; gap: 32px; align-items: flex-start; }
+</style></head>
+<body>
+<h3>Scarab scurry (hand-drawn, 15 × 13, legs 0 1 0 2)</h3>
+<p>Runs along the foot of the top wall, stops now and then, sometimes turns back. Left: 4×. Right: 1× (board size) and 2×.</p>
+<div class="row"><canvas id="c4"></canvas><div><canvas id="c1"></canvas><canvas id="c2"></canvas></div></div>
+<script>
+const room = new Image(), sheet = new Image();
+room.src = 'scarab-room.png'; sheet.src = 'scarab-frames.png';
+const FW = 15, FH = 13, LOOP = [0, 1, 0, 2];
+const P = { speed: 0.045, legFps: 16, y: 25, minX: 18, maxX: 142 - FW, pause: [250, 900], run: [400, 1600], turn: 0.3 };
+const views = [['c4', 4], ['c1', 1], ['c2', 2]].map(([id, s]) => { const c = document.getElementById(id); c.width = 160 * s; c.height = 80 * s; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; });
+const between = ([a, b]) => a + Math.random() * (b - a);
+let x = P.minX, dir = 1, moving = true, until = performance.now() + between(P.run), last = performance.now(), legT = 0;
+function step(now) {
+  const dt = Math.min(50, now - last); last = now;
+  if (now > until) {
+    moving = !moving; until = now + between(moving ? P.run : P.pause);
+    if (moving && Math.random() < P.turn) dir = -dir;
+  }
+  if (moving) {
+    x += dir * P.speed * dt; legT += dt;
+    if (x <= P.minX || x >= P.maxX) { x = Math.max(P.minX, Math.min(P.maxX, x)); dir = -dir; }
+  }
+  const f = moving ? LOOP[Math.floor(legT / (1000 / P.legFps)) % LOOP.length] : 0;
+  const px = Math.round(x); // whole pixels: steady 1-px steps
+  for (const { g, s } of views) {
+    g.drawImage(room, 0, 0, 160, 80, 0, 0, 160 * s, 80 * s);
+    g.save();
+    if (dir < 0) { g.translate((px + FW) * s, 0); g.scale(-1, 1); } else g.translate(px * s, 0);
+    g.drawImage(sheet, f * FW, 0, FW, FH, 0, P.y * s, FW * s, FH * s);
+    g.restore();
+  }
+  requestAnimationFrame(step);
+}
+Promise.all([room, sheet].map((i) => i.decode())).then(() => requestAnimationFrame(step));
+</script>
+</body></html>
