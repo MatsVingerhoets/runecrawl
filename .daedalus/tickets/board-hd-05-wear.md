@@ -58,3 +58,5 @@ Acceptance criteria:
 2026-10-25: scarab-shaped retake (row 69, $0.12, balance $2.32): neither take is a scarab (tick / stag beetle). Proposed to the owner: a reference image (theirs, or the scarab via rd_pro with a reference, $0.18 a take) instead of more prompt-only tile_object takes; or park D.
 
 2026-10-25: owner gave a photo reference (`art/ref/scarab-owner-reference.png`), "fairly small … scurrying over the floor". RD downscale + palette (row 70, $0.006) = dark blobs, legs lost. Drafted rd_pro__pixelate from the photo (row 71, 16 × 16, $0.18 checked), awaiting the owner's OK.
+
+2026-10-25: owner: "can you try once yourself? i just want to check if the simplicity is sufficient for you" → hand-drawn text map, 13 × 15, the black ramp only (`art/gen/candidates/scarab-hand-v2.pix`, `scripts/pix-render.mjs`). v1 had loose dot legs; v2 joins the legs, toothed front legs, gloss on the shell. Captures /art/scarab-hand-room.png (v1 left, v2 right), /art/scarab-hand-v2-board.png. Awaiting the owner. rd_pro__pixelate (row 71) still unsent.
