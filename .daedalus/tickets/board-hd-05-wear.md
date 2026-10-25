@@ -52,3 +52,5 @@ Acceptance criteria:
 2026-10-25: owner: "better when it looks black and have a bit of shades" → retake drafted (row 68, black ramp palette `scarab_palette2.png`, $0.12 checked), awaiting the owner's prompt review.
 
 2026-10-25: black retake sent (row 68, $0.12, balance $2.44): take 1 = black scarab with grey shading (my pick), turned 90° to face right; take 0 messy. Shown to the owner; awaiting the pick. Next: walk frames (priced first).
+
+2026-10-25: owner on take 2: "horrendous, lets try a scarab instead of a beetle" → scarab-shaped retake drafted (row 69, 24 × 24, $0.12 checked), awaiting the owner's prompt review.
