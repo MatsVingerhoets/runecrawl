@@ -1,0 +1,9 @@
+{
+ "prompt": "this same tomb room seen from above, a soft warm golden sunbeam falls from a hole in the ceiling onto the middle of the stone floor, a hemp climbing rope hangs down through the light and lies in a loose coil on the sunlit floor, a few dust motes glitter in the beam, calm warm mood",
+ "prompt_style": "rd_pro__topdown",
+ "width": 160,
+ "height": 160,
+ "num_images": 1,
+ "reference_images": ["@art/gen/candidates/entrance-room-ref.png"],
+ "input_palette": "@art/gen/candidates/rope_palette.png"
+}

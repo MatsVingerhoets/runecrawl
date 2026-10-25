@@ -1,0 +1,8 @@
+{
+ "prompt": "a long thick hemp climbing rope hanging straight down from the top edge, its lower end lying on the stone floor in a loose untidy pile of three coils, seen from the front and slightly above, tan twisted rope fibres with light and dark strands, bold dark outline, plain white background",
+ "prompt_style": "rd_tile__tile_object",
+ "width": 32,
+ "height": 80,
+ "num_images": 2,
+ "input_palette": "@art/gen/candidates/rope_palette.png"
+}
