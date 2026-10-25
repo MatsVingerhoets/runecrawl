@@ -1,0 +1,45 @@
+// board-hd-06 entrance mock (owner 2026-10-25, option 1: a daylight shaft from a hole in the ceiling + a rope): node scripts/entrance-mock.mjs <room-1x.png> <out-4x.png> [a|b|c] — room from `npx tsx scripts/room-shot.ts empty sewers-0-0 <png> 1 1`
+// entrance mock: daylight shaft + floor patch + hanging rope with a coil, over an empty start room (1×), saved at 4×
+import fs from 'node:fs'; import { PNG } from '/home/developer/runecrawl/node_modules/pngjs/lib/png.js';
+const [,, base, out, variant = 'a'] = process.argv;
+const b = PNG.sync.read(fs.readFileSync(base)); const W = b.width;
+const mix = (x, y, col, a) => { if (x < 0 || y < 0 || x >= W || y >= b.height) return; const i = (y * W + x) * 4; for (let c = 0; c < 3; c++) b.data[i + c] = Math.round(b.data[i + c] * (1 - a) + ((col >> (16 - 8 * c)) & 255) * a); };
+const set = (x, y, col) => mix(x, y, col, 1);
+const light = (x, y, col, a) => { if (x < 0 || y < 0 || x >= W || y >= b.height) return; const i = (y * W + x) * 4; for (let c = 0; c < 3; c++) { const v = b.data[i + c] / 255, l = (((col >> (16 - 8 * c)) & 255) / 255) * a; b.data[i + c] = Math.round(255 * (1 - (1 - v) * (1 - l))); } }; // screen: brightens, never greys
+const SUN = variant === 'c' ? 0xffcf7a : 0xfff0c4, CX = 80, CY = 66;
+// beam: a vertical shaft from the top of the cell down to the patch, a touch wider at the floor; stepped edges
+for (let y = 0; y < CY; y++) {
+  const half = 13 + Math.round((y / CY) * 5);
+  for (let x = CX - half - 4; x < CX + half + 4; x++) {
+    const d = Math.abs(x + 0.5 - CX);
+    const a = (d < half - 4 ? 0.15 : d < half ? 0.09 : d < half + 4 ? 0.04 : 0) * (0.55 + 0.45 * y / CY);
+    if (a) (variant === 'c' ? light : mix)(x, y, SUN, variant === 'c' ? a * 1.6 : a);
+  }
+}
+// floor patch: stepped ellipse rings (floor seen at a slant: flatter)
+const rings = [{ r: 0.5, a: 0.40 }, { r: 0.72, a: 0.27 }, { r: 0.88, a: 0.15 }, { r: 1.0, a: 0.06 }];
+const RX = 30, RY = 15;
+for (let y = CY - RY; y <= CY + RY; y++) for (let x = CX - RX; x <= CX + RX; x++) {
+  const d = Math.hypot((x + 0.5 - CX) / RX, (y + 0.5 - CY) / RY);
+  const ring = rings.find((r) => d < r.r); if (ring) (variant === 'c' ? light : mix)(x, y, SUN, variant === 'c' ? ring.a * 1.4 : ring.a);
+}
+// dust motes in the beam
+for (const [x, y, a] of [[74, 20, 0.7], [86, 31, 0.55], [77, 44, 0.65], [90, 12, 0.5], [70, 52, 0.45], [84, 56, 0.6]]) mix(x, y, 0xfff8e0, a);
+// rope: 2 px hemp with a twist, outlined; hangs from the top edge to the coil
+const O = 0x1e1610, D = 0x6b4a2a, M = 0x9a7244, L = 0xc8a066;
+const twist = [[L, M], [M, D], [D, L], [M, L]];
+const ropeX = 79, ropeEnd = CY + 3;
+for (let y = 0; y < ropeEnd; y++) { const [p, q] = twist[y % 4]; set(ropeX - 1, y, O); set(ropeX, y, p); set(ropeX + 1, y, q); set(ropeX + 2, y, O); }
+// slack tail: the rope lands and lies in a lazy curve across the floor (outlined 2-px stroke), then a frayed end
+if (variant !== 'a') {
+  const pts = []; for (let t = 0; t <= 1; t += 0.01) { // a quadratic curve from the landing point out to the right and back a little
+    const x0 = ropeX + 0.5, y0 = ropeEnd - 1, x1 = ropeX + 16, y1 = ropeEnd + 9, x2 = ropeX + 22, y2 = ropeEnd + 2;
+    pts.push([Math.round((1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2), Math.round((1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2)]);
+  }
+  const body = new Map(); pts.forEach(([x, y], i) => { body.set(`${x},${y}`, i); body.set(`${x},${y + 1}`, i); });
+  for (const k of body.keys()) { const [x, y] = k.split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!body.has(`${x + dx},${y + dy}`)) set(x + dx, y + dy, O); }
+  for (const [k, i] of body) { const [x, y] = k.split(',').map(Number); const top = !body.has(`${x},${y - 1}`); set(x, y, top ? ((x + y) % 3 ? L : M) : ((x + y) % 3 ? M : D)); }
+}
+const S = 4, o = new PNG({ width: W * S, height: b.height * S });
+for (let y = 0; y < o.height; y++) for (let x = 0; x < o.width; x++) { const s = ((y / S | 0) * W + (x / S | 0)) * 4, d = (y * o.width + x) * 4; for (let c = 0; c < 4; c++) o.data[d + c] = b.data[s + c]; }
+fs.writeFileSync(out, PNG.sync.write(o));
