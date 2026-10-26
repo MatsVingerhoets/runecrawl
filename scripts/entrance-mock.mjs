@@ -7,11 +7,11 @@ const mix = (x, y, col, a) => { if (x < 0 || y < 0 || x >= W || y >= b.height) r
 const set = (x, y, col) => mix(x, y, col, 1);
 const light = (x, y, col, a) => { if (x < 0 || y < 0 || x >= W || y >= b.height) return; const i = (y * W + x) * 4; for (let c = 0; c < 3; c++) { const v = b.data[i + c] / 255, l = (((col >> (16 - 8 * c)) & 255) / 255) * a; b.data[i + c] = Math.round(255 * (1 - (1 - v) * (1 - l))); } }; // screen: brightens, never greys
 if (variant === 'f') { // the RD concept's look (PROMPTS row 75): a cone of light widening to an oval patch, the rope cut out of the concept, all lifted clear of the hero
-  const G = process.env.G === '1', LIGHT = +(process.env.LIGHT ?? 1), LIFT = +(process.env.LIFT ?? 27), SUNF = G ? 0xffc077 : 0xffc870, PX = 82, PY = 115 - LIFT, PRX = 44, PRY = 15; // K: the owner's dimmer on the concept's strength (G)
+  const G = process.env.G === '1', LIGHT = +(process.env.LIGHT ?? 1), LIFT = +(process.env.LIFT ?? 27), SUNF = G ? 0xffc077 : 0xffc870, PX = +(process.env.PX ?? 82), PY = 115 - LIFT + +(process.env.PYOFF ?? 0), PRX = +(process.env.PRX ?? 44), PRY = +(process.env.PRY ?? 15), CTOP = +(process.env.CTOP ?? 22); // K: the owner's dimmer on the concept's strength (G)
   const screen = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= b.height) return; const i = (y * W + x) * 4; for (let k = 0; k < 3; k++) { const v = b.data[i + k] / 255, l = (((SUNF >> (16 - 8 * k)) & 255) / 255) * a * (G ? 0.65 * +(process.env.K ?? 1) : 1); b.data[i + k] = Math.round(255 * (1 - (1 - v) * (1 - l))); } };
   const topY = PY - PRY + 2;
   for (let y = 0; y < PY; y++) { // the cone: half-width 22 at the top to PRX at the patch; a core and a dimmer rim, stepped
-    const half = 22 + (PRX - 22) * Math.min(1, y / topY);
+    const half = CTOP + (PRX - CTOP) * Math.min(1, y / topY);
     for (let x = Math.floor(PX - half - 1); x <= PX + half + 1; x++) {
       const d = Math.abs(x + 0.5 - PX) / half;
       if (y > PY - PRY / 2 && Math.hypot((x + 0.5 - PX) / PRX, (y + 0.5 - PY) / PRY) < 1) continue; // the patch takes over
