@@ -75,3 +75,5 @@ Acceptance criteria:
 2026-10-26 (later still): owner rejected the J-curve ("i want exactly this one [entrance-live-v1] but just less wide"; angry about > $2 spent). Back to the row 79 rope, no RD: `scripts/entrance-rope.mjs` leaves out 16 whole columns where every crossing of the rope runs sideways (≤ 5 px tall) → 43 × 84 (was 59), hanging part, turns and frayed end untouched. `ROPE_AT` 61,0; light narrowed to match (`SHAFT.patch` rx 32, cone top 16). Side by side: /art/entrance-shaft-v12.png, live /art/entrance-live-v3.png. Awaiting the owner's look.
 
 2026-10-26: **entrance APPROVED** by the owner ("THAT IS IT!") — the row 79 rope narrowed to 43 px + the narrowed light (`bedbee79`). Next in this ticket: the skeleton / enemies (order with the owner).
+
+2026-10-26: owner: a brown/bright band over the rope's lower loop ("this top circle light stuff"). Cause: the cone ran down to the patch's middle, so the patch's upper half got both screen layers and a hard edge ran through the rope. Fix: the cone stops where the patch begins (`shaftLight`, test: no shared pixel). Before/after /art/entrance-band-fix.png, live /art/entrance-live-v4.png.

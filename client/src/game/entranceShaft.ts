@@ -26,12 +26,12 @@ export const SHAFT = {
 } as const;
 
 /** The shaft's light as 1-px runs (cell px), in two layers each drawn with a screen blend, as in the approved mock: the
- *  cone (down to the patch's middle, so the patch's upper half gets both) and the patch. Alphas are final (× strength). */
+ *  cone (down to the patch's edge; the two never overlap) and the patch. Alphas are final (× strength). */
 export function shaftLight(): { cone: LightRect[]; patch: LightRect[] } {
   const { patch: P, cone: C, color, strength } = SHAFT;
   const inPatch = (x: number, y: number) => Math.hypot((x + 0.5 - P.cx) / P.rx, (y + 0.5 - P.cy) / P.ry);
   const coneAt = (x: number, y: number): number => {
-    if (y >= P.cy || (y > P.cy - P.ry / 2 && inPatch(x, y) < 1)) return 0;
+    if (y >= P.cy || inPatch(x, y) < 1) return 0; // the cone ends where the patch begins: never both on one pixel (owner: a bright band over the rope)
     const half = C.top + (P.rx - C.top) * Math.min(1, y / (P.cy - P.ry + 2)), d = Math.abs(x + 0.5 - P.cx) / half;
     return d < C.core ? 1 : d < 1 ? C.rim : 0;
   };

@@ -33,6 +33,9 @@ describe('the entrance: a rope in a sunlight shaft (board-hd-06)', () => {
     const width = (y: number) => cone.filter((r) => r.y === y).reduce((n, r) => n + r.w, 0);
     expect(width(0)).toBeLessThan(width(40));
     expect(cone.every((r) => r.y < P.cy)).toBe(true);
+    const lit = (runs: typeof cone) => runs.flatMap((r) => Array.from({ length: r.w }, (_, i) => `${r.x + i},${r.y}`));
+    const inCone = new Set(lit(cone)); // the cone ends where the patch begins: no doubly lit band over the rope (owner 2026-10-26)
+    expect(lit(patch).some((k) => inCone.has(k))).toBe(false);
     const cover = new Set<string>(); // each layer covers a pixel at most once
     for (const r of patch) for (let x = r.x; x < r.x + r.w; x++) { expect(cover.has(`${x},${r.y}`)).toBe(false); cover.add(`${x},${r.y}`); }
   });
