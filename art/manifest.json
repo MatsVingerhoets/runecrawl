@@ -13241,8 +13241,8 @@
     {
       "name": "ambience_entrance_rope",
       "file": "ambience_entrance_rope.png",
-      "w": 38,
-      "h": 81,
+      "w": 43,
+      "h": 84,
       "optional": true,
       "$comment": "board-hd-06 entrance: RD's rope (PROMPTS row 79 take 1, owner: \"the top right is perfect\") hanging from the cell's top edge into an open S-curve where the mobs stand; cut from its room concept by scripts/entrance-rope-cut.mjs, cropped by scripts/entrance-rope.mjs. Drawn with the sunlight shaft of client/src/game/entranceShaft.ts."
     },

@@ -1,9 +1,9 @@
 /**
  * board-hd-06 — the entrance (owner 2026-10-25/26): no stairwell sprite; the team came down a rope from the desert. A shaft
- * of sunlight falls from a hole in the ceiling onto the floor, and a rope hangs down through it and lies in a small curve
- * where the mobs stand in other rooms. The rope is RD's: first an open S-curve (PROMPTS row 79, "the top right is perfect"),
- * then at half the width (owner: "the floor stuff needs to be half in width") a small J-curve (row 80, made thicker by an RD
- * image_edit, row 83), cut out of its room concept as drawn (`scripts/entrance-rope-cut.mjs` → `scripts/entrance-rope.mjs`). The light copies the colours of
+ * of sunlight falls from a hole in the ceiling onto the floor, and a rope hangs down through it and lies in an open S-curve
+ * where the mobs stand in other rooms. The rope is RD's (PROMPTS row 79, take 1: "the top right is perfect"), cut out of its
+ * room concept as drawn (`scripts/entrance-rope-cut.mjs`); `scripts/entrance-rope.mjs` makes its curve narrower (owner:
+ * "exactly this one … but just less wide") by leaving out whole columns where the rope runs sideways — RD's pixels unchanged. The light copies the colours of
  * the concept the owner liked (row 75), measured per channel, at 0.4 of their strength (owner: "way less bright"); it
  * brightens the room's own floor (screen blend) instead of repainting it. A few dust motes drift in the beam.
  * Pure: the board asks for the light runs once and for the motes each frame.
@@ -12,7 +12,7 @@ import type { LightRect } from './roomKit';
 
 export const ENTRANCE_ROPE = 'ambience_entrance_rope';
 /** the rope sprite in the cell: its top row is the cell's top edge (it goes on up, out of view) */
-export const ROPE_AT = { x: 60, y: 0, w: 38, h: 81 } as const;
+export const ROPE_AT = { x: 61, y: 0, w: 43, h: 84 } as const;
 
 export const SHAFT = {
   /** the light's colour; drawn with a screen blend, so a run of alpha a adds colour × a: 1 − (1 − floor)(1 − colour·a) */
@@ -20,9 +20,9 @@ export const SHAFT = {
   /** 0.65 of the concept's strength measured on its floor, × the owner's 0.4 */
   strength: 0.65 * 0.4,
   /** the floor patch: an oval under the rope's curve, a bright inside and a softer rim */
-  patch: { cx: 79, cy: 71, rx: 22, ry: 10, inner: 0.82, rim: 0.7 },
+  patch: { cx: 82, cy: 63, rx: 32, ry: 15, inner: 0.82, rim: 0.7 },
   /** the cone: half-width `top` at the cell's top edge, widening to the patch; a core and a softer rim */
-  cone: { top: 12, core: 0.7, rim: 0.62 },
+  cone: { top: 16, core: 0.7, rim: 0.62 },
 } as const;
 
 /** The shaft's light as 1-px runs (cell px), in two layers each drawn with a screen blend, as in the approved mock: the

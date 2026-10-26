@@ -14,7 +14,7 @@ describe('the entrance: a rope in a sunlight shaft (board-hd-06)', () => {
     expect(ROPE_AT.x).toBeGreaterThanOrEqual(0);
     expect(ROPE_AT.x + ROPE_AT.w).toBeLessThanOrEqual(CELL);
     expect(ROPE_AT.y + ROPE_AT.h).toBeLessThanOrEqual(CONTENT_SLOTS.enemy.cy + 8); // the curve lies in the enemy lane, above the heroes
-    expect(Math.abs(SHAFT.patch.cy - (ROPE_AT.h - 10))).toBeLessThanOrEqual(4); // the patch under the curve
+    expect(Math.abs(SHAFT.patch.cy - (ROPE_AT.h - 21))).toBeLessThanOrEqual(4); // the patch under the curve
     expect(SHAFT.patch.cx).toBeGreaterThan(ROPE_AT.x);
     expect(SHAFT.patch.cx).toBeLessThan(ROPE_AT.x + ROPE_AT.w);
   });
