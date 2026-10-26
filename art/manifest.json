@@ -12521,6 +12521,15 @@
       "$comment": "Boss kit part 1 (art/BOSS-ROOM.md): the boss room's back wall, twice a room's top band — cornice, mirrored glyph registers, pilasters, winged sun disk, double block course; authored by scripts/boss-kit.mjs from the kit's wall tones."
     },
     {
+      "name": "boss_wall_top_02",
+      "file": "boss_wall_top_02.png",
+      "w": 336,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-07: the HD boss back wall — RD's left half (PROMPTS row 84) and its mirror (scripts/boss-wall-hd.mjs)."
+    },
+    {
       "name": "boss_corner_tl_01",
       "file": "boss_corner_tl_01.png",
       "w": 16,

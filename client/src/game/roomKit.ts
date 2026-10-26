@@ -439,7 +439,7 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   // two braziers flanking the dais (boss kit 5)
   // (a slow fire loop; the two start on different frames so they never flicker in step)
   BOSS_BRAZIERS.forEach((b, i) => parts.push({ name: 'boss_brazier_01', x: b.x, y: b.y, w: BOSS_BRAZIER, h: BOSS_BRAZIER, layer: 'overlay', frames: BRAZIER_FRAMES, fps: BRAZIER_FPS, phase: i * 2 }));
-  parts.push({ name: 'boss_wall_top_01', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
+  parts.push({ name: 'boss_wall_top_02', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
   if (door !== 'opening') parts.push({ name: door === 'open' ? 'boss_door_01_open' : 'boss_door_01_sealed', ...BOSS_DOOR, layer: 'wall' }); // the hidden exit, under the disk (while opening, the renderer plays EXIT_DOOR_FRAMES)
   parts.push({ name: SUNGLOW_FRAMES[0]!, ...SUNGLOW_RECT, layer: 'wall', frames: SUNGLOW_FRAMES, fps: SUNGLOW_FPS, phase: 0 }); // the disk's glow pulse, over the wall
   for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {

@@ -1,0 +1,10 @@
+{
+  "prompt": "the left half of a grand carved sandstone back wall of an Egyptian pharaoh's tomb throne room, seen straight from the front, a heavy cornice along the top, a wide panel of carved hieroglyph rows with faded teal and red paint, a square pilaster near the right side, at the far right edge the left half of a carved sun disk with worn gold rays, rough hand-cut chipped sandstone blocks, warm desaturated browns, soft light from the top-left, a dark mortar base line along the bottom, same style and colours as the reference wall",
+  "prompt_style": "rd_pro__default",
+  "width": 168,
+  "height": 48,
+  "num_images": 1,
+  "bypass_prompt_expansion": true,
+  "reference_images": ["@art/gen/candidates/boss-wall-ref-left.png", "@art/gen/wall_top_01.png"],
+  "input_palette": "@art/gen/candidates/hd_wall_palette.png"
+}
