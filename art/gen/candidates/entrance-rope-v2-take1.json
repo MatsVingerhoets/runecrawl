@@ -1,0 +1,9 @@
+{
+ "prompt": "a single long thin hemp climbing rope seen from above, hanging straight down from the top edge of the image and landing on the floor near the bottom, where it lies in two or three loose, uneven, relaxed loops that are not symmetric and ends in one frayed free end. It is ONE continuous rope: exactly one free end lying on the floor, the other end goes up out of the top edge; wherever the rope crosses itself one strand clearly passes over the other and both sides continue. The same thin rope as in the reference: about 2 pixels wide, tan twisted fibres with light and dark strands, a dark outline on both sides. The pile is small and calm, about two thirds of the image width, plain white background",
+ "prompt_style": "rd_pro__topdown",
+ "width": 64,
+ "height": 96,
+ "num_images": 2,
+ "reference_images": ["@art/gen/candidates/entrance-shaft-concept1-0.png", "@art/gen/candidates/entrance-rope-cut1.png"],
+ "input_palette": "@art/gen/candidates/rope_palette.png"
+}
