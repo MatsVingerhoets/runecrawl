@@ -25,6 +25,9 @@ save('corner_tl_01', crop(0, 0, 16, 24));
 save('corner_tr_01', crop(112, 0, 16, 24));
 save('corner_bl_01', crop(0, 112, 16, 16));
 save('corner_br_01', crop(112, 112, 16, 16));
+// board-hd-07: the boss room's tall top corners beside its 48-px back wall — the same crop as corner_tl / tr_01, 48 rows
+save('boss_corner_tl_02', crop(0, 0, 16, 48));
+save('boss_corner_tr_02', crop(112, 0, 16, 48));
 
 // corridor wall bands (18 px each side), over the passage pieces' floor strip
 const band = (name, isWall) => {

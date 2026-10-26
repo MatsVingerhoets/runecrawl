@@ -286,7 +286,7 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   });
   it('is built from the kit parts plus the boss back wall and its tall corners, with no doors (the only exit is the hidden gate, boss-exit-door)', () => {
     const names = new Set(parts.map((p) => p.name));
-    expect([...names].sort()).toEqual(['boss_brazier_01', 'boss_corner_tl_01', 'boss_corner_tr_01', 'boss_dais_01', 'boss_door_01_sealed', 'boss_path_01', 'boss_pillar_01', 'boss_pillar_broken_01', 'boss_sunglow_01_f1', 'boss_wall_top_02', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
+    expect([...names].sort()).toEqual(['boss_brazier_01', 'boss_corner_tl_02', 'boss_corner_tr_02', 'boss_dais_01', 'boss_door_01_sealed', 'boss_path_01', 'boss_pillar_01', 'boss_pillar_broken_01', 'boss_sunglow_01_f1', 'boss_wall_top_02', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
     expect(parts.find((p) => p.name === 'boss_wall_top_02')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: BOSS_WALL_TOP });
   });
   it('covers each wall run exactly once, every piece continuing its part from the right source offset (no seams)', () => {

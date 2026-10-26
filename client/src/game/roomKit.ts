@@ -448,8 +448,8 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   }
   for (const r of tileRun(WALL, inner, TOP_LEN)) parts.push({ name: 'wall_bottom_01', x: r.pos, y: size - WALL, w: r.len, h: WALL, ox: r.src, oy: 0, layer: 'wall' });
   parts.push(
-    { name: 'boss_corner_tl_01', x: 0, y: 0, w: WALL, h: BOSS_WALL_TOP, layer: 'corner' },
-    { name: 'boss_corner_tr_01', x: size - WALL, y: 0, w: WALL, h: BOSS_WALL_TOP, layer: 'corner' },
+    { name: 'boss_corner_tl_02', x: 0, y: 0, w: WALL, h: BOSS_WALL_TOP, layer: 'corner' },
+    { name: 'boss_corner_tr_02', x: size - WALL, y: 0, w: WALL, h: BOSS_WALL_TOP, layer: 'corner' },
     { name: 'corner_bl_01', x: 0, y: size - WALL, w: WALL, h: WALL, layer: 'corner' },
     { name: 'corner_br_01', x: size - WALL, y: size - WALL, w: WALL, h: WALL, layer: 'corner' },
   );

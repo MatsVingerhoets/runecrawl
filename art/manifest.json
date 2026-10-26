@@ -12548,6 +12548,24 @@
       "$comment": "Boss kit part 1: tall top-right corner framing boss_wall_top_01; scripts/boss-kit.mjs."
     },
     {
+      "name": "boss_corner_tl_02",
+      "file": "boss_corner_tl_02.png",
+      "w": 16,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-07: the boss room's tall TL corner — the HD wall-stone crop of corner_tl_01, 48 rows (scripts/board-hd-walls.mjs)."
+    },
+    {
+      "name": "boss_corner_tr_02",
+      "file": "boss_corner_tr_02.png",
+      "w": 16,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-07: the boss room's tall TR corner — the HD wall-stone crop of corner_tr_01, 48 rows (scripts/board-hd-walls.mjs)."
+    },
+    {
       "name": "boss_path_01",
       "file": "boss_path_01.png",
       "w": 48,
