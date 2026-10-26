@@ -1,0 +1,10 @@
+{
+  "prompt": "the left half of this same Egyptian tomb boss chamber, seen straight from above in the same flat top-down view, the same layout and size: the carved sandstone back wall with rows of hieroglyphs along the top, a low stepped stone dais against the back wall at the right edge, a processional path of stone slabs running down along the right edge, a square stone pillar base seen from directly above on the floor, a small stone brazier with glowing coals beside the dais, the same dark warm stone floor and the same side wall on the left, olive-brown sandstone, soft even light, richer carved detail, the dais is empty, no figures, no characters",
+  "prompt_style": "rd_pro__topdown",
+  "width": 184,
+  "height": 256,
+  "num_images": 1,
+  "bypass_prompt_expansion": true,
+  "reference_images": ["@art/gen/candidates/boss-room-ref-left.png"],
+  "input_palette": "@art/gen/candidates/boss_room_palette.png"
+}
