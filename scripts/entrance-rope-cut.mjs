@@ -1,8 +1,9 @@
 // board-hd-06: cuts the rope out of the RD room concept (PROMPTS row 75) as RD drew it → art/gen/candidates/entrance-rope-cut1.png (59 × 125, its spot in the concept at (55, 3)). node scripts/entrance-rope-cut.mjs
 // cut the rope out of the RD concept: core = light pixels with outline on both sides along an axis within 2 px; + its outline
 import fs from 'node:fs'; import { PNG } from '/home/developer/runecrawl/node_modules/pngjs/lib/png.js';
-const c = PNG.sync.read(fs.readFileSync('/home/developer/runecrawl/art/gen/candidates/entrance-shaft-concept1-0.png'));
-const W = 160, X0 = 40, X1 = 128, Y0 = 0, Y1 = 132;
+// env IN / OUT / REGION=x0,y0,x1,y1 cut another RD image the same way (default: the concept)
+const c = PNG.sync.read(fs.readFileSync(process.env.IN ?? '/home/developer/runecrawl/art/gen/candidates/entrance-shaft-concept1-0.png'));
+const W = c.width, [X0, Y0, X1, Y1] = (process.env.REGION ?? '40,0,128,132').split(',').map(Number);
 const rgb = (x, y) => { const i = (y * W + x) * 4; return [c.data[i], c.data[i + 1], c.data[i + 2]]; };
 const lum = (x, y) => { const [r, g, b] = rgb(x, y); return r + g + b; };
 const dark = (x, y) => lum(x, y) < 0x3e + 0x2c + 0x1e + 1; // 2d2016 / 3e2c1e
@@ -33,5 +34,5 @@ for (const k of out) { if (seen.has(k)) continue; const comp = [], st = [k]; see
 let x0 = 999, y0 = 999, x1 = 0, y1 = 0; for (const k of best) { const [x, y] = k.split(',').map(Number); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
 const r = new PNG({ width: x1 - x0 + 1, height: y1 - y0 + 1 });
 for (const k of best) { const [x, y] = k.split(',').map(Number); const [R, G, B] = rgb(x, y); const i = ((y - y0) * r.width + x - x0) * 4; r.data[i] = R; r.data[i + 1] = G; r.data[i + 2] = B; r.data[i + 3] = 255; }
-fs.writeFileSync('/home/developer/runecrawl/art/gen/candidates/entrance-rope-cut1.png', PNG.sync.write(r));
+fs.writeFileSync(process.env.OUT ?? '/home/developer/runecrawl/art/gen/candidates/entrance-rope-cut1.png', PNG.sync.write(r));
 console.log('rope', r.width, 'x', r.height, 'at', x0, y0, best.length, 'px');
