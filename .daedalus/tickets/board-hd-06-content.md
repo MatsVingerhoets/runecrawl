@@ -55,3 +55,5 @@ Acceptance criteria:
 2026-10-25: owner: "send the rope to RD tell it it looks good but is a bit too much" → RD image_edit (PROMPTS row 76, $0.18; a first identical call's $0.18 was lost to a script bug, fixed). Result: the same hanging rope landing in a tidy symmetric figure-8 (two loops). Capture /art/entrance-rope-edit1-room.png (v6 tangle | edit | board size). Awaiting the owner.
 
 2026-10-25: owner agreed the figure-8 is too tidy → RD image_edit take 2 (row 77, $0.18, balance $1.23): two loose uneven loops + a tail, calmer than the concept's tangle, still natural. Capture /art/entrance-rope-edit2-room.png (v6 | take 2 | board size | RD's raw output). Awaiting the owner.
+
+2026-10-26: owner on take 2: "its getting better but the rope is cut in half and it looks weird". Checked: the cut (top 52 rows dropped by the lift) only removes straight rope, splicing them out of the middle instead looks identical; the rope's edges are outlined on both sides (8 px without). Asked the owner where it reads cut (top edge of the room vs a strand in the pile).
