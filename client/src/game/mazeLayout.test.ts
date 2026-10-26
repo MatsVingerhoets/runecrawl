@@ -30,7 +30,7 @@ describe('mazeLayout', () => {
   });
 
   it('resolves each room\'s content config (type, sprites per lane, label, marker) and its sprite parts', () => {
-    expect(cell(0, 0).config).toEqual({ type: 'entrance', sprite: 'content_entrance_01', enemy: undefined, reward: undefined, label: 'Entrance', marker: undefined });
+    expect(cell(0, 0).config).toEqual({ type: 'entrance', sprite: 'content_entrance_01', enemy: undefined, label: 'Entrance', marker: undefined });
     expect(cell(0, 0).content.map((p) => p.name)).toEqual(['content_entrance_01']);
     expect(cell(1, 0).config).toMatchObject({ type: 'chest', sprite: 'content_chest_open_01', label: 'Chest' });
     expect(cell(0, 1).config).toMatchObject({ type: 'task', enemy: 'enemy_skeleton_01', label: 'Skeletons: 5 Bones', marker: 'unknown' }); // known, not visited

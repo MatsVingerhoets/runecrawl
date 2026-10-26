@@ -538,9 +538,9 @@ export const ALL_DOORS: Doors = { north: true, east: true, south: true, west: tr
 /**
  * Content placement (content-kit ticket 4, art/CONTENT-KIT.md "Placement"). Everything that is placed inside a
  * room lives in CONTENT_AREA: the floor inset 18 px from the side walls, 20 px from the top wall, ending 4 px
- * above the label band. Inside it, three lanes: marker (left), primary subject (centre), reward (right).
+ * above the label band. Inside it, two lanes: marker (left), primary subject (centre).
  * Sizes are fractions of the floor rect (128 × 120): a primary object ≤ 3/8 × 1/3 of it, an enemy ≤ 5/16 × 2/5,
- * a reward ≤ 5/32 square, a marker 1/8 square. Sprites are anchored at the bottom centre of their footprint
+ * a marker 1/8 square (the right lane's reward / key was dropped in board-hd-09: keys became runes). Sprites are anchored at the bottom centre of their footprint
  * (the floor-contact point); the primary object and an enemy share the centre lane (a room shows one subject).
  * No drop shadows: a sprite carries at most its own 1-px contact row.
  */
@@ -548,7 +548,7 @@ export const LABEL_BAND = { x: FLOOR_RECT.x, y: FLOOR_RECT.y + FLOOR_RECT.h - 8 
 // lifted 16 px, as far as the 8-px wall margin allows (owner, 2026-10-01: the hero and the room content overlapped — content
 // up, hero down into the bottom strip): a 48-px enemy now spans y 32–80 exactly
 export const CONTENT_AREA = { x: FLOOR_RECT.x + 18, y: FLOOR_RECT.y + 8, w: FLOOR_RECT.w - 36, h: LABEL_BAND.y - 20 - (FLOOR_RECT.y + 8) } as const; // x 34–126, y 32–80
-export type ContentSlotName = 'primary' | 'enemy' | 'reward' | 'marker';
+export type ContentSlotName = 'primary' | 'enemy' | 'marker';
 export interface ContentSlot {
   /** maximum sprite size, screen px */
   maxW: number;
@@ -562,7 +562,6 @@ const frac = (n: number, f: number) => Math.round(n * f);
 export const CONTENT_SLOTS: Record<ContentSlotName, ContentSlot> = {
   primary: { maxW: frac(FLOOR_RECT.w, 3 / 8), maxH: frac(FLOOR_RECT.h, 1 / 3), cx: CELL / 2, cy: CONTENT_AREA.y + CONTENT_AREA.h - 8, lane: 'centre' }, // 48 × 40, contact (80, 72)
   enemy: { maxW: frac(FLOOR_RECT.w, 5 / 16), maxH: frac(FLOOR_RECT.h, 2 / 5), cx: CELL / 2, cy: CONTENT_AREA.y + CONTENT_AREA.h, lane: 'centre' }, // 40 × 48, contact (80, 80)
-  reward: { maxW: frac(FLOOR_RECT.w, 5 / 32), maxH: frac(FLOOR_RECT.w, 5 / 32), cx: CONTENT_AREA.x + CONTENT_AREA.w - 10, cy: CONTENT_AREA.y + CONTENT_AREA.h - 8, lane: 'right' }, // 20 × 20, contact (116, 72)
   marker: { maxW: frac(FLOOR_RECT.w, 1 / 8), maxH: frac(FLOOR_RECT.w, 1 / 8), cx: CONTENT_AREA.x + 10, cy: CONTENT_AREA.y + 18, lane: 'left' }, // 16 × 16, contact (44, 50)
 };
 /** Long, low floor objects may run wider than the primary slot (owner 2026-10-17: the anvil "should be lengthier"); they
@@ -592,8 +591,6 @@ export interface RoomContent {
   chestMimic?: boolean;
   /** room-types-07 (owner 2026-10-17): a rival's Bait Chest caught the team here; the mimic stands beside the room's enemy until beaten */
   baitMimic?: boolean;
-  /** a reward shown in the right lane (content-kit 5; which rooms show one is content-kit-10's call) */
-  reward?: RewardKind;
   /** the enemy sprite of a task room (`enemy_<kind>_01`, content-kit 6–7), drawn in the centre lane on the enemy slot */
   enemy?: string;
 }
@@ -627,7 +624,6 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_hall_01: { w: 42, h: 43 },
   content_crypt_01: { w: 28, h: 45 },
   content_crypt_02: { w: 26, h: 44 },
-  content_key_01: { w: 20, h: 14 },
   enemy_skeleton_01: { w: 40, h: 48 },
 };
 export const CONTENT_ART = Object.keys(CONTENT);
@@ -652,14 +648,12 @@ const CONTENT_LOOPS: Record<string, { frames: readonly string[]; fps: number }> 
   [JESTER_FRAMES[0]!]: { frames: JESTER_FRAMES, fps: JESTER_FPS },
   [SHRINE_FRAMES[0]!]: { frames: SHRINE_FRAMES, fps: SHRINE_FPS },
 };
-const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'chestMimic' | 'key', readonly string[]> = {
+const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'chestMimic', readonly string[]> = {
   entrance: [ENTRANCE_ROPE, 'content_entrance_01'], // board-hd-06: the rope in its sunlight shaft; the old stairwell until its art is built
   chestClosed: ['content_chest_05', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_chest_01'], // board-hd-06: the approved HD chest (RD small prop + outline), earlier takes, else the kit chest
   chestOpen: ['content_chest_open_06', 'content_chest_open_01'], // board-hd-06: the HD chest after its golden rays, else the kit's
   chestMimic: ['content_mimic_06_f00', 'content_mimic_06', 'content_mimic_f00'], // board-hd-06: the HD mimic breathing, its still, else the kit's breathing one
-  key: ['content_key_01'],
 };
-export type RewardKind = 'key';
 
 /**
  * Room-content configuration (content-kit ticket 10): what a room shows, resolved from its kind + state + the
@@ -673,8 +667,6 @@ export interface RoomContentConfig {
   enemy?: string;
   /** room-types-17: a special room's props on their decor slots */
   decor?: readonly { name: string; slot: DecorSlotName }[];
-  /** a reward in the right lane */
-  reward?: string;
   /** room-types-07: the bait's mimic, beside the enemy (or alone in the centre) */
   mimic?: string;
   /** the label text (UI layer, content-kit 9) */
@@ -896,12 +888,11 @@ export function resolveContent(content: RoomContent, available: readonly string[
   const byRole = role ? (CONTENT_BY_ROLE[role].find((n) => available.includes(n)) ?? (role === 'chestMimic' ? CONTENT_BY_ROLE.chestClosed.find((n) => available.includes(n)) : undefined)) : undefined;
   const sprite = special ?? byRole;
   const enemy = content.kind === 'task' && content.enemy && available.includes(content.enemy) && CONTENT[content.enemy] ? content.enemy : undefined;
-  const reward = content.reward ? CONTENT_BY_ROLE[content.reward].find((n) => available.includes(n)) : undefined;
   // special rooms (room-types-01) have no content art yet (room-types-17): an empty room, never a Monster Room
   const type: RoomContentConfig['type'] = content.kind === 'start' ? 'entrance' : content.kind === 'chest' ? 'chest' : content.kind === 'boss' ? 'boss' : content.kind !== 'task' ? 'empty' : enemy || label ? 'task' : 'empty';
   const mimic = content.kind === 'task' && content.baitMimic ? CONTENT_BY_ROLE.chestMimic.find((n) => available.includes(n)) : undefined;
   const decor = SPECIAL_DECOR[content.kind]?.filter((d) => available.includes(d.name));
-  return { type, sprite, enemy, reward, label, marker, ...(mimic ? { mimic } : {}), ...(decor?.length ? { decor } : {}) };
+  return { type, sprite, enemy, label, marker, ...(mimic ? { mimic } : {}), ...(decor?.length ? { decor } : {}) };
 }
 
 /** The sprite parts of a content config, each standing on its slot's contact point (placement rules, ticket 4). */
@@ -914,12 +905,11 @@ export function configParts(config: RoomContentConfig): Part[] {
   const pair = config.mimic && config.enemy ? BAIT_PAIR_SHIFT : 0;
   put(config.mimic, pair ? { ...CONTENT_SLOTS.enemy, cx: CONTENT_SLOTS.enemy.cx - pair } : CONTENT_SLOTS.primary);
   put(config.enemy, pair ? { ...CONTENT_SLOTS.enemy, cx: CONTENT_SLOTS.enemy.cx + pair } : CONTENT_SLOTS.enemy);
-  put(config.reward, CONTENT_SLOTS.reward);
   for (const d of config.decor ?? []) put(d.name, DECOR_SLOTS[d.slot]);
   return parts;
 }
 
-/** The content-layer parts of a room by kind (entrance, closed / opened chest, a task room's enemy, an optional reward). */
+/** The content-layer parts of a room by kind (entrance, closed / opened chest, a task room's enemy). */
 export function contentParts(content: RoomContent, available: readonly string[]): Part[] {
   return configParts(resolveContent(content, available));
 }

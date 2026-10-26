@@ -224,7 +224,7 @@ Every atlas frame and the code that draws it. `npm run art:build` packs `art/man
 | door pieces | `door_top/bottom/right_01`, `doorway_left_01` (west: the doorway module, `DOORWAY_WEST`, inside the wall strip) | `roomParts(spec)` adds one per open side, over its wall strip; `door_left_01` stays the source strip of the doorway piece |
 | corridors | `corridor_horizontal_01`, `corridor_vertical_01`, `corridor_transition_*_01` | `corridorParts(dir)`; `mazeLayout()` lists a corridor per known edge; drawn dimmed by the brighter end |
 | ~~wear overlays~~ | retired 2026-10-25 (board-hd-05) | the board draws no wear; ambience: `sconceParts()`, `sandTrickle.ts`, `scarab.ts` |
-| room content | `content_entrance_01`, `content_chest_01`, `content_chest_open_01`, `content_key_01` | `resolveContent()` → `configParts()` on the lane contact points; `roomContent()` container; the key also marks locked corridors |
+| room content | `content_entrance_01`, `content_chest_01`, `content_chest_open_01` | `resolveContent()` → `configParts()` on the lane contact points; `roomContent()` container; the key also marks locked corridors |
 | enemies | `enemy_skeleton_01` (style test; the set waits for the OSRS boss list) | task title → `enemyFor()` → the enemy slot |
 | plate chrome | `win_chest_closed/open` | the win plate after the last labyrinth (until `board-plates-and-bosses`) |
 | still 0x72 stand-ins (not in the atlas) | `hero_*` team tokens, and the win chest when the atlas lacks it | `client/src/game/art.ts` `STANDIN` from `client/public/tiles/dungeon-ii.png` (CC0, licence beside it) until `team-characters-roster` |

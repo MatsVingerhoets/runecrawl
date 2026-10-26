@@ -17,7 +17,7 @@ export const previewView: TeamView = {
     { id: 'sewers-0-0', labyrinth: 'sewers', kind: 'start', name: 'Entrance', x: 0, y: 0, visited: true },
     { id: 'sewers-0-1', labyrinth: 'sewers', kind: 'task', name: 'Giant rats: 3 Bones', x: 1, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
     { id: 'sewers-1-1', labyrinth: 'sewers', kind: 'task', name: 'Cave slimes: 5 Swamp tar', x: 1, y: 1, visited: true, task: t('Cave slimes: 5 Swamp tar', 'Swamp tar', 5) },
-    { id: 'sewers-1-0', labyrinth: 'sewers', kind: 'chest', name: 'Chest', x: 0, y: 1, visited: true, chest: { emptied: false }, reward: 'key' },
+    { id: 'sewers-1-0', labyrinth: 'sewers', kind: 'chest', name: 'Chest', x: 0, y: 1, visited: true, chest: { emptied: false } },
     { id: 'sewers-1-2', labyrinth: 'sewers', kind: 'task', name: 'Hill giants: 2 Big bones', x: 2, y: 1, visited: false, task: t('Hill giants: 2 Big bones', 'Big bones', 2) },
     { id: 'sewers-2-1', labyrinth: 'sewers', kind: 'task', name: 'Zombies: 10 Fishing bait', x: 1, y: 2, visited: false, task: t('Zombies: 10 Fishing bait', 'Fishing bait', 10) },
     { id: 'sewers-0-2', labyrinth: 'sewers', kind: 'task', name: 'Skeletons: 5 Bones', x: 2, y: 0, visited: true, task: t('Skeletons: 5 Bones', 'Bones', 5) },
@@ -85,7 +85,7 @@ export const contentSceneView: TeamView = {
     { id: 'scene-entrance-1', labyrinth: 'scene', kind: 'start', name: 'Entrance', x: 1, y: 0, visited: true },
     { id: 'scene-chest-0', labyrinth: 'scene', kind: 'chest', name: 'Chest', x: 2, y: 0, visited: true, chest: { emptied: false } },
     { id: 'scene-enemy-6', labyrinth: 'scene', kind: 'task', name: 'Skeletons: 5 Bones', x: 3, y: 0, visited: true, task: t('Skeletons: 5 Bones', 'Bones', 5) },
-    { id: 'scene-key-2', labyrinth: 'scene', kind: 'chest', name: 'Chest', x: 4, y: 0, visited: true, chest: { emptied: true }, reward: 'key' },
+    { id: 'scene-chest-open-2', labyrinth: 'scene', kind: 'chest', name: 'Chest', x: 4, y: 0, visited: true, chest: { emptied: true } },
     { id: 'scene-weathered-2', labyrinth: 'scene', kind: 'task', name: 'Ghouls: 4 Bones', x: 5, y: 0, visited: true, task: t('Ghouls: 4 Bones', 'Bones', 4) },
     { id: 'scene-boss', labyrinth: 'scene', kind: 'boss', name: 'Tombs of Amascut', x: 6, y: 0, visited: false, task: { title: 'Tombs of Amascut: any unique', options: [[{ items: ["Osmumten's fang"], count: 1 }]] } },
   ],
@@ -93,8 +93,8 @@ export const contentSceneView: TeamView = {
     { from: 'scene-empty-5', to: 'scene-entrance-1' },
     { from: 'scene-entrance-1', to: 'scene-chest-0' },
     { from: 'scene-chest-0', to: 'scene-enemy-6', door: { key: 'rune:vault', open: false } },
-    { from: 'scene-enemy-6', to: 'scene-key-2' },
-    { from: 'scene-key-2', to: 'scene-weathered-2', door: { key: 'rune:vault', open: true } }, // an opened barrier
+    { from: 'scene-enemy-6', to: 'scene-chest-open-2' },
+    { from: 'scene-chest-open-2', to: 'scene-weathered-2', door: { key: 'rune:vault', open: true } }, // an opened barrier
     { from: 'scene-weathered-2', to: 'scene-boss' },
   ],
   state: { currentRoom: 'scene-boss', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 }, // current room = the alcove, so no frame or token covers the six rooms

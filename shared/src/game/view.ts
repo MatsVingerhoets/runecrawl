@@ -70,8 +70,6 @@ export interface RoomView {
   altar?: { usesLeft: number; offerings: EventRules['altar']['offerings'] };
   /** room-types-10: the shrine's trade (from the rules); whether this team woke it, carries a curse, and whether that curse is this shrine's. */
   shrine?: { used: boolean; cursed: boolean; active: boolean; bossDelta: number; reward: EventRules['shrine']['reward'] };
-  /** A reward sprite to show in the room's right lane (content kit). Not sent by the server yet: which rooms carry one is decided in content-kit-10. */
-  reward?: 'key';
   /** The room holds a portal (art/PORTAL.md): a teleport room (boss-teleport-01). */
   portal?: boolean;
   /** Boss rooms: the hidden exit in the back wall (boss-exit-door) — sealed until this team has beaten the boss. The

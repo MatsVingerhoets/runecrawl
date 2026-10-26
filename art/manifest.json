@@ -13809,15 +13809,6 @@
       "$comment": "Content kit ticket 2 (art/CONTENT-KIT.md): the tomb entrance — a recessed stairway seen from above, authored on the kit palette by scripts/content-entrance.mjs (20×16 authored); centred in CONTENT_SLOT of the start room."
     },
     {
-      "name": "content_key_01",
-      "file": "content_key_01.png",
-      "w": 20,
-      "h": 14,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Content kit ticket 5 (art/CONTENT-KIT.md): worn tomb key — ring bow, shaft, two teeth, worn-gold tones; authored by scripts/content-key.mjs (10×7 authored); stands in the reward lane (right) of a room that shows a reward."
-    },
-    {
       "name": "enemy_skeleton_01",
       "file": "enemy_skeleton_01.png",
       "w": 40,

@@ -144,17 +144,6 @@ describe('contentParts', () => {
     expect(contentParts({ kind: 'chest', chestEmptied: true }, ['content_chest_01'])).toEqual([]); // no open variant in the atlas → nothing, never a wrong sprite
     expect(contentParts({ kind: 'chest', chestEmptied: true }, ART)[0]).toMatchObject({ name: 'content_chest_open_01', w: 32, h: 32 }); // ticket 8
   });
-  it('shows a reward in the right lane, on the reward contact point, beside the subject', () => {
-    const parts = contentParts({ kind: 'chest', reward: 'key' }, [...ART, 'content_key_01']);
-    expect(parts.map((p) => p.name)).toEqual(['content_chest_01', 'content_key_01']);
-    const key = parts[1]!;
-    expect(key).toMatchObject({ w: 20, h: 14, layer: 'content' });
-    expect(key.x + key.w / 2).toBe(CONTENT_SLOTS.reward.cx);
-    expect(key.y + key.h).toBe(CONTENT_SLOTS.reward.cy);
-    expect(key.x).toBeGreaterThanOrEqual(parts[0]!.x + parts[0]!.w); // never overlaps the subject
-    expect(contentParts({ kind: 'task', reward: 'key' }, ['content_key_01']).map((p) => p.name)).toEqual(['content_key_01']);
-    expect(contentParts({ kind: 'task', reward: 'key' }, [])).toEqual([]);
-  });
   it('draws a task room\'s enemy on the enemy slot, only when its art exists', () => {
     const [e] = contentParts({ kind: 'task', enemy: 'enemy_skeleton_01' }, ['enemy_skeleton_01']);
     expect(e).toMatchObject({ name: 'enemy_skeleton_01', w: 40, h: 48, layer: 'content' });
@@ -166,10 +155,10 @@ describe('contentParts', () => {
 });
 
 describe('resolveContent / configParts (ticket 10: data-driven room content)', () => {
-  const ART = ['content_entrance_01', 'content_chest_01', 'content_chest_open_01', 'content_key_01', 'enemy_skeleton_01'];
+  const ART = ['content_entrance_01', 'content_chest_01', 'content_chest_open_01', 'enemy_skeleton_01'];
   it('turns kind + state + available art into a config the renderer can draw from', () => {
-    expect(resolveContent({ kind: 'start' }, ART, 'Entrance')).toEqual({ type: 'entrance', sprite: 'content_entrance_01', enemy: undefined, reward: undefined, label: 'Entrance', marker: undefined });
-    expect(resolveContent({ kind: 'chest', chestEmptied: true, reward: 'key' }, ART, 'Chest', 'unknown')).toMatchObject({ type: 'chest', sprite: 'content_chest_open_01', reward: 'content_key_01', label: 'Chest', marker: 'unknown' });
+    expect(resolveContent({ kind: 'start' }, ART, 'Entrance')).toEqual({ type: 'entrance', sprite: 'content_entrance_01', enemy: undefined, label: 'Entrance', marker: undefined });
+    expect(resolveContent({ kind: 'chest', chestEmptied: true }, ART, 'Chest', 'unknown')).toMatchObject({ type: 'chest', sprite: 'content_chest_open_01', label: 'Chest', marker: 'unknown' });
     expect(resolveContent({ kind: 'task', enemy: 'enemy_skeleton_01' }, ART, 'Skeletons')).toMatchObject({ type: 'task', enemy: 'enemy_skeleton_01', sprite: undefined });
     expect(resolveContent({ kind: 'task', enemy: 'enemy_rat_01' }, ART, 'Giant rats')).toMatchObject({ type: 'task', enemy: undefined }); // no art → no sprite, the label still shows
     expect(resolveContent({ kind: 'boss' }, ART, 'Boss')).toMatchObject({ type: 'boss', sprite: undefined });
@@ -177,7 +166,7 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     // room-types-01: special rooms draw as empty rooms until their art exists, never with an enemy
     for (const kind of ['anvil', 'crypt', 'ancient-portal'] as const) expect(resolveContent({ kind, enemy: 'enemy_skeleton_01' }, ART, 'Smith')).toMatchObject({ type: 'empty', enemy: undefined, sprite: undefined });
     // room-types-17: once its art exists the anvil room draws the anvil in the centre
-    expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith')).toMatchObject({ sprite: 'content_anvil_01', reward: undefined });
+    expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith')).toMatchObject({ sprite: 'content_anvil_01' });
     expect(configParts(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04'], 'Smith'))).toEqual([expect.objectContaining({ name: 'content_anvil_04', shadow: true })]); // the short-plinth anvil wins
     // just the anvil (owner 2026-10-17: the tool rack and forge cooler "really does not fit")
     expect(resolveContent({ kind: 'anvil' }, [...ART, 'content_anvil_01'], 'Smith').decor).toBeUndefined();
@@ -242,7 +231,6 @@ describe('content placement rules (ticket 4)', () => {
   it('sizes are fractions of the floor and never let a sprite dominate the room', () => {
     expect(CONTENT_SLOTS.primary).toMatchObject({ maxW: 48, maxH: 40 }); // 3/8 × 1/3 of 128 × 120
     expect(CONTENT_SLOTS.enemy).toMatchObject({ maxW: 40, maxH: 48 });
-    expect(CONTENT_SLOTS.reward).toMatchObject({ maxW: 20, maxH: 20 });
     expect(CONTENT_SLOTS.marker).toMatchObject({ maxW: 16, maxH: 16 });
     for (const [, slot] of slots) {
       expect(slot.maxW).toBeLessThanOrEqual(FLOOR_RECT.w * 0.4);
@@ -259,12 +247,10 @@ describe('content placement rules (ticket 4)', () => {
       expect(disjoint(b, LABEL_BAND)).toBe(true);
     }
   });
-  it('lanes never overlap: marker left, one subject in the centre, reward right', () => {
-    const lanes = { left: slotBounds(CONTENT_SLOTS.marker), centre: slotBounds(CONTENT_SLOTS.primary), enemy: slotBounds(CONTENT_SLOTS.enemy), right: slotBounds(CONTENT_SLOTS.reward) };
+  it('lanes never overlap: marker left, one subject in the centre', () => {
+    const lanes = { left: slotBounds(CONTENT_SLOTS.marker), centre: slotBounds(CONTENT_SLOTS.primary), enemy: slotBounds(CONTENT_SLOTS.enemy) };
     expect(disjoint(lanes.left, lanes.centre)).toBe(true);
     expect(disjoint(lanes.left, lanes.enemy)).toBe(true);
-    expect(disjoint(lanes.centre, lanes.right)).toBe(true);
-    expect(disjoint(lanes.enemy, lanes.right)).toBe(true);
     expect(CONTENT_SLOTS.primary.cx).toBe(CELL / 2); // the subject is centred in the room
     expect(CONTENT_SLOTS.enemy.cx).toBe(CELL / 2);
   });
@@ -280,7 +266,7 @@ describe('content placement rules (ticket 4)', () => {
   it('every registered content sprite fits its slot and stands on the contact point', () => {
     for (const [name, size] of Object.entries(CONTENT)) {
       const decor = Object.values(SPECIAL_DECOR).flat().find((d) => d!.name === name);
-      const base = decor ? DECOR_SLOTS[decor.slot] : name.startsWith('content_key') ? CONTENT_SLOTS.reward : name.startsWith('enemy_') || SPECIAL_FIGURES.has(name) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary;
+      const base = decor ? DECOR_SLOTS[decor.slot] : name.startsWith('enemy_') || SPECIAL_FIGURES.has(name) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary;
       const slot = WIDE_OBJECTS.has(name) ? { ...base, maxW: WIDE_MAX_W } : TALL_OBJECTS.has(name) ? { ...base, maxH: TALL_MAX_H } : base;
       if (TALL_OBJECTS.has(name)) expect(inside(slotRect(slot, size.w, size.h), FLOOR_RECT), name).toBe(true);
       if (WIDE_OBJECTS.has(name)) expect(inside(slotRect(slot, size.w, size.h), CONTENT_AREA), name).toBe(true);

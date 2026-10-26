@@ -2,7 +2,7 @@
 // on the content-kit palette (art/CONTENT-KIT.md §3) at the kit's density — 1 authored px = 2 screen px.
 //   ui_slot_01           28×28 → 56×56 (desktop only; the phone sizes _m / _s / _xs went in layout-04): joint-brown outline, an inset bevel (dark top-left, light bottom-right) round a
 //                        recessed 16×16 well, like a Minecraft slot in tomb stone
-//   ui_item_key_bronze_01 24×24 → 48×48 (_m 20×20 → 40, _s 16×16 → 32): the room key (content_key_01) redrawn bigger — ring bow, shaft, two teeth —
+//   ui_item_key_bronze_01 24×24 → 48×48 (_m 20×20 → 40, _s 16×16 → 32): the old room key (content_key_01, removed in board-hd-09) redrawn bigger — ring bow, shaft, two teeth —
 //                        in the same worn-gold tones
 // Usage: node scripts/hotbar-kit.mjs → art/gen/<name>.png + client/public/art/ui/<name>.png
 import fs from 'node:fs';

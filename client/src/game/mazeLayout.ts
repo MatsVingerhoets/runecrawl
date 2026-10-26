@@ -11,7 +11,7 @@
  * two rooms. Unknown positions are silhouettes: closed, no wear, no content.
  */
 import { corridorTrickleSources, trickleSources, type TrickleSource } from './sandTrickle';
-import { configParts, corridorParts, FLOORS, floorVariantFor, resolveContent, sconceParts, type Part, type RewardKind, type RoomContentConfig, type RoomKindLike, type RoomSpec } from './roomKit';
+import { configParts, corridorParts, FLOORS, floorVariantFor, resolveContent, sconceParts, type Part, type RoomContentConfig, type RoomKindLike, type RoomSpec } from './roomKit';
 
 export interface LayoutRoom {
   id: string;
@@ -22,8 +22,6 @@ export interface LayoutRoom {
   kind?: RoomKindLike;
   chest?: { emptied: boolean; mimic?: object };
   bait?: { known?: true };
-  /** a reward to show in the room's right lane */
-  reward?: RewardKind;
   /** the enemy sprite name of a task room */
   enemy?: string;
   /** what an item revealed about a room out of view (sys-06): kind, content (kind + task / chest) or exits only */
@@ -119,7 +117,7 @@ export function mazeLayout(
       const intel = r && state !== 'visited' && r.intel ? (r.intel.content ? 'content' : r.intel.kind ? 'kind' : r.intel.exits ? 'exits' : undefined) : undefined;
       // a bare position or exits-only room has no kind: nothing to draw inside (sys-06)
       const config: RoomContentConfig = r && state !== 'unknown' && (r.kind || r.name || r.enemy)
-        ? resolveContent({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, chestMimic: !!r.chest?.mimic, baitMimic: !!r.bait?.known, reward: r.reward, enemy: r.enemy }, available, r.name ?? '', state === 'known' ? 'unknown' : undefined)
+        ? resolveContent({ kind: r.kind ?? 'task', chestEmptied: r.chest?.emptied, chestMimic: !!r.chest?.mimic, baitMimic: !!r.bait?.known, enemy: r.enemy }, available, r.name ?? '', state === 'known' ? 'unknown' : undefined)
         : { type: 'empty', label: '' };
       const doors = { north: open(0, -1), east: open(1, 0), south: open(0, 1), west: open(-1, 0) };
       const content = configParts(config);

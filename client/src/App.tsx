@@ -405,7 +405,7 @@ export function App() {
     // dev: `heroes=1` stands heroes in the content scene's chest, enemy, key and boss rooms, or in the portal rooms (hero vs content overlap)
     const heroes = new URLSearchParams(window.location.search).has('heroes');
     const teams = heroes && scene === 'content'
-      ? ['scene-chest-0', 'scene-enemy-6', 'scene-key-2', 'scene-boss'].map((room, i) => ({ ...previewTeams[i % previewTeams.length]!, room }))
+      ? ['scene-chest-0', 'scene-enemy-6', 'scene-chest-open-2', 'scene-boss'].map((room, i) => ({ ...previewTeams[i % previewTeams.length]!, room }))
       : heroes && scene === 'portal' ? sceneTeams.map((t) => ({ ...t, room: t.room.replace(/-a-5$/, '-portal-1') })) : sceneTeams;
     return (
       <main className={scene === 'hotbar' ? 'game' : 'splash'}> {/* sys-14: the hotbar scene lays out like the play screen, so its HUD row gets the game's width */}
