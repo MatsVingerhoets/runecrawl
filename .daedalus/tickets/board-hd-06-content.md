@@ -77,3 +77,5 @@ Acceptance criteria:
 2026-10-26: **entrance APPROVED** by the owner ("THAT IS IT!") — the row 79 rope narrowed to 43 px + the narrowed light (`bedbee79`). Next in this ticket: the skeleton / enemies (order with the owner).
 
 2026-10-26: owner: a brown/bright band over the rope's lower loop ("this top circle light stuff"). Cause: the cone ran down to the patch's middle, so the patch's upper half got both screen layers and a hard edge ran through the rope. Fix: the cone stops where the patch begins (`shaftLight`, test: no shared pixel). Before/after /art/entrance-band-fix.png, live /art/entrance-live-v4.png.
+
+2026-10-26: owner: "the piece in the red circle is broken" (the rope's left turn). Cause: `entrance-rope-cut.mjs` missed 6 of RD's rope pixels where the turn meets the upper arm (no dark outline on the bright floor there); narrowing made the gap show. Fix: `scripts/entrance-rope.mjs` copies those 6 pixels back from the concept as drawn. Zoom /art/entrance-turn-fix.png, live /art/entrance-live-v5.png.
