@@ -57,3 +57,5 @@ Acceptance criteria:
 2026-10-25: owner agreed the figure-8 is too tidy → RD image_edit take 2 (row 77, $0.18, balance $1.23): two loose uneven loops + a tail, calmer than the concept's tangle, still natural. Capture /art/entrance-rope-edit2-room.png (v6 | take 2 | board size | RD's raw output). Awaiting the owner.
 
 2026-10-26: owner on take 2: "its getting better but the rope is cut in half and it looks weird". Checked: the cut (top 52 rows dropped by the lift) only removes straight rope, splicing them out of the middle instead looks identical; the rope's edges are outlined on both sides (8 px without). Asked the owner where it reads cut (top edge of the room vs a strand in the pile).
+
+2026-10-26: owner: "if you look closely you can see 2 rope ends" (a strand inside the pile stopped mid-air at its top, cut-x 36–37 y 103). Scripted fix, no RD: that strand carried 2 rows up with its own pixels (rows 105/106 → 103/102, x 35–38) so it meets the strand above and tucks under it → `entrance-rope-edit2-fix.png`. Before/after /art/entrance-rope-end-fix.png (8×), room /art/entrance-shaft-v7.png. Awaiting the owner.
