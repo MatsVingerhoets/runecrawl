@@ -6,7 +6,7 @@ const c = PNG.sync.read(fs.readFileSync(process.env.IN ?? '/home/developer/runec
 const W = c.width, [X0, Y0, X1, Y1] = (process.env.REGION ?? '40,0,128,132').split(',').map(Number);
 const rgb = (x, y) => { const i = (y * W + x) * 4; return [c.data[i], c.data[i + 1], c.data[i + 2]]; };
 const lum = (x, y) => { const [r, g, b] = rgb(x, y); return r + g + b; };
-const dark = (x, y) => lum(x, y) < 0x3e + 0x2c + 0x1e + 1; // 2d2016 / 3e2c1e
+const dark = (x, y) => lum(x, y) < +(process.env.DARK ?? 0x3e + 0x2c + 0x1e + 1); // 2d2016 / 3e2c1e (env DARK: a lighter outline)
 const core = new Set();
 for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
   if (dark(x, y)) continue;
