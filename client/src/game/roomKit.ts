@@ -306,6 +306,9 @@ export const BOSS_DAIS = { x: (BOSS_SIZE - 160) / 2, y: BOSS_WALL_TOP, w: 160, h
 export const BOSS_PLATFORM = { x: BOSS_DAIS.x + 20, y: BOSS_DAIS.y, w: BOSS_DAIS.w - 40, h: BOSS_DAIS.h - 20 } as const;
 /** Pillars (boss kit 4): 40 px, two either side of the path, mirror-symmetric; the lower right one is a broken stump. */
 export const BOSS_PILLAR = 40;
+/** board-hd-07: the HD pillars (RD, PROMPTS rows 89–90) stand upright, seen from slightly above: 48 × 64, centred on the
+ * pillar's 40-px spot with their base row (61) on its bottom edge. */
+export const BOSS_PILLAR_SPRITE = { w: 48, h: 64, base: 62 } as const;
 const PILLAR_DX = 88, PILLAR_ROWS = [176, 272]; // centre offset from the axis; centre rows (below the dais, above the label band)
 export const BOSS_PILLARS: readonly { x: number; y: number; broken: boolean }[] = PILLAR_ROWS.flatMap((cy, row) =>
   [-1, 1].map((side) => ({ x: BOSS_SIZE / 2 + side * PILLAR_DX - BOSS_PILLAR / 2, y: cy - BOSS_PILLAR / 2, broken: row === 1 && side === 1 })),
@@ -435,7 +438,7 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   // the dais (boss kit 3), flush against the back wall under the sun disk, over the path's top end
   parts.push({ name: 'boss_dais_02', x: BOSS_DAIS.x, y: BOSS_DAIS.y, w: BOSS_DAIS.w, h: BOSS_DAIS.h, layer: 'overlay' });
   // four pillars flanking the path (boss kit 4), the lower right one a broken stump
-  for (const p of BOSS_PILLARS) parts.push({ name: p.broken ? 'boss_pillar_broken_02' : 'boss_pillar_02', x: p.x, y: p.y, w: BOSS_PILLAR, h: BOSS_PILLAR, layer: 'overlay' });
+  for (const p of BOSS_PILLARS) parts.push({ name: p.broken ? 'boss_pillar_broken_02' : 'boss_pillar_02', x: p.x + (BOSS_PILLAR - BOSS_PILLAR_SPRITE.w) / 2, y: p.y + BOSS_PILLAR - BOSS_PILLAR_SPRITE.base, w: BOSS_PILLAR_SPRITE.w, h: BOSS_PILLAR_SPRITE.h, layer: 'overlay' });
   // two braziers flanking the dais (boss kit 5)
   // (a slow fire loop; the two start on different frames so they never flicker in step)
   BOSS_BRAZIERS.forEach((b, i) => parts.push({ name: 'boss_brazier_01', x: b.x, y: b.y, w: BOSS_BRAZIER, h: BOSS_BRAZIER, layer: 'overlay', frames: BRAZIER_FRAMES, fps: BRAZIER_FPS, phase: i * 2 }));

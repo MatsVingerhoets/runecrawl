@@ -1,0 +1,14 @@
+{
+  "prompt": "the broken stump of the same Egyptian sandstone pillar seen from slightly above, the whole stump visible on its square base, a jagged cracked top, two fallen stone chunks beside it, warm olive-brown sandstone, soft light from the top-left, a dark outline, on a plain white background",
+  "prompt_style": "rd_pro__default",
+  "width": 48,
+  "height": 64,
+  "num_images": 1,
+  "bypass_prompt_expansion": true,
+  "remove_bg": true,
+  "reference_images": [
+    "@art/gen/candidates/boss-pillar-broken-ref.png",
+    "@art/gen/candidates/boss-wall-oldpal-left.png"
+  ],
+  "input_palette": "@art/gen/candidates/boss_old_palette.png"
+}

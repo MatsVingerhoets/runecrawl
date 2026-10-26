@@ -12809,11 +12809,11 @@
     {
       "name": "boss_pillar_02",
       "file": "boss_pillar_02.png",
-      "w": 40,
-      "h": 40,
+      "w": 48,
+      "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "board-hd-07: a pillar — RD (PROMPTS row 87) as drawn (scripts/boss-parts-hd.mjs)."
+      "$comment": "board-hd-07: a pillar — RD (PROMPTS row 89) as drawn (scripts/boss-parts-hd.mjs)."
     },
     {
       "name": "boss_pillar_broken_01",
@@ -12827,11 +12827,11 @@
     {
       "name": "boss_pillar_broken_02",
       "file": "boss_pillar_broken_02.png",
-      "w": 40,
-      "h": 40,
+      "w": 48,
+      "h": 64,
       "scale": 1,
       "optional": true,
-      "$comment": "board-hd-07: the broken pillar — RD (PROMPTS row 88) as drawn (scripts/boss-parts-hd.mjs)."
+      "$comment": "board-hd-07: the broken pillar — RD (PROMPTS row 90) as drawn (scripts/boss-parts-hd.mjs)."
     },
     {
       "name": "boss_brazier_01",
