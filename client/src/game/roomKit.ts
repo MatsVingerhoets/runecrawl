@@ -8,6 +8,7 @@
  */
 import type { LabyrinthTheme, RoomKind } from '@runecrawl/shared';
 import type { BarrierKind } from './barrier';
+import { ENTRANCE_ROPE, ROPE_AT } from './entranceShaft';
 import wardenChunks from './wardenChunks.json';
 
 export const CELL = 160;
@@ -53,6 +54,8 @@ export interface Part {
   shadow?: boolean;
   /** crypt-06: this part lights its room (`ROOM_LIGHT`, drawn under the room's sprites by `roomLight`) */
   light?: boolean;
+  /** board-hd-06: the entrance rope — the board draws the sunlight shaft under it and dust in the beam (entranceShaft.ts) */
+  shaft?: boolean;
 }
 
 /** FNV-1a: a stable per-room number so a room keeps its variant across renders. */
@@ -650,7 +653,7 @@ const CONTENT_LOOPS: Record<string, { frames: readonly string[]; fps: number }> 
   [SHRINE_FRAMES[0]!]: { frames: SHRINE_FRAMES, fps: SHRINE_FPS },
 };
 const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'chestMimic' | 'key', readonly string[]> = {
-  entrance: ['content_entrance_01'],
+  entrance: [ENTRANCE_ROPE, 'content_entrance_01'], // board-hd-06: the rope in its sunlight shaft; the old stairwell until its art is built
   chestClosed: ['content_chest_05', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_chest_01'], // board-hd-06: the approved HD chest (RD small prop + outline), earlier takes, else the kit chest
   chestOpen: ['content_chest_open_06', 'content_chest_open_01'], // board-hd-06: the HD chest after its golden rays, else the kit's
   chestMimic: ['content_mimic_06_f00', 'content_mimic_06', 'content_mimic_f00'], // board-hd-06: the HD mimic breathing, its still, else the kit's breathing one
@@ -904,8 +907,9 @@ export function resolveContent(content: RoomContent, available: readonly string[
 /** The sprite parts of a content config, each standing on its slot's contact point (placement rules, ticket 4). */
 export function configParts(config: RoomContentConfig): Part[] {
   const parts: Part[] = [];
+  if (config.sprite === ENTRANCE_ROPE) parts.push({ name: ENTRANCE_ROPE, ...ROPE_AT, layer: 'content', shaft: true }); // its own spot: hangs from the top edge
   const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(CONTENT_LOOPS[name] ? { ...CONTENT_LOOPS[name], phase: 0 } : {}), ...(GROUND_SHADOW.has(name) ? { shadow: true } : {}), ...(ROOM_LIGHT[name] ? { light: true } : {}) }); };
-  put(config.sprite, config.sprite && SPECIAL_FIGURES.has(config.sprite) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary);
+  if (config.sprite !== ENTRANCE_ROPE) put(config.sprite, config.sprite && SPECIAL_FIGURES.has(config.sprite) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary);
   // room-types-07: with a bait mimic the pair shares the centre lane — the mimic left, the enemy right, one baseline
   const pair = config.mimic && config.enemy ? BAIT_PAIR_SHIFT : 0;
   put(config.mimic, pair ? { ...CONTENT_SLOTS.enemy, cx: CONTENT_SLOTS.enemy.cx - pair } : CONTENT_SLOTS.primary);

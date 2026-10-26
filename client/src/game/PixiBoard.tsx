@@ -8,6 +8,7 @@ import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Poin
 import { HANDOFF_MS, LID_FRAMES, lidFrame, stillOpening } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
+import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
 import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
@@ -19,7 +20,7 @@ import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
-const KIT_ART = [...FLOORS, ...CONTENT_ART, ...SCONCE_FRAMES, ...SCARAB_FRAMES];
+const KIT_ART = [...FLOORS, ...CONTENT_ART, ...SCONCE_FRAMES, ...SCARAB_FRAMES, ENTRANCE_ROPE];
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
@@ -126,6 +127,8 @@ interface Scene {
    *  draw's sprites, driven by scarabTicker */
   scarabs: Map<string, ScarabState>;
   scarabObjs: { sprite: Sprite; state: ScarabState }[];
+  /** board-hd-06: this draw's dust layers over the entrance rooms' sunlight shafts, driven by moteTicker */
+  moteObjs: { g: Graphics; tint: number }[];
   /** the speech bubble layer (screen space, over the board) and where our hero's head tops out this draw (world px) */
   speech: { layer: Container; id: number | null; heroTop: { x: number; y: number } | null; hide: number | null;
     /** the bubble's anchor (tail tip) inside its box, and the last remark that already faded (never shown again) */
@@ -248,6 +251,19 @@ function trickleTicker(scene: Scene) {
         for (const p of grainsOf(s, now)) t.g.rect(Math.floor(p.x / size) * size, Math.floor(p.y / size) * size, size, size).fill({ color: p.tone, alpha: p.alpha }); // on the screen-pixel grid
       }
       t.g.tint = t.tint;
+    }
+  };
+}
+
+/** board-hd-06: the dust drifting in each drawn entrance's sunlight shaft (entranceShaft.ts), 1 art px per mote. */
+function moteTicker(scene: Scene) {
+  return () => {
+    const now = performance.now();
+    for (const m of scene.moteObjs) {
+      if (m.g.destroyed) continue;
+      m.g.clear();
+      for (const p of motesAt(now)) if (p.alpha > 0) m.g.rect(p.x, p.y, 1, 1).fill({ color: MOTES.color, alpha: p.alpha });
+      m.g.tint = m.tint;
     }
   };
 }
@@ -494,7 +510,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], moteObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -502,6 +518,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       app.ticker.add(lightTicker(scene));
       app.ticker.add(trickleTicker(scene));
       app.ticker.add(scarabTicker(scene));
+      app.ticker.add(moteTicker(scene));
       app.ticker.add(speechTicker(scene));
       app.ticker.add(runTicker(scene));
       app.ticker.add(visibleTicker(scene));
@@ -657,6 +674,17 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
     g.tint = darken(0xffffff, dim);
     sprites.addChild(g);
   }
+  for (const part of cell.content) { // board-hd-06: the entrance's sunlight shaft, under the rope (two screen-blended layers)
+    if (!part.shaft || !hasArt(part.name)) continue;
+    const { cone, patch } = shaftLight();
+    for (const runs of [cone, patch]) {
+      const g = new Graphics();
+      for (const r of runs) g.rect(r.x, r.y, r.w, r.h).fill({ color: r.color, alpha: r.alpha });
+      g.blendMode = 'screen'; // brightens the room's own floor, never greys it
+      g.tint = darken(0xffffff, dim);
+      sprites.addChild(g);
+    }
+  }
   for (const part of cell.content) {
     if (!hasArt(part.name)) continue;
     if (part.shadow) { // room-types-17: the floor shadow under an object standing straight on the floor
@@ -805,6 +833,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   scene.lightObjs = [];
   scene.trickleObjs = [];
   scene.scarabObjs = [];
+  scene.moteObjs = [];
   for (const l of fogPrev.values()) l.mist?.destroy();
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog, doors: scene.doors, scene }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
@@ -955,7 +984,10 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         const sprites = new Container();
         sprites.alpha = veilNow(scene.fog.shows.get(key)!, now);
         scene.fog.veilObjs.push({ g: sprites, key, tweens: scene.fog.shows });
-        const onChest = (part: Part, sp: Sprite) => { if (part.name.startsWith('content_chest')) scene.chests.set(r.id, { x: o.x + part.x, y: o.y + part.y, w: part.w, h: part.h, sprite: sp, name: part.name }); }; // anim-01-chest-open
+        const onChest = (part: Part, sp: Sprite) => {
+          if (part.name.startsWith('content_chest')) scene.chests.set(r.id, { x: o.x + part.x, y: o.y + part.y, w: part.w, h: part.h, sprite: sp, name: part.name }); // anim-01-chest-open
+          if (part.shaft) { const g = new Graphics(); sp.parent?.addChild(g); scene.moteObjs.push({ g, tint: darken(0xffffff, dim) }); } // board-hd-06: dust over the rope
+        };
         const cell = roomContent(o, dim, mc, sprites, r.portal ? PORTAL_FRAMES : r.kind === 'ancient-portal' ? ANCIENT_PORTAL_FRAMES[lab.theme] : null, scene.lightObjs, onChest); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
         makeInteractive(cell, r);
         contents.addChild(cell);

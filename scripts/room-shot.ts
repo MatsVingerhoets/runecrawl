@@ -5,6 +5,7 @@
 // Usage: npx tsx scripts/room-shot.ts <roomKind> <roomKey> <out.png> [zoom=4] [hero=1]
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
+import { shaftLight } from '../client/src/game/entranceShaft';
 import { CELL, FLOORS, GROUND_SHADOW_ALPHA, configParts, groundShadow, ROOM_LIGHT, roomLight, floorVariantFor, resolveContent, roomParts, type Part, type RoomKindLike } from '../client/src/game/roomKit';
 
 const [kind = 'anvil', key = 'sewers-4-5', out = 'room.png', zoomArg = '4', heroArg = '1'] = process.argv.slice(2);
@@ -40,6 +41,10 @@ for (const p of content) if (p.light) for (const r of roomLight(ROOM_LIGHT[p.nam
   if (x < 0 || x >= CELL || r.y < 0 || r.y >= CELL) continue; // the fade past the walls lies in the corridors, outside this one-cell shot
   const d = (r.y * CELL + x) * 4;
   for (let c = 0; c < 3; c++) canvas.data[d + c] = Math.round(canvas.data[d + c] * (1 - r.alpha) + ((r.color >> (16 - 8 * c)) & 0xff) * r.alpha);
+}
+for (const p of content) if (p.shaft) for (const layer of Object.values(shaftLight())) for (const r of layer) for (let x = r.x; x < r.x + r.w; x++) { // the entrance's sunlight (board-hd-06): a screen blend, as the board draws it
+  const d = (r.y * CELL + x) * 4;
+  for (let c = 0; c < 3; c++) { const v = canvas.data[d + c] / 255, l = (((r.color >> (16 - 8 * c)) & 0xff) / 255) * r.alpha; canvas.data[d + c] = Math.round(255 * (1 - (1 - v) * (1 - l))); }
 }
 for (const p of content) {
   if (p.shadow) for (const r of groundShadow(p)) for (let x = r.x; x < r.x + r.w; x++) { // the board's floor shadow (PixiBoard)
