@@ -1,0 +1,14 @@
+{
+  "prompt": "a round sandstone pillar seen straight from above, the column's round top on a square plinth, a carved lotus ring around the column, lit from the top-left, a dark outline",
+  "width": 40,
+  "height": 40,
+  "prompt_style": "rd_pro__topdown",
+  "num_images": 1,
+  "bypass_prompt_expansion": true,
+  "input_palette": "@art/gen/candidates/hd_wall_palette.png",
+  "reference_images": [
+    "@art/gen/candidates/boss-pillar-ref.png",
+    "@art/gen/candidates/boss-wall-hd-left.png",
+    "@art/gen/floor_base_01.png"
+  ]
+}

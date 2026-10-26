@@ -1,0 +1,14 @@
+{
+  "prompt": "a low stepped sandstone dais seen from above, flat against the back wall, three shallow steps down on the front and both sides, a worn flat top platform with a faint carved border and small worn gold inlays at its corners, rough hand-cut chipped sandstone blocks, warm desaturated browns, soft light from the top-left, a dark outline at its base",
+  "width": 160,
+  "height": 80,
+  "prompt_style": "rd_pro__topdown",
+  "num_images": 1,
+  "bypass_prompt_expansion": true,
+  "input_palette": "@art/gen/candidates/hd_wall_palette.png",
+  "reference_images": [
+    "@art/gen/candidates/boss-dais-ref.png",
+    "@art/gen/candidates/boss-wall-hd-left.png",
+    "@art/gen/floor_base_01.png"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "prompt": "a narrow processional walkway of large flat sandstone slabs seen straight from above, running from top to bottom, slightly lighter than the floor, a thin carved border line along both edges, a small worn sun emblem carved in the middle of each slab, chipped edges, low contrast, warm desaturated browns",
+  "width": 48,
+  "height": 152,
+  "prompt_style": "rd_pro__topdown",
+  "num_images": 1,
+  "bypass_prompt_expansion": true,
+  "input_palette": "@art/gen/candidates/hd_wall_palette.png",
+  "reference_images": [
+    "@art/gen/candidates/boss-path-ref.png",
+    "@art/gen/candidates/boss-wall-hd-left.png",
+    "@art/gen/floor_base_01.png"
+  ]
+}

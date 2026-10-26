@@ -1,0 +1,14 @@
+{
+  "prompt": "the broken stump of the same sandstone pillar seen straight from above, a jagged cracked top, a few fallen chunks on its square plinth, lit from the top-left, a dark outline",
+  "width": 40,
+  "height": 40,
+  "prompt_style": "rd_pro__topdown",
+  "num_images": 1,
+  "bypass_prompt_expansion": true,
+  "input_palette": "@art/gen/candidates/hd_wall_palette.png",
+  "reference_images": [
+    "@art/gen/candidates/boss-pillar-broken-ref.png",
+    "@art/gen/candidates/boss-wall-hd-left.png",
+    "@art/gen/floor_base_01.png"
+  ]
+}

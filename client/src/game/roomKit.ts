@@ -431,11 +431,11 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
     for (const col of tileRun(WALL, inner, FLOOR_TILE, floorPhase))
       parts.push({ name: floorVariant, x: col.pos, y: row.pos, w: col.len, h: row.len, ox: col.src, oy: row.src, layer: 'floor' });
   // the processional path (boss kit 2), centred, from the back wall to the bottom wall; the dais will sit over its top end
-  parts.push({ name: 'boss_path_01', x: (size - BOSS_PATH_W) / 2, y: BOSS_WALL_TOP, w: BOSS_PATH_W, h: sideLen, layer: 'overlay' });
+  parts.push({ name: 'boss_path_02', x: (size - BOSS_PATH_W) / 2, y: BOSS_WALL_TOP, w: BOSS_PATH_W, h: sideLen, layer: 'overlay' });
   // the dais (boss kit 3), flush against the back wall under the sun disk, over the path's top end
-  parts.push({ name: 'boss_dais_01', x: BOSS_DAIS.x, y: BOSS_DAIS.y, w: BOSS_DAIS.w, h: BOSS_DAIS.h, layer: 'overlay' });
+  parts.push({ name: 'boss_dais_02', x: BOSS_DAIS.x, y: BOSS_DAIS.y, w: BOSS_DAIS.w, h: BOSS_DAIS.h, layer: 'overlay' });
   // four pillars flanking the path (boss kit 4), the lower right one a broken stump
-  for (const p of BOSS_PILLARS) parts.push({ name: p.broken ? 'boss_pillar_broken_01' : 'boss_pillar_01', x: p.x, y: p.y, w: BOSS_PILLAR, h: BOSS_PILLAR, layer: 'overlay' });
+  for (const p of BOSS_PILLARS) parts.push({ name: p.broken ? 'boss_pillar_broken_02' : 'boss_pillar_02', x: p.x, y: p.y, w: BOSS_PILLAR, h: BOSS_PILLAR, layer: 'overlay' });
   // two braziers flanking the dais (boss kit 5)
   // (a slow fire loop; the two start on different frames so they never flicker in step)
   BOSS_BRAZIERS.forEach((b, i) => parts.push({ name: 'boss_brazier_01', x: b.x, y: b.y, w: BOSS_BRAZIER, h: BOSS_BRAZIER, layer: 'overlay', frames: BRAZIER_FRAMES, fps: BRAZIER_FPS, phase: i * 2 }));
