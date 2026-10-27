@@ -56,6 +56,11 @@ const PATH = { x0: 163, y0: 135, unit: [176, 218], to: 352 }, pw = 2 * (184 - PA
 const path = new PNG({ width: pw, height: PATH.to - PATH.y0 });
 for (let y = PATH.y0; y < PATH.to; y++) {
   const sy = y < PATH.unit[0] ? y : PATH.unit[0] + ((y - PATH.unit[0]) % (PATH.unit[1] - PATH.unit[0]));
-  for (let x = PATH.x0; x < 184; x++) for (const dx of [x - PATH.x0, pw - 1 - (x - PATH.x0)]) c.data.copy(path.data, ((y - PATH.y0) * pw + dx) * 4, px(x, sy), px(x, sy) + 4);
+  const chevron = (sy >= 164 && sy <= 173) || (sy >= 207 && sy <= 216); // owner 2026-10-27: no "arrows" on the slabs
+  for (let x = PATH.x0; x < 184; x++) {
+    // the light slabs' diagonal crack meets its mirror at the axis as an arrow; those columns take the slab 8 px further out
+    const sx = chevron && x >= 176 ? x - 8 : x;
+    for (const dx of [x - PATH.x0, pw - 1 - (x - PATH.x0)]) c.data.copy(path.data, ((y - PATH.y0) * pw + dx) * 4, px(sx, sy), px(sx, sy) + 4);
+  }
 }
 fs.writeFileSync('art/gen/boss_path_03.png', PNG.sync.write(path)); console.log('boss_path_03', pw, 'x', path.height);

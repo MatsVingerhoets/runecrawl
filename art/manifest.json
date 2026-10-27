@@ -12581,7 +12581,7 @@
       "h": 217,
       "scale": 1,
       "optional": true,
-      "$comment": "board-hd-07: the slab path cut from the RD boss-room concept (left half + mirrored, y 135–175 as drawn, then its 42-row slab pair repeated); scripts/boss-concept-cut.mjs."
+      "$comment": "board-hd-07: the slab path cut from the RD boss-room concept (left half + mirrored, y 135–175 as drawn, then its 42-row slab pair repeated, the mirrored crack's arrow at the axis filled from the slab 8 px out); scripts/boss-concept-cut.mjs."
     },
     {
       "name": "boss_dais_01",
