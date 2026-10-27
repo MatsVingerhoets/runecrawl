@@ -33460,9 +33460,29 @@
     "h": 18
    }
   },
-  "wall_bottom_01": {
+  "boss_wall_bottom_02": {
    "frame": {
     "x": 100,
+    "y": 3785,
+    "w": 368,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 368,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 16
+   }
+  },
+  "wall_bottom_01": {
+   "frame": {
+    "x": 469,
     "y": 3785,
     "w": 128,
     "h": 16
@@ -33482,7 +33502,7 @@
   },
   "corridor_transition_top_01": {
    "frame": {
-    "x": 229,
+    "x": 598,
     "y": 3785,
     "w": 80,
     "h": 16
@@ -33502,7 +33522,7 @@
   },
   "corridor_transition_bottom_01": {
    "frame": {
-    "x": 310,
+    "x": 679,
     "y": 3785,
     "w": 80,
     "h": 16
@@ -33522,7 +33542,7 @@
   },
   "door_bottom_01": {
    "frame": {
-    "x": 391,
+    "x": 760,
     "y": 3785,
     "w": 48,
     "h": 16
@@ -33542,7 +33562,7 @@
   },
   "corner_bl_01": {
    "frame": {
-    "x": 440,
+    "x": 809,
     "y": 3785,
     "w": 16,
     "h": 16
@@ -33562,7 +33582,7 @@
   },
   "corner_br_01": {
    "frame": {
-    "x": 457,
+    "x": 826,
     "y": 3785,
     "w": 16,
     "h": 16
@@ -33582,7 +33602,7 @@
   },
   "ambience_scarab_n0": {
    "frame": {
-    "x": 474,
+    "x": 843,
     "y": 3785,
     "w": 9,
     "h": 9
@@ -33602,7 +33622,7 @@
   },
   "ambience_scarab_n1": {
    "frame": {
-    "x": 484,
+    "x": 853,
     "y": 3785,
     "w": 9,
     "h": 9
@@ -33622,7 +33642,7 @@
   },
   "ambience_scarab_d0": {
    "frame": {
-    "x": 494,
+    "x": 863,
     "y": 3785,
     "w": 9,
     "h": 9
@@ -33642,7 +33662,7 @@
   },
   "ambience_scarab_d1": {
    "frame": {
-    "x": 504,
+    "x": 873,
     "y": 3785,
     "w": 9,
     "h": 9
@@ -33663,7 +33683,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "runecrawl-32.png?v=3ac43adbbb",
+  "image": "runecrawl-32.png?v=509059b1f1",
   "format": "RGBA8888",
   "size": {
    "w": 1024,

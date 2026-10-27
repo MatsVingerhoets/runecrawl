@@ -433,7 +433,7 @@ export function exitDoorAt(t: number): ExitDoorFrame {
 }
 
 export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: ExitDoorState = 'sealed'): Part[] {
-  const FLOOR_TILE = 128, TOP_LEN = 128; // the parts' native lengths (screen px)
+  const FLOOR_TILE = 128; // the floor tile's native length (screen px)
   const inner = size - 2 * WALL, sideLen = size - BOSS_WALL_TOP - WALL;
   const parts: Part[] = [];
   // floor: the seamless tile over the whole floor (its last rows run under the bottom wall, like a cell's)
@@ -468,12 +468,11 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   // from the top corner to the bottom corner — its top stays the tall corner, the rest the side wall
   for (const [name, x] of [['boss_side_left_02', 0], ['boss_side_right_02', size - WALL]] as const)
     parts.push({ name, x, y: BOSS_WALL_TOP, w: WALL, h: sideLen, ox: 0, oy: BOSS_WALL_TOP, layer: 'wall' });
-  for (const r of tileRun(WALL, inner, TOP_LEN)) parts.push({ name: 'wall_bottom_01', x: r.pos, y: size - WALL, w: r.len, h: WALL, ox: r.src, oy: 0, layer: 'wall' });
   parts.push(
     { name: 'boss_side_left_02', x: 0, y: 0, w: WALL, h: BOSS_WALL_TOP, ox: 0, oy: 0, layer: 'corner' },
     { name: 'boss_side_right_02', x: size - WALL, y: 0, w: WALL, h: BOSS_WALL_TOP, ox: 0, oy: 0, layer: 'corner' },
-    { name: 'corner_bl_01', x: 0, y: size - WALL, w: WALL, h: WALL, layer: 'corner' },
-    { name: 'corner_br_01', x: size - WALL, y: size - WALL, w: WALL, h: WALL, layer: 'corner' },
+    // the bottom wall with both corners as one strip, mirrored at the axis (board-hd-07: no cut stones at the old 128-px seams)
+    { name: 'boss_wall_bottom_02', x: 0, y: size - WALL, w: size, h: WALL, layer: 'corner' },
   );
   return parts;
 }

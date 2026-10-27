@@ -12548,6 +12548,15 @@
       "$comment": "Boss kit part 1: tall top-right corner framing boss_wall_top_01; scripts/boss-kit.mjs."
     },
     {
+      "name": "boss_wall_bottom_02",
+      "file": "boss_wall_bottom_02.png",
+      "w": 368,
+      "h": 16,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-07: the boss room's bottom wall incl. both corners as ONE strip — the HD wall-stone rows 112–127 continued from corner_bl_01 to the axis, mirrored; no cut stones where wall_bottom_01 restarted (scripts/board-hd-walls.mjs)."
+    },
+    {
       "name": "boss_side_left_02",
       "file": "boss_side_left_02.png",
       "w": 16,
@@ -12563,7 +12572,7 @@
       "h": 352,
       "scale": 1,
       "optional": true,
-      "$comment": "board-hd-07: the boss room's whole right side, as boss_side_left_02 from the texture's column x 112–127 (scripts/board-hd-walls.mjs)."
+      "$comment": "board-hd-07: the boss room's whole right side = boss_side_left_02 mirrored (owner 2026-10-27) (scripts/board-hd-walls.mjs)."
     },
     {
       "name": "boss_path_01",

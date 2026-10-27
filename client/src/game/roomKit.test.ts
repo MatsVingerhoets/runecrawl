@@ -286,17 +286,11 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   });
   it('is built from the kit parts plus the boss back wall and its tall corners, with no doors (the only exit is the hidden gate, boss-exit-door)', () => {
     const names = new Set(parts.map((p) => p.name));
-    expect([...names].sort()).toEqual(['boss_brazier_03', 'boss_dais_03', 'boss_path_03', 'boss_pillar_03', 'boss_side_left_02', 'boss_side_right_02', 'boss_wall_top_03', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01']);
+    expect([...names].sort()).toEqual(['boss_brazier_03', 'boss_dais_03', 'boss_path_03', 'boss_pillar_03', 'boss_side_left_02', 'boss_side_right_02', 'boss_wall_bottom_02', 'boss_wall_top_03', 'floor_base_01']);
     expect(parts.find((p) => p.name === 'boss_wall_top_03')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: WALL_HD_H }); // over the floor's top (board-hd-07 junctions)
   });
   it('covers each wall run exactly once, every piece continuing its part from the right source offset (no seams)', () => {
-    for (const name of ['wall_bottom_01']) {
-      const run = parts.filter((p) => p.name === name).sort((a, b) => a.x - b.x);
-      expect(run[0]!.x).toBe(WALL);
-      for (let i = 1; i < run.length; i++) expect(run[i]!.x).toBe(run[i - 1]!.x + run[i - 1]!.w);
-      expect(run.at(-1)!.x + run.at(-1)!.w).toBe(BOSS_SIZE - WALL);
-      for (const p of run) expect(p.ox).toBe((p.x - WALL) % 128);
-    }
+    expect(parts.filter((p) => p.name === 'boss_wall_bottom_02')).toEqual([expect.objectContaining({ x: 0, y: BOSS_SIZE - WALL, w: BOSS_SIZE, h: WALL })]);
     for (const name of ['boss_side_left_02', 'boss_side_right_02']) { // one strip per side, top corner to bottom corner, uncut
       const side = parts.filter((p) => p.name === name).sort((a, b) => a.y - b.y);
       expect(side.map((p) => [p.y, p.h, p.oy])).toEqual([[0, BOSS_WALL_TOP, 0], [BOSS_WALL_TOP, BOSS_SIZE - BOSS_WALL_TOP - WALL, BOSS_WALL_TOP]]);
