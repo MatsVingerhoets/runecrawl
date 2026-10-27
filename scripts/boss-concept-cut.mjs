@@ -1,15 +1,16 @@
 // board-hd-07 (owner 2026-10-27: the RD boss-room concept "looks cool as heck … can you try to implement the whats good
 // stuff in the old room?"): cuts the back wall and the brazier out of the concept as drawn (PROMPTS row 91,
 // art/gen/candidates/boss-room-concept1-0.png = the room's left half at board scale). Wall: x 16–183, rows 0–47 (the
-// carved frieze with the figure panel at the room's axis) and the same pixels mirrored for the right half, as the concept is
+// carved frieze, the figure panel at the room's axis, the side base blocks; the concept is the room's left half 1:1) and the same pixels mirrored for the right half, as the concept is
 // mirrored. Brazier: per row between its dark outline, plus the flame (see below).
 // No pixel recoloured or resampled. node scripts/boss-concept-cut.mjs → art/gen/boss_wall_top_03.png, boss_brazier_03.png
 import fs from 'node:fs'; import { PNG } from 'pngjs';
 const c = PNG.sync.read(fs.readFileSync('art/gen/candidates/boss-room-concept1-0.png'));
 const px = (x, y) => (y * c.width + x) * 4;
-const wall = new PNG({ width: 336, height: 48 });
-for (let y = 0; y < 48; y++) for (let x = 0; x < 336; x++) { const sx = 16 + (x < 168 ? x : 335 - x); c.data.copy(wall.data, (y * 336 + x) * 4, px(sx, y), px(sx, y) + 4); }
-fs.writeFileSync('art/gen/boss_wall_top_03.png', PNG.sync.write(wall)); console.log('boss_wall_top_03 336 x 48');
+const WALL_H = 62; // down through the side base blocks and the dais's top rim, so the dais continues the wall as drawn
+const wall = new PNG({ width: 336, height: WALL_H });
+for (let y = 0; y < WALL_H; y++) for (let x = 0; x < 336; x++) { const sx = 16 + (x < 168 ? x : 335 - x); c.data.copy(wall.data, (y * 336 + x) * 4, px(sx, y), px(sx, y) + 4); }
+fs.writeFileSync('art/gen/boss_wall_top_03.png', PNG.sync.write(wall)); console.log('boss_wall_top_03 336 x', WALL_H);
 // brazier: per row, everything between its left and right dark outline inside the box (bowl and plinth), plus the red
 // flame pixels above the bowl (no outline there)
 const [BX, BY, BW, BH] = (process.env.BOX ?? '48,68,28,36').split(',').map(Number), DARK = +(process.env.DARK ?? 140);
@@ -24,9 +25,10 @@ for (let y = BY; y < BY + BH; y++) {
 }
 fs.writeFileSync(process.env.BOUT ?? 'art/gen/boss_brazier_03.png', PNG.sync.write(b)); console.log('brazier', BW, 'x', BH);
 
-// dais (owner 2026-10-27: "give it a shot, if only for conceptual purposes"): its left half as drawn — x 111 to the axis,
-// from the frieze's base (y 48) to the stairs; below y 134 only the stairs (x ≥ 152: rubble lies beside them) — mirrored
-const D = { x0: 111, y0: 48, y1: 141, stairsFrom: 134, stairsX: 152 }, half = 184 - D.x0;
+// dais (owner 2026-10-27: "give it a shot, if only for conceptual purposes" → "the path and the platform is connected weirdly
+// with the backwall"): its left half as drawn — x 111 to the axis, from where the wall cut ends (y 62) to the stairs' last
+// row (y 134, without the shadow / rubble under them) — mirrored; placed at the same spot as in the concept
+const D = { x0: 111, y0: WALL_H, y1: 135, stairsFrom: 134, stairsX: 152 }, half = 184 - D.x0;
 const dais = new PNG({ width: 2 * half, height: D.y1 - D.y0 });
 for (let y = D.y0; y < D.y1; y++) for (let x = D.x0; x < 184; x++) {
   if (y >= D.stairsFrom && x < D.stairsX) continue;
@@ -43,3 +45,13 @@ for (let y = PY; y < PY + PH; y++) {
   for (let x = l; x <= r; x++) c.data.copy(pil.data, ((y - PY) * PW + x - PX) * 4, px(x, y), px(x, y) + 4);
 }
 fs.writeFileSync('art/gen/boss_pillar_03.png', PNG.sync.write(pil)); console.log('boss_pillar_03', PW, 'x', PH);
+
+// path: the concept's slab path (x 163 to the axis + mirror, 42 wide) as drawn from right under the stairs (y 135, the dark joint before its first slab) to y 175, then
+// its olive + light slab pair (rows 176–217) repeated down to the bottom wall (room y 352)
+const PATH = { x0: 163, y0: 135, unit: [176, 218], to: 352 }, pw = 2 * (184 - PATH.x0);
+const path = new PNG({ width: pw, height: PATH.to - PATH.y0 });
+for (let y = PATH.y0; y < PATH.to; y++) {
+  const sy = y < PATH.unit[0] ? y : PATH.unit[0] + ((y - PATH.unit[0]) % (PATH.unit[1] - PATH.unit[0]));
+  for (let x = PATH.x0; x < 184; x++) for (const dx of [x - PATH.x0, pw - 1 - (x - PATH.x0)]) c.data.copy(path.data, ((y - PATH.y0) * pw + dx) * 4, px(x, sy), px(x, sy) + 4);
+}
+fs.writeFileSync('art/gen/boss_path_03.png', PNG.sync.write(path)); console.log('boss_path_03', pw, 'x', path.height);

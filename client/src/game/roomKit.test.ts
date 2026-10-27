@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE } from './roomKit';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -286,8 +286,8 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   });
   it('is built from the kit parts plus the boss back wall and its tall corners, with no doors (the only exit is the hidden gate, boss-exit-door)', () => {
     const names = new Set(parts.map((p) => p.name));
-    expect([...names].sort()).toEqual(['boss_brazier_03', 'boss_corner_tl_02', 'boss_corner_tr_02', 'boss_dais_03', 'boss_path_01', 'boss_pillar_03', 'boss_wall_top_03', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
-    expect(parts.find((p) => p.name === 'boss_wall_top_03')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: BOSS_WALL_TOP });
+    expect([...names].sort()).toEqual(['boss_brazier_03', 'boss_corner_tl_02', 'boss_corner_tr_02', 'boss_dais_03', 'boss_path_03', 'boss_pillar_03', 'boss_wall_top_03', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
+    expect(parts.find((p) => p.name === 'boss_wall_top_03')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: WALL_HD_H }); // over the floor's top (board-hd-07 junctions)
   });
   it('covers each wall run exactly once, every piece continuing its part from the right source offset (no seams)', () => {
     for (const name of ['wall_bottom_01']) {
@@ -312,18 +312,18 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
       expect(p.y + p.h).toBeLessThanOrEqual(BOSS_SIZE);
     }
   });
-  it('lays the processional path centred on the room, from the back wall to the bottom wall, under the walls', () => {
-    const path = parts.find((p) => p.name === 'boss_path_01')!;
+  it('lays the processional path centred on the room, from right under the stairs to the bottom wall, under the walls', () => {
+    const path = parts.find((p) => p.name === 'boss_path_03')!, dais = parts.find((p) => p.name === 'boss_dais_03')!;
     expect(path.x + path.w / 2).toBe(BOSS_SIZE / 2);
-    expect(path.y).toBe(BOSS_WALL_TOP);
+    expect(path.y).toBe(dais.y + dais.h); // board-hd-07: the stairs run straight into it, no floor between
     expect(path.y + path.h).toBe(BOSS_SIZE - WALL);
     expect(parts.indexOf(path)).toBeLessThan(parts.findIndex((p) => p.layer === 'wall'));
   });
   it('puts the dais centred against the back wall over the path top, with the boss standing on its top platform', () => {
     const dais = parts.find((p) => p.name === 'boss_dais_03')!;
     expect(dais.x + dais.w / 2).toBe(BOSS_SIZE / 2);
-    expect(dais.y).toBe(BOSS_WALL_TOP);
-    expect(parts.indexOf(dais)).toBeGreaterThan(parts.findIndex((p) => p.name === 'boss_path_01'));
+    const wall = parts.find((p) => p.name === 'boss_wall_top_03')!;
+    expect(dais.y).toBe(wall.y + wall.h); // the dais continues where the wall cut ends, as drawn in the concept
     const top = BOSS_PLATFORM; // the platform inside the two lower treads
     expect(BOSS_CONTACT.x).toBeGreaterThan(top.x);
     expect(BOSS_CONTACT.x).toBeLessThan(top.x + top.w);
@@ -335,7 +335,7 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   });
   it('places four pillars symmetrically, clear of the path, the dais and the label band; one broken stump', () => {
     const gap = (a: Rect, b: Rect) => Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h));
-    const path = parts.find((p) => p.name === 'boss_path_01')!, dais = parts.find((p) => p.name === 'boss_dais_03')!;
+    const path = parts.find((p) => p.name === 'boss_path_03')!, dais = parts.find((p) => p.name === 'boss_dais_03')!;
     const pillars = parts.filter((p) => p.name.startsWith('boss_pillar'));
     expect(pillars).toHaveLength(4);
     expect(pillars.every((p) => p.name === 'boss_pillar_03')).toBe(true); // board-hd-07 concept: the RD block on every spot, no broken stump yet

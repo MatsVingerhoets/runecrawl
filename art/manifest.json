@@ -12524,7 +12524,7 @@
       "name": "boss_wall_top_03",
       "file": "boss_wall_top_03.png",
       "w": 336,
-      "h": 48,
+      "h": 62,
       "scale": 1,
       "optional": true,
       "$comment": "board-hd-07: the back wall cut from the RD boss-room concept (PROMPTS row 91) — its left half as drawn + mirrored (scripts/boss-concept-cut.mjs)."
@@ -12575,6 +12575,15 @@
       "$comment": "Boss kit part 2 (art/BOSS-ROOM.md): the processional path inlaid in the boss room floor, centred, back wall to bottom wall; floor tones only; scripts/boss-kit.mjs."
     },
     {
+      "name": "boss_path_03",
+      "file": "boss_path_03.png",
+      "w": 42,
+      "h": 217,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-07: the slab path cut from the RD boss-room concept (left half + mirrored, y 135–175 as drawn, then its 42-row slab pair repeated); scripts/boss-concept-cut.mjs."
+    },
+    {
       "name": "boss_dais_01",
       "file": "boss_dais_01.png",
       "w": 160,
@@ -12587,10 +12596,10 @@
       "name": "boss_dais_03",
       "file": "boss_dais_03.png",
       "w": 146,
-      "h": 93,
+      "h": 73,
       "scale": 1,
       "optional": true,
-      "$comment": "board-hd-07 concept: the dais (left half as drawn + mirrored, stairs only below y 134), cut from the RD boss-room concept (PROMPTS row 91) by scripts/boss-concept-cut.mjs."
+      "$comment": "board-hd-07 concept: the dais (left half as drawn + mirrored, from the wall cut's end at y 62 to the stairs' last row 134), cut from the RD boss-room concept (PROMPTS row 91) by scripts/boss-concept-cut.mjs."
     },
     {
       "name": "boss_warden_01",
