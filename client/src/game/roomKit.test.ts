@@ -323,7 +323,8 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
     const dais = parts.find((p) => p.name === 'boss_dais_03')!;
     expect(dais.x + dais.w / 2).toBe(BOSS_SIZE / 2);
     const wall = parts.find((p) => p.name === 'boss_wall_top_03')!;
-    expect(dais.y).toBe(wall.y + wall.h); // the dais continues where the wall cut ends, as drawn in the concept
+    expect(dais.y).toBeLessThan(wall.y + wall.h); // its top runs under the wall's base (board-hd-07 wall B)
+    expect(parts.indexOf(wall)).toBeGreaterThan(parts.indexOf(dais));
     const top = BOSS_PLATFORM; // the platform inside the two lower treads
     expect(BOSS_CONTACT.x).toBeGreaterThan(top.x);
     expect(BOSS_CONTACT.x).toBeLessThan(top.x + top.w);

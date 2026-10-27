@@ -11,21 +11,23 @@ const px = (x, y) => (y * c.width + x) * 4;
 // of a darker red) swapped for the back wall's stone tones; every other pixel stays as drawn
 const DAIS_SAND = new Map([['174,80,56', [130, 92, 63]], ['165,63,42', [119, 85, 58]]]);
 const sand = (img) => { for (let i = 0; i < img.data.length; i += 4) { const to = DAIS_SAND.get(`${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}`); if (to) img.data.set(to, i); } return img; };
-const WALL_H = 62; // down through the side base blocks and the dais's top rim, so the dais continues the wall as drawn
+// back wall (owner 2026-10-27: the patched wall was "like frenkensteins monster … start from scratch"; picked B "it looks the
+// best"): RD image_edit version B (PROMPTS row 96, art/gen/candidates/boss-wall-new-B.png) drew the whole left half of a new
+// wall on the room (cornice, plain blocks, lotus / ankh / eye panels with turquoise paint, half a slab gate at the axis), 76 rows
+// deep. Its room x 16–183 as drawn, snapped to the room's own colours, mirrored; our corners stay. Where B shows the dais
+// (x ≥ 125 from y 66) the wall is see-through, so our dais part shows there
+const WALL_H = 76, DAIS_Y0 = 62;
 const wall = new PNG({ width: 336, height: WALL_H });
-for (let y = 0; y < WALL_H; y++) for (let x = 0; x < 336; x++) { const sx = 16 + (x < 168 ? x : 335 - x); c.data.copy(wall.data, (y * 336 + x) * 4, px(sx, y), px(sx, y) + 4); }
-// the glyph rows beside the frieze (owner 2026-10-27: "too noisy") → RD image_edit of the live room (PROMPTS row 94,
-// art/gen/candidates/boss-wall-edit2.png: a course of large blocks over three big carved panels — lotus, ankh, eye): its
-// rows 8–42 left of the frieze (room x 16–140 = wall x 0–124) snapped to the room's own colours, mirrored for the right half
-const edit = PNG.sync.read(fs.readFileSync('art/gen/candidates/boss-wall-edit2.png'));
+const wallB = PNG.sync.read(fs.readFileSync('art/gen/candidates/boss-wall-new-B.png'));
 const roomPal = PNG.sync.read(fs.readFileSync('art/gen/candidates/boss-wall-room-palette.png'));
 const palette = Array.from({ length: roomPal.width }, (_, i) => [...roomPal.data.subarray(i * 4, i * 4 + 3)]);
 const snap = (v) => palette.reduce((b, q) => ((q[0] - v[0]) ** 2 + (q[1] - v[1]) ** 2 + (q[2] - v[2]) ** 2 < (b[0] - v[0]) ** 2 + (b[1] - v[1]) ** 2 + (b[2] - v[2]) ** 2 ? q : b));
-for (let y = 8; y <= 42; y++) for (let x = 0; x <= 124; x++) {
-  const i = (y * edit.width + x + 16) * 4, c = [...snap([...edit.data.subarray(i, i + 3)]), 255];
-  wall.data.set(c, (y * 336 + x) * 4); wall.data.set(c, (y * 336 + 335 - x) * 4);
+for (let y = 0; y < WALL_H; y++) for (let x = 0; x < 168; x++) {
+  if (y >= 66 && x + 16 >= 125) continue;
+  const i = (y * wallB.width + x + 16) * 4, v = [...snap([...wallB.data.subarray(i, i + 3)]), 255];
+  wall.data.set(v, (y * 336 + x) * 4); wall.data.set(v, (y * 336 + 335 - x) * 4);
 }
-fs.writeFileSync('art/gen/boss_wall_top_03.png', PNG.sync.write(sand(wall))); console.log('boss_wall_top_03 336 x', WALL_H); // its last rows hold the dais's top rim
+fs.writeFileSync('art/gen/boss_wall_top_03.png', PNG.sync.write(wall)); console.log('boss_wall_top_03 336 x', WALL_H);
 // brazier: per row, everything between its left and right dark outline inside the box (bowl and plinth), plus the red
 // flame pixels above the bowl (no outline there)
 const [BX, BY, BW, BH] = (process.env.BOX ?? '48,68,28,36').split(',').map(Number), DARK = +(process.env.DARK ?? 140);
@@ -43,7 +45,7 @@ fs.writeFileSync(process.env.BOUT ?? 'art/gen/boss_brazier_03.png', PNG.sync.wri
 // dais (owner 2026-10-27: "give it a shot, if only for conceptual purposes" → "the path and the platform is connected weirdly
 // with the backwall"): its left half as drawn — x 111 to the axis, from where the wall cut ends (y 62) to the stairs' last
 // row (y 134, without the shadow / rubble under them) — mirrored; placed at the same spot as in the concept
-const D = { x0: 111, y0: WALL_H, y1: 135, stairsFrom: 134, stairsX: 152 }, half = 184 - D.x0;
+const D = { x0: 111, y0: DAIS_Y0, y1: 135, stairsFrom: 134, stairsX: 152 }, half = 184 - D.x0;
 const dais = new PNG({ width: 2 * half, height: D.y1 - D.y0 });
 for (let y = D.y0; y < D.y1; y++) for (let x = D.x0; x < 184; x++) {
   if (y >= D.stairsFrom && x < D.stairsX) continue;

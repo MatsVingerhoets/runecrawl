@@ -320,10 +320,11 @@ export const BRAZIER_FPS = 5;
 export const BRAZIER_HD = { w: 28, h: 36 } as const;
 /** board-hd-07 concept: the dais and pillar block cut from the same RD concept (scripts/boss-concept-cut.mjs). */
 export const DAIS_HD = { w: 146, h: 73 } as const;
-/** board-hd-07 junctions (owner 2026-10-27: "the path and the platform is connected weirdly with the backwall"): the wall
- * is cut 62 rows deep (through the side base blocks and the dais's top rim) and over the floor's top; the dais starts
- * where the wall ends and the concept's slab path right under the stairs (with the joint row before its first slab) — all three at their concept spots. */
-export const WALL_HD_H = 62;
+/** board-hd-07 back wall (owner 2026-10-27: "start from scratch" → picked RD version B): the wall is 76 rows deep, over the
+ * floor's top; the dais starts at y 62 under the wall's base (its top as drawn in the concept, see-through in the wall where
+ * RD drew the dais) and the concept's slab path right under the stairs (with the joint row before its first slab). */
+export const WALL_HD_H = 76;
+export const DAIS_HD_Y = 62;
 export const PATH_HD = { w: 42, y: 135 } as const;
 export const PILLAR_HD = { w: 29, h: 44 } as const; // the block on its plinth (owner 2026-10-27: the pillars)
 /** The sun disk's glow pulse over the back wall (owner: make the orb glow): levels 1→5→1, ≈ 2 s per breath. */
@@ -446,7 +447,7 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   parts.push({ name: 'boss_path_03', x: (size - PATH_HD.w) / 2, y: PATH_HD.y, w: PATH_HD.w, h: size - WALL - PATH_HD.y, layer: 'overlay' });
   // the dais (boss kit 3), flush against the back wall under the sun disk, over the path's top end
   // board-hd-07 concept (owner 2026-10-27): the RD concept's dais, centred under the frieze, its stairs down to the path
-  parts.push({ name: 'boss_dais_03', x: (size - DAIS_HD.w) / 2, y: WALL_HD_H, w: DAIS_HD.w, h: DAIS_HD.h, layer: 'overlay' });
+  parts.push({ name: 'boss_dais_03', x: (size - DAIS_HD.w) / 2, y: DAIS_HD_Y, w: DAIS_HD.w, h: DAIS_HD.h, layer: 'overlay' });
   // four pillars flanking the path (boss kit 4), the lower right one a broken stump
   // board-hd-07 concept: the RD concept's pillar block on each spot (centred, its base on the spot's bottom edge); no broken one yet
   // (odd width: rounded toward the wall on each side, so the two halves stay mirror images)
@@ -454,7 +455,8 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   // two braziers flanking the dais (boss kit 5)
   // (a slow fire loop; the two start on different frames so they never flicker in step)
   // board-hd-07: the RD concept's brazier (28 × 36, still), centred on its 32-px spot with its base on the spot's bottom edge
-  for (const b of BOSS_BRAZIERS) parts.push({ name: 'boss_brazier_03', x: b.x + (BOSS_BRAZIER - BRAZIER_HD.w) / 2, y: b.y + BOSS_BRAZIER - BRAZIER_HD.h, w: BRAZIER_HD.w, h: BRAZIER_HD.h, layer: 'overlay' });
+  // (its top 4 px below the deeper wall's base, where RD drew it in the wall take — never under the wall)
+  for (const b of BOSS_BRAZIERS) parts.push({ name: 'boss_brazier_03', x: b.x + (BOSS_BRAZIER - BRAZIER_HD.w) / 2, y: Math.max(b.y + BOSS_BRAZIER - BRAZIER_HD.h, WALL_HD_H + 4), w: BRAZIER_HD.w, h: BRAZIER_HD.h, layer: 'overlay' });
   parts.push({ name: 'boss_wall_top_03', x: WALL, y: 0, w: inner, h: WALL_HD_H, layer: 'wall' }); // one symmetric piece, never walked
   // the hidden exit under the disk: sealed it IS the wall (board-hd-07: the old sealed overlay was cut from the old wall and
   // would cover the new frieze); open = the old open gate until board-hd-08 redoes the door; while opening, the renderer
