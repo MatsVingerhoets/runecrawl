@@ -19420,11 +19420,11 @@
     "h": 44
    }
   },
-  "content_crypt_02": {
+  "boss_pillar_03": {
    "frame": {
     "x": 931,
     "y": 2384,
-    "w": 26,
+    "w": 29,
     "h": 44
    },
    "rotated": false,
@@ -19432,19 +19432,19 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 26,
+    "w": 29,
     "h": 44
    },
    "sourceSize": {
-    "w": 26,
+    "w": 29,
     "h": 44
    }
   },
-  "boss_pillar_03": {
+  "content_crypt_02": {
    "frame": {
-    "x": 958,
+    "x": 961,
     "y": 2384,
-    "w": 24,
+    "w": 26,
     "h": 44
    },
    "rotated": false,
@@ -19452,11 +19452,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 24,
+    "w": 26,
     "h": 44
    },
    "sourceSize": {
-    "w": 24,
+    "w": 26,
     "h": 44
    }
   },
@@ -33663,7 +33663,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "runecrawl-32.png?v=27eb518034",
+  "image": "runecrawl-32.png?v=c0e9ffae3e",
   "format": "RGBA8888",
   "size": {
    "w": 1024,

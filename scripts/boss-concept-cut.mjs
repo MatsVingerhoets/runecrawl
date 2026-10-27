@@ -39,14 +39,26 @@ for (let y = D.y0; y < D.y1; y++) for (let x = D.x0; x < 184; x++) {
   for (const dx of [x - D.x0, 2 * half - 1 - (x - D.x0)]) c.data.copy(dais.data, ((y - D.y0) * dais.width + dx) * 4, px(x, y), px(x, y) + 4);
 }
 fs.writeFileSync('art/gen/boss_dais_03.png', PNG.sync.write(sand(dais))); console.log('boss_dais_03', dais.width, 'x', dais.height);
-// pillar: the stone block at the concept's lower left, as drawn (a box; the floor around it is cut by its dark outline)
-const [PX, PY, PW, PH] = (process.env.PBOX ?? '89,150,24,44').split(',').map(Number);
+// pillar (owner 2026-10-27: "continue with the pillars"): the concept's block WITH its plinth, as drawn — the block (x 89–111)
+// from its top (y 151) and the wider plinth (x 86–114) from y 173; its last row is the plinth's bottom outline, where the
+// rubble beside it (x ≥ 106) becomes outline. A hand mask: the concept's floor is as dark as the block's front face
+const [PX, PY, PW, PH] = [86, 151, 29, 44], OUTLINE = [45, 28, 18, 255];
 const pil = new PNG({ width: PW, height: PH });
 for (let y = PY; y < PY + PH; y++) {
-  let l = -1, r = -1;
-  for (let x = PX; x < PX + PW; x++) if (dark(x, y)) { if (l < 0) l = x; r = x; }
-  if (l < 0 || r - l < 10) continue;
-  for (let x = l; x <= r; x++) c.data.copy(pil.data, ((y - PY) * PW + x - PX) * 4, px(x, y), px(x, y) + 4);
+  const [l, r] = y < 173 ? [89, 111] : [86, 114];
+  for (let x = l; x <= r; x++) {
+    const o = ((y - PY) * PW + x - PX) * 4;
+    if (y === PY + PH - 1 && x >= 106) pil.data.set(OUTLINE, o); else c.data.copy(pil.data, o, px(x, y), px(x, y) + 4);
+  }
+}
+// …in the dais's sandstone: the concept's block is as dark as our floor (its plinth vanished); each tone, 1.5× lighter
+// (outlines < 38 stay), goes to the nearest tone of the wall / dais stone ramp, so cracks, light and plinth stay as drawn
+const RAMP = [[45, 28, 18], [58, 36, 22], [73, 52, 33], [89, 63, 43], [99, 70, 48], [109, 78, 53], [119, 85, 58], [130, 92, 63], [140, 100, 68], [150, 107, 73]];
+const lum = (v) => (v[0] + v[1] + v[2]) / 3;
+for (let i = 0; i < pil.data.length; i += 4) {
+  if (!pil.data[i + 3]) continue;
+  const L = lum(pil.data.subarray(i, i + 3)), want = L < 38 ? L : L * 1.5;
+  pil.data.set(RAMP.reduce((b, r) => (Math.abs(lum(r) - want) < Math.abs(lum(b) - want) ? r : b)), i);
 }
 fs.writeFileSync('art/gen/boss_pillar_03.png', PNG.sync.write(pil)); console.log('boss_pillar_03', PW, 'x', PH);
 

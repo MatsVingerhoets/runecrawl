@@ -12809,11 +12809,11 @@
     {
       "name": "boss_pillar_03",
       "file": "boss_pillar_03.png",
-      "w": 24,
+      "w": 29,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "board-hd-07 concept: a pillar block as drawn, cut from the RD boss-room concept (PROMPTS row 91) by scripts/boss-concept-cut.mjs."
+      "$comment": "board-hd-07: the concept's pillar block with its plinth (hand mask), its tones moved onto the wall / dais sandstone ramp; cut from the RD boss-room concept (PROMPTS row 91) by scripts/boss-concept-cut.mjs."
     },
     {
       "name": "boss_pillar_broken_01",

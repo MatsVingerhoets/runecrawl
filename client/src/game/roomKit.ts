@@ -325,7 +325,7 @@ export const DAIS_HD = { w: 146, h: 73 } as const;
  * where the wall ends and the concept's slab path right under the stairs (with the joint row before its first slab) — all three at their concept spots. */
 export const WALL_HD_H = 62;
 export const PATH_HD = { w: 42, y: 135 } as const;
-export const PILLAR_HD = { w: 24, h: 44 } as const;
+export const PILLAR_HD = { w: 29, h: 44 } as const; // the block on its plinth (owner 2026-10-27: the pillars)
 /** The sun disk's glow pulse over the back wall (owner: make the orb glow): levels 1→5→1, ≈ 2 s per breath. */
 export const SUNGLOW_FRAMES = [1, 2, 3, 4, 5, 4, 3, 2].map((l) => `boss_sunglow_01_f${l}`);
 export const SUNGLOW_FPS = 4;
@@ -449,7 +449,8 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   parts.push({ name: 'boss_dais_03', x: (size - DAIS_HD.w) / 2, y: WALL_HD_H, w: DAIS_HD.w, h: DAIS_HD.h, layer: 'overlay' });
   // four pillars flanking the path (boss kit 4), the lower right one a broken stump
   // board-hd-07 concept: the RD concept's pillar block on each spot (centred, its base on the spot's bottom edge); no broken one yet
-  for (const p of BOSS_PILLARS) parts.push({ name: 'boss_pillar_03', x: p.x + (BOSS_PILLAR - PILLAR_HD.w) / 2, y: p.y + BOSS_PILLAR - PILLAR_HD.h, w: PILLAR_HD.w, h: PILLAR_HD.h, layer: 'overlay' });
+  // (odd width: rounded toward the wall on each side, so the two halves stay mirror images)
+  for (const p of BOSS_PILLARS) parts.push({ name: 'boss_pillar_03', x: p.x + (p.x + BOSS_PILLAR / 2 < size / 2 ? Math.floor : Math.ceil)((BOSS_PILLAR - PILLAR_HD.w) / 2), y: p.y + BOSS_PILLAR - PILLAR_HD.h, w: PILLAR_HD.w, h: PILLAR_HD.h, layer: 'overlay' });
   // two braziers flanking the dais (boss kit 5)
   // (a slow fire loop; the two start on different frames so they never flicker in step)
   // board-hd-07: the RD concept's brazier (28 × 36, still), centred on its 32-px spot with its base on the spot's bottom edge
