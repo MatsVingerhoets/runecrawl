@@ -7,10 +7,14 @@
 import fs from 'node:fs'; import { PNG } from 'pngjs';
 const c = PNG.sync.read(fs.readFileSync('art/gen/candidates/boss-room-concept1-0.png'));
 const px = (x, y) => (y * c.width + x) * 4;
+// the dais's red → sand (owner 2026-10-27 picked "the 2nd one" of red / sand / olive / terracotta): its one red tone (and 4 px
+// of a darker red) swapped for the back wall's stone tones; every other pixel stays as drawn
+const DAIS_SAND = new Map([['174,80,56', [130, 92, 63]], ['165,63,42', [119, 85, 58]]]);
+const sand = (img) => { for (let i = 0; i < img.data.length; i += 4) { const to = DAIS_SAND.get(`${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}`); if (to) img.data.set(to, i); } return img; };
 const WALL_H = 62; // down through the side base blocks and the dais's top rim, so the dais continues the wall as drawn
 const wall = new PNG({ width: 336, height: WALL_H });
 for (let y = 0; y < WALL_H; y++) for (let x = 0; x < 336; x++) { const sx = 16 + (x < 168 ? x : 335 - x); c.data.copy(wall.data, (y * 336 + x) * 4, px(sx, y), px(sx, y) + 4); }
-fs.writeFileSync('art/gen/boss_wall_top_03.png', PNG.sync.write(wall)); console.log('boss_wall_top_03 336 x', WALL_H);
+fs.writeFileSync('art/gen/boss_wall_top_03.png', PNG.sync.write(sand(wall))); console.log('boss_wall_top_03 336 x', WALL_H); // its last rows hold the dais's top rim
 // brazier: per row, everything between its left and right dark outline inside the box (bowl and plinth), plus the red
 // flame pixels above the bowl (no outline there)
 const [BX, BY, BW, BH] = (process.env.BOX ?? '48,68,28,36').split(',').map(Number), DARK = +(process.env.DARK ?? 140);
@@ -34,7 +38,7 @@ for (let y = D.y0; y < D.y1; y++) for (let x = D.x0; x < 184; x++) {
   if (y >= D.stairsFrom && x < D.stairsX) continue;
   for (const dx of [x - D.x0, 2 * half - 1 - (x - D.x0)]) c.data.copy(dais.data, ((y - D.y0) * dais.width + dx) * 4, px(x, y), px(x, y) + 4);
 }
-fs.writeFileSync('art/gen/boss_dais_03.png', PNG.sync.write(dais)); console.log('boss_dais_03', dais.width, 'x', dais.height);
+fs.writeFileSync('art/gen/boss_dais_03.png', PNG.sync.write(sand(dais))); console.log('boss_dais_03', dais.width, 'x', dais.height);
 // pillar: the stone block at the concept's lower left, as drawn (a box; the floor around it is cut by its dark outline)
 const [PX, PY, PW, PH] = (process.env.PBOX ?? '89,150,24,44').split(',').map(Number);
 const pil = new PNG({ width: PW, height: PH });

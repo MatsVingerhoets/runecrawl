@@ -12599,7 +12599,7 @@
       "h": 73,
       "scale": 1,
       "optional": true,
-      "$comment": "board-hd-07 concept: the dais (left half as drawn + mirrored, from the wall cut's end at y 62 to the stairs' last row 134), cut from the RD boss-room concept (PROMPTS row 91) by scripts/boss-concept-cut.mjs."
+      "$comment": "board-hd-07 concept: the dais (left half as drawn + mirrored, from the wall cut's end at y 62 to the stairs' last row 134; its red swapped for the wall's sand, owner's pick 2026-10-27), cut from the RD boss-room concept (PROMPTS row 91) by scripts/boss-concept-cut.mjs."
     },
     {
       "name": "boss_warden_01",
