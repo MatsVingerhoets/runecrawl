@@ -286,7 +286,7 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   });
   it('is built from the kit parts plus the boss back wall and its tall corners, with no doors (the only exit is the hidden gate, boss-exit-door)', () => {
     const names = new Set(parts.map((p) => p.name));
-    expect([...names].sort()).toEqual(['boss_brazier_03', 'boss_corner_tl_02', 'boss_corner_tr_02', 'boss_dais_01', 'boss_path_01', 'boss_pillar_01', 'boss_pillar_broken_01', 'boss_sunglow_01_f1', 'boss_wall_top_03', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
+    expect([...names].sort()).toEqual(['boss_brazier_03', 'boss_corner_tl_02', 'boss_corner_tr_02', 'boss_dais_01', 'boss_path_01', 'boss_pillar_01', 'boss_pillar_broken_01', 'boss_wall_top_03', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
     expect(parts.find((p) => p.name === 'boss_wall_top_03')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: BOSS_WALL_TOP });
   });
   it('covers each wall run exactly once, every piece continuing its part from the right source offset (no seams)', () => {
@@ -362,15 +362,8 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
       expect(b.x).toBeGreaterThanOrEqual(WALL + 16);
     }
   });
-  it('pulses a glow over the sun disk: centred on the axis, over the back wall, a ping-pong loop', () => {
-    const glow = parts.find((p) => p.name.startsWith('boss_sunglow'))!;
-    expect(glow.x + glow.w / 2).toBe(BOSS_SIZE / 2);
-    expect(glow.y + glow.h).toBeLessThanOrEqual(BOSS_WALL_TOP);
-    expect(parts.indexOf(glow)).toBeGreaterThan(parts.findIndex((p) => p.name === 'boss_wall_top_02'));
-    const f = glow.frames!, n = f.length;
-    for (let i = 1; i < n; i++) expect(f[i]).toBe(f[(n - i) % n]); // up and back down again: a ping-pong loop without a jump
-    expect(glow.frames![0]).toBe('boss_sunglow_01_f1');
-    expect(glow.frames).toContain('boss_sunglow_01_f5');
+  it('draws no sun-glow pulse over the HD back wall (board-hd-07: it hid the frieze\'s central figure)', () => {
+    expect(parts.some((p) => p.name.startsWith('boss_sunglow'))).toBe(false);
   });
   it('tileRun continues a seamless part across pieces', () => {
     expect(tileRun(16, 336, 128)).toEqual([{ pos: 16, src: 0, len: 128 }, { pos: 144, src: 0, len: 128 }, { pos: 272, src: 0, len: 80 }]);

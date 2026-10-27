@@ -448,7 +448,8 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   // would cover the new frieze); open = the old open gate until board-hd-08 redoes the door; while opening, the renderer
   // plays EXIT_DOOR_FRAMES
   if (door === 'open') parts.push({ name: 'boss_door_01_open', ...BOSS_DOOR, layer: 'wall' });
-  parts.push({ name: SUNGLOW_FRAMES[0]!, ...SUNGLOW_RECT, layer: 'wall', frames: SUNGLOW_FRAMES, fps: SUNGLOW_FPS, phase: 0 }); // the disk's glow pulse, over the wall
+  // board-hd-07 (owner 2026-10-27: "the light orb does not seem to fit"): no sun-glow pulse over the new wall — it was the
+  // old wall's disk glow and hid the concept's central figure (SUNGLOW_* stay for board-hd-08)
   for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {
     parts.push({ name: 'wall_left_01', x: 0, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });
     parts.push({ name: 'wall_right_01', x: size - WALL, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });
