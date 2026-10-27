@@ -49,7 +49,10 @@ const D = { x0: 111, y0: DAIS_Y0, y1: 135, stairsFrom: 134, stairsX: 152 }, half
 const dais = new PNG({ width: 2 * half, height: D.y1 - D.y0 });
 for (let y = D.y0; y < D.y1; y++) for (let x = D.x0; x < 184; x++) {
   if (y >= D.stairsFrom && x < D.stairsX) continue;
-  for (const dx of [x - D.x0, 2 * half - 1 - (x - D.x0)]) c.data.copy(dais.data, ((y - D.y0) * dais.width + dx) * 4, px(x, y), px(x, y) + 4);
+  // owner 2026-10-27 ("the floor got messed with"): the rubble heap at the foot beside the stairs (x 139–151, y 129–133)
+  // takes the lowest step's face 12 px further out
+  const sx = y >= 129 && x >= 139 && x < D.stairsX ? x - 12 : x;
+  for (const dx of [x - D.x0, 2 * half - 1 - (x - D.x0)]) c.data.copy(dais.data, ((y - D.y0) * dais.width + dx) * 4, px(sx, y), px(sx, y) + 4);
 }
 fs.writeFileSync('art/gen/boss_dais_03.png', PNG.sync.write(sand(dais))); console.log('boss_dais_03', dais.width, 'x', dais.height);
 // pillar (owner 2026-10-27: "continue with the pillars"): the concept's block WITH its plinth, as drawn — the block (x 89–111)
@@ -80,7 +83,8 @@ fs.writeFileSync('art/gen/boss_pillar_03.png', PNG.sync.write(pil)); console.log
 const PATH = { x0: 163, y0: 135, unit: [176, 218], to: 352 }, pw = 2 * (184 - PATH.x0);
 const path = new PNG({ width: pw, height: PATH.to - PATH.y0 });
 for (let y = PATH.y0; y < PATH.to; y++) {
-  const sy = y < PATH.unit[0] ? y : PATH.unit[0] + ((y - PATH.unit[0]) % (PATH.unit[1] - PATH.unit[0]));
+  // …its first slab (y 142) right under the last step: the concept's shadow rows 135–141 read as a hole on our floor
+  const yy = y + 7, sy = yy < PATH.unit[0] ? yy : PATH.unit[0] + ((yy - PATH.unit[0]) % (PATH.unit[1] - PATH.unit[0]));
   const chevron = (sy >= 164 && sy <= 173) || (sy >= 207 && sy <= 216); // owner 2026-10-27: no "arrows" on the slabs
   for (let x = PATH.x0; x < 184; x++) {
     // the light slabs' diagonal crack meets its mirror at the axis as an arrow; those columns take the slab 8 px further out
