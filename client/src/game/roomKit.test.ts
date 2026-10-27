@@ -286,7 +286,7 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   });
   it('is built from the kit parts plus the boss back wall and its tall corners, with no doors (the only exit is the hidden gate, boss-exit-door)', () => {
     const names = new Set(parts.map((p) => p.name));
-    expect([...names].sort()).toEqual(['boss_brazier_03', 'boss_corner_tl_02', 'boss_corner_tr_02', 'boss_dais_03', 'boss_path_03', 'boss_pillar_03', 'boss_wall_top_03', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
+    expect([...names].sort()).toEqual(['boss_brazier_03', 'boss_dais_03', 'boss_path_03', 'boss_pillar_03', 'boss_side_left_02', 'boss_side_right_02', 'boss_wall_top_03', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01']);
     expect(parts.find((p) => p.name === 'boss_wall_top_03')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: WALL_HD_H }); // over the floor's top (board-hd-07 junctions)
   });
   it('covers each wall run exactly once, every piece continuing its part from the right source offset (no seams)', () => {
@@ -297,9 +297,10 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
       expect(run.at(-1)!.x + run.at(-1)!.w).toBe(BOSS_SIZE - WALL);
       for (const p of run) expect(p.ox).toBe((p.x - WALL) % 128);
     }
-    const left = parts.filter((p) => p.name === 'wall_left_01');
-    expect(left.reduce((n, p) => n + p.h, 0)).toBe(BOSS_SIZE - BOSS_WALL_TOP - WALL);
-    for (const p of left) expect(p.oy).toBe((p.y - BOSS_WALL_TOP) % FLOOR_RECT.h);
+    for (const name of ['boss_side_left_02', 'boss_side_right_02']) { // one strip per side, top corner to bottom corner, uncut
+      const side = parts.filter((p) => p.name === name).sort((a, b) => a.y - b.y);
+      expect(side.map((p) => [p.y, p.h, p.oy])).toEqual([[0, BOSS_WALL_TOP, 0], [BOSS_WALL_TOP, BOSS_SIZE - BOSS_WALL_TOP - WALL, BOSS_WALL_TOP]]);
+    }
   });
   it('tiles the floor over the whole inside without gaps or overlaps, never past the room', () => {
     const floor = parts.filter((p) => p.layer === 'floor');

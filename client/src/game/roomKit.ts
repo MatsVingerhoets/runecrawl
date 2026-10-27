@@ -433,7 +433,7 @@ export function exitDoorAt(t: number): ExitDoorFrame {
 }
 
 export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: ExitDoorState = 'sealed'): Part[] {
-  const FLOOR_TILE = 128, TOP_LEN = 128, SIDE_LEN = FLOOR_RECT.h; // the parts' native lengths (screen px)
+  const FLOOR_TILE = 128, TOP_LEN = 128; // the parts' native lengths (screen px)
   const inner = size - 2 * WALL, sideLen = size - BOSS_WALL_TOP - WALL;
   const parts: Part[] = [];
   // floor: the seamless tile over the whole floor (its last rows run under the bottom wall, like a cell's)
@@ -464,14 +464,14 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   if (door === 'open') parts.push({ name: 'boss_door_01_open', ...BOSS_DOOR, layer: 'wall' });
   // board-hd-07 (owner 2026-10-27: "the light orb does not seem to fit"): no sun-glow pulse over the new wall — it was the
   // old wall's disk glow and hid the concept's central figure (SUNGLOW_* stay for board-hd-08)
-  for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {
-    parts.push({ name: 'wall_left_01', x: 0, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });
-    parts.push({ name: 'wall_right_01', x: size - WALL, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });
-  }
+  // the sides (board-hd-07, owner 2026-10-27: stones without a joint where stacked side pieces met): one stone strip per side
+  // from the top corner to the bottom corner — its top stays the tall corner, the rest the side wall
+  for (const [name, x] of [['boss_side_left_02', 0], ['boss_side_right_02', size - WALL]] as const)
+    parts.push({ name, x, y: BOSS_WALL_TOP, w: WALL, h: sideLen, ox: 0, oy: BOSS_WALL_TOP, layer: 'wall' });
   for (const r of tileRun(WALL, inner, TOP_LEN)) parts.push({ name: 'wall_bottom_01', x: r.pos, y: size - WALL, w: r.len, h: WALL, ox: r.src, oy: 0, layer: 'wall' });
   parts.push(
-    { name: 'boss_corner_tl_02', x: 0, y: 0, w: WALL, h: BOSS_WALL_TOP, layer: 'corner' },
-    { name: 'boss_corner_tr_02', x: size - WALL, y: 0, w: WALL, h: BOSS_WALL_TOP, layer: 'corner' },
+    { name: 'boss_side_left_02', x: 0, y: 0, w: WALL, h: BOSS_WALL_TOP, ox: 0, oy: 0, layer: 'corner' },
+    { name: 'boss_side_right_02', x: size - WALL, y: 0, w: WALL, h: BOSS_WALL_TOP, ox: 0, oy: 0, layer: 'corner' },
     { name: 'corner_bl_01', x: 0, y: size - WALL, w: WALL, h: WALL, layer: 'corner' },
     { name: 'corner_br_01', x: size - WALL, y: size - WALL, w: WALL, h: WALL, layer: 'corner' },
   );

@@ -25,9 +25,16 @@ save('corner_tl_01', crop(0, 0, 16, 24));
 save('corner_tr_01', crop(112, 0, 16, 24));
 save('corner_bl_01', crop(0, 112, 16, 16));
 save('corner_br_01', crop(112, 112, 16, 16));
-// board-hd-07: the boss room's tall top corners beside its 48-px back wall — the same crop as corner_tl / tr_01, 48 rows
-save('boss_corner_tl_02', crop(0, 0, 16, 48));
-save('boss_corner_tr_02', crop(112, 0, 16, 48));
+// board-hd-07 (owner 2026-10-27: stones without a joint where the stacked side pieces met): each boss-room side is ONE
+// strip, top corner to bottom corner (16 × 352), the stone texture continued down its column (it tiles vertically), rows
+// offset 16 so its last rows run into corner_bl / br_01 (texture rows 112–127)
+const column = (x0) => {
+  const out = new PNG({ width: 16, height: 352 });
+  for (let y = 0; y < 352; y++) for (let x = 0; x < 16; x++) { const s = (((y + 16) % 128) * stone.width + x0 + x) * 4, o = (y * 16 + x) * 4; stone.data.copy(out.data, o, s, s + 4); out.data[o + 3] = 255; }
+  return out;
+};
+save('boss_side_left_02', column(0));
+save('boss_side_right_02', column(112));
 
 // corridor wall bands (18 px each side), over the passage pieces' floor strip
 const band = (name, isWall) => {
