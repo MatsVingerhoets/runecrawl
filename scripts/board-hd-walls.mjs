@@ -28,9 +28,17 @@ save('corner_br_01', crop(112, 112, 16, 16));
 // board-hd-07 (owner 2026-10-27: stones without a joint where the stacked side pieces met): each boss-room side is ONE
 // strip, top corner to bottom corner (16 × 352), the stone texture continued down its column (it tiles vertically), rows
 // offset 16 so its last rows run into corner_bl / br_01 (texture rows 112–127)
+// (owner: the bricks that run past the column were cut off "too straight … not finished" on the room side): those rows take
+// their edge columns from a whole brick of the same shape — left inner edge x 13–15: texture rows 0–14 ← 81–95; right inner
+// edge x 112–114: rows 0–13 / 81–94 / 113–126 ← 17–30
+const EDGES = { 0: { xs: [13, 15], from: [[0, 14, 81]] }, 112: { xs: [112, 114], from: [[0, 13, 17], [81, 94, 17], [113, 126, 17]] } };
 const column = (x0) => {
-  const out = new PNG({ width: 16, height: 352 });
-  for (let y = 0; y < 352; y++) for (let x = 0; x < 16; x++) { const s = (((y + 16) % 128) * stone.width + x0 + x) * 4, o = (y * 16 + x) * 4; stone.data.copy(out.data, o, s, s + 4); out.data[o + 3] = 255; }
+  const out = new PNG({ width: 16, height: 352 }), e = EDGES[x0];
+  for (let y = 0; y < 352; y++) for (let x = 0; x < 16; x++) {
+    const ty = (y + 16) % 128, tx = x0 + x, f = tx >= e.xs[0] && tx <= e.xs[1] && e.from.find(([a, b]) => ty >= a && ty <= b);
+    const sy = f ? f[2] + ty - f[0] : ty, s = (sy * stone.width + tx) * 4, o = (y * 16 + x) * 4;
+    stone.data.copy(out.data, o, s, s + 4); out.data[o + 3] = 255;
+  }
   return out;
 };
 save('boss_side_left_02', column(0));
