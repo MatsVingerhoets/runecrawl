@@ -1,15 +1,15 @@
 ---
 title: Regenerate the ToA boss room parts in HD
-status: doing
+status: done
 created: 2026-10-11
-updated: 2026-10-26
+updated: 2026-10-27
 ---
 
 Back wall, corners, path, dais, pillars, braziers; the boss room may be richer than a normal room. Blocked by: board-hd-06-content.
 
 Acceptance criteria:
-- [ ] each part approved in the real boss room
-- [ ] boss teleport, door and death sequences still play
+- [x] each part approved in the real boss room (owner 2026-10-27: "ok this is workable lets continue")
+- [x] boss teleport, door and death sequences still play (checked 2026-10-27 in `/preview?scene=boss-door`, frozen at 1.5 / 3.5 / 6 s + open: crumble, slab lift, open end state; /art/boss-door-check-v1.png — the old slab / open-gate art doesn't match wall B's gate yet → board-hd-08)
 
 2026-10-26: started (owner's pick; board-hd-06 has only skeleton / enemies left). Today: floor + side walls are HD; back wall (336 × 48 + 16 × 48 corners), dais 160 × 80, path 48 × 304, pillars 40 × 40 (+ broken), brazier 32 × 32 are the old half-size kit (/art/boss-room-today.png). Door, Warden, brazier flames and sun glow are animated → board-hd-08. Proposed order: back wall → dais → path → pillars → brazier. Back wall: RD Pro max is 256 wide, so one take of the left half (168 × 48, $0.18) mirrored for the right (the old wall is symmetric too). Refs = old back wall (keep its design) + HD `wall_top_01` (style), palette `hd_wall_palette.png`, expansion off. Prompt awaiting the owner's OK.
 
@@ -72,3 +72,5 @@ Acceptance criteria:
 2026-10-27: owner: "its better but the right side of the circled stones is still like too straight and looks not finished" → bricks of the texture that run past the 16-px column were cut straight on the room side (left: texture rows 0–14; right: rows 0–13 / 81–94 / 113–126). Those rows' 3 inner-edge columns now come from a whole brick of the same shape (left ← rows 81–95, right ← rows 17–30), `scripts/board-hd-walls.mjs` `EDGES`. $0. /art/boss-sides-v2.png (left before | after | right before | after).
 
 2026-10-27: owner: "same for this bottom row the circled stones" + "mirror the left wall to the right one and remove the old right one" → $0, `scripts/board-hd-walls.mjs`: `boss_side_right_02` = the left strip mirrored (its own texture column and edge fixes gone); the bottom wall + both bottom corners are ONE strip `boss_wall_bottom_02` (368 × 16: texture rows 112–127 continued from corner_bl_01 to the axis, mirrored; the doubled centre joint narrowed to 2 px; the narrow block at x 128–142 given a top joint). wall_bottom_01 / corner_bl / br_01 no longer used in the boss room. /art/boss-bottom-v1.png (before | after), /art/boss-frame-v1.png.
+
+2026-10-27: owner: "ok this is workable lets continue" → done. `?noboss=1` (NO_BOSS) removed from PixiBoard.tsx. 711 tests pass; lint clean on tracked files (fixed an unused var in scripts/entrance-mock.mjs). RD spent on this ticket: $2.52. Hand-over to board-hd-08: the exit door's slab-lift frames, the open gate and the flare must be redrawn for wall B's slab gate (old `boss_door_01_*` / EXIT_DOOR_FRAMES sit at BOSS_DOOR 148–220 × 26–48 over a gate RD drew at about x 150–218, y 14–60); the brazier fire loop (`BRAZIER_FRAMES` still the old kit, unused).

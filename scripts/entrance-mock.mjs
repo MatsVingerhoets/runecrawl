@@ -71,7 +71,7 @@ if (variant === 'b' || variant === 'c') {
   }
   const body = new Map(); pts.forEach(([x, y], i) => { body.set(`${x},${y}`, i); body.set(`${x},${y + 1}`, i); });
   for (const k of body.keys()) { const [x, y] = k.split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!body.has(`${x + dx},${y + dy}`)) set(x + dx, y + dy, O); }
-  for (const [k, i] of body) { const [x, y] = k.split(',').map(Number); const top = !body.has(`${x},${y - 1}`); set(x, y, top ? ((x + y) % 3 ? L : M) : ((x + y) % 3 ? M : D)); }
+  for (const k of body.keys()) { const [x, y] = k.split(',').map(Number); const top = !body.has(`${x},${y - 1}`); set(x, y, top ? ((x + y) % 3 ? L : M) : ((x + y) % 3 ? M : D)); }
 }
 // d: no curl — the rope just reaches the floor, a frayed end; e: a loose pile of a few loops it lands in
 if (variant === 'd') { set(ropeX, ropeEnd, O); set(ropeX + 1, ropeEnd, O); set(ropeX - 1, ropeEnd - 1, O); set(ropeX + 2, ropeEnd - 1, O); set(ropeX, ropeEnd - 1, D); set(ropeX + 1, ropeEnd - 1, M); }
