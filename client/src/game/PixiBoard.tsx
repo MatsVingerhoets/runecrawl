@@ -19,6 +19,8 @@ import { enemyFor, enemySprite } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
+/** board-hd-07 dev aid (owner 2026-10-27: "remove the boss itself temporarily so we see the full room"): `?noboss=1` hides it. */
+const NO_BOSS = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('noboss') === '1';
 
 const KIT_ART = [...FLOORS, ...CONTENT_ART, ...SCONCE_FRAMES, ...SCARAB_FRAMES, ENTRANCE_ROPE];
 
@@ -1057,7 +1059,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // that stays on the dais (owner, 2026-09-30)
     const bossArt = BOSS_ART[lab.theme];
     let crumble: DoorObj['crumble'] = null;
-    if (bossArt && hasArt(bossArt.sprite)) {
+    if (bossArt && hasArt(bossArt.sprite) && !NO_BOSS) {
       if (doorNow === 'sealed') {
         const idle = bossArt.idle.every((n) => hasArt(n)) ? bossArt.idle : [bossArt.sprite];
         const b = new AnimatedSprite(idle.map((n) => tex(n)));

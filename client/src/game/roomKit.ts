@@ -306,9 +306,6 @@ export const BOSS_DAIS = { x: (BOSS_SIZE - 160) / 2, y: BOSS_WALL_TOP, w: 160, h
 export const BOSS_PLATFORM = { x: BOSS_DAIS.x + 20, y: BOSS_DAIS.y, w: BOSS_DAIS.w - 40, h: BOSS_DAIS.h - 20 } as const;
 /** Pillars (boss kit 4): 40 px, two either side of the path, mirror-symmetric; the lower right one is a broken stump. */
 export const BOSS_PILLAR = 40;
-/** board-hd-07: the HD pillars (RD, PROMPTS rows 89–90) stand upright, seen from slightly above: 48 × 64, centred on the
- * pillar's 40-px spot with their base row (61) on its bottom edge. */
-export const BOSS_PILLAR_SPRITE = { w: 48, h: 64, base: 62 } as const;
 const PILLAR_DX = 88, PILLAR_ROWS = [176, 272]; // centre offset from the axis; centre rows (below the dais, above the label band)
 export const BOSS_PILLARS: readonly { x: number; y: number; broken: boolean }[] = PILLAR_ROWS.flatMap((cy, row) =>
   [-1, 1].map((side) => ({ x: BOSS_SIZE / 2 + side * PILLAR_DX - BOSS_PILLAR / 2, y: cy - BOSS_PILLAR / 2, broken: row === 1 && side === 1 })),
@@ -318,6 +315,9 @@ export const BOSS_BRAZIER = 32;
 /** The brazier's fire loop (owner: animate the braziers): four frames at a slow pixel-art pace. */
 export const BRAZIER_FRAMES = ['boss_brazier_01', 'boss_brazier_01_f1', 'boss_brazier_01_f2', 'boss_brazier_01_f3'] as const;
 export const BRAZIER_FPS = 5;
+/** board-hd-07: the brazier cut from the RD boss-room concept (scripts/boss-concept-cut.mjs); a still until its fire is
+ * animated (board-hd-08). */
+export const BRAZIER_HD = { w: 28, h: 36 } as const;
 /** The sun disk's glow pulse over the back wall (owner: make the orb glow): levels 1→5→1, ≈ 2 s per breath. */
 export const SUNGLOW_FRAMES = [1, 2, 3, 4, 5, 4, 3, 2].map((l) => `boss_sunglow_01_f${l}`);
 export const SUNGLOW_FPS = 4;
@@ -434,16 +434,20 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
     for (const col of tileRun(WALL, inner, FLOOR_TILE, floorPhase))
       parts.push({ name: floorVariant, x: col.pos, y: row.pos, w: col.len, h: row.len, ox: col.src, oy: row.src, layer: 'floor' });
   // the processional path (boss kit 2), centred, from the back wall to the bottom wall; the dais will sit over its top end
-  parts.push({ name: 'boss_path_02', x: (size - BOSS_PATH_W) / 2, y: BOSS_WALL_TOP, w: BOSS_PATH_W, h: sideLen, layer: 'overlay' });
+  parts.push({ name: 'boss_path_01', x: (size - BOSS_PATH_W) / 2, y: BOSS_WALL_TOP, w: BOSS_PATH_W, h: sideLen, layer: 'overlay' });
   // the dais (boss kit 3), flush against the back wall under the sun disk, over the path's top end
-  parts.push({ name: 'boss_dais_02', x: BOSS_DAIS.x, y: BOSS_DAIS.y, w: BOSS_DAIS.w, h: BOSS_DAIS.h, layer: 'overlay' });
+  parts.push({ name: 'boss_dais_01', x: BOSS_DAIS.x, y: BOSS_DAIS.y, w: BOSS_DAIS.w, h: BOSS_DAIS.h, layer: 'overlay' });
   // four pillars flanking the path (boss kit 4), the lower right one a broken stump
-  for (const p of BOSS_PILLARS) parts.push({ name: p.broken ? 'boss_pillar_broken_02' : 'boss_pillar_02', x: p.x + (BOSS_PILLAR - BOSS_PILLAR_SPRITE.w) / 2, y: p.y + BOSS_PILLAR - BOSS_PILLAR_SPRITE.base, w: BOSS_PILLAR_SPRITE.w, h: BOSS_PILLAR_SPRITE.h, layer: 'overlay' });
+  for (const p of BOSS_PILLARS) parts.push({ name: p.broken ? 'boss_pillar_broken_01' : 'boss_pillar_01', x: p.x, y: p.y, w: BOSS_PILLAR, h: BOSS_PILLAR, layer: 'overlay' });
   // two braziers flanking the dais (boss kit 5)
   // (a slow fire loop; the two start on different frames so they never flicker in step)
-  BOSS_BRAZIERS.forEach((b, i) => parts.push({ name: 'boss_brazier_01', x: b.x, y: b.y, w: BOSS_BRAZIER, h: BOSS_BRAZIER, layer: 'overlay', frames: BRAZIER_FRAMES, fps: BRAZIER_FPS, phase: i * 2 }));
-  parts.push({ name: 'boss_wall_top_02', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
-  if (door !== 'opening') parts.push({ name: door === 'open' ? 'boss_door_01_open' : 'boss_door_01_sealed', ...BOSS_DOOR, layer: 'wall' }); // the hidden exit, under the disk (while opening, the renderer plays EXIT_DOOR_FRAMES)
+  // board-hd-07: the RD concept's brazier (28 × 36, still), centred on its 32-px spot with its base on the spot's bottom edge
+  for (const b of BOSS_BRAZIERS) parts.push({ name: 'boss_brazier_03', x: b.x + (BOSS_BRAZIER - BRAZIER_HD.w) / 2, y: b.y + BOSS_BRAZIER - BRAZIER_HD.h, w: BRAZIER_HD.w, h: BRAZIER_HD.h, layer: 'overlay' });
+  parts.push({ name: 'boss_wall_top_03', x: WALL, y: 0, w: inner, h: BOSS_WALL_TOP, layer: 'wall' }); // one symmetric piece, never walked
+  // the hidden exit under the disk: sealed it IS the wall (board-hd-07: the old sealed overlay was cut from the old wall and
+  // would cover the new frieze); open = the old open gate until board-hd-08 redoes the door; while opening, the renderer
+  // plays EXIT_DOOR_FRAMES
+  if (door === 'open') parts.push({ name: 'boss_door_01_open', ...BOSS_DOOR, layer: 'wall' });
   parts.push({ name: SUNGLOW_FRAMES[0]!, ...SUNGLOW_RECT, layer: 'wall', frames: SUNGLOW_FRAMES, fps: SUNGLOW_FPS, phase: 0 }); // the disk's glow pulse, over the wall
   for (const r of tileRun(BOSS_WALL_TOP, sideLen, SIDE_LEN)) {
     parts.push({ name: 'wall_left_01', x: 0, y: r.pos, w: WALL, h: r.len, ox: 0, oy: r.src, layer: 'wall' });

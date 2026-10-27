@@ -286,8 +286,8 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   });
   it('is built from the kit parts plus the boss back wall and its tall corners, with no doors (the only exit is the hidden gate, boss-exit-door)', () => {
     const names = new Set(parts.map((p) => p.name));
-    expect([...names].sort()).toEqual(['boss_brazier_01', 'boss_corner_tl_02', 'boss_corner_tr_02', 'boss_dais_02', 'boss_door_01_sealed', 'boss_path_02', 'boss_pillar_02', 'boss_pillar_broken_02', 'boss_sunglow_01_f1', 'boss_wall_top_02', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
-    expect(parts.find((p) => p.name === 'boss_wall_top_02')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: BOSS_WALL_TOP });
+    expect([...names].sort()).toEqual(['boss_brazier_03', 'boss_corner_tl_02', 'boss_corner_tr_02', 'boss_dais_01', 'boss_path_01', 'boss_pillar_01', 'boss_pillar_broken_01', 'boss_sunglow_01_f1', 'boss_wall_top_03', 'corner_bl_01', 'corner_br_01', 'floor_base_01', 'wall_bottom_01', 'wall_left_01', 'wall_right_01']);
+    expect(parts.find((p) => p.name === 'boss_wall_top_03')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: BOSS_WALL_TOP });
   });
   it('covers each wall run exactly once, every piece continuing its part from the right source offset (no seams)', () => {
     for (const name of ['wall_bottom_01']) {
@@ -313,17 +313,17 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
     }
   });
   it('lays the processional path centred on the room, from the back wall to the bottom wall, under the walls', () => {
-    const path = parts.find((p) => p.name === 'boss_path_02')!;
+    const path = parts.find((p) => p.name === 'boss_path_01')!;
     expect(path.x + path.w / 2).toBe(BOSS_SIZE / 2);
     expect(path.y).toBe(BOSS_WALL_TOP);
     expect(path.y + path.h).toBe(BOSS_SIZE - WALL);
     expect(parts.indexOf(path)).toBeLessThan(parts.findIndex((p) => p.layer === 'wall'));
   });
   it('puts the dais centred against the back wall over the path top, with the boss standing on its top platform', () => {
-    const dais = parts.find((p) => p.name === 'boss_dais_02')!;
+    const dais = parts.find((p) => p.name === 'boss_dais_01')!;
     expect(dais.x + dais.w / 2).toBe(BOSS_SIZE / 2);
     expect(dais.y).toBe(BOSS_WALL_TOP);
-    expect(parts.indexOf(dais)).toBeGreaterThan(parts.findIndex((p) => p.name === 'boss_path_02'));
+    expect(parts.indexOf(dais)).toBeGreaterThan(parts.findIndex((p) => p.name === 'boss_path_01'));
     const top = BOSS_PLATFORM; // the platform inside the two lower treads
     expect(BOSS_CONTACT.x).toBeGreaterThan(top.x);
     expect(BOSS_CONTACT.x).toBeLessThan(top.x + top.w);
@@ -335,10 +335,10 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   });
   it('places four pillars symmetrically, clear of the path, the dais and the label band; one broken stump', () => {
     const gap = (a: Rect, b: Rect) => Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h));
-    const path = parts.find((p) => p.name === 'boss_path_02')!, dais = parts.find((p) => p.name === 'boss_dais_02')!;
+    const path = parts.find((p) => p.name === 'boss_path_01')!, dais = parts.find((p) => p.name === 'boss_dais_01')!;
     const pillars = parts.filter((p) => p.name.startsWith('boss_pillar'));
     expect(pillars).toHaveLength(4);
-    expect(pillars.filter((p) => p.name === 'boss_pillar_broken_02')).toHaveLength(1);
+    expect(pillars.filter((p) => p.name === 'boss_pillar_broken_01')).toHaveLength(1);
     for (const spot of BOSS_PILLARS) { // the footprint keeps its clearance; the upright HD pillar rises above it (board-hd-07)
       const foot = { x: spot.x, y: spot.y, w: BOSS_PILLAR, h: BOSS_PILLAR };
       expect(gap(foot, path)).toBeGreaterThanOrEqual(24);
@@ -352,11 +352,9 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   });
   it('flanks the dais with two braziers, symmetric, clear of the dais and the pillars', () => {
     const gap = (a: Rect, b: Rect) => Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h));
-    const dais = parts.find((p) => p.name === 'boss_dais_02')!;
-    const braziers = parts.filter((p) => p.name === 'boss_brazier_01');
+    const dais = parts.find((p) => p.name === 'boss_dais_01')!;
+    const braziers = parts.filter((p) => p.name === 'boss_brazier_03'); // board-hd-07: the RD concept's brazier, a still until board-hd-08
     expect(braziers).toHaveLength(2);
-    for (const b of braziers) expect(b.frames).toHaveLength(4);
-    expect(braziers[0]!.phase).not.toBe(braziers[1]!.phase); // never in step
     expect(braziers[0]!.x + braziers[0]!.w / 2 + braziers[1]!.x + braziers[1]!.w / 2).toBe(BOSS_SIZE);
     for (const b of braziers) {
       expect(gap(b, dais)).toBeGreaterThanOrEqual(24);
@@ -408,8 +406,8 @@ describe('boss exit door (boss-exit-door): the hidden gate under the sun disk', 
   it('is centred on the room axis inside the back wall, and follows the door state', () => {
     expect(BOSS_DOOR.x + BOSS_DOOR.w / 2).toBe(BOSS_SIZE / 2);
     expect(BOSS_DOOR.y + BOSS_DOOR.h).toBe(BOSS_WALL_TOP); // down to the wall's base line
-    const name = (d: 'sealed' | 'open') => bossRoomParts('floor_base_01', BOSS_SIZE, d).find((p) => p.name.startsWith('boss_door_01'))!.name;
-    expect(name('sealed')).toBe('boss_door_01_sealed');
+    const name = (d: 'sealed' | 'open') => bossRoomParts('floor_base_01', BOSS_SIZE, d).find((p) => p.name.startsWith('boss_door_01'))?.name;
+    expect(name('sealed')).toBeUndefined(); // board-hd-07: sealed, the gate is the wall itself
     expect(name('open')).toBe('boss_door_01_open');
   });
 });

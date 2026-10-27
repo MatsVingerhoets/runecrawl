@@ -12521,13 +12521,13 @@
       "$comment": "Boss kit part 1 (art/BOSS-ROOM.md): the boss room's back wall, twice a room's top band — cornice, mirrored glyph registers, pilasters, winged sun disk, double block course; authored by scripts/boss-kit.mjs from the kit's wall tones."
     },
     {
-      "name": "boss_wall_top_02",
-      "file": "boss_wall_top_02.png",
+      "name": "boss_wall_top_03",
+      "file": "boss_wall_top_03.png",
       "w": 336,
       "h": 48,
       "scale": 1,
       "optional": true,
-      "$comment": "board-hd-07: the HD boss back wall — RD's left half (PROMPTS row 84) and its mirror (scripts/boss-wall-hd.mjs)."
+      "$comment": "board-hd-07: the back wall cut from the RD boss-room concept (PROMPTS row 91) — its left half as drawn + mirrored (scripts/boss-concept-cut.mjs)."
     },
     {
       "name": "boss_corner_tl_01",
@@ -12575,15 +12575,6 @@
       "$comment": "Boss kit part 2 (art/BOSS-ROOM.md): the processional path inlaid in the boss room floor, centred, back wall to bottom wall; floor tones only; scripts/boss-kit.mjs."
     },
     {
-      "name": "boss_path_02",
-      "file": "boss_path_02.png",
-      "w": 48,
-      "h": 304,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-hd-07: the processional path — RD slabs (PROMPTS row 86), a 64-row slice repeated (scripts/boss-parts-hd.mjs)."
-    },
-    {
       "name": "boss_dais_01",
       "file": "boss_dais_01.png",
       "w": 160,
@@ -12591,15 +12582,6 @@
       "scale": 2,
       "optional": true,
       "$comment": "Boss kit part 3 (art/BOSS-ROOM.md): the stepped dais, flush against the back wall under the sun disk; the boss stands on its top platform; scripts/boss-kit.mjs."
-    },
-    {
-      "name": "boss_dais_02",
-      "file": "boss_dais_02.png",
-      "w": 160,
-      "h": 80,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-hd-07: the stepped dais — RD (PROMPTS row 85) as drawn (scripts/boss-parts-hd.mjs)."
     },
     {
       "name": "boss_warden_01",
@@ -12807,15 +12789,6 @@
       "$comment": "Boss kit part 4 (art/BOSS-ROOM.md): pillar seen from above — plinth ring, lit top slab, carved lotus ring; scripts/boss-kit.mjs."
     },
     {
-      "name": "boss_pillar_02",
-      "file": "boss_pillar_02.png",
-      "w": 48,
-      "h": 64,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-hd-07: a pillar — RD (PROMPTS row 89) as drawn (scripts/boss-parts-hd.mjs)."
-    },
-    {
       "name": "boss_pillar_broken_01",
       "file": "boss_pillar_broken_01.png",
       "w": 40,
@@ -12825,15 +12798,6 @@
       "$comment": "Boss kit part 4: broken pillar stump (plinth + jagged shaft top), top-down; scripts/boss-kit.mjs."
     },
     {
-      "name": "boss_pillar_broken_02",
-      "file": "boss_pillar_broken_02.png",
-      "w": 48,
-      "h": 64,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-hd-07: the broken pillar — RD (PROMPTS row 90) as drawn (scripts/boss-parts-hd.mjs)."
-    },
-    {
       "name": "boss_brazier_01",
       "file": "boss_brazier_01.png",
       "w": 32,
@@ -12841,6 +12805,15 @@
       "scale": 2,
       "optional": true,
       "$comment": "Boss kit part 5 (art/BOSS-ROOM.md): brazier from above — stone plinth, muted bronze bowl, coals, four faded-red embers; scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_brazier_03",
+      "file": "boss_brazier_03.png",
+      "w": 28,
+      "h": 36,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-07: the brazier cut from the RD boss-room concept (PROMPTS row 91) as drawn (scripts/boss-concept-cut.mjs)."
     },
     {
       "name": "boss_brazier_01_f1",
