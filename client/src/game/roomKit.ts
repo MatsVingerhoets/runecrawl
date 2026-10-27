@@ -318,6 +318,9 @@ export const BRAZIER_FPS = 5;
 /** board-hd-07: the brazier cut from the RD boss-room concept (scripts/boss-concept-cut.mjs); a still until its fire is
  * animated (board-hd-08). */
 export const BRAZIER_HD = { w: 28, h: 36 } as const;
+/** board-hd-07 concept: the dais and pillar block cut from the same RD concept (scripts/boss-concept-cut.mjs). */
+export const DAIS_HD = { w: 146, h: 93 } as const;
+export const PILLAR_HD = { w: 24, h: 44 } as const;
 /** The sun disk's glow pulse over the back wall (owner: make the orb glow): levels 1→5→1, ≈ 2 s per breath. */
 export const SUNGLOW_FRAMES = [1, 2, 3, 4, 5, 4, 3, 2].map((l) => `boss_sunglow_01_f${l}`);
 export const SUNGLOW_FPS = 4;
@@ -436,9 +439,11 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   // the processional path (boss kit 2), centred, from the back wall to the bottom wall; the dais will sit over its top end
   parts.push({ name: 'boss_path_01', x: (size - BOSS_PATH_W) / 2, y: BOSS_WALL_TOP, w: BOSS_PATH_W, h: sideLen, layer: 'overlay' });
   // the dais (boss kit 3), flush against the back wall under the sun disk, over the path's top end
-  parts.push({ name: 'boss_dais_01', x: BOSS_DAIS.x, y: BOSS_DAIS.y, w: BOSS_DAIS.w, h: BOSS_DAIS.h, layer: 'overlay' });
+  // board-hd-07 concept (owner 2026-10-27): the RD concept's dais, centred under the frieze, its stairs down to the path
+  parts.push({ name: 'boss_dais_03', x: (size - DAIS_HD.w) / 2, y: BOSS_WALL_TOP, w: DAIS_HD.w, h: DAIS_HD.h, layer: 'overlay' });
   // four pillars flanking the path (boss kit 4), the lower right one a broken stump
-  for (const p of BOSS_PILLARS) parts.push({ name: p.broken ? 'boss_pillar_broken_01' : 'boss_pillar_01', x: p.x, y: p.y, w: BOSS_PILLAR, h: BOSS_PILLAR, layer: 'overlay' });
+  // board-hd-07 concept: the RD concept's pillar block on each spot (centred, its base on the spot's bottom edge); no broken one yet
+  for (const p of BOSS_PILLARS) parts.push({ name: 'boss_pillar_03', x: p.x + (BOSS_PILLAR - PILLAR_HD.w) / 2, y: p.y + BOSS_PILLAR - PILLAR_HD.h, w: PILLAR_HD.w, h: PILLAR_HD.h, layer: 'overlay' });
   // two braziers flanking the dais (boss kit 5)
   // (a slow fire loop; the two start on different frames so they never flicker in step)
   // board-hd-07: the RD concept's brazier (28 × 36, still), centred on its 32-px spot with its base on the spot's bottom edge

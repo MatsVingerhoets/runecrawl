@@ -12584,6 +12584,15 @@
       "$comment": "Boss kit part 3 (art/BOSS-ROOM.md): the stepped dais, flush against the back wall under the sun disk; the boss stands on its top platform; scripts/boss-kit.mjs."
     },
     {
+      "name": "boss_dais_03",
+      "file": "boss_dais_03.png",
+      "w": 146,
+      "h": 93,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-07 concept: the dais (left half as drawn + mirrored, stairs only below y 134), cut from the RD boss-room concept (PROMPTS row 91) by scripts/boss-concept-cut.mjs."
+    },
+    {
       "name": "boss_warden_01",
       "file": "boss_warden_01.png",
       "w": 84,
@@ -12787,6 +12796,15 @@
       "scale": 2,
       "optional": true,
       "$comment": "Boss kit part 4 (art/BOSS-ROOM.md): pillar seen from above — plinth ring, lit top slab, carved lotus ring; scripts/boss-kit.mjs."
+    },
+    {
+      "name": "boss_pillar_03",
+      "file": "boss_pillar_03.png",
+      "w": 24,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-07 concept: a pillar block as drawn, cut from the RD boss-room concept (PROMPTS row 91) by scripts/boss-concept-cut.mjs."
     },
     {
       "name": "boss_pillar_broken_01",

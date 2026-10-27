@@ -23,3 +23,23 @@ for (let y = BY; y < BY + BH; y++) {
   for (let x = BX; x < BX + BW; x++) if ((l >= 0 && x >= l && x <= r && r - l >= 6 && r - l < BW - 3) || (flame(x, y) && y >= BY + 2)) c.data.copy(b.data, ((y - BY) * BW + x - BX) * 4, px(x, y), px(x, y) + 4);
 }
 fs.writeFileSync(process.env.BOUT ?? 'art/gen/boss_brazier_03.png', PNG.sync.write(b)); console.log('brazier', BW, 'x', BH);
+
+// dais (owner 2026-10-27: "give it a shot, if only for conceptual purposes"): its left half as drawn — x 111 to the axis,
+// from the frieze's base (y 48) to the stairs; below y 134 only the stairs (x ≥ 152: rubble lies beside them) — mirrored
+const D = { x0: 111, y0: 48, y1: 141, stairsFrom: 134, stairsX: 152 }, half = 184 - D.x0;
+const dais = new PNG({ width: 2 * half, height: D.y1 - D.y0 });
+for (let y = D.y0; y < D.y1; y++) for (let x = D.x0; x < 184; x++) {
+  if (y >= D.stairsFrom && x < D.stairsX) continue;
+  for (const dx of [x - D.x0, 2 * half - 1 - (x - D.x0)]) c.data.copy(dais.data, ((y - D.y0) * dais.width + dx) * 4, px(x, y), px(x, y) + 4);
+}
+fs.writeFileSync('art/gen/boss_dais_03.png', PNG.sync.write(dais)); console.log('boss_dais_03', dais.width, 'x', dais.height);
+// pillar: the stone block at the concept's lower left, as drawn (a box; the floor around it is cut by its dark outline)
+const [PX, PY, PW, PH] = (process.env.PBOX ?? '89,150,24,44').split(',').map(Number);
+const pil = new PNG({ width: PW, height: PH });
+for (let y = PY; y < PY + PH; y++) {
+  let l = -1, r = -1;
+  for (let x = PX; x < PX + PW; x++) if (dark(x, y)) { if (l < 0) l = x; r = x; }
+  if (l < 0 || r - l < 10) continue;
+  for (let x = l; x <= r; x++) c.data.copy(pil.data, ((y - PY) * PW + x - PX) * 4, px(x, y), px(x, y) + 4);
+}
+fs.writeFileSync('art/gen/boss_pillar_03.png', PNG.sync.write(pil)); console.log('boss_pillar_03', PW, 'x', PH);
