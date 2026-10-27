@@ -14,6 +14,17 @@ const sand = (img) => { for (let i = 0; i < img.data.length; i += 4) { const to 
 const WALL_H = 62; // down through the side base blocks and the dais's top rim, so the dais continues the wall as drawn
 const wall = new PNG({ width: 336, height: WALL_H });
 for (let y = 0; y < WALL_H; y++) for (let x = 0; x < 336; x++) { const sx = 16 + (x < 168 ? x : 335 - x); c.data.copy(wall.data, (y * 336 + x) * 4, px(sx, y), px(sx, y) + 4); }
+// the glyph rows beside the frieze (owner 2026-10-27: "too noisy") → RD image_edit of the live room (PROMPTS row 94,
+// art/gen/candidates/boss-wall-edit2.png: a course of large blocks over three big carved panels — lotus, ankh, eye): its
+// rows 8–42 left of the frieze (room x 16–140 = wall x 0–124) snapped to the room's own colours, mirrored for the right half
+const edit = PNG.sync.read(fs.readFileSync('art/gen/candidates/boss-wall-edit2.png'));
+const roomPal = PNG.sync.read(fs.readFileSync('art/gen/candidates/boss-wall-room-palette.png'));
+const palette = Array.from({ length: roomPal.width }, (_, i) => [...roomPal.data.subarray(i * 4, i * 4 + 3)]);
+const snap = (v) => palette.reduce((b, q) => ((q[0] - v[0]) ** 2 + (q[1] - v[1]) ** 2 + (q[2] - v[2]) ** 2 < (b[0] - v[0]) ** 2 + (b[1] - v[1]) ** 2 + (b[2] - v[2]) ** 2 ? q : b));
+for (let y = 8; y <= 42; y++) for (let x = 0; x <= 124; x++) {
+  const i = (y * edit.width + x + 16) * 4, c = [...snap([...edit.data.subarray(i, i + 3)]), 255];
+  wall.data.set(c, (y * 336 + x) * 4); wall.data.set(c, (y * 336 + 335 - x) * 4);
+}
 fs.writeFileSync('art/gen/boss_wall_top_03.png', PNG.sync.write(sand(wall))); console.log('boss_wall_top_03 336 x', WALL_H); // its last rows hold the dais's top rim
 // brazier: per row, everything between its left and right dark outline inside the box (bowl and plinth), plus the red
 // flame pixels above the bowl (no outline there)

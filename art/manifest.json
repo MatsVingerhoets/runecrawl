@@ -12527,7 +12527,7 @@
       "h": 62,
       "scale": 1,
       "optional": true,
-      "$comment": "board-hd-07: the back wall cut from the RD boss-room concept (PROMPTS row 91) — its left half as drawn + mirrored (scripts/boss-concept-cut.mjs)."
+      "$comment": "board-hd-07: the back wall cut from the RD boss-room concept (PROMPTS row 91) — its left half as drawn + mirrored; the glyph rows beside the frieze replaced by RD image_edit row 94 (big lotus / ankh / eye panels), 62 rows deep (scripts/boss-concept-cut.mjs)."
     },
     {
       "name": "boss_corner_tl_01",
