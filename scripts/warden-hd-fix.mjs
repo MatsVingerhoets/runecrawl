@@ -4,14 +4,19 @@
 // below the figure dropped) and only the cut edges are closed with the sprite's own colours — no RD pixel changes:
 //  - top: one more row of the headdress's vertical bands (each column repeats its row-0 colour), an outline above it
 //    with rounded corners, and a small gold spike in the middle (the P3 Warden has one; the cut took it);
-//  - left: the fist bulges one pixel out (each row repeats its column-0 colour) behind a new outline, rounded at both ends.
+//  - left (owner: "you just put a straight edge on it, use the other arm as reference … dont copy exactly since the skulls
+//    are not mirrored"): the figure is symmetric about x 41.5 (rows 10–39 match exactly), so the cut fist's missing
+//    outline (up to 8 px, rows 40–85) is the right fist's outline mirrored; the new pixels take the right fist's stone
+//    shading mirrored, but its skulls are left out — the two that land in the new strip (rows 41–52, 66–76) become plain
+//    stone, so the fists don't mirror each other. Of the left fist's own skulls the canvas cut two: the 2-px sliver at
+//    rows 42–51 becomes stone, the nearly whole one at rows 57–65 gets its missing left outline.
 // → art/gen/candidates/warden/warden-hd-take2-fix.png. node scripts/warden-hd-fix.mjs
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
 const IN = 'art/gen/candidates/warden/warden-hd-take2-0.png', OUT = 'art/gen/candidates/warden/warden-hd-take2-fix.png';
 const src = PNG.sync.read(fs.readFileSync(IN));
-const PAD_L = 2, PAD_T = 5, H_SRC = 89; // rows 89–95 of the take are empty
+const PAD_L = 8, PAD_T = 5, H_SRC = 89; // rows 89–95 of the take are empty
 const W = src.width + PAD_L, H = H_SRC + PAD_T;
 const out = new PNG({ width: W, height: H });
 const OUTLINE = [4, 3, 2, 255], GOLD = [216, 170, 50, 255], GOLD_DARK = [184, 133, 33, 255];
@@ -33,18 +38,33 @@ for (const [dx, dy, c] of [[-1, -3, GOLD], [0, -3, GOLD_DARK], [-1, -4, GOLD], [
 for (const [dx, dy] of [[-2, -3], [1, -3], [-2, -4], [1, -4], [-1, -5], [1, -5]]) set(mid + dx, ty + dy, OUTLINE);
 set(mid - 1, ty - 2, GOLD); set(mid, ty - 2, GOLD_DARK); // the spike's foot opens into the band row
 
-// left: rows whose column 0 is cut material
-const cut = [];
-for (let y = 0; y < H_SRC; y++) { const c = get(0, y); if (opaque(c) && !isOutline(c)) cut.push(y); }
-const runs = []; // contiguous runs of cut rows
-for (const y of cut) { const r = runs[runs.length - 1]; if (r && y <= r[1] + 2) r[1] = y; else runs.push([y, y]); } // a 1-row inner line doesn't split the fist
-for (const [y0, y1] of runs) {
-  if (y1 - y0 < 4) { for (let y = y0; y <= y1; y++) set(PAD_L - 1, y + PAD_T, OUTLINE); continue; } // short cut: just close it
-  for (let y = y0; y <= y1; y++) {
-    const end = y - y0 < 2 || y1 - y < 2; // rounded ends: no bulge on the first / last two rows
-    if (end) set(PAD_L - 1, y + PAD_T, OUTLINE);
-    else { set(PAD_L - 1, y + PAD_T, get(0, y)); set(PAD_L - 2, y + PAD_T, OUTLINE); }
+// left: the right fist mirrored about AXIS for the columns the canvas cut off
+const AXIS2 = 83; // 2 × 41.5: x ↔ 83 − x
+const BONE = new Set(['190,175,147', '150,141,120', '169,150,119', '178,159,129', '128,114,93']);
+const key = (c) => c.slice(0, 3).join();
+const isBone = (x, y) => x >= 0 && x < src.width && y >= 0 && y < src.height && opaque(get(x, y)) && BONE.has(key(get(x, y)));
+const STONE = [95, 90, 79, 255];
+const MIRRORED_SKULLS = [[41, 52], [66, 76]]; // rows where a mirrored right-fist skull falls into the new strip; filled with the
+// mirrored stone of the row just below the skull, so the fist's shading runs on instead of a flat patch
+let added = 0;
+for (let y = 0; y < H_SRC; y++) {
+  let R = -1; for (let x = src.width - 1; x >= 0; x--) if (opaque(get(x, y))) { R = x; break; }
+  const L = AXIS2 - R; // where the left edge belongs
+  if (R < 0 || L >= 0 || !opaque(get(0, y))) continue; // nothing cut on this row
+  const skull = MIRRORED_SKULLS.find(([a, b]) => y >= a && y <= b);
+  for (let x = L; x < 0; x++) {
+    const c = get(AXIS2 - x, y);
+    const below = skull && get(AXIS2 - x, skull[1] + 1);
+    set(x + PAD_L, y + PAD_T, skull && x > L ? (opaque(below) && !isOutline(below) ? below : STONE) : c); added++; // the silhouette outline (x = L) always stays
   }
 }
+// the left fist's own cut skulls
+for (let y = 42; y <= 51; y++) // the sliver: its bone and the dark line around it → stone
+  for (let x = 0; x <= 3; x++) {
+    const c = get(x, y);
+    const boneNext = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isBone(x + dx, y + dy));
+    if (BONE.has(key(c)) || (isOutline(c) && boneNext && x <= 3)) set(x + PAD_L, y + PAD_T, STONE);
+  }
+for (let y = 58; y <= 64; y++) set(PAD_L - 1, y + PAD_T, OUTLINE); // the nearly whole skull: its left outline
 fs.writeFileSync(OUT, PNG.sync.write(out));
-console.log(`${W} × ${H}; top band cols ${t0}–${t1}; left cut runs ${runs.map((r) => r.join('–')).join(', ')} → ${OUT}`);
+console.log(`${W} × ${H}; top band cols ${t0}–${t1}; ${added} px added to the left fist → ${OUT}`);
