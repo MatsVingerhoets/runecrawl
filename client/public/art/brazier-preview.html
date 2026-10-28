@@ -2,27 +2,38 @@
 <html><head><meta charset="utf-8"><title>Brazier fire — board-hd-08</title>
 <style>
   body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
-  canvas { image-rendering: pixelated; display: block; margin: 8px 0 24px; }
-  .row { display: flex; gap: 32px; align-items: flex-start; }
+  canvas { image-rendering: pixelated; display: block; margin: 6px 0 20px; }
+  .row { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+  h4 { margin: 0; }
 </style></head>
 <body>
-<h3>Boss-room brazier fire loop (scripted from the still — scripts/boss-brazier-fire.mjs)</h3>
-<p>6 frames at 6 fps; the two braziers run half a loop apart, as on the board. Left: 6×. Right: 1× (board size) and 3×.</p>
-<div class="row"><canvas id="c6"></canvas><div><canvas id="c1"></canvas><canvas id="c3"></canvas></div></div>
+<h3>Boss-room brazier fire — three loops side by side</h3>
+<p>Each pair = the two braziers as on the board (half a loop apart). Big: 6×. Small: 1× (board size).</p>
+<div class="row" id="row"></div>
 <script>
-const floor = new Image(), sheet = new Image();
-floor.src = 'brazier-floor.png'; sheet.src = 'brazier-frames.png';
-const W = 96, H = 48;
-const views = [['c6', 6], ['c1', 1], ['c3', 3]].map(([id, s]) => { const c = document.getElementById(id); c.width = W * s; c.height = H * s; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; });
+const LOOPS = [
+  ['A — scripted (mine, 6 frames, 6 fps)', 'brazier-script-frames.png', 6, 6],
+  ['B — RD take 1, raw (8 frames, 8 fps)', 'brazier-rdraw-frames.png', 8, 8],
+  ['C — RD take 1, bowl restored to the still (8 frames, 8 fps)', 'brazier-rd-frames.png', 8, 8],
+];
+const floor = new Image(); floor.src = 'brazier-floor.png';
+const W = 80, H = 48;
+const views = LOOPS.map(([title, src, n, fps]) => {
+  const col = document.createElement('div'); col.innerHTML = `<h4>${title}</h4>`; document.getElementById('row').appendChild(col);
+  const sheet = new Image(); sheet.src = src;
+  return { sheet, n, fps, cs: [6, 1].map((s) => { const c = document.createElement('canvas'); c.width = W * s; c.height = H * s; col.appendChild(c); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; }) };
+});
 function draw(now) {
-  const f = Math.floor(now / (1000 / 6));
-  for (const { g, s } of views) {
-    g.setTransform(s, 0, 0, s, 0, 0);
-    for (let x = 0; x < W; x += 48) g.drawImage(floor, x, 0);
-    [[10, 0], [58, 3]].forEach(([x, phase]) => g.drawImage(sheet, ((f + phase) % 6) * 28, 0, 28, 36, x, 8, 28, 36));
+  for (const v of views) {
+    const f = Math.floor(now / (1000 / v.fps));
+    for (const { g, s } of v.cs) {
+      g.setTransform(s, 0, 0, s, 0, 0);
+      g.drawImage(floor, 0, 0); g.drawImage(floor, 48, 0);
+      [[8, 0], [44, v.n / 2]].forEach(([x, phase]) => g.drawImage(v.sheet, ((f + phase) % v.n) * 28, 0, 28, 37, x, 6, 28, 37));
+    }
   }
   requestAnimationFrame(draw);
 }
-Promise.all([floor, sheet].map((i) => i.decode())).then(() => requestAnimationFrame(draw));
+Promise.all([floor, ...views.map((v) => v.sheet)].map((i) => i.decode())).then(() => requestAnimationFrame(draw));
 </script>
 </body></html>
