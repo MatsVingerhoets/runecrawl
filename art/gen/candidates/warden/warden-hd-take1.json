@@ -1,0 +1,14 @@
+{
+ "prompt": "Tumeken's Warden in its final phase, like the reference render: a huge ancient stone automaton levitating in the air and facing the viewer, with no legs \u2014 its body ends below the waist in a glowing red crystal core with a few loose stone chunks floating around it; broad shoulders and massive arms ending in huge heavy stone fists hanging low at its sides; dark grey-black stone with worn gold and black striped plates on the shoulders and chest, a tall striped gold-and-black pharaoh nemes headdress with a small spike on top, one glowing red eye, glowing red cracks running through the body; the whole figure visible with a small margin around it, seen from the front and slightly above like the room in the second reference, soft light from the top-left, a dark outline, muted dusty tomb colours that fit that room, on a plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 96,
+ "height": 104,
+ "num_images": 1,
+ "remove_bg": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-warden-p3-ref.png",
+  "@warden-hd-input.png"
+ ],
+ "input_palette": "@warden-hd-palette.png"
+}

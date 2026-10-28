@@ -6,6 +6,7 @@ for (const k of Object.keys(p)) p[k] = Array.isArray(p[k]) ? p[k].map(load) : lo
 if (process.argv[3] === 'check') p.check_cost = true;
 const r = await fetch('https://api.retrodiffusion.ai/v2/inferences', { method: 'POST', headers: { 'X-RD-Token': process.env.RETRO_DIFFUSION_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
 const j = await r.json();
+if (process.argv[3] !== 'check') fs.writeFileSync(process.argv[2].replace(/\.json$/, '.res.json'), JSON.stringify({ ...j, base64_images: undefined })); // keep the paid answer (urls, ids)
 const imgs = j.base64_images || [];
 imgs.forEach((b, i) => { const out = `${process.argv[2].replace(/\.json$/, '')}-${i}.png`; fs.writeFileSync(out, Buffer.from(b, 'base64')); console.log('saved', out); });
 delete j.base64_images; console.log(r.status, JSON.stringify(j).slice(0, 600));
