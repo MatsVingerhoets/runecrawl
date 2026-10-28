@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
-import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
+import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -165,9 +165,9 @@ interface DoorObj {
   room: Container;
   home: { x: number; y: number };
   slab: Sprite;
-  flare: Sprite | null;
-  /** a second flare layer over the first: thickens the glow at the flicker's peaks (no additive blend: it leaks in Pixi) */
-  flash: Sprite | null;
+  /** the emblem glows (board-hd-08), each `lead` ms ahead of the eyes; `flash` = a second layer over its glow that
+   * thickens it at the flicker's peaks (no additive blend: it leaks in Pixi) */
+  glows: { flare: Sprite; flash: Sprite; lead: number }[];
   /** one-shot effects already spawned: the jolt's dust burst, the settle puff */
   burst: boolean; puff: boolean;
   /** the defeated boss crumbling onto the dais */
@@ -321,8 +321,7 @@ function doorTicker(scene: Scene) {
       const t = frozen ?? now - d.start;
       const at = exitDoorAt(t);
       d.slab.texture = tex(EXIT_DOOR_FRAMES[at.frame]!);
-      if (d.flare) d.flare.alpha = at.flare;
-      if (d.flash) d.flash.alpha = at.flash;
+      for (const g of d.glows) { const e = exitDoorAt(t + g.lead); g.flare.alpha = e.flare; g.flash.alpha = e.flash; }
       if (d.crumble) { // its sections stagger, sink and split; then block by block it crumbles onto the heap
         const lit = deathLit(t);
         if (lit !== d.crumble.lit) { d.crumble.lit = lit; for (const c of d.crumble.pieces) c.s.texture = lit ? c.live : c.dead; } // the light gutters out
@@ -1101,22 +1100,20 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       slab.tint = KIT_TINT[lab.theme];
       const wallTop = bossC.getChildByLabel('boss_wall_top_03');
       bossC.addChildAt(slab, wallTop ? bossC.getChildIndex(wallTop) + 1 : bossC.children.length); // on the wall, under the sides and the boss
-      let flare: Sprite | null = null, flash: Sprite | null = null;
-      if (hasArt(FLARE_NAME)) { // the eye panels wake: they sputter on, then a second layer at the peaks (board-hd-08)
-        flare = sprite(FLARE_NAME);
-        flare.position.set(FLARE_RECT.x, FLARE_RECT.y);
-        flare.alpha = 0;
-        flare.tint = KIT_TINT[lab.theme];
-        bossC.addChildAt(flare, bossC.getChildIndex(slab) + 1);
-        flash = sprite(FLARE_NAME);
-        flash.position.set(FLARE_RECT.x, FLARE_RECT.y);
-        flash.alpha = 0;
-        flash.tint = KIT_TINT[lab.theme];
-        bossC.addChildAt(flash, bossC.getChildIndex(flare) + 1);
-      }
+      // the emblems wake in a cascade toward the gate: each sputters on, then a second layer at the peaks (board-hd-08)
+      const glows = EMBLEM_GLOWS.filter((g) => hasArt(g.name)).map((g) => {
+        const [flare, flash] = [sprite(g.name), sprite(g.name)];
+        for (const s of [flare, flash]) {
+          s.position.set(g.rect.x, g.rect.y);
+          s.alpha = 0;
+          s.tint = KIT_TINT[lab.theme];
+          bossC.addChildAt(s, bossC.getChildIndex(slab) + 1);
+        }
+        return { flare, flash, lead: g.lead };
+      });
       const dust = new Container();
       bossC.addChild(dust);
-      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, flare, flash, burst: false, puff: false, crumble, dust, motes: [], lastSpawn: 0 });
+      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, glows, burst: false, puff: false, crumble, dust, motes: [], lastSpawn: 0 });
     }
     const alc = new Container();
     alc.position.set(a.x, a.y);

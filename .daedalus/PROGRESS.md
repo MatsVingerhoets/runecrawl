@@ -7,7 +7,8 @@
 
 ### HANDOFF 2026-10-28 (latest) — board-hd-08: the exit door
 - **Done (awaiting owner look):** option C parting doors + glowing eye panels, `scripts/boss-door-02.mjs` → `boss_door_02_f00…f16` + `boss_eyes_02_lit`; roomKit `BOSS_DOOR` {161,23,46,42}, `FLARE_*` = the eyes, flare stays 1 from the jolt on; PixiBoard: seal removed, slab inserted after the `boss_wall_top_03` child (sprites now carry `label = part.name`), dust at lintel/sill/jambs. 711 tests green. Live https://runecrawl-dev.matsv.me/preview?scene=boss-door (2nd labyrinth, right).
-- **Next:** owner feedback on the door; optional warm light / dust (not confirmed); then item 2 brazier flicker (free first), 3 Warden HD (prompt review + OK), 4 portal (no redo). Old `boss_door_01_*` / `boss_sunglow_01_*` art can be retired once the door is approved.
+- **2026-10-28 later:** owner loved the door; asked to light all emblems → cascade lotus → ankh → eye (`EMBLEM_GLOWS`, leads 300/150/0 ms), all stay lit when open. Awaiting owner look.
+- **Next:** owner feedback on the cascade; optional warm light / dust (not confirmed); then item 2 brazier flicker (free first), 3 Warden HD (prompt review + OK), 4 portal (no redo). Old `boss_door_01_*` / `boss_sunglow_01_*` art can be retired once the door is approved.
 - Captures: `JS='window.__rc.world.x-=520; 1' node scripts/cdp-poll.mjs "http://workspace:5173/preview?scene=boss-door&hold=1&freeze=<ms>" out.png 1920 950`, gate crop ≈ (1080,155) 220×70.
 
 ### HANDOFF 2026-10-26 — board-hd-06: the entrance (rope in a sunlight shaft)

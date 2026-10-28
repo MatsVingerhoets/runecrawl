@@ -2,6 +2,7 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-10-28 — **All back-wall emblems light up, as a cascade toward the gate (owner asked for all; the order is mine).** Lotus → ankh → eye, 150 ms apart, ending on the eyes at the orb beat, so the light reads as power running into the door instead of a switch flipped.
 - 2026-10-28 — **Exit door = wall B's own gate parting, scripted, no RD (board-hd-08).** Owner picked option C (outer panels slide behind the jambs, the middle one sinks) and the eye panels glowing as the unlock beat. The frames are wall B's pixels moved, so they cannot drift from the wall; the eyes stay lit in the open state so the room reads as unlocked.
 - 2026-10-27 — **Boss back wall redrawn from scratch in one RD take (version B), not patched.** Owner: the patched wall (concept cornice + frieze, RD panels, concept base) was "like frenkensteins monster". One `image_edit` of the room's left half with the old wall cleared to the frame stone drew the whole wall at once (panels + slab gate at the axis), mirrored for symmetry; of three layouts only B survived mirroring without doubling a centre feature. The wall became 76 rows deep (as RD drew it) and the braziers moved below it.
 - 2026-10-27 — **Boss dais: red → sand by a palette swap (owner picked sand of red / sand / olive / terracotta).** The cut's red is one tone (+ 4 px of a darker one), swapped for the wall's stone tones in `scripts/boss-concept-cut.mjs`; every other RD pixel stays as drawn, so it is a colour fix, not a restyle.

@@ -12673,7 +12673,25 @@
       "h": 31,
       "scale": 1,
       "optional": true,
-      "$comment": "board-hd-08 (owner: the glowing wall): both Eye of Horus panels turquoise lit + soft halo, over wall (93, 25) (scripts/boss-door-02.mjs)."
+      "$comment": "board-hd-08 (owner: the glowing wall, then all emblems): both Eye of Horus panels turquoise lit + soft halo, over wall (93, 25); lights last in the cascade (scripts/boss-door-02.mjs)."
+    },
+    {
+      "name": "boss_ankhs_02_lit",
+      "file": "boss_ankhs_02_lit.png",
+      "w": 246,
+      "h": 31,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: both ankh panels lit, over wall (45, 25); 2nd in the cascade (scripts/boss-door-02.mjs)."
+    },
+    {
+      "name": "boss_lotus_02_lit",
+      "file": "boss_lotus_02_lit.png",
+      "w": 336,
+      "h": 31,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: both lotus panels lit, over wall (0, 25); first in the cascade (scripts/boss-door-02.mjs)."
     },
     {
       "name": "boss_corner_tl_01",

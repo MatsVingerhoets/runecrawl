@@ -332,10 +332,15 @@ export const SUNGLOW_FRAMES = [1, 2, 3, 4, 5, 4, 3, 2].map((l) => `boss_sunglow_
 export const SUNGLOW_FPS = 4;
 /** Where the glow overlay sits: its authored box (x 74, y 3, 20 × 13 inside the 168 × 24 wall) on screen. */
 export const SUNGLOW_RECT = { x: WALL + 74 * 2, y: 3 * 2, w: 40, h: 26 } as const;
-/** board-hd-08 (owner 2026-10-28: "the glowing wall"): the unlock beat — the two Eye of Horus panels beside the gate light
- * up turquoise (scripts/boss-door-02.mjs), at wall (93, 25) of boss_wall_top_03; they stay lit once the gate is open. */
-export const FLARE_NAME = 'boss_eyes_02_lit';
-export const FLARE_RECT = { x: WALL + 93, y: 25, w: 150, h: 31 } as const;
+/** board-hd-08 (owner 2026-10-28: "the glowing wall", then "lighting all emblems on the back wall"): the unlock beat — the
+ * wall's emblem panels light up turquoise (scripts/boss-door-02.mjs), one overlay per mirrored pair, in a cascade toward the
+ * gate: the lotuses first, then the ankhs, the eyes beside the gate last (`lead` = ms ahead of the eyes, which keep the
+ * orb beat's timing). They stay lit once the gate is open. Rects in room px (wall x + WALL). */
+export const EMBLEM_GLOWS = [
+  { name: 'boss_lotus_02_lit', rect: { x: WALL, y: 25, w: 336, h: 31 }, lead: 300 },
+  { name: 'boss_ankhs_02_lit', rect: { x: WALL + 45, y: 25, w: 246, h: 31 }, lead: 150 },
+  { name: 'boss_eyes_02_lit', rect: { x: WALL + 93, y: 25, w: 150, h: 31 }, lead: 0 },
+] as const;
 export const BOSS_BRAZIERS: readonly { x: number; y: number }[] = [-1, 1].map((side) => ({
   x: side < 0 ? BOSS_DAIS.x - 24 - BOSS_BRAZIER : BOSS_DAIS.x + BOSS_DAIS.w + 24,
   y: BOSS_DAIS.y + BOSS_DAIS.h / 2 - BOSS_BRAZIER / 2,
@@ -459,7 +464,7 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   parts.push({ name: 'boss_wall_top_03', x: WALL, y: 0, w: inner, h: WALL_HD_H, layer: 'wall' }); // one symmetric piece, never walked
   // the exit gate: sealed it IS the wall; open = the parted gate's last frame with the eye panels lit (board-hd-08);
   // while opening, the renderer plays EXIT_DOOR_FRAMES and fades the glow in
-  if (door === 'open') parts.push({ name: EXIT_DOOR_FRAMES[EXIT_DOOR_LIFT]!, ...BOSS_DOOR, layer: 'wall' }, { name: FLARE_NAME, ...FLARE_RECT, layer: 'wall' });
+  if (door === 'open') parts.push({ name: EXIT_DOOR_FRAMES[EXIT_DOOR_LIFT]!, ...BOSS_DOOR, layer: 'wall' }, ...EMBLEM_GLOWS.map((g) => ({ name: g.name, ...g.rect, layer: 'wall' as const })));
   // board-hd-07 (owner 2026-10-27: "the light orb does not seem to fit"): no sun-glow pulse over the new wall — it was the
   // old wall's disk glow and hid the concept's central figure (SUNGLOW_* stay for board-hd-08)
   // the sides (board-hd-07, owner 2026-10-27: stones without a joint where stacked side pieces met): one stone strip per side
