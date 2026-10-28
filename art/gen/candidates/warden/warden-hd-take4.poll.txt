@@ -1,0 +1,2 @@
+saved art/gen/candidates/warden/warden-hd-take4-0.png
+{"status":"succeeded","task_id":"51981582-a5d5-491e-9f80-bf31256c5920","created_at":1793223784,"updated_at":1793223811,"result":{"created_at":1793223811,"credit_cost":1,"balance_cost":0.18,"output_urls":[],"model":"rd_pro","remaining_credits":0,"remaining_balance":5.76,"request_id":"51981582-a5d5-491e-9f80-bf31256c5920","outputs_retained_until":1793310184}}
