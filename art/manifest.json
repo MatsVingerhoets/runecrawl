@@ -12777,11 +12777,11 @@
     {
       "name": "boss_warden_02",
       "file": "boss_warden_02.png",
-      "w": 104,
-      "h": 94,
+      "w": 88,
+      "h": 80,
       "scale": 1,
       "optional": true,
-      "$comment": "board-hd-08 item 3: the HD Warden, phase 3 (levitating), team-character style — RD row 100 take 2, canvas cuts closed by scripts/warden-hd-fix.mjs (headdress top + spike, left fist from the mirrored right fist, skulls not mirrored). Symmetry axis x 49.5. Preview only so far (?warden=hd)."
+      "$comment": "board-hd-08 item 3: the HD Warden, phase 3 (levitating), team-character style — RD row 100 take 2, canvas cuts closed by scripts/warden-hd-fix.mjs, then shrunk to 85 % nearest-neighbour by scripts/warden-hd-85.mjs (owner's pick after two 85 % RD takes missed). Symmetry axis x ≈ 42.4. Preview only so far (?warden=hd)."
     },
     {
       "name": "boss_warden_01",

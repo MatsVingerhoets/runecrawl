@@ -1055,8 +1055,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const hdWarden = import.meta.env.DEV && new URLSearchParams(window.location.search).get('warden') === 'hd' && hasArt('boss_warden_02');
     if (hdWarden && !noBoss && doorNow === 'sealed') {
       const b = new Sprite(tex('boss_warden_02'));
-      b.anchor.set(50 / 104, 1); // its symmetry axis (x 49.5) on the room's centre, whole pixels
-      b.position.set(BOSS_CONTACT.x, BOSS_CONTACT.y - 4); // levitating: 4 px over the dais (more pushes its head out of the room)
+      b.anchor.set(42 / 88, 1); // its symmetry axis (x ≈ 42.4) on the room's centre, whole pixels
+      b.position.set(BOSS_CONTACT.x, BOSS_CONTACT.y - 10); // levitating: 10 px over the dais
       bossC.addChild(b);
     } else if (bossArt && hasArt(bossArt.sprite) && !noBoss) {
       if (doorNow === 'sealed') {

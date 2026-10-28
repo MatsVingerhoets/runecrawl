@@ -680,29 +680,9 @@
     "h": 100
    }
   },
-  "boss_warden_02": {
-   "frame": {
-    "x": 681,
-    "y": 455,
-    "w": 104,
-    "h": 94
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 104,
-    "h": 94
-   },
-   "sourceSize": {
-    "w": 104,
-    "h": 94
-   }
-  },
   "ambience_entrance_rope": {
    "frame": {
-    "x": 786,
+    "x": 681,
     "y": 455,
     "w": 43,
     "h": 84
@@ -722,7 +702,7 @@
   },
   "boss_dais_01": {
    "frame": {
-    "x": 830,
+    "x": 725,
     "y": 455,
     "w": 160,
     "h": 80
@@ -740,10 +720,30 @@
     "h": 80
    }
   },
+  "boss_warden_02": {
+   "frame": {
+    "x": 886,
+    "y": 455,
+    "w": 88,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 80
+   }
+  },
   "corridor_horizontal_01": {
    "frame": {
-    "x": 1,
-    "y": 556,
+    "x": 975,
+    "y": 455,
     "w": 48,
     "h": 80
    },
@@ -762,7 +762,7 @@
   },
   "corridor_transition_left_01": {
    "frame": {
-    "x": 50,
+    "x": 1,
     "y": 556,
     "w": 16,
     "h": 80
@@ -782,7 +782,7 @@
   },
   "corridor_transition_right_01": {
    "frame": {
-    "x": 67,
+    "x": 18,
     "y": 556,
     "w": 16,
     "h": 80
@@ -802,7 +802,7 @@
   },
   "boss_wall_top_03": {
    "frame": {
-    "x": 84,
+    "x": 35,
     "y": 556,
     "w": 336,
     "h": 76
@@ -822,7 +822,7 @@
   },
   "boss_dais_03": {
    "frame": {
-    "x": 421,
+    "x": 372,
     "y": 556,
     "w": 146,
     "h": 73
@@ -842,7 +842,7 @@
   },
   "portal_01_f00": {
    "frame": {
-    "x": 568,
+    "x": 519,
     "y": 556,
     "w": 56,
     "h": 68
@@ -862,7 +862,7 @@
   },
   "portal_01_f01": {
    "frame": {
-    "x": 625,
+    "x": 576,
     "y": 556,
     "w": 56,
     "h": 68
@@ -882,7 +882,7 @@
   },
   "portal_01_f02": {
    "frame": {
-    "x": 682,
+    "x": 633,
     "y": 556,
     "w": 56,
     "h": 68
@@ -902,7 +902,7 @@
   },
   "portal_01_f03": {
    "frame": {
-    "x": 739,
+    "x": 690,
     "y": 556,
     "w": 56,
     "h": 68
@@ -922,7 +922,7 @@
   },
   "portal_01_f04": {
    "frame": {
-    "x": 796,
+    "x": 747,
     "y": 556,
     "w": 56,
     "h": 68
@@ -942,7 +942,7 @@
   },
   "portal_01_f05": {
    "frame": {
-    "x": 853,
+    "x": 804,
     "y": 556,
     "w": 56,
     "h": 68
@@ -962,7 +962,7 @@
   },
   "portal_01_f06": {
    "frame": {
-    "x": 910,
+    "x": 861,
     "y": 556,
     "w": 56,
     "h": 68
@@ -982,7 +982,7 @@
   },
   "portal_01_f07": {
    "frame": {
-    "x": 967,
+    "x": 918,
     "y": 556,
     "w": 56,
     "h": 68
@@ -34243,7 +34243,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "runecrawl-32.png?v=d9e67d6e64",
+  "image": "runecrawl-32.png?v=b61aaf5ecf",
   "format": "RGBA8888",
   "size": {
    "w": 1024,
