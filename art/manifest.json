@@ -12775,6 +12775,15 @@
       "$comment": "board-hd-07 concept: the dais (left half as drawn + mirrored, from the wall cut's end at y 62 to the stairs' last row 134; its red swapped for the wall's sand, owner's pick 2026-10-27), cut from the RD boss-room concept (PROMPTS row 91) by scripts/boss-concept-cut.mjs."
     },
     {
+      "name": "boss_warden_02",
+      "file": "boss_warden_02.png",
+      "w": 104,
+      "h": 94,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08 item 3: the HD Warden, phase 3 (levitating), team-character style — RD row 100 take 2, canvas cuts closed by scripts/warden-hd-fix.mjs (headdress top + spike, left fist from the mirrored right fist, skulls not mirrored). Symmetry axis x 49.5. Preview only so far (?warden=hd)."
+    },
+    {
       "name": "boss_warden_01",
       "file": "boss_warden_01.png",
       "w": 84,
