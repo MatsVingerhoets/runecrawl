@@ -8,8 +8,10 @@
 //    are not mirrored"): the figure is symmetric about x 41.5 (rows 10–39 match exactly), so the cut fist's missing
 //    outline (up to 8 px, rows 40–85) is the right fist's outline mirrored; the new pixels take the right fist's stone
 //    shading mirrored, but its skulls are left out — the two that land in the new strip (rows 41–52, 66–76) become plain
-//    stone, so the fists don't mirror each other. Of the left fist's own skulls the canvas cut two: the 2-px sliver at
-//    rows 42–51 becomes stone, the nearly whole one at rows 57–65 gets its missing left outline.
+//    stone, so the fists don't mirror each other. Of the left fist's own skulls the canvas cut two: the outermost one
+//    (owner: "you removed the most left skull, can you re add it") is completed with the right fist's top skull as drawn
+//    (not mirrored), placed where it best matches the surviving 2-px sliver and clipped to the fist's outline; the
+//    nearly whole one at rows 57–65 gets its missing left outline.
 // → art/gen/candidates/warden/warden-hd-take2-fix.png. node scripts/warden-hd-fix.mjs
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -59,12 +61,19 @@ for (let y = 0; y < H_SRC; y++) {
   }
 }
 // the left fist's own cut skulls
-for (let y = 42; y <= 51; y++) // the sliver: its bone and the dark line around it → stone
-  for (let x = 0; x <= 3; x++) {
-    const c = get(x, y);
-    const boneNext = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isBone(x + dx, y + dy));
-    if (BONE.has(key(c)) || (isOutline(c) && boneNext && x <= 3)) set(x + PAD_L, y + PAD_T, STONE);
+const SKULL_BOX = { x0: 79, x1: 89, y0: 40, y1: 53 }, SKULL_AT = { dx: -86, dy: -1 }; // the right fist's top skull → best fit on the sliver
+for (let y = SKULL_BOX.y0; y <= SKULL_BOX.y1; y++) {
+  const row = [];
+  for (let x = SKULL_BOX.x0; x <= SKULL_BOX.x1; x++) {
+    const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isBone(x + dx, y + dy));
+    if (isBone(x, y) || (isOutline(get(x, y)) && near)) row.push(x);
   }
+  if (!row.length) continue;
+  const ty = y + SKULL_AT.dy;
+  let R = -1; for (let x = src.width - 1; x >= 0; x--) if (opaque(get(x, ty))) { R = x; break; }
+  const L = AXIS2 - R; // the fist's outline on this row stays
+  for (let x = row[0]; x <= row[row.length - 1]; x++) { const tx = x + SKULL_AT.dx; if (tx > L) set(tx + PAD_L, ty + PAD_T, get(x, y)); }
+}
 for (let y = 58; y <= 64; y++) set(PAD_L - 1, y + PAD_T, OUTLINE); // the nearly whole skull: its left outline
 fs.writeFileSync(OUT, PNG.sync.write(out));
 console.log(`${W} × ${H}; top band cols ${t0}–${t1}; ${added} px added to the left fist → ${OUT}`);
