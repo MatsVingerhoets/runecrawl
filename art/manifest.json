@@ -12530,6 +12530,152 @@
       "$comment": "board-hd-07: the back wall from scratch — RD image_edit version B (PROMPTS row 96) on the live room: cornice, plain blocks, lotus / ankh / eye panels with turquoise paint, a slab gate at the axis; its left half as drawn, snapped to the room colours, mirrored, 76 rows deep, see-through over the dais (scripts/boss-concept-cut.mjs)."
     },
     {
+      "name": "boss_door_02_f00",
+      "file": "boss_door_02_f00.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08 (owner 2026-10-28: option C, the parting doors): wall B gate panels x 145-190 rows 23-64; the outer panels slide behind the jambs, the middle one sinks into the sill, a dark stair passage behind (scripts/boss-door-02.mjs). f16 = open."
+    },
+    {
+      "name": "boss_door_02_f01",
+      "file": "boss_door_02_f01.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f02",
+      "file": "boss_door_02_f02.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f03",
+      "file": "boss_door_02_f03.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f04",
+      "file": "boss_door_02_f04.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f05",
+      "file": "boss_door_02_f05.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f06",
+      "file": "boss_door_02_f06.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f07",
+      "file": "boss_door_02_f07.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f08",
+      "file": "boss_door_02_f08.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f09",
+      "file": "boss_door_02_f09.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f10",
+      "file": "boss_door_02_f10.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f11",
+      "file": "boss_door_02_f11.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f12",
+      "file": "boss_door_02_f12.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f13",
+      "file": "boss_door_02_f13.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f14",
+      "file": "boss_door_02_f14.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f15",
+      "file": "boss_door_02_f15.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_door_02_f16",
+      "file": "boss_door_02_f16.png",
+      "w": 46,
+      "h": 42,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_eyes_02_lit",
+      "file": "boss_eyes_02_lit.png",
+      "w": 150,
+      "h": 31,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08 (owner: the glowing wall): both Eye of Horus panels turquoise lit + soft halo, over wall (93, 25) (scripts/boss-door-02.mjs)."
+    },
+    {
       "name": "boss_corner_tl_01",
       "file": "boss_corner_tl_01.png",
       "w": 16,

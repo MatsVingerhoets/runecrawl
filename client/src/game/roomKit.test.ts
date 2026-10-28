@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE } from './roomKit';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BOSS_BRAZIER, BOSS_BRAZIERS, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, FLARE_NAME, FLARE_RECT, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -394,10 +394,11 @@ describe('portal (portal kit 1): in the middle of the room, clear of the label b
 describe('boss exit door (boss-exit-door): the hidden gate under the sun disk', () => {
   it('is centred on the room axis inside the back wall, and follows the door state', () => {
     expect(BOSS_DOOR.x + BOSS_DOOR.w / 2).toBe(BOSS_SIZE / 2);
-    expect(BOSS_DOOR.y + BOSS_DOOR.h).toBe(BOSS_WALL_TOP); // down to the wall's base line
-    const name = (d: 'sealed' | 'open') => bossRoomParts('floor_base_01', BOSS_SIZE, d).find((p) => p.name.startsWith('boss_door_01'))?.name;
-    expect(name('sealed')).toBeUndefined(); // board-hd-07: sealed, the gate is the wall itself
-    expect(name('open')).toBe('boss_door_01_open');
+    expect(BOSS_DOOR.y + BOSS_DOOR.h).toBe(65); // down to wall B's sill row
+    expect(FLARE_RECT.x + FLARE_RECT.w / 2).toBe(BOSS_SIZE / 2); // both eye panels, mirrored round the axis
+    const names = (d: 'sealed' | 'open') => bossRoomParts('floor_base_01', BOSS_SIZE, d).filter((p) => p.name.startsWith('boss_door_02') || p.name === FLARE_NAME).map((p) => p.name);
+    expect(names('sealed')).toEqual([]); // board-hd-07: sealed, the gate is the wall itself
+    expect(names('open')).toEqual(['boss_door_02_f16', 'boss_eyes_02_lit']); // parted, the eyes still lit
   });
 });
 
@@ -433,11 +434,12 @@ describe('boss exit door reveal sequence (boss-exit-door-02, owner brief 2026-09
     expect(speed(0.4)).toBeCloseTo(speed(0.7), 5); // steady middle
     expect(speed(0.97)).toBeLessThan(speed(0.5) * 0.3); // eases into the open position
     expect(slabLift(1)).toBe(1);
-    expect(exitDoorAt(EXIT_DOOR_MS)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, flare: 0, flash: 0, dust: false, open: true });
+    expect(exitDoorAt(EXIT_DOOR_MS)).toMatchObject({ frame: EXIT_DOOR_FRAMES.length - 1, flare: 1, flash: 0, dust: false, open: true });
+    for (let t = AT.jolt; t <= EXIT_DOOR_MS; t += 10) expect(exitDoorAt(t).flare).toBe(1); // once woken, the eyes stay lit
     expect(EXIT_DOOR_FRAMES).toHaveLength(EXIT_DOOR_LIFT + 1);
   });
   it('while opening, the static door part is left out (the renderer plays the frames)', () => {
-    expect(bossRoomParts('floor_base_01', BOSS_SIZE, 'opening').some((p) => p.name.startsWith('boss_door_01'))).toBe(false);
+    expect(bossRoomParts('floor_base_01', BOSS_SIZE, 'opening').some((p) => p.name.startsWith('boss_door_02'))).toBe(false);
   });
 });
 

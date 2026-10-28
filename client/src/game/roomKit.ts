@@ -332,9 +332,10 @@ export const SUNGLOW_FRAMES = [1, 2, 3, 4, 5, 4, 3, 2].map((l) => `boss_sunglow_
 export const SUNGLOW_FPS = 4;
 /** Where the glow overlay sits: its authored box (x 74, y 3, 20 × 13 inside the 168 × 24 wall) on screen. */
 export const SUNGLOW_RECT = { x: WALL + 74 * 2, y: 3 * 2, w: 40, h: 26 } as const;
-/** The orb's big flare during the exit door's reveal (boss-exit-door): `boss_sunglow_01_flare`, authored (68, 0) of the wall. */
-export const FLARE_NAME = 'boss_sunglow_01_flare';
-export const FLARE_RECT = { x: WALL + 68 * 2, y: 0, w: 64, h: 40 } as const;
+/** board-hd-08 (owner 2026-10-28: "the glowing wall"): the unlock beat — the two Eye of Horus panels beside the gate light
+ * up turquoise (scripts/boss-door-02.mjs), at wall (93, 25) of boss_wall_top_03; they stay lit once the gate is open. */
+export const FLARE_NAME = 'boss_eyes_02_lit';
+export const FLARE_RECT = { x: WALL + 93, y: 25, w: 150, h: 31 } as const;
 export const BOSS_BRAZIERS: readonly { x: number; y: number }[] = [-1, 1].map((side) => ({
   x: side < 0 ? BOSS_DAIS.x - 24 - BOSS_BRAZIER : BOSS_DAIS.x + BOSS_DAIS.w + 24,
   y: BOSS_DAIS.y + BOSS_DAIS.h / 2 - BOSS_BRAZIER / 2,
@@ -356,12 +357,13 @@ export function tileRun(start: number, length: number, period: number, phase = 0
   return out;
 }
 
-/** The hidden exit door (boss-exit-door): under the sun disk, over the back wall at authored (66, 13) of boss_wall_top_01. */
-export const BOSS_DOOR = { x: WALL + 2 * 66, y: 2 * 13, w: 72, h: 22 } as const;
+/** The exit door (board-hd-08): wall B's gate panels, x 145–190 rows 23–64 of boss_wall_top_03 (the sill is row 65). */
+export const BOSS_DOOR = { x: WALL + 145, y: 23, w: 46, h: 42 } as const;
 export type ExitDoorState = 'sealed' | 'opening' | 'open';
-/** The slab's frames, sealed → open, 1 screen px apart (scripts/boss-kit.mjs `exitDoor(wall, lift)`, lift 0 … 16 px). */
+/** The gate's frames, sealed → open (board-hd-08, owner: option C, the parting doors — scripts/boss-door-02.mjs): the outer
+ * panels slide 1 px a frame behind the jambs, the middle one sinks into the sill, a dark stair passage behind. */
 export const EXIT_DOOR_LIFT = 16;
-export const EXIT_DOOR_FRAMES = ['boss_door_01_sealed', ...Array.from({ length: EXIT_DOOR_LIFT - 1 }, (_, i) => `boss_door_01_s${String(i + 1).padStart(2, '0')}`), 'boss_door_01_open'];
+export const EXIT_DOOR_FRAMES = Array.from({ length: EXIT_DOOR_LIFT + 1 }, (_, i) => `boss_door_02_f${String(i).padStart(2, '0')}`);
 /**
  * The reveal sequence (boss-exit-door-02, owner brief 2026-09-30: "defeating the boss activated an ancient hidden
  * mechanism"): the boss dies (DEATH: stagger → collapse → break → crumble) → a held breath → the orb wakes (flickers, flares) → the mechanism jolts → the heavy
@@ -395,12 +397,10 @@ const ORB_FLICKER: readonly [number, number][] = [[0.12, 0.45], [0.22, 0.1], [0.
 
 export interface ExitDoorFrame {
   phase: ExitDoorPhase;
-  /** index into EXIT_DOOR_FRAMES = the slab's lift in screen px */
+  /** index into EXIT_DOOR_FRAMES: how far the panels have parted */
   frame: number;
-  /** the orb's flare overlay (0–1) and a second flare layer on top of it (0–1) for the flicker's peaks */
+  /** the eye panels' glow overlay (0–1) and a second layer on top of it (0–1) for the flicker's peaks */
   flare: number; flash: number;
-  /** the seal's red eye on the slab lighting up in answer to the orb (0–1) */
-  seal: number;
   /** the room's offset this instant, whole screen px (jolt ±2, rumble ±1, a 1-px settle thud) */
   offset: { x: number; y: number };
   /** grit sifting from the lintel + chips dropping off the slab while it moves */
@@ -421,15 +421,14 @@ export function exitDoorAt(t: number): ExitDoorFrame {
     flare = level;
     flash = level >= 0.8 ? (u > 0.46 ? 0.35 + 0.35 * ((u - 0.46) / 0.54) : 0.3) : 0;
   } else if (phase === 'jolt') { flare = 1; flash = 0.7; }
-  else if (phase === 'move') { flare = m < 0.2 ? 1 : 1 - 0.6 * ((m - 0.2) / 0.8); flash = Math.max(0, 0.7 * (1 - m / 0.25)); } // the power holds while it starts, then steadies
-  else if (phase === 'settle') flare = 0.4 * (1 - (t - AT.settle) / T.settleMs);
-  const seal = phase === 'jolt' || phase === 'move' ? 1 : phase === 'orb' ? Math.max(0, ((t - AT.orb) / T.orbMs - 0.5) * 2) : 0;
+  else if (phase === 'move') { flare = 1; flash = Math.max(0, 0.7 * (1 - m / 0.25)); } // the peak fades as it starts; the eyes stay lit
+  else if (phase === 'settle' || phase === 'open') flare = 1;
   let x = 0, y = 0;
   const step = (ms: number) => Math.floor(t / ms);
   if (phase === 'jolt') x = [2, -2, 1, -1, 1][Math.min(4, Math.floor((t - AT.jolt) / 40))]!;
   else if (phase === 'move' && m < 0.95) { const h = hash(`rumble:${step(60)}`) % 100; if (h < 40 * (1 - 0.6 * m)) x = h % 2 ? 1 : -1; }
   else if (phase === 'settle' && t - AT.settle < 70) y = 1; // it drops into its housing
-  return { phase, frame, flare, flash, seal, offset: { x, y }, dust: phase === 'move' && m < 0.9, open: phase === 'open' };
+  return { phase, frame, flare, flash, offset: { x, y }, dust: phase === 'move' && m < 0.9, open: phase === 'open' };
 }
 
 export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: ExitDoorState = 'sealed'): Part[] {
@@ -458,10 +457,9 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   // (its top 4 px below the deeper wall's base, where RD drew it in the wall take — never under the wall)
   for (const b of BOSS_BRAZIERS) parts.push({ name: 'boss_brazier_03', x: b.x + (BOSS_BRAZIER - BRAZIER_HD.w) / 2, y: Math.max(b.y + BOSS_BRAZIER - BRAZIER_HD.h, WALL_HD_H + 4), w: BRAZIER_HD.w, h: BRAZIER_HD.h, layer: 'overlay' });
   parts.push({ name: 'boss_wall_top_03', x: WALL, y: 0, w: inner, h: WALL_HD_H, layer: 'wall' }); // one symmetric piece, never walked
-  // the hidden exit under the disk: sealed it IS the wall (board-hd-07: the old sealed overlay was cut from the old wall and
-  // would cover the new frieze); open = the old open gate until board-hd-08 redoes the door; while opening, the renderer
-  // plays EXIT_DOOR_FRAMES
-  if (door === 'open') parts.push({ name: 'boss_door_01_open', ...BOSS_DOOR, layer: 'wall' });
+  // the exit gate: sealed it IS the wall; open = the parted gate's last frame with the eye panels lit (board-hd-08);
+  // while opening, the renderer plays EXIT_DOOR_FRAMES and fades the glow in
+  if (door === 'open') parts.push({ name: EXIT_DOOR_FRAMES[EXIT_DOOR_LIFT]!, ...BOSS_DOOR, layer: 'wall' }, { name: FLARE_NAME, ...FLARE_RECT, layer: 'wall' });
   // board-hd-07 (owner 2026-10-27: "the light orb does not seem to fit"): no sun-glow pulse over the new wall — it was the
   // old wall's disk glow and hid the concept's central figure (SUNGLOW_* stay for board-hd-08)
   // the sides (board-hd-07, owner 2026-10-27: stones without a joint where stacked side pieces met): one stone strip per side

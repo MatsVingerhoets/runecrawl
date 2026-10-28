@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
-import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, SUNGLOW_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
+import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, FLARE_NAME, FLARE_RECT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -168,8 +168,6 @@ interface DoorObj {
   flare: Sprite | null;
   /** a second flare layer over the first: thickens the glow at the flicker's peaks (no additive blend: it leaks in Pixi) */
   flash: Sprite | null;
-  /** the seal's red eye on the slab, lit when the mechanism wakes */
-  seal: Graphics;
   /** one-shot effects already spawned: the jolt's dust burst, the settle puff */
   burst: boolean; puff: boolean;
   /** the defeated boss crumbling onto the dais */
@@ -182,12 +180,10 @@ interface DoorObj {
   lastSpawn: number;
 }
 
-const DUST = [0x896a3e, 0x745c3a, 0x6a512e]; // the wall's own stone tones: dust off the slab and lintel
+const DUST = [0x896a3e, 0x745c3a, 0x6a512e]; // the wall's own stone tones: dust off the lintel and the panels
 const DUST_LIFE = 700;
-const CHIPS = [0x543e23, 0x443118, 0x5f4828]; // darker stone chips off the slab's edges
+const CHIPS = [0x543e23, 0x443118, 0x5f4828]; // darker stone chips ground off the panels' edges
 const PUFF = [0xcbb892, 0xbfa981, 0xd8c7a3, 0xb39c74]; // pale stone dust: well lighter than the floor so the impact reads
-const SEAL_EYE = { x: 34, y: 10, w: 4, h: 2 }; // the cartouche's red eye on the sealed slab, px inside BOSS_DOOR
-const SEAL_LIT = 0xe07c46, SEAL_HALO = 0xb8562f;
 
 /** Plays each opening door from its start time: slab frame, orb flare, rumble shake, dust (ticket boss-exit-door). */
 /** A room light that breathes (crypt-06): its sprite, the light and its subject, and the step shown last. */
@@ -327,10 +323,6 @@ function doorTicker(scene: Scene) {
       d.slab.texture = tex(EXIT_DOOR_FRAMES[at.frame]!);
       if (d.flare) d.flare.alpha = at.flare;
       if (d.flash) d.flash.alpha = at.flash;
-      // the seal's eye rides up with the slab and disappears behind the lintel
-      const eyeY = BOSS_DOOR.y + SEAL_EYE.y - at.frame;
-      d.seal.position.set(BOSS_DOOR.x + SEAL_EYE.x, eyeY);
-      d.seal.alpha = eyeY >= BOSS_DOOR.y + 4 ? at.seal : 0; // halo included: hidden once it reaches the lintel
       if (d.crumble) { // its sections stagger, sink and split; then block by block it crumbles onto the heap
         const lit = deathLit(t);
         if (lit !== d.crumble.lit) { d.crumble.lit = lit; for (const c of d.crumble.pieces) c.s.texture = lit ? c.live : c.dead; } // the light gutters out
@@ -374,27 +366,28 @@ function doorTicker(scene: Scene) {
         d.dust.addChild(g);
         d.motes.push({ ...m, g, born: now });
       };
-      const slabX = () => BOSS_DOOR.x + 6 + Math.floor(Math.random() * ((BOSS_DOOR.w - 12) / 2)) * 2;
+      // board-hd-08: the gate parts — grit sifts from the lintel (the row above the panels), the middle panel grinds into
+      // the sill (chips at its foot), the outer panels scrape past the jambs (chips at the jamb edges)
+      const lintel = BOSS_DOOR.y - 2, sill = BOSS_DOOR.y + BOSS_DOOR.h - 2, mid = BOSS_DOOR.x + BOSS_DOOR.w / 2;
+      const gateX = () => BOSS_DOOR.x + 2 + Math.floor(Math.random() * ((BOSS_DOOR.w - 4) / 2)) * 2;
+      const chipX = () => { const r = Math.random(); return r < 0.5 ? mid - 8 + Math.floor(Math.random() * 8) * 2 : r < 0.75 ? BOSS_DOOR.x : BOSS_DOOR.x + BOSS_DOOR.w - 2; };
       if (!d.burst && t >= EXIT_DOOR_AT.jolt && t < EXIT_DOOR_AT.move + 200) { // the mechanism jolts: grit shaken out of the seams
         d.burst = true;
         for (let i = 0; i < 14; i++) {
-          const top = i % 2 === 0, px = slabX();
+          const top = i % 2 === 0, px = gateX();
           spawn(DUST, top
-            ? { x: px, y: BOSS_DOOR.y + 2, vx: 0, vy: 0.02 + Math.random() * 0.015, life: DUST_LIFE }
-            : { x: px, y: BOSS_DOOR.y + BOSS_DOOR.h - 2, vx: (px < BOSS_DOOR.x + BOSS_DOOR.w / 2 ? -1 : 1) * (0.015 + Math.random() * 0.02), vy: 0.006, life: DUST_LIFE });
+            ? { x: px, y: lintel, vx: 0, vy: 0.02 + Math.random() * 0.015, life: DUST_LIFE }
+            : { x: px, y: sill, vx: (px < mid ? -1 : 1) * (0.015 + Math.random() * 0.02), vy: 0.006, life: DUST_LIFE });
         }
       }
-      if (at.dust && now - d.lastSpawn > 70) { // while it grinds: grit sifts from the lintel, now and then a chip drops off the slab's edge
+      if (at.dust && now - d.lastSpawn > 70) { // while it grinds: grit sifts from the lintel, now and then a chip off a panel's edge
         d.lastSpawn = now;
-        spawn(DUST, { x: slabX(), y: BOSS_DOOR.y + 3, vx: 0, vy: 0.028, life: DUST_LIFE });
-        if (Math.random() < 0.35) {
-          const edge = BOSS_DOOR.y + 2 + 18 - at.frame; // the slab's lower edge
-          spawn(CHIPS, { x: slabX(), y: Math.min(edge, BOSS_DOOR.y + BOSS_DOOR.h - 4), vx: (Math.random() - 0.5) * 0.02, vy: 0, grav: 0.0007, floor: BOSS_DOOR.y + BOSS_DOOR.h + 2 + Math.floor(Math.random() * 3) * 2, life: 900 });
-        }
+        spawn(DUST, { x: gateX(), y: lintel, vx: 0, vy: 0.028, life: DUST_LIFE });
+        if (Math.random() < 0.35) spawn(CHIPS, { x: chipX(), y: sill - 2, vx: (Math.random() - 0.5) * 0.02, vy: 0, grav: 0.0007, floor: sill + 4 + Math.floor(Math.random() * 3) * 2, life: 900 });
       }
-      if (!d.puff && t >= EXIT_DOOR_AT.settle) { // it drops into its housing: a last puff off the lintel
+      if (!d.puff && t >= EXIT_DOOR_AT.settle) { // the panels lock home: a last puff off the lintel and the sill
         d.puff = true;
-        for (let i = 0; i < 8; i++) spawn(DUST, { x: slabX(), y: BOSS_DOOR.y + 2, vx: (Math.random() - 0.5) * 0.02, vy: 0.012, life: DUST_LIFE });
+        for (let i = 0; i < 8; i++) spawn(DUST, { x: gateX(), y: i % 2 ? lintel : sill, vx: (Math.random() - 0.5) * 0.02, vy: 0.012, life: DUST_LIFE });
       }
       d.motes = d.motes.filter((m) => {
         const age = now - m.born;
@@ -729,6 +722,7 @@ function bossRoom(o: { x: number; y: number }, floor: string, key: string, tint 
     const p = partSprite(part);
     p.position.set(part.x, part.y);
     p.tint = tint;
+    p.label = part.name; // the exit door's frames go right over the back wall
     c.addChild(p);
   }
   return c;
@@ -1105,27 +1099,24 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       const slab = sprite(EXIT_DOOR_FRAMES[0]!);
       slab.position.set(BOSS_DOOR.x, BOSS_DOOR.y);
       slab.tint = KIT_TINT[lab.theme];
-      const glowAt = bossC.children.findIndex((ch) => ch instanceof AnimatedSprite && ch.position.x === SUNGLOW_RECT.x && ch.position.y === SUNGLOW_RECT.y);
-      bossC.addChildAt(slab, glowAt >= 0 ? glowAt : bossC.children.length); // under the disk's glow, like the static door part
-      const seal = new Graphics() // the eye lit, with a faint 2-px halo round it
-        .rect(-2, -2, SEAL_EYE.w + 4, SEAL_EYE.h + 4).fill({ color: SEAL_HALO, alpha: 0.45 })
-        .rect(0, 0, SEAL_EYE.w, SEAL_EYE.h).fill({ color: SEAL_LIT });
-      seal.alpha = 0;
-      bossC.addChildAt(seal, bossC.getChildIndex(slab) + 1); // on the slab, under everything in front of the wall
+      const wallTop = bossC.getChildByLabel('boss_wall_top_03');
+      bossC.addChildAt(slab, wallTop ? bossC.getChildIndex(wallTop) + 1 : bossC.children.length); // on the wall, under the sides and the boss
       let flare: Sprite | null = null, flash: Sprite | null = null;
-      if (hasArt(FLARE_NAME)) { // the orb wakes: its big flare on top of the pulse, sputtering on, then a second layer at the peaks
+      if (hasArt(FLARE_NAME)) { // the eye panels wake: they sputter on, then a second layer at the peaks (board-hd-08)
         flare = sprite(FLARE_NAME);
         flare.position.set(FLARE_RECT.x, FLARE_RECT.y);
         flare.alpha = 0;
-        bossC.addChild(flare);
+        flare.tint = KIT_TINT[lab.theme];
+        bossC.addChildAt(flare, bossC.getChildIndex(slab) + 1);
         flash = sprite(FLARE_NAME);
         flash.position.set(FLARE_RECT.x, FLARE_RECT.y);
         flash.alpha = 0;
-        bossC.addChild(flash);
+        flash.tint = KIT_TINT[lab.theme];
+        bossC.addChildAt(flash, bossC.getChildIndex(flare) + 1);
       }
       const dust = new Container();
       bossC.addChild(dust);
-      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, flare, flash, seal, burst: false, puff: false, crumble, dust, motes: [], lastSpawn: 0 });
+      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, flare, flash, burst: false, puff: false, crumble, dust, motes: [], lastSpawn: 0 });
     }
     const alc = new Container();
     alc.position.set(a.x, a.y);

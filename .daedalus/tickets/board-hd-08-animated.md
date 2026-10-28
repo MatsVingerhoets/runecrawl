@@ -2,7 +2,7 @@
 title: Quote and redo the animated ToA pieces in HD
 status: doing
 created: 2026-10-11
-updated: 2026-10-27
+updated: 2026-10-28
 ---
 
 Boss door frames, the Warden (idle + death parts) and the portal: priced separately before anything is spent. Blocked by: board-hd-07-boss-room.
@@ -19,3 +19,5 @@ Acceptance criteria:
 3. Warden in HD — today half-size (84 × 100 at 2×): one RD still ($0.18, room + old Warden as reference) + RD idle 8 frames ($0.14); death parts cut from the still by script ($0). ≈ $0.32 if the first takes land.
 4. Portal — already native resolution (56 × 68 at 1×): no redo unless the owner wants it.
 Awaiting the owner's pick / OK.
+
+2026-10-28: owner picked item 1 (exit door), option C (the parting doors) + "the glowing wall". Built free by script (`scripts/boss-door-02.mjs`, $0): `boss_door_02_f00…f16` (46 × 42, wall B's gate panels x 145–190 rows 23–64) — the outer panels slide 1 px a frame behind the jambs, the middle one sinks into the sill, a dark stair passage behind; `boss_eyes_02_lit` (150 × 31) — both Eye of Horus panels lit turquoise with a soft halo, sputtering on in the orb beat and staying lit (also in the static open state). The old red seal eye, the orb flare and `boss_door_01_*` are no longer used. Dust/chips moved to the new lintel / sill / jamb edges. Live: /preview?scene=boss-door (2nd labyrinth, right). Awaiting the owner's look; not yet confirmed: warm light from the opening, more dust.
