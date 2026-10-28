@@ -478,6 +478,24 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
 }
 
 /**
+ * The HD Warden's hover (board-hd-08 item 3, owner 2026-10-28: "now we need the hover idle and shadow"): the boss portal's
+ * float — 0–6 px up and down, eased at both ends (0.5 − 0.5·cos), a 2-s loop, whole screen px (owner: the portal float is
+ * the smooth one, "blocky" = steps too far apart) — over a two-tone oval shadow on the dais that shrinks and fades as it rises (darker than the portal's: the boss dais
+ * is lit, so 0.59 barely showed).
+ */
+export const WARDEN_HOVER = { lift: 6, periodMs: 2000, rest: 10, shadow: { rx: 28, ry: 5, alpha: 0.75, dy: -6 } } as const;
+/** Screen px above its resting height at `t` ms (0 at t = 0, 6 at half a loop). */
+export function hoverLift(t: number): number {
+  const rise = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / WARDEN_HOVER.periodMs);
+  return Math.round(WARDEN_HOVER.lift * rise);
+}
+/** The shadow for a lift: radii (whole px) and core alpha; the rim is drawn at 55 % of it. Same rates as the portal's. */
+export function hoverShadow(lift: number): { rx: number; ry: number; alpha: number } {
+  const { rx, ry, alpha } = WARDEN_HOVER.shadow;
+  return { rx: Math.round(rx - 0.8 * lift), ry: Math.max(2, Math.round(ry - 0.3 * lift)), alpha: alpha - 0.05 * lift };
+}
+
+/**
  * The portal (art/PORTAL.md, portal kit 1): a theme-neutral animated rune ring with a swirling centre, lying on the
  * floor in the MIDDLE of the room (owner) — nudged 8 px above the floor centre so its ring ends above the label band.
  * It floats 0–6 px up and down over a shadow on the floor (owner). 56 × 68 on screen (a 48-px ring, 4 px of glow, room

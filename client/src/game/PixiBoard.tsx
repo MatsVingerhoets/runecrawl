@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
-import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre } from './roomKit';
+import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, hoverLift, hoverShadow } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -129,6 +129,8 @@ interface Scene {
   scarabObjs: { sprite: Sprite; state: ScarabState }[];
   /** board-hd-06: this draw's dust layers over the entrance rooms' sunlight shafts, driven by moteTicker */
   moteObjs: { g: Graphics; tint: number }[];
+  /** board-hd-08: this draw's hovering Warden (sprite at rest y) and its shadow on the dais, driven by hoverTicker */
+  hoverObjs: { sprite: Sprite; restY: number; shadow: Graphics; cx: number; cy: number }[];
   /** the speech bubble layer (screen space, over the board) and where our hero's head tops out this draw (world px) */
   speech: { layer: Container; id: number | null; heroTop: { x: number; y: number } | null; hide: number | null;
     /** the bubble's anchor (tail tip) inside its box, and the last remark that already faded (never shown again) */
@@ -260,6 +262,30 @@ function moteTicker(scene: Scene) {
       m.g.clear();
       for (const p of motesAt(now)) if (p.alpha > 0) m.g.rect(p.x, p.y, 1, 1).fill({ color: MOTES.color, alpha: p.alpha });
       m.g.tint = m.tint;
+    }
+  };
+}
+
+/** board-hd-08: the HD Warden's hover — the portal's float (roomKit WARDEN_HOVER) on the clock, its shadow redrawn per px of lift. */
+function hoverTicker(scene: Scene) {
+  let last = -1;
+  return () => {
+    const lift = hoverLift(performance.now());
+    if (lift === last && scene.hoverObjs.every((h) => h.shadow.width > 0)) return;
+    last = lift;
+    const { rx, ry, alpha } = hoverShadow(lift);
+    for (const h of scene.hoverObjs) {
+      if (h.sprite.destroyed || h.shadow.destroyed) continue;
+      h.sprite.y = h.restY - lift;
+      h.shadow.clear();
+      for (let dy = -ry; dy <= ry; dy++) { // a pixel-crisp oval: a darker core, a lighter rim
+        const half = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2)));
+        if (half <= 0) continue;
+        const core = Math.abs(dy) < ry * 0.67 ? Math.floor(half * 0.67) : 0; // the core and the rim side by side, never stacked
+        if (core > 0) h.shadow.rect(h.cx - core, h.cy + dy, 2 * core, 1).fill({ color: 0x0e0a06, alpha });
+        const rims: [number, number][] = core > 0 ? [[h.cx - half, half - core], [h.cx + core, half - core]] : [[h.cx - half, 2 * half]];
+        for (const [x0, w] of rims) if (w > 0) h.shadow.rect(x0, h.cy + dy, w, 1).fill({ color: 0x0e0a06, alpha: alpha * 0.55 });
+      }
     }
   };
 }
@@ -502,7 +528,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], moteObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], moteObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -511,6 +537,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       app.ticker.add(trickleTicker(scene));
       app.ticker.add(scarabTicker(scene));
       app.ticker.add(moteTicker(scene));
+      app.ticker.add(hoverTicker(scene));
       app.ticker.add(speechTicker(scene));
       app.ticker.add(runTicker(scene));
       app.ticker.add(visibleTicker(scene));
@@ -827,6 +854,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   scene.trickleObjs = [];
   scene.scarabObjs = [];
   scene.moteObjs = [];
+  scene.hoverObjs = [];
   for (const l of fogPrev.values()) l.mist?.destroy();
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog, doors: scene.doors, scene }; // dev only: lets headless screenshots frame a region exactly
   const anchors = new Map<string, Rect>(); // room → world rect (for frames/tokens)
@@ -1054,10 +1082,14 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // dev: `?warden=hd` previews the HD Warden (board-hd-08 item 3) floating over the dais, untinted, before it is wired in
     const hdWarden = import.meta.env.DEV && new URLSearchParams(window.location.search).get('warden') === 'hd' && hasArt('boss_warden_02');
     if (hdWarden && !noBoss && doorNow === 'sealed') {
+      const shadow = new Graphics(); // on the dais under it, drawn by hoverTicker
+      bossC.addChild(shadow);
       const b = new Sprite(tex('boss_warden_02'));
       b.anchor.set(42 / 88, 1); // its symmetry axis (x ≈ 42.4) on the room's centre, whole pixels
-      b.position.set(BOSS_CONTACT.x, BOSS_CONTACT.y - 10); // levitating: 10 px over the dais
+      const restY = BOSS_CONTACT.y - WARDEN_HOVER.rest; // levitating: 10 px over the dais at its lowest
+      b.position.set(BOSS_CONTACT.x, restY - hoverLift(performance.now()));
       bossC.addChild(b);
+      scene.hoverObjs.push({ sprite: b, restY, shadow, cx: BOSS_CONTACT.x, cy: BOSS_CONTACT.y + WARDEN_HOVER.shadow.dy });
     } else if (bossArt && hasArt(bossArt.sprite) && !noBoss) {
       if (doorNow === 'sealed') {
         const idle = bossArt.idle.every((n) => hasArt(n)) ? bossArt.idle : [bossArt.sprite];
