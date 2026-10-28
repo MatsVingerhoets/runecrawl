@@ -14,13 +14,13 @@
 const LOOPS = [
   ['A — scripted (mine, 6 frames, 6 fps)', 'brazier-script-frames.png', 6, 6],
   ['B — RD take 1, raw (8 frames, 8 fps)', 'brazier-rdraw-frames.png', 8, 8],
-  ['C — RD take 1, bowl restored to the still (8 frames, 8 fps)', 'brazier-rd-frames.png', 8, 8],
+  ['C — RD take 1, bowl locked to the still (8 frames, 8 fps)', 'brazier-rd-frames.png', 8, 8],
 ];
 const floor = new Image(); floor.src = 'brazier-floor.png';
 const W = 80, H = 48;
 const views = LOOPS.map(([title, src, n, fps]) => {
   const col = document.createElement('div'); col.innerHTML = `<h4>${title}</h4>`; document.getElementById('row').appendChild(col);
-  const sheet = new Image(); sheet.src = src;
+  const sheet = new Image(); sheet.src = src + '?v=' + Date.now();
   return { sheet, n, fps, cs: [6, 1].map((s) => { const c = document.createElement('canvas'); c.width = W * s; c.height = H * s; col.appendChild(c); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; }) };
 });
 function draw(now) {
