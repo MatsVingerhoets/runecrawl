@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Warden idle — board-hd-08</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 6px 0 20px; background: #6b5240; }
+  .row { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+  h4 { margin: 0; }
+</style></head>
+<body>
+<h3>Tumeken's Warden — RD idle take 1 (8 frames, 8 fps) next to the still</h3>
+<p>Big: 4×. Small: 1× (board size). Both hover like on the board (0–6 px, 2 s).</p>
+<div class="row" id="row"></div>
+<script>
+const W = 112, H = 104;
+const LOOPS = [
+  ['Still (today)', 'warden-still-112.png', 1, 2, 1],
+  ['RD idle take 1, raw', 'warden-idle-take1-sheet.png?v=' + Date.now(), 8, 2, 8],
+];
+const views = LOOPS.map(([title, src, n, cols, fps]) => {
+  const col = document.createElement('div'); col.innerHTML = `<h4>${title}</h4>`; document.getElementById('row').appendChild(col);
+  const img = new Image(); img.src = src;
+  return { img, n, cols, fps, cs: [4, 1].map((s) => { const c = document.createElement('canvas'); c.width = W * s; c.height = (H + 8) * s; col.appendChild(c); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; }) };
+});
+function draw(now) {
+  const lift = Math.round(6 * (0.5 - 0.5 * Math.cos((2 * Math.PI * now) / 2000)));
+  for (const v of views) {
+    const f = Math.floor(now / (1000 / v.fps)) % v.n;
+    for (const { g, s } of v.cs) {
+      g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, W, H + 8);
+      g.drawImage(v.img, (f % v.cols) * W, Math.floor(f / v.cols) * H, W, H, 0, 6 - lift, W, H);
+    }
+  }
+  requestAnimationFrame(draw);
+}
+Promise.all(views.map((v) => v.img.decode())).then(() => requestAnimationFrame(draw));
+</script>
+</body></html>

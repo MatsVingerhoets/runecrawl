@@ -1,0 +1,2 @@
+saved art/gen/candidates/warden/warden-idle-take1-0.png
+{"status":"succeeded","task_id":"2be0e138-a483-434a-8491-f5ba119e3ebb","created_at":1793227129,"updated_at":1793227218,"result":{"created_at":1793227218,"credit_cost":1,"balance_cost":0.14,"output_urls":[],"model":"rd_fast","remaining_credits":0,"remaining_balance":5.62,"request_id":"2be0e138-a483-434a-8491-f5ba119e3ebb","outputs_retained_until":1793313529}}
