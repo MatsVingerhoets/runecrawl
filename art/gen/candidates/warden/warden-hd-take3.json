@@ -1,0 +1,14 @@
+{
+ "prompt": "The same monster as the first reference image, Tumeken's Warden, redrawn smaller: keep its exact design, colours, pose and pixel style \u2014 the gold-and-black banded headdress with a small spike, one red eye, gold shoulder plates, dark grey stone body, red cracks on the chest, huge skull-studded stone fists hanging low, no legs, a glowing red crystal core with small stone chunks floating below. The whole figure about 88 pixels wide and 80 pixels tall, in the middle of the image with an empty white border on every side, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 104,
+ "height": 96,
+ "num_images": 1,
+ "remove_bg": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@warden-hd-fix-ref.png",
+  "@style-ref-thurgo.png",
+  "@style-ref-duradel.png"
+ ]
+}
