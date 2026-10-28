@@ -312,10 +312,13 @@ export const BOSS_PILLARS: readonly { x: number; y: number; broken: boolean }[] 
 );
 /** Braziers (boss kit 5): 32 px, either side of the dais at its mid-height, 24 px clear of it. */
 export const BOSS_BRAZIER = 32;
-/** The HD brazier's fire loop (board-hd-08, owner 2026-10-28: "lets go with the braziers first"): scripted from the still
- * (scripts/boss-brazier-fire.mjs) — the tongue sways and breathes, sparks rise, the coals flicker; frame 0 = the still. */
-export const BRAZIER_FRAMES = Array.from({ length: 6 }, (_, i) => `boss_brazier_03_f${i}`);
-export const BRAZIER_FPS = 6;
+/** The HD brazier's fire loop (board-hd-08, owner 2026-10-28: picked loop C): RD subtle_motion take 1 cut by
+ * scripts/boss-brazier-rd.mjs — RD's flame, coals and sparks, the bowl locked to the still; 28 × 37, one row taller
+ * than the still for the highest spark. (The scripted loop boss_brazier_03_f* from scripts/boss-brazier-fire.mjs stays as art.) */
+export const BRAZIER_FRAMES = Array.from({ length: 8 }, (_, i) => `boss_brazier_03_rd_f${i}`);
+export const BRAZIER_FPS = 8;
+/** Rows the fire frames add above the still (sparks); the bowl stays where the still sits. */
+export const BRAZIER_FIRE_TOP = 1;
 /** board-hd-07: the brazier cut from the RD boss-room concept (scripts/boss-concept-cut.mjs). */
 export const BRAZIER_HD = { w: 28, h: 36 } as const;
 /** board-hd-07 concept: the dais and pillar block cut from the same RD concept (scripts/boss-concept-cut.mjs). */
@@ -455,7 +458,7 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   // (a slow fire loop; the two start half a loop apart so they never flicker in step)
   // board-hd-07: the RD concept's brazier (28 × 36), centred on its 32-px spot with its base on the spot's bottom edge
   // (its top 4 px below the deeper wall's base, where RD drew it in the wall take — never under the wall)
-  BOSS_BRAZIERS.forEach((b, i) => parts.push({ name: BRAZIER_FRAMES[0]!, x: b.x + (BOSS_BRAZIER - BRAZIER_HD.w) / 2, y: Math.max(b.y + BOSS_BRAZIER - BRAZIER_HD.h, WALL_HD_H + 4), w: BRAZIER_HD.w, h: BRAZIER_HD.h, layer: 'overlay', frames: BRAZIER_FRAMES, fps: BRAZIER_FPS, phase: i * 3 }));
+  BOSS_BRAZIERS.forEach((b, i) => parts.push({ name: BRAZIER_FRAMES[0]!, x: b.x + (BOSS_BRAZIER - BRAZIER_HD.w) / 2, y: Math.max(b.y + BOSS_BRAZIER - BRAZIER_HD.h, WALL_HD_H + 4) - BRAZIER_FIRE_TOP, w: BRAZIER_HD.w, h: BRAZIER_HD.h + BRAZIER_FIRE_TOP, layer: 'overlay', frames: BRAZIER_FRAMES, fps: BRAZIER_FPS, phase: i * (BRAZIER_FRAMES.length / 2) }));
   parts.push({ name: 'boss_wall_top_03', x: WALL, y: 0, w: inner, h: WALL_HD_H, layer: 'wall' }); // one symmetric piece, never walked
   // the exit gate: sealed it IS the wall; open = the parted gate's last frame with the eye panels lit (board-hd-08);
   // while opening, the renderer plays EXIT_DOOR_FRAMES and fades the glow in

@@ -1050,7 +1050,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // that stays on the dais (owner, 2026-09-30)
     const bossArt = BOSS_ART[lab.theme];
     let crumble: DoorObj['crumble'] = null;
-    if (bossArt && hasArt(bossArt.sprite)) {
+    const noBoss = import.meta.env.DEV && new URLSearchParams(window.location.search).has('noboss'); // dev: the room without the boss (owner reviews)
+    if (bossArt && hasArt(bossArt.sprite) && !noBoss) {
       if (doorNow === 'sealed') {
         const idle = bossArt.idle.every((n) => hasArt(n)) ? bossArt.idle : [bossArt.sprite];
         const b = new AnimatedSprite(idle.map((n) => tex(n)));

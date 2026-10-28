@@ -286,7 +286,7 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   });
   it('is built from the kit parts plus the boss back wall and its tall corners, with no doors (the only exit is the hidden gate, boss-exit-door)', () => {
     const names = new Set(parts.map((p) => p.name));
-    expect([...names].sort()).toEqual(['boss_brazier_03_f0', 'boss_dais_03', 'boss_path_03', 'boss_pillar_03', 'boss_side_left_02', 'boss_side_right_02', 'boss_wall_bottom_02', 'boss_wall_top_03', 'floor_base_01']);
+    expect([...names].sort()).toEqual(['boss_brazier_03_rd_f0', 'boss_dais_03', 'boss_path_03', 'boss_pillar_03', 'boss_side_left_02', 'boss_side_right_02', 'boss_wall_bottom_02', 'boss_wall_top_03', 'floor_base_01']);
     expect(parts.find((p) => p.name === 'boss_wall_top_03')).toMatchObject({ x: WALL, y: 0, w: BOSS_SIZE - 2 * WALL, h: WALL_HD_H }); // over the floor's top (board-hd-07 junctions)
   });
   it('covers each wall run exactly once, every piece continuing its part from the right source offset (no seams)', () => {
@@ -349,9 +349,9 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
   it('flanks the dais with two braziers, symmetric, clear of the dais and the pillars', () => {
     const gap = (a: Rect, b: Rect) => Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h));
     const dais = parts.find((p) => p.name === 'boss_dais_03')!;
-    const braziers = parts.filter((p) => p.name === 'boss_brazier_03_f0'); // board-hd-07: the RD concept's brazier; board-hd-08: its fire loop
+    const braziers = parts.filter((p) => p.name === 'boss_brazier_03_rd_f0'); // board-hd-07: the RD concept's brazier; board-hd-08: its fire loop (RD, loop C)
     expect(braziers).toHaveLength(2);
-    expect(braziers.map((b) => [b.frames, b.fps, b.phase])).toEqual([[BRAZIER_FRAMES, 6, 0], [BRAZIER_FRAMES, 6, 3]]); // out of step
+    expect(braziers.map((b) => [b.frames, b.fps, b.phase])).toEqual([[BRAZIER_FRAMES, 8, 0], [BRAZIER_FRAMES, 8, 4]]); // out of step
     expect(braziers[0]!.x + braziers[0]!.w / 2 + braziers[1]!.x + braziers[1]!.w / 2).toBe(BOSS_SIZE);
     for (const b of braziers) {
       expect(gap(b, dais)).toBeGreaterThanOrEqual(24);

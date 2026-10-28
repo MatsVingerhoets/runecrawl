@@ -13065,6 +13065,71 @@
       "optional": true
     },
     {
+      "name": "boss_brazier_03_rd_f0",
+      "file": "boss_brazier_03_rd_f0.png",
+      "w": 28,
+      "h": 37,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the brazier fire loop the owner picked (loop C): RD subtle_motion take 1 (PROMPTS row 98), bowl locked to the still by scripts/boss-brazier-rd.mjs; 1 row above the still for sparks."
+    },
+    {
+      "name": "boss_brazier_03_rd_f1",
+      "file": "boss_brazier_03_rd_f1.png",
+      "w": 28,
+      "h": 37,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_brazier_03_rd_f2",
+      "file": "boss_brazier_03_rd_f2.png",
+      "w": 28,
+      "h": 37,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_brazier_03_rd_f3",
+      "file": "boss_brazier_03_rd_f3.png",
+      "w": 28,
+      "h": 37,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_brazier_03_rd_f4",
+      "file": "boss_brazier_03_rd_f4.png",
+      "w": 28,
+      "h": 37,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_brazier_03_rd_f5",
+      "file": "boss_brazier_03_rd_f5.png",
+      "w": 28,
+      "h": 37,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_brazier_03_rd_f6",
+      "file": "boss_brazier_03_rd_f6.png",
+      "w": 28,
+      "h": 37,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_brazier_03_rd_f7",
+      "file": "boss_brazier_03_rd_f7.png",
+      "w": 28,
+      "h": 37,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "boss_brazier_01_f1",
       "file": "boss_brazier_01_f1.png",
       "w": 32,
