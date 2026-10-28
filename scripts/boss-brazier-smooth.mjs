@@ -6,6 +6,7 @@
 //  3. in-betweens: between each pair a frame where the lower half of the changed pixels has already moved on, so the
 //     flame grows and falls from its base instead of popping;
 //  4. embers: a few of the still's coal-bed reds glow one tone up, each on its own slow phase.
+//  5. RD's near-white spark (255,241,184) becomes its orange spark tone (owner: "the white pixels in 2 frames").
 // Only the still's and RD's own colours are used. node scripts/boss-brazier-smooth.mjs
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -26,7 +27,7 @@ const base = rd.map((p) => {
     for (let x = 0; x < W; x++) {
       const r = get(p, x, y), s = sp(x, y);
       const c = y >= 17 && y <= 21 ? s : y >= 11 && y <= 16 && !FLAME.has(key(r)) && !FLAME.has(key(s)) ? s : r;
-      o.data.set(c, (y * W + x) * 4);
+      o.data.set(key(c) === '255,241,184' ? [247, 168, 56, 255] : c, (y * W + x) * 4);
     }
   return o;
 });
