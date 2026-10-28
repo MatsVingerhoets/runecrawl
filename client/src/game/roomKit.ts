@@ -314,9 +314,10 @@ export const BOSS_PILLARS: readonly { x: number; y: number; broken: boolean }[] 
 export const BOSS_BRAZIER = 32;
 /** The HD brazier's fire loop (board-hd-08, owner 2026-10-28: picked loop C): RD subtle_motion take 1 cut by
  * scripts/boss-brazier-rd.mjs — RD's flame, coals and sparks, the bowl locked to the still; 28 × 37, one row taller
- * than the still for the highest spark. (The scripted loop boss_brazier_03_f* from scripts/boss-brazier-fire.mjs stays as art.) */
-export const BRAZIER_FRAMES = Array.from({ length: 8 }, (_, i) => `boss_brazier_03_rd_f${i}`);
-export const BRAZIER_FPS = 8;
+ * than the still for the highest spark. Owner: "glitchy" → smoothed by scripts/boss-brazier-smooth.mjs (steady coals, frames
+ * reordered, an in-between per pair, slow embers): 16 frames at 12 fps. (The scripted loop boss_brazier_03_f* from scripts/boss-brazier-fire.mjs stays as art.) */
+export const BRAZIER_FRAMES = Array.from({ length: 16 }, (_, i) => `boss_brazier_03_sm_f${i}`);
+export const BRAZIER_FPS = 12;
 /** Rows the fire frames add above the still (sparks); the bowl stays where the still sits. */
 export const BRAZIER_FIRE_TOP = 1;
 /** board-hd-07: the brazier cut from the RD boss-room concept (scripts/boss-concept-cut.mjs). */
