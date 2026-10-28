@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Brazier fire — board-hd-08</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 8px 0 24px; }
+  .row { display: flex; gap: 32px; align-items: flex-start; }
+</style></head>
+<body>
+<h3>Boss-room brazier fire loop (scripted from the still — scripts/boss-brazier-fire.mjs)</h3>
+<p>6 frames at 6 fps; the two braziers run half a loop apart, as on the board. Left: 6×. Right: 1× (board size) and 3×.</p>
+<div class="row"><canvas id="c6"></canvas><div><canvas id="c1"></canvas><canvas id="c3"></canvas></div></div>
+<script>
+const floor = new Image(), sheet = new Image();
+floor.src = 'brazier-floor.png'; sheet.src = 'brazier-frames.png';
+const W = 96, H = 48;
+const views = [['c6', 6], ['c1', 1], ['c3', 3]].map(([id, s]) => { const c = document.getElementById(id); c.width = W * s; c.height = H * s; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; });
+function draw(now) {
+  const f = Math.floor(now / (1000 / 6));
+  for (const { g, s } of views) {
+    g.setTransform(s, 0, 0, s, 0, 0);
+    for (let x = 0; x < W; x += 48) g.drawImage(floor, x, 0);
+    [[10, 0], [58, 3]].forEach(([x, phase]) => g.drawImage(sheet, ((f + phase) % 6) * 28, 0, 28, 36, x, 8, 28, 36));
+  }
+  requestAnimationFrame(draw);
+}
+Promise.all([floor, sheet].map((i) => i.decode())).then(() => requestAnimationFrame(draw));
+</script>
+</body></html>

@@ -13016,6 +13016,55 @@
       "$comment": "board-hd-07: the brazier cut from the RD boss-room concept (PROMPTS row 91) as drawn (scripts/boss-concept-cut.mjs)."
     },
     {
+      "name": "boss_brazier_03_f0",
+      "file": "boss_brazier_03_f0.png",
+      "w": 28,
+      "h": 36,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD brazier fire loop scripted from boss_brazier_03 (scripts/boss-brazier-fire.mjs): tongue sways, sparks rise, coals flicker; f0 = the still."
+    },
+    {
+      "name": "boss_brazier_03_f1",
+      "file": "boss_brazier_03_f1.png",
+      "w": 28,
+      "h": 36,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_brazier_03_f2",
+      "file": "boss_brazier_03_f2.png",
+      "w": 28,
+      "h": 36,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_brazier_03_f3",
+      "file": "boss_brazier_03_f3.png",
+      "w": 28,
+      "h": 36,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_brazier_03_f4",
+      "file": "boss_brazier_03_f4.png",
+      "w": 28,
+      "h": 36,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_brazier_03_f5",
+      "file": "boss_brazier_03_f5.png",
+      "w": 28,
+      "h": 36,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "boss_brazier_01_f1",
       "file": "boss_brazier_01_f1.png",
       "w": 32,
