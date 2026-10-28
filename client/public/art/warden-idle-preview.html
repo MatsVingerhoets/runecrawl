@@ -7,7 +7,7 @@
   h4 { margin: 0; }
 </style></head>
 <body>
-<h3>Tumeken's Warden — RD idle take 1 (8 frames, 8 fps) next to the still</h3>
+<h3>Tumeken's Warden — RD idle take 1: raw vs cleaned</h3>
 <p>Big: 4×. Small: 1× (board size). Both hover like on the board (0–6 px, 2 s).</p>
 <div class="row" id="row"></div>
 <script>
@@ -15,6 +15,8 @@ const W = 112, H = 104;
 const LOOPS = [
   ['Still (today)', 'warden-still-112.png', 1, 2, 1],
   ['RD idle take 1, raw', 'warden-idle-take1-sheet.png?v=' + Date.now(), 8, 2, 8],
+  ['Cleaned (mouth shut, flicker settled), 8 fps', 'warden-idle-clean-sheet.png?v=' + Date.now(), 8, 2, 8],
+  ['Cleaned, 6 fps (slower breath)', 'warden-idle-clean-sheet.png?v=' + Date.now(), 8, 2, 6],
 ];
 const views = LOOPS.map(([title, src, n, cols, fps]) => {
   const col = document.createElement('div'); col.innerHTML = `<h4>${title}</h4>`; document.getElementById('row').appendChild(col);
