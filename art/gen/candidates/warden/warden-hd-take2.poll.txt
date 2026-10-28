@@ -1,0 +1,2 @@
+saved art/gen/candidates/warden/warden-hd-take2-0.png
+{"status":"succeeded","task_id":"fa32e90b-c52c-4b04-b421-a9427469b62c","created_at":1793220994,"updated_at":1793221086,"result":{"created_at":1793221085,"credit_cost":1,"balance_cost":0.18,"output_urls":[],"model":"rd_pro","remaining_credits":0,"remaining_balance":6.12,"request_id":"fa32e90b-c52c-4b04-b421-a9427469b62c","outputs_retained_until":1793307394}}

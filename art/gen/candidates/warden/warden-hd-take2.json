@@ -1,5 +1,5 @@
 {
- "prompt": "Tumeken's Warden, the final-phase boss of the Tombs of Amascut from Old School RuneScape, the whole figure in the middle of the image with a wide empty white border on every side, facing the viewer in a slight three-quarter view: a huge hulking stone golem floating in the air with no legs, below its chest the body tapers into a glowing red crystal core with three small stone chunks hovering around it; very broad shoulders, long thick arms with two oversized square stone fists hanging low; a dark grey stone body, gold shoulder plates with a few broad black bands, a tall gold-and-black banded pharaoh headdress with a small gold spike on top, one glowing red eye, a few glowing red cracks on the chest; drawn in the same clean bold-outlined pixel style as the reference characters, but a giant monster about twice their height; clean readable shapes, 3-4 tones per material, bold dark outline, no fine stripes or dithering, plain white background",
+ "prompt": "Tumeken's Warden from Old School RuneScape in its final phase, as in the bottom-right render of the sheet: a huge stone golem floating with no legs, its body tapering into a glowing red crystal core with small stone chunks hovering around it; broad shoulders, long arms with oversized skull-studded stone fists hanging low; dark grey stone, gold shoulder plates with broad black bands, a gold-and-black banded pharaoh headdress with a small spike, one red eye, red cracks on the chest. The sheet only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, about twice their height, in the middle with a wide white border, facing the viewer; 3-4 tones per material, bold dark outline, no dithering, plain white background",
  "prompt_style": "rd_pro__default",
  "width": 96,
  "height": 96,
@@ -9,6 +9,7 @@
  "reference_images": [
   "@style-ref-thurgo.png",
   "@style-ref-duradel.png",
-  "@warden-hd-input.png"
+  "@warden-hd-input.png",
+  "@osrs-warden-sheet.png"
  ]
 }
