@@ -1,0 +1,11 @@
+{
+ "prompt": "a giant floating stone golem guardian breathing slowly and menacingly: its massive shoulders and gold shoulder plates rise and fall a little, its huge skull-studded stone fists flex and clench slowly, the red crystal core below its chest pulses brighter and dimmer, the small stone chunks around the core drift slowly around it, its single red eye glows; the whole body stays in the same place and does not bob up or down, the headdress stays still, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 112,
+ "height": 104,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "input_image": "@warden-anim-in.png",
+ "input_palette": "@warden-anim-palette.png",
+ "num_images": 1
+}
