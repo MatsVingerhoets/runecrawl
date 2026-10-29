@@ -102,7 +102,7 @@ heroes, never on the floor.
 | 6 | `board-hd-06` | content: **all** content sprites (owner 2026-10-17) — entrance, chest closed + open, mimic, key, enemies, special-room art | 6 | $1.08 |
 | 7 | `board-hd-07` | boss room: back wall, corners, path, dais, pillars, braziers | 6–8 | $1.44 |
 | 8 | `board-hd-08` | boss door frames + Warden + portal (animations: priced separately first) | — | quote |
-| 10 | `board-hd-10` | floors redone (owner 2026-10-17; scope: ToA only or per board, to agree) | — | quote |
+| 10 | `board-hd-10` | floors redone — closed 2026-10-29: already done in board-hd-01 (owner) | — | $0 |
 | 9 | `board-hd-09` | cleanup: old half-size parts out, docs, captures at 1920 + 1280 | — | $0 |
 
 Static parts ≈ **$5–6**; the animated pieces (#8) are quoted on their own before anything is spent.
