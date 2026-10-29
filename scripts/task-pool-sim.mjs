@@ -4,6 +4,7 @@
 // Rates: OSRS Wiki boss pages (fetched 2026-10-29); kph: wise-old-man server/src/api/modules/efficiency/configs/ehb/main.ehb.ts.
 // node scripts/task-pool-sim.mjs
 import fs from 'node:fs';
+import ExcelJS from 'exceljs';
 
 const REAL = 1.5; // event players take ~1.5× the EHB time (EHB = maxed + efficient) — owner 2026-10-29: "the 1.5 is good for now"
 const TARGET = [10, 14]; // player-hours per room (owner 2026-10-29, teams of 4: "i think i rather have the rooms at 10-14hrs")
@@ -31,7 +32,8 @@ const without = (b, ...x) => all(b).filter((n) => !x.includes(n));
 const need = (items, count = 1, distinct = false) => ({ items: [items].flat(), count, ...(distinct && { distinct }) });
 /** The same requirement, but only drops from this one boss count (family tasks: "2 uniques from each general"). */
 const from = (boss, r) => ({ ...r, from: boss });
-const task = (boss, title, ...options) => ({ boss, title, options });
+/** id = '<boss or family>#<n>': stable across retunes, so the owner's review status (art/task-pool-status.json) stays attached. */
+const task = (id, title, ...options) => ({ id, boss: id.split('#')[0], title, options });
 const VORK_RARE = ['Draconic visage', 'Skeletal visage', 'Jar of Decay'];
 const BANDOS_ARMOUR = ['Bandos chestplate', 'Bandos tassets', 'Bandos boots'];
 const ARMA_ARMOUR = ['Armadyl helmet', 'Armadyl chestplate', 'Armadyl chainskirt'];
@@ -52,73 +54,73 @@ const BARROWS_SLOT = (i) => all('barrows').filter((_, j) => j % 4 === i); // per
  * Requirement: need(items, count) = that many of them in total; need(items, count, true) = that many DIFFERENT ones.
  */
 const TASKS = [
-  task('zulrah', 'Zulrah: 3 uniques', [need(all('zulrah'), 3)]),
-  task('zulrah', 'Zulrah: a Tanzanite fang and a Magic fang, or a Serpentine visage', [need('Tanzanite fang'), need('Magic fang')], [need('Serpentine visage')]),
-  task('vorkath', "Vorkath: 6 Vorkath's heads", [need("Vorkath's head", 6)]),
-  task('vorkath', 'Vorkath: 9 heads, or a Dragonbone necklace and a head, or a visage or the jar', [need("Vorkath's head", 9)], [need('Dragonbone necklace'), need("Vorkath's head")], [need(VORK_RARE)]),
-  task('graardor', 'Bandos: 3 armour pieces and a godsword shard', [need(BANDOS_ARMOUR, 3), need(GS_SHARDS)]),
-  task('kq', 'Kalphite Queen: a Dragon pickaxe and 2 Kq heads, or 10 Dragon 2h swords', [need('Dragon pickaxe'), need('Kq head', 2)], [need('Dragon 2h sword', 10)]),
-  task('muspah', 'Phantom Muspah: 2 Venator shards and 2 Ancient icons', [need('Venator shard', 2), need('Ancient icon', 2)]),
-  task('muspah', 'Phantom Muspah: 8 uniques', [need(all('muspah'), 8)]),
-  task('vardorvis', 'Vardorvis: a big unique, or 2 Chromium ingots', [need(VARD_BIG)], [need('Chromium ingot', 2)]),
-  task('vardorvis', 'Vardorvis: 4 Blood quartz, or a big unique', [need('Blood quartz', 4)], [need(VARD_BIG)]),
-  task('duke', 'Duke Sucellus: a big unique and an Ice quartz, or 3 Chromium ingots and 2 Ice quartz', [need(DUKE_BIG), need('Ice quartz')], [need('Chromium ingot', 3), need('Ice quartz', 2)]),
-  task('duke', 'Duke Sucellus: a Magus vestige or the Eye of the Duke, or 2 Chromium ingots and an Ice quartz', [need(['Magus vestige', 'Eye of the Duke'])], [need('Chromium ingot', 2), need('Ice quartz')]),
-  task('barrows', 'Barrows: 3 Barrows weapons', [need(BARROWS_WEAPONS, 3)]),
-  task('araxxor', 'Araxxor: 2 Noxious pieces, or an Araxyte fang and an Araxyte head', [need(BOSSES.araxxor.set.pieces, 2)], [need('Araxyte fang'), need('Araxyte head')]),
-  task('araxxor', 'Araxxor: 2 Noxious pieces and 2 Araxyte heads, or an Araxyte fang', [need(BOSSES.araxxor.set.pieces, 2), need('Araxyte head', 2)], [need('Araxyte fang')]),
-  task('zilyana', 'Commander Zilyana: an Armadyl crossbow and a Saradomin hilt, or 7 Saradomin swords', [need('Armadyl crossbow'), need('Saradomin hilt')], [need('Saradomin sword', 7)]),
-  task('kreearra', "Kree'arra: 3 different armour pieces, or an Armadyl hilt", [need(ARMA_ARMOUR, 3, true)], [need('Armadyl hilt')]),
-  task('kril', "K'ril Tsutsaroth: a Staff of the Dead and a Zamorak hilt, or 8 Zamorakian spears", [need('Staff of the Dead'), need('Zamorak hilt')], [need('Zamorakian spear', 8)]),
-  task('nex', 'Nex: 1 unique', [need(all('nex'))]),
-  task('cerberus', 'Cerberus: 5 uniques', [need(all('cerberus'), 5)]),
-  task('cerberus', 'Cerberus: a Smouldering stone and 2 crystals', [need('Smouldering stone'), need(CERB_CRYSTALS, 2)]),
-  task('hydra', 'Alchemical Hydra: 6 uniques', [need(all('hydra'), 6)]),
-  task('hydra', 'Alchemical Hydra: a Hydra leather or a Hydra tail, and 2 ring pieces', [need(['Hydra leather', 'Hydra tail']), need(HYDRA_RING, 2)]),
-  task('kraken', 'Kraken: 4 uniques', [need(all('kraken'), 4)]),
-  task('kraken', 'Kraken: a Trident of the Seas and 2 Kraken tentacles', [need('Trident of the Seas (full)'), need('Kraken tentacle', 2)]),
-  task('thermy', 'Thermonuclear smoke devil: a Dragon chainbody and 2 Occult necklaces', [need('Dragon chainbody'), need('Occult necklace', 2)]),
-  task('sire', 'Abyssal Sire: 2 Bludgeon pieces and an Abyssal dagger, or an Abyssal whip', [need(BOSSES.sire.set.pieces, 2), need('Abyssal dagger')], [need('Abyssal whip')]),
-  task('sire', 'Abyssal Sire: 4 uniques', [need(all('sire'), 4)]),
-  task('gg', 'Grotesque Guardians: 7 uniques', [need(all('gg'), 7)]),
-  task('gg', 'Grotesque Guardians: a Black tourmaline core, or a Granite hammer and 2 Granite rings', [need('Black tourmaline core')], [need('Granite hammer'), need('Granite ring', 2)]),
-  task('kbd', 'King Black Dragon: 2 Dragon pickaxes, or a Draconic visage', [need('Dragon pickaxe', 2)], [need('Draconic visage')]),
-  task('leviathan', 'The Leviathan: a big unique, or 3 Chromium ingots', [need(LEVI_BIG)], [need('Chromium ingot', 3)]),
-  task('whisperer', 'The Whisperer: a big unique, or 4 Chromium ingots', [need(WHISP_BIG)], [need('Chromium ingot', 4)]),
-  task('whisperer', "The Whisperer: a Siren's staff or a Virtus piece, or 3 Chromium ingots", [need(["Siren's staff", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'])], [need('Chromium ingot', 3)]),
-  task('cg', 'Corrupted Gauntlet: 2 crystal seeds', [need(['Crystal weapon seed', 'Crystal armour seed'], 2)]),
-  task('vetion', "Vet'ion: 7 uniques", [need(all('vetion'), 7)]),
-  task('vetion', "Vet'ion: a Voidwaker blade and a Skull of Vet'ion", [need('Voidwaker blade'), need("Skull of Vet'ion")]),
-  task('venenatis', 'Venenatis: a Voidwaker gem, a Treasonous ring, Fangs of Venenatis and 2 Dragon pickaxes', [need('Voidwaker gem'), need('Treasonous ring'), need('Fangs of Venenatis'), need('Dragon pickaxe', 2)]),
-  task('artio', 'Artio: 5 uniques', [need(all('artio'), 5)]),
-  task('artio', 'Artio: Claws of Callisto and a Dragon pickaxe, or a Tyrannical ring and a Voidwaker hilt', [need('Claws of Callisto'), need('Dragon pickaxe')], [need('Tyrannical ring'), need('Voidwaker hilt')]),
-  task('calvarion', "Calvar'ion: 4 uniques", [need(all('calvarion'), 4)]),
-  task('calvarion', "Calvar'ion: a Skull of Vet'ion, or a Ring of the gods and a Dragon pickaxe", [need("Skull of Vet'ion")], [need('Ring of the gods'), need('Dragon pickaxe')]),
-  task('spindel', 'Spindel: 4 uniques', [need(all('spindel'), 4)]),
-  task('spindel', 'Spindel: Fangs of Venenatis, or a Treasonous ring and a Dragon pickaxe', [need('Fangs of Venenatis')], [need('Treasonous ring'), need('Dragon pickaxe')]),
-  task('scorpia', 'Scorpia: 7 Odium shards, or 7 Malediction shards', [need('Odium shard 3', 7)], [need('Malediction shard 3', 7)]),
-  task('tempoross', 'Tempoross: 3 uniques', [need(all('tempoross'), 3)]),
-  task('tempoross', 'Tempoross: a Big harpoonfish or a Tome of Water, or 2 Fish barrels and 2 Tackle boxes', [need(['Big harpoonfish', 'Tome of Water (empty)'])], [need('Fish barrel', 2), need('Tackle box', 2)]),
-  task('wintertodt', 'Wintertodt: 6 uniques', [need(all('wintertodt'), 6)]),
-  task('wintertodt', 'Wintertodt: 2 Pyromancer pieces, or a Tome of Fire', [need(BOSSES.wintertodt.set.pieces, 2)], [need('Tome of Fire (empty)')]),
-  task('titans', 'Royal Titans: 7 staff crowns', [need(['Fire element staff crown', 'Ice element staff crown'], 7)]),
-  task('doom', 'Doom of Mokhaiotl: 2 uniques', [need(all('doom'), 2)]),
-  task('yama', 'Yama: an Oathplate piece, or 2 Soulflame horns', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs'])], [need('Soulflame horn', 2)]),
-  task('colosseum', 'Fortis Colosseum: 2 different Sunfire pieces and an Echo crystal', [need(BOSSES.colosseum.set.pieces, 2, true), need('Echo crystal')]),
-  task('lunar', 'Moons of Peril: 8 uniques', [need(all('lunar'), 8)]),
-  task('lunar', 'Moons of Peril: 2 Moon weapons and 2 armour pieces', [need(MOON_WEAPONS, 2), need(without('lunar', ...MOON_WEAPONS), 2)]),
-  task('hueycoatl', 'The Hueycoatl: 8 Hueycoatl hides', [need('Hueycoatl hide', 8)]),
-  task('hueycoatl', 'The Hueycoatl: a Dragon hunter wand and 2 Tomes of Earth', [need('Dragon hunter wand'), need('Tome of Earth (empty)', 2)]),
-  task('amoxliatl', 'Amoxliatl: 8 Glacial temotli', [need('Glacial temotli', 8)]),
+  task('zulrah#1', 'Zulrah: 3 uniques', [need(all('zulrah'), 3)]),
+  task('zulrah#2', 'Zulrah: a Tanzanite fang and a Magic fang, or a Serpentine visage', [need('Tanzanite fang'), need('Magic fang')], [need('Serpentine visage')]),
+  task('vorkath#1', "Vorkath: 6 Vorkath's heads", [need("Vorkath's head", 6)]),
+  task('vorkath#2', 'Vorkath: 9 heads, or a Dragonbone necklace and a head, or a visage or the jar', [need("Vorkath's head", 9)], [need('Dragonbone necklace'), need("Vorkath's head")], [need(VORK_RARE)]),
+  task('graardor#1', 'Bandos: 3 armour pieces and a godsword shard', [need(BANDOS_ARMOUR, 3), need(GS_SHARDS)]),
+  task('kq#1', 'Kalphite Queen: a Dragon pickaxe and 2 Kq heads, or 10 Dragon 2h swords', [need('Dragon pickaxe'), need('Kq head', 2)], [need('Dragon 2h sword', 10)]),
+  task('muspah#1', 'Phantom Muspah: 2 Venator shards and 2 Ancient icons', [need('Venator shard', 2), need('Ancient icon', 2)]),
+  task('muspah#2', 'Phantom Muspah: 8 uniques', [need(all('muspah'), 8)]),
+  task('vardorvis#1', 'Vardorvis: a big unique, or 2 Chromium ingots', [need(VARD_BIG)], [need('Chromium ingot', 2)]),
+  task('vardorvis#2', 'Vardorvis: 4 Blood quartz, or a big unique', [need('Blood quartz', 4)], [need(VARD_BIG)]),
+  task('duke#1', 'Duke Sucellus: a big unique and an Ice quartz, or 3 Chromium ingots and 2 Ice quartz', [need(DUKE_BIG), need('Ice quartz')], [need('Chromium ingot', 3), need('Ice quartz', 2)]),
+  task('duke#2', 'Duke Sucellus: a Magus vestige or the Eye of the Duke, or 2 Chromium ingots and an Ice quartz', [need(['Magus vestige', 'Eye of the Duke'])], [need('Chromium ingot', 2), need('Ice quartz')]),
+  task('barrows#1', 'Barrows: 3 Barrows weapons', [need(BARROWS_WEAPONS, 3)]),
+  task('araxxor#1', 'Araxxor: 2 Noxious pieces, or an Araxyte fang and an Araxyte head', [need(BOSSES.araxxor.set.pieces, 2)], [need('Araxyte fang'), need('Araxyte head')]),
+  task('araxxor#2', 'Araxxor: 2 Noxious pieces and 2 Araxyte heads, or an Araxyte fang', [need(BOSSES.araxxor.set.pieces, 2), need('Araxyte head', 2)], [need('Araxyte fang')]),
+  task('zilyana#1', 'Commander Zilyana: an Armadyl crossbow and a Saradomin hilt, or 7 Saradomin swords', [need('Armadyl crossbow'), need('Saradomin hilt')], [need('Saradomin sword', 7)]),
+  task('kreearra#1', "Kree'arra: 3 different armour pieces, or an Armadyl hilt", [need(ARMA_ARMOUR, 3, true)], [need('Armadyl hilt')]),
+  task('kril#1', "K'ril Tsutsaroth: a Staff of the Dead and a Zamorak hilt, or 8 Zamorakian spears", [need('Staff of the Dead'), need('Zamorak hilt')], [need('Zamorakian spear', 8)]),
+  task('nex#1', 'Nex: 1 unique', [need(all('nex'))]),
+  task('cerberus#1', 'Cerberus: 5 uniques', [need(all('cerberus'), 5)]),
+  task('cerberus#2', 'Cerberus: a Smouldering stone and 2 crystals', [need('Smouldering stone'), need(CERB_CRYSTALS, 2)]),
+  task('hydra#1', 'Alchemical Hydra: 6 uniques', [need(all('hydra'), 6)]),
+  task('hydra#2', 'Alchemical Hydra: a Hydra leather or a Hydra tail, and 2 ring pieces', [need(['Hydra leather', 'Hydra tail']), need(HYDRA_RING, 2)]),
+  task('kraken#1', 'Kraken: 4 uniques', [need(all('kraken'), 4)]),
+  task('kraken#2', 'Kraken: a Trident of the Seas and 2 Kraken tentacles', [need('Trident of the Seas (full)'), need('Kraken tentacle', 2)]),
+  task('thermy#1', 'Thermonuclear smoke devil: a Dragon chainbody and 2 Occult necklaces', [need('Dragon chainbody'), need('Occult necklace', 2)]),
+  task('sire#1', 'Abyssal Sire: 2 Bludgeon pieces and an Abyssal dagger, or an Abyssal whip', [need(BOSSES.sire.set.pieces, 2), need('Abyssal dagger')], [need('Abyssal whip')]),
+  task('sire#2', 'Abyssal Sire: 4 uniques', [need(all('sire'), 4)]),
+  task('gg#1', 'Grotesque Guardians: 7 uniques', [need(all('gg'), 7)]),
+  task('gg#2', 'Grotesque Guardians: a Black tourmaline core, or a Granite hammer and 2 Granite rings', [need('Black tourmaline core')], [need('Granite hammer'), need('Granite ring', 2)]),
+  task('kbd#1', 'King Black Dragon: 2 Dragon pickaxes, or a Draconic visage', [need('Dragon pickaxe', 2)], [need('Draconic visage')]),
+  task('leviathan#1', 'The Leviathan: a big unique, or 3 Chromium ingots', [need(LEVI_BIG)], [need('Chromium ingot', 3)]),
+  task('whisperer#1', 'The Whisperer: a big unique, or 4 Chromium ingots', [need(WHISP_BIG)], [need('Chromium ingot', 4)]),
+  task('whisperer#2', "The Whisperer: a Siren's staff or a Virtus piece, or 3 Chromium ingots", [need(["Siren's staff", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'])], [need('Chromium ingot', 3)]),
+  task('cg#1', 'Corrupted Gauntlet: 2 crystal seeds', [need(['Crystal weapon seed', 'Crystal armour seed'], 2)]),
+  task('vetion#1', "Vet'ion: 7 uniques", [need(all('vetion'), 7)]),
+  task('vetion#2', "Vet'ion: a Voidwaker blade and a Skull of Vet'ion", [need('Voidwaker blade'), need("Skull of Vet'ion")]),
+  task('venenatis#1', 'Venenatis: a Voidwaker gem, a Treasonous ring, Fangs of Venenatis and 2 Dragon pickaxes', [need('Voidwaker gem'), need('Treasonous ring'), need('Fangs of Venenatis'), need('Dragon pickaxe', 2)]),
+  task('artio#1', 'Artio: 5 uniques', [need(all('artio'), 5)]),
+  task('artio#2', 'Artio: Claws of Callisto and a Dragon pickaxe, or a Tyrannical ring and a Voidwaker hilt', [need('Claws of Callisto'), need('Dragon pickaxe')], [need('Tyrannical ring'), need('Voidwaker hilt')]),
+  task('calvarion#1', "Calvar'ion: 4 uniques", [need(all('calvarion'), 4)]),
+  task('calvarion#2', "Calvar'ion: a Skull of Vet'ion, or a Ring of the gods and a Dragon pickaxe", [need("Skull of Vet'ion")], [need('Ring of the gods'), need('Dragon pickaxe')]),
+  task('spindel#1', 'Spindel: 4 uniques', [need(all('spindel'), 4)]),
+  task('spindel#2', 'Spindel: Fangs of Venenatis, or a Treasonous ring and a Dragon pickaxe', [need('Fangs of Venenatis')], [need('Treasonous ring'), need('Dragon pickaxe')]),
+  task('scorpia#1', 'Scorpia: 7 Odium shards, or 7 Malediction shards', [need('Odium shard 3', 7)], [need('Malediction shard 3', 7)]),
+  task('tempoross#1', 'Tempoross: 3 uniques', [need(all('tempoross'), 3)]),
+  task('tempoross#2', 'Tempoross: a Big harpoonfish or a Tome of Water, or 2 Fish barrels and 2 Tackle boxes', [need(['Big harpoonfish', 'Tome of Water (empty)'])], [need('Fish barrel', 2), need('Tackle box', 2)]),
+  task('wintertodt#1', 'Wintertodt: 6 uniques', [need(all('wintertodt'), 6)]),
+  task('wintertodt#2', 'Wintertodt: 2 Pyromancer pieces, or a Tome of Fire', [need(BOSSES.wintertodt.set.pieces, 2)], [need('Tome of Fire (empty)')]),
+  task('titans#1', 'Royal Titans: 7 staff crowns', [need(['Fire element staff crown', 'Ice element staff crown'], 7)]),
+  task('doom#1', 'Doom of Mokhaiotl: 2 uniques', [need(all('doom'), 2)]),
+  task('yama#1', 'Yama: an Oathplate piece, or 2 Soulflame horns', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs'])], [need('Soulflame horn', 2)]),
+  task('colosseum#1', 'Fortis Colosseum: 2 different Sunfire pieces and an Echo crystal', [need(BOSSES.colosseum.set.pieces, 2, true), need('Echo crystal')]),
+  task('lunar#1', 'Moons of Peril: 8 uniques', [need(all('lunar'), 8)]),
+  task('lunar#2', 'Moons of Peril: 2 Moon weapons and 2 armour pieces', [need(MOON_WEAPONS, 2), need(without('lunar', ...MOON_WEAPONS), 2)]),
+  task('hueycoatl#1', 'The Hueycoatl: 8 Hueycoatl hides', [need('Hueycoatl hide', 8)]),
+  task('hueycoatl#2', 'The Hueycoatl: a Dragon hunter wand and 2 Tomes of Earth', [need('Dragon hunter wand'), need('Tome of Earth (empty)', 2)]),
+  task('amoxliatl#1', 'Amoxliatl: 8 Glacial temotli', [need('Glacial temotli', 8)]),
   // families (owner 2026-10-29, option B)
-  task('gwd', "God Wars: a unique from each general, and 6 uniques in total (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS)))), need(without('gwd', ...GS_SHARDS), 6)]),
-  task('gwd', 'God Wars: 3 Bandos or Armadyl armour pieces, at least one of each', [need([...BANDOS_ARMOUR, ...ARMA_ARMOUR], 3), need(BANDOS_ARMOUR), need(ARMA_ARMOUR)]),
-  task('dks', 'Dagannoth Kings: 2 of each ring, or 12 rings', [...DK_RINGS.map((n) => need(n, 2))], [need(DK_RINGS, 12)]),
-  task('dks', 'Dagannoth Kings: 9 rings, at least one of each', [need(DK_RINGS, 9), need(DK_RINGS, 4, true)]),
-  task('dt2', 'Desert Treasure II: a Blood quartz and an Ice quartz', [need('Blood quartz'), need('Ice quartz')]),
-  task('wildy', "Wilderness: Claws of Callisto, a Skull of Vet'ion, Fangs of Venenatis and 2 Dragon pickaxes", [need('Claws of Callisto'), need("Skull of Vet'ion"), need('Fangs of Venenatis'), need('Dragon pickaxe', 2)]),
-  task('wildy', 'Wilderness: 2 different Voidwaker pieces and 2 Dragon pickaxes', [need(['Voidwaker hilt', 'Voidwaker blade', 'Voidwaker gem'], 2, true), need('Dragon pickaxe', 2)]),
-  task('barrows', 'Barrows: 2 helms, 2 bodies, 2 legs and a weapon (any brothers)', [need(BARROWS_SLOT(0), 2), need(BARROWS_SLOT(1), 2), need(BARROWS_SLOT(2), 2), need(BARROWS_SLOT(3))]),
+  task('gwd#1', "God Wars: a unique from each general, and 6 uniques in total (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS)))), need(without('gwd', ...GS_SHARDS), 6)]),
+  task('gwd#2', 'God Wars: 3 Bandos or Armadyl armour pieces, at least one of each', [need([...BANDOS_ARMOUR, ...ARMA_ARMOUR], 3), need(BANDOS_ARMOUR), need(ARMA_ARMOUR)]),
+  task('dks#1', 'Dagannoth Kings: 2 of each ring, or 12 rings', [...DK_RINGS.map((n) => need(n, 2))], [need(DK_RINGS, 12)]),
+  task('dks#2', 'Dagannoth Kings: 9 rings, at least one of each', [need(DK_RINGS, 9), need(DK_RINGS, 4, true)]),
+  task('dt2#1', 'Desert Treasure II: a Blood quartz and an Ice quartz', [need('Blood quartz'), need('Ice quartz')]),
+  task('wildy#1', "Wilderness: Claws of Callisto, a Skull of Vet'ion, Fangs of Venenatis and 2 Dragon pickaxes", [need('Claws of Callisto'), need("Skull of Vet'ion"), need('Fangs of Venenatis'), need('Dragon pickaxe', 2)]),
+  task('wildy#2', 'Wilderness: 2 different Voidwaker pieces and 2 Dragon pickaxes', [need(['Voidwaker hilt', 'Voidwaker blade', 'Voidwaker gem'], 2, true), need('Dragon pickaxe', 2)]),
+  task('barrows#2', 'Barrows: 2 helms, 2 bodies, 2 legs and a weapon (any brothers)', [need(BARROWS_SLOT(0), 2), need(BARROWS_SLOT(1), 2), need(BARROWS_SLOT(2), 2), need(BARROWS_SLOT(3))]),
 ];
 
 /** Bosses looked at but left out of this draft, and why. */
@@ -180,6 +182,7 @@ function hoursFor(task, bosses) {
 }
 const runs = (t, bosses) => Array.from({ length: RUNS }, () => hoursFor(t, bosses)).sort((a, b) => a - b);
 const mean = (xs) => xs.reduce((a, c) => a + c, 0) / xs.length;
+const STATUS_FILE = 'art/task-pool-status.json';
 const ONLY = process.argv[2]; // tuning: only this boss's / family's tasks, art/TASK-POOL.md untouched
 const rows = TASKS.filter((t) => !ONLY || t.boss === ONLY).map((t) => {
   const hs = runs(t, members(t.boss)), real = mean(hs), p90 = hs[Math.floor(RUNS * 0.9)];
@@ -229,5 +232,67 @@ const csv = [['#', 'Boss', 'Task', 'Requirement', 'Team hours', `Hours per playe
 if (!ONLY) {
   fs.writeFileSync('art/TASK-POOL.md', md);
   fs.writeFileSync('art/TASK-POOL.csv', `\uFEFF${csv.join('\r\n')}\r\n`);
+  await writeXlsx('client/public/art/TASK-POOL.xlsx');
+  for (const f of ['TASK-POOL.md', 'TASK-POOL.csv']) fs.copyFileSync(`art/${f}`, `client/public/art/${f}`); // dev download copies (gitignored)
+}
+
+/**
+ * The review spreadsheet (owner 2026-10-29): every task with a Status dropdown (Approved / Not approved / Discussing →
+ * green / red / orange) and Notes. The owner's choices live in art/task-pool-status.json (read back with
+ * scripts/task-pool-import.mjs) and are written into every new export, keyed by the task's stable ID.
+ */
+async function writeXlsx(file) {
+  const status = fs.existsSync(STATUS_FILE) ? JSON.parse(fs.readFileSync(STATUS_FILE, 'utf8')) : {};
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Tasks', { views: [{ state: 'frozen', xSplit: 0, ySplit: 1 }] });
+  ws.columns = [
+    { header: 'ID', key: 'id', width: 13 },
+    { header: 'Status', key: 'status', width: 14 },
+    { header: 'Notes', key: 'notes', width: 40 },
+    { header: 'Boss', key: 'boss', width: 24 },
+    { header: 'Task', key: 'task', width: 60 },
+    { header: 'Requirement', key: 'req', width: 60 },
+    { header: 'Team hours', key: 'hours', width: 11 },
+    { header: `Hours per player (team of ${TEAM})`, key: 'pp', width: 14 },
+    { header: 'Lucky 10 % (team h)', key: 'p10', width: 12 },
+    { header: 'Unlucky 10 % (team h)', key: 'p90', width: 12 },
+    { header: 'Kind', key: 'kind', width: 9 },
+    { header: 'Wilderness', key: 'wild', width: 11 },
+    { header: 'Pet also completes it', key: 'pet', width: 34 },
+  ];
+  rows.forEach((r) => ws.addRow({
+    id: r.t.id, status: status[r.t.id]?.status ?? '', notes: status[r.t.id]?.notes ?? '',
+    boss: FAMILIES[r.t.boss]?.name ?? BOSSES[r.t.boss].name, task: r.t.title, req: r.t.options.map((o) => o.map(req).join(' and ')).join(' OR '),
+    hours: +r.real.toFixed(1), pp: +(r.real / TEAM).toFixed(1), p10: +r.p10.toFixed(1), p90: +r.p90.toFixed(1), kind: r.steady ? 'steady' : 'luck',
+    wild: members(r.t.boss).every((k) => BOSSES[k].wild) ? 'yes' : '', pet: members(r.t.boss).map((k) => BOSSES[k].pet).filter(Boolean).join(' / '),
+  }));
+  const last = rows.length + 1;
+  ws.getRow(1).font = { bold: true };
+  ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9D9D9' } };
+  ws.autoFilter = { from: 'A1', to: `M${last}` };
+  for (let i = 2; i <= last; i++) {
+    ws.getCell(`B${i}`).dataValidation = { type: 'list', allowBlank: true, formulae: ['"Approved,Not approved,Discussing"'] };
+    for (const c of ['C', 'E', 'F']) ws.getCell(`${c}${i}`).alignment = { wrapText: true, vertical: 'top' };
+  }
+  const tint = (argb) => ({ type: 'pattern', pattern: 'solid', bgColor: { argb }, fgColor: { argb } });
+  ws.addConditionalFormatting({
+    ref: `A2:M${last}`,
+    rules: [
+      { type: 'expression', formulae: ['$B2="Approved"'], style: { fill: tint('FFC6EFCE') }, priority: 1 },
+      { type: 'expression', formulae: ['$B2="Not approved"'], style: { fill: tint('FFFFC7CE') }, priority: 2 },
+      { type: 'expression', formulae: ['$B2="Discussing"'], style: { fill: tint('FFFFE0B2') }, priority: 3 },
+    ],
+  });
+  const help = wb.addWorksheet('Read me');
+  help.getColumn(1).width = 120;
+  [
+    'RuneCrawl — Monster Room task pool (generated by scripts/task-pool-sim.mjs; do not add or remove rows, only Status + Notes are read back).',
+    'Status: pick Approved (green), Not approved (red) or Discussing (orange). Notes: anything you want me to change.',
+    `Team hours = player-hours for the team to finish the task (WOM EHB kill rates × ${REAL} for event players); per player = ÷ ${TEAM} when all work the room.`,
+    `Target ${TARGET[0]}–${TARGET[1]} h per room, Wilderness ${WILD_TARGET[0]}–${WILD_TARGET[1]} h. Lucky / unlucky 10 %: the fastest / slowest tenth of teams.`,
+    'steady = even progress (many common drops); luck = a rare drop decides it. The boss pet always completes the task.',
+    'To let me see your changes: share it as a Google Sheet (anyone with the link can view) and send me the link, or attach the saved .xlsx in chat.',
+  ].forEach((t) => help.addRow([t]));
+  await wb.xlsx.writeFile(file);
 }
 for (const r of rows) console.log(fmt(r.real).padStart(5), `${fmt(r.p10)}–${fmt(r.p90)}`.padStart(11), (r.steady ? 'steady' : 'luck').padEnd(7), r.t.title, r.solo === null ? '' : `[one boss only: ${r.solo === Infinity ? 'needs several' : fmt(r.solo)}${r.route ? ` → ${r.route}` : ''}]`);

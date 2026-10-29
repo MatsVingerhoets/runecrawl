@@ -44,3 +44,5 @@ Acceptance criteria:
 2026-10-29: owner: ×1.5 is good for now; pets complete the task (both already simulated). The sim now also writes art/TASK-POOL.csv (spreadsheet); dev download copies in client/public/art/ are gitignored so the list never ships to players.
 
 2026-10-29: owner: 'Colosseum: Tonalztics of Ralos, or the full Sunfire set' is too much (extremely difficult content + rare drops) → removed. 66 tasks.
+
+2026-10-29: owner asked for the list as Excel with an Approved / Not approved / Discussing column (green / red / orange) that I can read back. `scripts/task-pool-sim.mjs` now also writes https://runecrawl-dev.matsv.me/art/TASK-POOL.xlsx (Tasks sheet: ID, Status dropdown + conditional colours, Notes, the task columns; Read me sheet). Every task has a stable ID (`zulrah#1`, `gwd#2`); statuses + notes live in `art/task-pool-status.json` and survive regenerating. `node scripts/task-pool-import.mjs <file.xlsx | Google Sheets link>` reads the owner's copy back (attached in chat, or a Sheet shared "anyone with the link can view") and lists what changed.
