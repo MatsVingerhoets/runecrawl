@@ -3,7 +3,7 @@
 > Source of truth for WHY this project exists. Daedalus reads this at the start of every session.
 
 ## One-line summary
-A live, pixel-art dungeon-crawl bingo for Old School RuneScape: up to 4 teams of 3 friends explore fog-covered labyrinths one room at a time over ~2 weeks, where every room is an in-game drop they must obtain.
+A live, pixel-art dungeon-crawl bingo for Old School RuneScape: up to 4 teams of 3 friends explore fog-covered labyrinths one room at a time over ~4–6 weeks (owner 2026-10-29; was ~2 weeks), where every room is an in-game drop they must obtain.
 
 ## Vision
 Teams explore original, fog-covered labyrinths one room at a time; each room is a drop task. RuneLite (Dink webhook) detects drops automatically and moves the game forward. Chests, keys, locked doors, warps, random events and light sabotage make every route a choice. Everyone shares one live board, where rival tokens show in the rooms your team can see, and a Discord bot keeps everyone up to date.
