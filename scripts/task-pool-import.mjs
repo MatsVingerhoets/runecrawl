@@ -1,13 +1,14 @@
 // task-pool-01: reads the owner's Status + Notes back from the review spreadsheet into art/task-pool-status.json
 // (keyed by task ID), so the next `node scripts/task-pool-sim.mjs` export keeps them.
-// node scripts/task-pool-import.mjs <edited TASK-POOL.xlsx | Google Sheets link (shared: anyone with the link can view)>
+// node scripts/task-pool-import.mjs [edited TASK-POOL.xlsx | Google Sheets link] — no argument = the owner's review sheet.
 import fs from 'node:fs';
 import ExcelJS from 'exceljs';
 
 const STATUS_FILE = 'art/task-pool-status.json';
 const STATUSES = ['Approved', 'Not approved', 'Discussing'];
-const src = process.argv[2];
-if (!src) throw new Error('usage: node scripts/task-pool-import.mjs <file.xlsx | google sheet url>');
+/** The owner's review copy (Google Sheet, shared "anyone with the link can view", 2026-10-29). */
+const OWNER_SHEET = 'https://docs.google.com/spreadsheets/d/1Nleq3cDOlPhMFvCD7BBrlJwcGtkZWjQLROajjBS-uoE/edit';
+const src = process.argv[2] ?? OWNER_SHEET;
 
 /** Rows of the Tasks sheet as arrays of cell texts. */
 async function sheetRows() {
