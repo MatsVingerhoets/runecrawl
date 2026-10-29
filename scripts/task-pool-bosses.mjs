@@ -28,7 +28,7 @@ export const BOSSES = {
   thermy: { name: 'Thermonuclear smoke devil', kph: 150, drops: { 'Occult necklace': 1 / 350, 'Smoke battlestaff': 1 / 512, 'Dragon chainbody': 1 / 2000 }, pet: 'Pet smoke devil', petRate: 1 / 3000, note: 'slayer task' },
   sire: { name: 'Abyssal Sire', kph: 50, drops: { 'Abyssal dagger': 1 / 492.3, 'Abyssal whip': 1 / 1066.7 }, set: { pieces: ['Bludgeon claw', 'Bludgeon spine', 'Bludgeon axon'], any: 1 / 206.5, noDupe: true }, pet: 'Abyssal orphan', petRate: 1 / 2560, note: 'slayer task' },
   gg: { name: 'Grotesque Guardians', kph: 37, drops: { 'Granite maul': 1 / 125, 'Granite gloves': 1 / 250, 'Granite ring': 1 / 250, 'Granite hammer': 1 / 375, 'Black tourmaline core': 1 / 500 } /* 2 rolls per kill */, pet: 'Noon', petRate: 1 / 3000, note: 'slayer task' },
-  sarachnis: { name: 'Sarachnis', kph: 110, drops: { 'Sarachnis cudgel': 1 / 384 }, pet: 'Sraracha', petRate: 1 / 3000 },
+  sarachnis: { name: 'Sarachnis', kph: 110, drops: { 'Sarachnis cudgel': 1 / 384, 'Jar of Eyes': 1 / 2000 }, pet: 'Sraracha', petRate: 1 / 3000 },
   kbd: { name: 'King Black Dragon', kph: 130, drops: { 'Kbd heads': 1 / 128, 'Dragon pickaxe': 1 / 1000, 'Draconic visage': 1 / 5000 }, pet: 'Prince Black Dragon', petRate: 1 / 3000 },
   prime: { name: 'Dagannoth Prime', kph: 105, drops: { 'Seers ring': 1 / 128, 'Mud battlestaff': 1 / 128, 'Dragon axe': 1 / 128 }, pet: 'Pet Dagannoth Prime', petRate: 1 / 5000 },
   // all three kings in one trip (owner 2026-10-29: "they're all in the same room"): kph = trips round all three per hour,
@@ -54,5 +54,18 @@ export const BOSSES = {
   colosseum: { name: 'Fortis Colosseum', kph: 2.7, unit: 'full runs', drops: { 'Echo crystal': 1 / 12.4, 'Tonalztics of Ralos (uncharged)': 1 / 83.6 }, set: { pieces: ['Sunfire fanatic helm', 'Sunfire fanatic cuirass', 'Sunfire fanatic chausses'], any: 3 / 24.5, noDupe: true }, pet: 'Smol Heredit', petRate: 1 / 200 },
   lunar: { name: 'Moons of Peril', kph: 18, unit: 'chests', drops: Object.fromEntries(['Eclipse atlatl', 'Eclipse Moon helm', 'Eclipse Moon chestplate', 'Eclipse Moon tassets', 'Dual macuahuitl', 'Blood Moon helm', 'Blood Moon chestplate', 'Blood Moon tassets', 'Blue Moon spear', 'Blue Moon helm', 'Blue Moon chestplate', 'Blue Moon tassets'].map((n) => [n, 1 / 224])), pet: null, note: 'per chest with all 3 moons killed' },
   hueycoatl: { name: 'The Hueycoatl', kph: 20, drops: { 'Hueycoatl hide': 11 / 315, 'Tome of Earth (empty)': 1 / 90, 'Dragon hunter wand': 1 / 105 }, pet: 'Huberte', petRate: 1 / 400 },
+  // batch 3 (OSRS Wiki drops, fetched 2026-10-29; kph = WOM EHB, or `mmg`: the wiki money making guide's kills per hour — also
+  // an efficient player's rate, so ×REAL like EHB). Owner 2026-10-29: smaller rooms → more tasks, so more sources.
+  gauntlet: { name: 'The Gauntlet', kph: 10, unit: 'runs', drops: { 'Crystal weapon seed': 1 / 120, 'Crystal armour seed': 1 / 120, 'Enhanced crystal weapon seed': 1 / 2000 }, pet: 'Youngllef', petRate: 1 / 2000 },
+  fanatic: { name: 'Chaos Fanatic', kph: 100, wild: true, drops: { 'Odium shard 1': 1 / 256, 'Malediction shard 1': 1 / 256 }, pet: 'Pet chaos elemental', petRate: 1 / 1000 },
+  crazyarch: { name: 'Crazy archaeologist', kph: 75, wild: true, drops: { 'Odium shard 2': 1 / 256, 'Malediction shard 2': 1 / 256, Fedora: 1 / 128 } },
+  maggot: { name: 'Maggot King', kph: 30, drops: { 'Elder venator fang': 1 / 340, 'Crimson kisten': 1 / 520 } },
+  madangel: { name: 'Mad angel', kph: 60, drops: { Hallowfell: 1 / 127, 'Jar of Light': 1 / 1000 } },
+  gorilla: { name: 'Demonic gorillas', kph: 70, mmg: true, drops: { 'Zenyte shard': 1 / 300, 'Ballista limbs': 1 / 500, 'Ballista spring': 1 / 500, 'Light frame': 1 / 750, 'Heavy frame': 1 / 1500, 'Monkey tail': 1 / 1500 } },
+  tormented: { name: 'Tormented Demons', kph: 55, mmg: true, drops: { 'Burning claw': 1 / 501, 'Tormented synapse': 1 / 500, 'Smouldering heart': 1 / 125 } },
+  gargoyle: { name: 'Gargoyles', kph: 230, mmg: true, drops: { 'Granite maul': 1 / 256, 'Mystic robe top (dark)': 1 / 512 }, note: 'slayer task' },
+  kurask: { name: 'Kurasks', kph: 180, mmg: true, drops: { 'Leaf-bladed sword': 1 / 384, 'Mystic robe top (light)': 1 / 512, 'Leaf-bladed battleaxe': 1 / 1026, 'Kurask head': 1 / 3000 }, note: 'slayer task' },
+  cavehorror: { name: 'Cave horrors', kph: 300, mmg: true, drops: { 'Black mask (10)': 1 / 512 }, note: 'slayer task' },
+  wyvern: { name: 'Skeletal Wyverns', kph: 90, mmg: true, drops: { 'Granite legs': 1 / 512, 'Dragon platelegs': 1 / 512, 'Dragon plateskirt': 1 / 512, 'Draconic visage': 1 / 10000 }, note: 'slayer task' },
   amoxliatl: { name: 'Amoxliatl', kph: 85, drops: { 'Pendant of Ates (inert)': 1 / 25, 'Glacial temotli': 1 / 100 }, pet: 'Moxi', petRate: 1 / 3000 },
 };
