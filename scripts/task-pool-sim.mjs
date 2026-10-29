@@ -45,6 +45,7 @@ const CERB_CRYSTALS = ['Primordial crystal', 'Pegasian crystal', 'Eternal crysta
 const HYDRA_RING = ["Hydra's eye", "Hydra's fang", "Hydra's heart"];
 const MOON_WEAPONS = ['Eclipse atlatl', 'Dual macuahuitl', 'Blue Moon spear'];
 const DT2_BIG = [...new Set([...VARD_BIG, ...DUKE_BIG, ...LEVI_BIG, ...WHISP_BIG])];
+const DK_RINGS = ['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'];
 const NEX_BIG = ['Nihil horn', 'Torva full helm (damaged)', 'Torva platebody (damaged)', 'Torva platelegs (damaged)', 'Ancient hilt'];
 
 /**
@@ -115,7 +116,9 @@ const TASKS = [
   task('gwd', "God Wars: a unique from each general, and 8 uniques in total (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS)))), need(without('gwd', ...GS_SHARDS), 8)]),
   task('gwd', 'God Wars: 2 Bandos and 2 Armadyl armour pieces', [need(BANDOS_ARMOUR, 2), need(ARMA_ARMOUR, 2)]),
   task('dks', 'Dagannoth Kings: 3 of each ring', [need('Berserker ring', 3), need('Warrior ring', 3), need('Seers ring', 3), need('Archers ring', 3)]),
-  task('dks', 'Dagannoth Kings: 3 Seerculls, 3 Mud battlestaffs and 6 Dragon axes', [need('Seercull', 3), need('Mud battlestaff', 3), need('Dragon axe', 6)]),
+  task('dks', 'Dagannoth Kings: 5 Berserker rings and 5 Archers rings', [need('Berserker ring', 5), need('Archers ring', 5)]),
+  task('dks', 'Dagannoth Kings: 5 Seers rings and 5 Warrior rings', [need('Seers ring', 5), need('Warrior ring', 5)]),
+  task('dks', 'Dagannoth Kings: 12 rings, at least one of each', [need(DK_RINGS, 12), need(DK_RINGS, 4, true)]),
   task('dt2', 'Desert Treasure II: a big unique, a Chromium ingot and a quartz', [need(DT2_BIG), need('Chromium ingot'), need(['Blood quartz', 'Ice quartz', 'Shadow quartz'])]),
   task('dt2', 'Desert Treasure II: a Blood quartz and an Ice quartz', [need('Blood quartz'), need('Ice quartz')]),
   task('wildy', "Wilderness: Claws of Callisto, a Skull of Vet'ion, Fangs of Venenatis and 2 Dragon pickaxes", [need('Claws of Callisto'), need("Skull of Vet'ion"), need('Fangs of Venenatis'), need('Dragon pickaxe', 2)]),
@@ -145,6 +148,8 @@ const hoursPerKill = (b) => (b.team ? TEAM : REAL) / b.kph;
 const dropsOf = (k) => new Set([...Object.keys(BOSSES[k].drops), ...(BOSSES[k].set?.pieces ?? [])]);
 /** Can boss k still help: does it drop an item of an unmet requirement (from k, or from anyone)? */
 const helps = (k, task, got, gotFrom) => task.options.some((o) => o.some((r) => !met(r, got, gotFrom) && (!r.from || r.from === k) && r.items.some((n) => dropsOf(k).has(n))));
+/** Can boss k alone finish the task (some option where every requirement is droppable by k)? */
+const canFinish = (k, task) => task.options.some((o) => o.every((r) => (!r.from || r.from === k) && r.items.filter((n) => dropsOf(k).has(n)).length >= (r.distinct ? r.count : 1)));
 /**
  * One simulated team: player-hours until the task is done. Several bosses (a family): the team spreads its time evenly
  * over the members that can still help, always killing the one it has spent the least time on. Any member's pet
@@ -180,7 +185,7 @@ const rows = TASKS.filter((t) => !ONLY || t.boss === ONLY).map((t) => {
   const hs = runs(t, members(t.boss)), real = mean(hs), p90 = hs[Math.floor(RUNS * 0.9)];
   if (!FAMILIES[t.boss]) return { t, real, p10: hs[Math.floor(RUNS * 0.1)], p90, steady: p90 <= STEADY * real, solo: null };
   // a family task: could the team finish faster on ONE member? Then that is what teams will do, so it sets the hours.
-  const soloRuns = members(t.boss).filter((k) => helps(k, t, {}, {})).map((k) => ({ k, hs: runs(t, [k]) })).map((x) => ({ ...x, m: mean(x.hs) }));
+  const soloRuns = members(t.boss).filter((k) => canFinish(k, t)).map((k) => ({ k, hs: runs(t, [k]) })).map((x) => ({ ...x, m: mean(x.hs) }));
   const best = soloRuns.reduce((a, c) => (c.m < a.m ? c : a), { m: Infinity });
   const pick = best.m < real ? best.hs : hs, r = mean(pick), q90 = pick[Math.floor(RUNS * 0.9)];
   return { t, real: r, p10: pick[Math.floor(RUNS * 0.1)], p90: q90, steady: q90 <= STEADY * r, solo: best.m, route: best.m < real ? BOSSES[best.k].name : null };

@@ -34,3 +34,5 @@ Acceptance criteria:
 2026-10-29: owner: big counts at one boss (15 K'ril uniques, 12 KBD heads, 13 KQ uniques) "kinda suck" — a room locks the whole team on ONE boss for ~3.5 h wall-clock, tiring/boring. Proposed structures (rooms split over 2 bosses so the team can split up / boss families / shorter rooms); awaiting the owner's pick before retuning.
 
 2026-10-29: owner picked boss families (option B); two-boss rooms rejected (one sprite per room). Sim: `FAMILIES` (gwd / dks / dt2 / wildy), `from(boss, need)` requirements, time spread over members that can still help, and a 'one boss only' column (if one member is quicker, teams will just do that). Dropped the big single-boss counts (15 K'ril, 12 Zilyana, 13 KQ, 26 DK, 15 Barrows, 36 Callisto, 15 Venenatis, 12 KBD heads, 11 Scorpia, 10 Thermy, 36 Titans amulets, 8 Bandos, 6 Kree'arra). 69 tasks, 9 of them family tasks.
+
+2026-10-29: owner: Dagannoth Kings tasks should focus on the rings → the Seercull / Mud battlestaff / Dragon axe task replaced by three ring tasks (5 Berserker + 5 Archers, 5 Seers + 5 Warrior, 12 rings with at least one of each); 3 of each ring stays.
