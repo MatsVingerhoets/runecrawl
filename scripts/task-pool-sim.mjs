@@ -264,7 +264,7 @@ async function writeXlsx(file) {
     id: r.t.id, status: status[r.t.id]?.status ?? '', notes: status[r.t.id]?.notes ?? '',
     boss: FAMILIES[r.t.boss]?.name ?? BOSSES[r.t.boss].name, task: r.t.title, req: r.t.options.map((o) => o.map(req).join(' and ')).join(' OR '),
     hours: +r.real.toFixed(1), pp: +(r.real / TEAM).toFixed(1), p10: +r.p10.toFixed(1), p90: +r.p90.toFixed(1), kind: r.steady ? 'steady' : 'luck',
-    wild: members(r.t.boss).every((k) => BOSSES[k].wild) ? 'yes' : '', pet: members(r.t.boss).map((k) => BOSSES[k].pet).filter(Boolean).join(' / '),
+    wild: members(r.t.boss).every((k) => BOSSES[k].wild), // TRUE/FALSE: Google Sheets turns the column into checkboxes (Insert → Checkbox) pet: members(r.t.boss).map((k) => BOSSES[k].pet).filter(Boolean).join(' / '),
   }));
   const last = rows.length + 1;
   ws.getRow(1).font = { bold: true };
@@ -273,6 +273,7 @@ async function writeXlsx(file) {
   for (let i = 2; i <= last; i++) {
     ws.getCell(`B${i}`).dataValidation = { type: 'list', allowBlank: true, formulae: ['"Approved,Not approved,Discussing"'] };
     for (const c of ['C', 'E', 'F']) ws.getCell(`${c}${i}`).alignment = { wrapText: true, vertical: 'top' };
+    ws.getCell(`L${i}`).alignment = { horizontal: 'center', vertical: 'top' };
   }
   const tint = (argb) => ({ type: 'pattern', pattern: 'solid', bgColor: { argb }, fgColor: { argb } });
   ws.addConditionalFormatting({
