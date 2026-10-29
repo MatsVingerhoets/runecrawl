@@ -4,7 +4,7 @@
 > kill from the OSRS Wiki drop rates. **Hours = player-hours**: kills ÷ Wise Old Man's EHB kills-per-hour (maxed,
 > efficient) × **1.5** for event players (assumption to agree). Target **10–12 h** per room (owner);
 > Wilderness **8.5–10 h** (owner: "a bit more forgiving"). **Team** bosses (Nex): kills ÷ a realistic
-> 3-player team's kills per hour (my estimate) × 3 players, no ×1.5.
+> 4-player team's kills per hour (my estimate) × 4 players, no ×1.5.
 > p10 / p90: the lucky 10 % of teams finish before the first, the unlucky 10 % after the second. **Kind**: steady =
 > the unlucky 10 % need at most 1.6× the average (many common drops); luck = a rare drop decides it. Owner: per boss one
 > of each where the boss allows it.
@@ -38,7 +38,7 @@
 | 24 | Kree'arra: 2 different armour pieces and a godsword shard, or an Armadyl hilt | 2 different of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt **and** 1 of Godsword shard 1 / Godsword shard 2 / Godsword shard 3 **or** 1 of Armadyl hilt | 247 | **9.3** | 1.7–18.5 | luck | short |
 | 25 | K'ril Tsutsaroth: 11 uniques | 11 of 7 uniques | 443 | **10.2** | 6.0–14.7 | steady | ✓ |
 | 26 | K'ril Tsutsaroth: a Staff of the Dead and a Zamorak hilt, or 6 Zamorakian spears | 1 of Staff of the Dead **and** 1 of Zamorak hilt **or** 6 of Zamorakian spear | 481 | **11.1** | 3.5–19.3 | luck | ✓ |
-| 27 | Nex: 1 unique | 1 of 6 uniques | 40 | **9.9** | 1.3–22.3 | luck | short |
+| 27 | Nex: 1 unique | 1 of 6 uniques | 40 | **11.3** | 1.4–25.4 | luck | ✓ |
 | 28 | Cerberus: 4 uniques | 4 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone | 468 | **10.8** | 4.0–18.8 | luck | ✓ |
 | 29 | Cerberus: a Smouldering stone and a crystal | 1 of Smouldering stone **and** 1 of Primordial crystal / Pegasian crystal / Eternal crystal | 491 | **11.3** | 2.2–23.8 | luck | ✓ |
 | 30 | Alchemical Hydra: 5 uniques | 5 of 8 uniques | 212 | **10.6** | 4.9–17.1 | luck | ✓ |
@@ -92,12 +92,12 @@
 
 ## Not used (yet)
 
-- **Corporeal Beast** — any unique ≈ 1/585 per kill; a trio at ~15 kills/h needs ~117 player-hours.
-- **The Nightmare** — any unique ≈ 1/67 per kill (team); a trio at ~8 kills/h ≈ 25 player-hours — too long unless teams bring 5.
+- **Corporeal Beast** — any unique ≈ 1/585 per kill; a team of 4 at ~18 kills/h needs ~130 player-hours.
+- **The Nightmare** — any unique ≈ 1/67 per kill (team); a team of 4 at ~10 kills/h ≈ 27 player-hours.
 - **Chaos Elemental** — its pet (1/300) would end any task within ~4 hours.
 - **Sarachnis** — 2 cudgels ≈ 8.7 h, 3 ≈ 13 h; no other unique to fine-tune with.
 - **Giant Mole** — pet only, no uniques.
-- **Zalcano** — no reliable trio kill rate yet.
+- **Zalcano** — no reliable kill rate for a team of 4 yet.
 
 ## Bosses used (rates per kill, OSRS Wiki; kph = WOM EHB, main; team kph = my estimate)
 
@@ -116,7 +116,7 @@
 | Commander Zilyana | 60/h | Saradomin sword 1/127, Saradomin's light 1/254, Armadyl crossbow 1/508, Saradomin hilt 1/508, Godsword shard 1 1/762, Godsword shard 2 1/762, Godsword shard 3 1/762 | Pet Zilyana 1/5000 |
 | Kree'arra | 40/h | Armadyl helmet 1/381, Armadyl chestplate 1/381, Armadyl chainskirt 1/381, Armadyl hilt 1/508, Godsword shard 1 1/762, Godsword shard 2 1/762, Godsword shard 3 1/762 | Pet Kree'arra 1/5000 |
 | K'ril Tsutsaroth | 65/h | Steam battlestaff 1/127, Zamorakian spear 1/127, Staff of the Dead 1/508, Zamorak hilt 1/508, Godsword shard 1 1/762, Godsword shard 2 1/762, Godsword shard 3 1/762 | Pet K'ril Tsutsaroth 1/5000 |
-| Nex (team) | 12/h | Zaryte vambraces 1/172, Nihil horn 1/258, Torva full helm (damaged) 1/258, Torva platebody (damaged) 1/258, Torva platelegs (damaged) 1/258, Ancient hilt 1/516 — trio, 12 kills/h (estimate) | Nexling 1/500 |
+| Nex (team) | 14/h | Zaryte vambraces 1/172, Nihil horn 1/258, Torva full helm (damaged) 1/258, Torva platebody (damaged) 1/258, Torva platelegs (damaged) 1/258, Ancient hilt 1/516 — team of 4, 14 kills/h (estimate) | Nexling 1/500 |
 | Cerberus | 65/h | Primordial crystal 1/520, Pegasian crystal 1/520, Eternal crystal 1/520, Smouldering stone 1/520 — slayer task | Hellpuppy 1/3000 |
 | Alchemical Hydra | 30/h | Hydra's eye 1/181, Hydra's fang 1/181, Hydra's heart 1/181, Hydra tail 1/513, Hydra leather 1/514, Hydra's claw 1/1001, Dragon thrownaxe 1/2000, Dragon knife 1/2001 — slayer task | Ikkle Hydra 1/3000 |
 | Kraken | 100/h | Kraken tentacle 1/400, Trident of the Seas (full) 1/512 — slayer task | Pet Kraken 1/3000 |

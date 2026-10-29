@@ -8,7 +8,7 @@ import { withTeamStates } from '../game/service.js';
 import { setRsn } from '../users/service.js';
 
 export const MAX_TEAMS = 4;
-export const MAX_TEAM_SIZE = 3;
+export const MAX_TEAM_SIZE = 4; // owner 2026-10-29: 4-player teams (was 3)
 
 export class AdminError extends Error {
   constructor(

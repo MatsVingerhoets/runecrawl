@@ -8,7 +8,7 @@ import fs from 'node:fs';
 const REAL = 1.5; // assumption, to agree with the owner: event players take ~1.5× the EHB time (EHB = maxed + efficient)
 const TARGET = [10, 12]; // player-hours per room (owner 2026-10-29)
 const WILD_TARGET = [8.5, 10]; // Wilderness bosses (owner 2026-10-29: "make wilderness a bit more forgiving")
-const TEAM = 3; // team bosses: a kill costs this many players' time
+const TEAM = 4; // team bosses: a kill costs this many players' time (owner 2026-10-29: 4-player teams)
 const RUNS = 4000;
 const STEADY = 1.6; // a task is 'steady' when even the unlucky 10 % of teams need at most 1.6× the average; else 'luck'
 
@@ -25,12 +25,12 @@ const BOSSES = {
   barrows: { name: 'Barrows', kph: 22, unit: 'chests', drops: Object.fromEntries(["Ahrim's hood", "Ahrim's robetop", "Ahrim's robeskirt", "Ahrim's staff", "Dharok's helm", "Dharok's platebody", "Dharok's platelegs", "Dharok's greataxe", "Guthan's helm", "Guthan's platebody", "Guthan's chainskirt", "Guthan's warspear", "Karil's coif", "Karil's leathertop", "Karil's leatherskirt", "Karil's crossbow", "Torag's helm", "Torag's platebody", "Torag's platelegs", "Torag's hammers", "Verac's helm", "Verac's brassard", "Verac's plateskirt", "Verac's flail"].map((n) => [n, 1 / 350.14])) },
   araxxor: { name: 'Araxxor', kph: 40, drops: { 'Araxyte fang': 1 / 600, 'Araxyte head': 1 / 250, 'Jar of Venom': 1 / 1500 }, set: { pieces: ['Noxious point', 'Noxious blade', 'Noxious pommel'], any: 1 / 200, noDupe: true }, pet: 'Nid', petRate: 1 / 3000 },
   // batch 2 (OSRS Wiki, fetched 2026-10-29). wild: Wilderness (owner: "a bit more forgiving" → WILD_TARGET).
-  // team: a 3-player team kills together — `kph` is then the TEAM's realistic kills per hour (my estimate, no ×REAL) and a
-  // kill costs all three players' time; drops are the chance that anyone in the team gets it.
+  // team: the whole 4-player team kills together — `kph` is then the TEAM's realistic kills per hour (my estimate, no ×REAL) and a
+  // kill costs all four players' time; drops are the chance that anyone in the team gets it.
   zilyana: { name: 'Commander Zilyana', kph: 60, drops: { 'Saradomin sword': 1 / 127, "Saradomin's light": 1 / 254, 'Armadyl crossbow': 1 / 508, 'Saradomin hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: 'Pet Zilyana', petRate: 1 / 5000 },
   kreearra: { name: "Kree'arra", kph: 40, drops: { 'Armadyl helmet': 1 / 381, 'Armadyl chestplate': 1 / 381, 'Armadyl chainskirt': 1 / 381, 'Armadyl hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: "Pet Kree'arra", petRate: 1 / 5000 },
   kril: { name: "K'ril Tsutsaroth", kph: 65, drops: { 'Steam battlestaff': 1 / 127, 'Zamorakian spear': 1 / 127, 'Staff of the Dead': 1 / 508, 'Zamorak hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: "Pet K'ril Tsutsaroth", petRate: 1 / 5000 },
-  nex: { name: 'Nex', kph: 12, team: true, drops: { 'Zaryte vambraces': 1 / 172, 'Nihil horn': 1 / 258, 'Torva full helm (damaged)': 1 / 258, 'Torva platebody (damaged)': 1 / 258, 'Torva platelegs (damaged)': 1 / 258, 'Ancient hilt': 1 / 516 }, pet: 'Nexling', petRate: 1 / 500, note: 'trio, 12 kills/h (estimate)' },
+  nex: { name: 'Nex', kph: 14, team: true, drops: { 'Zaryte vambraces': 1 / 172, 'Nihil horn': 1 / 258, 'Torva full helm (damaged)': 1 / 258, 'Torva platebody (damaged)': 1 / 258, 'Torva platelegs (damaged)': 1 / 258, 'Ancient hilt': 1 / 516 }, pet: 'Nexling', petRate: 1 / 500, note: 'team of 4, 14 kills/h (estimate)' },
   cerberus: { name: 'Cerberus', kph: 65, drops: { 'Primordial crystal': 1 / 520, 'Pegasian crystal': 1 / 520, 'Eternal crystal': 1 / 520, 'Smouldering stone': 1 / 520 }, pet: 'Hellpuppy', petRate: 1 / 3000, note: 'slayer task' },
   hydra: { name: 'Alchemical Hydra', kph: 30, drops: { "Hydra's eye": 1 / 181.1, "Hydra's fang": 1 / 181.1, "Hydra's heart": 1 / 181.1, 'Hydra tail': 1 / 513, 'Hydra leather': 1 / 514, "Hydra's claw": 1 / 1001, 'Dragon thrownaxe': 1 / 2000, 'Dragon knife': 1 / 2001 }, pet: 'Ikkle Hydra', petRate: 1 / 3000, note: 'slayer task' },
   kraken: { name: 'Kraken', kph: 100, drops: { 'Kraken tentacle': 1 / 400, 'Trident of the Seas (full)': 1 / 512 }, pet: 'Pet Kraken', petRate: 1 / 3000, note: 'slayer task' },
@@ -150,12 +150,12 @@ const TASKS = [
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
-  ['Corporeal Beast', 'any unique ≈ 1/585 per kill; a trio at ~15 kills/h needs ~117 player-hours.'],
-  ['The Nightmare', 'any unique ≈ 1/67 per kill (team); a trio at ~8 kills/h ≈ 25 player-hours — too long unless teams bring 5.'],
+  ['Corporeal Beast', 'any unique ≈ 1/585 per kill; a team of 4 at ~18 kills/h needs ~130 player-hours.'],
+  ['The Nightmare', 'any unique ≈ 1/67 per kill (team); a team of 4 at ~10 kills/h ≈ 27 player-hours.'],
   ['Chaos Elemental', 'its pet (1/300) would end any task within ~4 hours.'],
   ['Sarachnis', '2 cudgels ≈ 8.7 h, 3 ≈ 13 h; no other unique to fine-tune with.'],
   ['Giant Mole', 'pet only, no uniques.'],
-  ['Zalcano', 'no reliable trio kill rate yet.'],
+  ['Zalcano', 'no reliable kill rate for a team of 4 yet.'],
 ];
 
 let seed = 12345;

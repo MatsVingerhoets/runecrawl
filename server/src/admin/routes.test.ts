@@ -15,6 +15,7 @@ const ids: Record<string, Identity> = {
   b: { sub: 'adm-b', username: 'bob', displayName: null, roles: ['user'], idToken: null, keycloakSessionId: null },
   c: { sub: 'adm-c', username: 'carol', displayName: null, roles: ['user'], idToken: null, keycloakSessionId: null },
   d: { sub: 'adm-d', username: 'dave', displayName: null, roles: ['user'], idToken: null, keycloakSessionId: null },
+  e: { sub: 'adm-e', username: 'erin', displayName: null, roles: ['user'], idToken: null, keycloakSessionId: null },
 };
 const provider: AuthProvider = {
   async startLogin() {
@@ -84,8 +85,8 @@ describe.skipIf(!handle)('admin API', () => {
     for (const name of ['Green', 'Blue', 'Yellow']) expect((await asBoss('POST', `/api/admin/events/${eventId}/teams`, { name })).statusCode).toBe(200);
     expect((await asBoss('POST', `/api/admin/events/${eventId}/teams`, { name: 'Fifth' })).json()).toEqual({ error: 'at most 4 teams' });
 
-    for (const who of ['a', 'b', 'c']) expect((await asBoss('POST', `/api/admin/teams/${teamId}/members`, { userId: userIds[who] })).statusCode).toBe(200);
-    expect((await asBoss('POST', `/api/admin/teams/${teamId}/members`, { userId: userIds.d })).json()).toEqual({ error: 'a team has at most 3 players' });
+    for (const who of ['a', 'b', 'c', 'd']) expect((await asBoss('POST', `/api/admin/teams/${teamId}/members`, { userId: userIds[who] })).statusCode).toBe(200);
+    expect((await asBoss('POST', `/api/admin/teams/${teamId}/members`, { userId: userIds.e })).json()).toEqual({ error: 'a team has at most 4 players' });
     const green = (await asBoss('GET', '/api/admin/overview')).json().teams.find((x: { name: string }) => x.name === 'Green');
     expect((await asBoss('POST', `/api/admin/teams/${green.id}/members`, { userId: userIds.a })).json()).toEqual({ error: 'user is already on a team in this event' });
     expect((await asBoss('DELETE', `/api/admin/teams/${teamId}/members/${userIds.c}`)).statusCode).toBe(200);
