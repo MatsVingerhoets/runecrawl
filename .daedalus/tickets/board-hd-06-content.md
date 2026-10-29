@@ -85,3 +85,5 @@ Acceptance criteria:
 2026-10-26: paused for board-hd-09 (owner's pick). Left in this ticket: skeleton / enemies (order with the owner).
 
 2026-10-29: owner: the skeleton is just the placeholder — not remade. For the other enemies, first a list of every room task → `art/ENEMY-LIST.md` (Monster Rooms per labyrinth, boss rooms, crypt / mimic pools, CA rooms): 17 distinct monsters for the Monster Rooms. All of it is the placeholder board's dev content ("real content is brainstormed later"). Awaiting the owner: which monsters (or which real task list) to make first.
+
+2026-10-29: owner wants the task pool first: count the Monster Rooms (no boss rooms), write twice as many tasks with full details and a link to the monster sprite, filled in when the event generates the rooms. Counted on today's board + default rules: 34 / 34 / 35 Monster Rooms (103), so ≈ 206 tasks. Proposed: a `monster` field on each task (one sprite per monster, shared by its tasks), per-labyrinth pools in the event rules, a seeded draw without repeats at event start. Awaiting the owner's answers (see chat / PROGRESS).
