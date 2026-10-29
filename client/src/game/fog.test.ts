@@ -183,7 +183,7 @@ describe('fog of war: intel (sys-06)', () => {
     { id: 'E', x: 0, y: 1, name: '' },
   ];
   const edges = [{ from: 'C', to: 'E' }, { from: 'C', to: 'D' }];
-  const layout = mazeLayout('toa', 3, 2, rooms, edges, (id) => id === 'A', [...FLOORS, 'content_chest_01', 'enemy_skeleton_01']);
+  const layout = mazeLayout('toa', 3, 2, rooms, edges, (id) => id === 'A', [...FLOORS, 'content_chest_05', 'enemy_skeleton_01']);
   const vis = new Map(fogCells(layout, 'A').map((c) => [`${c.x},${c.y}`, c.visibility]));
   const cell = (x: number, y: number) => layout.cells.find((c) => c.x === x && c.y === y)!;
 
@@ -199,7 +199,7 @@ describe('fog of war: intel (sys-06)', () => {
 
   it('the layout carries the intel state and draws only what was revealed', () => {
     expect(cell(2, 0)).toMatchObject({ intel: 'content', config: { type: 'task', enemy: 'enemy_skeleton_01', label: 'Skeletons: 5 Bones' } });
-    expect(cell(2, 1)).toMatchObject({ intel: 'kind', config: { type: 'chest', sprite: 'content_chest_01', label: '' } });
+    expect(cell(2, 1)).toMatchObject({ intel: 'kind', config: { type: 'chest', sprite: 'content_chest_05', label: '' } });
     expect(cell(1, 1)).toMatchObject({ intel: 'exits', west: true, east: true, north: false, config: { type: 'empty' } });
     expect(cell(0, 1).intel).toBeUndefined();
     expect(cell(0, 1).config).toEqual({ type: 'empty', label: '' });

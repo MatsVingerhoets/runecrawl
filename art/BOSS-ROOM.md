@@ -1,5 +1,11 @@
 # Boss room — visual specification (owner brief, 2026-09-29)
 
+> **Superseded in look by `art/BOARD-HD.md` (2026-10-29, board-hd-09).** The boss room is now the Board HD kit: wall B
+> `boss_wall_top_03`, `boss_path_03`, `boss_dais_03`, `boss_pillar_03`, the brazier `boss_brazier_03` (+ its fire
+> loop), the exit door `boss_door_02_*` with the lit emblems, and the HD Warden `boss_warden_02` (hover, breathing
+> idle, core-overload defeat). The half-size parts named below (`*_01`, `scripts/boss-kit.mjs`, the old Warden and
+> its crumble death, `scripts/warden-kit.mjs`) were removed; this file stays for the composition rules.
+
 > Binding for the `boss-kit-*` tickets. The boss room is the most important room of a labyrinth and must read as
 > such at a glance — through **architecture and composition, not props** — while clearly belonging to the room kit
 > (`art/ROOM-KIT.md` is the strict reference). Game rules (teleport, visibility before it is found) live in

@@ -12512,15 +12512,6 @@
       "$comment": "Barrier emblem, challenge (h), dissolve frame 23 of 24 (flare + wedges). scripts/barrier-kit.mjs."
     },
     {
-      "name": "boss_wall_top_01",
-      "file": "boss_wall_top_01.png",
-      "w": 336,
-      "h": 48,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss kit part 1 (art/BOSS-ROOM.md): the boss room's back wall, twice a room's top band — cornice, mirrored glyph registers, pilasters, winged sun disk, double block course; authored by scripts/boss-kit.mjs from the kit's wall tones."
-    },
-    {
       "name": "boss_wall_top_03",
       "file": "boss_wall_top_03.png",
       "w": 336,
@@ -12694,24 +12685,6 @@
       "$comment": "board-hd-08: both lotus panels lit, over wall (0, 25); first in the cascade (scripts/boss-door-02.mjs)."
     },
     {
-      "name": "boss_corner_tl_01",
-      "file": "boss_corner_tl_01.png",
-      "w": 16,
-      "h": 48,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss kit part 1: tall top-left corner framing boss_wall_top_01; scripts/boss-kit.mjs."
-    },
-    {
-      "name": "boss_corner_tr_01",
-      "file": "boss_corner_tr_01.png",
-      "w": 16,
-      "h": 48,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss kit part 1: tall top-right corner framing boss_wall_top_01; scripts/boss-kit.mjs."
-    },
-    {
       "name": "boss_wall_bottom_02",
       "file": "boss_wall_bottom_02.png",
       "w": 368,
@@ -12739,15 +12712,6 @@
       "$comment": "board-hd-07: the boss room's whole right side = boss_side_left_02 mirrored (owner 2026-10-27) (scripts/board-hd-walls.mjs)."
     },
     {
-      "name": "boss_path_01",
-      "file": "boss_path_01.png",
-      "w": 48,
-      "h": 304,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss kit part 2 (art/BOSS-ROOM.md): the processional path inlaid in the boss room floor, centred, back wall to bottom wall; floor tones only; scripts/boss-kit.mjs."
-    },
-    {
       "name": "boss_path_03",
       "file": "boss_path_03.png",
       "w": 42,
@@ -12755,15 +12719,6 @@
       "scale": 1,
       "optional": true,
       "$comment": "board-hd-07: the slab path cut from the RD boss-room concept (left half + mirrored, y 135–175 as drawn, then its 42-row slab pair repeated, the mirrored crack's arrow at the axis filled from the slab 8 px out); scripts/boss-concept-cut.mjs."
-    },
-    {
-      "name": "boss_dais_01",
-      "file": "boss_dais_01.png",
-      "w": 160,
-      "h": 80,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss kit part 3 (art/BOSS-ROOM.md): the stepped dais, flush against the back wall under the sun disk; the boss stands on its top platform; scripts/boss-kit.mjs."
     },
     {
       "name": "boss_dais_03",
@@ -12957,211 +12912,6 @@
       "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
     },
     {
-      "name": "boss_warden_01",
-      "file": "boss_warden_01.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss-teleport 5: Tumeken's Warden (OSRS Wiki render as reference), the ToA boss, front-facing on BOSS_CONTACT; rd_pro__default 40×48, seed 5401, content palette + worn gold, remove_bg ($0.18), then colours snapped to the palette (bone/gold darkened, red desaturated) and padded 1 px with the outline closed over the cut fists/feet. Silhouette (tint black) under the veil before arrival."
-    },
-    {
-      "name": "boss_warden_01_dead",
-      "file": "boss_warden_01_dead.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss-death-02: the Warden with its red eye + core gone dark (scripts/warden-kit.mjs); its death blocks switch to it as the light gutters out."
-    },
-    {
-      "name": "boss_warden_01_p_base",
-      "file": "boss_warden_01_p_base.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss-death-02: the Warden split PER PIXEL into its death chunks (lit / dead), each image holding only its chunk's pixels so no stray body pixels ride off on an arm; scripts/warden-kit.mjs."
-    },
-    {
-      "name": "boss_warden_01_p_torso",
-      "file": "boss_warden_01_p_torso.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_p_armL",
-      "file": "boss_warden_01_p_armL.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_p_armR",
-      "file": "boss_warden_01_p_armR.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_p_head",
-      "file": "boss_warden_01_p_head.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_dead_p_base",
-      "file": "boss_warden_01_dead_p_base.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_dead_p_torso",
-      "file": "boss_warden_01_dead_p_torso.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_dead_p_armL",
-      "file": "boss_warden_01_dead_p_armL.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_dead_p_armR",
-      "file": "boss_warden_01_dead_p_armR.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_dead_p_head",
-      "file": "boss_warden_01_dead_p_head.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_idle_f01",
-      "file": "boss_warden_01_idle_f01.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss-teleport 5: the Warden idle loop (owner), 12 frames at 6 fps derived from boss_warden_01 by scripts/warden-kit.mjs — the upper body settles 1 px and the eye + core pulse with the breath."
-    },
-    {
-      "name": "boss_warden_01_idle_f02",
-      "file": "boss_warden_01_idle_f02.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_idle_f03",
-      "file": "boss_warden_01_idle_f03.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_idle_f04",
-      "file": "boss_warden_01_idle_f04.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_idle_f05",
-      "file": "boss_warden_01_idle_f05.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_idle_f06",
-      "file": "boss_warden_01_idle_f06.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_idle_f07",
-      "file": "boss_warden_01_idle_f07.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_idle_f08",
-      "file": "boss_warden_01_idle_f08.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_idle_f09",
-      "file": "boss_warden_01_idle_f09.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_idle_f10",
-      "file": "boss_warden_01_idle_f10.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_idle_f11",
-      "file": "boss_warden_01_idle_f11.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_warden_01_idle_f12",
-      "file": "boss_warden_01_idle_f12.png",
-      "w": 84,
-      "h": 100,
-      "scale": 2,
-      "optional": true
-    },
-    {
-      "name": "boss_pillar_01",
-      "file": "boss_pillar_01.png",
-      "w": 40,
-      "h": 40,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss kit part 4 (art/BOSS-ROOM.md): pillar seen from above — plinth ring, lit top slab, carved lotus ring; scripts/boss-kit.mjs."
-    },
-    {
       "name": "boss_pillar_03",
       "file": "boss_pillar_03.png",
       "w": 29,
@@ -13169,24 +12919,6 @@
       "scale": 1,
       "optional": true,
       "$comment": "board-hd-07: the concept's pillar block with its plinth (hand mask), its tones moved onto the wall / dais sandstone ramp; cut from the RD boss-room concept (PROMPTS row 91) by scripts/boss-concept-cut.mjs."
-    },
-    {
-      "name": "boss_pillar_broken_01",
-      "file": "boss_pillar_broken_01.png",
-      "w": 40,
-      "h": 40,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss kit part 4: broken pillar stump (plinth + jagged shaft top), top-down; scripts/boss-kit.mjs."
-    },
-    {
-      "name": "boss_brazier_01",
-      "file": "boss_brazier_01.png",
-      "w": 32,
-      "h": 32,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss kit part 5 (art/BOSS-ROOM.md): brazier from above — stone plinth, muted bronze bowl, coals, four faded-red embers; scripts/boss-kit.mjs."
     },
     {
       "name": "boss_brazier_03",
@@ -13441,33 +13173,6 @@
       "optional": true
     },
     {
-      "name": "boss_brazier_01_f1",
-      "file": "boss_brazier_01_f1.png",
-      "w": 32,
-      "h": 32,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss kit part 5, fire loop frame 1 of boss_brazier_01 (frame 0); scripts/boss-kit.mjs."
-    },
-    {
-      "name": "boss_brazier_01_f2",
-      "file": "boss_brazier_01_f2.png",
-      "w": 32,
-      "h": 32,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss kit part 5, fire loop frame 2 of boss_brazier_01 (frame 0); scripts/boss-kit.mjs."
-    },
-    {
-      "name": "boss_brazier_01_f3",
-      "file": "boss_brazier_01_f3.png",
-      "w": 32,
-      "h": 32,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Boss kit part 5, fire loop frame 3 of boss_brazier_01 (frame 0); scripts/boss-kit.mjs."
-    },
-    {
       "name": "corridor_horizontal_01",
       "file": "corridor_horizontal_01.png",
       "w": 48,
@@ -13520,15 +13225,6 @@
       "scale": 1,
       "optional": true,
       "$comment": "Corridor kit ticket 3: end blocks over the bottom end of a corridor's wall bands where they meet the room wall (transparent over the floor)."
-    },
-    {
-      "name": "content_chest_01",
-      "file": "content_chest_01.png",
-      "w": 32,
-      "h": 24,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Content kit ticket 3 (art/CONTENT-KIT.md): closed chest seen from above — aged-wood lid, two dark-bronze bands, lock plate; authored on the kit palette by scripts/content-chest.mjs (16×12 authored); centred in CONTENT_SLOT of a chest room."
     },
     {
       "name": "content_chest_02",
@@ -13785,15 +13481,6 @@
       "h": 23,
       "optional": true,
       "$comment": "anim-01: the open HD chest — the golden-rays take 3 last frame, only the chest body (fading sparkles and ray stubs on its edge dropped by scripts/content-props.mjs STILLS); the chestOpen role."
-    },
-    {
-      "name": "content_chest_open_01",
-      "file": "content_chest_open_01.png",
-      "w": 32,
-      "h": 32,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Content kit ticket 8 (art/CONTENT-KIT.md): the emptied chest — the approved chest with its lid flipped up behind the box, interior dark and empty; same script (scripts/content-chest.mjs), same palette; 16×16 authored."
     },
     {
       "name": "content_mimic_f00",
@@ -14266,15 +13953,6 @@
       "h": 44,
       "optional": true,
       "$comment": "crypt-06: the crypt's sarcophagus in cold grey granite (owner: the room \"feels lackluster\") — RD take 2 (art/PROMPTS.md batch 19 row 40; references = wall corner + shrine + take 1, palette = crypt barrier greys + bone), background → transparent and trimmed only (no pocket removal: the face shares the background grey); board shadow + ROOM_LIGHT; TALL_OBJECTS."
-    },
-    {
-      "name": "content_entrance_01",
-      "file": "content_entrance_01.png",
-      "w": 40,
-      "h": 32,
-      "scale": 2,
-      "optional": true,
-      "$comment": "Content kit ticket 2 (art/CONTENT-KIT.md): the tomb entrance — a recessed stairway seen from above, authored on the kit palette by scripts/content-entrance.mjs (20×16 authored); centred in CONTENT_SLOT of the start room."
     },
     {
       "name": "enemy_skeleton_01",

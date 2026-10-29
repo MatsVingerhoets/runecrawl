@@ -3,10 +3,10 @@ import { CELL, configParts, CONTENT_SLOTS, resolveContent } from './roomKit';
 import { ENTRANCE_ROPE, motesAt, MOTES, ROPE_AT, SHAFT, shaftLight } from './entranceShaft';
 
 describe('the entrance: a rope in a sunlight shaft (board-hd-06)', () => {
-  it('replaces the stairwell once its art exists, hanging from the cell top at its own spot', () => {
-    const parts = configParts(resolveContent({ kind: 'start' }, [ENTRANCE_ROPE, 'content_entrance_01']));
+  it('hangs from the cell top at its own spot; without its art the entrance shows nothing', () => {
+    const parts = configParts(resolveContent({ kind: 'start' }, [ENTRANCE_ROPE]));
     expect(parts).toEqual([{ name: ENTRANCE_ROPE, ...ROPE_AT, layer: 'content', shaft: true }]);
-    expect(configParts(resolveContent({ kind: 'start' }, ['content_entrance_01'])).map((p) => p.name)).toEqual(['content_entrance_01']);
+    expect(configParts(resolveContent({ kind: 'start' }, []))).toEqual([]);
   });
 
   it('lays the rope inside the cell, its curve where the mobs stand', () => {

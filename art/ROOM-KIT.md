@@ -1,5 +1,9 @@
 # Room kit — visual specification (Epic: Modular Egyptian Maze Room System)
 
+> **Board HD (`art/BOARD-HD.md`) is the current spec for density, palette and detail** — it replaces those rules here;
+> projection, grid, slots and the modular assembly below still hold. Half-size parts replaced in the HD round were
+> removed in board-hd-09 (2026-10-29).
+
 > Ticket 0. Binding for every asset and renderer change in the epic. Read it before generating
 > anything; every later ticket refers back here. Owner's global rules are at the bottom.
 

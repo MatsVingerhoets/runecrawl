@@ -9,7 +9,6 @@
 import type { LabyrinthTheme, RoomKind } from '@runecrawl/shared';
 import type { BarrierKind } from './barrier';
 import { ENTRANCE_ROPE, ROPE_AT } from './entranceShaft';
-import wardenChunks from './wardenChunks.json';
 
 export const CELL = 160;
 export const WALL_TOP = 24; // the decorative top band
@@ -111,195 +110,6 @@ export const BOSS_SIZE = BOSS_SPAN * CELL + (BOSS_SPAN - 1) * GAP; // 368
 export const BOSS_WALL_TOP = 2 * WALL_TOP; // 48
 /** Width of the processional path down the middle of the boss room (boss kit 2). */
 export const BOSS_PATH_W = 48;
-/** Target size of a boss sprite (≈ 2 × an enemy, boss-teleport 5): front-facing, standing on BOSS_CONTACT. */
-export const BOSS_SPRITE = { w: 84, h: 100 } as const;
-/** A boss's art: its sprite, the idle loop played while it waits / is fought, and the pieces it crumbles into. */
-export interface BossArt {
-  sprite: string;
-  /** the same sprite with its light gone out (the death) */
-  dead: string;
-  idle: readonly string[];
-  idleFps: number;
-  /** 4 × 4 authored-px blocks × the death chunk that has pixels in them, [x, y, index into `names`] in authored px — the
-   * sprite is split per pixel (scripts/warden-kit.mjs), each chunk's pixels in `<sprite|dead>_p_<chunk>` */
-  pieces: { w: number; h: number; names: readonly string[]; chunks: readonly (readonly number[])[] };
-}
-/** Each labyrinth's boss by theme (boss-teleport 5); the board summary carries only the theme, so the silhouette
- * before arrival needs no room data. Themes without art simply show an empty dais. */
-export const BOSS_ART: Partial<Record<LabyrinthTheme, BossArt>> = {
-  toa: { sprite: 'boss_warden_01', dead: 'boss_warden_01_dead', idle: Array.from({ length: 12 }, (_, i) => `boss_warden_01_idle_f${String(i + 1).padStart(2, '0')}`), idleFps: 6, pieces: wardenChunks },
-};
-
-/**
- * The boss's death (boss-death-02, owner brief 2026-09-30: "an ancient stone guardian collapsing under its own weight,
- * not an enemy disintegrating"). The sprite is cut into 8-px blocks (4 × 4 authored px) and every block belongs to a
- * structural SECTION that moves as one rigid piece until the crumble, so the Warden stays whole and recognizable:
- *   stagger  — the killing blow: a hit-stop with a 2-px shake
- *   collapse — its weight gives: the upper body sinks (head deepest, into the shoulders), the knees buckle, the silhouette
- *              compresses downward, accelerating like a falling weight
- *   break    — the big sections separate: the chest cracks apart, the forearms slide off, the shoulder blocks drop
- *   crumble  — (owner, 2026-09-30: "a few larger heavy stone chunks rather than small debris"; then "let them roll across
- *              the floor") it breaks into four large rigid CHUNKS: the cracked torso crashes down over its buckled legs and
- *              stays as the central pile; the arms topple outward about their foot corners, hit the floor and skid on at
- *              different distances; the head drops onto the torso, bounces, rolls off onto its side and lands on the
- *              floor in front. A roll is always a quarter turn, so every chunk comes to rest exactly on the pixel grid
- *              (the in-between angles only show while it moves); heavy: gravity drops, ease-in topples, one or two small
- *              hops, short ease-out skids. The legs + feet stay as the base. A few chips and a little dust (renderer).
- * Pure and deterministic: the open room shows the same remains. Times in ms from the killing blow.
- */
-export const DEATH = { staggerMs: 150, collapseMs: 450, breakMs: 350, crumbleMs: 850, gravity: 0.0012, piece: 8 } as const;
-export const DEATH_AT = { collapse: DEATH.staggerMs, break: DEATH.staggerMs + DEATH.collapseMs, crumble: DEATH.staggerMs + DEATH.collapseMs + DEATH.breakMs } as const;
-export type DeathSection = 'head' | 'chestL' | 'chestR' | 'armUpperL' | 'armUpperR' | 'armLowerL' | 'armLowerR' | 'hips' | 'legs' | 'feet';
-/** How far each section has sunk when the collapse ends (screen px), and the order they are drawn in (back → front). */
-const SINK: Record<DeathSection, number> = { head: 24, chestL: 20, chestR: 20, armUpperL: 20, armUpperR: 20, armLowerL: 8, armLowerR: 8, hips: 12, legs: 6, feet: 0 };
-const Z: Record<DeathSection, number> = { head: 0, feet: 1, legs: 2, hips: 3, chestL: 4, chestR: 4, armLowerL: 5, armLowerR: 5, armUpperL: 6, armUpperR: 6 };
-/** Which section an authored 4 × 4 block (top-left ax, ay) belongs to — the Warden's anatomy (scripts/warden-kit.mjs). */
-export function deathSection(ax: number, ay: number): DeathSection {
-  const cx = ax + 2;
-  if (ay >= 36 && cx >= 9 && cx <= 33) return ay >= 44 ? 'feet' : 'legs';
-  if (ay >= 12 && cx < 10) return ay < 28 ? 'armUpperL' : 'armLowerL';
-  if (ay >= 12 && cx > 32) return ay < 28 ? 'armUpperR' : 'armLowerR';
-  if (ay < 12) return 'head';
-  if (ay < 28) return cx < 21 ? 'chestL' : 'chestR';
-  return 'hips';
-}
-const snap2 = (v: number) => Math.round(v / 2) * 2;
-/** Is the boss's inner light (red eye + core) still on at `t`? It gutters out with the killing blow: off, a last flicker, gone. */
-export const deathLit = (t: number) => t < 60 || (t >= 110 && t < 150);
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-/** A section's rigid offset at `t` (stagger shake, collapse sink, break separation), before any block breaks loose. */
-export function sectionOffset(sec: DeathSection, t: number): { x: number; y: number } {
-  if (t < DEATH_AT.collapse) return { x: t <= 0 ? 0 : [2, -2, 2, -1, 1][Math.min(4, Math.floor(t / 30))]!, y: 0 };
-  const u = clamp01((t - DEATH_AT.collapse) / DEATH.collapseMs);
-  let x = 0, y = SINK[sec] * u * u; // accelerating: a weight giving way
-  const v = clamp01((t - DEATH_AT.break) / 120); // the cracks open
-  const side = sec.endsWith('L') ? -1 : 1;
-  if (sec === 'chestL' || sec === 'chestR') { x += 2 * side * v; y += 2 * v; }
-  else if (sec === 'head') y += 2 * v;
-  else if (sec === 'armLowerL' || sec === 'armLowerR') { x += 4 * side * v; y += 2 * v; } // the forearms slide off the body
-  else if (sec === 'armUpperL' || sec === 'armUpperR') { // the shoulder blocks break away and drop onto them
-    const rel = DEATH_AT.break + (side < 0 ? 40 : 120), w = Math.max(0, t - rel);
-    const drop = Math.min(16, 0.5 * DEATH.gravity * w * w);
-    x += 3 * side * (drop / 16); y += drop;
-  }
-  return { x: snap2(x), y: snap2(y) };
-}
-
-export type DeathChunk = 'base' | 'torso' | 'armL' | 'armR' | 'head';
-/** The image a death block is cut from: only its chunk's pixels, lit or with the light gone out. */
-export const deathPartSprite = (art: BossArt, chunk: DeathChunk, lit: boolean) => `${lit ? art.sprite : art.dead}_p_${chunk}`;
-/** The section a block of `chunk` moves with before the crumble (its own block's section when that belongs to the chunk). */
-export function chunkSection(chunk: DeathChunk, ax: number, ay: number): DeathSection {
-  const own = deathSection(ax, ay);
-  if (deathChunk(own) === chunk) return own;
-  switch (chunk) {
-    case 'base': return ay >= 44 ? 'feet' : 'legs';
-    case 'head': return 'head';
-    case 'armL': return ay < 28 ? 'armUpperL' : 'armLowerL';
-    case 'armR': return ay < 28 ? 'armUpperR' : 'armLowerR';
-    default: return ay >= 28 ? 'hips' : ax + 2 < 21 ? 'chestL' : 'chestR';
-  }
-}
-/** Which large chunk a section's block ends up in. */
-export function deathChunk(section: DeathSection): DeathChunk {
-  switch (section) {
-    case 'legs': case 'feet': return 'base';
-    case 'head': return 'head';
-    case 'chestL': case 'chestR': case 'hips': return 'torso';
-    case 'armUpperL': case 'armLowerL': return 'armL';
-    default: return 'armR';
-  }
-}
-/**
- * How each chunk breaks away (owner, 2026-09-30: "the large chunks must visibly roll / slide across the floor — 20–40 % of
- * the boss's width, different directions and distances, rotating, asymmetric"). Boss width = 84 px. In order: breaks
- * loose `delay` after the crumble starts → falls under gravity with sideways momentum (`fallX` px) while turning `tip`
- * quarter turns (±: clockwise / anticlockwise) → hits the floor `floor` px below the contact line (toward the front of the
- * dais) with a hop (`hop` px) and a rock (`rock` rad) → slides / tumbles on (`slide` px, turning `roll` more quarter turns;
- * a tumbling chunk rides up over its edge, never through the floor) and scrapes to a stop. Rotation is about the
- * chunk's centre; every rest is a whole number of quarter turns, so the remains are pixel-exact.
- */
-interface ChunkFall { delay: number; fallX: number; tip: number; floor: number; hop: number; rock: number; slide: { x: number; y: number }; roll: number; slideMs: number;
-  /** extra turn (rad) it picks up while it scrapes along, easing back square as it stops (0 = none) */
-  twist?: number;
-  /** 'dig': a heavy piece that bites into the floor and stops short with a small jolt, instead of gliding to a halt */
-  stop?: 'dig' }
-const CHUNK_FALL: Record<Exclude<DeathChunk, 'base'>, ChunkFall> = {
-  torso: { delay: 0, fallX: 0, tip: 0, floor: 0, hop: 2, rock: 0.05, slide: { x: -6, y: 0 }, roll: 0, slideMs: 180 }, // the heavy core: slumps and stops — the pile
-  armL: { delay: 40, fallX: -10, tip: -1, floor: 14, hop: 3, rock: 0.1, slide: { x: -20, y: 4 }, roll: 0, slideMs: 360, twist: -0.22 }, // tips over leftward, scrapes out, twisting, travels on ≈ 39 %
-  armR: { delay: 110, fallX: 8, tip: 1, floor: 4, hop: 2, rock: 0.08, slide: { x: 12, y: 0 }, roll: 0, slideMs: 150, stop: 'dig' }, // the other way, later, bites in and stops dead ≈ 30 %
-  head: { delay: 70, fallX: 10, tip: 0, floor: 30, hop: 3, rock: 0.12, slide: { x: 26, y: 2 }, roll: 2, slideMs: 360, twist: 0.18 }, // off the top, tumbles end over end, over-rolls a touch ≈ 43 %
-};
-const HOP_MS = 90;
-
-/** A chunk's rigid motion: its centre and rotation `t` ms after the killing blow. */
-export interface ChunkMotion {
-  release: number; land: number; end: number;
-  /** centre at release; its size then (for riding up over its edge while it turns) */
-  cx: number; cy: number; w: number; h: number;
-  floorY: number; fallX: number; tip: number; hop: number; rock: number; slide: { x: number; y: number }; roll: number; twist: number; dig: boolean;
-}
-/** The chunk's footprint where it hits the floor: centre x and half its width then (the renderer puffs dust along it). */
-export const chunkFootprint = (m: ChunkMotion) => { const r = m.tip * (Math.PI / 2); return { x: m.cx + m.fallX, y: m.floorY, half: (Math.abs(Math.cos(r)) * m.w + Math.abs(Math.sin(r)) * m.h) / 2 }; };
-const halfHeight = (m: ChunkMotion, rot: number) => (Math.abs(Math.cos(rot)) * m.h + Math.abs(Math.sin(rot)) * m.w) / 2;
-export function chunkAt(m: ChunkMotion, t: number): { x: number; y: number; rot: number } {
-  const Q = Math.PI / 2;
-  if (t < m.land) { // falling: momentum sideways, turning faster as it goes
-    const u = t - m.release, k = clamp01(u / (m.land - m.release)), rot = m.tip * Q * k * k;
-    return { x: m.cx + m.fallX * k, y: Math.min(m.cy + 0.5 * DEATH.gravity * u * u, m.floorY - halfHeight(m, rot)), rot };
-  }
-  const u = clamp01((t - m.land) / (m.end - m.land));
-  const e = m.dig ? 1 - (1 - u) ** 1.4 : 1 - (1 - u) ** 3; // the scrape: gliding to a halt — or, dug in, still moving when it stops dead
-  const rot = (m.tip + m.roll * e) * Q + (u < 1 ? m.rock * Math.sin(u * Math.PI * 3) * (1 - u) + m.twist * Math.sin(Math.PI * u) * (1 - u * u) : 0);
-  const jolt = m.dig ? hop(1, (t - m.end + 60) / 60) : 0; // the dead stop: its far end kicks up a pixel
-  const hopY = hop(m.hop, (t - m.land) / HOP_MS) + jolt;
-  return { x: m.cx + m.fallX + m.slide.x * e, y: m.floorY + m.slide.y * e - halfHeight(m, rot) + hopY, rot };
-}
-const hop = (h: number, u: number) => (u > 0 && u < 1 ? -h * Math.sin(Math.PI * u) : 0);
-
-export interface CrumblePiece {
-  /** source rect origin inside the sprite, screen px */
-  sx: number; sy: number;
-  section: DeathSection; chunk: DeathChunk; z: number;
-  /** standing position, screen px inside the boss room */
-  x0: number; y0: number;
-  /** when its chunk breaks loose (Infinity: the base, which never moves) */
-  release: number;
-  /** its top-left relative to the chunk's centre once loose, and the chunk's motion (null: the base) */
-  lx: number; ly: number; motion: ChunkMotion | null;
-}
-export function crumblePlan(art: BossArt): CrumblePiece[] {
-  const { w, h, chunks } = art.pieces, W = w * 2, H = h * 2, P = DEATH.piece;
-  const left = BOSS_CONTACT.x - W / 2, top = BOSS_CONTACT.y - H;
-  const pieces: CrumblePiece[] = chunks.map(([ax, ay, ci]) => {
-    const chunk = (art.pieces.names[ci!] as DeathChunk | undefined) ?? deathChunk(deathSection(ax!, ay!)), section = chunkSection(chunk, ax!, ay!);
-    return { sx: ax! * 2, sy: ay! * 2, section, chunk, z: Z[section], x0: left + ax! * 2, y0: top + ay! * 2, release: Infinity, lx: 0, ly: 0, motion: null };
-  });
-  for (const [chunk, f] of Object.entries(CHUNK_FALL) as [Exclude<DeathChunk, 'base'>, ChunkFall][]) {
-    const mine = pieces.filter((p) => p.chunk === chunk);
-    if (!mine.length) continue;
-    const release = DEATH_AT.crumble + f.delay;
-    const at = mine.map((p) => { const o = sectionOffset(p.section, release); return { x: p.x0 + o.x, y: p.y0 + o.y }; });
-    const x0 = Math.min(...at.map((q) => q.x)), x1 = Math.max(...at.map((q) => q.x + P)), y0 = Math.min(...at.map((q) => q.y)), y1 = Math.max(...at.map((q) => q.y + P));
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, floorY = BOSS_CONTACT.y + f.floor;
-    const motion: ChunkMotion = { release, land: 0, end: 0, cx, cy, w: x1 - x0, h: y1 - y0, floorY, fallX: f.fallX, tip: f.tip, hop: f.hop, rock: f.rock, slide: f.slide, roll: f.roll, twist: f.twist ?? 0, dig: f.stop === 'dig' };
-    const restHalf = halfHeight(motion, f.tip * (Math.PI / 2));
-    motion.land = release + Math.sqrt((2 * Math.max(0, floorY - restHalf - cy)) / DEATH.gravity);
-    motion.end = motion.land + f.slideMs;
-    mine.forEach((p, i) => Object.assign(p, { release, lx: at[i]!.x - cx, ly: at[i]!.y - cy, motion }));
-  }
-  return pieces.sort((a, b) => a.z - b.z);
-}
-/** A block at `t` ms after the killing blow: its top-left and rotation (the chunk's; a multiple of 90° at rest). */
-export function pieceAt(p: CrumblePiece, t: number): { x: number; y: number; rot: number; alpha: number; released: boolean; landed: boolean } {
-  if (!p.motion || t < p.release) { const o = sectionOffset(p.section, t); return { x: p.x0 + o.x, y: p.y0 + o.y, rot: 0, alpha: 1, released: false, landed: false }; }
-  const still = t >= p.motion.end, c = chunkAt(p.motion, still ? p.motion.end : t);
-  const cos = Math.round(Math.cos(c.rot) * 1e9) / 1e9, sin = Math.round(Math.sin(c.rot) * 1e9) / 1e9;
-  const snap = still ? snap2 : Math.round; // on the 2-px grid at rest, whole px while it moves
-  return { x: snap(c.x + p.lx * cos - p.ly * sin), y: snap(c.y + p.lx * sin + p.ly * cos), rot: c.rot, alpha: 1, released: true, landed: t >= p.motion.land };
-}
-/** When the last chunk has come to rest. */
-export const crumbleMs = (plan: readonly CrumblePiece[]) => plan.reduce((m, p) => (p.motion ? Math.max(m, p.motion.end) : m), 0);
 /** The dais (boss kit 3): 160 × 80, centred, flush against the back wall; its top platform is x 20…140, y 0…60 of it —
  * wide enough for BOSS_SPRITE with a margin (owner: the boss must fit). */
 export const BOSS_DAIS = { x: (BOSS_SIZE - 160) / 2, y: BOSS_WALL_TOP, w: 160, h: 80 } as const;
@@ -370,7 +180,7 @@ export const EXIT_DOOR_LIFT = 16;
 export const EXIT_DOOR_FRAMES = Array.from({ length: EXIT_DOOR_LIFT + 1 }, (_, i) => `boss_door_02_f${String(i).padStart(2, '0')}`);
 /**
  * The reveal sequence (boss-exit-door-02, owner brief 2026-09-30: "defeating the boss activated an ancient hidden
- * mechanism"): the boss dies (DEATH: stagger → collapse → break → crumble) → a held breath → the orb wakes (flickers, flares) → the mechanism jolts → the heavy
+ * mechanism"): the boss dies (WARDEN_DEFEAT: the core overloads and it bursts) → a held breath → the orb wakes (flickers, flares) → the mechanism jolts → the heavy
  * slab grinds up (slow start, steady middle, easing into place) → it settles with a thud. ms, in order.
  */
 export const EXIT_DOOR_TIMING = { deathMs: 2100, pauseMs: 400, orbMs: 450, joltMs: 200, moveMs: 1800, settleMs: 250 } as const;
@@ -718,15 +528,12 @@ export interface RoomContent {
  * replacement is a manifest entry, never a renderer change (the pre-kit stand-ins were retired in content-kit-12).
  */
 export const CONTENT: Record<string, { w: number; h: number }> = {
-  content_entrance_01: { w: 40, h: 32 },
-  content_chest_01: { w: 32, h: 24 },
   content_chest_02: { w: 42, h: 40 },
   content_chest_03: { w: 40, h: 36 },
   content_chest_04: { w: 40, h: 36 },
   content_chest_05: { w: 26, h: 20 },
   content_mimic_06: { w: 31, h: 28 }, // board-hd-06: the HD mimic (still; its RD breathing loop next)
   content_chest_open_06: { w: 24, h: 23 }, // its RD golden-rays opening's last frame (content_chest_rays_f00…f07 play in the burst)
-  content_chest_open_01: { w: 32, h: 32 },
   content_mimic_f00: { w: 32, h: 32 },
   content_mimic_06_f00: { w: 31, h: 29 }, // the HD mimic's breathing loop: content_mimic_06 with a row of headroom for the lid
   content_anvil_01: { w: 48, h: 38 },
@@ -767,15 +574,15 @@ const CONTENT_LOOPS: Record<string, { frames: readonly string[]; fps: number }> 
   [SHRINE_FRAMES[0]!]: { frames: SHRINE_FRAMES, fps: SHRINE_FPS },
 };
 const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'chestMimic', readonly string[]> = {
-  entrance: [ENTRANCE_ROPE, 'content_entrance_01'], // board-hd-06: the rope in its sunlight shaft; the old stairwell until its art is built
-  chestClosed: ['content_chest_05', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_chest_01'], // board-hd-06: the approved HD chest (RD small prop + outline), earlier takes, else the kit chest
-  chestOpen: ['content_chest_open_06', 'content_chest_open_01'], // board-hd-06: the HD chest after its golden rays, else the kit's
+  entrance: [ENTRANCE_ROPE], // board-hd-06: the rope in its sunlight shaft (the half-size stairwell retired in board-hd-09)
+  chestClosed: ['content_chest_05', 'content_chest_04', 'content_chest_03', 'content_chest_02'], // board-hd-06: the approved HD chest (RD small prop + outline), else earlier takes
+  chestOpen: ['content_chest_open_06'], // board-hd-06: the HD chest after its golden rays
   chestMimic: ['content_mimic_06_f00', 'content_mimic_06', 'content_mimic_f00'], // board-hd-06: the HD mimic breathing, its still, else the kit's breathing one
 };
 
 /**
  * Room-content configuration (content-kit ticket 10): what a room shows, resolved from its kind + state + the
- * art that exists, before any Pixi object is made. `{ type: 'chest', sprite: 'content_chest_01', label: 'Chest' }`.
+ * art that exists, before any Pixi object is made. `{ type: 'chest', sprite: 'content_chest_05', label: 'Chest' }`.
  */
 export interface RoomContentConfig {
   type: 'entrance' | 'chest' | 'task' | 'boss' | 'empty';

@@ -1,13 +1,5 @@
 [
   {
-    "name": "content_chest_01",
-    "w": 16,
-    "h": 12,
-    "screenW": 32,
-    "screenH": 24,
-    "note": "Content kit ticket 3 (art/CONTENT-KIT.md): closed chest seen from above — aged-wood lid, two dark-bronze bands, lock plate; authored on the kit palette by scripts/content-chest.mjs (16×12 authored); centred in CONTENT_SLOT of a chest room."
-  },
-  {
     "name": "content_chest_02",
     "w": 42,
     "h": 40,
@@ -174,14 +166,6 @@
     "screenW": 24,
     "screenH": 23,
     "note": "anim-01: the open HD chest — the golden-rays take 3 last frame, only the chest body (fading sparkles and ray stubs on its edge dropped by scripts/content-props.mjs STILLS); the chestOpen role."
-  },
-  {
-    "name": "content_chest_open_01",
-    "w": 16,
-    "h": 16,
-    "screenW": 32,
-    "screenH": 32,
-    "note": "Content kit ticket 8 (art/CONTENT-KIT.md): the emptied chest — the approved chest with its lid flipped up behind the box, interior dark and empty; same script (scripts/content-chest.mjs), same palette; 16×16 authored."
   },
   {
     "name": "content_mimic_f00",
@@ -654,14 +638,6 @@
     "screenW": 26,
     "screenH": 44,
     "note": "crypt-06: the crypt's sarcophagus in cold grey granite (owner: the room \"feels lackluster\") — RD take 2 (art/PROMPTS.md batch 19 row 40; references = wall corner + shrine + take 1, palette = crypt barrier greys + bone), background → transparent and trimmed only (no pocket removal: the face shares the background grey); board shadow + ROOM_LIGHT; TALL_OBJECTS."
-  },
-  {
-    "name": "content_entrance_01",
-    "w": 20,
-    "h": 16,
-    "screenW": 40,
-    "screenH": 32,
-    "note": "Content kit ticket 2 (art/CONTENT-KIT.md): the tomb entrance — a recessed stairway seen from above, authored on the kit palette by scripts/content-entrance.mjs (20×16 authored); centred in CONTENT_SLOT of the start room."
   },
   {
     "name": "enemy_skeleton_01",

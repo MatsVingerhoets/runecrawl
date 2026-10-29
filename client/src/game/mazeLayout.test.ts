@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FOG_DIM, mazeLayout } from './mazeLayout';
+import { ENTRANCE_ROPE } from './entranceShaft';
 import { FLOORS } from './roomKit';
 
 // a 3×2 corner of a maze: A–B joined east-west, A–C joined north-south, D known but unlinked, E unknown (not in the view)
@@ -13,7 +14,7 @@ const edges = [
   { from: 'A', to: 'B', door: { key: 'rune:vault', open: false } }, // locked: gameplay only, nothing drawn for it yet
   { from: 'C', to: 'A' }, // direction does not matter for the layout
 ];
-const AVAILABLE = [...FLOORS, 'content_entrance_01', 'content_chest_01', 'content_chest_open_01', 'enemy_skeleton_01'];
+const AVAILABLE = [...FLOORS, ENTRANCE_ROPE, 'content_chest_05', 'content_chest_open_06', 'enemy_skeleton_01'];
 const visited = (id: string) => id === 'A' || id === 'B';
 
 describe('mazeLayout', () => {
@@ -30,9 +31,9 @@ describe('mazeLayout', () => {
   });
 
   it('resolves each room\'s content config (type, sprites per lane, label, marker) and its sprite parts', () => {
-    expect(cell(0, 0).config).toEqual({ type: 'entrance', sprite: 'content_entrance_01', enemy: undefined, label: 'Entrance', marker: undefined });
-    expect(cell(0, 0).content.map((p) => p.name)).toEqual(['content_entrance_01']);
-    expect(cell(1, 0).config).toMatchObject({ type: 'chest', sprite: 'content_chest_open_01', label: 'Chest' });
+    expect(cell(0, 0).config).toEqual({ type: 'entrance', sprite: ENTRANCE_ROPE, enemy: undefined, label: 'Entrance', marker: undefined });
+    expect(cell(0, 0).content.map((p) => p.name)).toEqual([ENTRANCE_ROPE]);
+    expect(cell(1, 0).config).toMatchObject({ type: 'chest', sprite: 'content_chest_open_06', label: 'Chest' });
     expect(cell(0, 1).config).toMatchObject({ type: 'task', enemy: 'enemy_skeleton_01', label: 'Skeletons: 5 Bones', marker: 'unknown' }); // known, not visited
     expect(cell(0, 1).content.map((p) => p.name)).toEqual(['enemy_skeleton_01']);
     expect(cell(1, 1).config).toMatchObject({ type: 'task', enemy: undefined, label: 'Zombies: 10 Fishing bait' }); // no zombie art yet → label only

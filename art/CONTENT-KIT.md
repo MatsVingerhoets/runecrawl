@@ -3,6 +3,9 @@
 > **Owner 2026-10-17: all content sprites made with this kit need work.** They are stand-ins until the Board HD redesign
 > (`art/BOARD-HD.md`, ticket `board-hd-06`) regenerates them as detailed RD artwork, like the floor and the items;
 > room rubble (`board-hd-05`) and floors (`board-hd-10`) are redone in the same round.
+> 2026-10-29 (board-hd-09): the half-size stand-ins replaced by HD art are gone — `content_chest_01` /
+> `content_chest_open_01` (now `content_chest_05` / `content_chest_open_06`) and `content_entrance_01` (now the rope in
+> its sunlight shaft, `ambience_entrance_rope`), with their scripts.
 
 > Ticket `content-kit-01`. Binding for every sprite that is placed INSIDE a room or corridor:
 > entrance, chest, keys, rewards, enemies, interactables, markers. The **approved room kit

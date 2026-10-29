@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BOSS_BRAZIER, BOSS_BRAZIERS, BRAZIER_FRAMES, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { ENTRANCE_ROPE, ROPE_AT } from './entranceShaft';
+import { DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BRAZIER_FRAMES, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -114,17 +115,17 @@ describe('corridor transitions', () => {
 
 
 describe('contentParts', () => {
-  const ART = ['content_entrance_01', 'content_chest_01', 'content_chest_open_01'];
+  const ART = [ENTRANCE_ROPE, 'content_chest_05', 'content_chest_open_06'];
   it('shows special rooms through the primary content slot', () => {
-    expect(contentParts({ kind: 'start' }, ART)).toEqual([{ name: 'content_entrance_01', ...slotRect(CONTENT_SLOTS.primary, 40, 32), layer: 'content' }]);
-    expect(contentParts({ kind: 'chest' }, ART)[0]!.name).toBe('content_chest_01');
-    expect(contentParts({ kind: 'chest', chestEmptied: true }, ART)[0]!.name).toBe('content_chest_open_01');
+    expect(contentParts({ kind: 'start' }, ART)).toEqual([{ name: ENTRANCE_ROPE, ...ROPE_AT, layer: 'content', shaft: true }]); // the rope: its own spot (entranceShaft.ts)
+    expect(contentParts({ kind: 'chest' }, ART)[0]!.name).toBe('content_chest_05');
+    expect(contentParts({ kind: 'chest', chestEmptied: true }, ART)[0]!.name).toBe('content_chest_open_06');
     // room-types-05: a chest the team knows is a mimic breathes (its loop on the same slot); beaten → the open chest; no mimic art → the closed chest
     expect(contentParts({ kind: 'chest', chestMimic: true }, [...ART, 'content_mimic_f00'])[0]).toMatchObject({ name: 'content_mimic_f00', ...slotRect(CONTENT_SLOTS.primary, 32, 32), frames: MIMIC_FRAMES, fps: 16 });
-    expect(contentParts({ kind: 'chest', chestMimic: true, chestEmptied: true }, [...ART, 'content_mimic_f00'])[0]!.name).toBe('content_chest_open_01');
+    expect(contentParts({ kind: 'chest', chestMimic: true, chestEmptied: true }, [...ART, 'content_mimic_f00'])[0]!.name).toBe('content_chest_open_06');
     // board-hd-06: the HD mimic's breathing loop comes first (owner 2026-10-23: "yea this is workable"), on the ground with its shadow
     expect(contentParts({ kind: 'chest', chestMimic: true }, [...ART, 'content_mimic_f00', 'content_mimic_06', 'content_mimic_06_f00'])[0]).toMatchObject({ name: 'content_mimic_06_f00', ...slotRect(CONTENT_SLOTS.primary, 31, 29), frames: MIMIC_HD_FRAMES, fps: MIMIC_HD_FPS, shadow: true });
-    expect(contentParts({ kind: 'chest', chestMimic: true }, ART)[0]!.name).toBe('content_chest_01');
+    expect(contentParts({ kind: 'chest', chestMimic: true }, ART)[0]!.name).toBe('content_chest_05');
     // room-types-07 (owner): a caught team sees the bait's mimic beside the room's enemy, or alone in the centre
     const pair = contentParts({ kind: 'task', baitMimic: true, enemy: 'enemy_skeleton_01' }, [...ART, 'content_mimic_f00', 'enemy_skeleton_01']);
     expect(pair.map((p) => [p.name, p.x + p.w / 2, p.y + p.h])).toEqual([['content_mimic_f00', CONTENT_SLOTS.enemy.cx - BAIT_PAIR_SHIFT, CONTENT_SLOTS.enemy.cy], ['enemy_skeleton_01', CONTENT_SLOTS.enemy.cx + BAIT_PAIR_SHIFT, CONTENT_SLOTS.enemy.cy]]);
@@ -134,15 +135,15 @@ describe('contentParts', () => {
     expect(contentParts({ kind: 'start' }, [])).toEqual([]);
   });
   it('stands the content-kit sprites on the contact point', () => {
-    const [p] = contentParts({ kind: 'start' }, ART);
-    expect(p).toMatchObject({ name: 'content_entrance_01', w: 40, h: 32, layer: 'content' });
+    const [p] = contentParts({ kind: 'chest' }, ART);
+    expect(p).toMatchObject({ name: 'content_chest_05', w: 26, h: 20, layer: 'content' });
     expect(p!.x + p!.w / 2).toBe(CONTENT_SLOTS.primary.cx);
     expect(p!.y + p!.h).toBe(CONTENT_SLOTS.primary.cy);
     const [ch] = contentParts({ kind: 'chest' }, ART);
-    expect(ch).toMatchObject({ name: 'content_chest_01', w: 32, h: 24 });
+    expect(ch).toMatchObject({ name: 'content_chest_05', w: 26, h: 20 });
     expect(ch!.y + ch!.h).toBe(CONTENT_SLOTS.primary.cy);
-    expect(contentParts({ kind: 'chest', chestEmptied: true }, ['content_chest_01'])).toEqual([]); // no open variant in the atlas → nothing, never a wrong sprite
-    expect(contentParts({ kind: 'chest', chestEmptied: true }, ART)[0]).toMatchObject({ name: 'content_chest_open_01', w: 32, h: 32 }); // ticket 8
+    expect(contentParts({ kind: 'chest', chestEmptied: true }, ['content_chest_05'])).toEqual([]); // no open variant in the atlas → nothing, never a wrong sprite
+    expect(contentParts({ kind: 'chest', chestEmptied: true }, ART)[0]).toMatchObject({ name: 'content_chest_open_06', w: 24, h: 23 }); // ticket 8
   });
   it('draws a task room\'s enemy on the enemy slot, only when its art exists', () => {
     const [e] = contentParts({ kind: 'task', enemy: 'enemy_skeleton_01' }, ['enemy_skeleton_01']);
@@ -150,15 +151,15 @@ describe('contentParts', () => {
     expect(e!.x + e!.w / 2).toBe(CONTENT_SLOTS.enemy.cx);
     expect(e!.y + e!.h).toBe(CONTENT_SLOTS.enemy.cy);
     expect(contentParts({ kind: 'task', enemy: 'enemy_rat_01' }, ['enemy_skeleton_01'])).toEqual([]); // no art yet → nothing
-    expect(contentParts({ kind: 'chest', enemy: 'enemy_skeleton_01' }, ['enemy_skeleton_01', 'content_chest_01']).map((p) => p.name)).toEqual(['content_chest_01']); // enemies only in task rooms
+    expect(contentParts({ kind: 'chest', enemy: 'enemy_skeleton_01' }, ['enemy_skeleton_01', 'content_chest_05']).map((p) => p.name)).toEqual(['content_chest_05']); // enemies only in task rooms
   });
 });
 
 describe('resolveContent / configParts (ticket 10: data-driven room content)', () => {
-  const ART = ['content_entrance_01', 'content_chest_01', 'content_chest_open_01', 'enemy_skeleton_01'];
+  const ART = [ENTRANCE_ROPE, 'content_chest_05', 'content_chest_open_06', 'enemy_skeleton_01'];
   it('turns kind + state + available art into a config the renderer can draw from', () => {
-    expect(resolveContent({ kind: 'start' }, ART, 'Entrance')).toEqual({ type: 'entrance', sprite: 'content_entrance_01', enemy: undefined, label: 'Entrance', marker: undefined });
-    expect(resolveContent({ kind: 'chest', chestEmptied: true }, ART, 'Chest', 'unknown')).toMatchObject({ type: 'chest', sprite: 'content_chest_open_01', label: 'Chest', marker: 'unknown' });
+    expect(resolveContent({ kind: 'start' }, ART, 'Entrance')).toEqual({ type: 'entrance', sprite: ENTRANCE_ROPE, enemy: undefined, label: 'Entrance', marker: undefined });
+    expect(resolveContent({ kind: 'chest', chestEmptied: true }, ART, 'Chest', 'unknown')).toMatchObject({ type: 'chest', sprite: 'content_chest_open_06', label: 'Chest', marker: 'unknown' });
     expect(resolveContent({ kind: 'task', enemy: 'enemy_skeleton_01' }, ART, 'Skeletons')).toMatchObject({ type: 'task', enemy: 'enemy_skeleton_01', sprite: undefined });
     expect(resolveContent({ kind: 'task', enemy: 'enemy_rat_01' }, ART, 'Giant rats')).toMatchObject({ type: 'task', enemy: undefined }); // no art → no sprite, the label still shows
     expect(resolveContent({ kind: 'boss' }, ART, 'Boss')).toMatchObject({ type: 'boss', sprite: undefined });
@@ -210,9 +211,9 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     expect(idle).toEqual([expect.objectContaining({ name: 'content_joker_f00', frames: JESTER_FRAMES, fps: JESTER_FPS, ...slotRect(CONTENT_SLOTS.enemy, 36, 43) })]);
   });
   it('swapping a sprite name changes only that part; unknown names draw nothing', () => {
-    const a = configParts({ type: 'chest', sprite: 'content_chest_01', label: 'Chest' });
-    const b = configParts({ type: 'chest', sprite: 'content_chest_open_01', label: 'Chest' });
-    expect(a[0]!.name).toBe('content_chest_01'); expect(b[0]!.name).toBe('content_chest_open_01');
+    const a = configParts({ type: 'chest', sprite: 'content_chest_05', label: 'Chest' });
+    const b = configParts({ type: 'chest', sprite: 'content_chest_open_06', label: 'Chest' });
+    expect(a[0]!.name).toBe('content_chest_05'); expect(b[0]!.name).toBe('content_chest_open_06');
     expect(a[0]!.y + a[0]!.h).toBe(b[0]!.y + b[0]!.h); // both stand on the same contact point
     expect(configParts({ type: 'chest', sprite: 'not_in_registry', label: '' })).toEqual([]);
   });
@@ -325,8 +326,8 @@ describe('boss room (boss-teleport 3): a 2 × 2 room from the same kit parts', (
     expect(BOSS_CONTACT.x).toBeLessThan(top.x + top.w);
     expect(BOSS_CONTACT.y).toBeGreaterThan(top.y);
     expect(BOSS_CONTACT.y).toBeLessThanOrEqual(top.y + top.h);
-    // the boss fits: its width stands on the platform with ≥ 16 px either side, feet ≥ 32 px deep into it
-    expect(top.w - BOSS_SPRITE.w).toBeGreaterThanOrEqual(32);
+    // the boss fits: its width hovers over the platform with ≥ 16 px either side, feet ≥ 32 px deep into it
+    expect(top.w - 88).toBeGreaterThanOrEqual(32); // the HD Warden (boss_warden_02) is 88 wide
     expect(BOSS_CONTACT.y - top.y).toBeGreaterThanOrEqual(32);
   });
   it('places four pillars symmetrically, clear of the path, the dais and the label band; one broken stump', () => {
@@ -442,108 +443,6 @@ describe('boss exit door reveal sequence (boss-exit-door-02, owner brief 2026-09
   });
   it('while opening, the static door part is left out (the renderer plays the frames)', () => {
     expect(bossRoomParts('floor_base_01', BOSS_SIZE, 'opening').some((p) => p.name.startsWith('boss_door_02'))).toBe(false);
-  });
-});
-
-describe('the Warden\'s death: a heavy collapse, then a crumble (boss-death-02, owner brief 2026-09-30)', () => {
-  const art = BOSS_ART.toa!;
-  const plan = crumblePlan(art);
-  const moving = plan.filter((p) => p.release !== Infinity);
-  it('phases within the brief: stagger 100–200, collapse 300–500, break 250–400, crumble done by 1.8 s', () => {
-    expect(DEATH.staggerMs).toBeGreaterThanOrEqual(100); expect(DEATH.staggerMs).toBeLessThanOrEqual(200);
-    expect(DEATH.collapseMs).toBeGreaterThanOrEqual(300); expect(DEATH.collapseMs).toBeLessThanOrEqual(500);
-    expect(DEATH.breakMs).toBeGreaterThanOrEqual(250); expect(DEATH.breakMs).toBeLessThanOrEqual(400);
-    expect(crumbleMs(plan)).toBeGreaterThan(1000);
-    expect(crumbleMs(plan)).toBeLessThanOrEqual(Math.min(1800, EXIT_DOOR_TIMING.deathMs)); // over before the door's pause
-  });
-  it('stays one recognizable body until the crumble: every section moves rigidly, no block leaves early', () => {
-    for (const p of plan) expect(p.release).toBeGreaterThanOrEqual(DEATH_AT.crumble);
-    for (let t = 0; t < DEATH_AT.crumble; t += 25) {
-      const bySection = new Map<string, string>();
-      for (const p of plan) {
-        const q = pieceAt(p, t), o = `${q.x - p.x0},${q.y - p.y0}`;
-        expect(q.alpha).toBe(1);
-        expect(bySection.get(p.section) ?? o).toBe(o); // the whole section shares one offset
-        bySection.set(p.section, o);
-      }
-    }
-  });
-  it('visibly collapses before crumbling: the head sinks into the shoulders, the feet stay put, the light goes out', () => {
-    expect([deathLit(0), deathLit(80), deathLit(120), deathLit(DEATH_AT.collapse), deathLit(1e9)]).toEqual([true, false, true, false, false]);
-    const head = plan.find((p) => p.section === 'head')!, feet = plan.find((p) => p.section === 'feet')!;
-    expect(pieceAt(head, DEATH_AT.break).y - head.y0).toBeGreaterThanOrEqual(20);
-    expect(pieceAt(head, DEATH_AT.collapse + DEATH.collapseMs / 2).y - head.y0).toBeLessThanOrEqual(6); // accelerating: heavy (a quarter of the sink at half time)
-    expect(pieceAt(feet, 1e9)).toMatchObject({ x: feet.x0, y: feet.y0, alpha: 1 });
-  });
-  it('then breaks into a few large chunks (2–5 moving + the standing base), each moving as one piece', () => {
-    const chunks = new Set(moving.map((p) => p.chunk));
-    expect(chunks.size).toBeGreaterThanOrEqual(2);
-    expect(chunks.size).toBeLessThanOrEqual(5);
-    for (const c of chunks) {
-      const mine = moving.filter((p) => p.chunk === c);
-      expect(mine.length).toBeGreaterThanOrEqual(8); // large, not debris
-      expect(new Set(mine.map((p) => p.release)).size).toBe(1); // breaks loose at once
-    }
-  });
-  const restBox = (ps: readonly CrumblePiece[], t: number) => {
-    const B = [Infinity, -Infinity, Infinity, -Infinity];
-    for (const p of ps) {
-      const r = pieceAt(p, t), c = Math.round(Math.cos(r.rot)), sn = Math.round(Math.sin(r.rot));
-      for (const [a, b] of [[0, 0], [8, 0], [0, 8], [8, 8]] as const) {
-        const x = r.x + a * c - b * sn, y = r.y + a * sn + b * c;
-        B[0] = Math.min(B[0]!, x); B[1] = Math.max(B[1]!, x); B[2] = Math.min(B[2]!, y); B[3] = Math.max(B[3]!, y);
-      }
-    }
-    return { x0: B[0]!, x1: B[1]!, y0: B[2]!, y1: B[3]!, cx: (B[0]! + B[1]!) / 2 };
-  };
-  it('3–5 large chunks visibly break away: ≥ 2 travel 20–40 % of the boss width, one a bit farther, in different directions', () => {
-    const W = 84, names = [...new Set(moving.map((p) => p.chunk))];
-    const dx = Object.fromEntries(names.map((c) => { const ps = moving.filter((p) => p.chunk === c); return [c, restBox(ps, 1e9).cx - restBox(ps, 0).cx]; }));
-    const far = Object.values(dx).filter((d) => Math.abs(d) >= 0.2 * W);
-    expect(far.length).toBeGreaterThanOrEqual(3); expect(far.length).toBeLessThanOrEqual(5);
-    expect(Object.values(dx).filter((d) => Math.abs(d) >= 0.2 * W && Math.abs(d) <= 0.4 * W).length).toBeGreaterThanOrEqual(2);
-    expect(Math.max(...Object.values(dx).map(Math.abs))).toBeLessThanOrEqual(0.55 * W); // not flung
-    expect(far.some((d) => d < 0) && far.some((d) => d > 0)).toBe(true);
-    expect(Math.abs(Math.abs(dx.armL!) - Math.abs(dx.armR!))).toBeGreaterThanOrEqual(4); // not mirrored
-    expect(Math.abs(dx.torso!)).toBeLessThanOrEqual(8); // the core stays: the pile
-  });
-  it('they rotate while moving, hit the floor, slide / tumble and stop — never through the floor, at pixel-exact rest', () => {
-    for (const c of new Set(moving.map((p) => p.chunk))) {
-      const m = moving.find((p) => p.chunk === c)!.motion!;
-      if (c !== 'torso') expect(Math.abs(chunkAt(m, m.end).rot)).toBeGreaterThanOrEqual(Math.PI / 2 - 1e-9); // turned at least a quarter
-      for (let t = m.land; t <= m.end; t += 5) {
-        const q = chunkAt(m, t), half = (Math.abs(Math.cos(q.rot)) * m.h + Math.abs(Math.sin(q.rot)) * m.w) / 2;
-        expect(q.y + half).toBeLessThanOrEqual(m.floorY + Math.max(0, m.slide.y) + 0.01);
-      }
-      expect(chunkAt(m, m.end)).toEqual(chunkAt(m, 1e9));
-      expect(m.end - m.land).toBeGreaterThanOrEqual(150); // a visible slide, not a snap
-      expect(m.end - m.release).toBeLessThan(900);
-    }
-    for (const p of plan) {
-      const r = pieceAt(p, 1e9);
-      expect(Math.abs(Math.sin(2 * r.rot))).toBeLessThan(1e-9);
-      expect(r.x % 2 + r.y % 2).toBe(0);
-    }
-  });
-  it('settling: two chunks twist as they scrape, one digs in and stops dead while another glides on', () => {
-    const m = (c: string) => moving.find((p) => p.chunk === c)!.motion!;
-    for (const c of ['armL', 'head']) { // it turns past its square while it scrapes, then comes back as it stops
-      const k = m(c), square = (tt: number) => chunkAt({ ...k, twist: 0 }, tt).rot;
-      expect(Math.abs(m(c).twist)).toBeGreaterThan(0.1);
-      expect(Math.max(...Array.from({ length: 20 }, (_, i) => { const tt = k.land + ((i + 1) / 21) * (k.end - k.land); return Math.abs(chunkAt(k, tt).rot - square(tt)); }))).toBeGreaterThan(0.08);
-      expect(chunkAt(k, k.end).rot).toBeCloseTo(square(k.end), 9);
-    }
-    const speedAtStop = (k: ChunkMotion) => Math.abs(chunkAt(k, k.end - 1).x - chunkAt(k, k.end - 11).x) / 10;
-    expect(m('armR').dig).toBe(true);
-    expect(speedAtStop(m('armR'))).toBeGreaterThan(3 * speedAtStop(m('armL'))); // still moving when it stops: abrupt
-    expect(m('armR').end - m('armR').land).toBeLessThan(m('armL').end - m('armL').land); // …and sooner
-  });
-  it('the remains lie on the room floor round the dais, clear of the braziers and pillars; deterministic', () => {
-    const all = restBox(plan, 1e9);
-    expect(all.x0).toBeGreaterThanOrEqual(BOSS_BRAZIERS[0]!.x + BOSS_BRAZIER);
-    expect(all.x1).toBeLessThanOrEqual(BOSS_BRAZIERS[1]!.x);
-    expect(all.y1).toBeLessThanOrEqual(Math.min(...BOSS_PILLARS.map((p) => p.y)));
-    expect(crumblePlan(art)).toEqual(plan);
   });
 });
 
