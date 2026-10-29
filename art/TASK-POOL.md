@@ -13,7 +13,7 @@
 | 1 | Zulrah: 3 uniques | 3 of 7 uniques | 367 | **12.0** | 4.4–21.1 | luck | ✓ |
 | 2 | Zulrah: 2 uniques, no onyx | 2 of 6 uniques | 313 | **10.2** | 2.8–19.5 | luck | ✓ |
 | 3 | Vorkath: 5 Vorkath's heads | 5 of Vorkath's head | 251 | **11.1** | 5.5–17.7 | steady | ✓ |
-| 4 | Vorkath: 7 points | 7 points (Vorkath's head 1, Dragonbone necklace 6, Jar of Decay 12, Draconic visage 12, Skeletal visage 12) | 260 | **11.5** | 3.0–19.8 | luck | ✓ |
+| 4 | Vorkath: 7 heads, or a Dragonbone necklace and a head, or a visage or the jar | 7 of Vorkath's head **or** 1 of Dragonbone necklace **and** 1 of Vorkath's head **or** 1 of Draconic visage / Skeletal visage / Jar of Decay | 260 | **11.5** | 3.0–19.8 | luck | ✓ |
 | 5 | Bandos: 6 uniques | 6 of 7 uniques | 437 | **11.3** | 6.2–17.3 | steady | ✓ |
 | 6 | Bandos: 2 different armour pieces and a godsword shard | 2 different of Bandos chestplate / Bandos tassets / Bandos boots **and** 1 of Godsword shard 1 / Godsword shard 2 / Godsword shard 3 | 414 | **10.7** | 3.8–19.4 | luck | ✓ |
 | 7 | Kalphite Queen: 9 uniques | 9 of 5 uniques | 399 | **10.9** | 6.5–15.7 | steady | ✓ |
@@ -21,14 +21,14 @@
 | 9 | Phantom Muspah: 2 Venator shards and an Ancient icon | 2 of Venator shard **and** 1 of Ancient icon | 207 | **10.3** | 3.3–19.4 | luck | ✓ |
 | 10 | Phantom Muspah: 7 uniques | 7 of Venator shard / Ancient icon | 233 | **11.7** | 6.6–17.4 | steady | ✓ |
 | 11 | Vardorvis: 1 big unique or 2 Chromium ingots | 1 of 5 uniques **or** 2 of Chromium ingot | 270 | **10.4** | 1.3–22.7 | luck | ✓ |
-| 12 | Vardorvis: 6 points | 6 points (Ultor vestige 6, Executioner's axe head 6, Virtus mask 6, Virtus robe top 6, Virtus robe bottom 6, Chromium ingot 2, Blood quartz 1) | 267 | **10.3** | 1.4–21.5 | luck | ✓ |
-| 13 | Duke Sucellus: 7 points | 7 points (Magus vestige 3, Eye of the Duke 3, Virtus mask 3, Virtus robe top 3, Virtus robe bottom 3, Chromium ingot 2, Ice quartz 1) | 298 | **11.5** | 4.5–19.7 | luck | ✓ |
+| 12 | Vardorvis: 3 Blood quartz, or a big unique | 3 of Blood quartz **or** 1 of 5 uniques | 262 | **10.1** | 1.3–21.1 | luck | ✓ |
+| 13 | Duke Sucellus: a big unique and an Ice quartz, or 2 Chromium ingots and 2 Ice quartz | 1 of 5 uniques **and** 1 of Ice quartz **or** 2 of Chromium ingot **and** 2 of Ice quartz | 305 | **11.7** | 3.3–22.2 | luck | ✓ |
 | 14 | Duke Sucellus: a Magus vestige or the Eye of the Duke, or 3 Chromium ingots | 1 of Magus vestige / Eye of the Duke **or** 3 of Chromium ingot | 284 | **10.9** | 1.6–23.5 | luck | ✓ |
-| 15 | Dagannoth Rex: 4 of each ring + axe | 4 of Berserker ring **and** 4 of Warrior ring **and** 4 of Dragon axe | 727 | **10.4** | 6.4–14.9 | steady | ✓ |
-| 16 | Dagannoth Rex: 18 uniques | 18 of Berserker ring / Warrior ring / Dragon axe | 767 | **11.0** | 7.9–14.4 | steady | ✓ |
-| 17 | Barrows: 11 uniques | 11 of 24 uniques | 162 | **11.1** | 7.0–15.5 | steady | ✓ |
-| 18 | Barrows: 3 Barrows weapons | 3 of 6 uniques | 177 | **12.0** | 4.5–21.6 | luck | long |
-| 19 | Araxxor: 6 points | 6 points (Araxyte head 1, Noxious point 2, Noxious blade 2, Noxious pommel 2, Araxyte fang 3, Jar of Venom 4) | 307 | **11.5** | 4.1–20.4 | luck | ✓ |
+| 15 | Dagannoth Rex: 4 of each ring + axe | 4 of Berserker ring **and** 4 of Warrior ring **and** 4 of Dragon axe | 728 | **10.4** | 6.4–14.9 | steady | ✓ |
+| 16 | Dagannoth Rex: 18 uniques | 18 of Berserker ring / Warrior ring / Dragon axe | 767 | **11.0** | 7.8–14.4 | steady | ✓ |
+| 17 | Barrows: 11 uniques | 11 of 24 uniques | 162 | **11.0** | 7.1–15.5 | steady | ✓ |
+| 18 | Barrows: 3 Barrows weapons | 3 of 6 uniques | 176 | **12.0** | 4.5–21.5 | luck | long |
+| 19 | Araxxor: 2 Noxious pieces, or an Araxyte fang and an Araxyte head | 2 of Noxious point / Noxious blade / Noxious pommel **or** 1 of Araxyte fang **and** 1 of Araxyte head | 298 | **11.2** | 3.4–20.9 | luck | ✓ |
 | 20 | Araxxor: 2 Noxious pieces and an Araxyte head, or an Araxyte fang | 2 of Noxious point / Noxious blade / Noxious pommel **and** 1 of Araxyte head **or** 1 of Araxyte fang | 304 | **11.4** | 2.2–22.4 | luck | ✓ |
 
 ## Bosses used (rates per kill, OSRS Wiki; kph = WOM EHB, main)
