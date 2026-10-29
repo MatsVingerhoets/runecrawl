@@ -2,7 +2,7 @@
 title: Regenerate all room content sprites in HD
 status: todo
 created: 2026-10-11
-updated: 2026-10-26
+updated: 2026-10-29
 ---
 
 Owner 2026-10-17: **every content sprite needs work** — part of the Board HD redesign (detailed RD artwork, as done for the floor and the items). Today's hand-authored content-kit sprites are stand-ins until then: entrance, chest closed + open, the breathing mimic (`content_mimic_f*`, approved "for now"), key, skeleton and other enemies, plus special-room art (`room-types-17`). Spec `art/BOARD-HD.md` (loudest layer, item-icon richness); the approved HD room is the reference. RD rules: cost estimate first, one sprite at a time, never edit RD output.
@@ -83,3 +83,5 @@ Acceptance criteria:
 2026-10-26: owner on the fixed turn + band-free light: "yea that works" — **entrance DONE** (`948ddbb6`). Next in this ticket: skeleton / enemies (order with the owner).
 
 2026-10-26: paused for board-hd-09 (owner's pick). Left in this ticket: skeleton / enemies (order with the owner).
+
+2026-10-29: owner: the skeleton is just the placeholder — not remade. For the other enemies, first a list of every room task → `art/ENEMY-LIST.md` (Monster Rooms per labyrinth, boss rooms, crypt / mimic pools, CA rooms): 17 distinct monsters for the Monster Rooms. All of it is the placeholder board's dev content ("real content is brainstormed later"). Awaiting the owner: which monsters (or which real task list) to make first.
