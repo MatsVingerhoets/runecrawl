@@ -1,0 +1,10 @@
+{
+ "prompt": "the giant floating stone guardian is defeated: the red glow in its eye and core fades out, its stone body dries up and crumbles into fine golden sand that pours down from the top, the gold plates fall; it ends as a low heap of sand on the ground with the gold headdress half buried in it",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 12,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@warden-destroy-in.png"
+}

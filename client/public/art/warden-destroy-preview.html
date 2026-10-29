@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Warden defeat — RD destroy takes</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 6px 0 14px; background: #6b5240; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  h4 { margin: 0; }
+  label { margin-right: 16px; }
+</style></head>
+<body>
+<h3>Tumeken's Warden — defeat: five RD "destroy" takes (12 frames)</h3>
+<p>
+  <label>fps <select id="fps"><option>6</option><option selected>8</option><option>10</option><option>12</option></select></label>
+  The Warden breathes (6 fps) and hovers for 2 s, then the defeat plays once, the last frame holds for 2 s, and it starts over.
+  Big: 3×. Small: 1× (board size).
+</p>
+<div class="row" id="row"></div>
+<script>
+const S = 128, N = 12, IDLE_MS = 2000, HOLD_MS = 2000;
+const TAKES = [['1 · Crumble', 'crumble'], ['2 · Core overload', 'overload'], ['3 · Sand', 'sand'], ['4 · Fire', 'fire'], ['5 · Curse', 'curse']];
+const fpsSel = document.getElementById('fps');
+const views = TAKES.map(([title, k]) => {
+  const col = document.createElement('div'); col.innerHTML = `<h4>${title}</h4>`; document.getElementById('row').appendChild(col);
+  const img = new Image(); img.src = `warden-destroy-${k}.png?v=${Date.now()}`;
+  return { img, cs: [3, 1].map((s) => { const c = document.createElement('canvas'); c.width = S * s; c.height = S * s; col.appendChild(c); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; }) };
+});
+const idle = new Image(); idle.src = 'warden-idle-clean-sheet.png?v=' + Date.now(); // 2 × 4 of 112 × 104, sprite at (12, 12)
+function draw(now) {
+  const fps = Number(fpsSel.value), playMs = (N * 1000) / fps, cycle = IDLE_MS + playMs + HOLD_MS, t = now % cycle;
+  for (const v of views) for (const { g, s } of v.cs) {
+    g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, S, S);
+    if (t < IDLE_MS) { // breathing + hovering, placed like frame 0 of the takes (sprite at (20, 12))
+      const f = Math.floor(now / (1000 / 6)) % 8, lift = Math.round(6 * (0.5 - 0.5 * Math.cos((2 * Math.PI * now) / 2000)));
+      g.drawImage(idle, (f % 2) * 112, Math.floor(f / 2) * 104, 112, 104, 8, -lift, 112, 104);
+    } else {
+      const f = Math.min(N - 1, Math.floor(((t - IDLE_MS) * fps) / 1000));
+      g.drawImage(v.img, (f % 4) * S, Math.floor(f / 4) * S, S, S, 0, 0, S, S);
+    }
+  }
+  requestAnimationFrame(draw);
+}
+Promise.all([idle, ...views.map((v) => v.img)].map((i) => i.decode())).then(() => requestAnimationFrame(draw));
+</script>
+</body></html>

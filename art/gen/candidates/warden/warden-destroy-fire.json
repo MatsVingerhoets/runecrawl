@@ -1,0 +1,10 @@
+{
+ "prompt": "the giant floating stone guardian is defeated: fire bursts out of the glowing red cracks in its stone body, flames and magma spread over it, the stone blackens and cracks open and it collapses; it ends as a pile of blackened rubble with glowing embers and small flames dying out",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 12,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@warden-destroy-in.png"
+}

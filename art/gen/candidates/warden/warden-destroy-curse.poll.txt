@@ -1,0 +1,2 @@
+saved art/gen/candidates/warden/warden-destroy-curse-0.png
+{"status":"succeeded","task_id":"5f6900bc-e17a-46f9-92bf-2914b3db01f2","created_at":1793271774,"updated_at":1793271896,"result":{"created_at":1793271895,"credit_cost":1,"balance_cost":0.14,"output_urls":[],"model":"rd_fast","remaining_credits":0,"remaining_balance":4.92,"request_id":"5f6900bc-e17a-46f9-92bf-2914b3db01f2","outputs_retained_until":1793358174}}

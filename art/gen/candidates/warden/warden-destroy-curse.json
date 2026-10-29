@@ -1,0 +1,10 @@
+{
+ "prompt": "the giant floating stone guardian is defeated: a dark purple shadow drains out of its body and rises away, the red glow in its eye and core goes out, the gold shoulder plates fall off and it crumbles and sinks down; it ends as a pile of grey stone rubble with the gold plates lying on top",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 12,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@warden-destroy-in.png"
+}

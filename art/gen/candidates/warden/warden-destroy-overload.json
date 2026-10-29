@@ -1,0 +1,10 @@
+{
+ "prompt": "the giant floating stone guardian is defeated: its red crystal core cracks and flares brighter and brighter, glowing red cracks spread across its whole stone body, then it bursts apart in a red flash, throwing big stone chunks outward; it ends as scattered stone rubble with a few dim red crystal shards on the ground",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 12,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@warden-destroy-in.png"
+}

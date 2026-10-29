@@ -1,0 +1,10 @@
+{
+ "prompt": "the giant floating stone guardian is defeated: the red glow in its eye and core flickers and dies, it drops straight down onto the ground and collapses under its own weight, breaking into a few big heavy stone chunks that tumble apart; it ends as a pile of large stone rubble with the gold headdress lying on top, no glow left",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 12,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@warden-destroy-in.png"
+}
