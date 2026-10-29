@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BOSS_BRAZIER, BOSS_BRAZIERS, BRAZIER_FRAMES, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow } from './roomKit';
+import { type ChunkMotion, DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BOSS_BRAZIER, BOSS_BRAZIERS, BRAZIER_FRAMES, chunkAt, type CrumblePiece, BOSS_ART, crumbleMs, crumblePlan, pieceAt, DEATH, DEATH_AT, deathLit, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_SPRITE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -408,9 +408,9 @@ describe('boss exit door reveal sequence (boss-exit-door-02, owner brief 2026-09
   const T = EXIT_DOOR_TIMING, AT = EXIT_DOOR_AT;
   it('runs death → pause → orb → jolt → move → settle → open, with the brief\'s durations', () => {
     expect([T.pauseMs >= 300 && T.pauseMs <= 500, T.orbMs >= 300 && T.orbMs <= 500, T.joltMs >= 150 && T.joltMs <= 250, T.moveMs >= 1200 && T.moveMs <= 1800, T.settleMs >= 200 && T.settleMs <= 300]).toEqual([true, true, true, true, true]);
-    const seen = Array.from({ length: 500 }, (_, i) => exitDoorAt(i * 10).phase).filter((p, i, a) => p !== a[i - 1]);
+    const seen = Array.from({ length: 600 }, (_, i) => exitDoorAt(i * 10).phase).filter((p, i, a) => p !== a[i - 1]);
     expect(seen).toEqual(['death', 'pause', 'orb', 'jolt', 'move', 'settle', 'open']);
-    expect(EXIT_DOOR_MS).toBe(4900);
+    expect(EXIT_DOOR_MS).toBe(5200);
   });
   it('stays sealed and still until the move; the orb is dark until it wakes, flickers, then flares', () => {
     for (let t = 0; t < AT.move; t += 10) expect(exitDoorAt(t).frame).toBe(0);
@@ -632,5 +632,37 @@ describe('Warden hover (board-hd-08)', () => {
     expect(high.ry).toBeLessThanOrEqual(low.ry);
     expect(high.alpha).toBeLessThan(low.alpha);
     expect(high.alpha).toBeGreaterThan(0);
+  });
+});
+
+describe('Warden defeat (board-hd-08: core overload)', () => {
+  const D = WARDEN_DEFEAT;
+  it('fits the door\'s death phase and plays every frame in order', () => {
+    expect(DEFEAT_MS).toBe(EXIT_DOOR_TIMING.deathMs);
+    let last = 0;
+    for (let t = 0; t <= DEFEAT_MS + 500; t += 5) { const f = defeatAt(t, 0).frame; expect(f - last === 0 || f - last === 1).toBe(true); last = f; }
+    expect(last).toBe(D.frames.length - 1);
+  });
+  it('hands over from the hover without a jump and lays the remains on the dais contact', () => {
+    for (let lift = 0; lift <= WARDEN_HOVER.lift; lift++) expect(defeatAt(0, lift)).toMatchObject({ frame: 0, x: 0, y: 0 - lift, lift });
+    const end = defeatAt(DEFEAT_MS, 4);
+    expect(end).toMatchObject({ x: 0, lift: null, glow: 0, floor: 0, flash: null });
+    expect(-WARDEN_HOVER.rest - D.bottom + end.y + D.ground).toBe(0); // the ground row on the contact
+  });
+  it('builds up, flashes once at the burst, then shakes out', () => {
+    expect(defeatAt(D.burst - 1, 0).glow).toBeGreaterThan(0.99);
+    expect(defeatAt(D.burst, 0).flash).toEqual({ color: 0xffffff, alpha: 0.5 });
+    expect(defeatAt(D.burst + D.flashMs, 0).flash).toBeNull();
+    for (let t = 0; t <= DEFEAT_MS; t += 7) { const a = defeatAt(t, 0); expect(Math.abs(a.x)).toBeLessThanOrEqual(3); expect(Number.isInteger(a.y)).toBe(true); }
+    expect(defeatAt(D.burst + D.shakeMs, 0).x).toBe(0);
+  });
+  it('debris is deterministic, lands on the floor and stays there', () => {
+    expect(DEFEAT_DEBRIS).toHaveLength(22);
+    for (const p of DEFEAT_DEBRIS) {
+      expect(debrisAt(p, 0, 30)).toMatchObject({ x: 0, y: 0 });
+      for (let e = 0; e < 4000; e += 20) expect(debrisAt(p, e, 30).y).toBeLessThanOrEqual(30);
+      expect(debrisAt(p, 4000, 30)).toEqual(debrisAt(p, 9000, 30));
+      if (p.ember) expect(debrisAt(p, p.life, 30).alpha).toBe(0);
+    }
   });
 });

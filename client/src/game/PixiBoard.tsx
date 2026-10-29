@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
-import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, hoverLift, hoverShadow } from './roomKit';
+import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -174,6 +174,8 @@ interface DoorObj {
   burst: boolean; puff: boolean;
   /** the defeated boss crumbling onto the dais */
   crumble: { box: Container; lit: boolean; hit: Set<string>; thud: number; pieces: { s: Sprite; p: CrumblePiece; live: Texture; dead: Texture; landed: boolean; released: boolean }[] } | null;
+  /** the defeated HD boss (board-hd-08) */
+  defeat: DefeatObj | null;
   dust: Container;
   /** dust motes drift at a steady speed; stone chips (`grav`) drop and come to rest on `floor` */
   motes: { g: Graphics; x: number; y: number; vx: number; vy: number; born: number; life: number; grav?: number; floor?: number;
@@ -273,21 +275,80 @@ function hoverTicker(scene: Scene) {
     const lift = hoverLift(performance.now());
     if (lift === last && scene.hoverObjs.every((h) => h.shadow.width > 0)) return;
     last = lift;
-    const { rx, ry, alpha } = hoverShadow(lift);
     for (const h of scene.hoverObjs) {
       if (h.sprite.destroyed || h.shadow.destroyed) continue;
       h.sprite.y = h.restY - lift;
-      h.shadow.clear();
-      for (let dy = -ry; dy <= ry; dy++) { // a pixel-crisp oval: a darker core, a lighter rim
-        const half = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2)));
-        if (half <= 0) continue;
-        const core = Math.abs(dy) < ry * 0.67 ? Math.floor(half * 0.67) : 0; // the core and the rim side by side, never stacked
-        if (core > 0) h.shadow.rect(h.cx - core, h.cy + dy, 2 * core, 1).fill({ color: 0x0e0a06, alpha });
-        const rims: [number, number][] = core > 0 ? [[h.cx - half, half - core], [h.cx + core, half - core]] : [[h.cx - half, 2 * half]];
-        for (const [x0, w] of rims) if (w > 0) h.shadow.rect(x0, h.cy + dy, w, 1).fill({ color: 0x0e0a06, alpha: alpha * 0.55 });
-      }
+      drawHoverShadow(h.shadow, h.cx, h.cy, lift);
     }
   };
+}
+
+/** The hovering boss's shadow on the dais: a pixel-crisp oval, a darker core and a lighter rim, smaller the higher it is. */
+function drawHoverShadow(g: Graphics, cx: number, cy: number, lift: number) {
+  const { rx, ry, alpha } = hoverShadow(lift);
+  g.clear();
+  for (let dy = -ry; dy <= ry; dy++) {
+    const half = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2)));
+    if (half <= 0) continue;
+    const core = Math.abs(dy) < ry * 0.67 ? Math.floor(half * 0.67) : 0; // the core and the rim side by side, never stacked
+    if (core > 0) g.rect(cx - core, cy + dy, 2 * core, 1).fill({ color: 0x0e0a06, alpha });
+    const rims: [number, number][] = core > 0 ? [[cx - half, half - core], [cx + core, half - core]] : [[cx - half, 2 * half]];
+    for (const [x0, w] of rims) if (w > 0) g.rect(x0, cy + dy, w, 1).fill({ color: 0x0e0a06, alpha: alpha * 0.55 });
+  }
+}
+
+/** board-hd-08: the HD Warden's defeat on the dais (roomKit WARDEN_DEFEAT) — its frames and the drama around them. */
+interface DefeatObj { sprite: Sprite; frames: Texture[]; shadow: Graphics; glow: Sprite; floor: Sprite; debris: Graphics; flash: Graphics; lift0: number; core: { x: number; y: number }; floorDy: number }
+let redGlow: Texture | null = null;
+/** A soft red light (a radial gradient, 128 px), scaled per use: the core's swelling glow and the light over the floor. */
+function redGlowTexture(): Texture {
+  if (redGlow) return redGlow;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!, r = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,58,26,1)');
+  r.addColorStop(1, 'rgba(255,40,10,0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 128, 128);
+  return (redGlow = Texture.from(c));
+}
+function makeDefeat(room: Container, lift0: number): DefeatObj {
+  const D = WARDEN_DEFEAT, rest = BOSS_CONTACT.y - WARDEN_HOVER.rest;
+  const shadow = new Graphics(), glow = new Sprite(redGlowTexture()), floor = new Sprite(redGlowTexture()), debris = new Graphics(), flash = new Graphics();
+  const frames = D.frames.map((n) => tex(n)), sprite = new Sprite(frames[0]!);
+  sprite.anchor.set(D.axis / D.size, D.bottom / D.size);
+  for (const l of [glow, floor]) { l.anchor.set(0.5); l.blendMode = 'screen'; }
+  flash.rect(0, 0, BOSS_SIZE, BOSS_SIZE).fill({ color: 0xffffff });
+  room.addChild(shadow, glow, sprite, debris, floor, flash);
+  const at = defeatAt(D.burst, 0); // the debris flies from the core where it is at the burst
+  const core = { x: BOSS_CONTACT.x - D.axis + D.core.x, y: rest - D.bottom - at.rise + D.core.y };
+  return { sprite, frames, shadow, glow, floor, debris, flash, lift0, core, floorDy: BOSS_CONTACT.y - 4 - core.y };
+}
+function drawDefeat(o: DefeatObj, time: number) {
+  const t = Math.min(time, 60_000); // the open room: long since at rest
+  const D = WARDEN_DEFEAT, at = defeatAt(t, o.lift0), rest = BOSS_CONTACT.y - WARDEN_HOVER.rest;
+  o.sprite.texture = o.frames[at.frame]!;
+  o.sprite.position.set(BOSS_CONTACT.x + at.x, rest + at.y);
+  if (at.lift === null) o.shadow.visible = false;
+  else drawHoverShadow(o.shadow, BOSS_CONTACT.x, BOSS_CONTACT.y + WARDEN_HOVER.shadow.dy, at.lift);
+  o.glow.visible = at.glow > 0; // swelling behind the core
+  o.glow.alpha = 0.35 * at.glow;
+  o.glow.scale.set((2 * (30 + 40 * at.glow)) / 128);
+  o.glow.position.set(BOSS_CONTACT.x - D.axis + D.core.x + at.x, rest - D.bottom + at.y + D.core.y);
+  o.floor.visible = at.floor > 0; // the red light washing over the floor after the burst
+  o.floor.alpha = at.floor;
+  o.floor.scale.set(220 / 128);
+  o.floor.position.set(o.core.x, o.core.y + o.floorDy);
+  o.flash.visible = at.flash !== null;
+  if (at.flash) { o.flash.tint = at.flash.color; o.flash.alpha = at.flash.alpha; }
+  o.debris.clear();
+  const e = t - D.burst;
+  if (e >= 0) for (const p of DEFEAT_DEBRIS) { // chunks + embers flung out; the chunks stay where they come to rest
+    const q = debrisAt(p, e, o.floorDy);
+    if (q.alpha <= 0) continue;
+    const P = BOSS_PLATFORM, x = q.y === o.floorDy ? Math.min(P.x + P.w - p.size - 2, Math.max(P.x + 2, o.core.x + q.x)) : o.core.x + q.x; // landed: it stays on the dais
+    o.debris.rect(x, o.core.y + q.y - p.size, p.size, p.size).fill({ color: p.color, alpha: q.alpha });
+  }
 }
 
 interface ScarabState { next: number; run: ScarabRun | null; heading: Heading | null }
@@ -348,6 +409,7 @@ function doorTicker(scene: Scene) {
       const at = exitDoorAt(t);
       d.slab.texture = tex(EXIT_DOOR_FRAMES[at.frame]!);
       for (const g of d.glows) { const e = exitDoorAt(t + g.lead); g.flare.alpha = e.flare; g.flash.alpha = e.flash; }
+      if (d.defeat && !d.defeat.sprite.destroyed) drawDefeat(d.defeat, t);
       if (d.crumble) { // its sections stagger, sink and split; then block by block it crumbles onto the heap
         const lit = deathLit(t);
         if (lit !== d.crumble.lit) { d.crumble.lit = lit; for (const c of d.crumble.pieces) c.s.texture = lit ? c.live : c.dead; } // the light gutters out
@@ -1078,6 +1140,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // that stays on the dais (owner, 2026-09-30)
     const bossArt = BOSS_ART[lab.theme];
     let crumble: DoorObj['crumble'] = null;
+    let defeat: DoorObj['defeat'] = null;
     const noBoss = import.meta.env.DEV && new URLSearchParams(window.location.search).has('noboss'); // dev: the room without the boss (owner reviews)
     // board-hd-08: a boss with HD art hovers over the dais, breathing (BOSS_HD; dev `?warden=old` shows the old art)
     const hd = BOSS_HD[lab.theme];
@@ -1097,8 +1160,11 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       b.position.set(BOSS_CONTACT.x, restY - hoverLift(now));
       bossC.addChild(b);
       scene.hoverObjs.push({ sprite: b, restY, shadow, cx: BOSS_CONTACT.x, cy: BOSS_CONTACT.y + WARDEN_HOVER.shadow.dy });
-    } else if (useHd) {
-      // beaten: its defeat animation is still to be built (board-hd-08) — the dais stays empty meanwhile
+    } else if (useHd && !noBoss && WARDEN_DEFEAT.frames.every((n) => hasArt(n))) {
+      // beaten: its core overloads and it bursts apart (board-hd-08, owner's pick); the remains stay on the dais
+      const o = makeDefeat(bossC, doorStart !== undefined ? hoverLift(doorStart) : 0);
+      drawDefeat(o, opening ? (doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!) : Infinity);
+      if (opening) defeat = o;
     } else if (bossArt && hasArt(bossArt.sprite) && !noBoss) {
       if (doorNow === 'sealed') {
         const idle = bossArt.idle.every((n) => hasArt(n)) ? bossArt.idle : [bossArt.sprite];
@@ -1162,7 +1228,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       });
       const dust = new Container();
       bossC.addChild(dust);
-      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, glows, burst: false, puff: false, crumble, dust, motes: [], lastSpawn: 0 });
+      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, glows, burst: false, puff: false, crumble, defeat, dust, motes: [], lastSpawn: 0 });
     }
     const alc = new Container();
     alc.position.set(a.x, a.y);

@@ -373,7 +373,7 @@ export const EXIT_DOOR_FRAMES = Array.from({ length: EXIT_DOOR_LIFT + 1 }, (_, i
  * mechanism"): the boss dies (DEATH: stagger → collapse → break → crumble) → a held breath → the orb wakes (flickers, flares) → the mechanism jolts → the heavy
  * slab grinds up (slow start, steady middle, easing into place) → it settles with a thud. ms, in order.
  */
-export const EXIT_DOOR_TIMING = { deathMs: 1800, pauseMs: 400, orbMs: 450, joltMs: 200, moveMs: 1800, settleMs: 250 } as const;
+export const EXIT_DOOR_TIMING = { deathMs: 2100, pauseMs: 400, orbMs: 450, joltMs: 200, moveMs: 1800, settleMs: 250 } as const;
 const PHASES = ['death', 'pause', 'orb', 'jolt', 'move', 'settle'] as const;
 export type ExitDoorPhase = (typeof PHASES)[number] | 'open';
 /** When each phase starts, ms from the boss's defeat. */
@@ -383,7 +383,7 @@ export const EXIT_DOOR_AT = (() => {
   for (const p of PHASES) { at[p] = t; t += EXIT_DOOR_TIMING[`${p}Ms`]; }
   return at;
 })();
-export const EXIT_DOOR_MS = EXIT_DOOR_AT.settle + EXIT_DOOR_TIMING.settleMs; // 4900
+export const EXIT_DOOR_MS = EXIT_DOOR_AT.settle + EXIT_DOOR_TIMING.settleMs; // 5200 (death 2100: the HD Warden's core overload)
 
 /** How far the slab has risen (0 … 1) `m` (0 … 1) through the move: a trapezoid speed profile — it gathers speed over
  * the first 30 %, moves steadily, and eases into the open position over the last 20 %. Never constant from the start. */
@@ -500,6 +500,78 @@ export function hoverLift(t: number): number {
 export function hoverShadow(lift: number): { rx: number; ry: number; alpha: number } {
   const { rx, ry, alpha } = WARDEN_HOVER.shadow;
   return { rx: Math.round(rx - 0.8 * lift), ry: Math.max(2, Math.round(ry - 0.3 * lift)), alpha: alpha - 0.05 * lift };
+}
+
+/**
+ * board-hd-08: the HD Warden's defeat — core overload (RD destroy take, PROMPTS row 105; owner 2026-10-29: "nr2 is sick,
+ * i do think it should be a bit more dramatic tho" → the mock /art/warden-overload-preview.html, "looks really good").
+ * RD's 12 frames on a slower build-up: it trembles harder while a red glow swells behind the core and its hover dies
+ * down, the peak is held, then a flash, a blast shake, a red light over the floor and 22 chunks + embers flung out.
+ * RD drops the remains 24 px under the still's feet where the hover is 10: the frames rise the other 14 px during the
+ * burst (under the flash), so the remains lie on the dais contact. Frames are 128 × 128 with the still at (20, 12).
+ */
+export const WARDEN_DEFEAT = {
+  frames: Array.from({ length: 12 }, (_, i) => `boss_warden_02_die_f${i}`),
+  ms: [260, 220, 190, 170, 520, 90, 90, 90, 100, 110, 120, 140],
+  size: 128, axis: 62, bottom: 92, ground: 116, core: { x: 64, y: 72 },
+  burst: 1100, shakeMs: 420, floorMs: 900, flashMs: 260, whiteMs: 70,
+} as const;
+export const DEFEAT_MS = WARDEN_DEFEAT.ms.reduce((a, b) => a + b, 0); // 2100
+const DEFEAT_RISE = WARDEN_DEFEAT.ground - WARDEN_DEFEAT.bottom - WARDEN_HOVER.rest; // 14
+const RISE_AT = [0, 0, 0, 0, 0.3, 0.65]; // per frame (later frames: all of it)
+const BUILD_MS = WARDEN_DEFEAT.ms.slice(0, 4).reduce((a, b) => a + b, 0); // the hover dies down over the build-up
+
+export interface DefeatFrame {
+  frame: number;
+  /** the frame's offset (whole px) from its (axis, bottom) on the hover rest: tremble / shake, the dying hover, the rise */
+  x: number; y: number;
+  /** the hover lift left, for the shadow (null once it has burst) */
+  lift: number | null;
+  /** the red glow swelling behind the core (0–1, until the burst) and the red light over the floor after it (alpha) */
+  glow: number; floor: number;
+  flash: { color: number; alpha: number } | null;
+  /** how far the frames have risen (px) — the debris starts from the core where it was at the burst */
+  rise: number;
+}
+
+/** Where the defeat is `t` ms after the killing blow; `lift0` = the hover lift at that moment. Pure and deterministic. */
+export function defeatAt(t: number, lift0: number): DefeatFrame {
+  const D = WARDEN_DEFEAT;
+  let frame = D.ms.length - 1;
+  for (let f = 0, acc = 0; f < D.ms.length; f++) { acc += D.ms[f]!; if (t < acc) { frame = f; break; } }
+  const e = t - D.burst;
+  let x = 0, y = 0;
+  if (e < 0) { const a = Math.min(2, Math.floor((t / D.burst) * 3)); x = a ? (Math.floor(t / 40) % 2 ? a : -a) : 0; } // a growing tremble
+  else if (e < D.shakeMs) { const a = Math.ceil(3 * (1 - e / D.shakeMs)); x = Math.floor(t / 35) % 2 ? a : -a; y = Math.floor(t / 50) % 2 ? 1 : -1; } // the blast
+  const lift = Math.round(lift0 * Math.max(0, 1 - t / BUILD_MS));
+  const rise = Math.round(DEFEAT_RISE * (RISE_AT[frame] ?? 1));
+  const flash = e < 0 || e >= D.flashMs ? null : e < D.whiteMs ? { color: 0xffffff, alpha: 0.5 } : { color: 0xff6a3a, alpha: 0.35 * (1 - (e - D.whiteMs) / (D.flashMs - D.whiteMs)) };
+  return { frame, x, y: y - lift - rise, lift: e < 0 ? lift : null, glow: e < 0 ? Math.max(0, t / D.burst) : 0, floor: e >= 0 && e < D.floorMs ? 0.45 * (1 - e / D.floorMs) : 0, flash, rise };
+}
+
+/** The burst's debris: chunks (2–4 px, the Warden's stone) and embers (1 px, fading), flung up and out from the core. */
+export interface Debris { ember: boolean; vx: number; vy: number; size: number; color: number; life: number }
+export const DEFEAT_DEBRIS: readonly Debris[] = (() => {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const STONE = [0x3b393a, 0x4f4a44, 0x5f5a4f, 0x2a2626];
+  return Array.from({ length: 22 }, (_, i) => {
+    const ember = i % 3 === 0, ang = -Math.PI * (0.08 + 0.84 * rnd()), sp = 0.1 + 0.13 * rnd();
+    return { ember, vx: Math.cos(ang) * sp * (rnd() < 0.5 ? -1 : 1), vy: Math.sin(ang) * sp, size: ember ? 1 : 2 + Math.floor(rnd() * 3), color: ember ? 0xff9a3c : STONE[i % 4]!, life: 900 + rnd() * 900 };
+  });
+})();
+const DEBRIS_G = 0.0006;
+/** A piece `e` ms after the burst, relative to the core; `floor` px below the core it bounces once, then skids to rest. */
+export function debrisAt(p: Debris, e: number, floor: number): { x: number; y: number; alpha: number } {
+  let x = p.vx * e, y = p.vy * e + 0.5 * DEBRIS_G * e * e;
+  const hit = (-p.vy + Math.sqrt(p.vy * p.vy + 2 * DEBRIS_G * floor)) / DEBRIS_G;
+  if (e > hit) {
+    const u = e - hit, vy2 = -0.35 * (p.vy + DEBRIS_G * hit);
+    y = floor + vy2 * u + 0.5 * DEBRIS_G * u * u;
+    x = p.vx * (hit + 0.6 * u);
+    if (y > floor) { y = floor; x = p.vx * (hit + 0.6 * Math.min(u, 260)); }
+  }
+  return { x: Math.round(x) + 0, y: Math.round(y) + 0, alpha: p.ember ? Math.max(0, 1 - e / p.life) : 1 };
 }
 
 /**

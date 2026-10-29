@@ -12849,6 +12849,114 @@
       "optional": true
     },
     {
+      "name": "boss_warden_02_die_f0",
+      "file": "boss_warden_02_die_f0.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
+      "name": "boss_warden_02_die_f1",
+      "file": "boss_warden_02_die_f1.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
+      "name": "boss_warden_02_die_f2",
+      "file": "boss_warden_02_die_f2.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
+      "name": "boss_warden_02_die_f3",
+      "file": "boss_warden_02_die_f3.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
+      "name": "boss_warden_02_die_f4",
+      "file": "boss_warden_02_die_f4.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
+      "name": "boss_warden_02_die_f5",
+      "file": "boss_warden_02_die_f5.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
+      "name": "boss_warden_02_die_f6",
+      "file": "boss_warden_02_die_f6.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
+      "name": "boss_warden_02_die_f7",
+      "file": "boss_warden_02_die_f7.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
+      "name": "boss_warden_02_die_f8",
+      "file": "boss_warden_02_die_f8.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
+      "name": "boss_warden_02_die_f9",
+      "file": "boss_warden_02_die_f9.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
+      "name": "boss_warden_02_die_f10",
+      "file": "boss_warden_02_die_f10.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
+      "name": "boss_warden_02_die_f11",
+      "file": "boss_warden_02_die_f11.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
+    },
+    {
       "name": "boss_warden_01",
       "file": "boss_warden_01.png",
       "w": 84,
