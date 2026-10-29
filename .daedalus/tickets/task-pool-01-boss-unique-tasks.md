@@ -42,3 +42,5 @@ Acceptance criteria:
 2026-10-29: owner: rooms at 10–14 player-hours (Wilderness 8.5–12). All tasks retuned (smaller counts / easier either-or); dropped 'DT2: a big unique and a quartz' (only ever Duke) and 'Wilderness: 2 different rings' (13 h, no finer step). 67 tasks, 9.4–14.2 h, ≈ 2.4–3.6 h per player.
 
 2026-10-29: owner: ×1.5 is good for now; pets complete the task (both already simulated). The sim now also writes art/TASK-POOL.csv (spreadsheet); dev download copies in client/public/art/ are gitignored so the list never ships to players.
+
+2026-10-29: owner: 'Colosseum: Tonalztics of Ralos, or the full Sunfire set' is too much (extremely difficult content + rare drops) → removed. 66 tasks.

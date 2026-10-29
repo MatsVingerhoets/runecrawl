@@ -66,22 +66,21 @@
 | 51 | Doom of Mokhaiotl: 2 uniques | 2 of Avernic treads / Eye of Ayak (uncharged) / Mokhaiotl cloth | **12.6** | 3.2 | 1.9–26.5 | luck | ✓ |  |
 | 52 | Yama: an Oathplate piece, or 2 Soulflame horns | 1 of Oathplate helm / Oathplate chest / Oathplate legs **or** 2 of Soulflame horn | **13.3** | 3.3 | 1.6–29.7 | luck | ✓ |  |
 | 53 | Fortis Colosseum: 2 different Sunfire pieces and an Echo crystal | 2 different of Sunfire fanatic helm / Sunfire fanatic cuirass / Sunfire fanatic chausses **and** 1 of Echo crystal | **11.7** | 2.9 | 3.9–21.1 | luck | ✓ |  |
-| 54 | Fortis Colosseum: Tonalztics of Ralos, or the full Sunfire fanatic set | 1 of Tonalztics of Ralos (uncharged) **or** 3 different of Sunfire fanatic helm / Sunfire fanatic cuirass / Sunfire fanatic chausses | **14.0** | 3.5 | 3.3–26.1 | luck | long |  |
-| 55 | Moons of Peril: 8 uniques | 8 of 12 uniques | **12.4** | 3.1 | 7.2–18.3 | steady | ✓ |  |
-| 56 | Moons of Peril: 2 Moon weapons and 2 armour pieces | 2 of Eclipse atlatl / Dual macuahuitl / Blue Moon spear **and** 2 of 9 uniques | **12.7** | 3.2 | 4.4–23.6 | luck | ✓ |  |
-| 57 | The Hueycoatl: 8 Hueycoatl hides | 8 of Hueycoatl hide | **12.6** | 3.2 | 3.0–21.5 | luck | ✓ |  |
-| 58 | The Hueycoatl: a Dragon hunter wand and 2 Tomes of Earth | 1 of Dragon hunter wand **and** 2 of Tome of Earth (empty) | **11.4** | 2.9 | 2.8–22.6 | luck | ✓ |  |
-| 59 | Amoxliatl: 8 Glacial temotli | 8 of Glacial temotli | **12.3** | 3.1 | 5.4–19.3 | steady | ✓ |  |
-| 60 | God Wars: a unique from each general, and 6 uniques in total (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) **and** 6 of 16 uniques | **13.2** | 3.3 | 6.2–21.3 | luck | ✓ | needs several |
-| 61 | God Wars: 3 Bandos or Armadyl armour pieces, at least one of each | 3 of 6 uniques **and** 1 of Bandos chestplate / Bandos tassets / Bandos boots **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **12.4** | 3.1 | 4.3–22.4 | luck | ✓ | needs several |
-| 62 | Dagannoth Kings: 2 of each ring, or 12 rings | 2 of Berserker ring **and** 2 of Warrior ring **and** 2 of Seers ring **and** 2 of Archers ring **or** 12 of Berserker ring / Warrior ring / Seers ring / Archers ring | **12.8** | 3.2 | 5.9–19.4 | steady | ✓ |  |
-| 63 | Dagannoth Kings: 9 rings, at least one of each | 9 of Berserker ring / Warrior ring / Seers ring / Archers ring **and** 4 different of Berserker ring / Warrior ring / Seers ring / Archers ring | **11.7** | 2.9 | 5.4–18.6 | steady | ✓ |  |
-| 64 | Desert Treasure II: a Blood quartz and an Ice quartz | 1 of Blood quartz **and** 1 of Ice quartz | **13.8** | 3.5 | 3.3–27.5 | luck | ✓ | needs several |
-| 65 | Wilderness: Claws of Callisto, a Skull of Vet'ion, Fangs of Venenatis and 2 Dragon pickaxes | 1 of Claws of Callisto **and** 1 of Skull of Vet'ion **and** 1 of Fangs of Venenatis **and** 2 of Dragon pickaxe | **10.9** | 2.7 | 2.5–20.3 | luck | ✓ | needs several |
-| 66 | Wilderness: 2 different Voidwaker pieces and 2 Dragon pickaxes | 2 different of Voidwaker hilt / Voidwaker blade / Voidwaker gem **and** 2 of Dragon pickaxe | **11.8** | 2.9 | 2.3–22.7 | luck | ✓ | needs several |
-| 67 | Barrows: 2 helms, 2 bodies, 2 legs and a weapon (any brothers) | 2 of 6 uniques **and** 2 of 6 uniques **and** 2 of 6 uniques **and** 1 of 6 uniques | **13.1** | 3.3 | 6.7–20.9 | luck | ✓ |  |
+| 54 | Moons of Peril: 8 uniques | 8 of 12 uniques | **12.4** | 3.1 | 7.2–18.3 | steady | ✓ |  |
+| 55 | Moons of Peril: 2 Moon weapons and 2 armour pieces | 2 of Eclipse atlatl / Dual macuahuitl / Blue Moon spear **and** 2 of 9 uniques | **12.9** | 3.2 | 4.5–24.1 | luck | ✓ |  |
+| 56 | The Hueycoatl: 8 Hueycoatl hides | 8 of Hueycoatl hide | **12.8** | 3.2 | 3.1–21.8 | luck | ✓ |  |
+| 57 | The Hueycoatl: a Dragon hunter wand and 2 Tomes of Earth | 1 of Dragon hunter wand **and** 2 of Tome of Earth (empty) | **11.4** | 2.9 | 2.7–22.2 | luck | ✓ |  |
+| 58 | Amoxliatl: 8 Glacial temotli | 8 of Glacial temotli | **12.1** | 3.0 | 5.0–19.3 | steady | ✓ |  |
+| 59 | God Wars: a unique from each general, and 6 uniques in total (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) **and** 6 of 16 uniques | **13.2** | 3.3 | 6.2–20.9 | steady | ✓ | needs several |
+| 60 | God Wars: 3 Bandos or Armadyl armour pieces, at least one of each | 3 of 6 uniques **and** 1 of Bandos chestplate / Bandos tassets / Bandos boots **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **12.1** | 3.0 | 4.2–21.5 | luck | ✓ | needs several |
+| 61 | Dagannoth Kings: 2 of each ring, or 12 rings | 2 of Berserker ring **and** 2 of Warrior ring **and** 2 of Seers ring **and** 2 of Archers ring **or** 12 of Berserker ring / Warrior ring / Seers ring / Archers ring | **12.8** | 3.2 | 5.9–19.6 | steady | ✓ |  |
+| 62 | Dagannoth Kings: 9 rings, at least one of each | 9 of Berserker ring / Warrior ring / Seers ring / Archers ring **and** 4 different of Berserker ring / Warrior ring / Seers ring / Archers ring | **11.7** | 2.9 | 5.6–18.6 | steady | ✓ |  |
+| 63 | Desert Treasure II: a Blood quartz and an Ice quartz | 1 of Blood quartz **and** 1 of Ice quartz | **14.4** | 3.6 | 3.3–28.5 | luck | long | needs several |
+| 64 | Wilderness: Claws of Callisto, a Skull of Vet'ion, Fangs of Venenatis and 2 Dragon pickaxes | 1 of Claws of Callisto **and** 1 of Skull of Vet'ion **and** 1 of Fangs of Venenatis **and** 2 of Dragon pickaxe | **10.9** | 2.7 | 2.5–20.3 | luck | ✓ | needs several |
+| 65 | Wilderness: 2 different Voidwaker pieces and 2 Dragon pickaxes | 2 different of Voidwaker hilt / Voidwaker blade / Voidwaker gem **and** 2 of Dragon pickaxe | **11.8** | 3.0 | 2.4–22.7 | luck | ✓ | needs several |
+| 66 | Barrows: 2 helms, 2 bodies, 2 legs and a weapon (any brothers) | 2 of 6 uniques **and** 2 of 6 uniques **and** 2 of 6 uniques **and** 1 of 6 uniques | **13.1** | 3.3 | 6.7–20.9 | luck | ✓ |  |
 
-**67 tasks** over 40 bosses (5 family tasks) — 10 steady, 57 luck.
+**66 tasks** over 40 bosses (5 family tasks) — 11 steady, 55 luck.
 
 **Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):
 

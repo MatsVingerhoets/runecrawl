@@ -105,7 +105,6 @@ const TASKS = [
   task('doom', 'Doom of Mokhaiotl: 2 uniques', [need(all('doom'), 2)]),
   task('yama', 'Yama: an Oathplate piece, or 2 Soulflame horns', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs'])], [need('Soulflame horn', 2)]),
   task('colosseum', 'Fortis Colosseum: 2 different Sunfire pieces and an Echo crystal', [need(BOSSES.colosseum.set.pieces, 2, true), need('Echo crystal')]),
-  task('colosseum', 'Fortis Colosseum: Tonalztics of Ralos, or the full Sunfire fanatic set', [need('Tonalztics of Ralos (uncharged)')], [need(BOSSES.colosseum.set.pieces, 3, true)]),
   task('lunar', 'Moons of Peril: 8 uniques', [need(all('lunar'), 8)]),
   task('lunar', 'Moons of Peril: 2 Moon weapons and 2 armour pieces', [need(MOON_WEAPONS, 2), need(without('lunar', ...MOON_WEAPONS), 2)]),
   task('hueycoatl', 'The Hueycoatl: 8 Hueycoatl hides', [need('Hueycoatl hide', 8)]),
