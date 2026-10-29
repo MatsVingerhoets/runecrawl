@@ -1,8 +1,8 @@
 ---
 title: Give the Warden's idle a living upper body (shoulders and head)
-status: todo
+status: done
 created: 2026-10-01
-updated: 2026-10-20
+updated: 2026-10-29
 ---
 
 **Goal:** The final boss's idle reads as a heavy stone breath in the shoulders and head, not as legs that shorten and grow.
@@ -35,3 +35,5 @@ Acceptance criteria:
 - Given a zoomed-in contact sheet of all frames, then every frame has the same leg pixels as the source sprite.
 - Given the boss is beaten, then the collapse starts from the dead frame exactly as before.
 - Given the room is under the veil, then the silhouette breathes the same way.
+
+2026-10-29: superseded — the old half-size Warden (`boss_warden_01`, scripts/warden-kit.mjs) is no longer the ToA boss. board-hd-08 replaced it with the HD Warden, whose RD breathing idle (owner's pick, 6 fps) moves the shoulders and head. Nothing left to build here.

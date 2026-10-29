@@ -1,6 +1,6 @@
 ---
 title: Quote and redo the animated ToA pieces in HD
-status: doing
+status: done
 created: 2026-10-11
 updated: 2026-10-29
 ---
@@ -8,8 +8,8 @@ updated: 2026-10-29
 Boss door frames, the Warden (idle + death parts) and the portal: priced separately before anything is spent. Blocked by: board-hd-07-boss-room.
 
 Acceptance criteria:
-- [ ] cost quote given and owner OK'd
-- [ ] animations play at the same timing as now
+- [x] cost quote given and owner OK'd
+- [x] animations play at the same timing as now (exception, owner-seen: the death phase is 300 ms longer for the core overload)
 
 2026-10-27: board-hd-07 done (wall B from RD row 96, its slab gate at the axis). Inputs for this ticket: the door frames must lift/open wall B's own gate (the old slab and open gate no longer match — /art/boss-door-check-v1.png); the brazier (`boss_brazier_03`, a still) needs its fire loop; the Warden idle + death parts and the portal as before. Quote first, nothing spent.
 
@@ -37,3 +37,5 @@ Awaiting the owner's pick / OK.
 2026-10-29: item 3 Warden defeat — owner picked RD destroy take "core overload" (row 105) and the drama mock ("looks really good"). On the board: `boss_warden_02_die_f0…f11` (f0 = the still), roomKit `WARDEN_DEFEAT` / `defeatAt` / `DEFEAT_DEBRIS` (tested): slower build-up with tremble + red glow while the hover dies down, held peak, flash (white 0.5 → orange), blast shake, red floor light, 22 chunks + embers (chunks stay with the remains), frames rise 14 px under the burst so the remains lie on the dais. Door death phase 1800 → 2100 ms (EXIT_DOOR_MS 5200). Door scene: /preview?scene=boss-door (pan `__rc.world.x -= 620`).
 
 2026-10-29: owner on the defeat in the room: "looks good!" → **item 3 (HD Warden: still, hover, breathing idle, core-overload defeat) DONE.** Item 4, the portal: checked live in /preview?scene=portal — `portal_01_f*` is already native 1× pixel art (56 × 68, 32 frames) and sits well in the HD rooms; quote stands: no redo ($0) unless the owner wants one. Awaiting the owner's call; if kept, this ticket is done.
+
+2026-10-29: owner: "yea lets keep it" (the portal) → item 4 kept as is ($0). **Ticket DONE** — all four items: exit door + emblem cascade, brazier fire, HD Warden (still, hover, breathing, core-overload defeat), portal unchanged. RD spend on this ticket: brazier $0.25, Warden stills/idle/destroy takes (PROMPTS rows 99–108). Next on the board: board-hd-09-cleanup.
