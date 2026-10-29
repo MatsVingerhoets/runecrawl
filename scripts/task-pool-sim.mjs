@@ -168,12 +168,12 @@ let md = `# Monster Room task pool — first draft (task-pool-01, ${new Date().t
 > Drop rates checked against the OSRS Wiki drop tables by \`scripts/task-pool-wiki-check.mjs\` (all 42 bosses, item names + rates).
 > Every task also clears at once on the boss's pet (included in the simulation). "different" = duplicates don't count (new: needs a small engine addition).
 
-| # | Task | Requirement | Kills / chests (avg) | Hours | p10–p90 | Kind | In target |
-|---|---|---|---|---|---|---|---|
+| # | Task | Requirement | Kills / chests (avg) | Hours | Per player (team of ${TEAM}) | p10–p90 | Kind | In target |
+|---|---|---|---|---|---|---|---|---|
 `;
 rows.forEach((r, i) => {
   const [lo, hi] = BOSSES[r.t.boss].wild ? WILD_TARGET : TARGET, ok = r.real >= lo && r.real <= hi;
-  md += `| ${i + 1} | ${r.t.title} | ${r.t.options.map((o) => o.map(req).join(' **and** ')).join(' **or** ')} | ${Math.round(r.mean)} | **${fmt(r.real)}** | ${fmt(r.p10)}–${fmt(r.p90)} | ${r.steady ? 'steady' : 'luck'} | ${ok ? '✓' : r.real < lo ? 'short' : 'long'} |\n`;
+  md += `| ${i + 1} | ${r.t.title} | ${r.t.options.map((o) => o.map(req).join(' **and** ')).join(' **or** ')} | ${Math.round(r.mean)} | **${fmt(r.real)}** | ${fmt(r.real / TEAM)} | ${fmt(r.p10)}–${fmt(r.p90)} | ${r.steady ? 'steady' : 'luck'} | ${ok ? '✓' : r.real < lo ? 'short' : 'long'} |\n`;
 });
 const nSteady = rows.filter((r) => r.steady).length;
 md += `\n**${rows.length} tasks** over ${new Set(rows.map((r) => r.t.boss)).size} bosses — ${nSteady} steady, ${rows.length - nSteady} luck.\n`;
