@@ -13,10 +13,24 @@ const RUNS = 4000;
 const STEADY = 1.6; // a task is 'steady' when even the unlucky 10 % of teams need at most 1.6× the average; else 'luck'
 
 import { BOSSES } from './task-pool-bosses.mjs';
-const all = (b) => [...Object.keys(BOSSES[b].drops), ...(BOSSES[b].set?.pieces ?? [])];
+
+/**
+ * Boss families (owner 2026-10-29, option B): one room task that counts drops from any boss in the family, so a team is
+ * not locked on one boss for a whole room. The room's sprite is one member, drawn at event start.
+ */
+const FAMILIES = {
+  gwd: { name: 'God Wars generals', members: ['graardor', 'zilyana', 'kreearra', 'kril'] },
+  dks: { name: 'Dagannoth Kings', members: ['rex', 'prime', 'supreme'] },
+  dt2: { name: 'Desert Treasure II bosses', members: ['vardorvis', 'duke', 'leviathan', 'whisperer'] },
+  wildy: { name: 'Wilderness bosses', members: ['callisto', 'vetion', 'venenatis'] },
+};
+const members = (k) => FAMILIES[k]?.members ?? [k];
+const all = (k) => [...new Set(members(k).flatMap((b) => [...Object.keys(BOSSES[b].drops), ...(BOSSES[b].set?.pieces ?? [])]))];
 const without = (b, ...x) => all(b).filter((n) => !x.includes(n));
 
 const need = (items, count = 1, distinct = false) => ({ items: [items].flat(), count, ...(distinct && { distinct }) });
+/** The same requirement, but only drops from this one boss count (family tasks: "2 uniques from each general"). */
+const from = (boss, r) => ({ ...r, from: boss });
 const task = (boss, title, ...options) => ({ boss, title, options });
 const VORK_RARE = ['Draconic visage', 'Skeletal visage', 'Jar of Decay'];
 const BANDOS_ARMOUR = ['Bandos chestplate', 'Bandos tassets', 'Bandos boots'];
@@ -30,6 +44,7 @@ const BARROWS_WEAPONS = ["Ahrim's staff", "Dharok's greataxe", "Guthan's warspea
 const CERB_CRYSTALS = ['Primordial crystal', 'Pegasian crystal', 'Eternal crystal'];
 const HYDRA_RING = ["Hydra's eye", "Hydra's fang", "Hydra's heart"];
 const MOON_WEAPONS = ['Eclipse atlatl', 'Dual macuahuitl', 'Blue Moon spear'];
+const DT2_BIG = [...new Set([...VARD_BIG, ...DUKE_BIG, ...LEVI_BIG, ...WHISP_BIG])];
 const NEX_BIG = ['Nihil horn', 'Torva full helm (damaged)', 'Torva platebody (damaged)', 'Torva platelegs (damaged)', 'Ancient hilt'];
 
 /**
@@ -41,9 +56,7 @@ const TASKS = [
   task('zulrah', 'Zulrah: 3 uniques, no onyx', [need(without('zulrah', 'Uncut onyx'), 3)]),
   task('vorkath', "Vorkath: 7 Vorkath's heads", [need("Vorkath's head", 7)]),
   task('vorkath', 'Vorkath: 10 heads, or a Dragonbone necklace and 2 heads, or a visage or the jar', [need("Vorkath's head", 10)], [need('Dragonbone necklace'), need("Vorkath's head", 2)], [need(VORK_RARE)]),
-  task('graardor', 'Bandos: 8 uniques', [need(all('graardor'), 8)]),
   task('graardor', 'Bandos: 2 different armour pieces and 2 godsword shards', [need(BANDOS_ARMOUR, 2, true), need(GS_SHARDS, 2)]),
-  task('kq', 'Kalphite Queen: 13 uniques', [need(all('kq'), 13)]),
   task('kq', 'Kalphite Queen: a Dragon pickaxe and 3 Kq heads, or 12 Dragon 2h swords', [need('Dragon pickaxe'), need('Kq head', 3)], [need('Dragon 2h sword', 12)]),
   task('muspah', 'Phantom Muspah: 3 Venator shards and 2 Ancient icons', [need('Venator shard', 3), need('Ancient icon', 2)]),
   task('muspah', 'Phantom Muspah: 9 uniques', [need(all('muspah'), 9)]),
@@ -51,17 +64,11 @@ const TASKS = [
   task('vardorvis', 'Vardorvis: 7 Blood quartz, or a big unique', [need('Blood quartz', 7)], [need(VARD_BIG)]),
   task('duke', 'Duke Sucellus: a big unique and 2 Ice quartz, or 3 Chromium ingots and 3 Ice quartz', [need(DUKE_BIG), need('Ice quartz', 2)], [need('Chromium ingot', 3), need('Ice quartz', 3)]),
   task('duke', 'Duke Sucellus: a Magus vestige or the Eye of the Duke, and an Ice quartz; or 5 Chromium ingots', [need(['Magus vestige', 'Eye of the Duke']), need('Ice quartz')], [need('Chromium ingot', 5)]),
-  task('rex', 'Dagannoth Rex: 6 of each ring + axe', [need('Berserker ring', 6), need('Warrior ring', 6), need('Dragon axe', 6)]),
-  task('rex', 'Dagannoth Rex: 26 uniques', [need(all('rex'), 26)]),
-  task('barrows', 'Barrows: 15 uniques', [need(all('barrows'), 15)]),
   task('barrows', 'Barrows: 4 Barrows weapons', [need(BARROWS_WEAPONS, 4)]),
   task('araxxor', 'Araxxor: the full Noxious halberd, or an Araxyte fang and an Araxyte head', [need(BOSSES.araxxor.set.pieces, 3, true)], [need('Araxyte fang'), need('Araxyte head')]),
   task('araxxor', 'Araxxor: 2 Noxious pieces and 3 Araxyte heads, or an Araxyte fang', [need(BOSSES.araxxor.set.pieces, 2), need('Araxyte head', 3)], [need('Araxyte fang')]),
-  task('zilyana', 'Commander Zilyana: 12 uniques', [need(all('zilyana'), 12)]),
   task('zilyana', 'Commander Zilyana: an Armadyl crossbow and a Saradomin hilt, or 7 Saradomin swords', [need('Armadyl crossbow'), need('Saradomin hilt')], [need('Saradomin sword', 7)]),
-  task('kreearra', "Kree'arra: 6 uniques", [need(all('kreearra'), 6)]),
   task('kreearra', "Kree'arra: 3 different armour pieces, or an Armadyl hilt and a godsword shard", [need(ARMA_ARMOUR, 3, true)], [need('Armadyl hilt'), need(GS_SHARDS)]),
-  task('kril', "K'ril Tsutsaroth: 15 uniques", [need(all('kril'), 15)]),
   task('kril', "K'ril Tsutsaroth: a Staff of the Dead and a Zamorak hilt, or 8 Zamorakian spears", [need('Staff of the Dead'), need('Zamorak hilt')], [need('Zamorakian spear', 8)]),
   task('nex', 'Nex: a Torva piece, Nihil horn or Ancient hilt, or 2 Zaryte vambraces', [need(NEX_BIG)], [need('Zaryte vambraces', 2)]),
   task('cerberus', 'Cerberus: 6 uniques', [need(all('cerberus'), 6)]),
@@ -70,24 +77,18 @@ const TASKS = [
   task('hydra', 'Alchemical Hydra: a Hydra leather or a Hydra tail, and 2 ring pieces', [need(['Hydra leather', 'Hydra tail']), need(HYDRA_RING, 2)]),
   task('kraken', 'Kraken: 5 uniques', [need(all('kraken'), 5)]),
   task('kraken', 'Kraken: a Trident of the Seas and 3 Kraken tentacles', [need('Trident of the Seas (full)'), need('Kraken tentacle', 3)]),
-  task('thermy', 'Thermonuclear smoke devil: 10 uniques', [need(all('thermy'), 10)]),
   task('thermy', 'Thermonuclear smoke devil: a Dragon chainbody and 2 Occult necklaces', [need('Dragon chainbody'), need('Occult necklace', 2)]),
   task('sire', 'Abyssal Sire: the full Abyssal bludgeon and an Abyssal dagger, or an Abyssal whip', [need(BOSSES.sire.set.pieces, 3, true), need('Abyssal dagger')], [need('Abyssal whip')]),
   task('sire', 'Abyssal Sire: 4 uniques', [need(all('sire'), 4)]),
   task('gg', 'Grotesque Guardians: 7 uniques', [need(all('gg'), 7)]),
   task('gg', 'Grotesque Guardians: a Black tourmaline core and a Granite ring, or a Granite hammer and 2 Granite rings', [need('Black tourmaline core'), need('Granite ring')], [need('Granite hammer'), need('Granite ring', 2)]),
-  task('kbd', 'King Black Dragon: 12 Kbd heads', [need('Kbd heads', 12)]),
-  task('kbd', 'King Black Dragon: a Dragon pickaxe and 12 Kbd heads, or a Draconic visage', [need('Dragon pickaxe'), need('Kbd heads', 12)], [need('Draconic visage')]),
-  task('prime', 'Dagannoth Prime: 26 uniques', [need(all('prime'), 26)]),
-  task('supreme', 'Dagannoth Supreme: 26 uniques', [need(all('supreme'), 26)]),
+  task('kbd', 'King Black Dragon: 2 Dragon pickaxes, or a Draconic visage', [need('Dragon pickaxe', 2)], [need('Draconic visage')]),
   task('leviathan', 'The Leviathan: a big unique and a Chromium ingot, or 5 Chromium ingots', [need(LEVI_BIG), need('Chromium ingot')], [need('Chromium ingot', 5)]),
   task('whisperer', 'The Whisperer: a big unique and a Chromium ingot, or 5 Chromium ingots', [need(WHISP_BIG), need('Chromium ingot')], [need('Chromium ingot', 5)]),
   task('whisperer', "The Whisperer: a Bellator vestige or a Siren's staff, or 3 Chromium ingots", [need(['Bellator vestige', "Siren's staff"])], [need('Chromium ingot', 3)]),
   task('cg', 'Corrupted Gauntlet: 3 crystal seeds', [need(['Crystal weapon seed', 'Crystal armour seed'], 3)]),
-  task('callisto', 'Callisto: 36 uniques', [need(all('callisto'), 36)]),
   task('vetion', "Vet'ion: 8 uniques", [need(all('vetion'), 8)]),
   task('vetion', "Vet'ion: a Voidwaker blade, a Skull of Vet'ion and a Dragon pickaxe", [need('Voidwaker blade'), need("Skull of Vet'ion"), need('Dragon pickaxe')]),
-  task('venenatis', 'Venenatis: 15 uniques', [need(all('venenatis'), 15)]),
   task('venenatis', 'Venenatis: a Voidwaker gem, a Treasonous ring, Fangs of Venenatis and 2 Dragon pickaxes', [need('Voidwaker gem'), need('Treasonous ring'), need('Fangs of Venenatis'), need('Dragon pickaxe', 2)]),
   task('artio', 'Artio: 5 uniques', [need(all('artio'), 5)]),
   task('artio', 'Artio: Claws of Callisto and a Dragon pickaxe, or a Tyrannical ring and a Voidwaker hilt', [need('Claws of Callisto'), need('Dragon pickaxe')], [need('Tyrannical ring'), need('Voidwaker hilt')]),
@@ -95,13 +96,11 @@ const TASKS = [
   task('calvarion', "Calvar'ion: a Skull of Vet'ion and a Dragon pickaxe, or a Ring of the gods and a Voidwaker blade", [need("Skull of Vet'ion"), need('Dragon pickaxe')], [need('Ring of the gods'), need('Voidwaker blade')]),
   task('spindel', 'Spindel: 5 uniques', [need(all('spindel'), 5)]),
   task('spindel', 'Spindel: Fangs of Venenatis and a Dragon pickaxe, or a Treasonous ring and a Voidwaker gem', [need('Fangs of Venenatis'), need('Dragon pickaxe')], [need('Treasonous ring'), need('Voidwaker gem')]),
-  task('scorpia', 'Scorpia: 11 shards', [need(all('scorpia'), 11)]),
   task('scorpia', 'Scorpia: 7 Odium shards, or 7 Malediction shards', [need('Odium shard 3', 7)], [need('Malediction shard 3', 7)]),
   task('tempoross', 'Tempoross: 4 uniques', [need(all('tempoross'), 4)]),
   task('tempoross', 'Tempoross: a Big harpoonfish or a Tome of Water, or 2 Fish barrels and 2 Tackle boxes', [need(['Big harpoonfish', 'Tome of Water (empty)'])], [need('Fish barrel', 2), need('Tackle box', 2)]),
   task('wintertodt', 'Wintertodt: 7 uniques', [need(all('wintertodt'), 7)]),
   task('wintertodt', 'Wintertodt: 3 Pyromancer pieces, or a Tome of Fire', [need(BOSSES.wintertodt.set.pieces, 3)], [need('Tome of Fire (empty)')]),
-  task('titans', 'Royal Titans: 36 Giantsoul amulets', [need('Giantsoul amulet', 36)]),
   task('titans', 'Royal Titans: 8 staff crowns', [need(['Fire element staff crown', 'Ice element staff crown'], 8)]),
   task('doom', 'Doom of Mokhaiotl: 3 uniques', [need(all('doom'), 3)]),
   task('yama', 'Yama: an Oathplate piece, or 2 Soulflame horns', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs'])], [need('Soulflame horn', 2)]),
@@ -112,6 +111,17 @@ const TASKS = [
   task('hueycoatl', 'The Hueycoatl: 8 Hueycoatl hides', [need('Hueycoatl hide', 8)]),
   task('hueycoatl', 'The Hueycoatl: a Dragon hunter wand and 3 Tomes of Earth', [need('Dragon hunter wand'), need('Tome of Earth (empty)', 3)]),
   task('amoxliatl', 'Amoxliatl: 10 Glacial temotli', [need('Glacial temotli', 10)]),
+  // families (owner 2026-10-29, option B)
+  task('gwd', "God Wars: a unique from each general, and 8 uniques in total (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS)))), need(without('gwd', ...GS_SHARDS), 8)]),
+  task('gwd', 'God Wars: 2 Bandos and 2 Armadyl armour pieces', [need(BANDOS_ARMOUR, 2), need(ARMA_ARMOUR, 2)]),
+  task('dks', 'Dagannoth Kings: 3 of each ring', [need('Berserker ring', 3), need('Warrior ring', 3), need('Seers ring', 3), need('Archers ring', 3)]),
+  task('dks', 'Dagannoth Kings: 3 Seerculls, 3 Mud battlestaffs and 6 Dragon axes', [need('Seercull', 3), need('Mud battlestaff', 3), need('Dragon axe', 6)]),
+  task('dt2', 'Desert Treasure II: a big unique, a Chromium ingot and a quartz', [need(DT2_BIG), need('Chromium ingot'), need(['Blood quartz', 'Ice quartz', 'Shadow quartz'])]),
+  task('dt2', 'Desert Treasure II: a Blood quartz and an Ice quartz', [need('Blood quartz'), need('Ice quartz')]),
+  task('wildy', "Wilderness: Claws of Callisto, a Skull of Vet'ion, Fangs of Venenatis and 2 Dragon pickaxes", [need('Claws of Callisto'), need("Skull of Vet'ion"), need('Fangs of Venenatis'), need('Dragon pickaxe', 2)]),
+  task('wildy', 'Wilderness: 2 different Voidwaker pieces and 2 Dragon pickaxes', [need(['Voidwaker hilt', 'Voidwaker blade', 'Voidwaker gem'], 2, true), need('Dragon pickaxe', 2)]),
+  task('wildy', 'Wilderness: 2 different wilderness rings', [need(['Tyrannical ring', 'Ring of the gods', 'Treasonous ring'], 2, true)]),
+  task('barrows', 'Barrows: an item from each of the 6 brothers', [...['Ahrim', 'Dharok', 'Guthan', 'Karil', 'Torag', 'Verac'].map((who) => need(all('barrows').filter((n) => n.startsWith(who))))]),
 ];
 
 /** Bosses looked at but left out of this draft, and why. */
@@ -126,35 +136,58 @@ const NOT_USED = [
 
 let seed = 12345;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-function met(req, got) {
-  if (req.points) return req.items.reduce((s, n) => s + (got[n] ?? 0) * (req.points[n] ?? 0), 0) >= req.count;
-  if (req.distinct) return req.items.filter((n) => got[n]).length >= req.count;
-  return req.items.reduce((s, n) => s + (got[n] ?? 0), 0) >= req.count;
+function met(req, got, gotFrom) {
+  const g = req.from ? (gotFrom[req.from] ?? {}) : got;
+  if (req.distinct) return req.items.filter((n) => g[n]).length >= req.count;
+  return req.items.reduce((s, n) => s + (g[n] ?? 0), 0) >= req.count;
 }
-function killsFor(task) {
-  const b = BOSSES[task.boss], got = {};
-  for (let k = 1; k <= 50000; k++) {
-    for (const [n, p] of Object.entries(b.drops)) if (rnd() < p) got[n] = (got[n] ?? 0) + 1;
+const hoursPerKill = (b) => (b.team ? TEAM : REAL) / b.kph;
+const dropsOf = (k) => new Set([...Object.keys(BOSSES[k].drops), ...(BOSSES[k].set?.pieces ?? [])]);
+/** Can boss k still help: does it drop an item of an unmet requirement (from k, or from anyone)? */
+const helps = (k, task, got, gotFrom) => task.options.some((o) => o.some((r) => !met(r, got, gotFrom) && (!r.from || r.from === k) && r.items.some((n) => dropsOf(k).has(n))));
+/**
+ * One simulated team: player-hours until the task is done. Several bosses (a family): the team spreads its time evenly
+ * over the members that can still help, always killing the one it has spent the least time on. Any member's pet
+ * clears the task. Infinity = these bosses alone can't finish it.
+ */
+function hoursFor(task, bosses) {
+  const got = {}, gotFrom = {}, spent = Object.fromEntries(bosses.map((k) => [k, 0]));
+  const add = (k, n) => {
+    got[n] = (got[n] ?? 0) + 1;
+    (gotFrom[k] ??= {})[n] = (gotFrom[k][n] ?? 0) + 1;
+  };
+  for (let kills = 0; kills < 100000; kills++) {
+    const useful = bosses.filter((c) => helps(c, task, got, gotFrom));
+    if (!useful.length) return Infinity;
+    const k = useful.reduce((a, c) => (spent[c] < spent[a] ? c : a));
+    const b = BOSSES[k];
+    spent[k] += hoursPerKill(b);
+    for (const [n, p] of Object.entries(b.drops)) if (rnd() < p) add(k, n);
     if (b.set && rnd() < b.set.any) { // noDupe: the game gives a piece you lack until the set is complete
-      const missing = b.set.pieces.filter((n) => !got[n]), pool = b.set.noDupe && missing.length ? missing : b.set.pieces;
-      const n = pool[Math.floor(rnd() * pool.length)]; got[n] = (got[n] ?? 0) + 1;
+      const missing = b.set.pieces.filter((n) => !gotFrom[k]?.[n]), pool = b.set.noDupe && missing.length ? missing : b.set.pieces;
+      add(k, pool[Math.floor(rnd() * pool.length)]);
     }
-    if (b.petRate && rnd() < b.petRate) return k; // the pet clears any task of its boss
-    if (task.options.some((o) => o.every((r) => met(r, got)))) return k;
+    const t = Object.values(spent).reduce((a, c) => a + c, 0);
+    if (b.petRate && rnd() < b.petRate) return t;
+    if (task.options.some((o) => o.every((r) => met(r, got, gotFrom)))) return t;
   }
-  return 50000;
+  return Infinity;
 }
-const ONLY = process.argv[2]; // tuning: only this boss's tasks, art/TASK-POOL.md untouched
+const runs = (t, bosses) => Array.from({ length: RUNS }, () => hoursFor(t, bosses)).sort((a, b) => a - b);
+const mean = (xs) => xs.reduce((a, c) => a + c, 0) / xs.length;
+const ONLY = process.argv[2]; // tuning: only this boss's / family's tasks, art/TASK-POOL.md untouched
 const rows = TASKS.filter((t) => !ONLY || t.boss === ONLY).map((t) => {
-  const ks = Array.from({ length: RUNS }, () => killsFor(t)).sort((a, b) => a - b);
-  const b = BOSSES[t.boss], mean = ks.reduce((a, c) => a + c, 0) / RUNS;
-  const h = (k) => (b.team ? (k / b.kph) * TEAM : (k / b.kph) * REAL);
-  const p90 = h(ks[Math.floor(RUNS * 0.9)]);
-  return { t, mean, real: h(mean), p10: h(ks[Math.floor(RUNS * 0.1)]), p90, steady: p90 <= STEADY * h(mean) };
+  const hs = runs(t, members(t.boss)), real = mean(hs), p90 = hs[Math.floor(RUNS * 0.9)];
+  if (!FAMILIES[t.boss]) return { t, real, p10: hs[Math.floor(RUNS * 0.1)], p90, steady: p90 <= STEADY * real, solo: null };
+  // a family task: could the team finish faster on ONE member? Then that is what teams will do, so it sets the hours.
+  const soloRuns = members(t.boss).filter((k) => helps(k, t, {}, {})).map((k) => ({ k, hs: runs(t, [k]) })).map((x) => ({ ...x, m: mean(x.hs) }));
+  const best = soloRuns.reduce((a, c) => (c.m < a.m ? c : a), { m: Infinity });
+  const pick = best.m < real ? best.hs : hs, r = mean(pick), q90 = pick[Math.floor(RUNS * 0.9)];
+  return { t, real: r, p10: pick[Math.floor(RUNS * 0.1)], p90: q90, steady: q90 <= STEADY * r, solo: best.m, route: best.m < real ? BOSSES[best.k].name : null };
 });
 
 const fmt = (x) => x.toFixed(1);
-const req = (r) => `${r.points ? `${r.count} points (${Object.entries(r.points).map(([n, p]) => `${n} ${p}`).join(', ')})` : `${r.count}${r.distinct ? ' different' : ''} of ${r.items.length > 4 ? `${r.items.length} uniques` : r.items.join(' / ')}`}`;
+const req = (r) => `${r.count}${r.distinct ? ' different' : ''} of ${r.items.length > 4 ? `${r.items.length} uniques` : r.items.join(' / ')}${r.from ? ` (from ${BOSSES[r.from].name})` : ''}`;
 let md = `# Monster Room task pool — first draft (task-pool-01, ${new Date().toISOString().slice(0, 10)})
 
 > Generated by \`scripts/task-pool-sim.mjs\` — edit the tasks there, not here. Each task is simulated ${RUNS}× kill by
@@ -166,22 +199,23 @@ let md = `# Monster Room task pool — first draft (task-pool-01, ${new Date().t
 > the unlucky 10 % need at most ${STEADY}× the average (many common drops); luck = a rare drop decides it. Owner: per boss one
 > of each where the boss allows it.
 > Drop rates checked against the OSRS Wiki drop tables by \`scripts/task-pool-wiki-check.mjs\` (all 42 bosses, item names + rates).
-> Every task also clears at once on the boss's pet (included in the simulation). "different" = duplicates don't count (new: needs a small engine addition).
+> Every task also clears at once on the boss's pet (any member's pet for a family; included in the simulation). "different" = duplicates don't count (new: needs a small engine addition).
 
-| # | Task | Requirement | Kills / chests (avg) | Hours | Per player (team of ${TEAM}) | p10–p90 | Kind | In target |
+| # | Task | Requirement | Hours | Per player (team of ${TEAM}) | p10–p90 | Kind | In target | One boss only |
 |---|---|---|---|---|---|---|---|---|
 `;
 rows.forEach((r, i) => {
-  const [lo, hi] = BOSSES[r.t.boss].wild ? WILD_TARGET : TARGET, ok = r.real >= lo && r.real <= hi;
-  md += `| ${i + 1} | ${r.t.title} | ${r.t.options.map((o) => o.map(req).join(' **and** ')).join(' **or** ')} | ${Math.round(r.mean)} | **${fmt(r.real)}** | ${fmt(r.real / TEAM)} | ${fmt(r.p10)}–${fmt(r.p90)} | ${r.steady ? 'steady' : 'luck'} | ${ok ? '✓' : r.real < lo ? 'short' : 'long'} |\n`;
+  const [lo, hi] = members(r.t.boss).every((k) => BOSSES[k].wild) ? WILD_TARGET : TARGET, ok = r.real >= lo && r.real <= hi;
+  md += `| ${i + 1} | ${r.t.title} | ${r.t.options.map((o) => o.map(req).join(' **and** ')).join(' **or** ')} | **${fmt(r.real)}** | ${fmt(r.real / TEAM)} | ${fmt(r.p10)}–${fmt(r.p90)} | ${r.steady ? 'steady' : 'luck'} | ${ok ? '✓' : r.real < lo ? 'short' : 'long'} | ${r.solo === null ? '' : r.solo === Infinity ? 'needs several' : r.route ? `${fmt(r.solo)} — teams just do ${r.route}` : fmt(r.solo)} |\n`;
 });
 const nSteady = rows.filter((r) => r.steady).length;
-md += `\n**${rows.length} tasks** over ${new Set(rows.map((r) => r.t.boss)).size} bosses — ${nSteady} steady, ${rows.length - nSteady} luck.\n`;
+md += `\n**${rows.length} tasks** over ${new Set(rows.flatMap((r) => members(r.t.boss))).size} bosses (${rows.filter((r) => FAMILIES[r.t.boss]).length} family tasks) — ${nSteady} steady, ${rows.length - nSteady} luck.\n`;
+md += `\n**Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):\n\n${Object.values(FAMILIES).map((f) => `- **${f.name}**: ${f.members.map((k) => BOSSES[k].name).join(', ')}`).join('\n')}\n`;
 md += `\n## Not used (yet)\n\n${NOT_USED.map(([b, why]) => `- **${b}** — ${why}`).join('\n')}\n`;
 md += `\n## Bosses used (rates per kill, OSRS Wiki; kph = WOM EHB, main; team kph = my estimate)\n\n| Boss | kph | Uniques | Pet |\n|---|---|---|---|\n`;
 const uniq = (b) => Object.entries(b.drops).length > 8 && new Set(Object.values(b.drops)).size === 1
   ? `${Object.keys(b.drops).length} pieces, each 1/${Math.round(1 / Object.values(b.drops)[0])}`
   : Object.entries(b.drops).map(([n, p]) => `${n} 1/${Math.round(1 / p)}`).join(', ');
-for (const b of Object.values(BOSSES).filter((x) => TASKS.some((t) => BOSSES[t.boss] === x))) md += `| ${b.name}${b.wild ? ' (Wilderness)' : ''}${b.team ? ' (team)' : ''} | ${b.kph}${b.unit ? ` ${b.unit}` : ''}/h | ${uniq(b)}${b.set ? `, ${b.set.pieces.join(' / ')} (any piece 1/${Math.round(1 / b.set.any)}${b.set.noDupe ? ', no duplicates until the set is done' : ''})` : ''}${b.note ? ` — ${b.note}` : ''} | ${b.pet ? `${b.pet} 1/${Math.round(1 / b.petRate)}` : '—'} |\n`;
+for (const b of Object.values(BOSSES).filter((x) => TASKS.some((t) => members(t.boss).some((k) => BOSSES[k] === x)))) md += `| ${b.name}${b.wild ? ' (Wilderness)' : ''}${b.team ? ' (team)' : ''} | ${b.kph}${b.unit ? ` ${b.unit}` : ''}/h | ${uniq(b)}${b.set ? `, ${b.set.pieces.join(' / ')} (any piece 1/${Math.round(1 / b.set.any)}${b.set.noDupe ? ', no duplicates until the set is done' : ''})` : ''}${b.note ? ` — ${b.note}` : ''} | ${b.pet ? `${b.pet} 1/${Math.round(1 / b.petRate)}` : '—'} |\n`;
 if (!ONLY) fs.writeFileSync('art/TASK-POOL.md', md);
-for (const r of rows) console.log(fmt(r.real).padStart(5), `${fmt(r.p10)}–${fmt(r.p90)}`.padStart(11), (r.steady ? 'steady' : 'luck').padEnd(7), r.t.title);
+for (const r of rows) console.log(fmt(r.real).padStart(5), `${fmt(r.p10)}–${fmt(r.p90)}`.padStart(11), (r.steady ? 'steady' : 'luck').padEnd(7), r.t.title, r.solo === null ? '' : `[one boss only: ${r.solo === Infinity ? 'needs several' : fmt(r.solo)}${r.route ? ` → ${r.route}` : ''}]`);
