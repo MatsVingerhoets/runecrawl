@@ -14,13 +14,14 @@ const PAGES = {
   callisto: 'Callisto', vetion: "Vet'ion", venenatis: 'Venenatis', artio: 'Artio', calvarion: "Calvar'ion",
   spindel: 'Spindel', chaosele: 'Chaos Elemental', scorpia: 'Scorpia', tempoross: ['Tempoross', 'Tempoross reward pool'],
   wintertodt: 'Supply crate (Wintertodt)', titans: ['Royal Titans', 'Royal titans drops'], doom: 'Doom of Mokhaiotl', yama: 'Yama',
-  colosseum: ['Fortis Colosseum', 'Fortis Colosseum rewards'], lunar: 'Lunar Chest', hueycoatl: 'The Hueycoatl', amoxliatl: 'Amoxliatl',
+  colosseum: ['Fortis Colosseum', 'Fortis Colosseum rewards'], dks: ['Dagannoth Rex', 'Dagannoth Prime', 'Dagannoth Supreme'], lunar: 'Lunar Chest', hueycoatl: 'The Hueycoatl', amoxliatl: 'Amoxliatl',
 };
 /** Checked by hand where the page's format defeats the parser (2026-10-29). */
 const MANUAL = {
   hydra: 'rates are {{#expr}} formulas on the page: 180 / 512 / 1000 / 2000 corrected for the rolls before them ≈ ours',
   sire: 'the Sire drops an Unsired 1/100; Unsired page rates × 1/100 = ours (bludgeon: any piece 62/128, duplicate-protected)',
   titans: "drops transcluded from each titan's page; looting one titan per kill (player's choice): its crown 1/75, Giantsoul amulet 1/16 → any crown 2/150 per kill",
+  dks: 'one trip kills all three kings: rings / Seercull / Mud battlestaff 1/128 from their king, a Dragon axe 1/128 from each (3/128), any of the 3 pets 1/5000 each',
   colosseum: 'per-wave reward tables; ours = the chance per full run over waves 4–12 (research 2026-10-29), Sunfire duplicate-protected',
 };
 const CACHE = '/tmp/wiki-cache';
@@ -96,6 +97,7 @@ for (const [key, b] of Object.entries(BOSSES)) {
   const d = drops(t);
   const lines = [];
   const items = { ...b.drops, ...Object.fromEntries((b.set?.pieces ?? []).map((n) => [n, b.set.any])) }; // set pieces: the wiki lists the any-piece rate on each
+  if (b.vestige) items[b.vestige.item] = b.vestige.progress / 3; // effective rate on the wiki
   if (b.pet) items[b.pet] = b.petRate;
   for (const [n, p] of Object.entries(items)) {
     const w = d[n] ?? d[Object.keys(d).find((k) => k.toLowerCase() === n.toLowerCase())];

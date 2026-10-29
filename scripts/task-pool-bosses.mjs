@@ -1,14 +1,17 @@
 // task-pool-01: the bosses the task pool draws on — drop rates (OSRS Wiki) and kill rates. Used by task-pool-sim.mjs
 // and checked against the wiki by task-pool-wiki-check.mjs.
-/** Per boss: kills per hour (EHB) and each unique's chance per kill (per chest for Barrows). */
+/**
+ * Per boss: kills per hour (EHB) and each unique's chance per kill (per chest for Barrows). `vestige` (DT2): a vestige
+ * needs 3 PERSONAL progress rolls (gold rings), each `progress` per kill — a team's kills don't pool (owner 2026-10-29).
+ */
 export const BOSSES = {
   zulrah: { name: 'Zulrah', kph: 46, drops: { 'Tanzanite fang': 1 / 512, 'Magic fang': 1 / 512, 'Serpentine visage': 1 / 512, 'Uncut onyx': 1 / 512, 'Tanzanite mutagen': 1 / 6553.5, 'Magma mutagen': 1 / 6553.5, 'Jar of Swamp': 1 / 3000 }, pet: 'Pet Snakeling', petRate: 1 / 4000 },
   vorkath: { name: 'Vorkath', kph: 34, drops: { "Vorkath's head": 1 / 50, 'Dragonbone necklace': 1 / 1000, 'Jar of Decay': 1 / 3000, 'Draconic visage': 1 / 5000, 'Skeletal visage': 1 / 5000 }, pet: 'Vorki', petRate: 1 / 3000 },
   graardor: { name: 'General Graardor', kph: 58, drops: { 'Bandos chestplate': 1 / 381, 'Bandos tassets': 1 / 381, 'Bandos boots': 1 / 381, 'Bandos hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: 'Pet General Graardor', petRate: 1 / 5000 },
   kq: { name: 'Kalphite Queen', kph: 55, drops: { 'Dragon chainbody': 1 / 128, 'Dragon 2h sword': 1 / 256, 'Dragon pickaxe': 1 / 400, 'Kq head': 1 / 128, 'Jar of Sand': 1 / 2000 }, pet: 'Kalphite Princess', petRate: 1 / 3000 },
   muspah: { name: 'Phantom Muspah', kph: 30, drops: { 'Venator shard': 1 / 100, 'Ancient icon': 2 / 100 }, pet: 'Muphin', petRate: 1 / 2500 },
-  vardorvis: { name: 'Vardorvis', kph: 39, drops: { 'Ultor vestige': 1 / 1088, 'Chromium ingot': 3 / 1088, "Executioner's axe head": 1 / 1088, 'Virtus mask': 1 / 3264, 'Virtus robe top': 1 / 3264, 'Virtus robe bottom': 1 / 3264, 'Blood quartz': 1 / 204 }, pet: 'Butch', petRate: 1 / 3000 },
-  duke: { name: 'Duke Sucellus', kph: 39, drops: { 'Magus vestige': 1 / 720, 'Chromium ingot': 3 / 720, 'Eye of the Duke': 1 / 720, 'Virtus mask': 1 / 2160, 'Virtus robe top': 1 / 2160, 'Virtus robe bottom': 1 / 2160, 'Ice quartz': 1 / 206.6 }, pet: 'Baron', petRate: 1 / 2500 },
+  vardorvis: { name: 'Vardorvis', kph: 39, vestige: { item: 'Ultor vestige', progress: 3 / 1088 }, drops: { 'Chromium ingot': 3 / 1088, "Executioner's axe head": 1 / 1088, 'Virtus mask': 1 / 3264, 'Virtus robe top': 1 / 3264, 'Virtus robe bottom': 1 / 3264, 'Blood quartz': 1 / 204 }, pet: 'Butch', petRate: 1 / 3000 },
+  duke: { name: 'Duke Sucellus', kph: 39, vestige: { item: 'Magus vestige', progress: 3 / 720 }, drops: { 'Chromium ingot': 3 / 720, 'Eye of the Duke': 1 / 720, 'Virtus mask': 1 / 2160, 'Virtus robe top': 1 / 2160, 'Virtus robe bottom': 1 / 2160, 'Ice quartz': 1 / 206.6 }, pet: 'Baron', petRate: 1 / 2500 },
   rex: { name: 'Dagannoth Rex', kph: 105, drops: { 'Berserker ring': 1 / 128, 'Warrior ring': 1 / 128, 'Dragon axe': 1 / 128 }, pet: 'Pet Dagannoth Rex', petRate: 1 / 5000 },
   barrows: { name: 'Barrows', kph: 22, unit: 'chests', drops: Object.fromEntries(["Ahrim's hood", "Ahrim's robetop", "Ahrim's robeskirt", "Ahrim's staff", "Dharok's helm", "Dharok's platebody", "Dharok's platelegs", "Dharok's greataxe", "Guthan's helm", "Guthan's platebody", "Guthan's chainskirt", "Guthan's warspear", "Karil's coif", "Karil's leathertop", "Karil's leatherskirt", "Karil's crossbow", "Torag's helm", "Torag's platebody", "Torag's platelegs", "Torag's hammers", "Verac's helm", "Verac's brassard", "Verac's plateskirt", "Verac's flail"].map((n) => [n, 1 / 350.14])) },
   araxxor: { name: 'Araxxor', kph: 40, drops: { 'Araxyte fang': 1 / 600, 'Araxyte head': 1 / 250, 'Jar of Venom': 1 / 1500 }, set: { pieces: ['Noxious point', 'Noxious blade', 'Noxious pommel'], any: 1 / 200, noDupe: true }, pet: 'Nid', petRate: 1 / 3000 },
@@ -28,9 +31,12 @@ export const BOSSES = {
   sarachnis: { name: 'Sarachnis', kph: 110, drops: { 'Sarachnis cudgel': 1 / 384 }, pet: 'Sraracha', petRate: 1 / 3000 },
   kbd: { name: 'King Black Dragon', kph: 130, drops: { 'Kbd heads': 1 / 128, 'Dragon pickaxe': 1 / 1000, 'Draconic visage': 1 / 5000 }, pet: 'Prince Black Dragon', petRate: 1 / 3000 },
   prime: { name: 'Dagannoth Prime', kph: 105, drops: { 'Seers ring': 1 / 128, 'Mud battlestaff': 1 / 128, 'Dragon axe': 1 / 128 }, pet: 'Pet Dagannoth Prime', petRate: 1 / 5000 },
+  // all three kings in one trip (owner 2026-10-29: "they're all in the same room"): kph = trips round all three per hour,
+  // OSRS Wiki MMG "Killing Dagannoth Kings (Solo tribrid)" kph 25 — already a normal player's rate, so no ×REAL (`realRate`).
+  dks: { name: 'Dagannoth Kings', kph: 25, realRate: true, unit: 'trips (all three kings)', drops: { 'Berserker ring': 1 / 128, 'Warrior ring': 1 / 128, 'Seers ring': 1 / 128, 'Archers ring': 1 / 128, 'Mud battlestaff': 1 / 128, 'Seercull': 1 / 128, 'Dragon axe': 3 / 128 }, pet: 'a Dagannoth Kings pet', petRate: 3 / 5000 },
   supreme: { name: 'Dagannoth Supreme', kph: 105, drops: { 'Archers ring': 1 / 128, 'Seercull': 1 / 128, 'Dragon axe': 1 / 128 }, pet: 'Pet Dagannoth Supreme', petRate: 1 / 5000 },
-  leviathan: { name: 'The Leviathan', kph: 31, drops: { 'Venator vestige': 1 / 768, 'Chromium ingot': 3 / 768, "Leviathan's lure": 1 / 768, 'Virtus mask': 1 / 2304, 'Virtus robe top': 1 / 2304, 'Virtus robe bottom': 1 / 2304 }, pet: "Lil'viathan", petRate: 1 / 2500 },
-  whisperer: { name: 'The Whisperer', kph: 22, drops: { 'Bellator vestige': 1 / 512, 'Chromium ingot': 3 / 512, "Siren's staff": 1 / 512, 'Virtus mask': 1 / 1536, 'Virtus robe top': 1 / 1536, 'Virtus robe bottom': 1 / 1536, 'Shadow quartz': 1 / 209.3 }, pet: 'Wisp', petRate: 1 / 2000 },
+  leviathan: { name: 'The Leviathan', kph: 31, vestige: { item: 'Venator vestige', progress: 3 / 768 }, drops: { 'Chromium ingot': 3 / 768, "Leviathan's lure": 1 / 768, 'Virtus mask': 1 / 2304, 'Virtus robe top': 1 / 2304, 'Virtus robe bottom': 1 / 2304 }, pet: "Lil'viathan", petRate: 1 / 2500 },
+  whisperer: { name: 'The Whisperer', kph: 22, vestige: { item: 'Bellator vestige', progress: 3 / 512 }, drops: { 'Chromium ingot': 3 / 512, "Siren's staff": 1 / 512, 'Virtus mask': 1 / 1536, 'Virtus robe top': 1 / 1536, 'Virtus robe bottom': 1 / 1536, 'Shadow quartz': 1 / 209.3 }, pet: 'Wisp', petRate: 1 / 2000 },
   cg: { name: 'Corrupted Gauntlet', kph: 7.2, unit: 'runs', drops: { 'Crystal weapon seed': 1 / 50, 'Crystal armour seed': 1 / 50, 'Enhanced crystal weapon seed': 1 / 400 }, pet: 'Youngllef', petRate: 1 / 800 },
   callisto: { name: 'Callisto', kph: 142, wild: true, drops: { 'Claws of Callisto': 1 / 196, 'Dragon 2h sword': 1 / 256, 'Dragon pickaxe': 1 / 256, 'Voidwaker hilt': 1 / 360, 'Tyrannical ring': 1 / 512 }, pet: 'Callisto cub', petRate: 1 / 1500 },
   vetion: { name: "Vet'ion", kph: 50, wild: true, drops: { "Skull of Vet'ion": 1 / 196, 'Dragon 2h sword': 1 / 256, 'Dragon pickaxe': 1 / 256, 'Voidwaker blade': 1 / 360, 'Ring of the gods': 1 / 512 }, pet: "Vet'ion Jr.", petRate: 1 / 1500 },

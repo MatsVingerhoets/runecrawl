@@ -21,76 +21,73 @@
 | 6 | Kalphite Queen: a Dragon pickaxe and 3 Kq heads, or 12 Dragon 2h swords | 1 of Dragon pickaxe **and** 3 of Kq head **or** 12 of Dragon 2h sword | **13.3** | 3.3 | 4.6–24.1 | luck | short |  |
 | 7 | Phantom Muspah: 3 Venator shards and 2 Ancient icons | 3 of Venator shard **and** 2 of Ancient icon | **14.0** | 3.5 | 5.4–25.0 | luck | ✓ |  |
 | 8 | Phantom Muspah: 9 uniques | 9 of Venator shard / Ancient icon | **14.1** | 3.5 | 7.7–21.2 | steady | ✓ |  |
-| 9 | Vardorvis: a big unique and a Blood quartz, or 4 Chromium ingots | 1 of 5 uniques **and** 1 of Blood quartz **or** 4 of Chromium ingot | **14.1** | 3.5 | 3.2–28.2 | luck | ✓ |  |
-| 10 | Vardorvis: 7 Blood quartz, or a big unique | 7 of Blood quartz **or** 1 of 5 uniques | **11.9** | 3.0 | 1.4–27.2 | luck | short |  |
-| 11 | Duke Sucellus: a big unique and 2 Ice quartz, or 3 Chromium ingots and 3 Ice quartz | 1 of 5 uniques **and** 2 of Ice quartz **or** 3 of Chromium ingot **and** 3 of Ice quartz | **15.9** | 4.0 | 5.0–29.1 | luck | ✓ |  |
-| 12 | Duke Sucellus: a Magus vestige or the Eye of the Duke, and an Ice quartz; or 5 Chromium ingots | 1 of Magus vestige / Eye of the Duke **and** 1 of Ice quartz **or** 5 of Chromium ingot | **13.9** | 3.5 | 3.3–27.8 | luck | ✓ |  |
-| 13 | Barrows: 4 Barrows weapons | 4 of 6 uniques | **16.1** | 4.0 | 6.9–26.7 | luck | long |  |
-| 14 | Araxxor: the full Noxious halberd, or an Araxyte fang and an Araxyte head | 3 different of Noxious point / Noxious blade / Noxious pommel **or** 1 of Araxyte fang **and** 1 of Araxyte head | **13.6** | 3.4 | 3.8–25.1 | luck | ✓ |  |
-| 15 | Araxxor: 2 Noxious pieces and 3 Araxyte heads, or an Araxyte fang | 2 of Noxious point / Noxious blade / Noxious pommel **and** 3 of Araxyte head **or** 1 of Araxyte fang | **14.0** | 3.5 | 2.1–28.3 | luck | ✓ |  |
-| 16 | Commander Zilyana: an Armadyl crossbow and a Saradomin hilt, or 7 Saradomin swords | 1 of Armadyl crossbow **and** 1 of Saradomin hilt **or** 7 of Saradomin sword | **13.1** | 3.3 | 3.9–23.0 | luck | short |  |
-| 17 | Kree'arra: 3 different armour pieces, or an Armadyl hilt and a godsword shard | 3 different of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt **or** 1 of Armadyl hilt **and** 1 of Godsword shard 1 / Godsword shard 2 / Godsword shard 3 | **14.0** | 3.5 | 4.0–26.9 | luck | ✓ |  |
-| 18 | K'ril Tsutsaroth: a Staff of the Dead and a Zamorak hilt, or 8 Zamorakian spears | 1 of Staff of the Dead **and** 1 of Zamorak hilt **or** 8 of Zamorakian spear | **13.0** | 3.2 | 3.8–23.3 | luck | short |  |
-| 19 | Nex: a Torva piece, Nihil horn or Ancient hilt, or 2 Zaryte vambraces | 1 of 5 uniques **or** 2 of Zaryte vambraces | **14.0** | 3.5 | 1.7–30.9 | luck | ✓ |  |
-| 20 | Cerberus: 6 uniques | 6 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone | **15.6** | 3.9 | 6.1–25.7 | luck | ✓ |  |
-| 21 | Cerberus: a Smouldering stone and 3 crystals | 1 of Smouldering stone **and** 3 of Primordial crystal / Pegasian crystal / Eternal crystal | **14.4** | 3.6 | 4.5–26.4 | luck | ✓ |  |
-| 22 | Alchemical Hydra: 7 uniques | 7 of 8 uniques | **14.9** | 3.7 | 7.6–23.1 | steady | ✓ |  |
-| 23 | Alchemical Hydra: a Hydra leather or a Hydra tail, and 2 ring pieces | 1 of Hydra leather / Hydra tail **and** 2 of Hydra's eye / Hydra's fang / Hydra's heart | **13.6** | 3.4 | 3.5–28.0 | luck | ✓ |  |
-| 24 | Kraken: 5 uniques | 5 of Kraken tentacle / Trident of the Seas (full) | **13.5** | 3.4 | 4.1–23.8 | luck | short |  |
-| 25 | Kraken: a Trident of the Seas and 3 Kraken tentacles | 1 of Trident of the Seas (full) **and** 3 of Kraken tentacle | **15.2** | 3.8 | 4.3–27.7 | luck | ✓ |  |
-| 26 | Thermonuclear smoke devil: a Dragon chainbody and 2 Occult necklaces | 1 of Dragon chainbody **and** 2 of Occult necklace | **13.1** | 3.3 | 2.5–27.7 | luck | short |  |
-| 27 | Abyssal Sire: the full Abyssal bludgeon and an Abyssal dagger, or an Abyssal whip | 3 different of Bludgeon claw / Bludgeon spine / Bludgeon axon **and** 1 of Abyssal dagger **or** 1 of Abyssal whip | **13.6** | 3.4 | 2.3–26.9 | luck | ✓ |  |
-| 28 | Abyssal Sire: 4 uniques | 4 of 5 uniques | **13.5** | 3.4 | 4.8–23.7 | luck | short |  |
-| 29 | Grotesque Guardians: 7 uniques | 7 of 5 uniques | **12.9** | 3.2 | 6.3–20.1 | steady | short |  |
-| 30 | Grotesque Guardians: a Black tourmaline core and a Granite ring, or a Granite hammer and 2 Granite rings | 1 of Black tourmaline core **and** 1 of Granite ring **or** 1 of Granite hammer **and** 2 of Granite ring | **15.1** | 3.8 | 4.2–28.9 | luck | ✓ |  |
-| 31 | King Black Dragon: 2 Dragon pickaxes, or a Draconic visage | 2 of Dragon pickaxe **or** 1 of Draconic visage | **12.2** | 3.0 | 1.8–26.0 | luck | short |  |
-| 32 | The Leviathan: a big unique and a Chromium ingot, or 5 Chromium ingots | 1 of 5 uniques **and** 1 of Chromium ingot **or** 5 of Chromium ingot | **16.2** | 4.1 | 3.9–32.7 | luck | long |  |
-| 33 | The Whisperer: a big unique and a Chromium ingot, or 5 Chromium ingots | 1 of 5 uniques **and** 1 of Chromium ingot **or** 5 of Chromium ingot | **15.4** | 3.9 | 3.8–30.0 | luck | ✓ |  |
-| 34 | The Whisperer: a Bellator vestige or a Siren's staff, or 3 Chromium ingots | 1 of Bellator vestige / Siren's staff **or** 3 of Chromium ingot | **12.7** | 3.2 | 1.8–27.6 | luck | short |  |
-| 35 | Corrupted Gauntlet: 3 crystal seeds | 3 of Crystal weapon seed / Crystal armour seed | **14.8** | 3.7 | 5.0–26.5 | luck | ✓ |  |
-| 36 | Vet'ion: 8 uniques | 8 of 5 uniques | **11.4** | 2.9 | 4.2–18.6 | luck | short |  |
-| 37 | Vet'ion: a Voidwaker blade, a Skull of Vet'ion and a Dragon pickaxe | 1 of Voidwaker blade **and** 1 of Skull of Vet'ion **and** 1 of Dragon pickaxe | **12.4** | 3.1 | 3.2–24.0 | luck | ✓ |  |
+| 9 | Vardorvis: a big unique, or 4 Chromium ingots | 1 of 5 uniques **or** 4 of Chromium ingot | **15.5** | 3.9 | 1.9–34.0 | luck | ✓ |  |
+| 10 | Vardorvis: 7 Blood quartz, or a big unique | 7 of Blood quartz **or** 1 of 5 uniques | **15.9** | 4.0 | 2.0–35.2 | luck | ✓ |  |
+| 11 | Duke Sucellus: a big unique and 2 Ice quartz, or 3 Chromium ingots and 2 Ice quartz | 1 of 5 uniques **and** 2 of Ice quartz **or** 3 of Chromium ingot **and** 2 of Ice quartz | **16.9** | 4.2 | 5.4–30.7 | luck | long |  |
+| 12 | Duke Sucellus: a Magus vestige or the Eye of the Duke, or 4 Chromium ingots | 1 of Magus vestige / Eye of the Duke **or** 4 of Chromium ingot | **15.4** | 3.8 | 2.3–31.1 | luck | ✓ |  |
+| 13 | Barrows: 4 Barrows weapons | 4 of 6 uniques | **16.1** | 4.0 | 6.9–26.8 | luck | long |  |
+| 14 | Araxxor: the full Noxious halberd, or an Araxyte fang and an Araxyte head | 3 different of Noxious point / Noxious blade / Noxious pommel **or** 1 of Araxyte fang **and** 1 of Araxyte head | **15.9** | 4.0 | 4.4–30.3 | luck | ✓ |  |
+| 15 | Araxxor: 2 Noxious pieces and 3 Araxyte heads, or an Araxyte fang | 2 of Noxious point / Noxious blade / Noxious pommel **and** 3 of Araxyte head **or** 1 of Araxyte fang | **14.0** | 3.5 | 1.8–29.1 | luck | ✓ |  |
+| 16 | Commander Zilyana: an Armadyl crossbow and a Saradomin hilt, or 7 Saradomin swords | 1 of Armadyl crossbow **and** 1 of Saradomin hilt **or** 7 of Saradomin sword | **13.0** | 3.2 | 3.8–23.0 | luck | short |  |
+| 17 | Kree'arra: 3 different armour pieces, or an Armadyl hilt and a godsword shard | 3 different of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt **or** 1 of Armadyl hilt **and** 1 of Godsword shard 1 / Godsword shard 2 / Godsword shard 3 | **14.2** | 3.6 | 3.9–26.8 | luck | ✓ |  |
+| 18 | K'ril Tsutsaroth: a Staff of the Dead and a Zamorak hilt, or 8 Zamorakian spears | 1 of Staff of the Dead **and** 1 of Zamorak hilt **or** 8 of Zamorakian spear | **12.8** | 3.2 | 3.6–23.2 | luck | short |  |
+| 19 | Nex: a Torva piece, Nihil horn or Ancient hilt, or 2 Zaryte vambraces | 1 of 5 uniques **or** 2 of Zaryte vambraces | **14.2** | 3.5 | 1.7–32.0 | luck | ✓ |  |
+| 20 | Cerberus: 6 uniques | 6 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone | **15.5** | 3.9 | 6.1–25.5 | luck | ✓ |  |
+| 21 | Cerberus: a Smouldering stone and 3 crystals | 1 of Smouldering stone **and** 3 of Primordial crystal / Pegasian crystal / Eternal crystal | **14.8** | 3.7 | 4.8–26.8 | luck | ✓ |  |
+| 22 | Alchemical Hydra: 7 uniques | 7 of 8 uniques | **14.7** | 3.7 | 7.6–22.8 | steady | ✓ |  |
+| 23 | Alchemical Hydra: a Hydra leather or a Hydra tail, and 2 ring pieces | 1 of Hydra leather / Hydra tail **and** 2 of Hydra's eye / Hydra's fang / Hydra's heart | **13.1** | 3.3 | 3.5–27.3 | luck | short |  |
+| 24 | Kraken: 5 uniques | 5 of Kraken tentacle / Trident of the Seas (full) | **13.8** | 3.4 | 4.4–23.9 | luck | ✓ |  |
+| 25 | Kraken: a Trident of the Seas and 3 Kraken tentacles | 1 of Trident of the Seas (full) **and** 3 of Kraken tentacle | **14.9** | 3.7 | 4.2–27.1 | luck | ✓ |  |
+| 26 | Thermonuclear smoke devil: a Dragon chainbody and 2 Occult necklaces | 1 of Dragon chainbody **and** 2 of Occult necklace | **13.2** | 3.3 | 2.6–27.5 | luck | short |  |
+| 27 | Abyssal Sire: the full Abyssal bludgeon and an Abyssal dagger, or an Abyssal whip | 3 different of Bludgeon claw / Bludgeon spine / Bludgeon axon **and** 1 of Abyssal dagger **or** 1 of Abyssal whip | **15.1** | 3.8 | 2.3–31.1 | luck | ✓ |  |
+| 28 | Abyssal Sire: 4 uniques | 4 of 5 uniques | **13.6** | 3.4 | 4.8–23.8 | luck | ✓ |  |
+| 29 | Grotesque Guardians: 7 uniques | 7 of 5 uniques | **12.9** | 3.2 | 6.6–20.0 | steady | short |  |
+| 30 | Grotesque Guardians: a Black tourmaline core and a Granite ring, or a Granite hammer and 2 Granite rings | 1 of Black tourmaline core **and** 1 of Granite ring **or** 1 of Granite hammer **and** 2 of Granite ring | **14.7** | 3.7 | 3.9–28.2 | luck | ✓ |  |
+| 31 | King Black Dragon: 2 Dragon pickaxes, or a Draconic visage | 2 of Dragon pickaxe **or** 1 of Draconic visage | **12.7** | 3.2 | 2.0–26.6 | luck | short |  |
+| 32 | The Leviathan: a big unique, or 4 Chromium ingots | 1 of 5 uniques **or** 4 of Chromium ingot | **14.1** | 3.5 | 1.6–31.1 | luck | ✓ |  |
+| 33 | The Whisperer: a big unique, or 4 Chromium ingots | 1 of 5 uniques **or** 4 of Chromium ingot | **13.6** | 3.4 | 1.7–30.3 | luck | ✓ |  |
+| 34 | The Whisperer: a Siren's staff or a Virtus piece, or 4 Chromium ingots | 1 of Siren's staff / Virtus mask / Virtus robe top / Virtus robe bottom **or** 4 of Chromium ingot | **13.7** | 3.4 | 1.6–30.8 | luck | ✓ |  |
+| 35 | Corrupted Gauntlet: 3 crystal seeds | 3 of Crystal weapon seed / Crystal armour seed | **15.0** | 3.7 | 5.2–27.3 | luck | ✓ |  |
+| 36 | Vet'ion: 8 uniques | 8 of 5 uniques | **11.7** | 2.9 | 4.6–18.7 | luck | ✓ |  |
+| 37 | Vet'ion: a Voidwaker blade, a Skull of Vet'ion and a Dragon pickaxe | 1 of Voidwaker blade **and** 1 of Skull of Vet'ion **and** 1 of Dragon pickaxe | **12.2** | 3.0 | 3.3–23.6 | luck | ✓ |  |
 | 38 | Venenatis: a Voidwaker gem, a Treasonous ring, Fangs of Venenatis and 2 Dragon pickaxes | 1 of Voidwaker gem **and** 1 of Treasonous ring **and** 1 of Fangs of Venenatis **and** 2 of Dragon pickaxe | **11.2** | 2.8 | 2.8–20.8 | luck | short |  |
-| 39 | Artio: 5 uniques | 5 of 5 uniques | **11.5** | 2.9 | 4.5–19.5 | luck | ✓ |  |
-| 40 | Artio: Claws of Callisto and a Dragon pickaxe, or a Tyrannical ring and a Voidwaker hilt | 1 of Claws of Callisto **and** 1 of Dragon pickaxe **or** 1 of Tyrannical ring **and** 1 of Voidwaker hilt | **12.2** | 3.0 | 2.8–24.0 | luck | ✓ |  |
-| 41 | Calvar'ion: 5 uniques | 5 of 5 uniques | **12.7** | 3.2 | 5.2–21.7 | luck | ✓ |  |
-| 42 | Calvar'ion: a Skull of Vet'ion and a Dragon pickaxe, or a Ring of the gods and a Voidwaker blade | 1 of Skull of Vet'ion **and** 1 of Dragon pickaxe **or** 1 of Ring of the gods **and** 1 of Voidwaker blade | **13.2** | 3.3 | 3.0–26.4 | luck | ✓ |  |
-| 43 | Spindel: 5 uniques | 5 of 5 uniques | **12.6** | 3.2 | 5.2–20.9 | luck | ✓ |  |
-| 44 | Spindel: Fangs of Venenatis and a Dragon pickaxe, or a Treasonous ring and a Voidwaker gem | 1 of Fangs of Venenatis **and** 1 of Dragon pickaxe **or** 1 of Treasonous ring **and** 1 of Voidwaker gem | **13.0** | 3.3 | 3.2–25.7 | luck | ✓ |  |
-| 45 | Scorpia: 7 Odium shards, or 7 Malediction shards | 7 of Odium shard 3 **or** 7 of Malediction shard 3 | **11.4** | 2.8 | 2.5–19.7 | luck | short |  |
-| 46 | Tempoross: 4 uniques | 4 of 5 uniques | **14.9** | 3.7 | 6.1–25.5 | luck | ✓ |  |
-| 47 | Tempoross: a Big harpoonfish or a Tome of Water, or 2 Fish barrels and 2 Tackle boxes | 1 of Big harpoonfish / Tome of Water (empty) **or** 2 of Fish barrel **and** 2 of Tackle box | **13.1** | 3.3 | 1.8–26.8 | luck | short |  |
-| 48 | Wintertodt: 7 uniques | 7 of 8 uniques | **13.8** | 3.4 | 7.3–20.9 | steady | ✓ |  |
-| 49 | Wintertodt: 3 Pyromancer pieces, or a Tome of Fire | 3 of Pyromancer hood / Pyromancer garb / Pyromancer robe / Pyromancer boots **or** 1 of Tome of Fire (empty) | **14.1** | 3.5 | 3.2–27.0 | luck | ✓ |  |
-| 50 | Royal Titans: 8 staff crowns | 8 of Fire element staff crown / Ice element staff crown | **14.6** | 3.6 | 7.1–22.4 | steady | ✓ |  |
-| 51 | Doom of Mokhaiotl: 3 uniques | 3 of Avernic treads / Eye of Ayak (uncharged) / Mokhaiotl cloth | **15.0** | 3.7 | 1.9–32.1 | luck | ✓ |  |
-| 52 | Yama: an Oathplate piece, or 2 Soulflame horns | 1 of Oathplate helm / Oathplate chest / Oathplate legs **or** 2 of Soulflame horn | **13.1** | 3.3 | 1.6–29.2 | luck | short |  |
-| 53 | Fortis Colosseum: the full Sunfire fanatic set and an Echo crystal | 3 different of Sunfire fanatic helm / Sunfire fanatic cuirass / Sunfire fanatic chausses **and** 1 of Echo crystal | **14.0** | 3.5 | 5.6–23.9 | luck | ✓ |  |
-| 54 | Fortis Colosseum: Tonalztics of Ralos, or the full Sunfire fanatic set and 2 Echo crystals | 1 of Tonalztics of Ralos (uncharged) **or** 3 different of Sunfire fanatic helm / Sunfire fanatic cuirass / Sunfire fanatic chausses **and** 2 of Echo crystal | **13.3** | 3.3 | 3.3–23.9 | luck | short |  |
-| 55 | Moons of Peril: 10 uniques | 10 of 12 uniques | **15.6** | 3.9 | 9.7–22.1 | steady | ✓ |  |
-| 56 | Moons of Peril: 2 Moon weapons and 2 armour pieces | 2 of Eclipse atlatl / Dual macuahuitl / Blue Moon spear **and** 2 of 9 uniques | **12.9** | 3.2 | 4.4–24.1 | luck | short |  |
-| 57 | The Hueycoatl: 8 Hueycoatl hides | 8 of Hueycoatl hide | **12.8** | 3.2 | 3.2–21.5 | luck | short |  |
-| 58 | The Hueycoatl: a Dragon hunter wand and 3 Tomes of Earth | 1 of Dragon hunter wand **and** 3 of Tome of Earth (empty) | **14.6** | 3.6 | 2.9–27.9 | luck | ✓ |  |
-| 59 | Amoxliatl: 10 Glacial temotli | 10 of Glacial temotli | **14.8** | 3.7 | 5.9–23.2 | steady | ✓ |  |
-| 60 | God Wars: a unique from each general, and 8 uniques in total (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) **and** 8 of 16 uniques | **15.9** | 4.0 | 8.0–24.5 | steady | ✓ | needs several |
-| 61 | God Wars: 2 Bandos and 2 Armadyl armour pieces | 2 of Bandos chestplate / Bandos tassets / Bandos boots **and** 2 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **15.2** | 3.8 | 5.9–26.1 | luck | ✓ | needs several |
-| 62 | Dagannoth Kings: 3 of each ring | 3 of Berserker ring **and** 3 of Warrior ring **and** 3 of Seers ring **and** 3 of Archers ring | **15.9** | 4.0 | 7.7–23.8 | steady | ✓ | needs several |
-| 63 | Dagannoth Kings: 5 Berserker rings and 5 Archers rings | 5 of Berserker ring **and** 5 of Archers ring | **15.8** | 4.0 | 7.0–24.2 | steady | ✓ | needs several |
-| 64 | Dagannoth Kings: 5 Seers rings and 5 Warrior rings | 5 of Seers ring **and** 5 of Warrior ring | **16.1** | 4.0 | 7.2–24.6 | steady | long | needs several |
-| 65 | Dagannoth Kings: 12 rings, at least one of each | 12 of Berserker ring / Warrior ring / Seers ring / Archers ring **and** 4 different of Berserker ring / Warrior ring / Seers ring / Archers ring | **15.2** | 3.8 | 7.3–23.0 | steady | ✓ | needs several |
-| 66 | Desert Treasure II: a big unique, a Chromium ingot and a quartz | 1 of 11 uniques **and** 1 of Chromium ingot **and** 1 of Blood quartz / Ice quartz / Shadow quartz | **14.4** | 3.6 | 4.3–26.8 | luck | ✓ | 14.4 — teams just do Duke Sucellus |
-| 67 | Desert Treasure II: a Blood quartz and an Ice quartz | 1 of Blood quartz **and** 1 of Ice quartz | **14.3** | 3.6 | 3.5–28.8 | luck | ✓ | needs several |
-| 68 | Wilderness: Claws of Callisto, a Skull of Vet'ion, Fangs of Venenatis and 2 Dragon pickaxes | 1 of Claws of Callisto **and** 1 of Skull of Vet'ion **and** 1 of Fangs of Venenatis **and** 2 of Dragon pickaxe | **10.8** | 2.7 | 2.6–19.8 | luck | short | needs several |
-| 69 | Wilderness: 2 different Voidwaker pieces and 2 Dragon pickaxes | 2 different of Voidwaker hilt / Voidwaker blade / Voidwaker gem **and** 2 of Dragon pickaxe | **11.7** | 2.9 | 2.3–22.7 | luck | ✓ | needs several |
-| 70 | Wilderness: 2 different wilderness rings | 2 different of Tyrannical ring / Ring of the gods / Treasonous ring | **13.2** | 3.3 | 2.2–28.0 | luck | ✓ | needs several |
-| 71 | Barrows: an item from each of the 6 brothers | 1 of Ahrim's hood / Ahrim's robetop / Ahrim's robeskirt / Ahrim's staff **and** 1 of Dharok's helm / Dharok's platebody / Dharok's platelegs / Dharok's greataxe **and** 1 of Guthan's helm / Guthan's platebody / Guthan's chainskirt / Guthan's warspear **and** 1 of Karil's coif / Karil's leathertop / Karil's leatherskirt / Karil's crossbow **and** 1 of Torag's helm / Torag's platebody / Torag's platelegs / Torag's hammers **and** 1 of Verac's helm / Verac's brassard / Verac's plateskirt / Verac's flail | **14.5** | 3.6 | 6.8–23.7 | luck | ✓ |  |
+| 39 | Artio: 5 uniques | 5 of 5 uniques | **11.5** | 2.9 | 4.7–19.2 | luck | short |  |
+| 40 | Artio: Claws of Callisto and a Dragon pickaxe, or a Tyrannical ring and a Voidwaker hilt | 1 of Claws of Callisto **and** 1 of Dragon pickaxe **or** 1 of Tyrannical ring **and** 1 of Voidwaker hilt | **12.1** | 3.0 | 2.8–24.4 | luck | ✓ |  |
+| 41 | Calvar'ion: 5 uniques | 5 of 5 uniques | **12.7** | 3.2 | 5.1–21.2 | luck | ✓ |  |
+| 42 | Calvar'ion: a Skull of Vet'ion and a Dragon pickaxe, or a Ring of the gods and a Voidwaker blade | 1 of Skull of Vet'ion **and** 1 of Dragon pickaxe **or** 1 of Ring of the gods **and** 1 of Voidwaker blade | **13.0** | 3.3 | 3.0–26.0 | luck | ✓ |  |
+| 43 | Spindel: 5 uniques | 5 of 5 uniques | **12.6** | 3.2 | 5.0–21.1 | luck | ✓ |  |
+| 44 | Spindel: Fangs of Venenatis and a Dragon pickaxe, or a Treasonous ring and a Voidwaker gem | 1 of Fangs of Venenatis **and** 1 of Dragon pickaxe **or** 1 of Treasonous ring **and** 1 of Voidwaker gem | **13.2** | 3.3 | 3.2–25.9 | luck | ✓ |  |
+| 45 | Scorpia: 7 Odium shards, or 7 Malediction shards | 7 of Odium shard 3 **or** 7 of Malediction shard 3 | **11.4** | 2.9 | 2.4–19.8 | luck | short |  |
+| 46 | Tempoross: 4 uniques | 4 of 5 uniques | **15.0** | 3.7 | 6.1–25.7 | luck | ✓ |  |
+| 47 | Tempoross: a Big harpoonfish or a Tome of Water, or 2 Fish barrels and 2 Tackle boxes | 1 of Big harpoonfish / Tome of Water (empty) **or** 2 of Fish barrel **and** 2 of Tackle box | **12.9** | 3.2 | 1.9–26.3 | luck | short |  |
+| 48 | Wintertodt: 7 uniques | 7 of 8 uniques | **13.7** | 3.4 | 7.2–21.0 | steady | ✓ |  |
+| 49 | Wintertodt: 3 Pyromancer pieces, or a Tome of Fire | 3 of Pyromancer hood / Pyromancer garb / Pyromancer robe / Pyromancer boots **or** 1 of Tome of Fire (empty) | **14.0** | 3.5 | 3.1–27.0 | luck | ✓ |  |
+| 50 | Royal Titans: 8 staff crowns | 8 of Fire element staff crown / Ice element staff crown | **14.7** | 3.7 | 7.0–22.9 | steady | ✓ |  |
+| 51 | Doom of Mokhaiotl: 3 uniques | 3 of Avernic treads / Eye of Ayak (uncharged) / Mokhaiotl cloth | **15.0** | 3.7 | 2.0–32.3 | luck | ✓ |  |
+| 52 | Yama: an Oathplate piece, or 2 Soulflame horns | 1 of Oathplate helm / Oathplate chest / Oathplate legs **or** 2 of Soulflame horn | **13.1** | 3.3 | 1.6–29.5 | luck | short |  |
+| 53 | Fortis Colosseum: the full Sunfire fanatic set | 3 different of Sunfire fanatic helm / Sunfire fanatic cuirass / Sunfire fanatic chausses | **17.7** | 4.4 | 6.1–31.1 | luck | long |  |
+| 54 | Fortis Colosseum: Tonalztics of Ralos, or the full Sunfire fanatic set and 2 Echo crystals | 1 of Tonalztics of Ralos (uncharged) **or** 3 different of Sunfire fanatic helm / Sunfire fanatic cuirass / Sunfire fanatic chausses **and** 2 of Echo crystal | **15.5** | 3.9 | 3.9–28.3 | luck | ✓ |  |
+| 55 | Moons of Peril: 10 uniques | 10 of 12 uniques | **15.7** | 3.9 | 9.9–22.1 | steady | ✓ |  |
+| 56 | Moons of Peril: 2 Moon weapons and 2 armour pieces | 2 of Eclipse atlatl / Dual macuahuitl / Blue Moon spear **and** 2 of 9 uniques | **12.9** | 3.2 | 4.4–24.4 | luck | short |  |
+| 57 | The Hueycoatl: 8 Hueycoatl hides | 8 of Hueycoatl hide | **12.6** | 3.2 | 3.1–21.8 | luck | short |  |
+| 58 | The Hueycoatl: a Dragon hunter wand and 3 Tomes of Earth | 1 of Dragon hunter wand **and** 3 of Tome of Earth (empty) | **14.3** | 3.6 | 3.1–27.4 | luck | ✓ |  |
+| 59 | Amoxliatl: 10 Glacial temotli | 10 of Glacial temotli | **14.9** | 3.7 | 5.6–23.2 | steady | ✓ |  |
+| 60 | God Wars: a unique from each general, and 8 uniques in total (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) **and** 8 of 16 uniques | **15.9** | 4.0 | 7.8–24.5 | steady | ✓ | needs several |
+| 61 | God Wars: 2 Bandos and 2 Armadyl armour pieces | 2 of Bandos chestplate / Bandos tassets / Bandos boots **and** 2 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **15.0** | 3.7 | 5.9–25.7 | luck | ✓ | needs several |
+| 62 | Dagannoth Kings: 2 of each ring | 2 of Berserker ring **and** 2 of Warrior ring **and** 2 of Seers ring **and** 2 of Archers ring | **15.5** | 3.9 | 6.2–25.7 | luck | ✓ |  |
+| 63 | Dagannoth Kings: 12 rings, at least one of each | 12 of Berserker ring / Warrior ring / Seers ring / Archers ring **and** 4 different of Berserker ring / Warrior ring / Seers ring / Archers ring | **14.1** | 3.5 | 6.8–21.2 | steady | ✓ |  |
+| 64 | Desert Treasure II: a big unique and a quartz | 1 of 11 uniques **and** 1 of Blood quartz / Ice quartz / Shadow quartz | **14.2** | 3.6 | 3.3–28.7 | luck | ✓ | 14.2 — teams just do Duke Sucellus |
+| 65 | Desert Treasure II: a Blood quartz and an Ice quartz | 1 of Blood quartz **and** 1 of Ice quartz | **14.3** | 3.6 | 3.5–28.7 | luck | ✓ | needs several |
+| 66 | Wilderness: Claws of Callisto, a Skull of Vet'ion, Fangs of Venenatis and 2 Dragon pickaxes | 1 of Claws of Callisto **and** 1 of Skull of Vet'ion **and** 1 of Fangs of Venenatis **and** 2 of Dragon pickaxe | **10.9** | 2.7 | 2.7–20.1 | luck | short | needs several |
+| 67 | Wilderness: 2 different Voidwaker pieces and 2 Dragon pickaxes | 2 different of Voidwaker hilt / Voidwaker blade / Voidwaker gem **and** 2 of Dragon pickaxe | **11.8** | 2.9 | 2.6–22.8 | luck | ✓ | needs several |
+| 68 | Wilderness: 2 different wilderness rings | 2 different of Tyrannical ring / Ring of the gods / Treasonous ring | **13.1** | 3.3 | 2.3–27.4 | luck | ✓ | needs several |
+| 69 | Barrows: an item from each of the 6 brothers | 1 of Ahrim's hood / Ahrim's robetop / Ahrim's robeskirt / Ahrim's staff **and** 1 of Dharok's helm / Dharok's platebody / Dharok's platelegs / Dharok's greataxe **and** 1 of Guthan's helm / Guthan's platebody / Guthan's chainskirt / Guthan's warspear **and** 1 of Karil's coif / Karil's leathertop / Karil's leatherskirt / Karil's crossbow **and** 1 of Torag's helm / Torag's platebody / Torag's platelegs / Torag's hammers **and** 1 of Verac's helm / Verac's brassard / Verac's plateskirt / Verac's flail | **14.7** | 3.7 | 6.8–24.5 | luck | ✓ |  |
 
-**71 tasks** over 42 bosses (11 family tasks) — 13 steady, 58 luck.
+**69 tasks** over 40 bosses (7 family tasks) — 10 steady, 59 luck.
 
 **Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):
 
 - **God Wars generals**: General Graardor, Commander Zilyana, Kree'arra, K'ril Tsutsaroth
-- **Dagannoth Kings**: Dagannoth Rex, Dagannoth Prime, Dagannoth Supreme
 - **Desert Treasure II bosses**: Vardorvis, Duke Sucellus, The Leviathan, The Whisperer
 - **Wilderness bosses**: Callisto, Vet'ion, Venenatis
 
@@ -112,9 +109,8 @@
 | General Graardor | 58/h | Bandos chestplate 1/381, Bandos tassets 1/381, Bandos boots 1/381, Bandos hilt 1/508, Godsword shard 1 1/762, Godsword shard 2 1/762, Godsword shard 3 1/762 | Pet General Graardor 1/5000 |
 | Kalphite Queen | 55/h | Dragon chainbody 1/128, Dragon 2h sword 1/256, Dragon pickaxe 1/400, Kq head 1/128, Jar of Sand 1/2000 | Kalphite Princess 1/3000 |
 | Phantom Muspah | 30/h | Venator shard 1/100, Ancient icon 1/50 | Muphin 1/2500 |
-| Vardorvis | 39/h | Ultor vestige 1/1088, Chromium ingot 1/363, Executioner's axe head 1/1088, Virtus mask 1/3264, Virtus robe top 1/3264, Virtus robe bottom 1/3264, Blood quartz 1/204 | Butch 1/3000 |
-| Duke Sucellus | 39/h | Magus vestige 1/720, Chromium ingot 1/240, Eye of the Duke 1/720, Virtus mask 1/2160, Virtus robe top 1/2160, Virtus robe bottom 1/2160, Ice quartz 1/207 | Baron 1/2500 |
-| Dagannoth Rex | 105/h | Berserker ring 1/128, Warrior ring 1/128, Dragon axe 1/128 | Pet Dagannoth Rex 1/5000 |
+| Vardorvis | 39/h | Chromium ingot 1/363, Executioner's axe head 1/1088, Virtus mask 1/3264, Virtus robe top 1/3264, Virtus robe bottom 1/3264, Blood quartz 1/204 | Butch 1/3000 |
+| Duke Sucellus | 39/h | Chromium ingot 1/240, Eye of the Duke 1/720, Virtus mask 1/2160, Virtus robe top 1/2160, Virtus robe bottom 1/2160, Ice quartz 1/207 | Baron 1/2500 |
 | Barrows | 22 chests/h | 24 pieces, each 1/350 | — |
 | Araxxor | 40/h | Araxyte fang 1/600, Araxyte head 1/250, Jar of Venom 1/1500, Noxious point / Noxious blade / Noxious pommel (any piece 1/200, no duplicates until the set is done) | Nid 1/3000 |
 | Commander Zilyana | 60/h | Saradomin sword 1/127, Saradomin's light 1/254, Armadyl crossbow 1/508, Saradomin hilt 1/508, Godsword shard 1 1/762, Godsword shard 2 1/762, Godsword shard 3 1/762 | Pet Zilyana 1/5000 |
@@ -128,10 +124,9 @@
 | Abyssal Sire | 50/h | Abyssal dagger 1/492, Abyssal whip 1/1067, Bludgeon claw / Bludgeon spine / Bludgeon axon (any piece 1/207, no duplicates until the set is done) — slayer task | Abyssal orphan 1/2560 |
 | Grotesque Guardians | 37/h | Granite maul 1/125, Granite gloves 1/250, Granite ring 1/250, Granite hammer 1/375, Black tourmaline core 1/500 — slayer task | Noon 1/3000 |
 | King Black Dragon | 130/h | Kbd heads 1/128, Dragon pickaxe 1/1000, Draconic visage 1/5000 | Prince Black Dragon 1/3000 |
-| Dagannoth Prime | 105/h | Seers ring 1/128, Mud battlestaff 1/128, Dragon axe 1/128 | Pet Dagannoth Prime 1/5000 |
-| Dagannoth Supreme | 105/h | Archers ring 1/128, Seercull 1/128, Dragon axe 1/128 | Pet Dagannoth Supreme 1/5000 |
-| The Leviathan | 31/h | Venator vestige 1/768, Chromium ingot 1/256, Leviathan's lure 1/768, Virtus mask 1/2304, Virtus robe top 1/2304, Virtus robe bottom 1/2304 | Lil'viathan 1/2500 |
-| The Whisperer | 22/h | Bellator vestige 1/512, Chromium ingot 1/171, Siren's staff 1/512, Virtus mask 1/1536, Virtus robe top 1/1536, Virtus robe bottom 1/1536, Shadow quartz 1/209 | Wisp 1/2000 |
+| Dagannoth Kings | 25 trips (all three kings)/h | Berserker ring 1/128, Warrior ring 1/128, Seers ring 1/128, Archers ring 1/128, Mud battlestaff 1/128, Seercull 1/128, Dragon axe 1/43 | a Dagannoth Kings pet 1/1667 |
+| The Leviathan | 31/h | Chromium ingot 1/256, Leviathan's lure 1/768, Virtus mask 1/2304, Virtus robe top 1/2304, Virtus robe bottom 1/2304 | Lil'viathan 1/2500 |
+| The Whisperer | 22/h | Chromium ingot 1/171, Siren's staff 1/512, Virtus mask 1/1536, Virtus robe top 1/1536, Virtus robe bottom 1/1536, Shadow quartz 1/209 | Wisp 1/2000 |
 | Corrupted Gauntlet | 7.2 runs/h | Crystal weapon seed 1/50, Crystal armour seed 1/50, Enhanced crystal weapon seed 1/400 | Youngllef 1/800 |
 | Callisto (Wilderness) | 142/h | Claws of Callisto 1/196, Dragon 2h sword 1/256, Dragon pickaxe 1/256, Voidwaker hilt 1/360, Tyrannical ring 1/512 | Callisto cub 1/1500 |
 | Vet'ion (Wilderness) | 50/h | Skull of Vet'ion 1/196, Dragon 2h sword 1/256, Dragon pickaxe 1/256, Voidwaker blade 1/360, Ring of the gods 1/512 | Vet'ion Jr. 1/1500 |

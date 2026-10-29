@@ -20,12 +20,12 @@ import { BOSSES } from './task-pool-bosses.mjs';
  */
 const FAMILIES = {
   gwd: { name: 'God Wars generals', members: ['graardor', 'zilyana', 'kreearra', 'kril'] },
-  dks: { name: 'Dagannoth Kings', members: ['rex', 'prime', 'supreme'] },
   dt2: { name: 'Desert Treasure II bosses', members: ['vardorvis', 'duke', 'leviathan', 'whisperer'] },
   wildy: { name: 'Wilderness bosses', members: ['callisto', 'vetion', 'venenatis'] },
 };
 const members = (k) => FAMILIES[k]?.members ?? [k];
-const all = (k) => [...new Set(members(k).flatMap((b) => [...Object.keys(BOSSES[b].drops), ...(BOSSES[b].set?.pieces ?? [])]))];
+const itemsOf = (b) => [...Object.keys(BOSSES[b].drops), ...(BOSSES[b].set?.pieces ?? []), ...(BOSSES[b].vestige ? [BOSSES[b].vestige.item] : [])];
+const all = (k) => [...new Set(members(k).flatMap(itemsOf))];
 const without = (b, ...x) => all(b).filter((n) => !x.includes(n));
 
 const need = (items, count = 1, distinct = false) => ({ items: [items].flat(), count, ...(distinct && { distinct }) });
@@ -61,10 +61,10 @@ const TASKS = [
   task('kq', 'Kalphite Queen: a Dragon pickaxe and 3 Kq heads, or 12 Dragon 2h swords', [need('Dragon pickaxe'), need('Kq head', 3)], [need('Dragon 2h sword', 12)]),
   task('muspah', 'Phantom Muspah: 3 Venator shards and 2 Ancient icons', [need('Venator shard', 3), need('Ancient icon', 2)]),
   task('muspah', 'Phantom Muspah: 9 uniques', [need(all('muspah'), 9)]),
-  task('vardorvis', 'Vardorvis: a big unique and a Blood quartz, or 4 Chromium ingots', [need(VARD_BIG), need('Blood quartz')], [need('Chromium ingot', 4)]),
+  task('vardorvis', 'Vardorvis: a big unique, or 4 Chromium ingots', [need(VARD_BIG)], [need('Chromium ingot', 4)]),
   task('vardorvis', 'Vardorvis: 7 Blood quartz, or a big unique', [need('Blood quartz', 7)], [need(VARD_BIG)]),
-  task('duke', 'Duke Sucellus: a big unique and 2 Ice quartz, or 3 Chromium ingots and 3 Ice quartz', [need(DUKE_BIG), need('Ice quartz', 2)], [need('Chromium ingot', 3), need('Ice quartz', 3)]),
-  task('duke', 'Duke Sucellus: a Magus vestige or the Eye of the Duke, and an Ice quartz; or 5 Chromium ingots', [need(['Magus vestige', 'Eye of the Duke']), need('Ice quartz')], [need('Chromium ingot', 5)]),
+  task('duke', 'Duke Sucellus: a big unique and 2 Ice quartz, or 3 Chromium ingots and 2 Ice quartz', [need(DUKE_BIG), need('Ice quartz', 2)], [need('Chromium ingot', 3), need('Ice quartz', 2)]),
+  task('duke', 'Duke Sucellus: a Magus vestige or the Eye of the Duke, or 4 Chromium ingots', [need(['Magus vestige', 'Eye of the Duke'])], [need('Chromium ingot', 4)]),
   task('barrows', 'Barrows: 4 Barrows weapons', [need(BARROWS_WEAPONS, 4)]),
   task('araxxor', 'Araxxor: the full Noxious halberd, or an Araxyte fang and an Araxyte head', [need(BOSSES.araxxor.set.pieces, 3, true)], [need('Araxyte fang'), need('Araxyte head')]),
   task('araxxor', 'Araxxor: 2 Noxious pieces and 3 Araxyte heads, or an Araxyte fang', [need(BOSSES.araxxor.set.pieces, 2), need('Araxyte head', 3)], [need('Araxyte fang')]),
@@ -84,9 +84,9 @@ const TASKS = [
   task('gg', 'Grotesque Guardians: 7 uniques', [need(all('gg'), 7)]),
   task('gg', 'Grotesque Guardians: a Black tourmaline core and a Granite ring, or a Granite hammer and 2 Granite rings', [need('Black tourmaline core'), need('Granite ring')], [need('Granite hammer'), need('Granite ring', 2)]),
   task('kbd', 'King Black Dragon: 2 Dragon pickaxes, or a Draconic visage', [need('Dragon pickaxe', 2)], [need('Draconic visage')]),
-  task('leviathan', 'The Leviathan: a big unique and a Chromium ingot, or 5 Chromium ingots', [need(LEVI_BIG), need('Chromium ingot')], [need('Chromium ingot', 5)]),
-  task('whisperer', 'The Whisperer: a big unique and a Chromium ingot, or 5 Chromium ingots', [need(WHISP_BIG), need('Chromium ingot')], [need('Chromium ingot', 5)]),
-  task('whisperer', "The Whisperer: a Bellator vestige or a Siren's staff, or 3 Chromium ingots", [need(['Bellator vestige', "Siren's staff"])], [need('Chromium ingot', 3)]),
+  task('leviathan', 'The Leviathan: a big unique, or 4 Chromium ingots', [need(LEVI_BIG)], [need('Chromium ingot', 4)]),
+  task('whisperer', 'The Whisperer: a big unique, or 4 Chromium ingots', [need(WHISP_BIG)], [need('Chromium ingot', 4)]),
+  task('whisperer', "The Whisperer: a Siren's staff or a Virtus piece, or 4 Chromium ingots", [need(["Siren's staff", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'])], [need('Chromium ingot', 4)]),
   task('cg', 'Corrupted Gauntlet: 3 crystal seeds', [need(['Crystal weapon seed', 'Crystal armour seed'], 3)]),
   task('vetion', "Vet'ion: 8 uniques", [need(all('vetion'), 8)]),
   task('vetion', "Vet'ion: a Voidwaker blade, a Skull of Vet'ion and a Dragon pickaxe", [need('Voidwaker blade'), need("Skull of Vet'ion"), need('Dragon pickaxe')]),
@@ -105,7 +105,7 @@ const TASKS = [
   task('titans', 'Royal Titans: 8 staff crowns', [need(['Fire element staff crown', 'Ice element staff crown'], 8)]),
   task('doom', 'Doom of Mokhaiotl: 3 uniques', [need(all('doom'), 3)]),
   task('yama', 'Yama: an Oathplate piece, or 2 Soulflame horns', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs'])], [need('Soulflame horn', 2)]),
-  task('colosseum', 'Fortis Colosseum: the full Sunfire fanatic set and an Echo crystal', [need(BOSSES.colosseum.set.pieces, 3, true), need('Echo crystal')]),
+  task('colosseum', 'Fortis Colosseum: the full Sunfire fanatic set', [need(BOSSES.colosseum.set.pieces, 3, true)]),
   task('colosseum', 'Fortis Colosseum: Tonalztics of Ralos, or the full Sunfire fanatic set and 2 Echo crystals', [need('Tonalztics of Ralos (uncharged)')], [need(BOSSES.colosseum.set.pieces, 3, true), need('Echo crystal', 2)]),
   task('lunar', 'Moons of Peril: 10 uniques', [need(all('lunar'), 10)]),
   task('lunar', 'Moons of Peril: 2 Moon weapons and 2 armour pieces', [need(MOON_WEAPONS, 2), need(without('lunar', ...MOON_WEAPONS), 2)]),
@@ -115,11 +115,9 @@ const TASKS = [
   // families (owner 2026-10-29, option B)
   task('gwd', "God Wars: a unique from each general, and 8 uniques in total (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS)))), need(without('gwd', ...GS_SHARDS), 8)]),
   task('gwd', 'God Wars: 2 Bandos and 2 Armadyl armour pieces', [need(BANDOS_ARMOUR, 2), need(ARMA_ARMOUR, 2)]),
-  task('dks', 'Dagannoth Kings: 3 of each ring', [need('Berserker ring', 3), need('Warrior ring', 3), need('Seers ring', 3), need('Archers ring', 3)]),
-  task('dks', 'Dagannoth Kings: 5 Berserker rings and 5 Archers rings', [need('Berserker ring', 5), need('Archers ring', 5)]),
-  task('dks', 'Dagannoth Kings: 5 Seers rings and 5 Warrior rings', [need('Seers ring', 5), need('Warrior ring', 5)]),
+  task('dks', 'Dagannoth Kings: 2 of each ring', [...DK_RINGS.map((n) => need(n, 2))]),
   task('dks', 'Dagannoth Kings: 12 rings, at least one of each', [need(DK_RINGS, 12), need(DK_RINGS, 4, true)]),
-  task('dt2', 'Desert Treasure II: a big unique, a Chromium ingot and a quartz', [need(DT2_BIG), need('Chromium ingot'), need(['Blood quartz', 'Ice quartz', 'Shadow quartz'])]),
+  task('dt2', 'Desert Treasure II: a big unique and a quartz', [need(DT2_BIG), need(['Blood quartz', 'Ice quartz', 'Shadow quartz'])]),
   task('dt2', 'Desert Treasure II: a Blood quartz and an Ice quartz', [need('Blood quartz'), need('Ice quartz')]),
   task('wildy', "Wilderness: Claws of Callisto, a Skull of Vet'ion, Fangs of Venenatis and 2 Dragon pickaxes", [need('Claws of Callisto'), need("Skull of Vet'ion"), need('Fangs of Venenatis'), need('Dragon pickaxe', 2)]),
   task('wildy', 'Wilderness: 2 different Voidwaker pieces and 2 Dragon pickaxes', [need(['Voidwaker hilt', 'Voidwaker blade', 'Voidwaker gem'], 2, true), need('Dragon pickaxe', 2)]),
@@ -144,8 +142,8 @@ function met(req, got, gotFrom) {
   if (req.distinct) return req.items.filter((n) => g[n]).length >= req.count;
   return req.items.reduce((s, n) => s + (g[n] ?? 0), 0) >= req.count;
 }
-const hoursPerKill = (b) => (b.team ? TEAM : REAL) / b.kph;
-const dropsOf = (k) => new Set([...Object.keys(BOSSES[k].drops), ...(BOSSES[k].set?.pieces ?? [])]);
+const hoursPerKill = (b) => (b.team ? TEAM : b.realRate ? 1 : REAL) / b.kph;
+const dropsOf = (k) => new Set(itemsOf(k));
 /** Can boss k still help: does it drop an item of an unmet requirement (from k, or from anyone)? */
 const helps = (k, task, got, gotFrom) => task.options.some((o) => o.some((r) => !met(r, got, gotFrom) && (!r.from || r.from === k) && r.items.some((n) => dropsOf(k).has(n))));
 /** Can boss k alone finish the task (some option where every requirement is droppable by k)? */
@@ -156,7 +154,7 @@ const canFinish = (k, task) => task.options.some((o) => o.every((r) => (!r.from 
  * clears the task. Infinity = these bosses alone can't finish it.
  */
 function hoursFor(task, bosses) {
-  const got = {}, gotFrom = {}, spent = Object.fromEntries(bosses.map((k) => [k, 0]));
+  const got = {}, gotFrom = {}, spent = Object.fromEntries(bosses.map((k) => [k, 0])), killsOn = {}, progress = {}, own = {};
   const add = (k, n) => {
     got[n] = (got[n] ?? 0) + 1;
     (gotFrom[k] ??= {})[n] = (gotFrom[k][n] ?? 0) + 1;
@@ -168,9 +166,15 @@ function hoursFor(task, bosses) {
     const b = BOSSES[k];
     spent[k] += hoursPerKill(b);
     for (const [n, p] of Object.entries(b.drops)) if (rnd() < p) add(k, n);
-    if (b.set && rnd() < b.set.any) { // noDupe: the game gives a piece you lack until the set is complete
-      const missing = b.set.pieces.filter((n) => !gotFrom[k]?.[n]), pool = b.set.noDupe && missing.length ? missing : b.set.pieces;
-      add(k, pool[Math.floor(rnd() * pool.length)]);
+    const who = `${k}:${(killsOn[k] = (killsOn[k] ?? 0) + 1) % TEAM}`; // the team's players kill in turn
+    if (b.vestige) { // each player needs 3 progress rolls of their own
+      if (rnd() < b.vestige.progress && (progress[who] = (progress[who] ?? 0) + 1) % 3 === 0) add(k, b.vestige.item);
+    }
+    if (b.set && rnd() < b.set.any) { // noDupe: the game gives a piece THIS player lacks until their set is complete
+      const mine = (own[who] ??= {}), missing = b.set.pieces.filter((n) => !mine[n]), pool = b.set.noDupe && missing.length ? missing : b.set.pieces;
+      const n = pool[Math.floor(rnd() * pool.length)];
+      mine[n] = true;
+      add(k, n);
     }
     const t = Object.values(spent).reduce((a, c) => a + c, 0);
     if (b.petRate && rnd() < b.petRate) return t;
