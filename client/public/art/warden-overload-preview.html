@@ -1,0 +1,85 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Warden defeat — core overload, more drama</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 6px 0 14px; background: #6b5240; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  h4 { margin: 0; }
+</style></head>
+<body>
+<h3>Tumeken's Warden — defeat 2 · Core overload: RD as is vs. more dramatic (mock)</h3>
+<p>Breathing + hovering for 2 s, then the defeat, the remains hold for 2.5 s, loop. Big: 3×. Small: 1× (board size).
+Mock = RD's 12 frames + a slower build-up with a growing tremble and red glow, a beat on the peak, then a flash, a shake,
+a red light washing over the floor and extra chunks + embers flung out (all drawn on whole pixels).</p>
+<div class="row" id="row"></div>
+<script>
+const S = 128, CW = 200, CH = 168, OX = 36, OY = 20, FLOOR = OY + 112; // canvas with room for the debris; floor line
+const sheet = new Image(); sheet.src = 'warden-destroy-overload.png?v=' + Date.now();
+const idle = new Image(); idle.src = 'warden-idle-clean-sheet.png?v=' + Date.now();
+// timings (ms)
+const RAW = Array(12).fill(125); // RD at 8 fps
+const DRAMA = [260, 220, 190, 170, 520, 90, 90, 90, 100, 110, 120, 140]; // f3 = peak (held), f4 = burst
+const BURST = DRAMA.slice(0, 4).reduce((a, b) => a + b, 0) + 260; // the flash: halfway through the held peak
+const IDLE_MS = 2000, HOLD_MS = 2500;
+// debris: deterministic chunks + embers from the core
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const DEBRIS = Array.from({ length: 22 }, (_, i) => {
+  const ember = i % 3 === 0, ang = -Math.PI * (0.08 + 0.84 * rnd()), sp = 0.10 + 0.13 * rnd();
+  return { ember, vx: Math.cos(ang) * sp * (rnd() < 0.5 ? -1 : 1), vy: Math.sin(ang) * sp, size: ember ? 1 : 2 + Math.floor(rnd() * 3), col: ember ? '#ff9a3c' : ['#3b393a', '#4f4a44', '#5f5a4f', '#2a2626'][i % 4], life: 900 + rnd() * 900 };
+});
+const CORE = { x: OX + 64, y: OY + 72 }, G = 0.0006;
+function debrisAt(p, t) { // t ms since the burst; one bounce on the floor, then a short skid
+  let x = CORE.x + p.vx * t, y = CORE.y + p.vy * t + 0.5 * G * t * t;
+  const tHit = (-p.vy + Math.sqrt(p.vy * p.vy + 2 * G * (FLOOR - CORE.y))) / G;
+  if (t > tHit) { const u = t - tHit, vy2 = -0.35 * (p.vy + G * tHit); y = FLOOR + vy2 * u + 0.5 * G * u * u; x = CORE.x + p.vx * (tHit + 0.6 * u); if (y > FLOOR) { y = FLOOR; x = CORE.x + p.vx * (tHit + 0.6 * Math.min(u, 260)); } }
+  return { x: Math.round(x), y: Math.round(y) };
+}
+function make(title, times, drama) {
+  const col = document.createElement('div'); col.innerHTML = `<h4>${title}</h4>`; document.getElementById('row').appendChild(col);
+  const cs = [3, 1].map((s) => { const c = document.createElement('canvas'); c.width = CW * s; c.height = CH * s; col.appendChild(c); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; });
+  const play = times.reduce((a, b) => a + b, 0);
+  return { cs, times, drama, cycle: IDLE_MS + play + HOLD_MS };
+}
+const views = [make('2 · RD as is (8 fps)', RAW, false), make('2+ · more dramatic (mock)', DRAMA, true)];
+function frameAt(times, t) { let acc = 0; for (let f = 0; f < times.length; f++) { acc += times[f]; if (t < acc) return f; } return times.length - 1; }
+function draw(now) {
+  for (const v of views) {
+    const t = now % v.cycle;
+    for (const { g, s } of v.cs) {
+      g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, CW, CH);
+      g.fillStyle = '#5a4434'; g.fillRect(0, FLOOR + 2, CW, CH - FLOOR - 2); // the dais edge, for the bounce
+      if (t < IDLE_MS) {
+        const f = Math.floor(now / (1000 / 6)) % 8, lift = Math.round(6 * (0.5 - 0.5 * Math.cos((2 * Math.PI * now) / 2000)));
+        g.drawImage(idle, (f % 2) * 112, Math.floor(f / 2) * 104, 112, 104, OX + 8, OY - lift, 112, 104);
+        continue;
+      }
+      const d = t - IDLE_MS, f = frameAt(v.times, d);
+      let sx = 0, sy = 0;
+      if (v.drama) {
+        if (d < BURST) { const a = Math.min(2, Math.floor((d / BURST) * 3)); sx = a ? (Math.floor(d / 40) % 2 ? a : -a) : 0; } // growing tremble
+        else if (d < BURST + 420) { const a = Math.ceil(3 * (1 - (d - BURST) / 420)); sx = Math.floor(d / 35) % 2 ? a : -a; sy = Math.floor(d / 50) % 2 ? 1 : -1; } // the blast shake
+        if (d < BURST) { // the red glow swelling behind it
+          const k = d / BURST; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k;
+          const r = g.createRadialGradient(CORE.x, CORE.y, 2, CORE.x, CORE.y, 30 + 40 * k); r.addColorStop(0, '#ff3a1a'); r.addColorStop(1, 'rgba(255,40,10,0)'); g.fillStyle = r; g.fillRect(0, 0, CW, CH); g.restore();
+        }
+      }
+      g.drawImage(sheet, (f % 4) * S, Math.floor(f / 4) * S, S, S, OX + sx, OY + sy, S, S);
+      if (v.drama && d >= BURST) {
+        const e = d - BURST;
+        for (const p of DEBRIS) { // chunks + embers
+          if (p.ember && e > p.life) continue;
+          const q = debrisAt(p, e); g.globalAlpha = p.ember ? Math.max(0, 1 - e / p.life) : 1; g.fillStyle = p.col; g.fillRect(q.x, q.y - p.size, p.size, p.size); g.globalAlpha = 1;
+        }
+        if (e < 900) { // red light over the floor, fading
+          g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - e / 900);
+          const r = g.createRadialGradient(CORE.x, FLOOR, 4, CORE.x, FLOOR, 110); r.addColorStop(0, '#ff4020'); r.addColorStop(1, 'rgba(255,40,10,0)'); g.fillStyle = r; g.fillRect(0, 0, CW, CH); g.restore();
+        }
+        if (e < 260) { g.fillStyle = e < 70 ? '#ffffff' : '#ff6a3a'; g.globalAlpha = e < 70 ? 0.85 : 0.6 * (1 - (e - 70) / 190); g.fillRect(0, 0, CW, CH); g.globalAlpha = 1; } // the flash
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+Promise.all([sheet, idle].map((i) => i.decode())).then(() => requestAnimationFrame(draw));
+</script>
+</body></html>
