@@ -11,3 +11,6 @@ playwright-report
 # OSRS Wiki renders used only as sprite design references (Jagex copyright; fetched by scripts/sprite-ref.mjs)
 art/ref/wiki/
 server/.tmp/
+
+# task pool copies for download in dev only (source: art/TASK-POOL.*) — not shipped to players
+client/public/art/TASK-POOL.*

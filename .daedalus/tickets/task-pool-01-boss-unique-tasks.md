@@ -40,3 +40,5 @@ Acceptance criteria:
 2026-10-29: owner: no DK ring tasks that need only 2 kings (all three die in one trip) and DT2 vestige progress is personal (a team of 4 doesn't pool it). DKs are now one boss `dks` (25 trips/h, wiki MMG tribrid, `realRate`): '2 of each ring' (15.7 h) and '12 rings, at least one of each' (14.0 h). Sim: `vestige` = 3 personal progress rolls, piece-set duplicate protection per player; DT2 tasks retuned (12.7–16.9 h). 69 tasks, 10.9–17.7 h.
 
 2026-10-29: owner: rooms at 10–14 player-hours (Wilderness 8.5–12). All tasks retuned (smaller counts / easier either-or); dropped 'DT2: a big unique and a quartz' (only ever Duke) and 'Wilderness: 2 different rings' (13 h, no finer step). 67 tasks, 9.4–14.2 h, ≈ 2.4–3.6 h per player.
+
+2026-10-29: owner: ×1.5 is good for now; pets complete the task (both already simulated). The sim now also writes art/TASK-POOL.csv (spreadsheet); dev download copies in client/public/art/ are gitignored so the list never ships to players.
