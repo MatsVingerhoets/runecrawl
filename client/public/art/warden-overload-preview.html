@@ -74,7 +74,7 @@ function draw(now) {
           g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - e / 900);
           const r = g.createRadialGradient(CORE.x, FLOOR, 4, CORE.x, FLOOR, 110); r.addColorStop(0, '#ff4020'); r.addColorStop(1, 'rgba(255,40,10,0)'); g.fillStyle = r; g.fillRect(0, 0, CW, CH); g.restore();
         }
-        if (e < 260) { g.fillStyle = e < 70 ? '#ffffff' : '#ff6a3a'; g.globalAlpha = e < 70 ? 0.85 : 0.6 * (1 - (e - 70) / 190); g.fillRect(0, 0, CW, CH); g.globalAlpha = 1; } // the flash
+        if (e < 260) { g.fillStyle = e < 70 ? '#ffffff' : '#ff6a3a'; g.globalAlpha = e < 70 ? 0.5 : 0.35 * (1 - (e - 70) / 190); g.fillRect(0, 0, CW, CH); g.globalAlpha = 1; } // the flash
       }
     }
   }
