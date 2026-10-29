@@ -1,151 +1,117 @@
 // task-pool-01 (owner 2026-10-29): sizes the Monster Room boss-unique tasks. Every task is simulated kill by kill from the
 // OSRS Wiki drop rates; its expected time = kills ÷ Wise Old Man's EHB kills-per-hour (main accounts, a maxed efficient
-// player), × REAL for event players. Target (owner): 10–12 player-hours per room. Writes art/TASK-POOL.md.
+// player), × REAL for event players. Target (owner): 13.5–16 player-hours per room. Writes art/TASK-POOL.md.
 // Rates: OSRS Wiki boss pages (fetched 2026-10-29); kph: wise-old-man server/src/api/modules/efficiency/configs/ehb/main.ehb.ts.
 // node scripts/task-pool-sim.mjs
 import fs from 'node:fs';
 
 const REAL = 1.5; // assumption, to agree with the owner: event players take ~1.5× the EHB time (EHB = maxed + efficient)
-const TARGET = [10, 12]; // player-hours per room (owner 2026-10-29)
-const WILD_TARGET = [8.5, 10]; // Wilderness bosses (owner 2026-10-29: "make wilderness a bit more forgiving")
+const TARGET = [13.5, 16]; // player-hours per room (owner 2026-10-29: 10–12 for teams of 3, scaled ×4/3 for teams of 4 — option B)
+const WILD_TARGET = [11.5, 13.5]; // Wilderness bosses ≈ 15 % shorter (owner 2026-10-29: "make wilderness a bit more forgiving")
 const TEAM = 4; // team bosses: a kill costs this many players' time (owner 2026-10-29: 4-player teams)
 const RUNS = 4000;
 const STEADY = 1.6; // a task is 'steady' when even the unlucky 10 % of teams need at most 1.6× the average; else 'luck'
 
-/** Per boss: kills per hour (EHB) and each unique's chance per kill (per chest for Barrows). */
-const BOSSES = {
-  zulrah: { name: 'Zulrah', kph: 46, drops: { 'Tanzanite fang': 1 / 512, 'Magic fang': 1 / 512, 'Serpentine visage': 1 / 512, 'Uncut onyx': 1 / 512, 'Tanzanite mutagen': 1 / 13107, 'Magma mutagen': 1 / 13107, 'Jar of Swamp': 1 / 3000 }, pet: 'Pet Snakeling', petRate: 1 / 4000 },
-  vorkath: { name: 'Vorkath', kph: 34, drops: { "Vorkath's head": 1 / 50, 'Dragonbone necklace': 1 / 1000, 'Jar of Decay': 1 / 3000, 'Draconic visage': 1 / 5000, 'Skeletal visage': 1 / 5000 }, pet: 'Vorki', petRate: 1 / 3000 },
-  graardor: { name: 'General Graardor', kph: 58, drops: { 'Bandos chestplate': 1 / 381, 'Bandos tassets': 1 / 381, 'Bandos boots': 1 / 381, 'Bandos hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: 'Pet General Graardor', petRate: 1 / 5000 },
-  kq: { name: 'Kalphite Queen', kph: 55, drops: { 'Dragon chainbody': 1 / 128, 'Dragon 2h sword': 1 / 256, 'Dragon pickaxe': 1 / 400, 'Kq head': 1 / 128, 'Jar of Sand': 1 / 2000 }, pet: 'Kalphite Princess', petRate: 1 / 3000 },
-  muspah: { name: 'Phantom Muspah', kph: 30, drops: { 'Venator shard': 1 / 100, 'Ancient icon': 2 / 100 }, pet: 'Muphin', petRate: 1 / 2500 },
-  vardorvis: { name: 'Vardorvis', kph: 39, drops: { 'Ultor vestige': 1 / 1088, 'Chromium ingot': 3 / 1088, "Executioner's axe head": 1 / 1088, 'Virtus mask': 1 / 3264, 'Virtus robe top': 1 / 3264, 'Virtus robe bottom': 1 / 3264, 'Blood quartz': 1 / 204 }, pet: 'Butch', petRate: 1 / 3000 },
-  duke: { name: 'Duke Sucellus', kph: 39, drops: { 'Magus vestige': 1 / 720, 'Chromium ingot': 3 / 720, 'Eye of the Duke': 1 / 720, 'Virtus mask': 1 / 2160, 'Virtus robe top': 1 / 2160, 'Virtus robe bottom': 1 / 2160, 'Ice quartz': 1 / 206.6 }, pet: 'Baron', petRate: 1 / 2500 },
-  rex: { name: 'Dagannoth Rex', kph: 105, drops: { 'Berserker ring': 1 / 128, 'Warrior ring': 1 / 128, 'Dragon axe': 1 / 128 }, pet: 'Pet Dagannoth Rex', petRate: 1 / 5000 },
-  barrows: { name: 'Barrows', kph: 22, unit: 'chests', drops: Object.fromEntries(["Ahrim's hood", "Ahrim's robetop", "Ahrim's robeskirt", "Ahrim's staff", "Dharok's helm", "Dharok's platebody", "Dharok's platelegs", "Dharok's greataxe", "Guthan's helm", "Guthan's platebody", "Guthan's chainskirt", "Guthan's warspear", "Karil's coif", "Karil's leathertop", "Karil's leatherskirt", "Karil's crossbow", "Torag's helm", "Torag's platebody", "Torag's platelegs", "Torag's hammers", "Verac's helm", "Verac's brassard", "Verac's plateskirt", "Verac's flail"].map((n) => [n, 1 / 350.14])) },
-  araxxor: { name: 'Araxxor', kph: 40, drops: { 'Araxyte fang': 1 / 600, 'Araxyte head': 1 / 250, 'Jar of Venom': 1 / 1500 }, set: { pieces: ['Noxious point', 'Noxious blade', 'Noxious pommel'], any: 1 / 200, noDupe: true }, pet: 'Nid', petRate: 1 / 3000 },
-  // batch 2 (OSRS Wiki, fetched 2026-10-29). wild: Wilderness (owner: "a bit more forgiving" → WILD_TARGET).
-  // team: the whole 4-player team kills together — `kph` is then the TEAM's realistic kills per hour (my estimate, no ×REAL) and a
-  // kill costs all four players' time; drops are the chance that anyone in the team gets it.
-  zilyana: { name: 'Commander Zilyana', kph: 60, drops: { 'Saradomin sword': 1 / 127, "Saradomin's light": 1 / 254, 'Armadyl crossbow': 1 / 508, 'Saradomin hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: 'Pet Zilyana', petRate: 1 / 5000 },
-  kreearra: { name: "Kree'arra", kph: 40, drops: { 'Armadyl helmet': 1 / 381, 'Armadyl chestplate': 1 / 381, 'Armadyl chainskirt': 1 / 381, 'Armadyl hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: "Pet Kree'arra", petRate: 1 / 5000 },
-  kril: { name: "K'ril Tsutsaroth", kph: 65, drops: { 'Steam battlestaff': 1 / 127, 'Zamorakian spear': 1 / 127, 'Staff of the Dead': 1 / 508, 'Zamorak hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: "Pet K'ril Tsutsaroth", petRate: 1 / 5000 },
-  nex: { name: 'Nex', kph: 14, team: true, drops: { 'Zaryte vambraces': 1 / 172, 'Nihil horn': 1 / 258, 'Torva full helm (damaged)': 1 / 258, 'Torva platebody (damaged)': 1 / 258, 'Torva platelegs (damaged)': 1 / 258, 'Ancient hilt': 1 / 516 }, pet: 'Nexling', petRate: 1 / 500, note: 'team of 4, 14 kills/h (estimate)' },
-  cerberus: { name: 'Cerberus', kph: 65, drops: { 'Primordial crystal': 1 / 520, 'Pegasian crystal': 1 / 520, 'Eternal crystal': 1 / 520, 'Smouldering stone': 1 / 520 }, pet: 'Hellpuppy', petRate: 1 / 3000, note: 'slayer task' },
-  hydra: { name: 'Alchemical Hydra', kph: 30, drops: { "Hydra's eye": 1 / 181.1, "Hydra's fang": 1 / 181.1, "Hydra's heart": 1 / 181.1, 'Hydra tail': 1 / 513, 'Hydra leather': 1 / 514, "Hydra's claw": 1 / 1001, 'Dragon thrownaxe': 1 / 2000, 'Dragon knife': 1 / 2001 }, pet: 'Ikkle Hydra', petRate: 1 / 3000, note: 'slayer task' },
-  kraken: { name: 'Kraken', kph: 100, drops: { 'Kraken tentacle': 1 / 400, 'Trident of the Seas (full)': 1 / 512 }, pet: 'Pet Kraken', petRate: 1 / 3000, note: 'slayer task' },
-  thermy: { name: 'Thermonuclear smoke devil', kph: 150, drops: { 'Occult necklace': 1 / 350, 'Smoke battlestaff': 1 / 512, 'Dragon chainbody': 1 / 2000 }, pet: 'Pet smoke devil', petRate: 1 / 3000, note: 'slayer task' },
-  sire: { name: 'Abyssal Sire', kph: 50, drops: { 'Abyssal dagger': 1 / 492.3, 'Abyssal whip': 1 / 1066.7 }, set: { pieces: ['Bludgeon claw', 'Bludgeon spine', 'Bludgeon axon'], any: 1 / 206.5, noDupe: true }, pet: 'Abyssal orphan', petRate: 1 / 2560, note: 'slayer task' },
-  gg: { name: 'Grotesque Guardians', kph: 37, drops: { 'Granite maul': 1 / 250, 'Granite gloves': 1 / 500, 'Granite ring': 1 / 500, 'Granite hammer': 1 / 750, 'Black tourmaline core': 1 / 1000 }, pet: 'Noon', petRate: 1 / 3000, note: 'slayer task' },
-  sarachnis: { name: 'Sarachnis', kph: 110, drops: { 'Sarachnis cudgel': 1 / 384 }, pet: 'Sraracha', petRate: 1 / 3000 },
-  kbd: { name: 'King Black Dragon', kph: 130, drops: { 'Kbd heads': 1 / 128, 'Dragon pickaxe': 1 / 1000, 'Draconic visage': 1 / 5000 }, pet: 'Prince Black Dragon', petRate: 1 / 3000 },
-  prime: { name: 'Dagannoth Prime', kph: 105, drops: { 'Seers ring': 1 / 128, 'Mud battlestaff': 1 / 128, 'Dragon axe': 1 / 128 }, pet: 'Pet Dagannoth Prime', petRate: 1 / 5000 },
-  supreme: { name: 'Dagannoth Supreme', kph: 105, drops: { 'Archers ring': 1 / 128, 'Seercull': 1 / 128, 'Dragon axe': 1 / 128 }, pet: 'Pet Dagannoth Supreme', petRate: 1 / 5000 },
-  leviathan: { name: 'The Leviathan', kph: 31, drops: { 'Venator vestige': 1 / 768, 'Chromium ingot': 3 / 768, "Leviathan's lure": 1 / 768, 'Virtus mask': 1 / 2304, 'Virtus robe top': 1 / 2304, 'Virtus robe bottom': 1 / 2304 }, pet: "Lil'viathan", petRate: 1 / 2500 },
-  whisperer: { name: 'The Whisperer', kph: 22, drops: { 'Bellator vestige': 1 / 512, 'Chromium ingot': 3 / 512, "Siren's staff": 1 / 512, 'Virtus mask': 1 / 1536, 'Virtus robe top': 1 / 1536, 'Virtus robe bottom': 1 / 1536, 'Shadow quartz': 1 / 209.3 }, pet: 'Wisp', petRate: 1 / 2000 },
-  cg: { name: 'Corrupted Gauntlet', kph: 7.2, unit: 'runs', drops: { 'Crystal weapon seed': 1 / 50, 'Crystal armour seed': 1 / 50, 'Enhanced crystal weapon seed': 1 / 400 }, pet: 'Youngllef', petRate: 1 / 800 },
-  callisto: { name: 'Callisto', kph: 142, wild: true, drops: { 'Claws of Callisto': 1 / 196, 'Dragon 2h sword': 1 / 256, 'Dragon pickaxe': 1 / 256, 'Voidwaker hilt': 1 / 360, 'Tyrannical ring': 1 / 512 }, pet: 'Callisto cub', petRate: 1 / 1500 },
-  vetion: { name: "Vet'ion", kph: 50, wild: true, drops: { "Skull of Vet'ion": 1 / 196, 'Dragon 2h sword': 1 / 256, 'Dragon pickaxe': 1 / 256, 'Voidwaker blade': 1 / 360, 'Ring of the gods': 1 / 512 }, pet: "Vet'ion Jr.", petRate: 1 / 1500 },
-  venenatis: { name: 'Venenatis', kph: 80, wild: true, drops: { 'Fangs of Venenatis': 1 / 196, 'Dragon 2h sword': 1 / 256, 'Dragon pickaxe': 1 / 256, 'Voidwaker gem': 1 / 360, 'Treasonous ring': 1 / 512 }, pet: 'Venenatis spiderling', petRate: 1 / 1500 },
-  artio: { name: 'Artio', kph: 60, wild: true, drops: { 'Dragon 2h sword': 1 / 358, 'Dragon pickaxe': 1 / 358, 'Claws of Callisto': 1 / 618, 'Tyrannical ring': 1 / 716, 'Voidwaker hilt': 1 / 912 }, pet: 'Callisto cub', petRate: 1 / 2800 },
-  calvarion: { name: "Calvar'ion", kph: 55, wild: true, drops: { 'Dragon 2h sword': 1 / 358, 'Dragon pickaxe': 1 / 358, "Skull of Vet'ion": 1 / 618, 'Ring of the gods': 1 / 716, 'Voidwaker blade': 1 / 912 }, pet: "Vet'ion Jr.", petRate: 1 / 2800 },
-  spindel: { name: 'Spindel', kph: 55, wild: true, drops: { 'Dragon 2h sword': 1 / 358, 'Dragon pickaxe': 1 / 358, 'Fangs of Venenatis': 1 / 618, 'Treasonous ring': 1 / 716, 'Voidwaker gem': 1 / 912 }, pet: 'Venenatis spiderling', petRate: 1 / 2800 },
-  chaosele: { name: 'Chaos Elemental', kph: 120, wild: true, drops: { 'Dragon pickaxe': 1 / 256, 'Dragon 2h sword': 1 / 64.25 }, pet: 'Pet chaos elemental', petRate: 1 / 300 },
-  scorpia: { name: 'Scorpia', kph: 130, wild: true, drops: { 'Odium shard 3': 1 / 256, 'Malediction shard 3': 1 / 256 }, pet: "Scorpia's offspring", petRate: 1 / 2015.75 },
-  tempoross: { name: 'Tempoross', kph: 60, unit: 'permits', drops: { 'Fish barrel': 1 / 400, 'Tackle box': 1 / 400, 'Big harpoonfish': 1 / 1600, 'Tome of Water (empty)': 1 / 1600, 'Dragon harpoon': 1 / 8000 }, pet: 'Tiny tempor', petRate: 1 / 8000 },
-  wintertodt: { name: 'Wintertodt', kph: 35, unit: 'rewards', drops: { 'Warm gloves': 1 / 150.2, 'Bruma torch': 1 / 151.2, 'Tome of Fire (empty)': 1 / 1000.3, 'Dragon axe': 1 / 10000.2 }, set: { pieces: ['Pyromancer hood', 'Pyromancer garb', 'Pyromancer robe', 'Pyromancer boots'], any: 1 / 152.2, noDupe: true }, pet: 'Phoenix', petRate: 1 / 5000 },
-  titans: { name: 'Royal Titans', kph: 55, drops: { 'Giantsoul amulet': 1 / 16, 'Fire element staff crown': 1 / 150, 'Ice element staff crown': 1 / 150 }, pet: 'Bran', petRate: 1 / 3000, note: 'one titan looted per kill: each crown 1/75 from its titan' },
-  doom: { name: 'Doom of Mokhaiotl', kph: 20, unit: 'deep delves', drops: { 'Avernic treads': 1 / 540, 'Eye of Ayak (uncharged)': 1 / 540, 'Mokhaiotl cloth': 1 / 540 }, pet: 'Dom', petRate: 1 / 250 },
-  yama: { name: 'Yama', kph: 18, drops: { 'Soulflame horn': 2 / 600, 'Oathplate helm': 1 / 600, 'Oathplate chest': 1 / 600, 'Oathplate legs': 1 / 600 }, pet: 'Yami', petRate: 1 / 2500 },
-  colosseum: { name: 'Fortis Colosseum', kph: 2.7, unit: 'full runs', drops: { 'Echo crystal': 1 / 12.4, 'Tonalztics of Ralos (uncharged)': 1 / 83.6 }, set: { pieces: ['Sunfire fanatic helm', 'Sunfire fanatic cuirass', 'Sunfire fanatic chausses'], any: 3 / 24.5, noDupe: true }, pet: 'Smol Heredit', petRate: 1 / 200 },
-  lunar: { name: 'Moons of Peril', kph: 18, unit: 'chests', drops: Object.fromEntries(['Eclipse atlatl', 'Eclipse Moon helm', 'Eclipse Moon chestplate', 'Eclipse Moon tassets', 'Dual macuahuitl', 'Blood Moon helm', 'Blood Moon chestplate', 'Blood Moon tassets', 'Blue Moon spear', 'Blue Moon helm', 'Blue Moon chestplate', 'Blue Moon tassets'].map((n) => [n, 1 / 224])), pet: null, note: 'per chest with all 3 moons killed' },
-  hueycoatl: { name: 'The Hueycoatl', kph: 20, drops: { 'Hueycoatl hide': 11 / 315, 'Tome of Earth (empty)': 1 / 90, 'Dragon hunter wand': 1 / 105 }, pet: 'Huberte', petRate: 1 / 400 },
-  amoxliatl: { name: 'Amoxliatl', kph: 85, drops: { 'Pendant of Ates (inert)': 1 / 25, 'Glacial temotli': 1 / 100 }, pet: 'Moxi', petRate: 1 / 3000 },
-};
+import { BOSSES } from './task-pool-bosses.mjs';
 const all = (b) => [...Object.keys(BOSSES[b].drops), ...(BOSSES[b].set?.pieces ?? [])];
 const without = (b, ...x) => all(b).filter((n) => !x.includes(n));
 
+const need = (items, count = 1, distinct = false) => ({ items: [items].flat(), count, ...(distinct && { distinct }) });
+const task = (boss, title, ...options) => ({ boss, title, options });
+const VORK_RARE = ['Draconic visage', 'Skeletal visage', 'Jar of Decay'];
+const BANDOS_ARMOUR = ['Bandos chestplate', 'Bandos tassets', 'Bandos boots'];
+const ARMA_ARMOUR = ['Armadyl helmet', 'Armadyl chestplate', 'Armadyl chainskirt'];
+const GS_SHARDS = ['Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'];
+const VARD_BIG = ['Ultor vestige', "Executioner's axe head", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'];
+const DUKE_BIG = ['Magus vestige', 'Eye of the Duke', 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'];
+const LEVI_BIG = ['Venator vestige', "Leviathan's lure", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'];
+const WHISP_BIG = ['Bellator vestige', "Siren's staff", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'];
+const BARROWS_WEAPONS = ["Ahrim's staff", "Dharok's greataxe", "Guthan's warspear", "Karil's crossbow", "Torag's hammers", "Verac's flail"];
+const CERB_CRYSTALS = ['Primordial crystal', 'Pegasian crystal', 'Eternal crystal'];
+const HYDRA_RING = ["Hydra's eye", "Hydra's fang", "Hydra's heart"];
+const MOON_WEAPONS = ['Eclipse atlatl', 'Dual macuahuitl', 'Blue Moon spear'];
+const NEX_BIG = ['Nihil horn', 'Torva full helm (damaged)', 'Torva platebody (damaged)', 'Torva platelegs (damaged)', 'Ancient hilt'];
+
 /**
  * The draft tasks. An option is done when ALL its requirements are; the task when ANY option is (DropTask.options).
- * Requirement: { items, count } (that many of them), + `points` (sum of points ≥ count) or `distinct` (that many different).
+ * Requirement: need(items, count) = that many of them in total; need(items, count, true) = that many DIFFERENT ones.
  */
 const TASKS = [
-  { boss: 'zulrah', title: 'Zulrah: 3 uniques', options: [[{ items: all('zulrah'), count: 3 }]] },
-  { boss: 'zulrah', title: 'Zulrah: 2 uniques, no onyx', options: [[{ items: without('zulrah', 'Uncut onyx'), count: 2 }]] },
-  { boss: 'vorkath', title: "Vorkath: 5 Vorkath's heads", options: [[{ items: ["Vorkath's head"], count: 5 }]] },
-  { boss: 'vorkath', title: 'Vorkath: 7 heads, or a Dragonbone necklace and a head, or a visage or the jar', options: [[{ items: ["Vorkath's head"], count: 7 }], [{ items: ['Dragonbone necklace'], count: 1 }, { items: ["Vorkath's head"], count: 1 }], [{ items: ['Draconic visage', 'Skeletal visage', 'Jar of Decay'], count: 1 }]] },
-  { boss: 'graardor', title: 'Bandos: 6 uniques', options: [[{ items: all('graardor'), count: 6 }]] },
-  { boss: 'graardor', title: 'Bandos: 2 different armour pieces and a godsword shard', options: [[{ items: ['Bandos chestplate', 'Bandos tassets', 'Bandos boots'], count: 2, distinct: true }, { items: ['Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'], count: 1 }]] },
-  { boss: 'kq', title: 'Kalphite Queen: 9 uniques', options: [[{ items: all('kq'), count: 9 }]] },
-  { boss: 'kq', title: 'Kalphite Queen: a Dragon pickaxe or 7 Dragon 2h swords', options: [[{ items: ['Dragon pickaxe'], count: 1 }], [{ items: ['Dragon 2h sword'], count: 7 }]] },
-  { boss: 'muspah', title: 'Phantom Muspah: 2 Venator shards and 2 Ancient icons', options: [[{ items: ['Venator shard'], count: 2 }, { items: ['Ancient icon'], count: 2 }]] },
-  { boss: 'muspah', title: 'Phantom Muspah: 7 uniques', options: [[{ items: all('muspah'), count: 7 }]] },
-  { boss: 'vardorvis', title: 'Vardorvis: 1 big unique or 3 Chromium ingots', options: [[{ items: ['Ultor vestige', "Executioner's axe head", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'], count: 1 }], [{ items: ['Chromium ingot'], count: 3 }]] },
-  { boss: 'vardorvis', title: 'Vardorvis: 4 Blood quartz, or a big unique', options: [[{ items: ['Blood quartz'], count: 4 }], [{ items: ['Ultor vestige', "Executioner's axe head", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'], count: 1 }]] },
-  { boss: 'duke', title: 'Duke Sucellus: a big unique and an Ice quartz, or 2 Chromium ingots and 2 Ice quartz', options: [[{ items: ['Magus vestige', 'Eye of the Duke', 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'], count: 1 }, { items: ['Ice quartz'], count: 1 }], [{ items: ['Chromium ingot'], count: 2 }, { items: ['Ice quartz'], count: 2 }]] },
-  { boss: 'duke', title: 'Duke Sucellus: a Magus vestige or the Eye of the Duke, or 3 Chromium ingots', options: [[{ items: ['Magus vestige', 'Eye of the Duke'], count: 1 }], [{ items: ['Chromium ingot'], count: 3 }]] },
-  { boss: 'rex', title: 'Dagannoth Rex: 4 of each ring + axe', options: [[{ items: ['Berserker ring'], count: 4 }, { items: ['Warrior ring'], count: 4 }, { items: ['Dragon axe'], count: 4 }]] },
-  { boss: 'rex', title: 'Dagannoth Rex: 18 uniques', options: [[{ items: all('rex'), count: 18 }]] },
-  { boss: 'barrows', title: 'Barrows: 11 uniques', options: [[{ items: all('barrows'), count: 11 }]] },
-  { boss: 'barrows', title: 'Barrows: 3 Barrows weapons', options: [[{ items: ["Ahrim's staff", "Dharok's greataxe", "Guthan's warspear", "Karil's crossbow", "Torag's hammers", "Verac's flail"], count: 3 }]] },
-  { boss: 'araxxor', title: 'Araxxor: 2 Noxious pieces, or an Araxyte fang and an Araxyte head', options: [[{ items: BOSSES.araxxor.set.pieces, count: 2 }], [{ items: ['Araxyte fang'], count: 1 }, { items: ['Araxyte head'], count: 1 }]] },
-  { boss: 'araxxor', title: 'Araxxor: 2 Noxious pieces and an Araxyte head, or an Araxyte fang', options: [[{ items: BOSSES.araxxor.set.pieces, count: 2 }, { items: ['Araxyte head'], count: 1 }], [{ items: ['Araxyte fang'], count: 1 }]] },
-  // batch 2
-  { boss: 'zilyana', title: 'Commander Zilyana: 9 uniques', options: [[{ items: all('zilyana'), count: 9 }]] },
-  { boss: 'zilyana', title: 'Commander Zilyana: an Armadyl crossbow and a Saradomin hilt, or 5 Saradomin swords', options: [[{ items: ['Armadyl crossbow'], count: 1 }, { items: ['Saradomin hilt'], count: 1 }], [{ items: ['Saradomin sword'], count: 5 }]] },
-  { boss: 'kreearra', title: "Kree'arra: 4 uniques", options: [[{ items: all('kreearra'), count: 4 }]] },
-  { boss: 'kreearra', title: "Kree'arra: 2 different armour pieces and a godsword shard, or an Armadyl hilt", options: [[{ items: ['Armadyl helmet', 'Armadyl chestplate', 'Armadyl chainskirt'], count: 2, distinct: true }, { items: ['Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'], count: 1 }], [{ items: ['Armadyl hilt'], count: 1 }]] },
-  { boss: 'kril', title: "K'ril Tsutsaroth: 11 uniques", options: [[{ items: all('kril'), count: 11 }]] },
-  { boss: 'kril', title: "K'ril Tsutsaroth: a Staff of the Dead and a Zamorak hilt, or 6 Zamorakian spears", options: [[{ items: ['Staff of the Dead'], count: 1 }, { items: ['Zamorak hilt'], count: 1 }], [{ items: ['Zamorakian spear'], count: 6 }]] },
-  { boss: 'nex', title: 'Nex: 1 unique', options: [[{ items: all('nex'), count: 1 }]] },
-  { boss: 'cerberus', title: 'Cerberus: 4 uniques', options: [[{ items: all('cerberus'), count: 4 }]] },
-  { boss: 'cerberus', title: 'Cerberus: a Smouldering stone and a crystal', options: [[{ items: ['Smouldering stone'], count: 1 }, { items: ['Primordial crystal', 'Pegasian crystal', 'Eternal crystal'], count: 1 }]] },
-  { boss: 'hydra', title: 'Alchemical Hydra: 5 uniques', options: [[{ items: all('hydra'), count: 5 }]] },
-  { boss: 'hydra', title: "Alchemical Hydra: a Hydra leather or a Hydra tail", options: [[{ items: ['Hydra leather', 'Hydra tail'], count: 1 }]] },
-  { boss: 'kraken', title: 'Kraken: 4 uniques', options: [[{ items: all('kraken'), count: 4 }]] },
-  { boss: 'kraken', title: 'Kraken: a Trident of the Seas and 2 Kraken tentacles', options: [[{ items: ['Trident of the Seas (full)'], count: 1 }, { items: ['Kraken tentacle'], count: 2 }]] },
-  { boss: 'thermy', title: 'Thermonuclear smoke devil: 7 uniques', options: [[{ items: all('thermy'), count: 7 }]] },
-  { boss: 'thermy', title: 'Thermonuclear smoke devil: a Dragon chainbody, or 4 Smoke battlestaffs', options: [[{ items: ['Dragon chainbody'], count: 1 }], [{ items: ['Smoke battlestaff'], count: 4 }]] },
-  { boss: 'sire', title: 'Abyssal Sire: 2 Bludgeon pieces, or an Abyssal whip and an Abyssal dagger', options: [[{ items: BOSSES.sire.set.pieces, count: 2 }], [{ items: ['Abyssal whip'], count: 1 }, { items: ['Abyssal dagger'], count: 1 }]] },
-  { boss: 'sire', title: 'Abyssal Sire: 3 uniques', options: [[{ items: all('sire'), count: 3 }]] },
-  { boss: 'gg', title: 'Grotesque Guardians: 3 uniques', options: [[{ items: all('gg'), count: 3 }]] },
-  { boss: 'gg', title: 'Grotesque Guardians: a Black tourmaline core or a Granite hammer, or 2 Granite rings', options: [[{ items: ['Black tourmaline core', 'Granite hammer'], count: 1 }], [{ items: ['Granite ring'], count: 2 }]] },
-  { boss: 'kbd', title: 'King Black Dragon: 8 Kbd heads', options: [[{ items: ['Kbd heads'], count: 8 }]] },
-  { boss: 'kbd', title: 'King Black Dragon: a Dragon pickaxe and 6 Kbd heads, or a Draconic visage', options: [[{ items: ['Dragon pickaxe'], count: 1 }, { items: ['Kbd heads'], count: 6 }], [{ items: ['Draconic visage'], count: 1 }]] },
-  { boss: 'prime', title: 'Dagannoth Prime: 18 uniques', options: [[{ items: all('prime'), count: 18 }]] },
-  { boss: 'supreme', title: 'Dagannoth Supreme: 18 uniques', options: [[{ items: all('supreme'), count: 18 }]] },
-  { boss: 'leviathan', title: 'The Leviathan: a big unique, or 3 Chromium ingots', options: [[{ items: ['Venator vestige', "Leviathan's lure", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'], count: 1 }], [{ items: ['Chromium ingot'], count: 3 }]] },
-  { boss: 'whisperer', title: 'The Whisperer: a big unique, or 3 Chromium ingots', options: [[{ items: ['Bellator vestige', "Siren's staff", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'], count: 1 }], [{ items: ['Chromium ingot'], count: 3 }]] },
-  { boss: 'whisperer', title: 'The Whisperer: 4 Shadow quartz, or a big unique', options: [[{ items: ['Shadow quartz'], count: 4 }], [{ items: ['Bellator vestige', "Siren's staff", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'], count: 1 }]] },
-  { boss: 'cg', title: 'Corrupted Gauntlet: 2 crystal seeds', options: [[{ items: ['Crystal weapon seed', 'Crystal armour seed'], count: 2 }]] },
-  { boss: 'callisto', title: 'Callisto: 21 uniques', options: [[{ items: all('callisto'), count: 21 }]] },
-  { boss: 'vetion', title: "Vet'ion: 6 uniques", options: [[{ items: all('vetion'), count: 6 }]] },
-  { boss: 'vetion', title: "Vet'ion: a Voidwaker blade or a Ring of the gods, and a Skull of Vet'ion", options: [[{ items: ['Voidwaker blade', 'Ring of the gods'], count: 1 }, { items: ["Skull of Vet'ion"], count: 1 }]] },
-  { boss: 'venenatis', title: 'Venenatis: 11 uniques', options: [[{ items: all('venenatis'), count: 11 }]] },
-  { boss: 'venenatis', title: 'Venenatis: a Voidwaker gem, a Treasonous ring and Fangs of Venenatis', options: [[{ items: ['Voidwaker gem'], count: 1 }, { items: ['Treasonous ring'], count: 1 }, { items: ['Fangs of Venenatis'], count: 1 }]] },
-  { boss: 'artio', title: 'Artio: 4 uniques', options: [[{ items: all('artio'), count: 4 }]] },
-  { boss: 'artio', title: 'Artio: Claws of Callisto, or a Tyrannical ring and a Dragon pickaxe', options: [[{ items: ['Claws of Callisto'], count: 1 }], [{ items: ['Tyrannical ring'], count: 1 }, { items: ['Dragon pickaxe'], count: 1 }]] },
-  { boss: 'calvarion', title: "Calvar'ion: 4 uniques", options: [[{ items: all('calvarion'), count: 4 }]] },
-  { boss: 'calvarion', title: "Calvar'ion: a Skull of Vet'ion, or a Ring of the gods and a Dragon pickaxe", options: [[{ items: ["Skull of Vet'ion"], count: 1 }], [{ items: ['Ring of the gods'], count: 1 }, { items: ['Dragon pickaxe'], count: 1 }]] },
-  { boss: 'spindel', title: 'Spindel: 4 uniques', options: [[{ items: all('spindel'), count: 4 }]] },
-  { boss: 'spindel', title: 'Spindel: Fangs of Venenatis, or a Treasonous ring and a Dragon pickaxe', options: [[{ items: ['Fangs of Venenatis'], count: 1 }], [{ items: ['Treasonous ring'], count: 1 }, { items: ['Dragon pickaxe'], count: 1 }]] },
-  { boss: 'scorpia', title: 'Scorpia: 8 shards', options: [[{ items: all('scorpia'), count: 8 }]] },
-  { boss: 'scorpia', title: 'Scorpia: 5 Odium shards, or 5 Malediction shards', options: [[{ items: ['Odium shard 3'], count: 5 }], [{ items: ['Malediction shard 3'], count: 5 }]] },
-  { boss: 'tempoross', title: 'Tempoross: 3 uniques', options: [[{ items: all('tempoross'), count: 3 }]] },
-  { boss: 'tempoross', title: 'Tempoross: a Big harpoonfish or a Tome of Water, or a Fish barrel and a Tackle box', options: [[{ items: ['Big harpoonfish', 'Tome of Water (empty)'], count: 1 }], [{ items: ['Fish barrel'], count: 1 }, { items: ['Tackle box'], count: 1 }]] },
-  { boss: 'wintertodt', title: 'Wintertodt: 5 uniques', options: [[{ items: all('wintertodt'), count: 5 }]] },
-  { boss: 'wintertodt', title: 'Wintertodt: 2 Pyromancer pieces, or a Tome of Fire', options: [[{ items: BOSSES.wintertodt.set.pieces, count: 2 }], [{ items: ['Tome of Fire (empty)'], count: 1 }]] },
-  { boss: 'titans', title: 'Royal Titans: 25 Giantsoul amulets', options: [[{ items: ['Giantsoul amulet'], count: 25 }]] },
-  { boss: 'titans', title: 'Royal Titans: 6 staff crowns', options: [[{ items: ['Fire element staff crown', 'Ice element staff crown'], count: 6 }]] },
-  { boss: 'doom', title: 'Doom of Mokhaiotl: 2 uniques', options: [[{ items: all('doom'), count: 2 }]] },
-  { boss: 'yama', title: 'Yama: 1 unique', options: [[{ items: all('yama'), count: 1 }]] },
-  { boss: 'colosseum', title: 'Fortis Colosseum: 2 Sunfire pieces and an Echo crystal', options: [[{ items: BOSSES.colosseum.set.pieces, count: 2 }, { items: ['Echo crystal'], count: 1 }]] },
-  { boss: 'colosseum', title: 'Fortis Colosseum: Tonalztics of Ralos, or the full Sunfire fanatic set', options: [[{ items: ['Tonalztics of Ralos (uncharged)'], count: 1 }], [{ items: BOSSES.colosseum.set.pieces, count: 3, distinct: true }]] },
-  { boss: 'lunar', title: 'Moons of Peril: 7 uniques', options: [[{ items: all('lunar'), count: 7 }]] },
-  { boss: 'lunar', title: 'Moons of Peril: 2 Moon weapons', options: [[{ items: ['Eclipse atlatl', 'Dual macuahuitl', 'Blue Moon spear'], count: 2 }]] },
-  { boss: 'hueycoatl', title: 'The Hueycoatl: 6 Hueycoatl hides', options: [[{ items: ['Hueycoatl hide'], count: 6 }]] },
-  { boss: 'hueycoatl', title: 'The Hueycoatl: a Dragon hunter wand and 2 Tomes of Earth', options: [[{ items: ['Dragon hunter wand'], count: 1 }, { items: ['Tome of Earth (empty)'], count: 2 }]] },
-  { boss: 'amoxliatl', title: 'Amoxliatl: 7 Glacial temotli', options: [[{ items: ['Glacial temotli'], count: 7 }]] },
+  task('zulrah', 'Zulrah: 4 uniques', [need(all('zulrah'), 4)]),
+  task('zulrah', 'Zulrah: 3 uniques, no onyx', [need(without('zulrah', 'Uncut onyx'), 3)]),
+  task('vorkath', "Vorkath: 7 Vorkath's heads", [need("Vorkath's head", 7)]),
+  task('vorkath', 'Vorkath: 10 heads, or a Dragonbone necklace and 2 heads, or a visage or the jar', [need("Vorkath's head", 10)], [need('Dragonbone necklace'), need("Vorkath's head", 2)], [need(VORK_RARE)]),
+  task('graardor', 'Bandos: 8 uniques', [need(all('graardor'), 8)]),
+  task('graardor', 'Bandos: 2 different armour pieces and 2 godsword shards', [need(BANDOS_ARMOUR, 2, true), need(GS_SHARDS, 2)]),
+  task('kq', 'Kalphite Queen: 13 uniques', [need(all('kq'), 13)]),
+  task('kq', 'Kalphite Queen: a Dragon pickaxe and 3 Kq heads, or 12 Dragon 2h swords', [need('Dragon pickaxe'), need('Kq head', 3)], [need('Dragon 2h sword', 12)]),
+  task('muspah', 'Phantom Muspah: 3 Venator shards and 2 Ancient icons', [need('Venator shard', 3), need('Ancient icon', 2)]),
+  task('muspah', 'Phantom Muspah: 9 uniques', [need(all('muspah'), 9)]),
+  task('vardorvis', 'Vardorvis: a big unique and a Blood quartz, or 4 Chromium ingots', [need(VARD_BIG), need('Blood quartz')], [need('Chromium ingot', 4)]),
+  task('vardorvis', 'Vardorvis: 7 Blood quartz, or a big unique', [need('Blood quartz', 7)], [need(VARD_BIG)]),
+  task('duke', 'Duke Sucellus: a big unique and 2 Ice quartz, or 3 Chromium ingots and 3 Ice quartz', [need(DUKE_BIG), need('Ice quartz', 2)], [need('Chromium ingot', 3), need('Ice quartz', 3)]),
+  task('duke', 'Duke Sucellus: a Magus vestige or the Eye of the Duke, and an Ice quartz; or 5 Chromium ingots', [need(['Magus vestige', 'Eye of the Duke']), need('Ice quartz')], [need('Chromium ingot', 5)]),
+  task('rex', 'Dagannoth Rex: 6 of each ring + axe', [need('Berserker ring', 6), need('Warrior ring', 6), need('Dragon axe', 6)]),
+  task('rex', 'Dagannoth Rex: 26 uniques', [need(all('rex'), 26)]),
+  task('barrows', 'Barrows: 15 uniques', [need(all('barrows'), 15)]),
+  task('barrows', 'Barrows: 4 Barrows weapons', [need(BARROWS_WEAPONS, 4)]),
+  task('araxxor', 'Araxxor: the full Noxious halberd, or an Araxyte fang and an Araxyte head', [need(BOSSES.araxxor.set.pieces, 3, true)], [need('Araxyte fang'), need('Araxyte head')]),
+  task('araxxor', 'Araxxor: 2 Noxious pieces and 3 Araxyte heads, or an Araxyte fang', [need(BOSSES.araxxor.set.pieces, 2), need('Araxyte head', 3)], [need('Araxyte fang')]),
+  task('zilyana', 'Commander Zilyana: 12 uniques', [need(all('zilyana'), 12)]),
+  task('zilyana', 'Commander Zilyana: an Armadyl crossbow and a Saradomin hilt, or 7 Saradomin swords', [need('Armadyl crossbow'), need('Saradomin hilt')], [need('Saradomin sword', 7)]),
+  task('kreearra', "Kree'arra: 6 uniques", [need(all('kreearra'), 6)]),
+  task('kreearra', "Kree'arra: 3 different armour pieces, or an Armadyl hilt and a godsword shard", [need(ARMA_ARMOUR, 3, true)], [need('Armadyl hilt'), need(GS_SHARDS)]),
+  task('kril', "K'ril Tsutsaroth: 15 uniques", [need(all('kril'), 15)]),
+  task('kril', "K'ril Tsutsaroth: a Staff of the Dead and a Zamorak hilt, or 8 Zamorakian spears", [need('Staff of the Dead'), need('Zamorak hilt')], [need('Zamorakian spear', 8)]),
+  task('nex', 'Nex: a Torva piece, Nihil horn or Ancient hilt, or 2 Zaryte vambraces', [need(NEX_BIG)], [need('Zaryte vambraces', 2)]),
+  task('cerberus', 'Cerberus: 6 uniques', [need(all('cerberus'), 6)]),
+  task('cerberus', 'Cerberus: a Smouldering stone and 3 crystals', [need('Smouldering stone'), need(CERB_CRYSTALS, 3)]),
+  task('hydra', 'Alchemical Hydra: 7 uniques', [need(all('hydra'), 7)]),
+  task('hydra', 'Alchemical Hydra: a Hydra leather or a Hydra tail, and 2 ring pieces', [need(['Hydra leather', 'Hydra tail']), need(HYDRA_RING, 2)]),
+  task('kraken', 'Kraken: 5 uniques', [need(all('kraken'), 5)]),
+  task('kraken', 'Kraken: a Trident of the Seas and 3 Kraken tentacles', [need('Trident of the Seas (full)'), need('Kraken tentacle', 3)]),
+  task('thermy', 'Thermonuclear smoke devil: 10 uniques', [need(all('thermy'), 10)]),
+  task('thermy', 'Thermonuclear smoke devil: a Dragon chainbody and 2 Occult necklaces', [need('Dragon chainbody'), need('Occult necklace', 2)]),
+  task('sire', 'Abyssal Sire: the full Abyssal bludgeon and an Abyssal dagger, or an Abyssal whip', [need(BOSSES.sire.set.pieces, 3, true), need('Abyssal dagger')], [need('Abyssal whip')]),
+  task('sire', 'Abyssal Sire: 4 uniques', [need(all('sire'), 4)]),
+  task('gg', 'Grotesque Guardians: 7 uniques', [need(all('gg'), 7)]),
+  task('gg', 'Grotesque Guardians: a Black tourmaline core and a Granite ring, or a Granite hammer and 2 Granite rings', [need('Black tourmaline core'), need('Granite ring')], [need('Granite hammer'), need('Granite ring', 2)]),
+  task('kbd', 'King Black Dragon: 12 Kbd heads', [need('Kbd heads', 12)]),
+  task('kbd', 'King Black Dragon: a Dragon pickaxe and 12 Kbd heads, or a Draconic visage', [need('Dragon pickaxe'), need('Kbd heads', 12)], [need('Draconic visage')]),
+  task('prime', 'Dagannoth Prime: 26 uniques', [need(all('prime'), 26)]),
+  task('supreme', 'Dagannoth Supreme: 26 uniques', [need(all('supreme'), 26)]),
+  task('leviathan', 'The Leviathan: a big unique and a Chromium ingot, or 5 Chromium ingots', [need(LEVI_BIG), need('Chromium ingot')], [need('Chromium ingot', 5)]),
+  task('whisperer', 'The Whisperer: a big unique and a Chromium ingot, or 5 Chromium ingots', [need(WHISP_BIG), need('Chromium ingot')], [need('Chromium ingot', 5)]),
+  task('whisperer', "The Whisperer: a Bellator vestige or a Siren's staff, or 3 Chromium ingots", [need(['Bellator vestige', "Siren's staff"])], [need('Chromium ingot', 3)]),
+  task('cg', 'Corrupted Gauntlet: 3 crystal seeds', [need(['Crystal weapon seed', 'Crystal armour seed'], 3)]),
+  task('callisto', 'Callisto: 36 uniques', [need(all('callisto'), 36)]),
+  task('vetion', "Vet'ion: 8 uniques", [need(all('vetion'), 8)]),
+  task('vetion', "Vet'ion: a Voidwaker blade, a Skull of Vet'ion and a Dragon pickaxe", [need('Voidwaker blade'), need("Skull of Vet'ion"), need('Dragon pickaxe')]),
+  task('venenatis', 'Venenatis: 15 uniques', [need(all('venenatis'), 15)]),
+  task('venenatis', 'Venenatis: a Voidwaker gem, a Treasonous ring, Fangs of Venenatis and 2 Dragon pickaxes', [need('Voidwaker gem'), need('Treasonous ring'), need('Fangs of Venenatis'), need('Dragon pickaxe', 2)]),
+  task('artio', 'Artio: 5 uniques', [need(all('artio'), 5)]),
+  task('artio', 'Artio: Claws of Callisto and a Dragon pickaxe, or a Tyrannical ring and a Voidwaker hilt', [need('Claws of Callisto'), need('Dragon pickaxe')], [need('Tyrannical ring'), need('Voidwaker hilt')]),
+  task('calvarion', "Calvar'ion: 5 uniques", [need(all('calvarion'), 5)]),
+  task('calvarion', "Calvar'ion: a Skull of Vet'ion and a Dragon pickaxe, or a Ring of the gods and a Voidwaker blade", [need("Skull of Vet'ion"), need('Dragon pickaxe')], [need('Ring of the gods'), need('Voidwaker blade')]),
+  task('spindel', 'Spindel: 5 uniques', [need(all('spindel'), 5)]),
+  task('spindel', 'Spindel: Fangs of Venenatis and a Dragon pickaxe, or a Treasonous ring and a Voidwaker gem', [need('Fangs of Venenatis'), need('Dragon pickaxe')], [need('Treasonous ring'), need('Voidwaker gem')]),
+  task('scorpia', 'Scorpia: 11 shards', [need(all('scorpia'), 11)]),
+  task('scorpia', 'Scorpia: 7 Odium shards, or 7 Malediction shards', [need('Odium shard 3', 7)], [need('Malediction shard 3', 7)]),
+  task('tempoross', 'Tempoross: 4 uniques', [need(all('tempoross'), 4)]),
+  task('tempoross', 'Tempoross: a Big harpoonfish or a Tome of Water, or 2 Fish barrels and 2 Tackle boxes', [need(['Big harpoonfish', 'Tome of Water (empty)'])], [need('Fish barrel', 2), need('Tackle box', 2)]),
+  task('wintertodt', 'Wintertodt: 7 uniques', [need(all('wintertodt'), 7)]),
+  task('wintertodt', 'Wintertodt: 3 Pyromancer pieces, or a Tome of Fire', [need(BOSSES.wintertodt.set.pieces, 3)], [need('Tome of Fire (empty)')]),
+  task('titans', 'Royal Titans: 36 Giantsoul amulets', [need('Giantsoul amulet', 36)]),
+  task('titans', 'Royal Titans: 8 staff crowns', [need(['Fire element staff crown', 'Ice element staff crown'], 8)]),
+  task('doom', 'Doom of Mokhaiotl: 3 uniques', [need(all('doom'), 3)]),
+  task('yama', 'Yama: an Oathplate piece, or 2 Soulflame horns', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs'])], [need('Soulflame horn', 2)]),
+  task('colosseum', 'Fortis Colosseum: the full Sunfire fanatic set and an Echo crystal', [need(BOSSES.colosseum.set.pieces, 3, true), need('Echo crystal')]),
+  task('colosseum', 'Fortis Colosseum: Tonalztics of Ralos, or the full Sunfire fanatic set and 2 Echo crystals', [need('Tonalztics of Ralos (uncharged)')], [need(BOSSES.colosseum.set.pieces, 3, true), need('Echo crystal', 2)]),
+  task('lunar', 'Moons of Peril: 10 uniques', [need(all('lunar'), 10)]),
+  task('lunar', 'Moons of Peril: 2 Moon weapons and 2 armour pieces', [need(MOON_WEAPONS, 2), need(without('lunar', ...MOON_WEAPONS), 2)]),
+  task('hueycoatl', 'The Hueycoatl: 8 Hueycoatl hides', [need('Hueycoatl hide', 8)]),
+  task('hueycoatl', 'The Hueycoatl: a Dragon hunter wand and 3 Tomes of Earth', [need('Dragon hunter wand'), need('Tome of Earth (empty)', 3)]),
+  task('amoxliatl', 'Amoxliatl: 10 Glacial temotli', [need('Glacial temotli', 10)]),
 ];
 
 /** Bosses looked at but left out of this draft, and why. */
@@ -199,6 +165,7 @@ let md = `# Monster Room task pool — first draft (task-pool-01, ${new Date().t
 > p10 / p90: the lucky 10 % of teams finish before the first, the unlucky 10 % after the second. **Kind**: steady =
 > the unlucky 10 % need at most ${STEADY}× the average (many common drops); luck = a rare drop decides it. Owner: per boss one
 > of each where the boss allows it.
+> Drop rates checked against the OSRS Wiki drop tables by \`scripts/task-pool-wiki-check.mjs\` (all 42 bosses, item names + rates).
 > Every task also clears at once on the boss's pet (included in the simulation). "different" = duplicates don't count (new: needs a small engine addition).
 
 | # | Task | Requirement | Kills / chests (avg) | Hours | p10–p90 | Kind | In target |
