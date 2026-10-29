@@ -487,6 +487,9 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
  * (scripts/warden-idle-clean.mjs). Frames are 112 × 104 with the 88 × 80 sprite at (12, 12): `axis`/`bottom` = its
  * symmetry axis and lowest row inside a frame. */
 export const WARDEN_IDLE = { frames: Array.from({ length: 8 }, (_, i) => `boss_warden_02_idle_f${i}`), fps: 6, w: 112, h: 104, axis: 54, bottom: 92 } as const;
+/** Bosses with HD art (board-hd-08): drawn as the HD still / idle hovering over the dais instead of BOSS_ART's sprite while
+ * sealed. Their defeat is still to be built, so a beaten HD boss leaves the dais empty for now. */
+export const BOSS_HD: Partial<Record<LabyrinthTheme, { still: string; idle: typeof WARDEN_IDLE }>> = { toa: { still: 'boss_warden_02', idle: WARDEN_IDLE } };
 export const WARDEN_HOVER = { lift: 6, periodMs: 2000, rest: 10, shadow: { rx: 28, ry: 5, alpha: 0.75, dy: -6 } } as const;
 /** Screen px above its resting height at `t` ms (0 at t = 0, 6 at half a loop). */
 export function hoverLift(t: number): number {

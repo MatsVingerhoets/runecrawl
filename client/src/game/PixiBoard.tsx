@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
-import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, WARDEN_IDLE, hoverLift, hoverShadow } from './roomKit';
+import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_ART, BOSS_CONTACT, DEATH, deathLit, deathPartSprite, crumblePlan, chunkFootprint, type CrumblePiece, pieceAt, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, hoverLift, hoverShadow } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -1079,22 +1079,26 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const bossArt = BOSS_ART[lab.theme];
     let crumble: DoorObj['crumble'] = null;
     const noBoss = import.meta.env.DEV && new URLSearchParams(window.location.search).has('noboss'); // dev: the room without the boss (owner reviews)
-    // dev: `?warden=hd` previews the HD Warden (board-hd-08 item 3) floating over the dais, untinted, before it is wired in
-    const hdWarden = import.meta.env.DEV && new URLSearchParams(window.location.search).get('warden') === 'hd' && hasArt('boss_warden_02');
-    if (hdWarden && !noBoss && doorNow === 'sealed') {
+    // board-hd-08: a boss with HD art hovers over the dais, breathing (BOSS_HD; dev `?warden=old` shows the old art)
+    const hd = BOSS_HD[lab.theme];
+    const useHd = !!hd && hasArt(hd.still) && !(import.meta.env.DEV && new URLSearchParams(window.location.search).get('warden') === 'old');
+    if (useHd && !noBoss && doorNow === 'sealed') {
       const shadow = new Graphics(); // on the dais under it, drawn by hoverTicker
       bossC.addChild(shadow);
-      const idle = WARDEN_IDLE.frames.every((n) => hasArt(n));
-      const b = idle ? new AnimatedSprite(WARDEN_IDLE.frames.map((n) => tex(n))) : new Sprite(tex('boss_warden_02'));
+      const idle = hd.idle.frames.every((n) => hasArt(n));
+      const b = idle ? new AnimatedSprite(hd.idle.frames.map((n) => tex(n))) : new Sprite(tex(hd.still));
       if (b instanceof AnimatedSprite) {
-        b.anchor.set(WARDEN_IDLE.axis / WARDEN_IDLE.w, WARDEN_IDLE.bottom / WARDEN_IDLE.h); // the breathing loop, same spot as the still
-        b.animationSpeed = WARDEN_IDLE.fps / 60;
-        b.gotoAndPlay(Math.floor((performance.now() / 1000) * WARDEN_IDLE.fps) % WARDEN_IDLE.frames.length); // on the clock: redraws never restart it
+        b.anchor.set(hd.idle.axis / hd.idle.w, hd.idle.bottom / hd.idle.h); // the breathing loop, same spot as the still
+        b.animationSpeed = hd.idle.fps / 60;
+        b.gotoAndPlay(Math.floor((now / 1000) * hd.idle.fps) % hd.idle.frames.length); // on the clock: redraws never restart it
       } else b.anchor.set(42 / 88, 1); // its symmetry axis (x ≈ 42.4) on the room's centre, whole pixels
+      if (!bossRoom_) { b.tint = 0x404040; shadow.alpha = 0.6; } // the silhouette before the team arrives (owner, 2026-09-30)
       const restY = BOSS_CONTACT.y - WARDEN_HOVER.rest; // levitating: 10 px over the dais at its lowest
-      b.position.set(BOSS_CONTACT.x, restY - hoverLift(performance.now()));
+      b.position.set(BOSS_CONTACT.x, restY - hoverLift(now));
       bossC.addChild(b);
       scene.hoverObjs.push({ sprite: b, restY, shadow, cx: BOSS_CONTACT.x, cy: BOSS_CONTACT.y + WARDEN_HOVER.shadow.dy });
+    } else if (useHd) {
+      // beaten: its defeat animation is still to be built (board-hd-08) — the dais stays empty meanwhile
     } else if (bossArt && hasArt(bossArt.sprite) && !noBoss) {
       if (doorNow === 'sealed') {
         const idle = bossArt.idle.every((n) => hasArt(n)) ? bossArt.idle : [bossArt.sprite];
