@@ -2,7 +2,7 @@
 title: Quote and redo the animated ToA pieces in HD
 status: doing
 created: 2026-10-11
-updated: 2026-10-28
+updated: 2026-10-29
 ---
 
 Boss door frames, the Warden (idle + death parts) and the portal: priced separately before anything is spent. Blocked by: board-hd-07-boss-room.
@@ -35,3 +35,5 @@ Awaiting the owner's pick / OK.
 2026-10-29: item 3 Warden HD — the 85 % HD Warden (`boss_warden_02`, 88 × 80, from RD row 100 take 2 + scripted edge fixes) breathes with the cleaned RD idle (row 103, `boss_warden_02_idle_f0…f7`, 6 fps, owner's pick), hovers like the portal (0–6 px, 2 s) over a shadow on the dais. Preview only: /preview?scene=boss-door&warden=hd. Still to do: wire it in as the real toa boss (BOSS_ART: idle, silhouette before arrival) and cut its crumble pieces for the death.
 
 2026-10-29: item 3 Warden defeat — owner picked RD destroy take "core overload" (row 105) and the drama mock ("looks really good"). On the board: `boss_warden_02_die_f0…f11` (f0 = the still), roomKit `WARDEN_DEFEAT` / `defeatAt` / `DEFEAT_DEBRIS` (tested): slower build-up with tremble + red glow while the hover dies down, held peak, flash (white 0.5 → orange), blast shake, red floor light, 22 chunks + embers (chunks stay with the remains), frames rise 14 px under the burst so the remains lie on the dais. Door death phase 1800 → 2100 ms (EXIT_DOOR_MS 5200). Door scene: /preview?scene=boss-door (pan `__rc.world.x -= 620`).
+
+2026-10-29: owner on the defeat in the room: "looks good!" → **item 3 (HD Warden: still, hover, breathing idle, core-overload defeat) DONE.** Item 4, the portal: checked live in /preview?scene=portal — `portal_01_f*` is already native 1× pixel art (56 × 68, 32 frames) and sits well in the HD rooms; quote stands: no redo ($0) unless the owner wants one. Awaiting the owner's call; if kept, this ticket is done.
