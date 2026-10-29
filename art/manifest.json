@@ -12784,6 +12784,71 @@
       "$comment": "board-hd-08 item 3: the HD Warden, phase 3 (levitating), team-character style — RD row 100 take 2, canvas cuts closed by scripts/warden-hd-fix.mjs, then shrunk to 85 % nearest-neighbour by scripts/warden-hd-85.mjs (owner's pick after two 85 % RD takes missed). Symmetry axis x ≈ 42.4. Preview only so far (?warden=hd)."
     },
     {
+      "name": "boss_warden_02_idle_f0",
+      "file": "boss_warden_02_idle_f0.png",
+      "w": 112,
+      "h": 104,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-hd-08: the HD Warden idle — RD rd_advanced_animation__idle take 1 (PROMPTS row 103), cleaned by scripts/warden-idle-clean.mjs (mouth held shut, single-frame flicker settled); 112 × 104 with the sprite at (12, 12) as in boss_warden_02; 6 fps (owner)."
+    },
+    {
+      "name": "boss_warden_02_idle_f1",
+      "file": "boss_warden_02_idle_f1.png",
+      "w": 112,
+      "h": 104,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_02_idle_f2",
+      "file": "boss_warden_02_idle_f2.png",
+      "w": 112,
+      "h": 104,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_02_idle_f3",
+      "file": "boss_warden_02_idle_f3.png",
+      "w": 112,
+      "h": 104,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_02_idle_f4",
+      "file": "boss_warden_02_idle_f4.png",
+      "w": 112,
+      "h": 104,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_02_idle_f5",
+      "file": "boss_warden_02_idle_f5.png",
+      "w": 112,
+      "h": 104,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_02_idle_f6",
+      "file": "boss_warden_02_idle_f6.png",
+      "w": 112,
+      "h": 104,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "boss_warden_02_idle_f7",
+      "file": "boss_warden_02_idle_f7.png",
+      "w": 112,
+      "h": 104,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "boss_warden_01",
       "file": "boss_warden_01.png",
       "w": 84,

@@ -483,6 +483,10 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
  * the smooth one, "blocky" = steps too far apart) — over a two-tone oval shadow on the dais that shrinks and fades as it rises (darker than the portal's: the boss dais
  * is lit, so 0.59 barely showed).
  */
+/** The HD Warden's idle (board-hd-08, owner 2026-10-29: "i like the 6fps one the most"): RD's breathing, cleaned
+ * (scripts/warden-idle-clean.mjs). Frames are 112 × 104 with the 88 × 80 sprite at (12, 12): `axis`/`bottom` = its
+ * symmetry axis and lowest row inside a frame. */
+export const WARDEN_IDLE = { frames: Array.from({ length: 8 }, (_, i) => `boss_warden_02_idle_f${i}`), fps: 6, w: 112, h: 104, axis: 54, bottom: 92 } as const;
 export const WARDEN_HOVER = { lift: 6, periodMs: 2000, rest: 10, shadow: { rx: 28, ry: 5, alpha: 0.75, dy: -6 } } as const;
 /** Screen px above its resting height at `t` ms (0 at t = 0, 6 at half a loop). */
 export function hoverLift(t: number): number {
