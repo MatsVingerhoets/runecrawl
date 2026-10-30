@@ -1,4 +1,8 @@
 {
+  "nex#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
   "yama#c1": {
     "status": "Approved",
     "notes": ""
@@ -448,6 +452,10 @@
     "notes": ""
   },
   "clueh#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "darkbeast#1": {
     "status": "Approved",
     "notes": ""
   }

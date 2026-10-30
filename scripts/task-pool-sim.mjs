@@ -13,8 +13,8 @@ const TARGET = [7, 10];
 /** Crypts (§7a): optional, the team chooses to enter and is held until done; ~2–3× a Monster Room (owner 2026-10-30: the
  * hard content that does not fit a room — Nex, Yama — goes here). */
 const CRYPT_TARGET = [15, 25];
-/** Boss rooms: MY proposal, ~2–3 Monster Rooms of work (a labyrinth has ~30 rooms) — owner to confirm. */
-const BOSS_TARGET = [20, 30];
+/** Boss rooms (end of each labyrinth): ~2–3 Monster Rooms of work. */
+const BOSS_TARGET = [20, 30]; // owner 2026-10-30: "sounds about right"
 const WILD_TARGET = [6, 8.5]; // Wilderness bosses ≈ 15 % shorter (owner 2026-10-29: "make wilderness a bit more forgiving")
 const TEAM = 4; // team bosses: a kill costs this many players' time (owner 2026-10-29: 4-player teams)
 const RUNS = 4000;
@@ -165,9 +165,8 @@ const TASKS = [
   task('revenants#3', 'Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice', [need(REV_ARTEFACTS, 2)], [need(['Ancient medallion', 'Ancient effigy', 'Ancient relic', 'Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
   task('darkbeast#1', 'Dark beasts: 2 Dark bows', [need('Dark bow', 2)]),
   // Raids (owner 2026-10-30) — a raid costs the whole team's time; the labyrinth's boss room asks the bigger raid tasks below
+  // owner 2026-10-30: a raid purple is OK in a Monster Room even at 12–13 h (exception to 7–10)
   task('toa#1', 'Tombs of Amascut: a purple', [need(all('toa'))]),
-  task('toa#2', 'Tombs of Amascut: 2 purples', [need(all('toa'), 2)]),
-  task('tob#1', 'Theatre of Blood: a purple', [need(all('tob'))]),
   task('cox#1', 'Chambers of Xeric: a purple', [need(all('cox'))]),
   task('clueb#1', 'Beginner clues: 10 different beginner-clue log items (of 16)', [clueLog('clueb', 10, true, '10 different beginner-clue log items')]),
   task('cluee#1', 'Easy clues: 22 different easy-clue log items', [clueLog('cluee', 22, true, '22 different easy-clue log items')]),
@@ -186,13 +185,9 @@ const TASKS = [
   task('wyvern#1', 'Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt', [need('Granite legs'), need(['Dragon platelegs', 'Dragon plateskirt'])]),
   task('wyvern#2', 'Skeletal Wyverns: 3 drops of Granite legs, Dragon platelegs or Dragon plateskirt', [need(['Granite legs', 'Dragon platelegs', 'Dragon plateskirt'], 3)]),
   // Boss rooms (end of each labyrinth): the harder raid tasks
-  bossTask('toa#b1', "Tombs of Amascut: 3 Masori pieces or a Tumeken's shadow", [need(['Masori mask', 'Masori body', 'Masori chaps'], 3)], [need("Tumeken's shadow (uncharged)")]),
-  bossTask('toa#b2', 'Tombs of Amascut: 4 purples', [need(all('toa'), 4)]),
-  bossTask('toa#b3', "Tombs of Amascut: a Tumeken's shadow", [need("Tumeken's shadow (uncharged)")]),
-  bossTask('tob#b1', 'Theatre of Blood: 2 Justiciar pieces or a Scythe of vitur', [need(['Justiciar faceguard', 'Justiciar chestguard', 'Justiciar legguards'], 2)], [need('Scythe of vitur (uncharged)')]),
-  bossTask('tob#b2', 'Theatre of Blood: 2 purples', [need(all('tob'), 2)]),
-  bossTask('cox#b1', 'Chambers of Xeric: an Ancestral piece, Kodai insignia, Elder maul or Twisted bow', [need([...['Ancestral hat', 'Ancestral robe top', 'Ancestral robe bottom'], 'Kodai insignia', 'Elder maul', 'Twisted bow'])]),
-  bossTask('cox#b2', 'Chambers of Xeric: 2 purples', [need(all('cox'), 2)]),
+  bossTask('toa#b1', 'Tombs of Amascut: 2 purples', [need(all('toa'), 2)]),
+  bossTask('cox#b1', 'Chambers of Xeric: 2 purples', [need(all('cox'), 2)]),
+  bossTask('tob#b1', 'Theatre of Blood: a purple other than the Avernic defender hilt', [need(without('tob', 'Avernic defender hilt'))]),
   // Crypt tasks (owner 2026-10-30): hard content too big for a 7–10 h room — the optional crypt behind the bone door
   cryptTask('nex#c1', 'Nex: a unique', [need(all('nex'))]),
   cryptTask('yama#c1', 'Yama: an Oathplate piece or a Soulflame horn', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs', 'Soulflame horn'])]),
@@ -201,6 +196,9 @@ const TASKS = [
   cryptTask('basknight#c1', 'Basilisk Knights: a Basilisk jaw (on a basilisk task)', [need('Basilisk jaw')]),
   cryptTask('revtask#c1', 'Revenants on a Krystilia task: a revenant weapon or an Amulet of avarice', [need(['Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
   cryptTask('cluel#c1', 'Elite clues: an elite-clue log item', [clueLog('cluel', 1, false, 'any elite-clue log item')]),
+  cryptTask('tob#c1', 'Theatre of Blood: a purple', [need(all('tob'))]),
+  cryptTask('cox#c1', 'Chambers of Xeric: a purple other than a prayer scroll', [need(without('cox', 'Dexterous prayer scroll', 'Arcane prayer scroll'))]),
+  cryptTask('toa#c1', "Tombs of Amascut: an Osmumten's fang or a Lightbearer", [need(["Osmumten's fang", 'Lightbearer'])]),
   cryptTask('doom#c1', 'Doom of Mokhaiotl: 2 uniques', [need(all('doom'), 2)]),
   // families (owner 2026-10-29, option B): drops from any member count; the room shows one member's sprite
   task('gwd#1', "God Wars: a unique from each general (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS))))]),

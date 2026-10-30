@@ -11,6 +11,7 @@ const handle: DbHandle | null = await initDb();
 const board = placeholderBoard;
 const boss = board.labyrinths[0]!.boss;
 const bossItem = board.rooms[boss]!.task!.options[0]![0]!.items[0]!;
+const bossCount = board.rooms[boss]!.task!.options[0]![0]!.count; // one Dink line carrying the whole count (ToA asks 2 purples)
 
 /** boss-reward-01: places at a boss are assigned under an advisory lock inside the completing transaction. */
 describe.skipIf(!handle)('boss clears', () => {
@@ -36,11 +37,11 @@ describe.skipIf(!handle)('boss clears', () => {
   const clear = (teamId: string) =>
     withTeamStates(handle!.db, board, [teamId], async ({ tx, get, set }) => {
       const before = get(teamId);
-      const step = applyDrop(board, before, bossItem, 1, DEFAULT_RULES);
+      const step = applyDrop(board, before, bossItem, bossCount, DEFAULT_RULES);
       if (!step.ok) return step;
       const r = await grantRoomRewards(tx, ctx(), board, teamId, before, step.state);
       set(teamId, r.state);
-      await tx.insert(schema.drops).values({ eventId: event.id, teamId, userId: null, tileId: boss, itemName: bossItem, quantity: 1, source: 'dink', status: 'counted', tracker: 'room', resolvedAt: new Date() });
+      await tx.insert(schema.drops).values({ eventId: event.id, teamId, userId: null, tileId: boss, itemName: bossItem, quantity: bossCount, source: 'dink', status: 'counted', tracker: 'room', resolvedAt: new Date() });
       return { ok: true, value: { place: r.place, pending: r.pending } };
     });
   const rows = () => handle!.db.select().from(schema.bossClears).where(and(eq(schema.bossClears.eventId, event.id), eq(schema.bossClears.bossRoom, boss))).orderBy(schema.bossClears.place);

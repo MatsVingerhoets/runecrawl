@@ -36,7 +36,7 @@ const specs: GridSpec[] = [
       { ...t('Araxxor: Araxyte venom sac', 'Araxyte venom sac'), activity: 'araxxor', pet: 'Nid' },
     ],
     chests: [['null-shard'], ['shield'], ['smoke-bomb']],
-    boss: { name: 'Tombs of Amascut', task: anyOf('Tombs of Amascut: any unique', toaUniques, 1, "Tumeken's guardian") },
+    boss: { name: 'Tombs of Amascut', task: anyOf('Tombs of Amascut: 2 purples', toaUniques, 2, "Tumeken's guardian") },
   },
   {
     id: 'catacombs',
@@ -63,7 +63,7 @@ const specs: GridSpec[] = [
       { ...t('Corrupted Gauntlet: 7 Crystal shard', 'Crystal shard', 7), activity: 'corrupted-gauntlet', pet: 'Youngllef' },
     ],
     chests: [['null-shard', 'footprints'], ['clairvoyance'], ['shield']],
-    boss: { name: 'Chambers of Xeric', task: anyOf('Chambers of Xeric: any unique', coxUniques, 1, 'Olmlet') },
+    boss: { name: 'Chambers of Xeric', task: anyOf('Chambers of Xeric: 2 purples', coxUniques, 2, 'Olmlet') },
   },
   {
     id: 'volcano',
@@ -84,7 +84,7 @@ const specs: GridSpec[] = [
       { ...t('Doom of Mokhaiotl: 100 Demon tear', 'Demon tear', 100), activity: 'doom-of-mokhaiotl', pet: 'Dom' },
     ],
     chests: [['cloak'], ['thiefs-hand'], ['null-shard']],
-    boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: any unique', tobUniques, 1, "Lil' Zik") },
+    boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: a purple other than the Avernic defender hilt', tobUniques.filter((n) => n !== 'Avernic defender hilt'), 1, "Lil' Zik") },
   },
 ];
 

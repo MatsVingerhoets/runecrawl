@@ -97,39 +97,47 @@
 | 82 | Revenants: an Ancient emblem, totem or statuette | 1 of Ancient emblem / Ancient totem / Ancient statuette | **7.4** | 1.8 | 0.8–17.1 | luck | ✓ |  |
 | 83 | Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice | 2 of 7 uniques **or** 1 of 7 uniques | **8.1** | 2.0 | 1.6–16.6 | luck | ✓ |  |
 | 84 | Dark beasts: 2 Dark bows | 2 of Dark bow | **8.8** | 2.2 | 2.4–17.1 | luck | ✓ |  |
-| 85 | Beginner clues: 10 different beginner-clue log items (of 16) | a unique from 10 different bosses | **8.8** | 2.2 | 5.4–12.6 | steady | ✓ |  |
-| 86 | Easy clues: 22 different easy-clue log items | a unique from 22 different bosses | **8.8** | 2.2 | 6.5–11.3 | steady | ✓ |  |
-| 87 | Medium clues: 2 of Ranger boots, Wizard boots, Holy sandals, Spiked manacles or Climbing boots (g) | 2 of 5 uniques | **8.7** | 2.2 | 2.3–17.0 | luck | ✓ |  |
-| 88 | Medium clues: 35 different medium-clue log items | a unique from 35 different bosses | **8.1** | 2.0 | 6.4–9.9 | steady | ✓ |  |
-| 89 | Hard clues: 8 different hard-clue log items | a unique from 8 different bosses | **7.9** | 2.0 | 4.9–11.6 | steady | ✓ |  |
-| 90 | Guardians of the Rift: 2 of an Abyssal needle, Abyssal lantern, Catalytic talisman or a dye | 2 of 6 uniques | **7.9** | 2.0 | 2.0–15.5 | luck | ✓ |  |
-| 91 | Guardians of the Rift: an Abyssal needle or an Abyssal lantern | 1 of Abyssal needle / Abyssal lantern | **10.0** | 2.5 | 1.1–22.8 | luck | long |  |
-| 92 | Demonic gorillas: a Zenyte shard and a ballista part | 1 of Zenyte shard **and** 1 of 5 uniques | **7.5** | 1.9 | 1.8–15.3 | luck | ✓ |  |
-| 93 | Demonic gorillas: 2 different ballista parts | 2 different of 5 uniques | **7.5** | 1.9 | 2.0–14.7 | luck | ✓ |  |
-| 94 | Tormented Demons: a Burning claw or a Tormented synapse, and a Smouldering heart | 1 of Burning claw / Tormented synapse **and** 1 of Smouldering heart | **8.0** | 2.0 | 1.8–16.3 | luck | ✓ |  |
-| 95 | Gargoyles: 4 Granite mauls and a Mystic robe top (dark) | 4 of Granite maul **and** 1 of Mystic robe top (dark) | **7.3** | 1.8 | 3.5–12.0 | luck | ✓ |  |
-| 96 | Kurasks: a Leaf-bladed sword and a Leaf-bladed battleaxe | 1 of Leaf-bladed sword **and** 1 of Leaf-bladed battleaxe | **9.3** | 2.3 | 2.2–19.6 | luck | ✓ |  |
-| 97 | Kurasks: 2 Leaf-bladed swords and a Mystic robe top (light) | 2 of Leaf-bladed sword **and** 1 of Mystic robe top (light) | **7.7** | 1.9 | 2.7–13.8 | luck | ✓ |  |
-| 98 | Cave horrors: 3 Black masks | 3 of Black mask (10) | **7.8** | 1.9 | 2.9–13.8 | luck | ✓ |  |
-| 99 | Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt | 1 of Granite legs **and** 1 of Dragon platelegs / Dragon plateskirt | **9.9** | 2.5 | 2.3–20.6 | luck | ✓ |  |
-| 100 | Skeletal Wyverns: 3 drops of Granite legs, Dragon platelegs or Dragon plateskirt | 3 of Granite legs / Dragon platelegs / Dragon plateskirt | **8.5** | 2.1 | 3.0–15.3 | luck | ✓ |  |
-| 101 | Nex: a unique | 1 of 6 uniques | **11.8** | 2.9 | 1.1–26.9 | luck | short |  |
-| 102 | Yama: an Oathplate piece or a Soulflame horn | 1 of Oathplate helm / Oathplate chest / Oathplate legs / Soulflame horn | **19.2** | 4.8 | 2.2–44.3 | luck | ✓ |  |
-| 103 | Phosani's Nightmare: a unique | 1 of 8 uniques | **16.1** | 4.0 | 1.7–36.7 | luck | ✓ |  |
-| 104 | Corporeal Beast: a Holy elixir | 1 of Holy elixir | **24.5** | 6.1 | 2.5–56.2 | luck | ✓ |  |
-| 105 | Basilisk Knights: a Basilisk jaw (on a basilisk task) | 1 of Basilisk jaw | **26.3** | 6.6 | 2.7–61.3 | luck | long |  |
-| 106 | Revenants on a Krystilia task: a revenant weapon or an Amulet of avarice | 1 of Amulet of avarice / Craw's bow (u) / Viggora's chainmace (u) / Thammaron's sceptre (u) | **17.1** | 4.3 | 1.8–39.5 | luck | ✓ |  |
-| 107 | Elite clues: an elite-clue log item | a unique from 1 different bosses | **20.5** | 5.1 | 3.6–42.9 | luck | ✓ |  |
-| 108 | Doom of Mokhaiotl: 2 uniques | 2 of Avernic treads / Eye of Ayak (uncharged) / Mokhaiotl cloth | **12.3** | 3.1 | 1.9–26.8 | luck | short |  |
-| 109 | God Wars: a unique from each general (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) | **8.8** | 2.2 | 3.4–15.5 | luck | ✓ | needs several |
-| 110 | God Wars: a Bandos armour piece and an Armadyl armour piece | 1 of Bandos chestplate / Bandos tassets / Bandos boots **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **7.9** | 2.0 | 2.0–15.6 | luck | ✓ | needs several |
-| 111 | Desert Treasure II: a unique from 2 different bosses | a unique from 2 different bosses | **7.6** | 1.9 | 1.9–15.1 | luck | ✓ | needs several |
-| 112 | Wilderness: a whole Odium ward or a whole Malediction ward (all 3 shards) | 1 of Odium shard 1 **and** 1 of Odium shard 2 **and** 1 of Odium shard 3 **or** 1 of Malediction shard 1 **and** 1 of Malediction shard 2 **and** 1 of Malediction shard 3 | **9.1** | 2.3 | 2.4–16.8 | luck | long | needs several |
-| 113 | Slayer bosses: a unique from 3 different bosses | a unique from 3 different bosses | **10.7** | 2.7 | 3.7–19.4 | luck | long | needs several |
-| 114 | Slayer monsters: a unique from 4 different monsters | a unique from 4 different bosses | **7.9** | 2.0 | 3.4–13.1 | luck | ✓ | needs several |
-| 115 | Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces | 1 of Dragon hunter wand / Tome of Earth (empty) **and** 1 of Glacial temotli **and** 2 of 9 uniques | **8.7** | 2.2 | 3.2–15.1 | luck | ✓ | needs several |
+| 85 | Tombs of Amascut: a purple | 1 of 7 uniques | **13.0** | 3.3 | 2.0–30.0 | luck | long |  |
+| 86 | Chambers of Xeric: a purple | 1 of 12 uniques | **11.7** | 2.9 | 1.7–26.1 | luck | long |  |
+| 87 | Beginner clues: 10 different beginner-clue log items (of 16) | a unique from 10 different bosses | **8.8** | 2.2 | 5.4–12.6 | steady | ✓ |  |
+| 88 | Easy clues: 22 different easy-clue log items | a unique from 22 different bosses | **8.8** | 2.2 | 6.5–11.3 | steady | ✓ |  |
+| 89 | Medium clues: 2 of Ranger boots, Wizard boots, Holy sandals, Spiked manacles or Climbing boots (g) | 2 of 5 uniques | **8.7** | 2.2 | 2.3–17.0 | luck | ✓ |  |
+| 90 | Medium clues: 35 different medium-clue log items | a unique from 35 different bosses | **8.1** | 2.0 | 6.4–9.9 | steady | ✓ |  |
+| 91 | Hard clues: 8 different hard-clue log items | a unique from 8 different bosses | **7.9** | 2.0 | 4.9–11.6 | steady | ✓ |  |
+| 92 | Guardians of the Rift: 2 of an Abyssal needle, Abyssal lantern, Catalytic talisman or a dye | 2 of 6 uniques | **7.9** | 2.0 | 2.0–15.5 | luck | ✓ |  |
+| 93 | Guardians of the Rift: an Abyssal needle or an Abyssal lantern | 1 of Abyssal needle / Abyssal lantern | **10.0** | 2.5 | 1.1–22.8 | luck | long |  |
+| 94 | Demonic gorillas: a Zenyte shard and a ballista part | 1 of Zenyte shard **and** 1 of 5 uniques | **7.5** | 1.9 | 1.8–15.3 | luck | ✓ |  |
+| 95 | Demonic gorillas: 2 different ballista parts | 2 different of 5 uniques | **7.5** | 1.9 | 2.0–14.7 | luck | ✓ |  |
+| 96 | Tormented Demons: a Burning claw or a Tormented synapse, and a Smouldering heart | 1 of Burning claw / Tormented synapse **and** 1 of Smouldering heart | **8.0** | 2.0 | 1.8–16.3 | luck | ✓ |  |
+| 97 | Gargoyles: 4 Granite mauls and a Mystic robe top (dark) | 4 of Granite maul **and** 1 of Mystic robe top (dark) | **7.3** | 1.8 | 3.5–12.0 | luck | ✓ |  |
+| 98 | Kurasks: a Leaf-bladed sword and a Leaf-bladed battleaxe | 1 of Leaf-bladed sword **and** 1 of Leaf-bladed battleaxe | **9.3** | 2.3 | 2.2–19.6 | luck | ✓ |  |
+| 99 | Kurasks: 2 Leaf-bladed swords and a Mystic robe top (light) | 2 of Leaf-bladed sword **and** 1 of Mystic robe top (light) | **7.7** | 1.9 | 2.7–13.8 | luck | ✓ |  |
+| 100 | Cave horrors: 3 Black masks | 3 of Black mask (10) | **7.8** | 1.9 | 2.9–13.8 | luck | ✓ |  |
+| 101 | Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt | 1 of Granite legs **and** 1 of Dragon platelegs / Dragon plateskirt | **9.9** | 2.5 | 2.3–20.6 | luck | ✓ |  |
+| 102 | Skeletal Wyverns: 3 drops of Granite legs, Dragon platelegs or Dragon plateskirt | 3 of Granite legs / Dragon platelegs / Dragon plateskirt | **8.5** | 2.1 | 3.0–15.3 | luck | ✓ |  |
+| 103 | Tombs of Amascut: 2 purples | 2 of 7 uniques | **25.4** | 6.4 | 8.0–48.0 | luck | ✓ |  |
+| 104 | Chambers of Xeric: 2 purples | 2 of 12 uniques | **23.1** | 5.8 | 7.0–45.2 | luck | ✓ |  |
+| 105 | Theatre of Blood: a purple other than the Avernic defender hilt | 1 of 6 uniques | **27.6** | 6.9 | 3.8–62.9 | luck | ✓ |  |
+| 106 | Nex: a unique | 1 of 6 uniques | **11.8** | 2.9 | 1.1–26.9 | luck | short |  |
+| 107 | Yama: an Oathplate piece or a Soulflame horn | 1 of Oathplate helm / Oathplate chest / Oathplate legs / Soulflame horn | **19.2** | 4.8 | 2.2–44.3 | luck | ✓ |  |
+| 108 | Phosani's Nightmare: a unique | 1 of 8 uniques | **16.1** | 4.0 | 1.7–36.7 | luck | ✓ |  |
+| 109 | Corporeal Beast: a Holy elixir | 1 of Holy elixir | **24.5** | 6.1 | 2.5–56.2 | luck | ✓ |  |
+| 110 | Basilisk Knights: a Basilisk jaw (on a basilisk task) | 1 of Basilisk jaw | **26.3** | 6.6 | 2.7–61.3 | luck | long |  |
+| 111 | Revenants on a Krystilia task: a revenant weapon or an Amulet of avarice | 1 of Amulet of avarice / Craw's bow (u) / Viggora's chainmace (u) / Thammaron's sceptre (u) | **17.1** | 4.3 | 1.8–39.5 | luck | ✓ |  |
+| 112 | Elite clues: an elite-clue log item | a unique from 1 different bosses | **20.5** | 5.1 | 3.6–42.9 | luck | ✓ |  |
+| 113 | Theatre of Blood: a purple | 1 of 7 uniques | **17.2** | 4.3 | 1.9–38.1 | luck | ✓ |  |
+| 114 | Chambers of Xeric: a purple other than a prayer scroll | 1 of 10 uniques | **21.9** | 5.5 | 3.5–48.7 | luck | ✓ |  |
+| 115 | Tombs of Amascut: an Osmumten's fang or a Lightbearer | 1 of Osmumten's fang / Lightbearer | **21.6** | 5.4 | 4.0–48.0 | luck | ✓ |  |
+| 116 | Doom of Mokhaiotl: 2 uniques | 2 of Avernic treads / Eye of Ayak (uncharged) / Mokhaiotl cloth | **12.3** | 3.1 | 1.9–26.8 | luck | short |  |
+| 117 | God Wars: a unique from each general (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) | **8.8** | 2.2 | 3.4–15.5 | luck | ✓ | needs several |
+| 118 | God Wars: a Bandos armour piece and an Armadyl armour piece | 1 of Bandos chestplate / Bandos tassets / Bandos boots **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **7.9** | 2.0 | 2.0–15.6 | luck | ✓ | needs several |
+| 119 | Desert Treasure II: a unique from 2 different bosses | a unique from 2 different bosses | **7.6** | 1.9 | 1.9–15.1 | luck | ✓ | needs several |
+| 120 | Wilderness: a whole Odium ward or a whole Malediction ward (all 3 shards) | 1 of Odium shard 1 **and** 1 of Odium shard 2 **and** 1 of Odium shard 3 **or** 1 of Malediction shard 1 **and** 1 of Malediction shard 2 **and** 1 of Malediction shard 3 | **9.1** | 2.3 | 2.4–16.8 | luck | long | needs several |
+| 121 | Slayer bosses: a unique from 3 different bosses | a unique from 3 different bosses | **10.7** | 2.7 | 3.7–19.4 | luck | long | needs several |
+| 122 | Slayer monsters: a unique from 4 different monsters | a unique from 4 different bosses | **7.9** | 2.0 | 3.4–13.1 | luck | ✓ | needs several |
+| 123 | Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces | 1 of Dragon hunter wand / Tome of Earth (empty) **and** 1 of Glacial temotli **and** 2 of 9 uniques | **8.7** | 2.2 | 3.2–15.1 | luck | ✓ | needs several |
 
-**115 tasks** over 72 bosses (14 family tasks) — 9 steady, 106 luck.
+**123 tasks** over 75 bosses (14 family tasks) — 9 steady, 114 luck.
 
 **Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):
 
@@ -231,6 +239,9 @@
 | Skeletal Wyverns | 90/h | Granite legs 1/512, Dragon platelegs 1/512, Dragon plateskirt 1/512, Draconic visage 1/10000 — slayer task | — |
 | Dark beasts | 115/h | Dark bow 1/512 — 115 kills/h = median of 1,082 tracked players (mystix.app, Dark beasts task) — real players, so no ×1.5; 90 Slayer | — |
 | Amoxliatl | 85/h | Pendant of Ates (inert) 1/25, Glacial temotli 1/100 | Moxi 1/3000 |
+| Tombs of Amascut (raid level 300) (team) | 2 raids/h | Osmumten's fang 1/22, Lightbearer 1/22, Elidinis' ward 1/52, Masori mask 1/77, Masori body 1/77, Masori chaps 1/77, Tumeken's shadow (uncharged) 1/155 — MY estimate: ~15.5 % purple per raid at level 300 (wiki formula, ~70k team points — no measured 4-man data); weights 7/7/3/2/2/2/1 of 24 (wiki, levels 150–300); pet ≈ 1/200; 3 raids/h expert EHB ÷ 1.5 | Tumeken's guardian 1/200 |
+| Theatre of Blood (team) | 2.1 raids/h | Avernic defender hilt 1/22, Ghrazi rapier 1/86, Sanguinesti staff (uncharged) 1/86, Justiciar faceguard 1/86, Justiciar chestguard 1/86, Justiciar legguards 1/86, Scythe of vitur (uncharged) 1/173 — purple 1/9.1 per deathless raid at any team size (wiki); Lil' Zik ≤ 1/650 per player → ~1/163 per raid; 3.2 raids/h EHB ÷ 1.5 | Lil' Zik 1/163 |
+| Chambers of Xeric (team) | 2.3 raids/h | Dexterous prayer scroll 1/29, Arcane prayer scroll 1/29, Twisted buckler 1/100, Dragon hunter crossbow 1/100, Ancestral hat 1/100, Ancestral robe top 1/100, Ancestral robe bottom 1/100, Dinh's bulwark 1/133, Dragon claws 1/133, Elder maul 1/200, Kodai insignia 1/200, Twisted bow 1/200 — ≈ 15 % purple per raid: 1 % per 8,676 points, 33k each (wiki MMG) × 4; Olmlet 1/53 per purple; 3.5 raids/h EHB ÷ 1.5 | Olmlet 1/353 |
 | Beginner clues | 30 caskets/h | 16 log slots: 15 uniques 1/180 each + Black pickaxe 1/403 per casket (any ≈ 1/11) — owner 2026-10-30: 30+ beginner clues per hour | — |
 | Easy clues | 15 caskets/h | 131 log slots: 2 at 1/120, 108 at 1/468, 14 at 1/936 (elegant, golden chef), 4 at 1/1872 (team capes, Cape of skulls), 2 at 1/4680, Black pickaxe 1/12.7 per casket — 15/h (wiki MMG, pickpocketing H.A.M. members — "perfectly possible" without stacked scroll boxes) | — |
 | Medium clues | 20 caskets/h | 115 log slots: 3 at 1/86, 94 at 1/284 (incl. Ranger boots, Wizard boots, Holy sandals, Spiked manacles, Climbing boots (g)), 18 at 1/567 per casket — 20/h (wiki MMG, eclectic implings — owner: mediums come from eclectics) | — |

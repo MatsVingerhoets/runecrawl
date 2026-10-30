@@ -111,5 +111,13 @@
   "clueh#1": "Retuned with your jelly rate: ~10 hard clues/h + ~9 min to solve (MY estimate) \u2248 4 caskets/h \u2192 was 3 items at 9.2 h; now 8 different hard log items, 7.9 h, steady",
   "cluel#c1": "New Crypt: an elite log item (~18 % per casket). ~2.4 h per casket is MY estimate (Vorkath 1/65 + ~16 min solve) \u2192 20.5 h; the Mimic is not counted",
   "darkbeast#1": "New: Dark bow 1/512 (wiki). Kill rate 115/h = median of 1,082 tracked players on mystix.app \u2014 already real players, so no \u00d71.5 \u2192 8.8 h",
-  "nex#c1": "Owner: 2 uniques too much for how hard Nex is \u2192 1 unique, 11.8 h (was 2). Below the 15\u201325 h Crypt range, but still too long and too hard for a room"
+  "nex#c1": "Owner: 2 uniques too much for how hard Nex is \u2192 1 unique, 11.8 h (was 2). Below the 15\u201325 h Crypt range, but still too long and too hard for a room",
+  "toa#1": "New (raids): ToA level 300, ~15.5 % purple per raid (MY estimate from the wiki formula), ~2 raids/h for a 4-man (WOM EHB \u00f7 1.5); one raid = 4 player-hours \u2192 13.0 h. Over 7\u201310 on purpose (owner: raid rooms OK at 12\u201313 h)",
+  "cox#1": "New (raids): ~15 % purple per raid (~132k team points, wiki 1 % per 8,676), 2.3 raids/h \u2192 11.7 h. Over 7\u201310 on purpose (owner OK)",
+  "toa#b1": "New BOSS ROOM (end of a labyrinth, target 20\u201330 h): 2 ToA purples \u2192 25.4 h (today's boss room asks 1)",
+  "cox#b1": "New BOSS ROOM: 2 CoX purples \u2192 23.1 h",
+  "tob#b1": "New BOSS ROOM: a ToB purple other than the Avernic hilt (1/9.1 per deathless raid, 11 of 19 shares), 2.1 raids/h \u2192 27.6 h; 2 purples would be 33 h",
+  "tob#c1": "New Crypt: a ToB purple \u2192 17.2 h (too long for a room)",
+  "cox#c1": "New Crypt: a CoX purple that isn't a prayer scroll \u2192 21.9 h",
+  "toa#c1": "New Crypt: Fang or Lightbearer (7/24 each of the purple table at level 300) \u2192 21.6 h"
 }
