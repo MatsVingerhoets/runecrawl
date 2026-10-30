@@ -100,6 +100,7 @@ function drops(t) {
 const only = process.argv[2];
 const report = [];
 for (const [key, b] of Object.entries(BOSSES)) {
+  if (b.summary) continue; // clue tiers: grouped per-casket rates from the Reward casket pages, no DropsLine to match
   if (only && key !== only) continue;
   const pages = [PAGES[key]].flat();
   let t = '';

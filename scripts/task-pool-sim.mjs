@@ -45,6 +45,8 @@ const all = (k) => [...new Set(members(k).flatMap(itemsOf))];
 const without = (b, ...x) => all(b).filter((n) => !x.includes(n));
 
 const need = (items, count = 1, distinct = false) => ({ items: [items].flat(), count, ...(distinct && { distinct }) });
+/** Clue tiers: `count` (different) uniques from a tier's whole log, shown as `label`. */
+const clueLog = (k, count, distinct, label) => ({ ...need(itemsOf(k), count, distinct), label });
 /** The same requirement, but only drops from this one boss count (family tasks: "2 uniques from each general"). */
 const from = (boss, r) => ({ ...r, from: boss });
 /** A unique (any of `items`) from `n` different bosses of the family — variety instead of a count (owner 2026-10-29). */
@@ -157,6 +159,11 @@ const TASKS = [
   task('revenants#1', 'Revenants: an Ancient totem, statuette, crystal, medallion, effigy or relic (emblems do not count)', [need(['Ancient totem', 'Ancient statuette', 'Ancient crystal', 'Ancient medallion', 'Ancient effigy', 'Ancient relic'])]),
   task('revenants#2', 'Revenants: an Ancient emblem, totem or statuette', [need(['Ancient emblem', 'Ancient totem', 'Ancient statuette'])]),
   task('revenants#3', 'Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice', [need(REV_ARTEFACTS, 2)], [need(['Ancient medallion', 'Ancient effigy', 'Ancient relic', 'Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
+  task('clueb#1', 'Beginner clues: a beginner unique', [clueLog('clueb', 1, false, 'any beginner-clue log item')]),
+  task('cluee#1', 'Easy clues: 22 different easy-clue log items', [clueLog('cluee', 22, true, '22 different easy-clue log items')]),
+  task('cluem#1', 'Medium clues: 2 of Ranger boots, Wizard boots, Holy sandals, Spiked manacles or Climbing boots (g)', [need(['Ranger boots', 'Wizard boots', 'Holy sandals', 'Spiked manacles', 'Climbing boots (g)'], 2)]),
+  task('cluem#2', 'Medium clues: 35 different medium-clue log items', [clueLog('cluem', 35, true, '35 different medium-clue log items')]),
+  task('clueh#1', 'Hard clues: 3 hard-clue log items', [clueLog('clueh', 3, false, '3 hard-clue log items')]),
   task('gotr#1', 'Guardians of the Rift: 2 of an Abyssal needle, Abyssal lantern, Catalytic talisman or a dye', [need(['Abyssal needle', 'Abyssal lantern', 'Catalytic talisman', 'Abyssal red dye', 'Abyssal green dye', 'Abyssal blue dye'], 2)]),
   task('gotr#2', 'Guardians of the Rift: an Abyssal needle or an Abyssal lantern', [need(['Abyssal needle', 'Abyssal lantern'])]),
   task('gorilla#1', 'Demonic gorillas: a Zenyte shard and a ballista part', [need('Zenyte shard'), need(['Ballista limbs', 'Ballista spring', 'Light frame', 'Heavy frame', 'Monkey tail'])]),
@@ -175,6 +182,7 @@ const TASKS = [
   cryptTask('corp#c1', 'Corporeal Beast: a Holy elixir', [need('Holy elixir')]),
   cryptTask('basknight#c1', 'Basilisk Knights: a Basilisk jaw (on a basilisk task)', [need('Basilisk jaw')]),
   cryptTask('revtask#c1', 'Revenants on a Krystilia task: a revenant weapon or an Amulet of avarice', [need(['Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
+  cryptTask('cluel#c1', 'Elite clues: an elite-clue log item', [clueLog('cluel', 1, false, 'any elite-clue log item')]),
   cryptTask('doom#c1', 'Doom of Mokhaiotl: 2 uniques', [need(all('doom'), 2)]),
   // families (owner 2026-10-29, option B): drops from any member count; the room shows one member's sprite
   task('gwd#1', "God Wars: a unique from each general (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS))))]),
@@ -260,7 +268,7 @@ const STATUS_FILE = 'art/task-pool-status.json';
 /** My note per task for the owner's review (what changed in the last retune), shown in the sheet beside theirs. */
 const CHANGES = fs.existsSync('art/task-pool-changes.json') ? JSON.parse(fs.readFileSync('art/task-pool-changes.json', 'utf8')) : {};
 const ONLY = process.argv[2]; // tuning: only this boss's / family's tasks, art/TASK-POOL.md untouched
-const rows = TASKS.filter((t) => !ONLY || t.boss === ONLY).map((t) => {
+const rows = TASKS.filter((t) => !ONLY || t.boss === ONLY || (ONLY === 'clue' && t.boss.startsWith('clue'))).map((t) => {
   const hs = runs(t, members(t.boss)), real = mean(hs), p90 = hs[Math.floor(RUNS * 0.9)];
   if (!FAMILIES[t.boss]) return { t, real, p10: hs[Math.floor(RUNS * 0.1)], p90, steady: p90 <= STEADY * real, solo: null };
   // a family task: could the team finish faster on ONE member? Then that is what teams will do, so it sets the hours.
@@ -271,7 +279,7 @@ const rows = TASKS.filter((t) => !ONLY || t.boss === ONLY).map((t) => {
 });
 
 const fmt = (x) => x.toFixed(1);
-const req = (r) => r.bosses ? `a unique from ${r.count} different bosses` : `${r.count}${r.distinct ? ' different' : ''} of ${r.items.length > 4 ? `${r.items.length} uniques` : r.items.join(' / ')}${r.from ? ` (from ${BOSSES[r.from].name})` : ''}`;
+const req = (r) => r.label ?? r.bosses ? `a unique from ${r.count} different bosses` : `${r.count}${r.distinct ? ' different' : ''} of ${r.items.length > 4 ? `${r.items.length} uniques` : r.items.join(' / ')}${r.from ? ` (from ${BOSSES[r.from].name})` : ''}`;
 let md = `# Monster Room task pool — first draft (task-pool-01, ${new Date().toISOString().slice(0, 10)})
 
 > Generated by \`scripts/task-pool-sim.mjs\` — edit the tasks there, not here. Each task is simulated ${RUNS}× kill by
@@ -297,9 +305,9 @@ md += `\n**${rows.length} tasks** over ${new Set(rows.flatMap((r) => members(r.t
 md += `\n**Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):\n\n${Object.values(FAMILIES).map((f) => `- **${f.name}**: ${f.members.map((k) => BOSSES[k].name).join(', ')}`).join('\n')}\n`;
 md += `\n## Not used (yet)\n\n${NOT_USED.map(([b, why]) => `- **${b}** — ${why}`).join('\n')}\n`;
 md += `\n## Bosses used (rates per kill, OSRS Wiki; kph = WOM EHB, main; team kph = my estimate)\n\n| Boss | kph | Uniques | Pet |\n|---|---|---|---|\n`;
-const uniq = (b) => Object.entries(b.drops).length > 8 && new Set(Object.values(b.drops)).size === 1
+const uniq = (b) => b.summary ?? (Object.entries(b.drops).length > 8 && new Set(Object.values(b.drops)).size === 1
   ? `${Object.keys(b.drops).length} pieces, each 1/${Math.round(1 / Object.values(b.drops)[0])}`
-  : Object.entries(b.drops).map(([n, p]) => `${n} 1/${Math.round(1 / p)}`).join(', ');
+  : Object.entries(b.drops).map(([n, p]) => `${n} 1/${Math.round(1 / p)}`).join(', '));
 for (const b of Object.values(BOSSES).filter((x) => TASKS.some((t) => members(t.boss).some((k) => BOSSES[k] === x)))) md += `| ${b.name}${b.wild ? ' (Wilderness)' : ''}${b.team ? ' (team)' : ''} | ${b.kph}${b.unit ? ` ${b.unit}` : ''}/h | ${uniq(b)}${b.set ? `, ${b.set.pieces.join(' / ')} (any piece 1/${Math.round(1 / b.set.any)}${b.set.noDupe ? ', no duplicates until the set is done' : ''})` : ''}${b.note ? ` — ${b.note}` : ''} | ${b.pet ? `${b.pet} 1/${Math.round(1 / b.petRate)}` : '—'} |\n`;
 // the same list as a spreadsheet (owner 2026-10-29: "can you give me the list as a file")
 const cell = (v) => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(1)) : `"${String(v).replace(/"/g, '""')}"`);

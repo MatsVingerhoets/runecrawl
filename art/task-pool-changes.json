@@ -103,5 +103,11 @@
   "basknight#c1": "New Crypt candidate (owner suggestion): 1/1000 on a basilisk task (+50 % for getting the task) \u2192 ~26 h; 1/5000 off task",
   "revtask#c1": "New Crypt candidate: on a Krystilia task weapons/avarice are 5\u00d7 likelier; no skull; +50 % for getting the task \u2192 ~17 h. A skull \u2248 halves it",
   "revenants#2": "New (owner: 3 revenant tasks): the common artefacts, emblem-led \u2014 ~1/733 per kill unskulled, no avarice \u2192 7.4 h",
-  "revenants#3": "New (owner: 3 revenant tasks): two of any artefact, or one rare drop (medallion/effigy/relic, weapon, avarice) \u2192 8.1 h; lowest bad-luck tail of the three"
+  "revenants#3": "New (owner: 3 revenant tasks): two of any artefact, or one rare drop (medallion/effigy/relic, weapon, avarice) \u2192 8.1 h; lowest bad-luck tail of the three",
+  "clueb#1": "New (owner: clue uniques; any scroll source, no pre-event caskets \u2014 Dink's clue section). ~1/11 per casket; 1.8 caskets/h is MY estimate (hill giants 1/50 + ~6 min solve) \u2192 10.2 h, just over 10",
+  "cluee#1": "New: 22 different easy log items (131 slots; Black pickaxe 1/12.7 counts). 15 caskets/h (wiki, H.A.M. pickpocketing) \u2192 8.8 h, steady",
+  "cluem#1": "New: 2 of the 5 boots/manacles (each ~1/284 per casket). 20 caskets/h (wiki, eclectic implings) \u2192 8.7 h",
+  "cluem#2": "New: 35 different medium log items (115 slots). 20 caskets/h \u2192 8.1 h, steady",
+  "clueh#1": "New: 3 hard log items (~34 % per casket). 1.3 caskets/h is MY estimate (hellhounds/jellies 1/64; no kill rate or solve time on the wiki) \u2014 tell me your real hards/h",
+  "cluel#c1": "New Crypt: an elite log item (~18 % per casket). ~2.4 h per casket is MY estimate (Vorkath 1/65 + ~16 min solve) \u2192 20.5 h; the Mimic is not counted"
 }
