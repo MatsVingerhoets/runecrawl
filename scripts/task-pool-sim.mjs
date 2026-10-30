@@ -13,6 +13,8 @@ const TARGET = [7, 10];
 /** Crypts (§7a): optional, the team chooses to enter and is held until done; ~2–3× a Monster Room (owner 2026-10-30: the
  * hard content that does not fit a room — Nex, Yama — goes here). */
 const CRYPT_TARGET = [15, 25];
+/** Boss rooms: MY proposal, ~2–3 Monster Rooms of work (a labyrinth has ~30 rooms) — owner to confirm. */
+const BOSS_TARGET = [20, 30];
 const WILD_TARGET = [6, 8.5]; // Wilderness bosses ≈ 15 % shorter (owner 2026-10-29: "make wilderness a bit more forgiving")
 const TEAM = 4; // team bosses: a kill costs this many players' time (owner 2026-10-29: 4-player teams)
 const RUNS = 4000;
@@ -54,7 +56,9 @@ const fromBosses = (n, items) => ({ items, count: n, bosses: true });
 /** id = '<boss or family>#<n>': stable across retunes, so the owner's review status (art/task-pool-status.json) stays attached. */
 const task = (id, title, ...options) => ({ id, boss: id.split('#')[0], title, options });
 const cryptTask = (id, title, ...options) => ({ ...task(id, title, ...options), crypt: true });
-const targetOf = (t) => (t.crypt ? CRYPT_TARGET : members(t.boss).every((k) => BOSSES[k].wild) ? WILD_TARGET : TARGET);
+/** Labyrinth boss rooms (owner 2026-10-30): the raid at the end of a labyrinth asks a harder raid task than its Monster Rooms. */
+const bossTask = (id, title, ...options) => ({ ...task(id, title, ...options), bossRoom: true });
+const targetOf = (t) => (t.bossRoom ? BOSS_TARGET : t.crypt ? CRYPT_TARGET : members(t.boss).every((k) => BOSSES[k].wild) ? WILD_TARGET : TARGET);
 const BANDOS_ARMOUR = ['Bandos chestplate', 'Bandos tassets', 'Bandos boots'];
 const ARMA_ARMOUR = ['Armadyl helmet', 'Armadyl chestplate', 'Armadyl chainskirt'];
 const GS_SHARDS = ['Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'];
@@ -160,6 +164,11 @@ const TASKS = [
   task('revenants#2', 'Revenants: an Ancient emblem, totem or statuette', [need(['Ancient emblem', 'Ancient totem', 'Ancient statuette'])]),
   task('revenants#3', 'Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice', [need(REV_ARTEFACTS, 2)], [need(['Ancient medallion', 'Ancient effigy', 'Ancient relic', 'Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
   task('darkbeast#1', 'Dark beasts: 2 Dark bows', [need('Dark bow', 2)]),
+  // Raids (owner 2026-10-30) — a raid costs the whole team's time; the labyrinth's boss room asks the bigger raid tasks below
+  task('toa#1', 'Tombs of Amascut: a purple', [need(all('toa'))]),
+  task('toa#2', 'Tombs of Amascut: 2 purples', [need(all('toa'), 2)]),
+  task('tob#1', 'Theatre of Blood: a purple', [need(all('tob'))]),
+  task('cox#1', 'Chambers of Xeric: a purple', [need(all('cox'))]),
   task('clueb#1', 'Beginner clues: 10 different beginner-clue log items (of 16)', [clueLog('clueb', 10, true, '10 different beginner-clue log items')]),
   task('cluee#1', 'Easy clues: 22 different easy-clue log items', [clueLog('cluee', 22, true, '22 different easy-clue log items')]),
   task('cluem#1', 'Medium clues: 2 of Ranger boots, Wizard boots, Holy sandals, Spiked manacles or Climbing boots (g)', [need(['Ranger boots', 'Wizard boots', 'Holy sandals', 'Spiked manacles', 'Climbing boots (g)'], 2)]),
@@ -176,6 +185,14 @@ const TASKS = [
   task('cavehorror#1', 'Cave horrors: 3 Black masks', [need('Black mask (10)', 3)]),
   task('wyvern#1', 'Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt', [need('Granite legs'), need(['Dragon platelegs', 'Dragon plateskirt'])]),
   task('wyvern#2', 'Skeletal Wyverns: 3 drops of Granite legs, Dragon platelegs or Dragon plateskirt', [need(['Granite legs', 'Dragon platelegs', 'Dragon plateskirt'], 3)]),
+  // Boss rooms (end of each labyrinth): the harder raid tasks
+  bossTask('toa#b1', "Tombs of Amascut: 3 Masori pieces or a Tumeken's shadow", [need(['Masori mask', 'Masori body', 'Masori chaps'], 3)], [need("Tumeken's shadow (uncharged)")]),
+  bossTask('toa#b2', 'Tombs of Amascut: 4 purples', [need(all('toa'), 4)]),
+  bossTask('toa#b3', "Tombs of Amascut: a Tumeken's shadow", [need("Tumeken's shadow (uncharged)")]),
+  bossTask('tob#b1', 'Theatre of Blood: 2 Justiciar pieces or a Scythe of vitur', [need(['Justiciar faceguard', 'Justiciar chestguard', 'Justiciar legguards'], 2)], [need('Scythe of vitur (uncharged)')]),
+  bossTask('tob#b2', 'Theatre of Blood: 2 purples', [need(all('tob'), 2)]),
+  bossTask('cox#b1', 'Chambers of Xeric: an Ancestral piece, Kodai insignia, Elder maul or Twisted bow', [need([...['Ancestral hat', 'Ancestral robe top', 'Ancestral robe bottom'], 'Kodai insignia', 'Elder maul', 'Twisted bow'])]),
+  bossTask('cox#b2', 'Chambers of Xeric: 2 purples', [need(all('cox'), 2)]),
   // Crypt tasks (owner 2026-10-30): hard content too big for a 7–10 h room — the optional crypt behind the bone door
   cryptTask('nex#c1', 'Nex: a unique', [need(all('nex'))]),
   cryptTask('yama#c1', 'Yama: an Oathplate piece or a Soulflame horn', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs', 'Soulflame horn'])]),
@@ -270,7 +287,7 @@ const STATUS_FILE = 'art/task-pool-status.json';
 /** My note per task for the owner's review (what changed in the last retune), shown in the sheet beside theirs. */
 const CHANGES = fs.existsSync('art/task-pool-changes.json') ? JSON.parse(fs.readFileSync('art/task-pool-changes.json', 'utf8')) : {};
 const ONLY = process.argv[2]; // tuning: only this boss's / family's tasks, art/TASK-POOL.md untouched
-const rows = TASKS.filter((t) => !ONLY || t.boss === ONLY || (ONLY === 'clue' && t.boss.startsWith('clue'))).map((t) => {
+const rows = TASKS.filter((t) => !ONLY || t.boss === ONLY || (ONLY === 'clue' && t.boss.startsWith('clue')) || (ONLY === 'raids' && ['toa', 'tob', 'cox'].includes(t.boss))).map((t) => {
   const hs = runs(t, members(t.boss)), real = mean(hs), p90 = hs[Math.floor(RUNS * 0.9)];
   if (!FAMILIES[t.boss]) return { t, real, p10: hs[Math.floor(RUNS * 0.1)], p90, steady: p90 <= STEADY * real, solo: null };
   // a family task: could the team finish faster on ONE member? Then that is what teams will do, so it sets the hours.
@@ -349,7 +366,7 @@ async function writeXlsx(file) {
     { header: 'Pet also completes it', key: 'pet', width: 34 },
   ];
   rows.forEach((r) => ws.addRow({
-    id: r.t.id, status: status[r.t.id]?.status ?? '', notes: status[r.t.id]?.notes ?? '', mine: CHANGES[r.t.id] ?? '', room: r.t.crypt ? 'Crypt' : 'Monster Room',
+    id: r.t.id, status: status[r.t.id]?.status ?? '', notes: status[r.t.id]?.notes ?? '', mine: CHANGES[r.t.id] ?? '', room: r.t.bossRoom ? 'Boss room' : r.t.crypt ? 'Crypt' : 'Monster Room',
     boss: FAMILIES[r.t.boss]?.name ?? BOSSES[r.t.boss].name, task: r.t.title, req: r.t.options.map((o) => o.map(req).join(' and ')).join(' OR '),
     hours: +r.real.toFixed(1), pp: +(r.real / TEAM).toFixed(1), p10: +r.p10.toFixed(1), p90: +r.p90.toFixed(1), kind: r.steady ? 'steady' : 'luck',
     wild: members(r.t.boss).every((k) => BOSSES[k].wild), // TRUE/FALSE: Google Sheets turns the column into checkboxes (Insert → Checkbox) pet: members(r.t.boss).map((k) => BOSSES[k].pet).filter(Boolean).join(' / '),
