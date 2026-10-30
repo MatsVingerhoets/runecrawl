@@ -100,7 +100,7 @@
 | 85 | Easy clues: 22 different easy-clue log items | a unique from 22 different bosses | **8.8** | 2.2 | 6.5–11.3 | steady | ✓ |  |
 | 86 | Medium clues: 2 of Ranger boots, Wizard boots, Holy sandals, Spiked manacles or Climbing boots (g) | 2 of 5 uniques | **8.7** | 2.2 | 2.3–17.0 | luck | ✓ |  |
 | 87 | Medium clues: 35 different medium-clue log items | a unique from 35 different bosses | **8.1** | 2.0 | 6.4–9.9 | steady | ✓ |  |
-| 88 | Hard clues: 3 hard-clue log items | a unique from 3 different bosses | **9.2** | 2.3 | 3.5–16.2 | luck | ✓ |  |
+| 88 | Hard clues: 8 different hard-clue log items | a unique from 8 different bosses | **7.9** | 2.0 | 4.9–11.6 | steady | ✓ |  |
 | 89 | Guardians of the Rift: 2 of an Abyssal needle, Abyssal lantern, Catalytic talisman or a dye | 2 of 6 uniques | **7.9** | 2.0 | 2.0–15.5 | luck | ✓ |  |
 | 90 | Guardians of the Rift: an Abyssal needle or an Abyssal lantern | 1 of Abyssal needle / Abyssal lantern | **10.0** | 2.5 | 1.1–22.8 | luck | long |  |
 | 91 | Demonic gorillas: a Zenyte shard and a ballista part | 1 of Zenyte shard **and** 1 of 5 uniques | **7.5** | 1.9 | 1.8–15.3 | luck | ✓ |  |
@@ -128,7 +128,7 @@
 | 113 | Slayer monsters: a unique from 4 different monsters | a unique from 4 different bosses | **7.9** | 2.0 | 3.4–13.1 | luck | ✓ | needs several |
 | 114 | Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces | 1 of Dragon hunter wand / Tome of Earth (empty) **and** 1 of Glacial temotli **and** 2 of 9 uniques | **8.7** | 2.2 | 3.2–15.1 | luck | ✓ | needs several |
 
-**114 tasks** over 71 bosses (14 family tasks) — 7 steady, 107 luck.
+**114 tasks** over 71 bosses (14 family tasks) — 8 steady, 106 luck.
 
 **Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):
 
@@ -231,5 +231,5 @@
 | Beginner clues | 1.8 caskets/h | 15 uniques 1/180 each + Black pickaxe 1/403 per casket (any ≈ 1/11) — MY estimate: hill giants 1/50 at 110 kills/h (wiki MMG) ≈ 27 min per scroll + ~6 min to solve; no beginner solve time on the wiki | — |
 | Easy clues | 15 caskets/h | 131 log slots: 2 at 1/120, 108 at 1/468, 14 at 1/936 (elegant, golden chef), 4 at 1/1872 (team capes, Cape of skulls), 2 at 1/4680, Black pickaxe 1/12.7 per casket — 15/h (wiki MMG, pickpocketing H.A.M. members — "perfectly possible" without stacked scroll boxes) | — |
 | Medium clues | 20 caskets/h | 115 log slots: 3 at 1/86, 94 at 1/284 (incl. Ranger boots, Wizard boots, Holy sandals, Spiked manacles, Climbing boots (g)), 18 at 1/567 per casket — 20/h (wiki MMG, eclectic implings — owner: mediums come from eclectics) | — |
-| Hard clues | 1.3 caskets/h | 134 log slots: Magic comp bow 1/55, 122 at 1/325 (incl. Robin Hood hat), 5 at 1/1625, 6 at 1/1950; any gilded 1/650, any 3rd age 1/3250 per casket — MY estimate: hellhounds / warped jellies 1/64 (wiki), no kill rate or hard solve time on the wiki → ~1.3 caskets/h | — |
+| Hard clues | 4 caskets/h | 134 log slots: Magic comp bow 1/55, 122 at 1/325 (incl. Robin Hood hat), 5 at 1/1625, 6 at 1/1950; any gilded 1/650, any 3rd age 1/3250 per casket — owner 2026-10-30: jellies give ~10 hard clues/h (6 min each) + ~9 min to solve (MY estimate, no hard solve time on the wiki) ≈ 4 caskets/h | — |
 | Elite clues | 0.42 caskets/h | 48 at 1/255 (dragon kits, Fury kit, Rangers' tunic, Ranger gloves …), 10 tuxedo at 1/2550, 12 rares at 1/2933, any 3rd age 1/2933 per casket (Mimic not counted) — MY estimate: Vorkath 1/65 at ~30 kills/h + ~16 min to solve (urium MMG) ≈ 2.4 h per casket | — |

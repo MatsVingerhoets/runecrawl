@@ -163,7 +163,7 @@ const TASKS = [
   task('cluee#1', 'Easy clues: 22 different easy-clue log items', [clueLog('cluee', 22, true, '22 different easy-clue log items')]),
   task('cluem#1', 'Medium clues: 2 of Ranger boots, Wizard boots, Holy sandals, Spiked manacles or Climbing boots (g)', [need(['Ranger boots', 'Wizard boots', 'Holy sandals', 'Spiked manacles', 'Climbing boots (g)'], 2)]),
   task('cluem#2', 'Medium clues: 35 different medium-clue log items', [clueLog('cluem', 35, true, '35 different medium-clue log items')]),
-  task('clueh#1', 'Hard clues: 3 hard-clue log items', [clueLog('clueh', 3, false, '3 hard-clue log items')]),
+  task('clueh#1', 'Hard clues: 8 different hard-clue log items', [clueLog('clueh', 8, true, '8 different hard-clue log items')]),
   task('gotr#1', 'Guardians of the Rift: 2 of an Abyssal needle, Abyssal lantern, Catalytic talisman or a dye', [need(['Abyssal needle', 'Abyssal lantern', 'Catalytic talisman', 'Abyssal red dye', 'Abyssal green dye', 'Abyssal blue dye'], 2)]),
   task('gotr#2', 'Guardians of the Rift: an Abyssal needle or an Abyssal lantern', [need(['Abyssal needle', 'Abyssal lantern'])]),
   task('gorilla#1', 'Demonic gorillas: a Zenyte shard and a ballista part', [need('Zenyte shard'), need(['Ballista limbs', 'Ballista spring', 'Light frame', 'Heavy frame', 'Monkey tail'])]),

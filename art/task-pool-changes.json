@@ -108,6 +108,6 @@
   "cluee#1": "New: 22 different easy log items (131 slots; Black pickaxe 1/12.7 counts). 15 caskets/h (wiki, H.A.M. pickpocketing) \u2192 8.8 h, steady",
   "cluem#1": "New: 2 of the 5 boots/manacles (each ~1/284 per casket). 20 caskets/h (wiki, eclectic implings) \u2192 8.7 h",
   "cluem#2": "New: 35 different medium log items (115 slots). 20 caskets/h \u2192 8.1 h, steady",
-  "clueh#1": "New: 3 hard log items (~34 % per casket). 1.3 caskets/h is MY estimate (hellhounds/jellies 1/64; no kill rate or solve time on the wiki) \u2014 tell me your real hards/h",
+  "clueh#1": "Retuned with your jelly rate: ~10 hard clues/h + ~9 min to solve (MY estimate) \u2248 4 caskets/h \u2192 was 3 items at 9.2 h; now 8 different hard log items, 7.9 h, steady",
   "cluel#c1": "New Crypt: an elite log item (~18 % per casket). ~2.4 h per casket is MY estimate (Vorkath 1/65 + ~16 min solve) \u2192 20.5 h; the Mimic is not counted"
 }
