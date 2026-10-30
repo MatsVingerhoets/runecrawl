@@ -97,9 +97,10 @@
   "grail#1": "New (owner suggestion 2026-10-30): short on purpose; ~1 h is my estimate (the rabbit respawns every 6 h per world)",
   "elves#1": "New (owner suggestion 2026-10-30): 1/1024 per pickpocket at ~560/h (wiki guide, 85 Thieving). Pickpocket loot via Dink: to verify",
   "bloodshard#1": "New (owner suggestion 2026-10-30): Venators are quickest (1/860 + their superior); sentinels 1/1500, vyre pickpocket 1/5000 also count",
-  "revenants#1": "New (owner suggestion 2026-10-30): revenant orks, unskulled, off task, 150 kills/h (wiki guide). Weapons/Amulet of avarice \u2248 1/5900 together \u2014 too rare even for a Crypt",
+  "revenants#1": "New (owner suggestion 2026-10-30): revenant orks, NO skull and no Amulet of avarice (ironmen can't use it), off task, 150 kills/h. A skull \u2248 doubles these drops: bonus for whoever takes the risk",
   "gotr#1": "New (owner suggestion 2026-10-30): per reward search, ~30 searches/h (wiki guide)",
   "gotr#2": "New (owner suggestion 2026-10-30)",
   "lizard#c1": "New Crypt candidate (owner suggestion): 1/3000 at 180 kills/h \u2192 ~25 h; the guide text says 100\u2013130 kills/h is more usual (\u2192 35\u201345 h)",
-  "basknight#c1": "New Crypt candidate (owner suggestion): 1/1000 on a basilisk task (+50 % for getting the task) \u2192 ~26 h; 1/5000 off task"
+  "basknight#c1": "New Crypt candidate (owner suggestion): 1/1000 on a basilisk task (+50 % for getting the task) \u2192 ~26 h; 1/5000 off task",
+  "revtask#c1": "New Crypt candidate: on a Krystilia task weapons/avarice are 5\u00d7 likelier; no skull; +50 % for getting the task \u2192 ~17 h. A skull \u2248 halves it"
 }

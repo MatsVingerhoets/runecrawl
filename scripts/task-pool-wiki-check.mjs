@@ -15,7 +15,7 @@ const PAGES = {
   spindel: 'Spindel', chaosele: 'Chaos Elemental', scorpia: 'Scorpia', tempoross: ['Tempoross', 'Tempoross reward pool'],
   wintertodt: 'Supply crate (Wintertodt)', titans: ['Royal Titans', 'Royal titans drops'], doom: 'Doom of Mokhaiotl', yama: 'Yama',
   colosseum: ['Fortis Colosseum', 'Fortis Colosseum rewards'], dks: ['Dagannoth Rex', 'Dagannoth Prime', 'Dagannoth Supreme'], lunar: 'Lunar Chest', hueycoatl: 'The Hueycoatl', amoxliatl: 'Amoxliatl',
-  shellbane: 'Shellbane Gryphon', grail: 'Rabbit (Prifddinas)', elves: 'Elf (Thieving)', vyres: 'Vyre (Thieving)', sentinel: 'Vyrewatch Sentinel', venator: 'Venator', lizard: 'Lizardman shaman', basknight: 'Basilisk Knight', revenants: 'Revenants', gotr: 'Rewards Guardian',
+  shellbane: 'Shellbane Gryphon', grail: 'Rabbit (Prifddinas)', elves: 'Elf (Thieving)', vyres: 'Vyre (Thieving)', sentinel: 'Vyrewatch Sentinel', venator: 'Venator', lizard: 'Lizardman shaman', basknight: 'Basilisk Knight', revenants: 'Revenants', revtask: 'Revenants', gotr: 'Rewards Guardian',
   zalcano: 'Zalcano', brutus: 'Brutus', corp: 'Corporeal Beast', phosani: "Phosani's Nightmare", gauntlet: 'The Gauntlet', fanatic: 'Chaos Fanatic', crazyarch: 'Crazy archaeologist', maggot: 'Maggot King', madangel: 'Mad angel',
   gorilla: 'Demonic gorilla', tormented: 'Tormented Demon', gargoyle: 'Gargoyle', kurask: 'Kurask', cavehorror: 'Cave horror', wyvern: 'Skeletal Wyvern',
 };
@@ -24,6 +24,7 @@ const MANUAL = {
   hydra: 'rates are {{#expr}} formulas on the page: 180 / 512 / 1000 / 2000 corrected for the rolls before them ≈ ours',
   sire: 'the Sire drops an Unsired 1/100; Unsired page rates × 1/100 = ours (bludgeon: any piece 62/128, duplicate-protected)',
   revenants: 'rates from Template:Revenants/Drops for revenant orks (A = 220), unskulled, off task',
+  revtask: 'on a Krystilia task: unique 1/(A·26.667·0.2), avarice 2/5 of it, each weapon 1/5 (Template:Revenants/Drops)',
   gotr: 'per reward search (DropsLineReward on Rewards Guardian): talisman 1/200, needle 1/300, lantern 1/700, each dye 1/1200, pet 1/4000',
   lizard: 'Dragon warhammer 1/3000 from Template:Uniques/Lizardman shaman',
   sentinel: 'Blood shard 1/1500 from Template:Uniques/Vyrewatch Sentinel',

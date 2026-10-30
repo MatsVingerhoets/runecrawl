@@ -111,16 +111,17 @@
 | 96 | Corporeal Beast: a Holy elixir | 1 of Holy elixir | **24.5** | 6.1 | 2.5–56.2 | luck | ✓ |  |
 | 97 | Lizardman shamans: a Dragon warhammer | 1 of Dragon warhammer | **25.0** | 6.2 | 2.8–56.3 | luck | ✓ |  |
 | 98 | Basilisk Knights: a Basilisk jaw (on a basilisk task) | 1 of Basilisk jaw | **26.3** | 6.6 | 2.7–61.3 | luck | long |  |
-| 99 | Doom of Mokhaiotl: 2 uniques | 2 of Avernic treads / Eye of Ayak (uncharged) / Mokhaiotl cloth | **12.3** | 3.1 | 1.9–26.8 | luck | short |  |
-| 100 | God Wars: a unique from each general (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) | **8.8** | 2.2 | 3.4–15.5 | luck | ✓ | needs several |
-| 101 | God Wars: a Bandos armour piece and an Armadyl armour piece | 1 of Bandos chestplate / Bandos tassets / Bandos boots **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **7.9** | 2.0 | 2.0–15.6 | luck | ✓ | needs several |
-| 102 | Desert Treasure II: a unique from 2 different bosses | a unique from 2 different bosses | **7.6** | 1.9 | 1.9–15.1 | luck | ✓ | needs several |
-| 103 | Wilderness: a whole Odium ward or a whole Malediction ward (all 3 shards) | 1 of Odium shard 1 **and** 1 of Odium shard 2 **and** 1 of Odium shard 3 **or** 1 of Malediction shard 1 **and** 1 of Malediction shard 2 **and** 1 of Malediction shard 3 | **9.1** | 2.3 | 2.4–16.8 | luck | long | needs several |
-| 104 | Slayer bosses: a unique from 3 different bosses | a unique from 3 different bosses | **10.7** | 2.7 | 3.7–19.4 | luck | long | needs several |
-| 105 | Slayer monsters: a unique from 4 different monsters | a unique from 4 different bosses | **7.9** | 2.0 | 3.4–13.1 | luck | ✓ | needs several |
-| 106 | Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces | 1 of Dragon hunter wand / Tome of Earth (empty) **and** 1 of Glacial temotli **and** 2 of 9 uniques | **8.7** | 2.2 | 3.2–15.1 | luck | ✓ | needs several |
+| 99 | Revenants on a Krystilia task: a revenant weapon or an Amulet of avarice | 1 of Amulet of avarice / Craw's bow (u) / Viggora's chainmace (u) / Thammaron's sceptre (u) | **17.1** | 4.3 | 1.8–39.5 | luck | ✓ |  |
+| 100 | Doom of Mokhaiotl: 2 uniques | 2 of Avernic treads / Eye of Ayak (uncharged) / Mokhaiotl cloth | **12.3** | 3.1 | 1.9–26.8 | luck | short |  |
+| 101 | God Wars: a unique from each general (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) | **8.8** | 2.2 | 3.4–15.5 | luck | ✓ | needs several |
+| 102 | God Wars: a Bandos armour piece and an Armadyl armour piece | 1 of Bandos chestplate / Bandos tassets / Bandos boots **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **7.9** | 2.0 | 2.0–15.6 | luck | ✓ | needs several |
+| 103 | Desert Treasure II: a unique from 2 different bosses | a unique from 2 different bosses | **7.6** | 1.9 | 1.9–15.1 | luck | ✓ | needs several |
+| 104 | Wilderness: a whole Odium ward or a whole Malediction ward (all 3 shards) | 1 of Odium shard 1 **and** 1 of Odium shard 2 **and** 1 of Odium shard 3 **or** 1 of Malediction shard 1 **and** 1 of Malediction shard 2 **and** 1 of Malediction shard 3 | **9.1** | 2.3 | 2.4–16.8 | luck | long | needs several |
+| 105 | Slayer bosses: a unique from 3 different bosses | a unique from 3 different bosses | **10.7** | 2.7 | 3.7–19.4 | luck | long | needs several |
+| 106 | Slayer monsters: a unique from 4 different monsters | a unique from 4 different bosses | **7.9** | 2.0 | 3.4–13.1 | luck | ✓ | needs several |
+| 107 | Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces | 1 of Dragon hunter wand / Tome of Earth (empty) **and** 1 of Glacial temotli **and** 2 of 9 uniques | **8.7** | 2.2 | 3.2–15.1 | luck | ✓ | needs several |
 
-**106 tasks** over 66 bosses (14 family tasks) — 5 steady, 101 luck.
+**107 tasks** over 67 bosses (14 family tasks) — 5 steady, 102 luck.
 
 **Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):
 
@@ -206,6 +207,7 @@
 | Lizardman shamans | 180/h | Dragon warhammer 1/3000 — canyon guide 180/h; the guide text says 100–130 is more usual | — |
 | Basilisk Knights | 85/h | Basilisk jaw 1/1000 — on a basilisk task (1/5000 off task) | — |
 | Revenants (Wilderness) | 150/h | Ancient emblem 1/1467, Ancient totem 1/2200, Ancient statuette 1/4400, Ancient crystal 1/2933, Ancient medallion 1/8800, Ancient effigy 1/8800, Ancient relic 1/8800, Amulet of avarice 1/14667, Craw's bow (u) 1/29334, Viggora's chainmace (u) 1/29334, Thammaron's sceptre (u) 1/29334 | — |
+| Revenants (Krystilia task) (Wilderness) | 150/h | Amulet of avarice 1/2933, Craw's bow (u) 1/5867, Viggora's chainmace (u) 1/5867, Thammaron's sceptre (u) 1/5867 | — |
 | Guardians of the Rift | 30 reward searches/h | Catalytic talisman 1/200, Abyssal needle 1/300, Abyssal lantern 1/700, Abyssal red dye 1/1200, Abyssal green dye 1/1200, Abyssal blue dye 1/1200 — ~30 searches/h (wiki guide, 85 Runecraft) | Abyssal protector 1/4000 |
 | The Gauntlet | 10 runs/h | Crystal weapon seed 1/120, Crystal armour seed 1/120, Enhanced crystal weapon seed 1/2000 | Youngllef 1/2000 |
 | Chaos Fanatic (Wilderness) | 100/h | Odium shard 1 1/256, Malediction shard 1 1/256 | Pet chaos elemental 1/1000 |
