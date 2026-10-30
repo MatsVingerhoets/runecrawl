@@ -223,7 +223,12 @@ function hoursFor(task, bosses) {
   }
   return Infinity;
 }
-const runs = (t, bosses) => Array.from({ length: RUNS }, () => hoursFor(t, bosses)).sort((a, b) => a - b);
+/** Each task gets its own fixed random stream, so adding / removing other tasks never shifts its hours (owner review: only real changes show). */
+const seedOf = (str) => ([...str].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) % 2147483646) + 1;
+const runs = (t, bosses) => {
+  seed = seedOf(`${t.id}|${bosses.join(',')}`);
+  return Array.from({ length: RUNS }, () => hoursFor(t, bosses)).sort((a, b) => a - b);
+};
 const mean = (xs) => xs.reduce((a, c) => a + c, 0) / xs.length;
 const STATUS_FILE = 'art/task-pool-status.json';
 /** My note per task for the owner's review (what changed in the last retune), shown in the sheet beside theirs. */

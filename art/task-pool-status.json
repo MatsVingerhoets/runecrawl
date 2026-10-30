@@ -1,1 +1,342 @@
-{}
+{
+  "zulrah#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "zulrah#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "zulrah#3": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "vorkath#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "graardor#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "graardor#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "zilyana#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "zilyana#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "kreearra#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "kril#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "kril#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "kq#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "kq#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "muspah#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "muspah#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "vardorvis#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "vardorvis#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "duke#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "duke#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "leviathan#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "whisperer#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "whisperer#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "barrows#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "barrows#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "barrows#3": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "araxxor#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "araxxor#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "cerberus#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "cerberus#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "hydra#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "hydra#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "kraken#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "thermy#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "thermy#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "sire#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "sire#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "gg#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "gg#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "kbd#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "kbd#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "dks#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "dks#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "bears#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "bears#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "skeletons#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "skeletons#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "spiders#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "spiders#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "scorpia#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "crazyarch#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "tempoross#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "wintertodt#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "wintertodt#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "titans#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "doom#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "colosseum#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "cg#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "gauntlet#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "lunar#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "lunar#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "lunar#3": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "hueycoatl#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "hueycoatl#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "amoxliatl#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "sarachnis#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "maggot#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "madangel#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "gorilla#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "gorilla#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "tormented#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "gargoyle#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "kurask#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "cavehorror#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "wyvern#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "nex#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "yama#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "phosani#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "doom#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "gwd#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "gwd#2": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "dt2#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "wards#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "slayer#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "slayermon#1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "varlamore#1": {
+    "status": "Approved",
+    "notes": ""
+  }
+}

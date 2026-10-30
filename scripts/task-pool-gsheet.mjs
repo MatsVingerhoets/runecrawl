@@ -1,7 +1,7 @@
 // task-pool-01: two-way sync with the owner's review Google Sheet via the Sheets API (service account in the
 // GOOGLE_SERVICE_ACCOUNT_JSON env var, shared on the sheet as Editor).
 //   node scripts/task-pool-gsheet.mjs pull   → owner's Status + Notes into art/task-pool-status.json (lists changes)
-//   node scripts/task-pool-gsheet.mjs push   → pull, regenerate (task-pool-sim), write every task into the sheet
+//   node scripts/task-pool-gsheet.mjs push   → pull, regenerate (task-pool-sim), write my columns (never Status / Notes; --dry = preview)
 // Rows are keyed by task ID; Status + Notes are always pulled first, so a push never loses the owner's edits.
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -61,42 +61,88 @@ async function pull() {
   console.log(changes.length ? `changed:\n${changes.join('\n')}` : 'no changes');
 }
 
+/**
+ * Writes my tasks into the sheet WITHOUT touching the owner's Status / Notes (owner 2026-10-30: "stop undoing that whenever you
+ * change something, only remove the approved status from the rows you changed"). Rows keep their place; removed tasks' rows are
+ * deleted, new tasks appended — all in ONE batchUpdate, so edits the owner makes meanwhile stay where they are. A row counts as
+ * changed when its Task or Requirement text differs, or its hours move by more than CHANGED_HOURS; only then is an
+ * "Approved" cleared (Not approved / Discussing / Notes are never touched).
+ */
+const CHANGED_HOURS = 1; // ≈ 10 % of a room; unchanged tasks keep identical hours (fixed seed per task in the sim)
+const DRY = process.argv.includes('--dry'); // push --dry: show what would change, write nothing
 async function push() {
   await pull();
   execFileSync('node', ['scripts/task-pool-sim.mjs'], { stdio: 'ignore' });
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(XLSX);
   const ws = wb.getWorksheet(TAB);
-  const values = [];
-  ws.eachRow((row) => values.push(Array.from({ length: ws.columnCount }, (_, i) => row.getCell(i + 1).value ?? '')));
-  const widths = ws.columns.map((c) => Math.round((c.width ?? 10) * 7));
+  const mine = [];
+  ws.eachRow((row) => mine.push(Array.from({ length: ws.columnCount }, (_, i) => row.getCell(i + 1).value ?? '')));
+  const head = mine[0].map(String);
   const meta = await api('?fields=sheets(properties(sheetId,title),conditionalFormats)');
-  const sheet = meta.sheets.find((s) => s.properties.title === TAB);
+  const sheet = meta.sheets.find((x) => x.properties.title === TAB);
   if (!sheet) throw new Error(`no "${TAB}" tab in the sheet`);
   const sheetId = sheet.properties.sheetId;
-  const nRows = values.length, nCols = values[0].length;
+  const { values: theirs = [] } = await api(`/values/${encodeURIComponent(TAB)}!A1:Z1000?valueRenderOption=UNFORMATTED_VALUE`);
+  const sameLayout = theirs.length > 0 && head.every((h, i) => String(theirs[0][i] ?? '') === h) && (theirs[0].length ?? 0) <= head.length;
+  if (!sameLayout) throw new Error(`the sheet's columns differ from mine (${(theirs[0] ?? []).join(', ')}) — not writing; a layout change needs a one-off full rewrite`);
+
+  const col = (h) => head.indexOf(h);
+  const [ID, S, N, TASK, REQ, HOURS, WILD] = ['ID', 'Status', 'Notes', 'Task', 'Requirement', 'Team hours', 'Wilderness'].map(col);
+  const newById = new Map(mine.slice(1).map((r) => [String(r[ID]), r]));
+  const oldRows = theirs.slice(1).map((r, i) => ({ id: String(r[ID] ?? ''), row: i + 1, r }));
   const range = (r0, r1, c0, c1) => ({ sheetId, startRowIndex: r0, endRowIndex: r1, startColumnIndex: c0, endColumnIndex: c1 });
-  const colOf = (name) => values[0].indexOf(name);
-  const [B, L] = [colOf('Status'), values[0].findIndex((h) => h === 'Wilderness')];
+  const cell = (v) => ({ userEnteredValue: typeof v === 'number' ? { numberValue: v } : typeof v === 'boolean' ? { boolValue: v } : { stringValue: String(v) } });
+  const requests = [];
+  // 1. delete rows of tasks that no longer exist (and empty rows), bottom-up so indexes stay valid
+  const gone = oldRows.filter((o) => !newById.has(o.id));
+  for (const o of [...gone].sort((a, b) => b.row - a.row)) requests.push({ deleteDimension: { range: { sheetId, dimension: 'ROWS', startIndex: o.row, endIndex: o.row + 1 } } });
+  // 2. remaining rows keep their order; new tasks go to the bottom
+  const kept = oldRows.filter((o) => newById.has(o.id));
+  const added = [...newById.keys()].filter((id) => !kept.some((o) => o.id === id));
+  const order = [...kept.map((o) => ({ id: o.id, old: o.r })), ...added.map((id) => ({ id, old: null }))];
+  const status = JSON.parse(fs.readFileSync(STATUS_FILE, 'utf8'));
+  const changed = [], unapproved = [];
+  requests.push({ updateCells: { range: range(0, 1, 0, head.length), fields: 'userEnteredValue', rows: [{ values: head.map(cell) }] } });
+  order.forEach(({ id, old }, i) => {
+    const r = newById.get(id), row = i + 1;
+    const isChanged = !old || String(old[TASK]) !== String(r[TASK]) || String(old[REQ]) !== String(r[REQ]) || Math.abs(Number(old[HOURS]) - Number(r[HOURS])) > CHANGED_HOURS;
+    if (old && isChanged) changed.push(id);
+    // my columns: everything except Status and Notes
+    for (const [c0, c1] of [[0, Math.min(S, N)], [Math.max(S, N) + 1, head.length]]) {
+      if (c1 > c0) requests.push({ updateCells: { range: range(row, row + 1, c0, c1), fields: 'userEnteredValue', rows: [{ values: r.slice(c0, c1).map(cell) }] } });
+    }
+    if (!old) requests.push({ updateCells: { range: range(row, row + 1, Math.min(S, N), Math.max(S, N) + 1), fields: 'userEnteredValue', rows: [{ values: [cell(''), cell('')] }] } });
+    else if (isChanged && String(old[S]) === 'Approved') {
+      requests.push({ updateCells: { range: range(row, row + 1, S, S + 1), fields: 'userEnteredValue', rows: [{ values: [cell('')] }] } });
+      unapproved.push(id);
+      if (status[id]) status[id].status = '';
+    }
+  });
+  const nRows = order.length + 1, nCols = head.length;
   const fill = (hex) => ({ backgroundColor: { red: parseInt(hex.slice(0, 2), 16) / 255, green: parseInt(hex.slice(2, 4), 16) / 255, blue: parseInt(hex.slice(4, 6), 16) / 255 } });
-  const statusCol = String.fromCharCode(65 + B);
-  const requests = [
+  const statusCol = String.fromCharCode(65 + S);
+  requests.push(
     ...(sheet.conditionalFormats ?? []).map(() => ({ deleteConditionalFormatRule: { sheetId, index: 0 } })),
-    { updateCells: { range: range(0, 1000, 0, 26), fields: 'userEnteredValue,dataValidation' } },
-    { updateCells: { range: range(0, nRows, 0, nCols), fields: 'userEnteredValue', rows: values.map((r) => ({ values: r.map((v) => ({ userEnteredValue: typeof v === 'number' ? { numberValue: v } : typeof v === 'boolean' ? { boolValue: v } : { stringValue: String(v) } })) })) } },
-    { setDataValidation: { range: range(1, nRows, B, B + 1), rule: { condition: { type: 'ONE_OF_LIST', values: STATUSES.map((userEnteredValue) => ({ userEnteredValue })) }, showCustomUi: true, strict: true } } },
-    { setDataValidation: { range: range(1, nRows, L, L + 1), rule: { condition: { type: 'BOOLEAN' } } } },
-    ...[['Approved', 'C6EFCE'], ['Not approved', 'FFC7CE'], ['Discussing', 'FFE0B2']].map(([s, hex], index) => ({
-      addConditionalFormatRule: { index, rule: { ranges: [range(1, nRows, 0, nCols)], booleanRule: { condition: { type: 'CUSTOM_FORMULA', values: [{ userEnteredValue: `=$${statusCol}2="${s}"` }] }, format: fill(hex) } } },
+    { setDataValidation: { range: range(1, nRows, S, S + 1), rule: { condition: { type: 'ONE_OF_LIST', values: STATUSES.map((userEnteredValue) => ({ userEnteredValue })) }, showCustomUi: true, strict: true } } },
+    { setDataValidation: { range: range(1, nRows, WILD, WILD + 1), rule: { condition: { type: 'BOOLEAN' } } } },
+    ...[['Approved', 'C6EFCE'], ['Not approved', 'FFC7CE'], ['Discussing', 'FFE0B2']].map(([st, hex], index) => ({
+      addConditionalFormatRule: { index, rule: { ranges: [range(1, nRows, 0, nCols)], booleanRule: { condition: { type: 'CUSTOM_FORMULA', values: [{ userEnteredValue: `=$${statusCol}2="${st}"` }] }, format: fill(hex) } } },
     })),
     { repeatCell: { range: range(0, 1, 0, nCols), cell: { userEnteredFormat: { textFormat: { bold: true }, ...fill('D9D9D9'), wrapStrategy: 'WRAP', verticalAlignment: 'TOP' } }, fields: 'userEnteredFormat(textFormat,backgroundColor,wrapStrategy,verticalAlignment)' } },
     { repeatCell: { range: range(1, nRows, 0, nCols), cell: { userEnteredFormat: { wrapStrategy: 'WRAP', verticalAlignment: 'TOP' } }, fields: 'userEnteredFormat(wrapStrategy,verticalAlignment)' } },
-    { repeatCell: { range: range(1, nRows, L, L + 1), cell: { userEnteredFormat: { horizontalAlignment: 'CENTER' } }, fields: 'userEnteredFormat.horizontalAlignment' } },
-    { updateSheetProperties: { properties: { sheetId, gridProperties: { frozenRowCount: 1 } }, fields: 'gridProperties.frozenRowCount' } },
-    ...widths.map((pixelSize, i) => ({ updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: i, endIndex: i + 1 }, properties: { pixelSize }, fields: 'pixelSize' } })),
-  ];
-  await api(':batchUpdate', { method: 'POST', body: JSON.stringify({ requests }) });
-  console.log(`pushed ${nRows - 1} tasks to https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`);
+    { repeatCell: { range: range(1, nRows, WILD, WILD + 1), cell: { userEnteredFormat: { horizontalAlignment: 'CENTER' } }, fields: 'userEnteredFormat.horizontalAlignment' } },
+  );
+  if (DRY) console.log('DRY RUN — nothing written');
+  else {
+    await api(':batchUpdate', { method: 'POST', body: JSON.stringify({ requests }) });
+    fs.writeFileSync(STATUS_FILE, `${JSON.stringify(status, null, 2)}\n`);
+  }
+  console.log(`pushed ${order.length} tasks to https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`);
+  console.log(`  removed: ${gone.map((o) => o.id || '(empty row)').join(', ') || '—'}`);
+  console.log(`  new: ${added.join(', ') || '—'}`);
+  console.log(`  changed: ${changed.join(', ') || '—'}`);
+  console.log(`  approval cleared (changed rows only): ${unapproved.join(', ') || '—'}`);
 }
 
 const cmd = process.argv[2];
