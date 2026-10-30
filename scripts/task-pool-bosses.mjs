@@ -100,6 +100,9 @@ export const BOSSES = {
   cavehorror: { name: 'Cave horrors', kph: 300, mmg: true, drops: { 'Black mask (10)': 1 / 512 }, note: 'slayer task' },
   wyvern: { name: 'Skeletal Wyverns', kph: 90, mmg: true, drops: { 'Granite legs': 1 / 512, 'Dragon platelegs': 1 / 512, 'Dragon plateskirt': 1 / 512, 'Draconic visage': 1 / 10000 }, note: 'slayer task' },
   darkbeast: { name: 'Dark beasts', kph: 115, realRate: true, drops: { 'Dark bow': 1 / 512 }, note: '115 kills/h = median of 1,082 tracked players (mystix.app, Dark beasts task) — real players, so no ×1.5; 90 Slayer' },
+  armzombie: { name: "Armoured zombies (Zemouregal's Fort)", kph: 278, realRate: true, drops: { 'Broken zombie axe': 1 / 600, 'Broken zombie helmet': 1 / 600 }, note: '278 kills/h = mystix.app median for the Zombies task (all zombies — armoured ones are tougher; owner 2026-10-30: these sources are accurate); The Curse of Arrav' },
+  tzhaarket: { name: 'TzHaar-Ket', kph: 239, realRate: true, drops: { 'Tzhaar-ket-om': 1 / 512, 'Toktz-ket-xil': 1 / 512, 'Obsidian cape': 1 / 512, 'Obsidian helmet': 1 / 2000, 'Obsidian platebody': 1 / 2000, 'Obsidian platelegs': 1 / 2000 }, note: '239 kills/h = mystix.app median for the TzHaar task (owner: accurate enough); obsidian armour only from the level-221 Ket' },
+  ancientwyvern: { name: 'Ancient Wyverns', kph: 81, realRate: true, drops: { 'Granite longsword': 1 / 600, 'Granite boots': 1 / 600, 'Wyvern visage': 1 / 10000 }, note: '81 kills/h = mystix.app median for the Fossil Island wyverns task (all four wyverns — ancients are the slowest)' },
   amoxliatl: { name: 'Amoxliatl', kph: 85, drops: { 'Pendant of Ates (inert)': 1 / 25, 'Glacial temotli': 1 / 100 }, pet: 'Moxi', petRate: 1 / 3000 },
   // Clue caskets (owner 2026-10-30: any scroll source counts; no caskets stacked or kept from before the event — Dink's
   // clue section). One "kill" = one casket; rates are per casket ≈ 1-(1-p)^avg rolls (Reward casket (tier) pages).
