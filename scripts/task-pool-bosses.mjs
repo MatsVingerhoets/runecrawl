@@ -43,7 +43,7 @@ export const BOSSES = {
   whisperer: { name: 'The Whisperer', kph: 22, vestige: { item: 'Bellator vestige', progress: 3 / 512 }, drops: { 'Chromium ingot': 3 / 512, "Siren's staff": 1 / 512, 'Virtus mask': 1 / 1536, 'Virtus robe top': 1 / 1536, 'Virtus robe bottom': 1 / 1536, 'Shadow quartz': 1 / 209.3 }, pet: 'Wisp', petRate: 1 / 2000 },
   cg: { name: 'Corrupted Gauntlet', kph: 7.2, unit: 'runs', drops: { 'Crystal weapon seed': 1 / 50, 'Crystal armour seed': 1 / 50, 'Enhanced crystal weapon seed': 1 / 400 }, pet: 'Youngllef', petRate: 1 / 800 },
   // Callisto / Vet'ion / Venenatis (owner 2026-10-30): done as a TEAM, deep Wilderness; group kills split ONE loot by damage
-  // (OSRS Wiki). team kph = 2× the wiki's solo money-making rate (25 / 37 / 26 kills/h) — my estimate, to confirm.
+  // (OSRS Wiki). team kph = 2× the wiki's solo money-making rate (25 / 37 / 26 kills/h) — owner 2026-10-30: "sounds about right".
   // Artio / Calvar'ion / Spindel stay solo.
   callisto: { name: 'Callisto', kph: 50, team: true, wild: true, drops: { 'Claws of Callisto': 1 / 196, 'Dragon 2h sword': 1 / 256, 'Dragon pickaxe': 1 / 256, 'Voidwaker hilt': 1 / 360, 'Tyrannical ring': 1 / 512 }, pet: 'Callisto cub', petRate: 1 / 1500 },
   vetion: { name: "Vet'ion", kph: 74, team: true, wild: true, drops: { "Skull of Vet'ion": 1 / 196, 'Dragon 2h sword': 1 / 256, 'Dragon pickaxe': 1 / 256, 'Voidwaker blade': 1 / 360, 'Ring of the gods': 1 / 512 }, pet: "Vet'ion Jr.", petRate: 1 / 1500 },
