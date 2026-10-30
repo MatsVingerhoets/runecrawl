@@ -99,6 +99,7 @@ export const BOSSES = {
   kurask: { name: 'Kurasks', kph: 180, mmg: true, drops: { 'Leaf-bladed sword': 1 / 384, 'Mystic robe top (light)': 1 / 512, 'Leaf-bladed battleaxe': 1 / 1026, 'Kurask head': 1 / 3000 }, note: 'slayer task' },
   cavehorror: { name: 'Cave horrors', kph: 300, mmg: true, drops: { 'Black mask (10)': 1 / 512 }, note: 'slayer task' },
   wyvern: { name: 'Skeletal Wyverns', kph: 90, mmg: true, drops: { 'Granite legs': 1 / 512, 'Dragon platelegs': 1 / 512, 'Dragon plateskirt': 1 / 512, 'Draconic visage': 1 / 10000 }, note: 'slayer task' },
+  darkbeast: { name: 'Dark beasts', kph: 115, realRate: true, drops: { 'Dark bow': 1 / 512 }, note: '115 kills/h = median of 1,082 tracked players (mystix.app, Dark beasts task) — real players, so no ×1.5; 90 Slayer' },
   amoxliatl: { name: 'Amoxliatl', kph: 85, drops: { 'Pendant of Ates (inert)': 1 / 25, 'Glacial temotli': 1 / 100 }, pet: 'Moxi', petRate: 1 / 3000 },
   // Clue caskets (owner 2026-10-30: any scroll source counts; no caskets stacked or kept from before the event — Dink's
   // clue section). One "kill" = one casket; rates are per casket ≈ 1-(1-p)^avg rolls (Reward casket (tier) pages).

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { BOSSES } from './task-pool-bosses.mjs';
 
 const PAGES = {
+  darkbeast: 'Dark beast',
   zulrah: 'Zulrah', vorkath: 'Vorkath', graardor: 'General Graardor', kq: 'Kalphite Queen', muspah: 'Phantom Muspah',
   vardorvis: 'Vardorvis', duke: 'Duke Sucellus', rex: 'Dagannoth Rex', barrows: 'Chest (Barrows)', araxxor: 'Araxxor',
   zilyana: 'Commander Zilyana', kreearra: "Kree'arra", kril: "K'ril Tsutsaroth", nex: 'Nex', cerberus: 'Cerberus',
