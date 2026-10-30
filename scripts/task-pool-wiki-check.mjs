@@ -15,13 +15,17 @@ const PAGES = {
   spindel: 'Spindel', chaosele: 'Chaos Elemental', scorpia: 'Scorpia', tempoross: ['Tempoross', 'Tempoross reward pool'],
   wintertodt: 'Supply crate (Wintertodt)', titans: ['Royal Titans', 'Royal titans drops'], doom: 'Doom of Mokhaiotl', yama: 'Yama',
   colosseum: ['Fortis Colosseum', 'Fortis Colosseum rewards'], dks: ['Dagannoth Rex', 'Dagannoth Prime', 'Dagannoth Supreme'], lunar: 'Lunar Chest', hueycoatl: 'The Hueycoatl', amoxliatl: 'Amoxliatl',
-  gauntlet: 'The Gauntlet', fanatic: 'Chaos Fanatic', crazyarch: 'Crazy archaeologist', maggot: 'Maggot King', madangel: 'Mad angel',
+  phosani: "Phosani's Nightmare", gauntlet: 'The Gauntlet', fanatic: 'Chaos Fanatic', crazyarch: 'Crazy archaeologist', maggot: 'Maggot King', madangel: 'Mad angel',
   gorilla: 'Demonic gorilla', tormented: 'Tormented Demon', gargoyle: 'Gargoyle', kurask: 'Kurask', cavehorror: 'Cave horror', wyvern: 'Skeletal Wyvern',
 };
 /** Checked by hand where the page's format defeats the parser (2026-10-29). */
 const MANUAL = {
   hydra: 'rates are {{#expr}} formulas on the page: 180 / 512 / 1000 / 2000 corrected for the rolls before them ≈ ours',
   sire: 'the Sire drops an Unsired 1/100; Unsired page rates × 1/100 = ours (bludgeon: any piece 62/128, duplicate-protected)',
+  graardor: 'per kill = the general + 3 bodyguards: shards 1/762 + 3 × 1/1524, armour 1/381 + 3 × 1/16256 (bodyguard pages)',
+  zilyana: 'per kill = the general + 3 bodyguards: shards 1/762 + 3 × 1/1524, Saradomin sword 1/127 + 3 × 1/5376.3',
+  kreearra: 'per kill = the general + 3 bodyguards: shards 1/762 + 3 × 1/1524, armour 1/381 + 3 × 1/16129',
+  kril: 'per kill = the general + 3 bodyguards: shards 1/762 + 3 × 1/1524, Zamorakian spear 1/127 + 3 × 1/5376.3',
   titans: "drops transcluded from each titan's page; looting one titan per kill (player's choice): its crown 1/75, Giantsoul amulet 1/16 → any crown 2/150 per kill",
   dks: 'one trip kills all three kings: rings / Seercull / Mud battlestaff 1/128 from their king, a Dragon axe 1/128 from each (3/128), any of the 3 pets 1/5000 each',
   colosseum: 'per-wave reward tables; ours = the chance per full run over waves 4–12 (research 2026-10-29), Sunfire duplicate-protected',

@@ -3,8 +3,8 @@
   "zulrah#2": "Was: a Tanzanite fang and a Magic fang, or a Serpentine visage",
   "zulrah#3": "New (2026-10-29: more, smaller rooms)",
   "vorkath#1": "Was: 6 Vorkath's heads",
-  "graardor#1": "Was: 3 armour pieces and a godsword shard",
-  "graardor#2": "New (2026-10-29: more, smaller rooms)",
+  "graardor#1": "Was: 2 armour pieces and a godsword shard. Now counts the 3 bodyguards' drops too (owner 2026-10-30): shards come 2.5\u00d7 as often, so 2 shards",
+  "graardor#2": "Was: 3 Bandos armour pieces and a shard (10\u201314 h). Either/or is why it's quick: the team finishes on whichever comes first, the hilt or the 4th piece",
   "zilyana#1": "Was: an Armadyl crossbow and a Saradomin hilt, or 7 Saradomin swords",
   "zilyana#2": "New (2026-10-29: more, smaller rooms)",
   "kreearra#1": "Was: 3 different armour pieces, or an Armadyl hilt",
@@ -61,11 +61,9 @@
   "wintertodt#2": "Was: 2 Pyromancer pieces, or a Tome of Fire",
   "titans#1": "Was: 7 staff crowns. Duo boss (owner 2026-10-30): one loot per kill shared by 2 players, so every drop costs twice the player-hours",
   "doom#1": "Was: 2 uniques",
-  "yama#1": "Duo boss (owner 2026-10-30): one loot per kill shared by 2 players \u2192 19 h, too big for a room. Same group as Nex: hard content, waiting for your A/B/C",
   "colosseum#1": "Was: 2 different Sunfire pieces and an Echo crystal",
   "cg#1": "Was: 2 crystal seeds",
   "gauntlet#1": "New (2026-10-29: more, smaller rooms)",
-  "nex#1": "Was: 1 unique",
   "lunar#1": "Was: 8 uniques",
   "lunar#2": "Was: 2 Moon weapons and 2 armour pieces",
   "lunar#3": "New (2026-10-29: more, smaller rooms)",
@@ -89,5 +87,9 @@
   "wards#1": "New (2026-10-29: more, smaller rooms)",
   "slayer#1": "New (2026-10-29: more, smaller rooms)",
   "slayermon#1": "New (2026-10-29: more, smaller rooms)",
-  "varlamore#1": "New (2026-10-29: more, smaller rooms)"
+  "varlamore#1": "New (2026-10-29: more, smaller rooms)",
+  "nex#c1": "Crypt (owner 2026-10-30): too big for a Monster Room. Was the Monster Room task \"Nex: a unique\" (11.4 h)",
+  "yama#c1": "Crypt (owner 2026-10-30): duo boss, ~19 h. Was a Monster Room task",
+  "phosani#c1": "Crypt, new: any unique \u2248 1/111 per kill",
+  "doom#c1": "Crypt, new. Doom also keeps its Monster Room task \"a unique\" (8 h)"
 }

@@ -10,6 +10,9 @@ const REAL = 1.5; // event players take ~1.5× the EHB time (EHB = maxed + effic
 // player-hours per room. Owner 2026-10-29: smaller rooms, more of them — the board grows ≈ 1.5× (9×9 / 7×10 / 12×6, path ≈ 1.4×),
 // so rooms shrink from 10–14 h to 7–10 h for the same event length.
 const TARGET = [7, 10];
+/** Crypts (§7a): optional, the team chooses to enter and is held until done; ~2–3× a Monster Room (owner 2026-10-30: the
+ * hard content that does not fit a room — Nex, Yama — goes here). */
+const CRYPT_TARGET = [15, 25];
 const WILD_TARGET = [6, 8.5]; // Wilderness bosses ≈ 15 % shorter (owner 2026-10-29: "make wilderness a bit more forgiving")
 const TEAM = 4; // team bosses: a kill costs this many players' time (owner 2026-10-29: 4-player teams)
 const RUNS = 4000;
@@ -42,6 +45,8 @@ const from = (boss, r) => ({ ...r, from: boss });
 const fromBosses = (n, items) => ({ items, count: n, bosses: true });
 /** id = '<boss or family>#<n>': stable across retunes, so the owner's review status (art/task-pool-status.json) stays attached. */
 const task = (id, title, ...options) => ({ id, boss: id.split('#')[0], title, options });
+const cryptTask = (id, title, ...options) => ({ ...task(id, title, ...options), crypt: true });
+const targetOf = (t) => (t.crypt ? CRYPT_TARGET : members(t.boss).every((k) => BOSSES[k].wild) ? WILD_TARGET : TARGET);
 const BANDOS_ARMOUR = ['Bandos chestplate', 'Bandos tassets', 'Bandos boots'];
 const ARMA_ARMOUR = ['Armadyl helmet', 'Armadyl chestplate', 'Armadyl chainskirt'];
 const GS_SHARDS = ['Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'];
@@ -67,7 +72,7 @@ const TASKS = [
   task('zulrah#2', 'Zulrah: a Tanzanite fang or a Magic fang', [need(['Tanzanite fang', 'Magic fang'])]),
   task('zulrah#3', 'Zulrah: a Serpentine visage or an Uncut onyx', [need(['Serpentine visage', 'Uncut onyx'])]),
   task('vorkath#1', "Vorkath: 4 Vorkath's heads", [need("Vorkath's head", 4)]),
-  task('graardor#1', 'Bandos: 2 armour pieces and a godsword shard', [need(BANDOS_ARMOUR, 2), need(GS_SHARDS)]),
+  task('graardor#1', 'Bandos: 2 armour pieces and 2 godsword shards', [need(BANDOS_ARMOUR, 2), need(GS_SHARDS, 2)]),
   task('graardor#2', 'Bandos: a Bandos hilt, or 4 armour pieces', [need('Bandos hilt')], [need(BANDOS_ARMOUR, 4)]),
   task('zilyana#1', "Commander Zilyana: an Armadyl crossbow or a Saradomin hilt, and a Saradomin's light", [need(['Armadyl crossbow', 'Saradomin hilt']), need("Saradomin's light")]),
   task('zilyana#2', "Commander Zilyana: 2 Saradomin swords and a Saradomin's light", [need('Saradomin sword', 2), need("Saradomin's light")]),
@@ -125,11 +130,9 @@ const TASKS = [
   task('wintertodt#2', 'Wintertodt: a Pyromancer piece and Warm gloves', [need(BOSSES.wintertodt.set.pieces), need('Warm gloves')]),
   task('titans#1', 'Royal Titans: 2 staff crowns', [need(['Fire element staff crown', 'Ice element staff crown'], 2)]),
   task('doom#1', 'Doom of Mokhaiotl: a unique', [need(all('doom'))]),
-  task('yama#1', 'Yama: an Oathplate piece or a Soulflame horn', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs', 'Soulflame horn'])]),
   task('colosseum#1', 'Fortis Colosseum: a Sunfire piece and an Echo crystal', [need(BOSSES.colosseum.set.pieces), need('Echo crystal')]),
   task('cg#1', 'Corrupted Gauntlet: 2 crystal seeds, or an Enhanced crystal weapon seed', [need(['Crystal weapon seed', 'Crystal armour seed'], 2)], [need('Enhanced crystal weapon seed')]),
   task('gauntlet#1', 'The Gauntlet: a crystal seed', [need(['Crystal weapon seed', 'Crystal armour seed', 'Enhanced crystal weapon seed'])]),
-  task('nex#1', 'Nex: a unique', [need(all('nex'))]),
   task('lunar#1', 'Moons of Peril: 5 uniques', [need(all('lunar'), 5)]),
   task('lunar#2', 'Moons of Peril: a Moon weapon and 2 armour pieces', [need(MOON_WEAPONS), need(without('lunar', ...MOON_WEAPONS), 2)]),
   task('lunar#3', 'Moons of Peril: a piece from each Moon (Blood, Blue and Eclipse)', [need(MOON_SET('Blood')), need(MOON_SET('Blue')), need(MOON_SET('Eclipse'))]),
@@ -146,6 +149,11 @@ const TASKS = [
   task('kurask#1', 'Kurasks: a Leaf-bladed sword and a Leaf-bladed battleaxe', [need('Leaf-bladed sword'), need('Leaf-bladed battleaxe')]),
   task('cavehorror#1', 'Cave horrors: 3 Black masks', [need('Black mask (10)', 3)]),
   task('wyvern#1', 'Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt', [need('Granite legs'), need(['Dragon platelegs', 'Dragon plateskirt'])]),
+  // Crypt tasks (owner 2026-10-30): hard content too big for a 7–10 h room — the optional crypt behind the bone door
+  cryptTask('nex#c1', 'Nex: 2 uniques', [need(all('nex'), 2)]),
+  cryptTask('yama#c1', 'Yama: an Oathplate piece or a Soulflame horn', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs', 'Soulflame horn'])]),
+  cryptTask('phosani#c1', "Phosani's Nightmare: a unique", [need(without('phosani', 'Jar of Dreams'))]),
+  cryptTask('doom#c1', 'Doom of Mokhaiotl: 3 uniques', [need(all('doom'), 3)]),
   // families (owner 2026-10-29, option B): drops from any member count; the room shows one member's sprite
   task('gwd#1', "God Wars: a unique from each general (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS))))]),
   task('gwd#2', 'God Wars: a Bandos armour piece and an Armadyl armour piece', [need(BANDOS_ARMOUR), need(ARMA_ARMOUR)]),
@@ -254,7 +262,7 @@ let md = `# Monster Room task pool — first draft (task-pool-01, ${new Date().t
 |---|---|---|---|---|---|---|---|---|
 `;
 rows.forEach((r, i) => {
-  const [lo, hi] = members(r.t.boss).every((k) => BOSSES[k].wild) ? WILD_TARGET : TARGET, ok = r.real >= lo && r.real <= hi;
+  const [lo, hi] = targetOf(r.t), ok = r.real >= lo && r.real <= hi;
   md += `| ${i + 1} | ${r.t.title} | ${r.t.options.map((o) => o.map(req).join(' **and** ')).join(' **or** ')} | **${fmt(r.real)}** | ${fmt(r.real / TEAM)} | ${fmt(r.p10)}–${fmt(r.p90)} | ${r.steady ? 'steady' : 'luck'} | ${ok ? '✓' : r.real < lo ? 'short' : 'long'} | ${r.solo === null ? '' : r.solo === Infinity ? 'needs several' : r.route ? `${fmt(r.solo)} — teams just do ${r.route}` : fmt(r.solo)} |\n`;
 });
 const nSteady = rows.filter((r) => r.steady).length;
@@ -291,6 +299,7 @@ async function writeXlsx(file) {
     { header: 'Status', key: 'status', width: 14 },
     { header: 'Notes', key: 'notes', width: 40 },
     { header: "Claude's note", key: 'mine', width: 44 },
+    { header: 'Room', key: 'room', width: 13 },
     { header: 'Boss', key: 'boss', width: 24 },
     { header: 'Task', key: 'task', width: 60 },
     { header: 'Requirement', key: 'req', width: 60 },
@@ -303,7 +312,7 @@ async function writeXlsx(file) {
     { header: 'Pet also completes it', key: 'pet', width: 34 },
   ];
   rows.forEach((r) => ws.addRow({
-    id: r.t.id, status: status[r.t.id]?.status ?? '', notes: status[r.t.id]?.notes ?? '', mine: CHANGES[r.t.id] ?? '',
+    id: r.t.id, status: status[r.t.id]?.status ?? '', notes: status[r.t.id]?.notes ?? '', mine: CHANGES[r.t.id] ?? '', room: r.t.crypt ? 'Crypt' : 'Monster Room',
     boss: FAMILIES[r.t.boss]?.name ?? BOSSES[r.t.boss].name, task: r.t.title, req: r.t.options.map((o) => o.map(req).join(' and ')).join(' OR '),
     hours: +r.real.toFixed(1), pp: +(r.real / TEAM).toFixed(1), p10: +r.p10.toFixed(1), p90: +r.p90.toFixed(1), kind: r.steady ? 'steady' : 'luck',
     wild: members(r.t.boss).every((k) => BOSSES[k].wild), // TRUE/FALSE: Google Sheets turns the column into checkboxes (Insert → Checkbox) pet: members(r.t.boss).map((k) => BOSSES[k].pet).filter(Boolean).join(' / '),
@@ -315,7 +324,7 @@ async function writeXlsx(file) {
   ws.autoFilter = { from: 'A1', to: `${lastCol}${last}` };
   for (let i = 2; i <= last; i++) {
     ws.getCell(`B${i}`).dataValidation = { type: 'list', allowBlank: true, formulae: ['"Approved,Not approved,Discussing"'] };
-    for (const c of ['C', 'D', 'F', 'G']) ws.getCell(`${c}${i}`).alignment = { wrapText: true, vertical: 'top' };
+    for (const c of ['notes', 'mine', 'task', 'req'].map((k) => ws.getColumn(k).letter)) ws.getCell(`${c}${i}`).alignment = { wrapText: true, vertical: 'top' };
     ws.getCell(`${wildCol}${i}`).alignment = { horizontal: 'center', vertical: 'top' };
   }
   const tint = (argb) => ({ type: 'pattern', pattern: 'solid', bgColor: { argb }, fgColor: { argb } });
@@ -333,7 +342,7 @@ async function writeXlsx(file) {
     'RuneCrawl — Monster Room task pool (generated by scripts/task-pool-sim.mjs; do not add or remove rows, only Status + Notes are read back).',
     'Status: pick Approved (green), Not approved (red) or Discussing (orange). Notes: anything you want me to change.',
     `Team hours = player-hours for the team to finish the task (WOM EHB kill rates × ${REAL} for event players); per player = ÷ ${TEAM} when all work the room.`,
-    `Target ${TARGET[0]}–${TARGET[1]} h per room, Wilderness ${WILD_TARGET[0]}–${WILD_TARGET[1]} h. Lucky / unlucky 10 %: the fastest / slowest tenth of teams.`,
+    `Target ${TARGET[0]}–${TARGET[1]} h per Monster Room, Wilderness ${WILD_TARGET[0]}–${WILD_TARGET[1]} h, Crypt ${CRYPT_TARGET[0]}–${CRYPT_TARGET[1]} h. Lucky / unlucky 10 %: the fastest / slowest tenth of teams.`,
     'steady = even progress (many common drops); luck = a rare drop decides it. The boss pet always completes the task.',
     'To let me see your changes: share it as a Google Sheet (anyone with the link can view) and send me the link, or attach the saved .xlsx in chat.',
   ].forEach((t) => help.addRow([t]));
