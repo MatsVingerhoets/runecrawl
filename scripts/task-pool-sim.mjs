@@ -112,7 +112,7 @@ const TASKS = [
   task('kbd#2', 'King Black Dragon: 6 Kbd heads', [need('Kbd heads', 6)]),
   task('dks#1', 'Dagannoth Kings: one of each ring', [...DK_RINGS.map((n) => need(n))]),
   task('dks#2', 'Dagannoth Kings: 6 rings', [need(DK_RINGS, 6)]),
-  task('callisto#1', 'Callisto: a Tyrannical ring and 2 Voidwaker hilts', [need('Tyrannical ring'), need('Voidwaker hilt', 2)]),
+  task('callisto#1', 'Callisto: all 5 uniques (Claws, Voidwaker hilt, Tyrannical ring, Dragon pickaxe, Dragon 2h sword)', [need('Claws of Callisto'), need('Voidwaker hilt'), need('Tyrannical ring'), need('Dragon pickaxe'), need('Dragon 2h sword')]),
   task('vetion#1', "Vet'ion: a Skull of Vet'ion and a Dragon pickaxe", [need("Skull of Vet'ion"), need('Dragon pickaxe')]),
   task('vetion#2', "Vet'ion: a Voidwaker blade or a Ring of the gods, and a Dragon 2h sword", [need(['Voidwaker blade', 'Ring of the gods']), need('Dragon 2h sword')]),
   task('venenatis#1', 'Venenatis: Fangs of Venenatis and a Voidwaker gem', [need('Fangs of Venenatis'), need('Voidwaker gem')]),
