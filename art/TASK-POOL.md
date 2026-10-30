@@ -90,14 +90,14 @@
 | 75 | Nex: 2 uniques | 2 of 6 uniques | **21.9** | 5.5 | 5.4–44.0 | luck | ✓ |  |
 | 76 | Yama: an Oathplate piece or a Soulflame horn | 1 of Oathplate helm / Oathplate chest / Oathplate legs / Soulflame horn | **18.8** | 4.7 | 2.0–43.2 | luck | ✓ |  |
 | 77 | Phosani's Nightmare: a unique | 1 of 8 uniques | **15.5** | 3.9 | 1.7–35.3 | luck | ✓ |  |
-| 78 | Doom of Mokhaiotl: 3 uniques | 3 of Avernic treads / Eye of Ayak (uncharged) / Mokhaiotl cloth | **15.0** | 3.7 | 1.9–32.2 | luck | short |  |
-| 79 | God Wars: a unique from each general (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) | **8.9** | 2.2 | 3.6–15.9 | luck | ✓ | needs several |
-| 80 | God Wars: a Bandos armour piece and an Armadyl armour piece | 1 of Bandos chestplate / Bandos tassets / Bandos boots **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **7.8** | 2.0 | 2.0–15.4 | luck | ✓ | needs several |
-| 81 | Desert Treasure II: a unique from 2 different bosses | a unique from 2 different bosses | **8.6** | 2.1 | 2.1–17.1 | luck | ✓ | needs several |
-| 82 | Wilderness: a whole Odium ward or a whole Malediction ward (all 3 shards) | 1 of Odium shard 1 **and** 1 of Odium shard 2 **and** 1 of Odium shard 3 **or** 1 of Malediction shard 1 **and** 1 of Malediction shard 2 **and** 1 of Malediction shard 3 | **9.2** | 2.3 | 2.6–16.9 | luck | long | needs several |
-| 83 | Slayer bosses: a unique from 3 different bosses | a unique from 3 different bosses | **10.7** | 2.7 | 3.6–19.4 | luck | long | needs several |
-| 84 | Slayer monsters: a unique from 4 different monsters | a unique from 4 different bosses | **7.8** | 2.0 | 3.5–13.2 | luck | ✓ | needs several |
-| 85 | Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces | 1 of Dragon hunter wand / Tome of Earth (empty) **and** 1 of Glacial temotli **and** 2 of 9 uniques | **8.6** | 2.2 | 3.3–15.0 | luck | ✓ | needs several |
+| 78 | Doom of Mokhaiotl: 2 uniques | 2 of Avernic treads / Eye of Ayak (uncharged) / Mokhaiotl cloth | **12.3** | 3.1 | 1.7–26.5 | luck | short |  |
+| 79 | God Wars: a unique from each general (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) | **8.9** | 2.2 | 3.5–15.3 | luck | ✓ | needs several |
+| 80 | God Wars: a Bandos armour piece and an Armadyl armour piece | 1 of Bandos chestplate / Bandos tassets / Bandos boots **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **8.0** | 2.0 | 2.0–15.8 | luck | ✓ | needs several |
+| 81 | Desert Treasure II: a unique from 2 different bosses | a unique from 2 different bosses | **8.6** | 2.1 | 2.1–16.8 | luck | ✓ | needs several |
+| 82 | Wilderness: a whole Odium ward or a whole Malediction ward (all 3 shards) | 1 of Odium shard 1 **and** 1 of Odium shard 2 **and** 1 of Odium shard 3 **or** 1 of Malediction shard 1 **and** 1 of Malediction shard 2 **and** 1 of Malediction shard 3 | **9.3** | 2.3 | 2.4–17.3 | luck | long | needs several |
+| 83 | Slayer bosses: a unique from 3 different bosses | a unique from 3 different bosses | **10.7** | 2.7 | 3.6–19.5 | luck | long | needs several |
+| 84 | Slayer monsters: a unique from 4 different monsters | a unique from 4 different bosses | **7.8** | 2.0 | 3.5–13.1 | luck | ✓ | needs several |
+| 85 | Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces | 1 of Dragon hunter wand / Tome of Earth (empty) **and** 1 of Glacial temotli **and** 2 of 9 uniques | **8.7** | 2.2 | 3.3–15.0 | luck | ✓ | needs several |
 
 **85 tasks** over 53 bosses (13 family tasks) — 2 steady, 83 luck.
 

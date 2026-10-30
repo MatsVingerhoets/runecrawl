@@ -66,3 +66,5 @@ Acceptance criteria:
 2026-10-30: owner: team kph 2× solo "sounds about right"; owner is reviewing the rest of the sheet.
 
 2026-10-30: owner: (1) each big Wilderness boss and its solo version are ONE task, the team picks which → families bears (Callisto+Artio), skeletons (Vet'ion+Calvar'ion), spiders (Venenatis+Spindel), 2 tasks each (7.2–8.2 h, mostly via the solo boss); 'a unique from 2 pairs' dropped (12 h). (2) Slayer-task bosses (wiki: Cerberus, Hydra, Kraken, Thermy, Sire, GG, Araxxor) get +50 % time for getting the task (`slayer: true`, SLAYER 1.5) → their tasks ~⅓ smaller; hydra#3 and gg#3 dropped. Pool now 81 Monster Room + 4 Crypt tasks. Slightly out: Bandos hilt-or-3 6.2 (owner's call), GG hammer/ring/core 6.7, Slayer bosses 3 different 10.7.
+
+2026-10-30: owner: Doom crypt task 3 uniques "a bit too much" → 2 uniques (≈ 12.5 h, under the 15–25 h crypt range — owner's call).

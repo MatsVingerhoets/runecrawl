@@ -150,7 +150,7 @@ const TASKS = [
   cryptTask('nex#c1', 'Nex: 2 uniques', [need(all('nex'), 2)]),
   cryptTask('yama#c1', 'Yama: an Oathplate piece or a Soulflame horn', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs', 'Soulflame horn'])]),
   cryptTask('phosani#c1', "Phosani's Nightmare: a unique", [need(without('phosani', 'Jar of Dreams'))]),
-  cryptTask('doom#c1', 'Doom of Mokhaiotl: 3 uniques', [need(all('doom'), 3)]),
+  cryptTask('doom#c1', 'Doom of Mokhaiotl: 2 uniques', [need(all('doom'), 2)]),
   // families (owner 2026-10-29, option B): drops from any member count; the room shows one member's sprite
   task('gwd#1', "God Wars: a unique from each general (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS))))]),
   task('gwd#2', 'God Wars: a Bandos armour piece and an Armadyl armour piece', [need(BANDOS_ARMOUR), need(ARMA_ARMOUR)]),
