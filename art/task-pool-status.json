@@ -1,4 +1,36 @@
 {
+  "nex#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "yama#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "phosani#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "doom#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "corp#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "basknight#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "revtask#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
+  "cluel#c1": {
+    "status": "Approved",
+    "notes": ""
+  },
   "zulrah#1": {
     "status": "Approved",
     "notes": ""
@@ -295,22 +327,6 @@
     "status": "Approved",
     "notes": ""
   },
-  "nex#c1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "yama#c1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "phosani#c1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "doom#c1": {
-    "status": "Approved",
-    "notes": ""
-  },
   "gwd#1": {
     "status": "Approved",
     "notes": ""
@@ -375,10 +391,6 @@
     "status": "Approved",
     "notes": ""
   },
-  "corp#c1": {
-    "status": "Approved",
-    "notes": ""
-  },
   "zalcano#1": {
     "status": "Approved",
     "notes": ""
@@ -415,14 +427,6 @@
     "status": "Approved",
     "notes": ""
   },
-  "basknight#c1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "revtask#c1": {
-    "status": "Approved",
-    "notes": ""
-  },
   "revenants#2": {
     "status": "Approved",
     "notes": ""
@@ -448,10 +452,6 @@
     "notes": ""
   },
   "clueh#1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "cluel#c1": {
     "status": "Approved",
     "notes": ""
   }

@@ -160,9 +160,6 @@ const TASKS = [
   task('revenants#2', 'Revenants: an Ancient emblem, totem or statuette', [need(['Ancient emblem', 'Ancient totem', 'Ancient statuette'])]),
   task('revenants#3', 'Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice', [need(REV_ARTEFACTS, 2)], [need(['Ancient medallion', 'Ancient effigy', 'Ancient relic', 'Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
   task('darkbeast#1', 'Dark beasts: 2 Dark bows', [need('Dark bow', 2)]),
-  task('armzombie#1', "Armoured zombies: 3 Broken zombie axes and 3 Broken zombie helmets", [need('Broken zombie axe', 3), need('Broken zombie helmet', 3)]),
-  task('tzhaarket#1', 'TzHaar-Ket: 2 different pieces of obsidian armour (helmet, platebody, platelegs)', [need(['Obsidian helmet', 'Obsidian platebody', 'Obsidian platelegs'], 2, true)]),
-  task('ancientwyvern#1', 'Ancient Wyverns: 2 of Granite longsword / Granite boots', [need(['Granite longsword', 'Granite boots'], 2)]),
   task('clueb#1', 'Beginner clues: 10 different beginner-clue log items (of 16)', [clueLog('clueb', 10, true, '10 different beginner-clue log items')]),
   task('cluee#1', 'Easy clues: 22 different easy-clue log items', [clueLog('cluee', 22, true, '22 different easy-clue log items')]),
   task('cluem#1', 'Medium clues: 2 of Ranger boots, Wizard boots, Holy sandals, Spiked manacles or Climbing boots (g)', [need(['Ranger boots', 'Wizard boots', 'Holy sandals', 'Spiked manacles', 'Climbing boots (g)'], 2)]),
@@ -200,6 +197,7 @@ const TASKS = [
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
+  ["Armoured zombies, TzHaar-Ket, Ancient wyverns", 'tried 2026-10-30 (Mystix kill rates) — owner: dropped, does not like them'],
   ['Lizardman shamans (Dragon warhammer)', '1/3000 — too easy to go dry (owner 2026-10-30)'],
   ['Corporeal Beast', 'sigils ≈ 1/585 per kill; only the Holy elixir (3/512) is common enough, and kill rates vary hugely by team.'],
   ["The Nightmare / Phosani's Nightmare", "any unique ≈ 1/111 per Phosani kill at ~10 kills/h ≈ 17 player-hours; the Nightmare needs a team."],
