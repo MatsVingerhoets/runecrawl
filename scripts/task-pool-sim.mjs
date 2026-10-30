@@ -159,7 +159,7 @@ const TASKS = [
   task('revenants#1', 'Revenants: an Ancient totem, statuette, crystal, medallion, effigy or relic (emblems do not count)', [need(['Ancient totem', 'Ancient statuette', 'Ancient crystal', 'Ancient medallion', 'Ancient effigy', 'Ancient relic'])]),
   task('revenants#2', 'Revenants: an Ancient emblem, totem or statuette', [need(['Ancient emblem', 'Ancient totem', 'Ancient statuette'])]),
   task('revenants#3', 'Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice', [need(REV_ARTEFACTS, 2)], [need(['Ancient medallion', 'Ancient effigy', 'Ancient relic', 'Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
-  task('clueb#1', 'Beginner clues: a beginner unique', [clueLog('clueb', 1, false, 'any beginner-clue log item')]),
+  task('clueb#1', 'Beginner clues: 10 different beginner-clue log items (of 16)', [clueLog('clueb', 10, true, '10 different beginner-clue log items')]),
   task('cluee#1', 'Easy clues: 22 different easy-clue log items', [clueLog('cluee', 22, true, '22 different easy-clue log items')]),
   task('cluem#1', 'Medium clues: 2 of Ranger boots, Wizard boots, Holy sandals, Spiked manacles or Climbing boots (g)', [need(['Ranger boots', 'Wizard boots', 'Holy sandals', 'Spiked manacles', 'Climbing boots (g)'], 2)]),
   task('cluem#2', 'Medium clues: 35 different medium-clue log items', [clueLog('cluem', 35, true, '35 different medium-clue log items')]),

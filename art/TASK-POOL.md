@@ -96,7 +96,7 @@
 | 81 | Revenants: an Ancient totem, statuette, crystal, medallion, effigy or relic (emblems do not count) | 1 of 6 uniques | **7.3** | 1.8 | 0.8–16.8 | luck | ✓ |  |
 | 82 | Revenants: an Ancient emblem, totem or statuette | 1 of Ancient emblem / Ancient totem / Ancient statuette | **7.4** | 1.8 | 0.8–17.1 | luck | ✓ |  |
 | 83 | Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice | 2 of 7 uniques **or** 1 of 7 uniques | **8.1** | 2.0 | 1.6–16.6 | luck | ✓ |  |
-| 84 | Beginner clues: a beginner unique | a unique from 1 different bosses | **10.2** | 2.5 | 1.7–23.3 | luck | long |  |
+| 84 | Beginner clues: 10 different beginner-clue log items (of 16) | a unique from 10 different bosses | **8.8** | 2.2 | 5.4–12.6 | steady | ✓ |  |
 | 85 | Easy clues: 22 different easy-clue log items | a unique from 22 different bosses | **8.8** | 2.2 | 6.5–11.3 | steady | ✓ |  |
 | 86 | Medium clues: 2 of Ranger boots, Wizard boots, Holy sandals, Spiked manacles or Climbing boots (g) | 2 of 5 uniques | **8.7** | 2.2 | 2.3–17.0 | luck | ✓ |  |
 | 87 | Medium clues: 35 different medium-clue log items | a unique from 35 different bosses | **8.1** | 2.0 | 6.4–9.9 | steady | ✓ |  |
@@ -128,7 +128,7 @@
 | 113 | Slayer monsters: a unique from 4 different monsters | a unique from 4 different bosses | **7.9** | 2.0 | 3.4–13.1 | luck | ✓ | needs several |
 | 114 | Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces | 1 of Dragon hunter wand / Tome of Earth (empty) **and** 1 of Glacial temotli **and** 2 of 9 uniques | **8.7** | 2.2 | 3.2–15.1 | luck | ✓ | needs several |
 
-**114 tasks** over 71 bosses (14 family tasks) — 8 steady, 106 luck.
+**114 tasks** over 71 bosses (14 family tasks) — 9 steady, 105 luck.
 
 **Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):
 
@@ -228,7 +228,7 @@
 | Cave horrors | 300/h | Black mask (10) 1/512 — slayer task | — |
 | Skeletal Wyverns | 90/h | Granite legs 1/512, Dragon platelegs 1/512, Dragon plateskirt 1/512, Draconic visage 1/10000 — slayer task | — |
 | Amoxliatl | 85/h | Pendant of Ates (inert) 1/25, Glacial temotli 1/100 | Moxi 1/3000 |
-| Beginner clues | 1.8 caskets/h | 15 uniques 1/180 each + Black pickaxe 1/403 per casket (any ≈ 1/11) — MY estimate: hill giants 1/50 at 110 kills/h (wiki MMG) ≈ 27 min per scroll + ~6 min to solve; no beginner solve time on the wiki | — |
+| Beginner clues | 30 caskets/h | 16 log slots: 15 uniques 1/180 each + Black pickaxe 1/403 per casket (any ≈ 1/11) — owner 2026-10-30: 30+ beginner clues per hour | — |
 | Easy clues | 15 caskets/h | 131 log slots: 2 at 1/120, 108 at 1/468, 14 at 1/936 (elegant, golden chef), 4 at 1/1872 (team capes, Cape of skulls), 2 at 1/4680, Black pickaxe 1/12.7 per casket — 15/h (wiki MMG, pickpocketing H.A.M. members — "perfectly possible" without stacked scroll boxes) | — |
 | Medium clues | 20 caskets/h | 115 log slots: 3 at 1/86, 94 at 1/284 (incl. Ranger boots, Wizard boots, Holy sandals, Spiked manacles, Climbing boots (g)), 18 at 1/567 per casket — 20/h (wiki MMG, eclectic implings — owner: mediums come from eclectics) | — |
 | Hard clues | 4 caskets/h | 134 log slots: Magic comp bow 1/55, 122 at 1/325 (incl. Robin Hood hat), 5 at 1/1625, 6 at 1/1950; any gilded 1/650, any 3rd age 1/3250 per casket — owner 2026-10-30: jellies give ~10 hard clues/h (6 min each) + ~9 min to solve (MY estimate, no hard solve time on the wiki) ≈ 4 caskets/h | — |
