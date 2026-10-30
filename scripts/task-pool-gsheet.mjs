@@ -79,7 +79,7 @@ async function push() {
   const mine = [];
   ws.eachRow((row) => mine.push(Array.from({ length: ws.columnCount }, (_, i) => row.getCell(i + 1).value ?? '')));
   const head = mine[0].map(String);
-  const meta = await api('?fields=sheets(properties(sheetId,title),conditionalFormats)');
+  const meta = await api('?fields=sheets(properties(sheetId,title),conditionalFormats,basicFilter)');
   const sheet = meta.sheets.find((x) => x.properties.title === TAB);
   if (!sheet) throw new Error(`no "${TAB}" tab in the sheet`);
   const sheetId = sheet.properties.sheetId;
@@ -132,6 +132,8 @@ async function push() {
     { repeatCell: { range: range(0, 1, 0, nCols), cell: { userEnteredFormat: { textFormat: { bold: true }, ...fill('D9D9D9'), wrapStrategy: 'WRAP', verticalAlignment: 'TOP' } }, fields: 'userEnteredFormat(textFormat,backgroundColor,wrapStrategy,verticalAlignment)' } },
     { repeatCell: { range: range(1, nRows, 0, nCols), cell: { userEnteredFormat: { wrapStrategy: 'WRAP', verticalAlignment: 'TOP' } }, fields: 'userEnteredFormat(wrapStrategy,verticalAlignment)' } },
     { repeatCell: { range: range(1, nRows, WILD, WILD + 1), cell: { userEnteredFormat: { horizontalAlignment: 'CENTER' } }, fields: 'userEnteredFormat.horizontalAlignment' } },
+    // the filter must cover every row: the sheet's own came from the first xlsx (66 rows), so later rows fell outside its sort / filter
+    { setBasicFilter: { filter: { ...(sheet.basicFilter ?? {}), range: range(0, nRows, 0, nCols) } } }, // keeps the owner's sort / filter criteria
   );
   if (DRY) console.log('DRY RUN — nothing written');
   else {
