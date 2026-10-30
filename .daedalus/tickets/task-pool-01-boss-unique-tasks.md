@@ -60,3 +60,5 @@ Acceptance criteria:
 2026-10-30: owner: "dont lower the rates because of the minions, see this as luck aswell" → bodyguard drops NOT in the rates again (a bonus; Dink still counts them). Bandos: "2 armour pieces and a godsword shard" (8.9 h) and, owner's call, "a Bandos hilt, or 3 armour pieces" (6.3 h, under 7).
 
 2026-10-30: owner: "2 voidwaker pieces from one boss is much" → Callisto: all 5 uniques, one each (6.1 h, Wilderness 6–8.5).
+
+2026-10-30: owner: Callisto / Vet'ion / Venenatis are done as a TEAM (deep Wilderness); Artio / Calvar'ion / Spindel solo. Wiki: group kills split ONE loot by damage → `team: true` (a kill costs 4 players). Team kph = 2× the wiki MMG solo rate (Callisto 25, Vet'ion 37, Venenatis 26 → 50 / 74 / 52) — my estimate, owner to confirm (EHB 142 / 50 / 80 was far off). Tasks: Callisto 2 uniques 8.8, Vet'ion 3 uniques 8.7 + Skull or Voidwaker blade 6.4, Venenatis 2 uniques 8.5 (venenatis#2 dropped), wildy#1 → a unique from 2 of the 3 (7.6).
