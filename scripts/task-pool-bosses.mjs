@@ -68,6 +68,8 @@ export const BOSSES = {
   // an efficient player's rate, so ×REAL like EHB). Owner 2026-10-29: smaller rooms → more tasks, so more sources.
   phosani: { name: "Phosani's Nightmare", kph: 9.6, drops: { 'Nightmare staff': 1 / 507.2, "Inquisitor's great helm": 1 / 700, "Inquisitor's hauberk": 1 / 700, "Inquisitor's plateskirt": 1 / 700, "Inquisitor's mace": 1 / 1129, 'Eldritch orb': 1 / 1600, 'Harmonised orb': 1 / 1600, 'Volatile orb': 1 / 1600, 'Jar of Dreams': 1 / 4000 }, pet: 'Little Nightmare', petRate: 1 / 1400 },
   corp: { name: 'Corporeal Beast', kph: 10, mmg: true, drops: { 'Holy elixir': 3 / 512, 'Jar of Spirits': 1 / 1000 }, pet: 'Pet dark core', petRate: 1 / 5000, note: 'solo, wiki money making guide 10 kills/h; sigils (1/585) left out' },
+  zalcano: { name: 'Zalcano', kph: 48, mmg: true, drops: { 'Crystal tool seed': 1 / 205.1, 'Zalcano shard': 1 / 750, 'Uncut onyx': 1 / 8000 }, pet: 'Smolcano', petRate: 1 / 2250 },
+  brutus: { name: 'Brutus', kph: 250, drops: { 'Cow slippers': 1 / 150, Beef: 1 / 1000 } },
   gauntlet: { name: 'The Gauntlet', kph: 10, unit: 'runs', drops: { 'Crystal weapon seed': 1 / 120, 'Crystal armour seed': 1 / 120, 'Enhanced crystal weapon seed': 1 / 2000 }, pet: 'Youngllef', petRate: 1 / 2000 },
   fanatic: { name: 'Chaos Fanatic', kph: 100, wild: true, drops: { 'Odium shard 1': 1 / 256, 'Malediction shard 1': 1 / 256 }, pet: 'Pet chaos elemental', petRate: 1 / 1000 },
   crazyarch: { name: 'Crazy archaeologist', kph: 75, wild: true, drops: { 'Odium shard 2': 1 / 256, 'Malediction shard 2': 1 / 256, Fedora: 1 / 128 } },

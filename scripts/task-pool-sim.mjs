@@ -146,6 +146,8 @@ const TASKS = [
   task('sarachnis#1', 'Sarachnis: 2 Sarachnis cudgels', [need('Sarachnis cudgel', 2)]),
   task('maggot#1', 'Maggot King: an Elder venator fang or a Crimson kisten', [need(['Elder venator fang', 'Crimson kisten'])]),
   task('madangel#1', 'Mad angel: 3 Hallowfell', [need('Hallowfell', 3)]),
+  task('zalcano#1', 'Zalcano: 2 Crystal tool seeds, or a Zalcano shard', [need('Crystal tool seed', 2)], [need('Zalcano shard')]),
+  task('brutus#1', 'Brutus: a Beef and 4 Cow slippers', [need('Beef'), need('Cow slippers', 4)]),
   task('gorilla#1', 'Demonic gorillas: a Zenyte shard and a ballista part', [need('Zenyte shard'), need(['Ballista limbs', 'Ballista spring', 'Light frame', 'Heavy frame', 'Monkey tail'])]),
   task('gorilla#2', 'Demonic gorillas: 2 different ballista parts', [need(['Ballista limbs', 'Ballista spring', 'Light frame', 'Heavy frame', 'Monkey tail'], 2, true)]),
   task('tormented#1', 'Tormented Demons: a Burning claw or a Tormented synapse, and a Smouldering heart', [need(['Burning claw', 'Tormented synapse']), need('Smouldering heart')]),

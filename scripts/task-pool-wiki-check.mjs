@@ -15,7 +15,7 @@ const PAGES = {
   spindel: 'Spindel', chaosele: 'Chaos Elemental', scorpia: 'Scorpia', tempoross: ['Tempoross', 'Tempoross reward pool'],
   wintertodt: 'Supply crate (Wintertodt)', titans: ['Royal Titans', 'Royal titans drops'], doom: 'Doom of Mokhaiotl', yama: 'Yama',
   colosseum: ['Fortis Colosseum', 'Fortis Colosseum rewards'], dks: ['Dagannoth Rex', 'Dagannoth Prime', 'Dagannoth Supreme'], lunar: 'Lunar Chest', hueycoatl: 'The Hueycoatl', amoxliatl: 'Amoxliatl',
-  corp: 'Corporeal Beast', phosani: "Phosani's Nightmare", gauntlet: 'The Gauntlet', fanatic: 'Chaos Fanatic', crazyarch: 'Crazy archaeologist', maggot: 'Maggot King', madangel: 'Mad angel',
+  zalcano: 'Zalcano', brutus: 'Brutus', corp: 'Corporeal Beast', phosani: "Phosani's Nightmare", gauntlet: 'The Gauntlet', fanatic: 'Chaos Fanatic', crazyarch: 'Crazy archaeologist', maggot: 'Maggot King', madangel: 'Mad angel',
   gorilla: 'Demonic gorilla', tormented: 'Tormented Demon', gargoyle: 'Gargoyle', kurask: 'Kurask', cavehorror: 'Cave horror', wyvern: 'Skeletal Wyvern',
 };
 /** Checked by hand where the page's format defeats the parser (2026-10-29). */
