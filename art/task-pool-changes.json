@@ -100,7 +100,8 @@
   "revenants#1": "New (owner suggestion 2026-10-30): revenant orks, NO skull and no Amulet of avarice (ironmen can't use it), off task, 150 kills/h. A skull \u2248 doubles these drops: bonus for whoever takes the risk",
   "gotr#1": "New (owner suggestion 2026-10-30): per reward search, ~30 searches/h (wiki guide)",
   "gotr#2": "New (owner suggestion 2026-10-30)",
-  "lizard#c1": "New Crypt candidate (owner suggestion): 1/3000 at 180 kills/h \u2192 ~25 h; the guide text says 100\u2013130 kills/h is more usual (\u2192 35\u201345 h)",
   "basknight#c1": "New Crypt candidate (owner suggestion): 1/1000 on a basilisk task (+50 % for getting the task) \u2192 ~26 h; 1/5000 off task",
-  "revtask#c1": "New Crypt candidate: on a Krystilia task weapons/avarice are 5\u00d7 likelier; no skull; +50 % for getting the task \u2192 ~17 h. A skull \u2248 halves it"
+  "revtask#c1": "New Crypt candidate: on a Krystilia task weapons/avarice are 5\u00d7 likelier; no skull; +50 % for getting the task \u2192 ~17 h. A skull \u2248 halves it",
+  "revenants#2": "New (owner: 3 revenant tasks): the common artefacts, emblem-led \u2014 ~1/733 per kill unskulled, no avarice \u2192 7.4 h",
+  "revenants#3": "New (owner: 3 revenant tasks): two of any artefact, or one rare drop (medallion/effigy/relic, weapon, avarice) \u2192 8.1 h; lowest bad-luck tail of the three"
 }

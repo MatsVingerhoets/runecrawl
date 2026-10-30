@@ -62,6 +62,7 @@ const LEVI_BIG = ['Venator vestige', "Leviathan's lure", 'Virtus mask', 'Virtus 
 const WHISP_BIG = ['Bellator vestige', "Siren's staff", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'];
 const BARROWS_WEAPONS = ["Ahrim's staff", "Dharok's greataxe", "Guthan's warspear", "Karil's crossbow", "Torag's hammers", "Verac's flail"];
 const HYDRA_RING = ["Hydra's eye", "Hydra's fang", "Hydra's heart"];
+const REV_ARTEFACTS = ['Ancient emblem', 'Ancient totem', 'Ancient statuette', 'Ancient crystal', 'Ancient medallion', 'Ancient effigy', 'Ancient relic'];
 const MOON_SET = (moon) => all('lunar').filter((n) => n.startsWith(`${moon} Moon`) || (moon === 'Eclipse' && n === 'Eclipse atlatl') || (moon === 'Blood' && n === 'Dual macuahuitl') || (moon === 'Blue' && n === 'Blue Moon spear'));
 const MOON_WEAPONS = ['Eclipse atlatl', 'Dual macuahuitl', 'Blue Moon spear'];
 const DK_RINGS = ['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'];
@@ -154,6 +155,8 @@ const TASKS = [
   task('elves#1', 'Pickpocketing elves: 3 Enhanced crystal teleport seeds', [need('Enhanced crystal teleport seed', 3)]),
   task('bloodshard#1', 'A Blood shard (Vyrewatch Sentinels, Venators or pickpocketing vyres)', [need('Blood shard')]),
   task('revenants#1', 'Revenants: an Ancient totem, statuette, crystal, medallion, effigy or relic (emblems do not count)', [need(['Ancient totem', 'Ancient statuette', 'Ancient crystal', 'Ancient medallion', 'Ancient effigy', 'Ancient relic'])]),
+  task('revenants#2', 'Revenants: an Ancient emblem, totem or statuette', [need(['Ancient emblem', 'Ancient totem', 'Ancient statuette'])]),
+  task('revenants#3', 'Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice', [need(REV_ARTEFACTS, 2)], [need(['Ancient medallion', 'Ancient effigy', 'Ancient relic', 'Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
   task('gotr#1', 'Guardians of the Rift: 2 of an Abyssal needle, Abyssal lantern, Catalytic talisman or a dye', [need(['Abyssal needle', 'Abyssal lantern', 'Catalytic talisman', 'Abyssal red dye', 'Abyssal green dye', 'Abyssal blue dye'], 2)]),
   task('gotr#2', 'Guardians of the Rift: an Abyssal needle or an Abyssal lantern', [need(['Abyssal needle', 'Abyssal lantern'])]),
   task('gorilla#1', 'Demonic gorillas: a Zenyte shard and a ballista part', [need('Zenyte shard'), need(['Ballista limbs', 'Ballista spring', 'Light frame', 'Heavy frame', 'Monkey tail'])]),
@@ -170,7 +173,6 @@ const TASKS = [
   cryptTask('yama#c1', 'Yama: an Oathplate piece or a Soulflame horn', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs', 'Soulflame horn'])]),
   cryptTask('phosani#c1', "Phosani's Nightmare: a unique", [need(without('phosani', 'Jar of Dreams'))]),
   cryptTask('corp#c1', 'Corporeal Beast: a Holy elixir', [need('Holy elixir')]),
-  cryptTask('lizard#c1', 'Lizardman shamans: a Dragon warhammer', [need('Dragon warhammer')]),
   cryptTask('basknight#c1', 'Basilisk Knights: a Basilisk jaw (on a basilisk task)', [need('Basilisk jaw')]),
   cryptTask('revtask#c1', 'Revenants on a Krystilia task: a revenant weapon or an Amulet of avarice', [need(['Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
   cryptTask('doom#c1', 'Doom of Mokhaiotl: 2 uniques', [need(all('doom'), 2)]),
@@ -186,6 +188,7 @@ const TASKS = [
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
+  ['Lizardman shamans (Dragon warhammer)', '1/3000 — too easy to go dry (owner 2026-10-30)'],
   ['Corporeal Beast', 'sigils ≈ 1/585 per kill; only the Holy elixir (3/512) is common enough, and kill rates vary hugely by team.'],
   ["The Nightmare / Phosani's Nightmare", "any unique ≈ 1/111 per Phosani kill at ~10 kills/h ≈ 17 player-hours; the Nightmare needs a team."],
   ['Chaos Elemental', 'its pet (1/300) would end any task within ~4 hours.'],
