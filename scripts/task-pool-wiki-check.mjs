@@ -15,6 +15,7 @@ const PAGES = {
   spindel: 'Spindel', chaosele: 'Chaos Elemental', scorpia: 'Scorpia', tempoross: ['Tempoross', 'Tempoross reward pool'],
   wintertodt: 'Supply crate (Wintertodt)', titans: ['Royal Titans', 'Royal titans drops'], doom: 'Doom of Mokhaiotl', yama: 'Yama',
   colosseum: ['Fortis Colosseum', 'Fortis Colosseum rewards'], dks: ['Dagannoth Rex', 'Dagannoth Prime', 'Dagannoth Supreme'], lunar: 'Lunar Chest', hueycoatl: 'The Hueycoatl', amoxliatl: 'Amoxliatl',
+  shellbane: 'Shellbane Gryphon', grail: 'Rabbit (Prifddinas)', elves: 'Elf (Thieving)', vyres: 'Vyre (Thieving)', sentinel: 'Vyrewatch Sentinel', venator: 'Venator', lizard: 'Lizardman shaman', basknight: 'Basilisk Knight', revenants: 'Revenants', gotr: 'Rewards Guardian',
   zalcano: 'Zalcano', brutus: 'Brutus', corp: 'Corporeal Beast', phosani: "Phosani's Nightmare", gauntlet: 'The Gauntlet', fanatic: 'Chaos Fanatic', crazyarch: 'Crazy archaeologist', maggot: 'Maggot King', madangel: 'Mad angel',
   gorilla: 'Demonic gorilla', tormented: 'Tormented Demon', gargoyle: 'Gargoyle', kurask: 'Kurask', cavehorror: 'Cave horror', wyvern: 'Skeletal Wyvern',
 };
@@ -22,6 +23,12 @@ const PAGES = {
 const MANUAL = {
   hydra: 'rates are {{#expr}} formulas on the page: 180 / 512 / 1000 / 2000 corrected for the rolls before them ≈ ours',
   sire: 'the Sire drops an Unsired 1/100; Unsired page rates × 1/100 = ours (bludgeon: any piece 62/128, duplicate-protected)',
+  revenants: 'rates from Template:Revenants/Drops for revenant orks (A = 220), unskulled, off task',
+  gotr: 'per reward search (DropsLineReward on Rewards Guardian): talisman 1/200, needle 1/300, lantern 1/700, each dye 1/1200, pet 1/4000',
+  lizard: 'Dragon warhammer 1/3000 from Template:Uniques/Lizardman shaman',
+  sentinel: 'Blood shard 1/1500 from Template:Uniques/Vyrewatch Sentinel',
+  venator: 'Blood shard 1/860 + superior (1/5 spawn × 1/150)',
+  grail: 'Crystal grail: always (respawn 6 h)',
   titans: "drops transcluded from each titan's page; looting one titan per kill (player's choice): its crown 1/75, Giantsoul amulet 1/16 → any crown 2/150 per kill",
   dks: 'one trip kills all three kings: rings / Seercull / Mud battlestaff 1/128 from their king, a Dragon axe 1/128 from each (3/128), any of the 3 pets 1/5000 each',
   colosseum: 'per-wave reward tables; ours = the chance per full run over waves 4–12 (research 2026-10-29), Sunfire duplicate-protected',

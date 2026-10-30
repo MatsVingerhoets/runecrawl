@@ -70,6 +70,18 @@ export const BOSSES = {
   corp: { name: 'Corporeal Beast', kph: 10, mmg: true, drops: { 'Holy elixir': 3 / 512, 'Jar of Spirits': 1 / 1000 }, pet: 'Pet dark core', petRate: 1 / 5000, note: 'solo, wiki money making guide 10 kills/h; sigils (1/585) left out' },
   zalcano: { name: 'Zalcano', kph: 48, mmg: true, drops: { 'Crystal tool seed': 1 / 205.1, 'Zalcano shard': 1 / 750, 'Uncut onyx': 1 / 8000 }, pet: 'Smolcano', petRate: 1 / 2250 },
   brutus: { name: 'Brutus', kph: 250, drops: { 'Cow slippers': 1 / 150, Beef: 1 / 1000 } },
+  // batch 4 (owner 2026-10-30 suggestions; OSRS Wiki drops, kph from the wiki's money making guides unless noted)
+  shellbane: { name: 'Shellbane Gryphon', kph: 95, drops: { "Belle's folly (tarnished)": 1 / 75, 'Elkhorn frag': 1 / 64, 'Pillar frag': 1 / 64, 'Jar of Feathers': 1 / 2000 }, pet: 'Gull', petRate: 1 / 3000 },
+  grail: { name: 'Elven rabbit (Prifddinas)', kph: 1, realRate: true, drops: { 'Crystal grail': 1 }, note: 'always drops; the rabbit respawns every 6 h per world — ~1 h of world-hopping is MY estimate' },
+  elves: { name: 'Elves (pickpocketing)', kph: 560, mmg: true, unit: 'pickpockets', drops: { 'Enhanced crystal teleport seed': 1 / 1024 }, note: '85 Thieving, Song of the Elves' },
+  vyres: { name: 'Vyres (pickpocketing)', kph: 720, mmg: true, unit: 'pickpockets', drops: { 'Blood shard': 1 / 5000 }, note: '82 Thieving' },
+  sentinel: { name: 'Vyrewatch Sentinels', kph: 110, mmg: true, drops: { 'Blood shard': 1 / 1500 } },
+  venator: { name: 'Venators', kph: 85, mmg: true, drops: { 'Blood shard': 1 / 860 + 1 / 750 }, note: '1/860, plus a superior 1/150 of the time that drops it 1/5' },
+  lizard: { name: 'Lizardman shamans', kph: 180, mmg: true, drops: { 'Dragon warhammer': 1 / 3000 }, note: 'canyon guide 180/h; the guide text says 100–130 is more usual' },
+  basknight: { name: 'Basilisk Knights', kph: 85, mmg: true, slayer: true, drops: { 'Basilisk jaw': 1 / 1000 }, note: 'on a basilisk task (1/5000 off task)' },
+  // Revenants (Template:Revenants/Drops): revenant orks, unskulled, off task — A = floor(2200 / floor(√105)) = 220; guide 150 kills/h
+  revenants: { name: 'Revenants', kph: 150, mmg: true, wild: true, drops: { 'Ancient emblem': 1 / 1466.7, 'Ancient totem': 1 / 2200, 'Ancient statuette': 1 / 4400, 'Ancient crystal': 1 / 2933.3, 'Ancient medallion': 1 / 8800, 'Ancient effigy': 1 / 8800, 'Ancient relic': 1 / 8800, 'Amulet of avarice': 1 / 14667, "Craw's bow (u)": 1 / 29334, "Viggora's chainmace (u)": 1 / 29334, "Thammaron's sceptre (u)": 1 / 29334 } },
+  gotr: { name: 'Guardians of the Rift', kph: 30, mmg: true, unit: 'reward searches', drops: { 'Catalytic talisman': 1 / 200, 'Abyssal needle': 1 / 300, 'Abyssal lantern': 1 / 700, 'Abyssal red dye': 1 / 1200, 'Abyssal green dye': 1 / 1200, 'Abyssal blue dye': 1 / 1200 }, pet: 'Abyssal protector', petRate: 1 / 4000, note: '~30 searches/h (wiki guide, 85 Runecraft)' },
   gauntlet: { name: 'The Gauntlet', kph: 10, unit: 'runs', drops: { 'Crystal weapon seed': 1 / 120, 'Crystal armour seed': 1 / 120, 'Enhanced crystal weapon seed': 1 / 2000 }, pet: 'Youngllef', petRate: 1 / 2000 },
   fanatic: { name: 'Chaos Fanatic', kph: 100, wild: true, drops: { 'Odium shard 1': 1 / 256, 'Malediction shard 1': 1 / 256 }, pet: 'Pet chaos elemental', petRate: 1 / 1000 },
   crazyarch: { name: 'Crazy archaeologist', kph: 75, wild: true, drops: { 'Odium shard 2': 1 / 256, 'Malediction shard 2': 1 / 256, Fedora: 1 / 128 } },

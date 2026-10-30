@@ -89,29 +89,38 @@
 | 74 | Mad angel: 3 Hallowfell | 3 of Hallowfell | **9.4** | 2.4 | 3.4–17.0 | luck | ✓ |  |
 | 75 | Zalcano: 2 Crystal tool seeds, or a Zalcano shard | 2 of Crystal tool seed **or** 1 of Zalcano shard | **8.0** | 2.0 | 1.4–16.8 | luck | ✓ |  |
 | 76 | Brutus: a Beef and 4 Cow slippers | 1 of Beef **and** 4 of Cow slippers | **7.1** | 1.8 | 2.5–14.0 | luck | ✓ |  |
-| 77 | Demonic gorillas: a Zenyte shard and a ballista part | 1 of Zenyte shard **and** 1 of 5 uniques | **7.5** | 1.9 | 1.8–15.3 | luck | ✓ |  |
-| 78 | Demonic gorillas: 2 different ballista parts | 2 different of 5 uniques | **7.5** | 1.9 | 2.0–14.7 | luck | ✓ |  |
-| 79 | Tormented Demons: a Burning claw or a Tormented synapse, and a Smouldering heart | 1 of Burning claw / Tormented synapse **and** 1 of Smouldering heart | **8.0** | 2.0 | 1.8–16.3 | luck | ✓ |  |
-| 80 | Gargoyles: 4 Granite mauls and a Mystic robe top (dark) | 4 of Granite maul **and** 1 of Mystic robe top (dark) | **7.3** | 1.8 | 3.5–12.0 | luck | ✓ |  |
-| 81 | Kurasks: a Leaf-bladed sword and a Leaf-bladed battleaxe | 1 of Leaf-bladed sword **and** 1 of Leaf-bladed battleaxe | **9.3** | 2.3 | 2.2–19.6 | luck | ✓ |  |
-| 82 | Kurasks: 2 Leaf-bladed swords and a Mystic robe top (light) | 2 of Leaf-bladed sword **and** 1 of Mystic robe top (light) | **7.7** | 1.9 | 2.7–13.8 | luck | ✓ |  |
-| 83 | Cave horrors: 3 Black masks | 3 of Black mask (10) | **7.8** | 1.9 | 2.9–13.8 | luck | ✓ |  |
-| 84 | Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt | 1 of Granite legs **and** 1 of Dragon platelegs / Dragon plateskirt | **9.9** | 2.5 | 2.3–20.6 | luck | ✓ |  |
-| 85 | Skeletal Wyverns: 3 drops of Granite legs, Dragon platelegs or Dragon plateskirt | 3 of Granite legs / Dragon platelegs / Dragon plateskirt | **8.5** | 2.1 | 3.0–15.3 | luck | ✓ |  |
-| 86 | Nex: 2 uniques | 2 of 6 uniques | **22.1** | 5.5 | 5.1–43.7 | luck | ✓ |  |
-| 87 | Yama: an Oathplate piece or a Soulflame horn | 1 of Oathplate helm / Oathplate chest / Oathplate legs / Soulflame horn | **19.2** | 4.8 | 2.2–44.3 | luck | ✓ |  |
-| 88 | Phosani's Nightmare: a unique | 1 of 8 uniques | **16.1** | 4.0 | 1.7–36.7 | luck | ✓ |  |
-| 89 | Corporeal Beast: a Holy elixir | 1 of Holy elixir | **24.5** | 6.1 | 2.5–56.2 | luck | ✓ |  |
-| 90 | Doom of Mokhaiotl: 2 uniques | 2 of Avernic treads / Eye of Ayak (uncharged) / Mokhaiotl cloth | **12.3** | 3.1 | 1.9–26.8 | luck | short |  |
-| 91 | God Wars: a unique from each general (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) | **8.8** | 2.2 | 3.4–15.5 | luck | ✓ | needs several |
-| 92 | God Wars: a Bandos armour piece and an Armadyl armour piece | 1 of Bandos chestplate / Bandos tassets / Bandos boots **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **7.9** | 2.0 | 2.0–15.6 | luck | ✓ | needs several |
-| 93 | Desert Treasure II: a unique from 2 different bosses | a unique from 2 different bosses | **7.6** | 1.9 | 1.9–15.1 | luck | ✓ | needs several |
-| 94 | Wilderness: a whole Odium ward or a whole Malediction ward (all 3 shards) | 1 of Odium shard 1 **and** 1 of Odium shard 2 **and** 1 of Odium shard 3 **or** 1 of Malediction shard 1 **and** 1 of Malediction shard 2 **and** 1 of Malediction shard 3 | **9.1** | 2.3 | 2.4–16.8 | luck | long | needs several |
-| 95 | Slayer bosses: a unique from 3 different bosses | a unique from 3 different bosses | **10.7** | 2.7 | 3.7–19.4 | luck | long | needs several |
-| 96 | Slayer monsters: a unique from 4 different monsters | a unique from 4 different bosses | **7.9** | 2.0 | 3.4–13.1 | luck | ✓ | needs several |
-| 97 | Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces | 1 of Dragon hunter wand / Tome of Earth (empty) **and** 1 of Glacial temotli **and** 2 of 9 uniques | **8.7** | 2.2 | 3.2–15.1 | luck | ✓ | needs several |
+| 77 | Shellbane Gryphon: 5 Belle's folly, 5 Elkhorn frags and 5 Pillar frags | 5 of Belle's folly (tarnished) **and** 5 of Elkhorn frag **and** 5 of Pillar frag | **6.8** | 1.7 | 3.7–10.0 | steady | short |  |
+| 78 | Prifddinas: a Crystal grail (the rabbit in the elven cave) — short and funny (owner) | 1 of Crystal grail | **1.0** | 0.3 | 1.0–1.0 | steady | short |  |
+| 79 | Pickpocketing elves: 3 Enhanced crystal teleport seeds | 3 of Enhanced crystal teleport seed | **8.3** | 2.1 | 3.1–14.8 | luck | ✓ |  |
+| 80 | A Blood shard (Vyrewatch Sentinels, Venators or pickpocketing vyres) | 1 of Blood shard | **7.0** | 1.8 | 0.7–16.4 | luck | ✓ | 7.0 — teams just do Venators |
+| 81 | Revenants: an Ancient totem, statuette, crystal, medallion, effigy or relic (emblems do not count) | 1 of 6 uniques | **7.3** | 1.8 | 0.8–16.8 | luck | ✓ |  |
+| 82 | Guardians of the Rift: 2 of an Abyssal needle, Abyssal lantern, Catalytic talisman or a dye | 2 of 6 uniques | **7.9** | 2.0 | 2.0–15.5 | luck | ✓ |  |
+| 83 | Guardians of the Rift: an Abyssal needle or an Abyssal lantern | 1 of Abyssal needle / Abyssal lantern | **10.0** | 2.5 | 1.1–22.8 | luck | long |  |
+| 84 | Demonic gorillas: a Zenyte shard and a ballista part | 1 of Zenyte shard **and** 1 of 5 uniques | **7.5** | 1.9 | 1.8–15.3 | luck | ✓ |  |
+| 85 | Demonic gorillas: 2 different ballista parts | 2 different of 5 uniques | **7.5** | 1.9 | 2.0–14.7 | luck | ✓ |  |
+| 86 | Tormented Demons: a Burning claw or a Tormented synapse, and a Smouldering heart | 1 of Burning claw / Tormented synapse **and** 1 of Smouldering heart | **8.0** | 2.0 | 1.8–16.3 | luck | ✓ |  |
+| 87 | Gargoyles: 4 Granite mauls and a Mystic robe top (dark) | 4 of Granite maul **and** 1 of Mystic robe top (dark) | **7.3** | 1.8 | 3.5–12.0 | luck | ✓ |  |
+| 88 | Kurasks: a Leaf-bladed sword and a Leaf-bladed battleaxe | 1 of Leaf-bladed sword **and** 1 of Leaf-bladed battleaxe | **9.3** | 2.3 | 2.2–19.6 | luck | ✓ |  |
+| 89 | Kurasks: 2 Leaf-bladed swords and a Mystic robe top (light) | 2 of Leaf-bladed sword **and** 1 of Mystic robe top (light) | **7.7** | 1.9 | 2.7–13.8 | luck | ✓ |  |
+| 90 | Cave horrors: 3 Black masks | 3 of Black mask (10) | **7.8** | 1.9 | 2.9–13.8 | luck | ✓ |  |
+| 91 | Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt | 1 of Granite legs **and** 1 of Dragon platelegs / Dragon plateskirt | **9.9** | 2.5 | 2.3–20.6 | luck | ✓ |  |
+| 92 | Skeletal Wyverns: 3 drops of Granite legs, Dragon platelegs or Dragon plateskirt | 3 of Granite legs / Dragon platelegs / Dragon plateskirt | **8.5** | 2.1 | 3.0–15.3 | luck | ✓ |  |
+| 93 | Nex: 2 uniques | 2 of 6 uniques | **22.1** | 5.5 | 5.1–43.7 | luck | ✓ |  |
+| 94 | Yama: an Oathplate piece or a Soulflame horn | 1 of Oathplate helm / Oathplate chest / Oathplate legs / Soulflame horn | **19.2** | 4.8 | 2.2–44.3 | luck | ✓ |  |
+| 95 | Phosani's Nightmare: a unique | 1 of 8 uniques | **16.1** | 4.0 | 1.7–36.7 | luck | ✓ |  |
+| 96 | Corporeal Beast: a Holy elixir | 1 of Holy elixir | **24.5** | 6.1 | 2.5–56.2 | luck | ✓ |  |
+| 97 | Lizardman shamans: a Dragon warhammer | 1 of Dragon warhammer | **25.0** | 6.2 | 2.8–56.3 | luck | ✓ |  |
+| 98 | Basilisk Knights: a Basilisk jaw (on a basilisk task) | 1 of Basilisk jaw | **26.3** | 6.6 | 2.7–61.3 | luck | long |  |
+| 99 | Doom of Mokhaiotl: 2 uniques | 2 of Avernic treads / Eye of Ayak (uncharged) / Mokhaiotl cloth | **12.3** | 3.1 | 1.9–26.8 | luck | short |  |
+| 100 | God Wars: a unique from each general (shards don't count) | 1 of Bandos chestplate / Bandos tassets / Bandos boots / Bandos hilt (from General Graardor) **and** 1 of Saradomin sword / Saradomin's light / Armadyl crossbow / Saradomin hilt (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt / Armadyl hilt (from Kree'arra) **and** 1 of Steam battlestaff / Zamorakian spear / Staff of the Dead / Zamorak hilt (from K'ril Tsutsaroth) | **8.8** | 2.2 | 3.4–15.5 | luck | ✓ | needs several |
+| 101 | God Wars: a Bandos armour piece and an Armadyl armour piece | 1 of Bandos chestplate / Bandos tassets / Bandos boots **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt | **7.9** | 2.0 | 2.0–15.6 | luck | ✓ | needs several |
+| 102 | Desert Treasure II: a unique from 2 different bosses | a unique from 2 different bosses | **7.6** | 1.9 | 1.9–15.1 | luck | ✓ | needs several |
+| 103 | Wilderness: a whole Odium ward or a whole Malediction ward (all 3 shards) | 1 of Odium shard 1 **and** 1 of Odium shard 2 **and** 1 of Odium shard 3 **or** 1 of Malediction shard 1 **and** 1 of Malediction shard 2 **and** 1 of Malediction shard 3 | **9.1** | 2.3 | 2.4–16.8 | luck | long | needs several |
+| 104 | Slayer bosses: a unique from 3 different bosses | a unique from 3 different bosses | **10.7** | 2.7 | 3.7–19.4 | luck | long | needs several |
+| 105 | Slayer monsters: a unique from 4 different monsters | a unique from 4 different bosses | **7.9** | 2.0 | 3.4–13.1 | luck | ✓ | needs several |
+| 106 | Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces | 1 of Dragon hunter wand / Tome of Earth (empty) **and** 1 of Glacial temotli **and** 2 of 9 uniques | **8.7** | 2.2 | 3.2–15.1 | luck | ✓ | needs several |
 
-**97 tasks** over 56 bosses (13 family tasks) — 3 steady, 94 luck.
+**106 tasks** over 66 bosses (14 family tasks) — 5 steady, 101 luck.
 
 **Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):
 
@@ -125,6 +134,7 @@
 - **Slayer bosses**: Cerberus, Alchemical Hydra, Kraken, Thermonuclear smoke devil, Abyssal Sire, Grotesque Guardians
 - **Slayer monsters**: Gargoyles, Kurasks, Cave horrors, Skeletal Wyverns, Demonic gorillas, Tormented Demons
 - **Varlamore bosses**: The Hueycoatl, Amoxliatl, Moons of Peril
+- **Blood shard sources**: Vyres (pickpocketing), Vyrewatch Sentinels, Venators
 
 ## Not used (yet)
 
@@ -187,6 +197,16 @@
 | Corporeal Beast | 10/h | Holy elixir 1/171, Jar of Spirits 1/1000 — solo, wiki money making guide 10 kills/h; sigils (1/585) left out | Pet dark core 1/5000 |
 | Zalcano | 48/h | Crystal tool seed 1/205, Zalcano shard 1/750, Uncut onyx 1/8000 | Smolcano 1/2250 |
 | Brutus | 250/h | Cow slippers 1/150, Beef 1/1000 | — |
+| Shellbane Gryphon | 95/h | Belle's folly (tarnished) 1/75, Elkhorn frag 1/64, Pillar frag 1/64, Jar of Feathers 1/2000 | Gull 1/3000 |
+| Elven rabbit (Prifddinas) | 1/h | Crystal grail 1/1 — always drops; the rabbit respawns every 6 h per world — ~1 h of world-hopping is MY estimate | — |
+| Elves (pickpocketing) | 560 pickpockets/h | Enhanced crystal teleport seed 1/1024 — 85 Thieving, Song of the Elves | — |
+| Vyres (pickpocketing) | 720 pickpockets/h | Blood shard 1/5000 — 82 Thieving | — |
+| Vyrewatch Sentinels | 110/h | Blood shard 1/1500 | — |
+| Venators | 85/h | Blood shard 1/401 — 1/860, plus a superior 1/150 of the time that drops it 1/5 | — |
+| Lizardman shamans | 180/h | Dragon warhammer 1/3000 — canyon guide 180/h; the guide text says 100–130 is more usual | — |
+| Basilisk Knights | 85/h | Basilisk jaw 1/1000 — on a basilisk task (1/5000 off task) | — |
+| Revenants (Wilderness) | 150/h | Ancient emblem 1/1467, Ancient totem 1/2200, Ancient statuette 1/4400, Ancient crystal 1/2933, Ancient medallion 1/8800, Ancient effigy 1/8800, Ancient relic 1/8800, Amulet of avarice 1/14667, Craw's bow (u) 1/29334, Viggora's chainmace (u) 1/29334, Thammaron's sceptre (u) 1/29334 | — |
+| Guardians of the Rift | 30 reward searches/h | Catalytic talisman 1/200, Abyssal needle 1/300, Abyssal lantern 1/700, Abyssal red dye 1/1200, Abyssal green dye 1/1200, Abyssal blue dye 1/1200 — ~30 searches/h (wiki guide, 85 Runecraft) | Abyssal protector 1/4000 |
 | The Gauntlet | 10 runs/h | Crystal weapon seed 1/120, Crystal armour seed 1/120, Enhanced crystal weapon seed 1/2000 | Youngllef 1/2000 |
 | Chaos Fanatic (Wilderness) | 100/h | Odium shard 1 1/256, Malediction shard 1 1/256 | Pet chaos elemental 1/1000 |
 | Crazy archaeologist (Wilderness) | 75/h | Odium shard 2 1/256, Malediction shard 2 1/256, Fedora 1/128 | — |

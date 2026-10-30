@@ -37,6 +37,7 @@ const FAMILIES = {
   slayer: { name: 'Slayer bosses', members: ['cerberus', 'hydra', 'kraken', 'thermy', 'sire', 'gg'] },
   slayermon: { name: 'Slayer monsters', members: ['gargoyle', 'kurask', 'cavehorror', 'wyvern', 'gorilla', 'tormented'] },
   varlamore: { name: 'Varlamore bosses', members: ['hueycoatl', 'amoxliatl', 'lunar'] },
+  bloodshard: { name: 'Blood shard sources', members: ['vyres', 'sentinel', 'venator'] },
 };
 const members = (k) => FAMILIES[k]?.members ?? [k];
 const itemsOf = (b) => [...Object.keys(BOSSES[b].drops), ...(BOSSES[b].set?.pieces ?? []), ...(BOSSES[b].vestige ? [BOSSES[b].vestige.item] : [])];
@@ -148,6 +149,13 @@ const TASKS = [
   task('madangel#1', 'Mad angel: 3 Hallowfell', [need('Hallowfell', 3)]),
   task('zalcano#1', 'Zalcano: 2 Crystal tool seeds, or a Zalcano shard', [need('Crystal tool seed', 2)], [need('Zalcano shard')]),
   task('brutus#1', 'Brutus: a Beef and 4 Cow slippers', [need('Beef'), need('Cow slippers', 4)]),
+  task('shellbane#1', "Shellbane Gryphon: 5 Belle's folly, 5 Elkhorn frags and 5 Pillar frags", [need("Belle's folly (tarnished)", 5), need('Elkhorn frag', 5), need('Pillar frag', 5)]),
+  task('grail#1', 'Prifddinas: a Crystal grail (the rabbit in the elven cave) — short and funny (owner)', [need('Crystal grail')]),
+  task('elves#1', 'Pickpocketing elves: 3 Enhanced crystal teleport seeds', [need('Enhanced crystal teleport seed', 3)]),
+  task('bloodshard#1', 'A Blood shard (Vyrewatch Sentinels, Venators or pickpocketing vyres)', [need('Blood shard')]),
+  task('revenants#1', 'Revenants: an Ancient totem, statuette, crystal, medallion, effigy or relic (emblems do not count)', [need(['Ancient totem', 'Ancient statuette', 'Ancient crystal', 'Ancient medallion', 'Ancient effigy', 'Ancient relic'])]),
+  task('gotr#1', 'Guardians of the Rift: 2 of an Abyssal needle, Abyssal lantern, Catalytic talisman or a dye', [need(['Abyssal needle', 'Abyssal lantern', 'Catalytic talisman', 'Abyssal red dye', 'Abyssal green dye', 'Abyssal blue dye'], 2)]),
+  task('gotr#2', 'Guardians of the Rift: an Abyssal needle or an Abyssal lantern', [need(['Abyssal needle', 'Abyssal lantern'])]),
   task('gorilla#1', 'Demonic gorillas: a Zenyte shard and a ballista part', [need('Zenyte shard'), need(['Ballista limbs', 'Ballista spring', 'Light frame', 'Heavy frame', 'Monkey tail'])]),
   task('gorilla#2', 'Demonic gorillas: 2 different ballista parts', [need(['Ballista limbs', 'Ballista spring', 'Light frame', 'Heavy frame', 'Monkey tail'], 2, true)]),
   task('tormented#1', 'Tormented Demons: a Burning claw or a Tormented synapse, and a Smouldering heart', [need(['Burning claw', 'Tormented synapse']), need('Smouldering heart')]),
@@ -162,6 +170,8 @@ const TASKS = [
   cryptTask('yama#c1', 'Yama: an Oathplate piece or a Soulflame horn', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs', 'Soulflame horn'])]),
   cryptTask('phosani#c1', "Phosani's Nightmare: a unique", [need(without('phosani', 'Jar of Dreams'))]),
   cryptTask('corp#c1', 'Corporeal Beast: a Holy elixir', [need('Holy elixir')]),
+  cryptTask('lizard#c1', 'Lizardman shamans: a Dragon warhammer', [need('Dragon warhammer')]),
+  cryptTask('basknight#c1', 'Basilisk Knights: a Basilisk jaw (on a basilisk task)', [need('Basilisk jaw')]),
   cryptTask('doom#c1', 'Doom of Mokhaiotl: 2 uniques', [need(all('doom'), 2)]),
   // families (owner 2026-10-29, option B): drops from any member count; the room shows one member's sprite
   task('gwd#1', "God Wars: a unique from each general (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS))))]),
