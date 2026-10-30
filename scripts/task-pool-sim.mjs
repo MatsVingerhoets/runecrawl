@@ -123,7 +123,7 @@ const TASKS = [
   task('tempoross#1', 'Tempoross: 2 uniques', [need(all('tempoross'), 2)]),
   task('wintertodt#1', 'Wintertodt: 4 uniques', [need(all('wintertodt'), 4)]),
   task('wintertodt#2', 'Wintertodt: a Pyromancer piece and Warm gloves', [need(BOSSES.wintertodt.set.pieces), need('Warm gloves')]),
-  task('titans#1', 'Royal Titans: 4 staff crowns, at least one of each', [need(['Fire element staff crown', 'Ice element staff crown'], 4), need('Fire element staff crown'), need('Ice element staff crown')]),
+  task('titans#1', 'Royal Titans: 2 staff crowns', [need(['Fire element staff crown', 'Ice element staff crown'], 2)]),
   task('doom#1', 'Doom of Mokhaiotl: a unique', [need(all('doom'))]),
   task('yama#1', 'Yama: an Oathplate piece or a Soulflame horn', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs', 'Soulflame horn'])]),
   task('colosseum#1', 'Fortis Colosseum: a Sunfire piece and an Echo crystal', [need(BOSSES.colosseum.set.pieces), need('Echo crystal')]),
@@ -179,7 +179,7 @@ function met(req, got, gotFrom) {
   if (req.distinct) return req.items.filter((n) => g[n]).length >= req.count;
   return req.items.reduce((s, n) => s + (g[n] ?? 0), 0) >= req.count;
 }
-const hoursPerKill = (b) => (b.team ? TEAM : b.realRate ? 1 : REAL) / b.kph; // mmg rates count as EHB-like (×REAL)
+const hoursPerKill = (b) => (b.team ? TEAM : (b.party ?? 1) * (b.realRate ? 1 : REAL)) / b.kph; // party: duo bosses (one loot per kill) // mmg rates count as EHB-like (×REAL)
 const dropsOf = (k) => new Set(itemsOf(k));
 /** Can boss k still help: does it drop an item of an unmet requirement (from k, or from anyone)? */
 const helps = (k, task, got, gotFrom) => task.options.some((o) => o.some((r) => !met(r, got, gotFrom) && (!r.from || r.from === k) && r.items.some((n) => dropsOf(k).has(n)) && !(r.bosses && r.items.some((n) => gotFrom[k]?.[n]))));
