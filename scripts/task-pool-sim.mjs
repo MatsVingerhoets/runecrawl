@@ -16,6 +16,7 @@ const CRYPT_TARGET = [15, 25];
 const WILD_TARGET = [6, 8.5]; // Wilderness bosses ≈ 15 % shorter (owner 2026-10-29: "make wilderness a bit more forgiving")
 const TEAM = 4; // team bosses: a kill costs this many players' time (owner 2026-10-29: 4-player teams)
 const RUNS = 4000;
+const SLAYER = 1.5; // slayer-task bosses: +50 % time for getting the task (owner 2026-10-30), so their tasks ask ~⅓ less
 const STEADY = 1.6; // a task is 'steady' when even the unlucky 10 % of teams need at most 1.6× the average; else 'luck'
 
 import { BOSSES } from './task-pool-bosses.mjs';
@@ -27,7 +28,11 @@ import { BOSSES } from './task-pool-bosses.mjs';
 const FAMILIES = {
   gwd: { name: 'God Wars generals', members: ['graardor', 'zilyana', 'kreearra', 'kril'] },
   dt2: { name: 'Desert Treasure II bosses', members: ['vardorvis', 'duke', 'leviathan', 'whisperer'] },
-  wildy: { name: 'Wilderness bosses', members: ['callisto', 'vetion', 'venenatis'] },
+  // owner 2026-10-30: each big Wilderness boss and its solo counterpart are ONE task — the team picks which to kill
+  bears: { name: 'Callisto & Artio', members: ['callisto', 'artio'] },
+  skeletons: { name: "Vet'ion & Calvar'ion", members: ['vetion', 'calvarion'] },
+  spiders: { name: 'Venenatis & Spindel', members: ['venenatis', 'spindel'] },
+  wildy: { name: 'Wilderness bosses', members: ['callisto', 'artio', 'vetion', 'calvarion', 'venenatis', 'spindel'] },
   wards: { name: 'Wilderness ward bosses', members: ['fanatic', 'crazyarch', 'scorpia'] },
   slayer: { name: 'Slayer bosses', members: ['cerberus', 'hydra', 'kraken', 'thermy', 'sire', 'gg'] },
   slayermon: { name: 'Slayer monsters', members: ['gargoyle', 'kurask', 'cavehorror', 'wyvern', 'gorilla', 'tormented'] },
@@ -55,7 +60,6 @@ const DUKE_BIG = ['Magus vestige', 'Eye of the Duke', 'Virtus mask', 'Virtus rob
 const LEVI_BIG = ['Venator vestige', "Leviathan's lure", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'];
 const WHISP_BIG = ['Bellator vestige', "Siren's staff", 'Virtus mask', 'Virtus robe top', 'Virtus robe bottom'];
 const BARROWS_WEAPONS = ["Ahrim's staff", "Dharok's greataxe", "Guthan's warspear", "Karil's crossbow", "Torag's hammers", "Verac's flail"];
-const CERB_CRYSTALS = ['Primordial crystal', 'Pegasian crystal', 'Eternal crystal'];
 const HYDRA_RING = ["Hydra's eye", "Hydra's fang", "Hydra's heart"];
 const MOON_SET = (moon) => all('lunar').filter((n) => n.startsWith(`${moon} Moon`) || (moon === 'Eclipse' && n === 'Eclipse atlatl') || (moon === 'Blood' && n === 'Dual macuahuitl') || (moon === 'Blue' && n === 'Blue Moon spear'));
 const MOON_WEAPONS = ['Eclipse atlatl', 'Dual macuahuitl', 'Blue Moon spear'];
@@ -93,35 +97,29 @@ const TASKS = [
   task('barrows#1', 'Barrows: 2 Barrows weapons', [need(BARROWS_WEAPONS, 2)]),
   task('barrows#2', 'Barrows: a helm, a body, legs and a weapon (any brothers)', [need(BARROWS_SLOT(0)), need(BARROWS_SLOT(1)), need(BARROWS_SLOT(2)), need(BARROWS_SLOT(3))]),
   task('barrows#3', 'Barrows: 8 Barrows pieces', [need(all('barrows'), 8)]),
-  task('araxxor#1', 'Araxxor: a Noxious piece and an Araxyte head, or an Araxyte fang', [need(BOSSES.araxxor.set.pieces), need('Araxyte head')], [need('Araxyte fang')]),
-  task('araxxor#2', 'Araxxor: 2 Noxious pieces, or an Araxyte fang', [need(BOSSES.araxxor.set.pieces, 2)], [need('Araxyte fang')]),
-  task('cerberus#1', 'Cerberus: 3 uniques', [need(all('cerberus'), 3)]),
-  task('cerberus#2', 'Cerberus: 2 different crystals', [need(CERB_CRYSTALS, 2, true)]),
-  task('hydra#1', 'Alchemical Hydra: 4 uniques', [need(all('hydra'), 4)]),
-  task('hydra#2', 'Alchemical Hydra: 2 different ring pieces', [need(HYDRA_RING, 2, true)]),
-  task('hydra#3', "Alchemical Hydra: a Hydra leather, a Hydra tail or a Hydra's claw", [need(['Hydra leather', 'Hydra tail', "Hydra's claw"])]),
-  task('kraken#1', 'Kraken: a Trident of the Seas and a Kraken tentacle', [need('Trident of the Seas (full)'), need('Kraken tentacle')]),
-  task('thermy#1', 'Thermonuclear smoke devil: 2 Occult necklaces and a Smoke battlestaff', [need('Occult necklace', 2), need('Smoke battlestaff')]),
-  task('thermy#2', 'Thermonuclear smoke devil: a Dragon chainbody, or 4 Occult necklaces', [need('Dragon chainbody')], [need('Occult necklace', 4)]),
-  task('sire#1', 'Abyssal Sire: 2 Bludgeon pieces, or an Abyssal whip', [need(BOSSES.sire.set.pieces, 2)], [need('Abyssal whip')]),
-  task('sire#2', 'Abyssal Sire: 2 uniques', [need(all('sire'), 2)]),
-  task('gg#1', 'Grotesque Guardians: 4 uniques', [need(all('gg'), 4)]),
-  task('gg#2', 'Grotesque Guardians: a Granite hammer or a Black tourmaline core', [need(['Granite hammer', 'Black tourmaline core'])]),
-  task('gg#3', 'Grotesque Guardians: Granite gloves or a Granite ring, and a Granite maul', [need(['Granite gloves', 'Granite ring']), need('Granite maul')]),
+  task('araxxor#1', 'Araxxor: a Noxious piece, or an Araxyte fang', [need(BOSSES.araxxor.set.pieces)], [need('Araxyte fang')]),
+  task('araxxor#2', 'Araxxor: an Araxyte head or fang, or 2 Noxious pieces', [need(['Araxyte head', 'Araxyte fang'])], [need(BOSSES.araxxor.set.pieces, 2)]),
+  task('cerberus#1', 'Cerberus: 2 uniques', [need(all('cerberus'), 2)]),
+  task('cerberus#2', 'Cerberus: a Smouldering stone or a Primordial crystal', [need(['Smouldering stone', 'Primordial crystal'])]),
+  task('hydra#1', 'Alchemical Hydra: 3 uniques', [need(all('hydra'), 3)]),
+  task('hydra#2', 'Alchemical Hydra: 2 ring pieces', [need(HYDRA_RING, 2)]),
+  task('kraken#1', 'Kraken: 2 uniques', [need(all('kraken'), 2)]),
+  task('thermy#1', 'Thermonuclear smoke devil: an Occult necklace and a Smoke battlestaff', [need('Occult necklace'), need('Smoke battlestaff')]),
+  task('thermy#2', 'Thermonuclear smoke devil: a Dragon chainbody, or 3 Occult necklaces', [need('Dragon chainbody')], [need('Occult necklace', 3)]),
+  task('sire#1', 'Abyssal Sire: a Bludgeon piece', [need(BOSSES.sire.set.pieces)]),
+  task('sire#2', 'Abyssal Sire: an Abyssal dagger or whip, or 2 Bludgeon pieces', [need(['Abyssal dagger', 'Abyssal whip'])], [need(BOSSES.sire.set.pieces, 2)]),
+  task('gg#1', 'Grotesque Guardians: 3 uniques', [need(all('gg'), 3)]),
+  task('gg#2', 'Grotesque Guardians: a Granite hammer, a Granite ring or a Black tourmaline core', [need(['Granite hammer', 'Granite ring', 'Black tourmaline core'])]),
   task('kbd#1', 'King Black Dragon: a Dragon pickaxe or a Draconic visage', [need(['Dragon pickaxe', 'Draconic visage'])]),
   task('kbd#2', 'King Black Dragon: 6 Kbd heads', [need('Kbd heads', 6)]),
   task('dks#1', 'Dagannoth Kings: one of each ring', [...DK_RINGS.map((n) => need(n))]),
   task('dks#2', 'Dagannoth Kings: 6 rings', [need(DK_RINGS, 6)]),
-  task('callisto#1', 'Callisto: 2 uniques', [need(all('callisto'), 2)]),
-  task('vetion#1', "Vet'ion: 3 uniques", [need(all('vetion'), 3)]),
-  task('vetion#2', "Vet'ion: a Skull of Vet'ion or a Voidwaker blade", [need(["Skull of Vet'ion", 'Voidwaker blade'])]),
-  task('venenatis#1', 'Venenatis: 2 uniques', [need(all('venenatis'), 2)]),
-  task('artio#1', 'Artio: 3 uniques', [need(all('artio'), 3)]),
-  task('artio#2', 'Artio: Claws of Callisto or a Tyrannical ring', [need(['Claws of Callisto', 'Tyrannical ring'])]),
-  task('calvarion#1', "Calvar'ion: 3 uniques", [need(all('calvarion'), 3)]),
-  task('calvarion#2', "Calvar'ion: a Skull of Vet'ion or a Ring of the gods", [need(["Skull of Vet'ion", 'Ring of the gods'])]),
-  task('spindel#1', 'Spindel: 3 uniques', [need(all('spindel'), 3)]),
-  task('spindel#2', 'Spindel: Fangs of Venenatis or a Treasonous ring', [need(['Fangs of Venenatis', 'Treasonous ring'])]),
+  task('bears#1', 'Callisto or Artio: 3 uniques', [need(all('bears'), 3)]),
+  task('bears#2', 'Callisto or Artio: Claws of Callisto or a Tyrannical ring', [need(['Claws of Callisto', 'Tyrannical ring'])]),
+  task('skeletons#1', "Vet'ion or Calvar'ion: 3 uniques", [need(all('skeletons'), 3)]),
+  task('skeletons#2', "Vet'ion or Calvar'ion: a Skull of Vet'ion or a Ring of the gods", [need(["Skull of Vet'ion", 'Ring of the gods'])]),
+  task('spiders#1', 'Venenatis or Spindel: 3 uniques', [need(all('spiders'), 3)]),
+  task('spiders#2', 'Venenatis or Spindel: Fangs of Venenatis or a Treasonous ring', [need(['Fangs of Venenatis', 'Treasonous ring'])]),
   task('scorpia#1', 'Scorpia: 4 Odium shards, or 4 Malediction shards', [need('Odium shard 3', 4)], [need('Malediction shard 3', 4)]),
   task('crazyarch#1', 'Crazy archaeologist: an Odium shard 2, a Malediction shard 2 and a Fedora', [need('Odium shard 2'), need('Malediction shard 2'), need('Fedora')]),
   task('tempoross#1', 'Tempoross: 2 uniques', [need(all('tempoross'), 2)]),
@@ -157,9 +155,8 @@ const TASKS = [
   task('gwd#1', "God Wars: a unique from each general (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS))))]),
   task('gwd#2', 'God Wars: a Bandos armour piece and an Armadyl armour piece', [need(BANDOS_ARMOUR), need(ARMA_ARMOUR)]),
   task('dt2#1', 'Desert Treasure II: a unique from 2 different bosses', [fromBosses(2, all('dt2'))]),
-  task('wildy#1', "Wilderness: a unique from 2 of Callisto, Vet'ion and Venenatis", [fromBosses(2, all('wildy'))]),
   task('wards#1', 'Wilderness: a whole Odium ward or a whole Malediction ward (all 3 shards)', [need('Odium shard 1'), need('Odium shard 2'), need('Odium shard 3')], [need('Malediction shard 1'), need('Malediction shard 2'), need('Malediction shard 3')]),
-  task('slayer#1', 'Slayer bosses: a unique from 4 different bosses', [fromBosses(4, all('slayer'))]),
+  task('slayer#1', 'Slayer bosses: a unique from 3 different bosses', [fromBosses(3, all('slayer'))]),
   task('slayermon#1', 'Slayer monsters: a unique from 4 different monsters', [fromBosses(4, all('slayermon'))]),
   task('varlamore#1', 'Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces', [need(['Dragon hunter wand', 'Tome of Earth (empty)']), need('Glacial temotli'), need(without('lunar', ...MOON_WEAPONS), 2)]),
 ];
@@ -186,7 +183,7 @@ function met(req, got, gotFrom) {
   if (req.distinct) return req.items.filter((n) => g[n]).length >= req.count;
   return req.items.reduce((s, n) => s + (g[n] ?? 0), 0) >= req.count;
 }
-const hoursPerKill = (b) => (b.team ? TEAM : (b.party ?? 1) * (b.realRate ? 1 : REAL)) / b.kph; // party: duo bosses (one loot per kill) // mmg rates count as EHB-like (×REAL)
+const hoursPerKill = (b) => ((b.team ? TEAM : (b.party ?? 1) * (b.realRate ? 1 : REAL)) * (b.slayer ? SLAYER : 1)) / b.kph; // party: duo bosses (one loot per kill) // mmg rates count as EHB-like (×REAL)
 const dropsOf = (k) => new Set(itemsOf(k));
 /** Can boss k still help: does it drop an item of an unmet requirement (from k, or from anyone)? */
 const helps = (k, task, got, gotFrom) => task.options.some((o) => o.some((r) => !met(r, got, gotFrom) && (!r.from || r.from === k) && r.items.some((n) => dropsOf(k).has(n)) && !(r.bosses && r.items.some((n) => gotFrom[k]?.[n]))));
