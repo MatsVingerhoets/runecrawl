@@ -177,7 +177,7 @@ const TASKS = [
   task('wyvern#1', 'Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt', [need('Granite legs'), need(['Dragon platelegs', 'Dragon plateskirt'])]),
   task('wyvern#2', 'Skeletal Wyverns: 3 drops of Granite legs, Dragon platelegs or Dragon plateskirt', [need(['Granite legs', 'Dragon platelegs', 'Dragon plateskirt'], 3)]),
   // Crypt tasks (owner 2026-10-30): hard content too big for a 7–10 h room — the optional crypt behind the bone door
-  cryptTask('nex#c1', 'Nex: 2 uniques', [need(all('nex'), 2)]),
+  cryptTask('nex#c1', 'Nex: a unique', [need(all('nex'))]),
   cryptTask('yama#c1', 'Yama: an Oathplate piece or a Soulflame horn', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs', 'Soulflame horn'])]),
   cryptTask('phosani#c1', "Phosani's Nightmare: a unique", [need(without('phosani', 'Jar of Dreams'))]),
   cryptTask('corp#c1', 'Corporeal Beast: a Holy elixir', [need('Holy elixir')]),

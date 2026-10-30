@@ -110,5 +110,6 @@
   "cluem#2": "New: 35 different medium log items (115 slots). 20 caskets/h \u2192 8.1 h, steady",
   "clueh#1": "Retuned with your jelly rate: ~10 hard clues/h + ~9 min to solve (MY estimate) \u2248 4 caskets/h \u2192 was 3 items at 9.2 h; now 8 different hard log items, 7.9 h, steady",
   "cluel#c1": "New Crypt: an elite log item (~18 % per casket). ~2.4 h per casket is MY estimate (Vorkath 1/65 + ~16 min solve) \u2192 20.5 h; the Mimic is not counted",
-  "darkbeast#1": "New: Dark bow 1/512 (wiki). Kill rate 115/h = median of 1,082 tracked players on mystix.app \u2014 already real players, so no \u00d71.5 \u2192 8.8 h"
+  "darkbeast#1": "New: Dark bow 1/512 (wiki). Kill rate 115/h = median of 1,082 tracked players on mystix.app \u2014 already real players, so no \u00d71.5 \u2192 8.8 h",
+  "nex#c1": "Owner: 2 uniques too much for how hard Nex is \u2192 1 unique, 11.8 h (was 2). Below the 15\u201325 h Crypt range, but still too long and too hard for a room"
 }
