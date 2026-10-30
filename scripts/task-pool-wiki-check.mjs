@@ -22,10 +22,6 @@ const PAGES = {
 const MANUAL = {
   hydra: 'rates are {{#expr}} formulas on the page: 180 / 512 / 1000 / 2000 corrected for the rolls before them ≈ ours',
   sire: 'the Sire drops an Unsired 1/100; Unsired page rates × 1/100 = ours (bludgeon: any piece 62/128, duplicate-protected)',
-  graardor: 'per kill = the general + 3 bodyguards: shards 1/762 + 3 × 1/1524, armour 1/381 + 3 × 1/16256 (bodyguard pages)',
-  zilyana: 'per kill = the general + 3 bodyguards: shards 1/762 + 3 × 1/1524, Saradomin sword 1/127 + 3 × 1/5376.3',
-  kreearra: 'per kill = the general + 3 bodyguards: shards 1/762 + 3 × 1/1524, armour 1/381 + 3 × 1/16129',
-  kril: 'per kill = the general + 3 bodyguards: shards 1/762 + 3 × 1/1524, Zamorakian spear 1/127 + 3 × 1/5376.3',
   titans: "drops transcluded from each titan's page; looting one titan per kill (player's choice): its crown 1/75, Giantsoul amulet 1/16 → any crown 2/150 per kill",
   dks: 'one trip kills all three kings: rings / Seercull / Mud battlestaff 1/128 from their king, a Dragon axe 1/128 from each (3/128), any of the 3 pets 1/5000 each',
   colosseum: 'per-wave reward tables; ours = the chance per full run over waves 4–12 (research 2026-10-29), Sunfire duplicate-protected',

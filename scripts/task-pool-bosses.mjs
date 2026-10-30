@@ -5,16 +5,13 @@
  * needs 3 PERSONAL progress rolls (gold rings), each `progress` per kill — a team's kills don't pool (owner 2026-10-29).
  */
 /**
- * God Wars: a kill = the general AND its 3 bodyguards (owner 2026-10-30: "you kill the minions too"). Each bodyguard drops
- * each godsword shard 1/1524 and its general's armour pieces 1/16256 each (OSRS Wiki, e.g. Sergeant Strongstack), so per kill:
+ * God Wars bodyguards also drop godsword shards (1/1524 each) and armour (1/16256): owner 2026-10-30 — NOT counted in the
+ * rates, they're a bonus (luck) for the team; Dink still counts them toward the task.
  */
-const GWD_SHARD = 1 / 762 + 3 / 1524; // ≈ 1/305 per shard
-const GWD_ARMOUR = 1 / 381 + 3 / 16256; // Bandos ≈ 1/356 per piece
-const ARMA_ARMOUR = 1 / 381 + 3 / 16129; // Armadyl
 export const BOSSES = {
   zulrah: { name: 'Zulrah', kph: 46, drops: { 'Tanzanite fang': 1 / 512, 'Magic fang': 1 / 512, 'Serpentine visage': 1 / 512, 'Uncut onyx': 1 / 512, 'Tanzanite mutagen': 1 / 6553.5, 'Magma mutagen': 1 / 6553.5, 'Jar of Swamp': 1 / 3000 }, pet: 'Pet Snakeling', petRate: 1 / 4000 },
   vorkath: { name: 'Vorkath', kph: 34, drops: { "Vorkath's head": 1 / 50, 'Dragonbone necklace': 1 / 1000, 'Jar of Decay': 1 / 3000, 'Draconic visage': 1 / 5000, 'Skeletal visage': 1 / 5000 }, pet: 'Vorki', petRate: 1 / 3000 },
-  graardor: { name: 'General Graardor', kph: 58, drops: { 'Bandos chestplate': GWD_ARMOUR, 'Bandos tassets': GWD_ARMOUR, 'Bandos boots': GWD_ARMOUR, 'Bandos hilt': 1 / 508, 'Godsword shard 1': GWD_SHARD, 'Godsword shard 2': GWD_SHARD, 'Godsword shard 3': GWD_SHARD }, pet: 'Pet General Graardor', petRate: 1 / 5000 },
+  graardor: { name: 'General Graardor', kph: 58, drops: { 'Bandos chestplate': 1 / 381, 'Bandos tassets': 1 / 381, 'Bandos boots': 1 / 381, 'Bandos hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: 'Pet General Graardor', petRate: 1 / 5000 },
   kq: { name: 'Kalphite Queen', kph: 55, drops: { 'Dragon chainbody': 1 / 128, 'Dragon 2h sword': 1 / 256, 'Dragon pickaxe': 1 / 400, 'Kq head': 1 / 128, 'Jar of Sand': 1 / 2000 }, pet: 'Kalphite Princess', petRate: 1 / 3000 },
   muspah: { name: 'Phantom Muspah', kph: 30, drops: { 'Venator shard': 1 / 100, 'Ancient icon': 2 / 100 }, pet: 'Muphin', petRate: 1 / 2500 },
   vardorvis: { name: 'Vardorvis', kph: 39, vestige: { item: 'Ultor vestige', progress: 3 / 1088 }, drops: { 'Chromium ingot': 3 / 1088, "Executioner's axe head": 1 / 1088, 'Virtus mask': 1 / 3264, 'Virtus robe top': 1 / 3264, 'Virtus robe bottom': 1 / 3264, 'Blood quartz': 1 / 204 }, pet: 'Butch', petRate: 1 / 3000 },
@@ -25,9 +22,9 @@ export const BOSSES = {
   // batch 2 (OSRS Wiki, fetched 2026-10-29). wild: Wilderness (owner: "a bit more forgiving" → WILD_TARGET).
   // team: the whole 4-player team kills together — `kph` is then the TEAM's realistic kills per hour (my estimate, no ×REAL) and a
   // kill costs all four players' time; drops are the chance that anyone in the team gets it.
-  zilyana: { name: 'Commander Zilyana', kph: 60, drops: { 'Saradomin sword': 1 / 127 + 3 / 5376.3, "Saradomin's light": 1 / 254, 'Armadyl crossbow': 1 / 508, 'Saradomin hilt': 1 / 508, 'Godsword shard 1': GWD_SHARD, 'Godsword shard 2': GWD_SHARD, 'Godsword shard 3': GWD_SHARD }, pet: 'Pet Zilyana', petRate: 1 / 5000 },
-  kreearra: { name: "Kree'arra", kph: 40, drops: { 'Armadyl helmet': ARMA_ARMOUR, 'Armadyl chestplate': ARMA_ARMOUR, 'Armadyl chainskirt': ARMA_ARMOUR, 'Armadyl hilt': 1 / 508, 'Godsword shard 1': GWD_SHARD, 'Godsword shard 2': GWD_SHARD, 'Godsword shard 3': GWD_SHARD }, pet: "Pet Kree'arra", petRate: 1 / 5000 },
-  kril: { name: "K'ril Tsutsaroth", kph: 65, drops: { 'Steam battlestaff': 1 / 127, 'Zamorakian spear': 1 / 127 + 3 / 5376.3, 'Staff of the Dead': 1 / 508, 'Zamorak hilt': 1 / 508, 'Godsword shard 1': GWD_SHARD, 'Godsword shard 2': GWD_SHARD, 'Godsword shard 3': GWD_SHARD }, pet: "Pet K'ril Tsutsaroth", petRate: 1 / 5000 },
+  zilyana: { name: 'Commander Zilyana', kph: 60, drops: { 'Saradomin sword': 1 / 127, "Saradomin's light": 1 / 254, 'Armadyl crossbow': 1 / 508, 'Saradomin hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: 'Pet Zilyana', petRate: 1 / 5000 },
+  kreearra: { name: "Kree'arra", kph: 40, drops: { 'Armadyl helmet': 1 / 381, 'Armadyl chestplate': 1 / 381, 'Armadyl chainskirt': 1 / 381, 'Armadyl hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: "Pet Kree'arra", petRate: 1 / 5000 },
+  kril: { name: "K'ril Tsutsaroth", kph: 65, drops: { 'Steam battlestaff': 1 / 127, 'Zamorakian spear': 1 / 127, 'Staff of the Dead': 1 / 508, 'Zamorak hilt': 1 / 508, 'Godsword shard 1': 1 / 762, 'Godsword shard 2': 1 / 762, 'Godsword shard 3': 1 / 762 }, pet: "Pet K'ril Tsutsaroth", petRate: 1 / 5000 },
   nex: { name: 'Nex', kph: 14, team: true, drops: { 'Zaryte vambraces': 1 / 172, 'Nihil horn': 1 / 258, 'Torva full helm (damaged)': 1 / 258, 'Torva platebody (damaged)': 1 / 258, 'Torva platelegs (damaged)': 1 / 258, 'Ancient hilt': 1 / 516 }, pet: 'Nexling', petRate: 1 / 500, note: 'team of 4, 14 kills/h (estimate)' },
   cerberus: { name: 'Cerberus', kph: 65, drops: { 'Primordial crystal': 1 / 520, 'Pegasian crystal': 1 / 520, 'Eternal crystal': 1 / 520, 'Smouldering stone': 1 / 520 }, pet: 'Hellpuppy', petRate: 1 / 3000, note: 'slayer task' },
   hydra: { name: 'Alchemical Hydra', kph: 30, drops: { "Hydra's eye": 1 / 181.1, "Hydra's fang": 1 / 181.1, "Hydra's heart": 1 / 181.1, 'Hydra tail': 1 / 513, 'Hydra leather': 1 / 514, "Hydra's claw": 1 / 1001, 'Dragon thrownaxe': 1 / 2000, 'Dragon knife': 1 / 2001 }, pet: 'Ikkle Hydra', petRate: 1 / 3000, note: 'slayer task' },
