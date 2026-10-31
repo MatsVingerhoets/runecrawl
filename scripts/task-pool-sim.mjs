@@ -172,7 +172,6 @@ const TASKS = [
   task('revenants#2', 'Revenants: an Ancient emblem, totem or statuette', [need(['Ancient emblem', 'Ancient totem', 'Ancient statuette'])]),
   task('revenants#3', 'Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice', [need(REV_ARTEFACTS, 2)], [need(['Ancient medallion', 'Ancient effigy', 'Ancient relic', 'Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
   // Raids (owner 2026-10-30) — a raid costs the whole team's time; the labyrinth's boss room asks the bigger raid tasks below
-  task('mole#1', 'Giant Mole: 14 Immaculate mole skins', [need('Immaculate mole skin', 14)]),
   // owner 2026-10-30: a raid purple is OK in a Monster Room even at 12–13 h (exception to 7–10)
   task('toa#1', 'Tombs of Amascut: a purple', [need(purple('toa'))]),
   task('cox#1', 'Chambers of Xeric: a purple', [need(purple('cox'))]),
@@ -282,6 +281,7 @@ const TASKS = [
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
+  ['Giant Mole (alone): 14 Immaculate mole skins', 'owner 2026-10-31: not approved — the mole stays only as half of multi-boss rooms'],
   ["Minigames with reward shops (Volcanic Mine, Giants' Foundry, Mixology, Tithe, Mahogany, BA …) and Hunters' Rumours", 'owner 2026-10-31: no minigame tasks'],
   ['Guardians of the Rift, Tempoross, Wintertodt, Zalcano, Fortis Colosseum', 'owner 2026-10-31: no minigame tasks — removed with every multi-boss room that used them'],
   ['Gargoyles, kurasks, cave horrors, dark beasts, skeletal wyverns (and Graardor + Brutus)', 'owner 2026-10-31: boring tasks — removed, the Slayer monsters family task too'],
