@@ -60,12 +60,9 @@ const cryptTask = (id, title, ...options) => ({ ...task(id, title, ...options), 
 /** Labyrinth boss rooms (owner 2026-10-30): the raid at the end of a labyrinth asks a harder raid task than its Monster Rooms. */
 const bossTask = (id, title, ...options) => ({ ...task(id, title, ...options), bossRoom: true });
 const targetOf = (t) => (t.bossRoom ? BOSS_TARGET : t.crypt ? CRYPT_TARGET : members(t.boss).every((k) => BOSSES[k].wild) ? WILD_TARGET : TARGET);
-const ELITE_CLUES = [1, 2, 3, 4].map((i) => `Elite clue (player ${i})`);
 const KERIS_JEWELS = ['Eye of the Corruptor', 'Jewel of the Sun', 'Breach of the Scarab', 'Jewel of Amascut'];
-/** A raid's purples: its drops without the per-player extras (jewels, thread, elite clues). */
-const purple = (k, ...x) => all(k).filter((n) => ![...ELITE_CLUES, ...KERIS_JEWELS, 'Thread of Elidinis', ...x].includes(n));
-/** Elite clue scrolls from the raid's chest (any team member; one roll per player per raid). */
-const raidClues = (n) => ({ ...need(ELITE_CLUES, n), label: `${n} elite clue scrolls from the raid chest` });
+/** A raid's purples: its drops without the per-player extras (keris jewels, thread). */
+const purple = (k, ...x) => all(k).filter((n) => ![...KERIS_JEWELS, 'Thread of Elidinis', ...x].includes(n));
 const BANDOS_ARMOUR = ['Bandos chestplate', 'Bandos tassets', 'Bandos boots'];
 const ARMA_ARMOUR = ['Armadyl helmet', 'Armadyl chestplate', 'Armadyl chainskirt'];
 const GS_SHARDS = ['Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'];
@@ -177,9 +174,6 @@ const TASKS = [
   task('cox#1', 'Chambers of Xeric: a purple', [need(purple('cox'))]),
   // owner 2026-10-31: more raid rooms — a purple, or a steadier second route through the raid's own per-player loot
   task('toa#2', 'Tombs of Amascut: a purple or 2 different keris jewels', [need(purple('toa'))], [need(KERIS_JEWELS, 2, true)]),
-  task('toa#3', 'Tombs of Amascut: a purple or 3 elite clue scrolls from the chest', [need(purple('toa'))], [raidClues(3)]),
-  task('cox#2', 'Chambers of Xeric: a purple or 3 elite clue scrolls from the chest', [need(purple('cox'))], [raidClues(3)]),
-  task('tob#1', 'Theatre of Blood: a purple or 3 elite clue scrolls from the chest', [need(purple('tob'))], [raidClues(3)]),
   task('raids#1', 'Raids: a purple from any raid (CoX, ToB or ToA)', [need([...purple('cox'), ...purple('tob'), ...purple('toa')])]),
   task('clueb#1', 'Beginner clues: 10 different beginner-clue log items (of 16)', [clueLog('clueb', 10, true, '10 different beginner-clue log items')]),
   task('cluee#1', 'Easy clues: 22 different easy-clue log items', [clueLog('cluee', 22, true, '22 different easy-clue log items')]),
@@ -225,6 +219,7 @@ const TASKS = [
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
+  ['Raids: a purple or 3 elite clue scrolls from the chest', 'tried 2026-10-31 — owner does not like the clue-scroll route'],
   ["Armoured zombies, TzHaar-Ket, Ancient wyverns", 'tried 2026-10-30 (Mystix kill rates) — owner: dropped, does not like them'],
   ['Lizardman shamans (Dragon warhammer)', '1/3000 — too easy to go dry (owner 2026-10-30)'],
   ['Corporeal Beast', 'sigils ≈ 1/585 per kill; only the Holy elixir (3/512) is common enough, and kill rates vary hugely by team.'],
