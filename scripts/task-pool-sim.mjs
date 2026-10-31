@@ -14,7 +14,7 @@ const TARGET = [7, 10];
  * hard content that does not fit a room — Nex, Yama — goes here). */
 const CRYPT_TARGET = [15, 25];
 /** Boss rooms (end of each labyrinth): ~2–3 Monster Rooms of work. */
-const BOSS_TARGET = [20, 30]; // owner 2026-10-30: "sounds about right"
+const BOSS_TARGET = [30, 40]; // owner 2026-10-31: CoX 3 purples or a Twisted bow, ToA 3 or a Shadow → ~33–36 h (was 20–30)
 const WILD_TARGET = [6, 8.5]; // Wilderness bosses ≈ 15 % shorter (owner 2026-10-29: "make wilderness a bit more forgiving")
 const TEAM = 4; // team bosses: a kill costs this many players' time (owner 2026-10-29: 4-player teams)
 const RUNS = 4000;
@@ -185,9 +185,9 @@ const TASKS = [
   task('wyvern#1', 'Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt', [need('Granite legs'), need(['Dragon platelegs', 'Dragon plateskirt'])]),
   task('wyvern#2', 'Skeletal Wyverns: 3 drops of Granite legs, Dragon platelegs or Dragon plateskirt', [need(['Granite legs', 'Dragon platelegs', 'Dragon plateskirt'], 3)]),
   // Boss rooms (end of each labyrinth): the harder raid tasks
-  bossTask('toa#b1', 'Tombs of Amascut: 2 purples', [need(all('toa'), 2)]),
-  bossTask('cox#b1', 'Chambers of Xeric: 2 purples', [need(all('cox'), 2)]),
-  bossTask('tob#b1', 'Theatre of Blood: a purple other than the Avernic defender hilt', [need(without('tob', 'Avernic defender hilt'))]),
+  bossTask('toa#b1', "Tombs of Amascut: 3 purples or a Tumeken's shadow", [need(all('toa'), 3)], [need("Tumeken's shadow (uncharged)")]),
+  bossTask('cox#b1', 'Chambers of Xeric: 3 purples or a Twisted bow', [need(all('cox'), 3)], [need('Twisted bow')]),
+  bossTask('tob#b1', 'Theatre of Blood: 2 purples or a Scythe of vitur', [need(all('tob'), 2)], [need('Scythe of vitur (uncharged)')]),
   // Crypt tasks (owner 2026-10-30): hard content too big for a 7–10 h room — the optional crypt behind the bone door
   cryptTask('nex#c1', 'Nex: a unique', [need(all('nex'))]),
   cryptTask('yama#c1', 'Yama: an Oathplate piece or a Soulflame horn', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs', 'Soulflame horn'])]),

@@ -114,9 +114,9 @@
   "nex#c1": "Owner: 2 uniques too much for how hard Nex is \u2192 1 unique, 11.8 h (was 2). Below the 15\u201325 h Crypt range, but still too long and too hard for a room",
   "toa#1": "New (raids): ToA level 300, ~15.5 % purple per raid (MY estimate from the wiki formula), ~2 raids/h for a 4-man (WOM EHB \u00f7 1.5); one raid = 4 player-hours \u2192 13.0 h. Over 7\u201310 on purpose (owner: raid rooms OK at 12\u201313 h)",
   "cox#1": "New (raids): ~15 % purple per raid (~132k team points, wiki 1 % per 8,676), 2.3 raids/h \u2192 11.7 h. Over 7\u201310 on purpose (owner OK)",
-  "toa#b1": "New BOSS ROOM (end of a labyrinth, target 20\u201330 h): 2 ToA purples \u2192 25.4 h (today's boss room asks 1)",
-  "cox#b1": "New BOSS ROOM: 2 CoX purples \u2192 23.1 h",
-  "tob#b1": "New BOSS ROOM: a ToB purple other than the Avernic hilt (1/9.1 per deathless raid, 11 of 19 shares), 2.1 raids/h \u2192 27.6 h; 2 purples would be 33 h",
+  "toa#b1": "Owner: 3 purples or a Tumeken's shadow (1/24 of purples at level 300) \u2192 35.8 h (was 2 purples, 25.4)",
+  "cox#b1": "Owner: 3 purples or a Twisted bow (Tbow 2/60 of purples) \u2192 32.7 h (was 2 purples, 23.1)",
+  "tob#b1": "Owner: a Scythe or \u2026 (my calc to match CoX/ToA ~33\u201336 h): 2 purples or a Scythe \u2192 31.7 h. Other options: 2 DIFFERENT purples or Scythe 37.4, 3 purples or Scythe 45.3",
   "tob#c1": "New Crypt: a ToB purple \u2192 17.2 h (too long for a room)",
   "cox#c1": "New Crypt: a CoX purple that isn't a prayer scroll \u2192 21.9 h",
   "toa#c1": "New Crypt: Fang or Lightbearer (7/24 each of the purple table at level 300) \u2192 21.6 h"

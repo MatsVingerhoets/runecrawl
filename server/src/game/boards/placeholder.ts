@@ -9,6 +9,9 @@ import { gridBoard, type GridRules, type GridSpec } from './grid.js';
  */
 const anyOf = (title: string, items: string[], count = 1, pet?: string): DropTask => ({ title, options: [[{ items, count }]], ...(pet ? { pet } : {}) });
 
+/** Boss rooms (owner 2026-10-31): N purples, or the raid's best item on its own. */
+const orOne = (task: DropTask, item: string): DropTask => ({ ...task, options: [...task.options, [{ items: [item], count: 1 }]] });
+
 const coxUniques = ['Dexterous prayer scroll', 'Arcane prayer scroll', 'Twisted buckler', 'Dragon hunter crossbow', "Dinh's bulwark", 'Ancestral hat', 'Ancestral robe top', 'Ancestral robe bottom', 'Dragon claws', 'Elder maul', 'Kodai insignia', 'Twisted bow'];
 const tobUniques = ['Avernic defender hilt', 'Ghrazi rapier', 'Sanguinesti staff (uncharged)', 'Justiciar faceguard', 'Justiciar chestguard', 'Justiciar legguards', 'Scythe of vitur (uncharged)'];
 const toaUniques = ["Osmumten's fang", 'Lightbearer', "Elidinis' ward", 'Masori mask', 'Masori body', 'Masori chaps', "Tumeken's shadow (uncharged)"];
@@ -36,7 +39,7 @@ const specs: GridSpec[] = [
       { ...t('Araxxor: Araxyte venom sac', 'Araxyte venom sac'), activity: 'araxxor', pet: 'Nid' },
     ],
     chests: [['null-shard'], ['shield'], ['smoke-bomb']],
-    boss: { name: 'Tombs of Amascut', task: anyOf('Tombs of Amascut: 2 purples', toaUniques, 2, "Tumeken's guardian") },
+    boss: { name: 'Tombs of Amascut', task: orOne(anyOf("Tombs of Amascut: 3 purples or a Tumeken's shadow", toaUniques, 3, "Tumeken's guardian"), "Tumeken's shadow (uncharged)") },
   },
   {
     id: 'catacombs',
@@ -63,7 +66,7 @@ const specs: GridSpec[] = [
       { ...t('Corrupted Gauntlet: 7 Crystal shard', 'Crystal shard', 7), activity: 'corrupted-gauntlet', pet: 'Youngllef' },
     ],
     chests: [['null-shard', 'footprints'], ['clairvoyance'], ['shield']],
-    boss: { name: 'Chambers of Xeric', task: anyOf('Chambers of Xeric: 2 purples', coxUniques, 2, 'Olmlet') },
+    boss: { name: 'Chambers of Xeric', task: orOne(anyOf('Chambers of Xeric: 3 purples or a Twisted bow', coxUniques, 3, 'Olmlet'), 'Twisted bow') },
   },
   {
     id: 'volcano',
@@ -84,7 +87,7 @@ const specs: GridSpec[] = [
       { ...t('Doom of Mokhaiotl: 100 Demon tear', 'Demon tear', 100), activity: 'doom-of-mokhaiotl', pet: 'Dom' },
     ],
     chests: [['cloak'], ['thiefs-hand'], ['null-shard']],
-    boss: { name: 'Theatre of Blood', task: anyOf('Theatre of Blood: a purple other than the Avernic defender hilt', tobUniques.filter((n) => n !== 'Avernic defender hilt'), 1, "Lil' Zik") },
+    boss: { name: 'Theatre of Blood', task: orOne(anyOf('Theatre of Blood: 2 purples or a Scythe of vitur', tobUniques, 2, "Lil' Zik"), 'Scythe of vitur (uncharged)') },
   },
 ];
 
