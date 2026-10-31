@@ -162,8 +162,29 @@
 | 147 | Angels: a Saradomin sword and 2 Hallowfell from the Mad angel | 1 of Saradomin sword (from Commander Zilyana) **and** 2 of Hallowfell (from Mad angel) | **9.4** | 2.4 | 3.4–16.7 | luck | ✓ | needs several |
 | 148 | Varlamore: 3 Moons of Peril uniques and 2 Hueycoatl hides | 3 of 12 uniques (from Moons of Peril) **and** 2 of Hueycoatl hide (from The Hueycoatl) | **9.0** | 2.3 | 4.5–14.5 | luck | ✓ | needs several |
 | 149 | Spiders: a Sarachnis cudgel and a Spindel unique | 1 of Sarachnis cudgel (from Sarachnis) **and** 1 of 5 uniques (from Spindel) | **8.1** | 2.0 | 2.1–16.0 | luck | ✓ | needs several |
+| 150 | Morytania: 4 Barrows pieces and an Araxxor unique | 4 of 24 uniques (from Barrows) **and** 1 of 6 uniques (from Araxxor) | **9.1** | 2.3 | 3.6–16.2 | luck | ✓ | needs several |
+| 151 | Hellish: a Cerberus crystal or stone, and 3 of a Steam battlestaff / Zamorakian spear | 1 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone (from Cerberus) **and** 3 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) | **9.0** | 2.2 | 3.5–15.8 | luck | ✓ | needs several |
+| 152 | Desert Treasure II: a unique from Vardorvis and from The Leviathan (quartz and ingots count) | 1 of 7 uniques (from Vardorvis) **and** 1 of 7 uniques (from The Leviathan) | **8.4** | 2.1 | 2.3–16.6 | luck | ✓ | needs several |
+| 153 | Desert Treasure II: a unique from Duke Sucellus and from The Whisperer (quartz and ingots count) | 1 of 7 uniques (from Duke Sucellus) **and** 1 of 7 uniques (from The Whisperer) | **7.9** | 2.0 | 2.1–15.1 | luck | ✓ | needs several |
+| 154 | Saradomin and Armadyl: a Saradomin sword and an Armadyl armour piece | 1 of Saradomin sword (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt (from Kree'arra) | **7.9** | 2.0 | 2.0–15.5 | luck | ✓ | needs several |
+| 155 | Bandos and Zamorak: a Bandos armour piece, and 3 of a Steam battlestaff / Zamorakian spear | 1 of Bandos chestplate / Bandos tassets / Bandos boots (from General Graardor) **and** 3 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) | **7.7** | 1.9 | 3.2–13.1 | luck | ✓ | needs several |
+| 156 | Serpents of the deep: a Zulrah unique (fang, visage or onyx) and a Leviathan unique | 1 of Tanzanite fang / Magic fang / Serpentine visage / Uncut onyx (from Zulrah) **and** 1 of 7 uniques (from The Leviathan) | **8.4** | 2.1 | 2.4–16.3 | luck | ✓ | needs several |
+| 157 | Dragons: 3 Kbd heads and 2 Vorkath's heads | 3 of Kbd heads (from King Black Dragon) **and** 2 of Vorkath's head (from Vorkath) | **8.8** | 2.2 | 4.2–14.0 | steady | ✓ | needs several |
+| 158 | Varlamore: 3 Moons of Peril uniques and 2 Glacial temotli | 3 of 12 uniques (from Moons of Peril) **and** 2 of Glacial temotli (from Amoxliatl) | **8.2** | 2.1 | 4.0–13.0 | steady | ✓ | needs several |
+| 159 | Varlamore: a Sunfire piece and 2 Hueycoatl hides | 1 of Sunfire fanatic helm / Sunfire fanatic cuirass / Sunfire fanatic chausses (from Fortis Colosseum) **and** 2 of Hueycoatl hide (from The Hueycoatl) | **9.1** | 2.3 | 3.4–16.3 | luck | ✓ | needs several |
+| 160 | Wilderness: 2 shards from the Chaos Fanatic and 2 from Scorpia | 2 of Odium shard 1 / Malediction shard 1 (from Chaos Fanatic) **and** 2 of Odium shard 3 / Malediction shard 3 (from Scorpia) | **6.8** | 1.7 | 3.0–11.3 | luck | ✓ | needs several |
+| 161 | Wilderness: 3 of a Fedora / shard from the Crazy archaeologist and 2 Scorpia shards | 3 of Odium shard 2 / Malediction shard 2 / Fedora (from Crazy archaeologist) **and** 2 of Odium shard 3 / Malediction shard 3 (from Scorpia) | **6.9** | 1.7 | 3.4–10.9 | steady | ✓ | needs several |
+| 162 | Wilderness undead: an ancient artefact from revenants and a Calvar'ion unique | 1 of 7 uniques (from Revenants) **and** 1 of 5 uniques (from Calvar'ion) | **7.7** | 1.9 | 2.0–15.3 | luck | ✓ | needs several |
+| 163 | Skilling minigames: a Guardians of the Rift unique and 2 Wintertodt uniques | 1 of 6 uniques (from Guardians of the Rift) **and** 2 of 8 uniques (from Wintertodt) | **8.1** | 2.0 | 2.9–14.7 | luck | ✓ | needs several |
+| 164 | Skilling minigames: a Tempoross unique and a Guardians of the Rift unique | 1 of 5 uniques (from Tempoross) **and** 1 of 6 uniques (from Guardians of the Rift) | **8.1** | 2.0 | 2.2–16.0 | luck | ✓ | needs several |
+| 165 | The deep: 3 Dagannoth rings and a Leviathan unique | 3 of Berserker ring / Warrior ring / Seers ring / Archers ring (from Dagannoth Kings) **and** 1 of 7 uniques (from The Leviathan) | **8.1** | 2.0 | 3.2–14.1 | luck | ✓ | needs several |
+| 166 | Cold: 2 Glacial temotli and 2 Wintertodt uniques | 2 of Glacial temotli (from Amoxliatl) **and** 2 of 8 uniques (from Wintertodt) | **7.7** | 1.9 | 3.4–12.9 | luck | ✓ | needs several |
+| 167 | Slayer bosses: a Kraken tentacle or Trident, and a Cerberus crystal or stone | 1 of Kraken tentacle / Trident of the Seas (full) (from Kraken) **and** 1 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone (from Cerberus) | **9.5** | 2.4 | 2.5–18.3 | luck | ✓ | needs several |
+| 168 | Slayer bosses: an Occult necklace and an Alchemical Hydra unique | 1 of Occult necklace (from Thermonuclear smoke devil) **and** 1 of 6 uniques (from Alchemical Hydra) | **8.9** | 2.2 | 2.3–17.6 | luck | ✓ | needs several |
+| 169 | Winged: a Hallowfell from the Mad angel and an Armadyl armour piece | 1 of Hallowfell (from Mad angel) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt (from Kree'arra) | **7.9** | 2.0 | 2.1–15.6 | luck | ✓ | needs several |
+| 170 | Elements: a staff crown from the Royal Titans and a Tempoross unique | 1 of Fire element staff crown / Ice element staff crown (from Royal Titans) **and** 1 of 5 uniques (from Tempoross) | **8.0** | 2.0 | 2.2–15.5 | luck | ✓ | needs several |
 
-**149 tasks** over 70 bosses (46 family tasks) — 10 steady, 139 luck.
+**170 tasks** over 70 bosses (67 family tasks) — 13 steady, 157 luck.
 
 **Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):
 
@@ -210,6 +231,27 @@
 - **Commander Zilyana + Mad angel**: Commander Zilyana, Mad angel
 - **Moons of Peril + The Hueycoatl**: Moons of Peril, The Hueycoatl
 - **Sarachnis + Spindel**: Sarachnis, Spindel
+- **Barrows + Araxxor**: Barrows, Araxxor
+- **Cerberus + K'ril Tsutsaroth**: Cerberus, K'ril Tsutsaroth
+- **Vardorvis + The Leviathan**: Vardorvis, The Leviathan
+- **Duke Sucellus + The Whisperer**: Duke Sucellus, The Whisperer
+- **Commander Zilyana + Kree'arra**: Commander Zilyana, Kree'arra
+- **General Graardor + K'ril Tsutsaroth**: General Graardor, K'ril Tsutsaroth
+- **Zulrah + The Leviathan**: Zulrah, The Leviathan
+- **King Black Dragon + Vorkath**: King Black Dragon, Vorkath
+- **Moons of Peril + Amoxliatl**: Moons of Peril, Amoxliatl
+- **Fortis Colosseum + The Hueycoatl**: Fortis Colosseum, The Hueycoatl
+- **Chaos Fanatic + Scorpia**: Chaos Fanatic, Scorpia
+- **Crazy archaeologist + Scorpia**: Crazy archaeologist, Scorpia
+- **Revenants + Calvar'ion**: Revenants, Calvar'ion
+- **Guardians of the Rift + Wintertodt**: Guardians of the Rift, Wintertodt
+- **Tempoross + Guardians of the Rift**: Tempoross, Guardians of the Rift
+- **Dagannoth Kings + The Leviathan**: Dagannoth Kings, The Leviathan
+- **Amoxliatl + Wintertodt**: Amoxliatl, Wintertodt
+- **Kraken + Cerberus**: Kraken, Cerberus
+- **Thermonuclear smoke devil + Alchemical Hydra**: Thermonuclear smoke devil, Alchemical Hydra
+- **Mad angel + Kree'arra**: Mad angel, Kree'arra
+- **Royal Titans + Tempoross**: Royal Titans, Tempoross
 
 ## Not used (yet)
 

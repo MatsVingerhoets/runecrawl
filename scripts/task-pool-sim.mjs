@@ -249,6 +249,28 @@ const TASKS = [
   multi('mzm#1', ['zilyana', 'madangel'], 'Angels: a Saradomin sword and 2 Hallowfell from the Mad angel', from('zilyana', need('Saradomin sword')), from('madangel', need('Hallowfell', 2))),
   multi('mlh#1', ['lunar', 'hueycoatl'], 'Varlamore: 3 Moons of Peril uniques and 2 Hueycoatl hides', from('lunar', need(all('lunar'), 3)), from('hueycoatl', need('Hueycoatl hide', 2))),
   multi('msp#1', ['sarachnis', 'spindel'], 'Spiders: a Sarachnis cudgel and a Spindel unique', from('sarachnis', need('Sarachnis cudgel')), from('spindel', need(all('spindel')))),
+  // set 2 (owner 2026-10-31: more rooms) — approved bosses in new pairings
+  multi('mba#1', ['barrows', 'araxxor'], 'Morytania: 4 Barrows pieces and an Araxxor unique', from('barrows', need(all('barrows'), 4)), from('araxxor', need(all('araxxor')))),
+  multi('mck#1', ['cerberus', 'kril'], 'Hellish: a Cerberus crystal or stone, and 3 of a Steam battlestaff / Zamorakian spear', from('cerberus', need(all('cerberus'))), from('kril', need(['Steam battlestaff', 'Zamorakian spear'], 3))),
+  multi('mvl#1', ['vardorvis', 'leviathan'], 'Desert Treasure II: a unique from Vardorvis and from The Leviathan (quartz and ingots count)', from('vardorvis', need(all('vardorvis'))), from('leviathan', need(all('leviathan')))),
+  multi('mdw#1', ['duke', 'whisperer'], 'Desert Treasure II: a unique from Duke Sucellus and from The Whisperer (quartz and ingots count)', from('duke', need(all('duke'))), from('whisperer', need(all('whisperer')))),
+  multi('mzk#1', ['zilyana', 'kreearra'], 'Saradomin and Armadyl: a Saradomin sword and an Armadyl armour piece', from('zilyana', need('Saradomin sword')), from('kreearra', need(ARMA_ARMOUR))),
+  multi('mgk#1', ['graardor', 'kril'], 'Bandos and Zamorak: a Bandos armour piece, and 3 of a Steam battlestaff / Zamorakian spear', from('graardor', need(BANDOS_ARMOUR)), from('kril', need(['Steam battlestaff', 'Zamorakian spear'], 3))),
+  multi('mzl#1', ['zulrah', 'leviathan'], 'Serpents of the deep: a Zulrah unique (fang, visage or onyx) and a Leviathan unique', from('zulrah', need(['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'])), from('leviathan', need(all('leviathan')))),
+  multi('mkv#1', ['kbd', 'vorkath'], "Dragons: 3 Kbd heads and 2 Vorkath's heads", from('kbd', need('Kbd heads', 3)), from('vorkath', need("Vorkath's head", 2))),
+  multi('mla#1', ['lunar', 'amoxliatl'], 'Varlamore: 3 Moons of Peril uniques and 2 Glacial temotli', from('lunar', need(all('lunar'), 3)), from('amoxliatl', need('Glacial temotli', 2))),
+  multi('mch#1', ['colosseum', 'hueycoatl'], 'Varlamore: a Sunfire piece and 2 Hueycoatl hides', from('colosseum', need(['Sunfire fanatic helm', 'Sunfire fanatic cuirass', 'Sunfire fanatic chausses'])), from('hueycoatl', need('Hueycoatl hide', 2))),
+  multi('mfs#1', ['fanatic', 'scorpia'], 'Wilderness: 2 shards from the Chaos Fanatic and 2 from Scorpia', from('fanatic', need(all('fanatic'), 2)), from('scorpia', need(all('scorpia'), 2))),
+  multi('mcs#1', ['crazyarch', 'scorpia'], 'Wilderness: 3 of a Fedora / shard from the Crazy archaeologist and 2 Scorpia shards', from('crazyarch', need(all('crazyarch'), 3)), from('scorpia', need(all('scorpia'), 2))),
+  multi('mrc#1', ['revenants', 'calvarion'], "Wilderness undead: an ancient artefact from revenants and a Calvar'ion unique", from('revenants', need(REV_ARTEFACTS)), from('calvarion', need(all('calvarion')))),
+  multi('mgw#1', ['gotr', 'wintertodt'], 'Skilling minigames: a Guardians of the Rift unique and 2 Wintertodt uniques', from('gotr', need(all('gotr'))), from('wintertodt', need(all('wintertodt'), 2))),
+  multi('mtg#1', ['tempoross', 'gotr'], 'Skilling minigames: a Tempoross unique and a Guardians of the Rift unique', from('tempoross', need(all('tempoross'))), from('gotr', need(all('gotr')))),
+  multi('mdl#1', ['dks', 'leviathan'], 'The deep: 3 Dagannoth rings and a Leviathan unique', from('dks', need(['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'], 3)), from('leviathan', need(all('leviathan')))),
+  multi('maw#1', ['amoxliatl', 'wintertodt'], 'Cold: 2 Glacial temotli and 2 Wintertodt uniques', from('amoxliatl', need('Glacial temotli', 2)), from('wintertodt', need(all('wintertodt'), 2))),
+  multi('mkr#1', ['kraken', 'cerberus'], 'Slayer bosses: a Kraken tentacle or Trident, and a Cerberus crystal or stone', from('kraken', need(all('kraken'))), from('cerberus', need(all('cerberus')))),
+  multi('mth#1', ['thermy', 'hydra'], 'Slayer bosses: an Occult necklace and an Alchemical Hydra unique', from('thermy', need('Occult necklace')), from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"]))),
+  multi('mak#1', ['madangel', 'kreearra'], 'Winged: a Hallowfell from the Mad angel and an Armadyl armour piece', from('madangel', need('Hallowfell')), from('kreearra', need(ARMA_ARMOUR))),
+  multi('mtp#1', ['titans', 'tempoross'], 'Elements: a staff crown from the Royal Titans and a Tempoross unique', from('titans', need(['Fire element staff crown', 'Ice element staff crown'])), from('tempoross', need(all('tempoross')))),
 ];
 
 /** Bosses looked at but left out of this draft, and why. */

@@ -101,3 +101,4 @@ Acceptance criteria:
 - 2026-10-31: owner: Slayer monsters family task (slayermon#1) removed too, family deleted.
 - 2026-10-31: owner: skeletal wyverns removed too (wyvern#1, wyvern#2, multi Undead dragons mwv#1). Pool 103 room + 32 multi.
 - 2026-10-31: owner approved everything left — 149/149 (103 room + 32 multi + 11 crypt + 3 boss).
+- 2026-10-31: set 2 of multi-boss rooms: 21 new pairings of approved bosses (Morytania, hellish, DT2 ×2, Sara+Arma, Bandos+Zammy, serpents of the deep, dragons, Varlamore ×2, Wilderness ×3, skilling ×2, the deep, cold, Slayer bosses ×2, winged, elements), 6.8–9.5 h. 53 multi in the pool. Research agent running for new single-room sources (minigames etc.).
