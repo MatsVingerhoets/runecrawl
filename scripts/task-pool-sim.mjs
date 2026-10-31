@@ -38,7 +38,6 @@ const FAMILIES = {
   wildy: { name: 'Wilderness bosses', members: ['callisto', 'artio', 'vetion', 'calvarion', 'venenatis', 'spindel'] },
   wards: { name: 'Wilderness ward bosses', members: ['fanatic', 'crazyarch', 'scorpia'] },
   slayer: { name: 'Slayer bosses', members: ['cerberus', 'hydra', 'kraken', 'thermy', 'sire', 'gg'] },
-  slayermon: { name: 'Slayer monsters', members: ['gargoyle', 'kurask', 'cavehorror', 'wyvern', 'gorilla', 'tormented'] },
   varlamore: { name: 'Varlamore bosses', members: ['hueycoatl', 'amoxliatl', 'lunar'] },
   bloodshard: { name: 'Blood shard sources', members: ['vyres', 'sentinel', 'venator'] },
 };
@@ -218,7 +217,6 @@ const TASKS = [
   task('dt2#1', 'Desert Treasure II: a unique from 2 different bosses', [fromBosses(2, all('dt2'))]),
   task('wards#1', 'Wilderness: a whole Odium ward or a whole Malediction ward (all 3 shards)', [need('Odium shard 1'), need('Odium shard 2'), need('Odium shard 3')], [need('Malediction shard 1'), need('Malediction shard 2'), need('Malediction shard 3')]),
   task('slayer#1', 'Slayer bosses: a unique from 3 different bosses', [fromBosses(3, all('slayer'))]),
-  task('slayermon#1', 'Slayer monsters: a unique from 4 different monsters', [fromBosses(4, all('slayermon'))]),
   task('varlamore#1', 'Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces', [need(['Dragon hunter wand', 'Tome of Earth (empty)']), need('Glacial temotli'), need(without('lunar', ...MOON_WEAPONS), 2)]),
   // Multi-boss rooms (owner 2026-10-31): two or three bosses that belong together, a goal from each
   multi('mzv#1', ['zulrah', 'vorkath'], "Zulrah + Vorkath: a Zulrah unique (fang, visage or onyx) and 2 Vorkath's heads", from('zulrah', need(['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'])), from('vorkath', need("Vorkath's head", 2))),
@@ -258,7 +256,7 @@ const TASKS = [
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
-  ['Gargoyles, kurasks, cave horrors, dark beasts (and Graardor + Brutus)', 'owner 2026-10-31: boring tasks — removed (still in the Slayer monsters family task)'],
+  ['Gargoyles, kurasks, cave horrors, dark beasts (and Graardor + Brutus)', 'owner 2026-10-31: boring tasks — removed, the Slayer monsters family task too'],
   ['Raids: a purple or 3 elite clue scrolls from the chest', 'tried 2026-10-31 — owner does not like the clue-scroll route'],
   ["Armoured zombies, TzHaar-Ket, Ancient wyverns", 'tried 2026-10-30 (Mystix kill rates) — owner: dropped, does not like them'],
   ['Lizardman shamans (Dragon warhammer)', '1/3000 — too easy to go dry (owner 2026-10-30)'],
