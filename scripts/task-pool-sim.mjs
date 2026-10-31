@@ -64,7 +64,9 @@ const bossTask = (id, title, ...options) => ({ ...task(id, title, ...options), b
  * is a family of its own. A pet only finishes its own boss's goal, so pets are left out of these runs (conservative).
  */
 const multi = (id, members, title, ...reqs) => {
-  FAMILIES[id.split('#')[0]] = { name: members.map((k) => BOSSES[k].name).join(' + '), members };
+  const key = id.split('#')[0];
+  if (FAMILIES[key] && FAMILIES[key].members.join() !== members.join()) throw new Error(`multi ${id}: '${key}' is already another room's boss list`);
+  FAMILIES[key] = { name: members.map((k) => BOSSES[k].name).join(' + '), members };
   return { ...task(id, title, reqs), multi: true };
 };
 const targetOf = (t) => (t.bossRoom ? BOSS_TARGET : t.crypt ? CRYPT_TARGET : members(t.boss).every((k) => BOSSES[k].wild) ? WILD_TARGET : TARGET);
@@ -175,7 +177,6 @@ const TASKS = [
   task('revenants#1', 'Revenants: an Ancient totem, statuette, crystal, medallion, effigy or relic (emblems do not count)', [need(['Ancient totem', 'Ancient statuette', 'Ancient crystal', 'Ancient medallion', 'Ancient effigy', 'Ancient relic'])]),
   task('revenants#2', 'Revenants: an Ancient emblem, totem or statuette', [need(['Ancient emblem', 'Ancient totem', 'Ancient statuette'])]),
   task('revenants#3', 'Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice', [need(REV_ARTEFACTS, 2)], [need(['Ancient medallion', 'Ancient effigy', 'Ancient relic', 'Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
-  task('darkbeast#1', 'Dark beasts: 2 Dark bows', [need('Dark bow', 2)]),
   // Raids (owner 2026-10-30) — a raid costs the whole team's time; the labyrinth's boss room asks the bigger raid tasks below
   // owner 2026-10-30: a raid purple is OK in a Monster Room even at 12–13 h (exception to 7–10)
   task('toa#1', 'Tombs of Amascut: a purple', [need(purple('toa'))]),
@@ -193,10 +194,6 @@ const TASKS = [
   task('gorilla#1', 'Demonic gorillas: a Zenyte shard and a ballista part', [need('Zenyte shard'), need(['Ballista limbs', 'Ballista spring', 'Light frame', 'Heavy frame', 'Monkey tail'])]),
   task('gorilla#2', 'Demonic gorillas: 2 different ballista parts', [need(['Ballista limbs', 'Ballista spring', 'Light frame', 'Heavy frame', 'Monkey tail'], 2, true)]),
   task('tormented#1', 'Tormented Demons: a Burning claw or a Tormented synapse, and a Smouldering heart', [need(['Burning claw', 'Tormented synapse']), need('Smouldering heart')]),
-  task('gargoyle#1', 'Gargoyles: 4 Granite mauls and a Mystic robe top (dark)', [need('Granite maul', 4), need('Mystic robe top (dark)')]),
-  task('kurask#1', 'Kurasks: a Leaf-bladed sword and a Leaf-bladed battleaxe', [need('Leaf-bladed sword'), need('Leaf-bladed battleaxe')]),
-  task('kurask#2', 'Kurasks: 2 Leaf-bladed swords and a Mystic robe top (light)', [need('Leaf-bladed sword', 2), need('Mystic robe top (light)')]),
-  task('cavehorror#1', 'Cave horrors: 3 Black masks', [need('Black mask (10)', 3)]),
   task('wyvern#1', 'Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt', [need('Granite legs'), need(['Dragon platelegs', 'Dragon plateskirt'])]),
   task('wyvern#2', 'Skeletal Wyverns: 3 drops of Granite legs, Dragon platelegs or Dragon plateskirt', [need(['Granite legs', 'Dragon platelegs', 'Dragon plateskirt'], 3)]),
   // Boss rooms (end of each labyrinth): the harder raid tasks
@@ -230,7 +227,6 @@ const TASKS = [
   multi('mvd#1', ['vardorvis', 'duke'], 'Vardorvis + Duke Sucellus: a unique from each (quartz and ingots count)', from('vardorvis', need(all('vardorvis'))), from('duke', need(all('duke')))),
   multi('mlw#1', ['leviathan', 'whisperer'], 'The Leviathan + The Whisperer: a unique from each (quartz and ingots count)', from('leviathan', need(all('leviathan'))), from('whisperer', need(all('whisperer')))),
   multi('mmd#1', ['muspah', 'duke'], 'Ghorrock: 2 Ancient icons from Phantom Muspah and a Duke Sucellus unique', from('muspah', need('Ancient icon', 2)), from('duke', need(all('duke')))),
-  multi('mgg#1', ['gg', 'gargoyle'], 'Slayer Tower roof: 2 Grotesque Guardians uniques and 2 Granite mauls from gargoyles', from('gg', need(all('gg'), 2)), from('gargoyle', need('Granite maul', 2))),
   multi('mab#1', ['sire', 'gotr'], 'The Abyss: an Abyssal Sire unique (whip, dagger or bludgeon piece) and a Guardians of the Rift unique', from('sire', need(all('sire'))), from('gotr', need(all('gotr')))),
   multi('mks#1', ['kq', 'sarachnis'], 'Hive queens: 2 of a Dragon chainbody / Kq head, and a Sarachnis cudgel', from('kq', need(['Dragon chainbody', 'Kq head'], 2)), from('sarachnis', need('Sarachnis cudgel'))),
   multi('mha#1', ['hueycoatl', 'amoxliatl'], 'Varlamore: 2 Hueycoatl hides and 2 Glacial temotli', from('hueycoatl', need('Hueycoatl hide', 2)), from('amoxliatl', need('Glacial temotli', 2))),
@@ -248,23 +244,21 @@ const TASKS = [
   multi('mdk#1', ['dks', 'kraken'], 'Sea monsters: 3 Dagannoth rings and a Kraken tentacle or Trident', from('dks', need(['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'], 3)), from('kraken', need(all('kraken')))),
   multi('mdg#1', ['tormented', 'gorilla'], 'Demons: a Smouldering heart and 2 Demonic gorilla uniques', from('tormented', need('Smouldering heart')), from('gorilla', need(all('gorilla'), 2))),
   multi('mct#1', ['cerberus', 'thermy'], 'Slayer bosses: a Cerberus crystal or stone, and an Occult necklace', from('cerberus', need(all('cerberus'))), from('thermy', need('Occult necklace'))),
-  multi('mkc#1', ['kurask', 'cavehorror'], 'Slayer monsters: a Leaf-bladed sword and 2 Black masks', from('kurask', need('Leaf-bladed sword')), from('cavehorror', need('Black mask (10)', 2))),
-  multi('mdb#1', ['darkbeast', 'kurask'], 'Slayer weapons: a Dark bow and a Leaf-bladed sword', from('darkbeast', need('Dark bow')), from('kurask', need('Leaf-bladed sword'))),
   multi('mas#1', ['araxxor', 'spindel'], 'Spiders: an Araxxor unique and a Spindel unique', from('araxxor', need(all('araxxor'))), from('spindel', need(all('spindel')))),
   multi('mbs#1', ['brutus', 'shellbane'], 'Odd beasts: 4 Cow slippers from Brutus and 4 Belle\'s folly from the Shellbane Gryphon', from('brutus', need('Cow slippers', 4)), from('shellbane', need("Belle's folly (tarnished)", 4))),
   multi('mhb#1', ['hydra', 'araxxor'], 'Slayer bosses: an Alchemical Hydra unique and an Araxxor unique', from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"])), from('araxxor', need(all('araxxor')))),
   multi('mds#1', ['dks', 'tempoross'], 'The sea: 3 Dagannoth rings and a Tempoross unique', from('dks', need(['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'], 3)), from('tempoross', need(all('tempoross')))),
   multi('mzh#1', ['zulrah', 'hydra'], 'Serpents: a Zulrah unique (fang, visage or onyx) and an Alchemical Hydra unique', from('zulrah', need(['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'])), from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"]))),
-  multi('mks#2', ['kreearra', 'shellbane'], "Birds: an Armadyl armour piece and 3 Belle's folly from the Shellbane Gryphon", from('kreearra', need(ARMA_ARMOUR)), from('shellbane', need("Belle's folly (tarnished)", 3))),
+  multi('mkb#1', ['kreearra', 'shellbane'], "Birds: an Armadyl armour piece and 3 Belle's folly from the Shellbane Gryphon", from('kreearra', need(ARMA_ARMOUR)), from('shellbane', need("Belle's folly (tarnished)", 3))),
   multi('mkt#1', ['kril', 'tormented'], 'Demons: 3 of a Steam battlestaff / Zamorakian spear, and a Smouldering heart', from('kril', need(['Steam battlestaff', 'Zamorakian spear'], 3)), from('tormented', need('Smouldering heart'))),
   multi('mzm#1', ['zilyana', 'madangel'], 'Angels: a Saradomin sword and 2 Hallowfell from the Mad angel', from('zilyana', need('Saradomin sword')), from('madangel', need('Hallowfell', 2))),
   multi('mlh#1', ['lunar', 'hueycoatl'], 'Varlamore: 3 Moons of Peril uniques and 2 Hueycoatl hides', from('lunar', need(all('lunar'), 3)), from('hueycoatl', need('Hueycoatl hide', 2))),
   multi('msp#1', ['sarachnis', 'spindel'], 'Spiders: a Sarachnis cudgel and a Spindel unique', from('sarachnis', need('Sarachnis cudgel')), from('spindel', need(all('spindel')))),
-  multi('mgb#1', ['graardor', 'brutus'], 'Brutes: a Bandos armour piece and 6 Cow slippers from Brutus', from('graardor', need(BANDOS_ARMOUR)), from('brutus', need('Cow slippers', 6))),
 ];
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
+  ['Gargoyles, kurasks, cave horrors, dark beasts (and Graardor + Brutus)', 'owner 2026-10-31: boring tasks — removed (still in the Slayer monsters family task)'],
   ['Raids: a purple or 3 elite clue scrolls from the chest', 'tried 2026-10-31 — owner does not like the clue-scroll route'],
   ["Armoured zombies, TzHaar-Ket, Ancient wyverns", 'tried 2026-10-30 (Mystix kill rates) — owner: dropped, does not like them'],
   ['Lizardman shamans (Dragon warhammer)', '1/3000 — too easy to go dry (owner 2026-10-30)'],
