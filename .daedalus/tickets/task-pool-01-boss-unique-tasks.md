@@ -100,3 +100,4 @@ Acceptance criteria:
 - 2026-10-31: owner removed boring tasks: gargoyle#1 (was Not approved), kurask#1/#2, cavehorror#1, darkbeast#1, multi GG+gargoyles, kurasks+cave horrors, dark beasts+kurasks, Graardor+Brutus. Bug: Birds (mks#2) shared the 'mks' family key with Hive queens → Hive queens was Infinity in the sheet; Birds renamed mkb#1 and multi() now throws on a key clash. Slayer monsters family task (slayermon#1) still includes the removed monsters — asked the owner.
 - 2026-10-31: owner: Slayer monsters family task (slayermon#1) removed too, family deleted.
 - 2026-10-31: owner: skeletal wyverns removed too (wyvern#1, wyvern#2, multi Undead dragons mwv#1). Pool 103 room + 32 multi.
+- 2026-10-31: owner approved everything left — 149/149 (103 room + 32 multi + 11 crypt + 3 boss).
