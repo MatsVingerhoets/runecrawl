@@ -138,8 +138,45 @@
 | 123 | Slayer bosses: a unique from 3 different bosses | a unique from 3 different bosses | **10.7** | 2.7 | 3.7–19.4 | luck | long | needs several |
 | 124 | Slayer monsters: a unique from 4 different monsters | a unique from 4 different bosses | **7.9** | 2.0 | 3.4–13.1 | luck | ✓ | needs several |
 | 125 | Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces | 1 of Dragon hunter wand / Tome of Earth (empty) **and** 1 of Glacial temotli **and** 2 of 9 uniques | **8.7** | 2.2 | 3.2–15.1 | luck | ✓ | needs several |
+| 126 | Zulrah + Vorkath: a Zulrah unique (fang, visage or onyx) and 2 Vorkath's heads | 1 of Tanzanite fang / Magic fang / Serpentine visage / Uncut onyx (from Zulrah) **and** 2 of Vorkath's head (from Vorkath) | **8.6** | 2.2 | 3.1–15.6 | luck | ✓ | needs several |
+| 127 | Saradomin vs Zamorak: a Saradomin sword, and 3 of a Steam battlestaff / Zamorakian spear | 1 of Saradomin sword (from Commander Zilyana) **and** 3 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) | **7.5** | 1.9 | 3.1–12.8 | luck | ✓ | needs several |
+| 128 | Bandos vs Armadyl: a Bandos armour piece and an Armadyl armour piece | 1 of Bandos chestplate / Bandos tassets / Bandos boots (from General Graardor) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt (from Kree'arra) | **8.0** | 2.0 | 2.0–15.7 | luck | ✓ | needs several |
+| 129 | Vardorvis + Duke Sucellus: a unique from each (quartz and ingots count) | 1 of 7 uniques (from Vardorvis) **and** 1 of 7 uniques (from Duke Sucellus) | **7.3** | 1.8 | 2.1–14.2 | luck | ✓ | needs several |
+| 130 | The Leviathan + The Whisperer: a unique from each (quartz and ingots count) | 1 of 7 uniques (from The Leviathan) **and** 1 of 7 uniques (from The Whisperer) | **9.0** | 2.3 | 2.5–17.4 | luck | ✓ | needs several |
+| 131 | Ghorrock: 2 Ancient icons from Phantom Muspah and a Duke Sucellus unique | 2 of Ancient icon (from Phantom Muspah) **and** 1 of 7 uniques (from Duke Sucellus) | **8.2** | 2.0 | 3.3–14.5 | luck | ✓ | needs several |
+| 132 | Slayer Tower roof: 2 Grotesque Guardians uniques and 2 Granite mauls from gargoyles | 2 of 5 uniques (from Grotesque Guardians) **and** 2 of Granite maul (from Gargoyles) | **9.2** | 2.3 | 4.0–15.4 | luck | ✓ | needs several |
+| 133 | The Abyss: an Abyssal Sire unique (whip, dagger or bludgeon piece) and a Guardians of the Rift unique | 1 of 5 uniques (from Abyssal Sire) **and** 1 of 6 uniques (from Guardians of the Rift) | **10.0** | 2.5 | 2.7–19.7 | luck | long | needs several |
+| 134 | Hive queens: 2 of a Dragon chainbody / Kq head, and a Sarachnis cudgel | 2 of Dragon chainbody / Kq head (from Kalphite Queen) **and** 1 of Sarachnis cudgel (from Sarachnis) | **Infinity** | Infinity | Infinity–Infinity | steady | long | needs several |
+| 135 | Varlamore: 2 Hueycoatl hides and 2 Glacial temotli | 2 of Hueycoatl hide (from The Hueycoatl) **and** 2 of Glacial temotli (from Amoxliatl) | **7.7** | 1.9 | 3.4–13.0 | luck | ✓ | needs several |
+| 136 | Civitas: 3 Moons of Peril uniques and a Sunfire piece | 3 of 12 uniques (from Moons of Peril) **and** 1 of Sunfire fanatic helm / Sunfire fanatic cuirass / Sunfire fanatic chausses (from Fortis Colosseum) | **9.1** | 2.3 | 3.9–15.7 | luck | ✓ | needs several |
+| 137 | Skilling bosses: a Tempoross unique and 2 Wintertodt uniques | 1 of 5 uniques (from Tempoross) **and** 2 of 8 uniques (from Wintertodt) | **8.0** | 2.0 | 2.9–14.5 | luck | ✓ | needs several |
+| 138 | Fire and ice: a staff crown from the Royal Titans and 2 Glacial temotli | 1 of Fire element staff crown / Ice element staff crown (from Royal Titans) **and** 2 of Glacial temotli (from Amoxliatl) | **7.6** | 1.9 | 2.6–13.8 | luck | ✓ | needs several |
+| 139 | Fire and ice: a staff crown from the Royal Titans and 2 Wintertodt uniques | 1 of Fire element staff crown / Ice element staff crown (from Royal Titans) **and** 2 of 8 uniques (from Wintertodt) | **8.2** | 2.1 | 2.9–14.9 | luck | ✓ | needs several |
+| 140 | Prifddinas: a Crystal tool seed from Zalcano and the Crystal grail | 1 of Crystal tool seed (from Zalcano) **and** 1 of Crystal grail (from Elven rabbit (Prifddinas)) | **7.6** | 1.9 | 1.7–16.2 | luck | ✓ | needs several |
+| 141 | Prifddinas: an Enhanced crystal teleport seed and a Crystal tool seed | 1 of Enhanced crystal teleport seed (from Elves (pickpocketing)) **and** 1 of Crystal tool seed (from Zalcano) | **9.0** | 2.2 | 2.2–18.1 | luck | ✓ | needs several |
+| 142 | Wilderness trio: a unique from Artio, Spindel and Calvar'ion | 1 of 5 uniques (from Artio) **and** 1 of 5 uniques (from Spindel) **and** 1 of 5 uniques (from Calvar'ion) | **8.3** | 2.1 | 3.1–14.5 | luck | ✓ | needs several |
+| 143 | Wilderness: 2 shards from the Chaos Fanatic, and 3 of a Fedora / shard from the Crazy archaeologist | 2 of Odium shard 1 / Malediction shard 1 (from Chaos Fanatic) **and** 3 of Odium shard 2 / Malediction shard 2 / Fedora (from Crazy archaeologist) | **7.7** | 1.9 | 3.8–12.3 | luck | ✓ | needs several |
+| 144 | Wilderness: 2 Scorpia shards and an ancient artefact from revenants | 2 of Odium shard 3 / Malediction shard 3 (from Scorpia) **and** 1 of 7 uniques (from Revenants) | **8.0** | 2.0 | 2.6–14.9 | luck | ✓ | needs several |
+| 145 | Undead dragons: 2 Skeletal Wyvern uniques and a Vorkath's head | 2 of Granite legs / Dragon platelegs / Dragon plateskirt (from Skeletal Wyverns) **and** 1 of Vorkath's head (from Vorkath) | **8.1** | 2.0 | 3.0–14.3 | luck | ✓ | needs several |
+| 146 | Dragons: 3 Kbd heads and 2 Hueycoatl hides | 3 of Kbd heads (from King Black Dragon) **and** 2 of Hueycoatl hide (from The Hueycoatl) | **8.8** | 2.2 | 4.2–14.2 | luck | ✓ | needs several |
+| 147 | Sea monsters: 3 Dagannoth rings and a Kraken tentacle or Trident | 3 of Berserker ring / Warrior ring / Seers ring / Archers ring (from Dagannoth Kings) **and** 1 of Kraken tentacle / Trident of the Seas (full) (from Kraken) | **8.8** | 2.2 | 3.3–16.0 | luck | ✓ | needs several |
+| 148 | Demons: a Smouldering heart and 2 Demonic gorilla uniques | 1 of Smouldering heart (from Tormented Demons) **and** 2 of 6 uniques (from Demonic gorillas) | **7.6** | 1.9 | 2.8–13.6 | luck | ✓ | needs several |
+| 149 | Slayer bosses: a Cerberus crystal or stone, and an Occult necklace | 1 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone (from Cerberus) **and** 1 of Occult necklace (from Thermonuclear smoke devil) | **9.7** | 2.4 | 2.6–18.6 | luck | ✓ | needs several |
+| 150 | Slayer monsters: a Leaf-bladed sword and 2 Black masks | 1 of Leaf-bladed sword (from Kurasks) **and** 2 of Black mask (10) (from Cave horrors) | **8.4** | 2.1 | 3.1–14.9 | luck | ✓ | needs several |
+| 151 | Slayer weapons: a Dark bow and a Leaf-bladed sword | 1 of Dark bow (from Dark beasts) **and** 1 of Leaf-bladed sword (from Kurasks) | **7.7** | 1.9 | 2.1–15.0 | luck | ✓ | needs several |
+| 152 | Spiders: an Araxxor unique and a Spindel unique | 1 of 6 uniques (from Araxxor) **and** 1 of 5 uniques (from Spindel) | **7.8** | 1.9 | 2.0–15.5 | luck | ✓ | needs several |
+| 153 | Odd beasts: 4 Cow slippers from Brutus and 4 Belle's folly from the Shellbane Gryphon | 4 of Cow slippers (from Brutus) **and** 4 of Belle's folly (tarnished) (from Shellbane Gryphon) | **8.3** | 2.1 | 4.8–12.2 | steady | ✓ | needs several |
+| 154 | Slayer bosses: an Alchemical Hydra unique and an Araxxor unique | 1 of 6 uniques (from Alchemical Hydra) **and** 1 of 6 uniques (from Araxxor) | **8.5** | 2.1 | 2.4–16.4 | luck | ✓ | needs several |
+| 155 | The sea: 3 Dagannoth rings and a Tempoross unique | 3 of Berserker ring / Warrior ring / Seers ring / Archers ring (from Dagannoth Kings) **and** 1 of 5 uniques (from Tempoross) | **7.8** | 2.0 | 3.1–13.6 | luck | ✓ | needs several |
+| 156 | Serpents: a Zulrah unique (fang, visage or onyx) and an Alchemical Hydra unique | 1 of Tanzanite fang / Magic fang / Serpentine visage / Uncut onyx (from Zulrah) **and** 1 of 6 uniques (from Alchemical Hydra) | **7.8** | 2.0 | 2.0–15.3 | luck | ✓ | needs several |
+| 157 | Birds: an Armadyl armour piece and 3 Belle's folly from the Shellbane Gryphon | 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt (from Kree'arra) **and** 3 of Belle's folly (tarnished) (from Shellbane Gryphon) | **8.3** | 2.1 | 3.1–15.3 | luck | ✓ | needs several |
+| 158 | Demons: 3 of a Steam battlestaff / Zamorakian spear, and a Smouldering heart | 3 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) **and** 1 of Smouldering heart (from Tormented Demons) | **7.9** | 2.0 | 3.2–13.5 | luck | ✓ | needs several |
+| 159 | Angels: a Saradomin sword and 2 Hallowfell from the Mad angel | 1 of Saradomin sword (from Commander Zilyana) **and** 2 of Hallowfell (from Mad angel) | **9.4** | 2.4 | 3.4–16.7 | luck | ✓ | needs several |
+| 160 | Varlamore: 3 Moons of Peril uniques and 2 Hueycoatl hides | 3 of 12 uniques (from Moons of Peril) **and** 2 of Hueycoatl hide (from The Hueycoatl) | **9.0** | 2.3 | 4.5–14.5 | luck | ✓ | needs several |
+| 161 | Spiders: a Sarachnis cudgel and a Spindel unique | 1 of Sarachnis cudgel (from Sarachnis) **and** 1 of 5 uniques (from Spindel) | **8.1** | 2.0 | 2.1–16.0 | luck | ✓ | needs several |
+| 162 | Brutes: a Bandos armour piece and 6 Cow slippers from Brutus | 1 of Bandos chestplate / Bandos tassets / Bandos boots (from General Graardor) **and** 6 of Cow slippers (from Brutus) | **8.7** | 2.2 | 4.4–13.8 | steady | ✓ | needs several |
 
-**125 tasks** over 75 bosses (15 family tasks) — 9 steady, 116 luck.
+**162 tasks** over 75 bosses (52 family tasks) — 12 steady, 150 luck.
 
 **Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):
 
@@ -155,6 +192,42 @@
 - **Slayer monsters**: Gargoyles, Kurasks, Cave horrors, Skeletal Wyverns, Demonic gorillas, Tormented Demons
 - **Varlamore bosses**: The Hueycoatl, Amoxliatl, Moons of Peril
 - **Blood shard sources**: Vyres (pickpocketing), Vyrewatch Sentinels, Venators
+- **Zulrah + Vorkath**: Zulrah, Vorkath
+- **Commander Zilyana + K'ril Tsutsaroth**: Commander Zilyana, K'ril Tsutsaroth
+- **General Graardor + Kree'arra**: General Graardor, Kree'arra
+- **Vardorvis + Duke Sucellus**: Vardorvis, Duke Sucellus
+- **The Leviathan + The Whisperer**: The Leviathan, The Whisperer
+- **Phantom Muspah + Duke Sucellus**: Phantom Muspah, Duke Sucellus
+- **Grotesque Guardians + Gargoyles**: Grotesque Guardians, Gargoyles
+- **Abyssal Sire + Guardians of the Rift**: Abyssal Sire, Guardians of the Rift
+- **Kree'arra + Shellbane Gryphon**: Kree'arra, Shellbane Gryphon
+- **The Hueycoatl + Amoxliatl**: The Hueycoatl, Amoxliatl
+- **Moons of Peril + Fortis Colosseum**: Moons of Peril, Fortis Colosseum
+- **Tempoross + Wintertodt**: Tempoross, Wintertodt
+- **Royal Titans + Amoxliatl**: Royal Titans, Amoxliatl
+- **Royal Titans + Wintertodt**: Royal Titans, Wintertodt
+- **Zalcano + Elven rabbit (Prifddinas)**: Zalcano, Elven rabbit (Prifddinas)
+- **Elves (pickpocketing) + Zalcano**: Elves (pickpocketing), Zalcano
+- **Artio + Spindel + Calvar'ion**: Artio, Spindel, Calvar'ion
+- **Chaos Fanatic + Crazy archaeologist**: Chaos Fanatic, Crazy archaeologist
+- **Scorpia + Revenants**: Scorpia, Revenants
+- **Skeletal Wyverns + Vorkath**: Skeletal Wyverns, Vorkath
+- **King Black Dragon + The Hueycoatl**: King Black Dragon, The Hueycoatl
+- **Dagannoth Kings + Kraken**: Dagannoth Kings, Kraken
+- **Tormented Demons + Demonic gorillas**: Tormented Demons, Demonic gorillas
+- **Cerberus + Thermonuclear smoke devil**: Cerberus, Thermonuclear smoke devil
+- **Kurasks + Cave horrors**: Kurasks, Cave horrors
+- **Dark beasts + Kurasks**: Dark beasts, Kurasks
+- **Araxxor + Spindel**: Araxxor, Spindel
+- **Brutus + Shellbane Gryphon**: Brutus, Shellbane Gryphon
+- **Alchemical Hydra + Araxxor**: Alchemical Hydra, Araxxor
+- **Dagannoth Kings + Tempoross**: Dagannoth Kings, Tempoross
+- **Zulrah + Alchemical Hydra**: Zulrah, Alchemical Hydra
+- **K'ril Tsutsaroth + Tormented Demons**: K'ril Tsutsaroth, Tormented Demons
+- **Commander Zilyana + Mad angel**: Commander Zilyana, Mad angel
+- **Moons of Peril + The Hueycoatl**: Moons of Peril, The Hueycoatl
+- **Sarachnis + Spindel**: Sarachnis, Spindel
+- **General Graardor + Brutus**: General Graardor, Brutus
 
 ## Not used (yet)
 

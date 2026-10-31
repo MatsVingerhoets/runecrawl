@@ -59,6 +59,14 @@ const task = (id, title, ...options) => ({ id, boss: id.split('#')[0], title, op
 const cryptTask = (id, title, ...options) => ({ ...task(id, title, ...options), crypt: true });
 /** Labyrinth boss rooms (owner 2026-10-30): the raid at the end of a labyrinth asks a harder raid task than its Monster Rooms. */
 const bossTask = (id, title, ...options) => ({ ...task(id, title, ...options), bossRoom: true });
+/**
+ * Multi-boss rooms (owner 2026-10-31: ~50 of the bigger board's Monster Rooms): a goal per boss, all required; the room
+ * is a family of its own. A pet only finishes its own boss's goal, so pets are left out of these runs (conservative).
+ */
+const multi = (id, members, title, ...reqs) => {
+  FAMILIES[id.split('#')[0]] = { name: members.map((k) => BOSSES[k].name).join(' + '), members };
+  return { ...task(id, title, reqs), multi: true };
+};
 const targetOf = (t) => (t.bossRoom ? BOSS_TARGET : t.crypt ? CRYPT_TARGET : members(t.boss).every((k) => BOSSES[k].wild) ? WILD_TARGET : TARGET);
 const KERIS_JEWELS = ['Eye of the Corruptor', 'Jewel of the Sun', 'Breach of the Scarab', 'Jewel of Amascut'];
 /** A raid's purples: its drops without the per-player extras (keris jewels, thread). */
@@ -215,6 +223,44 @@ const TASKS = [
   task('slayer#1', 'Slayer bosses: a unique from 3 different bosses', [fromBosses(3, all('slayer'))]),
   task('slayermon#1', 'Slayer monsters: a unique from 4 different monsters', [fromBosses(4, all('slayermon'))]),
   task('varlamore#1', 'Varlamore: a Dragon hunter wand or Tome of Earth, a Glacial temotli and 2 Moon armour pieces', [need(['Dragon hunter wand', 'Tome of Earth (empty)']), need('Glacial temotli'), need(without('lunar', ...MOON_WEAPONS), 2)]),
+  // Multi-boss rooms (owner 2026-10-31): two or three bosses that belong together, a goal from each
+  multi('mzv#1', ['zulrah', 'vorkath'], "Zulrah + Vorkath: a Zulrah unique (fang, visage or onyx) and 2 Vorkath's heads", from('zulrah', need(['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'])), from('vorkath', need("Vorkath's head", 2))),
+  multi('msk#1', ['zilyana', 'kril'], 'Saradomin vs Zamorak: a Saradomin sword, and 3 of a Steam battlestaff / Zamorakian spear', from('zilyana', need('Saradomin sword')), from('kril', need(['Steam battlestaff', 'Zamorakian spear'], 3))),
+  multi('mbk#1', ['graardor', 'kreearra'], 'Bandos vs Armadyl: a Bandos armour piece and an Armadyl armour piece', from('graardor', need(BANDOS_ARMOUR)), from('kreearra', need(ARMA_ARMOUR))),
+  multi('mvd#1', ['vardorvis', 'duke'], 'Vardorvis + Duke Sucellus: a unique from each (quartz and ingots count)', from('vardorvis', need(all('vardorvis'))), from('duke', need(all('duke')))),
+  multi('mlw#1', ['leviathan', 'whisperer'], 'The Leviathan + The Whisperer: a unique from each (quartz and ingots count)', from('leviathan', need(all('leviathan'))), from('whisperer', need(all('whisperer')))),
+  multi('mmd#1', ['muspah', 'duke'], 'Ghorrock: 2 Ancient icons from Phantom Muspah and a Duke Sucellus unique', from('muspah', need('Ancient icon', 2)), from('duke', need(all('duke')))),
+  multi('mgg#1', ['gg', 'gargoyle'], 'Slayer Tower roof: 2 Grotesque Guardians uniques and 2 Granite mauls from gargoyles', from('gg', need(all('gg'), 2)), from('gargoyle', need('Granite maul', 2))),
+  multi('mab#1', ['sire', 'gotr'], 'The Abyss: an Abyssal Sire unique (whip, dagger or bludgeon piece) and a Guardians of the Rift unique', from('sire', need(all('sire'))), from('gotr', need(all('gotr')))),
+  multi('mks#1', ['kq', 'sarachnis'], 'Hive queens: 2 of a Dragon chainbody / Kq head, and a Sarachnis cudgel', from('kq', need(['Dragon chainbody', 'Kq head'], 2)), from('sarachnis', need('Sarachnis cudgel'))),
+  multi('mha#1', ['hueycoatl', 'amoxliatl'], 'Varlamore: 2 Hueycoatl hides and 2 Glacial temotli', from('hueycoatl', need('Hueycoatl hide', 2)), from('amoxliatl', need('Glacial temotli', 2))),
+  multi('mlc#1', ['lunar', 'colosseum'], 'Civitas: 3 Moons of Peril uniques and a Sunfire piece', from('lunar', need(all('lunar'), 3)), from('colosseum', need(['Sunfire fanatic helm', 'Sunfire fanatic cuirass', 'Sunfire fanatic chausses']))),
+  multi('mtw#1', ['tempoross', 'wintertodt'], 'Skilling bosses: a Tempoross unique and 2 Wintertodt uniques', from('tempoross', need(all('tempoross'))), from('wintertodt', need(all('wintertodt'), 2))),
+  multi('mta#1', ['titans', 'amoxliatl'], 'Fire and ice: a staff crown from the Royal Titans and 2 Glacial temotli', from('titans', need(['Fire element staff crown', 'Ice element staff crown'])), from('amoxliatl', need('Glacial temotli', 2))),
+  multi('mtt#1', ['titans', 'wintertodt'], 'Fire and ice: a staff crown from the Royal Titans and 2 Wintertodt uniques', from('titans', need(['Fire element staff crown', 'Ice element staff crown'])), from('wintertodt', need(all('wintertodt'), 2))),
+  multi('mpz#1', ['zalcano', 'grail'], 'Prifddinas: a Crystal tool seed from Zalcano and the Crystal grail', from('zalcano', need('Crystal tool seed')), from('grail', need('Crystal grail'))),
+  multi('mpe#1', ['elves', 'zalcano'], 'Prifddinas: an Enhanced crystal teleport seed and a Crystal tool seed', from('elves', need('Enhanced crystal teleport seed')), from('zalcano', need('Crystal tool seed'))),
+  multi('mwt#1', ['artio', 'spindel', 'calvarion'], "Wilderness trio: a unique from Artio, Spindel and Calvar'ion", from('artio', need(all('artio'))), from('spindel', need(all('spindel'))), from('calvarion', need(all('calvarion')))),
+  multi('mfc#1', ['fanatic', 'crazyarch'], 'Wilderness: 2 shards from the Chaos Fanatic, and 3 of a Fedora / shard from the Crazy archaeologist', from('fanatic', need(all('fanatic'), 2)), from('crazyarch', need(all('crazyarch'), 3))),
+  multi('msr#1', ['scorpia', 'revenants'], 'Wilderness: 2 Scorpia shards and an ancient artefact from revenants', from('scorpia', need(all('scorpia'), 2)), from('revenants', need(REV_ARTEFACTS))),
+  multi('mwv#1', ['wyvern', 'vorkath'], "Undead dragons: 2 Skeletal Wyvern uniques and a Vorkath's head", from('wyvern', need(['Granite legs', 'Dragon platelegs', 'Dragon plateskirt'], 2)), from('vorkath', need("Vorkath's head"))),
+  multi('mkh#1', ['kbd', 'hueycoatl'], 'Dragons: 3 Kbd heads and 2 Hueycoatl hides', from('kbd', need('Kbd heads', 3)), from('hueycoatl', need('Hueycoatl hide', 2))),
+  multi('mdk#1', ['dks', 'kraken'], 'Sea monsters: 3 Dagannoth rings and a Kraken tentacle or Trident', from('dks', need(['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'], 3)), from('kraken', need(all('kraken')))),
+  multi('mdg#1', ['tormented', 'gorilla'], 'Demons: a Smouldering heart and 2 Demonic gorilla uniques', from('tormented', need('Smouldering heart')), from('gorilla', need(all('gorilla'), 2))),
+  multi('mct#1', ['cerberus', 'thermy'], 'Slayer bosses: a Cerberus crystal or stone, and an Occult necklace', from('cerberus', need(all('cerberus'))), from('thermy', need('Occult necklace'))),
+  multi('mkc#1', ['kurask', 'cavehorror'], 'Slayer monsters: a Leaf-bladed sword and 2 Black masks', from('kurask', need('Leaf-bladed sword')), from('cavehorror', need('Black mask (10)', 2))),
+  multi('mdb#1', ['darkbeast', 'kurask'], 'Slayer weapons: a Dark bow and a Leaf-bladed sword', from('darkbeast', need('Dark bow')), from('kurask', need('Leaf-bladed sword'))),
+  multi('mas#1', ['araxxor', 'spindel'], 'Spiders: an Araxxor unique and a Spindel unique', from('araxxor', need(all('araxxor'))), from('spindel', need(all('spindel')))),
+  multi('mbs#1', ['brutus', 'shellbane'], 'Odd beasts: 4 Cow slippers from Brutus and 4 Belle\'s folly from the Shellbane Gryphon', from('brutus', need('Cow slippers', 4)), from('shellbane', need("Belle's folly (tarnished)", 4))),
+  multi('mhb#1', ['hydra', 'araxxor'], 'Slayer bosses: an Alchemical Hydra unique and an Araxxor unique', from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"])), from('araxxor', need(all('araxxor')))),
+  multi('mds#1', ['dks', 'tempoross'], 'The sea: 3 Dagannoth rings and a Tempoross unique', from('dks', need(['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'], 3)), from('tempoross', need(all('tempoross')))),
+  multi('mzh#1', ['zulrah', 'hydra'], 'Serpents: a Zulrah unique (fang, visage or onyx) and an Alchemical Hydra unique', from('zulrah', need(['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'])), from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"]))),
+  multi('mks#2', ['kreearra', 'shellbane'], "Birds: an Armadyl armour piece and 3 Belle's folly from the Shellbane Gryphon", from('kreearra', need(ARMA_ARMOUR)), from('shellbane', need("Belle's folly (tarnished)", 3))),
+  multi('mkt#1', ['kril', 'tormented'], 'Demons: 3 of a Steam battlestaff / Zamorakian spear, and a Smouldering heart', from('kril', need(['Steam battlestaff', 'Zamorakian spear'], 3)), from('tormented', need('Smouldering heart'))),
+  multi('mzm#1', ['zilyana', 'madangel'], 'Angels: a Saradomin sword and 2 Hallowfell from the Mad angel', from('zilyana', need('Saradomin sword')), from('madangel', need('Hallowfell', 2))),
+  multi('mlh#1', ['lunar', 'hueycoatl'], 'Varlamore: 3 Moons of Peril uniques and 2 Hueycoatl hides', from('lunar', need(all('lunar'), 3)), from('hueycoatl', need('Hueycoatl hide', 2))),
+  multi('msp#1', ['sarachnis', 'spindel'], 'Spiders: a Sarachnis cudgel and a Spindel unique', from('sarachnis', need('Sarachnis cudgel')), from('spindel', need(all('spindel')))),
+  multi('mgb#1', ['graardor', 'brutus'], 'Brutes: a Bandos armour piece and 6 Cow slippers from Brutus', from('graardor', need(BANDOS_ARMOUR)), from('brutus', need('Cow slippers', 6))),
 ];
 
 /** Bosses looked at but left out of this draft, and why. */
@@ -277,7 +323,7 @@ function hoursFor(task, bosses) {
       add(k, n);
     }
     const t = Object.values(spent).reduce((a, c) => a + c, 0);
-    if (b.petRate && rnd() < b.petRate) return t;
+    if (b.petRate && !task.multi && rnd() < b.petRate) return t;
     if (task.options.some((o) => o.every((r) => met(r, got, gotFrom)))) return t;
   }
   return Infinity;
@@ -293,7 +339,7 @@ const STATUS_FILE = 'art/task-pool-status.json';
 /** My note per task for the owner's review (what changed in the last retune), shown in the sheet beside theirs. */
 const CHANGES = fs.existsSync('art/task-pool-changes.json') ? JSON.parse(fs.readFileSync('art/task-pool-changes.json', 'utf8')) : {};
 const ONLY = process.argv[2]; // tuning: only this boss's / family's tasks, art/TASK-POOL.md untouched
-const rows = TASKS.filter((t) => !ONLY || t.boss === ONLY || (ONLY === 'clue' && t.boss.startsWith('clue')) || (ONLY === 'raids' && ['toa', 'tob', 'cox'].includes(t.boss))).map((t) => {
+const rows = TASKS.filter((t) => !ONLY || t.boss === ONLY || (ONLY === 'clue' && t.boss.startsWith('clue')) || (ONLY === 'raids' && ['toa', 'tob', 'cox'].includes(t.boss)) || (ONLY === 'multi' && t.multi)).map((t) => {
   const hs = runs(t, members(t.boss)), real = mean(hs), p90 = hs[Math.floor(RUNS * 0.9)];
   if (!FAMILIES[t.boss]) return { t, real, p10: hs[Math.floor(RUNS * 0.1)], p90, steady: p90 <= STEADY * real, solo: null };
   // a family task: could the team finish faster on ONE member? Then that is what teams will do, so it sets the hours.
@@ -372,7 +418,7 @@ async function writeXlsx(file) {
     { header: 'Pet also completes it', key: 'pet', width: 34 },
   ];
   rows.forEach((r) => ws.addRow({
-    id: r.t.id, status: status[r.t.id]?.status ?? '', notes: status[r.t.id]?.notes ?? '', mine: CHANGES[r.t.id] ?? '', room: r.t.bossRoom ? 'Boss room' : r.t.crypt ? 'Crypt' : 'Monster Room',
+    id: r.t.id, status: status[r.t.id]?.status ?? '', notes: status[r.t.id]?.notes ?? '', mine: CHANGES[r.t.id] ?? '', room: r.t.bossRoom ? 'Boss room' : r.t.crypt ? 'Crypt' : r.t.multi ? 'Multi-boss room' : 'Monster Room',
     boss: FAMILIES[r.t.boss]?.name ?? BOSSES[r.t.boss].name, task: r.t.title, req: r.t.options.map((o) => o.map(req).join(' and ')).join(' OR '),
     hours: +r.real.toFixed(1), pp: +(r.real / TEAM).toFixed(1), p10: +r.p10.toFixed(1), p90: +r.p90.toFixed(1), kind: r.steady ? 'steady' : 'luck',
     wild: members(r.t.boss).every((k) => BOSSES[k].wild), // TRUE/FALSE: Google Sheets turns the column into checkboxes (Insert → Checkbox) pet: members(r.t.boss).map((k) => BOSSES[k].pet).filter(Boolean).join(' / '),
