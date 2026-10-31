@@ -133,63 +133,61 @@
 | 118 | Fire and ice: a staff crown from the Royal Titans and 2 Glacial temotli | 1 of Fire element staff crown / Ice element staff crown (from Royal Titans) **and** 2 of Glacial temotli (from Amoxliatl) | **7.6** | 1.9 | 2.6–13.8 | luck | ✓ | needs several |
 | 119 | Wilderness trio: a unique from Artio, Spindel and Calvar'ion | 1 of 5 uniques (from Artio) **and** 1 of 5 uniques (from Spindel) **and** 1 of 5 uniques (from Calvar'ion) | **8.3** | 2.1 | 3.1–14.5 | luck | ✓ | needs several |
 | 120 | Wilderness: 2 shards from the Chaos Fanatic, and 3 of a Fedora / shard from the Crazy archaeologist | 2 of Odium shard 1 / Malediction shard 1 (from Chaos Fanatic) **and** 3 of Odium shard 2 / Malediction shard 2 / Fedora (from Crazy archaeologist) | **7.7** | 1.9 | 3.8–12.3 | luck | ✓ | needs several |
-| 121 | Wilderness: 2 Scorpia shards and an ancient artefact from revenants | 2 of Odium shard 3 / Malediction shard 3 (from Scorpia) **and** 1 of 7 uniques (from Revenants) | **8.0** | 2.0 | 2.6–14.9 | luck | ✓ | needs several |
-| 122 | Dragons: 3 Kbd heads and 2 Hueycoatl hides | 3 of Kbd heads (from King Black Dragon) **and** 2 of Hueycoatl hide (from The Hueycoatl) | **8.8** | 2.2 | 4.2–14.2 | luck | ✓ | needs several |
-| 123 | Sea monsters: 3 Dagannoth rings and a Kraken tentacle or Trident | 3 of Berserker ring / Warrior ring / Seers ring / Archers ring (from Dagannoth Kings) **and** 1 of Kraken tentacle / Trident of the Seas (full) (from Kraken) | **8.8** | 2.2 | 3.3–16.0 | luck | ✓ | needs several |
-| 124 | Demons: a Smouldering heart and 2 Demonic gorilla uniques | 1 of Smouldering heart (from Tormented Demons) **and** 2 of 6 uniques (from Demonic gorillas) | **7.6** | 1.9 | 2.8–13.6 | luck | ✓ | needs several |
-| 125 | Slayer bosses: a Cerberus crystal or stone, and an Occult necklace | 1 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone (from Cerberus) **and** 1 of Occult necklace (from Thermonuclear smoke devil) | **9.7** | 2.4 | 2.6–18.6 | luck | ✓ | needs several |
-| 126 | Spiders: an Araxxor unique and a Spindel unique | 1 of 6 uniques (from Araxxor) **and** 1 of 5 uniques (from Spindel) | **7.8** | 1.9 | 2.0–15.5 | luck | ✓ | needs several |
-| 127 | Odd beasts: 4 Cow slippers from Brutus and 4 Belle's folly from the Shellbane Gryphon | 4 of Cow slippers (from Brutus) **and** 4 of Belle's folly (tarnished) (from Shellbane Gryphon) | **8.3** | 2.1 | 4.8–12.2 | steady | ✓ | needs several |
-| 128 | Slayer bosses: an Alchemical Hydra unique and an Araxxor unique | 1 of 6 uniques (from Alchemical Hydra) **and** 1 of 6 uniques (from Araxxor) | **8.5** | 2.1 | 2.4–16.4 | luck | ✓ | needs several |
-| 129 | Serpents: a Zulrah unique (fang, visage or onyx) and an Alchemical Hydra unique | 1 of Tanzanite fang / Magic fang / Serpentine visage / Uncut onyx (from Zulrah) **and** 1 of 6 uniques (from Alchemical Hydra) | **7.8** | 2.0 | 2.0–15.3 | luck | ✓ | needs several |
-| 130 | Birds: an Armadyl armour piece and 3 Belle's folly from the Shellbane Gryphon | 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt (from Kree'arra) **and** 3 of Belle's folly (tarnished) (from Shellbane Gryphon) | **8.3** | 2.1 | 3.0–15.0 | luck | ✓ | needs several |
-| 131 | Demons: 3 of a Steam battlestaff / Zamorakian spear, and a Smouldering heart | 3 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) **and** 1 of Smouldering heart (from Tormented Demons) | **7.9** | 2.0 | 3.2–13.5 | luck | ✓ | needs several |
-| 132 | Angels: a Saradomin sword and 2 Hallowfell from the Mad angel | 1 of Saradomin sword (from Commander Zilyana) **and** 2 of Hallowfell (from Mad angel) | **9.4** | 2.4 | 3.4–16.7 | luck | ✓ | needs several |
-| 133 | Varlamore: 3 Moons of Peril uniques and 2 Hueycoatl hides | 3 of 12 uniques (from Moons of Peril) **and** 2 of Hueycoatl hide (from The Hueycoatl) | **9.0** | 2.3 | 4.5–14.5 | luck | ✓ | needs several |
-| 134 | Spiders: a Sarachnis cudgel and a Spindel unique | 1 of Sarachnis cudgel (from Sarachnis) **and** 1 of 5 uniques (from Spindel) | **8.1** | 2.0 | 2.1–16.0 | luck | ✓ | needs several |
-| 135 | Morytania: 4 Barrows pieces and an Araxxor unique | 4 of 24 uniques (from Barrows) **and** 1 of 6 uniques (from Araxxor) | **9.1** | 2.3 | 3.6–16.2 | luck | ✓ | needs several |
-| 136 | Hellish: a Cerberus crystal or stone, and 3 of a Steam battlestaff / Zamorakian spear | 1 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone (from Cerberus) **and** 3 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) | **9.0** | 2.2 | 3.5–15.8 | luck | ✓ | needs several |
-| 137 | Desert Treasure II: a unique from Vardorvis and from The Leviathan (quartz and ingots count) | 1 of 7 uniques (from Vardorvis) **and** 1 of 7 uniques (from The Leviathan) | **8.4** | 2.1 | 2.3–16.6 | luck | ✓ | needs several |
-| 138 | Desert Treasure II: a unique from Duke Sucellus and from The Whisperer (quartz and ingots count) | 1 of 7 uniques (from Duke Sucellus) **and** 1 of 7 uniques (from The Whisperer) | **7.9** | 2.0 | 2.1–15.1 | luck | ✓ | needs several |
-| 139 | Saradomin and Armadyl: a Saradomin sword and an Armadyl armour piece | 1 of Saradomin sword (from Commander Zilyana) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt (from Kree'arra) | **7.9** | 2.0 | 2.0–15.5 | luck | ✓ | needs several |
-| 140 | Bandos and Zamorak: a Bandos armour piece, and 3 of a Steam battlestaff / Zamorakian spear | 1 of Bandos chestplate / Bandos tassets / Bandos boots (from General Graardor) **and** 3 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) | **7.7** | 1.9 | 3.2–13.1 | luck | ✓ | needs several |
-| 141 | Serpents of the deep: a Zulrah unique (fang, visage or onyx) and a Leviathan unique | 1 of Tanzanite fang / Magic fang / Serpentine visage / Uncut onyx (from Zulrah) **and** 1 of 7 uniques (from The Leviathan) | **8.4** | 2.1 | 2.4–16.3 | luck | ✓ | needs several |
-| 142 | Dragons: 3 Kbd heads and 2 Vorkath's heads | 3 of Kbd heads (from King Black Dragon) **and** 2 of Vorkath's head (from Vorkath) | **8.8** | 2.2 | 4.2–14.0 | steady | ✓ | needs several |
-| 143 | Varlamore: 3 Moons of Peril uniques and 2 Glacial temotli | 3 of 12 uniques (from Moons of Peril) **and** 2 of Glacial temotli (from Amoxliatl) | **8.2** | 2.1 | 4.0–13.0 | steady | ✓ | needs several |
-| 144 | Wilderness: 2 shards from the Chaos Fanatic and 2 from Scorpia | 2 of Odium shard 1 / Malediction shard 1 (from Chaos Fanatic) **and** 2 of Odium shard 3 / Malediction shard 3 (from Scorpia) | **6.8** | 1.7 | 3.0–11.3 | luck | ✓ | needs several |
-| 145 | Wilderness: 3 of a Fedora / shard from the Crazy archaeologist and 2 Scorpia shards | 3 of Odium shard 2 / Malediction shard 2 / Fedora (from Crazy archaeologist) **and** 2 of Odium shard 3 / Malediction shard 3 (from Scorpia) | **6.9** | 1.7 | 3.4–10.9 | steady | ✓ | needs several |
-| 146 | Wilderness undead: an ancient artefact from revenants and a Calvar'ion unique | 1 of 7 uniques (from Revenants) **and** 1 of 5 uniques (from Calvar'ion) | **7.7** | 1.9 | 2.0–15.3 | luck | ✓ | needs several |
-| 147 | The deep: 3 Dagannoth rings and a Leviathan unique | 3 of Berserker ring / Warrior ring / Seers ring / Archers ring (from Dagannoth Kings) **and** 1 of 7 uniques (from The Leviathan) | **8.1** | 2.0 | 3.2–14.1 | luck | ✓ | needs several |
-| 148 | Slayer bosses: a Kraken tentacle or Trident, and a Cerberus crystal or stone | 1 of Kraken tentacle / Trident of the Seas (full) (from Kraken) **and** 1 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone (from Cerberus) | **9.5** | 2.4 | 2.5–18.3 | luck | ✓ | needs several |
-| 149 | Slayer bosses: an Occult necklace and an Alchemical Hydra unique | 1 of Occult necklace (from Thermonuclear smoke devil) **and** 1 of 6 uniques (from Alchemical Hydra) | **8.9** | 2.2 | 2.3–17.6 | luck | ✓ | needs several |
-| 150 | Winged: a Hallowfell from the Mad angel and an Armadyl armour piece | 1 of Hallowfell (from Mad angel) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt (from Kree'arra) | **7.9** | 2.0 | 2.1–15.6 | luck | ✓ | needs several |
-| 151 | Chaos: a Dragon pickaxe from the Chaos Elemental and 2 Chaos Fanatic shards | 1 of Dragon pickaxe (from Chaos Elemental) **and** 2 of Odium shard 1 / Malediction shard 1 (from Chaos Fanatic) | **7.1** | 1.8 | 2.6–12.7 | luck | ✓ | needs several |
-| 152 | Desert Treasure II: a unique from Vardorvis and from The Whisperer (quartz and ingots count) | 1 of 7 uniques (from Vardorvis) **and** 1 of 7 uniques (from The Whisperer) | **8.6** | 2.2 | 2.3–16.8 | luck | ✓ | needs several |
-| 153 | Desert Treasure II: a unique from Duke Sucellus and from The Leviathan (quartz and ingots count) | 1 of 7 uniques (from Duke Sucellus) **and** 1 of 7 uniques (from The Leviathan) | **7.6** | 1.9 | 2.1–14.7 | luck | ✓ | needs several |
-| 154 | Saradomin vs Bandos: a Saradomin sword, and a Bandos hilt or 2 Bandos armour pieces | 1 of Saradomin sword (from Commander Zilyana) **and** 2 of Bandos chestplate / Bandos tassets / Bandos boots (from General Graardor) **or** 1 of Saradomin sword (from Commander Zilyana) **and** 1 of Bandos hilt (from General Graardor) | **8.8** | 2.2 | 2.9–16.3 | luck | ✓ | needs several |
-| 155 | Armadyl vs Zamorak: an Armadyl armour piece, and 3 of a Steam battlestaff / Zamorakian spear | 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt (from Kree'arra) **and** 3 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) | **9.1** | 2.3 | 3.5–16.0 | luck | ✓ | needs several |
-| 156 | Water monsters: a Zulrah unique (fang, visage or onyx) and a Kraken tentacle or Trident | 1 of Tanzanite fang / Magic fang / Serpentine visage / Uncut onyx (from Zulrah) **and** 1 of Kraken tentacle / Trident of the Seas (full) (from Kraken) | **9.1** | 2.3 | 2.4–17.8 | luck | ✓ | needs several |
-| 157 | Dragons: 2 Vorkath's heads and 2 Hueycoatl hides | 2 of Vorkath's head (from Vorkath) **and** 2 of Hueycoatl hide (from The Hueycoatl) | **8.7** | 2.2 | 3.8–14.5 | luck | ✓ | needs several |
-| 158 | King and Queen: 3 Kbd heads, and 2 of a Dragon chainbody / Kq head | 3 of Kbd heads (from King Black Dragon) **and** 2 of Dragon chainbody / Kq head (from Kalphite Queen) | **7.9** | 2.0 | 3.9–12.6 | steady | ✓ | needs several |
-| 159 | Royalty: a staff crown from the Royal Titans, and 2 of a Dragon chainbody / Kq head | 1 of Fire element staff crown / Ice element staff crown (from Royal Titans) **and** 2 of Dragon chainbody / Kq head (from Kalphite Queen) | **7.7** | 1.9 | 2.7–13.9 | luck | ✓ | needs several |
-| 160 | Undead: 5 Barrows pieces and a Calvar'ion unique | 5 of 24 uniques (from Barrows) **and** 1 of 5 uniques (from Calvar'ion) | **7.9** | 2.0 | 3.9–12.5 | steady | ✓ | needs several |
-| 161 | Ghosts: an ancient artefact from revenants and 4 Barrows pieces | 1 of 7 uniques (from Revenants) **and** 4 of 24 uniques (from Barrows) | **8.9** | 2.2 | 3.7–15.7 | luck | ✓ | needs several |
-| 162 | Hellish: 2 Demonic gorilla uniques and a Cerberus crystal or stone | 2 of 6 uniques (from Demonic gorillas) **and** 1 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone (from Cerberus) | **8.8** | 2.2 | 3.1–15.9 | luck | ✓ | needs several |
-| 163 | Slayer bosses: an Occult necklace and a Grotesque Guardians unique | 1 of Occult necklace (from Thermonuclear smoke devil) **and** 1 of 5 uniques (from Grotesque Guardians) | **8.1** | 2.0 | 2.1–15.8 | luck | ✓ | needs several |
-| 164 | Slayer bosses: an Abyssal Sire unique (whip, dagger or bludgeon piece) and a Grotesque Guardians unique | 1 of 5 uniques (from Abyssal Sire) **and** 1 of 5 uniques (from Grotesque Guardians) | **8.7** | 2.2 | 2.3–17.3 | luck | ✓ | needs several |
-| 165 | Wilderness: 2 Artio uniques and 2 Scorpia shards | 2 of 5 uniques (from Artio) **and** 2 of Odium shard 3 / Malediction shard 3 (from Scorpia) | **8.2** | 2.1 | 3.5–14.0 | luck | ✓ | needs several |
-| 166 | Wilderness: a Spindel unique, and 3 of a Fedora / shard from the Crazy archaeologist | 1 of 5 uniques (from Spindel) **and** 3 of Odium shard 2 / Malediction shard 2 / Fedora (from Crazy archaeologist) | **6.7** | 1.7 | 2.9–11.4 | luck | ✓ | needs several |
-| 167 | Wilderness: a Calvar'ion unique and 2 Chaos Fanatic shards | 1 of 5 uniques (from Calvar'ion) **and** 2 of Odium shard 1 / Malediction shard 1 (from Chaos Fanatic) | **6.7** | 1.7 | 2.5–12.1 | luck | ✓ | needs several |
-| 168 | Wilderness: an ancient artefact from revenants and a Dragon pickaxe from the Chaos Elemental | 1 of 7 uniques (from Revenants) **and** 1 of Dragon pickaxe (from Chaos Elemental) | **8.2** | 2.0 | 2.1–16.2 | luck | ✓ | needs several |
-| 169 | Wilderness: a Dragon pickaxe from the Chaos Elemental and 2 Scorpia shards | 1 of Dragon pickaxe (from Chaos Elemental) **and** 2 of Odium shard 3 / Malediction shard 3 (from Scorpia) | **6.2** | 1.5 | 2.1–11.3 | luck | ✓ | needs several |
-| 170 | Garden pests: 5 Cow slippers from Brutus and 8 Immaculate mole skins | 5 of Cow slippers (from Brutus) **and** 8 of Immaculate mole skin (from Giant Mole) | **9.3** | 2.3 | 6.2–12.8 | steady | ✓ | needs several |
-| 171 | Underground: 7 Immaculate mole skins and a Sarachnis cudgel | 7 of Immaculate mole skin (from Giant Mole) **and** 1 of Sarachnis cudgel (from Sarachnis) | **9.3** | 2.3 | 4.3–16.1 | luck | ✓ | needs several |
-| 172 | Burrowers: 2 of a Dragon chainbody / Kq head, and 8 Immaculate mole skins | 2 of Dragon chainbody / Kq head (from Kalphite Queen) **and** 8 of Immaculate mole skin (from Giant Mole) | **8.3** | 2.1 | 5.0–12.3 | steady | ✓ | needs several |
-| 173 | Slayer bosses: an Alchemical Hydra unique and a Cerberus crystal or stone | 1 of 6 uniques (from Alchemical Hydra) **and** 1 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone (from Cerberus) | **8.0** | 2.0 | 2.0–15.7 | luck | ✓ | needs several |
-| 174 | Ice: 2 Ancient icons from Phantom Muspah and 2 Glacial temotli | 2 of Ancient icon (from Phantom Muspah) **and** 2 of Glacial temotli (from Amoxliatl) | **8.5** | 2.1 | 3.8–14.2 | luck | ✓ | needs several |
-| 175 | Heaven and hell: a Hallowfell from the Mad angel, and 3 of a Steam battlestaff / Zamorakian spear | 1 of Hallowfell (from Mad angel) **and** 3 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) | **7.5** | 1.9 | 3.2–12.9 | luck | ✓ | needs several |
+| 121 | Dragons: 3 Kbd heads and 2 Hueycoatl hides | 3 of Kbd heads (from King Black Dragon) **and** 2 of Hueycoatl hide (from The Hueycoatl) | **8.8** | 2.2 | 4.2–14.2 | luck | ✓ | needs several |
+| 122 | Sea monsters: 3 Dagannoth rings and a Kraken tentacle or Trident | 3 of Berserker ring / Warrior ring / Seers ring / Archers ring (from Dagannoth Kings) **and** 1 of Kraken tentacle / Trident of the Seas (full) (from Kraken) | **8.8** | 2.2 | 3.3–16.0 | luck | ✓ | needs several |
+| 123 | Demons: a Smouldering heart and 2 Demonic gorilla uniques | 1 of Smouldering heart (from Tormented Demons) **and** 2 of 6 uniques (from Demonic gorillas) | **7.6** | 1.9 | 2.8–13.6 | luck | ✓ | needs several |
+| 124 | Spiders: an Araxxor unique and a Spindel unique | 1 of 6 uniques (from Araxxor) **and** 1 of 5 uniques (from Spindel) | **7.8** | 1.9 | 2.0–15.5 | luck | ✓ | needs several |
+| 125 | Odd beasts: 4 Cow slippers from Brutus and 4 Belle's folly from the Shellbane Gryphon | 4 of Cow slippers (from Brutus) **and** 4 of Belle's folly (tarnished) (from Shellbane Gryphon) | **8.3** | 2.1 | 4.8–12.2 | steady | ✓ | needs several |
+| 126 | Slayer bosses: an Alchemical Hydra unique and an Araxxor unique | 1 of 6 uniques (from Alchemical Hydra) **and** 1 of 6 uniques (from Araxxor) | **8.5** | 2.1 | 2.4–16.4 | luck | ✓ | needs several |
+| 127 | Serpents: a Zulrah unique (fang, visage or onyx) and an Alchemical Hydra unique | 1 of Tanzanite fang / Magic fang / Serpentine visage / Uncut onyx (from Zulrah) **and** 1 of 6 uniques (from Alchemical Hydra) | **7.8** | 2.0 | 2.0–15.3 | luck | ✓ | needs several |
+| 128 | Birds: an Armadyl armour piece and 3 Belle's folly from the Shellbane Gryphon | 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt (from Kree'arra) **and** 3 of Belle's folly (tarnished) (from Shellbane Gryphon) | **8.3** | 2.1 | 3.0–15.0 | luck | ✓ | needs several |
+| 129 | Angels: a Saradomin sword and 2 Hallowfell from the Mad angel | 1 of Saradomin sword (from Commander Zilyana) **and** 2 of Hallowfell (from Mad angel) | **9.4** | 2.4 | 3.4–16.7 | luck | ✓ | needs several |
+| 130 | Spiders: a Sarachnis cudgel and a Spindel unique | 1 of Sarachnis cudgel (from Sarachnis) **and** 1 of 5 uniques (from Spindel) | **8.1** | 2.0 | 2.1–16.0 | luck | ✓ | needs several |
+| 131 | Morytania: 4 Barrows pieces and an Araxxor unique | 4 of 24 uniques (from Barrows) **and** 1 of 6 uniques (from Araxxor) | **9.1** | 2.3 | 3.6–16.2 | luck | ✓ | needs several |
+| 132 | Desert Treasure II: a unique from Vardorvis and from The Leviathan (quartz and ingots count) | 1 of 7 uniques (from Vardorvis) **and** 1 of 7 uniques (from The Leviathan) | **8.4** | 2.1 | 2.3–16.6 | luck | ✓ | needs several |
+| 133 | Desert Treasure II: a unique from Duke Sucellus and from The Whisperer (quartz and ingots count) | 1 of 7 uniques (from Duke Sucellus) **and** 1 of 7 uniques (from The Whisperer) | **7.9** | 2.0 | 2.1–15.1 | luck | ✓ | needs several |
+| 134 | Dragons: 3 Kbd heads and 2 Vorkath's heads | 3 of Kbd heads (from King Black Dragon) **and** 2 of Vorkath's head (from Vorkath) | **8.8** | 2.2 | 4.2–14.0 | steady | ✓ | needs several |
+| 135 | Varlamore: 3 Moons of Peril uniques and 2 Glacial temotli | 3 of 12 uniques (from Moons of Peril) **and** 2 of Glacial temotli (from Amoxliatl) | **8.2** | 2.1 | 4.0–13.0 | steady | ✓ | needs several |
+| 136 | Wilderness: 2 shards from the Chaos Fanatic and 2 from Scorpia | 2 of Odium shard 1 / Malediction shard 1 (from Chaos Fanatic) **and** 2 of Odium shard 3 / Malediction shard 3 (from Scorpia) | **6.8** | 1.7 | 3.0–11.3 | luck | ✓ | needs several |
+| 137 | Wilderness undead: an ancient artefact from revenants and a Calvar'ion unique | 1 of 7 uniques (from Revenants) **and** 1 of 5 uniques (from Calvar'ion) | **7.7** | 1.9 | 2.0–15.3 | luck | ✓ | needs several |
+| 138 | The deep: 3 Dagannoth rings and a Leviathan unique | 3 of Berserker ring / Warrior ring / Seers ring / Archers ring (from Dagannoth Kings) **and** 1 of 7 uniques (from The Leviathan) | **8.1** | 2.0 | 3.2–14.1 | luck | ✓ | needs several |
+| 139 | Winged: a Hallowfell from the Mad angel and an Armadyl armour piece | 1 of Hallowfell (from Mad angel) **and** 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt (from Kree'arra) | **7.9** | 2.0 | 2.1–15.6 | luck | ✓ | needs several |
+| 140 | Chaos: a Dragon pickaxe from the Chaos Elemental and 2 Chaos Fanatic shards | 1 of Dragon pickaxe (from Chaos Elemental) **and** 2 of Odium shard 1 / Malediction shard 1 (from Chaos Fanatic) | **7.1** | 1.8 | 2.6–12.7 | luck | ✓ | needs several |
+| 141 | Desert Treasure II: a unique from Vardorvis and from The Whisperer (quartz and ingots count) | 1 of 7 uniques (from Vardorvis) **and** 1 of 7 uniques (from The Whisperer) | **8.6** | 2.2 | 2.3–16.8 | luck | ✓ | needs several |
+| 142 | Desert Treasure II: a unique from Duke Sucellus and from The Leviathan (quartz and ingots count) | 1 of 7 uniques (from Duke Sucellus) **and** 1 of 7 uniques (from The Leviathan) | **7.6** | 1.9 | 2.1–14.7 | luck | ✓ | needs several |
+| 143 | Saradomin vs Bandos: a Saradomin sword, and a Bandos hilt or 2 Bandos armour pieces | 1 of Saradomin sword (from Commander Zilyana) **and** 2 of Bandos chestplate / Bandos tassets / Bandos boots (from General Graardor) **or** 1 of Saradomin sword (from Commander Zilyana) **and** 1 of Bandos hilt (from General Graardor) | **8.8** | 2.2 | 2.9–16.3 | luck | ✓ | needs several |
+| 144 | Armadyl vs Zamorak: an Armadyl armour piece, and 3 of a Steam battlestaff / Zamorakian spear | 1 of Armadyl helmet / Armadyl chestplate / Armadyl chainskirt (from Kree'arra) **and** 3 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) | **9.1** | 2.3 | 3.5–16.0 | luck | ✓ | needs several |
+| 145 | Water monsters: a Zulrah unique (fang, visage or onyx) and a Kraken tentacle or Trident | 1 of Tanzanite fang / Magic fang / Serpentine visage / Uncut onyx (from Zulrah) **and** 1 of Kraken tentacle / Trident of the Seas (full) (from Kraken) | **9.1** | 2.3 | 2.4–17.8 | luck | ✓ | needs several |
+| 146 | King and Queen: 3 Kbd heads, and 2 of a Dragon chainbody / Kq head | 3 of Kbd heads (from King Black Dragon) **and** 2 of Dragon chainbody / Kq head (from Kalphite Queen) | **7.9** | 2.0 | 3.9–12.6 | steady | ✓ | needs several |
+| 147 | Royalty: a staff crown from the Royal Titans, and 2 of a Dragon chainbody / Kq head | 1 of Fire element staff crown / Ice element staff crown (from Royal Titans) **and** 2 of Dragon chainbody / Kq head (from Kalphite Queen) | **7.7** | 1.9 | 2.7–13.9 | luck | ✓ | needs several |
+| 148 | Undead: 5 Barrows pieces and a Calvar'ion unique | 5 of 24 uniques (from Barrows) **and** 1 of 5 uniques (from Calvar'ion) | **7.9** | 2.0 | 3.9–12.5 | steady | ✓ | needs several |
+| 149 | Ghosts: an ancient artefact from revenants and 4 Barrows pieces | 1 of 7 uniques (from Revenants) **and** 4 of 24 uniques (from Barrows) | **8.9** | 2.2 | 3.7–15.7 | luck | ✓ | needs several |
+| 150 | Hellish: 2 Demonic gorilla uniques and a Cerberus crystal or stone | 2 of 6 uniques (from Demonic gorillas) **and** 1 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone (from Cerberus) | **8.8** | 2.2 | 3.1–15.9 | luck | ✓ | needs several |
+| 151 | Slayer bosses: an Occult necklace and a Grotesque Guardians unique | 1 of Occult necklace (from Thermonuclear smoke devil) **and** 1 of 5 uniques (from Grotesque Guardians) | **8.1** | 2.0 | 2.1–15.8 | luck | ✓ | needs several |
+| 152 | Slayer bosses: an Abyssal Sire unique (whip, dagger or bludgeon piece) and a Grotesque Guardians unique | 1 of 5 uniques (from Abyssal Sire) **and** 1 of 5 uniques (from Grotesque Guardians) | **8.7** | 2.2 | 2.3–17.3 | luck | ✓ | needs several |
+| 153 | Wilderness: 2 Artio uniques and 2 Scorpia shards | 2 of 5 uniques (from Artio) **and** 2 of Odium shard 3 / Malediction shard 3 (from Scorpia) | **8.2** | 2.1 | 3.5–14.0 | luck | ✓ | needs several |
+| 154 | Wilderness: a Spindel unique, and 3 of a Fedora / shard from the Crazy archaeologist | 1 of 5 uniques (from Spindel) **and** 3 of Odium shard 2 / Malediction shard 2 / Fedora (from Crazy archaeologist) | **6.7** | 1.7 | 2.9–11.4 | luck | ✓ | needs several |
+| 155 | Wilderness: a Calvar'ion unique and 2 Chaos Fanatic shards | 1 of 5 uniques (from Calvar'ion) **and** 2 of Odium shard 1 / Malediction shard 1 (from Chaos Fanatic) | **6.7** | 1.7 | 2.5–12.1 | luck | ✓ | needs several |
+| 156 | Wilderness: an ancient artefact from revenants and a Dragon pickaxe from the Chaos Elemental | 1 of 7 uniques (from Revenants) **and** 1 of Dragon pickaxe (from Chaos Elemental) | **8.2** | 2.0 | 2.1–16.2 | luck | ✓ | needs several |
+| 157 | Wilderness: a Dragon pickaxe from the Chaos Elemental and 2 Scorpia shards | 1 of Dragon pickaxe (from Chaos Elemental) **and** 2 of Odium shard 3 / Malediction shard 3 (from Scorpia) | **6.2** | 1.5 | 2.1–11.3 | luck | ✓ | needs several |
+| 158 | Garden pests: 5 Cow slippers from Brutus and 8 Immaculate mole skins | 5 of Cow slippers (from Brutus) **and** 8 of Immaculate mole skin (from Giant Mole) | **9.3** | 2.3 | 6.2–12.8 | steady | ✓ | needs several |
+| 159 | Underground: 7 Immaculate mole skins and a Sarachnis cudgel | 7 of Immaculate mole skin (from Giant Mole) **and** 1 of Sarachnis cudgel (from Sarachnis) | **9.3** | 2.3 | 4.3–16.1 | luck | ✓ | needs several |
+| 160 | Burrowers: 2 of a Dragon chainbody / Kq head, and 8 Immaculate mole skins | 2 of Dragon chainbody / Kq head (from Kalphite Queen) **and** 8 of Immaculate mole skin (from Giant Mole) | **8.3** | 2.1 | 5.0–12.3 | steady | ✓ | needs several |
+| 161 | Slayer bosses: an Alchemical Hydra unique and a Cerberus crystal or stone | 1 of 6 uniques (from Alchemical Hydra) **and** 1 of Primordial crystal / Pegasian crystal / Eternal crystal / Smouldering stone (from Cerberus) | **8.0** | 2.0 | 2.0–15.7 | luck | ✓ | needs several |
+| 162 | Ice: 2 Ancient icons from Phantom Muspah and 2 Glacial temotli | 2 of Ancient icon (from Phantom Muspah) **and** 2 of Glacial temotli (from Amoxliatl) | **8.5** | 2.1 | 3.8–14.2 | luck | ✓ | needs several |
+| 163 | Heaven and hell: a Hallowfell from the Mad angel, and 3 of a Steam battlestaff / Zamorakian spear | 1 of Hallowfell (from Mad angel) **and** 3 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) | **7.5** | 1.9 | 3.2–12.9 | luck | ✓ | needs several |
+| 164 | Demons: an Abyssal Sire unique (whip, dagger or bludgeon piece) and a Smouldering heart | 1 of 5 uniques (from Abyssal Sire) **and** 1 of Smouldering heart (from Tormented Demons) | **9.2** | 2.3 | 2.4–18.2 | luck | ✓ | needs several |
+| 165 | Demonic: an Abyssal Sire unique (whip, dagger or bludgeon piece) and a Demonic gorilla unique | 1 of 5 uniques (from Abyssal Sire) **and** 1 of 6 uniques (from Demonic gorillas) | **8.0** | 2.0 | 2.0–16.1 | luck | ✓ | needs several |
+| 166 | Brutes: 2 Demonic gorilla uniques and 6 Cow slippers from Brutus | 2 of 6 uniques (from Demonic gorillas) **and** 6 of Cow slippers (from Brutus) | **9.7** | 2.4 | 5.4–14.6 | steady | ✓ | needs several |
+| 167 | Frost: a staff crown from the Royal Titans and 2 Ancient icons from Phantom Muspah | 1 of Fire element staff crown / Ice element staff crown (from Royal Titans) **and** 2 of Ancient icon (from Phantom Muspah) | **9.2** | 2.3 | 3.5–16.3 | luck | ✓ | needs several |
+| 168 | Wings: a Hallowfell from the Mad angel and 4 Belle's folly from the Shellbane Gryphon | 1 of Hallowfell (from Mad angel) **and** 4 of Belle's folly (tarnished) (from Shellbane Gryphon) | **8.0** | 2.0 | 3.7–13.2 | luck | ✓ | needs several |
+| 169 | Wilderness: a Dragon pickaxe from the Chaos Elemental, and 3 of a Fedora / shard from the Crazy archaeologist | 1 of Dragon pickaxe (from Chaos Elemental) **and** 3 of Odium shard 2 / Malediction shard 2 / Fedora (from Crazy archaeologist) | **7.1** | 1.8 | 2.9–12.3 | luck | ✓ | needs several |
+| 170 | Wilderness: 2 Artio uniques and a Calvar'ion unique | 2 of 5 uniques (from Artio) **and** 1 of 5 uniques (from Calvar'ion) | **8.0** | 2.0 | 2.9–14.2 | luck | ✓ | needs several |
+| 171 | Fremennik: 3 Dagannoth rings and 2 Vorkath's heads | 3 of Berserker ring / Warrior ring / Seers ring / Archers ring (from Dagannoth Kings) **and** 2 of Vorkath's head (from Vorkath) | **8.3** | 2.1 | 4.0–13.5 | luck | ✓ | needs several |
+| 172 | Slayer bosses: an Araxxor unique and a Grotesque Guardians unique | 1 of 6 uniques (from Araxxor) **and** 1 of 5 uniques (from Grotesque Guardians) | **8.1** | 2.0 | 2.2–15.7 | luck | ✓ | needs several |
+| 173 | Wilderness lairs: 3 Kbd heads and a Dragon pickaxe from the Chaos Elemental | 3 of Kbd heads (from King Black Dragon) **and** 1 of Dragon pickaxe (from Chaos Elemental) | **7.7** | 1.9 | 3.3–13.1 | luck | ✓ | needs several |
 
-**175 tasks** over 67 bosses (80 family tasks) — 18 steady, 157 luck.
+**173 tasks** over 67 bosses (78 family tasks) — 18 steady, 155 luck.
 
 **Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):
 
@@ -215,35 +213,24 @@
 - **Royal Titans + Amoxliatl**: Royal Titans, Amoxliatl
 - **Artio + Spindel + Calvar'ion**: Artio, Spindel, Calvar'ion
 - **Chaos Fanatic + Crazy archaeologist**: Chaos Fanatic, Crazy archaeologist
-- **Scorpia + Revenants**: Scorpia, Revenants
 - **King Black Dragon + The Hueycoatl**: King Black Dragon, The Hueycoatl
 - **Dagannoth Kings + Kraken**: Dagannoth Kings, Kraken
 - **Tormented Demons + Demonic gorillas**: Tormented Demons, Demonic gorillas
-- **Cerberus + Thermonuclear smoke devil**: Cerberus, Thermonuclear smoke devil
 - **Araxxor + Spindel**: Araxxor, Spindel
 - **Brutus + Shellbane Gryphon**: Brutus, Shellbane Gryphon
 - **Alchemical Hydra + Araxxor**: Alchemical Hydra, Araxxor
 - **Zulrah + Alchemical Hydra**: Zulrah, Alchemical Hydra
 - **Kree'arra + Shellbane Gryphon**: Kree'arra, Shellbane Gryphon
-- **K'ril Tsutsaroth + Tormented Demons**: K'ril Tsutsaroth, Tormented Demons
 - **Commander Zilyana + Mad angel**: Commander Zilyana, Mad angel
-- **Moons of Peril + The Hueycoatl**: Moons of Peril, The Hueycoatl
 - **Sarachnis + Spindel**: Sarachnis, Spindel
 - **Barrows + Araxxor**: Barrows, Araxxor
-- **Cerberus + K'ril Tsutsaroth**: Cerberus, K'ril Tsutsaroth
 - **Vardorvis + The Leviathan**: Vardorvis, The Leviathan
 - **Duke Sucellus + The Whisperer**: Duke Sucellus, The Whisperer
-- **Commander Zilyana + Kree'arra**: Commander Zilyana, Kree'arra
-- **General Graardor + K'ril Tsutsaroth**: General Graardor, K'ril Tsutsaroth
-- **Zulrah + The Leviathan**: Zulrah, The Leviathan
 - **King Black Dragon + Vorkath**: King Black Dragon, Vorkath
 - **Moons of Peril + Amoxliatl**: Moons of Peril, Amoxliatl
 - **Chaos Fanatic + Scorpia**: Chaos Fanatic, Scorpia
-- **Crazy archaeologist + Scorpia**: Crazy archaeologist, Scorpia
 - **Revenants + Calvar'ion**: Revenants, Calvar'ion
 - **Dagannoth Kings + The Leviathan**: Dagannoth Kings, The Leviathan
-- **Kraken + Cerberus**: Kraken, Cerberus
-- **Thermonuclear smoke devil + Alchemical Hydra**: Thermonuclear smoke devil, Alchemical Hydra
 - **Mad angel + Kree'arra**: Mad angel, Kree'arra
 - **Chaos Elemental + Chaos Fanatic**: Chaos Elemental, Chaos Fanatic
 - **Vardorvis + The Whisperer**: Vardorvis, The Whisperer
@@ -251,7 +238,6 @@
 - **Commander Zilyana + General Graardor**: Commander Zilyana, General Graardor
 - **Kree'arra + K'ril Tsutsaroth**: Kree'arra, K'ril Tsutsaroth
 - **Zulrah + Kraken**: Zulrah, Kraken
-- **Vorkath + The Hueycoatl**: Vorkath, The Hueycoatl
 - **King Black Dragon + Kalphite Queen**: King Black Dragon, Kalphite Queen
 - **Royal Titans + Kalphite Queen**: Royal Titans, Kalphite Queen
 - **Barrows + Calvar'ion**: Barrows, Calvar'ion
@@ -270,6 +256,16 @@
 - **Alchemical Hydra + Cerberus**: Alchemical Hydra, Cerberus
 - **Phantom Muspah + Amoxliatl**: Phantom Muspah, Amoxliatl
 - **Mad angel + K'ril Tsutsaroth**: Mad angel, K'ril Tsutsaroth
+- **Abyssal Sire + Tormented Demons**: Abyssal Sire, Tormented Demons
+- **Abyssal Sire + Demonic gorillas**: Abyssal Sire, Demonic gorillas
+- **Demonic gorillas + Brutus**: Demonic gorillas, Brutus
+- **Royal Titans + Phantom Muspah**: Royal Titans, Phantom Muspah
+- **Mad angel + Shellbane Gryphon**: Mad angel, Shellbane Gryphon
+- **Chaos Elemental + Crazy archaeologist**: Chaos Elemental, Crazy archaeologist
+- **Artio + Calvar'ion**: Artio, Calvar'ion
+- **Dagannoth Kings + Vorkath**: Dagannoth Kings, Vorkath
+- **Araxxor + Grotesque Guardians**: Araxxor, Grotesque Guardians
+- **King Black Dragon + Chaos Elemental**: King Black Dragon, Chaos Elemental
 
 ## Not used (yet)
 
