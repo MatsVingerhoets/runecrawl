@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { BOSSES } from './task-pool-bosses.mjs';
 
 const PAGES = {
+  mole: 'Giant Mole', rumours: "Hunters' loot sack (expert)",
   armzombie: "Armoured zombie (Zemouregal's Fort)", tzhaarket: 'TzHaar-Ket', ancientwyvern: 'Ancient Wyvern',
   darkbeast: 'Dark beast',
   zulrah: 'Zulrah', vorkath: 'Vorkath', graardor: 'General Graardor', kq: 'Kalphite Queen', muspah: 'Phantom Muspah',

@@ -177,6 +177,9 @@ const TASKS = [
   task('revenants#2', 'Revenants: an Ancient emblem, totem or statuette', [need(['Ancient emblem', 'Ancient totem', 'Ancient statuette'])]),
   task('revenants#3', 'Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice', [need(REV_ARTEFACTS, 2)], [need(['Ancient medallion', 'Ancient effigy', 'Ancient relic', 'Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
   // Raids (owner 2026-10-30) — a raid costs the whole team's time; the labyrinth's boss room asks the bigger raid tasks below
+  task('mole#1', 'Giant Mole: 14 Immaculate mole skins', [need('Immaculate mole skin', 14)]),
+  task('rumours#1', "Hunters' Rumours: a Huntsman's kit and 2 Guild hunter pieces", [need("Huntsman's kit"), need('Guild hunter piece', 2)]),
+  task('rumours#2', "Hunters' Rumours: 3 Guild hunter pieces", [need('Guild hunter piece', 3)]),
   // owner 2026-10-30: a raid purple is OK in a Monster Room even at 12–13 h (exception to 7–10)
   task('toa#1', 'Tombs of Amascut: a purple', [need(purple('toa'))]),
   task('cox#1', 'Chambers of Xeric: a purple', [need(purple('cox'))]),
@@ -271,6 +274,7 @@ const TASKS = [
   multi('mth#1', ['thermy', 'hydra'], 'Slayer bosses: an Occult necklace and an Alchemical Hydra unique', from('thermy', need('Occult necklace')), from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"]))),
   multi('mak#1', ['madangel', 'kreearra'], 'Winged: a Hallowfell from the Mad angel and an Armadyl armour piece', from('madangel', need('Hallowfell')), from('kreearra', need(ARMA_ARMOUR))),
   multi('mtp#1', ['titans', 'tempoross'], 'Elements: a staff crown from the Royal Titans and a Tempoross unique', from('titans', need(['Fire element staff crown', 'Ice element staff crown'])), from('tempoross', need(all('tempoross')))),
+  multi('mcf#1', ['chaosele', 'fanatic'], 'Chaos: a Dragon pickaxe from the Chaos Elemental and 2 Chaos Fanatic shards', from('chaosele', need('Dragon pickaxe')), from('fanatic', need(all('fanatic'), 2))),
 ];
 
 /** Bosses looked at but left out of this draft, and why. */
@@ -281,8 +285,8 @@ const NOT_USED = [
   ['Lizardman shamans (Dragon warhammer)', '1/3000 — too easy to go dry (owner 2026-10-30)'],
   ['Corporeal Beast', 'sigils ≈ 1/585 per kill; only the Holy elixir (3/512) is common enough, and kill rates vary hugely by team.'],
   ["The Nightmare / Phosani's Nightmare", "any unique ≈ 1/111 per Phosani kill at ~10 kills/h ≈ 17 player-hours; the Nightmare needs a team."],
-  ['Chaos Elemental', 'its pet (1/300) would end any task within ~4 hours.'],
-  ['Giant Mole, Scurrius, Deranged archaeologist, Hespori', 'pet only / no uniques.'],
+  ['Chaos Elemental (alone)', 'its pet (1/300) would end any task within ~4 hours — used in the Chaos multi room (mcf#1) instead.'],
+  ['Scurrius, Deranged archaeologist, Hespori', 'too quick or gated (Hespori by seeds).'],
   ['Zalcano', 'a Crystal tool seed ≈ 6.4 h — just under a room; a second one ≈ 13 h.'],
   ['Obor, Bryophyta', 'one unique each ≈ 15 player-hours (keys first).'],
   ['Skotizo', 'its pet (1/65) would end tasks within ~2 hours.'],
