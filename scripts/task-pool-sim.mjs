@@ -193,8 +193,6 @@ const TASKS = [
   task('gorilla#1', 'Demonic gorillas: a Zenyte shard and a ballista part', [need('Zenyte shard'), need(['Ballista limbs', 'Ballista spring', 'Light frame', 'Heavy frame', 'Monkey tail'])]),
   task('gorilla#2', 'Demonic gorillas: 2 different ballista parts', [need(['Ballista limbs', 'Ballista spring', 'Light frame', 'Heavy frame', 'Monkey tail'], 2, true)]),
   task('tormented#1', 'Tormented Demons: a Burning claw or a Tormented synapse, and a Smouldering heart', [need(['Burning claw', 'Tormented synapse']), need('Smouldering heart')]),
-  task('wyvern#1', 'Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt', [need('Granite legs'), need(['Dragon platelegs', 'Dragon plateskirt'])]),
-  task('wyvern#2', 'Skeletal Wyverns: 3 drops of Granite legs, Dragon platelegs or Dragon plateskirt', [need(['Granite legs', 'Dragon platelegs', 'Dragon plateskirt'], 3)]),
   // Boss rooms (end of each labyrinth): the harder raid tasks
   bossTask('toa#b1', "Tombs of Amascut: 3 purples or a Tumeken's shadow", [need(purple('toa'), 3)], [need("Tumeken's shadow (uncharged)")]),
   bossTask('cox#b1', 'Chambers of Xeric: 3 purples or a Twisted bow', [need(purple('cox'), 3)], [need('Twisted bow')]),
@@ -237,7 +235,6 @@ const TASKS = [
   multi('mwt#1', ['artio', 'spindel', 'calvarion'], "Wilderness trio: a unique from Artio, Spindel and Calvar'ion", from('artio', need(all('artio'))), from('spindel', need(all('spindel'))), from('calvarion', need(all('calvarion')))),
   multi('mfc#1', ['fanatic', 'crazyarch'], 'Wilderness: 2 shards from the Chaos Fanatic, and 3 of a Fedora / shard from the Crazy archaeologist', from('fanatic', need(all('fanatic'), 2)), from('crazyarch', need(all('crazyarch'), 3))),
   multi('msr#1', ['scorpia', 'revenants'], 'Wilderness: 2 Scorpia shards and an ancient artefact from revenants', from('scorpia', need(all('scorpia'), 2)), from('revenants', need(REV_ARTEFACTS))),
-  multi('mwv#1', ['wyvern', 'vorkath'], "Undead dragons: 2 Skeletal Wyvern uniques and a Vorkath's head", from('wyvern', need(['Granite legs', 'Dragon platelegs', 'Dragon plateskirt'], 2)), from('vorkath', need("Vorkath's head"))),
   multi('mkh#1', ['kbd', 'hueycoatl'], 'Dragons: 3 Kbd heads and 2 Hueycoatl hides', from('kbd', need('Kbd heads', 3)), from('hueycoatl', need('Hueycoatl hide', 2))),
   multi('mdk#1', ['dks', 'kraken'], 'Sea monsters: 3 Dagannoth rings and a Kraken tentacle or Trident', from('dks', need(['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'], 3)), from('kraken', need(all('kraken')))),
   multi('mdg#1', ['tormented', 'gorilla'], 'Demons: a Smouldering heart and 2 Demonic gorilla uniques', from('tormented', need('Smouldering heart')), from('gorilla', need(all('gorilla'), 2))),
@@ -256,7 +253,7 @@ const TASKS = [
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
-  ['Gargoyles, kurasks, cave horrors, dark beasts (and Graardor + Brutus)', 'owner 2026-10-31: boring tasks — removed, the Slayer monsters family task too'],
+  ['Gargoyles, kurasks, cave horrors, dark beasts, skeletal wyverns (and Graardor + Brutus)', 'owner 2026-10-31: boring tasks — removed, the Slayer monsters family task too'],
   ['Raids: a purple or 3 elite clue scrolls from the chest', 'tried 2026-10-31 — owner does not like the clue-scroll route'],
   ["Armoured zombies, TzHaar-Ket, Ancient wyverns", 'tried 2026-10-30 (Mystix kill rates) — owner: dropped, does not like them'],
   ['Lizardman shamans (Dragon warhammer)', '1/3000 — too easy to go dry (owner 2026-10-30)'],
