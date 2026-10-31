@@ -178,8 +178,6 @@ const TASKS = [
   task('revenants#3', 'Revenants: 2 ancient artefacts of any kind, or one rare drop: an Ancient medallion, effigy or relic, a revenant weapon or an Amulet of avarice', [need(REV_ARTEFACTS, 2)], [need(['Ancient medallion', 'Ancient effigy', 'Ancient relic', 'Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
   // Raids (owner 2026-10-30) — a raid costs the whole team's time; the labyrinth's boss room asks the bigger raid tasks below
   task('mole#1', 'Giant Mole: 14 Immaculate mole skins', [need('Immaculate mole skin', 14)]),
-  task('rumours#1', "Hunters' Rumours: a Huntsman's kit and 2 Guild hunter pieces", [need("Huntsman's kit"), need('Guild hunter piece', 2)]),
-  task('rumours#2', "Hunters' Rumours: 3 Guild hunter pieces", [need('Guild hunter piece', 3)]),
   // owner 2026-10-30: a raid purple is OK in a Monster Room even at 12–13 h (exception to 7–10)
   task('toa#1', 'Tombs of Amascut: a purple', [need(purple('toa'))]),
   task('cox#1', 'Chambers of Xeric: a purple', [need(purple('cox'))]),
@@ -279,6 +277,7 @@ const TASKS = [
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
+  ["Minigames with reward shops (Volcanic Mine, Giants' Foundry, Mixology, Tithe, Mahogany, BA …) and Hunters' Rumours", 'owner 2026-10-31: no minigame tasks'],
   ['Gargoyles, kurasks, cave horrors, dark beasts, skeletal wyverns (and Graardor + Brutus)', 'owner 2026-10-31: boring tasks — removed, the Slayer monsters family task too'],
   ['Raids: a purple or 3 elite clue scrolls from the chest', 'tried 2026-10-31 — owner does not like the clue-scroll route'],
   ["Armoured zombies, TzHaar-Ket, Ancient wyverns", 'tried 2026-10-30 (Mystix kill rates) — owner: dropped, does not like them'],
