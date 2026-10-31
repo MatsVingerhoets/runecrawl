@@ -119,5 +119,10 @@
   "tob#b1": "Owner: a Scythe or \u2026 (my calc to match CoX/ToA ~33\u201336 h): 2 purples or a Scythe \u2192 31.7 h. Other options: 2 DIFFERENT purples or Scythe 37.4, 3 purples or Scythe 45.3",
   "tob#c1": "New Crypt: a ToB purple \u2192 17.2 h (too long for a room)",
   "cox#c1": "New Crypt: a CoX purple that isn't a prayer scroll \u2192 21.9 h",
-  "toa#c1": "New Crypt: Fang or Lightbearer (7/24 each of the purple table at level 300) \u2192 21.6 h"
+  "toa#c1": "New Crypt: Fang or Lightbearer (7/24 each of the purple table at level 300) \u2192 21.6 h",
+  "toa#2": "New (owner: more raid rooms): a purple, or 2 different keris jewels (each 1/50 per player at the base rate, so ~8 % per raid for a 4-man; first-time rates up to 3\u00d7 better) \u2192 8.3 h",
+  "toa#3": "New: a purple or 3 elite clue scrolls from the ToA chest (1 % per 2,000 points, ~9 % per player at level 300) \u2192 9.3 h",
+  "cox#2": "New: a purple or 3 elite clue scrolls from the CoX chest (1/12 per player when there's no purple) \u2192 9.0 h",
+  "tob#1": "New: a purple or 3 elite clue scrolls from the ToB chest (3/25 per player) \u2192 8.7 h \u2014 the first ToB task that fits a room",
+  "raids#1": "New: a purple from any raid \u2014 the team picks; CoX is the quickest → 12.0 h (the raid exception)"
 }

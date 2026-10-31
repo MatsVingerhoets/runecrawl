@@ -28,6 +28,7 @@ import { BOSSES } from './task-pool-bosses.mjs';
  * not locked on one boss for a whole room. The room's sprite is one member, drawn at event start.
  */
 const FAMILIES = {
+  raids: { name: 'Raids', members: ['cox', 'tob', 'toa'] }, // owner 2026-10-31: a purple from any raid
   gwd: { name: 'God Wars generals', members: ['graardor', 'zilyana', 'kreearra', 'kril'] },
   dt2: { name: 'Desert Treasure II bosses', members: ['vardorvis', 'duke', 'leviathan', 'whisperer'] },
   // owner 2026-10-30: each big Wilderness boss and its solo counterpart are ONE task — the team picks which to kill
@@ -59,6 +60,12 @@ const cryptTask = (id, title, ...options) => ({ ...task(id, title, ...options), 
 /** Labyrinth boss rooms (owner 2026-10-30): the raid at the end of a labyrinth asks a harder raid task than its Monster Rooms. */
 const bossTask = (id, title, ...options) => ({ ...task(id, title, ...options), bossRoom: true });
 const targetOf = (t) => (t.bossRoom ? BOSS_TARGET : t.crypt ? CRYPT_TARGET : members(t.boss).every((k) => BOSSES[k].wild) ? WILD_TARGET : TARGET);
+const ELITE_CLUES = [1, 2, 3, 4].map((i) => `Elite clue (player ${i})`);
+const KERIS_JEWELS = ['Eye of the Corruptor', 'Jewel of the Sun', 'Breach of the Scarab', 'Jewel of Amascut'];
+/** A raid's purples: its drops without the per-player extras (jewels, thread, elite clues). */
+const purple = (k, ...x) => all(k).filter((n) => ![...ELITE_CLUES, ...KERIS_JEWELS, 'Thread of Elidinis', ...x].includes(n));
+/** Elite clue scrolls from the raid's chest (any team member; one roll per player per raid). */
+const raidClues = (n) => ({ ...need(ELITE_CLUES, n), label: `${n} elite clue scrolls from the raid chest` });
 const BANDOS_ARMOUR = ['Bandos chestplate', 'Bandos tassets', 'Bandos boots'];
 const ARMA_ARMOUR = ['Armadyl helmet', 'Armadyl chestplate', 'Armadyl chainskirt'];
 const GS_SHARDS = ['Godsword shard 1', 'Godsword shard 2', 'Godsword shard 3'];
@@ -166,8 +173,14 @@ const TASKS = [
   task('darkbeast#1', 'Dark beasts: 2 Dark bows', [need('Dark bow', 2)]),
   // Raids (owner 2026-10-30) — a raid costs the whole team's time; the labyrinth's boss room asks the bigger raid tasks below
   // owner 2026-10-30: a raid purple is OK in a Monster Room even at 12–13 h (exception to 7–10)
-  task('toa#1', 'Tombs of Amascut: a purple', [need(all('toa'))]),
-  task('cox#1', 'Chambers of Xeric: a purple', [need(all('cox'))]),
+  task('toa#1', 'Tombs of Amascut: a purple', [need(purple('toa'))]),
+  task('cox#1', 'Chambers of Xeric: a purple', [need(purple('cox'))]),
+  // owner 2026-10-31: more raid rooms — a purple, or a steadier second route through the raid's own per-player loot
+  task('toa#2', 'Tombs of Amascut: a purple or 2 different keris jewels', [need(purple('toa'))], [need(KERIS_JEWELS, 2, true)]),
+  task('toa#3', 'Tombs of Amascut: a purple or 3 elite clue scrolls from the chest', [need(purple('toa'))], [raidClues(3)]),
+  task('cox#2', 'Chambers of Xeric: a purple or 3 elite clue scrolls from the chest', [need(purple('cox'))], [raidClues(3)]),
+  task('tob#1', 'Theatre of Blood: a purple or 3 elite clue scrolls from the chest', [need(purple('tob'))], [raidClues(3)]),
+  task('raids#1', 'Raids: a purple from any raid (CoX, ToB or ToA)', [need([...purple('cox'), ...purple('tob'), ...purple('toa')])]),
   task('clueb#1', 'Beginner clues: 10 different beginner-clue log items (of 16)', [clueLog('clueb', 10, true, '10 different beginner-clue log items')]),
   task('cluee#1', 'Easy clues: 22 different easy-clue log items', [clueLog('cluee', 22, true, '22 different easy-clue log items')]),
   task('cluem#1', 'Medium clues: 2 of Ranger boots, Wizard boots, Holy sandals, Spiked manacles or Climbing boots (g)', [need(['Ranger boots', 'Wizard boots', 'Holy sandals', 'Spiked manacles', 'Climbing boots (g)'], 2)]),
@@ -185,9 +198,9 @@ const TASKS = [
   task('wyvern#1', 'Skeletal Wyverns: Granite legs, and Dragon platelegs or a Dragon plateskirt', [need('Granite legs'), need(['Dragon platelegs', 'Dragon plateskirt'])]),
   task('wyvern#2', 'Skeletal Wyverns: 3 drops of Granite legs, Dragon platelegs or Dragon plateskirt', [need(['Granite legs', 'Dragon platelegs', 'Dragon plateskirt'], 3)]),
   // Boss rooms (end of each labyrinth): the harder raid tasks
-  bossTask('toa#b1', "Tombs of Amascut: 3 purples or a Tumeken's shadow", [need(all('toa'), 3)], [need("Tumeken's shadow (uncharged)")]),
-  bossTask('cox#b1', 'Chambers of Xeric: 3 purples or a Twisted bow', [need(all('cox'), 3)], [need('Twisted bow')]),
-  bossTask('tob#b1', 'Theatre of Blood: 2 purples or a Scythe of vitur', [need(all('tob'), 2)], [need('Scythe of vitur (uncharged)')]),
+  bossTask('toa#b1', "Tombs of Amascut: 3 purples or a Tumeken's shadow", [need(purple('toa'), 3)], [need("Tumeken's shadow (uncharged)")]),
+  bossTask('cox#b1', 'Chambers of Xeric: 3 purples or a Twisted bow', [need(purple('cox'), 3)], [need('Twisted bow')]),
+  bossTask('tob#b1', 'Theatre of Blood: 2 purples or a Scythe of vitur', [need(purple('tob'), 2)], [need('Scythe of vitur (uncharged)')]),
   // Crypt tasks (owner 2026-10-30): hard content too big for a 7–10 h room — the optional crypt behind the bone door
   cryptTask('nex#c1', 'Nex: a unique', [need(all('nex'))]),
   cryptTask('yama#c1', 'Yama: an Oathplate piece or a Soulflame horn', [need(['Oathplate helm', 'Oathplate chest', 'Oathplate legs', 'Soulflame horn'])]),
@@ -196,8 +209,8 @@ const TASKS = [
   cryptTask('basknight#c1', 'Basilisk Knights: a Basilisk jaw (on a basilisk task)', [need('Basilisk jaw')]),
   cryptTask('revtask#c1', 'Revenants on a Krystilia task: a revenant weapon or an Amulet of avarice', [need(['Amulet of avarice', "Craw's bow (u)", "Viggora's chainmace (u)", "Thammaron's sceptre (u)"])]),
   cryptTask('cluel#c1', 'Elite clues: an elite-clue log item', [clueLog('cluel', 1, false, 'any elite-clue log item')]),
-  cryptTask('tob#c1', 'Theatre of Blood: a purple', [need(all('tob'))]),
-  cryptTask('cox#c1', 'Chambers of Xeric: a purple other than a prayer scroll', [need(without('cox', 'Dexterous prayer scroll', 'Arcane prayer scroll'))]),
+  cryptTask('tob#c1', 'Theatre of Blood: a purple', [need(purple('tob'))]),
+  cryptTask('cox#c1', 'Chambers of Xeric: a purple other than a prayer scroll', [need(purple('cox', 'Dexterous prayer scroll', 'Arcane prayer scroll'))]),
   cryptTask('toa#c1', "Tombs of Amascut: an Osmumten's fang or a Lightbearer", [need(["Osmumten's fang", 'Lightbearer'])]),
   cryptTask('doom#c1', 'Doom of Mokhaiotl: 2 uniques', [need(all('doom'), 2)]),
   // families (owner 2026-10-29, option B): drops from any member count; the room shows one member's sprite
