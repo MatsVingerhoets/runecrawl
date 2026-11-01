@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RULES, initialState, move, validateBoard } from '@runecrawl/shared';
-import { PORTAL_GAP } from './grid.js';
+import { PORTAL_FROM_START, PORTAL_GAP } from './grid.js';
 import { buildPlaceholder, placeholderBoard } from './placeholder.js';
 import { firstTaskNeighbour } from './probe.js';
 
@@ -42,7 +42,7 @@ describe('placeholder board', () => {
     }
   });
 
-  it('spreads the ancient portals: each at least PORTAL_GAP rooms walk from the next (owner 2026-11-01), over 20 seeds', () => {
+  it('spreads the ancient portals: each at least PORTAL_GAP rooms walk from the next and PORTAL_FROM_START from the entrance (owner 2026-11-01), over 20 seeds', () => {
     for (let off = 0; off < 20; off++) {
       const board = off ? buildPlaceholder(DEFAULT_RULES, off * 7919) : placeholderBoard;
       const near = (id: string) => board.edges.filter((e) => !e.teleport && (e.from === id || e.to === id)).map((e) => (e.from === id ? e.to : e.from));
@@ -56,6 +56,7 @@ describe('placeholder board', () => {
             for (const n of near(at)) if (!d.has(n) && board.rooms[n]!.labyrinth === l.id) (d.set(n, d.get(at)! + 1), queue.push(n));
           }
           for (const o of portals) if (o !== p) expect(d.get(o)).toBeGreaterThanOrEqual(PORTAL_GAP);
+          expect(d.get(l.entry)).toBeGreaterThanOrEqual(PORTAL_FROM_START);
         }
       }
     }

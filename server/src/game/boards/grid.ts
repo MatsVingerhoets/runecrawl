@@ -229,6 +229,8 @@ const scaled = (range: Range, n: number, rnd: () => number): number => {
 
 /** Ancient portals stand at least this many rooms' walk apart (owner 2026-11-01), when the labyrinth has room for it. */
 export const PORTAL_GAP = 8;
+/** …and never within 3 rooms' walk of the entrance (owner 2026-11-01): at least this far in. */
+export const PORTAL_FROM_START = 4;
 
 /** Separates the kind stream from the maze stream of the same seed. */
 const KIND_SEED = 0x5eed_c0de;
@@ -371,7 +373,7 @@ function assignKinds(
   // each at least PORTAL_GAP rooms' walk from the others, else the farthest free cell
   const portals: Cell[] = [];
   for (const kind of drawn.filter((d) => d !== 'vault' && d !== 'hall')) {
-    const cells = m.order.filter((c) => !taken(key(...c)) && !besideStart(c));
+    const cells = m.order.filter((c) => !taken(key(...c)) && !besideStart(c) && (kind !== 'ancient-portal' || m.dist.get(key(...c))! >= PORTAL_FROM_START));
     let c: Cell | undefined;
     if (kind === 'ancient-portal' && portals.length) {
       const near = portals.map((p) => walkFrom(p));

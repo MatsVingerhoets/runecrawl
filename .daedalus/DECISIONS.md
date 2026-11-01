@@ -2,6 +2,7 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-11-01 — **No ancient portal within 3 rooms of an entrance (owner).** Portals stand at least `PORTAL_FROM_START` = 4 rooms' walk in (on top of 8+ apart); test over 20 seeds.
 - 2026-11-01 — **More special rooms, ancient portals spread out (owner).** `rooms.specials` [4, 6] → [6, 7] per ~49 rooms and every special kind max 2 per labyrinth (portals 4): ≈ 2–3 more specials per labyrinth, ≈ 155 Monster Rooms over 20 seeds (pool 161, so no repeats). Portals: each at least `PORTAL_GAP` = 8 rooms' walk from the others (was as close as 2), else the farthest free cell. Board seeds 1293 / 2394 / 3495: forked entrances, two Monster Rooms in a row from the first entrance, the CA bonus rooms and mimic the tests use; 160 Monster Rooms.
 - 2026-11-01 — **No special room next to an entrance (owner).** Anvil, joker, shrine, altar, vault, portal, Hall and crypt never take a cell beside a labyrinth's entrance (any side, wall or not; `besideStart` in `grid.ts` assignKinds); chests and Monster Rooms may. Test over 20 seeds.
 - 2026-11-01 — **Task repeats on the board sit far apart (owner).** The pool (161) is about the bigger board's ~162 Monster Rooms; the seeded draw uses every task once first, and any repeat goes as far as possible from its first copy (another labyrinth first, else the largest path distance).
