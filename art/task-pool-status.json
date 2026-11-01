@@ -23,10 +23,6 @@
     "status": "Approved",
     "notes": ""
   },
-  "doom#c1": {
-    "status": "Approved",
-    "notes": ""
-  },
   "corp#c1": {
     "status": "Approved",
     "notes": ""
@@ -495,10 +491,6 @@
     "status": "Approved",
     "notes": ""
   },
-  "mhb#1": {
-    "status": "Approved",
-    "notes": ""
-  },
   "mzh#1": {
     "status": "Approved",
     "notes": ""
@@ -516,14 +508,6 @@
     "notes": ""
   },
   "mba#1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "mvl#1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "mdw#1": {
     "status": "Approved",
     "notes": ""
   },
@@ -548,14 +532,6 @@
     "notes": ""
   },
   "mcf#1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "mvw#1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "mdv#1": {
     "status": "Approved",
     "notes": ""
   },
@@ -591,19 +567,7 @@
     "status": "Approved",
     "notes": ""
   },
-  "mtx#1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "msx#1": {
-    "status": "Approved",
-    "notes": ""
-  },
   "mao#1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "mhc#1": {
     "status": "Approved",
     "notes": ""
   },
@@ -643,15 +607,7 @@
     "status": "Approved",
     "notes": ""
   },
-  "mag#1": {
-    "status": "Approved",
-    "notes": ""
-  },
   "mtd#1": {
-    "status": "Approved",
-    "notes": ""
-  },
-  "msh#1": {
     "status": "Approved",
     "notes": ""
   },

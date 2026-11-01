@@ -201,7 +201,7 @@ const TASKS = [
   cryptTask('tob#c1', 'Theatre of Blood: a purple', [need(purple('tob'))]),
   cryptTask('cox#c1', 'Chambers of Xeric: a purple other than a prayer scroll', [need(purple('cox', 'Dexterous prayer scroll', 'Arcane prayer scroll'))]),
   cryptTask('toa#c1', "Tombs of Amascut: an Osmumten's fang or a Lightbearer", [need(["Osmumten's fang", 'Lightbearer'])]),
-  cryptTask('doom#c1', 'Doom of Mokhaiotl: 2 uniques', [need(all('doom'), 2)]),
+  cryptTask('doom#c1', 'Doom of Mokhaiotl: 3 uniques', [need(all('doom'), 3)]),
   // families (owner 2026-10-29, option B): drops from any member count; the room shows one member's sprite
   task('gwd#1', "God Wars: a unique from each general (shards don't count)", [...FAMILIES.gwd.members.map((k) => from(k, need(without(k, ...GS_SHARDS))))]),
   task('gwd#2', 'God Wars: a Bandos armour piece and an Armadyl armour piece', [need(BANDOS_ARMOUR), need(ARMA_ARMOUR)]),
@@ -226,15 +226,13 @@ const TASKS = [
   multi('mdg#1', ['tormented', 'gorilla'], 'Demons: a Smouldering heart and 2 Demonic gorilla uniques', from('tormented', need('Smouldering heart')), from('gorilla', need(all('gorilla'), 2))),
   multi('mas#1', ['araxxor', 'spindel'], 'Spiders: an Araxxor unique and a Spindel unique', from('araxxor', need(all('araxxor'))), from('spindel', need(all('spindel')))),
   multi('mbs#1', ['brutus', 'shellbane'], 'Odd beasts: 4 Cow slippers from Brutus and 4 Belle\'s folly from the Shellbane Gryphon', from('brutus', need('Cow slippers', 4)), from('shellbane', need("Belle's folly (tarnished)", 4))),
-  multi('mhb#1', ['hydra', 'araxxor'], 'Slayer bosses: an Alchemical Hydra unique and an Araxxor unique', from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"])), from('araxxor', need(all('araxxor')))),
+  multi('mhb#1', ['hydra', 'araxxor'], 'Venom: an Alchemical Hydra unique and an Araxxor unique', from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"])), from('araxxor', need(all('araxxor')))),
   multi('mzh#1', ['zulrah', 'hydra'], 'Serpents: a Zulrah unique (fang, visage or onyx) and an Alchemical Hydra unique', from('zulrah', need(['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'])), from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"]))),
   multi('mkb#1', ['kreearra', 'shellbane'], "Birds: an Armadyl armour piece and 3 Belle's folly from the Shellbane Gryphon", from('kreearra', need(ARMA_ARMOUR)), from('shellbane', need("Belle's folly (tarnished)", 3))),
   multi('mzm#1', ['zilyana', 'madangel'], 'Angels: a Saradomin sword and 2 Hallowfell from the Mad angel', from('zilyana', need('Saradomin sword')), from('madangel', need('Hallowfell', 2))),
   multi('msp#1', ['sarachnis', 'spindel'], 'Spiders: a Sarachnis cudgel and a Spindel unique', from('sarachnis', need('Sarachnis cudgel')), from('spindel', need(all('spindel')))),
   // set 2 (owner 2026-10-31: more rooms) — approved bosses in new pairings
   multi('mba#1', ['barrows', 'araxxor'], 'Morytania: 4 Barrows pieces and an Araxxor unique', from('barrows', need(all('barrows'), 4)), from('araxxor', need(all('araxxor')))),
-  multi('mvl#1', ['vardorvis', 'leviathan'], 'Desert Treasure II: a unique from Vardorvis and from The Leviathan (quartz and ingots count)', from('vardorvis', need(all('vardorvis'))), from('leviathan', need(all('leviathan')))),
-  multi('mdw#1', ['duke', 'whisperer'], 'Desert Treasure II: a unique from Duke Sucellus and from The Whisperer (quartz and ingots count)', from('duke', need(all('duke'))), from('whisperer', need(all('whisperer')))),
   multi('mkv#1', ['kbd', 'vorkath'], "Dragons: 3 Kbd heads and 2 Vorkath's heads", from('kbd', need('Kbd heads', 3)), from('vorkath', need("Vorkath's head", 2))),
   multi('mla#1', ['lunar', 'amoxliatl'], 'Varlamore: 3 Moons of Peril uniques and 2 Glacial temotli', from('lunar', need(all('lunar'), 3)), from('amoxliatl', need('Glacial temotli', 2))),
   multi('mrc#1', ['revenants', 'calvarion'], "Wilderness undead: an ancient artefact from revenants and a Calvar'ion unique", from('revenants', need(REV_ARTEFACTS)), from('calvarion', need(all('calvarion')))),
@@ -242,8 +240,6 @@ const TASKS = [
   multi('mak#1', ['madangel', 'kreearra'], 'Winged: a Hallowfell from the Mad angel and an Armadyl armour piece', from('madangel', need('Hallowfell')), from('kreearra', need(ARMA_ARMOUR))),
   multi('mcf#1', ['chaosele', 'fanatic'], 'Chaos: a Dragon pickaxe from the Chaos Elemental and 2 Chaos Fanatic shards', from('chaosele', need('Dragon pickaxe')), from('fanatic', need(all('fanatic'), 2))),
   // set 3 (owner 2026-10-31: no minigames — more multi rooms instead)
-  multi('mvw#1', ['vardorvis', 'whisperer'], 'Desert Treasure II: a unique from Vardorvis and from The Whisperer (quartz and ingots count)', from('vardorvis', need(all('vardorvis'))), from('whisperer', need(all('whisperer')))),
-  multi('mdv#1', ['duke', 'leviathan'], 'Desert Treasure II: a unique from Duke Sucellus and from The Leviathan (quartz and ingots count)', from('duke', need(all('duke'))), from('leviathan', need(all('leviathan')))),
   multiOr('mzg#1', ['zilyana', 'graardor'], 'Saradomin vs Bandos: a Saradomin sword, and a Bandos hilt or 2 Bandos armour pieces', [from('zilyana', need('Saradomin sword')), from('graardor', need(BANDOS_ARMOUR, 2))], [from('zilyana', need('Saradomin sword')), from('graardor', need('Bandos hilt'))]),
   multi('mkk#1', ['kreearra', 'kril'], 'Armadyl vs Zamorak: an Armadyl armour piece, and 3 of a Steam battlestaff / Zamorakian spear', from('kreearra', need(ARMA_ARMOUR)), from('kril', need(['Steam battlestaff', 'Zamorakian spear'], 3))),
   multi('mzr#1', ['zulrah', 'kraken'], 'Water monsters: a Zulrah unique (fang, visage or onyx) and a Kraken tentacle or Trident', from('zulrah', need(['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'])), from('kraken', need(all('kraken')))),
@@ -252,10 +248,9 @@ const TASKS = [
   multi('mbc#1', ['barrows', 'calvarion'], "Undead: 5 Barrows pieces and a Calvar'ion unique", from('barrows', need(all('barrows'), 5)), from('calvarion', need(all('calvarion')))),
   multi('mrb#1', ['revenants', 'barrows'], 'Ghosts: an ancient artefact from revenants and 4 Barrows pieces', from('revenants', need(REV_ARTEFACTS)), from('barrows', need(all('barrows'), 4))),
   multi('mgc#1', ['gorilla', 'cerberus'], 'Hellish: 2 Demonic gorilla uniques and a Cerberus crystal or stone', from('gorilla', need(all('gorilla'), 2)), from('cerberus', need(all('cerberus')))),
-  multi('mtx#1', ['thermy', 'gg'], 'Slayer bosses: an Occult necklace and a Grotesque Guardians unique', from('thermy', need('Occult necklace')), from('gg', need(all('gg')))),
-  multi('msx#1', ['sire', 'gg'], 'Slayer bosses: an Abyssal Sire unique (whip, dagger or bludgeon piece) and a Grotesque Guardians unique', from('sire', need(all('sire'))), from('gg', need(all('gg')))),
+  multi('msx#1', ['sire', 'gg'], 'Demons and gargoyles: an Abyssal Sire unique (whip, dagger or bludgeon piece) and a Grotesque Guardians unique', from('sire', need(all('sire'))), from('gg', need(all('gg')))),
   multi('mao#1', ['artio', 'scorpia'], 'Wilderness: 2 Artio uniques and 2 Scorpia shards', from('artio', need(all('artio'), 2)), from('scorpia', need(all('scorpia'), 2))),
-  multi('mhc#1', ['hydra', 'cerberus'], 'Slayer bosses: an Alchemical Hydra unique and a Cerberus crystal or stone', from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"])), from('cerberus', need(all('cerberus')))),
+  multi('mhc#1', ['hydra', 'cerberus'], 'Many heads: an Alchemical Hydra unique and a Cerberus crystal or stone', from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"])), from('cerberus', need(all('cerberus')))),
   multi('mma#1', ['muspah', 'amoxliatl'], 'Ice: 2 Ancient icons from Phantom Muspah and 2 Glacial temotli', from('muspah', need('Ancient icon', 2)), from('amoxliatl', need('Glacial temotli', 2))),
   multi('mmk#1', ['madangel', 'kril'], 'Heaven and hell: a Hallowfell from the Mad angel, and 3 of a Steam battlestaff / Zamorakian spear', from('madangel', need('Hallowfell')), from('kril', need(['Steam battlestaff', 'Zamorakian spear'], 3))),
   // rebalance (owner 2026-10-31: too many repeats of the same bosses) — lightly used bosses in new pairings
@@ -266,15 +261,15 @@ const TASKS = [
   multi('mws#1', ['madangel', 'shellbane'], "Wings: a Hallowfell from the Mad angel and 4 Belle's folly from the Shellbane Gryphon", from('madangel', need('Hallowfell')), from('shellbane', need("Belle's folly (tarnished)", 4))),
   multi('mac#1', ['artio', 'calvarion'], "Wilderness: 2 Artio uniques and a Calvar'ion unique", from('artio', need(all('artio'), 2)), from('calvarion', need(all('calvarion')))),
   multi('mfv#1', ['dks', 'vorkath'], "Fremennik: 3 Dagannoth rings and 2 Vorkath's heads", from('dks', need(['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'], 3)), from('vorkath', need("Vorkath's head", 2))),
-  multi('mag#1', ['araxxor', 'gg'], 'Slayer bosses: an Araxxor unique and a Grotesque Guardians unique', from('araxxor', need(all('araxxor'))), from('gg', need(all('gg')))),
   // replace the Giant Mole rooms (owner 2026-10-31: the mole out entirely)
   multi('mtd#1', ['tormented', 'thermy'], 'Devils: a Smouldering heart and an Occult necklace', from('tormented', need('Smouldering heart')), from('thermy', need('Occult necklace'))),
-  multi('msh#1', ['sarachnis', 'hydra'], 'Kourend: a Sarachnis cudgel and an Alchemical Hydra unique', from('sarachnis', need('Sarachnis cudgel')), from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"]))),
+  multi('msh#1', ['sarachnis', 'hydra'], 'Zeah: a Sarachnis cudgel and an Alchemical Hydra unique', from('sarachnis', need('Sarachnis cudgel')), from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"]))),
   multi('mte#1', ['titans', 'chaosele'], 'Elementals: a staff crown from the Royal Titans and a Dragon pickaxe from the Chaos Elemental', from('titans', need(['Fire element staff crown', 'Ice element staff crown'])), from('chaosele', need('Dragon pickaxe'))),
 ];
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
+  ['DT2 pairings beyond Vardorvis + Duke and Leviathan + Whisperer; Thermy + GG, Araxxor + GG', 'owner 2026-11-01: too many DT2 / generic Slayer-boss rooms'],
   ['More Wilderness multi rooms (Chaos Elemental with the Crazy archaeologist / Scorpia / revenants / KBD; Fanatic + Scorpia, Spindel + Crazy archaeologist, Calvar\'ion + Fanatic)', 'owner 2026-11-01: too much Wilderness, especially the Chaos Elemental'],
   ['Giant Mole', 'owner 2026-10-31: out entirely (its single task and its 3 multi rooms)'],
   ["Minigames with reward shops (Volcanic Mine, Giants' Foundry, Mixology, Tithe, Mahogany, BA …) and Hunters' Rumours", 'owner 2026-10-31: no minigame tasks'],
