@@ -227,6 +227,9 @@ const scaled = (range: Range, n: number, rnd: () => number): number => {
   return lo + Math.floor(rnd() * (hi - lo + 1));
 };
 
+/** Ancient portals stand at least this many rooms' walk apart (owner 2026-11-01), when the labyrinth has room for it. */
+export const PORTAL_GAP = 8;
+
 /** Separates the kind stream from the maze stream of the same seed. */
 const KIND_SEED = 0x5eed_c0de;
 
@@ -265,6 +268,16 @@ function assignKinds(
   const deepest = [...m.order].sort((a, b) => m.dist.get(key(...b))! - m.dist.get(key(...a))!);
   const free = (c: Cell) => !taken(key(...c)) && !touchesDoor(key(...c));
   const freeDeadEnds = () => deepest.filter((c) => free(c) && open(c).length === 1);
+  /** Rooms' walking distance from `from` through open walls (the maze as it stands). */
+  const walkFrom = (from: Cell): Map<string, number> => {
+    const d = new Map([[key(...from), 0]]);
+    const queue = [from];
+    while (queue.length) {
+      const c = queue.shift()!;
+      for (const n of open(c)) if (!d.has(key(...n))) (d.set(key(...n), d.get(key(...c))! + 1), queue.push(n));
+    }
+    return d;
+  };
   /** Owner 2026-11-01: no special room next to the entrance (any side, wall or not); chests may be. */
   const [sx, sy] = m.startCell.split(',').map(Number) as Cell;
   const besideStart = (c: Cell) => Math.abs(c[0] - sx) + Math.abs(c[1] - sy) === 1;
@@ -354,10 +367,21 @@ function assignKinds(
     if (cell) out.set(key(...cell), { kind: 'hall', fields: { hall: { slots: [...rules.ca.hall.slots] } } });
   }
 
-  // the other specials: anywhere free
+  // the other specials: anywhere free; ancient portals spread out (owner 2026-11-01: "2 rooms apart" was too close) —
+  // each at least PORTAL_GAP rooms' walk from the others, else the farthest free cell
+  const portals: Cell[] = [];
   for (const kind of drawn.filter((d) => d !== 'vault' && d !== 'hall')) {
-    const c = pick(m.order.filter((c) => !taken(key(...c)) && !besideStart(c)));
-    if (c) out.set(key(...c), { kind });
+    const cells = m.order.filter((c) => !taken(key(...c)) && !besideStart(c));
+    let c: Cell | undefined;
+    if (kind === 'ancient-portal' && portals.length) {
+      const near = portals.map((p) => walkFrom(p));
+      const gap = (c: Cell) => Math.min(...near.map((d) => d.get(key(...c)) ?? Infinity));
+      const wide = cells.filter((c) => gap(c) >= PORTAL_GAP);
+      c = wide.length ? pick(wide) : (rnd(), cells.reduce<Cell | undefined>((best, c) => (!best || gap(c) > gap(best) ? c : best), undefined));
+    } else c = pick(cells);
+    if (!c) continue;
+    out.set(key(...c), { kind });
+    if (kind === 'ancient-portal') portals.push(c);
   }
 
   // extra chests: free dead ends first (deepest), then anywhere; one general roll each

@@ -24,7 +24,7 @@ const specs: GridSpec[] = [
     theme: 'toa',
     cols: 9,
     rows: 9,
-    seed: 1109,
+    seed: 1293,
     loops: 10,
     tasks: [
       t('Giant rats: 3 Bones', 'Bones', 3),
@@ -49,7 +49,7 @@ const specs: GridSpec[] = [
     cols: 7,
     rows: 10,
     start: { x: 0, y: 9 }, // bottom-left
-    seed: 2210,
+    seed: 2394,
     loops: 9,
     tasks: [
       t('Ankou: Left skull half', 'Left skull half'),
@@ -76,7 +76,7 @@ const specs: GridSpec[] = [
     cols: 12,
     rows: 6,
     start: { x: 11, y: 0 }, // top-right (next to the old right-edge boss exit until boss-teleport-02 replaces it with the teleport)
-    seed: 3311,
+    seed: 3495,
     loops: 7,
     tasks: [
       t('Green dragons: 2 Dragon bones', 'Dragon bones', 2),

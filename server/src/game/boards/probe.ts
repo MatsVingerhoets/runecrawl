@@ -18,7 +18,7 @@ export function lockedDoor(board: Board, labyrinth?: string): { from: RoomId; to
 }
 
 export function chestCell(board: Board, containing: string, labyrinth = board.labyrinths[0]!.id): RoomId {
-  const r = Object.values(board.rooms).find((x) => x.labyrinth === labyrinth && x.chest?.contents.includes(containing));
+  const r = Object.values(board.rooms).find((x) => x.labyrinth === labyrinth && !x.chest?.mimic && x.chest?.contents.includes(containing));
   if (!r) throw new Error(`no chest with ${containing}`);
   return r.id;
 }

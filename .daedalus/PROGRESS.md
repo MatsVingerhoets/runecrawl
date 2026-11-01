@@ -7,7 +7,9 @@
 
 ### NOW 2026-11-01 — board-size-15x (ticket doing)
 - **Done:** grids 9×9 / 7×10 / 12×6, loops 10 / 9 / 7, seeds 1109 / 2210 / 3311 (forked entrances, 162 Monster Rooms); tests updated, 188/188; `scripts/board-measure.ts` (room counts over N seeds). Task pool finished and all 175 rows approved by the owner; `task-pool-02-load-into-game` (todo) holds the draw + far-apart repeats.
-- **Waiting on the owner:** (1) special-room caps — keep 1 per kind / portals 3, or 2 per kind / portals 4 (numbers in the ticket); (2) a workspace restart: the headless browser stalls on the logged-in live board (old layout too), so the 1280 / 1920×950 captures of each labyrinth are still to do.
+- **Also done (owner 2026-11-01):** no specials beside an entrance; specials [6, 7] + max 2 per kind (portals 4) → ~2–3 more per labyrinth; portals ≥ 8 rooms' walk apart (`PORTAL_GAP`); seeds 1293 / 2394 / 3495 (160 Monster Rooms). Owner looks at https://runecrawl-dev.matsv.me/preview?scene=walk&reveal=1.
+- **Open:** 5 client asset tests (barrier ×3, itemIcon crypt-06, roomKit) fail on HEAD too — CI likely red; separate fix.
+- **Waiting on the owner:** (1) OK on the new board in the reveal preview; (2) a workspace restart: the headless browser stalls on the logged-in live board (old layout too), so the 1280 / 1920×950 captures of each labyrinth are still to do.
 - **Next:** after the restart capture each labyrinth (`scripts/cdp-poll.mjs` login URL, 1280 and DSF=0.67 for 1920), check camera / scrolling, owner OK → ticket done; then multi-room-02 engine.
 
 ### HANDOFF 2026-11-01 (task pool) — task-pool-01: the task pool (ticket doing) + multi-boss rooms (multi-room-01 doing)

@@ -32,7 +32,7 @@ const provider: AuthProvider = {
 const start = placeholderBoard.labyrinths[0]!.entry;
 const first = firstTaskNeighbour(placeholderBoard);
 const door = lockedDoor(placeholderBoard);
-const chest = chestCell(placeholderBoard, 'null-shard'); // the first fixed chest of the first labyrinth
+const chest = chestCell(placeholderBoard, 'shield'); // a plain (non-mimic) chest of the first labyrinth
 
 describe.skipIf(!handle)('game API', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;

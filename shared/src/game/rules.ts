@@ -188,14 +188,14 @@ export const DEFAULT_RULES: EventRules = {
   rooms: {
     monsterMinShare: 0.62,
     chests: [5, 7],
-    specials: [4, 6],
+    specials: [6, 7], // per ~49 rooms (scaled); owner 2026-11-01 on the 1.5× board: 2–3 more specials per labyrinth
     specialPool: {
-      anvil: { weight: 1, max: 1 },
-      joker: { weight: 1, max: 1 },
-      shrine: { weight: 1, max: 1 },
-      vault: { weight: 1, max: 1 },
-      altar: { weight: 1, max: 1 },
-      'ancient-portal': { weight: 1, max: 3 },
+      anvil: { weight: 1, max: 2 },
+      joker: { weight: 1, max: 2 },
+      shrine: { weight: 1, max: 2 },
+      vault: { weight: 1, max: 2 },
+      altar: { weight: 1, max: 2 },
+      'ancient-portal': { weight: 1, max: 4 },
       hall: { weight: 0, max: 1 }, // the Hall is placed by `ca.hall.perBoard`, not from the pool
     },
     mimicChance: 0.25,

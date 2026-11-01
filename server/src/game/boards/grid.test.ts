@@ -120,13 +120,13 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
     }
   });
 
-  it('a pool of only anvils gives at most one anvil; another pool without vaults changes only the kinds', () => {
+  it('a pool of only anvils gives at most its max of anvils; another pool without vaults changes only the kinds', () => {
     const only = (kind: string): GridRules => ({ ...rules, rooms: { ...rules.rooms, specialPool: Object.fromEntries(Object.entries(rules.rooms.specialPool).map(([k, v]) => [k, { ...v, weight: k === kind ? 1 : 0 }])) as GridRules['rooms']['specialPool'] } });
     for (let seed = 1; seed <= 50; seed++) {
       const a = gridLabyrinth(ruled({ seed }, only('anvil')));
       const kindsA = kinds(a.rooms).map((r) => r.kind);
       expect(kindsA.filter((k) => !['start', 'teleport', 'task', 'chest', 'trial', 'hall', 'crypt'].includes(k)).every((k) => k === 'anvil')).toBe(true);
-      expect(count(a.rooms, 'anvil')).toBeLessThanOrEqual(1);
+      expect(count(a.rooms, 'anvil')).toBeLessThanOrEqual(rules.rooms.specialPool.anvil.max);
       const b = gridLabyrinth(ruled({ seed }, only('joker')));
       expect(b.edges).toEqual(a.edges);
     }
