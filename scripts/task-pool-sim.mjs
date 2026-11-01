@@ -265,6 +265,12 @@ const TASKS = [
   multi('mtd#1', ['tormented', 'thermy'], 'Devils: a Smouldering heart and an Occult necklace', from('tormented', need('Smouldering heart')), from('thermy', need('Occult necklace'))),
   multi('msh#1', ['sarachnis', 'hydra'], 'Zeah: a Sarachnis cudgel and an Alchemical Hydra unique', from('sarachnis', need('Sarachnis cudgel')), from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"]))),
   multi('mte#1', ['titans', 'chaosele'], 'Elementals: a staff crown from the Royal Titans and a Dragon pickaxe from the Chaos Elemental', from('titans', need(['Fire element staff crown', 'Ice element staff crown'])), from('chaosele', need('Dragon pickaxe'))),
+  // three-boss rooms (owner 2026-11-01): a small goal from each of three bosses that belong together
+  multi('mvx#1', ['hueycoatl', 'amoxliatl', 'lunar'], 'Varlamore: a Hueycoatl hide, 2 Glacial temotli and 2 Moons of Peril uniques', from('hueycoatl', need('Hueycoatl hide')), from('amoxliatl', need('Glacial temotli', 2)), from('lunar', need(all('lunar'), 2))),
+  multi('mxb#1', ['brutus', 'shellbane', 'madangel'], "Strange creatures: 5 Cow slippers from Brutus, 2 Belle's folly from the Shellbane Gryphon and a Hallowfell from the Mad angel", from('brutus', need('Cow slippers', 5)), from('shellbane', need("Belle's folly (tarnished)", 2)), from('madangel', need('Hallowfell'))),
+  multi('mxd#1', ['tormented', 'gorilla', 'kril'], "Demons: a Smouldering heart, a Demonic gorilla unique, and 2 of a Steam battlestaff / Zamorakian spear from K'ril", from('tormented', need('Smouldering heart')), from('gorilla', need(all('gorilla'))), from('kril', need(['Steam battlestaff', 'Zamorakian spear'], 2))),
+  multi('mxr#1', ['dks', 'kbd', 'kq'], 'The royal court: 2 Dagannoth rings, 2 Kbd heads, and 2 of a Dragon chainbody / Kq head', from('dks', need(['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'], 2)), from('kbd', need('Kbd heads', 2)), from('kq', need(['Dragon chainbody', 'Kq head'], 2))),
+  multi('mxf#1', ['titans', 'amoxliatl', 'muspah'], 'Frost: 3 Giantsoul amulets from the Royal Titans, 2 Glacial temotli and 2 Ancient icons / Venator shards from Phantom Muspah', from('titans', need('Giantsoul amulet', 3)), from('amoxliatl', need('Glacial temotli', 2)), from('muspah', need(['Ancient icon', 'Venator shard'], 2))),
 ];
 
 /** Bosses looked at but left out of this draft, and why. */

@@ -172,8 +172,13 @@
 | 157 | Devils: a Smouldering heart and an Occult necklace | 1 of Smouldering heart (from Tormented Demons) **and** 1 of Occult necklace (from Thermonuclear smoke devil) | **8.7** | 2.2 | 2.2–17.1 | luck | ✓ | needs several |
 | 158 | Zeah: a Sarachnis cudgel and an Alchemical Hydra unique | 1 of Sarachnis cudgel (from Sarachnis) **and** 1 of 6 uniques (from Alchemical Hydra) | **8.8** | 2.2 | 2.4–17.2 | luck | ✓ | needs several |
 | 159 | Elementals: a staff crown from the Royal Titans and a Dragon pickaxe from the Chaos Elemental | 1 of Fire element staff crown / Ice element staff crown (from Royal Titans) **and** 1 of Dragon pickaxe (from Chaos Elemental) | **7.2** | 1.8 | 2.0–13.9 | luck | ✓ | needs several |
+| 160 | Varlamore: a Hueycoatl hide, 2 Glacial temotli and 2 Moons of Peril uniques | 1 of Hueycoatl hide (from The Hueycoatl) **and** 2 of Glacial temotli (from Amoxliatl) **and** 2 of 12 uniques (from Moons of Peril) | **8.8** | 2.2 | 4.4–14.0 | steady | ✓ | needs several |
+| 161 | Strange creatures: 5 Cow slippers from Brutus, 2 Belle's folly from the Shellbane Gryphon and a Hallowfell from the Mad angel | 5 of Cow slippers (from Brutus) **and** 2 of Belle's folly (tarnished) (from Shellbane Gryphon) **and** 1 of Hallowfell (from Mad angel) | **9.9** | 2.5 | 5.4–15.3 | steady | ✓ | needs several |
+| 162 | Demons: a Smouldering heart, a Demonic gorilla unique, and 2 of a Steam battlestaff / Zamorakian spear from K'ril | 1 of Smouldering heart (from Tormented Demons) **and** 1 of 6 uniques (from Demonic gorillas) **and** 2 of Steam battlestaff / Zamorakian spear (from K'ril Tsutsaroth) | **8.5** | 2.1 | 3.6–14.3 | luck | ✓ | needs several |
+| 163 | The royal court: 2 Dagannoth rings, 2 Kbd heads, and 2 of a Dragon chainbody / Kq head | 2 of Berserker ring / Warrior ring / Seers ring / Archers ring (from Dagannoth Kings) **and** 2 of Kbd heads (from King Black Dragon) **and** 2 of Dragon chainbody / Kq head (from Kalphite Queen) | **9.1** | 2.3 | 4.7–13.9 | steady | ✓ | needs several |
+| 164 | Frost: 3 Giantsoul amulets from the Royal Titans, 2 Glacial temotli and 2 Ancient icons / Venator shards from Phantom Muspah | 3 of Giantsoul amulet (from Royal Titans) **and** 2 of Glacial temotli (from Amoxliatl) **and** 2 of Ancient icon / Venator shard (from Phantom Muspah) | **9.4** | 2.3 | 5.2–14.1 | steady | ✓ | needs several |
 
-**159 tasks** over 66 bosses (65 family tasks) — 15 steady, 144 luck.
+**164 tasks** over 66 bosses (70 family tasks) — 19 steady, 145 luck.
 
 **Families** (any member counts; the room shows one member, drawn at event start; the team spreads its time evenly in the simulation, "One boss only" = the fastest finish on a single member):
 
@@ -239,6 +244,11 @@
 - **Tormented Demons + Thermonuclear smoke devil**: Tormented Demons, Thermonuclear smoke devil
 - **Sarachnis + Alchemical Hydra**: Sarachnis, Alchemical Hydra
 - **Royal Titans + Chaos Elemental**: Royal Titans, Chaos Elemental
+- **The Hueycoatl + Amoxliatl + Moons of Peril**: The Hueycoatl, Amoxliatl, Moons of Peril
+- **Brutus + Shellbane Gryphon + Mad angel**: Brutus, Shellbane Gryphon, Mad angel
+- **Tormented Demons + Demonic gorillas + K'ril Tsutsaroth**: Tormented Demons, Demonic gorillas, K'ril Tsutsaroth
+- **Dagannoth Kings + King Black Dragon + Kalphite Queen**: Dagannoth Kings, King Black Dragon, Kalphite Queen
+- **Royal Titans + Amoxliatl + Phantom Muspah**: Royal Titans, Amoxliatl, Phantom Muspah
 
 ## Not used (yet)
 
