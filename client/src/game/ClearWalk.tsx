@@ -54,6 +54,9 @@ export default function ClearWalk() {
   // `&reveal=1` lifts the fog: the whole board at once, like the admin "reveal board" (board-size-15x: judge the bigger labyrinths)
   const reveal = new URLSearchParams(window.location.search).get('reveal') === '1';
   const view = useMemo(() => buildTeamView(board, state, [], reveal), [board, state, reveal]);
+  // …with a line joining each Ancient Portal pair (portal-links-01, owner: "hard to see which portal pairs with which"); `&links=1` without the reveal too
+  const showLinks = reveal || new URLSearchParams(window.location.search).get('links') === '1';
+  const devLinks = useMemo(() => (showLinks ? Object.values(board.rooms).filter((r) => r.portalLink && r.id < r.portalLink).map((r) => [r.id, r.portalLink!] as [string, string]) : undefined), [board, showLinks]);
   const [speech, setSpeech] = useState<Speech | null>(null);
   const [hovered, setHovered] = useState<string | null>(null); // room-types-14: hover a scouted room for its task
   useCaBonusLine(view, setSpeech);
@@ -204,7 +207,7 @@ export default function ClearWalk() {
   return (
     <main className="splash">
       <p className="hint">Click a neighbouring room to walk in · click your own room to clear it · <a href="/preview?scene=walk">start over</a></p>
-      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} revealAll={reveal} onMove={walk} onHere={onTapHere} onHover={setHovered} targetMode={portalMode} onTarget={setPick} clearBarriers burst={chestFind.burst} onBurst={chestFind.onBurst} startZoom={zoom} />
+      <PixiBoard view={view} teams={teams} myTeamId="me" speech={speech} labyrinthsShown={3} revealAll={reveal} devLinks={devLinks} onMove={walk} onHere={onTapHere} onHover={setHovered} targetMode={portalMode} onTarget={setPick} clearBarriers burst={chestFind.burst} onBurst={chestFind.onBurst} startZoom={zoom} />
       <div className="play-task"><TaskPlaque view={view} hover={hovered} /></div>
       {here && hidden !== here.id && !leave && !offer && !portalMode && <SpecialRoomModal key={here.id} view={view} room={here} onAction={onAction} onAim={onAim} onClose={() => setHidden(here.id)} />}
       {here && portalMode && pick && <SpecialRoomModal key={`travel-${pick}`} view={view} room={here} confirm={portalTravelAction(view, pick)} onAction={onAction} onBack={() => setPick(null)} onClose={cancelAim} />}

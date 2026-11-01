@@ -63,6 +63,8 @@ export interface PixiBoardProps {
   revealAll?: boolean;
   /** Dev scenes: how many labyrinths to draw (the live board draws LABYRINTHS_SHOWN). */
   labyrinthsShown?: number;
+  /** Dev preview only (portal-links-01, owner 2026-11-01): a coloured line joins the two ends of each pair, one colour per pair. */
+  devLinks?: [string, string][];
   /** What our hero says: a speech bubble over its head (hotbar feedback, owner 2026-10-01). */
   speech?: Speech | null;
   /** Select mode (sys-12): the item being aimed and the rooms it can be used on; tap-to-move is off meanwhile. */
@@ -514,10 +516,10 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, speech = null, targetMode, onTarget, clearBarriers = false, onHover, onShown, burst = null, onBurst, startZoom }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, devLinks, speech = null, targetMode, onTarget, clearBarriers = false, onHover, onShown, burst = null, onBurst, startZoom }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
-  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, speech, clearBarriers, startZoom });
+  const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, devLinks, speech, clearBarriers, startZoom });
   const centeredOnce = useRef(false);
 
   useEffect(() => {
@@ -587,9 +589,9 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
   }, [onHover]);
 
   useEffect(() => {
-    latest.current = { ...latest.current, view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, clearBarriers };
+    latest.current = { ...latest.current, view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, devLinks, clearBarriers };
     if (sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce);
-  }, [view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, clearBarriers]);
+  }, [view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, devLinks, clearBarriers]);
 
   useEffect(() => {
     latest.current = { ...latest.current, onBurst };
@@ -853,6 +855,24 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const chrome = new Container();
   layer.addChild(plates, rooms, contents, leaving, veil, fog, barriers, frames, targets, tokens, chrome);
   scene.targets = targets;
+  // dev preview (portal-links-01): which portal pairs with which — a line in the pair's colour, a ring on both ends
+  if (props.devLinks?.length) {
+    const links = new Graphics();
+    const PAIR_COLOURS = [0xff4fd8, 0x3fe0ff, 0xffd23f, 0x7dff5a, 0xff7a3f, 0xb48cff];
+    const centre = (id: string) => {
+      const r = byId.get(id);
+      const lab = r && labs.find((l) => l.id === r.labyrinth);
+      return r && lab ? { x: cellOrigin(lab, r.x, r.y).x + CELL / 2, y: cellOrigin(lab, r.x, r.y).y + CELL / 2 } : undefined;
+    };
+    props.devLinks.forEach(([a, b], i) => {
+      const [p, q] = [centre(a), centre(b)];
+      if (!p || !q) return;
+      const color = PAIR_COLOURS[i % PAIR_COLOURS.length]!;
+      links.moveTo(p.x, p.y).lineTo(q.x, q.y).stroke({ width: 6, color, alpha: 0.85 });
+      for (const c of [p, q]) links.circle(c.x, c.y, CELL * 0.42).stroke({ width: 6, color, alpha: 0.95 });
+    });
+    chrome.addChild(links);
+  }
   scene.cells = new Map();
   const now = performance.now();
   const fogPrev = scene.fog.labs;
