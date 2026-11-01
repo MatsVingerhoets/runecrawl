@@ -165,14 +165,15 @@ export const ROOM_CONTENT: Record<ModalKind, RoomContent> = {
   },
   'ancient-portal': {
     title: 'Ancient Portal',
+    // portal-links-01 (owner 2026-11-01): each portal is linked to one partner, shown as a shadow on the map while you stand here
     text: (_room, view) => {
-      const others = view.state.portalTargets?.length ?? 0;
-      if (others === 0) return 'The portal woke for your team. Wake another portal in this labyrinth and you can travel between them, as often as you like.';
-      return `The portal is awake. Your team has woken ${others === 1 ? 'one other portal' : `${others} other portals`} in this labyrinth: step through to any of them, as often as you like.`;
+      const to = view.state.portalTargets?.[0];
+      if (!to) return 'The portal is dormant: it leads nowhere.';
+      return `This portal is linked to another one ${compassWord(view, view.state.currentRoom, to)} of here — its shadow shows on the map. Step through and back, as often as you like.`;
     },
     // room-types-16 (owner 2026-10-16: option A): Travel hands over to the board, the picked portal comes back here to confirm
     actions: (view) => ((view.state.portalTargets?.length ?? 0) > 0 ? [{ id: 'travel', label: 'Travel', aim: true, spend: [], gain: [] }] : []),
-    ask: (view) => ((view.state.portalTargets?.length ?? 0) > 0 ? null : 'Find another portal first.'),
+    ask: (view) => ((view.state.portalTargets?.length ?? 0) > 0 ? null : 'This portal leads nowhere.'),
   },
   hall: HALL,
   crypt: CRYPT,

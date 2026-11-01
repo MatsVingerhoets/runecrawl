@@ -3,21 +3,23 @@ import { relocate } from './engine.js';
 import { cryptHolds } from './crypt.js';
 
 /**
- * Ancient Portals (room-types-15). Walking into a portal room wakes it for this team only (`TeamState.portals`, set on
- * arrival). From an awake portal the team travels to any other awake portal of the same labyrinth — free and unlimited
- * (owner 2026-10-16) — and lands by the normal arrival rules (`relocate`): it is not a walk, so edges and barriers do
- * not matter, but leaving settles exactly as walking out does (offers, Hall trial, vault on arrival).
+ * Ancient Portals (room-types-15, linked pairs since portal-links-01). Every portal has one partner in its labyrinth
+ * (`Room.portalLink`); standing on a portal the team may travel to its partner — free, unlimited, both ways, even if the
+ * partner was never visited (owner 2026-11-01; the old "any portal you have woken" travel is gone). Travel lands by the
+ * normal arrival rules (`relocate`): it is not a walk, so edges and barriers do not matter, but leaving settles exactly as
+ * walking out does (offers, Hall trial, vault on arrival). Walking into a portal still wakes it (`TeamState.portals`,
+ * the sprite's glow).
  */
 export const isPortal = (board: Board, room: RoomId): boolean => board.rooms[room]?.kind === 'ancient-portal';
 
 export const portalAwake = (state: TeamState, room: RoomId): boolean => state.portals.includes(room);
 
-/** The awake portals the team can travel to from where it stands (none unless it stands on an awake portal). Sorted. */
+/** Where the portal the team stands on leads: its partner, or nothing. */
 export function portalDestinations(board: Board, state: TeamState): RoomId[] {
   const here = state.currentRoom;
-  if (state.finished || !isPortal(board, here) || !portalAwake(state, here)) return [];
-  const lab = board.rooms[here]!.labyrinth;
-  return state.portals.filter((id) => id !== here && isPortal(board, id) && board.rooms[id]!.labyrinth === lab).sort();
+  const link = board.rooms[here]?.portalLink;
+  if (state.finished || !isPortal(board, here) || !link || !isPortal(board, link)) return [];
+  return [link];
 }
 
 export function portalTravel(board: Board, state: TeamState, to: RoomId): EngineResult {
@@ -27,8 +29,6 @@ export function portalTravel(board: Board, state: TeamState, to: RoomId): Engine
   const held = cryptHolds(state);
   if (held) return { ok: false, reason: held };
   if (!isPortal(board, to)) return { ok: false, reason: 'there is no portal there' };
-  if (board.rooms[to]!.labyrinth !== board.rooms[here]!.labyrinth) return { ok: false, reason: 'the portals only reach within their labyrinth' };
-  if (!portalAwake(state, to)) return { ok: false, reason: 'your team has not woken that portal yet' };
-  if (!portalDestinations(board, state).includes(to)) return { ok: false, reason: 'find another portal first' };
+  if (!portalDestinations(board, state).includes(to)) return { ok: false, reason: 'this portal leads elsewhere' };
   return relocate(board, state, to);
 }

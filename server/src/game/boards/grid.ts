@@ -58,7 +58,7 @@ function mulberry32(seed: number): () => number {
 }
 
 /** The teleport is placed among this share of rooms farthest from the start (by walking distance). */
-export const TELEPORT_FAR_SHARE = 0.25;
+export const TELEPORT_FAR_SHARE = 0.1; // portal-links-01 (owner 2026-11-01): was 0.25 — the Mossy Chambers' route came out at 15 rooms
 
 export const cellId = (lab: string, x: number, y: number): string => `${lab}-${y}-${x}`;
 
@@ -147,7 +147,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
     if (cell) chestCells.set(key(...cell), contents);
   });
 
-  // the teleport: a random room among the ~25 % farthest from the start by walking distance (locked doors do not count
+  // the teleport: a random room among the ~10 % (TELEPORT_FAR_SHARE) farthest from the start by walking distance (locked doors do not count
   // — they are added below), never the start or a chest (owner, 2026-09-30: it must not be found by luck)
   const ranked = [...order].sort((a, b) => dist.get(key(...b))! - dist.get(key(...a))!);
   const cutoff = dist.get(key(...ranked[Math.max(0, Math.round(order.length * TELEPORT_FAR_SHARE) - 1)]!))!; // ties at the cutoff count as far
@@ -229,8 +229,14 @@ const scaled = (range: Range, n: number, rnd: () => number): number => {
 
 /** Ancient portals stand at least this many rooms' walk apart (owner 2026-11-01), when the labyrinth has room for it. */
 export const PORTAL_GAP = 8;
-/** …and never within 3 rooms' walk of the entrance (owner 2026-11-01): at least this far in. */
+/** …and never within 3 rooms' walk of the entrance or the boss teleport (owner 2026-11-01): at least this far from both. */
 export const PORTAL_FROM_START = 4;
+/** Portals of different pairs stand at least this many rooms' walk apart (a second pair rarely fits at PORTAL_GAP). */
+export const PORTAL_SPACING = 6;
+/** A linked pair's two ends lie at most this many rooms apart in depth (walk from the entrance): a sideways jump (portal-links-01). */
+export const PORTAL_DEPTH_SPREAD = 2;
+/** The portal pairs together may shorten the walk entrance → boss teleport by at most this many rooms (portal-links-01). */
+export const PORTAL_ROUTE_SAVING = 2;
 
 /** Separates the kind stream from the maze stream of the same seed. */
 const KIND_SEED = 0x5eed_c0de;
@@ -280,6 +286,67 @@ function assignKinds(
     }
     return d;
   };
+  /** Shortest walk entrance → boss teleport, counting `links` as one-step jumps (the portal pairs). */
+  const routeLength = (links: [Cell, Cell][]): number => {
+    const jump = new Map<string, Cell[]>();
+    for (const [a, b] of links) {
+      (jump.get(key(...a)) ?? jump.set(key(...a), []).get(key(...a))!).push(b);
+      (jump.get(key(...b)) ?? jump.set(key(...b), []).get(key(...b))!).push(a);
+    }
+    const start = m.startCell.split(',').map(Number) as Cell;
+    const d = new Map([[m.startCell, 0]]);
+    const queue = [start];
+    while (queue.length) {
+      const c = queue.shift()!;
+      if (key(...c) === m.teleportCell) return d.get(key(...c))!;
+      for (const n of [...open(c), ...(jump.get(key(...c)) ?? [])]) if (!d.has(key(...n))) (d.set(key(...n), d.get(key(...c))! + 1), queue.push(n));
+    }
+    return Infinity;
+  };
+  /**
+   * portal-links-01 (owner 2026-11-01: "link, but be smart about the placement"): each pair's ends lie about as deep as
+   * each other (walk from the entrance within PORTAL_DEPTH_SPREAD) yet far apart (PORTAL_GAP+ rooms' walk; PORTAL_SPACING+
+   * from the other pair), 4+ rooms from the entrance and from the teleport, and no pair may cut the shortest route to the
+   * teleport by more than PORTAL_ROUTE_SAVING rooms. A pair that cannot be placed is left out.
+   */
+  const placePortalPairs = (pairs: number) => {
+    const fromStart = walkFrom(m.startCell.split(',').map(Number) as Cell);
+    const fromTele = walkFrom(m.teleportCell.split(',').map(Number) as Cell);
+    const base = routeLength([]);
+    const links: [Cell, Cell][] = [];
+    const walks = new Map<string, Map<string, number>>();
+    const walk = (c: Cell) => walks.get(key(...c)) ?? walks.set(key(...c), walkFrom(c)).get(key(...c))!;
+    const spaced = (c: Cell) => links.flat().every((p) => (walk(p).get(key(...c)) ?? Infinity) >= PORTAL_SPACING);
+    // a small search: try first pairs in random order and keep the first set where every pair fits (a greedy first
+    // pair often blocks the second); capped, and if the cap is hit the most pairs found so far are kept
+    let budget = 3000;
+    let best: [Cell, Cell][] = [];
+    const search = (): boolean => {
+      if (links.length > best.length) best = [...links];
+      if (links.length === pairs) return true;
+      const cands = m.order.filter((c) => !taken(key(...c)) && !links.flat().includes(c) && !besideStart(c) && fromStart.get(key(...c))! >= PORTAL_FROM_START && (fromTele.get(key(...c)) ?? 0) >= PORTAL_FROM_START && spaced(c));
+      const firsts = [...cands];
+      while (firsts.length && budget > 0) {
+        const a = firsts.splice(Math.floor(rnd() * firsts.length), 1)[0]!;
+        const da = fromStart.get(key(...a))!;
+        const partners = cands.filter((b) => b !== a && Math.abs(fromStart.get(key(...b))! - da) <= PORTAL_DEPTH_SPREAD && (walk(a).get(key(...b)) ?? 0) >= PORTAL_GAP && (walk(b).get(key(...a)) ?? 0) >= PORTAL_GAP);
+        while (partners.length && budget-- > 0) {
+          const b = partners.splice(Math.floor(rnd() * partners.length), 1)[0]!;
+          if (!links.every(([p, q]) => [p, q].every((x) => (walk(x).get(key(...b)) ?? Infinity) >= PORTAL_SPACING))) continue;
+          if (routeLength([...links, [a, b]]) < base - PORTAL_ROUTE_SAVING) continue;
+          links.push([a, b]);
+          if (search()) return true;
+          links.pop();
+        }
+      }
+      return false;
+    };
+    search();
+    for (const [a, b] of best) {
+      out.set(key(...a), { kind: 'ancient-portal', fields: { portalLink: cellId(spec.id, ...b) } });
+      out.set(key(...b), { kind: 'ancient-portal', fields: { portalLink: cellId(spec.id, ...a) } });
+    }
+  };
   /** Owner 2026-11-01: no special room next to the entrance (any side, wall or not); chests may be. */
   const [sx, sy] = m.startCell.split(',').map(Number) as Cell;
   const besideStart = (c: Cell) => Math.abs(c[0] - sx) + Math.abs(c[1] - sy) === 1;
@@ -321,7 +388,7 @@ function assignKinds(
   const crypt = spec.crypt ? 1 : 0;
   rnd(); // was the per-labyrinth hall roll: still drawn so the rest of the kind stream (and the live boards) stay put
   const hall = spec.hall ? 1 : 0;
-  let over = fixedChests + crypt + hall + chests + specials - budget;
+  let over = fixedChests + crypt + hall + chests + specials + 2 * r.portalPairs - budget;
   for (const cut of ['specials', 'chests'] as const) {
     const take = Math.max(0, Math.min(over, cut === 'specials' ? specials : chests));
     if (cut === 'specials') specials -= take;
@@ -349,11 +416,6 @@ function assignKinds(
     const kind = (pool.find(([, v]) => (at -= v.weight) < 0) ?? pool[pool.length - 1]!)[0];
     drawn.push(kind);
   }
-  if (used('ancient-portal') === 1) {
-    const slack = budget - (fixedChests + crypt + hall + chests + drawn.length);
-    if (r.specialPool['ancient-portal'].max >= 2 && slack > 0) drawn.push('ancient-portal');
-    else drawn.splice(drawn.indexOf('ancient-portal'), 1);
-  }
 
   // vaults: deepest free dead ends, behind the vault barrier (Vault Rune or Null Shard)
   for (let i = used('vault'); i > 0; i--) {
@@ -369,21 +431,13 @@ function assignKinds(
     if (cell) out.set(key(...cell), { kind: 'hall', fields: { hall: { slots: [...rules.ca.hall.slots] } } });
   }
 
-  // the other specials: anywhere free; ancient portals spread out (owner 2026-11-01: "2 rooms apart" was too close) —
-  // each at least PORTAL_GAP rooms' walk from the others, else the farthest free cell
-  const portals: Cell[] = [];
+  // linked Ancient Portal pairs (portal-links-01), before the other specials so they get their pick of the cells
+  placePortalPairs(r.portalPairs);
+
+  // the other specials: anywhere free
   for (const kind of drawn.filter((d) => d !== 'vault' && d !== 'hall')) {
-    const cells = m.order.filter((c) => !taken(key(...c)) && !besideStart(c) && (kind !== 'ancient-portal' || m.dist.get(key(...c))! >= PORTAL_FROM_START));
-    let c: Cell | undefined;
-    if (kind === 'ancient-portal' && portals.length) {
-      const near = portals.map((p) => walkFrom(p));
-      const gap = (c: Cell) => Math.min(...near.map((d) => d.get(key(...c)) ?? Infinity));
-      const wide = cells.filter((c) => gap(c) >= PORTAL_GAP);
-      c = wide.length ? pick(wide) : (rnd(), cells.reduce<Cell | undefined>((best, c) => (!best || gap(c) > gap(best) ? c : best), undefined));
-    } else c = pick(cells);
-    if (!c) continue;
-    out.set(key(...c), { kind });
-    if (kind === 'ancient-portal') portals.push(c);
+    const c = pick(m.order.filter((c) => !taken(key(...c)) && !besideStart(c)));
+    if (c) out.set(key(...c), { kind });
   }
 
   // extra chests: free dead ends first (deepest), then anywhere; one general roll each

@@ -5,6 +5,11 @@
 
 ## Current focus
 
+### NOW 2026-11-01 — portal-links-01 (ticket doing) on top of board-size-15x (doing)
+- **Done:** linked portal pairs end to end (shared engine/view/validator, generator placement + route check, modal text, tests: server 190, shared 300, client 209 + the 5 old asset failures). Seeds 2407 / 3508 / 4609, routes 26 / 27 / 22, 155 Monster Rooms. `scripts/board-seed-scan.ts` finds seeds that keep the tests' board assumptions (+ MIN_ROUTE=22).
+- **Waiting on the owner:** the look of the shadow preview — https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-4-4 (stand on the portal, close the modal, zoom out: partner bottom-left). If it reads too dark / too plain: a lighter veil or a portal-tinted glow on the glimpse cell (client fog.ts `scouted`).
+- **Open:** 5 client asset tests (barrier ×3, itemIcon, roomKit) fail on HEAD too → CI likely red, separate fix (owner asked? not yet).
+
 ### NOW 2026-11-01 — board-size-15x (ticket doing)
 - **Done:** grids 9×9 / 7×10 / 12×6, loops 10 / 9 / 7, seeds 1109 / 2210 / 3311 (forked entrances, 162 Monster Rooms); tests updated, 188/188; `scripts/board-measure.ts` (room counts over N seeds). Task pool finished and all 175 rows approved by the owner; `task-pool-02-load-into-game` (todo) holds the draw + far-apart repeats.
 - **Also done (owner 2026-11-01):** no specials beside an entrance; specials [6, 7] + max 2 per kind (portals 4) → ~2–3 more per labyrinth; portals ≥ 8 rooms' walk apart (`PORTAL_GAP`) and ≥ 4 from the entrance (`PORTAL_FROM_START`); seeds 1293 / 2394 / 3495 (160 Monster Rooms). Owner looks at https://runecrawl-dev.matsv.me/preview?scene=walk&reveal=1.

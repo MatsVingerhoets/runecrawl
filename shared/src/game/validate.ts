@@ -79,7 +79,11 @@ export function validateBoard(board: Board): ValidationResult {
     const bossCount = rooms.filter((r) => r.labyrinth === lab.id && r.kind === 'boss').length;
     if (bossCount !== 1) problems.push(`labyrinth ${lab.id} has ${bossCount} boss rooms, expected 1`);
     const count = (kind: string) => rooms.filter((r) => r.labyrinth === lab.id && r.kind === kind).length;
-    if (count('ancient-portal') === 1) problems.push(`labyrinth ${lab.id} has a single ancient portal (0 or at least 2)`);
+    // portal-links-01: every Ancient Portal is half of a mutual pair inside its labyrinth
+    for (const p of rooms.filter((r) => r.labyrinth === lab.id && r.kind === 'ancient-portal')) {
+      const q = p.portalLink ? board.rooms[p.portalLink] : undefined;
+      if (!q || q.kind !== 'ancient-portal' || q.labyrinth !== lab.id || q.portalLink !== p.id || q.id === p.id) problems.push(`ancient portal ${p.id} has no partner portal in ${lab.id} linking back`);
+    }
     for (const kind of ['hall', 'crypt']) if (count(kind) > 1) problems.push(`labyrinth ${lab.id} has ${count(kind)} ${kind} rooms, at most 1`);
     const next = board.labyrinths[i + 1];
     if (next) {

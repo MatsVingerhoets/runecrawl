@@ -99,8 +99,9 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
         expect(v, `seed ${seed}`).toEqual({ ok: true, problems: [] });
         expect(count(cells, 'task')).toBeGreaterThanOrEqual(Math.ceil(rules.rooms.monsterMinShare * n));
         expect(count(cells, 'chest')).toBeLessThanOrEqual(Math.max(s.chests.length, Math.round((rules.rooms.chests[1] * n) / 49)));
-        expect(count(cells, 'ancient-portal')).not.toBe(1);
-        for (const [kind, { max }] of Object.entries(rules.rooms.specialPool)) expect(count(cells, kind)).toBeLessThanOrEqual(max);
+        expect(count(cells, 'ancient-portal') % 2).toBe(0); // portal-links-01: linked pairs, placed outside the pool
+        expect(count(cells, 'ancient-portal')).toBeLessThanOrEqual(2 * rules.rooms.portalPairs);
+        for (const [kind, { max }] of Object.entries(rules.rooms.specialPool)) if (kind !== 'ancient-portal') expect(count(cells, kind)).toBeLessThanOrEqual(max);
         expect(count(cells, 'crypt'), `seed ${seed}`).toBe(1);
         for (const r of cells.filter((x) => x.kind === 'vault' || x.kind === 'crypt')) {
           const g = gate(edges, r.id);
@@ -125,7 +126,7 @@ describe('room-type distribution (room-types-02, crypt-05)', () => {
     for (let seed = 1; seed <= 50; seed++) {
       const a = gridLabyrinth(ruled({ seed }, only('anvil')));
       const kindsA = kinds(a.rooms).map((r) => r.kind);
-      expect(kindsA.filter((k) => !['start', 'teleport', 'task', 'chest', 'trial', 'hall', 'crypt'].includes(k)).every((k) => k === 'anvil')).toBe(true);
+      expect(kindsA.filter((k) => !['start', 'teleport', 'task', 'chest', 'trial', 'hall', 'crypt', 'ancient-portal'].includes(k)).every((k) => k === 'anvil')).toBe(true);
       expect(count(a.rooms, 'anvil')).toBeLessThanOrEqual(rules.rooms.specialPool.anvil.max);
       const b = gridLabyrinth(ruled({ seed }, only('joker')));
       expect(b.edges).toEqual(a.edges);

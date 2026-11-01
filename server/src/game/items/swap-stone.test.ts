@@ -79,7 +79,7 @@ describe.skipIf(!handle)('swap stone', () => {
   });
 
   it('a swap and the target\'s own move at the same instant: the locks serialise them, the result is one consistent pair of rooms', async () => {
-    const exit = board.edges.find((e) => e.from === r2 || e.to === r2);
+    const exit = board.edges.find((e) => (e.from === r2 || e.to === r2) && !e.door && e.from !== r1 && e.to !== r1); // not into the swapper's own room
     const next = exit ? (exit.from === r2 ? exit.to : exit.from) : null;
     const [s, m] = await Promise.all([swap(), next ? moveTeam(handle!.db, green, next) : Promise.resolve({ ok: false as const, reason: 'no exit' })]);
     const [r, g] = [await state(red.team.id), await state(green.team.id)];

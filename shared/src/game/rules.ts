@@ -79,6 +79,8 @@ export interface EventRules {
     specials: Range;
     specialPool: Record<SpecialRoomKind, { weight: number; max: number }>;
     mimicChance: number;
+    /** Linked Ancient Portal pairs per labyrinth (portal-links-01), placed by the generator's rules, not from `specialPool`. */
+    portalPairs: number;
   };
   /**
    * Mimic chests (room-types-04). Every team fights its own copy (owner 2026-10-17: no reservation); `taskPool`: the
@@ -188,17 +190,18 @@ export const DEFAULT_RULES: EventRules = {
   rooms: {
     monsterMinShare: 0.62,
     chests: [5, 7],
-    specials: [6, 7], // per ~49 rooms (scaled); owner 2026-11-01 on the 1.5× board: 2–3 more specials per labyrinth
+    specials: [4, 5], // per ~49 rooms (scaled), portals not included (they come as `portalPairs`); owner 2026-11-01: 2–3 more specials per labyrinth on the 1.5× board
     specialPool: {
       anvil: { weight: 1, max: 2 },
       joker: { weight: 1, max: 2 },
       shrine: { weight: 1, max: 2 },
       vault: { weight: 1, max: 2 },
       altar: { weight: 1, max: 2 },
-      'ancient-portal': { weight: 1, max: 4 },
+      'ancient-portal': { weight: 0, max: 0 }, // portal-links-01: placed as linked pairs by `portalPairs`, not drawn
       hall: { weight: 0, max: 1 }, // the Hall is placed by `ca.hall.perBoard`, not from the pool
     },
     mimicChance: 0.25,
+    portalPairs: 2, // portal-links-01 (owner 2026-11-01): linked Ancient Portal pairs per labyrinth, placed so they never shortcut to the boss
   },
   mimic: { fightItems: 2, stealItems: 1, taskPool: MIMIC_TASKS }, // owner 2026-10-17: every team its own mimic
   anvil: { usesPerTeam: 1, ownedWeight: 0.25 },
@@ -298,6 +301,7 @@ const CHECKS: [string, Check][] = [
   ['rooms.monsterMinShare', { chance: true }],
   ['rooms.chests', { range: true }],
   ['rooms.specials', { range: true }],
+  ['rooms.portalPairs', { int: true, min: 0, max: 4 }],
   ['rooms.specialPool.*.weight', { num: true, min: 0 }],
   ['rooms.specialPool.*.max', { int: true, min: 0 }],
   ['rooms.mimicChance', { chance: true }],

@@ -139,13 +139,13 @@ describe('Ancient Portal modal (room-types-16)', () => {
   const portal = (x: number, y: number, id: string): RoomView => ({ id, labyrinth: 'l', name: 'Ancient Portal', kind: 'ancient-portal', x, y, ancientPortal: { awake: true } }) as unknown as RoomView;
   const at = (targets: string[]): TeamView => ({ state: { currentRoom: 'p1', portalTargets: targets }, rooms: [portal(2, 6, 'p1'), portal(1, 1, 'p2'), portal(6, 2, 'p3')] }) as unknown as TeamView;
 
-  it('one awake portal: no Travel, it asks for another; two or more: Travel hands over to the board', () => {
+  it('a portal without a partner offers nothing; a linked one names where its partner lies and hands Travel to the board (portal-links-01)', () => {
     const alone = at([]);
     expect(ROOM_CONTENT['ancient-portal'].actions(alone, alone.rooms[0]!)).toEqual([]);
-    expect(ROOM_CONTENT['ancient-portal'].ask!(alone, alone.rooms[0]!)).toBe('Find another portal first.');
-    const two = at(['p2', 'p3']);
-    expect(ROOM_CONTENT['ancient-portal'].actions(two, two.rooms[0]!)).toEqual([{ id: 'travel', label: 'Travel', aim: true, spend: [], gain: [] }]);
-    expect(ROOM_CONTENT['ancient-portal'].text(two.rooms[0]!, two)).toMatch(/woken 2 other portals in this labyrinth/);
+    expect(ROOM_CONTENT['ancient-portal'].ask!(alone, alone.rooms[0]!)).toBe('This portal leads nowhere.');
+    const linked = at(['p2']);
+    expect(ROOM_CONTENT['ancient-portal'].actions(linked, linked.rooms[0]!)).toEqual([{ id: 'travel', label: 'Travel', aim: true, spend: [], gain: [] }]);
+    expect(ROOM_CONTENT['ancient-portal'].text(linked.rooms[0]!, linked)).toBe('This portal is linked to another one north of here — its shadow shows on the map. Step through and back, as often as you like.');
   });
 
   it('the confirm names the picked portal by its compass direction', () => {

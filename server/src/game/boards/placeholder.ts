@@ -24,7 +24,7 @@ const specs: GridSpec[] = [
     theme: 'toa',
     cols: 9,
     rows: 9,
-    seed: 1293,
+    seed: 2407,
     loops: 10,
     tasks: [
       t('Giant rats: 3 Bones', 'Bones', 3),
@@ -49,7 +49,7 @@ const specs: GridSpec[] = [
     cols: 7,
     rows: 10,
     start: { x: 0, y: 9 }, // bottom-left
-    seed: 2394,
+    seed: 3508,
     loops: 9,
     tasks: [
       t('Ankou: Left skull half', 'Left skull half'),
@@ -76,7 +76,7 @@ const specs: GridSpec[] = [
     cols: 12,
     rows: 6,
     start: { x: 11, y: 0 }, // top-right (next to the old right-edge boss exit until boss-teleport-02 replaces it with the teleport)
-    seed: 3495,
+    seed: 4609,
     loops: 7,
     tasks: [
       t('Green dragons: 2 Dragon bones', 'Dragon bones', 2),
@@ -93,6 +93,9 @@ const specs: GridSpec[] = [
 ];
 
 export const PLACEHOLDER_ID = 'placeholder-v2';
+
+/** The labyrinths' seeds (scripts/board-seed-scan.ts shifts them to find a board the tests' assumptions hold on). */
+export const placeholderSeeds = (): number[] => specs.map((s) => s.seed);
 
 /** The placeholder board under an event's rules (room-types-02: the room-type distribution comes from them). */
 export const buildPlaceholder = (rules: GridRules, seedOffset = 0) =>

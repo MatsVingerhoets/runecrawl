@@ -98,12 +98,13 @@ describe('special room kinds (room-types-01)', () => {
   const problems = (b: Board) => validateBoard(b).problems.join('\n');
   const hall = { slots: ['hard', 'extreme', 'prestige'] as DungeonTier[] };
   it('accepts every special kind without a task', () => {
-    const b = withRooms([{ kind: 'anvil' }, { kind: 'joker' }, { kind: 'shrine' }, { kind: 'altar' }, { kind: 'hall', hall }, { kind: 'ancient-portal' }, { kind: 'ancient-portal' }]);
+    const b = withRooms([{ kind: 'anvil' }, { kind: 'joker' }, { kind: 'shrine' }, { kind: 'altar' }, { kind: 'hall', hall }, { id: 'pa', kind: 'ancient-portal', portalLink: 'pb' }, { id: 'pb', kind: 'ancient-portal', portalLink: 'pa' }]);
     expect(validateBoard(b)).toEqual({ ok: true, problems: [] });
   });
-  it('rejects a task on an anvil, a single ancient portal, two halls and two crypts', () => {
+  it('rejects a task on an anvil, an unlinked or one-sided ancient portal, two halls and two crypts', () => {
     expect(problems(withRooms([{ kind: 'anvil', task }]))).toMatch(/anvil room s0 must not have a task/);
-    expect(problems(withRooms([{ kind: 'ancient-portal' }]))).toMatch(/single ancient portal/);
+    expect(problems(withRooms([{ kind: 'ancient-portal' }]))).toMatch(/ancient portal s0 has no partner portal in L1 linking back/);
+    expect(problems(withRooms([{ id: 'pa', kind: 'ancient-portal', portalLink: 'pb' }, { id: 'pb', kind: 'ancient-portal', portalLink: 'pc' }, { id: 'pc', kind: 'ancient-portal', portalLink: 'pb' }]))).toMatch(/ancient portal pa has no partner/);
     expect(problems(withRooms([{ kind: 'hall', hall }, { kind: 'hall', hall }]))).toMatch(/2 hall rooms, at most 1/);
     expect(problems(withRooms([{ kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }, { kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }], 'rune:bone'))).toMatch(/2 crypt rooms, at most 1/);
   });

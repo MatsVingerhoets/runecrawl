@@ -64,6 +64,8 @@ export interface RoomView {
   joker?: { usesLeft: number };
   /** room-types-15: an Ancient Portal and whether this team has woken it. */
   ancientPortal?: { awake: boolean };
+  /** portal-links-01: this is the partner of the portal the team stands on, shown as a shadowy preview (kind only). */
+  portalGlimpse?: boolean;
   /** room-types-11: whether this team has emptied this Sealed Vault. */
   vault?: { looted: boolean };
   /** room-types-14: offerings this team has left here and what each rarity buys (from the rules). */
@@ -186,9 +188,11 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
   const fog = revealAll ? new Set<RoomId>(Object.keys(board.rooms)) : visibleRooms(board, state);
   // crypt-02: the Tomb-Seer's Eye adds the ring beyond the fog as kind-only intel (computed, never stored)
   const seen = !revealAll && state.relics.includes('tomb-seers-eye') ? seerRing(board, fog) : new Set<RoomId>();
-  const known = revealAll ? fog : new Set([...knownRooms(board, state), ...seen]);
+  // portal-links-01 (owner: "a shadowy preview"): standing on a portal shows its partner as kind-only intel, never stored
+  const glimpse = new Set(revealAll ? [] : portalDestinations(board, state).filter((id) => !fog.has(id)));
+  const known = revealAll ? fog : new Set([...knownRooms(board, state), ...seen, ...glimpse]);
   const intelOf = (id: RoomId): RoomIntel | undefined => {
-    const i = seen.has(id) ? { kind: true as const, ...state.intel[id] } : state.intel[id];
+    const i = seen.has(id) || glimpse.has(id) ? { kind: true as const, ...state.intel[id] } : state.intel[id];
     return i && Object.keys(i).length > 0 ? i : undefined;
   };
   const rooms: RoomView[] = [...known].map((id) => {
@@ -240,6 +244,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     if (content && r.kind === 'shrine') view.shrine = { used: shrineUsed(state, id), cursed: !!state.shrine, active: state.shrine?.room === id, bossDelta: rules.shrine.bossDelta, reward: rules.shrine.reward };
     if (content && r.kind === 'vault') view.vault = { looted: vaultLooted(state, id) };
     if (content && r.kind === 'ancient-portal') view.ancientPortal = { awake: portalAwake(state, id) };
+    if (glimpse.has(id)) view.portalGlimpse = true;
     if (content && r.kind === 'joker') view.joker = { usesLeft: jokerUsesLeft(state, id, rules) };
     if (kindKnown && r.kind === 'teleport') view.portal = true;
     if (inFog && r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';

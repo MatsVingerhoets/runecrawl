@@ -69,6 +69,8 @@ export interface Room {
   hall?: { slots: DungeonTier[] };
   /** Optional Combat Achievement bonus of a Monster Room (ca-04); counted in parallel with the task, only while in the room (sys-10). */
   caBonus?: { caId: string };
+  /** An Ancient Portal's partner (portal-links-01, owner 2026-11-01): the two travel to each other, both ways. */
+  portalLink?: RoomId;
 }
 
 export interface Door {

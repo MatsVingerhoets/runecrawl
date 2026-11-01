@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RULES, initialState, move, validateBoard } from '@runecrawl/shared';
-import { PORTAL_FROM_START, PORTAL_GAP } from './grid.js';
+import { PORTAL_DEPTH_SPREAD, PORTAL_FROM_START, PORTAL_GAP, PORTAL_ROUTE_SAVING, PORTAL_SPACING } from './grid.js';
 import { buildPlaceholder, placeholderBoard } from './placeholder.js';
 import { firstTaskNeighbour } from './probe.js';
 
@@ -16,7 +16,7 @@ describe('placeholder board', () => {
       { cols: 12, rows: 6 },
     ]);
     const rooms = Object.values(placeholderBoard.rooms);
-    expect(rooms.filter((r) => r.kind === 'chest').length).toBe(24); // 9 fixed + the generated ones (room-types-02)
+    expect(rooms.filter((r) => r.kind === 'chest').length).toBe(26); // 9 fixed + the generated ones (room-types-02)
     expect(rooms.filter((r) => r.kind === 'boss').map((r) => r.name)).toEqual(['Tombs of Amascut', 'Chambers of Xeric', 'Theatre of Blood']);
     const vaults = rooms.filter((r) => r.kind === 'vault').length;
     // locked doors guard the vaults and crypts only: no shortcut barriers (owner 2026-10-15)
@@ -42,24 +42,41 @@ describe('placeholder board', () => {
     }
   });
 
-  it('spreads the ancient portals: each at least PORTAL_GAP rooms walk from the next and PORTAL_FROM_START from the entrance (owner 2026-11-01), over 20 seeds', () => {
+  it('links the ancient portals in pairs placed so they never shortcut to the boss (portal-links-01, owner 2026-11-01), over 20 seeds', () => {
+    let pairs = 0;
     for (let off = 0; off < 20; off++) {
       const board = off ? buildPlaceholder(DEFAULT_RULES, off * 7919) : placeholderBoard;
-      const near = (id: string) => board.edges.filter((e) => !e.teleport && (e.from === id || e.to === id)).map((e) => (e.from === id ? e.to : e.from));
-      for (const l of board.labyrinths) {
-        const portals = Object.values(board.rooms).filter((r) => r.labyrinth === l.id && r.kind === 'ancient-portal').map((r) => r.id);
-        for (const p of portals) {
-          const d = new Map([[p, 0]]);
-          const queue = [p];
-          while (queue.length) {
-            const at = queue.shift()!;
-            for (const n of near(at)) if (!d.has(n) && board.rooms[n]!.labyrinth === l.id) (d.set(n, d.get(at)! + 1), queue.push(n));
-          }
-          for (const o of portals) if (o !== p) expect(d.get(o)).toBeGreaterThanOrEqual(PORTAL_GAP);
-          expect(d.get(l.entry)).toBeGreaterThanOrEqual(PORTAL_FROM_START);
+      expect(validateBoard(board).problems).toEqual([]);
+      const near = (id: string, links: boolean) => [
+        ...board.edges.filter((e) => !e.teleport && !e.door && (e.from === id || e.to === id)).map((e) => (e.from === id ? e.to : e.from)),
+        ...(links && board.rooms[id]!.portalLink ? [board.rooms[id]!.portalLink!] : []),
+      ];
+      const walk = (from: string, links = false) => {
+        const d = new Map([[from, 0]]);
+        const queue = [from];
+        while (queue.length) {
+          const at = queue.shift()!;
+          for (const n of near(at, links)) if (!d.has(n) && board.rooms[n]!.labyrinth === board.rooms[from]!.labyrinth) (d.set(n, d.get(at)! + 1), queue.push(n));
         }
+        return d;
+      };
+      for (const l of board.labyrinths) {
+        const tele = Object.values(board.rooms).find((r) => r.labyrinth === l.id && r.kind === 'teleport')!.id;
+        const fromStart = walk(l.entry), fromTele = walk(tele);
+        const portals = Object.values(board.rooms).filter((r) => r.labyrinth === l.id && r.kind === 'ancient-portal');
+        pairs += portals.length / 2;
+        for (const p of portals) {
+          const mate = p.portalLink!;
+          expect(Math.abs(fromStart.get(p.id)! - fromStart.get(mate)!)).toBeLessThanOrEqual(PORTAL_DEPTH_SPREAD);
+          expect(walk(p.id).get(mate)).toBeGreaterThanOrEqual(PORTAL_GAP);
+          expect(fromStart.get(p.id)).toBeGreaterThanOrEqual(PORTAL_FROM_START);
+          expect(fromTele.get(p.id)).toBeGreaterThanOrEqual(PORTAL_FROM_START);
+          for (const o of portals) if (o.id !== p.id && o.id !== mate) expect(walk(p.id).get(o.id)).toBeGreaterThanOrEqual(PORTAL_SPACING);
+        }
+        expect(walk(l.entry, true).get(tele)).toBeGreaterThanOrEqual(fromStart.get(tele)! - PORTAL_ROUTE_SAVING);
       }
     }
+    expect(pairs / 60).toBeGreaterThanOrEqual(1.85); // 2 pairs per labyrinth (owner), a rare cramped one keeps 1
   });
 
   it('gets its room kinds from the default rules: crypts in the relic labyrinths only, Monster Rooms the majority (room-types-02)', () => {
