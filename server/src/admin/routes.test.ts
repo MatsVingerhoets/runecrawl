@@ -179,7 +179,7 @@ describe.skipIf(!handle)('admin API', () => {
     expect((await asBoss('POST', `/api/admin/teams/${t.json().id}/members`, { userId: userIds.boss })).statusCode).toBe(200);
     const res = await asBoss('GET', '/api/game?reveal=1');
     expect(res.json().revealAll).toBe(true);
-    expect(res.json().view.rooms.length).toBe(150);
+    expect(res.json().view.rooms.length).toBe(226);
     expect(JSON.stringify(res.json())).not.toContain('contents');
     // only the public subset of the rules reaches the client (sys-01)
     expect(res.json().rules.nullShard).toEqual({ successChance: 0.5 });

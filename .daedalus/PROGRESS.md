@@ -5,7 +5,12 @@
 
 ## Current focus
 
-### HANDOFF 2026-11-01 (latest) — task-pool-01: the task pool (ticket doing) + multi-boss rooms (multi-room-01 doing)
+### NOW 2026-11-01 — board-size-15x (ticket doing)
+- **Done:** grids 9×9 / 7×10 / 12×6, loops 10 / 9 / 7, seeds 1109 / 2210 / 3311 (forked entrances, 162 Monster Rooms); tests updated, 188/188; `scripts/board-measure.ts` (room counts over N seeds). Task pool finished and all 175 rows approved by the owner; `task-pool-02-load-into-game` (todo) holds the draw + far-apart repeats.
+- **Waiting on the owner:** (1) special-room caps — keep 1 per kind / portals 3, or 2 per kind / portals 4 (numbers in the ticket); (2) a workspace restart: the headless browser stalls on the logged-in live board (old layout too), so the 1280 / 1920×950 captures of each labyrinth are still to do.
+- **Next:** after the restart capture each labyrinth (`scripts/cdp-poll.mjs` login URL, 1280 and DSF=0.67 for 1920), check camera / scrolling, owner OK → ticket done; then multi-room-02 engine.
+
+### HANDOFF 2026-11-01 (task pool) — task-pool-01: the task pool (ticket doing) + multi-boss rooms (multi-room-01 doing)
 - **Current focus:** filling the task pool for the 1.5× board (~162 Monster Rooms). Owner reviews everything in the Google Sheet https://docs.google.com/spreadsheets/d/1Nleq3cDOlPhMFvCD7BBrlJwcGtkZWjQLROajjBS-uoE/edit (`node scripts/task-pool-gsheet.mjs pull` = "check the sheet"; after any change: notes in `art/task-pool-changes.json`, `push --dry` → `push`; push writes only my columns, clears Approved only on rows whose text/hours changed).
 - **Pool now (all in `scripts/task-pool-sim.mjs`, data `scripts/task-pool-bosses.mjs`):** 100 Monster Room (incl. 6 raid-OR rooms: rkebos, rmory, toa#3 + raid-or-raid rtc, rcb, rtb) + 61 multi-boss rooms (incl. 10 three-boss rooms) + 11 Crypt + 3 boss-room tasks = **161 room tasks for ~162 rooms**. Targets: room 7–10 h, Wilderness 6–8.5, Crypt 15–25, boss room 30–40 (owner), raid rooms 12–13 OK as an exception; hours outliers stay (owner 2026-11-01).
 - **Sim helpers:** `multi(id, members, title, ...from-reqs)` (registers its own family; throws on an id-prefix clash — use a fresh letters-only prefix), `multiOr` (either/or options), `bossTask`/BOSS_TARGET, `cryptTask`, `purple(k)` (raid purples without jewels/thread), `clueLog`, Room column "Multi-boss room"/"Boss room"/"Crypt". `node scripts/task-pool-sim.mjs <key|multi|raids|clue>` sims a subset.

@@ -37,7 +37,8 @@ describe.skipIf(!handle)('scouting items', () => {
   });
 
   it('clairvoyance and ink reveal a fog-adjacent room (content / exits) in the view; unknown rooms and repeats are refused and kept', async () => {
-    const seen = [...visibleRooms(board, await state())].filter((id) => id !== entry);
+    // a: a neighbour with a task or a chest (the other one may be a special room)
+    const seen = [...visibleRooms(board, await state())].filter((id) => id !== entry).sort((x, y) => Number(!!(board.rooms[y]!.task ?? board.rooms[y]!.chest)) - Number(!!(board.rooms[x]!.task ?? board.rooms[x]!.chest)));
     const [a, b] = seen as [string, string];
     const c = await useItem(handle!.db, red, { userId: null, item: 'clairvoyance', target: { room: a } });
     expect(c).toMatchObject({ ok: true, detail: { room: a } });

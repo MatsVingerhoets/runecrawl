@@ -9,7 +9,7 @@
 
 | Brief | Code today | Note |
 |---|---|---|
-| dungeon (7×7 maze) | `Labyrinth` with a `grid` (7×7, 6×8, 10×5; `shared/src/game/types.ts`) | Rules must not assume 7×7: scale with the labyrinth's room count |
+| dungeon (7×7 maze) | `Labyrinth` with a `grid` (9×9, 7×10, 12×6 since board-size-15x; `shared/src/game/types.ts`) | Rules must not assume 7×7: scale with the labyrinth's room count |
 | Monster Room | `RoomKind 'task'` with a `DropTask` | Stays the dominant kind |
 | gate / locked gate | `Edge.door` (`key: 'rune:vault'` / `'rune:bone'`), per-team `openedDoors`; drawn as a **barrier** (`art/ROOM-KIT.md` §Barriers) | Metal keys replaced by rune stones (barrier-03, owner 2026-10-14); the shortcut barriers are gone (2026-10-15) |
 | uncleared barrier | client only (`PixiBoard` `clearBarriers`): the purple barrier on every plain corridor next to a room this team has not cleared; passable, dissolves once both rooms are cleared | owner 2026-10-15 |

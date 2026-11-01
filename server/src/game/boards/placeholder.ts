@@ -2,7 +2,8 @@ import { DEFAULT_RULES, simpleTask as t, type DropTask } from '@runecrawl/shared
 import { gridBoard, type GridRules, type GridSpec } from './grid.js';
 
 /**
- * Placeholder board: three rectangular grid labyrinths of ≈ 48 rooms — 7×7, 6×8 (tall) and 10×5 (a long gallery), each starting in another corner
+ * Placeholder board: three rectangular grid labyrinths of ≈ 75 rooms — 9×9, 7×10 (tall) and 12×6 (a long gallery; board-size-15x, owner 2026-10-29:
+ * 1.5× for the smaller 7–10 h rooms, ≈ 162 Monster Rooms), each starting in another corner
  * (owner, 2026-09-30: rectangles fit better than the L / U shapes; board-layouts-01), raid-gated in the order ToA → CoX → ToB (themes toa/cox/tob). Real content is brainstormed later.
  * Item names are exact in-game names from https://oldschool.runescape.wiki/ (what Dink reports); so are the bosses' pets
  * (owner 2026-10-22: a pet clears the boss's task at once).
@@ -21,10 +22,10 @@ const specs: GridSpec[] = [
     id: 'sewers',
     name: 'The Sunken Tombs',
     theme: 'toa',
-    cols: 7,
-    rows: 7,
-    seed: 1101,
-    loops: 6,
+    cols: 9,
+    rows: 9,
+    seed: 1109,
+    loops: 10,
     tasks: [
       t('Giant rats: 3 Bones', 'Bones', 3),
       t('Giant rats: 2 Raw rat meat', 'Raw rat meat', 2),
@@ -45,11 +46,11 @@ const specs: GridSpec[] = [
     id: 'catacombs',
     name: 'The Mossy Chambers',
     theme: 'cox',
-    cols: 6,
-    rows: 8,
-    start: { x: 0, y: 7 }, // bottom-left
-    seed: 2202,
-    loops: 6,
+    cols: 7,
+    rows: 10,
+    start: { x: 0, y: 9 }, // bottom-left
+    seed: 2210,
+    loops: 9,
     tasks: [
       t('Ankou: Left skull half', 'Left skull half'),
       t('Shades: 3 Loar remains', 'Loar remains', 3),
@@ -72,11 +73,11 @@ const specs: GridSpec[] = [
     id: 'volcano',
     name: 'The Blood Crypts',
     theme: 'tob',
-    cols: 10,
-    rows: 5,
-    start: { x: 9, y: 0 }, // top-right (next to the old right-edge boss exit until boss-teleport-02 replaces it with the teleport)
-    seed: 3303,
-    loops: 5,
+    cols: 12,
+    rows: 6,
+    start: { x: 11, y: 0 }, // top-right (next to the old right-edge boss exit until boss-teleport-02 replaces it with the teleport)
+    seed: 3311,
+    loops: 7,
     tasks: [
       t('Green dragons: 2 Dragon bones', 'Dragon bones', 2),
       { ...t('King Black Dragon: Kbd heads', 'Kbd heads'), pet: 'Prince Black Dragon' },
@@ -94,7 +95,8 @@ const specs: GridSpec[] = [
 export const PLACEHOLDER_ID = 'placeholder-v2';
 
 /** The placeholder board under an event's rules (room-types-02: the room-type distribution comes from them). */
-export const buildPlaceholder = (rules: GridRules) => gridBoard(PLACEHOLDER_ID, 'Placeholder dungeon', specs, rules);
+export const buildPlaceholder = (rules: GridRules, seedOffset = 0) =>
+  gridBoard(PLACEHOLDER_ID, 'Placeholder dungeon', seedOffset ? specs.map((s) => ({ ...s, seed: s.seed + seedOffset })) : specs, rules);
 
 /** The placeholder board under the default rules (every event without room / crypt overrides plays this one). */
 export const placeholderBoard = buildPlaceholder(DEFAULT_RULES);

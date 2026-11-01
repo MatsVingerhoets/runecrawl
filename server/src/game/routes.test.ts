@@ -98,7 +98,7 @@ describe.skipIf(!handle)('game API', () => {
     expect(roomIds).toContain(first);
     expect(roomIds.length).toBeLessThanOrEqual(3); // a corner start has at most two neighbours
     expect(body.view.state.currentRoom).toBe(start);
-    expect(body.view.board.labyrinths[0]).toEqual({ id: 'sewers', name: 'The Sunken Tombs', theme: 'toa', grid: { cols: 7, rows: 7 } });
+    expect(body.view.board.labyrinths[0]).toEqual({ id: 'sewers', name: 'The Sunken Tombs', theme: 'toa', grid: { cols: 9, rows: 9 } });
     expect(body.teams).toContainEqual(expect.objectContaining({ name: 'Red', room: start, roomsVisited: 1 }));
     const raw = JSON.stringify(body);
     expect(raw).not.toContain('contents');

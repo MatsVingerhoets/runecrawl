@@ -1,15 +1,19 @@
 ---
 title: Grow the labyrinths 1.5× for smaller rooms
-status: todo
+status: doing
 created: 2026-10-29
-updated: 2026-10-29
+updated: 2026-11-01
 ---
 
 Owner 2026-10-29: rooms shrink to 7–10 player-hours (task-pool-01), so the board grows ≈ 1.5× to keep the event length; same rectangular shapes. Measured on the generator (20 seeds): 9×9 / 7×10 / 12×6 = 226 rooms, 162 Monster Rooms, fog path ≈ 93 Monster Rooms (×1.4 vs today's 66). Specs live in `server/src/game/boards/placeholder.ts`; chests/specials already scale with `n / 49`, but `specialPool.*.max` (1 per kind, portals 3) does not.
 
 Acceptance criteria:
-- [ ] `placeholder.ts` grids 9×9 / 7×10 / 12×6 (start corners kept), loops scaled with the area
+- [x] `placeholder.ts` grids 9×9 / 7×10 / 12×6 (start corners kept), loops scaled with the area (10 / 9 / 7)
 - [ ] special-room caps raised so bigger labyrinths keep their share of specials (owner OK on the numbers)
-- [ ] board tests updated and green (`--maxWorkers=2`)
+- [x] board tests updated and green (188/188, `--maxWorkers=1`)
 - [ ] board view checked live at 1280 and 1920×950: whole labyrinths readable, camera / scrolling fine
 - [ ] owner OK on a screenshot of each labyrinth
+
+2026-11-01: built. Seeds 1109 / 2210 / 3311 (offset 8 of 12 scanned): every entrance forks (2 open exits — the scouting and sys-16 tests rely on it) and the board has 162 Monster Rooms (pool: 161 tasks). Measured over 20 seeds with `npx tsx scripts/board-measure.ts`: 223 cells, ≈163 Monster Rooms, 27 chests, ≈8 portals, path entrance → teleport ≈49 Monster Rooms (today 38). `buildPlaceholder(rules, seedOffset)` for the scans.
+Special caps (owner to choose): kept at 1 per kind / portals 3 → the share of specials drops (5 + ~3 portals per labyrinth on 70–81 cells). Raising to 2 per kind / portals 4 gives about +1 of each kind over the board, fewer portals (5.6) and ~161 Monster Rooms.
+Live capture blocked: the headless browser stalls on the logged-in board — the OLD layout too (stash test), so not this change; /preview still captures. Needs a workspace restart (memory: browse-no-reload-in-eval).
