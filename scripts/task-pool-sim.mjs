@@ -41,10 +41,10 @@ const FAMILIES = {
   varlamore: { name: 'Varlamore bosses', members: ['hueycoatl', 'amoxliatl', 'lunar'] },
   // raid OR rooms (owner 2026-11-01: "more raid rooms but with or's"): the raid's purple, or a nearby boss's goal
   rkebos: { name: 'Chambers of Xeric or Alchemical Hydra', members: ['cox', 'hydra'] },
-  rkourend: { name: 'Chambers of Xeric or Sarachnis', members: ['cox', 'sarachnis'] },
-  rdark: { name: 'Theatre of Blood or Venators', members: ['tob', 'venator'] },
+  rtc: { name: 'Tombs of Amascut or Chambers of Xeric', members: ['toa', 'cox'] },
+  rcb: { name: 'Chambers of Xeric or Theatre of Blood', members: ['cox', 'tob'] },
+  rtb: { name: 'Tombs of Amascut or Theatre of Blood', members: ['toa', 'tob'] },
   rmory: { name: 'Theatre of Blood or Barrows', members: ['tob', 'barrows'] },
-  rdesert: { name: 'Tombs of Amascut or Kalphite Queen', members: ['toa', 'kq'] },
   bloodshard: { name: 'Blood shard sources', members: ['vyres', 'sentinel', 'venator'] },
 };
 const members = (k) => FAMILIES[k]?.members ?? [k];
@@ -184,10 +184,10 @@ const TASKS = [
   // owner 2026-10-31: more raid rooms — a purple, or a steadier second route through the raid's own per-player loot
   task('toa#2', 'Tombs of Amascut: a purple or 2 different keris jewels', [need(purple('toa'))], [need(KERIS_JEWELS, 2, true)]),
   task('rkebos#1', 'Kebos: a Chambers of Xeric purple, or 3 Alchemical Hydra uniques', [need(purple('cox'))], [from('hydra', need(all('hydra'), 3))]),
-  task('rkourend#1', 'Kourend: a Chambers of Xeric purple, or 2 Sarachnis cudgels', [need(purple('cox'))], [need('Sarachnis cudgel', 2)]),
-  task('rdark#1', 'Darkmeyer: a Theatre of Blood purple, or a Blood shard from the Venators', [need(purple('tob'))], [need('Blood shard')]),
+  task('rtc#1', 'Raids: a Tombs of Amascut purple or a Chambers of Xeric purple', [need(purple('toa'))], [need(purple('cox'))]),
+  task('rcb#1', 'Raids: a Chambers of Xeric purple or a Theatre of Blood purple', [need(purple('cox'))], [need(purple('tob'))]),
+  task('rtb#1', 'Raids: a Tombs of Amascut purple or a Theatre of Blood purple', [need(purple('toa'))], [need(purple('tob'))]),
   task('rmory#1', 'Ver Sinhaza: a Theatre of Blood purple, or 9 Barrows pieces', [need(purple('tob'))], [need(all('barrows'), 9)]),
-  task('rdesert#1', 'The desert: a Tombs of Amascut purple, or 5 of a Kq head / Dragon chainbody', [need(purple('toa'))], [need(['Kq head', 'Dragon chainbody'], 5)]),
   task('toa#3', 'Tombs of Amascut: a purple, or the Thread of Elidinis and a keris jewel', [need(purple('toa'))], [need('Thread of Elidinis'), need(KERIS_JEWELS)]),
   task('raids#1', 'Raids: a purple from any raid (CoX, ToB or ToA)', [need([...purple('cox'), ...purple('tob'), ...purple('toa')])]),
   task('clueb#1', 'Beginner clues: 10 different beginner-clue log items (of 16)', [clueLog('clueb', 10, true, '10 different beginner-clue log items')]),
@@ -293,6 +293,7 @@ const TASKS = [
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
+  ['Raid OR nearby boss: CoX or 2 Sarachnis cudgels, ToB or a Blood shard, ToA or 5 Kq heads / Dragon chainbodies', 'owner 2026-11-01: swapped for raid-or-raid rooms (ToA or CoX, CoX or ToB, ToA or ToB)'],
   ['Strange creatures (Brutus + Shellbane Gryphon + Mad angel)', 'owner 2026-11-01: does not like it'],
   ['DT2 pairings beyond Vardorvis + Duke and Leviathan + Whisperer; Thermy + GG, Araxxor + GG', 'owner 2026-11-01: too many DT2 / generic Slayer-boss rooms'],
   ['More Wilderness multi rooms (Chaos Elemental with the Crazy archaeologist / Scorpia / revenants / KBD; Fanatic + Scorpia, Spindel + Crazy archaeologist, Calvar\'ion + Fanatic)', 'owner 2026-11-01: too much Wilderness, especially the Chaos Elemental'],
