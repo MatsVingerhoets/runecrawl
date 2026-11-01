@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RULES, initialState, move, validateBoard } from '@runecrawl/shared';
-import { placeholderBoard } from './placeholder.js';
+import { buildPlaceholder, placeholderBoard } from './placeholder.js';
 import { firstTaskNeighbour } from './probe.js';
 
 describe('placeholder board', () => {
@@ -27,6 +27,18 @@ describe('placeholder board', () => {
     expect(placeholderBoard.labyrinths.map((l) => [placeholderBoard.rooms[l.entry]!.x, placeholderBoard.rooms[l.entry]!.y])).toEqual([[0, 0], [0, 9], [11, 0]]);
     expect(placeholderBoard.labyrinths.map((l) => placeholderBoard.rooms[l.entry]!.kind)).toEqual(['start', 'start', 'start']);
     expect(rooms.length).toBe(81 + 70 + 72 + 3); // the cells + one boss room each
+  });
+
+  it('never puts a special room next to an entrance (owner 2026-11-01), over 20 seeds', () => {
+    for (let off = 0; off < 20; off++) {
+      const board = off ? buildPlaceholder(DEFAULT_RULES, off * 7919) : placeholderBoard;
+      for (const l of board.labyrinths) {
+        const e = board.rooms[l.entry]!;
+        const beside = Object.values(board.rooms).filter((r) => r.labyrinth === l.id && r.kind !== 'boss' && Math.abs(r.x - e.x) + Math.abs(r.y - e.y) === 1);
+        expect(beside.length).toBeGreaterThan(0);
+        expect(beside.filter((r) => !['task', 'chest', 'teleport'].includes(r.kind)).map((r) => `${r.id} ${r.kind}`)).toEqual([]);
+      }
+    }
   });
 
   it('gets its room kinds from the default rules: crypts in the relic labyrinths only, Monster Rooms the majority (room-types-02)', () => {

@@ -265,6 +265,9 @@ function assignKinds(
   const deepest = [...m.order].sort((a, b) => m.dist.get(key(...b))! - m.dist.get(key(...a))!);
   const free = (c: Cell) => !taken(key(...c)) && !touchesDoor(key(...c));
   const freeDeadEnds = () => deepest.filter((c) => free(c) && open(c).length === 1);
+  /** Owner 2026-11-01: no special room next to the entrance (any side, wall or not); chests may be. */
+  const [sx, sy] = m.startCell.split(',').map(Number) as Cell;
+  const besideStart = (c: Cell) => Math.abs(c[0] - sx) + Math.abs(c[1] - sy) === 1;
   /** Every cell but `without` still reachable from the entrance through open walls. */
   const connectedWithout = (without: string) => {
     const seen = new Set([m.startCell]);
@@ -285,9 +288,9 @@ function assignKinds(
    * its walls close except the one towards the entrance (the loops leave few natural dead ends).
    */
   const deadEnd = (): Cell | undefined => {
-    const natural = freeDeadEnds()[0];
+    const natural = freeDeadEnds().find((c) => !besideStart(c));
     if (natural) return natural;
-    const c = deepest.find((c) => free(c) && connectedWithout(key(...c)));
+    const c = deepest.find((c) => free(c) && !besideStart(c) && connectedWithout(key(...c)));
     if (!c) return undefined;
     const [keep, ...close] = open(c).sort((a, b) => m.dist.get(key(...a))! - m.dist.get(key(...b))!);
     if (!keep) return undefined;
@@ -353,7 +356,7 @@ function assignKinds(
 
   // the other specials: anywhere free
   for (const kind of drawn.filter((d) => d !== 'vault' && d !== 'hall')) {
-    const c = pick(m.order.filter((c) => !taken(key(...c))));
+    const c = pick(m.order.filter((c) => !taken(key(...c)) && !besideStart(c)));
     if (c) out.set(key(...c), { kind });
   }
 

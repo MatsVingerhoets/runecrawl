@@ -2,6 +2,7 @@
 
 > Append-only, newest first. Every non-obvious decision + the reason, so it is never re-litigated.
 
+- 2026-11-01 — **No special room next to an entrance (owner).** Anvil, joker, shrine, altar, vault, portal, Hall and crypt never take a cell beside a labyrinth's entrance (any side, wall or not; `besideStart` in `grid.ts` assignKinds); chests and Monster Rooms may. Test over 20 seeds.
 - 2026-11-01 — **Task repeats on the board sit far apart (owner).** The pool (161) is about the bigger board's ~162 Monster Rooms; the seeded draw uses every task once first, and any repeat goes as far as possible from its first copy (another labyrinth first, else the largest path distance).
 - 2026-10-31 — **Bigger board (1.5×) with ~50 multi-boss rooms; a multi room gets the same purple barrier with a different emblem (owner).** The pool (111 tasks) covers today's 103 Monster Rooms but not the bigger board's ~162; instead of repeats, about 50 rooms become multi-boss rooms: two or three bosses that belong together (canon or theme), a goal from each, all required, 7–10 h in total. A boss's pet finishes only its own goal. Supersedes the 2026-10-29 "two-boss rooms rejected" for this room type; the room's look inside is still open. Tickets `multi-room-01…03`.
 - 2026-10-31 — **Boss rooms: N purples OR the raid's top item (owner).** CoX 3 purples or a Twisted bow (32.7 h), ToA 3 purples or a Tumeken's shadow (35.8 h), ToB 2 purples or a Scythe of vitur (31.7 h — my calc to match; ToB purples are rarer). Boss target 30–40 player-hours (was 20–30).
