@@ -153,9 +153,6 @@
   "mcy#1": "New multi-boss room, set 3 (owner 2026-10-31: minigames out, more multi rooms): Wilderness. A goal per boss, all needed; pets not counted",
   "mre#1": "New multi-boss room, set 3 (owner 2026-10-31: minigames out, more multi rooms): Wilderness. A goal per boss, all needed; pets not counted",
   "mce#1": "New multi-boss room, set 3 (owner 2026-10-31: minigames out, more multi rooms): Wilderness. A goal per boss, all needed; pets not counted",
-  "mbm#1": "New multi-boss room, set 3 (owner 2026-10-31: minigames out, more multi rooms): garden pests. A goal per boss, all needed; pets not counted",
-  "mms#1": "New multi-boss room, set 3 (owner 2026-10-31: minigames out, more multi rooms): underground. A goal per boss, all needed; pets not counted",
-  "mqm#1": "New multi-boss room, set 3 (owner 2026-10-31: minigames out, more multi rooms): burrowers. A goal per boss, all needed; pets not counted",
   "mhc#1": "New multi-boss room, set 3 (owner 2026-10-31: minigames out, more multi rooms): Slayer bosses. A goal per boss, all needed; pets not counted",
   "mma#1": "New multi-boss room, set 3 (owner 2026-10-31: minigames out, more multi rooms): ice. A goal per boss, all needed; pets not counted",
   "mmk#1": "New multi-boss room, set 3 (owner 2026-10-31: minigames out, more multi rooms): heaven and hell. A goal per boss, all needed; pets not counted",
@@ -168,5 +165,8 @@
   "mag#1": "New multi-boss room (owner 2026-10-31: rebalance \u2014 fewer repeats of the same bosses): Slayer bosses. A goal per boss, all needed; pets not counted",
   "mws#1": "New multi-boss room (owner 2026-10-31: rebalance \u2014 fewer repeats of the same bosses): wings. A goal per boss, all needed; pets not counted",
   "mbr#1": "New multi-boss room (owner 2026-10-31: rebalance \u2014 fewer repeats of the same bosses): brutes. A goal per boss, all needed; pets not counted",
-  "mkc#2": "New multi-boss room (owner 2026-10-31: rebalance): Wilderness lairs \u2014 the King Black Dragon and the Chaos Elemental. A goal per boss, all needed; pets not counted"
+  "mkc#2": "New multi-boss room (owner 2026-10-31: rebalance): Wilderness lairs \u2014 the King Black Dragon and the Chaos Elemental. A goal per boss, all needed; pets not counted",
+  "mtd#1": "New multi-boss room (owner 2026-10-31: replaces the Giant Mole rooms): devils. A goal per boss, all needed; pets not counted",
+  "msh#1": "New multi-boss room (owner 2026-10-31: replaces the Giant Mole rooms): Kourend (Forthos and Mount Karuulm). A goal per boss, all needed; pets not counted",
+  "mte#1": "New multi-boss room (owner 2026-10-31: replaces the Giant Mole rooms): elementals. A goal per boss, all needed; pets not counted"
 }
