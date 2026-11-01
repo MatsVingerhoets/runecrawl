@@ -267,14 +267,21 @@ const TASKS = [
   multi('mte#1', ['titans', 'chaosele'], 'Elementals: a staff crown from the Royal Titans and a Dragon pickaxe from the Chaos Elemental', from('titans', need(['Fire element staff crown', 'Ice element staff crown'])), from('chaosele', need('Dragon pickaxe'))),
   // three-boss rooms (owner 2026-11-01): a small goal from each of three bosses that belong together
   multi('mvx#1', ['hueycoatl', 'amoxliatl', 'lunar'], 'Varlamore: a Hueycoatl hide, 2 Glacial temotli and 2 Moons of Peril uniques', from('hueycoatl', need('Hueycoatl hide')), from('amoxliatl', need('Glacial temotli', 2)), from('lunar', need(all('lunar'), 2))),
-  multi('mxb#1', ['brutus', 'shellbane', 'madangel'], "Strange creatures: 5 Cow slippers from Brutus, 2 Belle's folly from the Shellbane Gryphon and a Hallowfell from the Mad angel", from('brutus', need('Cow slippers', 5)), from('shellbane', need("Belle's folly (tarnished)", 2)), from('madangel', need('Hallowfell'))),
   multi('mxd#1', ['tormented', 'gorilla', 'kril'], "Demons: a Smouldering heart, a Demonic gorilla unique, and 2 of a Steam battlestaff / Zamorakian spear from K'ril", from('tormented', need('Smouldering heart')), from('gorilla', need(all('gorilla'))), from('kril', need(['Steam battlestaff', 'Zamorakian spear'], 2))),
   multi('mxr#1', ['dks', 'kbd', 'kq'], 'The royal court: 2 Dagannoth rings, 2 Kbd heads, and 2 of a Dragon chainbody / Kq head', from('dks', need(['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'], 2)), from('kbd', need('Kbd heads', 2)), from('kq', need(['Dragon chainbody', 'Kq head'], 2))),
   multi('mxf#1', ['titans', 'amoxliatl', 'muspah'], 'Frost: 3 Giantsoul amulets from the Royal Titans, 2 Glacial temotli and 2 Ancient icons / Venator shards from Phantom Muspah', from('titans', need('Giantsoul amulet', 3)), from('amoxliatl', need('Glacial temotli', 2)), from('muspah', need(['Ancient icon', 'Venator shard'], 2))),
+  // more three-boss rooms (owner 2026-11-01: "5 seem so little"; Strange creatures dropped) — by region or by item type
+  multi('mym#1', ['barrows', 'gg', 'araxxor'], 'Morytania: 2 Barrows pieces, a Grotesque Guardians unique and an Araxxor unique', from('barrows', need(all('barrows'), 2)), from('gg', need(all('gg'))), from('araxxor', need(all('araxxor')))),
+  multi('myg#1', ['graardor', 'zilyana', 'kril'], "The God Wars: a Bandos armour piece, a Saradomin sword, and 2 of a Steam battlestaff / Zamorakian spear from K'ril", from('graardor', need(BANDOS_ARMOUR)), from('zilyana', need('Saradomin sword')), from('kril', need(['Steam battlestaff', 'Zamorakian spear'], 2))),
+  multi('myp#1', ['cg', 'grail', 'elves'], 'Prifddinas: a crystal seed from the Corrupted Gauntlet, a Crystal grail and an Enhanced crystal teleport seed', from('cg', need(['Crystal weapon seed', 'Crystal armour seed'])), from('grail', need('Crystal grail')), from('elves', need('Enhanced crystal teleport seed'))),
+  multi('myh#1', ['kbd', 'kq', 'vorkath'], "Trophy heads: 2 Kbd heads, a Kq head and a Vorkath's head", from('kbd', need('Kbd heads', 2)), from('kq', need('Kq head')), from('vorkath', need("Vorkath's head"))),
+  multi('myj#1', ['rex', 'thermy', 'titans'], 'Jewellery: 2 rings from Dagannoth Rex, an Occult necklace and 2 Giantsoul amulets from the Royal Titans', from('rex', need(['Berserker ring', 'Warrior ring'], 2)), from('thermy', need('Occult necklace')), from('titans', need('Giantsoul amulet', 2))),
+  multi('myr#1', ['kreearra', 'barrows', 'lunar'], 'Armoury: an Armadyl armour piece, 2 Barrows pieces and a Moons of Peril armour piece', from('kreearra', need(ARMA_ARMOUR)), from('barrows', need(all('barrows'), 2)), from('lunar', need(all('lunar').filter((n) => / (helm|chestplate|tassets)$/.test(n))))),
 ];
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
+  ['Strange creatures (Brutus + Shellbane Gryphon + Mad angel)', 'owner 2026-11-01: does not like it'],
   ['DT2 pairings beyond Vardorvis + Duke and Leviathan + Whisperer; Thermy + GG, Araxxor + GG', 'owner 2026-11-01: too many DT2 / generic Slayer-boss rooms'],
   ['More Wilderness multi rooms (Chaos Elemental with the Crazy archaeologist / Scorpia / revenants / KBD; Fanatic + Scorpia, Spindel + Crazy archaeologist, Calvar\'ion + Fanatic)', 'owner 2026-11-01: too much Wilderness, especially the Chaos Elemental'],
   ['Giant Mole', 'owner 2026-10-31: out entirely (its single task and its 3 multi rooms)'],
