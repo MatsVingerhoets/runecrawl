@@ -11,7 +11,7 @@ Acceptance criteria:
 - [ ] owner's constraints captured (target length, account baseline, allowed / excluded content, team counting)
 - [ ] difficulty method agreed (expected time from OSRS Wiki drop rates × kill rates, every task within ±10 %)
 - [ ] first draft list (exact OSRS Wiki item names, a `monster` per task) reviewed with the owner, then the full ≈ 206
-- [ ] pool in the event rules with a seeded draw at event start (no repeats), tasks carry `monster`, rooms show its sprite (tests)
+- [ ] pool in the event rules with a seeded draw at event start: every task once before any repeats; if the board has more Monster Rooms than tasks, a repeated task goes as FAR as possible from its first copy (another labyrinth first, else max path distance) — owner 2026-11-01. Tasks carry `monster`, rooms show its sprite (tests incl. the repeat distance)
 
 2026-10-29: owner: either/or options stay within ONE boss ("4 Vorkath heads or 1 Dragonbone necklace" — an example). Event length ~4–6 weeks (PROJECT.md updated). Measured on today's board: the fewest Monster Rooms on the way to each teleport are 12 / 18 / 13 = 43 (perfect knowledge); under fog teams will clear more, ≈ 55–70. Proposed target: ≈ 3 player-hours expected per room (≈ 1 hour with a team of 3 grinding the same boss), ±10 % — awaiting the owner's OK.
 
