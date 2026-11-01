@@ -237,7 +237,6 @@ const TASKS = [
   multi('mdw#1', ['duke', 'whisperer'], 'Desert Treasure II: a unique from Duke Sucellus and from The Whisperer (quartz and ingots count)', from('duke', need(all('duke'))), from('whisperer', need(all('whisperer')))),
   multi('mkv#1', ['kbd', 'vorkath'], "Dragons: 3 Kbd heads and 2 Vorkath's heads", from('kbd', need('Kbd heads', 3)), from('vorkath', need("Vorkath's head", 2))),
   multi('mla#1', ['lunar', 'amoxliatl'], 'Varlamore: 3 Moons of Peril uniques and 2 Glacial temotli', from('lunar', need(all('lunar'), 3)), from('amoxliatl', need('Glacial temotli', 2))),
-  multi('mfs#1', ['fanatic', 'scorpia'], 'Wilderness: 2 shards from the Chaos Fanatic and 2 from Scorpia', from('fanatic', need(all('fanatic'), 2)), from('scorpia', need(all('scorpia'), 2))),
   multi('mrc#1', ['revenants', 'calvarion'], "Wilderness undead: an ancient artefact from revenants and a Calvar'ion unique", from('revenants', need(REV_ARTEFACTS)), from('calvarion', need(all('calvarion')))),
   multi('mdl#1', ['dks', 'leviathan'], 'The deep: 3 Dagannoth rings and a Leviathan unique', from('dks', need(['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'], 3)), from('leviathan', need(all('leviathan')))),
   multi('mak#1', ['madangel', 'kreearra'], 'Winged: a Hallowfell from the Mad angel and an Armadyl armour piece', from('madangel', need('Hallowfell')), from('kreearra', need(ARMA_ARMOUR))),
@@ -256,10 +255,6 @@ const TASKS = [
   multi('mtx#1', ['thermy', 'gg'], 'Slayer bosses: an Occult necklace and a Grotesque Guardians unique', from('thermy', need('Occult necklace')), from('gg', need(all('gg')))),
   multi('msx#1', ['sire', 'gg'], 'Slayer bosses: an Abyssal Sire unique (whip, dagger or bludgeon piece) and a Grotesque Guardians unique', from('sire', need(all('sire'))), from('gg', need(all('gg')))),
   multi('mao#1', ['artio', 'scorpia'], 'Wilderness: 2 Artio uniques and 2 Scorpia shards', from('artio', need(all('artio'), 2)), from('scorpia', need(all('scorpia'), 2))),
-  multi('msy#1', ['spindel', 'crazyarch'], 'Wilderness: a Spindel unique, and 3 of a Fedora / shard from the Crazy archaeologist', from('spindel', need(all('spindel'))), from('crazyarch', need(all('crazyarch'), 3))),
-  multi('mcy#1', ['calvarion', 'fanatic'], "Wilderness: a Calvar'ion unique and 2 Chaos Fanatic shards", from('calvarion', need(all('calvarion'))), from('fanatic', need(all('fanatic'), 2))),
-  multi('mre#1', ['revenants', 'chaosele'], 'Wilderness: an ancient artefact from revenants and a Dragon pickaxe from the Chaos Elemental', from('revenants', need(REV_ARTEFACTS)), from('chaosele', need('Dragon pickaxe'))),
-  multi('mce#1', ['chaosele', 'scorpia'], 'Wilderness: a Dragon pickaxe from the Chaos Elemental and 2 Scorpia shards', from('chaosele', need('Dragon pickaxe')), from('scorpia', need(all('scorpia'), 2))),
   multi('mhc#1', ['hydra', 'cerberus'], 'Slayer bosses: an Alchemical Hydra unique and a Cerberus crystal or stone', from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"])), from('cerberus', need(all('cerberus')))),
   multi('mma#1', ['muspah', 'amoxliatl'], 'Ice: 2 Ancient icons from Phantom Muspah and 2 Glacial temotli', from('muspah', need('Ancient icon', 2)), from('amoxliatl', need('Glacial temotli', 2))),
   multi('mmk#1', ['madangel', 'kril'], 'Heaven and hell: a Hallowfell from the Mad angel, and 3 of a Steam battlestaff / Zamorakian spear', from('madangel', need('Hallowfell')), from('kril', need(['Steam battlestaff', 'Zamorakian spear'], 3))),
@@ -269,11 +264,9 @@ const TASKS = [
   multi('mbr#1', ['gorilla', 'brutus'], 'Brutes: 2 Demonic gorilla uniques and 6 Cow slippers from Brutus', from('gorilla', need(all('gorilla'), 2)), from('brutus', need('Cow slippers', 6))),
   multi('mtm#1', ['titans', 'muspah'], 'Frost: a staff crown from the Royal Titans and 2 Ancient icons from Phantom Muspah', from('titans', need(['Fire element staff crown', 'Ice element staff crown'])), from('muspah', need('Ancient icon', 2))),
   multi('mws#1', ['madangel', 'shellbane'], "Wings: a Hallowfell from the Mad angel and 4 Belle's folly from the Shellbane Gryphon", from('madangel', need('Hallowfell')), from('shellbane', need("Belle's folly (tarnished)", 4))),
-  multi('mec#1', ['chaosele', 'crazyarch'], 'Wilderness: a Dragon pickaxe from the Chaos Elemental, and 3 of a Fedora / shard from the Crazy archaeologist', from('chaosele', need('Dragon pickaxe')), from('crazyarch', need(all('crazyarch'), 3))),
   multi('mac#1', ['artio', 'calvarion'], "Wilderness: 2 Artio uniques and a Calvar'ion unique", from('artio', need(all('artio'), 2)), from('calvarion', need(all('calvarion')))),
   multi('mfv#1', ['dks', 'vorkath'], "Fremennik: 3 Dagannoth rings and 2 Vorkath's heads", from('dks', need(['Berserker ring', 'Warrior ring', 'Seers ring', 'Archers ring'], 3)), from('vorkath', need("Vorkath's head", 2))),
   multi('mag#1', ['araxxor', 'gg'], 'Slayer bosses: an Araxxor unique and a Grotesque Guardians unique', from('araxxor', need(all('araxxor'))), from('gg', need(all('gg')))),
-  multi('mkc#2', ['kbd', 'chaosele'], 'Wilderness lairs: 3 Kbd heads and a Dragon pickaxe from the Chaos Elemental', from('kbd', need('Kbd heads', 3)), from('chaosele', need('Dragon pickaxe'))),
   // replace the Giant Mole rooms (owner 2026-10-31: the mole out entirely)
   multi('mtd#1', ['tormented', 'thermy'], 'Devils: a Smouldering heart and an Occult necklace', from('tormented', need('Smouldering heart')), from('thermy', need('Occult necklace'))),
   multi('msh#1', ['sarachnis', 'hydra'], 'Kourend: a Sarachnis cudgel and an Alchemical Hydra unique', from('sarachnis', need('Sarachnis cudgel')), from('hydra', need(["Hydra's eye", "Hydra's fang", "Hydra's heart", 'Hydra tail', 'Hydra leather', "Hydra's claw"]))),
@@ -282,6 +275,7 @@ const TASKS = [
 
 /** Bosses looked at but left out of this draft, and why. */
 const NOT_USED = [
+  ['More Wilderness multi rooms (Chaos Elemental with the Crazy archaeologist / Scorpia / revenants / KBD; Fanatic + Scorpia, Spindel + Crazy archaeologist, Calvar\'ion + Fanatic)', 'owner 2026-11-01: too much Wilderness, especially the Chaos Elemental'],
   ['Giant Mole', 'owner 2026-10-31: out entirely (its single task and its 3 multi rooms)'],
   ["Minigames with reward shops (Volcanic Mine, Giants' Foundry, Mixology, Tithe, Mahogany, BA …) and Hunters' Rumours", 'owner 2026-10-31: no minigame tasks'],
   ['Guardians of the Rift, Tempoross, Wintertodt, Zalcano, Fortis Colosseum', 'owner 2026-10-31: no minigame tasks — removed with every multi-boss room that used them'],
