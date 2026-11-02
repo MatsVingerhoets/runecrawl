@@ -280,6 +280,16 @@ button.secondary:hover { background: #4a3826; }
 .hud-pick .hud-count { margin-left: auto; padding-left: 8px; }
 .hud-pet .hud-label { color: #a8987a; }
 .hud-pet .hud-osrs-icon img { opacity: 0.75; }
+/* multi-room-02 MOCK: a section per boss in a multi-boss room — a header with the boss's check box and name (B: its pet at the right) */
+.hud-boss { display: flex; align-items: center; gap: 6px; color: #8a7a5a; font-size: 20px; min-width: 0; }
+.hud-boss .hud-check { color: #5a4632; }
+.hud-boss-section.is-done .hud-boss { color: #a9b86a; }
+.hud-boss-section.is-done .hud-boss .hud-check { color: #a9b86a; }
+.hud-boss-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.hud-boss-pet { margin-left: auto; display: inline-flex; }
+.hud-boss-pet .hud-osrs-icon { width: 24px; height: 24px; }
+.hud-boss-pet .hud-osrs-icon img { opacity: 0.5; max-width: 24px; max-height: 24px; }
+.hud-boss-pet.is-got .hud-osrs-icon img { opacity: 1; }
 .hud-osrs-icon { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
 .hud-osrs-icon img { image-rendering: pixelated; }
 .hud-count { color: #ffb000; }

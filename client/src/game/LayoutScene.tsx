@@ -36,9 +36,34 @@ const SAMPLES = {
       { item: 'Tanzanite fang', quantity: 1, by: 'TheMatss', at: STARTS },
     ],
   },
+  // multi-room-02 MOCK: multi-boss rooms from the task pool (scripts/task-pool-sim.mjs mzv#1, mwt#1) — a section per boss
+  'zulrah-vorkath': {
+    task: {
+      title: "Zulrah + Vorkath: a Zulrah unique and 2 Vorkath's heads",
+      options: [[
+        { items: ['Tanzanite fang', 'Magic fang', 'Serpentine visage', 'Uncut onyx'], count: 1, boss: 'Zulrah', pet: 'Pet Snakeling' },
+        { items: ["Vorkath's head"], count: 2, boss: 'Vorkath', pet: 'Vorki' },
+      ]],
+    },
+    progress: { "vorkath's head": 1 },
+    drops: [{ item: "Vorkath's head", quantity: 1, by: 'Durial321', at: STARTS }],
+  },
+  trio: {
+    task: {
+      title: "Wilderness trio: a unique from Artio, Spindel and Calvar'ion",
+      options: [[
+        { items: ['Claws of Callisto', 'Tyrannical ring', 'Voidwaker hilt'], count: 1, boss: 'Artio', pet: 'Callisto cub' },
+        { items: ['Fangs of Venenatis', 'Treasonous ring', 'Voidwaker gem'], count: 1, boss: 'Spindel', pet: 'Venenatis spiderling' },
+        { items: ["Skull of Vet'ion", 'Ring of the gods', 'Voidwaker blade'], count: 1, boss: "Calvar'ion", pet: "Vet'ion Jr." },
+      ]],
+    },
+    progress: { 'tyrannical ring': 1, 'venenatis spiderling': 1 },
+    drops: [{ item: 'Tyrannical ring', quantity: 1, by: 'TheMatss', at: STARTS }, { item: 'Venenatis spiderling', quantity: 1, by: 'Woox', at: STARTS }],
+  },
 };
 const taskView = (view: TeamView): TeamView => {
-  const s = SAMPLES[new URLSearchParams(window.location.search).get('boss') === 'zulrah' ? 'zulrah' : 'vorkath'];
+  const key = new URLSearchParams(window.location.search).get('boss') ?? 'vorkath';
+  const s = SAMPLES[key in SAMPLES ? (key as keyof typeof SAMPLES) : 'vorkath'];
   return {
     ...view,
     rooms: view.rooms.map((r) => (r.id === view.state.currentRoom ? { ...r, task: s.task, taskBase: undefined, caBonus: undefined } : r)),
@@ -70,7 +95,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
         </div>
         <aside className="play3-right">
           <EventCard name="RuneCrawl — Autumn event" startsAt={STARTS} endsAt={ENDS} />
-          <div className="play-task"><TaskPlaque view={taskView(view)} /><HudSide view={view} /></div>
+          <div className="play-task"><TaskPlaque view={taskView(view)} look={new URLSearchParams(window.location.search).get('card') === 'b' ? 'b' : 'a'} /><HudSide view={view} /></div>
           <ActiveEffectsCard view={withEffects} />
         </aside>
         {/* the hotbar needs ~1230 px for ten 3× slots: only the full width gives it that at 1280, so it spans all three columns */}

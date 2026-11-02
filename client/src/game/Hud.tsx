@@ -1,14 +1,20 @@
 import { itemDef, itemName, osrsIconFile, type TaskDrop, type TeamView } from '@runecrawl/shared';
 import { itemIcon, UNKNOWN_ICON } from './itemIcon';
-import { type CSSProperties, Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { HOTBAR_SLOTS } from './Hotbar';
-import { HUD_EDGE, HUD_ICON, HOTBAR_ICON, hudLayout, plaqueFor, scoutedPlaque } from './hud';
+import { HUD_EDGE, HUD_ICON, HOTBAR_ICON, hudLayout, plaqueFor, scoutedPlaque, type TaskLine } from './hud';
 
 /**
  * The HUD (hud-01): a small pixel plaque in the hotbar row with the current room's task and progress — the game's own
  * answer to "what do I need here?", so the text panel's task line can go (owner: no text lists on the play screen).
  */
-export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-types-14: a hovered scouted room shows its task instead. */ hover?: string | null }) {
+export function TaskPlaque({ view, hover = null, look = 'a' }: {
+  view: TeamView;
+  /** room-types-14: a hovered scouted room shows its task instead. */
+  hover?: string | null;
+  /** multi-room-02 MOCK (dev `/preview?scene=layout&boss=…&card=a|b`): how a multi-boss card shows its bosses — until the owner picks. */
+  look?: 'a' | 'b';
+}) {
   // ca-07: a running Hall trial counts down, so the plaque re-renders every few seconds while one runs
   const running = view.rooms.find((r) => r.id === view.state.currentRoom)?.hall?.run?.state === 'active';
   const [now, setNow] = useState(() => Date.now());
@@ -30,18 +36,16 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
         // drop checklist under it — then the boss's pet; "Get one of these" when the task itself has alternatives
         <>
           {p.lines.length > 1 && <span className="hud-sub">Get one of these</span>}
-          {p.lines.map((group, gi) => (
-            <span key={gi} className="hud-group hud-pick">
-              {group.map((l, i) => (
-                <Fragment key={i}>
-                  <span className={`hud-line${l.done ? ' is-done' : ''}${l.modified ? ' is-modified' : ''}`}>
-                    <OsrsIcon item={l.item} /><span className="hud-label">{l.label}</span><span className="hud-count">{l.count}</span>
-                  </span>
-                  {l.checklist && <DropChecklist {...l.checklist} single={!!l.item} />}
-                </Fragment>
-              ))}
-            </span>
-          ))}
+          {p.lines.map((group, gi) =>
+            group.some((l) => l.boss) ? (
+              // multi-room-02: a multi-boss room — one section per boss, its pet fills only that boss's lines
+              bossSections(group).map(([boss, lines]) => <BossSection key={`${gi}-${boss}`} boss={boss} lines={lines} look={look} />)
+            ) : (
+              <span key={gi} className="hud-group hud-pick">
+                {group.map((l, i) => <Line key={i} l={l} />)}
+              </span>
+            ),
+          )}
           {p.pet && (
             <span className="hud-group hud-pick" title={`The pet clears ${p.title} at once`}>
               <span className="hud-line hud-pet"><OsrsIcon item={p.pet} /><span className="hud-label">{p.pet} (pet)</span><span className="hud-count">0/1</span></span>
@@ -55,6 +59,48 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
         </span>
       )}
     </div>
+  );
+}
+
+function Line({ l }: { l: TaskLine }) {
+  return (
+    <>
+      <span className={`hud-line${l.done ? ' is-done' : ''}${l.modified ? ' is-modified' : ''}`}>
+        <OsrsIcon item={l.item} /><span className="hud-label">{l.label}</span><span className="hud-count">{l.count}</span>
+      </span>
+      {l.checklist && <DropChecklist {...l.checklist} single={!!l.item} />}
+    </>
+  );
+}
+
+/** multi-room-02: a group's lines by boss, in task order. */
+const bossSections = (group: TaskLine[]): [string, TaskLine[]][] => {
+  const by = new Map<string, TaskLine[]>();
+  for (const l of group) by.set(l.boss ?? '', [...(by.get(l.boss ?? '') ?? []), l]);
+  return [...by];
+};
+
+/**
+ * multi-room-02 MOCK: one boss's part of a multi-boss card. Look A: a header (check box + boss name), the lines, then the
+ * boss's pet as its own dim line. Look B: the pet sits as a small dim icon at the header's right end (a row shorter per boss).
+ */
+function BossSection({ boss, lines, look }: { boss: string; lines: TaskLine[]; look: 'a' | 'b' }) {
+  const done = lines.every((l) => l.done), pet = lines.find((l) => l.pet), petGot = lines.some((l) => l.petGot);
+  return (
+    <span className={`hud-group hud-pick hud-boss-section${done ? ' is-done' : ''}`}>
+      <span className="hud-boss">
+        <CheckBox done={done} /><span className="hud-boss-name">{boss}</span>
+        {look === 'b' && pet?.pet && (
+          <span className={`hud-boss-pet${petGot ? ' is-got' : ''}`} title={`${pet.pet} (pet) fills ${boss}'s part`}><OsrsIcon item={pet.pet} /></span>
+        )}
+      </span>
+      {lines.map((l, i) => <Line key={i} l={l} />)}
+      {look === 'a' && pet?.pet && (
+        <span className={`hud-line hud-pet${petGot ? ' is-done' : ''}`} title={`${pet.pet} fills ${boss}'s part`}>
+          <OsrsIcon item={pet.pet} /><span className="hud-label">or {pet.pet} (pet)</span><span className="hud-count">{petGot ? 1 : 0}/1</span>
+        </span>
+      )}
+    </span>
   );
 }
 

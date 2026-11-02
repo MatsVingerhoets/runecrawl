@@ -13,6 +13,11 @@ export interface TaskLine {
   checklist?: { got: TaskDrop[]; left: number };
   /** The line's one item (owner 2026-10-22, look C): the card shows its OSRS icon, and a checklist row names only who got it. */
   item?: string;
+  /** multi-room-02: the boss this line belongs to — the card groups a multi-boss room's lines into a section per boss. */
+  boss?: string;
+  /** multi-room-02: that boss's pet, which fills only this line; `petGot` once a member has it. */
+  pet?: string;
+  petGot?: boolean;
 }
 
 /** A line gets the drop checklist up to this many drops (owner's example: 4 Zulrah uniques); above it the count says enough,
@@ -32,6 +37,8 @@ export function taskLines(view: TeamView, task: DropTask, base?: DropTask, progr
         modified: was !== undefined && was !== r.count,
         done: requirementMet(r, progress), // multi-room-02: or its boss's pet
         ...(r.items.length === 1 ? { item: r.items[0]! } : {}),
+        ...(r.boss ? { boss: r.boss } : {}),
+        ...(r.pet ? { pet: r.pet, petGot: (progress[norm(r.pet)] ?? 0) >= 1 } : {}),
         ...(drops && !r.points && r.count > 1 && r.count <= CHECKLIST_MAX ? { checklist: { got: drops.filter((d) => items.has(norm(d.item))), left: Math.max(0, r.count - score) } } : {}),
       };
     }),

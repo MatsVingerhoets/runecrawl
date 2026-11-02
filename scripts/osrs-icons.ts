@@ -13,12 +13,13 @@ const OUT = 'client/public/art/osrs';
 const UA = 'RuneCrawl bingo dev (runecrawl-dev.matsv.me)';
 mkdirSync(OUT, { recursive: true });
 
-const EXTRA = ["Vorkath's head", 'Dragonbone necklace', 'Vorki', 'Pet Snakeling'];
+const EXTRA = ["Vorkath's head", 'Dragonbone necklace', 'Vorki', 'Pet Snakeling', 'Callisto cub', 'Venenatis spiderling', "Vet'ion Jr."];
 const names = new Set<string>(EXTRA);
 for (const room of Object.values(placeholderBoard.rooms)) {
   if (!room.task) continue;
   for (const group of room.task.options) for (const r of group) if (r.items.length === 1) names.add(r.items[0]!);
   if (room.task.pet) names.add(room.task.pet);
+  for (const group of room.task.options) for (const r of group) if (r.pet) names.add(r.pet); // multi-room-02: a boss's own pet
 }
 
 let fetched = 0;
