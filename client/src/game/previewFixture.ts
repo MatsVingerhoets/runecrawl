@@ -224,18 +224,20 @@ function walkScene<R, E>(step: number, room: (x: number, y: number, visited: boo
  * Portal kit (art/PORTAL.md): the portal at gameplay scale in three dungeon styles (`/preview?scene=portal`, portal-02)
  * — the ToA kit room and two stand-ins tinted to the CoX (moss) and ToB (crimson) themes. Each labyrinth: a room with a
  * token, the portal room in the middle, the entrance. All rooms discovered (no current room), so no veil or frame
- * covers them.
+ * covers them. portal-links-01 (owner 2026-11-02, "each pair gets a color"): then the board's two Ancient Portal pairs,
+ * its own colour and the second one, in a row below.
  */
-const portalLab = (id: string, name: string, theme: 'toa' | 'cox' | 'tob') => ({ id, name, theme, grid: { cols: 3, rows: 1 } });
+const portalLab = (id: string, name: string, theme: 'toa' | 'cox' | 'tob') => ({ id, name, theme, grid: { cols: 3, rows: 2 } });
 const portalRooms = (lab: string) => [
   { id: `${lab}-a-5`, labyrinth: lab, kind: 'task' as const, name: 'Giant rats: 3 Bones', x: 0, y: 0, visited: true, task: t('Giant rats: 3 Bones', 'Bones', 3) },
   { id: `${lab}-portal-1`, labyrinth: lab, kind: 'task' as const, name: 'Portal', x: 1, y: 0, visited: true, portal: true },
   { id: `${lab}-b-5`, labyrinth: lab, kind: 'start' as const, name: 'Entrance', x: 2, y: 0, visited: true },
+  ...[0, 1].map((pair) => ({ id: `${lab}-ancient-${pair}`, labyrinth: lab, kind: 'ancient-portal' as const, name: 'Ancient Portal', x: pair, y: 1, visited: true, ancientPortal: { awake: true }, portalPair: pair })),
 ];
 export const portalSceneView: TeamView = {
   board: { id: 'portal-scene', name: 'Portal scene', labyrinths: [portalLab('pa', 'Portal — ToA', 'toa'), portalLab('pb', 'Portal — CoX stand-in', 'cox'), portalLab('pc', 'Portal — ToB stand-in', 'tob')] },
   rooms: ['pa', 'pb', 'pc'].flatMap(portalRooms),
-  edges: ['pa', 'pb', 'pc'].flatMap((l) => [{ from: `${l}-a-5`, to: `${l}-portal-1` }, { from: `${l}-portal-1`, to: `${l}-b-5` }]),
+  edges: ['pa', 'pb', 'pc'].flatMap((l) => [{ from: `${l}-a-5`, to: `${l}-portal-1` }, { from: `${l}-portal-1`, to: `${l}-b-5` }, { from: `${l}-a-5`, to: `${l}-ancient-0` }, { from: `${l}-ancient-0`, to: `${l}-ancient-1` }]),
   state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 };
 export const portalSceneTeams: TeamToken[] = ['pa', 'pb', 'pc'].map((l, i) => ({ teamId: `t${i}`, name: 'Team Mats', color: '#e63946', room: `${l}-a-5`, finished: false, roomsVisited: 3 }));

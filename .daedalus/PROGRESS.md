@@ -5,6 +5,12 @@
 
 ## Current focus
 
+### NOW 2026-11-02 — portal-links-01: pair colours (option A) built, waiting on the owner
+- **Done:** each pair its own colour (ToA brown + teal, CoX green + gold, ToB red + amber), incl. the shadow preview; `Room.portalPair` end to end + tests; skyline packer in `scripts/build-atlas.mjs` (the atlas was over 4096 px; 8192 or a 2nd sheet blanked the headless board). Side by side: https://runecrawl-dev.matsv.me/preview?scene=portal (row 2 = the two pair colours, drag right for CoX / ToB).
+- **New ticket:** `boss-portal-special` (todo, owner: after this) — make the boss teleport more special; show options first. Note: the board atlas is ~99 % full (4059 / 4096 px) — new boss-portal frames need room (trim frames or a bigger sheet that the headless renderer survives).
+- **Tests:** shared 300, server 190, client 214 all green — the 5 old client asset failures pass after the atlas rebuild (it was stale on HEAD).
+- **Next:** owner OK on the colours + shadow preview → close portal-links-01; board-size-15x captures (1280 / 1920×950) + owner OK; then boss-portal-special, multi-room-02.
+
 ### NOW 2026-11-01 — portal-links-01 (ticket doing) on top of board-size-15x (doing)
 - **Done:** linked portal pairs end to end (shared engine/view/validator, generator placement + route check, modal text, tests: server 190, shared 300, client 209 + the 5 old asset failures). Seeds 2407 / 3508 / 4609, routes 26 / 27 / 22, 155 Monster Rooms. `scripts/board-seed-scan.ts` finds seeds that keep the tests' board assumptions (+ MIN_ROUTE=22).
 - **Waiting on the owner:** the look of the shadow preview — https://runecrawl-dev.matsv.me/preview?scene=walk&room=sewers-4-4 (stand on the portal, close the modal, zoom out: partner bottom-left). If it reads too dark / too plain: a lighter veil or a portal-tinted glow on the glimpse cell (client fog.ts `scouted`).

@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
-import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ANCIENT_PORTAL_FRAMES, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, PORTAL_FRAMES, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -1040,7 +1040,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           if (part.name.startsWith('content_chest')) scene.chests.set(r.id, { x: o.x + part.x, y: o.y + part.y, w: part.w, h: part.h, sprite: sp, name: part.name }); // anim-01-chest-open
           if (part.shaft) { const g = new Graphics(); sp.parent?.addChild(g); scene.moteObjs.push({ g, tint: darken(0xffffff, dim) }); } // board-hd-06: dust over the rope
         };
-        const cell = roomContent(o, dim, mc, sprites, r.portal ? PORTAL_FRAMES : r.kind === 'ancient-portal' ? ANCIENT_PORTAL_FRAMES[lab.theme] : null, scene.lightObjs, onChest); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
+        const cell = roomContent(o, dim, mc, sprites, r.portal ? PORTAL_FRAMES : r.kind === 'ancient-portal' ? ancientPortalFrames(lab.theme, r.portalPair) : null, scene.lightObjs, onChest); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
         makeInteractive(cell, r);
         contents.addChild(cell);
       }

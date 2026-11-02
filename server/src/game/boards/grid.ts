@@ -342,9 +342,9 @@ function assignKinds(
       return false;
     };
     search();
-    for (const [a, b] of best) {
-      out.set(key(...a), { kind: 'ancient-portal', fields: { portalLink: cellId(spec.id, ...b) } });
-      out.set(key(...b), { kind: 'ancient-portal', fields: { portalLink: cellId(spec.id, ...a) } });
+    for (const [portalPair, [a, b]] of best.entries()) {
+      out.set(key(...a), { kind: 'ancient-portal', fields: { portalLink: cellId(spec.id, ...b), portalPair } });
+      out.set(key(...b), { kind: 'ancient-portal', fields: { portalLink: cellId(spec.id, ...a), portalPair } });
     }
   };
   /** Owner 2026-11-01: no special room next to the entrance (any side, wall or not); chests may be. */

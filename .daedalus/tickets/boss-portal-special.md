@@ -1,0 +1,15 @@
+---
+title: Make the boss teleport portal more special
+status: todo
+created: 2026-11-02
+updated: 2026-11-02
+---
+
+Owner 2026-11-02 (while the Ancient Portal pairs got their own colours): "making the boss portal a bit more special is also needed, but make a ticket for that so we do that after this." The boss teleport is the same purple portal loop as the kit portal (`portal_01`), only its colour sets it apart from the Ancient Portals — it should read as the way to the boss at a glance.
+
+To do first: propose 2–3 directions (e.g. a bigger/ornamented ring, a boss-themed rune ring per board, a stronger glow or a beam) as mocks in a real room, owner picks one before any art is made. Keep it clearly apart from both Ancient Portal pair colours (brown/teal, green/gold, red/amber). Mind the board atlas: it is ~99 % full (4059 of 4096 px after portal-links-01) — new animated frames need space found first (trim transparent margins, drop unused frames, or a sheet setup the headless renderer survives).
+
+Acceptance criteria:
+- [ ] options shown in a real room at gameplay scale, owner picks one
+- [ ] built (scripted or RD with prompt review first), shows on all three boards
+- [ ] checked on screen at 1280 and 1920, owner OK

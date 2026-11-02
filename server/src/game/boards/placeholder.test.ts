@@ -65,8 +65,10 @@ describe('placeholder board', () => {
         const fromStart = walk(l.entry), fromTele = walk(tele);
         const portals = Object.values(board.rooms).filter((r) => r.labyrinth === l.id && r.kind === 'ancient-portal');
         pairs += portals.length / 2;
+        expect(new Set(portals.map((p) => p.portalPair)).size).toBe(portals.length / 2);
         for (const p of portals) {
           const mate = p.portalLink!;
+          expect(board.rooms[mate]!.portalPair).toBe(p.portalPair); // one colour per pair (owner 2026-11-02)
           expect(Math.abs(fromStart.get(p.id)! - fromStart.get(mate)!)).toBeLessThanOrEqual(PORTAL_DEPTH_SPREAD);
           expect(walk(p.id).get(mate)).toBeGreaterThanOrEqual(PORTAL_GAP);
           expect(fromStart.get(p.id)).toBeGreaterThanOrEqual(PORTAL_FROM_START);

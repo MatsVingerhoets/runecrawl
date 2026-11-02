@@ -14997,6 +14997,774 @@
       "$comment": "room-types-16: the Ancient Portal on a tob board, dark red (The Blood Crypts) — portal_01 in grey stone with runes and swirl in the board's colour, frame 31/31; scripts/portal-kit.mjs ancient-tob."
     },
     {
+      "name": "portal_ancient_toa_b_f00",
+      "file": "portal_ancient_toa_b_f00.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 0/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f01",
+      "file": "portal_ancient_toa_b_f01.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 1/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f02",
+      "file": "portal_ancient_toa_b_f02.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 2/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f03",
+      "file": "portal_ancient_toa_b_f03.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 3/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f04",
+      "file": "portal_ancient_toa_b_f04.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 4/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f05",
+      "file": "portal_ancient_toa_b_f05.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 5/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f06",
+      "file": "portal_ancient_toa_b_f06.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 6/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f07",
+      "file": "portal_ancient_toa_b_f07.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 7/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f08",
+      "file": "portal_ancient_toa_b_f08.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 8/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f09",
+      "file": "portal_ancient_toa_b_f09.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 9/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f10",
+      "file": "portal_ancient_toa_b_f10.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 10/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f11",
+      "file": "portal_ancient_toa_b_f11.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 11/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f12",
+      "file": "portal_ancient_toa_b_f12.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 12/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f13",
+      "file": "portal_ancient_toa_b_f13.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 13/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f14",
+      "file": "portal_ancient_toa_b_f14.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 14/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f15",
+      "file": "portal_ancient_toa_b_f15.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 15/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f16",
+      "file": "portal_ancient_toa_b_f16.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 16/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f17",
+      "file": "portal_ancient_toa_b_f17.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 17/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f18",
+      "file": "portal_ancient_toa_b_f18.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 18/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f19",
+      "file": "portal_ancient_toa_b_f19.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 19/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f20",
+      "file": "portal_ancient_toa_b_f20.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 20/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f21",
+      "file": "portal_ancient_toa_b_f21.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 21/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f22",
+      "file": "portal_ancient_toa_b_f22.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 22/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f23",
+      "file": "portal_ancient_toa_b_f23.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 23/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f24",
+      "file": "portal_ancient_toa_b_f24.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 24/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f25",
+      "file": "portal_ancient_toa_b_f25.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 25/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f26",
+      "file": "portal_ancient_toa_b_f26.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 26/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f27",
+      "file": "portal_ancient_toa_b_f27.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 27/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f28",
+      "file": "portal_ancient_toa_b_f28.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 28/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f29",
+      "file": "portal_ancient_toa_b_f29.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 29/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f30",
+      "file": "portal_ancient_toa_b_f30.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 30/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_toa_b_f31",
+      "file": "portal_ancient_toa_b_f31.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a toa board, teal (owner 2026-11-02: each pair its own colour), frame 31/31; scripts/portal-kit.mjs ancient-toa-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f00",
+      "file": "portal_ancient_cox_b_f00.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 0/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f01",
+      "file": "portal_ancient_cox_b_f01.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 1/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f02",
+      "file": "portal_ancient_cox_b_f02.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 2/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f03",
+      "file": "portal_ancient_cox_b_f03.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 3/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f04",
+      "file": "portal_ancient_cox_b_f04.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 4/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f05",
+      "file": "portal_ancient_cox_b_f05.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 5/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f06",
+      "file": "portal_ancient_cox_b_f06.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 6/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f07",
+      "file": "portal_ancient_cox_b_f07.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 7/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f08",
+      "file": "portal_ancient_cox_b_f08.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 8/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f09",
+      "file": "portal_ancient_cox_b_f09.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 9/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f10",
+      "file": "portal_ancient_cox_b_f10.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 10/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f11",
+      "file": "portal_ancient_cox_b_f11.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 11/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f12",
+      "file": "portal_ancient_cox_b_f12.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 12/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f13",
+      "file": "portal_ancient_cox_b_f13.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 13/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f14",
+      "file": "portal_ancient_cox_b_f14.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 14/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f15",
+      "file": "portal_ancient_cox_b_f15.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 15/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f16",
+      "file": "portal_ancient_cox_b_f16.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 16/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f17",
+      "file": "portal_ancient_cox_b_f17.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 17/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f18",
+      "file": "portal_ancient_cox_b_f18.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 18/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f19",
+      "file": "portal_ancient_cox_b_f19.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 19/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f20",
+      "file": "portal_ancient_cox_b_f20.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 20/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f21",
+      "file": "portal_ancient_cox_b_f21.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 21/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f22",
+      "file": "portal_ancient_cox_b_f22.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 22/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f23",
+      "file": "portal_ancient_cox_b_f23.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 23/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f24",
+      "file": "portal_ancient_cox_b_f24.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 24/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f25",
+      "file": "portal_ancient_cox_b_f25.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 25/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f26",
+      "file": "portal_ancient_cox_b_f26.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 26/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f27",
+      "file": "portal_ancient_cox_b_f27.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 27/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f28",
+      "file": "portal_ancient_cox_b_f28.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 28/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f29",
+      "file": "portal_ancient_cox_b_f29.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 29/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f30",
+      "file": "portal_ancient_cox_b_f30.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 30/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_cox_b_f31",
+      "file": "portal_ancient_cox_b_f31.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a cox board, gold (owner 2026-11-02: each pair its own colour), frame 31/31; scripts/portal-kit.mjs ancient-cox-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f00",
+      "file": "portal_ancient_tob_b_f00.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 0/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f01",
+      "file": "portal_ancient_tob_b_f01.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 1/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f02",
+      "file": "portal_ancient_tob_b_f02.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 2/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f03",
+      "file": "portal_ancient_tob_b_f03.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 3/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f04",
+      "file": "portal_ancient_tob_b_f04.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 4/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f05",
+      "file": "portal_ancient_tob_b_f05.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 5/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f06",
+      "file": "portal_ancient_tob_b_f06.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 6/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f07",
+      "file": "portal_ancient_tob_b_f07.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 7/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f08",
+      "file": "portal_ancient_tob_b_f08.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 8/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f09",
+      "file": "portal_ancient_tob_b_f09.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 9/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f10",
+      "file": "portal_ancient_tob_b_f10.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 10/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f11",
+      "file": "portal_ancient_tob_b_f11.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 11/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f12",
+      "file": "portal_ancient_tob_b_f12.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 12/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f13",
+      "file": "portal_ancient_tob_b_f13.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 13/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f14",
+      "file": "portal_ancient_tob_b_f14.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 14/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f15",
+      "file": "portal_ancient_tob_b_f15.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 15/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f16",
+      "file": "portal_ancient_tob_b_f16.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 16/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f17",
+      "file": "portal_ancient_tob_b_f17.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 17/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f18",
+      "file": "portal_ancient_tob_b_f18.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 18/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f19",
+      "file": "portal_ancient_tob_b_f19.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 19/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f20",
+      "file": "portal_ancient_tob_b_f20.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 20/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f21",
+      "file": "portal_ancient_tob_b_f21.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 21/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f22",
+      "file": "portal_ancient_tob_b_f22.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 22/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f23",
+      "file": "portal_ancient_tob_b_f23.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 23/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f24",
+      "file": "portal_ancient_tob_b_f24.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 24/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f25",
+      "file": "portal_ancient_tob_b_f25.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 25/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f26",
+      "file": "portal_ancient_tob_b_f26.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 26/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f27",
+      "file": "portal_ancient_tob_b_f27.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 27/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f28",
+      "file": "portal_ancient_tob_b_f28.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 28/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f29",
+      "file": "portal_ancient_tob_b_f29.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 29/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f30",
+      "file": "portal_ancient_tob_b_f30.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 30/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
+      "name": "portal_ancient_tob_b_f31",
+      "file": "portal_ancient_tob_b_f31.png",
+      "w": 56,
+      "h": 68,
+      "optional": true,
+      "$comment": "portal-links-01: the second Ancient Portal pair on a tob board, amber (owner 2026-11-02: each pair its own colour), frame 31/31; scripts/portal-kit.mjs ancient-tob-b."
+    },
+    {
       "name": "win_chest_closed",
       "file": "win_chest_closed.png",
       "w": 64,

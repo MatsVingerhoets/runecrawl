@@ -66,6 +66,8 @@ export interface RoomView {
   ancientPortal?: { awake: boolean };
   /** portal-links-01: this is the partner of the portal the team stands on, shown as a shadowy preview (kind only). */
   portalGlimpse?: boolean;
+  /** An Ancient Portal's pair (0, 1, …) once its kind is known: each pair has its own swirl colour (owner 2026-11-02). */
+  portalPair?: number;
   /** room-types-11: whether this team has emptied this Sealed Vault. */
   vault?: { looted: boolean };
   /** room-types-14: offerings this team has left here and what each rarity buys (from the rules). */
@@ -247,6 +249,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     if (glimpse.has(id)) view.portalGlimpse = true;
     if (content && r.kind === 'joker') view.joker = { usesLeft: jokerUsesLeft(state, id, rules) };
     if (kindKnown && r.kind === 'teleport') view.portal = true;
+    if (kindKnown && r.kind === 'ancient-portal' && r.portalPair !== undefined) view.portalPair = r.portalPair;
     if (inFog && r.kind === 'boss') view.exitDoor = state.completed.includes(id) ? 'open' : 'sealed';
     return view;
   });

@@ -105,6 +105,7 @@ describe('special room kinds (room-types-01)', () => {
     expect(problems(withRooms([{ kind: 'anvil', task }]))).toMatch(/anvil room s0 must not have a task/);
     expect(problems(withRooms([{ kind: 'ancient-portal' }]))).toMatch(/ancient portal s0 has no partner portal in L1 linking back/);
     expect(problems(withRooms([{ id: 'pa', kind: 'ancient-portal', portalLink: 'pb' }, { id: 'pb', kind: 'ancient-portal', portalLink: 'pc' }, { id: 'pc', kind: 'ancient-portal', portalLink: 'pb' }]))).toMatch(/ancient portal pa has no partner/);
+    expect(problems(withRooms([{ id: 'pa', kind: 'ancient-portal', portalLink: 'pb', portalPair: 0 }, { id: 'pb', kind: 'ancient-portal', portalLink: 'pa', portalPair: 1 }]))).toMatch(/ancient portal pa has no partner/); // the two ends share a colour
     expect(problems(withRooms([{ kind: 'hall', hall }, { kind: 'hall', hall }]))).toMatch(/2 hall rooms, at most 1/);
     expect(problems(withRooms([{ kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }, { kind: 'crypt', crypt: { task: simpleTask('Crypt: 8 Big bones', 'Big bones', 8) } }], 'rune:bone'))).toMatch(/2 crypt rooms, at most 1/);
   });

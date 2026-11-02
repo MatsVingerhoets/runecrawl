@@ -122,24 +122,53 @@ export function colorize(img, ramp) {
   return out;
 }
 
-/** Shelf packer: frames sorted by height, rows filled left to right, power-of-two sheet. */
+/**
+ * Skyline packer, power-of-two sheet: frames sorted by height, each placed where its bottom lands highest (leftmost on a
+ * tie), so short frames fill the space beside and under taller ones. portal-links-01 (2026-11-02): the old shelf packer
+ * needed 4351 px for the second portal colour; an 8192-px sheet (and a third sheet) left the board blank in the capture
+ * browser, so the board stays one 1024 × 4096 sheet — this packs it into ~4054 px.
+ */
 export function pack(frames, maxWidth = 1024, padding = 1) {
   const order = [...frames].sort((a, b) => b.img.height - a.img.height || b.img.width - a.img.width);
-  let x = padding;
-  let y = padding;
-  let rowH = 0;
+  /** the top edge of the packed area, as segments left to right (x, y = first free row, w) */
+  let sky = [{ x: padding, y: padding, w: maxWidth - padding }];
   const placed = [];
+  let height = padding;
   for (const f of order) {
-    if (x + f.img.width + padding > maxWidth) {
-      x = padding;
-      y += rowH + padding;
-      rowH = 0;
+    const fw = f.img.width + padding;
+    const fh = f.img.height + padding;
+    let best = null;
+    for (let i = 0; i < sky.length; i++) {
+      const x = sky[i].x;
+      if (x + fw > maxWidth) break;
+      let y = 0;
+      let left = fw;
+      for (let j = i; left > 0 && j < sky.length; j++) {
+        y = Math.max(y, sky[j].y);
+        left -= sky[j].w;
+      }
+      if (left <= 0 && (!best || y < best.y)) best = { x, y };
     }
-    placed.push({ ...f, x, y });
-    x += f.img.width + padding;
-    rowH = Math.max(rowH, f.img.height);
+    if (!best) throw new Error(`${f.name} (${f.img.width} px) is wider than the ${maxWidth}-px sheet`);
+    placed.push({ ...f, x: best.x, y: best.y });
+    height = Math.max(height, best.y + fh);
+    const next = [];
+    for (const s of sky) {
+      if (s.x + s.w <= best.x || s.x >= best.x + fw) next.push(s);
+      else {
+        if (s.x < best.x) next.push({ x: s.x, y: s.y, w: best.x - s.x });
+        if (s.x + s.w > best.x + fw) next.push({ x: best.x + fw, y: s.y, w: s.x + s.w - best.x - fw });
+      }
+    }
+    next.push({ x: best.x, y: best.y + fh, w: fw });
+    next.sort((a, b) => a.x - b.x);
+    sky = [];
+    for (const s of next) {
+      const last = sky[sky.length - 1];
+      if (last && last.y === s.y && last.x + last.w === s.x) last.w += s.w;
+      else sky.push({ ...s });
+    }
   }
-  const height = y + rowH + padding;
   const size = Math.max(64, 2 ** Math.ceil(Math.log2(height)));
   const width = Math.min(maxWidth, Math.max(64, 2 ** Math.ceil(Math.log2(Math.max(...placed.map((p) => p.x + p.img.width + padding))))));
   const sheet = blank(width, size);

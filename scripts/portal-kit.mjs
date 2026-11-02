@@ -12,6 +12,7 @@
 // frames at 16 fps = a 2-s loop (the swirl repeats every 16 frames = 1 s; the float, rune light and glow once per loop). Palette: violet / purple / muted magenta + one pale lilac highlight, no theme colours.
 // Usage: node scripts/portal-kit.mjs → art/gen/portal_01_f00.png … portal_01_f31.png
 //        node scripts/portal-kit.mjs ancient-<toa|cox|tob> → art/gen/portal_ancient_<theme>_f00.png … (room-types-16: the Ancient Portal per board theme)
+//        node scripts/portal-kit.mjs ancient-<theme>-b → art/gen/portal_ancient_<theme>_b_f00.png … (portal-links-01: the second pair's colour)
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -32,9 +33,17 @@ export const ANCIENT = {
   cox: { ...STONE, rune: '#3f9c84', runeLit: '#74c9ad', runePeak: '#d2f2e6', swirl: ['#0f2b28', '#17423c', '#205f52', '#2f7f6a', '#57ab90', '#c2ead8'], glow: '#3f9c84' }, // deep jade → jade → pale mint
   tob: { ...STONE, rune: '#a03238', runeLit: '#cf5a5a', runePeak: '#f2c9c2', swirl: ['#2a0a0c', '#430f14', '#62161c', '#842028', '#a8363c', '#e8b0a8'], glow: '#8a2a30' }, // near-black red → blood red → pale rose
 };
-const THEME = /^ancient-(toa|cox|tob)$/.exec(process.argv[2] ?? '')?.[1];
-const VARIANT = THEME ? `ancient_${THEME}` : '01';
-const PAL = THEME ? ANCIENT[THEME] : PORTAL;
+/** portal-links-01 (owner 2026-11-02, "each pair gets a color"): the board's second pair of Ancient Portals swirls in a
+ * second colour — teal on the brown board, gold on the green, amber on the red — clear of the board colour and of the
+ * boss teleport's purple. */
+export const ANCIENT_B = {
+  toa: { ...STONE, rune: '#3f8f8c', runeLit: '#6cbcb6', runePeak: '#d4f0ec', swirl: ['#0c2626', '#123b3c', '#1b5656', '#287372', '#3f9894', '#bfe8e2'], glow: '#3a8682' }, // deep teal → teal → pale aqua
+  cox: { ...STONE, rune: '#b8913a', runeLit: '#dcb85e', runePeak: '#f6e8b8', swirl: ['#2a200a', '#433310', '#614a18', '#846626', '#ad8a38', '#efdca0'], glow: '#a07c30' }, // dark bronze → gold → pale straw
+  tob: { ...STONE, rune: '#c27a2c', runeLit: '#e3a352', runePeak: '#f8dcb0', swirl: ['#2c1606', '#46230a', '#653410', '#88481a', '#b06a28', '#f0c890'], glow: '#a8662a' }, // burnt umber → amber → pale peach
+};
+const [, THEME, SECOND] = /^ancient-(toa|cox|tob)(-b)?$/.exec(process.argv[2] ?? '') ?? [];
+const VARIANT = THEME ? `ancient_${THEME}${SECOND ? '_b' : ''}` : '01';
+const PAL = THEME ? (SECOND ? ANCIENT_B : ANCIENT)[THEME] : PORTAL;
 const S = 28, H = 34, CX = (S - 1) / 2, REST_Y = 16.5, LIFT = 3, R_OUT = 11.6, R_IN = 8.8, FRAMES = 32;
 /** The ring's centre at rest, authored px inside the frame (the renderer anchors the portal here). */
 export const PORTAL_REST = { x: CX, y: REST_Y };

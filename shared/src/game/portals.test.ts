@@ -8,8 +8,8 @@ import { buildTeamView } from './view.js';
 /** tinyBoard with 'chest' an Ancient Portal next to 'a' linked to 'p4' out of sight, an unlinked 'p2' next to the start, and 'p3' in L2. */
 const board: Board = (() => {
   const b = tinyBoard();
-  b.rooms.chest = { ...b.rooms.chest!, kind: 'ancient-portal', chest: undefined, portalLink: 'p4' };
-  b.rooms.p4 = { id: 'p4', labyrinth: 'L1', kind: 'ancient-portal', name: 'Ancient Portal', x: 6, y: 6, portalLink: 'chest' };
+  b.rooms.chest = { ...b.rooms.chest!, kind: 'ancient-portal', chest: undefined, portalLink: 'p4', portalPair: 1 };
+  b.rooms.p4 = { id: 'p4', labyrinth: 'L1', kind: 'ancient-portal', name: 'Ancient Portal', x: 6, y: 6, portalLink: 'chest', portalPair: 1 };
   b.rooms.p2 = { id: 'p2', labyrinth: 'L1', kind: 'ancient-portal', name: 'Ancient Portal', x: 0, y: 1 };
   b.rooms.p3 = { id: 'p3', labyrinth: 'L2', kind: 'ancient-portal', name: 'Ancient Portal', x: 4, y: 1 };
   b.edges.push({ from: 'start', to: 'p2' }, { from: 'b', to: 'p3' });
@@ -56,7 +56,7 @@ describe('Ancient Portals (room-types-15, linked pairs: portal-links-01)', () =>
     const v = buildTeamView(board, atChest, []);
     expect(v.rooms.find((r) => r.id === 'chest')?.ancientPortal).toEqual({ awake: true });
     expect(v.state.portalTargets).toEqual(['p4']);
-    expect(v.rooms.find((r) => r.id === 'p4')).toMatchObject({ portalGlimpse: true, kind: 'ancient-portal', intel: { kind: true }, name: '', visited: false });
+    expect(v.rooms.find((r) => r.id === 'p4')).toMatchObject({ portalGlimpse: true, kind: 'ancient-portal', portalPair: 1, intel: { kind: true }, name: '', visited: false }); // the shadow shows its pair's colour
     const off = buildTeamView(board, walk(atChest, 'a'), []);
     expect(off.state.portalTargets).toEqual([]);
     expect(off.rooms.find((r) => r.id === 'p4')).toBeUndefined();

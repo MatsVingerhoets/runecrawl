@@ -71,6 +71,8 @@ export interface Room {
   caBonus?: { caId: string };
   /** An Ancient Portal's partner (portal-links-01, owner 2026-11-01): the two travel to each other, both ways. */
   portalLink?: RoomId;
+  /** Which pair the portal belongs to (0, 1, …), so each pair draws in its own colour (owner 2026-11-02). */
+  portalPair?: number;
 }
 
 export interface Door {
