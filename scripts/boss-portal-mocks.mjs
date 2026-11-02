@@ -8,6 +8,8 @@
 //      (ToA the Warden's mask, CoX Olm, ToB Verzik), three gems at the other points
 // Not game art: strips for the preview page only. Usage: node scripts/boss-portal-mocks.mjs →
 // client/public/boss-portal/<option>.png (frames left to right) + options.json (frame size, anchor = ring centre at rest).
+// node scripts/boss-portal-mocks.mjs game → art/gen/portal_boss_f00…f31.png + portal_boss_shadow_0…6.png: the approved A + B for
+// the board, at ½ size (see below).
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import { PORTAL } from './portal-kit.mjs';
@@ -43,7 +45,7 @@ const BOSS = {
 /**
  * One frame of a portal at screen size. cfg: authored canvas S × H, ring centre (CX, REST_Y), radii, palette, extras.
  */
-function frame(f, cfg) {
+function frame(f, cfg, layers = false) {
   const { S, H, CX, REST_Y, R_OUT, R_IN, pal } = cfg;
   const loop = (f / FRAMES) * 2 * Math.PI, phase = (f / 16) * 2 * Math.PI;
   const liftPx = Math.round(LIFT * 2 * (0.5 - 0.5 * Math.cos(loop)));
@@ -86,6 +88,7 @@ function frame(f, cfg) {
   }
   if (cfg.crown) crown(put, cfg, loop);
   if (cfg.boss) bossFace(put, cfg, loop);
+  if (layers) return { shadow: sh.png, ring: ring.png, liftPx };
   // double (nearest), the ring layer lifted, over the shadow
   const W2 = S * 2, H2 = H * 2, out = new PNG({ width: W2, height: H2 });
   for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
@@ -116,8 +119,9 @@ function crown(put, { CX, REST_Y, R_OUT }, loop) {
 }
 
 /** B: a column of purple light rising from the swirl, bands of brighter light running up it, sparks drifting up. */
-function beam(put, { CX, REST_Y, R_IN }, f) {
-  const top = 1, from = REST_Y - R_IN, len = from - top;
+function beam(put, cfg, f) {
+  const { CX, REST_Y, R_IN } = cfg;
+  const top = cfg.beamTop ?? 1, from = REST_Y - R_IN, len = from - top;
   for (let y = top; y < REST_Y; y++) {
     const u = Math.max(0, (from - y) / len); // 0 at the ring's top edge, 1 at the top
     const half = R_IN * (0.95 - 0.3 * u) + 2;
@@ -161,6 +165,29 @@ const OPTIONS = {
   ...Object.fromEntries(Object.entries(BOSS).map(([t, boss]) => [`c-${t}`, { ...KIT, S: 30, CX: 14.5, H: 38, REST_Y: 20.5, pal: { ...PORTAL, rim: boss.rim, rimLit: boss.rimLit, rimShade: boss.rimShade, outline: boss.outline }, boss }])),
 };
 
+if (process.argv[2] === 'game') {
+  // owner 2026-11-02: "the A+B looks fucking sick" → the boss teleport on the board. The frames are stored at the authored ½
+  // size as two layers, the board doubles them and floats the ring in whole screen px over its shadow (roomKit BOSS_PORTAL),
+  // so the result is these mocks pixel for pixel at a quarter of the atlas space: portal_boss_f00…f31 = ring + beam, unlifted;
+  // portal_boss_shadow_0…6 = the floor shadow at each lift (screen px). The top 6 rows of the mock's canvas are cut (the beam
+  // ends at the room's top edge at rest, as on the preview page).
+  const cfg = OPTIONS.ab, CROP = 6; // render the mock's canvas exactly (its dither and light bands follow the row), then drop the top rows
+  const crop = (png) => {
+    const out = new PNG({ width: png.width, height: png.height - CROP });
+    png.data.copy(out.data, 0, CROP * png.width * 4);
+    return out;
+  };
+  fs.mkdirSync('art/gen', { recursive: true });
+  const shadows = new Map();
+  for (let f = 0; f < FRAMES; f++) {
+    const { shadow, ring, liftPx } = frame(f, cfg, true);
+    fs.writeFileSync(`art/gen/portal_boss_f${String(f).padStart(2, '0')}.png`, PNG.sync.write(crop(ring)));
+    if (!shadows.has(liftPx)) shadows.set(liftPx, crop(shadow));
+  }
+  for (const [k, png] of shadows) fs.writeFileSync(`art/gen/portal_boss_shadow_${k}.png`, PNG.sync.write(png));
+  console.log(`wrote portal_boss_f00…f${FRAMES - 1} + shadow_${[...shadows.keys()].sort().join('/')} (${cfg.S}×${cfg.H - CROP} authored, ring centre at rest ${cfg.CX}, ${cfg.REST_Y - CROP})`);
+  process.exit(0);
+}
 const dir = 'client/public/boss-portal';
 fs.mkdirSync(dir, { recursive: true });
 const meta = {};

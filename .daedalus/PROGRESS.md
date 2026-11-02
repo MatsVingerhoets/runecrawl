@@ -5,11 +5,11 @@
 
 ## Current focus
 
-### NOW 2026-11-02 — portal-links-01 DONE (owner: "they look great"); next: boss-portal-special options
+### NOW 2026-11-02 — portal-links-01, board-size-15x, boss-portal-special all DONE
 - **Done:** each pair its own colour (ToA brown + teal, CoX green + gold, ToB red + amber), incl. the shadow preview; `Room.portalPair` end to end + tests; skyline packer in `scripts/build-atlas.mjs` (the atlas was over 4096 px; 8192 or a 2nd sheet blanked the headless board). Side by side: https://runecrawl-dev.matsv.me/preview?scene=portal (row 2 = the two pair colours, drag right for CoX / ToB).
 - **New ticket:** `boss-portal-special` (todo, owner: after this) — make the boss teleport more special; show options first. Note: the board atlas is ~99 % full (4059 / 4096 px) — new boss-portal frames need room (trim frames or a bigger sheet that the headless renderer survives).
 - **Tests:** shared 300, server 190, client 214 all green — the 5 old client asset failures pass after the atlas rebuild (it was stale on HEAD).
-- **Boss portal (ticket doing):** mocks of A / B / C + A+B (owner asked to combine) live at https://runecrawl-dev.matsv.me/boss-portal/index.html (`node scripts/boss-portal-mocks.mjs`). **Next:** owner picks → build it properly (atlas ~99 % full: free space first); board-size-15x DONE (owner: "i really like the bigger board") (1280 / 1920×950) + owner OK; then boss-portal-special, multi-room-02.
+- **Boss portal DONE:** A + B on the board (owner: "looks fucking sick"), ½-size layers doubled + floated in `bossPortal()` (PixiBoard), identical to the mock; atlas 4018 / 4096. **Next:** multi-room-02 engine, multi-room-03 barrier emblem, task-pool-02-load-into-game.
 
 ### NOW 2026-11-01 — portal-links-01 (ticket doing) on top of board-size-15x (doing)
 - **Done:** linked portal pairs end to end (shared engine/view/validator, generator placement + route check, modal text, tests: server 190, shared 300, client 209 + the 5 old asset failures). Seeds 2407 / 3508 / 4609, routes 26 / 27 / 22, 155 Monster Rooms. `scripts/board-seed-scan.ts` finds seeds that keep the tests' board assumptions (+ MIN_ROUTE=22).

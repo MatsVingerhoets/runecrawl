@@ -395,8 +395,24 @@ export const PORTAL_RING = 48;
 /** Where the ring's centre sits inside a frame when the portal is at rest (lowest), screen px. */
 export const PORTAL_REST = { x: 28, y: 34 } as const;
 export const PORTAL_LIFT = 6;
+/** The kit portal's loop (portal_01). Since boss-portal-special the boss teleport draws BOSS_PORTAL; portal_01 left the atlas. */
 export const PORTAL_FRAMES = Array.from({ length: 32 }, (_, f) => `portal_01_f${String(f).padStart(2, '0')}`);
 export const PORTAL_FPS = 16;
+/** The float of every portal loop at frame f of 32: 0 → PORTAL_LIFT → 0 whole screen px on an eased cosine (portal-kit.mjs). */
+export const portalLift = (f: number): number => Math.round(PORTAL_LIFT * (0.5 - 0.5 * Math.cos((f / 32) * 2 * Math.PI)));
+/**
+ * boss-portal-special (owner 2026-11-02: "the A+B looks fucking sick"): the boss teleport — a bigger black-stone ring with
+ * gold trim and four gold crown points around the purple swirl, a beam of light with sparks rising from it. Stored at ½
+ * size in two layers (`scripts/boss-portal-mocks.mjs game`): the board doubles them and floats the ring over its shadow
+ * in whole screen px (`portalLift`) — the approved mock pixel for pixel, at a quarter of the atlas space.
+ */
+export const BOSS_PORTAL = {
+  ring: Array.from({ length: 32 }, (_, f) => `portal_boss_f${String(f).padStart(2, '0')}`),
+  shadow: Array.from({ length: PORTAL_LIFT + 1 }, (_, k) => `portal_boss_shadow_${k}`),
+  scale: 2,
+  /** the ring's centre at rest inside a doubled frame, screen px (authored 19.5, 28.5): the beam's top at the room's top edge */
+  rest: { x: 40, y: 58 },
+} as const;
 /** room-types-16: the Ancient Portal — the same loop in grey stone, runes and swirl in its board's colour (owner 2026-10-16:
  * brownish ToA, green CoX, dark red ToB; `scripts/portal-kit.mjs ancient-<theme>`). */
 export const ANCIENT_PORTAL_FRAMES: Record<LabyrinthTheme, string[]> = Object.fromEntries((['toa', 'cox', 'tob'] as const).map((t) => [t, Array.from({ length: 32 }, (_, f) => `portal_ancient_${t}_f${String(f).padStart(2, '0')}`)])) as Record<LabyrinthTheme, string[]>;

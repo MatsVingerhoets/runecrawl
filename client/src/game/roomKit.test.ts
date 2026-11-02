@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { ENTRANCE_ROPE, ROPE_AT } from './entranceShaft';
-import { DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BRAZIER_FRAMES, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BRAZIER_FRAMES, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_PORTAL, PORTAL_CENTRE, portalLift, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -563,5 +563,20 @@ describe('Warden defeat (board-hd-08: core overload)', () => {
       expect(debrisAt(p, 4000, 30)).toEqual(debrisAt(p, 9000, 30));
       if (p.ember) expect(debrisAt(p, p.life, 30).alpha).toBe(0);
     }
+  });
+});
+
+describe('boss portal (boss-portal-special): ½-size layers, doubled and floated by the board', () => {
+  it('floats like every portal: 0 → 6 → 0 whole screen px over the 32-frame loop', () => {
+    const lifts = Array.from({ length: 32 }, (_, f) => portalLift(f));
+    expect(lifts[0]).toBe(0);
+    expect(lifts[16]).toBe(PORTAL_LIFT);
+    expect(lifts.every((l) => Number.isInteger(l) && l >= 0 && l <= PORTAL_LIFT)).toBe(true);
+    expect(BOSS_PORTAL.shadow).toHaveLength(PORTAL_LIFT + 1); // a shadow for every lift
+  });
+  it('keeps its ring on the room centre and its frame inside the room at rest (the beam ends at the top edge)', () => {
+    expect(BOSS_PORTAL.ring).toHaveLength(32);
+    expect(PORTAL_CENTRE.x - BOSS_PORTAL.rest.x + (40 * BOSS_PORTAL.scale) / 2).toBe(CELL / 2);
+    expect(PORTAL_CENTRE.y - BOSS_PORTAL.rest.y).toBeGreaterThanOrEqual(0);
   });
 });

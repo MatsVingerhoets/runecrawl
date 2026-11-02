@@ -13973,260 +13973,316 @@
       "$comment": "Marker kit ticket 1 (art/CONTENT-KIT.md, ui_marker_*): one-way passage arrow pointing east, rotated per direction by the renderer, on the corridor centre; authored by scripts/marker-kit.mjs (10×9 authored)."
     },
     {
-      "name": "portal_01_f00",
-      "file": "portal_01_f00.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f00",
+      "file": "portal_boss_f00.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 0/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 0/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f01",
-      "file": "portal_01_f01.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f01",
+      "file": "portal_boss_f01.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 1/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 1/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f02",
-      "file": "portal_01_f02.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f02",
+      "file": "portal_boss_f02.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 2/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 2/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f03",
-      "file": "portal_01_f03.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f03",
+      "file": "portal_boss_f03.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 3/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 3/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f04",
-      "file": "portal_01_f04.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f04",
+      "file": "portal_boss_f04.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 4/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 4/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f05",
-      "file": "portal_01_f05.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f05",
+      "file": "portal_boss_f05.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 5/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 5/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f06",
-      "file": "portal_01_f06.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f06",
+      "file": "portal_boss_f06.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 6/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 6/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f07",
-      "file": "portal_01_f07.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f07",
+      "file": "portal_boss_f07.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 7/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 7/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f08",
-      "file": "portal_01_f08.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f08",
+      "file": "portal_boss_f08.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 8/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 8/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f09",
-      "file": "portal_01_f09.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f09",
+      "file": "portal_boss_f09.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 9/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 9/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f10",
-      "file": "portal_01_f10.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f10",
+      "file": "portal_boss_f10.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 10/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 10/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f11",
-      "file": "portal_01_f11.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f11",
+      "file": "portal_boss_f11.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 11/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 11/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f12",
-      "file": "portal_01_f12.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f12",
+      "file": "portal_boss_f12.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 12/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 12/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f13",
-      "file": "portal_01_f13.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f13",
+      "file": "portal_boss_f13.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 13/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 13/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f14",
-      "file": "portal_01_f14.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f14",
+      "file": "portal_boss_f14.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 14/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 14/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f15",
-      "file": "portal_01_f15.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f15",
+      "file": "portal_boss_f15.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 15/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 15/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f16",
-      "file": "portal_01_f16.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f16",
+      "file": "portal_boss_f16.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 16/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 16/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f17",
-      "file": "portal_01_f17.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f17",
+      "file": "portal_boss_f17.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 17/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 17/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f18",
-      "file": "portal_01_f18.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f18",
+      "file": "portal_boss_f18.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 18/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 18/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f19",
-      "file": "portal_01_f19.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f19",
+      "file": "portal_boss_f19.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 19/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 19/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f20",
-      "file": "portal_01_f20.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f20",
+      "file": "portal_boss_f20.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 20/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 20/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f21",
-      "file": "portal_01_f21.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f21",
+      "file": "portal_boss_f21.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 21/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 21/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f22",
-      "file": "portal_01_f22.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f22",
+      "file": "portal_boss_f22.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 22/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 22/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f23",
-      "file": "portal_01_f23.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f23",
+      "file": "portal_boss_f23.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 23/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 23/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f24",
-      "file": "portal_01_f24.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f24",
+      "file": "portal_boss_f24.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 24/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 24/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f25",
-      "file": "portal_01_f25.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f25",
+      "file": "portal_boss_f25.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 25/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 25/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f26",
-      "file": "portal_01_f26.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f26",
+      "file": "portal_boss_f26.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 26/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 26/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f27",
-      "file": "portal_01_f27.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f27",
+      "file": "portal_boss_f27.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 27/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 27/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f28",
-      "file": "portal_01_f28.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f28",
+      "file": "portal_boss_f28.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 28/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 28/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f29",
-      "file": "portal_01_f29.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f29",
+      "file": "portal_boss_f29.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 29/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 29/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f30",
-      "file": "portal_01_f30.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f30",
+      "file": "portal_boss_f30.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 30/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 30/31; scripts/boss-portal-mocks.mjs game."
     },
     {
-      "name": "portal_01_f31",
-      "file": "portal_01_f31.png",
-      "w": 56,
-      "h": 68,
+      "name": "portal_boss_f31",
+      "file": "portal_boss_f31.png",
+      "w": 40,
+      "h": 50,
       "optional": true,
-      "$comment": "Portal kit 1 (art/PORTAL.md): theme-neutral rune ring with a swirling centre, floating over its shadow, frame 31/31 of a 2-s loop at 16 fps; baked at screen size (authored ½, doubled, lifted in 1-px steps); scripts/portal-kit.mjs."
+      "$comment": "boss-portal-special: the boss teleport (owner 2026-11-02 \"the A+B looks fucking sick\", replaces portal_01) — black stone ring, gold trim and crown points, purple swirl, a beam with sparks; ring layer at ½ size, unlifted (the board doubles it and floats it), frame 31/31; scripts/boss-portal-mocks.mjs game."
+    },
+    {
+      "name": "portal_boss_shadow_0",
+      "file": "portal_boss_shadow_0.png",
+      "w": 40,
+      "h": 50,
+      "optional": true,
+      "$comment": "boss-portal-special: the boss teleport floor shadow at a lift of 0 screen px, ½ size; scripts/boss-portal-mocks.mjs game."
+    },
+    {
+      "name": "portal_boss_shadow_1",
+      "file": "portal_boss_shadow_1.png",
+      "w": 40,
+      "h": 50,
+      "optional": true,
+      "$comment": "boss-portal-special: the boss teleport floor shadow at a lift of 1 screen px, ½ size; scripts/boss-portal-mocks.mjs game."
+    },
+    {
+      "name": "portal_boss_shadow_2",
+      "file": "portal_boss_shadow_2.png",
+      "w": 40,
+      "h": 50,
+      "optional": true,
+      "$comment": "boss-portal-special: the boss teleport floor shadow at a lift of 2 screen px, ½ size; scripts/boss-portal-mocks.mjs game."
+    },
+    {
+      "name": "portal_boss_shadow_3",
+      "file": "portal_boss_shadow_3.png",
+      "w": 40,
+      "h": 50,
+      "optional": true,
+      "$comment": "boss-portal-special: the boss teleport floor shadow at a lift of 3 screen px, ½ size; scripts/boss-portal-mocks.mjs game."
+    },
+    {
+      "name": "portal_boss_shadow_4",
+      "file": "portal_boss_shadow_4.png",
+      "w": 40,
+      "h": 50,
+      "optional": true,
+      "$comment": "boss-portal-special: the boss teleport floor shadow at a lift of 4 screen px, ½ size; scripts/boss-portal-mocks.mjs game."
+    },
+    {
+      "name": "portal_boss_shadow_5",
+      "file": "portal_boss_shadow_5.png",
+      "w": 40,
+      "h": 50,
+      "optional": true,
+      "$comment": "boss-portal-special: the boss teleport floor shadow at a lift of 5 screen px, ½ size; scripts/boss-portal-mocks.mjs game."
+    },
+    {
+      "name": "portal_boss_shadow_6",
+      "file": "portal_boss_shadow_6.png",
+      "w": 40,
+      "h": 50,
+      "optional": true,
+      "$comment": "boss-portal-special: the boss teleport floor shadow at a lift of 6 screen px, ½ size; scripts/boss-portal-mocks.mjs game."
     },
     {
       "name": "portal_ancient_toa_f00",
