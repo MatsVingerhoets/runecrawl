@@ -42,6 +42,8 @@ export function parseDinkPayload(raw: unknown): DinkParse {
   const p = raw as Record<string, unknown>;
   const type = typeof p.type === 'string' ? p.type : '';
   if (!type) return { kind: 'invalid', reason: 'missing type' };
+  // task-pool-03: CLUE stays ignored — Dink's loot notifier already reports a casket's reward ("Include Clue Loot", on by
+  // default), so counting the CLUE notification too would count every casket twice
   if (type !== 'LOOT' && type !== 'COMBAT_ACHIEVEMENT' && type !== 'KILL_COUNT' && type !== 'PET') return { kind: 'other', type };
   const playerName = str(p.playerName);
   if (!playerName) return { kind: 'invalid', reason: 'missing playerName' };

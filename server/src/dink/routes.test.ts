@@ -126,6 +126,19 @@ describe.skipIf(!handle)('Dink webhook', () => {
     expect(rows[0]!.raw).not.toHaveProperty('file');
   });
 
+  it('counts clue casket loot from the loot notifier and ignores the CLUE notification of the same casket (task-pool-03: never twice)', async () => {
+    const third = countTaskRoom(placeholderBoard, 3, [countCell, countTaskRoom(placeholderBoard, 3, [countCell])]); // not the replay test's room
+    const want = placeholderBoard.rooms[third]!.task!.options[0]![0]!.items[0]!;
+    const row = (await handle!.db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
+    await handle!.db.update(schema.teamState).set({ state: { ...row.state, currentRoom: third, currentRoomDone: false, progress: {}, visited: [...row.state.visited, third] } }).where(eq(schema.teamState.teamId, teamId));
+    const items = [{ id: 1, quantity: 1, priceEach: 10, name: want }];
+    const casket = { ...loot, extra: { ...loot.extra, items, source: 'Reward casket (easy)', category: 'EVENT', killCount: 41 } };
+    expect((await app.inject({ method: 'POST', url: url(), payload: casket })).json()).toMatchObject({ counted: [{ name: want, quantity: 1, tracker: 'room' }] });
+    const clue = { type: 'CLUE', playerName: 'TheMatss', extra: { clueType: 'Easy', numberCompleted: 41, items } };
+    expect((await app.inject({ method: 'POST', url: url(), payload: clue })).json()).toEqual({ ignored: 'notification type CLUE' });
+    expect((await handle!.db.select().from(schema.drops).where(eq(schema.drops.teamId, teamId))).filter((d) => d.tileId === third)).toHaveLength(1);
+  });
+
   it('counts the same webhook once: a Dink retry inside the replay window changes nothing', async () => {
     // back to an open room so there is something to count
     const second = countTaskRoom(placeholderBoard, 3, [countCell]); // two kills in, still open

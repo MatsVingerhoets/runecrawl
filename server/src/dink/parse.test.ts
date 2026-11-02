@@ -40,6 +40,9 @@ describe('parseDinkPayload', () => {
     });
     expect(parseDinkPayload({ type: 'PET', playerName: 'TheMatss', extra: {} }).kind).toBe('other'); // Dink could not tell which pet
   });
+  it('ignores a CLUE notification: the loot notifier already reports the casket (task-pool-03, Dink "Include Clue Loot" default on)', () => {
+    expect(parseDinkPayload({ type: 'CLUE', playerName: 'TheMatss', extra: { clueType: 'Beginner', items: [{ id: 1, quantity: 1, name: 'Mole slippers' }] } })).toEqual({ kind: 'other', type: 'CLUE' });
+  });
   it('flags other notification types and garbage', () => {
     expect(parseDinkPayload({ type: 'LEVEL', playerName: 'x' })).toEqual({ kind: 'other', type: 'LEVEL' });
     expect(parseDinkPayload('nope').kind).toBe('invalid');

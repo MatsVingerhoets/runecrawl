@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const { tasks, families, bosses } = JSON.parse(execFileSync('node', ['scripts/task-pool-sim.mjs', 'export'], { maxBuffer: 64 << 20 }).toString());
+/** task-pool-03: each clue tier's real collection log (scripts/clue-logs-fetch.mjs) — the sim's numbered groups stand for it. */
+const CLUE_LOGS = JSON.parse(fs.readFileSync('scripts/clue-logs.json', 'utf8'));
 const status = JSON.parse(fs.readFileSync('art/task-pool-status.json', 'utf8'));
 const members = (k) => families[k]?.members ?? [k];
 const itemsOf = (k) => [...Object.keys(bosses[k].drops), ...(bosses[k].set?.pieces ?? []), ...(bosses[k].vestige ? [bosses[k].vestige.item] : [])];
@@ -22,10 +24,18 @@ const petField = (pets) => (pets.length === 1 ? { pet: pets[0] } : pets.length ?
 const unapproved = tasks.filter((t) => !/approved/i.test(String(status[t.id]?.status ?? status[t.id] ?? '')));
 if (unapproved.length) throw new Error(`not approved in the review sheet: ${unapproved.map((t) => t.id).join(', ')}`);
 
+/** A clue log line (the sim's `clueLog`: the tier's whole drop list) → the tier's real log; real names stay as they are. */
+const realItems = (t, r) => {
+  const log = CLUE_LOGS[t.boss];
+  if (!log || r.items.join() !== itemsOf(t.boss).join()) return r.items;
+  return log;
+};
+/** The card's line name: a clue log line gets a short one (the card title already names the tier). */
+const labelOf = (t, r) => (CLUE_LOGS[t.boss] && realItems(t, r) !== r.items ? (r.distinct ? 'Different log items' : 'Any log item') : r.label);
 const req = (t, r) => ({
-  items: r.items,
+  items: realItems(t, r),
   count: r.count,
-  ...(r.label ? { label: r.label } : {}),
+  ...(labelOf(t, r) ? { label: labelOf(t, r) } : {}),
   ...(r.distinct ? { distinct: true } : {}),
   ...(r.bosses ? { sources: Object.fromEntries(members(t.boss).map((k) => [bossName(k), r.items.filter((n) => itemsOf(k).includes(n))]).filter(([, l]) => l.length)) } : {}),
   ...(r.from ? { boss: bossName(r.from) } : {}),
@@ -43,17 +53,12 @@ const game = (t) => {
   };
 };
 
-/**
- * Not in the game yet: the clue tasks. Their logs are simulated as numbered groups ("Easy unique 12"), not the wiki's
- * item names, and Dink reports clue rewards as CLUE notifications, which the webhook does not count yet.
- */
-const NOT_IN_GAME = (t) => t.boss.startsWith('clue');
-const playable = tasks.filter((t) => !NOT_IN_GAME(t));
-console.log(`left out (clue logs not real item names yet): ${tasks.filter(NOT_IN_GAME).map((t) => t.id).join(', ')}`);
+const playable = tasks;
+for (const t of tasks) if (CLUE_LOGS[t.boss]) for (const r of t.options.flat()) for (const n of realItems(t, r)) if (!CLUE_LOGS[t.boss].includes(n)) throw new Error(`${t.id}: '${n}' is not in the ${t.boss} collection log`);
 for (const t of playable) for (const k of members(t.boss)) for (const pet of petsOf(k)) if (/^an? /.test(pet)) throw new Error(`${t.id}: '${pet}' is not a pet's name`);
 const monster = playable.filter((t) => !t.crypt && !t.bossRoom).map(game);
 const crypt = playable.filter((t) => t.crypt).map(game);
-const boss = Object.fromEntries(tasks.filter((t) => t.bossRoom).map((t) => [t.boss, game(t)]));
+const boss = Object.fromEntries(playable.filter((t) => t.bossRoom).map((t) => [t.boss, game(t)]));
 const list = (xs) => `[\n${xs.map((x) => `    ${JSON.stringify(x)},`).join('\n')}\n  ]`;
 fs.writeFileSync(
   'shared/src/game/taskPool.ts',
