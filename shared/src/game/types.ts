@@ -20,6 +20,11 @@ export interface DropRequirement {
   /** The task card's name for a line of several items when the default ("Any unique", "Any 4 uniques", "Points";
    * `requirementLabel`) does not fit. The card's title already names the boss (owner 2026-10-22), so never repeat it. */
   label?: string;
+  /** multi-room-02: in a multi-boss room, the boss this line belongs to (the card's section per boss). */
+  boss?: string;
+  /** multi-room-02: that boss's pet (exact OSRS Wiki name) — meets THIS line only (owner 2026-10-31: a pet finishes only its
+   * own boss's goal), where `DropTask.pet` finishes the whole task of a one-boss room. */
+  pet?: string;
 }
 
 export interface DropTask {

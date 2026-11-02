@@ -1,4 +1,4 @@
-import { caById, isSpecialKind, norm, requirementLabel, requirementScore, type DropTask, type TaskDrop, type TeamView } from '@runecrawl/shared';
+import { caById, isSpecialKind, norm, requirementLabel, requirementMet, requirementProgress, requirementScore, type DropTask, type TaskDrop, type TeamView } from '@runecrawl/shared';
 import { hallMinutesLeft, hallStage, ROOM_CONTENT } from './specialRoom';
 
 /** One line of the HUD task plaque (hud-01): what to collect and how far the team is. */
@@ -28,9 +28,9 @@ export function taskLines(view: TeamView, task: DropTask, base?: DropTask, progr
       const items = new Set(r.items.map(norm));
       return {
         label: requirementLabel(r),
-        count: `${Math.min(score, r.count)}/${r.count}`,
+        count: `${requirementProgress(r, progress)}/${r.count}`,
         modified: was !== undefined && was !== r.count,
-        done: score >= r.count,
+        done: requirementMet(r, progress), // multi-room-02: or its boss's pet
         ...(r.items.length === 1 ? { item: r.items[0]! } : {}),
         ...(drops && !r.points && r.count > 1 && r.count <= CHECKLIST_MAX ? { checklist: { got: drops.filter((d) => items.has(norm(d.item))), left: Math.max(0, r.count - score) } } : {}),
       };

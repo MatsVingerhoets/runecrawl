@@ -1,7 +1,7 @@
 import type { Board, DropTask, RoomId, TeamState } from './types.js';
 import type { EventRules } from './rules.js';
 import { itemName } from './items.js';
-import { requirementScore } from './engine.js';
+import { requirementProgress } from './engine.js';
 import { RELIC_TEXT, relicDescription } from './crypt.js';
 
 /**
@@ -50,7 +50,7 @@ const ARMED_TEXT = (item: string, rules: Rules): { description: string; conditio
 const taskGoal = (task: DropTask, progress: Record<string, number>): { progress: number; target: number } => {
   // the first option group is the goal shown; alternatives (A OR B) would need a per-option bar — none exist yet
   const group = task.options[0] ?? [];
-  return { progress: group.reduce((n, r) => n + Math.min(requirementScore(r, progress), r.count), 0), target: group.reduce((n, r) => n + r.count, 0) };
+  return { progress: group.reduce((n, r) => n + requirementProgress(r, progress), 0), target: group.reduce((n, r) => n + r.count, 0) };
 };
 
 const targetName = (board: Board, target: { room: RoomId } | 'next-monster' | 'next-boss'): string =>

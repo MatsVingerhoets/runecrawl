@@ -230,7 +230,18 @@ export const requirementLabel = (req: DropRequirement): string =>
 /** Has the team got the task's pet in this attempt? */
 export const petGot = (task: DropTask, progress: Record<string, number>): boolean => !!task.pet && (progress[norm(task.pet)] ?? 0) >= 1;
 
-export const requirementMet = (req: DropRequirement, progress: Record<string, number>): boolean => requirementScore(req, progress) >= req.count;
+/** Met by its count, or (multi-room-02) by its own boss's pet. */
+export const requirementMet = (req: DropRequirement, progress: Record<string, number>): boolean =>
+  requirementScore(req, progress) >= req.count || (!!req.pet && (progress[norm(req.pet)] ?? 0) >= 1);
+
+/** How far a line is, capped at its count; a line met by its boss's pet is full (multi-room-02). */
+export const requirementProgress = (req: DropRequirement, progress: Record<string, number>): number =>
+  requirementMet(req, progress) ? req.count : Math.min(requirementScore(req, progress), req.count);
+
+/** multi-room-02: the bosses a task's lines belong to, in card order (none for a one-boss task). */
+export const taskBosses = (task: DropTask): string[] => [...new Set(task.options.flat().flatMap((r) => (r.boss ? [r.boss] : [])))];
+/** A multi-boss room's task: lines from two or more bosses, every boss's goal needed. */
+export const isMultiBoss = (task: DropTask | undefined): boolean => !!task && taskBosses(task).length >= 2;
 
 export function taskComplete(task: DropTask, progress: Record<string, number>): boolean {
   return petGot(task, progress) || task.options.some((group) => group.every((r) => requirementMet(r, progress)));
@@ -239,7 +250,7 @@ export function taskComplete(task: DropTask, progress: Record<string, number>): 
 /** Does any requirement of the task care about this item? */
 export function taskWants(task: DropTask, item: string): boolean {
   const key = norm(item);
-  return (!!task.pet && norm(task.pet) === key) || task.options.some((group) => group.some((r) => r.items.some((i) => norm(i) === key)));
+  return (!!task.pet && norm(task.pet) === key) || task.options.some((group) => group.some((r) => (!!r.pet && norm(r.pet) === key) || r.items.some((i) => norm(i) === key)));
 }
 
 /**

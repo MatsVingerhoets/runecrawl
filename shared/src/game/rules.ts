@@ -242,7 +242,7 @@ function isDropTask(t: unknown): t is DropTask {
   if (!isObject(t) || typeof t.title !== 'string' || !t.title.trim() || !Array.isArray(t.options) || t.options.length === 0) return false;
   if (t.activity !== undefined && !ACTIVITIES.some((x) => x.id === t.activity)) return false;
   if (t.pet !== undefined && (typeof t.pet !== 'string' || !t.pet.trim())) return false;
-  return t.options.every((g) => Array.isArray(g) && g.length > 0 && g.every((r) => isObject(r) && Array.isArray(r.items) && r.items.length > 0 && r.items.every((i) => typeof i === 'string' && i.trim()) && Number.isInteger(r.count) && (r.count as number) > 0 && (r.label === undefined || (typeof r.label === 'string' && !!r.label.trim()))));
+  return t.options.every((g) => Array.isArray(g) && g.length > 0 && g.every((r) => isObject(r) && Array.isArray(r.items) && r.items.length > 0 && r.items.every((i) => typeof i === 'string' && i.trim()) && Number.isInteger(r.count) && (r.count as number) > 0 && (r.label === undefined || (typeof r.label === 'string' && !!r.label.trim())) && (r.boss === undefined || (typeof r.boss === 'string' && !!r.boss.trim())) && (r.pet === undefined || (typeof r.pet === 'string' && !!r.pet.trim()))));
 }
 
 /** An event's stored overrides: any subset of the rules. */

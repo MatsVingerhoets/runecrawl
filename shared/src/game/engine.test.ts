@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDrop, availableMoves, initialState, move, normalizeState, STATE_VERSION, taskComplete, taskWants, teleport, useKey } from './engine.js';
+import { applyDrop, availableMoves, initialState, isMultiBoss, move, normalizeState, requirementProgress, STATE_VERSION, taskBosses, taskComplete, taskWants, teleport, useKey } from './engine.js';
 import { teleportBoard, tinyBoard } from './fixtures.js';
 import { SPECIAL_KINDS, type TeamState } from './types.js';
 
@@ -230,5 +230,37 @@ describe('a boss pet clears its task (owner 2026-10-22)', () => {
     expect(taskComplete(vorkath, { "vorkath's head": 2 })).toBe(false);
     expect(taskComplete(vorkath, { vorki: 1 })).toBe(true);
     expect(taskComplete({ ...vorkath, pet: undefined }, { vorki: 1 })).toBe(false);
+  });
+});
+
+describe('multi-boss rooms (multi-room-02): a goal per boss, a pet finishes only its own boss', () => {
+  const royal = {
+    title: 'The royal court: a Kq head and 2 Dragon pickaxes',
+    options: [[
+      { items: ['Kq head'], count: 1, boss: 'Kalphite Queen', pet: 'Kalphite princess' },
+      { items: ['Dragon pickaxe'], count: 2, boss: 'King Black Dragon', pet: 'Prince black dragon' },
+    ]],
+  };
+  it('names its bosses in card order and counts as a multi-boss task', () => {
+    expect(taskBosses(royal)).toEqual(['Kalphite Queen', 'King Black Dragon']);
+    expect(isMultiBoss(royal)).toBe(true);
+    expect(isMultiBoss({ title: 'Vorkath', options: [[{ items: ["Vorkath's head"], count: 4 }]] })).toBe(false);
+  });
+  it('wants each boss pet; a pet fills its own line, never the other boss', () => {
+    expect(taskWants(royal, 'kalphite princess')).toBe(true);
+    expect(taskComplete(royal, { 'kalphite princess': 1 })).toBe(false);
+    expect(requirementProgress(royal.options[0]![0]!, { 'kalphite princess': 1 })).toBe(1);
+    expect(requirementProgress(royal.options[0]![1]!, { 'kalphite princess': 1 })).toBe(0);
+    expect(taskComplete(royal, { 'kalphite princess': 1, 'dragon pickaxe': 2 })).toBe(true);
+    expect(taskComplete(royal, { 'kalphite princess': 1, 'prince black dragon': 1 })).toBe(true);
+  });
+  it('a pet drop in the room fills its line through applyDrop', () => {
+    const b = tinyBoard();
+    const first = Object.values(b.rooms).find((r) => r.kind === 'task')!;
+    b.rooms[first.id] = { ...first, task: royal };
+    const s = { ...initialState(b), currentRoom: first.id, currentRoomDone: false };
+    const after = ok(applyDrop(b, s, 'Kalphite princess'));
+    expect(after.currentRoomDone).toBe(false);
+    expect(ok(applyDrop(b, after, 'Prince black dragon')).currentRoomDone).toBe(true);
   });
 });

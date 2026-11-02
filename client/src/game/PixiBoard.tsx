@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
 import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, Text, Texture, type Ticker, Rectangle } from 'pixi.js';
-import { inShape, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { inShape, isMultiBoss, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { posKey } from './hotbarUse';
 import { agoLabel } from './ago';
 import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Point, type RunDir } from './heroRun';
@@ -862,6 +862,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   // ca-05 (owner): a corridor into a room with an open CA bonus shows the crossed swords on its barrier, no tag on the room;
   // not the bonus room you stand in, or its exits would read as bonuses in the rooms beyond
   const caBonusOpen = (r: RoomView | undefined) => !!r && r.id !== cur && r.caBonus?.state === 'open'; // a skipped room keeps it (owner 2026-10-16)
+  /** multi-room-03: the triple knot marks the way into an uncleared multi-boss room (its task in view, like the CA swords). */
+  const multiAhead = (r: RoomView | undefined) => !!r && r.id !== cur && !cleared(r) && isMultiBoss(r.task);
   const cellOrigin = (lab: LabLayout, x: number, y: number) => ({ x: lab.ox + x * PITCH, y: lab.oy + y * PITCH });
 
   const plates = new Container();
@@ -1091,7 +1093,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           if (edge.door && seen) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, doorKind(lab, edge.door, x, y, dir), edge.door.open, dir, o, dir === 'h' && edge.to === r.id, BARRIER_PREVIEW.on, BARRIER_PREVIEW.mark);
           // uncleared barriers: a plain corridor stays sealed in purple until both its rooms are cleared; it leans into the uncleared one
           // only beside rooms the team walked (not the admin reveal): ~150 animated barriers over a revealed board stalled the page
-          else if (props.clearBarriers && (r.visited || !!neighbour?.visited) && !edge.teleport) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, 'shortcut', cleared(r) && cleared(neighbour), dir, o, dir === 'h' && !cleared(r), false, caBonusOpen(r) || caBonusOpen(neighbour) ? 'challenge' : undefined);
+          else if (props.clearBarriers && (r.visited || !!neighbour?.visited) && !edge.teleport) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, 'shortcut', cleared(r) && cleared(neighbour), dir, o, dir === 'h' && !cleared(r), false, caBonusOpen(r) || caBonusOpen(neighbour) ? 'challenge' : multiAhead(r) || multiAhead(neighbour) ? 'multi' : undefined);
           if (!known(r)) continue;
           if (edge.oneWay) { // one-way passage: the kit marker (marker-kit 1), pointing along the allowed direction
             const ar = sprite('ui_marker_oneway_01');
