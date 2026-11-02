@@ -14,6 +14,15 @@ describe('HUD task plaque (hud-01)', () => {
     expect(taskLines(view({ progress: { 'fishing bait': 3 } }), task!)).toEqual([[{ label: 'Fishing bait', count: '3/10', modified: false, done: false, item: 'Fishing bait' }]]);
     expect(taskLines(view({ progress: { 'fishing bait': 14 } }), task!)[0]![0]).toMatchObject({ count: '10/10', done: true });
   });
+  it('gives a multi-boss line its boss and pet; the pet fills that line only (multi-room-02)', () => {
+    const multi = { title: 'Zulrah + Vorkath', options: [[
+      { items: ['Magic fang', 'Uncut onyx'], count: 1, boss: 'Zulrah', pet: 'Pet Snakeling' },
+      { items: ["Vorkath's head"], count: 2, boss: 'Vorkath', pet: 'Vorki' },
+    ]] } as never;
+    const [zul, vork] = taskLines(view({ progress: { vorki: 1 } }), multi)[0]!;
+    expect(zul).toMatchObject({ boss: 'Zulrah', pet: 'Pet Snakeling', petGot: false, done: false, count: '0/1' });
+    expect(vork).toMatchObject({ boss: 'Vorkath', pet: 'Vorki', petGot: true, done: true, count: '2/2' });
+  });
   it('marks a modified count and names the room state when there is nothing to collect', () => {
     const base = { ...task!, options: [[{ items: ['Fishing bait'], count: 8 }]] };
     expect(taskLines(view({}), task!, base)[0]![0]!.modified).toBe(true);

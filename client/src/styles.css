@@ -280,7 +280,7 @@ button.secondary:hover { background: #4a3826; }
 .hud-pick .hud-count { margin-left: auto; padding-left: 8px; }
 .hud-pet .hud-label { color: #a8987a; }
 .hud-pet .hud-osrs-icon img { opacity: 0.75; }
-/* multi-room-02 MOCK: a section per boss in a multi-boss room — a header with the boss's check box and name (B: its pet at the right) */
+/* multi-room-02 (owner 2026-11-02, look B): a section per boss in a multi-boss room — a header with the boss's check box, name and pet icon */
 .hud-boss { display: flex; align-items: center; gap: 6px; color: #8a7a5a; font-size: 20px; min-width: 0; }
 .hud-boss .hud-check { color: #5a4632; }
 .hud-boss-section.is-done .hud-boss { color: #a9b86a; }

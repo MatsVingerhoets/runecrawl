@@ -20,7 +20,7 @@ const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
 
 /** The task card (owner 2026-10-21 checklist, 2026-10-22 look C) on a sample Vorkath task — 4 heads or a Dragonbone
  * necklace, or the pet; 2 heads in — the real plaque, fed sample drops (names made up). `&boss=zulrah`: 3 of any 4 Zulrah
- * uniques. Only the card sees it; the board keeps the preview's own room. */
+ * uniques; `&boss=zulrah-vorkath` / `trio`: multi-boss rooms. Only the card sees it; the board keeps the preview's own room. */
 const SAMPLES = {
   vorkath: {
     task: { title: 'Vorkath: 4 heads or a necklace', options: [[{ items: ["Vorkath's head"], count: 4 }], [{ items: ['Dragonbone necklace'], count: 1 }]], pet: 'Vorki' },
@@ -36,7 +36,7 @@ const SAMPLES = {
       { item: 'Tanzanite fang', quantity: 1, by: 'TheMatss', at: STARTS },
     ],
   },
-  // multi-room-02 MOCK: multi-boss rooms from the task pool (scripts/task-pool-sim.mjs mzv#1, mwt#1) — a section per boss
+  // multi-room-02: multi-boss rooms from the task pool (scripts/task-pool-sim.mjs mzv#1, mwt#1) — a section per boss
   'zulrah-vorkath': {
     task: {
       title: "Zulrah + Vorkath: a Zulrah unique and 2 Vorkath's heads",
@@ -95,7 +95,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
         </div>
         <aside className="play3-right">
           <EventCard name="RuneCrawl — Autumn event" startsAt={STARTS} endsAt={ENDS} />
-          <div className="play-task"><TaskPlaque view={taskView(view)} look={new URLSearchParams(window.location.search).get('card') === 'b' ? 'b' : 'a'} /><HudSide view={view} /></div>
+          <div className="play-task"><TaskPlaque view={taskView(view)} /><HudSide view={view} /></div>
           <ActiveEffectsCard view={withEffects} />
         </aside>
         {/* the hotbar needs ~1230 px for ten 3× slots: only the full width gives it that at 1280, so it spans all three columns */}
