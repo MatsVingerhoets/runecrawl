@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDrop, availableMoves, initialState, isMultiBoss, move, normalizeState, requirementProgress, STATE_VERSION, taskBosses, taskComplete, taskWants, teleport, useKey } from './engine.js';
+import { applyDrop, availableMoves, initialState, isMultiBoss, lineScores, move, normalizeState, petGot, requirementMet, requirementProgress, requirementScore, STATE_VERSION, taskBosses, taskComplete, taskWants, teleport, useKey } from './engine.js';
 import { teleportBoard, tinyBoard } from './fixtures.js';
 import { SPECIAL_KINDS, type TeamState } from './types.js';
 
@@ -262,5 +262,38 @@ describe('multi-boss rooms (multi-room-02): a goal per boss, a pet finishes only
     const after = ok(applyDrop(b, s, 'Kalphite princess'));
     expect(after.currentRoomDone).toBe(false);
     expect(ok(applyDrop(b, after, 'Prince black dragon')).currentRoomDone).toBe(true);
+  });
+});
+
+describe('task pool requirements (task-pool-02)', () => {
+  it('a drop two lines of one option share counts for one of them, the one missing the most', () => {
+    const group = [
+      { items: ["Executioner's axe head", 'Virtus mask'], count: 1, boss: 'Vardorvis' },
+      { items: ['Eye of the Duke', 'Virtus mask'], count: 1, boss: 'Duke Sucellus' },
+    ];
+    expect(lineScores(group, { 'virtus mask': 1 })).toEqual([1, 0]);
+    expect(lineScores(group, { 'virtus mask': 2 })).toEqual([1, 1]);
+    expect(lineScores(group, { "executioner's axe head": 1, 'virtus mask': 1 })).toEqual([1, 1]); // the mask goes where it is missing
+    const task = { title: 'DT2', options: [group] };
+    expect(taskComplete(task, { 'virtus mask': 1 })).toBe(false);
+    expect(taskComplete(task, { 'virtus mask': 2 })).toBe(true);
+  });
+  it('counts DIFFERENT items for a distinct line', () => {
+    const r = { items: ['A', 'B', 'C'], count: 2, distinct: true };
+    expect(requirementScore(r, { a: 3 })).toBe(1);
+    expect(requirementMet(r, { a: 1, c: 1 })).toBe(true);
+  });
+  it('credits each boss once for "a unique from N different bosses", a shared item to one boss', () => {
+    const r = { items: ['Ultor vestige', 'Magus vestige', 'Virtus mask'], count: 2, sources: { Vardorvis: ['Ultor vestige', 'Virtus mask'], Duke: ['Magus vestige', 'Virtus mask'] } };
+    expect(requirementScore(r, { 'virtus mask': 1 })).toBe(1);
+    expect(requirementScore(r, { 'ultor vestige': 2 })).toBe(1);
+    expect(requirementScore(r, { 'ultor vestige': 1, 'virtus mask': 1 })).toBe(2);
+    expect(requirementScore(r, { 'virtus mask': 2 })).toBe(2);
+  });
+  it("any member's pet finishes a family task", () => {
+    const task = { title: 'Raids', options: [[{ items: ['Twisted bow'], count: 1 }]], pets: ['Olmlet', "Lil' Zik"] };
+    expect(taskWants(task, "Lil' Zik")).toBe(true);
+    expect(taskComplete(task, { "lil' zik": 1 })).toBe(true);
+    expect(petGot(task, {})).toBe(false);
   });
 });

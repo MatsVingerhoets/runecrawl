@@ -235,3 +235,41 @@ describe('Monster-room CA bonuses (ca-04)', () => {
     expect(validateBoard(gridBoard('b', 'B', [spec({ seed: 7, tasks, loops: 6 })], on))).toEqual({ ok: true, problems: [] });
   });
 });
+
+describe('the board task draw (task-pool-02)', () => {
+  const pool = (n: number) => Array.from({ length: n }, (_, i) => simpleTask(`Task ${i}`, `Item ${i}`));
+  const rooms = (b: ReturnType<typeof gridBoard>) => Object.values(b.rooms).filter((r) => r.kind === 'task');
+  const specs = (seed: number) => [spec({ id: 'a', seed, tasks: [] }), spec({ id: 'b', seed: seed + 1, tasks: [] })];
+  it('uses every task once before any repeats, seeded (same seeds → same draw)', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const n = rooms(gridBoard('b', 'B', specs(seed), undefined, pool(1))).length;
+      const p = pool(Math.ceil(n * 0.7)), b = gridBoard('b', 'B', specs(seed), undefined, p), rs = rooms(b); // 30 % repeats
+      expect(rs.length).toBeGreaterThan(p.length);
+      const counts = p.map((t) => rs.filter((r) => r.task === t).length);
+      expect(Math.min(...counts)).toBe(1);
+      expect(Math.max(...counts)).toBe(2);
+      expect(rs.every((r) => r.name === r.task!.title)).toBe(true);
+      expect(rooms(gridBoard('b', 'B', specs(seed), undefined, p)).map((r) => r.task!.title)).toEqual(rs.map((r) => r.task!.title));
+    }
+  });
+  it('puts a repeat in another labyrinth while it can, else as far as it can from the first copy', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      // 2 × ~60 rooms, a pool of 80 %: ~24 repeats, and each has a first copy in the other labyrinth to pick
+      const n = rooms(gridBoard('b', 'B', specs(seed), undefined, pool(1))).length;
+      const p = pool(Math.ceil(n * 0.8)), b = gridBoard('b', 'B', specs(seed), undefined, p), rs = rooms(b);
+      const pairs = p.map((t) => rs.filter((r) => r.task === t)).filter((x) => x.length === 2);
+      expect(pairs.length).toBeGreaterThan(10);
+      expect(pairs.every(([x, y]) => x!.labyrinth !== y!.labyrinth)).toBe(true);
+    }
+    // one labyrinth, a pool of 30 for ~60 rooms: the repeats sit far from their first copies (never closer than 4 rooms' walk)
+    const one = gridBoard('b', 'B', [spec({ id: 'a', seed: 3, tasks: [] })], undefined, pool(30)), rs = rooms(one);
+    const dist = (a: Room, z: Room) => {
+      const d = new Map([[a.id, 0]]);
+      for (const q = [a.id]; q.length; ) { const at = q.shift()!; for (const e of one.edges) { const n = e.from === at ? e.to : e.to === at ? e.from : undefined; if (n && !d.has(n)) { d.set(n, d.get(at)! + 1); q.push(n); } } }
+      return d.get(z.id)!;
+    };
+    const gaps = pool(30).map((_, i) => rs.filter((r) => r.task!.title === `Task ${i}`)).filter((x) => x.length === 2).map(([x, y]) => dist(x!, y!)).sort((a, b) => a - b);
+    expect(gaps.length).toBeGreaterThan(10);
+    expect(gaps[0]!).toBeGreaterThanOrEqual(4);
+  });
+});

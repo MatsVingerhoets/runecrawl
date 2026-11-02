@@ -18,7 +18,8 @@ export interface GridSpec {
   /** The entrance cell (owner, 2026-09-30: any corner, for variety between labyrinths). Default (0, 0), top-left. */
   start?: { x: number; y: number };
   seed: number;
-  /** Assigned to cells in BFS order from the start (easy → deep), cycling if short. */
+  /** Assigned to cells in BFS order from the start (easy → deep), cycling if short. Empty: the board's pool draw fills the
+   * Monster Rooms (`gridBoard` with a pool, task-pool-02). */
   tasks: DropTask[];
   /** Chest contents, one entry per chest; placed on the deepest dead ends. */
   chests: ItemType[][];
@@ -174,6 +175,7 @@ export function gridLabyrinth(spec: GridSpec): GridResult {
     else if (k === teleportCell) rooms.push({ id: rid, labyrinth: id, kind: 'teleport', name: 'Teleport', x, y });
     else if (chestCells.has(k)) rooms.push({ id: rid, labyrinth: id, kind: 'chest', name: 'Chest', x, y, chest: { contents: chestCells.get(k)!, ...(extra?.mimic ? { mimic: true } : {}), ...(extra?.mimicTask ? { mimicTask: extra.mimicTask } : {}) } });
     else if (extra && extra.kind !== 'chest') rooms.push({ id: rid, labyrinth: id, kind: extra.kind, name: KIND_NAME[extra.kind] ?? extra.kind, x, y, ...extra.fields });
+    else if (!spec.tasks.length) rooms.push({ id: rid, labyrinth: id, kind: 'task', name: 'Monster Room', x, y }); // the board's pool draw fills it
     else {
       const task = spec.tasks[taskIndex++ % spec.tasks.length]!;
       rooms.push({ id: rid, labyrinth: id, kind: 'task', name: task.title, x, y, task });
@@ -500,13 +502,67 @@ export function hallLabyrinths(specs: GridSpec[], [min, max]: [number, number]):
   return new Set(order.slice(0, count));
 }
 
+/** Separates the board's task draw from the labyrinths' own streams. */
+const TASK_SEED = 0x7a5c_d4a3;
+
+/**
+ * task-pool-02 (owner 2026-11-01): the board's Monster Rooms draw their tasks from the pool — seeded by the board, every
+ * task once before any repeats; when the board has more rooms than the pool, each repeat goes as FAR as it can from its
+ * first copy: another labyrinth first, else the largest walking distance. Fills the rooms the labyrinths left empty.
+ */
+export function drawTasks(specs: GridSpec[], parts: GridResult[], pool: DropTask[]): void {
+  const rnd = mulberry32((specs.reduce((h, s) => Math.imul(h ^ s.seed, 0x9e3779b1), TASK_SEED)) >>> 0);
+  const shuffle = <T>(xs: T[]): T[] => {
+    for (let i = xs.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [xs[i], xs[j]] = [xs[j]!, xs[i]!];
+    }
+    return xs;
+  };
+  const rooms = shuffle(parts.flatMap((p) => p.rooms.filter((r) => r.kind === 'task' && !r.task)));
+  const deck = shuffle([...pool]);
+  const first = new Map<DropTask, Room>();
+  const put = (room: Room, task: DropTask) => Object.assign(room, { task, name: task.title });
+  rooms.slice(0, deck.length).forEach((room, i) => { put(room, deck[i]!); first.set(deck[i]!, room); });
+  const walk = new Map<string, Map<string, number>>(); // labyrinth room → walking distance to every room of its labyrinth
+  const distance = (a: Room, b: Room): number => {
+    if (a.labyrinth !== b.labyrinth) return Infinity;
+    let d = walk.get(a.id);
+    if (!d) {
+      const edges = parts.find((p) => p.labyrinth.id === a.labyrinth)!.edges;
+      d = new Map([[a.id, 0]]);
+      for (const queue = [a.id]; queue.length; ) {
+        const at = queue.shift()!;
+        for (const e of edges) {
+          const next = e.from === at ? e.to : e.to === at ? e.from : undefined;
+          if (next && !d.has(next)) { d.set(next, d.get(at)! + 1); queue.push(next); }
+        }
+      }
+      walk.set(a.id, d);
+    }
+    return d.get(b.id) ?? Infinity;
+  };
+  const repeated = new Set<DropTask>();
+  for (const room of rooms.slice(deck.length)) {
+    if (repeated.size === deck.length) repeated.clear(); // a board twice the pool: third copies
+    const pick = deck.filter((t) => !repeated.has(t)).reduce((best, t) => (distance(room, first.get(t)!) > distance(room, first.get(best)!) ? t : best));
+    put(room, pick);
+    repeated.add(pick);
+  }
+}
+
 /**
  * Chains grid labyrinths into a board: boss(i) → entry(i+1). With `rules`, every labyrinth gets the room-type
  * distribution, and labyrinth i a crypt when `crypt.relics[i]` exists (crypt-05).
  */
-export function gridBoard(id: string, name: string, specs: GridSpec[], rules?: GridRules): Board {
+export function gridBoard(id: string, name: string, specs: GridSpec[], rules?: GridRules, pool?: DropTask[]): Board {
   const halls = rules ? hallLabyrinths(specs, rules.ca.hall.perBoard) : new Set<number>();
-  const parts = specs.map((s, i) => gridLabyrinth(rules ? { ...s, rules, crypt: i < rules.crypt.relics.length, hall: halls.has(i) } : s));
+  const full = specs.map((s, i) => (rules ? { ...s, rules, crypt: i < rules.crypt.relics.length, hall: halls.has(i) } : s));
+  const parts = full.map(gridLabyrinth);
+  if (pool?.length) {
+    drawTasks(specs, parts, pool);
+    full.forEach((s, i) => s.rules && addCaBonuses(s, s.rules, parts[i]!.rooms)); // the drawn tasks' CA bonuses
+  }
   const rooms: Room[] = parts.flatMap((p) => p.rooms);
   const edges: Edge[] = parts.flatMap((p) => p.edges);
   parts.forEach((p, i) => {

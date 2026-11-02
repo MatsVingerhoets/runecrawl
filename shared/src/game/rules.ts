@@ -1,5 +1,6 @@
 import type { DropTask } from './types.js';
 import { ACTIVITIES, CA_IDS } from './ca.js';
+import { TASK_POOL } from './taskPool.js';
 
 /**
  * Event rules (sys-01, `docs/DUNGEON-SYSTEMS.md` §2): every tunable number of the dungeon systems in one typed object.
@@ -136,15 +137,9 @@ export interface EventRules {
   };
 }
 
-/**
- * Dev crypt tasks (crypt-04, §7a: ~2–3× a Monster Room; admins replace them per event in `crypt.taskPool`). Placeholder
- * content like the board's own tasks; item names are exact in-game names (what Dink reports).
- */
-const CRYPT_TASKS: DropTask[] = [
-  { title: 'Crypt: 12 Bones', options: [[{ items: ['Bones'], count: 12 }]] },
-  { title: 'Crypt: 8 Big bones', options: [[{ items: ['Big bones'], count: 8 }]] },
-  { title: 'Crypt: 5 Dragon bones', options: [[{ items: ['Dragon bones'], count: 5 }]] },
-];
+/** Crypt tasks (crypt-04, §7a: ~2–3× a Monster Room; admins replace them per event in `crypt.taskPool`): the approved
+ * pool's crypt tasks (task-pool-02, `TASK_POOL.crypt`). */
+const CRYPT_TASKS: DropTask[] = TASK_POOL.crypt;
 
 /**
  * Dev mimic fights (room-types-04, owner 2026-10-17 option A: a short task of its own, about half a Monster Room; admins
@@ -242,7 +237,9 @@ function isDropTask(t: unknown): t is DropTask {
   if (!isObject(t) || typeof t.title !== 'string' || !t.title.trim() || !Array.isArray(t.options) || t.options.length === 0) return false;
   if (t.activity !== undefined && !ACTIVITIES.some((x) => x.id === t.activity)) return false;
   if (t.pet !== undefined && (typeof t.pet !== 'string' || !t.pet.trim())) return false;
-  return t.options.every((g) => Array.isArray(g) && g.length > 0 && g.every((r) => isObject(r) && Array.isArray(r.items) && r.items.length > 0 && r.items.every((i) => typeof i === 'string' && i.trim()) && Number.isInteger(r.count) && (r.count as number) > 0 && (r.label === undefined || (typeof r.label === 'string' && !!r.label.trim())) && (r.boss === undefined || (typeof r.boss === 'string' && !!r.boss.trim())) && (r.pet === undefined || (typeof r.pet === 'string' && !!r.pet.trim()))));
+  if (t.pets !== undefined && (!Array.isArray(t.pets) || !t.pets.every((p) => typeof p === 'string' && !!p.trim()))) return false;
+  if (t.pool !== undefined && typeof t.pool !== 'string') return false;
+  return t.options.every((g) => Array.isArray(g) && g.length > 0 && g.every((r) => isObject(r) && Array.isArray(r.items) && r.items.length > 0 && r.items.every((i) => typeof i === 'string' && i.trim()) && Number.isInteger(r.count) && (r.count as number) > 0 && (r.label === undefined || (typeof r.label === 'string' && !!r.label.trim())) && (r.boss === undefined || (typeof r.boss === 'string' && !!r.boss.trim())) && (r.pet === undefined || (typeof r.pet === 'string' && !!r.pet.trim())) && (r.distinct === undefined || typeof r.distinct === 'boolean') && (r.sources === undefined || (isObject(r.sources) && Object.values(r.sources).every((l) => Array.isArray(l) && l.every((i) => typeof i === 'string'))))));
 }
 
 /** An event's stored overrides: any subset of the rules. */

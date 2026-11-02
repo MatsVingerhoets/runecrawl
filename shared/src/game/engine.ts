@@ -211,8 +211,11 @@ export function randomTeleport(board: Board, state: TeamState, rules: Pick<Event
 
 export const norm = (s: string) => s.trim().toLowerCase();
 
-/** Score of one requirement given the progress map: units (or points) collected across its items. */
+/** Score of one requirement on its own: units (or points) collected across its items; for `distinct` the different items
+ * got, for `sources` the bosses a drop can be credited to (one boss per drop: `bossesMatched`). */
 export function requirementScore(req: DropRequirement, progress: Record<string, number>): number {
+  if (req.sources) return bossesMatched(req.sources, progress);
+  if (req.distinct) return req.items.filter((item) => (progress[norm(item)] ?? 0) > 0).length;
   let score = 0;
   for (const item of req.items) {
     const have = progress[norm(item)] ?? 0;
@@ -222,21 +225,61 @@ export function requirementScore(req: DropRequirement, progress: Record<string, 
   return score;
 }
 
+/** task-pool-02: how many bosses can each be credited with a different unit of their items (a bipartite matching). */
+function bossesMatched(sources: Record<string, string[]>, progress: Record<string, number>): number {
+  const bosses = Object.values(sources).map((items) => new Set(items.map(norm)));
+  const units = [...new Set(bosses.flatMap((b) => [...b]))].flatMap((item) => Array<string>(Math.min(progress[item] ?? 0, bosses.length)).fill(item));
+  const owner = units.map(() => -1);
+  const assign = (b: number, seen: Set<number>): boolean =>
+    units.some((item, u) => {
+      if (!bosses[b]!.has(item) || seen.has(u)) return false;
+      seen.add(u);
+      if (owner[u] === -1 || assign(owner[u]!, seen)) return (owner[u] = b), true;
+      return false;
+    });
+  return bosses.filter((_, b) => assign(b, new Set())).length;
+}
+
 /** A requirement's name on the task card: its `label`, else the one item, else "Points", "Any unique" or "Any 4 uniques"
  * (owner 2026-10-22: the card's title names the boss, so the line never repeats it). */
 export const requirementLabel = (req: DropRequirement): string =>
-  req.label ?? (req.items.length === 1 ? req.items[0]! : req.points ? 'Points' : req.count === 1 ? 'Any unique' : `Any ${req.count} uniques`);
+  req.label ??
+  (req.sources ? `Uniques from ${req.count} bosses` : req.items.length === 1 ? req.items[0]! : req.points ? 'Points' : req.distinct ? `${req.count} different uniques` : req.count === 1 ? 'Any unique' : `Any ${req.count} uniques`);
 
-/** Has the team got the task's pet in this attempt? */
-export const petGot = (task: DropTask, progress: Record<string, number>): boolean => !!task.pet && (progress[norm(task.pet)] ?? 0) >= 1;
+/** Has the team got the task's pet (or, for a family task, any member's pet) in this attempt? */
+export const petGot = (task: DropTask, progress: Record<string, number>): boolean =>
+  [...(task.pet ? [task.pet] : []), ...(task.pets ?? [])].some((pet) => (progress[norm(pet)] ?? 0) >= 1);
 
-/** Met by its count, or (multi-room-02) by its own boss's pet. */
-export const requirementMet = (req: DropRequirement, progress: Record<string, number>): boolean =>
-  requirementScore(req, progress) >= req.count || (!!req.pet && (progress[norm(req.pet)] ?? 0) >= 1);
+const linePet = (req: DropRequirement, progress: Record<string, number>) => !!req.pet && (progress[norm(req.pet)] ?? 0) >= 1;
+
+/**
+ * The scores of an option's lines together (task-pool-02): an item two plain lines both list (a Virtus mask for Vardorvis
+ * and Duke, a Dragon pickaxe for the Wilderness trio) counts for ONE of them — each unit goes to the line still missing
+ * the most, so one drop never ticks two bosses' goals. Lines with points, `distinct` or `sources` score on their own.
+ */
+export function lineScores(group: DropRequirement[], progress: Record<string, number>): number[] {
+  const plain = (r: DropRequirement) => !r.points && !r.distinct && !r.sources;
+  const lists = group.map((r) => (plain(r) ? new Set(r.items.map(norm)) : new Set<string>()));
+  const shared = new Set([...new Set(lists.flatMap((l) => [...l]))].filter((item) => lists.filter((l) => l.has(item)).length > 1));
+  const scores = group.map((r, i) => (plain(r) ? [...lists[i]!].filter((item) => !shared.has(item)).reduce((n, item) => n + (progress[item] ?? 0), 0) : requirementScore(r, progress)));
+  const missing = (i: number) => (linePet(group[i]!, progress) ? 0 : group[i]!.count - scores[i]!);
+  for (const item of [...shared].sort()) {
+    for (let unit = 0; unit < (progress[item] ?? 0); unit++) {
+      const takers = group.map((_, i) => i).filter((i) => lists[i]!.has(item));
+      const to = takers.reduce((a, b) => (missing(b) > missing(a) ? b : a));
+      scores[to]!++;
+    }
+  }
+  return scores;
+}
+
+/** Met by its count (`score`: its share from `lineScores`), or (multi-room-02) by its own boss's pet. */
+export const requirementMet = (req: DropRequirement, progress: Record<string, number>, score = requirementScore(req, progress)): boolean =>
+  score >= req.count || linePet(req, progress);
 
 /** How far a line is, capped at its count; a line met by its boss's pet is full (multi-room-02). */
-export const requirementProgress = (req: DropRequirement, progress: Record<string, number>): number =>
-  requirementMet(req, progress) ? req.count : Math.min(requirementScore(req, progress), req.count);
+export const requirementProgress = (req: DropRequirement, progress: Record<string, number>, score = requirementScore(req, progress)): number =>
+  requirementMet(req, progress, score) ? req.count : Math.min(score, req.count);
 
 /** multi-room-02: the bosses a task's lines belong to, in card order (none for a one-boss task). */
 export const taskBosses = (task: DropTask): string[] => [...new Set(task.options.flat().flatMap((r) => (r.boss ? [r.boss] : [])))];
@@ -244,13 +287,13 @@ export const taskBosses = (task: DropTask): string[] => [...new Set(task.options
 export const isMultiBoss = (task: DropTask | undefined): boolean => !!task && taskBosses(task).length >= 2;
 
 export function taskComplete(task: DropTask, progress: Record<string, number>): boolean {
-  return petGot(task, progress) || task.options.some((group) => group.every((r) => requirementMet(r, progress)));
+  return petGot(task, progress) || task.options.some((group) => { const scores = lineScores(group, progress); return group.every((r, i) => requirementMet(r, progress, scores[i])); });
 }
 
 /** Does any requirement of the task care about this item? */
 export function taskWants(task: DropTask, item: string): boolean {
   const key = norm(item);
-  return (!!task.pet && norm(task.pet) === key) || task.options.some((group) => group.some((r) => (!!r.pet && norm(r.pet) === key) || r.items.some((i) => norm(i) === key)));
+  return [...(task.pet ? [task.pet] : []), ...(task.pets ?? [])].some((pet) => norm(pet) === key) || task.options.some((group) => group.some((r) => (!!r.pet && norm(r.pet) === key) || r.items.some((i) => norm(i) === key)));
 }
 
 /**

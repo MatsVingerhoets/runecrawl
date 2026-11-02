@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ActiveEffect, TeamToken, TeamView } from '@runecrawl/shared';
+import { TASK_POOL, type ActiveEffect, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { EventCard, RulesModal } from './EventCard';
 import { Hotbar } from './Hotbar';
 import { HudSide, TaskPlaque, useHudScale } from './Hud';
@@ -63,7 +63,10 @@ const SAMPLES = {
 };
 const taskView = (view: TeamView): TeamView => {
   const key = new URLSearchParams(window.location.search).get('boss') ?? 'vorkath';
-  const s = SAMPLES[key in SAMPLES ? (key as keyof typeof SAMPLES) : 'vorkath'];
+  // task-pool-02: `&pool=<id>` shows any pool task (e.g. gwd#1, raids#1, mwt#1) on the card, nothing collected yet
+  const id = new URLSearchParams(window.location.search).get('pool');
+  const fromPool = id ? [...TASK_POOL.monster, ...TASK_POOL.crypt, ...Object.values(TASK_POOL.boss)].find((t) => t.pool === id) : undefined;
+  const s = fromPool ? { task: fromPool, progress: {}, drops: [] } : SAMPLES[key in SAMPLES ? (key as keyof typeof SAMPLES) : 'vorkath'];
   return {
     ...view,
     rooms: view.rooms.map((r) => (r.id === view.state.currentRoom ? { ...r, task: s.task, taskBase: undefined, caBonus: undefined } : r)),

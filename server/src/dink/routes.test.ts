@@ -6,11 +6,23 @@ import type { AuthProvider, Identity } from '../auth/provider.js';
 import { initDb, schema, type DbHandle } from '../db/index.js';
 import ca from './fixtures/combat-achievement.json' with { type: 'json' };
 import kill from './fixtures/kill-count.json' with { type: 'json' };
-import loot from './fixtures/loot.json' with { type: 'json' };
+import lootFixture from './fixtures/loot.json' with { type: 'json' };
 import { placeholderBoard } from '../game/boards/placeholder.js';
-import { firstTaskNeighbour } from '../game/boards/probe.js';
+import { countTaskRoom, firstTaskNeighbour } from '../game/boards/probe.js';
+import { caById, norm } from '@runecrawl/shared';
 
 const handle: DbHandle | null = await initDb();
+
+// task-pool-02: the counting tests play a Monster Room that asks 3+ of one item (the fixture's Bones become that item)
+const countCell = countTaskRoom(placeholderBoard);
+const need = placeholderBoard.rooms[countCell]!.task!.options[0]![0]!;
+const item = need.items[0]!;
+const loot = { ...lootFixture, extra: { ...lootFixture.extra, items: lootFixture.extra.items.map((i) => (i.name === 'Bones' ? { ...i, name: item } : i)) } };
+// the CA bonus tests use a bonus room whose CA a CA unlock reports (the drawn tasks decide which CAs the board has)
+const bonusRoom = Object.values(placeholderBoard.rooms).find((r) => r.caBonus && caById(r.caBonus.caId)?.detection.mode === 'ca-unlock')!;
+const bonusCa = caById(bonusRoom.caBonus!.caId)!;
+const finishItem = (r: typeof bonusRoom) => r.task!.options[0]![0]!.items[0]!;
+const bonusPayload = (content: string) => ({ ...ca, content, extra: { ...ca.extra, task: (bonusCa.detection as { taskName: string }).taskName } });
 
 const player: Identity = { sub: 'dink-p1', username: 'dinkp1', displayName: null, roles: ['user'], idToken: null, keycloakSessionId: null };
 const provider: AuthProvider = {
@@ -59,9 +71,10 @@ describe.skipIf(!handle)('Dink webhook', () => {
     const [team] = await db.insert(schema.teams).values({ eventId, name: 'Blue', color: '#33c' }).returning();
     teamId = team!.id;
     await db.insert(schema.teamMembers).values({ teamId, userId: user.id });
-    // step into the first task cell (Giant rats: 3 Bones)
-    expect(placeholderBoard.rooms[firstCell]!.task!.title).toBe('Giant rats: 3 Bones');
+    // step into the first task cell, then stand the team in the counting room
     expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookie, payload: { to: firstCell } })).statusCode).toBe(200);
+    const row = (await db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
+    await db.update(schema.teamState).set({ state: { ...row.state, currentRoom: countCell, currentRoomDone: false, progress: {}, visited: [...row.state.visited, countCell] } }).where(eq(schema.teamState.teamId, teamId));
   });
 
   afterAll(async () => {
@@ -95,12 +108,12 @@ describe.skipIf(!handle)('Dink webhook', () => {
     const mp = multipart(loot);
     const r1 = await app.inject({ method: 'POST', url: url(), payload: mp.body, headers: { 'content-type': mp.contentType } });
     expect(r1.statusCode).toBe(200);
-    expect(r1.json()).toEqual({ counted: [{ name: 'Bones', quantity: 1, tracker: 'room' }], ignored: ['Coins'], roomDone: false, reward: false });
+    expect(r1.json()).toEqual({ counted: [{ name: item, quantity: 1, tracker: 'room' }], ignored: ['Coins'], roomDone: false, reward: false });
 
     const game = await app.inject({ method: 'GET', url: '/api/game', cookies: cookie });
-    expect(game.json().view.state.progress).toEqual({ bones: 1 });
+    expect(game.json().view.state.progress).toEqual({ [norm(item)]: 1 });
 
-    const two = { ...loot, extra: { ...loot.extra, items: [{ id: 526, quantity: 2, name: 'BONES' }] } };
+    const two = { ...loot, extra: { ...loot.extra, items: [{ id: 526, quantity: need.count - 1, name: item.toUpperCase() }] } };
     const r2 = await app.inject({ method: 'POST', url: url(), payload: two });
     expect(r2.json()).toMatchObject({ roomDone: true });
     const after = await app.inject({ method: 'GET', url: '/api/game', cookies: cookie });
@@ -109,15 +122,15 @@ describe.skipIf(!handle)('Dink webhook', () => {
 
     const rows = await handle!.db.select().from(schema.drops).where(eq(schema.drops.teamId, teamId));
     expect(rows).toHaveLength(2);
-    expect(rows.every((r) => r.source === 'dink' && r.status === 'counted' && r.tileId === firstCell && r.tracker === 'room' && r.dinkHash?.length === 64)).toBe(true);
+    expect(rows.every((r) => r.source === 'dink' && r.status === 'counted' && r.tileId === countCell && r.tracker === 'room' && r.dinkHash?.length === 64)).toBe(true);
     expect(rows[0]!.raw).not.toHaveProperty('file');
   });
 
   it('counts the same webhook once: a Dink retry inside the replay window changes nothing', async () => {
     // back to an open room so there is something to count
-    const second = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookie })).json().view.state.moves.find((m: { to: string; blocked?: string }) => !m.blocked && placeholderBoard.rooms[m.to]?.task)?.to as string | undefined;
-    expect(second).toBeTruthy();
-    expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookie, payload: { to: second } })).statusCode).toBe(200);
+    const second = countTaskRoom(placeholderBoard, 3, [countCell]); // two kills in, still open
+    const row = (await handle!.db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
+    await handle!.db.update(schema.teamState).set({ state: { ...row.state, currentRoom: second, currentRoomDone: false, progress: {}, visited: [...row.state.visited, second] } }).where(eq(schema.teamState.teamId, teamId));
     const want = placeholderBoard.rooms[second!]!.task!.options[0]![0]!.items[0]!;
     const body = { ...loot, extra: { ...loot.extra, items: [{ id: 1, quantity: 1, name: want }], killCount: 7 } };
     const first = await app.inject({ method: 'POST', url: url(), payload: body });
@@ -176,34 +189,34 @@ describe.skipIf(!handle)('Dink webhook', () => {
 
   it('a CA completed in its bonus room pays the tier reward there, once (ca-04)', async () => {
     const db = handle!.db;
-    const room = Object.values(placeholderBoard.rooms).find((r) => r.caBonus?.caId === 'doom-racer')!.id;
+    const room = bonusRoom.id;
     const row = (await db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
     await db.update(schema.teamState).set({ state: { ...row.state, currentRoom: room, currentRoomDone: false, visited: [...row.state.visited, room], pendingRewards: [] } }).where(eq(schema.teamState.teamId, teamId));
     await db.update(schema.events).set({ rules: { ca: { teamWindowSeconds: 0 } } }).where(eq(schema.events.id, eventId));
-    const r = await app.inject({ method: 'POST', url: url(), payload: { ...ca, content: 'in the bonus room' } });
-    expect(r.json()).toEqual({ ca: ['doom-racer'], duplicates: [], bonus: ['doom-racer'] });
+    const r = await app.inject({ method: 'POST', url: url(), payload: bonusPayload('in the bonus room') });
+    expect(r.json()).toEqual({ ca: [bonusCa.id], duplicates: [], bonus: [bonusCa.id] });
     const view = (await app.inject({ method: 'GET', url: '/api/game', cookies: cookie })).json().view;
-    expect(view.pendingRewards).toEqual([expect.objectContaining({ source: 'ca-bonus', ca: 'doom-racer', room })]);
-    expect(view.rooms.find((x: { id: string }) => x.id === room).caBonus).toMatchObject({ caId: 'doom-racer', state: 'done' });
+    expect(view.pendingRewards).toEqual([expect.objectContaining({ source: 'ca-bonus', ca: bonusCa.id, room })]);
+    expect(view.rooms.find((x: { id: string }) => x.id === room).caBonus).toMatchObject({ caId: bonusCa.id, state: 'done' });
     expect(view.state.currentRoomDone).toBe(false); // the room's own task is untouched
-    expect((await app.inject({ method: 'POST', url: url(), payload: { ...ca, content: 'again in the bonus room' } })).json()).toEqual({ ca: ['doom-racer'], duplicates: [] }); // counted, no second bonus
+    expect((await app.inject({ method: 'POST', url: url(), payload: bonusPayload('again in the bonus room') })).json()).toEqual({ ca: [bonusCa.id], duplicates: [] }); // counted, no second bonus
     await db.update(schema.events).set({ rules: {} }).where(eq(schema.events.id, eventId));
   });
 
   it('a cleared bonus room pays only for a CA right after the clearing drop (owner option B: ca.clearGraceSeconds)', async () => {
     const db = handle!.db;
-    const room = Object.values(placeholderBoard.rooms).find((r) => r.caBonus?.caId === 'doom-racer')!.id;
+    const room = bonusRoom.id;
     const row = (await db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!;
     const cleared = { ...row.state, currentRoom: room, currentRoomDone: true, completed: [...row.state.completed, room], visited: [...row.state.visited, room], pendingRewards: [], ca: { ...row.state.ca, roomBonus: [] } };
     await db.update(schema.teamState).set({ state: cleared }).where(eq(schema.teamState.teamId, teamId));
     await db.update(schema.events).set({ rules: { ca: { teamWindowSeconds: 0 } } }).where(eq(schema.events.id, eventId));
-    const clearingDrop = { eventId, teamId, userId: null, tileId: room, itemName: 'Demon tear', quantity: 1, source: 'dink' as const, status: 'counted' as const, tracker: 'room' as const };
+    const clearingDrop = { eventId, teamId, userId: null, tileId: room, itemName: finishItem(bonusRoom), quantity: 1, source: 'dink' as const, status: 'counted' as const, tracker: 'room' as const };
     // the clearing drop is a minute old: the room is missed
     await db.insert(schema.drops).values({ ...clearingDrop, resolvedAt: new Date(Date.now() - 60_000) });
-    expect((await app.inject({ method: 'POST', url: url(), payload: { ...ca, content: 'late' } })).json()).toEqual({ ca: ['doom-racer'], duplicates: [] });
+    expect((await app.inject({ method: 'POST', url: url(), payload: bonusPayload('late') })).json()).toEqual({ ca: [bonusCa.id], duplicates: [] });
     // the same kill's drop landed just now (the Dinks came in the other order): the bonus still pays
     await db.insert(schema.drops).values({ ...clearingDrop, resolvedAt: new Date() });
-    expect((await app.inject({ method: 'POST', url: url(), payload: { ...ca, content: 'same kill' } })).json()).toEqual({ ca: ['doom-racer'], duplicates: [], bonus: ['doom-racer'] });
+    expect((await app.inject({ method: 'POST', url: url(), payload: bonusPayload('same kill') })).json()).toEqual({ ca: [bonusCa.id], duplicates: [], bonus: [bonusCa.id] });
     await db.update(schema.events).set({ rules: {} }).where(eq(schema.events.id, eventId));
   });
 

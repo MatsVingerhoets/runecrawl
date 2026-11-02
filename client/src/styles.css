@@ -290,6 +290,11 @@ button.secondary:hover { background: #4a3826; }
 .hud-boss-pet .hud-osrs-icon { width: 24px; height: 24px; }
 .hud-boss-pet .hud-osrs-icon img { opacity: 0.5; max-width: 24px; max-height: 24px; }
 .hud-boss-pet.is-got .hud-osrs-icon img { opacity: 1; }
+/* task-pool-02: a family task's pets — "or a pet", then each member's pet as a small icon */
+.hud-pets .hud-label { flex: none; padding-left: 40px; }
+.hud-pet-icons { display: inline-flex; gap: 2px; min-width: 0; overflow: hidden; }
+.hud-pet-icons .hud-osrs-icon { width: 24px; height: 24px; }
+.hud-pet-icons .hud-osrs-icon img { max-width: 24px; max-height: 24px; }
 .hud-osrs-icon { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
 .hud-osrs-icon img { image-rendering: pixelated; }
 .hud-count { color: #ffb000; }

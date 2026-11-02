@@ -316,6 +316,12 @@ const NOT_USED = [
   ['Drakes, wyrms, basilisk knights', 'their uniques are 1/2560–1/10000.'],
 ];
 
+// task-pool-02: `node scripts/task-pool-sim.mjs export` → the pool as JSON on stdout (no simulation), for the game export
+if (process.argv[2] === 'export') {
+  console.log(JSON.stringify({ tasks: TASKS, families: FAMILIES, bosses: BOSSES }));
+  process.exit(0);
+}
+
 let seed = 12345;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function met(req, got, gotFrom) {

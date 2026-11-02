@@ -1,4 +1,4 @@
-import { exits, otherEnd, VAULT_RUNE, type Board, type RoomId } from '@runecrawl/shared';
+import { exits, norm, otherEnd, VAULT_RUNE, type Board, type DropTask, type RoomId } from '@runecrawl/shared';
 
 /** Test helpers: find interesting cells on a (generated) board instead of hardcoding ids. */
 export function firstTaskNeighbour(board: Board, from: RoomId = board.labyrinths[0]!.entry): RoomId {
@@ -28,4 +28,30 @@ export function openNeighbour(board: Board, from: RoomId, except?: RoomId): Room
   const e = exits(board, from).find((x) => !x.door && otherEnd(x, from) !== except);
   if (!e) throw new Error('no open neighbour');
   return otherEnd(e, from);
+}
+
+/**
+ * task-pool-02: the Dink items that finish a task by its shortest option — per line its own items (one another line does
+ * not list) up to the count: different ones for `distinct`, one per boss for `sources`, the first item's points for `points`.
+ */
+export function finishingItems(task: DropTask): { name: string; quantity: number }[] {
+  return task.options.map(finishingOption).reduce((a, b) => (b.length < a.length ? b : a));
+}
+
+function finishingOption(group: DropTask['options'][number]): { name: string; quantity: number }[] {
+  return group.flatMap((r) => {
+    if (r.sources) return Object.values(r.sources).slice(0, r.count).map((items) => ({ name: items[0]!, quantity: 1 }));
+    const own = r.items.filter((i) => !group.some((o) => o !== r && o.items.some((x) => norm(x) === norm(i))));
+    const items = own.length ? own : r.items;
+    if (r.distinct) return items.slice(0, r.count).map((name) => ({ name, quantity: 1 }));
+    const weight = r.points ? (Object.entries(r.points).find(([k]) => norm(k) === norm(items[0]!))?.[1] ?? 1) : 1;
+    return [{ name: items[0]!, quantity: Math.ceil(r.count / weight) }];
+  });
+}
+
+/** task-pool-02: a Monster Room whose task is one item, `min`+ of it, nothing else — for tests that count drops up. */
+export function countTaskRoom(board: Board, min = 3, except: RoomId[] = []): RoomId {
+  const r = Object.values(board.rooms).find((x) => x.kind === 'task' && !except.includes(x.id) && x.task?.options.length === 1 && x.task.options[0]!.length === 1 && x.task.options[0]![0]!.items.length === 1 && x.task.options[0]![0]!.count >= min && !x.task.options[0]![0]!.points);
+  if (!r) throw new Error(`no Monster Room asking ${min}+ of one item`);
+  return r.id;
 }

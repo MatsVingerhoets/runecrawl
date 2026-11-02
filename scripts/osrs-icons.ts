@@ -19,6 +19,7 @@ for (const room of Object.values(placeholderBoard.rooms)) {
   if (!room.task) continue;
   for (const group of room.task.options) for (const r of group) if (r.items.length === 1) names.add(r.items[0]!);
   if (room.task.pet) names.add(room.task.pet);
+  for (const pet of room.task.pets ?? []) names.add(pet); // task-pool-02: a family task's pets
   for (const group of room.task.options) for (const r of group) if (r.pet) names.add(r.pet); // multi-room-02: a boss's own pet
 }
 

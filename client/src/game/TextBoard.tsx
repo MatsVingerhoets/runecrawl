@@ -1,5 +1,5 @@
 import { agoLabel } from './ago';
-import { itemName, ordinal, requirementScore, type DropTask, type TeamView } from '@runecrawl/shared';
+import { itemName, lineScores, ordinal, type DropTask, type TeamView } from '@runecrawl/shared';
 import { Feed } from './Feed';
 import { RewardHistory } from './RewardHistory';
 import { itemLabel } from './Hotbar';
@@ -111,7 +111,7 @@ function taskProgress(view: TeamView, task: DropTask, base?: DropTask): string {
   return task.options
     .map((group, gi) => group.map((r, ri) => {
       const was = base?.options[gi]?.[ri]?.count;
-      return `${requirementScore(r, view.state.progress)}/${r.count}${was !== undefined && was !== r.count ? ` (was ${was})` : ''} ${r.label ?? (r.items.length === 1 ? r.items[0] : `of ${r.items.length} items`)}`;
+      return `${lineScores(group, view.state.progress)[ri]}/${r.count}${was !== undefined && was !== r.count ? ` (was ${was})` : ''} ${r.label ?? (r.items.length === 1 ? r.items[0] : `of ${r.items.length} items`)}`;
     }).join(' + '))
     .join('  OR  ');
 }

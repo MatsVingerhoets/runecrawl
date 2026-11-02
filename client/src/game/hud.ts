@@ -1,4 +1,4 @@
-import { caById, isSpecialKind, norm, requirementLabel, requirementMet, requirementProgress, requirementScore, type DropTask, type TaskDrop, type TeamView } from '@runecrawl/shared';
+import { caById, isSpecialKind, lineScores, norm, requirementLabel, requirementMet, requirementProgress, type DropTask, type TaskDrop, type TeamView } from '@runecrawl/shared';
 import { hallMinutesLeft, hallStage, ROOM_CONTENT } from './specialRoom';
 
 /** One line of the HUD task plaque (hud-01): what to collect and how far the team is. */
@@ -26,23 +26,24 @@ export const CHECKLIST_MAX = 6;
 
 /** "Fishing bait 3/10" per requirement of the current room's task; options (A OR B) become separate groups. */
 export function taskLines(view: TeamView, task: DropTask, base?: DropTask, progress = view.state.progress, drops = view.taskDrops): TaskLine[][] {
-  return task.options.map((group, gi) =>
-    group.map((r, ri) => {
-      const score = requirementScore(r, progress);
+  return task.options.map((group, gi) => {
+    const scores = lineScores(group, progress); // task-pool-02: a drop two lines share counts for one
+    return group.map((r, ri) => {
+      const score = scores[ri]!;
       const was = base?.options[gi]?.[ri]?.count;
       const items = new Set(r.items.map(norm));
       return {
         label: requirementLabel(r),
-        count: `${requirementProgress(r, progress)}/${r.count}`,
+        count: `${requirementProgress(r, progress, score)}/${r.count}`,
         modified: was !== undefined && was !== r.count,
-        done: requirementMet(r, progress), // multi-room-02: or its boss's pet
+        done: requirementMet(r, progress, score), // multi-room-02: or its boss's pet
         ...(r.items.length === 1 ? { item: r.items[0]! } : {}),
         ...(r.boss ? { boss: r.boss } : {}),
         ...(r.pet ? { pet: r.pet, petGot: (progress[norm(r.pet)] ?? 0) >= 1 } : {}),
         ...(drops && !r.points && r.count > 1 && r.count <= CHECKLIST_MAX ? { checklist: { got: drops.filter((d) => items.has(norm(d.item))), left: Math.max(0, r.count - score) } } : {}),
       };
-    }),
-  );
+    });
+  });
 }
 
 /** "Zombies: 10 Fishing bait" → "Zombies": the plaque's title is the room's name part; the lines carry the counts. */
@@ -57,7 +58,7 @@ export interface PlaqueBonus {
 }
 
 /** owner 2026-10-22: a boss's pet clears its task at once, so the card lists it as the last way to finish (`DropTask.pet`). */
-export type Plaque = ({ title: string; lines: TaskLine[][]; pet?: string } | { title: string; state: string }) & { bonus?: PlaqueBonus };
+export type Plaque = ({ title: string; lines: TaskLine[][]; pet?: string; /** task-pool-02: a family task — any of these pets */ pets?: string[] } | { title: string; state: string }) & { bonus?: PlaqueBonus };
 
 const plaqueBonus = (bonus: TeamView['rooms'][number]['caBonus']): PlaqueBonus | undefined => {
   const ca = bonus && caById(bonus.caId);
@@ -75,7 +76,7 @@ export function plaqueFor(view: TeamView, now = Date.now()): Plaque | null {
   if (here.task) {
     const bonus = plaqueBonus(here.caBonus), extra = bonus ? { bonus } : {};
     if (view.state.currentRoomDone) return { title: shortTitle(here.task.title), state: 'cleared', ...extra };
-    return { title: shortTitle(here.task.title), lines: taskLines(view, here.task, here.taskBase), ...(here.task.pet ? { pet: here.task.pet } : {}), ...extra };
+    return { title: shortTitle(here.task.title), lines: taskLines(view, here.task, here.taskBase), ...(here.task.pet ? { pet: here.task.pet } : {}), ...(here.task.pets?.length ? { pets: here.task.pets } : {}), ...extra };
   }
   // room-types-04: a mimic the team fights shows its task like a room's; found but not fought, it says so
   const mimic = here.chest?.mimic;

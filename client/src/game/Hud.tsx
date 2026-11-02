@@ -45,6 +45,16 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
               <span className="hud-line hud-pet"><OsrsIcon item={p.pet} /><span className="hud-label">{p.pet} (pet)</span><span className="hud-count">0/1</span></span>
             </span>
           )}
+          {p.pets && (
+            // task-pool-02: a family task — any member's pet clears it; one line, every pet's icon
+            <span className="hud-group hud-pick" title={`Any of these pets clears ${p.title} at once: ${p.pets.join(', ')}`}>
+              <span className="hud-line hud-pet hud-pets">
+                <span className="hud-label">or a pet</span>
+                <span className="hud-pet-icons">{p.pets.map((pet) => <OsrsIcon key={pet} item={pet} />)}</span>
+                <span className="hud-count">0/1</span>
+              </span>
+            </span>
+          )}
         </>
       )}
       {p.bonus && (

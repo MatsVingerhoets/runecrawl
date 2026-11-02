@@ -24,7 +24,10 @@ export interface DropRequirement {
   boss?: string;
   /** multi-room-02: that boss's pet (exact OSRS Wiki name) — meets THIS line only (owner 2026-10-31: a pet finishes only its
    * own boss's goal), where `DropTask.pet` finishes the whole task of a one-boss room. */
-  pet?: string;
+  pet?: string;  /** task-pool-02: `count` DIFFERENT items of the list (duplicates do not count), e.g. "10 different beginner-clue log items". */
+  distinct?: boolean;
+  /** task-pool-02: "a unique from `count` different bosses" — each boss's own items; a drop two bosses share counts for one. */
+  sources?: Record<string, string[]>;
 }
 
 export interface DropTask {
@@ -41,6 +44,10 @@ export interface DropTask {
    * way to finish the task, outside `options` so a task modifier never raises it (`taskWants` / `taskComplete`).
    */
   pet?: string;
+  /** task-pool-02: a family task (several bosses, one goal) — ANY member's pet finishes it, like `pet`. */
+  pets?: string[];
+  /** task-pool-02: the pool task it came from (`scripts/task-pool-sim.mjs` id, e.g. 'zulrah#1'). */
+  pool?: string;
 }
 
 /**

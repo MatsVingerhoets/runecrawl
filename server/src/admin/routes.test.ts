@@ -5,7 +5,7 @@ import { SESSION_COOKIE } from '../auth/plugin.js';
 import type { AuthProvider, Identity } from '../auth/provider.js';
 import { initDb, schema, type DbHandle } from '../db/index.js';
 import { placeholderBoard } from '../game/boards/placeholder.js';
-import { firstTaskNeighbour } from '../game/boards/probe.js';
+import { finishingItems, firstTaskNeighbour } from '../game/boards/probe.js';
 
 const handle: DbHandle | null = await initDb();
 
@@ -187,15 +187,17 @@ describe.skipIf(!handle)('admin API', () => {
   });
 
   it('undoes a counted drop and recomputes the room; fixes a team position', async () => {
-    // alice plays: move to the rat tunnels, get 3 bones via the engine path (dink)
+    // alice plays: move to the first Monster Room and finish it via the engine path (dink)
     const alice = (await handle!.db.query.users.findFirst({ where: eq(schema.users.id, userIds.a!) }))!;
     const firstCell = firstTaskNeighbour(placeholderBoard);
     expect((await app.inject({ method: 'POST', url: '/api/game/move', cookies: cookies.a, payload: { to: firstCell } })).statusCode).toBe(200);
-    const loot = { type: 'LOOT', playerName: 'Alice OSRS', extra: { items: [{ name: 'Bones', quantity: 3 }] } };
+    const finish = finishingItems(placeholderBoard.rooms[firstCell]!.task!);
+    expect(finish).toHaveLength(1); // one drop, so undoing it empties the progress
+    const loot = { type: 'LOOT', playerName: 'Alice OSRS', extra: { items: finish } };
     expect((await app.inject({ method: 'POST', url: `/api/dink/${alice.dinkToken}`, payload: loot })).json()).toMatchObject({ roomDone: true });
 
     const drop = (await asBoss('GET', '/api/admin/overview')).json().drops[0];
-    expect(drop.itemName).toBe('Bones');
+    expect(drop.itemName).toBe(finish[0]!.name);
     const undone = await asBoss('POST', `/api/admin/drops/${drop.id}/undo`);
     expect(undone.json()).toEqual({ ok: true, recomputed: true, tracker: 'room' });
     expect((await asBoss('POST', `/api/admin/drops/${drop.id}/undo`)).statusCode).toBe(409);

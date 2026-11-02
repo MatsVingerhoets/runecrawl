@@ -9,6 +9,7 @@ import { tinyBoard } from './fixtures.js';
 import { BONE_FRAGMENT, BONE_RUNE } from './items.js';
 import { DEFAULT_RULES, validateRules, type EventRules } from './rules.js';
 import type { Board, TeamState } from './types.js';
+import { TASK_POOL } from './taskPool.js';
 
 const board = tinyBoard();
 const ok = <T extends { ok: boolean }>(r: T): Extract<T, { ok: true }> => { if (!r.ok) throw new Error((r as { reason?: string }).reason); return r as Extract<T, { ok: true }>; };
@@ -22,7 +23,7 @@ const drop = (before: TeamState, r = rules(), rng = always) => boneDropOn(board,
 describe('crypt rules (crypt-01)', () => {
   it('dev defaults: a crypt in labyrinths 1 and 2 only, 25 % per Monster Room, three fragments per key', () => {
     expect(DEFAULT_RULES.crypt).toEqual({ relics: ['tomb-seers-eye', 'foragers-pouch'], fragmentChance: 0.25, fragmentsPerKey: 3, pouchSize: 10, pouchMinValue: 100_000, taskPool: DEFAULT_RULES.crypt.taskPool });
-    expect(DEFAULT_RULES.crypt.taskPool.map((t) => t.title)).toEqual(['Crypt: 12 Bones', 'Crypt: 8 Big bones', 'Crypt: 5 Dragon bones']);
+    expect(DEFAULT_RULES.crypt.taskPool).toBe(TASK_POOL.crypt); // task-pool-02: the approved pool's crypt tasks
     expect(cryptRelic(board, 'L1', DEFAULT_RULES)).toBe('tomb-seers-eye');
     expect(cryptRelic(board, 'L2', DEFAULT_RULES)).toBe('foragers-pouch');
     expect(cryptRelic(board, 'L1', rules({ relics: [] }))).toBeNull();

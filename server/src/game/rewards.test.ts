@@ -5,7 +5,7 @@ import { SESSION_COOKIE } from '../auth/plugin.js';
 import type { AuthProvider, Identity } from '../auth/provider.js';
 import { initDb, schema, type DbHandle } from '../db/index.js';
 import { placeholderBoard } from './boards/placeholder.js';
-import { firstTaskNeighbour } from './boards/probe.js';
+import { finishingItems, firstTaskNeighbour } from './boards/probe.js';
 
 // Integration test (self-skips without DATABASE_*): a Monster Room completed through Dink offers its reward (reward-02).
 const handle: DbHandle | null = await initDb();
@@ -64,7 +64,7 @@ describe.skipIf(!handle)('pending rewards', () => {
   });
 
   it('completing a Monster Room via Dink creates one offer, its pool drawn (owner 2026-10-16), that survives a reload', async () => {
-    const r = await dink([{ name: 'Bones', quantity: 3 }], 1);
+    const r = await dink(finishingItems(placeholderBoard.rooms[firstCell]!.task!), 1);
     expect(r.json()).toMatchObject({ roomDone: true, reward: true });
     const view = (await game()).view;
     expect(view.pendingRewards).toHaveLength(1);
@@ -73,7 +73,7 @@ describe.skipIf(!handle)('pending rewards', () => {
     expect(view.pendingRewards[0].items).toHaveLength(1);
     expect(Object.keys(view.state.inventory)).toEqual([]); // keyDropChance 0: no key
     // a second drop in a done room earns nothing more
-    expect((await dink([{ name: 'Bones', quantity: 1 }], 2)).json()).toMatchObject({ counted: [], reward: false });
+    expect((await dink([{ ...finishingItems(placeholderBoard.rooms[firstCell]!.task!)[0]!, quantity: 1 }], 2)).json()).toMatchObject({ counted: [], reward: false });
     expect((await game()).view.pendingRewards).toHaveLength(1);
   });
 
@@ -120,8 +120,7 @@ describe.skipIf(!handle)('pending rewards', () => {
     const next = before.state.moves.find((m: { to: string; blocked?: string }) => !m.blocked && placeholderBoard.rooms[m.to]?.task && m.to !== firstCell)?.to as string;
     expect(next).toBeTruthy();
     expect((await post('/api/game/move', { to: next })).statusCode).toBe(200);
-    const req = placeholderBoard.rooms[next]!.task!.options[0]![0]!;
-    const r = await dink([{ name: req.items[0]!, quantity: req.count }], 3);
+    const r = await dink(finishingItems(placeholderBoard.rooms[next]!.task!), 3);
     expect(r.json()).toMatchObject({ roomDone: true, reward: true });
     const mid = (await game()).view;
     expect(mid.pendingRewards).toHaveLength(1);
@@ -149,8 +148,7 @@ describe.skipIf(!handle)('pending rewards', () => {
       const room = Object.values(placeholderBoard.rooms).find((r) => r.labyrinth === lab && r.kind === 'task' && !row.state.completed.includes(r.id) && !row.state.visited.includes(r.id))!;
       const state = { ...row.state, currentRoom: room.id, currentRoomDone: false, progress: {}, visited: [...row.state.visited, room.id] };
       await handle!.db.update(schema.teamState).set({ state }).where(eq(schema.teamState.teamId, teamId));
-      const req = room.task!.options[0]![0]!;
-      expect((await dink([{ name: req.items[0]!, quantity: req.count }], kc)).json()).toMatchObject({ roomDone: true });
+      expect((await dink(finishingItems(room.task!), kc)).json()).toMatchObject({ roomDone: true });
       return (await game()).view;
     };
     const one = await clearNext(4);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_RULES, initialState, move, validateBoard } from '@runecrawl/shared';
+import { DEFAULT_RULES, initialState, isMultiBoss, move, TASK_POOL, validateBoard } from '@runecrawl/shared';
 import { PORTAL_DEPTH_SPREAD, PORTAL_FROM_START, PORTAL_GAP, PORTAL_ROUTE_SAVING, PORTAL_SPACING } from './grid.js';
 import { buildPlaceholder, placeholderBoard } from './placeholder.js';
 import { firstTaskNeighbour } from './probe.js';
@@ -92,10 +92,19 @@ describe('placeholder board', () => {
     for (const c of crypts) expect(placeholderBoard.edges.filter((e) => e.from === c.id || e.to === c.id).map((e) => e.door?.key)).toEqual(['rune:bone']);
   });
 
-  it('starts at the entrance next to the first, easiest task', () => {
+  it('starts at the entrance next to a Monster Room', () => {
     const s = initialState(placeholderBoard);
     const next = firstTaskNeighbour(placeholderBoard);
-    expect(placeholderBoard.rooms[next]!.task!.title).toBe('Giant rats: 3 Bones');
+    expect(TASK_POOL.monster).toContain(placeholderBoard.rooms[next]!.task);
     expect(move(placeholderBoard, s, next)).toMatchObject({ ok: true });
+  });
+
+  it('draws its Monster Rooms from the task pool, every task at most once while the pool lasts; ~50+ multi-boss rooms (task-pool-02)', () => {
+    const rooms = Object.values(placeholderBoard.rooms).filter((r) => r.kind === 'task');
+    expect(rooms.every((r) => TASK_POOL.monster.includes(r.task!) && r.name === r.task!.title)).toBe(true);
+    expect(rooms.length).toBeLessThanOrEqual(TASK_POOL.monster.length); // 155 rooms, 161 tasks: no repeats today
+    expect(new Set(rooms.map((r) => r.task)).size).toBe(rooms.length);
+    expect(rooms.filter((r) => isMultiBoss(r.task)).length).toBeGreaterThanOrEqual(50);
+    expect(Object.values(placeholderBoard.rooms).filter((r) => r.kind === 'boss').map((r) => r.task)).toEqual([TASK_POOL.boss.toa, TASK_POOL.boss.cox, TASK_POOL.boss.tob]);
   });
 });
