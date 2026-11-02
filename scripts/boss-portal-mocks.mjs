@@ -3,6 +3,7 @@
 // ring floating 0–6 screen px over a fixed floor shadow, authored at ½ and doubled):
 //   A  a grander ring — bigger, black stone with gold trim and four gold crown points, purple runes and swirl
 //   B  a beam — today's portal with a column of purple light rising from it and sparks drifting up
+//   AB A's ring with B's beam (owner: "can you combine a and b?")
 //   C  the boss on the ring — today's portal, its rim in the board's boss stone and a small boss face set in at the top
 //      (ToA the Warden's mask, CoX Olm, ToB Verzik), three gems at the other points
 // Not game art: strips for the preview page only. Usage: node scripts/boss-portal-mocks.mjs →
@@ -156,6 +157,7 @@ const OPTIONS = {
   current: { ...KIT, pal: PORTAL },
   a: { S: 40, H: 44, CX: 19.5, REST_Y: 22.5, R_OUT: 14.5, R_IN: 9.6, pal: { ...PORTAL, ...OBSIDIAN }, goldTrim: true, crown: true },
   b: { ...KIT, H: 50, REST_Y: 32.5, pal: PORTAL, beam: true },
+  ab: { S: 40, H: 56, CX: 19.5, REST_Y: 34.5, R_OUT: 14.5, R_IN: 9.6, pal: { ...PORTAL, ...OBSIDIAN }, goldTrim: true, crown: true, beam: true }, // owner 2026-11-02: "can you combine a and b?"
   ...Object.fromEntries(Object.entries(BOSS).map(([t, boss]) => [`c-${t}`, { ...KIT, S: 30, CX: 14.5, H: 38, REST_Y: 20.5, pal: { ...PORTAL, rim: boss.rim, rimLit: boss.rimLit, rimShade: boss.rimShade, outline: boss.outline }, boss }])),
 };
 

@@ -15,3 +15,4 @@ Acceptance criteria:
 - [ ] checked on screen at 1280 and 1920, owner OK
 
 2026-11-02: owner: "can you give me a preview of each?" → mocks of A (grander ring: bigger, black stone, gold trim, 4 gold crown points), B (purple light beam + rising sparks over today's portal) and C (board stone rim + boss face at the top: Warden / Olm / Verzik), drawn by `scripts/boss-portal-mocks.mjs` with the kit portal's loop, playing in a real ToA room at 3× on https://runecrawl-dev.matsv.me/boss-portal/index.html (strips in client/public/boss-portal/, not in the atlas). Waiting for the owner's pick.
+2026-11-02: owner: "can you combine a and b?" → A + B mock (option `ab`) at the top of the same page: A's ring with the beam; the ring hides the beam's base, only ~20 px of it shows above the crown inside the room.

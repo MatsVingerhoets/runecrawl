@@ -10,13 +10,15 @@
 </style></head><body>
 <h1>Boss portal — three directions (mocks)</h1>
 <p class="note">Each plays in a real ToA room at 3×, same 2-s loop and float as today's portal. Mock art, not final. Row 2 shows C's three boards, all in the ToA room.</p>
-<div class="row" id="r1"></div><div class="row" id="r2"></div>
+<div class="row" id="r0"></div><div class="row" id="r1"></div><div class="row" id="r2"></div>
 <script type="module">
 const SCALE = 3, CELL = 160, CENTRE = { x: 80, y: 58 };
 const meta = await (await fetch('options.json', { cache: 'no-store' })).json();
 const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src + '?' + Date.now(); });
 const room = await load('room.png');
 const shows = [
+  ['r0', 'ab', '<b>A + B</b> — the grander ring (black stone, gold trim, crown points) with the purple beam and sparks rising from it.'],
+  ['r0', 'current', '<b>Today</b>, for comparison.'],
   ['r1', 'current', '<b>Today</b> — the kit portal in purple, same size as the Ancient Portals.'],
   ['r1', 'a', '<b>A · Grander ring</b> — bigger, black stone with gold trim and four gold crown points; a glint runs over them.'],
   ['r1', 'b', '<b>B · Beam of light</b> — today\'s portal with a purple column rising from it, light bands and sparks drifting up.'],
