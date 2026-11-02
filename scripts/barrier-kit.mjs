@@ -298,11 +298,25 @@ const swordsCore = (x, y) => { // the fuller down each blade
   }
   return false;
 };
+/** multi-room-03 (owner 2026-11-02 picked it of three: "i like c the most"): the multi-boss room's triple knot (triquetra) —
+ *  three pointed loops (vesicas) pointing up, lower right and lower left, each over the next and under the one before. In
+ *  the purple of the uncleared barrier (owner: "the same color but another icon"). Same 27 × 29 box. */
+const LOBE = { at: 5.6, half: 8.4, wide: 5, band: 3 };
+function lobe(i, x, y, grow = 0) {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / 3, ux = Math.cos(a), uy = Math.sin(a);
+  const px = x - KNOT.cx - ux * LOBE.at, py = y - KNOT.cy - 1 - uy * LOBE.at, along = px * ux + py * uy, across = px * uy - py * ux;
+  const inside = (L, W) => { const R = (L * L + W * W) / (2 * W), off = R - W; return Math.hypot(along, across - off) <= R && Math.hypot(along, across + off) <= R; };
+  return inside(LOBE.half + grow, LOBE.wide + grow) && !inside(LOBE.half - LOBE.band - grow, LOBE.wide - LOBE.band - grow);
+}
+const triquetraMask = (x, y) => [0, 1, 2].some((i) => lobe(i, x, y) && !lobe((i + 2) % 3, x, y, 1.0));
+/** `sheet: false` — an emblem only, laid over the purple sheet as a mark (the board's `mark`): the challenge's swords on the
+ *  way into a CA-bonus room (its own crimson sheets went with the Challenge Doors), the triple knot into a multi-boss room. */
 export const VARIANTS = {
   shortcut: { ramp: PURPLE, mask: knotMask, core: knotCore },
   vault: { ramp: AMBER, mask: eyeMask, core: eyeCore },
   crypt: { ramp: GREY, mask: femursMask, core: femursCore },
-  challenge: { ramp: CRIMSON, mask: swordsMask, core: swordsCore },
+  challenge: { ramp: CRIMSON, mask: swordsMask, core: swordsCore, sheet: false },
+  multi: { ramp: PURPLE, mask: triquetraMask, core: () => false, sheet: false },
 };
 export const emblemPreview = (kind) => withRamp(VARIANTS[kind].ramp, () => emblemFront(VARIANTS[kind], { base: RAMP.fill, over: RAMP.mid, a: 0 }));
 const emblemFront = (v, fill) => emblem(KNOT.w, KNOT.h, v.mask, v.core, fill);
@@ -399,8 +413,10 @@ if (process.argv[1]?.endsWith('barrier-kit.mjs')) {
   const out = (name, c) => fs.writeFileSync(`art/gen/${name}.png`, PNG.sync.write(c.png));
   const tinted = (c, kind) => { if (kind !== 'shortcut') recolour(c.png, VARIANTS[kind].ramp); return c; };
   for (const o of ['v', 'h']) for (const kind of Object.keys(VARIANTS)) {
-    for (let k = 0; k < BAKED_FRAMES; k++) out(sheetName(kind, o, k), tinted(crop(sheetFrame(o, k * BAKE_STEP), SHEET_CROP[o], sheetName(kind, o, k)), kind));
-    for (let k = 0; k < BAKED_DISSOLVE; k++) out(sheetDissolveName(kind, o, k), tinted(crop(sheetDissolve(o, k * BAKE_STEP), SHEET_CROP[o], sheetDissolveName(kind, o, k)), kind));
+    if (VARIANTS[kind].sheet !== false) {
+      for (let k = 0; k < BAKED_FRAMES; k++) out(sheetName(kind, o, k), tinted(crop(sheetFrame(o, k * BAKE_STEP), SHEET_CROP[o], sheetName(kind, o, k)), kind));
+      for (let k = 0; k < BAKED_DISSOLVE; k++) out(sheetDissolveName(kind, o, k), tinted(crop(sheetDissolve(o, k * BAKE_STEP), SHEET_CROP[o], sheetDissolveName(kind, o, k)), kind));
+    }
     for (const layer of ['base', 'mid', 'light']) out(emblemName(kind, o, layer), emblemLayer(VARIANTS[kind], o, layer));
     for (let k = 0; k < BAKED_DISSOLVE; k++) out(emblemDissolveName(kind, o, k), emblemDissolve(VARIANTS[kind], o, k * BAKE_STEP));
   }

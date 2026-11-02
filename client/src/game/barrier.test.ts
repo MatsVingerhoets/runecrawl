@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { BARRIER_FRAME, BARRIER_KINDS, BARRIER_LOOP, barrierKindFor, dissolveFrameAt, loopFrameAt, nextBarrierState, SHEET_CROP, bobAt, breatheAt, emblemDissolve, emblemName, sheetDissolve, sheetFrames } from './barrier';
+import { BARRIER_FRAME, BARRIER_KINDS, MARK_KINDS, BARRIER_LOOP, barrierKindFor, dissolveFrameAt, loopFrameAt, nextBarrierState, SHEET_CROP, bobAt, breatheAt, emblemDissolve, emblemName, sheetDissolve, sheetFrames } from './barrier';
 // @ts-expect-error — the art kit is a plain .mjs script
 import * as kit from '../../../scripts/barrier-kit.mjs';
 
@@ -54,7 +54,7 @@ describe('barrier layers (barrier-02)', () => {
     }
   });
   it('colour each gate sheet as the master sheet mapped onto its ramp', () => {
-    for (const [kind, ramp] of [['vault', kit.AMBER], ['crypt', kit.GREY], ['challenge', kit.CRIMSON]] as const) {
+    for (const [kind, ramp] of [['vault', kit.AMBER], ['crypt', kit.GREY]] as const) {
       const purple = read('barrier_sheet_shortcut_v_f030'), sheet = read(`barrier_sheet_${kind}_v_f030`);
       expect(Buffer.from(kit.recolour(purple, ramp).data).equals(sheet.data), kind).toBe(true);
     }
@@ -63,6 +63,10 @@ describe('barrier layers (barrier-02)', () => {
     const names = new Set((JSON.parse(readFileSync('art/manifest.json', 'utf8')) as { entries: { name: string }[] }).entries.map((e) => e.name));
     for (const kind of BARRIER_KINDS) for (const o of ['v', 'h'] as const) {
       for (const n of [...sheetFrames(kind, o), ...sheetDissolve(kind, o), ...emblemDissolve(kind, o), emblemName(kind, o, 'base'), emblemName(kind, o, 'mid'), emblemName(kind, o, 'light')]) expect(names.has(n), n).toBe(true);
+    }
+    for (const kind of MARK_KINDS) for (const o of ['v', 'h'] as const) { // marks: the emblem only, over the purple sheet
+      for (const n of [...emblemDissolve(kind, o), emblemName(kind, o, 'base'), emblemName(kind, o, 'mid'), emblemName(kind, o, 'light')]) expect(names.has(n), n).toBe(true);
+      expect(names.has(sheetFrames(kind, o)[0]!), `${kind} has no sheet of its own`).toBe(false);
     }
   });
 });

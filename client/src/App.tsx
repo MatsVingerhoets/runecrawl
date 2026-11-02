@@ -29,12 +29,14 @@ import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
 import { BARRIER_PREVIEW } from './game/roomKit';
-import { BARRIER_KINDS, type BarrierKind } from './game/barrier';
+import { BARRIER_KINDS, MARK_KINDS, type BarrierKind } from './game/barrier';
 // dev: barrier-01 — `/preview?scene=barrier`: the four locked corridors of the middle room draw the master barrier
 if (import.meta.env.DEV && window.location.pathname === '/preview' && new URLSearchParams(window.location.search).get('scene') === 'barrier') {
   BARRIER_PREVIEW.on = true;
   const kinds = new URLSearchParams(window.location.search).get('kinds')?.split(',').filter((k): k is BarrierKind => (BARRIER_KINDS as readonly string[]).includes(k));
   if (kinds?.length === 2 || kinds?.length === 4) BARRIER_PREVIEW.kinds = kinds; // `&kinds=vault,crypt`: north + west, south + east; four: north, west, south, east
+  const mark = new URLSearchParams(window.location.search).get('mark') as BarrierKind | null;
+  if (mark && MARK_KINDS.includes(mark)) BARRIER_PREVIEW.mark = mark; // `&kinds=shortcut,shortcut&mark=multi`: every barrier carries this emblem (multi-room-03)
 }
 import { barrierSceneView, bossDoorSceneView, contentSceneTeams, contentSceneView, specialSceneView, intelSceneTeams, intelSceneView, FOG_WALK_STEPS, fogSceneView, portalSceneTeams, portalSceneView, previewTeams, previewView } from './game/previewFixture';
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';

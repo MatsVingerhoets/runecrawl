@@ -9434,1302 +9434,6 @@
       "$comment": "Barrier emblem, crypt (h), dissolve frame 23 of 24 (flare + wedges). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_sheet_challenge_v_f000",
-      "file": "barrier_sheet_challenge_v_f000.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 0 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f001",
-      "file": "barrier_sheet_challenge_v_f001.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 1 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f002",
-      "file": "barrier_sheet_challenge_v_f002.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 2 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f003",
-      "file": "barrier_sheet_challenge_v_f003.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 3 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f004",
-      "file": "barrier_sheet_challenge_v_f004.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 4 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f005",
-      "file": "barrier_sheet_challenge_v_f005.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 5 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f006",
-      "file": "barrier_sheet_challenge_v_f006.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 6 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f007",
-      "file": "barrier_sheet_challenge_v_f007.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 7 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f008",
-      "file": "barrier_sheet_challenge_v_f008.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 8 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f009",
-      "file": "barrier_sheet_challenge_v_f009.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 9 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f010",
-      "file": "barrier_sheet_challenge_v_f010.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 10 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f011",
-      "file": "barrier_sheet_challenge_v_f011.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 11 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f012",
-      "file": "barrier_sheet_challenge_v_f012.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 12 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f013",
-      "file": "barrier_sheet_challenge_v_f013.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 13 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f014",
-      "file": "barrier_sheet_challenge_v_f014.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 14 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f015",
-      "file": "barrier_sheet_challenge_v_f015.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 15 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f016",
-      "file": "barrier_sheet_challenge_v_f016.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 16 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f017",
-      "file": "barrier_sheet_challenge_v_f017.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 17 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f018",
-      "file": "barrier_sheet_challenge_v_f018.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 18 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f019",
-      "file": "barrier_sheet_challenge_v_f019.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 19 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f020",
-      "file": "barrier_sheet_challenge_v_f020.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 20 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f021",
-      "file": "barrier_sheet_challenge_v_f021.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 21 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f022",
-      "file": "barrier_sheet_challenge_v_f022.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 22 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f023",
-      "file": "barrier_sheet_challenge_v_f023.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 23 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f024",
-      "file": "barrier_sheet_challenge_v_f024.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 24 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f025",
-      "file": "barrier_sheet_challenge_v_f025.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 25 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f026",
-      "file": "barrier_sheet_challenge_v_f026.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 26 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f027",
-      "file": "barrier_sheet_challenge_v_f027.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 27 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f028",
-      "file": "barrier_sheet_challenge_v_f028.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 28 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f029",
-      "file": "barrier_sheet_challenge_v_f029.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 29 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f030",
-      "file": "barrier_sheet_challenge_v_f030.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 30 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f031",
-      "file": "barrier_sheet_challenge_v_f031.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 31 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f032",
-      "file": "barrier_sheet_challenge_v_f032.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 32 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f033",
-      "file": "barrier_sheet_challenge_v_f033.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 33 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f034",
-      "file": "barrier_sheet_challenge_v_f034.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 34 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f035",
-      "file": "barrier_sheet_challenge_v_f035.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 35 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f036",
-      "file": "barrier_sheet_challenge_v_f036.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 36 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f037",
-      "file": "barrier_sheet_challenge_v_f037.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 37 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f038",
-      "file": "barrier_sheet_challenge_v_f038.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 38 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f039",
-      "file": "barrier_sheet_challenge_v_f039.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 39 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f040",
-      "file": "barrier_sheet_challenge_v_f040.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 40 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f041",
-      "file": "barrier_sheet_challenge_v_f041.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 41 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f042",
-      "file": "barrier_sheet_challenge_v_f042.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 42 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f043",
-      "file": "barrier_sheet_challenge_v_f043.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 43 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f044",
-      "file": "barrier_sheet_challenge_v_f044.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 44 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f045",
-      "file": "barrier_sheet_challenge_v_f045.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 45 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f046",
-      "file": "barrier_sheet_challenge_v_f046.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 46 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f047",
-      "file": "barrier_sheet_challenge_v_f047.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 47 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f048",
-      "file": "barrier_sheet_challenge_v_f048.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 48 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f049",
-      "file": "barrier_sheet_challenge_v_f049.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 49 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f050",
-      "file": "barrier_sheet_challenge_v_f050.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 50 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f051",
-      "file": "barrier_sheet_challenge_v_f051.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 51 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f052",
-      "file": "barrier_sheet_challenge_v_f052.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 52 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f053",
-      "file": "barrier_sheet_challenge_v_f053.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 53 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f054",
-      "file": "barrier_sheet_challenge_v_f054.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 54 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f055",
-      "file": "barrier_sheet_challenge_v_f055.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 55 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f056",
-      "file": "barrier_sheet_challenge_v_f056.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 56 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f057",
-      "file": "barrier_sheet_challenge_v_f057.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 57 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f058",
-      "file": "barrier_sheet_challenge_v_f058.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 58 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f059",
-      "file": "barrier_sheet_challenge_v_f059.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 59 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f060",
-      "file": "barrier_sheet_challenge_v_f060.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 60 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f061",
-      "file": "barrier_sheet_challenge_v_f061.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 61 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f062",
-      "file": "barrier_sheet_challenge_v_f062.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 62 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f063",
-      "file": "barrier_sheet_challenge_v_f063.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 63 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f064",
-      "file": "barrier_sheet_challenge_v_f064.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 64 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f065",
-      "file": "barrier_sheet_challenge_v_f065.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 65 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f066",
-      "file": "barrier_sheet_challenge_v_f066.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 66 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f067",
-      "file": "barrier_sheet_challenge_v_f067.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 67 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f068",
-      "file": "barrier_sheet_challenge_v_f068.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 68 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f069",
-      "file": "barrier_sheet_challenge_v_f069.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 69 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f070",
-      "file": "barrier_sheet_challenge_v_f070.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 70 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f071",
-      "file": "barrier_sheet_challenge_v_f071.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 71 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f072",
-      "file": "barrier_sheet_challenge_v_f072.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 72 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f073",
-      "file": "barrier_sheet_challenge_v_f073.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 73 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f074",
-      "file": "barrier_sheet_challenge_v_f074.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 74 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f075",
-      "file": "barrier_sheet_challenge_v_f075.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 75 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f076",
-      "file": "barrier_sheet_challenge_v_f076.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 76 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f077",
-      "file": "barrier_sheet_challenge_v_f077.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 77 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f078",
-      "file": "barrier_sheet_challenge_v_f078.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 78 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f079",
-      "file": "barrier_sheet_challenge_v_f079.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 79 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f080",
-      "file": "barrier_sheet_challenge_v_f080.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 80 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f081",
-      "file": "barrier_sheet_challenge_v_f081.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 81 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f082",
-      "file": "barrier_sheet_challenge_v_f082.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 82 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f083",
-      "file": "barrier_sheet_challenge_v_f083.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 83 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f084",
-      "file": "barrier_sheet_challenge_v_f084.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 84 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f085",
-      "file": "barrier_sheet_challenge_v_f085.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 85 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f086",
-      "file": "barrier_sheet_challenge_v_f086.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 86 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f087",
-      "file": "barrier_sheet_challenge_v_f087.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 87 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f088",
-      "file": "barrier_sheet_challenge_v_f088.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 88 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f089",
-      "file": "barrier_sheet_challenge_v_f089.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 89 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f090",
-      "file": "barrier_sheet_challenge_v_f090.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 90 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f091",
-      "file": "barrier_sheet_challenge_v_f091.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 91 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f092",
-      "file": "barrier_sheet_challenge_v_f092.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 92 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f093",
-      "file": "barrier_sheet_challenge_v_f093.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 93 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f094",
-      "file": "barrier_sheet_challenge_v_f094.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 94 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f095",
-      "file": "barrier_sheet_challenge_v_f095.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 95 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f096",
-      "file": "barrier_sheet_challenge_v_f096.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 96 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f097",
-      "file": "barrier_sheet_challenge_v_f097.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 97 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f098",
-      "file": "barrier_sheet_challenge_v_f098.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 98 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f099",
-      "file": "barrier_sheet_challenge_v_f099.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 99 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f100",
-      "file": "barrier_sheet_challenge_v_f100.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 100 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f101",
-      "file": "barrier_sheet_challenge_v_f101.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 101 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f102",
-      "file": "barrier_sheet_challenge_v_f102.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 102 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f103",
-      "file": "barrier_sheet_challenge_v_f103.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 103 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f104",
-      "file": "barrier_sheet_challenge_v_f104.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 104 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f105",
-      "file": "barrier_sheet_challenge_v_f105.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 105 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f106",
-      "file": "barrier_sheet_challenge_v_f106.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 106 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f107",
-      "file": "barrier_sheet_challenge_v_f107.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 107 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f108",
-      "file": "barrier_sheet_challenge_v_f108.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 108 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f109",
-      "file": "barrier_sheet_challenge_v_f109.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 109 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f110",
-      "file": "barrier_sheet_challenge_v_f110.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 110 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f111",
-      "file": "barrier_sheet_challenge_v_f111.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 111 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f112",
-      "file": "barrier_sheet_challenge_v_f112.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 112 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f113",
-      "file": "barrier_sheet_challenge_v_f113.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 113 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f114",
-      "file": "barrier_sheet_challenge_v_f114.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 114 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f115",
-      "file": "barrier_sheet_challenge_v_f115.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 115 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f116",
-      "file": "barrier_sheet_challenge_v_f116.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 116 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f117",
-      "file": "barrier_sheet_challenge_v_f117.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 117 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f118",
-      "file": "barrier_sheet_challenge_v_f118.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 118 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_f119",
-      "file": "barrier_sheet_challenge_v_f119.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), idle frame 119 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x00",
-      "file": "barrier_sheet_challenge_v_x00.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 0 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x01",
-      "file": "barrier_sheet_challenge_v_x01.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 1 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x02",
-      "file": "barrier_sheet_challenge_v_x02.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 2 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x03",
-      "file": "barrier_sheet_challenge_v_x03.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 3 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x04",
-      "file": "barrier_sheet_challenge_v_x04.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 4 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x05",
-      "file": "barrier_sheet_challenge_v_x05.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 5 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x06",
-      "file": "barrier_sheet_challenge_v_x06.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 6 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x07",
-      "file": "barrier_sheet_challenge_v_x07.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 7 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x08",
-      "file": "barrier_sheet_challenge_v_x08.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 8 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x09",
-      "file": "barrier_sheet_challenge_v_x09.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 9 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x10",
-      "file": "barrier_sheet_challenge_v_x10.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 10 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x11",
-      "file": "barrier_sheet_challenge_v_x11.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 11 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x12",
-      "file": "barrier_sheet_challenge_v_x12.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 12 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x13",
-      "file": "barrier_sheet_challenge_v_x13.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 13 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x14",
-      "file": "barrier_sheet_challenge_v_x14.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 14 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x15",
-      "file": "barrier_sheet_challenge_v_x15.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 15 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x16",
-      "file": "barrier_sheet_challenge_v_x16.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 16 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x17",
-      "file": "barrier_sheet_challenge_v_x17.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 17 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x18",
-      "file": "barrier_sheet_challenge_v_x18.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 18 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x19",
-      "file": "barrier_sheet_challenge_v_x19.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 19 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x20",
-      "file": "barrier_sheet_challenge_v_x20.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 20 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x21",
-      "file": "barrier_sheet_challenge_v_x21.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 21 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x22",
-      "file": "barrier_sheet_challenge_v_x22.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 22 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_v_x23",
-      "file": "barrier_sheet_challenge_v_x23.png",
-      "w": 44,
-      "h": 42,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (v), dissolve frame 23 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
       "name": "barrier_emblem_challenge_v",
       "file": "barrier_emblem_challenge_v.png",
       "w": 44,
@@ -10973,1302 +9677,6 @@
       "$comment": "Barrier emblem, challenge (v), dissolve frame 23 of 24 (flare + wedges). scripts/barrier-kit.mjs."
     },
     {
-      "name": "barrier_sheet_challenge_h_f000",
-      "file": "barrier_sheet_challenge_h_f000.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 0 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f001",
-      "file": "barrier_sheet_challenge_h_f001.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 1 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f002",
-      "file": "barrier_sheet_challenge_h_f002.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 2 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f003",
-      "file": "barrier_sheet_challenge_h_f003.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 3 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f004",
-      "file": "barrier_sheet_challenge_h_f004.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 4 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f005",
-      "file": "barrier_sheet_challenge_h_f005.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 5 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f006",
-      "file": "barrier_sheet_challenge_h_f006.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 6 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f007",
-      "file": "barrier_sheet_challenge_h_f007.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 7 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f008",
-      "file": "barrier_sheet_challenge_h_f008.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 8 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f009",
-      "file": "barrier_sheet_challenge_h_f009.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 9 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f010",
-      "file": "barrier_sheet_challenge_h_f010.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 10 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f011",
-      "file": "barrier_sheet_challenge_h_f011.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 11 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f012",
-      "file": "barrier_sheet_challenge_h_f012.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 12 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f013",
-      "file": "barrier_sheet_challenge_h_f013.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 13 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f014",
-      "file": "barrier_sheet_challenge_h_f014.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 14 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f015",
-      "file": "barrier_sheet_challenge_h_f015.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 15 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f016",
-      "file": "barrier_sheet_challenge_h_f016.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 16 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f017",
-      "file": "barrier_sheet_challenge_h_f017.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 17 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f018",
-      "file": "barrier_sheet_challenge_h_f018.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 18 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f019",
-      "file": "barrier_sheet_challenge_h_f019.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 19 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f020",
-      "file": "barrier_sheet_challenge_h_f020.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 20 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f021",
-      "file": "barrier_sheet_challenge_h_f021.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 21 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f022",
-      "file": "barrier_sheet_challenge_h_f022.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 22 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f023",
-      "file": "barrier_sheet_challenge_h_f023.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 23 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f024",
-      "file": "barrier_sheet_challenge_h_f024.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 24 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f025",
-      "file": "barrier_sheet_challenge_h_f025.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 25 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f026",
-      "file": "barrier_sheet_challenge_h_f026.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 26 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f027",
-      "file": "barrier_sheet_challenge_h_f027.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 27 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f028",
-      "file": "barrier_sheet_challenge_h_f028.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 28 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f029",
-      "file": "barrier_sheet_challenge_h_f029.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 29 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f030",
-      "file": "barrier_sheet_challenge_h_f030.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 30 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f031",
-      "file": "barrier_sheet_challenge_h_f031.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 31 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f032",
-      "file": "barrier_sheet_challenge_h_f032.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 32 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f033",
-      "file": "barrier_sheet_challenge_h_f033.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 33 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f034",
-      "file": "barrier_sheet_challenge_h_f034.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 34 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f035",
-      "file": "barrier_sheet_challenge_h_f035.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 35 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f036",
-      "file": "barrier_sheet_challenge_h_f036.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 36 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f037",
-      "file": "barrier_sheet_challenge_h_f037.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 37 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f038",
-      "file": "barrier_sheet_challenge_h_f038.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 38 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f039",
-      "file": "barrier_sheet_challenge_h_f039.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 39 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f040",
-      "file": "barrier_sheet_challenge_h_f040.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 40 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f041",
-      "file": "barrier_sheet_challenge_h_f041.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 41 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f042",
-      "file": "barrier_sheet_challenge_h_f042.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 42 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f043",
-      "file": "barrier_sheet_challenge_h_f043.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 43 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f044",
-      "file": "barrier_sheet_challenge_h_f044.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 44 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f045",
-      "file": "barrier_sheet_challenge_h_f045.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 45 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f046",
-      "file": "barrier_sheet_challenge_h_f046.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 46 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f047",
-      "file": "barrier_sheet_challenge_h_f047.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 47 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f048",
-      "file": "barrier_sheet_challenge_h_f048.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 48 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f049",
-      "file": "barrier_sheet_challenge_h_f049.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 49 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f050",
-      "file": "barrier_sheet_challenge_h_f050.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 50 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f051",
-      "file": "barrier_sheet_challenge_h_f051.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 51 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f052",
-      "file": "barrier_sheet_challenge_h_f052.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 52 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f053",
-      "file": "barrier_sheet_challenge_h_f053.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 53 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f054",
-      "file": "barrier_sheet_challenge_h_f054.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 54 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f055",
-      "file": "barrier_sheet_challenge_h_f055.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 55 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f056",
-      "file": "barrier_sheet_challenge_h_f056.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 56 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f057",
-      "file": "barrier_sheet_challenge_h_f057.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 57 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f058",
-      "file": "barrier_sheet_challenge_h_f058.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 58 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f059",
-      "file": "barrier_sheet_challenge_h_f059.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 59 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f060",
-      "file": "barrier_sheet_challenge_h_f060.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 60 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f061",
-      "file": "barrier_sheet_challenge_h_f061.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 61 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f062",
-      "file": "barrier_sheet_challenge_h_f062.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 62 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f063",
-      "file": "barrier_sheet_challenge_h_f063.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 63 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f064",
-      "file": "barrier_sheet_challenge_h_f064.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 64 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f065",
-      "file": "barrier_sheet_challenge_h_f065.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 65 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f066",
-      "file": "barrier_sheet_challenge_h_f066.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 66 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f067",
-      "file": "barrier_sheet_challenge_h_f067.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 67 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f068",
-      "file": "barrier_sheet_challenge_h_f068.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 68 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f069",
-      "file": "barrier_sheet_challenge_h_f069.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 69 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f070",
-      "file": "barrier_sheet_challenge_h_f070.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 70 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f071",
-      "file": "barrier_sheet_challenge_h_f071.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 71 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f072",
-      "file": "barrier_sheet_challenge_h_f072.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 72 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f073",
-      "file": "barrier_sheet_challenge_h_f073.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 73 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f074",
-      "file": "barrier_sheet_challenge_h_f074.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 74 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f075",
-      "file": "barrier_sheet_challenge_h_f075.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 75 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f076",
-      "file": "barrier_sheet_challenge_h_f076.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 76 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f077",
-      "file": "barrier_sheet_challenge_h_f077.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 77 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f078",
-      "file": "barrier_sheet_challenge_h_f078.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 78 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f079",
-      "file": "barrier_sheet_challenge_h_f079.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 79 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f080",
-      "file": "barrier_sheet_challenge_h_f080.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 80 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f081",
-      "file": "barrier_sheet_challenge_h_f081.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 81 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f082",
-      "file": "barrier_sheet_challenge_h_f082.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 82 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f083",
-      "file": "barrier_sheet_challenge_h_f083.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 83 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f084",
-      "file": "barrier_sheet_challenge_h_f084.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 84 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f085",
-      "file": "barrier_sheet_challenge_h_f085.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 85 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f086",
-      "file": "barrier_sheet_challenge_h_f086.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 86 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f087",
-      "file": "barrier_sheet_challenge_h_f087.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 87 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f088",
-      "file": "barrier_sheet_challenge_h_f088.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 88 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f089",
-      "file": "barrier_sheet_challenge_h_f089.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 89 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f090",
-      "file": "barrier_sheet_challenge_h_f090.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 90 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f091",
-      "file": "barrier_sheet_challenge_h_f091.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 91 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f092",
-      "file": "barrier_sheet_challenge_h_f092.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 92 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f093",
-      "file": "barrier_sheet_challenge_h_f093.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 93 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f094",
-      "file": "barrier_sheet_challenge_h_f094.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 94 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f095",
-      "file": "barrier_sheet_challenge_h_f095.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 95 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f096",
-      "file": "barrier_sheet_challenge_h_f096.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 96 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f097",
-      "file": "barrier_sheet_challenge_h_f097.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 97 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f098",
-      "file": "barrier_sheet_challenge_h_f098.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 98 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f099",
-      "file": "barrier_sheet_challenge_h_f099.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 99 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f100",
-      "file": "barrier_sheet_challenge_h_f100.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 100 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f101",
-      "file": "barrier_sheet_challenge_h_f101.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 101 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f102",
-      "file": "barrier_sheet_challenge_h_f102.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 102 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f103",
-      "file": "barrier_sheet_challenge_h_f103.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 103 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f104",
-      "file": "barrier_sheet_challenge_h_f104.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 104 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f105",
-      "file": "barrier_sheet_challenge_h_f105.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 105 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f106",
-      "file": "barrier_sheet_challenge_h_f106.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 106 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f107",
-      "file": "barrier_sheet_challenge_h_f107.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 107 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f108",
-      "file": "barrier_sheet_challenge_h_f108.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 108 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f109",
-      "file": "barrier_sheet_challenge_h_f109.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 109 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f110",
-      "file": "barrier_sheet_challenge_h_f110.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 110 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f111",
-      "file": "barrier_sheet_challenge_h_f111.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 111 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f112",
-      "file": "barrier_sheet_challenge_h_f112.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 112 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f113",
-      "file": "barrier_sheet_challenge_h_f113.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 113 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f114",
-      "file": "barrier_sheet_challenge_h_f114.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 114 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f115",
-      "file": "barrier_sheet_challenge_h_f115.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 115 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f116",
-      "file": "barrier_sheet_challenge_h_f116.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 116 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f117",
-      "file": "barrier_sheet_challenge_h_f117.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 117 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f118",
-      "file": "barrier_sheet_challenge_h_f118.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 118 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_f119",
-      "file": "barrier_sheet_challenge_h_f119.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), idle frame 119 of 120 at 30 fps (4-s loop). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x00",
-      "file": "barrier_sheet_challenge_h_x00.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 0 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x01",
-      "file": "barrier_sheet_challenge_h_x01.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 1 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x02",
-      "file": "barrier_sheet_challenge_h_x02.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 2 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x03",
-      "file": "barrier_sheet_challenge_h_x03.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 3 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x04",
-      "file": "barrier_sheet_challenge_h_x04.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 4 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x05",
-      "file": "barrier_sheet_challenge_h_x05.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 5 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x06",
-      "file": "barrier_sheet_challenge_h_x06.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 6 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x07",
-      "file": "barrier_sheet_challenge_h_x07.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 7 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x08",
-      "file": "barrier_sheet_challenge_h_x08.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 8 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x09",
-      "file": "barrier_sheet_challenge_h_x09.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 9 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x10",
-      "file": "barrier_sheet_challenge_h_x10.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 10 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x11",
-      "file": "barrier_sheet_challenge_h_x11.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 11 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x12",
-      "file": "barrier_sheet_challenge_h_x12.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 12 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x13",
-      "file": "barrier_sheet_challenge_h_x13.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 13 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x14",
-      "file": "barrier_sheet_challenge_h_x14.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 14 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x15",
-      "file": "barrier_sheet_challenge_h_x15.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 15 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x16",
-      "file": "barrier_sheet_challenge_h_x16.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 16 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x17",
-      "file": "barrier_sheet_challenge_h_x17.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 17 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x18",
-      "file": "barrier_sheet_challenge_h_x18.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 18 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x19",
-      "file": "barrier_sheet_challenge_h_x19.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 19 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x20",
-      "file": "barrier_sheet_challenge_h_x20.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 20 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x21",
-      "file": "barrier_sheet_challenge_h_x21.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 21 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x22",
-      "file": "barrier_sheet_challenge_h_x22.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 22 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
-      "name": "barrier_sheet_challenge_h_x23",
-      "file": "barrier_sheet_challenge_h_x23.png",
-      "w": 29,
-      "h": 44,
-      "scale": 1,
-      "optional": true,
-      "$comment": "Barrier sheet, challenge (h), dissolve frame 23 of 24 at 30 fps (0.8 s). cropped to SHEET_CROP; scripts/barrier-kit.mjs."
-    },
-    {
       "name": "barrier_emblem_challenge_h",
       "file": "barrier_emblem_challenge_h.png",
       "w": 48,
@@ -12510,6 +9918,492 @@
       "scale": 1,
       "optional": true,
       "$comment": "Barrier emblem, challenge (h), dissolve frame 23 of 24 (flare + wedges). scripts/barrier-kit.mjs."
+    },
+    {
+      "name": "barrier_emblem_multi_v",
+      "file": "barrier_emblem_multi_v.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), at rest; the board moves it by the bob. scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_mid",
+      "file": "barrier_emblem_multi_v_mid.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), at rest, breathing overlay mid; the board moves it by the bob. scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_light",
+      "file": "barrier_emblem_multi_v_light.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), at rest, breathing overlay light; the board moves it by the bob. scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x00",
+      "file": "barrier_emblem_multi_v_x00.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 0 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x01",
+      "file": "barrier_emblem_multi_v_x01.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 1 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x02",
+      "file": "barrier_emblem_multi_v_x02.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 2 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x03",
+      "file": "barrier_emblem_multi_v_x03.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 3 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x04",
+      "file": "barrier_emblem_multi_v_x04.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 4 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x05",
+      "file": "barrier_emblem_multi_v_x05.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 5 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x06",
+      "file": "barrier_emblem_multi_v_x06.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 6 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x07",
+      "file": "barrier_emblem_multi_v_x07.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 7 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x08",
+      "file": "barrier_emblem_multi_v_x08.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 8 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x09",
+      "file": "barrier_emblem_multi_v_x09.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 9 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x10",
+      "file": "barrier_emblem_multi_v_x10.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 10 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x11",
+      "file": "barrier_emblem_multi_v_x11.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 11 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x12",
+      "file": "barrier_emblem_multi_v_x12.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 12 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x13",
+      "file": "barrier_emblem_multi_v_x13.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 13 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x14",
+      "file": "barrier_emblem_multi_v_x14.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 14 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x15",
+      "file": "barrier_emblem_multi_v_x15.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 15 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x16",
+      "file": "barrier_emblem_multi_v_x16.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 16 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x17",
+      "file": "barrier_emblem_multi_v_x17.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 17 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x18",
+      "file": "barrier_emblem_multi_v_x18.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 18 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x19",
+      "file": "barrier_emblem_multi_v_x19.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 19 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x20",
+      "file": "barrier_emblem_multi_v_x20.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 20 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x21",
+      "file": "barrier_emblem_multi_v_x21.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 21 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x22",
+      "file": "barrier_emblem_multi_v_x22.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 22 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_v_x23",
+      "file": "barrier_emblem_multi_v_x23.png",
+      "w": 44,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (v), dissolve frame 23 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h",
+      "file": "barrier_emblem_multi_h.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), at rest; the board moves it by the bob. scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_mid",
+      "file": "barrier_emblem_multi_h_mid.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), at rest, breathing overlay mid; the board moves it by the bob. scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_light",
+      "file": "barrier_emblem_multi_h_light.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), at rest, breathing overlay light; the board moves it by the bob. scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x00",
+      "file": "barrier_emblem_multi_h_x00.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 0 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x01",
+      "file": "barrier_emblem_multi_h_x01.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 1 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x02",
+      "file": "barrier_emblem_multi_h_x02.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 2 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x03",
+      "file": "barrier_emblem_multi_h_x03.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 3 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x04",
+      "file": "barrier_emblem_multi_h_x04.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 4 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x05",
+      "file": "barrier_emblem_multi_h_x05.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 5 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x06",
+      "file": "barrier_emblem_multi_h_x06.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 6 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x07",
+      "file": "barrier_emblem_multi_h_x07.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 7 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x08",
+      "file": "barrier_emblem_multi_h_x08.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 8 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x09",
+      "file": "barrier_emblem_multi_h_x09.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 9 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x10",
+      "file": "barrier_emblem_multi_h_x10.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 10 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x11",
+      "file": "barrier_emblem_multi_h_x11.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 11 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x12",
+      "file": "barrier_emblem_multi_h_x12.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 12 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x13",
+      "file": "barrier_emblem_multi_h_x13.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 13 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x14",
+      "file": "barrier_emblem_multi_h_x14.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 14 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x15",
+      "file": "barrier_emblem_multi_h_x15.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 15 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x16",
+      "file": "barrier_emblem_multi_h_x16.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 16 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x17",
+      "file": "barrier_emblem_multi_h_x17.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 17 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x18",
+      "file": "barrier_emblem_multi_h_x18.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 18 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x19",
+      "file": "barrier_emblem_multi_h_x19.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 19 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x20",
+      "file": "barrier_emblem_multi_h_x20.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 20 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x21",
+      "file": "barrier_emblem_multi_h_x21.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 21 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x22",
+      "file": "barrier_emblem_multi_h_x22.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 22 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
+    },
+    {
+      "name": "barrier_emblem_multi_h_x23",
+      "file": "barrier_emblem_multi_h_x23.png",
+      "w": 48,
+      "h": 44,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Barrier emblem, multi (h), dissolve frame 23 of 24 (flare + wedges). scripts/barrier-kit.mjs. (multi-room-03: the multi-boss room mark, owner 2026-11-02)"
     },
     {
       "name": "boss_wall_top_03",

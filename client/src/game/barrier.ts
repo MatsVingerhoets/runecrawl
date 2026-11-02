@@ -9,14 +9,17 @@ import { hasArt, tex } from './art';
  *   - the emblem's dissolve (flare + wedges).
  * Sheet + emblem at the bob equal the approved master frame for frame (barrier.test.ts checks against the kit).
  */
-export type BarrierKind = 'shortcut' | 'vault' | 'crypt' | 'challenge';
+export type BarrierKind = 'shortcut' | 'vault' | 'crypt' | 'challenge' | 'multi';
 export type BarrierDir = 'v' | 'h';
 /**
  * The gate kinds with art (shortcut = the approved purple master, vault = amber eye, crypt = grey femurs, challenge = crimson
  * swords). `shortcut` is only the purple art's id now: since 2026-10-15 it marks a corridor next to an uncleared room. The
- * challenge's sheets are unused since the Challenge Doors were dropped; its swords mark the way into a CA-bonus room (ca-05).
+ * challenge's sheets went with the Challenge Doors; its swords mark the way into a CA-bonus room (ca-05).
  */
-export const BARRIER_KINDS: readonly BarrierKind[] = ['shortcut', 'vault', 'crypt', 'challenge'];
+export const BARRIER_KINDS: readonly BarrierKind[] = ['shortcut', 'vault', 'crypt'];
+/** Marks: an emblem only, laid over the purple barrier (`makeBarrier`'s `mark`) — the CA swords, and the multi-boss room's
+ *  triple knot (multi-room-03, owner 2026-11-02: "i like c the most"). */
+export const MARK_KINDS: readonly BarrierKind[] = ['challenge', 'multi'];
 
 /** Baked at 30 fps (every 2nd frame of the master's 60-fps timeline): a 4-s loop and a 0.8-s dissolve. */
 export const BARRIER_LOOP = { frames: 120, fps: 30, dissolveFrames: 24, bob: 2, bobs: 2, bobFps: 16 } as const;
@@ -42,6 +45,9 @@ export function breatheAt(f: number): { mid: number; light: number } {
   return { mid: Math.min(1, p), light: Math.max(0, p - 1) };
 }
 
+/** True when every layer of this kind's emblem is in the atlas (enough for a mark). */
+export const emblemReady = (kind: BarrierKind, o: BarrierDir): boolean =>
+  [...emblemDissolve(kind, o), emblemName(kind, o, 'base'), emblemName(kind, o, 'mid'), emblemName(kind, o, 'light')].every((n) => hasArt(n));
 /** True when every layer of this barrier is in the atlas. */
 export const barrierReady = (kind: BarrierKind, o: BarrierDir): boolean =>
   [...sheetFrames(kind, o), ...sheetDissolve(kind, o), ...emblemDissolve(kind, o), emblemName(kind, o, 'base'), emblemName(kind, o, 'mid'), emblemName(kind, o, 'light')].every((n) => hasArt(n));

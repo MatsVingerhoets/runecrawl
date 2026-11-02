@@ -11,7 +11,7 @@ import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, ty
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
 import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
-import { type BarrierKind, barrierKindFor, barrierReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
+import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -825,7 +825,7 @@ function drawBarrier(scene: Scene, contents: Container, key: string, kind: Barri
   const t = performance.now(), was = scene.barriers.get(key);
   const now = nextBarrierState(was, open, t);
   scene.barriers.set(key, now);
-  if (!kind || now.state === 'open' || !barrierReady(kind, dir) || (mark && !barrierReady(mark, dir)) || (demo && open)) return;
+  if (!kind || now.state === 'open' || !barrierReady(kind, dir) || (mark && !emblemReady(mark, dir)) || (demo && open)) return;
   const b = makeBarrier(kind, dir, loopFrameAt(t), mark);
   const fc = corridorFloorCentre(dir);
   b.view.position.set(o.x + fc.x, o.y + fc.y);
@@ -1088,7 +1088,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           // which rune a barrier takes is told when the team tries to pass
           const dir = dx ? 'h' : 'v', seen = known(r) || known(neighbour);
           // the side sheet leans into the room it guards: the door edge points into the room behind the door
-          if (edge.door && seen) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, doorKind(lab, edge.door, x, y, dir), edge.door.open, dir, o, dir === 'h' && edge.to === r.id, BARRIER_PREVIEW.on);
+          if (edge.door && seen) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, doorKind(lab, edge.door, x, y, dir), edge.door.open, dir, o, dir === 'h' && edge.to === r.id, BARRIER_PREVIEW.on, BARRIER_PREVIEW.mark);
           // uncleared barriers: a plain corridor stays sealed in purple until both its rooms are cleared; it leans into the uncleared one
           // only beside rooms the team walked (not the admin reveal): ~150 animated barriers over a revealed board stalled the page
           else if (props.clearBarriers && (r.visited || !!neighbour?.visited) && !edge.teleport) drawBarrier(scene, barriers, `${edge.from}|${edge.to}`, 'shortcut', cleared(r) && cleared(neighbour), dir, o, dir === 'h' && !cleared(r), false, caBonusOpen(r) || caBonusOpen(neighbour) ? 'challenge' : undefined);
