@@ -41,7 +41,7 @@ describe('the task pool (task-pool-02)', () => {
   });
   it('counts clue tasks on the tier\'s real collection log (task-pool-03: 16 beginner, 131 easy, 115 medium items)', () => {
     const log = (id: string) => [...TASK_POOL.monster, ...TASK_POOL.crypt].find((t) => t.pool === id)!.options[0]![0]!;
-    expect(log('clueb#1')).toMatchObject({ count: 10, distinct: true });
+    expect(log('clueb#1')).toMatchObject({ count: 9, distinct: true }); // owner 2026-11-02: 9 (was 10)
     expect(log('clueb#1').items).toHaveLength(16);
     expect(log('clueb#1').items).toContain('Mole slippers');
     expect(log('cluee#1').items).toHaveLength(131);
