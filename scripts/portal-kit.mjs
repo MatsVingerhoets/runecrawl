@@ -14,6 +14,7 @@
 //        node scripts/portal-kit.mjs ancient-<toa|cox|tob> → art/gen/portal_ancient_<theme>_f00.png … (room-types-16: the Ancient Portal per board theme)
 //        node scripts/portal-kit.mjs ancient-<theme>-b → art/gen/portal_ancient_<theme>_b_f00.png … (portal-links-01: the second pair's colour)
 import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 
 export const PORTAL = { // owner, 2026-09-30: "more purple / magenta" (concept 1 was blue / teal)
@@ -127,6 +128,8 @@ function frame(f) {
   return out;
 }
 
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { // run, not imported (boss-portal-mocks reads the palettes)
 fs.mkdirSync('art/gen', { recursive: true });
 for (let f = 0; f < FRAMES; f++) fs.writeFileSync(`art/gen/portal_${VARIANT}_f${String(f).padStart(2, '0')}.png`, PNG.sync.write(frame(f)));
 console.log(`wrote portal_${VARIANT}_f00…f${FRAMES - 1} (${S * 2}×${H * 2} screen, ${FRAMES} frames, floating ${LIFT * 2} screen px)`);
+}

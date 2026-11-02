@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- boss-portal-special: the three mock directions for the boss teleport, playing in a ToA room at 3× (scripts/boss-portal-mocks.mjs). -->
+<html><head><meta charset="utf-8"><title>Boss portal — options</title>
+<style>
+  body { background: #120e0b; color: #e8d8b8; font: 15px/1.4 system-ui, sans-serif; margin: 24px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.note { color: #a89878; margin: 0 0 18px; }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 26px; }
+  figure { margin: 0; } figcaption { margin-top: 6px; max-width: 480px; } b { color: #f2c86a; }
+  canvas { image-rendering: pixelated; display: block; border: 1px solid #3a2c1e; }
+</style></head><body>
+<h1>Boss portal — three directions (mocks)</h1>
+<p class="note">Each plays in a real ToA room at 3×, same 2-s loop and float as today's portal. Mock art, not final. Row 2 shows C's three boards, all in the ToA room.</p>
+<div class="row" id="r1"></div><div class="row" id="r2"></div>
+<script type="module">
+const SCALE = 3, CELL = 160, CENTRE = { x: 80, y: 58 };
+const meta = await (await fetch('options.json', { cache: 'no-store' })).json();
+const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src + '?' + Date.now(); });
+const room = await load('room.png');
+const shows = [
+  ['r1', 'current', '<b>Today</b> — the kit portal in purple, same size as the Ancient Portals.'],
+  ['r1', 'a', '<b>A · Grander ring</b> — bigger, black stone with gold trim and four gold crown points; a glint runs over them.'],
+  ['r1', 'b', '<b>B · Beam of light</b> — today\'s portal with a purple column rising from it, light bands and sparks drifting up.'],
+  ['r2', 'c-toa', '<b>C · ToA</b> — sandstone rim, the Warden\'s mask set in at the top, lapis gems.'],
+  ['r2', 'c-cox', '<b>C · CoX</b> — mossy stone rim, Olm\'s head with glowing eyes, green gems.'],
+  ['r2', 'c-tob', '<b>C · ToB</b> — dark crimson rim, Verzik\'s pale face and crown, red gems.'],
+];
+const items = [];
+for (const [row, name, text] of shows) {
+  const m = meta[name], strip = await load(name + '.png');
+  const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+  cv.width = cv.height = CELL * SCALE; cap.innerHTML = text; fig.append(cv, cap); document.getElementById(row).append(fig);
+  const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  items.push({ ctx, m, strip });
+}
+const t0 = performance.now();
+const draw = () => {
+  for (const { ctx, m, strip } of items) {
+    const f = Math.floor(((performance.now() - t0) / 1000) * m.fps) % m.frames;
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    ctx.drawImage(room, 0, 0);
+    ctx.drawImage(strip, f * m.w, 0, m.w, m.h, CENTRE.x - m.anchor.x, CENTRE.y - m.anchor.y, m.w, m.h);
+  }
+  requestAnimationFrame(draw);
+};
+draw();
+</script></body></html>
