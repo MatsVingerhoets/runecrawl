@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- multi-room-03: emblem ideas for the purple barrier in front of a multi-boss room (scripts/barrier-multi-mocks.mjs). -->
+<html><head><meta charset="utf-8"><title>Multi-boss barrier — emblem ideas</title>
+<style>
+  body { background: #120e0b; color: #e8d8b8; font: 15px/1.4 system-ui, sans-serif; margin: 24px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.note { color: #a89878; margin: 0 0 18px; } h2 { font-size: 16px; margin: 8px 0; color: #c8b890; }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 22px; } figure { margin: 0; } figcaption { margin-top: 6px; max-width: 330px; } b { color: #f2c86a; }
+  canvas { image-rendering: pixelated; display: block; border: 1px solid #3a2c1e; }
+</style></head><body>
+<h1>Multi-boss room barrier — emblem ideas (mocks)</h1>
+<p class="note">The real purple barrier (same sheet, colour, breathing and float as today), only the emblem swapped. A room with its south and east corridors barred, at 2× and at the board's 1×.</p>
+<div class="row" id="big"></div><h2>At 1× (board scale)</h2><div class="row" id="small"></div>
+<script type="module">
+const CELL = 160, GAP = 48, W = CELL + GAP;
+const V = { x: 40 + 18 + 22, y: CELL + GAP / 2 }, H = { x: CELL + GAP / 2, y: 44 + 18 + 22 }; // corridorFloorCentre
+const meta = await (await fetch('options.json', { cache: 'no-store' })).json();
+const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src + '?' + Date.now(); });
+const [room, cv, ch] = await Promise.all([load('room.png'), load('corridor_vertical_01.png'), load('corridor_horizontal_01.png')]);
+const shows = [
+  ['shortcut', '<b>Today</b> — the knot, on every uncleared room.'],
+  ['multi-a', '<b>A · Two linked rings</b> — bosses bound together.'],
+  ['multi-b', '<b>B · Three linked rings</b> — each over one, under the next.'],
+  ['multi-c', '<b>C · Triple knot</b> — three loops woven into one.'],
+];
+const items = [];
+for (const [kind, text] of shows) {
+  const v = await load(kind + '_v.png'), h = await load(kind + '_h.png');
+  for (const [row, scale] of [['big', 2], ['small', 1]]) {
+    const fig = document.createElement('figure'), c = document.createElement('canvas');
+    c.width = c.height = W * scale; fig.append(c);
+    if (scale === 2) { const cap = document.createElement('figcaption'); cap.innerHTML = text; fig.append(cap); }
+    document.getElementById(row).append(fig);
+    const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    items.push({ ctx, scale, v, h, mv: meta[kind + '_v'], mh: meta[kind + '_h'] });
+  }
+}
+const t0 = performance.now();
+const draw = () => {
+  const f = Math.floor(((performance.now() - t0) / 1000) * meta.fps) % meta.frames;
+  for (const { ctx, scale, v, h, mv, mh } of items) {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.fillStyle = '#1a1410'; ctx.fillRect(0, 0, W, W);
+    ctx.drawImage(room, 0, 0);
+    ctx.drawImage(cv, 40, CELL); ctx.drawImage(ch, CELL, 44);
+    ctx.drawImage(v, f * mv.w, 0, mv.w, mv.h, V.x - mv.w / 2, V.y - mv.h / 2, mv.w, mv.h);
+    ctx.drawImage(h, f * mh.w, 0, mh.w, mh.h, H.x - mh.w / 2, H.y - mh.h / 2, mh.w, mh.h);
+  }
+  requestAnimationFrame(draw);
+};
+draw();
+</script></body></html>
