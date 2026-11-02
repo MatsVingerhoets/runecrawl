@@ -3,7 +3,18 @@
  * letter upper case ("Vorkath's head" → "Vorkath's_head.png"). Icons are fetched into client/public/art/osrs by
  * scripts/osrs-icons.ts; the client shows `/art/osrs/<file>` and hides a missing one.
  */
+/** Items whose wiki icon has another file name (a pet with forms, other capitals), by lower-case name (task-pool-02). */
+const ICON_FILE: Record<string, string> = {
+  'ikkle hydra': 'Ikkle Hydra (follower, serpentine)',
+  muphin: 'Muphin (ranged)',
+  'pet smoke devil': 'Pet Smoke Devil',
+  'pet dagannoth rex': 'Pet Dagannoth Rex',
+  'pet dagannoth prime': 'Pet Dagannoth Prime',
+  'pet dagannoth supreme': 'Pet Dagannoth Supreme',
+  'scythe of vitur (uncharged)': 'Scythe of Vitur (uncharged)',
+};
+
 export const osrsIconFile = (item: string): string => {
-  const name = item.trim().replace(/ /g, '_');
+  const name = (ICON_FILE[item.trim().toLowerCase()] ?? item.trim()).replace(/ /g, '_');
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}.png`;
 };

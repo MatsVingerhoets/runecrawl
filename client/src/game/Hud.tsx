@@ -89,13 +89,13 @@ const bossSections = (group: TaskLine[]): [string, TaskLine[]][] => {
  * boss's pet as a small dim icon at the right, full once a member has it: it fills this part only), then its lines.
  */
 function BossSection({ boss, lines }: { boss: string; lines: TaskLine[] }) {
-  const done = lines.every((l) => l.done), pet = lines.find((l) => l.pet)?.pet, petGot = lines.some((l) => l.petGot);
+  const done = lines.every((l) => l.done), pets = lines.find((l) => l.pets)?.pets ?? [], petGot = lines.some((l) => l.petGot);
   return (
     <span className={`hud-group hud-pick hud-boss-section${done ? ' is-done' : ''}`}>
       <span className="hud-boss">
         <CheckBox done={done} /><span className="hud-boss-name">{boss}</span>
-        {pet && (
-          <span className={`hud-boss-pet${petGot ? ' is-got' : ''}`} title={`${pet} (pet) fills ${boss}'s part`}><OsrsIcon item={pet} /></span>
+        {pets.length > 0 && (
+          <span className={`hud-boss-pet${petGot ? ' is-got' : ''}`} title={`${pets.join(' or ')} (pet) fills ${boss}'s part`}>{pets.map((pet) => <OsrsIcon key={pet} item={pet} />)}</span>
         )}
       </span>
       {lines.map((l, i) => <Line key={i} l={l} />)}

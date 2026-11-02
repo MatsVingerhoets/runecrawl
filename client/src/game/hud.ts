@@ -1,4 +1,4 @@
-import { caById, isSpecialKind, lineScores, norm, requirementLabel, requirementMet, requirementProgress, type DropTask, type TaskDrop, type TeamView } from '@runecrawl/shared';
+import { caById, isSpecialKind, linePets, lineScores, norm, requirementLabel, requirementMet, requirementProgress, type DropTask, type TaskDrop, type TeamView } from '@runecrawl/shared';
 import { hallMinutesLeft, hallStage, ROOM_CONTENT } from './specialRoom';
 
 /** One line of the HUD task plaque (hud-01): what to collect and how far the team is. */
@@ -15,8 +15,8 @@ export interface TaskLine {
   item?: string;
   /** multi-room-02: the boss this line belongs to — the card groups a multi-boss room's lines into a section per boss. */
   boss?: string;
-  /** multi-room-02: that boss's pet, which fills only this line; `petGot` once a member has it. */
-  pet?: string;
+  /** multi-room-02: that boss's pets (usually one), any of which fills only this line; `petGot` once a member has one. */
+  pets?: string[];
   petGot?: boolean;
 }
 
@@ -39,7 +39,7 @@ export function taskLines(view: TeamView, task: DropTask, base?: DropTask, progr
         done: requirementMet(r, progress, score), // multi-room-02: or its boss's pet
         ...(r.items.length === 1 ? { item: r.items[0]! } : {}),
         ...(r.boss ? { boss: r.boss } : {}),
-        ...(r.pet ? { pet: r.pet, petGot: (progress[norm(r.pet)] ?? 0) >= 1 } : {}),
+        ...(linePets(r).length ? { pets: linePets(r), petGot: linePets(r).some((pet) => (progress[norm(pet)] ?? 0) >= 1) } : {}),
         ...(drops && !r.points && r.count > 1 && r.count <= CHECKLIST_MAX ? { checklist: { got: drops.filter((d) => items.has(norm(d.item))), left: Math.max(0, r.count - score) } } : {}),
       };
     });

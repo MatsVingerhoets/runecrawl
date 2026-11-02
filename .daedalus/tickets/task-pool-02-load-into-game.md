@@ -1,6 +1,6 @@
 ---
 title: Load the task pool into the game (seeded draw, repeats far apart)
-status: doing
+status: done
 created: 2026-11-01
 updated: 2026-11-02
 ---
@@ -19,3 +19,4 @@ Acceptance criteria:
 Notes:
 - 2026-11-02: `scripts/task-pool-export.mjs` → `shared/src/game/taskPool.ts` (`TASK_POOL`: monster / crypt / boss). Engine: `distinct`, `sources` ("a unique from N different bosses", one boss per drop), family `pets`, `lineScores` (a shared drop counts once). `gridBoard(…, pool)` draws over the whole board (`drawTasks`, its own seed stream; maze, kinds and specials unchanged); CA bonuses follow the drawn tasks; crypt default = the pool's crypt tasks. Clue tasks left out → task-pool-03.
 - The draw is per board (deterministic from the labyrinth seeds), like the rest of the board — not re-rolled per event.
+- 2026-11-02: pets checked on the wiki — the Dagannoth Kings had a stand-in pet ("a Dagannoth Kings pet") → their three real pets (`pets` on a task or a line; the export refuses stand-ins); icons for the whole pool fetched (variant file names in `osrsIcon.ts`). Cards: https://runecrawl-dev.matsv.me/art/pool-cards.png. Done; boss sprites → task-pool-04, clue tasks → task-pool-03.

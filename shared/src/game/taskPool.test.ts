@@ -21,7 +21,7 @@ describe('the task pool (task-pool-02)', () => {
   it('gives every line of a multi-boss room its boss; a pet fills its own line, or (a family task like gwd#1) the whole task', () => {
     for (const t of TASK_POOL.monster.filter(isMultiBoss)) {
       for (const group of t.options) for (const r of group) expect(r.boss, t.pool).toBeTruthy();
-      const linePets = t.options.flat().some((r) => r.pet);
+      const linePets = t.options.flat().some((r) => r.pet || r.pets);
       expect(linePets && !!(t.pet || t.pets), t.pool).toBe(false);
     }
   });
@@ -39,7 +39,10 @@ describe('the task pool (task-pool-02)', () => {
   it('names only real items: no simulated placeholders like "Easy unique 12" (Dink reports exact in-game names)', () => {
     for (const t of all) for (const i of t.options.flat().flatMap((r) => r.items)) expect(i, t.pool).not.toMatch(/\b(unique|item|piece|rare) \d+$/i);
   });
+  it('names real pets, never a stand-in like "a Dagannoth Kings pet"', () => {
+    for (const t of all) for (const pet of [...(t.pet ? [t.pet] : []), ...(t.pets ?? []), ...t.options.flat().flatMap((r) => [...(r.pet ? [r.pet] : []), ...(r.pets ?? [])])]) expect(pet, t.pool).not.toMatch(/^an? /);
+  });
   it('wants its own pets', () => {
-    for (const t of all) for (const pet of [...(t.pet ? [t.pet] : []), ...(t.pets ?? []), ...t.options.flat().flatMap((r) => (r.pet ? [r.pet] : []))]) expect(taskWants(t, pet), `${t.pool}: ${pet}`).toBe(true);
+    for (const t of all) for (const pet of [...(t.pet ? [t.pet] : []), ...(t.pets ?? []), ...t.options.flat().flatMap((r) => [...(r.pet ? [r.pet] : []), ...(r.pets ?? [])])]) expect(taskWants(t, pet), `${t.pool}: ${pet}`).toBe(true);
   });
 });

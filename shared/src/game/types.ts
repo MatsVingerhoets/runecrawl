@@ -24,7 +24,9 @@ export interface DropRequirement {
   boss?: string;
   /** multi-room-02: that boss's pet (exact OSRS Wiki name) — meets THIS line only (owner 2026-10-31: a pet finishes only its
    * own boss's goal), where `DropTask.pet` finishes the whole task of a one-boss room. */
-  pet?: string;  /** task-pool-02: `count` DIFFERENT items of the list (duplicates do not count), e.g. "10 different beginner-clue log items". */
+  pet?: string;  /** task-pool-02: a boss with several pets (the Dagannoth Kings: one per king) — any of them meets this line, like `pet`. */
+  pets?: string[];
+  /** task-pool-02: `count` DIFFERENT items of the list (duplicates do not count), e.g. "10 different beginner-clue log items". */
   distinct?: boolean;
   /** task-pool-02: "a unique from `count` different bosses" — each boss's own items; a drop two bosses share counts for one. */
   sources?: Record<string, string[]>;

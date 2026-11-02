@@ -7,6 +7,7 @@
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { placeholderBoard } from '../server/src/game/boards/placeholder.js';
+import { TASK_POOL } from '../shared/src/game/taskPool.js';
 import { osrsIconFile } from '../shared/src/game/osrsIcon.js';
 
 const OUT = 'client/public/art/osrs';
@@ -15,12 +16,14 @@ mkdirSync(OUT, { recursive: true });
 
 const EXTRA = ["Vorkath's head", 'Dragonbone necklace', 'Vorki', 'Pet Snakeling', 'Callisto cub', 'Venenatis spiderling', "Vet'ion Jr."];
 const names = new Set<string>(EXTRA);
-for (const room of Object.values(placeholderBoard.rooms)) {
+// task-pool-02: every pool task (crypts and tasks this board did not draw too), plus the board's own rooms
+const pool = [...TASK_POOL.monster, ...TASK_POOL.crypt, ...Object.values(TASK_POOL.boss)].map((task) => ({ task }));
+for (const room of [...Object.values(placeholderBoard.rooms), ...pool]) {
   if (!room.task) continue;
   for (const group of room.task.options) for (const r of group) if (r.items.length === 1) names.add(r.items[0]!);
   if (room.task.pet) names.add(room.task.pet);
   for (const pet of room.task.pets ?? []) names.add(pet); // task-pool-02: a family task's pets
-  for (const group of room.task.options) for (const r of group) if (r.pet) names.add(r.pet); // multi-room-02: a boss's own pet
+  for (const group of room.task.options) for (const r of group) for (const pet of [...(r.pet ? [r.pet] : []), ...(r.pets ?? [])]) names.add(pet); // multi-room-02: a boss's own pets
 }
 
 let fetched = 0;

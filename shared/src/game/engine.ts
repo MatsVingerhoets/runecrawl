@@ -250,7 +250,9 @@ export const requirementLabel = (req: DropRequirement): string =>
 export const petGot = (task: DropTask, progress: Record<string, number>): boolean =>
   [...(task.pet ? [task.pet] : []), ...(task.pets ?? [])].some((pet) => (progress[norm(pet)] ?? 0) >= 1);
 
-const linePet = (req: DropRequirement, progress: Record<string, number>) => !!req.pet && (progress[norm(req.pet)] ?? 0) >= 1;
+/** A line's own pets (multi-room-02): its boss's `pet`, or (task-pool-02) any of its `pets`. */
+export const linePets = (req: DropRequirement): string[] => [...(req.pet ? [req.pet] : []), ...(req.pets ?? [])];
+const linePet = (req: DropRequirement, progress: Record<string, number>) => linePets(req).some((pet) => (progress[norm(pet)] ?? 0) >= 1);
 
 /**
  * The scores of an option's lines together (task-pool-02): an item two plain lines both list (a Virtus mask for Vardorvis
@@ -293,7 +295,7 @@ export function taskComplete(task: DropTask, progress: Record<string, number>): 
 /** Does any requirement of the task care about this item? */
 export function taskWants(task: DropTask, item: string): boolean {
   const key = norm(item);
-  return [...(task.pet ? [task.pet] : []), ...(task.pets ?? [])].some((pet) => norm(pet) === key) || task.options.some((group) => group.some((r) => (!!r.pet && norm(r.pet) === key) || r.items.some((i) => norm(i) === key)));
+  return [...(task.pet ? [task.pet] : []), ...(task.pets ?? [])].some((pet) => norm(pet) === key) || task.options.some((group) => group.some((r) => linePets(r).some((pet) => norm(pet) === key) || r.items.some((i) => norm(i) === key)));
 }
 
 /**

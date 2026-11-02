@@ -15,6 +15,10 @@ const bossName = (k) => bosses[k].name.replace(/\s*\(.*\)$/, '');
 /** Combat Achievement activities (shared/src/game/ca.ts ACTIVITIES) of the pool's bosses. */
 const ACTIVITY = { cg: 'corrupted-gauntlet', doom: 'doom-of-mokhaiotl', araxxor: 'araxxor', yama: 'yama', colosseum: 'fortis-colosseum' };
 
+/** A boss's pets as the game names them: `pets` (the Dagannoth Kings: one per king) or its one `pet`. */
+const petsOf = (k) => bosses[k].pets ?? (bosses[k].pet ? [bosses[k].pet] : []);
+const petField = (pets) => (pets.length === 1 ? { pet: pets[0] } : pets.length ? { pets } : {});
+
 const unapproved = tasks.filter((t) => !/approved/i.test(String(status[t.id]?.status ?? status[t.id] ?? '')));
 if (unapproved.length) throw new Error(`not approved in the review sheet: ${unapproved.map((t) => t.id).join(', ')}`);
 
@@ -25,18 +29,17 @@ const req = (t, r) => ({
   ...(r.distinct ? { distinct: true } : {}),
   ...(r.bosses ? { sources: Object.fromEntries(members(t.boss).map((k) => [bossName(k), r.items.filter((n) => itemsOf(k).includes(n))]).filter(([, l]) => l.length)) } : {}),
   ...(r.from ? { boss: bossName(r.from) } : {}),
-  ...(r.from && t.multi && bosses[r.from].pet ? { pet: bosses[r.from].pet } : {}),
+  ...(r.from && t.multi ? petField(petsOf(r.from)) : {}),
 });
 const game = (t) => {
   const family = !!families[t.boss];
-  const pets = family && !t.multi ? members(t.boss).map((k) => bosses[k].pet).filter(Boolean) : [];
+  const pets = family && !t.multi ? members(t.boss).flatMap(petsOf) : !family ? petsOf(t.boss) : [];
   return {
     title: t.title,
     pool: t.id,
     ...(!family && ACTIVITY[t.boss] ? { activity: ACTIVITY[t.boss] } : {}),
     options: t.options.map((o) => o.map((r) => req(t, r))),
-    ...(!family && bosses[t.boss].pet ? { pet: bosses[t.boss].pet } : {}),
-    ...(pets.length ? { pets } : {}),
+    ...(pets.length === 1 && !family ? { pet: pets[0] } : pets.length ? { pets } : {}),
   };
 };
 
@@ -47,6 +50,7 @@ const game = (t) => {
 const NOT_IN_GAME = (t) => t.boss.startsWith('clue');
 const playable = tasks.filter((t) => !NOT_IN_GAME(t));
 console.log(`left out (clue logs not real item names yet): ${tasks.filter(NOT_IN_GAME).map((t) => t.id).join(', ')}`);
+for (const t of playable) for (const k of members(t.boss)) for (const pet of petsOf(k)) if (/^an? /.test(pet)) throw new Error(`${t.id}: '${pet}' is not a pet's name`);
 const monster = playable.filter((t) => !t.crypt && !t.bossRoom).map(game);
 const crypt = playable.filter((t) => t.crypt).map(game);
 const boss = Object.fromEntries(tasks.filter((t) => t.bossRoom).map((t) => [t.boss, game(t)]));
