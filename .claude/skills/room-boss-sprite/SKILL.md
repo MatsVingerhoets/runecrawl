@@ -1,0 +1,119 @@
+---
+name: room-boss-sprite
+description: Make a Monster Room boss for the RuneCrawl board end to end — Retro Diffusion still from the OSRS Wiki render, its RD idle animation, the floor shadow, and installing it so rooms show it by the task's pool id. Use when the owner asks for the next boss sprite (Zulrah, a GWD general, …), a room boss's idle or shadow, or "do the next boss". The recipe was proven on Vorkath (task-pool-04, 2026-11-03).
+---
+
+# Room boss sprite (still → idle → shadow → board)
+
+One boss at a time, the owner approves each step. Every RD call is paid: state the cost first (`estimate_inference_cost`
+or `scripts/rd-send.mjs <json> check`, both free) and get an OK. **One take per OK** — the recipe is meant to one-shot;
+if a take misses, report it, stop, and propose a fix before spending again.
+
+Reference: Vorkath — `art/gen/candidates/room-boss/vorkath-take4.json` (still), `vorkath-idle-take1.json` (idle),
+`art/PROMPTS.md` rows 109–113, DECISIONS 2026-11-03.
+
+## 0. Which boss
+
+The key is the task's `pool` id before `#` (`shared/src/game/taskPool.ts`: `"pool":"zulrah#1"` → `zulrah`). Multi-boss
+rooms (`mzv#1` …) have no look yet — not this skill. Read the boss's OSRS Wiki page for its look (wiki = source).
+
+## 1. The render (free)
+
+```
+node scripts/room-boss-render.mjs <key> "<Wiki page>" [File:Name.png]
+```
+
+Saves the page's main image **untouched** to `art/gen/candidates/room-boss/osrs-<key>.png` and prints the RD canvas in its
+aspect, fitting the room's 92 × 48 content area. Check the image is the right form (e.g. Zulrah has three forms — pass
+`File:` to pick). **Never downscale, crop, frame or pixelate the render** (owner: "this is RD's job"; a pre-shrunk input
+lost all detail).
+
+## 2. The still — prompt for the owner's OK, then ONE take ($0.18)
+
+`art/gen/candidates/room-boss/<key>-take1.json`, sent from that folder with `node ../../../../scripts/rd-send.mjs`:
+
+```json
+{
+ "prompt": "<Boss>, the <what it is> from Old School RuneScape, as in the reference render: the whole <boss> from <one end> to <the other>, <view and pose>, <3–6 distinctive features with colours>. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, filling the image with a thin white border, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default", "width": <canvas w>, "height": <canvas h>, "num_images": 1,
+ "remove_bg": true, "return_non_bg_removed": true, "bypass_prompt_expansion": true,
+ "reference_images": ["@osrs-<key>.png", "@../warden/style-ref-thurgo.png", "@../warden/style-ref-duradel.png"]
+}
+```
+
+- Canvas = the printed one (**the render's aspect** — a wrong aspect makes RD zoom in and crop, Vorkath take 1).
+- Prompt ≤ ~800 characters (rd_pro 502s on long prompts). Show the owner prompt + canvas + cost; wait for OK.
+- Do NOT use `rd_pro__edit` / `rd_pro__pixelate` (muddy render copies, Vorkath takes 2–3).
+- `rd-send.mjs` answers 202 → `node scripts/rd-poll.mjs <task_id> art/gen/candidates/room-boss/<key>-take1` (from the repo root).
+
+Then the free checks + previews:
+
+```
+node scripts/room-boss-check.mjs <key> art/gen/candidates/room-boss/<key>-take1-0.png
+```
+
+FAIL on an edge = cropped → report, don't present as good. Too big → size mock / k_centroid, never an RD retake. Look at
+both images yourself, then give the owner the full links it prints (`https://runecrawl-dev.matsv.me/art/<key>-still-room.png`,
+`…-still-8x.png`). Log the take in `art/PROMPTS.md` (next row number), commit.
+
+## 3. The idle — after the still is approved ($0.14)
+
+```
+node scripts/room-boss-anim-in.mjs art/gen/candidates/room-boss/<key>-take1-0.png art/gen/candidates/room-boss/<key>
+```
+
+Trims + pads the still 12 px (no scaling) → `<key>-anim-in.png` (+ its own palette `<key>-anim-palette.png`); note its size.
+`<key>-idle-take1.json`:
+
+```json
+{
+ "prompt": "<the boss> breathing slowly and menacingly: <2–4 small motions — chest rises and falls, tail tip sways, head dips a little>; <its feet / base> stay planted in the same place, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle", "width": <anim-in w>, "height": <anim-in h>, "frames_duration": 8,
+ "return_spritesheet": true, "num_images": 1, "input_image": "@<key>-anim-in.png", "input_palette": "@<key>-anim-palette.png"
+}
+```
+
+RD may round the frame size up (Vorkath 103 × 60 → 104 × 64): read the sheet's size (2 columns × 4 rows).
+
+Preview it live — the owner judges motion only where it plays:
+
+```
+cp art/gen/candidates/room-boss/<key>-idle-take1-0.png client/public/art/<key>-idle-raw-sheet.png
+cp art/gen/candidates/room-boss/<key>-anim-in.png client/public/art/<key>-still-anim.png
+```
+
+→ `https://runecrawl-dev.matsv.me/art/room-boss-idle-preview.html?boss=<key>&w=<frame w>&h=<frame h>` (6 and 8 fps). Capture it
+(`scripts/cdp-poll.mjs http://workspace:5173/art/…`) to check it renders before sending the link.
+
+**Use RD's raw frames.** The automatic flicker cleanup "destroyed the tail" on Vorkath. Only fix what the owner points at,
+with a small targeted script (`scripts/vorkath-idle-fix.mjs` is the model: clear stray pixels outside the outline; where
+that would open the outline, use the outline colour) → `<key>-idle-fixed.png`, copied to
+`client/public/art/<key>-idle-fixed-sheet.png` (the preview shows it first), plus a before/after image. Ask for the fps
+(Vorkath: 6).
+
+## 4. Install on the board
+
+```
+node scripts/room-boss-install.mjs art/gen/candidates/room-boss/<key>-idle-<fixed|take1-0>.png <frame w> <frame h> 8 <key> "task-pool-04: <Boss> … (owner approved <date>), PROMPTS rows …; <fps> fps (owner)." <fps>
+```
+
+Cuts the frames to one shared box → `art/gen/enemy_<key>_f00…f07.png` + `art/manifest.json`, and prints the
+`ROOM_BOSS_ART` line with a shadow suggestion. Add that line (with a comment: owner notes, PROMPTS rows) to `ROOM_BOSS_ART`
+in `client/src/game/roomKit.ts` — that one line gives the content size, the loop, the wide boss slot, the ground shadow and
+`enemySpriteFor` (rooms pick the boss by pool id). Then:
+
+```
+npm run art:build                                   # atlas must stay ≤ 4096 px tall
+npx tsc -p client --noEmit
+NODE_OPTIONS=--max-old-space-size=1536 npx vitest run --root client --maxWorkers=1
+```
+
+Find a room with the boss (`curl -s -b /tmp/cj "http://127.0.0.1:5173/api/game?reveal=1"`, rooms whose `task.pool` starts
+with `<key>#`) and capture `http://workspace:5173/preview?scene=walk&room=<room id>` (retry until `board: true`); crop and
+zoom the room and judge the **shadow**: it sits where the feet stand and spans the body (`shadow: { x, w, lift }` — `lift`
+raises it when only claw tips reach the bottom row). Vorkath's approved shadow: full width, lift 3.
+
+## 5. Close out
+
+`art/PROMPTS.md` rows, ticket `task-pool-04-room-boss-sprites.md` (boss list), PROGRESS.md, and commit the art, scripts
+and docs together. Note the RD balance after each paid call.

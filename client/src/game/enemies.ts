@@ -3,6 +3,8 @@
  * placeholder monsters (content-kit tickets 6–7) are read off the title's leading noun ("Skeletons: 5 Bones"). Kinds
  * without art in the atlas simply draw nothing (the layout filters by available frames).
  */
+import { ROOM_BOSS_ART, roomBossFrames } from './roomKit';
+
 export type EnemyKind = 'skeleton' | 'rat' | 'zombie' | 'ghoul' | 'slime' | 'hill_giant' | 'moss_giant';
 
 const KINDS: readonly [RegExp, EnemyKind][] = [
@@ -22,16 +24,13 @@ export function enemyFor(title: string | undefined): EnemyKind | undefined {
 }
 export const enemySprite = (kind: EnemyKind) => `enemy_${kind}_01`;
 
-/** task-pool-04: the boss sprite per pool boss (the task's `pool` id before '#', e.g. 'vorkath#2' → 'vorkath'); added one
- * at a time as the owner approves them. Multi-boss rooms (their own ids, e.g. 'mzv#1') wait for their own look. */
-const ROOM_BOSS_SPRITES: Readonly<Record<string, string>> = {
-  vorkath: 'enemy_vorkath_f00',
-};
 
 /** The enemy sprite a task room shows: its pool boss's, else the old placeholder monsters read off the title. */
 export function enemySpriteFor(task: { title?: string; pool?: string } | undefined): string | undefined {
-  const boss = task?.pool ? ROOM_BOSS_SPRITES[task.pool.split('#')[0]!] : undefined;
-  if (boss) return boss;
+  // task-pool-04: the pool boss (the `pool` id before '#', e.g. 'vorkath#2' → 'vorkath') when its art is approved
+  // (roomKit ROOM_BOSS_ART); multi-boss rooms (their own ids, e.g. 'mzv#1') wait for their own look
+  const key = task?.pool?.split('#')[0];
+  if (key && ROOM_BOSS_ART[key]) return roomBossFrames(key)[0];
   const kind = enemyFor(task?.title);
   return kind ? enemySprite(kind) : undefined;
 }

@@ -1,10 +1,12 @@
 // task-pool-04: an approved room boss idle → board frames. Cuts the 2-column sheet into its frames, all trimmed to the same
-// box (the union of their content, so the feet stay put), no scaling → art/gen/enemy_<name>_fNN.png + the manifest entries.
-// Usage: node scripts/room-boss-install.mjs <sheet.png> <frameW> <frameH> <frames> <name> "<comment>"
+// box (the union of their content, so the feet stay put), no scaling → art/gen/enemy_<name>_fNN.png + the manifest entries,
+// then prints the ROOM_BOSS_ART line (client/src/game/roomKit.ts) with a shadow suggestion: the row most feet end on (the
+// lowest row at least a quarter of the columns reach) — `lift` = how far above the bottom row that is. Judge it on the board.
+// Usage: node scripts/room-boss-install.mjs <sheet.png> <frameW> <frameH> <frames> <name> "<comment>" [fps=6]
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
-const [src, w, h, n, name, comment] = process.argv.slice(2);
+const [src, w, h, n, name, comment, fps = '6'] = process.argv.slice(2);
 const W = +w, H = +h, N = +n;
 const s = PNG.sync.read(fs.readFileSync(src));
 let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
@@ -17,4 +19,10 @@ m.entries = m.entries.filter((e) => !names.includes(e.name));
 const at = m.entries.findIndex((e) => e.name === 'enemy_skeleton_01') + 1;
 m.entries.splice(at, 0, ...names.map((nm, f) => ({ name: nm, file: `${nm}.png`, w: bw, h: bh, scale: 1, optional: true, ...(f === 0 ? { $comment: comment } : {}) })));
 fs.writeFileSync('art/manifest.json', `${JSON.stringify(m, null, 2)}\n`);
+const f0 = PNG.sync.read(fs.readFileSync(`art/gen/${names[0]}.png`));
+const bottoms = [];
+for (let x = 0; x < bw; x++) for (let y = bh - 1; y >= 0; y--) if (f0.data[(y * bw + x) * 4 + 3]) { bottoms.push(y); break; }
+let feet = bh - 1;
+while (feet > 0 && bottoms.filter((b) => b >= feet).length < bottoms.length / 4) feet--;
 console.log(`${N} frames ${bw} × ${bh} (box ${x0},${y0}–${x1},${y1})`);
+console.log(`ROOM_BOSS_ART line: ${name}: { w: ${bw}, h: ${bh}, frames: ${N}, fps: ${fps}, shadow: { x: 0, w: ${bw}, lift: ${bh - 1 - feet} } },`);

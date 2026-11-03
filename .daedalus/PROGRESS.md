@@ -8,7 +8,8 @@
 ### NOW 2026-11-03 — task-pool-04 (room boss sprites, doing)
 - **Owner:** "dont try to make the sprites yourself … let rd do the first one and you can make adjustments."
 - **Vorkath DONE and on the board** (still row 112 + raw idle row 113 at 6 fps, owner approved): `enemy_vorkath_f00…f07` (81 × 39, `scripts/room-boss-install.mjs`), `VORKATH_FRAMES` / `ROOM_BOSSES` / `ROOM_BOSS_MAX` (92 × 48) in roomKit, rooms pick the boss by the task's `pool` id (`enemySpriteFor` in enemies.ts; `ROOM_BOSS_SPRITES` map). Board check: https://runecrawl-dev.matsv.me/preview?scene=walk&room=catacombs-0-4. Client tests 219 green; atlas still 1024 × 4096. Balance ~$4.06.
-- **Next boss:** same recipe (memory room-boss-sprite-recipe / DECISIONS 2026-11-03): fetch its wiki render, canvas in its aspect, prompt → owner OK → one take → idle → install (add to `ROOM_BOSS_SPRITES`, `CONTENT`, a `*_FRAMES` loop, `ROOM_BOSSES`). Multi-boss room look still open.
+- **Skill `.claude/skills/room-boss-sprite` (owner asked):** the whole flow + scripts `room-boss-render.mjs` (wiki render + canvas), `room-boss-check.mjs` (free checks + previews), `room-boss-anim-in.mjs`, `room-boss-install.mjs` (frames + manifest + ROOM_BOSS_ART line with shadow suggestion), preview page `room-boss-idle-preview.html?boss=<key>`. Per boss in code = ONE `ROOM_BOSS_ART` line in roomKit.ts. Vorkath shadow approved ("this is exactly right"). Zulrah render already fetched (osrs-zulrah.png = serpentine form, canvas 40 × 48).
+- **Next boss:** same recipe via the skill: fetch its wiki render, canvas in its aspect, prompt → owner OK → one take → idle → install (add to `ROOM_BOSS_SPRITES`, `CONTENT`, a `*_FRAMES` loop, `ROOM_BOSSES`). Multi-boss room look still open.
 - Owner wants still + idle per boss (idle right after the still is approved).
 - **Next:** owner OK → one take → small scripted fixes → owner review in a room; then the multi-boss look and `enemies.ts` keyed on the task's `pool` id.
 

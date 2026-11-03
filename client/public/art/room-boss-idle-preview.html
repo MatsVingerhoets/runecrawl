@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Room boss idle — task-pool-04</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 6px 0 20px; }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  h4 { margin: 0; }
+</style></head>
+<body>
+<h3 id="title"></h3>
+<p>Big: 3×. Small: 1× (board size). The gnome is there for scale. ?boss=&lt;key&gt;&amp;w=&lt;frame w&gt;&amp;h=&lt;frame h&gt;</p>
+<div class="row" id="row"></div>
+<script>
+// .claude/skills/room-boss-sprite: <boss>-still-anim.png (the padded still), <boss>-idle-raw-sheet.png (RD's 2-column sheet)
+// and, after targeted fixes, <boss>-idle-fixed-sheet.png — each frame's content stands bottom-centre on the enemy contact point
+const q = new URLSearchParams(location.search), boss = q.get('boss') ?? 'vorkath', W = +(q.get('w') ?? 104), H = +(q.get('h') ?? 64);
+document.getElementById('title').textContent = `${boss} — RD idle in a Monster Room`;
+const v = '?v=' + Date.now(), load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src + v; });
+Promise.all([load('room-boss-room-bg.png'), load(`${boss}-still-anim.png`), load(`${boss}-idle-fixed-sheet.png`), load(`${boss}-idle-raw-sheet.png`)]).then(([bg, still, fixed, raw]) => {
+  // where frame 0's content stands: its bottom-centre goes on (82, 84) of the 164-px room
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g0 = c.getContext('2d'); g0.drawImage(raw ?? still, 0, 0, W, H, 0, 0, W, H);
+  const d = g0.getImageData(0, 0, W, H).data; let x0 = W, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const OX = 82 - Math.floor((x1 - x0 + 1) / 2) - x0, OY = 84 - (y1 + 1);
+  const loops = [['Still', still, 1, 1], ...(fixed ? [['Idle (fixed), 6 fps', fixed, 8, 6], ['Idle (fixed), 8 fps', fixed, 8, 8]] : []), ['Idle (RD raw), 6 fps', raw, 8, 6], ['Idle (RD raw), 8 fps', raw, 8, 8]].filter((l) => l[1]);
+  const views = loops.map(([title, img, n, fps]) => {
+    const col = document.createElement('div'); col.innerHTML = `<h4>${title}</h4>`; document.getElementById('row').appendChild(col);
+    return { img, n, fps, cs: [3, 1].map((s) => { const cv = document.createElement('canvas'); cv.width = 164 * s; cv.height = 164 * s; col.appendChild(cv); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; }) };
+  });
+  const draw = (now) => {
+    for (const vw of views) {
+      const f = Math.floor(now / (1000 / vw.fps)) % vw.n;
+      for (const { g, s } of vw.cs) { g.setTransform(s, 0, 0, s, 0, 0); g.drawImage(bg, 0, 0); g.drawImage(vw.img, (f % 2) * W, Math.floor(f / 2) * H, W, H, OX, OY, W, H); }
+    }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+});
+</script>
+</body></html>

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { enemySpriteFor } from './enemies';
-import { CONTENT, VORKATH_FRAMES } from './roomKit';
+import { CONTENT, roomBossFrames } from './roomKit';
 
 describe('enemySpriteFor (task-pool-04)', () => {
   it("a pool task shows its boss, by the pool id's boss key", () => {
     expect(enemySpriteFor({ title: "Vorkath: 4 Vorkath's heads", pool: 'vorkath#1' })).toBe('enemy_vorkath_f00');
-    expect(enemySpriteFor({ title: 'Vorkath: a Dragonbone necklace, or 5 Vorkath\'s heads', pool: 'vorkath#2' })).toBe(VORKATH_FRAMES[0]);
+    expect(enemySpriteFor({ title: 'Vorkath: a Dragonbone necklace, or 5 Vorkath\'s heads', pool: 'vorkath#2' })).toBe(roomBossFrames('vorkath')[0]);
     expect(CONTENT[enemySpriteFor({ pool: 'vorkath#1' })!]).toBeTruthy();
   });
   it('bosses without art yet and multi-boss rooms show none; the old placeholder monsters still read the title', () => {
