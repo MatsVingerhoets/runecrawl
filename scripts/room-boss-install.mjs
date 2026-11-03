@@ -1,0 +1,20 @@
+// task-pool-04: an approved room boss idle → board frames. Cuts the 2-column sheet into its frames, all trimmed to the same
+// box (the union of their content, so the feet stay put), no scaling → art/gen/enemy_<name>_fNN.png + the manifest entries.
+// Usage: node scripts/room-boss-install.mjs <sheet.png> <frameW> <frameH> <frames> <name> "<comment>"
+import fs from 'node:fs';
+import { PNG } from 'pngjs';
+
+const [src, w, h, n, name, comment] = process.argv.slice(2);
+const W = +w, H = +h, N = +n;
+const s = PNG.sync.read(fs.readFileSync(src));
+let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+for (let f = 0; f < N; f++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (s.data[(((f >> 1) * H + y) * s.width + (f % 2) * W + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+const names = Array.from({ length: N }, (_, f) => `enemy_${name}_f${String(f).padStart(2, '0')}`);
+names.forEach((nm, f) => { const o = new PNG({ width: bw, height: bh }); PNG.bitblt(s, o, (f % 2) * W + x0, (f >> 1) * H + y0, bw, bh, 0, 0); fs.writeFileSync(`art/gen/${nm}.png`, PNG.sync.write(o)); });
+const m = JSON.parse(fs.readFileSync('art/manifest.json', 'utf8'));
+m.entries = m.entries.filter((e) => !names.includes(e.name));
+const at = m.entries.findIndex((e) => e.name === 'enemy_skeleton_01') + 1;
+m.entries.splice(at, 0, ...names.map((nm, f) => ({ name: nm, file: `${nm}.png`, w: bw, h: bh, scale: 1, optional: true, ...(f === 0 ? { $comment: comment } : {}) })));
+fs.writeFileSync('art/manifest.json', `${JSON.stringify(m, null, 2)}\n`);
+console.log(`${N} frames ${bw} × ${bh} (box ${x0},${y0}–${x1},${y1})`);
