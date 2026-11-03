@@ -7,7 +7,8 @@
 
 ### NOW 2026-11-03 — task-pool-04 (room boss sprites, doing)
 - **Owner:** "dont try to make the sprites yourself … let rd do the first one and you can make adjustments."
-- **Take 1 sent (PROMPTS row 109): miss** — good style/colours but RD zoomed in, head cut off at the left edge (https://runecrawl-dev.matsv.me/art/vorkath-take1-room.png). Balance $4.74. Proposed take 2: 112 × 72 canvas, prompt "whole dragon from head to tail, head on the left", then k_centroid down to ~72 × 48 ($0.18 + $0.001) — waiting on the owner's OK.
+- **Take 1 (row 109) miss:** good style, head cut off (RD framed it). **Take 2 (row 110) miss:** `rd_pro__edit` on the framed render kept the framing but came out a muddy 3D copy (https://runecrawl-dev.matsv.me/art/vorkath-take2-8x.png). Balance $4.56. No one-shot recipe yet — waiting on the owner's pick of the next approach (see chat).
+- Owner wants still + idle per boss (idle right after the still is approved).
 - **Next:** owner OK → one take → small scripted fixes → owner review in a room; then the multi-boss look and `enemies.ts` keyed on the task's `pool` id.
 
 ### NOW 2026-11-02 — portal-links-01, board-size-15x, boss-portal-special all DONE

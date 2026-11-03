@@ -1,0 +1,6 @@
+{
+ "prompt": "Redraw this monster as clean pixel art in the style of the two reference characters: bold dark outline, 3-4 flat tones per material, no dithering, no 3D shading. Keep its exact pose, shape, size and position; plain white background",
+ "prompt_style": "rd_pro__edit", "width": 128, "height": 80, "num_images": 1, "remove_bg": true, "bypass_prompt_expansion": true,
+ "input_image": "@vorkath-in-128x80.png",
+ "reference_images": ["@../warden/style-ref-thurgo.png", "@../warden/style-ref-duradel.png"]
+}
