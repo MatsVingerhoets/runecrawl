@@ -11858,6 +11858,71 @@
       "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
     },
     {
+      "name": "enemy_vorkath_f00",
+      "file": "enemy_vorkath_f00.png",
+      "w": 81,
+      "h": 39,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Vorkath, the first Monster Room boss (owner approved 2026-11-03) — RD rd_advanced_animation__idle (PROMPTS row 113) on the approved still (row 112), raw frames with the stray mouth pixels fixed (scripts/vorkath-idle-fix.mjs), cut by scripts/room-boss-install.mjs; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_vorkath_f01",
+      "file": "enemy_vorkath_f01.png",
+      "w": 81,
+      "h": 39,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_vorkath_f02",
+      "file": "enemy_vorkath_f02.png",
+      "w": 81,
+      "h": 39,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_vorkath_f03",
+      "file": "enemy_vorkath_f03.png",
+      "w": 81,
+      "h": 39,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_vorkath_f04",
+      "file": "enemy_vorkath_f04.png",
+      "w": 81,
+      "h": 39,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_vorkath_f05",
+      "file": "enemy_vorkath_f05.png",
+      "w": 81,
+      "h": 39,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_vorkath_f06",
+      "file": "enemy_vorkath_f06.png",
+      "w": 81,
+      "h": 39,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_vorkath_f07",
+      "file": "enemy_vorkath_f07.png",
+      "w": 81,
+      "h": 39,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "ui_marker_oneway_01",
       "file": "ui_marker_oneway_01.png",
       "w": 20,

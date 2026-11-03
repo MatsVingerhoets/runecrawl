@@ -516,6 +516,9 @@ export const CONTENT_SLOTS: Record<ContentSlotName, ContentSlot> = {
  * stay low (≤ maxH) and well inside the content area (x 34–126). */
 export const WIDE_OBJECTS: ReadonlySet<string> = new Set(['content_anvil_03', 'content_anvil_04']);
 export const WIDE_MAX_W = 56;
+/** task-pool-04: a Monster Room's boss (RD, owner-approved one at a time) stands on the enemy slot's contact point but may
+ * use the whole content area's width (x 34–126) and the enemy slot's height — bosses are long beasts, not 40-px figures. */
+export const ROOM_BOSS_MAX = { w: 92, h: 48 } as const;
 /** Compact centre subjects that stand a little taller than the primary slot (owner-OK'd RD take 2026-10-18: the Hall's
  * trophy with its swords; 2026-10-18 the crypt's upright sarcophagus); still inside the floor and about the hero's height. */
 export const TALL_OBJECTS: ReadonlySet<string> = new Set(['content_hall_01', 'content_crypt_01', 'content_crypt_02']);
@@ -570,6 +573,7 @@ export const CONTENT: Record<string, { w: number; h: number }> = {
   content_crypt_01: { w: 28, h: 45 },
   content_crypt_02: { w: 26, h: 44 },
   enemy_skeleton_01: { w: 40, h: 48 },
+  enemy_vorkath_f00: { w: 81, h: 39 },
 };
 export const CONTENT_ART = Object.keys(CONTENT);
 /** The mimic's breathing loop (scripts/content-mimic.mjs): 32 frames at 16 fps, baked at screen size. */
@@ -586,12 +590,19 @@ export const JESTER_FPS = 8;
  * subtle-motion loop of the approved still: only the two flames change between frames. */
 export const SHRINE_FRAMES = Array.from({ length: 8 }, (_, f) => `content_shrine_f${String(f).padStart(2, '0')}`);
 export const SHRINE_FPS = 8;
+/** task-pool-04: Vorkath's RD idle (owner 2026-11-03: approved, "i like the slower 6fps one more"), raw RD frames with the
+ * stray mouth pixels fixed (scripts/vorkath-idle-fix.mjs). */
+export const VORKATH_FRAMES = Array.from({ length: 8 }, (_, f) => `enemy_vorkath_f${String(f).padStart(2, '0')}`);
+export const VORKATH_FPS = 6;
+/** Room bosses: frame 0 (what the room's enemy names) → nothing else needed; their size limit is ROOM_BOSS_MAX. */
+export const ROOM_BOSSES: ReadonlySet<string> = new Set([VORKATH_FRAMES[0]!]);
 /** Animated content: frame 0's name → its loop. */
 const CONTENT_LOOPS: Record<string, { frames: readonly string[]; fps: number }> = {
   [MIMIC_FRAMES[0]!]: { frames: MIMIC_FRAMES, fps: MIMIC_FPS },
   [MIMIC_HD_FRAMES[0]!]: { frames: MIMIC_HD_FRAMES, fps: MIMIC_HD_FPS },
   [JESTER_FRAMES[0]!]: { frames: JESTER_FRAMES, fps: JESTER_FPS },
   [SHRINE_FRAMES[0]!]: { frames: SHRINE_FRAMES, fps: SHRINE_FPS },
+  [VORKATH_FRAMES[0]!]: { frames: VORKATH_FRAMES, fps: VORKATH_FPS },
 };
 const CONTENT_BY_ROLE: Record<'entrance' | 'chestClosed' | 'chestOpen' | 'chestMimic', readonly string[]> = {
   entrance: [ENTRANCE_ROPE], // board-hd-06: the rope in its sunlight shaft (the half-size stairwell retired in board-hd-09)

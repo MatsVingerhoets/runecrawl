@@ -648,6 +648,70 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_vorkath_f00",
+    "w": 81,
+    "h": 39,
+    "screenW": 81,
+    "screenH": 39,
+    "note": "task-pool-04: Vorkath, the first Monster Room boss (owner approved 2026-11-03) — RD rd_advanced_animation__idle (PROMPTS row 113) on the approved still (row 112), raw frames with the stray mouth pixels fixed (scripts/vorkath-idle-fix.mjs), cut by scripts/room-boss-install.mjs; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_vorkath_f01",
+    "w": 81,
+    "h": 39,
+    "screenW": 81,
+    "screenH": 39,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f02",
+    "w": 81,
+    "h": 39,
+    "screenW": 81,
+    "screenH": 39,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f03",
+    "w": 81,
+    "h": 39,
+    "screenW": 81,
+    "screenH": 39,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f04",
+    "w": 81,
+    "h": 39,
+    "screenW": 81,
+    "screenH": 39,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f05",
+    "w": 81,
+    "h": 39,
+    "screenW": 81,
+    "screenH": 39,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f06",
+    "w": 81,
+    "h": 39,
+    "screenW": 81,
+    "screenH": 39,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f07",
+    "w": 81,
+    "h": 39,
+    "screenW": 81,
+    "screenH": 39,
+    "note": ""
+  },
+  {
     "name": "ui_marker_oneway_01",
     "w": 10,
     "h": 9,

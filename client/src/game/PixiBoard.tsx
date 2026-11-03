@@ -15,7 +15,7 @@ import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type Barri
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
-import { enemyFor, enemySprite } from './enemies';
+import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
@@ -957,7 +957,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     chrome.addChild(sub);
 
     // --- the maze: per-cell room data + corridors from the edges the client knows (mazeLayout, tested)
-    const labRooms = view.rooms.filter((r) => r.labyrinth === lab.id && r.kind !== 'boss').map((r) => { const kind = enemyFor(r.task?.title); return kind ? { ...r, enemy: enemySprite(kind) } : r; });
+    const labRooms = view.rooms.filter((r) => r.labyrinth === lab.id && r.kind !== 'boss').map((r) => { const enemy = enemySpriteFor(r.task); return enemy ? { ...r, enemy } : r; });
     const maze = mazeLayout(lab.id, lab.cols, lab.rows, labRooms, view.edges, (id) => known(byId.get(id)), KIT_ART.filter((n) => hasArt(n)), lab.inShape);
 
     // --- fog of war (v2): visibility per cell relative to the current room; hidden cells are not drawn at all and get

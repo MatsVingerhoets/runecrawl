@@ -7,7 +7,8 @@
 
 ### NOW 2026-11-03 — task-pool-04 (room boss sprites, doing)
 - **Owner:** "dont try to make the sprites yourself … let rd do the first one and you can make adjustments."
-- **Vorkath still APPROVED** (take 4, row 112; recipe in DECISIONS 2026-11-03 + memory room-boss-sprite-recipe). **Idle take 1 (row 113):** owner prefers RAW (flicker cleanup destroyed the tail); stray mouth pixels cleared (`scripts/vorkath-idle-fix.mjs` → `room-boss/vorkath-idle-fixed.png`) → live https://runecrawl-dev.matsv.me/art/vorkath-idle-preview.html, awaiting OK + fps. Balance ~$4.06. Next: owner OK on the idle → install `boss_vorkath_*` frames in the atlas + `enemies.ts` keyed on the task `pool` id (the ticket's 2nd criterion); then the next boss with the same recipe.
+- **Vorkath DONE and on the board** (still row 112 + raw idle row 113 at 6 fps, owner approved): `enemy_vorkath_f00…f07` (81 × 39, `scripts/room-boss-install.mjs`), `VORKATH_FRAMES` / `ROOM_BOSSES` / `ROOM_BOSS_MAX` (92 × 48) in roomKit, rooms pick the boss by the task's `pool` id (`enemySpriteFor` in enemies.ts; `ROOM_BOSS_SPRITES` map). Board check: https://runecrawl-dev.matsv.me/preview?scene=walk&room=catacombs-0-4. Client tests 219 green; atlas still 1024 × 4096. Balance ~$4.06.
+- **Next boss:** same recipe (memory room-boss-sprite-recipe / DECISIONS 2026-11-03): fetch its wiki render, canvas in its aspect, prompt → owner OK → one take → idle → install (add to `ROOM_BOSS_SPRITES`, `CONTENT`, a `*_FRAMES` loop, `ROOM_BOSSES`). Multi-boss room look still open.
 - Owner wants still + idle per boss (idle right after the still is approved).
 - **Next:** owner OK → one take → small scripted fixes → owner review in a room; then the multi-boss look and `enemies.ts` keyed on the task's `pool` id.
 
