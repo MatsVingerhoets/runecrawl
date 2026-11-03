@@ -741,14 +741,17 @@ export function roomLight(light: RoomLight, p: Rect, step = 0, doors: Doors = AL
  * its whole width. The anvil stands on its feet (columns 15–42 of 50); its horn hangs in the air to the left
  * (owner 2026-10-17: the shadow under the whole sprite "is not aligned with it at all").
  */
-export const SHADOW_FOOT: Readonly<Record<string, { x: number; w: number }>> = {
+export const SHADOW_FOOT: Readonly<Record<string, { x: number; w: number; lift?: number }>> = {
   content_anvil_04: { x: 15, w: 28 },
-  enemy_vorkath_f00: { x: 4, w: 50 }, // task-pool-04 (owner 2026-11-03: "vorkath still needs a shadow"): under its legs (front claws x 5–16, hind feet x 45–52); the tail is raised
+  // task-pool-04 (owner 2026-11-03: "vorkath still needs a shadow" → "too low and not spanning over it full width"): the
+  // whole sprite's width, centred on its feet (rows 35–36) — only a few claw tips reach the bottom row 38
+  enemy_vorkath_f00: { x: 0, w: 81, lift: 3 },
 };
 /**
  * The floor shadow under a part as crisp pixel rows (a flat ellipse, 2 px wider than its footprint on each side, 3 rows
  * down and 2 up from its bottom edge): drawn under the part, so only the rim beside and below it shows. The footprint is
- * the part's whole width unless SHADOW_FOOT names the columns that stand on the floor.
+ * the part's whole width unless SHADOW_FOOT names the columns that stand on the floor (and `lift`: how many rows above the
+ * bottom edge its feet end, when only a few claw tips reach that edge).
  */
 /**
  * Objects with an uneven bottom (a hoard: stacks, a heap, gems and loose coins in front) get a CONTACT shadow under every
@@ -788,8 +791,8 @@ function contourShadow(p: Rect, cols: readonly (readonly number[])[]): Rect[] {
 export function groundShadow(p: Rect & { name?: string }): Rect[] {
   const edges = p.name && SHADOW_EDGES[p.name];
   if (edges) return contourShadow(p, edges);
-  const foot = (p.name && SHADOW_FOOT[p.name]) || { x: 0, w: p.w };
-  const rx = foot.w / 2 + 2, ry = 3, cx = p.x + foot.x + foot.w / 2, cy = p.y + p.h - 1;
+  const foot: { x: number; w: number; lift?: number } = (p.name && SHADOW_FOOT[p.name]) || { x: 0, w: p.w };
+  const rx = foot.w / 2 + 2, ry = 3, cx = p.x + foot.x + foot.w / 2, cy = p.y + p.h - 1 - (foot.lift ?? 0);
   const rows: Rect[] = [];
   for (let dy = -2; dy <= ry; dy++) {
     const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2)));
