@@ -63,8 +63,12 @@ show it unshrunk first; once the owner approves the look, shrink it to the room 
 (`run_edit_tool`, 0.001 USD; the pixel-art resize the owner approved) and re-run the check on the result. Never an RD
 retake for size: `node scripts/room-boss-shrink.mjs <in> <out> <percent>` (keeps the transparency, clears the white
 halo k_centroid leaves). Tall bosses may rise over the top wall (owner 2026-11-03, Zulrah at 90 % of its 2× take: about
-89 × 87, standing on the enemy contact point, its top over the wall band). A boss that lives in water (Zulrah's swamp) gets
-a small RD puddle prop under its base. Look at
+89 × 87, standing on the enemy contact point, its top over the wall band; `tall: true`, up to `ROOM_BOSS_TALL_H` = 96). A
+boss that lives in water (Zulrah's swamp) gets a small RD puddle prop under its base — plain, NO outline (the owner preferred
+it without), with a scripted ripple (`scripts/zulrah-ripples.mjs`: ONE big ring from just outside the footprint to the rim,
+the puddle's mid tones, 16 frames at 8 fps; owner: "that is so good"). Mock the pair with
+`node scripts/room-boss-base-mock.mjs <key> <still> <prop> <cx>`. Small hand fixes on the still (e.g. Zulrah's see-through
+chest, `scripts/zulrah-chest-fix.mjs`: fill enclosed transparent holes with the neighbouring material) are fine; never restyle. Look at
 both images yourself, then give the owner the full links it prints (`https://runecrawl-dev.matsv.me/art/<key>-still-room.png`,
 `…-still-8x.png`). Log the take in `art/PROMPTS.md` (next row number), commit.
 
@@ -85,7 +89,9 @@ node scripts/room-boss-anim-in.mjs art/gen/candidates/room-boss/<key>-still.png 
 }
 ```
 
-RD may round the frame size up (Vorkath 103 × 60 → 104 × 64): read the sheet's size (2 columns × 4 rows).
+RD may round the frame size up (Vorkath 103 × 60 → 104 × 64) and lays the sheet out either way — 2 columns × 4 rows
+(Vorkath) or 4 × 2 (Zulrah, 112 × 112 frames): read the sheet's size; the preview page and the install script read the
+column count from it.
 
 Preview it live — the owner judges motion only where it plays:
 
@@ -94,14 +100,15 @@ cp art/gen/candidates/room-boss/<key>-idle-take1-0.png client/public/art/<key>-i
 cp art/gen/candidates/room-boss/<key>-anim-in.png client/public/art/<key>-still-anim.png
 ```
 
-→ `https://runecrawl-dev.matsv.me/art/room-boss-idle-preview.html?boss=<key>&w=<frame w>&h=<frame h>` (6 and 8 fps). Capture it
+→ `https://runecrawl-dev.matsv.me/art/room-boss-idle-preview.html?boss=<key>&w=<frame w>&h=<frame h>` (6 and 8 fps; a base prop shows under it: `client/public/art/<key>-base-sheet.png`, a strip of `&bn=` frames at
+`&bfps=`, its centre `&bx=` px right of the boss's left edge). Capture it
 (`scripts/cdp-poll.mjs http://workspace:5173/art/…`) to check it renders before sending the link.
 
 **Use RD's raw frames.** The automatic flicker cleanup "destroyed the tail" on Vorkath. Only fix what the owner points at,
 with a small targeted script (`scripts/vorkath-idle-fix.mjs` is the model: clear stray pixels outside the outline; where
 that would open the outline, use the outline colour) → `<key>-idle-fixed.png`, copied to
-`client/public/art/<key>-idle-fixed-sheet.png` (the preview shows it first), plus a before/after image. Ask for the fps
-(Vorkath: 6).
+`client/public/art/<key>-idle-fixed-sheet.png` (the preview shows it first), plus a before/after image. **6 fps for every
+boss** (owner 2026-11-03) — don't ask again.
 
 ## 4. Install on the board
 
@@ -110,7 +117,14 @@ node scripts/room-boss-install.mjs art/gen/candidates/room-boss/<key>-idle-<fixe
 ```
 
 Cuts the frames to one shared box → `art/gen/enemy_<key>_f00…f07.png` + `art/manifest.json`, and prints the
-`ROOM_BOSS_ART` line with a shadow suggestion. Add that line (with a comment: owner notes, PROMPTS rows) to `ROOM_BOSS_ART`
+`ROOM_BOSS_ART` line with a shadow suggestion. A base prop (a looping strip):
+
+```
+node scripts/room-boss-base-install.mjs <strip.png> <frames> <key> <cx> "<comment>" 8
+```
+
+→ `enemy_<key>_base_fNN` + the `base: { w, h, frames, fps, x, y }` field (top-left at the boss's left edge + x, the contact
+point + y; Zulrah: x 27, y -6 to match the approved mock). A boss with a base gets no shadow; a tall one gets `tall: true`. Add that line (with a comment: owner notes, PROMPTS rows) to `ROOM_BOSS_ART`
 in `client/src/game/roomKit.ts` — that one line gives the content size, the loop, the wide boss slot, the ground shadow and
 `enemySpriteFor` (rooms pick the boss by pool id). Then:
 

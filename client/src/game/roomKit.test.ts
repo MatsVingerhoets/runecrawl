@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { ENTRANCE_ROPE, ROPE_AT } from './entranceShaft';
-import { DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BRAZIER_FRAMES, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_PORTAL, PORTAL_CENTRE, portalLift, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, ROOM_BOSSES, ROOM_BOSS_MAX, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BRAZIER_FRAMES, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_PORTAL, PORTAL_CENTRE, portalLift, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, ROOM_BOSSES, ROOM_BOSS_MAX, TALL_ROOM_BOSSES, ROOM_BOSS_TALL_H, ROOM_BOSS_ART, roomBossFrames, roomBossBaseFrames, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -268,8 +268,8 @@ describe('content placement rules (ticket 4)', () => {
     for (const [name, size] of Object.entries(CONTENT)) {
       const decor = Object.values(SPECIAL_DECOR).flat().find((d) => d!.name === name);
       const base = decor ? DECOR_SLOTS[decor.slot] : name.startsWith('enemy_') || SPECIAL_FIGURES.has(name) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary;
-      const slot = ROOM_BOSSES.has(name) ? { ...base, maxW: ROOM_BOSS_MAX.w, maxH: ROOM_BOSS_MAX.h } : WIDE_OBJECTS.has(name) ? { ...base, maxW: WIDE_MAX_W } : TALL_OBJECTS.has(name) ? { ...base, maxH: TALL_MAX_H } : base;
-      if (ROOM_BOSSES.has(name)) expect(inside(slotRect(slot, size.w, size.h), CONTENT_AREA), name).toBe(true);
+      const slot = ROOM_BOSSES.has(name) ? { ...base, maxW: ROOM_BOSS_MAX.w, maxH: TALL_ROOM_BOSSES.has(name) ? ROOM_BOSS_TALL_H : ROOM_BOSS_MAX.h } : WIDE_OBJECTS.has(name) ? { ...base, maxW: WIDE_MAX_W } : TALL_OBJECTS.has(name) ? { ...base, maxH: TALL_MAX_H } : base;
+      if (ROOM_BOSSES.has(name)) expect(inside(slotRect(slot, size.w, size.h), TALL_ROOM_BOSSES.has(name) ? { ...CONTENT_AREA, y: CONTENT_AREA.y + CONTENT_AREA.h - ROOM_BOSS_TALL_H, h: ROOM_BOSS_TALL_H } : CONTENT_AREA), name).toBe(true);
       if (TALL_OBJECTS.has(name)) expect(inside(slotRect(slot, size.w, size.h), FLOOR_RECT), name).toBe(true);
       if (WIDE_OBJECTS.has(name)) expect(inside(slotRect(slot, size.w, size.h), CONTENT_AREA), name).toBe(true);
       expect(size.w, name).toBeLessThanOrEqual(slot.maxW);
@@ -278,6 +278,16 @@ describe('content placement rules (ticket 4)', () => {
       expect(r.y + r.h).toBe(slot.cy);
       expect(inside(r, ROOM_BOSSES.has(name) ? slotRect(slot, slot.maxW, slot.maxH) : slotBounds(slot))).toBe(true);
     }
+  });
+  it('task-pool-04: a room boss with a base prop stands in it — the prop first (under it), looping, against the boss rect', () => {
+    const boss = roomBossFrames('zulrah')[0]!, under = roomBossBaseFrames('zulrah');
+    const [b, e] = contentParts({ kind: 'task', enemy: boss }, [boss]);
+    const art = ROOM_BOSS_ART.zulrah!;
+    expect(e).toMatchObject({ name: boss, w: art.w, h: art.h });
+    expect(b).toMatchObject({ name: under[0], frames: under, fps: art.base!.fps, x: e!.x + art.base!.x, y: e!.y + e!.h + art.base!.y, w: art.base!.w, h: art.base!.h, layer: 'content' });
+    expect(b!.x >= CONTENT_AREA.x && b!.x + b!.w <= CONTENT_AREA.x + CONTENT_AREA.w && b!.y + b!.h <= FLOOR_RECT.y + FLOOR_RECT.h).toBe(true); // on the floor
+    expect(e!.y).toBeLessThan(0); // tall: rises over the top wall
+    expect(e!.y).toBeGreaterThanOrEqual(CONTENT_AREA.y + CONTENT_AREA.h - ROOM_BOSS_TALL_H);
   });
 });
 

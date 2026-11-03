@@ -519,16 +519,32 @@ export const WIDE_MAX_W = 56;
 /** task-pool-04: a Monster Room's boss (RD, owner-approved one at a time) stands on the enemy slot's contact point but may
  * use the whole content area's width (x 34–126) and the enemy slot's height — bosses are long beasts, not 40-px figures. */
 export const ROOM_BOSS_MAX = { w: 92, h: 48 } as const;
+/** Tall bosses (`tall` in ROOM_BOSS_ART) may rise over the top wall (owner 2026-11-03: "some higher bosses like zulrah are
+ * allowed to go over the wall"): up to this height on the same contact point, so at most 16 px into the corridor gap above. */
+export const ROOM_BOSS_TALL_H = CONTENT_AREA.y + CONTENT_AREA.h + 16;
 /** A Monster Room boss's board art (`.claude/skills/room-boss-sprite`): frames `enemy_<key>_f00…` of w × h, looped at `fps`;
  * `shadow` places its floor shadow (SHADOW_FOOT: columns + `lift`) when the whole width at the bottom row is not right. */
-export interface RoomBossArt { w: number; h: number; frames: number; fps: number; shadow?: { x: number; w: number; lift?: number } }
+export interface RoomBossArt {
+  w: number; h: number; frames: number; fps: number;
+  shadow?: { x: number; w: number; lift?: number };
+  /** may be taller than ROOM_BOSS_MAX, up to ROOM_BOSS_TALL_H (over the top wall) */
+  tall?: true;
+  /** a prop under the boss (Zulrah's swamp puddle): frames `enemy_<key>_base_f00…` of w × h looped at `fps`, its top-left at
+   * (the boss's left edge + x, the contact point + y) — drawn before the boss, so the body stands in it */
+  base?: { w: number; h: number; frames: number; fps: number; x: number; y: number };
+}
 /** task-pool-04: the approved room bosses, keyed by the pool's boss key (the task's `pool` id before '#'). One line per boss. */
 export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // owner 2026-11-03: still (PROMPTS row 112), raw RD idle at 6 fps (row 113, stray mouth pixels fixed); shadow the whole
   // width, centred on its feet (rows 35–36) — "too low and not spanning over it full width" → "this is exactly right"
   vorkath: { w: 81, h: 39, frames: 8, fps: 6, shadow: { x: 0, w: 81, lift: 3 } },
+  // owner 2026-11-03: still at 90 % with the chest hole filled (PROMPTS 116, 118 fix), raw RD idle (row 119); 6 fps like every
+  // boss ("lets go with 6fps for all bosses"); rises over the top wall; no shadow — it stands in its swamp puddle (RD row
+  // 118, no outline) with one big scripted ripple ring (row 119 ripples 2: "that is so good")
+  zulrah: { w: 89, h: 90, frames: 8, fps: 6, tall: true, base: { w: 60, h: 14, frames: 16, fps: 8, x: 27, y: -6 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
+export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
 const ROOM_BOSS_KEYS = Object.keys(ROOM_BOSS_ART);
 /** Compact centre subjects that stand a little taller than the primary slot (owner-OK'd RD take 2026-10-18: the Hall's
  * trophy with its swords; 2026-10-18 the crypt's upright sarcophagus); still inside the floor and about the hero's height. */
@@ -603,6 +619,12 @@ export const SHRINE_FRAMES = Array.from({ length: 8 }, (_, f) => `content_shrine
 export const SHRINE_FPS = 8;
 /** Room bosses by frame 0 (the name a room's enemy carries); their size limit is ROOM_BOSS_MAX. */
 export const ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.map((k) => roomBossFrames(k)[0]!));
+/** The tall ones (by frame 0): their height limit is ROOM_BOSS_TALL_H. */
+export const TALL_ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.tall).map((k) => roomBossFrames(k)[0]!));
+/** A room boss's base prop part (by the boss's frame 0), placed against the boss's own rect. */
+const ROOM_BOSS_BASE: Record<string, { key: string; base: NonNullable<RoomBossArt['base']> }> = Object.fromEntries(
+  ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.base).map((k) => [roomBossFrames(k)[0]!, { key: k, base: ROOM_BOSS_ART[k]!.base! }]),
+);
 /** Animated content: frame 0's name → its loop. */
 const CONTENT_LOOPS: Record<string, { frames: readonly string[]; fps: number }> = {
   [MIMIC_FRAMES[0]!]: { frames: MIMIC_FRAMES, fps: MIMIC_FPS },
@@ -864,7 +886,12 @@ export function resolveContent(content: RoomContent, available: readonly string[
 export function configParts(config: RoomContentConfig): Part[] {
   const parts: Part[] = [];
   if (config.sprite === ENTRANCE_ROPE) parts.push({ name: ENTRANCE_ROPE, ...ROPE_AT, layer: 'content', shaft: true }); // its own spot: hangs from the top edge
-  const put = (name: string | undefined, slot: ContentSlot) => { const size = name ? CONTENT[name] : undefined; if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(CONTENT_LOOPS[name] ? { ...CONTENT_LOOPS[name], phase: 0 } : {}), ...(GROUND_SHADOW.has(name) ? { shadow: true } : {}), ...(ROOM_LIGHT[name] ? { light: true } : {}) }); };
+  const put = (name: string | undefined, slot: ContentSlot) => {
+    const size = name ? CONTENT[name] : undefined;
+    const under = name && size ? ROOM_BOSS_BASE[name] : undefined; // task-pool-04: the boss's prop (Zulrah's puddle) goes first, under it
+    if (under) { const r = slotRect(slot, size!.w, size!.h), b = under.base, frames = roomBossBaseFrames(under.key); parts.push({ name: frames[0]!, x: r.x + b.x, y: slot.cy + b.y, w: b.w, h: b.h, layer: 'content', frames, fps: b.fps, phase: 0 }); }
+    if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(CONTENT_LOOPS[name] ? { ...CONTENT_LOOPS[name], phase: 0 } : {}), ...(GROUND_SHADOW.has(name) ? { shadow: true } : {}), ...(ROOM_LIGHT[name] ? { light: true } : {}) });
+  };
   if (config.sprite !== ENTRANCE_ROPE) put(config.sprite, config.sprite && SPECIAL_FIGURES.has(config.sprite) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary);
   // room-types-07: with a bait mimic the pair shares the centre lane — the mimic left, the enemy right, one baseline
   const pair = config.mimic && config.enemy ? BAIT_PAIR_SHIFT : 0;

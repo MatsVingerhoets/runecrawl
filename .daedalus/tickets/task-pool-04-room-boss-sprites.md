@@ -10,4 +10,4 @@ Split from task-pool-02: the rooms now hold the pool's boss tasks (Zulrah, GWD g
 Acceptance criteria:
 - [ ] owner-approved look for a boss in a room (DONE 2026-11-03: Vorkath, recipe in DECISIONS), and for a multi-boss room (open)
 - [x] the room's enemy comes from the task's `pool` id (its boss / family), not the title (`enemySpriteFor`, client/src/game/enemies.ts)
-- [ ] sprites for the bosses, added one at a time with the owner — done: Vorkath (still + 6-fps idle)
+- [ ] sprites for the bosses, added one at a time with the owner — done: Vorkath (still + 6-fps idle), Zulrah (still + 6-fps idle, tall over the wall, swamp puddle with a scripted ripple, 2026-11-03)

@@ -11858,6 +11858,200 @@
       "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
     },
     {
+      "name": "enemy_zulrah_f00",
+      "file": "enemy_zulrah_f00.png",
+      "w": 89,
+      "h": 90,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Zulrah (owner approved 2026-11-03): still PROMPTS rows 116 + 90 % shrink + chest fix (118 fix), raw RD idle row 119 at 6 fps (owner: 6 fps for all bosses); stands in its swamp puddle (enemy_zulrah_base_f00…, ripples row 119 ripples 2)."
+    },
+    {
+      "name": "enemy_zulrah_f01",
+      "file": "enemy_zulrah_f01.png",
+      "w": 89,
+      "h": 90,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_f02",
+      "file": "enemy_zulrah_f02.png",
+      "w": 89,
+      "h": 90,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_f03",
+      "file": "enemy_zulrah_f03.png",
+      "w": 89,
+      "h": 90,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_f04",
+      "file": "enemy_zulrah_f04.png",
+      "w": 89,
+      "h": 90,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_f05",
+      "file": "enemy_zulrah_f05.png",
+      "w": 89,
+      "h": 90,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_f06",
+      "file": "enemy_zulrah_f06.png",
+      "w": 89,
+      "h": 90,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_f07",
+      "file": "enemy_zulrah_f07.png",
+      "w": 89,
+      "h": 90,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f00",
+      "file": "enemy_zulrah_base_f00.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Zulrah's swamp puddle (RD PROMPTS row 118, no outline — owner) with scripted ripples, one big ring (row 119 ripples 2, scripts/zulrah-ripples.mjs; owner: \"that is so good\")."
+    },
+    {
+      "name": "enemy_zulrah_base_f01",
+      "file": "enemy_zulrah_base_f01.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f02",
+      "file": "enemy_zulrah_base_f02.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f03",
+      "file": "enemy_zulrah_base_f03.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f04",
+      "file": "enemy_zulrah_base_f04.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f05",
+      "file": "enemy_zulrah_base_f05.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f06",
+      "file": "enemy_zulrah_base_f06.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f07",
+      "file": "enemy_zulrah_base_f07.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f08",
+      "file": "enemy_zulrah_base_f08.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f09",
+      "file": "enemy_zulrah_base_f09.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f10",
+      "file": "enemy_zulrah_base_f10.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f11",
+      "file": "enemy_zulrah_base_f11.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f12",
+      "file": "enemy_zulrah_base_f12.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f13",
+      "file": "enemy_zulrah_base_f13.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f14",
+      "file": "enemy_zulrah_base_f14.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_zulrah_base_f15",
+      "file": "enemy_zulrah_base_f15.png",
+      "w": 60,
+      "h": 14,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "enemy_vorkath_f00",
       "file": "enemy_vorkath_f00.png",
       "w": 81,

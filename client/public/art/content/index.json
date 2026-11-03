@@ -648,6 +648,198 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_zulrah_f00",
+    "w": 89,
+    "h": 90,
+    "screenW": 89,
+    "screenH": 90,
+    "note": "task-pool-04: Zulrah (owner approved 2026-11-03): still PROMPTS rows 116 + 90 % shrink + chest fix (118 fix), raw RD idle row 119 at 6 fps (owner: 6 fps for all bosses); stands in its swamp puddle (enemy_zulrah_base_f00…, ripples row 119 ripples 2)."
+  },
+  {
+    "name": "enemy_zulrah_f01",
+    "w": 89,
+    "h": 90,
+    "screenW": 89,
+    "screenH": 90,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_f02",
+    "w": 89,
+    "h": 90,
+    "screenW": 89,
+    "screenH": 90,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_f03",
+    "w": 89,
+    "h": 90,
+    "screenW": 89,
+    "screenH": 90,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_f04",
+    "w": 89,
+    "h": 90,
+    "screenW": 89,
+    "screenH": 90,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_f05",
+    "w": 89,
+    "h": 90,
+    "screenW": 89,
+    "screenH": 90,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_f06",
+    "w": 89,
+    "h": 90,
+    "screenW": 89,
+    "screenH": 90,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_f07",
+    "w": 89,
+    "h": 90,
+    "screenW": 89,
+    "screenH": 90,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f00",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": "task-pool-04: Zulrah's swamp puddle (RD PROMPTS row 118, no outline — owner) with scripted ripples, one big ring (row 119 ripples 2, scripts/zulrah-ripples.mjs; owner: \"that is so good\")."
+  },
+  {
+    "name": "enemy_zulrah_base_f01",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f02",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f03",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f04",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f05",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f06",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f07",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f08",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f09",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f10",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f11",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f12",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f13",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f14",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
+    "name": "enemy_zulrah_base_f15",
+    "w": 60,
+    "h": 14,
+    "screenW": 60,
+    "screenH": 14,
+    "note": ""
+  },
+  {
     "name": "enemy_vorkath_f00",
     "w": 81,
     "h": 39,
