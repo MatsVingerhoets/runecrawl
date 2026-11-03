@@ -1,0 +1,5 @@
+{
+ "prompt": "a giant green serpent rising out of a swamp, swaying slowly and menacingly: its long neck and pale belly sway a little from side to side, its spiked head bobs gently, its spiky yellow-green wing fins flex and settle slightly, the curled tip of its tail sways slowly; the bottom of its body stays in the same place in the water, the body does not drift sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle", "width": 113, "height": 111, "frames_duration": 8, "return_spritesheet": true, "num_images": 1,
+ "input_image": "@zulrah-anim-in.png", "input_palette": "@zulrah-anim-palette.png"
+}

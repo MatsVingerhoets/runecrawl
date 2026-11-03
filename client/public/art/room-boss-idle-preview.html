@@ -12,16 +12,19 @@
 <div class="row" id="row"></div>
 <script>
 // .claude/skills/room-boss-sprite: <boss>-still-anim.png (the padded still), <boss>-idle-raw-sheet.png (RD's 2-column sheet)
-// and, after targeted fixes, <boss>-idle-fixed-sheet.png — each frame's content stands bottom-centre on the enemy contact point
+// and, after targeted fixes, <boss>-idle-fixed-sheet.png — each frame's content stands bottom-centre on the enemy contact point.
+// Sheets may be 2 or 4 columns (read from the sheet's width). Optional <boss>-base.png (a still prop under the boss, e.g. Zulrah's
+// puddle): its centre goes &bx= px right of frame 0's content left edge, its middle row on the contact point.
 const q = new URLSearchParams(location.search), boss = q.get('boss') ?? 'vorkath', W = +(q.get('w') ?? 104), H = +(q.get('h') ?? 64);
 document.getElementById('title').textContent = `${boss} — RD idle in a Monster Room`;
 const v = '?v=' + Date.now(), load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src + v; });
-Promise.all([load('room-boss-room-bg.png'), load(`${boss}-still-anim.png`), load(`${boss}-idle-fixed-sheet.png`), load(`${boss}-idle-raw-sheet.png`)]).then(([bg, still, fixed, raw]) => {
+Promise.all([load('room-boss-room-bg.png'), load(`${boss}-still-anim.png`), load(`${boss}-idle-fixed-sheet.png`), load(`${boss}-idle-raw-sheet.png`), load(`${boss}-base.png`)]).then(([bg, still, fixed, raw, base]) => {
   // where frame 0's content stands: its bottom-centre goes on (82, 84) of the 164-px room
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g0 = c.getContext('2d'); g0.drawImage(raw ?? still, 0, 0, W, H, 0, 0, W, H);
   const d = g0.getImageData(0, 0, W, H).data; let x0 = W, x1 = -1, y1 = -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   const OX = 82 - Math.floor((x1 - x0 + 1) / 2) - x0, OY = 84 - (y1 + 1);
+  const BX = base && OX + x0 + +(q.get('bx') ?? Math.floor((x1 - x0 + 1) / 2)) - Math.floor(base.width / 2), BY = base && 84 - Math.floor(base.height / 2);
   const loops = [['Still', still, 1, 1], ...(fixed ? [['Idle (fixed), 6 fps', fixed, 8, 6], ['Idle (fixed), 8 fps', fixed, 8, 8]] : []), ['Idle (RD raw), 6 fps', raw, 8, 6], ['Idle (RD raw), 8 fps', raw, 8, 8]].filter((l) => l[1]);
   const views = loops.map(([title, img, n, fps]) => {
     const col = document.createElement('div'); col.innerHTML = `<h4>${title}</h4>`; document.getElementById('row').appendChild(col);
@@ -30,7 +33,7 @@ Promise.all([load('room-boss-room-bg.png'), load(`${boss}-still-anim.png`), load
   const draw = (now) => {
     for (const vw of views) {
       const f = Math.floor(now / (1000 / vw.fps)) % vw.n;
-      for (const { g, s } of vw.cs) { g.setTransform(s, 0, 0, s, 0, 0); g.drawImage(bg, 0, 0); g.drawImage(vw.img, (f % 2) * W, Math.floor(f / 2) * H, W, H, OX, OY, W, H); }
+      for (const { g, s } of vw.cs) { g.setTransform(s, 0, 0, s, 0, 0); g.drawImage(bg, 0, 0); if (base) g.drawImage(base, BX, BY); const cols = Math.max(1, Math.floor(vw.img.width / W)); g.drawImage(vw.img, (f % cols) * W, Math.floor(f / cols) * H, W, H, OX, OY, W, H); }
     }
     requestAnimationFrame(draw);
   };
