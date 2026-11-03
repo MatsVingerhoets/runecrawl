@@ -1,6 +1,6 @@
 ---
 name: room-boss-sprite
-description: Make a Monster Room boss for the RuneCrawl board end to end — Retro Diffusion still from the OSRS Wiki render, its RD idle animation, the floor shadow, and installing it so rooms show it by the task's pool id. Use when the owner asks for the next boss sprite (Zulrah, a GWD general, …), a room boss's idle or shadow, or "do the next boss". The recipe was proven on Vorkath (task-pool-04, 2026-11-03).
+description: Make a Monster Room boss for the RuneCrawl board end to end — Retro Diffusion still from the OSRS Wiki render, its RD idle animation, the floor shadow, and installing it so rooms show it by the task's pool id. Use when the owner asks for the next boss sprite (Zulrah, a GWD general, …), a room boss's idle or shadow, or "do the next boss". The recipe was proven on Vorkath (task-pool-04, 2026-11-03); the canvas rule was fixed on Zulrah.
 ---
 
 # Room boss sprite (still → idle → shadow → board)
@@ -10,7 +10,7 @@ or `scripts/rd-send.mjs <json> check`, both free) and get an OK. **One take per 
 if a take misses, report it, stop, and propose a fix before spending again.
 
 Reference: Vorkath — `art/gen/candidates/room-boss/vorkath-take4.json` (still), `vorkath-idle-take1.json` (idle),
-`art/PROMPTS.md` rows 109–113, DECISIONS 2026-11-03.
+`art/PROMPTS.md` rows 109–113, DECISIONS 2026-11-03. Zulrah: rows 114–116 (the canvas rule).
 
 ## 0. Which boss
 
@@ -23,8 +23,9 @@ rooms (`mzv#1` …) have no look yet — not this skill. Read the boss's OSRS Wi
 node scripts/room-boss-render.mjs <key> "<Wiki page>" [File:Name.png]
 ```
 
-Saves the page's main image **untouched** to `art/gen/candidates/room-boss/osrs-<key>.png` and prints the RD canvas in its
-aspect, fitting the room's 92 × 48 content area. Check the image is the right form (e.g. Zulrah has three forms — pass
+Saves the page's main image **untouched** to `art/gen/candidates/room-boss/osrs-<key>.png` and prints the boss's room size
+(its aspect fitted into the 92 × 48 content area) and the RD canvas: drawn at 2× when the room size is small (a tall boss),
+with 15 % spare room on both axes, rounded up, never narrower than the render. Check the image is the right form (e.g. Zulrah has three forms — pass
 `File:` to pick). **Never downscale, crop, frame or pixelate the render** (owner: "this is RD's job"; a pre-shrunk input
 lost all detail).
 
@@ -41,7 +42,9 @@ lost all detail).
 }
 ```
 
-- Canvas = the printed one (**the render's aspect** — a wrong aspect makes RD zoom in and crop, Vorkath take 1).
+- Canvas = the printed one. Why: RD draws the boss as big as the canvas and ignores the border it is asked for, and it
+  can place it off-centre; every cut so far (Vorkath take 1, Zulrah takes 1–2) came from a canvas narrower than the render
+  (Zulrah's 0.83 vs its 0.90 cut the fin while 10 px stayed empty on the right). Tall bosses at 40 × 48 lost their head.
 - Prompt ≤ ~800 characters (rd_pro 502s on long prompts). Show the owner prompt + canvas + cost; wait for OK.
 - Do NOT use `rd_pro__edit` / `rd_pro__pixelate` (muddy render copies, Vorkath takes 2–3).
 - `rd-send.mjs` answers 202 → `node scripts/rd-poll.mjs <task_id> art/gen/candidates/room-boss/<key>-take1` (from the repo root).
@@ -52,17 +55,20 @@ Then the free checks + previews:
 node scripts/room-boss-check.mjs <key> art/gen/candidates/room-boss/<key>-take1-0.png
 ```
 
-FAIL on an edge = cropped → report, don't present as good. Too big → size mock / k_centroid, never an RD retake. Look at
+FAIL on an edge = cropped → report, don't present as good. "exceeds 92 × 48" is expected with the spare room / 2× —
+show it unshrunk first; once the owner approves the look, shrink it to the room size with RD's `k_centroid_downscale`
+(`run_edit_tool`, 0.001 USD; the pixel-art resize the owner approved) and re-run the check on the result. Never an RD
+retake for size. Look at
 both images yourself, then give the owner the full links it prints (`https://runecrawl-dev.matsv.me/art/<key>-still-room.png`,
 `…-still-8x.png`). Log the take in `art/PROMPTS.md` (next row number), commit.
 
 ## 3. The idle — after the still is approved (0.14 USD)
 
 ```
-node scripts/room-boss-anim-in.mjs art/gen/candidates/room-boss/<key>-take1-0.png art/gen/candidates/room-boss/<key>
+node scripts/room-boss-anim-in.mjs art/gen/candidates/room-boss/<key>-still.png art/gen/candidates/room-boss/<key>
 ```
 
-Trims + pads the still 12 px (no scaling) → `<key>-anim-in.png` (+ its own palette `<key>-anim-palette.png`); note its size.
+`<key>-still.png` = the approved still at its room size (after the k_centroid shrink). Trims + pads it 12 px (no scaling) → `<key>-anim-in.png` (+ its own palette `<key>-anim-palette.png`); note its size.
 `<key>-idle-take1.json`:
 
 ```json
