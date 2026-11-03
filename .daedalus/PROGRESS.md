@@ -7,7 +7,7 @@
 
 ### NOW 2026-11-03 — task-pool-04 (room boss sprites, doing)
 - **Owner:** "dont try to make the sprites yourself … let rd do the first one and you can make adjustments."
-- **Take 1 (row 109) miss:** good style, head cut off (RD framed it). **Take 2 (row 110) miss:** `rd_pro__edit` on the framed render kept the framing but came out a muddy 3D copy (https://runecrawl-dev.matsv.me/art/vorkath-take2-8x.png). Balance $4.56. No one-shot recipe yet — waiting on the owner's pick of the next approach (see chat).
+- **Vorkath takes 1–3 (PROMPTS rows 109–111) all missed.** 1 `rd_pro__default` = team style but cropped; 2 + 3 `rd_pro__edit` = muddy render copies (3 got the untouched render, owner rule: never pixelate inputs myself; still half the dragon missing). Balance $4.38. Waiting on the owner (see chat): stop `rd_pro__edit`; next idea = `rd_pro__default` + untouched render as reference + 2:1 canvas + return_non_bg_removed.
 - Owner wants still + idle per boss (idle right after the still is approved).
 - **Next:** owner OK → one take → small scripted fixes → owner review in a room; then the multi-boss look and `enemies.ts` keyed on the task's `pool` id.
 
