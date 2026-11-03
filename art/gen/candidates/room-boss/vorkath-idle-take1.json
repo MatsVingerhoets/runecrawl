@@ -1,0 +1,5 @@
+{
+ "prompt": "a crouching undead icy-blue dragon breathing slowly and menacingly: its bony ribcage rises and falls a little, its folded wing lifts and settles slightly, the tip of its long tail sways slowly, its horned head dips and rises a little; its four clawed feet stay planted in the same place, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle", "width": 103, "height": 60, "frames_duration": 8, "return_spritesheet": true, "num_images": 1,
+ "input_image": "@vorkath-anim-in.png", "input_palette": "@vorkath-anim-palette.png"
+}
