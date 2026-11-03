@@ -28,7 +28,7 @@ aspect, fitting the room's 92 × 48 content area. Check the image is the right f
 `File:` to pick). **Never downscale, crop, frame or pixelate the render** (owner: "this is RD's job"; a pre-shrunk input
 lost all detail).
 
-## 2. The still — prompt for the owner's OK, then ONE take ($0.18)
+## 2. The still — prompt for the owner's OK, then ONE take (0.18 USD)
 
 `art/gen/candidates/room-boss/<key>-take1.json`, sent from that folder with `node ../../../../scripts/rd-send.mjs`:
 
@@ -56,7 +56,7 @@ FAIL on an edge = cropped → report, don't present as good. Too big → size mo
 both images yourself, then give the owner the full links it prints (`https://runecrawl-dev.matsv.me/art/<key>-still-room.png`,
 `…-still-8x.png`). Log the take in `art/PROMPTS.md` (next row number), commit.
 
-## 3. The idle — after the still is approved ($0.14)
+## 3. The idle — after the still is approved (0.14 USD)
 
 ```
 node scripts/room-boss-anim-in.mjs art/gen/candidates/room-boss/<key>-take1-0.png art/gen/candidates/room-boss/<key>
