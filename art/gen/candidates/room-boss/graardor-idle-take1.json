@@ -1,0 +1,5 @@
+{
+ "prompt": "a huge armoured green ogre general breathing slowly and menacingly: his broad chest and big belly rise and fall a little, his heavy spiked shoulder plate lifts and settles slightly, his big fists hang and sway a little, his tusked head dips and rises a little; his two boots stay planted in the same place, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle", "width": 91, "height": 97, "frames_duration": 8,
+ "return_spritesheet": true, "num_images": 1, "input_image": "@graardor-anim-in.png", "input_palette": "@graardor-anim-palette.png"
+}
