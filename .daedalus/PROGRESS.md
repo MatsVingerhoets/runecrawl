@@ -5,6 +5,11 @@
 
 ## Current focus
 
+### NOW 2026-11-03 — task-pool-04 (room boss sprites, doing)
+- **Owner:** "dont try to make the sprites yourself … let rd do the first one and you can make adjustments."
+- **Ready, NOT sent:** first boss = Vorkath. Refs in `art/gen/candidates/room-boss/` (`scripts/room-boss-refs.mjs`): `ref-vorkath-256.png` (wiki render), `ref-monster-room.png` (room with the skeleton), + `warden/style-ref-thurgo.png` / `style-ref-duradel.png`. `rd_pro__default` 72 × 48 (content area is 92 × 48; RD fills the canvas), expansion off, `remove_bg`, $0.18, balance $4.92. Prompt in the chat / to be logged in art/PROMPTS.md when sent.
+- **Next:** owner OK → one take → small scripted fixes → owner review in a room; then the multi-boss look and `enemies.ts` keyed on the task's `pool` id.
+
 ### NOW 2026-11-02 — portal-links-01, board-size-15x, boss-portal-special all DONE
 - **Done:** each pair its own colour (ToA brown + teal, CoX green + gold, ToB red + amber), incl. the shadow preview; `Room.portalPair` end to end + tests; skyline packer in `scripts/build-atlas.mjs` (the atlas was over 4096 px; 8192 or a 2nd sheet blanked the headless board). Side by side: https://runecrawl-dev.matsv.me/preview?scene=portal (row 2 = the two pair colours, drag right for CoX / ToB).
 - **New ticket:** `boss-portal-special` (todo, owner: after this) — make the boss teleport more special; show options first. Note: the board atlas is ~99 % full (4059 / 4096 px) — new boss-portal frames need room (trim frames or a bigger sheet that the headless renderer survives).
