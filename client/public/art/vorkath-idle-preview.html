@@ -7,15 +7,15 @@
   h4 { margin: 0; }
 </style></head>
 <body>
-<h3>Vorkath — RD idle take 1 in a Monster Room</h3>
+<h3>Vorkath — RD idle take 1 in a Monster Room (raw; stray pixels in front of the mouth cleared)</h3>
 <p>Big: 3×. Small: 1× (board size). The gnome is there for scale.</p>
 <div class="row" id="row"></div>
 <script>
 const W = 104, H = 64, OX = 30, OY = 33; // frame placed so the dragon stands where the room's enemy stands
 const LOOPS = [
   ['Still', 'vorkath-still-anim.png', 1, 1, 1],
-  ['RD idle, cleaned, 8 fps', 'vorkath-idle-clean-sheet.png', 8, 2, 8],
-  ['RD idle, cleaned, 6 fps', 'vorkath-idle-clean-sheet.png', 8, 2, 6],
+  ['RD idle raw + mouth pixels fixed, 8 fps', 'vorkath-idle-fixed-sheet.png', 8, 2, 8],
+  ['RD idle raw + mouth pixels fixed, 6 fps', 'vorkath-idle-fixed-sheet.png', 8, 2, 6],
   ['RD idle, raw, 8 fps', 'vorkath-idle-raw-sheet.png', 8, 2, 8],
 ];
 const bg = new Image(); bg.src = 'vorkath-room-bg.png';
