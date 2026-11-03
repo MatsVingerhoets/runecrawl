@@ -35,7 +35,7 @@ lost all detail).
 
 ```json
 {
- "prompt": "<Boss>, the <what it is> from Old School RuneScape, as in the reference render: the whole <boss> from <one end> to <the other>, <view and pose>, <3–6 distinctive features with colours>. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, filling the image with a thin white border, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt": "<Boss>, the <what it is> from Old School RuneScape, as in the reference render: the whole <boss> from <one end> to <the other>, <view and pose>, <3–6 distinctive features with colours>. <Its widest parts, e.g. both fists / both fins> fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, filling the image with a thin white border, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
  "prompt_style": "rd_pro__default", "width": <canvas w>, "height": <canvas h>, "num_images": 1,
  "remove_bg": true, "return_non_bg_removed": true, "bypass_prompt_expansion": true,
  "reference_images": ["@osrs-<key>.png", "@../warden/style-ref-thurgo.png", "@../warden/style-ref-duradel.png"]
@@ -45,6 +45,8 @@ lost all detail).
 - Canvas = the printed one. Why: RD draws the boss as big as the canvas and ignores the border it is asked for, and it
   can place it off-centre; every cut so far (Vorkath take 1, Zulrah takes 1–2) came from a canvas narrower than the render
   (Zulrah's 0.83 vs its 0.90 cut the fin while 10 px stayed empty on the right). Tall bosses at 40 × 48 lost their head.
+  Graardor take 1 (canvas right, but no "empty space on every side" line) still reached the left edge: keep that line. A
+  small cut is fixed for free: `node scripts/room-boss-close-edge.mjs <in> <out>` closes it with the outline colour.
 - Prompt ≤ ~800 characters (rd_pro 502s on long prompts). Show the owner prompt + canvas + cost; wait for OK.
 - Do NOT use `rd_pro__edit` / `rd_pro__pixelate` (muddy render copies, Vorkath takes 2–3).
 - `rd-send.mjs` answers 202 → `node scripts/rd-poll.mjs <task_id> art/gen/candidates/room-boss/<key>-take1` (from the repo root).
