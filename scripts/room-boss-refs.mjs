@@ -10,3 +10,5 @@ const v = rd(D + 'osrs-vorkath.png'); fs.writeFileSync(D + 'ref-vorkath-256.png'
 // so RD can't choose its own framing (take 1 zoomed in and lost the head).
 const frame = (s, W, H, pad) => { const k = Math.min((W - 2 * pad) / s.width, (H - 2 * pad) / s.height); const w = Math.round(s.width * k), h = Math.round(s.height * k); const b = box(s, w, h); const o = new PNG({ width: W, height: H }); const ox = (W - w) >> 1, oy = H - pad - h; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((oy + y) * W + ox + x) * 4; for (let c = 0; c < 4; c++) o.data[j + c] = b.data[i + c]; } return o; };
 fs.writeFileSync(D + 'vorkath-in-128x80.png', PNG.sync.write(frame(v, 128, 80, 4)));
+// 2:1 at twice the room size (96 × 48): RD gets twice the detail, its result goes down ½ with k_centroid
+fs.writeFileSync(D + 'vorkath-in-192x96.png', PNG.sync.write(frame(v, 192, 96, 6)));
