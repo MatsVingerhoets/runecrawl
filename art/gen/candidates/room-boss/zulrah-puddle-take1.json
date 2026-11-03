@@ -3,5 +3,5 @@
  "prompt_style": "rd_pro__default", "width": 64, "height": 16, "num_images": 1,
  "remove_bg": true, "bypass_prompt_expansion": true,
  "input_palette": "@zulrah-puddle-palette.png",
- "reference_images": ["@zulrah-80.png", "@../../../../client/public/art/room-boss-room-bg.png"]
+ "reference_images": ["@zulrah-90.png", "@../../../../client/public/art/room-boss-room-bg.png"]
 }

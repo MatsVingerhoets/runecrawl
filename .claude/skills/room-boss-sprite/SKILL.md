@@ -62,8 +62,8 @@ FAIL on an edge = cropped → report, don't present as good. "exceeds 92 × 48" 
 show it unshrunk first; once the owner approves the look, shrink it to the room size with RD's `k_centroid_downscale`
 (`run_edit_tool`, 0.001 USD; the pixel-art resize the owner approved) and re-run the check on the result. Never an RD
 retake for size: `node scripts/room-boss-shrink.mjs <in> <out> <percent>` (keeps the transparency, clears the white
-halo k_centroid leaves). Tall bosses may rise over the top wall (owner 2026-11-03, Zulrah at 80 % of its 2× take: about
-80 × 78, standing on the enemy contact point, its top over the wall band). A boss that lives in water (Zulrah's swamp) gets
+halo k_centroid leaves). Tall bosses may rise over the top wall (owner 2026-11-03, Zulrah at 90 % of its 2× take: about
+89 × 87, standing on the enemy contact point, its top over the wall band). A boss that lives in water (Zulrah's swamp) gets
 a small RD puddle prop under its base. Look at
 both images yourself, then give the owner the full links it prints (`https://runecrawl-dev.matsv.me/art/<key>-still-room.png`,
 `…-still-8x.png`). Log the take in `art/PROMPTS.md` (next row number), commit.
