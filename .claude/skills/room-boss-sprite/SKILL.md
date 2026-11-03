@@ -55,6 +55,9 @@ Then the free checks + previews:
 node scripts/room-boss-check.mjs <key> art/gen/candidates/room-boss/<key>-take1-0.png
 ```
 
+Loose specks (e.g. a "pool" that came out as dots): `node scripts/room-boss-despeck.mjs <in> <out> [max px]` removes
+every small group not attached to the body — only removes, never redraws.
+
 FAIL on an edge = cropped → report, don't present as good. "exceeds 92 × 48" is expected with the spare room / 2× —
 show it unshrunk first; once the owner approves the look, shrink it to the room size with RD's `k_centroid_downscale`
 (`run_edit_tool`, 0.001 USD; the pixel-art resize the owner approved) and re-run the check on the result. Never an RD
