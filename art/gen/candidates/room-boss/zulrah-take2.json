@@ -1,0 +1,6 @@
+{
+ "prompt": "Zulrah, the giant serpent boss from Old School RuneScape in its green form, as in the reference render: the whole snake from the small murky green pool it rises out of at the bottom to the top of its head, rearing upright and facing left, a pale cream segmented belly, dark olive-green scaly back with dark green spikes, bright yellow-green webbed fins spread like wings behind its head, a white spiky crest and an open red mouth, its tail tip curling up on the right. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, filling the image with a thin white border, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default", "width": 80, "height": 96, "num_images": 1,
+ "remove_bg": true, "return_non_bg_removed": true, "bypass_prompt_expansion": true,
+ "reference_images": ["@osrs-zulrah.png", "@../warden/style-ref-thurgo.png", "@../warden/style-ref-duradel.png"]
+}
