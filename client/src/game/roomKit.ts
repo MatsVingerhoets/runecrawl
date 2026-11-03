@@ -662,7 +662,7 @@ export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string
  * room-types-17 (owner 2026-10-17: the shrine "on the floor is a bit weird"): objects that stand straight on the floor get a
  * floor shadow drawn by the board (never baked into the RD art). The old anvil (content_anvil_01) carries its own under its slab.
  */
-export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_mimic_06_f00', 'content_mimic_06', 'content_chest_05', 'content_chest_open_06', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_crypt_02', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']);
+export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_mimic_06_f00', 'content_mimic_06', 'content_chest_05', 'content_chest_open_06', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_crypt_02', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04', 'enemy_vorkath_f00']);
 export const GROUND_SHADOW_ALPHA = 0.4;
 /**
  * crypt-06 (owner 2026-10-18: the crypt room "feels lackluster"): a centre subject that sets its room's light. The board
@@ -743,6 +743,7 @@ export function roomLight(light: RoomLight, p: Rect, step = 0, doors: Doors = AL
  */
 export const SHADOW_FOOT: Readonly<Record<string, { x: number; w: number }>> = {
   content_anvil_04: { x: 15, w: 28 },
+  enemy_vorkath_f00: { x: 4, w: 50 }, // task-pool-04 (owner 2026-11-03: "vorkath still needs a shadow"): under its legs (front claws x 5–16, hind feet x 45–52); the tail is raised
 };
 /**
  * The floor shadow under a part as crisp pixel rows (a flat ellipse, 2 px wider than its footprint on each side, 3 rows
