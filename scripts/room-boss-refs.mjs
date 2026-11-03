@@ -5,3 +5,7 @@ const box = (s, w, h) => { const o = new PNG({ width: w, height: h }); const fx 
 const D = 'art/gen/candidates/room-boss/';
 fs.writeFileSync(D + 'ref-monster-room.png', PNG.sync.write(crop(rd('/tmp/mc/board.png'), 760, 170, 164, 164)));
 const v = rd(D + 'osrs-vorkath.png'); fs.writeFileSync(D + 'ref-vorkath-256.png', PNG.sync.write(box(v, 256, Math.round(v.height * 256 / v.width))));
+// The framed input for an image-to-pixel-art take: the whole render scaled to fit the target box with a white border,
+// so RD can't choose its own framing (take 1 zoomed in and lost the head).
+const frame = (s, W, H, pad) => { const k = Math.min((W - 2 * pad) / s.width, (H - 2 * pad) / s.height); const w = Math.round(s.width * k), h = Math.round(s.height * k); const b = box(s, w, h); const o = new PNG({ width: W, height: H }); o.data.fill(255); const ox = (W - w) >> 1, oy = H - pad - h; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((oy + y) * W + ox + x) * 4; for (let c = 0; c < 3; c++) o.data[j + c] = b.data[i + c]; } return o; };
+fs.writeFileSync(D + 'vorkath-in-128x80.png', PNG.sync.write(frame(v, 128, 80, 4)));
