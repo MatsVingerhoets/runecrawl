@@ -118,7 +118,7 @@ cp art/gen/candidates/room-boss/<key>-anim-in.png client/public/art/<key>-still-
 
 **Use RD's raw frames.** Known RD idle faults, each fixed for free with a targeted script: stray pixels outside the outline
 (Vorkath, `scripts/vorkath-idle-fix.mjs`); eyes that grow into white blocks and wander (Graardor: paste frame 1's eye patch
-into every frame, moved along RD's own eye path, `scripts/graardor-eyes-fix.mjs` — the owner wants frame 1's eyes intact). The automatic flicker cleanup "destroyed the tail" on Vorkath. Only fix what the owner points at,
+into every frame, moved along RD's own eye path, `scripts/graardor-eyes-fix.mjs` — the owner wants frame 1's eyes intact). A loop that jumps from the last frame to the first (Cerberus): play it forward and back (`scripts/cerberus-idle-pingpong.mjs`, 14 frames; preview `&n=14`). The automatic flicker cleanup "destroyed the tail" on Vorkath. Only fix what the owner points at,
 with a small targeted script (`scripts/vorkath-idle-fix.mjs` is the model: clear stray pixels outside the outline; where
 that would open the outline, use the outline colour) → `<key>-idle-fixed.png`, copied to
 `client/public/art/<key>-idle-fixed-sheet.png` (the preview shows it first), plus a before/after image. **6 fps for every
