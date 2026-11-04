@@ -4,6 +4,8 @@
 // the strip's edge pixels get the black outline (RD left the loop's outer edge unoutlined; its pale specks there read as
 // a halo) — except the pale fin tips above row 40, and the strip goes onto the head-fixed still. Plus the 1-px nick in the back head's top outline at the snout
 // seam (owner: "still a minor gap"): (10, 61) gets the outline colour.
+// Owner 2026-11-04 (circled): the spiky fin on top of the loop "does not belong" → everything above the loop's top arm
+// (rows ≤ 42, x ≥ 146: the fin and its stem) is cleared, and the arm's top row (43) closed with the outline.
 // Usage: node scripts/kbd-tail-fix.mjs <head-fixed.png> <tail-out.png> <out.png>
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -22,5 +24,8 @@ for (let y = 0; y < t.height; y++) for (let x = CROP; x < t.width; x++) {
   if (edge && sum > 20 && (sum < 300 || y >= 40)) { o.data.set([0, 0, 0, 255], d); outlined++; } else o.data.set([r, g, b, 255], d);
 }
 o.data.set([0, 0, 0, 255], (61 * o.width + 10) * 4);
+let fin = 0;
+for (let y = 0; y <= 42; y++) for (let x = 146; x < o.width; x++) { const d = (y * o.width + x) * 4; if (o.data[d + 3]) { o.data.fill(0, d, d + 4); fin++; } }
+for (let x = 146; x < o.width; x++) { const d = (43 * o.width + x) * 4; if (o.data[d + 3] && o.data[d] + o.data[d + 1] + o.data[d + 2] > 20) o.data.set([0, 0, 0, 255], d); }
 fs.writeFileSync(out, PNG.sync.write(o));
-console.log(`${o.width} × ${o.height}; tail strip ${NEW} px, ${outlined} edge px outlined, head nick sealed`);
+console.log(`${o.width} × ${o.height}; tail strip ${NEW} px, ${outlined} edge px outlined, head nick sealed, fin removed (${fin} px)`);

@@ -5,7 +5,8 @@
  */
 /** Items whose wiki icon has another file name (a pet with forms, other capitals), by lower-case name (task-pool-02). */
 const ICON_FILE: Record<string, string> = {
-  'ikkle hydra': 'Ikkle Hydra (follower, serpentine)',
+  gull: 'Gull (pet)', // 'Gull.png' is a 550 × 236 picture of the bird
+  'ikkle hydra': 'Ikkle Hydra (serpentine)', // the inventory icon; '(follower, serpentine)' is a 1014 × 1477 render that froze the board in headless captures
   muphin: 'Muphin (ranged)',
   'pet smoke devil': 'Pet Smoke Devil',
   'pet dagannoth rex': 'Pet Dagannoth Rex',
