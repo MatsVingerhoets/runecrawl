@@ -94,6 +94,13 @@ node scripts/room-boss-anim-in.mjs art/gen/candidates/room-boss/<key>-still.png 
 }
 ```
 
+**Idle prompt rules (learned on Zilyana, 5 takes, 2026-11-04):** keep the style `rd_advanced_animation__idle` —
+`subtle_motion` ($0.25) was tried and dropped (owner: too strict when the prompt pins parts; with a loose prompt it grew two
+extra wings and moved the belly). Name the pose that must hold in RD's own terms ("her crossed legs and her feet stay in
+the same pose") and never write "walk" / "step", not even negated — it primes stepping. Humanoid bosses with a pose that
+reads as mid-step (crossed legs) are the risk; check every frame's legs. Colour swaps (K'ril, Zilyana takes 1) come with
+long motion lists: keep it to 3–4 motions, "same size and colours".
+
 RD may round the frame size up (Vorkath 103 × 60 → 104 × 64) and lays the sheet out either way — 2 columns × 4 rows
 (Vorkath) or 4 × 2 (Zulrah, 112 × 112 frames): read the sheet's size; the preview page and the install script read the
 column count from it.

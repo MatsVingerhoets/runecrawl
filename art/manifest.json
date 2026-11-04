@@ -11860,65 +11860,65 @@
     {
       "name": "enemy_zilyana_f00",
       "file": "enemy_zilyana_f00.png",
-      "w": 80,
-      "h": 77,
+      "w": 86,
+      "h": 74,
       "scale": 1,
       "optional": true,
-      "$comment": "task-pool-04: Commander Zilyana room boss idle — RD advanced idle take 2, 8 frames at 6 fps; frame 1's still legs in every frame, bobbing with the shield (scripts/zilyana-still-legs.mjs)"
+      "$comment": "task-pool-04: Commander Zilyana room boss idle — RD advanced idle take 5 (PROMPTS 135), raw, 8 frames at 6 fps"
     },
     {
       "name": "enemy_zilyana_f01",
       "file": "enemy_zilyana_f01.png",
-      "w": 80,
-      "h": 77,
+      "w": 86,
+      "h": 74,
       "scale": 1,
       "optional": true
     },
     {
       "name": "enemy_zilyana_f02",
       "file": "enemy_zilyana_f02.png",
-      "w": 80,
-      "h": 77,
+      "w": 86,
+      "h": 74,
       "scale": 1,
       "optional": true
     },
     {
       "name": "enemy_zilyana_f03",
       "file": "enemy_zilyana_f03.png",
-      "w": 80,
-      "h": 77,
+      "w": 86,
+      "h": 74,
       "scale": 1,
       "optional": true
     },
     {
       "name": "enemy_zilyana_f04",
       "file": "enemy_zilyana_f04.png",
-      "w": 80,
-      "h": 77,
+      "w": 86,
+      "h": 74,
       "scale": 1,
       "optional": true
     },
     {
       "name": "enemy_zilyana_f05",
       "file": "enemy_zilyana_f05.png",
-      "w": 80,
-      "h": 77,
+      "w": 86,
+      "h": 74,
       "scale": 1,
       "optional": true
     },
     {
       "name": "enemy_zilyana_f06",
       "file": "enemy_zilyana_f06.png",
-      "w": 80,
-      "h": 77,
+      "w": 86,
+      "h": 74,
       "scale": 1,
       "optional": true
     },
     {
       "name": "enemy_zilyana_f07",
       "file": "enemy_zilyana_f07.png",
-      "w": 80,
-      "h": 77,
+      "w": 86,
+      "h": 74,
       "scale": 1,
       "optional": true
     },
