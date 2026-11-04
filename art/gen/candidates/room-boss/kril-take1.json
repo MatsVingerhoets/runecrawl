@@ -1,0 +1,15 @@
+{
+ "prompt": "K'ril Tsutsaroth, the Zamorak general from Old School RuneScape, as in the reference render: the whole red demon from his wing tips to his hooves, standing facing the viewer, hunched and muscular, two big dark red bat wings raised behind him, red skin, a fanged mouth, two long black curved horns, rows of pale bone spikes along his shoulders and back, a black spiked mace-axe in his right hand, a small black spiked blade in his left, black hooves. Both wing tips and both weapons fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, centred, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 104,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-kril.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
