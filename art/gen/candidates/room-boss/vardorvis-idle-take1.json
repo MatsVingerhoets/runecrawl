@@ -1,0 +1,11 @@
+{
+ "prompt": "Vardorvis breathing slowly and menacingly: chest rises and falls, the red tendrils on his back sway, head dips a little; his legs and feet stay in the same pose, the axe stays in his hand, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 67,
+ "height": 97,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@vardorvis-anim-in.png",
+ "input_palette": "@vardorvis-anim-palette.png"
+}
