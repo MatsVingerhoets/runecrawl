@@ -566,9 +566,10 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   cerberus: { w: 83, h: 73, frames: 14, fps: 6, tall: true, shadow: { x: 14, w: 60, lift: 1 } },
   // batch 2: take 2 (row 141, outlined) at 65 % (owner), RD idle take 1 (row 145, raw; owner: "hydra is approved"); heads
   // rise over the wall. Its shadow is one oval directly under the whole lower body (owner 2026-11-04: "directly under it
-  // when its standing … it should also cover the whole sprite"): columns 11–81 (back claws at 15 to the tail end at 79),
-  // rows 71–89 — Hydra stands at an angle, its back foot ends on row 76 and its front foot on row 87, so the oval is deep
-  hydra: { w: 80, h: 88, frames: 8, fps: 6, tall: true, shadow: { x: 13, w: 68, lift: 7, ry: 9 } },
+  // when its standing … it should also cover the whole sprite"): columns 2–83, rows 66–90, measured so every floor pixel
+  // around the back foot (ends row 76), the front foot (row 87) and the tail is inside it (`ry` deepens it: the feet stand
+  // on a diagonal, and an oval narrows at its top)
+  hydra: { w: 80, h: 88, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 78, lift: 9, ry: 12 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);

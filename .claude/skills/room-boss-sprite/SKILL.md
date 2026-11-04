@@ -154,8 +154,10 @@ zoom the room and judge the **shadow**. **The shadow rule (owner 2026-11-04, aft
 standing boss that covers its whole lower sprite — from the outermost foot/claw to the tail end, and deep enough that every
 foot stands on it and the floor between the legs and under the tail is dark (`shadow: { x, w, lift, ry }`; `ry` deepens it
 for feet at different depths, e.g. Hydra `{ x: 13, w: 68, lift: 7, ry: 9 }`). A flying/hovering boss: the same oval a bit
-off below it. Never shapes traced along the body, never a narrow oval under one part. Check it on the capture: no lit
-floor between the feet. Then judge it: it sits where the feet stand and spans the body (`shadow: { x, w, lift }` — `lift`
+off below it. Never shapes traced along the body, never a narrow oval under one part. **Measure it before showing:**
+`node scripts/room-boss-shadow-check.mjs art/gen/enemy_<key>_f00.png '<shadow json>' <foot cols a-b> …` must print `ok` for
+every foot (every floor pixel around each foot inside the oval — Hydra's v6 "looked fine" to me and left 19 back-foot pixels
+outside). Then judge it on the capture: it sits where the feet stand and spans the body (`shadow: { x, w, lift }` — `lift`
 raises it when only claw tips reach the bottom row). Vorkath's approved shadow: full width, lift 3.
 
 ## 5. Close out
