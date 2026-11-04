@@ -150,7 +150,12 @@ NODE_OPTIONS=--max-old-space-size=1536 npx vitest run --root client --maxWorkers
 
 Find a room with the boss (`curl -s -b /tmp/cj "http://127.0.0.1:5173/api/game?reveal=1"`, rooms whose `task.pool` starts
 with `<key>#`) and capture `http://workspace:5173/preview?scene=walk&room=<room id>` (retry until `board: true`); crop and
-zoom the room and judge the **shadow**: it sits where the feet stand and spans the body (`shadow: { x, w, lift }` — `lift`
+zoom the room and judge the **shadow**. **The shadow rule (owner 2026-11-04, after five Hydra attempts):** one soft oval DIRECTLY under the
+standing boss that covers its whole lower sprite — from the outermost foot/claw to the tail end, and deep enough that every
+foot stands on it and the floor between the legs and under the tail is dark (`shadow: { x, w, lift, ry }`; `ry` deepens it
+for feet at different depths, e.g. Hydra `{ x: 13, w: 68, lift: 7, ry: 9 }`). A flying/hovering boss: the same oval a bit
+off below it. Never shapes traced along the body, never a narrow oval under one part. Check it on the capture: no lit
+floor between the feet. Then judge it: it sits where the feet stand and spans the body (`shadow: { x, w, lift }` — `lift`
 raises it when only claw tips reach the bottom row). Vorkath's approved shadow: full width, lift 3.
 
 ## 5. Close out

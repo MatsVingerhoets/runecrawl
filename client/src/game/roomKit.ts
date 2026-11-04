@@ -564,9 +564,11 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // batch 2: take 1 (row 137, despecked) at 70 % (owner), RD idle take 1 (row 142) played forward and back — 14 frames, the
   // loop jumped from frame 8 to 1 (owner: "cerberus idle is approved"); the shadow under his paws (columns 17–71, rows 69–72)
   cerberus: { w: 83, h: 73, frames: 14, fps: 6, tall: true, shadow: { x: 14, w: 60, lift: 1 } },
-  // batch 2: take 2 (row 141, outlined) at 65 % (owner), RD idle take 1 (row 145, raw; owner: "hydra is approved"); its
-  // shadow is shaped to the body (SHADOW_SHAPE: it stands at an angle, back foot high, tail on the floor); heads rise over the wall
-  hydra: { w: 80, h: 88, frames: 8, fps: 6, tall: true },
+  // batch 2: take 2 (row 141, outlined) at 65 % (owner), RD idle take 1 (row 145, raw; owner: "hydra is approved"); heads
+  // rise over the wall. Its shadow is one oval directly under the whole lower body (owner 2026-11-04: "directly under it
+  // when its standing … it should also cover the whole sprite"): columns 11–81 (back claws at 15 to the tail end at 79),
+  // rows 71–89 — Hydra stands at an angle, its back foot ends on row 76 and its front foot on row 87, so the oval is deep
+  hydra: { w: 80, h: 88, frames: 8, fps: 6, tall: true, shadow: { x: 13, w: 68, lift: 7, ry: 9 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
@@ -840,23 +842,12 @@ function contourShadow(p: Rect, cols: readonly (readonly number[])[]): Rect[] {
   for (let d = 1; d <= CONTOUR_SPREAD; d++) { at(first - d, Math.max(...cols[first]!)); at(last + d, Math.max(...cols[last]!)); }
   return rows;
 }
-/**
- * A floor shadow shaped to a creature that stands at an angle, as per-row spans [y, x0, x1] (inclusive, sprite pixels):
- * Hydra (owner 2026-11-04: "can you match the shadow to hydras body?", then "make it like the circle but more fitting so
- * oval or circle shapes on to eachother") — soft ovals under the back foot, belly, front foot and tail, merged
- * (`scripts/hydra-shadow-shape.mjs`).
- */
-export const SHADOW_SHAPE: Readonly<Record<string, readonly (readonly [number, number, number])[]>> = {
-  enemy_hydra_f00: [[73,16,27],[74,13,30],[75,11,40],[76,11,45],[77,11,47],[78,13,49],[79,16,70],[80,17,74],[81,17,76],[82,18,77],[83,20,76],[84,22,74],[85,27,70],[86,34,53],[87,34,53],[88,34,53],[89,36,51],[90,39,48]],
-};
 export function groundShadow(p: Rect & { name?: string }): Rect[] {
-  const shape = p.name && SHADOW_SHAPE[p.name];
-  if (shape) return shape.map(([y, x0, x1]) => ({ x: p.x + x0, y: p.y + y, w: x1 - x0 + 1, h: 1 }));
   const edges = p.name && SHADOW_EDGES[p.name];
   if (edges) return contourShadow(p, edges);
   const foot: { x: number; w: number; lift?: number; ry?: number } = (p.name && SHADOW_FOOT[p.name]) || { x: 0, w: p.w };
-  // `ry`: a deeper oval centred `lift` rows up, for feet that stand at different depths (Hydra's back leg ends 11 rows
-  // above its front foot; owner 2026-11-04: "his left leg is not on it since its standing back a bit")
+  // `ry`: a deeper oval centred `lift` rows up, for a creature whose feet stand at different depths (Hydra: its back foot
+  // ends 11 rows above its front foot)
   const rx = foot.w / 2 + 2, ry = foot.ry ?? 3, up = foot.ry ?? 2, cx = p.x + foot.x + foot.w / 2, cy = p.y + p.h - 1 - (foot.lift ?? 0);
   const rows: Rect[] = [];
   for (let dy = -up; dy <= ry; dy++) {
