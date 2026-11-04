@@ -565,9 +565,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // loop jumped from frame 8 to 1 (owner: "cerberus idle is approved"); the shadow under his paws (columns 17–71, rows 69–72)
   cerberus: { w: 83, h: 73, frames: 14, fps: 6, tall: true, shadow: { x: 14, w: 60, lift: 1 } },
   // batch 2: take 2 (row 141, outlined) at 65 % (owner), RD idle take 1 (row 145, raw; owner: "hydra is approved"); the
-  // shadow under its feet: a deep oval (rows 72–88, from column 6) so the back leg (columns 15–30, ends on row 76) stands on it as well as
+  // shadow under its feet: a deep oval (rows 68–88, from column 4; owner: "needs a bit more") so the back leg (columns 15–30, ends on row 76) stands on it as well as
   // the front foot (columns 38–49, row 87), not under the tail; heads rise over the wall
-  hydra: { w: 80, h: 88, frames: 8, fps: 6, tall: true, shadow: { x: 8, w: 46, lift: 7, ry: 8 } },
+  hydra: { w: 80, h: 88, frames: 8, fps: 6, tall: true, shadow: { x: 6, w: 48, lift: 9, ry: 10 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
