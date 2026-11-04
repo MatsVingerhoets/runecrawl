@@ -1,0 +1,11 @@
+{
+ "prompt": "a winged warrior woman breathing slowly and proudly: her chest rises and falls a little, her two big pale blue wings lift and settle slightly, her head dips and rises a little, her red hair stirs; her crossed legs and her feet stay in the same pose, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 101,
+ "height": 93,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@zilyana-anim-in.png",
+ "input_palette": "@zilyana-anim-palette.png"
+}
