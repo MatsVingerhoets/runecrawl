@@ -526,7 +526,7 @@ export const ROOM_BOSS_TALL_H = CONTENT_AREA.y + CONTENT_AREA.h + 16;
  * `shadow` places its floor shadow (SHADOW_FOOT: columns + `lift`) when the whole width at the bottom row is not right. */
 export interface RoomBossArt {
   w: number; h: number; frames: number; fps: number;
-  shadow?: { x: number; w: number; lift?: number };
+  shadow?: { x: number; w: number; lift?: number; ry?: number };
   /** may be taller than ROOM_BOSS_MAX, up to ROOM_BOSS_TALL_H (over the top wall) */
   tall?: true;
   /** a prop under the boss (Zulrah's swamp puddle): frames `enemy_<key>_base_f00…` of w × h looped at `fps`, its top-left at
@@ -565,8 +565,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // loop jumped from frame 8 to 1 (owner: "cerberus idle is approved"); the shadow under his paws (columns 17–71, rows 69–72)
   cerberus: { w: 83, h: 73, frames: 14, fps: 6, tall: true, shadow: { x: 14, w: 60, lift: 1 } },
   // batch 2: take 2 (row 141, outlined) at 65 % (owner), RD idle take 1 (row 145, raw; owner: "hydra is approved"); the
-  // shadow under its feet (columns 15–49), not the tail; heads rise over the wall
-  hydra: { w: 80, h: 88, frames: 8, fps: 6, tall: true, shadow: { x: 14, w: 42, lift: 3 } },
+  // shadow under its feet: a deep oval (rows 72–88, from column 6) so the back leg (columns 15–30, ends on row 76) stands on it as well as
+  // the front foot (columns 38–49, row 87), not under the tail; heads rise over the wall
+  hydra: { w: 80, h: 88, frames: 8, fps: 6, tall: true, shadow: { x: 8, w: 46, lift: 7, ry: 8 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
@@ -795,7 +796,7 @@ export function roomLight(light: RoomLight, p: Rect, step = 0, doors: Doors = AL
  * its whole width. The anvil stands on its feet (columns 15–42 of 50); its horn hangs in the air to the left
  * (owner 2026-10-17: the shadow under the whole sprite "is not aligned with it at all").
  */
-export const SHADOW_FOOT: Readonly<Record<string, { x: number; w: number; lift?: number }>> = {
+export const SHADOW_FOOT: Readonly<Record<string, { x: number; w: number; lift?: number; ry?: number }>> = {
   content_anvil_04: { x: 15, w: 28 },
   ...Object.fromEntries(ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.shadow).map((k) => [roomBossFrames(k)[0]!, ROOM_BOSS_ART[k]!.shadow!])), // task-pool-04
 };
@@ -843,10 +844,12 @@ function contourShadow(p: Rect, cols: readonly (readonly number[])[]): Rect[] {
 export function groundShadow(p: Rect & { name?: string }): Rect[] {
   const edges = p.name && SHADOW_EDGES[p.name];
   if (edges) return contourShadow(p, edges);
-  const foot: { x: number; w: number; lift?: number } = (p.name && SHADOW_FOOT[p.name]) || { x: 0, w: p.w };
-  const rx = foot.w / 2 + 2, ry = 3, cx = p.x + foot.x + foot.w / 2, cy = p.y + p.h - 1 - (foot.lift ?? 0);
+  const foot: { x: number; w: number; lift?: number; ry?: number } = (p.name && SHADOW_FOOT[p.name]) || { x: 0, w: p.w };
+  // `ry`: a deeper oval centred `lift` rows up, for feet that stand at different depths (Hydra's back leg ends 11 rows
+  // above its front foot; owner 2026-11-04: "his left leg is not on it since its standing back a bit")
+  const rx = foot.w / 2 + 2, ry = foot.ry ?? 3, up = foot.ry ?? 2, cx = p.x + foot.x + foot.w / 2, cy = p.y + p.h - 1 - (foot.lift ?? 0);
   const rows: Rect[] = [];
-  for (let dy = -2; dy <= ry; dy++) {
+  for (let dy = -up; dy <= ry; dy++) {
     const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2)));
     if (half > 0) rows.push({ x: Math.round(cx - half), y: cy + dy, w: 2 * half, h: 1 });
   }
