@@ -10,8 +10,14 @@ import { CELL, FLOORS, GROUND_SHADOW_ALPHA, configParts, groundShadow, ROOM_LIGH
 
 const [kind = 'anvil', key = 'sewers-4-5', out = 'room.png', zoomArg = '4', heroArg = '1'] = process.argv.slice(2);
 const Z = Number(zoomArg);
-const atlas = PNG.sync.read(fs.readFileSync('client/public/tiles/runecrawl-32.png'));
-const frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> = JSON.parse(fs.readFileSync('client/public/tiles/runecrawl-32.json', 'utf8')).frames;
+type Frames = Record<string, { frame: { x: number; y: number; w: number; h: number }; sheet?: PNG }>;
+const sheet = (name: string): Frames => { // board atlas + the room bosses' own sheet (bosses.json)
+  const img = PNG.sync.read(fs.readFileSync(`client/public/tiles/${name}.png`));
+  const fr: Frames = JSON.parse(fs.readFileSync(`client/public/tiles/${name}.json`, 'utf8')).frames;
+  for (const f of Object.values(fr)) f.sheet = img;
+  return fr;
+};
+const frames: Frames = { ...(fs.existsSync('client/public/tiles/bosses.json') ? sheet('bosses') : {}), ...sheet('runecrawl-32') };
 const available = Object.keys(frames);
 const canvas = new PNG({ width: CELL, height: CELL });
 canvas.data.fill(0);
@@ -27,8 +33,8 @@ const blit = (src: PNG, sx: number, sy: number, w: number, h: number, dx: number
   }
 };
 const draw = (p: Part) => {
-  const f = frames[p.name]?.frame;
-  if (!f) return;
+  const f = frames[p.name]?.frame, atlas = frames[p.name]?.sheet;
+  if (!f || !atlas) return;
   const w = p.ox === undefined && p.oy === undefined ? f.w : p.w, h = p.ox === undefined && p.oy === undefined ? f.h : p.h;
   blit(atlas, f.x + (p.ox ?? 0), f.y + (p.oy ?? 0), w, h, p.x, p.y);
 };

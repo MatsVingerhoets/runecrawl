@@ -177,7 +177,7 @@ export function pack(frames, maxWidth = 1024, padding = 1) {
 }
 
 /**
- * @param {{ genDir: string, manifestPath: string, outDir: string, name?: string, log?: (s: string) => void }} opts
+ * @param {{ genDir: string, manifestPath: string, outDir: string, name?: string, only?: (entryName: string) => boolean, log?: (s: string) => void }} opts
  * @returns {{ frames: string[], missing: string[], warnings: string[] }}
  */
 export function buildAtlas(opts) {
@@ -217,6 +217,7 @@ export function buildAtlas(opts) {
   };
 
   for (const entry of manifest.entries) {
+    if (opts.only && !opts.only(entry.name)) continue;
     let img = load(entry.file, entry);
     if (!img && entry.fallbackFrom) {
       const src = base.get(entry.fallbackFrom);
@@ -266,11 +267,15 @@ export function buildAtlas(opts) {
   return { frames: placed.map((p) => p.name), missing, warnings };
 }
 
+/** Room boss idle frames (and their base props): `enemy_<boss>_fNN`, `enemy_<boss>_base_fNN` — their own sheet, `bosses`. */
+export const isRoomBossFrame = (name) => /^enemy_[a-z0-9]+_(base_)?f\d\d$/.test(name);
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = buildAtlas({
     genDir: join(ROOT, 'art/gen'),
     manifestPath: join(ROOT, 'art/manifest.json'),
     outDir: join(ROOT, 'client/public/tiles'),
+    only: (n) => !isRoomBossFrame(n),
     log: (s) => console.log('  ' + s),
   });
   console.log(`atlas: ${result.frames.length} frames → client/public/tiles/runecrawl-32.{png,json}`);
@@ -285,6 +290,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     log: (s) => console.log('  ' + s),
   });
   console.log(`heroes: ${heroes.frames.length} frames → client/public/tiles/heroes-64.{png,json}`);
+  // room bosses (task-pool-04): their own sheet too — 8 big idle frames each filled the board atlas after six bosses
+  const bosses = buildAtlas({
+    genDir: join(ROOT, 'art/gen'),
+    manifestPath: join(ROOT, 'art/manifest.json'),
+    outDir: join(ROOT, 'client/public/tiles'),
+    name: 'bosses',
+    only: isRoomBossFrame,
+    log: (s) => console.log('  ' + s),
+  });
+  console.log(`bosses: ${bosses.frames.length} frames → client/public/tiles/bosses.{png,json}`);
+  for (const w of bosses.warnings) console.warn('  warning: ' + w);
   for (const w of heroes.warnings) console.warn('  warning: ' + w);
   if (heroes.missing.length) console.log(`  heroes missing: ${heroes.missing.join(', ')}`);
 }

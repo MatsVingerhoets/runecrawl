@@ -12,6 +12,8 @@ export const TILE = 32;
 const ATLAS_URL = '/tiles/runecrawl-32.json';
 /** team characters (team-characters-roster): their own sheet of 64-px frames, `hero_<id>_{idle,walk}_f00…f07` */
 const HERO_ATLAS_URL = '/tiles/heroes-64.json';
+/** room bosses (task-pool-04): `enemy_<boss>_fNN` idle frames and their base props, their own sheet — looked up after the board atlas */
+const BOSS_ATLAS_URL = '/tiles/bosses.json';
 const SHEET_URL = '/tiles/dungeon-ii.png';
 const LIST_URL = '/tiles/dungeon-ii-tiles.txt';
 const FONT_URL = '/fonts/Tiny5-Regular.ttf';
@@ -90,23 +92,26 @@ export const HERO_ROSTER: readonly HeroCharacter[] = [
 let source: TextureSource | null = null;
 let atlas: Spritesheet | null = null;
 let heroAtlas: Spritesheet | null = null;
+let bossAtlas: Spritesheet | null = null;
 const rects = new Map<string, Rectangle>();
 const cache = new Map<string, Texture>();
 let loading: Promise<void> | null = null;
 
 export function loadArt(): Promise<void> {
   loading ??= (async () => {
-    const [tex, list, , sheet, heroes] = await Promise.all([
+    const [tex, list, , sheet, heroes, bosses] = await Promise.all([
       Assets.load<Texture>(SHEET_URL),
       fetch(LIST_URL).then((r) => r.text()),
       Promise.all([Assets.load({ src: FONT_URL, data: { family: 'Tiny5' } }), Assets.load({ src: SPEECH_FONT.src, data: { family: SPEECH_FONT.family } })]),
       loadAtlas(ATLAS_URL),
       loadAtlas(HERO_ATLAS_URL),
+      loadAtlas(BOSS_ATLAS_URL),
     ]);
     tex.source.scaleMode = 'nearest';
     source = tex.source;
     atlas = sheet;
     heroAtlas = heroes;
+    bossAtlas = bosses;
     for (const line of list.split('\n')) {
       const [name, x, y, w, h] = line.trim().split(/\s+/);
       if (name && x && y && w && h) rects.set(name, new Rectangle(Number(x), Number(y), Number(w), Number(h)));
@@ -169,10 +174,9 @@ function standin(name: string): StandIn {
   return STANDIN[name] ?? STANDIN.floor_1!;
 }
 
-/** Atlas texture for a name, themed variant first. */
+/** Atlas texture for a name, themed variant first; room bosses from their own sheet. */
 function fromAtlas(name: string, theme?: LabyrinthTheme): Texture | undefined {
-  if (!atlas) return undefined;
-  return (theme && atlas.textures[`${theme}/${name}`]) || atlas.textures[name];
+  return (theme && atlas?.textures[`${theme}/${name}`]) || atlas?.textures[name] || bossAtlas?.textures[name];
 }
 
 /** True when the generated atlas has this tile (so it must not be tinted / redrawn in code). */

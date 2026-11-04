@@ -555,6 +555,10 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // batch 1: take 1 (row 124) at 80 % (owner), RD idle take 2 (row 130) with frame 2's face in place of RD's blade grey in
   // frame 1; the shadow under his hooves (columns 22–57, ending on rows 79–80)
   kril: { w: 81, h: 81, frames: 8, fps: 6, tall: true, shadow: { x: 18, w: 44, lift: 1 } },
+  // batch 1: take 2 (row 126) with her left wing rebuilt by mirroring (126 wing / wing 2) at 70 % (owner), RD idle take 2
+  // (row 132) with frame 1's still legs (owner: "use the still legs from frame 1 and just leave the rest"); she hovers, so a
+  // soft shadow under her body (columns 22–57), not under the wing tips
+  zilyana: { w: 80, h: 77, frames: 8, fps: 6, tall: true, shadow: { x: 22, w: 36 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);

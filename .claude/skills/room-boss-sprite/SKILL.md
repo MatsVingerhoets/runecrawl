@@ -136,7 +136,7 @@ in `client/src/game/roomKit.ts` — that one line gives the content size, the lo
 `enemySpriteFor` (rooms pick the boss by pool id). Then:
 
 ```
-npm run art:build                                   # atlas must stay ≤ 4096 px tall
+npm run art:build                                   # boss frames build into their own sheet, client/public/tiles/bosses.{png,json} (≤ 4096 px tall; check `bosses:` in the output)
 npx tsc -p client --noEmit
 NODE_OPTIONS=--max-old-space-size=1536 npx vitest run --root client --maxWorkers=1
 ```
