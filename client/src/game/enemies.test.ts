@@ -8,9 +8,10 @@ describe('enemySpriteFor (task-pool-04)', () => {
     expect(enemySpriteFor({ title: 'Vorkath: a Dragonbone necklace, or 5 Vorkath\'s heads', pool: 'vorkath#2' })).toBe(roomBossFrames('vorkath')[0]);
     expect(CONTENT[enemySpriteFor({ pool: 'vorkath#1' })!]).toBeTruthy();
     expect(enemySpriteFor({ title: 'Zulrah: 3 Zulrah uniques', pool: 'zulrah#1' })).toBe('enemy_zulrah_f00');
+    expect(enemySpriteFor({ title: 'General Graardor: 3 Bandos uniques', pool: 'graardor#1' })).toBe('enemy_graardor_f00');
   });
   it('bosses without art yet and multi-boss rooms show none; the old placeholder monsters still read the title', () => {
-    expect(enemySpriteFor({ title: 'General Graardor: 3 Bandos uniques', pool: 'graardor#1' })).toBeUndefined();
+    expect(enemySpriteFor({ title: "Commander Zilyana: 3 Saradomin uniques", pool: 'zilyana#1' })).toBeUndefined();
     expect(enemySpriteFor({ title: "Zulrah + Vorkath: a Zulrah unique and 2 Vorkath's heads", pool: 'mzv#1' })).toBeUndefined();
     expect(enemySpriteFor({ title: 'Skeletons: 5 Bones' })).toBe('enemy_skeleton_01');
     expect(enemySpriteFor(undefined)).toBeUndefined();

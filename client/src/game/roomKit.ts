@@ -542,6 +542,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // boss ("lets go with 6fps for all bosses"); rises over the top wall; no shadow — it stands in its swamp puddle (RD row
   // 118, no outline) with one big scripted ripple ring (row 119 ripples 2: "that is so good")
   zulrah: { w: 89, h: 90, frames: 8, fps: 6, tall: true, base: { w: 60, h: 14, frames: 16, fps: 8, x: 27, y: -6 } },
+  // owner 2026-11-04: take 1 (PROMPTS row 120, left-edge cut closed) at 70 % (owner pick of 46 / 60 / 70), raw RD idle at
+  // 6 fps (row 121) with frame 1's eyes in every frame ("that is so good!"); the shadow only under his boots (columns 14–43)
+  graardor: { w: 65, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 14, w: 30, lift: 2 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
