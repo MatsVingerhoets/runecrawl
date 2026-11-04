@@ -564,10 +564,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // batch 2: take 1 (row 137, despecked) at 70 % (owner), RD idle take 1 (row 142) played forward and back — 14 frames, the
   // loop jumped from frame 8 to 1 (owner: "cerberus idle is approved"); the shadow under his paws (columns 17–71, rows 69–72)
   cerberus: { w: 83, h: 73, frames: 14, fps: 6, tall: true, shadow: { x: 14, w: 60, lift: 1 } },
-  // batch 2: take 2 (row 141, outlined) at 65 % (owner), RD idle take 1 (row 145, raw; owner: "hydra is approved"); the
-  // shadow under its feet: a deep oval (rows 68–88, from column 4; owner: "needs a bit more") so the back leg (columns 15–30, ends on row 76) stands on it as well as
-  // the front foot (columns 38–49, row 87), not under the tail; heads rise over the wall
-  hydra: { w: 80, h: 88, frames: 8, fps: 6, tall: true, shadow: { x: 6, w: 48, lift: 9, ry: 10 } },
+  // batch 2: take 2 (row 141, outlined) at 65 % (owner), RD idle take 1 (row 145, raw; owner: "hydra is approved"); its
+  // shadow is shaped to the body (SHADOW_SHAPE: it stands at an angle, back foot high, tail on the floor); heads rise over the wall
+  hydra: { w: 80, h: 88, frames: 8, fps: 6, tall: true },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
@@ -841,7 +840,17 @@ function contourShadow(p: Rect, cols: readonly (readonly number[])[]): Rect[] {
   for (let d = 1; d <= CONTOUR_SPREAD; d++) { at(first - d, Math.max(...cols[first]!)); at(last + d, Math.max(...cols[last]!)); }
   return rows;
 }
+/**
+ * A floor shadow shaped to a creature that stands at an angle, as per-row spans [y, x0, x1] (inclusive, sprite pixels):
+ * Hydra (owner 2026-11-04: "can you match the shadow to hydras body?") — a band under its body from the back foot (high,
+ * left) to the front foot (low, middle) plus a contact shadow under its tail on the floor (`scripts/hydra-shadow-shape.mjs`).
+ */
+export const SHADOW_SHAPE: Readonly<Record<string, readonly (readonly [number, number, number])[]>> = {
+  enemy_hydra_f00: [[69,12,14],[69,24,52],[70,11,17],[70,24,52],[71,11,20],[71,24,52],[72,12,22],[72,24,52],[73,13,52],[74,14,64],[75,16,64],[76,18,64],[76,79,79],[77,19,64],[77,78,79],[78,21,64],[78,77,78],[79,23,64],[79,76,77],[80,25,64],[80,74,76],[81,27,64],[81,72,75],[82,29,65],[82,69,73],[83,30,71],[84,32,64],[84,66,68],[85,34,52],[86,37,52],[87,39,52],[88,41,52],[89,43,52],[90,45,49]],
+};
 export function groundShadow(p: Rect & { name?: string }): Rect[] {
+  const shape = p.name && SHADOW_SHAPE[p.name];
+  if (shape) return shape.map(([y, x0, x1]) => ({ x: p.x + x0, y: p.y + y, w: x1 - x0 + 1, h: 1 }));
   const edges = p.name && SHADOW_EDGES[p.name];
   if (edges) return contourShadow(p, edges);
   const foot: { x: number; w: number; lift?: number; ry?: number } = (p.name && SHADOW_FOOT[p.name]) || { x: 0, w: p.w };
