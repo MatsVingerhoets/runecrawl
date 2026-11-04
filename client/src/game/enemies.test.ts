@@ -9,6 +9,8 @@ describe('enemySpriteFor (task-pool-04)', () => {
     expect(CONTENT[enemySpriteFor({ pool: 'vorkath#1' })!]).toBeTruthy();
     expect(enemySpriteFor({ title: 'Zulrah: 3 Zulrah uniques', pool: 'zulrah#1' })).toBe('enemy_zulrah_f00');
     expect(enemySpriteFor({ title: 'General Graardor: 3 Bandos uniques', pool: 'graardor#1' })).toBe('enemy_graardor_f00');
+    expect(enemySpriteFor({ pool: 'kreearra#1' })).toBe('enemy_kreearra_f00');
+    expect(enemySpriteFor({ pool: 'kq#1' })).toBe('enemy_kq_f00');
   });
   it('bosses without art yet and multi-boss rooms show none; the old placeholder monsters still read the title', () => {
     expect(enemySpriteFor({ title: "Commander Zilyana: 3 Saradomin uniques", pool: 'zilyana#1' })).toBeUndefined();
