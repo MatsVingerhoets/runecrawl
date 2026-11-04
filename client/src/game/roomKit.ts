@@ -842,11 +842,12 @@ function contourShadow(p: Rect, cols: readonly (readonly number[])[]): Rect[] {
 }
 /**
  * A floor shadow shaped to a creature that stands at an angle, as per-row spans [y, x0, x1] (inclusive, sprite pixels):
- * Hydra (owner 2026-11-04: "can you match the shadow to hydras body?") — a band under its body from the back foot (high,
- * left) to the front foot (low, middle) plus a contact shadow under its tail on the floor (`scripts/hydra-shadow-shape.mjs`).
+ * Hydra (owner 2026-11-04: "can you match the shadow to hydras body?", then "make it like the circle but more fitting so
+ * oval or circle shapes on to eachother") — soft ovals under the back foot, belly, front foot and tail, merged
+ * (`scripts/hydra-shadow-shape.mjs`).
  */
 export const SHADOW_SHAPE: Readonly<Record<string, readonly (readonly [number, number, number])[]>> = {
-  enemy_hydra_f00: [[69,12,14],[69,24,52],[70,11,17],[70,24,52],[71,11,20],[71,24,52],[72,12,22],[72,24,52],[73,13,52],[74,14,64],[75,16,64],[76,18,64],[76,79,79],[77,19,64],[77,78,79],[78,21,64],[78,77,78],[79,23,64],[79,76,77],[80,25,64],[80,74,76],[81,27,64],[81,72,75],[82,29,65],[82,69,73],[83,30,71],[84,32,64],[84,66,68],[85,34,52],[86,37,52],[87,39,52],[88,41,52],[89,43,52],[90,45,49]],
+  enemy_hydra_f00: [[73,16,27],[74,13,30],[75,11,40],[76,11,45],[77,11,47],[78,13,49],[79,16,70],[80,17,74],[81,17,76],[82,18,77],[83,20,76],[84,22,74],[85,27,70],[86,34,53],[87,34,53],[88,34,53],[89,36,51],[90,39,48]],
 };
 export function groundShadow(p: Rect & { name?: string }): Rect[] {
   const shape = p.name && SHADOW_SHAPE[p.name];
