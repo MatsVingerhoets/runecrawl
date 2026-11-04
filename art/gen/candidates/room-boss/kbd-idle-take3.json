@@ -1,0 +1,11 @@
+{
+ "prompt": "The King Black Dragon standing and breathing slowly: chest rises and falls, the three heads sway gently, the wings lift and settle a little; its curled tail keeps the same spiral shape, its four feet stay planted in the same place, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 119,
+ "height": 82,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@kbd-anim-in.png",
+ "input_palette": "@kbd-anim-palette.png"
+}
