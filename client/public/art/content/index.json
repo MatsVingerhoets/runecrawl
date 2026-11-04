@@ -653,7 +653,7 @@
     "h": 73,
     "screenW": 65,
     "screenH": 73,
-    "note": "task-pool-04: General Graardor room boss idle — RD advanced idle, 8 frames at 6 fps; eyes, both arms and the elbow gap fixed from frame 1 (scripts/graardor-*-fix.mjs)"
+    "note": "task-pool-04: General Graardor room boss idle — RD advanced idle, 8 frames at 6 fps; eyes from frame 1, elbow gap cut, arms keep RD's swing but frame 1's arm is drawn at RD's offset instead of RD's grey fill (scripts/graardor-*-fix.mjs)"
   },
   {
     "name": "enemy_graardor_f01",
