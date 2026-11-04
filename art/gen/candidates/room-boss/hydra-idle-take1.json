@@ -1,0 +1,11 @@
+{
+ "prompt": "The Alchemical Hydra breathing slowly and menacingly: its long necks sway gently, the heads dip a little, the tail tip sways; its four feet stay planted in the same place, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 107,
+ "height": 108,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@hydra-anim-in.png",
+ "input_palette": "@hydra-anim-palette.png"
+}
