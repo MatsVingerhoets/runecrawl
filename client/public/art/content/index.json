@@ -648,6 +648,70 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_vardorvis_f00",
+    "w": 45,
+    "h": 74,
+    "screenW": 45,
+    "screenH": 74,
+    "note": "task-pool-04: Vardorvis idle take 1, raw RD frames (owner 2026-11-04: \"vardorvis is perfect\"), still 70 % (owner), PROMPTS rows 139, 143; 6 fps."
+  },
+  {
+    "name": "enemy_vardorvis_f01",
+    "w": 45,
+    "h": 74,
+    "screenW": 45,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_vardorvis_f02",
+    "w": 45,
+    "h": 74,
+    "screenW": 45,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_vardorvis_f03",
+    "w": 45,
+    "h": 74,
+    "screenW": 45,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_vardorvis_f04",
+    "w": 45,
+    "h": 74,
+    "screenW": 45,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_vardorvis_f05",
+    "w": 45,
+    "h": 74,
+    "screenW": 45,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_vardorvis_f06",
+    "w": 45,
+    "h": 74,
+    "screenW": 45,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_vardorvis_f07",
+    "w": 45,
+    "h": 74,
+    "screenW": 45,
+    "screenH": 74,
+    "note": ""
+  },
+  {
     "name": "enemy_zilyana_f00",
     "w": 86,
     "h": 74,

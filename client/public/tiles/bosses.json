@@ -640,10 +640,170 @@
     "h": 74
    }
   },
-  "enemy_kq_f00": {
+  "enemy_vardorvis_f00": {
+   "frame": {
+    "x": 620,
+    "y": 174,
+    "w": 45,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 74
+   }
+  },
+  "enemy_vardorvis_f01": {
    "frame": {
     "x": 88,
     "y": 175,
+    "w": 45,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 74
+   }
+  },
+  "enemy_vardorvis_f02": {
+   "frame": {
+    "x": 134,
+    "y": 175,
+    "w": 45,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 74
+   }
+  },
+  "enemy_vardorvis_f03": {
+   "frame": {
+    "x": 841,
+    "y": 242,
+    "w": 45,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 74
+   }
+  },
+  "enemy_vardorvis_f04": {
+   "frame": {
+    "x": 887,
+    "y": 242,
+    "w": 45,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 74
+   }
+  },
+  "enemy_vardorvis_f05": {
+   "frame": {
+    "x": 933,
+    "y": 242,
+    "w": 45,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 74
+   }
+  },
+  "enemy_vardorvis_f06": {
+   "frame": {
+    "x": 180,
+    "y": 249,
+    "w": 45,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 74
+   }
+  },
+  "enemy_vardorvis_f07": {
+   "frame": {
+    "x": 226,
+    "y": 249,
+    "w": 45,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 74
+   }
+  },
+  "enemy_kq_f00": {
+   "frame": {
+    "x": 272,
+    "y": 249,
     "w": 89,
     "h": 73
    },
@@ -662,8 +822,8 @@
   },
   "enemy_kq_f01": {
    "frame": {
-    "x": 841,
-    "y": 242,
+    "x": 362,
+    "y": 249,
     "w": 89,
     "h": 73
    },
@@ -682,8 +842,8 @@
   },
   "enemy_kq_f02": {
    "frame": {
-    "x": 931,
-    "y": 242,
+    "x": 452,
+    "y": 249,
     "w": 89,
     "h": 73
    },
@@ -702,7 +862,7 @@
   },
   "enemy_kq_f03": {
    "frame": {
-    "x": 88,
+    "x": 542,
     "y": 249,
     "w": 89,
     "h": 73
@@ -722,7 +882,7 @@
   },
   "enemy_kq_f04": {
    "frame": {
-    "x": 178,
+    "x": 632,
     "y": 249,
     "w": 89,
     "h": 73
@@ -742,7 +902,7 @@
   },
   "enemy_kq_f05": {
    "frame": {
-    "x": 268,
+    "x": 722,
     "y": 249,
     "w": 89,
     "h": 73
@@ -762,8 +922,8 @@
   },
   "enemy_kq_f06": {
    "frame": {
-    "x": 358,
-    "y": 249,
+    "x": 1,
+    "y": 250,
     "w": 89,
     "h": 73
    },
@@ -782,8 +942,8 @@
   },
   "enemy_kq_f07": {
    "frame": {
-    "x": 448,
-    "y": 249,
+    "x": 812,
+    "y": 317,
     "w": 89,
     "h": 73
    },
@@ -802,8 +962,8 @@
   },
   "enemy_graardor_f00": {
    "frame": {
-    "x": 538,
-    "y": 249,
+    "x": 91,
+    "y": 250,
     "w": 65,
     "h": 73
    },
@@ -822,8 +982,8 @@
   },
   "enemy_graardor_f01": {
    "frame": {
-    "x": 604,
-    "y": 249,
+    "x": 902,
+    "y": 317,
     "w": 65,
     "h": 73
    },
@@ -842,8 +1002,8 @@
   },
   "enemy_graardor_f02": {
    "frame": {
-    "x": 670,
-    "y": 249,
+    "x": 272,
+    "y": 323,
     "w": 65,
     "h": 73
    },
@@ -862,8 +1022,8 @@
   },
   "enemy_graardor_f03": {
    "frame": {
-    "x": 736,
-    "y": 249,
+    "x": 338,
+    "y": 323,
     "w": 65,
     "h": 73
    },
@@ -882,8 +1042,8 @@
   },
   "enemy_graardor_f04": {
    "frame": {
-    "x": 1,
-    "y": 250,
+    "x": 404,
+    "y": 323,
     "w": 65,
     "h": 73
    },
@@ -902,8 +1062,8 @@
   },
   "enemy_graardor_f05": {
    "frame": {
-    "x": 802,
-    "y": 316,
+    "x": 470,
+    "y": 323,
     "w": 65,
     "h": 73
    },
@@ -922,8 +1082,8 @@
   },
   "enemy_graardor_f06": {
    "frame": {
-    "x": 868,
-    "y": 316,
+    "x": 536,
+    "y": 323,
     "w": 65,
     "h": 73
    },
@@ -942,8 +1102,8 @@
   },
   "enemy_graardor_f07": {
    "frame": {
-    "x": 934,
-    "y": 316,
+    "x": 602,
+    "y": 323,
     "w": 65,
     "h": 73
    },
@@ -962,7 +1122,7 @@
   },
   "enemy_vorkath_f00": {
    "frame": {
-    "x": 67,
+    "x": 668,
     "y": 323,
     "w": 81,
     "h": 39
@@ -982,8 +1142,8 @@
   },
   "enemy_vorkath_f01": {
    "frame": {
-    "x": 149,
-    "y": 323,
+    "x": 1,
+    "y": 324,
     "w": 81,
     "h": 39
    },
@@ -1002,8 +1162,8 @@
   },
   "enemy_vorkath_f02": {
    "frame": {
-    "x": 231,
-    "y": 323,
+    "x": 83,
+    "y": 324,
     "w": 81,
     "h": 39
    },
@@ -1022,8 +1182,8 @@
   },
   "enemy_vorkath_f03": {
    "frame": {
-    "x": 313,
-    "y": 323,
+    "x": 165,
+    "y": 324,
     "w": 81,
     "h": 39
    },
@@ -1042,8 +1202,8 @@
   },
   "enemy_vorkath_f04": {
    "frame": {
-    "x": 395,
-    "y": 323,
+    "x": 668,
+    "y": 363,
     "w": 81,
     "h": 39
    },
@@ -1062,8 +1222,8 @@
   },
   "enemy_vorkath_f05": {
    "frame": {
-    "x": 477,
-    "y": 323,
+    "x": 1,
+    "y": 364,
     "w": 81,
     "h": 39
    },
@@ -1082,8 +1242,8 @@
   },
   "enemy_vorkath_f06": {
    "frame": {
-    "x": 559,
-    "y": 323,
+    "x": 83,
+    "y": 364,
     "w": 81,
     "h": 39
    },
@@ -1102,8 +1262,8 @@
   },
   "enemy_vorkath_f07": {
    "frame": {
-    "x": 641,
-    "y": 323,
+    "x": 165,
+    "y": 364,
     "w": 81,
     "h": 39
    },
@@ -1122,7 +1282,7 @@
   },
   "enemy_zulrah_base_f00": {
    "frame": {
-    "x": 723,
+    "x": 750,
     "y": 323,
     "w": 60,
     "h": 14
@@ -1142,8 +1302,8 @@
   },
   "enemy_zulrah_base_f01": {
    "frame": {
-    "x": 1,
-    "y": 324,
+    "x": 750,
+    "y": 338,
     "w": 60,
     "h": 14
    },
@@ -1162,8 +1322,8 @@
   },
   "enemy_zulrah_base_f02": {
    "frame": {
-    "x": 723,
-    "y": 338,
+    "x": 750,
+    "y": 353,
     "w": 60,
     "h": 14
    },
@@ -1182,8 +1342,8 @@
   },
   "enemy_zulrah_base_f03": {
    "frame": {
-    "x": 1,
-    "y": 339,
+    "x": 750,
+    "y": 368,
     "w": 60,
     "h": 14
    },
@@ -1202,8 +1362,8 @@
   },
   "enemy_zulrah_base_f04": {
    "frame": {
-    "x": 723,
-    "y": 353,
+    "x": 750,
+    "y": 383,
     "w": 60,
     "h": 14
    },
@@ -1222,8 +1382,8 @@
   },
   "enemy_zulrah_base_f05": {
    "frame": {
-    "x": 1,
-    "y": 354,
+    "x": 811,
+    "y": 391,
     "w": 60,
     "h": 14
    },
@@ -1242,8 +1402,8 @@
   },
   "enemy_zulrah_base_f06": {
    "frame": {
-    "x": 62,
-    "y": 363,
+    "x": 872,
+    "y": 391,
     "w": 60,
     "h": 14
    },
@@ -1262,8 +1422,8 @@
   },
   "enemy_zulrah_base_f07": {
    "frame": {
-    "x": 123,
-    "y": 363,
+    "x": 933,
+    "y": 391,
     "w": 60,
     "h": 14
    },
@@ -1282,8 +1442,8 @@
   },
   "enemy_zulrah_base_f08": {
    "frame": {
-    "x": 184,
-    "y": 363,
+    "x": 247,
+    "y": 397,
     "w": 60,
     "h": 14
    },
@@ -1302,8 +1462,8 @@
   },
   "enemy_zulrah_base_f09": {
    "frame": {
-    "x": 245,
-    "y": 363,
+    "x": 308,
+    "y": 397,
     "w": 60,
     "h": 14
    },
@@ -1322,8 +1482,8 @@
   },
   "enemy_zulrah_base_f10": {
    "frame": {
-    "x": 306,
-    "y": 363,
+    "x": 369,
+    "y": 397,
     "w": 60,
     "h": 14
    },
@@ -1342,8 +1502,8 @@
   },
   "enemy_zulrah_base_f11": {
    "frame": {
-    "x": 367,
-    "y": 363,
+    "x": 430,
+    "y": 397,
     "w": 60,
     "h": 14
    },
@@ -1362,8 +1522,8 @@
   },
   "enemy_zulrah_base_f12": {
    "frame": {
-    "x": 428,
-    "y": 363,
+    "x": 491,
+    "y": 397,
     "w": 60,
     "h": 14
    },
@@ -1382,8 +1542,8 @@
   },
   "enemy_zulrah_base_f13": {
    "frame": {
-    "x": 489,
-    "y": 363,
+    "x": 552,
+    "y": 397,
     "w": 60,
     "h": 14
    },
@@ -1402,8 +1562,8 @@
   },
   "enemy_zulrah_base_f14": {
    "frame": {
-    "x": 550,
-    "y": 363,
+    "x": 750,
+    "y": 398,
     "w": 60,
     "h": 14
    },
@@ -1422,8 +1582,8 @@
   },
   "enemy_zulrah_base_f15": {
    "frame": {
-    "x": 611,
-    "y": 363,
+    "x": 613,
+    "y": 403,
     "w": 60,
     "h": 14
    },
@@ -1443,7 +1603,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "bosses.png?v=c1603147f2",
+  "image": "bosses.png?v=2ddf28a3a0",
   "format": "RGBA8888",
   "size": {
    "w": 1024,

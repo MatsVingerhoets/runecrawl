@@ -27,7 +27,8 @@ Promise.all([load('room-boss-room-bg.png'), load(`${boss}-still-anim.png`), load
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   const OX = 82 - Math.floor((x1 - x0 + 1) / 2) - x0, OY = 84 - (y1 + 1);
   const BX = base && OX + x0 + +(q.get('bx') ?? Math.floor((x1 - x0 + 1) / 2)) - Math.floor(BW / 2), BY = base && 84 - Math.floor(base.height / 2);
-  const loops = [['Still', still, 1, 1], ...(fixed ? [['Idle (fixed), 6 fps', fixed, 8, 6], ['Idle (fixed), 8 fps', fixed, 8, 8]] : []), ['Idle (RD raw), 6 fps', raw, 8, 6], ['Idle (RD raw), 8 fps', raw, 8, 8]].filter((l) => l[1]);
+  const FN = +(q.get('n') ?? 8); // frames in the fixed sheet (Cerberus' ping-pong loop has 14)
+  const loops = [['Still', still, 1, 1], ...(fixed ? [['Idle (fixed), 6 fps', fixed, FN, 6], ['Idle (fixed), 8 fps', fixed, FN, 8]] : []), ['Idle (RD raw), 6 fps', raw, 8, 6], ['Idle (RD raw), 8 fps', raw, 8, 8]].filter((l) => l[1]);
   const views = loops.map(([title, img, n, fps]) => {
     const col = document.createElement('div'); col.innerHTML = `<h4>${title}</h4>`; document.getElementById('row').appendChild(col);
     return { img, n, fps, cs: [3, 1].map((s) => { const cv = document.createElement('canvas'); cv.width = 164 * s; cv.height = 164 * s; col.appendChild(cv); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; }) };

@@ -13,6 +13,7 @@ describe('enemySpriteFor (task-pool-04)', () => {
     expect(enemySpriteFor({ pool: 'kq#1' })).toBe('enemy_kq_f00');
     expect(enemySpriteFor({ pool: 'kril#2' })).toBe('enemy_kril_f00');
     expect(enemySpriteFor({ title: 'Commander Zilyana: 3 Saradomin uniques', pool: 'zilyana#1' })).toBe('enemy_zilyana_f00');
+    expect(enemySpriteFor({ title: 'Vardorvis: 1 Blood quartz', pool: 'vardorvis#1' })).toBe('enemy_vardorvis_f00');
   });
   it('bosses without art yet and multi-boss rooms show none; the old placeholder monsters still read the title', () => {
     expect(enemySpriteFor({ title: 'Nex: 3 Nex uniques', pool: 'nex#1' })).toBeUndefined();

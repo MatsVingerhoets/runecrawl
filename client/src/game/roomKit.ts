@@ -558,6 +558,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // batch 1: take 2 (row 126) with her left wing rebuilt by mirroring (126 wing / wing 2) at 70 % (owner), RD idle take 5
   // (row 135, raw; owner: "this one is ok"); she hovers, so a soft shadow under her body (columns 25–60), not the wing tips
   zilyana: { w: 86, h: 74, frames: 8, fps: 6, tall: true, shadow: { x: 25, w: 36 } },
+  // batch 2: take 1 (row 139) at 70 % (owner), RD idle take 1 (row 143, raw; owner: "vardorvis is perfect"); the shadow
+  // under his feet (columns 13–35, ending on rows 70–73), not the axe blade
+  vardorvis: { w: 45, h: 74, frames: 8, fps: 6, tall: true, shadow: { x: 10, w: 28, lift: 1 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
