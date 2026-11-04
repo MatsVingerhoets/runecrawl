@@ -5,9 +5,10 @@ description: Make a Monster Room boss for the RuneCrawl board end to end — Ret
 
 # Room boss sprite (still → idle → shadow → board)
 
-One boss at a time, the owner approves each step. Every RD call is paid: state the cost first (`estimate_inference_cost`
-or `scripts/rd-send.mjs <json> check`, both free) and get an OK. **One take per OK** — the recipe is meant to one-shot;
-if a take misses, report it, stop, and propose a fix before spending again.
+One boss at a time, the owner approves each RESULT (look, size, motion). **No prompt OK needed** (owner 2026-11-04: "i do
+not think i need to approve your prompts to rd anymore"): check the cost (`scripts/rd-send.mjs <json> check`, free), send
+the still / idle straight away and report what it cost. The recipe is meant to one-shot; if a take misses, report it, fix
+it for free where possible, and **ask before paying for a retake** of the same sprite.
 
 Reference: Vorkath — `art/gen/candidates/room-boss/vorkath-take4.json` (still), `vorkath-idle-take1.json` (idle),
 `art/PROMPTS.md` rows 109–113, DECISIONS 2026-11-03. Zulrah: rows 114–116 (the canvas rule).
@@ -29,7 +30,7 @@ with 15 % spare room on both axes, rounded up, never narrower than the render. C
 `File:` to pick). **Never downscale, crop, frame or pixelate the render** (owner: "this is RD's job"; a pre-shrunk input
 lost all detail).
 
-## 2. The still — prompt for the owner's OK, then ONE take (0.18 USD)
+## 2. The still — ONE take (0.18 USD), sent without asking
 
 `art/gen/candidates/room-boss/<key>-take1.json`, sent from that folder with `node ../../../../scripts/rd-send.mjs`:
 
@@ -47,7 +48,7 @@ lost all detail).
   (Zulrah's 0.83 vs its 0.90 cut the fin while 10 px stayed empty on the right). Tall bosses at 40 × 48 lost their head.
   Graardor take 1 (canvas right, but no "empty space on every side" line) still reached the left edge: keep that line. A
   small cut is fixed for free: `node scripts/room-boss-close-edge.mjs <in> <out>` closes it with the outline colour.
-- Prompt ≤ ~800 characters (rd_pro 502s on long prompts). Show the owner prompt + canvas + cost; wait for OK.
+- Prompt ≤ ~800 characters (rd_pro 502s on long prompts). Check the cost, then send.
 - Do NOT use `rd_pro__edit` / `rd_pro__pixelate` (muddy render copies, Vorkath takes 2–3).
 - `rd-send.mjs` answers 202 → `node scripts/rd-poll.mjs <task_id> art/gen/candidates/room-boss/<key>-take1` (from the repo root).
 
@@ -61,7 +62,9 @@ Loose specks (e.g. a "pool" that came out as dots): `node scripts/room-boss-desp
 every small group not attached to the body — only removes, never redraws.
 
 FAIL on an edge = cropped → report, don't present as good. "exceeds 92 × 48" is expected with the spare room / 2× —
-show it unshrunk first; once the owner approves the look, shrink it to the room size with RD's `k_centroid_downscale`
+show it unshrunk first; once the owner approves the look, offer size options (Graardor: 46 / 60 / 70 % side by side in the
+room, `client/public/art/<key>-sizes-room.png`; the owner picked 70 % = 65 × 73 on the board, "the size is perfect" — the
+reference for big humanoids) and shrink it to the room size with RD's `k_centroid_downscale`
 (`run_edit_tool`, 0.001 USD; the pixel-art resize the owner approved) and re-run the check on the result. Never an RD
 retake for size: `node scripts/room-boss-shrink.mjs <in> <out> <percent>` (keeps the transparency, clears the white
 halo k_centroid leaves). Tall bosses may rise over the top wall (owner 2026-11-03, Zulrah at 90 % of its 2× take: about
@@ -74,7 +77,7 @@ chest, `scripts/zulrah-chest-fix.mjs`: fill enclosed transparent holes with the 
 both images yourself, then give the owner the full links it prints (`https://runecrawl-dev.matsv.me/art/<key>-still-room.png`,
 `…-still-8x.png`). Log the take in `art/PROMPTS.md` (next row number), commit.
 
-## 3. The idle — after the still is approved (0.14 USD)
+## 3. The idle — after the still and its size are approved (0.14 USD, sent without asking)
 
 ```
 node scripts/room-boss-anim-in.mjs art/gen/candidates/room-boss/<key>-still.png art/gen/candidates/room-boss/<key>
@@ -106,7 +109,9 @@ cp art/gen/candidates/room-boss/<key>-anim-in.png client/public/art/<key>-still-
 `&bfps=`, its centre `&bx=` px right of the boss's left edge). Capture it
 (`scripts/cdp-poll.mjs http://workspace:5173/art/…`) to check it renders before sending the link.
 
-**Use RD's raw frames.** The automatic flicker cleanup "destroyed the tail" on Vorkath. Only fix what the owner points at,
+**Use RD's raw frames.** Known RD idle faults, each fixed for free with a targeted script: stray pixels outside the outline
+(Vorkath, `scripts/vorkath-idle-fix.mjs`); eyes that grow into white blocks and wander (Graardor: paste frame 1's eye patch
+into every frame, moved along RD's own eye path, `scripts/graardor-eyes-fix.mjs` — the owner wants frame 1's eyes intact). The automatic flicker cleanup "destroyed the tail" on Vorkath. Only fix what the owner points at,
 with a small targeted script (`scripts/vorkath-idle-fix.mjs` is the model: clear stray pixels outside the outline; where
 that would open the outline, use the outline colour) → `<key>-idle-fixed.png`, copied to
 `client/public/art/<key>-idle-fixed-sheet.png` (the preview shows it first), plus a before/after image. **6 fps for every
