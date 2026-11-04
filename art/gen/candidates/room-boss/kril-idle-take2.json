@@ -1,0 +1,11 @@
+{
+ "prompt": "a huge red demon breathing slowly and menacingly: his chest rises and falls a little, his raised bat wings lift and settle slightly, his horned head dips and rises a little; his weapons stay in his hands, his two hooves stay planted in the same place, the body does not move sideways, same size and exactly the same red colours in every frame",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 102,
+ "height": 101,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@kril-anim-in.png",
+ "input_palette": "@kril-anim-palette.png"
+}

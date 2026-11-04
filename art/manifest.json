@@ -11864,7 +11864,7 @@
       "h": 73,
       "scale": 1,
       "optional": true,
-      "$comment": "task-pool-04: General Graardor room boss idle — RD advanced idle, 8 frames at 6 fps; eyes, arm and elbow gap fixed from frame 1 (scripts/graardor-*-fix.mjs)"
+      "$comment": "task-pool-04: General Graardor room boss idle — RD advanced idle, 8 frames at 6 fps; eyes, both arms and the elbow gap fixed from frame 1 (scripts/graardor-*-fix.mjs)"
     },
     {
       "name": "enemy_graardor_f01",
