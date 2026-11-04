@@ -1,0 +1,11 @@
+{
+ "prompt": "a winged warrior woman hovering calmly in place: her two big pale blue wings lift and settle slightly, her chest rises and falls a little, her head dips and rises a little; her legs, feet, sword and shield do not move, she does not walk or step, the body does not move sideways, same size and exactly the same colours in every frame",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 101,
+ "height": 93,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@zilyana-anim-in.png",
+ "input_palette": "@zilyana-anim-palette.png"
+}
