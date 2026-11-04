@@ -1,0 +1,11 @@
+{
+ "prompt": "a giant green insect queen breathing slowly and menacingly: her big upright abdomen pulses a little, her two long antennae sway slowly, her spiky legs shift and flex slightly; her leg tips stay planted in the same place, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 111,
+ "height": 100,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@kq-anim-in.png",
+ "input_palette": "@kq-anim-palette.png"
+}
