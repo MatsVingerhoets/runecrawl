@@ -552,6 +552,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // batch 1: form 1, take 1 (row 125) at 70 % (owner), RD idle (row 129) with the white marks cleared and frame 1's upper body
   // in frames 3–8 ("fix the kq idle yourself"); the shadow under her spread legs (tips end on rows 64–71)
   kq: { w: 89, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 80, lift: 4 } },
+  // batch 1: take 1 (row 124) at 80 % (owner), RD idle take 2 (row 130) with frame 2's face in place of RD's blade grey in
+  // frame 1; the shadow under his hooves (columns 22–57, ending on rows 79–80)
+  kril: { w: 81, h: 81, frames: 8, fps: 6, tall: true, shadow: { x: 18, w: 44, lift: 1 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
