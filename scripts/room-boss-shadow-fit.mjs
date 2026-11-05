@@ -30,7 +30,7 @@ const oval = ({ x, w, lift, ry }) => { // roomKit groundShadow
   return inside;
 };
 const hits = [];
-for (let w = 8; w <= W + 8; w += 2) for (let x = -6; x + w <= W + 6; x++) for (let ry = 3; ry <= 14; ry++) for (let lift = 0; lift <= 14; lift++) {
+for (let w = 8; w <= W + 8; w += 2) for (let x = -6; x + w <= W + 6; x++) for (let ry = 3; ry <= 26; ry++) for (let lift = 0; lift <= 24; lift++) {
   const o = oval({ x, w, lift, ry });
   let ok = true;
   for (const p of need) if (!o.has(p)) { ok = false; break; }

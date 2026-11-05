@@ -586,8 +586,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   kbd: { w: 101, h: 56, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: 12, w: 80, lift: 5, ry: 8 } },
   // batch 3 (2026-11-05): take 1 (row 148, despecked) at 70 % (owner), RD idle take 1 (row 153) with frame 3's green head glow
   // over RD's purple blob in frames 4–8 (owner: "needs to be fixed with the colors, the animation is fine"); it stands on its
-  // two claws, the shadow under them and its belly (the left claw hangs in the air)
-  muspah: { w: 74, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 31, w: 40, lift: 8, ry: 10 } },
+  // two claws; one oval under the whole sprite — claws, belly and the hanging left arm (owner: "the shadow of muspah needs to
+  // be much bigger so its arm is also on it"), `scripts/room-boss-shadow-fit.mjs` over all frames
+  muspah: { w: 74, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 3, w: 68, lift: 16, ry: 20 } },
   // batch 3: take 1 (row 149) at 80 % (owner), RD idle take 1 (row 154) with the see-through gap between its back and the ice
   // (frames 5–8) filled with the ice above (owner: "there is a gap between his back and the ice"); the shadow under its body
   duke: { w: 72, h: 72, frames: 8, fps: 6, tall: true, shadow: { x: 6, w: 70, lift: 5, ry: 8 } },
