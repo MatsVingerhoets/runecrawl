@@ -1,0 +1,11 @@
+{
+ "prompt": "Phantom Muspah breathing slowly and menacingly: its body rises and falls, the long claw arm sways a little, the crystal head dips slightly; its body stays in the same place and pose, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 96,
+ "height": 93,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@muspah-anim-in.png",
+ "input_palette": "@muspah-anim-palette.png"
+}

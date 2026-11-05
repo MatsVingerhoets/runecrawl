@@ -1,0 +1,11 @@
+{
+ "prompt": "The Whisperer floating slowly and eerily: her tentacles curl and uncurl, the long tendrils from her head sway, her arms drift a little; her body stays in the same place and pose, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 55,
+ "height": 90,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@whisperer-anim-in.png",
+ "input_palette": "@whisperer-anim-palette.png"
+}

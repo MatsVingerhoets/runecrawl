@@ -1,0 +1,11 @@
+{
+ "prompt": "Duke Sucellus breathing slowly and menacingly: its fat body swells and settles, its big mouth opens and closes a little, the eyes on its body blink; its stubby feet and the ice on its back stay in the same place, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 93,
+ "height": 98,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@duke-anim-in.png",
+ "input_palette": "@duke-anim-palette.png"
+}
