@@ -2,7 +2,7 @@
 // rendered here from the SAME code and atlas the board uses — roomParts + resolveContent/configParts from
 // client/src/game/roomKit.ts, frames 1:1 from client/public/tiles/runecrawl-32.{png,json} — plus the stand-in hero
 // (dungeon-ii knight, 16 × 28 at 2×, feet where PixiBoard puts them). No fog, tint or labels.
-// Usage: npx tsx scripts/room-shot.ts <roomKind> <roomKey> <out.png> [zoom=4] [hero=1]
+// Usage: npx tsx scripts/room-shot.ts <roomKind> <roomKey> <out.png> [zoom=4] [hero=1]   (ENEMY=enemy_<boss>_f00 for a task room's boss)
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import { shaftLight } from '../client/src/game/entranceShaft';
@@ -19,15 +19,16 @@ const sheet = (name: string): Frames => { // board atlas + the room bosses' own 
 };
 const frames: Frames = { ...(fs.existsSync('client/public/tiles/bosses.json') ? sheet('bosses') : {}), ...sheet('runecrawl-32') };
 const available = Object.keys(frames);
-const canvas = new PNG({ width: CELL, height: CELL });
+const TOP = Number(process.env.PAD_TOP ?? 0); // rows above the cell, for tall room bosses that rise over the top wall
+const canvas = new PNG({ width: CELL, height: CELL + TOP });
 canvas.data.fill(0);
 for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
 
 const blit = (src: PNG, sx: number, sy: number, w: number, h: number, dx: number, dy: number, scale = 1) => {
   for (let y = 0; y < h * scale; y++) for (let x = 0; x < w * scale; x++) {
     const tx = dx + x, ty = dy + y;
-    if (tx < 0 || ty < 0 || tx >= CELL || ty >= CELL) continue;
-    const s = ((sy + Math.floor(y / scale)) * src.width + sx + Math.floor(x / scale)) * 4, d = (ty * CELL + tx) * 4;
+    if (tx < 0 || ty < -TOP || tx >= CELL || ty >= CELL) continue;
+    const s = ((sy + Math.floor(y / scale)) * src.width + sx + Math.floor(x / scale)) * 4, d = ((ty + TOP) * CELL + tx) * 4;
     const a = src.data[s + 3] / 255;
     for (let c = 0; c < 3; c++) canvas.data[d + c] = Math.round(src.data[s + c] * a + canvas.data[d + c] * (1 - a));
   }
@@ -40,21 +41,21 @@ const draw = (p: Part) => {
 };
 const doors = { north: true, east: true, south: true, west: true };
 const spec = { ...doors, floorVariant: floorVariantFor(key, FLOORS.filter((n) => available.includes(n))) ?? FLOORS[0]! };
-const content = configParts(resolveContent({ kind: kind as RoomKindLike }, available, ''));
+const content = configParts(resolveContent({ kind: kind as RoomKindLike, ...(process.env.ENEMY ? { enemy: process.env.ENEMY } : {}) }, available, '')); // ENEMY: a task room's enemy (a room boss's frame 0)
 for (const p of roomParts(spec)) draw(p);
 const step = Number(process.env.LIGHT_STEP ?? 0); // the room light's breath (crypt-06), 0 at rest … LIGHT_STEPS
 for (const p of content) if (p.light) for (const r of roomLight(ROOM_LIGHT[p.name]!, p, step, doors)) for (let x = r.x; x < r.x + r.w; x++) { // the board's room light (PixiBoard)
   if (x < 0 || x >= CELL || r.y < 0 || r.y >= CELL) continue; // the fade past the walls lies in the corridors, outside this one-cell shot
-  const d = (r.y * CELL + x) * 4;
+  const d = ((r.y + TOP) * CELL + x) * 4;
   for (let c = 0; c < 3; c++) canvas.data[d + c] = Math.round(canvas.data[d + c] * (1 - r.alpha) + ((r.color >> (16 - 8 * c)) & 0xff) * r.alpha);
 }
 for (const p of content) if (p.shaft) for (const layer of Object.values(shaftLight())) for (const r of layer) for (let x = r.x; x < r.x + r.w; x++) { // the entrance's sunlight (board-hd-06): a screen blend, as the board draws it
-  const d = (r.y * CELL + x) * 4;
+  const d = ((r.y + TOP) * CELL + x) * 4;
   for (let c = 0; c < 3; c++) { const v = canvas.data[d + c] / 255, l = (((r.color >> (16 - 8 * c)) & 0xff) / 255) * r.alpha; canvas.data[d + c] = Math.round(255 * (1 - (1 - v) * (1 - l))); }
 }
 for (const p of content) {
   if (p.shadow) for (const r of groundShadow(p)) for (let x = r.x; x < r.x + r.w; x++) { // the board's floor shadow (PixiBoard)
-    const d = (r.y * CELL + x) * 4;
+    const d = ((r.y + TOP) * CELL + x) * 4;
     for (let c = 0; c < 3; c++) canvas.data[d + c] = Math.round(canvas.data[d + c] * (1 - GROUND_SHADOW_ALPHA));
   }
   draw(p);
@@ -74,7 +75,7 @@ if (heroArg !== '0') {
   const [, x, y, w, h] = fs.readFileSync('client/public/tiles/dungeon-ii-tiles.txt', 'utf8').split('\n').find((l) => l.startsWith('knight_m_idle_anim_f0 '))!.split(' ').map(Number);
   blit(tiles, x!, y!, w!, h!, CELL / 2 - w! + Number(process.env.KNIGHT_DX ?? 0), 138 - 2 * h!, 2); // PixiBoard: feet = cell − WALL − 2 × FONT_SIZE − 8 + 6 + HERO_DROP = 136, sprite bottom 2 below
 }
-const big = new PNG({ width: CELL * Z, height: CELL * Z });
-for (let y = 0; y < CELL * Z; y++) for (let x = 0; x < CELL * Z; x++) big.data.set(canvas.data.subarray(((Math.floor(y / Z)) * CELL + Math.floor(x / Z)) * 4, ((Math.floor(y / Z)) * CELL + Math.floor(x / Z)) * 4 + 4), (y * CELL * Z + x) * 4);
+const big = new PNG({ width: CELL * Z, height: (CELL + TOP) * Z });
+for (let y = 0; y < (CELL + TOP) * Z; y++) for (let x = 0; x < CELL * Z; x++) big.data.set(canvas.data.subarray(((Math.floor(y / Z)) * CELL + Math.floor(x / Z)) * 4, ((Math.floor(y / Z)) * CELL + Math.floor(x / Z)) * 4 + 4), (y * CELL * Z + x) * 4);
 fs.writeFileSync(out, PNG.sync.write(big));
 console.log('wrote', out, `${kind} ${key}`, `${CELL * Z} px`);
