@@ -1,0 +1,11 @@
+{
+ "prompt": "Araxxor, a giant black and orange spider, breathing slowly and menacingly: only its body and orange abdomen rise and fall a little and its green fangs twitch; all its long legs keep the same pose and their tips stay planted in the same place, clean outlines, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 123,
+ "height": 83,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@araxxor-anim-in.png",
+ "input_palette": "@araxxor-anim-palette.png"
+}
