@@ -1,0 +1,11 @@
+{
+ "prompt": "The thermonuclear smoke devil, a grey tentacled creature with glowing yellow bands, breathing slowly and menacingly: its upper tendrils sway slowly, its glowing yellow bands pulse, its body swells and settles; its eye and its lower tentacle tips stay in the same place, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 94,
+ "height": 96,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@thermy-anim-in.png",
+ "input_palette": "@thermy-anim-palette.png"
+}

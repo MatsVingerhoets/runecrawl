@@ -1,0 +1,11 @@
+{
+ "prompt": "Dharok the Wretched, a pink spectral armoured warrior, breathing slowly and menacingly: his armoured chest rises and falls a little, his free fist clenches slightly, his helmeted head dips a little and his small white eyes stay lit; his hand keeps the upright greataxe still, his two boots stay planted in the same place, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 61,
+ "height": 93,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@barrows-anim-in.png",
+ "input_palette": "@barrows-anim-palette.png"
+}

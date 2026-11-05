@@ -1,0 +1,11 @@
+{
+ "prompt": "The Kraken, a big yellow tentacled sea monster, breathing slowly and menacingly: its tentacles curl and sway slowly, its round toothed mouth opens and closes a little, its head dips a little; the bottom of its body stays in the water in the same place, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 98,
+ "height": 90,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@kraken-anim-in.png",
+ "input_palette": "@kraken-anim-palette.png"
+}
