@@ -38,8 +38,11 @@ const w = x1 - x0 + 1, h = y1 - y0 + 1, aspect = w / h, up8 = (n) => Math.ceil(n
 //  - the room size: the render's aspect fitted into the 92 × 48 content area (roomKit ROOM_BOSS_MAX)
 //  - drawn at 2× when that is small (< 3000 px, e.g. a tall boss at 43 × 48) — too few pixels lost the head
 //  - 15 % spare room on both axes, rounded UP to 8, the width never narrower than the render's aspect
+//  - always 2× and never narrower than 104 (2026-11-05): batches 3–5 were all drawn at 2× (Vorkath at 1× came out small), and
+//    the bosses that came out right in one take had ~104 × 112 (K'ril, Duke); the tall ones' narrow canvases (Dharok 48, Dusk
+//    72, Sire 80) were cut and squeezed, and the same bosses on 104–128 came out whole (PROMPTS 170, owner: "fucking great")
 const room = aspect >= 92 / 48 ? { w: 92, h: 92 / aspect } : { w: 48 * aspect, h: 48 };
-const scale = room.w * room.h < 3000 ? 2 : 1;
-const ch = Math.min(256, up8(room.h * scale * 1.15)), cw = Math.min(256, up8(Math.max(room.w * scale * 1.15, ch * aspect)));
+const scale = 2;
+const ch = Math.min(256, up8(room.h * scale * 1.15)), cw = Math.min(256, Math.max(104, up8(Math.max(room.w * scale * 1.15, ch * aspect))));
 console.log(`${png.width} × ${png.height}, subject ${w} × ${h} (aspect ${aspect.toFixed(2)})`);
 console.log(`room size ≈ ${Math.round(room.w)} × ${Math.round(room.h)}; RD canvas ${cw} × ${ch} (aspect ${(cw / ch).toFixed(2)}${scale === 2 ? ', drawn at 2×' : ''}, 15 % spare room) — shrink the approved still to fit the room with k_centroid`);

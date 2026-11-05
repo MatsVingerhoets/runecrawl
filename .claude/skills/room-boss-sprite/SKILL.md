@@ -25,7 +25,7 @@ node scripts/room-boss-render.mjs <key> "<Wiki page>" [File:Name.png]
 ```
 
 Saves the page's main image **untouched** to `art/gen/candidates/room-boss/osrs-<key>.png` and prints the boss's room size
-(its aspect fitted into the 92 × 48 content area) and the RD canvas: drawn at 2× when the room size is small (a tall boss),
+(its aspect fitted into the 92 × 48 content area) and the RD canvas: always drawn at 2× and never narrower than 104 px (batch 5, 2026-11-05: 48–80 px canvases cut and squeezed tall bosses; the same bosses on 104–128 came out whole),
 with 15 % spare room on both axes, rounded up, never narrower than the render. Check the image is the right form (e.g. Zulrah has three forms — pass
 `File:` to pick). **Never downscale, crop, frame or pixelate the render** (owner: "this is RD's job"; a pre-shrunk input
 lost all detail).
@@ -43,7 +43,7 @@ lost all detail).
 }
 ```
 
-- Canvas = the printed one. Why: RD draws the boss as big as the canvas and ignores the border it is asked for, and it
+- Canvas = the printed one. Describe colours and named parts (as Graardor / K'ril / Duke), never textures ("muscular", "shaggy fur", "scaly" pushed batch 5 to realism). `rd_pro__pixelate` was tried (row 168): it copies the 3D render, no outline — not for bosses. When the owner sends a picture of the boss, it IS the reference (paint over any logo, nothing else). Why: RD draws the boss as big as the canvas and ignores the border it is asked for, and it
   can place it off-centre; every cut so far (Vorkath take 1, Zulrah takes 1–2) came from a canvas narrower than the render
   (Zulrah's 0.83 vs its 0.90 cut the fin while 10 px stayed empty on the right). Tall bosses at 40 × 48 lost their head.
   Graardor take 1 (canvas right, but no "empty space on every side" line) still reached the left edge: keep that line. A
