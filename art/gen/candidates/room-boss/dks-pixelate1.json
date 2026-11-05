@@ -1,0 +1,15 @@
+{
+ "prompt": "Dagannoth Rex, a pale grey-green hunched sea beast with a long flat head, a yellow throat, long clawed arms and a tail, standing, on a plain white background",
+ "prompt_style": "rd_pro__pixelate",
+ "width": 98,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "input_image": "@osrs-dks.png",
+ "reference_images": [
+  "@../warden/style-ref-thurgo.png",
+  "@graardor-take1-0.png"
+ ]
+}

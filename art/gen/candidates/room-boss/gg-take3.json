@@ -1,0 +1,15 @@
+{
+ "prompt": "The Grotesque Guardians from Old School RuneScape, as in the first reference: two stone gargoyles side by side. On the left Dusk, the bigger one, standing upright, a horned head with yellow eyes, long clawed arms, big bat wings folded up behind it. On the right Dawn, smaller and slimmer, hovering with her bat wings spread wide and a glowing purple gem on her chest. Both dark green-grey stone. All wing tips and feet of both fully inside the image, empty space on every side. Same simple bold style as the third reference, another boss of this game: big flat colour areas, few details. Do not copy the 3D shading. Clean bold-outlined pixel style, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, no ground, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 152,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-gg.png",
+  "@../warden/style-ref-thurgo.png",
+  "@kril-take1-0.png"
+ ]
+}
