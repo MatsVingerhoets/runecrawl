@@ -1,0 +1,15 @@
+{
+ "prompt": "The Whisperer, the tall ghostly woman from Old School RuneScape, as in the reference render: the whole figure from her head to the tentacles at her feet, standing facing the viewer, a pale blue head with long hanging grey tendrils, a thin grey-blue torso with a visible ribcage, a long dark purple skirt-like body fading into grey see-through tentacles curling on the floor. Her head and the curled tentacles fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, centred, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 48,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-whisperer.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
