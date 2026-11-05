@@ -2,7 +2,7 @@
 title: Show each Monster Room's boss
 status: doing
 created: 2026-11-02
-updated: 2026-11-03
+updated: 2026-11-05
 ---
 
 Split from task-pool-02: the rooms now hold the pool's boss tasks (Zulrah, GWD generals, multi-boss rooms …), but the board's enemy sprites still only know the old placeholder monsters (`client/src/game/enemies.ts` reads the title). A sprite per boss (~60, plus how a multi-boss room shows two or three) is art work: spec and owner OK first, one sprite at a time.
@@ -10,4 +10,4 @@ Split from task-pool-02: the rooms now hold the pool's boss tasks (Zulrah, GWD g
 Acceptance criteria:
 - [ ] owner-approved look for a boss in a room (DONE 2026-11-03: Vorkath, recipe in DECISIONS), and for a multi-boss room (open)
 - [x] the room's enemy comes from the task's `pool` id (its boss / family), not the title (`enemySpriteFor`, client/src/game/enemies.ts)
-- [ ] sprites for the bosses, added one at a time with the owner — done: Vorkath (still + 6-fps idle), Zulrah (still + 6-fps idle, tall over the wall, swamp puddle with a scripted ripple, 2026-11-03), General Graardor (70 %, 6-fps idle with frame 1's eyes, boots shadow, 2026-11-04), Kree'arra (80 %, hovering shadow), Kalphite Queen form 1 (70 %, fixed idle), K'ril Tsutsaroth (80 %, idle take 2 + face fix), Commander Zilyana (70 %, rebuilt left wing, idle take 2 with frame 1's still legs) — batch 1, 2026-11-04; room bosses on their own sprite sheet `bosses.png`; shadows approved (Zulrah: puddle only); batch 2: Vardorvis (70 %, raw idle), Cerberus (70 %, idle played forward and back, 14 frames) — 2026-11-04; Alchemical Hydra (65 %, raw idle; pet icon fix) — KBD in progress (still done: head, tail, fin; idle pending)
+- [ ] sprites for the bosses, added one at a time with the owner — done: Vorkath (still + 6-fps idle), Zulrah (still + 6-fps idle, tall over the wall, swamp puddle with a scripted ripple, 2026-11-03), General Graardor (70 %, 6-fps idle with frame 1's eyes, boots shadow, 2026-11-04), Kree'arra (80 %, hovering shadow), Kalphite Queen form 1 (70 %, fixed idle), K'ril Tsutsaroth (80 %, idle take 2 + face fix), Commander Zilyana (70 %, rebuilt left wing, idle take 2 with frame 1's still legs) — batch 1, 2026-11-04; room bosses on their own sprite sheet `bosses.png`; shadows approved (Zulrah: puddle only); batch 2: Vardorvis (70 %, raw idle), Cerberus (70 %, idle played forward and back, 14 frames) — 2026-11-04; Alchemical Hydra (65 %, raw idle; pet icon fix) ; King Black Dragon (54 %, head/tail fixed, fin removed, RD idle take 3 raw, `wide` 101 px) — 2026-11-05: batch 2 done

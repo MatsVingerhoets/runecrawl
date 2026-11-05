@@ -11858,6 +11858,71 @@
       "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
     },
     {
+      "name": "enemy_kbd_f00",
+      "file": "enemy_kbd_f00.png",
+      "w": 101,
+      "h": 56,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: King Black Dragon 54 % (back head + tail end fixed, fin removed), RD idle take 3 raw (owner approved 2026-11-05), PROMPTS rows 140-147; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_kbd_f01",
+      "file": "enemy_kbd_f01.png",
+      "w": 101,
+      "h": 56,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_kbd_f02",
+      "file": "enemy_kbd_f02.png",
+      "w": 101,
+      "h": 56,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_kbd_f03",
+      "file": "enemy_kbd_f03.png",
+      "w": 101,
+      "h": 56,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_kbd_f04",
+      "file": "enemy_kbd_f04.png",
+      "w": 101,
+      "h": 56,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_kbd_f05",
+      "file": "enemy_kbd_f05.png",
+      "w": 101,
+      "h": 56,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_kbd_f06",
+      "file": "enemy_kbd_f06.png",
+      "w": 101,
+      "h": 56,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_kbd_f07",
+      "file": "enemy_kbd_f07.png",
+      "w": 101,
+      "h": 56,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "enemy_hydra_f00",
       "file": "enemy_hydra_f00.png",
       "w": 80,

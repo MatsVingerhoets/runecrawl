@@ -16,6 +16,7 @@ describe('enemySpriteFor (task-pool-04)', () => {
     expect(enemySpriteFor({ title: 'Vardorvis: 1 Blood quartz', pool: 'vardorvis#1' })).toBe('enemy_vardorvis_f00');
     expect(enemySpriteFor({ pool: 'cerberus#1' })).toBe('enemy_cerberus_f00');
     expect(enemySpriteFor({ pool: 'hydra#1' })).toBe('enemy_hydra_f00');
+    expect(enemySpriteFor({ pool: 'kbd#1' })).toBe('enemy_kbd_f00');
   });
   it('bosses without art yet and multi-boss rooms show none; the old placeholder monsters still read the title', () => {
     expect(enemySpriteFor({ title: 'Nex: 3 Nex uniques', pool: 'nex#1' })).toBeUndefined();

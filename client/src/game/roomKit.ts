@@ -522,6 +522,9 @@ export const ROOM_BOSS_MAX = { w: 92, h: 48 } as const;
 /** Tall bosses (`tall` in ROOM_BOSS_ART) may rise over the top wall (owner 2026-11-03: "some higher bosses like zulrah are
  * allowed to go over the wall"): up to this height on the same contact point, so at most 16 px into the corridor gap above. */
 export const ROOM_BOSS_TALL_H = CONTENT_AREA.y + CONTENT_AREA.h + 16;
+/** Wide bosses (`wide` in ROOM_BOSS_ART) may run past the content area onto the floor (King Black Dragon's wings spread
+ * its idle to 101 px): up to this width on the same centre, 12 px clear of each side wall (x 28–132). */
+export const ROOM_BOSS_WIDE_W = FLOOR_RECT.w - 24;
 /** A Monster Room boss's board art (`.claude/skills/room-boss-sprite`): frames `enemy_<key>_f00…` of w × h, looped at `fps`;
  * `shadow` places its floor shadow (SHADOW_FOOT: columns + `lift`) when the whole width at the bottom row is not right. */
 export interface RoomBossArt {
@@ -529,6 +532,8 @@ export interface RoomBossArt {
   shadow?: { x: number; w: number; lift?: number; ry?: number };
   /** may be taller than ROOM_BOSS_MAX, up to ROOM_BOSS_TALL_H (over the top wall) */
   tall?: true;
+  /** may be wider than ROOM_BOSS_MAX, up to ROOM_BOSS_WIDE_W (onto the floor beside the content area) */
+  wide?: true;
   /** a prop under the boss (Zulrah's swamp puddle): frames `enemy_<key>_base_f00…` of w × h looped at `fps`, its top-left at
    * (the boss's left edge + x, the contact point + y) — drawn before the boss, so the body stands in it */
   base?: { w: number; h: number; frames: number; fps: number; x: number; y: number };
@@ -570,6 +575,11 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // around the back foot (ends row 76), the front foot (row 87) and the tail is inside it (`ry` deepens it: the feet stand
   // on a diagonal, and an oval narrows at its top)
   hydra: { w: 80, h: 88, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 78, lift: 9, ry: 12 } },
+  // batch 2: take 1 at 54 % (owner) with the back head rebuilt (snout 3 px right), the tail end outpainted and the fin
+  // removed (rows 140–146), RD idle take 3 (row 147, raw; owner 2026-11-05: "this idle is good enough"); its wings spread
+  // the frames to 101 px, past the content area's 92 (`wide`: x 30–131, on the floor). The shadow is one oval under the
+  // whole lower body (columns 10–94), measured so all four feet stand on it in every frame
+  kbd: { w: 101, h: 56, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: 12, w: 80, lift: 5, ry: 8 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
@@ -649,6 +659,8 @@ export const SHRINE_FPS = 8;
 export const ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.map((k) => roomBossFrames(k)[0]!));
 /** The tall ones (by frame 0): their height limit is ROOM_BOSS_TALL_H. */
 export const TALL_ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.tall).map((k) => roomBossFrames(k)[0]!));
+/** The wide ones (by frame 0): their width limit is ROOM_BOSS_WIDE_W. */
+export const WIDE_ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.wide).map((k) => roomBossFrames(k)[0]!));
 /** A room boss's base prop part (by the boss's frame 0), placed against the boss's own rect. */
 const ROOM_BOSS_BASE: Record<string, { key: string; base: NonNullable<RoomBossArt['base']> }> = Object.fromEntries(
   ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.base).map((k) => [roomBossFrames(k)[0]!, { key: k, base: ROOM_BOSS_ART[k]!.base! }]),

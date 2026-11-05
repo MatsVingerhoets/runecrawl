@@ -138,7 +138,7 @@ node scripts/room-boss-base-install.mjs <strip.png> <frames> <key> <cx> "<commen
 ```
 
 → `enemy_<key>_base_fNN` + the `base: { w, h, frames, fps, x, y }` field (top-left at the boss's left edge + x, the contact
-point + y; Zulrah: x 27, y -6 to match the approved mock). A boss with a base gets no shadow; a tall one gets `tall: true`. Add that line (with a comment: owner notes, PROMPTS rows) to `ROOM_BOSS_ART`
+point + y; Zulrah: x 27, y -6 to match the approved mock). A boss with a base gets no shadow; a tall one gets `tall: true`. One wider than 92 px (KBD's idle wings: 101) gets `wide: true` — up to `ROOM_BOSS_WIDE_W` = 104, on the floor 12 px clear of the side walls. Add that line (with a comment: owner notes, PROMPTS rows) to `ROOM_BOSS_ART`
 in `client/src/game/roomKit.ts` — that one line gives the content size, the loop, the wide boss slot, the ground shadow and
 `enemySpriteFor` (rooms pick the boss by pool id). Then:
 
