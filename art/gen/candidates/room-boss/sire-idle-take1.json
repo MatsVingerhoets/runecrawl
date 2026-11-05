@@ -1,0 +1,11 @@
+{
+ "prompt": "The Abyssal Sire, a bulky dark red demon, breathing slowly and menacingly: its round body swells and settles, the purple core in its chest glows brighter and dimmer, its two tentacles sway a little; its four clawed feet stay planted in the same place, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 94,
+ "height": 99,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@sire-anim-in.png",
+ "input_palette": "@sire-anim-palette.png"
+}

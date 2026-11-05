@@ -1,0 +1,11 @@
+{
+ "prompt": "Dagannoth Rex, a pale grey-green hunched sea beast, breathing slowly and menacingly: its chest rises and falls a little, its long head dips a little, its tail tip sways; its two feet stay planted in the same place, its claws keep their pose, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 90,
+ "height": 87,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@dks-anim-in.png",
+ "input_palette": "@dks-anim-palette.png"
+}

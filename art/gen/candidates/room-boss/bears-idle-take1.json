@@ -1,0 +1,11 @@
+{
+ "prompt": "Callisto, a huge dark grey bear, breathing slowly and menacingly: its big body rises and falls, its head dips a little and its snarling mouth opens a little; its four paws stay planted in the same place, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 111,
+ "height": 88,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@bears-anim-in.png",
+ "input_palette": "@bears-anim-palette.png"
+}
