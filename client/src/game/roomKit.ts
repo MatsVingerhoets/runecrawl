@@ -602,6 +602,22 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // batch 3: take 1 (row 151) at 70 % (owner), RD idle take 1 raw (row 156) at 8 fps (owner: "whisperer on 8fps is the best");
   // the shadow under her tentacles
   whisperer: { w: 37, h: 67, frames: 8, fps: 8, tall: true, shadow: { x: -3, w: 38, lift: 4, ry: 7 } },
+  // batch 4 (owner 2026-11-05). Barrows → Dharok only ("i would only do one"): take 1 (row 157) with the axe carried past the
+  // canvas edge and its light rim joined (rows "160 touch-ups", "160 axe v2"), 70 % with RD's white eyes put back after the
+  // shrink ("161 picks"), RD idle take 1 raw at 6 fps (row 161); the shadow takes the lower axe blade and both boots
+  barrows: { w: 40, h: 74, frames: 8, fps: 6, tall: true, shadow: { x: -5, w: 44, lift: 3, ry: 7 } },
+  // take 1 (row 158) at 55 %, the shrink's white pixels filled; both RD idles redrew it smaller and its legs flickered
+  // ("its like a discoball"), so the idle is the still itself with RD take 2's motion (body sinks ≤ 4 px, legs planted;
+  // `scripts/room-boss-breathe.mjs`, row "162 still-idle"); the shadow takes every leg tip and both fangs
+  araxxor: { w: 99, h: 59, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: -5, w: 106, lift: 7, ry: 14 } },
+  // take 1 (row 159) at 60 %, RD idle take 1 raw (row 161, "kraken is good"); it lives in water: no floor shadow, a blue pool
+  // like the Leviathan's, a bit bigger ("kraken needs a blue puddle under it like leviathan but a bit bigger": Zulrah's RD
+  // puddle ×1.6 in blues + one ripple ring, 24 frames)
+  kraken: { w: 71, h: 64, frames: 8, fps: 6, tall: true, shadow: false, base: { w: 96, h: 22, frames: 24, fps: 8, x: -13, y: -11 } },
+  // take 1 (row 160) with its left leg carried past the canvas edge ("160 touch-ups"), 70 %, RD idle take 1 at 6 fps; RD painted
+  // its own shadow under the legs, held steady from frame 4 ("thermy's shadow is dissapearing in some frames",
+  // `scripts/room-boss-steady-shadow.mjs`) — so no second floor shadow
+  thermy: { w: 73, h: 72, frames: 8, fps: 6, tall: true, shadow: false },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);

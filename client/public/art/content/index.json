@@ -648,6 +648,454 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_thermy_f00",
+    "w": 73,
+    "h": 72,
+    "screenW": 73,
+    "screenH": 72,
+    "note": "task-pool-04: Thermonuclear smoke devil 70 %, idle take 1 with RD's painted shadow held steady from frame 4 (owner 2026-11-05 \"thermy is approved\"), PROMPTS 160, 161, 161 cleanup; 6 fps."
+  },
+  {
+    "name": "enemy_thermy_f01",
+    "w": 73,
+    "h": 72,
+    "screenW": 73,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_thermy_f02",
+    "w": 73,
+    "h": 72,
+    "screenW": 73,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_thermy_f03",
+    "w": 73,
+    "h": 72,
+    "screenW": 73,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_thermy_f04",
+    "w": 73,
+    "h": 72,
+    "screenW": 73,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_thermy_f05",
+    "w": 73,
+    "h": 72,
+    "screenW": 73,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_thermy_f06",
+    "w": 73,
+    "h": 72,
+    "screenW": 73,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_thermy_f07",
+    "w": 73,
+    "h": 72,
+    "screenW": 73,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_f00",
+    "w": 71,
+    "h": 64,
+    "screenW": 71,
+    "screenH": 64,
+    "note": "task-pool-04: Kraken 60 %, idle take 1 raw (owner approved 2026-11-05 \"kraken is good\"), blue pool like the Leviathan's, a bit bigger; PROMPTS 159, 160 sizes, 161; 6 fps."
+  },
+  {
+    "name": "enemy_kraken_f01",
+    "w": 71,
+    "h": 64,
+    "screenW": 71,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_f02",
+    "w": 71,
+    "h": 64,
+    "screenW": 71,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_f03",
+    "w": 71,
+    "h": 64,
+    "screenW": 71,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_f04",
+    "w": 71,
+    "h": 64,
+    "screenW": 71,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_f05",
+    "w": 71,
+    "h": 64,
+    "screenW": 71,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_f06",
+    "w": 71,
+    "h": 64,
+    "screenW": 71,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_f07",
+    "w": 71,
+    "h": 64,
+    "screenW": 71,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f00",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": "task-pool-04: Kraken's blue pool (owner 2026-11-05: \"kraken needs a blue puddle under it like leviathan but a bit bigger\"): Leviathan's recipe x1.6 + one ripple ring, 24 frames, 8 fps"
+  },
+  {
+    "name": "enemy_kraken_base_f01",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f02",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f03",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f04",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f05",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f06",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f07",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f08",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f09",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f10",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f11",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f12",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f13",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f14",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f15",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f16",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f17",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f18",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f19",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f20",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f21",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f22",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_kraken_base_f23",
+    "w": 96,
+    "h": 22,
+    "screenW": 96,
+    "screenH": 22,
+    "note": ""
+  },
+  {
+    "name": "enemy_araxxor_f00",
+    "w": 99,
+    "h": 59,
+    "screenW": 99,
+    "screenH": 59,
+    "note": "task-pool-04: Araxxor 55 % (white k_centroid pixels filled), idle built from the still with RD take 2's motion (owner 2026-11-05 \"make them still from the original image\", approved), PROMPTS 158, 160 sizes, 161, 162, 162 still-idle; 6 fps."
+  },
+  {
+    "name": "enemy_araxxor_f01",
+    "w": 99,
+    "h": 59,
+    "screenW": 99,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_araxxor_f02",
+    "w": 99,
+    "h": 59,
+    "screenW": 99,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_araxxor_f03",
+    "w": 99,
+    "h": 59,
+    "screenW": 99,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_araxxor_f04",
+    "w": 99,
+    "h": 59,
+    "screenW": 99,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_araxxor_f05",
+    "w": 99,
+    "h": 59,
+    "screenW": 99,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_araxxor_f06",
+    "w": 99,
+    "h": 59,
+    "screenW": 99,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_araxxor_f07",
+    "w": 99,
+    "h": 59,
+    "screenW": 99,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_barrows_f00",
+    "w": 40,
+    "h": 74,
+    "screenW": 40,
+    "screenH": 74,
+    "note": "task-pool-04: Dharok the Wretched (Barrows room face; owner 2026-11-05 \"i would only do one\"), 70 % with RD's eyes restored, idle take 1 raw (owner approved 2026-11-05), PROMPTS 157, 160 touch-ups / axe v2 / sizes, 161; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_barrows_f01",
+    "w": 40,
+    "h": 74,
+    "screenW": 40,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_barrows_f02",
+    "w": 40,
+    "h": 74,
+    "screenW": 40,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_barrows_f03",
+    "w": 40,
+    "h": 74,
+    "screenW": 40,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_barrows_f04",
+    "w": 40,
+    "h": 74,
+    "screenW": 40,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_barrows_f05",
+    "w": 40,
+    "h": 74,
+    "screenW": 40,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_barrows_f06",
+    "w": 40,
+    "h": 74,
+    "screenW": 40,
+    "screenH": 74,
+    "note": ""
+  },
+  {
+    "name": "enemy_barrows_f07",
+    "w": 40,
+    "h": 74,
+    "screenW": 40,
+    "screenH": 74,
+    "note": ""
+  },
+  {
     "name": "enemy_whisperer_f00",
     "w": 37,
     "h": 67,
