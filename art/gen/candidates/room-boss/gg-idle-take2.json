@@ -1,0 +1,11 @@
+{
+ "prompt": "Dusk, a dark grey stone gargoyle, breathing slowly and menacingly: only his upper body moves, his chest rises and falls a little and his flaming golden wing flickers like fire; his legs and clawed feet do not move at all and keep the same pose, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 87,
+ "height": 97,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@gg-anim-in.png",
+ "input_palette": "@gg-anim-palette.png"
+}
