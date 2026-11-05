@@ -1,0 +1,15 @@
+{
+ "prompt": "The Abyssal Sire from Old School RuneScape, as in the first reference: the whole hunched demon from the tips of its two long antennae to its base, facing the viewer, a bulky round crimson body with a few black bands, a pale yellow face with an open mouth, two small claws, two long thin red-and-black antennae curving up and out. The whole body, both claws and both antennae tips fully inside the image, empty space on every side. Same simple bold style as the third reference, another boss of this game: big flat colour areas, few details. The render only shows its look; do not copy the 3D shading. Clean bold-outlined pixel style, centred, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, no ground, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 96,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-sire.png",
+  "@../warden/style-ref-thurgo.png",
+  "@duke-take1-0.png"
+ ]
+}
