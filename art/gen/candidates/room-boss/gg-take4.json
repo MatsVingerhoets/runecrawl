@@ -1,0 +1,15 @@
+{
+ "prompt": "Dusk, the Grotesque Guardian gargoyle from Old School RuneScape, in his combined form, as in the reference render: the whole gargoyle from his wing tips to his clawed feet, standing facing the viewer, dark grey stone body, a horned head with small yellow eyes, long clawed arms, a big dark grey stone bat wing behind his left shoulder and a big flaming golden-orange wing behind his right shoulder. Both wing tips and both feet fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, centred, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 104,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@owner-gg-combined.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}

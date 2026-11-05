@@ -1,0 +1,15 @@
+{
+ "prompt": "The Abyssal Sire, the abyssal demon lord from Old School RuneScape, as in the reference render: the whole demon from the tips of its two tentacles to its four feet, seen from the front, a bulky round dark red body with black bands, a pale yellow-green opening down its chest with a glowing purple core, a small spiked red head with white fangs, two long black-and-red tentacles curling up, four thick red legs ending in big dark grey claws with yellow-green tips. Both tentacle tips and all four claws fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, centred, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 128,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-sire-owner.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}

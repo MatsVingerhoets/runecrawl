@@ -1,0 +1,15 @@
+{
+ "prompt": "Dagannoth Rex, the Dagannoth King from Old School RuneScape, as in the reference render: the whole sea beast from its head to its feet, standing upright on two legs and hunched forward, seen from the side, a pale grey-green body, a long flat head, a yellow throat, two long arms with big claws hanging forward, two thick legs, a long tail behind. Both claws, the tail tip and both feet fully inside the image, empty space on every side. No ground. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, centred, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 104,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-dks.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
