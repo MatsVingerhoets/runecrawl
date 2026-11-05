@@ -776,6 +776,198 @@
     "note": ""
   },
   {
+    "name": "enemy_leviathan_base_f00",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": "task-pool-04: the Leviathan's blue pool (owner 2026-11-05: \"add a puddle to leviathan like zulrahs. but make it bigger and more blue\"): Zulrah's RD puddle x1.35, recoloured blue (scripts/leviathan-puddle.mjs), one scripted ripple (zulrah-ripples.mjs, 24 frames)."
+  },
+  {
+    "name": "enemy_leviathan_base_f01",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f02",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f03",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f04",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f05",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f06",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f07",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f08",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f09",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f10",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f11",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f12",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f13",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f14",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f15",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f16",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f17",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f18",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f19",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f20",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f21",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f22",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_base_f23",
+    "w": 80,
+    "h": 19,
+    "screenW": 80,
+    "screenH": 19,
+    "note": ""
+  },
+  {
     "name": "enemy_duke_f00",
     "w": 72,
     "h": 72,

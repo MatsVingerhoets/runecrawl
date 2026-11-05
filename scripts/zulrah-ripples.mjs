@@ -5,17 +5,19 @@
 // room-boss-base-mock.mjs) out to the rim, fades and vanishes. Whole ring: the body covers what is behind it. Only on the
 // puddle's inner pixels (the rim is untouched). Grows under a pixel a frame (owner: big pixel steps read as "blocky").
 // → a horizontal strip of <frames> frames, same size as the puddle.
-// Usage: node scripts/zulrah-ripples.mjs <puddle.png> <out-strip.png> [frames=16]
+// Also the Leviathan's blue pool (owner 2026-11-05): the optional args set the centre, the radii and the two ring tones.
+// Usage: node scripts/zulrah-ripples.mjs <puddle.png> <out-strip.png> [frames=16] [cx,cy=28,7] [r0,r1=16,30] [hex,hex]
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
-const [src, out, nArg = '16'] = process.argv.slice(2);
+const [src, out, nArg = '16', cArg = '28,7', rArg = '16,30', tArg] = process.argv.slice(2);
 const N = +nArg, p = PNG.sync.read(fs.readFileSync(src)), W = p.width, H = p.height;
 const op = (x, y) => x >= 0 && y >= 0 && x < W && y < H && p.data[(y * W + x) * 4 + 3] > 0;
 const inner = (x, y) => op(x, y) && op(x + 1, y) && op(x - 1, y) && op(x, y + 1) && op(x, y - 1);
-const EMITTERS = [{ x: 28, y: 7, phase: 0 }];                    // the middle of the footprint (puddle px)
-const R0 = 16, R1 = 30, ASPECT = 0.25;
-const TONES = [[0x7a, 0x78, 0x53], [0x46, 0x64, 0x4d]];          // fresh ring, then the dimmer teal glint
+const [cx, cy] = cArg.split(',').map(Number), [R0, R1] = rArg.split(',').map(Number), ASPECT = 0.25;
+const EMITTERS = [{ x: cx, y: cy, phase: 0 }];                   // the middle of the footprint (puddle px)
+const hexRgb = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+const TONES = tArg ? tArg.split(',').map(hexRgb) : [[0x7a, 0x78, 0x53], [0x46, 0x64, 0x4d]]; // fresh ring, then the dimmer glint
 const o = new PNG({ width: W * N, height: H });
 for (let f = 0; f < N; f++) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o.data.set(p.data.subarray((y * W + x) * 4, (y * W + x) * 4 + 4), (y * o.width + f * W + x) * 4);

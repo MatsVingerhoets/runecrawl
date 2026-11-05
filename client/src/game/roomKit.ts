@@ -559,8 +559,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // on the floor under his body and talons (columns 30–69), not under the wing tips
   kreearra: { w: 91, h: 82, frames: 8, fps: 6, tall: true, shadow: { x: 30, w: 40 } },
   // batch 1: form 1, take 1 (row 125) at 70 % (owner), RD idle (row 129) with the white marks cleared and frame 1's upper body
-  // in frames 3–8 ("fix the kq idle yourself"); the shadow under her spread legs (tips end on rows 64–71)
-  kq: { w: 89, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 80, lift: 4 } },
+  // in frames 3–8 ("fix the kq idle yourself"). Shadow (owner 2026-11-05: "kalphite queens shadow needs to be much bigger"):
+  // one oval under all seven leg tips in every frame, the raised outer ones too (`scripts/room-boss-shadow-fit.mjs`)
+  kq: { w: 89, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: -3, w: 92, lift: 13, ry: 17 } },
   // batch 1: take 1 (row 124) at 80 % (owner), RD idle take 2 (row 130) with frame 2's face in place of RD's blade grey in
   // frame 1; the shadow under his hooves (columns 22–57, ending on rows 79–80)
   kril: { w: 81, h: 81, frames: 8, fps: 6, tall: true, shadow: { x: 18, w: 44, lift: 1 } },
@@ -593,8 +594,11 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // (frames 5–8) filled with the ice above (owner: "there is a gap between his back and the ice"); the shadow under its body
   duke: { w: 72, h: 72, frames: 8, fps: 6, tall: true, shadow: { x: 6, w: 70, lift: 5, ry: 8 } },
   // batch 3: take 2 (row 152, the neck cut in take 1) at 70 % (owner), RD idle take 1 raw (row 155, owner: "leviathan is good
-  // enough"); it rises out of its own water ring, so no floor shadow (as Zulrah's puddle)
-  leviathan: { w: 73, h: 77, frames: 8, fps: 6, tall: true, shadow: false },
+  // enough"); it rises out of its own water, so no floor shadow (owner: "no shadow for leviathan since he is in the water").
+  // Its pool (owner 2026-11-05: "add a puddle to leviathan like zulrahs. but make it bigger and more blue"): Zulrah's RD
+  // puddle ×1.35 recoloured to a blue ramp (`scripts/leviathan-puddle.mjs`) with one scripted ripple from the neck to the rim
+  // (`scripts/zulrah-ripples.mjs`, 24 frames: 0.9 px a frame, Zulrah's pace)
+  leviathan: { w: 73, h: 77, frames: 8, fps: 6, tall: true, shadow: false, base: { w: 80, h: 19, frames: 24, fps: 8, x: -1, y: -13 } },
   // batch 3: take 1 (row 151) at 70 % (owner), RD idle take 1 raw (row 156) at 8 fps (owner: "whisperer on 8fps is the best");
   // the shadow under her tentacles
   whisperer: { w: 37, h: 67, frames: 8, fps: 8, tall: true, shadow: { x: -3, w: 38, lift: 4, ry: 7 } },

@@ -11988,6 +11988,199 @@
       "optional": true
     },
     {
+      "name": "enemy_leviathan_base_f00",
+      "file": "enemy_leviathan_base_f00.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: the Leviathan's blue pool (owner 2026-11-05: \"add a puddle to leviathan like zulrahs. but make it bigger and more blue\"): Zulrah's RD puddle x1.35, recoloured blue (scripts/leviathan-puddle.mjs), one scripted ripple (zulrah-ripples.mjs, 24 frames)."
+    },
+    {
+      "name": "enemy_leviathan_base_f01",
+      "file": "enemy_leviathan_base_f01.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f02",
+      "file": "enemy_leviathan_base_f02.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f03",
+      "file": "enemy_leviathan_base_f03.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f04",
+      "file": "enemy_leviathan_base_f04.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f05",
+      "file": "enemy_leviathan_base_f05.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f06",
+      "file": "enemy_leviathan_base_f06.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f07",
+      "file": "enemy_leviathan_base_f07.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f08",
+      "file": "enemy_leviathan_base_f08.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f09",
+      "file": "enemy_leviathan_base_f09.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f10",
+      "file": "enemy_leviathan_base_f10.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f11",
+      "file": "enemy_leviathan_base_f11.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f12",
+      "file": "enemy_leviathan_base_f12.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f13",
+      "file": "enemy_leviathan_base_f13.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f14",
+      "file": "enemy_leviathan_base_f14.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f15",
+      "file": "enemy_leviathan_base_f15.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f16",
+      "file": "enemy_leviathan_base_f16.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f17",
+      "file": "enemy_leviathan_base_f17.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f18",
+      "file": "enemy_leviathan_base_f18.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f19",
+      "file": "enemy_leviathan_base_f19.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f20",
+      "file": "enemy_leviathan_base_f20.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f21",
+      "file": "enemy_leviathan_base_f21.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f22",
+      "file": "enemy_leviathan_base_f22.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_leviathan_base_f23",
+      "file": "enemy_leviathan_base_f23.png",
+      "w": 80,
+      "h": 19,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "enemy_duke_f00",
       "file": "enemy_duke_f00.png",
       "w": 72,
