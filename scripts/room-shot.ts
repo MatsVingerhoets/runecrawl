@@ -53,12 +53,15 @@ for (const p of content) if (p.shaft) for (const layer of Object.values(shaftLig
   const d = ((r.y + TOP) * CELL + x) * 4;
   for (let c = 0; c < 3; c++) { const v = canvas.data[d + c] / 255, l = (((r.color >> (16 - 8 * c)) & 0xff) / 255) * r.alpha; canvas.data[d + c] = Math.round(255 * (1 - (1 - v) * (1 - l))); }
 }
+const BOSS_PARTS = process.env.BOSS_PARTS; // a JSON path: the room boss's animated parts (boss + base) are written there, not drawn — the overview page plays them on top
+const live = content.filter((p) => BOSS_PARTS && p.frames && p.name.startsWith('enemy_'));
+if (BOSS_PARTS) fs.writeFileSync(BOSS_PARTS, JSON.stringify(live.map(({ name, x, y, w, h, frames, fps }) => ({ name, x, y, w, h, frames, fps }))));
 for (const p of content) {
   if (p.shadow) for (const r of groundShadow(p)) for (let x = r.x; x < r.x + r.w; x++) { // the board's floor shadow (PixiBoard)
     const d = ((r.y + TOP) * CELL + x) * 4;
     for (let c = 0; c < 3; c++) canvas.data[d + c] = Math.round(canvas.data[d + c] * (1 - GROUND_SHADOW_ALPHA));
   }
-  draw(p);
+  if (!live.includes(p)) draw(p);
 }
 if (process.env.HERO_IMG) { // a candidate character (team-characters-roster): its white background flood-filled away, feet on the hero's floor spot
   const img = PNG.sync.read(fs.readFileSync(process.env.HERO_IMG));
