@@ -618,6 +618,17 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // its own shadow under the legs, held steady from frame 4 ("thermy's shadow is dissapearing in some frames",
   // `scripts/room-boss-steady-shadow.mjs`) — so no second floor shadow
   thermy: { w: 73, h: 72, frames: 8, fps: 6, tall: true, shadow: false },
+  // batch 5 (owner 2026-11-05: "these are fucking great"), drawn on wide 2× canvases with the default recipe (rows 163–170).
+  // The Abyssal Sire from the owner's own picture (row 170), 70 %, RD idle take 1 raw (row 171); RD painted its shadow under
+  // the legs and it holds still in every frame — so no second floor shadow
+  sire: { w: 72, h: 71, frames: 8, fps: 6, tall: true, shadow: false },
+  // Grotesque Guardians → Dusk in his combined form, from the owner's picture ("its the combined form"), 70 %, idle take 2
+  // with the feet planted from frame 1 ("dusk is stomping on the floor", `scripts/room-boss-still-feet.mjs`, row 172)
+  gg: { w: 67, h: 72, frames: 8, fps: 6, tall: true, shadow: { x: 6, w: 38, lift: 1, ry: 4 } },
+  // Dagannoth Kings → Dagannoth Rex, take 3 (row 170), 70 %, RD idle take 1 raw (row 171)
+  dks: { w: 67, h: 65, frames: 8, fps: 6, tall: true, shadow: { x: 18, w: 42, lift: 2, ry: 4 } },
+  // "Callisto or Artio" → Callisto, take 1 (row 166), 60 %, RD idle take 2 raw (row 172: take 1 painted smoke + red specks)
+  bears: { w: 89, h: 66, frames: 8, fps: 6, tall: true, shadow: { x: -6, w: 94, lift: 4, ry: 6 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);

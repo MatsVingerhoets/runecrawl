@@ -11858,6 +11858,266 @@
       "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
     },
     {
+      "name": "enemy_bears_f00",
+      "file": "enemy_bears_f00.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Callisto take 1 (PROMPTS 166), 60 %, RD idle take 2 raw (row 172); 6 fps."
+    },
+    {
+      "name": "enemy_bears_f01",
+      "file": "enemy_bears_f01.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bears_f02",
+      "file": "enemy_bears_f02.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bears_f03",
+      "file": "enemy_bears_f03.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bears_f04",
+      "file": "enemy_bears_f04.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bears_f05",
+      "file": "enemy_bears_f05.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bears_f06",
+      "file": "enemy_bears_f06.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bears_f07",
+      "file": "enemy_bears_f07.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_dks_f00",
+      "file": "enemy_dks_f00.png",
+      "w": 67,
+      "h": 65,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Dagannoth Rex take 3 (PROMPTS 170), 70 %, RD idle take 1 raw (row 171); 6 fps."
+    },
+    {
+      "name": "enemy_dks_f01",
+      "file": "enemy_dks_f01.png",
+      "w": 67,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_dks_f02",
+      "file": "enemy_dks_f02.png",
+      "w": 67,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_dks_f03",
+      "file": "enemy_dks_f03.png",
+      "w": 67,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_dks_f04",
+      "file": "enemy_dks_f04.png",
+      "w": 67,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_dks_f05",
+      "file": "enemy_dks_f05.png",
+      "w": 67,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_dks_f06",
+      "file": "enemy_dks_f06.png",
+      "w": 67,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_dks_f07",
+      "file": "enemy_dks_f07.png",
+      "w": 67,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_gg_f00",
+      "file": "enemy_gg_f00.png",
+      "w": 67,
+      "h": 72,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Dusk, combined form, from the owner's image (PROMPTS 170), 70 %, idle take 2 with the feet planted from frame 1 (row 172); 6 fps."
+    },
+    {
+      "name": "enemy_gg_f01",
+      "file": "enemy_gg_f01.png",
+      "w": 67,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_gg_f02",
+      "file": "enemy_gg_f02.png",
+      "w": 67,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_gg_f03",
+      "file": "enemy_gg_f03.png",
+      "w": 67,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_gg_f04",
+      "file": "enemy_gg_f04.png",
+      "w": 67,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_gg_f05",
+      "file": "enemy_gg_f05.png",
+      "w": 67,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_gg_f06",
+      "file": "enemy_gg_f06.png",
+      "w": 67,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_gg_f07",
+      "file": "enemy_gg_f07.png",
+      "w": 67,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_sire_f00",
+      "file": "enemy_sire_f00.png",
+      "w": 72,
+      "h": 71,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Abyssal Sire from the owner's image (PROMPTS 170), 70 %, RD idle take 1 raw (row 171); 6 fps."
+    },
+    {
+      "name": "enemy_sire_f01",
+      "file": "enemy_sire_f01.png",
+      "w": 72,
+      "h": 71,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_sire_f02",
+      "file": "enemy_sire_f02.png",
+      "w": 72,
+      "h": 71,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_sire_f03",
+      "file": "enemy_sire_f03.png",
+      "w": 72,
+      "h": 71,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_sire_f04",
+      "file": "enemy_sire_f04.png",
+      "w": 72,
+      "h": 71,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_sire_f05",
+      "file": "enemy_sire_f05.png",
+      "w": 72,
+      "h": 71,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_sire_f06",
+      "file": "enemy_sire_f06.png",
+      "w": 72,
+      "h": 71,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_sire_f07",
+      "file": "enemy_sire_f07.png",
+      "w": 72,
+      "h": 71,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "enemy_thermy_f00",
       "file": "enemy_thermy_f00.png",
       "w": 73,
