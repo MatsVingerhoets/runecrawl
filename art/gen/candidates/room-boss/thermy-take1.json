@@ -1,0 +1,15 @@
+{
+ "prompt": "The Thermonuclear smoke devil from Old School RuneScape, as in the reference render: the whole creature from its top horns to its spread legs, seen from the front, a grey-purple body on a thin neck with one round hollow eye ringed in yellow, curved grey horns with bright yellow tips around the head and around a round body, short dark green legs spread out on the ground with yellow claws. All horn tips and legs fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, centred, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 96,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-thermy.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
