@@ -148,6 +148,8 @@ npx tsc -p client --noEmit
 NODE_OPTIONS=--max-old-space-size=1536 npx vitest run --root client --maxWorkers=1
 ```
 
+Shadow: `node scripts/room-boss-shadow-fit.mjs <key> <a-b> …` (the columns of each foot that stands on the floor — not a claw that hangs in the air) prints the smallest oval that passes `room-boss-shadow-check.mjs` in every frame; a boss in its own water (the Leviathan) gets `shadow: false`.
+
 Find a room with the boss (`curl -s -b /tmp/cj "http://127.0.0.1:5173/api/game?reveal=1"`, rooms whose `task.pool` starts
 with `<key>#`) and capture `http://workspace:5173/preview?scene=walk&room=<room id>` (retry until `board: true`); crop and
 zoom the room and judge the **shadow**. **The shadow rule (owner 2026-11-04, after five Hydra attempts):** one soft oval DIRECTLY under the

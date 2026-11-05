@@ -648,6 +648,326 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_whisperer_f00",
+    "w": 37,
+    "h": 67,
+    "screenW": 37,
+    "screenH": 67,
+    "note": "task-pool-04: The Whisperer 70 % (owner), RD idle take 1 raw at 8 fps (owner: \"whisperer on 8fps is the best\"), PROMPTS 151, 156."
+  },
+  {
+    "name": "enemy_whisperer_f01",
+    "w": 37,
+    "h": 67,
+    "screenW": 37,
+    "screenH": 67,
+    "note": ""
+  },
+  {
+    "name": "enemy_whisperer_f02",
+    "w": 37,
+    "h": 67,
+    "screenW": 37,
+    "screenH": 67,
+    "note": ""
+  },
+  {
+    "name": "enemy_whisperer_f03",
+    "w": 37,
+    "h": 67,
+    "screenW": 37,
+    "screenH": 67,
+    "note": ""
+  },
+  {
+    "name": "enemy_whisperer_f04",
+    "w": 37,
+    "h": 67,
+    "screenW": 37,
+    "screenH": 67,
+    "note": ""
+  },
+  {
+    "name": "enemy_whisperer_f05",
+    "w": 37,
+    "h": 67,
+    "screenW": 37,
+    "screenH": 67,
+    "note": ""
+  },
+  {
+    "name": "enemy_whisperer_f06",
+    "w": 37,
+    "h": 67,
+    "screenW": 37,
+    "screenH": 67,
+    "note": ""
+  },
+  {
+    "name": "enemy_whisperer_f07",
+    "w": 37,
+    "h": 67,
+    "screenW": 37,
+    "screenH": 67,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_f00",
+    "w": 73,
+    "h": 77,
+    "screenW": 73,
+    "screenH": 77,
+    "note": "task-pool-04: The Leviathan 70 % (owner), take 2 still, RD idle take 1 raw (owner: \"leviathan is good enough\"), PROMPTS 152, 155; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_leviathan_f01",
+    "w": 73,
+    "h": 77,
+    "screenW": 73,
+    "screenH": 77,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_f02",
+    "w": 73,
+    "h": 77,
+    "screenW": 73,
+    "screenH": 77,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_f03",
+    "w": 73,
+    "h": 77,
+    "screenW": 73,
+    "screenH": 77,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_f04",
+    "w": 73,
+    "h": 77,
+    "screenW": 73,
+    "screenH": 77,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_f05",
+    "w": 73,
+    "h": 77,
+    "screenW": 73,
+    "screenH": 77,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_f06",
+    "w": 73,
+    "h": 77,
+    "screenW": 73,
+    "screenH": 77,
+    "note": ""
+  },
+  {
+    "name": "enemy_leviathan_f07",
+    "w": 73,
+    "h": 77,
+    "screenW": 73,
+    "screenH": 77,
+    "note": ""
+  },
+  {
+    "name": "enemy_duke_f00",
+    "w": 72,
+    "h": 72,
+    "screenW": 72,
+    "screenH": 72,
+    "note": "task-pool-04: Duke Sucellus 80 % (owner), RD idle take 1 with the gap between back and ice filled with the ice above (scripts/duke-gap-fix.mjs), PROMPTS 149, 154; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_duke_f01",
+    "w": 72,
+    "h": 72,
+    "screenW": 72,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_duke_f02",
+    "w": 72,
+    "h": 72,
+    "screenW": 72,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_duke_f03",
+    "w": 72,
+    "h": 72,
+    "screenW": 72,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_duke_f04",
+    "w": 72,
+    "h": 72,
+    "screenW": 72,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_duke_f05",
+    "w": 72,
+    "h": 72,
+    "screenW": 72,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_duke_f06",
+    "w": 72,
+    "h": 72,
+    "screenW": 72,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_duke_f07",
+    "w": 72,
+    "h": 72,
+    "screenW": 72,
+    "screenH": 72,
+    "note": ""
+  },
+  {
+    "name": "enemy_muspah_f00",
+    "w": 74,
+    "h": 73,
+    "screenW": 74,
+    "screenH": 73,
+    "note": "task-pool-04: Phantom Muspah 70 % (owner), RD idle take 1 with frame 3's green glow over RD's purple in frames 4-8 (scripts/muspah-glow-fix.mjs), PROMPTS 148, 153; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_muspah_f01",
+    "w": 74,
+    "h": 73,
+    "screenW": 74,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_muspah_f02",
+    "w": 74,
+    "h": 73,
+    "screenW": 74,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_muspah_f03",
+    "w": 74,
+    "h": 73,
+    "screenW": 74,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_muspah_f04",
+    "w": 74,
+    "h": 73,
+    "screenW": 74,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_muspah_f05",
+    "w": 74,
+    "h": 73,
+    "screenW": 74,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_muspah_f06",
+    "w": 74,
+    "h": 73,
+    "screenW": 74,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_muspah_f07",
+    "w": 74,
+    "h": 73,
+    "screenW": 74,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f00",
+    "w": 101,
+    "h": 49,
+    "screenW": 101,
+    "screenH": 49,
+    "note": "task-pool-04: Vorkath at 125 % (owner 2026-11-05: \"vorkath on 125% is perfect\"), board frames scaled up nearest-neighbour like the approved mock; PROMPTS 112-113, 156 vorkath; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_vorkath_f01",
+    "w": 101,
+    "h": 49,
+    "screenW": 101,
+    "screenH": 49,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f02",
+    "w": 101,
+    "h": 49,
+    "screenW": 101,
+    "screenH": 49,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f03",
+    "w": 101,
+    "h": 49,
+    "screenW": 101,
+    "screenH": 49,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f04",
+    "w": 101,
+    "h": 49,
+    "screenW": 101,
+    "screenH": 49,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f05",
+    "w": 101,
+    "h": 49,
+    "screenW": 101,
+    "screenH": 49,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f06",
+    "w": 101,
+    "h": 49,
+    "screenW": 101,
+    "screenH": 49,
+    "note": ""
+  },
+  {
+    "name": "enemy_vorkath_f07",
+    "w": 101,
+    "h": 49,
+    "screenW": 101,
+    "screenH": 49,
+    "note": ""
+  },
+  {
     "name": "enemy_kbd_f00",
     "w": 101,
     "h": 56,
@@ -1461,70 +1781,6 @@
     "h": 14,
     "screenW": 60,
     "screenH": 14,
-    "note": ""
-  },
-  {
-    "name": "enemy_vorkath_f00",
-    "w": 81,
-    "h": 39,
-    "screenW": 81,
-    "screenH": 39,
-    "note": "task-pool-04: Vorkath, the first Monster Room boss (owner approved 2026-11-03) — RD rd_advanced_animation__idle (PROMPTS row 113) on the approved still (row 112), raw frames with the stray mouth pixels fixed (scripts/vorkath-idle-fix.mjs), cut by scripts/room-boss-install.mjs; 6 fps (owner)."
-  },
-  {
-    "name": "enemy_vorkath_f01",
-    "w": 81,
-    "h": 39,
-    "screenW": 81,
-    "screenH": 39,
-    "note": ""
-  },
-  {
-    "name": "enemy_vorkath_f02",
-    "w": 81,
-    "h": 39,
-    "screenW": 81,
-    "screenH": 39,
-    "note": ""
-  },
-  {
-    "name": "enemy_vorkath_f03",
-    "w": 81,
-    "h": 39,
-    "screenW": 81,
-    "screenH": 39,
-    "note": ""
-  },
-  {
-    "name": "enemy_vorkath_f04",
-    "w": 81,
-    "h": 39,
-    "screenW": 81,
-    "screenH": 39,
-    "note": ""
-  },
-  {
-    "name": "enemy_vorkath_f05",
-    "w": 81,
-    "h": 39,
-    "screenW": 81,
-    "screenH": 39,
-    "note": ""
-  },
-  {
-    "name": "enemy_vorkath_f06",
-    "w": 81,
-    "h": 39,
-    "screenW": 81,
-    "screenH": 39,
-    "note": ""
-  },
-  {
-    "name": "enemy_vorkath_f07",
-    "w": 81,
-    "h": 39,
-    "screenW": 81,
-    "screenH": 39,
     "note": ""
   },
   {

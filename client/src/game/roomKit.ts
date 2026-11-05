@@ -529,7 +529,8 @@ export const ROOM_BOSS_WIDE_W = FLOOR_RECT.w - 24;
  * `shadow` places its floor shadow (SHADOW_FOOT: columns + `lift`) when the whole width at the bottom row is not right. */
 export interface RoomBossArt {
   w: number; h: number; frames: number; fps: number;
-  shadow?: { x: number; w: number; lift?: number; ry?: number };
+  /** `false`: no floor shadow (a boss that rises out of its own water ring, the Leviathan) */
+  shadow?: { x: number; w: number; lift?: number; ry?: number } | false;
   /** may be taller than ROOM_BOSS_MAX, up to ROOM_BOSS_TALL_H (over the top wall) */
   tall?: true;
   /** may be wider than ROOM_BOSS_MAX, up to ROOM_BOSS_WIDE_W (onto the floor beside the content area) */
@@ -541,8 +542,11 @@ export interface RoomBossArt {
 /** task-pool-04: the approved room bosses, keyed by the pool's boss key (the task's `pool` id before '#'). One line per boss. */
 export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // owner 2026-11-03: still (PROMPTS row 112), raw RD idle at 6 fps (row 113, stray mouth pixels fixed); shadow the whole
-  // width, centred on its feet (rows 35–36) — "too low and not spanning over it full width" → "this is exactly right"
-  vorkath: { w: 81, h: 39, frames: 8, fps: 6, shadow: { x: 0, w: 81, lift: 3 } },
+  // width, centred on its feet (rows 35–36) — "too low and not spanning over it full width" → "this is exactly right".
+  // 2026-11-05 (owner: "i feel like he is small compared to the other" → "vorkath on 125% is perfect"): the board frames scaled
+  // up to 125 % (nearest-neighbour, as the approved mock), `wide`; one oval under all four feet in every frame
+  // (`scripts/room-boss-shadow-fit.mjs`, the back foot stands higher)
+  vorkath: { w: 101, h: 49, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: -5, w: 106, lift: 10, ry: 13 } },
   // owner 2026-11-03: still at 90 % with the chest hole filled (PROMPTS 116, 118 fix), raw RD idle (row 119); 6 fps like every
   // boss ("lets go with 6fps for all bosses"); rises over the top wall; no shadow — it stands in its swamp puddle (RD row
   // 118, no outline) with one big scripted ripple ring (row 119 ripples 2: "that is so good")
@@ -580,6 +584,19 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // the frames to 101 px, past the content area's 92 (`wide`: x 30–131, on the floor). The shadow is one oval under the
   // whole lower body (columns 10–94), measured so all four feet stand on it in every frame
   kbd: { w: 101, h: 56, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: 12, w: 80, lift: 5, ry: 8 } },
+  // batch 3 (2026-11-05): take 1 (row 148, despecked) at 70 % (owner), RD idle take 1 (row 153) with frame 3's green head glow
+  // over RD's purple blob in frames 4–8 (owner: "needs to be fixed with the colors, the animation is fine"); it stands on its
+  // two claws, the shadow under them and its belly (the left claw hangs in the air)
+  muspah: { w: 74, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 31, w: 40, lift: 8, ry: 10 } },
+  // batch 3: take 1 (row 149) at 80 % (owner), RD idle take 1 (row 154) with the see-through gap between its back and the ice
+  // (frames 5–8) filled with the ice above (owner: "there is a gap between his back and the ice"); the shadow under its body
+  duke: { w: 72, h: 72, frames: 8, fps: 6, tall: true, shadow: { x: 6, w: 70, lift: 5, ry: 8 } },
+  // batch 3: take 2 (row 152, the neck cut in take 1) at 70 % (owner), RD idle take 1 raw (row 155, owner: "leviathan is good
+  // enough"); it rises out of its own water ring, so no floor shadow (as Zulrah's puddle)
+  leviathan: { w: 73, h: 77, frames: 8, fps: 6, tall: true, shadow: false },
+  // batch 3: take 1 (row 151) at 70 % (owner), RD idle take 1 raw (row 156) at 8 fps (owner: "whisperer on 8fps is the best");
+  // the shadow under her tentacles
+  whisperer: { w: 37, h: 67, frames: 8, fps: 8, tall: true, shadow: { x: -3, w: 38, lift: 4, ry: 7 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
@@ -731,7 +748,7 @@ export const SPECIAL_DECOR: Partial<Record<RoomKindLike, readonly { name: string
  * room-types-17 (owner 2026-10-17: the shrine "on the floor is a bit weird"): objects that stand straight on the floor get a
  * floor shadow drawn by the board (never baked into the RD art). The old anvil (content_anvil_01) carries its own under its slab.
  */
-export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_mimic_06_f00', 'content_mimic_06', 'content_chest_05', 'content_chest_open_06', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_crypt_02', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04', ...ROOM_BOSSES]);
+export const GROUND_SHADOW: ReadonlySet<string> = new Set(['content_mimic_06_f00', 'content_mimic_06', 'content_chest_05', 'content_chest_open_06', 'content_chest_04', 'content_chest_03', 'content_chest_02', 'content_shrine_01', 'content_shrine_f00', 'content_altar_01', 'content_vault_02', 'content_hall_01', 'content_crypt_01', 'content_crypt_02', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04', ...[...ROOM_BOSSES].filter((n) => ROOM_BOSS_ART[n.replace(/^enemy_|_f00$/g, '')]?.shadow !== false)]);
 export const GROUND_SHADOW_ALPHA = 0.4;
 /**
  * crypt-06 (owner 2026-10-18: the crypt room "feels lackluster"): a centre subject that sets its room's light. The board

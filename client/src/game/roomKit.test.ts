@@ -283,6 +283,11 @@ describe('content placement rules (ticket 4)', () => {
       expect(inside(r, ROOM_BOSSES.has(name) ? slotRect(slot, slot.maxW, slot.maxH) : slotBounds(slot))).toBe(true);
     }
   });
+  it('task-pool-04: a room boss with `shadow: false` gets no floor shadow; the others do', () => {
+    const levi = roomBossFrames('leviathan')[0]!, duke = roomBossFrames('duke')[0]!;
+    expect(contentParts({ kind: 'task', enemy: levi }, [levi]).find((p) => p.name === levi)?.shadow).toBeUndefined();
+    expect(contentParts({ kind: 'task', enemy: duke }, [duke]).find((p) => p.name === duke)?.shadow).toBe(true);
+  });
   it('task-pool-04: a room boss with a base prop stands in it — the prop first (under it), looping, against the boss rect', () => {
     const boss = roomBossFrames('zulrah')[0]!, under = roomBossBaseFrames('zulrah');
     const [b, e] = contentParts({ kind: 'task', enemy: boss }, [boss]);
