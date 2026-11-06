@@ -160,7 +160,7 @@ off below it. Never shapes traced along the body, never a narrow oval under one 
 `node scripts/room-boss-shadow-check.mjs art/gen/enemy_<key>_f00.png '<shadow json>' <foot cols a-b> …` must print `ok` for
 every foot (every floor pixel around each foot inside the oval — Hydra's v6 "looked fine" to me and left 19 back-foot pixels
 outside). Then judge it on the capture: it sits where the feet stand and spans the body (`shadow: { x, w, lift }` — `lift`
-raises it when only claw tips reach the bottom row). Vorkath's approved shadow: full width, lift 3.
+raises it when only claw tips reach the bottom row). Vorkath's approved shadow: full width, lift 3. Many-legged bosses (spiders, scorpions): give `room-boss-shadow-fit.mjs` EVERY leg tip, the back legs that end higher up included — fitting only the lowest rows left Venenatis' and Scorpia's back legs off the shadow (owner 2026-11-06: "looks weird").
 
 ## 5. Close out
 
