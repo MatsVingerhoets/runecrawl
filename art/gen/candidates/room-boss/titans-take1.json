@@ -1,0 +1,6 @@
+{
+ "prompt": "The Royal Titans from Old School RuneScape, two giants standing side by side as in the reference render, both the same height, facing the viewer: on the left Branda the Fire Queen, dark red-brown skin, a golden yellow chest plate, dark spiked shoulders and crown with a tall pale flame, holding a twisted dark staff with a golden flame on top; on the right Eldric the Ice King, pale icy blue all over, a spiked ice crown and beard, a curved ice staff in his right hand. Both whole from crowns to feet, staffs fully inside the image, empty space on every side. The render only shows their look; do not copy the 3D shading. Draw them in the clean bold-outlined pixel style of the two small characters, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default", "width": 144, "height": 112, "num_images": 1,
+ "remove_bg": true, "return_non_bg_removed": true, "bypass_prompt_expansion": true,
+ "reference_images": ["@osrs-titans.png", "@../warden/style-ref-thurgo.png", "@../warden/style-ref-duradel.png"]
+}
