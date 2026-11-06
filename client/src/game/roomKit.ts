@@ -640,6 +640,10 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   scorpia: { w: 89, h: 66, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 98, lift: 7, ry: 13 } },
   // the Crazy archaeologist, idle take 1 with a 2-px trouser speck painted over (frame 6)
   crazyarch: { w: 49, h: 64, frames: 8, fps: 6, tall: true, shadow: { x: -1, w: 50, lift: 1, ry: 4 } },
+  // batch 7 (owner 2026-11-06: "continue for royal titans i want both to show"): Branda + Eldric in one sprite from both
+  // wiki renders side by side (`scripts/room-boss-pair-ref.mjs`, row 176), 64 %; RD idle take 1 raw ("i like this one more
+  // in 6fps", row 177); one flat shadow under both pairs of feet and staffs
+  titans: { w: 90, h: 72, frames: 8, fps: 6, tall: true, shadow: { x: 0, w: 90, lift: 2, ry: 5 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
