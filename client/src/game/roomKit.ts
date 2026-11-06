@@ -634,7 +634,8 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   skeletons: { w: 73, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 66, lift: 3, ry: 6 } },
   // Spiders → Venenatis; RD's idle shrank it and swapped colours, so the idle is the still breathing with RD's own offsets
   // (`scripts/room-boss-breathe.mjs`, as Araxxor)
-  spiders: { w: 92, h: 50, frames: 8, fps: 6, tall: true, shadow: { x: 2, w: 88, lift: 0, ry: 3 } },
+  // shadow under all eight leg tips, the back legs included (owner: "his back legs are not on it so it looks weird")
+  spiders: { w: 92, h: 50, frames: 8, fps: 6, tall: true, shadow: { x: -2, w: 96, lift: 7, ry: 12 } },
   scorpia: { w: 89, h: 66, frames: 8, fps: 6, tall: true, shadow: { x: 10, w: 70, lift: 4, ry: 7 } },
   // the Crazy archaeologist, idle take 1 with a 2-px trouser speck painted over (frame 6)
   crazyarch: { w: 49, h: 64, frames: 8, fps: 6, tall: true, shadow: { x: -1, w: 50, lift: 1, ry: 4 } },
