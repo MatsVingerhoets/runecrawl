@@ -1,0 +1,11 @@
+{
+ "prompt": "Vet'ion, a skeleton in a purple hooded robe, breathing slowly and menacingly: only his upper body moves, his robed chest rises and falls a little and his skull dips a little; his hands keep the staff and the shield still; his legs and bony feet do not move at all and keep the same pose, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 93,
+ "height": 96,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@skeletons-anim-in.png",
+ "input_palette": "@skeletons-anim-palette.png"
+}
