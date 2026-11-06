@@ -1,0 +1,11 @@
+{
+ "prompt": "Scorpia, a giant grey scorpion, breathing slowly and menacingly: its curled tail sways slowly, its sting dips a little, its pincers open and close a little; its thin legs keep the same pose and stay planted in the same place, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 113,
+ "height": 90,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@scorpia-anim-in.png",
+ "input_palette": "@scorpia-anim-palette.png"
+}

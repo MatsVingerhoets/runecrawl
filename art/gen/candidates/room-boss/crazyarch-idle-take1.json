@@ -1,0 +1,11 @@
+{
+ "prompt": "The Crazy archaeologist, a bearded man in a fedora, breathing slowly: his chest rises and falls a little, his head nods a little over his book; his hands keep holding the book, his two boots keep the same pose in the same place, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 72,
+ "height": 85,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@crazyarch-anim-in.png",
+ "input_palette": "@crazyarch-anim-palette.png"
+}

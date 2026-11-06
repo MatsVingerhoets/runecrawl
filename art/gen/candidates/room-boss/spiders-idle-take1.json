@@ -1,0 +1,11 @@
+{
+ "prompt": "Venenatis, a giant dark brown spider with red bands, breathing slowly and menacingly: only its body and big abdomen rise and fall a little and its fangs twitch; all eight long legs keep the same pose and their tips stay planted in the same place, clean outlines, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 116,
+ "height": 74,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@spiders-anim-in.png",
+ "input_palette": "@spiders-anim-palette.png"
+}
