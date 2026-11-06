@@ -11858,6 +11858,266 @@
       "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
     },
     {
+      "name": "enemy_crazyarch_f00",
+      "file": "enemy_crazyarch_f00.png",
+      "w": 49,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Crazy archaeologist for crazyarch (60 %, idle take 1 + trouser speck fix, owner approved 2026-11-06), PROMPTS 173–174; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_crazyarch_f01",
+      "file": "enemy_crazyarch_f01.png",
+      "w": 49,
+      "h": 64,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_crazyarch_f02",
+      "file": "enemy_crazyarch_f02.png",
+      "w": 49,
+      "h": 64,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_crazyarch_f03",
+      "file": "enemy_crazyarch_f03.png",
+      "w": 49,
+      "h": 64,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_crazyarch_f04",
+      "file": "enemy_crazyarch_f04.png",
+      "w": 49,
+      "h": 64,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_crazyarch_f05",
+      "file": "enemy_crazyarch_f05.png",
+      "w": 49,
+      "h": 64,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_crazyarch_f06",
+      "file": "enemy_crazyarch_f06.png",
+      "w": 49,
+      "h": 64,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_crazyarch_f07",
+      "file": "enemy_crazyarch_f07.png",
+      "w": 49,
+      "h": 64,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_scorpia_f00",
+      "file": "enemy_scorpia_f00.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Scorpia (60 %, idle take 1 RD raw, owner approved 2026-11-06), PROMPTS 173–174; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_scorpia_f01",
+      "file": "enemy_scorpia_f01.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_scorpia_f02",
+      "file": "enemy_scorpia_f02.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_scorpia_f03",
+      "file": "enemy_scorpia_f03.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_scorpia_f04",
+      "file": "enemy_scorpia_f04.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_scorpia_f05",
+      "file": "enemy_scorpia_f05.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_scorpia_f06",
+      "file": "enemy_scorpia_f06.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_scorpia_f07",
+      "file": "enemy_scorpia_f07.png",
+      "w": 89,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_spiders_f00",
+      "file": "enemy_spiders_f00.png",
+      "w": 92,
+      "h": 50,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Venenatis for spiders (47 %, idle built from the still with RD's offsets, owner approved 2026-11-06), PROMPTS 173–174; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_spiders_f01",
+      "file": "enemy_spiders_f01.png",
+      "w": 92,
+      "h": 50,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_spiders_f02",
+      "file": "enemy_spiders_f02.png",
+      "w": 92,
+      "h": 50,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_spiders_f03",
+      "file": "enemy_spiders_f03.png",
+      "w": 92,
+      "h": 50,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_spiders_f04",
+      "file": "enemy_spiders_f04.png",
+      "w": 92,
+      "h": 50,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_spiders_f05",
+      "file": "enemy_spiders_f05.png",
+      "w": 92,
+      "h": 50,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_spiders_f06",
+      "file": "enemy_spiders_f06.png",
+      "w": 92,
+      "h": 50,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_spiders_f07",
+      "file": "enemy_spiders_f07.png",
+      "w": 92,
+      "h": 50,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_skeletons_f00",
+      "file": "enemy_skeletons_f00.png",
+      "w": 73,
+      "h": 73,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Vet'ion for skeletons (70 %, idle take 2 RD raw, owner approved 2026-11-06), PROMPTS 173–174; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_skeletons_f01",
+      "file": "enemy_skeletons_f01.png",
+      "w": 73,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_skeletons_f02",
+      "file": "enemy_skeletons_f02.png",
+      "w": 73,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_skeletons_f03",
+      "file": "enemy_skeletons_f03.png",
+      "w": 73,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_skeletons_f04",
+      "file": "enemy_skeletons_f04.png",
+      "w": 73,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_skeletons_f05",
+      "file": "enemy_skeletons_f05.png",
+      "w": 73,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_skeletons_f06",
+      "file": "enemy_skeletons_f06.png",
+      "w": 73,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_skeletons_f07",
+      "file": "enemy_skeletons_f07.png",
+      "w": 73,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "enemy_bears_f00",
       "file": "enemy_bears_f00.png",
       "w": 89,

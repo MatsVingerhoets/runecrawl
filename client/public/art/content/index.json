@@ -648,6 +648,262 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_crazyarch_f00",
+    "w": 49,
+    "h": 64,
+    "screenW": 49,
+    "screenH": 64,
+    "note": "task-pool-04: Crazy archaeologist for crazyarch (60 %, idle take 1 + trouser speck fix, owner approved 2026-11-06), PROMPTS 173–174; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_crazyarch_f01",
+    "w": 49,
+    "h": 64,
+    "screenW": 49,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_crazyarch_f02",
+    "w": 49,
+    "h": 64,
+    "screenW": 49,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_crazyarch_f03",
+    "w": 49,
+    "h": 64,
+    "screenW": 49,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_crazyarch_f04",
+    "w": 49,
+    "h": 64,
+    "screenW": 49,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_crazyarch_f05",
+    "w": 49,
+    "h": 64,
+    "screenW": 49,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_crazyarch_f06",
+    "w": 49,
+    "h": 64,
+    "screenW": 49,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_crazyarch_f07",
+    "w": 49,
+    "h": 64,
+    "screenW": 49,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_scorpia_f00",
+    "w": 89,
+    "h": 66,
+    "screenW": 89,
+    "screenH": 66,
+    "note": "task-pool-04: Scorpia (60 %, idle take 1 RD raw, owner approved 2026-11-06), PROMPTS 173–174; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_scorpia_f01",
+    "w": 89,
+    "h": 66,
+    "screenW": 89,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_scorpia_f02",
+    "w": 89,
+    "h": 66,
+    "screenW": 89,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_scorpia_f03",
+    "w": 89,
+    "h": 66,
+    "screenW": 89,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_scorpia_f04",
+    "w": 89,
+    "h": 66,
+    "screenW": 89,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_scorpia_f05",
+    "w": 89,
+    "h": 66,
+    "screenW": 89,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_scorpia_f06",
+    "w": 89,
+    "h": 66,
+    "screenW": 89,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_scorpia_f07",
+    "w": 89,
+    "h": 66,
+    "screenW": 89,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_spiders_f00",
+    "w": 92,
+    "h": 50,
+    "screenW": 92,
+    "screenH": 50,
+    "note": "task-pool-04: Venenatis for spiders (47 %, idle built from the still with RD's offsets, owner approved 2026-11-06), PROMPTS 173–174; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_spiders_f01",
+    "w": 92,
+    "h": 50,
+    "screenW": 92,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_spiders_f02",
+    "w": 92,
+    "h": 50,
+    "screenW": 92,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_spiders_f03",
+    "w": 92,
+    "h": 50,
+    "screenW": 92,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_spiders_f04",
+    "w": 92,
+    "h": 50,
+    "screenW": 92,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_spiders_f05",
+    "w": 92,
+    "h": 50,
+    "screenW": 92,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_spiders_f06",
+    "w": 92,
+    "h": 50,
+    "screenW": 92,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_spiders_f07",
+    "w": 92,
+    "h": 50,
+    "screenW": 92,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_skeletons_f00",
+    "w": 73,
+    "h": 73,
+    "screenW": 73,
+    "screenH": 73,
+    "note": "task-pool-04: Vet'ion for skeletons (70 %, idle take 2 RD raw, owner approved 2026-11-06), PROMPTS 173–174; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_skeletons_f01",
+    "w": 73,
+    "h": 73,
+    "screenW": 73,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_skeletons_f02",
+    "w": 73,
+    "h": 73,
+    "screenW": 73,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_skeletons_f03",
+    "w": 73,
+    "h": 73,
+    "screenW": 73,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_skeletons_f04",
+    "w": 73,
+    "h": 73,
+    "screenW": 73,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_skeletons_f05",
+    "w": 73,
+    "h": 73,
+    "screenW": 73,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_skeletons_f06",
+    "w": 73,
+    "h": 73,
+    "screenW": 73,
+    "screenH": 73,
+    "note": ""
+  },
+  {
+    "name": "enemy_skeletons_f07",
+    "w": 73,
+    "h": 73,
+    "screenW": 73,
+    "screenH": 73,
+    "note": ""
+  },
+  {
     "name": "enemy_bears_f00",
     "w": 89,
     "h": 66,

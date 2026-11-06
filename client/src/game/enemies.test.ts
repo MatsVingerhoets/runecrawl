@@ -29,6 +29,10 @@ describe('enemySpriteFor (task-pool-04)', () => {
     expect(enemySpriteFor({ pool: 'gg#1' })).toBe('enemy_gg_f00');
     expect(enemySpriteFor({ pool: 'dks#1' })).toBe('enemy_dks_f00');
     expect(enemySpriteFor({ pool: 'bears#1' })).toBe('enemy_bears_f00');
+    expect(enemySpriteFor({ pool: 'skeletons#1' })).toBe('enemy_skeletons_f00');
+    expect(enemySpriteFor({ pool: 'spiders#1' })).toBe('enemy_spiders_f00');
+    expect(enemySpriteFor({ pool: 'scorpia#1' })).toBe('enemy_scorpia_f00');
+    expect(enemySpriteFor({ pool: 'crazyarch#1' })).toBe('enemy_crazyarch_f00');
   });
   it('bosses without art yet and multi-boss rooms show none; the old placeholder monsters still read the title', () => {
     expect(enemySpriteFor({ title: 'Nex: 3 Nex uniques', pool: 'nex#1' })).toBeUndefined();

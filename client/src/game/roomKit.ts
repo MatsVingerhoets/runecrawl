@@ -629,6 +629,15 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   dks: { w: 67, h: 65, frames: 8, fps: 6, tall: true, shadow: { x: 18, w: 42, lift: 2, ry: 4 } },
   // "Callisto or Artio" → Callisto, take 1 (row 166), 60 %, RD idle take 2 raw (row 172: take 1 painted smoke + red specks)
   bears: { w: 89, h: 66, frames: 8, fps: 6, tall: true, shadow: { x: -6, w: 94, lift: 4, ry: 6 } },
+  // batch 6 (owner 2026-11-06: "vetion 70, venenatis 47, scorpia 60 and crazy arch 60"; idles "use the idle raw. the rest is
+  // also approved", rows 173–174). Skeletons → Vet'ion, idle take 2 RD raw (the owner kept the raw over the planted feet)
+  skeletons: { w: 73, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 66, lift: 3, ry: 6 } },
+  // Spiders → Venenatis; RD's idle shrank it and swapped colours, so the idle is the still breathing with RD's own offsets
+  // (`scripts/room-boss-breathe.mjs`, as Araxxor)
+  spiders: { w: 92, h: 50, frames: 8, fps: 6, tall: true, shadow: { x: 2, w: 88, lift: 0, ry: 3 } },
+  scorpia: { w: 89, h: 66, frames: 8, fps: 6, tall: true, shadow: { x: 10, w: 70, lift: 4, ry: 7 } },
+  // the Crazy archaeologist, idle take 1 with a 2-px trouser speck painted over (frame 6)
+  crazyarch: { w: 49, h: 64, frames: 8, fps: 6, tall: true, shadow: { x: -1, w: 50, lift: 1, ry: 4 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
