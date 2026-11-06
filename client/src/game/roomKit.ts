@@ -636,8 +636,8 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // (`scripts/room-boss-breathe.mjs`, as Araxxor)
   // shadow under all eight leg tips, the back legs included (owner: "his back legs are not on it so it looks weird")
   spiders: { w: 92, h: 50, frames: 8, fps: 6, tall: true, shadow: { x: -2, w: 96, lift: 7, ry: 12 } },
-  // shadow under the lower claw and every leg tip, the back legs included (owner: "skorpia's shadow is also too little")
-  scorpia: { w: 89, h: 66, frames: 8, fps: 6, tall: true, shadow: { x: 12, w: 82, lift: 6, ry: 10 } },
+  // shadow under the lower claw and every leg tip, the back legs included (owner: "skorpia's shadow is also too little"; then "it needs to be bigger, his left back leg is not on it": past the rear leg tip)
+  scorpia: { w: 89, h: 66, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 98, lift: 7, ry: 13 } },
   // the Crazy archaeologist, idle take 1 with a 2-px trouser speck painted over (frame 6)
   crazyarch: { w: 49, h: 64, frames: 8, fps: 6, tall: true, shadow: { x: -1, w: 50, lift: 1, ry: 4 } },
 };
