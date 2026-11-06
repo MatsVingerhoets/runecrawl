@@ -1,0 +1,11 @@
+{
+ "prompt": "Two giants, a fire queen and an ice king, standing side by side and breathing slowly and menacingly: only their upper bodies move, their chests rise and fall a little and the fire queen's flame flickers like fire; both hold their staffs still; their legs and feet do not move at all and keep the same pose, the bodies do not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 115,
+ "height": 94,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@titans-anim-in.png",
+ "input_palette": "@titans-anim-palette.png"
+}
