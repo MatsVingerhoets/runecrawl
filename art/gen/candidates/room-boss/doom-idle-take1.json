@@ -1,0 +1,11 @@
+{
+ "prompt": "A small red demon between two huge red fanged heads, breathing slowly and menacingly: the demon's chest rises and falls a little and its golden eye glows, the two big heads open and close their jaws a little; the staff and the bottom of the heads stay planted in the same place, nothing moves sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 110,
+ "height": 82,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@doom-anim-in.png",
+ "input_palette": "@doom-anim-palette.png"
+}
