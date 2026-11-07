@@ -1,0 +1,11 @@
+{
+ "prompt": "The Corrupted Hunllef, a crouching red crystal beast, breathing slowly and menacingly: its body rises and falls a little, its crystal tail sways a little and its head dips a little; its four legs and clawed feet do not move at all and keep the same pose, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 119,
+ "height": 81,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@cg-anim-in.png",
+ "input_palette": "@cg-anim-palette.png"
+}
