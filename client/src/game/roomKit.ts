@@ -525,12 +525,15 @@ export const ROOM_BOSS_TALL_H = CONTENT_AREA.y + CONTENT_AREA.h + 16;
 /** Wide bosses (`wide` in ROOM_BOSS_ART) may run past the content area onto the floor (King Black Dragon's wings spread
  * its idle to 101 px): up to this width on the same centre, 12 px clear of each side wall (x 28–132). */
 export const ROOM_BOSS_WIDE_W = FLOOR_RECT.w - 24;
+/** Where a floor shadow sits under a sprite: its columns (x, w), `lift` rows above the bottom edge, `ry` its depth. */
+export interface ShadowFoot { x: number; w: number; lift?: number; ry?: number }
 /** A Monster Room boss's board art (`.claude/skills/room-boss-sprite`): frames `enemy_<key>_f00…` of w × h, looped at `fps`;
- * `shadow` places its floor shadow (SHADOW_FOOT: columns + `lift`) when the whole width at the bottom row is not right. */
+ * `shadow` places its floor shadow (SHADOW_FOOT: columns + `lift`) when the whole width at the bottom row is not right; a list
+ * gives a room with two figures one shadow each (Royal Titans). */
 export interface RoomBossArt {
   w: number; h: number; frames: number; fps: number;
   /** `false`: no floor shadow (a boss that rises out of its own water ring, the Leviathan) */
-  shadow?: { x: number; w: number; lift?: number; ry?: number } | false;
+  shadow?: ShadowFoot | readonly ShadowFoot[] | false;
   /** may be taller than ROOM_BOSS_MAX, up to ROOM_BOSS_TALL_H (over the top wall) */
   tall?: true;
   /** may be wider than ROOM_BOSS_MAX, up to ROOM_BOSS_WIDE_W (onto the floor beside the content area) */
@@ -642,8 +645,8 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   crazyarch: { w: 49, h: 64, frames: 8, fps: 6, tall: true, shadow: { x: -1, w: 50, lift: 1, ry: 4 } },
   // batch 7 (owner 2026-11-06: "continue for royal titans i want both to show"): Branda + Eldric in one sprite from both
   // wiki renders side by side (`scripts/room-boss-pair-ref.mjs`, row 176), 64 %; RD idle take 1 raw ("i like this one more
-  // in 6fps", row 177); one flat shadow under both pairs of feet and staffs
-  titans: { w: 90, h: 72, frames: 8, fps: 6, tall: true, shadow: { x: 0, w: 90, lift: 2, ry: 5 } },
+  // in 6fps", row 177); a shadow under each titan, feet + staff ("2 seperate shadows work better than one big one")
+  titans: { w: 90, h: 72, frames: 8, fps: 6, tall: true, shadow: [{ x: 2, w: 34, lift: 1, ry: 4 }, { x: 51, w: 34, lift: 1, ry: 4 }] },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
@@ -874,7 +877,7 @@ export function roomLight(light: RoomLight, p: Rect, step = 0, doors: Doors = AL
  * its whole width. The anvil stands on its feet (columns 15–42 of 50); its horn hangs in the air to the left
  * (owner 2026-10-17: the shadow under the whole sprite "is not aligned with it at all").
  */
-export const SHADOW_FOOT: Readonly<Record<string, { x: number; w: number; lift?: number; ry?: number }>> = {
+export const SHADOW_FOOT: Readonly<Record<string, ShadowFoot | readonly ShadowFoot[]>> = {
   content_anvil_04: { x: 15, w: 28 },
   ...Object.fromEntries(ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.shadow).map((k) => [roomBossFrames(k)[0]!, ROOM_BOSS_ART[k]!.shadow!])), // task-pool-04
 };
@@ -922,7 +925,10 @@ function contourShadow(p: Rect, cols: readonly (readonly number[])[]): Rect[] {
 export function groundShadow(p: Rect & { name?: string }): Rect[] {
   const edges = p.name && SHADOW_EDGES[p.name];
   if (edges) return contourShadow(p, edges);
-  const foot: { x: number; w: number; lift?: number; ry?: number } = (p.name && SHADOW_FOOT[p.name]) || { x: 0, w: p.w };
+  const feet = (p.name && SHADOW_FOOT[p.name]) || { x: 0, w: p.w };
+  return Array.isArray(feet) ? feet.flatMap((f: ShadowFoot) => ovalShadow(p, f)) : ovalShadow(p, feet as ShadowFoot);
+}
+function ovalShadow(p: Rect, foot: ShadowFoot): Rect[] {
   // `ry`: a deeper oval centred `lift` rows up, for a creature whose feet stand at different depths (Hydra: its back foot
   // ends 11 rows above its front foot)
   const rx = foot.w / 2 + 2, ry = foot.ry ?? 3, up = foot.ry ?? 2, cx = p.x + foot.x + foot.w / 2, cy = p.y + p.h - 1 - (foot.lift ?? 0);

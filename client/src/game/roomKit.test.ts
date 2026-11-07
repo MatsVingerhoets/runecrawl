@@ -188,6 +188,11 @@ describe('resolveContent / configParts (ticket 10: data-driven room content)', (
     for (const r of under) expect(r.x + r.w / 2).toBeCloseTo(anvil.x + 15 + 28 / 2, 0);
     expect(Math.min(...under.map((r) => r.x))).toBeGreaterThanOrEqual(anvil.x + 15 - 2);
     expect(Math.max(...under.map((r) => r.x + r.w))).toBeLessThanOrEqual(anvil.x + 15 + 28 + 2);
+    // the Royal Titans: a shadow under each titan, with floor between them (owner: "2 seperate shadows")
+    const titans = { name: 'enemy_titans_f00', x: 0, y: 0, w: 90, h: 72 };
+    const pair = groundShadow(titans), left = pair.filter((r) => r.x + r.w / 2 < 45), right = pair.filter((r) => r.x + r.w / 2 >= 45);
+    expect(left.length).toBeGreaterThan(0); expect(right.length).toBeGreaterThan(0);
+    expect(Math.max(...left.map((r) => r.x + r.w))).toBeLessThan(Math.min(...right.map((r) => r.x)));
     // the shrine's candle flames loop once its frames exist, with the same shadow and slot as the still
     expect(configParts(resolveContent({ kind: 'shrine' }, [...ART, 'content_shrine_01', 'content_shrine_f00'], 'Shrine'))).toEqual([expect.objectContaining({ name: 'content_shrine_f00', frames: SHRINE_FRAMES, fps: SHRINE_FPS, shadow: true, ...slotRect(CONTENT_SLOTS.primary, 38, 36) })]);
     // the Blood Altar: an object on the primary slot with the board shadow
