@@ -4,7 +4,9 @@
 // still, with RD's motion copied: the body (inside <polygon>) moves down by that frame's offset — RD's own, measured from
 // its take — and the shift fades out over <falloff> px from the body, so the legs bend a little and their tips stay planted.
 // Each output pixel is a still pixel (nearest, vertical only): no new colours, no resampling.
-// Usage: node scripts/room-boss-breathe.mjs <still.png> <out-sheet.png> <cols> <offsets d1,d2,…> <falloff> <x,y x,y …>
+// DOWN=1 (Doom of Mokhaiotl, owner 2026-11-07: "the shield stretches"): the shift fades only DOWNWARD from the body (the
+// legs under it), never sideways — parts beside the body (Doom's two shields) stay rigid.
+// Usage: [DOWN=1] node scripts/room-boss-breathe.mjs <still.png> <out-sheet.png> <cols> <offsets d1,d2,…> <falloff> <x,y x,y …>
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -17,6 +19,11 @@ const segDist = (x, y, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay
 const weight = new Float32Array(W * H); // 1 in the body, fading to 0 at <falloff> px out
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
   if (inside(x, y)) { weight[y * W + x] = 1; continue; }
+  if (process.env.DOWN) {
+    let b = -1; for (let yy = y - 1; yy >= 0; yy--) if (inside(x, yy)) { b = yy; break; }
+    weight[y * W + x] = b < 0 ? 0 : Math.max(0, 1 - (y - b) / fall);
+    continue;
+  }
   let d = Infinity; for (let i = 0; i < poly.length; i++) d = Math.min(d, segDist(x, y, poly[i], poly[(i + 1) % poly.length]));
   weight[y * W + x] = Math.max(0, 1 - d / fall);
 }
