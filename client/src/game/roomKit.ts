@@ -668,6 +668,10 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // The Hueycoatl at 60 % (owner 2026-11-07: "huey 60", "huey is approved"), RD idle take 1 raw: the wings flap out to 103
   // px (`wide`). It lies coiled on its rock mound: one shadow under the mound's base (columns 25–88) and the front claw.
   hueycoatl: { w: 103, h: 65, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: 22, w: 70, lift: 2, ry: 4 } },
+  // Sarachnis at 55 % (owner 2026-11-07: "sarachnis 55", "sarachnis approved"), RD idle take 1 raw with its leg sparkles
+  // fixed (scripts/room-boss-zone-ramp.mjs). One oval under ALL eight leg tips (columns 0–71, rows 44–47 — the inner ones end
+  // higher), deep enough for both.
+  sarachnis: { w: 72, h: 48, frames: 8, fps: 6, shadow: { x: -2, w: 76, lift: 2, ry: 5 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);

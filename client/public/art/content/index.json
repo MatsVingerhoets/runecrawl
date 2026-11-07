@@ -648,6 +648,70 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_sarachnis_f00",
+    "w": 72,
+    "h": 48,
+    "screenW": 72,
+    "screenH": 48,
+    "note": "task-pool-04: Sarachnis at 55 % (owner approved 2026-11-07), PROMPTS rows 181, 183; RD idle take 1 raw + sparkle fix; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_sarachnis_f01",
+    "w": 72,
+    "h": 48,
+    "screenW": 72,
+    "screenH": 48,
+    "note": ""
+  },
+  {
+    "name": "enemy_sarachnis_f02",
+    "w": 72,
+    "h": 48,
+    "screenW": 72,
+    "screenH": 48,
+    "note": ""
+  },
+  {
+    "name": "enemy_sarachnis_f03",
+    "w": 72,
+    "h": 48,
+    "screenW": 72,
+    "screenH": 48,
+    "note": ""
+  },
+  {
+    "name": "enemy_sarachnis_f04",
+    "w": 72,
+    "h": 48,
+    "screenW": 72,
+    "screenH": 48,
+    "note": ""
+  },
+  {
+    "name": "enemy_sarachnis_f05",
+    "w": 72,
+    "h": 48,
+    "screenW": 72,
+    "screenH": 48,
+    "note": ""
+  },
+  {
+    "name": "enemy_sarachnis_f06",
+    "w": 72,
+    "h": 48,
+    "screenW": 72,
+    "screenH": 48,
+    "note": ""
+  },
+  {
+    "name": "enemy_sarachnis_f07",
+    "w": 72,
+    "h": 48,
+    "screenW": 72,
+    "screenH": 48,
+    "note": ""
+  },
+  {
     "name": "enemy_hueycoatl_f00",
     "w": 103,
     "h": 65,
