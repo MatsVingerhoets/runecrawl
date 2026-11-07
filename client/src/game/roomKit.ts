@@ -647,6 +647,13 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // wiki renders side by side (`scripts/room-boss-pair-ref.mjs`, row 176), 64 %; RD idle take 1 raw ("i like this one more
   // in 6fps", row 177); a shadow under each titan, feet + staff ("2 seperate shadows work better than one big one")
   titans: { w: 90, h: 72, frames: 8, fps: 6, tall: true, shadow: [{ x: 2, w: 34, lift: 1, ry: 4 }, { x: 51, w: 34, lift: 1, ry: 4 }] },
+  // Doom of Mokhaiotl (owner 2026-11-07, 55 %): RD idle take 2 with the grey specks, frame 4's eyes, the grey gap fills and the
+  // side crest spikes fixed (rows 178–179, "all approved"); shields bob up to 6 px, so a flat shadow under both by eye
+  doom: { w: 88, h: 60, frames: 8, fps: 6, tall: true, shadow: { x: 8, w: 72, lift: 2, ry: 5 } },
+  // the Hunllefs (55 %, rows 178–180): Corrupted = RD idle take 1 raw; Crystalline = the same frames recoloured (owner:
+  // "yea the recolor i pretty good"), so both rooms show the same creature; shadow under all four feet (shadow-fit)
+  cg: { w: 100, h: 56, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: -2, w: 84, lift: 2, ry: 5 } },
+  gauntlet: { w: 100, h: 56, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: -2, w: 84, lift: 2, ry: 5 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
