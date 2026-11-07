@@ -648,8 +648,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // in 6fps", row 177); a shadow under each titan, feet + staff ("2 seperate shadows work better than one big one")
   titans: { w: 90, h: 72, frames: 8, fps: 6, tall: true, shadow: [{ x: 2, w: 34, lift: 1, ry: 4 }, { x: 51, w: 34, lift: 1, ry: 4 }] },
   // Doom of Mokhaiotl (owner 2026-11-07, 55 %): RD idle take 2 with the grey specks, frame 4's eyes, the grey gap fills and the
-  // side crest spikes fixed (rows 178–179, "all approved"); shields bob up to 6 px, so a flat shadow under both by eye
-  doom: { w: 88, h: 60, frames: 8, fps: 6, tall: true, shadow: { x: 8, w: 72, lift: 2, ry: 5 } },
+  // side crest spikes fixed (rows 178–179, "all approved"); shields bob up to 6 px; shadow by eye, wide and deep so the back
+  // reaches it too ("the shadow of doom should be bigger his backside is not on it")
+  doom: { w: 88, h: 60, frames: 8, fps: 6, tall: true, shadow: { x: 2, w: 84, lift: 6, ry: 11 } },
   // the Hunllefs (55 %, rows 178–180): Corrupted = RD idle take 1 raw; Crystalline = the same frames recoloured (owner:
   // "yea the recolor i pretty good"), so both rooms show the same creature; shadow under all four feet (shadow-fit)
   cg: { w: 100, h: 56, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: -2, w: 84, lift: 2, ry: 5 } },
