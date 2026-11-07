@@ -1,0 +1,11 @@
+{
+ "prompt": "A small red demon holding two big rigid red shields, one on each side, each shield carved like a monster face with a fixed open mouth: the demon breathes slowly and its golden eye glows; the two shields rise and sink a little as solid objects, their carved mouths, teeth and eyes never change shape; the staff and the shields' bottoms stay in the same place, nothing moves sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 110,
+ "height": 82,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@doom-anim-in.png",
+ "input_palette": "@doom-anim-palette.png"
+}
