@@ -1,0 +1,11 @@
+{
+ "prompt": "Amoxliatl, a floating ice spirit, a seamless looping idle: she floats gently up and back down to where she started, her wispy tail sways a little to one side and back again; the long spikes along her arms are rigid icicles made of solid ice that cannot bend, they keep exactly the same shape and stay pointing down along her arms in every frame; her head and arms keep the same pose, the last frame leads smoothly into the first, she does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 72,
+ "height": 95,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@amoxliatl-anim-in.png",
+ "input_palette": "@amoxliatl-anim-palette.png"
+}
