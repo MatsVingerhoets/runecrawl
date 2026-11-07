@@ -1,0 +1,11 @@
+{
+ "prompt": "Three floating moon spirits side by side, breathing slowly and menacingly: each one floats a little up and down, the wispy tails below them ripple gently and their capes sway a little; each keeps her weapon in the same hand and the same pose, each stays in her own place with the same empty gap between them, nobody moves sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 167,
+ "height": 98,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@lunar-anim-in.png",
+ "input_palette": "@lunar-anim-palette.png"
+}
