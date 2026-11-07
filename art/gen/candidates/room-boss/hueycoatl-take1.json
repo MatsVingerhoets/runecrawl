@@ -1,0 +1,15 @@
+{
+ "prompt": "The Hueycoatl from Old School RuneScape, as in the reference render: a big grey feathered serpent dragon crouching in front of a pale stone cave, a huge crest of pink and teal feathers on its head, an orange beak-like snout, two wide wings of green and blue feathers with orange tips, mint green bands on its grey legs and pink claws. Both wing tips and the cave fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, filling the image with a thin white border, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 168,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-hueycoatl.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
