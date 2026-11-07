@@ -1,0 +1,11 @@
+{
+ "prompt": "The Hueycoatl, a feathered serpent coiled around a rock mound, breathing slowly and menacingly: its wings rise and fall a little, its feathered crest sways a little and its head dips a little; the rock mound and its clawed feet do not move at all, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 117,
+ "height": 91,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@hueycoatl-anim-in.png",
+ "input_palette": "@hueycoatl-anim-palette.png"
+}

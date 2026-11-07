@@ -1,0 +1,11 @@
+{
+ "prompt": "Amoxliatl, a floating ice spirit, breathing slowly and menacingly: she floats a little up and down, her wispy tail ripples gently and the ice blades on her arms sway a little; her head and arms keep the same pose, she does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 72,
+ "height": 95,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@amoxliatl-anim-in.png",
+ "input_palette": "@amoxliatl-anim-palette.png"
+}

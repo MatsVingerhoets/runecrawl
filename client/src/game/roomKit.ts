@@ -525,6 +525,9 @@ export const ROOM_BOSS_TALL_H = CONTENT_AREA.y + CONTENT_AREA.h + 16;
 /** Wide bosses (`wide` in ROOM_BOSS_ART) may run past the content area onto the floor (King Black Dragon's wings spread
  * its idle to 101 px): up to this width on the same centre, 12 px clear of each side wall (x 28–132). */
 export const ROOM_BOSS_WIDE_W = FLOOR_RECT.w - 24;
+/** A room whose bosses stand side by side in one sprite (`group`, the three Moons of Peril, owner 2026-11-07: 70 % "moved
+ * closer", packed to 120 px) may run wider still: up to this width on the same centre, 4 px clear of each side wall. */
+export const ROOM_BOSS_GROUP_W = FLOOR_RECT.w - 8;
 /** Where a floor shadow sits under a sprite: its columns (x, w), `lift` rows above the bottom edge, `ry` its depth. */
 export interface ShadowFoot { x: number; w: number; lift?: number; ry?: number }
 /** A Monster Room boss's board art (`.claude/skills/room-boss-sprite`): frames `enemy_<key>_f00…` of w × h, looped at `fps`;
@@ -538,6 +541,8 @@ export interface RoomBossArt {
   tall?: true;
   /** may be wider than ROOM_BOSS_MAX, up to ROOM_BOSS_WIDE_W (onto the floor beside the content area) */
   wide?: true;
+  /** several figures side by side: may be wider than ROOM_BOSS_WIDE_W, up to ROOM_BOSS_GROUP_W */
+  group?: true;
   /** a prop under the boss (Zulrah's swamp puddle): frames `enemy_<key>_base_f00…` of w × h looped at `fps`, its top-left at
    * (the boss's left edge + x, the contact point + y) — drawn before the boss, so the body stands in it */
   base?: { w: number; h: number; frames: number; fps: number; x: number; y: number };
@@ -655,6 +660,11 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // "yea the recolor i pretty good"), so both rooms show the same creature; shadow under all four feet (shadow-fit)
   cg: { w: 100, h: 56, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: -2, w: 84, lift: 2, ry: 5 } },
   gauntlet: { w: 100, h: 56, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: -2, w: 84, lift: 2, ry: 5 } },
+  // batch 8 (PROMPTS 181–182): the Moons of Peril — Blood, Blue and Eclipse Moon in one sprite, all three shown together.
+  // Owner 2026-11-07: 70 % "moved closer, they are allowed to overlap a bit … send them apart" to RD — the still and the idle
+  // were drawn apart, then packed 8 px into each other (scripts/room-boss-pack-figures.mjs); "moons is approved". They float:
+  // one small shadow under each moon's tail, 3 rows below its lowest point.
+  lunar: { w: 120, h: 75, frames: 8, fps: 6, tall: true, group: true, shadow: [{ x: 15, w: 20 }, { x: 49, w: 20 }, { x: 87, w: 20 }] },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
@@ -736,6 +746,8 @@ export const ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.map((k) =
 export const TALL_ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.tall).map((k) => roomBossFrames(k)[0]!));
 /** The wide ones (by frame 0): their width limit is ROOM_BOSS_WIDE_W. */
 export const WIDE_ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.wide).map((k) => roomBossFrames(k)[0]!));
+/** The groups (by frame 0): their width limit is ROOM_BOSS_GROUP_W. */
+export const GROUP_ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.group).map((k) => roomBossFrames(k)[0]!));
 /** A room boss's base prop part (by the boss's frame 0), placed against the boss's own rect. */
 const ROOM_BOSS_BASE: Record<string, { key: string; base: NonNullable<RoomBossArt['base']> }> = Object.fromEntries(
   ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.base).map((k) => [roomBossFrames(k)[0]!, { key: k, base: ROOM_BOSS_ART[k]!.base! }]),

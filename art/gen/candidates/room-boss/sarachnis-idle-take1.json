@@ -1,0 +1,11 @@
+{
+ "prompt": "Sarachnis, a giant red spider, breathing slowly and menacingly: its body rises and falls a little and its fangs twitch a little; all eight legs and their tips stay planted in the same pose, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 100,
+ "height": 75,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@sarachnis-anim-in.png",
+ "input_palette": "@sarachnis-anim-palette.png"
+}
