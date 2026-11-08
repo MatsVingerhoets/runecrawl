@@ -650,65 +650,65 @@
   {
     "name": "enemy_shellbane_f00",
     "w": 81,
-    "h": 72,
+    "h": 71,
     "screenW": 81,
-    "screenH": 72,
-    "note": "task-pool-04: Shellbane Gryphon at 65 % (owner approved 2026-11-08), PROMPTS rows 186–187; RD idle take 1 raw; 6 fps (owner)."
+    "screenH": 71,
+    "note": "task-pool-04: Shellbane Gryphon idle take 2 + eye, gap fixes (owner approved 2026-11-08: \"that is it, finally\"), PROMPTS 190; 6 fps (owner)."
   },
   {
     "name": "enemy_shellbane_f01",
     "w": 81,
-    "h": 72,
+    "h": 71,
     "screenW": 81,
-    "screenH": 72,
+    "screenH": 71,
     "note": ""
   },
   {
     "name": "enemy_shellbane_f02",
     "w": 81,
-    "h": 72,
+    "h": 71,
     "screenW": 81,
-    "screenH": 72,
+    "screenH": 71,
     "note": ""
   },
   {
     "name": "enemy_shellbane_f03",
     "w": 81,
-    "h": 72,
+    "h": 71,
     "screenW": 81,
-    "screenH": 72,
+    "screenH": 71,
     "note": ""
   },
   {
     "name": "enemy_shellbane_f04",
     "w": 81,
-    "h": 72,
+    "h": 71,
     "screenW": 81,
-    "screenH": 72,
+    "screenH": 71,
     "note": ""
   },
   {
     "name": "enemy_shellbane_f05",
     "w": 81,
-    "h": 72,
+    "h": 71,
     "screenW": 81,
-    "screenH": 72,
+    "screenH": 71,
     "note": ""
   },
   {
     "name": "enemy_shellbane_f06",
     "w": 81,
-    "h": 72,
+    "h": 71,
     "screenW": 81,
-    "screenH": 72,
+    "screenH": 71,
     "note": ""
   },
   {
     "name": "enemy_shellbane_f07",
     "w": 81,
-    "h": 72,
+    "h": 71,
     "screenW": 81,
-    "screenH": 72,
+    "screenH": 71,
     "note": ""
   },
   {
