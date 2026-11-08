@@ -1,0 +1,11 @@
+{
+ "prompt": "Brutus, a huge angry bull, a seamless looping idle, breathing slowly and menacingly: its body rises and falls a little, its head dips a little and its tail swishes; the horns are rigid bone that cannot bend, all four hooves stay planted in the same place, it does not move sideways, every motion returns to the starting pose, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 106,
+ "height": 83,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@brutus-anim-in.png",
+ "input_palette": "@brutus-anim-palette.png"
+}

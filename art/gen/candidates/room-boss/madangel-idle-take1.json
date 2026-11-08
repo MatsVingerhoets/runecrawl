@@ -1,0 +1,11 @@
+{
+ "prompt": "The Mad Angel, a stone angel statue golem, a seamless looping idle, breathing slowly and menacingly: its two golden wings rise and fall a little and its chest rises and falls a little; the long silver sword is rigid solid metal held point down in the same place, the rock plinth and its hands do not move at all, every motion returns to the starting pose, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 89,
+ "height": 95,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@madangel-anim-in.png",
+ "input_palette": "@madangel-anim-palette.png"
+}
