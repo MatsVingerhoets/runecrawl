@@ -648,6 +648,70 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_amoxliatl_f00",
+    "w": 48,
+    "h": 75,
+    "screenW": 48,
+    "screenH": 75,
+    "note": "task-pool-04: Amoxliatl at 80 % (owner approved 2026-11-08), PROMPTS rows 181, 183–185; RD idle take 3 raw; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_amoxliatl_f01",
+    "w": 48,
+    "h": 75,
+    "screenW": 48,
+    "screenH": 75,
+    "note": ""
+  },
+  {
+    "name": "enemy_amoxliatl_f02",
+    "w": 48,
+    "h": 75,
+    "screenW": 48,
+    "screenH": 75,
+    "note": ""
+  },
+  {
+    "name": "enemy_amoxliatl_f03",
+    "w": 48,
+    "h": 75,
+    "screenW": 48,
+    "screenH": 75,
+    "note": ""
+  },
+  {
+    "name": "enemy_amoxliatl_f04",
+    "w": 48,
+    "h": 75,
+    "screenW": 48,
+    "screenH": 75,
+    "note": ""
+  },
+  {
+    "name": "enemy_amoxliatl_f05",
+    "w": 48,
+    "h": 75,
+    "screenW": 48,
+    "screenH": 75,
+    "note": ""
+  },
+  {
+    "name": "enemy_amoxliatl_f06",
+    "w": 48,
+    "h": 75,
+    "screenW": 48,
+    "screenH": 75,
+    "note": ""
+  },
+  {
+    "name": "enemy_amoxliatl_f07",
+    "w": 48,
+    "h": 75,
+    "screenW": 48,
+    "screenH": 75,
+    "note": ""
+  },
+  {
     "name": "enemy_sarachnis_f00",
     "w": 72,
     "h": 48,

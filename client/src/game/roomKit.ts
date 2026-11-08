@@ -672,6 +672,10 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // fixed (scripts/room-boss-zone-ramp.mjs). One oval under ALL eight leg tips (columns 0–71, rows 44–47 — the inner ones end
   // higher), deep enough for both.
   sarachnis: { w: 72, h: 48, frames: 8, fps: 6, shadow: { x: -2, w: 76, lift: 2, ry: 5 } },
+  // Amoxliatl at 80 % (owner 2026-11-07: "amox 80"), RD idle take 3 raw — takes 1–2 snapped the tail back on the wrap / swung
+  // the arm icicles out like wings; take 3 was told the icicles "cannot bend" (owner 2026-11-08: "lets go with this"). She
+  // floats: one small shadow under the middle of her tail's sway (columns 15–34), below its lowest point.
+  amoxliatl: { w: 48, h: 75, frames: 8, fps: 6, tall: true, shadow: { x: 13, w: 22 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
