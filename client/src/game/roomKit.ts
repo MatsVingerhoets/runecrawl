@@ -682,8 +682,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // wings rise and fall, the sword and the plinth stay still. Shadow under the plinth (columns 15–53).
   madangel: { w: 70, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 12, w: 44, lift: 1, ry: 4 } },
   // The Maggot King at 65 % (owner 2026-11-08: "65% is perfect"), take 3 (take 2 lost the left wing and claws), RD idle take 1
-  // raw (owner: "good enough"; PROMPTS 191–192). One wide oval under the left claw, the bottom claw and the fan.
-  maggot: { w: 106, h: 73, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: -10, w: 120, lift: 2, ry: 9 } },
+  // raw (owner: "good enough"; PROMPTS 191–192). One wide oval under the left claw, the bottom claw and the fan, twice as deep
+  // toward the back of the room as first built (owner: "the shadow needs to stretch much farther back"); its bottom edge kept.
+  maggot: { w: 106, h: 73, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: -10, w: 120, lift: 11, ry: 18 } },
   // Brutus at 55 % (owner 2026-11-08: "brutus 55"), RD idle take 1 with frame 3's head moved into frames 1, 2, 7, 8 (RD smeared
   // the face; owner: approved). One oval under all four hooves (columns 28–76).
   brutus: { w: 86, h: 56, frames: 8, fps: 6, tall: true, shadow: { x: 20, w: 64, lift: 1, ry: 4 } },
