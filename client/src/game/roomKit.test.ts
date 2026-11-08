@@ -276,7 +276,7 @@ describe('content placement rules (ticket 4)', () => {
       const slot = ROOM_BOSSES.has(name) ? { ...base, maxW: GROUP_ROOM_BOSSES.has(name) ? ROOM_BOSS_GROUP_W : WIDE_ROOM_BOSSES.has(name) ? ROOM_BOSS_WIDE_W : ROOM_BOSS_MAX.w, maxH: TALL_ROOM_BOSSES.has(name) ? ROOM_BOSS_TALL_H : ROOM_BOSS_MAX.h } : WIDE_OBJECTS.has(name) ? { ...base, maxW: WIDE_MAX_W } : TALL_OBJECTS.has(name) ? { ...base, maxH: TALL_MAX_H } : base;
       if (ROOM_BOSSES.has(name)) {
         const tall = TALL_ROOM_BOSSES.has(name) ? { ...CONTENT_AREA, y: CONTENT_AREA.y + CONTENT_AREA.h - ROOM_BOSS_TALL_H, h: ROOM_BOSS_TALL_H } : CONTENT_AREA;
-        const area = GROUP_ROOM_BOSSES.has(name) ? { ...tall, x: FLOOR_RECT.x + 4, w: ROOM_BOSS_GROUP_W } : WIDE_ROOM_BOSSES.has(name) ? { ...tall, x: FLOOR_RECT.x + 12, w: FLOOR_RECT.w - 24 } : tall; // wide: on the floor, 12 px clear of the walls; group: 4 px
+        const area = GROUP_ROOM_BOSSES.has(name) ? { ...tall, x: FLOOR_RECT.x + 4, w: ROOM_BOSS_GROUP_W } : WIDE_ROOM_BOSSES.has(name) ? { ...tall, x: FLOOR_RECT.x + 10, w: ROOM_BOSS_WIDE_W } : tall; // wide: on the floor, 10 px clear of the walls; group: 4 px
         expect(inside(slotRect(slot, size.w, size.h), area), name).toBe(true);
       }
       if (TALL_OBJECTS.has(name)) expect(inside(slotRect(slot, size.w, size.h), FLOOR_RECT), name).toBe(true);

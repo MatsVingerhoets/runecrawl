@@ -523,8 +523,9 @@ export const ROOM_BOSS_MAX = { w: 92, h: 48 } as const;
  * allowed to go over the wall"): up to this height on the same contact point, so at most 16 px into the corridor gap above. */
 export const ROOM_BOSS_TALL_H = CONTENT_AREA.y + CONTENT_AREA.h + 16;
 /** Wide bosses (`wide` in ROOM_BOSS_ART) may run past the content area onto the floor (King Black Dragon's wings spread
- * its idle to 101 px): up to this width on the same centre, 12 px clear of each side wall (x 28–132). */
-export const ROOM_BOSS_WIDE_W = FLOOR_RECT.w - 24;
+ * its idle to 101 px): up to this width on the same centre, 10 px clear of each side wall (x 26–134; was 12 px until the
+ * Maggot King's 65 % idle came out 106 px wide, owner 2026-11-08: "65% is perfect"). */
+export const ROOM_BOSS_WIDE_W = FLOOR_RECT.w - 20;
 /** A room whose bosses stand side by side in one sprite (`group`, the three Moons of Peril, owner 2026-11-07: 70 % "moved
  * closer", packed to 120 px) may run wider still: up to this width on the same centre, 4 px clear of each side wall. */
 export const ROOM_BOSS_GROUP_W = FLOOR_RECT.w - 8;
@@ -680,6 +681,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // batch 9 (PROMPTS 186–187). The Mad Angel at 70 % (owner 2026-11-08: "mad angel 70", idle "good"), RD idle take 1 raw: its
   // wings rise and fall, the sword and the plinth stay still. Shadow under the plinth (columns 15–53).
   madangel: { w: 70, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 12, w: 44, lift: 1, ry: 4 } },
+  // The Maggot King at 65 % (owner 2026-11-08: "65% is perfect"), take 3 (take 2 lost the left wing and claws), RD idle take 1
+  // raw (owner: "good enough"; PROMPTS 191–192). One wide oval under the left claw, the bottom claw and the fan.
+  maggot: { w: 106, h: 73, frames: 8, fps: 6, tall: true, wide: true, shadow: { x: -10, w: 120, lift: 2, ry: 9 } },
   // Brutus at 55 % (owner 2026-11-08: "brutus 55"), RD idle take 1 with frame 3's head moved into frames 1, 2, 7, 8 (RD smeared
   // the face; owner: approved). One oval under all four hooves (columns 28–76).
   brutus: { w: 86, h: 56, frames: 8, fps: 6, tall: true, shadow: { x: 20, w: 64, lift: 1, ry: 4 } },
