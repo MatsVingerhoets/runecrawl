@@ -648,6 +648,70 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_brutus_f00",
+    "w": 86,
+    "h": 56,
+    "screenW": 86,
+    "screenH": 56,
+    "note": "task-pool-04: Brutus at 55 %, RD idle take 1 + face transplant (owner approved 2026-11-08), PROMPTS 186–187; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_brutus_f01",
+    "w": 86,
+    "h": 56,
+    "screenW": 86,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_brutus_f02",
+    "w": 86,
+    "h": 56,
+    "screenW": 86,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_brutus_f03",
+    "w": 86,
+    "h": 56,
+    "screenW": 86,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_brutus_f04",
+    "w": 86,
+    "h": 56,
+    "screenW": 86,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_brutus_f05",
+    "w": 86,
+    "h": 56,
+    "screenW": 86,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_brutus_f06",
+    "w": 86,
+    "h": 56,
+    "screenW": 86,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_brutus_f07",
+    "w": 86,
+    "h": 56,
+    "screenW": 86,
+    "screenH": 56,
+    "note": ""
+  },
+  {
     "name": "enemy_shellbane_f00",
     "w": 81,
     "h": 71,

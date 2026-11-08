@@ -680,6 +680,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // batch 9 (PROMPTS 186–187). The Mad Angel at 70 % (owner 2026-11-08: "mad angel 70", idle "good"), RD idle take 1 raw: its
   // wings rise and fall, the sword and the plinth stay still. Shadow under the plinth (columns 15–53).
   madangel: { w: 70, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 12, w: 44, lift: 1, ry: 4 } },
+  // Brutus at 55 % (owner 2026-11-08: "brutus 55"), RD idle take 1 with frame 3's head moved into frames 1, 2, 7, 8 (RD smeared
+  // the face; owner: approved). One oval under all four hooves (columns 28–76).
+  brutus: { w: 86, h: 56, frames: 8, fps: 6, tall: true, shadow: { x: 20, w: 64, lift: 1, ry: 4 } },
   // The Shellbane Gryphon at 65 % (owner 2026-11-08: "gryphon 65"). RD idle take 2 (take 1's tail broke into a loose stick):
   // frame 1's eye moved into frames 5 and 7, the gap between face and head outline filled with the face colour (owner: "that
   // is it, finally"; PROMPTS 190). Shadow raised up behind the legs to the owner's drawn line (both hind feet on it).
