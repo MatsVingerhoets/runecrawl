@@ -675,8 +675,8 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // Amoxliatl at 80 % (owner 2026-11-07: "amox 80"), RD idle take 3 raw — takes 1–2 snapped the tail back on the wrap / swung
   // the arm icicles out like wings; take 3 was told the icicles "cannot bend" (owner 2026-11-08: "lets go with this"). She
   // floats: one shadow under the middle of her tail's sway (columns 15–34), below its lowest point; made bigger (owner
-  // 2026-11-08: "the shadow of amoxliatl needs to be a bit bigger").
-  amoxliatl: { w: 48, h: 75, frames: 8, fps: 6, tall: true, shadow: { x: 9, w: 30, ry: 4 } },
+  // 2026-11-08: "the shadow of amoxliatl needs to be a bit bigger", then "double the shadow": 60 wide, 8 deep).
+  amoxliatl: { w: 48, h: 75, frames: 8, fps: 6, tall: true, shadow: { x: -6, w: 60, ry: 8 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
