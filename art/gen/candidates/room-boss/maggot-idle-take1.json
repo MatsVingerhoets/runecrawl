@@ -1,0 +1,11 @@
+{
+ "prompt": "The Maggot King, a seamless looping idle, breathing slowly and menacingly: the pale segmented maggot body sways slowly and its red head dips a little, the hanging red flesh strands sway a little; both wings stay spread in the same place, their long grey-green blades are rigid and cannot bend, both red claws stay planted, it does not move sideways, every motion returns to the starting pose, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 131,
+ "height": 95,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@maggot-anim-in.png",
+ "input_palette": "@maggot-anim-palette.png"
+}
