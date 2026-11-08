@@ -682,7 +682,7 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   madangel: { w: 70, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 12, w: 44, lift: 1, ry: 4 } },
   // The Shellbane Gryphon at 65 % (owner 2026-11-08: "gryphon 65", idle "good"), RD idle take 1 raw. One oval under the hind
   // paw (columns 17–27) and the talons (48–73), deep enough for both.
-  shellbane: { w: 81, h: 72, frames: 8, fps: 6, tall: true, shadow: { x: -2, w: 90, ry: 9 } },
+  shellbane: { w: 81, h: 72, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 81, lift: 2, ry: 7 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
