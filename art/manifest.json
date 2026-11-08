@@ -11858,6 +11858,136 @@
       "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
     },
     {
+      "name": "enemy_shellbane_f00",
+      "file": "enemy_shellbane_f00.png",
+      "w": 81,
+      "h": 72,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Shellbane Gryphon at 65 % (owner approved 2026-11-08), PROMPTS rows 186–187; RD idle take 1 raw; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_shellbane_f01",
+      "file": "enemy_shellbane_f01.png",
+      "w": 81,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_shellbane_f02",
+      "file": "enemy_shellbane_f02.png",
+      "w": 81,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_shellbane_f03",
+      "file": "enemy_shellbane_f03.png",
+      "w": 81,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_shellbane_f04",
+      "file": "enemy_shellbane_f04.png",
+      "w": 81,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_shellbane_f05",
+      "file": "enemy_shellbane_f05.png",
+      "w": 81,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_shellbane_f06",
+      "file": "enemy_shellbane_f06.png",
+      "w": 81,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_shellbane_f07",
+      "file": "enemy_shellbane_f07.png",
+      "w": 81,
+      "h": 72,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_madangel_f00",
+      "file": "enemy_madangel_f00.png",
+      "w": 70,
+      "h": 73,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Mad Angel at 70 % (owner approved 2026-11-08), PROMPTS rows 186–187; RD idle take 1 raw; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_madangel_f01",
+      "file": "enemy_madangel_f01.png",
+      "w": 70,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_madangel_f02",
+      "file": "enemy_madangel_f02.png",
+      "w": 70,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_madangel_f03",
+      "file": "enemy_madangel_f03.png",
+      "w": 70,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_madangel_f04",
+      "file": "enemy_madangel_f04.png",
+      "w": 70,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_madangel_f05",
+      "file": "enemy_madangel_f05.png",
+      "w": 70,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_madangel_f06",
+      "file": "enemy_madangel_f06.png",
+      "w": 70,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_madangel_f07",
+      "file": "enemy_madangel_f07.png",
+      "w": 70,
+      "h": 73,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "enemy_amoxliatl_f00",
       "file": "enemy_amoxliatl_f00.png",
       "w": 48,

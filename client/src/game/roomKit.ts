@@ -677,6 +677,12 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // floats: one shadow under the middle of her tail's sway (columns 15–34), below its lowest point; made bigger (owner
   // 2026-11-08: "the shadow of amoxliatl needs to be a bit bigger", then "double the shadow": 60 wide, 8 deep).
   amoxliatl: { w: 48, h: 75, frames: 8, fps: 6, tall: true, shadow: { x: -6, w: 60, ry: 8 } },
+  // batch 9 (PROMPTS 186–187). The Mad Angel at 70 % (owner 2026-11-08: "mad angel 70", idle "good"), RD idle take 1 raw: its
+  // wings rise and fall, the sword and the plinth stay still. Shadow under the plinth (columns 15–53).
+  madangel: { w: 70, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 12, w: 44, lift: 1, ry: 4 } },
+  // The Shellbane Gryphon at 65 % (owner 2026-11-08: "gryphon 65", idle "good"), RD idle take 1 raw. One oval under the hind
+  // paw (columns 17–27) and the talons (48–73), deep enough for both.
+  shellbane: { w: 81, h: 72, frames: 8, fps: 6, tall: true, shadow: { x: 14, w: 62, lift: 2, ry: 5 } },
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
