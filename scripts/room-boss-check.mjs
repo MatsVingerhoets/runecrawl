@@ -27,6 +27,6 @@ fs.writeFileSync(`client/public/art/${key}-still-8x.png`, PNG.sync.write(up(s, 8
 // the room (a Monster Room with the gnome hero, 164 × 164): the sprite's bottom-centre on the enemy contact point
 const room = PNG.sync.read(fs.readFileSync('client/public/art/room-boss-room-bg.png'));
 const ox = 82 - Math.floor(w / 2) - x0, oy = 84 - (y1 + 1);
-for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) { const i = (y * s.width + x) * 4, X = x + ox, Y = y + oy; if (!s.data[i + 3] || X < 0 || Y < 0 || X >= room.width || Y >= room.height) continue; room.data.set(s.data.subarray(i, i + 4), (Y * room.width + X) * 4); }
+for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) { const i = (y * s.width + x) * 4, X = x + ox, Y = y + oy; if (!s.data[i + 3] || X < 0 || Y < 0 || X >= room.width || Y >= room.height) continue; const j = (Y * room.width + X) * 4, a = s.data[i + 3] / 255; for (let c = 0; c < 3; c++) room.data[j + c] = Math.round(s.data[i + c] * a + room.data[j + c] * (1 - a)); } // blended: a see-through (ghost) sprite shows the floor
 fs.writeFileSync(`client/public/art/${key}-still-room.png`, PNG.sync.write(up(room, 4)));
 console.log(`→ https://runecrawl-dev.matsv.me/art/${key}-still-room.png  https://runecrawl-dev.matsv.me/art/${key}-still-8x.png`);

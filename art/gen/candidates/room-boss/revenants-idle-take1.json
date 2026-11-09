@@ -1,0 +1,11 @@
+{
+ "prompt": "The ghost dragon, a seamless looping idle, breathing slowly and menacingly: its chest rises and falls, both wings rise and fall a little, its curled tail tip sways; its horns are rigid, all four clawed feet stay planted in the same place, it does not move sideways, every motion returns to the starting pose, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 114,
+ "height": 90,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@revenants-anim-in.png",
+ "input_palette": "@revenants-anim-palette.png"
+}

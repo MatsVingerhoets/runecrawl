@@ -1,0 +1,11 @@
+{
+ "prompt": "The white rabbit, a seamless looping idle, sitting and breathing: its nose twitches, its long ears twitch a little, its chest rises and falls; it stays sitting in the same pose, its red paws stay planted, it does not move sideways, every motion returns to the starting pose, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 50,
+ "height": 52,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@grail-anim-in.png",
+ "input_palette": "@grail-anim-palette.png"
+}
