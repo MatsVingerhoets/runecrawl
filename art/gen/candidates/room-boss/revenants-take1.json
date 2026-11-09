@@ -1,0 +1,15 @@
+{
+ "prompt": "A revenant dragon, the ghost dragon from Old School RuneScape, as in the reference render: the whole pale ghostly white-grey dragon from head to tail, seen from the side facing left, lowered horned head with dark grey horns, two large raised ghostly wings, a curled tail on the right, four clawed legs with dark grey claws. Head, wing tips, tail tip and claws fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, filling the image with a thin border, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain bright green background",
+ "prompt_style": "rd_pro__default",
+ "width": 152,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-revenants.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
