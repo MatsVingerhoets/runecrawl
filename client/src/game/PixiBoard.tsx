@@ -730,6 +730,7 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
     }
     const sp = partSprite(part); // animated when the part has frames (a known mimic breathing, room-types-05)
     sp.position.set(part.x, part.y);
+    if (part.alpha !== undefined) sp.alpha = part.alpha; // a ghost room boss (task-pool-04)
     sp.tint = darken(0xffffff, dim);
     sprites.addChild(sp);
     onSprite?.(part, sp);

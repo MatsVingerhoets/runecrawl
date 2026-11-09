@@ -51,6 +51,8 @@ export interface Part {
   phase?: number;
   /** room-types-17: draw a pixel floor shadow under this part (`groundShadow`) */
   shadow?: boolean;
+  /** task-pool-04: see-through (0–1), a ghost room boss (the Revenant dragon) */
+  alpha?: number;
   /** crypt-06: this part lights its room (`ROOM_LIGHT`, drawn under the room's sprites by `roomLight`) */
   light?: boolean;
   /** board-hd-06: the entrance rope — the board draws the sunlight shaft under it and dust in the beam (entranceShaft.ts) */
@@ -547,6 +549,8 @@ export interface RoomBossArt {
   /** a prop under the boss (Zulrah's swamp puddle): frames `enemy_<key>_base_f00…` of w × h looped at `fps`, its top-left at
    * (the boss's left edge + x, the contact point + y) — drawn before the boss, so the body stands in it */
   base?: { w: number; h: number; frames: number; fps: number; x: number; y: number };
+  /** see-through, 0–1: a ghost (the Revenant dragon, owner 2026-11-09: "its supposed to be ghostly" → "65% opacity is perfect"); the shadow stays solid */
+  alpha?: number;
 }
 /** task-pool-04: the approved room bosses, keyed by the pool's boss key (the task's `pool` id before '#'). One line per boss. */
 export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
@@ -681,6 +685,14 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // batch 9 (PROMPTS 186–187). The Mad Angel at 70 % (owner 2026-11-08: "mad angel 70", idle "good"), RD idle take 1 raw: its
   // wings rise and fall, the sword and the plinth stay still. Shadow under the plinth (columns 15–53).
   madangel: { w: 70, h: 73, frames: 8, fps: 6, tall: true, shadow: { x: 12, w: 44, lift: 1, ry: 4 } },
+  // batch 10 (owner 2026-11-09, PROMPTS 193–194; the rooms have no named boss, so the wiki creature): the Rabbit of Prifddinas
+  // that drops the Crystal grail at 30 %, Arvel the elf at 50 %, a Vyrewatch Sentinel at 60 % (hovers: its shadow sits a
+  // little below its feet), a Revenant dragon at 60 % with its wing holes filled, see-through 65 % (owner: "its supposed to be
+  // ghostly" → "65% opacity is perfect"). RD idles take 1 raw (owner: "all animations are good").
+  grail: { w: 25, h: 27, frames: 8, fps: 6, shadow: { x: -10, w: 41, ry: 3 } },
+  elves: { w: 32, h: 57, frames: 8, fps: 6, tall: true, shadow: { x: -4, w: 36, ry: 3 } },
+  bloodshard: { w: 45, h: 57, frames: 8, fps: 6, tall: true, shadow: { x: 2, w: 24, lift: -4, ry: 3 } },
+  revenants: { w: 92, h: 65, frames: 8, fps: 6, tall: true, alpha: 0.65, shadow: { x: -8, w: 104, lift: 2, ry: 6 } },
   // The Maggot King at 65 % (owner 2026-11-08: "65% is perfect"), take 3 (take 2 lost the left wing and claws), RD idle take 1
   // raw (owner: "good enough"; PROMPTS 191–192). One wide oval under the left claw, the bottom claw and the fan, twice as deep
   // toward the back of the room as first built (owner: "the shadow needs to stretch much farther back"); its bottom edge kept.
@@ -775,6 +787,8 @@ export const TALL_ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.filt
 export const WIDE_ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.wide).map((k) => roomBossFrames(k)[0]!));
 /** The groups (by frame 0): their width limit is ROOM_BOSS_GROUP_W. */
 export const GROUP_ROOM_BOSSES: ReadonlySet<string> = new Set(ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.group).map((k) => roomBossFrames(k)[0]!));
+/** The see-through room bosses (by frame 0) → their alpha. */
+const ROOM_BOSS_ALPHA: Record<string, number> = Object.fromEntries(ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.alpha !== undefined).map((k) => [roomBossFrames(k)[0]!, ROOM_BOSS_ART[k]!.alpha!]));
 /** A room boss's base prop part (by the boss's frame 0), placed against the boss's own rect. */
 const ROOM_BOSS_BASE: Record<string, { key: string; base: NonNullable<RoomBossArt['base']> }> = Object.fromEntries(
   ROOM_BOSS_KEYS.filter((k) => ROOM_BOSS_ART[k]!.base).map((k) => [roomBossFrames(k)[0]!, { key: k, base: ROOM_BOSS_ART[k]!.base! }]),
@@ -1049,7 +1063,7 @@ export function configParts(config: RoomContentConfig): Part[] {
     const size = name ? CONTENT[name] : undefined;
     const under = name && size ? ROOM_BOSS_BASE[name] : undefined; // task-pool-04: the boss's prop (Zulrah's puddle) goes first, under it
     if (under) { const r = slotRect(slot, size!.w, size!.h), b = under.base, frames = roomBossBaseFrames(under.key); parts.push({ name: frames[0]!, x: r.x + b.x, y: slot.cy + b.y, w: b.w, h: b.h, layer: 'content', frames, fps: b.fps, phase: 0 }); }
-    if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(CONTENT_LOOPS[name] ? { ...CONTENT_LOOPS[name], phase: 0 } : {}), ...(GROUND_SHADOW.has(name) ? { shadow: true } : {}), ...(ROOM_LIGHT[name] ? { light: true } : {}) });
+    if (name && size) parts.push({ name, ...slotRect(slot, size.w, size.h), layer: 'content', ...(CONTENT_LOOPS[name] ? { ...CONTENT_LOOPS[name], phase: 0 } : {}), ...(GROUND_SHADOW.has(name) ? { shadow: true } : {}), ...(ROOM_LIGHT[name] ? { light: true } : {}), ...(ROOM_BOSS_ALPHA[name] !== undefined ? { alpha: ROOM_BOSS_ALPHA[name] } : {}) });
   };
   if (config.sprite !== ENTRANCE_ROPE) put(config.sprite, config.sprite && SPECIAL_FIGURES.has(config.sprite) ? CONTENT_SLOTS.enemy : CONTENT_SLOTS.primary);
   // room-types-07: with a bait mimic the pair shares the centre lane — the mimic left, the enemy right, one baseline

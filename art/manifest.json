@@ -11858,6 +11858,266 @@
       "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
     },
     {
+      "name": "enemy_revenants_f00",
+      "file": "enemy_revenants_f00.png",
+      "w": 92,
+      "h": 65,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: batch 10 revenants, RD idle take 1 raw (owner approved 2026-11-09: \"all animations are good\"), PROMPTS 193–194; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_revenants_f01",
+      "file": "enemy_revenants_f01.png",
+      "w": 92,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_revenants_f02",
+      "file": "enemy_revenants_f02.png",
+      "w": 92,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_revenants_f03",
+      "file": "enemy_revenants_f03.png",
+      "w": 92,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_revenants_f04",
+      "file": "enemy_revenants_f04.png",
+      "w": 92,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_revenants_f05",
+      "file": "enemy_revenants_f05.png",
+      "w": 92,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_revenants_f06",
+      "file": "enemy_revenants_f06.png",
+      "w": 92,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_revenants_f07",
+      "file": "enemy_revenants_f07.png",
+      "w": 92,
+      "h": 65,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bloodshard_f00",
+      "file": "enemy_bloodshard_f00.png",
+      "w": 45,
+      "h": 57,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: batch 10 bloodshard, RD idle take 1 raw (owner approved 2026-11-09: \"all animations are good\"), PROMPTS 193–194; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_bloodshard_f01",
+      "file": "enemy_bloodshard_f01.png",
+      "w": 45,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bloodshard_f02",
+      "file": "enemy_bloodshard_f02.png",
+      "w": 45,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bloodshard_f03",
+      "file": "enemy_bloodshard_f03.png",
+      "w": 45,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bloodshard_f04",
+      "file": "enemy_bloodshard_f04.png",
+      "w": 45,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bloodshard_f05",
+      "file": "enemy_bloodshard_f05.png",
+      "w": 45,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bloodshard_f06",
+      "file": "enemy_bloodshard_f06.png",
+      "w": 45,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_bloodshard_f07",
+      "file": "enemy_bloodshard_f07.png",
+      "w": 45,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_elves_f00",
+      "file": "enemy_elves_f00.png",
+      "w": 32,
+      "h": 57,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: batch 10 elves, RD idle take 1 raw (owner approved 2026-11-09: \"all animations are good\"), PROMPTS 193–194; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_elves_f01",
+      "file": "enemy_elves_f01.png",
+      "w": 32,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_elves_f02",
+      "file": "enemy_elves_f02.png",
+      "w": 32,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_elves_f03",
+      "file": "enemy_elves_f03.png",
+      "w": 32,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_elves_f04",
+      "file": "enemy_elves_f04.png",
+      "w": 32,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_elves_f05",
+      "file": "enemy_elves_f05.png",
+      "w": 32,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_elves_f06",
+      "file": "enemy_elves_f06.png",
+      "w": 32,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_elves_f07",
+      "file": "enemy_elves_f07.png",
+      "w": 32,
+      "h": 57,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_grail_f00",
+      "file": "enemy_grail_f00.png",
+      "w": 25,
+      "h": 27,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: batch 10 grail, RD idle take 1 raw (owner approved 2026-11-09: \"all animations are good\"), PROMPTS 193–194; 6 fps (owner)."
+    },
+    {
+      "name": "enemy_grail_f01",
+      "file": "enemy_grail_f01.png",
+      "w": 25,
+      "h": 27,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_grail_f02",
+      "file": "enemy_grail_f02.png",
+      "w": 25,
+      "h": 27,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_grail_f03",
+      "file": "enemy_grail_f03.png",
+      "w": 25,
+      "h": 27,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_grail_f04",
+      "file": "enemy_grail_f04.png",
+      "w": 25,
+      "h": 27,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_grail_f05",
+      "file": "enemy_grail_f05.png",
+      "w": 25,
+      "h": 27,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_grail_f06",
+      "file": "enemy_grail_f06.png",
+      "w": 25,
+      "h": 27,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_grail_f07",
+      "file": "enemy_grail_f07.png",
+      "w": 25,
+      "h": 27,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "enemy_maggot_f00",
       "file": "enemy_maggot_f00.png",
       "w": 106,

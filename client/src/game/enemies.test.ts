@@ -45,6 +45,7 @@ describe('enemySpriteFor (task-pool-04)', () => {
     expect(enemySpriteFor({ pool: 'shellbane#1' })).toBe('enemy_shellbane_f00');
     expect(enemySpriteFor({ pool: 'brutus#1' })).toBe('enemy_brutus_f00');
     expect(enemySpriteFor({ pool: 'maggot#1' })).toBe('enemy_maggot_f00');
+    for (const k of ['grail', 'elves', 'bloodshard', 'revenants']) expect(enemySpriteFor({ pool: `${k}#1` })).toBe(`enemy_${k}_f00`);
   });
   it('bosses without art yet and multi-boss rooms show none; the old placeholder monsters still read the title', () => {
     expect(enemySpriteFor({ title: 'Nex: 3 Nex uniques', pool: 'nex#1' })).toBeUndefined();

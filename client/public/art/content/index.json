@@ -648,6 +648,262 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_revenants_f00",
+    "w": 92,
+    "h": 65,
+    "screenW": 92,
+    "screenH": 65,
+    "note": "task-pool-04: batch 10 revenants, RD idle take 1 raw (owner approved 2026-11-09: \"all animations are good\"), PROMPTS 193–194; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_revenants_f01",
+    "w": 92,
+    "h": 65,
+    "screenW": 92,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_revenants_f02",
+    "w": 92,
+    "h": 65,
+    "screenW": 92,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_revenants_f03",
+    "w": 92,
+    "h": 65,
+    "screenW": 92,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_revenants_f04",
+    "w": 92,
+    "h": 65,
+    "screenW": 92,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_revenants_f05",
+    "w": 92,
+    "h": 65,
+    "screenW": 92,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_revenants_f06",
+    "w": 92,
+    "h": 65,
+    "screenW": 92,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_revenants_f07",
+    "w": 92,
+    "h": 65,
+    "screenW": 92,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_bloodshard_f00",
+    "w": 45,
+    "h": 57,
+    "screenW": 45,
+    "screenH": 57,
+    "note": "task-pool-04: batch 10 bloodshard, RD idle take 1 raw (owner approved 2026-11-09: \"all animations are good\"), PROMPTS 193–194; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_bloodshard_f01",
+    "w": 45,
+    "h": 57,
+    "screenW": 45,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_bloodshard_f02",
+    "w": 45,
+    "h": 57,
+    "screenW": 45,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_bloodshard_f03",
+    "w": 45,
+    "h": 57,
+    "screenW": 45,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_bloodshard_f04",
+    "w": 45,
+    "h": 57,
+    "screenW": 45,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_bloodshard_f05",
+    "w": 45,
+    "h": 57,
+    "screenW": 45,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_bloodshard_f06",
+    "w": 45,
+    "h": 57,
+    "screenW": 45,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_bloodshard_f07",
+    "w": 45,
+    "h": 57,
+    "screenW": 45,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_elves_f00",
+    "w": 32,
+    "h": 57,
+    "screenW": 32,
+    "screenH": 57,
+    "note": "task-pool-04: batch 10 elves, RD idle take 1 raw (owner approved 2026-11-09: \"all animations are good\"), PROMPTS 193–194; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_elves_f01",
+    "w": 32,
+    "h": 57,
+    "screenW": 32,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_elves_f02",
+    "w": 32,
+    "h": 57,
+    "screenW": 32,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_elves_f03",
+    "w": 32,
+    "h": 57,
+    "screenW": 32,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_elves_f04",
+    "w": 32,
+    "h": 57,
+    "screenW": 32,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_elves_f05",
+    "w": 32,
+    "h": 57,
+    "screenW": 32,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_elves_f06",
+    "w": 32,
+    "h": 57,
+    "screenW": 32,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_elves_f07",
+    "w": 32,
+    "h": 57,
+    "screenW": 32,
+    "screenH": 57,
+    "note": ""
+  },
+  {
+    "name": "enemy_grail_f00",
+    "w": 25,
+    "h": 27,
+    "screenW": 25,
+    "screenH": 27,
+    "note": "task-pool-04: batch 10 grail, RD idle take 1 raw (owner approved 2026-11-09: \"all animations are good\"), PROMPTS 193–194; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_grail_f01",
+    "w": 25,
+    "h": 27,
+    "screenW": 25,
+    "screenH": 27,
+    "note": ""
+  },
+  {
+    "name": "enemy_grail_f02",
+    "w": 25,
+    "h": 27,
+    "screenW": 25,
+    "screenH": 27,
+    "note": ""
+  },
+  {
+    "name": "enemy_grail_f03",
+    "w": 25,
+    "h": 27,
+    "screenW": 25,
+    "screenH": 27,
+    "note": ""
+  },
+  {
+    "name": "enemy_grail_f04",
+    "w": 25,
+    "h": 27,
+    "screenW": 25,
+    "screenH": 27,
+    "note": ""
+  },
+  {
+    "name": "enemy_grail_f05",
+    "w": 25,
+    "h": 27,
+    "screenW": 25,
+    "screenH": 27,
+    "note": ""
+  },
+  {
+    "name": "enemy_grail_f06",
+    "w": 25,
+    "h": 27,
+    "screenW": 25,
+    "screenH": 27,
+    "note": ""
+  },
+  {
+    "name": "enemy_grail_f07",
+    "w": 25,
+    "h": 27,
+    "screenW": 25,
+    "screenH": 27,
+    "note": ""
+  },
+  {
     "name": "enemy_maggot_f00",
     "w": 106,
     "h": 73,
