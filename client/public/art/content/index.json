@@ -648,6 +648,358 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_chesttoa_f00",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": "task-pool-04: ToA sarcophagus + purple glow (owner 2026-11-09)"
+  },
+  {
+    "name": "enemy_chesttoa_f01",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttoa_f02",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttoa_f03",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttoa_f04",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttoa_f05",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttoa_f06",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttoa_f07",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttoa_f08",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttoa_f09",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttoa_f10",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttoa_f11",
+    "w": 82,
+    "h": 66,
+    "screenW": 82,
+    "screenH": 66,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttob_f00",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": "task-pool-04: ToB Monumental chest + purple glow (owner 2026-11-09)"
+  },
+  {
+    "name": "enemy_chesttob_f01",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttob_f02",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttob_f03",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttob_f04",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttob_f05",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttob_f06",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttob_f07",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttob_f08",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttob_f09",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttob_f10",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttob_f11",
+    "w": 62,
+    "h": 58,
+    "screenW": 62,
+    "screenH": 58,
+    "note": ""
+  },
+  {
+    "name": "enemy_chestcox_f00",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": "task-pool-04: CoX Ancient chest + purple glow (owner 2026-11-09)"
+  },
+  {
+    "name": "enemy_chestcox_f01",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_chestcox_f02",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_chestcox_f03",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_chestcox_f04",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_chestcox_f05",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_chestcox_f06",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_chestcox_f07",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_chestcox_f08",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_chestcox_f09",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_chestcox_f10",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_chestcox_f11",
+    "w": 45,
+    "h": 47,
+    "screenW": 45,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_uri_f00",
+    "w": 41,
+    "h": 55,
+    "screenW": 41,
+    "screenH": 55,
+    "note": "task-pool-04: Uri for every clue room (owner 2026-11-09)"
+  },
+  {
+    "name": "enemy_uri_f01",
+    "w": 41,
+    "h": 55,
+    "screenW": 41,
+    "screenH": 55,
+    "note": ""
+  },
+  {
+    "name": "enemy_uri_f02",
+    "w": 41,
+    "h": 55,
+    "screenW": 41,
+    "screenH": 55,
+    "note": ""
+  },
+  {
+    "name": "enemy_uri_f03",
+    "w": 41,
+    "h": 55,
+    "screenW": 41,
+    "screenH": 55,
+    "note": ""
+  },
+  {
+    "name": "enemy_uri_f04",
+    "w": 41,
+    "h": 55,
+    "screenW": 41,
+    "screenH": 55,
+    "note": ""
+  },
+  {
+    "name": "enemy_uri_f05",
+    "w": 41,
+    "h": 55,
+    "screenW": 41,
+    "screenH": 55,
+    "note": ""
+  },
+  {
+    "name": "enemy_uri_f06",
+    "w": 41,
+    "h": 55,
+    "screenW": 41,
+    "screenH": 55,
+    "note": ""
+  },
+  {
+    "name": "enemy_uri_f07",
+    "w": 41,
+    "h": 55,
+    "screenW": 41,
+    "screenH": 55,
+    "note": ""
+  },
+  {
     "name": "enemy_revenants_f00",
     "w": 92,
     "h": 65,

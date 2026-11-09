@@ -11858,6 +11858,362 @@
       "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
     },
     {
+      "name": "enemy_chesttoa_f00",
+      "file": "enemy_chesttoa_f00.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: ToA sarcophagus + purple glow (owner 2026-11-09)"
+    },
+    {
+      "name": "enemy_chesttoa_f01",
+      "file": "enemy_chesttoa_f01.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttoa_f02",
+      "file": "enemy_chesttoa_f02.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttoa_f03",
+      "file": "enemy_chesttoa_f03.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttoa_f04",
+      "file": "enemy_chesttoa_f04.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttoa_f05",
+      "file": "enemy_chesttoa_f05.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttoa_f06",
+      "file": "enemy_chesttoa_f06.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttoa_f07",
+      "file": "enemy_chesttoa_f07.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttoa_f08",
+      "file": "enemy_chesttoa_f08.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttoa_f09",
+      "file": "enemy_chesttoa_f09.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttoa_f10",
+      "file": "enemy_chesttoa_f10.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttoa_f11",
+      "file": "enemy_chesttoa_f11.png",
+      "w": 82,
+      "h": 66,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttob_f00",
+      "file": "enemy_chesttob_f00.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: ToB Monumental chest + purple glow (owner 2026-11-09)"
+    },
+    {
+      "name": "enemy_chesttob_f01",
+      "file": "enemy_chesttob_f01.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttob_f02",
+      "file": "enemy_chesttob_f02.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttob_f03",
+      "file": "enemy_chesttob_f03.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttob_f04",
+      "file": "enemy_chesttob_f04.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttob_f05",
+      "file": "enemy_chesttob_f05.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttob_f06",
+      "file": "enemy_chesttob_f06.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttob_f07",
+      "file": "enemy_chesttob_f07.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttob_f08",
+      "file": "enemy_chesttob_f08.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttob_f09",
+      "file": "enemy_chesttob_f09.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttob_f10",
+      "file": "enemy_chesttob_f10.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttob_f11",
+      "file": "enemy_chesttob_f11.png",
+      "w": 62,
+      "h": 58,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chestcox_f00",
+      "file": "enemy_chestcox_f00.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: CoX Ancient chest + purple glow (owner 2026-11-09)"
+    },
+    {
+      "name": "enemy_chestcox_f01",
+      "file": "enemy_chestcox_f01.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chestcox_f02",
+      "file": "enemy_chestcox_f02.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chestcox_f03",
+      "file": "enemy_chestcox_f03.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chestcox_f04",
+      "file": "enemy_chestcox_f04.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chestcox_f05",
+      "file": "enemy_chestcox_f05.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chestcox_f06",
+      "file": "enemy_chestcox_f06.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chestcox_f07",
+      "file": "enemy_chestcox_f07.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chestcox_f08",
+      "file": "enemy_chestcox_f08.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chestcox_f09",
+      "file": "enemy_chestcox_f09.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chestcox_f10",
+      "file": "enemy_chestcox_f10.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chestcox_f11",
+      "file": "enemy_chestcox_f11.png",
+      "w": 45,
+      "h": 47,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_uri_f00",
+      "file": "enemy_uri_f00.png",
+      "w": 41,
+      "h": 55,
+      "scale": 1,
+      "optional": true,
+      "$comment": "task-pool-04: Uri for every clue room (owner 2026-11-09)"
+    },
+    {
+      "name": "enemy_uri_f01",
+      "file": "enemy_uri_f01.png",
+      "w": 41,
+      "h": 55,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_uri_f02",
+      "file": "enemy_uri_f02.png",
+      "w": 41,
+      "h": 55,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_uri_f03",
+      "file": "enemy_uri_f03.png",
+      "w": 41,
+      "h": 55,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_uri_f04",
+      "file": "enemy_uri_f04.png",
+      "w": 41,
+      "h": 55,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_uri_f05",
+      "file": "enemy_uri_f05.png",
+      "w": 41,
+      "h": 55,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_uri_f06",
+      "file": "enemy_uri_f06.png",
+      "w": 41,
+      "h": 55,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_uri_f07",
+      "file": "enemy_uri_f07.png",
+      "w": 41,
+      "h": 55,
+      "scale": 1,
+      "optional": true
+    },
+    {
       "name": "enemy_revenants_f00",
       "file": "enemy_revenants_f00.png",
       "w": 92,

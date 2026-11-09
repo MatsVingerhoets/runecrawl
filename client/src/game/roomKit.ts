@@ -704,6 +704,20 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // frame 1's eye moved into frames 5 and 7, the gap between face and head outline filled with the face colour (owner: "that
   // is it, finally"; PROMPTS 190). Shadow raised up behind the legs to the owner's drawn line (both hind feet on it).
   shellbane: { w: 81, h: 71, frames: 8, fps: 6, tall: true, shadow: { x: -10, w: 106, lift: 6, ry: 13 } },
+  // Clue and raid rooms have no boss (owner 2026-11-09: "for all clues use uri"; raids: "the chests with purple glow are
+  // perfect"). Uri at 55 %, RD idle take 1 raw (owner: approved). The raid chests are RD stills (ToA 50 %, CoX 40 %, ToB 45 %,
+  // ToB take 2) with a scripted purple glow pulsing 5 px around them (scripts/raid-chest-glow.mjs, 12 frames); the shadow
+  // sits under the chest, 5 px up inside the glow. PROMPTS 196–198. Pools share them through ROOM_BOSS_POOL_ART.
+  uri: { w: 41, h: 55, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 30, ry: 3 } },
+  chesttoa: { w: 82, h: 66, frames: 12, fps: 6, tall: true, shadow: { x: 5, w: 72, lift: 5, ry: 4 } },
+  chestcox: { w: 45, h: 47, frames: 12, fps: 6, shadow: { x: 5, w: 35, lift: 5, ry: 3 } },
+  chesttob: { w: 62, h: 58, frames: 12, fps: 6, tall: true, shadow: { x: 5, w: 52, lift: 5, ry: 3 } },
+};
+/** task-pool-04: pools that show another key's art — every clue tier shows Uri, a single-raid room its raid's chest (the
+ * Kebos room is CoX or Hydra, Ver Sinhaza ToB or Barrows: the raid chest stands for both). */
+export const ROOM_BOSS_POOL_ART: Readonly<Record<string, string>> = {
+  clueb: 'uri', cluee: 'uri', cluem: 'uri', clueh: 'uri',
+  toa: 'chesttoa', cox: 'chestcox', rkebos: 'chestcox', rmory: 'chesttob',
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);

@@ -8,13 +8,17 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const kit = fs.readFileSync('client/src/game/roomKit.ts', 'utf8');
-const done = [...kit.slice(kit.indexOf('export const ROOM_BOSS_ART')).matchAll(/^ {2}([a-z]+): \{ w:/gm)].map((m) => m[1]);
+const artKeys = [...kit.slice(kit.indexOf('export const ROOM_BOSS_ART')).matchAll(/^ {2}([a-z]+): \{ w:/gm)].map((m) => m[1]);
+// pools that show another key's art (ROOM_BOSS_POOL_ART: clue rooms → uri, raid rooms → their chest)
+const alias = Object.fromEntries([...kit.slice(kit.indexOf('export const ROOM_BOSS_POOL_ART')).split('};')[0].matchAll(/([a-z]+): '([a-z]+)'/g)].map((m) => [m[1], m[2]]));
 const pool = fs.readFileSync('shared/src/game/taskPool.ts', 'utf8');
 const monster = pool.slice(pool.indexOf('monster: ['), pool.indexOf('crypt: ['));
 const pools = new Map(); // key → first task title
 for (const m of monster.matchAll(/"title":"([^"]*)","pool":"([^"#]*)#/g)) if (!pools.has(m[2])) pools.set(m[2], m[1]);
 // the boss's own name where the pool title names the group (Bandos) or the place
 const NAMES = { graardor: 'General Graardor', kq: 'Kalphite Queen', hydra: 'Alchemical Hydra', kbd: 'King Black Dragon' };
+const art = (k) => alias[k] ?? k;
+const done = [...pools.keys()].filter((k) => artKeys.includes(art(k)));
 const name = (k) => NAMES[k] ?? pools.get(k)?.split(':')[0] ?? k;
 const rest = (k) => pools.get(k)?.split(':').slice(1).join(':').trim() ?? '';
 
@@ -23,7 +27,7 @@ for (const f of fs.readdirSync(dir)) if (f.startsWith('boss-overview-')) fs.rmSy
 const TOP = 16, live = {};
 for (const k of done) {
   const json = `/tmp/boss-overview-${k}.json`;
-  execFileSync('npx', ['tsx', 'scripts/room-shot.ts', 'task', 'sewers-7-3', `${dir}/boss-overview-${k}-${stamp}.png`, '1', '0'], { env: { ...process.env, ENEMY: `enemy_${k}_f00`, PAD_TOP: String(TOP), BOSS_PARTS: json }, stdio: 'ignore' });
+  execFileSync('npx', ['tsx', 'scripts/room-shot.ts', 'task', 'sewers-7-3', `${dir}/boss-overview-${k}-${stamp}.png`, '1', '0'], { env: { ...process.env, ENEMY: `enemy_${art(k)}_f00`, PAD_TOP: String(TOP), BOSS_PARTS: json }, stdio: 'ignore' });
   live[k] = JSON.parse(fs.readFileSync(json, 'utf8'));
   fs.rmSync(json);
 }

@@ -3,7 +3,7 @@
  * placeholder monsters (content-kit tickets 6–7) are read off the title's leading noun ("Skeletons: 5 Bones"). Kinds
  * without art in the atlas simply draw nothing (the layout filters by available frames).
  */
-import { ROOM_BOSS_ART, roomBossFrames } from './roomKit';
+import { ROOM_BOSS_ART, ROOM_BOSS_POOL_ART, roomBossFrames } from './roomKit';
 
 export type EnemyKind = 'skeleton' | 'rat' | 'zombie' | 'ghoul' | 'slime' | 'hill_giant' | 'moss_giant';
 
@@ -29,7 +29,8 @@ export const enemySprite = (kind: EnemyKind) => `enemy_${kind}_01`;
 export function enemySpriteFor(task: { title?: string; pool?: string } | undefined): string | undefined {
   // task-pool-04: the pool boss (the `pool` id before '#', e.g. 'vorkath#2' → 'vorkath') when its art is approved
   // (roomKit ROOM_BOSS_ART); multi-boss rooms (their own ids, e.g. 'mzv#1') wait for their own look
-  const key = task?.pool?.split('#')[0];
+  const pool = task?.pool?.split('#')[0];
+  const key = pool && (ROOM_BOSS_POOL_ART[pool] ?? pool); // clue rooms show Uri, raid rooms their chest
   if (key && ROOM_BOSS_ART[key]) return roomBossFrames(key)[0];
   const kind = enemyFor(task?.title);
   return kind ? enemySprite(kind) : undefined;
