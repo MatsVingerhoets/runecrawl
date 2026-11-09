@@ -690,7 +690,7 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // little below its feet), a Revenant dragon at 60 % with its wing holes filled, see-through 65 % (owner: "its supposed to be
   // ghostly" → "65% opacity is perfect"). RD idles take 1 raw (owner: "all animations are good").
   grail: { w: 25, h: 27, frames: 8, fps: 6, shadow: { x: -10, w: 41, ry: 3 } },
-  elves: { w: 32, h: 57, frames: 8, fps: 6, tall: true, shadow: { x: -4, w: 36, ry: 3 } },
+  elves: { w: 32, h: 57, frames: 8, fps: 6, tall: true, shadow: { x: -2, w: 36, ry: 3 } },
   bloodshard: { w: 45, h: 57, frames: 8, fps: 6, tall: true, shadow: { x: 2, w: 24, lift: -4, ry: 3 } },
   revenants: { w: 92, h: 65, frames: 8, fps: 6, tall: true, alpha: 0.65, shadow: { x: -8, w: 104, lift: 2, ry: 6 } },
   // The Maggot King at 65 % (owner 2026-11-08: "65% is perfect"), take 3 (take 2 lost the left wing and claws), RD idle take 1
