@@ -1,0 +1,11 @@
+{
+ "prompt": "Uri the clue wizard, a seamless looping idle, standing and breathing calmly: his chest rises and falls a little, his robe hem sways a little, the briefcase in his hand swings very slightly; both shoes stay planted in the same place, he does not move sideways, every motion returns to the starting pose, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 59,
+ "height": 76,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@uri-anim-in.png",
+ "input_palette": "@uri-anim-palette.png"
+}
