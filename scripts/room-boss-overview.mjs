@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const kit = fs.readFileSync('client/src/game/roomKit.ts', 'utf8');
-const artKeys = [...kit.slice(kit.indexOf('export const ROOM_BOSS_ART')).matchAll(/^ {2}([a-z]+): \{ w:/gm)].map((m) => m[1]);
+const artKeys = [...kit.slice(kit.indexOf('export const ROOM_BOSS_ART')).matchAll(/^ {2}([a-z0-9]+): \{ w:/gm)].map((m) => m[1]);
 // pools that show another key's art (ROOM_BOSS_POOL_ART: clue rooms → uri, raid rooms → their chest)
 const alias = Object.fromEntries([...kit.slice(kit.indexOf('export const ROOM_BOSS_POOL_ART')).split('};')[0].matchAll(/([a-z]+): '([a-z]+)'/g)].map((m) => [m[1], m[2]]));
 const pool = fs.readFileSync('shared/src/game/taskPool.ts', 'utf8');
