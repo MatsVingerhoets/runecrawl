@@ -648,6 +648,134 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_varlamore_f00",
+    "w": 72,
+    "h": 56,
+    "screenW": 72,
+    "screenH": 56,
+    "note": "task-pool-04: Renu the quetzal for the Varlamore room (owner 2026-11-10: \"renu aswell\", \"renu60%\"), RD idle take 1 raw, PROMPTS rows 206–207; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_varlamore_f01",
+    "w": 72,
+    "h": 56,
+    "screenW": 72,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_varlamore_f02",
+    "w": 72,
+    "h": 56,
+    "screenW": 72,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_varlamore_f03",
+    "w": 72,
+    "h": 56,
+    "screenW": 72,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_varlamore_f04",
+    "w": 72,
+    "h": 56,
+    "screenW": 72,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_varlamore_f05",
+    "w": 72,
+    "h": 56,
+    "screenW": 72,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_varlamore_f06",
+    "w": 72,
+    "h": 56,
+    "screenW": 72,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_varlamore_f07",
+    "w": 72,
+    "h": 56,
+    "screenW": 72,
+    "screenH": 56,
+    "note": ""
+  },
+  {
+    "name": "enemy_slayer_f00",
+    "w": 42,
+    "h": 65,
+    "screenW": 42,
+    "screenH": 65,
+    "note": "task-pool-04: Konar quo Maten, the Slayer master, for the Slayer bosses room (owner 2026-11-10: \"konar is good\", \"konar 65%\"), RD idle take 1 raw, PROMPTS rows 206–207; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_slayer_f01",
+    "w": 42,
+    "h": 65,
+    "screenW": 42,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_slayer_f02",
+    "w": 42,
+    "h": 65,
+    "screenW": 42,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_slayer_f03",
+    "w": 42,
+    "h": 65,
+    "screenW": 42,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_slayer_f04",
+    "w": 42,
+    "h": 65,
+    "screenW": 42,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_slayer_f05",
+    "w": 42,
+    "h": 65,
+    "screenW": 42,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_slayer_f06",
+    "w": 42,
+    "h": 65,
+    "screenW": 42,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_slayer_f07",
+    "w": 42,
+    "h": 65,
+    "screenW": 42,
+    "screenH": 65,
+    "note": ""
+  },
+  {
     "name": "enemy_gorilla_f00",
     "w": 48,
     "h": 46,

@@ -1,0 +1,11 @@
+{
+ "prompt": "The hooded huntress, a seamless looping idle, breathing slowly: her chest and shoulders rise and fall, her hood sways a little, the bow in her hand moves slightly; her face and eyes stay the same, both boots stay planted in the same place, she does not move sideways, every motion returns to the starting pose, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 66,
+ "height": 89,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@slayer-anim-in.png",
+ "input_palette": "@slayer-anim-palette.png"
+}

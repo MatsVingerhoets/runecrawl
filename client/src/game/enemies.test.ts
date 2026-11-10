@@ -51,6 +51,8 @@ describe('enemySpriteFor (task-pool-04)', () => {
   expect(enemySpriteFor({ pool: 'rkebos#1' })).toBe('enemy_chestcox_f00');
   expect(enemySpriteFor({ pool: 'rmory#1' })).toBe('enemy_chesttob_f00');
   expect(enemySpriteFor({ pool: 'gorilla#2' })).toBe('enemy_gorilla_f00');
+  expect(enemySpriteFor({ pool: 'slayer#1' })).toBe('enemy_slayer_f00'); // Konar quo Maten
+  expect(enemySpriteFor({ pool: 'varlamore#1' })).toBe('enemy_varlamore_f00'); // Renu
   for (const pool of ['rtc#1', 'rcb#1', 'rtb#1', 'raids#1']) expect(enemySpriteFor({ pool })).toBe('enemy_chesttfa_f00'); // multi-raid rooms: one shared chest
   });
   it('bosses without art yet and multi-boss rooms show none; the old placeholder monsters still read the title', () => {

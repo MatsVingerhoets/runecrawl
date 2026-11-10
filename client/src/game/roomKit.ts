@@ -715,6 +715,11 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // Batch 12 (2026-11-10): Demonic gorilla at 40 % (owner: "fine at 40%"), RD idle take 1 with two white shrink specks recoloured;
   // the shadow under both hands and the back feet (the wings hang over nothing). PROMPTS 204–205.
   gorilla: { w: 48, h: 46, frames: 8, fps: 6, shadow: { x: 0, w: 36, lift: 3, ry: 6 } },
+  // Rooms that span several bosses show a non-boss that fits the area (owner 2026-11-10): Konar quo Maten, the Slayer master,
+  // for the Slayer bosses room (65 %); Renu the quetzal for Varlamore (60 %; the shadow under her body, the tail hangs free).
+  // RD idles take 1, raw. PROMPTS 206–207.
+  slayer: { w: 42, h: 65, frames: 8, fps: 6, tall: true, shadow: { x: -1, w: 34, lift: 0, ry: 3 } },
+  varlamore: { w: 72, h: 56, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 46, lift: 0, ry: 4 } },
   // The Fractured Archive's unique reward chest (owner 2026-11-10: "can we maybe do the chest from fractured archives for this?",
   // "lets go with 50%"): the ONE subject of every multi-raid room — a raid that is not in the pool, so it stands for no single
   // raid, and a crystal skull box that never reads as a chest room under the veil. With the raid chests' scripted purple glow (owner: "add a purple glow to it"), the shadow 5 px up inside it. PROMPTS 199–201.
