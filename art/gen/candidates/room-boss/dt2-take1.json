@@ -1,0 +1,15 @@
+{
+ "prompt": "The Mysterious Figure, the assassin from Old School RuneScape, as in the reference render: the whole woman standing upright, seen from the front, a red hood with two cream horns over a pale grey skull mask, a red coat with long red sleeves, a grey-brown patterned chest armour with a belt, a long dark jagged staff with a small purple gem held upright in her right hand, grey boots. Horns, the whole staff and both boots fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, filling the image with a thin border, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 104,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-dt2.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
