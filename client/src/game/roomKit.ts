@@ -720,6 +720,11 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // RD idles take 1, raw. PROMPTS 206–207.
   slayer: { w: 42, h: 65, frames: 8, fps: 6, tall: true, shadow: { x: -1, w: 34, lift: 0, ry: 3 } },
   varlamore: { w: 72, h: 56, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 46, lift: 0, ry: 4 } },
+  // Stills at my size picks until the owner confirms them (then the RD idles): Tormented Demon take 2 at 55 %; the Mysterious
+  // Figure (Desert Treasure II room) take 2 at 65 %; the Frozen Door with all four god symbols (God Wars room) at 50 %. PROMPTS 207–208.
+  tormented: { w: 55, h: 60, frames: 1, fps: 6, tall: true, shadow: { x: 9, w: 44, lift: 3, ry: 5 } },
+  dt2: { w: 31, h: 61, frames: 1, fps: 6, tall: true, shadow: { x: 0, w: 28, lift: 0, ry: 3 } },
+  gwd: { w: 41, h: 45, frames: 1, fps: 6, shadow: { x: -4, w: 48, lift: 0, ry: 3 } },
   // The Fractured Archive's unique reward chest (owner 2026-11-10: "can we maybe do the chest from fractured archives for this?",
   // "lets go with 50%"): the ONE subject of every multi-raid room — a raid that is not in the pool, so it stands for no single
   // raid, and a crystal skull box that never reads as a chest room under the veil. With the raid chests' scripted purple glow (owner: "add a purple glow to it"), the shadow 5 px up inside it. PROMPTS 199–201.
