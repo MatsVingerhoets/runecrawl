@@ -1,0 +1,15 @@
+{
+ "prompt": "The unique reward chest of The Fractured Archive raid from Old School RuneScape, as in the reference render: the whole closed chest from its curled feet to its spikes, seen from the front-left, a pale blue-grey crystal lid with sharp crystal spikes at both sides, a pale blue skull with two glowing purple eyes on the front, violet-blue stripes behind the skull, a dark grey iron frame with four curled feet. No glow, no light. All spikes and all four feet fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, filling the image with a thin border, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain bright green background",
+ "prompt_style": "rd_pro__default",
+ "width": 120,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-chesttfa.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
