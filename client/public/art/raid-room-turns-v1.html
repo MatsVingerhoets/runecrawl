@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Multi-raid rooms — chests take turns (task-pool-04)</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 6px 0 20px; }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  h4 { margin: 0; }
+</style></head>
+<body>
+<h3>Multi-raid rooms — the chests take turns (mock, v1)</h3>
+<p>One chest at a time, each at its approved size with its approved glow; a short purple flash swaps to the next raid's chest.
+Big: 3×. Small: 1× (board size). ?hold=&lt;ms per chest, default 2000&gt;&amp;swap=&lt;ms, default 330&gt;</p>
+<div class="row" id="row"></div>
+<script>
+// task-pool-04 mock (2026-11-10): a raid-OR-raid room shows ONE chest at a time instead of a shrunken group. Frames come
+// straight from the board's bosses atlas (enemy_chest*_fNN, 12 glow frames at 6 fps); nothing new is drawn. The swap is a
+// stepped purple flash: the outgoing chest fills up with purple, the incoming one clears from it.
+const q = new URLSearchParams(location.search), HOLD = +(q.get('hold') ?? 2000), SWAP = +(q.get('swap') ?? 330), STEPS = 4;
+const PURPLE = '#c77dff', CX = 82, FOOT = 89; // frame bottom (glow pad included) — the chest's own base lands on y 84
+const SHADOW = { chesttoa: { x: 5, w: 72, lift: 5, ry: 4 }, chestcox: { x: 5, w: 35, lift: 5, ry: 3 }, chesttob: { x: 5, w: 52, lift: 5, ry: 3 } }; // ROOM_BOSS_ART
+const ROOMS = [['Any raid (raids): ToA / CoX / ToB', ['chesttoa', 'chestcox', 'chesttob']], ['ToA or CoX (rtc)', ['chesttoa', 'chestcox']], ['CoX or ToB (rcb)', ['chestcox', 'chesttob']], ['ToA or ToB (rtb)', ['chesttoa', 'chesttob']]];
+const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+Promise.all([load('room-boss-room-bg.png'), load('/tiles/bosses.png'), fetch('/tiles/bosses.json').then((r) => r.json())]).then(([bg, atlas, json]) => {
+  const tmp = document.createElement('canvas'), tg = tmp.getContext('2d');
+  // one chest frame, optionally filled with purple by `fill` (0–1), drawn bottom-centre on the contact point
+  const chest = (g, key, now, fill) => {
+    const f = json.frames[`enemy_${key}_f${String(Math.floor(now / (1000 / 6)) % 12).padStart(2, '0')}`].frame, x = CX - Math.floor(f.w / 2), y = FOOT - f.h, s = SHADOW[key];
+    g.fillStyle = `rgba(0,0,0,${0.4 * (1 - fill)})`;
+    for (let yy = -s.ry; yy <= s.ry; yy++) { const hw = Math.round((s.w / 2) * Math.sqrt(1 - (yy * yy) / ((s.ry + 0.5) * (s.ry + 0.5)))); g.fillRect(x + s.x + s.w / 2 - hw, FOOT - s.lift + yy, hw * 2, 1); }
+    tmp.width = f.w; tmp.height = f.h; tg.drawImage(atlas, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+    if (fill > 0) { tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = PURPLE; tg.globalAlpha = fill; tg.fillRect(0, 0, f.w, f.h); tg.globalAlpha = 1; tg.globalCompositeOperation = 'source-over'; }
+    g.drawImage(tmp, x, y);
+  };
+  const views = ROOMS.map(([title, keys]) => {
+    const col = document.createElement('div'); col.innerHTML = `<h4>${title}</h4>`; document.getElementById('row').appendChild(col);
+    return { keys, cs: [3, 1].map((s) => { const cv = document.createElement('canvas'); cv.width = 164 * s; cv.height = 164 * s; col.appendChild(cv); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; }) };
+  });
+  const draw = (now) => {
+    for (const { keys, cs } of views) {
+      const slot = HOLD + SWAP, i = Math.floor(now / slot) % keys.length, t = now % slot;
+      // hold, then the flash: first half the outgoing chest fills up (stepped), second half the incoming one clears
+      let key = keys[i], fill = 0;
+      if (t > HOLD) { const p = (t - HOLD) / SWAP; if (p < 0.5) fill = Math.ceil(p * 2 * STEPS) / STEPS; else { key = keys[(i + 1) % keys.length]; fill = 1 - Math.floor((p - 0.5) * 2 * STEPS) / STEPS; } }
+      for (const { g, s } of cs) { g.setTransform(s, 0, 0, s, 0, 0); g.drawImage(bg, 0, 0); chest(g, key, now, fill); }
+    }
+    window.__drawn = (window.__drawn ?? 0) + 1;
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+});
+</script>
+</body></html>
