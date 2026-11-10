@@ -1,0 +1,15 @@
+{
+ "prompt": "Three broken shards of the Odium ward, a shattered shield from Old School RuneScape, as in the reference sheet: the three jagged pieces lying together in one small pile on the ground, seen from the front and a little from above, two pieces leaning against each other and one lying in front. Each piece is a pointed chunk of dark grey and black metal spikes with one olive-green arrow-shaped panel on it. Flat colours, no gradients, no soft shading. The whole pile fully inside the image, empty space on every side. The sheet only shows the pieces; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters; bold dark outline around every piece, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 120,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-wards.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}

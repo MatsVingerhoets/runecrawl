@@ -48,6 +48,7 @@ lost all detail).
   (Zulrah's 0.83 vs its 0.90 cut the fin while 10 px stayed empty on the right). Tall bosses at 40 × 48 lost their head.
   Graardor take 1 (canvas right, but no "empty space on every side" line) still reached the left edge: keep that line. A
   small cut is fixed for free: `node scripts/room-boss-close-edge.mjs <in> <out>` closes it with the outline colour.
+- **Tall, slim subjects (render aspect below ~0.6) need a tall canvas** — keep the 104-px minimum width and raise the height to match the render's aspect (e.g. 104 × 200), not the printed 104 × 112: RD fills the canvas, so the Tormented Demon (aspect 0.48) came out as wide as he is tall on 104 × 112, twice (owner 2026-11-10: "squished af").
 - Prompt ≤ ~800 characters (rd_pro 502s on long prompts). Check the cost, then send.
 - Do NOT use `rd_pro__edit` / `rd_pro__pixelate` (muddy render copies, Vorkath takes 2–3).
 - `rd-send.mjs` answers 202 → `node scripts/rd-poll.mjs <task_id> art/gen/candidates/room-boss/<key>-take1` (from the repo root).
