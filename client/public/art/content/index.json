@@ -648,6 +648,14 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_chesttfa_f00",
+    "w": 55,
+    "h": 53,
+    "screenW": 55,
+    "screenH": 53,
+    "note": "task-pool-04: The Fractured Archive's unique reward chest — the one shared subject of the multi-raid rooms rtc / rcb / rtb / raids (owner 2026-11-10: \"can we maybe do the chest from fractured archives for this?\", \"lets go with 50%\"), PROMPTS row 199; a still, no glow."
+  },
+  {
     "name": "enemy_chesttoa_f00",
     "w": 82,
     "h": 66,

@@ -712,12 +712,18 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   chesttoa: { w: 82, h: 66, frames: 12, fps: 6, tall: true, shadow: { x: 5, w: 72, lift: 5, ry: 4 } },
   chestcox: { w: 45, h: 47, frames: 12, fps: 6, shadow: { x: 5, w: 35, lift: 5, ry: 3 } },
   chesttob: { w: 62, h: 58, frames: 12, fps: 6, tall: true, shadow: { x: 5, w: 52, lift: 5, ry: 3 } },
+  // The Fractured Archive's unique reward chest (owner 2026-11-10: "can we maybe do the chest from fractured archives for this?",
+  // "lets go with 50%"): the ONE subject of every multi-raid room — a raid that is not in the pool, so it stands for no single
+  // raid, and a crystal skull box that never reads as a chest room under the veil. A still, no glow. PROMPTS 199.
+  chesttfa: { w: 55, h: 53, frames: 1, fps: 6, tall: true, shadow: { x: -1, w: 62, lift: 6, ry: 9 } },
 };
-/** task-pool-04: pools that show another key's art — every clue tier shows Uri, a single-raid room its raid's chest (the
+/** task-pool-04: pools that show another key's art — every clue tier shows Uri, a single-raid room its raid's chest, a
+ * raid-or-raid room the Fractured Archive's chest (the
  * Kebos room is CoX or Hydra, Ver Sinhaza ToB or Barrows: the raid chest stands for both). */
 export const ROOM_BOSS_POOL_ART: Readonly<Record<string, string>> = {
   clueb: 'uri', cluee: 'uri', cluem: 'uri', clueh: 'uri',
   toa: 'chesttoa', cox: 'chestcox', rkebos: 'chestcox', rmory: 'chesttob',
+  rtc: 'chesttfa', rcb: 'chesttfa', rtb: 'chesttfa', raids: 'chesttfa',
 };
 export const roomBossFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.frames ?? 0 }, (_, f) => `enemy_${key}_f${String(f).padStart(2, '0')}`);
 export const roomBossBaseFrames = (key: string): string[] => Array.from({ length: ROOM_BOSS_ART[key]?.base?.frames ?? 0 }, (_, f) => `enemy_${key}_base_f${String(f).padStart(2, '0')}`);
