@@ -709,8 +709,8 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // ToB take 2) with a scripted purple glow pulsing 5 px around them (scripts/raid-chest-glow.mjs, 12 frames); the shadow
   // sits under the chest, 5 px up inside the glow. PROMPTS 196–198. Pools share them through ROOM_BOSS_POOL_ART.
   uri: { w: 41, h: 55, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 30, ry: 3 } },
-  chesttoa: { w: 82, h: 66, frames: 12, fps: 6, tall: true, shadow: { x: 5, w: 72, lift: 5, ry: 4 } },
-  chestcox: { w: 45, h: 47, frames: 12, fps: 6, shadow: { x: 5, w: 35, lift: 5, ry: 3 } },
+  chesttoa: { w: 82, h: 66, frames: 12, fps: 6, tall: true, shadow: { x: 1, w: 78, lift: 12, ry: 13 } }, // owner 2026-11-10 ("yes please"): the whole diagonal base on the shadow, like chesttob
+  chestcox: { w: 45, h: 47, frames: 12, fps: 6, shadow: { x: 3, w: 38, lift: 7, ry: 5 } }, // same, 2026-11-10
   chesttob: { w: 62, h: 58, frames: 12, fps: 6, tall: true, shadow: { x: 5, w: 54, lift: 11, ry: 9 } }, // owner 2026-11-10: the thin oval (ry 3, lift 5) lay under the front corner only, the plinth's left end stood 6 rows above it → "floating"; this one passes shadow-fit on the whole base
   // The Fractured Archive's unique reward chest (owner 2026-11-10: "can we maybe do the chest from fractured archives for this?",
   // "lets go with 50%"): the ONE subject of every multi-raid room — a raid that is not in the pool, so it stands for no single
