@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Multi-raid rooms — the purple light under the veil (task-pool-04)</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 6px 0 20px; }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  h4 { margin: 0; max-width: 328px; min-height: 36px; }
+</style></head>
+<body>
+<h3>Multi-raid rooms — the purple light, seen from the room next door (mock, v3)</h3>
+<p>The veil is the board's own (rooms next to you: #1e1712 at 65 %). Light alone, no chest. Big: 2×. Small: 1× (board size).</p>
+<div class="row" id="row"></div>
+<script>
+// task-pool-04 mock (owner 2026-11-10: with the chest in the light the veiled room "looks like a chest room, which it is not"):
+// the light alone (strip from scripts/raid-purple-light.mjs, 44 × 63, contact row 54) next to a veiled chest room, in an empty room from scripts/room-shot.ts (160 px, contact 80, 80).
+// `veil`: the board's adjacent-room veil over everything; `through`: the light drawn again over the veil at that alpha.
+const W = 44, H = 63, N = 12, FPS = 6, FLOOR = 54, VEIL = 'rgba(30,23,18,0.65)';
+const VIEWS = [
+  { title: 'For comparison: a chest room next door (veiled)', chest: true, veil: true },
+  { title: '1 — light, veiled like any other content', veil: true },
+  { title: '2 — light shines through the veil', veil: true, through: 0.7 },
+  { title: 'The room once you are in it', veil: false },
+];
+const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+Promise.all([load('raid-room-empty-bg-v1.png'), load('raid-purple-light-a-v2-sheet.png'), load('/tiles/runecrawl-32.png'), fetch('/tiles/runecrawl-32.json').then((r) => r.json())]).then(([bg, light, atlas, json]) => {
+  const c5 = json.frames.content_chest_05.frame;
+  for (const v of VIEWS) {
+    const col = document.createElement('div'); col.innerHTML = `<h4>${v.title}</h4>`; document.getElementById('row').appendChild(col);
+    v.cs = [2, 1].map((s) => { const cv = document.createElement('canvas'); cv.width = 160 * s; cv.height = 160 * s; col.appendChild(cv); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; });
+  }
+  const draw = (now) => {
+    const f = Math.floor(now / (1000 / FPS)) % N, beam = (g) => g.drawImage(light, f * W, 0, W, H, 80 - W / 2, 80 - FLOOR, W, H);
+    for (const v of VIEWS) for (const { g, s } of v.cs) {
+      g.setTransform(s, 0, 0, s, 0, 0); g.globalAlpha = 1; g.drawImage(bg, 0, 0);
+      if (v.chest) g.drawImage(atlas, c5.x, c5.y, c5.w, c5.h, 80 - c5.w / 2, 80 - c5.h, c5.w, c5.h); else beam(g);
+      if (v.veil) { g.fillStyle = VEIL; g.fillRect(0, 0, 160, 160); }
+      if (v.through) { g.globalAlpha = v.through; beam(g); }
+    }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+});
+</script>
+</body></html>
