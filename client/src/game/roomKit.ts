@@ -714,8 +714,8 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   chesttob: { w: 62, h: 58, frames: 12, fps: 6, tall: true, shadow: { x: 5, w: 52, lift: 5, ry: 3 } },
   // The Fractured Archive's unique reward chest (owner 2026-11-10: "can we maybe do the chest from fractured archives for this?",
   // "lets go with 50%"): the ONE subject of every multi-raid room — a raid that is not in the pool, so it stands for no single
-  // raid, and a crystal skull box that never reads as a chest room under the veil. A still, no glow. PROMPTS 199.
-  chesttfa: { w: 55, h: 53, frames: 1, fps: 6, tall: true, shadow: { x: -1, w: 62, lift: 6, ry: 9 } },
+  // raid, and a crystal skull box that never reads as a chest room under the veil. With the raid chests' scripted purple glow (owner: "add a purple glow to it"), the shadow 5 px up inside it. PROMPTS 199–201.
+  chesttfa: { w: 65, h: 63, frames: 12, fps: 6, tall: true, shadow: { x: 4, w: 62, lift: 11, ry: 9 } },
 };
 /** task-pool-04: pools that show another key's art — every clue tier shows Uri, a single-raid room its raid's chest, a
  * raid-or-raid room the Fractured Archive's chest (the

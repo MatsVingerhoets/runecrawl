@@ -11860,11 +11860,99 @@
     {
       "name": "enemy_chesttfa_f00",
       "file": "enemy_chesttfa_f00.png",
-      "w": 55,
-      "h": 53,
+      "w": 65,
+      "h": 63,
       "scale": 1,
       "optional": true,
-      "$comment": "task-pool-04: The Fractured Archive's unique reward chest — the one shared subject of the multi-raid rooms rtc / rcb / rtb / raids (owner 2026-11-10: \"can we maybe do the chest from fractured archives for this?\", \"lets go with 50%\"), PROMPTS row 199; a still, no glow."
+      "$comment": "task-pool-04: The Fractured Archive's unique reward chest with the scripted purple glow — the one shared subject of the multi-raid rooms rtc / rcb / rtb / raids (owner 2026-11-10: \"lets go with 50%\", \"add a purple glow to it\"), PROMPTS rows 199–201; 6 fps."
+    },
+    {
+      "name": "enemy_chesttfa_f01",
+      "file": "enemy_chesttfa_f01.png",
+      "w": 65,
+      "h": 63,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttfa_f02",
+      "file": "enemy_chesttfa_f02.png",
+      "w": 65,
+      "h": 63,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttfa_f03",
+      "file": "enemy_chesttfa_f03.png",
+      "w": 65,
+      "h": 63,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttfa_f04",
+      "file": "enemy_chesttfa_f04.png",
+      "w": 65,
+      "h": 63,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttfa_f05",
+      "file": "enemy_chesttfa_f05.png",
+      "w": 65,
+      "h": 63,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttfa_f06",
+      "file": "enemy_chesttfa_f06.png",
+      "w": 65,
+      "h": 63,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttfa_f07",
+      "file": "enemy_chesttfa_f07.png",
+      "w": 65,
+      "h": 63,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttfa_f08",
+      "file": "enemy_chesttfa_f08.png",
+      "w": 65,
+      "h": 63,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttfa_f09",
+      "file": "enemy_chesttfa_f09.png",
+      "w": 65,
+      "h": 63,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttfa_f10",
+      "file": "enemy_chesttfa_f10.png",
+      "w": 65,
+      "h": 63,
+      "scale": 1,
+      "optional": true
+    },
+    {
+      "name": "enemy_chesttfa_f11",
+      "file": "enemy_chesttfa_f11.png",
+      "w": 65,
+      "h": 63,
+      "scale": 1,
+      "optional": true
     },
     {
       "name": "enemy_chesttoa_f00",

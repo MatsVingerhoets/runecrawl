@@ -649,11 +649,99 @@
   },
   {
     "name": "enemy_chesttfa_f00",
-    "w": 55,
-    "h": 53,
-    "screenW": 55,
-    "screenH": 53,
-    "note": "task-pool-04: The Fractured Archive's unique reward chest — the one shared subject of the multi-raid rooms rtc / rcb / rtb / raids (owner 2026-11-10: \"can we maybe do the chest from fractured archives for this?\", \"lets go with 50%\"), PROMPTS row 199; a still, no glow."
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": "task-pool-04: The Fractured Archive's unique reward chest with the scripted purple glow — the one shared subject of the multi-raid rooms rtc / rcb / rtb / raids (owner 2026-11-10: \"lets go with 50%\", \"add a purple glow to it\"), PROMPTS rows 199–201; 6 fps."
+  },
+  {
+    "name": "enemy_chesttfa_f01",
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttfa_f02",
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttfa_f03",
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttfa_f04",
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttfa_f05",
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttfa_f06",
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttfa_f07",
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttfa_f08",
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttfa_f09",
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttfa_f10",
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": ""
+  },
+  {
+    "name": "enemy_chesttfa_f11",
+    "w": 65,
+    "h": 63,
+    "screenW": 65,
+    "screenH": 63,
+    "note": ""
   },
   {
     "name": "enemy_chesttoa_f00",
