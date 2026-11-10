@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Multi-raid rooms — one purple light (task-pool-04)</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 6px 0 20px; }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  h4 { margin: 0; }
+</style></head>
+<body>
+<h3>Multi-raid rooms — one neutral purple subject (mock, v2)</h3>
+<p>The same subject for every multi-raid room (any raid, ToA/CoX, CoX/ToB, ToA/ToB). Scripted light, 12 frames at 6 fps. Big: 3×. Small: 1× (board size).</p>
+<div class="row" id="row"></div>
+<script>
+// task-pool-04 mock (owner 2026-11-10: "i want to try nr 4"): strips from scripts/raid-purple-light.mjs, 44 × 63 frames, the
+// pool's centre row (54) on the room's enemy contact point (82, 84) of the 164-px room background.
+const W = 44, H = 63, N = 12, FPS = 6, FLOOR = 54;
+const SHEETS = [['A — the purple light alone', 'raid-purple-light-a-v2-sheet.png'], ['B — the board\'s own chest in the purple light', 'raid-purple-light-b-v2-sheet.png']];
+const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+Promise.all([load('room-boss-room-bg.png'), ...SHEETS.map(([, s]) => load(s))]).then(([bg, ...imgs]) => {
+  const views = SHEETS.map(([title], i) => {
+    const col = document.createElement('div'); col.innerHTML = `<h4>${title}</h4>`; document.getElementById('row').appendChild(col);
+    return { img: imgs[i], cs: [3, 1].map((s) => { const cv = document.createElement('canvas'); cv.width = 164 * s; cv.height = 164 * s; col.appendChild(cv); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; }) };
+  });
+  const draw = (now) => {
+    const f = Math.floor(now / (1000 / FPS)) % N;
+    for (const { img, cs } of views) for (const { g, s } of cs) { g.setTransform(s, 0, 0, s, 0, 0); g.drawImage(bg, 0, 0); g.drawImage(img, f * W, 0, W, H, 82 - W / 2, 84 - FLOOR, W, H); }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+});
+</script>
+</body></html>
