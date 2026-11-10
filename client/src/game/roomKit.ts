@@ -714,17 +714,18 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   chesttob: { w: 62, h: 58, frames: 12, fps: 6, tall: true, shadow: { x: 5, w: 54, lift: 11, ry: 9 } }, // owner 2026-11-10: the thin oval (ry 3, lift 5) lay under the front corner only, the plinth's left end stood 6 rows above it → "floating"; this one passes shadow-fit on the whole base
   // Batch 12 (2026-11-10): Demonic gorilla at 40 % (owner: "fine at 40%"), RD idle take 1 with two white shrink specks recoloured;
   // the shadow under both hands and the back feet (the wings hang over nothing). PROMPTS 204–205.
-  gorilla: { w: 48, h: 46, frames: 8, fps: 6, shadow: { x: 0, w: 36, lift: 3, ry: 6 } },
+  gorilla: { w: 48, h: 46, frames: 8, fps: 6, shadow: { x: 0, w: 40, lift: 7, ry: 10 } }, // owner 2026-11-10: "the shadow should be deeper to the back" (was lift 3, ry 6)
   // Rooms that span several bosses show a non-boss that fits the area (owner 2026-11-10): Konar quo Maten, the Slayer master,
   // for the Slayer bosses room (65 %); Renu the quetzal for Varlamore (60 %; the shadow under her body, the tail hangs free).
   // RD idles take 1, raw. PROMPTS 206–207.
   slayer: { w: 42, h: 65, frames: 8, fps: 6, tall: true, shadow: { x: -1, w: 34, lift: 0, ry: 3 } },
   varlamore: { w: 72, h: 56, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 46, lift: 0, ry: 4 } },
-  // Stills at my size picks until the owner confirms them (then the RD idles): Tormented Demon take 2 at 55 %; the Mysterious
-  // Figure (Desert Treasure II room) take 2 at 65 %; the Frozen Door with all four god symbols (God Wars room) at 50 %. PROMPTS 207–208.
-  tormented: { w: 55, h: 60, frames: 1, fps: 6, tall: true, shadow: { x: 9, w: 44, lift: 3, ry: 5 } },
-  dt2: { w: 31, h: 61, frames: 1, fps: 6, tall: true, shadow: { x: 0, w: 28, lift: 0, ry: 3 } },
-  gwd: { w: 41, h: 45, frames: 1, fps: 6, shadow: { x: -4, w: 48, lift: 0, ry: 3 } },
+  // Sizes confirmed by the owner 2026-11-10: Tormented Demon take 2 at 55 % (RD idle take 1, white flame faults recoloured); the
+  // Mysterious Figure (Desert Treasure II room) take 2 at 65 % (RD idle take 1, raw); the Frozen Door with all four god symbols
+  // (God Wars room) at 60 %, a still. PROMPTS 207–209.
+  tormented: { w: 59, h: 59, frames: 8, fps: 6, tall: true, shadow: { x: 12, w: 48, lift: 4, ry: 7 } },
+  dt2: { w: 34, h: 64, frames: 8, fps: 6, tall: true, shadow: { x: 1, w: 30, lift: 1, ry: 3 } },
+  gwd: { w: 52, h: 54, frames: 1, fps: 6, tall: true, shadow: { x: -3, w: 58, lift: 0, ry: 4 } }, // owner: "60% for the frozen door"
   // The Fractured Archive's unique reward chest (owner 2026-11-10: "can we maybe do the chest from fractured archives for this?",
   // "lets go with 50%"): the ONE subject of every multi-raid room — a raid that is not in the pool, so it stands for no single
   // raid, and a crystal skull box that never reads as a chest room under the veil. With the raid chests' scripted purple glow (owner: "add a purple glow to it"), the shadow 5 px up inside it. PROMPTS 199–201.

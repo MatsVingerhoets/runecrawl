@@ -1,0 +1,11 @@
+{
+ "prompt": "The hooded assassin, a seamless looping idle, breathing slowly: her shoulders rise and fall, her robe hem sways a little, the staff in her hand tilts slightly; her mask and horns stay the same, both boots and the foot of the staff stay planted in the same place, she does not move sideways, every motion returns to the starting pose, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 55,
+ "height": 85,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@dt2-anim-in.png",
+ "input_palette": "@dt2-anim-palette.png"
+}

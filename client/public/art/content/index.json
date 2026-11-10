@@ -648,28 +648,140 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
-    "name": "enemy_gwd_f00",
-    "w": 41,
-    "h": 45,
-    "screenW": 41,
-    "screenH": 45,
-    "note": "task-pool-04: the Frozen Door for the God Wars room — all four god symbols (owner 2026-11-10: \"go ahead with the ideas\"), RD still take 1 at 50 % (my size pick, owner to confirm), PROMPTS rows 207–208."
+    "name": "enemy_dt2_f00",
+    "w": 34,
+    "h": 64,
+    "screenW": 34,
+    "screenH": 64,
+    "note": "task-pool-04: the Mysterious Figure for the Desert Treasure II room (owner 2026-11-10: \"dt2 is good\", \"65 for the mysterious figure is good\"), RD still take 2, RD idle take 1 raw, PROMPTS rows 207–209; 6 fps (owner)."
   },
   {
-    "name": "enemy_dt2_f00",
-    "w": 31,
-    "h": 61,
-    "screenW": 31,
-    "screenH": 61,
-    "note": "task-pool-04: the Mysterious Figure for the Desert Treasure II room (owner 2026-11-10: \"dt2 is good\"), RD still take 2 at 65 % (my size pick, owner to confirm), a still for now, PROMPTS rows 207–208."
+    "name": "enemy_dt2_f01",
+    "w": 34,
+    "h": 64,
+    "screenW": 34,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_dt2_f02",
+    "w": 34,
+    "h": 64,
+    "screenW": 34,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_dt2_f03",
+    "w": 34,
+    "h": 64,
+    "screenW": 34,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_dt2_f04",
+    "w": 34,
+    "h": 64,
+    "screenW": 34,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_dt2_f05",
+    "w": 34,
+    "h": 64,
+    "screenW": 34,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_dt2_f06",
+    "w": 34,
+    "h": 64,
+    "screenW": 34,
+    "screenH": 64,
+    "note": ""
+  },
+  {
+    "name": "enemy_dt2_f07",
+    "w": 34,
+    "h": 64,
+    "screenW": 34,
+    "screenH": 64,
+    "note": ""
   },
   {
     "name": "enemy_tormented_f00",
-    "w": 55,
-    "h": 60,
-    "screenW": 55,
-    "screenH": 60,
-    "note": "task-pool-04: Tormented Demon, RD still take 2 at 55 % (my size pick, owner to confirm), a still until the size is confirmed, PROMPTS rows 205–208."
+    "w": 59,
+    "h": 59,
+    "screenW": 59,
+    "screenH": 59,
+    "note": "task-pool-04: Tormented Demon, RD still take 2 at 55 % (owner 2026-11-10: \"tormented demon 55 is fine\"), RD idle take 1 with 169 white flame px recoloured to the flame yellow, PROMPTS rows 205–209; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_tormented_f01",
+    "w": 59,
+    "h": 59,
+    "screenW": 59,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_tormented_f02",
+    "w": 59,
+    "h": 59,
+    "screenW": 59,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_tormented_f03",
+    "w": 59,
+    "h": 59,
+    "screenW": 59,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_tormented_f04",
+    "w": 59,
+    "h": 59,
+    "screenW": 59,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_tormented_f05",
+    "w": 59,
+    "h": 59,
+    "screenW": 59,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_tormented_f06",
+    "w": 59,
+    "h": 59,
+    "screenW": 59,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_tormented_f07",
+    "w": 59,
+    "h": 59,
+    "screenW": 59,
+    "screenH": 59,
+    "note": ""
+  },
+  {
+    "name": "enemy_gwd_f00",
+    "w": 52,
+    "h": 54,
+    "screenW": 52,
+    "screenH": 54,
+    "note": "task-pool-04: the Frozen Door for the God Wars room — all four god symbols (owner 2026-11-10: \"go ahead with the ideas\", \"60% for the frozen door\"), RD still take 1, PROMPTS rows 207–209."
   },
   {
     "name": "enemy_varlamore_f00",
