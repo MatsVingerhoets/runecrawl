@@ -648,6 +648,70 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_gorilla_f00",
+    "w": 48,
+    "h": 46,
+    "screenW": 48,
+    "screenH": 46,
+    "note": "task-pool-04: Demonic gorilla, 40 % (owner 2026-11-10: \"demonic gorilla is fine at 40%\"), RD idle take 1 + 2 white shrink specks recoloured, PROMPTS rows 204–205; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_gorilla_f01",
+    "w": 48,
+    "h": 46,
+    "screenW": 48,
+    "screenH": 46,
+    "note": ""
+  },
+  {
+    "name": "enemy_gorilla_f02",
+    "w": 48,
+    "h": 46,
+    "screenW": 48,
+    "screenH": 46,
+    "note": ""
+  },
+  {
+    "name": "enemy_gorilla_f03",
+    "w": 48,
+    "h": 46,
+    "screenW": 48,
+    "screenH": 46,
+    "note": ""
+  },
+  {
+    "name": "enemy_gorilla_f04",
+    "w": 48,
+    "h": 46,
+    "screenW": 48,
+    "screenH": 46,
+    "note": ""
+  },
+  {
+    "name": "enemy_gorilla_f05",
+    "w": 48,
+    "h": 46,
+    "screenW": 48,
+    "screenH": 46,
+    "note": ""
+  },
+  {
+    "name": "enemy_gorilla_f06",
+    "w": 48,
+    "h": 46,
+    "screenW": 48,
+    "screenH": 46,
+    "note": ""
+  },
+  {
+    "name": "enemy_gorilla_f07",
+    "w": 48,
+    "h": 46,
+    "screenW": 48,
+    "screenH": 46,
+    "note": ""
+  },
+  {
     "name": "enemy_chesttfa_f00",
     "w": 65,
     "h": 63,
