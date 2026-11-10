@@ -1,0 +1,15 @@
+{
+ "prompt": "A Demonic gorilla, the monster from Old School RuneScape, as in the reference render: the whole gorilla on all fours, seen from the front-left, a big dark grey ape body with thick arms, a cream bone skull mask with two black eye holes and small fangs as its face, two thin bony wings with bright green edges spread out above its back, black claws with green ankles on hands and feet. Both wing tips and all claws fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, filling the image with a thin border, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 136,
+ "height": 112,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-gorilla.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
