@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Multi-boss rooms — options without new sprites (task-pool-04)</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 4px 0 2px; }
+  table { border-collapse: separate; border-spacing: 18px 10px; }
+  th { text-align: left; font-weight: 600; max-width: 330px; vertical-align: bottom; }
+  td.room { max-width: 150px; }
+</style></head>
+<body>
+<h3>Multi-boss rooms — three options that reuse the sprites we have (mock, v1)</h3>
+<p>Every boss plays its own approved idle at its approved size. 2× zoom; the small one under it is board size. ?hold=&lt;ms per boss in B, default 2600&gt;</p>
+<table id="t"><tr><th></th><th>A — one boss stands for the room</th><th>B — the bosses take turns</th><th>C — one boss in front, the others as shadows behind</th></tr></table>
+<script>
+// task-pool-04 mock (owner 2026-11-11: "for the multi-boss room what options do we have … i dont feel like creating new sprites"):
+// frames straight from the board's bosses atlas (enemy_<key>_fNN at 6 fps), each boss standing bottom-centre on the enemy
+// contact point (80, 80) of an empty room render. A: the first boss only. B: one at a time, a short stepped dark flash between
+// them. C: the first boss lit, the others behind it as dark silhouettes, pushed out to the sides and a little back, the whole
+// group kept inside 120 px (ROOM_BOSS_GROUP_W).
+const q = new URLSearchParams(location.search), HOLD = +(q.get('hold') ?? 2600), SWAP = 330, STEPS = 4, CX = 80, CY = 80, GROUP = 120, DARK = '#1e1712';
+const ROOMS = [['Zulrah + Vorkath', ['vorkath', 'zulrah']], ['Demons: Tormented Demon + Demonic gorilla', ['tormented', 'gorilla']], ['God Wars: Graardor + Zilyana + K\'ril', ['graardor', 'zilyana', 'kril']], ['Dragons: KBD + Hueycoatl', ['kbd', 'hueycoatl']]];
+const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+Promise.all([load('raid-room-empty-bg-v1.png'), load('/tiles/bosses.png'), fetch('/tiles/bosses.json').then((r) => r.json())]).then(([bg, atlas, json]) => {
+  const count = (k) => { let n = 0; while (json.frames[`enemy_${k}_f${String(n).padStart(2, '0')}`]) n++; return n; };
+  const N = {}; for (const [, ks] of ROOMS) for (const k of ks) N[k] = count(k);
+  const tmp = document.createElement('canvas'), tg = tmp.getContext('2d');
+  // one boss: frame by time, bottom-centre on (cx, cy); `fill` 0–1 covers it with the dark colour (flash / silhouette)
+  const boss = (g, key, now, cx, cy, fill) => {
+    const f = json.frames[`enemy_${key}_f${String(Math.floor(now / (1000 / 6)) % N[key]).padStart(2, '0')}`].frame;
+    if (fill < 0.5) { g.fillStyle = `rgba(0,0,0,${0.4 * (1 - fill)})`; const rx = Math.round(f.w * 0.4); for (let dy = -3; dy <= 3; dy++) { const hw = Math.round(rx * Math.sqrt(1 - (dy * dy) / 12.25)); g.fillRect(cx - hw, cy - 2 + dy, hw * 2, 1); } }
+    tmp.width = f.w; tmp.height = f.h; tg.drawImage(atlas, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+    if (fill > 0) { tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = DARK; tg.globalAlpha = fill; tg.fillRect(0, 0, f.w, f.h); tg.globalAlpha = 1; tg.globalCompositeOperation = 'source-over'; }
+    g.drawImage(tmp, cx - Math.floor(f.w / 2), cy - f.h);
+  };
+  const width = (key) => json.frames[`enemy_${key}_f00`].frame.w;
+  const MODES = {
+    A: (g, keys, now) => boss(g, keys[0], now, CX, CY, 0),
+    B: (g, keys, now) => {
+      const slot = HOLD + SWAP, i = Math.floor(now / slot) % keys.length, t = now % slot; let key = keys[i], fill = 0;
+      if (t > HOLD) { const p = (t - HOLD) / SWAP; if (p < 0.5) fill = Math.ceil(p * 2 * STEPS) / STEPS; else { key = keys[(i + 1) % keys.length]; fill = 1 - Math.floor((p - 0.5) * 2 * STEPS) / STEPS; } }
+      boss(g, key, now, CX, CY, fill);
+    },
+    C: (g, keys, now) => {
+      const others = keys.slice(1);
+      others.forEach((k, n) => { const side = others.length === 1 ? 1 : n === 0 ? -1 : 1, off = Math.max(8, GROUP / 2 - Math.ceil(width(k) / 2)); boss(g, k, now, CX + side * off, CY - 8, 0.8); });
+      boss(g, keys[0], now, others.length === 1 ? CX - 10 : CX, CY, 0);
+    },
+  };
+  const views = [];
+  for (const [title, keys] of ROOMS) {
+    const tr = document.createElement('tr'); tr.innerHTML = `<td class="room"><b>${title}</b></td>`; document.getElementById('t').appendChild(tr);
+    for (const m of ['A', 'B', 'C']) {
+      const td = document.createElement('td'); tr.appendChild(td);
+      const cs = [2, 1].map((s) => { const cv = document.createElement('canvas'); cv.width = 160 * s; cv.height = 176 * s; td.appendChild(cv); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; });
+      views.push({ keys, draw: MODES[m], cs });
+    }
+  }
+  const frame = (now) => {
+    for (const v of views) for (const { g, s } of v.cs) { g.setTransform(s, 0, 0, s, 0, 16 * s); g.clearRect(0, -16, 160, 176); g.drawImage(bg, 0, 0); v.draw(g, v.keys, now); }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+});
+</script>
+</body></html>
