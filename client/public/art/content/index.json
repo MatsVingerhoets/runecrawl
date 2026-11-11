@@ -649,11 +649,99 @@
   },
   {
     "name": "enemy_wards_f00",
-    "w": 63,
-    "h": 39,
-    "screenW": 63,
-    "screenH": 39,
-    "note": "task-pool-04: a small Blighted Volcano — where the Volcanic Forge makes the wards — for the Wilderness wards room (owner 2026-11-11: \"use the volcano\"; ward art rejected), RD still take 3 at 50 % (my size pick), PROMPTS row 212."
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": "task-pool-04: a small Blighted Volcano — where the Volcanic Forge makes the wards — for the Wilderness wards room (owner 2026-11-11: \"use the volcano\", \"volcano 60% is best and yea some kind of animation would be cool\"), RD still take 3 at 60 % + scripted lava pulse (scripts/volcano-lava-pulse.mjs), PROMPTS rows 212–213; 6 fps."
+  },
+  {
+    "name": "enemy_wards_f01",
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_wards_f02",
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_wards_f03",
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_wards_f04",
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_wards_f05",
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_wards_f06",
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_wards_f07",
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_wards_f08",
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_wards_f09",
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_wards_f10",
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": ""
+  },
+  {
+    "name": "enemy_wards_f11",
+    "w": 76,
+    "h": 47,
+    "screenW": 76,
+    "screenH": 47,
+    "note": ""
   },
   {
     "name": "enemy_tormented_f00",

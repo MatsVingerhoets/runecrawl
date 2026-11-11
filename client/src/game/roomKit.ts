@@ -725,8 +725,8 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // (God Wars room) at 60 %, a still. PROMPTS 207–209.
   tormented: { w: 56, h: 72, frames: 8, fps: 6, tall: true, shadow: { x: 9, w: 40, lift: 0, ry: 3 } }, // take 3 on a tall canvas at 45 % (owner: "the 45% look ssick"; takes 1–2 "squished af"), RD idle take 2
   // The Wilderness wards room: a small Blighted Volcano, where the wards are forged (owner 2026-11-11: "use the volcano" — any
-  // ward art "looks bad overall"); RD still take 3 at 50 % (my pick), no idle. PROMPTS 212.
-  wards: { w: 63, h: 39, frames: 1, fps: 6, shadow: { x: -3, w: 68, lift: 7, ry: 10 } },
+  // ward art "looks bad overall"); RD still take 3, palette-cycled lava (scripts/volcano-lava-pulse.mjs). PROMPTS 212–213.
+  wards: { w: 76, h: 47, frames: 12, fps: 6, shadow: { x: -5, w: 82, lift: 7, ry: 11 } }, // 60 % + a scripted lava pulse (owner: "volcano 60% is best and yea some kind of animation would be cool")
   dt2: { w: 34, h: 64, frames: 8, fps: 6, tall: true, shadow: { x: 1, w: 30, lift: 1, ry: 3 } },
   gwd: { w: 52, h: 54, frames: 1, fps: 6, tall: true, shadow: { x: -3, w: 58, lift: 0, ry: 4 } }, // owner: "60% for the frozen door"
   // The Fractured Archive's unique reward chest (owner 2026-11-10: "can we maybe do the chest from fractured archives for this?",
