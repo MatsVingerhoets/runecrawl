@@ -723,12 +723,9 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // Sizes confirmed by the owner 2026-11-10: Tormented Demon take 2 at 55 % (RD idle take 1, white flame faults recoloured); the
   // Mysterious Figure (Desert Treasure II room) take 2 at 65 % (RD idle take 1, raw); the Frozen Door with all four god symbols
   // (God Wars room) at 60 %, a still. PROMPTS 207–209.
-  tormented: { w: 59, h: 59, frames: 8, fps: 6, tall: true, shadow: { x: 12, w: 48, lift: 4, ry: 7 } },
+  tormented: { w: 40, h: 68, frames: 1, fps: 6, tall: true, shadow: { x: 4, w: 34, lift: 0, ry: 3 } }, // take 3 on a tall canvas (takes 1–2: "squished af"), 40 % — my pick, a still until the owner confirms the size
   dt2: { w: 34, h: 64, frames: 8, fps: 6, tall: true, shadow: { x: 1, w: 30, lift: 1, ry: 3 } },
   gwd: { w: 52, h: 54, frames: 1, fps: 6, tall: true, shadow: { x: -3, w: 58, lift: 0, ry: 4 } }, // owner: "60% for the frozen door"
-  // The Wilderness wards room: three broken Odium ward shards as one prop (owner 2026-11-10: "option C is the best" — the whole
-  // ward shield "dont look good"); RD still take 2 with its loose fourth piece removed, 45 % (my pick). PROMPTS 210.
-  wards: { w: 36, h: 42, frames: 1, fps: 6, shadow: { x: -4, w: 44, lift: 0, ry: 4 } },
   // The Fractured Archive's unique reward chest (owner 2026-11-10: "can we maybe do the chest from fractured archives for this?",
   // "lets go with 50%"): the ONE subject of every multi-raid room — a raid that is not in the pool, so it stands for no single
   // raid, and a crystal skull box that never reads as a chest room under the veil. With the raid chests' scripted purple glow (owner: "add a purple glow to it"), the shadow 5 px up inside it. PROMPTS 199–201.

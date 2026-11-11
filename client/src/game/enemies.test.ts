@@ -52,7 +52,7 @@ describe('enemySpriteFor (task-pool-04)', () => {
   expect(enemySpriteFor({ pool: 'rmory#1' })).toBe('enemy_chesttob_f00');
   expect(enemySpriteFor({ pool: 'gorilla#2' })).toBe('enemy_gorilla_f00');
   expect(enemySpriteFor({ pool: 'slayer#1' })).toBe('enemy_slayer_f00'); // Konar quo Maten
-  for (const k of ['tormented', 'dt2', 'gwd', 'wards']) expect(enemySpriteFor({ pool: `${k}#1` })).toBe(`enemy_${k}_f00`); // Tormented Demon, Mysterious Figure, Frozen Door, ward shards
+  for (const k of ['tormented', 'dt2', 'gwd']) expect(enemySpriteFor({ pool: `${k}#1` })).toBe(`enemy_${k}_f00`); // Tormented Demon, Mysterious Figure, Frozen Door
   expect(enemySpriteFor({ pool: 'varlamore#1' })).toBe('enemy_varlamore_f00'); // Renu
   for (const pool of ['rtc#1', 'rcb#1', 'rtb#1', 'raids#1']) expect(enemySpriteFor({ pool })).toBe('enemy_chesttfa_f00'); // multi-raid rooms: one shared chest
   });

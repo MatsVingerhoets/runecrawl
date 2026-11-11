@@ -11858,13 +11858,13 @@
       "$comment": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
     },
     {
-      "name": "enemy_wards_f00",
-      "file": "enemy_wards_f00.png",
-      "w": 36,
-      "h": 42,
+      "name": "enemy_tormented_f00",
+      "file": "enemy_tormented_f00.png",
+      "w": 40,
+      "h": 68,
       "scale": 1,
       "optional": true,
-      "$comment": "task-pool-04: three broken Odium ward shards for the Wilderness wards room (owner 2026-11-10: \"option C is the best\"), RD still take 2 with the loose fourth piece removed, 45 % (my size pick, owner to confirm), PROMPTS row 210."
+      "$comment": "task-pool-04: Tormented Demon, RD still take 3 on a tall 104 × 200 canvas (owner 2026-11-10: takes 1–2 \"squished af\"; \"yes resend\"), 40 % (my size pick, owner to confirm), a still until then, PROMPTS rows 210–211."
     },
     {
       "name": "enemy_dt2_f00",
@@ -11928,71 +11928,6 @@
       "file": "enemy_dt2_f07.png",
       "w": 34,
       "h": 64,
-      "scale": 1,
-      "optional": true
-    },
-    {
-      "name": "enemy_tormented_f00",
-      "file": "enemy_tormented_f00.png",
-      "w": 59,
-      "h": 59,
-      "scale": 1,
-      "optional": true,
-      "$comment": "task-pool-04: Tormented Demon, RD still take 2 at 55 % (owner 2026-11-10: \"tormented demon 55 is fine\"), RD idle take 1 with 169 white flame px recoloured to the flame yellow, PROMPTS rows 205–209; 6 fps (owner)."
-    },
-    {
-      "name": "enemy_tormented_f01",
-      "file": "enemy_tormented_f01.png",
-      "w": 59,
-      "h": 59,
-      "scale": 1,
-      "optional": true
-    },
-    {
-      "name": "enemy_tormented_f02",
-      "file": "enemy_tormented_f02.png",
-      "w": 59,
-      "h": 59,
-      "scale": 1,
-      "optional": true
-    },
-    {
-      "name": "enemy_tormented_f03",
-      "file": "enemy_tormented_f03.png",
-      "w": 59,
-      "h": 59,
-      "scale": 1,
-      "optional": true
-    },
-    {
-      "name": "enemy_tormented_f04",
-      "file": "enemy_tormented_f04.png",
-      "w": 59,
-      "h": 59,
-      "scale": 1,
-      "optional": true
-    },
-    {
-      "name": "enemy_tormented_f05",
-      "file": "enemy_tormented_f05.png",
-      "w": 59,
-      "h": 59,
-      "scale": 1,
-      "optional": true
-    },
-    {
-      "name": "enemy_tormented_f06",
-      "file": "enemy_tormented_f06.png",
-      "w": 59,
-      "h": 59,
-      "scale": 1,
-      "optional": true
-    },
-    {
-      "name": "enemy_tormented_f07",
-      "file": "enemy_tormented_f07.png",
-      "w": 59,
-      "h": 59,
       "scale": 1,
       "optional": true
     },
