@@ -9,8 +9,11 @@ const FRONT = +(process.argv[2] ?? 14), BACK = +(process.argv[3] ?? 12), OVER = 
 const sim = fs.readFileSync('scripts/task-pool-sim.mjs', 'utf8');
 const atlas = PNG.sync.read(fs.readFileSync('client/public/tiles/bosses.png'));
 const frames = JSON.parse(fs.readFileSync('client/public/tiles/bosses.json', 'utf8')).frames;
+// members whose single room already shows another key's sprite: Rex is the Dagannoth Kings' boss, the Wilderness lesser
+// bosses share their big sibling's (Callisto, Vet'ion, Venenatis)
+const ALIAS = { rex: 'dks', artio: 'bears', calvarion: 'skeletons', spindel: 'spiders' };
 const fr = (k) => frames[`enemy_${k}_f00`]?.frame;
-const rooms = [...sim.matchAll(/multi(?:Or)?\('([a-z0-9]+#\d+)', \[([^\]]+)\], (['"])(.*?)\3,/g)].map((m) => ({ id: m[1], members: m[2].replace(/['\s]/g, '').split(','), title: m[4].split(':')[0].slice(0, 60) }));
+const rooms = [...sim.matchAll(/multi(?:Or)?\('([a-z0-9]+#\d+)', \[([^\]]+)\], (['"])(.*?)\3,/g)].map((m) => ({ id: m[1], members: [...new Set(m[2].replace(/['\s]/g, '').split(',').map((k) => ALIAS[k] ?? k))], title: m[4].split(':')[0].slice(0, 60) }));
 const layout = (keys, f, flip) => {
   const rest = flip ? keys.filter((k) => k !== f).reverse() : keys.filter((k) => k !== f), wf = fr(f).w, out = [];
   if (rest.length === 1) {
