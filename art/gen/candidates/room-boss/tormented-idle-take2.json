@@ -1,0 +1,11 @@
+{
+ "prompt": "The tall burning demon, a seamless looping idle, breathing slowly and menacingly: its chest and stone shoulders rise and fall, its clawed hands sway a little, the small flames on its shoulders and ankles flicker only a little and stay the same size; its head, horns and eyes stay the same, both feet stay planted in the same place, it does not move sideways, every motion returns to the starting pose, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 70,
+ "height": 100,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@tormented-anim-in.png",
+ "input_palette": "@tormented-anim-palette.png"
+}

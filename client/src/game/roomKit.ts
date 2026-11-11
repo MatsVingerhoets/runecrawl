@@ -723,7 +723,10 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // Sizes confirmed by the owner 2026-11-10: Tormented Demon take 2 at 55 % (RD idle take 1, white flame faults recoloured); the
   // Mysterious Figure (Desert Treasure II room) take 2 at 65 % (RD idle take 1, raw); the Frozen Door with all four god symbols
   // (God Wars room) at 60 %, a still. PROMPTS 207–209.
-  tormented: { w: 40, h: 68, frames: 1, fps: 6, tall: true, shadow: { x: 4, w: 34, lift: 0, ry: 3 } }, // take 3 on a tall canvas (takes 1–2: "squished af"), 40 % — my pick, a still until the owner confirms the size
+  tormented: { w: 56, h: 72, frames: 8, fps: 6, tall: true, shadow: { x: 9, w: 40, lift: 0, ry: 3 } }, // take 3 on a tall canvas at 45 % (owner: "the 45% look ssick"; takes 1–2 "squished af"), RD idle take 2
+  // The Wilderness wards room: a small Blighted Volcano, where the wards are forged (owner 2026-11-11: "use the volcano" — any
+  // ward art "looks bad overall"); RD still take 3 at 50 % (my pick), no idle. PROMPTS 212.
+  wards: { w: 63, h: 39, frames: 1, fps: 6, shadow: { x: -3, w: 68, lift: 7, ry: 10 } },
   dt2: { w: 34, h: 64, frames: 8, fps: 6, tall: true, shadow: { x: 1, w: 30, lift: 1, ry: 3 } },
   gwd: { w: 52, h: 54, frames: 1, fps: 6, tall: true, shadow: { x: -3, w: 58, lift: 0, ry: 4 } }, // owner: "60% for the frozen door"
   // The Fractured Archive's unique reward chest (owner 2026-11-10: "can we maybe do the chest from fractured archives for this?",
