@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Multi-boss rooms — all bosses in the room v2 (task-pool-04)</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 4px 0 2px; }
+  table { border-collapse: separate; border-spacing: 18px 10px; }
+  th { text-align: left; font-weight: 600; max-width: 330px; vertical-align: bottom; }
+  td.room { max-width: 150px; }
+</style></head>
+<body>
+<h3>Multi-boss rooms — all bosses in the room (mock, v2)</h3>
+<p>Every boss at its approved size with its own idle; they overlap as far as needed to fit. 2× zoom; the small one is board size. ?hold=&lt;ms, 4000&gt; &amp;swap=&lt;ms, 700&gt; &amp;dim=&lt;0–1, 0.5&gt; &amp;back=&lt;px, 12&gt; &amp;front=&lt;px, 14&gt;</p>
+<table id="t"><tr><th></th><th>D — all in the room: one in front, the others behind it (no swapping)</th><th>E — the same, and they swap who stands in front</th></tr></table>
+<script>
+// task-pool-04 mock v2 (owner 2026-11-11: "i like the one where there are multiple bosses in the room, but they often dont fit
+// nicely. bosses taking turns can work but this needs to be implemented better"): both ideas in one — everyone stands in the
+// room, the front boss fully lit, the others behind it (BACK px up, dimmed), overlapping to stay inside 120 px
+// (ROOM_BOSS_GROUP_W). E swaps who is in front with a short eased walk-around. Frames straight from the bosses atlas
+// (enemy_<key>_fNN at 6 fps); nothing new is drawn.
+const q = new URLSearchParams(location.search), HOLD = +(q.get('hold') ?? 4000), SWAP = +(q.get('swap') ?? 700), OVER = +(q.get('over') ?? 6), BACK = +(q.get('back') ?? 12), DIM = +(q.get('dim') ?? 0.5), FRONT = +(q.get('front') ?? 14);
+const CX = 80, CY = 80, GROUP = 120, DARK = '#1e1712';
+const ROOMS = [['Zulrah + Vorkath', ['vorkath', 'zulrah']], ['Demons: Tormented Demon + Demonic gorilla', ['tormented', 'gorilla']], ['God Wars: Graardor + Zilyana + K\'ril', ['graardor', 'zilyana', 'kril']], ['Dragons: KBD + Hueycoatl', ['kbd', 'hueycoatl']]];
+const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+Promise.all([load('raid-room-empty-bg-v1.png'), load('/tiles/bosses.png'), fetch('/tiles/bosses.json').then((r) => r.json())]).then(([bg, atlas, json]) => {
+  const count = (k) => { let n = 0; while (json.frames[`enemy_${k}_f${String(n).padStart(2, '0')}`]) n++; return n; };
+  const N = {}; for (const [, ks] of ROOMS) for (const k of ks) N[k] = count(k);
+  const tmp = document.createElement('canvas'), tg = tmp.getContext('2d');
+  // one boss: frame by time, bottom-centre on (cx, cy), an oval shadow under it; `fill` 0–1 covers it with the dark colour
+  const boss = (g, key, now, cx, cy, fill) => {
+    const f = json.frames[`enemy_${key}_f${String(Math.floor(now / (1000 / 6)) % N[key]).padStart(2, '0')}`].frame;
+    g.fillStyle = 'rgba(0,0,0,0.4)'; const rx = Math.round(f.w * 0.4); for (let dy = -3; dy <= 3; dy++) { const hw = Math.round(rx * Math.sqrt(1 - (dy * dy) / 12.25)); g.fillRect(cx - hw, cy - 2 + dy, hw * 2, 1); }
+    tmp.width = f.w; tmp.height = f.h; tg.drawImage(atlas, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+    if (fill > 0) { tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = DARK; tg.globalAlpha = fill; tg.fillRect(0, 0, f.w, f.h); tg.globalAlpha = 1; tg.globalCompositeOperation = 'source-over'; }
+    g.drawImage(tmp, cx - Math.floor(f.w / 2), cy - f.h);
+  };
+  const width = (key) => json.frames[`enemy_${key}_f00`].frame.w;
+  // where everyone stands when boss number r is in front: the front one low, the others behind it (BACK px up, dimmed),
+  // overlapping as far as needed to keep the whole group inside GROUP px
+  const layout = (keys, r) => {
+    const n = keys.length, f = keys[r % n], rest = keys.filter((k) => k !== f), wf = width(f), out = {};
+    if (n === 2) {
+      const wb = width(rest[0]), sep = Math.min(GROUP - (wf + wb) / 2, (wf + wb) / 2 - OVER), left = -(sep + (wf + wb) / 2) / 2, side = r % 2 ? -1 : 1;
+      const xf = left + wf / 2, xb = xf + sep; // front left, back right — mirrored every other turn so nobody crosses the room
+      out[f] = { x: CX + side * xf, y: CY + FRONT, dim: 0 }; out[rest[0]] = { x: CX + side * xb, y: CY - BACK, dim: DIM };
+    } else {
+      out[f] = { x: CX, y: CY + FRONT, dim: 0 };
+      const order = [keys[(r + 2) % n], keys[(r + 1) % n]]; // left, right — the next one to come forward waits on the right
+      order.forEach((k, i) => { const w = width(k), off = Math.min(GROUP / 2 - w / 2, (wf + w) / 2 - OVER); out[k] = { x: CX + (i ? 1 : -1) * off, y: CY - BACK, dim: DIM }; });
+    }
+    return out;
+  };
+  const place = (g, keys, now, A, B, p) => {
+    const e = p * p * (3 - 2 * p);
+    keys.map((k) => ({ k, x: Math.round(A[k].x + (B[k].x - A[k].x) * e), y: Math.round(A[k].y + (B[k].y - A[k].y) * e), dim: Math.round((A[k].dim + (B[k].dim - A[k].dim) * e) * 8) / 8 }))
+      .sort((u, v) => u.y - v.y).forEach((o) => boss(g, o.k, now, o.x, o.y, o.dim));
+  };
+  const MODES = {
+    D: (g, keys, now) => { const r = keys.indexOf([...keys].sort((u, v) => width(u) - width(v))[0]), L = layout(keys, r); place(g, keys, now, L, L, 0); },
+    E: (g, keys, now) => { const slot = HOLD + SWAP, r = Math.floor(now / slot), t = now % slot; place(g, keys, now, layout(keys, r), layout(keys, r + 1), t > HOLD ? (t - HOLD) / SWAP : 0); },
+  };
+  const views = [];
+  for (const [title, keys] of ROOMS) {
+    const tr = document.createElement('tr'); tr.innerHTML = `<td class="room"><b>${title}</b></td>`; document.getElementById('t').appendChild(tr);
+    for (const m of ['D', 'E']) {
+      const td = document.createElement('td'); tr.appendChild(td);
+      const cs = [2, 1].map((s) => { const cv = document.createElement('canvas'); cv.width = 160 * s; cv.height = 176 * s; td.appendChild(cv); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s }; });
+      views.push({ keys, draw: MODES[m], cs });
+    }
+  }
+  const T0 = +(q.get('t') ?? 0); // ?t=<ms> starts the clock later (for captures)
+  const frame = (now) => {
+    for (const v of views) for (const { g, s } of v.cs) { g.setTransform(s, 0, 0, s, 0, 16 * s); g.clearRect(0, -16, 160, 176); g.drawImage(bg, 0, 0); v.draw(g, v.keys, now + T0); }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+});
+</script>
+</body></html>
