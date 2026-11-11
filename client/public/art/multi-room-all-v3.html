@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Multi-boss rooms — every room, option D v3 (task-pool-04)</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 13px system-ui, sans-serif; margin: 24px; }
+  canvas { image-rendering: pixelated; display: block; margin: 4px 0 2px; }
+  #grid { display: flex; flex-wrap: wrap; gap: 14px 18px; }
+  .cell { width: 530px; } .cell b { display: block; min-height: 32px; }
+  .bad { color: #ff8a6a; } .row { display: flex; gap: 6px; align-items: flex-end; } small { opacity: .75; }
+</style></head>
+<body>
+<h3>Multi-boss rooms — every room with option D (mock, v3)</h3>
+<p>One boss in front, the others behind it and a little darker. Sorted worst first: the number is how much of the most-covered back boss is hidden. Red = an outlier. ?dim=&lt;0–1, 0.22&gt;</p>
+<div id="grid"></div>
+<script>
+// task-pool-04 mock v3 (owner 2026-11-11: "lets go with D and check if there are outliers. also make the back ones less
+// dark"): every multi room from scripts/task-pool-sim.mjs (multi-rooms-v1.json) in the D staging — the front boss chosen so the least is hidden,
+// lit, FRONT px low; the others BACK px up and dimmed DIM, overlapping to stay inside 120 px. Bosses without art are left out.
+const q = new URLSearchParams(location.search), DIM = +(q.get('dim') ?? 0.22);
+const CX = 80, CY = 80, GROUP = 120, DARK = '#1e1712';
+const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+Promise.all([load('raid-room-empty-bg-v1.png'), load('/tiles/bosses.png'), fetch('/tiles/bosses.json').then((r) => r.json()), fetch('multi-rooms-v1.json').then((r) => r.json())]).then(([bg, atlas, json, rooms]) => {
+  const fr = (k, n) => json.frames[`enemy_${k}_f${String(n).padStart(2, '0')}`];
+  const count = (k) => { let n = 0; while (fr(k, n)) n++; return n; };
+  const N = {}, tmp = document.createElement('canvas'), tg = tmp.getContext('2d');
+  // every boss frame is cut (and dimmed) once, then only blitted — the page draws 61 rooms
+  const cache = new Map();
+  const cut = (key, n, fill) => {
+    const id = key + n + fill; let c = cache.get(id); if (c) return c;
+    const f = fr(key, n).frame; c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const cg = c.getContext('2d');
+    cg.drawImage(atlas, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+    if (fill > 0) { cg.globalCompositeOperation = 'source-atop'; cg.fillStyle = DARK; cg.globalAlpha = fill; cg.fillRect(0, 0, f.w, f.h); }
+    cache.set(id, c); return c;
+  };
+  const boss = (g, key, tick, cx, cy, fill, shadow = true) => {
+    const c = cut(key, tick % N[key], fill);
+    if (shadow) { g.fillStyle = 'rgba(0,0,0,0.4)'; const rx = Math.round(c.width * 0.4); for (let dy = -3; dy <= 3; dy++) { const hw = Math.round(rx * Math.sqrt(1 - (dy * dy) / 12.25)); g.fillRect(cx - hw, cy - 2 + dy, hw * 2, 1); } }
+    g.drawImage(c, cx - Math.floor(c.width / 2), cy - c.height);
+  };
+  // positions and the 'hidden' numbers come from scripts/multi-room-layout.mjs (multi-rooms-v1.json), worst first
+  const views = rooms.filter((r) => r.keys.length).slice(+(q.get('from') ?? 0), +(q.get('to') ?? 99)), none = rooms.filter((r) => !r.keys.length);
+  for (const v of views) for (const k of v.keys) N[k] = count(k);
+  if (none.length) { const p = document.createElement('p'); p.className = 'bad'; p.textContent = 'No sprite for any boss: ' + none.map((r) => r.id + ' — ' + r.title).join(' · '); document.body.insertBefore(p, document.getElementById('grid')); }
+  for (const v of views) {
+    const bad = v.hidden >= 50, d = document.createElement('div'); d.className = 'cell';
+    d.innerHTML = `<b class="${bad ? 'bad' : ''}">${v.id} — ${v.title}</b><div class="row"></div><small>${v.keys.length > 1 ? `${v.hidden} % of ${v.of} hidden` : 'one boss'} · top ${v.top}${v.missing.length ? ` · <span class="bad">no sprite: ${v.missing.join(', ')}</span>` : ''}</small>`;
+    document.getElementById('grid').appendChild(d);
+    v.cs = [1.25, 0.75].map((s) => { const cv = document.createElement('canvas'); cv.width = 160 * s * 1.6; cv.height = 176 * s * 1.6; cv.style.width = cv.width + 'px'; d.querySelector('.row').appendChild(cv); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return { g, s: s * 1.6 }; });
+  }
+  const room = document.createElement('canvas'); room.width = 160; room.height = 176; const rg = room.getContext('2d');
+  let tick = 0;
+  const draw = () => { // 6 fps, like the board's idles; each room is drawn once and blitted to its two sizes
+    for (const v of views) {
+      rg.clearRect(0, 0, 160, 176); rg.drawImage(bg, 0, 16); for (const o of v.L) boss(rg, o.k, tick, o.x, o.y + 16, o.back ? DIM : 0);
+      for (const { g, s } of v.cs) { g.clearRect(0, 0, 160 * s, 176 * s); g.drawImage(room, 0, 0, 160 * s, 176 * s); }
+    }
+    tick++; window.__drawn = tick;
+  };
+  draw(); setInterval(draw, 1000 / 6);
+}).catch((e) => { document.body.append(String(e.stack || e)); });
+</script>
+</body></html>
