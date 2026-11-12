@@ -43,9 +43,10 @@ Promise.all([load('raid-room-empty-bg-v1.png'), load('/tiles/bosses.png'), fetch
     g.drawImage(c, cx - Math.floor(c.width / 2), cy - c.height);
   };
   // positions and the 'hidden' numbers come from scripts/multi-room-layout.mjs (multi-rooms-v1.json), worst first
-  const views = rooms.filter((r) => r.keys.length).slice(+(q.get('from') ?? 0), +(q.get('to') ?? 99)), none = rooms.filter((r) => !r.keys.length);
+  const ids = q.get('ids')?.split(','); // ?ids=myh,mvx,mxr shows only those rooms
+  const views = rooms.filter((r) => r.keys.length && (!ids || ids.includes(r.id.split('#')[0]))).slice(+(q.get('from') ?? 0), +(q.get('to') ?? 99)), none = rooms.filter((r) => !r.keys.length);
   for (const v of views) for (const k of v.keys) N[k] = count(k);
-  if (none.length) { const p = document.createElement('p'); p.className = 'bad'; p.textContent = 'No sprite for any boss: ' + none.map((r) => r.id + ' — ' + r.title).join(' · '); document.body.insertBefore(p, document.getElementById('grid')); }
+  if (none.length && !ids) { const p = document.createElement('p'); p.className = 'bad'; p.textContent = 'No sprite for any boss: ' + none.map((r) => r.id + ' — ' + r.title).join(' · '); document.body.insertBefore(p, document.getElementById('grid')); }
   for (const v of views) {
     const bad = v.hidden >= 50, d = document.createElement('div'); d.className = 'cell';
     d.innerHTML = `<b class="${bad ? 'bad' : ''}">${v.id} — ${v.title}</b><div class="row"></div><small>${v.keys.length > 1 ? `${v.hidden} % of ${v.of} hidden` : 'one boss'} · top ${v.top}${v.missing.length ? ` · <span class="bad">no sprite: ${v.missing.join(', ')}</span>` : ''}</small>`;
