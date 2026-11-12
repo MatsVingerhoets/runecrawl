@@ -1,0 +1,14 @@
+{
+ "prompt": "The same spider monster as the first reference image, Verzik Vitur, redrawn in exactly the same clean bold-outlined pixel style, the same front view, pose and size: purple egg-shaped abdomen with olive spikes, pale lilac-grey woman's upper body, light blue segmented belly, eight dark grey spider legs. Make three corrections, as on the 3D render in the second reference: she wears a light blue top that covers her chest; her face has two glowing red eyes and a sneer; the yellow crest on the abdomen is an arrowhead pointing up, like an upside-down V, above her head. Do not copy the render's pose or 3D shading. All eight leg tips and the top of the abdomen fully inside the image, empty space on every side; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 208,
+ "height": 192,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@verzik-take1-1.png",
+  "@osrs-verzik.png"
+ ]
+}
