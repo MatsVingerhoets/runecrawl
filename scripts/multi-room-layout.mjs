@@ -14,19 +14,24 @@ const frames = JSON.parse(fs.readFileSync('client/public/tiles/bosses.json', 'ut
 const ALIAS = { rex: 'dks', artio: 'bears', calvarion: 'skeletons', spindel: 'spiders' };
 const fr = (k) => frames[`enemy_${k}_f00`]?.frame;
 const rooms = [...sim.matchAll(/multi(?:Or)?\('([a-z0-9]+#\d+)', \[([^\]]+)\], (['"])(.*?)\3,/g)].map((m) => ({ id: m[1], members: [...new Set(m[2].replace(/['\s]/g, '').split(',').map((k) => ALIAS[k] ?? k))], title: m[4].split(':')[0].slice(0, 60) }));
+// a back boss stands BACK px up, but a tall one only as far as keeps its head within TOP px above the room (Hydra, Zulrah)
+const TOP = 12, backY = (k) => Math.max(CY - BACK, Math.min(CY, fr(k).h - TOP));
 const layout = (keys, f, flip) => {
   const rest = flip ? keys.filter((k) => k !== f).reverse() : keys.filter((k) => k !== f), wf = fr(f).w, out = [];
   if (rest.length === 1) {
     const wb = fr(rest[0]).w, sep = Math.min(GROUP - (wf + wb) / 2, (wf + wb) / 2 - OVER), xf = -(sep + (wf + wb) / 2) / 2 + wf / 2;
     const side = flip ? -1 : 1;
-    out.push({ k: rest[0], x: Math.round(CX + side * (xf + sep)), y: CY - BACK, back: true }, { k: f, x: Math.round(CX + side * xf), y: CY + FRONT });
+    out.push({ k: rest[0], x: Math.round(CX + side * (xf + sep)), y: backY(rest[0]), back: true }, { k: f, x: Math.round(CX + side * xf), y: CY + FRONT });
   } else {
-    rest.forEach((k, i) => { const w = fr(k).w, off = Math.min(GROUP / 2 - w / 2, (wf + w) / 2 - OVER); out.push({ k, x: Math.round(CX + (i ? 1 : -1) * off), y: CY - BACK, back: true }); });
+    rest.forEach((k, i) => { const w = fr(k).w, off = Math.min(GROUP / 2 - w / 2, (wf + w) / 2 - OVER); out.push({ k, x: Math.round(CX + (i ? 1 : -1) * off), y: backY(k), back: true }); });
     out.push({ k: f, x: CX, y: rest.length ? CY + FRONT : CY });
   }
   return out;
 };
 const opaque = (o, x, y) => { const f = fr(o.k), lx = x - (o.x - Math.floor(f.w / 2)), ly = y - (o.y - f.h); return lx >= 0 && ly >= 0 && lx < f.w && ly < f.h && atlas.data[((f.y + ly) * atlas.width + f.x + lx) * 4 + 3] > 40; };
+// each boss's own floor shadow, as the board draws it (ROOM_BOSS_ART[key].shadow in roomKit.ts; false = painted into the art)
+const kit = fs.readFileSync('client/src/game/roomKit.ts', 'utf8'), shadows = {};
+for (const m of kit.matchAll(/^  ([a-z0-9]+): \{ w: \d+, h: \d+,.*?shadow: (false|\[.*?\]|\{.*?\})/gm)) shadows[m[1]] = new Function('return ' + m[2])();
 const out = [];
 for (const r of rooms) {
   const keys = r.members.filter(fr), missing = r.members.filter((k) => !fr(k));
@@ -46,5 +51,5 @@ for (const r of rooms) {
   out.push({ ...r, keys, missing, L, hidden: Math.round(worst * 100), of, top: Math.min(...L.map((o) => o.y - fr(o.k).h)) });
 }
 out.sort((a, b) => b.hidden - a.hidden);
-fs.writeFileSync('client/public/art/multi-rooms-v1.json', JSON.stringify(out));
+fs.writeFileSync('client/public/art/multi-rooms-v1.json', JSON.stringify({ shadows, rooms: out }));
 for (const r of out) console.log(r.id.padEnd(8), `${String(r.hidden).padStart(3)} %`, r.of.padEnd(10), 'top', String(r.top).padStart(4), r.keys.join('+') || '—', r.missing.length ? `NO ART ${r.missing.join('+')}` : '');

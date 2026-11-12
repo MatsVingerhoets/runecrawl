@@ -18,7 +18,7 @@
 const q = new URLSearchParams(location.search), DIM = +(q.get('dim') ?? 0.22);
 const CX = 80, CY = 80, GROUP = 120, DARK = '#1e1712';
 const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
-Promise.all([load('raid-room-empty-bg-v1.png'), load('/tiles/bosses.png'), fetch('/tiles/bosses.json').then((r) => r.json()), fetch('multi-rooms-v1.json').then((r) => r.json())]).then(([bg, atlas, json, rooms]) => {
+Promise.all([load('raid-room-empty-bg-v1.png'), load('/tiles/bosses.png'), fetch('/tiles/bosses.json').then((r) => r.json()), fetch('multi-rooms-v1.json').then((r) => r.json())]).then(([bg, atlas, json, { shadows, rooms }]) => {
   const fr = (k, n) => json.frames[`enemy_${k}_f${String(n).padStart(2, '0')}`];
   const count = (k) => { let n = 0; while (fr(k, n)) n++; return n; };
   const N = {}, tmp = document.createElement('canvas'), tg = tmp.getContext('2d');
@@ -33,7 +33,13 @@ Promise.all([load('raid-room-empty-bg-v1.png'), load('/tiles/bosses.png'), fetch
   };
   const boss = (g, key, tick, cx, cy, fill, shadow = true) => {
     const c = cut(key, tick % N[key], fill);
-    if (shadow) { g.fillStyle = 'rgba(0,0,0,0.4)'; const rx = Math.round(c.width * 0.4); for (let dy = -3; dy <= 3; dy++) { const hw = Math.round(rx * Math.sqrt(1 - (dy * dy) / 12.25)); g.fillRect(cx - hw, cy - 2 + dy, hw * 2, 1); } }
+    // the boss's own shadow exactly as the board draws it (roomKit ovalShadow): an oval over its feet columns, `lift` rows up
+    const sh = shadows[key];
+    if (shadow && sh !== false) for (const foot of [].concat(sh ?? { x: 0, w: c.width })) {
+      const rx = foot.w / 2 + 2, ry = foot.ry ?? 3, up = foot.ry ?? 2, x0 = cx - Math.floor(c.width / 2), mx = x0 + foot.x + foot.w / 2, my = cy - 1 - (foot.lift ?? 0);
+      g.fillStyle = 'rgba(0,0,0,0.4)';
+      for (let dy = -up; dy <= ry; dy++) { const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2))); if (half > 0) g.fillRect(Math.round(mx - half), my + dy, 2 * half, 1); }
+    }
     g.drawImage(c, cx - Math.floor(c.width / 2), cy - c.height);
   };
   // positions and the 'hidden' numbers come from scripts/multi-room-layout.mjs (multi-rooms-v1.json), worst first
