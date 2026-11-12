@@ -12,9 +12,11 @@ export const MULTI_ROOM_LAYOUT: Readonly<Record<string, readonly MultiRoomBoss[]
   mbk: [{ key: 'kreearra', cx: 95, cy: 70, back: true }, { key: 'graardor', cx: 53, cy: 94 }],
   mbr: [{ key: 'brutus', cx: 97, cy: 68, back: true }, { key: 'gorilla', cx: 44, cy: 94 }],
   mbs: [{ key: 'shellbane', cx: 100, cy: 68, back: true }, { key: 'brutus', cx: 63, cy: 94 }],
+  mcf: [{ key: 'fanatic', cx: 118, cy: 68, back: true }, { key: 'chaosele', cx: 67, cy: 94 }],
   mdg: [{ key: 'gorilla', cx: 105, cy: 68, back: true }, { key: 'tormented', cx: 59, cy: 94 }],
   mdk: [{ key: 'kraken', cx: 105, cy: 68, back: true }, { key: 'dks', cx: 54, cy: 94 }],
   mdl: [{ key: 'leviathan', cx: 104, cy: 68, back: true }, { key: 'dks', cx: 54, cy: 94 }],
+  mfc: [{ key: 'crazyarch', cx: 100, cy: 68, back: true }, { key: 'fanatic', cx: 59, cy: 94 }],
   mfv: [{ key: 'dks', cx: 107, cy: 68, back: true }, { key: 'vorkath', cx: 71, cy: 94 }],
   mgc: [{ key: 'cerberus', cx: 99, cy: 68, back: true }, { key: 'gorilla', cx: 44, cy: 94 }],
   mha: [{ key: 'hueycoatl', cx: 89, cy: 68, back: true }, { key: 'amoxliatl', cx: 44, cy: 94 }],
@@ -41,6 +43,7 @@ export const MULTI_ROOM_LAYOUT: Readonly<Record<string, readonly MultiRoomBoss[]
   msx: [{ key: 'gg', cx: 54, cy: 68, back: true }, { key: 'sire', cx: 104, cy: 94 }],
   mta: [{ key: 'titans', cx: 95, cy: 68, back: true }, { key: 'amoxliatl', cx: 44, cy: 94 }],
   mtd: [{ key: 'thermy', cx: 104, cy: 68, back: true }, { key: 'tormented', cx: 48, cy: 94 }],
+  mte: [{ key: 'titans', cx: 95, cy: 68, back: true }, { key: 'chaosele', cx: 67, cy: 94 }],
   mtm: [{ key: 'muspah', cx: 103, cy: 68, back: true }, { key: 'titans', cx: 65, cy: 94 }],
   mtq: [{ key: 'kq', cx: 96, cy: 68, back: true }, { key: 'titans', cx: 65, cy: 94 }],
   mvd: [{ key: 'duke', cx: 100, cy: 68, back: true }, { key: 'vardorvis', cx: 47, cy: 94 }],
@@ -63,4 +66,4 @@ export const MULTI_ROOM_LAYOUT: Readonly<Record<string, readonly MultiRoomBoss[]
   mzv: [{ key: 'zulrah', cx: 96, cy: 78, back: true }, { key: 'vorkath', cx: 71, cy: 94 }],
 };
 /** A multi room with only one boss that has art shows that boss alone, like a single room. */
-export const MULTI_ROOM_SINGLE: Readonly<Record<string, string>> = { mfc: 'crazyarch', mte: 'titans' };
+export const MULTI_ROOM_SINGLE: Readonly<Record<string, string>> = {  };

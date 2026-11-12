@@ -648,6 +648,166 @@
     "note": "Content kit ticket 6 (art/CONTENT-KIT.md): enemy style prototype — skeleton, front-facing, bone beige with dusty shading; rd_pro__default 20×24 with the content palette + kit room reference, seed 1103 ($0.18); stands on the enemy slot contact point of a task room."
   },
   {
+    "name": "enemy_fanatic_f00",
+    "w": 45,
+    "h": 65,
+    "screenW": 45,
+    "screenH": 65,
+    "note": "task-pool-04: Chaos Fanatic, still take 2 at 34 % (my pick, = the Crazy archaeologist's height), raw RD idle take 1, PROMPTS 218, 221; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_fanatic_f01",
+    "w": 45,
+    "h": 65,
+    "screenW": 45,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_fanatic_f02",
+    "w": 45,
+    "h": 65,
+    "screenW": 45,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_fanatic_f03",
+    "w": 45,
+    "h": 65,
+    "screenW": 45,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_fanatic_f04",
+    "w": 45,
+    "h": 65,
+    "screenW": 45,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_fanatic_f05",
+    "w": 45,
+    "h": 65,
+    "screenW": 45,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_fanatic_f06",
+    "w": 45,
+    "h": 65,
+    "screenW": 45,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_fanatic_f07",
+    "w": 45,
+    "h": 65,
+    "screenW": 45,
+    "screenH": 65,
+    "note": ""
+  },
+  {
+    "name": "enemy_chaosele_f00",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": "task-pool-04: Chaos Elemental, still take 1 at 50 % (owner 2026-11-12), scripted float (RD idle take 1 broke the colours), PROMPTS 217, 220; 6 fps (owner)."
+  },
+  {
+    "name": "enemy_chaosele_f01",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_chaosele_f02",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_chaosele_f03",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_chaosele_f04",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_chaosele_f05",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_chaosele_f06",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_chaosele_f07",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_chaosele_f08",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_chaosele_f09",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_chaosele_f10",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": ""
+  },
+  {
+    "name": "enemy_chaosele_f11",
+    "w": 94,
+    "h": 50,
+    "screenW": 94,
+    "screenH": 50,
+    "note": ""
+  },
+  {
     "name": "enemy_wards_f00",
     "w": 76,
     "h": 47,

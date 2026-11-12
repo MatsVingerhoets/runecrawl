@@ -5,12 +5,11 @@
 
 ## Current focus
 
-### NOW 2026-11-12 — task-pool-04 — option D BUILT INTO THE BOARD; Chaos Elemental + Fanatic sprites in progress
+### NOW 2026-11-12 — task-pool-04 — option D BUILT INTO THE BOARD; Chaos Elemental + Fanatic installed, owner to judge
 - **Owner 2026-11-12: "yea build D in the room and for the chaos elemental + chaos fanatic make it act like a multi room so create both sprites with idles and shadows like we did with the others".**
 - **D on the board — DONE:** `client/src/game/multiRooms.ts` (generated), `multiRoomBosses` / `MULTI_BACK_DIM` / `Part.dim` in roomKit.ts, `enemySpriteFor` → `multi_<id>`, PixiBoard tint, `scripts/room-shot.ts` (`ENEMY=multi_mzv`). tsc + 223 tests green. Real room renders: https://runecrawl-dev.matsv.me/art/multi-board-v1.html. NOT checked: a multi room on the live Pixi board (no login cookie / room at hand) — the tint line in PixiBoard is the only part the renders don't cover. The `&bossart=1` card mock (Hud.tsx BossArt) is still in the code, unused — remove unless the owner wants it.
-- **Chaos Elemental (`chaosele`):** still take 1 good (PROMPTS 217, 224 × 96, nothing cut). Sizes 40 / 50 / 60 %: https://runecrawl-dev.matsv.me/art/chaosele-sizes-v1.png — my pick 50 %; WAITING for the owner's size, then: `cp chaosele-s<pct>.png chaosele-still.png` → anim-in → idle ($0.14) → install → shadow (it floats: oval a bit off below) → ROOM_BOSS_ART line → `node scripts/multi-room-layout.mjs` (mcf, mte get their rooms) → art:build, tests.
-- **Chaos Fanatic (`fanatic`):** still take 1 MISSED (PROMPTS 218, 104 × 184): staff head cut at the left edge, boots on the bottom edge, and it copied the 3D render (soft shading, thin outline) instead of the bold pixel style. Needs a paid retake ($0.18) — ASKED the owner. Plan for take 2: wider canvas (128 × 184), "staff held upright close to his body", style line first.
-- RD balance **$4.91**.
+- **Chaos Elemental + Chaos Fanatic — ON THE BOARD, awaiting the owner's look (PROMPTS 220–222):** Elemental 50 % (owner) with a scripted float (`scripts/room-boss-float.mjs`; RD idle take 1 broke the colours), Fanatic take 2 at 34 % (MY pick, owner has not confirmed the size) with the raw RD idle (white streak on the staff head in frames 5–8). Both in ROOM_BOSS_ART; layout re-run → mcf, mfc, mte are multi rooms, MULTI_ROOM_SINGLE is empty. Links: https://runecrawl-dev.matsv.me/art/room-boss-idle-preview.html?boss=chaosele&w=94&h=54&n=12 · https://runecrawl-dev.matsv.me/art/room-boss-idle-preview.html?boss=fanatic&w=64&h=88 · rooms https://runecrawl-dev.matsv.me/art/multi-board-v1.html. If the owner wants another Fanatic size: `cp fanatic-s<pct>.png fanatic-still.png` → anim-in → a new idle is a PAID take ($0.14) — ask. tsc + 223 tests green.
+- RD balance **$4.45**.
 
 ### (earlier) 2026-11-11 — task-pool-04 — all 62 single rooms DONE; multi-boss rooms: options shown, owner to pick
 - **State:** every single-boss room has an approved subject on the board (last: Blighted Volcano 60 % with scripted lava pulse for `wards`, owner: "i think that looks sick"; PROMPTS 213). RD balance **$5.27**. tsc + 221 tests green at commit 2ee20894.

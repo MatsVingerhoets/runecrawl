@@ -1,0 +1,11 @@
+{
+ "prompt": "The Chaos Elemental, a floating cloud monster, hovering slowly and menacingly: the whole cloud bobs gently up and down a little, the grey puffs swell and shrink slightly, the four purple tentacles sway slowly; the cloud stays in the same place, it does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 118,
+ "height": 68,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@chaosele-anim-in.png",
+ "input_palette": "@chaosele-anim-palette.png"
+}

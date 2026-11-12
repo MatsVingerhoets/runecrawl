@@ -656,6 +656,12 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   scorpia: { w: 89, h: 66, frames: 8, fps: 6, tall: true, shadow: { x: 4, w: 98, lift: 7, ry: 13 } },
   // the Crazy archaeologist, idle take 1 with a 2-px trouser speck painted over (frame 6)
   crazyarch: { w: 49, h: 64, frames: 8, fps: 6, tall: true, shadow: { x: -1, w: 50, lift: 1, ry: 4 } },
+  // owner 2026-11-12 ("for the chaos elemental + chaos fanatic … create both sprites with idles and shadows"): the Chaos room (mcf) and
+  // the two rooms that pair them with another boss. Elemental: still take 1 at 50 % (owner), a scripted float from the still
+  // (scripts/room-boss-float.mjs — RD's idle turned the cloud pink), its shadow under the cloud body, a little below it (it hovers).
+  // Fanatic: still take 2 at 34 % (the Crazy archaeologist's height), raw RD idle; his right boot ends higher, hence the deeper oval. PROMPTS 217–221.
+  chaosele: { w: 94, h: 50, frames: 12, fps: 6, tall: true, wide: true, shadow: { x: 18, w: 58, lift: -2, ry: 4 } },
+  fanatic: { w: 45, h: 65, frames: 8, fps: 6, tall: true, shadow: { x: 11, w: 28, lift: 4, ry: 9 } },
   // batch 7 (owner 2026-11-06: "continue for royal titans i want both to show"): Branda + Eldric in one sprite from both
   // wiki renders side by side (`scripts/room-boss-pair-ref.mjs`, row 176), 64 %; RD idle take 1 raw ("i like this one more
   // in 6fps", row 177); a shadow under each titan, feet + staff ("2 seperate shadows work better than one big one")

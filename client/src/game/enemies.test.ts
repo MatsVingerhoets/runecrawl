@@ -60,7 +60,7 @@ describe('enemySpriteFor (task-pool-04)', () => {
   it('bosses without art yet and multi-boss rooms show none; the old placeholder monsters still read the title', () => {
     expect(enemySpriteFor({ title: 'Nex: 3 Nex uniques', pool: 'nex#1' })).toBeUndefined();
     expect(enemySpriteFor({ title: "Zulrah + Vorkath: a Zulrah unique and 2 Vorkath's heads", pool: 'mzv#1' })).toBe('multi_mzv'); // option D: all its bosses in the room
-    expect(enemySpriteFor({ title: 'Titans + Chaos Elemental', pool: 'mte#1' })).toBe('enemy_titans_f00'); // only one boss has art
+    expect(enemySpriteFor({ title: 'Chaos', pool: 'mcf#1' })).toBe('multi_mcf'); // Chaos Elemental + Chaos Fanatic (owner 2026-11-12)
     expect(enemySpriteFor({ title: 'Skeletons: 5 Bones' })).toBe('enemy_skeleton_01');
     expect(enemySpriteFor(undefined)).toBeUndefined();
   });

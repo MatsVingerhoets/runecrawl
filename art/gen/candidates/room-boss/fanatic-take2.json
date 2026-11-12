@@ -1,0 +1,15 @@
+{
+ "prompt": "Draw this in the clean bold-outlined pixel style of the two small characters: flat colours, bold dark outline, 3-4 tones per material, no dithering, no soft 3D shading. The Chaos Fanatic, the mad wizard from Old School RuneScape; the reference render only shows his look. The whole man from his spiky hair to his boots, standing facing the viewer, wild spiky white hair, a white moustache, a long plain light grey-white robe with a thin dark red belt, purple boot cuffs over brown boots. He holds a dark grey staff upright close to his body in his right hand, its top a small flat dark purple star-shaped frame beside his head. His hair, the whole staff and both boots fully inside the image, empty space on every side, nothing touching the edges; plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 128,
+ "height": 192,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-fanatic.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}

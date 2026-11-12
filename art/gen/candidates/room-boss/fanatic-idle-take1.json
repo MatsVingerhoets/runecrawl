@@ -1,0 +1,11 @@
+{
+ "prompt": "The Chaos Fanatic, a mad wizard in a white robe, breathing slowly and menacingly: his chest rises and falls, his spiky white hair shifts a little, the purple staff head tilts slightly; both boots stay planted in the same place, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 61,
+ "height": 87,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@fanatic-anim-in.png",
+ "input_palette": "@fanatic-anim-palette.png"
+}
