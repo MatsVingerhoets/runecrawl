@@ -4,6 +4,7 @@
 // from the source — opaque where at least half of its source block was (the gap between Zulrah's body and tail stays open).
 // Then the white k_centroid leaves along the outline (a halo from the white background) is cleared: near-white pixels
 // (all channels ≥ 240) touching transparency, repeated until none is left.
+// HALO=once: clear only one ring (white bosses — repeated, the clearing ate the Olm's belly, 2026-11-12).
 // Usage: node scripts/room-boss-shrink.mjs <in.png> <out.png> <percent> [--post-only: redo only the local steps on <out.png>]
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -29,7 +30,12 @@ for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
 }
 const op = (x, y) => x >= 0 && y >= 0 && x < w && y < h && p.data[(y * w + x) * 4 + 3] > 0;
 let halo = 0;
-for (let changed = true; changed;) {
+if (process.env.HALO === 'once') { // a WHITE boss: exactly one ring, taken from a snapshot (clearing while scanning cascades through the white body)
+  const ring = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (op(x, y) && p.data[i] >= 240 && p.data[i + 1] >= 240 && p.data[i + 2] >= 240 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !op(x + dx, y + dy))) ring.push(i); }
+  for (const i of ring) p.data.fill(0, i, i + 4);
+  halo = ring.length;
+} else for (let changed = true; changed;) {
   changed = false;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = (y * w + x) * 4;

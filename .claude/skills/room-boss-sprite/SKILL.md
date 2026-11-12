@@ -66,7 +66,7 @@ FAIL on an edge = cropped → report, don't present as good. "exceeds 92 × 48" 
 show it unshrunk first; once the owner approves the look, offer size options (`node scripts/room-boss-sizes.mjs <key> <still> <key>-sizes-vN 60 70 80`: k_centroid shrinks side by side in the
 room; Graardor: 46 / 60 / 70 %; the owner picked 70 % = 65 × 73 on the board, "the size is perfect" — the
 reference for big humanoids) and shrink it to the room size with RD's `k_centroid_downscale`
-(`run_edit_tool`, 0.001 USD; the pixel-art resize the owner approved) and re-run the check on the result. Never an RD
+(`run_edit_tool`, 0.001 USD; the pixel-art resize the owner approved) and re-run the check on the result. **White bosses (the Olm, 2026-11-12):** run the shrink with `HALO=once` (the repeated halo clearing eats a white body) and first close holes the background remover cut into the body: `node scripts/room-boss-fill-holes.mjs <in> <out>`. Never an RD
 retake for size: `node scripts/room-boss-shrink.mjs <in> <out> <percent>` (keeps the transparency, clears the white
 halo k_centroid leaves). Tall bosses may rise over the top wall (owner 2026-11-03, Zulrah at 90 % of its 2× take: about
 89 × 87, standing on the enemy contact point, its top over the wall band; `tall: true`, up to `ROOM_BOSS_TALL_H` = 96). A

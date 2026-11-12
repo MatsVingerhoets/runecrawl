@@ -1,0 +1,14 @@
+{
+ "prompt": "The Great Olm from Old School RuneScape as a whole creature standing free, with the body of the second reference render (the Olmlet) and the head, colours and pixel style of the first reference image: a huge white salamander-dragon standing upright on two clawed feet, seen from the front, a thick white neck, a white dragon head with two dark grey curved horns, glowing green eyes and an open jaw with a green mouth, long white arms with dark claws held out at its sides, a long white tail curling up behind it, a few bright green crystals growing on its shoulders and back. No rock. The whole creature from the horn tips to the feet and the tail tip fully inside the image, empty space on every side. Do not copy the 3D shading; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 160,
+ "height": 208,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@olm-take1-1.png",
+  "@osrs-olmlet.png"
+ ]
+}
