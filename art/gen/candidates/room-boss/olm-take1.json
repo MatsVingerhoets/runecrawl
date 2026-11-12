@@ -1,0 +1,15 @@
+{
+ "prompt": "The Great Olm from Old School RuneScape, as in the reference render: the whole creature and its rock, seen from the front, a white dragon-like head on a thick white neck rising out of a dark hole in a low mound of dark teal rock, two dark grey curved horns, glowing green eyes, an open jaw with a green mouth and a pointed chin, two big white hands with dark claws reaching out of holes in the rock, one on each side, clusters of bright green crystals growing from the top of the rock. Both hands, both horns and every crystal fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 240,
+ "height": 144,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-olm.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
