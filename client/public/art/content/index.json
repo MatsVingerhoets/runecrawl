@@ -653,7 +653,7 @@
     "h": 44,
     "screenW": 100,
     "screenH": 44,
-    "note": "task-pool-04: Chaos Elemental, RD idle take 2 played forward and back (owner 2026-11-12: 'let rd do the idle'), PROMPTS 217, 229; 6 fps (owner)."
+    "note": "task-pool-04: Chaos Elemental, RD idle take 2 raw (owner 2026-11-12: forward-and-back 'is not a clean loop'), PROMPTS 217, 229, 232; 6 fps (owner)."
   },
   {
     "name": "enemy_chaosele_f01",
@@ -705,54 +705,6 @@
   },
   {
     "name": "enemy_chaosele_f07",
-    "w": 100,
-    "h": 44,
-    "screenW": 100,
-    "screenH": 44,
-    "note": ""
-  },
-  {
-    "name": "enemy_chaosele_f08",
-    "w": 100,
-    "h": 44,
-    "screenW": 100,
-    "screenH": 44,
-    "note": ""
-  },
-  {
-    "name": "enemy_chaosele_f09",
-    "w": 100,
-    "h": 44,
-    "screenW": 100,
-    "screenH": 44,
-    "note": ""
-  },
-  {
-    "name": "enemy_chaosele_f10",
-    "w": 100,
-    "h": 44,
-    "screenW": 100,
-    "screenH": 44,
-    "note": ""
-  },
-  {
-    "name": "enemy_chaosele_f11",
-    "w": 100,
-    "h": 44,
-    "screenW": 100,
-    "screenH": 44,
-    "note": ""
-  },
-  {
-    "name": "enemy_chaosele_f12",
-    "w": 100,
-    "h": 44,
-    "screenW": 100,
-    "screenH": 44,
-    "note": ""
-  },
-  {
-    "name": "enemy_chaosele_f13",
     "w": 100,
     "h": 44,
     "screenW": 100,

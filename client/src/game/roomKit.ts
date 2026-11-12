@@ -660,7 +660,7 @@ export const ROOM_BOSS_ART: Readonly<Record<string, RoomBossArt>> = {
   // the two rooms that pair them with another boss. Elemental: still take 1 at 50 % (owner), a scripted float from the still
   // (scripts/room-boss-float.mjs — RD's idle turned the cloud pink), its shadow under the cloud body, a little below it (it hovers).
   // Fanatic: still take 2 at 34 % (the Crazy archaeologist's height), raw RD idle; his right boot ends higher, hence the deeper oval. PROMPTS 217–221.
-  chaosele: { w: 100, h: 44, frames: 14, fps: 6, wide: true, shadow: { x: 21, w: 58, lift: -3, ry: 4 } }, // RD idle take 2, forward and back (owner 2026-11-12: "let rd do the idle"; PROMPTS 229); hovers: the oval sits under the cloud, a little below it
+  chaosele: { w: 100, h: 44, frames: 8, fps: 6, wide: true, shadow: { x: 21, w: 58, lift: -3, ry: 4 } }, // RD idle take 2, its 8 raw frames round and round (owner 2026-11-12: "let rd do the idle"; forward-and-back "is not a clean loop"; PROMPTS 229, 232); hovers: the oval sits under the cloud, a little below it
   fanatic: { w: 45, h: 65, frames: 8, fps: 6, tall: true, shadow: { x: 11, w: 28, lift: 4, ry: 9 } },
   // batch 7 (owner 2026-11-06: "continue for royal titans i want both to show"): Branda + Eldric in one sprite from both
   // wiki renders side by side (`scripts/room-boss-pair-ref.mjs`, row 176), 64 %; RD idle take 1 raw ("i like this one more
