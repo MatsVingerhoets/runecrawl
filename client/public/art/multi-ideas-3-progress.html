@@ -1,0 +1,122 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+  .mi-states { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .mi-state { font-size: 12px; color: #b8a888; }
+  .mi-state span { display: block; margin-bottom: 3px; }
+  .mi-cap { font-size: 12px; color: #b8a888; margin: 10px 0 4px; }
+  .mi-banner { display: inline-flex; align-items: flex-end; justify-content: center; gap: 14px; box-sizing: border-box; min-width: 480px; min-height: 150px;
+    padding: 10px 16px 8px; background: #1e1712; border-top: 4px solid #6b5a48; border-bottom: 4px solid #6b5a48; image-rendering: pixelated; }
+  .mi-banner figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+  .mi-banner canvas { display: block; image-rendering: pixelated; }
+  .mi-banner figcaption { margin-top: 6px; font: 600 12px system-ui, sans-serif; font-variant: small-caps; letter-spacing: 1px; color: #d8c8b0; white-space: nowrap; }
+  .mi-plus { align-self: center; font: 700 28px monospace; color: #e0b040; }
+</style></head><body>
+<script src="multi-mock-kit.js"></script>
+<script>
+// Head crops: [sx, sy] of a 20 × 20 px rectangle inside each boss's frame 0 (native size, never scaled).
+const HEAD = {
+  vorkath:  [2, 10],   // horns + snout, far left of the frame
+  zulrah:   [30, 16],  // crest + face in the middle of the hood
+  araxxor:  [38, 27],  // eyes + green fangs
+  hydra:    [0, 20],   // the left-most head
+  graardor: [17, 1],
+  zilyana:  [32, 1],
+  kril:     [22, 24],  // horns + face
+};
+const HEAD_SIZE = 20;
+const RIM = '#6b4e34', INSET = '#2a1f17', DARK = '#1e1712', GOLD = '#e0b040', TICK = '#a9b86a';
+
+const possessive = (name) => name + (name.endsWith('s') ? "'" : "'s");
+const shortName = (room, key) => room.names[key].split(' ').pop();
+
+// ---- idea 1: wall plaques (24 × 24, y 2–26). Slots sit outside the boss's silhouette: outer left, outer right, then inner left.
+const PLAQUE = 24, PLAQUE_Y = 2;
+const PLAQUE_X = { 2: [6, 130], 3: [2, 134, 28] };
+const TICK_MAP = ['....X', '...XX', 'X.XX.', 'XXX..', '.X...'];
+
+function plaque(g, kit, key, x, y, done) {
+  g.fillStyle = DARK; g.fillRect(x + 1, y, PLAQUE - 2, PLAQUE); g.fillRect(x, y + 1, PLAQUE, PLAQUE - 2);          // outline, corners cut
+  g.fillStyle = RIM; g.fillRect(x + 1, y + 1, PLAQUE - 2, PLAQUE - 2);                                              // 1-px rim
+  g.fillStyle = INSET; g.fillRect(x + 2, y + 2, HEAD_SIZE, HEAD_SIZE);                                              // dark inset
+  if (!done) return;
+  const [sx, sy] = HEAD[key];
+  kit.crop(g, key, sx, sy, HEAD_SIZE, HEAD_SIZE, x + 2, y + 2);
+  const tx = x + PLAQUE - 9, ty = y + PLAQUE - 9;                                                                   // tick on a dark 7 × 7 pad, bottom-right
+  g.fillStyle = DARK; g.fillRect(tx, ty, 7, 7);
+  g.fillStyle = TICK;
+  TICK_MAP.forEach((row, r) => { for (let c = 0; c < 5; c++) if (row[c] === 'X') g.fillRect(tx + 1 + c, ty + 1 + r, 1, 1); });
+}
+
+/** the room in state `done` (= number of finished boss parts): plaques on the wall, the first unfinished boss on the floor */
+function drawProgress(g, room, tick, kit, done) {
+  const xs = PLAQUE_X[room.keys.length] || PLAQUE_X[3];
+  room.keys.forEach((key, i) => plaque(g, kit, key, xs[i], PLAQUE_Y, i < done));
+  const current = room.keys[Math.min(done, room.keys.length - 1)];
+  kit.boss(g, current, tick, 80, 80);
+}
+
+// ---- idea 3: head tokens on the floor, left of the hero (20 × 20, 3 px apart, two per row so they stay clear of the hero)
+const TOKEN = 20, TOKEN_GAP = 3, TOKEN_X = 24, TOKEN_Y = 126;
+
+function token(g, kit, key, x, y, active) {
+  g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(x + 1, y + TOKEN, TOKEN - 2, 1);                                      // 1-px floor shadow
+  g.fillStyle = active ? GOLD : RIM; g.fillRect(x + 1, y, TOKEN - 2, TOKEN); g.fillRect(x, y + 1, TOKEN, TOKEN - 2); // rim, corners cut
+  g.fillStyle = INSET; g.fillRect(x + 1, y + 1, TOKEN - 2, TOKEN - 2);
+  const [sx, sy] = HEAD[key];
+  kit.crop(g, key, sx + 1, sy + 1, TOKEN - 2, TOKEN - 2, x + 1, y + 1);                                             // the inner 18 × 18 of the head crop
+}
+
+MultiMock.page('Multi-boss rooms — ideas 3: one boss at a time, the rest as marks',
+  'Bosses always stand alone at native size. What changes is how the room tells you the others are in here too.', [
+  {
+    title: '1 — The room shows the boss you still need',
+    note: 'One boss at full size: the first whose part is not done. When the team finishes it, the next boss steps in and the finished one hangs as a ticked plaque on the back wall; empty plaques are bosses still to come.',
+    draw: (g, room, tick, kit) => drawProgress(g, room, tick, kit, 0),
+    extra(td, room, kit) {
+      const row = document.createElement('div'); row.className = 'mi-states'; td.appendChild(row);
+      for (let done = 1; done < room.keys.length; done++) {
+        const box = document.createElement('div'); box.className = 'mi-state';
+        const cap = document.createElement('span'); cap.textContent = `after ${possessive(shortName(room, room.keys[done - 1]))} part is done`;
+        box.appendChild(cap); row.appendChild(box);
+        kit.room(box, (g, tick) => { drawProgress(g, room, tick, kit, done); kit.hero(g); }, 2);
+      }
+    },
+  },
+  {
+    title: '2 — Versus banner when you enter',
+    note: 'The room shows its first boss alone. When the team enters, a banner slides over the board with every boss of the room side by side at full size, then leaves.',
+    draw: (g, room, tick, kit) => kit.boss(g, room.keys[0], tick, 80, 80),
+    extra(td, room, kit) {
+      const cap = document.createElement('div'); cap.className = 'mi-cap'; cap.textContent = 'banner over the board on entering:'; td.appendChild(cap);
+      const banner = document.createElement('div'); banner.className = 'mi-banner'; td.appendChild(banner);
+      const painters = [];
+      room.keys.forEach((key, i) => {
+        if (i) { const plus = document.createElement('span'); plus.className = 'mi-plus'; plus.textContent = '+'; banner.appendChild(plus); }
+        const { w, h } = kit.size(key), n = kit.count(key);
+        const fig = document.createElement('figure'), cv = document.createElement('canvas'), name = document.createElement('figcaption');
+        cv.width = w * 2; cv.height = h * 2; name.textContent = room.names[key];
+        fig.appendChild(cv); fig.appendChild(name); banner.appendChild(fig);
+        const cg = cv.getContext('2d');
+        painters.push((tick) => {
+          const f = kit.sprite(key, tick % n);
+          cg.imageSmoothingEnabled = false; cg.clearRect(0, 0, cv.width, cv.height);
+          cg.drawImage(f, 0, 0, f.width, f.height, (w - f.width), (h - f.height) * 2, f.width * 2, f.height * 2);   // bottom-centre, exactly 2×
+        });
+      });
+      let tick = 0; const step = () => { for (const p of painters) p(tick); tick++; };
+      step(); setInterval(step, 1000 / 6);
+    },
+  },
+  {
+    title: '3 — Boss in the room + head tokens on the hero\'s side',
+    note: 'The first boss stands in the room; every boss of the room is a stone head token on the floor beside the hero. The gold rim marks the one standing here and moves when the boss changes.',
+    draw(g, room, tick, kit) {
+      kit.boss(g, room.keys[0], tick, 80, 80);
+      room.keys.forEach((key, i) => {
+        const col = i % 2, line = Math.floor(i / 2);
+        token(g, kit, key, TOKEN_X + col * (TOKEN + TOKEN_GAP), TOKEN_Y - line * (TOKEN + TOKEN_GAP), i === 0);
+      });
+    },
+  },
+]);
+</script></body></html>

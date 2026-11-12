@@ -1,0 +1,189 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script src="multi-mock-kit.js"></script>
+<script>
+// task-pool-04 mock: three "the wall tells you who else is in here" ideas for multi-boss rooms. One boss stands in the room at
+// native size; the other bosses are shown on the back wall (carving / banner / bounty poster). Nothing is scaled and nothing
+// swaps on a timer. `?board=floor` moves idea 3's board from the back wall to a standing board at the lower left of the floor.
+
+// Head crops inside each boss's frame 0 (native px, 20 × 20). Tighter crops (banner 16 × 18, poster 12 × 12) are centred in these.
+const HEAD = {
+  vorkath:  { x: 2,  y: 10, w: 20, h: 20 },
+  zulrah:   { x: 34, y: 24, w: 20, h: 20 },
+  araxxor:  { x: 39, y: 27, w: 20, h: 20 },
+  hydra:    { x: 0,  y: 19, w: 20, h: 20 },
+  graardor: { x: 17, y: 0,  w: 20, h: 20 },
+  zilyana:  { x: 32, y: 0,  w: 20, h: 20 },
+  kril:     { x: 20, y: 32, w: 20, h: 20 },
+};
+const OUTLINE = '#1a120d', WOOD_DARK = '#4a3626', WOOD = '#6b4e34', DEEP = '#2a1f17', GOLD = '#e0b040', GOLD_DARK = '#9a7420';
+const PARCHMENT = '#d9c7a0', PARCHMENT_DARK = '#a8946c', SLAIN = '#b23a2a', PIN = '#8a8f98';
+const STONE = [[0x46, 0x33, 0x1f], [0x5e, 0x45, 0x30], [0x7a, 0x5c, 0x3e]]; // dark, mid, light
+const BOSS_X = 80, BOSS_Y = 84;
+
+/** a w × h piece of the head crop, centred in it and kept inside the frame */
+function headRect(kit, key, w, h) {
+  const r = HEAD[key], s = kit.size(key);
+  const x = Math.max(0, Math.min(s.w - w, r.x + Math.floor((r.w - w) / 2)));
+  const y = Math.max(0, Math.min(s.h - h, r.y + Math.floor((r.h - h) / 2)));
+  return { x, y, w, h };
+}
+/** the pixels of a boss's frame 0 (a copy on our own canvas) */
+function pixelsOf(kit, key) {
+  const src = kit.sprite(key, 0), c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const cg = c.getContext('2d'); cg.drawImage(src, 0, 0);
+  return { c, cg, img: cg.getImageData(0, 0, c.width, c.height) };
+}
+
+// ---- idea 1: stone relief ----------------------------------------------------------------------------------------------
+const reliefCache = new Map();
+/** frame 0 remapped to three wall-stone tones by luminance (thresholds at this sprite's own 35 % / 70 % so every carving uses all three) */
+function relief(kit, key) {
+  let c = reliefCache.get(key); if (c) return c;
+  const p = pixelsOf(kit, key), d = p.img.data, lum = [];
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] >= 128) lum.push(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+  lum.sort((a, b) => a - b);
+  const t1 = lum[Math.floor(lum.length * 0.35)] ?? 0, t2 = lum[Math.floor(lum.length * 0.7)] ?? 0;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 128) { d[i + 3] = 0; continue; }
+    const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2], tone = STONE[l <= t1 ? 0 : l <= t2 ? 1 : 2];
+    d[i] = tone[0]; d[i + 1] = tone[1]; d[i + 2] = tone[2]; d[i + 3] = 255;
+  }
+  p.cg.putImageData(p.img, 0, 0); c = p.c; reliefCache.set(key, c); return c;
+}
+function drawRelief(g, room, tick, kit) {
+  const others = room.keys.slice(1);
+  others.forEach((key, i) => {
+    const c = relief(kit, key), half = Math.floor(c.width / 2);
+    // left, then right of the live boss; kept 2 px inside the cell; a sprite taller than the headroom sits lower instead of being cut
+    const cx = i % 2 === 0 ? Math.max(44, 2 + half) : Math.min(116, 158 - (c.width - half));
+    const bottom = Math.max(64, c.height - 16);
+    g.drawImage(c, cx - half, bottom - c.height);
+  });
+  kit.boss(g, room.keys[0], tick, BOSS_X, BOSS_Y);
+}
+
+// ---- idea 2: banners ---------------------------------------------------------------------------------------------------
+const clothCache = new Map();
+const hex = (rgb) => '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+/** the boss's most common saturated colour (buckets weighted by how vivid they are) → { cloth: 25 % darker, trim: lighter } */
+function clothOf(kit, key) {
+  let out = clothCache.get(key); if (out) return out;
+  const d = pixelsOf(kit, key).img.data, buckets = new Map();
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 200) continue;
+    const r = d[i], gr = d[i + 1], b = d[i + 2], mx = Math.max(r, gr, b), mn = Math.min(r, gr, b);
+    if (mx < 60 || mn > 200 || (mx - mn) / mx < 0.25) continue; // near-black, near-white, grey
+    const id = ((r >> 5) << 6) | ((gr >> 5) << 3) | (b >> 5);
+    const e = buckets.get(id) ?? [0, 0, 0, 0, 0]; e[0]++; e[1] += r; e[2] += gr; e[3] += b; e[4] += ((mx - mn) / mx) * (mx / 255); buckets.set(id, e);
+  }
+  let best = null; for (const e of buckets.values()) if (!best || e[4] > best[4]) best = e;
+  const base = best ? [best[1] / best[0], best[2] / best[0], best[3] / best[0]] : [0x7a, 0x2a, 0x2a];
+  out = { cloth: hex(base.map((v) => v * 0.75)), trim: hex(base.map((v) => v + (255 - v) * 0.4)), fold: hex(base.map((v) => v * 0.55)) };
+  clothCache.set(key, out); return out;
+}
+const BAN_W = 22, BAN_TOP = 4, BAN_BOTTOM = 36, TAIL_FROM = 30; // cloth rows 4–36 (outline included); the rod sits on rows 2–3
+function drawBanner(g, kit, key, x0, sway, standing) {
+  const col = clothOf(kit, key), rows = BAN_BOTTOM - BAN_TOP + 1;
+  // silhouette: a rectangle whose last 7 rows open into a stepped V (two 4-px tails); the tail rows shift by `sway`
+  const span = (ry) => { // → [[from, to), …] in local x for local row ry
+    const y = BAN_TOP + ry; if (ry < 0 || ry >= rows) return [];
+    if (y < TAIL_FROM) return [[0, BAN_W]];
+    const k = y - TAIL_FROM + 1, s = y >= TAIL_FROM + 2 ? sway : 0; // notch half-width 1…7
+    return [[s, BAN_W / 2 - k + s], [BAN_W / 2 + k + s, BAN_W + s]];
+  };
+  const inside = (x, ry) => span(ry).some(([a, b]) => x >= a && x < b);
+  for (let ry = 0; ry < rows; ry++) for (let x = -1; x <= BAN_W; x++) {
+    if (!inside(x, ry)) continue;
+    const edge = !inside(x - 1, ry) || !inside(x + 1, ry) || !inside(x, ry + 1) || ry === 0;
+    const s = BAN_TOP + ry >= TAIL_FROM + 2 ? sway : 0, lx = x - s; // trim follows the cloth
+    g.fillStyle = edge ? OUTLINE : (lx <= 2 || lx >= BAN_W - 3) ? col.trim : col.cloth;
+    g.fillRect(x0 + x, BAN_TOP + ry, 1, 1);
+  }
+  g.fillStyle = col.fold; g.fillRect(x0 + 3, 25, BAN_W - 6, 1); // a fold line under the portrait
+  const r = headRect(kit, key, 16, 18); kit.crop(g, key, r.x, r.y, r.w, r.h, x0 + 3, 6);
+  // rod
+  g.fillStyle = OUTLINE; g.fillRect(x0 - 2, 2, BAN_W + 4, 2); g.fillStyle = WOOD_DARK; g.fillRect(x0 - 1, 2, BAN_W + 2, 1);
+  if (standing) { // gold finial on the rod of the boss that stands in the room
+    g.fillStyle = OUTLINE; g.fillRect(x0 + 8, -1, 6, 3); g.fillRect(x0 + 9, -3, 4, 2);
+    g.fillStyle = GOLD; g.fillRect(x0 + 9, 0, 4, 2); g.fillRect(x0 + 10, -2, 2, 2);
+    g.fillStyle = GOLD_DARK; g.fillRect(x0 + 9, 1, 4, 1);
+  }
+}
+function drawBanners(g, room, tick, kit) {
+  const standing = room.keys[0];
+  // three banners: the standing boss's own banner hangs in the middle (behind him), the others stay clear at the sides
+  const order = room.keys.length === 3 ? [room.keys[1], room.keys[0], room.keys[2]] : room.keys;
+  const n = order.length, first = BOSS_X - (n - 1) * 16 - BAN_W / 2;
+  order.forEach((key, i) => drawBanner(g, kit, key, first + i * 32, Math.floor((tick + i * 3) / 4) % 2, key === standing));
+  kit.boss(g, standing, tick, BOSS_X, BOSS_Y);
+}
+
+// ---- idea 3: bounty board ----------------------------------------------------------------------------------------------
+const STATE = {}; // room.id → { pick: bossKey, done: { bossKey: true } }
+const stateOf = (room) => (STATE[room.id] ??= { pick: room.keys[0], done: {} });
+const BOARD_ON_FLOOR = new URLSearchParams(location.search).get('board') === 'floor';
+const POSTER_W = 14, POSTER_H = 19;
+function drawBoard(g, room, kit) {
+  const st = stateOf(room), n = room.keys.length;
+  const bw = n === 3 ? 50 : 44, bh = 26; // three 14-px posters need 50 px; two fit the 44-px recess
+  const bx = BOARD_ON_FLOOR ? 18 : BOSS_X - bw / 2, by = BOARD_ON_FLOOR ? 106 : 3;
+  if (BOARD_ON_FLOOR) { // two legs down to the floor
+    g.fillStyle = OUTLINE; g.fillRect(bx + 4, by + bh, 4, 13); g.fillRect(bx + bw - 8, by + bh, 4, 13);
+    g.fillStyle = WOOD_DARK; g.fillRect(bx + 5, by + bh, 2, 12); g.fillRect(bx + bw - 7, by + bh, 2, 12);
+  }
+  g.fillStyle = OUTLINE; g.fillRect(bx, by, bw, bh);
+  g.fillStyle = WOOD_DARK; g.fillRect(bx + 1, by + 1, bw - 2, bh - 2);
+  g.fillStyle = WOOD; g.fillRect(bx + 3, by + 3, bw - 6, bh - 6);
+  g.fillStyle = WOOD_DARK; g.fillRect(bx + 3, by + 9, bw - 6, 1); g.fillRect(bx + 3, by + 16, bw - 6, 1); // plank seams
+  g.fillStyle = '#8a6a48'; g.fillRect(bx + 1, by + 1, bw - 2, 1); // lit top edge of the frame
+  const gap = n === 3 ? 1 : 4, total = n * POSTER_W + (n - 1) * gap, px0 = bx + Math.floor((bw - total) / 2), py = by + 4;
+  room.keys.forEach((key, i) => {
+    const px = px0 + i * (POSTER_W + gap), picked = st.pick === key;
+    g.fillStyle = picked ? GOLD : OUTLINE; g.fillRect(px, py, POSTER_W, POSTER_H);
+    g.fillStyle = PARCHMENT; g.fillRect(px + 1, py + 1, POSTER_W - 2, POSTER_H - 2);
+    const r = headRect(kit, key, 12, 12);
+    g.fillStyle = PARCHMENT_DARK; g.fillRect(px + 1, py + 2, 12, 12); // a darker field so pale heads still read
+    kit.crop(g, key, r.x, r.y, r.w, r.h, px + 1, py + 2);
+    g.fillStyle = PARCHMENT_DARK; g.fillRect(px + 2, py + 15, 10, 1); g.fillRect(px + 3, py + 17, 7, 1); // "writing"
+    g.fillStyle = OUTLINE; g.fillRect(px + 5, py - 2, 4, 4); g.fillStyle = picked ? GOLD : PIN; g.fillRect(px + 6, py - 1, 2, 2); // pin
+    if (st.done[key]) { // red "slain" slash, top right → bottom left, 2 px thick in 1-px steps
+      g.fillStyle = SLAIN; for (let k = 0; k < 14; k++) g.fillRect(px + 13 - k, py + 2 + k, 1, 2);
+    }
+  });
+}
+function drawBounty(g, room, tick, kit) {
+  drawBoard(g, room, kit);
+  kit.boss(g, stateOf(room).pick, tick, BOSS_X, BOSS_Y);
+}
+function bountyControls(td, room) {
+  const st = stateOf(room), box = document.createElement('div');
+  box.style.cssText = 'margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:12px';
+  const buttons = {};
+  const paint = () => { for (const key of room.keys) { const on = st.pick === key; buttons[key].style.background = on ? GOLD : '#3a2c20'; buttons[key].style.color = on ? '#1a120d' : '#d8c8b0'; } };
+  for (const key of room.keys) {
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Pick ' + room.names[key];
+    b.style.cssText = 'font:12px system-ui,sans-serif;border:1px solid #1a120d;border-radius:2px;padding:2px 8px;cursor:pointer;min-width:170px;text-align:left';
+    b.addEventListener('click', () => { st.pick = key; paint(); });
+    const label = document.createElement('label'); label.style.cursor = 'pointer';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.style.verticalAlign = 'middle';
+    cb.addEventListener('change', () => { st.done[key] = cb.checked; });
+    label.append(cb, ' part done');
+    row.append(b, label); box.appendChild(row); buttons[key] = b;
+  }
+  paint(); td.appendChild(box);
+}
+
+MultiMock.page('Multi-boss rooms — ideas 4: the back wall shows the other bosses',
+  'One boss stands in the room at full size; the wall behind it tells you who else belongs to this room. Nothing is scaled, nothing swaps on a timer.', [
+    { title: '1 — Wall relief: the other bosses carved into the back wall',
+      note: 'The first boss stands alive in the room; the room\'s other bosses are life-size stone carvings in the wall behind it. Nothing moves except the live boss.',
+      draw: drawRelief },
+    { title: '2 — Banners: one hanging banner per boss, one boss in the room',
+      note: 'A banner per boss hangs on the back wall, in that boss\'s colour with its head on the cloth; the gold-topped banner is the boss standing in the room. Only the cloth sways.',
+      draw: drawBanners },
+    { title: '3 — Pick your target on the bounty board',
+      note: 'A notice board holds one poster per boss; the gold-pinned poster is the boss the team picked, and only that boss stands in the room. A finished boss gets a red slash. Try the buttons: the players change it, never a timer.',
+      draw: drawBounty, extra: bountyControls },
+  ]);
+</script></body></html>

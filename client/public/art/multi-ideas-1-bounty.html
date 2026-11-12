@@ -1,0 +1,179 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+  .bb-cap { color: #8f806c; font-size: 12px; margin: 10px 0 4px; }
+  .bb-modal { box-sizing: border-box; width: 400px; background: #2a211b; border: 4px solid #6b5a48; box-shadow: 0 0 0 2px #1a120d, inset 0 0 0 2px #1a120d; padding: 10px 12px 12px; image-rendering: pixelated; font: 13px/1.3 ui-monospace, Menlo, Consolas, monospace; color: #d9c7a0; }
+  .bb-modal.flash { border-color: #d9c7a0; }
+  .bb-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #4a3626; padding-bottom: 6px; margin-bottom: 8px; font-weight: 700; color: #f0dcb4; }
+  .bb-x { color: #8a6a48; }
+  .bb-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; background: #1e1712; border: 2px solid #1a120d; padding: 8px 0 10px; }
+  .bb-stage canvas { image-rendering: pixelated; display: none; }
+  .bb-stage canvas.on { display: block; }
+  .bb-arrow { position: absolute; top: 50%; margin-top: -16px; width: 24px; height: 32px; padding: 0; background: #4a3626; color: #f0dcb4; border: 2px solid #1a120d; box-shadow: inset 0 2px 0 #6b4e34; font: 14px/1 system-ui, sans-serif; cursor: pointer; }
+  .bb-arrow:hover { background: #6b4e34; }
+  .bb-arrow.l { left: 4px; } .bb-arrow.r { right: 4px; }
+  .bb-name { text-align: center; margin: 8px 0 4px; font-weight: 700; color: #f0dcb4; }
+  .bb-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+  .bb-dot { width: 8px; height: 8px; background: #4a3626; border: 2px solid #1a120d; cursor: pointer; }
+  .bb-dot.on { background: #d9c7a0; }
+  .bb-loot { border-top: 2px solid #4a3626; padding-top: 8px; }
+  .bb-loot i { display: block; height: 8px; background: #3a2d24; margin-bottom: 5px; }
+  .bb-loot span { display: block; color: #6b5a48; font-size: 11px; margin-top: 2px; }
+</style></head><body>
+<script src="multi-mock-kit.js"></script>
+<script>
+// Head crops inside each boss's frame 0 (native pixels, never scaled). x/y/w/h = the 22 × 20 portrait a large poster shows;
+// fx/fy = the face's centre, which the smaller posters (wall, small board) centre their tighter cut on.
+const HEADS = {
+  vorkath:  { x: 0,  y: 12, w: 22, h: 20, fx: 11, fy: 24 },
+  zulrah:   { x: 33, y: 21, w: 22, h: 20, fx: 44, fy: 31 },
+  araxxor:  { x: 37, y: 28, w: 22, h: 20, fx: 48, fy: 36 },
+  hydra:    { x: 27, y: 1,  w: 22, h: 20, fx: 35, fy: 9 },
+  graardor: { x: 15, y: 1,  w: 22, h: 20, fx: 27, fy: 10 },
+  zilyana:  { x: 32, y: 2,  w: 22, h: 20, fx: 44, fy: 10 },
+  kril:     { x: 24, y: 28, w: 22, h: 20, fx: 35, fy: 36 },
+};
+const OUT = '#1a120d', W1 = '#2a1f17', W2 = '#4a3626', W3 = '#6b4e34', W4 = '#8a6a48', P1 = '#d9c7a0', P2 = '#b9a377';
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// The three poster sizes every column uses: portrait pw × ph, `bars` text lines, m = parchment margin beside the portrait.
+const POSTER = {
+  L3: { pw: 18, ph: 20, bars: 2, m: 1 }, // board with three posters
+  L2: { pw: 22, ph: 20, bars: 2, m: 1 }, // board with two posters
+  WALL: { pw: 14, ph: 12, bars: 2, m: 1 }, // on the top wall band (22 px tall)
+  S: { pw: 10, ph: 12, bars: 1, m: 0 }, // small board
+};
+const posterSize = (p) => ({ w: p.pw + 2 + 2 * p.m, h: p.ph + 6 + 2 * p.bars });
+
+/** one wanted poster with its top-left at (x, y): parchment, the boss's head at native size, a pin, 1-px "text" bars */
+function poster(g, kit, key, x, y, p) {
+  const { w, h } = posterSize(p), c = HEADS[key];
+  g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x + w, y + 1, 1, h); g.fillRect(x + 1, y + h, w - 1, 1);
+  g.fillStyle = OUT; g.fillRect(x, y, w, h);
+  g.fillStyle = P1; g.fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle = P2; g.fillRect(x + 1, y + h - 2, w - 2, 1);
+  g.fillRect(x + 1 + p.m, y + 3, p.pw, p.ph);
+  const sx = clamp(c.fx - (p.pw >> 1), c.x, c.x + c.w - p.pw), sy = clamp(c.fy - (p.ph >> 1), c.y, c.y + c.h - p.ph);
+  kit.crop(g, key, sx, sy, p.pw, p.ph, x + 1 + p.m, y + 3);
+  g.fillStyle = W2;
+  for (let i = 0; i < p.bars; i++) { const bw = Math.max(4, w - 6 - 4 * i); g.fillRect(x + ((w - bw) >> 1), y + 4 + p.ph + 2 * i, bw, 1); }
+  const px = x + (w >> 1) - 1;
+  g.fillStyle = W1; g.fillRect(px, y + 2, 2, 1);
+  g.fillStyle = '#b0362c'; g.fillRect(px, y, 2, 2);
+  g.fillStyle = '#e0705c'; g.fillRect(px, y, 1, 1);
+}
+
+/** a wooden notice board: panel (x, y, w, h), two posts down to the floor `leg` px under it, a small roof, a floor shadow. inset = frame width + 1 */
+function board(g, x, y, w, h, leg, inset) {
+  const foot = y + h + leg;
+  g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(x - 2, foot - 2, w + 4, 1); g.fillRect(x - 5, foot - 1, w + 10, 2); g.fillRect(x - 2, foot + 1, w + 4, 1);
+  for (const px of [x + 2, x + w - 8]) {
+    g.fillStyle = OUT; g.fillRect(px, y - 2, 6, h + leg + 2);
+    g.fillStyle = W3; g.fillRect(px + 1, y - 2, 4, h + leg + 1);
+    g.fillStyle = W4; g.fillRect(px + 1, y - 2, 1, h + leg + 1);
+    g.fillStyle = W2; g.fillRect(px + 3, y - 2, 2, h + leg + 1);
+  }
+  g.fillStyle = OUT; g.fillRect(x, y, w, h);
+  g.fillStyle = W3; g.fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle = W4; g.fillRect(x + 1, y + 1, w - 2, 1);
+  g.fillStyle = W2; g.fillRect(x + inset, y + inset, w - 2 * inset, h - 2 * inset);
+  g.fillStyle = W1; g.fillRect(x + inset, y + inset, w - 2 * inset, 1);
+  for (let yy = y + inset + 8; yy < y + h - inset - 1; yy += 8) g.fillRect(x + inset, yy, w - 2 * inset, 1);
+  g.fillStyle = OUT; g.fillRect(x - 3, y - 6, w + 6, 6);
+  g.fillStyle = W4; g.fillRect(x - 2, y - 5, w + 4, 1);
+  g.fillStyle = W3; g.fillRect(x - 2, y - 4, w + 4, 2);
+  g.fillStyle = W2; g.fillRect(x - 2, y - 2, w + 4, 1);
+}
+
+/** column 1: the big board on the enemy spot (feet on the contact line y = 80) and where its posters hang */
+function bigBoard(room) {
+  const n = room.keys.length, p = n >= 3 ? POSTER.L3 : POSTER.L2, { w: pw, h: ph } = posterSize(p);
+  const gap = n >= 3 ? 2 : 4, margin = n >= 3 ? 3 : 5, w = n * pw + (n - 1) * gap + 2 * margin, h = ph + 8, x = 80 - (w >> 1), y = 80 - 8 - h;
+  return { x, y, w, h, p, posters: room.keys.map((key, i) => ({ key, x: x + margin + i * (pw + gap), y: y + 4 + (i % 2 ? 0 : 1), w: pw, h: ph })) };
+}
+function drawBigBoard(g, room, kit) {
+  const b = bigBoard(room);
+  board(g, b.x, b.y, b.w, b.h, 8, 3);
+  for (const q of b.posters) poster(g, kit, q.key, q.x, q.y, b.p);
+}
+
+/** column 2: the other bosses' posters on the top wall band — in the recess when the lead boss stays under the wall, on the side panels when it rises into it */
+function wallPosters(g, room, kit) {
+  const others = room.keys.slice(1), tall = kit.size(room.keys[0]).h > 56;
+  const xs = tall ? [21, 117] : others.length === 1 ? [71] : [62, 82];
+  others.forEach((key, i) => poster(g, kit, key, xs[i % xs.length], 1, POSTER.WALL));
+}
+
+/** column 3: a small board in the lower-left corner of the floor with a poster for every boss */
+function smallBoard(g, room, kit) {
+  const n = room.keys.length, { w: pw, h: ph } = posterSize(POSTER.S);
+  const gap = n >= 3 ? 1 : 4, margin = n >= 3 ? 2 : 3, w = n * pw + (n - 1) * gap + 2 * margin, h = ph + 4, x = n >= 3 ? 20 : 24, y = 106;
+  board(g, x, y, w, h, 8, 1);
+  room.keys.forEach((key, i) => poster(g, kit, key, x + margin + i * (pw + gap), y + 2, POSTER.S));
+}
+
+/** the modal the board opens (a mock under the room): the bosses full size and animated, one at a time, with a working carousel */
+function modal(td, room, kit) {
+  td.insertAdjacentHTML('beforeend', '<div class="bb-cap">A click on the board (or the loot widget) opens this — try a poster or the arrows:</div>');
+  const m = document.createElement('div'); m.className = 'bb-modal'; td.appendChild(m);
+  const S = kit.SCALE, maxH = Math.max(...room.keys.map((k) => kit.size(k).h));
+  m.innerHTML = '<div class="bb-head"><span></span><span class="bb-x">✕</span></div>'
+    + `<div class="bb-stage" style="height:${maxH * S}px"><button class="bb-arrow l" type="button">◀</button><button class="bb-arrow r" type="button">▶</button></div>`
+    + '<div class="bb-name"></div><div class="bb-dots"></div>'
+    + '<div class="bb-loot"><i style="width:78%"></i><i style="width:64%"></i><i style="width:71%"></i><span>loot list shows here</span></div>';
+  m.querySelector('.bb-head span').textContent = room.title;
+  const stage = m.querySelector('.bb-stage'), name = m.querySelector('.bb-name'), dots = m.querySelector('.bb-dots');
+  const views = room.keys.map((key, i) => {
+    const s = kit.size(key), cv = document.createElement('canvas'); cv.width = s.w; cv.height = s.h; cv.style.width = s.w * S + 'px'; cv.style.height = s.h * S + 'px';
+    stage.appendChild(cv);
+    const dot = document.createElement('div'); dot.className = 'bb-dot'; dot.title = room.names[key]; dot.onclick = () => show(i); dots.appendChild(dot);
+    const cg = cv.getContext('2d'); cg.imageSmoothingEnabled = false;
+    return { key, cv, cg, dot, s };
+  });
+  let cur = 0, n = 0;
+  const paint = () => { const v = views[cur]; v.cg.clearRect(0, 0, v.s.w, v.s.h); v.cg.drawImage(kit.sprite(v.key, n % kit.count(v.key)), 0, 0); };
+  function show(i) {
+    cur = (i + views.length) % views.length;
+    views.forEach((v, j) => { v.cv.classList.toggle('on', j === cur); v.dot.classList.toggle('on', j === cur); });
+    name.textContent = `${room.names[views[cur].key]}  (${cur + 1} / ${views.length})`;
+    paint();
+  }
+  m.querySelector('.bb-arrow.l').onclick = () => show(cur - 1);
+  m.querySelector('.bb-arrow.r').onclick = () => show(cur + 1);
+  show(0);
+  setInterval(() => { n++; paint(); }, 1000 / 6);
+  // the room above: a click on a poster shows that boss here, a click elsewhere on the board just points at the modal
+  const roomCv = td.querySelector('canvas'), b = bigBoard(room);
+  roomCv.style.cursor = 'pointer';
+  roomCv.addEventListener('click', (e) => {
+    const r = roomCv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 160, y = (e.clientY - r.top) / r.height * 176 - 16;
+    const hit = b.posters.findIndex((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
+    if (hit >= 0) show(hit);
+    m.classList.add('flash'); setTimeout(() => m.classList.remove('flash'), 250);
+  });
+}
+
+MultiMock.page('Multi-boss rooms — idea 1: bounty board / wanted posters',
+  'The owner\'s idea: the room shows a bounty board with one wanted poster per boss; a click on it (or on the loot widget) opens a modal with the bosses at full size, as a carousel. Posters show each boss\'s head cut out of its own sprite at native size — nothing is shrunk. Rooms are drawn 3×, the hero is a stand-in.',
+  [
+    {
+      title: '1 — Bounty board',
+      note: 'No boss stands in the room: a notice board on the enemy spot carries one wanted poster per boss. A click on the board opens the modal below, where the bosses stand full size and animated, one at a time (◀ ▶).',
+      draw: (g, room, tick, kit) => drawBigBoard(g, room, kit),
+      extra: modal,
+    },
+    {
+      title: '2 — Posters on the back wall + one boss in the room',
+      note: 'The first boss stands in the room as in a single room; the other bosses hang as wanted posters on the back wall, so the room reads "there is more". A click on a poster or the boss opens the same modal.',
+      draw: (g, room, tick, kit) => { wallPosters(g, room, kit); kit.boss(g, room.keys[0], tick, 80, 80); },
+    },
+    {
+      title: '3 — Small bounty board beside the lead boss',
+      note: 'The lead boss stands a little to the right; a small notice board in the lower-left corner shows a poster for every boss of the room, the lead one too. A click on the board opens the same modal.',
+      draw: (g, room, tick, kit) => {
+        const lead = room.keys[0], cx = Math.min(98, 139 - Math.ceil(kit.size(lead).w / 2));
+        kit.boss(g, lead, tick, cx, 80);
+        smallBoard(g, room, kit);
+      },
+    },
+  ]);
+</script></body></html>

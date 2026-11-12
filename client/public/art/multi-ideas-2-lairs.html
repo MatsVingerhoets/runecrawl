@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script src="multi-mock-kit.js"></script>
+<script>
+// task-pool-04 mock: three ways to show every boss of a multi-boss room at NATIVE size without a pile —
+// each boss gets its own piece of the room (an archway, a wall shadow, a pen), so no two sprites overlap.
+const LIGHT = '#8a6a48', MID = '#6b4e34', SHADE = '#4a3626', LINE = '#1a120d';
+
+// Frame x of each boss's most recognisable part (its head / heads / hood), measured on enemy_<key>_f00.png.
+// A slot (arch or pen) is centred on this x, so the head stays visible and the far end is what gets cut.
+const HEAD_X = { vorkath: 27, zulrah: 32, araxxor: 50, hydra: 28, graardor: 28, zilyana: 44, kril: 38 };
+/** the cx that puts frame-x HEAD_X[key] on the cell x `centre` (kit.boss draws the frame from cx - floor(w / 2)) */
+const cxFor = (kit, key, centre) => centre + Math.floor(kit.size(key).w / 2) - (HEAD_X[key] ?? Math.floor(kit.size(key).w / 2));
+
+// ---------- 1. lairs ----------
+const ARCH_TOP = 4, ARCH_BOTTOM = 84;            // the opening, in cell px (the top rises into the wall band)
+const ARCH_INSET = [7, 5, 3, 2, 1, 1];           // stepped (pixel) arch corners: inset per row from the top
+/** where the boss's feet are inside its lair: tall bosses stand a little lower so the heads clear the arch top */
+const LAIR_CY = { zulrah: 88, hydra: 90, kril: 88 };
+const archRows = (x, y, w, h, each) => { for (let dy = 0; dy < h; dy++) { const i = ARCH_INSET[dy] ?? 0; each(x + i, y + dy, w - 2 * i); } };
+const lairSlots = (n) => n === 2 ? [{ x: 24, w: 54 }, { x: 82, w: 54 }] : [{ x: 21, w: 38 }, { x: 61, w: 38 }, { x: 101, w: 38 }];
+function drawLairs(g, room, tick, kit) {
+  const slots = lairSlots(room.keys.length), y = ARCH_TOP, h = ARCH_BOTTOM - ARCH_TOP;
+  // the stone rims first (2 px: a lit outer course, a dark inner one), then the dark openings
+  for (const s of slots) {
+    archRows(s.x - 2, y - 2, s.w + 4, h + 2, (rx, ry, rw) => { g.fillStyle = ry < y + 10 ? LIGHT : MID; g.fillRect(rx, ry, rw, 1); });
+    archRows(s.x - 1, y - 1, s.w + 2, h + 1, (rx, ry, rw) => { g.fillStyle = SHADE; g.fillRect(rx, ry, rw, 1); });
+  }
+  for (const s of slots) archRows(s.x, y, s.w, h, (rx, ry, rw) => { g.fillStyle = kit.DARK; g.fillRect(rx, ry, rw, 1); });
+  room.keys.forEach((key, i) => {
+    const s = slots[i]; if (!s) return;
+    g.save();
+    // clip to the arch shape itself (not only its box), so nothing pokes over the stepped corners
+    g.beginPath(); archRows(s.x, y, s.w, h, (rx, ry, rw) => g.rect(rx, ry, rw, 1)); g.clip();
+    kit.boss(g, key, tick, cxFor(kit, key, s.x + s.w / 2), LAIR_CY[key] ?? ARCH_BOTTOM, { dim: 0.15, shadow: false, clip: { x: s.x, y, w: s.w, h } });
+    // the dark swallows the edges: two flat bands on each side and one along the threshold
+    g.fillStyle = kit.DARK;
+    g.globalAlpha = 0.6; g.fillRect(s.x, y, 3, h); g.fillRect(s.x + s.w - 3, y, 3, h); g.fillRect(s.x, ARCH_BOTTOM - 3, s.w, 3);
+    g.globalAlpha = 0.3; g.fillRect(s.x + 3, y, 3, h); g.fillRect(s.x + s.w - 6, y, 3, h); g.fillRect(s.x, ARCH_BOTTOM - 6, s.w, 3);
+    g.restore();
+  });
+}
+
+// ---------- 2. shadow theatre ----------
+function drawTheatre(g, room, tick, kit) {
+  const [lit, ...others] = room.keys;
+  const spots = others.length === 1 ? [{ cx: 108, cy: 66 }] : [{ cx: 40, cy: 64 }, { cx: 120, cy: 64 }];
+  g.save(); g.globalAlpha = 0.8;
+  others.forEach((key, i) => {
+    const p = spots[i]; if (!p) return;
+    // flat, frozen on frame 0: a shadow on the wall, kept inside the room's own side walls
+    kit.boss(g, key, tick, p.cx, p.cy, { tint: kit.DARK, tintAlpha: 1, shadow: false, frame: 0, clip: { x: 4, y: -16, w: 152, h: 116 } });
+  });
+  g.restore();
+  kit.boss(g, lit, tick, 80, 80);
+}
+
+// ---------- 3. split room ----------
+const WALL_TOP = 30, WALL_END = 100;             // the divider runs from the back wall down to y 100
+const penLayout = (n) => n === 2
+  ? { walls: [77], pens: [{ x: 20, w: 56 }, { x: 84, w: 56 }] }
+  : { walls: [56, 98], pens: [{ x: 20, w: 35 }, { x: 63, w: 34 }, { x: 105, w: 35 }] };
+function drawDivider(g, x) {                      // x = left of the 6-px strip; the outline sits 1 px outside it
+  const h = WALL_END - WALL_TOP;
+  g.fillStyle = LINE; g.fillRect(x - 1, WALL_TOP, 8, h + 7);
+  g.fillStyle = LIGHT; g.fillRect(x, WALL_TOP, 6, h);                    // the top face
+  g.fillStyle = MID; g.fillRect(x + 4, WALL_TOP, 2, h);                  // its shaded side
+  for (let y = WALL_TOP + 7; y < WALL_END; y += 8) g.fillRect(x, y, 4, 1); // stone courses
+  g.fillStyle = SHADE; g.fillRect(x, WALL_END, 6, 6);                    // the front face at the near end
+}
+function drawSplit(g, room, tick, kit) {
+  const { walls, pens } = penLayout(room.keys.length);
+  for (const x of walls) drawDivider(g, x);
+  room.keys.forEach((key, i) => {
+    const p = pens[i]; if (!p) return;
+    kit.boss(g, key, tick, cxFor(kit, key, p.x + Math.floor(p.w / 2)), 80, { clip: { x: p.x, y: -16, w: p.w, h: 122 } });
+  });
+}
+
+MultiMock.page('Multi-boss rooms — ideas 2: lairs, shadows, pens',
+  'Every boss at its native size, each in its own piece of the room, so nothing overlaps.', [
+    { title: 'Lairs: each boss in its own dark archway', note: 'The back of the room has one dark archway per boss. Each boss looks out of its own lair — head in the light, the rest lost in the dark.', draw: drawLairs },
+    { title: 'Shadow theatre: one boss lit, the others as shadows cast on the back wall', note: 'One boss stands in the room as usual. The others loom behind it as flat, still shadows on the wall.', draw: drawTheatre },
+    { title: 'Split room: a low wall divides the room, a boss on each side', note: 'A low stone wall splits the back of the room into pens. Each boss stands in its own pen and never crosses the wall.', draw: drawSplit },
+  ]);
+</script></body></html>

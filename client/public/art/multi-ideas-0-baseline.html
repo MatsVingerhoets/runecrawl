@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script src="multi-mock-kit.js"></script>
+<script>
+MultiMock.page('Multi-boss rooms — baseline (what we have)', 'For comparison: one boss alone, as in a single room.', [
+  { title: 'A — one boss stands for the room', note: 'The first boss alone.', draw: (g, room, tick, kit) => kit.boss(g, room.keys[0], tick, 80, 80) },
+]);
+</script></body></html>
