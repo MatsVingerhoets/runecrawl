@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Multi-boss rooms — the bosses take turns, 9 ways (task-pool-04)</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  table { border-collapse: separate; border-spacing: 18px 14px; }
+  td { vertical-align: top; } td.what { width: 230px; padding-top: 50px; } td.what b { font-size: 16px; color: #f0dcb4; }
+  th { text-align: left; color: #a8987a; font-weight: 600; }
+  canvas { image-rendering: pixelated; display: block; cursor: pointer; }
+</style></head><body>
+<h2>Multi-boss rooms — the bosses take turns, 9 ways (mock v1)</h2>
+<p>One boss stands in the room at full size, like in a single room; every few seconds the next one takes its place. Each row is another way of
+changing over. <b>Click a room to make it change now.</b> ?hold=&lt;ms between changes, 3500&gt; &amp;s=&lt;zoom, 2&gt;</p>
+<table id="t"><tr><th></th><th>Zulrah + Vorkath</th><th>Venom: Hydra + Araxxor</th><th>God Wars: Graardor + Zilyana + K'ril</th></tr></table>
+<script src="multi-mock-kit.js"></script>
+<script>
+// task-pool-04 mock (owner 2026-11-12: "can you try a rotating the bosses in a room? use different styles of rotating and
+// animations"). ONE boss in the room at its approved size with its own idle and shadow; the change-over is the only new thing.
+// Drawn at 60 fps on whole pixels (the kit's own loop is 6 fps — too coarse for motion). Nothing here is new art: smoke,
+// portal and beam are code-drawn placeholders.
+const q = new URLSearchParams(location.search), S = +(q.get('s') ?? 2), HOLD = +(q.get('hold') ?? 3500), ONLY = q.get('only')?.split(',').map(Number);
+const ease = (p) => p * p * (3 - 2 * p), clamp = (v) => Math.max(0, Math.min(1, v)), part = (p, a, b) => clamp((p - a) / (b - a));
+const hash = (x, y) => (((x * 73856093) ^ (y * 19349663)) >>> 0) % 1000 / 1000;
+MultiMock.ready.then((kit) => {
+  const tmp = document.createElement('canvas'), tg = tmp.getContext('2d', { willReadFrequently: true });
+  const oval = (g, cx, cy, rx, ry, color) => { g.fillStyle = color; for (let dy = -ry; dy <= ry; dy++) { const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2))); if (half > 0) g.fillRect(Math.round(cx) - half, Math.round(cy) + dy, 2 * half, 1); } };
+  // one boss, bottom-centre on (x, y). o: x, y, alpha, sx, sy (stretch), tint + tintAlpha, shadow (0–1), clip {x,y,w,h}, dissolve (0–1: share of 2 px blocks gone)
+  const boss = (g, key, t, o = {}) => {
+    const src = kit.sprite(key, Math.floor(t / (1000 / 6)) % kit.count(key)), w = src.width, h = src.height, x = Math.round(o.x ?? 80), y = Math.round(o.y ?? 80);
+    g.save();
+    if (o.clip) { g.beginPath(); g.rect(o.clip.x, o.clip.y, o.clip.w, o.clip.h); g.clip(); }
+    const sh = o.shadow ?? 1; if (sh > 0) { g.globalAlpha = sh; kit.shadow(g, key, x, 80); }
+    g.globalAlpha = o.alpha ?? 1;
+    let img = src;
+    if (o.tintAlpha || o.dissolve) {
+      tmp.width = w; tmp.height = h; tg.drawImage(src, 0, 0);
+      if (o.tintAlpha) { tg.globalCompositeOperation = 'source-atop'; tg.globalAlpha = o.tintAlpha; tg.fillStyle = o.tint; tg.fillRect(0, 0, w, h); tg.globalAlpha = 1; }
+      if (o.dissolve) { tg.globalCompositeOperation = 'destination-out'; for (let by = 0; by < h; by += 2) for (let bx = 0; bx < w; bx += 2) if (hash(bx, by) < o.dissolve) tg.fillRect(bx, by, 2, 2); }
+      img = tmp;
+    }
+    const dw = Math.round(w * (o.sx ?? 1)), dh = Math.round(h * (o.sy ?? 1));
+    if (dw > 0 && dh > 0 && g.globalAlpha > 0) g.drawImage(img, x - Math.floor(dw / 2), y - dh, dw, dh);
+    g.restore();
+  };
+  const ROOM = { x: 0, y: -16, w: 160, h: 176 };
+  // a style: draw(g, A, B, p, t) — p = 0 while A simply stands there, 0→1 during the change to B
+  const STYLES = [
+    { title: '1 · Fade', note: 'The plainest: one fades out while the next fades in.', ms: 800,
+      draw(g, A, B, p, t) { const e = ease(p); boss(g, A, t, { alpha: 1 - e, shadow: 1 - e }); if (p > 0) boss(g, B, t, { alpha: e, shadow: e }); } },
+    { title: '2 · Walk off, walk on', note: 'The boss leaves through the right side, the next comes in from the left.', ms: 1500,
+      draw(g, A, B, p, t) {
+        const e = ease(p), hop = (v) => -Math.round(Math.abs(Math.sin(v * Math.PI * 6)) * 2);
+        boss(g, A, t, { x: 80 + e * 175, y: 80 + (p > 0 ? hop(e) : 0), clip: ROOM, shadow: p > 0 ? 0 : 1 });
+        if (p > 0) boss(g, B, t, { x: 80 - (1 - e) * 175, y: 80 + hop(e), clip: ROOM, shadow: 0 });
+      } },
+    { title: '3 · Teleport', note: 'Turns white, is pulled into a beam of light; the next comes out of the beam.', ms: 900,
+      draw(g, A, B, p, t) {
+        const one = (key, u) => boss(g, key, t, { tint: '#f4f0ff', tintAlpha: clamp(u * 2.2), sx: 1 - 0.94 * ease(part(u, 0.45, 1)), sy: 1 + 0.5 * ease(part(u, 0.45, 1)), shadow: 1 - u });
+        if (p <= 0) return boss(g, A, t);
+        const beam = Math.sin(Math.PI * part(p, 0.3, 0.7)); if (beam > 0) { g.fillStyle = `rgba(244,240,255,${0.85 * beam})`; const bw = 2 + Math.round(4 * beam); g.fillRect(80 - bw / 2, -16, bw, 96); }
+        if (p < 0.5) one(A, p * 2); else one(B, (1 - p) * 2);
+      } },
+    { title: '4 · Puff of smoke', note: 'Smoke bursts over the boss; when it clears, the next one stands there.', ms: 1000,
+      draw(g, A, B, p, t) {
+        boss(g, p < 0.5 ? A : B, t);
+        if (p <= 0) return;
+        const a = kit.size(A), b = kit.size(B), W = Math.max(a.w, b.w), H = Math.max(a.h, b.h), grow = Math.sin(Math.PI * Math.pow(p, 0.8));
+        for (let i = 0; i < 22; i++) {
+          const px = 80 + (hash(i, 7) - 0.5) * W * 0.9, py = 80 - hash(i, 13) * H * 0.95 - p * 10 * hash(i, 5), r = Math.round((0.1 + 0.1 * hash(i, 3)) * Math.max(W, H) * grow);
+          if (r > 1) oval(g, px, py, r, r, ['#b8b0a4', '#8e867a', '#d8d2c6'][i % 3]);
+        }
+      } },
+    { title: '5 · Through the floor', note: 'A dark portal opens under the boss, it sinks away and the next one rises out.', ms: 1700,
+      draw(g, A, B, p, t) {
+        if (p <= 0) return boss(g, A, t);
+        const a = kit.size(A), b = kit.size(B), open = ease(Math.min(part(p, 0, 0.15), 1 - part(p, 0.85, 1))), rx = Math.round((Math.max(a.w, b.w) * 0.42 + 6) * open), ry = Math.round(8 * open);
+        if (rx > 1) { oval(g, 80, 80, rx + 2, ry + 1, '#6a3fa0'); oval(g, 80, 80, rx, ry, '#120a1c'); }
+        const clip = { x: 0, y: -16, w: 160, h: 98 };
+        if (p < 0.5) boss(g, A, t, { y: 80 + ease(part(p, 0.1, 0.5)) * (a.h + 2), clip, shadow: 0 });
+        else boss(g, B, t, { y: 80 + (1 - ease(part(p, 0.5, 0.9))) * (b.h + 2), clip, shadow: p > 0.9 ? part(p, 0.9, 1) : 0 });
+      } },
+    { title: '6 · Crumble', note: 'The boss crumbles away in small blocks and the next one builds up out of them.', ms: 1100,
+      draw(g, A, B, p, t) {
+        if (p <= 0) return boss(g, A, t);
+        if (p < 0.55) boss(g, A, t, { dissolve: part(p, 0, 0.55), shadow: 1 - part(p, 0, 0.55) });
+        if (p > 0.45) boss(g, B, t, { dissolve: 1 - part(p, 0.45, 1) || 0.0001, shadow: part(p, 0.45, 1) });
+      } },
+    { title: '7 · Turn around', note: 'The boss turns on the spot like a sign — the other side is the next boss.', ms: 600,
+      draw(g, A, B, p, t) { if (p < 0.5) boss(g, A, t, { sx: Math.cos(p * Math.PI) }); else boss(g, B, t, { sx: -Math.cos(p * Math.PI) }); } },
+    { title: '8 · Leap out, drop in', note: 'The boss leaps up out of the room; the next one drops in and lands with a thud.', ms: 1300,
+      draw(g, A, B, p, t) {
+        if (p <= 0) return boss(g, A, t);
+        if (p < 0.4) { const u = part(p, 0, 0.4); return boss(g, A, t, { y: 80 - u * u * 240, shadow: 1 - u }); }
+        const fall = part(p, 0.4, 0.72), land = part(p, 0.72, 1), sq = Math.sin(Math.PI * land);
+        boss(g, B, t, { y: 80 - (1 - fall) * (1 - fall) * 240, shadow: fall, sy: 1 - 0.12 * sq, sx: 1 + 0.08 * sq });
+        if (land > 0 && land < 1) { const w = kit.size(B).w / 2, r = Math.round(4 * (1 - land) + 1); for (const s of [-1, 1]) oval(g, 80 + s * (w * 0.6 + land * 14), 80 - land * 3, r, r, '#8e7a66'); }
+      } },
+    { title: '9 · Shadow change', note: 'The boss goes dark, the dark shape changes into the next boss, which then lights up.', ms: 1300,
+      draw(g, A, B, p, t) {
+        if (p <= 0) return boss(g, A, t);
+        const dark = Math.min(part(p, 0, 0.3), 1 - part(p, 0.7, 1)), mix = ease(part(p, 0.3, 0.7));
+        if (mix < 1) boss(g, A, t, { tint: kit.DARK, tintAlpha: dark, alpha: 1 - mix, shadow: 1 - mix });
+        if (mix > 0) boss(g, B, t, { tint: kit.DARK, tintAlpha: dark, alpha: mix, shadow: mix });
+      } },
+  ];
+  const rooms = [];
+  STYLES.forEach((style, si) => {
+    if (ONLY && !ONLY.includes(si + 1)) return;
+    const tr = document.createElement('tr'); tr.innerHTML = `<td class="what"><b>${style.title}</b><br>${style.note}</td>`; document.getElementById('t').appendChild(tr);
+    kit.ROOMS.forEach((room, ci) => {
+      const td = document.createElement('td'); tr.appendChild(td);
+      const cv = document.createElement('canvas'); cv.width = 160 * S; cv.height = 176 * S; td.appendChild(cv);
+      const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+      const r = { style, keys: room.keys, g, cv, idx: 0, start: -1, nextAt: 1200 + ci * 500 };
+      cv.addEventListener('click', () => { if (r.start < 0) r.nextAt = 0; });
+      rooms.push(r);
+    });
+  });
+  let FORCE = null; window.__force = (p) => { FORCE = p; }; // captures: every room frozen at phase p of its first change
+  const frame = (now) => {
+    for (const r of rooms) {
+      let p = 0, n = r.keys.length;
+      if (FORCE != null) p = FORCE;
+      else {
+        if (r.start < 0 && now >= r.nextAt) r.start = now;
+        if (r.start >= 0) { p = (now - r.start) / r.style.ms; if (p >= 1) { r.idx = (r.idx + 1) % n; r.start = -1; r.nextAt = now + HOLD; p = 0; } }
+      }
+      const g = r.g; g.setTransform(S, 0, 0, S, 0, 16 * S); g.globalAlpha = 1; g.clearRect(0, -16, 160, 176); g.drawImage(kit.bg, 0, 0);
+      try { r.style.draw(g, r.keys[r.idx], r.keys[(r.idx + 1) % n], p, now); } catch (e) { if (!r.cv.dataset.err) { r.cv.dataset.err = String(e); console.error(e); } }
+      kit.hero(g);
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  window.__mockReady = true;
+});
+</script></body></html>
