@@ -302,9 +302,20 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
  * (scripts/warden-idle-clean.mjs). Frames are 112 × 104 with the 88 × 80 sprite at (12, 12): `axis`/`bottom` = its
  * symmetry axis and lowest row inside a frame. */
 export const WARDEN_IDLE = { frames: Array.from({ length: 8 }, (_, i) => `boss_warden_02_idle_f${i}`), fps: 6, w: 112, h: 104, axis: 54, bottom: 92 } as const;
-/** Bosses with HD art (board-hd-08): drawn as the HD still / idle hovering over the dais instead of BOSS_ART's sprite while
- * sealed. Their defeat is still to be built, so a beaten HD boss leaves the dais empty for now. */
-export const BOSS_HD: Partial<Record<LabyrinthTheme, { still: string; idle: typeof WARDEN_IDLE }>> = { toa: { still: 'boss_warden_02', idle: WARDEN_IDLE } };
+/** board-plates-and-bosses (owner 2026-11-12: "continue with verzik", "i like 52 more"): Verzik Vitur, the ToB end boss, in
+ * her final spider form — RD still take 3 at 52 % (104 × 96) and RD's raw idle (PROMPTS 235–238). Frames are 128 × 120 with
+ * the still at (12, 12). */
+export const VERZIK_IDLE = { frames: Array.from({ length: 8 }, (_, i) => `boss_verzik_01_idle_f${i}`), fps: 6, w: 128, h: 120, axis: 64, bottom: 109 } as const;
+/** An end boss with HD art: its still, its idle (frame size, the sprite's centre column `axis` and lowest row `bottom` inside a
+ * frame), and how it is on the dais — hovering like the Warden (the default), or standing on its legs over one soft oval
+ * (`stands`: the oval's radii, alpha and centre `dy` px from the contact line; the boss shadow rule). `defeat`: it has the
+ * Warden's defeat sequence (WARDEN_DEFEAT); without it a beaten boss leaves the dais empty for now. */
+export interface BossHd { still: string; idle: { frames: readonly string[]; fps: number; w: number; h: number; axis: number; bottom: number }; stands?: { rx: number; ry: number; alpha: number; dy: number }; defeat?: boolean }
+/** Bosses with HD art (board-hd-08): drawn as the HD still / idle on the dais while sealed; themes without art show an empty dais. */
+export const BOSS_HD: Partial<Record<LabyrinthTheme, BossHd>> = {
+  toa: { still: 'boss_warden_02', idle: WARDEN_IDLE, defeat: true },
+  tob: { still: 'boss_verzik_01', idle: VERZIK_IDLE, stands: { rx: 50, ry: 8, alpha: 0.6, dy: -5 } },
+};
 export const WARDEN_HOVER = { lift: 6, periodMs: 2000, rest: 10, shadow: { rx: 28, ry: 5, alpha: 0.75, dy: -6 } } as const;
 /** Screen px above its resting height at `t` ms (0 at t = 0, 6 at half a loop). */
 export function hoverLift(t: number): number {

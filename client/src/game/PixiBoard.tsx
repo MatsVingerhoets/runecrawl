@@ -283,8 +283,8 @@ function hoverTicker(scene: Scene) {
 }
 
 /** The hovering boss's shadow on the dais: a pixel-crisp oval, a darker core and a lighter rim, smaller the higher it is. */
-function drawHoverShadow(g: Graphics, cx: number, cy: number, lift: number) {
-  const { rx, ry, alpha } = hoverShadow(lift);
+function drawHoverShadow(g: Graphics, cx: number, cy: number, lift: number, oval = hoverShadow(lift)) {
+  const { rx, ry, alpha } = oval; // `oval`: a standing end boss's own fixed shadow (BOSS_HD stands)
   g.clear();
   for (let dy = -ry; dy <= ry; dy++) {
     const half = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2)));
@@ -1175,13 +1175,19 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         b.anchor.set(hd.idle.axis / hd.idle.w, hd.idle.bottom / hd.idle.h); // the breathing loop, same spot as the still
         b.animationSpeed = hd.idle.fps / 60;
         b.gotoAndPlay(Math.floor((now / 1000) * hd.idle.fps) % hd.idle.frames.length); // on the clock: redraws never restart it
-      } else b.anchor.set(42 / 88, 1); // its symmetry axis (x ≈ 42.4) on the room's centre, whole pixels
+      } else b.anchor.set(lab.theme === 'toa' ? 42 / 88 : 0.5, 1); // the Warden's symmetry axis (x ≈ 42.4) on the room's centre, whole pixels
       if (!bossRoom_) { b.tint = 0x404040; shadow.alpha = 0.6; } // the silhouette before the team arrives (owner, 2026-09-30)
-      const restY = BOSS_CONTACT.y - WARDEN_HOVER.rest; // levitating: 10 px over the dais at its lowest
-      b.position.set(BOSS_CONTACT.x, restY - hoverLift(now));
-      bossC.addChild(b);
-      scene.hoverObjs.push({ sprite: b, restY, shadow, cx: BOSS_CONTACT.x, cy: BOSS_CONTACT.y + WARDEN_HOVER.shadow.dy });
-    } else if (useHd && !noBoss && WARDEN_DEFEAT.frames.every((n) => hasArt(n))) {
+      if (hd.stands) { // stands on the dais on its own legs (Verzik): one soft oval under the whole sprite, no hover
+        b.position.set(BOSS_CONTACT.x, BOSS_CONTACT.y);
+        drawHoverShadow(shadow, BOSS_CONTACT.x, BOSS_CONTACT.y + hd.stands.dy, 0, hd.stands);
+        bossC.addChild(b);
+      } else {
+        const restY = BOSS_CONTACT.y - WARDEN_HOVER.rest; // levitating: 10 px over the dais at its lowest
+        b.position.set(BOSS_CONTACT.x, restY - hoverLift(now));
+        bossC.addChild(b);
+        scene.hoverObjs.push({ sprite: b, restY, shadow, cx: BOSS_CONTACT.x, cy: BOSS_CONTACT.y + WARDEN_HOVER.shadow.dy });
+      }
+    } else if (useHd && hd.defeat && !noBoss && WARDEN_DEFEAT.frames.every((n) => hasArt(n))) {
       // beaten: its core overloads and it bursts apart (board-hd-08, owner's pick); the remains stay on the dais
       const o = makeDefeat(bossC, doorStart !== undefined ? hoverLift(doorStart) : 0);
       drawDefeat(o, opening ? (doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!) : Infinity);

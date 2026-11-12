@@ -394,7 +394,10 @@ export function App() {
     const poolsParam = new URLSearchParams(window.location.search).get('pools')?.split(',').filter(Boolean) ?? [];
     let poolAt = 0;
     const pooled = poolsParam.length ? { ...shown, rooms: shown.rooms.map((r) => (r.kind === 'task' && r.task && poolAt < poolsParam.length ? { ...r, task: { ...r.task, pool: `${poolsParam[poolAt++]}#1` } } : r)) } : shown;
-    const view = unlocked ? { ...pooled, edges: pooled.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : pooled;
+    // dev: `theme=tob` draws the scene's labyrinths in that theme — e.g. another end boss on the dais (board-plates-and-bosses)
+    const themeRaw = new URLSearchParams(window.location.search).get('theme'), themeParam = themeRaw === 'toa' || themeRaw === 'cox' || themeRaw === 'tob' ? themeRaw : null;
+    const themed = themeParam ? { ...pooled, board: { ...pooled.board, labyrinths: pooled.board.labyrinths.map((l): typeof l => ({ ...l, theme: themeParam })) } } : pooled;
+    const view = unlocked ? { ...themed, edges: themed.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : themed;
     // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures
     const itemsParam = new URLSearchParams(window.location.search).get('items');
     const sampleInventory = itemsParam ? Object.fromEntries(itemsParam.split(',').filter(Boolean).map((id) => [id, 1])) : { 'rune:vault': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 };
