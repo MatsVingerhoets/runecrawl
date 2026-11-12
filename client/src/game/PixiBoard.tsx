@@ -757,7 +757,7 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
     sp.position.set(part.x, part.y);
     if (part.alpha !== undefined) sp.alpha = part.alpha; // a ghost room boss (task-pool-04)
     sp.tint = darken(0xffffff, dim);
-    if (part.turn && turns) turns.push({ sp, shadow, turn: part.turn, alpha: part.alpha ?? 1, dim, offset: (Math.abs(o.x * 7 + o.y * 13) % 5) * 900 }); // task-pool-04: takes its turn (turnTicker); rooms are out of step
+    if (part.turn && turns) turns.push({ sp, shadow, turn: part.turn, alpha: part.alpha ?? 1, dim, offset: (Math.abs(o.x * 7 + o.y * 13) % 5) * 1700 }); // task-pool-04: takes its turn (turnTicker); rooms are out of step
     sprites.addChild(sp);
     onSprite?.(part, sp);
   }

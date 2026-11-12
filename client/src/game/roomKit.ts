@@ -756,9 +756,9 @@ export const ROOM_BOSS_POOL_ART: Readonly<Record<string, string>> = {
 export const MULTI_ENEMY = 'multi_';
 export const multiRoomBosses = (enemy: string | undefined): readonly string[] | undefined => (enemy?.startsWith(MULTI_ENEMY) ? MULTI_ROOM_BOSSES[enemy.slice(MULTI_ENEMY.length)] : undefined);
 /** task-pool-04 (owner 2026-11-12 on the mock's "shadow change": "really cool ... lets go with 9"): a multi-boss room shows ONE
- * boss at full size; every `holdMs` the next takes its place — the boss goes dark (`dark`, the room's shadow colour), the dark
+ * boss at full size; every `holdMs` (7 s — owner 2026-11-12: "i want each boss to be visible longer") the next takes its place — the boss goes dark (`dark`, the room's shadow colour), the dark
  * shape cross-fades into the next boss, which lights up again. No order is implied: the turns just loop. */
-export const MULTI_TURN = { holdMs: 3500, changeMs: 1300, dark: 0x1e1712 } as const;
+export const MULTI_TURN = { holdMs: 7000, changeMs: 1300, dark: 0x1e1712 } as const;
 /** Where boss `i` of `n` is in the loop at `t` ms: how visible (0 = not drawn) and how far gone to the dark shape (0–1). */
 export function multiTurnAt(t: number, i: number, n: number): { alpha: number; dark: number } {
   const cycle = MULTI_TURN.holdMs + MULTI_TURN.changeMs, at = ((t % (cycle * n)) + cycle * n) % (cycle * n), cur = Math.floor(at / cycle), p = Math.max(0, (at - cur * cycle - MULTI_TURN.holdMs) / MULTI_TURN.changeMs);
