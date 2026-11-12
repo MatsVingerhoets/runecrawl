@@ -11860,16 +11860,16 @@
     {
       "name": "enemy_chaosele_f00",
       "file": "enemy_chaosele_f00.png",
-      "w": 100,
+      "w": 103,
       "h": 44,
       "scale": 1,
       "optional": true,
-      "$comment": "task-pool-04: Chaos Elemental, RD idle take 2 raw (owner 2026-11-12: forward-and-back 'is not a clean loop'), PROMPTS 217, 229, 232; 6 fps (owner)."
+      "$comment": "task-pool-04: Chaos Elemental, RD idle take 3 raw (owner 2026-11-12: 'this one is good enough'), PROMPTS 217, 233, 234; 6 fps (owner)."
     },
     {
       "name": "enemy_chaosele_f01",
       "file": "enemy_chaosele_f01.png",
-      "w": 100,
+      "w": 103,
       "h": 44,
       "scale": 1,
       "optional": true
@@ -11877,7 +11877,7 @@
     {
       "name": "enemy_chaosele_f02",
       "file": "enemy_chaosele_f02.png",
-      "w": 100,
+      "w": 103,
       "h": 44,
       "scale": 1,
       "optional": true
@@ -11885,7 +11885,7 @@
     {
       "name": "enemy_chaosele_f03",
       "file": "enemy_chaosele_f03.png",
-      "w": 100,
+      "w": 103,
       "h": 44,
       "scale": 1,
       "optional": true
@@ -11893,7 +11893,7 @@
     {
       "name": "enemy_chaosele_f04",
       "file": "enemy_chaosele_f04.png",
-      "w": 100,
+      "w": 103,
       "h": 44,
       "scale": 1,
       "optional": true
@@ -11901,7 +11901,7 @@
     {
       "name": "enemy_chaosele_f05",
       "file": "enemy_chaosele_f05.png",
-      "w": 100,
+      "w": 103,
       "h": 44,
       "scale": 1,
       "optional": true
@@ -11909,7 +11909,7 @@
     {
       "name": "enemy_chaosele_f06",
       "file": "enemy_chaosele_f06.png",
-      "w": 100,
+      "w": 103,
       "h": 44,
       "scale": 1,
       "optional": true
@@ -11917,7 +11917,7 @@
     {
       "name": "enemy_chaosele_f07",
       "file": "enemy_chaosele_f07.png",
-      "w": 100,
+      "w": 103,
       "h": 44,
       "scale": 1,
       "optional": true
