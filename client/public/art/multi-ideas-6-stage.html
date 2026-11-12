@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Multi-boss rooms — a bigger stage (task-pool-04)</title>
+<style>
+  body { background: #151110; color: #d8c8b0; font: 14px system-ui, sans-serif; margin: 24px; }
+  h2 { color: #f0dcb4; } h3 { margin: 28px 0 4px; color: #f0dcb4; font-size: 16px; }
+  p { margin: 0 0 10px; max-width: 900px; }
+  .row { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .cap { margin: 0 0 4px; font-weight: 600; color: #a8987a; }
+  button { margin-top: 8px; background: #2a1f17; color: #f0dcb4; border: 2px solid #6b4e34; font: 14px system-ui, sans-serif; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: #e0b040; }
+  .err { color: #ff8a6a; }
+</style></head><body>
+<h2>Multi-boss rooms — a bigger stage (mock v1)</h2>
+<p>Every boss stays at its real size and no boss overlaps another. Instead of squeezing them into one room, the room itself gets more space.</p>
+
+<h3>1. Great hall — the room is wider on the board</h3>
+<p>A room with two bosses takes two cells side by side, a room with three bosses takes three. The player sees one long hall with every boss
+standing in it at full size, a carpet running up from the hero and pillars between the bosses. Nothing changes over time — it always looks like this.</p>
+<div class="row" id="wide"></div>
+
+<h3>2. Tall hall — the room is taller on the board</h3>
+<p>The room takes two cells (three for three bosses) one above the other. The bosses stand one behind the other, each on its own terrace with
+a stone step in front of it; the hero stands at the bottom. Nothing changes over time.</p>
+<div class="row" id="tall"></div>
+
+<h3>3. The bosses step out when you enter</h3>
+<p>While the hero is somewhere else, the room is a normal room with only its first boss. When the hero walks in, the other bosses step out to
+the left and right, in front of the neighbouring rooms, and a gold line under them ties them together as one fight. When the hero leaves they
+step back in. Use the button under each room to play both moves.</p>
+<div class="row" id="step"></div>
+
+<script src="multi-mock-kit.js"></script>
+<script>
+// task-pool-04 mock, round 2 ("a bigger stage"): bosses at native size, never overlapping —
+//  1. great hall: the room is 2 / 3 cells WIDE, 2. tall hall: 2 / 3 cells TALL, 3. the other bosses step out beside the room when the hero enters.
+const LIGHT = '#8a6a48', MID = '#6b4e34', SHADE = '#4a3626', DEEP = '#2a1f17', OUT = '#1a120d', GOLD = '#e0b040', CARPET = '#5a1f1c', CARPET_EDGE = '#8a3a2a';
+
+/** a carpet runner: x … x + w, y0 … y1, a 1-px lighter edge on both long sides and a cross stripe near each end */
+const carpet = (g, x, w, y0, y1) => {
+  g.fillStyle = CARPET; g.fillRect(x, y0, w, y1 - y0);
+  g.fillStyle = CARPET_EDGE; g.fillRect(x, y0, 1, y1 - y0); g.fillRect(x + w - 1, y0, 1, y1 - y0);
+  g.fillRect(x + 3, y0 + 2, w - 6, 1); g.fillRect(x + 3, y1 - 3, w - 6, 1);
+};
+/** a stone pillar 10 × 26 px, its base's bottom-left at (x, by): light top cap, mid front, dark right side, dark base, a floor shadow */
+const pillar = (g, x, by) => {
+  const y = by - 26;
+  g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x + 1, by, 12, 2);
+  g.fillStyle = OUT; g.fillRect(x, y, 10, 26);
+  g.fillStyle = LIGHT; g.fillRect(x + 1, y + 1, 8, 3);            // cap
+  g.fillStyle = MID; g.fillRect(x + 2, y + 5, 4, 16);             // shaft, front
+  g.fillStyle = SHADE; g.fillRect(x + 6, y + 5, 2, 16);           // shaft, side
+  g.fillStyle = LIGHT; g.fillRect(x + 2, y + 5, 1, 16);           // a lit edge
+  g.fillStyle = SHADE; g.fillRect(x + 1, y + 22, 8, 3);           // base
+  g.fillStyle = DEEP; g.fillRect(x + 7, y + 22, 2, 3); g.fillRect(x + 7, y + 1, 2, 3);
+};
+/** a low step across the floor: 2 px of lit stone over a 1-px dark edge */
+const step = (g, y) => { g.fillStyle = LIGHT; g.fillRect(24, y, 112, 2); g.fillStyle = DEEP; g.fillRect(24, y + 2, 112, 1); };
+const cell = (rowId, room) => {
+  const d = document.createElement('div'); d.innerHTML = `<div class="cap">${room.title}</div>`; document.getElementById(rowId).appendChild(d); return d;
+};
+const ease = (p) => p * p * (3 - 2 * p);
+const lerp = (a, b, e) => Math.round(a + (b - a) * e);
+
+MultiMock.ready.then((kit) => {
+  // 1. great hall: one boss per 160-px cell, feet on y 84
+  for (const room of kit.ROOMS) {
+    const n = room.keys.length;
+    kit.hall(cell('wide', room), n, 1, (g, tick, { W, H }) => {
+      const mid = W / 2;
+      carpet(g, mid - 13, 26, 38, H - 20);
+      // pillars between the bosses: two flanking the carpet (two bosses), one on each cell seam (three bosses)
+      for (const px of (n === 2 ? [mid - 25, mid + 15] : [155, 315])) pillar(g, px, 96);
+      room.keys.forEach((k, i) => kit.boss(g, k, tick, 80 + 160 * i, 84));
+      kit.heroAt(g, mid, H - 24);
+    }, 2);
+  }
+
+  // 2. tall hall: the bosses one behind the other, a step in front of each
+  for (const room of kit.ROOMS) {
+    const n = room.keys.length, feet = n === 2 ? [90, 200] : [90, 210, 330];
+    kit.hall(cell('tall', room), 1, n, (g, tick, { W, H }) => {
+      room.keys.forEach((k, i) => { step(g, feet[i] + 9); });
+      room.keys.forEach((k, i) => kit.boss(g, k, tick, 80, feet[i]));
+      kit.heroAt(g, W / 2, H - 24);
+    }, 2);
+  }
+
+  // 3. step out: p 0 = at rest (only the first boss, no hero), p 1 = entered (the others beside the room, the hero inside)
+  for (const room of kit.ROOMS) {
+    const st = { p: 1, to: 1 }, d = cell('step', room), spots = [[80, 80], [-84, 84], [244, 84]];
+    kit.strip(d, (g, tick) => {
+      if (st.p < st.to) st.p = Math.min(1, st.p + 0.2); else if (st.p > st.to) st.p = Math.max(0, st.p - 0.2);
+      const e = ease(st.p);
+      const at = room.keys.map((k, i) => (i === 0 ? spots[0] : [lerp(80, spots[i][0], e), lerp(82, spots[i][1], e)]));
+      if (e > 0) { // the gold bracket under all of them, from the leftmost to the rightmost boss
+        let x0 = Infinity, x1 = -Infinity;
+        room.keys.forEach((k, i) => { const w = kit.size(k).w; x0 = Math.min(x0, at[i][0] - Math.floor(w / 2)); x1 = Math.max(x1, at[i][0] - Math.floor(w / 2) + w); });
+        g.fillStyle = OUT; g.fillRect(x0, 91, x1 - x0, 1);
+        g.fillStyle = GOLD; g.fillRect(x0, 89, x1 - x0, 2); g.fillRect(x0, 86, 2, 3); g.fillRect(x1 - 2, 86, 2, 3);
+        room.keys.forEach((k, i) => g.fillRect(at[i][0] - 1, 91, 2, 2)); // a small tooth under each boss
+      }
+      for (let i = room.keys.length - 1; i >= 1; i--) if (e > 0) kit.boss(g, room.keys[i], tick, at[i][0], at[i][1]); // behind the first boss while they leave
+      kit.boss(g, room.keys[0], tick, at[0][0], at[0][1]);
+      if (e > 0) kit.heroAt(g, 80, lerp(160, 136, e)); // he walks in from the bottom door
+    }, 2);
+    const b = document.createElement('button'); b.textContent = 'hero leaves'; d.appendChild(b);
+    b.addEventListener('click', () => { st.to = st.to ? 0 : 1; b.textContent = st.to ? 'hero leaves' : 'hero enters'; });
+  }
+  window.__mockReady = true;
+}).catch((e) => { document.body.insertAdjacentHTML('beforeend', `<p class="err">${e.stack || e}</p>`); window.__mockReady = 'error: ' + e; });
+</script></body></html>

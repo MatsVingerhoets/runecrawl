@@ -1,0 +1,206 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script src="multi-mock-kit.js"></script>
+<script>
+// task-pool-04 mock: four visual TRICKS that put several full-size bosses into one boss-sized spot without a pile.
+// Every boss is drawn at native size (never scaled); only masking, mirroring (flips), tinting and scripted motion are used.
+//   1 rift seam — one spot, each boss only visible on its side of a crackling rift (hover a shard to widen it)
+//   2 decoder searchlights — one spot in the dark, each boss only visible inside its own coloured light cone
+//   3 the wrong reflection — boss A stands on a wet floor, boss B is its reflection (boss C in a wall mirror)
+//   4 beneath the grate — boss A stands on an iron grate, the others prowl in the pit under the bars
+
+// head centre inside each boss's frame 0 (native px) — what must stay visible when only a part of the boss shows
+const HEAD = { vorkath: [11, 22], zulrah: [44, 31], araxxor: [48, 38], hydra: [38, 11], graardor: [26, 11], zilyana: [43, 12], kril: [35, 38] };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const STATE = {}; // 'idea:room.id' → per-room state
+const stateOf = (idea, room, init) => (STATE[idea + ':' + room.id] ??= init());
+/** mouse position on a room canvas in cell px */
+const cellPos = (cv, e) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 160, y: ((e.clientY - r.top) / r.height) * 176 - 16 }; };
+/** a 160 × 176 offscreen layer at 1×, in cell coordinates (16 px headroom above y = 0) */
+function layer() { const c = document.createElement('canvas'); c.width = 160; c.height = 176; const o = c.getContext('2d'); o.imageSmoothingEnabled = false; return { c, o }; }
+function wipe(l) { l.o.setTransform(1, 0, 0, 1, 0, 16); l.o.clearRect(0, -16, 160, 176); }
+/** −1, 0 or 1, deterministic */
+const jit = (a, b, c) => { let h = Math.imul(a + 1, 374761393) ^ Math.imul(b + 7, 668265263) ^ Math.imul(c + 13, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) % 3 - 1; };
+
+// ---- idea 1: rift seam -------------------------------------------------------------------------------------------------
+const RIFT_Y = 84, RIFT_TOP = -16, RIFT_END = 100, RIFT_ROWS = 126; // shards are masked on rows −16 … 109 (below 100 the seam runs straight)
+// sideways shift of each boss at the even split, so its head lies inside its own shard (head x on screen = 80 + shift + head x − ⌊w/2⌋)
+const RIFT_SHIFT = { vorkath: 0, zulrah: 32, araxxor: -28, hydra: 36, graardor: -36, zilyana: 0, kril: 38 };
+const riftEven = (n) => (n === 2 ? [80] : [62, 98]);
+const riftTargets = (n, hover) => (hover < 0 ? riftEven(n) : Array.from({ length: n - 1 }, (_, s) => (s < hover ? 16 * (s + 1) : 160 - 16 * (n - 1 - s)))); // the hovered shard widens, the others become 16-px slivers
+function drawRift(g, room, tick, kit) {
+  const n = room.keys.length, st = stateOf('rift', room, () => ({ hover: -1, seams: riftEven(n).slice(), l: layer() }));
+  // ease the seams to their targets (about 4 ticks)
+  const target = riftTargets(n, st.hover);
+  st.seams = st.seams.map((v, s) => (Math.abs(target[s] - v) < 1 ? target[s] : v + (target[s] - v) * 0.5));
+  const base = st.seams.map(Math.round), phase = Math.floor(tick / 3);
+  // each seam: a zig-zag stepping ±5 px every 8 px, each corner re-randomised ±1 px every 3 ticks; one x per pixel row
+  const rows = base.map((b, s) => {
+    const corner = (i) => b + ((i + s) % 2 ? 5 : -5) + jit(i, s, phase), xs = [];
+    for (let r = 0; r < RIFT_ROWS; r++) { const f = Math.min(r, RIFT_END - RIFT_TOP) / 8, i = Math.floor(f); xs.push(clamp(Math.round(corner(i) + (corner(i + 1) - corner(i)) * (f - i)), 4, 156)); }
+    return xs;
+  });
+  const left = (k, r) => (k === 0 ? 0 : rows[k - 1][r]), right = (k, r) => (k === n - 1 ? 160 : rows[k][r]);
+  const even = riftEven(n), wide = n === 2 ? 144 : 128;
+  wipe(st.l); const o = st.l.o;
+  const place = room.keys.map((key, k) => {
+    // where the boss stands: at the even split its table shift; in a sliver its head sits in the sliver; widened it stands whole in the shard
+    const l = k === 0 ? 0 : base[k - 1], r = k === n - 1 ? 160 : base[k], w = r - l, mid = (l + r) / 2, size = kit.size(key), half = Math.floor(size.w / 2);
+    const evenW = (k === n - 1 ? 160 : even[k]) - (k === 0 ? 0 : even[k - 1]);
+    const xSliver = mid - (HEAD[key][0] - half), xEven = 80 + RIFT_SHIFT[key], xWide = clamp(mid, half + 1, 159 - (size.w - half));
+    const cx = w <= evenW ? xSliver + (xEven - xSliver) * clamp((w - 16) / (evenW - 16), 0, 1) : xEven + (xWide - xEven) * clamp((w - evenW) / (wide - evenW), 0, 1);
+    return Math.round(cx);
+  });
+  for (const pass of ['shadow', 'boss']) room.keys.forEach((key, k) => { // all shadows first: one merged floor shadow under the spot
+    o.save(); o.beginPath();
+    for (let r = 0; r < RIFT_ROWS; r++) { const a = left(k, r), b = right(k, r); if (b > a) o.rect(a, RIFT_TOP + r, b - a, 1); }
+    o.clip();
+    if (pass === 'shadow') kit.shadow(o, key, place[k], RIFT_Y); else kit.boss(o, key, tick, place[k], RIFT_Y, { shadow: false });
+    o.restore();
+  });
+  g.drawImage(st.l.c, 0, -16);
+  // the seam: 2-px bright core, 1-px purple edge on both sides, a few sparks
+  rows.forEach((xs, s) => {
+    for (let r = 0; r <= RIFT_END - RIFT_TOP; r++) {
+      const x = xs[r], y = RIFT_TOP + r;
+      g.fillStyle = '#9d4edd'; g.fillRect(x - 2, y, 1, 1); g.fillRect(x + 1, y, 1, 1);
+      g.fillStyle = '#f0e0a0'; g.fillRect(x - 1, y, 2, 1);
+    }
+    for (let i = 0; i < 5; i++) { // sparks jump off the seam
+      const r = (Math.imul(phase + i * 17 + s * 5, 40503) >>> 0) % (RIFT_END - RIFT_TOP), side = jit(i, s + 3, phase) || 1;
+      g.fillStyle = i % 2 ? '#f0e0a0' : '#9d4edd'; g.fillRect(xs[r] + side * (3 + (i % 3)), RIFT_TOP + r, 1, 1);
+    }
+  });
+}
+function riftHover(td, room) {
+  const cv = td.querySelector('canvas'), n = room.keys.length, st = stateOf('rift', room, () => ({ hover: -1, seams: riftEven(n).slice(), l: layer() }));
+  cv.addEventListener('mousemove', (e) => { const p = cellPos(cv, e); let k = 0; while (k < n - 1 && p.x >= Math.round(st.seams[k])) k++; st.hover = k; });
+  cv.addEventListener('mouseleave', () => { st.hover = -1; });
+}
+
+// ---- idea 2: decoder searchlights --------------------------------------------------------------------------------------
+const LIGHTS = ['#e2553d', '#37b6a6', '#d9b23a'], CONE_TOP = 4, CONE_END = 100, SPOT_Y = 86;
+const coneTops = (n) => (n === 2 ? [56, 104] : [40, 80, 120]);
+/** a cone's row: centre x and half width at cell row y (stepped every 4 rows): 6 px at the ceiling → 70 px at y 100 */
+const coneRow = (top, floor, y) => { const t = (y - CONE_TOP - ((y - CONE_TOP) % 4)) / (CONE_END - CONE_TOP); return { c: Math.round(top + (floor - top) * t), h: Math.round(3 + 32 * t) }; };
+function drawLights(g, room, tick, kit) {
+  const n = room.keys.length, tops = coneTops(n);
+  const st = stateOf('light', room, () => ({ mx: null, cur: null, l: layer() }));
+  const sway = room.keys.map((_, i) => 80 + 34 * Math.sin((2 * Math.PI * tick) / (40 + i * 6) + i * 2.1));
+  st.cur ??= sway.slice();
+  let grabbed = -1; // the cone nearest to the cursor follows it
+  if (st.mx !== null) { let best = Infinity; st.cur.forEach((x, i) => { const d = Math.abs(x - st.mx); if (d < best) { best = d; grabbed = i; } }); }
+  st.cur = st.cur.map((x, i) => { const to = i === grabbed ? clamp(st.mx, 24, 136) : sway[i]; return Math.abs(to - x) < 1 ? to : x + (to - x) * 0.5; });
+  const floor = st.cur.map(Math.round);
+  // the dark: the upper part of the room (two softer bands end it on the floor)
+  g.fillStyle = kit.DARK;
+  g.globalAlpha = 0.8; g.fillRect(0, 0, 160, 104); g.globalAlpha = 0.5; g.fillRect(0, 104, 160, 4); g.globalAlpha = 0.25; g.fillRect(0, 108, 160, 4); g.globalAlpha = 1;
+  // the cones, additive
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.18;
+  room.keys.forEach((_, i) => { g.fillStyle = LIGHTS[i]; for (let y = CONE_TOP; y < CONE_END; y++) { const r = coneRow(tops[i], floor[i], y); g.fillRect(r.c - r.h, y, 2 * r.h, 1); } });
+  g.restore();
+  // each boss only inside its own cone; where cones overlap, the nearer cone centre wins that pixel
+  wipe(st.l); const o = st.l.o;
+  room.keys.forEach((key, i) => {
+    o.save(); o.beginPath();
+    for (let y = CONE_TOP; y < CONE_END; y++) {
+      const me = coneRow(tops[i], floor[i], y); let a = me.c - me.h, b = me.c + me.h;
+      room.keys.forEach((_, j) => {
+        if (j === i) return; const c = coneRow(tops[j], floor[j], y).c, mid = Math.ceil((me.c + c) / 2);
+        if (c > me.c) b = Math.min(b, mid); else if (c < me.c) a = Math.max(a, mid); else if (j < i) b = a; // same centre: the first boss shows
+      });
+      if (b > a) o.rect(a, y, b - a, 1);
+    }
+    o.clip(); kit.boss(o, key, tick, 80, SPOT_Y); o.restore();
+  });
+  g.drawImage(st.l.c, 0, -16);
+  // the lamps in the ceiling
+  room.keys.forEach((_, i) => { g.fillStyle = '#1a120d'; g.fillRect(tops[i] - 5, 0, 10, 5); g.fillStyle = LIGHTS[i]; g.fillRect(tops[i] - 3, 2, 6, 2); g.fillStyle = '#f0e0a0'; g.fillRect(tops[i] - 1, 3, 2, 1); });
+}
+function lightsHover(td, room) {
+  const cv = td.querySelector('canvas'), st = stateOf('light', room, () => ({ mx: null, cur: null, l: layer() }));
+  cv.addEventListener('mousemove', (e) => { st.mx = cellPos(cv, e).x; });
+  cv.addEventListener('mouseleave', () => { st.mx = null; });
+}
+
+// ---- idea 3: the wrong reflection --------------------------------------------------------------------------------------
+const WET = { cx: 80, cy: 96, rx: 55, ry: 22 }, FEET = 79, GLASS = '#20384a';
+const wetHalf = (y) => { const d = (y + 0.5 - WET.cy) / WET.ry; return Math.abs(d) >= 1 ? 0 : Math.round(WET.rx * Math.sqrt(1 - d * d)); };
+function drawReflection(g, room, tick, kit) {
+  const [a, b, c] = room.keys;
+  if (c) { // the third boss in a tall wall mirror on the back wall: its head and upper body, native size
+    g.fillStyle = '#1a120d'; g.fillRect(111, -7, 32, 42);
+    g.fillStyle = '#b8902f'; g.fillRect(112, -6, 30, 40);
+    g.fillStyle = '#e0b040'; g.fillRect(112, -6, 30, 1); g.fillRect(112, -6, 1, 40); // lit edges of the frame
+    g.fillStyle = '#18222a'; g.fillRect(114, -4, 26, 36);
+    const s = kit.size(c), sx = clamp(HEAD[c][0] - 13, 0, s.w - 26), sy = clamp(HEAD[c][1] - 14, 0, s.h - 36);
+    g.globalAlpha = 0.85; g.drawImage(kit.sprite(c, tick % kit.count(c), { tint: GLASS, tintAlpha: 0.45 }), sx, sy, 26, 36, 114, -4, 26, 36); g.globalAlpha = 1;
+    g.fillStyle = '#9fb4c0'; for (const [x, y] of [[117, 1], [116, 2], [115, 3], [120, -2], [119, -1]]) g.fillRect(x, y, 1, 1); // a glint
+  }
+  // the wet floor: a darker glossy patch
+  g.fillStyle = '#2e2620'; g.globalAlpha = 0.55;
+  for (let y = WET.cy - WET.ry; y < WET.cy + WET.ry; y++) { const h = wetHalf(y); if (h) g.fillRect(WET.cx - h, y, 2 * h, 1); }
+  g.globalAlpha = 1;
+  // boss B where A's reflection should be: flipped upside down (row by row), feet on A's feet line, blue-grey, rippling, only on the patch
+  const spr = kit.sprite(b, tick % kit.count(b), { tint: GLASS, tintAlpha: 0.45 }), x0 = WET.cx - Math.floor(spr.width / 2);
+  g.globalAlpha = 0.7;
+  for (let y = FEET; y < WET.cy + WET.ry; y++) {
+    const sy = spr.height - 1 - (y - FEET), h = wetHalf(y); if (sy < 0 || !h) continue;
+    const dx = y % 2 ? Math.round(Math.sin(y * 0.55 - tick * 0.7)) : 0; // every 2nd row shifts ±1 px; the wave travels down
+    const from = Math.max(WET.cx - h, x0 + dx), to = Math.min(WET.cx + h, x0 + dx + spr.width);
+    if (to > from) g.drawImage(spr, from - x0 - dx, sy, to - from, 1, from, y, to - from, 1);
+  }
+  g.globalAlpha = 1;
+  // a lighter rim on the patch's upper edge
+  g.fillStyle = '#8a6a48'; g.globalAlpha = 0.6;
+  for (let y = WET.cy - WET.ry; y < WET.cy; y++) {
+    const h = wetHalf(y), up = wetHalf(y - 1); if (!h) continue;
+    if (!up) g.fillRect(WET.cx - h, y, 2 * h, 1); else if (h > up) { g.fillRect(WET.cx - h, y, h - up, 1); g.fillRect(WET.cx + up, y, h - up, 1); }
+  }
+  g.globalAlpha = 1;
+  kit.boss(g, a, tick, 80, 78, { shadow: false }); // no floor shadow: the reflection lies where it would be
+}
+
+// ---- idea 4: beneath the grate -----------------------------------------------------------------------------------------
+const PIT = { x: 26, y: 60, w: 108, h: 64 };
+function drawGrate(g, room, tick, kit) {
+  const [a, ...lurkers] = room.keys;
+  g.fillStyle = '#120e0b'; g.fillRect(PIT.x, PIT.y, PIT.w, PIT.h);
+  // the lurkers: native size, darkened, no shadow, only inside the pit. Their HEAD runs along a lane inside the pit below the
+  // standing boss (one lane at y 98; two lurkers: y 92 and y 110), so the body hangs below the pit's edge and is cut off there.
+  g.save(); g.beginPath(); g.rect(PIT.x + 2, PIT.y + 2, PIT.w - 4, PIT.h - 4); g.clip();
+  lurkers.forEach((key, i) => {
+    const period = 60 + i * 16, p = (tick + i * (period / 2)) % period, u = p < period / 2 ? p / (period / 2) : 2 - p / (period / 2); // triangle wave; the second one starts the other way
+    const cx = Math.round(46 + 68 * u), goingRight = p < period / 2, lane = lurkers.length === 1 ? 98 : i === 0 ? 92 : 110;
+    const cy = lane + kit.size(key).h - HEAD[key][1];
+    g.save();
+    if (goingRight) { g.translate(2 * cx, 0); g.scale(-1, 1); } // the sprites face left: mirrored when walking right
+    kit.boss(g, key, tick, cx, cy, { dim: 0.55, shadow: false });
+    g.restore();
+  });
+  g.restore();
+  // the bars lie over them
+  g.fillStyle = '#3a3530';
+  for (let x = PIT.x + 6; x < PIT.x + PIT.w - 2; x += 6) g.fillRect(x, PIT.y + 2, 1, PIT.h - 4);
+  for (let y = PIT.y + 6; y < PIT.y + PIT.h - 2; y += 6) g.fillRect(PIT.x + 2, y, PIT.w - 4, 1);
+  g.fillStyle = '#57504a'; g.fillRect(PIT.x, PIT.y, PIT.w, 2); g.fillRect(PIT.x, PIT.y + PIT.h - 2, PIT.w, 2); g.fillRect(PIT.x, PIT.y, 2, PIT.h); g.fillRect(PIT.x + PIT.w - 2, PIT.y, 2, PIT.h);
+  g.fillStyle = '#1a120d'; for (const [x, y] of [[0, 0], [PIT.w - 2, 0], [0, PIT.h - 2], [PIT.w - 2, PIT.h - 2]]) g.fillRect(PIT.x + x, PIT.y + y, 2, 2); // corner bolts
+  kit.boss(g, a, tick, 80, 78);
+  kit.hero(g);
+}
+
+MultiMock.page('Multi-boss rooms — ideas 9: visual tricks, several full-size bosses on one spot',
+  'Every boss is drawn at its real size; nothing is scaled, piled up or swapped on a timer. Move the mouse over the rooms in columns 1 and 2.', [
+    { title: '1 — Rift seam',
+      note: 'All bosses stand on the same spot, but a crackling rift splits the room and each boss only exists on its own side. Hover a shard: the rift slides away and shows that boss almost whole.',
+      draw: drawRift, extra: riftHover },
+    { title: '2 — Decoder searchlights',
+      note: 'The room is dark and each boss is only visible inside its own coloured light cone, which sways across the same spot. Move the mouse over the room: the nearest light follows it.',
+      draw: drawLights, extra: lightsHover },
+    { title: '3 — The wrong reflection',
+      note: 'One boss stands on a wet floor, but the reflection under its feet is the other boss (a third one looks out of the wall mirror). The mouse does nothing here.',
+      draw: drawReflection },
+    { title: '4 — Beneath the grate',
+      note: 'One boss stands on an iron grate while the others prowl back and forth in the pit under the bars. The mouse does nothing here.',
+      draw: drawGrate, hero: false },
+  ]);
+</script></body></html>

@@ -1,0 +1,246 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script src="multi-mock-kit.js"></script>
+<script>
+// task-pool-04 mock: three "the other bosses are seen THROUGH something" ideas for multi-boss rooms. Every boss is at native
+// size (never scaled); they are masked by a window, a pool or a doorway. Nothing swaps on a timer.
+
+// Focus point of each boss inside its frame 0 (native px): the head / most recognisable part. Windows, pools and doorways
+// centre on this point.
+const FOCUS = {
+  vorkath:  { x: 12, y: 20 }, // 101 × 49, head at the far left
+  zulrah:   { x: 44, y: 36 }, // 89 × 90, head inside the hood, upper middle
+  araxxor:  { x: 49, y: 34 }, // 99 × 59, eyes / fangs in the middle
+  hydra:    { x: 26, y: 26 }, // 80 × 88, the three heads at the upper left
+  graardor: { x: 27, y: 14 }, // 65 × 73, head at the top, left of centre
+  zilyana:  { x: 42, y: 16 }, // 86 × 74, head at the top centre between the wings
+  kril:     { x: 30, y: 40 }, // 81 × 81, horned head at the middle left, wings above
+};
+const focusOf = (kit, key) => FOCUS[key] ?? { x: Math.floor(kit.size(key).w / 2), y: Math.floor(kit.size(key).h / 3) };
+
+const OUTLINE = '#1a120d', STONE_LIT = '#8a6a48', STONE = '#6b4e34', STONE_DARK = '#4a3626';
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const hex = (rgb) => '#' + rgb.map((v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+
+/** where a view of `viewLen` px starts inside a sprite of `spriteLen` px so the focus `f` lands on view pixel `local`.
+ * A sprite larger than the view is clamped (the view never leaves the sprite); a smaller one is centred (negative start). */
+function originFor(spriteLen, viewLen, f, local) {
+  if (spriteLen <= viewLen) return -Math.floor((viewLen - spriteLen) / 2);
+  return clamp(f - local, 0, spriteLen - viewLen);
+}
+/** the pixels of a boss's frame 0 (a copy on our own canvas) */
+const pixelCache = new Map();
+function pixelsOf(kit, key) {
+  let p = pixelCache.get(key); if (p) return p;
+  const src = kit.sprite(key, 0), c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const cg = c.getContext('2d'); cg.drawImage(src, 0, 0);
+  p = { w: c.width, h: c.height, data: cg.getImageData(0, 0, c.width, c.height).data }; pixelCache.set(key, p); return p;
+}
+/** the boss's dominant saturated colour as [r, g, b] (greys, near-black and near-white are skipped; buckets weighted by vividness) */
+const hueCache = new Map();
+function hueOf(kit, key) {
+  let out = hueCache.get(key); if (out) return out;
+  const d = pixelsOf(kit, key).data, buckets = new Map();
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 200) continue;
+    const r = d[i], gr = d[i + 1], b = d[i + 2], mx = Math.max(r, gr, b), mn = Math.min(r, gr, b);
+    if (mx < 60 || mn > 200 || (mx - mn) / mx < 0.25) continue;
+    const id = ((r >> 5) << 6) | ((gr >> 5) << 3) | (b >> 5);
+    const e = buckets.get(id) ?? [0, 0, 0, 0, 0]; e[0]++; e[1] += r; e[2] += gr; e[3] += b; e[4] += ((mx - mn) / mx) * (mx / 255); buckets.set(id, e);
+  }
+  let best = null; for (const e of buckets.values()) if (!best || e[4] > best[4]) best = e;
+  out = best ? [best[1] / best[0], best[2] / best[0], best[3] / best[0]] : [0x7a, 0x2a, 0x2a];
+  hueCache.set(key, out); return out;
+}
+/** half-widths of a stepped pixel ellipse, one per row (2·ry rows); row i is y = cy − ry + i and spans cx − half … cx + half */
+const spanCache = new Map();
+function ellipse(rx, ry) {
+  const id = rx + 'x' + ry; let s = spanCache.get(id); if (s) return s;
+  s = []; for (let i = 0; i < 2 * ry; i++) s.push(Math.max(1, Math.round(rx * Math.sqrt(Math.max(0, 1 - ((i - ry + 0.5) / ry) ** 2)))));
+  spanCache.set(id, s); return s;
+}
+function fillEllipse(g, cx, cy, rx, ry, pick) { // pick(i, half) → [x0, x1] offsets from cx, or nothing for the whole row
+  const s = ellipse(rx, ry);
+  for (let i = 0; i < s.length; i++) { const r = pick ? pick(i, s[i]) : [-s[i], s[i]]; if (r && r[1] > r[0]) g.fillRect(cx + r[0], cy - ry + i, r[1] - r[0], 1); }
+}
+function ringEllipse(g, cx, cy, rx, ry) { // 1-px stepped outline
+  const s = ellipse(rx, ry);
+  for (let i = 0; i < s.length; i++) {
+    const m = Math.min(s[i - 1] ?? 0, s[i + 1] ?? 0), run = Math.max(1, s[i] - m), y = cy - ry + i;
+    if (run >= s[i]) g.fillRect(cx - s[i], y, 2 * s[i], 1);
+    else { g.fillRect(cx - s[i], y, run, 1); g.fillRect(cx + s[i] - run, y, run, 1); }
+  }
+}
+/** a boss with its bottom-centre on (cx, cy), optionally mirrored left↔right (native size either way), inside an optional clip path */
+function drawBoss(g, kit, key, tick, cx, cy, flip, clipPath) {
+  const c = kit.sprite(key, tick % kit.count(key));
+  g.save();
+  if (clipPath) { g.beginPath(); clipPath(g); g.clip(); }
+  if (flip) { g.translate(cx, 0); g.scale(-1, 1); g.translate(-cx, 0); }
+  kit.shadow(g, key, cx, cy);
+  g.drawImage(c, cx - Math.floor(c.width / 2), cy - c.height);
+  g.restore();
+}
+
+// ---- idea 1: stained-glass windows ---------------------------------------------------------------------------------------
+const WIN_H = 70, WIN_BOTTOM = 66, PANES = 6;
+const WIN_LAYOUT = { 2: { w: 50, xs: [50, 110] }, 3: { w: 36, xs: [40, 80, 120] } }; // window width, centre x per boss
+/** the window's pixels: 0 = outside, 1 = lead (2-px frame + 1-px pane lines), 2 + n = glass of pane n. A pointed arch made of two
+ * arcs of radius 0.75·W; lead lines: one across the arch, one 14 px above the sill, a centre line above and two thirds lines below. */
+const shapeCache = new Map();
+function windowShape(W, H) {
+  const id = W + 'x' + H; let s = shapeCache.get(id); if (s) return s;
+  const R = Math.round(0.75 * W), archH = Math.floor(Math.sqrt(R * R - (R - W / 2) ** 2));
+  const inside = (x, y) => {
+    if (y < 0 || y >= H || x < 0 || x >= W) return false;
+    if (y >= archH) return true;
+    const h = archH - y, inset = Math.min(W / 2 - 1, Math.round(R - Math.sqrt(Math.max(0, R * R - h * h))));
+    return x >= inset && x < W - inset;
+  };
+  const y1 = archH - 6, y2 = H - 14, kind = new Uint8Array(W * H), runs = Array.from({ length: PANES }, () => []);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!inside(x, y)) continue;
+    let lead = false;
+    for (let dy = -2; dy <= 2 && !lead; dy++) for (let dx = -2; dx <= 2; dx++) if (!inside(x + dx, y + dy)) { lead = true; break; }
+    const band = y < y1 ? 0 : y < y2 ? 1 : 2, a = Math.floor(W / 3), b = Math.floor((2 * W) / 3), mid = Math.floor(W / 2);
+    if (y === y1 || y === y2 || (band === 0 && x === mid) || (band === 2 && (x === a || x === b))) lead = true;
+    const pane = band === 0 ? (x < mid ? 0 : 1) : band === 1 ? 2 : x < a ? 3 : x < b ? 4 : 5;
+    kind[y * W + x] = lead ? 1 : 2 + pane;
+    if (!lead) { const r = runs[pane], last = r[r.length - 1]; if (last && last[1] === y && last[0] + last[2] === x) last[2]++; else r.push([x, y, 1]); }
+  }
+  s = { W, H, kind, runs, focusY: Math.round((y1 + y2) / 2) }; shapeCache.set(id, s); return s;
+}
+const PANE_TONE = [0.46, 0.38, 0.28, 0.40, 0.48, 0.36]; // how dark each pane's background is (× the boss's hue); the head pane is the deepest
+/** the finished window of one boss: glass background in its own hue, the boss posterised to flat colours, the lead on top */
+const glassCache = new Map();
+function glass(kit, key, W, H) {
+  const id = key + '|' + W + 'x' + H; let c = glassCache.get(id); if (c) return c;
+  const sh = windowShape(W, H), p = pixelsOf(kit, key), f = focusOf(kit, key), hue = hueOf(kit, key);
+  const ox = originFor(p.w, W, f.x, Math.floor(W / 2)), oy = originFor(p.h, H, f.y, sh.focusY);
+  c = document.createElement('canvas'); c.width = W; c.height = H; const cg = c.getContext('2d'), out = cg.createImageData(W, H), o = out.data;
+  const quant = (v) => Math.round(clamp(v, 0, 255) / 85) * 85; // 4 levels per channel
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = sh.kind[y * W + x], i = (y * W + x) * 4; if (!k) continue;
+    let rgb;
+    if (k === 1) rgb = [0x1a, 0x12, 0x0d];
+    else {
+      const sx = ox + x, sy = oy + y, j = (sy * p.w + sx) * 4;
+      if (sx >= 0 && sy >= 0 && sx < p.w && sy < p.h && p.data[j + 3] >= 128) {
+        const r = p.data[j], gr = p.data[j + 1], b = p.data[j + 2], l = 0.299 * r + 0.587 * gr + 0.114 * b;
+        rgb = [quant(l + (r - l) * 1.35), quant(l + (gr - l) * 1.35), quant(l + (b - l) * 1.35)]; // a little more saturated, then flat
+      } else rgb = hue.map((v) => Math.round(v * PANE_TONE[k - 2]));
+    }
+    o[i] = rgb[0]; o[i + 1] = rgb[1]; o[i + 2] = rgb[2]; o[i + 3] = 255;
+  }
+  cg.putImageData(out, 0, 0); glassCache.set(id, c); return c;
+}
+function drawWindows(g, room, tick, kit) {
+  const lay = WIN_LAYOUT[room.keys.length] ?? WIN_LAYOUT[3], W = lay.w, sh = windowShape(W, WIN_H), top = WIN_BOTTOM - WIN_H;
+  const seed = [...room.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), phase = Math.floor(tick / 6);
+  const pick = (Math.imul(phase + 1, 2654435761) ^ seed) >>> 0; // one pane of one window per 6 ticks
+  room.keys.forEach((key, n) => {
+    const cx = lay.xs[n] ?? 80, x0 = cx - W / 2, hue = hueOf(kit, key);
+    // light spill on the floor: stepped rows of the window's colour, wider and fainter further from the wall
+    g.fillStyle = hex(hue.map((v) => v + (255 - v) * 0.3));
+    [[68, 8, -2, 0.2], [76, 8, 1, 0.17], [84, 8, 4, 0.14], [92, 8, 7, 0.12]].forEach(([y, h, grow, a]) => {
+      g.globalAlpha = a; g.fillRect(clamp(x0 - grow, 20, 140), y, clamp(x0 + W + grow, 20, 140) - clamp(x0 - grow, 20, 140), h);
+    });
+    g.globalAlpha = 1;
+    g.drawImage(glass(kit, key, W, WIN_H), x0, top);
+    g.fillStyle = STONE_LIT; g.fillRect(x0 - 2, WIN_BOTTOM, W + 4, 1); g.fillStyle = OUTLINE; g.fillRect(x0 - 2, WIN_BOTTOM + 1, W + 4, 1); // sill
+    if (tick % 6 < 2 && pick % room.keys.length === n) { // shimmer: a brief lighter pane
+      g.fillStyle = 'rgba(255,255,255,0.28)';
+      for (const [x, y, len] of sh.runs[(pick >>> 8) % PANES]) g.fillRect(x0 + x, top + y, len, 1);
+    }
+  });
+}
+
+// ---- idea 2: scrying pool ------------------------------------------------------------------------------------------------
+const WATER = '#123a4a', WATER_TINT = '#1c6a8a', RIPPLE = '#9fdcec';
+// per number of bosses: where the live boss stands and where the pools lie (centre + radii; the hero keeps x 68–92, y 108–140)
+const POOL_LAYOUT = {
+  2: { boss: { x: 66, y: 78 }, pools: [{ x: 116, y: 112, rx: 23, ry: 15 }] },
+  3: { boss: { x: 80, y: 78 }, pools: [{ x: 44, y: 114, rx: 20, ry: 13 }, { x: 116, y: 114, rx: 20, ry: 13 }] },
+};
+const POOL_ROOM = {}; // room.id → a layout that replaces the default (when a boss's feet need the space)
+/** the water of one pool: the boss at native size inside the water ellipse, tinted blue */
+const waterCache = new Map();
+function water(kit, key, frame, rx, ry) {
+  const id = [key, frame, rx, ry].join('|'); let c = waterCache.get(id); if (c) return c;
+  const s = kit.size(key), f = focusOf(kit, key), W = 2 * rx, H = 2 * ry;
+  c = document.createElement('canvas'); c.width = W; c.height = H; const cg = c.getContext('2d');
+  cg.fillStyle = WATER; fillEllipse(cg, rx, ry, rx, ry);
+  cg.globalCompositeOperation = 'source-atop'; // only inside the water from here on
+  cg.drawImage(kit.sprite(key, frame, { tint: WATER_TINT, tintAlpha: 0.35 }), -originFor(s.w, W, f.x, rx), -originFor(s.h, H, f.y, ry));
+  cg.globalAlpha = 0.18; cg.fillStyle = WATER; cg.fillRect(0, 0, W, H); // a thin wash: it lies under the surface
+  waterCache.set(id, c); return c;
+}
+function drawPool(g, kit, key, tick, p, n) {
+  const { x: cx, y: cy, rx, ry } = p, wx = rx - 2, wy = ry - 2;
+  g.fillStyle = OUTLINE; fillEllipse(g, cx, cy, rx + 1, ry + 1);
+  g.fillStyle = STONE; fillEllipse(g, cx, cy, rx, ry);
+  g.fillStyle = STONE_LIT; fillEllipse(g, cx, cy, rx, ry, (i, half) => (i < ry ? [-half, Math.floor(half / 3)] : null)); // lit top-left arc
+  g.fillStyle = STONE_DARK; fillEllipse(g, cx, cy, rx, ry, (i, half) => (i >= ry ? [-Math.floor(half / 3), half] : null)); // shaded bottom-right arc
+  g.drawImage(water(kit, key, tick % kit.count(key), wx, wy), cx - wx, cy - wy);
+  g.fillStyle = RIPPLE;
+  for (let k = 0; k < 2; k++) { // two rings growing outward over 12 ticks, half a cycle apart
+    const t = ((tick + k * 6 + n * 3) % 12) / 12;
+    g.globalAlpha = 0.55 * (1 - t);
+    ringEllipse(g, cx, cy, Math.max(2, Math.round(wx * (0.2 + 0.8 * t))), Math.max(1, Math.round(wy * (0.2 + 0.8 * t))));
+  }
+  g.globalAlpha = 1;
+}
+function drawPools(g, room, tick, kit) {
+  const lay = POOL_ROOM[room.id] ?? POOL_LAYOUT[room.keys.length] ?? POOL_LAYOUT[3];
+  kit.boss(g, room.keys[0], tick, lay.boss.x, lay.boss.y);
+  room.keys.slice(1).forEach((key, n) => { const p = lay.pools[n]; if (p) drawPool(g, kit, key, tick, p, n); });
+}
+
+// ---- idea 3: they look in through the doorways ---------------------------------------------------------------------------
+const DOOR_TOP = 44, DOOR_BOTTOM = 110, WALL = 20, LEAN_FEET = 108;
+const STAND = { 2: { x: 92, y: 80 }, 3: { x: 80, y: 80 } }; // with one doorway in use the live boss stands a little away from it
+const INSIDE = { vorkath: 22, zulrah: 16, araxxor: 18, hydra: 20, graardor: 16, zilyana: 10, kril: 14 }; // how far the focus point is inside the room (px past the wall)
+function drawDoorway(g, kit, right) {
+  const r = (x, y, w, h) => g.fillRect(right ? 160 - x - w : x, y, w, h); // mirrored for the right wall
+  g.fillStyle = kit.DARK; r(0, DOOR_TOP, WALL, DOOR_BOTTOM - DOOR_TOP);
+  // stepped lintel: an upper course reaching 4 px into the room over a shorter lower course
+  g.fillStyle = OUTLINE; r(0, DOOR_TOP - 7, WALL + 5, 4); r(0, DOOR_TOP - 4, WALL + 3, 4);
+  g.fillStyle = STONE; r(0, DOOR_TOP - 6, WALL + 4, 2); g.fillStyle = STONE_LIT; r(0, DOOR_TOP - 6, WALL + 4, 1);
+  g.fillStyle = STONE_DARK; r(0, DOOR_TOP - 3, WALL + 2, 2);
+  // sill under the opening and the 2-px jamb / threshold on the room side
+  g.fillStyle = OUTLINE; r(0, DOOR_BOTTOM, WALL + 3, 3); g.fillStyle = STONE; r(0, DOOR_BOTTOM, WALL + 2, 2); g.fillStyle = STONE_LIT; r(0, DOOR_BOTTOM, WALL + 2, 1);
+  g.fillStyle = STONE_LIT; r(WALL, DOOR_TOP, 1, DOOR_BOTTOM - DOOR_TOP); g.fillStyle = STONE_DARK; r(WALL + 1, DOOR_TOP, 1, DOOR_BOTTOM - DOOR_TOP);
+}
+function drawLeaner(g, kit, key, tick, right) {
+  const s = kit.size(key), f = focusOf(kit, key), half = Math.floor(s.w / 2), inside = INSIDE[key] ?? 16;
+  // the head must be on the room side of the frame: mirror the sprite when it is on the wall side
+  const flip = right ? f.x > s.w / 2 : f.x < s.w / 2, fx = flip ? s.w - 1 - f.x : f.x;
+  const left = (right ? 160 - WALL - inside : WALL + inside) - fx;
+  // visible: the doorway opening inside the wall thickness + the room interior; nothing past the outer edge or in the wall above / below
+  drawBoss(g, kit, key, tick, left + half, LEAN_FEET, flip, (c) => {
+    c.rect(right ? 160 - WALL : 0, DOOR_TOP, WALL, DOOR_BOTTOM - DOOR_TOP);
+    c.rect(WALL, -16, 160 - 2 * WALL, 166);
+  });
+  g.save(); g.globalAlpha = 0.5; g.fillStyle = kit.DARK; g.fillRect(right ? 160 - WALL : 0, DOOR_TOP, WALL, DOOR_BOTTOM - DOOR_TOP); g.restore(); // the part still in the doorway is in the dark
+}
+function drawDoorways(g, room, tick, kit) {
+  const first = room.keys[0], others = room.keys.slice(1, 3), st = STAND[room.keys.length] ?? STAND[3];
+  others.forEach((_, n) => drawDoorway(g, kit, n === 1));
+  // with only the left doorway in use, the live boss turns its head away from it so the visitor does not cover its face
+  const s = kit.size(first), flip = others.length === 1 && focusOf(kit, first).x < s.w / 3;
+  drawBoss(g, kit, first, tick, st.x, st.y, flip);
+  others.forEach((key, n) => drawLeaner(g, kit, key, tick, n === 1)); // their feet are lower on the floor, so they are in front
+}
+
+MultiMock.page('Multi-boss rooms — ideas 7: the other bosses are seen through something',
+  'Every boss is at its real size. A window, a pool of water or a doorway shows only part of it. Nothing is scaled and nothing swaps on a timer.', [
+    { title: '1 — Stained-glass windows',
+      note: 'One tall pointed window per boss fills the back of the room, each boss shown as coloured glass in its own colour, with light falling on the floor below. No boss stands in the room; now and then a pane glints.',
+      draw: drawWindows },
+    { title: '2 — Scrying pool',
+      note: 'The first boss stands in the room. The room\'s other bosses appear in round stone pools on the floor, blue under rippling water.',
+      draw: drawPools },
+    { title: '3 — They look in through the doorways',
+      note: 'The first boss stands in the room. The others lean in through dark doorways in the side walls: head and shoulders in the room, the rest hidden in the dark.',
+      draw: drawDoorways },
+  ]);
+</script></body></html>

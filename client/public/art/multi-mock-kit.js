@@ -70,6 +70,36 @@
         step(); setInterval(step, 1000 / FPS); return cv;
       },
     };
+    /** round 2: a WIDER or TALLER room made of `cols` × `rows` cells with the inner walls removed (one big hall). The canvas is
+     * 160·cols × (160·rows + 16) px at `scale`; g's (0, 0) is the hall's top-left, 16 px headroom above. The hall's floor runs
+     * about x 20 … 160·cols − 20, y 34 … 160·rows − 20; the hero stands at (80·cols, 160·rows − 24). draw(g, tick, { W, H }). */
+    kit.hall = (el, cols, rows, draw, scale = 2) => {
+      const W = 160 * cols, H = 160 * rows, bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H; const b = bgc.getContext('2d');
+      // stitch: the room's corners and edges stay, its middle slices repeat (x 50–110 and y 50–110 are plain wall / floor)
+      const xs = [[0, 50, 0]], ys = [[0, 50, 0]];
+      for (let x = 50; x < W - 50; x += 60) xs.push([50, Math.min(60, W - 50 - x), x]); xs.push([110, 50, W - 50]);
+      for (let y = 50; y < H - 50; y += 60) ys.push([50, Math.min(60, H - 50 - y), y]); ys.push([110, 50, H - 50]);
+      for (const [sx, sw, dx] of xs) for (const [sy, sh, dy] of ys) b.drawImage(bg, sx, sy, sw, sh, dx, dy, sw, sh);
+      const cv = document.createElement('canvas'); cv.width = W * scale; cv.height = (H + 16) * scale; cv.style.imageRendering = 'pixelated'; cv.style.display = 'block'; el.appendChild(cv);
+      const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; let tick = 0;
+      const step = () => { g.setTransform(scale, 0, 0, scale, 0, 16 * scale); g.clearRect(0, -16, W, H + 16); g.drawImage(bgc, 0, 0); try { draw(g, tick, { W, H }); } catch (e) { if (!cv.dataset.err) { cv.dataset.err = String(e); console.error(e); } } tick++; };
+      step(); setInterval(step, 1000 / FPS); return cv;
+    };
+    /** the hero at any spot: his feet at (cx, cy) */
+    kit.heroAt = (g, cx, cy) => { const [, x, y, w, h] = knight; g.drawImage(tiles, x, y, w, h, cx - w, cy + 2 - 2 * h, 2 * w, 2 * h); };
+    /** round 2: a strip of the board — the room in the middle with a neighbour room on each side, 8 px of dark corridor gap between
+     * them, the neighbours under the board's veil (darkened). g's (0, 0) is the MIDDLE room's top-left (so x runs −168 … 328);
+     * draw(g, tick) draws over all of it — use it for things that reach beyond the room's own walls. */
+    kit.strip = (el, draw, scale = 2) => {
+      const GAP = 8, W = 160 * 3 + GAP * 2, cv = document.createElement('canvas'); cv.width = W * scale; cv.height = 176 * scale; cv.style.imageRendering = 'pixelated'; cv.style.display = 'block'; el.appendChild(cv);
+      const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; let tick = 0;
+      const step = () => {
+        g.setTransform(scale, 0, 0, scale, (160 + GAP) * scale, 16 * scale); g.fillStyle = '#0d0a08'; g.fillRect(-168, -16, W, 176);
+        for (const dx of [-168, 0, 168]) { g.drawImage(bg, dx, 0); if (dx) { g.fillStyle = 'rgba(30,23,18,0.65)'; g.fillRect(dx, 0, 160, 160); } }
+        try { draw(g, tick); } catch (e) { if (!cv.dataset.err) { cv.dataset.err = String(e); console.error(e); } } tick++;
+      };
+      step(); setInterval(step, 1000 / FPS); return cv;
+    };
     return kit;
   });
   window.MultiMock = {

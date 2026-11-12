@@ -1,0 +1,223 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script src="multi-mock-kit.js"></script>
+<script>
+// task-pool-04 mock, ideas 8: three ways to show EVERY boss of a multi-boss room without piling, shrinking or timer-swapping.
+//  1 — boss cards: one big tarot-like card per boss leans against the back wall; a click flips a card to its ticked back
+//  2 — the hero thinks of them: one boss stands in the room, the others sit in the hero's thought bubble with a status pip
+//  3 — eyes in the dark: one boss stands lit, the others lurk as silhouettes with glowing eyes in the dark back corners
+// Bosses are always drawn at native size (crops / tints only); props are fillRect pixels on integer coordinates.
+
+// Per-boss focus points inside frame 0 (native px):
+//   card: centre of the card window's view (head + upper body)     head: centre of the 24 × 24 bubble cut
+//   eyes: top-left of each 2 × 2 eye square (a pair, 4–5 px apart, on the head)
+const FOCUS = {
+  vorkath:  { card: [24, 24], head: [13, 22], eyes: [[6, 23], [11, 23]] },   // side view, head at the left end (x 2–18, y 10–31)
+  zulrah:   { card: [44, 34], head: [43, 32], eyes: [[40, 30], [46, 30]] },  // dark head in the middle of the hood (x 33–52, y 20–45)
+  araxxor:  { card: [50, 30], head: [49, 36], eyes: [[45, 33], [50, 33]] },  // face under the orange abdomen (x 42–55, y 30–42)
+  hydra:    { card: [28, 31], head: [37, 34], eyes: [[34, 34], [39, 34]] },  // card: all five heads; head / eyes: the front-centre head
+  graardor: { card: [31, 29], head: [27, 12], eyes: [[23, 6], [28, 6]] },    // head x 20–33, y 2–12
+  zilyana:  { card: [43, 29], head: [42, 12], eyes: [[39, 7], [43, 7]] },    // face x 36–47, y 3–14
+  kril:     { card: [36, 45], head: [33, 40], eyes: [[30, 40], [35, 40]] },  // horned head x 24–40, y 30–45
+};
+const OUT = '#1a120d', PARCH = '#d9c7a0', PARCH_D = '#b9a377', WINDOW = '#241b15', GOLD = '#e0b040', TICK = '#a9b86a', TICK_D = '#5f6e34';
+const BUBBLE = '#efe6cf', BUBBLE_D = '#cfc3a4', RIM = '#3a2c22';
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const hex = (r, g, b) => '#' + [r, g, b].map((v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+/** canvas click → cell coordinates (the canvas is 160 × 176 cell px with 16 px headroom) */
+const cellXY = (cv, e) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 160, y: ((e.clientY - r.top) / r.height) * 176 - 16 }; };
+/** per idea + room state */
+const states = new Map();
+const stateOf = (idea, room, make) => { const id = idea + '|' + room.id; if (!states.has(id)) states.set(id, make()); return states.get(id); };
+
+/** a boss's colours from its own pixels (frame 0, greys and near-blacks skipped): band = its dominant hue, eye = its most saturated colour lightened, halo = that colour darkened */
+const toneCache = new Map();
+function tones(kit, key) {
+  let t = toneCache.get(key); if (t) return t;
+  const c = kit.sprite(key, 0), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  const bins = Array.from({ length: 12 }, () => ({ wgt: 0, n: 0, r: 0, g: 0, b: 0 }));
+  let best = null, bestScore = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 128) continue;
+    const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx / 255, s = mx ? (mx - mn) / mx : 0;
+    if (s < 0.25 || v < 0.2) continue;
+    let h = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; h = ((h * 60) + 360) % 360;
+    const bin = bins[Math.floor(h / 30) % 12]; bin.wgt += s; bin.n++; bin.r += r; bin.g += g; bin.b += b;
+    if (s * v > bestScore) { bestScore = s * v; best = [r, g, b]; }
+  }
+  const top = bins.reduce((a, b) => (b.wgt > a.wgt ? b : a));
+  const band = top.n ? [top.r / top.n, top.g / top.n, top.b / top.n] : [0x8a, 0x6a, 0x48];
+  best = best ?? band;
+  t = {
+    band: hex(...band), bandDark: hex(...band.map((v) => v * 0.6)),
+    eye: hex(...best.map((v) => v + (255 - v) * 0.45)), halo: hex(...best.map((v) => v * 0.45)),
+  };
+  toneCache.set(key, t); return t;
+}
+
+/** a boss frame cropped to a window (wx, wy, ww, wh) at native size: the view is centred on (fx, fy) in the frame, kept inside the frame; a frame smaller than the window is centred across and stands on the window's bottom */
+function windowCrop(g, c, fx, fy, wx, wy, ww, wh) {
+  const sw = Math.min(ww, c.width), sh = Math.min(wh, c.height); if (sw <= 0 || sh <= 0) return;
+  const sx = clamp(fx - Math.floor(ww / 2), 0, c.width - sw), sy = clamp(fy - Math.floor(wh / 2), 0, c.height - sh);
+  g.drawImage(c, sx, sy, sw, sh, wx + Math.floor((ww - sw) / 2), wy + (wh - sh), sw, sh);
+}
+/** a stepped tick, 14 × 12, top-left at (x, y) */
+function bigTick(g, x, y) {
+  for (const [col, dy] of [[TICK_D, 1], [TICK, 0]]) {
+    g.fillStyle = col;
+    for (let i = 0; i < 4; i++) g.fillRect(x + i, y + 5 + i + dy, 2, 3);        // short leg, down-right
+    for (let i = 0; i < 9; i++) g.fillRect(x + 4 + i, y + 8 - i + dy, 2, 3);    // long leg, up-right
+  }
+}
+
+// ---- idea 1: boss cards -------------------------------------------------------------------------------------------------
+const CARD_BOTTOM = 96, CARD_GAP = 4, BAND = 6;
+/** the cards of a room: full-size rectangles, side by side, centred on x = 80; alternate cards sit 2 px higher (a hand-placed lean) */
+function cardRects(room) {
+  const n = room.keys.length, w = n === 2 ? 54 : 40, h = n === 2 ? 74 : 70, x0 = 80 - Math.floor((n * w + (n - 1) * CARD_GAP) / 2);
+  return room.keys.map((key, i) => ({ key, x: x0 + i * (w + CARD_GAP), y: CARD_BOTTOM - h - (i % 2 ? 2 : 0), w, h }));
+}
+/** one card face, `w` px wide (narrower than the card while it flips), centred in the card's rectangle */
+function cardFace(g, kit, r, w, back, tick) {
+  const x = r.x + Math.floor((r.w - w) / 2), y = r.y, h = r.h, t = tones(kit, r.key);
+  g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(x + 1, y + h, Math.max(1, w - 2), 1); // floor shadow strip
+  g.fillStyle = OUT; g.fillRect(x, y, w, h);
+  if (w < 8) { if (w > 2) { g.fillStyle = PARCH_D; g.fillRect(x + 1, y + 1, w - 2, h - 2); } return; } // edge-on
+  g.fillStyle = PARCH; g.fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle = PARCH_D; g.fillRect(x + 1, y + h - 2, w - 2, 1); g.fillRect(x + w - 2, y + 1, 1, h - 2); // shaded lower / right border
+  const ix = x + 3, iy = y + 3, iw = w - 6, ih = h - 6, wh = ih - BAND - 1; // inner area; the band is its last 6 rows, 1 parchment row above it
+  if (back) {
+    g.fillStyle = PARCH_D; g.fillRect(ix, iy, iw, 1); g.fillRect(ix, iy + wh - 1, iw, 1); g.fillRect(ix, iy, 1, wh); g.fillRect(ix + iw - 1, iy, 1, wh); // a thin frame line
+    if (iw >= 18) bigTick(g, ix + Math.floor((iw - 14) / 2), iy + Math.floor((wh - 12) / 2));
+  } else {
+    g.fillStyle = WINDOW; g.fillRect(ix, iy, iw, wh);
+    const [fx, fy] = FOCUS[r.key].card;
+    windowCrop(g, kit.sprite(r.key, tick % kit.count(r.key)), fx, fy, ix, iy, iw, wh);
+  }
+  g.fillStyle = t.band; g.fillRect(ix, iy + ih - BAND, iw, BAND);
+  g.fillStyle = t.bandDark; g.fillRect(ix, iy + ih - 1, iw, 1);
+}
+function drawCards(g, room, tick, kit) {
+  const st = stateOf('cards', room, () => ({ done: {}, flip: {}, now: 0 })); st.now = tick;
+  for (const r of cardRects(room)) {
+    const done = !!st.done[r.key], f = st.flip[r.key], d = f ? tick - f.at : 99;
+    if (d === 0) cardFace(g, kit, r, Math.floor(r.w / 4) * 2, f.from, tick);       // squash: half width, old face
+    else if (d === 1) cardFace(g, kit, r, 2, done, tick);                          // edge-on
+    else if (d === 2) cardFace(g, kit, r, Math.floor(r.w / 4) * 2, done, tick);    // half width, new face
+    else cardFace(g, kit, r, r.w, done, tick);
+  }
+}
+function cardsExtra(td, room) {
+  const cv = td.querySelector('canvas'), st = stateOf('cards', room, () => ({ done: {}, flip: {}, now: 0 }));
+  cv.style.cursor = 'pointer';
+  cv.addEventListener('click', (e) => {
+    const p = cellXY(cv, e);
+    for (const r of cardRects(room)) if (p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h) {
+      st.flip[r.key] = { at: st.now + 1, from: !!st.done[r.key] }; st.done[r.key] = !st.done[r.key];
+    }
+  });
+}
+
+// ---- idea 2: the hero thinks of them ------------------------------------------------------------------------------------
+const HEAD = 24, BX = 94, BY = 86, BH = 35; // bubble: right of the hero, below the standing boss (its bottom is y 80)
+function drawThought(g, room, tick, kit) {
+  const st = stateOf('thought', room, () => ({ done: {} }));
+  const standing = room.keys.find((k) => !st.done[k]) ?? room.keys[0], allDone = room.keys.every((k) => st.done[k]);
+  kit.boss(g, standing, tick, 80, 80, { dim: allDone ? 0.45 : 0 });
+  const others = room.keys.filter((k) => k !== standing), n = others.length, w = n * HEAD + (n - 1) * 2 + 8;
+  // two trailing bubbles from the hero's head up to the big one
+  for (const [x, y, s] of [[85, 103, 3], [88, 97, 5]]) {
+    g.fillStyle = OUT; g.fillRect(x + 1, y, s - 2, s); g.fillRect(x, y + 1, s, s - 2);
+    g.fillStyle = BUBBLE; g.fillRect(x + 1, y + 1, s - 2, s - 2);
+  }
+  const x = BX, y = BY - (Math.floor(tick / 6) % 2); // bobs 1 px every 6 ticks
+  g.fillStyle = OUT; g.fillRect(x + 2, y, w - 4, BH); g.fillRect(x + 1, y + 1, w - 2, BH - 2); g.fillRect(x, y + 2, w, BH - 4);
+  g.fillStyle = BUBBLE; g.fillRect(x + 3, y + 1, w - 6, BH - 2); g.fillRect(x + 2, y + 2, w - 4, BH - 4); g.fillRect(x + 1, y + 3, w - 2, BH - 6);
+  g.fillStyle = BUBBLE_D; g.fillRect(x + 3, y + BH - 2, w - 6, 1); // a shaded bottom row
+  others.forEach((key, i) => {
+    const hx = x + 4 + i * (HEAD + 2), hy = y + 3, done = !!st.done[key], [fx, fy] = FOCUS[key].head;
+    windowCrop(g, kit.sprite(key, tick % kit.count(key), { dim: done ? 0.4 : 0 }), fx, fy, hx, hy, HEAD, HEAD);
+    const px = hx + 10, py = hy + HEAD + 1; // status pip: 3 × 3 with a 1-px dark cross-shaped rim
+    g.fillStyle = OUT; g.fillRect(px, py, 3, 5); g.fillRect(px - 1, py + 1, 5, 3);
+    g.fillStyle = done ? TICK : GOLD; g.fillRect(px, py + 1, 3, 3);
+  });
+}
+function thoughtExtra(td, room) {
+  const st = stateOf('thought', room, () => ({ done: {} })), box = document.createElement('div');
+  box.style.cssText = 'margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;max-width:' + td.querySelector('canvas').width + 'px';
+  for (const key of room.keys) {
+    const label = document.createElement('label'); label.style.cursor = 'pointer';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.style.verticalAlign = 'middle';
+    cb.addEventListener('change', () => { st.done[key] = cb.checked; });
+    label.append(cb, ' ' + room.names[key] + ': part done'); box.appendChild(label);
+  }
+  td.appendChild(box);
+}
+
+// ---- idea 3: eyes in the dark -------------------------------------------------------------------------------------------
+const ZONE = { left: { x0: 20, x1: 52, dir: 1, eyeX: 36 }, right: { x0: 108, x1: 140, dir: -1, eyeX: 124 } }, ZY0 = 30, ZY1 = 92, REACH = 14;
+const JAG = [0, 2, 1, 3, 1, -1, 2, 0, 3, 1, -1, 1, 2, 0, 1, 3, 0, -1, 2, 1];
+const BLINK = [[23, 0], [31, 9], [29, 17]]; // [period, phase] per lurker
+/** darkness over one back corner: a 0.85 core from the side wall, then 6 px at 0.5 and 6 px at 0.25 towards the room, on a ragged stepped edge; it thins out over its last rows */
+function darkness(g, kit, z, seed) {
+  g.fillStyle = kit.DARK;
+  for (let y = ZY0; y < ZY1; y += 2) {
+    const j = JAG[(((y - ZY0) >> 1) + seed) % JAG.length], k = y >= ZY1 - 4 ? 0.45 : y >= ZY1 - 8 ? 0.75 : 1;
+    const wall = z.dir > 0 ? z.x0 : z.x1, edge = (z.dir > 0 ? z.x1 : z.x0) + z.dir * j; // edge: where the darkness ends in the room
+    const span = (a, b, alpha) => { g.globalAlpha = alpha * k; g.fillRect(Math.min(a, b), y, Math.abs(b - a), 2); };
+    span(wall, edge - z.dir * 12, 0.85); span(edge - z.dir * 12, edge - z.dir * 6, 0.5); span(edge - z.dir * 6, edge, 0.25);
+  }
+  g.globalAlpha = 1;
+}
+/** a boss lurking in a zone: silhouette placed so its eyes sit on the zone's middle, clipped to the zone + 14 px into the room */
+function lurker(g, kit, key, z, tick, n) {
+  const s = kit.size(key), [e0, e1] = FOCUS[key].eyes.map(([ex, ey]) => [clamp(ex, 0, s.w - 2), clamp(ey, 0, s.h - 2)]);
+  const mid = Math.round((e0[0] + e1[0]) / 2) + 1, half = Math.floor(s.w / 2);
+  const cx = z.eyeX - mid + half;
+  let cy = 88; const eyeY = cy - s.h + Math.min(e0[1], e1[1]); if (eyeY < 44) cy += 44 - eyeY; else if (eyeY > 70) cy -= eyeY - 70; // eyes stay inside the dark, y 44–70
+  const clip = { x: z.dir > 0 ? z.x0 : z.x0 - REACH, y: ZY0, w: z.x1 - z.x0 + REACH, h: ZY1 - ZY0 };
+  g.save(); g.globalAlpha = 0.9;
+  kit.boss(g, key, tick, cx, cy - 1, { tint: RIM, tintAlpha: 1, shadow: false, clip });        // a slightly lighter rim, 1 px up
+  kit.boss(g, key, tick, cx, cy, { tint: kit.DARK, tintAlpha: 1, shadow: false, clip });
+  g.restore();
+  const [period, phase] = BLINK[n % BLINK.length], t = tick + phase;
+  if (t % period === 0 || t % (period + 14) === 3) return; // blink: the eyes are gone for one tick
+  const col = tones(kit, key), x0 = cx - half, y0 = cy - s.h;
+  for (const [ex, ey] of [e0, e1]) { g.fillStyle = col.halo; g.globalAlpha = 0.7; g.fillRect(x0 + ex - 1, y0 + ey - 1, 4, 4); g.globalAlpha = 1; }
+  for (const [ex, ey] of [e0, e1]) { g.fillStyle = col.eye; g.fillRect(x0 + ex, y0 + ey, 2, 2); }
+}
+/** which boss is lit and which lurk where: two bosses use the right zone only; three use left + right */
+function eyesLayout(room, st) {
+  const others = room.keys.filter((k) => k !== st.lit);
+  return others.length === 1 ? [{ key: others[0], z: ZONE.right }] : [{ key: others[0], z: ZONE.left }, { key: others[1], z: ZONE.right }];
+}
+function drawEyes(g, room, tick, kit) {
+  const st = stateOf('eyes', room, () => ({ lit: room.keys[0] })), lurk = eyesLayout(room, st);
+  lurk.forEach(({ z }, i) => darkness(g, kit, z, z === ZONE.left ? 3 : 11));
+  lurk.forEach(({ key, z }, i) => lurker(g, kit, key, z, tick, room.keys.indexOf(key)));
+  kit.boss(g, st.lit, tick, lurk.length === 1 ? 68 : 80, 84); // two bosses: the lit one shifts a little left, away from the dark corner
+}
+function eyesExtra(td, room) {
+  const cv = td.querySelector('canvas'), st = stateOf('eyes', room, () => ({ lit: room.keys[0] }));
+  cv.style.cursor = 'pointer';
+  cv.addEventListener('click', (e) => {
+    const p = cellXY(cv, e); if (p.y < ZY0 - 10 || p.y >= ZY1 + 4) return;
+    for (const { key, z } of eyesLayout(room, st)) {
+      const a = z.dir > 0 ? z.x0 : z.x0 - REACH; if (p.x >= a && p.x < a + z.x1 - z.x0 + REACH) { st.lit = key; return; }
+    }
+  });
+}
+
+MultiMock.page('Multi-boss rooms — ideas 8: cards, a thought bubble, eyes in the dark',
+  'Every boss of the room is on show at native size — nothing is shrunk, piled up or swapped on a timer. Columns 1 and 3 react to clicks in the room; column 2 has checkboxes under each room.', [
+    { title: '1 — Boss cards',
+      note: 'Each boss is a big card leaning against the back wall, showing its head and upper body with its idle. Click a card to mark that boss\'s part done: it flips to a ticked back (click again to undo).',
+      draw: drawCards, extra: cardsExtra },
+    { title: '2 — The hero thinks of them',
+      note: 'One boss stands in the room; the others float in the hero\'s thought bubble with a pip (gold = still needed, green = done). Tick "part done": the pip turns green, and when the standing boss is done the next open one steps in.',
+      draw: drawThought, extra: thoughtExtra },
+    { title: '3 — Eyes in the dark',
+      note: 'One boss stands lit; the others lurk in the dark back corners as silhouettes with glowing, blinking eyes. Click a dark corner and that boss steps into the light.',
+      draw: drawEyes, extra: eyesExtra },
+  ]);
+</script></body></html>
