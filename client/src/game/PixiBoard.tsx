@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
-import { SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { MULTI_TURN, multiTurnAt, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -129,6 +129,8 @@ interface Scene {
    *  draw's sprites, driven by scarabTicker */
   scarabs: Map<string, ScarabState>;
   scarabObjs: { sprite: Sprite; state: ScarabState }[];
+  /** task-pool-04: this draw's multi-boss room bosses, driven by turnTicker */
+  turnObjs: TurnObj[];
   /** board-hd-06: this draw's dust layers over the entrance rooms' sunlight shafts, driven by moteTicker */
   moteObjs: { g: Graphics; tint: number }[];
   /** board-hd-08: this draw's hovering Warden (sprite at rest y) and its shadow on the dais, driven by hoverTicker */
@@ -369,6 +371,26 @@ function addScarab(scene: Scene, layer: Container, key: string, o: { x: number; 
   scene.scarabObjs.push({ sprite: sp, state });
 }
 
+/** task-pool-04: one boss of a multi-boss room — its sprite and floor shadow, which turn it has, its own see-through value. */
+interface TurnObj { sp: Sprite; shadow?: Graphics; turn: { i: number; n: number }; alpha: number; dim: number; offset: number }
+/** task-pool-04 (owner 2026-11-12: "shadow change is really cool ... lets go with 9"): a multi-boss room's bosses take turns on
+ *  the enemy spot — the one standing there goes dark, the dark shape becomes the next boss, which lights up (roomKit multiTurnAt). */
+function turnTicker(scene: Scene) {
+  const mixTo = (dark: number) => { const c = (sh: number) => Math.round(255 + (((MULTI_TURN.dark >> sh) & 255) - 255) * dark); return (c(16) << 16) | (c(8) << 8) | c(0); };
+  return () => {
+    const frozen = import.meta.env.DEV ? (window as unknown as { __turnFreeze?: number }).__turnFreeze : undefined; // dev: hold the loop at t ms (captures)
+    const now = performance.now();
+    for (const o of scene.turnObjs) {
+      if (o.sp.destroyed) continue;
+      const at = multiTurnAt(frozen ?? now + o.offset, o.turn.i, o.turn.n);
+      o.sp.visible = at.alpha > 0;
+      o.sp.alpha = o.alpha * at.alpha;
+      o.sp.tint = darken(mixTo(at.dark), o.dim);
+      if (o.shadow && !o.shadow.destroyed) { o.shadow.visible = at.alpha > 0; o.shadow.alpha = at.alpha; }
+    }
+  };
+}
+
 /** board-hd-05: starts, moves and ends every drawn cleared room's scarab run (8 headings from 2 poses in quarter turns: the
  *  pixels stay whole). */
 function scarabTicker(scene: Scene) {
@@ -541,7 +563,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], moteObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -549,6 +571,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       app.ticker.add(lightTicker(scene));
       app.ticker.add(trickleTicker(scene));
       app.ticker.add(scarabTicker(scene));
+      app.ticker.add(turnTicker(scene));
       app.ticker.add(moteTicker(scene));
       app.ticker.add(hoverTicker(scene));
       app.ticker.add(speechTicker(scene));
@@ -686,7 +709,7 @@ const darken = (color: number, f: number) => {
  * Swap a sprite name in the config and nothing else changes.
  */
 /** The Combat Achievement badge on a Monster Room with a CA bonus (ca-05, scripts/marker-kit.mjs). */
-function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal: readonly string[] | null = null, lights?: LightObj[], onSprite?: (part: Part, sp: Sprite) => void): Container {
+function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal: readonly string[] | null = null, lights?: LightObj[], onSprite?: (part: Part, sp: Sprite) => void, turns?: TurnObj[]): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   c.addChild(sprites); // content sprites + label on their own, so fog of war can fade them out of a room that leaves view
@@ -721,8 +744,10 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
   }
   for (const part of cell.content) {
     if (!hasArt(part.name)) continue;
+    if (part.turn && !turns && part.turn.i > 0) continue; // a multi-boss room drawn still (leaving view): its first boss only
+    let shadow: Graphics | undefined;
     if (part.shadow) { // room-types-17: the floor shadow under an object standing straight on the floor
-      const g = new Graphics();
+      const g = shadow = new Graphics();
       for (const r of groundShadow(part)) g.rect(r.x, r.y, r.w, r.h);
       g.fill({ color: 0x000000, alpha: GROUND_SHADOW_ALPHA });
       g.tint = darken(0xffffff, dim);
@@ -731,7 +756,8 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
     const sp = partSprite(part); // animated when the part has frames (a known mimic breathing, room-types-05)
     sp.position.set(part.x, part.y);
     if (part.alpha !== undefined) sp.alpha = part.alpha; // a ghost room boss (task-pool-04)
-    sp.tint = part.dim ? darken(darken(0xffffff, 1 - part.dim), dim) : darken(0xffffff, dim); // a multi-boss room's back bosses (task-pool-04)
+    sp.tint = darken(0xffffff, dim);
+    if (part.turn && turns) turns.push({ sp, shadow, turn: part.turn, alpha: part.alpha ?? 1, dim, offset: (Math.abs(o.x * 7 + o.y * 13) % 5) * 900 }); // task-pool-04: takes its turn (turnTicker); rooms are out of step
     sprites.addChild(sp);
     onSprite?.(part, sp);
   }
@@ -911,6 +937,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   scene.lightObjs = [];
   scene.trickleObjs = [];
   scene.scarabObjs = [];
+  scene.turnObjs = [];
   scene.moteObjs = [];
   scene.hoverObjs = [];
   for (const l of fogPrev.values()) l.mist?.destroy();
@@ -1067,7 +1094,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           if (part.name.startsWith('content_chest')) scene.chests.set(r.id, { x: o.x + part.x, y: o.y + part.y, w: part.w, h: part.h, sprite: sp, name: part.name }); // anim-01-chest-open
           if (part.shaft) { const g = new Graphics(); sp.parent?.addChild(g); scene.moteObjs.push({ g, tint: darken(0xffffff, dim) }); } // board-hd-06: dust over the rope
         };
-        const cell = roomContent(o, dim, mc, sprites, r.portal ? BOSS_PORTAL.ring : r.kind === 'ancient-portal' ? ancientPortalFrames(lab.theme, r.portalPair) : null, scene.lightObjs, onChest); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
+        const cell = roomContent(o, dim, mc, sprites, r.portal ? BOSS_PORTAL.ring : r.kind === 'ancient-portal' ? ancientPortalFrames(lab.theme, r.portalPair) : null, scene.lightObjs, onChest, scene.turnObjs); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
         makeInteractive(cell, r);
         contents.addChild(cell);
       }

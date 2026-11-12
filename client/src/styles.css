@@ -281,10 +281,6 @@ button.secondary:hover { background: #4a3826; }
 .hud-pet .hud-label { color: #a8987a; }
 .hud-pet .hud-osrs-icon img { opacity: 0.75; }
 /* multi-room-02 (owner 2026-11-02, look B): a section per boss in a multi-boss room — a header with the boss's check box, name and pet icon */
-/* task-pool-04 mock (&bossart=1): the boss's room sprite at the top of its section, on a darker inset; dimmed when its part is done */
-.hud-boss-art { display: flex; justify-content: center; align-items: flex-end; background: #1e1712; border: 2px solid #3d3128; margin: 4px 0 2px; padding: 6px 0 4px; }
-.hud-boss-art canvas { image-rendering: pixelated; display: block; }
-.hud-boss-section.is-done .hud-boss-art canvas { opacity: 0.45; }
 .hud-boss { display: flex; align-items: center; gap: 6px; color: #8a7a5a; font-size: 20px; min-width: 0; }
 .hud-boss .hud-check { color: #5a4632; }
 .hud-boss-section.is-done .hud-boss { color: #a9b86a; }

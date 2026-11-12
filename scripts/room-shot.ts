@@ -37,7 +37,8 @@ const draw = (p: Part) => {
   const f = frames[p.name]?.frame, atlas = frames[p.name]?.sheet;
   if (!f || !atlas) return;
   const w = p.ox === undefined && p.oy === undefined ? f.w : p.w, h = p.ox === undefined && p.oy === undefined ? f.h : p.h;
-  blit(atlas, f.x + (p.ox ?? 0), f.y + (p.oy ?? 0), w, h, p.x, p.y, 1, p.dim ?? 0);
+  if (p.turn && p.turn.i > 0) return; // a multi-boss room's still: the first boss (the others take their turn on the live board)
+  blit(atlas, f.x + (p.ox ?? 0), f.y + (p.oy ?? 0), w, h, p.x, p.y);
 };
 const doors = { north: true, east: true, south: true, west: true };
 const spec = { ...doors, floorVariant: floorVariantFor(key, FLOORS.filter((n) => available.includes(n))) ?? FLOORS[0]! };

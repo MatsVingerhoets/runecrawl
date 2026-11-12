@@ -390,7 +390,11 @@ export function App() {
       );
     }
     const shown = scene === 'content' ? contentSceneView : scene === 'special' ? specialSceneView : scene === 'barrier' ? barrierSceneView : scene === 'portal' ? portalSceneView : scene === 'intel' ? intelSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
-    const view = unlocked ? { ...shown, edges: shown.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : shown;
+    // dev: `pools=mzv,myg,mhb` gives the scene's task rooms those pool ids in order — any pool boss / multi-boss room on the live board (task-pool-04)
+    const poolsParam = new URLSearchParams(window.location.search).get('pools')?.split(',').filter(Boolean) ?? [];
+    let poolAt = 0;
+    const pooled = poolsParam.length ? { ...shown, rooms: shown.rooms.map((r) => (r.kind === 'task' && r.task && poolAt < poolsParam.length ? { ...r, task: { ...r.task, pool: `${poolsParam[poolAt++]}#1` } } : r)) } : shown;
+    const view = unlocked ? { ...pooled, edges: pooled.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : pooled;
     // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures
     const itemsParam = new URLSearchParams(window.location.search).get('items');
     const sampleInventory = itemsParam ? Object.fromEntries(itemsParam.split(',').filter(Boolean).map((id) => [id, 1])) : { 'rune:vault': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 };
