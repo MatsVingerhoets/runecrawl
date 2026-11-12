@@ -92,6 +92,7 @@ function BossSection({ boss, lines }: { boss: string; lines: TaskLine[] }) {
   const done = lines.every((l) => l.done), pets = lines.find((l) => l.pets)?.pets ?? [], petGot = lines.some((l) => l.petGot);
   return (
     <span className={`hud-group hud-pick hud-boss-section${done ? ' is-done' : ''}`}>
+      {BOSS_ART_MOCK && BOSS_ART_KEY[boss] && <BossArt boss={BOSS_ART_KEY[boss]!} />}
       <span className="hud-boss">
         <CheckBox done={done} /><span className="hud-boss-name">{boss}</span>
         {pets.length > 0 && (
@@ -101,6 +102,37 @@ function BossSection({ boss, lines }: { boss: string; lines: TaskLine[] }) {
       {lines.map((l, i) => <Line key={i} l={l} />)}
     </span>
   );
+}
+
+/**
+ * task-pool-04 MOCK (owner 2026-11-12: boss sprites in the card — "can you create a mock for this i need to see it"): the
+ * boss's own room sprite and idle at the top of its section of a multi-boss card, at 1×, dimmed once its part is done.
+ * Only with `&bossart=1` in the URL; the name → sprite map is the mock's (the real thing would carry the pool's boss key).
+ */
+const BOSS_ART_MOCK = typeof location !== 'undefined' && new URLSearchParams(location.search).has('bossart');
+const BOSS_ART_KEY: Record<string, string> = { Zulrah: 'zulrah', Vorkath: 'vorkath', Artio: 'bears', Spindel: 'spiders', "Calvar'ion": 'skeletons' };
+type BossAtlas = { img: HTMLImageElement; frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> };
+let bossAtlas: Promise<BossAtlas> | undefined;
+const loadBossAtlas = () => (bossAtlas ??= Promise.all([
+  new Promise<HTMLImageElement>((ok) => { const img = new Image(); img.onload = () => ok(img); img.src = '/tiles/bosses.png'; }),
+  fetch('/tiles/bosses.json').then((r) => r.json()),
+]).then(([img, json]) => ({ img, frames: json.frames })));
+function BossArt({ boss }: { boss: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | undefined, off = false;
+    void loadBossAtlas().then(({ img, frames }) => {
+      const cv = ref.current, at = (n: number) => frames[`enemy_${boss}_f${String(n).padStart(2, '0')}`]?.frame, first = at(0);
+      if (off || !cv || !first) return;
+      let count = 0; while (at(count)) count++;
+      cv.width = first.w; cv.height = first.h;
+      const g = cv.getContext('2d')!; let n = 0;
+      const draw = () => { const f = at(n++ % count)!; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); };
+      draw(); timer = setInterval(draw, 1000 / 6);
+    });
+    return () => { off = true; if (timer) clearInterval(timer); };
+  }, [boss]);
+  return <span className="hud-boss-art" aria-hidden><canvas ref={ref} /></span>;
 }
 
 /** An item's OSRS inventory icon from the wiki (scripts/osrs-icons.ts), centred in a 32-px box at 1×; a line of several
