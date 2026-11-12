@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { enemySpriteFor } from './enemies';
-import { CONTENT, roomBossFrames } from './roomKit';
+import { CONTENT, MULTI_BACK_DIM, configParts, resolveContent, roomBossFrames } from './roomKit';
+import { MULTI_ROOM_LAYOUT } from './multiRooms';
 
 describe('enemySpriteFor (task-pool-04)', () => {
   it("a pool task shows its boss, by the pool id's boss key", () => {
@@ -58,8 +59,31 @@ describe('enemySpriteFor (task-pool-04)', () => {
   });
   it('bosses without art yet and multi-boss rooms show none; the old placeholder monsters still read the title', () => {
     expect(enemySpriteFor({ title: 'Nex: 3 Nex uniques', pool: 'nex#1' })).toBeUndefined();
-    expect(enemySpriteFor({ title: "Zulrah + Vorkath: a Zulrah unique and 2 Vorkath's heads", pool: 'mzv#1' })).toBeUndefined();
+    expect(enemySpriteFor({ title: "Zulrah + Vorkath: a Zulrah unique and 2 Vorkath's heads", pool: 'mzv#1' })).toBe('multi_mzv'); // option D: all its bosses in the room
+    expect(enemySpriteFor({ title: 'Titans + Chaos Elemental', pool: 'mte#1' })).toBe('enemy_titans_f00'); // only one boss has art
     expect(enemySpriteFor({ title: 'Skeletons: 5 Bones' })).toBe('enemy_skeleton_01');
     expect(enemySpriteFor(undefined)).toBeUndefined();
+  });
+});
+
+describe('multi-boss rooms (task-pool-04, option D)', () => {
+  const size = (key: string) => CONTENT[roomBossFrames(key)[0]!]!;
+  it('every laid-out boss has art, one stands in front, and the group stays inside 120 px', () => {
+    for (const [id, bosses] of Object.entries(MULTI_ROOM_LAYOUT)) {
+      expect(bosses.length, id).toBeGreaterThan(1);
+      expect(bosses.filter((b) => !b.back), id).toHaveLength(1);
+      expect(bosses.at(-1)!.back, id).toBeUndefined(); // the front one is drawn last
+      for (const b of bosses) expect(CONTENT[roomBossFrames(b.key)[0]!], id + ' ' + b.key).toBeDefined();
+      const left = Math.min(...bosses.map((b) => b.cx - size(b.key).w / 2)), right = Math.max(...bosses.map((b) => b.cx + size(b.key).w / 2));
+      expect(right - left, id).toBeLessThanOrEqual(121);
+    }
+  });
+  it('draws the back bosses first and dimmed, the front one last on its own contact point', () => {
+    const names = MULTI_ROOM_LAYOUT.mdg!.map((b) => roomBossFrames(b.key)[0]!);
+    const parts = configParts(resolveContent({ kind: 'task', enemy: 'multi_mdg' }, names));
+    expect(parts.map((p) => p.name)).toEqual(names);
+    expect(parts.map((p) => p.dim)).toEqual([MULTI_BACK_DIM, undefined]);
+    expect(parts.at(-1)!.y + parts.at(-1)!.h).toBe(MULTI_ROOM_LAYOUT.mdg!.at(-1)!.cy);
+    expect(resolveContent({ kind: 'task', enemy: 'multi_mdg' }, names.slice(1)).enemy).toBeUndefined(); // a boss's art missing: no group
   });
 });

@@ -24,20 +24,20 @@ const canvas = new PNG({ width: CELL, height: CELL + TOP });
 canvas.data.fill(0);
 for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
 
-const blit = (src: PNG, sx: number, sy: number, w: number, h: number, dx: number, dy: number, scale = 1) => {
+const blit = (src: PNG, sx: number, sy: number, w: number, h: number, dx: number, dy: number, scale = 1, dim = 0) => { // dim: a multi-boss room's back bosses (Part.dim)
   for (let y = 0; y < h * scale; y++) for (let x = 0; x < w * scale; x++) {
     const tx = dx + x, ty = dy + y;
     if (tx < 0 || ty < -TOP || tx >= CELL || ty >= CELL) continue;
     const s = ((sy + Math.floor(y / scale)) * src.width + sx + Math.floor(x / scale)) * 4, d = ((ty + TOP) * CELL + tx) * 4;
     const a = src.data[s + 3] / 255;
-    for (let c = 0; c < 3; c++) canvas.data[d + c] = Math.round(src.data[s + c] * a + canvas.data[d + c] * (1 - a));
+    for (let c = 0; c < 3; c++) canvas.data[d + c] = Math.round(src.data[s + c] * (1 - dim) * a + canvas.data[d + c] * (1 - a));
   }
 };
 const draw = (p: Part) => {
   const f = frames[p.name]?.frame, atlas = frames[p.name]?.sheet;
   if (!f || !atlas) return;
   const w = p.ox === undefined && p.oy === undefined ? f.w : p.w, h = p.ox === undefined && p.oy === undefined ? f.h : p.h;
-  blit(atlas, f.x + (p.ox ?? 0), f.y + (p.oy ?? 0), w, h, p.x, p.y);
+  blit(atlas, f.x + (p.ox ?? 0), f.y + (p.oy ?? 0), w, h, p.x, p.y, 1, p.dim ?? 0);
 };
 const doors = { north: true, east: true, south: true, west: true };
 const spec = { ...doors, floorVariant: floorVariantFor(key, FLOORS.filter((n) => available.includes(n))) ?? FLOORS[0]! };
