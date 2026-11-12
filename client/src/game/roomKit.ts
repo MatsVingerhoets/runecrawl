@@ -306,6 +306,10 @@ export const WARDEN_IDLE = { frames: Array.from({ length: 8 }, (_, i) => `boss_w
  * her final spider form — RD still take 3 at 52 % (104 × 96) and RD's raw idle (PROMPTS 235–238). Frames are 128 × 120 with
  * the still at (12, 12). */
 export const VERZIK_IDLE = { frames: Array.from({ length: 8 }, (_, i) => `boss_verzik_01_idle_f${i}`), fps: 6, w: 128, h: 120, axis: 64, bottom: 109 } as const;
+/** board-plates-and-bosses (owner 2026-11-12: "we need to looks more to the olmlet", then "a is really good. and 52%"): the
+ * Great Olm, the CoX end boss, as a whole standing creature after the Olmlet — RD still at 52 % (80 × 106) and RD's raw idle
+ * (PROMPTS 239–241). Frames are 104 × 128 with the still at (12, 12). */
+export const OLM_IDLE = { frames: Array.from({ length: 8 }, (_, i) => `boss_olm_01_idle_f${i}`), fps: 6, w: 104, h: 128, axis: 52, bottom: 116 } as const;
 /** An end boss with HD art: its still, its idle (frame size, the sprite's centre column `axis` and lowest row `bottom` inside a
  * frame), and how it is on the dais — hovering like the Warden (the default), or standing on its legs over one soft oval
  * (`stands`: the oval's radii, alpha and centre `dy` px from the contact line; the boss shadow rule). `defeat`: it has the
@@ -314,6 +318,7 @@ export interface BossHd { still: string; idle: { frames: readonly string[]; fps:
 /** Bosses with HD art (board-hd-08): drawn as the HD still / idle on the dais while sealed; themes without art show an empty dais. */
 export const BOSS_HD: Partial<Record<LabyrinthTheme, BossHd>> = {
   toa: { still: 'boss_warden_02', idle: WARDEN_IDLE, defeat: true },
+  cox: { still: 'boss_olm_01', idle: OLM_IDLE, stands: { rx: 38, ry: 7, alpha: 0.6, dy: -4 } },
   tob: { still: 'boss_verzik_01', idle: VERZIK_IDLE, stands: { rx: 50, ry: 8, alpha: 0.6, dy: -5 } },
 };
 export const WARDEN_HOVER = { lift: 6, periodMs: 2000, rest: 10, shadow: { rx: 28, ry: 5, alpha: 0.75, dy: -6 } } as const;

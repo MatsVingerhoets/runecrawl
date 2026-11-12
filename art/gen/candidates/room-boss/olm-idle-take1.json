@@ -1,0 +1,11 @@
+{
+ "prompt": "A huge white salamander-dragon with green crystals on its shoulders standing upright, breathing slowly and menacingly: its chest and belly rise and fall a little, its head dips slightly and the jaw opens and closes a little, the tip of its tail curls slowly; both feet stay planted in the same place, the body does not move sideways, same size and colours, the body stays white",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 104,
+ "height": 130,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@olm-anim-in.png",
+ "input_palette": "@olm-anim-palette.png"
+}

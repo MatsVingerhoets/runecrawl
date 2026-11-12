@@ -15,3 +15,5 @@ Acceptance criteria:
 - [ ] Screenshot approved by the owner; console clean
 
 2026-11-12: Tumeken's Warden has been on the dais since board-hd-08 (`BOSS_HD.toa`). Verzik Vitur (final spider form) added: RD still take 3 at 52 % (owner: "i like 52 more"), RD idle, standing on the dais with her own shadow — `BOSS_HD.tob`, `scripts/end-boss-install.mjs`, PROMPTS 235–238. Still open for her: the owner's verdict on the idle, a defeat animation. Great Olm is next.
+
+2026-11-12 (later): Great Olm added as a whole standing creature after the Olmlet (owner: the rock mound did not fit the room; "a is really good. and 52%") — RD still + idle, `BOSS_HD.cox`, PROMPTS 239–241. All three boss sprites now stand on their dais. Open: the owner's verdict on Olm's idle; defeat animations for Verzik and Olm.
