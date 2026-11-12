@@ -1,0 +1,11 @@
+{
+ "prompt": "A floating grey cloud monster with four purple tentacles, hovering in place, a seamless loop: the purple tentacles sway a little and return to exactly where they started, so the last frame flows back into the first frame; the grey cloud puffs swell and shrink a little; the cloud stays grey and the tentacles stay purple, it does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 118,
+ "height": 68,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@chaosele-anim-in.png",
+ "input_palette": "@chaosele-anim-palette.png"
+}
