@@ -1,0 +1,15 @@
+{
+ "prompt": "Verzik Vitur in her final spider form from Old School RuneScape, as in the reference render: the whole creature seen from the front, a pale lilac-grey woman's upper body wearing a light blue top that covers her chest, a sneering face with two glowing red eyes, clawed hands on a big light blue segmented belly, a huge purple egg-shaped spider abdomen behind her with a dark grey rim and olive spikes, on it a bright yellow crest shaped like an arrowhead pointing up above her head, eight long dark grey pointed spider legs spread wide. All eight leg tips and the top of the abdomen fully inside the image, empty space on every side. Do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters, nothing touching the edges; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 208,
+ "height": 192,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-verzik.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
