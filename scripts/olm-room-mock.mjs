@@ -2,9 +2,12 @@
 // the Olm room's back wall — RD's plain wall block (olm-wall-crystal-take1, came back without crystals) on the three panel
 // spots, with the crystal clusters cut out of the whole-room concept (olm-room-edit1, far too loud as drawn) toned to the
 // Great Olm's own crystal greens × DIM. A mock to judge the direction, not final art.
-// Usage: node scripts/olm-room-mock.mjs <out.png> [dim = 0.6]
+// FOOT=1 (owner on v1: "the crystals look very weird like their floating"): the clusters stand on the FLOOR at the foot of
+// the wall with a ground shadow, in front of the plain blocks, instead of being pasted flat on the wall face.
+// Usage: [FOOT=1] node scripts/olm-room-mock.mjs <out.png> [dim = 0.6]
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
+const FOOT = !!process.env.FOOT;
 const [out, dimArg = '0.6'] = process.argv.slice(2), DIM = +dimArg, D = 'art/gen/candidates/olm-room/';
 const rd = (f) => PNG.sync.read(fs.readFileSync(f));
 const inp = rd(D + 'olm-room-edit-input.png'), block = rd(D + 'olm-wall-crystal-take1-0.png'), con = rd(D + 'olm-room-edit1.png'), olm = rd('art/gen/boss_olm_01.png');
@@ -17,11 +20,13 @@ const SPOTS = [15, 60, 109], CLUSTERS = [[18, 27, 30, 38], [111, 35, 28, 33], [1
 SPOTS.forEach((sx, n) => {
   PNG.bitblt(block, after, 0, 0, 32, 34, sx, 23);
   const [cx, cy, cw, ch] = CLUSTERS[n], flip = n === 2;
+  const base = FOOT ? 72 : 23 + 34 + 2, ox = FOOT ? [-6, 2, 7][n] : 0; // FOOT: bottoms on the floor just below the wall, off the block centres
+  if (FOOT) for (let y = -2; y <= 2; y++) { const half = Math.round((cw / 2 + 1) * Math.sqrt(1 - (y / 2.5) ** 2)); for (let x = -half; x <= half; x++) { const j = ((base - 2 + y) * 184 + sx + 16 + ox + x) * 4; for (let c = 0; c < 3; c++) after.data[j + c] = Math.round(after.data[j + c] * 0.55); } }
   let lo = 255, hi = 0; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = ((cy + y) * 184 + cx + x) * 4; if (isGreen(con, i)) { const l = lum(con.data[i], con.data[i + 1], con.data[i + 2]); lo = Math.min(lo, l); hi = Math.max(hi, l); } }
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
     const i = ((cy + y) * 184 + cx + x) * 4; if (!isGreen(con, i)) continue;
     const t = (lum(con.data[i], con.data[i + 1], con.data[i + 2]) - lo) / Math.max(1, hi - lo), c = greens[Math.min(greens.length - 1, Math.floor(t * greens.length))];
-    const dx = sx + 16 - Math.floor(cw / 2) + (flip ? cw - 1 - x : x), dy = 23 + 34 - ch + 2 + y; if (dy < 20 || dy > 60) continue;
+    const dx = sx + 16 + ox - Math.floor(cw / 2) + (flip ? cw - 1 - x : x), dy = base - ch + y; if (dy < 20 || dy > (FOOT ? 76 : 60)) continue;
     after.data.set([Math.round(c[0] * DIM), Math.round(c[1] * DIM), Math.round(c[2] * DIM), 255], (dy * 184 + dx) * 4);
   }
 });
