@@ -1,0 +1,12 @@
+{
+ "prompt": "this same calm, sparse gothic throne room, left half, redrawn exactly as in the reference with the same layout, size, flat top-down view and dark red-brown stone: the back wall with its row of pointed arch niches, the doorway at the right edge, the small stepped stone dais, the dark red carpet, the round stone columns with a little spider web, the web in the top left corner, the brick floor, the side wall. Only three changes: 1) the top of the dais is completely empty, no candles on it; 2) one tall iron candelabra stands on the floor to the left of the dais, clear of it, with three small purple flames and a faint soft purple glow on the floor around it; 3) the two arch niches nearest the doorway glow faintly purple inside, and the carpet has a thin dark purple border. Nothing else purple. Uncluttered, no figures, no characters",
+ "prompt_style": "rd_pro__topdown",
+ "width": 184,
+ "height": 256,
+ "num_images": 1,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@verzik-concept2-0.png"
+ ],
+ "input_palette": "@verzik-palette.png"
+}
