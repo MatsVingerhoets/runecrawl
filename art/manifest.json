@@ -11031,6 +11031,267 @@
       "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 16 of 16, 128 × 128, feet on row 120."
     },
     {
+      "name": "boss_wall_top_cox",
+      "file": "boss_wall_top_cox.png",
+      "w": 336,
+      "h": 76,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the back wall as seen in a CoX room: plain blocks instead of the emblem panels, the gate an open passage (the crystal seals it)."
+    },
+    {
+      "name": "boss_cox_crystal_big",
+      "file": "boss_cox_crystal_big.png",
+      "w": 22,
+      "h": 30,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: a big floor crystal cluster (RD, PROMPTS 258–259)."
+    },
+    {
+      "name": "boss_cox_crystal_small",
+      "file": "boss_cox_crystal_small.png",
+      "w": 13,
+      "h": 14,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: a small floor crystal cluster (RD, PROMPTS 258–259)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f00",
+      "file": "boss_cox_crystal_door_f00.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 1 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f01",
+      "file": "boss_cox_crystal_door_f01.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 2 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f02",
+      "file": "boss_cox_crystal_door_f02.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 3 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f03",
+      "file": "boss_cox_crystal_door_f03.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 4 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f04",
+      "file": "boss_cox_crystal_door_f04.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 5 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f05",
+      "file": "boss_cox_crystal_door_f05.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 6 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f06",
+      "file": "boss_cox_crystal_door_f06.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 7 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f07",
+      "file": "boss_cox_crystal_door_f07.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 8 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f08",
+      "file": "boss_cox_crystal_door_f08.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 9 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f09",
+      "file": "boss_cox_crystal_door_f09.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 10 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f10",
+      "file": "boss_cox_crystal_door_f10.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 11 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f11",
+      "file": "boss_cox_crystal_door_f11.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 12 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f12",
+      "file": "boss_cox_crystal_door_f12.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 13 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f13",
+      "file": "boss_cox_crystal_door_f13.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 14 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f14",
+      "file": "boss_cox_crystal_door_f14.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 15 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f15",
+      "file": "boss_cox_crystal_door_f15.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 16 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_crystal_door_f16",
+      "file": "boss_cox_crystal_door_f16.png",
+      "w": 64,
+      "h": 64,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 17 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+    },
+    {
+      "name": "boss_cox_glow",
+      "file": "boss_cox_glow.png",
+      "w": 48,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: a soft green light in six flat steps: the crystals waking when Olm dies."
+    },
+    {
+      "name": "boss_cox_glow_f0",
+      "file": "boss_cox_glow_f0.png",
+      "w": 48,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal lights' slow pulse, frame 1 of 8."
+    },
+    {
+      "name": "boss_cox_glow_f1",
+      "file": "boss_cox_glow_f1.png",
+      "w": 48,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal lights' slow pulse, frame 2 of 8."
+    },
+    {
+      "name": "boss_cox_glow_f2",
+      "file": "boss_cox_glow_f2.png",
+      "w": 48,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal lights' slow pulse, frame 3 of 8."
+    },
+    {
+      "name": "boss_cox_glow_f3",
+      "file": "boss_cox_glow_f3.png",
+      "w": 48,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal lights' slow pulse, frame 4 of 8."
+    },
+    {
+      "name": "boss_cox_glow_f4",
+      "file": "boss_cox_glow_f4.png",
+      "w": 48,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal lights' slow pulse, frame 5 of 8."
+    },
+    {
+      "name": "boss_cox_glow_f5",
+      "file": "boss_cox_glow_f5.png",
+      "w": 48,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal lights' slow pulse, frame 6 of 8."
+    },
+    {
+      "name": "boss_cox_glow_f6",
+      "file": "boss_cox_glow_f6.png",
+      "w": 48,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal lights' slow pulse, frame 7 of 8."
+    },
+    {
+      "name": "boss_cox_glow_f7",
+      "file": "boss_cox_glow_f7.png",
+      "w": 48,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "olm-boss-room: the crystal lights' slow pulse, frame 8 of 8."
+    },
+    {
       "name": "boss_verzik_01",
       "file": "boss_verzik_01.png",
       "w": 104,

@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
-import { MULTI_TURN, multiTurnAt, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { MULTI_TURN, multiTurnAt, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -173,6 +173,8 @@ interface DoorObj {
   slab: Sprite;
   /** the emblem glows (board-hd-08), each `lead` ms ahead of the eyes; `flash` = a second layer over its glow that
    * thickens it at the flicker's peaks (no additive blend: it leaks in Pixi) */
+  /** the exit's frames, sealed → open (the theme's own: the Egyptian gate, Olm's crystal) */
+  frames: readonly string[];
   glows: { flare: Sprite; flash: Sprite; lead: number }[];
   /** one-shot effects already spawned: the jolt's dust burst, the settle puff */
   burst: boolean; puff: boolean;
@@ -441,7 +443,7 @@ function doorTicker(scene: Scene) {
       if (d.room.destroyed) continue;
       const t = frozen ?? now - d.start;
       const at = exitDoorAt(t);
-      d.slab.texture = tex(EXIT_DOOR_FRAMES[at.frame]!);
+      d.slab.texture = tex(d.frames[at.frame]!);
       for (const g of d.glows) { const e = exitDoorAt(t + g.lead); g.flare.alpha = e.flare; g.flash.alpha = e.flash; }
       if (d.defeat && !d.defeat.sprite.destroyed) { if ('dies' in d.defeat) drawDies(d.defeat, t); else drawDefeat(d.defeat, t); }
       d.room.position.set(d.home.x + at.offset.x, d.home.y + at.offset.y); // whole screen px: jolt, rumble, settle thud
@@ -816,17 +818,17 @@ const partSprite = (part: Part): Sprite => {
 };
 
 /** The standalone boss room (boss-teleport 3): 2 × 2 cells of the same kit parts, no doors. */
-function bossRoom(o: { x: number; y: number }, floor: string, key: string, tint = 0xffffff, door: ExitDoorState = 'sealed'): Container {
+function bossRoom(o: { x: number; y: number }, floor: string, key: string, tint = 0xffffff, door: ExitDoorState = 'sealed', style: BossRoomStyle = BOSS_ROOM_DEFAULT): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   const base = new Graphics();
   base.rect(0, 0, BOSS_SIZE, BOSS_SIZE).fill({ color: WALL_PLACEHOLDER });
   c.addChild(base);
-  for (const part of bossRoomParts(floor, undefined, door)) {
+  for (const part of bossRoomParts(floor, undefined, door, style)) {
     if (!hasArt(part.name)) continue;
     const p = partSprite(part);
     p.position.set(part.x, part.y);
-    p.tint = tint;
+    p.tint = part.untinted ? 0xffffff : tint; // a theme's own parts are authored as seen (olm-boss-room)
     p.label = part.name; // the exit door's frames go right over the back wall
     c.addChild(p);
   }
@@ -1171,7 +1173,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     scene.doors.set(doorKey, { state: doorNow, ...(doorStart !== undefined ? { start: doorStart } : {}) });
     const doorFrozen = import.meta.env.DEV && (window as unknown as { __doorFreeze?: number }).__doorFreeze !== undefined; // dev captures
     const opening = doorNow === 'open' && doorStart !== undefined && (doorFrozen || now - doorStart < EXIT_DOOR_MS + DUST_LIFE);
-    const bossC = bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme], opening ? 'opening' : doorNow);
+const style = hasArt(bossRoomStyle(lab.theme).wall) ? bossRoomStyle(lab.theme) : BOSS_ROOM_DEFAULT; // the theme's own boss room (Olm's crystals), once its art is there
+        const bossC = bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme], opening ? 'opening' : doorNow, style);
     rooms.addChild(bossC);
     // the boss on the dais (boss-teleport 5): a dark silhouette under the veil until the team arrives (owner, option B —
     // something big waits there, no details), hovering and breathing while it is fought; beaten, its core overloads and
@@ -1227,26 +1230,28 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       veil.addChild(g);
       scene.fog.veilObjs.push({ g, key, tweens: scene.fog.veils });
     }
-    if (opening && EXIT_DOOR_FRAMES.every((n) => hasArt(n))) {
-      const slab = sprite(EXIT_DOOR_FRAMES[0]!);
-      slab.position.set(BOSS_DOOR.x, BOSS_DOOR.y);
-      slab.tint = KIT_TINT[lab.theme];
-      const wallTop = bossC.getChildByLabel('boss_wall_top_03');
+    if (opening && style.door.frames.every((n) => hasArt(n))) {
+      const ownTint = style.untinted ? 0xffffff : KIT_TINT[lab.theme];
+      const slab = sprite(style.door.frames[0]!);
+      slab.position.set(style.door.rect.x, style.door.rect.y);
+      slab.tint = ownTint;
+      const wallTop = bossC.getChildByLabel(style.wall);
       bossC.addChildAt(slab, wallTop ? bossC.getChildIndex(wallTop) + 1 : bossC.children.length); // on the wall, under the sides and the boss
       // the emblems wake in a cascade toward the gate: each sputters on, then a second layer at the peaks (board-hd-08)
-      const glows = EMBLEM_GLOWS.filter((g) => hasArt(g.name)).map((g) => {
+      const glows = style.glows.filter((g) => hasArt(g.name)).map((g) => {
         const [flare, flash] = [sprite(g.name), sprite(g.name)];
         for (const s of [flare, flash]) {
           s.position.set(g.rect.x, g.rect.y);
           s.alpha = 0;
-          s.tint = KIT_TINT[lab.theme];
-          bossC.addChildAt(s, bossC.getChildIndex(slab) + 1);
+          s.tint = ownTint;
+          if (style.untinted) bossC.addChild(s); // over the theme's own decoration (the crystals), which stands in front of the wall
+          else bossC.addChildAt(s, bossC.getChildIndex(slab) + 1);
         }
         return { flare, flash, lead: g.lead };
       });
       const dust = new Container();
       bossC.addChild(dust);
-      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, glows, burst: false, puff: false, defeat, dust, motes: [], lastSpawn: 0 });
+      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, frames: style.door.frames, glows, burst: false, puff: false, defeat, dust, motes: [], lastSpawn: 0 });
     }
     const alc = new Container();
     alc.position.set(a.x, a.y);

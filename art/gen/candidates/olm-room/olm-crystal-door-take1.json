@@ -1,0 +1,11 @@
+{
+ "prompt": "One huge single green crystal standing upright, a broad heavy faceted block of crystal almost as wide as it is tall with a blunt pointed top and a flat bottom, seen straight from the front, big clear facets. It is a seal that blocks a stone doorway. Deep emerald green like the crystals on the white creature in the second reference, each crystal with a dark outline, one bright edge and one shadowed side, 3 tones, no glow, no dithering. It belongs in the olive-brown stone chamber of the first reference, lit softly from the top-left. The whole thing fully inside the image, plain white background.",
+ "prompt_style": "rd_pro__default",
+ "width": 46,
+ "height": 44,
+ "num_images": 1,
+ "remove_bg": true,
+ "bypass_prompt_expansion": true,
+ "input_palette": "@olm-room-palette.png",
+ "reference_images": ["@olm-room-edit-input.png", "@../../boss_olm_01.png"]
+}

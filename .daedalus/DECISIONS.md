@@ -569,7 +569,10 @@
 - 2026-09-26 — Build in two steps: playable core first, then remaining gimmicks — all ready before the first event.
 - 2026-09-26 — Stack: TS monorepo, React/Vite/PixiJS client, Fastify/WS server, Postgres/Drizzle, Keycloak OIDC + Keycloakify, Vitest/Playwright, GitHub Actions.
 - 2026-09-26 — Art: CC0 tileset + OSRS wiki images + code-drawn effects (no hand-drawn art available); a pixel artist can swap the tileset later.
-- 2026-09-26 — Runémon is a separate project, not part of runecrawl.## 2026-11-05 — Room boss stills: always a wide 2× canvas, colour/part wording
+- 2026-09-26 — Runémon is a separate project, not part of runecrawl.## 2026-11-13 — Each end boss room gets its own interior via a per-theme `BossRoomStyle`; walls and floor stay shared
+Owner: the CoX/ToB boss rooms were "just a dupe" of the Egyptian one; "keep the walls and floors since every room uses these … the interior and decoration of the walls and other stuff can be different". `bossRoomParts` takes a `BossRoomStyle` (back-wall art, exit-door frames + rect, death glows, lights, extras); themes without one fall back to the Egyptian default. A theme's own parts are authored in SEEN colours (raw × the theme's kit tint) and flagged `untinted`, so RD can work from a capture of the real room. Rule from the owner's "floating" remark: decoration grows from the floor or a ledge, never pasted on the flat wall face.
+
+## 2026-11-05 — Room boss stills: always a wide 2× canvas, colour/part wording
 Batch 5 took four rounds: the size rule gave tall bosses narrow canvases (Dharok 48, Dusk 72, Sire 80 px), and RD cut and squeezed them; texture words ("muscular", "fur", "scaly") pushed realism; `rd_pro__pixelate` copies the 3D render without outline; swapping a style reference for an approved boss did not help. The default recipe on 104–128 × 112 canvases (and the owner's own pictures for the Sire and Dusk's combined form) came out right ("these are fucking great"). `room-boss-render.mjs` now always draws at 2× and never narrower than 104.
 
 

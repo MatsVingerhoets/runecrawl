@@ -1,0 +1,11 @@
+{
+ "prompt": "A small cluster of three short sharp green crystals growing straight up out of a stone floor, seen from the front and slightly from above, with a little broken stone rubble at the base. Deep emerald green like the crystals on the white creature in the second reference, each crystal with a dark outline, one bright edge and one shadowed side, 3 tones, no glow, no dithering. It belongs in the olive-brown stone chamber of the first reference, lit softly from the top-left. The whole thing fully inside the image, plain white background.",
+ "prompt_style": "rd_pro__default",
+ "width": 20,
+ "height": 22,
+ "num_images": 1,
+ "remove_bg": true,
+ "bypass_prompt_expansion": true,
+ "input_palette": "@olm-room-palette.png",
+ "reference_images": ["@olm-room-edit-input.png", "@../../boss_olm_01.png"]
+}
