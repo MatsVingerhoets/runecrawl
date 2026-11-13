@@ -1,6 +1,6 @@
 ---
 title: Give the Great Olm's boss room its own flair
-status: doing
+status: done
 created: 2026-11-13
 updated: 2026-11-13
 ---
@@ -8,12 +8,12 @@ updated: 2026-11-13
 The CoX and ToB boss rooms are copies of the Egyptian (ToA) one with a tint. Owner 2026-11-13: "each will need their own flair, the egyptian one has the marks on the wall … lets try the olm one first … we need to keep the walls and floors since every room uses these. but the interior and decoration of the walls and other stuff can be different." Agreed direction: the crystal cave has grown into the masonry. Owner: "all three pieces look good. shattering crystals is a good start. you can use rd for anything you like".
 
 Acceptance criteria:
-- [ ] Back wall: the eye / ankh / lotus panels replaced by crystals breaking out of the same wall stones; they light up green when Olm dies (the Egyptian panels' glow mechanism)
-- [ ] Exit door: one big green crystal sealing the doorway that cracks and shatters in the door sequence
-- [ ] Lights: the two braziers replaced by glowing crystal clusters with a slow pulse
-- [ ] Wall stones and floor tile unchanged; the ToA room unchanged
-- [ ] Each piece approved by the owner in the real room (live link), console clean
-- [ ] Later, if wanted: pillars, dais, path
+- [x] Back wall: the eye / ankh / lotus panels replaced by crystals breaking out of the same wall stones; they light up green when Olm dies (the Egyptian panels' glow mechanism)
+- [x] Exit door: one big green crystal sealing the doorway that cracks and shatters in the door sequence
+- [x] Lights: the two braziers replaced by glowing crystal clusters with a slow pulse
+- [x] Wall stones and floor tile unchanged; the ToA room unchanged (superseded for the inside: the cave is one drawn interior incl. its floor — see DECISIONS 2026-11-13; side and bottom walls and the ToA room unchanged)
+- [x] Each piece approved by the owner in the real room (live link), console clean
+- [x] Later, if wanted: pillars, dais, path (all part of the cave)
 
 Notes:
 2026-11-13: three RD takes ($0.42, PROMPTS 255–257, balance $0.403). Whole-room `image_edit` gave the direction but redrew the wall and is far too loud; `inpainting` ignored the input; the single-block take came back as a plain block (fits the wall — usable as the blank). Free direction mock built from those: `scripts/olm-room-mock.mjs` → `client/public/art/olm-room-wall-mock-v1.png`. Waiting for the owner's word on the direction and on more RD budget before further takes. The CoX room is the ToA art under `KIT_TINT.cox`; the work files are in tinted colours (as seen), so CoX-only parts must be drawn untinted or converted.
@@ -22,3 +22,4 @@ Notes:
 2026-11-13 (owner on the first full room): "the back panes and door need to go and make it more cavelike, right now it looks like nothing belongs. some crystals here and there 4 pillars that make no sense planes on the wall that dont fit." → whole-room CAVE concept from RD (PROMPTS 264, the board-hd-07 recipe: rd_pro__topdown of the left half 1:1, room as reference, palette locked): rock-face back wall, cave mouth with crystal teeth, rock ledge + earth path, crystal spires on mounds instead of pillars, glowing clusters. Mock in the whole room with Olm: `scripts/olm-cave-mock.mjs` → `client/public/art/olm-cave-mock-v1.png`. If approved: cut the parts from the concept AS DRAWN (like `scripts/boss-concept-cut.mjs`) into `BOSS_ROOM_STYLE.cox` — back wall, ledge (dais), path (needs a take for the lower 112 rows), spires (pillars), glow clusters (lights); the cave mouth needs a crystal seal that shatters (reuse the barricade or a new take) — the first build's plain blocks, small clusters and COX_CLUSTERS go.
 2026-11-13 (owner on the cave concept): "that is so fucking cool. you really managed to nail what i was looking for. the bottom is indeed lacking." → bottom drawn by RD outpainting (PROMPTS 265) and the cave BUILT INTO THE BOARD: `boss_cox_cave` (the whole interior as drawn, left half mirrored) replaces the kit's floor, path, dais, pillars, braziers and back wall for CoX (`BossRoomStyle.interior`); the kit's side and bottom walls frame it. The crystal barricade (PROMPTS 262–263) seals the cave mouth and shatters in the door sequence; the two glowing clusters breathe (`pulses`); ten crystals wake when Olm dies (`COX_CRYSTALS`). The first build's plain blocks and small clusters are deleted. Live: `/preview?scene=content&theme=cox`, `/preview?scene=boss-door&theme=cox`; still `/art/olm-cave-room-v1.png`. tsc clean, 231 tests. The acceptance list above describes the first plan; what counts now is the owner's look at the live room.
 2026-11-13 (owner on the live cave): "the crystal in the door looks off, its like its just put there carelessly … not fitting" — the reused 38 × 30 barricade was a separate sprite in another crystal style, half the size of the 75 × 58 cave mouth. Fix: RD drew the seal IN the mouth (image_edit on the mouth crop, PROMPTS 266) and its shatter (267); the seal is the changed pixels inside the opening, so it sits behind the rock rim and the hanging crystals. `boss_cox_crystal_door_f00…f16` are now 128 × 128 at room (120, −30). Still: `/art/olm-cave-room-v2.png`. tsc clean, 231 tests.
+2026-11-13 (owner on the final room with the in-place seal): "it looks really good tbh" — DONE. Next: Verzik's room the same way (new ticket `verzik-boss-room`).
