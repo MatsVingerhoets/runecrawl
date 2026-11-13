@@ -1,0 +1,13 @@
+{
+ "prompt": "the left half of a calm gothic throne room, flat top-down view: the design of the second reference, drawn with the stone, brightness and scale of the first reference. Floor of the same large rough stone slabs as the first reference, clearly lit, light and dark slabs with dark joints, not small bricks; the same built stone side wall on the left. Back wall along the top: dark gothic stonework with a row of pointed arch niches, the two nearest the doorway glowing purple; at the right edge the left half of a tall pointed doorway. Below it a small stepped stone dais, empty. A dark red carpet with a woven pattern and a thin purple border runs from the dais straight down along the right edge to the bottom. Two round stone columns, the upper one broken with a little spider web. One iron candelabra with purple flames on the floor left of the dais, a soft purple glow under it. One web in the top left corner. Uncluttered, no figures",
+ "prompt_style": "rd_pro__topdown",
+ "width": 184,
+ "height": 256,
+ "num_images": 1,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@verzik-ref-left.png",
+  "@verzik-concept3-0.png"
+ ],
+ "input_palette": "@verzik-palette.png"
+}
