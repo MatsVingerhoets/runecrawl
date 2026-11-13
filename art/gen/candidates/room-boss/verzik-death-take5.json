@@ -1,0 +1,10 @@
+{
+ "prompt": "the giant spider woman is defeated: her spider legs and purple abdomen shrink away and vanish, and she transforms into a dark grey vampire bat creature with red eyes and two long clawed arms raised above her head, hovering in the air, then the bat creature flies up and away out of the picture",
+ "prompt_style": "rd_advanced_animation__custom_action",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 16,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik-destroy-in.png"
+}

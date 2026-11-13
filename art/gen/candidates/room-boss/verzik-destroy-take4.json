@@ -1,0 +1,10 @@
+{
+ "prompt": "The spider woman and her eight legs collapse to the ground and shatter into many small pieces, only a low pile of dark rubble is left on the ground",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 16,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik-destroy-chain-in.png"
+}
