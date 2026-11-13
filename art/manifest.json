@@ -10887,6 +10887,150 @@
       "$comment": "board-plates-and-bosses: the Great Olm, the CoX end boss, as a whole creature after the Olmlet (owner 2026-11-12: 'a is really good. and 52%') — RD still take 1 (hip hole filled) at 52 %, RD idle take 1 raw (PROMPTS 240-241); 6 fps. RD idle frame 8 of 8, 104 × 128 with the still at (12, 12)."
     },
     {
+      "name": "boss_olm_01_die_f0",
+      "file": "boss_olm_01_die_f0.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 1 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f1",
+      "file": "boss_olm_01_die_f1.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 2 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f2",
+      "file": "boss_olm_01_die_f2.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 3 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f3",
+      "file": "boss_olm_01_die_f3.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 4 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f4",
+      "file": "boss_olm_01_die_f4.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 5 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f5",
+      "file": "boss_olm_01_die_f5.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 6 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f6",
+      "file": "boss_olm_01_die_f6.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 7 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f7",
+      "file": "boss_olm_01_die_f7.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 8 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f8",
+      "file": "boss_olm_01_die_f8.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 9 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f9",
+      "file": "boss_olm_01_die_f9.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 10 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f10",
+      "file": "boss_olm_01_die_f10.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 11 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f11",
+      "file": "boss_olm_01_die_f11.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 12 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f12",
+      "file": "boss_olm_01_die_f12.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 13 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f13",
+      "file": "boss_olm_01_die_f13.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 14 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f14",
+      "file": "boss_olm_01_die_f14.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 15 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_olm_01_die_f15",
+      "file": "boss_olm_01_die_f15.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 16 of 16, 128 × 128, feet on row 120."
+    },
+    {
       "name": "boss_verzik_01",
       "file": "boss_verzik_01.png",
       "w": 104,

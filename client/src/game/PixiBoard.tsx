@@ -324,7 +324,7 @@ function drawDies(o: DiesObj, time: number) {
   const f = diesFrameAt(time, o.frames.length), k = o.dies.shadow[f] ?? 0;
   o.sprite.texture = o.frames[f]!;
   o.shadow.visible = k > 0;
-  if (k > 0) drawHoverShadow(o.shadow, BOSS_CONTACT.x, BOSS_CONTACT.y + o.stands.dy, 0, { rx: Math.round(o.stands.rx * k), ry: Math.max(2, Math.round(o.stands.ry * k)), alpha: o.stands.alpha * k });
+  if (k > 0) drawHoverShadow(o.shadow, BOSS_CONTACT.x, BOSS_CONTACT.y + o.stands.dy, 0, { rx: Math.round(o.stands.rx * k), ry: Math.max(2, Math.round(o.stands.ry * Math.min(1, k))), alpha: o.stands.alpha * Math.min(1, k) }); // wider when it lies down, never taller or darker
 }
 function makeDefeat(room: Container, lift0: number): DefeatObj {
   const D = WARDEN_DEFEAT, rest = BOSS_CONTACT.y - WARDEN_HOVER.rest;
@@ -1207,11 +1207,12 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       const o = makeDefeat(bossC, doorStart !== undefined ? hoverLift(doorStart) : 0);
       drawDefeat(o, opening ? (doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!) : Infinity);
       if (opening) defeat = o;
-    } else if (useHd && hd.dies && hd.stands && !noBoss && opening && hd.dies.frames.every((n) => hasArt(n))) {
-      // beaten: its own defeat take plays once while the door sequence runs (Verzik flees as a bat); afterwards the dais is bare
+    } else if (useHd && hd.dies && hd.stands && !noBoss && (opening || hd.dies.rests) && hd.dies.frames.every((n) => hasArt(n))) {
+      // beaten: its own defeat take plays once while the door sequence runs (Verzik flees as a bat, Olm collapses);
+      // afterwards the dais is bare, or its remains stay (`rests`: Olm's body)
       const o = makeDies(bossC, hd.dies, hd.stands);
-      drawDies(o, doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!);
-      defeat = o;
+      drawDies(o, opening ? (doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!) : Infinity);
+      if (opening) defeat = o;
     }
     // until the team has teleported in, the boss room is blacked out like an unvisited room out of view — its shape
     // under the darker veil, no mist, nothing inside shown (owner, 2026-09-30; the server does not send it before then);
