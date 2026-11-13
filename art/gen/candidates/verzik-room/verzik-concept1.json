@@ -1,0 +1,10 @@
+{
+ "prompt": "the left half of this same boss chamber turned into the gothic throne room of a vampire spider queen, seen in the same flat top-down view, the same layout and size: the back wall along the top is now dark gothic stonework with pointed arches and tall narrow windows, no carved panels, thick white spider webs hanging in its corners; at the right edge of the back wall the left half of a tall pointed gothic doorway; below it at the right edge a low stepped stone dais covered in spider web; a worn dark red carpet running down along the right edge instead of the stone path; instead of the pillars, broken gothic columns wrapped in white spider web with pale egg sacs at their feet; a tall iron candelabra with small purple flames beside the dais; strands of web across the floor; the same dark brick floor and the same built stone side wall on the left, dark red-brown stone, soft even light, the dais is empty, no figures, no characters",
+ "prompt_style": "rd_pro__topdown",
+ "width": 184,
+ "height": 256,
+ "num_images": 1,
+ "bypass_prompt_expansion": true,
+ "reference_images": ["@verzik-ref-left.png"],
+ "input_palette": "@verzik-palette.png"
+}
