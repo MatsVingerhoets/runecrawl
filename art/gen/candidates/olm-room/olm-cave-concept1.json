@@ -1,0 +1,10 @@
+{
+ "prompt": "the left half of this same boss chamber turned into a natural crystal cave, seen in the same flat top-down view, the same layout and size: the back wall along the top is now a rough natural cave rock face, no masonry blocks, no carved panels, no door frame, with clusters of green crystals growing out of its foot; at the right edge of the back wall the left half of a dark cave mouth blocked by big green crystals; below it at the right edge a low rough rock ledge instead of the stone dais; a path of worn rock running down along the right edge; instead of the pillars, tall green crystal spires growing from rocky mounds on the floor; a glowing green crystal cluster beside the ledge; the same dark stone floor and the same built stone side wall on the left, olive-brown rock, soft even light, the ledge is empty, no figures, no characters",
+ "prompt_style": "rd_pro__topdown",
+ "width": 184,
+ "height": 256,
+ "num_images": 1,
+ "bypass_prompt_expansion": true,
+ "reference_images": ["@olm-cave-ref-left.png"],
+ "input_palette": "@olm-cave-palette.png"
+}
