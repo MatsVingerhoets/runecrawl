@@ -8,7 +8,7 @@
 // kit's own pillar (boss_pillar_03, under the tint) stands on the kit's four spots — the same pillar as in the other rooms.
 // PILLARS=gothic (owner on the kit pillars: "copying the same ones wont work since theyre made for the first room. they still
 // need to fit the new esteathic"): a gothic column RD drew IN PLACE over a kit pillar on this floor (image_edit on a 96 × 96
-// crop, PROMPTS 275; cut by its outline → verzik-pillar-cut1.png, 60 × 63 at the pillar spot − (5, 9)), mirrored on the right.
+// crop, PROMPTS 276 — take 2, a whole cap; cut by its outline → verzik-pillar-cut2.png, 60 × 63 at the pillar spot − (5, 9)), mirrored on the right.
 // Usage: [PILLARS=kit|gothic] node scripts/verzik-room-mock.mjs <tob-room-capture.png> <room x> <room y> <out-room.png>   (368 × 368, no boss)
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -29,6 +29,6 @@ for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) {
   else if (sx >= carpetX) low.data.copy(room.data, px(room, x, y), px(low, sx, y), px(low, sx, y) + 3);
 }
 if (KIT) { const pil = rd('art/gen/boss_pillar_03.png'); for (const [X, Y] of [[81, 152], [258, 152], [81, 248], [258, 248]]) for (let y = 0; y < pil.height; y++) for (let x = 0; x < pil.width; x++) { const i = px(pil, x, y); if (pil.data[i + 3] > 40) for (let c = 0; c < 3; c++) room.data[px(room, X + x, Y + y) + c] = Math.round(pil.data[i + c] * TINT[c]); } }
-if (process.env.PILLARS === 'gothic') { const col = rd(D + 'verzik-pillar-cut1.png'); for (const [X, Y] of [[81, 152], [258, 152], [81, 248], [258, 248]]) { const flip = X > 184, ox = flip ? X + 29 + 5 - col.width : X - 5; for (let y = 0; y < col.height; y++) for (let x = 0; x < col.width; x++) { const i = px(col, flip ? col.width - 1 - x : x, y); if (col.data[i + 3] > 40) col.data.copy(room.data, px(room, ox + x, Y - 9 + y), i, i + 3); } } }
+if (process.env.PILLARS === 'gothic') { const col = rd(D + 'verzik-pillar-cut2.png'); for (const [X, Y] of [[81, 152], [258, 152], [81, 248], [258, 248]]) { const flip = X > 184, ox = flip ? X + 29 + 5 - col.width : X - 5; for (let y = 0; y < col.height; y++) for (let x = 0; x < col.width; x++) { const i = px(col, flip ? col.width - 1 - x : x, y); if (col.data[i + 3] > 40) col.data.copy(room.data, px(room, ox + x, Y - 9 + y), i, i + 3); } } }
 for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) if (x < 16 || x >= R - 16 || y >= R - 16) live.data.copy(room.data, px(room, x, y), px(live, +rx + x, +ry + y), px(live, +rx + x, +ry + y) + 3); // the kit's walls
 fs.writeFileSync(out, PNG.sync.write(room)); console.log('carpet from x', carpetX, '→', out);
