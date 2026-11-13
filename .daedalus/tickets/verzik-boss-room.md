@@ -17,3 +17,4 @@ Acceptance criteria:
 
 Notes:
 2026-11-13: concept 1 sent on my own pick of theme (PROMPTS 268, $0.18): `art/gen/candidates/verzik-room/verzik-concept1-0.png`; mirrored with Verzik → `client/public/art/verzik-room-concept-v1.png`. Waiting for the owner's verdict before building.
+2026-11-13: owner on concept 1: "i think its a bit over the top" → concept 2, calm and sparse (PROMPTS 269): arch niches, small dais, red carpet, four columns, webs only in the corners and on the broken columns → `client/public/art/verzik-room-concept-v2.png`. Waiting for the verdict (v1 too much, v2 possibly too plain — a middle is one more take).

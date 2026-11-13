@@ -1,0 +1,12 @@
+{
+ "prompt": "the left half of this same boss chamber as a calm, sparse gothic throne room, seen in the same flat top-down view, the same layout and size: the back wall along the top is plain dark gothic stonework with a row of simple pointed arch niches, no windows, no carved panels; at the right edge of the back wall the left half of a tall pointed gothic doorway; below it at the right edge the same small low stepped stone dais; a plain dark red carpet running down along the right edge instead of the stone path; instead of the pillars, two plain round stone columns, one of them broken; one spider web in the top left corner and a little web on the broken column, nothing else; one iron candelabra with small purple flames beside the dais; the same dark brick floor left empty and the same built stone side wall on the left, dark red-brown stone, soft even light, uncluttered, large empty areas of floor, the dais is empty, no figures, no characters",
+ "prompt_style": "rd_pro__topdown",
+ "width": 184,
+ "height": 256,
+ "num_images": 1,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@verzik-ref-left.png"
+ ],
+ "input_palette": "@verzik-palette.png"
+}
