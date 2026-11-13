@@ -3,6 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-13 late night — Verzik's hall APPROVED and BUILT INTO THE BOARD; two paid steps wait for the owner's OK
+- Owner on mock v13 (`client/public/art/boss-rooms-all-v15.png`): "oh shit that is nice". Built: `node scripts/verzik-room-build.mjs && npm run art:build` → `boss_tob_hall` + candle pulse + niche glow; `BOSS_ROOM_STYLE.tob` (`ownWalls`) in `client/src/game/roomKit.ts`; tests in `roomKit.test.ts`. Live `/preview?scene=content&theme=tob`, still `client/public/art/verzik-room-live-v1.png`. tsc clean, 748 tests green (run vitest from the REPO ROOT with --maxWorkers=2; from client/ five tests fail on ENOENT).
+- ASKED, waiting: (a) Verzik 46 % — idle $0.14 + bat defeat $0.25 from `room-boss/verzik-t3-s46.png` (she is still the 52 % sprite, too wide for the new dais); (b) doorway seal drawn in place ($0.12) + its opening (custom_action $0.25), frames `boss_tob_seal_f00…f16` at rect (120, −30, 128 × 128) — prompts to be OK'd. Balance ≈ $6.71, next PROMPTS row 281.
+- Not yet checked in a capture: the open state (four niche glows). The browser tab freezes after art:build — use `node scripts/cdp-poll.mjs http://workspace:5173/... <out> 1920 950`.
+
 ## 2026-11-13 night — Verzik room reads as a ToA copy (owner) → new layout direction proposed, waiting
 - Owner: Olm's room looks like his, Verzik's "like a soft copy of the toa one mainly due the layout being the same". I agree (details in the ticket note of this date).
 - Free mock: `PILLARS=gothic LAYOUT=nave node scripts/verzik-room-mock.mjs /tmp/bossroom-tob.png 769 352 <out>` — columns along the side walls, three a side. Shown: `client/public/art/boss-rooms-all-v10.png`. My verdict: better, not enough alone.

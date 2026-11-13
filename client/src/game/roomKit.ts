@@ -265,6 +265,9 @@ export interface BossRoomStyle {
   door: { frames: readonly string[]; rect: { x: number; y: number; w: number; h: number }; sealed: boolean };
   glows: readonly { name: string; rect: { x: number; y: number; w: number; h: number }; lead: number }[];
   pulses?: { frames: readonly string[]; size: number; fps: number; at: readonly { x: number; y: number }[] };
+  /** the interior image holds the side and bottom walls too (Verzik's hall: the kit's walls recoloured mauve, which a tint
+   * cannot do) — the kit's own wall strips are not drawn over it */
+  ownWalls?: boolean;
 }
 export const BOSS_ROOM_DEFAULT: BossRoomStyle = { door: { frames: EXIT_DOOR_FRAMES, rect: BOSS_DOOR, sealed: false }, glows: EMBLEM_GLOWS };
 const COX_GLOW = 48;
@@ -275,6 +278,11 @@ export const COX_CRYSTALS = mirrored([[37, 62], [72, 32], [135, 58], [50, 112], 
 /** The two glowing clusters beside the mound: they breathe all the time. */
 export const COX_LIGHTS = mirrored([[131, 136]]);
 export const COX_DOOR_FRAMES = Array.from({ length: EXIT_DOOR_LIFT + 1 }, (_, i) => `boss_cox_crystal_door_f${String(i).padStart(2, '0')}`);
+/** Verzik's hall: the purple niches beside the doorway (centres, left half; mirrored) and the candelabra's flames. */
+export const TOB_NICHES = mirrored([[117, 46], [139, 46]]);
+export const TOB_CANDLES = mirrored([[108, 72]]);
+const TOB_CANDLE = 40;
+export const TOB_DOOR_FRAMES = Array.from({ length: EXIT_DOOR_LIFT + 1 }, (_, i) => `boss_tob_seal_f${String(i).padStart(2, '0')}`);
 /** The Great Olm's room is a crystal cave (owner on RD's concept: "you really managed to nail what i was looking for";
  * scripts/olm-room-build.mjs): a rock-face back wall with a cave mouth, a rock mound he stands on, an earth path, crystal
  * spires where the pillars were. A wall of crystals seals the cave mouth and shatters when he dies. */
@@ -285,6 +293,18 @@ export const BOSS_ROOM_STYLE: Partial<Record<LabyrinthTheme, BossRoomStyle>> = {
     door: { frames: COX_DOOR_FRAMES, rect: { x: BOSS_SIZE / 2 - 64, y: -30, w: 128, h: 128 }, sealed: true },
     glows: COX_CRYSTALS.map((c, i) => ({ name: 'boss_cox_glow', rect: { x: c.x - COX_GLOW / 2, y: c.y - COX_GLOW / 2, w: COX_GLOW, h: COX_GLOW }, lead: (Math.floor(i / 2) % 3) * 150 })),
     pulses: { frames: Array.from({ length: 8 }, (_, i) => `boss_cox_glow_f${i}`), size: COX_GLOW, fps: 3, at: COX_LIGHTS },
+  },
+  // verzik-boss-room (owner 2026-11-13: the tinted Egyptian room was "a soft copy of the toa one"; on the mock: "oh shit that
+  // is nice"; scripts/verzik-room-build.mjs): a gothic hall on the SHARED floor tile and kit walls, recoloured mauve — back wall
+  // with a doorway and purple niches, a half-round web dais, candelabra beside it, columns along the side walls, a woven web rug.
+  // The candles breathe; the niches flare when she dies. The doorway's seal is not drawn yet (its frames are missing, so
+  // nothing is drawn over the doorway and the door sequence is skipped).
+  tob: {
+    interior: 'boss_tob_hall',
+    ownWalls: true,
+    door: { frames: TOB_DOOR_FRAMES, rect: { x: BOSS_SIZE / 2 - 64, y: -30, w: 128, h: 128 }, sealed: true },
+    glows: TOB_NICHES.map((c, i) => ({ name: 'boss_tob_glow', rect: { x: c.x - COX_GLOW / 2, y: c.y - COX_GLOW / 2, w: COX_GLOW, h: COX_GLOW }, lead: (Math.floor(i / 2) % 2) * 150 })),
+    pulses: { frames: Array.from({ length: 8 }, (_, i) => `boss_tob_candle_f${i}`), size: TOB_CANDLE, fps: 3, at: TOB_CANDLES },
   },
 };
 export const bossRoomStyle = (theme: LabyrinthTheme): BossRoomStyle => BOSS_ROOM_STYLE[theme] ?? BOSS_ROOM_DEFAULT;
@@ -326,6 +346,7 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   else if (door === 'sealed' && style.door.sealed) parts.push({ name: style.door.frames[0]!, ...style.door.rect, layer: 'wall', ...own });
   // the sides (board-hd-07, owner 2026-10-27: stones without a joint where stacked side pieces met): one stone strip per side
   // from the top corner to the bottom corner — its top stays the tall corner, the rest the side wall
+  if (style.ownWalls) return parts; // the walls are in the interior image
   for (const [name, x] of [['boss_side_left_02', 0], ['boss_side_right_02', size - WALL]] as const)
     parts.push({ name, x, y: BOSS_WALL_TOP, w: WALL, h: sideLen, ox: 0, oy: BOSS_WALL_TOP, layer: 'wall' });
   parts.push(

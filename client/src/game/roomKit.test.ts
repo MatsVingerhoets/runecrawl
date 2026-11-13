@@ -630,13 +630,39 @@ describe("a standing end boss's defeat take (Verzik flees as a bat)", () => {
   });
 });
 
+describe("Verzik's own boss room: a gothic hall on the shared floor (verzik-boss-room)", () => {
+  const tob = BOSS_ROOM_STYLE.tob!;
+  const parts = (d: 'sealed' | 'opening' | 'open') => bossRoomParts('floor_base_01', BOSS_SIZE, d, tob);
+  it('draws the hall as the whole room in its own colours — floor, furniture and walls in one image, no kit wall over it', () => {
+    expect(bossRoomStyle('tob')).toBe(tob);
+    expect(parts('sealed')[0]).toMatchObject({ name: 'boss_tob_hall', x: 0, y: 0, w: BOSS_SIZE, h: BOSS_SIZE, untinted: true });
+    const names = parts('sealed').map((p) => p.name);
+    for (const n of ['floor_base_01', 'boss_path_03', 'boss_dais_03', 'boss_pillar_03', 'boss_wall_top_03', 'boss_side_left_02', 'boss_side_right_02', 'boss_wall_bottom_02']) expect(names).not.toContain(n);
+  });
+  it('lets the two candelabra breathe, mirrored at the axis and half a breath apart, in every door state', () => {
+    for (const d of ['sealed', 'opening', 'open'] as const) {
+      const lights = parts(d).filter((p) => p.name === 'boss_tob_candle_f0');
+      expect(lights).toHaveLength(2);
+      expect(lights[0]!.x + lights[0]!.w / 2 + lights[1]!.x + lights[1]!.w / 2).toBe(BOSS_SIZE);
+      expect(lights[0]!.phase).not.toBe(lights[1]!.phase);
+      expect(lights.every((p) => p.untinted && p.frames?.length === 8)).toBe(true);
+    }
+  });
+  it('lights the four niches once she is beaten, mirrored at the axis, and not before', () => {
+    expect(parts('sealed').some((p) => p.name === 'boss_tob_glow')).toBe(false);
+    const glows = parts('open').filter((p) => p.name === 'boss_tob_glow');
+    expect(glows).toHaveLength(4);
+    expect(glows.reduce((sum, g) => sum + g.x + g.w / 2, 0)).toBe(2 * BOSS_SIZE);
+    expect(glows.every((g) => g.y + g.h / 2 < BOSS_WALL_TOP + 8)).toBe(true); // on the back wall
+  });
+});
+
 describe("the Great Olm's own boss room: a crystal cave (olm-boss-room)", () => {
   const cox = BOSS_ROOM_STYLE.cox!;
   const parts = (d: 'sealed' | 'opening' | 'open') => bossRoomParts('floor_base_01', BOSS_SIZE, d, cox);
   const names = (d: 'sealed' | 'opening' | 'open') => parts(d).map((p) => p.name);
   it('leaves the Egyptian room and the themes without a style as they were', () => {
     expect(bossRoomStyle('toa')).toBe(BOSS_ROOM_DEFAULT);
-    expect(bossRoomStyle('tob')).toBe(BOSS_ROOM_DEFAULT);
     expect(bossRoomParts('floor_base_01')).toEqual(bossRoomParts('floor_base_01', BOSS_SIZE, 'sealed', BOSS_ROOM_DEFAULT));
   });
   it('draws the cave as the whole inside, in its own colours, framed by the kit\'s side and bottom walls', () => {

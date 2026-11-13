@@ -11274,6 +11274,96 @@
       "$comment": "olm-boss-room: the crystal lights' slow pulse, frame 8 of 8."
     },
     {
+      "name": "boss_tob_hall",
+      "file": "boss_tob_hall.png",
+      "w": 368,
+      "h": 368,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's hall, the whole boss room in seen colours: the shared floor tile and kit walls recoloured mauve, RD's gothic back wall, half-round web dais, candelabra, six columns and woven web rug."
+    },
+    {
+      "name": "boss_tob_candle_f0",
+      "file": "boss_tob_candle_f0.png",
+      "w": 40,
+      "h": 40,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the candelabra's slow purple pulse, frame 1 of 8."
+    },
+    {
+      "name": "boss_tob_candle_f1",
+      "file": "boss_tob_candle_f1.png",
+      "w": 40,
+      "h": 40,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the candelabra's slow purple pulse, frame 2 of 8."
+    },
+    {
+      "name": "boss_tob_candle_f2",
+      "file": "boss_tob_candle_f2.png",
+      "w": 40,
+      "h": 40,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the candelabra's slow purple pulse, frame 3 of 8."
+    },
+    {
+      "name": "boss_tob_candle_f3",
+      "file": "boss_tob_candle_f3.png",
+      "w": 40,
+      "h": 40,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the candelabra's slow purple pulse, frame 4 of 8."
+    },
+    {
+      "name": "boss_tob_candle_f4",
+      "file": "boss_tob_candle_f4.png",
+      "w": 40,
+      "h": 40,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the candelabra's slow purple pulse, frame 5 of 8."
+    },
+    {
+      "name": "boss_tob_candle_f5",
+      "file": "boss_tob_candle_f5.png",
+      "w": 40,
+      "h": 40,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the candelabra's slow purple pulse, frame 6 of 8."
+    },
+    {
+      "name": "boss_tob_candle_f6",
+      "file": "boss_tob_candle_f6.png",
+      "w": 40,
+      "h": 40,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the candelabra's slow purple pulse, frame 7 of 8."
+    },
+    {
+      "name": "boss_tob_candle_f7",
+      "file": "boss_tob_candle_f7.png",
+      "w": 40,
+      "h": 40,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the candelabra's slow purple pulse, frame 8 of 8."
+    },
+    {
+      "name": "boss_tob_glow",
+      "file": "boss_tob_glow.png",
+      "w": 48,
+      "h": 48,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: a purple light in six flat steps: the niches flaring when Verzik dies."
+    },
+    {
       "name": "boss_verzik_01",
       "file": "boss_verzik_01.png",
       "w": 104,
