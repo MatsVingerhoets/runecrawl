@@ -246,13 +246,14 @@ export const portalSceneTeams: TeamToken[] = ['pa', 'pb', 'pc'].map((l, i) => ({
  * Boss exit door (boss-exit-door): `/preview?scene=boss-door` — two ToA boss rooms, the left one's door sealed, the
  * right one's open (the boss beaten), for judging the two end states before any animation.
  */
-const doorLab = (id: string, name: string) => ({ id, name, theme: 'toa' as const, grid: { cols: 1, rows: 1 } });
+const doorLab = (id: string, name: string, theme: 'toa' | 'tob' | 'cox' = 'toa') => ({ id, name, theme, grid: { cols: 1, rows: 1 } });
 const doorRooms = (lab: string, exitDoor: 'sealed' | 'open') => [
   { id: `${lab}-0-0`, labyrinth: lab, kind: 'start' as const, name: 'Entrance', x: 0, y: 0, visited: true },
   { id: `${lab}-boss`, labyrinth: lab, kind: 'boss' as const, name: 'Tombs of Amascut', x: 1, y: 0, visited: true, exitDoor, task: t('Tombs of Amascut: any unique', "Osmumten's fang") },
 ];
-export const bossDoorSceneView = (right: 'sealed' | 'open' = 'open'): TeamView => ({
-  board: { id: 'door-scene', name: 'Door scene', labyrinths: [doorLab('da', 'Sealed'), doorLab('db', right === 'open' ? 'Opens' : 'Opens…')] },
+/** `theme`: which end boss stands there (dev `&theme=tob|cox` — each boss's own defeat). */
+export const bossDoorSceneView = (right: 'sealed' | 'open' = 'open', theme: 'toa' | 'tob' | 'cox' = 'toa'): TeamView => ({
+  board: { id: 'door-scene', name: 'Door scene', labyrinths: [doorLab('da', 'Sealed', theme), doorLab('db', right === 'open' ? 'Opens' : 'Opens…', theme)] },
   rooms: [...doorRooms('da', 'sealed'), ...doorRooms('db', right)],
   edges: [],
   state: { currentRoom: 'none', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },

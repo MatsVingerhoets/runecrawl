@@ -585,7 +585,8 @@ function DoorScene() {
     const id = window.setTimeout(() => setOpen((o) => !o), DOOR_CYCLE[open ? 1 : 0]);
     return () => window.clearTimeout(id);
   }, [open, hold]);
-  const view = useMemo(() => bossDoorSceneView(open ? 'open' : 'sealed'), [open]);
+  const th = q.get('theme'), theme = th === 'tob' || th === 'cox' ? th : 'toa'; // dev: the other end bosses' defeats
+  const view = useMemo(() => bossDoorSceneView(open ? 'open' : 'sealed', theme), [open, theme]);
   return (
     <main className="splash">
       <h1>{APP_NAME}</h1>

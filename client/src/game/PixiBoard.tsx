@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
-import { MULTI_TURN, multiTurnAt, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { MULTI_TURN, multiTurnAt, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -177,7 +177,7 @@ interface DoorObj {
   /** one-shot effects already spawned: the jolt's dust burst, the settle puff */
   burst: boolean; puff: boolean;
   /** the defeated HD boss (board-hd-08) */
-  defeat: DefeatObj | null;
+  defeat: DefeatObj | DiesObj | null;
   dust: Container;
   /** dust motes drift at a steady speed; stone chips (`grav`) drop and come to rest on `floor` */
   motes: { g: Graphics; x: number; y: number; vx: number; vy: number; born: number; life: number; grav?: number; floor?: number }[];
@@ -311,6 +311,21 @@ function redGlowTexture(): Texture {
   g.fillRect(0, 0, 128, 128);
   return (redGlow = Texture.from(c));
 }
+/** A standing end boss's defeat take (roomKit BossDies, Verzik): the frames once, its oval shadow shrinking away with it. */
+interface DiesObj { sprite: Sprite; frames: Texture[]; shadow: Graphics; dies: BossDies; stands: NonNullable<BossHd['stands']> }
+function makeDies(room: Container, dies: BossDies, stands: DiesObj['stands']): DiesObj {
+  const shadow = new Graphics(), frames = dies.frames.map((n) => tex(n)), sprite = new Sprite(frames[0]!);
+  sprite.anchor.set(dies.axis / dies.size, dies.bottom / dies.size);
+  sprite.position.set(BOSS_CONTACT.x, BOSS_CONTACT.y);
+  room.addChild(shadow, sprite);
+  return { sprite, frames, shadow, dies, stands };
+}
+function drawDies(o: DiesObj, time: number) {
+  const f = diesFrameAt(time, o.frames.length), k = o.dies.shadow[f] ?? 0;
+  o.sprite.texture = o.frames[f]!;
+  o.shadow.visible = k > 0;
+  if (k > 0) drawHoverShadow(o.shadow, BOSS_CONTACT.x, BOSS_CONTACT.y + o.stands.dy, 0, { rx: Math.round(o.stands.rx * k), ry: Math.max(2, Math.round(o.stands.ry * k)), alpha: o.stands.alpha * k });
+}
 function makeDefeat(room: Container, lift0: number): DefeatObj {
   const D = WARDEN_DEFEAT, rest = BOSS_CONTACT.y - WARDEN_HOVER.rest;
   const shadow = new Graphics(), glow = new Sprite(redGlowTexture()), floor = new Sprite(redGlowTexture()), debris = new Graphics(), flash = new Graphics();
@@ -428,7 +443,7 @@ function doorTicker(scene: Scene) {
       const at = exitDoorAt(t);
       d.slab.texture = tex(EXIT_DOOR_FRAMES[at.frame]!);
       for (const g of d.glows) { const e = exitDoorAt(t + g.lead); g.flare.alpha = e.flare; g.flash.alpha = e.flash; }
-      if (d.defeat && !d.defeat.sprite.destroyed) drawDefeat(d.defeat, t);
+      if (d.defeat && !d.defeat.sprite.destroyed) { if ('dies' in d.defeat) drawDies(d.defeat, t); else drawDefeat(d.defeat, t); }
       d.room.position.set(d.home.x + at.offset.x, d.home.y + at.offset.y); // whole screen px: jolt, rumble, settle thud
       const spawn = (colors: readonly number[], m: Omit<DoorObj['motes'][number], 'g' | 'born'>) => {
         const g = new Graphics().rect(0, 0, 2, 2).fill({ color: colors[Math.floor(Math.random() * colors.length)]! });
@@ -1192,6 +1207,11 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       const o = makeDefeat(bossC, doorStart !== undefined ? hoverLift(doorStart) : 0);
       drawDefeat(o, opening ? (doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!) : Infinity);
       if (opening) defeat = o;
+    } else if (useHd && hd.dies && hd.stands && !noBoss && opening && hd.dies.frames.every((n) => hasArt(n))) {
+      // beaten: its own defeat take plays once while the door sequence runs (Verzik flees as a bat); afterwards the dais is bare
+      const o = makeDies(bossC, hd.dies, hd.stands);
+      drawDies(o, doorFrozen ? (window as unknown as { __doorFreeze: number }).__doorFreeze : now - doorStart!);
+      defeat = o;
     }
     // until the team has teleported in, the boss room is blacked out like an unvisited room out of view — its shape
     // under the darker veil, no mist, nothing inside shown (owner, 2026-09-30; the server does not send it before then);

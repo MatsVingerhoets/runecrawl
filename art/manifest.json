@@ -10968,6 +10968,150 @@
       "$comment": "board-plates-and-bosses: Verzik Vitur, the ToB end boss, final spider form — RD still take 3 at 52 % (owner 2026-11-12: 'i like 52 more'), RD idle take 1 raw (PROMPTS 237-238); 6 fps. RD idle frame 8 of 8, 128 × 120 with the still at (12, 12)."
     },
     {
+      "name": "boss_verzik_01_die_f0",
+      "file": "boss_verzik_01_die_f0.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 1 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f1",
+      "file": "boss_verzik_01_die_f1.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 2 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f2",
+      "file": "boss_verzik_01_die_f2.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 3 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f3",
+      "file": "boss_verzik_01_die_f3.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 4 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f4",
+      "file": "boss_verzik_01_die_f4.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 5 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f5",
+      "file": "boss_verzik_01_die_f5.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 6 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f6",
+      "file": "boss_verzik_01_die_f6.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 7 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f7",
+      "file": "boss_verzik_01_die_f7.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 8 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f8",
+      "file": "boss_verzik_01_die_f8.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 9 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f9",
+      "file": "boss_verzik_01_die_f9.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 10 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f10",
+      "file": "boss_verzik_01_die_f10.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 11 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f11",
+      "file": "boss_verzik_01_die_f11.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 12 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f12",
+      "file": "boss_verzik_01_die_f12.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 13 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f13",
+      "file": "boss_verzik_01_die_f13.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 14 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f14",
+      "file": "boss_verzik_01_die_f14.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 15 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f15",
+      "file": "boss_verzik_01_die_f15.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 16 of 16, 128 × 128, feet on row 120."
+    },
+    {
       "name": "boss_pillar_03",
       "file": "boss_pillar_03.png",
       "w": 29,

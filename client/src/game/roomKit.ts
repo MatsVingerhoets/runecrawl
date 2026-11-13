@@ -313,13 +313,25 @@ export const OLM_IDLE = { frames: Array.from({ length: 8 }, (_, i) => `boss_olm_
 /** An end boss with HD art: its still, its idle (frame size, the sprite's centre column `axis` and lowest row `bottom` inside a
  * frame), and how it is on the dais — hovering like the Warden (the default), or standing on its legs over one soft oval
  * (`stands`: the oval's radii, alpha and centre `dy` px from the contact line; the boss shadow rule). `defeat`: it has the
- * Warden's defeat sequence (WARDEN_DEFEAT); without it a beaten boss leaves the dais empty for now. */
-export interface BossHd { still: string; idle: { frames: readonly string[]; fps: number; w: number; h: number; axis: number; bottom: number }; stands?: { rx: number; ry: number; alpha: number; dy: number }; defeat?: boolean }
+ * Warden's defeat sequence (WARDEN_DEFEAT); `dies`: its own defeat take (BossDies); without either a beaten boss leaves the
+ * dais empty for now. */
+export interface BossHd { still: string; idle: { frames: readonly string[]; fps: number; w: number; h: number; axis: number; bottom: number }; stands?: { rx: number; ry: number; alpha: number; dy: number }; defeat?: boolean; dies?: BossDies }
+/** A standing end boss's defeat as one RD take played once (scripts/end-boss-die-install.mjs): square frames with the feet on
+ * row `bottom`; `shadow[f]` = how much of the floor shadow is left under frame f (0 = nothing near the ground any more). */
+export interface BossDies { frames: readonly string[]; size: number; axis: number; bottom: number; shadow: readonly number[] }
+/** Verzik's defeat (owner 2026-11-13: "yea lets go with e"; PROMPTS 253): as in OSRS she flees — she shrinks into a small
+ * bat that flies up and away; the last frame is empty, the dais stays bare. */
+export const VERZIK_DIES: BossDies = { frames: Array.from({ length: 16 }, (_, i) => `boss_verzik_01_die_f${i}`), size: 128, axis: 64, bottom: 120, shadow: [1, 1, 1, 1, 0.95, 0.84, 0.66, 0.63, 0.66, 0.46, 0.4, 0, 0, 0, 0, 0] };
+/** Which frame of a `dies` take shows `t` ms after the killing blow: spread evenly over the door sequence's death phase
+ * (EXIT_DOOR_TIMING.deathMs), the last frame held after it. Pure. */
+export function diesFrameAt(t: number, n: number): number {
+  return Math.max(0, Math.min(n - 1, Math.floor((t * n) / EXIT_DOOR_TIMING.deathMs)));
+}
 /** Bosses with HD art (board-hd-08): drawn as the HD still / idle on the dais while sealed; themes without art show an empty dais. */
 export const BOSS_HD: Partial<Record<LabyrinthTheme, BossHd>> = {
   toa: { still: 'boss_warden_02', idle: WARDEN_IDLE, defeat: true },
   cox: { still: 'boss_olm_01', idle: OLM_IDLE, stands: { rx: 38, ry: 7, alpha: 0.6, dy: -4 } },
-  tob: { still: 'boss_verzik_01', idle: VERZIK_IDLE, stands: { rx: 50, ry: 8, alpha: 0.6, dy: -5 } },
+  tob: { still: 'boss_verzik_01', idle: VERZIK_IDLE, stands: { rx: 50, ry: 8, alpha: 0.6, dy: -5 }, dies: VERZIK_DIES },
 };
 export const WARDEN_HOVER = { lift: 6, periodMs: 2000, rest: 10, shadow: { rx: 28, ry: 5, alpha: 0.75, dy: -6 } } as const;
 /** Screen px above its resting height at `t` ms (0 at t = 0, 6 at half a loop). */
