@@ -2,14 +2,14 @@
 title: Add labyrinth background plates, roofs and boss art
 status: doing
 created: 2026-09-27
-updated: 2026-11-12
+updated: 2026-11-13
 ---
 
 The "boards sit in a dungeon" layer: one plate PNG per theme (stone frame, roof, boss alcove, cobble edge), large boss sprites, win chest + portal, START HERE and legend chrome. Retro Diffusion img2img from OSRS Wiki renders for the bosses. Blocked by: board-tileset-32px.
 
 Acceptance criteria:
 - [ ] Three plates: ToA pyramid roof, CoX mossy crypt, ToB cobwebbed gothic dome; sized to a 7×7 grid + alcove
-- [ ] Boss alcove sprites: Tumeken's Warden, Great Olm, Verzik Vitur (recognisable, our pixel style, ~96×128)
+- [x] Boss alcove sprites: Tumeken's Warden, Great Olm, Verzik Vitur (recognisable, our pixel style, ~96×128)
 - [ ] Win chest + animated portal after the last labyrinth; START HERE marker at the entrance
 - [ ] Legend / rules link chrome on the board
 - [ ] Screenshot approved by the owner; console clean
@@ -21,3 +21,5 @@ Acceptance criteria:
 2026-11-13: Verzik defeat — after 7 failed `destroy`-style takes (it only ever removes her crest) the `custom_action` style finished it; owner picked round 2 take e ("yea lets go with e"): she shrinks into a small bat and flees, as in OSRS. Installed as `boss_verzik_01_die_f0…f15`, plays once during the door sequence's death phase (`BOSS_HD.tob.dies`, roomKit `BossDies`/`diesFrameAt`, PixiBoard `drawDies`); dais bare afterwards. Dev: `/preview?scene=boss-door&theme=tob`. Olm's defeat is next (paid take → owner OK first).
 
 2026-11-13 (later): Great Olm defeat — one `custom_action` take (PROMPTS 254): he throws his head back, collapses and lies dead; the body stays on the dais (`OLM_DIES`, `rests`). Dev: `/preview?scene=boss-door&theme=cox`. All three end bosses now have a defeat; awaiting the owner's look at Verzik's and Olm's live.
+
+2026-11-13 (owner): Olm's defeat approved — "that is really good damn!". Boss sprites criterion ticked: all three stand on the dais with an idle and a defeat. The remaining criteria (plates, win chest/portal, legend chrome) date from 2026-09-27 and need the owner's word on what still applies.
