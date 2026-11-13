@@ -6,7 +6,10 @@
 ## 2026-11-13 night — Verzik room reads as a ToA copy (owner) → new layout direction proposed, waiting
 - Owner: Olm's room looks like his, Verzik's "like a soft copy of the toa one mainly due the layout being the same". I agree (details in the ticket note of this date).
 - Free mock: `PILLARS=gothic LAYOUT=nave node scripts/verzik-room-mock.mjs /tmp/bossroom-tob.png 769 352 <out>` — columns along the side walls, three a side. Shown: `client/public/art/boss-rooms-all-v10.png`. My verdict: better, not enough alone.
-- Proposed next (paid, NOT sent; prompt needs the owner's OK): round web dais/apse, carpet ending in a round web seal, colonnade, cooler darker floor tint (shared floor tile stays). The build into the board waits for this.
+- Owner OK'd the direction ("yes that sounds good"). Free part done: floor recolour options (mauve = my pick / plum) in `client/public/art/boss-rooms-all-v11-{mauve,plum}.png`; carpet strip removed in `verzik-room-mock-v9-base.png` (`PILLARS=gothic LAYOUT=nave FLOOR_MUL=.8,.84,1.42 CARPET=none`).
+- WAITING for the owner's OK on two RD prompts (in the chat + ticket; inputs `verzik-room/verzik-dais-in.png`, `verzik-rug-in.png`; $0.24; PROMPTS 277–278) and on mauve vs plum. On OK: estimate → `scripts/rd-edit.mjs` image_edit each → cut the changed pixels → mock v10 → comparison v12.
+- Build note: the floor colour cannot be a Pixi tint (needs blue > 1×) — recolour the floor + wall textures for `BOSS_ROOM_STYLE.tob`.
+- (earlier wording) Proposed next (paid, NOT sent; prompt needs the owner's OK): round web dais/apse, carpet ending in a round web seal, colonnade, cooler darker floor tint (shared floor tile stays). The build into the board waits for this.
 
 ## 2026-11-13 late — Verzik room mock v7 (superseded by the block above)
 - Mock bug fixed: `scripts/verzik-room-mock.mjs` drew the kit pillar UNDER the gothic column in gothic mode (owner: "you jsut put another on on top"). Kit pillars now only with `PILLARS=kit`.
