@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>End boss defeat — preview</title>
+<style>body{background:#151110;color:#d8c8b0;font:14px system-ui,sans-serif;margin:24px}canvas{image-rendering:pixelated;display:block;margin:6px 0 4px}.row{display:flex;gap:28px;flex-wrap:wrap}h3{margin:0;color:#f0dcb4}</style></head><body>
+<h2>End boss defeat — Retro Diffusion takes, playing</h2>
+<p>Each plays its 12 frames, holds the last one for 2 seconds, then starts again. 3× zoom; the small one is board size. ?sheets=&lt;name,name&gt; &amp;fps=&lt;8&gt;</p>
+<div class="row" id="row"></div>
+<script>
+// board-plates-and-bosses (owner 2026-11-12: "lets work on the death animations"): plays RD destroy sheets (128 × 128 frames,
+// any column count) from /art/<name>-sheet.png so the owner can judge the motion live.
+const q = new URLSearchParams(location.search), FPS = +(q.get('fps') ?? 8), W = 128, H = 128, HOLD = 2000;
+const names = (q.get('sheets') ?? 'verzik-defeat-take1,olm-defeat-take1').split(',');
+for (const name of names) {
+  const img = new Image(); img.src = `${name}-sheet.png`;
+  img.onload = () => {
+    const cols = img.width / W, n = cols * (img.height / H), cell = document.createElement('div'); cell.innerHTML = `<h3>${name}</h3>`; document.getElementById('row').appendChild(cell);
+    const cvs = [3, 1].map((k) => { const c = document.createElement('canvas'); c.width = W * k; c.height = H * k; cell.appendChild(c); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, k }; });
+    const span = (n * 1000) / FPS + HOLD;
+    const draw = (now) => { const t = now % span, f = Math.min(n - 1, Math.floor((t * FPS) / 1000)); for (const { g, k } of cvs) { g.fillStyle = '#5a4632'; g.fillRect(0, 0, W * k, H * k); g.drawImage(img, (f % cols) * W, Math.floor(f / cols) * H, W, H, 0, 0, W * k, H * k); } requestAnimationFrame(draw); };
+    requestAnimationFrame(draw);
+  };
+}
+</script></body></html>

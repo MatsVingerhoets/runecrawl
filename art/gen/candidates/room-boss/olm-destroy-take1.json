@@ -1,0 +1,10 @@
+{
+ "prompt": "the huge white salamander-dragon is defeated: the green crystals on its shoulders crack and shatter into shards, it roars with its head thrown back, staggers, then collapses down onto the ground and its white body crumbles; it ends as a low pile of white bones and horns lying on the ground with a few green crystal shards",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 12,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@olm-destroy-in.png"
+}

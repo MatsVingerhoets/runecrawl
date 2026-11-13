@@ -1,0 +1,10 @@
+{
+ "prompt": "the giant spider monster with a woman's upper body is defeated: she throws her head back and shrieks, her eight spider legs buckle and curl inwards, the purple abdomen and her body shrivel and collapse down into a heap that crumbles to dark dust, and a small dark bat flies up out of the heap and away; it ends as a low heap of curled dark spider legs and dust on the ground",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 12,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik-destroy-in.png"
+}
