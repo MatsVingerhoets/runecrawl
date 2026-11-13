@@ -14,6 +14,9 @@ import fs from 'node:fs';
 import { PNG } from 'pngjs';
 const [cap, rx, ry, out] = process.argv.slice(2), R = 368, D = 'art/gen/candidates/verzik-room/';
 const rd = (f) => PNG.sync.read(fs.readFileSync(f)), key = rd(D + 'verzik-key1.png'), low = rd(D + 'verzik-bottom2.png'), tile = rd('art/gen/floor_base_01.png'), live = rd(cap);
+// LAYOUT=nave (owner 2026-11-13: the room "looks like a soft copy of the toa one mainly due the layout being the same"): the gothic
+// columns leave ToA's four pillar spots and stand as a colonnade along the side walls, three a side — a free direction mock.
+const SPOTS = process.env.LAYOUT === 'nave' ? [120, 196, 272].flatMap((Y) => [[30, Y], [309, Y]]) : [[81, 152], [258, 152], [81, 248], [258, 248]];
 const KIT = !!process.env.PILLARS; // any PILLARS mode leaves the concept's columns out
 const TINT = [0xd8 / 255, 0x94 / 255, 0x9f / 255]; // PixiBoard KIT_TINT.tob
 const room = new PNG({ width: R, height: R }), px = (p, x, y) => (y * p.width + x) * 4;
@@ -32,6 +35,6 @@ for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) {
   else if (sx >= carpetX) low.data.copy(room.data, px(room, x, y), px(low, sx, y), px(low, sx, y) + 3);
 }
 if (process.env.PILLARS === 'kit') { const pil = rd('art/gen/boss_pillar_03.png'); for (const [X, Y] of [[81, 152], [258, 152], [81, 248], [258, 248]]) for (let y = 0; y < pil.height; y++) for (let x = 0; x < pil.width; x++) { const i = px(pil, x, y); if (pil.data[i + 3] > 40) for (let c = 0; c < 3; c++) room.data[px(room, X + x, Y + y) + c] = Math.round(pil.data[i + c] * TINT[c]); } }
-if (process.env.PILLARS === 'gothic') { const col = rd(D + 'verzik-pillar-cut2.png'); for (const [X, Y] of [[81, 152], [258, 152], [81, 248], [258, 248]]) { const flip = X > 184, ox = flip ? X + 29 + 5 - col.width : X - 5; for (let y = 0; y < col.height; y++) for (let x = 0; x < col.width; x++) { const i = px(col, flip ? col.width - 1 - x : x, y); if (col.data[i + 3] > 40) col.data.copy(room.data, px(room, ox + x, Y - 9 + y), i, i + 3); } } }
+if (process.env.PILLARS === 'gothic') { const col = rd(D + 'verzik-pillar-cut2.png'); for (const [X, Y] of SPOTS) { const flip = X > 184, ox = flip ? X + 29 + 5 - col.width : X - 5; for (let y = 0; y < col.height; y++) for (let x = 0; x < col.width; x++) { const i = px(col, flip ? col.width - 1 - x : x, y); if (col.data[i + 3] > 40) col.data.copy(room.data, px(room, ox + x, Y - 9 + y), i, i + 3); } } }
 for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) if (x < 16 || x >= R - 16 || y >= R - 16) live.data.copy(room.data, px(room, x, y), px(live, +rx + x, +ry + y), px(live, +rx + x, +ry + y) + 3); // the kit's walls
 fs.writeFileSync(out, PNG.sync.write(room)); console.log('carpet from x', carpetX, '→', out);

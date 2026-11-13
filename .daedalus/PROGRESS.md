@@ -3,7 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## 2026-11-13 late — Verzik room mock v7 (waiting for the owner's verdict)
+## 2026-11-13 night — Verzik room reads as a ToA copy (owner) → new layout direction proposed, waiting
+- Owner: Olm's room looks like his, Verzik's "like a soft copy of the toa one mainly due the layout being the same". I agree (details in the ticket note of this date).
+- Free mock: `PILLARS=gothic LAYOUT=nave node scripts/verzik-room-mock.mjs /tmp/bossroom-tob.png 769 352 <out>` — columns along the side walls, three a side. Shown: `client/public/art/boss-rooms-all-v10.png`. My verdict: better, not enough alone.
+- Proposed next (paid, NOT sent; prompt needs the owner's OK): round web dais/apse, carpet ending in a round web seal, colonnade, cooler darker floor tint (shared floor tile stays). The build into the board waits for this.
+
+## 2026-11-13 late — Verzik room mock v7 (superseded by the block above)
 - Mock bug fixed: `scripts/verzik-room-mock.mjs` drew the kit pillar UNDER the gothic column in gothic mode (owner: "you jsut put another on on top"). Kit pillars now only with `PILLARS=kit`.
 - Green key fringe removed (candelabra feet, wall base, carpet corner): greenish rim pixels go with the keyed floor; 0 greenish px left.
 - Shown: `client/public/art/boss-rooms-all-v9.png`, `client/public/art/verzik-columns-v5.png`; mock `art/gen/candidates/verzik-room/verzik-room-mock-v7.png`.
