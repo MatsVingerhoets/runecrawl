@@ -1,0 +1,10 @@
+{
+ "prompt": "She collapses to the ground and shatters into many small pieces, only a low pile of dark rubble is left on the ground",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 16,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik-destroy-in.png"
+}
