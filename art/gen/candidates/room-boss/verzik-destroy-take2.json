@@ -1,0 +1,10 @@
+{
+ "prompt": "the giant spider monster is defeated: her purple abdomen and her body burst apart into purple shards and dark dust, her eight spider legs break and fall flat onto the ground, and a small dark bat flies up out of the dust and away; it ends as a low flat pile of broken dark spider legs and purple shards lying on the ground, nothing is left standing",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 12,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik-destroy-in.png"
+}

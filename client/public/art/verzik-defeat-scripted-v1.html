@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Verzik — scripted defeat (mock v1)</title>
+<style>body{background:#151110;color:#d8c8b0;font:14px system-ui,sans-serif;margin:24px}canvas{image-rendering:pixelated;display:block;margin:8px 0}button{font:inherit;padding:4px 12px;margin-right:8px}</style></head><body>
+<h2>Verzik — scripted defeat (mock v1)</h2>
+<p>She shudders and goes dark, breaks up from the top down and drops onto the dais, and the bat she leaves as flies up and away. A dark pile stays.
+The death itself takes 2.1 seconds (the board's fixed time before the exit door wakes); then the remains are held and it starts again.</p>
+<button id="again">Play again</button><label><input type="checkbox" id="slow"> half speed</label>
+<canvas id="big"></canvas><canvas id="small"></canvas>
+<script>
+// board-plates-and-bosses mock (owner 2026-11-12: "lets work on the death animations", "start with verzik and focus on that"):
+// two RD destroy takes never let her collapse (PROMPTS 242, 244), so the collapse is scripted from her own still — 4 × 4 px
+// blocks of her sprite, released top-down, falling onto the dais — and the bat is RD's own (cut from take 2). No new art.
+const q = new URLSearchParams(location.search), R = 368, VIEW = { y: 0, h: 190 }, CX = 184, GROUND = 102, DARK = '#1e1712', B = 4;
+const T = { shudder: 450, release: 900, jitter: 140, total: 2100, idle: 900, hold: 2600 }, G = 900;
+const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+Promise.all([load('bossroom-tob-empty-v1.png'), load('verzik-defeat-still-v1.png'), load('verzik-bat-strip-v1.png')]).then(([bg, still, bats]) => {
+  const W = still.width, H = still.height, X0 = CX - Math.floor(W / 2), Y0 = GROUND - H;
+  const dark = document.createElement('canvas'); dark.width = W; dark.height = H; const dg = dark.getContext('2d');
+  dg.drawImage(still, 0, 0); dg.globalCompositeOperation = 'source-atop'; dg.globalAlpha = 0.72; dg.fillStyle = DARK; dg.fillRect(0, 0, W, H);
+  const probe = document.createElement('canvas'); probe.width = W; probe.height = H; const pg = probe.getContext('2d'); pg.drawImage(still, 0, 0); const px = pg.getImageData(0, 0, W, H).data;
+  const blocks = [];
+  for (let by = 0; by < H; by += B) for (let bx = 0; bx < W; bx += B) {
+    let n = 0; for (let y = by; y < Math.min(H, by + B); y++) for (let x = bx; x < Math.min(W, bx + B); x++) if (px[(y * W + x) * 4 + 3] > 40) n++;
+    if (n < 3) continue;
+    // each block falls a little inwards, onto a mound 80 px wide and up to 16 px high in the middle
+    const id = blocks.length, wx = X0 + bx, tx = CX - 2 + (wx + 2 - CX) * 0.62 + (rnd(id + 0.5) - 0.5) * 10, pile = Math.max(1, 16 * (1 - ((tx + 2 - CX) / 40) ** 2));
+    const rest = Math.max(Y0 + by, GROUND - B - Math.floor(rnd(id + 0.25) * pile)), fall = Math.sqrt((2 * (rest - (Y0 + by))) / G);
+    blocks.push({ bx, by, start: T.shudder + (by / H) * T.release + rnd(id) * T.jitter, vx: fall > 0 ? (tx - wx) / fall : 0, rest, gone: rnd(id + 0.75) < 0.4 });
+  }
+  const scene = (g, t) => { // t ms into the death; < 0 = she still stands
+    g.drawImage(bg, 0, -VIEW.y);
+    const sh = t < T.shudder ? 1 : Math.max(0.45, 1 - (t - T.shudder) / 900); // her shadow shrinks to the pile's
+    g.fillStyle = `rgba(14,10,6,${0.5 * sh})`; for (let dy = -7; dy <= 7; dy++) { const half = Math.floor(50 * sh * Math.sqrt(Math.max(0, 1 - (dy / 7.5) ** 2))); if (half > 0) g.fillRect(CX - half, GROUND - 5 + dy - VIEW.y, 2 * half, 1); }
+    if (t < 0) { g.drawImage(still, X0, Y0 - VIEW.y); return; }
+    const d = Math.min(1, t / T.shudder), shake = t < T.shudder ? (Math.floor(t / 60) % 2 ? 1 : -1) * (t > 120 ? 1 : 0) : 0;
+    for (const b of blocks) {
+      let x = X0 + b.bx + shake, y = Y0 + b.by, a = 1, dk = d;
+      if (t >= b.start) { const s = (t - b.start) / 1000, fy = y + 0.5 * G * s * s; x = X0 + b.bx + b.vx * s; dk = 1;
+        if (fy >= b.rest) { const landed = t - (b.start + Math.sqrt((2 * (b.rest - y)) / G) * 1000); y = b.rest; x = X0 + b.bx + b.vx * Math.sqrt((2 * (b.rest - (Y0 + b.by))) / G); if (b.gone) a = Math.max(0, 1 - landed / 180); } else y = fy; }
+      if (a <= 0) continue;
+      g.globalAlpha = a; g.drawImage(still, b.bx, b.by, B, B, Math.round(x), Math.round(y) - VIEW.y, B, B);
+      if (dk > 0) { g.globalAlpha = a * dk; g.drawImage(dark, b.bx, b.by, B, B, Math.round(x), Math.round(y) - VIEW.y, B, B); }
+      g.globalAlpha = 1;
+    }
+    const bt = t - T.shudder; // the bat: out of her chest, up and away over the back wall
+    if (bt >= 0 && bt < 1500) { const p = bt / 1500, e = p * p * (3 - 2 * p), f = [0, 1, 2, 1][Math.floor(bt / 100) % 4], bx = CX + Math.round(Math.sin(p * Math.PI * 3) * 9), by = GROUND - 52 - Math.round(e * 90);
+      g.globalAlpha = Math.min(1, bt / 150); g.drawImage(bats, f * 44, 0, 44, 18, bx - 22, by - 18 - VIEW.y, 44, 18); g.globalAlpha = 1; }
+  };
+  const views = [['big', 3], ['small', 1]].map(([id, k]) => { const c = document.getElementById(id); c.width = R * k; c.height = VIEW.h * k; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { g, k }; });
+  let t0 = performance.now(), forced = null; window.__force = (t) => { forced = t; }; // captures: freeze at t ms of the death
+  document.getElementById('again').onclick = () => { t0 = performance.now(); };
+  const frame = (now) => {
+    const speed = document.getElementById('slow').checked ? 0.5 : 1, span = T.idle + T.total + T.hold;
+    const t = forced ?? (((now - t0) * speed) % span) - T.idle;
+    for (const { g, k } of views) { g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, R, VIEW.h); scene(g, t); }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame); window.__ready = true;
+});
+</script></body></html>
