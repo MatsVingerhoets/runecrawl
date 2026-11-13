@@ -1,0 +1,12 @@
+{
+ "prompt": "one large square block of this same old olive-brown stone wall, seen flat from the front, filling the whole image edge to edge with a dark outline around it. The block is split by a jagged dark crack, and a cluster of five pointed emerald crystals grows out of the crack in the middle, the tallest pointing up, small against the block with plain worn stone left on every side. The crystals are deep green with one bright edge each. Same stone, same soft light from the top-left and same dark mortar lines as the wall in the reference. 3 tones per material, no dithering, no glow, calm.",
+ "prompt_style": "rd_pro__default",
+ "width": 32,
+ "height": 34,
+ "num_images": 1,
+ "bypass_prompt_expansion": true,
+ "input_palette": "@olm-room-palette.png",
+ "reference_images": [
+  "@olm-wall-ref.png"
+ ]
+}
