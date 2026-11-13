@@ -1173,7 +1173,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     scene.doors.set(doorKey, { state: doorNow, ...(doorStart !== undefined ? { start: doorStart } : {}) });
     const doorFrozen = import.meta.env.DEV && (window as unknown as { __doorFreeze?: number }).__doorFreeze !== undefined; // dev captures
     const opening = doorNow === 'open' && doorStart !== undefined && (doorFrozen || now - doorStart < EXIT_DOOR_MS + DUST_LIFE);
-const style = hasArt(bossRoomStyle(lab.theme).wall) ? bossRoomStyle(lab.theme) : BOSS_ROOM_DEFAULT; // the theme's own boss room (Olm's crystals), once its art is there
+const style = hasArt(bossRoomStyle(lab.theme).interior ?? 'boss_wall_top_03') ? bossRoomStyle(lab.theme) : BOSS_ROOM_DEFAULT; // the theme's own boss room (Olm's crystals), once its art is there
         const bossC = bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme], opening ? 'opening' : doorNow, style);
     rooms.addChild(bossC);
     // the boss on the dais (boss-teleport 5): a dark silhouette under the veil until the team arrives (owner, option B —
@@ -1231,11 +1231,11 @@ const style = hasArt(bossRoomStyle(lab.theme).wall) ? bossRoomStyle(lab.theme) :
       scene.fog.veilObjs.push({ g, key, tweens: scene.fog.veils });
     }
     if (opening && style.door.frames.every((n) => hasArt(n))) {
-      const ownTint = style.untinted ? 0xffffff : KIT_TINT[lab.theme];
+      const ownTint = style.interior ? 0xffffff : KIT_TINT[lab.theme];
       const slab = sprite(style.door.frames[0]!);
       slab.position.set(style.door.rect.x, style.door.rect.y);
       slab.tint = ownTint;
-      const wallTop = bossC.getChildByLabel(style.wall);
+      const wallTop = bossC.getChildByLabel(style.interior ?? 'boss_wall_top_03');
       bossC.addChildAt(slab, wallTop ? bossC.getChildIndex(wallTop) + 1 : bossC.children.length); // on the wall, under the sides and the boss
       // the emblems wake in a cascade toward the gate: each sputters on, then a second layer at the peaks (board-hd-08)
       const glows = style.glows.filter((g) => hasArt(g.name)).map((g) => {
@@ -1244,8 +1244,7 @@ const style = hasArt(bossRoomStyle(lab.theme).wall) ? bossRoomStyle(lab.theme) :
           s.position.set(g.rect.x, g.rect.y);
           s.alpha = 0;
           s.tint = ownTint;
-          if (style.untinted) bossC.addChild(s); // over the theme's own decoration (the crystals), which stands in front of the wall
-          else bossC.addChildAt(s, bossC.getChildIndex(slab) + 1);
+          bossC.addChildAt(s, bossC.getChildIndex(slab) + 1);
         }
         return { flare, flash, lead: g.lead };
       });

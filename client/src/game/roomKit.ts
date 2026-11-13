@@ -254,39 +254,37 @@ export function exitDoorAt(t: number): ExitDoorFrame {
 
 /**
  * olm-boss-room (owner 2026-11-13: the other end bosses' rooms were "just a dupe" of the Egyptian one — "each will need
- * their own flair … keep the walls and floors … the interior and decoration of the walls and other stuff can be
- * different"): what a theme's boss room swaps. `wall`: the back wall's art; `door`: the exit's frames sealed → open and
- * where they go (`sealed`: frame 0 is drawn over the wall while sealed — the Egyptian gate is part of its wall instead);
- * `glows`: what lights up when the boss dies and stays lit; `lights`: the two light sources beside the dais (default: the
- * braziers), given for the LEFT one and mirrored; `extras`: more of its own decoration. `untinted`: its parts are in seen colours.
+ * their own flair"): what a theme's boss room swaps. `interior`: its whole inside as one drawn image (BOSS_SIZE square,
+ * in SEEN colours, drawn untinted) instead of the kit's floor, path, dais, pillars, braziers and back wall — the kit's side
+ * and bottom walls still frame it; `door`: the exit's frames sealed → open and where they go (`sealed`: frame 0 is drawn
+ * while sealed — the Egyptian gate is part of its wall instead); `glows`: what lights up when the boss dies and stays
+ * lit; `pulses`: lights that breathe all the time (an animated glow centred on each point).
  */
 export interface BossRoomStyle {
-  wall: string;
+  interior?: string;
   door: { frames: readonly string[]; rect: { x: number; y: number; w: number; h: number }; sealed: boolean };
   glows: readonly { name: string; rect: { x: number; y: number; w: number; h: number }; lead: number }[];
-  light?: { name: string; w: number; h: number; glow: { frames: readonly string[]; size: number; fps: number } };
-  extras: readonly Part[];
-  untinted?: boolean;
+  pulses?: { frames: readonly string[]; size: number; fps: number; at: readonly { x: number; y: number }[] };
 }
-export const BOSS_ROOM_DEFAULT: BossRoomStyle = { wall: 'boss_wall_top_03', door: { frames: EXIT_DOOR_FRAMES, rect: BOSS_DOOR, sealed: false }, glows: EMBLEM_GLOWS, extras: [] };
-/** The Great Olm's room: the crystal cave has grown into the masonry (scripts/olm-room-build.mjs). The emblem panels are
- * plain blocks; one big crystal seals the doorway and shatters when he dies; crystal clusters stand on the floor at the
- * foot of the wall (every crystal grows from the floor — owner: pasted on the wall face "like their floating"); the two
- * lights are clusters with a slow green pulse; every cluster lights up when he dies. */
-const COX_GLOW = 48, COX_BIG = { w: 22, h: 30 }, COX_SMALL = { w: 13, h: 14 };
-const coxCluster = (big: boolean, cx: number, base: number): Part => ({ name: big ? 'boss_cox_crystal_big' : 'boss_cox_crystal_small', x: cx - Math.floor((big ? COX_BIG.w : COX_SMALL.w) / 2), y: base - (big ? COX_BIG.h : COX_SMALL.h), ...(big ? COX_BIG : COX_SMALL), layer: 'overlay', untinted: true });
-/** [big?, centre x, base y] of the clusters that are not lights: along the foot of the back wall, and two in the far corners. */
-export const COX_CLUSTERS: readonly (readonly [boolean, number, number])[] = [[false, 30, 86], [true, 104, 90], [true, 338, 92], [false, 268, 85], [false, 318, 88], [true, 34, 338], [false, 52, 344], [false, 336, 340]];
+export const BOSS_ROOM_DEFAULT: BossRoomStyle = { door: { frames: EXIT_DOOR_FRAMES, rect: BOSS_DOOR, sealed: false }, glows: EMBLEM_GLOWS };
+const COX_GLOW = 48;
+const mirrored = (pts: readonly (readonly [number, number])[]) => pts.flatMap(([x, y]) => [{ x, y }, { x: BOSS_SIZE - x, y }]);
+/** The crystals of Olm's cave that wake when he dies (centres in room px, left half; mirrored): on the rock face, beside
+ * the cave mouth, on the mound, and the four spires. */
+export const COX_CRYSTALS = mirrored([[37, 62], [72, 32], [135, 58], [50, 112], [48, 184]]);
+/** The two glowing clusters beside the mound: they breathe all the time. */
+export const COX_LIGHTS = mirrored([[131, 136]]);
 export const COX_DOOR_FRAMES = Array.from({ length: EXIT_DOOR_LIFT + 1 }, (_, i) => `boss_cox_crystal_door_f${String(i).padStart(2, '0')}`);
+/** The Great Olm's room is a crystal cave (owner on RD's concept: "you really managed to nail what i was looking for";
+ * scripts/olm-room-build.mjs): a rock-face back wall with a cave mouth, a rock mound he stands on, an earth path, crystal
+ * spires where the pillars were. A crystal barricade seals the cave mouth and shatters when he dies. */
 export const BOSS_ROOM_STYLE: Partial<Record<LabyrinthTheme, BossRoomStyle>> = {
   cox: {
-    wall: 'boss_wall_top_cox',
-    // 64 × 64 frames, the crystal barricade at (13, 22) 38 × 30: its foot on the doorway's sill, centred in the doorway
-    door: { frames: COX_DOOR_FRAMES, rect: { x: BOSS_DOOR.x + BOSS_DOOR.w / 2 - 32, y: BOSS_DOOR.y + BOSS_DOOR.h - 52, w: 64, h: 64 }, sealed: true },
-    glows: COX_CLUSTERS.map(([big, cx, base], i) => ({ name: 'boss_cox_glow', rect: { x: cx - COX_GLOW / 2, y: base - (big ? 18 : 9) - COX_GLOW / 2, w: COX_GLOW, h: COX_GLOW }, lead: (i % 3) * 150 })),
-    light: { ...COX_BIG, name: 'boss_cox_crystal_big', glow: { frames: Array.from({ length: 8 }, (_, i) => `boss_cox_glow_f${i}`), size: COX_GLOW, fps: 3 } },
-    extras: COX_CLUSTERS.map(([big, cx, base]) => coxCluster(big, cx, base)),
-    untinted: true,
+    interior: 'boss_cox_cave',
+    // 64 × 64 frames, the barricade at (13, 22) 38 × 30: its foot on the cave mouth's floor (row 66), on the room's axis
+    door: { frames: COX_DOOR_FRAMES, rect: { x: BOSS_SIZE / 2 - 32, y: 66 - 52, w: 64, h: 64 }, sealed: true },
+    glows: COX_CRYSTALS.map((c, i) => ({ name: 'boss_cox_glow', rect: { x: c.x - COX_GLOW / 2, y: c.y - COX_GLOW / 2, w: COX_GLOW, h: COX_GLOW }, lead: (Math.floor(i / 2) % 3) * 150 })),
+    pulses: { frames: Array.from({ length: 8 }, (_, i) => `boss_cox_glow_f${i}`), size: COX_GLOW, fps: 3, at: COX_LIGHTS },
   },
 };
 export const bossRoomStyle = (theme: LabyrinthTheme): BossRoomStyle => BOSS_ROOM_STYLE[theme] ?? BOSS_ROOM_DEFAULT;
@@ -295,6 +293,8 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   const FLOOR_TILE = 128; // the floor tile's native length (screen px)
   const inner = size - 2 * WALL, sideLen = size - BOSS_WALL_TOP - WALL;
   const parts: Part[] = [];
+  if (style.interior) parts.push({ name: style.interior, x: 0, y: 0, w: size, h: size, layer: 'floor', untinted: true }); // a theme's own inside, as drawn
+  else {
   // floor: the seamless tile over the whole floor (its last rows run under the bottom wall, like a cell's)
   // the floor tile is centred on the room's axis, so its seams fall symmetrically either side of the path
   const floorPhase = (((WALL - (size / 2 - FLOOR_TILE / 2)) % FLOOR_TILE) + FLOOR_TILE) % FLOOR_TILE;
@@ -315,23 +315,15 @@ export function bossRoomParts(floorVariant: string, size = BOSS_SIZE, door: Exit
   // (a slow fire loop; the two start half a loop apart so they never flicker in step)
   // board-hd-07: the RD concept's brazier (28 × 36), centred on its 32-px spot with its base on the spot's bottom edge
   // (its top 4 px below the deeper wall's base, where RD drew it in the wall take — never under the wall)
-  if (style.light) { // the theme's own lights on the braziers' spots: a pulsing glow under each, the right one mirrored in place (half a pulse apart)
-    const L = style.light;
-    BOSS_BRAZIERS.forEach((b, i) => {
-      const x = b.x + Math.round((BOSS_BRAZIER - L.w) / 2), y = b.y + BOSS_BRAZIER - L.h;
-      parts.push({ name: L.glow.frames[0]!, x: x + Math.round(L.w / 2) - L.glow.size / 2, y: y + Math.round(L.h * 0.45) - L.glow.size / 2, w: L.glow.size, h: L.glow.size, layer: 'overlay', frames: L.glow.frames, fps: L.glow.fps, phase: i * (L.glow.frames.length / 2), untinted: true });
-      parts.push({ name: L.name, x, y, w: L.w, h: L.h, layer: 'overlay', untinted: true });
-    });
-  } else
   BOSS_BRAZIERS.forEach((b, i) => parts.push({ name: BRAZIER_FRAMES[0]!, x: b.x + (BOSS_BRAZIER - BRAZIER_HD.w) / 2, y: Math.max(b.y + BOSS_BRAZIER - BRAZIER_HD.h, WALL_HD_H + 4) - BRAZIER_FIRE_TOP, w: BRAZIER_HD.w, h: BRAZIER_HD.h + BRAZIER_FIRE_TOP, layer: 'overlay', frames: BRAZIER_FRAMES, fps: BRAZIER_FPS, phase: i * (BRAZIER_FRAMES.length / 2) }));
-  parts.push({ name: style.wall, x: WALL, y: 0, w: inner, h: WALL_HD_H, layer: 'wall', ...(style.untinted ? { untinted: true } : {}) }); // one symmetric piece, never walked
+  parts.push({ name: 'boss_wall_top_03', x: WALL, y: 0, w: inner, h: WALL_HD_H, layer: 'wall' }); // one symmetric piece, never walked
   // the exit gate: sealed it IS the wall; open = the parted gate's last frame with the eye panels lit (board-hd-08);
   // while opening, the renderer plays EXIT_DOOR_FRAMES and fades the glow in
-  const own = style.untinted ? { untinted: true } : {};
-  if (door === 'open') parts.push({ name: style.door.frames[EXIT_DOOR_LIFT]!, ...style.door.rect, layer: 'wall', ...own });
+  }
+  const own = style.interior ? { untinted: true } : {};
+  if (style.pulses) for (const [i, c] of style.pulses.at.entries()) parts.push({ name: style.pulses.frames[0]!, x: c.x - style.pulses.size / 2, y: c.y - style.pulses.size / 2, w: style.pulses.size, h: style.pulses.size, layer: 'overlay', frames: style.pulses.frames, fps: style.pulses.fps, phase: (i * style.pulses.frames.length) / 2, untinted: true }); // half a breath apart
+  if (door === 'open') parts.push({ name: style.door.frames[EXIT_DOOR_LIFT]!, ...style.door.rect, layer: 'wall', ...own }, ...style.glows.map((g) => ({ name: g.name, ...g.rect, layer: 'wall' as const, ...own })));
   else if (door === 'sealed' && style.door.sealed) parts.push({ name: style.door.frames[0]!, ...style.door.rect, layer: 'wall', ...own });
-  parts.push(...style.extras); // the theme's own decoration stands in front of the wall
-  if (door === 'open') parts.push(...style.glows.map((g) => ({ name: g.name, ...g.rect, layer: 'wall' as const, ...own })));
   // the sides (board-hd-07, owner 2026-10-27: stones without a joint where stacked side pieces met): one stone strip per side
   // from the top corner to the bottom corner — its top stays the tall corner, the rest the side wall
   for (const [name, x] of [['boss_side_left_02', 0], ['boss_side_right_02', size - WALL]] as const)

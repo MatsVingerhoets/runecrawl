@@ -11031,31 +11031,13 @@
       "$comment": "board-plates-and-bosses: the Great Olm's defeat — he roars, collapses and lies dead (take 2, PROMPTS 254). RD defeat frame 16 of 16, 128 × 128, feet on row 120."
     },
     {
-      "name": "boss_wall_top_cox",
-      "file": "boss_wall_top_cox.png",
-      "w": 336,
-      "h": 76,
+      "name": "boss_cox_cave",
+      "file": "boss_cox_cave.png",
+      "w": 368,
+      "h": 368,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the back wall as seen in a CoX room: plain blocks instead of the emblem panels, the gate an open passage (the crystal seals it)."
-    },
-    {
-      "name": "boss_cox_crystal_big",
-      "file": "boss_cox_crystal_big.png",
-      "w": 22,
-      "h": 30,
-      "scale": 1,
-      "optional": true,
-      "$comment": "olm-boss-room: a big floor crystal cluster (RD, PROMPTS 258–259)."
-    },
-    {
-      "name": "boss_cox_crystal_small",
-      "file": "boss_cox_crystal_small.png",
-      "w": 13,
-      "h": 14,
-      "scale": 1,
-      "optional": true,
-      "$comment": "olm-boss-room: a small floor crystal cluster (RD, PROMPTS 258–259)."
+      "$comment": "olm-boss-room: the Great Olm's cave, the whole boss-room interior as RD drew it (left half mirrored): rock-face back wall, cave mouth, rock mound and earth path, crystal spires, glowing clusters."
     },
     {
       "name": "boss_cox_crystal_door_f00",

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { ENTRANCE_ROPE, ROPE_AT } from './entranceShaft';
-import { DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BRAZIER_FRAMES, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_PORTAL, PORTAL_CENTRE, portalLift, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, ROOM_BOSSES, ROOM_BOSS_MAX, TALL_ROOM_BOSSES, ROOM_BOSS_TALL_H, ROOM_BOSS_WIDE_W, WIDE_ROOM_BOSSES, ROOM_BOSS_GROUP_W, GROUP_ROOM_BOSSES, ROOM_BOSS_ART, roomBossFrames, roomBossBaseFrames, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt, BOSS_HD, VERZIK_DIES, OLM_DIES, diesFrameAt, BOSS_ROOM_STYLE, BOSS_ROOM_DEFAULT, bossRoomStyle, COX_DOOR_FRAMES, COX_CLUSTERS } from './roomKit';
+import { DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BRAZIER_FRAMES, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_PORTAL, PORTAL_CENTRE, portalLift, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, ROOM_BOSSES, ROOM_BOSS_MAX, TALL_ROOM_BOSSES, ROOM_BOSS_TALL_H, ROOM_BOSS_WIDE_W, WIDE_ROOM_BOSSES, ROOM_BOSS_GROUP_W, GROUP_ROOM_BOSSES, ROOM_BOSS_ART, roomBossFrames, roomBossBaseFrames, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt, BOSS_HD, VERZIK_DIES, OLM_DIES, diesFrameAt, BOSS_ROOM_STYLE, BOSS_ROOM_DEFAULT, bossRoomStyle, COX_DOOR_FRAMES, COX_CRYSTALS, COX_LIGHTS } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -630,39 +630,36 @@ describe("a standing end boss's defeat take (Verzik flees as a bat)", () => {
   });
 });
 
-describe("the Great Olm's own boss room (olm-boss-room)", () => {
+describe("the Great Olm's own boss room: a crystal cave (olm-boss-room)", () => {
   const cox = BOSS_ROOM_STYLE.cox!;
-  const names = (d: 'sealed' | 'opening' | 'open') => bossRoomParts('floor_base_01', BOSS_SIZE, d, cox).map((p) => p.name);
+  const parts = (d: 'sealed' | 'opening' | 'open') => bossRoomParts('floor_base_01', BOSS_SIZE, d, cox);
+  const names = (d: 'sealed' | 'opening' | 'open') => parts(d).map((p) => p.name);
   it('leaves the Egyptian room and the themes without a style as they were', () => {
     expect(bossRoomStyle('toa')).toBe(BOSS_ROOM_DEFAULT);
     expect(bossRoomStyle('tob')).toBe(BOSS_ROOM_DEFAULT);
     expect(bossRoomParts('floor_base_01')).toEqual(bossRoomParts('floor_base_01', BOSS_SIZE, 'sealed', BOSS_ROOM_DEFAULT));
   });
-  it('keeps the floor, path, dais, pillars and side walls, and swaps the wall, the lights and the door', () => {
-    const base = bossRoomParts('floor_base_01').map((p) => p.name), own = names('sealed');
-    for (const n of ['floor_base_01', 'boss_path_03', 'boss_dais_03', 'boss_pillar_03', 'boss_side_left_02', 'boss_wall_bottom_02']) expect(own.filter((x) => x === n)).toHaveLength(base.filter((x) => x === n).length);
-    expect(own).toContain('boss_wall_top_cox');
-    expect(own).not.toContain('boss_wall_top_03');
-    expect(own).not.toContain(BRAZIER_FRAMES[0]);
-    expect(own.filter((n) => n === 'boss_cox_glow_f0')).toHaveLength(2); // a pulsing light under each of the two crystal lights
+  it('draws the cave as the whole inside, in its own colours, framed by the kit\'s side and bottom walls', () => {
+    const own = parts('sealed');
+    expect(own[0]).toMatchObject({ name: 'boss_cox_cave', x: 0, y: 0, w: BOSS_SIZE, h: BOSS_SIZE, untinted: true });
+    for (const n of ['floor_base_01', 'boss_path_03', 'boss_dais_03', 'boss_pillar_03', 'boss_wall_top_03', BRAZIER_FRAMES[0]!]) expect(names('sealed')).not.toContain(n);
+    for (const n of ['boss_side_left_02', 'boss_side_right_02', 'boss_wall_bottom_02']) expect(own.some((p) => p.name === n && !p.untinted)).toBe(true);
+    expect(own.findIndex((p) => p.name === 'boss_side_left_02')).toBeGreaterThan(0); // the walls go over the cave image
   });
-  it('seals the doorway with the crystal, leaves it to the renderer while it shatters, and ends on the empty last frame with every cluster lit', () => {
+  it('seals the cave mouth with the crystal barricade on the room\'s axis, leaves it to the renderer while it shatters, and ends on the empty last frame', () => {
     expect(COX_DOOR_FRAMES).toHaveLength(EXIT_DOOR_FRAMES.length);
+    expect(cox.door.rect.x + cox.door.rect.w / 2).toBe(BOSS_SIZE / 2);
     expect(names('sealed')).toContain(COX_DOOR_FRAMES[0]);
     expect(names('opening').some((n) => n.startsWith('boss_cox_crystal_door'))).toBe(false);
     expect(names('open')).toContain(COX_DOOR_FRAMES.at(-1));
-    expect(names('open').filter((n) => n === 'boss_cox_glow')).toHaveLength(COX_CLUSTERS.length);
-    expect(names('sealed')).not.toContain('boss_cox_glow');
   });
-  it('stands every cluster on the floor inside the room, in its own colours', () => {
-    const clusters = bossRoomParts('floor_base_01', BOSS_SIZE, 'sealed', cox).filter((p) => p.name.startsWith('boss_cox_crystal_big') || p.name.startsWith('boss_cox_crystal_small'));
-    expect(clusters).toHaveLength(COX_CLUSTERS.length + 2);
-    for (const c of clusters) {
-      expect(c.untinted).toBe(true);
-      expect(c.y + c.h).toBeGreaterThan(WALL_HD_H); // its foot on the floor below the back wall, never on the wall face
-      expect(c.x).toBeGreaterThanOrEqual(16);
-      expect(c.x + c.w).toBeLessThanOrEqual(BOSS_SIZE - 16);
-      expect(c.y + c.h).toBeLessThanOrEqual(BOSS_SIZE - 16);
-    }
+  it('lets the two lights breathe half a pulse apart and wakes every crystal, mirrored, only once he is beaten', () => {
+    const lights = parts('sealed').filter((p) => p.name === 'boss_cox_glow_f0');
+    expect(lights).toHaveLength(COX_LIGHTS.length);
+    expect(lights.map((p) => p.phase)).toEqual([0, 4]);
+    expect(names('sealed')).not.toContain('boss_cox_glow');
+    const lit = parts('open').filter((p) => p.name === 'boss_cox_glow');
+    expect(lit).toHaveLength(COX_CRYSTALS.length);
+    for (const g of lit) expect(lit.some((o) => o.y === g.y && o.x + o.w / 2 === BOSS_SIZE - (g.x + g.w / 2))).toBe(true);
   });
 });
