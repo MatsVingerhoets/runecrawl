@@ -1,0 +1,10 @@
+{
+ "prompt": "Shattered into many small pieces",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 16,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik-destroy-in.png"
+}

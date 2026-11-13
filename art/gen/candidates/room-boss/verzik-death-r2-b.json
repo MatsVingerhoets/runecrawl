@@ -1,0 +1,10 @@
+{
+ "prompt": "The whole creature explodes into many small pieces that fly outward and fall to the ground, nothing remains standing",
+ "prompt_style": "rd_advanced_animation__destroy",
+ "width": 192,
+ "height": 192,
+ "frames_duration": 16,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik-destroy-in-192.png"
+}
