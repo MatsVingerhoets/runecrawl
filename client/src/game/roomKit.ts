@@ -277,12 +277,12 @@ export const COX_LIGHTS = mirrored([[131, 136]]);
 export const COX_DOOR_FRAMES = Array.from({ length: EXIT_DOOR_LIFT + 1 }, (_, i) => `boss_cox_crystal_door_f${String(i).padStart(2, '0')}`);
 /** The Great Olm's room is a crystal cave (owner on RD's concept: "you really managed to nail what i was looking for";
  * scripts/olm-room-build.mjs): a rock-face back wall with a cave mouth, a rock mound he stands on, an earth path, crystal
- * spires where the pillars were. A crystal barricade seals the cave mouth and shatters when he dies. */
+ * spires where the pillars were. A wall of crystals seals the cave mouth and shatters when he dies. */
 export const BOSS_ROOM_STYLE: Partial<Record<LabyrinthTheme, BossRoomStyle>> = {
   cox: {
     interior: 'boss_cox_cave',
-    // 64 × 64 frames, the barricade at (13, 22) 38 × 30: its foot on the cave mouth's floor (row 66), on the room's axis
-    door: { frames: COX_DOOR_FRAMES, rect: { x: BOSS_SIZE / 2 - 32, y: 66 - 52, w: 64, h: 64 }, sealed: true },
+    // 128 × 128 frames: the seal RD drew inside the cave mouth (scripts/olm-room-build.mjs), frame origin = room (120, −30)
+    door: { frames: COX_DOOR_FRAMES, rect: { x: BOSS_SIZE / 2 - 64, y: -30, w: 128, h: 128 }, sealed: true },
     glows: COX_CRYSTALS.map((c, i) => ({ name: 'boss_cox_glow', rect: { x: c.x - COX_GLOW / 2, y: c.y - COX_GLOW / 2, w: COX_GLOW, h: COX_GLOW }, lead: (Math.floor(i / 2) % 3) * 150 })),
     pulses: { frames: Array.from({ length: 8 }, (_, i) => `boss_cox_glow_f${i}`), size: COX_GLOW, fps: 3, at: COX_LIGHTS },
   },

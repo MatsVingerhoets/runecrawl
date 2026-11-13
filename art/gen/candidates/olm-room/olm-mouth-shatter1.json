@@ -1,0 +1,10 @@
+{
+ "prompt": "a wall of big green crystals breaks: bright cracks spread across the crystals, then they burst apart into many small green shards that fly outward, fall to the ground and vanish, until nothing is left",
+ "prompt_style": "rd_advanced_animation__custom_action",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 16,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@olm-mouth-anim-in.png"
+}

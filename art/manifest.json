@@ -11042,155 +11042,155 @@
     {
       "name": "boss_cox_crystal_door_f00",
       "file": "boss_cox_crystal_door_f00.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 1 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 1 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f01",
       "file": "boss_cox_crystal_door_f01.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 2 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 2 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f02",
       "file": "boss_cox_crystal_door_f02.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 3 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 3 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f03",
       "file": "boss_cox_crystal_door_f03.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 4 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 4 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f04",
       "file": "boss_cox_crystal_door_f04.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 5 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 5 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f05",
       "file": "boss_cox_crystal_door_f05.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 6 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 6 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f06",
       "file": "boss_cox_crystal_door_f06.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 7 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 7 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f07",
       "file": "boss_cox_crystal_door_f07.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 8 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 8 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f08",
       "file": "boss_cox_crystal_door_f08.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 9 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 9 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f09",
       "file": "boss_cox_crystal_door_f09.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 10 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 10 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f10",
       "file": "boss_cox_crystal_door_f10.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 11 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 11 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f11",
       "file": "boss_cox_crystal_door_f11.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 12 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 12 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f12",
       "file": "boss_cox_crystal_door_f12.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 13 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 13 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f13",
       "file": "boss_cox_crystal_door_f13.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 14 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 14 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f14",
       "file": "boss_cox_crystal_door_f14.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 15 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 15 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f15",
       "file": "boss_cox_crystal_door_f15.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 16 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 16 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_crystal_door_f16",
       "file": "boss_cox_crystal_door_f16.png",
-      "w": 64,
-      "h": 64,
+      "w": 128,
+      "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "olm-boss-room: the crystal sealing Olm's doorway, shatter frame 17 of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30)."
+      "$comment": "olm-boss-room: the crystal seal in Olm's cave mouth, frame 17 of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30))."
     },
     {
       "name": "boss_cox_glow",

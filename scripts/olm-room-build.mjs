@@ -16,9 +16,19 @@ const out = [];
 const half = rd(D + 'olm-cave-bottom1.png'), cave = new PNG({ width: 368, height: 368 });
 for (let y = 0; y < 368; y++) for (let x = 0; x < 368; x++) { const sx = x < 184 ? x : 367 - x, i = (y * 184 + sx) * 4; half.data.copy(cave.data, (y * 368 + x) * 4, i, i + 4); cave.data[(y * 368 + x) * 4 + 3] = 255; }
 wr('boss_cox_cave', cave); out.push(['boss_cox_cave', cave, "the Great Olm's cave, the whole boss-room interior as RD drew it (left half mirrored): rock-face back wall, cave mouth, rock mound and earth path, crystal spires, glowing clusters."]);
-// the door crystal: RD's 16 frames + an empty one
-const sh = rd(D + 'olm-crystal-shatter-take2-0.png'), S = 64, cols = sh.width / S;
-for (let f = 0; f <= 16; f++) { const p = new PNG({ width: S, height: S }); if (f < 16) { PNG.bitblt(sh, p, (f % cols) * S, Math.floor(f / cols) * S, S, S, 0, 0); for (let i = 3; i < p.data.length; i += 4) if (p.data[i] <= 40) p.data.fill(0, i - 3, i + 1); } const n = `boss_cox_crystal_door_f${String(f).padStart(2, '0')}`; wr(n, p); out.push([n, p, `the crystal sealing Olm's doorway, shatter frame ${f + 1} of 17 (RD custom action, PROMPTS 262–263, the wider barricade; it stands at (13, 22), 38 × 30).`]); }
+// the crystal seal in the cave mouth (owner on the pasted-in barricade: "its like its just put there carelessly … not
+// fitting"): RD drew it IN the mouth (image_edit on the mouth crop 112 × 88 at room (128, 0), PROMPTS 266) — the seal is the
+// pixels that changed inside the opening (olm-mouth-seal.png), so it sits behind the rock rim and the hanging crystals.
+// Frames are 128 × 128 with the crop at (8, 30) → frame origin = room (120, −30). f00 = the seal as drawn; f01…f15 = RD's
+// shatter (custom action, PROMPTS 267) frames 2–16, kept only inside the opening or on the floor right in front of it (never over the rock or the side crystals); f16 empty.
+const seal = rd(D + 'olm-mouth-seal.png'), mask = rd(D + 'olm-mouth-mask.png'), sh = rd(D + 'olm-mouth-shatter1-0.png'), S = 128, cols = sh.width / S;
+const inMouth = (fx, fy) => { const x = fx - 8, y = fy - 30; if (y >= 66) return x >= 22 && x <= 90; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < 112 && Y < 88 && mask.data[(Y * 112 + X) * 4] > 128) return true; } return false; };
+for (let f = 0; f <= 16; f++) {
+  const p = new PNG({ width: S, height: S });
+  if (f === 0) PNG.bitblt(seal, p, 0, 0, 112, 88, 8, 30);
+  else if (f < 16) { PNG.bitblt(sh, p, (f % cols) * S, Math.floor(f / cols) * S, S, S, 0, 0); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (y * S + x) * 4; if (p.data[i + 3] <= 40 || !inMouth(x, y)) p.data.fill(0, i, i + 4); else p.data[i + 3] = 255; } }
+  const n = `boss_cox_crystal_door_f${String(f).padStart(2, '0')}`; wr(n, p); out.push([n, p, `the crystal seal in Olm's cave mouth, frame ${f + 1} of 17 (RD, PROMPTS 266–267; frame origin = room (120, −30)).`]);
+}
 // the glow: full strength (the crystals waking when Olm dies) + an 8-frame slow pulse (the crystal lights)
 const G = 48, mkGlow = (k) => { const g = new PNG({ width: G, height: G }); for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const d = Math.hypot(x - G / 2 + 0.5, y - G / 2 + 0.5) / (G / 2), a = Math.max(0, 1 - d); g.data.set([110, 235, 60, Math.round(255 * 0.5 * k * (Math.round(a * a * 6) / 6))], (y * G + x) * 4); } return g; }; // six flat steps: pixel-crisp rings, not a blur
 { const g = mkGlow(1); wr('boss_cox_glow', g); out.push(['boss_cox_glow', g, 'a soft green light in six flat steps: the crystals waking when Olm dies.']); }
