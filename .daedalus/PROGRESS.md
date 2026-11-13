@@ -5,6 +5,38 @@
 
 ## Current focus
 
+### HANDOFF 2026-11-13 — READ THIS FIRST (the older "NOW 2026-11-12" block below is the detailed log, newest bullets near its top… several are superseded)
+
+**Current focus:** ticket `board-plates-and-bosses` (status doing) — DEFEAT ANIMATIONS for the two new end bosses. Owner: "lets work on the death animations", "start with verzik and focus on that." Olm's defeat waits until Verzik's is settled.
+
+**State of the sprites (all committed, tsc clean, 224 client tests green at the last run):**
+- task-pool-04 Monster Rooms: DONE. Every single room has its boss; multi-boss rooms show ONE boss at a time with the "shadow change" (owner: "really cool … lets go with 9"), each boss held 9 s (owner's number) — roomKit `MULTI_TURN`, `multiTurnAt`, PixiBoard `turnTicker`, `multiRooms.ts` `MULTI_ROOM_BOSSES`. Option D staging is removed. Chaos room: Fanatic 34 % final, Chaos Elemental RD idle take 3 (owner: "good enough").
+- End bosses on the boss-room dais (`BOSS_HD` in `client/src/game/roomKit.ts`, type `BossHd`): Warden `toa` (hovers, has `defeat: true`); Verzik `tob` (final spider form, 52 %, RD idle — owner: "the idle is clean"); Great Olm `cox` as a whole standing creature after the Olmlet (52 %, RD idle — owner: "the idle is sick"). Verzik and Olm use `stands` (one oval shadow, no hover). A beaten Verzik/Olm leaves the dais EMPTY today (no defeat yet).
+- Dev preview params: `/preview?scene=content&theme=tob|cox|toa` (end boss live), `/preview?pools=mzv,myg,mhb,mcf` (multi rooms live), `window.__turnFreeze`.
+
+**Just completed — Verzik defeat, 5 paid takes (PROMPTS rows 242, 244, 246, 247, 248):**
+- `rd_advanced_animation__destroy` takes 1–3 (12, 12, 16 frames) and the chained take 4: all only HALF a death or a mess — the destroy style removes one part and stops. Frame counts allowed: 4/6/8/10/12/16 (16 = max per take).
+- Take 5 = `rd_advanced_animation__custom_action`, 16 frames, the REAL OSRS death (wiki: "forced to flee, transforming into a bat"; ref saved `art/gen/candidates/room-boss/osrs-verzik-bat.png`): legs curl in + she shrinks (frames 1–6), dark red-eyed bat creature with raised arms hovers (7–14), shoots up out of frame (15–16), nothing left. First complete death. Weak: hard cut between frames 6 and 7; flat dark bat. File `art/gen/candidates/room-boss/verzik-death-take5-0.png` (512 × 512 sheet, 4 columns of 128 × 128), input `verzik-destroy-in.png` (still at (12, 24) on 128 × 128, feet at y 120).
+- Live previews: https://runecrawl-dev.matsv.me/art/end-boss-defeat-preview.html?sheets=verzik-defeat-take5 (page: `client/public/art/end-boss-defeat-preview.html`, `?sheets=a,b&fps=`); free scripted alternative (collapse into blocks + RD's small bat): https://runecrawl-dev.matsv.me/art/verzik-defeat-scripted-v1.html — the owner has NOT commented on the scripted one.
+- **RD balance $1.993.** Take 5 cost $0.25 (custom_action is dearer than destroy/idle $0.14; I sent it without reading the check — owner told). ALWAYS read the check's price before sending.
+
+**Exactly where we left off — WAITING for the owner's answer to:** "Do you like take 5's death? As it is, or with a short dark dip (the shadow change) between frames 6 and 7 to hide the hard cut?"
+
+**Next concrete steps once he answers (if take 5 is OK):**
+1. Install the 16 frames as `boss_verzik_01_die_f0…f15` (128 × 128; model: `scripts/end-boss-install.mjs` and the Warden's `boss_warden_02_die_fN` manifest entries, `optional: true`), `npm run art:build`.
+2. roomKit: make the defeat per boss — today `WARDEN_DEFEAT` / `defeatAt` / `DEFEAT_MS` (= `EXIT_DOOR_TIMING.deathMs`, 2100 ms, tested in `roomKit.test.ts` ~line 563) are Warden-only and `BossHd.defeat` is a boolean. Add a simple frame-list defeat for Verzik (16 frames over 2100 ms ≈ 7.6 fps fits as is; anchor: still's centre column 12 + 52 = 64, feet row 120; she ends GONE, so nothing stays on the dais), optional dark dip between frames 6 and 7.
+3. PixiBoard (`client/src/game/PixiBoard.tsx`): the beaten branch `else if (useHd && hd.defeat && …)` (~line 1190) calls `makeDefeat` / `drawDefeat` (Warden-shaped: glow, floor light, debris); add the simple variant driven by `doorTicker` the same way (`d.defeat`), honour `window.__doorFreeze`.
+4. Verify live (`/preview?scene=content&theme=tob` + the boss-door scene / `__doorFreeze`), tsc, `NODE_OPTIONS=--max-old-space-size=1536 npx vitest run --root client --maxWorkers=1`, then PROMPTS row 249+, ticket, commit.
+5. Then Olm's defeat (his destroy take 1, PROMPTS 243, missed: still standing). Lesson to apply: describe a real, complete event with `custom_action` (price $0.25 — ASK the owner first), or the free scripted collapse. Olm's real OSRS death should be looked up on the wiki first (do not guess).
+
+**Open questions / blockers:**
+- Owner's verdict on Verzik take 5 (and dip or no dip) — blocks step 1.
+- Any further RD retake needs his OK (one take per OK); balance $1.993.
+- The ToB/CoX boss rooms are the ToA room kit tinted; no own kits (not requested).
+- Unused candidates kept: rock-Olm take 1, `olm-wall-mock-v1.png`, the 25 multi-room mock pages.
+- Untracked on purpose, never `git add`: `art/gen/candidates/hero_duradel-take{2,3}-0-still64.png`.
+- Heavy commands can die with exit 137 (2 GB cap): run RD poll and other steps in separate commands.
+
 ### NOW 2026-11-12 — task-pool-04 — option D BUILT INTO THE BOARD; Chaos Elemental + Fanatic installed, owner to judge
 - **Owner 2026-11-12: "yea build D in the room and for the chaos elemental + chaos fanatic make it act like a multi room so create both sprites with idles and shadows like we did with the others".**
 - **Owner 2026-11-12 (latest): "did you do the chaos elemtal yourself? its just bobbing, the chaos fanatic looks good. and i still really dont like the multi room bosses its extremely messy".** → Fanatic APPROVED (34 %, raw idle). Elemental float NOT liked — asked for an OK on a paid idle retake ($0.14; plan: 2 motions only, "same colours" first). D REJECTED as messy even though it is built in. Comparison mock https://runecrawl-dev.matsv.me/art/multi-room-clean-v1.html (PROMPTS 223): Now (D) | F smaller side by side, no overlap (k_centroid copies `client/public/art/multi-small-<key>-v1.png`: 2 bosses 56 px each, 3 bosses 38 px) | A one boss. My recommendation F. WAITING for the owner's pick. If F: shrink every boss's frame 0 per room share, idles via per-frame k_centroid or `room-boss-breathe.mjs` from the still (free, check for flicker), replace the staging in `scripts/multi-room-layout.mjs` (row on the contact line) — the `multi_<id>` plumbing in roomKit stays. If A: MULTI_ROOM_LAYOUT → one key per room.
