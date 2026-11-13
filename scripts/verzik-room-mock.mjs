@@ -22,13 +22,16 @@ for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) { // the kit floor as bo
   for (let c = 0; c < 3; c++) room.data[o + c] = Math.round(tile.data[i + c] * TINT[c]); room.data[o + 3] = 255;
 }
 const green = (p, i) => p.data[i + 1] > 150 && p.data[i] < 130 && p.data[i + 2] < 130;
+// the key's spill: object pixels on the rim that RD tinted green (candelabra feet, the carpet's and the wall's edge) go with the
+// floor — a greenish pixel (g clearly over r and b) touching keyed floor, two passes. Found by zooming in on the mock at 5×.
+{ const W = key.width, H = key.height; for (let pass = 0; pass < 2; pass++) { const kill = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = px(key, x, y); if (green(key, i) || !(key.data[i + 1] > key.data[i] + 6 && key.data[i + 1] > key.data[i + 2] + 6)) continue; let near = false; for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && green(key, px(key, X, Y))) { near = true; break; } } if (near || key.data[i + 1] > key.data[i] + 15) kill.push(i); } for (const i of kill) key.data.set([0x33, 0xcc, 0x33], i); console.log('spill pass', pass + 1, kill.length, 'px'); } }
 let carpetX = 184; for (let x = 183; x > 100; x--) { if (green(key, px(key, x, 250))) break; carpetX = x; }
 for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) {
   const sx = x < 184 ? x : 367 - x;
   if (y < 256) { const i = px(key, sx, y); if (!green(key, i) && !(KIT && sx >= 70 && sx <= 114 && y >= 86)) key.data.copy(room.data, px(room, x, y), i, i + 3); }
   else if (sx >= carpetX) low.data.copy(room.data, px(room, x, y), px(low, sx, y), px(low, sx, y) + 3);
 }
-if (KIT) { const pil = rd('art/gen/boss_pillar_03.png'); for (const [X, Y] of [[81, 152], [258, 152], [81, 248], [258, 248]]) for (let y = 0; y < pil.height; y++) for (let x = 0; x < pil.width; x++) { const i = px(pil, x, y); if (pil.data[i + 3] > 40) for (let c = 0; c < 3; c++) room.data[px(room, X + x, Y + y) + c] = Math.round(pil.data[i + c] * TINT[c]); } }
+if (process.env.PILLARS === 'kit') { const pil = rd('art/gen/boss_pillar_03.png'); for (const [X, Y] of [[81, 152], [258, 152], [81, 248], [258, 248]]) for (let y = 0; y < pil.height; y++) for (let x = 0; x < pil.width; x++) { const i = px(pil, x, y); if (pil.data[i + 3] > 40) for (let c = 0; c < 3; c++) room.data[px(room, X + x, Y + y) + c] = Math.round(pil.data[i + c] * TINT[c]); } }
 if (process.env.PILLARS === 'gothic') { const col = rd(D + 'verzik-pillar-cut2.png'); for (const [X, Y] of [[81, 152], [258, 152], [81, 248], [258, 248]]) { const flip = X > 184, ox = flip ? X + 29 + 5 - col.width : X - 5; for (let y = 0; y < col.height; y++) for (let x = 0; x < col.width; x++) { const i = px(col, flip ? col.width - 1 - x : x, y); if (col.data[i + 3] > 40) col.data.copy(room.data, px(room, ox + x, Y - 9 + y), i, i + 3); } } }
 for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) if (x < 16 || x >= R - 16 || y >= R - 16) live.data.copy(room.data, px(room, x, y), px(live, +rx + x, +ry + y), px(live, +rx + x, +ry + y) + 3); // the kit's walls
 fs.writeFileSync(out, PNG.sync.write(room)); console.log('carpet from x', carpetX, '→', out);

@@ -3,6 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-13 late — Verzik room mock v7 (waiting for the owner's verdict)
+- Mock bug fixed: `scripts/verzik-room-mock.mjs` drew the kit pillar UNDER the gothic column in gothic mode (owner: "you jsut put another on on top"). Kit pillars now only with `PILLARS=kit`.
+- Green key fringe removed (candelabra feet, wall base, carpet corner): greenish rim pixels go with the keyed floor; 0 greenish px left.
+- Shown: `client/public/art/boss-rooms-all-v9.png`, `client/public/art/verzik-columns-v5.png`; mock `art/gen/candidates/verzik-room/verzik-room-mock-v7.png`.
+- Next on approval: build into the board (`BOSS_ROOM_STYLE.tob` with a transparent furniture overlay over the kit floor, gothic columns, candle pulses, doorway seal), then Verzik at 46 % (still + new idle $0.14 + defeat $0.25). PROMPTS next row 277.
+
 ## Current focus
 
 ### HANDOFF 2026-11-13 — READ THIS FIRST (the older "NOW 2026-11-12" block below is the detailed log, newest bullets near its top… several are superseded)
