@@ -622,16 +622,16 @@ describe("a standing end boss's defeat take (Verzik flees as a bat)", () => {
     expect(OLM_DIES.shadow).toHaveLength(OLM_DIES.frames.length);
     expect(OLM_DIES.shadow.every((k) => k >= 1)).toBe(true);
   });
-  it("plays Verzik's long take over its own 4 s and holds the door sequence back by the difference; a normal take holds nothing back", () => {
-    const n = VERZIK_DIES.frames.length, ms = VERZIK_DIES.ms!;
-    expect(ms).toBeGreaterThan(EXIT_DOOR_TIMING.deathMs);
-    expect(diesFrameAt(0, n, ms)).toBe(0);
-    expect(diesFrameAt(EXIT_DOOR_TIMING.deathMs, n, ms)).toBeLessThan(n - 1); // still playing when the old death phase would end
-    expect(diesFrameAt(ms - 1, n, ms)).toBe(n - 1);
-    expect(diesLead(VERZIK_DIES)).toBe(ms - EXIT_DOOR_TIMING.deathMs);
+  it('plays a long take over its own length and holds the door sequence back by the difference; a normal take holds nothing back', () => {
+    const long = { ...VERZIK_DIES, ms: 4000 }, n = 38;
+    expect(diesFrameAt(0, n, long.ms)).toBe(0);
+    expect(diesFrameAt(EXIT_DOOR_TIMING.deathMs, n, long.ms)).toBeLessThan(n - 1); // still playing when the normal death phase would end
+    expect(diesFrameAt(long.ms - 1, n, long.ms)).toBe(n - 1);
+    expect(diesLead(long)).toBe(4000 - EXIT_DOOR_TIMING.deathMs);
+    expect(diesLead(VERZIK_DIES)).toBe(0);
     expect(diesLead(OLM_DIES)).toBe(0);
     expect(diesLead(undefined)).toBe(0);
-    expect(exitDoorAt(-diesLead(VERZIK_DIES))).toMatchObject({ phase: 'death', frame: 0, open: false }); // the door's clock before it starts
+    expect(exitDoorAt(-diesLead(long))).toMatchObject({ phase: 'death', frame: 0, open: false }); // the door's clock before it starts
   });
   it('has a shadow share per frame that is gone by the end (she flies off)', () => {
     expect(BOSS_HD.tob?.dies).toBe(VERZIK_DIES);

@@ -3,7 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## 2026-11-14 — LONG defeat installed (PROMPTS 286 + 287, 38 frames, 4 s); waiting for the owner's verdict
+## 2026-11-14 — long defeat REJECTED and removed; PROMPTS 286's 16 frames live again; plan asked
+- Owner: "the bat looks horrible and the flying animation is borken". Reverted (`end-boss-die-install.mjs … verzik46-death-take2-clean.png 16`), frames f16–f37 deleted, `VERZIK_DIES` back to 16 frames without `ms`; engine support (`BossDies.ms`, `diesLead`, `bossRewardHoldMs`) stays, tested with a synthetic long take. tsc clean, 749 tests. Balance $5.33, next PROMPTS row 288.
+- Asked the owner (paid, NOT sent): take A = the approved bat (take e frame 12, shown in `client/public/art/verzik-bat-approved-v1.png`) flying in place — custom_action, ONE change: "a small black bat flies in place, beating its wings up and down" ($0.25); only if that loop is good, take B = the transformation into it. Rule learned: one change per take, never ping-pong RD frames into a loop, show the bat alone first.
+
+## 2026-11-14 — LONG defeat (rejected, see above)
 - Owner wanted it longer with the bat flying in place, "no limit in time". Built: `node scripts/verzik-defeat-long.mjs room-boss/verzik46-death-take2-clean.png room-boss/verzik46-bat-take1-0.png room-boss/verzik46-death-long1.png` → `end-boss-die-install.mjs boss_verzik_01 … 38 128 120` → `VERZIK_DIES` (ms 4000, hand-set shadow). Engine: `BossDies.ms` / `diesLead` (door, replay, reward wait shift). Balance $5.33, next PROMPTS row 288. tsc clean, 749 tests, committed.
 - Preview: `/art/end-boss-defeat-preview.html?sheets=verzik-defeat-46-v4:128:38&fps=10`; live `/preview?scene=boss-door&theme=tob`.
 - Tunable for free if the owner asks: hover length (HOVER repeats in the script), speed (`ms`), how many folded-wing frames.
