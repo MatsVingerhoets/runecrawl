@@ -4,6 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## 2026-11-14 — OSRS bat form rejected ("head on a disc"); hand-drawn bat shown (PROMPTS 290); waiting for the verdict
+- Owner: "thats better but it needs to be larger, verzik is giant aswell" → the script now draws the LARGE bat (112 × 96 frames); shown as `verzik-bat-drawn-v2.html` (+ `-sheet.png`, `-poses.png`). v1 files are the small one.
 - `scripts/verzik-bat-draw.mjs /tmp/vbat` → 6 flap frames; published `client/public/art/verzik-bat-drawn-v1(.html, -sheet.png, -poses.png)`. Nothing installed; the game still plays PROMPTS 286's 16 frames. Next PROMPTS row 291, balance ≈ $4.90.
 - Next on approval: the change Verzik → bat (the first frames of the installed 286 take up to its purple burst, then this bat), flight path in the engine or baked into frames, `VERZIK_DIES.ms`, tests, live check. Owner is frustrated with the number of rounds: show one finished thing, no more RD bats.
 
