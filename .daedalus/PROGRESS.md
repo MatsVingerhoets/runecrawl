@@ -3,6 +3,9 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-14 — door APPROVED ("sick"); bat defeat "ok but not so dramatic" → dramatic retake proposed, waiting
+- Asked: one custom_action take ($0.25, balance $5.83, PROMPTS row 286) from `room-boss/verzik46-destroy-in.png`: "a giant spider woman is defeated: she rears up and bursts apart into a swarm of small black bats, the bats scatter and fly up and away out of the picture". Install with `end-boss-die-install.mjs` if approved. Nothing else open on `verzik-boss-room` except the owner's final OK of the live room.
+
 ## 2026-11-14 latest — door swing now drawn by RD (PROMPTS 285); waiting for the owner's verdict
 - Owner on the scripted parting: "thats really ugly, the animation needs to come from rd" → custom_action of the doors closing from the approved open picture, reversed; built via `scripts/verzik-room-build.mjs`. Balance $5.83, next PROMPTS row 286. Loop page: `/art/verzik-door-anim-v2.html`. tsc clean, 748 tests, committed.
 - Still open with the owner: verdict on door + spliced bat defeat (`/art/end-boss-defeat-preview.html?sheets=verzik-defeat-46-v2`) + which idle.
