@@ -3,6 +3,10 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-14 — RD bat from my drawn bat as reference (PROMPTS 291) shown; waiting for the verdict
+- `room-boss/verzikbat-take2-0.png` (192 × 128), 50 % = `verzikbat2-s50.png`. Flaws told to the owner: wing tips cut by the canvas, eyes dull. Balance ≈ $4.72, next PROMPTS row 292.
+- Next on approval: fix tips (hand-finish the two cut edges or RD outpaint $0.12, ask) + red eyes (few pixels, scripted before/after); then RD animations from this still on a canvas with room around it (multiple of 8): flying in place, the change from Verzik, fly-away — each one change, each shown.
+
 ## 2026-11-14 — OSRS bat form rejected ("head on a disc"); hand-drawn bat shown (PROMPTS 290); waiting for the verdict
 - Owner: "thats better but it needs to be larger, verzik is giant aswell" → the script now draws the LARGE bat (112 × 96 frames); shown as `verzik-bat-drawn-v2.html` (+ `-sheet.png`, `-poses.png`). v1 files are the small one.
 - `scripts/verzik-bat-draw.mjs /tmp/vbat` → 6 flap frames; published `client/public/art/verzik-bat-drawn-v1(.html, -sheet.png, -poses.png)`. Nothing installed; the game still plays PROMPTS 286's 16 frames. Next PROMPTS row 291, balance ≈ $4.90.

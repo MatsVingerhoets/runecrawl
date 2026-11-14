@@ -1,0 +1,15 @@
+{
+ "prompt": "A giant vampire bat, the monster a vampire queen turns into, flying, seen from the front, both wings spread wide open to the sides. Keep the pose, proportions and size of the simple bat in the first reference, but draw it richly detailed: shaggy dark grey fur on the body with a lighter chest ruff, a fierce bat face with glowing red eyes, a wrinkled snout, open mouth with two long pale fangs, large pointed ears with dark purple insides, leathery dark purple wing membranes with clear finger bones, folds and torn scalloped edges, a small claw on top of each wing, two small clawed feet hanging under the body. Whole bat inside the image, both wing tips fully visible, empty space on every side, no ground, no shadow. Draw it in the clean bold-outlined pixel style of the two small characters; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 192,
+ "height": 128,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@verzikbat-drawn-ref.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
