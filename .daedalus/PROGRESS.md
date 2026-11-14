@@ -3,7 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## 2026-11-13 late night — Verzik's hall APPROVED and BUILT INTO THE BOARD; two paid steps wait for the owner's OK
+## 2026-11-14 — Verzik at 46 % installed; web seal still drawn; waiting for the owner on the seal's animation
+- Done (PROMPTS 281–283, balance $6.20, next row 284): idle (7 frames, 112 × 112) + bat defeat at 46 % installed, committed, 748 tests green; live `/preview?scene=content&theme=tob`, still `client/public/art/verzik-room-live-v2.png`. Previews: `/art/room-boss-idle-preview.html?boss=verzik46rd&w=112&h=112&n=7`, `…?boss=verzik46st&w=116&h=109` (from-the-still alternative), `/art/end-boss-defeat-preview.html?sheets=verzik-defeat-46`.
+- Web seal: still take OK (`verzik-room/verzik-door-edit1.png`, mock `client/public/art/verzik-door-seal-v1.png`). NEXT on the owner's OK: custom_action tear ($0.25) on the 96 × 96 door crop → cut frames to the opening → `boss_tob_seal_f00…f16` (f16 = black open doorway), set `BOSS_ROOM_STYLE.tob.door.rect` to the frame origin, check `/preview?scene=boss-door&theme=tob` incl. the niche glows.
+- Lesson: RD animation canvases must be multiples of 8 px, else RD resizes and redraws the sprite.
+
+## 2026-11-13 late night — Verzik's hall APPROVED and BUILT INTO THE BOARD; (superseded by the block above)
 - Owner on mock v13 (`client/public/art/boss-rooms-all-v15.png`): "oh shit that is nice". Built: `node scripts/verzik-room-build.mjs && npm run art:build` → `boss_tob_hall` + candle pulse + niche glow; `BOSS_ROOM_STYLE.tob` (`ownWalls`) in `client/src/game/roomKit.ts`; tests in `roomKit.test.ts`. Live `/preview?scene=content&theme=tob`, still `client/public/art/verzik-room-live-v1.png`. tsc clean, 748 tests green (run vitest from the REPO ROOT with --maxWorkers=2; from client/ five tests fail on ENOENT).
 - ASKED, waiting: (a) Verzik 46 % — idle $0.14 + bat defeat $0.25 from `room-boss/verzik-t3-s46.png` (she is still the 52 % sprite, too wide for the new dais); (b) doorway seal drawn in place ($0.12) + its opening (custom_action $0.25), frames `boss_tob_seal_f00…f16` at rect (120, −30, 128 × 128) — prompts to be OK'd. Balance ≈ $6.71, next PROMPTS row 281.
 - Not yet checked in a capture: the open state (four niche glows). The browser tab freezes after art:build — use `node scripts/cdp-poll.mjs http://workspace:5173/... <out> 1920 950`.
