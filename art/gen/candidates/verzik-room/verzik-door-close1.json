@@ -1,0 +1,10 @@
+{
+ "prompt": "the two open leaves of the gothic double door swing shut: both wooden door leaves turn smoothly inward on their hinges, hiding the staircase, until the doorway is completely closed by the two dark wooden doors. The stone wall, the purple windows, the round platform and the floor stay exactly the same and do not move",
+ "prompt_style": "rd_advanced_animation__custom_action",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 16,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik-door-anim-in.png"
+}

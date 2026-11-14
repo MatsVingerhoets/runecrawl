@@ -4,8 +4,8 @@
 <p>Loops: closed 1.5 s → opens in 1.8 s (the board's door speed) → open 2.5 s. Top: 4×. Bottom: board size.</p>
 <canvas id="a" width="800" height="600"></canvas><canvas id="b" width="200" height="150"></canvas>
 <script>
-// verzik-boss-room: plays boss_tob_seal_f00…f16 over the hall's doorway (sheet = 17 frames of 200 × 150), with the board's slab easing.
-const img = new Image(); img.src = 'verzik-door-anim-v1-sheet.png';
+// verzik-boss-room: plays boss_tob_seal_f00…f16 over the hall's doorway (sheet = 17 frames of 200 × 150), RD's swing (PROMPTS 285, played backwards), with the board's easing.
+const img = new Image(); img.src = 'verzik-door-anim-v2-sheet.png';
 const CLOSED = 1500, MOVE = 1800, OPEN = 2500, ease = (m) => m < 0.5 ? 2 * m * m : 1 - Math.pow(-2 * m + 2, 2) / 2;
 img.onload = () => { const cs = ['a', 'b'].map((id) => { const c = document.getElementById(id), g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; });
   const tick = (now) => { const t = now % (CLOSED + MOVE + OPEN), m = Math.min(1, Math.max(0, (t - CLOSED) / MOVE)), f = Math.round(ease(m) * 16);

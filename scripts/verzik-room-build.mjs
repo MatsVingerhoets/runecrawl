@@ -24,14 +24,15 @@ const mkGlow = (G, rgb, k) => { const g = new PNG({ width: G, height: G }); for 
 for (let f = 0; f < 8; f++) { const g = mkGlow(40, [190, 140, 255], 0.6 - 0.3 * Math.cos((f / 8) * 2 * Math.PI)), n = `boss_tob_candle_f${f}`; wr(n, g); out.push([n, g, `the candelabra's slow purple pulse, frame ${f + 1} of 8.`]); }
 { const g = mkGlow(48, [180, 90, 255], 1); wr('boss_tob_glow', g); out.push(['boss_tob_glow', g, 'a purple light in six flat steps: the niches flaring when Verzik dies.']); }
 // the exit (owner 2026-11-14: "i want the door behind to open a door which shows a staircase going down, this happens in osrs for
-// real when defeating her"): RD drew the double doors swung open with a staircase going down behind them, in place on the doorway crop
-// (96 × 96 at room (136, 0), PROMPTS 284). Frames are that crop: f00 empty (the closed doors are the hall's own), f16 = RD's open
-// doorway inside its box; f01…f15 part from the middle — RD's open picture shown in a band widening from the doorway's axis, so the
-// stairs appear first and the swung leaves last. Only RD's pixels, none moved.
-{ const open = rd(D + 'verzik-door-open1.png'), S = 96, BOX = { x0: 14, x1: 82, y0: 2, y1: 85 }, HALF = 35;
-  for (let f = 0; f <= 16; f++) { const p = new PNG({ width: S, height: S }), h = (f / 16) * HALF;
-    for (let y = BOX.y0; y <= BOX.y1; y++) for (let x = BOX.x0; x <= BOX.x1; x++) if (f && Math.abs(x - 47.5) <= h) { const i = (y * S + x) * 4; open.data.copy(p.data, i, i, i + 3); p.data[i + 3] = 255; }
-    const n = `boss_tob_seal_f${String(f).padStart(2, '0')}`; wr(n, p); out.push([n, p, `the doors behind Verzik opening on the staircase down, frame ${f + 1} of 17 (RD, PROMPTS 284; frame origin = room (136, 0)).`]); } }
+// real when defeating her"; on my scripted parting: "thats really ugly, the animation needs to come from rd"): RD drew the doors swung
+// open on a staircase in place on the doorway crop (PROMPTS 284), and then ANIMATED them swinging shut from that picture (custom_action,
+// 128 × 128 = hall (120, 0) with the open doorway in it, PROMPTS 285) — played backwards it is the opening, and it ends exactly in the
+// open picture. Frames are the doorway crop (96 × 96 at room (136, 0)), RD's pixels inside the door's box only (the take also redrew the
+// niches): f00 = RD's closed doors (drawn while sealed), f16 = its first frame, the open doorway; in between its frames 13 → 1.
+{ const sh = rd(D + 'verzik-door-close1-0.png'), A = 128, cols = sh.width / A, S = 96, BOX = { x0: 14, x1: 82, y0: 2, y1: 85 };
+  for (let f = 0; f <= 16; f++) { const p = new PNG({ width: S, height: S }), src = Math.round(12 - (f * 12) / 16);
+    for (let y = BOX.y0; y <= BOX.y1; y++) for (let x = BOX.x0; x <= BOX.x1; x++) { const i = ((Math.floor(src / cols) * A + y) * sh.width + (src % cols) * A + 16 + x) * 4, o = (y * S + x) * 4; sh.data.copy(p.data, o, i, i + 3); p.data[o + 3] = 255; }
+    const n = `boss_tob_seal_f${String(f).padStart(2, '0')}`; wr(n, p); out.push([n, p, `the doors behind Verzik swinging open on the staircase down, frame ${f + 1} of 17 (RD's take ${src + 1} of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0)).`]); } }
 const raw = fs.readFileSync('art/manifest.json', 'utf8'), m = JSON.parse(raw), names = new Set(out.map((e) => e[0]));
 m.entries = m.entries.filter((e) => !names.has(e.name));
 const at = m.entries.findLastIndex((e) => e.name.startsWith('boss_cox_')) + 1;

@@ -33323,7 +33323,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "runecrawl-32.png?v=95b6bc8ec0",
+  "image": "runecrawl-32.png?v=abf6b990fc",
   "format": "RGBA8888",
   "size": {
    "w": 1024,

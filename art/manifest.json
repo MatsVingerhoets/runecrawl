@@ -11586,7 +11586,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 1 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 1 of 17 (RD's take 13 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f01",
@@ -11595,7 +11595,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 2 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 2 of 17 (RD's take 12 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f02",
@@ -11604,7 +11604,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 3 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 3 of 17 (RD's take 12 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f03",
@@ -11613,7 +11613,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 4 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 4 of 17 (RD's take 11 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f04",
@@ -11622,7 +11622,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 5 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 5 of 17 (RD's take 10 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f05",
@@ -11631,7 +11631,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 6 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 6 of 17 (RD's take 9 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f06",
@@ -11640,7 +11640,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 7 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 7 of 17 (RD's take 9 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f07",
@@ -11649,7 +11649,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 8 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 8 of 17 (RD's take 8 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f08",
@@ -11658,7 +11658,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 9 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 9 of 17 (RD's take 7 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f09",
@@ -11667,7 +11667,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 10 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 10 of 17 (RD's take 6 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f10",
@@ -11676,7 +11676,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 11 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 11 of 17 (RD's take 6 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f11",
@@ -11685,7 +11685,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 12 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 12 of 17 (RD's take 5 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f12",
@@ -11694,7 +11694,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 13 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 13 of 17 (RD's take 4 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f13",
@@ -11703,7 +11703,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 14 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 14 of 17 (RD's take 3 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f14",
@@ -11712,7 +11712,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 15 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 15 of 17 (RD's take 3 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f15",
@@ -11721,7 +11721,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 16 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 16 of 17 (RD's take 2 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_tob_seal_f16",
@@ -11730,7 +11730,7 @@
       "h": 96,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 17 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+      "$comment": "verzik-boss-room: the doors behind Verzik swinging open on the staircase down, frame 17 of 17 (RD's take 1 of 16 played backwards, PROMPTS 284–285; frame origin = room (136, 0))."
     },
     {
       "name": "boss_pillar_03",

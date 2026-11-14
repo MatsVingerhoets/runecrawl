@@ -3,6 +3,10 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-14 latest — door swing now drawn by RD (PROMPTS 285); waiting for the owner's verdict
+- Owner on the scripted parting: "thats really ugly, the animation needs to come from rd" → custom_action of the doors closing from the approved open picture, reversed; built via `scripts/verzik-room-build.mjs`. Balance $5.83, next PROMPTS row 286. Loop page: `/art/verzik-door-anim-v2.html`. tsc clean, 748 tests, committed.
+- Still open with the owner: verdict on door + spliced bat defeat (`/art/end-boss-defeat-preview.html?sheets=verzik-defeat-46-v2`) + which idle.
+
 ## 2026-11-14 later — bat defeat fixed by a splice, doors open on a staircase (owner's spec); waiting for the owner's look
 - Owner: 46 % defeat "broken … just a gray blob"; door must open on a staircase going down like OSRS. Done: `scripts/verzik-defeat-splice.mjs` (46 % shrink + take e's bat) installed; PROMPTS 284 open doors + stairs → `boss_tob_seal_f00…f16` via `scripts/verzik-room-build.mjs`; web seal (283) dropped. Balance $6.08, next PROMPTS row 285. tsc clean, 748 tests.
 - Live: `/preview?scene=boss-door&theme=tob` (the opening room is the RIGHT one). Capture recipe: `JS='window.__rc.world.x-=560; new Promise(r=>setTimeout(()=>r(1),4000))' node scripts/cdp-poll.mjs "http://workspace:5173/preview?scene=boss-door&theme=tob&hold=1&freeze=<ms>" out.png 1920 950`.
