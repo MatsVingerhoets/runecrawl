@@ -297,12 +297,12 @@ export const BOSS_ROOM_STYLE: Partial<Record<LabyrinthTheme, BossRoomStyle>> = {
   // verzik-boss-room (owner 2026-11-13: the tinted Egyptian room was "a soft copy of the toa one"; on the mock: "oh shit that
   // is nice"; scripts/verzik-room-build.mjs): a gothic hall on the SHARED floor tile and kit walls, recoloured mauve — back wall
   // with a doorway and purple niches, a half-round web dais, candelabra beside it, columns along the side walls, a woven web rug.
-  // The candles breathe; the niches flare when she dies. The doorway's seal is not drawn yet (its frames are missing, so
-  // nothing is drawn over the doorway and the door sequence is skipped).
+  // The candles breathe; the niches flare when she dies, and the double doors behind her open on a staircase going down
+  // (owner: "this happens in osrs for real when defeating her").
   tob: {
     interior: 'boss_tob_hall',
     ownWalls: true,
-    door: { frames: TOB_DOOR_FRAMES, rect: { x: BOSS_SIZE / 2 - 64, y: -30, w: 128, h: 128 }, sealed: true },
+    door: { frames: TOB_DOOR_FRAMES, rect: { x: BOSS_SIZE / 2 - 48, y: 0, w: 96, h: 96 }, sealed: true }, // RD's doorway crop: the doors swing open on a staircase down
     glows: TOB_NICHES.map((c, i) => ({ name: 'boss_tob_glow', rect: { x: c.x - COX_GLOW / 2, y: c.y - COX_GLOW / 2, w: COX_GLOW, h: COX_GLOW }, lead: (Math.floor(i / 2) % 2) * 150 })),
     pulses: { frames: Array.from({ length: 8 }, (_, i) => `boss_tob_candle_f${i}`), size: TOB_CANDLE, fps: 3, at: TOB_CANDLES },
   },
@@ -389,7 +389,7 @@ export interface BossHd { still: string; idle: { frames: readonly string[]; fps:
 export interface BossDies { frames: readonly string[]; size: number; axis: number; bottom: number; shadow: readonly number[]; /** the last frame is its remains: they stay on the dais of the open room (as the Warden's do) */ rests?: boolean }
 /** Verzik's defeat (owner 2026-11-13: "yea lets go with e"; PROMPTS 253): as in OSRS she flees — she shrinks into a small
  * bat that flies up and away; the last frame is empty, the dais stays bare. */
-export const VERZIK_DIES: BossDies = { frames: Array.from({ length: 16 }, (_, i) => `boss_verzik_01_die_f${i}`), size: 128, axis: 64, bottom: 120, shadow: [1, 1, 1, 0.97, 0.9, 0.63, 0.47, 0.44, 0.38, 0.44, 0.3, 0, 0, 0, 0, 0] }; // the 46 % take (PROMPTS 282)
+export const VERZIK_DIES: BossDies = { frames: Array.from({ length: 16 }, (_, i) => `boss_verzik_01_die_f${i}`), size: 128, axis: 64, bottom: 120, shadow: [1, 1, 1, 0.97, 0.9, 0.63, 0.47, 0.44, 0.3, 0.2, 0.1, 0, 0, 0, 0, 0] }; // the 46 % shrink (PROMPTS 282) + take e's bat (253), scripts/verzik-defeat-splice.mjs; the shadow only ever shrinks (the tiny winged body is not wider on the ground)
 /** The Great Olm's defeat (take 2, PROMPTS 254): he throws his head back, his legs give way, he collapses and lies dead —
  * the body stays on the dais. */
 export const OLM_DIES: BossDies = { frames: Array.from({ length: 16 }, (_, i) => `boss_olm_01_die_f${i}`), size: 128, axis: 64, bottom: 120, shadow: [1, 1.11, 1.23, 1.16, 1.2, 1.19, 1.19, 1.23, 1.25, 1.35, 1.44, 1.44, 1.44, 1.44, 1.44, 1.44], rests: true };

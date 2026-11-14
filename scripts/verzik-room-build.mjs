@@ -23,6 +23,15 @@ wr('boss_tob_hall', hall); out.push(['boss_tob_hall', hall, "Verzik's hall, the 
 const mkGlow = (G, rgb, k) => { const g = new PNG({ width: G, height: G }); for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const d = Math.hypot(x - G / 2 + 0.5, y - G / 2 + 0.5) / (G / 2), a = Math.max(0, 1 - d); g.data.set([...rgb, Math.round(255 * 0.5 * k * (Math.round(a * a * 6) / 6))], (y * G + x) * 4); } return g; };
 for (let f = 0; f < 8; f++) { const g = mkGlow(40, [190, 140, 255], 0.6 - 0.3 * Math.cos((f / 8) * 2 * Math.PI)), n = `boss_tob_candle_f${f}`; wr(n, g); out.push([n, g, `the candelabra's slow purple pulse, frame ${f + 1} of 8.`]); }
 { const g = mkGlow(48, [180, 90, 255], 1); wr('boss_tob_glow', g); out.push(['boss_tob_glow', g, 'a purple light in six flat steps: the niches flaring when Verzik dies.']); }
+// the exit (owner 2026-11-14: "i want the door behind to open a door which shows a staircase going down, this happens in osrs for
+// real when defeating her"): RD drew the double doors swung open with a staircase going down behind them, in place on the doorway crop
+// (96 × 96 at room (136, 0), PROMPTS 284). Frames are that crop: f00 empty (the closed doors are the hall's own), f16 = RD's open
+// doorway inside its box; f01…f15 part from the middle — RD's open picture shown in a band widening from the doorway's axis, so the
+// stairs appear first and the swung leaves last. Only RD's pixels, none moved.
+{ const open = rd(D + 'verzik-door-open1.png'), S = 96, BOX = { x0: 14, x1: 82, y0: 2, y1: 85 }, HALF = 35;
+  for (let f = 0; f <= 16; f++) { const p = new PNG({ width: S, height: S }), h = (f / 16) * HALF;
+    for (let y = BOX.y0; y <= BOX.y1; y++) for (let x = BOX.x0; x <= BOX.x1; x++) if (f && Math.abs(x - 47.5) <= h) { const i = (y * S + x) * 4; open.data.copy(p.data, i, i, i + 3); p.data[i + 3] = 255; }
+    const n = `boss_tob_seal_f${String(f).padStart(2, '0')}`; wr(n, p); out.push([n, p, `the doors behind Verzik opening on the staircase down, frame ${f + 1} of 17 (RD, PROMPTS 284; frame origin = room (136, 0)).`]); } }
 const raw = fs.readFileSync('art/manifest.json', 'utf8'), m = JSON.parse(raw), names = new Set(out.map((e) => e[0]));
 m.entries = m.entries.filter((e) => !names.has(e.name));
 const at = m.entries.findLastIndex((e) => e.name.startsWith('boss_cox_')) + 1;

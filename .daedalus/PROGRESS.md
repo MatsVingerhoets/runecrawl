@@ -3,7 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## 2026-11-14 — Verzik at 46 % installed; web seal still drawn; waiting for the owner on the seal's animation
+## 2026-11-14 later — bat defeat fixed by a splice, doors open on a staircase (owner's spec); waiting for the owner's look
+- Owner: 46 % defeat "broken … just a gray blob"; door must open on a staircase going down like OSRS. Done: `scripts/verzik-defeat-splice.mjs` (46 % shrink + take e's bat) installed; PROMPTS 284 open doors + stairs → `boss_tob_seal_f00…f16` via `scripts/verzik-room-build.mjs`; web seal (283) dropped. Balance $6.08, next PROMPTS row 285. tsc clean, 748 tests.
+- Live: `/preview?scene=boss-door&theme=tob` (the opening room is the RIGHT one). Capture recipe: `JS='window.__rc.world.x-=560; new Promise(r=>setTimeout(()=>r(1),4000))' node scripts/cdp-poll.mjs "http://workspace:5173/preview?scene=boss-door&theme=tob&hold=1&freeze=<ms>" out.png 1920 950`.
+- Open with the owner: is the scripted parting OK or a drawn swing ($0.25)? Idle: installed RD 7-frame vs from-the-still alternative (`verzik46st`). All ticket criteria ticked except the owner's approval of the live room.
+
+## 2026-11-14 — Verzik at 46 % installed; web seal still drawn; (superseded by the block above)
 - Done (PROMPTS 281–283, balance $6.20, next row 284): idle (7 frames, 112 × 112) + bat defeat at 46 % installed, committed, 748 tests green; live `/preview?scene=content&theme=tob`, still `client/public/art/verzik-room-live-v2.png`. Previews: `/art/room-boss-idle-preview.html?boss=verzik46rd&w=112&h=112&n=7`, `…?boss=verzik46st&w=116&h=109` (from-the-still alternative), `/art/end-boss-defeat-preview.html?sheets=verzik-defeat-46`.
 - Web seal: still take OK (`verzik-room/verzik-door-edit1.png`, mock `client/public/art/verzik-door-seal-v1.png`). NEXT on the owner's OK: custom_action tear ($0.25) on the 96 × 96 door crop → cut frames to the opening → `boss_tob_seal_f00…f16` (f16 = black open doorway), set `BOSS_ROOM_STYLE.tob.door.rect` to the frame origin, check `/preview?scene=boss-door&theme=tob` incl. the niche glows.
 - Lesson: RD animation canvases must be multiples of 8 px, else RD resizes and redraws the sprite.

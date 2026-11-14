@@ -10884,7 +10884,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 1 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 1 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f1",
@@ -10893,7 +10893,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 2 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 2 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f2",
@@ -10902,7 +10902,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 3 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 3 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f3",
@@ -10911,7 +10911,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 4 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 4 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f4",
@@ -10920,7 +10920,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 5 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 5 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f5",
@@ -10929,7 +10929,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 6 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 6 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f6",
@@ -10938,7 +10938,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 7 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 7 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f7",
@@ -10947,7 +10947,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 8 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 8 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f8",
@@ -10956,7 +10956,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 9 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 9 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f9",
@@ -10965,7 +10965,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 10 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 10 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f10",
@@ -10974,7 +10974,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 11 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 11 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f11",
@@ -10983,7 +10983,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 12 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 12 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f12",
@@ -10992,7 +10992,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 13 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 13 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f13",
@@ -11001,7 +11001,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 14 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 14 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f14",
@@ -11010,7 +11010,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 15 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 15 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f15",
@@ -11019,7 +11019,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 16 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's bat defeat at 46 % — the 46 % take's shrink (PROMPTS 282, frames 1–8) spliced with the approved take e's bat (PROMPTS 253, frames 9–16); scripts/verzik-defeat-splice.mjs. RD defeat frame 16 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_olm_01",
@@ -11578,6 +11578,159 @@
       "scale": 1,
       "optional": true,
       "$comment": "verzik-boss-room: a purple light in six flat steps: the niches flaring when Verzik dies."
+    },
+    {
+      "name": "boss_tob_seal_f00",
+      "file": "boss_tob_seal_f00.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 1 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f01",
+      "file": "boss_tob_seal_f01.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 2 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f02",
+      "file": "boss_tob_seal_f02.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 3 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f03",
+      "file": "boss_tob_seal_f03.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 4 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f04",
+      "file": "boss_tob_seal_f04.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 5 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f05",
+      "file": "boss_tob_seal_f05.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 6 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f06",
+      "file": "boss_tob_seal_f06.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 7 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f07",
+      "file": "boss_tob_seal_f07.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 8 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f08",
+      "file": "boss_tob_seal_f08.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 9 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f09",
+      "file": "boss_tob_seal_f09.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 10 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f10",
+      "file": "boss_tob_seal_f10.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 11 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f11",
+      "file": "boss_tob_seal_f11.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 12 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f12",
+      "file": "boss_tob_seal_f12.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 13 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f13",
+      "file": "boss_tob_seal_f13.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 14 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f14",
+      "file": "boss_tob_seal_f14.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 15 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f15",
+      "file": "boss_tob_seal_f15.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 16 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
+    },
+    {
+      "name": "boss_tob_seal_f16",
+      "file": "boss_tob_seal_f16.png",
+      "w": 96,
+      "h": 96,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: the doors behind Verzik opening on the staircase down, frame 17 of 17 (RD, PROMPTS 284; frame origin = room (136, 0))."
     },
     {
       "name": "boss_pillar_03",
