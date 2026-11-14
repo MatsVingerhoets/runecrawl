@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Verzik's door — opening</title>
+<style>body{background:#14100e;color:#e8dcc8;font:14px system-ui;margin:24px}canvas{image-rendering:pixelated;display:block;margin:8px 0 20px;border:1px solid #3a2a20}</style>
+<h3>Verzik's door opening on the staircase</h3>
+<p>Loops: closed 1.5 s → opens in 1.8 s (the board's door speed) → open 2.5 s. Top: 4×. Bottom: board size.</p>
+<canvas id="a" width="800" height="600"></canvas><canvas id="b" width="200" height="150"></canvas>
+<script>
+// verzik-boss-room: plays boss_tob_seal_f00…f16 over the hall's doorway (sheet = 17 frames of 200 × 150), with the board's slab easing.
+const img = new Image(); img.src = 'verzik-door-anim-v1-sheet.png';
+const CLOSED = 1500, MOVE = 1800, OPEN = 2500, ease = (m) => m < 0.5 ? 2 * m * m : 1 - Math.pow(-2 * m + 2, 2) / 2;
+img.onload = () => { const cs = ['a', 'b'].map((id) => { const c = document.getElementById(id), g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; });
+  const tick = (now) => { const t = now % (CLOSED + MOVE + OPEN), m = Math.min(1, Math.max(0, (t - CLOSED) / MOVE)), f = Math.round(ease(m) * 16);
+    for (const [c, g] of cs) g.drawImage(img, f * 200, 0, 200, 150, 0, 0, c.width, c.height); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); };
+</script>
