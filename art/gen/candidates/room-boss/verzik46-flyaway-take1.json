@@ -1,0 +1,10 @@
+{
+ "prompt": "a pale vampire woman with two large black bat wings beats her wings up and down and flies straight up, rising higher and higher until she has left through the top of the picture; she stays the same size the whole time",
+ "prompt_style": "rd_advanced_animation__custom_action",
+ "width": 192,
+ "height": 192,
+ "frames_duration": 16,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik46-flyaway-in.png"
+}

@@ -3,6 +3,10 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-14 — back to the installed defeat (286) + RD fly-away from its winged frame (PROMPTS 293); joined preview shown; waiting
+- Owner dropped the separate-bat hunt ("keeps going wrong") and asked RD to finish the installed take. `room-boss/verzik46-flyaway-take1-0.png` (16 × 192 px); joined 29 frames: `client/public/art/verzik-defeat-46-v5-sheet.png`, preview `/art/end-boss-defeat-preview.html?sheets=verzik-defeat-46-v5:192:29&fps=10`. Told flaw: exit is one ~100-px jump. Balance ≈ $4.47, next PROMPTS row 294.
+- On approval: install (`end-boss-die-install.mjs boss_verzik_01 client/public/art/verzik-defeat-46-v5-sheet.png 29 192 184`, check it handles 6 columns), `VERZIK_DIES` size 192 / axis 96 / bottom 184 / shadow / `ms` ≈ 2900, tests from the repo root, live check `/preview?scene=boss-door&theme=tob`. If the jump is rejected: ask for ONE chained take from this take's frame 12 ("flies straight up out of the top", nothing else).
+
 ## 2026-11-14 — RD's detailed bat "too much, not fitting the app"; my bat with more detail in Verzik's colours shown (PROMPTS 292); waiting
 - `scripts/verzik-bat-draw.mjs /tmp/vbat3` now draws this version; published `client/public/art/verzik-bat-drawn-v3(.html, -sheet.png, -poses.png)`. Scale so far: 290 too simple, 291 too much. Nothing installed. Next PROMPTS row 293, balance ≈ $4.72.
 - Next on approval: the change Verzik → bat (start of the installed 286 take up to its purple burst, then this bat), bake hover + fly-away into frames, `VERZIK_DIES.ms`, tests, live check.
