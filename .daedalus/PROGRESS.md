@@ -3,7 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## 2026-11-14 — long defeat REJECTED and removed; PROMPTS 286's 16 frames live again; plan asked
+## 2026-11-14 — bat step 1 done (PROMPTS 288): the bat flying in place; waiting for the owner's verdict
+- `room-boss/verzik-bat-hover16-clean.png` (16 × 128 px frames, beat period 6, sinks 6 px); shown at `/art/verzik-bat-hover-v1.html`. Balance $5.08, next PROMPTS row 289.
+- If OK → step 2 (asked first, $0.25): custom_action from PROMPTS 286's winged frame (`room-boss/verzik46-bat-in.png`), ONE change: "a winged vampire woman shrinks into a small black bat with its wings spread wide" — judge whether its end bat matches this bat; then order: 286 frames 1–12 → step 2 → this hover (drawn loop) → take e's fly-away frames 13–16; `VERZIK_DIES.ms` for the length. Never ping-pong frames.
+
+## 2026-11-14 — long defeat REJECTED and removed; PROMPTS 286's 16 frames live again; plan approved (see above)
 - Owner: "the bat looks horrible and the flying animation is borken". Reverted (`end-boss-die-install.mjs … verzik46-death-take2-clean.png 16`), frames f16–f37 deleted, `VERZIK_DIES` back to 16 frames without `ms`; engine support (`BossDies.ms`, `diesLead`, `bossRewardHoldMs`) stays, tested with a synthetic long take. tsc clean, 749 tests. Balance $5.33, next PROMPTS row 288.
 - Asked the owner (paid, NOT sent): take A = the approved bat (take e frame 12, shown in `client/public/art/verzik-bat-approved-v1.png`) flying in place — custom_action, ONE change: "a small black bat flies in place, beating its wings up and down" ($0.25); only if that loop is good, take B = the transformation into it. Rule learned: one change per take, never ping-pong RD frames into a loop, show the bat alone first.
 

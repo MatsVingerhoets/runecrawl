@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Verzik's bat — flying in place</title>
+<style>body{background:#14100e;color:#e8dcc8;font:14px system-ui;margin:24px}canvas{image-rendering:pixelated;border:1px solid #3a2a20}div{display:inline-block;margin:0 24px 16px 0;vertical-align:top}</style>
+<h3>Verzik's bat flying in place (Retro Diffusion, step 1)</h3>
+<p>Left: the take exactly as drawn, all 16 frames, then it starts again (it sinks a little over the take, so it hops back up at the restart). Right: its first wing beat (frames 1–6) on repeat. 12 frames per second, 4×.</p>
+<div><b>As drawn, 16 frames</b><br><canvas id="a" width="800" height="600"></canvas></div><div><b>One wing beat on repeat</b><br><canvas id="b" width="800" height="600"></canvas></div>
+<script>
+// verzik-boss-room, PROMPTS 288: RD's custom_action of the approved bat ("a small black bat flies in place, beating its wings up and down"),
+// 16 frames of 128 × 128 in 4 columns, drawn over the hall with the doors shut; the frame's (64, 120) sits on the dais contact point.
+const load = (s) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+Promise.all([load('verzik-hall-bg-v1.png'), load('verzik-bat-hover-v1-sheet.png')]).then(([bg, sh]) => {
+  const vs = [['a', 16], ['b', 6]].map(([id, n]) => { const g = document.getElementById(id).getContext('2d'); g.imageSmoothingEnabled = false; return [g, n]; });
+  const tick = (now) => { for (const [g, n] of vs) { const f = Math.floor(now / (1000 / 12)) % n; g.setTransform(4, 0, 0, 4, 0, 0); g.drawImage(bg, 0, 0); g.drawImage(sh, (f % 4) * 128, Math.floor(f / 4) * 128, 128, 128, 100 - 64, 102 - 120 + 30, 128, 128); } requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); });
+</script>

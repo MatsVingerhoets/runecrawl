@@ -1,0 +1,10 @@
+{
+ "prompt": "a small black bat flies in place, beating its wings up and down",
+ "prompt_style": "rd_advanced_animation__custom_action",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik-bat-hover-in.png"
+}
