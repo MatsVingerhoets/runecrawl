@@ -3,7 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## 2026-11-14 — RD bat from my drawn bat as reference (PROMPTS 291) shown; waiting for the verdict
+## 2026-11-14 — RD's detailed bat "too much, not fitting the app"; my bat with more detail in Verzik's colours shown (PROMPTS 292); waiting
+- `scripts/verzik-bat-draw.mjs /tmp/vbat3` now draws this version; published `client/public/art/verzik-bat-drawn-v3(.html, -sheet.png, -poses.png)`. Scale so far: 290 too simple, 291 too much. Nothing installed. Next PROMPTS row 293, balance ≈ $4.72.
+- Next on approval: the change Verzik → bat (start of the installed 286 take up to its purple burst, then this bat), bake hover + fly-away into frames, `VERZIK_DIES.ms`, tests, live check.
+
+## 2026-11-14 — RD bat from my drawn bat as reference (PROMPTS 291) (rejected, see above)
 - `room-boss/verzikbat-take2-0.png` (192 × 128), 50 % = `verzikbat2-s50.png`. Flaws told to the owner: wing tips cut by the canvas, eyes dull. Balance ≈ $4.72, next PROMPTS row 292.
 - Next on approval: fix tips (hand-finish the two cut edges or RD outpaint $0.12, ask) + red eyes (few pixels, scripted before/after); then RD animations from this still on a canvas with room around it (multiple of 8): flying in place, the change from Verzik, fly-away — each one change, each shown.
 
