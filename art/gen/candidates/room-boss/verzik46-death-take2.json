@@ -1,0 +1,10 @@
+{
+ "prompt": "a giant spider woman is defeated: she rears up screaming, purple light bursts out of her body, she collapses into one small black bat that flaps hard and shoots up and away out of the picture",
+ "prompt_style": "rd_advanced_animation__custom_action",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 16,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik46-destroy-in.png"
+}

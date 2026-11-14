@@ -3,7 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## 2026-11-14 — door APPROVED ("sick"); bat defeat "ok but not so dramatic" → dramatic retake proposed, waiting
+## 2026-11-14 — dramatic defeat take installed (PROMPTS 286), waiting for the owner's verdict
+- Owner chose "a single bat" → take 2 installed (purple burst → bat wings → flies off; she stays a winged Verzik, not a small bat). Preview `/art/end-boss-defeat-preview.html?sheets=verzik-defeat-46-v3`; live `/preview?scene=boss-door&theme=tob`. Balance $5.58, next PROMPTS row 287. To go back to the splice: `node scripts/end-boss-die-install.mjs boss_verzik_01 art/gen/candidates/room-boss/verzik46-death-splice1.png 16 128 120 "<comment>"` + the old shadow array (git 164a5690).
+- If approved: ticket `verzik-boss-room` → done (all criteria ticked except the owner's final OK of the live room).
+
+## 2026-11-14 — door APPROVED ("sick"); bat defeat "ok but not so dramatic" (superseded by the block above)
 - Asked: one custom_action take ($0.25, balance $5.83, PROMPTS row 286) from `room-boss/verzik46-destroy-in.png`: "a giant spider woman is defeated: she rears up and bursts apart into a swarm of small black bats, the bats scatter and fly up and away out of the picture". Install with `end-boss-die-install.mjs` if approved. Nothing else open on `verzik-boss-room` except the owner's final OK of the live room.
 
 ## 2026-11-14 latest — door swing now drawn by RD (PROMPTS 285); waiting for the owner's verdict
