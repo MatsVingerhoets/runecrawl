@@ -10806,6 +10806,222 @@
       "$comment": "board-hd-08: the HD Warden's defeat, core overload — RD destroy take (PROMPTS row 105), cut by scripts/warden-overload-cut.mjs (f0 = the still itself); 128 × 128, the sprite at (20, 12); timing + drama in roomKit WARDEN_DEFEAT."
     },
     {
+      "name": "boss_verzik_01",
+      "file": "boss_verzik_01.png",
+      "w": 88,
+      "h": 88,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room (owner 2026-11-13: \"46% is better\"): Verzik Vitur at 46 % — RD's idle of the 46 % still (PROMPTS 281; RD redrew her 88 × 88), frames 1–7 of 8 (frame 8 redrew the legs: a jump at the loop). The still."
+    },
+    {
+      "name": "boss_verzik_01_idle_f0",
+      "file": "boss_verzik_01_idle_f0.png",
+      "w": 112,
+      "h": 112,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room (owner 2026-11-13: \"46% is better\"): Verzik Vitur at 46 % — RD's idle of the 46 % still (PROMPTS 281; RD redrew her 88 × 88), frames 1–7 of 8 (frame 8 redrew the legs: a jump at the loop). RD idle frame 1 of 7, 112 × 112 with the still at (12, 12)."
+    },
+    {
+      "name": "boss_verzik_01_idle_f1",
+      "file": "boss_verzik_01_idle_f1.png",
+      "w": 112,
+      "h": 112,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room (owner 2026-11-13: \"46% is better\"): Verzik Vitur at 46 % — RD's idle of the 46 % still (PROMPTS 281; RD redrew her 88 × 88), frames 1–7 of 8 (frame 8 redrew the legs: a jump at the loop). RD idle frame 2 of 7, 112 × 112 with the still at (12, 12)."
+    },
+    {
+      "name": "boss_verzik_01_idle_f2",
+      "file": "boss_verzik_01_idle_f2.png",
+      "w": 112,
+      "h": 112,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room (owner 2026-11-13: \"46% is better\"): Verzik Vitur at 46 % — RD's idle of the 46 % still (PROMPTS 281; RD redrew her 88 × 88), frames 1–7 of 8 (frame 8 redrew the legs: a jump at the loop). RD idle frame 3 of 7, 112 × 112 with the still at (12, 12)."
+    },
+    {
+      "name": "boss_verzik_01_idle_f3",
+      "file": "boss_verzik_01_idle_f3.png",
+      "w": 112,
+      "h": 112,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room (owner 2026-11-13: \"46% is better\"): Verzik Vitur at 46 % — RD's idle of the 46 % still (PROMPTS 281; RD redrew her 88 × 88), frames 1–7 of 8 (frame 8 redrew the legs: a jump at the loop). RD idle frame 4 of 7, 112 × 112 with the still at (12, 12)."
+    },
+    {
+      "name": "boss_verzik_01_idle_f4",
+      "file": "boss_verzik_01_idle_f4.png",
+      "w": 112,
+      "h": 112,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room (owner 2026-11-13: \"46% is better\"): Verzik Vitur at 46 % — RD's idle of the 46 % still (PROMPTS 281; RD redrew her 88 × 88), frames 1–7 of 8 (frame 8 redrew the legs: a jump at the loop). RD idle frame 5 of 7, 112 × 112 with the still at (12, 12)."
+    },
+    {
+      "name": "boss_verzik_01_idle_f5",
+      "file": "boss_verzik_01_idle_f5.png",
+      "w": 112,
+      "h": 112,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room (owner 2026-11-13: \"46% is better\"): Verzik Vitur at 46 % — RD's idle of the 46 % still (PROMPTS 281; RD redrew her 88 × 88), frames 1–7 of 8 (frame 8 redrew the legs: a jump at the loop). RD idle frame 6 of 7, 112 × 112 with the still at (12, 12)."
+    },
+    {
+      "name": "boss_verzik_01_idle_f6",
+      "file": "boss_verzik_01_idle_f6.png",
+      "w": 112,
+      "h": 112,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room (owner 2026-11-13: \"46% is better\"): Verzik Vitur at 46 % — RD's idle of the 46 % still (PROMPTS 281; RD redrew her 88 × 88), frames 1–7 of 8 (frame 8 redrew the legs: a jump at the loop). RD idle frame 7 of 7, 112 × 112 with the still at (12, 12)."
+    },
+    {
+      "name": "boss_verzik_01_die_f0",
+      "file": "boss_verzik_01_die_f0.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 1 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f1",
+      "file": "boss_verzik_01_die_f1.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 2 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f2",
+      "file": "boss_verzik_01_die_f2.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 3 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f3",
+      "file": "boss_verzik_01_die_f3.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 4 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f4",
+      "file": "boss_verzik_01_die_f4.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 5 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f5",
+      "file": "boss_verzik_01_die_f5.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 6 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f6",
+      "file": "boss_verzik_01_die_f6.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 7 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f7",
+      "file": "boss_verzik_01_die_f7.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 8 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f8",
+      "file": "boss_verzik_01_die_f8.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 9 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f9",
+      "file": "boss_verzik_01_die_f9.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 10 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f10",
+      "file": "boss_verzik_01_die_f10.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 11 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f11",
+      "file": "boss_verzik_01_die_f11.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 12 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f12",
+      "file": "boss_verzik_01_die_f12.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 13 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f13",
+      "file": "boss_verzik_01_die_f13.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 14 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f14",
+      "file": "boss_verzik_01_die_f14.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 15 of 16, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f15",
+      "file": "boss_verzik_01_die_f15.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's bat defeat remade from the 46 % still (custom_action, PROMPTS 282). RD defeat frame 16 of 16, 128 × 128, feet on row 120."
+    },
+    {
       "name": "boss_olm_01",
       "file": "boss_olm_01.png",
       "w": 80,
@@ -11362,231 +11578,6 @@
       "scale": 1,
       "optional": true,
       "$comment": "verzik-boss-room: a purple light in six flat steps: the niches flaring when Verzik dies."
-    },
-    {
-      "name": "boss_verzik_01",
-      "file": "boss_verzik_01.png",
-      "w": 104,
-      "h": 96,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik Vitur, the ToB end boss, final spider form — RD still take 3 at 52 % (owner 2026-11-12: 'i like 52 more'), RD idle take 1 raw (PROMPTS 237-238); 6 fps. The still."
-    },
-    {
-      "name": "boss_verzik_01_idle_f0",
-      "file": "boss_verzik_01_idle_f0.png",
-      "w": 128,
-      "h": 120,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik Vitur, the ToB end boss, final spider form — RD still take 3 at 52 % (owner 2026-11-12: 'i like 52 more'), RD idle take 1 raw (PROMPTS 237-238); 6 fps. RD idle frame 1 of 8, 128 × 120 with the still at (12, 12)."
-    },
-    {
-      "name": "boss_verzik_01_idle_f1",
-      "file": "boss_verzik_01_idle_f1.png",
-      "w": 128,
-      "h": 120,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik Vitur, the ToB end boss, final spider form — RD still take 3 at 52 % (owner 2026-11-12: 'i like 52 more'), RD idle take 1 raw (PROMPTS 237-238); 6 fps. RD idle frame 2 of 8, 128 × 120 with the still at (12, 12)."
-    },
-    {
-      "name": "boss_verzik_01_idle_f2",
-      "file": "boss_verzik_01_idle_f2.png",
-      "w": 128,
-      "h": 120,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik Vitur, the ToB end boss, final spider form — RD still take 3 at 52 % (owner 2026-11-12: 'i like 52 more'), RD idle take 1 raw (PROMPTS 237-238); 6 fps. RD idle frame 3 of 8, 128 × 120 with the still at (12, 12)."
-    },
-    {
-      "name": "boss_verzik_01_idle_f3",
-      "file": "boss_verzik_01_idle_f3.png",
-      "w": 128,
-      "h": 120,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik Vitur, the ToB end boss, final spider form — RD still take 3 at 52 % (owner 2026-11-12: 'i like 52 more'), RD idle take 1 raw (PROMPTS 237-238); 6 fps. RD idle frame 4 of 8, 128 × 120 with the still at (12, 12)."
-    },
-    {
-      "name": "boss_verzik_01_idle_f4",
-      "file": "boss_verzik_01_idle_f4.png",
-      "w": 128,
-      "h": 120,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik Vitur, the ToB end boss, final spider form — RD still take 3 at 52 % (owner 2026-11-12: 'i like 52 more'), RD idle take 1 raw (PROMPTS 237-238); 6 fps. RD idle frame 5 of 8, 128 × 120 with the still at (12, 12)."
-    },
-    {
-      "name": "boss_verzik_01_idle_f5",
-      "file": "boss_verzik_01_idle_f5.png",
-      "w": 128,
-      "h": 120,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik Vitur, the ToB end boss, final spider form — RD still take 3 at 52 % (owner 2026-11-12: 'i like 52 more'), RD idle take 1 raw (PROMPTS 237-238); 6 fps. RD idle frame 6 of 8, 128 × 120 with the still at (12, 12)."
-    },
-    {
-      "name": "boss_verzik_01_idle_f6",
-      "file": "boss_verzik_01_idle_f6.png",
-      "w": 128,
-      "h": 120,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik Vitur, the ToB end boss, final spider form — RD still take 3 at 52 % (owner 2026-11-12: 'i like 52 more'), RD idle take 1 raw (PROMPTS 237-238); 6 fps. RD idle frame 7 of 8, 128 × 120 with the still at (12, 12)."
-    },
-    {
-      "name": "boss_verzik_01_idle_f7",
-      "file": "boss_verzik_01_idle_f7.png",
-      "w": 128,
-      "h": 120,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik Vitur, the ToB end boss, final spider form — RD still take 3 at 52 % (owner 2026-11-12: 'i like 52 more'), RD idle take 1 raw (PROMPTS 237-238); 6 fps. RD idle frame 8 of 8, 128 × 120 with the still at (12, 12)."
-    },
-    {
-      "name": "boss_verzik_01_die_f0",
-      "file": "boss_verzik_01_die_f0.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 1 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f1",
-      "file": "boss_verzik_01_die_f1.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 2 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f2",
-      "file": "boss_verzik_01_die_f2.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 3 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f3",
-      "file": "boss_verzik_01_die_f3.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 4 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f4",
-      "file": "boss_verzik_01_die_f4.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 5 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f5",
-      "file": "boss_verzik_01_die_f5.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 6 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f6",
-      "file": "boss_verzik_01_die_f6.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 7 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f7",
-      "file": "boss_verzik_01_die_f7.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 8 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f8",
-      "file": "boss_verzik_01_die_f8.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 9 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f9",
-      "file": "boss_verzik_01_die_f9.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 10 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f10",
-      "file": "boss_verzik_01_die_f10.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 11 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f11",
-      "file": "boss_verzik_01_die_f11.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 12 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f12",
-      "file": "boss_verzik_01_die_f12.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 13 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f13",
-      "file": "boss_verzik_01_die_f13.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 14 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f14",
-      "file": "boss_verzik_01_die_f14.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 15 of 16, 128 × 128, feet on row 120."
-    },
-    {
-      "name": "boss_verzik_01_die_f15",
-      "file": "boss_verzik_01_die_f15.png",
-      "w": 128,
-      "h": 128,
-      "scale": 1,
-      "optional": true,
-      "$comment": "board-plates-and-bosses: Verzik's defeat — she shrinks into a small bat and flees (round 2 take e, PROMPTS 253; owner 2026-11-13: \"yea lets go with e\"). RD defeat frame 16 of 16, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_pillar_03",

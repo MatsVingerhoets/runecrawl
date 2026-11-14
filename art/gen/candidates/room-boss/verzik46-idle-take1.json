@@ -1,0 +1,11 @@
+{
+ "prompt": "A giant spider monster with a woman's upper body breathing slowly and menacingly: her chest and her light blue belly rise and fall a little, her head dips slightly, the purple abdomen behind her swells a little; the eight spider legs stay planted in the same place, the body does not move sideways, same size and colours",
+ "prompt_style": "rd_advanced_animation__idle",
+ "width": 116,
+ "height": 109,
+ "frames_duration": 8,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik46-anim-in.png",
+ "input_palette": "@verzik46-anim-palette.png"
+}

@@ -371,7 +371,9 @@ export const WARDEN_IDLE = { frames: Array.from({ length: 8 }, (_, i) => `boss_w
 /** board-plates-and-bosses (owner 2026-11-12: "continue with verzik", "i like 52 more"): Verzik Vitur, the ToB end boss, in
  * her final spider form — RD still take 3 at 52 % (104 × 96) and RD's raw idle (PROMPTS 235–238). Frames are 128 × 120 with
  * the still at (12, 12). */
-export const VERZIK_IDLE = { frames: Array.from({ length: 8 }, (_, i) => `boss_verzik_01_idle_f${i}`), fps: 6, w: 128, h: 120, axis: 64, bottom: 109 } as const;
+/* verzik-boss-room (owner 2026-11-13: "46% is better"): now at 46 % — RD's idle of the 46 % still (PROMPTS 281; RD redrew her
+ * 88 × 88 on 112 × 112 frames, still at (12, 12)); frames 1–7 of its 8 (the 8th redrew the legs, a jump at the loop). */
+export const VERZIK_IDLE = { frames: Array.from({ length: 7 }, (_, i) => `boss_verzik_01_idle_f${i}`), fps: 6, w: 112, h: 112, axis: 56, bottom: 100 } as const;
 /** board-plates-and-bosses (owner 2026-11-12: "we need to looks more to the olmlet", then "a is really good. and 52%"): the
  * Great Olm, the CoX end boss, as a whole standing creature after the Olmlet — RD still at 52 % (80 × 106) and RD's raw idle
  * (PROMPTS 239–241). Frames are 104 × 128 with the still at (12, 12). */
@@ -387,7 +389,7 @@ export interface BossHd { still: string; idle: { frames: readonly string[]; fps:
 export interface BossDies { frames: readonly string[]; size: number; axis: number; bottom: number; shadow: readonly number[]; /** the last frame is its remains: they stay on the dais of the open room (as the Warden's do) */ rests?: boolean }
 /** Verzik's defeat (owner 2026-11-13: "yea lets go with e"; PROMPTS 253): as in OSRS she flees — she shrinks into a small
  * bat that flies up and away; the last frame is empty, the dais stays bare. */
-export const VERZIK_DIES: BossDies = { frames: Array.from({ length: 16 }, (_, i) => `boss_verzik_01_die_f${i}`), size: 128, axis: 64, bottom: 120, shadow: [1, 1, 1, 1, 0.95, 0.84, 0.66, 0.63, 0.66, 0.46, 0.4, 0, 0, 0, 0, 0] };
+export const VERZIK_DIES: BossDies = { frames: Array.from({ length: 16 }, (_, i) => `boss_verzik_01_die_f${i}`), size: 128, axis: 64, bottom: 120, shadow: [1, 1, 1, 0.97, 0.9, 0.63, 0.47, 0.44, 0.38, 0.44, 0.3, 0, 0, 0, 0, 0] }; // the 46 % take (PROMPTS 282)
 /** The Great Olm's defeat (take 2, PROMPTS 254): he throws his head back, his legs give way, he collapses and lies dead —
  * the body stays on the dais. */
 export const OLM_DIES: BossDies = { frames: Array.from({ length: 16 }, (_, i) => `boss_olm_01_die_f${i}`), size: 128, axis: 64, bottom: 120, shadow: [1, 1.11, 1.23, 1.16, 1.2, 1.19, 1.19, 1.23, 1.25, 1.35, 1.44, 1.44, 1.44, 1.44, 1.44, 1.44], rests: true };
@@ -400,7 +402,7 @@ export function diesFrameAt(t: number, n: number): number {
 export const BOSS_HD: Partial<Record<LabyrinthTheme, BossHd>> = {
   toa: { still: 'boss_warden_02', idle: WARDEN_IDLE, defeat: true },
   cox: { still: 'boss_olm_01', idle: OLM_IDLE, stands: { rx: 38, ry: 7, alpha: 0.6, dy: -4 }, dies: OLM_DIES },
-  tob: { still: 'boss_verzik_01', idle: VERZIK_IDLE, stands: { rx: 50, ry: 8, alpha: 0.6, dy: -5 }, dies: VERZIK_DIES },
+  tob: { still: 'boss_verzik_01', idle: VERZIK_IDLE, stands: { rx: 42, ry: 7, alpha: 0.6, dy: -5 }, dies: VERZIK_DIES },
 };
 export const WARDEN_HOVER = { lift: 6, periodMs: 2000, rest: 10, shadow: { rx: 28, ry: 5, alpha: 0.75, dy: -6 } } as const;
 /** Screen px above its resting height at `t` ms (0 at t = 0, 6 at half a loop). */

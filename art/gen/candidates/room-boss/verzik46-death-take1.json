@@ -1,0 +1,10 @@
+{
+ "prompt": "a giant spider woman is defeated and flees: she shrinks smaller and smaller and turns into one small black bat, the small bat flaps its wings and flies up and away out of the picture",
+ "prompt_style": "rd_advanced_animation__custom_action",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 16,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik46-destroy-in.png"
+}
