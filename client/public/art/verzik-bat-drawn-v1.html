@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Verzik's bat — drawn by hand</title>
+<style>body{background:#14100e;color:#e8dcc8;font:14px system-ui;margin:24px}canvas{image-rendering:pixelated;border:1px solid #3a2a20}div{display:inline-block;margin:0 24px 16px 0;vertical-align:top}</style>
+<h3>Verzik's bat, drawn by hand (not Retro Diffusion)</h3>
+<p>Left: flying in place. Right: flying in place, then away, on repeat. 4×.</p>
+<div><b>Flying in place</b><br><canvas id="a" width="800" height="600"></canvas></div><div><b>In place, then away</b><br><canvas id="b" width="800" height="600"></canvas></div>
+<script>
+// verzik-boss-room: scripts/verzik-bat-draw.mjs — 6 wing poses of 64 × 48 in one row; the body centre sits at (32, 24) of a frame.
+const load = (s) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+const q = new URLSearchParams(location.search), FREEZE = q.has('t') ? +q.get('t') : null;
+Promise.all([load('verzik-hall-bg-v1.png'), load('verzik-bat-drawn-v1-sheet.png')]).then(([bg, sh]) => {
+  const ctx = (id) => { const g = document.getElementById(id).getContext('2d'); g.imageSmoothingEnabled = false; return g; };
+  const A = ctx('a'), B = ctx('b'), ease = (k) => k * k * (3 - 2 * k);
+  const draw = (g, t, x, y) => { const f = Math.floor(t / 70) % 6; g.setTransform(4, 0, 0, 4, 0, 0); g.drawImage(bg, 0, 0); g.drawImage(sh, f * 64, 0, 64, 48, Math.round(x * 4) / 4 - 32, Math.round(y * 4) / 4 - 24, 64, 48); };
+  const bob = (t) => 3 * Math.sin(t / 2000 * 2 * Math.PI);
+  const tick = (now) => { const t = FREEZE ?? now;
+    draw(A, t, 100, 78 + bob(t));
+    const c = t % 5200; let x = 100, y = 78 + bob(c);
+    if (c > 2600) { const k = Math.min(1, (c - 2600) / 1500), e = k * k; x = 100 + 14 * Math.sin(k * Math.PI * 2) * (1 - k); y = 78 + bob(2600) * (1 - ease(Math.min(1, k * 3))) - 130 * e; }
+    draw(B, c, x, y); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); });
+</script>

@@ -3,6 +3,10 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-14 — OSRS bat form rejected ("head on a disc"); hand-drawn bat shown (PROMPTS 290); waiting for the verdict
+- `scripts/verzik-bat-draw.mjs /tmp/vbat` → 6 flap frames; published `client/public/art/verzik-bat-drawn-v1(.html, -sheet.png, -poses.png)`. Nothing installed; the game still plays PROMPTS 286's 16 frames. Next PROMPTS row 291, balance ≈ $4.90.
+- Next on approval: the change Verzik → bat (the first frames of the installed 286 take up to its purple burst, then this bat), flight path in the engine or baked into frames, `VERZIK_DIES.ms`, tests, live check. Owner is frustrated with the number of rounds: show one finished thing, no more RD bats.
+
 ## 2026-11-14 — small bat rejected too; Verzik's REAL bat form drawn as a proper still (PROMPTS 289); waiting for the verdict
 - Owner on 288: "the bat does not look good either :/". New base: `room-boss/verzikbat-take1-0.png` (98 × 112, from the wiki render of her bat form), 46 % = `verzikbat-s46.png` (48 × 59). Shown `client/public/art/verzik-bat-form-v1.png` + close-up. Balance ≈ $4.90, next PROMPTS row 290. Installed defeat is still PROMPTS 286's 16 frames.
 - Next on approval (each asked/shown alone): hover idle of the bat form (`room-boss-anim-in.mjs` → pad to a multiple of 8 → `rd_advanced_animation__idle`, $0.14); transformation Verzik → bat form (custom_action, one change; consider drawing it from the bat form backwards so it ends exactly on the approved still); fly-away (custom_action from the still). Then `VERZIK_DIES.ms`.
