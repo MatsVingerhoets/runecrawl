@@ -3,7 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## 2026-11-14 — bat step 1 done (PROMPTS 288): the bat flying in place; waiting for the owner's verdict
+## 2026-11-14 — small bat rejected too; Verzik's REAL bat form drawn as a proper still (PROMPTS 289); waiting for the verdict
+- Owner on 288: "the bat does not look good either :/". New base: `room-boss/verzikbat-take1-0.png` (98 × 112, from the wiki render of her bat form), 46 % = `verzikbat-s46.png` (48 × 59). Shown `client/public/art/verzik-bat-form-v1.png` + close-up. Balance ≈ $4.90, next PROMPTS row 290. Installed defeat is still PROMPTS 286's 16 frames.
+- Next on approval (each asked/shown alone): hover idle of the bat form (`room-boss-anim-in.mjs` → pad to a multiple of 8 → `rd_advanced_animation__idle`, $0.14); transformation Verzik → bat form (custom_action, one change; consider drawing it from the bat form backwards so it ends exactly on the approved still); fly-away (custom_action from the still). Then `VERZIK_DIES.ms`.
+
+## 2026-11-14 — bat step 1 done (PROMPTS 288): the bat flying in place (rejected, see above)
 - `room-boss/verzik-bat-hover16-clean.png` (16 × 128 px frames, beat period 6, sinks 6 px); shown at `/art/verzik-bat-hover-v1.html`. Balance $5.08, next PROMPTS row 289.
 - If OK → step 2 (asked first, $0.25): custom_action from PROMPTS 286's winged frame (`room-boss/verzik46-bat-in.png`), ONE change: "a winged vampire woman shrinks into a small black bat with its wings spread wide" — judge whether its end bat matches this bat; then order: 286 frames 1–12 → step 2 → this hover (drawn loop) → take e's fly-away frames 13–16; `VERZIK_DIES.ms` for the length. Never ping-pong frames.
 

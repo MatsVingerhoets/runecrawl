@@ -1,0 +1,15 @@
+{
+ "prompt": "Verzik Vitur's bat form, the vampire bat creature she turns into when she is defeated in Old School RuneScape, as in the reference render: the whole creature from its raised claws to the rounded bottom of its body, seen from the front, floating, both long arms raised straight up with clawed hands. Grey-blue face with glowing red eyes and pale fangs, a dark grey head with pointed bat ears, dark grey chest, a purple band on each side and a teal band across the bottom of the body. No legs, no ground, no shadow under it. Both raised claws fully inside the image, empty space on every side. The render only shows its look; do not copy the 3D shading. Draw it in the clean bold-outlined pixel style of the two small characters; bold dark outline, 3-4 tones per material, no dithering, plain white background",
+ "prompt_style": "rd_pro__default",
+ "width": 104,
+ "height": 128,
+ "num_images": 1,
+ "remove_bg": true,
+ "return_non_bg_removed": true,
+ "bypass_prompt_expansion": true,
+ "reference_images": [
+  "@osrs-verzik-bat.png",
+  "@../warden/style-ref-thurgo.png",
+  "@../warden/style-ref-duradel.png"
+ ]
+}
