@@ -1,0 +1,10 @@
+{
+ "prompt": "a winged vampire woman turns completely into one small black bat: her pale body shrinks and darkens into the small furry body of a real bat with two black wings, the bat hovers in place flapping its wings, then flies up and away out of the picture",
+ "prompt_style": "rd_advanced_animation__custom_action",
+ "width": 128,
+ "height": 128,
+ "frames_duration": 16,
+ "return_spritesheet": true,
+ "num_images": 1,
+ "input_image": "@verzik46-bat-in.png"
+}

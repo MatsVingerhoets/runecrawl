@@ -24,7 +24,7 @@ import { FoundModal } from './game/FoundModal';
 import { useChestFind } from './game/useChestFind';
 import { SpecialRoomModal } from './game/SpecialRoomModal';
 import { hallStage, portalTravelAction, specialRoomHere, type RoomActionDef } from './game/specialRoom';
-import { BOSS_REWARD_HOLD_MS, grantedLine, altarLine, hallChosenLine, shrineWokenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
+import { bossRewardHoldMs, grantedLine, altarLine, hallChosenLine, shrineWokenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
 import { useGame } from './game/useGame';
@@ -155,7 +155,7 @@ export function App() {
     if (!st) return;
     if (pendingReward && rewardHeld !== pendingReward.id && holdTimer.current === null && holdsForBossSequence(prevState.current, st, pendingReward)) {
       setRewardHeld(pendingReward.id);
-      holdTimer.current = window.setTimeout(() => { holdTimer.current = null; setRewardHeld(null); }, BOSS_REWARD_HOLD_MS);
+      holdTimer.current = window.setTimeout(() => { holdTimer.current = null; setRewardHeld(null); }, bossRewardHoldMs(view, pendingReward.room));
     }
     prevState.current = { currentRoom: st.currentRoom, currentRoomDone: st.currentRoomDone };
   }, [view, pendingReward, rewardHeld]);

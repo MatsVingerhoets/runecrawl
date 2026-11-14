@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
-import { MULTI_TURN, multiTurnAt, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -168,6 +168,8 @@ interface Scene {
 
 interface DoorObj {
   start: number;
+  /** ms the door sequence waits for a long defeat take (roomKit diesLead) */
+  lead: number;
   room: Container;
   home: { x: number; y: number };
   slab: Sprite;
@@ -323,7 +325,7 @@ function makeDies(room: Container, dies: BossDies, stands: DiesObj['stands']): D
   return { sprite, frames, shadow, dies, stands };
 }
 function drawDies(o: DiesObj, time: number) {
-  const f = diesFrameAt(time, o.frames.length), k = o.dies.shadow[f] ?? 0;
+  const f = diesFrameAt(time, o.frames.length, o.dies.ms), k = o.dies.shadow[f] ?? 0;
   o.sprite.texture = o.frames[f]!;
   o.shadow.visible = k > 0;
   if (k > 0) drawHoverShadow(o.shadow, BOSS_CONTACT.x, BOSS_CONTACT.y + o.stands.dy, 0, { rx: Math.round(o.stands.rx * k), ry: Math.max(2, Math.round(o.stands.ry * Math.min(1, k))), alpha: o.stands.alpha * Math.min(1, k) }); // wider when it lies down, never taller or darker
@@ -441,11 +443,11 @@ function doorTicker(scene: Scene) {
     const frozen = import.meta.env.DEV ? (window as unknown as { __doorFreeze?: number }).__doorFreeze : undefined; // dev: hold the reveal at t ms (captures)
     for (const d of scene.doorObjs) {
       if (d.room.destroyed) continue;
-      const t = frozen ?? now - d.start;
+      const raw = frozen ?? now - d.start, t = raw - d.lead; // a long defeat take plays first: the door's own clock starts `lead` later
       const at = exitDoorAt(t);
       d.slab.texture = tex(d.frames[at.frame]!);
       for (const g of d.glows) { const e = exitDoorAt(t + g.lead); g.flare.alpha = e.flare; g.flash.alpha = e.flash; }
-      if (d.defeat && !d.defeat.sprite.destroyed) { if ('dies' in d.defeat) drawDies(d.defeat, t); else drawDefeat(d.defeat, t); }
+      if (d.defeat && !d.defeat.sprite.destroyed) { if ('dies' in d.defeat) drawDies(d.defeat, raw); else drawDefeat(d.defeat, t); }
       d.room.position.set(d.home.x + at.offset.x, d.home.y + at.offset.y); // whole screen px: jolt, rumble, settle thud
       const spawn = (colors: readonly number[], m: Omit<DoorObj['motes'][number], 'g' | 'born'>) => {
         const g = new Graphics().rect(0, 0, 2, 2).fill({ color: colors[Math.floor(Math.random() * colors.length)]! });
@@ -484,7 +486,7 @@ function doorTicker(scene: Scene) {
         return true;
       });
     }
-    scene.doorObjs = scene.doorObjs.filter((d) => !d.room.destroyed && (frozen !== undefined || now - d.start < EXIT_DOOR_MS + DUST_LIFE || d.motes.length > 0));
+    scene.doorObjs = scene.doorObjs.filter((d) => !d.room.destroyed && (frozen !== undefined || now - d.start < EXIT_DOOR_MS + d.lead + DUST_LIFE || d.motes.length > 0));
   };
 }
 
@@ -1158,6 +1160,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     // watch, otherwise the first time this browser sees the room open (a Dink kill); while the tab is hidden the room
     // stays sealed with the boss standing and the sequence starts when the tab comes back (bossReplay.ts)
     const doorKey = bossRoom_?.id ?? `${lab.id}:boss`;
+    const dieLead = BOSS_HD[lab.theme]?.dies?.frames.every((n) => hasArt(n)) ? diesLead(BOSS_HD[lab.theme]!.dies) : 0; // a long defeat (Verzik's bat) holds the door back
     const doorWas = scene.doors.get(doorKey);
     const seenKey = bossRoom_ ? replayKey(view.board.id, myTeamId, bossRoom_.id) : '';
     let doorNow = bossRoom_?.exitDoor ?? 'sealed';
@@ -1167,12 +1170,12 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       else {
         doorStart = now;
         markBossSeen(seenKey);
-        setReplayEnd(doorKey, now + EXIT_DOOR_MS);
+        setReplayEnd(doorKey, now + EXIT_DOOR_MS + dieLead);
       }
     }
     scene.doors.set(doorKey, { state: doorNow, ...(doorStart !== undefined ? { start: doorStart } : {}) });
     const doorFrozen = import.meta.env.DEV && (window as unknown as { __doorFreeze?: number }).__doorFreeze !== undefined; // dev captures
-    const opening = doorNow === 'open' && doorStart !== undefined && (doorFrozen || now - doorStart < EXIT_DOOR_MS + DUST_LIFE);
+    const opening = doorNow === 'open' && doorStart !== undefined && (doorFrozen || now - doorStart < EXIT_DOOR_MS + dieLead + DUST_LIFE);
 const style = hasArt(bossRoomStyle(lab.theme).interior ?? 'boss_wall_top_03') ? bossRoomStyle(lab.theme) : BOSS_ROOM_DEFAULT; // the theme's own boss room (Olm's crystals), once its art is there
         const bossC = bossRoom(a, floorVariantFor(`${lab.id}:boss`, FLOORS.filter((n) => hasArt(n))) ?? 'floor_base_01', `${lab.id}:boss`, KIT_TINT[lab.theme], opening ? 'opening' : doorNow, style);
     rooms.addChild(bossC);
@@ -1250,7 +1253,7 @@ const style = hasArt(bossRoomStyle(lab.theme).interior ?? 'boss_wall_top_03') ? 
       });
       const dust = new Container();
       bossC.addChild(dust);
-      scene.doorObjs.push({ start: doorStart!, room: bossC, home: { x: a.x, y: a.y }, slab, frames: style.door.frames, glows, burst: false, puff: false, defeat, dust, motes: [], lastSpawn: 0 });
+      scene.doorObjs.push({ start: doorStart!, lead: dieLead, room: bossC, home: { x: a.x, y: a.y }, slab, frames: style.door.frames, glows, burst: false, puff: false, defeat, dust, motes: [], lastSpawn: 0 });
     }
     const alc = new Container();
     alc.position.set(a.x, a.y);

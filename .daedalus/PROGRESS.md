@@ -3,7 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## 2026-11-14 — dramatic defeat take installed (PROMPTS 286), waiting for the owner's verdict
+## 2026-11-14 — LONG defeat installed (PROMPTS 286 + 287, 38 frames, 4 s); waiting for the owner's verdict
+- Owner wanted it longer with the bat flying in place, "no limit in time". Built: `node scripts/verzik-defeat-long.mjs room-boss/verzik46-death-take2-clean.png room-boss/verzik46-bat-take1-0.png room-boss/verzik46-death-long1.png` → `end-boss-die-install.mjs boss_verzik_01 … 38 128 120` → `VERZIK_DIES` (ms 4000, hand-set shadow). Engine: `BossDies.ms` / `diesLead` (door, replay, reward wait shift). Balance $5.33, next PROMPTS row 288. tsc clean, 749 tests, committed.
+- Preview: `/art/end-boss-defeat-preview.html?sheets=verzik-defeat-46-v4:128:38&fps=10`; live `/preview?scene=boss-door&theme=tob`.
+- Tunable for free if the owner asks: hover length (HOVER repeats in the script), speed (`ms`), how many folded-wing frames.
+
+## 2026-11-14 — dramatic defeat take (superseded by the block above)
 - Owner chose "a single bat" → take 2 installed (purple burst → bat wings → flies off; she stays a winged Verzik, not a small bat). Preview `/art/end-boss-defeat-preview.html?sheets=verzik-defeat-46-v3`; live `/preview?scene=boss-door&theme=tob`. Balance $5.58, next PROMPTS row 287. To go back to the splice: `node scripts/end-boss-die-install.mjs boss_verzik_01 art/gen/candidates/room-boss/verzik46-death-splice1.png 16 128 120 "<comment>"` + the old shadow array (git 164a5690).
 - If approved: ticket `verzik-boss-room` → done (all criteria ticked except the owner's final OK of the live room).
 

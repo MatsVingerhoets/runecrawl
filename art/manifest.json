@@ -10884,7 +10884,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 1 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 1 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f1",
@@ -10893,7 +10893,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 2 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 2 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f2",
@@ -10902,7 +10902,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 3 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 3 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f3",
@@ -10911,7 +10911,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 4 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 4 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f4",
@@ -10920,7 +10920,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 5 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 5 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f5",
@@ -10929,7 +10929,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 6 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 6 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f6",
@@ -10938,7 +10938,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 7 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 7 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f7",
@@ -10947,7 +10947,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 8 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 8 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f8",
@@ -10956,7 +10956,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 9 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 9 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f9",
@@ -10965,7 +10965,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 10 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 10 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f10",
@@ -10974,7 +10974,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 11 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 11 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f11",
@@ -10983,7 +10983,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 12 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 12 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f12",
@@ -10992,7 +10992,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 13 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 13 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f13",
@@ -11001,7 +11001,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 14 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 14 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f14",
@@ -11010,7 +11010,7 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 15 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 15 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_verzik_01_die_f15",
@@ -11019,7 +11019,205 @@
       "h": 128,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 16 of 16, 128 × 128, feet on row 120."
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 16 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f16",
+      "file": "boss_verzik_01_die_f16.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 17 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f17",
+      "file": "boss_verzik_01_die_f17.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 18 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f18",
+      "file": "boss_verzik_01_die_f18.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 19 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f19",
+      "file": "boss_verzik_01_die_f19.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 20 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f20",
+      "file": "boss_verzik_01_die_f20.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 21 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f21",
+      "file": "boss_verzik_01_die_f21.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 22 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f22",
+      "file": "boss_verzik_01_die_f22.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 23 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f23",
+      "file": "boss_verzik_01_die_f23.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 24 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f24",
+      "file": "boss_verzik_01_die_f24.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 25 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f25",
+      "file": "boss_verzik_01_die_f25.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 26 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f26",
+      "file": "boss_verzik_01_die_f26.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 27 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f27",
+      "file": "boss_verzik_01_die_f27.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 28 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f28",
+      "file": "boss_verzik_01_die_f28.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 29 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f29",
+      "file": "boss_verzik_01_die_f29.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 30 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f30",
+      "file": "boss_verzik_01_die_f30.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 31 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f31",
+      "file": "boss_verzik_01_die_f31.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 32 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f32",
+      "file": "boss_verzik_01_die_f32.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 33 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f33",
+      "file": "boss_verzik_01_die_f33.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 34 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f34",
+      "file": "boss_verzik_01_die_f34.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 35 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f35",
+      "file": "boss_verzik_01_die_f35.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 36 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f36",
+      "file": "boss_verzik_01_die_f36.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 37 of 38, 128 × 128, feet on row 120."
+    },
+    {
+      "name": "boss_verzik_01_die_f37",
+      "file": "boss_verzik_01_die_f37.png",
+      "w": 128,
+      "h": 128,
+      "scale": 1,
+      "optional": true,
+      "$comment": "verzik-boss-room: Verzik's long defeat at 46 % — two RD takes in a row (PROMPTS 286–287; scripts/verzik-defeat-long.mjs): purple burst, bat wings, she becomes a bat that hovers and flies away. RD defeat frame 38 of 38, 128 × 128, feet on row 120."
     },
     {
       "name": "boss_olm_01",

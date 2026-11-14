@@ -386,18 +386,25 @@ export const OLM_IDLE = { frames: Array.from({ length: 8 }, (_, i) => `boss_olm_
 export interface BossHd { still: string; idle: { frames: readonly string[]; fps: number; w: number; h: number; axis: number; bottom: number }; stands?: { rx: number; ry: number; alpha: number; dy: number }; defeat?: boolean; dies?: BossDies }
 /** A standing end boss's defeat as one RD take played once (scripts/end-boss-die-install.mjs): square frames with the feet on
  * row `bottom`; `shadow[f]` = the floor shadow's width under frame f ÷ the standing one's (0 = nothing near the ground any more). */
-export interface BossDies { frames: readonly string[]; size: number; axis: number; bottom: number; shadow: readonly number[]; /** the last frame is its remains: they stay on the dais of the open room (as the Warden's do) */ rests?: boolean }
+export interface BossDies { frames: readonly string[]; size: number; axis: number; bottom: number; shadow: readonly number[]; /** the last frame is its remains: they stay on the dais of the open room (as the Warden's do) */ rests?: boolean; /** how long the take plays (default: the door sequence's death phase); a longer one holds the door back until it is over */ ms?: number }
 /** Verzik's defeat (owner 2026-11-13: "yea lets go with e"; PROMPTS 253): as in OSRS she flees — she shrinks into a small
  * bat that flies up and away; the last frame is empty, the dais stays bare. */
-export const VERZIK_DIES: BossDies = { frames: Array.from({ length: 16 }, (_, i) => `boss_verzik_01_die_f${i}`), size: 128, axis: 64, bottom: 120, shadow: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.8, 0.5, 0.2, 0] }; // the dramatic 46 % take (PROMPTS 286; owner: the spliced one was "not so dramatic"): she stands through the purple burst (the rays are not her footprint), then lifts off on bat wings — the shadow shrinks only as she rises
+/* Verzik's defeat (owner 2026-11-14: "i would like for it to be a bit longer so you can see the bat fly in place and fly away.
+ * there is no limit in time"): two RD takes in a row (PROMPTS 286–287, scripts/verzik-defeat-long.mjs) — arms out, a purple
+ * burst, her legs fold into bat wings, she darkens and shrinks into a bat, it hovers flapping and flies up and away. 38 frames
+ * over 4 s; the shadow is full while she stands, small under the hovering bat, gone when it leaves. */
+export const VERZIK_DIES: BossDies = { frames: Array.from({ length: 38 }, (_, i) => `boss_verzik_01_die_f${i}`), size: 128, axis: 64, bottom: 120, ms: 4000, shadow: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.85, 0.8, 0.75, 0.7, 0.45, 0.45, 0.45, 0.45, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.3, 0, 0] };
 /** The Great Olm's defeat (take 2, PROMPTS 254): he throws his head back, his legs give way, he collapses and lies dead —
  * the body stays on the dais. */
 export const OLM_DIES: BossDies = { frames: Array.from({ length: 16 }, (_, i) => `boss_olm_01_die_f${i}`), size: 128, axis: 64, bottom: 120, shadow: [1, 1.11, 1.23, 1.16, 1.2, 1.19, 1.19, 1.23, 1.25, 1.35, 1.44, 1.44, 1.44, 1.44, 1.44, 1.44], rests: true };
 /** Which frame of a `dies` take shows `t` ms after the killing blow: spread evenly over the door sequence's death phase
- * (EXIT_DOOR_TIMING.deathMs), the last frame held after it. Pure. */
-export function diesFrameAt(t: number, n: number): number {
-  return Math.max(0, Math.min(n - 1, Math.floor((t * n) / EXIT_DOOR_TIMING.deathMs)));
+ * (EXIT_DOOR_TIMING.deathMs) or over its own `ms`, the last frame held after it. Pure. */
+export function diesFrameAt(t: number, n: number, ms: number = EXIT_DOOR_TIMING.deathMs): number {
+  return Math.max(0, Math.min(n - 1, Math.floor((t * n) / ms)));
 }
+/** How much later the door sequence runs for a boss whose defeat take is longer than the death phase (0 otherwise): the
+ * take plays first, then the pause, the orb and the door follow as always. */
+export const diesLead = (dies?: BossDies): number => Math.max(0, (dies?.ms ?? EXIT_DOOR_TIMING.deathMs) - EXIT_DOOR_TIMING.deathMs);
 /** Bosses with HD art (board-hd-08): drawn as the HD still / idle on the dais while sealed; themes without art show an empty dais. */
 export const BOSS_HD: Partial<Record<LabyrinthTheme, BossHd>> = {
   toa: { still: 'boss_warden_02', idle: WARDEN_IDLE, defeat: true },

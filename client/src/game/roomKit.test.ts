@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { ENTRANCE_ROPE, ROPE_AT } from './entranceShaft';
-import { DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BRAZIER_FRAMES, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_PORTAL, PORTAL_CENTRE, portalLift, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, ROOM_BOSSES, ROOM_BOSS_MAX, TALL_ROOM_BOSSES, ROOM_BOSS_TALL_H, ROOM_BOSS_WIDE_W, WIDE_ROOM_BOSSES, ROOM_BOSS_GROUP_W, GROUP_ROOM_BOSSES, ROOM_BOSS_ART, roomBossFrames, roomBossBaseFrames, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt, BOSS_HD, VERZIK_DIES, OLM_DIES, diesFrameAt, BOSS_ROOM_STYLE, BOSS_ROOM_DEFAULT, bossRoomStyle, COX_DOOR_FRAMES, COX_CRYSTALS, COX_LIGHTS } from './roomKit';
+import { DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BRAZIER_FRAMES, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_PORTAL, PORTAL_CENTRE, portalLift, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, ROOM_BOSSES, ROOM_BOSS_MAX, TALL_ROOM_BOSSES, ROOM_BOSS_TALL_H, ROOM_BOSS_WIDE_W, WIDE_ROOM_BOSSES, ROOM_BOSS_GROUP_W, GROUP_ROOM_BOSSES, ROOM_BOSS_ART, roomBossFrames, roomBossBaseFrames, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt, BOSS_HD, VERZIK_DIES, OLM_DIES, diesFrameAt, diesLead, BOSS_ROOM_STYLE, BOSS_ROOM_DEFAULT, bossRoomStyle, COX_DOOR_FRAMES, COX_CRYSTALS, COX_LIGHTS } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -621,6 +621,17 @@ describe("a standing end boss's defeat take (Verzik flees as a bat)", () => {
     expect(OLM_DIES.rests).toBe(true);
     expect(OLM_DIES.shadow).toHaveLength(OLM_DIES.frames.length);
     expect(OLM_DIES.shadow.every((k) => k >= 1)).toBe(true);
+  });
+  it("plays Verzik's long take over its own 4 s and holds the door sequence back by the difference; a normal take holds nothing back", () => {
+    const n = VERZIK_DIES.frames.length, ms = VERZIK_DIES.ms!;
+    expect(ms).toBeGreaterThan(EXIT_DOOR_TIMING.deathMs);
+    expect(diesFrameAt(0, n, ms)).toBe(0);
+    expect(diesFrameAt(EXIT_DOOR_TIMING.deathMs, n, ms)).toBeLessThan(n - 1); // still playing when the old death phase would end
+    expect(diesFrameAt(ms - 1, n, ms)).toBe(n - 1);
+    expect(diesLead(VERZIK_DIES)).toBe(ms - EXIT_DOOR_TIMING.deathMs);
+    expect(diesLead(OLM_DIES)).toBe(0);
+    expect(diesLead(undefined)).toBe(0);
+    expect(exitDoorAt(-diesLead(VERZIK_DIES))).toMatchObject({ phase: 'death', frame: 0, open: false }); // the door's clock before it starts
   });
   it('has a shadow share per frame that is gone by the end (she flies off)', () => {
     expect(BOSS_HD.tob?.dies).toBe(VERZIK_DIES);

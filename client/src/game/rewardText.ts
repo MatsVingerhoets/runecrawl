@@ -1,6 +1,6 @@
 import { caById, itemName, ordinal, RELIC_TEXT, type PendingReward, type RelicId, type RoomView, type TeamView, type TierReward } from '@runecrawl/shared';
 import { direction } from './hotbarUse';
-import { EXIT_DOOR_MS } from './roomKit';
+import { BOSS_HD, diesLead, EXIT_DOOR_MS } from './roomKit';
 
 /** "a Shield" / "an Oracle Eye" / "a Vault Rune" — the article the hero and the modal use. */
 export const anItem = (item: string): string => {
@@ -49,6 +49,11 @@ export function rerollLine(replaced: readonly string[]): string {
 
 /** How long a boss placement offer waits before its modal opens: the boss death + exit door sequence, plus a breath. */
 export const BOSS_REWARD_HOLD_MS = EXIT_DOOR_MS + 400;
+/** The same wait for the boss room `roomId` of this board: longer when its boss has a long defeat take (Verzik's bat). */
+export function bossRewardHoldMs(view: Pick<TeamView, 'board' | 'rooms'> | null | undefined, roomId: string): number {
+  const lab = view?.rooms.find((r) => r.id === roomId)?.labyrinth, theme = view?.board.labyrinths.find((l) => l.id === lab)?.theme;
+  return BOSS_REWARD_HOLD_MS + (theme ? diesLead(BOSS_HD[theme]?.dies) : 0);
+}
 
 /**
  * Should the reward modal wait (boss-reward-02)? Only when the clear just happened in this session: the previous view had
