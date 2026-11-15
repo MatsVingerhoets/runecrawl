@@ -7,7 +7,7 @@ import { agoLabel } from './ago';
 import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Point, type RunDir } from './heroRun';
 import { HANDOFF_MS, LID_FRAMES, lidFrame, stillOpening } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
-import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
+import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, CRITTER_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, SAND, TRICKLE_LOOK, type TrickleLook, type TrickleSource, type TrickleState } from './sandTrickle';
 import { MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
@@ -20,7 +20,7 @@ import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
-const KIT_ART = [...FLOORS, ...CONTENT_ART, ...SCONCE_FRAMES, ...SCARAB_FRAMES, ENTRANCE_ROPE];
+const KIT_ART = [...FLOORS, ...CONTENT_ART, ...SCONCE_FRAMES, ...SCARAB_FRAMES, ...CRITTER_FRAMES.tob, ...CRITTER_FRAMES.cox, ENTRANCE_ROPE];
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
@@ -130,7 +130,7 @@ interface Scene {
   /** board-hd-05 ambience D: each cleared room's scarab (its next run or the run under way; survives redraws) and this
    *  draw's sprites, driven by scarabTicker */
   scarabs: Map<string, ScarabState>;
-  scarabObjs: { sprite: Sprite; state: ScarabState }[];
+  scarabObjs: { sprite: Sprite; state: ScarabState; frames: Texture[] }[];
   /** task-pool-04: this draw's multi-boss room bosses, driven by turnTicker */
   turnObjs: TurnObj[];
   /** board-hd-06: this draw's dust layers over the entrance rooms' sunlight shafts, driven by moteTicker */
@@ -376,21 +376,22 @@ interface ScarabState { next: number; run: ScarabRun | null; heading: Heading | 
 
 /** board-hd-05 ambience D: a cleared room's scarab — a sprite clipped to the floor, so it comes out from under one wall and
  *  goes back under another (client/src/game/scarab.ts). Its first run starts somewhere within one gap from now. */
-function addScarab(scene: Scene, layer: Container, key: string, o: { x: number; y: number }, tint: number) {
+function addScarab(scene: Scene, layer: Container, key: string, o: { x: number; y: number }, tint: number, frames: readonly string[] = SCARAB_FRAMES) {
   const now = performance.now();
   const state = scene.scarabs.get(key) ?? { next: now + Math.random() * SCARAB.gapMs[1], run: null, heading: null };
+  if (import.meta.env.DEV && /[?&]drip=1/.test(window.location.search) && !scene.scarabs.has(key)) state.next = now; // dev preview: the first run starts at once
   scene.scarabs.set(key, state);
   const holder = new Container();
   holder.position.set(o.x, o.y);
   const clip = new Graphics().rect(SCARAB_CLIP.x, SCARAB_CLIP.y, SCARAB_CLIP.w, SCARAB_CLIP.h).fill(0xffffff);
-  const sp = sprite(SCARAB_FRAMES[0]);
+  const sp = sprite(frames[0]!);
   sp.anchor.set(0.5);
   sp.tint = tint;
   sp.visible = false;
   holder.addChild(clip, sp);
   holder.mask = clip;
   layer.addChild(holder);
-  scene.scarabObjs.push({ sprite: sp, state });
+  scene.scarabObjs.push({ sprite: sp, state, frames: frames.map((n) => tex(n)) });
 }
 
 /** task-pool-04: one boss of a multi-boss room — its sprite and floor shadow, which turn it has, its own see-through value. */
@@ -416,10 +417,9 @@ function turnTicker(scene: Scene) {
 /** board-hd-05: starts, moves and ends every drawn cleared room's scarab run (8 headings from 2 poses in quarter turns: the
  *  pixels stay whole). */
 function scarabTicker(scene: Scene) {
-  const frames = SCARAB_FRAMES.map((n) => tex(n));
   return () => {
     const now = performance.now();
-    for (const { sprite: sp, state: s } of scene.scarabObjs) {
+    for (const { sprite: sp, state: s, frames } of scene.scarabObjs) {
       if (sp.destroyed) continue;
       if (!s.run && now >= s.next) { s.run = planRun(now); s.heading = null; }
       if (!s.run) { sp.visible = false; continue; }
@@ -1103,7 +1103,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
         if (mc.trickles.length) addTrickle(scene, rooms, `${lab.id}:${x},${y}`, mc.trickles, o, darken(TRICKLE_TINT[lab.theme], dim), trickleStreams(`${lab.id}:${x},${y}`), TRICKLE_LOOK[lab.theme]);
         if (!r) continue;
-        if (cleared(r)) addScarab(scene, rooms, `${lab.id}:${x},${y}`, o, darken(KIT_TINT[lab.theme], dim)); // only rooms this team cleared
+        if (cleared(r)) addScarab(scene, rooms, `${lab.id}:${x},${y}`, o, darken(TRICKLE_TINT[lab.theme], dim), CRITTER_FRAMES[lab.theme]); // only rooms this team cleared
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         // content sprites + label fade out when the room leaves view (REVEALED) and back in when it comes into view again
         const key = `${lab.id}:${x},${y}`, target = contentAlpha(visibilityAt.get(`${x},${y}`)!), was = scene.fog.shows.get(key);

@@ -83,3 +83,13 @@ describe('scarab runs (board-hd-05 ambience D)', () => {
     ]);
   });
 });
+
+describe('board-ambience-per-theme: each board has its own critter', () => {
+  it('ToA keeps the scarab; ToB gets a spider and CoX a newt, each with the same four poses', async () => {
+    const { CRITTER_FRAMES, SCARAB_FRAMES } = await import('./scarab');
+    expect(CRITTER_FRAMES.toa).toBe(SCARAB_FRAMES);
+    expect(CRITTER_FRAMES.tob).toEqual(['n0', 'n1', 'd0', 'd1'].map((p) => `ambience_spider_${p}`));
+    expect(CRITTER_FRAMES.cox).toEqual(['n0', 'n1', 'd0', 'd1'].map((p) => `ambience_newt_${p}`));
+  });
+});
+

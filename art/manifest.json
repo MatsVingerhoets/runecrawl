@@ -12341,6 +12341,70 @@
       "optional": true
     },
     {
+      "name": "ambience_spider_n0",
+      "file": "ambience_spider_n0.png",
+      "w": 9,
+      "h": 9,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the ToB board's tiny spider (black, red mark) that scurries across cleared rooms instead of the scarab — hand-drawn text maps art/gen/candidates/spider-tiny-*.pix, made by CRITTER=spider scripts/scarab-frames.mjs; same poses and turning as the scarab."
+    },
+    {
+      "name": "ambience_spider_n1",
+      "file": "ambience_spider_n1.png",
+      "w": 9,
+      "h": 9,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the ToB board's tiny spider (black, red mark) that scurries across cleared rooms instead of the scarab — hand-drawn text maps art/gen/candidates/spider-tiny-*.pix, made by CRITTER=spider scripts/scarab-frames.mjs; same poses and turning as the scarab."
+    },
+    {
+      "name": "ambience_spider_d0",
+      "file": "ambience_spider_d0.png",
+      "w": 9,
+      "h": 9,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the ToB board's tiny spider (black, red mark) that scurries across cleared rooms instead of the scarab — hand-drawn text maps art/gen/candidates/spider-tiny-*.pix, made by CRITTER=spider scripts/scarab-frames.mjs; same poses and turning as the scarab."
+    },
+    {
+      "name": "ambience_spider_d1",
+      "file": "ambience_spider_d1.png",
+      "w": 9,
+      "h": 9,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the ToB board's tiny spider (black, red mark) that scurries across cleared rooms instead of the scarab — hand-drawn text maps art/gen/candidates/spider-tiny-*.pix, made by CRITTER=spider scripts/scarab-frames.mjs; same poses and turning as the scarab."
+    },
+    {
+      "name": "ambience_newt_n0",
+      "file": "ambience_newt_n0.png",
+      "w": 9,
+      "h": 9,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the CoX board's tiny pale newt (a baby Olm) that scurries across cleared rooms instead of the scarab — hand-drawn text maps art/gen/candidates/newt-tiny-*.pix, made by CRITTER=newt scripts/scarab-frames.mjs; same poses and turning as the scarab."
+    },
+    {
+      "name": "ambience_newt_n1",
+      "file": "ambience_newt_n1.png",
+      "w": 9,
+      "h": 9,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the CoX board's tiny pale newt (a baby Olm) that scurries across cleared rooms instead of the scarab — hand-drawn text maps art/gen/candidates/newt-tiny-*.pix, made by CRITTER=newt scripts/scarab-frames.mjs; same poses and turning as the scarab."
+    },
+    {
+      "name": "ambience_newt_d0",
+      "file": "ambience_newt_d0.png",
+      "w": 9,
+      "h": 9,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the CoX board's tiny pale newt (a baby Olm) that scurries across cleared rooms instead of the scarab — hand-drawn text maps art/gen/candidates/newt-tiny-*.pix, made by CRITTER=newt scripts/scarab-frames.mjs; same poses and turning as the scarab."
+    },
+    {
+      "name": "ambience_newt_d1",
+      "file": "ambience_newt_d1.png",
+      "w": 9,
+      "h": 9,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the CoX board's tiny pale newt (a baby Olm) that scurries across cleared rooms instead of the scarab — hand-drawn text maps art/gen/candidates/newt-tiny-*.pix, made by CRITTER=newt scripts/scarab-frames.mjs; same poses and turning as the scarab."
+    },
+    {
       "name": "ambience_entrance_rope",
       "file": "ambience_entrance_rope.png",
       "w": 43,

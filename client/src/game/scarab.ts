@@ -14,6 +14,10 @@ import { CELL, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT } from './roomKit';
 
 /** [head up: legs a, b; head up-right: legs a, b] */
 export const SCARAB_FRAMES = ['ambience_scarab_n0', 'ambience_scarab_n1', 'ambience_scarab_d0', 'ambience_scarab_d1'] as const;
+/** board-ambience-per-theme (owner 2026-11-15: the other boards get the same detail "in their own theme"): each board's own
+ *  critter, same four poses and the same runs — ToA the scarab, ToB a spider, CoX a pale newt. */
+const critter = (who: string) => (['n0', 'n1', 'd0', 'd1'] as const).map((p) => `ambience_${who}_${p}`);
+export const CRITTER_FRAMES: Record<'toa' | 'tob' | 'cox', readonly string[]> = { toa: SCARAB_FRAMES, tob: critter('spider'), cox: critter('newt') };
 export const SCARAB = {
   /** the frame (odd: turns about its centre pixel) */
   size: 9,
