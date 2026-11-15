@@ -1,6 +1,6 @@
 ---
 title: Give Verzik's boss room its own look
-status: doing
+status: done
 created: 2026-11-13
 updated: 2026-11-15
 ---
@@ -13,7 +13,7 @@ Acceptance criteria:
 - [x] An exit that fits the room: the double doors behind her open on a staircase going down (owner's spec, as in OSRS; PROMPTS 284) — the opening is a scripted parting, owner to judge
 - [x] Lights / small motion (candle pulse) and something that reacts when she dies (the four niches flare — seen in a capture)
 - [x] Verzik stands right on the dais at 46 % (idle + bat defeat remade, PROMPTS 281–282) — owner still to judge the motion
-- [ ] Owner approves the live room; tsc + tests green
+- [x] Owner approves the live room (2026-11-15: "it looks good, close the ticket"); tsc + tests green (749)
 
 Notes:
 2026-11-13: concept 1 sent on my own pick of theme (PROMPTS 268, $0.18): `art/gen/candidates/verzik-room/verzik-concept1-0.png`; mirrored with Verzik → `client/public/art/verzik-room-concept-v1.png`. Waiting for the owner's verdict before building.
@@ -48,3 +48,4 @@ Notes:
 2026-11-14: owner on RD's detailed bat (291): "a bit too much? it looks not really fitting of the app" → the middle, free: my drawn bat with more detail in Verzik's own colours (PROMPTS 292): `client/public/art/verzik-bat-drawn-v3.html`. Waiting for the owner; then the change Verzik → bat and the install.
 2026-11-14: owner: "its going from one end to another and it keeps going wrong" → asked for the last OK version (the installed 286 take) and: "can you use that version and ask rd to finish it like make the bat clearer and fly away for real?" → one RD take from its winged frame 14 (PROMPTS 293, $0.25, balance ≈ $4.47): flaps in place at full size, then leaves through the top (the exit is one big jump). Joined: `client/public/art/verzik-defeat-46-v5-sheet.png` (29 frames of 192 px, `scripts/verzik-defeat-flyaway.mjs`). Not installed; waiting for the owner. Install on approval: `end-boss-die-install.mjs boss_verzik_01 <sheet> 29 192 184` + `VERZIK_DIES` size 192 / axis 96 / bottom 184 / `ms`.
 2026-11-15: owner on the joined defeat: "thats really perfect actually" → installed: `end-boss-die-install.mjs boss_verzik_01 client/public/art/verzik-defeat-46-v5-sheet.png 29 192 184`, `VERZIK_DIES` = 29 frames, size 192, axis 96, bottom 184, `ms` 3800 (same pace per frame), shadow full while she stands and fading as she climbs. tsc clean, 749 tests green. Live check `/preview?scene=boss-door&theme=tob` at 1.2 / 2.4 / 3.3 / 5.2 / 8 s: burst → winged climb → gone, door still shut → door open on the stairs. Only open: the owner's look at the live room.
+2026-11-15: owner: "it looks good, close the ticket" → DONE.

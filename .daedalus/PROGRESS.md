@@ -3,6 +3,10 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-15 — ticket `verzik-boss-room` DONE (owner: "it looks good, close the ticket"); new todo `board-ambience-per-theme`
+- Owner asked whether a ticket exists for themed detail work (scarab, lights …) on the two other boards: none did (only `room-ambient-light` = light pools per room TYPE, todo). Created `board-ambience-per-theme` (todo). Fact: all boards draw the Egyptian sconces / sand trickle / scarab, only tinted by `KIT_TINT[lab.theme]`.
+- Still `doing` on the board (two — the rule is one): `board-plates-and-bosses`, `task-pool-04-room-boss-sprites` (boss sprites in batches of 4). Next: whatever the owner picks; if the ambience ticket, start with the short list per board, no art before the owner agrees.
+
 ## 2026-11-15 — Verzik's defeat APPROVED ("thats really perfect actually") and INSTALLED; ticket waits only for the owner's look at the live room
 - `VERZIK_DIES` (client/src/game/roomKit.ts): 29 frames of 192 px (PROMPTS 286 frames 1–14 + 293's fly-away), `ms` 3800; test updated (roomKit.test.ts). tsc clean, 749 tests green, committed. Live: `/preview?scene=boss-door&theme=tob`.
 - Next: owner confirms the live room → set ticket `verzik-boss-room` to done. The drawn bats (`scripts/verzik-bat-draw.mjs`, `/art/verzik-bat-drawn-v*.html`) and RD bat stills (289, 291) are shelved, not used. Balance ≈ $4.47, next PROMPTS row 294.
