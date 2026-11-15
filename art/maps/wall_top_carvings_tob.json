@@ -1,0 +1,26 @@
+[
+ {
+  "panel": [
+   3,
+   4,
+   20,
+   20
+  ],
+  "at": [
+   3,
+   7
+  ],
+  "map": [
+   ".l..............l.",
+   "lgl....l..l....lgl",
+   "lggl..lgllgl..lggl",
+   "lgggllggggggllgggl",
+   "lggggggRggRggggggl",
+   "lggggggggggggggggl",
+   "lgglgggggggggglggl",
+   "lgl.lgggllgggl.lgl",
+   "ll...lgl..lgl...ll",
+   "l.....l....l.....l"
+  ]
+ }
+]
