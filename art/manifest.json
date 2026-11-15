@@ -10880,146 +10880,263 @@
     {
       "name": "boss_verzik_01_die_f0",
       "file": "boss_verzik_01_die_f0.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 1 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 1 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f1",
       "file": "boss_verzik_01_die_f1.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 2 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 2 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f2",
       "file": "boss_verzik_01_die_f2.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 3 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 3 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f3",
       "file": "boss_verzik_01_die_f3.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 4 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 4 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f4",
       "file": "boss_verzik_01_die_f4.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 5 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 5 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f5",
       "file": "boss_verzik_01_die_f5.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 6 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 6 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f6",
       "file": "boss_verzik_01_die_f6.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 7 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 7 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f7",
       "file": "boss_verzik_01_die_f7.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 8 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 8 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f8",
       "file": "boss_verzik_01_die_f8.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 9 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 9 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f9",
       "file": "boss_verzik_01_die_f9.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 10 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 10 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f10",
       "file": "boss_verzik_01_die_f10.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 11 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 11 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f11",
       "file": "boss_verzik_01_die_f11.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 12 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 12 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f12",
       "file": "boss_verzik_01_die_f12.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 13 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 13 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f13",
       "file": "boss_verzik_01_die_f13.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 14 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 14 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f14",
       "file": "boss_verzik_01_die_f14.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 15 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 15 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_verzik_01_die_f15",
       "file": "boss_verzik_01_die_f15.png",
-      "w": 128,
-      "h": 128,
+      "w": 192,
+      "h": 192,
       "scale": 1,
       "optional": true,
-      "$comment": "verzik-boss-room: Verzik's dramatic defeat at 46 % (custom_action, PROMPTS 286): arms out, a purple burst, she grows bat wings and flies off; the last frame's leftover speck cleared. RD defeat frame 16 of 16, 128 × 128, feet on row 120."
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 16 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f16",
+      "file": "boss_verzik_01_die_f16.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 17 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f17",
+      "file": "boss_verzik_01_die_f17.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 18 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f18",
+      "file": "boss_verzik_01_die_f18.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 19 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f19",
+      "file": "boss_verzik_01_die_f19.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 20 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f20",
+      "file": "boss_verzik_01_die_f20.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 21 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f21",
+      "file": "boss_verzik_01_die_f21.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 22 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f22",
+      "file": "boss_verzik_01_die_f22.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 23 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f23",
+      "file": "boss_verzik_01_die_f23.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 24 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f24",
+      "file": "boss_verzik_01_die_f24.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 25 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f25",
+      "file": "boss_verzik_01_die_f25.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 26 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f26",
+      "file": "boss_verzik_01_die_f26.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 27 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f27",
+      "file": "boss_verzik_01_die_f27.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 28 of 29, 192 × 192, feet on row 184."
+    },
+    {
+      "name": "boss_verzik_01_die_f28",
+      "file": "boss_verzik_01_die_f28.png",
+      "w": 192,
+      "h": 192,
+      "scale": 1,
+      "optional": true,
+      "$comment": "Verzik's defeat (PROMPTS 286 + 293): purple burst, bat wings, she beats them in place and flies off through the top. RD defeat frame 29 of 29, 192 × 192, feet on row 184."
     },
     {
       "name": "boss_olm_01",

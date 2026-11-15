@@ -2,7 +2,7 @@
 title: Give Verzik's boss room its own look
 status: doing
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-11-15
 ---
 
 The ToB boss room is still the Egyptian room under a red tint. Same job as `olm-boss-room` (done), same recipe (memory `boss-room-own-look-recipe`): RD concept of the whole room as one drawn interior, bottom by outpainting, mirrored, `BOSS_ROOM_STYLE.tob`.
@@ -47,3 +47,4 @@ Notes:
 2026-11-14: owner: "your bat is good but is too simple", give its size and what we want to RD → one still with my drawn bat as the pose/size reference (PROMPTS 291, $0.18, balance ≈ $4.72): `room-boss/verzikbat-take2-0.png`, at 50 % `verzikbat2-s50.png` (96 × 64). Detailed and bat-like; flaws: wing tips cut at the canvas edge, eyes not red. Shown `client/public/art/verzik-bat-rd-room-v1.png` + `-closeup-v1.png`. Waiting for the owner (fix choice: free hand fix of tips + red eyes, or a paid outpaint/retake).
 2026-11-14: owner on RD's detailed bat (291): "a bit too much? it looks not really fitting of the app" → the middle, free: my drawn bat with more detail in Verzik's own colours (PROMPTS 292): `client/public/art/verzik-bat-drawn-v3.html`. Waiting for the owner; then the change Verzik → bat and the install.
 2026-11-14: owner: "its going from one end to another and it keeps going wrong" → asked for the last OK version (the installed 286 take) and: "can you use that version and ask rd to finish it like make the bat clearer and fly away for real?" → one RD take from its winged frame 14 (PROMPTS 293, $0.25, balance ≈ $4.47): flaps in place at full size, then leaves through the top (the exit is one big jump). Joined: `client/public/art/verzik-defeat-46-v5-sheet.png` (29 frames of 192 px, `scripts/verzik-defeat-flyaway.mjs`). Not installed; waiting for the owner. Install on approval: `end-boss-die-install.mjs boss_verzik_01 <sheet> 29 192 184` + `VERZIK_DIES` size 192 / axis 96 / bottom 184 / `ms`.
+2026-11-15: owner on the joined defeat: "thats really perfect actually" → installed: `end-boss-die-install.mjs boss_verzik_01 client/public/art/verzik-defeat-46-v5-sheet.png 29 192 184`, `VERZIK_DIES` = 29 frames, size 192, axis 96, bottom 184, `ms` 3800 (same pace per frame), shadow full while she stands and fading as she climbs. tsc clean, 749 tests green. Live check `/preview?scene=boss-door&theme=tob` at 1.2 / 2.4 / 3.3 / 5.2 / 8 s: burst → winged climb → gone, door still shut → door open on the stairs. Only open: the owner's look at the live room.

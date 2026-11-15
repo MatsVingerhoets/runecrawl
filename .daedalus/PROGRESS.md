@@ -3,6 +3,10 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-15 — Verzik's defeat APPROVED ("thats really perfect actually") and INSTALLED; ticket waits only for the owner's look at the live room
+- `VERZIK_DIES` (client/src/game/roomKit.ts): 29 frames of 192 px (PROMPTS 286 frames 1–14 + 293's fly-away), `ms` 3800; test updated (roomKit.test.ts). tsc clean, 749 tests green, committed. Live: `/preview?scene=boss-door&theme=tob`.
+- Next: owner confirms the live room → set ticket `verzik-boss-room` to done. The drawn bats (`scripts/verzik-bat-draw.mjs`, `/art/verzik-bat-drawn-v*.html`) and RD bat stills (289, 291) are shelved, not used. Balance ≈ $4.47, next PROMPTS row 294.
+
 ## 2026-11-14 — back to the installed defeat (286) + RD fly-away from its winged frame (PROMPTS 293); joined preview shown; waiting
 - Owner dropped the separate-bat hunt ("keeps going wrong") and asked RD to finish the installed take. `room-boss/verzik46-flyaway-take1-0.png` (16 × 192 px); joined 29 frames: `client/public/art/verzik-defeat-46-v5-sheet.png`, preview `/art/end-boss-defeat-preview.html?sheets=verzik-defeat-46-v5:192:29&fps=10`. Told flaw: exit is one ~100-px jump. Balance ≈ $4.47, next PROMPTS row 294.
 - On approval: install (`end-boss-die-install.mjs boss_verzik_01 client/public/art/verzik-defeat-46-v5-sheet.png 29 192 184`, check it handles 6 columns), `VERZIK_DIES` size 192 / axis 96 / bottom 184 / shadow / `ms` ≈ 2900, tests from the repo root, live check `/preview?scene=boss-door&theme=tob`. If the jump is rejected: ask for ONE chained take from this take's frame 12 ("flies straight up out of the top", nothing else).

@@ -389,11 +389,10 @@ export interface BossHd { still: string; idle: { frames: readonly string[]; fps:
 export interface BossDies { frames: readonly string[]; size: number; axis: number; bottom: number; shadow: readonly number[]; /** the last frame is its remains: they stay on the dais of the open room (as the Warden's do) */ rests?: boolean; /** how long the take plays (default: the door sequence's death phase); a longer one holds the door back until it is over */ ms?: number }
 /** Verzik's defeat (owner 2026-11-13: "yea lets go with e"; PROMPTS 253): as in OSRS she flees — she shrinks into a small
  * bat that flies up and away; the last frame is empty, the dais stays bare. */
-/* Verzik's defeat: the dramatic 46 % take (PROMPTS 286; owner: "a bit better" than the spliced one, but "the bat is not really
- * formed completely") — arms out, a purple burst, her legs fold into bat wings, she lifts off. The 38-frame version with a second
- * take's bat hovering (PROMPTS 287) was rejected ("the bat looks horrible and the flying animation is borken") and is not installed;
- * `ms` / diesLead stay for a longer take once a good bat exists. The shadow is full while she stands and shrinks only as she rises. */
-export const VERZIK_DIES: BossDies = { frames: Array.from({ length: 16 }, (_, i) => `boss_verzik_01_die_f${i}`), size: 128, axis: 64, bottom: 120, shadow: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.8, 0.5, 0.2, 0] };
+/* Verzik's defeat, approved 2026-11-14 ("thats really perfect actually"): the dramatic 46 % take (PROMPTS 286) up to the frame
+ * where her wings are out, then RD's fly-away drawn from that frame (PROMPTS 293) — she beats her wings in place and climbs out
+ * through the top. 192-px frames (the 128-px take sits at (32, 64)); longer than the door's death phase, so `ms` holds the door back. */
+export const VERZIK_DIES: BossDies = { frames: Array.from({ length: 29 }, (_, i) => `boss_verzik_01_die_f${i}`), size: 192, axis: 96, bottom: 184, ms: 3800, shadow: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.9, 0.85, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0, 0, 0, 0, 0, 0] }; // PROMPTS 286 (frames 1–14) + 293 (RD fly-away from its winged frame); same pace per frame as a 16-frame take
 /** The Great Olm's defeat (take 2, PROMPTS 254): he throws his head back, his legs give way, he collapses and lies dead —
  * the body stays on the dais. */
 export const OLM_DIES: BossDies = { frames: Array.from({ length: 16 }, (_, i) => `boss_olm_01_die_f${i}`), size: 128, axis: 64, bottom: 120, shadow: [1, 1.11, 1.23, 1.16, 1.2, 1.19, 1.19, 1.23, 1.25, 1.35, 1.44, 1.44, 1.44, 1.44, 1.44, 1.44], rests: true };

@@ -607,8 +607,8 @@ describe('boss portal (boss-portal-special): ½-size layers, doubled and floated
 });
 
 describe("a standing end boss's defeat take (Verzik flees as a bat)", () => {
-  it('plays every frame once, in order, inside the door sequence\'s death phase and then holds the empty last frame', () => {
-    const n = VERZIK_DIES.frames.length, seen = new Set<number>();
+  it('plays every frame once, in order, inside the door sequence\'s death phase and then holds the last frame', () => {
+    const n = OLM_DIES.frames.length, seen = new Set<number>();
     let last = 0;
     for (let t = 0; t <= EXIT_DOOR_TIMING.deathMs + 2000; t += 5) { const f = diesFrameAt(t, n); expect(f - last === 0 || f - last === 1).toBe(true); seen.add(f); last = f; }
     expect(seen.size).toBe(n);
@@ -628,7 +628,9 @@ describe("a standing end boss's defeat take (Verzik flees as a bat)", () => {
     expect(diesFrameAt(EXIT_DOOR_TIMING.deathMs, n, long.ms)).toBeLessThan(n - 1); // still playing when the normal death phase would end
     expect(diesFrameAt(long.ms - 1, n, long.ms)).toBe(n - 1);
     expect(diesLead(long)).toBe(4000 - EXIT_DOOR_TIMING.deathMs);
-    expect(diesLead(VERZIK_DIES)).toBe(0);
+    expect(VERZIK_DIES.frames).toHaveLength(29); // PROMPTS 286 + 293: she flaps in place and flies off — longer than the death phase
+    expect(diesLead(VERZIK_DIES)).toBe(3800 - EXIT_DOOR_TIMING.deathMs);
+    expect(diesFrameAt(VERZIK_DIES.ms! - 1, 29, VERZIK_DIES.ms)).toBe(28);
     expect(diesLead(OLM_DIES)).toBe(0);
     expect(diesLead(undefined)).toBe(0);
     expect(exitDoorAt(-diesLead(long))).toMatchObject({ phase: 'death', frame: 0, open: false }); // the door's clock before it starts
