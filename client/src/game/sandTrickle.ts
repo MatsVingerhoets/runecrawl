@@ -78,16 +78,18 @@ export const TRICKLE = {
 /** board-ambience-per-theme (owner 2026-11-15: the other boards get the same detail "but in their own theme"): what falls down
  *  the top wall differs per board. Sand pours as a loose band of grains; a drip is single drops, `len` px long, far apart,
  *  that leave a small stain / puddle. Colours are final (the board does not tint them with the theme). */
-export interface TrickleLook { floor: number; heapRows: number; speed: number; everyMs: number; spread: number; crumble: number; crumbleSpeed: number; pourMs: readonly number[]; gapMs: readonly number[]; heapMs: number; heapFadeMs: number; heapMax: number; tones: readonly number[]; alpha: readonly number[]; /** px a falling grain / drop is long */ len: number }
+export interface TrickleLook { floor: number; heapRows: number; speed: number; everyMs: number; spread: number; crumble: number; crumbleSpeed: number; pourMs: readonly number[]; gapMs: readonly number[]; heapMs: number; heapFadeMs: number; heapMax: number; tones: readonly number[]; alpha: readonly number[]; /** px a falling grain / drop is long */ len: number; /** a liquid: each drop first hangs at the source for `hang` ms, swelling, then falls under `gravity` (px / ms²), stretching as it speeds up, and splashes */ hang?: number; gravity?: number }
 export const SAND: TrickleLook = { ...TRICKLE, len: 1 };
 /** Theatre of Blood: blood beads out of a seam and falls drop by drop; the stain lingers. */
-export const BLOOD_DRIP: TrickleLook = { ...TRICKLE, len: 2, speed: 0.05, everyMs: 700, spread: 0, crumble: 1, crumbleSpeed: 0.012, pourMs: [3000, 9000], gapMs: [6000, 12000], heapRows: 1, heapMs: 14000, heapFadeMs: 5000, heapMax: 7, tones: [0xc81e2c, 0xe02c38, 0xf04a4e], alpha: [0.95, 1] }; // brighter than real blood: the ToB stone is itself red-brown, darker reds vanished into it
+export const BLOOD_DRIP: TrickleLook = { ...TRICKLE, len: 2, hang: 800, gravity: 0.00016, speed: 0, everyMs: 1500, spread: 0, crumble: 0, crumbleSpeed: 0, pourMs: [4000, 10000], gapMs: [6000, 12000], heapRows: 1, heapMs: 14000, heapFadeMs: 5000, heapMax: 9, tones: [0xc81e2c, 0xe02c38, 0xf04a4e], alpha: [0.95, 1] }; // brighter than real blood: the ToB stone is itself red-brown, darker reds vanished into it; thick, so it hangs long and falls a little slower than water
 /** Chambers of Xeric: cave water, a pale drop now and then and a short-lived wet spot. */
-export const WATER_DRIP: TrickleLook = { ...TRICKLE, len: 2, speed: 0.06, everyMs: 900, spread: 0, crumble: 1, crumbleSpeed: 0.02, pourMs: [4000, 10000], gapMs: [5000, 11000], heapRows: 1, heapMs: 5000, heapFadeMs: 3000, heapMax: 5, tones: [0x8fc4d8, 0xb4dcea, 0xd8f0f6], alpha: [0.7, 0.95] };
+export const WATER_DRIP: TrickleLook = { ...TRICKLE, len: 2, hang: 500, gravity: 0.00024, speed: 0, everyMs: 1200, spread: 0, crumble: 0, crumbleSpeed: 0, pourMs: [4000, 10000], gapMs: [5000, 11000], heapRows: 1, heapMs: 5000, heapFadeMs: 3000, heapMax: 7, tones: [0x8fc4d8, 0xb4dcea, 0xd8f0f6], alpha: [0.7, 0.95] };
 export const TRICKLE_LOOK: Record<'toa' | 'tob' | 'cox', TrickleLook> = { toa: SAND, tob: BLOOD_DRIP, cox: WATER_DRIP };
 
 interface Grain { x: number; y0: number; floor: number; born: number; speed: number; tone: number; alpha: number }
-interface Landed { x: number; y: number; tone: number; alpha: number; at: number }
+interface Landed { x: number; y: number; tone: number; alpha: number; at: number; /** a splash droplet: gone after this many ms */ life?: number }
+/** Where a grain is at `now`: sand at one steady speed from the start; a liquid drop hangs, then accelerates. */
+const yOf = (g: Grain, now: number, L: TrickleLook): number => { const age = now - g.born; if (!L.hang) return g.y0 + age * g.speed; const t = age - L.hang; return t <= 0 ? g.y0 : g.y0 + 0.5 * (L.gravity ?? 0) * t * t; };
 export interface TrickleState { spots: readonly TrickleSource[]; src: TrickleSource; next: number; end: number; lastGrain: number; falling: Grain[]; heap: Landed[]; look: TrickleLook }
 
 const between = (r: () => number, [a, b]: readonly number[]) => a! + r() * (b! - a!);
@@ -116,17 +118,25 @@ export function stepTrickle(s: TrickleState, now: number, r: () => number = Math
       if (r() < fade) s.falling.push(grain(Math.round((r() + r() - 1) * L.spread * 2) / 2, L.speed, s.lastGrain + L.everyMs));
     }
   }
-  for (const g of s.falling.filter((g) => g.y0 + (now - g.born) * g.speed >= g.floor)) {
-    s.heap.push({ x: g.x + Math.round(r() * 2 - 1), y: g.floor + Math.floor(r() * L.heapRows), tone: g.tone, alpha: g.alpha, at: now });
+  for (const g of s.falling.filter((g) => yOf(g, now, L) >= g.floor)) {
+    s.heap.push({ x: g.x + Math.round(r() * (L.hang ? 4 : 2) - (L.hang ? 2 : 1)), y: g.floor + Math.floor(r() * L.heapRows), tone: g.tone, alpha: g.alpha, at: now }); // a liquid spreads into a flat puddle
+    if (L.hang) for (const dx of [-2, 2]) s.heap.push({ x: g.x + dx, y: g.floor - 1 - Math.floor(r() * 2), tone: g.tone, alpha: g.alpha, at: now, life: 160 }); // the splash: two droplets jump up either side
   }
-  s.falling = s.falling.filter((g) => g.y0 + (now - g.born) * g.speed < g.floor);
-  s.heap = s.heap.filter((l) => now - l.at < L.heapMs).slice(-L.heapMax);
+  s.falling = s.falling.filter((g) => yOf(g, now, L) < g.floor);
+  s.heap = s.heap.filter((l) => now - l.at < (l.life ?? L.heapMs));
+  const stay = s.heap.filter((l) => !l.life);
+  if (stay.length > L.heapMax) { const drop = new Set(stay.slice(0, stay.length - L.heapMax)); s.heap = s.heap.filter((l) => !drop.has(l)); }
 }
 
 /** The grains to draw at `now` (cell px, whole rows: the fall moves in even 1-px steps). */
 export function grainsOf(s: TrickleState, now: number): { x: number; y: number; tone: number; alpha: number; len: number }[] {
   const L = s.look;
-  const fall = s.falling.map((g) => ({ x: g.x, y: Math.floor(g.y0 + (now - g.born) * g.speed), tone: g.tone, alpha: g.alpha, len: L.len }));
-  const heap = s.heap.map((l) => ({ x: l.x, y: l.y, tone: l.tone, alpha: l.alpha * Math.min(1, (L.heapMs - (now - l.at)) / L.heapFadeMs), len: 1 }));
+  const fall = s.falling.map((g) => {
+    if (!L.hang) return { x: g.x, y: Math.floor(yOf(g, now, L)), tone: g.tone, alpha: g.alpha, len: L.len };
+    const t = now - g.born - L.hang; // a bead swells from 1 to 2 px while it hangs, then stretches up to 4 px as it speeds up
+    const len = t <= 0 ? 1 + Math.floor(((now - g.born) / L.hang) * 2) : Math.min(4, L.len + Math.floor((L.gravity ?? 0) * t * 25));
+    return { x: g.x, y: Math.floor(yOf(g, now, L)), tone: g.tone, alpha: g.alpha, len };
+  });
+  const heap = s.heap.map((l) => ({ x: l.x, y: l.y, tone: l.tone, alpha: l.life ? l.alpha : l.alpha * Math.min(1, (L.heapMs - (now - l.at)) / L.heapFadeMs), len: 1 }));
   return [...heap, ...fall];
 }

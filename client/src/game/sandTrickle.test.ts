@@ -101,17 +101,29 @@ describe('board-ambience-per-theme: what falls down the wall differs per board',
     const { TRICKLE_LOOK, SAND, BLOOD_DRIP, WATER_DRIP, TRICKLE } = await import('./sandTrickle');
     expect(TRICKLE_LOOK).toEqual({ toa: SAND, tob: BLOOD_DRIP, cox: WATER_DRIP });
     expect(SAND).toMatchObject({ ...TRICKLE, len: 1 });
-    for (const drip of [BLOOD_DRIP, WATER_DRIP]) { expect(drip.len).toBe(2); expect(drip.everyMs).toBeGreaterThanOrEqual(10 * SAND.everyMs); expect(drip.tones).not.toEqual(SAND.tones); }
+    for (const drip of [BLOOD_DRIP, WATER_DRIP]) { expect(drip.hang).toBeGreaterThan(0); expect(drip.gravity).toBeGreaterThan(0); expect(drip.everyMs).toBeGreaterThanOrEqual(10 * SAND.everyMs); expect(drip.tones).not.toEqual(SAND.tones); }
   });
-  it('a drip stream drops few drops in its own colours and leaves a small stain', async () => {
-    const { BLOOD_DRIP, trickleState, stepTrickle, grainsOf } = await import('./sandTrickle');
+  it('a liquid moves unlike sand: the drop hangs and swells, then speeds up and stretches, splashes, and leaves a flat puddle', async () => {
+    const { BLOOD_DRIP: L, trickleState, stepTrickle, grainsOf } = await import('./sandTrickle');
     let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const s = trickleState([{ x: 40, y: 2 }, { x: 70, y: 2 }], 0, r, BLOOD_DRIP); s.next = 0;
-    let most = 0;
-    for (let t = 0; t <= 12000; t += 16) { stepTrickle(s, t, r); const g = grainsOf(s, t); most = Math.max(most, g.filter((p) => p.len === 2).length); for (const p of g) expect(BLOOD_DRIP.tones).toContain(p.tone); }
+    const s = trickleState([{ x: 40, y: 2 }, { x: 70, y: 2 }], 0, r, L); s.next = 0;
+    const ys: number[] = []; let most = 0, splash = 0, longest = 0;
+    for (let t = 0; t <= 12000; t += 16) {
+      stepTrickle(s, t, r);
+      const g = grainsOf(s, t), air = g.filter((p) => p.y < L.floor - 2);
+      most = Math.max(most, air.length); longest = Math.max(longest, ...g.map((p) => p.len));
+      splash = Math.max(splash, s.heap.filter((l) => l.life).length);
+      if (s.falling.length === 1 && ys.length < 400 && (ys.length || s.falling[0]!.born >= 0)) ys.push(g.at(-1)!.y);
+      for (const p of g) expect(L.tones).toContain(p.tone);
+    }
     expect(most).toBeGreaterThan(0);
-    expect(most).toBeLessThanOrEqual(3); // drops, not a stream
-    expect(s.heap.length).toBeGreaterThan(0);
-    expect(s.heap.length).toBeLessThanOrEqual(BLOOD_DRIP.heapMax);
+    expect(most).toBeLessThanOrEqual(2); // drops, not a stream
+    expect(longest).toBeGreaterThanOrEqual(3); // stretched in flight
+    expect(splash).toBe(2);
+    const first = ys.slice(0, Math.floor(L.hang! / 16) - 2);
+    expect(new Set(first).size).toBe(1); // it hangs at the source first
+    expect(s.heap.filter((l) => !l.life).length).toBeGreaterThan(0);
+    expect(s.heap.filter((l) => !l.life).length).toBeLessThanOrEqual(L.heapMax);
+    expect(new Set(s.heap.filter((l) => !l.life).map((l) => l.y)).size).toBe(1); // one flat row
   });
 });

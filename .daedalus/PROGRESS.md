@@ -4,6 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## 2026-11-15 — `board-ambience-per-theme`: starter ideas agreed; blood drip (ToB) + water drip (CoX) built and shown, awaiting the verdict
+- Owner: "more like a liquid … move different than the sand" → drips now hang, swell, accelerate, stretch, splash, puddle (`hang` / `gravity`, `yOf`); shown `client/public/art/board-drip-liquid-v1.png`; awaiting the verdict.
 - Code: `sandTrickle.ts` (`TrickleLook`, `SAND` / `BLOOD_DRIP` / `WATER_DRIP`, `TRICKLE_LOOK`), PixiBoard (`TRICKLE_TINT`, `&drip=1` dev switch, drop length). Ticket is still `todo` on the board (two others are `doing`); criterion 1 ticked. Committed, suite green.
 - Open question put to the owner: the ToB / CoX wall glyph panels + sconce are still Egyptian. Next free step: critters as text maps (ToB bat/spider, CoX cave critter) replacing the scarab per theme (`addScarab`); wall lights need RD — price and ask first.
 
