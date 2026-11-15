@@ -10,8 +10,11 @@ Owner 2026-11-15: the two other boards should get detailed work "like the scarab
 Each piece is proposed first, then made one at a time and approved in a real room of that board (memories `board-visuals-agree-before-building`, `motion-show-live`). Tiny critters are hand-drawn text maps (`tiny-critters-hand-drawn`); bigger props are RD with the room's palette, priced and asked per take. Ideas to agree with the owner, not decided: ToB — candle sconces with a purple flame, a blood drip from the top wall, a small bat or spider; CoX — glowing crystals in the wall, a water drip, a small cave critter. Room-type light pools are a separate ticket: `room-ambient-light`.
 
 Acceptance criteria:
-- [ ] Owner agrees a short list per board (wall light, falling effect, critter) before anything is made
+- [x] Owner agrees a short list per board (2026-11-15: "yes those look good as starter ideas" — ToB purple candle sconces / blood drip / small bat or spider; CoX wall crystals / water drip / cave critter)
 - [ ] ToB: each piece approved live in a ToB room at 1280 and 1920 × 950
 - [ ] CoX: each piece approved live in a CoX room at 1280 and 1920 × 950
 - [ ] The ToA board keeps its sconces, sand and scarab unchanged; the other two no longer show sand or scarabs
 - [ ] Pieces chosen per `lab.theme` in one place; reduced motion holds rest frames; tests + tsc green
+
+2026-11-15: falling effect built for both (free, code): `TRICKLE_LOOK` in `client/src/game/sandTrickle.ts` — ToA sand unchanged, ToB `BLOOD_DRIP`, CoX `WATER_DRIP` (single 2-px drops, far apart, small stain; own colours, not theme-tinted). Dev switch `&drip=1` starts pours at once. Tests added; tsc + full suite green. Shown: `client/public/art/board-drips-v1.png`, live `/preview?scene=content&theme=tob&drip=1` (corridors beside the rooms). Not yet approved. Found while checking: the ToB / CoX walls still carry the Egyptian glyph panels (ankh, eye, lotus) and the Egyptian sconce, only tinted — told the owner. Next: owner's verdict on the drips; then critters (hand-drawn) and wall lights (RD, priced, asked).
+

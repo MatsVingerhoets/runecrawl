@@ -75,45 +75,58 @@ export const TRICKLE = {
   alpha: [0.75, 1],
 } as const;
 
+/** board-ambience-per-theme (owner 2026-11-15: the other boards get the same detail "but in their own theme"): what falls down
+ *  the top wall differs per board. Sand pours as a loose band of grains; a drip is single drops, `len` px long, far apart,
+ *  that leave a small stain / puddle. Colours are final (the board does not tint them with the theme). */
+export interface TrickleLook { floor: number; heapRows: number; speed: number; everyMs: number; spread: number; crumble: number; crumbleSpeed: number; pourMs: readonly number[]; gapMs: readonly number[]; heapMs: number; heapFadeMs: number; heapMax: number; tones: readonly number[]; alpha: readonly number[]; /** px a falling grain / drop is long */ len: number }
+export const SAND: TrickleLook = { ...TRICKLE, len: 1 };
+/** Theatre of Blood: blood beads out of a seam and falls drop by drop; the stain lingers. */
+export const BLOOD_DRIP: TrickleLook = { ...TRICKLE, len: 2, speed: 0.05, everyMs: 700, spread: 0, crumble: 1, crumbleSpeed: 0.012, pourMs: [3000, 9000], gapMs: [6000, 12000], heapRows: 1, heapMs: 14000, heapFadeMs: 5000, heapMax: 7, tones: [0xc81e2c, 0xe02c38, 0xf04a4e], alpha: [0.95, 1] }; // brighter than real blood: the ToB stone is itself red-brown, darker reds vanished into it
+/** Chambers of Xeric: cave water, a pale drop now and then and a short-lived wet spot. */
+export const WATER_DRIP: TrickleLook = { ...TRICKLE, len: 2, speed: 0.06, everyMs: 900, spread: 0, crumble: 1, crumbleSpeed: 0.02, pourMs: [4000, 10000], gapMs: [5000, 11000], heapRows: 1, heapMs: 5000, heapFadeMs: 3000, heapMax: 5, tones: [0x8fc4d8, 0xb4dcea, 0xd8f0f6], alpha: [0.7, 0.95] };
+export const TRICKLE_LOOK: Record<'toa' | 'tob' | 'cox', TrickleLook> = { toa: SAND, tob: BLOOD_DRIP, cox: WATER_DRIP };
+
 interface Grain { x: number; y0: number; floor: number; born: number; speed: number; tone: number; alpha: number }
 interface Landed { x: number; y: number; tone: number; alpha: number; at: number }
-export interface TrickleState { spots: readonly TrickleSource[]; src: TrickleSource; next: number; end: number; lastGrain: number; falling: Grain[]; heap: Landed[] }
+export interface TrickleState { spots: readonly TrickleSource[]; src: TrickleSource; next: number; end: number; lastGrain: number; falling: Grain[]; heap: Landed[]; look: TrickleLook }
 
-const between = (r: () => number, [a, b]: readonly [number, number]) => a + r() * (b - a);
+const between = (r: () => number, [a, b]: readonly number[]) => a! + r() * (b! - a!);
 
 /** One stream of a room: its spots, and its first pour within one gap from `now` (streams never pour in step). */
-export function trickleState(spots: readonly TrickleSource[], now: number, r: () => number = Math.random): TrickleState {
-  return { spots, src: spots[Math.floor(r() * spots.length)]!, next: now + r() * TRICKLE.gapMs[1], end: 0, lastGrain: 0, falling: [], heap: [] };
+export function trickleState(spots: readonly TrickleSource[], now: number, r: () => number = Math.random, look: TrickleLook = SAND): TrickleState {
+  return { spots, src: spots[Math.floor(r() * spots.length)]!, next: now + r() * look.gapMs[1]!, end: 0, lastGrain: 0, falling: [], heap: [], look };
 }
 
 /** Advance a stream to `now`: start / stop pours (each from a fresh spot, not one in `taken` by the room's other streams),
  *  drop grains, land them, age the heap. */
 export function stepTrickle(s: TrickleState, now: number, r: () => number = Math.random, taken: readonly TrickleSource[] = []): void {
-  const grain = (dx: number, speed: number, born = now): Grain => ({ x: s.src.x + dx, y0: s.src.y, floor: s.src.floor ?? TRICKLE.floor, born, speed, tone: TRICKLE.tones[Math.floor(r() * TRICKLE.tones.length)]!, alpha: between(r, TRICKLE.alpha) });
+  const L = s.look;
+  const grain = (dx: number, speed: number, born = now): Grain => ({ x: s.src.x + dx, y0: s.src.y, floor: s.src.floor ?? L.floor, born, speed, tone: L.tones[Math.floor(r() * L.tones.length)]!, alpha: between(r, L.alpha) });
   if (now >= s.next && now >= s.end) { // a pour starts with a crumble, at a spot other than the last one or another stream's
     const free = s.spots.filter((p) => p !== s.src && !taken.includes(p));
     if (free.length) s.src = free[Math.floor(r() * free.length)]!;
-    s.end = now + between(r, TRICKLE.pourMs);
-    s.next = s.end + between(r, TRICKLE.gapMs);
+    s.end = now + between(r, L.pourMs);
+    s.next = s.end + between(r, L.gapMs);
     s.lastGrain = now;
-    for (let i = 0; i < TRICKLE.crumble; i++) s.falling.push(grain(Math.round(r() * 2 - 1), TRICKLE.crumbleSpeed));
+    for (let i = 0; i < L.crumble; i++) s.falling.push(grain(Math.round(r() * 2 - 1), L.crumbleSpeed));
   }
   if (now < s.end) {
     const left = s.end - now, fade = Math.min(1, left / 300); // it thins out at the end
-    for (; now - s.lastGrain >= TRICKLE.everyMs; s.lastGrain += TRICKLE.everyMs) { // each grain at its own time, so a slow frame never drops a clump
-      if (r() < fade) s.falling.push(grain(Math.round((r() + r() - 1) * TRICKLE.spread * 2) / 2, TRICKLE.speed, s.lastGrain + TRICKLE.everyMs));
+    for (; now - s.lastGrain >= L.everyMs; s.lastGrain += L.everyMs) { // each grain at its own time, so a slow frame never drops a clump
+      if (r() < fade) s.falling.push(grain(Math.round((r() + r() - 1) * L.spread * 2) / 2, L.speed, s.lastGrain + L.everyMs));
     }
   }
   for (const g of s.falling.filter((g) => g.y0 + (now - g.born) * g.speed >= g.floor)) {
-    s.heap.push({ x: g.x + Math.round(r() * 2 - 1), y: g.floor + Math.floor(r() * TRICKLE.heapRows), tone: g.tone, alpha: g.alpha, at: now });
+    s.heap.push({ x: g.x + Math.round(r() * 2 - 1), y: g.floor + Math.floor(r() * L.heapRows), tone: g.tone, alpha: g.alpha, at: now });
   }
   s.falling = s.falling.filter((g) => g.y0 + (now - g.born) * g.speed < g.floor);
-  s.heap = s.heap.filter((l) => now - l.at < TRICKLE.heapMs).slice(-TRICKLE.heapMax);
+  s.heap = s.heap.filter((l) => now - l.at < L.heapMs).slice(-L.heapMax);
 }
 
 /** The grains to draw at `now` (cell px, whole rows: the fall moves in even 1-px steps). */
-export function grainsOf(s: TrickleState, now: number): { x: number; y: number; tone: number; alpha: number }[] {
-  const fall = s.falling.map((g) => ({ x: g.x, y: Math.floor(g.y0 + (now - g.born) * g.speed), tone: g.tone, alpha: g.alpha }));
-  const heap = s.heap.map((l) => ({ x: l.x, y: l.y, tone: l.tone, alpha: l.alpha * Math.min(1, (TRICKLE.heapMs - (now - l.at)) / TRICKLE.heapFadeMs) }));
+export function grainsOf(s: TrickleState, now: number): { x: number; y: number; tone: number; alpha: number; len: number }[] {
+  const L = s.look;
+  const fall = s.falling.map((g) => ({ x: g.x, y: Math.floor(g.y0 + (now - g.born) * g.speed), tone: g.tone, alpha: g.alpha, len: L.len }));
+  const heap = s.heap.map((l) => ({ x: l.x, y: l.y, tone: l.tone, alpha: l.alpha * Math.min(1, (L.heapMs - (now - l.at)) / L.heapFadeMs), len: 1 }));
   return [...heap, ...fall];
 }

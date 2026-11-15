@@ -9,7 +9,7 @@ import { HANDOFF_MS, LID_FRAMES, lidFrame, stillOpening } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
-import { grainsOf, stepTrickle, trickleState, trickleStreams, type TrickleSource, type TrickleState } from './sandTrickle';
+import { grainsOf, stepTrickle, trickleState, trickleStreams, SAND, TRICKLE_LOOK, type TrickleLook, type TrickleSource, type TrickleState } from './sandTrickle';
 import { MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
@@ -49,6 +49,8 @@ const LABYRINTHS_SHOWN = 1; // the room look is being worked out on ToA alone (o
  * portal test scene (art/PORTAL.md, portal-02); the live board shows ToA only, so it is untouched.
  */
 const KIT_TINT: Record<LabyrinthTheme, number> = { toa: 0xffffff, cox: 0xa4c2a0, tob: 0xd8949f };
+/** board-ambience-per-theme: sand takes the board's tint; blood and water keep their own colours. */
+const TRICKLE_TINT: Record<LabyrinthTheme, number> = { toa: KIT_TINT.toa, cox: 0xffffff, tob: 0xffffff };
 const WALL_PLACEHOLDER = 0x3a2c18;
 const GHOST_ALPHA = 0.5; // sys-07: a sighting's hero is see-through; a small label over its head says when it was seen // flat band under the wall strips (shows through until every part exists)
 
@@ -232,9 +234,10 @@ function lightTicker(scene: Scene) {
 
 /** board-hd-05 ambience C (owner approved it on the board 2026-10-24): a room's or corridor's sand, `streams`
  *  on their own timers, from any of its spots; the states survive redraws by `key`. */
-function addTrickle(scene: Scene, layer: Container, key: string, spots: TrickleSource[], o: { x: number; y: number }, tint: number, streams: number) {
+function addTrickle(scene: Scene, layer: Container, key: string, spots: TrickleSource[], o: { x: number; y: number }, tint: number, streams: number, look: TrickleLook = SAND) {
   const now = performance.now();
-  const states = scene.trickles.get(key) ?? Array.from({ length: streams }, () => trickleState(spots, now));
+  const states = scene.trickles.get(key) ?? Array.from({ length: streams }, () => trickleState(spots, now, Math.random, look));
+  if (import.meta.env.DEV && /[?&]drip=1/.test(window.location.search) && !scene.trickles.has(key)) for (const st of states) st.next = now; // dev preview: pour at once instead of after the first gap
   scene.trickles.set(key, states);
   const g = new Graphics();
   g.position.set(o.x, o.y);
@@ -251,7 +254,7 @@ function trickleTicker(scene: Scene) {
       t.g.clear();
       for (const s of t.states) {
         stepTrickle(s, now, Math.random, t.states.filter((o) => o !== s).map((o) => o.src));
-        for (const p of grainsOf(s, now)) t.g.rect(Math.floor(p.x / size) * size, Math.floor(p.y / size) * size, size, size).fill({ color: p.tone, alpha: p.alpha }); // on the screen-pixel grid
+        for (const p of grainsOf(s, now)) t.g.rect(Math.floor(p.x / size) * size, Math.floor(p.y / size) * size, size, size * p.len).fill({ color: p.tone, alpha: p.alpha }); // on the screen-pixel grid
       }
       t.g.tint = t.tint;
     }
@@ -1065,7 +1068,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         p.tint = KIT_TINT[lab.theme]; // brightness comes from the veil / cloud layers above, not from the corridor
         rooms.addChild(p);
       }
-      if (c.trickles.length) addTrickle(scene, rooms, `${lab.id}:${c.from}:${c.dir}`, c.trickles, o, KIT_TINT[lab.theme], 1); // one stream: a corridor is narrow
+      if (c.trickles.length) addTrickle(scene, rooms, `${lab.id}:${c.from}:${c.dir}`, c.trickles, o, TRICKLE_TINT[lab.theme], 1, TRICKLE_LOOK[lab.theme]); // one stream: a corridor is narrow
     }
 
     // --- cells: floor + wall bands each
@@ -1098,7 +1101,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           continue;
         }
         rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
-        if (mc.trickles.length) addTrickle(scene, rooms, `${lab.id}:${x},${y}`, mc.trickles, o, darken(KIT_TINT[lab.theme], dim), trickleStreams(`${lab.id}:${x},${y}`));
+        if (mc.trickles.length) addTrickle(scene, rooms, `${lab.id}:${x},${y}`, mc.trickles, o, darken(TRICKLE_TINT[lab.theme], dim), trickleStreams(`${lab.id}:${x},${y}`), TRICKLE_LOOK[lab.theme]);
         if (!r) continue;
         if (cleared(r)) addScarab(scene, rooms, `${lab.id}:${x},${y}`, o, darken(KIT_TINT[lab.theme], dim)); // only rooms this team cleared
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });

@@ -3,6 +3,10 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-15 — `board-ambience-per-theme`: starter ideas agreed; blood drip (ToB) + water drip (CoX) built and shown, awaiting the verdict
+- Code: `sandTrickle.ts` (`TrickleLook`, `SAND` / `BLOOD_DRIP` / `WATER_DRIP`, `TRICKLE_LOOK`), PixiBoard (`TRICKLE_TINT`, `&drip=1` dev switch, drop length). Ticket is still `todo` on the board (two others are `doing`); criterion 1 ticked. Committed, suite green.
+- Open question put to the owner: the ToB / CoX wall glyph panels + sconce are still Egyptian. Next free step: critters as text maps (ToB bat/spider, CoX cave critter) replacing the scarab per theme (`addScarab`); wall lights need RD — price and ask first.
+
 ## 2026-11-15 — ticket `verzik-boss-room` DONE (owner: "it looks good, close the ticket"); new todo `board-ambience-per-theme`
 - Owner asked whether a ticket exists for themed detail work (scarab, lights …) on the two other boards: none did (only `room-ambient-light` = light pools per room TYPE, todo). Created `board-ambience-per-theme` (todo). Fact: all boards draw the Egyptian sconces / sand trickle / scarab, only tinted by `KIT_TINT[lab.theme]`.
 - Still `doing` on the board (two — the rule is one): `board-plates-and-bosses`, `task-pool-04-room-boss-sprites` (boss sprites in batches of 4). Next: whatever the owner picks; if the ambience ticket, start with the short list per board, no art before the owner agrees.

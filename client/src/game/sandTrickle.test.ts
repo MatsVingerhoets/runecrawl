@@ -95,3 +95,23 @@ describe('sand trickle (board-hd-05 ambience C)', () => {
     expect(s.heap).toEqual([]); // gone once HEAP_MS has passed
   });
 });
+
+describe('board-ambience-per-theme: what falls down the wall differs per board', () => {
+  it('ToA keeps the sand; ToB drips blood and CoX drips water, as single long drops far apart', async () => {
+    const { TRICKLE_LOOK, SAND, BLOOD_DRIP, WATER_DRIP, TRICKLE } = await import('./sandTrickle');
+    expect(TRICKLE_LOOK).toEqual({ toa: SAND, tob: BLOOD_DRIP, cox: WATER_DRIP });
+    expect(SAND).toMatchObject({ ...TRICKLE, len: 1 });
+    for (const drip of [BLOOD_DRIP, WATER_DRIP]) { expect(drip.len).toBe(2); expect(drip.everyMs).toBeGreaterThanOrEqual(10 * SAND.everyMs); expect(drip.tones).not.toEqual(SAND.tones); }
+  });
+  it('a drip stream drops few drops in its own colours and leaves a small stain', async () => {
+    const { BLOOD_DRIP, trickleState, stepTrickle, grainsOf } = await import('./sandTrickle');
+    let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const s = trickleState([{ x: 40, y: 2 }, { x: 70, y: 2 }], 0, r, BLOOD_DRIP); s.next = 0;
+    let most = 0;
+    for (let t = 0; t <= 12000; t += 16) { stepTrickle(s, t, r); const g = grainsOf(s, t); most = Math.max(most, g.filter((p) => p.len === 2).length); for (const p of g) expect(BLOOD_DRIP.tones).toContain(p.tone); }
+    expect(most).toBeGreaterThan(0);
+    expect(most).toBeLessThanOrEqual(3); // drops, not a stream
+    expect(s.heap.length).toBeGreaterThan(0);
+    expect(s.heap.length).toBeLessThanOrEqual(BLOOD_DRIP.heapMax);
+  });
+});
