@@ -1192,6 +1192,14 @@ export function sconceParts(key: string, available: readonly string[], doors: Do
 }
 /** The sconce's glow: stepped warm rings round its flame (pixel art, no gradient), over the wall and the floor's top edge. */
 export const SCONCE_GLOW = { color: 0xffa040, cy: 6, rings: [{ r: 7, alpha: 0.26 }, { r: 13, alpha: 0.16 }, { r: 20, alpha: 0.09 }, { r: 28, alpha: 0.04 }] } as const;
+/** board-ambience-per-theme: the wall light per board — ToA the torch (tinted with the wall), ToB a purple flame, CoX a green
+ *  crystal; the last two carry the board's stone tint in their pixels and are drawn untinted, with their own glow colour. */
+const sconceOf = (t: string) => Array.from({ length: 8 }, (_, i) => `ambience_sconce_${t}_f0${i}`);
+export const SCONCE_ART: Record<'toa' | 'tob' | 'cox', { frames: readonly string[]; glow: number; own: boolean }> = {
+  toa: { frames: SCONCE_FRAMES, glow: SCONCE_GLOW.color, own: false },
+  tob: { frames: sconceOf('tob'), glow: 0xa860ff, own: true },
+  cox: { frames: sconceOf('cox'), glow: 0x60f090, own: true },
+};
 export function sconceGlow(p: Rect): LightRect[] {
   const cx = p.x + p.w / 2, cy = p.y + SCONCE_GLOW.cy, R = SCONCE_GLOW.rings.at(-1)!.r;
   const runs: LightRect[] = [];

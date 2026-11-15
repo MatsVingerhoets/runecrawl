@@ -12330,6 +12330,150 @@
       "optional": true
     },
     {
+      "name": "ambience_sconce_tob_f00",
+      "file": "ambience_sconce_tob_f00.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the TOB wall light, frame 1 of 8 — the same RD bracket with a purple flame (as Verzik's candles); the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_tob_f01",
+      "file": "ambience_sconce_tob_f01.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the TOB wall light, frame 2 of 8 — the same RD bracket with a purple flame (as Verzik's candles); the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_tob_f02",
+      "file": "ambience_sconce_tob_f02.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the TOB wall light, frame 3 of 8 — the same RD bracket with a purple flame (as Verzik's candles); the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_tob_f03",
+      "file": "ambience_sconce_tob_f03.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the TOB wall light, frame 4 of 8 — the same RD bracket with a purple flame (as Verzik's candles); the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_tob_f04",
+      "file": "ambience_sconce_tob_f04.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the TOB wall light, frame 5 of 8 — the same RD bracket with a purple flame (as Verzik's candles); the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_tob_f05",
+      "file": "ambience_sconce_tob_f05.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the TOB wall light, frame 6 of 8 — the same RD bracket with a purple flame (as Verzik's candles); the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_tob_f06",
+      "file": "ambience_sconce_tob_f06.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the TOB wall light, frame 7 of 8 — the same RD bracket with a purple flame (as Verzik's candles); the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_tob_f07",
+      "file": "ambience_sconce_tob_f07.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the TOB wall light, frame 8 of 8 — the same RD bracket with a purple flame (as Verzik's candles); the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_cox_f00",
+      "file": "ambience_sconce_cox_f00.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the COX wall light, frame 1 of 8 — the same RD bracket holding a hand-drawn green crystal that pulses; the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_cox_f01",
+      "file": "ambience_sconce_cox_f01.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the COX wall light, frame 2 of 8 — the same RD bracket holding a hand-drawn green crystal that pulses; the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_cox_f02",
+      "file": "ambience_sconce_cox_f02.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the COX wall light, frame 3 of 8 — the same RD bracket holding a hand-drawn green crystal that pulses; the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_cox_f03",
+      "file": "ambience_sconce_cox_f03.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the COX wall light, frame 4 of 8 — the same RD bracket holding a hand-drawn green crystal that pulses; the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_cox_f04",
+      "file": "ambience_sconce_cox_f04.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the COX wall light, frame 5 of 8 — the same RD bracket holding a hand-drawn green crystal that pulses; the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_cox_f05",
+      "file": "ambience_sconce_cox_f05.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the COX wall light, frame 6 of 8 — the same RD bracket holding a hand-drawn green crystal that pulses; the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_cox_f06",
+      "file": "ambience_sconce_cox_f06.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the COX wall light, frame 7 of 8 — the same RD bracket holding a hand-drawn green crystal that pulses; the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
+      "name": "ambience_sconce_cox_f07",
+      "file": "ambience_sconce_cox_f07.png",
+      "w": 8,
+      "h": 23,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: the COX wall light, frame 8 of 8 — the same RD bracket holding a hand-drawn green crystal that pulses; the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
+    },
+    {
       "name": "ambience_scarab_n0",
       "file": "ambience_scarab_n0.png",
       "w": 9,

@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, CRITTER_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, SAND, TRICKLE_LOOK, type TrickleLook, type TrickleSource, type TrickleState } from './sandTrickle';
-import { WALL_TOP_ART, MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { WALL_TOP_ART, MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, SCONCE_ART, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -20,7 +20,7 @@ import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
-const KIT_ART = [...FLOORS, ...CONTENT_ART, ...SCONCE_FRAMES, ...SCARAB_FRAMES, WALL_TOP_ART.tob, WALL_TOP_ART.cox, ...CRITTER_FRAMES.tob, ...CRITTER_FRAMES.cox, ENTRANCE_ROPE];
+const KIT_ART = [...FLOORS, ...CONTENT_ART, ...SCONCE_FRAMES, ...SCONCE_ART.tob.frames, ...SCONCE_ART.cox.frames, ...SCARAB_FRAMES, WALL_TOP_ART.tob, WALL_TOP_ART.cox, ...CRITTER_FRAMES.tob, ...CRITTER_FRAMES.cox, ENTRANCE_ROPE];
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
@@ -847,18 +847,20 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
   walls.rect(0, 0, CW, CH).fill({ color: darken(WALL_PLACEHOLDER, dim) });
   walls.rect(FLOOR_LEFT, FLOOR_TOP, FLOOR_RECT.w, FLOOR_RECT.h).fill({ color: darken(th.floor, dim) });
   c.addChild(walls);
+  const light = SCONCE_ART[theme].frames.every((n) => hasArt(n)) ? SCONCE_ART[theme] : SCONCE_ART.toa; // each board's own wall light
   for (const part of [...roomParts(cell), ...cell.overlays]) {
     if (!hasArt(part.name)) continue;
     if (part.name === SCONCE_FRAMES[0]) { // board-hd-05: a wall sconce's warm glow, under its sprite
       const g = new Graphics();
-      for (const r of sconceGlow(part)) g.rect(r.x, r.y, r.w, r.h).fill({ color: r.color, alpha: r.alpha });
-      g.tint = darken(tint, dim);
+      for (const r of sconceGlow(part)) g.rect(r.x, r.y, r.w, r.h).fill({ color: light.own ? light.glow : r.color, alpha: r.alpha });
+      g.tint = darken(light.own ? 0xffffff : tint, dim);
       c.addChild(g);
     }
-    const own = part.name === WALL_TOP_ART.toa && hasArt(WALL_TOP_ART[theme]) ? { ...part, name: WALL_TOP_ART[theme] } : part; // each board's own carvings
+    const isLight = part.name === SCONCE_FRAMES[0] && light.own;
+    const own = part.name === WALL_TOP_ART.toa && hasArt(WALL_TOP_ART[theme]) ? { ...part, name: WALL_TOP_ART[theme] } : isLight ? { ...part, name: light.frames[0]!, frames: light.frames } : part; // each board's own carvings and light
     const p = partSprite(own);
     p.position.set(part.x, part.y);
-    p.tint = darken(tint, dim);
+    p.tint = darken(isLight ? 0xffffff : tint, dim);
     c.addChild(p);
   }
   return c;

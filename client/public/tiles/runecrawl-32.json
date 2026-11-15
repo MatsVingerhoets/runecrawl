@@ -33340,10 +33340,330 @@
     "h": 23
    }
   },
-  "content_anvil_04": {
+  "ambience_sconce_tob_f00": {
    "frame": {
     "x": 860,
+    "y": 6055,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_tob_f01": {
+   "frame": {
+    "x": 869,
+    "y": 6055,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_tob_f02": {
+   "frame": {
+    "x": 554,
+    "y": 6056,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_tob_f03": {
+   "frame": {
+    "x": 563,
+    "y": 6056,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_tob_f04": {
+   "frame": {
+    "x": 572,
+    "y": 6056,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_tob_f05": {
+   "frame": {
+    "x": 976,
+    "y": 6057,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_tob_f06": {
+   "frame": {
+    "x": 985,
+    "y": 6057,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_tob_f07": {
+   "frame": {
+    "x": 994,
+    "y": 6057,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_cox_f00": {
+   "frame": {
+    "x": 761,
+    "y": 6058,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_cox_f01": {
+   "frame": {
+    "x": 770,
+    "y": 6058,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_cox_f02": {
+   "frame": {
+    "x": 779,
+    "y": 6058,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_cox_f03": {
+   "frame": {
+    "x": 929,
+    "y": 6058,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_cox_f04": {
+   "frame": {
+    "x": 938,
+    "y": 6058,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_cox_f05": {
+   "frame": {
+    "x": 947,
+    "y": 6058,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_cox_f06": {
+   "frame": {
+    "x": 956,
+    "y": 6058,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "ambience_sconce_cox_f07": {
+   "frame": {
+    "x": 878,
     "y": 6059,
+    "w": 8,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 23
+   }
+  },
+  "content_anvil_04": {
+   "frame": {
+    "x": 788,
+    "y": 6061,
     "w": 50,
     "h": 22
    },
@@ -33362,8 +33682,8 @@
   },
   "content_chest_05": {
    "frame": {
-    "x": 554,
-    "y": 6056,
+    "x": 581,
+    "y": 6062,
     "w": 26,
     "h": 20
    },
@@ -33382,8 +33702,8 @@
   },
   "ui_marker_oneway_01": {
    "frame": {
-    "x": 976,
-    "y": 6057,
+    "x": 887,
+    "y": 6059,
     "w": 20,
     "h": 18
    },
@@ -33422,8 +33742,8 @@
   },
   "wall_bottom_01": {
    "frame": {
-    "x": 581,
-    "y": 6062,
+    "x": 608,
+    "y": 6079,
     "w": 128,
     "h": 16
    },
@@ -33442,8 +33762,8 @@
   },
   "corridor_transition_top_01": {
    "frame": {
-    "x": 761,
-    "y": 6061,
+    "x": 487,
+    "y": 6081,
     "w": 80,
     "h": 16
    },
@@ -33462,8 +33782,8 @@
   },
   "corridor_transition_bottom_01": {
    "frame": {
-    "x": 929,
-    "y": 6076,
+    "x": 887,
+    "y": 6082,
     "w": 80,
     "h": 16
    },
@@ -33482,8 +33802,8 @@
   },
   "door_bottom_01": {
    "frame": {
-    "x": 761,
-    "y": 6078,
+    "x": 968,
+    "y": 6081,
     "w": 48,
     "h": 16
    },
@@ -33502,7 +33822,7 @@
   },
   "corner_bl_01": {
    "frame": {
-    "x": 842,
+    "x": 839,
     "y": 6061,
     "w": 16,
     "h": 16
@@ -33522,8 +33842,8 @@
   },
   "corner_br_01": {
    "frame": {
-    "x": 710,
-    "y": 6062,
+    "x": 839,
+    "y": 6078,
     "w": 16,
     "h": 16
    },
@@ -33542,8 +33862,8 @@
   },
   "ambience_scarab_n0": {
    "frame": {
-    "x": 1010,
-    "y": 6075,
+    "x": 737,
+    "y": 6079,
     "w": 9,
     "h": 9
    },
@@ -33562,8 +33882,8 @@
   },
   "ambience_scarab_n1": {
    "frame": {
-    "x": 554,
-    "y": 6077,
+    "x": 747,
+    "y": 6079,
     "w": 9,
     "h": 9
    },
@@ -33582,8 +33902,8 @@
   },
   "ambience_scarab_d0": {
    "frame": {
-    "x": 564,
-    "y": 6077,
+    "x": 856,
+    "y": 6079,
     "w": 9,
     "h": 9
    },
@@ -33602,8 +33922,8 @@
   },
   "ambience_scarab_d1": {
    "frame": {
-    "x": 810,
-    "y": 6078,
+    "x": 866,
+    "y": 6079,
     "w": 9,
     "h": 9
    },
@@ -33622,8 +33942,8 @@
   },
   "ambience_spider_n0": {
    "frame": {
-    "x": 820,
-    "y": 6078,
+    "x": 568,
+    "y": 6080,
     "w": 9,
     "h": 9
    },
@@ -33642,8 +33962,8 @@
   },
   "ambience_spider_n1": {
    "frame": {
-    "x": 830,
-    "y": 6078,
+    "x": 757,
+    "y": 6082,
     "w": 9,
     "h": 9
    },
@@ -33662,8 +33982,8 @@
   },
   "ambience_spider_d0": {
    "frame": {
-    "x": 840,
-    "y": 6078,
+    "x": 767,
+    "y": 6082,
     "w": 9,
     "h": 9
    },
@@ -33682,8 +34002,8 @@
   },
   "ambience_spider_d1": {
    "frame": {
-    "x": 850,
-    "y": 6078,
+    "x": 777,
+    "y": 6082,
     "w": 9,
     "h": 9
    },
@@ -33702,8 +34022,8 @@
   },
   "ambience_newt_n0": {
    "frame": {
-    "x": 911,
-    "y": 6078,
+    "x": 578,
+    "y": 6083,
     "w": 9,
     "h": 9
    },
@@ -33722,8 +34042,8 @@
   },
   "ambience_newt_n1": {
    "frame": {
-    "x": 574,
-    "y": 6079,
+    "x": 588,
+    "y": 6083,
     "w": 9,
     "h": 9
    },
@@ -33742,8 +34062,8 @@
   },
   "ambience_newt_d0": {
    "frame": {
-    "x": 584,
-    "y": 6079,
+    "x": 598,
+    "y": 6083,
     "w": 9,
     "h": 9
    },
@@ -33762,8 +34082,8 @@
   },
   "ambience_newt_d1": {
    "frame": {
-    "x": 594,
-    "y": 6079,
+    "x": 876,
+    "y": 6083,
     "w": 9,
     "h": 9
    },
@@ -33783,7 +34103,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "runecrawl-32.png?v=cfd5eb58d5",
+  "image": "runecrawl-32.png?v=9636e424b9",
   "format": "RGBA8888",
   "size": {
    "w": 1024,

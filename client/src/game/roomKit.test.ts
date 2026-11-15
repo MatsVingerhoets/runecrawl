@@ -710,3 +710,11 @@ describe('board-ambience-per-theme: the top wall carvings per board', () => {
   });
 });
 
+describe('board-ambience-per-theme: the wall light per board', () => {
+  it('ToA keeps the tinted torch; ToB and CoX have 8 own frames, their own glow colour, and are drawn untinted', async () => {
+    const { SCONCE_ART, SCONCE_FRAMES, SCONCE_GLOW } = await import('./roomKit');
+    expect(SCONCE_ART.toa).toEqual({ frames: SCONCE_FRAMES, glow: SCONCE_GLOW.color, own: false });
+    for (const t of ['tob', 'cox'] as const) { expect(SCONCE_ART[t].frames).toHaveLength(SCONCE_FRAMES.length); expect(SCONCE_ART[t].frames[0]).toBe(`ambience_sconce_${t}_f00`); expect(SCONCE_ART[t].own).toBe(true); expect(SCONCE_ART[t].glow).not.toBe(SCONCE_GLOW.color); }
+  });
+});
+
