@@ -702,3 +702,11 @@ describe("the Great Olm's own boss room: a crystal cave (olm-boss-room)", () => 
     for (const g of lit) expect(lit.some((o) => o.y === g.y && o.x + o.w / 2 === BOSS_SIZE - (g.x + g.w / 2))).toBe(true);
   });
 });
+
+describe('board-ambience-per-theme: the top wall carvings per board', () => {
+  it('ToA keeps the Egyptian band; ToB and CoX have their own re-carved one', async () => {
+    const { WALL_TOP_ART } = await import('./roomKit');
+    expect(WALL_TOP_ART).toEqual({ toa: 'wall_top_01', tob: 'wall_top_tob_01', cox: 'wall_top_cox_01' });
+  });
+});
+

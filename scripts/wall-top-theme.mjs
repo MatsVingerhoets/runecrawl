@@ -16,6 +16,8 @@ for (const { panel: [x0, y0, x1, y1], at: [ax, ay], map } of CARVE) {
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, FACE); // the old carving goes: a clean panel face
   map.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { if (!C[ch]) throw new Error('colour ' + ch); set(ax + x, ay + y, C[ch]); } }));
 }
+// the teal inlay strips along the top edge of the ankh and eye panels (and any teal left) take the board's inlay
+for (let i = 0; i < src.data.length; i += 4) { const k = (src.data[i] << 16) | (src.data[i + 1] << 8) | src.data[i + 2]; if (k === 0x56786c) src.data.set(C.R, i); else if (k === 0x405c54) src.data.set(C.r, i); }
 fs.writeFileSync(out, PNG.sync.write(src));
 if (preview) { // old over new at 8×, both under the board's tint
   const old = PNG.sync.read(fs.readFileSync('art/gen/wall_top_01.png')), S = 8, o = new PNG({ width: W * S, height: (H * 2 + 3) * S });

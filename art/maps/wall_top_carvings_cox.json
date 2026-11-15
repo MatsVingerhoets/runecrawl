@@ -1,0 +1,82 @@
+[
+ {
+  "panel": [
+   3,
+   4,
+   20,
+   20
+  ],
+  "at": [
+   3,
+   7
+  ],
+  "map": [
+   "........ll........",
+   ".......lRgl.......",
+   ".......lRgl.......",
+   "..ll...lRgl...ll..",
+   ".lRgl..lRgl..lgRl.",
+   ".lRggl.lRgl.lggRl.",
+   "..lRgl.lRgl.lgRl..",
+   "..lRggllRgllggRl..",
+   "...lRgglRglggRl...",
+   "...lRggggggggRl...",
+   "....llllllllll...."
+  ]
+ },
+ {
+  "panel": [
+   56,
+   4,
+   70,
+   21
+  ],
+  "at": [
+   57,
+   5
+  ],
+  "map": [
+   "..llll.......",
+   ".lgRggl......",
+   ".lggggl......",
+   "..llggl......",
+   "....lggl.....",
+   ".....lggll...",
+   "......lgggl..",
+   ".......lgggl.",
+   "........lggl.",
+   "....llllgggl.",
+   "..llgggggll..",
+   ".lgggglll....",
+   ".lggl........",
+   "..lgglll.....",
+   "...llgggl....",
+   ".....lll....."
+  ]
+ },
+ {
+  "panel": [
+   97,
+   4,
+   119,
+   21
+  ],
+  "at": [
+   99,
+   7
+  ],
+  "map": [
+   ".l..l.........l..l.",
+   ".ll.ll.lllll.ll.ll.",
+   "..lglglgggggglgl...",
+   "ll.lgggggggggggl.ll",
+   "lgllgRRgggggRRgllgl",
+   "ll.lgRRgggggRRgl.ll",
+   "...lgggggggggggl...",
+   "....lgggggggggl....",
+   "....lgglllllggl....",
+   ".....lgggggggl.....",
+   "......lllllll......"
+  ]
+ }
+]

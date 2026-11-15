@@ -10,7 +10,7 @@ import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHer
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, CRITTER_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
 import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, SAND, TRICKLE_LOOK, type TrickleLook, type TrickleSource, type TrickleState } from './sandTrickle';
-import { MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { WALL_TOP_ART, MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -20,7 +20,7 @@ import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
-const KIT_ART = [...FLOORS, ...CONTENT_ART, ...SCONCE_FRAMES, ...SCARAB_FRAMES, ...CRITTER_FRAMES.tob, ...CRITTER_FRAMES.cox, ENTRANCE_ROPE];
+const KIT_ART = [...FLOORS, ...CONTENT_ART, ...SCONCE_FRAMES, ...SCARAB_FRAMES, WALL_TOP_ART.tob, WALL_TOP_ART.cox, ...CRITTER_FRAMES.tob, ...CRITTER_FRAMES.cox, ENTRANCE_ROPE];
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
@@ -840,7 +840,7 @@ function bossRoom(o: { x: number; y: number }, floor: string, key: string, tint 
   return c;
 }
 
-function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, cell: MazeCell, tint = 0xffffff): Container {
+function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthTheme], dim: number, cell: MazeCell, tint = 0xffffff, theme: LabyrinthTheme = 'toa'): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   const walls = new Graphics();
@@ -855,7 +855,8 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
       g.tint = darken(tint, dim);
       c.addChild(g);
     }
-    const p = partSprite(part);
+    const own = part.name === WALL_TOP_ART.toa && hasArt(WALL_TOP_ART[theme]) ? { ...part, name: WALL_TOP_ART[theme] } : part; // each board's own carvings
+    const p = partSprite(own);
     p.position.set(part.x, part.y);
     p.tint = darken(tint, dim);
     c.addChild(p);
@@ -1092,7 +1093,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           scene.cells.set(pk, { c: hit, cursor: 'default' });
           if (!closing(x, y)) continue;
           const c = new Container(); // …except while the mist is still closing over it
-          c.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
+          c.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme], lab.theme));
           if (r) c.addChild(roomContent(o, dim, mc));
           const was = veilAlpha(prevVis.get(`${x},${y}`) ?? 'hidden');
           if (was > 0) c.addChild(new Graphics().rect(o.x, o.y, CW, CH).fill({ color: FOG.veilTint, alpha: was }));
@@ -1100,7 +1101,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           scene.fog.fades.push({ obj: c, start: visAt, ms: FOG.hiddenToAdjacentMs, from: 1, to: 0 });
           continue;
         }
-        rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme]));
+        rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme], lab.theme));
         if (mc.trickles.length) addTrickle(scene, rooms, `${lab.id}:${x},${y}`, mc.trickles, o, darken(TRICKLE_TINT[lab.theme], dim), trickleStreams(`${lab.id}:${x},${y}`), TRICKLE_LOOK[lab.theme]);
         if (!r) continue;
         if (cleared(r)) addScarab(scene, rooms, `${lab.id}:${x},${y}`, o, darken(TRICKLE_TINT[lab.theme], dim), CRITTER_FRAMES[lab.theme]); // only rooms this team cleared

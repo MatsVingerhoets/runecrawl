@@ -13,6 +13,9 @@ import { MULTI_ROOM_BOSSES } from './multiRooms';
 
 export const CELL = 160;
 export const WALL_TOP = 24; // the decorative top band
+/** board-ambience-per-theme: the top band's carved panels per board — ToA the Egyptian lotus / ankh / eye, ToB a bat, a blood
+ *  chalice and a web, CoX crystals, a snake and the Olm's head (same stone, re-carved: scripts/wall-top-theme.mjs). */
+export const WALL_TOP_ART: Record<'toa' | 'tob' | 'cox', string> = { toa: 'wall_top_01', tob: 'wall_top_tob_01', cox: 'wall_top_cox_01' };
 export const WALL = 16; // left / right / bottom strips
 export const DOOR = 48; // doorway width along its wall
 export const GAP = 48; // corridor gap between cells (corridor-kit); grid pitch = CELL + GAP

@@ -22,5 +22,62 @@
    "ll...lgl..lgl...ll",
    "l.....l....l.....l"
   ]
+ },
+ {
+  "panel": [
+   56,
+   4,
+   70,
+   21
+  ],
+  "at": [
+   57,
+   6
+  ],
+  "map": [
+   "lllllllllllll",
+   "lRRRRRRRRRRRl",
+   "lgggggggggrgl",
+   "lgggggggggrgl",
+   ".lgggggggggl.",
+   "..lgggggggl..",
+   "...llgggll...",
+   ".....lgl.....",
+   ".....lgl.....",
+   ".....lgl.....",
+   "....lgggl....",
+   "..llgggggll..",
+   ".lgggggggggl.",
+   ".lllllllllll."
+  ]
+ },
+ {
+  "panel": [
+   97,
+   4,
+   119,
+   21
+  ],
+  "at": [
+   99,
+   5
+  ],
+  "map": [
+   ".........l.........",
+   "..l......l......l..",
+   "...l.lllllllll.l...",
+   "...ll....l....ll...",
+   ".....ll.lll.ll.....",
+   "...l...l.l.l...l...",
+   "..l...l.lll.Rr..l..",
+   "lllllllllRlllllllll",
+   "..l...l.lll.l...l..",
+   "...l...l.l.l...l...",
+   ".....ll.lll.ll.....",
+   "...ll....l....ll...",
+   "...l.lllllllll.l...",
+   "..l......l......l..",
+   ".........l........."
+  ]
  }
 ]
