@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>Board ambience — mock of the next ideas</title>
+<style>body{background:#14100e;color:#e8dcc8;font:14px system-ui;margin:24px}canvas{image-rendering:pixelated;border:1px solid #3a2a20;display:block;margin:6px 0 4px}p{margin:4px 0 18px;max-width:1280px}</style>
+<h3>Mock v3: cobwebs in all four corners (the bat is gone; entrance light and spores are now in the game), 2×</h3>
+<b>Theatre of Blood</b><canvas id="tob" width="1280" height="380"></canvas>
+<p>Left room: the entrance light as cold moonlight. Middle and right room: the cobwebs in all four corners — five threads from the corner, four sagging rings, one loose thread. Right room: a blood drip on the left of the top wall whose stain stays dark.</p>
+<b>Chambers of Xeric</b><canvas id="cox" width="1280" height="380"></canvas>
+<p>Left room: the entrance light as pale cave light. Middle room: glowing spores drift up; small crystals at the foot of the walls glint now and then. Right room: spores; a water drip on the left of the top wall that lands with a ripple.</p>
+<script>
+// board-ambience-per-theme, mock only: real captures of three rooms per board (entrance light already recoloured through the
+// dev switch ?shaft=), with the proposed pieces drawn over them. Cells start at x 8 / 216 / 424, y 10; floor = cell + (16, 24), 128 × 120.
+const load = (s) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+const q = new URLSearchParams(location.search), FREEZE = q.has('t') ? +q.get('t') : null;
+const CELLS = [8, 216, 424], CY = 10, FX = 16, FY = 24, FW = 128, FH = 120;
+const BAT = [['KK...........KK', '.KKK..K.K..KKK.', '..KKKKKKKKKKK..', '....KKRKRKK....', '.....KKKKK.....', '......K.K......'],
+             ['...............', 'KKKK..K.K..KKKK', '.KKKKKKKKKKKKK.', '....KKRKRKK....', '.....KKKKK.....', '......K.K......'],
+             ['...............', '......K.K......', '..KKKKKKKKKKK..', '.KKKKKRKRKKKKK.', 'KK...KKKKK...KK', 'K.....K.K.....K']];
+// a corner web as pixels: spokes from the corner, rings between them that sag towards it, and one loose thread
+const WEB = (() => { const cells = new Map(), put = (x, y, a) => { const k = x + ',' + y; if ((cells.get(k) ?? 0) < a) cells.set(k, a); };
+  const line = (a, b, al) => { const n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))); for (let i = 0; i <= n; i++) put(Math.round(a[0] + (b[0] - a[0]) * i / (n || 1)), Math.round(a[1] + (b[1] - a[1]) * i / (n || 1)), al); };
+  const sp = [[0, 19], [20, 18], [45, 17], [70, 18], [90, 19]].map(([d, l]) => [Math.cos(d * Math.PI / 180) * l, Math.sin(d * Math.PI / 180) * l]);
+  for (const f of [0.28, 0.52, 0.76, 1]) for (let i = 0; i < sp.length - 1; i++) { const a = [sp[i][0] * f, sp[i][1] * f], b = [sp[i + 1][0] * f, sp[i + 1][1] * f], m = [(a[0] + b[0]) / 2 * 0.86, (a[1] + b[1]) / 2 * 0.86]; line(a, m, 0.34); line(m, b, 0.34); }
+  for (const e of sp) line([0, 0], e, 0.55);
+  const body = new Set(cells.keys());
+  line([sp[2][0] * 0.76 * 0.9, sp[2][1] * 0.76 * 0.9], [sp[2][0] * 0.76 * 0.9, sp[2][1] * 0.76 * 0.9 + 7], 0.3); // the loose thread (top corners only: it hangs down)
+  return [...cells].map(([k, a]) => [...k.split(',').map(Number), a, !body.has(k)]); })();
+const web = (g, x, y, flip, up) => { for (const [dx, dy, a, loose] of WEB) if (!(up && loose)) px(g, flip ? x - dx : x + dx, up ? y - dy : y + dy, '#e4d6de', a); };
+const CRY = ['..W..', '.WG..', '.WGD.', 'WGGD.', 'WGDDW', 'GGDGD', 'GDDGD'];
+const px = (g, x, y, c, a = 1, w = 1, h = 1) => { g.globalAlpha = a; g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); g.globalAlpha = 1; };
+const map = (g, m, x, y, col, a = 1, flip = false) => m.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') px(g, x + (flip ? r.length - 1 - i : i), y + j, col[ch], a); }));
+const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+function drip(g, t, x, y0, floor, col, period, hang, fall) { // one liquid drop per period: hangs, falls faster and faster, lands
+  const c = t % period; if (c < hang) px(g, x, y0, col, 1, 1, 1 + Math.floor(c / hang * 2)); else if (c < hang + fall) { const k = (c - hang) / fall; px(g, x, y0 + (floor - y0) * k * k, col, 1, 1, 2 + Math.floor(k * 2)); }
+  return c - hang - fall; // ms since it landed (negative before)
+}
+const draw = {
+  tob(g, t) {
+    for (const cx of [CELLS[1], CELLS[2]]) { web(g, cx + FX, CY + FY, false, false); web(g, cx + FX + FW - 1, CY + FY, true, false); web(g, cx + FX, CY + FY + FH - 1, false, true); web(g, cx + FX + FW - 1, CY + FY + FH - 1, true, true); }
+    const sx = CELLS[2] + 39, fl = CY + FY + 1; // the stain stays, dark
+    for (const [dx, a] of [[-2, 0.5], [-1, 0.8], [0, 0.9], [1, 0.8], [2, 0.45]]) px(g, sx + dx, fl, '#5e0d16', a); px(g, sx - 1, fl + 1, '#5e0d16', 0.6, 2, 1);
+    const since = drip(g, t, sx, CY + 3, fl, '#e02c38', 2600, 800, 520);
+    if (since > 0 && since < 160) { px(g, sx - 2, fl - 2, '#e02c38'); px(g, sx + 2, fl - 1, '#e02c38'); }
+  },
+  cox(g, t) {
+    for (const [cx, xs] of [[CELLS[1], [22, 131]], [CELLS[2], [120]]]) xs.forEach((x, n) => { map(g, CRY, cx + x, CY + FY - 3, { W: '#d8ffe0', G: '#6fe08a', D: '#2f9a58' }); const c = (t + n * 1700 + cx * 9) % 3400; if (c < 240) { px(g, cx + x + 1, CY + FY - 3, '#ffffff', 1 - c / 240, 1, 3); px(g, cx + x, CY + FY - 2, '#ffffff', 1 - c / 240, 3, 1); } });
+    for (const cx of [CELLS[1], CELLS[2]]) for (let n = 0; n < 9; n++) { const life = 7000 + rnd(n + cx) * 4000, c = (t + rnd(n * 3 + cx) * life) % life, k = c / life;
+      const x = cx + FX + 6 + rnd(n * 7 + cx) * (FW - 12) + Math.sin(k * 6 + n) * 4, y = CY + FY + FH - 6 - k * (FH - 10) * (0.5 + rnd(n) * 0.5);
+      px(g, x, y, n % 3 ? '#9dffb0' : '#d8ffe0', Math.sin(k * Math.PI) * (0.55 + 0.25 * Math.sin(t / 300 + n))); }
+    const sx = CELLS[2] + 39, fl = CY + FY + 1, since = drip(g, t, sx, CY + 3, fl, '#b4dcea', 2200, 500, 430);
+    if (since > 0 && since < 700) { const k = since / 700, r = 1 + Math.floor(k * 4), a = (1 - k) * 0.8; px(g, sx - r, fl, '#d8f0f6', a, 1, 1); px(g, sx + r, fl, '#d8f0f6', a, 1, 1); px(g, sx - r + 1, fl - 1, '#d8f0f6', a * 0.7, 2 * r - 1, 1); px(g, sx - r + 1, fl + 1, '#d8f0f6', a * 0.7, 2 * r - 1, 1); }
+  },
+};
+for (const th of ['tob', 'cox']) load(`ambience-mock-base-${th}-v1.png`).then((bg) => { const g = document.getElementById(th).getContext('2d'); g.imageSmoothingEnabled = false;
+  const tick = (now) => { g.setTransform(2, 0, 0, 2, 0, 0); g.drawImage(bg, 0, 0); draw[th](g, FREEZE ?? now); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+</script>

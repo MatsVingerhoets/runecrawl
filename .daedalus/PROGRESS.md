@@ -4,6 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## 2026-11-15 — `board-ambience-per-theme`: starter ideas agreed; blood drip (ToB) + water drip (CoX) built and shown, awaiting the verdict
+- 2026-11-16: cobwebs in all four corners shown as mock v3 (`/art/ambience-mock-v3.html`), awaiting the verdict; then build into the board (see next line).
 - 2026-11-16: owner: bat NO, entrances + spores YES (both now built into the board, committed, suite green), cobwebs "a bit more detailed" → mock v2 `/art/ambience-mock-v2.html` awaiting the verdict. NEXT on approval: cobwebs into the board as an overlay per ToB room corner (generator is in the mock page's `WEB`; make it a PNG via a script + manifest, place in `roomParts` overlays for tob, not over doors); ask about crystals / stain / ripple.
 - 2026-11-16: mocks of the four extra ideas shown live: `/art/ambience-mock-v1.html` (mock only; dev switch `?shaft=`). NEXT: build what the owner picks into the board — shaft colour per theme (`SHAFT.color` → per theme), bat / spores (new tickers like `moteTicker`), cobwebs / crystals (overlay parts, text maps in the page's `WEB` / `CRY`), stain / ripple (`TrickleLook`).
 - 2026-11-16: owner: "animations look good" + asked for more ideas → list given (see the ticket's last note); waiting for the pick. Ticket still todo on the board, all built pieces approved in motion; not closed (new ideas may join it).
