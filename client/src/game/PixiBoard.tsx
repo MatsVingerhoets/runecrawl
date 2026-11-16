@@ -8,7 +8,8 @@ import { pointAt, RUN, runDir, runFacing, runMs, runPath, runProgress, type Poin
 import { HANDOFF_MS, LID_FRAMES, lidFrame, stillOpening } from './chestBurst';
 import { DEFAULT_THEME, FONT, FONT_SIZE, HERO_FRAME, SPEECH_FONT_SIZE, assignHeroes, hasArt, heroFor, heroFrames, loadArt, sprite, tex, THEMES } from './art';
 import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, CRITTER_FRAMES, scarabAt, scarabSprite, type Heading, type ScarabRun } from './scarab';
-import { ENTRANCE_ROPE, MOTES, motesAt, shaftLight } from './entranceShaft';
+import { ENTRANCE_ROPE, MOTE_COLOR, SHAFT_COLOR, motesAt, shaftLight } from './entranceShaft';
+import { hasSpores, sporesAt } from './spores';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, SAND, TRICKLE_LOOK, type TrickleLook, type TrickleSource, type TrickleState } from './sandTrickle';
 import { WALL_TOP_ART, MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, SCONCE_ART, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
@@ -134,7 +135,9 @@ interface Scene {
   /** task-pool-04: this draw's multi-boss room bosses, driven by turnTicker */
   turnObjs: TurnObj[];
   /** board-hd-06: this draw's dust layers over the entrance rooms' sunlight shafts, driven by moteTicker */
-  moteObjs: { g: Graphics; tint: number }[];
+  moteObjs: { g: Graphics; tint: number; color: number }[];
+  /** board-ambience-per-theme: CoX rooms' glowing spores, driven by sporeTicker */
+  sporeObjs: { g: Graphics; key: string; tint: number }[];
   /** board-hd-08: this draw's hovering Warden (sprite at rest y) and its shadow on the dais, driven by hoverTicker */
   hoverObjs: { sprite: Sprite; restY: number; shadow: Graphics; cx: number; cy: number }[];
   /** the speech bubble layer (screen space, over the board) and where our hero's head tops out this draw (world px) */
@@ -261,6 +264,19 @@ function trickleTicker(scene: Scene) {
   };
 }
 
+/** board-ambience-per-theme: the spores rising in some CoX rooms (spores.ts), 1 art px each. */
+function sporeTicker(scene: Scene) {
+  return () => {
+    const now = performance.now();
+    for (const o of scene.sporeObjs) {
+      if (o.g.destroyed) continue;
+      o.g.clear();
+      for (const p of sporesAt(o.key, now)) if (p.alpha > 0.02) o.g.rect(p.x, p.y, 1, 1).fill({ color: p.color, alpha: p.alpha });
+      o.g.tint = o.tint;
+    }
+  };
+}
+
 /** board-hd-06: the dust drifting in each drawn entrance's sunlight shaft (entranceShaft.ts), 1 art px per mote. */
 function moteTicker(scene: Scene) {
   return () => {
@@ -268,7 +284,7 @@ function moteTicker(scene: Scene) {
     for (const m of scene.moteObjs) {
       if (m.g.destroyed) continue;
       m.g.clear();
-      for (const p of motesAt(now)) if (p.alpha > 0) m.g.rect(p.x, p.y, 1, 1).fill({ color: MOTES.color, alpha: p.alpha });
+      for (const p of motesAt(now)) if (p.alpha > 0) m.g.rect(p.x, p.y, 1, 1).fill({ color: m.color, alpha: p.alpha });
       m.g.tint = m.tint;
     }
   };
@@ -585,7 +601,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -595,6 +611,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       app.ticker.add(scarabTicker(scene));
       app.ticker.add(turnTicker(scene));
       app.ticker.add(moteTicker(scene));
+      app.ticker.add(sporeTicker(scene));
       app.ticker.add(hoverTicker(scene));
       app.ticker.add(speechTicker(scene));
       app.ticker.add(runTicker(scene));
@@ -731,7 +748,7 @@ const darken = (color: number, f: number) => {
  * Swap a sprite name in the config and nothing else changes.
  */
 /** The Combat Achievement badge on a Monster Room with a CA bonus (ca-05, scripts/marker-kit.mjs). */
-function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal: readonly string[] | null = null, lights?: LightObj[], onSprite?: (part: Part, sp: Sprite) => void, turns?: TurnObj[]): Container {
+function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, sprites = new Container(), portal: readonly string[] | null = null, lights?: LightObj[], onSprite?: (part: Part, sp: Sprite) => void, turns?: TurnObj[], theme: LabyrinthTheme = 'toa'): Container {
   const c = new Container();
   c.position.set(o.x, o.y);
   c.addChild(sprites); // content sprites + label on their own, so fog of war can fade them out of a room that leaves view
@@ -758,8 +775,9 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
     const { cone, patch } = shaftLight();
     for (const runs of [cone, patch]) {
       const g = new Graphics();
-      const mock = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('shaft') : null; // dev mock (board-ambience-per-theme): ?shaft=rrggbb tries another light colour
-      for (const r of runs) g.rect(r.x, r.y, r.w, r.h).fill({ color: mock ? parseInt(mock, 16) : r.color, alpha: r.alpha });
+      const mock = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('shaft') : null; // dev: ?shaft=rrggbb tries another light colour
+      const color = mock ? parseInt(mock, 16) : SHAFT_COLOR[theme]; // each board's own light (sun / moon / cave)
+      for (const r of runs) g.rect(r.x, r.y, r.w, r.h).fill({ color, alpha: r.alpha });
       g.blendMode = 'screen'; // brightens the room's own floor, never greys it
       g.tint = darken(0xffffff, dim);
       sprites.addChild(g);
@@ -965,6 +983,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   scene.scarabObjs = [];
   scene.turnObjs = [];
   scene.moteObjs = [];
+  scene.sporeObjs = [];
   scene.hoverObjs = [];
   for (const l of fogPrev.values()) l.mist?.destroy();
   if (import.meta.env.DEV) (window as unknown as { __rc?: unknown }).__rc = { world, layer, app, fog: scene.fog, doors: scene.doors, scene }; // dev only: lets headless screenshots frame a region exactly
@@ -1097,7 +1116,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
           if (!closing(x, y)) continue;
           const c = new Container(); // …except while the mist is still closing over it
           c.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme], lab.theme));
-          if (r) c.addChild(roomContent(o, dim, mc));
+          if (r) c.addChild(roomContent(o, dim, mc, undefined, undefined, undefined, undefined, undefined, lab.theme));
           const was = veilAlpha(prevVis.get(`${x},${y}`) ?? 'hidden');
           if (was > 0) c.addChild(new Graphics().rect(o.x, o.y, CW, CH).fill({ color: FOG.veilTint, alpha: was }));
           leaving.addChild(c);
@@ -1107,6 +1126,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         rooms.addChild(roomCell(o, th, dim, mc, KIT_TINT[lab.theme], lab.theme));
         if (mc.trickles.length) addTrickle(scene, rooms, `${lab.id}:${x},${y}`, mc.trickles, o, darken(TRICKLE_TINT[lab.theme], dim), trickleStreams(`${lab.id}:${x},${y}`), TRICKLE_LOOK[lab.theme]);
         if (!r) continue;
+        if (lab.theme === 'cox' && hasSpores(`${lab.id}:${x},${y}`)) { const g = new Graphics(); g.position.set(o.x, o.y); rooms.addChild(g); scene.sporeObjs.push({ g, key: `${lab.id}:${x},${y}`, tint: darken(0xffffff, dim) }); } // glowing spores, over the floor
         if (cleared(r)) addScarab(scene, rooms, `${lab.id}:${x},${y}`, o, darken(TRICKLE_TINT[lab.theme], dim), CRITTER_FRAMES[lab.theme]); // only rooms this team cleared
         anchors.set(r.id, { x: o.x, y: o.y, w: CW, h: CH });
         // content sprites + label fade out when the room leaves view (REVEALED) and back in when it comes into view again
@@ -1118,9 +1138,9 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
         scene.fog.veilObjs.push({ g: sprites, key, tweens: scene.fog.shows });
         const onChest = (part: Part, sp: Sprite) => {
           if (part.name.startsWith('content_chest')) scene.chests.set(r.id, { x: o.x + part.x, y: o.y + part.y, w: part.w, h: part.h, sprite: sp, name: part.name }); // anim-01-chest-open
-          if (part.shaft) { const g = new Graphics(); sp.parent?.addChild(g); scene.moteObjs.push({ g, tint: darken(0xffffff, dim) }); } // board-hd-06: dust over the rope
+          if (part.shaft) { const g = new Graphics(); sp.parent?.addChild(g); scene.moteObjs.push({ g, tint: darken(0xffffff, dim), color: MOTE_COLOR[lab.theme] }); } // board-hd-06: dust over the rope
         };
-        const cell = roomContent(o, dim, mc, sprites, r.portal ? BOSS_PORTAL.ring : r.kind === 'ancient-portal' ? ancientPortalFrames(lab.theme, r.portalPair) : null, scene.lightObjs, onChest, scene.turnObjs); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
+        const cell = roomContent(o, dim, mc, sprites, r.portal ? BOSS_PORTAL.ring : r.kind === 'ancient-portal' ? ancientPortalFrames(lab.theme, r.portalPair) : null, scene.lightObjs, onChest, scene.turnObjs, lab.theme); // a room passed with a Cloak draws like any visited room (owner, 2026-10-02: no fade)
         makeInteractive(cell, r);
         contents.addChild(cell);
       }

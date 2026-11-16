@@ -25,6 +25,11 @@ export const SHAFT = {
   cone: { top: 16, core: 0.7, rim: 0.62 },
 } as const;
 
+/** board-ambience-per-theme (owner 2026-11-16, on the mock: "the entrances are good"): what falls through the hole differs per
+ *  board — ToA the desert sun, ToB cold moonlight, CoX a pale cave light; the dust in the beam takes a matching tone. */
+export const SHAFT_COLOR: Record<'toa' | 'tob' | 'cox', number> = { toa: SHAFT.color, tob: 0x9fb4ff, cox: 0xb8ffd0 };
+export const MOTE_COLOR: Record<'toa' | 'tob' | 'cox', number> = { toa: 0xfff8e0, tob: 0xe6ecff, cox: 0xe8fff0 };
+
 /** The shaft's light as 1-px runs (cell px), in two layers each drawn with a screen blend, as in the approved mock: the
  *  cone (down to the patch's edge; the two never overlap) and the patch. Alphas are final (× strength). */
 export function shaftLight(): { cone: LightRect[]; patch: LightRect[] } {
