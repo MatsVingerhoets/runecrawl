@@ -42,6 +42,9 @@ import { barrierSceneView, bossDoorSceneView, contentSceneTeams, contentSceneVie
 import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 import { DesignPage } from './docs/DesignPage';
 
+// dev: the item-modal scene's Blood Contract (`item=blood-contract`) — a sample offer and rivals, one already bound
+const CONTRACT_PREVIEW_OFFER = [{ id: 'zulrah', title: 'Kill Zulrah 250 times', minutes: 122 }, { id: 'zilyana', title: 'Kill Commander Zilyana 320 times', minutes: 120 }, { id: 'corrupted-gauntlet', title: 'Complete 38 Corrupted Gauntlets', minutes: 119 }];
+const CONTRACT_PREVIEW_RIVALS = [{ ...previewTeams[1]!, contracted: true }, previewTeams[2]!, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: '', finished: false, roomsVisited: 3 }];
 const TEXT_PANEL_KEY = 'rc-text-panel'; // hud-04
 
 type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'user'; me: Me };
@@ -142,6 +145,8 @@ export function App() {
       }),
     [act],
   );
+  // contract-04: the Blood Contract's three tasks are rolled (once) by the server; the refreshed view carries them
+  const onContractOffer = useCallback(() => void act('contract-offer', {}, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) })), [act]);
   const onTeleport = useCallback(() => void act('teleport'), [act]);
   // reward-02: the first open offer gets the modal; owner 2026-10-16: no "Later", it stays until answered (a held or aimed offer waits in the bag)
   const pendingReward = view?.pendingRewards?.[0] ?? null;
@@ -423,7 +428,7 @@ export function App() {
         <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : scene === 'hotbar' ? staleSample : null)} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
         {/* item-modal-03: the real modal over the dimmed board (`item=<id>`); Use item / doors log to window.__items / __keys */}
         {scene === 'item-modal' && previewModal && (
-          <ItemModal item={modalItem} view={hotbarView} preview={modalPreview} onClose={() => setPreviewModal(false)} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item) => ((window as unknown as { __items: string[] }).__items ??= []).push(item)} />
+          <ItemModal item={modalItem} view={modalItem === 'blood-contract' ? { ...hotbarView, state: { ...hotbarView.state, inventory: { 'blood-contract': 1 }, contractOffer: CONTRACT_PREVIEW_OFFER } } : hotbarView} rivals={modalItem === 'blood-contract' ? CONTRACT_PREVIEW_RIVALS : undefined} preview={modalPreview} onClose={() => setPreviewModal(false)} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item, target) => ((window as unknown as { __items: string[] }).__items ??= []).push(target ? `${item} ${JSON.stringify(target)}` : item)} />
         )}
         {scene === 'hotbar' && <div className="hud-row" ref={hudRef} style={hudVars}><Hotbar view={hotbarView} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item) => ((window as unknown as { __items: string[] }).__items ??= []).push(item)}  slots={hudSlots} /></div>} {/* inventory-hotbar: one key stack, registry items in registry order (sys-02) + empty slots */} {/* sys-14: the game's HUD row (bar art, slot count), so the preview matches the play screen */}
       </main>
@@ -525,7 +530,7 @@ export function App() {
                 <ActiveEffectsCard view={devEffects ? { ...view, activeEffects: devEffects } : view} /> {/* team-panel-02; the latest-drops card left the play screen (owner 2026-10-20) */}
               </aside>
               <div className="hud-row play3-bar" ref={hudRef} style={hudVars}> {/* ten 3× slots need ~1230 px: the full width, under all three columns */}
-                <Hotbar view={devInventory ? { ...view, state: { ...view.state, inventory: devInventory } } : view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} slots={hudSlots} />
+                <Hotbar view={devInventory ? { ...view, state: { ...view.state, inventory: devInventory } } : view} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} targeting={targeting} onCancelTarget={cancelTarget} rivals={(game.teams ?? []).filter((t) => t.teamId !== game.team?.id)} onTakeOut={onTakeOut} onContractOffer={onContractOffer} slots={hudSlots} />
               </div>
             </div>
           )}

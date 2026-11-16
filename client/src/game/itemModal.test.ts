@@ -1,5 +1,7 @@
 import type { TeamView } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
+import { NO_FREE_RIVAL_NOTE } from './hotbarUse';
+import { contractTime } from './ItemModal';
 import { modalState, rarityLabel, REASON } from './itemModal';
 
 // C(1,1) current; N behind a bronze door, E behind an opened bronze door, W behind an iron door, S open
@@ -44,8 +46,17 @@ describe('modalState (item-modal-03: Use item enabled or disabled + reason)', ()
     expect(modalState(view(doors), 'sealed-pouch')).toEqual({ kind: 'disabled', reason: REASON.noOwnItem });
   });
 
-  it('disables items whose pickers or effects are not built yet, and unknown ids', () => {
-    expect(modalState(view(doors), 'blood-contract')).toEqual({ kind: 'disabled', reason: REASON.notYet });
+  it('Blood Contract (contract-04): the task step when a rival can be bound; bound and finished rivals are listed but blocked', () => {
+    const t = (teamId: string, name: string, over: object = {}) => ({ teamId, name, color: '#0f0', room: '', finished: false, roomsVisited: 1, ...over });
+    expect(modalState(view(doors), 'blood-contract')).toEqual({ kind: 'disabled', reason: REASON.noRival });
+    expect(modalState(view(doors), 'blood-contract', [t('a', 'Green'), t('b', 'Blue', { contracted: true }), t('c', 'Red', { finished: true })])).toEqual({
+      kind: 'pick-contract', item: 'blood-contract',
+      teams: [{ teamId: 'b', name: 'Blue', color: '#0f0', blocked: 'already under a contract' }, { teamId: 'a', name: 'Green', color: '#0f0' }, { teamId: 'c', name: 'Red', color: '#0f0', blocked: 'finished the dungeon' }],
+    });
+    expect(modalState(view(doors), 'blood-contract', [t('b', 'Blue', { contracted: true })])).toEqual({ kind: 'disabled', reason: NO_FREE_RIVAL_NOTE });
+  });
+
+  it('disables unknown ids', () => {
     expect(modalState(view(doors), 'foo')).toEqual({ kind: 'disabled', reason: REASON.notYet });
   });
 
@@ -61,5 +72,16 @@ describe('modalState (item-modal-03: Use item enabled or disabled + reason)', ()
 describe('rarityLabel', () => {
   it('capitalises the rarity', () => {
     expect(rarityLabel('legendary')).toBe('Legendary');
+  });
+});
+
+describe('contractTime (contract-04)', () => {
+  it('words a task size in hours and 5-minute steps', () => {
+    expect(contractTime(120)).toBe('about 2 hours');
+    expect(contractTime(122)).toBe('about 2 hours');
+    expect(contractTime(119)).toBe('about 2 hours');
+    expect(contractTime(60)).toBe('about 1 hour');
+    expect(contractTime(104)).toBe('about 1 h 45 min');
+    expect(contractTime(40)).toBe('about 40 min');
   });
 });

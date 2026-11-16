@@ -37,11 +37,13 @@ interface HotbarProps {
   rivals?: readonly TeamToken[];
   /** Sealed Pouch's take-out (item-08): one sealed unit of `item` becomes loose, the pouch is gone. */
   onTakeOut?: (item: string) => void;
+  /** Blood Contract (contract-04): fetch the team's three offered tasks. */
+  onContractOffer?: () => void;
   /** How many slots the row shows (useHudScale); HOTBAR_SLOTS by default. */
   slots?: number;
 }
 
-export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, onCancelTarget, rivals, onTakeOut, slots = HOTBAR_SLOTS }: HotbarProps) {
+export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, onCancelTarget, rivals, onTakeOut, onContractOffer, slots = HOTBAR_SLOTS }: HotbarProps) {
   const { bar, bag } = splitHotbar(hotbarItems(view.state.inventory), slots);
   // the item whose modal is open; it goes away at once when the item is gone (used, stolen, a teammate spent it)
   const [open, setOpen] = useState<{ item: string; slot: HTMLElement } | null>(null);
@@ -71,7 +73,7 @@ export function Hotbar({ view, onUseKey, onUseItem, onSelectTarget, targeting, o
 
   return (
     <div className="hotbar-stack">
-      {open && <ItemModal item={open.item} view={view} returnFocus={open.slot} onClose={() => setOpen(null)} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} rivals={rivals} onTakeOut={onTakeOut} />}
+      {open && <ItemModal item={open.item} view={view} returnFocus={open.slot} onClose={() => setOpen(null)} onUseKey={onUseKey} onUseItem={onUseItem} onSelectTarget={onSelectTarget} rivals={rivals} onContractOffer={onContractOffer} onTakeOut={onTakeOut} />}
       <div className="hotbar" role="toolbar" aria-label="Inventory">
         {Array.from({ length: bag.length ? slots - 1 : slots }, (_, i) => slot(bar[i], `s${i}`))}
         {bag.length > 0 && (

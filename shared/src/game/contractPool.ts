@@ -48,6 +48,6 @@ export const CONTRACT_POOL: readonly ContractTask[] = [
   kill('duke', 'Duke Sucellus', 210, 39),
   kill('sarachnis', 'Sarachnis', 590, 110),
   kill('barrows', 'Barrows', 120, 22, 'Barrows', 'chests'),
-  { id: 'corrupted-gauntlet', title: 'Complete the Corrupted Gauntlet 38 times', activity: 'corrupted-gauntlet', boss: 'Corrupted Hunllef', count: 38, kph: 7.2 },
+  { id: 'corrupted-gauntlet', title: 'Complete 38 Corrupted Gauntlets', activity: 'corrupted-gauntlet', boss: 'Corrupted Hunllef', count: 38, kph: 7.2 },
 ];
 export const CONTRACT_IDS: readonly string[] = CONTRACT_POOL.map((t) => t.id);

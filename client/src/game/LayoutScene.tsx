@@ -14,6 +14,7 @@ import { TeamLegend } from './TeamLegend';
  */
 const HOUR = 3_600_000;
 const FACTS: Record<string, Pick<TeamToken, 'roomsCompleted' | 'members' | 'finishPlace'>> = { far: { roomsCompleted: 9, finishPlace: 1, members: ['Zezima', 'Woox', 'B0aty'] }, me: { roomsCompleted: 7, members: ['Mats', 'Durial321', 'Lynx Titan'] }, other: { roomsCompleted: 4, members: ['Settled', 'Framed'] }, gold: { roomsCompleted: 1, members: ['Odablock', 'Skill Specs', 'Coxie'] } };
+const CONTRACTED = new URLSearchParams(window.location.search).has('contract'); // contract-04: the own team and Team Green carry the legend's contract mark
 const SEEN = new Date(Date.now() - 12 * 60_000).toISOString(); // Team Gold stands in as a Tracking Rune ghost
 const STARTS = new Date(Date.now() - 3 * 24 * HOUR).toISOString();
 const ENDS = new Date(Date.now() + 2 * 24 * HOUR + 5 * HOUR).toISOString();
@@ -67,10 +68,12 @@ const taskView = (view: TeamView): TeamView => {
   const id = new URLSearchParams(window.location.search).get('pool');
   const fromPool = id ? [...TASK_POOL.monster, ...TASK_POOL.crypt, ...Object.values(TASK_POOL.boss)].find((t) => t.pool === id) : undefined;
   const s = fromPool ? { task: fromPool, progress: {}, drops: [] } : SAMPLES[key in SAMPLES ? (key as keyof typeof SAMPLES) : 'vorkath'];
+  // contract-04: `&contract=1` puts the team under a sample Blood Contract — the card shows it instead of the room's task
+  const contract = new URLSearchParams(window.location.search).has('contract') ? { title: 'Kill Zulrah 250 times', have: 87, need: 250, lockedRoom: view.state.currentRoom, by: 'Team Blue' } : null;
   return {
     ...view,
     rooms: view.rooms.map((r) => (r.id === view.state.currentRoom ? { ...r, task: s.task, taskBase: undefined, caBonus: undefined } : r)),
-    state: { ...view.state, currentRoomDone: false, progress: s.progress },
+    state: { ...view.state, currentRoomDone: false, progress: s.progress, contract },
     taskDrops: s.drops,
   };
 };
@@ -79,7 +82,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
   const [shown, setShown] = useState<string[]>([]);
   const [rules, setRules] = useState(false);
   const [hudRef, hudVars, hudSlots] = useHudScale();
-  const all = [...teams, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: teams[1]?.room ?? '', finished: false, roomsVisited: 3, ghost: { at: SEEN } }].map((t) => ({ ...t, ...FACTS[t.teamId] }));
+  const all = [...teams, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: teams[1]?.room ?? '', finished: false, roomsVisited: 3, ghost: { at: SEEN } }].map((t) => ({ ...t, ...FACTS[t.teamId], ...(CONTRACTED && (t.teamId === 'me' || t.teamId === 'other') ? { contracted: true } : {}) }));
   const withEffects = { ...view, activeEffects: effects };
   return (
     <main className="game play3">

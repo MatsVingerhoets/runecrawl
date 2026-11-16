@@ -3,6 +3,17 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-16 — Blood Contracts BUILT (sys-09, contract-01…04 all done; owner: "go ahead with the rest")
+
+- **Done and committed:** kill counting (`sys-09`: Dink KILL_COUNT → unit `kill:<boss>`, worth the increase of each player's count), the task pool of 13 kill tasks ≈ 2 h for a team of 4 (`contract-01`), offer + cast with Shield / Mirror (`contract-02`), freeze + self-clearing + admin lift (`contract-03`), and the UI (`contract-04`: modal steps task → team → confirm, the task card shows the contract, Blood Contract icon in the team legend). Suite 832 green, typecheck clean. No ticket is in doing.
+- Previews: `/preview?scene=item-modal&item=blood-contract`, `/preview?scene=layout&contract=1`.
+- **Open points to raise with the owner / before a real event:**
+  - The contracted-team mark sits in the team legend, not on the board token (my choice, from "mark existing elements, not tags") — owner has not confirmed it.
+  - Dink boss names (`CONTRACT_POOL[].boss`, esp. "Barrows", "Corrupted Hunllef") must be checked against live KILL_COUNT messages; players must set Dink "Kill Count Interval" to 1 (Setup text says so).
+  - Admin lift exists only as `POST /api/admin/teams/:id/clear-contract` — no button in the admin panel, no route-level test.
+  - Never played end to end by two real teams in the browser.
+- **Next actions:** ask the owner which todo ticket is next: `sys-15-item-effect-visuals`, `locked-rooms-01-rules`, `boss-reward-03-placement-badge` (waits for the owner's pick), `team-characters-roster` (1920 capture), `discord-bot`, `manual-upload-approval`, `keycloakify-login-theme`.
+
 ## 2026-11-16 — room-ambient-light DONE
 
 - Owner approved every light ("i think these are good"). `room-ambient-light`, `board-plates-and-bosses` and `task-pool-04-room-boss-sprites` are **done**; no ticket is in doing.
@@ -11,8 +22,7 @@
 - Not built, owner never asked: boss room light, lights for chest/task/start rooms.
 - Hero spot moved 5 px north (owner 2026-11-16: "its circle is against the bottom wall"): `HERO_DROP` 26 → 21 in `PixiBoard.tsx`, feet at y 131, ring 4 px clear of the wall, all rooms incl. the boss room. Tall heroes now come within ~1 px of the Joker / altar sprite above them; if the owner minds, the content would have to move up, not the hero back down.
 - Board cleanup (owner: "remove the tickets"): 13 stale todo tickets deleted (list + dropped ideas in DECISIONS.md, 2026-11-16). **12 open todo tickets remain:** `contract-01…04`, `sys-09-kill-count-tasks`, `sys-15-item-effect-visuals`, `locked-rooms-01-rules`, `boss-reward-03-placement-badge` (waits for the owner's pick of the form), `team-characters-roster` (only the 1920 capture unticked), `discord-bot`, `manual-upload-approval`, `keycloakify-login-theme`.
-- Blood Contract size changed by the owner to ≈ 2 hours for a team of 4 (`targetMinutes` [90, 150] in `shared/src/game/rules.ts`, spec §12 Q3, `contract-01` note). Nothing else of the contracts is built.
-- **Next actions:** none pending — ask the owner which of the 12 is next.
+- Blood Contract size changed by the owner to ≈ 2 hours for a team of 4 (`targetMinutes` [90, 150] in `shared/src/game/rules.ts`, spec §12 Q3, `contract-01` note). (Contracts since built — see the block above.)
 
 ## 2026-11-16 — ticket `board-ambience-per-theme` DONE (owner approved every piece; final check at 1280 + 1920)
 - ToB: bat / chalice / web carvings, purple-flame light, blood drip with a dark lasting stain, spider, moonlit entrance, RD corner cobwebs (semi-random). CoX: crystals / snake / Olm carvings, crystal light, water drip with a ripple, newt, cave-light entrance, spores, crystal clusters on rock bases (semi-random). ToA untouched. Reduced motion rests the moving ambience. 759 tests green, all committed locally (nothing pushed). Balance ≈ $4.22, next PROMPTS row 296.

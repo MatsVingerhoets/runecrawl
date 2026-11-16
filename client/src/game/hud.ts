@@ -58,7 +58,7 @@ export interface PlaqueBonus {
 }
 
 /** owner 2026-10-22: a boss's pet clears its task at once, so the card lists it as the last way to finish (`DropTask.pet`). */
-export type Plaque = ({ title: string; lines: TaskLine[][]; pet?: string; /** task-pool-02: a family task — any of these pets */ pets?: string[] } | { title: string; state: string }) & { bonus?: PlaqueBonus };
+export type Plaque = ({ title: string; lines: TaskLine[][]; /** contract-04: one dim line under the lines (what the contract froze, who cast it) */ note?: string; pet?: string; /** task-pool-02: a family task — any of these pets */ pets?: string[] } | { title: string; state: string }) & { bonus?: PlaqueBonus };
 
 const plaqueBonus = (bonus: TeamView['rooms'][number]['caBonus']): PlaqueBonus | undefined => {
   const ca = bonus && caById(bonus.caId);
@@ -71,6 +71,13 @@ export function plaqueFor(view: TeamView, now = Date.now()): Plaque | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
   if (!here) return null;
   if (view.state.finished) return { title: here.name, state: 'dungeon cleared' };
+  // contract-04: under a Blood Contract the card shows the contract — the dungeon's own tasks are frozen until it is done
+  const contract = view.state.contract;
+  if (contract) {
+    const frozen = view.rooms.find((r) => r.id === contract.lockedRoom)?.task;
+    const note = [frozen ? `${shortTitle(frozen.title)} is frozen, its progress is kept` : 'Dungeon tasks are frozen', contract.by ? `Cast by ${contract.by}` : ''].filter(Boolean).join('\n'); // one fact per line (styles.css `.hud-note`)
+    return { title: 'Blood Contract', lines: [[{ label: contract.title, count: `${contract.have}/${contract.need}`, modified: false, done: contract.have >= contract.need }]], note };
+  }
   // room-types-07: a rival's Bait Chest holds the room's task until the team beats it
   if (here.bait?.task) return { title: 'Bait Chest', lines: taskLines(view, here.bait.task, undefined, here.bait.progress ?? {}) };
   if (here.task) {

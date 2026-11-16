@@ -1,6 +1,7 @@
 import { type CSSProperties, useLayoutEffect, useRef } from 'react';
 import { compareStanding, type TeamToken } from '@runecrawl/shared';
 import { PORTRAIT, assignHeroes, heroPortrait } from './art';
+import { itemIcon } from './itemIcon';
 
 /**
  * team-legend (owner 2026-10-20): the teams beside the board instead of name plates over the room content — one row per
@@ -30,6 +31,7 @@ export function TeamLegend({ teams, myTeamId, shown }: { teams: TeamToken[]; myT
             <span className="legend-text">
               <span className="legend-line">
                 <FitName text={t.name.replace(/^team\s+/i, '')} />
+                {t.contracted && <img className="legend-contract" src={itemIcon('blood-contract')} alt="under a Blood Contract" title="Under a Blood Contract" />}
                 {medal && <span className="legend-medal" style={{ background: medal }} aria-label={`finished ${t.finishPlace}`}>{t.finishPlace}</span>}
               </span>
             </span>
@@ -76,6 +78,7 @@ function TeamTip({ team }: { team: TeamToken }) {
       <span className="legend-tip-name">{team.name}</span>
       {team.members && team.members.length > 0 && <span className="legend-tip-row"><span className="legend-tip-k">Members</span> {team.members.join(', ')}</span>}
       {team.roomsCompleted !== undefined && <span className="legend-tip-row">{roomsCompleted(team.roomsCompleted)}</span>}
+      {team.contracted && <span className="legend-tip-row">Under a Blood Contract</span>}
     </span>
   );
 }

@@ -101,3 +101,14 @@ describe('scoutedPlaque (room-types-14, owner option 1)', () => {
     expect(scoutedPlaque(v({ intel: { content: true } }), 'a')).toBeNull();
   });
 });
+
+describe('plaqueFor under a Blood Contract (contract-04)', () => {
+  it('shows the contract instead of the room task, with what it froze and who cast it', () => {
+    const p = plaqueFor(view({ contract: { title: 'Kill Zulrah 250 times', have: 87, need: 250, lockedRoom: 'r1', by: 'Team Blue' } }));
+    expect(p).toMatchObject({ title: 'Blood Contract', lines: [[{ label: 'Kill Zulrah 250 times', count: '87/250', done: false }]] });
+    expect((p as { note: string }).note).toBe('Zombies is frozen, its progress is kept\nCast by Team Blue');
+    const hidden = plaqueFor(view({ contract: { title: 'Kill Zulrah 250 times', have: 0, need: 250, lockedRoom: null } }));
+    expect((hidden as { note: string }).note).toBe('Dungeon tasks are frozen');
+    expect(plaqueFor(view({ contract: null }))).toMatchObject({ title: 'Zombies' });
+  });
+});

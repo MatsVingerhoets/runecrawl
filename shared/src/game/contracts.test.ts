@@ -190,3 +190,9 @@ describe('Blood Contract feed lines', () => {
     expect(feedEntry(src({ cleared: true, title: 'T', task: 'zulrah' }, 'applied', green, red), 'green', hidden)!.text).toMatch(/lifted by the dungeon master/);
   });
 });
+
+describe('contract titles fit the task button of the item modal (contract-04)', () => {
+  it('no title is longer than 33 characters (measured 2026-11-16: the widest, 33 characters, is 240 px in the 272-px button)', () => {
+    for (const t of CONTRACT_POOL) expect(t.title.length, t.title).toBeLessThanOrEqual(33);
+  });
+});

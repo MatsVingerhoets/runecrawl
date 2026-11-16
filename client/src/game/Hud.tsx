@@ -40,6 +40,7 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
               </span>
             ),
           )}
+          {p.note && <span className="hud-sub hud-note">{p.note}</span>}
           {p.pet && (
             <span className="hud-group hud-pick" title={`The pet clears ${p.title} at once`}>
               <span className="hud-line hud-pet"><OsrsIcon item={p.pet} /><span className="hud-label">{p.pet} (pet)</span><span className="hud-count">0/1</span></span>

@@ -208,6 +208,7 @@ export async function allTeamTokens(db: Queryable, eventId: string, board: Board
     roomsCompleted: s.completed.length,
     members: members.filter((m) => m.teamId === team.id).map((m) => m.rsn || m.displayName || m.username),
     finishPlace: finishes.find((f) => f.teamId === team.id)?.place,
+    ...(s.contract ? { contracted: true } : {}),
   }));
 }
 

@@ -18,20 +18,23 @@ export type HotbarAction =
   | { kind: 'pick-direction'; item: string; directions: DirectionChoice[] }
   /** An item used on a rival team: the modal's team step (sys-13) — names and colours only, never positions. */
   | { kind: 'pick-team'; item: string; teams: TeamChoice[] }
+  /** A Blood Contract (contract-04): the modal's task step (the three offered tasks), then its team step. */
+  | { kind: 'pick-contract'; item: string; teams: TeamChoice[] }
   /** An item used on one of your own items (Sealed Pouch): the modal's item step (sys-13). */
   | { kind: 'pick-item'; item: string; items: ItemChoice[] }
   /** Cannot be used from the hotbar (now): why. */
   | { kind: 'info'; note: string };
 
 export interface DirectionChoice { dir: Direction; label: string; enabled: boolean }
-export interface TeamChoice { teamId: string; name: string; color: string }
+export interface TeamChoice { teamId: string; name: string; color: string; /** Cannot be picked, and why (contract-04: already under a contract, or finished). */ blocked?: string }
 export interface ItemChoice { item: string; name: string; count: number }
 export const NO_RIVAL_NOTE = 'There is no rival team to use it on.';
 export const NO_RIVAL_HERE_NOTE = 'No rival team is in this labyrinth to swap with.';
+export const NO_FREE_RIVAL_NOTE = 'Every rival team is already under a contract or has finished.';
 export const NO_OWN_ITEM_NOTE = 'There is nothing in my inventory to use it on.';
 
 /** The rival teams an item can be used on: every other team of the event, by name and colour (sys-13; positions never matter here). */
-export const teamChoices = (rivals: readonly TeamToken[]): TeamChoice[] => rivals.map((t) => ({ teamId: t.teamId, name: t.name, color: t.color })).sort((a, b) => a.name.localeCompare(b.name));
+export const teamChoices = (rivals: readonly TeamToken[]): TeamChoice[] => [...new Map(rivals.map((t) => [t.teamId, t])).values()].map((t) => ({ teamId: t.teamId, name: t.name, color: t.color })).sort((a, b) => a.name.localeCompare(b.name));
 
 /** The own items an item can be used on. Sealed Pouch: unpouched units of anything but another pouch. */
 export function itemChoices(view: TeamView, item: string): ItemChoice[] {
@@ -132,12 +135,14 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
       if (detail.picked === true) return 'Crack! The barrier gave way.';
       if (detail.mimic === true) return 'That chest is a mimic! Now we know how to rob it.'; // room-types-05
       if (detail.mimic === false) return 'That chest is just a chest.';
+      if (typeof detail.title === 'string' && typeof detail.task === 'string') return `Signed in blood. They are bound until they finish it: ${detail.title}.`; // contract-04
       if (detail.bait === true) return 'The bait is set. Every rival who walks in has to fight it.'; // room-types-07
       return stole ? `Got it! Their ${stole} is ours now.` : null;
     case 'armed':
       return ARMED_LINES[String(detail.armed)] ?? 'Armed and waiting.';
     case 'no-effect':
       if (detail.picked === false) return 'The shard fizzled. The barrier holds.';
+      if (typeof detail.task === 'string') return 'The contract bound no one.';
       return detail.nothingToSteal ? 'They had nothing I could take.' : 'Nothing happened.';
     case 'blocked:shield':
       return 'Their Shield blocked it.';
@@ -147,6 +152,8 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
       const back = 'A Mirror Charm sent it back at us';
       if (detail.reflected === 'blocked:shield') return `${back}, but our Shield blocked it.`;
       if (detail.reflected === 'blocked:portal-anchor') return `${back}, but our Portal Anchor held us.`;
+      if (typeof detail.title === 'string' && typeof detail.task === 'string') return `${back}! We are bound until we finish it: ${detail.title}.`;
+      if (typeof detail.task === 'string') return `${back}, but it bound no one.`;
       if (detail.effect === 'no-effect') return `${back}, but we had nothing they could take.`;
       if (detail.cursed === 'room') return `${back}! Our own task just got heavier.`;
       if (detail.cursed === 'next-monster') return `${back}! Our next task will be heavier.`;
@@ -217,6 +224,15 @@ export function hotbarAction(view: TeamView, item: string, rivals: readonly Team
       const teams = teamChoices(def.relocates ? rivals.filter((t) => t.labyrinth !== undefined && t.labyrinth === here) : rivals);
       if (teams.length) return { kind: 'pick-team', item, teams };
       return { kind: 'info', note: def.relocates && rivals.length ? NO_RIVAL_HERE_NOTE : NO_RIVAL_NOTE };
+    }
+    if (def.target === 'team+task') {
+      // one contract per team (spec §5): a bound or finished rival is listed but cannot be picked
+      const teams = teamChoices(rivals).map((c) => {
+        const t = rivals.find((r) => r.teamId === c.teamId && !r.ghost) ?? rivals.find((r) => r.teamId === c.teamId)!;
+        return t.contracted ? { ...c, blocked: 'already under a contract' } : t.finished ? { ...c, blocked: 'finished the dungeon' } : c;
+      });
+      if (!teams.length) return { kind: 'info', note: NO_RIVAL_NOTE };
+      return teams.some((t) => !t.blocked) ? { kind: 'pick-contract', item, teams } : { kind: 'info', note: NO_FREE_RIVAL_NOTE };
     }
     if (def.target === 'own-item') {
       const items = itemChoices(view, item);

@@ -1,6 +1,6 @@
 ---
 title: Show Blood Contracts in the UI
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-11-16
 ---
@@ -24,14 +24,23 @@ updated: 2026-11-16
 **Dependencies:** Blocked by: `contract-02-cast`, `contract-03-tracking-and-unlock`, `sys-13-pickers`, `sys-11-event-feed`
 
 Acceptance criteria:
-- [ ] Caster flow works end-to-end; cancel keeps the coin; reload shows the same cards
-- [ ] Target sees locked task + kept progress + contract bar + caster name
-- [ ] Blocked / reflected / fulfilled messages appear for the right teams only
-- [ ] Token badge visible on the board; no contract details leak to third teams (view test)
-- [ ] Verified with daedalus-browse screenshots (desktop: 1280 and 1920) and a clean `daedalus-browse console`
+- [x] Caster flow works end-to-end; cancel keeps the coin; reload shows the same cards
+- [x] Target sees locked task + kept progress + contract bar + caster name
+- [x] Blocked / reflected / fulfilled messages appear for the right teams only
+- [x] Contract mark visible to every team (in the team legend, see notes); no contract details leak to third teams (`TeamToken.contracted` is a bare flag)
+- [x] Verified with screenshots (desktop: 1280 and 1920×950) and a clean `daedalus-browse console`
 
 **Test scenarios:**
 - Given the caster reloads on the task-cards step, then the same three cards show.
 - Given every other team is already contracted, then the coin says why and the flow does not start.
 - Given a Mirror reflects the cast, then the caster's own task card turns locked within one WS nudge.
 - Given the contract is fulfilled while the target's tab is in the background, then on focus the lock is gone and the feed explains it.
+
+**Notes (2026-11-16, done):**
+- Caster: item modal → "Pick a task" (calls `POST /api/game/contract-offer`, cards from `view.state.contractOffer`: title + "about 2 hours for a team of four") → team step (bound / finished teams greyed, Back returns to the tasks) → confirm naming team + task → `use-item` with `{ team, task }`. Cancel anywhere keeps the coin; the offer is saved server-side, so the same three return.
+- Target: the task card becomes "Blood Contract" — the contract task with `have/need`, "<room task> is frozen, its progress is kept", "Cast by <team>" (only with `hostile.revealAttacker`). The active-effects card already listed the contract with its bar.
+- Hero lines: signed / bound no one / Shield / Mirror (reflected onto us, or reflected and bound no one). Feed lines came with contract-02/03.
+- **Deviation from the ticket, to confirm with the owner:** the mark for a contracted team is the Blood Contract icon next to its name in the team legend (plus a tooltip row), NOT a new badge on the board token — owner rule "mark existing elements, not tags" / no new badges in rooms. No lock icon on the room: the card says it. `TextBoard.tsx` (admin dev aid) got no marker.
+- Previews: `/preview?scene=item-modal&item=blood-contract` (sample offer, Team Green already bound) and `/preview?scene=layout&contract=1`.
+- NOT verified: the flow against a live event with two real teams in the browser (server pipeline is covered by `server/src/game/items/blood-contract.test.ts`, the client rules by `itemModal.test.ts` / `hud.test.ts` / `hotbarUse.test.ts`); Dink boss names vs live KILL_COUNT messages.
+- One pool title shortened to fit the task button: "Complete 38 Corrupted Gauntlets".

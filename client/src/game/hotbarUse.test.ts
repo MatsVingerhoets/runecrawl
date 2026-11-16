@@ -30,7 +30,7 @@ describe('hotbarAction', () => {
     expect(hotbarAction(view(doors.slice(1)), 'rune:vault').kind).toBe('info'); // the only vault barrier left is already open
     expect(hotbarAction(view(doors), 'shield')).toEqual({ kind: 'info', note: 'It works on its own while I carry it.' });
     expect(hotbarAction(view(doors), 'footprints')).toEqual({ kind: 'select-target', item: 'footprints', targetKind: 'room', valid: ['C', 'E', 'N', 'S', 'W'] }); // the board picks the room (sys-12)
-    expect(hotbarAction(view(doors), 'blood-contract')).toEqual({ kind: 'info', note: "I don't know how to use this yet." }); // team + task cards (contract-04)
+    expect(hotbarAction(view(doors), 'blood-contract')).toEqual({ kind: 'info', note: NO_RIVAL_NOTE }); // no rival to bind (contract-04)
     expect(hotbarAction(view(doors), 'thiefs-hand')).toEqual({ kind: 'info', note: NO_RIVAL_NOTE }); // alone in the event
     expect(hotbarAction(view(doors), 'sealed-pouch')).toEqual({ kind: 'info', note: NO_OWN_ITEM_NOTE });
     expect(hotbarAction(view(doors), 'mimic-detector')).toEqual({ kind: 'info', note: NO_TARGET_NOTE }); // no chest known
@@ -186,5 +186,14 @@ describe('resultLine: armed items (reward-05/06)', () => {
     expect(resultLine('armed', { armed: 'scavenger-bag' })).toBe('Bag armed. The next Monster Room we clear gives an extra find.');
     expect(resultLine('armed', { armed: 'greedy-hands' })).toBe('Hands armed. Our next reward offers three, and we keep one.');
     expect(resultLine('armed', {})).toBe('Armed and waiting.');
+  });
+});
+
+describe('resultLine for a Blood Contract (contract-04)', () => {
+  it('names the task that binds, a contract that bound no one, and a reflected one', () => {
+    expect(resultLine('applied', { task: 'zulrah', title: 'Kill Zulrah 250 times' })).toBe('Signed in blood. They are bound until they finish it: Kill Zulrah 250 times.');
+    expect(resultLine('no-effect', { task: 'zulrah' })).toBe('The contract bound no one.');
+    expect(resultLine('reflected', { task: 'zulrah', title: 'Kill Zulrah 250 times', effect: 'applied', reflected: 'applied' })).toBe('A Mirror Charm sent it back at us! We are bound until we finish it: Kill Zulrah 250 times.');
+    expect(resultLine('reflected', { task: 'zulrah', effect: 'no-effect', reflected: 'applied' })).toBe('A Mirror Charm sent it back at us, but it bound no one.');
   });
 });

@@ -110,6 +110,8 @@ export interface TeamToken {
   members?: string[];
   /** and the team's place at the end boss (the last labyrinth's boss) once it beat it; voided clears do not count. */
   finishPlace?: number;
+  /** contract-04: the team is under a Blood Contract (public: the feed announces it) — the legend marks it and a second contract is not offered on it. */
+  contracted?: boolean;
 }
 
 export interface TeamView {

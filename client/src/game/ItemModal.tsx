@@ -1,4 +1,4 @@
-import { itemDef, itemName, type TeamView, type TeamToken } from '@runecrawl/shared';
+import { itemDef, itemName, type ContractCard, type TeamView, type TeamToken } from '@runecrawl/shared';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { itemIcon } from './itemIcon';
 import { modalState, rarityLabel, type ModalState } from './itemModal';
@@ -25,6 +25,8 @@ interface ItemModalProps {
   rivals?: readonly TeamToken[];
   /** Sealed Pouch's take-out (item-08): offered for an item with a sealed unit, confirmed in its own step. */
   onTakeOut?: (item: string) => void;
+  /** Blood Contract (contract-04): asks the server for the team's three offered tasks; they arrive in `view.state.contractOffer`. */
+  onContractOffer?: () => void;
   /** Gets focus back when the modal closes (the hotbar slot; a tap does not focus a button on iOS, so it is passed). */
   returnFocus?: HTMLElement | null;
   /** dev captures (`/preview?scene=item-modal`): forced button faces, the door-choice step with sample doors */
@@ -38,16 +40,25 @@ interface ItemModalProps {
  * trapped inside and returns to the slot that opened it; the pieces are the approved ModalFrame parts.
  */
 /** The ask line for an item used on a place (sys-12): the board does the picking after the button. */
-type Step = 'confirm' | 'doors' | 'direction' | 'team' | 'item' | 'take-out';
+type Step = 'confirm' | 'doors' | 'direction' | 'team' | 'item' | 'take-out' | 'contract-task';
+/** "about 2 hours", "about 1 h 45 min": a contract task's size for a team of four (contractMinutes). */
+export const contractTime = (minutes: number): string => {
+  const h = Math.floor(minutes / 60), m = Math.round((minutes % 60) / 5) * 5;
+  const [hh, mm] = m === 60 ? [h + 1, 0] : [h, m];
+  return hh === 0 ? `about ${mm} min` : mm === 0 ? `about ${hh} ${hh === 1 ? 'hour' : 'hours'}` : `about ${hh} h ${mm} min`;
+};
 const TARGET_ASK: Record<TargetKind, string> = { room: 'Pick a room on the board.', 'known-chest': 'Pick a chest on the board.', 'adjacent-gate': 'Pick a locked door next to you.' };
 
-export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTarget, confirmTarget, onUseTarget, rivals = [], onTakeOut, returnFocus, preview }: ItemModalProps) {
+export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTarget, confirmTarget, onUseTarget, rivals = [], onTakeOut, onContractOffer, returnFocus, preview }: ItemModalProps) {
   const def = itemDef(item);
   const live: ModalState = confirmTarget ? { kind: 'use-target' } : modalState(view, item, rivals);
   const state = preview?.doors ? { kind: 'doors' as const, doors: [{ to: 'n', label: 'The north door' }, { to: 'e', label: 'The east door' }] } : live;
   const [step, setStep] = useState<Step>(preview?.doors ? 'doors' : 'confirm');
   // a pick made inside the modal (direction step): the confirm visit names it; Cancel there goes back to the step
   const [picked, setPicked] = useState<{ label: string; target: Record<string, string>; back: Step } | null>(null);
+  // contract-04: the task picked in the Blood Contract's first step; the team step follows
+  const [task, setTask] = useState<ContractCard | null>(null);
+  const offer = view.state.contractOffer ?? null;
   const [closing, setClosing] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -87,6 +98,7 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
     else if (state.kind === 'pick-direction') setStep('direction');
     else if (state.kind === 'pick-team') setStep('team');
     else if (state.kind === 'pick-item') setStep('item');
+    else if (state.kind === 'pick-contract') { onContractOffer?.(); setStep('contract-task'); }
     else if (state.kind === 'doors') {
       if (state.doors.length === 1) { onUseKey(state.doors[0]!.to); close(); }
       else setStep('doors');
@@ -94,7 +106,8 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
   };
   const openDoor = (to: string) => { onUseKey(to); close(); };
   const pickDirection = (dir: string, label: string) => { setPicked({ label: `towards the ${label.toLowerCase()}`, target: { direction: dir }, back: 'direction' }); setStep('confirm'); };
-  const pickTeam = (t: TeamChoice) => { setPicked({ label: `on ${t.name}`, target: { team: t.teamId }, back: 'team' }); setStep('confirm'); };
+  const pickTeam = (t: TeamChoice) => { setPicked(task ? { label: `to bind ${t.name} to: ${task.title}`, target: { team: t.teamId, task: task.id }, back: 'team' } : { label: `on ${t.name}`, target: { team: t.teamId }, back: 'team' }); setStep('confirm'); };
+  const pickTask = (c: ContractCard) => { setTask(c); setStep('team'); };
   const pickItem = (c: ItemChoice) => { setPicked({ label: `on your ${c.name}`, target: { item: c.item }, back: 'item' }); setStep('confirm'); };
   const usePicked = () => { if (picked) { onUseItem(item, picked.target); close(); } };
   // item-08: a sealed unit can be taken out (the pouch is lost), asked once more in its own step
@@ -118,13 +131,14 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
           {step === 'confirm' && picked ? (
             <>
               <p className="modal-ask">Use the {itemName(item)} {picked.label}?</p>
+              {task && <p className="modal-reason">Their dungeon tasks freeze until they finish it.</p>}
               <ModalButton look="use" onClick={usePicked} {...faces}>Use item</ModalButton>
               <ModalButton look="cancel" onClick={cancelPicked} forceHover={preview?.hover}>Cancel</ModalButton>
             </>
           ) : step === 'confirm' ? (
             <>
-              <p className="modal-ask">{state.kind === 'use-target' ? `Use the ${itemName(item)} on ${confirmTarget!.label}?` : state.kind === 'select-target' ? TARGET_ASK[state.targetKind] : state.kind === 'pick-direction' ? 'Pick a direction from where you stand.' : state.kind === 'pick-team' ? 'Pick a rival team.' : state.kind === 'pick-item' ? 'Pick one of your items.' : 'Use this item now?'}</p>
-              <ModalButton look="use" disabled={state.kind === 'disabled'} onClick={useIt} {...faces}>{state.kind === 'select-target' ? 'Pick a target' : state.kind === 'pick-direction' ? 'Pick a direction' : state.kind === 'pick-team' ? 'Pick a team' : state.kind === 'pick-item' ? 'Pick an item' : 'Use item'}</ModalButton>
+              <p className="modal-ask">{state.kind === 'use-target' ? `Use the ${itemName(item)} on ${confirmTarget!.label}?` : state.kind === 'select-target' ? TARGET_ASK[state.targetKind] : state.kind === 'pick-direction' ? 'Pick a direction from where you stand.' : state.kind === 'pick-team' ? 'Pick a rival team.' : state.kind === 'pick-contract' ? 'Pick a task, then a rival team.' : state.kind === 'pick-item' ? 'Pick one of your items.' : 'Use this item now?'}</p>
+              <ModalButton look="use" disabled={state.kind === 'disabled'} onClick={useIt} {...faces}>{state.kind === 'select-target' ? 'Pick a target' : state.kind === 'pick-direction' ? 'Pick a direction' : state.kind === 'pick-team' ? 'Pick a team' : state.kind === 'pick-contract' ? 'Pick a task' : state.kind === 'pick-item' ? 'Pick an item' : 'Use item'}</ModalButton>
               {state.kind === 'disabled' && <p className="modal-reason">{state.reason}</p>}
               {sealed > 0 && onTakeOut && <ModalButton look="cancel" onClick={() => setStep('take-out')} forceHover={preview?.hover}>Take out of pouch</ModalButton>}
               <ModalButton look="cancel" onClick={close} forceHover={preview?.hover}>Cancel</ModalButton>
@@ -138,7 +152,14 @@ export function ItemModal({ item, view, onClose, onUseKey, onUseItem, onSelectTa
           ) : step === 'team' ? (
             <>
               <p className="modal-ask">Which team?</p>
-              {state.kind === 'pick-team' && state.teams.map((t) => <ModalButton key={t.teamId} look="use" onClick={() => pickTeam(t)} {...faces}><span className="swatch" style={{ background: t.color }} /> {t.name}</ModalButton>)}
+              {(state.kind === 'pick-team' || state.kind === 'pick-contract') && state.teams.map((t) => <ModalButton key={t.teamId} look="use" disabled={!!t.blocked} onClick={() => pickTeam(t)} {...faces}><span className="swatch" style={{ background: t.color }} /> {t.name}</ModalButton>)}
+              {state.kind === 'pick-contract' && state.teams.some((t) => t.blocked) && <p className="modal-reason">A greyed team is already under a contract or has finished.</p>}
+              {task ? <ModalButton look="cancel" onClick={() => { setTask(null); setStep('contract-task'); }} forceHover={preview?.hover}>Back</ModalButton> : <ModalButton look="cancel" onClick={close} forceHover={preview?.hover}>Cancel</ModalButton>}
+            </>
+          ) : step === 'contract-task' ? (
+            <>
+              <p className="modal-ask">{offer ? 'Which task binds them?' : 'Drawing three tasks…'}</p>
+              {offer?.map((c) => <ModalButton key={c.id} look="use" onClick={() => pickTask(c)} {...faces}><span className="modal-contract"><span>{c.title}</span><small>{contractTime(c.minutes)} for a team of four</small></span></ModalButton>)}
               <ModalButton look="cancel" onClick={close} forceHover={preview?.hover}>Cancel</ModalButton>
             </>
           ) : step === 'item' ? (
