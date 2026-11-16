@@ -10,7 +10,8 @@
 - Lights now rest under reduced motion (fixed in `PixiBoard.tsx`). Preview: `/preview?scene=special[&heroes=1]`; `REDUCED=1` on `scripts/cdp-poll.mjs` emulates reduced motion; `scripts/crop-zoom.mjs` cuts + enlarges a capture.
 - Not built, owner never asked: boss room light, lights for chest/task/start rooms.
 - Hero spot moved 5 px north (owner 2026-11-16: "its circle is against the bottom wall"): `HERO_DROP` 26 → 21 in `PixiBoard.tsx`, feet at y 131, ring 4 px clear of the wall, all rooms incl. the boss room. Tall heroes now come within ~1 px of the Joker / altar sprite above them; if the owner minds, the content would have to move up, not the hero back down.
-- **Next actions:** none pending — ask the owner what is next (open todo tickets on the board).
+- Board cleanup (owner: "remove the tickets"): 13 stale todo tickets deleted (list + dropped ideas in DECISIONS.md, 2026-11-16). **12 open todo tickets remain:** `contract-01…04`, `sys-09-kill-count-tasks`, `sys-15-item-effect-visuals`, `locked-rooms-01-rules`, `boss-reward-03-placement-badge` (waits for the owner's pick of the form), `team-characters-roster` (only the 1920 capture unticked), `discord-bot`, `manual-upload-approval`, `keycloakify-login-theme`.
+- **Next actions:** none pending — ask the owner which of the 12 is next.
 
 ## 2026-11-16 — ticket `board-ambience-per-theme` DONE (owner approved every piece; final check at 1280 + 1920)
 - ToB: bat / chalice / web carvings, purple-flame light, blood drip with a dark lasting stain, spider, moonlit entrance, RD corner cobwebs (semi-random). CoX: crystals / snake / Olm carvings, crystal light, water drip with a ripple, newt, cave-light entrance, spores, crystal clusters on rock bases (semi-random). ToA untouched. Reduced motion rests the moving ambience. 759 tests green, all committed locally (nothing pushed). Balance ≈ $4.22, next PROMPTS row 296.
