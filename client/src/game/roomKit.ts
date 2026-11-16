@@ -1195,7 +1195,7 @@ export const SCONCE_GLOW = { color: 0xffa040, cy: 6, rings: [{ r: 7, alpha: 0.26
 /** board-ambience-per-theme (owner 2026-11-16: cobwebs "in all corners", then "it should vary per room, semi random"): a ToB
  *  room's corner cobwebs. Each floor corner decides for itself from the room's key: nothing (9 in 20), the big web (6 in 20) or
  *  the small one (5 in 20) — so rooms have none to four, in any mix. Drawn in their own pale colour, over the floor. */
-export const COBWEB = { size: 20, none: 9, big: 6, of: 20 } as const;
+export const COBWEB = { size: 32, none: 9, big: 6, of: 20 } as const; // RD's webs (PROMPTS 294) on 32-px corner cells: big = 32 px of it, small = 21
 export const COBWEB_ART = (['a', 'b'] as const).flatMap((v) => (['tl', 'tr', 'bl', 'br'] as const).map((c) => `ambience_web_${v}_${c}`));
 export function cobwebParts(key: string): Part[] {
   const F = FLOOR_RECT, S = COBWEB.size;
