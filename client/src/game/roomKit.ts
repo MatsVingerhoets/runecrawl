@@ -1049,7 +1049,7 @@ export interface RoomLight {
   cy: number;
   /** the pool breathes (owner 2026-10-18, option B for the crypt): the radii grow by `grow` and the pool's alpha by `glow`, and
    *  back, once per `ms`, eased */
-  pulse?: { ms: number; grow: number; glow: number };
+  pulse?: { ms: number; grow: number; glow: number; beat?: 'heart' };
 }
 /** How far the dark reaches past the room's walls (half a corridor), and in how many steps it fades out there. */
 export const LIGHT_FADE = GAP / 2;
@@ -1057,8 +1057,17 @@ export const LIGHT_FADE_BANDS = 6;
 /** How many pool sizes a breath steps through (each one a cached ring set; the outer ring moves < 1 px per step). */
 export const LIGHT_STEPS = 48;
 /** The light's breath at `t` ms: a step 0…LIGHT_STEPS, eased in and out (0 = at rest, LIGHT_STEPS = fully grown). */
+/** The heartbeat pulse as shares of one beat: the strong thump peaks at `lub`, the weaker (`dub` of its height) `gap` later,
+ *  each `w` wide on both sides; the rest of the beat is still. */
+export const HEART = { lub: 0.14, gap: 0.2, w: 0.12, dub: 0.6 } as const;
 export function lightStep(light: RoomLight, t: number): number {
   if (!light.pulse) return 0;
+  if (light.pulse.beat === 'heart') {
+    // a heartbeat instead of a breath: a strong thump, a weaker one right after, then a long rest (lub-dub ... lub-dub)
+    const p = (((t % light.pulse.ms) + light.pulse.ms) % light.pulse.ms) / light.pulse.ms;
+    const bump = (at: number, w: number) => (Math.abs(p - at) < w ? Math.cos(((p - at) / w) * (Math.PI / 2)) ** 2 : 0);
+    return Math.round(LIGHT_STEPS * Math.max(bump(HEART.lub, HEART.w), HEART.dub * bump(HEART.lub + HEART.gap, HEART.w)));
+  }
   return Math.round(LIGHT_STEPS * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / light.pulse.ms)));
 }
 const CRYPT_LIGHT: RoomLight = { dark: 0x07080d, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0xb8c0d0, alpha: 0.045 }, rx: 21, ry: 18, cy: 0.6, pulse: { ms: 3200, grow: 0.18, glow: 0.035 } };
@@ -1066,7 +1075,9 @@ const CRYPT_LIGHT: RoomLight = { dark: 0x07080d, rings: [{ reach: 1, alpha: 0 },
  *  room at a time. The Cursed Shrine: a sickly green pool round the candles in a green-black dark, a quicker, shallower breath
  *  than the crypt's, one breath per two turns of the 1 s flame loop so light and flames stay in step. */
 const SHRINE_LIGHT: RoomLight = { dark: 0x04140a, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0x58ff70, alpha: 0.12 }, rx: 22, ry: 18, cy: 0.55, pulse: { ms: 2000, grow: 0.1, glow: 0.04 } };
-export const ROOM_LIGHT: Readonly<Record<string, RoomLight>> = { content_crypt_01: CRYPT_LIGHT, content_crypt_02: CRYPT_LIGHT, content_shrine_f00: SHRINE_LIGHT, content_shrine_01: SHRINE_LIGHT };
+/** The Blood Altar: a deep red pool under the altar in a red-black dark, beating like a slow heart (~38 a minute). */
+const ALTAR_LIGHT: RoomLight = { dark: 0x2c0308, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0xff1c24, alpha: 0.12 }, rx: 27, ry: 21, cy: 0.6, pulse: { ms: 1600, grow: 0.12, glow: 0.07, beat: 'heart' } };
+export const ROOM_LIGHT: Readonly<Record<string, RoomLight>> = { content_crypt_01: CRYPT_LIGHT, content_crypt_02: CRYPT_LIGHT, content_shrine_f00: SHRINE_LIGHT, content_shrine_01: SHRINE_LIGHT, content_altar_01: ALTAR_LIGHT };
 export interface LightRect extends Rect { color: number; alpha: number }
 /** The light of a room whose subject stands at `p`, as one-row runs over the whole cell (the board fills each run); `step`
  *  = the breath (`lightStep`), 0 at rest. */

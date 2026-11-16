@@ -44,9 +44,10 @@ Acceptance criteria:
 
 ## Progress 2026-11-16
 
-- **Cursed Shrine (built, awaiting the owner's OK):** `SHRINE_LIGHT` in `client/src/game/roomKit.ts`, keyed in `ROOM_LIGHT` by `content_shrine_f00` and `content_shrine_01`. Green pool (`0x58ff70`, alpha 0.12) round the candles in a green-black dark (`0x04140a`), rings and corridor fade as the crypt. One breath per 2 s = two turns of the 1 s flame loop, so light and flames stay in step. A first try at pool alpha 0.06 did not read as green at all (looked like a second crypt) and was dropped.
+- **Cursed Shrine (owner 2026-11-16: "approved"):** `SHRINE_LIGHT` in `client/src/game/roomKit.ts`, keyed in `ROOM_LIGHT` by `content_shrine_f00` and `content_shrine_01`. Green pool (`0x58ff70`, alpha 0.12) round the candles in a green-black dark (`0x04140a`), rings and corridor fade as the crypt. One breath per 2 s = two turns of the 1 s flame loop, so light and flames stay in step. A first try at pool alpha 0.06 did not read as green at all (looked like a second crypt) and was dropped.
 - Checked at 1280 × 800 and 1920 × 950 on `/preview?scene=special` (the shrine is the leftmost room; drag the board right). Picture: `client/public/art/light-shrine-v1.png`.
 - Tests: `room light per room type (room-ambient-light)` in `roomKit.test.ts`.
 - New helper: `scripts/crop-zoom.mjs <in> <out> <x> <y> <w> <h> [scale]` (cut + enlarge a capture).
-- Next room after the OK: Blood Altar (deep red, slow heartbeat), then Vault, Anvil, Champions, Joker, Portal, Boss.
+- **Blood Altar (built, awaiting the owner's OK):** `ALTAR_LIGHT`, keyed by `content_altar_01`. Red pool (`0xff1c24`, alpha 0.12, a bit wider than the crypt's: rx 27, ry 21, so it shows round the altar) in a red-black dark (`0x2c0308`). New pulse shape `beat: 'heart'` in `lightStep` (`HEART` = strong thump, weaker one 0.2 of a beat later, then rest), one beat per 1.6 s. Tried and dropped: pool alpha 0.11 on a darker dark (red did not read on the brown stone); pool alpha 0.2 (a hard red disc, too loud). Picture: `client/public/art/light-altar-v1.png`.
+- Next room after the OK: Vault (warm gold shimmer), then Anvil, Champions, Joker, Portal, Boss.
 

@@ -6,8 +6,8 @@
 ## 2026-11-16 — room-ambient-light started (doing)
 
 - Owner: "the older 2 tickets can be moved to done i think? lets continue with the ambient light". `board-plates-and-bosses` and `task-pool-04-room-boss-sprites` are **done** (each has a note on what stays unbuilt on purpose).
-- `room-ambient-light` is **doing**, one room at a time, each approved live. **Cursed Shrine light is built and waits for the owner's OK** (`SHRINE_LIGHT` in `roomKit.ts`; picture `client/public/art/light-shrine-v1.png`; live `/preview?scene=special`, leftmost room).
-- **Next step:** on the OK, the Blood Altar (`content_altar_01`): deep red pool, slow heartbeat pulse; same pattern (a `RoomLight` const + `ROOM_LIGHT` key + a test in the `room light per room type` block). Then Vault, Anvil, Champions, Joker, Portal, Boss. Chest/task/start rooms: owner decides.
+- `room-ambient-light` is **doing**, one room at a time, each approved live (`/preview?scene=special`). **Cursed Shrine: approved.** **Blood Altar light is built and waits for the owner's OK** (`ALTAR_LIGHT` + heartbeat pulse `beat: 'heart'` / `HEART` in `roomKit.ts`; picture `client/public/art/light-altar-v1.png`).
+- **Next step:** on the OK, the Vault (`content_vault_02`): warm gold shimmer; same pattern (a `RoomLight` const + `ROOM_LIGHT` key + a test block in `roomKit.test.ts`). Then Anvil, Champions, Joker, Portal, Boss. Chest/task/start rooms: owner decides.
 - Still open in the ticket: reduced motion rest frame check and a board full of lit rooms staying smooth.
 
 ## 2026-11-16 — ticket `board-ambience-per-theme` DONE (owner approved every piece; final check at 1280 + 1920)
