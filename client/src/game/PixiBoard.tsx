@@ -758,7 +758,8 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
     const { cone, patch } = shaftLight();
     for (const runs of [cone, patch]) {
       const g = new Graphics();
-      for (const r of runs) g.rect(r.x, r.y, r.w, r.h).fill({ color: r.color, alpha: r.alpha });
+      const mock = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('shaft') : null; // dev mock (board-ambience-per-theme): ?shaft=rrggbb tries another light colour
+      for (const r of runs) g.rect(r.x, r.y, r.w, r.h).fill({ color: mock ? parseInt(mock, 16) : r.color, alpha: r.alpha });
       g.blendMode = 'screen'; // brightens the room's own floor, never greys it
       g.tint = darken(0xffffff, dim);
       sprites.addChild(g);
