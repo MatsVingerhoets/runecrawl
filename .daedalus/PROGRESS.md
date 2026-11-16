@@ -4,6 +4,7 @@
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
 ## 2026-11-15 — `board-ambience-per-theme`: starter ideas agreed; blood drip (ToB) + water drip (CoX) built and shown, awaiting the verdict
+- 2026-11-16: owner "the new ones are better" → cobwebs v2 are FINAL. Ticket `board-ambience-per-theme`: everything built is approved (drips, critters, carvings, lights, entrance light, spores, cobwebs); open only: yes/no on crystals / blood stain / ripple (mock v3), captures at 1280 + 1920 × 950, then done.
 - 2026-11-16: retake for smaller webs (PROMPTS 295) INSTALLED (`scripts/cobweb-rd2.mjs`); owner must choose: v2 (small, sketchier — on the board now) or v1 (take 1 trimmed, "this is usable"; restore = `node scripts/cobweb-rd-install.mjs && npm run art:build`). Balance ≈ $4.22, next PROMPTS row 296.
 - 2026-11-16: owner "try option A" → RD's webs INSTALLED on the ToB board, trimmed to the corner (32 / 21 px) because the k_centroid shrink dissolved thin threads; shown `board-cobwebs-rd-v1.png`, awaiting the verdict. Balance ≈ $4.34, next PROMPTS row 295. Still unanswered: CoX wall-foot crystals, blood stain, water ripple (mock v3).
 - 2026-11-16: RD cobweb take on a real room (PROMPTS 294, $0.12; balance ≈ $4.35, next row 295): good web drawing, ~50 px each = too big; shown `cobwebs-rd-take1-v1.png`; waiting for the owner's choice (cut + shrink the RD webs into `ambience_web_*`, or a retake — ask). To cut: diff `tob-cobwebs-take1.png` against `tob-room-in.png`, four corner pieces.
