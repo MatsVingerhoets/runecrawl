@@ -41,6 +41,16 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
             ),
           )}
           {p.note && <span className="hud-sub hud-note">{p.note}</span>}
+          {p.frozen && (
+            // contract-04 (owner 2026-11-16): the room's own task stays on the card, chained and locked until the contract is done
+            <span className="hud-frozen" role="group" aria-label={`${p.frozen.title}: locked until the Blood Contract is done, progress kept`} title="Locked until the Blood Contract is done. Progress is kept.">
+              <span className="hud-frozen-task">
+                <span className="hud-title">{p.frozen.title}</span>
+                {p.frozen.lines.map((group, gi) => <span key={gi} className="hud-group hud-pick">{group.map((l, i) => <Line key={i} l={l} />)}</span>)}
+              </span>
+              <span className="hud-frozen-lock" aria-hidden />
+            </span>
+          )}
           {p.pet && (
             <span className="hud-group hud-pick" title={`The pet clears ${p.title} at once`}>
               <span className="hud-line hud-pet"><OsrsIcon item={p.pet} /><span className="hud-label">{p.pet} (pet)</span><span className="hud-count">0/1</span></span>

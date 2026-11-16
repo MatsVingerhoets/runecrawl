@@ -301,6 +301,11 @@ button.secondary:hover { background: #4a3826; }
 .hud-count { color: #ffb000; }
 .hud-line.is-done .hud-count { color: #a9b86a; }
 .hud-line.is-modified .hud-count { color: #ff8a65; }
+/* contract-04 (owner 2026-11-16): the frozen room task — dimmed, an iron chain above and below it, the padlock hanging on the upper chain (a chain across the lines hid a count: tried 2026-11-16) */
+.hud-frozen { position: relative; align-self: stretch; display: block; margin-top: 4px; padding: 16px 0;
+  background: url('/art/ui/ui_chain_01.png') left top / 24px 14px repeat-x, url('/art/ui/ui_chain_01.png') 12px bottom / 24px 14px repeat-x; image-rendering: pixelated; }
+.hud-frozen-task { display: flex; flex-direction: column; gap: 0; opacity: 0.45; }
+.hud-frozen-lock { position: absolute; right: 12px; top: 4px; width: 39px; height: 42px; z-index: 1; background: url('/art/ui/ui_padlock_01.png') 0 0 / 39px 42px no-repeat; }
 .hud-note { font-size: 18px; line-height: 20px; white-space: pre-line; }
 .hud-state { color: #a9b86a; }
 /* ca-05 (owner 2026-10-16): the room's CA bonus under the task, a pixel check box ticked once done */

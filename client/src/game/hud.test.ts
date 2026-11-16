@@ -103,12 +103,15 @@ describe('scoutedPlaque (room-types-14, owner option 1)', () => {
 });
 
 describe('plaqueFor under a Blood Contract (contract-04)', () => {
-  it('shows the contract instead of the room task, with what it froze and who cast it', () => {
-    const p = plaqueFor(view({ contract: { title: 'Kill Zulrah 250 times', have: 87, need: 250, lockedRoom: 'r1', by: 'Team Blue' } }));
-    expect(p).toMatchObject({ title: 'Blood Contract', lines: [[{ label: 'Kill Zulrah 250 times', count: '87/250', done: false }]] });
-    expect((p as { note: string }).note).toBe('Zombies is frozen, its progress is kept\nCast by Team Blue');
-    const hidden = plaqueFor(view({ contract: { title: 'Kill Zulrah 250 times', have: 0, need: 250, lockedRoom: null } }));
-    expect((hidden as { note: string }).note).toBe('Dungeon tasks are frozen');
+  it('shows the contract, who cast it, and the room task still there as the frozen part', () => {
+    const p = plaqueFor(view({ progress: { 'fishing bait': 3 }, contract: { title: 'Kill Zulrah 85 times', have: 31, need: 85, lockedRoom: 'r1', by: 'Team Blue' } })) as Extract<ReturnType<typeof plaqueFor>, { lines: unknown }>;
+    expect(p).toMatchObject({ title: 'Blood Contract', lines: [[{ label: 'Kill Zulrah 85 times', count: '31/85', done: false }]], note: 'Cast by Team Blue' });
+    expect(p.frozen).toEqual({ title: 'Zombies', lines: taskLines(view({ progress: { 'fishing bait': 3 } }), task).map((g) => g.map(({ checklist: _c, ...l }) => l)) }); // its kept progress, counts only
+  });
+  it('without a room task to freeze it says the dungeon tasks are frozen; no contract → the room task as usual', () => {
+    const bare = plaqueFor(view({ contract: { title: 'Kill Zulrah 85 times', have: 0, need: 85, lockedRoom: null } }, { task: undefined })) as { note?: string; frozen?: unknown };
+    expect(bare.note).toBe('Dungeon tasks are frozen');
+    expect(bare.frozen).toBeUndefined();
     expect(plaqueFor(view({ contract: null }))).toMatchObject({ title: 'Zombies' });
   });
 });
