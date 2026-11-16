@@ -1049,7 +1049,10 @@ export interface RoomLight {
   cy: number;
   /** the pool breathes (owner 2026-10-18, option B for the crypt): the radii grow by `grow` and the pool's alpha by `glow`, and
    *  back, once per `ms`, eased */
-  pulse?: { ms: number; grow: number; glow: number; beat?: 'heart' | 'flicker' | 'uneven'; to?: number };
+  pulse?: { ms: number; grow: number; glow: number; beat?: 'heart' | 'flicker' | 'uneven' | 'radiate'; to?: number };
+  /** the pool as light that falls off from its source instead of one flat disc: `bands` steps from `alpha` at the centre to
+   *  the pool's own alpha at its edge; `wave` (0–1) lets `crests` brighter rings travel outward with the `radiate` beat */
+  halo?: { bands: number; alpha: number; wave?: number; crests?: number };
 }
 /** How far the dark reaches past the room's walls (half a corridor), and in how many steps it fades out there. */
 export const LIGHT_FADE = GAP / 2;
@@ -1067,6 +1070,10 @@ export function lightStep(light: RoomLight, t: number): number {
     const p = (((t % light.pulse.ms) + light.pulse.ms) % light.pulse.ms) / light.pulse.ms;
     const bump = (at: number, w: number) => (Math.abs(p - at) < w ? Math.cos(((p - at) / w) * (Math.PI / 2)) ** 2 : 0);
     return Math.round(LIGHT_STEPS * Math.max(bump(HEART.lub, HEART.w), HEART.dub * bump(HEART.lub + HEART.gap, HEART.w)));
+  }
+  if (light.pulse.beat === 'radiate') { // a ramp, not a swing: the halo's crests only ever travel outward
+    const p = (((t % light.pulse.ms) + light.pulse.ms) % light.pulse.ms) / light.pulse.ms;
+    return Math.floor(LIGHT_STEPS * p) % LIGHT_STEPS;
   }
   if (light.pulse.beat === 'flicker' || light.pulse.beat === 'uneven') {
     // sums of whole-number waves, so the loop closes on itself: `flicker` is a fire's restless glow (a slow sway with two
@@ -1088,18 +1095,19 @@ const RINGS = [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62
 /** The Vault: a warm gold pool over the treasure in a brown-gold dusk (less dark than the crypt: gold lights a room); it
  *  shimmers, brightness more than size. */
 const VAULT_LIGHT: RoomLight = { dark: 0x160d02, rings: RINGS.map((r) => ({ reach: r.reach, alpha: r.alpha * 0.8 })), outer: 0.4, pool: { color: 0xffc840, alpha: 0.11 }, rx: 28, ry: 20, cy: 0.6, pulse: { ms: 2400, grow: 0.05, glow: 0.07 } };
-/** The Smith's Anvil: an orange forge-ember pool in a soot dark, flickering low like coals. */
-const ANVIL_LIGHT: RoomLight = { dark: 0x140803, rings: RINGS, outer: 0.5, pool: { color: 0xff7a1c, alpha: 0.12 }, rx: 26, ry: 20, cy: 0.6, pulse: { ms: 2400, grow: 0.08, glow: 0.06, beat: 'flicker' } };
-/** The Hall of Champions: warm torch-yellow, steady and bright, hardly any dark — a hall of honour, not a tomb. */
-const HALL_LIGHT: RoomLight = { dark: 0x140d04, rings: RINGS.map((r) => ({ reach: r.reach, alpha: r.alpha * 0.4 })), outer: 0.2, pool: { color: 0xffd070, alpha: 0.1 }, rx: 30, ry: 24, cy: 0.6 };
+/** The Hall of Champions: warm torchlight falling off from the trophy over the whole floor, the corners in a brown dusk — a
+ *  hall of honour, not a tomb. (A first, nearly dark-less version with one flat pool: owner 2026-11-16 "feels flat".) No
+ *  light for the Smith's Anvil (owner, same day: "does not need ambient light"). */
+const HALL_LIGHT: RoomLight = { dark: 0x140b03, rings: RINGS.map((r) => ({ reach: r.reach, alpha: r.alpha })), outer: 0.5, pool: { color: 0xffb840, alpha: 0.03 }, rx: 44, ry: 34, cy: 0.6, halo: { bands: 7, alpha: 0.32 }, pulse: { ms: 3600, grow: 0.06, glow: 0.03 } };
 /** The Joker's Room: a purple pool that slides to green and back on a lopsided swell, in a violet dark. */
 const JOKER_LIGHT: RoomLight = { dark: 0x10061a, rings: RINGS, outer: 0.5, pool: { color: 0xb04cff, alpha: 0.13 }, rx: 26, ry: 20, cy: 0.6, pulse: { ms: 2700, grow: 0.12, glow: 0.04, beat: 'uneven', to: 0x4cff7a } };
-/** The Ancient Portal: a pool in the portal's own colour (per board, per pair) in a cold dark, on a slow swell like its swirl. */
-const portalLight = (color: number): RoomLight => ({ dark: 0x06070c, rings: RINGS, outer: 0.5, pool: { color, alpha: 0.12 }, rx: 27, ry: 20, cy: 0.62, pulse: { ms: 4000, grow: 0.2, glow: 0.05 } });
+/** The Ancient Portal: it radiates — light in the portal's own colour (per board, per pair) falls off from the ring over the
+ *  floor, and brighter rings travel outward from it (owner 2026-11-16: "like it looks like they radiate the light"). */
+const portalLight = (color: number): RoomLight => ({ dark: 0x06070c, rings: RINGS, outer: 0.5, pool: { color, alpha: 0.03 }, rx: 44, ry: 34, cy: 0.5, halo: { bands: 9, alpha: 0.34, wave: 0.45, crests: 2 }, pulse: { ms: 3200, grow: 0, glow: 0, beat: 'radiate' } });
 export const PORTAL_LIGHT_COLOR: Record<LabyrinthTheme, readonly [number, number]> = { toa: [0xd9a05a, 0x40d8c8], cox: [0x60f090, 0xffc840], tob: [0xd03040, 0xff9a30] };
 export const ROOM_LIGHT: Readonly<Record<string, RoomLight>> = {
   content_crypt_01: CRYPT_LIGHT, content_crypt_02: CRYPT_LIGHT, content_shrine_f00: SHRINE_LIGHT, content_shrine_01: SHRINE_LIGHT, content_altar_01: ALTAR_LIGHT,
-  content_vault_02: VAULT_LIGHT, content_anvil_01: ANVIL_LIGHT, content_anvil_02: ANVIL_LIGHT, content_anvil_03: ANVIL_LIGHT, content_anvil_04: ANVIL_LIGHT,
+  content_vault_02: VAULT_LIGHT,
   content_hall_01: HALL_LIGHT, content_joker_f00: JOKER_LIGHT, content_joker_01: JOKER_LIGHT,
   ...Object.fromEntries((['toa', 'cox', 'tob'] as const).flatMap((t) => [0, 1].map((pair) => [ancientPortalFrames(t, pair)[0]!, portalLight(PORTAL_LIGHT_COLOR[t][pair]!)]))),
 };
@@ -1115,7 +1123,13 @@ export function roomLight(light: RoomLight, p: Rect, step = 0, doors: Doors = AL
   const pool = { color: two && k >= 0.5 ? light.pulse!.to! : light.pool.color, alpha: two ? Math.round(base * Math.abs(1 - 2 * k) * 1000) / 1000 : base };
   const at = (x: number, y: number): { color: number; alpha: number } => {
     const d = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry);
-    if (d < light.rings[0]!.reach) return pool;
+    if (d < light.rings[0]!.reach) {
+      const h = light.halo;
+      if (!h) return pool;
+      const mid = (Math.floor((d / light.rings[0]!.reach) * h.bands) + 0.5) / h.bands; // the band's middle, 0 centre … 1 edge
+      const crest = h.wave ? 1 + h.wave * Math.cos(2 * Math.PI * (mid * (h.crests ?? 1) - k)) : 1;
+      return { color: pool.color, alpha: Math.round((pool.alpha + (h.alpha - pool.alpha) * (1 - mid) ** 1.5) * crest * 1000) / 1000 };
+    }
     const ring = light.rings.find((r) => d < r.reach);
     return { color: light.dark, alpha: ring ? ring.alpha : light.outer };
   };

@@ -525,24 +525,27 @@ describe('the other special rooms\' lights (room-ambient-light)', () => {
   const rgb = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255] as const;
   const lit = (kind: string, name: string) => configParts(resolveContent({ kind } as never, [name], 'Room')).find((p) => p.name === name)!;
   it('every special room sprite lights its room', () => {
-    for (const [kind, name] of [['vault', 'content_vault_02'], ['anvil', 'content_anvil_04'], ['hall', 'content_hall_01'], ['joker', 'content_joker_f00'], ['joker', 'content_joker_01']] as const) expect(lit(kind, name).light, name).toBe(true);
-    for (const n of ['content_anvil_01', 'content_anvil_02', 'content_anvil_03']) expect(ROOM_LIGHT[n]).toBe(ROOM_LIGHT.content_anvil_04);
+    for (const [kind, name] of [['vault', 'content_vault_02'], ['hall', 'content_hall_01'], ['joker', 'content_joker_f00'], ['joker', 'content_joker_01']] as const) expect(lit(kind, name).light, name).toBe(true);
+    for (const n of ['content_anvil_01', 'content_anvil_02', 'content_anvil_03', 'content_anvil_04']) expect(ROOM_LIGHT[n], n).toBeUndefined(); // owner: the anvil "does not need ambient light"
+    expect(lit('anvil', 'content_anvil_04').light).toBeUndefined();
   });
-  it('each has its own colour: gold vault, orange anvil, yellow hall, purple-to-green joker', () => {
+  it('each has its own colour: gold vault, yellow hall, purple-to-green joker', () => {
     const [vr, vg, vb] = rgb(ROOM_LIGHT.content_vault_02!.pool.color); expect(vr).toBeGreaterThan(vg); expect(vg).toBeGreaterThan(vb * 2);
-    const [ar, ag, ab] = rgb(ROOM_LIGHT.content_anvil_04!.pool.color); expect(ar).toBeGreaterThan(ag * 1.5); expect(ag).toBeGreaterThan(ab);
     const joker = ROOM_LIGHT.content_joker_f00!, [jr, jg, jb] = rgb(joker.pool.color), [tr, tg, tb] = rgb(joker.pulse!.to!);
     expect(Math.min(jr, jb)).toBeGreaterThan(jg); expect(tg).toBeGreaterThan(Math.max(tr, tb));
-    expect(new Set(Object.values(ROOM_LIGHT).map((l) => l.pool.color)).size).toBeGreaterThanOrEqual(12);
+    expect(new Set(Object.values(ROOM_LIGHT).map((l) => l.pool.color)).size).toBeGreaterThanOrEqual(11);
   });
-  it('the Hall of Champions is steady and bright: no pulse, the least dark of all', () => {
-    const hall = ROOM_LIGHT.content_hall_01!;
-    expect(hall.pulse).toBeUndefined();
-    expect(lightStep(hall, 1234)).toBe(0);
-    for (const l of Object.values(ROOM_LIGHT)) expect(hall.outer).toBeLessThanOrEqual(l.outer);
+  it('the Hall of Champions has depth: torchlight falling off band by band from the trophy (owner: one flat pool "feels flat")', () => {
+    const hall = ROOM_LIGHT.content_hall_01!, part = lit('hall', 'content_hall_01');
+    const runs = roomLight(hall, part), cy = Math.round(part.y + part.h * hall.cy), cx = part.x + part.w / 2;
+    const along = Array.from({ length: hall.rx }, (_, k) => runs.find((r) => r.y === cy && cx + k >= r.x && cx + k < r.x + r.w)!);
+    expect(along.every((r) => r.color === hall.pool.color)).toBe(true);
+    for (let k = 1; k < along.length; k++) expect(along[k]!.alpha).toBeLessThanOrEqual(along[k - 1]!.alpha);
+    expect(new Set(along.map((r) => r.alpha)).size).toBe(hall.halo!.bands);
+    expect(along[0]!.alpha).toBeGreaterThan(along.at(-1)!.alpha * 3);
   });
   it('the flicker and the uneven swell loop without a seam and never jump', () => {
-    for (const name of ['content_anvil_04', 'content_joker_f00']) {
+    for (const name of ['content_joker_f00']) {
       const l = ROOM_LIGHT[name]!, ms = l.pulse!.ms;
       expect(lightStep(l, ms)).toBe(lightStep(l, 0));
       expect(lightStep(l, ms * 2 + 500)).toBe(lightStep(l, 500));
@@ -565,13 +568,33 @@ describe('the other special rooms\' lights (room-ambient-light)', () => {
     for (const t of ['toa', 'cox', 'tob'] as const) for (const pair of [0, 1]) {
       const l = ROOM_LIGHT[ancientPortalFrames(t, pair)[0]!]!;
       expect(l.pool.color).toBe(PORTAL_LIGHT_COLOR[t][pair]);
-      expect(l.pulse!.ms).toBeGreaterThanOrEqual(3000); // slow, like the swirl
       colours.add(l.pool.color);
     }
     expect(colours.size).toBe(6);
-    const p = portalPart(undefined, undefined, ancientPortalFrames('toa'));
-    const runs = roomLight(ROOM_LIGHT[p.name]!, p);
-    expect(runs.some((r) => r.color === PORTAL_LIGHT_COLOR.toa[0] && r.y === Math.round(PORTAL_CENTRE.y + 8))).toBe(true); // the pool sits under the ring
+  });
+  it('a portal radiates: the light falls off from the ring and its crests only travel outward, in a seamless loop', () => {
+    const p = portalPart(undefined, undefined, ancientPortalFrames('toa')), l = ROOM_LIGHT[p.name]!, colour = PORTAL_LIGHT_COLOR.toa[0];
+    expect(l.pulse!.beat).toBe('radiate');
+    const cx = p.x + p.w / 2, cy = Math.round(p.y + p.h * l.cy);
+    expect(Math.abs(cy - PORTAL_CENTRE.y)).toBeLessThanOrEqual(1); // centred on the ring
+    const row = (step: number) => { const runs = roomLight(l, p, step); return Array.from({ length: l.rx }, (_, k) => runs.find((r) => r.y === cy && cx + k >= r.x && cx + k < r.x + r.w)!); };
+    const rest = row(0);
+    expect(rest.every((r) => r.color === colour)).toBe(true);
+    expect(rest[0]!.alpha).toBeGreaterThan(rest.at(-1)!.alpha * 3); // bright at the ring, faint at the edge
+    // the ramp: 0 … LIGHT_STEPS-1, then round again, one step at a time
+    const steps = Array.from({ length: 200 }, (_, k) => lightStep(l, (k * l.pulse!.ms) / 200));
+    for (let k = 1; k < steps.length; k++) expect(steps[k]! - steps[k - 1]!).toBeGreaterThanOrEqual(0);
+    expect(steps[0]).toBe(0);
+    expect(Math.max(...steps)).toBe(LIGHT_STEPS - 1);
+    expect(lightStep(l, l.pulse!.ms)).toBe(0);
+    // seamless: one step past the last frame is the first again
+    const edge = (step: number) => row(step).map((r) => r.alpha);
+    const a = edge(LIGHT_STEPS - 1), b = edge(0);
+    expect(Math.max(...a.map((v, k) => Math.abs(v - b[k]!)))).toBeLessThan(0.03);
+    // outward: a quarter loop later the brightening has moved to bands further from the ring
+    const gain = (from: number, to: number) => { const x = edge(from), y = edge(to); return x.map((v, k) => y[k]! - v); };
+    const g = gain(0, LIGHT_STEPS / 4), brightest = g.indexOf(Math.max(...g)), g2 = gain(LIGHT_STEPS / 4, LIGHT_STEPS / 2), brightest2 = g2.indexOf(Math.max(...g2));
+    expect(brightest2).toBeGreaterThan(brightest);
   });
 });
 describe('room light (crypt-06)', () => {

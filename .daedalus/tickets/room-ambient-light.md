@@ -60,3 +60,9 @@ Acceptance criteria:
 - `/preview?scene=special` now has a second row (anvil, joker, both portal colours). Pictures: `client/public/art/lights-all-left-v1.png`, `lights-all-right-v1.png`.
 - Checked at 1280 × 800 and 1920 × 950. Full suite 772 green. Lint: the same 30 errors as before this work, none in the changed lines.
 - Still open: a hero standing in a lit room, reduced motion with the OS setting on, smoothness on a full real board.
+- **Owner verdict 2026-11-16:** "i would like for the portals like it looks like they radiate the light. and this room [Hall of Champions] feels flat. also the anvil does not need ambient light, the rest is approved" → **approved: Blood Altar, Vault, Joker** (shrine earlier). Reworked, awaiting the OK:
+  - **Ancient Portal:** new `RoomLight.halo` (the pool falls off band by band from its source) + `beat: 'radiate'` (a ramp, so two brighter crests travel outward only); rx 44 / ry 34, centred on the ring.
+  - **Hall of Champions:** the flat pool replaced by a 7-band torchlight halo over the floor (`0xffb840`, 0.32 at the trophy), corners at the crypt's dark, a slow 3.6 s swell.
+  - **Smith's Anvil:** light removed (no `ROOM_LIGHT` key; the test pins that). The `flicker` beat stays in `lightStep`, unused.
+- Picture: `client/public/art/lights-all-right-v2.png`.
+
