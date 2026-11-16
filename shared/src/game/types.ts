@@ -222,6 +222,9 @@ export interface TeamState {
   traps: RoomId[];
   /** room-types-07: rooms whose rival Bait Chest this team beat or blocked (it never catches the team there again). */
   baited: RoomId[];
+  /** sys-09: each member's last reported kill count per boss this event (`killSeenKey` → Dink's `extra.count`); a kill
+   *  message is worth the increase since then (`killIncrease`), never the total. */
+  killSeen: Record<string, number>;
 }
 
 export interface RoomIntel {

@@ -47,6 +47,7 @@ export function initialState(board: Board): TeamState {
     ca: { roomBonus: [], halls: {}, doors: [] },
     traps: [],
     baited: [],
+    killSeen: {},
   };
 }
 

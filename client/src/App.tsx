@@ -496,6 +496,7 @@ export function App() {
               <p>In RuneLite, open the "Dink for Discord" plugin and paste this as the Primary Webhook URL. Keep it private: it identifies you.</p>
               <code>{me.dinkWebhookUrl}</code>
               <p>Turn on these notifiers: Loot (Min Loot Value 0, with Include Clue Loot on), Kill Count and Combat Achievements.</p>
+              <p>Under Kill Count, set "Kill Count Interval" to 1 (Dink's default is 50) and leave "Personal Best" on, so every kill is reported.</p>
               <p>In the OSRS settings, turn on "Combat Achievement Tasks – Repeat completion", so a task you already own still counts here.</p>
             </div>
           </details>

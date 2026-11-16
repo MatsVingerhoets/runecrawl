@@ -1,8 +1,8 @@
 ---
 title: Add the Blood Contract task pool
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-11-16
 ---
 
 **Goal:** A curated, validated, configurable pool of Blood Contract tasks from which the server draws 3 distinct offers deterministically.

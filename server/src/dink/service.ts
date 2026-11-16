@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { and, eq, gt } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { pouchRewardOn, routeProgress, seededRng, type TeamState, type Tracker } from '@runecrawl/shared';
+import { killIncrease, killItem, killSeenKey, pouchRewardOn, routeProgress, seededRng, type TeamState, type Tracker } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { grantRoomRewards } from '../game/rewardLog.js';
 import { withTeamStates, type GameContext } from '../game/service.js';
-import type { DinkLoot } from './parse.js';
+import type { DinkKill, DinkLoot } from './parse.js';
 
 export interface DropOutcome {
   /** Items that advanced a tracker (room task, encounter, contract, trial — sys-10). */
@@ -39,9 +39,18 @@ export const dinkHash = (body: unknown): string => createHash('sha256').update(J
  * and records every counted item with its tracker: state and drop rows in one transaction, under the team lock.
  * The same body from the same team inside `rules.dink.replayWindowSeconds` is a Dink retry and changes nothing.
  */
-export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot: DinkLoot, raw: Record<string, unknown>, hash: string | null = null): Promise<DropOutcome> {
+export async function recordLoot(
+  db: Db,
+  ctx: GameContext,
+  userId: string,
+  loot: DinkLoot,
+  raw: Record<string, unknown>,
+  hash: string | null = null,
+  /** sys-09: works the units out from the team's state under its lock (a kill's worth depends on the last count seen). */
+  prepare?: (state: TeamState) => { state: TeamState; items: DinkLoot['items'] },
+): Promise<DropOutcome> {
   const r = await withTeamStates(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
-    const state = get(ctx.team.id);
+    let state = get(ctx.team.id);
     const empty = { counted: [], ignored: [], reasons: {}, roomDone: state.currentRoomDone, reward: false, state };
     if (hash && ctx.rules.dink.replayWindowSeconds > 0) {
       const since = new Date(Date.now() - ctx.rules.dink.replayWindowSeconds * 1000);
@@ -52,10 +61,17 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
         .limit(1);
       if (seen.length) return { ok: true, value: { ...empty, replay: true } };
     }
+    let items = loot.items;
+    if (prepare) {
+      const prepared = prepare(state);
+      if (prepared.state !== state) set(ctx.team.id, prepared.state); // the new baseline is kept even when no task wanted the kill
+      state = prepared.state;
+      items = prepared.items;
+    }
     const routed = routeProgress(
       ctx.board,
       state,
-      loot.items.map((i) => ({ item: i.name, quantity: i.quantity, ...(i.priceEach !== null ? { value: i.priceEach * i.quantity } : {}) })),
+      items.map((i) => ({ item: i.name, quantity: i.quantity, ...(i.priceEach !== null ? { value: i.priceEach * i.quantity } : {}) })),
       ctx.rules,
     );
     const counted = routed.counted.map((c) => ({ name: c.item, quantity: c.quantity, tracker: c.tracker }));
@@ -95,7 +111,7 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
           userId,
           tileId: rewarded.state.currentRoom,
           itemName: i.item,
-          quantity: loot.items.find((x) => x.name === i.item)?.quantity ?? 1,
+          quantity: items.find((x) => x.name === i.item)?.quantity ?? 1,
           source: 'dink' as const,
           status: 'ignored' as const,
           npc: loot.source,
@@ -109,4 +125,19 @@ export async function recordLoot(db: Db, ctx: GameContext, userId: string, loot:
   });
   if (!r.ok) throw new Error(r.reason); // the callback never rejects
   return r.value;
+}
+
+/**
+ * A Dink `KILL_COUNT` as task progress (sys-09): the kill is one unit `kill:<boss>` worth the increase of this player's
+ * count since their last message this event (`killIncrease`), routed like a drop. The player's new count is saved even
+ * when no task wanted the kill, so a later kill task never counts the kills made in between.
+ */
+export async function recordKill(db: Db, ctx: GameContext, userId: string, kill: DinkKill, raw: Record<string, unknown>, hash: string | null = null): Promise<DropOutcome> {
+  const item = killItem(kill.boss);
+  return recordLoot(db, ctx, userId, { type: 'LOOT', playerName: kill.playerName, source: kill.boss, items: [] }, raw, hash, (state) => {
+    const key = killSeenKey(userId, kill.boss);
+    const { add, seen } = killIncrease(state.killSeen[key], kill.count);
+    const next = seen === undefined || seen === state.killSeen[key] ? state : { ...state, killSeen: { ...state.killSeen, [key]: seen } };
+    return { state: next, items: add > 0 ? [{ name: item, quantity: add, id: null, priceEach: null }] : [] };
+  });
 }

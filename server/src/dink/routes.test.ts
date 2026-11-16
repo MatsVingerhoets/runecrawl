@@ -9,7 +9,7 @@ import kill from './fixtures/kill-count.json' with { type: 'json' };
 import lootFixture from './fixtures/loot.json' with { type: 'json' };
 import { placeholderBoard } from '../game/boards/placeholder.js';
 import { countTaskRoom, firstTaskNeighbour } from '../game/boards/probe.js';
-import { caById, norm } from '@runecrawl/shared';
+import { caById, killTask, norm } from '@runecrawl/shared';
 
 const handle: DbHandle | null = await initDb();
 
@@ -233,10 +233,36 @@ describe.skipIf(!handle)('Dink webhook', () => {
     await db.update(schema.events).set({ rules: {} }).where(eq(schema.events.id, eventId));
   });
 
+  it('a kill counts for a kill task by the increase of the player\'s count, never the total (sys-09)', async () => {
+    const db = handle!.db;
+    const stateOf = async () => (await db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!.state;
+    const before = await stateOf();
+    // a Blood Contract on Zulrah stands in for any kill task: the router sends kills there first
+    await db.update(schema.teamState).set({ state: { ...before, killSeen: {}, contract: { id: 'c-kill', task: killTask('Kill 8 Zulrah', 'Zulrah', 8), progress: {}, lockedRoom: null, by: 'rival' } } }).where(eq(schema.teamState.teamId, teamId));
+    const zulrah = (count: number | undefined) => ({ type: 'KILL_COUNT', playerName: 'TheMatss', extra: { boss: 'Zulrah', ...(count === undefined ? {} : { count }) } });
+    const post = async (body: unknown) => (await app.inject({ method: 'POST', url: url(), payload: body })).json();
+    // the first message is 1 kill, whatever the total says
+    expect(await post(zulrah(1500))).toMatchObject({ counted: [{ name: 'kill:Zulrah', quantity: 1, tracker: 'contract' }] });
+    expect((await stateOf()).contract!.progress).toEqual({ 'kill:zulrah': 1 });
+    // a Dink retry of the same message adds nothing
+    expect((await post(zulrah(1500))).counted).toBeUndefined();
+    // the next kill adds 1; a kill-count interval of 5 adds 5
+    expect(await post(zulrah(1501))).toMatchObject({ counted: [{ quantity: 1 }] });
+    expect(await post(zulrah(1506))).toMatchObject({ counted: [{ quantity: 5 }] });
+    expect((await stateOf()).contract!.progress).toEqual({ 'kill:zulrah': 7 });
+    // another boss: nothing counted, but its count is remembered so a later task never gets the kills in between
+    expect((await post({ type: 'KILL_COUNT', playerName: 'TheMatss', extra: { boss: 'Vorkath', count: 12 } })).counted).toBeUndefined();
+    const seen = (await stateOf()).killSeen;
+    expect(Object.entries(seen).map(([k, v]) => [k.split('|')[1], v]).sort()).toEqual([['vorkath', 12], ['zulrah', 1506]]);
+    expect((await db.select().from(schema.drops).where(eq(schema.drops.teamId, teamId))).filter((d) => d.itemName === 'kill:Zulrah').map((d) => [d.quantity, d.tracker, d.npc])).toEqual([[1, 'contract', 'Zulrah'], [1, 'contract', 'Zulrah'], [5, 'contract', 'Zulrah']]);
+    await db.update(schema.teamState).set({ state: { ...(await stateOf()), contract: null } }).where(eq(schema.teamState.teamId, teamId));
+  });
+
   it('ignores drops outside the event window', async () => {
     await handle!.db.update(schema.events).set({ endsAt: new Date(Date.now() - 1000) }).where(eq(schema.events.id, eventId));
     expect((await app.inject({ method: 'POST', url: url(), payload: loot })).json()).toEqual({ ignored: 'outside the event window' });
     expect((await app.inject({ method: 'POST', url: url(), payload: ca })).json()).toEqual({ ignored: 'outside the event window' });
+    expect((await app.inject({ method: 'POST', url: url(), payload: kill })).json()).toEqual({ ignored: 'outside the event window' });
     await handle!.db.update(schema.events).set({ endsAt: null, startsAt: new Date(Date.now() + 60_000) }).where(eq(schema.events.id, eventId));
     expect((await app.inject({ method: 'POST', url: url(), payload: loot })).json()).toEqual({ ignored: 'outside the event window' });
   });

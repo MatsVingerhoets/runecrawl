@@ -4,7 +4,7 @@ import { schema, type Db } from '../db/index.js';
 import { recordCaCompletion } from '../game/ca/service.js';
 import { contextForUser } from '../game/service.js';
 import { parseDinkPayload, sameRsn } from './parse.js';
-import { dinkHash, recordLoot, withinEventWindow } from './service.js';
+import { dinkHash, recordKill, recordLoot, withinEventWindow } from './service.js';
 
 /**
  * Dink posts multipart/form-data (`payload_json` + optional `file` screenshot) or plain JSON.
@@ -70,7 +70,24 @@ export async function dinkRoutes(app: FastifyInstance, opts: { db: Db }): Promis
         req.log.info({ team: ctx.team.id, ca: outcome.counted }, 'dink: combat achievement completed');
         app.live.broadcast({ type: 'update', eventId: ctx.event.id });
       }
-      return { ca: outcome.counted, duplicates: outcome.duplicates, ...(outcome.bonus.length ? { bonus: outcome.bonus } : {}), ...(outcome.hall.length ? { hall: outcome.hall } : {}) };
+      // sys-09: the same kill is also task progress (a kill task in the room, a Blood Contract) — worth the increase of
+      // this player's count, never the total. A Dink retry adds nothing: its count is no higher than the one already seen
+      // (and a counted kill's drop row carries the hash, like loot).
+      let kills: Awaited<ReturnType<typeof recordKill>> | null = null;
+      if (parsed.kind === 'kill') {
+        kills = await recordKill(db, ctx, user.id, parsed.kill, { ...raw, type: 'KILL_COUNT' }, dinkHash(body));
+        if (kills.counted.length) {
+          req.log.info({ team: ctx.team.id, kill: kills.counted }, 'dink: kill counted');
+          app.live.broadcast({ type: 'update', eventId: ctx.event.id });
+        }
+      }
+      return {
+        ca: outcome.counted,
+        duplicates: outcome.duplicates,
+        ...(outcome.bonus.length ? { bonus: outcome.bonus } : {}),
+        ...(outcome.hall.length ? { hall: outcome.hall } : {}),
+        ...(kills?.counted.length ? { counted: kills.counted, roomDone: kills.roomDone, reward: kills.reward } : {}),
+      };
     }
 
     const raw = { ...(req.isMultipart() ? {} : (req.body as Record<string, unknown>)), type: 'LOOT', playerName: parsed.loot.playerName, items: parsed.loot.items, source: parsed.loot.source };
