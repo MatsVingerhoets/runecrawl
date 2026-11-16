@@ -12480,7 +12480,7 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's own web (PROMPTS 294, drawn into a real room), cut out and trimmed to the 32 px nearest the floor corner, not resampled (scripts/cobweb-rd-cut.mjs + cobweb-rd-install.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's small web from its second take (PROMPTS 295, drawn into a real room), cut out by colour, the whole web, not resampled (scripts/cobweb-rd2.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
     },
     {
       "name": "ambience_web_a_tr",
@@ -12489,7 +12489,7 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's own web (PROMPTS 294, drawn into a real room), cut out and trimmed to the 32 px nearest the floor corner, not resampled (scripts/cobweb-rd-cut.mjs + cobweb-rd-install.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's small web from its second take (PROMPTS 295, drawn into a real room), cut out by colour, the whole web, not resampled (scripts/cobweb-rd2.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
     },
     {
       "name": "ambience_web_a_bl",
@@ -12498,7 +12498,7 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's own web (PROMPTS 294, drawn into a real room), cut out and trimmed to the 32 px nearest the floor corner, not resampled (scripts/cobweb-rd-cut.mjs + cobweb-rd-install.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's small web from its second take (PROMPTS 295, drawn into a real room), cut out by colour, the whole web, not resampled (scripts/cobweb-rd2.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
     },
     {
       "name": "ambience_web_a_br",
@@ -12507,7 +12507,7 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's own web (PROMPTS 294, drawn into a real room), cut out and trimmed to the 32 px nearest the floor corner, not resampled (scripts/cobweb-rd-cut.mjs + cobweb-rd-install.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's small web from its second take (PROMPTS 295, drawn into a real room), cut out by colour, the whole web, not resampled (scripts/cobweb-rd2.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
     },
     {
       "name": "ambience_web_b_tl",
@@ -12516,7 +12516,7 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's own web (PROMPTS 294, drawn into a real room), cut out and trimmed to the 21 px nearest the floor corner, not resampled (scripts/cobweb-rd-cut.mjs + cobweb-rd-install.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's small web from its second take (PROMPTS 295, drawn into a real room), cut out by colour, its 15 px nearest the corner, not resampled (scripts/cobweb-rd2.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
     },
     {
       "name": "ambience_web_b_tr",
@@ -12525,7 +12525,7 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's own web (PROMPTS 294, drawn into a real room), cut out and trimmed to the 21 px nearest the floor corner, not resampled (scripts/cobweb-rd-cut.mjs + cobweb-rd-install.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's small web from its second take (PROMPTS 295, drawn into a real room), cut out by colour, its 15 px nearest the corner, not resampled (scripts/cobweb-rd2.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
     },
     {
       "name": "ambience_web_b_bl",
@@ -12534,7 +12534,7 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's own web (PROMPTS 294, drawn into a real room), cut out and trimmed to the 21 px nearest the floor corner, not resampled (scripts/cobweb-rd-cut.mjs + cobweb-rd-install.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's small web from its second take (PROMPTS 295, drawn into a real room), cut out by colour, its 15 px nearest the corner, not resampled (scripts/cobweb-rd2.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
     },
     {
       "name": "ambience_web_b_br",
@@ -12543,7 +12543,7 @@
       "h": 32,
       "scale": 1,
       "optional": true,
-      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's own web (PROMPTS 294, drawn into a real room), cut out and trimmed to the 21 px nearest the floor corner, not resampled (scripts/cobweb-rd-cut.mjs + cobweb-rd-install.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's small web from its second take (PROMPTS 295, drawn into a real room), cut out by colour, its 15 px nearest the corner, not resampled (scripts/cobweb-rd2.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
     },
     {
       "name": "ambience_scarab_n0",
