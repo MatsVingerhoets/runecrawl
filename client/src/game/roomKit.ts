@@ -1192,6 +1192,19 @@ export function sconceParts(key: string, available: readonly string[], doors: Do
 }
 /** The sconce's glow: stepped warm rings round its flame (pixel art, no gradient), over the wall and the floor's top edge. */
 export const SCONCE_GLOW = { color: 0xffa040, cy: 6, rings: [{ r: 7, alpha: 0.26 }, { r: 13, alpha: 0.16 }, { r: 20, alpha: 0.09 }, { r: 28, alpha: 0.04 }] } as const;
+/** board-ambience-per-theme (owner 2026-11-16: cobwebs "in all corners", then "it should vary per room, semi random"): a ToB
+ *  room's corner cobwebs. Each floor corner decides for itself from the room's key: nothing (9 in 20), the big web (6 in 20) or
+ *  the small one (5 in 20) — so rooms have none to four, in any mix. Drawn in their own pale colour, over the floor. */
+export const COBWEB = { size: 20, none: 9, big: 6, of: 20 } as const;
+export const COBWEB_ART = (['a', 'b'] as const).flatMap((v) => (['tl', 'tr', 'bl', 'br'] as const).map((c) => `ambience_web_${v}_${c}`));
+export function cobwebParts(key: string): Part[] {
+  const F = FLOOR_RECT, S = COBWEB.size;
+  return (['tl', 'tr', 'bl', 'br'] as const).flatMap((c, i): Part[] => {
+    const h = hash(`${key}:web:${i}`) % COBWEB.of;
+    if (h < COBWEB.none) return [];
+    return [{ name: `ambience_web_${h < COBWEB.none + COBWEB.big ? 'a' : 'b'}_${c}`, x: c[1] === 'l' ? F.x : F.x + F.w - S, y: c[0] === 't' ? F.y : F.y + F.h - S, w: S, h: S, layer: 'overlay', untinted: true }];
+  });
+}
 /** board-ambience-per-theme: the wall light per board — ToA the torch (tinted with the wall), ToB a purple flame, CoX a green
  *  crystal; the last two carry the board's stone tint in their pixels and are drawn untinted, with their own glow colour. */
 const sconceOf = (t: string) => Array.from({ length: 8 }, (_, i) => `ambience_sconce_${t}_f0${i}`);

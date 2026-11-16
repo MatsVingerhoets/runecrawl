@@ -718,3 +718,23 @@ describe('board-ambience-per-theme: the wall light per board', () => {
   });
 });
 
+describe('board-ambience-per-theme: ToB corner cobwebs vary per room', () => {
+  it('each corner decides for itself: rooms have none to four webs, big and small mixed, always inside the floor corners', async () => {
+    const { cobwebParts, COBWEB, COBWEB_ART, FLOOR_RECT: F } = await import('./roomKit');
+    const counts = new Map<number, number>(); let big = 0, small = 0;
+    for (let i = 0; i < 600; i++) {
+      const parts = cobwebParts(`tob:room-${i}`);
+      counts.set(parts.length, (counts.get(parts.length) ?? 0) + 1);
+      for (const p of parts) {
+        expect(COBWEB_ART).toContain(p.name); expect(p.untinted).toBe(true);
+        expect([F.x, F.x + F.w - COBWEB.size]).toContain(p.x); expect([F.y, F.y + F.h - COBWEB.size]).toContain(p.y);
+        expect(p.name.endsWith(`${p.y === F.y ? 't' : 'b'}${p.x === F.x ? 'l' : 'r'}`)).toBe(true);
+        if (p.name.includes('_a_')) big++; else small++;
+      }
+      expect(cobwebParts(`tob:room-${i}`)).toEqual(parts); // stable per room
+    }
+    for (const n of [0, 1, 2, 3, 4]) expect(counts.get(n) ?? 0).toBeGreaterThan(0);
+    expect(big).toBeGreaterThan(small * 0.8); expect(small).toBeGreaterThan(big * 0.5);
+  });
+});
+

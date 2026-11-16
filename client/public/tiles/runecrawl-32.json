@@ -33700,10 +33700,170 @@
     "h": 20
    }
   },
-  "ui_marker_oneway_01": {
+  "ambience_web_a_tl": {
    "frame": {
     "x": 887,
     "y": 6059,
+    "w": 20,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 20
+   }
+  },
+  "ambience_web_a_tr": {
+   "frame": {
+    "x": 839,
+    "y": 6061,
+    "w": 20,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 20
+   }
+  },
+  "ambience_web_a_bl": {
+   "frame": {
+    "x": 608,
+    "y": 6062,
+    "w": 20,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 20
+   }
+  },
+  "ambience_web_a_br": {
+   "frame": {
+    "x": 629,
+    "y": 6062,
+    "w": 20,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 20
+   }
+  },
+  "ambience_web_b_tl": {
+   "frame": {
+    "x": 650,
+    "y": 6062,
+    "w": 20,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 20
+   }
+  },
+  "ambience_web_b_tr": {
+   "frame": {
+    "x": 671,
+    "y": 6062,
+    "w": 20,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 20
+   }
+  },
+  "ambience_web_b_bl": {
+   "frame": {
+    "x": 692,
+    "y": 6062,
+    "w": 20,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 20
+   }
+  },
+  "ambience_web_b_br": {
+   "frame": {
+    "x": 713,
+    "y": 6062,
+    "w": 20,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 20
+   }
+  },
+  "ui_marker_oneway_01": {
+   "frame": {
+    "x": 1003,
+    "y": 6075,
     "w": 20,
     "h": 18
    },
@@ -33742,8 +33902,8 @@
   },
   "wall_bottom_01": {
    "frame": {
-    "x": 608,
-    "y": 6079,
+    "x": 487,
+    "y": 6083,
     "w": 128,
     "h": 16
    },
@@ -33761,26 +33921,6 @@
    }
   },
   "corridor_transition_top_01": {
-   "frame": {
-    "x": 487,
-    "y": 6081,
-    "w": 80,
-    "h": 16
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 80,
-    "h": 16
-   },
-   "sourceSize": {
-    "w": 80,
-    "h": 16
-   }
-  },
-  "corridor_transition_bottom_01": {
    "frame": {
     "x": 887,
     "y": 6082,
@@ -33800,10 +33940,30 @@
     "h": 16
    }
   },
+  "corridor_transition_bottom_01": {
+   "frame": {
+    "x": 616,
+    "y": 6083,
+    "w": 80,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 16
+   }
+  },
   "door_bottom_01": {
    "frame": {
-    "x": 968,
-    "y": 6081,
+    "x": 734,
+    "y": 6082,
     "w": 48,
     "h": 16
    },
@@ -33822,8 +33982,8 @@
   },
   "corner_bl_01": {
    "frame": {
-    "x": 839,
-    "y": 6061,
+    "x": 860,
+    "y": 6079,
     "w": 16,
     "h": 16
    },
@@ -33842,8 +34002,8 @@
   },
   "corner_br_01": {
    "frame": {
-    "x": 839,
-    "y": 6078,
+    "x": 968,
+    "y": 6081,
     "w": 16,
     "h": 16
    },
@@ -33862,8 +34022,8 @@
   },
   "ambience_scarab_n0": {
    "frame": {
-    "x": 737,
-    "y": 6079,
+    "x": 985,
+    "y": 6081,
     "w": 9,
     "h": 9
    },
@@ -33882,8 +34042,8 @@
   },
   "ambience_scarab_n1": {
    "frame": {
-    "x": 747,
-    "y": 6079,
+    "x": 839,
+    "y": 6082,
     "w": 9,
     "h": 9
    },
@@ -33902,8 +34062,8 @@
   },
   "ambience_scarab_d0": {
    "frame": {
-    "x": 856,
-    "y": 6079,
+    "x": 849,
+    "y": 6082,
     "w": 9,
     "h": 9
    },
@@ -33922,8 +34082,8 @@
   },
   "ambience_scarab_d1": {
    "frame": {
-    "x": 866,
-    "y": 6079,
+    "x": 697,
+    "y": 6083,
     "w": 9,
     "h": 9
    },
@@ -33942,8 +34102,8 @@
   },
   "ambience_spider_n0": {
    "frame": {
-    "x": 568,
-    "y": 6080,
+    "x": 707,
+    "y": 6083,
     "w": 9,
     "h": 9
    },
@@ -33962,8 +34122,8 @@
   },
   "ambience_spider_n1": {
    "frame": {
-    "x": 757,
-    "y": 6082,
+    "x": 717,
+    "y": 6083,
     "w": 9,
     "h": 9
    },
@@ -33982,8 +34142,8 @@
   },
   "ambience_spider_d0": {
    "frame": {
-    "x": 767,
-    "y": 6082,
+    "x": 877,
+    "y": 6083,
     "w": 9,
     "h": 9
    },
@@ -34002,8 +34162,8 @@
   },
   "ambience_spider_d1": {
    "frame": {
-    "x": 777,
-    "y": 6082,
+    "x": 783,
+    "y": 6084,
     "w": 9,
     "h": 9
    },
@@ -34022,8 +34182,8 @@
   },
   "ambience_newt_n0": {
    "frame": {
-    "x": 578,
-    "y": 6083,
+    "x": 793,
+    "y": 6084,
     "w": 9,
     "h": 9
    },
@@ -34042,8 +34202,8 @@
   },
   "ambience_newt_n1": {
    "frame": {
-    "x": 588,
-    "y": 6083,
+    "x": 803,
+    "y": 6084,
     "w": 9,
     "h": 9
    },
@@ -34062,8 +34222,8 @@
   },
   "ambience_newt_d0": {
    "frame": {
-    "x": 598,
-    "y": 6083,
+    "x": 813,
+    "y": 6084,
     "w": 9,
     "h": 9
    },
@@ -34082,8 +34242,8 @@
   },
   "ambience_newt_d1": {
    "frame": {
-    "x": 876,
-    "y": 6083,
+    "x": 823,
+    "y": 6084,
     "w": 9,
     "h": 9
    },
@@ -34103,7 +34263,7 @@
  },
  "meta": {
   "app": "runecrawl scripts/build-atlas.mjs",
-  "image": "runecrawl-32.png?v=9636e424b9",
+  "image": "runecrawl-32.png?v=c03281db89",
   "format": "RGBA8888",
   "size": {
    "w": 1024,

@@ -12474,6 +12474,78 @@
       "$comment": "board-ambience-per-theme: the COX wall light, frame 8 of 8 — the same RD bracket holding a hand-drawn green crystal that pulses; the board's stone tint is baked into the bracket, drawn untinted (scripts/sconce-theme.mjs)."
     },
     {
+      "name": "ambience_web_a_tl",
+      "file": "ambience_web_a_tl.png",
+      "w": 20,
+      "h": 20,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — big, 19 px, corner tl — drawn by rule (scripts/cobweb.mjs, as in the approved mock v3); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+    },
+    {
+      "name": "ambience_web_a_tr",
+      "file": "ambience_web_a_tr.png",
+      "w": 20,
+      "h": 20,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — big, 19 px, corner tr — drawn by rule (scripts/cobweb.mjs, as in the approved mock v3); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+    },
+    {
+      "name": "ambience_web_a_bl",
+      "file": "ambience_web_a_bl.png",
+      "w": 20,
+      "h": 20,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — big, 19 px, corner bl — drawn by rule (scripts/cobweb.mjs, as in the approved mock v3); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+    },
+    {
+      "name": "ambience_web_a_br",
+      "file": "ambience_web_a_br.png",
+      "w": 20,
+      "h": 20,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — big, 19 px, corner br — drawn by rule (scripts/cobweb.mjs, as in the approved mock v3); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+    },
+    {
+      "name": "ambience_web_b_tl",
+      "file": "ambience_web_b_tl.png",
+      "w": 20,
+      "h": 20,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — small, 12 px, corner tl — drawn by rule (scripts/cobweb.mjs, as in the approved mock v3); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+    },
+    {
+      "name": "ambience_web_b_tr",
+      "file": "ambience_web_b_tr.png",
+      "w": 20,
+      "h": 20,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — small, 12 px, corner tr — drawn by rule (scripts/cobweb.mjs, as in the approved mock v3); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+    },
+    {
+      "name": "ambience_web_b_bl",
+      "file": "ambience_web_b_bl.png",
+      "w": 20,
+      "h": 20,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — small, 12 px, corner bl — drawn by rule (scripts/cobweb.mjs, as in the approved mock v3); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+    },
+    {
+      "name": "ambience_web_b_br",
+      "file": "ambience_web_b_br.png",
+      "w": 20,
+      "h": 20,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — small, 12 px, corner br — drawn by rule (scripts/cobweb.mjs, as in the approved mock v3); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
+    },
+    {
       "name": "ambience_scarab_n0",
       "file": "ambience_scarab_n0.png",
       "w": 9,
