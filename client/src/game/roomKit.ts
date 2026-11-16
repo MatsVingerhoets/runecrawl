@@ -1092,9 +1092,10 @@ const SHRINE_LIGHT: RoomLight = { dark: 0x04140a, rings: [{ reach: 1, alpha: 0 }
 /** The Blood Altar: a deep red pool under the altar in a red-black dark, beating like a slow heart (~38 a minute). */
 const ALTAR_LIGHT: RoomLight = { dark: 0x2c0308, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0xff1c24, alpha: 0.12 }, rx: 27, ry: 21, cy: 0.6, pulse: { ms: 1600, grow: 0.12, glow: 0.07, beat: 'heart' } };
 const RINGS = [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }];
-/** The Vault: a warm gold pool over the treasure in a brown-gold dusk (less dark than the crypt: gold lights a room); it
- *  shimmers, brightness more than size. */
-const VAULT_LIGHT: RoomLight = { dark: 0x160d02, rings: RINGS.map((r) => ({ reach: r.reach, alpha: r.alpha * 0.8 })), outer: 0.4, pool: { color: 0xffc840, alpha: 0.11 }, rx: 28, ry: 20, cy: 0.6, pulse: { ms: 2400, grow: 0.05, glow: 0.07 } };
+/** The Vault: the gold gives off light — a gold glow falling off from the pile over the floor, in a brown-gold dusk; it
+ *  shimmers in brightness, not in size. (First version, one flat pool that grew and shrank: owner 2026-11-16 "a bright circle
+ *  that moves but not like it gives off light".) */
+const VAULT_LIGHT: RoomLight = { dark: 0x160d02, rings: RINGS.map((r) => ({ reach: r.reach, alpha: r.alpha * 0.9 })), outer: 0.45, pool: { color: 0xffc030, alpha: 0.03 }, rx: 42, ry: 32, cy: 0.6, halo: { bands: 7, alpha: 0.3 }, pulse: { ms: 2400, grow: 0, glow: 0.05 } };
 /** The Hall of Champions: warm torchlight falling off from the trophy over the whole floor, the corners in a brown dusk — a
  *  hall of honour, not a tomb. (A first, nearly dark-less version with one flat pool: owner 2026-11-16 "feels flat".) No
  *  light for the Smith's Anvil (owner, same day: "does not need ambient light"). */
@@ -1128,7 +1129,8 @@ export function roomLight(light: RoomLight, p: Rect, step = 0, doors: Doors = AL
       if (!h) return pool;
       const mid = (Math.floor((d / light.rings[0]!.reach) * h.bands) + 0.5) / h.bands; // the band's middle, 0 centre … 1 edge
       const crest = h.wave ? 1 + h.wave * Math.cos(2 * Math.PI * (mid * (h.crests ?? 1) - k)) : 1;
-      return { color: pool.color, alpha: Math.round((pool.alpha + (h.alpha - pool.alpha) * (1 - mid) ** 1.5) * crest * 1000) / 1000 };
+      // the pulse's glow lifts the whole halo, centre to edge (a source that brightens, not an edge that does)
+      return { color: pool.color, alpha: Math.round(((light.pool.alpha + (h.alpha - light.pool.alpha) * (1 - mid) ** 1.5) * crest + (pool.alpha - light.pool.alpha)) * 1000) / 1000 };
     }
     const ring = light.rings.find((r) => d < r.reach);
     return { color: light.dark, alpha: ring ? ring.alpha : light.outer };

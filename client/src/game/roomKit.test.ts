@@ -544,6 +544,18 @@ describe('the other special rooms\' lights (room-ambient-light)', () => {
     expect(new Set(along.map((r) => r.alpha)).size).toBe(hall.halo!.bands);
     expect(along[0]!.alpha).toBeGreaterThan(along.at(-1)!.alpha * 3);
   });
+  it('the gold gives off light: a halo that falls off from the pile and shimmers in brightness, not in size (owner: "a bright circle that moves")', () => {
+    const vault = ROOM_LIGHT.content_vault_02!, part = lit('vault', 'content_vault_02');
+    const cy = Math.round(part.y + part.h * vault.cy), cx = part.x + part.w / 2;
+    const row = (step: number) => { const runs = roomLight(vault, part, step); return Array.from({ length: vault.rx + 6 }, (_, k) => runs.find((r) => r.y === cy && cx + k >= r.x && cx + k < r.x + r.w)); };
+    const rest = row(0), full = row(LIGHT_STEPS), gold = (r: (typeof rest)[number]) => r?.color === vault.pool.color;
+    expect(vault.pulse!.grow).toBe(0);
+    expect(rest.map(gold)).toEqual(full.map(gold)); // the glow never moves its edge
+    const lit0 = rest.filter(gold).map((r) => r!.alpha), lit1 = full.filter(gold).map((r) => r!.alpha);
+    expect(new Set(lit0).size).toBe(vault.halo!.bands);
+    for (let k = 1; k < lit0.length; k++) expect(lit0[k]!).toBeLessThanOrEqual(lit0[k - 1]!);
+    lit0.forEach((a, k) => expect(lit1[k]! - a).toBeCloseTo(vault.pulse!.glow, 2)); // the whole glow brightens together
+  });
   it('the flicker and the uneven swell loop without a seam and never jump', () => {
     for (const name of ['content_joker_f00']) {
       const l = ROOM_LIGHT[name]!, ms = l.pulse!.ms;

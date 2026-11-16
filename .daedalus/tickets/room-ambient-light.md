@@ -65,4 +65,6 @@ Acceptance criteria:
   - **Hall of Champions:** the flat pool replaced by a 7-band torchlight halo over the floor (`0xffb840`, 0.32 at the trophy), corners at the crypt's dark, a slow 3.6 s swell.
   - **Smith's Anvil:** light removed (no `ROOM_LIGHT` key; the test pins that). The `flicker` beat stays in `lightStep`, unused.
 - Picture: `client/public/art/lights-all-right-v2.png`.
+- **Owner 2026-11-16 on the Vault:** "can you do the same for the pile of gold? right now it looks like a bright circle that moves but not like it gives of light" → the flat, growing pool replaced by a 7-band gold halo (`0xffc030`, 0.3 at the pile, rx 42 / ry 32), `grow: 0`, and the pulse's glow now lifts the whole halo together (changed in `roomLight`, also applies to the hall). Awaiting the OK. Picture: `client/public/art/lights-all-right-v3.png`.
+- Lesson for any further light: a flat pool that grows reads as a moving disc; light that should come FROM an object needs the `halo` falloff.
 

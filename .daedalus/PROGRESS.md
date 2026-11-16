@@ -6,9 +6,9 @@
 ## 2026-11-16 — room-ambient-light started (doing)
 
 - Owner: "the older 2 tickets can be moved to done i think? lets continue with the ambient light". `board-plates-and-bosses` and `task-pool-04-room-boss-sprites` are **done** (each has a note on what stays unbuilt on purpose).
-- `room-ambient-light` is **doing**. **Approved:** Shrine, Blood Altar, Vault, Joker. **Anvil: no light (owner).** **Reworked after the owner's verdict, awaiting the OK:** Ancient Portal (radiating halo, crests travel outward: `halo` + `beat: 'radiate'` in `roomKit.ts`) and Hall of Champions (torchlight halo instead of a flat pool; owner: "feels flat"). Live `/preview?scene=special`; picture `client/public/art/lights-all-right-v2.png`.
+- `room-ambient-light` is **doing**. **Approved:** Shrine, Blood Altar, Joker. **Anvil: no light (owner).** **Reworked after the owner's verdict, awaiting the OK:** Ancient Portal (radiating halo, crests travel outward: `halo` + `beat: 'radiate'` in `roomKit.ts`) Hall of Champions (torchlight halo instead of a flat pool; owner: "feels flat") and the Vault (gold halo, brightness-only shimmer; owner: "a bright circle that moves"). Live `/preview?scene=special`; picture `client/public/art/lights-all-right-v3.png`.
 - **Boss room light NOT built** (approved painted interiors already carry their light) and chest/task/start rooms have none: owner has not answered yet.
-- **Next step:** on the OK for portal + hall: tick the criteria, check a hero in a lit room, reduced motion, a full board's smoothness, then close the ticket.
+- **Next step:** on the OK for portal + hall + vault: tick the criteria, check a hero in a lit room, reduced motion, a full board's smoothness, then close the ticket.
 - Still open in the ticket: reduced motion rest frame check and a board full of lit rooms staying smooth.
 
 ## 2026-11-16 — ticket `board-ambience-per-theme` DONE (owner approved every piece; final check at 1280 + 1920)
