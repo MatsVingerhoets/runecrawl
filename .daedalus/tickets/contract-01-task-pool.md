@@ -39,3 +39,5 @@ Acceptance criteria:
 - Given an event with an older saved pool and a newer dev default, then the event's override wins.
 
 2026-10-01 owner sizing: a team of 3–4 people; "Kill 50 Zulrah" ≈ 30–60 min of team work is the reference size. Each pool entry gets `expectedTeamMinutes`; `rules.contract.targetMinutes` (dev default [30, 60]) — validation rejects entries outside it.
+
+2026-11-16 owner: "the blood contract duration should be around 2 hours for a team with 4 ppl" → replaces the 30–60 min sizing above. `rules.contract.targetMinutes` dev default is now [90, 150] (my reading of "around 2 hours": half an hour either side). The brief's examples (Kill 50 Zulrah, Kill 25 Vorkath, 10 Barrows chests) were sized for 30–60 min and must be scaled up when the pool is written; counts come from real kill times checked on the OSRS Wiki, never guessed.

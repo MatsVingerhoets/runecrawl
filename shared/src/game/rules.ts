@@ -165,7 +165,7 @@ export const DEFAULT_RULES: EventRules = {
   taskModifiers: { pointsStep: 10, maxStack: 2 },
   feed: { size: 20 },
   dink: { replayWindowSeconds: 120 },
-  contract: { offerSize: 3, targetMinutes: [30, 60], locksBoss: true, locksOptional: true }, // team of 3–4, ≈ "Kill 50 Zulrah" (Q3)
+  contract: { offerSize: 3, targetMinutes: [90, 150], locksBoss: true, locksOptional: true }, // ≈ 2 hours for a team of 4 (owner 2026-11-16; was 30–60 min, "Kill 50 Zulrah")
   rewards: {
     pools: {
       buff: { rarityWeights: { common: 55, uncommon: 28, rare: 14, legendary: 3 }, itemWeights: {} },
