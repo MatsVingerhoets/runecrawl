@@ -4,7 +4,7 @@ import type { Db } from '../db/index.js';
 import { contextForUser, expireHallTrials, moveTeam, openChestForTeam, portalTravelTeam, STALE, teamTokens, teleportTeam, viewForTeam } from './service.js';
 import { acceptRewardForTeam, ANSWERED, choosePoolForTeam, rerollRewardForTeam } from './rewards.js';
 import { teamRewardHistory } from './rewardHistory.js';
-import { takeOut, useItem, useKeyForTeam } from './useItem.js';
+import { contractOffer, takeOut, useItem, useKeyForTeam } from './useItem.js';
 import { roomAction } from './rooms/index.js';
 
 /** The team state revision the client saw (sys-16), or undefined when it sent none (then there is no stale guard). */
@@ -113,6 +113,19 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
     }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id });
     return { view: outcome.view, detail: outcome.detail, teams: await teamTokens(db, ctx) };
+  });
+
+  /** Blood Contract step 1 (contract-02): the team's three offered tasks, rolled once and saved (no reroll on refresh). */
+  app.post('/api/game/contract-offer', { preHandler: app.requireUser }, async (req, reply) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
+    const outcome = await contractOffer(db, ctx);
+    if (!outcome.ok) {
+      const r = refusal(outcome.reason);
+      return reply.code(r.code).send(r.body);
+    }
+    if (outcome.rolled) app.live.broadcast({ type: 'update', eventId: ctx.event.id, teams: [ctx.team.id] });
+    return { view: outcome.view, teams: await teamTokens(db, ctx) };
   });
 
   /** Sealed Pouch's take-out (item-08): `{ item }` — the sealed unit is loose again, the pouch is gone. */

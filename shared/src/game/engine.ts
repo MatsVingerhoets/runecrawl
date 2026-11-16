@@ -48,6 +48,8 @@ export function initialState(board: Board): TeamState {
     traps: [],
     baited: [],
     killSeen: {},
+    contractOffer: null,
+    contractOffers: 0,
   };
 }
 

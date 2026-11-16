@@ -4,6 +4,7 @@ import { handler as bossLocatorHandler } from './boss-locator.js';
 import { handler as cartographersInkHandler } from './cartographers-ink.js';
 import { handler as clairvoyanceHandler } from './clairvoyance.js';
 import { cloakHandler } from './cloak.js';
+import { bloodContractHandler } from './blood-contract.js';
 import { curseOfBurdenHandler } from './curse-of-burden.js';
 import { handler as dungeonCompassHandler } from './dungeon-compass.js';
 import { handler as oracleEyeHandler } from './oracle-eye.js';
@@ -54,6 +55,7 @@ export const ITEM_HANDLERS: ItemHandlers = {
   'sealed-pouch': sealedPouchHandler,
   'swap-stone': swapStoneHandler,
   'curse-of-burden': curseOfBurdenHandler,
+  'blood-contract': bloodContractHandler,
   'null-shard': nullShardHandler,
   'scavenger-bag': scavengerBagHandler,
   'greedy-hands': greedyHandsHandler,

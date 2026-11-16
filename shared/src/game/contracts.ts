@@ -2,7 +2,7 @@ import { CA_REGISTRY } from './ca.js';
 import { CONTRACT_POOL, contractMinutes, type ContractTask } from './contractPool.js';
 import { killItem } from './kills.js';
 import type { EventRules } from './rules.js';
-import type { DropTask } from './types.js';
+import type { Board, ContractState, DropTask, TeamState } from './types.js';
 
 export * from './contractPool.js';
 
@@ -54,4 +54,38 @@ export function drawContractOffer(rules: Rules, rng: () => number, pool: readonl
     if (pick && !out.some((t) => t.activity === pick.activity)) out.push(pick);
   }
   return out;
+}
+
+export const BLOOD_CONTRACT = 'blood-contract';
+
+/** The offer a team may still act on: void once it holds fewer Blood Contracts than when it was rolled (spent, stolen, sacrificed). */
+export const liveContractOffer = (state: TeamState): TeamState['contractOffer'] =>
+  state.contractOffer && (state.inventory[BLOOD_CONTRACT] ?? 0) >= state.contractOffer.coins && (state.inventory[BLOOD_CONTRACT] ?? 0) > 0 ? state.contractOffer : null;
+
+/**
+ * contract-02 step 1: the team's offer of contract tasks. An offer still alive is returned unchanged (the same three on
+ * every refresh); otherwise a new one is drawn with `rngFor(n)` — the server seeds it from the event seed, the team and
+ * the offer counter `n`. Null when the team holds no Blood Contract.
+ */
+export function ensureContractOffer(state: TeamState, rules: Rules, rngFor: (n: number) => () => number, now: Date): TeamState | null {
+  const coins = state.inventory[BLOOD_CONTRACT] ?? 0;
+  if (coins < 1) return null;
+  if (liveContractOffer(state)) return state;
+  const n = state.contractOffers + 1;
+  const tasks = drawContractOffer(rules, rngFor(n)).map((t) => t.id);
+  return { ...state, contractOffer: { tasks, rolledAt: now.toISOString(), coins }, contractOffers: n };
+}
+
+/** Why this team cannot be bound right now (null = it can). One contract per team; a finished team has nothing to freeze. */
+export const contractRefusal = (target: TeamState): string | null => (target.contract ? 'that team is already under a Blood Contract' : target.finished ? 'that team has finished the dungeon' : null);
+
+/**
+ * contract-02: binds `victim` to `task`. `lockedRoom` is the room whose task the contract froze — the current one while
+ * its task is open, else null (the lock then holds whatever dungeon task comes next, contract-03). Progress is kept.
+ */
+export function applyContract(board: Board, victim: TeamState, task: ContractTask, id: string, by: string): TeamState {
+  const room = board.rooms[victim.currentRoom];
+  const lockedRoom = room?.task && !victim.currentRoomDone ? room.id : null;
+  const contract: ContractState = { id, taskId: task.id, task: contractDropTask(task), progress: {}, lockedRoom, by };
+  return { ...victim, contract };
 }

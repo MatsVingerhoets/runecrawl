@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
-import { consumeUnit, hostileKind, itemDef, itemName, lockedDoorTo, unsealUnit, resolveHostile, seededRng, type ItemDef, type ItemTarget, type TeamView } from '@runecrawl/shared';
+import { consumeUnit, ensureContractOffer, hostileKind, itemDef, itemName, lockedDoorTo, unsealUnit, resolveHostile, seededRng, type ItemDef, type ItemTarget, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { handlerFor, ITEM_HANDLERS, type ItemHandlers, type ItemOutcome, type ItemTargetInput, type ItemUse } from './items/index.js';
 import { loadState, seenRev, viewForTeam, withTeamStates, type GameContext, type TeamStatesTx } from './service.js';
@@ -178,4 +178,22 @@ export async function takeOut(db: Db, ctx: GameContext, item: unknown, userId: s
   }, seenRev(ctx, rev));
   if (!r.ok) return r;
   return { ok: true, view: await viewForTeam(db, ctx), outcome: 'applied', detail: r.value, teams: [me] };
+}
+
+/**
+ * `POST /api/game/contract-offer` (contract-02 step 1): the three tasks the team's Blood Contract offers. Rolled once —
+ * seeded by the event, the team and the team's offer counter — and saved, so asking again (a refresh, a teammate)
+ * returns the same three until a coin is spent. Nothing is consumed.
+ */
+export async function contractOffer(db: Db, ctx: GameContext): Promise<{ ok: true; view: TeamView; rolled: boolean } | { ok: false; reason: string }> {
+  const me = ctx.team.id;
+  const r = await withTeamStates(db, ctx.board, [me], async (s) => {
+    const before = s.get(me);
+    const next = ensureContractOffer(before, ctx.rules, (n) => seededRng(ctx.event.seed, 'contract-offer', me, n), new Date());
+    if (!next) return { ok: false, reason: 'you do not have a Blood Contract' };
+    if (next !== before) s.set(me, next);
+    return { ok: true, value: next !== before };
+  });
+  if (!r.ok) return r;
+  return { ok: true, view: await viewForTeam(db, ctx), rolled: r.value };
 }

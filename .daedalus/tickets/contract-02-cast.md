@@ -1,6 +1,6 @@
 ---
 title: Cast a Blood Contract on another team
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-11-16
 ---
@@ -25,12 +25,12 @@ updated: 2026-11-16
 **Dependencies:** Blocked by: `contract-01-task-pool`, `sys-05-hostile-resolution`
 
 Acceptance criteria:
-- [ ] Offer persisted; repeated requests/refreshes return the identical 3 tasks (test)
-- [ ] Cast validates target, existing contract and task-in-offer before consuming (tests)
-- [ ] Shield blocks, Mirror reflects; reflected onto a contracted user → no-effect (tests)
-- [ ] Applied contract stored on the target with `lockedRoom` and `by`; offer cleared (test)
-- [ ] Two teams casting on the same target at once: exactly one applies, the other is rejected and keeps its coin (concurrency test)
-- [ ] Reconnect mid-flow shows the same offer; WS nudge to both teams
+- [x] Offer persisted; repeated requests/refreshes return the identical 3 tasks (test)
+- [x] Cast validates target, existing contract and task-in-offer before consuming (tests)
+- [x] Shield blocks, Mirror reflects; reflected onto a contracted user → no-effect (tests)
+- [x] Applied contract stored on the target with `lockedRoom` and `by`; offer cleared (test)
+- [x] Two teams casting on the same target at once: exactly one applies, the other is rejected and keeps its coin (concurrency test)
+- [x] Reconnect mid-flow shows the same offer; WS nudge to both teams
 
 **Test scenarios:**
 - Given an offer exists and the client reloads, then the same 3 tasks come back and no new RNG draw is logged.
@@ -38,3 +38,12 @@ Acceptance criteria:
 - Given the target is in a chest room, then the contract applies with `lockedRoom` null.
 - Given the user holds 2 coins, then after casting the next offer is a fresh draw.
 - Given the target already has a contract from a third team, then rejected "already under contract", coin kept.
+
+2026-11-16 — built.
+- Shared (`shared/src/game/contracts.ts`): `ensureContractOffer`, `liveContractOffer`, `contractRefusal`, `applyContract`; `TeamState.contractOffer` (`{ tasks, rolledAt, coins }`) and `contractOffers` (seed counter); `ContractState.taskId`.
+- Server: `POST /api/game/contract-offer` (`contractOffer` in `server/src/game/useItem.ts`), handler `server/src/game/items/blood-contract.ts` through the normal use-item pipeline (`target: { team, task }`), so Shield / Mirror / locking / logging are the pipeline's.
+- **Offer lifetime:** the offer remembers how many coins the team held when it was rolled; fewer coins now = void (covers cast, blocked, reflected, stolen, sacrificed without a hook in each of those paths). Gaining a coin keeps the offer.
+- View: `state.contractOffer` (cards: id, title, minutes) and `state.contract` (title, have / need, lockedRoom, `by` only with `hostile.revealAttacker`).
+- Tests: `server/src/game/items/blood-contract.test.ts` (10: offer stable on refresh, no coin, applied, finished room, refusals keep the coin, two casters at once, Shield, Mirror, reflected onto a bound caster, caster name hidden).
+- The last criterion (reconnect shows the same offer; WS nudge to both teams) is covered server-side (the offer is in the view; use-item broadcasts to both teams); the client reconnect is part of `contract-04`.
+

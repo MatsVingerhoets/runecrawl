@@ -216,7 +216,7 @@ describe.skipIf(!handle)('game API', () => {
     await place(redTeamId, door.from, { inventory: { [door.key]: 1 } });
     const none = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'blood-contract' } });
     expect(none.statusCode).toBe(400);
-    expect(none.json()).toEqual({ error: 'not usable yet' });
+    expect(none.json()).toEqual({ error: 'pick a team and a task' }); // contract-02: the Blood Contract is usable now and asks for its target
     const missing = await app.inject({ method: 'POST', url: '/api/game/use-item', cookies: cookies.p1, payload: { item: 'null-shard', target: { to: door.to } } });
     expect(missing.statusCode).toBe(400);
     expect((await app.inject({ method: 'GET', url: '/api/game', cookies: cookies.p1 })).json().view.state.inventory).toEqual({ [door.key]: 1 });

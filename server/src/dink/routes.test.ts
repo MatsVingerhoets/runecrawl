@@ -240,7 +240,7 @@ describe.skipIf(!handle)('Dink webhook', () => {
     // a Blood Contract on Zulrah stands in for any kill task: the router sends kills there first
     await db.update(schema.teamState).set({ state: { ...before, killSeen: {}, contract: { id: 'c-kill', task: killTask('Kill 8 Zulrah', 'Zulrah', 8), progress: {}, lockedRoom: null, by: 'rival' } } }).where(eq(schema.teamState.teamId, teamId));
     const zulrah = (count: number | undefined) => ({ type: 'KILL_COUNT', playerName: 'TheMatss', extra: { boss: 'Zulrah', ...(count === undefined ? {} : { count }) } });
-    const post = async (body: unknown) => (await app.inject({ method: 'POST', url: url(), payload: body })).json();
+    const post = async (body: object) => (await app.inject({ method: 'POST', url: url(), payload: body })).json();
     // the first message is 1 kill, whatever the total says
     expect(await post(zulrah(1500))).toMatchObject({ counted: [{ name: 'kill:Zulrah', quantity: 1, tracker: 'contract' }] });
     expect((await stateOf()).contract!.progress).toEqual({ 'kill:zulrah': 1 });

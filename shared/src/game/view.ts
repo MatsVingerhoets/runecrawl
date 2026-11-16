@@ -1,5 +1,6 @@
 import type { TaskDrop } from './taskDrops.js';
-import { availableMoves, edgeKey, exits, otherEnd, type MoveOption } from './engine.js';
+import { availableMoves, edgeKey, exits, otherEnd, requirementScore, type MoveOption } from './engine.js';
+import { contractById, contractMinutes, liveContractOffer } from './contracts.js';
 import { DEFAULT_RULES, type DungeonTier, type EventRules, type RelicId, type TierReward } from './rules.js';
 import { anvilUsesLeft } from './anvil.js';
 import { jokerUsesLeft } from './joker.js';
@@ -135,6 +136,11 @@ export interface TeamView {
     relics?: RelicId[];
     /** room-types-15: the awake portals the team can travel to from here (empty unless it stands on an awake portal). */
     portalTargets?: RoomId[];
+    /** contract-02: the three tasks a held Blood Contract offers (the same on every refresh); null until asked for. */
+    contractOffer?: ContractCard[] | null;
+    /** contract-03: the Blood Contract the team is under — its dungeon tasks are frozen until `have` reaches `need`.
+     *  `by` (the caster's team id) only with `rules.hostile.revealAttacker`; `lockedRoom` = the room whose task it froze. */
+    contract?: { title: string; have: number; need: number; lockedRoom: RoomId | null; by?: string } | null;
   };
   /** Tracking Rune snapshot of the rivals (sys-06 / item-11); absent in fixtures. */
   sightings?: Sighting[];
@@ -150,6 +156,13 @@ export interface TeamView {
   taskDrops?: TaskDrop[];
   /** team-panel-02: the team's persistent / pending effects, data-driven (shared `activeEffects`). */
   activeEffects?: ActiveEffect[];
+}
+
+/** One Blood Contract task as a card: what to do and how long it should take a team. */
+export interface ContractCard {
+  id: string;
+  title: string;
+  minutes: number;
 }
 
 export interface BossStanding {
@@ -284,6 +297,10 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
       cryptRun: state.cryptRun,
       relics: state.relics,
       portalTargets: portalDestinations(board, state),
+      contractOffer: (liveContractOffer(state)?.tasks ?? null)?.flatMap((id) => { const t = contractById(id); return t ? [{ id: t.id, title: t.title, minutes: contractMinutes(t) }] : []; }) ?? null,
+      contract: state.contract
+        ? { title: state.contract.task.title, have: Math.min(requirementScore(state.contract.task.options[0]![0]!, state.contract.progress), state.contract.task.options[0]![0]!.count), need: state.contract.task.options[0]![0]!.count, lockedRoom: state.contract.lockedRoom, ...(rules.hostile.revealAttacker ? { by: state.contract.by } : {}) }
+        : null,
     },
     sightings: state.sightings,
     hints: state.hints,

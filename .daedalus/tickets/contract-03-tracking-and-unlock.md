@@ -1,8 +1,8 @@
 ---
 title: Track Blood Contracts and unlock the dungeon task
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-11-16
 ---
 
 **Goal:** While a team is under a Blood Contract its dungeon tasks are frozen and its drops/kills count for the contract; completing the contract unlocks the original task with its progress intact.
