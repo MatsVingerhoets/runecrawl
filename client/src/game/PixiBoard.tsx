@@ -11,7 +11,7 @@ import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, CRITTER_FRAMES, scarabAt, 
 import { ENTRANCE_ROPE, MOTE_COLOR, SHAFT_COLOR, motesAt, shaftLight } from './entranceShaft';
 import { hasSpores, sporesAt } from './spores';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, SAND, TRICKLE_LOOK, type TrickleLook, type TrickleSource, type TrickleState } from './sandTrickle';
-import { WALL_TOP_ART, MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, SCONCE_ART, COBWEB_ART, cobwebParts, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { WALL_TOP_ART, MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, SCONCE_ART, COBWEB_ART, cobwebParts, CRYSTAL_ART, crystalParts, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
@@ -21,7 +21,7 @@ import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
 
-const KIT_ART = [...FLOORS, ...CONTENT_ART, ...SCONCE_FRAMES, ...SCONCE_ART.tob.frames, ...SCONCE_ART.cox.frames, ...COBWEB_ART, ...SCARAB_FRAMES, WALL_TOP_ART.tob, WALL_TOP_ART.cox, ...CRITTER_FRAMES.tob, ...CRITTER_FRAMES.cox, ENTRANCE_ROPE];
+const KIT_ART = [...FLOORS, ...CONTENT_ART, ...SCONCE_FRAMES, ...SCONCE_ART.tob.frames, ...SCONCE_ART.cox.frames, ...COBWEB_ART, ...CRYSTAL_ART, ...SCARAB_FRAMES, WALL_TOP_ART.tob, WALL_TOP_ART.cox, ...CRITTER_FRAMES.tob, ...CRITTER_FRAMES.cox, ENTRANCE_ROPE];
 
 /**
  * Grid renderer for the modular room kit (epic "Modular Egyptian Maze Room System", owner, 2026-09-28;
@@ -867,7 +867,7 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
   walls.rect(FLOOR_LEFT, FLOOR_TOP, FLOOR_RECT.w, FLOOR_RECT.h).fill({ color: darken(th.floor, dim) });
   c.addChild(walls);
   const light = SCONCE_ART[theme].frames.every((n) => hasArt(n)) ? SCONCE_ART[theme] : SCONCE_ART.toa; // each board's own wall light
-  for (const part of [...roomParts(cell), ...cell.overlays, ...(theme === 'tob' && cell.state !== 'unknown' ? cobwebParts(cell.key) : [])]) {
+  for (const part of [...roomParts(cell), ...cell.overlays, ...(cell.state === 'unknown' ? [] : theme === 'tob' ? cobwebParts(cell.key) : theme === 'cox' ? crystalParts(cell.key) : [])]) {
     if (!hasArt(part.name)) continue;
     if (part.name === SCONCE_FRAMES[0]) { // board-hd-05: a wall sconce's warm glow, under its sprite
       const g = new Graphics();

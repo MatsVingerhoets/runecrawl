@@ -738,3 +738,22 @@ describe('board-ambience-per-theme: ToB corner cobwebs vary per room', () => {
   });
 });
 
+describe('board-ambience-per-theme: CoX crystal clusters stand in room corners', () => {
+  it('none to two per room, against the walls, the right-hand ones mirrored, clear of the carved top band', async () => {
+    const { crystalParts, CRYSTAL, CRYSTAL_ART, FLOOR_RECT: F } = await import('./roomKit');
+    const counts = new Map<number, number>();
+    for (let i = 0; i < 600; i++) {
+      const parts = crystalParts(`cox:room-${i}`);
+      counts.set(parts.length, (counts.get(parts.length) ?? 0) + 1);
+      expect(parts.length).toBeLessThanOrEqual(CRYSTAL.max);
+      for (const p of parts) {
+        expect(CRYSTAL_ART).toContain(p.name); expect(p.untinted).toBe(true);
+        expect([F.x, F.x + F.w - CRYSTAL.w]).toContain(p.x);
+        expect(p.name.endsWith('_r')).toBe(p.x !== F.x);
+        expect(p.y).toBeGreaterThanOrEqual(F.y); expect(p.y + p.h).toBeLessThanOrEqual(F.y + F.h);
+      }
+    }
+    for (const n of [0, 1, 2]) expect(counts.get(n) ?? 0).toBeGreaterThan(0);
+  });
+});
+

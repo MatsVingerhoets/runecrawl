@@ -12546,6 +12546,42 @@
       "$comment": "board-ambience-per-theme: a ToB room's corner cobweb — RD's small web from its second take (PROMPTS 295, drawn into a real room), cut out by colour, its 15 px nearest the corner, not resampled (scripts/cobweb-rd2.mjs); which corners of a room get one is semi-random by the room's key (roomKit cobwebParts)."
     },
     {
+      "name": "ambience_crystal_1",
+      "file": "ambience_crystal_1.png",
+      "w": 22,
+      "h": 31,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme (owner 2026-11-16: crystals \"need to be more clusters and they need something to hold on to\"): a CoX room's crystal cluster on its rock base — cut whole from the approved Olm cave (boss_cox_cave, scripts/cox-crystal-cut.mjs), shrunk to 40 % with RD's k_centroid (room-boss-shrink.mjs), bottom-aligned on a 22 × 31 cell; _r = mirrored for the right side. Placed semi-randomly in room corners (roomKit crystalParts)."
+    },
+    {
+      "name": "ambience_crystal_1_r",
+      "file": "ambience_crystal_1_r.png",
+      "w": 22,
+      "h": 31,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme (owner 2026-11-16: crystals \"need to be more clusters and they need something to hold on to\"): a CoX room's crystal cluster on its rock base — cut whole from the approved Olm cave (boss_cox_cave, scripts/cox-crystal-cut.mjs), shrunk to 40 % with RD's k_centroid (room-boss-shrink.mjs), bottom-aligned on a 22 × 31 cell; _r = mirrored for the right side. Placed semi-randomly in room corners (roomKit crystalParts)."
+    },
+    {
+      "name": "ambience_crystal_2",
+      "file": "ambience_crystal_2.png",
+      "w": 22,
+      "h": 31,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme (owner 2026-11-16: crystals \"need to be more clusters and they need something to hold on to\"): a CoX room's crystal cluster on its rock base — cut whole from the approved Olm cave (boss_cox_cave, scripts/cox-crystal-cut.mjs), shrunk to 40 % with RD's k_centroid (room-boss-shrink.mjs), bottom-aligned on a 22 × 31 cell; _r = mirrored for the right side. Placed semi-randomly in room corners (roomKit crystalParts)."
+    },
+    {
+      "name": "ambience_crystal_2_r",
+      "file": "ambience_crystal_2_r.png",
+      "w": 22,
+      "h": 31,
+      "scale": 1,
+      "optional": true,
+      "$comment": "board-ambience-per-theme (owner 2026-11-16: crystals \"need to be more clusters and they need something to hold on to\"): a CoX room's crystal cluster on its rock base — cut whole from the approved Olm cave (boss_cox_cave, scripts/cox-crystal-cut.mjs), shrunk to 40 % with RD's k_centroid (room-boss-shrink.mjs), bottom-aligned on a 22 × 31 cell; _r = mirrored for the right side. Placed semi-randomly in room corners (roomKit crystalParts)."
+    },
+    {
       "name": "ambience_scarab_n0",
       "file": "ambience_scarab_n0.png",
       "w": 9,

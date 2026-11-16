@@ -1205,6 +1205,21 @@ export function cobwebParts(key: string): Part[] {
     return [{ name: `ambience_web_${h < COBWEB.none + COBWEB.big ? 'a' : 'b'}_${c}`, x: c[1] === 'l' ? F.x : F.x + F.w - S, y: c[0] === 't' ? F.y : F.y + F.h - S, w: S, h: S, layer: 'overlay', untinted: true }];
   });
 }
+/** board-ambience-per-theme (owner 2026-11-16: the CoX crystals "need to be more clusters and they need something to hold on
+ *  to, if it fits on the floor flat it looks weird"): crystal clusters growing out of a rock base, as in the Olm's cave, standing
+ *  in a room's corners against the walls. Each corner decides for itself (6 in 20), at most two per room; the right-hand ones
+ *  are mirrored. Drawn in their own colours, over the floor. */
+export const CRYSTAL = { w: 22, h: 31, chance: 6, of: 20, max: 2, topDrop: 34 } as const;
+export const CRYSTAL_ART = ['ambience_crystal_1', 'ambience_crystal_1_r', 'ambience_crystal_2', 'ambience_crystal_2_r'] as const;
+export function crystalParts(key: string): Part[] {
+  const F = FLOOR_RECT, C = CRYSTAL;
+  return (['tl', 'tr', 'bl', 'br'] as const).flatMap((c, i): Part[] => {
+    const h = hash(`${key}:crystal:${i}`);
+    if (h % C.of >= C.chance) return [];
+    const left = c[1] === 'l', bottom = c[0] === 't' ? F.y + C.topDrop : F.y + F.h; // the top ones stand a little down the side wall, clear of the carved band
+    return [{ name: `ambience_crystal_${1 + ((h >>> 8) % 2)}${left ? '' : '_r'}`, x: left ? F.x : F.x + F.w - C.w, y: bottom - C.h, w: C.w, h: C.h, layer: 'overlay', untinted: true }];
+  }).slice(0, C.max);
+}
 /** board-ambience-per-theme: the wall light per board — ToA the torch (tinted with the wall), ToB a purple flame, CoX a green
  *  crystal; the last two carry the board's stone tint in their pixels and are drawn untinted, with their own glow colour. */
 const sconceOf = (t: string) => Array.from({ length: 8 }, (_, i) => `ambience_sconce_${t}_f0${i}`);

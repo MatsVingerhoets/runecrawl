@@ -114,7 +114,7 @@ describe('board-ambience-per-theme: what falls down the wall differs per board',
       most = Math.max(most, air.length); longest = Math.max(longest, ...g.map((p) => p.len));
       splash = Math.max(splash, s.heap.filter((l) => l.life).length);
       if (s.falling.length === 1 && ys.length < 400 && (ys.length || s.falling[0]!.born >= 0)) ys.push(g.at(-1)!.y);
-      for (const p of g) expect(L.tones).toContain(p.tone);
+      for (const p of g) expect([...L.tones, ...L.stain!]).toContain(p.tone);
     }
     expect(most).toBeGreaterThan(0);
     expect(most).toBeLessThanOrEqual(2); // drops, not a stream
@@ -125,5 +125,17 @@ describe('board-ambience-per-theme: what falls down the wall differs per board',
     expect(s.heap.filter((l) => !l.life).length).toBeGreaterThan(0);
     expect(s.heap.filter((l) => !l.life).length).toBeLessThanOrEqual(L.heapMax);
     expect(new Set(s.heap.filter((l) => !l.life).map((l) => l.y)).size).toBe(1); // one flat row
+    for (const l of s.heap.filter((l) => !l.life)) expect(L.stain).toContain(l.tone); // the stain dries dark
+  });
+  it('water lands with a ring that spreads and fades; blood leaves none', async () => {
+    const { WATER_DRIP, BLOOD_DRIP, trickleState, stepTrickle, grainsOf } = await import('./sandTrickle');
+    let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const w = trickleState([{ x: 40, y: 2 }, { x: 70, y: 2 }], 0, r, WATER_DRIP), b = trickleState([{ x: 40, y: 2 }, { x: 70, y: 2 }], 0, r, BLOOD_DRIP); w.next = 0; b.next = 0;
+    let widest = 0, rings = 0;
+    for (let t = 0; t <= 12000; t += 16) { stepTrickle(w, t, r); stepTrickle(b, t, r); rings = Math.max(rings, w.ripples.length); expect(b.ripples).toHaveLength(0);
+      for (const p of w.ripples) widest = Math.max(widest, ...grainsOf(w, t).filter((g) => g.y === p.y).map((g) => Math.abs(g.x - p.x))); }
+    expect(rings).toBeGreaterThan(0);
+    expect(widest).toBeGreaterThanOrEqual(4);
+    for (const p of w.ripples) expect(12000 - p.at).toBeLessThan(WATER_DRIP.rippleMs!);
   });
 });
