@@ -48,6 +48,7 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
                 <span className="hud-title">{p.frozen.title}</span>
                 {p.frozen.lines.map((group, gi) => <span key={gi} className="hud-group hud-pick">{group.map((l, i) => <Line key={i} l={l} />)}</span>)}
               </span>
+              <ChainCross />
               <span className="hud-frozen-lock" aria-hidden />
             </span>
           )}
@@ -211,4 +212,43 @@ export function useHudScale(): [(el: HTMLDivElement | null) => void, CSSProperti
   const { slot } = layout;
   const vars = slot ? ({ '--hud-slot': `${slot}px`, '--hud-icon': `${HUD_ICON}px`, '--hotbar-icon': `${HOTBAR_ICON}px`, '--hud-edge': `${HUD_EDGE}px` } as CSSProperties) : undefined;
   return [ref, vars, layout.slots];
+}
+
+/** The chain's art: 12 × 7 authored px, tiling along x (scripts/contract-chain.mjs). */
+const CHAIN = { src: '/art/ui/ui_chain_01.png', w: 12, h: 7, k: 2 };
+/** Where each column of a chain from corner to corner sits (pure, for the canvas below): the tile's column and the top y,
+ * on the authored grid. The chain is sheared, never rotated — every column is the tile's own column moved a whole pixel,
+ * so the links stay on the pixel grid at any box size. `down`: top-left → bottom-right, else bottom-left → top-right. */
+export function chainColumns(w: number, h: number, down: boolean): { x: number; sx: number; y: number }[] {
+  const run = Math.max(1, w - 1), fall = Math.max(0, h - CHAIN.h);
+  return Array.from({ length: w }, (_, x) => ({ x, sx: x % CHAIN.w, y: Math.round(((down ? x : run - x) / run) * fall) }));
+}
+
+/**
+ * contract-04 (owner 2026-11-16: "chains from corner to corner with the padlock in the center"): two chains across the
+ * frozen task, one per diagonal, drawn on a canvas the size of the box (authored px, shown at 2×) and redrawn when the
+ * box changes size.
+ */
+function ChainCross() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current, box = canvas?.parentElement;
+    if (!canvas || !box) return;
+    const img = new Image();
+    const draw = () => {
+      const w = Math.floor(box.clientWidth / CHAIN.k), h = Math.floor(box.clientHeight / CHAIN.k);
+      if (!img.complete || !img.naturalWidth || w < 2 || h < CHAIN.h) return;
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+      for (const down of [true, false]) for (const c of chainColumns(w, h, down)) ctx.drawImage(img, c.sx, 0, 1, CHAIN.h, c.x, c.y, 1, CHAIN.h);
+    };
+    img.onload = draw;
+    img.src = CHAIN.src;
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(draw);
+    ro?.observe(box);
+    return () => ro?.disconnect();
+  }, []);
+  return <canvas ref={ref} className="hud-frozen-chains" aria-hidden />;
 }

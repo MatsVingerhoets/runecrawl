@@ -45,3 +45,4 @@ Acceptance criteria:
 - NOT verified: the flow against a live event with two real teams in the browser (server pipeline is covered by `server/src/game/items/blood-contract.test.ts`, the client rules by `itemModal.test.ts` / `hud.test.ts` / `hotbarUse.test.ts`); Dink boss names vs live KILL_COUNT messages.
 - One pool title shortened to fit the task button: "Complete 38 Corrupted Gauntlets".
 - 2026-11-16 owner: legend mark approved; "show the previous task still but have like chains and a lock on it" → the card keeps the room task under the contract, dimmed between two chains with a padlock (`Plaque.frozen`, `scripts/contract-chain.mjs`). Awaiting his verdict on the look.
+- 2026-11-16 owner: "chains from corner to corner with the padlock in the center and the box grayed out" → rebuilt that way (`ChainCross`, `chainColumns`). Awaiting his verdict.

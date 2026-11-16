@@ -115,3 +115,17 @@ describe('plaqueFor under a Blood Contract (contract-04)', () => {
     expect(plaqueFor(view({ contract: null }))).toMatchObject({ title: 'Zombies' });
   });
 });
+
+describe('chainColumns (contract-04: the chains across the frozen task)', () => {
+  it('runs from corner to corner in whole pixels, one tile column per x', async () => {
+    const { chainColumns } = await import('./Hud');
+    const down = chainColumns(150, 50, true), up = chainColumns(150, 50, false);
+    expect(down).toHaveLength(150);
+    expect(down[0]).toEqual({ x: 0, sx: 0, y: 0 });
+    expect(down[149]).toEqual({ x: 149, sx: 149 % 12, y: 43 }); // 50 − the chain's 7 px
+    expect(up[0]!.y).toBe(43);
+    expect(up[149]!.y).toBe(0);
+    for (let i = 1; i < 150; i++) expect(Math.abs(down[i]!.y - down[i - 1]!.y)).toBeLessThanOrEqual(1); // never a gap in the chain
+    expect(down.every((c) => Number.isInteger(c.y))).toBe(true);
+  });
+});
