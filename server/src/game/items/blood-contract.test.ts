@@ -49,11 +49,11 @@ describe.skipIf(!handle)('blood contract: offer and cast', () => {
     await put(blue.team.id, { currentRoom: t1, currentRoomDone: false, visited: [lab.entry, t1], inventory: { 'blood-contract': 1 } });
   });
 
-  it('offers three different tasks of about two hours, and the same three on every refresh', async () => {
+  it('offers three different tasks of about 90 minutes, and the same three on every refresh', async () => {
     const first = await offerOf(red);
     expect(first).toHaveLength(3);
     expect(new Set(first.map((c) => c.id)).size).toBe(3);
-    for (const c of first) { expect(c.minutes).toBeGreaterThanOrEqual(90); expect(c.minutes).toBeLessThanOrEqual(150); expect(c.title).toMatch(/\d/); }
+    for (const c of first) { expect(c.minutes).toBeGreaterThanOrEqual(75); expect(c.minutes).toBeLessThanOrEqual(105); expect(c.title).toMatch(/\d/); }
     expect(await offerOf(red)).toEqual(first);
     expect((await viewForTeam(handle!.db, red)).state.contractOffer).toEqual(first);
     expect((await state(red.team.id)).inventory['blood-contract']).toBe(1); // asking costs nothing

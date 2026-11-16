@@ -50,3 +50,5 @@ Acceptance criteria:
 - Left out of the pool: Slayer-task bosses, Wilderness bosses, team-only bosses, prestige activities.
 - **To verify before a real event:** the Dink boss names against one live `KILL_COUNT` each (they come from Dink's source and the game message, not from a captured webhook, except Corrupted Hunllef).
 
+
+2026-11-16 (second pass) owner: kill rates were overestimated (EHB) — "lets lower it to 90min it is around 20kills per hour at zilyana, maybe even less". Pool resized: rate = OSRS Wiki money making guide's listed kills per hour × 0.7, 90 min for 4 players, `targetMinutes` [75, 105]. Counts in DECISIONS.md.

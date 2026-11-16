@@ -15,42 +15,42 @@ const withContract = (c: Partial<typeof rules.contract>) => ({ ...rules, contrac
 
 describe('Blood Contract pool (contract-01)', () => {
   it('the built-in pool is valid under the default rules', () => expect(validateContractPool(rules)).toEqual([]));
-  it('every task is about two hours for a team of 4 (owner 2026-11-16)', () => {
+  it('every task is about 90 minutes for a team of 4 (owner 2026-11-16)', () => {
     for (const t of CONTRACT_POOL) {
-      expect(contractMinutes(t), t.id).toBeGreaterThanOrEqual(105);
-      expect(contractMinutes(t), t.id).toBeLessThanOrEqual(135);
+      expect(contractMinutes(t), t.id).toBeGreaterThanOrEqual(85);
+      expect(contractMinutes(t), t.id).toBeLessThanOrEqual(95);
     }
   });
-  it('sizes a task from its count, the kill rate, 1.5× real time and 4 players', () => {
-    expect(contractMinutes({ count: 250, kph: 46 })).toBe(122); // 250 × 1.5 ÷ 46 ÷ 4 h
-    expect(contractMinutes({ count: 50, kph: 46 })).toBe(24); // the old "Kill 50 Zulrah" is far too small now
+  it('sizes a task from its count, the wiki rate at 0.7 pace and 4 players', () => {
+    expect(contractMinutes({ count: 115, kph: 27 })).toBe(91); // Zilyana: 27 listed → about 19 an hour each (owner: "around 20 … maybe even less")
+    expect(contractMinutes({ count: 320, kph: 27 })).toBe(254); // the first pool's 320 kills was over 4 hours
   });
   it('each task is a kill requirement on its boss as Dink names it', () => {
     const zulrah = contractDropTask(contractById('zulrah')!);
-    expect(zulrah.options).toEqual([[{ items: ['kill:Zulrah'], count: 250 }]]);
+    expect(zulrah.options).toEqual([[{ items: ['kill:Zulrah'], count: 85 }]]);
     expect(taskWants(zulrah, 'kill:zulrah')).toBe(true);
-    expect(taskComplete(zulrah, { 'kill:zulrah': 249 })).toBe(false);
-    expect(taskComplete(zulrah, { 'kill:zulrah': 250 })).toBe(true);
+    expect(taskComplete(zulrah, { 'kill:zulrah': 84 })).toBe(false);
+    expect(taskComplete(zulrah, { 'kill:zulrah': 85 })).toBe(true);
     expect(contractDropTask(contractById('barrows')!).options[0]![0]!.items).toEqual(['kill:Barrows']);
     expect(contractDropTask(contractById('corrupted-gauntlet')!).options[0]![0]!.items).toEqual(['kill:Corrupted Hunllef']);
   });
   it('titles say what to do', () => {
-    expect(contractById('zulrah')!.title).toBe('Kill Zulrah 250 times');
-    expect(contractById('kq')!.title).toBe('Kill the Kalphite Queen 290 times');
-    expect(contractById('barrows')!.title).toBe('Open 120 Barrows chests');
+    expect(contractById('zulrah')!.title).toBe('Kill Zulrah 85 times');
+    expect(contractById('kq')!.title).toBe('Kill the Kalphite Queen 90 times');
+    expect(contractById('barrows')!.title).toBe('Open 50 Barrows chests');
   });
   it('rejects duplicates, bad counts, sizes outside the band and prestige activities', () => {
-    const base: ContractTask = { id: 'x', title: 'Kill X 100 times', activity: 'x', boss: 'X', count: 100, kph: 20 };
+    const base: ContractTask = { id: 'x', title: 'Kill X 84 times', activity: 'x', boss: 'X', count: 84, kph: 20 };
     const errs = (pool: ContractTask[]) => validateContractPool(withContract({ offerSize: 1 }), pool);
     expect(errs([base, { ...base, activity: 'y' }])).toContain('contract x: duplicate id');
     expect(errs([{ ...base, count: 0 }])).toContain('contract x: count must be a whole number of 1 or more');
-    expect(errs([{ ...base, count: 10 }])[0]).toMatch(/contract x: \d+ min for a team is outside 90–150/);
+    expect(errs([{ ...base, count: 10 }])[0]).toMatch(/contract x: \d+ min for a team is outside 75–105/);
     expect(errs([{ ...base, activity: 'fortis-colosseum' }])).toContain('contract x: fortis-colosseum is a prestige activity');
     expect(errs([{ ...base, boss: ' ' }])).toContain('contract x: needs the boss as Dink names it');
-    expect(errs([{ ...base, count: 112 }])).toEqual([]); // 112 × 1.5 ÷ 20 ÷ 4 h = 126 min
+    expect(errs([{ ...base, count: 90 }])).toEqual([]); // 90 ÷ (20 × 0.7) ÷ 4 h = 96 min
   });
   it('needs enough different activities to fill one offer', () => {
-    const one: ContractTask = { id: 'x', title: 't', activity: 'x', boss: 'X', count: 112, kph: 20 };
+    const one: ContractTask = { id: 'x', title: 't', activity: 'x', boss: 'X', count: 84, kph: 20 };
     expect(validateContractPool(rules, [one, { ...one, id: 'x2' }, { ...one, id: 'x3' }])).toContain('contract: needs 3 enabled tasks with different activities');
   });
 });
@@ -62,9 +62,9 @@ describe('per-event control (rules.contract)', () => {
     for (let seed = 0; seed < 200; seed++) expect(drawContractOffer(r, seededRng('s', seed)).map((t) => t.id)).not.toEqual(expect.arrayContaining(['zulrah']));
   });
   it('an event override merges and validates through the rules loader', () => {
-    expect(resolveEventRules({ contract: { disabled: ['zulrah'] } }).contract).toMatchObject({ disabled: ['zulrah'], offerSize: 3, targetMinutes: [90, 150] });
+    expect(resolveEventRules({ contract: { disabled: ['zulrah'] } }).contract).toMatchObject({ disabled: ['zulrah'], offerSize: 3, targetMinutes: [75, 105] });
     expect(validateRules({ contract: { disabled: ['nope'] } }, { partial: true }).join()).toMatch(/contract\.disabled/);
-    expect(validateRules(withContract({ targetMinutes: [30, 60] })).join()).toMatch(/contract\.targetMinutes \[30, 60\] leaves out zulrah \(122 min\)/);
+    expect(validateRules(withContract({ targetMinutes: [30, 60] })).join()).toMatch(/contract\.targetMinutes \[30, 60\] leaves out zulrah \(91 min\)/);
     expect(validateRules(withContract({ disabled: CONTRACT_POOL.slice(2).map((t) => t.id) })).join()).toMatch(/fewer than contract\.offerSize \(3\)/);
     expect(validateRules(rules)).toEqual([]);
   });

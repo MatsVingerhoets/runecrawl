@@ -1,11 +1,16 @@
 /**
  * The Blood Contract task pool (contract-01, owner brief 2026-10-01): curated kill tasks a caster picks from, never free
- * text. Each is sized at about TWO HOURS for a team of 4 (owner 2026-11-16) — every member killing on their own at the
- * same time.
+ * text. Each is sized at about 90 MINUTES for a team of 4 (owner 2026-11-16, second pass) — every member killing on
+ * their own at the same time.
  *
- * Sizing uses the rates of the owner-approved Monster Room pool (`scripts/task-pool-bosses.mjs`: kills per hour from Wise
- * Old Man's EHB table, and its `REAL` = 1.5, "event players take ~1.5× the EHB time"):
- *   minutes = count × 1.5 ÷ kph ÷ 4 players × 60          (`contractMinutes`)
+ * Sizing (owner 2026-11-16: "you are overestimating how many kills a team can do per hour … bosses have downtime … it is
+ * around 20 kills per hour at zilyana, maybe even less … dont pick the best kills per hour"):
+ *   `kph`  = the rate the OSRS Wiki's money making guide for that boss LISTS (its ordinary figure, never the "up to …
+ *            with maxed stats and gear" one; read 2026-11-16),
+ *   pace   = 0.7 of that for event players: respawn timers, banking, deaths, ordinary gear. Anchor: the wiki lists 27
+ *            for Commander Zilyana, the owner says about 20 or less → 27 × 0.7 = 19.
+ *   minutes = count ÷ (kph × 0.7) ÷ 4 players × 60          (`contractMinutes`)
+ * The first pool used Wise Old Man's EHB rates (Zilyana 60 an hour): far too fast, so 320 kills was really ~4 hours.
  *
  * `boss` is the name Dink's `KILL_COUNT` sends (`extra.boss`): the text between "Your" and "kill count is" in the game
  * message; Barrows reports "Barrows" (its chest count) and the Corrupted Gauntlet reports "Corrupted Hunllef" (Dink's
@@ -24,30 +29,31 @@ export interface ContractTask {
   /** The boss as Dink names it. */
   boss: string;
   count: number;
-  /** Efficient solo kills per hour (WOM EHB), the sizing input. */
+  /** Solo kills per hour as the OSRS Wiki money making guide lists them (not its maxed figure), the sizing input. */
   kph: number;
 }
 
 export const CONTRACT_PLAYERS = 4;
-export const CONTRACT_REAL = 1.5;
-/** How long `count` kills take a team: everyone killing solo, at 1.5× the efficient time. */
-export const contractMinutes = (t: Pick<ContractTask, 'count' | 'kph'>): number => Math.round(((t.count * CONTRACT_REAL) / t.kph / CONTRACT_PLAYERS) * 60);
+/** Event players reach this share of the wiki's listed rate (downtime, banking, ordinary gear). */
+export const CONTRACT_PACE = 0.7;
+/** How long `count` kills take a team: everyone killing solo at the event pace. */
+export const contractMinutes = (t: Pick<ContractTask, 'count' | 'kph'>): number => Math.round((t.count / (t.kph * CONTRACT_PACE) / CONTRACT_PLAYERS) * 60);
 
 const kill = (id: string, boss: string, count: number, kph: number, name = boss, unit = ''): ContractTask => ({ id, title: unit ? `Open ${count} ${name} ${unit}` : `Kill ${name} ${count} times`, activity: id, boss, count, kph });
 
 export const CONTRACT_POOL: readonly ContractTask[] = [
-  kill('zulrah', 'Zulrah', 250, 46),
-  kill('vorkath', 'Vorkath', 180, 34),
-  kill('graardor', 'General Graardor', 300, 58),
-  kill('zilyana', 'Commander Zilyana', 320, 60),
-  kill('kreearra', "Kree'arra", 210, 40),
-  kill('kril', "K'ril Tsutsaroth", 350, 65),
-  kill('kq', 'Kalphite Queen', 290, 55, 'the Kalphite Queen'),
-  kill('muspah', 'Phantom Muspah', 160, 30, 'the Phantom Muspah'),
-  kill('vardorvis', 'Vardorvis', 210, 39),
-  kill('duke', 'Duke Sucellus', 210, 39),
-  kill('sarachnis', 'Sarachnis', 590, 110),
-  kill('barrows', 'Barrows', 120, 22, 'Barrows', 'chests'),
-  { id: 'corrupted-gauntlet', title: 'Complete 38 Corrupted Gauntlets', activity: 'corrupted-gauntlet', boss: 'Corrupted Hunllef', count: 38, kph: 7.2 },
+  kill('zulrah', 'Zulrah', 85, 20),
+  kill('vorkath', 'Vorkath', 125, 30),
+  kill('graardor', 'General Graardor', 115, 27),
+  kill('zilyana', 'Commander Zilyana', 115, 27),
+  kill('kreearra', "Kree'arra", 115, 27),
+  kill('kril', "K'ril Tsutsaroth", 110, 26),
+  kill('kq', 'Kalphite Queen', 90, 22, 'the Kalphite Queen'),
+  kill('muspah', 'Phantom Muspah', 105, 25, 'the Phantom Muspah'),
+  kill('vardorvis', 'Vardorvis', 135, 32),
+  kill('duke', 'Duke Sucellus', 145, 34),
+  kill('sarachnis', 'Sarachnis', 125, 30),
+  kill('barrows', 'Barrows', 50, 12, 'Barrows', 'chests'),
+  { id: 'corrupted-gauntlet', title: 'Complete 25 Corrupted Gauntlets', activity: 'corrupted-gauntlet', boss: 'Corrupted Hunllef', count: 25, kph: 6 },
 ];
 export const CONTRACT_IDS: readonly string[] = CONTRACT_POOL.map((t) => t.id);

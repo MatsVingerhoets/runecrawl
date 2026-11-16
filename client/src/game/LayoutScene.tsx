@@ -69,7 +69,7 @@ const taskView = (view: TeamView): TeamView => {
   const fromPool = id ? [...TASK_POOL.monster, ...TASK_POOL.crypt, ...Object.values(TASK_POOL.boss)].find((t) => t.pool === id) : undefined;
   const s = fromPool ? { task: fromPool, progress: {}, drops: [] } : SAMPLES[key in SAMPLES ? (key as keyof typeof SAMPLES) : 'vorkath'];
   // contract-04: `&contract=1` puts the team under a sample Blood Contract — the card shows it instead of the room's task
-  const contract = new URLSearchParams(window.location.search).has('contract') ? { title: 'Kill Zulrah 250 times', have: 87, need: 250, lockedRoom: view.state.currentRoom, by: 'Team Blue' } : null;
+  const contract = new URLSearchParams(window.location.search).has('contract') ? { title: 'Kill Zulrah 85 times', have: 31, need: 85, lockedRoom: view.state.currentRoom, by: 'Team Blue' } : null;
   return {
     ...view,
     rooms: view.rooms.map((r) => (r.id === view.state.currentRoom ? { ...r, task: s.task, taskBase: undefined, caBonus: undefined } : r)),

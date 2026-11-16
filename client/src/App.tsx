@@ -43,7 +43,7 @@ import { SPEC_ROUTES, SpecPage } from './docs/SpecPage';
 import { DesignPage } from './docs/DesignPage';
 
 // dev: the item-modal scene's Blood Contract (`item=blood-contract`) — a sample offer and rivals, one already bound
-const CONTRACT_PREVIEW_OFFER = [{ id: 'zulrah', title: 'Kill Zulrah 250 times', minutes: 122 }, { id: 'zilyana', title: 'Kill Commander Zilyana 320 times', minutes: 120 }, { id: 'corrupted-gauntlet', title: 'Complete 38 Corrupted Gauntlets', minutes: 119 }];
+const CONTRACT_PREVIEW_OFFER = [{ id: 'zulrah', title: 'Kill Zulrah 85 times', minutes: 91 }, { id: 'zilyana', title: 'Kill Commander Zilyana 115 times', minutes: 91 }, { id: 'corrupted-gauntlet', title: 'Complete 25 Corrupted Gauntlets', minutes: 89 }];
 const CONTRACT_PREVIEW_RIVALS = [{ ...previewTeams[1]!, contracted: true }, previewTeams[2]!, { teamId: 'gold', name: 'Team Gold', color: '#e9c46a', room: '', finished: false, roomsVisited: 3 }];
 const TEXT_PANEL_KEY = 'rc-text-panel'; // hud-04
 

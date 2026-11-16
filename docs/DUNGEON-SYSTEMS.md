@@ -327,9 +327,11 @@ No tickets for Oracle Chamber, Forgotten Library, Fountain of Fortune, Gambler's
    "Your X kill / chest / completion count is" messages — bosses, Barrows chests, Gauntlet, raids — at the player's
    Dink kill-count interval (must be **1**). Progress = increase of `count` per player + boss during the event (first
    message counts 1), never the total, so pre-event kills cannot be stacked.
-3. **Contract size:** reference = **about 2 hours for a team of 4** (owner 2026-11-16; the first answer of
-   2026-10-01 was 30–60 min, "Kill 50 Zulrah" — that example is now too small); pool entries carry
-   `expectedTeamMinutes`, `contract.targetMinutes` *(dev default [90, 150])* bounds the pool.
+3. **Contract size:** reference = **about 90 minutes for a team of 4 at realistic kill rates** (owner 2026-11-16,
+   second pass: bosses have downtime, "around 20 kills per hour at zilyana, maybe even less", never the best
+   kills per hour). Rate = the OSRS Wiki money making guide's listed kills per hour × 0.7; a task's minutes come
+   from `contractMinutes`, `contract.targetMinutes` *(dev default [75, 105])* bounds the pool. Earlier answers:
+   30–60 min (2026-10-01), 2 hours at EHB rates (2026-11-16, first pass — really about 4 hours).
 4. **Keys:** ~~metal keys stay; vault doors take any metal~~ → replaced 2026-10-14 by rune stones (barrier-03): Shortcut Rune, Vault Rune, Bone Rune, Null Shard.
 5. **Old items:** Dash and Skip dropped; Thief's Hand replaces Steal; Clairvoyance = one room; old tickets deleted.
 6. **Protection order:** Mirror Charm first, then Shield.
