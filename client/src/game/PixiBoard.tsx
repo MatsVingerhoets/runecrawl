@@ -1752,9 +1752,10 @@ const visibleTicker = (scene: Scene) => {
 };
 
 /** The heroes stand this much lower than they used to (owner, 2026-10-01): the bottom strip is free since room labels went,
- * and the room content was lifted 16 px, so a hero and its name plate no longer cover the enemy or the chest. Feet at y 136:
- * the ring just meets the floor's bottom edge (144). */
-const HERO_DROP = 26;
+ * and the room content was lifted 16 px, so a hero and its name plate no longer cover the enemy or the chest. Feet at y 131:
+ * the ring's bottom (140) stays 4 px clear of the bottom wall (144). At 136 it lay against the wall (owner 2026-11-16: "its
+ * circle is against the bottom wall"). */
+const HERO_DROP = 21;
 
 /** Drag to pan, wheel to zoom, pinch on touch. */
 function installPanZoom(app: Application, world: Container) {

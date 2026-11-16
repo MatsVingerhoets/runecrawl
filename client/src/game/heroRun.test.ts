@@ -3,7 +3,7 @@ import { pathLength, pointAt, RUN, runDir, runFacing, runMs, runPath, runProgres
 import { CELL, GAP, PITCH, WALL, WALL_TOP } from './roomKit';
 
 const room = (cx: number, cy: number) => ({ x: cx * PITCH, y: cy * PITCH, w: CELL, h: CELL });
-const feet = (r: { x: number; y: number }) => ({ x: r.x + CELL / 2, y: r.y + 136 });
+const feet = (r: { x: number; y: number }) => ({ x: r.x + CELL / 2, y: r.y + 131 });
 
 describe('hero run path (anim-03-hero-run)', () => {
   it('knows the direction between neighbouring cells only', () => {

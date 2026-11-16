@@ -9,6 +9,7 @@
 - Lights live in `client/src/game/roomKit.ts` (`ROOM_LIGHT`: crypt, shrine, altar, vault, hall, joker, ancient portals; anvil has none by the owner's choice). Tools: `RoomLight.halo` (light that falls off from its source — use it whenever light must come FROM an object; a flat growing pool reads as "a bright circle that moves"), pulse beats `heart | flicker | uneven | radiate`, `pulse.to`.
 - Lights now rest under reduced motion (fixed in `PixiBoard.tsx`). Preview: `/preview?scene=special[&heroes=1]`; `REDUCED=1` on `scripts/cdp-poll.mjs` emulates reduced motion; `scripts/crop-zoom.mjs` cuts + enlarges a capture.
 - Not built, owner never asked: boss room light, lights for chest/task/start rooms.
+- Hero spot moved 5 px north (owner 2026-11-16: "its circle is against the bottom wall"): `HERO_DROP` 26 → 21 in `PixiBoard.tsx`, feet at y 131, ring 4 px clear of the wall, all rooms incl. the boss room. Tall heroes now come within ~1 px of the Joker / altar sprite above them; if the owner minds, the content would have to move up, not the hero back down.
 - **Next actions:** none pending — ask the owner what is next (open todo tickets on the board).
 
 ## 2026-11-16 — ticket `board-ambience-per-theme` DONE (owner approved every piece; final check at 1280 + 1920)
