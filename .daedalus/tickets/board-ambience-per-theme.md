@@ -1,8 +1,8 @@
 ---
 title: Give the ToB and CoX boards their own room ambience
-status: todo
+status: done
 created: 2026-11-15
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 Owner 2026-11-15: the two other boards should get detailed work "like the scarab and lights and stuff but in their own theme". Today all three boards draw the Egyptian set from `board-hd-05-wear` (wall sconces with a flame loop and warm glow, the sand trickle, the scarab in cleared rooms), only tinted with `KIT_TINT[lab.theme]` (PixiBoard `addTrickle` / `addScarab`). Sand and scarabs belong to the tomb, not to a vampire theatre or the chambers.
@@ -11,11 +11,11 @@ Each piece is proposed first, then made one at a time and approved in a real roo
 
 Acceptance criteria:
 - [x] Owner agrees a short list per board (2026-11-15: "yes those look good as starter ideas" — ToB purple candle sconces / blood drip / small bat or spider; CoX wall crystals / water drip / cave critter)
-- [ ] ToB: each piece approved live in a ToB room at 1280 and 1920 × 950
-- [ ] CoX: each piece approved live in a CoX room at 1280 and 1920 × 950
-- [ ] The ToA board keeps its sconces, sand and scarab unchanged; the other two no longer show sand or scarabs
-- [ ] The ToB and CoX walls lose the Egyptian look (owner 2026-11-15: "gj catching the walls being egyptian … this needs to be fixed"): the ankh / eye / lotus glyph panels of the top wall and the Egyptian torch sconce are replaced by pieces of each board's own theme, approved live; ToA unchanged
-- [ ] Pieces chosen per `lab.theme` in one place; reduced motion holds rest frames; tests + tsc green
+- [x] ToB: each piece approved live in a ToB room (owner, piece by piece, 2026-11-15/16); checked at 1280 × 800 and 1920 × 950
+- [x] CoX: each piece approved live in a CoX room (owner, piece by piece, 2026-11-15/16); checked at 1280 × 800 and 1920 × 950
+- [x] The ToA board keeps its sconces, sand and scarab unchanged (capture 2026-11-16); the other two no longer show sand or scarabs
+- [x] The ToB and CoX walls lose the Egyptian look (owner 2026-11-15: "gj catching the walls being egyptian … this needs to be fixed"): the ankh / eye / lotus glyph panels of the top wall and the Egyptian torch sconce are replaced by pieces of each board's own theme, approved live; ToA unchanged
+- [x] Pieces chosen per `lab.theme` (per-theme records in roomKit / sandTrickle / scarab / entranceShaft); reduced motion rests the moving ambience (`ambienceRests`); tests (759) + tsc green
 
 2026-11-15: falling effect built for both (free, code): `TRICKLE_LOOK` in `client/src/game/sandTrickle.ts` — ToA sand unchanged, ToB `BLOOD_DRIP`, CoX `WATER_DRIP` (single 2-px drops, far apart, small stain; own colours, not theme-tinted). Dev switch `&drip=1` starts pours at once. Tests added; tsc + full suite green. Shown: `client/public/art/board-drips-v1.png`, live `/preview?scene=content&theme=tob&drip=1` (corridors beside the rooms). Not yet approved. Found while checking: the ToB / CoX walls still carry the Egyptian glyph panels (ankh, eye, lotus) and the Egyptian sconce, only tinted — told the owner. Next: owner's verdict on the drips; then critters (hand-drawn) and wall lights (RD, priced, asked).
 2026-11-15: owner on the drips: "can you make it look a bit more like a liquid? it needs to move different than the sand since its another material" → liquid model (`hang` / `gravity` in `TrickleLook`): a bead hangs at the seam and swells (1 → 2 px), lets go and accelerates, stretching to 3–4 px, two droplets splash up at the foot, a flat one-row puddle stays. Blood hangs longer and falls slower than water. Tests updated, suite green. Shown: `client/public/art/board-drip-liquid-v1.png` (six moments of one drop), live `/preview?scene=content&theme=tob&drip=1`. Awaiting the owner.
@@ -35,4 +35,4 @@ Acceptance criteria:
 2026-11-16: owner on the trimmed take-1 webs: "this is usable", then "can you retry with rd and ask for them to be smaller" → second take (PROMPTS 295, $0.12, balance ≈ $4.22) with the chest as the size reference: small webs (≈ 20 px), dimmer, sketchier; RD repainted the floor, so they are cut by colour (`scripts/cobweb-rd2.mjs`) and INSTALLED as `ambience_web_*` (whole = big, 15 px = small). Board capture `client/public/art/board-cobwebs-rd-v2.png`; the take-1 version is `…-v1.png` and can be put back with `node scripts/cobweb-rd-install.mjs && npm run art:build`. Awaiting the owner's choice between the two.
 2026-11-16: owner on the second take's webs: "the new ones are better" → cobwebs FINAL (PROMPTS 295 cut, `scripts/cobweb-rd2.mjs`). Open: owner's yes/no on CoX wall-foot crystals, the lasting blood stain, the water ripple (mock v3); then the 1280 / 1920 × 950 check and closing.
 2026-11-16: owner: "blood stains and water ripple are good, the crystals need to be more clusters and they need something to hold on to, if it fits on the floor flat it looks weird" → BUILT: blood stain (`BLOOD_DRIP.stain` dark tones, stays 40 s, fades 10 s), water ripple (`WATER_DRIP.rippleMs` 700, a flat ring 1 → 4 px), tests. Crystals redone as CLUSTERS ON A ROCK BASE: the two clusters RD drew in the approved Olm cave, cut whole (`scripts/cox-crystal-cut.mjs`), 40 % via k_centroid ($0.002) → `ambience_crystal_{1,2}{,_r}` (22 × 31), `crystalParts(key)`: each corner 6/20, max two per room, right-hand ones mirrored, top ones stand a little down the side wall (clear of the carved band). tsc + suite green (759). Real board: `client/public/art/board-crystals-v1.png`. Awaiting the owner on the crystals.
-
+2026-11-16: owner on the crystal clusters: "yes they do" → every piece approved. Final check: ToB + CoX at 1280 × 800 and 1920 × 950, ToA unchanged; reduced motion now rests sand / drips / critters / dust / spores (`ambienceRests` in PixiBoard — not verified with the OS setting on, only by reading the code path). DONE. Not built: the bat (rejected). Mock pages `client/public/art/ambience-mock-v1…v3.html` stay as history.

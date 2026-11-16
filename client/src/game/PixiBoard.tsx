@@ -248,13 +248,18 @@ function addTrickle(scene: Scene, layer: Container, key: string, spots: TrickleS
   scene.trickleObjs.push({ g, states, tint });
 }
 
+/** board-ambience-per-theme: with reduced motion the board's moving ambience (sand, drips, critters, dust, spores) rests —
+ *  nothing falls, crawls or drifts; the still pieces (carvings, lights, cobwebs, crystals) stay. */
+const ambienceRests = (): boolean => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 /** board-hd-05: steps every drawn room's sand and repaints it; grains are 1 screen px (never under half an art px). */
 function trickleTicker(scene: Scene) {
   return () => {
-    const now = performance.now(), size = Math.max(0.5, 1 / scene.world.scale.x);
+    const now = performance.now(), size = Math.max(0.5, 1 / scene.world.scale.x), rest = ambienceRests();
     for (const t of scene.trickleObjs) {
       if (t.g.destroyed) continue;
       t.g.clear();
+      if (rest) continue;
       for (const s of t.states) {
         stepTrickle(s, now, Math.random, t.states.filter((o) => o !== s).map((o) => o.src));
         for (const p of grainsOf(s, now)) t.g.rect(Math.floor(p.x / size) * size, Math.floor(p.y / size) * size, size, size * p.len).fill({ color: p.tone, alpha: p.alpha }); // on the screen-pixel grid
@@ -271,6 +276,7 @@ function sporeTicker(scene: Scene) {
     for (const o of scene.sporeObjs) {
       if (o.g.destroyed) continue;
       o.g.clear();
+      if (ambienceRests()) continue;
       for (const p of sporesAt(o.key, now)) if (p.alpha > 0.02) o.g.rect(p.x, p.y, 1, 1).fill({ color: p.color, alpha: p.alpha });
       o.g.tint = o.tint;
     }
@@ -284,6 +290,7 @@ function moteTicker(scene: Scene) {
     for (const m of scene.moteObjs) {
       if (m.g.destroyed) continue;
       m.g.clear();
+      if (ambienceRests()) continue;
       for (const p of motesAt(now)) if (p.alpha > 0) m.g.rect(p.x, p.y, 1, 1).fill({ color: m.color, alpha: p.alpha });
       m.g.tint = m.tint;
     }
@@ -437,6 +444,7 @@ function scarabTicker(scene: Scene) {
     const now = performance.now();
     for (const { sprite: sp, state: s, frames } of scene.scarabObjs) {
       if (sp.destroyed) continue;
+      if (ambienceRests()) { sp.visible = false; continue; }
       if (!s.run && now >= s.next) { s.run = planRun(now); s.heading = null; }
       if (!s.run) { sp.visible = false; continue; }
       const at = scarabAt(s.run, now, s.heading);

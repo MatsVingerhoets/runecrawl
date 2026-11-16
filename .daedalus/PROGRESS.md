@@ -3,6 +3,10 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-16 — ticket `board-ambience-per-theme` DONE (owner approved every piece; final check at 1280 + 1920)
+- ToB: bat / chalice / web carvings, purple-flame light, blood drip with a dark lasting stain, spider, moonlit entrance, RD corner cobwebs (semi-random). CoX: crystals / snake / Olm carvings, crystal light, water drip with a ripple, newt, cave-light entrance, spores, crystal clusters on rock bases (semi-random). ToA untouched. Reduced motion rests the moving ambience. 759 tests green, all committed locally (nothing pushed). Balance ≈ $4.22, next PROMPTS row 296.
+- Board still shows two tickets `doing`: `board-plates-and-bosses`, `task-pool-04-room-boss-sprites` (boss sprites, batches of 4). Related todo: `room-ambient-light` (light pools per room type). Next: whatever the owner picks.
+
 ## 2026-11-15 — `board-ambience-per-theme`: starter ideas agreed; blood drip (ToB) + water drip (CoX) built and shown, awaiting the verdict
 - 2026-11-16: owner OK'd blood stain + water ripple → built (sandTrickle `stain` / `rippleMs`). Crystals "more clusters … something to hold on to" → clusters on rock bases cut from the Olm cave, in CoX room corners (`crystalParts`, `scripts/cox-crystal-cut.mjs`); shown `board-crystals-v1.png`, awaiting the verdict. Balance ≈ $4.22. After that: 1280 + 1920 × 950 check of both boards, tick criteria, ticket done. (/tmp filled up once this session: cleared stale vitest ssr dirs + my PNGs.)
 - 2026-11-16: owner "the new ones are better" → cobwebs v2 are FINAL. Ticket `board-ambience-per-theme`: everything built is approved (drips, critters, carvings, lights, entrance light, spores, cobwebs); open only: yes/no on crystals / blood stain / ripple (mock v3), captures at 1280 + 1920 × 950, then done.
