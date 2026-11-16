@@ -1,8 +1,8 @@
 ---
 title: Cast a Blood Contract on another team
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-11-16
 ---
 
 **Goal:** A team holding a Blood Contract gets a persisted offer of 3 tasks, picks one and a target team, and the contract locks that team's current dungeon task.

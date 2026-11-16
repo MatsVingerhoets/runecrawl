@@ -9,13 +9,14 @@ import type { Board, DropTask } from './types.js';
 describe('kill units (sys-09)', () => {
   it('a kill is an item named after the boss as Dink sends it', () => {
     expect(killItem(' Zulrah ')).toBe('kill:Zulrah');
-    expect(killBoss('kill:Barrows Chests')).toBe('Barrows Chests');
+    expect(killBoss('kill:Barrows')).toBe('Barrows');
     expect(killBoss('KILL:zulrah')).toBe('zulrah');
     expect(killBoss('Tanzanite fang')).toBeNull();
   });
   it('reads as kills to players, an ordinary item stays as it is', () => {
     expect(killLabel('kill:Zulrah')).toBe('Zulrah kills');
-    expect(killLabel('kill:Barrows Chests')).toBe('Barrows Chests');
+    expect(killLabel('kill:Barrows')).toBe('Barrows chests');
+    expect(killLabel('kill:Corrupted Hunllef')).toBe('Corrupted Gauntlet completions');
     expect(killLabel('Tanzanite fang')).toBe('Tanzanite fang');
   });
   it('one baseline per player and boss, whatever the casing', () => {

@@ -2,7 +2,7 @@ import type { DropTask } from './types.js';
 
 /**
  * Kill-count tasks (sys-09, owner 2026-10-01). A kill is a progress unit like a drop: its "item" is `kill:<boss>`, the
- * boss exactly as Dink's `KILL_COUNT` names it (`extra.boss`: "Zulrah", "Barrows Chests", "Corrupted Hunllef"). So a kill
+ * boss exactly as Dink's `KILL_COUNT` names it (`extra.boss`: "Zulrah", "Barrows", "Corrupted Hunllef"). So a kill
  * requirement is an ordinary `DropRequirement` (`{ items: ['kill:Zulrah'], count: 50 }`) and everything built for drops —
  * the progress router, mixed options ("50 kills or 1 Tanzanite fang"), task modifiers, the drops log, admin undo — works
  * for kills unchanged. Only two things are kill-specific: how many kills one Dink message is worth (`killIncrease`) and
@@ -12,11 +12,13 @@ export const KILL_PREFIX = 'kill:';
 export const killItem = (boss: string): string => `${KILL_PREFIX}${boss.trim()}`;
 /** The boss of a kill unit, or null for an ordinary item. */
 export const killBoss = (item: string): string | null => (item.trim().toLowerCase().startsWith(KILL_PREFIX) ? item.trim().slice(KILL_PREFIX.length).trim() : null);
-/** A kill unit as players read it: "Zulrah kills" (Dink's "Barrows Chests" is already a plural of its own). */
+/** A kill unit as players read it: "Zulrah kills". Dink reports Barrows by its chest count and the Corrupted Gauntlet by
+ *  its boss, so those two read as what the player actually does. */
+const KILL_WORDING: Record<string, string> = { barrows: 'Barrows chests', 'corrupted hunllef': 'Corrupted Gauntlet completions', 'crystalline hunllef': 'Gauntlet completions' };
 export const killLabel = (item: string): string => {
   const boss = killBoss(item);
   if (boss === null) return item;
-  return /\b(chests|completions)$/i.test(boss) ? boss : `${boss} kills`;
+  return KILL_WORDING[boss.toLowerCase()] ?? `${boss} kills`;
 };
 /** Convenience for authoring: "Kill `count` `boss`". */
 export const killTask = (title: string, boss: string, count: number): DropTask => ({ title, options: [[{ items: [killItem(boss)], count }]] });

@@ -1,6 +1,6 @@
 ---
 title: Add the Blood Contract task pool
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-11-16
 ---
@@ -25,11 +25,11 @@ updated: 2026-11-16
 **Dependencies:** Blocked by: `sys-01-rules-config`, `sys-09-kill-count-tasks`
 
 Acceptance criteria:
-- [ ] `ContractTask` type and dev-default pool exist; pool validates (test)
-- [ ] Validation rejects duplicates, unknown activity, prestige tasks, fewer than 3 activities (tests)
-- [ ] Draw returns 3 distinct tasks with distinct activities; same seed → same offer; band weights respected over many seeds (tests)
-- [ ] Disabled tasks never drawn (test)
-- [ ] Per-event override merges and validates via the rules loader (test)
+- [x] `ContractTask` type and dev-default pool exist; pool validates (test)
+- [x] Validation rejects duplicates, unknown activity, prestige tasks, fewer than 3 activities (tests)
+- [x] Draw returns 3 distinct tasks with distinct activities; same seed → same offer; band weights respected over many seeds (tests)
+- [x] Disabled tasks never drawn (test)
+- [x] Per-event override merges and validates via the rules loader (test)
 
 **Test scenarios:**
 - Given a pool where only 2 activities are enabled, then validation fails on save with a clear message.
@@ -41,3 +41,12 @@ Acceptance criteria:
 2026-10-01 owner sizing: a team of 3–4 people; "Kill 50 Zulrah" ≈ 30–60 min of team work is the reference size. Each pool entry gets `expectedTeamMinutes`; `rules.contract.targetMinutes` (dev default [30, 60]) — validation rejects entries outside it.
 
 2026-11-16 owner: "the blood contract duration should be around 2 hours for a team with 4 ppl" → replaces the 30–60 min sizing above. `rules.contract.targetMinutes` dev default is now [90, 150] (my reading of "around 2 hours": half an hour either side). The brief's examples (Kill 50 Zulrah, Kill 25 Vorkath, 10 Barrows chests) were sized for 30–60 min and must be scaled up when the pool is written; counts come from real kill times checked on the OSRS Wiki, never guessed.
+
+2026-11-16 — built.
+- `shared/src/game/contractPool.ts`: 13 kill tasks (Zulrah 250, Vorkath 180, Graardor 300, Zilyana 320, Kree'arra 210, K'ril 350, Kalphite Queen 290, Phantom Muspah 160, Vardorvis 210, Duke Sucellus 210, Sarachnis 590, Barrows 120 chests, Corrupted Gauntlet 38), each 116–123 min by `contractMinutes` = count × 1.5 ÷ kph ÷ 4 × 60 (kph and the 1.5 from the owner-approved Monster Room pool, `scripts/task-pool-bosses.mjs`).
+- `shared/src/game/contracts.ts`: `contractPool`, `contractDropTask` (a `kill:<boss>` requirement, sys-09), `validateContractPool`, `drawContractOffer` (seeded, distinct activities).
+- Rules: `contract.disabled` (pool ids) per event; cross checks reject a `targetMinutes` band or a `disabled` list that breaks the pool.
+- **Differences from the ticket text, on purpose:** the pool is code data switched per event by id (`contract.disabled`), not a free JSON list in the rules (object arrays do not fit the rules validator, and boss names must stay checked); no `balanceBand` / `bandWeights` (every task is the same size now, so bands had nothing to weigh); no drop-kind contract tasks yet (the shape allows them: `contractDropTask` returns a `DropTask`).
+- Left out of the pool: Slayer-task bosses, Wilderness bosses, team-only bosses, prestige activities.
+- **To verify before a real event:** the Dink boss names against one live `KILL_COUNT` each (they come from Dink's source and the game message, not from a captured webhook, except Corrupted Hunllef).
+

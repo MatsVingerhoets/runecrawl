@@ -1,5 +1,6 @@
 import type { DropTask } from './types.js';
 import { ACTIVITIES, CA_IDS } from './ca.js';
+import { CONTRACT_IDS, CONTRACT_POOL, contractMinutes } from './contractPool.js';
 import { TASK_POOL } from './taskPool.js';
 
 /**
@@ -56,7 +57,9 @@ export interface EventRules {
   /** The team panel's drop list (team-panel-01): how many entries show, and which drops count (uniques = boss-room drops, task-relevant = counted task items, common = Dink items no task wanted — stored only when shown). */
   /** Dink: an identical webhook body from the same team within this many seconds is a retry and counts nothing (sys-10). */
   dink: { replayWindowSeconds: number };
-  contract: { offerSize: number; targetMinutes: Range; locksBoss: boolean; locksOptional: boolean };
+  /** Blood Contracts (contract-01…04). `targetMinutes`: the size of a contract task for a team of 4; `disabled`: pool ids
+   *  (`CONTRACT_POOL`) this event never offers. */
+  contract: { offerSize: number; targetMinutes: Range; locksBoss: boolean; locksOptional: boolean; disabled: string[] };
   rewards: {
     pools: Record<RewardPool, PoolRules>;
     rarityFallback: 'lower-then-higher' | 'higher-then-lower';
@@ -165,7 +168,7 @@ export const DEFAULT_RULES: EventRules = {
   taskModifiers: { pointsStep: 10, maxStack: 2 },
   feed: { size: 20 },
   dink: { replayWindowSeconds: 120 },
-  contract: { offerSize: 3, targetMinutes: [90, 150], locksBoss: true, locksOptional: true }, // ≈ 2 hours for a team of 4 (owner 2026-11-16; was 30–60 min, "Kill 50 Zulrah")
+  contract: { offerSize: 3, targetMinutes: [90, 150], locksBoss: true, locksOptional: true, disabled: [] }, // ≈ 2 hours for a team of 4 (owner 2026-11-16; was 30–60 min, "Kill 50 Zulrah")
   rewards: {
     pools: {
       buff: { rarityWeights: { common: 55, uncommon: 28, rare: 14, legendary: 3 }, itemWeights: {} },
@@ -282,6 +285,7 @@ const CHECKS: [string, Check][] = [
   ['dink.replayWindowSeconds', { int: true, min: 0, max: 3600 }],
   ['contract.offerSize', { int: true, min: 1, max: 5 }],
   ['contract.targetMinutes', { range: true }],
+  ['contract.disabled', { listOf: CONTRACT_IDS }],
   ['rewards.pools.*.rarityWeights.*', { num: true, min: 0 }],
   ['rewards.pools.*.itemWeights.*', { num: true, min: 0 }],
   ['rewards.rarityFallback', { oneOf: ['lower-then-higher', 'higher-then-lower'] }],
@@ -420,6 +424,14 @@ function crossChecks(r: EventRules): string[] {
   for (const pool of REWARD_POOLS) {
     if (RARITIES.every((rarity) => r.rewards.pools[pool].rarityWeights[rarity] === 0)) errors.push(`rewards.pools.${pool}.rarityWeights must not all be 0`);
   }
+  // contract-01: every task an event can offer fits its size band, and one offer can always be filled
+  const offered = CONTRACT_POOL.filter((t) => !r.contract.disabled.includes(t.id));
+  const [min, max] = r.contract.targetMinutes;
+  for (const t of offered) {
+    const minutes = contractMinutes(t);
+    if (minutes < min || minutes > max) errors.push(`contract.targetMinutes [${min}, ${max}] leaves out ${t.id} (${minutes} min): widen it or add ${t.id} to contract.disabled`);
+  }
+  if (new Set(offered.map((t) => t.activity)).size < r.contract.offerSize) errors.push(`contract.disabled leaves fewer than contract.offerSize (${r.contract.offerSize}) tasks`);
   return errors;
 }
 
