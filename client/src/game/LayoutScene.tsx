@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { TASK_POOL, type ActiveEffect, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { EventCard, RulesModal } from './EventCard';
 import { Hotbar } from './Hotbar';
-import { HudSide, TaskPlaque, useHudScale } from './Hud';
+import { ContractCard, HudSide, TaskPlaque, useHudScale } from './Hud';
 import { PixiBoard } from './PixiBoard';
 import { ActiveEffectsCard } from './TeamPanel';
 import { TeamLegend } from './TeamLegend';
@@ -101,6 +101,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
         </div>
         <aside className="play3-right">
           <EventCard name="RuneCrawl — Autumn event" startsAt={STARTS} endsAt={ENDS} />
+          <ContractCard view={taskView(view)} />
           <div className="play-task"><TaskPlaque view={taskView(view)} /><HudSide view={view} /></div>
           <ActiveEffectsCard view={withEffects} />
         </aside>

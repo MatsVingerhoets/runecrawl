@@ -2,7 +2,7 @@ import { itemDef, itemName, osrsIconFile, type TaskDrop, type TeamView } from '@
 import { itemIcon, UNKNOWN_ICON } from './itemIcon';
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { HOTBAR_SLOTS } from './Hotbar';
-import { HUD_EDGE, HUD_ICON, HOTBAR_ICON, hudLayout, plaqueFor, scoutedPlaque, type TaskLine } from './hud';
+import { HUD_EDGE, HUD_ICON, HOTBAR_ICON, contractPlaque, hudLayout, plaqueFor, scoutedPlaque, type TaskLine } from './hud';
 
 /**
  * The HUD (hud-01): a small pixel plaque in the hotbar row with the current room's task and progress — the game's own
@@ -20,8 +20,21 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
   }, [running]);
   const p = scoutedPlaque(view, hover) ?? plaqueFor(view, now);
   if (!p) return null;
+  const card = plaque(p);
+  // contract-04 (owner 2026-11-16: "lock the whole task card"): greyed out, chains from corner to corner, the padlock in the centre
+  if (!p.locked) return card;
   return (
-    <div className="hud-plaque" role="status" aria-label={`Task: ${p.title}`} title={p.title}>
+    <div className="hud-locked" title="Locked until the Blood Contract is done. Progress is kept.">
+      {card}
+      <ChainCross />
+      <span className="hud-locked-lock" role="img" aria-label="locked until the Blood Contract is done" />
+    </div>
+  );
+}
+
+const plaque = (p: NonNullable<ReturnType<typeof plaqueFor>>) => {
+  return (
+    <div className={`hud-plaque${p.locked ? ' is-locked' : ''}`} role="status" aria-label={`Task: ${p.title}${p.locked ? ' (locked by a Blood Contract)' : ''}`} title={p.locked ? undefined : p.title}>
       <span className="hud-title">{p.title}</span>
       {'state' in p ? (
         <span className="hud-state">{p.state}</span>
@@ -39,18 +52,6 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
                 {group.map((l, i) => <Line key={i} l={l} />)}
               </span>
             ),
-          )}
-          {p.note && <span className="hud-sub hud-note">{p.note}</span>}
-          {p.frozen && (
-            // contract-04 (owner 2026-11-16): the room's own task stays on the card, chained and locked until the contract is done
-            <span className="hud-frozen" role="group" aria-label={`${p.frozen.title}: locked until the Blood Contract is done, progress kept`} title="Locked until the Blood Contract is done. Progress is kept.">
-              <span className="hud-frozen-task">
-                <span className="hud-title">{p.frozen.title}</span>
-                {p.frozen.lines.map((group, gi) => <span key={gi} className="hud-group hud-pick">{group.map((l, i) => <Line key={i} l={l} />)}</span>)}
-              </span>
-              <ChainCross />
-              <span className="hud-frozen-lock" aria-hidden />
-            </span>
           )}
           {p.pet && (
             <span className="hud-group hud-pick" title={`The pet clears ${p.title} at once`}>
@@ -75,6 +76,23 @@ export function TaskPlaque({ view, hover = null }: { view: TeamView; /** room-ty
         </span>
       )}
     </div>
+  );
+};
+
+/** contract-04 (owner 2026-11-16: "a second card … the blood contract border the same but red"): the contract that binds
+ * the team, in the play cards' frame in red — its task, the count, who cast it. Nothing while no contract runs. */
+export function ContractCard({ view }: { view: TeamView }) {
+  const c = contractPlaque(view);
+  if (!c) return null;
+  return (
+    <section className="contract-card" role="status" aria-label={`Blood Contract: ${c.title}, ${c.count}`}>
+      <span className="hud-title">Blood Contract</span>
+      <span className={`hud-line contract-line${c.done ? ' is-done' : ''}`}>
+        <img className="contract-icon" src={itemIcon('blood-contract')} alt="" draggable={false} />
+        <span className="hud-label">{c.title}</span><span className="hud-count">{c.count}</span>
+      </span>
+      {c.by && <span className="hud-sub contract-sub">Cast by {c.by}</span>} {/* the locked task card below says the rest */}
+    </section>
   );
 }
 
@@ -214,41 +232,58 @@ export function useHudScale(): [(el: HTMLDivElement | null) => void, CSSProperti
   return [ref, vars, layout.slots];
 }
 
-/** The chain's art: 12 × 7 authored px, tiling along x (scripts/contract-chain.mjs). */
-const CHAIN = { src: '/art/ui/ui_chain_01.png', w: 12, h: 7, k: 2 };
-/** Where each column of a chain from corner to corner sits (pure, for the canvas below): the tile's column and the top y,
- * on the authored grid. The chain is sheared, never rotated — every column is the tile's own column moved a whole pixel,
- * so the links stay on the pixel grid at any box size. `down`: top-left → bottom-right, else bottom-left → top-right. */
-export function chainColumns(w: number, h: number, down: boolean): { x: number; sx: number; y: number }[] {
-  const run = Math.max(1, w - 1), fall = Math.max(0, h - CHAIN.h);
-  return Array.from({ length: w }, (_, x) => ({ x, sx: x % CHAIN.w, y: Math.round(((down ? x : run - x) / run) * fall) }));
+/** The chain is drawn link by link on the authored grid (shown at CHAIN_K×): a ring seen from the side, then a link seen
+ * edge-on through it, and so on. Colours as in scripts/contract-chain.mjs. */
+const CHAIN_K = 2;
+const CHAIN_INK: Record<string, string> = { o: '#14100c', L: '#c4beb0', M: '#8a8478', D: '#55504a', B: '#a39d90' };
+const RING = ['.ooooo.', 'oLLLLLo', 'oL...Mo', 'oD...Do', 'oDDDDDo', '.ooooo.'];
+const BAR = ['ooooo', 'oBBBo', 'oMMMo', 'ooooo'];
+/** Authored px between one link's centre and the next, along the chain. */
+const LINK_STEP = 4;
+/**
+ * Where the links of a chain from corner to corner sit (pure, for the canvas below): centres in whole authored px,
+ * alternating ring and bar, evenly spaced along the diagonal — whole sprites placed on the pixel grid, never rotated or
+ * sheared, so the chain keeps its weight at any card shape. `down`: top-left → bottom-right, else bottom-left → top-right.
+ */
+export function chainLinks(w: number, h: number, down: boolean): { x: number; y: number; ring: boolean }[] {
+  const pad = 3, x0 = pad, x1 = w - 1 - pad, yA = pad, yB = h - 1 - pad;
+  const [y0, y1] = down ? [yA, yB] : [yB, yA];
+  const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / LINK_STEP) | 1); // odd: a ring at both corners
+  return Array.from({ length: n }, (_, i) => ({ x: Math.round(x0 + ((x1 - x0) * i) / (n - 1)), y: Math.round(y0 + ((y1 - y0) * i) / (n - 1)), ring: i % 2 === 0 }));
 }
 
 /**
  * contract-04 (owner 2026-11-16: "chains from corner to corner with the padlock in the center"): two chains across the
- * frozen task, one per diagonal, drawn on a canvas the size of the box (authored px, shown at 2×) and redrawn when the
- * box changes size.
+ * locked task card, one per diagonal, drawn on a canvas the size of the card (authored px, shown at 2×) and redrawn when
+ * the card changes size.
  */
 function ChainCross() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current, box = canvas?.parentElement;
     if (!canvas || !box) return;
-    const img = new Image();
     const draw = () => {
-      const w = Math.floor(box.clientWidth / CHAIN.k), h = Math.floor(box.clientHeight / CHAIN.k);
-      if (!img.complete || !img.naturalWidth || w < 2 || h < CHAIN.h) return;
+      const w = Math.floor(box.clientWidth / CHAIN_K), h = Math.floor(box.clientHeight / CHAIN_K);
+      if (w < 12 || h < 12) return;
       canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       ctx.clearRect(0, 0, w, h);
-      for (const down of [true, false]) for (const c of chainColumns(w, h, down)) ctx.drawImage(img, c.sx, 0, 1, CHAIN.h, c.x, c.y, 1, CHAIN.h);
+      const stamp = (rows: string[], cx: number, cy: number) => rows.forEach((row, y) => [...row].forEach((ch, x) => {
+        if (ch === '.') return;
+        ctx.fillStyle = CHAIN_INK[ch]!;
+        ctx.fillRect(cx - (row.length >> 1) + x, cy - (rows.length >> 1) + y, 1, 1);
+      }));
+      for (const down of [true, false]) {
+        const links = chainLinks(w, h, down);
+        for (const l of links) if (l.ring) stamp(RING, l.x, l.y);
+        for (const l of links) if (!l.ring) stamp(BAR, l.x, l.y); // the edge-on links lie over the rings they pass through
+      }
     };
-    img.onload = draw;
-    img.src = CHAIN.src;
+    draw();
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(draw);
     ro?.observe(box);
     return () => ro?.disconnect();
   }, []);
-  return <canvas ref={ref} className="hud-frozen-chains" aria-hidden />;
+  return <canvas ref={ref} className="hud-locked-chains" aria-hidden />;
 }

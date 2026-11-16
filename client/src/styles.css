@@ -157,6 +157,7 @@ body { margin: 0; }
 .play3-mid > .board-row > .pixi-host { height: auto; }
 .play3-mid > .hud-row { margin: 0; }
 .play3-right .play-task { display: flex; gap: 0.6rem; flex: 0 1 auto; min-height: 0; }
+.play3-right > .team-effects { flex-shrink: 0; } /* contract-04: with a fourth card in the column the task card still gives up height first, never the effects card */
 /* owner 2026-10-22: a long task card (alternatives + checklist + pet) never pushes the effects card under the hotbar —
    in a short window the task card gives up height first and scrolls inside its frame */
 .play3-right .play-task .hud-plaque { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5a4632 transparent; }
@@ -301,13 +302,21 @@ button.secondary:hover { background: #4a3826; }
 .hud-count { color: #ffb000; }
 .hud-line.is-done .hud-count { color: #a9b86a; }
 .hud-line.is-modified .hud-count { color: #ff8a65; }
-/* contract-04 (owner 2026-11-16: "chains from corner to corner with the padlock in the center and the box grayed out"):
-   the frozen room task — a grey box, its content dimmed and colourless, two chains across the diagonals (canvas, Hud.tsx
-   ChainCross), the padlock where they cross */
-.hud-frozen { position: relative; align-self: stretch; display: block; margin-top: 6px; padding: 10px 8px; background: #2c2a28; box-shadow: inset 0 0 0 2px #46423e; }
-.hud-frozen-task { display: flex; flex-direction: column; gap: 0; opacity: 0.5; filter: grayscale(1); }
-.hud-frozen-chains { position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
-.hud-frozen-lock { position: absolute; left: calc(50% - 20px); top: calc(50% - 21px); width: 39px; height: 42px; z-index: 1; background: url('/art/ui/ui_padlock_01.png') 0 0 / 39px 42px no-repeat; image-rendering: pixelated; }
+/* contract-04 (owner 2026-11-16: "a second card … lock the whole task card … chains from corner to corner with the padlock
+   in the center and the box grayed out"): the task card under a Blood Contract — the whole card grey and dim, two chains
+   across its diagonals (canvas, Hud.tsx ChainCross), the padlock where they cross */
+.hud-locked { position: relative; display: flex; flex: 1 1 auto; min-width: 0; min-height: 0; }
+.hud-plaque.is-locked { filter: grayscale(1) brightness(0.62); }
+.hud-locked-chains { position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.hud-locked-lock { position: absolute; left: calc(50% - 26px); top: calc(50% - 28px); width: 52px; height: 56px; background: url('/art/ui/ui_padlock_01.png') 0 0 / 52px 56px no-repeat; image-rendering: pixelated; pointer-events: none; }
+/* the Blood Contract's own card: the play cards' stone frame in red (`--frame-*`, scripts/contract-chain.mjs) */
+.contract-card { display: flex; flex-direction: column; gap: 1px; padding: 2px 10px 4px; flex: none; font-family: 'Jersey 10', sans-serif; font-size: 22px; line-height: 1.15; color: #e8d9b0;
+  --frame-capL: url('/art/ui/ui_bar_capL_red_01.png'); --frame-capR: url('/art/ui/ui_bar_capR_red_01.png'); --frame-mid: url('/art/ui/ui_bar_mid_red_01.png'); }
+.contract-card .hud-title { color: #e0705c; }
+.contract-line { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: normal; }
+.contract-line .hud-count { margin-left: auto; padding-left: 8px; }
+.contract-icon { flex: none; width: 32px; height: 32px; image-rendering: pixelated; }
+.contract-sub { font-size: 18px; line-height: 20px; }
 .hud-note { font-size: 18px; line-height: 20px; white-space: pre-line; }
 .hud-state { color: #a9b86a; }
 /* ca-05 (owner 2026-10-16): the room's CA bonus under the task, a pixel check box ticked once done */
@@ -413,14 +422,14 @@ button.secondary:hover { background: #4a3826; }
    bottom so every side ends in a rounded block), the section's top / bottom rails along the edges (it tiles sideways),
    and the well's own dark brown (#312721) over the middle so the section's wells and pillars never show */
 @media (min-width: 560px) {
-  .game > .board-row > .pixi-host, .play3-mid .pixi-host, .game .team-legend, .play3 .event-card, .play3 .team-panel-section, .play-task .hud-plaque, .play-bottom .team-panel-section {
+  .game > .board-row > .pixi-host, .play3-mid .pixi-host, .game .team-legend, .play3 .event-card, .play3 .contract-card, .play3 .team-panel-section, .play-task .hud-plaque, .play-bottom .team-panel-section {
     box-sizing: border-box; border: solid transparent; border-width: calc(9px * var(--frame-k)) calc(12px * var(--frame-k)); box-shadow: none; image-rendering: pixelated;
     background:
       linear-gradient(#312721, #312721) center / calc(100% - 24px * var(--frame-k)) calc(100% - 18px * var(--frame-k)) no-repeat border-box,
-      url('/art/ui/ui_bar_capL_01.png') left bottom / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) no-repeat border-box,
-      url('/art/ui/ui_bar_capR_01.png') right bottom / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) no-repeat border-box,
-      url('/art/ui/ui_bar_capL_01.png') left top / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-y border-box,
-      url('/art/ui/ui_bar_capR_01.png') right top / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-y border-box,
+      var(--frame-capL, url('/art/ui/ui_bar_capL_01.png')) left bottom / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) no-repeat border-box,
+      var(--frame-capR, url('/art/ui/ui_bar_capR_01.png')) right bottom / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) no-repeat border-box,
+      var(--frame-capL, url('/art/ui/ui_bar_capL_01.png')) left top / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-y border-box,
+      var(--frame-capR, url('/art/ui/ui_bar_capR_01.png')) right top / calc(12px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-y border-box,
       /* owner 2026-10-04 ("the bottom cards' left top corner"): the caps' rounded outer corners are transparent pixels —
          the page colour behind the outer 4 art px of each side, so the rail never shows through them (as on the hotbar,
          where nothing sits behind a cap's outer edge) */
@@ -428,13 +437,16 @@ button.secondary:hover { background: #4a3826; }
       linear-gradient(#14110f, #14110f) right top / calc(4px * var(--frame-k)) 100% no-repeat border-box,
       /* the bottom rail above the top one: on a card under two sections tall the top section's lower rows (pillars,
          well) would otherwise show in the bottom border; the middle fill hides everything between the rails */
-      url('/art/ui/ui_bar_mid_01.png') left bottom / calc(46px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-x border-box,
-      url('/art/ui/ui_bar_mid_01.png') left top / calc(46px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-x border-box;
+      var(--frame-mid, url('/art/ui/ui_bar_mid_01.png')) left bottom / calc(46px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-x border-box,
+      var(--frame-mid, url('/art/ui/ui_bar_mid_01.png')) left top / calc(46px * var(--frame-k)) calc(46px * var(--frame-k)) repeat-x border-box;
   }
   .play-task .hud-plaque, .play-bottom .team-panel-section { padding: 2px 6px 4px; }
   /* owner 2026-10-04 ("the top corners of the bottom cards are cutting off"): a card at least one cap tall (46 art px) —
      the bottom-pinned cap then never reaches above the card's top, so both ends of each side are rounded blocks */
   .play-task .hud-plaque, .play-bottom .team-panel-section { min-height: calc(46px * var(--bar-k)); }
+  /* contract-04: a locked task card may be one frame cap tall (it only has to show that it is locked) — in a short window
+     (1280 × 800) the contract card above it then never pushes the effects card into the hotbar */
+  .play-task .hud-locked .hud-plaque { min-height: calc(46px * var(--frame-k)); }
   .play-bottom .team-panel-section h3 { border-bottom-color: #4a3c30; }
 }
 button.hotbar-slot { cursor: pointer; }

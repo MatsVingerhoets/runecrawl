@@ -58,7 +58,7 @@ export interface PlaqueBonus {
 }
 
 /** owner 2026-10-22: a boss's pet clears its task at once, so the card lists it as the last way to finish (`DropTask.pet`). */
-export type Plaque = ({ title: string; lines: TaskLine[][]; /** contract-04: one dim line under the lines (who cast the contract) */ note?: string; /** contract-04 (owner 2026-11-16): the room's own task, still shown but chained and locked while the contract runs */ frozen?: { title: string; lines: TaskLine[][] }; pet?: string; /** task-pool-02: a family task — any of these pets */ pets?: string[] } | { title: string; state: string }) & { bonus?: PlaqueBonus };
+export type Plaque = ({ title: string; lines: TaskLine[][]; pet?: string; /** task-pool-02: a family task — any of these pets */ pets?: string[] } | { title: string; state: string }) & { bonus?: PlaqueBonus; /** contract-04: a Blood Contract froze the dungeon tasks — the whole card is chained and locked */ locked?: boolean };
 
 const plaqueBonus = (bonus: TeamView['rooms'][number]['caBonus']): PlaqueBonus | undefined => {
   const ca = bonus && caById(bonus.caId);
@@ -68,17 +68,24 @@ const plaqueBonus = (bonus: TeamView['rooms'][number]['caBonus']): PlaqueBonus |
 
 /** What the plaque says for the current room: the task lines, or the room's state when there is nothing to collect (always a card). */
 export function plaqueFor(view: TeamView, now = Date.now()): Plaque | null {
+  const p = roomPlaque(view, now);
+  // contract-04 (owner 2026-11-16: "a second card … and lock the whole task card"): under a Blood Contract the card keeps
+  // showing the room as it is, with its kept progress, and is locked as a whole (chains + padlock, Hud.tsx)
+  return p && view.state.contract && !view.state.finished ? { ...p, locked: true } : p;
+}
+
+/** The Blood Contract's own card (contract-04): the task that binds the team, how far it is, and who cast it (only when the rules reveal the attacker). */
+export interface ContractPlaque { title: string; count: string; done: boolean; by?: string }
+export function contractPlaque(view: TeamView): ContractPlaque | null {
+  const c = view.state.contract;
+  if (!c || view.state.finished) return null;
+  return { title: c.title, count: `${c.have}/${c.need}`, done: c.have >= c.need, ...(c.by ? { by: c.by } : {}) };
+}
+
+function roomPlaque(view: TeamView, now: number): Plaque | null {
   const here = view.rooms.find((r) => r.id === view.state.currentRoom);
   if (!here) return null;
   if (view.state.finished) return { title: here.name, state: 'dungeon cleared' };
-  // contract-04: under a Blood Contract the card shows the contract — the dungeon's own tasks are frozen until it is done
-  const contract = view.state.contract;
-  if (contract) {
-    // owner 2026-11-16: "show the previous task still but have like chains and a lock on it" — the room's task with its kept progress
-    const frozen = here.task && !view.state.currentRoomDone ? { title: shortTitle(here.task.title), lines: taskLines(view, here.task, here.taskBase).map((g) => g.map(({ checklist: _drops, ...l }) => l)) } : undefined; // counts only: the drop checklist returns with the task
-    const note = [frozen ? '' : 'Dungeon tasks are frozen', contract.by ? `Cast by ${contract.by}` : ''].filter(Boolean).join('\n'); // one fact per line (styles.css `.hud-note`)
-    return { title: 'Blood Contract', lines: [[{ label: contract.title, count: `${contract.have}/${contract.need}`, modified: false, done: contract.have >= contract.need }]], ...(note ? { note } : {}), ...(frozen ? { frozen } : {}) };
-  }
   // room-types-07: a rival's Bait Chest holds the room's task until the team beats it
   if (here.bait?.task) return { title: 'Bait Chest', lines: taskLines(view, here.bait.task, undefined, here.bait.progress ?? {}) };
   if (here.task) {

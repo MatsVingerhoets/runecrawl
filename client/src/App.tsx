@@ -6,7 +6,7 @@ import { APP_NAME, caById, ITEM_DEFS, newRivalEntries, type ActiveEffect, type F
 import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
-import { HudSide, TaskPlaque, useHudScale } from './game/Hud';
+import { ContractCard, HudSide, TaskPlaque, useHudScale } from './game/Hud';
 import { ActiveEffectsCard } from './game/TeamPanel';
 import { TeamLegend } from './game/TeamLegend';
 import { EventCard, RulesModal } from './game/EventCard';
@@ -523,6 +523,7 @@ export function App() {
               </div>
               <aside className="play3-right">
                 <EventCard name={game.event.name} startsAt={game.event.startsAt} endsAt={game.event.endsAt} />
+                <ContractCard view={view} /> {/* contract-04: the Blood Contract that binds the team, above its locked task card */}
                 <div className="play-task">
                   <TaskPlaque view={view} hover={hovered} />
                   <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}

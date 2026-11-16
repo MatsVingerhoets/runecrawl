@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TeamView } from '@runecrawl/shared';
-import { hereAction, hudLayout, plaqueFor, taskLines, scoutedPlaque } from './hud';
+import { contractPlaque, hereAction, hudLayout, plaqueFor, taskLines, scoutedPlaque } from './hud';
 
 const task = { title: 'Zombies: 10 Fishing bait', options: [[{ items: ['Fishing bait'], count: 10 }]] } as unknown as TeamView['rooms'][number]['task'] & object;
 const view = (over: Partial<TeamView['state']>, room: Partial<TeamView['rooms'][number]> = {}): TeamView =>
@@ -102,30 +102,37 @@ describe('scoutedPlaque (room-types-14, owner option 1)', () => {
   });
 });
 
-describe('plaqueFor under a Blood Contract (contract-04)', () => {
-  it('shows the contract, who cast it, and the room task still there as the frozen part', () => {
-    const p = plaqueFor(view({ progress: { 'fishing bait': 3 }, contract: { title: 'Kill Zulrah 85 times', have: 31, need: 85, lockedRoom: 'r1', by: 'Team Blue' } })) as Extract<ReturnType<typeof plaqueFor>, { lines: unknown }>;
-    expect(p).toMatchObject({ title: 'Blood Contract', lines: [[{ label: 'Kill Zulrah 85 times', count: '31/85', done: false }]], note: 'Cast by Team Blue' });
-    expect(p.frozen).toEqual({ title: 'Zombies', lines: taskLines(view({ progress: { 'fishing bait': 3 } }), task).map((g) => g.map(({ checklist: _c, ...l }) => l)) }); // its kept progress, counts only
+describe('under a Blood Contract (contract-04: a second card, the task card locked)', () => {
+  const contract = { title: 'Kill Zulrah 85 times', have: 31, need: 85, lockedRoom: 'r1', by: 'Team Blue' };
+  it('the task card keeps showing the room task with its kept progress, marked locked', () => {
+    const free = plaqueFor(view({ progress: { 'fishing bait': 3 } }));
+    expect(plaqueFor(view({ progress: { 'fishing bait': 3 }, contract }))).toEqual({ ...free, locked: true });
+    expect(free).not.toHaveProperty('locked');
+    expect(plaqueFor(view({ contract }, { task: undefined }))).toEqual({ title: 'Zombies', state: 'no task here', locked: true });
+    expect(plaqueFor(view({ contract, finished: true }))).not.toHaveProperty('locked');
   });
-  it('without a room task to freeze it says the dungeon tasks are frozen; no contract → the room task as usual', () => {
-    const bare = plaqueFor(view({ contract: { title: 'Kill Zulrah 85 times', have: 0, need: 85, lockedRoom: null } }, { task: undefined })) as { note?: string; frozen?: unknown };
-    expect(bare.note).toBe('Dungeon tasks are frozen');
-    expect(bare.frozen).toBeUndefined();
-    expect(plaqueFor(view({ contract: null }))).toMatchObject({ title: 'Zombies' });
+  it('the contract card: its task, the count, and who cast it only when the view names them', () => {
+    expect(contractPlaque(view({ contract }))).toEqual({ title: 'Kill Zulrah 85 times', count: '31/85', done: false, by: 'Team Blue' });
+    expect(contractPlaque(view({ contract: { ...contract, by: undefined, have: 85 } }))).toEqual({ title: 'Kill Zulrah 85 times', count: '85/85', done: true });
+    expect(contractPlaque(view({ contract: null }))).toBeNull();
+    expect(contractPlaque(view({}))).toBeNull();
   });
 });
 
-describe('chainColumns (contract-04: the chains across the frozen task)', () => {
-  it('runs from corner to corner in whole pixels, one tile column per x', async () => {
-    const { chainColumns } = await import('./Hud');
-    const down = chainColumns(150, 50, true), up = chainColumns(150, 50, false);
-    expect(down).toHaveLength(150);
-    expect(down[0]).toEqual({ x: 0, sx: 0, y: 0 });
-    expect(down[149]).toEqual({ x: 149, sx: 149 % 12, y: 43 }); // 50 − the chain's 7 px
-    expect(up[0]!.y).toBe(43);
-    expect(up[149]!.y).toBe(0);
-    for (let i = 1; i < 150; i++) expect(Math.abs(down[i]!.y - down[i - 1]!.y)).toBeLessThanOrEqual(1); // never a gap in the chain
-    expect(down.every((c) => Number.isInteger(c.y))).toBe(true);
+describe('chainLinks (contract-04: the chains across the locked task card)', () => {
+  it('runs from corner to corner in whole pixels, rings at both ends, links close enough to touch', async () => {
+    const { chainLinks } = await import('./Hud');
+    for (const [w, h] of [[150, 50], [175, 108], [80, 160]] as const) {
+      const down = chainLinks(w, h, true), up = chainLinks(w, h, false);
+      expect(down[0]).toEqual({ x: 3, y: 3, ring: true });
+      expect(down.at(-1)).toEqual({ x: w - 4, y: h - 4, ring: true });
+      expect(up[0]).toEqual({ x: 3, y: h - 4, ring: true });
+      expect(up.at(-1)).toEqual({ x: w - 4, y: 3, ring: true });
+      for (let i = 1; i < down.length; i++) {
+        expect(down[i]!.ring).toBe(!down[i - 1]!.ring);
+        expect(Math.hypot(down[i]!.x - down[i - 1]!.x, down[i]!.y - down[i - 1]!.y)).toBeLessThanOrEqual(5.7); // a ring is 7 wide: neighbours overlap
+      }
+      expect(down.every((l) => Number.isInteger(l.x) && Number.isInteger(l.y))).toBe(true);
+    }
   });
 });

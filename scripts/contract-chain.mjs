@@ -49,3 +49,16 @@ write('ui_padlock_01', [
   'ogggggggggddo',
   '.ooooooooooo.',
 ]);
+
+// The Blood Contract card's frame (owner 2026-11-16: "the blood contract border the same but red"): the play cards' three
+// Retro Diffusion bar pieces with every pixel's own brightness kept and its colour turned to a dark blood red.
+for (const part of ['capL', 'capR', 'mid']) {
+  const png = PNG.sync.read(fs.readFileSync(`client/public/art/ui/ui_bar_${part}_01.png`));
+  for (let o = 0; o < png.data.length; o += 4) {
+    const l = 0.3 * png.data[o] + 0.59 * png.data[o + 1] + 0.11 * png.data[o + 2];
+    png.data[o] = Math.round(l * 0.95); png.data[o + 1] = Math.round(l * 0.24); png.data[o + 2] = Math.round(l * 0.22);
+  }
+  const buf = PNG.sync.write(png);
+  for (const f of [`art/gen/ui_bar_${part}_red_01.png`, `client/public/art/ui/ui_bar_${part}_red_01.png`]) fs.writeFileSync(f, buf);
+  console.log('wrote', `ui_bar_${part}_red_01`);
+}
