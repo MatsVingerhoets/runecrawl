@@ -104,19 +104,28 @@ export const contentSceneTeams: TeamToken[] = [];
 /** crypt-06 (owner 2026-10-18: "give me the animation live"): `/preview?scene=special` — the special rooms in a row, the crypt
  *  in the middle with its breathing light as the current room (the camera centres on it; no hero token, no modal). */
 export const specialSceneView: TeamView = {
-  board: { id: 'special-scene', name: 'Special rooms scene', labyrinths: [{ id: 'sp', name: 'Special rooms', theme: 'toa', grid: { cols: 5, rows: 1 } }] },
+  board: { id: 'special-scene', name: 'Special rooms scene', labyrinths: [{ id: 'sp', name: 'Special rooms', theme: 'toa', grid: { cols: 5, rows: 2 } }] },
   rooms: [
     { id: 'sp-shrine', labyrinth: 'sp', kind: 'shrine', name: 'Cursed Shrine', x: 0, y: 0, visited: true },
     { id: 'sp-vault', labyrinth: 'sp', kind: 'vault', name: 'Vault', x: 1, y: 0, visited: true },
     { id: 'sp-crypt', labyrinth: 'sp', kind: 'crypt', name: 'Crypt', x: 2, y: 0, visited: true },
     { id: 'sp-hall', labyrinth: 'sp', kind: 'hall', name: 'Hall of Champions', x: 3, y: 0, visited: true },
     { id: 'sp-altar', labyrinth: 'sp', kind: 'altar', name: 'Blood Altar', x: 4, y: 0, visited: true },
+    // room-ambient-light: the second row, so every lit room type plays live
+    { id: 'sp-anvil', labyrinth: 'sp', kind: 'anvil', name: "Smith's Anvil", x: 0, y: 1, visited: true },
+    { id: 'sp-joker', labyrinth: 'sp', kind: 'joker', name: "Joker's Room", x: 1, y: 1, visited: true },
+    { id: 'sp-portal-a', labyrinth: 'sp', kind: 'ancient-portal', name: 'Ancient Portal', x: 2, y: 1, visited: true, portalPair: 0 },
+    { id: 'sp-portal-b', labyrinth: 'sp', kind: 'ancient-portal', name: 'Ancient Portal', x: 3, y: 1, visited: true, portalPair: 1 },
   ],
   edges: [
     { from: 'sp-shrine', to: 'sp-vault' },
     { from: 'sp-vault', to: 'sp-crypt', door: { key: 'rune:bone', open: true } },
     { from: 'sp-crypt', to: 'sp-hall' },
     { from: 'sp-hall', to: 'sp-altar' },
+    { from: 'sp-shrine', to: 'sp-anvil' },
+    { from: 'sp-anvil', to: 'sp-joker' },
+    { from: 'sp-joker', to: 'sp-portal-a' },
+    { from: 'sp-portal-a', to: 'sp-portal-b' },
   ],
   state: { currentRoom: 'sp-crypt', currentRoomDone: false, progress: {}, inventory: {}, finished: false, moves: [], rev: 0 },
 };

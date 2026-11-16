@@ -6,8 +6,9 @@
 ## 2026-11-16 — room-ambient-light started (doing)
 
 - Owner: "the older 2 tickets can be moved to done i think? lets continue with the ambient light". `board-plates-and-bosses` and `task-pool-04-room-boss-sprites` are **done** (each has a note on what stays unbuilt on purpose).
-- `room-ambient-light` is **doing**, one room at a time, each approved live (`/preview?scene=special`). **Cursed Shrine: approved.** **Blood Altar light is built and waits for the owner's OK** (`ALTAR_LIGHT` + heartbeat pulse `beat: 'heart'` / `HEART` in `roomKit.ts`; picture `client/public/art/light-altar-v1.png`).
-- **Next step:** on the OK, the Vault (`content_vault_02`): warm gold shimmer; same pattern (a `RoomLight` const + `ROOM_LIGHT` key + a test block in `roomKit.test.ts`). Then Anvil, Champions, Joker, Portal, Boss. Chest/task/start rooms: owner decides.
+- `room-ambient-light` is **doing**. Shrine approved. **Built and waiting for the owner's verdict (asked for all at once):** Blood Altar, Vault, Anvil, Hall of Champions, Joker, Ancient Portal (6 colours). All in `roomKit.ts` (`ROOM_LIGHT`, pulse shapes `heart | flicker | uneven`, `pulse.to`, `PORTAL_LIGHT_COLOR`); portal light drawn via `addLight` in `PixiBoard.tsx`. Live: `/preview?scene=special` (now two rows). Pictures `client/public/art/lights-all-{left,right}-v1.png`.
+- **Boss room light NOT built** (approved painted interiors already carry their light) and chest/task/start rooms have none: owner decides.
+- **Next step:** apply the owner's feedback per room; then tick the criteria and check a hero in a lit room, reduced motion, and a full board's smoothness before closing.
 - Still open in the ticket: reduced motion rest frame check and a board full of lit rooms staying smooth.
 
 ## 2026-11-16 — ticket `board-ambience-per-theme` DONE (owner approved every piece; final check at 1280 + 1920)

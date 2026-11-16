@@ -49,5 +49,14 @@ Acceptance criteria:
 - Tests: `room light per room type (room-ambient-light)` in `roomKit.test.ts`.
 - New helper: `scripts/crop-zoom.mjs <in> <out> <x> <y> <w> <h> [scale]` (cut + enlarge a capture).
 - **Blood Altar (built, awaiting the owner's OK):** `ALTAR_LIGHT`, keyed by `content_altar_01`. Red pool (`0xff1c24`, alpha 0.12, a bit wider than the crypt's: rx 27, ry 21, so it shows round the altar) in a red-black dark (`0x2c0308`). New pulse shape `beat: 'heart'` in `lightStep` (`HEART` = strong thump, weaker one 0.2 of a beat later, then rest), one beat per 1.6 s. Tried and dropped: pool alpha 0.11 on a darker dark (red did not read on the brown stone); pool alpha 0.2 (a hard red disc, too loud). Picture: `client/public/art/light-altar-v1.png`.
-- Next room after the OK: Vault (warm gold shimmer), then Anvil, Champions, Joker, Portal, Boss.
-
+- **Owner 2026-11-16: "go ahead with all of them and show them to me after"** — the rest built in one go, all awaiting the owner's verdict:
+  - **Vault** (`content_vault_02`): gold pool, brown-gold dusk at 0.8 of the crypt's dark, sine shimmer 2.4 s (brightness more than size).
+  - **Smith's Anvil** (`content_anvil_01…04`): orange ember pool in a soot dark, `beat: 'flicker'` (three summed waves, loops in 2.4 s).
+  - **Hall of Champions** (`content_hall_01`): torch-yellow, no pulse, dark at 0.4 of the crypt's (outer 0.2).
+  - **Joker's Room** (`content_joker_f00/_01`): `beat: 'uneven'`, pool purple → dark → green via `pulse.to`. A straight colour blend went through grey and was dropped.
+  - **Ancient Portal**: `PORTAL_LIGHT_COLOR` per board and pair, keyed by the portal's first frame; drawn in PixiBoard's portal branch (`addLight`), slow 4 s swell.
+  - **Boss room: NOT built.** All three boss rooms are owner-approved painted interiors with their own light (braziers, emblem glows, Olm's crystals, Verzik's hall); a dark overlay would repaint approved art. Left for the owner to decide.
+  - Chest / mimic, task, start rooms: no light (owner to decide).
+- `/preview?scene=special` now has a second row (anvil, joker, both portal colours). Pictures: `client/public/art/lights-all-left-v1.png`, `lights-all-right-v1.png`.
+- Checked at 1280 × 800 and 1920 × 950. Full suite 772 green. Lint: the same 30 errors as before this work, none in the changed lines.
+- Still open: a hero standing in a lit room, reduced motion with the OS setting on, smoothness on a full real board.

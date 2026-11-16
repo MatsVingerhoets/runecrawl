@@ -760,16 +760,7 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
   const c = new Container();
   c.position.set(o.x, o.y);
   c.addChild(sprites); // content sprites + label on their own, so fog of war can fade them out of a room that leaves view
-  if (portal === BOSS_PORTAL.ring) {
-    if ([...BOSS_PORTAL.ring, ...BOSS_PORTAL.shadow].every((n) => hasArt(n))) sprites.addChild(bossPortal());
-  } else if (portal && portal.every((n) => hasArt(n))) { // the portal lies in the middle of the room (art/PORTAL.md)
-    const p = portalPart(undefined, undefined, portal);
-    const sp = partSprite(p);
-    sp.position.set(p.x, p.y);
-    sprites.addChild(sp);
-  }
-  for (const part of cell.content) { // crypt-06: a lit room's light, under every sprite of the room
-    if (!part.light || !hasArt(part.name)) continue;
+  const addLight = (part: Part) => {
     const light = ROOM_LIGHT[part.name]!, step = lights ? lightStep(light, performance.now()) : 0;
     const doors = { north: cell.north, east: cell.east, south: cell.south, west: cell.west };
     const g = new Sprite(lightTexture(light, part, step, doors)); // reaches half a corridor past the walls (the fade)
@@ -777,6 +768,18 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
     if (lights && light.pulse) lights.push({ g, light, part, doors, step }); // breathes while the room is drawn live (not while the mist closes over it)
     g.tint = darken(0xffffff, dim);
     sprites.addChild(g);
+  };
+  if (portal === BOSS_PORTAL.ring) {
+    if ([...BOSS_PORTAL.ring, ...BOSS_PORTAL.shadow].every((n) => hasArt(n))) sprites.addChild(bossPortal());
+  } else if (portal && portal.every((n) => hasArt(n))) { // the portal lies in the middle of the room (art/PORTAL.md)
+    const p = portalPart(undefined, undefined, portal);
+    if (ROOM_LIGHT[p.name]) addLight(p); // room-ambient-light: the Ancient Portal lights its room in its own colour
+    const sp = partSprite(p);
+    sp.position.set(p.x, p.y);
+    sprites.addChild(sp);
+  }
+  for (const part of cell.content) { // crypt-06: a lit room's light, under every sprite of the room
+    if (part.light && hasArt(part.name)) addLight(part);
   }
   for (const part of cell.content) { // board-hd-06: the entrance's sunlight shaft, under the rope (two screen-blended layers)
     if (!part.shaft || !hasArt(part.name)) continue;

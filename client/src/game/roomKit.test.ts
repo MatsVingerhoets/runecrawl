@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { ENTRANCE_ROPE, ROPE_AT } from './entranceShaft';
-import { DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BRAZIER_FRAMES, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_PORTAL, PORTAL_CENTRE, portalLift, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, ROOM_BOSSES, ROOM_BOSS_MAX, TALL_ROOM_BOSSES, ROOM_BOSS_TALL_H, ROOM_BOSS_WIDE_W, WIDE_ROOM_BOSSES, ROOM_BOSS_GROUP_W, GROUP_ROOM_BOSSES, ROOM_BOSS_ART, roomBossFrames, roomBossBaseFrames, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, roomLight, lightStep, HEART, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt, BOSS_HD, VERZIK_DIES, OLM_DIES, diesFrameAt, diesLead, BOSS_ROOM_STYLE, BOSS_ROOM_DEFAULT, bossRoomStyle, COX_DOOR_FRAMES, COX_CRYSTALS, COX_LIGHTS } from './roomKit';
+import { DECOR_SLOTS, SPECIAL_DECOR, SPECIAL_FIGURES, DOORWAY_NORTH, BOSS_PILLARS, BOSS_PILLAR, BRAZIER_FRAMES, slabLift, EXIT_DOOR_AT, EXIT_DOOR_LIFT, BOSS_DOOR, EMBLEM_GLOWS, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_TIMING, exitDoorAt, PORTAL_LIFT, PORTAL_REST, PORTAL_RING, portalPart, BOSS_PORTAL, PORTAL_CENTRE, portalLift, BOSS_CONTACT, BOSS_PLATFORM, BOSS_SIZE, BOSS_WALL_TOP, WALL_HD_H, bossRoomParts, CELL, configParts, CONTENT, CONTENT_AREA, CONTENT_SLOTS, contentParts, CORRIDOR_V, CORRIDOR_WALL, corridorParts, DOOR, DOOR_X, DOOR_Y, FLOOR_RECT, FLOORS, floorVariantFor, GAP, hash, LABEL_BAND, PITCH, resolveContent, roomParts, slotBounds, slotRect, tileRun, WALL, WALL_TOP, type Rect, MIMIC_FRAMES, MIMIC_HD_FRAMES, MIMIC_HD_FPS, BAIT_PAIR_SHIFT, JESTER_FRAMES, JESTER_FPS, SHRINE_FRAMES, SHRINE_FPS, groundShadow, WIDE_OBJECTS, WIDE_MAX_W, ROOM_BOSSES, ROOM_BOSS_MAX, TALL_ROOM_BOSSES, ROOM_BOSS_TALL_H, ROOM_BOSS_WIDE_W, WIDE_ROOM_BOSSES, ROOM_BOSS_GROUP_W, GROUP_ROOM_BOSSES, ROOM_BOSS_ART, roomBossFrames, roomBossBaseFrames, TALL_OBJECTS, TALL_MAX_H, SHADOW_CONTOUR, SHADOW_EDGES, SCONCE, SCONCE_FRAMES, SCONCE_FPS, SCONCE_X, SCONCE_GAPS, SCONCE_GLOW, SCONCE_SHARE, sconceParts, sconceGlow, ROOM_LIGHT, PORTAL_LIGHT_COLOR, ancientPortalFrames, roomLight, lightStep, HEART, LIGHT_STEPS, LIGHT_FADE, WARDEN_HOVER, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_MS, DEFEAT_DEBRIS, defeatAt, debrisAt, BOSS_HD, VERZIK_DIES, OLM_DIES, diesFrameAt, diesLead, BOSS_ROOM_STYLE, BOSS_ROOM_DEFAULT, bossRoomStyle, COX_DOOR_FRAMES, COX_CRYSTALS, COX_LIGHTS } from './roomKit';
 
 const closed = { north: false, east: false, south: false, west: false, floorVariant: 'floor_base_01' };
 const open = { north: true, east: true, south: true, west: true, floorVariant: 'floor_base_02' };
@@ -519,6 +519,59 @@ describe('Blood Altar light (room-ambient-light)', () => {
     let prev = lightStep(light, 0), worst = 0;
     for (let t = 16; t <= light.pulse!.ms; t += 16) { const s = lightStep(light, t); worst = Math.max(worst, Math.abs(s - prev)); prev = s; }
     expect(worst).toBeLessThanOrEqual(8); // of 48 steps per frame at 60 fps
+  });
+});
+describe('the other special rooms\' lights (room-ambient-light)', () => {
+  const rgb = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255] as const;
+  const lit = (kind: string, name: string) => configParts(resolveContent({ kind } as never, [name], 'Room')).find((p) => p.name === name)!;
+  it('every special room sprite lights its room', () => {
+    for (const [kind, name] of [['vault', 'content_vault_02'], ['anvil', 'content_anvil_04'], ['hall', 'content_hall_01'], ['joker', 'content_joker_f00'], ['joker', 'content_joker_01']] as const) expect(lit(kind, name).light, name).toBe(true);
+    for (const n of ['content_anvil_01', 'content_anvil_02', 'content_anvil_03']) expect(ROOM_LIGHT[n]).toBe(ROOM_LIGHT.content_anvil_04);
+  });
+  it('each has its own colour: gold vault, orange anvil, yellow hall, purple-to-green joker', () => {
+    const [vr, vg, vb] = rgb(ROOM_LIGHT.content_vault_02!.pool.color); expect(vr).toBeGreaterThan(vg); expect(vg).toBeGreaterThan(vb * 2);
+    const [ar, ag, ab] = rgb(ROOM_LIGHT.content_anvil_04!.pool.color); expect(ar).toBeGreaterThan(ag * 1.5); expect(ag).toBeGreaterThan(ab);
+    const joker = ROOM_LIGHT.content_joker_f00!, [jr, jg, jb] = rgb(joker.pool.color), [tr, tg, tb] = rgb(joker.pulse!.to!);
+    expect(Math.min(jr, jb)).toBeGreaterThan(jg); expect(tg).toBeGreaterThan(Math.max(tr, tb));
+    expect(new Set(Object.values(ROOM_LIGHT).map((l) => l.pool.color)).size).toBeGreaterThanOrEqual(12);
+  });
+  it('the Hall of Champions is steady and bright: no pulse, the least dark of all', () => {
+    const hall = ROOM_LIGHT.content_hall_01!;
+    expect(hall.pulse).toBeUndefined();
+    expect(lightStep(hall, 1234)).toBe(0);
+    for (const l of Object.values(ROOM_LIGHT)) expect(hall.outer).toBeLessThanOrEqual(l.outer);
+  });
+  it('the flicker and the uneven swell loop without a seam and never jump', () => {
+    for (const name of ['content_anvil_04', 'content_joker_f00']) {
+      const l = ROOM_LIGHT[name]!, ms = l.pulse!.ms;
+      expect(lightStep(l, ms)).toBe(lightStep(l, 0));
+      expect(lightStep(l, ms * 2 + 500)).toBe(lightStep(l, 500));
+      const steps = Array.from({ length: Math.ceil(ms / 16) + 1 }, (_, k) => lightStep(l, k * 16));
+      expect(Math.max(...steps.slice(1).map((v, k) => Math.abs(v - steps[k]!)))).toBeLessThanOrEqual(8);
+      expect(Math.max(...steps) - Math.min(...steps)).toBeGreaterThan(LIGHT_STEPS / 2); // it really moves
+      expect(steps.every((v) => v >= 0 && v <= LIGHT_STEPS)).toBe(true);
+    }
+  });
+  it('the Joker\'s pool goes dark between purple and green instead of blending through grey', () => {
+    const joker = ROOM_LIGHT.content_joker_f00!, part = lit('joker', 'content_joker_f00');
+    const poolAt = (step: number) => roomLight(joker, part, step).find((r) => r.color !== joker.dark);
+    expect(poolAt(0)!.color).toBe(joker.pool.color);
+    expect(poolAt(LIGHT_STEPS)!.color).toBe(joker.pulse!.to);
+    expect(poolAt(LIGHT_STEPS / 2)).toBeUndefined();
+    for (let s = 0; s <= LIGHT_STEPS; s++) { const c = poolAt(s)?.color; if (c !== undefined) expect([joker.pool.color, joker.pulse!.to]).toContain(c); }
+  });
+  it('an Ancient Portal lights its room in its own colour, per board and per pair', () => {
+    const colours = new Set<number>();
+    for (const t of ['toa', 'cox', 'tob'] as const) for (const pair of [0, 1]) {
+      const l = ROOM_LIGHT[ancientPortalFrames(t, pair)[0]!]!;
+      expect(l.pool.color).toBe(PORTAL_LIGHT_COLOR[t][pair]);
+      expect(l.pulse!.ms).toBeGreaterThanOrEqual(3000); // slow, like the swirl
+      colours.add(l.pool.color);
+    }
+    expect(colours.size).toBe(6);
+    const p = portalPart(undefined, undefined, ancientPortalFrames('toa'));
+    const runs = roomLight(ROOM_LIGHT[p.name]!, p);
+    expect(runs.some((r) => r.color === PORTAL_LIGHT_COLOR.toa[0] && r.y === Math.round(PORTAL_CENTRE.y + 8))).toBe(true); // the pool sits under the ring
   });
 });
 describe('room light (crypt-06)', () => {
