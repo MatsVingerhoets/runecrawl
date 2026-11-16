@@ -229,7 +229,7 @@ function lightTicker(scene: Scene) {
     const now = performance.now();
     for (const l of scene.lightObjs) {
       if (l.g.destroyed) continue;
-      const step = lightStep(l.light, now);
+      const step = ambienceRests() ? 0 : lightStep(l.light, now); // reduced motion: every light holds its rest frame
       if (step !== l.step) { l.g.texture = lightTexture(l.light, l.part, step, l.doors); l.step = step; }
     }
   };
@@ -761,7 +761,7 @@ function roomContent(o: { x: number; y: number }, dim: number, cell: MazeCell, s
   c.position.set(o.x, o.y);
   c.addChild(sprites); // content sprites + label on their own, so fog of war can fade them out of a room that leaves view
   const addLight = (part: Part) => {
-    const light = ROOM_LIGHT[part.name]!, step = lights ? lightStep(light, performance.now()) : 0;
+    const light = ROOM_LIGHT[part.name]!, step = lights && !ambienceRests() ? lightStep(light, performance.now()) : 0;
     const doors = { north: cell.north, east: cell.east, south: cell.south, west: cell.west };
     const g = new Sprite(lightTexture(light, part, step, doors)); // reaches half a corridor past the walls (the fade)
     g.position.set(-LIGHT_FADE, -LIGHT_FADE);

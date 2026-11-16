@@ -411,10 +411,11 @@ export function App() {
     const staleSample: Speech | null = new URLSearchParams(window.location.search).has('stale') ? { id: -2, stamp: speechStamp(hotbarView), text: STALE_LINE } : null;
     const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which barrier should I open with the Vault Rune?', options: [{ label: 'the north barrier', pick: () => undefined }, { label: 'the east barrier', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
     const sceneTeams = scene === 'portal' ? portalSceneTeams : scene === 'intel' ? intelSceneTeams : scene === 'content' || scene === 'special' || scene === 'barrier' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
-    // dev: `heroes=1` stands heroes in the content scene's chest, enemy, key and boss rooms, or in the portal rooms (hero vs content overlap)
+    // dev: `heroes=1` stands heroes in the content scene's chest, enemy, key and boss rooms, in the special scene's lit rooms, or in the portal rooms (hero vs content overlap)
     const heroes = new URLSearchParams(window.location.search).has('heroes');
     const teams = heroes && scene === 'content'
       ? ['scene-chest-0', 'scene-enemy-6', 'scene-chest-open-2', 'scene-boss'].map((room, i) => ({ ...previewTeams[i % previewTeams.length]!, room }))
+      : heroes && scene === 'special' ? ['sp-shrine', 'sp-vault', 'sp-hall', 'sp-altar', 'sp-joker', 'sp-portal-b'].map((room, i) => ({ ...previewTeams[i % previewTeams.length]!, teamId: `sp-${i}`, room })) // room-ambient-light: a hero in every kind of lit room
       : heroes && scene === 'portal' ? sceneTeams.map((t) => ({ ...t, room: t.room.replace(/-a-5$/, '-portal-1') })) : sceneTeams;
     return (
       <main className={scene === 'hotbar' ? 'game' : 'splash'}> {/* sys-14: the hotbar scene lays out like the play screen, so its HUD row gets the game's width */}

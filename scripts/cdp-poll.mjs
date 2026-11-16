@@ -13,6 +13,7 @@ let id = 0; const pending = new Map();
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
 await new Promise((r) => (ws.onopen = r));
+if (process.env.REDUCED) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); // REDUCED=1: the page sees reduced motion
 await send('Emulation.setDeviceMetricsOverride', { width: +(process.argv[4] ?? 1280), height: +(process.argv[5] ?? 800), deviceScaleFactor: +(process.env.DSF ?? 1), mobile: false });
 if (process.env.PRE) {
   await send('Page.navigate', { url: new URL('/api/auth/me', process.argv[2]).href });

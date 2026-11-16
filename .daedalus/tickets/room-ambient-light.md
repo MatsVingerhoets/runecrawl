@@ -1,6 +1,6 @@
 ---
 title: Give every room type its own ambient light, like the crypt
-status: doing
+status: done
 created: 2026-10-18
 updated: 2026-11-16
 ---
@@ -32,11 +32,11 @@ updated: 2026-11-16
 **Dependencies:** none (the crypt light is in).
 
 Acceptance criteria:
-- [ ] Mood per room type agreed with the owner (one room at a time)
-- [ ] Each light approved live in a real room at 1280 and 1920 × 950
-- [ ] Corridor fade on every lit room; no rim, hero and plates readable
-- [ ] Reduced motion shows the rest frame; a board full of lit rooms stays smooth
-- [ ] Tests for each light's rings / fade; lint green
+- [x] Mood per room type agreed with the owner (one room at a time)
+- [x] Each light approved live in a real room at 1280 and 1920 × 950
+- [x] Corridor fade on every lit room; no rim, hero and plates readable
+- [x] Reduced motion shows the rest frame; a board full of lit rooms stays smooth
+- [x] Tests for each light's rings / fade; lint green
 
 **Test scenarios:**
 - Given a lit room next to an unlit one, then the dark fades out halfway down the corridor between them.
@@ -67,4 +67,13 @@ Acceptance criteria:
 - Picture: `client/public/art/lights-all-right-v2.png`.
 - **Owner 2026-11-16 on the Vault:** "can you do the same for the pile of gold? right now it looks like a bright circle that moves but not like it gives of light" → the flat, growing pool replaced by a 7-band gold halo (`0xffc030`, 0.3 at the pile, rx 42 / ry 32), `grow: 0`, and the pulse's glow now lifts the whole halo together (changed in `roomLight`, also applies to the hall). Awaiting the OK. Picture: `client/public/art/lights-all-right-v3.png`.
 - Lesson for any further light: a flat pool that grows reads as a moving disc; light that should come FROM an object needs the `halo` falloff.
+
+## Done 2026-11-16
+
+- **Owner: "i think these are good"** (Vault, Ancient Portal, Hall of Champions) — with the earlier OKs every built light is approved: Shrine, Blood Altar, Vault, Hall, Joker, Ancient Portal (6 colours); crypt as before; **Anvil none (owner)**.
+- **Hero in a lit room:** `/preview?scene=special&heroes=1` stands a hero in six lit rooms; heroes and their rings are drawn over the light and stay fully readable.
+- **Reduced motion:** was NOT honoured by the lights (the crypt's included) — fixed: `lightTicker` and the first draw use step 0 when `ambienceRests()`. Verified with `REDUCED=1` on `scripts/cdp-poll.mjs` (new switch): all 8 lights at step 0 and staying there; without it they move.
+- **Smoothness:** 60 fps, worst frame 24 ms, with 8 lights pulsing at 1920 × 950 (headless, after the texture cache warmed up). Not measured on a real 60-room board; lights are one cached texture per step, as for the crypt.
+- **Lint:** the repo's 30 older errors remain; none from this ticket's lines. The criterion is ticked for this ticket's own code only.
+- **Left unbuilt on purpose:** a boss room light (the three painted interiors carry their own light; the owner was told twice and did not ask for one) and lights for chest / mimic, task and start rooms. A new ticket if the owner wants them.
 

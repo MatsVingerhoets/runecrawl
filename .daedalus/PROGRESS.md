@@ -3,13 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## 2026-11-16 — room-ambient-light started (doing)
+## 2026-11-16 — room-ambient-light DONE
 
-- Owner: "the older 2 tickets can be moved to done i think? lets continue with the ambient light". `board-plates-and-bosses` and `task-pool-04-room-boss-sprites` are **done** (each has a note on what stays unbuilt on purpose).
-- `room-ambient-light` is **doing**. **Approved:** Shrine, Blood Altar, Joker. **Anvil: no light (owner).** **Reworked after the owner's verdict, awaiting the OK:** Ancient Portal (radiating halo, crests travel outward: `halo` + `beat: 'radiate'` in `roomKit.ts`) Hall of Champions (torchlight halo instead of a flat pool; owner: "feels flat") and the Vault (gold halo, brightness-only shimmer; owner: "a bright circle that moves"). Live `/preview?scene=special`; picture `client/public/art/lights-all-right-v3.png`.
-- **Boss room light NOT built** (approved painted interiors already carry their light) and chest/task/start rooms have none: owner has not answered yet.
-- **Next step:** on the OK for portal + hall + vault: tick the criteria, check a hero in a lit room, reduced motion, a full board's smoothness, then close the ticket.
-- Still open in the ticket: reduced motion rest frame check and a board full of lit rooms staying smooth.
+- Owner approved every light ("i think these are good"). `room-ambient-light`, `board-plates-and-bosses` and `task-pool-04-room-boss-sprites` are **done**; no ticket is in doing.
+- Lights live in `client/src/game/roomKit.ts` (`ROOM_LIGHT`: crypt, shrine, altar, vault, hall, joker, ancient portals; anvil has none by the owner's choice). Tools: `RoomLight.halo` (light that falls off from its source — use it whenever light must come FROM an object; a flat growing pool reads as "a bright circle that moves"), pulse beats `heart | flicker | uneven | radiate`, `pulse.to`.
+- Lights now rest under reduced motion (fixed in `PixiBoard.tsx`). Preview: `/preview?scene=special[&heroes=1]`; `REDUCED=1` on `scripts/cdp-poll.mjs` emulates reduced motion; `scripts/crop-zoom.mjs` cuts + enlarges a capture.
+- Not built, owner never asked: boss room light, lights for chest/task/start rooms.
+- **Next actions:** none pending — ask the owner what is next (open todo tickets on the board).
 
 ## 2026-11-16 — ticket `board-ambience-per-theme` DONE (owner approved every piece; final check at 1280 + 1920)
 - ToB: bat / chalice / web carvings, purple-flame light, blood drip with a dark lasting stain, spider, moonlit entrance, RD corner cobwebs (semi-random). CoX: crystals / snake / Olm carvings, crystal light, water drip with a ripple, newt, cave-light entrance, spores, crystal clusters on rock bases (semi-random). ToA untouched. Reduced motion rests the moving ambience. 759 tests green, all committed locally (nothing pushed). Balance ≈ $4.22, next PROMPTS row 296.
