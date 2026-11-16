@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { DEFAULT_RULES, initialState, type TeamState } from '@runecrawl/shared';
+import { DEFAULT_RULES, initialState, killTask, type TeamState } from '@runecrawl/shared';
+import { clearContract } from '../../admin/service.js';
+import { recordKill } from '../../dink/service.js';
+import { feedForTeam } from '../feed.js';
 import { initDb, schema, type DbHandle } from '../../db/index.js';
 import { placeholderBoard } from '../boards/placeholder.js';
 import { firstTaskNeighbour } from '../boards/probe.js';
@@ -138,6 +141,52 @@ describe.skipIf(!handle)('blood contract: offer and cast', () => {
     await put(red.team.id, { ...(await state(red.team.id)), contract: mine });
     expect(await cast(red, card!.id, green.team.id)).toMatchObject({ ok: true, outcome: 'reflected', detail: { effect: 'no-effect' } });
     expect((await state(red.team.id)).contract).toEqual(mine);
+  });
+
+  describe('tracking and unlock (contract-03)', () => {
+    let userId = '';
+    beforeAll(async () => {
+      const [u] = await handle!.db.insert(schema.users).values({ keycloakSub: `contract-03-${Date.now()}`, username: `c03-${Date.now()}`, rsn: 'Killer' }).returning();
+      userId = u!.id;
+    });
+    afterAll(async () => { if (userId) await handle!.db.delete(schema.users).where(eq(schema.users.id, userId)); });
+    const kill = (ctx: GameContext, boss: string, count: number) => recordKill(handle!.db, ctx, userId, { type: 'KILL_COUNT', playerName: 'Killer', boss, count, seconds: null }, { boss, count });
+    const bind = async (count = 3) => put(green.team.id, { currentRoom: t1, currentRoomDone: false, visited: [lab.entry, t1], progress: { bones: 2 }, contract: { id: 'c', taskId: 'zulrah', task: killTask(`Kill Zulrah ${count} times`, 'Zulrah', count), progress: {}, lockedRoom: t1, by: red.team.id } });
+
+    it('kills count for the contract, the room stays frozen; the last kill clears it and both teams read the line', async () => {
+      await bind(3);
+      expect(await kill(green, 'Zulrah', 100)).toMatchObject({ counted: [{ name: 'kill:Zulrah', quantity: 1, tracker: 'contract' }], roomDone: false });
+      expect((await viewForTeam(handle!.db, green)).state.contract).toMatchObject({ have: 1, need: 3, lockedRoom: t1 });
+      expect((await kill(green, 'Vorkath', 5)).counted).toEqual([]); // not the contract's boss
+      const last = await kill(green, 'Zulrah', 102);
+      expect(last).toMatchObject({ counted: [{ quantity: 2, tracker: 'contract' }], fulfilled: true });
+      const g = await state(green.team.id);
+      expect(g.contract).toBeNull();
+      expect(g.progress).toEqual({ bones: 2 }); // the frozen task's progress is intact
+      expect((await viewForTeam(handle!.db, green)).state.contract).toBeNull();
+      expect((await feedForTeam(handle!.db, green))[0]!.text).toBe('Blood Contract fulfilled (Kill Zulrah 3 times): your dungeon tasks are open again.');
+      expect((await feedForTeam(handle!.db, red))[0]!.text).toBe("Green's Blood Contract was fulfilled.");
+      expect((await feedForTeam(handle!.db, blue)).some((e) => /Blood Contract/.test(e.text))).toBe(false);
+    });
+
+    it('the dungeon master can lift a contract: the tasks resume, both teams read it; a free team is refused', async () => {
+      await bind(50);
+      await kill(green, 'Zulrah', 7);
+      expect(await clearContract(handle!.db, green.team.id)).toMatchObject({ teamId: green.team.id, title: 'Kill Zulrah 50 times', taskId: 'zulrah', by: red.team.id });
+      const g = await state(green.team.id);
+      expect(g.contract).toBeNull();
+      expect(g.progress).toEqual({ bones: 2 });
+      expect((await feedForTeam(handle!.db, green))[0]!.text).toMatch(/Blood Contract lifted by the dungeon master/);
+      expect((await feedForTeam(handle!.db, red))[0]!.text).toBe("Green's Blood Contract was lifted by the dungeon master.");
+      await expect(clearContract(handle!.db, green.team.id)).rejects.toThrow('this team is under no Blood Contract');
+    });
+
+    it('the cast shows in both feeds, the target reads what it must do', async () => {
+      const [card] = await offerOf(red);
+      await cast(red, card!.id, green.team.id);
+      expect((await feedForTeam(handle!.db, red))[0]!.text).toBe(`Your team used a Blood Contract on Green: their dungeon is frozen until they: ${card!.title}.`);
+      expect((await feedForTeam(handle!.db, green))[0]!.text).toMatch(new RegExp(`used a Blood Contract on you: your dungeon is frozen until you: ${card!.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.$`));
+    });
   });
 
   it('the caster name is hidden from the target unless the rules reveal attackers', async () => {

@@ -1,6 +1,6 @@
 ---
 title: Track Blood Contracts and unlock the dungeon task
-status: doing
+status: done
 created: 2026-10-01
 updated: 2026-11-16
 ---
@@ -27,12 +27,12 @@ updated: 2026-11-16
 **Dependencies:** Blocked by: `contract-02-cast`, `sys-10-progress-router`
 
 Acceptance criteria:
-- [ ] Drops while contracted count for the contract only; room progress unchanged (test)
-- [ ] Contract completion clears it and the room continues from the kept progress (test)
-- [ ] Boss task frozen with locksBoss true, not with false (tests)
-- [ ] Smoke Bomb / Recall / teleport / swap keep the contract (tests)
-- [ ] Admin clear works and is logged (test)
-- [ ] Reconnect shows contract progress and frozen task from the server view
+- [x] Drops while contracted count for the contract only; room progress unchanged (test)
+- [x] Contract completion clears it and the room continues from the kept progress (test)
+- [x] Boss task frozen with locksBoss true, not with false (tests)
+- [x] Smoke Bomb / Recall / teleport / swap keep the contract (tests)
+- [x] Admin clear works and is logged (test)
+- [x] Reconnect shows contract progress and frozen task from the server view
 
 **Test scenarios:**
 - Given a team at 1/2 Zulrah uniques gets "Kill 25 Vorkath", when it gets a Zulrah unique, then the room stays 1/2.
@@ -40,3 +40,14 @@ Acceptance criteria:
 - Given two Dink events for the last contract kill arrive concurrently, then the contract completes once.
 - Given the team smokes out of the locked room, then the contract stays and the room's progress is reset.
 - Given a member's kill outside the event window, then nothing counts.
+
+2026-11-16 — built.
+- Router (`shared/src/game/progress.ts`): under a contract its units count for it, everything else is frozen ("a Blood Contract is active") with its progress kept; the completing unit clears the contract (`RouteResult.fulfilled`), and later units of the same Dink message already count for the room again.
+- `contract.locksBoss` off: a boss room's own task still counts. `contract.locksOptional` (default on): the contract goes BEFORE a mimic / bait fight (the spec's order was encounter first — changed here, as this ticket asks), and a room's CA bonus and a Hall trial pay nothing (`routeAchievement`, `server/src/game/ca/service.ts`; the CA completion itself is still logged).
+- Fulfilment and the admin lift each write one `item_events` row (`blood-contract`, `detail.fulfilled` / `detail.cleared`), read by both teams' feeds (`shared/src/game/feed.ts`).
+- Admin: `POST /api/admin/teams/:id/clear-contract` (`clearContract` in `server/src/admin/service.ts`), logged as `contract.clear`.
+- Moving and teleport items never touch `contract` (test: a move keeps it).
+- Tests: `shared/src/game/contracts.test.ts` (router, boss, optional, feed lines), `server/src/game/items/blood-contract.test.ts` (kills fulfil it, feeds, admin lift).
+- **Not covered:** a route-level test of the admin endpoint (the service function is tested; the route is a thin wrapper like its neighbours), and a button for it in the admin panel (the endpoint exists; the panel can call it once someone needs it).
+- "Only events after the contract was applied count (no backfill)": holds by construction — progress starts at `{}` and kills are worth the increase since the player's last message.
+

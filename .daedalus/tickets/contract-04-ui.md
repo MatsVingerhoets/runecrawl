@@ -1,8 +1,8 @@
 ---
 title: Show Blood Contracts in the UI
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-20
+updated: 2026-11-16
 ---
 
 **Goal:** Casters can pick a target and one of three task cards, and contracted teams clearly see their locked task, the contract progress and who cast it.

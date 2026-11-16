@@ -132,6 +132,8 @@ spent unpouched units first; a pouched unit still protects.
 | `shrine: { room } \| null` | Cursed Shrine active for the next boss |
 | `ca: { roomBonus, halls: Record<RoomId, { choice }>, doors: string[] }` | CA objectives and challenge-door unlocks |
 
+contract-03 (2026-11-16): with `contract.locksOptional` (default) the contract is routed BEFORE an encounter, which is frozen too; the unit that completes the contract clears it and the frozen task carries on.
+
 Progress is per room today and reset on move. A locked (Blood Contract) task keeps its progress because the team
 stays in that room; if the team leaves by an item, normal move rules apply (Smoke Bomb abandons the attempt).
 

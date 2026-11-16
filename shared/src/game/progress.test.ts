@@ -55,14 +55,17 @@ describe('routeProgress (sys-10)', () => {
     expect(room.state.progress).toEqual({});
     const r = routeProgress(board, s, [unit('Zulrah scale'), unit('Zulrah scale')]);
     expect(r.counted.map((c) => c.tracker)).toEqual(['contract', 'contract']);
-    expect(r.state.contract!.progress).toEqual({ 'zulrah scale': 2 });
+    expect(r.state.contract).toBeNull(); // contract-03: the completing unit clears the contract
+    expect(r.fulfilled).toMatchObject({ id: s.contract!.id });
     expect(trackerComplete(board, r.state, 'contract')).toBe(true);
+    expect(routeProgress(board, s, [unit('Zulrah scale')]).state.contract!.progress).toEqual({ 'zulrah scale': 1 });
     expect(r.state.currentRoomDone).toBe(false);
   });
 
-  it('order: encounter before contract before room', () => {
+  it('order: contract before encounter before room (contract-03: a contract freezes the fight too); encounter first with locksOptional off', () => {
     const both = contract(encounter(inA(), 'Goblin mail'), 'Goblin mail');
-    expect(routeUnit(board, both, 'Goblin mail', 1).tracker).toBe('encounter');
+    expect(routeUnit(board, both, 'Goblin mail', 1).tracker).toBe('contract');
+    expect(routeUnit(board, both, 'Goblin mail', 1, { ...DEFAULT_RULES, contract: { ...DEFAULT_RULES.contract, locksOptional: false } }).tracker).toBe('encounter');
     expect(routeUnit(board, { ...both, encounter: null }, 'Goblin mail', 1).tracker).toBe('contract');
     expect(routeUnit(board, inA(), 'Goblin mail', 1).tracker).toBe('room');
   });
@@ -99,8 +102,8 @@ describe('reverseUnit (admin undo)', () => {
     const e = routeUnit(board, encounter(inA(), 'Goblin mail', 2), 'Goblin mail', 1).state;
     expect(reverseUnit(e, 'encounter', 'Goblin mail', 1, 'a').encounter!.progress).toEqual({});
     expect(reverseUnit(e, 'encounter', 'Goblin mail', 1, 'b')).toBe(e); // another room's encounter drop: nothing to reverse
-    const c = routeUnit(board, contract(inA()), 'Zulrah scale', 2).state;
-    expect(reverseUnit(c, 'contract', 'Zulrah scale', 1, 'a').contract!.progress).toEqual({ 'zulrah scale': 1 });
+    const c = routeUnit(board, contract(inA()), 'Zulrah scale', 1).state;
+    expect(reverseUnit(c, 'contract', 'Zulrah scale', 1, 'a').contract!.progress).toEqual({});
     expect(reverseUnit({ ...c, contract: null }, 'contract', 'Zulrah scale', 1, 'a').contract).toBeNull();
     const ca: TeamState = { ...inA(), ca: { roomBonus: ['a', 'b'], halls: {}, doors: [] } };
     expect(reverseUnit(ca, 'ca-bonus', '', 1, 'a').ca.roomBonus).toEqual(['b']);

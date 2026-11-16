@@ -164,6 +164,18 @@ export async function adminRoutes(app: FastifyInstance, opts: { db: Db }): Promi
     }
   });
 
+  /** contract-03: lift a team's Blood Contract (a mis-sized task, a boss nobody can do); its tasks resume as on completion. */
+  app.post<{ Params: { id: string } }>('/api/admin/teams/:id/clear-contract', guard, async (req, reply) => {
+    try {
+      const result = await admin.clearContract(db, req.params.id);
+      await admin.logAdmin(db, req.auth!.userId, 'contract.clear', { teamId: result.teamId, task: result.taskId, title: result.title, by: result.by });
+      app.live.broadcast({ type: 'update', eventId: result.eventId });
+      return { ok: true, cleared: result.title };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
   app.put<{ Params: { id: string }; Body: Parameters<typeof admin.fixTeamState>[2] }>('/api/admin/teams/:id/state', guard, async (req, reply) => {
     try {
       const state = await admin.fixTeamState(db, req.params.id, req.body ?? {});

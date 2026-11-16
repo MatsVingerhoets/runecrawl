@@ -43,6 +43,7 @@ const an = (name: string) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
 
 /** What the effect did, from the side of whoever caused it (`actor`) or suffered it (`victim`). */
 function effect(detail: Record<string, unknown>, side: 'actor' | 'victim'): string | null {
+  if (typeof detail.title === 'string' && typeof detail.task === 'string' && !detail.fulfilled && !detail.cleared) return side === 'actor' ? `their dungeon is frozen until they: ${detail.title}` : `your dungeon is frozen until you: ${detail.title}`; // contract-02
   if (typeof detail.stole === 'string') return side === 'actor' ? `took their ${itemName(detail.stole)}` : `they took your ${itemName(detail.stole)}`;
   if (detail.cursed === 'room') return side === 'actor' ? 'their task got heavier' : 'your task got heavier';
   if (detail.cursed === 'next-monster') return side === 'actor' ? 'their next task will be heavier' : 'your next task will be heavier';
@@ -64,6 +65,13 @@ export function feedEntry(src: FeedSource, viewerTeam: string, rules: Pick<Event
   const item = itemName(src.item);
   const base = { id: src.id, at: src.at, kind: 'item' as const, item: src.item, outcome: src.outcome };
   const mine = src.byTeam.id === viewerTeam;
+  // contract-03: a Blood Contract ending is logged by the team that was bound (`byTeam`), aimed at its caster
+  if (src.item === 'blood-contract' && (src.detail.fulfilled === true || src.detail.cleared === true)) {
+    const how = src.detail.cleared === true ? 'lifted by the dungeon master' : 'fulfilled';
+    if (mine) return { ...base, text: `Blood Contract ${how}${typeof src.detail.title === 'string' ? ` (${src.detail.title})` : ''}: your dungeon tasks are open again.`, byTeam: src.byTeam.id, mine };
+    if (src.targetTeam?.id !== viewerTeam) return null;
+    return { ...base, text: `${src.byTeam.name}'s Blood Contract was ${how}.`, byTeam: src.byTeam.id, mine };
+  }
   if (mine) {
     const actor = src.byUser || 'Your team';
     if (!src.targetTeam) {
@@ -75,7 +83,7 @@ export function feedEntry(src: FeedSource, viewerTeam: string, rules: Pick<Event
     let tail: string;
     switch (src.outcome) {
       case 'applied': tail = effect(src.detail, 'actor') ?? 'it worked'; break;
-      case 'no-effect': tail = 'they had nothing to take'; break;
+      case 'no-effect': tail = src.item === 'blood-contract' ? 'it bound no one' : 'they had nothing to take'; break;
       case 'reflected': {
         const back = src.detail.reflected;
         tail = `their Mirror Charm sent it back${back === 'applied' ? ` — ${effect(src.detail, 'victim') ?? 'it hit you'}` : back ? ` — your ${PROTECTION[String(back)]} blocked it` : ''}`;

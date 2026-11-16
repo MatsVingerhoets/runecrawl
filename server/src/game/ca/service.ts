@@ -69,7 +69,10 @@ export async function recordCaCompletion(db: Db, ctx: GameContext, userId: strin
         justCleared = clearing.length > 0;
       }
       await tx.insert(schema.caCompletions).values(counted.map((caId) => ({ eventId: ctx.event.id, teamId: ctx.team.id, userId, caId, source, tileId: state.currentRoom, dinkHash: hash, raw })));
-      for (const caId of counted) {
+      // contract-03: under a Blood Contract the optional objectives are frozen too (`contract.locksOptional`): the
+      // completion is logged, but neither the room's CA bonus nor a Hall trial pays
+      const frozen = !!state.contract && ctx.rules.contract.locksOptional;
+      for (const caId of frozen ? [] : counted) {
         const earned = caBonusOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-bonus', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: new Date(), justCleared });
         if (earned.pending) bonus.push(caId);
         state = earned.state;

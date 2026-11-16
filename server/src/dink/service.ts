@@ -18,6 +18,8 @@ export interface DropOutcome {
   roomDone: boolean;
   /** The room completion earned a Monster reward offer (reward-02). */
   reward: boolean;
+  /** contract-03: these units completed the team's Blood Contract. */
+  fulfilled?: boolean;
   state: TeamState;
 }
 
@@ -49,9 +51,9 @@ export async function recordLoot(
   /** sys-09: works the units out from the team's state under its lock (a kill's worth depends on the last count seen). */
   prepare?: (state: TeamState) => { state: TeamState; items: DinkLoot['items'] },
 ): Promise<DropOutcome> {
-  const r = await withTeamStates(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
+  const r = await withTeamStates<DropOutcome>(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
     let state = get(ctx.team.id);
-    const empty = { counted: [], ignored: [], reasons: {}, roomDone: state.currentRoomDone, reward: false, state };
+    const empty: Omit<DropOutcome, 'replay'> = { counted: [], ignored: [], reasons: {}, roomDone: state.currentRoomDone, reward: false, state };
     if (hash && ctx.rules.dink.replayWindowSeconds > 0) {
       const since = new Date(Date.now() - ctx.rules.dink.replayWindowSeconds * 1000);
       const seen = await tx
@@ -75,6 +77,11 @@ export async function recordLoot(
       ctx.rules,
     );
     const counted = routed.counted.map((c) => ({ name: c.item, quantity: c.quantity, tracker: c.tracker }));
+    // contract-03: the unit that completed the Blood Contract cleared it — one logged line for both teams' feeds
+    if (routed.fulfilled) {
+      const by = /^[0-9a-f-]{36}$/i.test(routed.fulfilled.by) ? routed.fulfilled.by : null;
+      await tx.insert(schema.itemEvents).values({ id: randomUUID(), eventId: ctx.event.id, teamId: ctx.team.id, userId, item: 'blood-contract', target: {}, targetTeamId: by, outcome: 'applied', detail: { fulfilled: true, title: routed.fulfilled.task.title, task: routed.fulfilled.taskId ?? null }, createdAt: new Date() });
+    }
     const reasons = Object.fromEntries(routed.ignored.map((i) => [i.item, i.reason]));
     // reward-02: a completed Monster Room offers its reward (and may drop a rune) in the same transaction
     const granted = counted.length ? await grantRoomRewards(tx, ctx, ctx.board, ctx.team.id, state, routed.state) : { state: routed.state, pending: null, key: null, bone: null };
@@ -121,7 +128,7 @@ export async function recordLoot(
         })),
       );
     }
-    return { ok: true, value: { counted, ignored: routed.ignored.map((i) => i.item), reasons, replay: false, roomDone: rewarded.state.currentRoomDone, reward: !!rewarded.pending, state: rewarded.state } };
+    return { ok: true, value: { counted, ignored: routed.ignored.map((i) => i.item), reasons, replay: false, roomDone: rewarded.state.currentRoomDone, reward: !!rewarded.pending, ...(routed.fulfilled ? { fulfilled: true } : {}), state: rewarded.state } };
   });
   if (!r.ok) throw new Error(r.reason); // the callback never rejects
   return r.value;

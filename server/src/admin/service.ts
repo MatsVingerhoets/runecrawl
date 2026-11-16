@@ -216,6 +216,28 @@ export async function removeMember(db: Db, teamId: string, userId: string) {
   await db.delete(schema.teamMembers).where(and(eq(schema.teamMembers.teamId, teamId), eq(schema.teamMembers.userId, userId)));
 }
 
+/**
+ * Lifts a team's Blood Contract (contract-03): its dungeon tasks are open again with the progress they had, exactly as
+ * when the contract is fulfilled. Logged as a `blood-contract` item event (`detail.cleared`) so both teams read it.
+ */
+export async function clearContract(db: Db, teamId: string) {
+  const team = await db.query.teams.findFirst({ where: eq(schema.teams.id, teamId) });
+  if (!team) throw new AdminError('unknown team', 404);
+  const event = (await db.query.events.findFirst({ where: eq(schema.events.id, team.eventId) }))!;
+  const board = getBoard(event.boardId, resolveEventRules(event.rules));
+  const r = await withTeamStates<{ title: string; taskId: string | null; by: string }>(db, board, [teamId], async ({ tx, get, set }) => {
+    const state = get(teamId);
+    if (!state.contract) return { ok: false, reason: 'this team is under no Blood Contract' };
+    const { contract } = state;
+    set(teamId, { ...state, contract: null });
+    const by = /^[0-9a-f-]{36}$/i.test(contract.by) ? contract.by : null;
+    await tx.insert(schema.itemEvents).values({ eventId: event.id, teamId, userId: null, item: 'blood-contract', target: {}, targetTeamId: by, outcome: 'applied', detail: { cleared: true, title: contract.task.title, task: contract.taskId ?? null } });
+    return { ok: true, value: { title: contract.task.title, taskId: contract.taskId ?? null, by: contract.by } };
+  });
+  if (!r.ok) throw new AdminError(r.reason, 409);
+  return { eventId: event.id, teamId, ...r.value };
+}
+
 /** Marks a drop undone and recomputes the team's progress if it concerns the room they are in. One transaction. */
 /**
  * Reverses one counted drop — exactly the tracker it advanced (sys-10). A room drop recomputes the room from the drops
