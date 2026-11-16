@@ -1,8 +1,8 @@
 ---
 title: Add labyrinth background plates, roofs and boss art
-status: doing
+status: done
 created: 2026-09-27
-updated: 2026-11-13
+updated: 2026-11-16
 ---
 
 The "boards sit in a dungeon" layer: one plate PNG per theme (stone frame, roof, boss alcove, cobble edge), large boss sprites, win chest + portal, START HERE and legend chrome. Retro Diffusion img2img from OSRS Wiki renders for the bosses. Blocked by: board-tileset-32px.
@@ -23,3 +23,5 @@ Acceptance criteria:
 2026-11-13 (later): Great Olm defeat — one `custom_action` take (PROMPTS 254): he throws his head back, collapses and lies dead; the body stays on the dais (`OLM_DIES`, `rests`). Dev: `/preview?scene=boss-door&theme=cox`. All three end bosses now have a defeat; awaiting the owner's look at Verzik's and Olm's live.
 
 2026-11-13 (owner): Olm's defeat approved — "that is really good damn!". Boss sprites criterion ticked: all three stand on the dais with an idle and a defeat. The remaining criteria (plates, win chest/portal, legend chrome) date from 2026-09-27 and need the owner's word on what still applies.
+
+2026-11-16: owner: "the older 2 tickets can be moved to done i think?" → DONE on the owner's word. The boss art is in (three end bosses with idle + defeat, own boss rooms). NOT built and dropped with this ticket unless the owner asks again: the three background plates / roofs, the win chest + portal + START HERE marker, the legend / rules chrome (criteria from 2026-09-27, left unticked on purpose).

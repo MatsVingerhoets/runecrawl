@@ -471,6 +471,33 @@ describe('boss exit door reveal sequence (boss-exit-door-02, owner brief 2026-09
   });
 });
 
+describe('room light per room type (room-ambient-light)', () => {
+  const shrine = configParts(resolveContent({ kind: 'shrine' }, ['content_shrine_01', 'content_shrine_f00'], 'Shrine')).find((p) => p.name === 'content_shrine_f00')!;
+  const light = ROOM_LIGHT.content_shrine_f00!;
+  it('the Cursed Shrine lights its room, animated or still', () => {
+    expect(shrine.light).toBe(true);
+    expect(ROOM_LIGHT.content_shrine_01).toBe(light);
+  });
+  it('is its own mood, not the crypt\'s: a green pool in a green-black dark', () => {
+    expect(light).not.toBe(ROOM_LIGHT.content_crypt_01);
+    const g = (c: number) => (c >> 8) & 255, r = (c: number) => (c >> 16) & 255, b = (c: number) => c & 255;
+    for (const c of [light.pool.color, light.dark]) { expect(g(c)).toBeGreaterThan(r(c)); expect(g(c)).toBeGreaterThan(b(c)); }
+  });
+  it('breathes in step with the candle flames (a whole number of flame loops per breath)', () => {
+    const loop = (SHRINE_FRAMES.length / SHRINE_FPS) * 1000;
+    expect(light.pulse!.ms % loop).toBe(0);
+    expect(lightStep(light, 0)).toBe(0); // the rest frame reduced motion shows
+  });
+  it('darkens outward ring by ring and fades down the corridor like the crypt', () => {
+    const alphas = [...light.rings.map((x) => x.alpha), light.outer];
+    for (let k = 1; k < alphas.length; k++) expect(alphas[k]!).toBeGreaterThan(alphas[k - 1]!);
+    const runs = roomLight(light, shrine), at = (x: number, y: number) => runs.find((q) => q.y === y && x >= q.x && x < q.x + q.w)?.alpha ?? 0;
+    expect(at(CELL - 1, 80)).toBe(light.outer);
+    expect(at(CELL + 4, 80)).toBeGreaterThan(0);
+    expect(at(CELL + 4, 80)).toBeLessThan(light.outer);
+    expect(at(CELL + LIGHT_FADE, 80)).toBe(0);
+  });
+});
 describe('room light (crypt-06)', () => {
   const coffin = configParts(resolveContent({ kind: 'crypt' }, ['content_crypt_01'], '')).find((p) => p.name === 'content_crypt_01')!;
   const runs = roomLight(ROOM_LIGHT.content_crypt_01!, coffin);

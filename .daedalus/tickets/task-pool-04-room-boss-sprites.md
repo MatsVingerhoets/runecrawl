@@ -1,8 +1,8 @@
 ---
 title: Show each Monster Room's boss
-status: doing
+status: done
 created: 2026-11-02
-updated: 2026-11-05
+updated: 2026-11-16
 ---
 
 Split from task-pool-02: the rooms now hold the pool's boss tasks (Zulrah, GWD generals, multi-boss rooms …), but the board's enemy sprites still only know the old placeholder monsters (`client/src/game/enemies.ts` reads the title). A sprite per boss (~60, plus how a multi-boss room shows two or three) is art work: spec and owner OK first, one sprite at a time.
@@ -14,3 +14,5 @@ Acceptance criteria:
 - [x] multi-boss rooms show all their bosses (option D, 2026-11-12): generated staging in `client/src/game/multiRooms.ts`, DECISIONS 2026-11-12
 - [x] multi-boss rooms: one boss at a time with the shadow change (owner 2026-11-12 "lets go with 9") — replaces option D; `MULTI_TURN` / `multiTurnAt` in roomKit, `turnTicker` in PixiBoard; live check `/preview?pools=mzv,myg,mhb`
 - [x] Chaos Elemental + Chaos Fanatic sprites for the Chaos room (mcf): Fanatic 34 % final (owner 2026-11-12 "yea lets go with 34"), RD idle; Chaos Elemental 50 %, RD idle take 3 installed 2026-11-12, owner: "this one is good enough" (PROMPTS 217–222, 229–234)
+
+2026-11-16: owner: "the older 2 tickets can be moved to done i think?" → DONE on the owner's word. The system is in (boss by pool id, multi-boss turns, recipe + skill `room-boss-sprite`). The first and third criteria stay unticked on purpose: more boss sprites are open-ended and continue in batches of 4 whenever the owner asks for the next batch.

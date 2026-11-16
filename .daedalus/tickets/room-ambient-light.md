@@ -1,8 +1,8 @@
 ---
 title: Give every room type its own ambient light, like the crypt
-status: todo
+status: doing
 created: 2026-10-18
-updated: 2026-10-18
+updated: 2026-11-16
 ---
 
 **Goal:** Each room type has its own mood on the board: a coloured light pool round its subject, dark towards the walls, and a slow pulse, the way the crypt's breathing light lifted that room.
@@ -41,3 +41,12 @@ Acceptance criteria:
 **Test scenarios:**
 - Given a lit room next to an unlit one, then the dark fades out halfway down the corridor between them.
 - Given reduced motion, then the light holds its rest frame.
+
+## Progress 2026-11-16
+
+- **Cursed Shrine (built, awaiting the owner's OK):** `SHRINE_LIGHT` in `client/src/game/roomKit.ts`, keyed in `ROOM_LIGHT` by `content_shrine_f00` and `content_shrine_01`. Green pool (`0x58ff70`, alpha 0.12) round the candles in a green-black dark (`0x04140a`), rings and corridor fade as the crypt. One breath per 2 s = two turns of the 1 s flame loop, so light and flames stay in step. A first try at pool alpha 0.06 did not read as green at all (looked like a second crypt) and was dropped.
+- Checked at 1280 × 800 and 1920 × 950 on `/preview?scene=special` (the shrine is the leftmost room; drag the board right). Picture: `client/public/art/light-shrine-v1.png`.
+- Tests: `room light per room type (room-ambient-light)` in `roomKit.test.ts`.
+- New helper: `scripts/crop-zoom.mjs <in> <out> <x> <y> <w> <h> [scale]` (cut + enlarge a capture).
+- Next room after the OK: Blood Altar (deep red, slow heartbeat), then Vault, Anvil, Champions, Joker, Portal, Boss.
+

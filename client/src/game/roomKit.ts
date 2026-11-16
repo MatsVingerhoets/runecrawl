@@ -1062,7 +1062,11 @@ export function lightStep(light: RoomLight, t: number): number {
   return Math.round(LIGHT_STEPS * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / light.pulse.ms)));
 }
 const CRYPT_LIGHT: RoomLight = { dark: 0x07080d, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0xb8c0d0, alpha: 0.045 }, rx: 21, ry: 18, cy: 0.6, pulse: { ms: 3200, grow: 0.18, glow: 0.035 } };
-export const ROOM_LIGHT: Readonly<Record<string, RoomLight>> = { content_crypt_01: CRYPT_LIGHT, content_crypt_02: CRYPT_LIGHT };
+/** room-ambient-light (owner 2026-10-18: "adding ambient stuff to the other rooms like we did with the skeleton room"), one
+ *  room at a time. The Cursed Shrine: a sickly green pool round the candles in a green-black dark, a quicker, shallower breath
+ *  than the crypt's, one breath per two turns of the 1 s flame loop so light and flames stay in step. */
+const SHRINE_LIGHT: RoomLight = { dark: 0x04140a, rings: [{ reach: 1, alpha: 0 }, { reach: 1.3, alpha: 0.1 }, { reach: 1.62, alpha: 0.2 }, { reach: 1.98, alpha: 0.3 }, { reach: 2.4, alpha: 0.4 }], outer: 0.5, pool: { color: 0x58ff70, alpha: 0.12 }, rx: 22, ry: 18, cy: 0.55, pulse: { ms: 2000, grow: 0.1, glow: 0.04 } };
+export const ROOM_LIGHT: Readonly<Record<string, RoomLight>> = { content_crypt_01: CRYPT_LIGHT, content_crypt_02: CRYPT_LIGHT, content_shrine_f00: SHRINE_LIGHT, content_shrine_01: SHRINE_LIGHT };
 export interface LightRect extends Rect { color: number; alpha: number }
 /** The light of a room whose subject stands at `p`, as one-row runs over the whole cell (the board fills each run); `step`
  *  = the breath (`lightStep`), 0 at rest. */

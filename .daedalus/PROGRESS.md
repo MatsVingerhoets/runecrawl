@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-16 — room-ambient-light started (doing)
+
+- Owner: "the older 2 tickets can be moved to done i think? lets continue with the ambient light". `board-plates-and-bosses` and `task-pool-04-room-boss-sprites` are **done** (each has a note on what stays unbuilt on purpose).
+- `room-ambient-light` is **doing**, one room at a time, each approved live. **Cursed Shrine light is built and waits for the owner's OK** (`SHRINE_LIGHT` in `roomKit.ts`; picture `client/public/art/light-shrine-v1.png`; live `/preview?scene=special`, leftmost room).
+- **Next step:** on the OK, the Blood Altar (`content_altar_01`): deep red pool, slow heartbeat pulse; same pattern (a `RoomLight` const + `ROOM_LIGHT` key + a test in the `room light per room type` block). Then Vault, Anvil, Champions, Joker, Portal, Boss. Chest/task/start rooms: owner decides.
+- Still open in the ticket: reduced motion rest frame check and a board full of lit rooms staying smooth.
+
 ## 2026-11-16 — ticket `board-ambience-per-theme` DONE (owner approved every piece; final check at 1280 + 1920)
 - ToB: bat / chalice / web carvings, purple-flame light, blood drip with a dark lasting stain, spider, moonlit entrance, RD corner cobwebs (semi-random). CoX: crystals / snake / Olm carvings, crystal light, water drip with a ripple, newt, cave-light entrance, spores, crystal clusters on rock bases (semi-random). ToA untouched. Reduced motion rests the moving ambience. 759 tests green, all committed locally (nothing pushed). Balance ≈ $4.22, next PROMPTS row 296.
 - Board still shows two tickets `doing`: `board-plates-and-bosses`, `task-pool-04-room-boss-sprites` (boss sprites, batches of 4). Related todo: `room-ambient-light` (light pools per room type). Next: whatever the owner picks.
