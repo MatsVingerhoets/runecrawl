@@ -46,4 +46,4 @@ Acceptance criteria:
 - One pool title shortened to fit the task button: "Complete 38 Corrupted Gauntlets".
 - 2026-11-16 owner: legend mark approved; "show the previous task still but have like chains and a lock on it" → the card keeps the room task under the contract, dimmed between two chains with a padlock (`Plaque.frozen`, `scripts/contract-chain.mjs`). Awaiting his verdict on the look.
 - 2026-11-16 owner: "chains from corner to corner with the padlock in the center and the box grayed out" → rebuilt that way (`ChainCross`, `chainColumns`). Awaiting his verdict.
-- 2026-11-16 owner: "a second card for this is better and lock the whole task card … the blood contract border the same but red" → `ContractCard` with the red frame + the whole task card greyed under crossed chains and a padlock. Awaiting his verdict.
+- 2026-11-16 owner: "a second card for this is better and lock the whole task card … the blood contract border the same but red" → `ContractCard` with the red frame + the whole task card greyed under crossed chains and a padlock. Owner approved: "that is really sick!"
