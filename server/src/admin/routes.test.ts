@@ -6,6 +6,7 @@ import type { AuthProvider, Identity } from '../auth/provider.js';
 import { initDb, schema, type DbHandle } from '../db/index.js';
 import { placeholderBoard } from '../game/boards/placeholder.js';
 import { finishingItems, firstTaskNeighbour } from '../game/boards/probe.js';
+import { killTask } from '@runecrawl/shared';
 
 const handle: DbHandle | null = await initDb();
 
@@ -240,8 +241,32 @@ describe.skipIf(!handle)('admin API', () => {
     expect(seer.activeEffects).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'relic:tomb-seers-eye', expiresOn: 'permanent' })]));
     expect((await asBoss('PUT', `/api/admin/teams/${teamId}/state`, { relics: [] })).json().state.relics).toEqual([]);
 
+    // contract-03 (owner 2026-11-17: "admin lift is needed"): the overview shows the contract, an admin lifts it once
+    const bound = await saved();
+    await handle!.db.update(schema.teamState).set({ state: { ...bound, contract: { id: 'c-lift', taskId: 'zulrah', task: killTask('Kill Zulrah 85 times', 'Zulrah', 85), progress: { 'kill:zulrah': 3 }, lockedRoom: bound.currentRoom, by: 'rival' } } }).where(eq(schema.teamState.teamId, teamId));
+    const boundTeam = (await asBoss('GET', '/api/admin/overview')).json().teams.find((t: { id: string }) => t.id === teamId);
+    expect(boundTeam.state.contract.task.title).toBe('Kill Zulrah 85 times');
+    expect((await app.inject({ method: 'POST', url: `/api/admin/teams/${teamId}/clear-contract`, cookies: cookies.a })).statusCode).toBe(403);
+    expect((await asBoss('POST', `/api/admin/teams/${teamId}/clear-contract`)).json()).toEqual({ ok: true, cleared: 'Kill Zulrah 85 times' });
+    expect((await saved()).contract).toBeNull();
+    expect((await asBoss('POST', `/api/admin/teams/${teamId}/clear-contract`)).statusCode).toBe(409);
+
+    // debug log (owner 2026-11-17): everything Dink sends shows in the overview as received, with the answer it got
+    const kc = { type: 'KILL_COUNT', playerName: 'Alice OSRS', accountType: 'NORMAL', extra: { boss: 'Corrupted Hunllef', count: 77, gameMessage: 'Your Corrupted Gauntlet completion count is: 77.' } };
+    expect((await app.inject({ method: 'POST', url: `/api/dink/${alice.dinkToken}`, payload: kc })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'POST', url: `/api/dink/${alice.dinkToken}`, payload: { type: 'LEVEL', playerName: 'Alice OSRS' } })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'POST', url: `/api/dink/${alice.dinkToken}`, payload: { ...kc, playerName: 'Somebody Else' } })).statusCode).toBe(403);
+    expect((await app.inject({ method: 'POST', url: '/api/dink/not-a-token', payload: kc })).statusCode).toBe(404); // unknown token: not logged
+    const dink = (await asBoss('GET', '/api/admin/overview')).json().dink as { userId: string; type: string; boss: string | null; payload: unknown; status: number; result: Record<string, unknown> }[];
+    expect(dink.slice(0, 3).map((d) => [d.type, d.boss, d.status])).toEqual([['KILL_COUNT', 'Corrupted Hunllef', 403], ['LEVEL', null, 200], ['KILL_COUNT', 'Corrupted Hunllef', 200]]);
+    expect(dink[2]!.payload).toEqual(kc); // the whole message, untouched
+    expect(dink[2]!.userId).toBe(alice.id);
+    expect(dink[1]!.result).toEqual({ ignored: 'notification type LEVEL' });
+    expect(String(dink[0]!.result.error)).toMatch(/Somebody Else/);
+    await handle!.db.delete(schema.dinkLog).where(eq(schema.dinkLog.userId, alice.id));
+
     const log = await handle!.db.select().from(schema.adminLog).where(eq(schema.adminLog.adminUserId, userIds.boss!));
-    expect(log.map((l) => l.action)).toEqual(expect.arrayContaining(['event.create', 'team.create', 'user.rsn', 'event.password', 'drop.undo', 'team.state.fix']));
+    expect(log.map((l) => l.action)).toEqual(expect.arrayContaining(['event.create', 'team.create', 'user.rsn', 'event.password', 'drop.undo', 'team.state.fix', 'contract.clear']));
     await handle!.db.delete(schema.adminLog).where(eq(schema.adminLog.adminUserId, userIds.boss!));
 
     expect((await asBoss('PATCH', `/api/admin/events/${eventId}`, { status: 'finished' })).json().status).toBe('finished');

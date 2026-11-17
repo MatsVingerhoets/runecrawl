@@ -3,6 +3,15 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-17 — admin contract lift + Dink debug log BUILT (ticket `admin-contract-lift-and-dink-log`, done)
+
+- Owner: "admin lift is needed. and for debugging purposes put all data dink sends from a boss into the admin panel for now".
+- **Lift:** admin page shows "Under a Blood Contract: <task> (have/need)" with a "Lift contract" button per bound team → `POST /api/admin/teams/:id/clear-contract` (route test added).
+- **Dink debug log:** table `dink_log` (migration `0013_dink_log.sql`), written by an `onSend` hook in `server/src/dink/routes.ts` for every call of a known token (payload as received + status + answer; newest 300 kept); admin page section "Dink messages (debug)". Temporary: remove when the boss names are confirmed.
+- **NOT verified in the browser:** the admin page needs the owner's login. Ask the owner to look at https://runecrawl-dev.matsv.me/admin after one Dink message.
+- **Owner's next step:** one kill each at Barrows and the Corrupted Gauntlet with Dink pointed at dev → read "Boss / source" in the admin table; expected `Barrows` and `Corrupted Hunllef` (`shared/src/game/contractPool.ts`). If different, change `boss` there.
+- Suite 836 green. No ticket in doing. Blood Contract cards (red card + chained task card) approved 2026-11-16.
+
 ## 2026-11-16 — Blood Contracts BUILT (sys-09, contract-01…04 all done; owner: "go ahead with the rest")
 
 - **Done and committed:** kill counting (`sys-09`: Dink KILL_COUNT → unit `kill:<boss>`, worth the increase of each player's count), the task pool of 13 kill tasks ≈ 90 min for a team of 4 at realistic rates (`contract-01`; owner resized it 2026-11-16: wiki money-making-guide rate × 0.7, see DECISIONS.md — owner approved all 13 counts 2026-11-16: "those look alot more manageable. i agree with all of them"), offer + cast with Shield / Mirror (`contract-02`), freeze + self-clearing + admin lift (`contract-03`), and the UI (`contract-04`: modal steps task → team → confirm, the task card shows the contract, Blood Contract icon in the team legend). Suite 832 green, typecheck clean. No ticket is in doing.

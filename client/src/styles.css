@@ -621,3 +621,6 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* the walk preview's board alone (`&bare=1`), for dev captures */
 .walk-bare { position: fixed; inset: 0; background: #14110f; }
 .walk-bare .board-row, .walk-bare .pixi-host { width: 100%; height: 100%; border: 0; }
+
+/* admin, debug: a Dink message as received (owner 2026-11-17) */
+.dink-raw { max-width: 60rem; max-height: 24rem; overflow: auto; margin: 0.3rem 0; padding: 0.5rem; background: #0f0b08; font-size: 12px; line-height: 1.35; white-space: pre-wrap; word-break: break-word; }

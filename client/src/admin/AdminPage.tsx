@@ -4,6 +4,7 @@ import {
   RARITIES,
   RELIC_TEXT,
   RELICS,
+  requirementScore,
   REWARD_POOLS,
   type EventRules,
   type TeamState,
@@ -43,6 +44,17 @@ interface Overview {
     quantity: number;
     source: string;
     status: string;
+    createdAt: string;
+  }[];
+  /** Debug (owner 2026-11-17): the newest Dink messages as received, with the server's answer. */
+  dink?: {
+    id: string;
+    userId: string | null;
+    type: string;
+    boss: string | null;
+    payload: unknown;
+    status: number;
+    result: unknown;
     createdAt: string;
   }[];
   board: {
@@ -303,6 +315,25 @@ export function AdminPage() {
                   {JSON.stringify(t.state.inventory)}
                 </p>
               )}
+              {/* contract-03 / owner 2026-11-17: lift a team's Blood Contract (a miscast, a boss whose kills do not count) */}
+              {t.state?.contract && (
+                <p className="status">
+                  Under a Blood Contract: {t.state.contract.task.title} (
+                  {contractHave(t.state.contract)}/
+                  {t.state.contract.task.options[0]?.[0]?.count ?? "?"}){" "}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      confirm(
+                        `Lift the Blood Contract on ${t.name}? Their dungeon tasks open again and both teams read it in the feed.`,
+                      ) &&
+                      void run("POST", `/api/admin/teams/${t.id}/clear-contract`)
+                    }
+                  >
+                    Lift contract
+                  </button>
+                </p>
+              )}
               <form
                 className="fix"
                 onSubmit={(e) => {
@@ -480,8 +511,80 @@ export function AdminPage() {
           </table>
         </section>
       )}
+      {/* debug (owner 2026-11-17: "put all data dink sends from a boss into the admin panel for now"): every Dink message
+          of a known token as received — the Boss / source column is the exact name kill tasks and contracts match on */}
+      <section>
+        <h2>Dink messages (debug)</h2>
+        <p className="status">
+          The newest {ov.dink?.length ?? 0} messages Dink sent, whatever the
+          server did with them. "Boss / source" is the name exactly as Dink
+          sends it. Open "data" for the whole message.
+        </p>
+        {ov.dink && ov.dink.length > 0 ? (
+          <table>
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Player</th>
+                <th>Type</th>
+                <th>Boss / source</th>
+                <th>Answer</th>
+                <th>Data</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ov.dink.map((d) => (
+                <tr key={d.id}>
+                  <td>{new Date(d.createdAt).toLocaleString()}</td>
+                  <td>{d.userId ? userName(d.userId) : "—"}</td>
+                  <td>{d.type}</td>
+                  <td>{d.boss ?? "—"}</td>
+                  <td>
+                    {d.status} {dinkAnswer(d.result)}
+                  </td>
+                  <td>
+                    <details>
+                      <summary>data</summary>
+                      <pre className="dink-raw">
+                        {JSON.stringify(
+                          { received: d.payload, answered: d.result },
+                          null,
+                          2,
+                        )}
+                      </pre>
+                    </details>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="status">Nothing received yet.</p>
+        )}
+      </section>
     </main>
   );
+}
+
+/** How far a team is on its Blood Contract: the units counted towards the contract's one requirement. */
+const contractHave = (c: NonNullable<TeamState["contract"]>): number => {
+  const r = c.task.options[0]?.[0];
+  return r ? Math.min(requirementScore(r, c.progress), r.count) : 0;
+};
+
+/** The server's answer to a Dink message in a few words: what counted, why it was ignored, or the error. */
+export function dinkAnswer(result: unknown): string {
+  if (!result || typeof result !== "object") return typeof result === "string" ? result : "";
+  const r = result as Record<string, unknown>;
+  if (typeof r.error === "string") return `refused: ${r.error}`;
+  if (typeof r.ignored === "string") return `ignored: ${r.ignored}`;
+  const counted = Array.isArray(r.counted) ? (r.counted as { name?: string; quantity?: number }[]) : [];
+  const ca = Array.isArray(r.ca) ? r.ca.length : 0;
+  const parts = [
+    ...counted.map((c) => `counted ${c.quantity ?? 1} × ${c.name ?? "?"}`),
+    ...(ca ? [`${ca} combat achievement${ca === 1 ? "" : "s"}`] : []),
+  ];
+  return parts.length ? parts.join(", ") : "nothing counted";
 }
 
 interface RulesResponse {

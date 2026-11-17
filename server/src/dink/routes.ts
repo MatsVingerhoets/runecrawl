@@ -5,6 +5,10 @@ import { recordCaCompletion } from '../game/ca/service.js';
 import { contextForUser } from '../game/service.js';
 import { parseDinkPayload, sameRsn } from './parse.js';
 import { dinkHash, recordKill, recordLoot, withinEventWindow } from './service.js';
+import { logDink } from './log.js';
+
+/** What the debug log needs from a request once its token and body are known (set by the route, written in `onSend`). */
+const seen = new WeakMap<FastifyRequest, { userId: string; payload: unknown }>();
 
 /**
  * Dink posts multipart/form-data (`payload_json` + optional `file` screenshot) or plain JSON.
@@ -41,11 +45,25 @@ async function readDinkBody(req: FastifyRequest): Promise<unknown> {
 export async function dinkRoutes(app: FastifyInstance, opts: { db: Db }): Promise<void> {
   const { db } = opts;
 
+  // debug log (owner 2026-11-17): every message of a known token, as received, with the answer it got — whatever
+  // branch answered (ignored, refused, counted). Scoped to this plugin: only the Dink route.
+  app.addHook('onSend', async (req, reply, payload) => {
+    const entry = seen.get(req);
+    if (!entry) return payload;
+    let result: unknown = payload;
+    if (typeof payload === 'string') {
+      try { result = JSON.parse(payload); } catch { result = payload; }
+    }
+    await logDink(db, { ...entry, status: reply.statusCode, result });
+    return payload;
+  });
+
   app.post<{ Params: { token: string } }>('/api/dink/:token', async (req, reply) => {
     const user = await db.query.users.findFirst({ where: eq(schema.users.dinkToken, req.params.token) });
     if (!user) return reply.code(404).send({ error: 'unknown token' });
 
     const body = await readDinkBody(req);
+    seen.set(req, { userId: user.id, payload: body });
     const parsed = parseDinkPayload(body);
     if (parsed.kind === 'invalid') return reply.code(400).send({ error: parsed.reason });
     if (parsed.kind === 'other') return { ignored: `notification type ${parsed.type}` };

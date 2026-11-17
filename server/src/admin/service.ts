@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, ne } from 'drizzle-orm';
 import { ACTIVITIES, CA_REGISTRY, caEnabled, DEFAULT_RULES, effectiveTask, normalizeState, RELICS, resolveEventRules, reverseUnit, RulesError, taskComplete, validateBoard, validateRules, withdrawRoomRewards, type EventRules, type RulesOverride, type TeamState, type Tracker } from '@runecrawl/shared';
 import { grantRoomRewards, voidBossClear } from '../game/rewardLog.js';
 import { schema, type Db } from '../db/index.js';
+import { recentDink } from '../dink/log.js';
 import { boardShape, getBoard } from '../game/boards/index.js';
 import { placeholderBoard } from '../game/boards/placeholder.js';
 import { withTeamStates } from '../game/service.js';
@@ -47,6 +48,8 @@ export async function overview(db: Db) {
     })),
     passwords: passwords.map((p) => ({ day: p.day, password: p.password })),
     drops,
+    /** Debug (owner 2026-11-17): the newest Dink messages as received, with the answer each got. */
+    dink: await recentDink(db),
     /** Admins see the whole board: needed to fix positions. Never reuse this shape for players. */
     board: { id: board.id, rooms: Object.values(board.rooms).map((r) => ({ id: r.id, name: r.name, labyrinth: r.labyrinth, kind: r.kind })) },
     limits: { maxTeams: MAX_TEAMS, maxTeamSize: MAX_TEAM_SIZE },

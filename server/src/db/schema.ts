@@ -314,3 +314,28 @@ export const bossClears = pgTable(
   // one standing clear per team and boss: a voided clear keeps its place number, a later genuine clear gets a fresh place
   (t) => [uniqueIndex('boss_clears_team_idx').on(t.eventId, t.bossRoom, t.teamId).where(sql`${t.voided} = false`), uniqueIndex('boss_clears_place_idx').on(t.eventId, t.bossRoom, t.place)],
 );
+
+/**
+ * Debug log of everything Dink sends (owner 2026-11-17: "for debugging purposes put all data dink sends from a boss into
+ * the admin panel for now"): one row per webhook call of a known token, with the payload exactly as received and what
+ * the server answered. Only the newest `DINK_LOG_KEEP` rows are kept (server/src/dink/log.ts). Not game state: nothing
+ * reads it but the admin page.
+ */
+export const dinkLog = pgTable(
+  'dink_log',
+  {
+    id: id(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    /** Dink's notification type as sent (LOOT, KILL_COUNT, COMBAT_ACHIEVEMENT, …). */
+    type: text('type').notNull(),
+    /** The boss / source the message is about, when it names one (`extra.boss`, `extra.source`). */
+    boss: text('boss'),
+    /** The payload as received (`payload_json`). */
+    payload: jsonb('payload').$type<unknown>(),
+    /** HTTP status and body of the server's answer: what was counted, or why not. */
+    status: integer('status').notNull(),
+    result: jsonb('result').$type<unknown>(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('dink_log_created_idx').on(t.createdAt)],
+);
