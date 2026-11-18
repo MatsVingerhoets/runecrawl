@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-18 — owner's Dink test kills (Barrows, Corrupted Gauntlet) read from `dink_log`
+
+- Owner did one Barrows chest and Corrupted Gauntlet runs with Dink on dev. **Only LOOT messages arrived** (Barrows: source "Barrows", KC 391; CG: source "Corrupted Gauntlet", KC 520) — **no KILL_COUNT message**, so contracts could not count them. The Dink "Kill Count" notifier is off (or its interval is not 1) in the owner's Dink settings.
+- Boss names checked against Dink's source (`KillCountNotifier.parsePrimaryBoss`, `KillCountService.CG_BOSS`): KILL_COUNT reports **"Barrows"** and **"Corrupted Hunllef"** — `shared/src/game/contractPool.ts` is already right, no change.
+- The 2026-11-17 07:45 rows in `dink_log` (same second, Giant rat "Kbd heads", Zulrah 1500…) look like test fixtures written into the dev DB — check whether a test hits the real DB.
+- Next: owner enables Dink → Kill Count (interval 1), one more kill each, then confirm a `kill:Barrows` / `kill:Corrupted Hunllef` count in the log; afterwards the debug log can be removed.
+
 ## 2026-11-17 — admin contract lift + Dink debug log BUILT (ticket `admin-contract-lift-and-dink-log`, done)
 
 - Owner: "admin lift is needed. and for debugging purposes put all data dink sends from a boss into the admin panel for now".
