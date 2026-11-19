@@ -3,6 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-19 — RD Shield barrier still v1 installed ($0.10), WAITING for the owner's verdict; RD break ($0.25) not sent
+
+- Owner wants RD to make the barrier AND the break. Still v1 is on the board (`/preview?fx=shield`); break = coded shards for now.
+- Next on his OK: `rd_advanced_animation__custom_action` from `art/gen/shield_barrier_rd_v1.png` (64×64, 8 frames, $0.25, prompt in ticket `sys-15`), key each frame with `scripts/shield-barrier-key.mjs`, play it instead of the coded shards. One take per OK.
+
 ## 2026-11-19 — Shield break via Retro Diffusion: prompt + cost posted, WAITING for the owner's OK (nothing spent)
 
 - Owner: "can you try to let rd make it". Start frame made for free: `scripts/shield-break-in.mjs` → `art/gen/shield_barrier_in.png` (my barrier, 64×64, black background to key out).

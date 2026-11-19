@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
-import { AnimatedSprite, Application, BitmapText, Container, Graphics, Sprite, Text, Texture, type Ticker, Rectangle } from 'pixi.js';
+import { AnimatedSprite, Application, Assets, BitmapText, Container, Graphics, Sprite, Text, Texture, type Ticker, Rectangle } from 'pixi.js';
 import { inShape, isMultiBoss, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { posKey } from './hotbarUse';
 import { agoLabel } from './ago';
@@ -16,6 +16,7 @@ import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type Barri
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
+import shieldBarrierUrl from './fx/shield_barrier_01.png';
 import { auraAlpha, auraBack, blockStep, breakStep, SHIELD_COLOR, shieldUp, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
@@ -175,7 +176,7 @@ interface Scene {
   /** sys-15: the item effects under way and every id already played (so a re-render never replays one) */
   flashes: { fx: BoardFx; start: number; g: Graphics }[];
   /** The Shield's standing barrier: the team that shows it (own team, while it holds one), its drawing, and when each team's barrier last broke. */
-  aura: { teamId: string | null; g: Graphics | null; broke: Map<string, number> };
+  aura: { teamId: string | null; g: Sprite | null; broke: Map<string, number> };
   flashed: Set<string>;
 }
 
@@ -1744,6 +1745,17 @@ function rimCells(rx: number, ry: number): { x: number; y: number }[] {
 /** One effect pixel in world units: the characters' own pixel size on the board, so a drawn effect matches them. */
 const FX_PIXEL = 2;
 
+/** The Shield's standing barrier: Retro Diffusion's glass bubble (`art/gen/shield_barrier_rd_v1.png`, keyed by
+ * `scripts/shield-barrier-key.mjs`), one sprite px per world unit. Null until it has loaded. */
+let shieldTex: Texture | null = null, shieldAsked = false;
+function shieldTexture(): Texture | null {
+  if (!shieldAsked) {
+    shieldAsked = true;
+    void Assets.load<Texture>(shieldBarrierUrl).then((t) => { t.source.scaleMode = 'nearest'; shieldTex = t; }).catch(() => undefined);
+  }
+  return shieldTex;
+}
+
 /** The barrier's box around a character standing at (x, y): centre and radii in world units. */
 const DOME = { up: 19, rx: 17, ry: 25 } as const;
 /** The break's shards: how many pieces the rim splits into, how far they fly and fall (world units). */
@@ -1761,11 +1773,15 @@ const flashTicker = (scene: Scene) => () => {
   // the Shield's standing barrier (owner 2026-11-19): around the own character while the team holds one
   const a = scene.aura, own = a.teamId ? scene.spots.find((p) => p.teamId === a.teamId && !p.ghost) : undefined;
   if (own) {
-    if (!a.g || a.g.destroyed) { a.g = new Graphics(); scene.fx.addChildAt(a.g, 0); }
-    a.g.clear();
-    const back = auraBack(now - (a.broke.get(a.teamId!) ?? -Infinity));
-    if (back > 0) drawDome(a.g, Math.round(own.x), Math.round(own.y) - DOME.up, DOME.rx, DOME.ry, SHIELD_COLOR, auraAlpha(now, still) * back, 0.14);
-  } else if (a.g && !a.g.destroyed) a.g.clear();
+    const tex = shieldTexture();
+    if (tex && (!a.g || a.g.destroyed)) { a.g = new Sprite(tex); a.g.anchor.set(0.5); scene.fx.addChildAt(a.g, 0); }
+    if (a.g) {
+      const back = auraBack(now - (a.broke.get(a.teamId!) ?? -Infinity));
+      a.g.visible = back > 0;
+      a.g.alpha = auraAlpha(now, still) * back;
+      a.g.position.set(Math.round(own.x), Math.round(own.y) - DOME.up);
+    }
+  } else if (a.g && !a.g.destroyed) a.g.visible = false;
   if (!scene.flashes.length) return;
   scene.flashes = scene.flashes.filter((f) => {
     const t = now - f.start, spot = scene.spots.find((p) => p.teamId === f.fx.teamId && !p.ghost);
