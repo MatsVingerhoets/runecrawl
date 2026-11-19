@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bossFeedEntry, feedEntry, newRivalEntries, rewardFeedEntry, type FeedSource } from './feed.js';
+import { bossFeedEntry, feedEntry, catchUpMoreLine, missedEntries, newRivalEntries, rewardFeedEntry, type FeedSource } from './feed.js';
 import { DEFAULT_RULES } from './rules.js';
 
 const red = { id: 'red', name: 'Red' };
@@ -71,5 +71,24 @@ describe("rewardFeedEntry: Forager's Pouch (crypt-03)", () => {
   it('names the full pouch, who took what and from which pool', () => {
     expect(rewardFeedEntry(src(false)).text).toBe("The Forager's Pouch was full: Mats took a Shield from the Buff pool.");
     expect(rewardFeedEntry(src(true)).text).toBe("Your team left before choosing: the full Forager's Pouch gave a Shield from the Buff pool.");
+  });
+});
+
+describe('catch-up for a returning player (feed-catch-up)', () => {
+  const e = (id: string, at: string, mine = false) => ({ id, at, kind: 'item' as const, text: id, mine });
+  const feed = [e('f', '2026-11-19T10:06:00.000Z'), e('own', '2026-11-19T10:05:30.000Z', true), e('d', '2026-11-19T10:04:00.000Z'), e('c', '2026-11-19T10:03:00.000Z'), e('b', '2026-11-19T10:02:00.000Z'), e('a', '2026-11-19T10:01:00.000Z')];
+  it('tells the rivals doings since the last look, oldest first, never the own team or what was already seen', () => {
+    expect(missedEntries(feed, '2026-11-19T10:02:00.000Z').tell.map((x) => x.id)).toEqual(['c', 'd', 'f']);
+    expect(missedEntries(feed, '2026-11-19T10:06:00.000Z')).toEqual({ tell: [], more: 0 });
+  });
+  it('a player who never looked has missed nothing', () => {
+    expect(missedEntries(feed, null)).toEqual({ tell: [], more: 0 });
+  });
+  it('keeps the newest ones and counts the rest', () => {
+    const r = missedEntries(feed, '2026-11-19T10:00:00.000Z', 3);
+    expect(r.tell.map((x) => x.id)).toEqual(['c', 'd', 'f']);
+    expect(r.more).toBe(2);
+    expect(catchUpMoreLine(2)).toBe('...and 2 more things happened before that.');
+    expect(catchUpMoreLine(1)).toBe('...and 1 more thing happened before that.');
   });
 });

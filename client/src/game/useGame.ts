@@ -8,6 +8,8 @@ export interface GameSnapshot {
   view?: TeamView;
   teams?: TeamToken[];
   rules?: PublicRules;
+  /** feed-catch-up: up to when this player has seen the feed (null on a first look). */
+  feedSeenAt?: string | null;
 }
 
 /** Fetches /api/game and refetches whenever the live socket says something changed. */

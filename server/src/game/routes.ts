@@ -1,3 +1,4 @@
+import { feedSeenAt, markFeedSeen } from './feed.js';
 import type { FastifyInstance } from 'fastify';
 import { publicRules } from '@runecrawl/shared';
 import type { Db } from '../db/index.js';
@@ -45,9 +46,21 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
       view: await viewForTeam(db, ctx, revealAll),
       teams: await teamTokens(db, ctx, revealAll),
       revealAll,
+      /** feed-catch-up: up to when this member has seen the feed (null on their first look). */
+      feedSeenAt: await feedSeenAt(db, ctx.team.id, req.auth!.userId),
       /** Only the rules the client renders (sys-01); the rest stays on the server. */
       rules: publicRules(ctx.rules),
     };
+  });
+
+  // feed-catch-up: the client reports what the member has now seen (a played catch-up line, a live toast)
+  app.post<{ Body: { at?: unknown } }>('/api/game/feed-seen', { preHandler: app.requireUser }, async (req, reply) => {
+    const at = typeof req.body?.at === 'string' ? new Date(req.body.at) : null;
+    if (!at || Number.isNaN(at.getTime())) return reply.code(400).send({ error: 'bad-time' });
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(404).send({ error: 'no-game' });
+    await markFeedSeen(db, ctx.team.id, req.auth!.userId, at);
+    return { ok: true };
   });
 
   app.post<{ Body: { to?: string; rev?: number } }>('/api/game/move', { preHandler: app.requireUser }, async (req, reply) => {

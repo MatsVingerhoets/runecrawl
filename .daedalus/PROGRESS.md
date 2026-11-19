@@ -3,6 +3,14 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-19 — feed catch-up built (owner: "this looks good"); Discord bot comes after everything else
+
+- Owner asked how a team that is not looking sees a block. Built `feed-catch-up` (done): per-player seen mark on the server, the hero tells up to 5 missed rival events on opening the board (bubble + the block barrier), older ones as one closing line. Preview `/preview?catchup=1`. Full suite 850 green.
+- Not yet seen in a real two-team game (open box on the ticket).
+- Owner 2026-11-19: **the Discord bot is to be built after everything else is done.**
+- `sys-15` effect 1 still waits for an explicit verdict ("this looks good" was said about the catch-up plan — my reading); effect 2 (Mirror reflection) starts after it.
+- /tmp filled up (256 MB) from stale vitest `/tmp/<id>/ssr` dirs and failed 10 test files on load; cleared them, then green.
+
 ## 2026-11-19 — sys-15 effect 1 (Shield / Portal Anchor block) built, WAITING for the owner's approval
 
 - Owner said "lets continue" after the kill-count fix; I closed `team-characters-roster` and started `sys-15-item-effect-visuals` (doing).

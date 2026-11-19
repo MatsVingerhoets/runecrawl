@@ -28,6 +28,7 @@ import { hallStage, portalTravelAction, specialRoomHere, type RoomActionDef } fr
 import { bossRewardHoldMs, grantedLine, altarLine, hallChosenLine, shrineWokenLine, holdsForBossSequence, rerollLine } from './game/rewardText';
 import { BossPrompt, useBossPrompt } from './game/BossPrompts';
 import { TextBoard } from './game/TextBoard';
+import { useCatchUp } from './game/useCatchUp';
 import { useGame } from './game/useGame';
 import { BARRIER_PREVIEW } from './game/roomKit';
 import { BARRIER_KINDS, MARK_KINDS, type BarrierKind } from './game/barrier';
@@ -92,6 +93,20 @@ const SAMPLE_EFFECTS: ActiveEffect[] = [
   { id: 's9', type: 'luck', name: 'Lucky Coin', icon: 'lucky-coin', description: 'Double drops for this task.', condition: 'Ends with the task.', progress: 1, target: 3, expiresOn: 'completion' },
   { id: 's10', type: 'contract', name: 'Mimic Lure', icon: 'mimic-lure', description: 'The next normal chest your team opens is a mimic.', condition: 'Spent at the next chest.', expiresOn: 'trigger' },
 ];
+
+/** feed-catch-up: tells the server what this player has seen; a lost call only means the line is told once more. */
+const markFeedSeen = (at: string): void => void fetch('/api/game/feed-seen', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ at }) }).catch(() => undefined);
+
+/** dev preview `/preview?catchup=1`: seven things happened while the player was away (five told, two counted). */
+const CATCH_UP_SAMPLE: FeedEntry[] = [
+  ['Team Green used a Curse of Burden on you: your Shield blocked it.', 'blocked:shield'],
+  ["Team Green used a Thief's Hand on you: they took your Smoke Bomb.", 'applied'],
+  ['Team Green cleared the Warden: 1st, Legendary reward.', undefined],
+  ['A rival team used a Swap Stone on you: your Portal Anchor blocked it.', 'blocked:portal-anchor'],
+  ['Team Green used a Curse of Burden on you: your task got heavier.', 'applied'],
+  ['older', 'applied'],
+  ['oldest', 'applied'],
+].map(([text, outcome], i) => ({ id: `catchup-${i}`, at: new Date(Date.parse('2026-11-19T10:00:00.000Z') - i * 60_000).toISOString(), kind: 'item' as const, text: text!, mine: false, ...(outcome ? { outcome, onTeam: 'me' } : {}) }));
 
 export function App() {
   const auth = useMe();
@@ -302,7 +317,13 @@ export function App() {
     for (const e of feed) seenFeed.current.add(e.id);
     if (fresh.length) setToast(fresh[0]!);
     if (effects.length) setBoardFx(effects);
+    if (fresh.length) markFeedSeen(fresh[0]!.at); // feed-catch-up: seen live, so not told again on the next visit
   }, [feed]);
+  // feed-catch-up: on opening the board the hero tells what rivals did while this player was away (dev: `/preview?catchup=1`)
+  const catchUpPreview = import.meta.env.DEV && window.location.pathname === '/preview' && new URLSearchParams(window.location.search).has('catchup');
+  useCatchUp(catchUpPreview
+    ? { feed: CATCH_UP_SAMPLE, seenAt: '2026-11-19T09:00:00.000Z', view: previewView, say: setSpeech, play: setPreviewFx, mark: () => undefined, repeatMs: 3000 }
+    : { feed, seenAt: game?.view ? game.feedSeenAt ?? null : undefined, view, say: setSpeech, play: setBoardFx, mark: markFeedSeen });
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 7000);

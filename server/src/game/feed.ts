@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, or } from 'drizzle-orm';
+import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 import { bossFeedEntry, feedEntry, placementReward, rewardFeedEntry, type BossStanding, type FeedEntry } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import type { GameContext } from './service.js';
@@ -64,4 +64,25 @@ export async function feedForTeam(db: Db, ctx: GameContext): Promise<FeedEntry[]
     entries.push(bossFeedEntry({ id: c.id, at: c.at.toISOString(), team: { id: c.team.id, name: c.team.name }, bossName: ctx.board.rooms[c.bossRoom]?.name ?? c.bossRoom, place: c.place, rarity: placementReward(c.place, ctx.rules) }, me));
   }
   return entries.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, ctx.rules.feed.size);
+}
+
+/**
+ * feed-catch-up: the moment up to which this member has seen the team's feed, for the client's catch-up on opening the
+ * board. A member's first look starts the clock (stored as now, answered as null: nothing was missed before it).
+ */
+export async function feedSeenAt(db: Db, teamId: string, userId: string): Promise<string | null> {
+  const where = and(eq(schema.teamMembers.teamId, teamId), eq(schema.teamMembers.userId, userId));
+  const [row] = await db.select({ at: schema.teamMembers.feedSeenAt }).from(schema.teamMembers).where(where);
+  if (row?.at) return row.at.toISOString();
+  if (row) await db.update(schema.teamMembers).set({ feedSeenAt: new Date() }).where(where);
+  return null;
+}
+
+/** The member has seen the feed up to `at`: the mark only ever moves forward, and never past now. */
+export async function markFeedSeen(db: Db, teamId: string, userId: string, at: Date): Promise<void> {
+  const to = new Date(Math.min(at.getTime(), Date.now()));
+  await db
+    .update(schema.teamMembers)
+    .set({ feedSeenAt: sql`greatest(coalesce(${schema.teamMembers.feedSeenAt}, ${to.toISOString()}::timestamptz), ${to.toISOString()}::timestamptz)` })
+    .where(and(eq(schema.teamMembers.teamId, teamId), eq(schema.teamMembers.userId, userId)));
 }

@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { DEFAULT_RULES, initialState } from '@runecrawl/shared';
 import { initDb, schema, type DbHandle } from '../db/index.js';
 import { placeholderBoard } from './boards/placeholder.js';
+import { feedSeenAt, markFeedSeen } from './feed.js';
 import { viewForTeam, type GameContext } from './service.js';
 
 const handle: DbHandle | null = await initDb();
@@ -71,5 +72,20 @@ describe.skipIf(!handle)('event feed', () => {
     expect(h[0]!.text).toBe("A rival team used a Thief's Hand on you: they took your Smoke Bomb.");
     expect(h[0]!.byTeam).toBeUndefined();
     expect((await viewForTeam(handle!.db, blue)).feed).toEqual([]);
+  });
+
+  it('feed-catch-up: a member\u2019s first look starts the mark; it then only moves forward and never past now', async () => {
+    const db = handle!.db;
+    const [ben] = await db.select().from(schema.users).where(eq(schema.users.keycloakSub, `sys11-${event.id}`));
+    await db.insert(schema.teamMembers).values({ teamId: green.team.id, userId: ben!.id });
+    expect(await feedSeenAt(db, green.team.id, ben!.id)).toBeNull(); // first look: nothing was missed
+    const first = await feedSeenAt(db, green.team.id, ben!.id);
+    expect(Math.abs(Date.parse(first!) - Date.now())).toBeLessThan(5000);
+    await markFeedSeen(db, green.team.id, ben!.id, new Date('2026-01-01T00:00:00Z')); // older: ignored
+    expect(await feedSeenAt(db, green.team.id, ben!.id)).toBe(first);
+    await markFeedSeen(db, green.team.id, ben!.id, new Date(Date.now() + 3_600_000)); // the future: capped at now
+    const capped = Date.parse((await feedSeenAt(db, green.team.id, ben!.id))!);
+    expect(capped).toBeGreaterThanOrEqual(Date.parse(first!));
+    expect(capped).toBeLessThanOrEqual(Date.now());
   });
 });

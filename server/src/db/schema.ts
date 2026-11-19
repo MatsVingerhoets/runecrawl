@@ -112,6 +112,8 @@ export const teamMembers = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    /** feed-catch-up: the newest feed moment this member has seen on the board (null = never looked). Per member, so each teammate is told once what happened while they were away. */
+    feedSeenAt: timestamp('feed_seen_at', { withTimezone: true }),
   },
   (t) => [uniqueIndex('team_members_pk').on(t.teamId, t.userId), index('team_members_user_idx').on(t.userId)],
 );

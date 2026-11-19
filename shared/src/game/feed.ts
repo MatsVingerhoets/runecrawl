@@ -169,3 +169,21 @@ export function bossFeedEntry(src: BossClearSource, viewerTeam: string): FeedEnt
 export function newRivalEntries(feed: readonly FeedEntry[], seen: ReadonlySet<string>): FeedEntry[] {
   return feed.filter((e) => !e.mine && !seen.has(e.id));
 }
+
+/** How many missed events the hero tells one by one when a player comes back (owner 2026-11-19); older ones become one closing line. */
+export const CATCH_UP_MAX = 5;
+
+/**
+ * feed-catch-up: what a returning player missed — the rivals' doings (never the own team's) newer than the moment the
+ * player last saw the feed (`seenAt`, ISO; null = never looked, so nothing counts as missed). `tell` is the newest
+ * `max` of them in the order they happened; `more` counts the older ones left untold.
+ */
+export function missedEntries(feed: readonly FeedEntry[], seenAt: string | null | undefined, max = CATCH_UP_MAX): { tell: FeedEntry[]; more: number } {
+  if (!seenAt) return { tell: [], more: 0 };
+  const seen = Date.parse(seenAt);
+  const missed = feed.filter((e) => !e.mine && Date.parse(e.at) > seen).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return { tell: missed.slice(-max), more: Math.max(0, missed.length - max) };
+}
+
+/** The hero's closing line after a catch-up that left older events untold. */
+export const catchUpMoreLine = (more: number): string => `...and ${more} more ${more === 1 ? 'thing' : 'things'} happened before that.`;
