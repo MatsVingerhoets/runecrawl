@@ -15,3 +15,5 @@ Acceptance criteria:
 - [ ] Looked at in the browser — NOT done: the admin page needs the owner's login, the headless browser has none
 
 Notes: `server/src/dink/log.ts` (`logDink`, `dinkSummary`, `recentDink`), hook in `server/src/dink/routes.ts`, `overview().dink`, `client/src/admin/AdminPage.tsx`. The log is a debug aid "for now": remove the table + section when the boss names are confirmed.
+
+2026-11-19: owner used it ("both are in … leave it now and remove later"). "Corrupted Hunllef" confirmed as the kill-count name; Barrows sent only LOOT (no KILL_COUNT) — still open. Test leftovers in the table fixed (migration 0014, cascade).

@@ -325,7 +325,8 @@ export const dinkLog = pgTable(
   'dink_log',
   {
     id: id(),
-    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    /** Rows go with their user (cascade): the test suites share the dev database and delete their users, which used to leave their messages behind in the owner's table. */
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
     /** Dink's notification type as sent (LOOT, KILL_COUNT, COMBAT_ACHIEVEMENT, …). */
     type: text('type').notNull(),
     /** The boss / source the message is about, when it names one (`extra.boss`, `extra.source`). */

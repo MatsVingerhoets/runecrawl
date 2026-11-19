@@ -10,6 +10,13 @@
 - The 2026-11-17 07:45 rows in `dink_log` are the owner's own test data — nothing to look into (owner 2026-11-18).
 - 2026-11-19: owner's interval was 50 → set to 1; a KILL_COUNT arrived as `Corrupted Hunllef` (count 523) — name confirmed live. Owner: Barrows test not needed (name known from Dink's source). Dink boss-name check DONE. Open: remove the Dink debug log (`dink_log`, admin section) when the owner says so.
 
+## 2026-11-19 — Dink debug log read after the owner's test kills
+
+- Owner did Corrupted Gauntlet and Barrows; "we can leave it now and remove later" → the debug log STAYS until he says remove.
+- Real rows in dev `dink_log` (6): **`KILL_COUNT` boss "Corrupted Hunllef" CONFIRMED** (count 523). **Barrows NOT confirmed:** only a `LOOT` message arrived (source "Barrows", `extra.killCount` 391), no `KILL_COUNT`. Same for three of his four Gauntlet runs: LOOT only. Likely his Dink "Kill Count" notifier was off until the last run — asked him; a Barrows chest with it on is still needed.
+- Finding to decide with the owner: contracts count ONLY `KILL_COUNT` messages. Every `LOOT` message carries `extra.killCount` + `extra.source`, but the source differs from the kill-count name for the Gauntlet ("Corrupted Gauntlet" vs "Corrupted Hunllef") and LOOT depends on the player's loot filters. Proposed, not built: also count from LOOT's `killCount` with a source→boss alias; risk = double counting if the two names are not aliased.
+- Fixed: test suites left their Dink messages in the owner's debug table (81 rows) → `dink_log.user_id` now cascades (migration `0014_dink_log_cascade.sql`, which also deletes the orphans).
+
 ## 2026-11-17 — admin contract lift + Dink debug log BUILT (ticket `admin-contract-lift-and-dink-log`, done)
 
 - Owner: "admin lift is needed. and for debugging purposes put all data dink sends from a boss into the admin panel for now".
