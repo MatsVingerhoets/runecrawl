@@ -54,3 +54,5 @@ Acceptance criteria:
 2026-11-16 (second pass) owner: kill rates were overestimated (EHB) — "lets lower it to 90min it is around 20kills per hour at zilyana, maybe even less". Pool resized: rate = OSRS Wiki money making guide's listed kills per hour × 0.7, 90 min for 4 players, `targetMinutes` [75, 105]. Counts in DECISIONS.md.
 
 2026-11-16 owner approved the resized counts: "those look alot more manageable. i agree with all of them."
+
+2026-11-19 owner: Barrows removed from the pool (a chest needs only one brother; Dink cannot tell). 12 tasks remain. Corrupted Gauntlet now named by its LOOT source.

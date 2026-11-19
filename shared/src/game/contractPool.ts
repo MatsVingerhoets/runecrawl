@@ -13,8 +13,12 @@
  * The first pool used Wise Old Man's EHB rates (Zilyana 60 an hour): far too fast, so 320 kills was really ~4 hours.
  *
  * `boss` is the name Dink's LOOT message gives as its source (`extra.source`), the name kills are counted under
- * (`killName` in kills.ts; owner 2026-11-19). Seen in real messages: "Corrupted Gauntlet" and "Barrows" (the chest). The
+ * (`killName` in kills.ts; owner 2026-11-19). Seen in real messages: "Corrupted Gauntlet". The
  * eleven plain bosses are their NPC names, not yet seen live. Matching ignores casing.
+ *
+ * Barrows was in the pool until 2026-11-19 and was removed by the owner: the chest can be looted after one brother (the
+ * wiki: one kill is enough, each further brother only adds a loot roll) and Dink does not say how many died, so chests
+ * could be rushed. Barrows stays in the room tasks, which ask for its item pieces.
  *
  * Left out on purpose: bosses that need a Slayer task (Cerberus, Hydra, Kraken, Thermonuclear smoke devil, Abyssal
  * Sire), Wilderness bosses (a sabotage must not force PvP risk), team-only bosses, and anything the CA registry marks
@@ -53,7 +57,6 @@ export const CONTRACT_POOL: readonly ContractTask[] = [
   kill('vardorvis', 'Vardorvis', 135, 32),
   kill('duke', 'Duke Sucellus', 145, 34),
   kill('sarachnis', 'Sarachnis', 125, 30),
-  kill('barrows', 'Barrows', 50, 12, 'Barrows', 'chests'),
   { id: 'corrupted-gauntlet', title: 'Complete 25 Corrupted Gauntlets', activity: 'corrupted-gauntlet', boss: 'Corrupted Gauntlet', count: 25, kph: 6 },
 ];
 export const CONTRACT_IDS: readonly string[] = CONTRACT_POOL.map((t) => t.id);

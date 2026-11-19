@@ -91,7 +91,7 @@ describe.skipIf(!handle)('blood contract: offer and cast', () => {
   it('refuses without an offer, a task outside the offer, an already bound or finished team — and keeps the coin', async () => {
     expect(await cast(red, 'zulrah', green.team.id)).toEqual({ ok: false, reason: 'ask for the contract tasks first' });
     const offer = await offerOf(red);
-    const outside = ['zulrah', 'vorkath', 'barrows', 'sarachnis'].find((id) => !offer.some((c) => c.id === id))!;
+    const outside = ['zulrah', 'vorkath', 'duke', 'sarachnis'].find((id) => !offer.some((c) => c.id === id))!;
     expect(await cast(red, outside, green.team.id)).toEqual({ ok: false, reason: 'that task is not one of the three offered' });
     expect(await cast(red, 'nope', green.team.id)).toEqual({ ok: false, reason: 'that task is not one of the three offered' });
     expect(await cast(red, offer[0]!.id, red.team.id)).toEqual({ ok: false, reason: 'pick another team' });

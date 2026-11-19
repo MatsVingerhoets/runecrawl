@@ -31,13 +31,12 @@ describe('Blood Contract pool (contract-01)', () => {
     expect(taskWants(zulrah, 'kill:zulrah')).toBe(true);
     expect(taskComplete(zulrah, { 'kill:zulrah': 84 })).toBe(false);
     expect(taskComplete(zulrah, { 'kill:zulrah': 85 })).toBe(true);
-    expect(contractDropTask(contractById('barrows')!).options[0]![0]!.items).toEqual(['kill:Barrows']);
+    expect(contractById('barrows')).toBeUndefined(); // owner 2026-11-19: a chest needs only one brother — out of the pool
     expect(contractDropTask(contractById('corrupted-gauntlet')!).options[0]![0]!.items).toEqual(['kill:Corrupted Gauntlet']); // the LOOT source's name (owner 2026-11-19)
   });
   it('titles say what to do', () => {
     expect(contractById('zulrah')!.title).toBe('Kill Zulrah 85 times');
     expect(contractById('kq')!.title).toBe('Kill the Kalphite Queen 90 times');
-    expect(contractById('barrows')!.title).toBe('Open 50 Barrows chests');
   });
   it('rejects duplicates, bad counts, sizes outside the band and prestige activities', () => {
     const base: ContractTask = { id: 'x', title: 'Kill X 84 times', activity: 'x', boss: 'X', count: 84, kph: 20 };
