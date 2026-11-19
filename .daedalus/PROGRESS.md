@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-19 (night) — five RD shield designs made ($0.25), WAITING for the owner's pick
+
+- Owner: "i never asked to have rd use your take, let it try 4-5 different shields, i do want them to look like magical shields." Sent 5 × `rd_lite__default` 64×64, text only, black background ($0.05 each; balance now $3.62): `art/gen/shield_magic_{a_runes,b_hex,c_rings,d_wards,e_crystal}_v1.png`. Prompts are in ticket `sys-15`.
+- Shown: sheet `client/public/art/shield-magic-takes-v1.png`, on the board `client/public/art/shield-magic-in-room-v1.png`, live `/preview?fx=shield&shield=a` … `e` (trial switch in `shieldTexture()`, `PixiBoard.tsx` — remove once one is chosen; keyed copies `client/public/art/shield-magic-<x>-keyed-v1.png`).
+- **Found:** an RD break animation WAS sent at 22:38 UTC ($0.25, job `7f625413`, from barrier v1) by an earlier session and never saved or installed — that is why the owner still saw my coded shards. Saved now: `art/gen/shield_break_rd_job7f62_v1.png` (256×128, 8 frames of 64×64), 4× copy `client/public/art/shield-break-rd-sheet-v1.png`. Not wired in: it breaks the OLD barrier.
+- Next on his pick: install the chosen shield as `client/src/game/fx/shield_barrier_01.png` (size via k_centroid/mock, never an RD retake), drop the trial switch, then ask for the RD break from THAT shield (`custom_action`, 8 frames, $0.25, one take per OK) and play it in place of the coded shards.
+
 ## 2026-11-19 (late) — owner: "that just looks like your break? are you sure it went through?" — answered, WAITING
 
 - Checked: the RD still IS live (`/preview?fx=shield`, captured via `scripts/cdp-poll.mjs`; `daedalus-browse shot` timed out). The break he saw is my coded shards — the RD break was never sent.
