@@ -16,6 +16,7 @@ import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type Barri
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
+import { blockStep, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
@@ -89,6 +90,8 @@ export interface PixiBoardProps {
   onBurst?: (id: number, at: { x: number; y: number; size: number }) => void;
   /** Dev scenes: the camera's first zoom on the own room (default 1) */
   startZoom?: number;
+  /** sys-15: one-shot item effects on a team's character; each id plays once, only while that character is in sight */
+  fx?: readonly BoardFx[];
 }
 
 export interface ChestBurstEvent {
@@ -147,7 +150,7 @@ interface Scene {
     /** hud-02: the bubble's width and tail, so placeSpeech can keep it on screen near the board's edges and re-aim the tail */
     box?: { w: number; cx: number; tailAt: number; drawTail: (tx: number) => void } };
   /** team-legend: this draw's characters (world px, feet) and the teams last reported on screen (visibleTicker) */
-  spots: { teamId: string; x: number; y: number }[];
+  spots: { teamId: string; x: number; y: number; /** a Tracking Rune sighting, not the live character */ ghost?: boolean }[];
   shown: string;
   onShown?: (ids: string[]) => void;
   /** this draw's Tracking Rune ghost labels ("Seen 12m ago"), kept current by visibleTicker */
@@ -169,6 +172,9 @@ interface Scene {
   chests: Map<string, Rect & { sprite?: Sprite; name?: string }>;
   fx: Container;
   burst: BurstObj | null;
+  /** sys-15: the item effects under way and every id already played (so a re-render never replays one) */
+  flashes: { fx: BoardFx; start: number; g: Graphics }[];
+  flashed: Set<string>;
 }
 
 interface DoorObj {
@@ -584,7 +590,7 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, devLinks, speech = null, targetMode, onTarget, clearBarriers = false, onHover, onShown, burst = null, onBurst, startZoom }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, devLinks, speech = null, targetMode, onTarget, clearBarriers = false, onHover, onShown, fx, burst = null, onBurst, startZoom }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, devLinks, speech, clearBarriers, startZoom });
@@ -609,7 +615,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set() };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -626,6 +632,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       app.ticker.add(visibleTicker(scene));
       app.ticker.add(targetTicker(scene));
       app.ticker.add(burstTicker(scene, (id, at) => latest.current.onBurst?.(id, at)));
+      app.ticker.add(flashTicker(scene));
       installPanZoom(app, world);
       draw(scene, latest.current, centeredOnce);
     })();
@@ -671,6 +678,19 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
   useEffect(() => {
     if (burst && sceneRef.current && sceneRef.current.burst?.id !== burst.id) startBurst(sceneRef.current, burst, (id, at) => latest.current.onBurst?.(id, at));
   }, [burst]);
+
+  // sys-15: new item effects start on the next frame; ids already played are skipped
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene || !fx) return;
+    for (const f of fx) {
+      if (scene.flashed.has(f.id)) continue;
+      scene.flashed.add(f.id);
+      const g = new Graphics();
+      scene.fx.addChild(g);
+      scene.flashes.push({ fx: f, start: performance.now(), g });
+    }
+  }, [fx]);
 
   useEffect(() => {
     latest.current = { ...latest.current, speech };
@@ -1432,7 +1452,7 @@ const style = hasArt(bossRoomStyle(lab.theme).interior ?? 'boss_wall_top_03') ? 
       // no name plate over the room content (owner 2026-10-20): the legend beside the board names the team; the bubble stands over the head
       const at = run ? runPoint(run, now) : spot;
       token.position.set(at.x, at.y);
-      const where = { teamId: t.teamId, x: at.x, y: at.y };
+      const where = { teamId: t.teamId, x: at.x, y: at.y, ...(t.ghost ? { ghost: true } : {}) };
       scene.spots.push(where);
       if (t.teamId === myTeamId) scene.speech.heroTop = { x: at.x, y: at.y + headTop - 2 };
       if (run) Object.assign(run, { token, hero, where, headTop });
@@ -1683,6 +1703,49 @@ const BURST_ICON = 24;
 
 /** anim-01-chest-open: the frames over the chest (a redraw makes a new open sprite, so it is hidden every frame), then the
  * hand-off to the card. */
+/**
+ * sys-15, effect 1 — a protection blocked a hostile item: a barrier in the protection's colour snaps up around the
+ * character (white for an instant), holds and fades, while a ripple runs out over the floor from its feet. It follows
+ * the character (a run under way) and shows only on a live character in sight: a hidden rival's effect draws nothing.
+ */
+/** An oval on the board's pixel grid (`FX_PIXEL` cells, no smoothing), so effects sit in the pixel art: its filled
+ * rows, or only its one-pixel rim (each row's cells the neighbouring rows do not cover). */
+function pixelOval(g: Graphics, cx: number, cy: number, rx: number, ry: number, part: 'fill' | 'edge', color: number, alpha: number): void {
+  const U = FX_PIXEL, w0 = Math.round(rx / U), h0 = Math.round(ry / U);
+  if (alpha <= 0 || w0 < 1 || h0 < 1) return;
+  const half = (y: number) => (Math.abs(y) > h0 ? 0 : Math.max(1, Math.round(w0 * Math.sqrt(1 - (y * y) / (h0 * h0)))));
+  const row = (x: number, y: number, n: number) => g.rect(cx + x * U, cy + y * U, n * U, U);
+  for (let y = -h0; y < h0; y++) {
+    const w = Math.max(half(y), half(y + 1)); // the row between two grid lines takes the wider of them
+    if (part === 'fill') { row(-w, y, w * 2); continue; }
+    const inner = Math.min(w - 1, y - 1 < -h0 ? 0 : Math.max(half(y - 1), half(y)), y + 1 >= h0 ? 0 : Math.max(half(y + 1), half(y + 2)));
+    if (inner <= 0) { row(-w, y, w * 2); continue; }
+    row(-w, y, w - inner); row(inner, y, w - inner);
+  }
+  g.fill({ color, alpha });
+}
+
+/** One effect pixel in world units: the characters' own pixel size on the board, so a drawn effect matches them. */
+const FX_PIXEL = 2;
+
+const flashTicker = (scene: Scene) => () => {
+  if (!scene.flashes.length) return;
+  const now = performance.now(), still = ambienceRests();
+  scene.flashes = scene.flashes.filter((f) => {
+    const step = blockStep(now - f.start, still), spot = scene.spots.find((p) => p.teamId === f.fx.teamId && !p.ghost);
+    f.g.clear();
+    if (!step) { f.g.destroy(); return false; }
+    if (!spot) return true; // out of sight: nothing drawn, the effect simply runs out
+    const { color } = f.fx, cx = Math.round(spot.x), fy = Math.round(spot.y), cy = fy - 19, rx = Math.round(17 * step.dome.size), ry = Math.round(25 * step.dome.size);
+    if (step.ring.alpha > 0) pixelOval(f.g, cx, fy, Math.round(14 + 22 * step.ring.at), Math.round(5 + 8 * step.ring.at), 'edge', color, step.ring.alpha);
+    pixelOval(f.g, cx, cy, rx, ry, 'fill', color, 0.22 * step.dome.alpha);
+    pixelOval(f.g, cx, cy, rx, ry, 'edge', color, step.dome.alpha);
+    pixelOval(f.g, cx - Math.round(rx * 0.4), cy - Math.round(ry * 0.4), Math.max(2, Math.round(rx * 0.22)), Math.max(3, Math.round(ry * 0.24)), 'fill', 0xffffff, 0.4 * step.dome.alpha); // the light on the barrier's shoulder
+    if (step.flash > 0) pixelOval(f.g, cx, cy, rx, ry, 'fill', 0xffffff, 0.75 * step.flash);
+    return true;
+  });
+};
+
 const burstTicker = (scene: Scene, onBurst: (id: number, at: { x: number; y: number; size: number }) => void) => () => {
   const b = scene.burst;
   if (!b) return;

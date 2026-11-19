@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-19 — sys-15 effect 1 (Shield / Portal Anchor block) built, WAITING for the owner's approval
+
+- Owner said "lets continue" after the kill-count fix; I closed `team-characters-roster` and started `sys-15-item-effect-visuals` (doing).
+- Effect 1 is committed: `client/src/game/boardFx.ts` (`feedFx`, `blockStep`), `PixiBoard.tsx` (`fx` prop, `flashTicker`, `pixelOval`), `FeedEntry.onTeam` in `shared/src/game/feed.ts`, `App.tsx` wires the live feed. Previews: `/preview?fx=shield`, `/preview?fx=anchor`. Full suite 844 green.
+- First take used smooth vector ovals — clashed with the pixel art; redrawn on the sprites' pixel grid (2 world units per effect pixel).
+- **Next:** owner judges it live. If approved: record it in the ticket, then effect 2 (Mirror reflection). If he wants a richer look: Retro Diffusion animation is the paid alternative (ask first). Still open on the ticket: zoom 0.5×/3× captures.
+
 ## 2026-11-18 — owner's Dink test kills (Barrows, Corrupted Gauntlet) read from `dink_log`
 
 - Owner did one Barrows chest and Corrupted Gauntlet runs with Dink on dev. **Only LOOT messages arrived** (Barrows: source "Barrows", KC 391; CG: source "Corrupted Gauntlet", KC 520) — **no KILL_COUNT message**, so contracts could not count them. The Dink "Kill Count" notifier is off (or its interval is not 1) in the owner's Dink settings.

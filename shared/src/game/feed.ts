@@ -23,6 +23,9 @@ export interface FeedEntry {
   byTeam?: string;
   /** True when the viewer's own team acted (the client toasts only the others). */
   mine: boolean;
+  /** sys-15: the team the item was aimed at, for the board's effect on its character — the viewer's own team, or the
+   * rival the viewer's team picked itself (so it never tells a team something it did not already know). */
+  onTeam?: string;
 }
 
 /** One logged use, as the server loads it (names resolved). */
@@ -91,7 +94,7 @@ export function feedEntry(src: FeedSource, viewerTeam: string, rules: Pick<Event
       }
       default: tail = PROTECTION[src.outcome] ? `blocked by their ${PROTECTION[src.outcome]}` : src.outcome;
     }
-    return { ...base, text: `${actor} used ${an(item)} on ${them}: ${tail}.`, byTeam: src.byTeam.id, mine };
+    return { ...base, text: `${actor} used ${an(item)} on ${them}: ${tail}.`, byTeam: src.byTeam.id, mine, onTeam: src.targetTeam.id };
   }
   if (src.targetTeam?.id !== viewerTeam) return null;
   const who = rules.hostile.revealAttacker ? src.byTeam.name : 'A rival team';
@@ -106,7 +109,7 @@ export function feedEntry(src: FeedSource, viewerTeam: string, rules: Pick<Event
     }
     default: tail = PROTECTION[src.outcome] ? `your ${PROTECTION[src.outcome]} blocked it` : src.outcome;
   }
-  return { ...base, text: `${who} used ${an(item)} on you: ${tail}.`, ...(rules.hostile.revealAttacker ? { byTeam: src.byTeam.id } : {}), mine };
+  return { ...base, text: `${who} used ${an(item)} on you: ${tail}.`, ...(rules.hostile.revealAttacker ? { byTeam: src.byTeam.id } : {}), mine, onTeam: viewerTeam };
 }
 
 /** One reward_log row, as the server loads it (reward-02). Only the team itself ever sees its rewards. */

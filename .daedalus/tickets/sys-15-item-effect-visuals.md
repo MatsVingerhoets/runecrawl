@@ -40,3 +40,6 @@ Acceptance criteria:
 - Given a Swap Stone between A and B, then both tokens play out-in and end in each other's rooms.
 - Given Clairvoyance reveals a room far in fog, then only that room pulses and nearby fog is unchanged.
 - Given three effects arrive in one refresh, then they play in feed order without overlapping on the same token.
+
+**Progress:**
+- 2026-11-19 — **Effect 1 (Shield / Portal Anchor block) built, waiting for the owner's approval.** A pixel barrier snaps up around the protected character (white hit, then the protection's colour: Shield blue, Portal Anchor violet) with a ripple on the floor, 0.9 s. Drawn in code on the sprites' pixel grid (`pixelOval`, `FX_PIXEL`), no new art. Trigger: feed entries with `onTeam` + a block outcome (`client/src/game/boardFx.ts`, tested: once per new entry, nothing on first load). Never drawn on a ghost or a character out of sight. Reduced motion: barrier fades only. Preview: `/preview?fx=shield`, `/preview?fx=anchor` (replays every 2.4 s). Captured at 1920×950 and 1280×800; zoom 0.5×/3× not captured yet (drawn in the world layer, so it scales with the board). Effect 2 does not start before the owner approves this one.

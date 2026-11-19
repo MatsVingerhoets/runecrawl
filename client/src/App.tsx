@@ -11,6 +11,7 @@ import { ActiveEffectsCard } from './game/TeamPanel';
 import { TeamLegend } from './game/TeamLegend';
 import { EventCard, RulesModal } from './game/EventCard';
 import { hereAction } from './game/hud';
+import { BLOCK_COLOR, feedFx, type BoardFx } from './game/boardFx';
 import { ItemModal } from './game/ItemModal';
 import { ModalSprite } from './game/ModalFrame';
 import { itemIcon } from './game/itemIcon';
@@ -98,6 +99,7 @@ export function App() {
   const [hudRef, hudVars, hudSlots] = useHudScale(); // hud-05: ×4 slots, as many as fit the row (owner 2026-10-04)
   const [legendShown, setLegendShown] = useState<string[]>([]); // layout-01: the teams whose character is on screen (PixiBoard onShown)
   const [rulesOpen, setRulesOpen] = useState(false); // layout-01: the rules scroll, from the header navigation
+  const [boardFx, setBoardFx] = useState<BoardFx[]>([]); // sys-15: the item effects of the newest feed entries
   const [previewModal, setPreviewModal] = useState(true); // dev: the item-modal scene after Cancel
   // dev: barrier-04 — `/preview?unlock=<s>` opens the preview's locked doors after <s> seconds, like a rune used while we watch (the live dissolve)
   const [unlocked, setUnlocked] = useState(false);
@@ -106,6 +108,17 @@ export function App() {
     if (s === null) return;
     const t = setTimeout(() => setUnlocked(true), Number(s) * 1000);
     return () => clearTimeout(t);
+  }, []);
+  // dev: sys-15 — `/preview?fx=shield` (or `anchor`) replays the block effect on the own and the rival character every 2.4 s
+  const [previewFx, setPreviewFx] = useState<BoardFx[]>([]);
+  useEffect(() => {
+    const kind = import.meta.env.DEV && window.location.pathname === '/preview' ? new URLSearchParams(window.location.search).get('fx') : null;
+    if (!kind) return;
+    const color = BLOCK_COLOR[kind === 'anchor' ? 'blocked:portal-anchor' : 'blocked:shield']!;
+    let n = 0;
+    const fire = () => { n++; (window as unknown as { __fxN: number }).__fxN = n; setPreviewFx(['me', 'other'].map((teamId) => ({ id: `preview-${n}-${teamId}`, kind: 'block' as const, teamId, color }))); };
+    const first = setTimeout(fire, 600), loop = setInterval(fire, 2400);
+    return () => { clearTimeout(first); clearInterval(loop); };
   }, []);
   // a teammate (or a drop) changed the team first: the hero says so on the refreshed board (sys-16)
   const onStale = useCallback((v: TeamView) => setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: STALE_LINE }), []);
@@ -285,8 +298,10 @@ export function App() {
     if (!feed) return;
     if (!seenFeed.current) { seenFeed.current = new Set(feed.map((e) => e.id)); return; }
     const fresh = newRivalEntries(feed, seenFeed.current);
+    const effects = feedFx(feed, seenFeed.current); // sys-15: new item effects play once on the board (none on the first feed of a page load)
     for (const e of feed) seenFeed.current.add(e.id);
     if (fresh.length) setToast(fresh[0]!);
+    if (effects.length) setBoardFx(effects);
   }, [feed]);
   useEffect(() => {
     if (!toast) return;
@@ -425,7 +440,7 @@ export function App() {
     return (
       <main className={scene === 'hotbar' ? 'game' : 'splash'}> {/* sys-14: the hotbar scene lays out like the play screen, so its HUD row gets the game's width */}
         <h1>{APP_NAME}</h1>
-        <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : scene === 'hotbar' ? staleSample : null)} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
+        <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : scene === 'hotbar' ? staleSample : null)} fx={previewFx} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
         {/* item-modal-03: the real modal over the dimmed board (`item=<id>`); Use item / doors log to window.__items / __keys */}
         {scene === 'item-modal' && previewModal && (
           <ItemModal item={modalItem} view={modalItem === 'blood-contract' ? { ...hotbarView, state: { ...hotbarView.state, inventory: { 'blood-contract': 1 }, contractOffer: CONTRACT_PREVIEW_OFFER } } : hotbarView} rivals={modalItem === 'blood-contract' ? CONTRACT_PREVIEW_RIVALS : undefined} preview={modalPreview} onClose={() => setPreviewModal(false)} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item, target) => ((window as unknown as { __items: string[] }).__items ??= []).push(target ? `${item} ${JSON.stringify(target)}` : item)} />
@@ -519,7 +534,7 @@ export function App() {
             <div className="play3-grid"> {/* layout-01: teams left, board middle, event / task / effects right, the hotbar across the bottom */}
               <aside className="play3-left"><TeamLegend teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} shown={legendShown} /></aside>
               <div className="play3-mid">
-                <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} burst={chestFind.burst} onBurst={chestFind.onBurst} onMove={onBoardMove} onHere={onHere} targetMode={targetMode ?? portalMode} onTarget={portalMode ? setPortalPick : onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers onShown={setLegendShown} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} /> {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
+                <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} fx={boardFx} burst={chestFind.burst} onBurst={chestFind.onBurst} onMove={onBoardMove} onHere={onHere} targetMode={targetMode ?? portalMode} onTarget={portalMode ? setPortalPick : onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers onShown={setLegendShown} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} /> {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
               </div>
               <aside className="play3-right">
                 <EventCard name={game.event.name} startsAt={game.event.startsAt} endsAt={game.event.endsAt} />
