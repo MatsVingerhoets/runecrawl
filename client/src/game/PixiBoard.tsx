@@ -16,7 +16,7 @@ import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type Barri
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
-import { blockStep, type BoardFx } from './boardFx';
+import { auraAlpha, auraBack, blockStep, breakStep, SHIELD_COLOR, shieldUp, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
@@ -174,6 +174,8 @@ interface Scene {
   burst: BurstObj | null;
   /** sys-15: the item effects under way and every id already played (so a re-render never replays one) */
   flashes: { fx: BoardFx; start: number; g: Graphics }[];
+  /** The Shield's standing barrier: the team that shows it (own team, while it holds one), its drawing, and when each team's barrier last broke. */
+  aura: { teamId: string | null; g: Graphics | null; broke: Map<string, number> };
   flashed: Set<string>;
 }
 
@@ -615,7 +617,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set() };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set(), aura: { teamId: null, g: null, broke: new Map() } };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -689,6 +691,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const g = new Graphics();
       scene.fx.addChild(g);
       scene.flashes.push({ fx: f, start: performance.now(), g });
+      if (f.kind === 'break') scene.aura.broke.set(f.teamId, performance.now());
     }
   }, [fx]);
 
@@ -1371,6 +1374,7 @@ const style = hasArt(bossRoomStyle(lab.theme).interior ?? 'boss_wall_top_03') ? 
   }
 
   // --- tokens (only in rooms we know)
+  scene.aura.teamId = shieldUp(props.view) ? props.myTeamId ?? null : null;
   scene.speech.heroTop = null;
   scene.spots = [];
   scene.ghostLabels = [];
@@ -1711,36 +1715,88 @@ const BURST_ICON = 24;
 /** An oval on the board's pixel grid (`FX_PIXEL` cells, no smoothing), so effects sit in the pixel art: its filled
  * rows, or only its one-pixel rim (each row's cells the neighbouring rows do not cover). */
 function pixelOval(g: Graphics, cx: number, cy: number, rx: number, ry: number, part: 'fill' | 'edge', color: number, alpha: number): void {
-  const U = FX_PIXEL, w0 = Math.round(rx / U), h0 = Math.round(ry / U);
-  if (alpha <= 0 || w0 < 1 || h0 < 1) return;
-  const half = (y: number) => (Math.abs(y) > h0 ? 0 : Math.max(1, Math.round(w0 * Math.sqrt(1 - (y * y) / (h0 * h0)))));
-  const row = (x: number, y: number, n: number) => g.rect(cx + x * U, cy + y * U, n * U, U);
-  for (let y = -h0; y < h0; y++) {
-    const w = Math.max(half(y), half(y + 1)); // the row between two grid lines takes the wider of them
-    if (part === 'fill') { row(-w, y, w * 2); continue; }
-    const inner = Math.min(w - 1, y - 1 < -h0 ? 0 : Math.max(half(y - 1), half(y)), y + 1 >= h0 ? 0 : Math.max(half(y + 1), half(y + 2)));
-    if (inner <= 0) { row(-w, y, w * 2); continue; }
-    row(-w, y, w - inner); row(inner, y, w - inner);
-  }
+  const U = FX_PIXEL;
+  if (alpha <= 0) return;
+  const cells = part === 'edge' ? rimCells(rx, ry) : ovalRows(rx, ry).flatMap((r) => [{ x: -r.w, y: r.y, n: r.w * 2 }]);
+  if (!cells.length) return;
+  for (const c of cells) g.rect(cx + c.x * U, cy + c.y * U, ('n' in c ? (c.n as number) : 1) * U, U);
   g.fill({ color, alpha });
+}
+
+/** The oval's rows in effect pixels: row `y` spans -w .. w (the wider of the two grid lines it lies between). */
+function ovalRows(rx: number, ry: number): { y: number; w: number }[] {
+  const w0 = Math.round(rx / FX_PIXEL), h0 = Math.round(ry / FX_PIXEL);
+  if (w0 < 1 || h0 < 1) return [];
+  const half = (y: number) => (Math.abs(y) > h0 ? 0 : Math.max(1, Math.round(w0 * Math.sqrt(1 - (y * y) / (h0 * h0)))));
+  return Array.from({ length: h0 * 2 }, (_, i) => ({ y: i - h0, w: Math.max(half(i - h0), half(i - h0 + 1)) }));
+}
+
+/** The oval's one-pixel rim as single effect pixels (each row's cells the neighbouring rows do not cover). */
+function rimCells(rx: number, ry: number): { x: number; y: number }[] {
+  const rows = ovalRows(rx, ry), out: { x: number; y: number }[] = [];
+  rows.forEach((r, i) => {
+    const inner = Math.max(0, Math.min(r.w - 1, rows[i - 1]?.w ?? 0, rows[i + 1]?.w ?? 0));
+    for (let x = -r.w; x < r.w; x++) if (x < -inner || x >= inner) out.push({ x, y: r.y });
+  });
+  return out;
 }
 
 /** One effect pixel in world units: the characters' own pixel size on the board, so a drawn effect matches them. */
 const FX_PIXEL = 2;
 
+/** The barrier's box around a character standing at (x, y): centre and radii in world units. */
+const DOME = { up: 19, rx: 17, ry: 25 } as const;
+/** The break's shards: how many pieces the rim splits into, how far they fly and fall (world units). */
+const SHARDS = { n: 9, fly: 14, spread: 8, fall: 10 } as const;
+
+/** The barrier at rest: a faint fill, its rim and the light on its shoulder. */
+function drawDome(g: Graphics, cx: number, cy: number, rx: number, ry: number, color: number, alpha: number, fill = 0.22): void {
+  pixelOval(g, cx, cy, rx, ry, 'fill', color, fill * alpha);
+  pixelOval(g, cx, cy, rx, ry, 'edge', color, alpha);
+  pixelOval(g, cx - Math.round(rx * 0.4), cy - Math.round(ry * 0.4), Math.max(2, Math.round(rx * 0.22)), Math.max(3, Math.round(ry * 0.24)), 'fill', 0xffffff, 0.4 * alpha);
+}
+
 const flashTicker = (scene: Scene) => () => {
-  if (!scene.flashes.length) return;
   const now = performance.now(), still = ambienceRests();
+  // the Shield's standing barrier (owner 2026-11-19): around the own character while the team holds one
+  const a = scene.aura, own = a.teamId ? scene.spots.find((p) => p.teamId === a.teamId && !p.ghost) : undefined;
+  if (own) {
+    if (!a.g || a.g.destroyed) { a.g = new Graphics(); scene.fx.addChildAt(a.g, 0); }
+    a.g.clear();
+    const back = auraBack(now - (a.broke.get(a.teamId!) ?? -Infinity));
+    if (back > 0) drawDome(a.g, Math.round(own.x), Math.round(own.y) - DOME.up, DOME.rx, DOME.ry, SHIELD_COLOR, auraAlpha(now, still) * back, 0.14);
+  } else if (a.g && !a.g.destroyed) a.g.clear();
+  if (!scene.flashes.length) return;
   scene.flashes = scene.flashes.filter((f) => {
-    const step = blockStep(now - f.start, still), spot = scene.spots.find((p) => p.teamId === f.fx.teamId && !p.ghost);
+    const t = now - f.start, spot = scene.spots.find((p) => p.teamId === f.fx.teamId && !p.ghost);
+    const { color } = f.fx;
     f.g.clear();
+    if (f.fx.kind === 'break') {
+      const step = breakStep(t, still);
+      if (!step) { f.g.destroy(); return false; }
+      if (!spot) return true;
+      const cx = Math.round(spot.x), cy = Math.round(spot.y) - DOME.up;
+      if (step.apart === 0) { // the hit: the barrier whole, lit white
+        drawDome(f.g, cx, cy, DOME.rx, DOME.ry, color, step.alpha);
+        if (step.flash > 0) pixelOval(f.g, cx, cy, DOME.rx, DOME.ry, 'fill', 0xffffff, 0.75 * step.flash);
+        return true;
+      }
+      // the rim in pieces: each piece keeps its shape and flies out along its own direction, then falls
+      for (const c of rimCells(DOME.rx, DOME.ry)) {
+        const piece = Math.floor(((Math.atan2(c.y + 0.5, c.x + 0.5) + Math.PI) / (Math.PI * 2)) * SHARDS.n) % SHARDS.n;
+        const dir = -Math.PI + ((piece + 0.5) / SHARDS.n) * Math.PI * 2, far = SHARDS.fly + SHARDS.spread * (0.5 + 0.5 * Math.sin(piece * 12.9898));
+        const dx = Math.round((Math.cos(dir) * far * step.apart) / FX_PIXEL), dy = Math.round((Math.sin(dir) * far * step.apart + SHARDS.fall * step.drop) / FX_PIXEL);
+        f.g.rect(cx + (c.x + dx) * FX_PIXEL, cy + (c.y + dy) * FX_PIXEL, FX_PIXEL, FX_PIXEL);
+      }
+      f.g.fill({ color, alpha: step.alpha });
+      return true;
+    }
+    const step = blockStep(t, still);
     if (!step) { f.g.destroy(); return false; }
     if (!spot) return true; // out of sight: nothing drawn, the effect simply runs out
-    const { color } = f.fx, cx = Math.round(spot.x), fy = Math.round(spot.y), cy = fy - 19, rx = Math.round(17 * step.dome.size), ry = Math.round(25 * step.dome.size);
+    const cx = Math.round(spot.x), fy = Math.round(spot.y), cy = fy - DOME.up, rx = Math.round(DOME.rx * step.dome.size), ry = Math.round(DOME.ry * step.dome.size);
     if (step.ring.alpha > 0) pixelOval(f.g, cx, fy, Math.round(14 + 22 * step.ring.at), Math.round(5 + 8 * step.ring.at), 'edge', color, step.ring.alpha);
-    pixelOval(f.g, cx, cy, rx, ry, 'fill', color, 0.22 * step.dome.alpha);
-    pixelOval(f.g, cx, cy, rx, ry, 'edge', color, step.dome.alpha);
-    pixelOval(f.g, cx - Math.round(rx * 0.4), cy - Math.round(ry * 0.4), Math.max(2, Math.round(rx * 0.22)), Math.max(3, Math.round(ry * 0.24)), 'fill', 0xffffff, 0.4 * step.dome.alpha); // the light on the barrier's shoulder
+    drawDome(f.g, cx, cy, rx, ry, color, step.dome.alpha);
     if (step.flash > 0) pixelOval(f.g, cx, cy, rx, ry, 'fill', 0xffffff, 0.75 * step.flash);
     return true;
   });

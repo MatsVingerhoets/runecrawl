@@ -124,16 +124,24 @@ export function App() {
     const t = setTimeout(() => setUnlocked(true), Number(s) * 1000);
     return () => clearTimeout(t);
   }, []);
-  // dev: sys-15 — `/preview?fx=shield` (or `anchor`) replays the block effect on the own and the rival character every 2.4 s
+  // dev: sys-15 — `/preview?fx=shield`: the own hero holds a Shield (standing barrier), which breaks every 4 s and is back 1.6 s
+  // later; the rival's breaks too (the caster's view). `fx=anchor` replays the Portal Anchor block every 2.4 s.
   const [previewFx, setPreviewFx] = useState<BoardFx[]>([]);
+  const [previewShield, setPreviewShield] = useState(true);
   useEffect(() => {
     const kind = import.meta.env.DEV && window.location.pathname === '/preview' ? new URLSearchParams(window.location.search).get('fx') : null;
     if (!kind) return;
-    const color = BLOCK_COLOR[kind === 'anchor' ? 'blocked:portal-anchor' : 'blocked:shield']!;
-    let n = 0;
-    const fire = () => { n++; (window as unknown as { __fxN: number }).__fxN = n; setPreviewFx(['me', 'other'].map((teamId) => ({ id: `preview-${n}-${teamId}`, kind: 'block' as const, teamId, color }))); };
-    const first = setTimeout(fire, 600), loop = setInterval(fire, 2400);
-    return () => { clearTimeout(first); clearInterval(loop); };
+    const shield = kind !== 'anchor';
+    const color = BLOCK_COLOR[shield ? 'blocked:shield' : 'blocked:portal-anchor']!;
+    let n = 0, back: ReturnType<typeof setTimeout> | undefined;
+    const fire = () => {
+      n++;
+      (window as unknown as { __fxN: number }).__fxN = n;
+      setPreviewFx(['me', 'other'].map((teamId) => ({ id: `preview-${n}-${teamId}`, kind: shield ? ('break' as const) : ('block' as const), teamId, color })));
+      if (shield) { setPreviewShield(false); back = setTimeout(() => setPreviewShield(true), 1600); }
+    };
+    const first = setTimeout(fire, shield ? 2500 : 600), loop = setInterval(fire, shield ? 4000 : 2400);
+    return () => { clearTimeout(first); clearInterval(loop); clearTimeout(back); };
   }, []);
   // a teammate (or a drop) changed the team first: the hero says so on the refreshed board (sys-16)
   const onStale = useCallback((v: TeamView) => setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: STALE_LINE }), []);
@@ -438,7 +446,8 @@ export function App() {
     // dev: `theme=tob` draws the scene's labyrinths in that theme — e.g. another end boss on the dais (board-plates-and-bosses)
     const themeRaw = new URLSearchParams(window.location.search).get('theme'), themeParam = themeRaw === 'toa' || themeRaw === 'cox' || themeRaw === 'tob' ? themeRaw : null;
     const themed = themeParam ? { ...pooled, board: { ...pooled.board, labyrinths: pooled.board.labyrinths.map((l): typeof l => ({ ...l, theme: themeParam })) } } : pooled;
-    const view = unlocked ? { ...themed, edges: themed.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : themed;
+    const doored = unlocked ? { ...themed, edges: themed.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : themed;
+    const view = new URLSearchParams(window.location.search).get('fx') === 'shield' && previewShield ? { ...doored, activeEffects: SAMPLE_EFFECTS.filter((e) => e.icon === 'shield') } : doored; // sys-15: the Shield's standing barrier
     // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures
     const itemsParam = new URLSearchParams(window.location.search).get('items');
     const sampleInventory = itemsParam ? Object.fromEntries(itemsParam.split(',').filter(Boolean).map((id) => [id, 1])) : { 'rune:vault': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 };

@@ -3,6 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-19 — Shield: standing barrier + break animation built on the owner's idea, WAITING for his verdict
+
+- `boardFx.ts` (`shieldUp`, `auraAlpha`, `breakStep`, `auraBack`, kind `break`), `PixiBoard.tsx` (`scene.aura`, `drawDome`, `rimCells`, shards in `flashTicker`). Preview `/preview?fx=shield`.
+- Open question to the owner: should RIVALS see a held Shield too? Today own team only (no leak). Needs a public flag on `TeamToken` like `contracted` if yes.
+- Next after his verdict: sys-15 effect 2 (Mirror reflection).
+
 ## 2026-11-19 — feed catch-up built (owner: "this looks good"); Discord bot comes after everything else
 
 - Owner asked how a team that is not looking sees a block. Built `feed-catch-up` (done): per-player seen mark on the server, the hero tells up to 5 missed rival events on opening the board (bubble + the block barrier), older ones as one closing line. Preview `/preview?catchup=1`. Full suite 850 green.
