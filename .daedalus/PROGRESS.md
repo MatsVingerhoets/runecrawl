@@ -8,7 +8,7 @@
 - Owner did one Barrows chest and Corrupted Gauntlet runs with Dink on dev. **Only LOOT messages arrived** (Barrows: source "Barrows", KC 391; CG: source "Corrupted Gauntlet", KC 520) — **no KILL_COUNT message**, so contracts could not count them. The Dink "Kill Count" notifier is off (or its interval is not 1) in the owner's Dink settings.
 - Boss names checked against Dink's source (`KillCountNotifier.parsePrimaryBoss`, `KillCountService.CG_BOSS`): KILL_COUNT reports **"Barrows"** and **"Corrupted Hunllef"** — `shared/src/game/contractPool.ts` is already right, no change.
 - The 2026-11-17 07:45 rows in `dink_log` are the owner's own test data — nothing to look into (owner 2026-11-18).
-- Next: owner enables Dink → Kill Count (interval 1), one more kill each, then confirm a `kill:Barrows` / `kill:Corrupted Hunllef` count in the log; afterwards the debug log can be removed.
+- 2026-11-19: owner's interval was 50 → set to 1; a KILL_COUNT arrived as `Corrupted Hunllef` (count 523) — name confirmed live. Owner: Barrows test not needed (name known from Dink's source). Dink boss-name check DONE. Open: remove the Dink debug log (`dink_log`, admin section) when the owner says so.
 
 ## 2026-11-17 — admin contract lift + Dink debug log BUILT (ticket `admin-contract-lift-and-dink-log`, done)
 
