@@ -9,6 +9,8 @@ export interface DinkLoot {
   items: { name: string; quantity: number; id: number | null; priceEach: number | null }[];
   /** `extra.killCount`: the player's count for `source` after this loot, when Dink knows it — counted like a `KILL_COUNT` (owner 2026-11-19). */
   killCount?: number | null;
+  /** `extra.category` (RuneLite's LootRecordType: NPC, EVENT, PICKPOCKET, PLAYER, …): only NPC loot proves a kill (service.ts). */
+  category?: string | null;
 }
 
 /** A Combat Achievement task completed (or completed again, with the OSRS repeat setting on; ca-03). */
@@ -78,7 +80,7 @@ export function parseDinkPayload(raw: unknown): DinkParse {
     })
     .filter((it) => it.name);
   const killCount = typeof extra.killCount === 'number' && extra.killCount >= 0 ? Math.floor(extra.killCount) : null;
-  return { kind: 'loot', loot: { type: 'LOOT', playerName, source: typeof extra.source === 'string' ? extra.source : null, items, killCount } };
+  return { kind: 'loot', loot: { type: 'LOOT', playerName, source: typeof extra.source === 'string' ? extra.source : null, items, killCount, category: str(extra.category) || null } };
 }
 
 /** RSN comparison: Keycloak/Dink casing and space/underscore/dash differences are not the player's fault. */

@@ -154,13 +154,20 @@ const killUnits = (userId: string, boss: string, count: number | null, items: Di
 };
 
 /**
- * A Dink LOOT message (owner 2026-11-19: "lets go with loot"): its items as drops and, when it names its source and that
- * source's kill count, the kill as well — one unit under the same name and the same per-player count a `KILL_COUNT`
- * message feeds, so a player without Dink's Kill Count notifier still gets their kills and nobody gets one twice.
- * Loot without a count (a pickpocket, a clue) is only its items.
+ * A Dink LOOT message (owner 2026-11-19: "lets go with loot"): its items as drops and — for loot an NPC dropped, with
+ * its source and kill count — the kill as well: one unit under the same name and the same per-player count a
+ * `KILL_COUNT` message feeds, so a player without Dink's Kill Count notifier still gets their boss kills and nobody gets
+ * one twice.
+ *
+ * Only `category: NPC` counts. Read in Dink's source (KillCountService, 2026-11-19): `killCount` on a loot message is
+ * Dink's own running number — it adds 1 on EVERY loot event and only corrects upward from the game's chat line, kept for
+ * 10 minutes. For an NPC a loot event IS a kill. For an EVENT source it is not: the Corrupted Gauntlet's chest also opens
+ * after a death, and within 10 minutes of the last chest Dink would report one more (the owner's death test showed no
+ * rise only because 13 minutes had passed). So activities (the Gauntlet, raids, Barrows) count from the game's own
+ * completion line alone, the `KILL_COUNT` message. Loot without a count (a pickpocket, a clue) is only its items.
  */
 export async function recordLootAndKill(db: Db, ctx: GameContext, userId: string, loot: DinkLoot, raw: Record<string, unknown>, hash: string | null = null): Promise<DropOutcome> {
   const boss = loot.source?.trim();
-  if (!boss || loot.killCount === null || loot.killCount === undefined) return recordLoot(db, ctx, userId, loot, raw, hash);
+  if (!boss || loot.category !== 'NPC' || loot.killCount === null || loot.killCount === undefined) return recordLoot(db, ctx, userId, loot, raw, hash);
   return recordLoot(db, ctx, userId, loot, raw, hash, killUnits(userId, boss, loot.killCount, loot.items));
 }

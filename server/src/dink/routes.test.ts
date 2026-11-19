@@ -258,28 +258,44 @@ describe.skipIf(!handle)('Dink webhook', () => {
     await db.update(schema.teamState).set({ state: { ...(await stateOf()), contract: null } }).where(eq(schema.teamState.teamId, teamId));
   });
 
-  it('a LOOT message counts its kill too, under the same name and count as KILL_COUNT; a chest without a new completion adds nothing (owner 2026-11-19)', async () => {
+  it('NPC loot counts its kill too, under the same name and count as KILL_COUNT (owner 2026-11-19)', async () => {
     const db = handle!.db;
     const stateOf = async () => (await db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!.state;
     const before = await stateOf();
-    await db.update(schema.teamState).set({ state: { ...before, killSeen: {}, contract: { id: 'c-loot', task: killTask('Complete 25 Corrupted Gauntlets', 'Corrupted Gauntlet', 25), progress: {}, lockedRoom: null, by: 'rival' } } }).where(eq(schema.teamState.teamId, teamId));
+    await db.update(schema.teamState).set({ state: { ...before, killSeen: {}, contract: { id: 'c-loot', task: killTask('Kill Vorkath 125 times', 'Vorkath', 125), progress: {}, lockedRoom: null, by: 'rival' } } }).where(eq(schema.teamState.teamId, teamId));
     const post = async (body: object) => (await app.inject({ method: 'POST', url: url(), payload: body })).json();
-    const chest = (killCount: number | undefined, item = 'Crystal shard') => ({ type: 'LOOT', playerName: 'TheMatss', extra: { source: 'Corrupted Gauntlet', category: 'EVENT', ...(killCount === undefined ? {} : { killCount }), items: [{ id: 23962, name: item, quantity: 8, priceEach: 1 }] } });
+    const drop = (killCount: number | undefined, item: string, category = 'NPC') => ({ type: 'LOOT', playerName: 'TheMatss', extra: { source: 'Vorkath', category, npcId: 8061, ...(killCount === undefined ? {} : { killCount }), items: [{ id: 1, name: item, quantity: 2, priceEach: 1 }] } });
     const done = async () => (await stateOf()).contract!.progress;
-    // the owner's messages: loot only (no Kill Count notifier) — the first counts 1, each higher count the increase
-    expect(await post(chest(520))).toMatchObject({ counted: [{ name: 'kill:Corrupted Gauntlet', quantity: 1, tracker: 'contract' }], ignored: ['Crystal shard'] });
-    expect(await post(chest(521, 'Uncut emerald'))).toMatchObject({ counted: [{ quantity: 1 }] });
-    expect(await done()).toEqual({ 'kill:corrupted gauntlet': 2 });
-    // both messages of one completion: the kill count first, then its loot — counted once
-    expect(await post({ type: 'KILL_COUNT', playerName: 'TheMatss', extra: { boss: 'Corrupted Hunllef', count: 522, gameMessage: 'Your Corrupted Gauntlet completion count is: 522.' } })).toMatchObject({ counted: [{ name: 'kill:Corrupted Gauntlet', quantity: 1 }] });
-    expect((await post(chest(522, 'Rune full helm'))).counted).toEqual([]);
-    expect(await done()).toEqual({ 'kill:corrupted gauntlet': 3 });
-    // died and opened the chest: loot arrives, the count did not rise — nothing
-    expect((await post(chest(522, 'Silver bar'))).counted).toEqual([]);
-    // loot that names no count (a pickpocket, a clue) is only its items
-    expect((await post(chest(undefined, 'Coins'))).counted).toEqual([]);
-    expect(await done()).toEqual({ 'kill:corrupted gauntlet': 3 });
-    expect(Object.entries((await stateOf()).killSeen).filter(([k]) => k.includes('gauntlet') || k.includes('hunllef')).map(([k, v]) => [k.split('|')[1], v])).toEqual([['corrupted gauntlet', 522]]);
+    // loot only (no Kill Count notifier): the first message counts 1, each higher count its increase
+    expect(await post(drop(300, 'Blue dragonhide'))).toMatchObject({ counted: [{ name: 'kill:Vorkath', quantity: 1, tracker: 'contract' }], ignored: ['Blue dragonhide'] });
+    expect(await post(drop(301, 'Superior dragon bones'))).toMatchObject({ counted: [{ quantity: 1 }] });
+    // both messages of one kill, either order: counted once
+    expect(await post({ type: 'KILL_COUNT', playerName: 'TheMatss', extra: { boss: 'Vorkath', count: 302 } })).toMatchObject({ counted: [{ name: 'kill:Vorkath', quantity: 1 }] });
+    expect((await post(drop(302, 'Rune kiteshield'))).counted).toEqual([]);
+    expect(await post(drop(303, 'Dragon bolts (unf)'))).toMatchObject({ counted: [{ quantity: 1 }] });
+    expect((await post({ type: 'KILL_COUNT', playerName: 'TheMatss', extra: { boss: 'Vorkath', count: 303 } })).counted).toBeUndefined();
+    // loot that names no count, or that no NPC dropped, is only its items
+    expect((await post(drop(undefined, 'Coins'))).counted).toEqual([]);
+    expect((await post(drop(310, 'Grapes', 'EVENT'))).counted).toEqual([]);
+    expect(await done()).toEqual({ 'kill:vorkath': 4 });
+    await db.update(schema.teamState).set({ state: { ...(await stateOf()), contract: null } }).where(eq(schema.teamState.teamId, teamId));
+  });
+
+  it('the Corrupted Gauntlet counts from its completion line only: chest loot never does, since a death opens the chest too (Dink adds 1 per chest)', async () => {
+    const db = handle!.db;
+    const stateOf = async () => (await db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!.state;
+    const before = await stateOf();
+    await db.update(schema.teamState).set({ state: { ...before, killSeen: {}, contract: { id: 'c-cg', task: killTask('Complete 25 Corrupted Gauntlets', 'Corrupted Gauntlet', 25), progress: {}, lockedRoom: null, by: 'rival' } } }).where(eq(schema.teamState.teamId, teamId));
+    const post = async (body: object) => (await app.inject({ method: 'POST', url: url(), payload: body })).json();
+    const chest = (killCount: number, item: string) => ({ type: 'LOOT', playerName: 'TheMatss', extra: { source: 'Corrupted Gauntlet', category: 'EVENT', killCount, items: [{ id: 23962, name: item, quantity: 8, priceEach: 1 }] } });
+    const completion = (count: number) => ({ type: 'KILL_COUNT', playerName: 'TheMatss', extra: { boss: 'Corrupted Hunllef', count, gameMessage: `Your Corrupted Gauntlet completion count is: ${count}.` } });
+    // a real completion: the game's line counts (named as the loot names it), its chest adds nothing
+    expect(await post(completion(523))).toMatchObject({ counted: [{ name: 'kill:Corrupted Gauntlet', quantity: 1, tracker: 'contract' }] });
+    expect((await post(chest(523, 'Crystal shard'))).counted).toEqual([]);
+    // a death a few minutes later: the chest opens, Dink reports one more — not a completion
+    expect((await post(chest(524, 'Silver bar'))).counted).toEqual([]);
+    expect(await post(completion(524))).toMatchObject({ counted: [{ quantity: 1 }] });
+    expect((await stateOf()).contract!.progress).toEqual({ 'kill:corrupted gauntlet': 2 });
     await db.update(schema.teamState).set({ state: { ...(await stateOf()), contract: null } }).where(eq(schema.teamState.teamId, teamId));
   });
 

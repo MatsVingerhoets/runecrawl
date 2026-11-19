@@ -10,6 +10,14 @@
 - The 2026-11-17 07:45 rows in `dink_log` are the owner's own test data — nothing to look into (owner 2026-11-18).
 - 2026-11-19: owner's interval was 50 → set to 1; a KILL_COUNT arrived as `Corrupted Hunllef` (count 523) — name confirmed live. Owner: Barrows test not needed (name known from Dink's source). Dink boss-name check DONE. Open: remove the Dink debug log (`dink_log`, admin section) when the owner says so.
 
+## 2026-11-19 (later) — Dink source read (owner: "check the github repo for ids"); loot counting narrowed to NPC loot
+
+- Read `KillCountService`, `LootNotifier`, `KillCountNotifier`, `LootNotificationData`, `BossNotificationData` (github.com/pajlads/DinkPlugin, master).
+- **Ids:** LOOT has `extra.npcId` only for loot an NPC dropped (`category: NPC`); EVENT sources (Gauntlet, Barrows, raids) and a few special NPCs (Whisperer, Araxxor, Royal Titans) send none. `KILL_COUNT` has no id at all, only `boss` (parsed from the game chat line) + `gameMessage`. So names stay the key; ids cannot join the two messages.
+- **Names:** plain bosses = the NPC's name in both messages. Gauntlet: loot "The Gauntlet" / "Corrupted Gauntlet", kill count "Crystalline Hunllef" / "Corrupted Hunllef" (both now in `KILL_ALIAS`). Barrows kill count = "Barrows".
+- **Flaw found + FIXED:** LOOT's `killCount` is Dink's own running number: +1 on every loot event, corrected upward from the chat line, cached 10 minutes. A Gauntlet death chest opened within 10 minutes of the previous chest would report count + 1 → my morning build would have counted a death as a completion (the owner's test showed no rise only because 13 minutes had passed). Now only `category: NPC` loot counts a kill (`recordLootAndKill`); the Gauntlet (and any EVENT source) counts from `KILL_COUNT` alone, still named "Corrupted Gauntlet". Tests cover both. Suite 839 green.
+- Consequence to tell players: for the Corrupted Gauntlet contract the Dink Kill Count notifier with interval 1 is REQUIRED (Setup text already says so); for the eleven NPC bosses loot alone is enough.
+
 ## 2026-11-19 — kills now count from LOOT messages too (owner: "lets go with loot and Corrupted Gauntlet, this way we stay consistent")
 
 - BUILT + committed, suite 838 green: a LOOT message with `extra.source` + `extra.killCount` counts its kill (`recordLootAndKill` in `server/src/dink/service.ts`), under the LOOT source's name. `KILL_COUNT` messages feed the SAME per-player count through `killName` / `KILL_ALIAS` in `shared/src/game/kills.ts` (only confirmed pair: "Corrupted Hunllef" → "Corrupted Gauntlet"), so one kill counts once whichever messages arrive, and a death chest (count unchanged) adds nothing. Contract pool boss renamed to "Corrupted Gauntlet". CA kill-time detection still reads `KILL_COUNT` ("Corrupted Hunllef") — untouched.
