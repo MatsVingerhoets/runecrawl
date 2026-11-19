@@ -3,6 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-19 (late) — owner: "that just looks like your break? are you sure it went through?" — answered, WAITING
+
+- Checked: the RD still IS live (`/preview?fx=shield`, captured via `scripts/cdp-poll.mjs`; `daedalus-browse shot` timed out). The break he saw is my coded shards — the RD break was never sent.
+- Why it reads like mine: take 1 was image-to-image from my barrier (same egg), and the glass keying fades RD's cracks/highlight, leaving mostly the rim. Side-by-side: `client/public/art/shield-barrier-compare-v1.png`.
+- Asked: OK to send the RD break ($0.25, one take, prompt in ticket `sys-15`)? Free option offered: re-key so RD's cracks stay visible.
+
 ## 2026-11-19 — RD Shield barrier still v1 installed ($0.10), WAITING for the owner's verdict; RD break ($0.25) not sent
 
 - Owner wants RD to make the barrier AND the break. Still v1 is on the board (`/preview?fx=shield`); break = coded shards for now.
