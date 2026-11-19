@@ -6,6 +6,7 @@
 ## 2026-11-19 — feed catch-up built (owner: "this looks good"); Discord bot comes after everything else
 
 - Owner asked how a team that is not looking sees a block. Built `feed-catch-up` (done): per-player seen mark on the server, the hero tells up to 5 missed rival events on opening the board (bubble + the block barrier), older ones as one closing line. Preview `/preview?catchup=1`. Full suite 850 green.
+- Owner after seeing it: "the team based ones can stay", event-wide announcements go via Discord → the catch-up tells item uses aimed at the team only; rival boss clears are left out (their live toast is unchanged — ask if that should go too).
 - Not yet seen in a real two-team game (open box on the ticket).
 - Owner 2026-11-19: **the Discord bot is to be built after everything else is done.**
 - `sys-15` effect 1 still waits for an explicit verdict ("this looks good" was said about the catch-up plan — my reading); effect 2 (Mirror reflection) starts after it.

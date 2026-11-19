@@ -13,6 +13,7 @@ updated: 2026-11-19
 - The server remembers per player (not per team) up to when they have seen the feed; each teammate is told once.
 - On opening the board the hero tells the missed rival events one bubble at a time, oldest first, each with its board effect (a block's barrier).
 - At most 5 events are told; older ones become one closing line ("...and 3 more things happened before that.").
+- Only what was aimed at the team is told (item uses). Event-wide news such as a rival's boss clear is left out: owner 2026-11-19, those announcements go through Discord.
 - The own team's doings are never told; a player's first look ever has missed nothing.
 - Events seen live (toast) count as seen.
 

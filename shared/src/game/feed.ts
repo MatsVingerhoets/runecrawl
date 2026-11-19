@@ -174,14 +174,15 @@ export function newRivalEntries(feed: readonly FeedEntry[], seen: ReadonlySet<st
 export const CATCH_UP_MAX = 5;
 
 /**
- * feed-catch-up: what a returning player missed — the rivals' doings (never the own team's) newer than the moment the
+ * feed-catch-up: what a returning player missed — what rivals did TO THE TEAM (item uses aimed at it; never the own
+ * team's doings, and never event-wide news like a rival's boss clear: owner 2026-11-19, those go to Discord) newer than the moment the
  * player last saw the feed (`seenAt`, ISO; null = never looked, so nothing counts as missed). `tell` is the newest
  * `max` of them in the order they happened; `more` counts the older ones left untold.
  */
 export function missedEntries(feed: readonly FeedEntry[], seenAt: string | null | undefined, max = CATCH_UP_MAX): { tell: FeedEntry[]; more: number } {
   if (!seenAt) return { tell: [], more: 0 };
   const seen = Date.parse(seenAt);
-  const missed = feed.filter((e) => !e.mine && Date.parse(e.at) > seen).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const missed = feed.filter((e) => e.kind === 'item' && !e.mine && Date.parse(e.at) > seen).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   return { tell: missed.slice(-max), more: Math.max(0, missed.length - max) };
 }
 

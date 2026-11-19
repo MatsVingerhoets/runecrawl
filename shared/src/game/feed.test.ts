@@ -91,4 +91,8 @@ describe('catch-up for a returning player (feed-catch-up)', () => {
     expect(catchUpMoreLine(2)).toBe('...and 2 more things happened before that.');
     expect(catchUpMoreLine(1)).toBe('...and 1 more thing happened before that.');
   });
+  it('leaves event-wide news out: a rival boss clear is not told', () => {
+    const clear = { id: 'boss', at: '2026-11-19T10:07:00.000Z', kind: 'boss' as const, text: 'Red cleared the Warden: 1st.', mine: false };
+    expect(missedEntries([clear, ...feed], '2026-11-19T10:05:00.000Z').tell.map((x) => x.id)).toEqual(['f']);
+  });
 });

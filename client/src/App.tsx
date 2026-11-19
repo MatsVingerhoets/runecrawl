@@ -101,7 +101,7 @@ const markFeedSeen = (at: string): void => void fetch('/api/game/feed-seen', { m
 const CATCH_UP_SAMPLE: FeedEntry[] = [
   ['Team Green used a Curse of Burden on you: your Shield blocked it.', 'blocked:shield'],
   ["Team Green used a Thief's Hand on you: they took your Smoke Bomb.", 'applied'],
-  ['Team Green cleared the Warden: 1st, Legendary reward.', undefined],
+  ['A rival team used a Random Teleport on you: it worked.', 'applied'],
   ['A rival team used a Swap Stone on you: your Portal Anchor blocked it.', 'blocked:portal-anchor'],
   ['Team Green used a Curse of Burden on you: your task got heavier.', 'applied'],
   ['older', 'applied'],
