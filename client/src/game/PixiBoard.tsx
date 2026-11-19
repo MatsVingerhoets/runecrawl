@@ -1752,7 +1752,7 @@ function shieldTexture(): Texture | null {
   if (!shieldAsked) {
     shieldAsked = true;
     // trial (owner 2026-11-19, choosing between RD's shield designs): `?shield=a…e` on the preview shows that take instead
-    const pick = /^[a-e]$/.exec(new URLSearchParams(window.location.search).get('shield') ?? '')?.[0];
+    const pick = /^[a-e]\d?$/.exec(new URLSearchParams(window.location.search).get('shield') ?? '')?.[0];
     void Assets.load<Texture>(pick ? `/art/shield-magic-${pick}-keyed-v1.png` : shieldBarrierUrl).then((t) => { t.source.scaleMode = 'nearest'; shieldTex = t; }).catch(() => undefined);
   }
   return shieldTex;

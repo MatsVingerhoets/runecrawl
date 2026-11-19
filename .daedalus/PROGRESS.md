@@ -3,6 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-19 (night, later) — owner picked shield D "a bit bigger"; two sizes shown, WAITING for which
+
+- Free resize, no RD: `scripts/shield-resize.mjs` (nearest neighbour) → 80 px (+25 %) and 90 px (+40 %) of `art/gen/shield_magic_d_wards_v1.png`. Live `/preview?fx=shield&shield=d2` (80) and `…&shield=d3` (90); strip `client/public/art/shield-magic-d-sizes-v3.png`. Both keep the hero's crown clear of the top shield.
+- Next on his word: install the chosen size as `client/src/game/fx/shield_barrier_01.png`, remove the `?shield=` trial switch and the unused keyed takes, then ask for the RD break from it ($0.25, one take per OK; the animation input must be the 64×64 original with the result scaled the same way, or a padded canvas — check the style's size rule first).
+
 ## 2026-11-19 (night) — five RD shield designs made ($0.25), WAITING for the owner's pick
 
 - Owner: "i never asked to have rd use your take, let it try 4-5 different shields, i do want them to look like magical shields." Sent 5 × `rd_lite__default` 64×64, text only, black background ($0.05 each; balance now $3.62): `art/gen/shield_magic_{a_runes,b_hex,c_rings,d_wards,e_crystal}_v1.png`. Prompts are in ticket `sys-15`.
