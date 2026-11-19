@@ -10,6 +10,13 @@
 - The 2026-11-17 07:45 rows in `dink_log` are the owner's own test data — nothing to look into (owner 2026-11-18).
 - 2026-11-19: owner's interval was 50 → set to 1; a KILL_COUNT arrived as `Corrupted Hunllef` (count 523) — name confirmed live. Owner: Barrows test not needed (name known from Dink's source). Dink boss-name check DONE. Open: remove the Dink debug log (`dink_log`, admin section) when the owner says so.
 
+## 2026-11-19 — kills now count from LOOT messages too (owner: "lets go with loot and Corrupted Gauntlet, this way we stay consistent")
+
+- BUILT + committed, suite 838 green: a LOOT message with `extra.source` + `extra.killCount` counts its kill (`recordLootAndKill` in `server/src/dink/service.ts`), under the LOOT source's name. `KILL_COUNT` messages feed the SAME per-player count through `killName` / `KILL_ALIAS` in `shared/src/game/kills.ts` (only confirmed pair: "Corrupted Hunllef" → "Corrupted Gauntlet"), so one kill counts once whichever messages arrive, and a death chest (count unchanged) adds nothing. Contract pool boss renamed to "Corrupted Gauntlet". CA kill-time detection still reads `KILL_COUNT` ("Corrupted Hunllef") — untouched.
+- Known small edge: a player's FIRST message for a boss this event counts 1 even if it is a death chest (no earlier count to compare).
+- **Open with the owner — Barrows:** he noted the chest can be looted after killing one brother (wiki: at least one kill needed; one extra loot roll per brother). Dink does not say how many brothers died, so "Open 50 Barrows chests" can be rushed. I recommended taking Barrows out of the contract pool (`CONTRACT_POOL` or `rules.contract.disabled`); NOT done, waiting for his word.
+- The eleven plain boss names (Zulrah, Vorkath, …) are still unseen in live messages; the debug table shows them when someone kills one.
+
 ## 2026-11-19 — Dink debug log read after the owner's test kills
 
 - Owner did Corrupted Gauntlet and Barrows; "we can leave it now and remove later" → the debug log STAYS until he says remove.

@@ -4,7 +4,7 @@ import { schema, type Db } from '../db/index.js';
 import { recordCaCompletion } from '../game/ca/service.js';
 import { contextForUser } from '../game/service.js';
 import { parseDinkPayload, sameRsn } from './parse.js';
-import { dinkHash, recordKill, recordLoot, withinEventWindow } from './service.js';
+import { dinkHash, recordKill, recordLootAndKill, withinEventWindow } from './service.js';
 import { logDink } from './log.js';
 
 /** What the debug log needs from a request once its token and body are known (set by the route, written in `onSend`). */
@@ -108,8 +108,8 @@ export async function dinkRoutes(app: FastifyInstance, opts: { db: Db }): Promis
       };
     }
 
-    const raw = { ...(req.isMultipart() ? {} : (req.body as Record<string, unknown>)), type: 'LOOT', playerName: parsed.loot.playerName, items: parsed.loot.items, source: parsed.loot.source };
-    const outcome = await recordLoot(db, ctx, user.id, parsed.loot, raw, dinkHash(body));
+    const raw = { ...(req.isMultipart() ? {} : (req.body as Record<string, unknown>)), type: 'LOOT', playerName: parsed.loot.playerName, items: parsed.loot.items, source: parsed.loot.source, ...(parsed.loot.killCount != null ? { killCount: parsed.loot.killCount } : {}) };
+    const outcome = await recordLootAndKill(db, ctx, user.id, parsed.loot, raw, dinkHash(body)); // the loot, and the kill its `killCount` reports
     if (outcome.replay) {
       req.log.info({ team: ctx.team.id }, 'dink: replayed webhook ignored');
       return { ignored: 'duplicate webhook', roomDone: outcome.roomDone };

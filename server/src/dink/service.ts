@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { and, eq, gt } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { killIncrease, killItem, killSeenKey, pouchRewardOn, routeProgress, seededRng, type TeamState, type Tracker } from '@runecrawl/shared';
+import { killBoss, killIncrease, killItem, killSeenKey, pouchRewardOn, routeProgress, seededRng, type TeamState, type Tracker } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { grantRoomRewards } from '../game/rewardLog.js';
 import { withTeamStates, type GameContext } from '../game/service.js';
@@ -82,7 +82,9 @@ export async function recordLoot(
       const by = /^[0-9a-f-]{36}$/i.test(routed.fulfilled.by) ? routed.fulfilled.by : null;
       await tx.insert(schema.itemEvents).values({ id: randomUUID(), eventId: ctx.event.id, teamId: ctx.team.id, userId, item: 'blood-contract', target: {}, targetTeamId: by, outcome: 'applied', detail: { fulfilled: true, title: routed.fulfilled.task.title, task: routed.fulfilled.taskId ?? null }, createdAt: new Date() });
     }
-    const reasons = Object.fromEntries(routed.ignored.map((i) => [i.item, i.reason]));
+    // a kill no task asked for is not an ignored item: it never shows in the answer, the log line or the pouch rows
+    const ignored = routed.ignored.filter((i) => killBoss(i.item) === null);
+    const reasons = Object.fromEntries(ignored.map((i) => [i.item, i.reason]));
     // reward-02: a completed Monster Room offers its reward (and may drop a rune) in the same transaction
     const granted = counted.length ? await grantRoomRewards(tx, ctx, ctx.board, ctx.team.id, state, routed.state) : { state: routed.state, pending: null, key: null, bone: null };
     // crypt-03: off-task drops filled the Forager's Pouch; a full one offers a normal Monster Room reward
@@ -110,9 +112,9 @@ export async function recordLoot(
     }
     // items no task wanted are kept as 'ignored' rows only when they filled the Forager's Pouch: the rows carry the Dink
     // hash, so a Dink retry cannot fill it twice (the players' drop list that also showed them is gone, layout-04)
-    if (routed.pouched && routed.ignored.length) {
+    if (routed.pouched && ignored.length) {
       await tx.insert(schema.drops).values(
-        routed.ignored.map((i) => ({
+        ignored.map((i) => ({
           eventId: ctx.event.id,
           teamId: ctx.team.id,
           userId,
@@ -128,7 +130,7 @@ export async function recordLoot(
         })),
       );
     }
-    return { ok: true, value: { counted, ignored: routed.ignored.map((i) => i.item), reasons, replay: false, roomDone: rewarded.state.currentRoomDone, reward: !!rewarded.pending, ...(routed.fulfilled ? { fulfilled: true } : {}), state: rewarded.state } };
+    return { ok: true, value: { counted, ignored: ignored.map((i) => i.item), reasons, replay: false, roomDone: rewarded.state.currentRoomDone, reward: !!rewarded.pending, ...(routed.fulfilled ? { fulfilled: true } : {}), state: rewarded.state } };
   });
   if (!r.ok) throw new Error(r.reason); // the callback never rejects
   return r.value;
@@ -140,11 +142,25 @@ export async function recordLoot(
  * when no task wanted the kill, so a later kill task never counts the kills made in between.
  */
 export async function recordKill(db: Db, ctx: GameContext, userId: string, kill: DinkKill, raw: Record<string, unknown>, hash: string | null = null): Promise<DropOutcome> {
-  const item = killItem(kill.boss);
-  return recordLoot(db, ctx, userId, { type: 'LOOT', playerName: kill.playerName, source: kill.boss, items: [] }, raw, hash, (state) => {
-    const key = killSeenKey(userId, kill.boss);
-    const { add, seen } = killIncrease(state.killSeen[key], kill.count);
-    const next = seen === undefined || seen === state.killSeen[key] ? state : { ...state, killSeen: { ...state.killSeen, [key]: seen } };
-    return { state: next, items: add > 0 ? [{ name: item, quantity: add, id: null, priceEach: null }] : [] };
-  });
+  return recordLoot(db, ctx, userId, { type: 'LOOT', playerName: kill.playerName, source: kill.boss, items: [] }, raw, hash, killUnits(userId, kill.boss, kill.count, []));
+}
+
+/** The `prepare` step of one message that reports a kill: the kill unit (worth the increase of the player's count) next to the message's own items. */
+const killUnits = (userId: string, boss: string, count: number | null, items: DinkLoot['items']) => (state: TeamState) => {
+  const key = killSeenKey(userId, boss);
+  const { add, seen } = killIncrease(state.killSeen[key], count);
+  const next = seen === undefined || seen === state.killSeen[key] ? state : { ...state, killSeen: { ...state.killSeen, [key]: seen } };
+  return { state: next, items: add > 0 ? [...items, { name: killItem(boss), quantity: add, id: null, priceEach: null }] : items };
+};
+
+/**
+ * A Dink LOOT message (owner 2026-11-19: "lets go with loot"): its items as drops and, when it names its source and that
+ * source's kill count, the kill as well — one unit under the same name and the same per-player count a `KILL_COUNT`
+ * message feeds, so a player without Dink's Kill Count notifier still gets their kills and nobody gets one twice.
+ * Loot without a count (a pickpocket, a clue) is only its items.
+ */
+export async function recordLootAndKill(db: Db, ctx: GameContext, userId: string, loot: DinkLoot, raw: Record<string, unknown>, hash: string | null = null): Promise<DropOutcome> {
+  const boss = loot.source?.trim();
+  if (!boss || loot.killCount === null || loot.killCount === undefined) return recordLoot(db, ctx, userId, loot, raw, hash);
+  return recordLoot(db, ctx, userId, loot, raw, hash, killUnits(userId, boss, loot.killCount, loot.items));
 }

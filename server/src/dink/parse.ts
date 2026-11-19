@@ -7,6 +7,8 @@ export interface DinkLoot {
   source: string | null;
   /** `priceEach`: Dink's GE price per unit (null when it sent none) — the Forager's Pouch threshold reads it (crypt-03). */
   items: { name: string; quantity: number; id: number | null; priceEach: number | null }[];
+  /** `extra.killCount`: the player's count for `source` after this loot, when Dink knows it — counted like a `KILL_COUNT` (owner 2026-11-19). */
+  killCount?: number | null;
 }
 
 /** A Combat Achievement task completed (or completed again, with the OSRS repeat setting on; ca-03). */
@@ -75,7 +77,8 @@ export function parseDinkPayload(raw: unknown): DinkParse {
       return { name, quantity, id: typeof o.id === 'number' ? o.id : null, priceEach: typeof o.priceEach === 'number' && o.priceEach >= 0 ? o.priceEach : null };
     })
     .filter((it) => it.name);
-  return { kind: 'loot', loot: { type: 'LOOT', playerName, source: typeof extra.source === 'string' ? extra.source : null, items } };
+  const killCount = typeof extra.killCount === 'number' && extra.killCount >= 0 ? Math.floor(extra.killCount) : null;
+  return { kind: 'loot', loot: { type: 'LOOT', playerName, source: typeof extra.source === 'string' ? extra.source : null, items, killCount } };
 }
 
 /** RSN comparison: Keycloak/Dink casing and space/underscore/dash differences are not the player's fault. */

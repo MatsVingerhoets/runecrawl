@@ -258,6 +258,31 @@ describe.skipIf(!handle)('Dink webhook', () => {
     await db.update(schema.teamState).set({ state: { ...(await stateOf()), contract: null } }).where(eq(schema.teamState.teamId, teamId));
   });
 
+  it('a LOOT message counts its kill too, under the same name and count as KILL_COUNT; a chest without a new completion adds nothing (owner 2026-11-19)', async () => {
+    const db = handle!.db;
+    const stateOf = async () => (await db.query.teamState.findFirst({ where: eq(schema.teamState.teamId, teamId) }))!.state;
+    const before = await stateOf();
+    await db.update(schema.teamState).set({ state: { ...before, killSeen: {}, contract: { id: 'c-loot', task: killTask('Complete 25 Corrupted Gauntlets', 'Corrupted Gauntlet', 25), progress: {}, lockedRoom: null, by: 'rival' } } }).where(eq(schema.teamState.teamId, teamId));
+    const post = async (body: object) => (await app.inject({ method: 'POST', url: url(), payload: body })).json();
+    const chest = (killCount: number | undefined, item = 'Crystal shard') => ({ type: 'LOOT', playerName: 'TheMatss', extra: { source: 'Corrupted Gauntlet', category: 'EVENT', ...(killCount === undefined ? {} : { killCount }), items: [{ id: 23962, name: item, quantity: 8, priceEach: 1 }] } });
+    const done = async () => (await stateOf()).contract!.progress;
+    // the owner's messages: loot only (no Kill Count notifier) — the first counts 1, each higher count the increase
+    expect(await post(chest(520))).toMatchObject({ counted: [{ name: 'kill:Corrupted Gauntlet', quantity: 1, tracker: 'contract' }], ignored: ['Crystal shard'] });
+    expect(await post(chest(521, 'Uncut emerald'))).toMatchObject({ counted: [{ quantity: 1 }] });
+    expect(await done()).toEqual({ 'kill:corrupted gauntlet': 2 });
+    // both messages of one completion: the kill count first, then its loot — counted once
+    expect(await post({ type: 'KILL_COUNT', playerName: 'TheMatss', extra: { boss: 'Corrupted Hunllef', count: 522, gameMessage: 'Your Corrupted Gauntlet completion count is: 522.' } })).toMatchObject({ counted: [{ name: 'kill:Corrupted Gauntlet', quantity: 1 }] });
+    expect((await post(chest(522, 'Rune full helm'))).counted).toEqual([]);
+    expect(await done()).toEqual({ 'kill:corrupted gauntlet': 3 });
+    // died and opened the chest: loot arrives, the count did not rise — nothing
+    expect((await post(chest(522, 'Silver bar'))).counted).toEqual([]);
+    // loot that names no count (a pickpocket, a clue) is only its items
+    expect((await post(chest(undefined, 'Coins'))).counted).toEqual([]);
+    expect(await done()).toEqual({ 'kill:corrupted gauntlet': 3 });
+    expect(Object.entries((await stateOf()).killSeen).filter(([k]) => k.includes('gauntlet') || k.includes('hunllef')).map(([k, v]) => [k.split('|')[1], v])).toEqual([['corrupted gauntlet', 522]]);
+    await db.update(schema.teamState).set({ state: { ...(await stateOf()), contract: null } }).where(eq(schema.teamState.teamId, teamId));
+  });
+
   it('ignores drops outside the event window', async () => {
     await handle!.db.update(schema.events).set({ endsAt: new Date(Date.now() - 1000) }).where(eq(schema.events.id, eventId));
     expect((await app.inject({ method: 'POST', url: url(), payload: loot })).json()).toEqual({ ignored: 'outside the event window' });

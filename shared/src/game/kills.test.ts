@@ -81,3 +81,16 @@ describe('kill tasks in the engine', () => {
     expect(normalizeState(demoBoard, old).killSeen).toEqual({});
   });
 });
+
+describe('one name per boss, whichever Dink message reports it (owner 2026-11-19: "lets go with loot and Corrupted Gauntlet")', () => {
+  it('the kill-count name of the Gauntlet is the loot name', async () => {
+    const { killName, killItem, killSeenKey, killLabel } = await import('./kills.js');
+    expect(killName('Corrupted Hunllef')).toBe('Corrupted Gauntlet');
+    expect(killName(' corrupted hunllef ')).toBe('Corrupted Gauntlet');
+    expect(killName('Corrupted Gauntlet')).toBe('Corrupted Gauntlet');
+    expect(killName('Zulrah')).toBe('Zulrah');
+    expect(killItem('Corrupted Hunllef')).toBe('kill:Corrupted Gauntlet');
+    expect(killSeenKey('u', 'Corrupted Hunllef')).toBe(killSeenKey('u', 'Corrupted Gauntlet')); // one count for both messages
+    expect(killLabel('kill:Corrupted Gauntlet')).toBe('Corrupted Gauntlet completions');
+  });
+});

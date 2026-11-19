@@ -12,9 +12,9 @@
  *   minutes = count ÷ (kph × 0.7) ÷ 4 players × 60          (`contractMinutes`)
  * The first pool used Wise Old Man's EHB rates (Zilyana 60 an hour): far too fast, so 320 kills was really ~4 hours.
  *
- * `boss` is the name Dink's `KILL_COUNT` sends (`extra.boss`): the text between "Your" and "kill count is" in the game
- * message; Barrows reports "Barrows" (its chest count) and the Corrupted Gauntlet reports "Corrupted Hunllef" (Dink's
- * KillCountNotifier, read 2026-11-16). Matching ignores casing.
+ * `boss` is the name Dink's LOOT message gives as its source (`extra.source`), the name kills are counted under
+ * (`killName` in kills.ts; owner 2026-11-19). Seen in real messages: "Corrupted Gauntlet" and "Barrows" (the chest). The
+ * eleven plain bosses are their NPC names, not yet seen live. Matching ignores casing.
  *
  * Left out on purpose: bosses that need a Slayer task (Cerberus, Hydra, Kraken, Thermonuclear smoke devil, Abyssal
  * Sire), Wilderness bosses (a sabotage must not force PvP risk), team-only bosses, and anything the CA registry marks
@@ -26,7 +26,7 @@ export interface ContractTask {
   title: string;
   /** One activity per offer: three cards are always three different bosses. */
   activity: string;
-  /** The boss as Dink names it. */
+  /** The boss as Dink's LOOT message names it (`extra.source`). */
   boss: string;
   count: number;
   /** Solo kills per hour as the OSRS Wiki money making guide lists them (not its maxed figure), the sizing input. */
@@ -54,6 +54,6 @@ export const CONTRACT_POOL: readonly ContractTask[] = [
   kill('duke', 'Duke Sucellus', 145, 34),
   kill('sarachnis', 'Sarachnis', 125, 30),
   kill('barrows', 'Barrows', 50, 12, 'Barrows', 'chests'),
-  { id: 'corrupted-gauntlet', title: 'Complete 25 Corrupted Gauntlets', activity: 'corrupted-gauntlet', boss: 'Corrupted Hunllef', count: 25, kph: 6 },
+  { id: 'corrupted-gauntlet', title: 'Complete 25 Corrupted Gauntlets', activity: 'corrupted-gauntlet', boss: 'Corrupted Gauntlet', count: 25, kph: 6 },
 ];
 export const CONTRACT_IDS: readonly string[] = CONTRACT_POOL.map((t) => t.id);

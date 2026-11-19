@@ -32,7 +32,7 @@ describe('Blood Contract pool (contract-01)', () => {
     expect(taskComplete(zulrah, { 'kill:zulrah': 84 })).toBe(false);
     expect(taskComplete(zulrah, { 'kill:zulrah': 85 })).toBe(true);
     expect(contractDropTask(contractById('barrows')!).options[0]![0]!.items).toEqual(['kill:Barrows']);
-    expect(contractDropTask(contractById('corrupted-gauntlet')!).options[0]![0]!.items).toEqual(['kill:Corrupted Hunllef']);
+    expect(contractDropTask(contractById('corrupted-gauntlet')!).options[0]![0]!.items).toEqual(['kill:Corrupted Gauntlet']); // the LOOT source's name (owner 2026-11-19)
   });
   it('titles say what to do', () => {
     expect(contractById('zulrah')!.title).toBe('Kill Zulrah 85 times');
