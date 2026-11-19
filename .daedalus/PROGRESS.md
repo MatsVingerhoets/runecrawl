@@ -3,6 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-19 — Shield break via Retro Diffusion: prompt + cost posted, WAITING for the owner's OK (nothing spent)
+
+- Owner: "can you try to let rd make it". Start frame made for free: `scripts/shield-break-in.mjs` → `art/gen/shield_barrier_in.png` (my barrier, 64×64, black background to key out).
+- Proposed take: `rd_advanced_animation__custom_action`, 64×64, 8 frames, spritesheet, **$0.25** (checked; balance $4.22). Prompt in the chat / ticket `sys-15`.
+- After the OK: run the take, key black → transparent, play it in `/preview?fx=shield` in place of the coded shards (keep the coded standing barrier), show it live. One take per OK.
+
 ## 2026-11-19 — Shield: standing barrier + break animation built on the owner's idea, WAITING for his verdict
 
 - `boardFx.ts` (`shieldUp`, `auraAlpha`, `breakStep`, `auraBack`, kind `break`), `PixiBoard.tsx` (`scene.aura`, `drawDome`, `rimCells`, shards in `flashTicker`). Preview `/preview?fx=shield`.
