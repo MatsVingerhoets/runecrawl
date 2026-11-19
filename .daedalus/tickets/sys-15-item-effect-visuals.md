@@ -1,8 +1,8 @@
 ---
 title: Add board feedback for item effects
-status: todo
+status: doing
 created: 2026-10-01
-updated: 2026-10-20
+updated: 2026-11-19
 ---
 
 **Goal:** Item effects are visible on the board: blocks, reflections, reveals, relocations and gate unlocks each get a short Pixi effect.

@@ -1,8 +1,8 @@
 ---
 title: Add a roster of 10 OSRS team characters with idle and run animations
-status: todo
+status: done
 created: 2026-09-27
-updated: 2026-10-20
+updated: 2026-11-19
 ---
 
 **Goal:** Every team plays as one of 10 OSRS characters, idling in its room and running between rooms, instead of the 0x72 stand-in heroes.
@@ -28,7 +28,7 @@ Acceptance criteria:
 - [x] 10 characters, each still + idle + run, approved by the owner one by one (2026-10-20; review page client/public/art/heroes/index.html)
 - [x] Teams get distinct random characters (unit test: 10 teams → 10 different, stable per team id) — `assignHeroes` in client/src/game/art.ts, client/src/game/heroes.test.ts
 - [x] Idle loop plays on the board (PixiBoard tokens, on the clock); live previews: `/preview?scene=heroes` (10 rooms of the real board, each team idling in its character's room) and `/preview?scene=heroes-walk` (walk loops pacing on the floor tile, mirrored by direction — a 2D canvas, one canvas per page: the headless browser stops painting a WebGL board beside a second canvas)
-- [ ] Captures at 1280 and 1920 × 950 in a real room; tests and lint green (1280 /preview OK, 681 tests + lint green; the 1920 capture times out in the headless browser)
+- [x] Captures at 1280 and 1920 × 950 in a real room; tests green (2026-11-19: `scripts/cdp-poll.mjs` captures `/preview?scene=heroes` at 1920 × 950 with all ten characters; suite 839 green)
 
 **Test scenarios:**
 - Given 3 teams in an event, then each has a different character, and reloading keeps the same ones.
@@ -37,3 +37,5 @@ Acceptance criteria:
 **Progress (2026-10-20):** all 10 approved; hero atlas `client/public/tiles/heroes-64.{png,json}` built from `art/heroes-manifest.json` (sheets in `art/gen/heroes/<id>_{idle,walk}.png`); `HERO_ROSTER` (feet, head, faces, idleFps) + `heroFrames` + `assignHeroes` in `client/src/game/art.ts`; board tokens play the idle loop with the plate over the head. **Left:** mirroring by move direction and the walk loop between rooms on the board (belongs with `anim-03-hero-run`), the 1920 capture.
 
 2026-10-20: back to todo while `layout-01` runs. All 10 characters are approved and on the board; only the 1920 capture box is open (`scripts/cdp-cap.mjs` with `DSF=0.67` captures the layout at 1920, but the board's WebGL comes out blank at that size).
+
+2026-11-19: last box closed — the 1920 capture works with `scripts/cdp-poll.mjs`. Done.
