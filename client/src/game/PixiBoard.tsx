@@ -1762,7 +1762,7 @@ function shieldTexture(): Texture | null {
   return shieldTex;
 }
 
-/** The Shield breaking: Retro Diffusion's 8 frames (`art/gen/shield_glass_a_break_v1.png`, keyed like the barrier), cut
+/** The Shield breaking: Retro Diffusion's 8 frames (`art/gen/shield_glass_a_break_v2.png`, keyed like the barrier), cut
  * from their sheet. Null until loaded. */
 let breakTex: Texture[] | null = null, breakAsked = false;
 function breakTextures(): Texture[] | null {

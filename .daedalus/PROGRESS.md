@@ -3,6 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 (retake) — RD break take 2 for shield A installed ($0.25), WAITING for the owner's verdict
+
+- Owner on take 1 (sink + dissolve): "retake". Take 2, same start frame, job `2d210c8b`: `art/gen/shield_glass_a_break_v2.png` → `fx/shield_break_01.png`. Prompt: "a bubble of blue magic glass is hit and explodes: a bright white flash at its centre, then the whole bubble bursts apart at once into small blue glass shards that fly outward in all directions and fade away until nothing is left, on a plain black background" — plain positive wording, no "stays upright / fall" (those came with the sink). Result: white flash, outward shards, fades to nothing. Frame 2 turns the bubble rounder/tilted (RD did the same on the v1 break).
+- Live `/preview?fx=shield`; sheet `client/public/art/shield-glass-a-break-sheet-v2.png`; stills `client/public/art/shield-glass-a-break-live-v2.png` (the captures missed the flash frames — 0.9 s is short at 400 ms sampling). Take 1 kept at `art/gen/shield_glass_a_break_v1.png`. Balance $2.97; RD spent on this effect: $1.25.
+- Next on his verdict: record approval in ticket `sys-15`, ask whether rivals see a held Shield, then effect 2 (Mirror reflection). Free option if frame 2 bothers him: drop it from playback (skip one frame), no RD.
+
 ## 2026-11-20 (later still) — shield A installed + its RD break take 1 ($0.25), WAITING for the owner's verdict
 
 - Owner: "A is the best, no[w] create the break animation for A" (my reading of "not" = "now"). A (`art/gen/shield_glass_a_cracks_v1.png`, 64×80) is the standing barrier (`fx/shield_barrier_01.png`, key gamma 0.75 floor 40, `SHIELD_UP` 29); the `?shield=` trial switch is removed.
