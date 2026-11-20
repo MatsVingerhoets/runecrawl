@@ -3,6 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 — sys-15b reveal pulse: three RD stills made ($0.15), WAITING for the owner's pick
+
+- Owner: "alright lets try all of them". Stills (rd_lite, 64×64, on black): `art/gen/reveal_a_eye_v1.png` (golden eye with rays), `reveal_b_ring_v1.png` (pale gold ring with sparkles), `reveal_c_dust_v1.png` (golden dust swirl — reads as a lumpy pile, weakest). Side by side: `client/public/art/reveal-designs-v1.png`. Balance $2.271; sys-15b RD total $0.45.
+- Next: ONE `custom_action` animation ($0.25) from his pick, keyed like the others; then the mechanics (nothing built yet: the fog already fades a revealed room via `scene.fog.shows`; the pulse plays once over each newly revealed/scouted room, never on reload), preview switch, tests.
+
 ## 2026-11-20 — sys-15b teleport APPROVED ("i like the teleport"); next effect: reveal pulse
 
 - Owner: no arms-spread pose — "that will be more animations which i do not want" (no extra hero animations for effects).
