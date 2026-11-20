@@ -635,8 +635,8 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .log-line { display: flex; align-items: flex-start; gap: 6px; padding: 3px 4px 4px 6px; background: #1a1511; border-left: 3px solid #6b6258; }
 .log-line img { flex: none; margin-top: 2px; image-rendering: auto; }
 .log-body { display: flex; flex-direction: column; min-width: 0; }
-.log-meta { font-size: 16px; line-height: 1; white-space: nowrap; color: #8a7a5a; letter-spacing: 0.04em; text-transform: uppercase; }
-.log-text { font-size: 19px; line-height: 1.05; color: #e8d9b0; overflow-wrap: anywhere; }
+.log-meta { font-size: 14px; line-height: 1; white-space: nowrap; color: #8a7a5a; letter-spacing: 0.04em; text-transform: uppercase; }
+.log-text { font-size: 16px; line-height: 1.05; color: #e8d9b0; overflow-wrap: anywhere; }
 .log-got { border-left-color: #d0a048; }
 .log-got .log-tone { color: #d0a048; }
 .log-ours .log-text { color: #b9aa86; }

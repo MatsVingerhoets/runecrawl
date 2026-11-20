@@ -7,6 +7,7 @@
 
 - Owner: "yea this is better, i think we can close this." → `sys-15` done (effects 1–2); effects 3–5 moved to todo ticket `sys-15b-reveal-relocation-gate-effects`.
 - New ask: "a chat widget where all items that are gotten, or items used against us or by us. like a log that is scrollable." → ticket `item-log-widget` (doing). Built: `client/src/game/itemLog.ts` (`logLines`, `atBottom`, tested), `ItemLog.tsx`, styles at the end of `styles.css`, wired in `App.tsx` (left column under `TeamLegend`, `view.feed`) and in `LayoutScene.tsx` with `LOG_SAMPLE`. Preview `/preview?scene=layout`; captures `client/public/art/item-log-1920-v1.png`, `item-log-close-v1.png`. Full suite 861 green.
+- Owner 2026-11-20: "reduce the chat font size" → log text 19 → 16 px, header line 16 → 14 px (`.log-text`, `.log-meta` in `styles.css`); capture `client/public/art/item-log-close-v2.png`. Waiting for his verdict on the size.
 - Not done / to ask: seen only with sample lines (not a real game feed); scroll-follow behaviour is unit-tested, not tried by hand; history is capped by `rules.feed.size` (20 + 20). The rival-action toast at the top still shows as before.
 - Next on his verdict: tick the ticket, FEATURES row #38 → done. Then `sys-15b` or whatever he names.
 
