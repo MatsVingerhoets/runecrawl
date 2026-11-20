@@ -11,13 +11,14 @@ import { planRun, SCARAB, SCARAB_CLIP, SCARAB_FRAMES, CRITTER_FRAMES, scarabAt, 
 import { ENTRANCE_ROPE, MOTE_COLOR, SHAFT_COLOR, motesAt, shaftLight } from './entranceShaft';
 import { hasSpores, sporesAt } from './spores';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, SAND, TRICKLE_LOOK, type TrickleLook, type TrickleSource, type TrickleState } from './sandTrickle';
-import { WALL_TOP_ART, MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, SCONCE_ART, COBWEB_ART, cobwebParts, CRYSTAL_ART, crystalParts, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_FRAMES, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, EMBLEM_GLOWS, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
+import { WALL_TOP_ART, MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, SCONCE_ART, COBWEB_ART, cobwebParts, CRYSTAL_ART, crystalParts, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
 import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
 import shieldBarrierUrl from './fx/shield_barrier_01.png';
-import { auraAlpha, auraBack, blockStep, breakStep, SHIELD_COLOR, shieldUp, type BoardFx } from './boardFx';
+import shieldBreakUrl from './fx/shield_break_01.png';
+import { auraAlpha, auraBack, blockStep, BREAK_FRAMES, breakFrame, shieldUp, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
@@ -174,7 +175,7 @@ interface Scene {
   fx: Container;
   burst: BurstObj | null;
   /** sys-15: the item effects under way and every id already played (so a re-render never replays one) */
-  flashes: { fx: BoardFx; start: number; g: Graphics }[];
+  flashes: { fx: BoardFx; start: number; g: Graphics; s?: Sprite }[];
   /** The Shield's standing barrier: the team that shows it (own team, while it holds one), its drawing, and when each team's barrier last broke. */
   aura: { teamId: string | null; g: Sprite | null; broke: Map<string, number> };
   flashed: Set<string>;
@@ -1751,17 +1752,27 @@ let shieldTex: Texture | null = null, shieldAsked = false;
 function shieldTexture(): Texture | null {
   if (!shieldAsked) {
     shieldAsked = true;
-    // trial (owner 2026-11-19, choosing between RD's shield designs): `?shield=a…e` on the preview shows that take instead
-    const pick = /^[a-e]\d?$/.exec(new URLSearchParams(window.location.search).get('shield') ?? '')?.[0];
-    void Assets.load<Texture>(pick ? `/art/shield-magic-${pick}-keyed-v1.png` : shieldBarrierUrl).then((t) => { t.source.scaleMode = 'nearest'; shieldTex = t; }).catch(() => undefined);
+    void Assets.load<Texture>(shieldBarrierUrl).then((t) => { t.source.scaleMode = 'nearest'; shieldTex = t; }).catch(() => undefined);
   }
   return shieldTex;
 }
 
+/** The Shield breaking: Retro Diffusion's 8 frames (`art/gen/shield_break_rd_job7f62_v1.png`, keyed like the barrier), cut
+ * from their 4 × 2 sheet. Null until loaded. */
+let breakTex: Texture[] | null = null, breakAsked = false;
+function breakTextures(): Texture[] | null {
+  if (!breakAsked) {
+    breakAsked = true;
+    void Assets.load<Texture>(shieldBreakUrl).then((t) => {
+      t.source.scaleMode = 'nearest';
+      breakTex = Array.from({ length: BREAK_FRAMES }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * 64, Math.floor(i / 4) * 64, 64, 64) }));
+    }).catch(() => undefined);
+  }
+  return breakTex;
+}
+
 /** The barrier's box around a character standing at (x, y): centre and radii in world units. */
 const DOME = { up: 19, rx: 17, ry: 25 } as const;
-/** The break's shards: how many pieces the rim splits into, how far they fly and fall (world units). */
-const SHARDS = { n: 9, fly: 14, spread: 8, fall: 10 } as const;
 
 /** The barrier at rest: a faint fill, its rim and the light on its shoulder. */
 function drawDome(g: Graphics, cx: number, cy: number, rx: number, ry: number, color: number, alpha: number, fill = 0.22): void {
@@ -1790,23 +1801,14 @@ const flashTicker = (scene: Scene) => () => {
     const { color } = f.fx;
     f.g.clear();
     if (f.fx.kind === 'break') {
-      const step = breakStep(t, still);
-      if (!step) { f.g.destroy(); return false; }
-      if (!spot) return true;
-      const cx = Math.round(spot.x), cy = Math.round(spot.y) - DOME.up;
-      if (step.apart === 0) { // the hit: the barrier whole, lit white
-        drawDome(f.g, cx, cy, DOME.rx, DOME.ry, color, step.alpha);
-        if (step.flash > 0) pixelOval(f.g, cx, cy, DOME.rx, DOME.ry, 'fill', 0xffffff, 0.75 * step.flash);
-        return true;
-      }
-      // the rim in pieces: each piece keeps its shape and flies out along its own direction, then falls
-      for (const c of rimCells(DOME.rx, DOME.ry)) {
-        const piece = Math.floor(((Math.atan2(c.y + 0.5, c.x + 0.5) + Math.PI) / (Math.PI * 2)) * SHARDS.n) % SHARDS.n;
-        const dir = -Math.PI + ((piece + 0.5) / SHARDS.n) * Math.PI * 2, far = SHARDS.fly + SHARDS.spread * (0.5 + 0.5 * Math.sin(piece * 12.9898));
-        const dx = Math.round((Math.cos(dir) * far * step.apart) / FX_PIXEL), dy = Math.round((Math.sin(dir) * far * step.apart + SHARDS.fall * step.drop) / FX_PIXEL);
-        f.g.rect(cx + (c.x + dx) * FX_PIXEL, cy + (c.y + dy) * FX_PIXEL, FX_PIXEL, FX_PIXEL);
-      }
-      f.g.fill({ color, alpha: step.alpha });
+      const step = breakFrame(t, still), frames = breakTextures();
+      if (!step) { f.g.destroy(); f.s?.destroy(); return false; }
+      if (!spot || !frames) { if (f.s) f.s.visible = false; return true; }
+      if (!f.s || f.s.destroyed) { f.s = new Sprite(frames[0]!); f.s.anchor.set(0.5); scene.fx.addChild(f.s); }
+      f.s.visible = true;
+      f.s.texture = frames[step.frame]!;
+      f.s.alpha = step.alpha;
+      f.s.position.set(Math.round(spot.x), Math.round(spot.y) - DOME.up);
       return true;
     }
     const step = blockStep(t, still);

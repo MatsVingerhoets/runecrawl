@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_HIT_MS, BREAK_MS, blockStep, breakStep, feedFx, shieldUp } from './boardFx';
+import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, feedFx, shieldUp } from './boardFx';
 
 const entry = (id: string, over: Partial<FeedEntry>): FeedEntry => ({ id, at: '2026-11-19T10:00:00Z', kind: 'item', text: 't', mine: false, ...over });
 
@@ -51,21 +51,19 @@ describe('the Shield: standing barrier and its break (owner 2026-11-19)', () => 
     expect(shieldUp({ activeEffects: [fx('portal-anchor')] })).toBe(false);
     expect(shieldUp({})).toBe(false);
   });
-  it('breathes between 0.55 and 0.95, and rests under reduced motion', () => {
-    for (let t = 0; t < 5200; t += 130) { expect(auraAlpha(t)).toBeGreaterThanOrEqual(0.55 - 1e-9); expect(auraAlpha(t)).toBeLessThanOrEqual(0.95 + 1e-9); }
-    expect(auraAlpha(700, true)).toBe(0.75);
+  it('breathes between 0.8 and 1, and rests under reduced motion', () => {
+    for (let t = 0; t < 5200; t += 130) { expect(auraAlpha(t)).toBeGreaterThanOrEqual(0.8 - 1e-9); expect(auraAlpha(t)).toBeLessThanOrEqual(1 + 1e-9); }
+    expect(auraAlpha(700, true)).toBe(0.9);
   });
-  it('takes the hit whole, then flies apart, falls and fades', () => {
-    expect(breakStep(0)).toEqual({ flash: 1, apart: 0, drop: 0, alpha: 1 });
-    expect(breakStep(BREAK_HIT_MS - 1)!.apart).toBe(0);
-    const mid = breakStep(450)!, late = breakStep(850)!;
-    expect(mid.flash).toBe(0);
-    expect(mid.apart).toBeGreaterThan(0.6);
-    expect(late.apart).toBeGreaterThan(mid.apart);
-    expect(late.drop).toBeGreaterThan(mid.drop);
-    expect(late.alpha).toBeLessThan(0.15);
-    expect(breakStep(BREAK_MS)).toBeNull();
-    expect(breakStep(450, true)).toEqual({ flash: 0, apart: 0, drop: 0, alpha: 0.5 });
+  it("plays Retro Diffusion's break frame by frame, once, and only fades under reduced motion", () => {
+    expect(breakFrame(0)).toEqual({ frame: 0, alpha: 1 });
+    const seen = new Set<number>();
+    let last = -1;
+    for (let t = 0; t < BREAK_MS; t += 10) { const f = breakFrame(t)!.frame; expect(f).toBeGreaterThanOrEqual(last); last = f; seen.add(f); }
+    expect(seen.size).toBe(BREAK_FRAMES);
+    expect(breakFrame(BREAK_MS - 1)!.frame).toBe(BREAK_FRAMES - 1);
+    expect(breakFrame(BREAK_MS)).toBeNull();
+    expect(breakFrame(450, true)).toEqual({ frame: 0, alpha: 0.5 });
   });
   it('the standing barrier stays away after a break, then returns', () => {
     expect(auraBack(0)).toBe(0);

@@ -61,25 +61,19 @@ export const shieldUp = (view: Pick<TeamView, 'activeEffects'>): boolean => !!vi
 
 /** The standing barrier breathes slowly (alpha only, nothing moves); still under reduced motion. */
 export const AURA_PULSE_MS = 2600;
-export const auraAlpha = (now: number, still = false): number => (still ? 0.75 : 0.75 + 0.2 * Math.sin((now / AURA_PULSE_MS) * Math.PI * 2));
+export const auraAlpha = (now: number, still = false): number => (still ? 0.9 : 0.9 + 0.1 * Math.sin((now / AURA_PULSE_MS) * Math.PI * 2));
 
-/** How long the break shows, and how long the first hit holds the barrier whole before it flies apart. */
+/** How long the break shows. */
 export const BREAK_MS = 900;
-export const BREAK_HIT_MS = 120;
 /** After a break the standing barrier stays away this long, then comes back over `over` ms when another Shield is held. */
 export const AURA_BACK = { after: 600, over: 300 } as const;
 
-/**
- * The Shield breaking at `t` ms (null once over): a white hit on the whole barrier, then its rim flies apart in shards.
- *  - `flash`: the white hit; `apart`: how far the shards have flown (0 → 1, fast then slowing);
- *  - `drop`: how far they have fallen (0 → 1, slow then faster); `alpha`: the shards fading.
- * `still` (reduced motion): the barrier only fades where it stood.
- */
-export function breakStep(t: number, still = false): { flash: number; apart: number; drop: number; alpha: number } | null {
+/** Retro Diffusion's break animation: how many frames its sheet holds (4 × 2, 64 px each). */
+export const BREAK_FRAMES = 8;
+/** Which frame of the break shows at `t` ms (null once over), spread evenly over `BREAK_MS`. `still` (reduced motion): the whole barrier (frame 0) only fades. */
+export function breakFrame(t: number, still = false): { frame: number; alpha: number } | null {
   if (t < 0 || t >= BREAK_MS) return null;
-  if (still) return { flash: 0, apart: 0, drop: 0, alpha: 1 - t / BREAK_MS };
-  const q = Math.max(0, (t - BREAK_HIT_MS) / (BREAK_MS - BREAK_HIT_MS));
-  return { flash: Math.max(0, 1 - t / BREAK_HIT_MS), apart: 1 - (1 - q) * (1 - q), drop: q * q, alpha: 1 - q * q };
+  return still ? { frame: 0, alpha: 1 - t / BREAK_MS } : { frame: Math.min(BREAK_FRAMES - 1, Math.floor((t / BREAK_MS) * BREAK_FRAMES)), alpha: 1 };
 }
 
 /** The standing barrier's share of its alpha `since` ms after its team's last break (hidden, then back). */

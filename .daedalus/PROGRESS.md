@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 — RD barrier v1 + RD's own break are on the board, WAITING for the owner's verdict
+
+- Owner: "can you use the initial design of rd with your take and apply its break to it. i feel like you are missing alot of details here." → back to `art/gen/shield_barrier_rd_v1.png` as the standing barrier, and the saved RD break (`art/gen/shield_break_rd_job7f62_v1.png`, 8 frames) now plays in place of my coded shards. Nothing spent.
+- Details: `scripts/shield-barrier-key.mjs` got a `floor` (gamma 0.75, floor 55 for both files) so RD's cracks/bands/highlight stand out; breathing raised to 0.8–1 (`auraAlpha`). Code: `breakFrame` + `BREAK_FRAMES` in `boardFx.ts` (old `breakStep` and the shard drawing removed), `breakTextures()` + sprite per break in `PixiBoard.tsx` `flashTicker`. The `?shield=` trial switch is gone; the five design takes stay in `art/gen/` and `client/public/art/shield-magic-*` (D was liked "a bit bigger" before he went back to v1).
+- Checked live at 1280 (`client/public/art/shield-rd-barrier-break-live-v1.png`): barrier, RD's squashed frame 2, burst, gone, back. `boardFx.test.ts` 9 green, tsc clean; full suite NOT run.
+- Open for his verdict: frame 2 of RD's break turns the bubble sideways (RD's motion, left as is); the glass now veils the hero more. Rivals seeing a held Shield is still undecided. Then sys-15 effect 2 (Mirror reflection).
+
 ## 2026-11-19 (night, later) — owner picked shield D "a bit bigger"; two sizes shown, WAITING for which
 
 - Free resize, no RD: `scripts/shield-resize.mjs` (nearest neighbour) → 80 px (+25 %) and 90 px (+40 %) of `art/gen/shield_magic_d_wards_v1.png`. Live `/preview?fx=shield&shield=d2` (80) and `…&shield=d3` (90); strip `client/public/art/shield-magic-d-sizes-v3.png`. Both keep the hero's crown clear of the top shield.
