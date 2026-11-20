@@ -9,7 +9,7 @@ The rest of `sys-15-item-effect-visuals` (closed by the owner 2026-11-20 after t
 
 Acceptance criteria:
 - [ ] Reveal pulse on rooms revealed by intel (Clairvoyance, Ink, Footprints, compasses), approved by the owner
-- [ ] Teleport / relocation out-in (Random Teleport, Recall Stone, Smoke Bomb, Swap Stone), approved by the owner
+- [x] Teleport / relocation out-in (Random Teleport, Recall Stone, Smoke Bomb, Swap Stone), approved by the owner
 - [ ] Gate unlock (Key, Lockpick success/failure, Skeleton Key) on the gate sprite, approved by the owner
 - [ ] Each fires once per new feed entry / view change, never on reload, never in a room the viewer cannot see
 - [ ] Captures at 1280 and 1920 and at zoom 0.5× and 3×
@@ -17,3 +17,4 @@ Acceptance criteria:
 **Progress:**
 - 2026-11-20 — Teleport first (owner: "yes go ahead"). Mechanics built and tested, inert until `/art/fx/teleport_01.png` exists: a seen character that changes room with no corridor gets a flash where it left and one where it arrives (about 1 s in all), preview `/preview?fx=teleport`. Proposed to the owner, not sent: three RD stills of the flash ($0.15) — A "a tall column of violet magic light rising from a glowing rune circle on the floor, small sparks drifting upward", B "a tall spinning vortex of blue-white magic wind and tiny stars around an empty middle", C "a burst of purple magic smoke with bright sparks and small arcs of lightning", each "…, game spell effect, centered, on a plain black background" — then one animation from his pick ($0.25).
 - 2026-11-20 — Owner: "i would like to use osrs teleport animation for this" — the three flash designs dropped. Built from the OSRS Wiki teleport (reference in `art/ref/`): RD bubble still ($0.05) + one RD shrink animation ($0.25, first take kept) → `client/src/game/fx/teleport_01.png`. A see-through pink bubble closes around the character where it left, both shrink to a point, and the reverse where it arrives (~1.7 s). Live at `/preview?fx=teleport`; waiting for the owner's verdict.
+- 2026-11-20 — Teleport APPROVED by the owner ("i like the teleport"). No arms-spread pose: it would need more hero animations, which he does not want. Next: reveal pulse.

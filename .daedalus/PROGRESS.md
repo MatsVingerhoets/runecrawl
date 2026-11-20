@@ -3,6 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 — sys-15b teleport APPROVED ("i like the teleport"); next effect: reveal pulse
+
+- Owner: no arms-spread pose — "that will be more animations which i do not want" (no extra hero animations for effects).
+- Teleport criterion ticked in the ticket; ticket stays `doing` for the reveal pulse, then the gate unlock.
+
 ## 2026-11-20 — sys-15b teleport: OSRS-style bubble built and live, WAITING for the owner's verdict (RD spent $0.30)
 
 - Owner: "i would like to use osrs teleport animation for this" → the three proposed RD flash designs are dropped. Reference: OSRS Wiki `Teleport.gif` (`art/ref/osrs_teleport.gif`, frames in `art/ref/osrs_teleport_frames.png`, made with `scripts/gif-sheet.mjs`): a see-through pink-purple faceted bubble closes around the player and shrinks with the player inside to a point.
