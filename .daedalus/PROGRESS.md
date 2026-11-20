@@ -7,7 +7,7 @@
 
 - `item-log-widget` done; FEATURES #38 done. Final look checked at 1280 and 1920×950 (sample lines only; never seen with a real game feed).
 - Open offers to the owner, not asked for yet: a Rivals tab (quick filter), a Team tab (needs a server log), more history than 20 per kind (`rules.feed.size`), whether the top pop-up for rival actions should go now that the log exists.
-- Board: todo = `sys-15b-reveal-relocation-gate-effects`, `boss-reward-03-placement-badge`, `locked-rooms-01-rules`, `manual-upload-approval`, `keycloakify-login-theme`, `discord-bot` (LAST, owner 2026-11-19). Still undecided by the owner: do rivals see a held Shield / Mirror Charm?
+- Board: todo = `sys-15b-reveal-relocation-gate-effects`, `boss-reward-03-placement-badge`, `locked-rooms-01-rules`, `manual-upload-approval`, `keycloakify-login-theme`, `discord-bot` (LAST, owner 2026-11-19). DECIDED 2026-11-20: rivals do NOT see a held Shield / Mirror Charm (already how it works; checked: only the own view's `activeEffects` drives them, `TeamToken` has no protection data).
 
 ## 2026-11-20 — log tabs built (All / Items / Drops / Event), WAITING for the owner's verdict
 
