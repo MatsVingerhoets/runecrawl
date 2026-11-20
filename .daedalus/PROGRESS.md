@@ -3,6 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 — Shield effect APPROVED ("this looks good enough"); next = sys-15 effect 2 (Mirror), proposal posted, WAITING
+
+- Owner approved glass barrier A + RD break take 2. Recorded in ticket `sys-15`. Unused trial images removed (`shield-magic-*-keyed`, `shield-glass-*-keyed`); checked at 1920×950; full suite 855 green.
+- Lesson for the next effects: he wants RD-made effects (text prompt, 3–5 designs, pick, then the animation from the pick) — not coded ones. Portal Anchor block still uses the coded snap-up barrier (not raised by him).
+- Posted to the owner: effect 2 (Mirror reflection) plan = 3 RD designs of a mirror ward ($0.15), then one RD animation from his pick ($0.25). Nothing sent; waiting for his OK. Still undecided: do rivals see a held Shield?
+
 ## 2026-11-20 (retake) — RD break take 2 for shield A installed ($0.25), WAITING for the owner's verdict
 
 - Owner on take 1 (sink + dissolve): "retake". Take 2, same start frame, job `2d210c8b`: `art/gen/shield_glass_a_break_v2.png` → `fx/shield_break_01.png`. Prompt: "a bubble of blue magic glass is hit and explodes: a bright white flash at its centre, then the whole bubble bursts apart at once into small blue glass shards that fly outward in all directions and fade away until nothing is left, on a plain black background" — plain positive wording, no "stays upright / fall" (those came with the sink). Result: white flash, outward shards, fades to nothing. Frame 2 turns the bubble rounder/tilted (RD did the same on the v1 break).
