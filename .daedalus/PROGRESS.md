@@ -3,6 +3,14 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 — Mirror reflect: RD animation take 1 ($0.25) installed, WAITING for the owner's verdict (float + reflect)
+
+- Owner on the floating mirror + my reflect idea: "yes try it". Sent `rd_advanced_animation__custom_action`, 64×64, 8 frames, sheet, start frame `art/gen/mirror_reflect_in.png` (the floating mirror on a CLEAR canvas — transparency is kept, no keying needed), job `706603f2` → `art/gen/mirror_reflect_v1.png` → `client/src/game/fx/mirror_reflect_01.png`. Prompt in ticket `sys-15`. Balance $2.72; RD spent on sys-15: $1.50.
+- Result: mirror → white flash → rays → shards fading (last frame has a few specks, gone when the effect ends).
+- Code: `BoardFx.kind 'reflect'` (`feedFx`: outcome `reflected` → on `onTeam`, `MIRROR_COLOR`), `reflectTextures()` + reflect branch in `flashTicker`; it flashes where the mirror floated (own team) or at the character's side (rival, `MIRROR_REST`); the floating mirror stays hidden `BREAK_MS + 600` after (`scene.mirror.spent`). Preview `/preview?fx=reflect`. Full suite 858 green.
+- NOT done: the mirror does not "swing to the front" first — it flashes where it is. Not yet seen in a real two-team game. Open: rivals seeing held Shield / Mirror (own team only today).
+- Next after his verdict: sys-15 effect 3 (see the ticket's list).
+
 ## 2026-11-20 — held Mirror Charm floats around the hero (owner's idea), built free, WAITING for his verdict
 
 - Owner asked what happens with Mirror + Shield both held (answer from `shared/src/game/hostile.ts`: one protection per hit, order Anchor → Mirror → Shield; Mirror ignores traps/relocations), then: "maybe we can have a mirror float alongside and around the char?"

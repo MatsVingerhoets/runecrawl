@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, MIRROR_ORBIT, mirrorOrbit, mirrorUp, feedFx, shieldUp } from './boardFx';
+import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, MIRROR_COLOR, MIRROR_ORBIT, mirrorOrbit, mirrorUp, feedFx, shieldUp } from './boardFx';
 
 const entry = (id: string, over: Partial<FeedEntry>): FeedEntry => ({ id, at: '2026-11-19T10:00:00Z', kind: 'item', text: 't', mine: false, ...over });
 
@@ -15,6 +15,9 @@ describe('feedFx (sys-15: which new feed entries play on the board)', () => {
       { id: 'a', kind: 'break', teamId: 'me', color: BLOCK_COLOR['blocked:shield'] },
       { id: 'c', kind: 'block', teamId: 'blue', color: BLOCK_COLOR['blocked:portal-anchor'] },
     ]);
+  });
+  it("a reflection plays on the team whose Mirror Charm sent the item back", () => {
+    expect(feedFx([entry('r', { outcome: 'reflected', onTeam: 'blue', mine: true })], new Set())).toEqual([{ id: 'r', kind: 'reflect', teamId: 'blue', color: MIRROR_COLOR }]);
   });
   it('plays each entry once and nothing on a reload (every id already seen)', () => {
     expect(feedFx(feed, new Set(['a']))).toEqual([{ id: 'c', kind: 'block', teamId: 'blue', color: BLOCK_COLOR['blocked:portal-anchor'] }]);

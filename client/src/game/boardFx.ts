@@ -9,8 +9,9 @@ export interface BoardFx {
   /** Unique per effect: the board plays each id once. */
   id: string;
   /** Effect 1 (sys-15): a protection stopped a hostile item. `block`: a barrier snaps up and fades (Portal Anchor).
-   * `break`: the Shield's standing barrier takes the hit and shatters (owner 2026-11-19). */
-  kind: 'block' | 'break';
+   * `break`: the Shield's standing barrier takes the hit and shatters (owner 2026-11-19).
+   * `reflect`: the Mirror Charm sent a hostile item back — the floating mirror flashes and is gone (owner 2026-11-20). */
+  kind: 'block' | 'break' | 'reflect';
   /** The team whose character shows it. The board draws it only while that character is in sight (never a ghost). */
   teamId: string;
   color: number;
@@ -19,6 +20,9 @@ export interface BoardFx {
 /** The protections' own colours: the Shield's blue steel, the Portal Anchor's violet (their item icons). */
 export const BLOCK_COLOR: Record<string, number> = { 'blocked:shield': 0x5aa8ff, 'blocked:portal-anchor': 0xb07cff };
 
+/** The Mirror Charm's silver-violet (its item icon). */
+export const MIRROR_COLOR = 0xc9b8ff;
+
 /**
  * The effects of the feed entries that are new since `seen` (ids). Unlike the toast, the team's own uses count too: the
  * caster watches their item bounce off. An entry without a team to show it on (`onTeam`) plays nothing. On the first
@@ -26,8 +30,8 @@ export const BLOCK_COLOR: Record<string, number> = { 'blocked:shield': 0x5aa8ff,
  */
 export function feedFx(feed: readonly FeedEntry[], seen: ReadonlySet<string>): BoardFx[] {
   return feed
-    .filter((e) => !seen.has(e.id) && e.kind === 'item' && !!e.onTeam && e.outcome !== undefined && BLOCK_COLOR[e.outcome] !== undefined)
-    .map((e) => ({ id: e.id, kind: e.outcome === 'blocked:shield' ? ('break' as const) : ('block' as const), teamId: e.onTeam!, color: BLOCK_COLOR[e.outcome!]! }))
+    .filter((e) => !seen.has(e.id) && e.kind === 'item' && !!e.onTeam && e.outcome !== undefined && (e.outcome === 'reflected' || BLOCK_COLOR[e.outcome] !== undefined))
+    .map((e) => ({ id: e.id, kind: e.outcome === 'reflected' ? ('reflect' as const) : e.outcome === 'blocked:shield' ? ('break' as const) : ('block' as const), teamId: e.onTeam!, color: BLOCK_COLOR[e.outcome!] ?? MIRROR_COLOR }))
     .reverse(); // the feed is newest first: play in the order things happened
 }
 

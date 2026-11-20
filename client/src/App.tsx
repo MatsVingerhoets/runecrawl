@@ -131,13 +131,13 @@ export function App() {
   useEffect(() => {
     const kind = import.meta.env.DEV && window.location.pathname === '/preview' ? new URLSearchParams(window.location.search).get('fx') : null;
     if (!kind || kind === 'mirror' || kind === 'both') return; // `fx=mirror` / `fx=both`: the held Mirror Charm floats (with the Shield standing); nothing fires
-    const shield = kind !== 'anchor';
+    const reflect = kind === 'reflect', shield = kind !== 'anchor'; // `fx=reflect`: the floating Mirror Charm flashes every 4 s and a new one is back 1.6 s later
     const color = BLOCK_COLOR[shield ? 'blocked:shield' : 'blocked:portal-anchor']!;
     let n = 0, back: ReturnType<typeof setTimeout> | undefined;
     const fire = () => {
       n++;
       (window as unknown as { __fxN: number }).__fxN = n;
-      setPreviewFx(['me', 'other'].map((teamId) => ({ id: `preview-${n}-${teamId}`, kind: shield ? ('break' as const) : ('block' as const), teamId, color })));
+      setPreviewFx(['me', 'other'].map((teamId) => ({ id: `preview-${n}-${teamId}`, kind: reflect ? ('reflect' as const) : shield ? ('break' as const) : ('block' as const), teamId, color })));
       if (shield) { setPreviewShield(false); back = setTimeout(() => setPreviewShield(true), 1600); }
     };
     const first = setTimeout(fire, shield ? 2500 : 600), loop = setInterval(fire, shield ? 4000 : 2400);
@@ -447,7 +447,7 @@ export function App() {
     const themeRaw = new URLSearchParams(window.location.search).get('theme'), themeParam = themeRaw === 'toa' || themeRaw === 'cox' || themeRaw === 'tob' ? themeRaw : null;
     const themed = themeParam ? { ...pooled, board: { ...pooled.board, labyrinths: pooled.board.labyrinths.map((l): typeof l => ({ ...l, theme: themeParam })) } } : pooled;
     const doored = unlocked ? { ...themed, edges: themed.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : themed;
-    const fxParam = new URLSearchParams(window.location.search).get('fx'), held = [...(fxParam === 'both' || (fxParam === 'shield' && previewShield) ? ['shield'] : []), ...(fxParam === 'both' || fxParam === 'mirror' ? ['mirror-charm'] : [])];
+    const fxParam = new URLSearchParams(window.location.search).get('fx'), held = [...(fxParam === 'both' || (fxParam === 'shield' && previewShield) ? ['shield'] : []), ...(fxParam === 'both' || fxParam === 'mirror' || (fxParam === 'reflect' && previewShield) ? ['mirror-charm'] : [])];
     const view = held.length ? { ...doored, activeEffects: SAMPLE_EFFECTS.filter((e) => held.includes(e.icon)) } : doored; // sys-15: the Shield's standing barrier, the floating Mirror Charm
     // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures
     const itemsParam = new URLSearchParams(window.location.search).get('items');
