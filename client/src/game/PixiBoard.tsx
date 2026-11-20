@@ -177,12 +177,12 @@ interface Scene {
   fx: Container;
   burst: BurstObj | null;
   /** sys-15: the item effects under way and every id already played (so a re-render never replays one) */
-  flashes: { fx: BoardFx; start: number; g: Graphics; s?: Sprite; at?: { x: number; y: number } }[];
+  flashes: { fx: BoardFx; start: number; g: Graphics; s?: Sprite; at?: { x: number; y: number; front: boolean } }[];
   /** The Shield's standing barrier: the team that shows it (own team, while it holds one), its drawing, and when each team's barrier last broke. */
   aura: { teamId: string | null; g: Sprite | null; broke: Map<string, number> };
   /** The Mirror Charm floating around the own character while the team holds one: its sprite, and the holder under the
    * tokens it moves into on the far half of its ring (rebuilt with every redraw). */
-  mirror: { teamId: string | null; s: Sprite | null; back: Container | null; at: { x: number; y: number }; spent: Map<string, number> };
+  mirror: { teamId: string | null; s: Sprite | null; back: Container | null; at: { x: number; y: number; front: boolean; teamId: string; when: number } | null; spent: Map<string, number> };
   flashed: Set<string>;
 }
 
@@ -624,7 +624,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set(), aura: { teamId: null, g: null, broke: new Map() }, mirror: { teamId: null, s: null, back: null, at: { x: MIRROR_REST.x, y: MIRROR_REST.y }, spent: new Map() } };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set(), aura: { teamId: null, g: null, broke: new Map() }, mirror: { teamId: null, s: null, back: null, at: null, spent: new Map() } };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -1797,6 +1797,9 @@ function mirrorTexture(): Texture | null {
 const MIRROR_UP = 22;
 /** Where a mirror flashes when it was not seen floating (a rival's): at the character's side, in front. */
 const MIRROR_REST = { x: 22, y: 0 } as const;
+/** How long ago the floating mirror may have last been seen for its reflect to flash at that spot (the view that spends
+ * the charm and the feed entry that tells of it arrive together, a redraw apart). */
+const MIRROR_SEEN_MS = 2000;
 /** The Mirror Charm reflecting: Retro Diffusion's 8 frames from the floating mirror (`art/gen/mirror_reflect_v1.png`), 64 px
  * each, 4 per row. Null until loaded. */
 let reflectTex: Texture[] | null = null, reflectAsked = false;
@@ -1841,8 +1844,8 @@ const flashTicker = (scene: Scene) => () => {
     if (!m.s || m.s.destroyed) { m.s = new Sprite(mtex); m.s.anchor.set(0.5); }
     const at = mirrorOrbit(now, still, !!own), home = at.front || !m.back || m.back.destroyed ? scene.fx : m.back;
     if (m.s.parent !== home) home.addChild(m.s);
-    m.at = { x: at.x, y: at.y };
     m.s.visible = now - (m.spent.get(m.teamId!) ?? -Infinity) > BREAK_MS + 600; // a second charm appears a moment after the first one's flash
+    if (m.s.visible) m.at = { ...at, teamId: m.teamId!, when: now }; // where it was last seen: its reflect flashes there (the charm is already spent when the news arrives)
     m.s.position.set(Math.round(holder.x) + at.x, Math.round(holder.y) - MIRROR_UP + at.y);
   } else if (m.s && !m.s.destroyed) m.s.visible = false;
   if (!scene.flashes.length) return;
@@ -1854,8 +1857,12 @@ const flashTicker = (scene: Scene) => () => {
       const step = breakFrame(t, still), frames = reflectTextures();
       if (!step) { f.g.destroy(); f.s?.destroy(); return false; }
       if (!spot || !frames) { if (f.s) f.s.visible = false; return true; }
-      f.at ??= f.fx.teamId === scene.mirror.teamId ? { ...scene.mirror.at } : { ...MIRROR_REST };
-      if (!f.s || f.s.destroyed) { f.s = new Sprite(frames[0]!); f.s.anchor.set(0.5); scene.fx.addChild(f.s); }
+      // where the mirror was last seen floating, if that was this team's and only a moment ago; else the character's side
+      const seen = scene.mirror.at;
+      f.at ??= seen && seen.teamId === f.fx.teamId && f.start - seen.when < MIRROR_SEEN_MS ? { x: seen.x, y: seen.y, front: seen.front } : { ...MIRROR_REST, front: true };
+      if (!f.s || f.s.destroyed) { f.s = new Sprite(frames[0]!); f.s.anchor.set(0.5); }
+      const home = f.at.front || !scene.mirror.back || scene.mirror.back.destroyed ? scene.fx : scene.mirror.back; // behind the character if the mirror was
+      if (f.s.parent !== home) home.addChild(f.s);
       f.s.visible = true;
       f.s.texture = frames[step.frame]!;
       f.s.alpha = step.alpha;

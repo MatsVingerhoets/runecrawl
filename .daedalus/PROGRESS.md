@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 — reflect "teleports before crashing" FIXED (owner: "the animation itself is cool"), WAITING for his re-check
+
+- Cause (measured in the page via `window.__rc.scene`): the charm is spent in the same update that brings the feed entry, so `scene.mirror.teamId` was already null when the flash started and it fell back to the side spot (`MIRROR_REST`) — mirror at 350,418, flash at 358,413.
+- Fix (`PixiBoard.tsx`): `scene.mirror.at` now remembers where the mirror was last SEEN (position, front/back, team, time); the flash starts there if that was ≤ `MIRROR_SEEN_MS` (2 s) ago, and plays behind the character when the mirror was behind. Measured after: mirror 349,418 → flash 349,418, no empty frame between.
+- Not measured: a reflect while the mirror is on the far half (code path only). boardFx tests 12 green, tsc + eslint clean.
+- The RD reflect animation (take 1) is approved in look ("cool"). Next after his re-check: record effect 2 approved in ticket `sys-15`, then effect 3 from the ticket's list. Open: rivals seeing held Shield / Mirror.
+
 ## 2026-11-20 — Mirror reflect: RD animation take 1 ($0.25) installed, WAITING for the owner's verdict (float + reflect)
 
 - Owner on the floating mirror + my reflect idea: "yes try it". Sent `rd_advanced_animation__custom_action`, 64×64, 8 frames, sheet, start frame `art/gen/mirror_reflect_in.png` (the floating mirror on a CLEAR canvas — transparency is kept, no keying needed), job `706603f2` → `art/gen/mirror_reflect_v1.png` → `client/src/game/fx/mirror_reflect_01.png`. Prompt in ticket `sys-15`. Balance $2.72; RD spent on sys-15: $1.50.
