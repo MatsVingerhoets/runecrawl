@@ -9,6 +9,7 @@ import { Hotbar } from './game/Hotbar';
 import { ContractCard, HudSide, TaskPlaque, useHudScale } from './game/Hud';
 import { ActiveEffectsCard } from './game/TeamPanel';
 import { TeamLegend } from './game/TeamLegend';
+import { ItemLog } from './game/ItemLog';
 import { EventCard, RulesModal } from './game/EventCard';
 import { hereAction } from './game/hud';
 import { BLOCK_COLOR, feedFx, type BoardFx } from './game/boardFx';
@@ -563,7 +564,7 @@ export function App() {
         <>
           {game.event && view && (
             <div className="play3-grid"> {/* layout-01: teams left, board middle, event / task / effects right, the hotbar across the bottom */}
-              <aside className="play3-left"><TeamLegend teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} shown={legendShown} /></aside>
+              <aside className="play3-left"><TeamLegend teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} shown={legendShown} /><ItemLog feed={view.feed ?? []} /></aside> {/* item-log-widget: the scrollable item log under the teams */}
               <div className="play3-mid">
                 <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} fx={boardFx} burst={chestFind.burst} onBurst={chestFind.onBurst} onMove={onBoardMove} onHere={onHere} targetMode={targetMode ?? portalMode} onTarget={portalMode ? setPortalPick : onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers onShown={setLegendShown} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} /> {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
               </div>

@@ -57,3 +57,4 @@
 |---|---------|--------|-------|
 | 24 | In-app board editor | planned | |
 | 25 | Stats, timeline, past events | planned | |
+| 38 | Item log (chat-style) | in progress | Owner 2026-11-20: scrollable log of items got, used and used on the team, under the team list (`item-log-widget`); built, awaiting his verdict |

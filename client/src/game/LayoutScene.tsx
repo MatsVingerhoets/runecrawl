@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { TASK_POOL, type ActiveEffect, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { TASK_POOL, type ActiveEffect, type FeedEntry, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { EventCard, RulesModal } from './EventCard';
 import { Hotbar } from './Hotbar';
 import { ContractCard, HudSide, TaskPlaque, useHudScale } from './Hud';
 import { PixiBoard } from './PixiBoard';
 import { ActiveEffectsCard } from './TeamPanel';
 import { TeamLegend } from './TeamLegend';
+import { ItemLog } from './ItemLog';
 
 /**
  * Dev-only `/preview?scene=layout` (FEATURES #36, owner 2026-10-20): the mockup of the three-column play screen from the
@@ -62,6 +63,22 @@ const SAMPLES = {
     drops: [{ item: 'Tyrannical ring', quantity: 1, by: 'TheMatss', at: STARTS }, { item: 'Venenatis spiderling', quantity: 1, by: 'Woox', at: STARTS }],
   },
 };
+/** item-log-widget: a sample afternoon for the log — items got, used and used on the team, in the feed's own wording (newest first). */
+const LOG_SAMPLE: FeedEntry[] = ([
+  ['reward', true, 'lucky-coin', 'Mats took a Lucky Coin from the Buff pool.', 1],
+  ['item', false, 'curse-of-burden', 'Team Green used a Curse of Burden on you: your Shield blocked it.', 4],
+  ['item', true, 'thiefs-hand', "Durial321 used a Thief's Hand on Team Blue: you took their Smoke Bomb.", 9],
+  ['reward', true, 'rune:vault', 'A rune dropped with the loot: a Vault Rune.', 16],
+  ['item', false, 'random-teleport', 'A rival team used a Random Teleport on you: it worked.', 31],
+  ['item', true, 'shield', 'Lynx Titan used a Shield.', 44],
+  ['reward', true, 'shield', 'Lynx Titan took a Shield from the Buff pool.', 45],
+  ['item', false, 'thiefs-hand', "Team Green used a Thief's Hand on you: your Mirror Charm sent it back — you took their Cloak of Invisibility.", 62],
+  ['reward', true, 'mirror-charm', 'Your team left before choosing: the reward from the Buff pool was a Mirror Charm.', 95],
+  ['item', true, 'clairvoyance', 'Mats used a Clairvoyance.', 130],
+  ['reward', true, 'clairvoyance', 'Mats took a Clairvoyance from treasure.', 131],
+  ['reward', true, 'cloak', 'Durial321 took a Cloak of Invisibility the Scavenger Bag found.', 200],
+] as const).map(([kind, mine, item, text, min], i) => ({ id: `log-${i}`, at: new Date(Date.now() - min * 60_000).toISOString(), kind, mine, item, text }));
+
 const taskView = (view: TeamView): TeamView => {
   const key = new URLSearchParams(window.location.search).get('boss') ?? 'vorkath';
   // task-pool-02: `&pool=<id>` shows any pool task (e.g. gwd#1, raids#1, mwt#1) on the card, nothing collected yet
@@ -95,7 +112,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
         </nav>
       </header>
       <div className="play3-grid">
-        <aside className="play3-left"><TeamLegend teams={all} myTeamId="me" shown={shown} /></aside>
+        <aside className="play3-left"><TeamLegend teams={all} myTeamId="me" shown={shown} /><ItemLog feed={LOG_SAMPLE} /></aside>
         <div className="play3-mid">
           <PixiBoard view={view} teams={all} myTeamId="me" onShown={setShown} onMove={() => undefined} />
         </div>

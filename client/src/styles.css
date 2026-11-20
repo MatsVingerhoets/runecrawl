@@ -624,3 +624,21 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 
 /* admin, debug: a Dink message as received (owner 2026-11-17) */
 .dink-raw { max-width: 60rem; max-height: 24rem; overflow: auto; margin: 0.3rem 0; padding: 0.5rem; background: #0f0b08; font-size: 12px; line-height: 1.35; white-space: pre-wrap; word-break: break-word; }
+/* item-log-widget (owner 2026-11-20): the chat-style item log under the team list — the HUD's dark plate, its own scroll,
+   one line per item with a 3-px mark by kind: brass = got, iron = the team used it, red = used against the team */
+.play3-left > .item-log { flex: 1 1 0; min-height: 8rem; display: flex; flex-direction: column; padding: 6px 4px 6px 10px; }
+.item-log h3 { margin-right: 6px; }
+.item-log ol { flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0; padding: 0 4px 0 0; list-style: none; display: flex; flex-direction: column; gap: 6px; outline: none; scrollbar-width: thin; scrollbar-color: #5a2d0c #15110d; }
+.item-log ol::-webkit-scrollbar { width: 8px; }
+.item-log ol::-webkit-scrollbar-track { background: #15110d; }
+.item-log ol::-webkit-scrollbar-thumb { background: #5a2d0c; border: 1px solid #0f0b08; }
+.log-line { display: flex; align-items: flex-start; gap: 6px; padding: 3px 4px 4px 6px; background: #1a1511; border-left: 3px solid #6b6258; }
+.log-line img { flex: none; margin-top: 2px; image-rendering: auto; }
+.log-body { display: flex; flex-direction: column; min-width: 0; }
+.log-meta { font-size: 16px; line-height: 1; white-space: nowrap; color: #8a7a5a; letter-spacing: 0.04em; text-transform: uppercase; }
+.log-text { font-size: 19px; line-height: 1.05; color: #e8d9b0; overflow-wrap: anywhere; }
+.log-got { border-left-color: #d0a048; }
+.log-got .log-tone { color: #d0a048; }
+.log-ours .log-text { color: #b9aa86; }
+.log-against { border-left-color: #ff7b5c; background: #231512; }
+.log-against .log-tone { color: #ff7b5c; }

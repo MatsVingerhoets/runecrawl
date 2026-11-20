@@ -1,8 +1,8 @@
 ---
 title: Add board feedback for item effects
-status: doing
+status: done
 created: 2026-10-01
-updated: 2026-11-19
+updated: 2026-11-20
 ---
 
 **Goal:** Item effects are visible on the board: blocks, reflections, reveals, relocations and gate unlocks each get a short Pixi effect.
@@ -55,3 +55,4 @@ Acceptance criteria:
 - 2026-11-20 — Owner's idea for effect 2: "maybe we can have a mirror float alongside and around the char?" **Built for his verdict (no RD spend):** while the own team holds a Mirror Charm, the item's own icon at half size circles the character — in front on the near half, behind on the far half, a wider ring outside the glass when the Shield stands too. Preview `/preview?fx=mirror`, `/preview?fx=both`. The reflect moment is not built yet.
 - 2026-11-20 — Owner: "yes try it" (the reflect flash). **Effect 2 built, waiting for his verdict:** RD animation take 1 ($0.25, `custom_action`, 64×64, 8 frames, from the floating mirror on a clear canvas), prompt "a small silver hand mirror reflects a spell: its glass flashes bright white and a burst of white and violet light rays shoots out of it in all directions, then the mirror breaks apart into small glittering silver shards that fly outward and fade away until nothing is left". Plays on the team whose Mirror Charm reflected (feed outcome `reflected`), where the mirror floated; 0.9 s. Preview `/preview?fx=reflect`. Full suite 858 green. RD spent on sys-15 so far: $1.50.
 - 2026-11-20 — Owner on effect 2: "the mirror teleports before crashing, the animation itself is cool." Fixed: the flash now starts where the mirror was last seen floating (it used the side spot, because the charm is already spent when the feed entry arrives); measured in the page, same pixel. Waiting for his re-check.
+- 2026-11-20 — **Effect 2 (Mirror Charm: floats while held, RD flash when it reflects) APPROVED: "yea this is better, i think we can close this."** Closed on the owner's word with effects 1–2 done. Effects 3–5 (reveal pulse, relocation, gate unlock) were not built: moved to `sys-15b-reveal-relocation-gate-effects` (todo). Unticked boxes above apply to those; zoom 0.5×/3× captures were never taken.

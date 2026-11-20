@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 — sys-15 CLOSED by the owner; item log widget built, WAITING for his verdict
+
+- Owner: "yea this is better, i think we can close this." → `sys-15` done (effects 1–2); effects 3–5 moved to todo ticket `sys-15b-reveal-relocation-gate-effects`.
+- New ask: "a chat widget where all items that are gotten, or items used against us or by us. like a log that is scrollable." → ticket `item-log-widget` (doing). Built: `client/src/game/itemLog.ts` (`logLines`, `atBottom`, tested), `ItemLog.tsx`, styles at the end of `styles.css`, wired in `App.tsx` (left column under `TeamLegend`, `view.feed`) and in `LayoutScene.tsx` with `LOG_SAMPLE`. Preview `/preview?scene=layout`; captures `client/public/art/item-log-1920-v1.png`, `item-log-close-v1.png`. Full suite 861 green.
+- Not done / to ask: seen only with sample lines (not a real game feed); scroll-follow behaviour is unit-tested, not tried by hand; history is capped by `rules.feed.size` (20 + 20). The rival-action toast at the top still shows as before.
+- Next on his verdict: tick the ticket, FEATURES row #38 → done. Then `sys-15b` or whatever he names.
+
 ## 2026-11-20 — reflect "teleports before crashing" FIXED (owner: "the animation itself is cool"), WAITING for his re-check
 
 - Cause (measured in the page via `window.__rc.scene`): the charm is spent in the same update that brings the feed entry, so `scene.mirror.teamId` was already null when the flash started and it fell back to the side spot (`MIRROR_REST`) — mirror at 350,418, flash at 358,413.
