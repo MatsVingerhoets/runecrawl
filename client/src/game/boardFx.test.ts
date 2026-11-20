@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, MIRROR_COLOR, MIRROR_ORBIT, mirrorOrbit, mirrorUp, feedFx, shieldUp } from './boardFx';
+import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, MIRROR_COLOR, MIRROR_ORBIT, mirrorOrbit, mirrorUp, PORT, portStep, teleported, feedFx, shieldUp } from './boardFx';
 
 const entry = (id: string, over: Partial<FeedEntry>): FeedEntry => ({ id, at: '2026-11-19T10:00:00Z', kind: 'item', text: 't', mine: false, ...over });
 
@@ -91,5 +91,20 @@ describe('the Shield: standing barrier and its break (owner 2026-11-19)', () => 
     expect(auraBack(AURA_BACK.after)).toBe(0);
     expect(auraBack(AURA_BACK.after + AURA_BACK.over)).toBe(1);
     expect(auraBack(5000)).toBe(1);
+  });
+  it('a teleport is a room change with no corridor, never a first sighting or a walk', () => {
+    expect(teleported('a', 'c', false)).toBe(true);
+    expect(teleported('a', 'b', true)).toBe(false);
+    expect(teleported('a', 'a', false)).toBe(false);
+    expect(teleported(undefined, 'c', false)).toBe(false);
+  });
+  it('the teleport flashes where the character left, then where it arrives; the character shows under the second flash', () => {
+    expect(portStep(0)).toEqual({ phase: 'out', frame: 0, hero: false });
+    expect(portStep(PORT.outMs - 1)).toMatchObject({ phase: 'out', frame: BREAK_FRAMES - 1, hero: false });
+    expect(portStep(PORT.outMs)).toEqual({ phase: 'in', frame: 0, hero: false });
+    const shown = Array.from({ length: PORT.inMs }, (_, i) => portStep(PORT.outMs + i)!).find((p) => p.hero)!;
+    expect(shown.frame).toBe(PORT.heroAt);
+    expect(portStep(PORT.outMs + PORT.inMs - 1)).toMatchObject({ phase: 'in', frame: BREAK_FRAMES - 1, hero: true });
+    expect(portStep(PORT.outMs + PORT.inMs)).toBeNull();
   });
 });

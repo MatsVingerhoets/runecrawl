@@ -3,6 +3,15 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 — sys-15b started: teleport mechanics built (inert until its art exists); RD designs proposed, WAITING for the owner's OK (nothing spent)
+
+- Owner asked what `sys-15b` is, then "yes go ahead" to starting with the teleport. Ticket → doing.
+- Today a teleported character simply appears in the new room (a walk to a corridor neighbour already runs; Smoke Bomb goes to the previous room, so it runs too).
+- Built: `teleported`, `PORT`, `portStep` in `boardFx.ts` (tested); in `PixiBoard.tsx` the draw starts a port when a seen character changes room with no corridor (`scene.ports`), `flashTicker` plays the flash at the old spot then the new one and shows the character from frame 3 of the second flash. Art is loaded from `/art/fx/teleport_01.png` (8 frames of 64 px, 4 per row) — the file does NOT exist yet, so nothing plays in the game. Preview `/preview?fx=teleport` (own hero hops between `sewers-1-1` and `sewers-0-0` every 3 s).
+- Verified privately with a stand-in sheet (removed again), measured in the page: hero hidden → flash at 128,205 (old spot) → flash at 336,413 (new spot) → hero shown 200 ms into it → done after ~1 s. boardFx tests 14 green, tsc + eslint clean; full suite not rerun.
+- Asked the owner: 3 RD still designs of the teleport flash (text only, `rd_lite__default`, 64×64, black background, $0.15), then ONE `custom_action` animation from his pick ($0.25). Prompts in the chat / ticket.
+- After the art: key it (`scripts/shield-barrier-key.mjs`), save as `client/public/art/fx/teleport_01.png` (or move the load to an import like the other fx), show live, get his verdict; then reveal pulse, then gate unlock.
+
 ## 2026-11-20 — item log APPROVED ("thats pretty clean"), ticket closed; nothing in doing
 
 - `item-log-widget` done; FEATURES #38 done. Final look checked at 1280 and 1920×950 (sample lines only; never seen with a real game feed).

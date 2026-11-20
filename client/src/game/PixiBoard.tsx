@@ -20,7 +20,7 @@ import shieldBarrierUrl from './fx/shield_barrier_01.png';
 import shieldBreakUrl from './fx/shield_break_01.png';
 import mirrorFloatUrl from './fx/mirror_float_01.png';
 import mirrorReflectUrl from './fx/mirror_reflect_01.png';
-import { auraAlpha, auraBack, blockStep, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, shieldUp, type BoardFx } from './boardFx';
+import { auraAlpha, auraBack, blockStep, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
@@ -154,7 +154,9 @@ interface Scene {
     /** hud-02: the bubble's width and tail, so placeSpeech can keep it on screen near the board's edges and re-aim the tail */
     box?: { w: number; cx: number; tailAt: number; drawTail: (tx: number) => void } };
   /** team-legend: this draw's characters (world px, feet) and the teams last reported on screen (visibleTicker) */
-  spots: { teamId: string; x: number; y: number; /** a Tracking Rune sighting, not the live character */ ghost?: boolean }[];
+  spots: { teamId: string; x: number; y: number; /** a Tracking Rune sighting, not the live character */ ghost?: boolean; /** the drawn character (rebuilt with every redraw) */ token?: Container }[];
+  /** sys-15b: teleports under way, by team — where the character left and when; the flash's sprite. */
+  ports: Map<string, { from: { x: number; y: number }; start: number; s?: Sprite }>;
   shown: string;
   onShown?: (ids: string[]) => void;
   /** this draw's Tracking Rune ghost labels ("Seen 12m ago"), kept current by visibleTicker */
@@ -624,7 +626,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set(), aura: { teamId: null, g: null, broke: new Map() }, mirror: { teamId: null, s: null, back: null, at: null, spent: new Map() } };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set(), aura: { teamId: null, g: null, broke: new Map() }, mirror: { teamId: null, s: null, back: null, at: null, spent: new Map() }, ports: new Map() };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -1412,6 +1414,9 @@ const style = hasArt(bossRoomStyle(lab.theme).interior ?? 'boss_wall_top_03') ? 
         run = { to: roomId, path, start: now, ms: runMs(path), dir, mine: t.teamId === myTeamId, headTop: 0 };
         scene.runs.set(t.teamId, run);
       }
+      // sys-15b: a room change with no corridor is a teleport — a flash where it left, then where it arrives (only once the
+      // flash's art has loaded; never a sighting, a first sighting, or with reduced motion)
+      if (!run && prev && !t.ghost && !reduceMotion && teleported(prev.room, roomId, corridorBetween(view, prev.room, roomId)) && portTextures()) scene.ports.set(t.teamId, { from: { x: prev.x, y: prev.y }, start: now });
       if (run) run.path[run.path.length - 1] = spot; // another team arrived meanwhile: run to the spot it leaves us
       scene.lastSpot.set(t.teamId, { room: roomId, ...spot });
       drawn.add(t.teamId);
@@ -1466,7 +1471,8 @@ const style = hasArt(bossRoomStyle(lab.theme).interior ?? 'boss_wall_top_03') ? 
       // no name plate over the room content (owner 2026-10-20): the legend beside the board names the team; the bubble stands over the head
       const at = run ? runPoint(run, now) : spot;
       token.position.set(at.x, at.y);
-      const where = { teamId: t.teamId, x: at.x, y: at.y, ...(t.ghost ? { ghost: true } : {}) };
+      const where = { teamId: t.teamId, x: at.x, y: at.y, ...(t.ghost ? { ghost: true } : { token }) };
+      if (!t.ghost && scene.ports.has(t.teamId)) token.alpha = portStep(now - scene.ports.get(t.teamId)!.start)?.hero === false ? 0 : 1; // arriving: not drawn until its flash is up
       scene.spots.push(where);
       if (t.teamId === myTeamId) scene.speech.heroTop = { x: at.x, y: at.y + headTop - 2 };
       if (run) Object.assign(run, { token, hero, where, headTop });
@@ -1814,6 +1820,20 @@ function reflectTextures(): Texture[] | null {
   return reflectTex;
 }
 
+/** sys-15b: the teleport flash — 8 frames of 64 px, 4 per row, served from `/art/fx/teleport_01.png` once Retro Diffusion
+ * has made it (owner picks the look). Until that file exists nothing loads and no teleport effect plays. */
+let portTex: Texture[] | null = null, portAsked = false;
+function portTextures(): Texture[] | null {
+  if (!portAsked) {
+    portAsked = true;
+    void Assets.load<Texture>('/art/fx/teleport_01.png').then((t) => {
+      t.source.scaleMode = 'nearest';
+      portTex = Array.from({ length: BREAK_FRAMES }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * 64, Math.floor(i / 4) * 64, 64, 64) }));
+    }).catch(() => undefined);
+  }
+  return portTex;
+}
+
 /** The barrier's box around a character standing at (x, y): centre and radii in world units. */
 const DOME = { up: 19, rx: 17, ry: 25 } as const;
 
@@ -1848,6 +1868,22 @@ const flashTicker = (scene: Scene) => () => {
     if (m.s.visible) m.at = { ...at, teamId: m.teamId!, when: now }; // where it was last seen: its reflect flashes there (the charm is already spent when the news arrives)
     m.s.position.set(Math.round(holder.x) + at.x, Math.round(holder.y) - MIRROR_UP + at.y);
   } else if (m.s && !m.s.destroyed) m.s.visible = false;
+  // sys-15b: teleports — the flash at the old spot, then at the new one, the character appearing under it
+  portTextures(); // asked for early, so the first teleport already has its art
+  for (const [teamId, port] of scene.ports) {
+    const step = portStep(now - port.start), frames = portTex, spot = scene.spots.find((p) => p.teamId === teamId && !p.ghost);
+    if (!step || !frames || !spot) {
+      if (spot?.token && !spot.token.destroyed) spot.token.alpha = 1;
+      port.s?.destroy();
+      scene.ports.delete(teamId);
+      continue;
+    }
+    if (!port.s || port.s.destroyed) { port.s = new Sprite(frames[0]!); port.s.anchor.set(0.5); scene.fx.addChild(port.s); }
+    const at = step.phase === 'out' ? port.from : spot;
+    port.s.texture = frames[step.frame]!;
+    port.s.position.set(Math.round(at.x), Math.round(at.y) - MIRROR_UP);
+    if (spot.token && !spot.token.destroyed) spot.token.alpha = step.hero ? 1 : 0;
+  }
   if (!scene.flashes.length) return;
   scene.flashes = scene.flashes.filter((f) => {
     const t = now - f.start, spot = scene.spots.find((p) => p.teamId === f.fx.teamId && !p.ghost);

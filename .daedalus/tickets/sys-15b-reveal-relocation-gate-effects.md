@@ -13,3 +13,6 @@ Acceptance criteria:
 - [ ] Gate unlock (Key, Lockpick success/failure, Skeleton Key) on the gate sprite, approved by the owner
 - [ ] Each fires once per new feed entry / view change, never on reload, never in a room the viewer cannot see
 - [ ] Captures at 1280 and 1920 and at zoom 0.5× and 3×
+
+**Progress:**
+- 2026-11-20 — Teleport first (owner: "yes go ahead"). Mechanics built and tested, inert until `/art/fx/teleport_01.png` exists: a seen character that changes room with no corridor gets a flash where it left and one where it arrives (about 1 s in all), preview `/preview?fx=teleport`. Proposed to the owner, not sent: three RD stills of the flash ($0.15) — A "a tall column of violet magic light rising from a glowing rune circle on the floor, small sparks drifting upward", B "a tall spinning vortex of blue-white magic wind and tiny stars around an empty middle", C "a burst of purple magic smoke with bright sparks and small arcs of lightning", each "…, game spell effect, centered, on a plain black background" — then one animation from his pick ($0.25).

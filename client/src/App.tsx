@@ -129,9 +129,15 @@ export function App() {
   // later; the rival's breaks too (the caster's view). `fx=anchor` replays the Portal Anchor block every 2.4 s.
   const [previewFx, setPreviewFx] = useState<BoardFx[]>([]);
   const [previewShield, setPreviewShield] = useState(true);
+  const [previewPort, setPreviewPort] = useState(false);
+  useEffect(() => {
+    if (!import.meta.env.DEV || window.location.pathname !== '/preview' || new URLSearchParams(window.location.search).get('fx') !== 'teleport') return;
+    const loop = setInterval(() => setPreviewPort((p) => !p), 3000);
+    return () => clearInterval(loop);
+  }, []);
   useEffect(() => {
     const kind = import.meta.env.DEV && window.location.pathname === '/preview' ? new URLSearchParams(window.location.search).get('fx') : null;
-    if (!kind || kind === 'mirror' || kind === 'both') return; // `fx=mirror` / `fx=both`: the held Mirror Charm floats (with the Shield standing); nothing fires
+    if (!kind || kind === 'mirror' || kind === 'both' || kind === 'teleport') return; // `fx=mirror` / `fx=both`: the held Mirror Charm floats (with the Shield standing); nothing fires
     const reflect = kind === 'reflect', shield = kind !== 'anchor'; // `fx=reflect`: the floating Mirror Charm flashes every 4 s and a new one is back 1.6 s later
     const color = BLOCK_COLOR[shield ? 'blocked:shield' : 'blocked:portal-anchor']!;
     let n = 0, back: ReturnType<typeof setTimeout> | undefined;
@@ -462,7 +468,9 @@ export function App() {
     // dev: `stale=1` shows the line the hero says when a teammate moved first (sys-16)
     const staleSample: Speech | null = new URLSearchParams(window.location.search).has('stale') ? { id: -2, stamp: speechStamp(hotbarView), text: STALE_LINE } : null;
     const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which barrier should I open with the Vault Rune?', options: [{ label: 'the north barrier', pick: () => undefined }, { label: 'the east barrier', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
-    const sceneTeams = scene === 'portal' ? portalSceneTeams : scene === 'intel' ? intelSceneTeams : scene === 'content' || scene === 'special' || scene === 'barrier' || scene.startsWith('fog-') ? contentSceneTeams : previewTeams;
+    // dev: sys-15b — `/preview?fx=teleport`: the own hero teleports between the middle room and the top-left one every 3 s
+    const portTeams = new URLSearchParams(window.location.search).get('fx') === 'teleport' ? previewTeams.map((t) => (t.teamId === 'me' && previewPort ? { ...t, room: 'sewers-0-0' } : t)) : previewTeams;
+    const sceneTeams = scene === 'portal' ? portalSceneTeams : scene === 'intel' ? intelSceneTeams : scene === 'content' || scene === 'special' || scene === 'barrier' || scene.startsWith('fog-') ? contentSceneTeams : portTeams;
     // dev: `heroes=1` stands heroes in the content scene's chest, enemy, key and boss rooms, in the special scene's lit rooms, or in the portal rooms (hero vs content overlap)
     const heroes = new URLSearchParams(window.location.search).has('heroes');
     const teams = heroes && scene === 'content'

@@ -100,3 +100,23 @@ export function breakFrame(t: number, still = false): { frame: number; alpha: nu
 
 /** The standing barrier's share of its alpha `since` ms after its team's last break (hidden, then back). */
 export const auraBack = (since: number): number => Math.max(0, Math.min(1, (since - AURA_BACK.after) / AURA_BACK.over));
+
+/**
+ * sys-15b, teleports (Random Teleport, Recall Stone, Swap Stone, a portal): a character the viewer was looking at is
+ * now in another room with no corridor between the two — it did not walk there. Never for a first sighting (`prevRoom`
+ * unknown): a character coming into view tells nothing about where it came from.
+ */
+export const teleported = (prevRoom: string | undefined, room: string, corridor: boolean): boolean => !!prevRoom && prevRoom !== room && !corridor;
+
+/** The teleport's two halves: the flash where the character left, then the flash where it arrives. */
+export const PORT = { outMs: 520, inMs: 520, heroAt: 3 } as const;
+/**
+ * The teleport at `t` ms (null once over): `out` plays the flash's frames at the old spot, `in` plays them again at the
+ * new one; `hero` says whether the character is drawn yet — it appears under the arriving flash, from frame `heroAt`.
+ */
+export function portStep(t: number): { phase: 'out' | 'in'; frame: number; hero: boolean } | null {
+  if (t < 0 || t >= PORT.outMs + PORT.inMs) return null;
+  if (t < PORT.outMs) return { phase: 'out', frame: Math.min(BREAK_FRAMES - 1, Math.floor((t / PORT.outMs) * BREAK_FRAMES)), hero: false };
+  const frame = Math.min(BREAK_FRAMES - 1, Math.floor(((t - PORT.outMs) / PORT.inMs) * BREAK_FRAMES));
+  return { phase: 'in', frame, hero: frame >= PORT.heroAt };
+}
