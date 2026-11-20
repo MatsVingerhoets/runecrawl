@@ -1,4 +1,4 @@
-import type { TaskDrop } from './taskDrops.js';
+import type { LogDrop, TaskDrop } from './taskDrops.js';
 import { availableMoves, edgeKey, exits, otherEnd, requirementScore, type MoveOption } from './engine.js';
 import { contractById, contractMinutes, liveContractOffer } from './contracts.js';
 import { DEFAULT_RULES, type DungeonTier, type EventRules, type RelicId, type TierReward } from './rules.js';
@@ -156,6 +156,8 @@ export interface TeamView {
   bossStandings?: BossStanding[];
   /** task-card-drop-checklist: the own team's drops that counted towards the current attempt (room task, fight or crypt run), oldest first. */
   taskDrops?: TaskDrop[];
+  /** item-log-widget: the own team's latest counted OSRS drops in any room, newest first (the log's Drops tab). */
+  logDrops?: LogDrop[];
   /** team-panel-02: the team's persistent / pending effects, data-driven (shared `activeEffects`). */
   activeEffects?: ActiveEffect[];
 }

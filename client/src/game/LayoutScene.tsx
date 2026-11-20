@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TASK_POOL, type ActiveEffect, type FeedEntry, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { TASK_POOL, type ActiveEffect, type FeedEntry, type LogDrop, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { EventCard, RulesModal } from './EventCard';
 import { Hotbar } from './Hotbar';
 import { ContractCard, HudSide, TaskPlaque, useHudScale } from './Hud';
@@ -79,6 +79,11 @@ const LOG_SAMPLE: FeedEntry[] = ([
   ['reward', true, 'cloak', 'Durial321 took a Cloak of Invisibility the Scavenger Bag found.', 200],
 ] as const).map(([kind, mine, item, text, min], i) => ({ id: `log-${i}`, at: new Date(Date.now() - min * 60_000).toISOString(), kind, mine, item, text }));
 
+/** The log's sample OSRS drops and event news (Drops and Event tabs). */
+const DROP_SAMPLE: LogDrop[] = ([["Vorkath's head", 1, 'Durial321', 'Vorkath', 6], ["Vorkath's head", 1, 'TheMatss', 'Vorkath', 38], ['Magic fang', 1, 'TheMatss', 'Zulrah', 120], ['Dragon bones', 2, 'Lynx Titan', 'Vorkath', 150]] as const)
+  .map(([item, quantity, by, source, min], i) => ({ id: `d${i}`, item, quantity, by, source, at: new Date(Date.now() - min * 60_000).toISOString() }));
+LOG_SAMPLE.push(...([['Team Blue cleared Tombs of Amascut: 1st, Legendary reward.', 75], ['Your team cleared Tombs of Amascut: 2nd, Rare reward.', 20]] as const).map(([text, min], i) => ({ id: `boss-${i}`, at: new Date(Date.now() - min * 60_000).toISOString(), kind: 'boss' as const, mine: i === 1, text })));
+
 const taskView = (view: TeamView): TeamView => {
   const key = new URLSearchParams(window.location.search).get('boss') ?? 'vorkath';
   // task-pool-02: `&pool=<id>` shows any pool task (e.g. gwd#1, raids#1, mwt#1) on the card, nothing collected yet
@@ -112,7 +117,7 @@ export default function LayoutScene({ view, teams, effects }: { view: TeamView; 
         </nav>
       </header>
       <div className="play3-grid">
-        <aside className="play3-left"><TeamLegend teams={all} myTeamId="me" shown={shown} /><ItemLog feed={LOG_SAMPLE} /></aside>
+        <aside className="play3-left"><TeamLegend teams={all} myTeamId="me" shown={shown} /><ItemLog feed={LOG_SAMPLE} drops={DROP_SAMPLE} /></aside>
         <div className="play3-mid">
           <PixiBoard view={view} teams={all} myTeamId="me" onShown={setShown} onMove={() => undefined} />
         </div>

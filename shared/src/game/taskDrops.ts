@@ -27,3 +27,14 @@ export function attemptDrops(newestFirst: readonly TaskDrop[], progress: Readonl
   }
   return out.reverse();
 }
+
+/** One of the team's counted OSRS drops, for the play screen's log (item-log-widget, Drops tab): what, how many, which
+ * member, and the boss / activity it came from as Dink named it (null when unknown). Kill units are not drops. */
+export interface LogDrop {
+  id: string;
+  item: string;
+  quantity: number;
+  by: string;
+  source: string | null;
+  at: string;
+}

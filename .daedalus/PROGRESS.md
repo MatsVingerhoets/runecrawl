@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 — log tabs built (All / Items / Drops / Event), WAITING for the owner's verdict
+
+- Owner: "lets add tabs, for drops, items and what else?" → my pick for "what else": **All** and **Event** (boss clears). Built without waiting (free, reversible).
+- Server: `logDrops()` in `server/src/game/teamDrops.ts` (team's counted drops, any room, newest first, no `kill:` units, `rules.feed.size` rows) → `view.logDrops` (`LogDrop` in `shared/src/game/taskDrops.ts`), attached in `service.ts`; test `server/src/game/teamDrops.test.ts`.
+- Client: `itemLog.ts` (`LOG_TABS`, `tabLines`, tones `drop` / `event`), `ItemLog.tsx` (tab row replaces the "Item log" heading; OSRS icons via `osrsIconFile`), styles in `styles.css`; samples in `LayoutScene.tsx`. Capture `client/public/art/item-log-tabs-v2.png`. Full suite 863 green.
+- Offered as further tabs, NOT built: Rivals (only what rivals did to you), Team (rooms / tasks your team finished — needs a new server log). Not checked: 1280 with tabs, a real game feed, clicking by hand.
+
 ## 2026-11-20 — sys-15 CLOSED by the owner; item log widget built, WAITING for his verdict
 
 - Owner: "yea this is better, i think we can close this." → `sys-15` done (effects 1–2); effects 3–5 moved to todo ticket `sys-15b-reveal-relocation-gate-effects`.

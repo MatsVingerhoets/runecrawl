@@ -16,3 +16,4 @@ Acceptance criteria:
 
 **Progress:**
 - 2026-11-20 — Built and captured at 1280 and 1920×950 with sample lines (`/preview?scene=layout`); full suite 861 green. Waiting for the owner's verdict; not yet seen with a real game feed.
+- 2026-11-20 — Owner: "reduce the chat font size" (done: 16 px) and "lets add tabs, for drops, items and what else?" → tabs **All / Items / Drops / Event** built: Drops = the team's counted OSRS drops (`view.logDrops`, new server query, no kill units), Event = boss clears. Full suite 863 green. Waiting for his verdict on the tab set.

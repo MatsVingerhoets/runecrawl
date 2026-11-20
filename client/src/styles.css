@@ -627,7 +627,16 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* item-log-widget (owner 2026-11-20): the chat-style item log under the team list — the HUD's dark plate, its own scroll,
    one line per item with a 3-px mark by kind: brass = got, iron = the team used it, red = used against the team */
 .play3-left > .item-log { flex: 1 1 0; min-height: 8rem; display: flex; flex-direction: column; padding: 6px 4px 6px 10px; }
-.item-log h3 { margin-right: 6px; }
+/* the log's tabs (owner 2026-11-20): four small plates in a row, the open one lit brass — the card's heading */
+.log-tabs { display: flex; gap: 3px; margin: 0 6px 6px 0; border-bottom: 1px solid #3a2a1a; }
+.log-tab { flex: 1 1 0; min-width: 0; padding: 2px 0 3px; background: #1a1511; border: 1px solid #3a2a1a; border-bottom: 0; color: #8a7a5a; font: inherit; font-size: 17px; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+.log-tab:hover, .log-tab:focus-visible { color: #e8d9b0; outline: none; }
+.log-tab.on { background: #2c2219; border-color: #d0a048; color: #ffb000; }
+.log-noicon { flex: none; width: 24px; height: 24px; }
+.log-line.log-drop { border-left-color: #6fbf73; }
+.log-drop .log-tone { color: #6fbf73; }
+.log-line.log-event { border-left-color: #9a7fd6; }
+.log-event .log-tone { color: #9a7fd6; }
 .item-log ol { flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0; padding: 0 4px 0 0; list-style: none; display: flex; flex-direction: column; gap: 6px; outline: none; scrollbar-width: thin; scrollbar-color: #5a2d0c #15110d; }
 .item-log ol::-webkit-scrollbar { width: 8px; }
 .item-log ol::-webkit-scrollbar-track { background: #15110d; }
