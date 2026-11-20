@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 (later still) — shield A installed + its RD break take 1 ($0.25), WAITING for the owner's verdict
+
+- Owner: "A is the best, no[w] create the break animation for A" (my reading of "not" = "now"). A (`art/gen/shield_glass_a_cracks_v1.png`, 64×80) is the standing barrier (`fx/shield_barrier_01.png`, key gamma 0.75 floor 40, `SHIELD_UP` 29); the `?shield=` trial switch is removed.
+- Break: `scripts/shield-pad.mjs` → `art/gen/shield_glass_a_break_in.png` (96×112 black) → `rd_advanced_animation__custom_action`, 8 frames, sheet, job `8ed0ad6d` → `art/gen/shield_glass_a_break_v1.png` (384×224) → keyed `fx/shield_break_01.png` (`BREAK_FRAME` 96×112, 4 per row). Balance $3.22; RD spent on this effect: $1.00.
+- Result as RD drew it: the bubble sheds sparks, then SINKS into the floor as a dome and dissolves — not the outward burst of the v1 break the owner liked. Shown live `/preview?fx=shield`, sheet `client/public/art/shield-glass-a-break-sheet-v1.png`, stills `client/public/art/shield-glass-a-break-live-v1.png`. boardFx tests 9 green, tsc clean, full suite NOT run.
+- Next: his verdict. If he wants the burst: ONE retake on his OK ($0.25), prompt stressing "explodes outward from the centre in one flash, does not sink or melt". Then: rivals seeing a held Shield (undecided), sys-15 effect 2 (Mirror reflection).
+
 ## 2026-11-20 (later) — three new RD glass barriers ($0.15), WAITING for the owner's pick
 
 - Owner on v1 + RD break: "this is the vibe i want to go with", but the shield is too small and its rim too thick → "another take for 3 versions all in this same category, no need to send your take just explain it in a prompt". Sent 3 × `rd_lite__default`, 64×80, text only ($0.05 each, balance $3.47): `art/gen/shield_glass_{a_cracks,b_wisps,c_facets}_v1.png` (prompts in ticket `sys-15`).

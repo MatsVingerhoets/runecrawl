@@ -1746,30 +1746,31 @@ function rimCells(rx: number, ry: number): { x: number; y: number }[] {
 /** One effect pixel in world units: the characters' own pixel size on the board, so a drawn effect matches them. */
 const FX_PIXEL = 2;
 
-/** The Shield's standing barrier: Retro Diffusion's glass bubble (`art/gen/shield_barrier_rd_v1.png`, keyed by
+/** The Shield's standing barrier: Retro Diffusion's glass bubble (`art/gen/shield_glass_a_cracks_v1.png`, keyed by
  * `scripts/shield-barrier-key.mjs`), one sprite px per world unit. Null until it has loaded. */
-// trial (owner 2026-11-20, choosing between RD's three glass barriers): `?shield=a|b|c` on the preview shows that take
-// (64 × 80, standing a little lower so its bottom rests just under the feet). Remove once one is chosen.
-const SHIELD_TRIAL = typeof window === 'undefined' ? undefined : /^[abc]$/.exec(new URLSearchParams(window.location.search).get('shield') ?? '')?.[0];
-const SHIELD_TRIAL_UP: Record<string, number> = { a: 29, b: 24, c: 29 };
+/** How far above the feet the Shield's 64 × 80 canvas is centred, so the bubble's bottom rests just under them; the break's
+ * larger frames share this centre. */
+const SHIELD_UP = 29;
+/** One frame of the break sheet (the barrier's canvas padded so the shards have room), 4 frames per row. */
+const BREAK_FRAME = { w: 96, h: 112, perRow: 4 } as const;
 let shieldTex: Texture | null = null, shieldAsked = false;
 function shieldTexture(): Texture | null {
   if (!shieldAsked) {
     shieldAsked = true;
-    void Assets.load<Texture>(SHIELD_TRIAL ? `/art/shield-glass-${SHIELD_TRIAL}-keyed-v1.png` : shieldBarrierUrl).then((t) => { t.source.scaleMode = 'nearest'; shieldTex = t; }).catch(() => undefined);
+    void Assets.load<Texture>(shieldBarrierUrl).then((t) => { t.source.scaleMode = 'nearest'; shieldTex = t; }).catch(() => undefined);
   }
   return shieldTex;
 }
 
-/** The Shield breaking: Retro Diffusion's 8 frames (`art/gen/shield_break_rd_job7f62_v1.png`, keyed like the barrier), cut
- * from their 4 × 2 sheet. Null until loaded. */
+/** The Shield breaking: Retro Diffusion's 8 frames (`art/gen/shield_glass_a_break_v1.png`, keyed like the barrier), cut
+ * from their sheet. Null until loaded. */
 let breakTex: Texture[] | null = null, breakAsked = false;
 function breakTextures(): Texture[] | null {
   if (!breakAsked) {
     breakAsked = true;
     void Assets.load<Texture>(shieldBreakUrl).then((t) => {
       t.source.scaleMode = 'nearest';
-      breakTex = Array.from({ length: BREAK_FRAMES }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * 64, Math.floor(i / 4) * 64, 64, 64) }));
+      breakTex = Array.from({ length: BREAK_FRAMES }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % BREAK_FRAME.perRow) * BREAK_FRAME.w, Math.floor(i / BREAK_FRAME.perRow) * BREAK_FRAME.h, BREAK_FRAME.w, BREAK_FRAME.h) }));
     }).catch(() => undefined);
   }
   return breakTex;
@@ -1796,7 +1797,7 @@ const flashTicker = (scene: Scene) => () => {
       const back = auraBack(now - (a.broke.get(a.teamId!) ?? -Infinity));
       a.g.visible = back > 0;
       a.g.alpha = auraAlpha(now, still) * back;
-      a.g.position.set(Math.round(own.x), Math.round(own.y) - (SHIELD_TRIAL ? SHIELD_TRIAL_UP[SHIELD_TRIAL]! : DOME.up));
+      a.g.position.set(Math.round(own.x), Math.round(own.y) - SHIELD_UP);
     }
   } else if (a.g && !a.g.destroyed) a.g.visible = false;
   if (!scene.flashes.length) return;
@@ -1812,7 +1813,7 @@ const flashTicker = (scene: Scene) => () => {
       f.s.visible = true;
       f.s.texture = frames[step.frame]!;
       f.s.alpha = step.alpha;
-      f.s.position.set(Math.round(spot.x), Math.round(spot.y) - DOME.up);
+      f.s.position.set(Math.round(spot.x), Math.round(spot.y) - SHIELD_UP);
       return true;
     }
     const step = blockStep(t, still);
