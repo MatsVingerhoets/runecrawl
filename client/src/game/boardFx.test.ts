@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, feedFx, shieldUp } from './boardFx';
+import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, MIRROR_ORBIT, mirrorOrbit, mirrorUp, feedFx, shieldUp } from './boardFx';
 
 const entry = (id: string, over: Partial<FeedEntry>): FeedEntry => ({ id, at: '2026-11-19T10:00:00Z', kind: 'item', text: 't', mine: false, ...over });
 
@@ -64,6 +64,24 @@ describe('the Shield: standing barrier and its break (owner 2026-11-19)', () => 
     expect(breakFrame(BREAK_MS - 1)!.frame).toBe(BREAK_FRAMES - 1);
     expect(breakFrame(BREAK_MS)).toBeNull();
     expect(breakFrame(450, true)).toEqual({ frame: 0, alpha: 0.5 });
+  });
+  it('the Mirror Charm floats only while one is held', () => {
+    const fx = (icon: string) => ({ id: icon, type: 'protection', name: icon, icon, description: '', expiresOn: 'trigger' as const });
+    expect(mirrorUp({ activeEffects: [fx('shield'), fx('mirror-charm')] })).toBe(true);
+    expect(mirrorUp({ activeEffects: [fx('shield')] })).toBe(false);
+  });
+  it('the mirror circles the character: in front on the near half, behind on the far half, wider around a Shield', () => {
+    const q = MIRROR_ORBIT.ms / 4;
+    expect(mirrorOrbit(q).front).toBe(true);
+    expect(mirrorOrbit(3 * q).front).toBe(false);
+    for (let t = 0; t < MIRROR_ORBIT.ms; t += 50) {
+      const a = mirrorOrbit(t), b = mirrorOrbit(t + 16);
+      expect(Math.abs(a.x)).toBeLessThanOrEqual(MIRROR_ORBIT.rx);
+      expect(Math.abs(b.x - a.x)).toBeLessThanOrEqual(1); // never more than a pixel per frame: no jumps
+      expect(Math.abs(b.y - a.y)).toBeLessThanOrEqual(1);
+    }
+    expect(mirrorOrbit(0, false, true).x).toBe(MIRROR_ORBIT.wideRx);
+    expect(mirrorOrbit(1234, true)).toEqual({ x: MIRROR_ORBIT.rx, y: 0, front: true });
   });
   it('the standing barrier stays away after a break, then returns', () => {
     expect(auraBack(0)).toBe(0);

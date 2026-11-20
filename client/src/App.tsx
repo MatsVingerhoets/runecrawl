@@ -130,7 +130,7 @@ export function App() {
   const [previewShield, setPreviewShield] = useState(true);
   useEffect(() => {
     const kind = import.meta.env.DEV && window.location.pathname === '/preview' ? new URLSearchParams(window.location.search).get('fx') : null;
-    if (!kind) return;
+    if (!kind || kind === 'mirror' || kind === 'both') return; // `fx=mirror` / `fx=both`: the held Mirror Charm floats (with the Shield standing); nothing fires
     const shield = kind !== 'anchor';
     const color = BLOCK_COLOR[shield ? 'blocked:shield' : 'blocked:portal-anchor']!;
     let n = 0, back: ReturnType<typeof setTimeout> | undefined;
@@ -447,7 +447,8 @@ export function App() {
     const themeRaw = new URLSearchParams(window.location.search).get('theme'), themeParam = themeRaw === 'toa' || themeRaw === 'cox' || themeRaw === 'tob' ? themeRaw : null;
     const themed = themeParam ? { ...pooled, board: { ...pooled.board, labyrinths: pooled.board.labyrinths.map((l): typeof l => ({ ...l, theme: themeParam })) } } : pooled;
     const doored = unlocked ? { ...themed, edges: themed.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : themed;
-    const view = new URLSearchParams(window.location.search).get('fx') === 'shield' && previewShield ? { ...doored, activeEffects: SAMPLE_EFFECTS.filter((e) => e.icon === 'shield') } : doored; // sys-15: the Shield's standing barrier
+    const fxParam = new URLSearchParams(window.location.search).get('fx'), held = [...(fxParam === 'both' || (fxParam === 'shield' && previewShield) ? ['shield'] : []), ...(fxParam === 'both' || fxParam === 'mirror' ? ['mirror-charm'] : [])];
+    const view = held.length ? { ...doored, activeEffects: SAMPLE_EFFECTS.filter((e) => held.includes(e.icon)) } : doored; // sys-15: the Shield's standing barrier, the floating Mirror Charm
     // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures
     const itemsParam = new URLSearchParams(window.location.search).get('items');
     const sampleInventory = itemsParam ? Object.fromEntries(itemsParam.split(',').filter(Boolean).map((id) => [id, 1])) : { 'rune:vault': 2, shield: 1, 'lucky-coin': 1, cloak: 1, 'mirror-charm': 1 };

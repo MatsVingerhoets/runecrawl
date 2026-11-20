@@ -59,6 +59,24 @@ export const SHIELD_COLOR = BLOCK_COLOR['blocked:shield']!;
  * carries no rival's protections, so the board cannot tell a rival what a team is holding). */
 export const shieldUp = (view: Pick<TeamView, 'activeEffects'>): boolean => !!view.activeEffects?.some((e) => e.icon === 'shield');
 
+/** The own team holds a Mirror Charm: the mirror floats around its character (owner 2026-11-20). */
+export const mirrorUp = (view: Pick<TeamView, 'activeEffects'>): boolean => !!view.activeEffects?.some((e) => e.icon === 'mirror-charm');
+
+/** One trip of the floating mirror around the character, and its path: a flat ring seen from the front (world units). */
+export const MIRROR_ORBIT = { ms: 6000, rx: 22, ry: 5, wideRx: 33, wideRy: 7, bob: 2, bobMs: 2000 } as const;
+/**
+ * Where the floating mirror is at `now`, relative to the character's middle: it circles on a flat ring, passing in front
+ * of the character on the near half (`front`) and behind it on the far half, with a slow rise and fall.
+ * `wide`: the Shield's bubble stands too, so the ring runs outside the glass. `still` (reduced motion): it rests at the
+ * character's side, in front.
+ */
+export function mirrorOrbit(now: number, still = false, wide = false): { x: number; y: number; front: boolean } {
+  const rx = wide ? MIRROR_ORBIT.wideRx : MIRROR_ORBIT.rx, ry = wide ? MIRROR_ORBIT.wideRy : MIRROR_ORBIT.ry;
+  if (still) return { x: rx, y: 0, front: true };
+  const a = (now / MIRROR_ORBIT.ms) * Math.PI * 2, bob = Math.sin((now / MIRROR_ORBIT.bobMs) * Math.PI * 2) * MIRROR_ORBIT.bob;
+  return { x: Math.round(Math.cos(a) * rx), y: Math.round(Math.sin(a) * ry + bob), front: Math.sin(a) >= 0 };
+}
+
 /** The standing barrier breathes slowly (alpha only, nothing moves); still under reduced motion. */
 export const AURA_PULSE_MS = 2600;
 export const auraAlpha = (now: number, still = false): number => (still ? 0.9 : 0.9 + 0.1 * Math.sin((now / AURA_PULSE_MS) * Math.PI * 2));

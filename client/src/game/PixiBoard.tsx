@@ -18,7 +18,8 @@ import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
 import shieldBarrierUrl from './fx/shield_barrier_01.png';
 import shieldBreakUrl from './fx/shield_break_01.png';
-import { auraAlpha, auraBack, blockStep, BREAK_FRAMES, breakFrame, shieldUp, type BoardFx } from './boardFx';
+import mirrorFloatUrl from './fx/mirror_float_01.png';
+import { auraAlpha, auraBack, blockStep, BREAK_FRAMES, breakFrame, mirrorOrbit, mirrorUp, shieldUp, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
@@ -178,6 +179,9 @@ interface Scene {
   flashes: { fx: BoardFx; start: number; g: Graphics; s?: Sprite }[];
   /** The Shield's standing barrier: the team that shows it (own team, while it holds one), its drawing, and when each team's barrier last broke. */
   aura: { teamId: string | null; g: Sprite | null; broke: Map<string, number> };
+  /** The Mirror Charm floating around the own character while the team holds one: its sprite, and the holder under the
+   * tokens it moves into on the far half of its ring (rebuilt with every redraw). */
+  mirror: { teamId: string | null; s: Sprite | null; back: Container | null };
   flashed: Set<string>;
 }
 
@@ -619,7 +623,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set(), aura: { teamId: null, g: null, broke: new Map() } };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set(), aura: { teamId: null, g: null, broke: new Map() }, mirror: { teamId: null, s: null, back: null } };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -988,6 +992,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
   const chrome = new Container();
   layer.addChild(plates, rooms, contents, leaving, veil, fog, barriers, frames, targets, tokens, chrome);
   scene.targets = targets;
+  scene.mirror.back = tokens.addChild(new Container()); // under every character: the floating mirror's far half
   // dev preview (portal-links-01): which portal pairs with which — a line in the pair's colour, a ring on both ends
   if (props.devLinks?.length) {
     const links = new Graphics();
@@ -1377,6 +1382,7 @@ const style = hasArt(bossRoomStyle(lab.theme).interior ?? 'boss_wall_top_03') ? 
 
   // --- tokens (only in rooms we know)
   scene.aura.teamId = shieldUp(props.view) ? props.myTeamId ?? null : null;
+  scene.mirror.teamId = mirrorUp(props.view) ? props.myTeamId ?? null : null;
   scene.speech.heroTop = null;
   scene.spots = [];
   scene.ghostLabels = [];
@@ -1776,6 +1782,18 @@ function breakTextures(): Texture[] | null {
   return breakTex;
 }
 
+/** The floating Mirror Charm (`scripts/mirror-float-make.mjs`: the item's icon at half size). Null until loaded. */
+let mirrorTex: Texture | null = null, mirrorAsked = false;
+function mirrorTexture(): Texture | null {
+  if (!mirrorAsked) {
+    mirrorAsked = true;
+    void Assets.load<Texture>(mirrorFloatUrl).then((t) => { t.source.scaleMode = 'nearest'; mirrorTex = t; }).catch(() => undefined);
+  }
+  return mirrorTex;
+}
+/** The ring's centre above the feet: the character's middle. */
+const MIRROR_UP = 22;
+
 /** The barrier's box around a character standing at (x, y): centre and radii in world units. */
 const DOME = { up: 19, rx: 17, ry: 25 } as const;
 
@@ -1800,6 +1818,15 @@ const flashTicker = (scene: Scene) => () => {
       a.g.position.set(Math.round(own.x), Math.round(own.y) - SHIELD_UP);
     }
   } else if (a.g && !a.g.destroyed) a.g.visible = false;
+  // the Mirror Charm floats around the own character while the team holds one (owner 2026-11-20)
+  const m = scene.mirror, holder = m.teamId ? scene.spots.find((p) => p.teamId === m.teamId && !p.ghost) : undefined, mtex = holder ? mirrorTexture() : null;
+  if (holder && mtex) {
+    if (!m.s || m.s.destroyed) { m.s = new Sprite(mtex); m.s.anchor.set(0.5); }
+    const at = mirrorOrbit(now, still, !!own), home = at.front || !m.back || m.back.destroyed ? scene.fx : m.back;
+    if (m.s.parent !== home) home.addChild(m.s);
+    m.s.visible = true;
+    m.s.position.set(Math.round(holder.x) + at.x, Math.round(holder.y) - MIRROR_UP + at.y);
+  } else if (m.s && !m.s.destroyed) m.s.visible = false;
   if (!scene.flashes.length) return;
   scene.flashes = scene.flashes.filter((f) => {
     const t = now - f.start, spot = scene.spots.find((p) => p.teamId === f.fx.teamId && !p.ghost);

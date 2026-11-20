@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 — held Mirror Charm floats around the hero (owner's idea), built free, WAITING for his verdict
+
+- Owner asked what happens with Mirror + Shield both held (answer from `shared/src/game/hostile.ts`: one protection per hit, order Anchor → Mirror → Shield; Mirror ignores traps/relocations), then: "maybe we can have a mirror float alongside and around the char?"
+- Built with NO RD spend: the Mirror Charm's own icon at half size (`scripts/mirror-float-make.mjs` → `client/src/game/fx/mirror_float_01.png`, 24 px) circles the own character while the team holds one — `mirrorUp`, `mirrorOrbit`, `MIRROR_ORBIT` in `boardFx.ts` (6 s per trip, ±2 px bob, in front on the near half, behind the hero on the far half via `scene.mirror.back` under the tokens; wider ring outside the glass when the Shield stands; reduced motion: rests at the side). Drawing in `flashTicker` (`PixiBoard.tsx`).
+- Preview `/preview?fx=mirror` and `/preview?fx=both`; stills `client/public/art/mirror-float-live-v1.png`. boardFx tests 11 green, tsc + eslint clean; full suite not rerun since.
+- Own team only, like the Shield. NOT built yet: the reflect moment itself (effect 2 proper) — proposal to the owner: the floating mirror flies to the front and flashes; RD animation of that flash on his OK ($0.25).
+
 ## 2026-11-20 — Shield effect APPROVED ("this looks good enough"); next = sys-15 effect 2 (Mirror), proposal posted, WAITING
 
 - Owner approved glass barrier A + RD break take 2. Recorded in ticket `sys-15`. Unused trial images removed (`shield-magic-*-keyed`, `shield-glass-*-keyed`); checked at 1920×950; full suite 855 green.
