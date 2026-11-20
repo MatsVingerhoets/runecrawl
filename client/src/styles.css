@@ -627,11 +627,12 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* item-log-widget (owner 2026-11-20): the chat-style item log under the team list — the HUD's dark plate, its own scroll,
    one line per item with a 3-px mark by kind: brass = got, iron = the team used it, red = used against the team */
 .play3-left > .item-log { flex: 1 1 0; min-height: 8rem; display: flex; flex-direction: column; padding: 6px 4px 6px 10px; }
-/* the log's tabs (owner 2026-11-20): four small plates in a row, the open one lit brass — the card's heading */
-.log-tabs { display: flex; gap: 3px; margin: 0 6px 6px 0; border-bottom: 1px solid #3a2a1a; }
-.log-tab { flex: 1 1 0; min-width: 0; padding: 2px 0 3px; background: #1a1511; border: 1px solid #3a2a1a; border-bottom: 0; color: #8a7a5a; font: inherit; font-size: 17px; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
-.log-tab:hover, .log-tab:focus-visible { color: #e8d9b0; outline: none; }
-.log-tab.on { background: #2c2219; border-color: #d0a048; color: #ffb000; }
+/* the log's tabs (owner 2026-11-20: the plate buttons were "too big and on the nose"): four quiet words on the card's
+   heading line, no boxes — the open one is lit and underlined like the own team's name in the legend */
+.log-tabs { display: flex; gap: 12px; margin: 0 6px 6px 0; padding-bottom: 3px; border-bottom: 1px solid #3a2a1a; }
+.log-tab { padding: 0 0 1px; margin: 0; background: none; box-shadow: none; border: 0; border-bottom: 2px solid transparent; color: #6f6250; font: inherit; font-size: 15px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+.log-tab:hover, .log-tab:focus-visible { background: none; color: #b9aa86; outline: none; }
+.log-tab.on { color: #e8d9b0; border-bottom-color: #d0a048; }
 .log-noicon { flex: none; width: 24px; height: 24px; }
 .log-line.log-drop { border-left-color: #6fbf73; }
 .log-drop .log-tone { color: #6fbf73; }
