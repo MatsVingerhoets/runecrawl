@@ -3,6 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 (later) — three new RD glass barriers ($0.15), WAITING for the owner's pick
+
+- Owner on v1 + RD break: "this is the vibe i want to go with", but the shield is too small and its rim too thick → "another take for 3 versions all in this same category, no need to send your take just explain it in a prompt". Sent 3 × `rd_lite__default`, 64×80, text only ($0.05 each, balance $3.47): `art/gen/shield_glass_{a_cracks,b_wisps,c_facets}_v1.png` (prompts in ticket `sys-15`).
+- Shown: `client/public/art/shield-glass-takes-v1.png`, on the board `client/public/art/shield-glass-in-room-v1.png`, live `/preview?fx=shield&shield=a|b|c` (trial switch `SHIELD_TRIAL` in `PixiBoard.tsx`; keyed gamma 0.75 floor 40 → `client/public/art/shield-glass-<x>-keyed-v1.png`). My pick: A.
+- In those links the break is still v1's (smaller, other shape). Next on his pick: install it as `fx/shield_barrier_01.png` (64×80, its own `up`), remove `SHIELD_TRIAL`, then ask OK for an RD break from it ($0.25, `custom_action`, 8 frames; pad the frame so shards have room — check the style's size rule first).
+
 ## 2026-11-20 — RD barrier v1 + RD's own break are on the board, WAITING for the owner's verdict
 
 - Owner: "can you use the initial design of rd with your take and apply its break to it. i feel like you are missing alot of details here." → back to `art/gen/shield_barrier_rd_v1.png` as the standing barrier, and the saved RD break (`art/gen/shield_break_rd_job7f62_v1.png`, 8 frames) now plays in place of my coded shards. Nothing spent.

@@ -1748,11 +1748,15 @@ const FX_PIXEL = 2;
 
 /** The Shield's standing barrier: Retro Diffusion's glass bubble (`art/gen/shield_barrier_rd_v1.png`, keyed by
  * `scripts/shield-barrier-key.mjs`), one sprite px per world unit. Null until it has loaded. */
+// trial (owner 2026-11-20, choosing between RD's three glass barriers): `?shield=a|b|c` on the preview shows that take
+// (64 × 80, standing a little lower so its bottom rests just under the feet). Remove once one is chosen.
+const SHIELD_TRIAL = typeof window === 'undefined' ? undefined : /^[abc]$/.exec(new URLSearchParams(window.location.search).get('shield') ?? '')?.[0];
+const SHIELD_TRIAL_UP: Record<string, number> = { a: 29, b: 24, c: 29 };
 let shieldTex: Texture | null = null, shieldAsked = false;
 function shieldTexture(): Texture | null {
   if (!shieldAsked) {
     shieldAsked = true;
-    void Assets.load<Texture>(shieldBarrierUrl).then((t) => { t.source.scaleMode = 'nearest'; shieldTex = t; }).catch(() => undefined);
+    void Assets.load<Texture>(SHIELD_TRIAL ? `/art/shield-glass-${SHIELD_TRIAL}-keyed-v1.png` : shieldBarrierUrl).then((t) => { t.source.scaleMode = 'nearest'; shieldTex = t; }).catch(() => undefined);
   }
   return shieldTex;
 }
@@ -1792,7 +1796,7 @@ const flashTicker = (scene: Scene) => () => {
       const back = auraBack(now - (a.broke.get(a.teamId!) ?? -Infinity));
       a.g.visible = back > 0;
       a.g.alpha = auraAlpha(now, still) * back;
-      a.g.position.set(Math.round(own.x), Math.round(own.y) - DOME.up);
+      a.g.position.set(Math.round(own.x), Math.round(own.y) - (SHIELD_TRIAL ? SHIELD_TRIAL_UP[SHIELD_TRIAL]! : DOME.up));
     }
   } else if (a.g && !a.g.destroyed) a.g.visible = false;
   if (!scene.flashes.length) return;
