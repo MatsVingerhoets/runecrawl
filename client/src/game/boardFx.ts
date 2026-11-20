@@ -108,15 +108,28 @@ export const auraBack = (since: number): number => Math.max(0, Math.min(1, (sinc
  */
 export const teleported = (prevRoom: string | undefined, room: string, corridor: boolean): boolean => !!prevRoom && prevRoom !== room && !corridor;
 
-/** The teleport's two halves: the flash where the character left, then the flash where it arrives. */
-export const PORT = { outMs: 520, inMs: 520, heroAt: 3 } as const;
 /**
- * The teleport at `t` ms (null once over): `out` plays the flash's frames at the old spot, `in` plays them again at the
- * new one; `hero` says whether the character is drawn yet — it appears under the arriving flash, from frame `heroAt`.
+ * sys-15b, the teleport (owner 2026-11-20: "use the OSRS teleport animation"): a see-through pink bubble closes around the
+ * character, shrinks to a point with the character inside it, and the same in reverse where it arrives. `sizes` is the
+ * bubble's width in each of Retro Diffusion's 8 frames — the character is scaled by the same amount.
  */
-export function portStep(t: number): { phase: 'out' | 'in'; frame: number; hero: boolean } | null {
-  if (t < 0 || t >= PORT.outMs + PORT.inMs) return null;
-  if (t < PORT.outMs) return { phase: 'out', frame: Math.min(BREAK_FRAMES - 1, Math.floor((t / PORT.outMs) * BREAK_FRAMES)), hero: false };
-  const frame = Math.min(BREAK_FRAMES - 1, Math.floor(((t - PORT.outMs) / PORT.inMs) * BREAK_FRAMES));
-  return { phase: 'in', frame, hero: frame >= PORT.heroAt };
+export const PORT = { formMs: 160, shrinkMs: 640, gapMs: 100, alpha: 0.62, sizes: [54, 50, 44, 38, 29, 20, 12, 3] } as const;
+export const PORT_MS = 2 * (PORT.formMs + PORT.shrinkMs) + PORT.gapMs;
+/**
+ * The teleport at `t` ms (null once over): `at` is where bubble and character are drawn (the spot it left, then the new
+ * one), `frame` the bubble's frame, `glow` how much of the bubble shows (it fades in around the character and off it
+ * again), `scale` the character's size (0: not drawn, between the two spots).
+ */
+export function portStep(t: number): { at: 'from' | 'to'; frame: number; glow: number; scale: number } | null {
+  if (t < 0 || t >= PORT_MS) return null;
+  const n = PORT.sizes.length, size = (f: number) => PORT.sizes[f]! / PORT.sizes[0];
+  const frameAt = (u: number) => Math.min(n - 1, Math.floor((u / PORT.shrinkMs) * n));
+  if (t < PORT.formMs) return { at: 'from', frame: 0, glow: t / PORT.formMs, scale: 1 };
+  t -= PORT.formMs;
+  if (t < PORT.shrinkMs) { const frame = frameAt(t); return { at: 'from', frame, glow: 1, scale: size(frame) }; }
+  t -= PORT.shrinkMs;
+  if (t < PORT.gapMs) return { at: 'to', frame: n - 1, glow: 0, scale: 0 };
+  t -= PORT.gapMs;
+  if (t < PORT.shrinkMs) { const frame = n - 1 - frameAt(t); return { at: 'to', frame, glow: 1, scale: size(frame) }; }
+  return { at: 'to', frame: 0, glow: 1 - (t - PORT.shrinkMs) / PORT.formMs, scale: 1 };
 }

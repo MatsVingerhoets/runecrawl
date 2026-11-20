@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, MIRROR_COLOR, MIRROR_ORBIT, mirrorOrbit, mirrorUp, PORT, portStep, teleported, feedFx, shieldUp } from './boardFx';
+import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, MIRROR_COLOR, MIRROR_ORBIT, mirrorOrbit, mirrorUp, PORT, PORT_MS, portStep, teleported, feedFx, shieldUp } from './boardFx';
 
 const entry = (id: string, over: Partial<FeedEntry>): FeedEntry => ({ id, at: '2026-11-19T10:00:00Z', kind: 'item', text: 't', mine: false, ...over });
 
@@ -98,13 +98,18 @@ describe('the Shield: standing barrier and its break (owner 2026-11-19)', () => 
     expect(teleported('a', 'a', false)).toBe(false);
     expect(teleported(undefined, 'c', false)).toBe(false);
   });
-  it('the teleport flashes where the character left, then where it arrives; the character shows under the second flash', () => {
-    expect(portStep(0)).toEqual({ phase: 'out', frame: 0, hero: false });
-    expect(portStep(PORT.outMs - 1)).toMatchObject({ phase: 'out', frame: BREAK_FRAMES - 1, hero: false });
-    expect(portStep(PORT.outMs)).toEqual({ phase: 'in', frame: 0, hero: false });
-    const shown = Array.from({ length: PORT.inMs }, (_, i) => portStep(PORT.outMs + i)!).find((p) => p.hero)!;
-    expect(shown.frame).toBe(PORT.heroAt);
-    expect(portStep(PORT.outMs + PORT.inMs - 1)).toMatchObject({ phase: 'in', frame: BREAK_FRAMES - 1, hero: true });
-    expect(portStep(PORT.outMs + PORT.inMs)).toBeNull();
+  it('the teleport: the bubble closes around the character, both shrink to a point, and the reverse where it arrives', () => {
+    const shrunk = PORT.formMs + PORT.shrinkMs, last = PORT.sizes.length - 1;
+    expect(portStep(0)).toEqual({ at: 'from', frame: 0, glow: 0, scale: 1 });
+    expect(portStep(PORT.formMs)).toEqual({ at: 'from', frame: 0, glow: 1, scale: 1 });
+    expect(portStep(shrunk - 1)).toEqual({ at: 'from', frame: last, glow: 1, scale: PORT.sizes[last]! / PORT.sizes[0] });
+    expect(portStep(shrunk)).toEqual({ at: 'to', frame: last, glow: 0, scale: 0 }); // between the spots: nothing drawn
+    expect(portStep(shrunk + PORT.gapMs)).toMatchObject({ at: 'to', frame: last, glow: 1 });
+    expect(portStep(shrunk + PORT.gapMs + PORT.shrinkMs - 1)).toEqual({ at: 'to', frame: 0, glow: 1, scale: 1 });
+    expect(portStep(PORT_MS - 1)).toMatchObject({ at: 'to', frame: 0, scale: 1 });
+    expect(portStep(PORT_MS - 1)!.glow).toBeLessThan(0.05);
+    expect(portStep(PORT_MS)).toBeNull();
+    const scales = Array.from({ length: shrunk }, (_, i) => portStep(i)!.scale);
+    expect(scales.every((v, i) => i === 0 || v <= scales[i - 1]!)).toBe(true); // never grows on the way out
   });
 });

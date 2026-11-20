@@ -20,7 +20,8 @@ import shieldBarrierUrl from './fx/shield_barrier_01.png';
 import shieldBreakUrl from './fx/shield_break_01.png';
 import mirrorFloatUrl from './fx/mirror_float_01.png';
 import mirrorReflectUrl from './fx/mirror_reflect_01.png';
-import { auraAlpha, auraBack, blockStep, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, shieldUp, teleported, type BoardFx } from './boardFx';
+import teleportUrl from './fx/teleport_01.png';
+import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
@@ -1472,7 +1473,7 @@ const style = hasArt(bossRoomStyle(lab.theme).interior ?? 'boss_wall_top_03') ? 
       const at = run ? runPoint(run, now) : spot;
       token.position.set(at.x, at.y);
       const where = { teamId: t.teamId, x: at.x, y: at.y, ...(t.ghost ? { ghost: true } : { token }) };
-      if (!t.ghost && scene.ports.has(t.teamId)) token.alpha = portStep(now - scene.ports.get(t.teamId)!.start)?.hero === false ? 0 : 1; // arriving: not drawn until its flash is up
+      if (!t.ghost && scene.ports.has(t.teamId)) placePorted(token, scene.ports.get(t.teamId)!.from, at, portStep(portClock(scene.ports.get(t.teamId)!.start, now))); // still leaving: drawn at the old spot, in its bubble
       scene.spots.push(where);
       if (t.teamId === myTeamId) scene.speech.heroTop = { x: at.x, y: at.y + headTop - 2 };
       if (run) Object.assign(run, { token, hero, where, headTop });
@@ -1820,15 +1821,15 @@ function reflectTextures(): Texture[] | null {
   return reflectTex;
 }
 
-/** sys-15b: the teleport flash — 8 frames of 64 px, 4 per row, served from `/art/fx/teleport_01.png` once Retro Diffusion
- * has made it (owner picks the look). Until that file exists nothing loads and no teleport effect plays. */
+/** sys-15b: the teleport bubble (Retro Diffusion after the OSRS teleport, owner 2026-11-20) — 8 frames of 64 px, 4 per
+ * row, shrinking to a point. No teleport effect plays before it has loaded. */
 let portTex: Texture[] | null = null, portAsked = false;
 function portTextures(): Texture[] | null {
   if (!portAsked) {
     portAsked = true;
-    void Assets.load<Texture>('/art/fx/teleport_01.png').then((t) => {
+    void Assets.load<Texture>(teleportUrl).then((t) => {
       t.source.scaleMode = 'nearest';
-      portTex = Array.from({ length: BREAK_FRAMES }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * 64, Math.floor(i / 4) * 64, 64, 64) }));
+      portTex = Array.from({ length: PORT.sizes.length }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * 64, Math.floor(i / 4) * 64, 64, 64) }));
     }).catch(() => undefined);
   }
   return portTex;
@@ -1844,10 +1845,22 @@ function drawDome(g: Graphics, cx: number, cy: number, rx: number, ry: number, c
   pixelOval(g, cx - Math.round(rx * 0.4), cy - Math.round(ry * 0.4), Math.max(2, Math.round(rx * 0.22)), Math.max(3, Math.round(ry * 0.24)), 'fill', 0xffffff, 0.4 * alpha);
 }
 
+/** A teleport's clock; dev: `window.__portFreeze` holds it at that many ms (captures). */
+const portClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __portFreeze?: number }).__portFreeze : undefined) ?? now - start;
+/** The teleport bubble's centre above the character's feet. */
+const PORT_UP = 20;
+/** A teleporting character's token: at the spot the bubble is at, scaled about the bubble's centre (null: back to normal). */
+function placePorted(token: Container, from: Point, to: Point, step: ReturnType<typeof portStep>): void {
+  const at = step?.at === 'from' ? from : to, scale = step ? step.scale : 1;
+  token.visible = scale > 0;
+  token.scale.set(scale);
+  token.position.set(Math.round(at.x), Math.round(at.y - PORT_UP + PORT_UP * scale));
+}
+
 const flashTicker = (scene: Scene) => () => {
   const now = performance.now(), still = ambienceRests();
   // the Shield's standing barrier (owner 2026-11-19): around the own character while the team holds one
-  const a = scene.aura, own = a.teamId ? scene.spots.find((p) => p.teamId === a.teamId && !p.ghost) : undefined;
+  const a = scene.aura, own = a.teamId && !scene.ports.has(a.teamId) ? scene.spots.find((p) => p.teamId === a.teamId && !p.ghost) : undefined; // not mid-teleport
   if (own) {
     const tex = shieldTexture();
     if (tex && (!a.g || a.g.destroyed)) { a.g = new Sprite(tex); a.g.anchor.set(0.5); scene.fx.addChildAt(a.g, 0); }
@@ -1859,7 +1872,7 @@ const flashTicker = (scene: Scene) => () => {
     }
   } else if (a.g && !a.g.destroyed) a.g.visible = false;
   // the Mirror Charm floats around the own character while the team holds one (owner 2026-11-20)
-  const m = scene.mirror, holder = m.teamId ? scene.spots.find((p) => p.teamId === m.teamId && !p.ghost) : undefined, mtex = holder ? mirrorTexture() : null;
+  const m = scene.mirror, holder = m.teamId && !scene.ports.has(m.teamId) ? scene.spots.find((p) => p.teamId === m.teamId && !p.ghost) : undefined, mtex = holder ? mirrorTexture() : null;
   if (holder && mtex) {
     if (!m.s || m.s.destroyed) { m.s = new Sprite(mtex); m.s.anchor.set(0.5); }
     const at = mirrorOrbit(now, still, !!own), home = at.front || !m.back || m.back.destroyed ? scene.fx : m.back;
@@ -1868,21 +1881,22 @@ const flashTicker = (scene: Scene) => () => {
     if (m.s.visible) m.at = { ...at, teamId: m.teamId!, when: now }; // where it was last seen: its reflect flashes there (the charm is already spent when the news arrives)
     m.s.position.set(Math.round(holder.x) + at.x, Math.round(holder.y) - MIRROR_UP + at.y);
   } else if (m.s && !m.s.destroyed) m.s.visible = false;
-  // sys-15b: teleports — the flash at the old spot, then at the new one, the character appearing under it
+  // sys-15b: teleports — the bubble closes around the character where it left and shrinks with it, then the reverse
   portTextures(); // asked for early, so the first teleport already has its art
   for (const [teamId, port] of scene.ports) {
-    const step = portStep(now - port.start), frames = portTex, spot = scene.spots.find((p) => p.teamId === teamId && !p.ghost);
+    const step = portStep(portClock(port.start, now)), frames = portTex, spot = scene.spots.find((p) => p.teamId === teamId && !p.ghost);
     if (!step || !frames || !spot) {
-      if (spot?.token && !spot.token.destroyed) spot.token.alpha = 1;
+      if (spot?.token && !spot.token.destroyed) placePorted(spot.token, port.from, spot, null);
       port.s?.destroy();
       scene.ports.delete(teamId);
       continue;
     }
     if (!port.s || port.s.destroyed) { port.s = new Sprite(frames[0]!); port.s.anchor.set(0.5); scene.fx.addChild(port.s); }
-    const at = step.phase === 'out' ? port.from : spot;
+    const at = step.at === 'from' ? port.from : spot;
     port.s.texture = frames[step.frame]!;
-    port.s.position.set(Math.round(at.x), Math.round(at.y) - MIRROR_UP);
-    if (spot.token && !spot.token.destroyed) spot.token.alpha = step.hero ? 1 : 0;
+    port.s.alpha = PORT.alpha * step.glow;
+    port.s.position.set(Math.round(at.x), Math.round(at.y) - PORT_UP);
+    if (spot.token && !spot.token.destroyed) placePorted(spot.token, port.from, spot, step);
   }
   if (!scene.flashes.length) return;
   scene.flashes = scene.flashes.filter((f) => {

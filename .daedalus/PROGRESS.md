@@ -3,7 +3,16 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## 2026-11-20 — sys-15b started: teleport mechanics built (inert until its art exists); RD designs proposed, WAITING for the owner's OK (nothing spent)
+## 2026-11-20 — sys-15b teleport: OSRS-style bubble built and live, WAITING for the owner's verdict (RD spent $0.30)
+
+- Owner: "i would like to use osrs teleport animation for this" → the three proposed RD flash designs are dropped. Reference: OSRS Wiki `Teleport.gif` (`art/ref/osrs_teleport.gif`, frames in `art/ref/osrs_teleport_frames.png`, made with `scripts/gif-sheet.mjs`): a see-through pink-purple faceted bubble closes around the player and shrinks with the player inside to a point.
+- RD: bubble still from the frame-7 crop as reference (`art/gen/teleport_bubble_v1.png`, rd_lite $0.05), then ONE `custom_action` shrink animation from it (`art/gen/teleport_shrink_v1.png`, $0.25, good first take: 54 px → 3 px over 8 frames). Balance $2.421.
+- Installed: `scripts/teleport-key.mjs` (cuts only the black around the bubble) → `client/src/game/fx/teleport_01.png`, imported in `PixiBoard.tsx` (`portTextures`). Rules in `boardFx.ts`: `PORT` (form 160 ms, shrink 640, gap 100, alpha 0.62, `sizes` per frame), `PORT_MS`, `portStep(t) → { at, frame, glow, scale }`. Playback: `placePorted` moves the real token to the old spot and scales it with the bubble about the bubble's centre (`PORT_UP = 20`), then the frames reversed at the new spot, bubble fades off. Held Shield barrier / floating mirror are hidden mid-teleport. Dev freeze `window.__portFreeze = ms`.
+- Verified in the page at 1280 (frozen at 150 / 480 / 700 / 1220 ms and after the end: token back at scale 1). Captures `client/public/art/teleport-{leave,arrive,rd-sheet,osrs-ref}-v1.png`; live `/preview?fx=teleport`. Full suite 865 green, tsc + eslint clean.
+- NOT done: the OSRS arms-spread pose (the hero has no such frames), 1920 / zoom captures, seen with a real item use (only the preview's room toggle), reduced motion still just jumps (intended).
+- Next: owner's verdict (speed, bubble see-through, size); retakes only on his OK. Then reveal pulse, then gate unlock.
+
+## 2026-11-20 — sys-15b started (superseded by the entry above): teleport mechanics built (inert until its art exists); RD designs proposed, WAITING for the owner's OK (nothing spent)
 
 - Owner asked what `sys-15b` is, then "yes go ahead" to starting with the teleport. Ticket → doing.
 - Today a teleported character simply appears in the new room (a walk to a corridor neighbour already runs; Smoke Bomb goes to the previous room, so it runs too).
