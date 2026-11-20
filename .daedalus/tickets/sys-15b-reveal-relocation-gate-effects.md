@@ -1,6 +1,6 @@
 ---
 title: Add board effects for reveals, relocations and gate unlocks
-status: todo
+status: doing
 created: 2026-11-20
 updated: 2026-11-20
 ---
