@@ -3,6 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-20 — item log APPROVED ("thats pretty clean"), ticket closed; nothing in doing
+
+- `item-log-widget` done; FEATURES #38 done. Final look checked at 1280 and 1920×950 (sample lines only; never seen with a real game feed).
+- Open offers to the owner, not asked for yet: a Rivals tab (quick filter), a Team tab (needs a server log), more history than 20 per kind (`rules.feed.size`), whether the top pop-up for rival actions should go now that the log exists.
+- Board: todo = `sys-15b-reveal-relocation-gate-effects`, `boss-reward-03-placement-badge`, `locked-rooms-01-rules`, `manual-upload-approval`, `keycloakify-login-theme`, `discord-bot` (LAST, owner 2026-11-19). Still undecided by the owner: do rivals see a held Shield / Mirror Charm?
+
 ## 2026-11-20 — log tabs built (All / Items / Drops / Event), WAITING for the owner's verdict
 
 - Owner: "lets add tabs, for drops, items and what else?" → my pick for "what else": **All** and **Event** (boss clears). Built without waiting (free, reversible).

@@ -1,6 +1,6 @@
 ---
 title: Add a scrollable item log to the play screen
-status: doing
+status: done
 created: 2026-11-20
 updated: 2026-11-20
 ---
@@ -12,8 +12,9 @@ Acceptance criteria:
 - [x] Scrolls inside its own panel; stays at the newest line unless the player scrolled up
 - [x] Each line tells its kind at a glance (got / ours / against us) and carries the item's icon and age
 - [x] Unit test on the line rules; full suite green
-- [ ] Captured at 1280 and 1920×950; owner's verdict recorded here
+- [x] Captured at 1280 and 1920×950; owner's verdict recorded here
 
 **Progress:**
 - 2026-11-20 — Built and captured at 1280 and 1920×950 with sample lines (`/preview?scene=layout`); full suite 861 green. Waiting for the owner's verdict; not yet seen with a real game feed.
 - 2026-11-20 — Owner: "reduce the chat font size" (done: 16 px) and "lets add tabs, for drops, items and what else?" → tabs **All / Items / Drops / Event** built: Drops = the team's counted OSRS drops (`view.logDrops`, new server query, no kill units), Event = boss clears. Full suite 863 green. Waiting for his verdict on the tab set.
+- 2026-11-20 — Tab buttons restyled as quiet words with a brass underline (owner: buttons "too big and on the nose"). **Owner's verdict: "thats pretty clean".** Checked at 1280 and 1920×950 with sample lines; full suite 863 green. Closed. Not yet seen with a real game's feed — reopen if a real event shows a problem.
