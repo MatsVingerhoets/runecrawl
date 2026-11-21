@@ -3,6 +3,14 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-21 — sys-15b reveal pulse: RD's golden eye built and live, WAITING for the owner's verdict
+
+- Owner picked A ("i like the eye the most"). ONE RD `custom_action` take ($0.25, kept): the eye closing, rays pulling in (`art/gen/reveal_eye_close_v1.png`) — played backwards to open, held, forwards to close; the shut eye fades in/off. Balance $2.021; sys-15b RD total $0.70.
+- Installed: `client/src/game/fx/reveal_eye_01.png` (keyed with `scripts/teleport-key.mjs`). Rules in `boardFx.ts`: `revealedNow(prev, vis)` (hidden → revealed/scouted, revealed → scouted; never a first draw or a walk), `REVEAL` (open 480 / hold 700 / close 480 ms), `revealStep`. `PixiBoard.tsx`: pulses start where the lab's visibility changes (`scene.pulses`, room centre), played in `flashTicker` (`revealTextures`, dev freeze `window.__revealFreeze`). Not with reduced motion.
+- Preview `/preview?fx=reveal`: every 3 s two rooms come out of the mist (one scouted chest room, one only known) and are forgotten again. Checked at 1280 frozen at 300 / 800 ms; capture `client/public/art/reveal-pulse-v1.png`, RD sheet `reveal-eye-sheet-v1.png`. Full suite 867 green, tsc + eslint clean.
+- NOT checked: a real intel item in a game, 1920 / zoom, a Tomb-Seer's Eye holder (rooms in its ring turn hidden → revealed while WALKING, so the eye would open on every step — may need excluding).
+- Next: owner's verdict; then the gate unlock (last effect of the ticket).
+
 ## 2026-11-20 — sys-15b reveal pulse: three RD stills made ($0.15), WAITING for the owner's pick
 
 - Owner: "alright lets try all of them". Stills (rd_lite, 64×64, on black): `art/gen/reveal_a_eye_v1.png` (golden eye with rays), `reveal_b_ring_v1.png` (pale gold ring with sparkles), `reveal_c_dust_v1.png` (golden dust swirl — reads as a lumpy pile, weakest). Side by side: `client/public/art/reveal-designs-v1.png`. Balance $2.271; sys-15b RD total $0.45.

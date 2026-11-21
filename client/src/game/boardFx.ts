@@ -133,3 +133,25 @@ export function portStep(t: number): { at: 'from' | 'to'; frame: number; glow: n
   if (t < PORT.shrinkMs) { const frame = n - 1 - frameAt(t); return { at: 'to', frame, glow: 1, scale: size(frame) }; }
   return { at: 'to', frame: 0, glow: 1 - (t - PORT.shrinkMs) / PORT.formMs, scale: 1 };
 }
+
+/**
+ * sys-15b, the reveal pulse (owner 2026-11-21 picked Retro Diffusion's golden eye): a room an item just told the team
+ * about — it came out of the mist as a known room (`revealed` / `scouted`), or a known room out of view got its content
+ * shown (`revealed` → `scouted`). Never for a first draw (`prev` unknown: a reload tells nothing new), and never for
+ * rooms that change by walking (those turn `adjacent` / `visible` / `discovered`, or drop from `adjacent` to `revealed`).
+ */
+export const revealedNow = (prev: string | undefined, vis: string): boolean =>
+  (vis === 'revealed' && prev === 'hidden') || (vis === 'scouted' && (prev === 'hidden' || prev === 'revealed'));
+
+/** The eye's timing: it opens, looks, closes. RD drew it closing (frame 0 open … last frame a thin line). */
+export const REVEAL = { openMs: 480, holdMs: 700, closeMs: 480, frames: 8, fadeMs: 160 } as const;
+export const REVEAL_MS = REVEAL.openMs + REVEAL.holdMs + REVEAL.closeMs;
+/** The reveal pulse at `t` ms: which of the eye's frames shows and how solid (the shut eye fades in and off; null once over). */
+export function revealStep(t: number): { frame: number; alpha: number } | null {
+  if (t < 0 || t >= REVEAL_MS) return null;
+  const n = REVEAL.frames, at = (u: number, ms: number) => Math.min(n - 1, Math.floor((u / ms) * n));
+  const alpha = Math.min(1, t / REVEAL.fadeMs, (REVEAL_MS - t) / REVEAL.fadeMs);
+  if (t < REVEAL.openMs) return { frame: n - 1 - at(t, REVEAL.openMs), alpha };
+  if (t < REVEAL.openMs + REVEAL.holdMs) return { frame: 0, alpha };
+  return { frame: at(t - REVEAL.openMs - REVEAL.holdMs, REVEAL.closeMs), alpha };
+}

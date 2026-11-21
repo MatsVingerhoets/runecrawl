@@ -21,7 +21,8 @@ import shieldBreakUrl from './fx/shield_break_01.png';
 import mirrorFloatUrl from './fx/mirror_float_01.png';
 import mirrorReflectUrl from './fx/mirror_reflect_01.png';
 import teleportUrl from './fx/teleport_01.png';
-import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, shieldUp, teleported, type BoardFx } from './boardFx';
+import revealEyeUrl from './fx/reveal_eye_01.png';
+import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
@@ -158,6 +159,8 @@ interface Scene {
   spots: { teamId: string; x: number; y: number; /** a Tracking Rune sighting, not the live character */ ghost?: boolean; /** the drawn character (rebuilt with every redraw) */ token?: Container }[];
   /** sys-15b: teleports under way, by team — where the character left and when; the flash's sprite. */
   ports: Map<string, { from: { x: number; y: number }; start: number; s?: Sprite }>;
+  /** sys-15b: reveal pulses under way — the eye over a room an item just told the team about (world px, the room's centre). */
+  pulses: { x: number; y: number; start: number; s?: Sprite }[];
   shown: string;
   onShown?: (ids: string[]) => void;
   /** this draw's Tracking Rune ghost labels ("Seen 12m ago"), kept current by visibleTicker */
@@ -627,7 +630,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set(), aura: { teamId: null, g: null, broke: new Map() }, mirror: { teamId: null, s: null, back: null, at: null, spent: new Map() }, ports: new Map() };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set(), aura: { teamId: null, g: null, broke: new Map() }, mirror: { teamId: null, s: null, back: null, at: null, spent: new Map() }, ports: new Map(), pulses: [] };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -1093,6 +1096,14 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     let prevVis = new Map<string, Visibility>(), visAt = -Infinity;
     if (was && sameVis(was.vis, visibilityAt)) ({ prevVis, visAt } = was);
     else if (was) { prevVis = was.vis; visAt = now; }
+    // sys-15b: the eye opens over every room an item just told the team about (never on a first draw; not with reduced motion)
+    if (was && visAt === now && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      for (const [at, vis] of visibilityAt) {
+        if (!revealedNow(prevVis.get(at) ?? 'hidden', vis)) continue;
+        const [x, y] = at.split(',').map(Number) as [number, number], o = cellOrigin(lab, x, y);
+        scene.pulses.push({ x: o.x + CW / 2, y: o.y + CH / 2, start: now });
+      }
+    }
     const mist = createMist(field, from, { x: lab.ox, y: lab.oy });
     mist.view.position.set(lab.ox + field.x0, lab.oy + field.y0);
     fog.addChild(mist.view);
@@ -1845,6 +1856,20 @@ function drawDome(g: Graphics, cx: number, cy: number, rx: number, ry: number, c
   pixelOval(g, cx - Math.round(rx * 0.4), cy - Math.round(ry * 0.4), Math.max(2, Math.round(rx * 0.22)), Math.max(3, Math.round(ry * 0.24)), 'fill', 0xffffff, 0.4 * alpha);
 }
 
+/** sys-15b: the reveal pulse's eye (Retro Diffusion; drawn closing) — 8 frames of 64 px, 4 per row. */
+let revealTex: Texture[] | null = null, revealAsked = false;
+function revealTextures(): Texture[] | null {
+  if (!revealAsked) {
+    revealAsked = true;
+    void Assets.load<Texture>(revealEyeUrl).then((t) => {
+      t.source.scaleMode = 'nearest';
+      revealTex = Array.from({ length: REVEAL.frames }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * 64, Math.floor(i / 4) * 64, 64, 64) }));
+    }).catch(() => undefined);
+  }
+  return revealTex;
+}
+/** A reveal pulse's clock; dev: `window.__revealFreeze` holds it at that many ms (captures). */
+const revealClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __revealFreeze?: number }).__revealFreeze : undefined) ?? now - start;
 /** A teleport's clock; dev: `window.__portFreeze` holds it at that many ms (captures). */
 const portClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __portFreeze?: number }).__portFreeze : undefined) ?? now - start;
 /** The teleport bubble's centre above the character's feet. */
@@ -1897,6 +1922,20 @@ const flashTicker = (scene: Scene) => () => {
     port.s.alpha = PORT.alpha * step.glow;
     port.s.position.set(Math.round(at.x), Math.round(at.y) - PORT_UP);
     if (spot.token && !spot.token.destroyed) placePorted(spot.token, port.from, spot, step);
+  }
+  // sys-15b: reveal pulses — the eye opens over the room, looks, closes
+  if (scene.pulses.length) {
+    const frames = revealTextures();
+    scene.pulses = scene.pulses.filter((p) => {
+      const step = revealStep(revealClock(p.start, now));
+      if (!step) { p.s?.destroy(); return false; }
+      if (!frames) return true;
+      if (!p.s || p.s.destroyed) { p.s = new Sprite(frames[0]!); p.s.anchor.set(0.5); scene.fx.addChild(p.s); }
+      p.s.texture = frames[step.frame]!;
+      p.s.alpha = step.alpha;
+      p.s.position.set(Math.round(p.x), Math.round(p.y));
+      return true;
+    });
   }
   if (!scene.flashes.length) return;
   scene.flashes = scene.flashes.filter((f) => {

@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, MIRROR_COLOR, MIRROR_ORBIT, mirrorOrbit, mirrorUp, PORT, PORT_MS, portStep, teleported, feedFx, shieldUp } from './boardFx';
+import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, MIRROR_COLOR, MIRROR_ORBIT, mirrorOrbit, mirrorUp, PORT, PORT_MS, portStep, REVEAL, REVEAL_MS, revealedNow, revealStep, teleported, feedFx, shieldUp } from './boardFx';
 
 const entry = (id: string, over: Partial<FeedEntry>): FeedEntry => ({ id, at: '2026-11-19T10:00:00Z', kind: 'item', text: 't', mine: false, ...over });
 
@@ -111,5 +111,23 @@ describe('the Shield: standing barrier and its break (owner 2026-11-19)', () => 
     expect(portStep(PORT_MS)).toBeNull();
     const scales = Array.from({ length: shrunk }, (_, i) => portStep(i)!.scale);
     expect(scales.every((v, i) => i === 0 || v <= scales[i - 1]!)).toBe(true); // never grows on the way out
+  });
+  it('a reveal pulse plays for a room an item told the team about, never for a first draw or a walk', () => {
+    expect(revealedNow('hidden', 'revealed')).toBe(true);
+    expect(revealedNow('hidden', 'scouted')).toBe(true);
+    expect(revealedNow('revealed', 'scouted')).toBe(true);
+    expect(revealedNow(undefined, 'scouted')).toBe(false); // a reload
+    expect(revealedNow('adjacent', 'revealed')).toBe(false); // walked away from it
+    expect(revealedNow('hidden', 'adjacent')).toBe(false); // walked next to it
+    expect(revealedNow('scouted', 'scouted')).toBe(false);
+  });
+  it('the eye opens (RD\'s closing frames backwards), looks, and closes', () => {
+    const last = REVEAL.frames - 1;
+    expect(revealStep(0)).toEqual({ frame: last, alpha: 0 });
+    expect(revealStep(REVEAL.openMs - 1)).toEqual({ frame: 0, alpha: 1 });
+    expect(revealStep(REVEAL.openMs + REVEAL.holdMs - 1)).toEqual({ frame: 0, alpha: 1 });
+    expect(revealStep(REVEAL_MS - 1)).toMatchObject({ frame: last });
+    expect(revealStep(REVEAL_MS - 1)!.alpha).toBeLessThan(0.05);
+    expect(revealStep(REVEAL_MS)).toBeNull();
   });
 });

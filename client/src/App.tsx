@@ -131,13 +131,13 @@ export function App() {
   const [previewShield, setPreviewShield] = useState(true);
   const [previewPort, setPreviewPort] = useState(false);
   useEffect(() => {
-    if (!import.meta.env.DEV || window.location.pathname !== '/preview' || new URLSearchParams(window.location.search).get('fx') !== 'teleport') return;
+    if (!import.meta.env.DEV || window.location.pathname !== '/preview' || !['teleport', 'reveal'].includes(new URLSearchParams(window.location.search).get('fx') ?? '')) return;
     const loop = setInterval(() => setPreviewPort((p) => !p), 3000);
     return () => clearInterval(loop);
   }, []);
   useEffect(() => {
     const kind = import.meta.env.DEV && window.location.pathname === '/preview' ? new URLSearchParams(window.location.search).get('fx') : null;
-    if (!kind || kind === 'mirror' || kind === 'both' || kind === 'teleport') return; // `fx=mirror` / `fx=both`: the held Mirror Charm floats (with the Shield standing); nothing fires
+    if (!kind || kind === 'mirror' || kind === 'both' || kind === 'teleport' || kind === 'reveal') return; // `fx=mirror` / `fx=both`: the held Mirror Charm floats (with the Shield standing); nothing fires
     const reflect = kind === 'reflect', shield = kind !== 'anchor'; // `fx=reflect`: the floating Mirror Charm flashes every 4 s and a new one is back 1.6 s later
     const color = BLOCK_COLOR[shield ? 'blocked:shield' : 'blocked:portal-anchor']!;
     let n = 0, back: ReturnType<typeof setTimeout> | undefined;
@@ -445,7 +445,11 @@ export function App() {
         </main>
       );
     }
-    const shown = scene === 'content' ? contentSceneView : scene === 'special' ? specialSceneView : scene === 'barrier' ? barrierSceneView : scene === 'portal' ? portalSceneView : scene === 'intel' ? intelSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
+    const shownScene = scene === 'content' ? contentSceneView : scene === 'special' ? specialSceneView : scene === 'barrier' ? barrierSceneView : scene === 'portal' ? portalSceneView : scene === 'intel' ? intelSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
+    // dev: sys-15b — `/preview?fx=reveal`: every 3 s an item tells the team about two rooms in the mist (one only known, one with its content), then they are forgotten again
+    const shown = new URLSearchParams(window.location.search).get('fx') === 'reveal' && previewPort
+      ? { ...shownScene, rooms: [...shownScene.rooms, { id: 'sewers-2-2', labyrinth: 'sewers', kind: 'chest' as const, name: '', x: 2, y: 2, visited: false, intel: { kind: true as const } }, { id: 'sewers-0-3', labyrinth: 'sewers', name: '', x: 3, y: 0, visited: false }] }
+      : shownScene;
     // dev: `pools=mzv,myg,mhb` gives the scene's task rooms those pool ids in order — any pool boss / multi-boss room on the live board (task-pool-04)
     const poolsParam = new URLSearchParams(window.location.search).get('pools')?.split(',').filter(Boolean) ?? [];
     let poolAt = 0;
