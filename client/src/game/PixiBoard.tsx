@@ -22,6 +22,7 @@ import mirrorFloatUrl from './fx/mirror_float_01.png';
 import mirrorReflectUrl from './fx/mirror_reflect_01.png';
 import teleportUrl from './fx/teleport_01.png';
 import revealEyeUrl from './fx/reveal_eye_01.png';
+import revealBeamsUrl from './fx/reveal_beams_01.png';
 import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
@@ -160,7 +161,7 @@ interface Scene {
   /** sys-15b: teleports under way, by team — where the character left and when; the flash's sprite. */
   ports: Map<string, { from: { x: number; y: number }; start: number; s?: Sprite }>;
   /** sys-15b: reveal pulses under way — the eye over a room an item just told the team about (world px, the room's centre). */
-  pulses: { x: number; y: number; start: number; s?: Sprite }[];
+  pulses: { x: number; y: number; start: number; s?: Sprite; light?: Sprite }[];
   shown: string;
   onShown?: (ids: string[]) => void;
   /** this draw's Tracking Rune ghost labels ("Seen 12m ago"), kept current by visibleTicker */
@@ -1868,6 +1869,15 @@ function revealTextures(): Texture[] | null {
   }
   return revealTex;
 }
+/** sys-15b: the reveal pulse's sunbeams (Retro Diffusion, 128 px, keyed to light) — they fall on the room while the eye looks. */
+let beamsTex: Texture | null = null, beamsAsked = false;
+function revealBeams(): Texture | null {
+  if (!beamsAsked) {
+    beamsAsked = true;
+    void Assets.load<Texture>(revealBeamsUrl).then((t) => { t.source.scaleMode = 'nearest'; beamsTex = t; }).catch(() => undefined);
+  }
+  return beamsTex;
+}
 /** A reveal pulse's clock; dev: `window.__revealFreeze` holds it at that many ms (captures). */
 const revealClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __revealFreeze?: number }).__revealFreeze : undefined) ?? now - start;
 /** A teleport's clock; dev: `window.__portFreeze` holds it at that many ms (captures). */
@@ -1925,11 +1935,14 @@ const flashTicker = (scene: Scene) => () => {
   }
   // sys-15b: reveal pulses — the eye opens over the room, looks, closes
   if (scene.pulses.length) {
-    const frames = revealTextures();
+    const frames = revealTextures(), beams = revealBeams();
     scene.pulses = scene.pulses.filter((p) => {
       const step = revealStep(revealClock(p.start, now));
-      if (!step) { p.s?.destroy(); return false; }
-      if (!frames) return true;
+      if (!step) { p.s?.destroy(); p.light?.destroy(); return false; }
+      if (!frames || !beams) return true;
+      if (!p.light || p.light.destroyed) { p.light = new Sprite(beams); p.light.anchor.set(0.5); p.light.blendMode = 'add'; scene.fx.addChild(p.light); } // sunbeams on the room, under the eye
+      p.light.alpha = step.light;
+      p.light.position.set(Math.round(p.x), Math.round(p.y));
       if (!p.s || p.s.destroyed) { p.s = new Sprite(frames[0]!); p.s.anchor.set(0.5); scene.fx.addChild(p.s); }
       p.s.texture = frames[step.frame]!;
       p.s.alpha = step.alpha;

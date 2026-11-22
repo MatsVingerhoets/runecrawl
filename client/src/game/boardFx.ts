@@ -144,14 +144,16 @@ export const revealedNow = (prev: string | undefined, vis: string): boolean =>
   (vis === 'revealed' && prev === 'hidden') || (vis === 'scouted' && (prev === 'hidden' || prev === 'revealed'));
 
 /** The eye's timing: it opens, looks, closes. RD drew it closing (frame 0 open … last frame a thin line). */
-export const REVEAL = { openMs: 480, holdMs: 700, closeMs: 480, frames: 8, fadeMs: 160, px: 96 } as const;
+export const REVEAL = { openMs: 480, holdMs: 700, closeMs: 480, frames: 8, fadeMs: 160, px: 64, lightInMs: 350, lightOutMs: 450, light: 0.5 } as const;
 export const REVEAL_MS = REVEAL.openMs + REVEAL.holdMs + REVEAL.closeMs;
-/** The reveal pulse at `t` ms: which of the eye's frames shows and how solid (the shut eye fades in and off; null once over). */
-export function revealStep(t: number): { frame: number; alpha: number } | null {
+/** The reveal pulse at `t` ms: which of the eye's frames shows and how solid (the shut eye fades in and off), and how
+ * strongly the sunbeams light the room (owner 2026-11-22: "rays like sunshine on the rooms"); null once over. */
+export function revealStep(t: number): { frame: number; alpha: number; light: number } | null {
   if (t < 0 || t >= REVEAL_MS) return null;
   const n = REVEAL.frames, at = (u: number, ms: number) => Math.min(n - 1, Math.floor((u / ms) * n));
   const alpha = Math.min(1, t / REVEAL.fadeMs, (REVEAL_MS - t) / REVEAL.fadeMs);
-  if (t < REVEAL.openMs) return { frame: n - 1 - at(t, REVEAL.openMs), alpha };
-  if (t < REVEAL.openMs + REVEAL.holdMs) return { frame: 0, alpha };
-  return { frame: at(t - REVEAL.openMs - REVEAL.holdMs, REVEAL.closeMs), alpha };
+  const light = REVEAL.light * Math.min(1, t / REVEAL.lightInMs, (REVEAL_MS - t) / REVEAL.lightOutMs);
+  if (t < REVEAL.openMs) return { frame: n - 1 - at(t, REVEAL.openMs), alpha, light };
+  if (t < REVEAL.openMs + REVEAL.holdMs) return { frame: 0, alpha, light };
+  return { frame: at(t - REVEAL.openMs - REVEAL.holdMs, REVEAL.closeMs), alpha, light };
 }

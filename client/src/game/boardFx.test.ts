@@ -123,11 +123,12 @@ describe('the Shield: standing barrier and its break (owner 2026-11-19)', () => 
   });
   it('the eye opens (RD\'s closing frames backwards), looks, and closes', () => {
     const last = REVEAL.frames - 1;
-    expect(revealStep(0)).toEqual({ frame: last, alpha: 0 });
-    expect(revealStep(REVEAL.openMs - 1)).toEqual({ frame: 0, alpha: 1 });
-    expect(revealStep(REVEAL.openMs + REVEAL.holdMs - 1)).toEqual({ frame: 0, alpha: 1 });
+    expect(revealStep(0)).toEqual({ frame: last, alpha: 0, light: 0 });
+    expect(revealStep(REVEAL.openMs - 1)).toEqual({ frame: 0, alpha: 1, light: REVEAL.light });
+    expect(revealStep(REVEAL.openMs + REVEAL.holdMs - 1)).toEqual({ frame: 0, alpha: 1, light: REVEAL.light });
     expect(revealStep(REVEAL_MS - 1)).toMatchObject({ frame: last });
     expect(revealStep(REVEAL_MS - 1)!.alpha).toBeLessThan(0.05);
+    expect(revealStep(REVEAL_MS - 1)!.light).toBeLessThan(0.05); // the sunbeams go out with it
     expect(revealStep(REVEAL_MS)).toBeNull();
   });
 });

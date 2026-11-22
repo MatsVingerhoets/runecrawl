@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-22 — sys-15b reveal pulse v3: sunbeams light the room under the first eye, WAITING for the owner's verdict
+
+- Owner on v2 (sunburst): "not rays from outside the eye, rays like sunshine on the rooms like something is illuminating it". → v2 sunburst dropped (art kept in `art/gen/reveal_eye_rays*_v1.png`), the v1 eye (64 px, motion he liked) is back.
+- New: RD still of slanted sunbeams with dust motes, text only, 128×128 (`art/gen/reveal_sunbeams_v1.png`, $0.05) → `scripts/reveal-beams-key.mjs` (brightness = alpha, borders feathered 14 px) → `client/src/game/fx/reveal_beams_01.png`, drawn additively on the room under the eye; `revealStep().light` fades it in 350 ms / out 450 ms at `REVEAL.light = 0.5`. The beams themselves do not move (only fade) — an RD animation of them would be $0.25, not sent.
+- A turn died ("terminated") while I was pasting a 160-px room capture as base64 for an RD image_edit: nothing was sent or charged (checked `list_inference_jobs` + balance). Keep RD input images small (≤ ~96–128 px, ≤ ~10 KB); `art/ref/reveal_room_canvas.png` is that unused capture.
+- Capture `client/public/art/reveal-pulse-v3.png` (800 ms, 1280); live `/preview?fx=reveal`. Balance $1.671; sys-15b RD total $1.05. Full suite 867 green.
+
 ## 2026-11-22 — sys-15b reveal pulse v2: sunburst rays added (owner: "it misses flair"), WAITING for his verdict
 
 - Owner on v1: "we need to add some rays aswell, it looks just like an eye now. the animation itself is already good". → RD still of the same eye in a big sunburst, 96×96, the approved eye as reference (`art/gen/reveal_eye_rays_v1.png`, $0.05), then ONE closing animation from it (`art/gen/reveal_eye_rays_close_v1.png`, $0.25). Balance $1.721; sys-15b RD total $1.00.
