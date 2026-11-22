@@ -3,6 +3,14 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-22 — sys-15b reveal pulse v7: rays from the eye light the room in its REAL colours, WAITING for the owner's verdict (no RD used)
+
+- Owner confirmed my written-out picture: (1) the room brightens in its real colours, (2) the rays reach the whole room at once, (3) the eye at the room's top wall is right.
+- Built free, no RD (he said stop sending prompts): each pulse carries `lit` = a copy of the room drawn unveiled (`roomCell`, plus `roomContent` when scouted) in `scene.fx`; over it `fx/reveal_beams_01.png` = the veil's darkness (0x1e1712, sprite alpha `FOG.revealedOpacity`) with a fan of 12 rays cut out (`scripts/reveal-rays-make.mjs`, 160-px room square, apex at the eye, stepped falloff, REACH 235). `lit.alpha = revealStep().light` (fade in 350 / out 450 ms). So rays = the room's own lit stone; between rays it stays as dark as before. Column beam, square glow and pyramid are gone.
+- WHY not a Pixi mask: the headless browser runs Pixi's CANVAS renderer, where a sprite (alpha) mask does not draw — the whole room lit up. The darkness-overlay gives the same picture on every renderer.
+- The ray shapes are CODE-made. If he wants RD to design them: the prompt goes to him first ([[play-back-idea-before-rd]]); RD's picture would only replace the ray shape.
+- Capture `client/public/art/reveal-pulse-v7.png` (300 / 800 ms, 1280); live `/preview?fx=reveal`. Full suite 867 green, tsc + eslint clean. NOT checked: 1920, zoom, a real intel item, the cox / tob themes (veil tint assumed the same).
+
 ## 2026-11-22 — sys-15b reveal pulse: v6 REJECTED, owner frustrated — NO RD and no build until he confirms my written-out understanding
 
 - Owner on v6: "now the room lits up like a square … it needs to look like rays are lighting up the room … stop trying to instantly sent to RD since i think your prompts are not correct, you are taking me too literally. so try to write out what im trying to explain".

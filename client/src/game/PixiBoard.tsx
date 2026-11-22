@@ -23,7 +23,6 @@ import mirrorReflectUrl from './fx/mirror_reflect_01.png';
 import teleportUrl from './fx/teleport_01.png';
 import revealEyeUrl from './fx/reveal_eye_01.png';
 import revealBeamsUrl from './fx/reveal_beams_01.png';
-import revealGlowUrl from './fx/reveal_glow_01.png';
 import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
@@ -162,7 +161,7 @@ interface Scene {
   /** sys-15b: teleports under way, by team — where the character left and when; the flash's sprite. */
   ports: Map<string, { from: { x: number; y: number }; start: number; s?: Sprite }>;
   /** sys-15b: reveal pulses under way — the eye over a room an item just told the team about (world px, the room's centre). */
-  pulses: { x: number; y: number; start: number; s?: Sprite; light?: Sprite; glow?: Sprite }[];
+  pulses: { x: number; y: number; start: number; s?: Sprite; /** the room in its own lit colours, with the darkness laid back over it except where the rays land */ lit: Container; rays?: Sprite }[];
   shown: string;
   onShown?: (ids: string[]) => void;
   /** this draw's Tracking Rune ghost labels ("Seen 12m ago"), kept current by visibleTicker */
@@ -1103,7 +1102,15 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       for (const [at, vis] of visibilityAt) {
         if (!revealedNow(prevVis.get(at) ?? 'hidden', vis)) continue;
         const [x, y] = at.split(',').map(Number) as [number, number], o = cellOrigin(lab, x, y);
-        scene.pulses.push({ x: o.x + CW / 2, y: o.y + CH / 2, start: now });
+        // the room as it looks lit (no veil), shown only where the eye's rays land — its real colours, not a tint
+        const mc = maze.cells.find((c) => c.x === x && c.y === y), lit = new Container();
+        if (mc) {
+          lit.addChild(roomCell(o, th, 1, mc, KIT_TINT[lab.theme], lab.theme));
+          if (vis === 'scouted' && byPos.get(`${lab.id}:${x},${y}`)) lit.addChild(roomContent(o, 1, mc, undefined, undefined, undefined, undefined, undefined, lab.theme));
+        }
+        lit.alpha = 0;
+        scene.fx.addChild(lit);
+        scene.pulses.push({ x: o.x + CW / 2, y: o.y + CH / 2, start: now, lit });
       }
     }
     const mist = createMist(field, from, { x: lab.ox, y: lab.oy });
@@ -1870,7 +1877,7 @@ function revealTextures(): Texture[] | null {
   }
   return revealTex;
 }
-/** sys-15b: the reveal pulse's light layers — Retro Diffusion's column beam (64 × 128, keyed to light) and the room-wide glow (scripts/reveal-room-glow-make.mjs). */
+/** sys-15b: the reveal pulse's rays — the room's darkness with the rays cut out (scripts/reveal-rays-make.mjs), laid over the lit room. */
 const lightTex = new Map<string, Texture | null>();
 function revealLight(url: string): Texture | null {
   if (!lightTex.has(url)) {
@@ -1936,19 +1943,16 @@ const flashTicker = (scene: Scene) => () => {
   }
   // sys-15b: reveal pulses — the eye opens over the room, looks, closes
   if (scene.pulses.length) {
-    const frames = revealTextures(), beams = revealLight(revealBeamsUrl), glow = revealLight(revealGlowUrl);
+    const frames = revealTextures(), rays = revealLight(revealBeamsUrl);
     scene.pulses = scene.pulses.filter((p) => {
       const step = revealStep(revealClock(p.start, now));
-      if (!step) { p.s?.destroy(); p.light?.destroy(); p.glow?.destroy(); return false; }
-      if (!frames || !beams || !glow) return true;
-      // owner 2026-11-22: the eye hovers at the room's top wall and shines a column of light down into the room, which lights up as a whole
+      if (!step) { p.s?.destroy(); p.lit.destroy({ children: true }); return false; }
+      if (!frames || !rays) return true;
+      // owner 2026-11-22: the eye hovers at the room's top wall and its rays pour down over the whole room, which shows in
+      // its own lit colours where they land: the lit copy of the room, with the veil's darkness laid back over it between the rays
       const eyeY = Math.round(p.y) - REVEAL.eyeUp;
-      if (!p.glow || p.glow.destroyed) { p.glow = new Sprite(glow); p.glow.anchor.set(0.5); p.glow.blendMode = 'add'; scene.fx.addChild(p.glow); }
-      p.glow.alpha = step.light;
-      p.glow.position.set(Math.round(p.x), Math.round(p.y));
-      if (!p.light || p.light.destroyed) { p.light = new Sprite(beams); p.light.anchor.set(0.5, 0); p.light.blendMode = 'add'; scene.fx.addChild(p.light); }
-      p.light.alpha = (step.light / REVEAL.light) * REVEAL.beam;
-      p.light.position.set(Math.round(p.x), eyeY + REVEAL.beamDown);
+      if (!p.rays || p.rays.destroyed) { p.rays = new Sprite(rays); p.rays.anchor.set(0.5); p.rays.alpha = FOG.revealedOpacity; p.rays.position.set(Math.round(p.x), Math.round(p.y)); p.lit.addChild(p.rays); }
+      p.lit.alpha = step.light;
       if (!p.s || p.s.destroyed) { p.s = new Sprite(frames[0]!); p.s.anchor.set(0.5); scene.fx.addChild(p.s); }
       p.s.texture = frames[step.frame]!;
       p.s.alpha = step.alpha;
