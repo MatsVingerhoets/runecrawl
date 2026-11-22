@@ -1869,7 +1869,7 @@ function revealTextures(): Texture[] | null {
   }
   return revealTex;
 }
-/** sys-15b: the reveal pulse's sunbeams (Retro Diffusion, 128 px, keyed to light) — they fall on the room while the eye looks. */
+/** sys-15b: the reveal pulse's cone of light (cut from Retro Diffusion's eye-above picture, 128 px, keyed to light) — it falls from the eye onto the room. */
 let beamsTex: Texture | null = null, beamsAsked = false;
 function revealBeams(): Texture | null {
   if (!beamsAsked) {
@@ -1940,13 +1940,15 @@ const flashTicker = (scene: Scene) => () => {
       const step = revealStep(revealClock(p.start, now));
       if (!step) { p.s?.destroy(); p.light?.destroy(); return false; }
       if (!frames || !beams) return true;
-      if (!p.light || p.light.destroyed) { p.light = new Sprite(beams); p.light.anchor.set(0.5); p.light.blendMode = 'add'; scene.fx.addChild(p.light); } // sunbeams on the room, under the eye
+      // owner 2026-11-22: the eye hovers above the room and shines its light down on it — the cone hangs from the eye
+      const eyeY = Math.round(p.y) - REVEAL.eyeUp;
+      if (!p.light || p.light.destroyed) { p.light = new Sprite(beams); p.light.anchor.set(0.5, 0); p.light.blendMode = 'add'; scene.fx.addChild(p.light); }
       p.light.alpha = step.light;
-      p.light.position.set(Math.round(p.x), Math.round(p.y));
+      p.light.position.set(Math.round(p.x), eyeY + REVEAL.coneDown);
       if (!p.s || p.s.destroyed) { p.s = new Sprite(frames[0]!); p.s.anchor.set(0.5); scene.fx.addChild(p.s); }
       p.s.texture = frames[step.frame]!;
       p.s.alpha = step.alpha;
-      p.s.position.set(Math.round(p.x), Math.round(p.y));
+      p.s.position.set(Math.round(p.x), eyeY);
       return true;
     });
   }

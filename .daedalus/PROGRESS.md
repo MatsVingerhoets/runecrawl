@@ -3,6 +3,14 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-22 — sys-15b reveal pulse v4: the eye hovers ABOVE the room and shines a cone of light down on it, WAITING for the owner's verdict
+
+- Owner on v3 (slanted sunbeams on the floor): "that is not what i had in mind at all, i want the eye to be above the room shining rays downwards".
+- RD still of the whole idea in one picture, the approved eye as reference, 128×160: eye at the top, cone of light with dust motes below (`art/gen/reveal_eye_above_v1.png`, $0.05, exactly the idea). Balance $1.621; sys-15b RD total $1.10.
+- Built free from it: the cone (rows 32–160 of that picture, `scripts/reveal-beams-key.mjs` edge 8) → `client/src/game/fx/reveal_beams_01.png`, hung from the eye (`REVEAL.eyeUp = 76` above the room centre = at the room's top wall, `coneDown = 8`, `light = 0.6`, additive); the eye itself is the v1 RD animation (opens / looks / closes), the cone only fades in and out with it. v3 slanted beams are out of the game (`art/gen/reveal_sunbeams_v1.png` kept).
+- NOT done: an RD animation of the whole picture (eye + cone as one, $0.25) — needs the 128×160 still as base64 (~15 KB; a 27 KB paste killed a turn earlier), so only on the owner's OK. Eye and cone come from two RD pictures (same reference) — watch for a mismatch.
+- Capture `client/public/art/reveal-pulse-v4.png` (300 / 800 ms, 1280), RD still `reveal-eye-above-v1.png`; live `/preview?fx=reveal`. Full suite 867 green.
+
 ## 2026-11-22 — sys-15b reveal pulse v3: sunbeams light the room under the first eye, WAITING for the owner's verdict
 
 - Owner on v2 (sunburst): "not rays from outside the eye, rays like sunshine on the rooms like something is illuminating it". → v2 sunburst dropped (art kept in `art/gen/reveal_eye_rays*_v1.png`), the v1 eye (64 px, motion he liked) is back.

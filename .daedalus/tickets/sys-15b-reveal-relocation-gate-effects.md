@@ -22,3 +22,4 @@ Acceptance criteria:
 - 2026-11-21 — Owner picked the eye (A). One RD animation ($0.25, first take kept): the eye opens over each room an item just told the team about, looks, closes (~1.7 s). Live at `/preview?fx=reveal`; waiting for the owner's verdict. Open point: a Tomb-Seer's Eye holder would see it on every step.
 - 2026-11-22 — Owner on the eye: "it misses flair", add rays. v2: RD sunburst still ($0.05) + one closing animation ($0.25), 96-px frames, installed; waiting for his verdict.
 - 2026-11-22 — Owner on v2: not rays out of the eye — "rays like sunshine on the rooms". v3: the first eye again plus RD sunbeams ($0.05) lighting the room under it (fade in/out). Waiting for his verdict.
+- 2026-11-22 — Owner on v3: wrong idea — "i want the eye to be above the room shining rays downwards". v4: RD picture of exactly that ($0.05); the eye hovers at the room's top wall, a cone of light falls on the room. Waiting for his verdict.
