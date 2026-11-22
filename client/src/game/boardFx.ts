@@ -144,7 +144,7 @@ export const revealedNow = (prev: string | undefined, vis: string): boolean =>
   (vis === 'revealed' && prev === 'hidden') || (vis === 'scouted' && (prev === 'hidden' || prev === 'revealed'));
 
 /** The eye's timing: it opens, looks, closes. RD drew it closing (frame 0 open … last frame a thin line). */
-export const REVEAL = { openMs: 480, holdMs: 700, closeMs: 480, frames: 8, fadeMs: 160 } as const;
+export const REVEAL = { openMs: 480, holdMs: 700, closeMs: 480, frames: 8, fadeMs: 160, px: 96 } as const;
 export const REVEAL_MS = REVEAL.openMs + REVEAL.holdMs + REVEAL.closeMs;
 /** The reveal pulse at `t` ms: which of the eye's frames shows and how solid (the shut eye fades in and off; null once over). */
 export function revealStep(t: number): { frame: number; alpha: number } | null {

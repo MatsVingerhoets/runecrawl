@@ -20,3 +20,4 @@ Acceptance criteria:
 - 2026-11-20 — Teleport APPROVED by the owner ("i like the teleport"). No arms-spread pose: it would need more hero animations, which he does not want. Next: reveal pulse.
 - 2026-11-20 — Reveal pulse: three RD stills made ($0.15) — A eye, B ring, C dust (`art/gen/reveal_*_v1.png`, side by side in `client/public/art/reveal-designs-v1.png`). Waiting for the owner's pick, then one animation ($0.25).
 - 2026-11-21 — Owner picked the eye (A). One RD animation ($0.25, first take kept): the eye opens over each room an item just told the team about, looks, closes (~1.7 s). Live at `/preview?fx=reveal`; waiting for the owner's verdict. Open point: a Tomb-Seer's Eye holder would see it on every step.
+- 2026-11-22 — Owner on the eye: "it misses flair", add rays. v2: RD sunburst still ($0.05) + one closing animation ($0.25), 96-px frames, installed; waiting for his verdict.

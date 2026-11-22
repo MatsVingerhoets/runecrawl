@@ -3,6 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-22 — sys-15b reveal pulse v2: sunburst rays added (owner: "it misses flair"), WAITING for his verdict
+
+- Owner on v1: "we need to add some rays aswell, it looks just like an eye now. the animation itself is already good". → RD still of the same eye in a big sunburst, 96×96, the approved eye as reference (`art/gen/reveal_eye_rays_v1.png`, $0.05), then ONE closing animation from it (`art/gen/reveal_eye_rays_close_v1.png`, $0.25). Balance $1.721; sys-15b RD total $1.00.
+- Installed over `client/src/game/fx/reveal_eye_01.png` (now 8 frames of 96 px; `REVEAL.px`). Same timing and rules as v1. Known flaws of the take: the lid shuts only in the last 2 frames (abrupt), frame 4 is a touch larger than frame 3 (small wobble in the rays).
+- Captures `client/public/art/reveal-pulse-v2.png` (200 / 380 / 800 ms), sheet `reveal-eye-sheet-v2.png`; live `/preview?fx=reveal`. v1 sheet kept in `art/gen/reveal_eye_close_v1.png`.
+
 ## 2026-11-21 — sys-15b reveal pulse: RD's golden eye built and live, WAITING for the owner's verdict
 
 - Owner picked A ("i like the eye the most"). ONE RD `custom_action` take ($0.25, kept): the eye closing, rays pulling in (`art/gen/reveal_eye_close_v1.png`) — played backwards to open, held, forwards to close; the shut eye fades in/off. Balance $2.021; sys-15b RD total $0.70.

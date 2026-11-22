@@ -1856,14 +1856,14 @@ function drawDome(g: Graphics, cx: number, cy: number, rx: number, ry: number, c
   pixelOval(g, cx - Math.round(rx * 0.4), cy - Math.round(ry * 0.4), Math.max(2, Math.round(rx * 0.22)), Math.max(3, Math.round(ry * 0.24)), 'fill', 0xffffff, 0.4 * alpha);
 }
 
-/** sys-15b: the reveal pulse's eye (Retro Diffusion; drawn closing) — 8 frames of 64 px, 4 per row. */
+/** sys-15b: the reveal pulse's eye in its sunburst (Retro Diffusion; drawn closing) — 8 frames of `REVEAL.px`, 4 per row. */
 let revealTex: Texture[] | null = null, revealAsked = false;
 function revealTextures(): Texture[] | null {
   if (!revealAsked) {
     revealAsked = true;
     void Assets.load<Texture>(revealEyeUrl).then((t) => {
       t.source.scaleMode = 'nearest';
-      revealTex = Array.from({ length: REVEAL.frames }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * 64, Math.floor(i / 4) * 64, 64, 64) }));
+      revealTex = Array.from({ length: REVEAL.frames }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * REVEAL.px, Math.floor(i / 4) * REVEAL.px, REVEAL.px, REVEAL.px) }));
     }).catch(() => undefined);
   }
   return revealTex;
