@@ -3,6 +3,12 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-22 — sys-15b reveal pulse: v6 REJECTED, owner frustrated — NO RD and no build until he confirms my written-out understanding
+
+- Owner on v6: "now the room lits up like a square … it needs to look like rays are lighting up the room … stop trying to instantly sent to RD since i think your prompts are not correct, you are taking me too literally. so try to write out what im trying to explain".
+- I wrote my understanding in the chat (rays fan out from the eye above and the ROOM ITSELF gets brighter where they land, soft ray-shaped light, no box, no geometric shape, no flat yellow tint) and asked him to confirm / correct. WAIT for his answer. Then: show the prompt before sending.
+- v6 is still what plays at `/preview?fx=reveal` (committed). Approved so far: the eye and its open/look/close motion; the eye above the room shining down (v4 idea, "can the beams cover all corners").
+
 ## 2026-11-22 — sys-15b reveal pulse v6: column beam from the eye + whole room lit, WAITING for the owner's verdict
 
 - Owner on v5 (pyramid): "this is too literally, ok lets have the beam be somewhat a cilinder downwards in the room and have the room lit up like it is now".
