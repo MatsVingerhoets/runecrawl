@@ -3,6 +3,14 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-22 — sys-15b reveal pulse v5: pyramid of light from the eye to the room's four corners, WAITING for the owner's verdict
+
+- Owner on v4 (eye above, narrow cone): "can the beams cover all corners like a pyramid kinda way?" (the idea itself was right).
+- RD take ($0.05, `art/gen/reveal_eye_pyramid_v1.png`): FAILED — it drew a solid stone-like pyramid block, not light. Shown to the owner, not used. Balance $1.571; sys-15b RD total $1.15.
+- Built free instead: `scripts/reveal-pyramid-make.mjs` → `client/src/game/fx/reveal_beams_01.png` (160 × 200): apex at the eye 40 px above the room, four flat faces in the gold of RD's cone, brightness in steps, 2-px edge rays to the four corners, fixed dust motes; additive, `REVEAL.eyeUp = 120`, `coneDown = 0`. The eye is still RD's v1 animation. This light is CODE-MADE (owner usually prefers RD) — said so to him; an RD retake of the light is the alternative.
+- The eye now sits in the gap above the room and overlaps the room above's bottom wall for the 1.7 s.
+- Capture `client/public/art/reveal-pulse-v5.png`, failed RD take `reveal-eye-pyramid-v1.png`; live `/preview?fx=reveal`. Full suite 867 green.
+
 ## 2026-11-22 — sys-15b reveal pulse v4: the eye hovers ABOVE the room and shines a cone of light down on it, WAITING for the owner's verdict
 
 - Owner on v3 (slanted sunbeams on the floor): "that is not what i had in mind at all, i want the eye to be above the room shining rays downwards".

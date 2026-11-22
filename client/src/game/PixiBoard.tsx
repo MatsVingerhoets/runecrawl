@@ -1869,7 +1869,7 @@ function revealTextures(): Texture[] | null {
   }
   return revealTex;
 }
-/** sys-15b: the reveal pulse's cone of light (cut from Retro Diffusion's eye-above picture, 128 px, keyed to light) — it falls from the eye onto the room. */
+/** sys-15b: the reveal pulse's pyramid of light (scripts/reveal-pyramid-make.mjs, 160 × 200) — from the eye to the room's four corners. */
 let beamsTex: Texture | null = null, beamsAsked = false;
 function revealBeams(): Texture | null {
   if (!beamsAsked) {
