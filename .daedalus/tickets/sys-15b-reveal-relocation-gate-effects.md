@@ -24,3 +24,4 @@ Acceptance criteria:
 - 2026-11-22 — Owner on v2: not rays out of the eye — "rays like sunshine on the rooms". v3: the first eye again plus RD sunbeams ($0.05) lighting the room under it (fade in/out). Waiting for his verdict.
 - 2026-11-22 — Owner on v3: wrong idea — "i want the eye to be above the room shining rays downwards". v4: RD picture of exactly that ($0.05); the eye hovers at the room's top wall, a cone of light falls on the room. Waiting for his verdict.
 - 2026-11-22 — Owner on v4: make the light cover all corners "like a pyramid". RD take failed (a solid pyramid block, $0.05). v5: code-made pyramid of light from the eye (40 px above the room) to the four corners, RD eye unchanged. Waiting for his verdict.
+- 2026-11-22 — Owner on v5: "too literally" — wants a cylinder beam down into the room, room lit as now. v6: RD column beam with a pool of light ($0.05) under the eye at the top wall + the room-wide glow. Waiting for his verdict.

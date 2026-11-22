@@ -23,6 +23,7 @@ import mirrorReflectUrl from './fx/mirror_reflect_01.png';
 import teleportUrl from './fx/teleport_01.png';
 import revealEyeUrl from './fx/reveal_eye_01.png';
 import revealBeamsUrl from './fx/reveal_beams_01.png';
+import revealGlowUrl from './fx/reveal_glow_01.png';
 import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
@@ -161,7 +162,7 @@ interface Scene {
   /** sys-15b: teleports under way, by team — where the character left and when; the flash's sprite. */
   ports: Map<string, { from: { x: number; y: number }; start: number; s?: Sprite }>;
   /** sys-15b: reveal pulses under way — the eye over a room an item just told the team about (world px, the room's centre). */
-  pulses: { x: number; y: number; start: number; s?: Sprite; light?: Sprite }[];
+  pulses: { x: number; y: number; start: number; s?: Sprite; light?: Sprite; glow?: Sprite }[];
   shown: string;
   onShown?: (ids: string[]) => void;
   /** this draw's Tracking Rune ghost labels ("Seen 12m ago"), kept current by visibleTicker */
@@ -1869,14 +1870,14 @@ function revealTextures(): Texture[] | null {
   }
   return revealTex;
 }
-/** sys-15b: the reveal pulse's pyramid of light (scripts/reveal-pyramid-make.mjs, 160 × 200) — from the eye to the room's four corners. */
-let beamsTex: Texture | null = null, beamsAsked = false;
-function revealBeams(): Texture | null {
-  if (!beamsAsked) {
-    beamsAsked = true;
-    void Assets.load<Texture>(revealBeamsUrl).then((t) => { t.source.scaleMode = 'nearest'; beamsTex = t; }).catch(() => undefined);
+/** sys-15b: the reveal pulse's light layers — Retro Diffusion's column beam (64 × 128, keyed to light) and the room-wide glow (scripts/reveal-room-glow-make.mjs). */
+const lightTex = new Map<string, Texture | null>();
+function revealLight(url: string): Texture | null {
+  if (!lightTex.has(url)) {
+    lightTex.set(url, null);
+    void Assets.load<Texture>(url).then((t) => { t.source.scaleMode = 'nearest'; lightTex.set(url, t); }).catch(() => undefined);
   }
-  return beamsTex;
+  return lightTex.get(url) ?? null;
 }
 /** A reveal pulse's clock; dev: `window.__revealFreeze` holds it at that many ms (captures). */
 const revealClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __revealFreeze?: number }).__revealFreeze : undefined) ?? now - start;
@@ -1935,16 +1936,19 @@ const flashTicker = (scene: Scene) => () => {
   }
   // sys-15b: reveal pulses — the eye opens over the room, looks, closes
   if (scene.pulses.length) {
-    const frames = revealTextures(), beams = revealBeams();
+    const frames = revealTextures(), beams = revealLight(revealBeamsUrl), glow = revealLight(revealGlowUrl);
     scene.pulses = scene.pulses.filter((p) => {
       const step = revealStep(revealClock(p.start, now));
-      if (!step) { p.s?.destroy(); p.light?.destroy(); return false; }
-      if (!frames || !beams) return true;
-      // owner 2026-11-22: the eye hovers above the room and shines its light down on it — the cone hangs from the eye
+      if (!step) { p.s?.destroy(); p.light?.destroy(); p.glow?.destroy(); return false; }
+      if (!frames || !beams || !glow) return true;
+      // owner 2026-11-22: the eye hovers at the room's top wall and shines a column of light down into the room, which lights up as a whole
       const eyeY = Math.round(p.y) - REVEAL.eyeUp;
+      if (!p.glow || p.glow.destroyed) { p.glow = new Sprite(glow); p.glow.anchor.set(0.5); p.glow.blendMode = 'add'; scene.fx.addChild(p.glow); }
+      p.glow.alpha = step.light;
+      p.glow.position.set(Math.round(p.x), Math.round(p.y));
       if (!p.light || p.light.destroyed) { p.light = new Sprite(beams); p.light.anchor.set(0.5, 0); p.light.blendMode = 'add'; scene.fx.addChild(p.light); }
-      p.light.alpha = step.light;
-      p.light.position.set(Math.round(p.x), eyeY + REVEAL.coneDown);
+      p.light.alpha = (step.light / REVEAL.light) * REVEAL.beam;
+      p.light.position.set(Math.round(p.x), eyeY + REVEAL.beamDown);
       if (!p.s || p.s.destroyed) { p.s = new Sprite(frames[0]!); p.s.anchor.set(0.5); scene.fx.addChild(p.s); }
       p.s.texture = frames[step.frame]!;
       p.s.alpha = step.alpha;

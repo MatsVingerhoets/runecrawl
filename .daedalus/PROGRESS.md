@@ -3,6 +3,14 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-22 — sys-15b reveal pulse v6: column beam from the eye + whole room lit, WAITING for the owner's verdict
+
+- Owner on v5 (pyramid): "this is too literally, ok lets have the beam be somewhat a cilinder downwards in the room and have the room lit up like it is now".
+- RD still, text only, 64×128 ($0.05, good first take): a straight column of golden light with motes ending in a pool of light (`art/gen/reveal_beam_column_v1.png`) → keyed (`scripts/reveal-beams-key.mjs` edge 1, gamma 0.8) → `client/src/game/fx/reveal_beams_01.png`. Balance $1.521; sys-15b RD total $1.20.
+- Room-wide light: `scripts/reveal-room-glow-make.mjs` → `fx/reveal_glow_01.png` (160 px square, the beam's gold, stepped, brightest at the pool; no pyramid edges — the pyramid script is deleted). Both additive; `REVEAL.light = 0.6` (room), `beam = 0.85`, eye back at the room's top wall (`eyeUp = 76`, `beamDown = 8`). `revealLight(url)` loads both in `PixiBoard.tsx`.
+- Eye = RD v1 animation; beam and glow only fade with it (no RD motion). The beam hides the room's centre content while it shines.
+- Capture `client/public/art/reveal-pulse-v6.png`, RD beam `reveal-beam-column-v1.png`; live `/preview?fx=reveal`. Full suite 867 green.
+
 ## 2026-11-22 — sys-15b reveal pulse v5: pyramid of light from the eye to the room's four corners, WAITING for the owner's verdict
 
 - Owner on v4 (eye above, narrow cone): "can the beams cover all corners like a pyramid kinda way?" (the idea itself was right).
