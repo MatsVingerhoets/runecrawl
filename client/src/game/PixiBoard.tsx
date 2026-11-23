@@ -1959,7 +1959,7 @@ const flashTicker = (scene: Scene) => () => {
       p.lit.alpha = step.light;
       if (!p.s || p.s.destroyed) { p.s = new Sprite(frames[0]!); p.s.anchor.set(0.5); scene.fx.addChild(p.s); }
       p.s.texture = ghost ?? frames[step.frame]!; // RD's eye of light with its beam and ground swirl (still, it only fades); `?eye=old`: the first eye
-      p.s.alpha = step.alpha;
+      p.s.alpha = step.alpha * (ghost ? REVEAL.ghostAlpha : 1); // owner: "needs to be more translucent"
       if (ghost) { p.s.anchor.set(0.5, 0); p.s.position.set(Math.round(p.x), Math.round(p.y) - CH / 2 - REVEAL.ghostUp); return true; }
       p.s.position.set(Math.round(p.x), eyeY);
       return true;

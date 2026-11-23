@@ -3,6 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-23 — sys-15b reveal pulse v10: the same RD eye at HALF size and see-through, WAITING for the owner's verdict
+
+- Owner on v9: "its too big, and too on the nose too. I think it needs to be more translucent". Free route (size change of an RD picture = resize, no retake): `scripts/reveal-eye-shrink.mjs` halves `art/gen/reveal_ghost_eye_v1.png` (brightest pixel per 2×2) and repeats one beam row 44× so the beam still reaches the floor → 48×124; keyed with floor 60 (the blotchy dark halo is gone) → `fx/reveal_ghost_eye_01.png`; drawn at `REVEAL.ghostAlpha = 0.7`, `ghostUp = 10`. Eye ~40 px wide at the top wall, beam ~8 px, swirl lands at 80,108 (glow re-centred there).
+- Capture `client/public/art/reveal-pulse-v10.png`; live `/preview?fx=reveal`. No RD cost. boardFx tests green, tsc + eslint clean; full suite not rerun since v7 (867).
+
 ## 2026-11-23 — sys-15b reveal pulse v9: RD eye of light + beam + swirl (first take) on the board, WAITING for the owner's verdict
 
 - Owner confirmed the picture: ghostly eye of GOLD light at the top wall, thin faint beam straight down, small swirl where it lands, BOTH beam and swirl; the room brightens AROUND THE BEAM (real colours, soft, no rays, no shape); the eye does NOT open/close (fade in, hold, fade out). He OK'd the prompt ("yes").
