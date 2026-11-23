@@ -22,6 +22,7 @@ import mirrorFloatUrl from './fx/mirror_float_01.png';
 import mirrorReflectUrl from './fx/mirror_reflect_01.png';
 import teleportUrl from './fx/teleport_01.png';
 import revealEyeUrl from './fx/reveal_eye_01.png';
+import revealGhostEyeUrl from './fx/reveal_ghost_eye_01.png';
 import revealBeamsUrl from './fx/reveal_beams_01.png';
 import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
@@ -1877,7 +1878,7 @@ function revealTextures(): Texture[] | null {
   }
   return revealTex;
 }
-/** sys-15b: the reveal pulse's rays — the room's darkness with the rays cut out (scripts/reveal-rays-make.mjs), laid over the lit room. */
+/** sys-15b: the reveal pulse's light on the room — the room's darkness with a soft round hole around the beam (scripts/reveal-glow-make.mjs), laid over the lit room; also loads the eye-of-light picture. */
 const lightTex = new Map<string, Texture | null>();
 function revealLight(url: string): Texture | null {
   if (!lightTex.has(url)) {
@@ -1886,10 +1887,9 @@ function revealLight(url: string): Texture | null {
   }
   return lightTex.get(url) ?? null;
 }
-/** sys-15b, owner 2026-11-23: RD's golden eye "does not really fit the looks of runecrawl" and must not be themed per
- * board. My unasked trial of the item's own icon (crystal ball) was rejected ("not what i asked"); it only shows with `?icon=1`
- * until the owner and I have worked out the eye's look together. */
-const REVEAL_AS_ITEM = typeof window !== 'undefined' && /[?&]icon=1/.test(window.location.search);
+/** sys-15b, owner 2026-11-23: the first RD eye looked "cartoony"; his reference is the old League of Legends Clairvoyance
+ * (art/ref/lol_clairvoyance_screenshot.jpg) — an eye of light, a thin beam down, a swirl on the ground. `?eye=old` shows the first eye. */
+const REVEAL_OLD_EYE = typeof window !== 'undefined' && /[?&]eye=old/.test(window.location.search);
 /** A reveal pulse's clock; dev: `window.__revealFreeze` holds it at that many ms (captures). */
 const revealClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __revealFreeze?: number }).__revealFreeze : undefined) ?? now - start;
 /** A teleport's clock; dev: `window.__portFreeze` holds it at that many ms (captures). */
@@ -1947,19 +1947,20 @@ const flashTicker = (scene: Scene) => () => {
   }
   // sys-15b: reveal pulses — the eye opens over the room, looks, closes
   if (scene.pulses.length) {
-    const frames = revealTextures(), rays = revealLight(revealBeamsUrl), icon = REVEAL_AS_ITEM ? revealLight('/art/ui/ui_item_clairvoyance_01.png') : null;
+    const frames = revealTextures(), rays = revealLight(revealBeamsUrl), ghost = REVEAL_OLD_EYE ? null : revealLight(revealGhostEyeUrl);
     scene.pulses = scene.pulses.filter((p) => {
       const step = revealStep(revealClock(p.start, now));
       if (!step) { p.s?.destroy(); p.lit.destroy({ children: true }); return false; }
-      if (!frames || !rays) return true;
+      if (!frames || !rays || (!REVEAL_OLD_EYE && !ghost)) return true;
       // owner 2026-11-22: the eye hovers at the room's top wall and its rays pour down over the whole room, which shows in
       // its own lit colours where they land: the lit copy of the room, with the veil's darkness laid back over it between the rays
       const eyeY = Math.round(p.y) - REVEAL.eyeUp;
       if (!p.rays || p.rays.destroyed) { p.rays = new Sprite(rays); p.rays.anchor.set(0.5); p.rays.alpha = FOG.revealedOpacity; p.rays.position.set(Math.round(p.x), Math.round(p.y)); p.lit.addChild(p.rays); }
       p.lit.alpha = step.light;
       if (!p.s || p.s.destroyed) { p.s = new Sprite(frames[0]!); p.s.anchor.set(0.5); scene.fx.addChild(p.s); }
-      p.s.texture = icon ?? frames[step.frame]!; // the item's own icon (static, it only fades), or RD's eye opening and closing
+      p.s.texture = ghost ?? frames[step.frame]!; // RD's eye of light with its beam and ground swirl (still, it only fades); `?eye=old`: the first eye
       p.s.alpha = step.alpha;
+      if (ghost) { p.s.anchor.set(0.5, 0); p.s.position.set(Math.round(p.x), Math.round(p.y) - CH / 2 - REVEAL.ghostUp); return true; }
       p.s.position.set(Math.round(p.x), eyeY);
       return true;
     });

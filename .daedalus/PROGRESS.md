@@ -3,6 +3,14 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-23 — sys-15b reveal pulse v9: RD eye of light + beam + swirl (first take) on the board, WAITING for the owner's verdict
+
+- Owner confirmed the picture: ghostly eye of GOLD light at the top wall, thin faint beam straight down, small swirl where it lands, BOTH beam and swirl; the room brightens AROUND THE BEAM (real colours, soft, no rays, no shape); the eye does NOT open/close (fade in, hold, fade out). He OK'd the prompt ("yes").
+- RD take 1 ($0.05, rd_lite 96×160, reference = `art/ref/lol_clairvoyance_small.png`, the screenshot shrunk to 64×112 in the headless browser — no JPEG lib here): `art/gen/reveal_ghost_eye_v1.png`. Balance $1.471; sys-15b RD total $1.25.
+- On the board: keyed (`shield-barrier-key.mjs` gamma 0.8) → `fx/reveal_ghost_eye_01.png`, hung so the eye is at the top wall (`REVEAL.ghostUp = 26`), static, alpha = `revealStep().alpha`; room light = `scripts/reveal-glow-make.mjs` (soft round hole in the darkness around the landing spot 80,124) → `fx/reveal_beams_01.png`. `?eye=old` shows the first eye; the item-icon trial code is removed. The fan-of-rays script is replaced by the glow script.
+- MY VERDICT (told him): right kind of thing (glowing, no dark outline, beam, swirl) but the eye is too BIG (~80 px, covers the top wall and the gap above) and still a fairly solid eyeball, the beam is ~20 px wide (not thin), and the keyed halo leaves a blotchy dark-gold patch around the eye.
+- Old eye frames / `revealStep().frame` are still in the code for `?eye=old`; clean up once a look is approved. Full suite last run 867 green before this change; boardFx tests green after.
+
 ## 2026-11-23 — sys-15b reveal pulse: owner's REFERENCE found (old League of Legends Clairvoyance); my reading written back to him, WAITING — nothing built, nothing sent
 
 - Owner's answers: the eye looks "cartoony, instead of the retro dungeon style we use everywhere else"; it should still be an eye; no fitting example in RuneCrawl; reference = "the old league of legends clairvoyance animation".
