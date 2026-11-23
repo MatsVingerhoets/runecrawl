@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-23 — sys-15b reveal pulse v8 TRIAL: the item's own icon (crystal ball) instead of the eye, WAITING for the owner's pick
+
+- Owner on v7: "this is more what i want" (rays lighting the room in real colours = right direction), but "the rays need to be done by rd" and "the eye does not really fit the looks of runecrawl". My Eye-of-Horus idea rejected: "i dont want it to be themed to the board, since then i need 2 others".
+- Trial built free: `REVEAL_AS_ITEM` in `PixiBoard.tsx` — the Clairvoyance icon (`/art/ui/ui_item_clairvoyance_01.png`, 48 px, static, fades with `revealStep().alpha`) hangs at the room's top wall in place of RD's eye; `?eye=1` shows the eye again. Same idea as the approved floating Mirror Charm (item's own icon). Capture `client/public/art/reveal-pulse-v8.png`.
+- If he takes it: pick the icon by the item that revealed (needs the feed entry's item id; crystal ball as fallback), then delete the eye art/code. If not: a theme-neutral RD eye in the item-icon style, prompt shown to him first.
+- STILL OPEN: RD rays (prompt shown to him 2026-11-23, not sent — waiting for his OK): replaces only the ray shape in `fx/reveal_beams_01.png`.
+
 ## 2026-11-22 — sys-15b reveal pulse v7: rays from the eye light the room in its REAL colours, WAITING for the owner's verdict (no RD used)
 
 - Owner confirmed my written-out picture: (1) the room brightens in its real colours, (2) the rays reach the whole room at once, (3) the eye at the room's top wall is right.

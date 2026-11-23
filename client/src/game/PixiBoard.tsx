@@ -1886,6 +1886,9 @@ function revealLight(url: string): Texture | null {
   }
   return lightTex.get(url) ?? null;
 }
+/** sys-15b, owner 2026-11-23: RD's golden eye "does not really fit the looks of runecrawl" and must not be themed per
+ * board — trial: the revealing item's own icon (the crystal ball) hangs over the room instead. `?eye=1` shows the eye again. */
+const REVEAL_AS_ITEM = typeof window === 'undefined' || !/[?&]eye=1/.test(window.location.search);
 /** A reveal pulse's clock; dev: `window.__revealFreeze` holds it at that many ms (captures). */
 const revealClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __revealFreeze?: number }).__revealFreeze : undefined) ?? now - start;
 /** A teleport's clock; dev: `window.__portFreeze` holds it at that many ms (captures). */
@@ -1943,7 +1946,7 @@ const flashTicker = (scene: Scene) => () => {
   }
   // sys-15b: reveal pulses — the eye opens over the room, looks, closes
   if (scene.pulses.length) {
-    const frames = revealTextures(), rays = revealLight(revealBeamsUrl);
+    const frames = revealTextures(), rays = revealLight(revealBeamsUrl), icon = REVEAL_AS_ITEM ? revealLight('/art/ui/ui_item_clairvoyance_01.png') : null;
     scene.pulses = scene.pulses.filter((p) => {
       const step = revealStep(revealClock(p.start, now));
       if (!step) { p.s?.destroy(); p.lit.destroy({ children: true }); return false; }
@@ -1954,7 +1957,7 @@ const flashTicker = (scene: Scene) => () => {
       if (!p.rays || p.rays.destroyed) { p.rays = new Sprite(rays); p.rays.anchor.set(0.5); p.rays.alpha = FOG.revealedOpacity; p.rays.position.set(Math.round(p.x), Math.round(p.y)); p.lit.addChild(p.rays); }
       p.lit.alpha = step.light;
       if (!p.s || p.s.destroyed) { p.s = new Sprite(frames[0]!); p.s.anchor.set(0.5); scene.fx.addChild(p.s); }
-      p.s.texture = frames[step.frame]!;
+      p.s.texture = icon ?? frames[step.frame]!; // the item's own icon (static, it only fades), or RD's eye opening and closing
       p.s.alpha = step.alpha;
       p.s.position.set(Math.round(p.x), eyeY);
       return true;
