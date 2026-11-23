@@ -144,7 +144,7 @@ export const revealedNow = (prev: string | undefined, vis: string): boolean =>
   (vis === 'revealed' && prev === 'hidden') || (vis === 'scouted' && (prev === 'hidden' || prev === 'revealed'));
 
 /** The eye's timing: it opens, looks, closes. RD drew it closing (frame 0 open … last frame a thin line). */
-export const REVEAL = { openMs: 480, holdMs: 700, closeMs: 480, frames: 8, fadeMs: 160, px: 64, lightInMs: 350, lightOutMs: 450, light: 1, eyeUp: 76, ghostUp: 10, ghostAlpha: 0.7 } as const;
+export const REVEAL = { openMs: 480, holdMs: 2000, closeMs: 520, frames: 8, fadeMs: 320, px: 64, lightInMs: 350, lightOutMs: 450, light: 1, eyeUp: 76, ghostUp: 10, ghostAlpha: 0.85 } as const;
 export const REVEAL_MS = REVEAL.openMs + REVEAL.holdMs + REVEAL.closeMs;
 /** The reveal pulse at `t` ms: which of the eye's frames shows and how solid (the shut eye fades in and off), and how
  * strongly the sunbeams light the room (owner 2026-11-22: "rays like sunshine on the rooms"); null once over. */

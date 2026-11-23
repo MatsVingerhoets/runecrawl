@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-23 — sys-15b reveal pulse v11: longer (3 s) and the eye keeps RD's own colours, WAITING for the owner's verdict
+
+- Owner on v10: "this is better, the animation is short i think tho or is this just for the idea? and the eye has too little contrast, its hard to see the details".
+- Length: `REVEAL` hold 700 → 2000 ms, fades 160 → 320 ms: 3.0 s in all (was 1.7 s). It was the real timing, not a placeholder — told him; asked whether 3 s is right.
+- Contrast: the keying had flattened every pixel to one bright gold (alpha = brightness). `scripts/reveal-eye-shrink.mjs` now keeps RD's own colours (only the black is cut, 34…96 fade), takes the second-brightest pixel per 2×2, and keeps beam + swirl at half strength (rows ≥ 31) so they stay faint; `ghostAlpha` 0.7 → 0.85. The iris now reads against the white, but it is still cream on gold — the limit of this RD picture at 40 px. Told him; offered (prompt first) an RD eye drawn small with a dark pupil / stronger light-dark.
+- Captures `client/public/art/reveal-pulse-v11.png`, `reveal-eye-closeup-v11.png`; live `/preview?fx=reveal`. boardFx tests green.
+
 ## 2026-11-23 — sys-15b reveal pulse v10: the same RD eye at HALF size and see-through, WAITING for the owner's verdict
 
 - Owner on v9: "its too big, and too on the nose too. I think it needs to be more translucent". Free route (size change of an RD picture = resize, no retake): `scripts/reveal-eye-shrink.mjs` halves `art/gen/reveal_ghost_eye_v1.png` (brightest pixel per 2×2) and repeats one beam row 44× so the beam still reaches the floor → 48×124; keyed with floor 60 (the blotchy dark halo is gone) → `fx/reveal_ghost_eye_01.png`; drawn at `REVEAL.ghostAlpha = 0.7`, `ghostUp = 10`. Eye ~40 px wide at the top wall, beam ~8 px, swirl lands at 80,108 (glow re-centred there).
