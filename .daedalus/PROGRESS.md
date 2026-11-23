@@ -3,6 +3,14 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-23 — sys-15b reveal pulse: owner's REFERENCE found (old League of Legends Clairvoyance); my reading written back to him, WAITING — nothing built, nothing sent
+
+- Owner's answers: the eye looks "cartoony, instead of the retro dungeon style we use everywhere else"; it should still be an eye; no fitting example in RuneCrawl; reference = "the old league of legends clairvoyance animation".
+- Reference saved: `art/ref/lol_clairvoyance_screenshot.jpg` (wiki.leagueoflegends.com `Clairvoyance_screenshot.jpg`; shown to him as `client/public/art/reveal-ref-lol-clairvoyance-v1.jpg`) + `art/ref/lol_clairvoyance_icon.png`. What it shows: an eye made of LIGHT (glowing outline of an eye, bright orb as pupil, soft flares at its rim; see-through, no solid body or dark outline), floating high; a thin faint see-through beam straight down; a small swirl of light where it lands. Blue in LoL (wiki: green for allies, red for enemies).
+- This explains his earlier words: "cylinder downwards" = that thin beam; "rays lighting the room" = the area being revealed around it.
+- Asked him: is that reading right; colour (blue like LoL / gold / other); thin beam + swirl AND the fan of rays, or the beam with the room simply brightening; should the eye open/close as now.
+- NEXT after his OK: write the RD prompts, show them, then send. Reference picture goes to RD as reference_images (small file).
+
 ## 2026-11-23 — sys-15b reveal pulse: item-icon trial REJECTED; NOTHING gets built or sent until the owner and I have worked the eye out together
 
 - Owner: "this is also not what i asked. stop making assumptions like this, ask me for ideas … we need to work this out together instead of you just trying shit and hope it sticks."
