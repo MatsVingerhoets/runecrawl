@@ -1887,8 +1887,9 @@ function revealLight(url: string): Texture | null {
   return lightTex.get(url) ?? null;
 }
 /** sys-15b, owner 2026-11-23: RD's golden eye "does not really fit the looks of runecrawl" and must not be themed per
- * board — trial: the revealing item's own icon (the crystal ball) hangs over the room instead. `?eye=1` shows the eye again. */
-const REVEAL_AS_ITEM = typeof window === 'undefined' || !/[?&]eye=1/.test(window.location.search);
+ * board. My unasked trial of the item's own icon (crystal ball) was rejected ("not what i asked"); it only shows with `?icon=1`
+ * until the owner and I have worked out the eye's look together. */
+const REVEAL_AS_ITEM = typeof window !== 'undefined' && /[?&]icon=1/.test(window.location.search);
 /** A reveal pulse's clock; dev: `window.__revealFreeze` holds it at that many ms (captures). */
 const revealClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __revealFreeze?: number }).__revealFreeze : undefined) ?? now - start;
 /** A teleport's clock; dev: `window.__portFreeze` holds it at that many ms (captures). */

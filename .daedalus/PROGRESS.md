@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-23 — sys-15b reveal pulse: item-icon trial REJECTED; NOTHING gets built or sent until the owner and I have worked the eye out together
+
+- Owner: "this is also not what i asked. stop making assumptions like this, ask me for ideas … we need to work this out together instead of you just trying shit and hope it sticks."
+- The eye is the default again at `/preview?fx=reveal` (v7: rays light the room in real colours — the part he called "more what i want"); the crystal-ball trial only with `?icon=1`.
+- Asked him in the chat: what about the eye doesn't fit (colour / drawing style / the rim rays / being an eye at all), what in the game it should look like, and whether he has a reference picture. WAIT for his answers; then write the picture back to him; then show prompts; only then RD.
+- Known and agreed so far: eye at the room's top wall; rays fan over the whole room at once and show the room's real colours; rays to be drawn by RD (prompt not yet OK'd); the eye must be ONE look for all boards (not themed).
+
 ## 2026-11-23 — sys-15b reveal pulse v8 TRIAL: the item's own icon (crystal ball) instead of the eye, WAITING for the owner's pick
 
 - Owner on v7: "this is more what i want" (rays lighting the room in real colours = right direction), but "the rays need to be done by rd" and "the eye does not really fit the looks of runecrawl". My Eye-of-Horus idea rejected: "i dont want it to be themed to the board, since then i need 2 others".
