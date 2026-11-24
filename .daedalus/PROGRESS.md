@@ -3,6 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-24 — sys-15b reveal pulse v12: the eye toned down to a muted gold, WAITING for the owner's verdict
+
+- Owner (with a screenshot of v11): "i feel like the eye is still extremely bright". `scripts/reveal-eye-shrink.mjs` now tones the eye rows: gamma 1.5 (mid tones darker than highlights → more light-dark inside) and the top capped at muted gold (×0.86 / 0.74 / 0.46) instead of cream-white; alpha is taken from the untoned brightness, shapes untouched. Beam, swirl, size, timing unchanged.
+- Captures `client/public/art/reveal-pulse-v12.png`, `reveal-eye-closeup-v12.png`; live (stays up) `/preview?fx=reveal`. Free.
+
 ## 2026-11-24 — reveal preview stays up for testing (owner: "for testing have the animation be permanent")
 
 - `/preview?fx=reveal` now reveals once after 1 s and holds the effect in the middle of its hold (`REVEAL_STAYS` in `PixiBoard.tsx`, one-shot timer in `App.tsx`); `&loop=1` plays it through every 3 s as before. Dev preview only — the game is unchanged (3 s). Checked: still up at full strength after 18 s.

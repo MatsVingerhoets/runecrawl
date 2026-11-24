@@ -19,5 +19,10 @@ for (let y = 0; y < h + E; y++) { const sy = y <= B ? y : y <= B + E ? B : y - E
 const LO = 34, HI = 96;
 const EYE_ROWS = 31, BEAM = 0.5; // under the eye: beam and swirl stay faint, as the owner liked them ("more translucent")
 for (let i = 0; i < o.data.length; i += 4) { const m = Math.max(o.data[i], o.data[i + 1], o.data[i + 2]), y = Math.floor(i / 4 / w); o.data[i + 3] = Math.round(Math.max(0, Math.min(1, (m - LO) / (HI - LO))) * (y < EYE_ROWS ? 1 : BEAM) * 255); }
+// owner 2026-11-24 ("the eye is still extremely bright"): RD's near-white highlights glare against the dark dungeon. The
+// eye's tones are pulled down and warmed — a gamma curve darkens the mid tones more than the highlights (more light-dark
+// inside the eye), then the top is capped at a muted gold instead of cream-white. Shapes are untouched.
+const GAMMA = 1.5, CAP = [0.86, 0.74, 0.46];
+for (let i = 0; i < o.data.length; i += 4) { const y = Math.floor(i / 4 / w); if (y < 31) for (let c = 0; c < 3; c++) o.data[i + c] = Math.round(255 * Math.pow(o.data[i + c] / 255, GAMMA) * CAP[c]); }
 fs.writeFileSync(out, PNG.sync.write(o));
 console.log(out, o.width, o.height);
