@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-24 — sys-15b reveal pulse v13: RD's ASTRAL eye (lines of light, nothing filled) on the board, WAITING for the owner's verdict
+
+- Owner said "yes" to my reading (eye drawn by thin lines of light, nothing filled, see-through, faint) and to the prompt. RD take ($0.05, rd_lite, text only, drawn NATIVELY at 48×128 so the 1-px lines survive — no shrinking): `art/gen/reveal_astral_eye_v1.png` — almond contour, iris ring, point of light, a 1-px beam, a small ring on the ground. Balance $1.421; sys-15b RD total $1.30.
+- Installed: `shield-barrier-key.mjs` (gamma 1, floor 16: alpha = brightness) → `fx/reveal_ghost_eye_01.png`; `REVEAL.ghostUp = 41` (eye at the top wall), `ghostAlpha = 0.85`; the beam's ring lands at the room's centre (80,78) and the soft brightening is centred there. `reveal-eye-shrink.mjs` / `reveal-eye-lines-sketch.mjs` are no longer used (delete once this look is approved).
+- My notes to him: it reads pale / whitish, not clearly gold; the iris is a dim band, not a thin ring; the beam lands on the room's centre content.
+- Capture `client/public/art/reveal-pulse-v13.png`, RD picture `reveal-astral-eye-v1.png`; live (stays up) `/preview?fx=reveal`. boardFx tests green.
+
 ## 2026-11-24 — sys-15b reveal pulse: v12 REJECTED — "everything is filled in, it needs to be almost astral like"; asked him to confirm my reading, WAITING
 
 - Owner: "i really feel like you dont get it, i want it to be more translucent everything is filled in, it needs to be almost astral like." MY MISTAKE: he asked for "more translucent" on v9; in v11 I raised the eye from 70 % to 85 % for contrast and then only changed its colour — the eye stayed a FILLED shape. RD's take was filled from the start although the prompt said "outline, no solid eyeball".
