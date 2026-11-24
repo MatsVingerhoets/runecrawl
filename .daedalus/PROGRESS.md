@@ -3,6 +3,35 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## HANDOFF 2026-11-24 — current state (read this first)
+
+**Current focus:** ticket `sys-15b-reveal-relocation-gate-effects` (status `doing`). Three effects: teleport (DONE, approved), reveal pulse (PARKED, not approved), gate unlock (NOT started).
+
+**Just completed**
+- Teleport: OSRS-style RD bubble, approved 2026-11-20 ("i like the teleport"; no arms-spread pose — no extra hero animations). Live `/preview?fx=teleport`.
+- Reveal pulse: 14 versions; the owner ended the last round with "this is just the same but worse. fuck this". I parked it and put the preview back on the last version he called "better" (v10 look, 3 s long). Everything is committed (last code commit 33499aa0); working tree clean.
+
+**Exactly where we left off (reveal pulse, as it plays now)**
+- `client/src/game/boardFx.ts`: `revealedNow`, `REVEAL` (`openMs 480, holdMs 2000, closeMs 520, fadeMs 320, light 1, eyeUp 76, ghostUp 10, ghostAlpha 0.7, ghostTint 0xffffff`), `revealStep`.
+- `client/src/game/PixiBoard.tsx`: pulses start where a lab's visibility changes (`scene.pulses`, each with `lit` = an unveiled copy of the room in `scene.fx`); `flashTicker` draws `fx/reveal_beams_01.png` (the veil's darkness with a soft round hole at 80,108, from `scripts/reveal-glow-make.mjs`) over `lit`, and `fx/reveal_ghost_eye_01.png` (RD's glowing eye + thin beam + swirl at half size, restored from commit 1a2ddd40) at the room's top wall. `REVEAL_OLD_EYE` (`?eye=old`) shows the first RD eye; `REVEAL_STAYS` keeps the effect up on `/preview?fx=reveal` (`&loop=1` plays it through).
+- `client/src/App.tsx`: preview `fx=reveal` reveals two rooms once after 1 s.
+- Art kept, not on the board: `art/gen/reveal_*` (eye stills, sunburst, sunbeams, eye-above cone, failed pyramid, column beam, ghost eye, astral eye); reference `art/ref/lol_clairvoyance_screenshot.jpg` (+ `_small.png`, `_icon.png`).
+
+**What the owner has agreed to for the reveal (do not re-ask):** an eye; ONE look for all boards (not themed); at the room's top wall; a thin beam straight down ending in a small swirl; the room brightens softly AROUND the beam in its real colours (no tint, no square, no rays/cone/pyramid/column); no open/close (fade in, hold, fade out); 1.7 s was too short (now 3 s); not cartoony, not big, not bright white, translucent, "almost astral", must feel magical; reference = the old League of Legends Clairvoyance. Unmet: translucent + readable + magical at ~40 px at the same time.
+
+**Next concrete step**
+- Do NOT restart the reveal pulse unasked and do not propose new looks for it. If the owner brings it up: ask first (a doodle or a pixel-art reference at real size would help most), write the picture back, show the prompt, only then RD ([[play-back-idea-before-rd]]).
+- Otherwise wait for his pick: the gate unlock (Key / Lockpick / Skeleton Key on the gate sprite; nothing built — start by asking him what he pictures) or another todo ticket: `boss-reward-03-placement-badge`, `locked-rooms-01-rules`, `manual-upload-approval`, `keycloakify-login-theme`, `discord-bot` (LAST).
+
+**Open questions / blockers**
+- Reveal pulse: look not approved; whether to keep, change or drop it is the owner's call.
+- Tomb-Seer's Eye relic: its holder uncovers rooms while walking, so the reveal would play on every step — exclude? (asked 2026-11-21, never answered).
+- Reveal not yet checked at 1920 / zoom, in the cox / tob themes (veil tint assumed the same), or with a real intel item in a game; teleport likewise only checked in the preview at 1280.
+- Cleanup once a reveal look is settled: `scripts/reveal-eye-shrink.mjs`, `reveal-eye-lines-sketch.mjs`, `reveal-beams-key.mjs`, the old eye frames (`fx/reveal_eye_01.png`, `revealTextures`, `revealStep().frame`, `?eye=old`), unused `client/public/art/reveal-*` captures.
+- Tests: full suite last run green at 867 (reveal v7); since then only `boardFx.test.ts` (16 green), tsc and eslint were rerun. Run `npx vitest run --maxWorkers=2` before the next commit of code.
+- RD: balance $1.421; sys-15b spent $1.30. Keep RD input images small (a 27 KB base64 paste killed a turn); the headless browser uses Pixi's canvas renderer (sprite masks do not draw there).
+- Earlier offers never taken up: Rivals / Team log tabs, more log history, removing the top toast, mirror swing-to-front, skipping frame 2 of the shield break.
+
 ## 2026-11-24 — sys-15b reveal pulse PARKED — owner fed up ("this is just the same but worse. fuck this"). DO NOT restart it unasked.
 
 - v13/v14 (RD's astral line eye) rejected as worse. The preview is back on the last version he called "better" (v10: RD's glowing eye at half size, 70 %, thin beam, small swirl, soft room brightening; length stays 3 s) — restored from commit 1a2ddd40, no tint. Astral art kept in `art/gen/reveal_astral_eye_v1.png`.
