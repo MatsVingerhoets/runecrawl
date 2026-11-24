@@ -3,6 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-24 — sys-15b reveal pulse v14: astral eye in GOLD; "lacks the magic feeling" — asked him what magic means here, WAITING
+
+- Owner on v13: "its too pale an lacks the magic feeling". Pale fixed free: `REVEAL.ghostTint = 0xffc24a` on the sprite, `ghostAlpha` 0.9 (`client/public/art/reveal-pulse-v14.png`).
+- "Magic feeling" NOT guessed: asked which of these he means — a soft glow/halo around the lines, sparkles / motes drifting in the light, motion (the eye shimmering or pulsing, the ground ring turning as in the LoL reference), or the appearing itself (drawn in line by line). Nothing built or sent for it. Motion would be an RD animation ($0.25, prompt first).
+
 ## 2026-11-24 — sys-15b reveal pulse v13: RD's ASTRAL eye (lines of light, nothing filled) on the board, WAITING for the owner's verdict
 
 - Owner said "yes" to my reading (eye drawn by thin lines of light, nothing filled, see-through, faint) and to the prompt. RD take ($0.05, rd_lite, text only, drawn NATIVELY at 48×128 so the 1-px lines survive — no shrinking): `art/gen/reveal_astral_eye_v1.png` — almond contour, iris ring, point of light, a 1-px beam, a small ring on the ground. Balance $1.421; sys-15b RD total $1.30.
