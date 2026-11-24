@@ -32,6 +32,13 @@
 - RD: balance $1.421; sys-15b spent $1.30. Keep RD input images small (a 27 KB base64 paste killed a turn); the headless browser uses Pixi's canvas renderer (sprite masks do not draw there).
 - Earlier offers never taken up: Rivals / Team log tabs, more log history, removing the top toast, mirror swing-to-front, skipping frame 2 of the shield break.
 
+## 2026-11-24 (later) — owner reopened the reveal himself: "i want to work on the clairvoyance item … what kind of animations and effects do you think fit here?" — IDEAS GIVEN IN WORDS ONLY, WAITING for his pick
+
+- Nothing built, nothing sent to RD, preview unchanged (v10 look). My diagnosis told to him: all 14 versions were a STILL picture of an eye fading in and out; at ~40 px a see-through still cannot read as magic — in his LoL reference the magic is motion plus the fog lifting.
+- Directions offered: (A) the mist / darkness itself parts over the room, swirling open from the centre, using the mist motion that is already approved — my pick; (B) one ring of light spreading from the room's centre to its walls, the room revealed behind it; (C) motes of gold light drifting in the room while it brightens; (D) the eye kept but as a short moving accent (RD animation: flare, shimmer, turning swirl) instead of the subject. Reminded him he picked the eye over ring / dust on 2026-11-20, but from stills.
+- Asked: which direction (or mix), and must the eye stay the main subject or may it become a short accent / go.
+- NEXT after his answer: write the picture back, get his OK; any RD prompt shown first; show motion live at `/preview?fx=reveal` ([[play-back-idea-before-rd]], [[motion-show-live]]).
+
 ## 2026-11-24 — sys-15b reveal pulse PARKED — owner fed up ("this is just the same but worse. fuck this"). DO NOT restart it unasked.
 
 - v13/v14 (RD's astral line eye) rejected as worse. The preview is back on the last version he called "better" (v10: RD's glowing eye at half size, 70 %, thin beam, small swirl, soft room brightening; length stays 3 s) — restored from commit 1a2ddd40, no tint. Astral art kept in `art/gen/reveal_astral_eye_v1.png`.
