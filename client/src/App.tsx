@@ -132,7 +132,9 @@ export function App() {
   const [previewPort, setPreviewPort] = useState(false);
   useEffect(() => {
     if (!import.meta.env.DEV || window.location.pathname !== '/preview' || !['teleport', 'reveal'].includes(new URLSearchParams(window.location.search).get('fx') ?? '')) return;
-    const loop = setInterval(() => setPreviewPort((p) => !p), 3000);
+    // owner 2026-11-24: for testing the reveal stays up — `fx=reveal` reveals once and keeps it (`&loop=1`: every 3 s again, as before)
+    const once = new URLSearchParams(window.location.search).get('fx') === 'reveal' && !new URLSearchParams(window.location.search).has('loop');
+    const loop = once ? setTimeout(() => setPreviewPort(true), 1000) : setInterval(() => setPreviewPort((p) => !p), 3000);
     return () => clearInterval(loop);
   }, []);
   useEffect(() => {

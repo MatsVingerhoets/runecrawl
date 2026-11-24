@@ -3,6 +3,11 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-24 — reveal preview stays up for testing (owner: "for testing have the animation be permanent")
+
+- `/preview?fx=reveal` now reveals once after 1 s and holds the effect in the middle of its hold (`REVEAL_STAYS` in `PixiBoard.tsx`, one-shot timer in `App.tsx`); `&loop=1` plays it through every 3 s as before. Dev preview only — the game is unchanged (3 s). Checked: still up at full strength after 18 s.
+- Still waiting for his verdict on v11 (length 3 s, eye contrast).
+
 ## 2026-11-23 — sys-15b reveal pulse v11: longer (3 s) and the eye keeps RD's own colours, WAITING for the owner's verdict
 
 - Owner on v10: "this is better, the animation is short i think tho or is this just for the idea? and the eye has too little contrast, its hard to see the details".

@@ -1890,8 +1890,10 @@ function revealLight(url: string): Texture | null {
 /** sys-15b, owner 2026-11-23: the first RD eye looked "cartoony"; his reference is the old League of Legends Clairvoyance
  * (art/ref/lol_clairvoyance_screenshot.jpg) — an eye of light, a thin beam down, a swirl on the ground. `?eye=old` shows the first eye. */
 const REVEAL_OLD_EYE = typeof window !== 'undefined' && /[?&]eye=old/.test(window.location.search);
-/** A reveal pulse's clock; dev: `window.__revealFreeze` holds it at that many ms (captures). */
-const revealClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __revealFreeze?: number }).__revealFreeze : undefined) ?? now - start;
+/** A reveal pulse's clock; dev: `window.__revealFreeze` holds it at that many ms (captures), and on `/preview?fx=reveal`
+ * it stops in the middle of the hold, so the effect stays up for judging (owner 2026-11-24; `&loop=1` plays it through). */
+const REVEAL_STAYS = import.meta.env.DEV && typeof window !== 'undefined' && window.location.pathname === '/preview' && /[?&]fx=reveal/.test(window.location.search) && !/[?&]loop=1/.test(window.location.search);
+const revealClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __revealFreeze?: number }).__revealFreeze : undefined) ?? (REVEAL_STAYS ? Math.min(now - start, REVEAL.openMs + REVEAL.holdMs / 2) : now - start);
 /** A teleport's clock; dev: `window.__portFreeze` holds it at that many ms (captures). */
 const portClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __portFreeze?: number }).__portFreeze : undefined) ?? now - start;
 /** The teleport bubble's centre above the character's feet. */
