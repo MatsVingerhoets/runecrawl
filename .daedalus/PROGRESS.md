@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-24 — sys-15b reveal pulse PARKED — owner fed up ("this is just the same but worse. fuck this"). DO NOT restart it unasked.
+
+- v13/v14 (RD's astral line eye) rejected as worse. The preview is back on the last version he called "better" (v10: RD's glowing eye at half size, 70 %, thin beam, small swirl, soft room brightening; length stays 3 s) — restored from commit 1a2ddd40, no tint. Astral art kept in `art/gen/reveal_astral_eye_v1.png`.
+- 14 versions, $1.30 of RD on this one effect (balance $1.421). What he has agreed to along the way: an eye; one look for all boards; at the room's top wall; a thin beam down with a small swirl; the room brightening softly around the beam in its real colours; no open/close; not cartoony, not big, not bright white, translucent, "almost astral", magical; reference = old League of Legends Clairvoyance (`art/ref/lol_clairvoyance_screenshot.jpg`). What is still unmet: translucent + readable + magical at ~40 px all at once.
+- NEXT SESSION: do not propose new reveal looks on my own. If HE brings it up: ask, don't build; consider asking him for a sketch or a pixel-art reference at the real size, or whether the effect could be dropped / replaced by something he already likes. The gate unlock (third effect of the ticket) and the other todo tickets are untouched and can go ahead when he says so.
+- Unused scripts to delete once a look is settled: `reveal-eye-shrink.mjs`, `reveal-eye-lines-sketch.mjs`; old eye frames + `revealStep().frame` (`?eye=old`).
+
 ## 2026-11-24 — sys-15b reveal pulse v14: astral eye in GOLD; "lacks the magic feeling" — asked him what magic means here, WAITING
 
 - Owner on v13: "its too pale an lacks the magic feeling". Pale fixed free: `REVEAL.ghostTint = 0xffc24a` on the sprite, `ghostAlpha` 0.9 (`client/public/art/reveal-pulse-v14.png`).
