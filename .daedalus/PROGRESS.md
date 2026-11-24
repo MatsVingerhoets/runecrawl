@@ -3,6 +3,13 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
+## 2026-11-24 — sys-15b reveal pulse: v12 REJECTED — "everything is filled in, it needs to be almost astral like"; asked him to confirm my reading, WAITING
+
+- Owner: "i really feel like you dont get it, i want it to be more translucent everything is filled in, it needs to be almost astral like." MY MISTAKE: he asked for "more translucent" on v9; in v11 I raised the eye from 70 % to 85 % for contrast and then only changed its colour — the eye stayed a FILLED shape. RD's take was filled from the start although the prompt said "outline, no solid eyeball".
+- My reading (sent to him): the eye must be drawn by thin lines / wisps of light — contour, ring of the iris, a point of light as pupil — with NOTHING filled; the room shows through the eye itself; faint, like a spirit or a constellation.
+- A quick private sketch from the current RD picture (surfaces at 16 %, tone changes kept as lines: `scripts/reveal-eye-lines-sketch.mjs`) shown to him ONLY as a picture to answer "is this the direction?" — `client/public/art/reveal-astral-sketch-v1.png` + `-closeup-v1.png`. It is rough (greyish inside, ragged lines) and NOT installed: the preview still plays v12.
+- Proposed, not sent: a new RD eye drawn as lines of light (prompt in the chat, $0.05). WAIT for his answer.
+
 ## 2026-11-24 — sys-15b reveal pulse v12: the eye toned down to a muted gold, WAITING for the owner's verdict
 
 - Owner (with a screenshot of v11): "i feel like the eye is still extremely bright". `scripts/reveal-eye-shrink.mjs` now tones the eye rows: gamma 1.5 (mid tones darker than highlights → more light-dark inside) and the top capped at muted gold (×0.86 / 0.74 / 0.46) instead of cream-white; alpha is taken from the untoned brightness, shapes untouched. Beam, swirl, size, timing unchanged.
