@@ -1,11 +1,11 @@
 import { exits, otherEnd } from './engine.js';
-import { addHint, revealContent, revealExits } from './intel.js';
+import { addHint, revealContent, revealExits, revealSides } from './intel.js';
 import { stepDirection, type Direction } from './locate.js';
 import type { EventRules } from './rules.js';
 import { inShape, type Board, type EngineResult, type RoomId, type TeamState } from './types.js';
 
 /**
- * Scouting items (item-10): Clairvoyance (one room's kind + contents + exits), Cartographer's Ink (one room's exits), Oracle Eye
+ * Scouting items (item-10): Clairvoyance (one room's kind + contents + which sides it opens to), Cartographer's Ink (one room's exits), Oracle Eye
  * (the contents of the next rooms in a direction). Pure rules over the board + team state; the projection into the
  * team's view is `buildTeamView` (sys-06): contents never include chest loot or the mimic flag.
  */
@@ -32,14 +32,14 @@ function scoutable(board: Board, state: TeamState, target: RoomTarget): { ok: tr
   return { ok: true, room: id };
 }
 
-/** Clairvoyance: the room's kind and contents (task / chest present / special kind) and its exits (owner 2026-11-25: "should also show the entries") — never a visit, never a completion. */
+/** Clairvoyance: the room's kind and contents (task / chest present / special kind) and which sides it opens to (owner 2026-11-25: "should also show the entries … so players know which side it's connected to, but the rooms beside them should not light up") — never a visit, never a completion. */
 export function useClairvoyance(board: Board, state: TeamState, target: RoomTarget, at: string): EngineResult & { room?: RoomId } {
   const t = scoutable(board, state, target);
   if (!t.ok) return t;
   const room = t.room;
-  if (state.intel[room]?.content && state.intel[room]?.exits) return { ok: false, reason: 'you already know what is there' };
+  if (state.intel[room]?.content && (state.intel[room]?.sides || state.intel[room]?.exits)) return { ok: false, reason: 'you already know what is there' };
   const r = board.rooms[room]!;
-  return { ok: true, room, state: addHint(revealExits(revealContent(state, room), room), { item: 'clairvoyance', from: state.currentRoom, text: `Clairvoyance: ${r.name} is on your map.`, room, at }) };
+  return { ok: true, room, state: addHint(revealSides(revealContent(state, room), room), { item: 'clairvoyance', from: state.currentRoom, text: `Clairvoyance: ${r.name} is on your map.`, room, at }) };
 }
 
 /** Cartographer's Ink: the room's exits (doors with their metal, one-way tunnels) and where they lead — no kind, no contents. */

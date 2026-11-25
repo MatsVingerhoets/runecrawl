@@ -1,5 +1,6 @@
 import type { LogDrop, TaskDrop } from './taskDrops.js';
 import { availableMoves, edgeKey, exits, otherEnd, requirementScore, type MoveOption } from './engine.js';
+import { stepDirection, type Direction } from './locate.js';
 import { contractById, contractMinutes, liveContractOffer } from './contracts.js';
 import { DEFAULT_RULES, type DungeonTier, type EventRules, type RelicId, type TierReward } from './rules.js';
 import { anvilUsesLeft } from './anvil.js';
@@ -36,6 +37,8 @@ export interface RoomView {
   completed?: true;
   /** What the team learned about this room beyond the fog (sys-06); absent when nothing. */
   intel?: RoomIntel;
+  /** `intel.sides` (Clairvoyance): the sides this unvisited room opens to — its doorways, never the rooms beyond. */
+  openings?: Direction[];
   /** Footprints' answer for this room (item-11). */
   footprints?: Footprints;
   /** Passed with a Cloak (item-02): the task was never done, the room never rewards; drawn apart from completed rooms. */
@@ -223,6 +226,11 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
     const view: RoomView = { id, labyrinth: r.labyrinth, name: content ? r.name : '', x: r.x, y: r.y, visited: state.visited.includes(id) };
     if (kindKnown) view.kind = r.kind;
     if (intel) view.intel = intel;
+    if (!view.visited && state.intel[id]?.sides) {
+      // every passage that touches the room, a one-way tunnel that only leads INTO it included (it is an entry all the same)
+      const sides = board.edges.filter((e) => e.from === id || e.to === id).flatMap((e) => { const o = board.rooms[otherEnd(e, id)]; return !e.teleport && o && Math.abs(o.x - r.x) + Math.abs(o.y - r.y) === 1 ? [stepDirection(r, o)!] : []; });
+      view.openings = (['N', 'E', 'S', 'W'] as const).filter((d) => sides.includes(d));
+    }
     if (state.footprints[id]) view.footprints = state.footprints[id];
     if (state.visited.includes(id) && state.completed.includes(id)) view.completed = true;
     if (content && r.task) {
@@ -272,7 +280,7 @@ export function buildTeamView(board: Board, state: TeamState, emptiedChests: rea
   });
   // Only openings of VISITED cells are known (an edge between two merely-adjacent cells would reveal a wall layout) —
   // plus every edge of a room whose exits were revealed (sys-06), plus the Tomb-Seer's passages into its ring.
-  const exitsKnown = (id: RoomId) => state.visited.includes(id) || !!state.intel[id]?.exits;
+  const exitsKnown = (id: RoomId) => state.visited.includes(id) || !!state.intel[id]?.exits || !!state.intel[id]?.sides; // `sides`: only the passages to rooms the team knows anyway (`known` is not widened)
   // crypt-02 (owner: option B): the Eye also shows the passage from the fog into each ring room — never a ring room's other exits
   const seerPassage = (e: { from: RoomId; to: RoomId; teleport?: boolean }) => !e.teleport && ((seen.has(e.from) && fog.has(e.to)) || (seen.has(e.to) && fog.has(e.from)));
   const edges: EdgeView[] = board.edges

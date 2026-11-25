@@ -25,7 +25,9 @@ export interface LayoutRoom {
   /** the enemy sprite name of a task room */
   enemy?: string;
   /** what an item revealed about a room out of view (sys-06): kind, content (kind + task / chest) or exits only */
-  intel?: { kind?: true; content?: true; exits?: true };
+  intel?: { kind?: true; content?: true; exits?: true; sides?: true };
+  /** Clairvoyance (owner 2026-11-25): the sides this room opens to — a doorway is drawn there even when the room beyond is unknown */
+  openings?: ('N' | 'E' | 'S' | 'W')[];
 }
 export interface LayoutEdge {
   from: string;
@@ -113,7 +115,8 @@ export function mazeLayout(
       const r = byPos.get(`${x},${y}`);
       const state = stateOf(r);
       const key = r?.id ?? `${labId}:${x},${y}`;
-      const open = (dx: number, dy: number) => state !== 'unknown' && connected(r, byPos.get(`${x + dx},${y + dy}`));
+      const side = (dx: number, dy: number) => (dy < 0 ? 'N' : dy > 0 ? 'S' : dx > 0 ? 'E' : 'W');
+      const open = (dx: number, dy: number) => state !== 'unknown' && (connected(r, byPos.get(`${x + dx},${y + dy}`)) || (state === 'known' && !!r?.openings?.includes(side(dx, dy))));
       const intel = r && state !== 'visited' && r.intel ? (r.intel.content ? 'content' : r.intel.kind ? 'kind' : r.intel.exits ? 'exits' : undefined) : undefined;
       // a bare position or exits-only room has no kind: nothing to draw inside (sys-06)
       const config: RoomContentConfig = r && state !== 'unknown' && (r.kind || r.name || r.enemy)

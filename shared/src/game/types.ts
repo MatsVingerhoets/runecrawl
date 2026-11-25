@@ -239,6 +239,8 @@ export interface RoomIntel {
   content?: true;
   /** Its exits are known (Cartographer's Ink). */
   exits?: true;
+  /** Which sides it opens to is known (Clairvoyance; owner 2026-11-25) — unlike `exits`, the rooms beyond stay unknown. */
+  sides?: true;
   /** Whether the chest is a mimic, once this team knows: opening it (true), or the Mimic Detector's answer (true / false). */
   mimic?: boolean;
   /** room-types-05: the Mimic Detector answered for this chest (a detected mimic may be stolen from). */

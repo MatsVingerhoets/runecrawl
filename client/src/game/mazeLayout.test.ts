@@ -64,6 +64,13 @@ describe('mazeLayout', () => {
     expect(nobodyVisited.corridors.every((c) => c.state === 'known')).toBe(true);
   });
 
+  it('a Clairvoyance room shows a doorway on each side it opens to, without the room or a corridor beyond (owner 2026-11-25)', () => {
+    const seen = mazeLayout('toa', 3, 2, [{ id: 'c', x: 1, y: 0, kind: 'chest', intel: { kind: true, content: true, sides: true }, openings: ['E', 'S'] }], [], () => false, AVAILABLE);
+    expect(seen.cells.find((c) => c.id === 'c')).toMatchObject({ north: false, east: true, south: true, west: false });
+    expect(seen.corridors).toEqual([]);
+    expect(seen.cells.filter((c) => c.id !== 'c').every((c) => c.state === 'unknown')).toBe(true);
+  });
+
   it('is stable and picks only art that exists', () => {
     const again = mazeLayout('toa', 3, 2, rooms, edges, visited, AVAILABLE);
     expect(again).toEqual(layout);

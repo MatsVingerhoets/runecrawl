@@ -53,7 +53,7 @@ and waits in `TeamState.armed` for its trigger.
 | 2 | `boss-locator` | Boss Locator | legendary | buff | – | – | use | now; reveals the labyrinth's teleport room |
 | 3 | `shield` | Shield | common | buff | – | – | held | blocks the next hostile effect (§4) |
 | 4 | `mimic-detector` | Mimic Detector | uncommon | buff | a known chest | – | use | now |
-| 5 | `clairvoyance` | Clairvoyance | rare | buff | an unrevealed room | – | use | now; kind + task/content + exits (owner 2026-11-25) |
+| 5 | `clairvoyance` | Clairvoyance | rare | buff | an unrevealed room | – | use | now; kind + task/content + the sides it opens to, not the rooms beyond (owner 2026-11-25) |
 | 6 | `random-teleport` | Random Teleport | rare | buff | – | – | use | now |
 | 7 | `curse-of-burden` | Curse of Burden | rare | sabotage | a team | yes | use | now → task modifier on the target |
 | 8 | `thiefs-hand` | Thief's Hand | rare | sabotage | a team | yes | use | now |

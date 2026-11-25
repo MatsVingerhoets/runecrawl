@@ -35,19 +35,26 @@ const line = { oracleEye: { rooms: 3, mode: 'line' as const } };
 const corridor = { oracleEye: { rooms: 3, mode: 'corridor' as const } };
 
 describe('Clairvoyance (item-10)', () => {
-  it('reveals kind + task + exits of a known unvisited room; the view never shows chest contents or the mimic flag', () => {
+  it('reveals kind + task + the sides it opens to of a known unvisited room; the view never shows chest contents or the mimic flag', () => {
     const r = useClairvoyance(board, me(), 'g-1-0', 'now');
-    expect(r.ok && r.state.intel).toEqual({ 'g-1-0': { kind: true, content: true, exits: true } });
+    expect(r.ok && r.state.intel).toEqual({ 'g-1-0': { kind: true, content: true, sides: true } });
     const s = r.ok ? r.state : me();
     expect(s.visited).toEqual(['g-0-0']);
     const v = buildTeamView(board, s, []);
     expect(v.rooms.find((x) => x.id === 'g-1-0')).toMatchObject({ kind: 'task', name: 'Rats', visited: false, task: { title: 'Bones' } });
-    // its exits too (owner 2026-11-25): the way on from that room is on the map, not only the way in from here
-    const before = buildTeamView(board, me(), []).edges.filter((e) => e.from === 'g-1-0' || e.to === 'g-1-0').length;
-    expect(v.edges.filter((e) => e.from === 'g-1-0' || e.to === 'g-1-0').length).toBeGreaterThan(before);
-    // a room whose content is known another way (Oracle Eye, Blood Altar) can still be read for its exits, once
+    // which sides it opens to (owner 2026-11-25) — its doorways only: the rooms beyond do not join the map
+    expect(v.rooms.find((x) => x.id === 'g-1-0')!.openings).toEqual(['E', 'S', 'W']);
+    expect(v.rooms.map((x) => x.id)).not.toContain('g-2-0');
+    expect(v.rooms.map((x) => x.id)).not.toContain('g-1-1');
+    expect(v.edges.filter((e) => e.from === 'g-1-0' || e.to === 'g-1-0')).toEqual([{ from: 'g-0-0', to: 'g-1-0' }]);
+    // a room the team knows on the far side: the passage between them is drawn (g-0-1 is in the fog; its one-way tunnel into g-1-1)
+    const far = useClairvoyance(board, me(), 'g-1-1', 'now');
+    const fv = buildTeamView(board, far.ok ? far.state : me(), []);
+    expect(fv.rooms.find((x) => x.id === 'g-1-1')!.openings).toEqual(['N', 'W']);
+    expect(fv.edges).toContainEqual({ from: 'g-0-1', to: 'g-1-1', oneWay: true });
+    // a room whose content is known another way (Oracle Eye, Blood Altar) can still be read for its sides, once
     const half = useClairvoyance(board, revealContent(me(), 'g-1-0'), 'g-1-0', 'now');
-    expect(half.ok && half.state.intel['g-1-0']).toEqual({ kind: true, content: true, exits: true });
+    expect(half.ok && half.state.intel['g-1-0']).toEqual({ kind: true, content: true, sides: true });
     // a mimic chest room reads as a chest, nothing more
     const c = useClairvoyance(board, revealKind(me(), 'g-2-0'), 'g-2-0', 'now');
     const cv = buildTeamView(board, c.ok ? c.state : me(), []);
