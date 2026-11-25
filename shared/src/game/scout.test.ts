@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialState, simpleTask as task } from './engine.js';
-import { revealKind } from './intel.js';
+import { revealContent, revealKind } from './intel.js';
 import { oracleRooms, roomAt, useCartographersInk, useClairvoyance, useOracleEye } from './scout.js';
 import type { Board, Room, TeamState } from './types.js';
 import { buildTeamView } from './view.js';
@@ -35,13 +35,19 @@ const line = { oracleEye: { rooms: 3, mode: 'line' as const } };
 const corridor = { oracleEye: { rooms: 3, mode: 'corridor' as const } };
 
 describe('Clairvoyance (item-10)', () => {
-  it('reveals kind + task of a known unvisited room; the view never shows chest contents or the mimic flag', () => {
+  it('reveals kind + task + exits of a known unvisited room; the view never shows chest contents or the mimic flag', () => {
     const r = useClairvoyance(board, me(), 'g-1-0', 'now');
-    expect(r.ok && r.state.intel).toEqual({ 'g-1-0': { kind: true, content: true } });
+    expect(r.ok && r.state.intel).toEqual({ 'g-1-0': { kind: true, content: true, exits: true } });
     const s = r.ok ? r.state : me();
     expect(s.visited).toEqual(['g-0-0']);
     const v = buildTeamView(board, s, []);
     expect(v.rooms.find((x) => x.id === 'g-1-0')).toMatchObject({ kind: 'task', name: 'Rats', visited: false, task: { title: 'Bones' } });
+    // its exits too (owner 2026-11-25): the way on from that room is on the map, not only the way in from here
+    const before = buildTeamView(board, me(), []).edges.filter((e) => e.from === 'g-1-0' || e.to === 'g-1-0').length;
+    expect(v.edges.filter((e) => e.from === 'g-1-0' || e.to === 'g-1-0').length).toBeGreaterThan(before);
+    // a room whose content is known another way (Oracle Eye, Blood Altar) can still be read for its exits, once
+    const half = useClairvoyance(board, revealContent(me(), 'g-1-0'), 'g-1-0', 'now');
+    expect(half.ok && half.state.intel['g-1-0']).toEqual({ kind: true, content: true, exits: true });
     // a mimic chest room reads as a chest, nothing more
     const c = useClairvoyance(board, revealKind(me(), 'g-2-0'), 'g-2-0', 'now');
     const cv = buildTeamView(board, c.ok ? c.state : me(), []);

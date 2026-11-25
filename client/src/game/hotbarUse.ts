@@ -97,7 +97,7 @@ export function validTargets(view: TeamView, item: string): { targetKind: Target
   if (def.target !== 'room') return null;
   const rooms = view.rooms.filter((r) => {
     switch (item) {
-      case 'clairvoyance': return !r.visited && !r.intel?.content; // an unrevealed room: kind + task/content still unknown
+      case 'clairvoyance': return !r.visited && !(r.intel?.content && r.intel?.exits); // something still unknown: its content or its exits
       case 'cartographers-ink': return !r.visited && !r.intel?.exits; // exits still unknown
       case 'bait-chest': return !!r.completed && r.kind === 'task' && !r.bypassed && !r.bait?.mine; // a Monster Room this team completed, not trapped by it yet (room-types-07)
       case 'footprints': return !r.footprints; // any known room, once

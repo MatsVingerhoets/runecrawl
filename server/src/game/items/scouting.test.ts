@@ -44,7 +44,7 @@ describe.skipIf(!handle)('scouting items', () => {
     expect(c).toMatchObject({ ok: true, detail: { room: a } });
     if (c.ok) {
       const room = c.view.rooms.find((x) => x.id === a)!;
-      expect(room.intel).toEqual({ kind: true, content: true });
+      expect(room.intel).toEqual({ kind: true, content: true, exits: true });
       expect(room.visited).toBe(false);
       expect(room.task ?? room.chest).toBeTruthy();
       expect(JSON.stringify(c.view)).not.toMatch(/contents|mimic/);

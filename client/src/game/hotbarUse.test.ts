@@ -73,10 +73,11 @@ describe('validTargets (sys-12)', () => {
   const v = view(doors);
   const withRooms = (patch: Record<string, Partial<TeamView['rooms'][number]>>): TeamView => ({ ...v, rooms: v.rooms.map((r) => ({ ...r, ...patch[r.id] })) });
 
-  it('unrevealed rooms for Clairvoyance (no content intel) and Ink (no exits intel); visited rooms never', () => {
-    const intel = withRooms({ N: { intel: { kind: true, content: true } }, E: { intel: { exits: true } } });
+  it('unrevealed rooms for Clairvoyance (content or exits still unknown) and Ink (no exits intel); visited rooms never', () => {
+    const intel = withRooms({ N: { intel: { kind: true, content: true, exits: true } }, E: { intel: { exits: true } } });
     expect(validTargets(intel, 'clairvoyance')).toEqual({ targetKind: 'room', valid: ['E', 'S', 'W'] });
-    expect(validTargets(intel, 'cartographers-ink')).toEqual({ targetKind: 'room', valid: ['N', 'S', 'W'] });
+    expect(validTargets(intel, 'cartographers-ink')).toEqual({ targetKind: 'room', valid: ['S', 'W'] });
+    expect(validTargets(withRooms({ N: { intel: { kind: true, content: true } } }), 'clairvoyance')!.valid).toContain('N'); // content known another way: its exits are still worth a Clairvoyance
     expect(validTargets(withRooms({ N: { visited: true }, E: { visited: true }, S: { visited: true }, W: { visited: true } }), 'clairvoyance')).toEqual({ targetKind: 'room', valid: [] }); // no grid in this fixture: no mist cells
   });
 

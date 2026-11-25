@@ -34,3 +34,4 @@ Acceptance criteria:
 - 2026-11-25 — Owner on v15: "i like it", ring "a bit slower" → the ring now takes 1.4 s (was 0.9), 6.9 s in all. Waiting for his word on the speed; zoom / theme / real-item checks still open.
 - 2026-11-25 — Owner: the ring "feels a bit weird", add easing. The ring now swells out of the centre, runs, eases off without crawling, fades in at the start and out only once past the walls (same 1.4 s). Waiting for his verdict.
 - 2026-11-25 — Owner: a bit faster, and "more a circular wave than a ring" with drag. The ring now crosses in 1.1 s as a wave: bright crest, a wake dragging behind it (longer the faster it moves), one faint ripple following. Waiting for his verdict.
+- 2026-11-25 — Rule change alongside (owner): Clairvoyance also reveals the room's exits; the preview's revealed room now shows its openings.

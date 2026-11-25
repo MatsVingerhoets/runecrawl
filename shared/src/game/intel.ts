@@ -15,7 +15,7 @@ export const revealKind = (state: TeamState, room: RoomId): TeamState => withRoo
 /** The room's task / chest becomes known — and so its kind (Clairvoyance, Oracle Eye). */
 export const revealContent = (state: TeamState, room: RoomId): TeamState => withRoom(state, room, { kind: true, content: true });
 
-/** The room's exits become known (Cartographer's Ink). Its neighbours show as bare positions only. */
+/** The room's exits become known (Cartographer's Ink, Clairvoyance). Its neighbours show as bare positions only. */
 export const revealExits = (state: TeamState, room: RoomId): TeamState => withRoom(state, room, { exits: true });
 
 /** Mimic Detector's answer for a chest room: the only way the mimic flag ever reaches a team. */
