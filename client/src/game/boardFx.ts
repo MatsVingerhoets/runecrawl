@@ -149,7 +149,7 @@ export const revealedNow = (prev: string | undefined, vis: string): boolean =>
  * colours inside the ring and stays lit while motes rise (`holdMs`), then eases back under its veil (`settleMs`).
  * `reach` = the ring's last radius, px (a 160-px room's corner is 113 away).
  */
-export const REVEAL = { ringMs: 900, holdMs: 4200, settleMs: 1300, reach: 118, ringFadeFrom: 0.6, motes: 22, moteLifeMs: [1300, 2300], moteRise: [16, 40], moteSway: 5, moteArea: 62 } as const;
+export const REVEAL = { ringMs: 1400, holdMs: 4200, settleMs: 1300, reach: 118, ringFadeFrom: 0.6, motes: 22, moteLifeMs: [1300, 2300], moteRise: [16, 40], moteSway: 5, moteArea: 62 } as const;
 export const REVEAL_MS = REVEAL.ringMs + REVEAL.holdMs + REVEAL.settleMs;
 const smooth = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 /** The reveal at `t` ms: the ring's radius and strength, and how lit the room inside it is (1 = its real colours). */

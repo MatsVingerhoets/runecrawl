@@ -132,10 +132,10 @@ export function App() {
   const [previewPort, setPreviewPort] = useState(false);
   useEffect(() => {
     if (!import.meta.env.DEV || window.location.pathname !== '/preview' || !['teleport', 'reveal'].includes(new URLSearchParams(window.location.search).get('fx') ?? '')) return;
-    // `fx=reveal`: the two rooms are revealed for 7.5 s (the whole effect + a look at how it ends), forgotten for 1.5 s, again
+    // `fx=reveal`: the two rooms are revealed for 8 s (the whole effect + a look at how it ends), forgotten for 1.5 s, again
     if (new URLSearchParams(window.location.search).get('fx') === 'reveal') {
       let timer: ReturnType<typeof setTimeout>;
-      const flip = (on: boolean) => { setPreviewPort(on); timer = setTimeout(() => flip(!on), on ? 7500 : 1500); };
+      const flip = (on: boolean) => { setPreviewPort(on); timer = setTimeout(() => flip(!on), on ? 8000 : 1500); };
       timer = setTimeout(() => flip(true), 1000);
       return () => clearTimeout(timer);
     }
