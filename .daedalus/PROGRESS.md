@@ -16,7 +16,8 @@
 - His three open questions (answered by my own picks so far): eye gone; ring + motes in code rather than RD; room fully lit for a moment.
 
 **Next concrete step**
-- Wait for his word on the ring speed (1.4 s). Other knobs: `holdMs` (how long it stays lit), `ringMs`, `motes` count / size, ring thickness / colour. If he wants more "mist parting" (wisps curling at the ring's edge), ask what he pictures first ([[play-back-idea-before-rd]]).
+- 2026-11-25 later: owner "the ring animation feels a bit weird … add some easing?" — cause found: the ring started at full speed and full strength, reached the walls after 0.6 s and then crawled 0.8 s through the corners while fading. Now eased both ways (`REVEAL.ringGlide 0.45` keeps 45 % of the pace at both ends so pixel steps stay ≤ 70 ms apart — tested), fades in over the first 12 % and out only after it passes the walls (`wall 80`). Still 1.4 s.
+- Wait for his word on the ring's feel. Other knobs: `holdMs` (how long it stays lit), `ringMs`, `motes` count / size, ring thickness / colour. If he wants more "mist parting" (wisps curling at the ring's edge), ask what he pictures first ([[play-back-idea-before-rd]]).
 - Once approved: delete the unused eye art + scripts (`client/src/game/fx/reveal_eye_01.png`, `reveal_ghost_eye_01.png`, `reveal_beams_01.png`, `scripts/reveal-*.mjs`, old `client/public/art/reveal-*` captures), tick the ticket box, do the zoom / theme / real-item checks.
 - Then: gate unlock (ask him what he pictures) or another todo ticket: `boss-reward-03-placement-badge`, `locked-rooms-01-rules`, `manual-upload-approval`, `keycloakify-login-theme`, `discord-bot` (LAST).
 
