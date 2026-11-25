@@ -8,7 +8,7 @@ updated: 2026-11-25
 The rest of `sys-15-item-effect-visuals` (closed by the owner 2026-11-20 after the Shield and Mirror Charm effects). Same rules: one effect at a time, approved in a real room; the owner wants Retro Diffusion to design the look from a text prompt (3–5 designs, then the animation from his pick) — see the Progress notes of `sys-15`.
 
 Acceptance criteria:
-- [ ] Reveal pulse on rooms revealed by intel (Clairvoyance, Ink, Footprints, compasses), approved by the owner
+- [x] Reveal pulse on rooms revealed by intel (Clairvoyance, Ink, Footprints, compasses), approved by the owner
 - [x] Teleport / relocation out-in (Random Teleport, Recall Stone, Smoke Bomb, Swap Stone), approved by the owner
 - [ ] Gate unlock (Key, Lockpick success/failure, Skeleton Key) on the gate sprite, approved by the owner
 - [ ] Each fires once per new feed entry / view change, never on reload, never in a room the viewer cannot see
@@ -35,3 +35,4 @@ Acceptance criteria:
 - 2026-11-25 — Owner: the ring "feels a bit weird", add easing. The ring now swells out of the centre, runs, eases off without crawling, fades in at the start and out only once past the walls (same 1.4 s). Waiting for his verdict.
 - 2026-11-25 — Owner: a bit faster, and "more a circular wave than a ring" with drag. The ring now crosses in 1.1 s as a wave: bright crest, a wake dragging behind it (longer the faster it moves), one faint ripple following. Waiting for his verdict.
 - 2026-11-25 — Rule change alongside (owner): Clairvoyance also shows which sides the room opens to (doorways only; the rooms beyond stay hidden); both preview rooms show them.
+- 2026-11-25 — Reveal APPROVED by the owner ("we are done with it"): the v16 wave, plus Clairvoyance's doorways. Clairvoyance stays rare. Unused eye art, scripts and old captures deleted; checked in the cox and tob themes. Next: gate unlock (ask the owner what he pictures first).

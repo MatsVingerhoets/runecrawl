@@ -5,6 +5,16 @@
 
 ## HANDOFF 2026-11-25 — current state (read this first)
 
+**Current focus:** ticket `sys-15b-reveal-relocation-gate-effects` (status `doing`). Teleport DONE, Reveal DONE (both approved). Only the gate unlock is left, and it has NOT been started.
+
+**Reveal APPROVED 2026-11-25** (owner: "ok then i think we are done with it"): the v16 wave (`REVEAL` in `client/src/game/boardFx.ts`, `pixelWave` in `PixiBoard.tsx`) plus Clairvoyance's doorways (`intel.sides` → `openings`). Clairvoyance stays `rare`, and the doorways stay on the map permanently (team intel); only the lit effect fades. The eye PNGs, `scripts/reveal-*.mjs` and the old `client/public/art/reveal-*` captures are deleted (kept: `reveal-v16-wave.png`, `reveal-v18-doorways.png`). Checked in the cox and tob themes (cdp-poll, frozen at 2.5 s). Not checked: zoom 0.5× / 3×, and a real Clairvoyance in a live game.
+
+**Next concrete step:** gate unlock. Ask the owner what he pictures before building anything ([[play-back-idea-before-rd]]). Other todo tickets: `boss-reward-03-placement-badge`, `locked-rooms-01-rules`, `manual-upload-approval`, `keycloakify-login-theme`, `discord-bot` (LAST).
+
+**Open questions:** Tomb-Seer's Eye: should a holder who uncovers rooms while walking get the ~6.6-s reveal on every step? (asked 2026-11-21, never answered). RD balance $1.421.
+
+## Earlier 2026-11-25 notes (reveal work, now approved)
+
 **Current focus:** ticket `sys-15b-reveal-relocation-gate-effects` (status `doing`). Teleport DONE (approved). Reveal: v15 LIKED by the owner 2026-11-25 ("i like it"), ring slowed 0.9 → 1.4 s at his request — waiting for his word on that speed. Gate unlock NOT started.
 
 **Reveal v15 (owner reopened it 2026-11-24, picked "a+b+c": mist parts + ring of light + motes; 2026-11-25 "it needs to be visible for a while longer")**
