@@ -122,7 +122,7 @@ describe('the Shield: standing barrier and its break (owner 2026-11-19)', () => 
     expect(revealedNow('scouted', 'scouted')).toBe(false);
   });
   it('the ring spreads past the room\'s corners, the room stays lit for a good while, then settles', () => {
-    expect(revealStep(0)).toEqual({ radius: 0, ring: 0, light: 1 }); // the ring fades in out of the centre
+    expect(revealStep(0)).toMatchObject({ radius: 0, ring: 0, light: 1 }); // the ring fades in out of the centre
     expect(revealStep(REVEAL.ringMs * 0.3)!.ring).toBe(1);
     const radii = Array.from({ length: REVEAL.ringMs }, (_, i) => revealStep(i)!.radius);
     expect(radii.every((v, i) => i === 0 || v >= radii[i - 1]!)).toBe(true);
@@ -130,7 +130,11 @@ describe('the Shield: standing barrier and its break (owner 2026-11-19)', () => 
     const stepAt = radii.map((v) => Math.floor(v / 2)), changes = stepAt.flatMap((v, i) => (i > 0 && v !== stepAt[i - 1] ? [i] : []));
     expect(Math.max(...changes.map((v, i) => v - (changes[i - 1] ?? 0)))).toBeLessThanOrEqual(70);
     expect(radii[100]! / 100).toBeLessThan(radii[REVEAL.ringMs / 2 + 50]! - radii[REVEAL.ringMs / 2 - 50]!) ; // slower off the centre than in mid-run
-    expect(revealStep(REVEAL.ringMs)).toEqual({ radius: REVEAL.reach, ring: 0, light: 1 });
+    expect(revealStep(REVEAL.ringMs)).toEqual({ radius: REVEAL.reach, ring: 0, wake: 0, light: 1 });
+    // the wave's wake drags longest in mid-run and is short at both ends
+    expect(revealStep(REVEAL.ringMs / 2)!.wake).toBeGreaterThan(revealStep(20)!.wake * 2);
+    expect(revealStep(REVEAL.ringMs / 2)!.wake).toBeGreaterThan(revealStep(REVEAL.ringMs - 20)!.wake * 2);
+    expect(revealStep(REVEAL.ringMs / 2)!.wake).toBeLessThan(REVEAL.echoGap); // the wake never reaches the ripple that follows
     expect(REVEAL.reach).toBeGreaterThan(Math.hypot(80, 80)); // the whole 160-px room is inside the ring at the end
     expect(revealStep(REVEAL.ringMs + REVEAL.holdMs - 1)!.light).toBe(1);
     expect(REVEAL.holdMs).toBeGreaterThanOrEqual(4000); // owner 2026-11-25: "visible for a while longer"

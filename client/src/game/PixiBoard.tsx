@@ -21,7 +21,7 @@ import shieldBreakUrl from './fx/shield_break_01.png';
 import mirrorFloatUrl from './fx/mirror_float_01.png';
 import mirrorReflectUrl from './fx/mirror_reflect_01.png';
 import teleportUrl from './fx/teleport_01.png';
-import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, revealedNow, revealMotes, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
+import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealMotes, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
@@ -1866,18 +1866,41 @@ function drawDome(g: Graphics, cx: number, cy: number, rx: number, ry: number, c
 /** A reveal's clock; dev: `window.__revealFreeze` holds it at that many ms (captures). */
 const revealClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __revealFreeze?: number }).__revealFreeze : undefined) ?? now - start;
 /** The reveal's light: the ring's bright line and its warm trailing edge, a mote's head and its colour pixel. */
-const REVEAL_TONES = { ring: 0xffe6a0, trail: 0xe2a23c, head: 0xfff0bf, spark: 0xe9a93a } as const;
-/** A ring of radius `r` around (cx, cy) in effect pixels, kept inside the room (`half` = half its side): one cell per step of the circle. */
-function pixelRing(g: Graphics, cx: number, cy: number, r: number, half: number, color: number, alpha: number): void {
-  const U = FX_PIXEL, n = Math.round(r / U), lim = half / U;
-  if (alpha <= 0 || n < 1) return;
-  let any = false;
-  const put = (x: number, y: number) => { if (x >= -lim && x < lim && y >= -lim && y < lim) { g.rect(cx + x * U, cy + y * U, U, U); any = true; } };
-  for (let x = 0, y = n, d = 1 - n; x <= y; x++) { // midpoint circle, eight ways
-    for (const [a, b] of [[x, y], [y, x]] as const) { put(a, b); put(-a - 1, b); put(a, -b - 1); put(-a - 1, -b - 1); }
-    if (d < 0) d += 2 * x + 3; else { d += 2 * (x - y) + 5; y--; }
+const REVEAL_TONES = { ring: 0xffe6a0, trail: 0xf0b850, head: 0xfff0bf, spark: 0xe9a93a } as const;
+/** The wake's strength in bands from the crest back (stepped, as pixel art), and the faint ripple that follows the wave. */
+const REVEAL_WAKE = [0.5, 0.34, 0.2, 0.1] as const, REVEAL_ECHO = 0.26;
+/**
+ * A circular wave of radius `r` around (cx, cy) in effect pixels, kept inside the room (`half` = half its side): a bright
+ * crest one cell wide, a wake of `wake` px fading behind it in bands, and one faint ripple `echoGap` px further in.
+ * Filled per cell by distance (concentric pixel circles leave holes between them), drawn as runs per row.
+ */
+function pixelWave(g: Graphics, cx: number, cy: number, r: number, wake: number, echoGap: number, half: number, alpha: number): void {
+  const U = FX_PIXEL, lim = half / U;
+  if (alpha <= 0 || r < U) return;
+  // level 0 = crest, 1…n = wake bands, n + 1 = the following ripple, -1 = nothing
+  const n = REVEAL_WAKE.length, runs: number[][] = Array.from({ length: n + 2 }, () => []);
+  const level = (x: number, y: number): number => {
+    const k = r - Math.hypot((x + 0.5) * U, (y + 0.5) * U);
+    if (k < 0) return -1;
+    if (k < U) return 0;
+    if (k < U + wake) return 1 + Math.min(n - 1, Math.floor(((k - U) / wake) * n));
+    return k >= echoGap && k < echoGap + U ? n + 1 : -1;
+  };
+  const reach = Math.min(lim, Math.ceil(r / U));
+  for (let y = -reach; y < reach; y++) {
+    let from = -reach, was = level(from, y);
+    for (let x = -reach + 1; x <= reach; x++) {
+      const l = x < reach ? level(x, y) : -2;
+      if (l === was) continue;
+      if (was >= 0) runs[was]!.push(from, y, x - from);
+      from = x; was = l;
+    }
   }
-  if (any) g.fill({ color, alpha });
+  runs.forEach((list, l) => {
+    if (!list.length) return;
+    for (let i = 0; i < list.length; i += 3) g.rect(cx + list[i]! * U, cy + list[i + 1]! * U, list[i + 2]! * U, U);
+    g.fill({ color: l === 0 ? REVEAL_TONES.ring : REVEAL_TONES.trail, alpha: alpha * (l === 0 ? 0.9 : l > n ? REVEAL_ECHO : REVEAL_WAKE[l - 1]!) });
+  });
 }
 /** A teleport's clock; dev: `window.__portFreeze` holds it at that many ms (captures). */
 const portClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __portFreeze?: number }).__portFreeze : undefined) ?? now - start;
@@ -1946,9 +1969,7 @@ const flashTicker = (scene: Scene) => () => {
     p.dim.alpha = (1 - step.light) * FOG.revealedOpacity;
     p.lit.alpha = 1;
     p.g.clear();
-    pixelRing(p.g, cx, cy, step.radius - FX_PIXEL * 2, CW / 2, REVEAL_TONES.trail, 0.35 * step.ring);
-    pixelRing(p.g, cx, cy, step.radius - FX_PIXEL, CW / 2, REVEAL_TONES.trail, 0.7 * step.ring);
-    pixelRing(p.g, cx, cy, step.radius, CW / 2, REVEAL_TONES.ring, 0.9 * step.ring);
+    pixelWave(p.g, cx, cy, step.radius, step.wake, REVEAL.echoGap, CW / 2, step.ring);
     for (const m of revealMotes(p.seed, t)) {
       const x = cx + Math.round(m.x), y = cy + Math.round(m.y);
       p.g.rect(x, y, FX_PIXEL, FX_PIXEL).fill({ color: REVEAL_TONES.head, alpha: m.alpha });

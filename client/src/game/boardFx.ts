@@ -149,11 +149,11 @@ export const revealedNow = (prev: string | undefined, vis: string): boolean =>
  * colours inside the ring and stays lit while motes rise (`holdMs`), then eases back under its veil (`settleMs`).
  * `reach` = the ring's last radius, px (a 160-px room's corner is 113 away).
  */
-export const REVEAL = { ringMs: 1400, holdMs: 4200, settleMs: 1300, reach: 118, wall: 80, ringGlide: 0.45, ringFadeIn: 0.12, motes: 22, moteLifeMs: [1300, 2300], moteRise: [16, 40], moteSway: 5, moteArea: 62 } as const;
+export const REVEAL = { ringMs: 1100, holdMs: 4200, settleMs: 1300, reach: 118, wall: 80, ringGlide: 0.45, ringFadeIn: 0.12, wakeMs: 140, echoGap: 24, motes: 22, moteLifeMs: [1300, 2300], moteRise: [16, 40], moteSway: 5, moteArea: 62 } as const;
 export const REVEAL_MS = REVEAL.ringMs + REVEAL.holdMs + REVEAL.settleMs;
 const smooth = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 /** The reveal at `t` ms: the ring's radius and strength, and how lit the room inside it is (1 = its real colours). */
-export function revealStep(t: number): { radius: number; ring: number; light: number } | null {
+export function revealStep(t: number): { radius: number; ring: number; wake: number; light: number } | null {
   if (t < 0 || t >= REVEAL_MS) return null;
   const u = Math.min(1, t / REVEAL.ringMs);
   // eased both ways (owner 2026-11-25: "we need to add some easing"): it swells out of the centre, runs, and eases off —
@@ -161,8 +161,11 @@ export function revealStep(t: number): { radius: number; ring: number; light: nu
   const radius = REVEAL.reach * (REVEAL.ringGlide * u + (1 - REVEAL.ringGlide) * smooth(u));
   // the ring fades in as it leaves the centre and out once it has passed the walls (only the corners are left to cross)
   const ring = u >= 1 ? 0 : Math.min(1, u / REVEAL.ringFadeIn, radius <= REVEAL.wall ? 1 : 1 - (radius - REVEAL.wall) / (REVEAL.reach - REVEAL.wall));
+  // a wave, not a line (owner 2026-11-25: "drag … more a circular wave than a ring"): the crest drags a fading wake as
+  // long as the distance it covered in the last `wakeMs` — long in mid-run, short as it sets off and eases off
+  const wake = u >= 1 ? 0 : (REVEAL.reach * (REVEAL.ringGlide + (1 - REVEAL.ringGlide) * 6 * u * (1 - u)) / REVEAL.ringMs) * REVEAL.wakeMs;
   const light = 1 - smooth((t - REVEAL.ringMs - REVEAL.holdMs) / REVEAL.settleMs);
-  return { radius, ring, light };
+  return { radius, ring, wake, light };
 }
 /** A cheap repeatable 0–1 from two integers (the motes must not jump between frames or redraws). */
 const hash = (a: number, b: number): number => {
