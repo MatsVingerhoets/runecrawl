@@ -546,6 +546,9 @@ interface FogLab {
   vis: Map<string, Visibility>;
   prevVis: Map<string, Visibility>;
   visAt: number;
+  /** the team's room at the last draw: rooms that came into view because the team moved (the Tomb-Seer's ring, a
+   *  portal's glimpse) are walking, not an item — no reveal for them (owner 2026-11-25) */
+  room?: string;
   mist?: Mist;
 }
 interface FogScene {
@@ -1096,7 +1099,8 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     if (was && sameVis(was.vis, visibilityAt)) ({ prevVis, visAt } = was);
     else if (was) { prevVis = was.vis; visAt = now; }
     // sys-15b: the reveal plays on every room an item just told the team about (never on a first draw; not with reduced motion)
-    if (was && visAt === now && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    // …and only when the team stayed put: rooms that appear because it moved (Tomb-Seer's Eye, portal glimpse) just show
+    if (was && visAt === now && was.room === cur && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       for (const [at, vis] of visibilityAt) {
         if (!revealedNow(prevVis.get(at) ?? 'hidden', vis)) continue;
         const [x, y] = at.split(',').map(Number) as [number, number], o = cellOrigin(lab, x, y);
@@ -1114,7 +1118,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     const mist = createMist(field, from, { x: lab.ox, y: lab.oy });
     mist.view.position.set(lab.ox + field.x0, lab.oy + field.y0);
     fog.addChild(mist.view);
-    scene.fog.labs.set(lab.id, { field, from, start, vis: visibilityAt, prevVis, visAt, mist });
+    scene.fog.labs.set(lab.id, { field, from, start, vis: visibilityAt, prevVis, visAt, room: cur, mist });
     scene.fog.sinceRender = Infinity; // render the new mist on the next tick
     // the veil: one piece per veiled room (+ the near halves of its corridors). Each room tweens its own darkness toward
     // its state's target — lifting off the room entered (FOG.adjacentToVisibleMs), darkening / lightening as it leaves / joins

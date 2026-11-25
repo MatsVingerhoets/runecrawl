@@ -595,3 +595,6 @@
 - 2026-09-26 — Stack: TS monorepo, React/Vite/PixiJS client, Fastify/WS server, Postgres/Drizzle, Keycloak OIDC + Keycloakify, Vitest/Playwright, GitHub Actions.
 - 2026-09-26 — Art: CC0 tileset + OSRS wiki images + code-drawn effects (no hand-drawn art available); a pixel artist can swap the tileset later.
 - 2026-09-26 — Runémon is a separate project, not part of runecrawl.
+
+## 2026-11-25 — No reveal effect for rooms that appear by walking (Tomb-Seer's Eye, portal glimpse)
+Owner agreed: the reveal belongs to items you choose to use. Rule in `PixiBoard` fog pass: the reveal fires only when the team's `currentRoom` is the same as at the last draw. Item reveals never come with a move; the Eye's ring and a portal's glimpse only change when the team moves.

@@ -11,7 +11,9 @@
 
 **Next concrete step:** gate unlock. Ask the owner what he pictures before building anything ([[play-back-idea-before-rd]]). Other todo tickets: `boss-reward-03-placement-badge`, `locked-rooms-01-rules`, `manual-upload-approval`, `keycloakify-login-theme`, `discord-bot` (LAST).
 
-**Open questions:** Tomb-Seer's Eye: should a holder who uncovers rooms while walking get the ~6.6-s reveal on every step? (asked 2026-11-21, never answered). RD balance $1.421.
+**Tomb-Seer's Eye settled (owner 2026-11-25):** no reveal for rooms that appear by walking — `FogLab.room` in `PixiBoard.tsx`, the reveal fires only when `currentRoom` is unchanged. RD balance $1.421.
+
+**Gate unlock (2026-11-25):** owner says the unlock "misses a bit of flair". Gates = the vault barrier (Vault Rune / Null Shard 50 %) and the crypt barrier (Bone Rune). They already dissolve when opened (barrier-04), and a failed Null Shard shows nothing. Ideas offered in words, WAITING for his pick; nothing built.
 
 ## Earlier 2026-11-25 notes (reveal work, now approved)
 
