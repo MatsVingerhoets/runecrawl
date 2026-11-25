@@ -2,7 +2,7 @@
 title: Add board effects for reveals, relocations and gate unlocks
 status: doing
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-11-25
 ---
 
 The rest of `sys-15-item-effect-visuals` (closed by the owner 2026-11-20 after the Shield and Mirror Charm effects). Same rules: one effect at a time, approved in a real room; the owner wants Retro Diffusion to design the look from a text prompt (3–5 designs, then the animation from his pick) — see the Progress notes of `sys-15`.
@@ -30,3 +30,4 @@ Acceptance criteria:
 - 2026-11-23 — Owner on v9: too big, too on the nose, more translucent. v10 (free): the same RD picture at half size, beam lengthened, dark halo keyed away, drawn at 70 %. Waiting for his verdict.
 - 2026-11-24 — v10–v12 (same RD eye smaller / toned) rejected: "everything is filled in, it needs to be almost astral like". Agreed reading: an eye drawn by thin lines of light, nothing filled. v13: new RD take drawn that way at native size ($0.05), on the board. Waiting for his verdict.
 - 2026-11-24 — v13/v14 (astral line eye) rejected as "the same but worse"; the owner has had enough of this effect for now. Reveal pulse PARKED on the v10 look (the last one he called better), not approved. Do not restart unasked; gate unlock still open.
+- 2026-11-25 — Owner reopened the reveal and picked a new direction from my written ideas: the mist parts + a ring of light + motes, and "visible for a while longer". v15, drawn in code, no eye: a gold ring spreads from the room's centre, the room shows in its real colours inside it and stays lit about 4 s while gold sparks rise, then eases back under its veil (6.4 s). Live at `/preview?fx=reveal`; waiting for his verdict.

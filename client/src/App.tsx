@@ -132,9 +132,14 @@ export function App() {
   const [previewPort, setPreviewPort] = useState(false);
   useEffect(() => {
     if (!import.meta.env.DEV || window.location.pathname !== '/preview' || !['teleport', 'reveal'].includes(new URLSearchParams(window.location.search).get('fx') ?? '')) return;
-    // owner 2026-11-24: for testing the reveal stays up — `fx=reveal` reveals once and keeps it (`&loop=1`: every 3 s again, as before)
-    const once = new URLSearchParams(window.location.search).get('fx') === 'reveal' && !new URLSearchParams(window.location.search).has('loop');
-    const loop = once ? setTimeout(() => setPreviewPort(true), 1000) : setInterval(() => setPreviewPort((p) => !p), 3000);
+    // `fx=reveal`: the two rooms are revealed for 7.5 s (the whole effect + a look at how it ends), forgotten for 1.5 s, again
+    if (new URLSearchParams(window.location.search).get('fx') === 'reveal') {
+      let timer: ReturnType<typeof setTimeout>;
+      const flip = (on: boolean) => { setPreviewPort(on); timer = setTimeout(() => flip(!on), on ? 7500 : 1500); };
+      timer = setTimeout(() => flip(true), 1000);
+      return () => clearTimeout(timer);
+    }
+    const loop = setInterval(() => setPreviewPort((p) => !p), 3000);
     return () => clearInterval(loop);
   }, []);
   useEffect(() => {
@@ -448,7 +453,7 @@ export function App() {
       );
     }
     const shownScene = scene === 'content' ? contentSceneView : scene === 'special' ? specialSceneView : scene === 'barrier' ? barrierSceneView : scene === 'portal' ? portalSceneView : scene === 'intel' ? intelSceneView : scene.startsWith('fog-') ? fogSceneView(scene.slice(4)) : previewView;
-    // dev: sys-15b — `/preview?fx=reveal`: every 3 s an item tells the team about two rooms in the mist (one only known, one with its content), then they are forgotten again
+    // dev: sys-15b — `/preview?fx=reveal`: an item tells the team about two rooms in the mist (one only known, one with its content), then they are forgotten again, on a loop
     const shown = new URLSearchParams(window.location.search).get('fx') === 'reveal' && previewPort
       ? { ...shownScene, rooms: [...shownScene.rooms, { id: 'sewers-2-2', labyrinth: 'sewers', kind: 'chest' as const, name: '', x: 2, y: 2, visited: false, intel: { kind: true as const } }, { id: 'sewers-0-3', labyrinth: 'sewers', name: '', x: 3, y: 0, visited: false }] }
       : shownScene;

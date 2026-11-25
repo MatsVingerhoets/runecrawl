@@ -3,33 +3,26 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## HANDOFF 2026-11-24 — current state (read this first)
+## HANDOFF 2026-11-25 — current state (read this first)
 
-**Current focus:** ticket `sys-15b-reveal-relocation-gate-effects` (status `doing`). Three effects: teleport (DONE, approved), reveal pulse (PARKED, not approved), gate unlock (NOT started).
+**Current focus:** ticket `sys-15b-reveal-relocation-gate-effects` (status `doing`). Teleport DONE (approved). Reveal: NEW look v15 built, WAITING for the owner's verdict. Gate unlock NOT started.
 
-**Just completed**
-- Teleport: OSRS-style RD bubble, approved 2026-11-20 ("i like the teleport"; no arms-spread pose — no extra hero animations). Live `/preview?fx=teleport`.
-- Reveal pulse: 14 versions; the owner ended the last round with "this is just the same but worse. fuck this". I parked it and put the preview back on the last version he called "better" (v10 look, 3 s long). Everything is committed (last code commit 33499aa0); working tree clean.
-
-**Exactly where we left off (reveal pulse, as it plays now)**
-- `client/src/game/boardFx.ts`: `revealedNow`, `REVEAL` (`openMs 480, holdMs 2000, closeMs 520, fadeMs 320, light 1, eyeUp 76, ghostUp 10, ghostAlpha 0.7, ghostTint 0xffffff`), `revealStep`.
-- `client/src/game/PixiBoard.tsx`: pulses start where a lab's visibility changes (`scene.pulses`, each with `lit` = an unveiled copy of the room in `scene.fx`); `flashTicker` draws `fx/reveal_beams_01.png` (the veil's darkness with a soft round hole at 80,108, from `scripts/reveal-glow-make.mjs`) over `lit`, and `fx/reveal_ghost_eye_01.png` (RD's glowing eye + thin beam + swirl at half size, restored from commit 1a2ddd40) at the room's top wall. `REVEAL_OLD_EYE` (`?eye=old`) shows the first RD eye; `REVEAL_STAYS` keeps the effect up on `/preview?fx=reveal` (`&loop=1` plays it through).
-- `client/src/App.tsx`: preview `fx=reveal` reveals two rooms once after 1 s.
-- Art kept, not on the board: `art/gen/reveal_*` (eye stills, sunburst, sunbeams, eye-above cone, failed pyramid, column beam, ghost eye, astral eye); reference `art/ref/lol_clairvoyance_screenshot.jpg` (+ `_small.png`, `_icon.png`).
-
-**What the owner has agreed to for the reveal (do not re-ask):** an eye; ONE look for all boards (not themed); at the room's top wall; a thin beam straight down ending in a small swirl; the room brightens softly AROUND the beam in its real colours (no tint, no square, no rays/cone/pyramid/column); no open/close (fade in, hold, fade out); 1.7 s was too short (now 3 s); not cartoony, not big, not bright white, translucent, "almost astral", must feel magical; reference = the old League of Legends Clairvoyance. Unmet: translucent + readable + magical at ~40 px at the same time.
+**Reveal v15 (owner reopened it 2026-11-24, picked "a+b+c": mist parts + ring of light + motes; 2026-11-25 "it needs to be visible for a while longer")**
+- As it plays: a thin gold ring spreads from the room's centre past its corners (0.9 s); inside the ring the room shows in its full real colours (the mist retreats underneath in its usual 0.65 s); the room stays lit 4.2 s while small gold sparks rise; then the veil's darkness eases back over it (1.3 s). 6.4 s in all. NO eye (my pick — he never answered that question; told him).
+- Code, all drawn in code, no RD: `client/src/game/boardFx.ts` `REVEAL` (`ringMs 900, holdMs 4200, settleMs 1300, reach 118, motes 22 …`), `revealStep` → `{ radius, ring, light }`, `revealMotes(seed, t)`; `client/src/game/PixiBoard.tsx` pulses block in `flashTicker` (`lit` = unveiled copy of the room with a circle Graphics mask `hole`, `dim` = veil-tint overlay for the settle, `g` = ring via `pixelRing` + motes), `REVEAL_TONES`. The eye code, `?eye=old`, `REVEAL_STAYS` and the eye imports are removed; the PNGs `client/src/game/fx/reveal_*.png` are still on disk, unused.
+- Preview `/preview?fx=reveal`: two rooms revealed for 7.5 s, forgotten 1.5 s, on a loop (`App.tsx`). `window.__revealFreeze = ms` holds the effect for captures. Captures: `client/public/art/reveal-v15-ring.png`, `reveal-v15-hold-settle.png` (made with a throwaway `/tmp` script: one tab, several freeze times, cropped 2×).
+- Checked: 1280 and 1920×950 in the preview; Graphics masks DO draw in the headless canvas renderer (sprite masks do not). Full suite 868 green, tsc + eslint clean.
+- NOT checked: zoom 0.5× / 3×, cox / tob themes, a real Clairvoyance in a game, a room revealed while already on the map (`revealed` → `scouted`, no mist).
+- His three open questions (answered by my own picks so far): eye gone; ring + motes in code rather than RD; room fully lit for a moment.
 
 **Next concrete step**
-- Do NOT restart the reveal pulse unasked and do not propose new looks for it. If the owner brings it up: ask first (a doodle or a pixel-art reference at real size would help most), write the picture back, show the prompt, only then RD ([[play-back-idea-before-rd]]).
-- Otherwise wait for his pick: the gate unlock (Key / Lockpick / Skeleton Key on the gate sprite; nothing built — start by asking him what he pictures) or another todo ticket: `boss-reward-03-placement-badge`, `locked-rooms-01-rules`, `manual-upload-approval`, `keycloakify-login-theme`, `discord-bot` (LAST).
+- Wait for his verdict on v15. Likely knobs: `holdMs` (how long it stays lit), `ringMs`, `motes` count / size, ring thickness / colour. If he wants more "mist parting" (wisps curling at the ring's edge), ask what he pictures first ([[play-back-idea-before-rd]]).
+- Once approved: delete the unused eye art + scripts (`client/src/game/fx/reveal_eye_01.png`, `reveal_ghost_eye_01.png`, `reveal_beams_01.png`, `scripts/reveal-*.mjs`, old `client/public/art/reveal-*` captures), tick the ticket box, do the zoom / theme / real-item checks.
+- Then: gate unlock (ask him what he pictures) or another todo ticket: `boss-reward-03-placement-badge`, `locked-rooms-01-rules`, `manual-upload-approval`, `keycloakify-login-theme`, `discord-bot` (LAST).
 
 **Open questions / blockers**
-- Reveal pulse: look not approved; whether to keep, change or drop it is the owner's call.
-- Tomb-Seer's Eye relic: its holder uncovers rooms while walking, so the reveal would play on every step — exclude? (asked 2026-11-21, never answered).
-- Reveal not yet checked at 1920 / zoom, in the cox / tob themes (veil tint assumed the same), or with a real intel item in a game; teleport likewise only checked in the preview at 1280.
-- Cleanup once a reveal look is settled: `scripts/reveal-eye-shrink.mjs`, `reveal-eye-lines-sketch.mjs`, `reveal-beams-key.mjs`, the old eye frames (`fx/reveal_eye_01.png`, `revealTextures`, `revealStep().frame`, `?eye=old`), unused `client/public/art/reveal-*` captures.
-- Tests: full suite last run green at 867 (reveal v7); since then only `boardFx.test.ts` (16 green), tsc and eslint were rerun. Run `npx vitest run --maxWorkers=2` before the next commit of code.
-- RD: balance $1.421; sys-15b spent $1.30. Keep RD input images small (a 27 KB base64 paste killed a turn); the headless browser uses Pixi's canvas renderer (sprite masks do not draw there).
+- Tomb-Seer's Eye relic: its holder uncovers rooms while walking — with a 6.4-s effect on every step this matters more now; exclude? (asked 2026-11-21, never answered).
+- RD: balance $1.421; sys-15b spent $1.30 (nothing new). Keep RD input images small (a 27 KB base64 paste killed a turn).
 - Earlier offers never taken up: Rivals / Team log tabs, more log history, removing the top toast, mirror swing-to-front, skipping frame 2 of the shield break.
 
 ## 2026-11-24 (later) — owner reopened the reveal himself: "i want to work on the clairvoyance item … what kind of animations and effects do you think fit here?" — IDEAS GIVEN IN WORDS ONLY, WAITING for his pick

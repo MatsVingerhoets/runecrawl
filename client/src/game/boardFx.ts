@@ -143,17 +143,49 @@ export function portStep(t: number): { at: 'from' | 'to'; frame: number; glow: n
 export const revealedNow = (prev: string | undefined, vis: string): boolean =>
   (vis === 'revealed' && prev === 'hidden') || (vis === 'scouted' && (prev === 'hidden' || prev === 'revealed'));
 
-/** The eye's timing: it opens, looks, closes. RD drew it closing (frame 0 open … last frame a thin line). */
-export const REVEAL = { openMs: 480, holdMs: 2000, closeMs: 520, frames: 8, fadeMs: 320, px: 64, lightInMs: 350, lightOutMs: 450, light: 1, eyeUp: 76, ghostUp: 10, ghostAlpha: 0.7, ghostTint: 0xffffff } as const;
-export const REVEAL_MS = REVEAL.openMs + REVEAL.holdMs + REVEAL.closeMs;
-/** The reveal pulse at `t` ms: which of the eye's frames shows and how solid (the shut eye fades in and off), and how
- * strongly the sunbeams light the room (owner 2026-11-22: "rays like sunshine on the rooms"); null once over. */
-export function revealStep(t: number): { frame: number; alpha: number; light: number } | null {
+/**
+ * The reveal's shape over time (owner 2026-11-24/25: ring + the dark peeling away + motes, no eye; "visible for a while
+ * longer"): a ring of light spreads from the room's centre past its corners (`ringMs`), the room shows in its own lit
+ * colours inside the ring and stays lit while motes rise (`holdMs`), then eases back under its veil (`settleMs`).
+ * `reach` = the ring's last radius, px (a 160-px room's corner is 113 away).
+ */
+export const REVEAL = { ringMs: 900, holdMs: 4200, settleMs: 1300, reach: 118, ringFadeFrom: 0.6, motes: 22, moteLifeMs: [1300, 2300], moteRise: [16, 40], moteSway: 5, moteArea: 62 } as const;
+export const REVEAL_MS = REVEAL.ringMs + REVEAL.holdMs + REVEAL.settleMs;
+const smooth = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+/** The reveal at `t` ms: the ring's radius and strength, and how lit the room inside it is (1 = its real colours). */
+export function revealStep(t: number): { radius: number; ring: number; light: number } | null {
   if (t < 0 || t >= REVEAL_MS) return null;
-  const n = REVEAL.frames, at = (u: number, ms: number) => Math.min(n - 1, Math.floor((u / ms) * n));
-  const alpha = Math.min(1, t / REVEAL.fadeMs, (REVEAL_MS - t) / REVEAL.fadeMs);
-  const light = REVEAL.light * Math.min(1, t / REVEAL.lightInMs, (REVEAL_MS - t) / REVEAL.lightOutMs);
-  if (t < REVEAL.openMs) return { frame: n - 1 - at(t, REVEAL.openMs), alpha, light };
-  if (t < REVEAL.openMs + REVEAL.holdMs) return { frame: 0, alpha, light };
-  return { frame: at(t - REVEAL.openMs - REVEAL.holdMs, REVEAL.closeMs), alpha, light };
+  const u = Math.min(1, t / REVEAL.ringMs);
+  const radius = REVEAL.reach * (1 - (1 - u) * (1 - u)); // quick off the centre, slowing into the walls
+  const ring = u >= 1 ? 0 : u <= REVEAL.ringFadeFrom ? 1 : 1 - (u - REVEAL.ringFadeFrom) / (1 - REVEAL.ringFadeFrom);
+  const light = 1 - smooth((t - REVEAL.ringMs - REVEAL.holdMs) / REVEAL.settleMs);
+  return { radius, ring, light };
+}
+/** A cheap repeatable 0–1 from two integers (the motes must not jump between frames or redraws). */
+const hash = (a: number, b: number): number => {
+  let h = (Math.imul(a | 0, 0x9e3779b1) ^ Math.imul((b | 0) + 0x7f4a7c15, 0x85ebca6b)) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
+  h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0;
+  return ((h ^ (h >>> 15)) >>> 0) / 0x100000000;
+};
+/**
+ * The motes of light in a revealed room at `t` ms, px from the room's centre: each of `REVEAL.motes` slots keeps
+ * sending up one small spark after another — born inside the ring, rising on a slight sway, fading in and burning out —
+ * until the room settles (no spark is born that could not finish before the light is gone).
+ */
+export function revealMotes(seed: number, t: number): { x: number; y: number; alpha: number }[] {
+  const out: { x: number; y: number; alpha: number }[] = [];
+  const end = REVEAL.ringMs + REVEAL.holdMs + REVEAL.settleMs * 0.5;
+  for (let i = 0; i < REVEAL.motes; i++) {
+    const life = REVEAL.moteLifeMs[0] + hash(seed + i, 1) * (REVEAL.moteLifeMs[1] - REVEAL.moteLifeMs[0]);
+    const first = REVEAL.ringMs * 0.5 + hash(seed + i, 2) * life; // staggered, so they never rise in a row
+    const n = Math.floor((t - first) / life);
+    if (t < first || first + (n + 1) * life > end) continue;
+    const age = (t - first - n * life) / life, k = seed + i * 31 + n * 977;
+    const x0 = (hash(k, 3) * 2 - 1) * REVEAL.moteArea, y0 = (hash(k, 4) * 2 - 1) * REVEAL.moteArea + 10;
+    const rise = REVEAL.moteRise[0] + hash(k, 5) * (REVEAL.moteRise[1] - REVEAL.moteRise[0]);
+    const sway = Math.sin(age * Math.PI * (0.8 + hash(k, 6) * 0.8) + hash(k, 7) * 6.28) * REVEAL.moteSway;
+    out.push({ x: x0 + sway, y: y0 - rise * age, alpha: Math.min(1, age / 0.2, (1 - age) / 0.35) });
+  }
+  return out;
 }

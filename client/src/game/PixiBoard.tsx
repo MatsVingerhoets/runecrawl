@@ -21,10 +21,7 @@ import shieldBreakUrl from './fx/shield_break_01.png';
 import mirrorFloatUrl from './fx/mirror_float_01.png';
 import mirrorReflectUrl from './fx/mirror_reflect_01.png';
 import teleportUrl from './fx/teleport_01.png';
-import revealEyeUrl from './fx/reveal_eye_01.png';
-import revealGhostEyeUrl from './fx/reveal_ghost_eye_01.png';
-import revealBeamsUrl from './fx/reveal_beams_01.png';
-import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
+import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, revealedNow, revealMotes, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
@@ -161,8 +158,8 @@ interface Scene {
   spots: { teamId: string; x: number; y: number; /** a Tracking Rune sighting, not the live character */ ghost?: boolean; /** the drawn character (rebuilt with every redraw) */ token?: Container }[];
   /** sys-15b: teleports under way, by team — where the character left and when; the flash's sprite. */
   ports: Map<string, { from: { x: number; y: number }; start: number; s?: Sprite }>;
-  /** sys-15b: reveal pulses under way — the eye over a room an item just told the team about (world px, the room's centre). */
-  pulses: { x: number; y: number; start: number; s?: Sprite; /** the room in its own lit colours, with the darkness laid back over it except where the rays land */ lit: Container; rays?: Sprite }[];
+  /** sys-15b: reveals under way — a ring of light spreads over a room an item just told the team about (world px, the room's centre), the room shows lit inside it, motes rise. */
+  pulses: { x: number; y: number; start: number; seed: number; /** the room in its own lit colours, shown inside the ring */ lit: Container; hole?: Graphics; dim?: Graphics; g?: Graphics }[];
   shown: string;
   onShown?: (ids: string[]) => void;
   /** this draw's Tracking Rune ghost labels ("Seen 12m ago"), kept current by visibleTicker */
@@ -1098,20 +1095,20 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
     let prevVis = new Map<string, Visibility>(), visAt = -Infinity;
     if (was && sameVis(was.vis, visibilityAt)) ({ prevVis, visAt } = was);
     else if (was) { prevVis = was.vis; visAt = now; }
-    // sys-15b: the eye opens over every room an item just told the team about (never on a first draw; not with reduced motion)
+    // sys-15b: the reveal plays on every room an item just told the team about (never on a first draw; not with reduced motion)
     if (was && visAt === now && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       for (const [at, vis] of visibilityAt) {
         if (!revealedNow(prevVis.get(at) ?? 'hidden', vis)) continue;
         const [x, y] = at.split(',').map(Number) as [number, number], o = cellOrigin(lab, x, y);
-        // the room as it looks lit (no veil), shown only where the eye's rays land — its real colours, not a tint
+        // the room as it looks lit (no veil), shown inside the spreading ring — its real colours, not a tint
         const mc = maze.cells.find((c) => c.x === x && c.y === y), lit = new Container();
         if (mc) {
           lit.addChild(roomCell(o, th, 1, mc, KIT_TINT[lab.theme], lab.theme));
           if (vis === 'scouted' && byPos.get(`${lab.id}:${x},${y}`)) lit.addChild(roomContent(o, 1, mc, undefined, undefined, undefined, undefined, undefined, lab.theme));
         }
-        lit.alpha = 0;
+        lit.visible = false; // until the ring starts
         scene.fx.addChild(lit);
-        scene.pulses.push({ x: o.x + CW / 2, y: o.y + CH / 2, start: now, lit });
+        scene.pulses.push({ x: o.x + CW / 2, y: o.y + CH / 2, start: now, seed: x * 131 + y * 17 + 1, lit });
       }
     }
     const mist = createMist(field, from, { x: lab.ox, y: lab.oy });
@@ -1866,34 +1863,22 @@ function drawDome(g: Graphics, cx: number, cy: number, rx: number, ry: number, c
   pixelOval(g, cx - Math.round(rx * 0.4), cy - Math.round(ry * 0.4), Math.max(2, Math.round(rx * 0.22)), Math.max(3, Math.round(ry * 0.24)), 'fill', 0xffffff, 0.4 * alpha);
 }
 
-/** sys-15b: the reveal pulse's eye in its sunburst (Retro Diffusion; drawn closing) — 8 frames of `REVEAL.px`, 4 per row. */
-let revealTex: Texture[] | null = null, revealAsked = false;
-function revealTextures(): Texture[] | null {
-  if (!revealAsked) {
-    revealAsked = true;
-    void Assets.load<Texture>(revealEyeUrl).then((t) => {
-      t.source.scaleMode = 'nearest';
-      revealTex = Array.from({ length: REVEAL.frames }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * REVEAL.px, Math.floor(i / 4) * REVEAL.px, REVEAL.px, REVEAL.px) }));
-    }).catch(() => undefined);
+/** A reveal's clock; dev: `window.__revealFreeze` holds it at that many ms (captures). */
+const revealClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __revealFreeze?: number }).__revealFreeze : undefined) ?? now - start;
+/** The reveal's light: the ring's bright line and its warm trailing edge, a mote's head and its colour pixel. */
+const REVEAL_TONES = { ring: 0xffe6a0, trail: 0xe2a23c, head: 0xfff0bf, spark: 0xe9a93a } as const;
+/** A ring of radius `r` around (cx, cy) in effect pixels, kept inside the room (`half` = half its side): one cell per step of the circle. */
+function pixelRing(g: Graphics, cx: number, cy: number, r: number, half: number, color: number, alpha: number): void {
+  const U = FX_PIXEL, n = Math.round(r / U), lim = half / U;
+  if (alpha <= 0 || n < 1) return;
+  let any = false;
+  const put = (x: number, y: number) => { if (x >= -lim && x < lim && y >= -lim && y < lim) { g.rect(cx + x * U, cy + y * U, U, U); any = true; } };
+  for (let x = 0, y = n, d = 1 - n; x <= y; x++) { // midpoint circle, eight ways
+    for (const [a, b] of [[x, y], [y, x]] as const) { put(a, b); put(-a - 1, b); put(a, -b - 1); put(-a - 1, -b - 1); }
+    if (d < 0) d += 2 * x + 3; else { d += 2 * (x - y) + 5; y--; }
   }
-  return revealTex;
+  if (any) g.fill({ color, alpha });
 }
-/** sys-15b: the reveal pulse's light on the room — the room's darkness with a soft round hole around the beam (scripts/reveal-glow-make.mjs), laid over the lit room; also loads the eye-of-light picture. */
-const lightTex = new Map<string, Texture | null>();
-function revealLight(url: string): Texture | null {
-  if (!lightTex.has(url)) {
-    lightTex.set(url, null);
-    void Assets.load<Texture>(url).then((t) => { t.source.scaleMode = 'nearest'; lightTex.set(url, t); }).catch(() => undefined);
-  }
-  return lightTex.get(url) ?? null;
-}
-/** sys-15b, owner 2026-11-23: the first RD eye looked "cartoony"; his reference is the old League of Legends Clairvoyance
- * (art/ref/lol_clairvoyance_screenshot.jpg) — an eye of light, a thin beam down, a swirl on the ground. `?eye=old` shows the first eye. */
-const REVEAL_OLD_EYE = typeof window !== 'undefined' && /[?&]eye=old/.test(window.location.search);
-/** A reveal pulse's clock; dev: `window.__revealFreeze` holds it at that many ms (captures), and on `/preview?fx=reveal`
- * it stops in the middle of the hold, so the effect stays up for judging (owner 2026-11-24; `&loop=1` plays it through). */
-const REVEAL_STAYS = import.meta.env.DEV && typeof window !== 'undefined' && window.location.pathname === '/preview' && /[?&]fx=reveal/.test(window.location.search) && !/[?&]loop=1/.test(window.location.search);
-const revealClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __revealFreeze?: number }).__revealFreeze : undefined) ?? (REVEAL_STAYS ? Math.min(now - start, REVEAL.openMs + REVEAL.holdMs / 2) : now - start);
 /** A teleport's clock; dev: `window.__portFreeze` holds it at that many ms (captures). */
 const portClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __portFreeze?: number }).__portFreeze : undefined) ?? now - start;
 /** The teleport bubble's centre above the character's feet. */
@@ -1947,26 +1932,30 @@ const flashTicker = (scene: Scene) => () => {
     port.s.position.set(Math.round(at.x), Math.round(at.y) - PORT_UP);
     if (spot.token && !spot.token.destroyed) placePorted(spot.token, port.from, spot, step);
   }
-  // sys-15b: reveal pulses — the eye opens over the room, looks, closes
-  if (scene.pulses.length) {
-    const frames = revealTextures(), rays = revealLight(revealBeamsUrl), ghost = REVEAL_OLD_EYE ? null : revealLight(revealGhostEyeUrl);
-    scene.pulses = scene.pulses.filter((p) => {
-      const step = revealStep(revealClock(p.start, now));
-      if (!step) { p.s?.destroy(); p.lit.destroy({ children: true }); return false; }
-      if (!frames || !rays || (!REVEAL_OLD_EYE && !ghost)) return true;
-      // owner 2026-11-22: the eye hovers at the room's top wall and its rays pour down over the whole room, which shows in
-      // its own lit colours where they land: the lit copy of the room, with the veil's darkness laid back over it between the rays
-      const eyeY = Math.round(p.y) - REVEAL.eyeUp;
-      if (!p.rays || p.rays.destroyed) { p.rays = new Sprite(rays); p.rays.anchor.set(0.5); p.rays.alpha = FOG.revealedOpacity; p.rays.position.set(Math.round(p.x), Math.round(p.y)); p.lit.addChild(p.rays); }
-      p.lit.alpha = step.light;
-      if (!p.s || p.s.destroyed) { p.s = new Sprite(frames[0]!); p.s.anchor.set(0.5); scene.fx.addChild(p.s); }
-      p.s.texture = ghost ?? frames[step.frame]!; // RD's eye of light with its beam and ground swirl (still, it only fades); `?eye=old`: the first eye
-      p.s.alpha = step.alpha * (ghost ? REVEAL.ghostAlpha : 1); // owner: "needs to be more translucent"
-      if (ghost) { p.s.tint = REVEAL.ghostTint; p.s.anchor.set(0.5, 0); p.s.position.set(Math.round(p.x), Math.round(p.y) - CH / 2 - REVEAL.ghostUp); return true; }
-      p.s.position.set(Math.round(p.x), eyeY);
-      return true;
-    });
-  }
+  // sys-15b: reveals — a ring of light spreads from the room's centre, the room shows lit inside it, motes rise, then it settles under its veil
+  scene.pulses = scene.pulses.filter((p) => {
+    const t = revealClock(p.start, now), step = revealStep(t);
+    if (!step) { p.g?.destroy(); p.hole?.destroy(); p.lit.destroy({ children: true }); return false; }
+    const cx = Math.round(p.x), cy = Math.round(p.y);
+    if (!p.hole || p.hole.destroyed) { p.hole = new Graphics(); scene.fx.addChild(p.hole); p.lit.mask = p.hole; }
+    if (!p.g || p.g.destroyed) { p.g = new Graphics(); scene.fx.addChild(p.g); }
+    p.lit.visible = true;
+    p.hole.clear().circle(cx, cy, Math.max(1, step.radius)).fill(0xffffff); // the dark peels away behind the ring
+    // settling: the veil's own darkness comes back over the lit room (fading the lit copy itself let its layers show through each other)
+    if (!p.dim || p.dim.destroyed) { p.dim = new Graphics().rect(cx - CW / 2, cy - CH / 2, CW, CH).fill(FOG.veilTint); p.lit.addChild(p.dim); }
+    p.dim.alpha = (1 - step.light) * FOG.revealedOpacity;
+    p.lit.alpha = 1;
+    p.g.clear();
+    pixelRing(p.g, cx, cy, step.radius - FX_PIXEL * 2, CW / 2, REVEAL_TONES.trail, 0.35 * step.ring);
+    pixelRing(p.g, cx, cy, step.radius - FX_PIXEL, CW / 2, REVEAL_TONES.trail, 0.7 * step.ring);
+    pixelRing(p.g, cx, cy, step.radius, CW / 2, REVEAL_TONES.ring, 0.9 * step.ring);
+    for (const m of revealMotes(p.seed, t)) {
+      const x = cx + Math.round(m.x), y = cy + Math.round(m.y);
+      p.g.rect(x, y, FX_PIXEL, FX_PIXEL).fill({ color: REVEAL_TONES.head, alpha: m.alpha });
+      p.g.rect(x, y + FX_PIXEL, FX_PIXEL, FX_PIXEL).fill({ color: REVEAL_TONES.spark, alpha: m.alpha * 0.6 });
+    }
+    return true;
+  });
   if (!scene.flashes.length) return;
   scene.flashes = scene.flashes.filter((f) => {
     const t = now - f.start, spot = scene.spots.find((p) => p.teamId === f.fx.teamId && !p.ghost);

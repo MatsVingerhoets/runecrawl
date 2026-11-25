@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@runecrawl/shared';
 import { describe, expect, it } from 'vitest';
-import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, MIRROR_COLOR, MIRROR_ORBIT, mirrorOrbit, mirrorUp, PORT, PORT_MS, portStep, REVEAL, REVEAL_MS, revealedNow, revealStep, teleported, feedFx, shieldUp } from './boardFx';
+import { AURA_BACK, auraAlpha, auraBack, BLOCK_COLOR, BLOCK_MS, BREAK_FRAMES, BREAK_MS, blockStep, breakFrame, MIRROR_COLOR, MIRROR_ORBIT, mirrorOrbit, mirrorUp, PORT, PORT_MS, portStep, REVEAL, REVEAL_MS, revealedNow, revealMotes, revealStep, teleported, feedFx, shieldUp } from './boardFx';
 
 const entry = (id: string, over: Partial<FeedEntry>): FeedEntry => ({ id, at: '2026-11-19T10:00:00Z', kind: 'item', text: 't', mine: false, ...over });
 
@@ -121,14 +121,25 @@ describe('the Shield: standing barrier and its break (owner 2026-11-19)', () => 
     expect(revealedNow('hidden', 'adjacent')).toBe(false); // walked next to it
     expect(revealedNow('scouted', 'scouted')).toBe(false);
   });
-  it('the eye opens (RD\'s closing frames backwards), looks, and closes', () => {
-    const last = REVEAL.frames - 1;
-    expect(revealStep(0)).toEqual({ frame: last, alpha: 0, light: 0 });
-    expect(revealStep(REVEAL.openMs - 1)).toEqual({ frame: 0, alpha: 1, light: REVEAL.light });
-    expect(revealStep(REVEAL.openMs + REVEAL.holdMs - 1)).toEqual({ frame: 0, alpha: 1, light: REVEAL.light });
-    expect(revealStep(REVEAL_MS - 1)).toMatchObject({ frame: last });
-    expect(revealStep(REVEAL_MS - 1)!.alpha).toBeLessThan(0.05);
-    expect(revealStep(REVEAL_MS - 1)!.light).toBeLessThan(0.05); // the sunbeams go out with it
+  it('the ring spreads past the room\'s corners, the room stays lit for a good while, then settles', () => {
+    expect(revealStep(0)).toEqual({ radius: 0, ring: 1, light: 1 });
+    const radii = Array.from({ length: REVEAL.ringMs }, (_, i) => revealStep(i)!.radius);
+    expect(radii.every((v, i) => i === 0 || v >= radii[i - 1]!)).toBe(true);
+    expect(revealStep(REVEAL.ringMs)).toEqual({ radius: REVEAL.reach, ring: 0, light: 1 });
+    expect(REVEAL.reach).toBeGreaterThan(Math.hypot(80, 80)); // the whole 160-px room is inside the ring at the end
+    expect(revealStep(REVEAL.ringMs + REVEAL.holdMs - 1)!.light).toBe(1);
+    expect(REVEAL.holdMs).toBeGreaterThanOrEqual(4000); // owner 2026-11-25: "visible for a while longer"
+    expect(revealStep(REVEAL_MS - 1)!.light).toBeLessThan(0.01);
     expect(revealStep(REVEAL_MS)).toBeNull();
+  });
+  it('motes rise inside the room while it is lit, move smoothly, and are gone before the light is', () => {
+    expect(revealMotes(7, 0)).toEqual([]);
+    const mid = revealMotes(7, REVEAL.ringMs + 2000);
+    expect(mid.length).toBeGreaterThan(REVEAL.motes / 2);
+    for (const m of mid) { expect(Math.abs(m.x)).toBeLessThan(76); expect(Math.abs(m.y)).toBeLessThan(76); expect(m.alpha).toBeGreaterThanOrEqual(0); expect(m.alpha).toBeLessThanOrEqual(1); }
+    expect(revealMotes(7, REVEAL.ringMs + 2000)).toEqual(mid); // repeatable
+    expect(revealMotes(7, REVEAL_MS - REVEAL.settleMs * 0.45)).toEqual([]);
+    // no mote is born or dies at full strength (no popping)
+    for (let t = 0; t < REVEAL_MS; t += 16) for (const m of revealMotes(3, t)) if (m.alpha > 0.5) expect(revealMotes(3, t + 16).length).toBeGreaterThan(0);
   });
 });
