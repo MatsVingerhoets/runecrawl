@@ -11,10 +11,12 @@ export interface BoardFx {
   /** Effect 1 (sys-15): a protection stopped a hostile item. `block`: a barrier snaps up and fades (Portal Anchor).
    * `break`: the Shield's standing barrier takes the hit and shatters (owner 2026-11-19).
    * `reflect`: the Mirror Charm sent a hostile item back — the floating mirror flashes and is gone (owner 2026-11-20). */
-  kind: 'block' | 'break' | 'reflect';
+  kind: 'block' | 'break' | 'reflect' | 'gate';
   /** The team whose character shows it. The board draws it only while that character is in sight (never a ghost). */
   teamId: string;
   color: number;
+  /** `gate` (sys-15b): the item thrown, the room beyond the barrier, and whether the barrier broke. */
+  gate?: { item: string; to: string; open: boolean };
 }
 
 /** The protections' own colours: the Shield's blue steel, the Portal Anchor's violet (their item icons). */
@@ -31,8 +33,16 @@ export const MIRROR_COLOR = 0xc9b8ff;
 export function feedFx(feed: readonly FeedEntry[], seen: ReadonlySet<string>): BoardFx[] {
   return feed
     .filter((e) => !seen.has(e.id) && e.kind === 'item' && !!e.onTeam && e.outcome !== undefined && (e.outcome === 'reflected' || BLOCK_COLOR[e.outcome] !== undefined))
-    .map((e) => ({ id: e.id, kind: e.outcome === 'reflected' ? ('reflect' as const) : e.outcome === 'blocked:shield' ? ('break' as const) : ('block' as const), teamId: e.onTeam!, color: BLOCK_COLOR[e.outcome!] ?? MIRROR_COLOR }))
+    .map((e): BoardFx => ({ id: e.id, kind: e.outcome === 'reflected' ? ('reflect' as const) : e.outcome === 'blocked:shield' ? ('break' as const) : ('block' as const), teamId: e.onTeam!, color: BLOCK_COLOR[e.outcome!] ?? MIRROR_COLOR }))
+    .concat(gateFx(feed, seen))
     .reverse(); // the feed is newest first: play in the order things happened
+}
+
+/** sys-15b: the own team's rune / Null Shard uses on a barrier (newest first, like the feed). */
+function gateFx(feed: readonly FeedEntry[], seen: ReadonlySet<string>): BoardFx[] {
+  return feed
+    .filter((e) => !seen.has(e.id) && e.kind === 'item' && e.mine && !!e.gate && !!e.byTeam && !!e.item)
+    .map((e) => ({ id: e.id, kind: 'gate' as const, teamId: e.byTeam!, color: 0, gate: { item: e.item!, to: e.gate!.to, open: e.gate!.open } }));
 }
 
 /** How long a block shows. */
@@ -194,4 +204,113 @@ export function revealMotes(seed: number, t: number): { x: number; y: number; al
     out.push({ x: x0 + sway, y: y0 - rise * age, alpha: Math.min(1, age / 0.2, (1 - age) / 0.35) });
   }
   return out;
+}
+
+/**
+ * sys-15b gate unlock (owner 2026-11-26, "1+2"): the item's icon is thrown from the hero onto the barrier's emblem, a
+ * flash where it lands, cracks run out from there; if it worked the barrier shatters into its pieces, which drop and
+ * fade; if a Null Shard failed, the cracks stop short, the barrier flares once, the cracks close and the shard's bits
+ * drop at the barrier's foot. Drawn in code, in the barrier's own colours (`GATE_TONES`).
+ */
+export const GATE = { throwMs: 420, arc: 22, hitMs: 110, crackMs: 420, shatterMs: 760, failReach: 0.38, failCrackMs: 240, flareMs: 300, healMs: 280, bitsMs: 640, trail: 5, trailGapMs: 22, fall: 30, drift: 10, bitFall: 18 } as const;
+export const GATE_SUCCESS_MS = GATE.throwMs + GATE.crackMs + GATE.shatterMs;
+export const GATE_FAIL_MS = GATE.throwMs + GATE.failCrackMs + GATE.flareMs + GATE.healMs;
+
+/** The barriers' own tones (sampled from their art): crack = the emblem's highlight, glow = the sheet's light band. */
+export const GATE_TONES: Record<string, { crack: number; glow: number; bit: number }> = {
+  vault: { crack: 0xf2d494, glow: 0xcc9238, bit: 0x4e555d },
+  crypt: { crack: 0xc4c4ca, glow: 0x7a7c86, bit: 0x4e555d },
+};
+
+export interface GateStep {
+  /** the thrown icon: 0 → 1 along its arc; null once it has landed */
+  fly: number | null;
+  /** the hit's flash, 1 → 0 */
+  flash: number;
+  /** how far the cracks have run: 0 (none) → 1 (to every edge) */
+  crack: number;
+  /** extra light on the barrier (0 … 1) */
+  bright: number;
+  /** the shatter, 0 → 1 (success only); null before it */
+  shatter: number | null;
+  /** the broken shard's bits falling, 0 → 1 (failure only); null when none */
+  bits: number | null;
+}
+
+/** The gate effect at `t` ms after it started; null once over. */
+export function gateStep(t: number, open: boolean): GateStep | null {
+  if (t < 0 || t >= (open ? GATE_SUCCESS_MS : GATE_FAIL_MS)) return null;
+  const fly = t < GATE.throwMs ? t / GATE.throwMs : null;
+  const h = t - GATE.throwMs; // since the hit
+  const flash = h < 0 ? 0 : Math.max(0, 1 - h / GATE.hitMs);
+  if (open) {
+    const crack = h < 0 ? 0 : smooth(h / GATE.crackMs);
+    const s = h - GATE.crackMs;
+    return { fly, flash, crack, bright: 0.55 * crack, shatter: s < 0 ? null : s / GATE.shatterMs, bits: null };
+  }
+  const run = h < 0 ? 0 : GATE.failReach * smooth(h / GATE.failCrackMs);
+  const f = h - GATE.failCrackMs, heal = f - GATE.flareMs;
+  const crack = heal < 0 ? run : run * (1 - smooth(heal / GATE.healMs));
+  const bright = f < 0 ? 0.25 * run / GATE.failReach : f < GATE.flareMs ? 0.25 + 0.75 * Math.sin((Math.PI * f) / GATE.flareMs) : 0;
+  return { fly, flash, crack, bright: Math.min(1, bright), shatter: null, bits: h < 0 || h >= GATE.bitsMs ? null : h / GATE.bitsMs };
+}
+
+/** Where the thrown icon is at `u` (0 → 1) between `from` and `to`: a low arc, a little faster at the start. */
+export function gateArc(from: { x: number; y: number }, to: { x: number; y: number }, u: number): { x: number; y: number } {
+  const e = 1 - (1 - u) * (1 - u) * 0.35 - 0.65 * (1 - u); // mostly linear, eased out a touch
+  const k = Math.max(0, Math.min(1, e));
+  return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k - GATE.arc * 4 * k * (1 - k) };
+}
+
+export interface GateShards {
+  /** the pieces the barrier breaks into: polygons in the barrier's local px */
+  pieces: { x: number; y: number }[][];
+  /** the cracks: segments with the run they appear at (0 … 1) — `a` is the end nearer the impact, drawn first */
+  cracks: { a: { x: number; y: number }; b: { x: number; y: number }; from: number; to: number }[];
+}
+
+/**
+ * The barrier's break pattern over its local box `{x, y, w, h}`: a jittered grid (`cols` × `rows` pieces); the cracks
+ * are the inner edges of the pieces plus short runs from the impact to the nearest grid points, so the pieces that fall
+ * are exactly the ones the cracks drew. Seeded, so a redraw keeps the same pattern.
+ */
+export function gateShards(box: { x: number; y: number; w: number; h: number }, impact: { x: number; y: number }, seed: number, cols = 2, rows = 3): GateShards {
+  const v: { x: number; y: number }[][] = [];
+  for (let j = 0; j <= rows; j++) {
+    const row: { x: number; y: number }[] = [];
+    for (let i = 0; i <= cols; i++) {
+      const inner = i > 0 && i < cols && j > 0 && j < rows, edgeX = i > 0 && i < cols, edgeY = j > 0 && j < rows;
+      const jx = inner || (edgeX && (j === 0 || j === rows)) ? (hash(seed + i * 7 + j * 13, 11) - 0.5) * 0.7 : 0;
+      const jy = inner || (edgeY && (i === 0 || i === cols)) ? (hash(seed + i * 5 + j * 17, 12) - 0.5) * 0.7 : 0;
+      row.push({ x: Math.round(box.x + ((i + jx) / cols) * box.w), y: Math.round(box.y + ((j + jy) / rows) * box.h) });
+    }
+    v.push(row);
+  }
+  const pieces: { x: number; y: number }[][] = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) pieces.push([v[j]![i]!, v[j]![i + 1]!, v[j + 1]![i + 1]!, v[j + 1]![i]!]);
+  const d = (p: { x: number; y: number }) => Math.hypot(p.x - impact.x, p.y - impact.y);
+  const far = Math.max(...v.flat().map(d)) || 1;
+  const seg = (p: { x: number; y: number }, q: { x: number; y: number }) => { const [a, b] = d(p) <= d(q) ? [p, q] : [q, p]; return { a, b, from: d(a) / far, to: Math.max(d(b) / far, d(a) / far + 0.05) }; };
+  const cracks: GateShards['cracks'] = [];
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
+    if (i < cols && j > 0 && j < rows) cracks.push(seg(v[j]![i]!, v[j]![i + 1]!)); // inner horizontal edges
+    if (j < rows && i > 0 && i < cols) cracks.push(seg(v[j]![i]!, v[j + 1]![i]!)); // inner vertical edges
+  }
+  // from the impact to the two nearest points where the inner cracks start, so every crack grows out of the hit (never
+  // to the box's own corners: that drew a star over the barrier)
+  const corner = (p: { x: number; y: number }) => (p.x === v[0]![0]!.x || p.x === v[0]![cols]!.x) && (p.y === v[0]![0]!.y || p.y === v[rows]![0]!.y);
+  const joints = [...new Set(cracks.flatMap((c) => [c.a, c.b]))].filter((p) => !corner(p)).sort((p, q) => d(p) - d(q)).slice(0, 2);
+  const hit = { x: Math.round(impact.x), y: Math.round(impact.y) };
+  for (const j of joints) for (const c of cracks) if (c.a === j || c.b === j) { const late = d(j) / far; if (c.from < late) { c.from = late; c.to = Math.max(c.to, late + 0.05); } } // the inner crack runs on from where the hit's crack reaches it
+  for (const j of joints) cracks.push({ a: hit, b: j, from: 0, to: Math.max(0.05, d(j) / far) });
+  return { pieces, cracks };
+}
+
+export const centroid = (p: readonly { x: number; y: number }[]): { x: number; y: number } => ({ x: p.reduce((s, q) => s + q.x, 0) / p.length, y: p.reduce((s, q) => s + q.y, 0) / p.length });
+
+/** A piece's offset and alpha at shatter `s` (0 → 1): it drifts away from the impact a little, drops and fades. */
+export function gatePiece(piece: readonly { x: number; y: number }[], impact: { x: number; y: number }, s: number, seed: number): { dx: number; dy: number; alpha: number } {
+  const c = centroid(piece), side = Math.sign(c.x - impact.x) || (hash(seed, 21) < 0.5 ? -1 : 1);
+  const drift = GATE.drift * (0.5 + hash(seed, 22)), fall = GATE.fall * (0.75 + 0.5 * hash(seed, 23)), lift = 3 + 3 * hash(seed, 24);
+  return { dx: Math.round(side * drift * s), dy: Math.round(-lift * 4 * s * (1 - s) * 0.5 + fall * s * s), alpha: 1 - smooth((s - 0.35) / 0.65) };
 }

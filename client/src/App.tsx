@@ -142,9 +142,34 @@ export function App() {
     const loop = setInterval(() => setPreviewPort((p) => !p), 3000);
     return () => clearInterval(loop);
   }, []);
+  // dev: sys-15b — `/preview?fx=gate`: the own hero (moved next to the vault barrier) throws a Vault Rune that breaks it, the
+  // barrier is back after 2.5 s, then a Null Shard that fails; every 7 s. `&only=open|fail` plays one kind; `&gate=crypt` the crypt barrier.
+  const [previewGateOpen, setPreviewGateOpen] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (!import.meta.env.DEV || window.location.pathname !== '/preview' || q.get('fx') !== 'gate') return;
+    const only = q.get('only'), crypt = q.get('gate') === 'crypt';
+    let n = 0;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const fire = (open: boolean) => {
+      n++;
+      (window as unknown as { __fxN: number }).__fxN = n;
+      if (open) setPreviewGateOpen(true);
+      setPreviewFx([{ id: `preview-gate-${n}`, kind: 'gate', teamId: 'me', color: 0, gate: { item: open ? (crypt ? 'rune:bone' : 'rune:vault') : 'null-shard', to: 'sewers-0-2', open } }]);
+      if (open) timers.push(setTimeout(() => setPreviewGateOpen(false), 2500));
+    };
+    const round = () => {
+      if (only !== 'fail') fire(true);
+      if (!only) timers.push(setTimeout(() => fire(false), 3500));
+      else if (only === 'fail') fire(false);
+    };
+    timers.push(setTimeout(round, 1500));
+    const loop = setInterval(round, only ? 3500 : 7000);
+    return () => { timers.forEach(clearTimeout); clearInterval(loop); };
+  }, []);
   useEffect(() => {
     const kind = import.meta.env.DEV && window.location.pathname === '/preview' ? new URLSearchParams(window.location.search).get('fx') : null;
-    if (!kind || kind === 'mirror' || kind === 'both' || kind === 'teleport' || kind === 'reveal') return; // `fx=mirror` / `fx=both`: the held Mirror Charm floats (with the Shield standing); nothing fires
+    if (!kind || kind === 'gate' || kind === 'mirror' || kind === 'both' || kind === 'teleport' || kind === 'reveal') return; // `fx=mirror` / `fx=both`: the held Mirror Charm floats (with the Shield standing); nothing fires
     const reflect = kind === 'reflect', shield = kind !== 'anchor'; // `fx=reflect`: the floating Mirror Charm flashes every 4 s and a new one is back 1.6 s later
     const color = BLOCK_COLOR[shield ? 'blocked:shield' : 'blocked:portal-anchor']!;
     let n = 0, back: ReturnType<typeof setTimeout> | undefined;
@@ -467,7 +492,10 @@ export function App() {
     // dev: `theme=tob` draws the scene's labyrinths in that theme — e.g. another end boss on the dais (board-plates-and-bosses)
     const themeRaw = new URLSearchParams(window.location.search).get('theme'), themeParam = themeRaw === 'toa' || themeRaw === 'cox' || themeRaw === 'tob' ? themeRaw : null;
     const themed = themeParam ? { ...pooled, board: { ...pooled.board, labyrinths: pooled.board.labyrinths.map((l): typeof l => ({ ...l, theme: themeParam })) } } : pooled;
-    const doored = unlocked ? { ...themed, edges: themed.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : themed;
+    const doored0 = unlocked ? { ...themed, edges: themed.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : themed;
+    // dev: sys-15b `fx=gate` — the hero stands in the room by the vault barrier, which opens while the preview says so
+    const gateScene = new URLSearchParams(window.location.search).get('fx') === 'gate', gateKey = new URLSearchParams(window.location.search).get('gate') === 'crypt' ? 'rune:bone' : 'rune:vault';
+    const doored = gateScene ? { ...doored0, state: { ...doored0.state, currentRoom: 'sewers-0-1' }, edges: doored0.edges.map((e) => (e.door ? { ...e, door: { key: gateKey, open: previewGateOpen } } : e)) } : doored0;
     const fxParam = new URLSearchParams(window.location.search).get('fx'), held = [...(fxParam === 'both' || (fxParam === 'shield' && previewShield) ? ['shield'] : []), ...(fxParam === 'both' || fxParam === 'mirror' || (fxParam === 'reflect' && previewShield) ? ['mirror-charm'] : [])];
     const view = held.length ? { ...doored, activeEffects: SAMPLE_EFFECTS.filter((e) => held.includes(e.icon)) } : doored; // sys-15: the Shield's standing barrier, the floating Mirror Charm
     // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures
@@ -484,7 +512,8 @@ export function App() {
     const sample: Speech = { id: -1, stamp: speechStamp(hotbarView), text: 'Which barrier should I open with the Vault Rune?', options: [{ label: 'the north barrier', pick: () => undefined }, { label: 'the east barrier', pick: () => undefined }, { label: 'never mind', pick: () => undefined }] };
     // dev: sys-15b — `/preview?fx=teleport`: the own hero teleports between the middle room and the top-left one every 3 s
     const portTeams = new URLSearchParams(window.location.search).get('fx') === 'teleport' ? previewTeams.map((t) => (t.teamId === 'me' && previewPort ? { ...t, room: 'sewers-0-0' } : t)) : previewTeams;
-    const sceneTeams = scene === 'portal' ? portalSceneTeams : scene === 'intel' ? intelSceneTeams : scene === 'content' || scene === 'special' || scene === 'barrier' || scene.startsWith('fog-') ? contentSceneTeams : portTeams;
+    const gateTeams = portTeams.map((t) => (new URLSearchParams(window.location.search).get('fx') !== 'gate' ? t : t.teamId === 'me' ? { ...t, room: 'sewers-0-1' } : t.teamId === 'other' ? { ...t, room: 'sewers-1-1' } : t));
+    const sceneTeams = scene === 'portal' ? portalSceneTeams : scene === 'intel' ? intelSceneTeams : scene === 'content' || scene === 'special' || scene === 'barrier' || scene.startsWith('fog-') ? contentSceneTeams : gateTeams;
     // dev: `heroes=1` stands heroes in the content scene's chest, enemy, key and boss rooms, in the special scene's lit rooms, or in the portal rooms (hero vs content overlap)
     const heroes = new URLSearchParams(window.location.search).has('heroes');
     const teams = heroes && scene === 'content'

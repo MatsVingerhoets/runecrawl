@@ -152,3 +152,36 @@ describe('the Shield: standing barrier and its break (owner 2026-11-19)', () => 
     for (let t = 0; t < REVEAL_MS; t += 16) for (const m of revealMotes(3, t)) if (m.alpha > 0.5) expect(revealMotes(3, t + 16).length).toBeGreaterThan(0);
   });
 });
+
+describe('gate unlock (sys-15b)', () => {
+  it('plays the own team\'s rune / Null Shard uses on a barrier, never a rival\'s', async () => {
+    const { feedFx } = await import('./boardFx');
+    const base = { at: '2026-11-26T10:00:00Z', kind: 'item' as const, text: '', outcome: 'applied', byTeam: 'me' };
+    const fx = feedFx([
+      { ...base, id: 'a', item: 'rune:vault', mine: true, gate: { to: 'r2', open: true } },
+      { ...base, id: 'b', item: 'null-shard', mine: true, outcome: 'no-effect', gate: { to: 'r2', open: false } },
+      { ...base, id: 'c', item: 'rune:vault', mine: false, byTeam: 'them', gate: { to: 'r9', open: true } },
+    ], new Set());
+    expect(fx.map((f) => [f.id, f.kind, f.gate?.open])).toEqual([['b', 'gate', false], ['a', 'gate', true]]);
+  });
+  it('success: throw, cracks, then the shatter; failure: cracks stop short, flare, heal, bits', async () => {
+    const { GATE, GATE_FAIL_MS, GATE_SUCCESS_MS, gateStep } = await import('./boardFx');
+    expect(gateStep(100, true)!.fly).toBeCloseTo(100 / GATE.throwMs);
+    expect(gateStep(GATE.throwMs + GATE.crackMs - 1, true)!.crack).toBeGreaterThan(0.99);
+    expect(gateStep(GATE.throwMs + GATE.crackMs + 10, true)!.shatter).toBeGreaterThan(0);
+    expect(gateStep(GATE_SUCCESS_MS, true)).toBeNull();
+    const fail = Array.from({ length: GATE_FAIL_MS }, (_, t) => gateStep(t, false)!);
+    expect(Math.max(...fail.map((s) => s.crack))).toBeLessThanOrEqual(GATE.failReach + 1e-9);
+    expect(fail.every((s) => s.shatter === null)).toBe(true);
+    expect(fail.at(-1)!.crack).toBeLessThan(0.01);
+    expect(Math.max(...fail.map((s) => s.bright))).toBeGreaterThan(0.9);
+  });
+  it('the cracks are the pieces\' inner edges and grow out of the hit', async () => {
+    const { gateShards } = await import('./boardFx');
+    const box = { x: -9, y: -22, w: 25, h: 44 }, s = gateShards(box, { x: 0, y: 0 }, 7, 2, 3);
+    expect(s.pieces).toHaveLength(6);
+    expect(s.cracks.filter((c) => c.from === 0).length).toBeGreaterThan(0);
+    for (const c of s.cracks) for (const p of [c.a, c.b]) { expect(p.x).toBeGreaterThanOrEqual(box.x); expect(p.x).toBeLessThanOrEqual(box.x + box.w); }
+    expect(gateShards(box, { x: 0, y: 0 }, 7, 2, 3)).toEqual(s); // seeded
+  });
+});

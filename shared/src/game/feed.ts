@@ -26,6 +26,8 @@ export interface FeedEntry {
   /** sys-15: the team the item was aimed at, for the board's effect on its character — the viewer's own team, or the
    * rival the viewer's team picked itself (so it never tells a team something it did not already know). */
   onTeam?: string;
+  /** sys-15b gate unlock: the viewer's own team used a rune / Null Shard on the barrier towards room `to`; `open`: it broke. */
+  gate?: { to: string; open: boolean };
 }
 
 /** One logged use, as the server loads it (names resolved). */
@@ -80,7 +82,8 @@ export function feedEntry(src: FeedSource, viewerTeam: string, rules: Pick<Event
     if (!src.targetTeam) {
       const did = effect(src.detail, 'actor');
       const text = src.item === 'sealed-pouch' && did ? `${actor} ${did}.` : `${actor} used ${an(item)}${did ? `: ${did}` : ''}.`;
-      return { ...base, text, byTeam: src.byTeam.id, mine };
+      const gate = typeof src.detail.to === 'string' && (src.detail.opened === true || typeof src.detail.picked === 'boolean') ? { gate: { to: src.detail.to, open: src.detail.opened === true || src.detail.picked === true } } : {};
+      return { ...base, text, byTeam: src.byTeam.id, mine, ...gate };
     }
     const them = src.targetTeam.name;
     let tail: string;

@@ -13,7 +13,11 @@
 
 **Tomb-Seer's Eye settled (owner 2026-11-25):** no reveal for rooms that appear by walking — `FogLab.room` in `PixiBoard.tsx`, the reveal fires only when `currentRoom` is unchanged. RD balance $1.421.
 
-**Gate unlock (2026-11-25):** owner says the unlock "misses a bit of flair". Gates = the vault barrier (Vault Rune / Null Shard 50 %) and the crypt barrier (Bone Rune). They already dissolve when opened (barrier-04), and a failed Null Shard shows nothing. Ideas offered in words, WAITING for his pick; nothing built.
+**Gate unlock BUILT 2026-11-26, WAITING for the owner's verdict** (he picked ideas 1+2: the thrown item + crack and shatter; picture played back and OK'd: "yes i think we can try this").
+- Data: `FeedEntry.gate { to, open }` (shared/src/game/feed.ts, own-team entries only, from the handlers' `detail.to` / `opened` / `picked`) → `feedFx` gives a `kind: 'gate'` BoardFx. Barriers open per team, so rivals never see it.
+- Shape (pure, tested): `GATE`, `gateStep`, `gateArc`, `gateShards` (jittered grid; the cracks are the pieces' inner edges + 2 runs from the hit), `gatePiece` in `client/src/game/boardFx.ts`. Drawing: `gateTicker` in `PixiBoard.tsx` (`scene.gates`, `scene.barrierAt`, `GATE_BOX` = the measured opaque box of the sheet). On success `drawBarrier` skips its own dissolve for that edge. The brightening is a ColorMatrixFilter copy, because an `'add'` blend washed out the WHOLE board in headless.
+- Preview `/preview?fx=gate` (hero moved next to the vault barrier; success, then a fail, every 7 s; `&only=open|fail`, `&gate=crypt`); `window.__gateFreeze = ms` freezes it for captures. Checked: side-view (h) barrier, vault + crypt, success + fail, 1280 wide. NOT checked: a face-on (v) barrier (no preview has one next to the hero), 1920, zoom levels, a real use in a game.
+- Next: his verdict; knobs are `GATE` timings, crack density (`gateShards` cols/rows, jitter 0.7), `drift`/`fall`, icon size `GATE_ICON_SCALE`.
 
 ## Earlier 2026-11-25 notes (reveal work, now approved)
 

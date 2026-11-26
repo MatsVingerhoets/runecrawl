@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
-import { AnimatedSprite, Application, Assets, BitmapText, Container, Graphics, Sprite, Text, Texture, type Ticker, Rectangle } from 'pixi.js';
+import { AnimatedSprite, Application, Assets, BitmapText, ColorMatrixFilter, Container, Graphics, Sprite, Text, Texture, type Ticker, Rectangle } from 'pixi.js';
 import { inShape, isMultiBoss, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { posKey } from './hotbarUse';
 import { agoLabel } from './ago';
@@ -12,7 +12,7 @@ import { ENTRANCE_ROPE, MOTE_COLOR, SHAFT_COLOR, motesAt, shaftLight } from './e
 import { hasSpores, sporesAt } from './spores';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, SAND, TRICKLE_LOOK, type TrickleLook, type TrickleSource, type TrickleState } from './sandTrickle';
 import { WALL_TOP_ART, MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, SCONCE_ART, COBWEB_ART, cobwebParts, CRYSTAL_ART, crystalParts, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
-import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
+import { BARRIER_FRAME, type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
@@ -21,8 +21,9 @@ import shieldBreakUrl from './fx/shield_break_01.png';
 import mirrorFloatUrl from './fx/mirror_float_01.png';
 import mirrorReflectUrl from './fx/mirror_reflect_01.png';
 import teleportUrl from './fx/teleport_01.png';
-import { auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealMotes, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
+import { centroid, GATE, GATE_TONES, gateArc, gatePiece, gateShards, gateStep, type GateShards, auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealMotes, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
+import { itemIcon } from './itemIcon';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
 import { blendFogField, contentAlpha, FOG, type FogCell, fogCells, fogField, type FogField, veilAlpha, veilPieces, type Visibility } from './fog';
 import { createMist, type Mist } from './fogMist';
@@ -128,6 +129,10 @@ interface Scene {
   /** barriers (barrier-04): the last state seen per door edge, and when its dissolve started (survives redraws, so a
    *  barrier only dissolves when we saw it locked, and a redraw mid-dissolve carries on instead of restarting) */
   barriers: Map<string, BarrierState>;
+  /** sys-15b: where each door edge's barrier stands (world px, its frame centre), as the last draw placed it, and its drawn view */
+  barrierAt: Map<string, { x: number; y: number; dir: 'h' | 'v'; flip: boolean; kind: BarrierKind; view?: Container }>;
+  /** sys-15b gate unlocks under way: the item thrown at a barrier, the cracks, then the shatter (or the failed shard) */
+  gates: { fx: BoardFx; start: number; key?: string; from?: { x: number; y: number }; root?: Container; g?: Graphics; arc?: Graphics; icon?: Sprite; whole?: Container; glow?: Container; shards?: GateShards; pieces?: Container[]; tones?: { crack: number; glow: number; bit: number } }[];
   /** this draw's animated doors, driven by doorTicker */
   doorObjs: DoorObj[];
   /** this draw's breathing room lights (crypt-06), driven by lightTicker */
@@ -632,7 +637,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       const fx = new Container(); // anim-01-chest-open: board moments over everything in the world, under the speech bubble
       world.addChild(layer, fx);
       app.stage.addChild(world, speechLayer);
-      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set(), aura: { teamId: null, g: null, broke: new Map() }, mirror: { teamId: null, s: null, back: null, at: null, spent: new Map() }, ports: new Map(), pulses: [] };
+      scene = { app, world, layer, fog: { clock: 0, sinceRender: Infinity, labs: new Map(), fades: [], veils: new Map(), shows: new Map(), veilObjs: [] }, doors: new Map(), barriers: new Map(), doorObjs: [], lightObjs: [], trickles: new Map(), trickleObjs: [], scarabs: new Map(), scarabObjs: [], turnObjs: [], moteObjs: [], sporeObjs: [], hoverObjs: [], speech: { layer: speechLayer, id: null, heroTop: null, hide: null, tip: { x: 0, y: 0 }, faded: null }, spots: [], ghostLabels: [], lastSpot: new Map(), facing: new Map(), runs: new Map(), shown: '', onShown: (ids) => latest.current.onShown?.(ids), target: { mode: null }, cells: new Map(), anchors: new Map(), targets: null, targetObjs: [], chests: new Map(), fx, burst: null, flashes: [], flashed: new Set(), aura: { teamId: null, g: null, broke: new Map() }, mirror: { teamId: null, s: null, back: null, at: null, spent: new Map() }, ports: new Map(), pulses: [], barrierAt: new Map(), gates: [] };
       sceneRef.current = scene;
       scene.hover = latest.current.onHover;
       app.ticker.add(fogTicker(scene));
@@ -650,6 +655,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
       app.ticker.add(targetTicker(scene));
       app.ticker.add(burstTicker(scene, (id, at) => latest.current.onBurst?.(id, at)));
       app.ticker.add(flashTicker(scene));
+      app.ticker.add(gateTicker(scene, () => latest.current.view.state.currentRoom));
       installPanZoom(app, world);
       draw(scene, latest.current, centeredOnce);
     })();
@@ -703,6 +709,7 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
     for (const f of fx) {
       if (scene.flashed.has(f.id)) continue;
       scene.flashed.add(f.id);
+      if (f.kind === 'gate') { gateIcon(f.gate!.item); scene.gates.push({ fx: f, start: performance.now() }); continue; } // sys-15b: drawn by gateTicker
       const g = new Graphics();
       scene.fx.addChild(g);
       scene.flashes.push({ fx: f, start: performance.now(), g });
@@ -944,12 +951,17 @@ function roomCell(o: { x: number; y: number }, th: (typeof THEMES)[LabyrinthThem
  */
 function drawBarrier(scene: Scene, contents: Container, key: string, kind: BarrierKind | null, open: boolean, dir: 'h' | 'v', o: { x: number; y: number }, flip: boolean, demo = false, mark?: BarrierKind): void {
   const t = performance.now(), was = scene.barriers.get(key);
+  const fc = corridorFloorCentre(dir);
+  if (kind) scene.barrierAt.set(key, { x: o.x + fc.x, y: o.y + fc.y, dir, flip, kind });
+  // sys-15b: a rune just broke this barrier — the gate effect draws it and its shatter, so no dissolve here
+  if (open && scene.gates.some((g) => g.key === key && g.fx.gate?.open)) { scene.barriers.set(key, { state: 'open' }); return; }
   const now = nextBarrierState(was, open, t);
   scene.barriers.set(key, now);
   if (!kind || now.state === 'open' || !barrierReady(kind, dir) || (mark && !emblemReady(mark, dir)) || (demo && open)) return;
   const b = makeBarrier(kind, dir, loopFrameAt(t), mark);
-  const fc = corridorFloorCentre(dir);
   b.view.position.set(o.x + fc.x, o.y + fc.y);
+  const at = scene.barrierAt.get(key);
+  if (at) at.view = b.view;
   if (flip) b.view.scale.x = -1; // the east-leaning sprite mirrored (owner: the right one is the left one mirrored)
   contents.addChild(b.view);
   if (demo) {
@@ -2020,6 +2032,141 @@ const flashTicker = (scene: Scene) => () => {
     if (step.ring.alpha > 0) pixelOval(f.g, cx, fy, Math.round(14 + 22 * step.ring.at), Math.round(5 + 8 * step.ring.at), 'edge', color, step.ring.alpha);
     drawDome(f.g, cx, cy, rx, ry, color, step.dome.alpha);
     if (step.flash > 0) pixelOval(f.g, cx, cy, rx, ry, 'fill', 0xffffff, 0.75 * step.flash);
+    return true;
+  });
+};
+
+/** sys-15b: the item icons thrown at barriers, loaded on first use (`/art/ui/…`, 48 px, drawn at half size). */
+const gateIcons = new Map<string, Texture | null>();
+function gateIcon(item: string): Texture | null {
+  if (!gateIcons.has(item)) {
+    gateIcons.set(item, null);
+    void Assets.load<Texture>(itemIcon(item)).then((t) => { t.source.scaleMode = 'nearest'; gateIcons.set(item, t); }).catch(() => undefined);
+  }
+  return gateIcons.get(item) ?? null;
+}
+const GATE_ICON_SCALE = 0.5;
+/** The barrier sheet's opaque box in the barrier's local px (frame centre = 0,0), measured from the art: the cracks and pieces stay on it. */
+const GATE_BOX = { v: { x: -22, y: -27, w: 44, h: 40 }, h: { x: -9, y: -22, w: 25, h: 44 } } as const;
+/** dev: `window.__gateFreeze = ms` holds every gate effect at that moment (captures). */
+const gateClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __gateFreeze?: number }).__gateFreeze : undefined) ?? now - start;
+
+/** One 1-px crack from `a` towards `b`, `q` (0 … 1) of the way: it jogs a pixel sideways every few steps (seeded), and its
+ *  growing tip is in the dimmer glow tone, so it reads as a crack running, not a drawn line. */
+function crackLine(g: Graphics, a: { x: number; y: number }, b: { x: number; y: number }, q: number, core: number, glow: number, seed: number): void {
+  const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)), m = Math.round(n * q), flat = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
+  let jog = 0;
+  for (let i = 0; i <= m; i++) {
+    if (i > 0 && i < n - 1 && i % 2 === 0) jog = Math.max(-2, Math.min(2, jog + ((((seed * 31 + i * 17) % 3) + 3) % 3) - 1));
+    const x = Math.round(a.x + ((b.x - a.x) * i) / (n || 1)) + (flat ? 0 : jog), y = Math.round(a.y + ((b.y - a.y) * i) / (n || 1)) + (flat ? jog : 0);
+    g.rect(x, y, 1, 1).fill(q < 1 && i >= m - 1 ? glow : core);
+  }
+}
+
+/**
+ * sys-15b gate unlock (owner 2026-11-26): the own team's rune / Null Shard flies from its character onto the barrier's
+ * emblem, cracks run out of the hit; the barrier shatters into the pieces the cracks drew — or, for a failed Null Shard,
+ * flares, heals and stays while the shard's bits drop. Shapes from `gateStep` / `gateShards` / `gatePiece` (boardFx.ts).
+ */
+const gateTicker = (scene: Scene, currentRoom: () => string) => () => {
+  if (!scene.gates.length) return;
+  const now = performance.now();
+  scene.gates = scene.gates.filter((e) => {
+    const open = !!e.fx.gate?.open, t = gateClock(e.start, now), step = gateStep(t, open);
+    const end = () => { e.root?.destroy({ children: true }); e.arc?.destroy(); e.icon?.destroy(); return false; };
+    if (!step) return end();
+    if (!e.key) {
+      const here = currentRoom(), to = e.fx.gate!.to;
+      e.key = [`${here}|${to}`, `${to}|${here}`].find((k) => scene.barrierAt.has(k));
+      if (!e.key) return t < 3000; // the barrier is not drawn (yet): nothing to show, give up after a moment
+      if (open) { scene.barriers.set(e.key, { state: 'open' }); const v = scene.barrierAt.get(e.key)!.view; if (v && !v.destroyed) v.visible = false; }
+      const spot = scene.spots.find((p) => p.teamId === e.fx.teamId && !p.ghost);
+      if (spot) e.from = { x: Math.round(spot.x), y: Math.round(spot.y) - 22 };
+    }
+    const at = scene.barrierAt.get(e.key)!;
+    if (!e.root || e.root.destroyed) {
+      e.tones = GATE_TONES[at.kind] ?? GATE_TONES.vault!;
+      e.root = new Container();
+      e.root.position.set(Math.round(at.x), Math.round(at.y));
+      if (at.flip) e.root.scale.x = -1;
+      if (open) { e.whole = makeBarrier(at.kind, at.dir, loopFrameAt(now)).view; e.root.addChild(e.whole); } // ours to break: the board stopped drawing it
+      e.glow = makeBarrier(at.kind, at.dir, loopFrameAt(now)).view; // a brightened copy over the barrier (an 'add' blend washed out the whole board)
+      const lift = new ColorMatrixFilter();
+      lift.brightness(1.9, false);
+      e.glow.filters = [lift];
+      e.glow.alpha = 0;
+      e.g = new Graphics();
+      e.root.addChild(e.glow, e.g);
+      scene.fx.addChild(e.root);
+      e.shards = gateShards(GATE_BOX[at.dir], { x: 0, y: 0 }, e.fx.id.length * 31 + Math.round(e.start) % 997, at.dir === 'v' ? 3 : 2, 3);
+      e.arc = new Graphics();
+      scene.fx.addChild(e.arc);
+    }
+    const tones = e.tones!, g = e.g!, arc = e.arc!;
+    g.clear();
+    arc.clear();
+    // the throw: the icon on its arc with a short trail in the barrier's light
+    const target = { x: Math.round(at.x), y: Math.round(at.y) };
+    if (step.fly !== null && e.from) {
+      for (let k = GATE.trail; k >= 1; k--) {
+        const u = (t - k * GATE.trailGapMs) / GATE.throwMs;
+        if (u <= 0) continue;
+        const p = gateArc(e.from, target, u);
+        arc.rect(Math.round(p.x) - 1, Math.round(p.y) - 1, 2, 2).fill({ color: k <= 2 ? tones.crack : tones.glow, alpha: 0.7 * (1 - k / (GATE.trail + 1)) });
+      }
+      const tex = gateIcon(e.fx.gate!.item), p = gateArc(e.from, target, step.fly);
+      if (tex && (!e.icon || e.icon.destroyed)) { e.icon = new Sprite(tex); e.icon.anchor.set(0.5); e.icon.scale.set(GATE_ICON_SCALE); scene.fx.addChild(e.icon); }
+      if (e.icon) { e.icon.visible = true; e.icon.position.set(Math.round(p.x), Math.round(p.y)); }
+    } else if (e.icon) e.icon.visible = false;
+    // the barrier's extra light
+    if (e.glow) e.glow.alpha = step.shatter === null ? (open ? 0.6 : 0.9) * step.bright : 0;
+    // the cracks, grown out of the hit
+    if ((step.shatter === null || step.shatter < 0.12) && step.crack > 0) for (const c of e.shards!.cracks) { // they stay a moment as the pieces start to go
+      if (step.crack <= c.from) continue;
+      crackLine(g, c.a, c.b, Math.min(1, (step.crack - c.from) / (c.to - c.from)), tones.crack, tones.glow, c.a.x * 7 + c.b.y);
+    }
+    // the hit's flash: a small star of light on the emblem
+    if (step.flash > 0) {
+      const r = Math.round(2 + 4 * (1 - step.flash));
+      g.rect(-1, -1, 2, 2).fill({ color: 0xffffff, alpha: step.flash });
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) for (let i = 2; i <= r; i++) g.rect(dx * i, dy * i, 1, 1).fill({ color: tones.crack, alpha: step.flash * (1 - i / (r + 1)) });
+    }
+    // the shatter: the pieces the cracks drew drop away and fade; a few sparks fly off the breaks
+    if (step.shatter !== null) {
+      if (e.whole && !e.whole.destroyed) e.whole.visible = false;
+      if (!e.pieces) {
+        const c = GATE_BOX[at.dir], f = BARRIER_FRAME[at.dir];
+        const out = (p: { x: number; y: number }) => ({ x: p.x <= c.x ? -f.w / 2 : p.x >= c.x + c.w ? f.w / 2 : p.x, y: p.y <= c.y ? -f.h / 2 : p.y >= c.y + c.h ? f.h / 2 : p.y }); // the outer pieces reach the frame's edge, so the emblem's overhang falls with them
+        e.pieces = e.shards!.pieces.map((poly) => {
+          const piece = new Container(), m = new Graphics().poly(poly.map(out).flatMap((p) => [p.x, p.y])).fill(0xffffff);
+          const copy = makeBarrier(at.kind, at.dir, loopFrameAt(now)).view;
+          piece.addChild(copy, m);
+          copy.mask = m;
+          e.root!.addChildAt(piece, 0);
+          return piece;
+        });
+      }
+      e.shards!.pieces.forEach((poly, i) => {
+        const p = gatePiece(poly, { x: 0, y: 0 }, step.shatter!, i * 7 + 3), piece = e.pieces![i]!;
+        piece.position.set(p.dx, p.dy);
+        piece.alpha = p.alpha;
+      });
+      const s = step.shatter;
+      if (s < 0.5) e.shards!.cracks.forEach((c, i) => {
+        const m = centroid([c.a, c.b]), dir = (i * 2.399) % (Math.PI * 2), d = 3 + 14 * s * (0.6 + ((i * 37) % 10) / 25);
+        g.rect(Math.round(m.x + Math.cos(dir) * d), Math.round(m.y + Math.sin(dir) * d + 10 * s * s), 1, 1).fill({ color: i % 2 ? tones.crack : 0xffffff, alpha: 1 - s / 0.5 });
+      });
+    }
+    // a failed Null Shard: its bits drop at the barrier's foot
+    if (step.bits !== null) {
+      const b = step.bits;
+      for (let i = 0; i < 3; i++) {
+        const side = i - 1, x = Math.round(side * (3 + 5 * b)), y = Math.round(-2 + (i === 1 ? -3 : 0) * 4 * b * (1 - b) + GATE.bitFall * b * b);
+        const a = 1 - Math.max(0, (b - 0.6) / 0.4);
+        g.rect(x - 1, y - 1, 3, 3).fill({ color: tones.bit, alpha: a });
+        g.rect(x - 1, y - 1, 1, 1).fill({ color: 0x8a93a0, alpha: a }); // the shard's own lit edge
+      }
+    }
     return true;
   });
 };

@@ -2,7 +2,7 @@
 title: Add board effects for reveals, relocations and gate unlocks
 status: doing
 created: 2026-11-20
-updated: 2026-11-25
+updated: 2026-11-26
 ---
 
 The rest of `sys-15-item-effect-visuals` (closed by the owner 2026-11-20 after the Shield and Mirror Charm effects). Same rules: one effect at a time, approved in a real room; the owner wants Retro Diffusion to design the look from a text prompt (3–5 designs, then the animation from his pick) — see the Progress notes of `sys-15`.
@@ -36,3 +36,4 @@ Acceptance criteria:
 - 2026-11-25 — Owner: a bit faster, and "more a circular wave than a ring" with drag. The ring now crosses in 1.1 s as a wave: bright crest, a wake dragging behind it (longer the faster it moves), one faint ripple following. Waiting for his verdict.
 - 2026-11-25 — Rule change alongside (owner): Clairvoyance also shows which sides the room opens to (doorways only; the rooms beyond stay hidden); both preview rooms show them.
 - 2026-11-25 — Reveal APPROVED by the owner ("we are done with it"): the v16 wave, plus Clairvoyance's doorways. Clairvoyance stays rare. Unused eye art, scripts and old captures deleted; checked in the cox and tob themes. Next: gate unlock (ask the owner what he pictures first).
+- 2026-11-26 — Gate unlock built from the owner's pick "1+2" (throw + crack and shatter), drawn in code: the item's icon flies from the hero onto the emblem, a flash, cracks run out from the hit, and the barrier breaks into the pieces the cracks drew, which drop and fade (~1.6 s). A failed Null Shard: short cracks, one flare, the cracks close, and the shard's bits drop (~1.2 s). Vault in gold, crypt in grey. Own team only, because barriers open per team. Live at `/preview?fx=gate` (`&only=open|fail`, `&gate=crypt`); waiting for the owner's verdict.
