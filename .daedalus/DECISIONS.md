@@ -596,5 +596,8 @@
 - 2026-09-26 — Art: CC0 tileset + OSRS wiki images + code-drawn effects (no hand-drawn art available); a pixel artist can swap the tileset later.
 - 2026-09-26 — Runémon is a separate project, not part of runecrawl.
 
+## 2026-11-26 — Gate unlock: RD art for the break, code motion for the launch
+Owner rejected the code-drawn cracks ("looks really cheap"), so the barrier shatter, Null Shard break and item glow are Retro Diffusion animations made from our own sprites. The item's launch stays in code, built on animation principles (pop-in with overshoot, anticipation dip, eased arc, afterimages, sparks, overshoot + settle, hover bob); owner: "so much better" than a straight glide.
+
 ## 2026-11-25 — No reveal effect for rooms that appear by walking (Tomb-Seer's Eye, portal glimpse)
 Owner agreed: the reveal belongs to items you choose to use. Rule in `PixiBoard` fog pass: the reveal fires only when the team's `currentRoom` is the same as at the last draw. Item reveals never come with a move; the Eye's ring and a portal's glimpse only change when the team moves.
