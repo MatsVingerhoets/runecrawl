@@ -174,11 +174,19 @@ describe('gate unlock v2 (sys-15b)', () => {
     expect(gateStep(GATE_MS - 1, false)!.fxAlpha).toBeLessThan(0.2);
     expect(gateStep(GATE_MS, true)).toBeNull();
   });
-  it('the item ends hanging part of the way to the barrier, above the line', async () => {
-    const { GATE, gateItemAt } = await import('./boardFx');
-    const from = { x: 0, y: 0 }, bar = { x: 100, y: 0 };
-    expect(gateItemAt(from, bar, 0)).toEqual(from);
-    expect(gateItemAt(from, bar, null)).toEqual({ x: 100 * GATE.hoverAt, y: -GATE.rise });
-    expect(gateItemAt(from, bar, 1)).toEqual(gateItemAt(from, bar, null));
+  it('the launch: pops out of the hands, dips, flies past the hanging point, settles back onto it', async () => {
+    const { GATE, gateItemPose } = await import('./boardFx');
+    const from = { x: 0, y: 0 }, bar = { x: 100, y: 0 }, hang = { x: 100 * GATE.hoverAt, y: -GATE.rise };
+    expect(gateItemPose(from, bar, 0)).toMatchObject({ x: 0, y: 0, scale: 0 });
+    expect(Math.max(...Array.from({ length: GATE.popInMs }, (_, t) => gateItemPose(from, bar, t).scale))).toBeGreaterThan(1); // the pop overshoots in size
+    expect(gateItemPose(from, bar, GATE.popInMs - 1).y).toBeGreaterThan(GATE.dip - 1); // anticipation: down first
+    const end = gateItemPose(from, bar, GATE.popInMs + GATE.flightMs);
+    expect(end.x).toBeGreaterThan(hang.x); // past the hanging point
+    const rest = gateItemPose(from, bar, GATE.outMs);
+    expect(rest.x).toBeCloseTo(hang.x);
+    expect(rest.y).toBeCloseTo(hang.y);
+    // slow in and out: the middle of the flight covers more ground per ms than its ends
+    const at = (t: number) => gateItemPose(from, bar, GATE.popInMs + t).x;
+    expect(at(GATE.flightMs / 2 + 10) - at(GATE.flightMs / 2 - 10)).toBeGreaterThan(3 * (at(20) - at(0)));
   });
 });

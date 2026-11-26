@@ -211,7 +211,7 @@ export function revealMotes(seed: number, t: number): { x: number; y: number; al
  * floats out to hang in the air before the barrier, glowing (Retro Diffusion's glow loop); then on success the glow stops,
  * the item is gone and the barrier plays RD's shatter; on a failed Null Shard the shard plays RD's break in the air.
  */
-export const GATE = { outMs: 480, rise: 12, hoverAt: 0.55, glowMs: 900, glowFps: 10, fxFps: 12, frames: 8, fadeFrom: 5, popMs: 120 } as const;
+export const GATE = { outMs: 820, popInMs: 170, flightMs: 440, rise: 4, arc: 18, dip: 4, overshoot: 0.1, bob: 2, bobMs: 1400, trail: 3, trailGapMs: 28, sparkMs: 360, hoverAt: 0.55, glowMs: 900, glowFps: 10, fxFps: 12, frames: 8, fadeFrom: 5, popMs: 120 } as const;
 /** The glow sheet's frame for loop step i: RD's take swells to its brightest at frame 5 and then drops the eye entirely
  *  (frame 7 is broken), so it builds 0 → 5 once and then swings between the bright frames 3 … 5. */
 export const GATE_GLOW_SEQ = (i: number): number => (i < 6 ? i : [4, 3, 4, 5][(i - 6) % 4]!);
@@ -246,10 +246,36 @@ export function gateStep(t: number, open: boolean): GateStep | null {
   return { out, glow, item, frame, fxAlpha: Math.max(0, Math.min(1, fade)) };
 }
 
-/** Where the item is: on its way from the hero (`from`) it rises and glides out to hang `hoverAt` of the way to the barrier. */
-export function gateItemAt(from: { x: number; y: number }, barrier: { x: number; y: number }, out: number | null): { x: number; y: number } {
+const easeInOut = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOutBack = (x: number, k = 1.70158) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + (k + 1) * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2));
+
+/**
+ * Where the item is `t` ms into the effect, and its size (1 = the icon's own) — the launch the owner asked to be
+ * "more dramatic" (2026-11-26), built on the animation principles:
+ *  - anticipation (`popInMs`): it pops out of the hero's hands with a little overshoot in size and dips down `dip` px;
+ *  - the throw (`flightMs`): slow in, fast through the middle, slow out (cubic), on a high `arc`, to a point `overshoot`
+ *    past where it will hang;
+ *  - follow-through (the rest of `outMs`): it settles back from the overshoot with a soft back-ease;
+ *  - then it hangs, bobbing `bob` px on a slow sine while it glows.
+ */
+export function gateItemPose(from: { x: number; y: number }, barrier: { x: number; y: number }, t: number): { x: number; y: number; scale: number } {
   const to = { x: from.x + (barrier.x - from.x) * GATE.hoverAt, y: from.y + (barrier.y - from.y) * GATE.hoverAt - GATE.rise };
-  if (out === null) return to;
-  const k = smooth(out);
-  return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k - GATE.rise * Math.sin(Math.PI * k) * 0.5 };
+  const over = { x: to.x + (to.x - from.x) * GATE.overshoot, y: to.y - 3 };
+  const low = { x: from.x, y: from.y + GATE.dip };
+  if (t < GATE.popInMs) {
+    const u = t / GATE.popInMs;
+    return { x: from.x, y: from.y + GATE.dip * easeInOut(u), scale: easeOutBack(u, 2.2) };
+  }
+  const f = t - GATE.popInMs;
+  if (f < GATE.flightMs) {
+    const k = easeInOut(f / GATE.flightMs);
+    return { x: low.x + (over.x - low.x) * k, y: low.y + (over.y - low.y) * k - GATE.arc * Math.sin(Math.PI * k), scale: 1 };
+  }
+  const g = t - GATE.popInMs - GATE.flightMs, settle = GATE.outMs - GATE.popInMs - GATE.flightMs;
+  if (g < settle) {
+    const k = easeOutBack(g / settle, 1.2);
+    return { x: over.x + (to.x - over.x) * k, y: over.y + (to.y - over.y) * k, scale: 1 };
+  }
+  const h = t - GATE.outMs;
+  return { x: to.x, y: to.y - GATE.bob * Math.sin((2 * Math.PI * h) / GATE.bobMs), scale: 1 };
 }
