@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { speechStamp, type Speech } from './hotbarUse';
-import { AnimatedSprite, Application, Assets, BitmapText, ColorMatrixFilter, Container, Graphics, Sprite, Text, Texture, type Ticker, Rectangle } from 'pixi.js';
+import { AnimatedSprite, Application, Assets, BitmapText, Container, Graphics, Sprite, Text, Texture, type Ticker, Rectangle } from 'pixi.js';
 import { inShape, isMultiBoss, type LabyrinthTheme, type RoomView, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { posKey } from './hotbarUse';
 import { agoLabel } from './ago';
@@ -12,7 +12,7 @@ import { ENTRANCE_ROPE, MOTE_COLOR, SHAFT_COLOR, motesAt, shaftLight } from './e
 import { hasSpores, sporesAt } from './spores';
 import { grainsOf, stepTrickle, trickleState, trickleStreams, SAND, TRICKLE_LOOK, type TrickleLook, type TrickleSource, type TrickleState } from './sandTrickle';
 import { WALL_TOP_ART, MULTI_TURN, multiTurnAt, diesLead, bossRoomStyle, BOSS_ROOM_DEFAULT, type BossRoomStyle, diesFrameAt, type BossDies, type BossHd, SCONCE_FRAMES, SCONCE_ART, COBWEB_ART, cobwebParts, CRYSTAL_ART, crystalParts, sconceGlow, type ExitDoorState, GROUND_SHADOW_ALPHA, groundShadow, ROOM_LIGHT, roomLight, lightStep, LIGHT_FADE, type RoomLight, type Doors, BOSS_DOOR, EXIT_DOOR_MS, EXIT_DOOR_AT, exitDoorAt, BOSS_CONTACT, BOSS_SIZE, BOSS_WALL_TOP, bossRoomParts, ancientPortalFrames, BOSS_PORTAL, PORTAL_CENTRE, PORTAL_FPS, portalLift, portalPart, CELL, CONTENT_ART, FLOOR_RECT, floorVariantFor, FLOORS, GAP, PITCH, roomParts, WALL, WALL_TOP, BARRIER_PREVIEW, corridorFloorCentre, WARDEN_HOVER, BOSS_HD, BOSS_PLATFORM, hoverLift, hoverShadow, WARDEN_DEFEAT, DEFEAT_DEBRIS, defeatAt, debrisAt } from './roomKit';
-import { BARRIER_FRAME, type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
+import { type BarrierKind, barrierKindFor, barrierReady, emblemReady, type BarrierState, dissolveFrameAt, loopFrameAt, makeBarrier, nextBarrierState } from './barrier';
 
 import { mazeLayout, type MazeCell } from './mazeLayout';
 import type { Part } from './roomKit';
