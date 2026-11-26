@@ -207,110 +207,49 @@ export function revealMotes(seed: number, t: number): { x: number; y: number; al
 }
 
 /**
- * sys-15b gate unlock (owner 2026-11-26, "1+2"): the item's icon is thrown from the hero onto the barrier's emblem, a
- * flash where it lands, cracks run out from there; if it worked the barrier shatters into its pieces, which drop and
- * fade; if a Null Shard failed, the cracks stop short, the barrier flares once, the cracks close and the shard's bits
- * drop at the barrier's foot. Drawn in code, in the barrier's own colours (`GATE_TONES`).
+ * sys-15b gate unlock v2 (owner 2026-11-26: v1's code-drawn cracks "looks really cheap"): the item rises off the hero and
+ * floats out to hang in the air before the barrier, glowing (Retro Diffusion's glow loop); then on success the glow stops,
+ * the item is gone and the barrier plays RD's shatter; on a failed Null Shard the shard plays RD's break in the air.
  */
-export const GATE = { throwMs: 420, arc: 22, hitMs: 110, crackMs: 420, shatterMs: 760, failReach: 0.38, failCrackMs: 240, flareMs: 300, healMs: 280, bitsMs: 640, trail: 5, trailGapMs: 22, fall: 30, drift: 10, bitFall: 18 } as const;
-export const GATE_SUCCESS_MS = GATE.throwMs + GATE.crackMs + GATE.shatterMs;
-export const GATE_FAIL_MS = GATE.throwMs + GATE.failCrackMs + GATE.flareMs + GATE.healMs;
-
-/** The barriers' own tones (sampled from their art): crack = the emblem's highlight, glow = the sheet's light band. */
-export const GATE_TONES: Record<string, { crack: number; glow: number; bit: number }> = {
-  vault: { crack: 0xf2d494, glow: 0xcc9238, bit: 0x4e555d },
-  crypt: { crack: 0xc4c4ca, glow: 0x7a7c86, bit: 0x4e555d },
-};
+export const GATE = { outMs: 480, rise: 12, hoverAt: 0.55, glowMs: 900, glowFps: 10, fxFps: 12, frames: 8, fadeFrom: 5, popMs: 120 } as const;
+/** The glow sheet's frame for loop step i: RD's take swells to its brightest at frame 5 and then drops the eye entirely
+ *  (frame 7 is broken), so it builds 0 → 5 once and then swings between the bright frames 3 … 5. */
+export const GATE_GLOW_SEQ = (i: number): number => (i < 6 ? i : [4, 3, 4, 5][(i - 6) % 4]!);
+/** When the glow ends and the shatter / break starts. */
+export const GATE_HIT_MS = GATE.outMs + GATE.glowMs;
+export const GATE_MS = GATE_HIT_MS + Math.ceil((GATE.frames * 1000) / GATE.fxFps);
 
 export interface GateStep {
-  /** the thrown icon: 0 → 1 along its arc; null once it has landed */
-  fly: number | null;
-  /** the hit's flash, 1 → 0 */
-  flash: number;
-  /** how far the cracks have run: 0 (none) → 1 (to every edge) */
-  crack: number;
-  /** extra light on the barrier (0 … 1) */
-  bright: number;
-  /** the shatter, 0 → 1 (success only); null before it */
-  shatter: number | null;
-  /** the broken shard's bits falling, 0 → 1 (failure only); null when none */
-  bits: number | null;
+  /** the item on its way out: 0 → 1; null once it hangs in the air (or is gone) */
+  out: number | null;
+  /** the glow loop's frame while it hangs there; null outside the glow */
+  glow: number | null;
+  /** the item (still or glowing) is shown, at this alpha (it pops away as the barrier shatters) */
+  item: number;
+  /** the shatter (success) or the break (failure) frame; null before the hit */
+  frame: number | null;
+  /** that animation's alpha: the failed shard's bits fade over the last frames, the shatter fades its debris */
+  fxAlpha: number;
 }
 
 /** The gate effect at `t` ms after it started; null once over. */
 export function gateStep(t: number, open: boolean): GateStep | null {
-  if (t < 0 || t >= (open ? GATE_SUCCESS_MS : GATE_FAIL_MS)) return null;
-  const fly = t < GATE.throwMs ? t / GATE.throwMs : null;
-  const h = t - GATE.throwMs; // since the hit
-  const flash = h < 0 ? 0 : Math.max(0, 1 - h / GATE.hitMs);
-  if (open) {
-    const crack = h < 0 ? 0 : smooth(h / GATE.crackMs);
-    const s = h - GATE.crackMs;
-    return { fly, flash, crack, bright: 0.55 * crack, shatter: s < 0 ? null : s / GATE.shatterMs, bits: null };
-  }
-  const run = h < 0 ? 0 : GATE.failReach * smooth(h / GATE.failCrackMs);
-  const f = h - GATE.failCrackMs, heal = f - GATE.flareMs;
-  const crack = heal < 0 ? run : run * (1 - smooth(heal / GATE.healMs));
-  const bright = f < 0 ? 0.25 * run / GATE.failReach : f < GATE.flareMs ? 0.25 + 0.75 * Math.sin((Math.PI * f) / GATE.flareMs) : 0;
-  return { fly, flash, crack, bright: Math.min(1, bright), shatter: null, bits: h < 0 || h >= GATE.bitsMs ? null : h / GATE.bitsMs };
+  if (t < 0 || t >= GATE_MS) return null;
+  const out = t < GATE.outMs ? t / GATE.outMs : null;
+  const glowing = t >= GATE.outMs && t < GATE_HIT_MS;
+  const glow = glowing ? GATE_GLOW_SEQ(Math.floor(((t - GATE.outMs) * GATE.glowFps) / 1000)) : null;
+  const h = t - GATE_HIT_MS;
+  const frame = h < 0 ? null : Math.min(GATE.frames - 1, Math.floor((h * GATE.fxFps) / 1000));
+  // success: the item pops away as the shatter starts; failure: the break animation IS the item from the hit on
+  const item = h < 0 ? 1 : open ? Math.max(0, 1 - h / GATE.popMs) : 0;
+  const fade = frame === null ? 1 : 1 - Math.max(0, ((h * GATE.fxFps) / 1000 - GATE.fadeFrom) / (GATE.frames - GATE.fadeFrom));
+  return { out, glow, item, frame, fxAlpha: Math.max(0, Math.min(1, fade)) };
 }
 
-/** Where the thrown icon is at `u` (0 → 1) between `from` and `to`: a low arc, a little faster at the start. */
-export function gateArc(from: { x: number; y: number }, to: { x: number; y: number }, u: number): { x: number; y: number } {
-  const e = 1 - (1 - u) * (1 - u) * 0.35 - 0.65 * (1 - u); // mostly linear, eased out a touch
-  const k = Math.max(0, Math.min(1, e));
-  return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k - GATE.arc * 4 * k * (1 - k) };
-}
-
-export interface GateShards {
-  /** the pieces the barrier breaks into: polygons in the barrier's local px */
-  pieces: { x: number; y: number }[][];
-  /** the cracks: segments with the run they appear at (0 … 1) — `a` is the end nearer the impact, drawn first */
-  cracks: { a: { x: number; y: number }; b: { x: number; y: number }; from: number; to: number }[];
-}
-
-/**
- * The barrier's break pattern over its local box `{x, y, w, h}`: a jittered grid (`cols` × `rows` pieces); the cracks
- * are the inner edges of the pieces plus short runs from the impact to the nearest grid points, so the pieces that fall
- * are exactly the ones the cracks drew. Seeded, so a redraw keeps the same pattern.
- */
-export function gateShards(box: { x: number; y: number; w: number; h: number }, impact: { x: number; y: number }, seed: number, cols = 2, rows = 3): GateShards {
-  const v: { x: number; y: number }[][] = [];
-  for (let j = 0; j <= rows; j++) {
-    const row: { x: number; y: number }[] = [];
-    for (let i = 0; i <= cols; i++) {
-      const inner = i > 0 && i < cols && j > 0 && j < rows, edgeX = i > 0 && i < cols, edgeY = j > 0 && j < rows;
-      const jx = inner || (edgeX && (j === 0 || j === rows)) ? (hash(seed + i * 7 + j * 13, 11) - 0.5) * 0.7 : 0;
-      const jy = inner || (edgeY && (i === 0 || i === cols)) ? (hash(seed + i * 5 + j * 17, 12) - 0.5) * 0.7 : 0;
-      row.push({ x: Math.round(box.x + ((i + jx) / cols) * box.w), y: Math.round(box.y + ((j + jy) / rows) * box.h) });
-    }
-    v.push(row);
-  }
-  const pieces: { x: number; y: number }[][] = [];
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) pieces.push([v[j]![i]!, v[j]![i + 1]!, v[j + 1]![i + 1]!, v[j + 1]![i]!]);
-  const d = (p: { x: number; y: number }) => Math.hypot(p.x - impact.x, p.y - impact.y);
-  const far = Math.max(...v.flat().map(d)) || 1;
-  const seg = (p: { x: number; y: number }, q: { x: number; y: number }) => { const [a, b] = d(p) <= d(q) ? [p, q] : [q, p]; return { a, b, from: d(a) / far, to: Math.max(d(b) / far, d(a) / far + 0.05) }; };
-  const cracks: GateShards['cracks'] = [];
-  for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
-    if (i < cols && j > 0 && j < rows) cracks.push(seg(v[j]![i]!, v[j]![i + 1]!)); // inner horizontal edges
-    if (j < rows && i > 0 && i < cols) cracks.push(seg(v[j]![i]!, v[j + 1]![i]!)); // inner vertical edges
-  }
-  // from the impact to the two nearest points where the inner cracks start, so every crack grows out of the hit (never
-  // to the box's own corners: that drew a star over the barrier)
-  const corner = (p: { x: number; y: number }) => (p.x === v[0]![0]!.x || p.x === v[0]![cols]!.x) && (p.y === v[0]![0]!.y || p.y === v[rows]![0]!.y);
-  const joints = [...new Set(cracks.flatMap((c) => [c.a, c.b]))].filter((p) => !corner(p)).sort((p, q) => d(p) - d(q)).slice(0, 2);
-  const hit = { x: Math.round(impact.x), y: Math.round(impact.y) };
-  for (const j of joints) for (const c of cracks) if (c.a === j || c.b === j) { const late = d(j) / far; if (c.from < late) { c.from = late; c.to = Math.max(c.to, late + 0.05); } } // the inner crack runs on from where the hit's crack reaches it
-  for (const j of joints) cracks.push({ a: hit, b: j, from: 0, to: Math.max(0.05, d(j) / far) });
-  return { pieces, cracks };
-}
-
-export const centroid = (p: readonly { x: number; y: number }[]): { x: number; y: number } => ({ x: p.reduce((s, q) => s + q.x, 0) / p.length, y: p.reduce((s, q) => s + q.y, 0) / p.length });
-
-/** A piece's offset and alpha at shatter `s` (0 → 1): it drifts away from the impact a little, drops and fades. */
-export function gatePiece(piece: readonly { x: number; y: number }[], impact: { x: number; y: number }, s: number, seed: number): { dx: number; dy: number; alpha: number } {
-  const c = centroid(piece), side = Math.sign(c.x - impact.x) || (hash(seed, 21) < 0.5 ? -1 : 1);
-  const drift = GATE.drift * (0.5 + hash(seed, 22)), fall = GATE.fall * (0.75 + 0.5 * hash(seed, 23)), lift = 3 + 3 * hash(seed, 24);
-  return { dx: Math.round(side * drift * s), dy: Math.round(-lift * 4 * s * (1 - s) * 0.5 + fall * s * s), alpha: 1 - smooth((s - 0.35) / 0.65) };
+/** Where the item is: on its way from the hero (`from`) it rises and glides out to hang `hoverAt` of the way to the barrier. */
+export function gateItemAt(from: { x: number; y: number }, barrier: { x: number; y: number }, out: number | null): { x: number; y: number } {
+  const to = { x: from.x + (barrier.x - from.x) * GATE.hoverAt, y: from.y + (barrier.y - from.y) * GATE.hoverAt - GATE.rise };
+  if (out === null) return to;
+  const k = smooth(out);
+  return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k - GATE.rise * Math.sin(Math.PI * k) * 0.5 };
 }

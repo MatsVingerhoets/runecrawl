@@ -21,7 +21,10 @@ import shieldBreakUrl from './fx/shield_break_01.png';
 import mirrorFloatUrl from './fx/mirror_float_01.png';
 import mirrorReflectUrl from './fx/mirror_reflect_01.png';
 import teleportUrl from './fx/teleport_01.png';
-import { centroid, GATE, GATE_TONES, gateArc, gatePiece, gateShards, gateStep, type GateShards, auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealMotes, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
+import gateShatterVaultH from './fx/gate_shatter_vault_h_01.png';
+import gateBreakNullShard from './fx/gate_break_null_shard_01.png';
+import gateGlowRuneVault from './fx/gate_glow_rune_vault_01.png';
+import { GATE, gateItemAt, gateStep, auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealMotes, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { itemIcon } from './itemIcon';
 import { bossSeen, markBossSeen, replayKey, setReplayEnd } from './bossReplay';
@@ -132,7 +135,7 @@ interface Scene {
   /** sys-15b: where each door edge's barrier stands (world px, its frame centre), as the last draw placed it, and its drawn view */
   barrierAt: Map<string, { x: number; y: number; dir: 'h' | 'v'; flip: boolean; kind: BarrierKind; view?: Container }>;
   /** sys-15b gate unlocks under way: the item thrown at a barrier, the cracks, then the shatter (or the failed shard) */
-  gates: { fx: BoardFx; start: number; key?: string; from?: { x: number; y: number }; root?: Container; g?: Graphics; arc?: Graphics; icon?: Sprite; whole?: Container; glow?: Container; shards?: GateShards; pieces?: Container[]; tones?: { crack: number; glow: number; bit: number } }[];
+  gates: { fx: BoardFx; start: number; key?: string; from?: { x: number; y: number }; item?: Sprite; whole?: Container; fx2?: Sprite; dissolving?: boolean }[];
   /** this draw's animated doors, driven by doorTicker */
   doorObjs: DoorObj[];
   /** this draw's breathing room lights (crypt-06), driven by lightTicker */
@@ -2036,137 +2039,91 @@ const flashTicker = (scene: Scene) => () => {
   });
 };
 
-/** sys-15b: the item icons thrown at barriers, loaded on first use (`/art/ui/…`, 48 px, drawn at half size). */
+/** sys-15b gate v2: the art (Retro Diffusion, 8 frames of 64 px, 4 per row). Item sheets hold the 48-px icon centred and
+ *  are drawn at half size like the icon; the barrier shatter holds the 48×44 barrier frame centred, drawn 1:1. */
+const GATE_SHEETS: Record<string, string> = { 'shatter:vault:h': gateShatterVaultH, 'break:null-shard': gateBreakNullShard, 'glow:rune:vault': gateGlowRuneVault };
+const gateSheetTex = new Map<string, Texture[] | null>();
+function gateSheet(key: string): Texture[] | null {
+  const url = GATE_SHEETS[key];
+  if (!url) return null;
+  if (!gateSheetTex.has(key)) {
+    gateSheetTex.set(key, null);
+    void Assets.load<Texture>(url).then((t) => {
+      t.source.scaleMode = 'nearest';
+      gateSheetTex.set(key, Array.from({ length: GATE.frames }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * 64, Math.floor(i / 4) * 64, 64, 64) })));
+    }).catch(() => undefined);
+  }
+  return gateSheetTex.get(key) ?? null;
+}
+/** The item icons (`/art/ui/…`, 48 px), for an item with no glow sheet. */
 const gateIcons = new Map<string, Texture | null>();
 function gateIcon(item: string): Texture | null {
   if (!gateIcons.has(item)) {
     gateIcons.set(item, null);
     void Assets.load<Texture>(itemIcon(item)).then((t) => { t.source.scaleMode = 'nearest'; gateIcons.set(item, t); }).catch(() => undefined);
   }
+  gateSheet(`glow:${item}`);
+  gateSheet(`break:${item}`);
   return gateIcons.get(item) ?? null;
 }
-const GATE_ICON_SCALE = 0.5;
-/** The barrier sheet's opaque box in the barrier's local px (frame centre = 0,0), measured from the art: the cracks and pieces stay on it. */
-const GATE_BOX = { v: { x: -22, y: -27, w: 44, h: 40 }, h: { x: -9, y: -22, w: 25, h: 44 } } as const;
+const GATE_ITEM_SCALE = 0.5;
 /** dev: `window.__gateFreeze = ms` holds every gate effect at that moment (captures). */
 const gateClock = (start: number, now: number): number => (import.meta.env.DEV ? (window as unknown as { __gateFreeze?: number }).__gateFreeze : undefined) ?? now - start;
 
-/** One 1-px crack from `a` towards `b`, `q` (0 … 1) of the way: it jogs a pixel sideways every few steps (seeded), and its
- *  growing tip is in the dimmer glow tone, so it reads as a crack running, not a drawn line. */
-function crackLine(g: Graphics, a: { x: number; y: number }, b: { x: number; y: number }, q: number, core: number, glow: number, seed: number): void {
-  const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)), m = Math.round(n * q), flat = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
-  let jog = 0;
-  for (let i = 0; i <= m; i++) {
-    if (i > 0 && i < n - 1 && i % 2 === 0) jog = Math.max(-2, Math.min(2, jog + ((((seed * 31 + i * 17) % 3) + 3) % 3) - 1));
-    const x = Math.round(a.x + ((b.x - a.x) * i) / (n || 1)) + (flat ? 0 : jog), y = Math.round(a.y + ((b.y - a.y) * i) / (n || 1)) + (flat ? jog : 0);
-    g.rect(x, y, 1, 1).fill(q < 1 && i >= m - 1 ? glow : core);
-  }
-}
-
 /**
- * sys-15b gate unlock (owner 2026-11-26): the own team's rune / Null Shard flies from its character onto the barrier's
- * emblem, cracks run out of the hit; the barrier shatters into the pieces the cracks drew — or, for a failed Null Shard,
- * flares, heals and stays while the shard's bits drop. Shapes from `gateStep` / `gateShards` / `gatePiece` (boardFx.ts).
+ * sys-15b gate unlock v2 (owner 2026-11-26): the own team's rune / Null Shard rises off its character and hangs in the
+ * air before the barrier, glowing; then the glow stops and either the item is gone and the barrier shatters, or the
+ * failed shard breaks in the air. Timing from `gateStep` / `gateItemAt` (boardFx.ts). A barrier with no shatter art
+ * yet (face-on, crypt) falls back to its own dissolve at the same moment.
  */
 const gateTicker = (scene: Scene, currentRoom: () => string) => () => {
   if (!scene.gates.length) return;
   const now = performance.now();
   scene.gates = scene.gates.filter((e) => {
-    const open = !!e.fx.gate?.open, t = gateClock(e.start, now), step = gateStep(t, open);
-    const end = () => { e.root?.destroy({ children: true }); e.arc?.destroy(); e.icon?.destroy(); return false; };
-    if (!step) return end();
+    const gate = e.fx.gate!, open = gate.open, t = gateClock(e.start, now), step = gateStep(t, open);
+    if (!step) { e.item?.destroy(); e.whole?.destroy({ children: true }); e.fx2?.destroy(); return false; }
     if (!e.key) {
-      const here = currentRoom(), to = e.fx.gate!.to;
-      e.key = [`${here}|${to}`, `${to}|${here}`].find((k) => scene.barrierAt.has(k));
+      const here = currentRoom();
+      e.key = [`${here}|${gate.to}`, `${gate.to}|${here}`].find((k) => scene.barrierAt.has(k));
       if (!e.key) return t < 3000; // the barrier is not drawn (yet): nothing to show, give up after a moment
-      if (open) { scene.barriers.set(e.key, { state: 'open' }); const v = scene.barrierAt.get(e.key)!.view; if (v && !v.destroyed) v.visible = false; }
+      if (open) { scene.barriers.set(e.key, { state: 'open' }); const v = scene.barrierAt.get(e.key)!.view; if (v && !v.destroyed) v.visible = false; } // ours from now on
       const spot = scene.spots.find((p) => p.teamId === e.fx.teamId && !p.ghost);
-      if (spot) e.from = { x: Math.round(spot.x), y: Math.round(spot.y) - 22 };
+      e.from = spot ? { x: Math.round(spot.x), y: Math.round(spot.y) - 22 } : undefined;
     }
-    const at = scene.barrierAt.get(e.key)!;
-    if (!e.root || e.root.destroyed) {
-      e.tones = GATE_TONES[at.kind] ?? GATE_TONES.vault!;
-      e.root = new Container();
-      e.root.position.set(Math.round(at.x), Math.round(at.y));
-      if (at.flip) e.root.scale.x = -1;
-      if (open) { e.whole = makeBarrier(at.kind, at.dir, loopFrameAt(now)).view; e.root.addChild(e.whole); } // ours to break: the board stopped drawing it
-      e.glow = makeBarrier(at.kind, at.dir, loopFrameAt(now)).view; // a brightened copy over the barrier (an 'add' blend washed out the whole board)
-      const lift = new ColorMatrixFilter();
-      lift.brightness(1.9, false);
-      e.glow.filters = [lift];
-      e.glow.alpha = 0;
-      e.g = new Graphics();
-      e.root.addChild(e.glow, e.g);
-      scene.fx.addChild(e.root);
-      e.shards = gateShards(GATE_BOX[at.dir], { x: 0, y: 0 }, e.fx.id.length * 31 + Math.round(e.start) % 997, at.dir === 'v' ? 3 : 2, 3);
-      e.arc = new Graphics();
-      scene.fx.addChild(e.arc);
-    }
-    const tones = e.tones!, g = e.g!, arc = e.arc!;
-    g.clear();
-    arc.clear();
-    // the throw: the icon on its arc with a short trail in the barrier's light
-    const target = { x: Math.round(at.x), y: Math.round(at.y) };
-    if (step.fly !== null && e.from) {
-      for (let k = GATE.trail; k >= 1; k--) {
-        const u = (t - k * GATE.trailGapMs) / GATE.throwMs;
-        if (u <= 0) continue;
-        const p = gateArc(e.from, target, u);
-        arc.rect(Math.round(p.x) - 1, Math.round(p.y) - 1, 2, 2).fill({ color: k <= 2 ? tones.crack : tones.glow, alpha: 0.7 * (1 - k / (GATE.trail + 1)) });
+    const at = scene.barrierAt.get(e.key)!, bx = Math.round(at.x), by = Math.round(at.y);
+    // the barrier still standing until the hit (success: the board no longer draws it, so we do)
+    if (open && (!e.whole || e.whole.destroyed)) { e.whole = makeBarrier(at.kind, at.dir, loopFrameAt(now)).view; e.whole.position.set(bx, by); if (at.flip) e.whole.scale.x = -1; scene.fx.addChildAt(e.whole, 0); }
+    // the item: out from the hero, then hanging and glowing; on a fail the break sheet takes over at the hit
+    const glowTex = gateSheet(`glow:${gate.item}`), icon = gateIcon(gate.item);
+    if (e.from && step.item > 0) {
+      const tex = step.glow !== null && glowTex ? glowTex[step.glow]! : glowTex && step.out === null ? glowTex[0]! : icon;
+      if (tex && (!e.item || e.item.destroyed)) { e.item = new Sprite(tex); e.item.anchor.set(0.5); e.item.scale.set(GATE_ITEM_SCALE); scene.fx.addChild(e.item); }
+      if (e.item && tex) {
+        const p = gateItemAt(e.from, { x: bx, y: by }, step.out);
+        e.item.texture = tex;
+        e.item.visible = true;
+        e.item.alpha = step.item;
+        e.item.position.set(Math.round(p.x), Math.round(p.y));
       }
-      const tex = gateIcon(e.fx.gate!.item), p = gateArc(e.from, target, step.fly);
-      if (tex && (!e.icon || e.icon.destroyed)) { e.icon = new Sprite(tex); e.icon.anchor.set(0.5); e.icon.scale.set(GATE_ICON_SCALE); scene.fx.addChild(e.icon); }
-      if (e.icon) { e.icon.visible = true; e.icon.position.set(Math.round(p.x), Math.round(p.y)); }
-    } else if (e.icon) e.icon.visible = false;
-    // the barrier's extra light
-    if (e.glow) e.glow.alpha = step.shatter === null ? (open ? 0.6 : 0.9) * step.bright : 0;
-    // the cracks, grown out of the hit
-    if ((step.shatter === null || step.shatter < 0.12) && step.crack > 0) for (const c of e.shards!.cracks) { // they stay a moment as the pieces start to go
-      if (step.crack <= c.from) continue;
-      crackLine(g, c.a, c.b, Math.min(1, (step.crack - c.from) / (c.to - c.from)), tones.crack, tones.glow, c.a.x * 7 + c.b.y);
-    }
-    // the hit's flash: a small star of light on the emblem
-    if (step.flash > 0) {
-      const r = Math.round(2 + 4 * (1 - step.flash));
-      g.rect(-1, -1, 2, 2).fill({ color: 0xffffff, alpha: step.flash });
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) for (let i = 2; i <= r; i++) g.rect(dx * i, dy * i, 1, 1).fill({ color: tones.crack, alpha: step.flash * (1 - i / (r + 1)) });
-    }
-    // the shatter: the pieces the cracks drew drop away and fade; a few sparks fly off the breaks
-    if (step.shatter !== null) {
+    } else if (e.item) e.item.visible = false;
+    if (step.frame === null) return true;
+    if (open) {
       if (e.whole && !e.whole.destroyed) e.whole.visible = false;
-      if (!e.pieces) {
-        const c = GATE_BOX[at.dir], f = BARRIER_FRAME[at.dir];
-        const out = (p: { x: number; y: number }) => ({ x: p.x <= c.x ? -f.w / 2 : p.x >= c.x + c.w ? f.w / 2 : p.x, y: p.y <= c.y ? -f.h / 2 : p.y >= c.y + c.h ? f.h / 2 : p.y }); // the outer pieces reach the frame's edge, so the emblem's overhang falls with them
-        e.pieces = e.shards!.pieces.map((poly) => {
-          const piece = new Container(), m = new Graphics().poly(poly.map(out).flatMap((p) => [p.x, p.y])).fill(0xffffff);
-          const copy = makeBarrier(at.kind, at.dir, loopFrameAt(now)).view;
-          piece.addChild(copy, m);
-          copy.mask = m;
-          e.root!.addChildAt(piece, 0);
-          return piece;
-        });
+      const frames = gateSheet(`shatter:${at.kind}:${at.dir}`);
+      if (!frames) { // no RD shatter for this barrier yet: its own dissolve, once
+        if (!e.dissolving) { e.dissolving = true; const b = makeBarrier(at.kind, at.dir, loopFrameAt(now)); b.view.position.set(bx, by); if (at.flip) b.view.scale.x = -1; scene.fx.addChildAt(b.view, 0); b.dissolveNow(0, () => b.view.destroy({ children: true })); }
+        return true;
       }
-      e.shards!.pieces.forEach((poly, i) => {
-        const p = gatePiece(poly, { x: 0, y: 0 }, step.shatter!, i * 7 + 3), piece = e.pieces![i]!;
-        piece.position.set(p.dx, p.dy);
-        piece.alpha = p.alpha;
-      });
-      const s = step.shatter;
-      if (s < 0.5) e.shards!.cracks.forEach((c, i) => {
-        const m = centroid([c.a, c.b]), dir = (i * 2.399) % (Math.PI * 2), d = 3 + 14 * s * (0.6 + ((i * 37) % 10) / 25);
-        g.rect(Math.round(m.x + Math.cos(dir) * d), Math.round(m.y + Math.sin(dir) * d + 10 * s * s), 1, 1).fill({ color: i % 2 ? tones.crack : 0xffffff, alpha: 1 - s / 0.5 });
-      });
+      if (!e.fx2 || e.fx2.destroyed) { e.fx2 = new Sprite(frames[0]!); e.fx2.anchor.set(0.5); if (at.flip) e.fx2.scale.x = -1; e.fx2.position.set(bx, by); scene.fx.addChildAt(e.fx2, 0); }
+      e.fx2.texture = frames[step.frame]!;
+      e.fx2.alpha = step.fxAlpha;
+      return true;
     }
-    // a failed Null Shard: its bits drop at the barrier's foot
-    if (step.bits !== null) {
-      const b = step.bits;
-      for (let i = 0; i < 3; i++) {
-        const side = i - 1, x = Math.round(side * (3 + 5 * b)), y = Math.round(-2 + (i === 1 ? -3 : 0) * 4 * b * (1 - b) + GATE.bitFall * b * b);
-        const a = 1 - Math.max(0, (b - 0.6) / 0.4);
-        g.rect(x - 1, y - 1, 3, 3).fill({ color: tones.bit, alpha: a });
-        g.rect(x - 1, y - 1, 1, 1).fill({ color: 0x8a93a0, alpha: a }); // the shard's own lit edge
-      }
-    }
+    const frames = gateSheet(`break:${gate.item}`);
+    if (!frames || !e.from) return true;
+    if (!e.fx2 || e.fx2.destroyed) { e.fx2 = new Sprite(frames[0]!); e.fx2.anchor.set(0.5); e.fx2.scale.set(GATE_ITEM_SCALE); const p = gateItemAt(e.from, { x: bx, y: by }, null); e.fx2.position.set(Math.round(p.x), Math.round(p.y)); scene.fx.addChild(e.fx2); }
+    e.fx2.texture = frames[step.frame]!;
+    e.fx2.alpha = step.fxAlpha;
     return true;
   });
 };

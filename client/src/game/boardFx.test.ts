@@ -153,9 +153,8 @@ describe('the Shield: standing barrier and its break (owner 2026-11-19)', () => 
   });
 });
 
-describe('gate unlock (sys-15b)', () => {
-  it('plays the own team\'s rune / Null Shard uses on a barrier, never a rival\'s', async () => {
-    const { feedFx } = await import('./boardFx');
+describe('gate unlock v2 (sys-15b)', () => {
+  it('plays the own team\'s rune / Null Shard uses on a barrier, never a rival\'s', () => {
     const base = { at: '2026-11-26T10:00:00Z', kind: 'item' as const, text: '', outcome: 'applied', byTeam: 'me' };
     const fx = feedFx([
       { ...base, id: 'a', item: 'rune:vault', mine: true, gate: { to: 'r2', open: true } },
@@ -164,24 +163,22 @@ describe('gate unlock (sys-15b)', () => {
     ], new Set());
     expect(fx.map((f) => [f.id, f.kind, f.gate?.open])).toEqual([['b', 'gate', false], ['a', 'gate', true]]);
   });
-  it('success: throw, cracks, then the shatter; failure: cracks stop short, flare, heal, bits', async () => {
-    const { GATE, GATE_FAIL_MS, GATE_SUCCESS_MS, gateStep } = await import('./boardFx');
-    expect(gateStep(100, true)!.fly).toBeCloseTo(100 / GATE.throwMs);
-    expect(gateStep(GATE.throwMs + GATE.crackMs - 1, true)!.crack).toBeGreaterThan(0.99);
-    expect(gateStep(GATE.throwMs + GATE.crackMs + 10, true)!.shatter).toBeGreaterThan(0);
-    expect(gateStep(GATE_SUCCESS_MS, true)).toBeNull();
-    const fail = Array.from({ length: GATE_FAIL_MS }, (_, t) => gateStep(t, false)!);
-    expect(Math.max(...fail.map((s) => s.crack))).toBeLessThanOrEqual(GATE.failReach + 1e-9);
-    expect(fail.every((s) => s.shatter === null)).toBe(true);
-    expect(fail.at(-1)!.crack).toBeLessThan(0.01);
-    expect(Math.max(...fail.map((s) => s.bright))).toBeGreaterThan(0.9);
+  it('out, then the glow loop, then the shatter (item pops) or the break (the item is the animation)', async () => {
+    const { GATE, GATE_HIT_MS, GATE_MS, gateStep } = await import('./boardFx');
+    expect(gateStep(GATE.outMs / 2, true)).toMatchObject({ glow: null, item: 1, frame: null });
+    expect(gateStep(GATE.outMs + 1, true)).toMatchObject({ out: null, glow: 0, frame: null });
+    expect(gateStep(GATE_HIT_MS + 1, true)).toMatchObject({ glow: null, frame: 0 });
+    expect(gateStep(GATE_HIT_MS + GATE.popMs, true)!.item).toBe(0);
+    expect(gateStep(GATE_HIT_MS + 1, false)!.item).toBe(0);
+    expect(gateStep(GATE_MS - 1, false)!.frame).toBe(GATE.frames - 1);
+    expect(gateStep(GATE_MS - 1, false)!.fxAlpha).toBeLessThan(0.2);
+    expect(gateStep(GATE_MS, true)).toBeNull();
   });
-  it('the cracks are the pieces\' inner edges and grow out of the hit', async () => {
-    const { gateShards } = await import('./boardFx');
-    const box = { x: -9, y: -22, w: 25, h: 44 }, s = gateShards(box, { x: 0, y: 0 }, 7, 2, 3);
-    expect(s.pieces).toHaveLength(6);
-    expect(s.cracks.filter((c) => c.from === 0).length).toBeGreaterThan(0);
-    for (const c of s.cracks) for (const p of [c.a, c.b]) { expect(p.x).toBeGreaterThanOrEqual(box.x); expect(p.x).toBeLessThanOrEqual(box.x + box.w); }
-    expect(gateShards(box, { x: 0, y: 0 }, 7, 2, 3)).toEqual(s); // seeded
+  it('the item ends hanging part of the way to the barrier, above the line', async () => {
+    const { GATE, gateItemAt } = await import('./boardFx');
+    const from = { x: 0, y: 0 }, bar = { x: 100, y: 0 };
+    expect(gateItemAt(from, bar, 0)).toEqual(from);
+    expect(gateItemAt(from, bar, null)).toEqual({ x: 100 * GATE.hoverAt, y: -GATE.rise });
+    expect(gateItemAt(from, bar, 1)).toEqual(gateItemAt(from, bar, null));
   });
 });
