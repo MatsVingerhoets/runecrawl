@@ -16,13 +16,17 @@ const over = (dst, src, ox, oy) => {
 };
 const canvas = () => new PNG({ width: 64, height: 64 });
 const out = (png, name) => { fs.writeFileSync(`art/gen/${name}`, PNG.sync.write(png)); console.log(name); };
-{ // barrier: the 48×44 frame, sheet at its crop (x 14, y 0), emblem centred; the frame centred on 64×64
-  const frame = new PNG({ width: 48, height: 44 });
-  over(frame, read('art/gen/barrier_sheet_vault_h_f000.png'), 14, 0);
-  over(frame, read('art/gen/barrier_emblem_vault_h.png'), 0, 0);
-  const c = canvas(); for (let i = 3; i < c.data.length; i += 4) c.data[i] = 255; // on black: the barrier is see-through light, keyed back out by brightness afterwards (like the Shield's barrier)
-  over(c, frame, 8, 10); out(c, 'gate_in_barrier_vault_h.png');
+// barriers: the frame (sheet at its crop + emblem) on a 64×64 black canvas. Side view (48×44 frame): centred. Face-on
+// (44×64 frame, opaque only on rows 5…45): placed 7 px lower than centred, so the board draws the sheet 7 px up (`GATE_SHEET_UP`)
+const CROP = { h: { x: 14, y: 0 }, v: { x: 0, y: 4 } }, FRAME = { h: [48, 44], v: [44, 64] }, SIZE = { h: 64, v: 64 }, DOWN = { h: 0, v: 7 };
+for (const [kind, o] of [['vault', 'h'], ['vault', 'v'], ['crypt', 'h'], ['crypt', 'v']]) {
+  const [w, h] = FRAME[o], frame = new PNG({ width: w, height: h });
+  over(frame, read(`art/gen/barrier_sheet_${kind}_${o}_f000.png`), CROP[o].x, CROP[o].y);
+  over(frame, read(`art/gen/barrier_emblem_${kind}_${o}.png`), 0, 0);
+  const c = new PNG({ width: SIZE[o], height: SIZE[o] });
+  for (let i = 3; i < c.data.length; i += 4) c.data[i] = 255; // on black: the barrier is see-through light, keyed back out by brightness afterwards (like the Shield's barrier)
+  over(c, frame, (SIZE[o] - w) / 2, (SIZE[o] - h) / 2 + DOWN[o]); out(c, `gate_in_barrier_${kind}_${o}.png`);
 }
-for (const [icon, name] of [['ui_item_null_shard_01', 'gate_in_null_shard.png'], ['ui_item_rune_vault_01', 'gate_in_rune_vault.png']]) {
+for (const [icon, name] of [['ui_item_null_shard_01', 'gate_in_null_shard.png'], ['ui_item_rune_vault_01', 'gate_in_rune_vault.png'], ['ui_item_rune_bone_01', 'gate_in_rune_bone.png']]) {
   const c = canvas(); over(c, read(`client/public/art/ui/${icon}.png`), 8, 8); out(c, name);
 }
