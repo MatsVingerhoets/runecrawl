@@ -189,4 +189,10 @@ describe('gate unlock v2 (sys-15b)', () => {
     const at = (t: number) => gateItemPose(from, bar, GATE.popInMs + t).x;
     expect(at(GATE.flightMs / 2 + 10) - at(GATE.flightMs / 2 - 10)).toBeGreaterThan(3 * (at(20) - at(0)));
   });
+  it('a given hanging point (a front-facing barrier south of the hero) is where it settles', async () => {
+    const { GATE, gateItemPose } = await import('./boardFx');
+    const hover = { x: 0, y: 90 }, rest = gateItemPose({ x: 0, y: 0 }, { x: 0, y: 98 }, GATE.outMs, hover);
+    expect(rest.x).toBeCloseTo(0);
+    expect(rest.y).toBeCloseTo(90);
+  });
 });

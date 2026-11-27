@@ -2,7 +2,7 @@
 title: Add board effects for reveals, relocations and gate unlocks
 status: doing
 created: 2026-11-20
-updated: 2026-11-26
+updated: 2026-11-27
 ---
 
 The rest of `sys-15-item-effect-visuals` (closed by the owner 2026-11-20 after the Shield and Mirror Charm effects). Same rules: one effect at a time, approved in a real room; the owner wants Retro Diffusion to design the look from a text prompt (3–5 designs, then the animation from his pick) — see the Progress notes of `sys-15`.
@@ -10,9 +10,9 @@ The rest of `sys-15-item-effect-visuals` (closed by the owner 2026-11-20 after t
 Acceptance criteria:
 - [x] Reveal pulse on rooms revealed by intel (Clairvoyance, Ink, Footprints, compasses), approved by the owner
 - [x] Teleport / relocation out-in (Random Teleport, Recall Stone, Smoke Bomb, Swap Stone), approved by the owner
-- [ ] Gate unlock (Key, Lockpick success/failure, Skeleton Key) on the gate sprite, approved by the owner
+- [x] Gate unlock (Key, Lockpick success/failure, Skeleton Key) on the gate sprite, approved by the owner
 - [ ] Each fires once per new feed entry / view change, never on reload, never in a room the viewer cannot see
-- [ ] Captures at 1280 and 1920 and at zoom 0.5× and 3×
+- [x] Captures at 1280 and 1920 and at zoom 0.5× and 3×
 
 **Progress:**
 - 2026-11-20 — Teleport first (owner: "yes go ahead"). Mechanics built and tested, inert until `/art/fx/teleport_01.png` exists: a seen character that changes room with no corridor gets a flash where it left and one where it arrives (about 1 s in all), preview `/preview?fx=teleport`. Proposed to the owner, not sent: three RD stills of the flash ($0.15) — A "a tall column of violet magic light rising from a glowing rune circle on the floor, small sparks drifting upward", B "a tall spinning vortex of blue-white magic wind and tiny stars around an empty middle", C "a burst of purple magic smoke with bright sparks and small arcs of lightning", each "…, game spell effect, centered, on a plain black background" — then one animation from his pick ($0.25).
@@ -38,3 +38,6 @@ Acceptance criteria:
 - 2026-11-25 — Reveal APPROVED by the owner ("we are done with it"): the v16 wave, plus Clairvoyance's doorways. Clairvoyance stays rare. Unused eye art, scripts and old captures deleted; checked in the cox and tob themes. Next: gate unlock (ask the owner what he pictures first).
 - 2026-11-26 — Gate unlock built from the owner's pick "1+2" (throw + crack and shatter), drawn in code: the item's icon flies from the hero onto the emblem, a flash, cracks run out from the hit, and the barrier breaks into the pieces the cracks drew, which drop and fade (~1.6 s). A failed Null Shard: short cracks, one flare, the cracks close, and the shard's bits drop (~1.2 s). Vault in gold, crypt in grey. Own team only, because barriers open per team. Live at `/preview?fx=gate` (`&only=open|fail`, `&gate=crypt`); waiting for the owner's verdict.
 - 2026-11-26 — Owner on v1: "looks really cheap". v2, all the animation by RD from our own art ($0.75: barrier shatter, Null Shard break, Vault Rune glow): the item floats out and hangs glowing before the barrier, then the barrier shatters, or the shard breaks in the air. Live at `/preview?fx=gate`; waiting for his verdict. Still missing: shatter art for face-on and crypt barriers, and glows for the Null Shard and Bone Rune.
+- 2026-11-26 — Owner on the launch: "still that cheap animation" → rebuilt with animation principles (pop-in, dip, eased arc, trail, overshoot + settle, bob), above the hero's head: "thats so much better".
+- 2026-11-27 — RD batch for all glows/shatters ($2) judged "pretty shit" (the Null Shard's crack moved like liquid). All gate art now drawn by `scripts/gate-anim.mjs` from our own sprites (shatter for vault/crypt × side/front-facing, three glows that only glow, the Null Shard break). Owner: "all look fast" → 16-frame sheets (twice as long); the break "needs to be a bit more dramatic" → v3 (cracks creep out while it shakes harder, charge frame, flash + shockwave, tumbling pieces, 96-px frames): "thats better". Gate unlock APPROVED.
+- 2026-11-27 — Checks: 1280 + 1920, zoom 0.5× and 3×, and front-facing barriers (new dev `&face=1` puts the preview barrier on the south corridor). Found and fixed: over a front-facing barrier south of the hero the item hung on the hero's body (part-way point) — it now hangs in front of the barrier's emblem (`GATE_FACE_HOVER`). Still open: criterion 4 in a real game (once per feed entry, not on reload).

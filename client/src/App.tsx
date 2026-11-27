@@ -148,14 +148,14 @@ export function App() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (!import.meta.env.DEV || window.location.pathname !== '/preview' || q.get('fx') !== 'gate') return;
-    const only = q.get('only'), crypt = q.get('gate') === 'crypt';
+    const only = q.get('only'), crypt = q.get('gate') === 'crypt', face = q.has('face'); // `face=1`: the barrier on the south corridor (front-facing) instead of the east one
     let n = 0;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const fire = (open: boolean) => {
       n++;
       (window as unknown as { __fxN: number }).__fxN = n;
       if (open) setPreviewGateOpen(true);
-      setPreviewFx([{ id: `preview-gate-${n}`, kind: 'gate', teamId: 'me', color: 0, gate: { item: open ? (crypt ? 'rune:bone' : 'rune:vault') : 'null-shard', to: 'sewers-0-2', open } }]);
+      setPreviewFx([{ id: `preview-gate-${n}`, kind: 'gate', teamId: 'me', color: 0, gate: { item: open ? (crypt ? 'rune:bone' : 'rune:vault') : 'null-shard', to: face ? 'sewers-1-1' : 'sewers-0-2', open } }]);
       if (open) timers.push(setTimeout(() => setPreviewGateOpen(false), 4500));
     };
     const round = () => {
@@ -495,7 +495,7 @@ export function App() {
     const doored0 = unlocked ? { ...themed, edges: themed.edges.map((e) => (e.door ? { ...e, door: { ...e.door, open: true } } : e)) } : themed;
     // dev: sys-15b `fx=gate` — the hero stands in the room by the vault barrier, which opens while the preview says so
     const gateScene = new URLSearchParams(window.location.search).get('fx') === 'gate', gateKey = new URLSearchParams(window.location.search).get('gate') === 'crypt' ? 'rune:bone' : 'rune:vault';
-    const doored = gateScene ? { ...doored0, state: { ...doored0.state, currentRoom: 'sewers-0-1' }, edges: doored0.edges.map((e) => (e.door ? { ...e, door: { key: gateKey, open: previewGateOpen } } : e)) } : doored0;
+    const doored = gateScene ? { ...doored0, state: { ...doored0.state, currentRoom: 'sewers-0-1' }, edges: doored0.edges.map((e) => (new URLSearchParams(window.location.search).has('face') ? ([e.from, e.to].sort().join('|') === 'sewers-0-1|sewers-1-1' ? { ...e, door: { key: gateKey, open: previewGateOpen } } : e.door ? { ...e, door: undefined } : e) : e.door ? { ...e, door: { key: gateKey, open: previewGateOpen } } : e)) } : doored0;
     const fxParam = new URLSearchParams(window.location.search).get('fx'), held = [...(fxParam === 'both' || (fxParam === 'shield' && previewShield) ? ['shield'] : []), ...(fxParam === 'both' || fxParam === 'mirror' || (fxParam === 'reflect' && previewShield) ? ['mirror-charm'] : [])];
     const view = held.length ? { ...doored, activeEffects: SAMPLE_EFFECTS.filter((e) => held.includes(e.icon)) } : doored; // sys-15: the Shield's standing barrier, the floating Mirror Charm
     // dev: `items=a,b,c` fills the hotbar with those registry items (one each) — icon-row review captures

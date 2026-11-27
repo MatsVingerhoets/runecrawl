@@ -257,8 +257,9 @@ const easeOutBack = (x: number, k = 1.70158) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + (
  *  - follow-through (the rest of `outMs`): it settles back from the overshoot with a soft back-ease;
  *  - then it hangs, bobbing `bob` px on a slow sine while it glows.
  */
-export function gateItemPose(from: { x: number; y: number }, barrier: { x: number; y: number }, t: number): { x: number; y: number; scale: number } {
-  const to = { x: from.x + (barrier.x - from.x) * GATE.hoverAt, y: from.y + (barrier.y - from.y) * GATE.hoverAt - GATE.rise };
+export function gateItemPose(from: { x: number; y: number }, barrier: { x: number; y: number }, t: number, hover?: { x: number; y: number }): { x: number; y: number; scale: number } {
+  // `hover`: where it hangs instead of part-way to the barrier (a front-facing barrier south of the hero: part-way is on the hero's body)
+  const to = hover ?? { x: from.x + (barrier.x - from.x) * GATE.hoverAt, y: from.y + (barrier.y - from.y) * GATE.hoverAt - GATE.rise };
   const over = { x: to.x + (to.x - from.x) * GATE.overshoot, y: to.y - 3 };
   const low = { x: from.x, y: from.y + GATE.dip };
   if (t < GATE.popInMs) {

@@ -140,7 +140,7 @@ interface Scene {
   /** sys-15b: where each door edge's barrier stands (world px, its frame centre), as the last draw placed it, and its drawn view */
   barrierAt: Map<string, { x: number; y: number; dir: 'h' | 'v'; flip: boolean; kind: BarrierKind; view?: Container }>;
   /** sys-15b gate unlocks under way: the item thrown at a barrier, the cracks, then the shatter (or the failed shard) */
-  gates: { fx: BoardFx; start: number; key?: string; from?: { x: number; y: number }; item?: Sprite; ghosts?: Sprite[]; sparks?: Graphics; whole?: Container; fx2?: Sprite; dissolving?: boolean }[];
+  gates: { fx: BoardFx; start: number; key?: string; from?: { x: number; y: number }; hover?: { x: number; y: number }; item?: Sprite; ghosts?: Sprite[]; sparks?: Graphics; whole?: Container; fx2?: Sprite; dissolving?: boolean }[];
   /** this draw's animated doors, driven by doorTicker */
   doorObjs: DoorObj[];
   /** this draw's breathing room lights (crypt-06), driven by lightTicker */
@@ -2078,6 +2078,8 @@ function gateIcon(item: string): Texture | null {
 const GATE_ITEM_SCALE = 0.5;
 /** How far above the character's feet the item appears: clear of the head, so the hero stays visible. */
 const GATE_ABOVE_HEAD = 55;
+/** …and over a front-facing barrier south of the hero it hangs this far above the barrier's centre, in front of the panel */
+const GATE_FACE_HOVER = 8;
 const at0 = (scene: Scene, key: string) => scene.barrierAt.get(key)!;
 /** The launch sparks in each item's own light (the Vault Rune's orange eye, the Null Shard's pale blue veins, bone). */
 const GATE_SPARK: Record<string, { hot: number; glow: number }> = { 'rune:vault': { hot: 0xffe2a0, glow: 0xff9a2e }, 'null-shard': { hot: 0xffffff, glow: 0xa8dcff }, 'rune:bone': { hot: 0xffffff, glow: 0xd8d2c0 } };
@@ -2102,6 +2104,8 @@ const gateTicker = (scene: Scene, currentRoom: () => string) => () => {
       if (!e.key) return t < 3000; // the barrier is not drawn (yet): nothing to show, give up after a moment
       if (open) { scene.barriers.set(e.key, { state: 'open' }); const v = scene.barrierAt.get(e.key)!.view; if (v && !v.destroyed) v.visible = false; } // ours from now on
       const spot = scene.spots.find((p) => p.teamId === e.fx.teamId && !p.ghost);
+      const b0 = at0(scene, e.key);
+      e.hover = spot && b0.dir === 'v' && b0.y > spot.y ? { x: Math.round(b0.x), y: Math.round(b0.y) - GATE_FACE_HOVER } : undefined; // south, front-facing: it hangs in front of the panel, not on the hero
       e.from = spot ? { x: Math.round(spot.x) + Math.sign(Math.round(at0(scene, e.key).x) - spot.x) * 6, y: Math.round(spot.y) - GATE_ABOVE_HEAD } : undefined; // it appears just above the hero's head (in front of the body it hid him)
     }
     const at = scene.barrierAt.get(e.key)!, bx = Math.round(at.x), by = Math.round(at.y);
@@ -2116,7 +2120,7 @@ const gateTicker = (scene: Scene, currentRoom: () => string) => () => {
         e.item = new Sprite(tex); e.item.anchor.set(0.5); e.item.scale.set(GATE_ITEM_SCALE); scene.fx.addChild(e.item);
       }
       if (e.item && tex) {
-        const bar = { x: bx, y: by }, p = gateItemPose(e.from, bar, t);
+        const bar = { x: bx, y: by }, p = gateItemPose(e.from, bar, t, e.hover);
         e.item.texture = tex;
         e.item.visible = true;
         e.item.alpha = step.item;
@@ -2128,7 +2132,7 @@ const gateTicker = (scene: Scene, currentRoom: () => string) => () => {
           const back = t - (i + 1) * GATE.trailGapMs;
           g.visible = flying && back >= GATE.popInMs;
           if (!g.visible) return;
-          const q = gateItemPose(e.from!, bar, back);
+          const q = gateItemPose(e.from!, bar, back, e.hover);
           g.texture = tex;
           g.alpha = [0.45, 0.25, 0.12][i] ?? 0.1;
           g.position.set(Math.round(q.x), Math.round(q.y));
@@ -2161,7 +2165,7 @@ const gateTicker = (scene: Scene, currentRoom: () => string) => () => {
     }
     const frames = gateSheet(`break:${gate.item}`);
     if (!frames || !e.from) return true;
-    if (!e.fx2 || e.fx2.destroyed) { e.fx2 = new Sprite(frames[0]!); e.fx2.anchor.set(0.5); e.fx2.scale.set(GATE_ITEM_SCALE); const p = gateItemPose(e.from, { x: bx, y: by }, GATE_HIT_MS); e.fx2.position.set(Math.round(p.x), Math.round(p.y)); scene.fx.addChild(e.fx2); }
+    if (!e.fx2 || e.fx2.destroyed) { e.fx2 = new Sprite(frames[0]!); e.fx2.anchor.set(0.5); e.fx2.scale.set(GATE_ITEM_SCALE); const p = gateItemPose(e.from, { x: bx, y: by }, GATE_HIT_MS, e.hover); e.fx2.position.set(Math.round(p.x), Math.round(p.y)); scene.fx.addChild(e.fx2); }
     e.fx2.texture = frames[step.frame]!;
     e.fx2.alpha = step.fxAlpha;
     return true;
