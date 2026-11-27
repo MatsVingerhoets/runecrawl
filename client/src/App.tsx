@@ -12,9 +12,9 @@ import { TeamLegend } from './game/TeamLegend';
 import { ItemLog } from './game/ItemLog';
 import { EventCard, RulesModal } from './game/EventCard';
 import { hereAction } from './game/hud';
-import { BLOCK_COLOR, feedFx, GATE_HIT_MS, type BoardFx } from './game/boardFx';
-/** sys-15b: a Null Shard's result line lands as the shard breaks / the barrier shatters (a beat after the hit) */
-const GATE_LINE_MS = GATE_HIT_MS + 250;
+import { BLOCK_COLOR, feedFx, GATE_MS, type BoardFx } from './game/boardFx';
+/** sys-15b: a Null Shard's result line comes once the break / shatter has fully played (owner 2026-11-27: it came mid-animation) */
+const GATE_LINE_MS = GATE_MS + 200;
 import { ItemModal } from './game/ItemModal';
 import { ModalSprite } from './game/ModalFrame';
 import { itemIcon } from './game/itemIcon';
