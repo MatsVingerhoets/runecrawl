@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Gate unlock — RD animations</title>
+<style>
+  body { background: #1a140e; color: #e8d9b8; font: 14px/1.4 monospace; margin: 24px; }
+  h1 { font-size: 18px; color: #ffb347; }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; }
+  figure { margin: 0; background: #553e23; padding: 12px; border: 2px solid #2c1f10; }
+  canvas { image-rendering: pixelated; display: block; }
+  figcaption { margin-top: 8px; max-width: 256px; }
+  .ok { color: #9be39b; } .half { color: #ffd36b; } .bad { color: #ff8a7a; }
+  label { margin-right: 16px; }
+</style>
+<h1>Gate unlock — Retro Diffusion animations (playing live, 4×, on the board's floor colour)</h1>
+<p><label>speed <select id="fps"><option>8</option><option selected>12</option><option>16</option></select> fps</label>
+<label><input type="checkbox" id="pause"> pause between loops (1 s)</label></p>
+<div class="row" id="row"></div>
+<script>
+// key: barrier sheets were made on black — like the board, alpha = brightness (black → see-through)
+const SHEETS = [
+  ['barrier_shatter_vault_h', 1, 'ok', 'Vault shatter, side view (batch 1) — in use'],
+  ['barrier_shatter_vault_v', 1, 'half', 'Vault shatter, front-facing — the emblem breaks, the panel stays'],
+  ['barrier_shatter_crypt_h', 1, 'bad', 'Crypt shatter, side view — FAILED: the panel never breaks'],
+  ['barrier_shatter_crypt_v', 1, 'half', 'Crypt shatter, front-facing — the bones crumble, the panel stays'],
+  ['null_shard_break', 0, 'ok', 'Null Shard break (batch 1) — in use'],
+  ['rune_vault_glow', 0, 'half', 'Vault Rune glow (batch 1) — in use; its last frame (eye gone) is skipped on the board'],
+  ['null_shard_glow', 0, 'ok', 'Null Shard glow — new'],
+  ['rune_bone_glow', 0, 'ok', 'Bone Rune glow — new (pale blue, not white)'],
+];
+const S = 4, row = document.getElementById('row'), all = [];
+for (const [name, key, cls, text] of SHEETS) {
+  const fig = document.createElement('figure'), c = document.createElement('canvas'), cap = document.createElement('figcaption');
+  c.width = 64 * S; c.height = 64 * S; cap.innerHTML = `<span class="${cls}">●</span> ${text}`;
+  fig.append(c, cap); row.append(fig);
+  const img = new Image(); img.src = `${name}-v1.png`;
+  img.onload = () => {
+    const off = document.createElement('canvas'); off.width = img.width; off.height = img.height;
+    const o = off.getContext('2d'); o.drawImage(img, 0, 0);
+    if (key) { const d = o.getImageData(0, 0, off.width, off.height); for (let i = 0; i < d.data.length; i += 4) { const m = Math.max(d.data[i], d.data[i + 1], d.data[i + 2]); d.data[i + 3] = m < 12 ? 0 : Math.max(0, m - 16) / 239 * 255; if (m) for (let k = 0; k < 3; k++) d.data[i + k] = d.data[i + k] / m * 255; } o.putImageData(d, 0, 0); }
+    all.push({ c, off });
+  };
+}
+let f = 0, wait = 0;
+function tick() {
+  for (const { c, off } of all) { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(off, (f % 4) * 64, Math.floor(f / 4) * 64, 64, 64, 0, 0, c.width, c.height); }
+  const fps = +document.getElementById('fps').value;
+  if (f === 7 && document.getElementById('pause').checked && !wait) { wait = 1; return setTimeout(() => { wait = 0; f = 0; tick(); }, 1000); }
+  f = (f + 1) % 8; setTimeout(tick, 1000 / fps);
+}
+tick();
+</script>
