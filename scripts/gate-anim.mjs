@@ -127,30 +127,75 @@ function glow(name) {
 }
 
 // ---------- the failed Null Shard ----------
+// owner 2026-11-27 "the break of the null shard needs to be a bit more dramatic" (v3): a 96×96 frame (the stone stays
+// centred, the pieces get room to fly), a longer wind-up — the veins heat, new cracks creep out of them across the
+// stone while it shakes harder and harder, a held "charge" frame where it swells white-blue — then a white flash, a
+// shockwave ring, eight pieces that tumble (rotate) as they fly and fall, glowing edges cooling, shards with trails
+// and a dark dust puff.
+const BF = 96;
 function breakShard() {
-  const G = GLOW.null_shard, I = fromPng(read(`client/public/art/ui/${G.icon}.png`)), w = I.w, h = I.h;
+  const G = GLOW.null_shard, I = fromPng(read(`client/public/art/ui/${G.icon}.png`)), w = I.w, h = I.h, O = (BF - w) / 2;
   const opaque = [], veins = new Set(); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = get(I, x, y); if (p[3] > 128) { opaque.push([x, y]); if (G.accent(p)) veins.add(`${x},${y}`); } }
+  const isOp = new Set(opaque.map(([x, y]) => `${x},${y}`));
   const cx = opaque.reduce((a, p) => a + p[0], 0) / opaque.length, cy = opaque.reduce((a, p) => a + p[1], 0) / opaque.length;
-  const seeds = [[cx - 9, cy - 6], [cx + 9, cy - 5], [cx - 8, cy + 8], [cx + 8, cy + 8], [cx, cy]];
-  const own = new Map(opaque.map(([x, y]) => { let b = 0, bd = Infinity; seeds.forEach(([sx, sy], k) => { const d = (x - sx) ** 2 + (y - sy) ** 2 + (veins.has(`${x},${y}`) ? 0 : hash(x * 7 + y, k) * 10); if (d < bd) { bd = d; b = k; } }); return [`${x},${y}`, b]; }));
+  const far = Math.max(...opaque.map(([x, y]) => Math.hypot(x - cx, y - cy)));
+  const seeds = []; for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + hash(i, 21) * 0.5, r = far * (0.45 + 0.25 * hash(i, 22)); seeds.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } seeds.push([cx, cy]);
+  const own = new Map(opaque.map(([x, y]) => { let b = 0, bd = Infinity; seeds.forEach(([sx, sy], k) => { const d = (x - sx) ** 2 + (y - sy) ** 2 + hash(x * 7 + y, k) * 14; if (d < bd) { bd = d; b = k; } }); return [`${x},${y}`, b]; }));
   const seam = new Set(opaque.filter(([x, y]) => [[1, 0], [0, 1]].some(([a, b]) => own.has(`${x + a},${y + b}`) && own.get(`${x + a},${y + b}`) !== own.get(`${x},${y}`))).map(([x, y]) => `${x},${y}`));
-  const s = sheet();
-  const PRE = 7; // frames 0…6: it shakes harder and its veins heat up; 6 = the seams flare; then it flies apart
+  const pieces = seeds.map((_, k) => { const px = opaque.filter(([x, y]) => own.get(`${x},${y}`) === k); const mx = px.reduce((a, p) => a + p[0], 0) / (px.length || 1), my = px.reduce((a, p) => a + p[1], 0) / (px.length || 1); const dx = mx - cx, dy = my - cy, l = Math.hypot(dx, dy) || 1; return { px, set: new Set(px.map(([x, y]) => `${x},${y}`)), mx, my, ux: k === 7 ? 0 : dx / l, uy: k === 7 ? 0.4 : dy / l, sp: 0.8 + 0.5 * hash(k, 23), spin: (hash(k, 24) - 0.5) * 2.4, drop: 0.8 + 0.5 * hash(k, 25) }; });
+  // the crack's reach in the wind-up: distance of each seam pixel to the nearest vein
+  const vPts = [...veins].map((k) => k.split(',').map(Number));
+  const seamD = new Map([...seam].map((k) => { const [x, y] = k.split(',').map(Number); return [k, Math.min(...vPts.map(([a, b]) => Math.hypot(x - a, y - b)))]; }));
+  const maxSeamD = Math.max(1, ...seamD.values());
+  const s = img(4 * BF, BF * (N / 4)), put = (f, m) => { const fx = (f % 4) * BF, fy = Math.floor(f / 4) * BF; for (let y = 0; y < BF; y++) for (let x = 0; x < BF; x++) { const p = get(m, x, y); if (p[3] > 0) blend(s, fx + x, fy + y, p); } };
+  const halo = (m, ox, oy, amt, R) => { for (let y = -R; y < h + R; y++) for (let x = -R; x < w + R; x++) { if (isOp.has(`${x},${y}`)) continue; let d = Infinity; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (isOp.has(`${x + i},${y + j}`)) d = Math.min(d, Math.max(Math.abs(i), Math.abs(j))); if (d <= R) blend(m, x + ox, y + oy, [...G.glow, 255 * amt * (1 - (d - 1) / R)]); } };
+  const PRE = 9; // 0…7 wind-up, 8 = the charge (held, swollen white), 9 = the burst
   for (let f = 0; f < N; f++) {
-    const m = img(64, 64);
+    const m = img(BF, BF);
     if (f < PRE) {
-      const shake = f === 0 ? 0 : (f % 2 ? 1 : -1) * (f > 3 ? 1 : 0) + (f % 2 && f <= 3 ? 0 : 0), heat = 0.2 + 0.8 * (f / (PRE - 1));
-      for (const [x, y] of opaque) { let c = get(I, x, y); const k = `${x},${y}`; if (veins.has(k)) c = [...mix(c.slice(0, 3), G.hot, heat), c[3]]; if (f === PRE - 1 && seam.has(k)) c = [...G.hot, 255]; blend(m, x + 8 + shake, y + 8, c); }
+      const u = f / (PRE - 1), amp = f < 2 ? 0 : f < 4 ? 1 : f < 6 ? 2 : 3; // shakes harder and harder
+      const sx = amp * (f % 2 ? 1 : -1), sy = f >= 5 ? (f % 3 === 0 ? -1 : f % 3 === 1 ? 1 : 0) : 0;
+      const heat = 0.25 + 0.75 * u, reach = smooth((u - 0.15) / 0.75) * maxSeamD * 1.05, charge = f === PRE - 1;
+      halo(m, O + sx, O + sy, charge ? 0.75 : 0.1 + 0.35 * u, charge ? 4 : f >= 5 ? 3 : 2);
+      for (const [x, y] of opaque) {
+        const k = `${x},${y}`; let c = get(I, x, y);
+        if (charge) c = [...mix(c.slice(0, 3), seam.has(k) || veins.has(k) ? G.hot : G.glow, seam.has(k) || veins.has(k) ? 1 : 0.45), c[3]];
+        else if (veins.has(k)) c = [...mix(c.slice(0, 3), G.hot, heat), c[3]];
+        else if (seam.has(k) && seamD.get(k) <= reach) c = [...mix(G.glow, G.hot, u), 255];
+        blend(m, x + O + sx, y + O + sy, c);
+      }
+      if (f >= 4 && !charge) for (let i = 0; i < 2; i++) { const k = [...veins][Math.floor(hash(f, i + 30) * veins.size)], [x, y] = k.split(',').map(Number); blend(m, x + O + sx + (i ? 2 : -2), y + O + sy - 2, [...G.hot, 220]); } // sparks spitting out of the veins
     } else {
-      const t = (f - PRE + 1) / (N - PRE), fade = 1 - smooth((t - 0.3) / 0.7);
-      seeds.forEach(([sx, sy], k) => {
-        const dx = sx - cx, dy = sy - cy, l = Math.hypot(dx, dy) || 1, ux = k === 4 ? 0 : dx / l, uy = k === 4 ? 0.3 : dy / l;
-        const ox = ux * (4 + 12 * t), oy = uy * (3 + 8 * t) - 2 * t + 20 * t * t;
-        for (const [x, y] of opaque) if (own.get(`${x},${y}`) === k) { const c = get(I, x, y); blend(m, x + 8 + ox, y + 8 + oy, [c[0], c[1], c[2], c[3] * fade]); }
+      const t = (f - PRE + 1) / (N - PRE), fade = 1 - smooth((t - 0.45) / 0.55);
+      // the dark dust puff, behind everything
+      for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2 + hash(i, 40), r = (6 + 16 * Math.sqrt(t)) * (0.6 + 0.6 * hash(i, 41)), al = 0.45 * (1 - smooth(t / 0.9)); for (const [ex, ey] of [[0, 0], [1, 0], [0, 1], [1, 1]]) blend(m, cx + O + Math.cos(a) * r + ex, cy + O + Math.sin(a) * r * 0.8 - 4 * t + ey, [52, 56, 70, 255 * al]); }
+      // the shockwave ring
+      const R = 10 + 32 * Math.sqrt(t), ra = 1 - smooth(t / 0.65);
+      if (ra > 0) for (let a = 0; a < 160; a++) { const an = (a / 160) * Math.PI * 2; for (const [dr, k] of [[0, 1], [1, 0.55], [-1, 0.35]]) blend(m, cx + O + Math.cos(an) * (R + dr), cy + O + Math.sin(an) * (R + dr) * 0.85, [...(f <= PRE + 1 && dr === 0 ? G.hot : G.glow), 255 * ra * k]); }
+      if (f === PRE) for (let y = -22; y <= 22; y++) for (let x = -22; x <= 22; x++) { const d = Math.hypot(x, y) / 22, star = Math.max(Math.abs(x) <= 1 ? 1 - Math.abs(y) / 30 : 0, Math.abs(y) <= 1 ? 1 - Math.abs(x) / 30 : 0); const a = Math.max(d < 1 ? (1 - d) ** 1.5 : 0, star); if (a > 0) blend(m, cx + O + x, cy + O + y, [...mix(G.glow, G.hot, a), 255 * Math.min(1, a * 1.2)]); } // the white flash + star
+      // the pieces, tumbling
+      for (const pc of pieces) {
+        const e = 1 - (1 - t) ** 2, ox = pc.ux * (4 + 30 * e) * pc.sp, oy = pc.uy * (3 + 22 * e) * pc.sp - 10 * t + 30 * t * t * pc.drop, ang = pc.spin * t;
+        const ca = Math.cos(-ang), sa = Math.sin(-ang), pcx = pc.mx + ox, pcy = pc.my + oy, rr = Math.ceil(Math.max(...pc.px.map(([x, y]) => Math.hypot(x - pc.mx, y - pc.my)), 1)) + 1;
+        for (let y = Math.floor(pcy - rr); y <= pcy + rr; y++) for (let x = Math.floor(pcx - rr); x <= pcx + rr; x++) {
+          const vx = x - pcx, vy = y - pcy, qx = Math.round(pc.mx + vx * ca - vy * sa), qy = Math.round(pc.my + vx * sa + vy * ca), k = `${qx},${qy}`;
+          if (!pc.set.has(k)) continue;
+          let c = get(I, qx, qy); const edge = seam.has(k) || veins.has(k);
+          if (f === PRE) c = [...mix(c.slice(0, 3), edge ? G.hot : G.glow, edge ? 1 : 0.35), c[3]]; // the flash
+          else if (edge) c = [...mix(c.slice(0, 3), mix(G.glow, G.hot, 0.5), Math.max(0, 1 - t * 1.4)), c[3]]; // the broken edges cool
+          blend(m, x + O, y + O, [c[0], c[1], c[2], c[3] * fade]);
+        }
+      }
+      // shards with short trails, faster than the pieces
+      [...seam].filter((_, i) => i % 3 === 0).forEach((key, i) => {
+        const [x, y] = key.split(',').map(Number), a = Math.atan2(y - cy, x - cx) + (hash(i, 3) - 0.5) * 0.8, v = 18 + 22 * hash(i, 4), al = 1 - smooth((t - 0.1) / 0.7);
+        if (al <= 0) return;
+        const px = (tt) => [x + O + Math.cos(a) * v * tt, y + O + Math.sin(a) * v * tt + 16 * tt * tt];
+        const [hx, hy] = px(t), [tx, ty] = px(Math.max(0, t - 0.08));
+        blend(m, tx, ty, [...G.glow, 140 * al]); blend(m, (hx + tx) / 2, (hy + ty) / 2, [...G.glow, 200 * al]); blend(m, hx, hy, [...(i % 2 ? G.glow : G.hot), 255 * al]);
       });
-      [...seam].filter((_, i) => i % 3 === 0).forEach((key, i) => { const [x, y] = key.split(',').map(Number), a = Math.atan2(y - cy, x - cx) + (hash(i, 3) - 0.5), v = 10 + 10 * hash(i, 4), al = 1 - smooth(t / 0.7); if (al > 0) blend(m, x + 8 + Math.cos(a) * v * t, y + 8 + Math.sin(a) * v * t + 10 * t * t, [...(i % 2 ? G.glow : G.hot), 255 * al]); });
     }
-    putFrame(s, f, m, 0, 0);
+    put(f, m);
   }
   save(s, `gate_mine_null_shard_break_${VERSION}.png`);
 }

@@ -28,7 +28,7 @@ import gateShatterCryptV from './fx/gate_mine_barrier_shatter_crypt_v_02.png';
 import gateGlowRuneVault from './fx/gate_mine_rune_vault_glow_02.png';
 import gateGlowNullShard from './fx/gate_mine_null_shard_glow_02.png';
 import gateGlowRuneBone from './fx/gate_mine_rune_bone_glow_02.png';
-import gateBreakNullShard from './fx/gate_mine_null_shard_break_02.png';
+import gateBreakNullShard from './fx/gate_mine_null_shard_break_03.png';
 import { GATE, GATE_HIT_MS, gateItemPose, gateStep, auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealMotes, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { itemIcon } from './itemIcon';
@@ -2044,7 +2044,7 @@ const flashTicker = (scene: Scene) => () => {
   });
 };
 
-/** sys-15b gate: the art — drawn by `scripts/gate-anim.mjs` from our own sprites (owner 2026-11-27: the RD takes were "pretty shit"), 8 frames of 64 px, 4 per row. Item sheets hold the 48-px icon centred and
+/** sys-15b gate: the art — drawn by `scripts/gate-anim.mjs` from our own sprites (owner 2026-11-27: the RD takes were "pretty shit"), 16 frames of 64 px (the Null Shard break: 96 px), 4 per row. Item sheets hold the 48-px icon centred and
  *  are drawn at half size like the icon; the barrier shatter holds the 48×44 barrier frame centred, drawn 1:1. */
 const GATE_SHEETS: Record<string, string> = {
   'shatter:vault:h': gateShatterVaultH, 'shatter:vault:v': gateShatterVaultV, 'shatter:crypt:h': gateShatterCryptH, 'shatter:crypt:v': gateShatterCryptV,
@@ -2058,7 +2058,8 @@ function gateSheet(key: string): Texture[] | null {
     gateSheetTex.set(key, null);
     void Assets.load<Texture>(url).then((t) => {
       t.source.scaleMode = 'nearest';
-      gateSheetTex.set(key, Array.from({ length: GATE.frames }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * 64, Math.floor(i / 4) * 64, 64, 64) })));
+      const fs = t.width / 4; // 64-px frames; the Null Shard break uses 96 so its pieces have room to fly
+      gateSheetTex.set(key, Array.from({ length: GATE.frames }, (_, i) => new Texture({ source: t.source, frame: new Rectangle((i % 4) * fs, Math.floor(i / 4) * fs, fs, fs) })));
     }).catch(() => undefined);
   }
   return gateSheetTex.get(key) ?? null;
