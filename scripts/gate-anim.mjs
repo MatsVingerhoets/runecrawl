@@ -10,7 +10,9 @@
 // usage: node scripts/gate-anim.mjs   → art/gen/gate_mine_*_v1.png
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
-const VERSION = process.env.V ?? 'v1';
+const VERSION = process.env.V ?? 'v2';
+// owner 2026-11-27 "all animations look fast, slow them down": 16 frames (4×4 sheet) instead of 8, same fps on the board, so twice as long and just as smooth
+const N = 16;
 const read = (f) => PNG.sync.read(fs.readFileSync(f));
 const hash = (a, b) => { let h = (Math.imul(a | 0, 0x9e3779b1) ^ Math.imul((b | 0) + 0x7f4a7c15, 0x85ebca6b)) >>> 0; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0; return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -26,7 +28,7 @@ const blend = (m, x, y, [r, g, b, a]) => { // "over"
   for (let k = 0; k < 3; k++) m.d[i + k] = (([r, g, b][k] * A + m.d[i + k] * B * (1 - A)) / o);
   m.d[i + 3] = o * 255;
 };
-const sheet = () => img(256, 128);
+const sheet = () => img(256, 64 * (N / 4));
 const putFrame = (s, f, m, ox, oy) => { const fx = (f % 4) * 64, fy = Math.floor(f / 4) * 64; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const p = get(m, x, y); if (p[3] > 0 && x + ox >= 0 && x + ox < 64 && y + oy >= 0 && y + oy < 64) blend(s, fx + x + ox, fy + y + oy, p); } };
 const save = (s, name) => { const p = new PNG({ width: s.w, height: s.h }); for (let i = 0; i < s.d.length; i++) p.data[i] = Math.max(0, Math.min(255, Math.round(s.d[i]))); fs.writeFileSync(`art/gen/${name}`, PNG.sync.write(p)); console.log(name); };
 
@@ -50,10 +52,11 @@ function shatter(kind, o) {
   const T = TONE[kind], s = sheet(), ox = Math.round((64 - w) / 2), oy = Math.round((64 - h) / 2);
   const pieces = seeds.map((sd, k) => { const px = opaque.filter(([x, y]) => own(x, y) === k); const mx = px.reduce((a, p) => a + p[0], 0) / (px.length || 1), my = px.reduce((a, p) => a + p[1], 0) / (px.length || 1); const dx = mx - cx, dy = my - cy, l = Math.hypot(dx, dy) || 1; return { px, ux: dx / l, uy: dy / l, sp: 0.7 + 0.6 * hash(k, 5), drop: 0.8 + 0.5 * hash(k, 6) }; });
   // frames 0-2: intact → emblem flash + cracks run → whole panel lit; 3-7: the burst
-  for (let f = 0; f < 8; f++) {
+  const PRE = 6; // frames 0…5: intact → the emblem flashes and the cracks run → the whole panel lit; then the burst
+  for (let f = 0; f < N; f++) {
     const m = img(w, h + 20);
-    if (f <= 2) {
-      const reach = [0, 0.45, 1.05][f], lit = [0, 0.15, 0.3][f], flash = [0, 0.75, 0.35][f];
+    if (f < PRE) {
+      const u = f / (PRE - 1), reach = 1.05 * smooth(Math.max(0, u - 0.15) / 0.75), lit = 0.3 * smooth(u), flash = f === 0 ? 0 : 0.8 * Math.max(0.35, 1 - Math.abs(u - 0.3) * 2);
       for (const [x, y] of opaque) {
         let p = get(B, x, y);
         if (isEm(x, y)) p = [...mix(p.slice(0, 3), T.hot, flash), p[3]];
@@ -64,7 +67,7 @@ function shatter(kind, o) {
         blend(m, x, y, p);
       }
     } else {
-      const t = (f - 2) / 5; // 0.2 … 1
+      const t = (f - PRE + 1) / (N - PRE); // just over 0 … 1
       const fade = 1 - smooth((t - 0.35) / 0.65);
       for (const pc of pieces) {
         const dx = pc.ux * (4 + 16 * t) * pc.sp, dy = pc.uy * (3 + 12 * t) * pc.sp - 4 * t + 26 * t * t * pc.drop;
@@ -76,7 +79,7 @@ function shatter(kind, o) {
         const al = 1 - smooth((t - 0.2) / 0.6);
         if (al > 0) blend(m, x + Math.cos(a) * v * t, y + Math.sin(a) * v * t + 14 * t * t, [...(i % 3 ? T.spark : T.hot), 255 * al]);
       });
-      if (f === 3) for (let a = 0; a < 12; a++) blend(m, cx + Math.cos(a / 12 * Math.PI * 2) * 4, cy + Math.sin(a / 12 * Math.PI * 2) * 4, [...T.hot, 200]); // the burst's flash ring
+      if (f === PRE || f === PRE + 1) for (let a = 0; a < 12; a++) blend(m, cx + Math.cos(a / 12 * Math.PI * 2) * 4, cy + Math.sin(a / 12 * Math.PI * 2) * 4, [...T.hot, f === PRE ? 200 : 90]); // the burst's flash ring
     }
     putFrame(s, f, m, ox, oy);
   }
@@ -103,8 +106,8 @@ function glow(name) {
   const accPts = []; for (let i = 0; i < W * H; i++) if (acc[i]) accPts.push([i % W, Math.floor(i / W)]);
   const top = Math.min(...accPts.map((p) => p[1])), mx = accPts.reduce((s, p) => s + p[0], 0) / accPts.length;
   const s = sheet();
-  for (let f = 0; f < 8; f++) {
-    const p = 0.5 - 0.5 * Math.cos((2 * Math.PI * f) / 8), m = img(W, H); // 0 → 1 → 0 over the loop
+  for (let f = 0; f < N; f++) {
+    const p = 0.5 - 0.5 * Math.cos((2 * Math.PI * f) / N), m = img(W, H); // 0 → 1 → 0 over the loop
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x;
       if (sil[i]) {
@@ -115,7 +118,7 @@ function glow(name) {
       } else if (dS[i] <= 3) blend(m, x, y, [...G.glow, 255 * (0.08 + 0.3 * p) * (1 - (dS[i] - 1) / 3)]); // the halo breathing round the stone
     }
     for (let k = 0; k < 2; k++) { // two sparks rising off the accent, one after the other
-      const u = ((f + k * 4) % 8) / 8, x = mx + (k ? 5 : -4) + Math.round(Math.sin(u * 6) * 1), y = top - 2 - u * 14;
+      const u = ((f + k * N / 2) % N) / N, x = mx + (k ? 5 : -4) + Math.round(Math.sin(u * 6) * 1), y = top - 2 - u * 14;
       blend(m, x, y, [...G.hot, 255 * (1 - u)]); if (u < 0.5) blend(m, x, y + 1, [...G.glow, 160 * (1 - u)]);
     }
     putFrame(s, f, m, 8 - P, 8 - P);
@@ -132,13 +135,14 @@ function breakShard() {
   const own = new Map(opaque.map(([x, y]) => { let b = 0, bd = Infinity; seeds.forEach(([sx, sy], k) => { const d = (x - sx) ** 2 + (y - sy) ** 2 + (veins.has(`${x},${y}`) ? 0 : hash(x * 7 + y, k) * 10); if (d < bd) { bd = d; b = k; } }); return [`${x},${y}`, b]; }));
   const seam = new Set(opaque.filter(([x, y]) => [[1, 0], [0, 1]].some(([a, b]) => own.has(`${x + a},${y + b}`) && own.get(`${x + a},${y + b}`) !== own.get(`${x},${y}`))).map(([x, y]) => `${x},${y}`));
   const s = sheet();
-  for (let f = 0; f < 8; f++) {
+  const PRE = 7; // frames 0…6: it shakes harder and its veins heat up; 6 = the seams flare; then it flies apart
+  for (let f = 0; f < N; f++) {
     const m = img(64, 64);
-    if (f <= 3) {
-      const shake = [0, 1, -1, 1][f], heat = [0.2, 0.5, 0.8, 1][f];
-      for (const [x, y] of opaque) { let c = get(I, x, y); const k = `${x},${y}`; if (veins.has(k)) c = [...mix(c.slice(0, 3), G.hot, heat), c[3]]; if (f === 3 && seam.has(k)) c = [...G.hot, 255]; blend(m, x + 8 + shake, y + 8, c); }
+    if (f < PRE) {
+      const shake = f === 0 ? 0 : (f % 2 ? 1 : -1) * (f > 3 ? 1 : 0) + (f % 2 && f <= 3 ? 0 : 0), heat = 0.2 + 0.8 * (f / (PRE - 1));
+      for (const [x, y] of opaque) { let c = get(I, x, y); const k = `${x},${y}`; if (veins.has(k)) c = [...mix(c.slice(0, 3), G.hot, heat), c[3]]; if (f === PRE - 1 && seam.has(k)) c = [...G.hot, 255]; blend(m, x + 8 + shake, y + 8, c); }
     } else {
-      const t = (f - 3) / 4, fade = 1 - smooth((t - 0.3) / 0.7);
+      const t = (f - PRE + 1) / (N - PRE), fade = 1 - smooth((t - 0.3) / 0.7);
       seeds.forEach(([sx, sy], k) => {
         const dx = sx - cx, dy = sy - cy, l = Math.hypot(dx, dy) || 1, ux = k === 4 ? 0 : dx / l, uy = k === 4 ? 0.3 : dy / l;
         const ox = ux * (4 + 12 * t), oy = uy * (3 + 8 * t) - 2 * t + 20 * t * t;

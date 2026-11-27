@@ -143,7 +143,7 @@ export function App() {
     return () => clearInterval(loop);
   }, []);
   // dev: sys-15b — `/preview?fx=gate`: the own hero (moved next to the vault barrier) throws a Vault Rune that breaks it, the
-  // barrier is back after 2.5 s, then a Null Shard that fails; every 7 s. `&only=open|fail` plays one kind; `&gate=crypt` the crypt barrier.
+  // barrier is back after 4.5 s, then a Null Shard that fails; every 11 s. `&only=open|fail` plays one kind; `&gate=crypt` the crypt barrier.
   const [previewGateOpen, setPreviewGateOpen] = useState(false);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -156,15 +156,15 @@ export function App() {
       (window as unknown as { __fxN: number }).__fxN = n;
       if (open) setPreviewGateOpen(true);
       setPreviewFx([{ id: `preview-gate-${n}`, kind: 'gate', teamId: 'me', color: 0, gate: { item: open ? (crypt ? 'rune:bone' : 'rune:vault') : 'null-shard', to: 'sewers-0-2', open } }]);
-      if (open) timers.push(setTimeout(() => setPreviewGateOpen(false), 2500));
+      if (open) timers.push(setTimeout(() => setPreviewGateOpen(false), 4500));
     };
     const round = () => {
       if (only !== 'fail') fire(true);
-      if (!only) timers.push(setTimeout(() => fire(false), 3500));
+      if (!only) timers.push(setTimeout(() => fire(false), 5500));
       else if (only === 'fail') fire(false);
     };
     timers.push(setTimeout(round, 1500));
-    const loop = setInterval(round, only ? 3500 : 7000);
+    const loop = setInterval(round, only ? 5500 : 11000);
     return () => { timers.forEach(clearTimeout); clearInterval(loop); };
   }, []);
   useEffect(() => {
