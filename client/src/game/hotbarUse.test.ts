@@ -154,7 +154,7 @@ describe('resultLine (item-07)', () => {
     expect(resultLine('applied', { room: 'x' })).toBeNull();
     expect(resultLine('no-effect', { nothingToSteal: true })).toBe('They had nothing I could take.');
     expect(resultLine('no-effect', { picked: false, to: 'N' })).toBe('It failed. The barrier is unharmed.');
-    expect(resultLine('applied', { picked: true, to: 'N' })).toBe('Crack! The barrier gave way.');
+    expect(resultLine('applied', { picked: true, to: 'N' })).toBe('The barrier broke.');
     expect(resultLine('applied', { opened: true, to: 'N' })).toBeNull(); // the door opening shows on the board
     expect(resultLine('blocked:shield', {})).toBe('Their Shield blocked it.');
     expect(resultLine('blocked:portal-anchor', {})).toBe('Their Portal Anchor held them in place.');

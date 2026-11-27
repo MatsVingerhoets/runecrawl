@@ -132,7 +132,7 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
       if (detail.swapped === true) return 'Swapped! We stand where they stood, and they where we did.';
       if (detail.cursed === 'room') return 'Cursed! Their task just got heavier.';
       if (detail.cursed === 'next-monster') return 'Cursed! Their next task will be heavier.';
-      if (detail.picked === true) return 'Crack! The barrier gave way.';
+      if (detail.picked === true) return 'The barrier broke.'; // plain, like the fail line (owner 2026-11-27)
       if (detail.mimic === true) return 'That chest is a mimic! Now we know how to rob it.'; // room-types-05
       if (detail.mimic === false) return 'That chest is just a chest.';
       if (typeof detail.title === 'string' && typeof detail.task === 'string') return `Signed in blood. They are bound until they finish it: ${detail.title}.`; // contract-04
