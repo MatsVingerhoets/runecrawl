@@ -21,9 +21,14 @@ import shieldBreakUrl from './fx/shield_break_01.png';
 import mirrorFloatUrl from './fx/mirror_float_01.png';
 import mirrorReflectUrl from './fx/mirror_reflect_01.png';
 import teleportUrl from './fx/teleport_01.png';
-import gateShatterVaultH from './fx/gate_shatter_vault_h_01.png';
-import gateBreakNullShard from './fx/gate_break_null_shard_01.png';
-import gateGlowRuneVault from './fx/gate_glow_rune_vault_01.png';
+import gateShatterVaultH from './fx/gate_mine_barrier_shatter_vault_h_01.png';
+import gateShatterVaultV from './fx/gate_mine_barrier_shatter_vault_v_01.png';
+import gateShatterCryptH from './fx/gate_mine_barrier_shatter_crypt_h_01.png';
+import gateShatterCryptV from './fx/gate_mine_barrier_shatter_crypt_v_01.png';
+import gateGlowRuneVault from './fx/gate_mine_rune_vault_glow_01.png';
+import gateGlowNullShard from './fx/gate_mine_null_shard_glow_01.png';
+import gateGlowRuneBone from './fx/gate_mine_rune_bone_glow_01.png';
+import gateBreakNullShard from './fx/gate_mine_null_shard_break_01.png';
 import { GATE, GATE_HIT_MS, gateItemPose, gateStep, auraAlpha, auraBack, blockStep, PORT, BREAK_FRAMES, BREAK_MS, breakFrame, mirrorOrbit, mirrorUp, portStep, REVEAL, revealedNow, revealMotes, revealStep, shieldUp, teleported, type BoardFx } from './boardFx';
 import { enemySpriteFor } from './enemies';
 import { itemIcon } from './itemIcon';
@@ -2039,9 +2044,12 @@ const flashTicker = (scene: Scene) => () => {
   });
 };
 
-/** sys-15b gate v2: the art (Retro Diffusion, 8 frames of 64 px, 4 per row). Item sheets hold the 48-px icon centred and
+/** sys-15b gate: the art — drawn by `scripts/gate-anim.mjs` from our own sprites (owner 2026-11-27: the RD takes were "pretty shit"), 8 frames of 64 px, 4 per row. Item sheets hold the 48-px icon centred and
  *  are drawn at half size like the icon; the barrier shatter holds the 48×44 barrier frame centred, drawn 1:1. */
-const GATE_SHEETS: Record<string, string> = { 'shatter:vault:h': gateShatterVaultH, 'break:null-shard': gateBreakNullShard, 'glow:rune:vault': gateGlowRuneVault };
+const GATE_SHEETS: Record<string, string> = {
+  'shatter:vault:h': gateShatterVaultH, 'shatter:vault:v': gateShatterVaultV, 'shatter:crypt:h': gateShatterCryptH, 'shatter:crypt:v': gateShatterCryptV,
+  'glow:rune:vault': gateGlowRuneVault, 'glow:null-shard': gateGlowNullShard, 'glow:rune:bone': gateGlowRuneBone, 'break:null-shard': gateBreakNullShard,
+};
 const gateSheetTex = new Map<string, Texture[] | null>();
 function gateSheet(key: string): Texture[] | null {
   const url = GATE_SHEETS[key];

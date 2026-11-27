@@ -11,27 +11,41 @@
   .ok { color: #9be39b; } .half { color: #ffd36b; } .bad { color: #ff8a7a; }
   label { margin-right: 16px; }
 </style>
-<h1>Gate unlock — Retro Diffusion animations (playing live, 4×, on the board's floor colour)</h1>
+<h1>Gate unlock animations (playing live, 4×, on the board's floor colour)</h1>
 <p><label>speed <select id="fps"><option>8</option><option selected>12</option><option>16</option></select> fps</label>
 <label><input type="checkbox" id="pause"> pause between loops (1 s)</label></p>
-<div class="row" id="row"></div>
+<h2 style="color:#9be39b;font-size:16px">Mine — drawn from our own sprites (now on the board)</h2>
+<div class="row" id="mine"></div>
+<h2 style="color:#ffd36b;font-size:16px;margin-top:32px">Retro Diffusion — for comparison</h2>
+<div class="row" id="rd"></div>
 <script>
 // key: barrier sheets were made on black — like the board, alpha = brightness (black → see-through)
-const SHEETS = [
-  ['barrier_shatter_vault_h', 1, 'ok', 'Vault shatter, side view (batch 1) — in use'],
-  ['barrier_shatter_vault_v', 1, 'half', 'Vault shatter, front-facing — the emblem breaks, the panel stays'],
-  ['barrier_shatter_crypt_h', 1, 'bad', 'Crypt shatter, side view — FAILED: the panel never breaks'],
-  ['barrier_shatter_crypt_v', 1, 'half', 'Crypt shatter, front-facing — the bones crumble, the panel stays'],
-  ['null_shard_break', 0, 'ok', 'Null Shard break (batch 1) — in use'],
-  ['rune_vault_glow', 0, 'half', 'Vault Rune glow (batch 1) — in use; its last frame (eye gone) is skipped on the board'],
-  ['null_shard_glow', 0, 'ok', 'Null Shard glow — new'],
-  ['rune_bone_glow', 0, 'ok', 'Bone Rune glow — new (pale blue, not white)'],
+const MINE = [
+  ['mine-barrier_shatter_vault_h', 0, 'ok', 'MINE — vault shatter, side view'],
+  ['mine-barrier_shatter_vault_v', 0, 'ok', 'MINE — vault shatter, front-facing'],
+  ['mine-barrier_shatter_crypt_h', 0, 'ok', 'MINE — crypt shatter, side view'],
+  ['mine-barrier_shatter_crypt_v', 0, 'ok', 'MINE — crypt shatter, front-facing'],
+  ['mine-null_shard_break', 0, 'ok', 'MINE — Null Shard break (a failed use)'],
+  ['mine-rune_vault_glow', 0, 'ok', 'MINE — Vault Rune glow'],
+  ['mine-null_shard_glow', 0, 'ok', 'MINE — Null Shard glow (the veins only light up)'],
+  ['mine-rune_bone_glow', 0, 'ok', 'MINE — Bone Rune glow (white)'],
 ];
-const S = 4, row = document.getElementById('row'), all = [];
-for (const [name, key, cls, text] of SHEETS) {
+const RD = [
+  ['barrier_shatter_vault_h', 1, 'ok', 'RD — vault shatter, side view'],
+  ['barrier_shatter_vault_v', 1, 'half', 'RD — vault shatter, front-facing (panel stays)'],
+  ['barrier_shatter_crypt_h', 1, 'bad', 'RD — crypt shatter, side view (failed)'],
+  ['barrier_shatter_crypt_v', 1, 'half', 'RD — crypt shatter, front-facing (panel stays)'],
+  ['null_shard_break', 0, 'ok', 'RD — Null Shard break'],
+  ['rune_vault_glow', 0, 'half', 'RD — Vault Rune glow (last frame broken)'],
+  ['null_shard_glow', 0, 'half', 'RD — Null Shard glow (the crack moves)'],
+  ['rune_bone_glow', 0, 'ok', 'RD — Bone Rune glow (blue)'],
+];
+const SHEETS = [...MINE.map((x) => [...x, 'mine']), ...RD.map((x) => [...x, 'rd'])];
+const S = 4, rows = { mine: document.getElementById('mine'), rd: document.getElementById('rd') }, all = [];
+for (const [name, key, cls, text, group] of SHEETS) {
   const fig = document.createElement('figure'), c = document.createElement('canvas'), cap = document.createElement('figcaption');
   c.width = 64 * S; c.height = 64 * S; cap.innerHTML = `<span class="${cls}">●</span> ${text}`;
-  fig.append(c, cap); row.append(fig);
+  fig.append(c, cap); rows[group].append(fig);
   const img = new Image(); img.src = `${name}-v1.png`;
   img.onload = () => {
     const off = document.createElement('canvas'); off.width = img.width; off.height = img.height;

@@ -171,7 +171,7 @@ describe('gate unlock v2 (sys-15b)', () => {
     expect(gateStep(GATE_HIT_MS + GATE.popMs, true)!.item).toBe(0);
     expect(gateStep(GATE_HIT_MS + 1, false)!.item).toBe(0);
     expect(gateStep(GATE_MS - 1, false)!.frame).toBe(GATE.frames - 1);
-    expect(gateStep(GATE_MS - 1, false)!.fxAlpha).toBeLessThan(0.2);
+    expect(gateStep(GATE_MS - 1, false)!.fxAlpha).toBe(1); // the sheets fade themselves
     expect(gateStep(GATE_MS, true)).toBeNull();
   });
   it('the launch: pops out of the hands, dips, flies past the hanging point, settles back onto it', async () => {

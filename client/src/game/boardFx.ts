@@ -211,10 +211,9 @@ export function revealMotes(seed: number, t: number): { x: number; y: number; al
  * floats out to hang in the air before the barrier, glowing (Retro Diffusion's glow loop); then on success the glow stops,
  * the item is gone and the barrier plays RD's shatter; on a failed Null Shard the shard plays RD's break in the air.
  */
-export const GATE = { outMs: 820, popInMs: 170, flightMs: 440, rise: 4, arc: 18, dip: 4, overshoot: 0.1, bob: 2, bobMs: 1400, trail: 3, trailGapMs: 28, sparkMs: 360, hoverAt: 0.55, glowMs: 900, glowFps: 10, fxFps: 12, frames: 8, fadeFrom: 5, popMs: 120 } as const;
-/** The glow sheet's frame for loop step i: RD's take swells to its brightest at frame 5 and then drops the eye entirely
- *  (frame 7 is broken), so it builds 0 → 5 once and then swings between the bright frames 3 … 5. */
-export const GATE_GLOW_SEQ = (i: number): number => (i < 6 ? i : [4, 3, 4, 5][(i - 6) % 4]!);
+export const GATE = { outMs: 820, popInMs: 170, flightMs: 440, rise: 4, arc: 18, dip: 4, overshoot: 0.1, bob: 2, bobMs: 1400, trail: 3, trailGapMs: 28, sparkMs: 360, hoverAt: 0.55, glowMs: 900, glowFps: 10, fxFps: 12, frames: 8, fadeFrom: 8, popMs: 120 } as const;
+/** The glow sheet's frame for loop step i: the sheets loop cleanly (`scripts/gate-anim.mjs`). */
+export const GATE_GLOW_SEQ = (i: number): number => i % 8;
 /** When the glow ends and the shatter / break starts. */
 export const GATE_HIT_MS = GATE.outMs + GATE.glowMs;
 export const GATE_MS = GATE_HIT_MS + Math.ceil((GATE.frames * 1000) / GATE.fxFps);
