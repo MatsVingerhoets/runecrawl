@@ -1,8 +1,8 @@
 ---
 title: Placement badge on the boss room
-status: todo
+status: done
 created: 2026-10-03
-updated: 2026-10-20
+updated: 2026-11-27
 ---
 
 **Goal:** A cleared boss room shows who placed 1st / 2nd / 3rd on the board itself, not only in the panel's standings line.
@@ -30,3 +30,5 @@ Acceptance criteria:
 - Given a voided clear, then its mark is gone after the next view.
 
 2026-10-20 (layout discovery, owner): the placement shows as a gold / silver / bronze medal next to the team in the legend. It is built in `layout-03-legend-slain-and-medals`; a board mark in the boss room stays open.
+
+2026-11-27 — CLOSED by the owner without a board mark (option d): the legend's gold / silver / bronze medals (`layout-03`) show the placements, and a new badge in the room would go against the "mark existing elements, not tags" rule. Nothing built; criteria above dropped, not met.
