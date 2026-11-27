@@ -1,6 +1,6 @@
 ---
 title: Add board effects for reveals, relocations and gate unlocks
-status: doing
+status: done
 created: 2026-11-20
 updated: 2026-11-27
 ---
@@ -11,7 +11,7 @@ Acceptance criteria:
 - [x] Reveal pulse on rooms revealed by intel (Clairvoyance, Ink, Footprints, compasses), approved by the owner
 - [x] Teleport / relocation out-in (Random Teleport, Recall Stone, Smoke Bomb, Swap Stone), approved by the owner
 - [x] Gate unlock (Key, Lockpick success/failure, Skeleton Key) on the gate sprite, approved by the owner
-- [ ] Each fires once per new feed entry / view change, never on reload, never in a room the viewer cannot see
+- [x] Each fires once per new feed entry / view change, never on reload, never in a room the viewer cannot see
 - [x] Captures at 1280 and 1920 and at zoom 0.5× and 3×
 
 **Progress:**
@@ -41,3 +41,5 @@ Acceptance criteria:
 - 2026-11-26 — Owner on the launch: "still that cheap animation" → rebuilt with animation principles (pop-in, dip, eased arc, trail, overshoot + settle, bob), above the hero's head: "thats so much better".
 - 2026-11-27 — RD batch for all glows/shatters ($2) judged "pretty shit" (the Null Shard's crack moved like liquid). All gate art now drawn by `scripts/gate-anim.mjs` from our own sprites (shatter for vault/crypt × side/front-facing, three glows that only glow, the Null Shard break). Owner: "all look fast" → 16-frame sheets (twice as long); the break "needs to be a bit more dramatic" → v3 (cracks creep out while it shakes harder, charge frame, flash + shockwave, tumbling pieces, 96-px frames): "thats better". Gate unlock APPROVED.
 - 2026-11-27 — Checks: 1280 + 1920, zoom 0.5× and 3×, and front-facing barriers (new dev `&face=1` puts the preview barrier on the south corridor). Found and fixed: over a front-facing barrier south of the hero the item hung on the hero's body (part-way point) — it now hangs in front of the barrier's emblem (`GATE_FACE_HOVER`). Owner then: keep the stone closer to the hero and BEHIND the gate → it hangs just below the hero's feet, north of the panel (`GATE_FACE_HOVER` 32), with a copy of the barrier drawn over it (also on a fail). Owner: a failed shard needs feedback → the hero's existing line (was "The shard fizzled…", said at once, before the animation) now waits until the break has fully played (`GATE_LINE_MS` = `GATE_MS` + 200; a success line too, now plain "The barrier broke.") and reads "It failed. The barrier is unharmed." (owner picked it from plain lines; jokey ones were "too gimmicky"); the preview says it. Still open: criterion 4 in a real game (once per feed entry, not on reload).
+- 2026-11-27 — Owner on the shard lines: plain ones only → fail "It failed. The barrier is unharmed.", success "The barrier broke.", both after the animation has played.
+- 2026-11-27 — Criterion 4 checked in the real dev game: the owner's team moved next to the sewers-0-7 → 0-8 vault barrier, a real Null Shard used through `/api/game/use-item` (it failed). The feed entry carried `mine: true, gate: {to, open: false}`; run through the client's own code it gives exactly one gate effect when it arrives live, none on a reload (the first feed is marked seen), none in the away catch-up (own actions are skipped). The gate effect only draws at the team's current room's barrier. The team state was restored byte-for-byte from a backup and the test's `item_events` row deleted. The live board could not be watched headless: it freezes the headless browser ~4 s after load at HEAD and at the commit before the gate work too (pre-existing, not this ticket). DONE.
