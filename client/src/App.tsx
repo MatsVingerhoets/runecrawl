@@ -12,7 +12,9 @@ import { TeamLegend } from './game/TeamLegend';
 import { ItemLog } from './game/ItemLog';
 import { EventCard, RulesModal } from './game/EventCard';
 import { hereAction } from './game/hud';
-import { BLOCK_COLOR, feedFx, type BoardFx } from './game/boardFx';
+import { BLOCK_COLOR, feedFx, GATE_HIT_MS, type BoardFx } from './game/boardFx';
+/** sys-15b: a Null Shard's result line lands as the shard breaks / the barrier shatters (a beat after the hit) */
+const GATE_LINE_MS = GATE_HIT_MS + 250;
 import { ItemModal } from './game/ItemModal';
 import { ModalSprite } from './game/ModalFrame';
 import { itemIcon } from './game/itemIcon';
@@ -145,6 +147,7 @@ export function App() {
   // dev: sys-15b — `/preview?fx=gate`: the own hero (moved next to the vault barrier) throws a Vault Rune that breaks it, the
   // barrier is back after 4.5 s, then a Null Shard that fails; every 11 s. `&only=open|fail` plays one kind; `&gate=crypt` the crypt barrier.
   const [previewGateOpen, setPreviewGateOpen] = useState(false);
+  const [previewGateLine, setPreviewGateLine] = useState<{ id: number; text: string } | null>(null); // the hero's line on a failed Null Shard
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (!import.meta.env.DEV || window.location.pathname !== '/preview' || q.get('fx') !== 'gate') return;
@@ -157,6 +160,7 @@ export function App() {
       if (open) setPreviewGateOpen(true);
       setPreviewFx([{ id: `preview-gate-${n}`, kind: 'gate', teamId: 'me', color: 0, gate: { item: open ? (crypt ? 'rune:bone' : 'rune:vault') : 'null-shard', to: face ? 'sewers-1-1' : 'sewers-0-2', open } }]);
       if (open) timers.push(setTimeout(() => setPreviewGateOpen(false), 4500));
+      else timers.push(setTimeout(() => setPreviewGateLine({ id: nextSpeechId(), text: resultLine('no-effect', { picked: false }) ?? '' }), GATE_LINE_MS));
     };
     const round = () => {
       if (only !== 'fail') fire(true);
@@ -204,8 +208,11 @@ export function App() {
     (item: string, target?: Record<string, unknown>) =>
       act('use-item', { item, ...(target ? { target } : {}) }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) })).then((r) => {
         const v = r?.view as TeamView | undefined;
-        const line = r && v ? resultLine(String(r.outcome), (r.detail ?? {}) as Record<string, unknown>) : null;
-        if (line && v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: line });
+        const detail = (r?.detail ?? {}) as Record<string, unknown>, line = r && v ? resultLine(String(r.outcome), detail) : null;
+        if (!line || !v) return;
+        // a Null Shard's verdict waits for the gate effect: the hero says it as the barrier shatters / the shard breaks in the air (owner 2026-11-27)
+        const say = () => setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: line });
+        if (typeof detail.picked === 'boolean') setTimeout(say, GATE_LINE_MS); else say();
       }),
     [act],
   );
@@ -215,8 +222,11 @@ export function App() {
     (item: string) =>
       void act('take-out', { item }, (reason, v) => v && setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: refusalLine(reason) })).then((r) => {
         const v = r?.view as TeamView | undefined;
-        const line = r && v ? resultLine(String(r.outcome), (r.detail ?? {}) as Record<string, unknown>) : null;
-        if (line && v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: line });
+        const detail = (r?.detail ?? {}) as Record<string, unknown>, line = r && v ? resultLine(String(r.outcome), detail) : null;
+        if (!line || !v) return;
+        // a Null Shard's verdict waits for the gate effect: the hero says it as the barrier shatters / the shard breaks in the air (owner 2026-11-27)
+        const say = () => setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: line });
+        if (typeof detail.picked === 'boolean') setTimeout(say, GATE_LINE_MS); else say();
       }),
     [act],
   );
@@ -523,7 +533,7 @@ export function App() {
     return (
       <main className={scene === 'hotbar' ? 'game' : 'splash'}> {/* sys-14: the hotbar scene lays out like the play screen, so its HUD row gets the game's width */}
         <h1>{APP_NAME}</h1>
-        <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (scene === 'hotbar' && ask ? sample : scene === 'hotbar' ? staleSample : null)} fx={previewFx} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
+        <PixiBoard view={scene === 'hotbar' ? hotbarView : view} teams={teams} myTeamId="me" labyrinthsShown={scene === 'portal' ? 3 : scene === 'boss-door' ? 2 : undefined} speech={speech ?? (previewGateLine && scene !== 'hotbar' ? { id: previewGateLine.id, stamp: speechStamp(view), text: previewGateLine.text } : null) ?? (scene === 'hotbar' && ask ? sample : scene === 'hotbar' ? staleSample : null)} fx={previewFx} onMove={(to) => ((window as unknown as { __moves: string[] }).__moves ??= []).push(to)} />
         {/* item-modal-03: the real modal over the dimmed board (`item=<id>`); Use item / doors log to window.__items / __keys */}
         {scene === 'item-modal' && previewModal && (
           <ItemModal item={modalItem} view={modalItem === 'blood-contract' ? { ...hotbarView, state: { ...hotbarView.state, inventory: { 'blood-contract': 1 }, contractOffer: CONTRACT_PREVIEW_OFFER } } : hotbarView} rivals={modalItem === 'blood-contract' ? CONTRACT_PREVIEW_RIVALS : undefined} preview={modalPreview} onClose={() => setPreviewModal(false)} onUseKey={(to) => ((window as unknown as { __keys: string[] }).__keys ??= []).push(to)} onUseItem={(item, target) => ((window as unknown as { __items: string[] }).__items ??= []).push(target ? `${item} ${JSON.stringify(target)}` : item)} />
