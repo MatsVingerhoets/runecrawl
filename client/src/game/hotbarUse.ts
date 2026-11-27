@@ -141,7 +141,7 @@ export function resultLine(outcome: string, detail: Record<string, unknown>): st
     case 'armed':
       return ARMED_LINES[String(detail.armed)] ?? 'Armed and waiting.';
     case 'no-effect':
-      if (detail.picked === false) return 'The shard shattered! The barrier holds.'; // said as it breaks in the air (gate effect, sys-15b)
+      if (detail.picked === false) return 'It failed. The barrier is unharmed.'; // said once the shard's break has played (gate effect, sys-15b; owner picked it 2026-11-27)
       if (typeof detail.task === 'string') return 'The contract bound no one.';
       return detail.nothingToSteal ? 'They had nothing I could take.' : 'Nothing happened.';
     case 'blocked:shield':
