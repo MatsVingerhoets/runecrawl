@@ -4,6 +4,7 @@ const HeroScene = lazy(() => import('./game/HeroScene'));
 const LayoutScene = lazy(() => import('./game/LayoutScene')); // FEATURES #36 mockup // dev preview only (scene=heroes): the 10 team characters idling + walking
 import { APP_NAME, caById, ITEM_DEFS, newRivalEntries, type ActiveEffect, type FeedEntry, type Me, type MeResponse, type Rarity, type TeamView } from '@runecrawl/shared';
 import { AdminPage } from './admin/AdminPage';
+import { ClaimsPage, CLAIMS_PREVIEW } from './admin/ClaimsPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
 import { ContractCard, HudSide, TaskPlaque, useHudScale } from './game/Hud';
@@ -194,6 +195,17 @@ export function App() {
   const [textPanel, setTextPanelState] = useState(() => localStorage.getItem(TEXT_PANEL_KEY) === '1');
   const setTextPanel = useCallback((on: boolean) => { localStorage.setItem(TEXT_PANEL_KEY, on ? '1' : '0'); setTextPanelState(on); }, []);
   const [lastLoot, setLastLoot] = useState<string[] | null>(null);
+  // manual-upload-review: the screenshots waiting for an admin, counted on the Admin menu (refetched with every live update)
+  const isAdmin = auth.kind === 'user' && auth.me.isAdmin;
+  const [claimCount, setClaimCount] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let on = true;
+    fetch('/api/admin/claims')
+      .then(async (r) => { if (on && r.ok) setClaimCount(((await r.json()) as { claims: unknown[] }).claims.length); })
+      .catch(() => undefined);
+    return () => { on = false; };
+  }, [isAdmin, game]);
   const freeMove = import.meta.env.DEV && freeMoveOn && auth.kind === 'user' && auth.me.isAdmin;
   const onMove = useCallback((to: string) => void act(freeMove ? 'dev-move' : 'move', { to }).then(() => setLastLoot(null)), [act, freeMove]);
   const view = useMemo(() => {
@@ -566,6 +578,12 @@ export function App() {
   }
   if (import.meta.env.DEV && window.location.pathname === '/design') return <DesignPage />; // design system: every sprite in a grid
   if (import.meta.env.DEV && SPEC_ROUTES.includes(window.location.pathname)) return <SpecPage path={window.location.pathname} />;
+  if (window.location.pathname === '/admin/claims') {
+    if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('preview')) return <ClaimsPage preview={new URLSearchParams(window.location.search).has('empty') ? [] : CLAIMS_PREVIEW} />;
+    if (auth.kind === 'loading') return <main className="splash">…</main>;
+    if (auth.kind !== 'user' || !auth.me.isAdmin) return <main className="splash"><p>Admins only.</p><a className="button" href="/">Back</a></main>;
+    return <ClaimsPage />;
+  }
   if (window.location.pathname === '/admin') {
     if (auth.kind === 'loading') return <main className="splash">…</main>;
     if (auth.kind !== 'user' || !auth.me.isAdmin) return <main className="splash"><p>Admins only.</p><a className="button" href="/">Back</a></main>;
@@ -606,9 +624,10 @@ export function App() {
         <nav>
           {me.isAdmin && (
             <details className="menu"> {/* layout-01: the admin's tools in one menu, so the header stays one line */}
-              <summary title="Admin tools">Admin</summary>
+              <summary title={claimCount ? `Admin tools: ${claimCount} screenshot${claimCount > 1 ? 's' : ''} waiting` : 'Admin tools'}>Admin{claimCount > 0 && <span className="admin-count">{claimCount}</span>}</summary>
               <div className="menu-panel menu-admin">
                 <a href="/admin">Dungeon master</a>
+                <a href="/admin/claims">Screenshots{claimCount > 0 ? ` (${claimCount} waiting)` : ''}</a>
                 <label className="reveal" title="Admin preview: show every cell (players always see fog)">
                   <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> reveal board
                 </label>

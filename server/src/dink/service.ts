@@ -20,6 +20,8 @@ export interface DropOutcome {
   reward: boolean;
   /** contract-03: these units completed the team's Blood Contract. */
   fulfilled?: boolean;
+  /** manual-upload-review: the claim was no longer pending (another admin got there first): nothing changed. */
+  gone?: boolean;
   state: TeamState;
 }
 
@@ -50,10 +52,17 @@ export async function recordLoot(
   hash: string | null = null,
   /** sys-09: works the units out from the team's state under its lock (a kill's worth depends on the last count seen). */
   prepare?: (state: TeamState) => { state: TeamState; items: DinkLoot['items'] },
+  /**
+   * manual-upload-review: an admin accepts this pending screenshot claim (a `drops` row source `manual`). It is re-checked
+   * under the team lock, then becomes the first counted row itself (more trackers = more `manual` rows); when nothing
+   * wants it any more it ends `ignored`.
+   */
+  claim?: { id: string },
 ): Promise<DropOutcome> {
   const r = await withTeamStates<DropOutcome>(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
     let state = get(ctx.team.id);
     const empty: Omit<DropOutcome, 'replay'> = { counted: [], ignored: [], reasons: {}, roomDone: state.currentRoomDone, reward: false, state };
+    if (claim && !(await claimStillPending(tx, claim.id))) return { ok: true, value: { ...empty, replay: false, gone: true } };
     if (hash && ctx.rules.dink.replayWindowSeconds > 0) {
       const since = new Date(Date.now() - ctx.rules.dink.replayWindowSeconds * 1000);
       const seen = await tx
@@ -91,21 +100,23 @@ export async function recordLoot(
     const pouch = pouchRewardOn(granted.state, ctx.rules, randomUUID, new Date(), (id) => seededRng(ctx.event.seed, 'reward', id, 'roll'));
     const rewarded = { ...granted, state: pouch.state, pending: granted.pending ?? pouch.pending[0] ?? null };
     if (counted.length || routed.pouched) set(ctx.team.id, rewarded.state);
-    if (counted.length) {
+    if (claim) await settleClaimRow(tx, claim.id, counted[0] ?? null);
+    const rows = claim ? counted.slice(1) : counted;
+    if (rows.length) {
       await tx.insert(schema.drops).values(
-        counted.map((c) => ({
+        rows.map((c) => ({
           eventId: ctx.event.id,
           teamId: ctx.team.id,
           userId,
           tileId: rewarded.state.currentRoom,
           itemName: c.name,
           quantity: c.quantity,
-          source: 'dink' as const,
+          source: claim ? ('manual' as const) : ('dink' as const),
           status: 'counted' as const,
           tracker: c.tracker,
           npc: loot.source,
           dinkHash: hash,
-          raw,
+          raw: claim ? { ...raw, claimOf: claim.id } : raw,
           resolvedAt: new Date(),
         })),
       );
@@ -134,6 +145,22 @@ export async function recordLoot(
   });
   if (!r.ok) throw new Error(r.reason); // the callback never rejects
   return r.value;
+}
+
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+/** manual-upload-review: locks the claim row; false when it is no longer pending (accepted or rejected meanwhile). */
+export async function claimStillPending(tx: Tx, id: string): Promise<boolean> {
+  const [row] = await tx.select({ status: schema.drops.status, source: schema.drops.source }).from(schema.drops).where(eq(schema.drops.id, id)).for('update');
+  return row?.status === 'pending' && row.source === 'manual';
+}
+
+/** The accepted claim row: counted on the tracker of its first counted part, or `ignored` when nothing wants it now. */
+export async function settleClaimRow(tx: Tx, id: string, first: { quantity: number; tracker: Tracker } | null): Promise<void> {
+  await tx
+    .update(schema.drops)
+    .set(first ? { status: 'counted', tracker: first.tracker, quantity: first.quantity, resolvedAt: new Date() } : { status: 'ignored', resolvedAt: new Date() })
+    .where(eq(schema.drops.id, id));
 }
 
 /**

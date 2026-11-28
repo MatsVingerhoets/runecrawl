@@ -3,6 +3,8 @@ import { eq } from 'drizzle-orm';
 import { resolveEventRules } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import * as admin from './service.js';
+import { acceptClaim, claimImage, listClaims, rejectClaim } from './claims.js';
+import { createReadStream } from 'node:fs';
 import { eventRewards, eventRewardsAll, parseFilters, poolStats, rewardsCsv } from '../game/rewardHistory.js';
 
 /** Admin API. Every mutation is written to admin_log with the acting admin. */
@@ -151,6 +153,41 @@ export async function adminRoutes(app: FastifyInstance, opts: { db: Db }): Promi
     await admin.logAdmin(db, req.auth!.userId, 'team.member.remove', { teamId: req.params.id, userId: req.params.userId });
     await nudge();
     return { ok: true };
+  });
+
+  // manual-upload-review: screenshot claims (the page /admin/claims, also on a phone)
+  app.get('/api/admin/claims', guard, async () => {
+    const ev = await admin.currentEvent(db);
+    return { claims: ev ? await listClaims(db, ev.id) : [] };
+  });
+
+  app.get<{ Params: { id: string } }>('/api/admin/claims/:id/image', guard, async (req, reply) => {
+    const img = /^[0-9a-f-]{36}$/i.test(req.params.id) ? await claimImage(db, req.params.id) : null;
+    if (!img) return reply.code(404).send({ error: 'no image' });
+    reply.header('cache-control', 'private, max-age=3600').header('x-content-type-options', 'nosniff').type(img.mime);
+    return reply.send(createReadStream(img.file));
+  });
+
+  app.post<{ Params: { id: string } }>('/api/admin/claims/:id/accept', guard, async (req, reply) => {
+    try {
+      const r = await acceptClaim(db, req.params.id, req.auth!.userId);
+      await admin.logAdmin(db, req.auth!.userId, 'claim.accept', { dropId: req.params.id, teamId: r.teamId, claim: r.claim, counted: r.counted, roomDone: r.roomDone });
+      app.live.broadcast({ type: 'update', eventId: r.eventId, teams: [r.teamId] });
+      return { ok: true, counted: r.counted, roomDone: r.roomDone };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
+  app.post<{ Params: { id: string } }>('/api/admin/claims/:id/reject', guard, async (req, reply) => {
+    try {
+      const r = await rejectClaim(db, req.params.id);
+      await admin.logAdmin(db, req.auth!.userId, 'claim.reject', { dropId: req.params.id, teamId: r.teamId, claim: r.claim });
+      app.live.broadcast({ type: 'update', eventId: r.eventId, teams: [r.teamId] });
+      return { ok: true };
+    } catch (err) {
+      return fail(reply, err);
+    }
   });
 
   app.post<{ Params: { id: string } }>('/api/admin/drops/:id/undo', guard, async (req, reply) => {

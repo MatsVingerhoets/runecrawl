@@ -5,7 +5,7 @@
 
 ## HANDOFF 2026-11-28 — current state (read this first)
 
-**Current focus:** `manual-upload-approval` DONE 2026-11-28 (owner approved the rebuilt claim modal: "that looks hella sexy"; 880 tests green). Next up: `manual-upload-review` (admin side, phone-friendly), step 2 below.
+**Current focus:** `manual-upload-review` (doing) — admin side BUILT 2026-11-28, waiting for the owner's look at https://runecrawl-dev.matsv.me/admin/claims?preview (real page `/admin/claims`, also on his phone). Files: `server/src/admin/claims.ts` (+test), routes in `server/src/admin/routes.ts`, `claim` option on `recordLoot` (dink/service.ts) and `recordCaCompletion` (game/ca/service.ts), `client/src/admin/ClaimsPage.tsx`, Admin-menu count in `App.tsx`, CSS at the end of `styles.css`. Two edge questions for him are in the ticket (Hall clock running out while a CA claim waits; CA bonus after leaving the room). `manual-upload-approval` DONE (owner: "that looks hella sexy").
 
 **Design (owner 2026-11-28, DECISIONS):** a claim (item drop / kill / CA; one screenshot each, day's password in game chat) is PENDING and counts for nothing until an admin accepts; no rewinds. Reject = owner DMs the team, the game shows no reason. Admin review page must work on a PHONE (only exception to desktop-only). New-claim alerts come from the Discord bot (still last); until then a count on the Admin link.
 
@@ -17,7 +17,7 @@
 
 **Next concrete steps:**
 1. ~~Owner's verdict on the modal~~ approved, ticket done.
-2. Build `manual-upload-review` (todo): admin list of pending claims with image (admin-only image route), team, player, claim, `raw.claim.day` + that day's password, accept / reject; accept counts through the Dink path (`recordLoot` with the claim unit for item/kill; a CA claim must become a `ca_completions` row source `manual` — judge a Hall trial at the claim's `createdAt`, not accept time); reject = status `rejected`; `admin_log`; race-safe under the team lock; pending count on the Admin link; phone layout (~390 px) + 1280/1920 captures.
+2. ~~Build `manual-upload-review`~~ built, owner's look pending. Was: admin list of pending claims with image (admin-only image route), team, player, claim, `raw.claim.day` + that day's password, accept / reject; accept counts through the Dink path (`recordLoot` with the claim unit for item/kill; a CA claim must become a `ca_completions` row source `manual` — judge a Hall trial at the claim's `createdAt`, not accept time); reject = status `rejected`; `admin_log`; race-safe under the team lock; pending count on the Admin link; phone layout (~390 px) + 1280/1920 captures.
 
 **Open / known:**
 - Live board `/` freezes the headless browser ~4 s after load (pre-existing, also before the gate work); preview pages are fine.

@@ -3,6 +3,7 @@ import { and, eq, gt } from 'drizzle-orm';
 import { caBonusOn, caBonusState, casCompletedBy, hallOn, seededRng, type CaSignal } from '@runecrawl/shared';
 import { schema, type Db } from '../../db/index.js';
 import { withTeamStates, type GameContext } from '../service.js';
+import { claimStillPending } from '../../dink/service.js';
 
 export interface CaOutcome {
   /** CAs this notification completed for the team: one new `counted` row each. */
@@ -15,6 +16,8 @@ export interface CaOutcome {
   bonus: string[];
   /** CAs that completed the team's running Hall trial (ca-06): each left a reward offer in the Hall. */
   hall: string[];
+  /** manual-upload-review: the claim was no longer pending: nothing changed. */
+  gone?: boolean;
 }
 
 /**
@@ -22,13 +25,28 @@ export interface CaOutcome {
  * for the event, under the team lock so two members' notifications of one kill make one row. A CA that is the bonus
  * of the room the team stands in pays its tier reward there (ca-04, `caBonusOn`), in the same transaction.
  */
-export async function recordCaCompletion(db: Db, ctx: GameContext, userId: string, signal: CaSignal, raw: Record<string, unknown>, hash: string | null = null): Promise<CaOutcome> {
-  const source = signal.kind === 'ca-unlock' ? ('dink-ca' as const) : ('dink-kill' as const);
-  const matched = casCompletedBy(ctx.rules, signal).map((d) => d.id);
+export async function recordCaCompletion(
+  db: Db,
+  ctx: GameContext,
+  userId: string,
+  signal: CaSignal | null,
+  raw: Record<string, unknown>,
+  hash: string | null = null,
+  /**
+   * manual-upload-review: an admin accepts this pending screenshot claim of `caId`. Judged at the claim's time `at` (a
+   * Hall trial's clock), re-checked under the team lock; the claim row ends `counted` (a completion) or `ignored`
+   * (the team already had it inside `ca.teamWindowSeconds`).
+   */
+  claim?: { id: string; caId: string; at: Date },
+): Promise<CaOutcome> {
+  const source = claim ? ('manual' as const) : signal?.kind === 'ca-unlock' ? ('dink-ca' as const) : ('dink-kill' as const);
+  const matched = claim ? [claim.caId] : signal ? casCompletedBy(ctx.rules, signal).map((d) => d.id) : [];
   const none: CaOutcome = { counted: [], duplicates: [], replay: false, bonus: [], hall: [] };
   if (!matched.length) return none;
+  const now = () => claim?.at ?? new Date();
   const r = await withTeamStates(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
     const recent = (seconds: number) => new Date(Date.now() - seconds * 1000);
+    if (claim && !(await claimStillPending(tx, claim.id))) return { ok: true, value: { ...none, gone: true } };
     if (hash && ctx.rules.dink.replayWindowSeconds > 0) {
       const seen = await tx
         .select({ id: schema.caCompletions.id })
@@ -73,16 +91,17 @@ export async function recordCaCompletion(db: Db, ctx: GameContext, userId: strin
       // completion is logged, but neither the room's CA bonus nor a Hall trial pays
       const frozen = !!state.contract && ctx.rules.contract.locksOptional;
       for (const caId of frozen ? [] : counted) {
-        const earned = caBonusOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-bonus', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: new Date(), justCleared });
+        const earned = caBonusOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-bonus', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: now(), justCleared });
         if (earned.pending) bonus.push(caId);
         state = earned.state;
         // ca-06: the team's running Hall trial, when it is this CA and inside its time
-        const trial = hallOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-hall', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: new Date() });
+        const trial = hallOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-hall', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: now() });
         if (trial.pending) hall.push(caId);
         state = trial.state;
       }
       if (bonus.length || hall.length) set(ctx.team.id, state);
     }
+    if (claim) await tx.update(schema.drops).set({ status: counted.length ? 'counted' : 'ignored', resolvedAt: new Date() }).where(eq(schema.drops.id, claim.id));
     return { ok: true, value: { counted, duplicates, replay: false, bonus, hall } };
   });
   if (!r.ok) throw new Error(r.reason); // the callback never rejects

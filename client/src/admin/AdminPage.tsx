@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useAdminClaims } from "./ClaimsPage";
 import {
   itemName,
   RARITIES,
@@ -131,6 +132,7 @@ export function AdminPage() {
       <p className="status">
         <a href="/">← board</a> {msg && <span className="msg">{msg}</span>}
       </p>
+      <ClaimsLink />
 
       <section>
         <h2>Event</h2>
@@ -1119,4 +1121,15 @@ function toLocal(iso: string | null): string {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** manual-upload-review: the screenshots waiting for a check, one tap away (also on a phone). */
+function ClaimsLink() {
+  const { claims } = useAdminClaims();
+  const n = claims?.length ?? 0;
+  return (
+    <section className={`claims-link${n ? " has-waiting" : ""}`}>
+      <a href="/admin/claims">{n ? `${n} screenshot${n > 1 ? "s" : ""} waiting for a check →` : "Screenshots: none waiting →"}</a>
+    </section>
+  );
 }

@@ -692,3 +692,46 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .modal-claim .claim-password .is-missing { color: #8a3a20; }
 .claim-error { color: #8a1e14; }
 .claim-waiting { display: block; margin: 10px 2px 0; color: #6f5a40; font-size: 20px; line-height: 20px; }
+
+/* manual-upload-review: the admin's screenshot check, phone first (the one page that is not desktop-only) */
+.admin-count { display: inline-block; min-width: 1.2em; margin-left: 0.35em; padding: 0 0.3em; background: #b8231a; color: #fff; border: 1px solid #ffb000; text-align: center; line-height: 1.2; }
+.admin .claims-link a { font-size: 1.05rem; }
+.admin .claims-link.has-waiting { border-color: #ffb000; }
+.claims-page { max-width: 64rem; padding: 0.75rem; }
+.claims-page h1 { margin: 0.2rem 0 0.4rem; font-size: 1.6rem; }
+.claims-back { margin: 0; }
+.claims-back a { display: inline-block; padding: 0.4rem 0; }
+.claims-msg { min-height: 1.3em; margin: 0 0 0.6rem; color: #a9d36e; }
+.claims-msg.is-bad { color: #ff7b5c; }
+.claims-empty { font-size: 1.2rem; color: #8a7a5a; padding: 2rem 0; text-align: center; }
+.claims-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.claim-card { display: grid; grid-template-columns: 1fr; border: 2px solid #5a2d0c; background: #1a1510; }
+.claim-shot { display: block; width: 100%; margin: 0 !important; padding: 0 !important; border: 0; border-bottom: 2px solid #5a2d0c; background: #0b0806; cursor: zoom-in; }
+.claim-shot img { display: block; width: 100%; max-height: 55vh; object-fit: contain; }
+.claim-shot.is-missing { padding: 2rem !important; text-align: center; color: #8a7a5a; cursor: default; }
+.claim-info { padding: 0.6rem 0.75rem 0.75rem; }
+.claim-info p { margin: 0 0 0.35rem; }
+.claim-what { font-size: 1.35rem; color: #ffb000; }
+.claim-qty { color: #e8d9b0; }
+.claim-pw { display: flex; flex-direction: column; padding: 0.4rem 0.5rem; background: #221c16; border: 1px solid #5a2d0c; }
+.claim-k { font-size: 0.8rem; color: #8a7a5a; }
+.claim-pw b { font-size: 1.3rem; color: #e8d9b0; letter-spacing: 0.02em; }
+.claim-pw b.is-missing { font-size: 1rem; color: #ff7b5c; }
+.claim-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.6rem; }
+.admin .claim-actions button { margin: 0; min-height: 3rem; font: inherit; font-size: 1.1rem; font-weight: bold; border: 2px solid; cursor: pointer; touch-action: manipulation; }
+.admin .claim-accept { background: #2f6b2a; border-color: #7fbf5a; color: #fff; }
+.admin .claim-reject { background: #6e1d18; border-color: #d0574a; color: #fff; }
+.admin .claim-actions button:disabled { opacity: 0.5; cursor: wait; }
+.claim-big { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: rgba(5, 4, 3, 0.96); cursor: zoom-out; }
+.claim-big img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.claim-big-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; margin: 0; padding: 0.6rem 0.75rem; background: #1a1510; border-top: 2px solid #5a2d0c; }
+.claim-big-bar b { font-size: 1.2rem; }
+@media (min-width: 900px) {
+  .claim-card { grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); }
+  .claim-shot { border-bottom: 0; border-right: 2px solid #5a2d0c; }
+  .claim-shot img { max-height: 26rem; }
+}
+.claim-shot, .claim-shot:hover { box-shadow: none; background: #0b0806; }
+.admin .claim-accept:hover:not(:disabled) { background: #3b8434; }
+.admin .claim-reject:hover:not(:disabled) { background: #8a2620; }
+.admin .claim-big-bar button { margin: 0; }

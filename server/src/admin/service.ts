@@ -251,6 +251,7 @@ export async function undoDrop(db: Db, dropId: string) {
   const drop = await db.query.drops.findFirst({ where: eq(schema.drops.id, dropId) });
   if (!drop) throw new AdminError('unknown drop', 404);
   if (drop.status !== 'counted') throw new AdminError(`drop is ${drop.status}`, 409);
+  if (drop.source === 'manual' && drop.itemName.startsWith('ca:')) throw new AdminError('an accepted CA claim is undone from the Combat Achievements list', 409);
   const event = (await db.query.events.findFirst({ where: eq(schema.events.id, drop.eventId) }))!;
   const rules = resolveEventRules(event.rules);
   const board = getBoard(event.boardId, rules);
