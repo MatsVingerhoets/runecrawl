@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { buildTeamView, springBait, type BaitTrap, expireHall, hallLeft, initialState, lootVaultOn, seededRng, move, normalizeState, openChestFor, portalTravel, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
+import { buildTeamView, claimChoices, springBait, type BaitTrap, expireHall, hallLeft, initialState, lootVaultOn, seededRng, move, normalizeState, openChestFor, portalTravel, teleport, visibleTokens, type Board, type EngineResult, type EventRules, type TeamState, type TeamToken, type TeamView } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
 import { bossStandings, feedForTeam } from './feed.js';
 import { logDrops, taskDrops } from './teamDrops.js';
+import { passwordsNear, pendingClaims } from './claims.js';
 import { settleOnLeave, type RewardContext } from './rewardLog.js';
 import { getBoard } from './boards/index.js';
 import { rulesFor } from './rules.js';
@@ -225,7 +226,17 @@ export async function teamTokens(db: Db, ctx: GameContext, revealAll = false): P
 export async function viewForTeam(db: Db, ctx: GameContext, revealAll = false): Promise<TeamView> {
   const state = await loadState(db, ctx);
   const view = buildTeamView(ctx.board, state, [], revealAll, ctx.rules); // every team its own chests (owner 2026-10-17)
-  return { ...view, feed: await feedForTeam(db, ctx), bossStandings: await bossStandings(db, ctx), taskDrops: await taskDrops(db, ctx, state), logDrops: await logDrops(db, ctx) }; // sys-11 / boss-reward-02 / task-card-drop-checklist: read on every build, so reloads show the truth
+  return {
+    ...view,
+    feed: await feedForTeam(db, ctx),
+    bossStandings: await bossStandings(db, ctx),
+    taskDrops: await taskDrops(db, ctx, state),
+    logDrops: await logDrops(db, ctx),
+    // manual-upload-approval: the team's unchecked screenshot claims, what it may claim now, and the day's password
+    claims: await pendingClaims(db, ctx),
+    claimChoices: state.finished ? { items: [], kills: [], cas: [] } : claimChoices(ctx.board, state, ctx.rules),
+    passwords: await passwordsNear(db, ctx),
+  }; // sys-11 / boss-reward-02 / task-card-drop-checklist: read on every build, so reloads show the truth
 }
 
 export type MoveOutcome = { ok: true; view: TeamView } | { ok: false; reason: string };

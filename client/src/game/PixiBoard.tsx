@@ -104,6 +104,8 @@ export interface PixiBoardProps {
   onBurst?: (id: number, at: { x: number; y: number; size: number }) => void;
   /** Dev scenes: the camera's first zoom on the own room (default 1) */
   startZoom?: number;
+  /** manual-upload-approval: a tap on a way out the team cannot take yet (the hero may say why) */
+  onBlocked?: (to: string) => void;
   /** sys-15: one-shot item effects on a team's character; each id plays once, only while that character is in sight */
   fx?: readonly BoardFx[];
 }
@@ -620,7 +622,7 @@ function fogTicker(scene: Scene) {
   };
 }
 
-export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, devLinks, speech = null, targetMode, onTarget, clearBarriers = false, onHover, onShown, fx, burst = null, onBurst, startZoom }: PixiBoardProps) {
+export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = false, labyrinthsShown, devLinks, speech = null, targetMode, onTarget, clearBarriers = false, onHover, onShown, fx, burst = null, onBurst, startZoom, onBlocked }: PixiBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const latest = useRef<PixiBoardProps>({ view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, devLinks, speech, clearBarriers, startZoom });
@@ -697,9 +699,9 @@ export function PixiBoard({ view, teams, myTeamId, onMove, onHere, revealAll = f
   }, [onHover]);
 
   useEffect(() => {
-    latest.current = { ...latest.current, view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, devLinks, clearBarriers };
+    latest.current = { ...latest.current, view, teams, myTeamId, onMove, onHere, onBlocked, revealAll, labyrinthsShown, devLinks, clearBarriers };
     if (sceneRef.current) draw(sceneRef.current, latest.current, centeredOnce);
-  }, [view, teams, myTeamId, onMove, onHere, revealAll, labyrinthsShown, devLinks, clearBarriers]);
+  }, [view, teams, myTeamId, onMove, onHere, onBlocked, revealAll, labyrinthsShown, devLinks, clearBarriers]);
 
   useEffect(() => {
     latest.current = { ...latest.current, onBurst };
@@ -1078,6 +1080,7 @@ function draw(scene: Scene, props: PixiBoardProps, centeredOnce: { current: bool
       }
       if (here) onHere!();
       else if (move && !move.blocked) onMove(r.id);
+      else if (move?.blocked) props.onBlocked?.(r.id);
     });
   };
 

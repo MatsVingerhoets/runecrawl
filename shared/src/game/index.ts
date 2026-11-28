@@ -35,3 +35,4 @@ export * from './contracts.js';
 export * from './pending.js';
 export * from './effects.js';
 export * from './taskPool.js';
+export * from './claims.js';

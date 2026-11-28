@@ -7,6 +7,7 @@ import { AdminPage } from './admin/AdminPage';
 import { Toast } from './game/Feed';
 import { Hotbar } from './game/Hotbar';
 import { ContractCard, HudSide, TaskPlaque, useHudScale } from './game/Hud';
+import { ClaimButton, ClaimModal, localDay, type ClaimInput } from './game/ClaimModal';
 import { ActiveEffectsCard } from './game/TeamPanel';
 import { TeamLegend } from './game/TeamLegend';
 import { ItemLog } from './game/ItemLog';
@@ -188,7 +189,7 @@ export function App() {
   }, []);
   // a teammate (or a drop) changed the team first: the hero says so on the refreshed board (sys-16)
   const onStale = useCallback((v: TeamView) => setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: STALE_LINE }), []);
-  const { game, error, act, reveal, setReveal, freeMove: freeMoveOn, setFreeMove } = useGame(auth.kind === 'user', onStale);
+  const { game, error, act, refresh, reveal, setReveal, freeMove: freeMoveOn, setFreeMove } = useGame(auth.kind === 'user', onStale);
   // hud-04: the old text panel is an admin dev aid only (owner: no text lists on the play screen); off by default, remembered per browser
   const [textPanel, setTextPanelState] = useState(() => localStorage.getItem(TEXT_PANEL_KEY) === '1');
   const setTextPanel = useCallback((on: boolean) => { localStorage.setItem(TEXT_PANEL_KEY, on ? '1' : '0'); setTextPanelState(on); }, []);
@@ -399,6 +400,26 @@ export function App() {
     if (v?.state.moves.some((m) => m.to === to && m.teleport) || (b.prompt?.kind === 'continue' && b.prompt.to === to)) b.reopen();
     else move(to);
   }, []);
+  // manual-upload-approval: a screenshot claim — multipart to the server; the refusal code comes back to the modal
+  const [claimOpen, setClaimOpen] = useState(false);
+  const onSendClaim = useCallback(async (c: ClaimInput): Promise<string | null> => {
+    const form = new FormData();
+    form.set('kind', c.kind); form.set('name', c.name); form.set('quantity', String(c.quantity)); form.set('day', localDay()); form.set('image', c.image);
+    const res = await fetch('/api/game/claim', { method: 'POST', body: form, credentials: 'same-origin' }).catch(() => null);
+    if (!res) return 'network';
+    const body = (await res.json().catch(() => ({}))) as { error?: string; view?: TeamView };
+    if (!res.ok) return body.error ?? `http ${res.status}`;
+    setClaimOpen(false);
+    const fresh = await refresh();
+    const v = fresh?.view ?? body.view;
+    if (v) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: 'Screenshot sent. It counts once an admin accepts it.' });
+    return null;
+  }, [refresh]);
+  // a tap on a way out the team cannot take yet: while a screenshot of this room waits, the hero says that is why
+  const onBlockedMove = useCallback(() => {
+    const v = bossRef.current.view;
+    if (v?.claims?.some((c) => c.room === v.state.currentRoom)) setSpeech({ id: nextSpeechId(), stamp: speechStamp(v), text: 'We wait here until an admin accepts our screenshot.' });
+  }, []);
   const chestFind = useChestFind(); // anim-01-chest-open: the item rises out of the chest, then the found-item modal
   const { found: chestFound } = chestFind;
   const onOpenChest = useCallback(
@@ -475,6 +496,7 @@ export function App() {
       );
     }
     if (scene === 'walk') return <Suspense fallback={null}><ClearWalk /></Suspense>; // uncleared barriers: walk + clear on the real dev board
+    if (scene === 'claim') return <ClaimScene />; // manual-upload-approval: `/preview?scene=claim` (`&closed`, `&waiting`, `&nopw`, `&err=<code>`)
     if (scene === 'effects') {
       const n = Number(new URLSearchParams(window.location.search).get('effects') ?? 3);
       const effectsView = { ...previewView, activeEffects: SAMPLE_EFFECTS.slice(0, n) };
@@ -627,7 +649,7 @@ export function App() {
             <div className="play3-grid"> {/* layout-01: teams left, board middle, event / task / effects right, the hotbar across the bottom */}
               <aside className="play3-left"><TeamLegend teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} shown={legendShown} /><ItemLog feed={view.feed ?? []} drops={view.logDrops ?? []} /></aside> {/* item-log-widget: the scrollable item log under the teams */}
               <div className="play3-mid">
-                <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} fx={boardFx} burst={chestFind.burst} onBurst={chestFind.onBurst} onMove={onBoardMove} onHere={onHere} targetMode={targetMode ?? portalMode} onTarget={portalMode ? setPortalPick : onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers onShown={setLegendShown} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} /> {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
+                <PixiBoard view={view} teams={game.teams ?? []} myTeamId={game.team?.id ?? ''} speech={speech} fx={boardFx} burst={chestFind.burst} onBurst={chestFind.onBurst} onMove={onBoardMove} onBlocked={onBlockedMove} onHere={onHere} targetMode={targetMode ?? portalMode} onTarget={portalMode ? setPortalPick : onTarget} onHover={setHovered} revealAll={!!game.revealAll} clearBarriers onShown={setLegendShown} labyrinthsShown={import.meta.env.DEV && game.revealAll ? 3 : undefined} /> {/* dev: reveal-all shows every labyrinth's shape (board-layouts-01) */}
               </div>
               <aside className="play3-right">
                 <EventCard name={game.event.name} startsAt={game.event.startsAt} endsAt={game.event.endsAt} />
@@ -636,6 +658,7 @@ export function App() {
                   <TaskPlaque view={view} hover={hovered} />
                   <HudSide view={view} onOpenReward={() => setRewardHidden(null)} /> {/* hud-02: armed markers + the glowing reward bag */}
                 </div>
+                <ClaimButton view={view} onOpen={() => setClaimOpen(true)} /> {/* manual-upload-approval: a screenshot for what Dink missed, under the task card */}
                 <ActiveEffectsCard view={devEffects ? { ...view, activeEffects: devEffects } : view} /> {/* team-panel-02; the latest-drops card left the play screen (owner 2026-10-20) */}
               </aside>
               <div className="hud-row play3-bar" ref={hudRef} style={hudVars}> {/* ten 3× slots need ~1230 px: the full width, under all three columns */}
@@ -649,6 +672,7 @@ export function App() {
           {view && specialHere && roomHidden !== specialHere.id && !rewardShowing && !targetMode && !pendingTarget && !portalMode && !(boss.open && boss.prompt) && <SpecialRoomModal key={specialHere.id} view={view} room={specialHere} onAction={onRoomAction} onAim={onAimPortal} onClose={() => setRoomHidden(specialHere.id)} />} {/* room-types-03 */}
           {view && specialHere && portalMode && portalPick && <SpecialRoomModal key={`travel-${portalPick}`} view={view} room={specialHere} confirm={portalTravelAction(view, portalPick)} onAction={onRoomAction} onBack={() => setPortalPick(null)} onClose={cancelPortal} />} {/* room-types-16: Back returns to the pick */}
           {rulesOpen && <RulesModal onClose={() => setRulesOpen(false)} />}
+          {view && claimOpen && <ClaimModal view={view} onSend={onSendClaim} onClose={() => setClaimOpen(false)} />} {/* manual-upload-approval */}
           {leaveHall && <HallLeaveModal trial={leaveHall.trial} onLeave={() => { onMove(leaveHall.to); setLeaveHall(null); }} onStay={() => setLeaveHall(null)} />} {/* ca-07 */}
           {!game.event && <p className="status">No event is running, or you are not on a team yet.</p>}
           {error && <div className="toast toast-error" role="alert">{error}</div>} {/* hud-04: a failed action, where the panel used to print it */}
@@ -725,6 +749,29 @@ function FogWalk() {
     <main className="splash">
       <h1>{APP_NAME}</h1>
       <PixiBoard view={view} teams={contentSceneTeams} myTeamId="me" onMove={() => undefined} />
+    </main>
+  );
+}
+
+/** dev: the screenshot claim (manual-upload-approval) on the preview's task card, with sample choices and password. */
+function ClaimScene() {
+  const q = new URLSearchParams(window.location.search);
+  const [open, setOpen] = useState(!q.has('closed'));
+  const here = previewView.state.currentRoom;
+  const view: TeamView = {
+    ...previewView,
+    claimChoices: { items: ['Twisted bow', 'Elder maul', 'Kodai insignia'], kills: ['Great Olm'], cas: [] },
+    passwords: q.has('nopw') ? [] : [{ day: localDay(), password: 'blue lobster' }],
+    claims: q.has('waiting') ? [{ id: 'c1', kind: 'item', name: 'Twisted bow', quantity: 1, room: here, at: new Date().toISOString() }] : [],
+  };
+  const onSend = async () => { await new Promise((r) => setTimeout(r, 400)); return q.get('err'); };
+  return (
+    <main className="game" style={{ minHeight: 0, paddingTop: '4rem' }}>
+      <aside className="play3-right" style={{ maxWidth: '22rem' }}>
+        <div className="play-task"><TaskPlaque view={view} /></div>
+        <ClaimButton view={view} onOpen={() => setOpen(true)} />
+      </aside>
+      {open && <ClaimModal view={view} onSend={onSend} onClose={() => setOpen(false)} />}
     </main>
   );
 }

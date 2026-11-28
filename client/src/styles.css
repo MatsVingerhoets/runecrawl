@@ -652,3 +652,23 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .log-ours .log-text { color: #b9aa86; }
 .log-against { border-left-color: #ff7b5c; background: #231512; }
 .log-against .log-tone { color: #ff7b5c; }
+
+/* manual-upload-approval (owner 2026-11-28): the screenshot claim — a small button under the task card, a modal in the approved frame */
+.claim-open { display: block; width: 100%; margin: 0; flex: none; padding: 5px 8px; background: #2a231c; border: 2px solid #6e604c; border-radius: 0; box-shadow: none; color: #d8c8a0; font-family: 'Jersey 10', sans-serif; font-size: 18px; line-height: 18px; text-align: center; cursor: pointer; }
+.claim-open:hover, .claim-open:focus-visible { border-color: #a89474; color: #f0e0b8; outline: none; box-shadow: none; transform: none; }
+.modal-claim .claim-text, .modal-claim .claim-password { display: block; }
+.modal-claim .claim-password { margin-top: 8px; }
+.modal-claim .claim-password b { color: #6a2a10; }
+.modal-claim .claim-password.is-missing { color: #8a3a20; }
+.claim-form { display: grid; gap: 8px; margin: 10px 4px 0; font-size: 20px; line-height: 20px; color: #2c1f10; text-align: left; }
+.claim-field { display: grid; grid-template-columns: 5.5em 1fr; align-items: center; gap: 8px; }
+.claim-field select, .claim-field input { min-width: 0; padding: 3px 6px; background: #f6ecd0; border: 2px solid #8a6a3a; color: #2c1f10; font: inherit; font-size: 20px; }
+.claim-field select:focus, .claim-field input:focus, .claim-pick:focus-within { border-color: #4a2a10; outline: none; box-shadow: 0 0 0 1px #4a2a10; }
+.claim-amount input { width: 6em; }
+.claim-pick { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 6px; background: #f6ecd0; border: 2px solid #8a6a3a; cursor: pointer; }
+.claim-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.claim-pick-button { flex: none; padding: 0 6px; background: #5a3e24; color: #f6ecd0; }
+.claim-pick-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #5a4632; }
+.claim-preview { justify-self: center; max-width: 100%; max-height: 180px; border: 2px solid #8a6a3a; }
+.claim-error { color: #9a2a10; }
+.claim-waiting { display: block; margin: 10px 4px 0; color: #5a4632; font-size: 20px; line-height: 20px; }

@@ -7,6 +7,8 @@ import { acceptRewardForTeam, ANSWERED, choosePoolForTeam, rerollRewardForTeam }
 import { teamRewardHistory } from './rewardHistory.js';
 import { contractOffer, takeOut, useItem, useKeyForTeam } from './useItem.js';
 import { roomAction } from './rooms/index.js';
+import { submitClaim } from './claims.js';
+import { withinEventWindow } from '../dink/service.js';
 
 /** The team state revision the client saw (sys-16), or undefined when it sent none (then there is no stale guard). */
 const revOf = (body: unknown): number | undefined => {
@@ -152,6 +154,33 @@ export async function gameRoutes(app: FastifyInstance, opts: { db: Db }): Promis
     }
     app.live.broadcast({ type: 'update', eventId: ctx.event.id, teams: outcome.teams });
     return { view: outcome.view, outcome: outcome.outcome, detail: outcome.detail, teams: await teamTokens(db, ctx) };
+  });
+
+  /**
+   * manual-upload-approval: a screenshot claim for something Dink missed — multipart `kind`, `name`, `quantity`, `day`
+   * (the player's own date, for the admin's password check) and ONE image. It counts for nothing until an admin accepts it.
+   */
+  app.post('/api/game/claim', { preHandler: app.requireUser }, async (req, reply) => {
+    const ctx = await contextForUser(db, req.auth!.userId);
+    if (!ctx) return reply.code(409).send({ error: 'no running event or not on a team' });
+    if (!withinEventWindow(ctx.event)) return reply.code(400).send({ error: 'outside-event' });
+    if (!req.isMultipart()) return reply.code(400).send({ error: 'no-image' });
+    const fields: Record<string, unknown> = {};
+    let file: { data: Buffer; filename?: string; mimetype?: string } | null = null;
+    try {
+      for await (const part of req.parts()) {
+        if (part.type === 'file') {
+          const data = await part.toBuffer(); // throws past the 8 MB limit (app.ts)
+          if (part.fieldname === 'image' && !file) file = { data, filename: part.filename, mimetype: part.mimetype };
+        } else fields[part.fieldname] = part.value;
+      }
+    } catch {
+      return reply.code(400).send({ error: 'image-too-big' });
+    }
+    const outcome = await submitClaim(db, ctx, req.auth!.userId, fields, file);
+    if (!outcome.ok) return reply.code(400).send({ error: outcome.reason });
+    app.live.broadcast({ type: 'update', eventId: ctx.event.id, teams: [ctx.team.id] });
+    return { claim: outcome.claim, view: await viewForTeam(db, ctx) };
   });
 
   /** Boss teleport (boss-teleport-01): only from a teleport room; one-way, the team is committed to the boss. */

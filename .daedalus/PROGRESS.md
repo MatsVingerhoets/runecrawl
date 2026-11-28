@@ -13,7 +13,7 @@
 
 **Tomb-Seer's Eye settled (owner 2026-11-25):** no reveal for rooms that appear by walking — `FogLab.room` in `PixiBoard.tsx`, the reveal fires only when `currentRoom` is unchanged. RD balance $1.421.
 
-**Manual uploads planned (2026-11-28), waiting for the owner's OK on the plan before building**: tickets `manual-upload-approval` (player claim, desktop) and `manual-upload-review` (admin page, phone too); Discord alert added to `discord-bot`. Claims are pending until accepted, no rewinds (DECISIONS). Groundwork already in the code: `drops.source` 'manual' + status 'pending', `uploads` table, `caSource` 'manual', daily passwords in the admin page.
+**Manual uploads (2026-11-28): player side BUILT, `manual-upload-approval` in doing, waiting for the owner's look** at https://runecrawl-dev.matsv.me/preview?scene=claim (`&waiting`, `&closed`, `&nopw`, `&err=not-claimable`). Details in the ticket's Progress. Next: `manual-upload-review` (admin list with the image + day's password, accept = count through the Dink path, reject = `rejected`; phone-friendly; count on the Admin link). Claims are pending until accepted, no rewinds (DECISIONS). `npm run lint` has 29 errors in files this work did not touch (scripts/, server/.tmp, grid.ts …) — pre-existing, CI lint may be red.
 
 **locked-rooms-01 CLOSED (2026-11-28, owner)**: overtaken by the Sealed Vault, mimic chests and the scouting items; shortcuts were dropped in October.
 

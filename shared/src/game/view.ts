@@ -1,3 +1,4 @@
+import type { ClaimChoices, ClaimKind } from './claims.js';
 import type { LogDrop, TaskDrop } from './taskDrops.js';
 import { availableMoves, edgeKey, exits, otherEnd, requirementScore, type MoveOption } from './engine.js';
 import { stepDirection, type Direction } from './locate.js';
@@ -163,6 +164,24 @@ export interface TeamView {
   logDrops?: LogDrop[];
   /** team-panel-02: the team's persistent / pending effects, data-driven (shared `activeEffects`). */
   activeEffects?: ActiveEffect[];
+  /** manual-upload-approval: the team's screenshot claims an admin has not checked yet (they count for nothing until accepted); attached by the server. */
+  claims?: PendingClaim[];
+  /** manual-upload-approval: what the team may claim with a screenshot right now (`claimChoices`); attached by the server. */
+  claimChoices?: ClaimChoices;
+  /** manual-upload-approval: the event's passwords for the days around now (the client shows its own day's); attached by the server. */
+  passwords?: { day: string; password: string }[];
+}
+
+/** A screenshot claim waiting for an admin (manual-upload-approval). */
+export interface PendingClaim {
+  id: string;
+  kind: ClaimKind;
+  /** The item, the boss, or the CA id. */
+  name: string;
+  quantity: number;
+  /** The room the team stood in when it was sent. */
+  room: RoomId;
+  at: string;
 }
 
 /** One Blood Contract task as a card: what to do and how long it should take a team. */

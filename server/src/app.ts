@@ -33,8 +33,8 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
   if (db && auth) {
     await app.register(authPlugin, { provider: auth, db: db.db });
     await app.register(wsPlugin);
+    await app.register(fastifyMultipart, { limits: { fileSize: 8 * 1024 * 1024, files: 1 } }); // before the routes that read it: Dink, screenshot claims
     await app.register(gameRoutes, { db: db.db });
-    await app.register(fastifyMultipart, { limits: { fileSize: 8 * 1024 * 1024, files: 1 } });
     await app.register(dinkRoutes, { db: db.db });
     await app.register(adminRoutes, { db: db.db });
     if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test') await app.register(devRoutes, { db: db.db });

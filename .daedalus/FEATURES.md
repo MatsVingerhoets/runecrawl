@@ -14,7 +14,7 @@
 | 5 | Fog of war | done | Only visited + adjacent rooms sent to a team; hidden rooms/chest contents never leave the server |
 | 6 | Drop-only tile tasks | planned | Each tile has a drop requirement (item(s), count) |
 | 7 | Dink webhook auto-detection | done | Drops matched to player RSN → team's current tile; counts immediately; pre-event drops ignored |
-| 8 | Manual screenshot fallback | planned | Owner 2026-11-28: drops, kills and CAs can be claimed, one screenshot per claim with that day's password in chat; stored under DAEDALUS_DATA_DIR; the claim is pending and the team cannot finish that room until an admin accepts (no rewinds); reject = owner DMs the team; review page works on a phone; Discord bot pings admins (later); metadata read but never trusted. Tickets `manual-upload-approval`, `manual-upload-review` |
+| 8 | Manual screenshot fallback | in progress | Owner 2026-11-28: drops, kills and CAs can be claimed, one screenshot per claim with that day's password in chat; stored under DAEDALUS_DATA_DIR; the claim is pending and the team cannot finish that room until an admin accepts (no rewinds); reject = owner DMs the team; review page works on a phone; Discord bot pings admins (later); metadata read but never trusted. Tickets `manual-upload-approval`, `manual-upload-review` |
 | 9 | Admin panel | done | Users + RSNs, teams, event + daily passwords, approve uploads, undo drops, fix team position/state |
 | 10 | Live shared board (PixiJS) | done | All team tokens, live via WebSocket, pixel-art dungeon look, desktop only |
 | 11 | Dead-end chests, keys, locked doors | done | Chest contents hidden until opened; keys unlock doors |
