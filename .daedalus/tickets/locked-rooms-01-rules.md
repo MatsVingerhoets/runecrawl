@@ -1,8 +1,8 @@
 ---
 title: Locked rooms 1: optional locked doors with treasure, shortcut, lookout or mimic behind them
-status: todo
+status: done
 created: 2026-09-30
-updated: 2026-10-01
+updated: 2026-11-28
 ---
 
 Owner, 2026-09-30: locked doors + keys are optional, never needed to reach the boss teleport. Door count scales with the board size (≈ one per 10–12 rooms). First version, four kinds of room behind a door:
@@ -24,3 +24,5 @@ Parked 2026-10-01 (owner: hotbar first). Questions put to the owner, unanswered 
 2026-10-01 — Overlap with the dungeon systems plan (`docs/DUNGEON-SYSTEMS.md`): **treasure** behind a door ≈ Sealed Vault (`room-types-11-sealed-vault`), **mimic** ≈ mimic chests (`room-types-04-mimic-chests`). Shortcut + lookout stay here unless the owner says otherwise (spec §12 Q8).
 
 2026-10-01 owner: keep **shortcut + lookout** here; treasure → Sealed Vault, mimic → mimic chests. Questions 1–5 above still open for those two kinds.
+
+2026-11-28 — CLOSED by the owner, overtaken: treasure → Sealed Vault (`room-types-11`), mimic → mimic chests (`room-types-04/05/06`), shortcut dropped with the shortcut barriers and the Shortcut Rune (2026-10-15), keys became runes (2026-10-14, so the key questions are moot). The lookout room was never built; the scouting items (Clairvoyance, Oracle Eye, Cartographer's Ink, compasses) cover it. Criteria above dropped, not met.

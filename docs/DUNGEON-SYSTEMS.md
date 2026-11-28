@@ -336,7 +336,7 @@ No tickets for Oracle Chamber, Forgotten Library, Fountain of Fortune, Gambler's
 5. **Old items:** Dash and Skip dropped; Thief's Hand replaces Steal; Clairvoyance = one room; old tickets deleted.
 6. **Protection order:** Mirror Charm first, then Shield.
 7. **CA repeats:** OSRS setting "Combat Achievement Tasks – Repeat completion" ON → Dink re-sends completions → repeatable.
-8. **Locked rooms:** keep shortcut + lookout in `locked-rooms-01-rules`.
+8. **Locked rooms:** keep shortcut + lookout in `locked-rooms-01-rules`. *(2026-11-28: ticket closed — shortcuts dropped 2026-10-15, lookout covered by the scouting items.)*
 9. **Blood Altar common:** reveal the task of every room next to the altar.
 
 ## 13. Ticket map
