@@ -5,7 +5,7 @@
 
 ## HANDOFF 2026-11-28 — current state (read this first)
 
-**Current focus:** ticket `manual-upload-approval` (status `doing`) — the PLAYER side of screenshot claims. Built and committed (`f72d50c6`, form rebuilt in `62d12ad1`). **Waiting for the owner's verdict on the rebuilt modal** at https://runecrawl-dev.matsv.me/preview?scene=claim (`&waiting`, `&closed`, `&nopw`, `&err=<code>`). His last screenshot showed the form with NO CSS at all (Firefox, likely a stale tab) — asked him to hard-reload (Ctrl+Shift+R).
+**Current focus:** `manual-upload-approval` DONE 2026-11-28 (owner approved the rebuilt claim modal: "that looks hella sexy"; 880 tests green). Next up: `manual-upload-review` (admin side, phone-friendly), step 2 below.
 
 **Design (owner 2026-11-28, DECISIONS):** a claim (item drop / kill / CA; one screenshot each, day's password in game chat) is PENDING and counts for nothing until an admin accepts; no rewinds. Reject = owner DMs the team, the game shows no reason. Admin review page must work on a PHONE (only exception to desktop-only). New-claim alerts come from the Discord bot (still last); until then a count on the Admin link.
 
@@ -16,7 +16,7 @@
 - Verified: full suite 880 green (before the form rebuild; rebuild was tsc + eslint clean), captures 1280×800 and 1920×950 of the rebuilt form (picked + waiting states). Browser multipart reaches the server's checks on the dev game (nothing written). NOT seen on the live play screen (headless freezes on `/`).
 
 **Next concrete steps:**
-1. Owner's verdict on the modal → fix what he says; then mark `manual-upload-approval` done (run `npx vitest run --maxWorkers=2` first).
+1. ~~Owner's verdict on the modal~~ approved, ticket done.
 2. Build `manual-upload-review` (todo): admin list of pending claims with image (admin-only image route), team, player, claim, `raw.claim.day` + that day's password, accept / reject; accept counts through the Dink path (`recordLoot` with the claim unit for item/kill; a CA claim must become a `ca_completions` row source `manual` — judge a Hall trial at the claim's `createdAt`, not accept time); reject = status `rejected`; `admin_log`; race-safe under the team lock; pending count on the Admin link; phone layout (~390 px) + 1280/1920 captures.
 
 **Open / known:**
