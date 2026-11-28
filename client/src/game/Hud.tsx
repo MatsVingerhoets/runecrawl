@@ -135,7 +135,7 @@ function BossSection({ boss, lines }: { boss: string; lines: TaskLine[] }) {
 
 /** An item's OSRS inventory icon from the wiki (scripts/osrs-icons.ts), centred in a 32-px box at 1×; a line of several
  * items keeps the empty box so the names stay in one column, and a missing icon hides itself. */
-function OsrsIcon({ item }: { item?: string }) {
+export function OsrsIcon({ item }: { item?: string }) {
   return (
     <span className="hud-osrs-icon" aria-hidden>
       {item && <img src={`/art/osrs/${osrsIconFile(item)}`} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />}

@@ -656,19 +656,39 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 /* manual-upload-approval (owner 2026-11-28): the screenshot claim — a small button under the task card, a modal in the approved frame */
 .claim-open { display: block; width: 100%; margin: 0; flex: none; padding: 5px 8px; background: #2a231c; border: 2px solid #6e604c; border-radius: 0; box-shadow: none; color: #d8c8a0; font-family: 'Jersey 10', sans-serif; font-size: 18px; line-height: 18px; text-align: center; cursor: pointer; }
 .claim-open:hover, .claim-open:focus-visible { border-color: #a89474; color: #f0e0b8; outline: none; box-shadow: none; transform: none; }
-.modal-claim .claim-text, .modal-claim .claim-password { display: block; }
-.modal-claim .claim-password { margin-top: 8px; }
-.modal-claim .claim-password b { color: #6a2a10; }
-.modal-claim .claim-password.is-missing { color: #8a3a20; }
-.claim-form { display: grid; gap: 8px; margin: 10px 4px 0; font-size: 20px; line-height: 20px; color: #2c1f10; text-align: left; }
-.claim-field { display: grid; grid-template-columns: 5.5em 1fr; align-items: center; gap: 8px; }
-.claim-field select, .claim-field input { min-width: 0; padding: 3px 6px; background: #f6ecd0; border: 2px solid #8a6a3a; color: #2c1f10; font: inherit; font-size: 20px; }
-.claim-field select:focus, .claim-field input:focus, .claim-pick:focus-within { border-color: #4a2a10; outline: none; box-shadow: 0 0 0 1px #4a2a10; }
-.claim-amount input { width: 6em; }
-.claim-pick { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 6px; background: #f6ecd0; border: 2px solid #8a6a3a; cursor: pointer; }
-.claim-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.claim-pick-button { flex: none; padding: 0 6px; background: #5a3e24; color: #f6ecd0; }
-.claim-pick-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #5a4632; }
-.claim-preview { justify-self: center; max-width: 100%; max-height: 180px; border: 2px solid #8a6a3a; }
-.claim-error { color: #9a2a10; }
-.claim-waiting { display: block; margin: 10px 4px 0; color: #5a4632; font-size: 20px; line-height: 20px; }
+/* the form is built from the modal's own inset panel (panelArt at ×2: crack outline, shaded top-left rim, lit bottom-right
+   rim, stained fill, chamfered corners) — no browser-styled fields in the parchment (owner 2026-11-28) */
+.modal-claim .claim-text { display: block; }
+.modal-claim .modal-frame { width: min(680px, 94vw); } /* two columns: the choice left, the screenshot right — a single column ran past 800 px of height */
+.claim-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.claim-form { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin: 8px 0 0; color: #2c1f10; font-size: 20px; line-height: 20px; text-align: left; }
+.claim-head { display: block; margin: 2px 2px 0; color: #6f5a40; font-size: 18px; line-height: 18px; }
+.claim-inset {
+  background: #d6b882; border: 2px solid #b8955f; box-shadow: inset 2px 2px 0 #c29d68, inset -2px -2px 0 #ecd3a2;
+  clip-path: polygon(2px 0, calc(100% - 2px) 0, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0 calc(100% - 2px), 0 2px);
+}
+.claim-list { display: grid; align-content: start; gap: 0; padding: 3px; max-height: 184px; flex: 1 1 auto; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #977c5a transparent; }
+.claim-choice { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0 8px 0 4px; height: 36px; background: none; border: 2px solid transparent; border-radius: 0; box-shadow: none; color: #2c1f10; font-family: 'Jersey 10', sans-serif; font-size: 20px; line-height: 20px; text-align: left; cursor: pointer; }
+.claim-choice:hover { background: #ddc394; }
+.claim-choice.is-on { background: #e8d9b0; border-color: #b8923c; box-shadow: inset 0 0 0 1px #d0a048; }
+.claim-choice:focus-visible { outline: 2px dotted #5a1a16; outline-offset: -5px; } /* dotted, inside: never mistaken for the brass of the picked row */
+.claim-choice .hud-osrs-icon { flex: none; }
+.claim-choice-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.claim-amount { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.claim-amount .claim-head { margin: 0 6px 0 2px; }
+.claim-step { width: 30px; height: 30px; margin: 0; padding: 0; background: #604330; border: 2px solid #0b0806; border-radius: 0; box-shadow: inset 0 2px 0 #7d5a40, inset 0 -2px 0 #3f2c20; color: #f6e4b8; font-family: 'Jersey 10', sans-serif; font-size: 22px; line-height: 22px; cursor: pointer; }
+.claim-step:hover { background: #6e4e38; }
+.claim-step:active { box-shadow: inset 0 2px 0 #3f2c20; }
+.claim-count { width: 5.5em; height: 30px; padding: 0 8px; color: #2c1f10; font-family: 'Jersey 10', sans-serif; font-size: 22px; text-align: center; }
+.claim-count:focus { outline: none; border-color: #7a5c28; }
+.claim-drop { position: relative; display: flex; align-items: center; justify-content: center; min-height: 140px; flex: 1 1 auto; padding: 8px; cursor: pointer; text-align: center; }
+.claim-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.claim-drop:hover, .claim-drop.is-over { background: #ddc394; }
+.claim-drop:focus-within { border-color: #7a5c28; }
+.claim-drop-hint { color: #6f5a40; font-size: 20px; line-height: 22px; }
+.claim-preview { display: block; max-width: 100%; max-height: 150px; image-rendering: auto; }
+.modal-claim .claim-password { display: block; margin: 4px 2px 0; }
+.modal-claim .claim-password b { color: #5a1a16; }
+.modal-claim .claim-password .is-missing { color: #8a3a20; }
+.claim-error { color: #8a1e14; }
+.claim-waiting { display: block; margin: 10px 2px 0; color: #6f5a40; font-size: 20px; line-height: 20px; }

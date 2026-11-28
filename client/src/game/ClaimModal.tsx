@@ -1,6 +1,7 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { caById, type ClaimKind, type TeamView } from '@runecrawl/shared';
 import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque } from './ModalFrame';
+import { OsrsIcon } from './Hud';
 
 /**
  * manual-upload-approval (owner 2026-11-28): Dink missed a drop, a kill or a Combat Achievement — the player claims it
@@ -48,13 +49,15 @@ export function ClaimModal({ view, onSend, onClose }: { view: TeamView; onSend: 
   const [image, setImage] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const first = useRef<HTMLSelectElement>(null);
-  useEffect(() => { first.current?.focus(); }, []);
+  const [dragging, setDragging] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
   const preview = useMemo(() => (image ? URL.createObjectURL(image) : null), [image]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   const password = todaysPassword(view);
   const kind = pick.split('|')[0] as ClaimKind;
+  const take = (f: File | null | undefined) => { if (f && f.type.startsWith('image/')) { setImage(f); setError(null); } else if (f) setError(CLAIM_ERRORS['not-an-image']!); };
+  const step = (d: number) => setQuantity((q) => String(Math.max(1, (Number.parseInt(q, 10) || 1) + d)));
   const send = async () => {
     if (!pick) return;
     if (!image) { setError(CLAIM_ERRORS['no-image']!); return; }
@@ -66,48 +69,68 @@ export function ClaimModal({ view, onSend, onClose }: { view: TeamView; onSend: 
     setSending(false);
     if (refused) setError(CLAIM_ERRORS[refused] ?? `It did not go through: ${refused}.`);
   };
-  const groups = [...new Set(options.map((o) => o.group))];
+  // arrow keys walk the choices, like a radio group
+  const onListKey = (e: KeyboardEvent) => {
+    const i = options.findIndex((o) => o.value === pick), d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d || i < 0) return;
+    e.preventDefault();
+    const next = options[(i + d + options.length) % options.length]!;
+    setPick(next.value);
+    list.current?.querySelector<HTMLElement>(`[data-value="${CSS.escape(next.value)}"]`)?.focus();
+  };
   const waiting = view.claims ?? [];
 
   return (
     <div className="modal-backdrop" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-dialog modal-room modal-claim" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } }}>
+      <div
+        role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-dialog modal-room modal-claim"
+        onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } }}
+        onPaste={(e) => { const f = [...e.clipboardData.files].find((x) => x.type.startsWith('image/')); if (f) { e.preventDefault(); take(f); } }} // a RuneLite screenshot straight from the clipboard
+      >
         <ModalFrame>
           <ModalPlaque><span id={titleId}>Claim a missed drop</span></ModalPlaque>
           <ModalPanel>
-            <span className="claim-text">Dink missed it? Send one screenshot for each drop, kill or Combat Achievement. An admin checks it before it counts.</span>
-            {password
-              ? <span className="claim-password">Today&apos;s password, readable in the game chat: <b>{password}</b></span>
-              : <span className="claim-password is-missing">There is no password for today yet. Ask an admin.</span>}
+            <span className="claim-text">Dink missed it? One screenshot per drop, kill or Combat Achievement. It counts once an admin accepts it.</span>
           </ModalPanel>
           {options.length ? (
             <div className="claim-form">
-              <label className="claim-field">
-                <span>What</span>
-                <select ref={first} value={pick} onChange={(e) => setPick(e.target.value)}>
-                  {groups.map((g) => (
-                    <optgroup key={g} label={g}>
-                      {options.filter((o) => o.group === g).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
-              {kind === 'item' && (
-                <label className="claim-field claim-amount">
-                  <span>Amount</span>
-                  <input type="number" min={1} step={1} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-                </label>
-              )}
-              <div className="claim-field">
-                <span>Screenshot</span>
-                <label className="claim-pick">
-                  <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { setImage(e.target.files?.[0] ?? null); setError(null); }} />
-                  <span className="claim-pick-button">{image ? 'Change' : 'Pick'}</span>
-                  <span className="claim-pick-name">{image ? image.name : 'none yet'}</span>
-                </label>
+              <div className="claim-col">
+              <span className="claim-head" id={`${titleId}-what`}>What did Dink miss?</span>
+              <div ref={list} className="claim-inset claim-list" role="radiogroup" aria-labelledby={`${titleId}-what`} onKeyDown={onListKey}>
+                {options.map((o) => (
+                  <button
+                    key={o.value} type="button" role="radio" aria-checked={o.value === pick} tabIndex={o.value === pick ? 0 : -1} data-value={o.value}
+                    className={`claim-choice${o.value === pick ? ' is-on' : ''}`} onClick={() => setPick(o.value)}
+                  >
+                    <OsrsIcon item={o.group === 'Drops' ? o.label : undefined} /> {/* kills and CAs keep the empty box, so the names stay in one column */}
+                    <span className="claim-choice-name">{o.label}</span>
+                  </button>
+                ))}
               </div>
-              {preview && <img className="claim-preview" src={preview} alt="The screenshot you picked" />}
+              {kind === 'item' && (
+                <div className="claim-amount">
+                  <span className="claim-head" id={`${titleId}-amount`}>Amount</span>
+                  <button type="button" className="claim-step" aria-label="one less" onClick={() => step(-1)}>−</button>
+                  <input className="claim-inset claim-count" aria-labelledby={`${titleId}-amount`} inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/[^0-9]/g, ''))} />
+                  <button type="button" className="claim-step" aria-label="one more" onClick={() => step(1)}>+</button>
+                </div>
+              )}
+              </div>
+              <div className="claim-col">
+              <span className="claim-head">Screenshot</span>
+              <label
+                className={`claim-inset claim-drop${dragging ? ' is-over' : ''}${image ? ' has-image' : ''}`}
+                onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
+                onDrop={(e) => { e.preventDefault(); setDragging(false); take(e.dataTransfer.files[0]); }}
+              >
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => take(e.target.files?.[0])} />
+                {preview ? <img className="claim-preview" src={preview} alt="The screenshot you picked" /> : <span className="claim-drop-hint">Click to pick a screenshot,<br />drop it here, or paste it (Ctrl+V)</span>}
+              </label>
+              <span className="claim-password">
+                {password ? <>Today&apos;s password must be readable in the game chat: <b>{password}</b></> : <span className="is-missing">There is no password for today yet. Ask an admin.</span>}
+              </span>
               {error && <span className="claim-error" role="alert">{error}</span>}
+              </div>
             </div>
           ) : (
             <ModalPanel><span className="claim-text">Nothing your team can claim right now.</span></ModalPanel>

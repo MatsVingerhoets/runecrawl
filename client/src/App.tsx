@@ -760,7 +760,7 @@ function ClaimScene() {
   const here = previewView.state.currentRoom;
   const view: TeamView = {
     ...previewView,
-    claimChoices: { items: ['Twisted bow', 'Elder maul', 'Kodai insignia'], kills: ['Great Olm'], cas: [] },
+    claimChoices: { items: ['Twisted bow', 'Olmlet', 'Dragon bones'], kills: ['Great Olm'], cas: [] },
     passwords: q.has('nopw') ? [] : [{ day: localDay(), password: 'blue lobster' }],
     claims: q.has('waiting') ? [{ id: 'c1', kind: 'item', name: 'Twisted bow', quantity: 1, room: here, at: new Date().toISOString() }] : [],
   };
