@@ -13,6 +13,8 @@
 
 **Tomb-Seer's Eye settled (owner 2026-11-25):** no reveal for rooms that appear by walking — `FogLab.room` in `PixiBoard.tsx`, the reveal fires only when `currentRoom` is unchanged. RD balance $1.421.
 
+**Manual uploads planned (2026-11-28), waiting for the owner's OK on the plan before building**: tickets `manual-upload-approval` (player claim, desktop) and `manual-upload-review` (admin page, phone too); Discord alert added to `discord-bot`. Claims are pending until accepted, no rewinds (DECISIONS). Groundwork already in the code: `drops.source` 'manual' + status 'pending', `uploads` table, `caSource` 'manual', daily passwords in the admin page.
+
 **locked-rooms-01 CLOSED (2026-11-28, owner)**: overtaken by the Sealed Vault, mimic chests and the scouting items; shortcuts were dropped in October.
 
 **boss-reward-03 CLOSED (2026-11-27, owner)**: no board mark for boss placements — the legend medals are enough.
