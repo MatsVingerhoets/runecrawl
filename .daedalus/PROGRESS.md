@@ -3,15 +3,28 @@
 > The NOW. This is how work survives a new chat, a /compact, or a /clear.
 > Keep it current as you work, and ALWAYS refresh it before ending a turn or when context runs low.
 
-## HANDOFF 2026-11-25 — current state (read this first)
+## HANDOFF 2026-11-28 — current state (read this first)
 
-**Current focus:** ticket `sys-15b-reveal-relocation-gate-effects` (status `doing`). Teleport DONE, Reveal DONE (both approved). Only the gate unlock is left, and it has NOT been started.
+**Current focus:** ticket `manual-upload-approval` (status `doing`) — the PLAYER side of screenshot claims. Built and committed (`f72d50c6`, form rebuilt in `62d12ad1`). **Waiting for the owner's verdict on the rebuilt modal** at https://runecrawl-dev.matsv.me/preview?scene=claim (`&waiting`, `&closed`, `&nopw`, `&err=<code>`). His last screenshot showed the form with NO CSS at all (Firefox, likely a stale tab) — asked him to hard-reload (Ctrl+Shift+R).
 
-**Reveal APPROVED 2026-11-25** (owner: "ok then i think we are done with it"): the v16 wave (`REVEAL` in `client/src/game/boardFx.ts`, `pixelWave` in `PixiBoard.tsx`) plus Clairvoyance's doorways (`intel.sides` → `openings`). Clairvoyance stays `rare`, and the doorways stay on the map permanently (team intel); only the lit effect fades. The eye PNGs, `scripts/reveal-*.mjs` and the old `client/public/art/reveal-*` captures are deleted (kept: `reveal-v16-wave.png`, `reveal-v18-doorways.png`). Checked in the cox and tob themes (cdp-poll, frozen at 2.5 s). Not checked: zoom 0.5× / 3×, and a real Clairvoyance in a live game.
+**Design (owner 2026-11-28, DECISIONS):** a claim (item drop / kill / CA; one screenshot each, day's password in game chat) is PENDING and counts for nothing until an admin accepts; no rewinds. Reject = owner DMs the team, the game shows no reason. Admin review page must work on a PHONE (only exception to desktop-only). New-claim alerts come from the Discord bot (still last); until then a count on the Admin link.
 
-**Next concrete step:** gate unlock. Ask the owner what he pictures before building anything ([[play-back-idea-before-rd]]). Other todo tickets: `boss-reward-03-placement-badge`, `locked-rooms-01-rules`, `manual-upload-approval`, `keycloakify-login-theme`, `discord-bot` (LAST).
+**Where things are:**
+- `shared/src/game/claims.ts` (+test): `claimChoices` (what the active task would count, via `routeUnit` / `routeAchievement`), `checkClaim`, `claimUnit` (item / `kill:<boss>` / `ca:<id>`), `taskUnits`.
+- `server/src/game/claims.ts` (+integration test): `sniffImage`, `passwordsNear` (yesterday/today/tomorrow UTC), `pendingClaims`, `submitClaim` → `drops` row source `manual` status `pending` (`raw.claim` = {kind,name,quantity,day}, `raw.file` = browser info) + `uploads` row; image at `$DAEDALUS_DATA_DIR/claims/<event>/<id>.<ext>`. Route `POST /api/game/claim` (multipart: kind, name, quantity, day, image) in `server/src/game/routes.ts`; multipart is now registered BEFORE gameRoutes in `server/src/app.ts`. View gets `claims`, `claimChoices`, `passwords` (`viewForTeam`, `shared/src/game/view.ts` `PendingClaim`).
+- Client: `client/src/game/ClaimModal.tsx` (`ClaimModal`, `ClaimButton`, `localDay`, `todaysPassword`, `claimLabel`), CSS block at the end of `client/src/styles.css` (inset-panel recipe, 680-px two-column modal). `App.tsx`: `ClaimButton` under the task card (`play3-right`), `onSendClaim` (FormData → refresh → hero line "Screenshot sent. It counts once an admin accepts it."), `onBlockedMove` → PixiBoard `onBlocked` prop (tap on a blocked way out while a claim of the room waits → "We wait here until an admin accepts our screenshot."). Dev preview `ClaimScene` (`/preview?scene=claim`). `OsrsIcon` is now exported from `Hud.tsx`.
+- Verified: full suite 880 green (before the form rebuild; rebuild was tsc + eslint clean), captures 1280×800 and 1920×950 of the rebuilt form (picked + waiting states). Browser multipart reaches the server's checks on the dev game (nothing written). NOT seen on the live play screen (headless freezes on `/`).
 
-**Tomb-Seer's Eye settled (owner 2026-11-25):** no reveal for rooms that appear by walking — `FogLab.room` in `PixiBoard.tsx`, the reveal fires only when `currentRoom` is unchanged. RD balance $1.421.
+**Next concrete steps:**
+1. Owner's verdict on the modal → fix what he says; then mark `manual-upload-approval` done (run `npx vitest run --maxWorkers=2` first).
+2. Build `manual-upload-review` (todo): admin list of pending claims with image (admin-only image route), team, player, claim, `raw.claim.day` + that day's password, accept / reject; accept counts through the Dink path (`recordLoot` with the claim unit for item/kill; a CA claim must become a `ca_completions` row source `manual` — judge a Hall trial at the claim's `createdAt`, not accept time); reject = status `rejected`; `admin_log`; race-safe under the team lock; pending count on the Admin link; phone layout (~390 px) + 1280/1920 captures.
+
+**Open / known:**
+- Live board `/` freezes the headless browser ~4 s after load (pre-existing, also before the gate work); preview pages are fine.
+- `npm run lint` shows 29 errors in untouched files (scripts/, server/.tmp, grid.ts, kills.test.ts …) — CI lint may be red; production promote is blocked while CI fails.
+- Remaining todo tickets: `manual-upload-review`, `keycloakify-login-theme`, `discord-bot` (last).
+
+**Closed recently:** `sys-15b` DONE 2026-11-27 (reveal, teleport, gate unlock; Null Shard lines "It failed. The barrier is unharmed." / "The barrier broke."). `boss-reward-03` and `locked-rooms-01` closed by the owner without building.
 
 **Manual uploads (2026-11-28): player side BUILT, `manual-upload-approval` in doing, waiting for the owner's look** at https://runecrawl-dev.matsv.me/preview?scene=claim (`&waiting`, `&closed`, `&nopw`, `&err=not-claimable`). Details in the ticket's Progress. Next: `manual-upload-review` (admin list with the image + day's password, accept = count through the Dink path, reject = `rejected`; phone-friendly; count on the Admin link). Claims are pending until accepted, no rewinds (DECISIONS). `npm run lint` has 29 errors in files this work did not touch (scripts/, server/.tmp, grid.ts …) — pre-existing, CI lint may be red.
 
