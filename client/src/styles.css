@@ -735,3 +735,27 @@ button.hotbar-slot:hover, button.hotbar-slot:focus-visible { background-color: t
 .admin .claim-accept:hover:not(:disabled) { background: #3b8434; }
 .admin .claim-reject:hover:not(:disabled) { background: #8a2620; }
 .admin .claim-big-bar button { margin: 0; }
+
+/* keycloakify-login-theme: the login pages — the approved modal frame over the dimmed dungeon (the board at 2×) */
+.login-scene { position: relative; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px 0; box-sizing: border-box; overflow: hidden; background: #0b0806; font-family: 'Jersey 10', sans-serif; }
+/* the board crop at 2× (pixel-exact), dimmed and fading out on every side so no image edge ever shows */
+.login-scene::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 1240px; height: 1200px; transform: translate(-50%, -50%);
+  background: url('/login/board-v1.png') center / 1240px 1200px no-repeat; image-rendering: pixelated; opacity: 0.42;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  pointer-events: none;
+}
+.login-scene .modal-dialog { position: relative; animation: none; }
+.modal-login .modal-frame { width: min(400px, 92vw); }
+.login-text { display: block; }
+.login-form { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; text-align: left; }
+.login-field { display: flex; flex-direction: column; gap: 3px; }
+.login-input { box-sizing: border-box; width: 100%; height: 38px; padding: 0 10px; color: #2c1f10; font-family: 'Jersey 10', sans-serif; font-size: 24px; }
+.login-input:focus { outline: none; border-color: #7a5c28; background: #ddc394; }
+.login-info { margin: 0 2px; color: #2f5a20; font-size: 20px; line-height: 20px; }
+.login-error { margin: 2px 2px 0; font-size: 20px; line-height: 20px; }
+.login-form .modal-divider { margin: 10px 24px 4px; }
+.login-foot { margin: 8px 0 0; text-align: center; font-size: 20px; line-height: 20px; }
+.login-foot a, .login-back { color: #5a1a16; text-decoration: underline; text-underline-offset: 3px; }
+.login-foot a:hover, .login-back:hover { color: #8a2a20; }
+.login-back { display: block; margin: 4px 0 0; font-size: 22px; line-height: 22px; text-align: center; }

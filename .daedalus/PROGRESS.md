@@ -5,7 +5,9 @@
 
 ## HANDOFF 2026-11-28 — current state (read this first)
 
-**Current focus:** nothing in progress. Screenshot claims are DONE end to end (2026-11-30): `manual-upload-approval` (player side) and `manual-upload-review` (admin page `/admin/claims`, phone first; owner: "looks good!"). Remaining todo tickets: `keycloakify-login-theme`, then `discord-bot` (owner: last; it also pings admins on a new claim). Ask the owner what is next.
+**Current focus:** `keycloakify-login-theme` (doing). Owner's answers in the ticket (login + forgot + new password, error / logged-out too; per-client theme for RuneCrawl only; Keycloak in Docker; wants to see it first). Look preview built: https://runecrawl-dev.matsv.me/preview?scene=login (`&page=forgot|update|error|logged-out`, `&err`, `&sent`) — `client/src/login/LoginScreen.tsx`, CSS at the end of `styles.css`, bg `client/public/login/board-v1.png`. WAITING for his verdict. Next: Keycloakify package (separate workspace dir, e.g. `keycloak-theme/`, reusing LoginScreen + ModalFrame), GitHub Actions job to build the JAR (no Java here), install steps for Docker (`providers/`, client → Login settings → Login theme).
+
+Screenshot claims are DONE end to end (2026-11-30). After the login theme only `discord-bot` (last) remains.
 
 **Design (owner 2026-11-28, DECISIONS):** a claim (item drop / kill / CA; one screenshot each, day's password in game chat) is PENDING and counts for nothing until an admin accepts; no rewinds. Reject = owner DMs the team, the game shows no reason. Admin review page must work on a PHONE (only exception to desktop-only). New-claim alerts come from the Discord bot (still last); until then a count on the Admin link.
 

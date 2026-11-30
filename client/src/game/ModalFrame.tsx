@@ -126,6 +126,8 @@ interface ModalButtonProps {
   /** dev captures: show the pressed / hover face without a pointer */
   forcePressed?: boolean;
   forceHover?: boolean;
+  /** `submit` inside a real form (the Keycloak login theme posts to Keycloak) */
+  type?: 'button' | 'submit';
 }
 
 /**
@@ -133,7 +135,7 @@ interface ModalButtonProps {
  * face lights up one shade under a mouse (not on touch, where hover would stick), sinks while pressed (pointer or
  * Space / Enter held); focus draws no ring (owner 2026-10-22: "the box should never be visible at all").
  */
-export function ModalButton({ look, disabled = false, onClick, children, forcePressed = false, forceHover = false }: ModalButtonProps) {
+export function ModalButton({ look, disabled = false, onClick, children, forcePressed = false, forceHover = false, type = 'button' }: ModalButtonProps) {
   const [down, setDown] = useState(false);
   const [over, setOver] = useState(false);
   const pressed = (down || forcePressed) && !disabled;
@@ -142,7 +144,7 @@ export function ModalButton({ look, disabled = false, onClick, children, forcePr
   const up = () => setDown(false);
   return (
     <button
-      type="button"
+      type={type}
       className={`modal-button modal-button-${disabled ? 'disabled' : look}${pressed ? ' is-pressed' : ''}`}
       disabled={disabled}
       aria-disabled={disabled}
