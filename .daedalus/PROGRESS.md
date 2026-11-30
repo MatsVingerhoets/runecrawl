@@ -5,7 +5,7 @@
 
 ## HANDOFF 2026-11-28 — current state (read this first)
 
-**2026-11-30 late:** CI green on 7670bbd8. Owner sent the CI JAR; it was missing the UI frame art + Tiny5 font that the shared styles.css links (absolute `/art/ui`, `/fonts`). Fixed with `keycloak-theme/scripts/copy-client-assets.mjs` in the theme build (verified in `vite build` output; the JAR step only runs in CI). Next: push → new CI artifact → owner installs THAT JAR and checks live.
+**2026-11-30 late:** CI green on 7670bbd8. Owner sent the CI JAR; it was missing the UI frame art + Tiny5 font that the shared styles.css links (absolute `/art/ui`, `/fonts`). Fixed with `keycloak-theme/scripts/copy-client-assets.mjs` in the theme build (verified in `vite build` output; the JAR step only runs in CI). PUSHED e9aea699, CI run 46526778449 green (JAR artifact built). Next: owner installs THAT JAR and checks live.
 
 **Current focus:** `keycloakify-login-theme` (doing) — look approved, theme package BUILT (`keycloak-theme/`, see ticket), install steps in `docs/KEYCLOAK-THEME.md`. PUSHED 2026-11-30 (first push ever, owner OK; `origin/main` now exists). Next: watch the first CI run (public repo: `curl https://api.github.com/repos/MatsVingerhoets/runecrawl/actions/runs`, no `gh` here), fix CI if the JAR or lint step fails, then the owner installs it (providers/ + client Login theme) and checks live.
 
