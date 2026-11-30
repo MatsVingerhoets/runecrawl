@@ -18,3 +18,7 @@ client/public/art/TASK-POOL.*
 # Keycloakify (keycloak-theme/): generated dev resources and the built theme JAR
 keycloak-theme/public/keycloakify-dev-resources/
 keycloak-theme/dist_keycloak/
+# copied from client/public by keycloak-theme/scripts/copy-client-assets.mjs at build time
+keycloak-theme/public/art/
+keycloak-theme/public/fonts/
+keycloak-theme/public/login/

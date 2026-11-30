@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p . && vite build",
+    "build": "node scripts/copy-client-assets.mjs && tsc --noEmit -p . && vite build",
     "build-keycloak-theme": "npm run build && keycloakify build"
   },
   "dependencies": {
