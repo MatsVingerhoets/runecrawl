@@ -42,6 +42,16 @@ async function authPluginImpl(app: FastifyInstance, opts: AuthPluginOptions): Pr
   const { provider, db } = opts;
   await app.register(fastifyCookie);
 
+  // The log-out buttons are plain HTML forms (`<form method="post">`), which browsers always send as
+  // application/x-www-form-urlencoded — even with no fields. Fastify has no parser for that type
+  // and answered 415 before the route ran, so log out never worked from the UI. Parse it into a
+  // plain object (app-wide, via fastify-plugin); nothing else here sends form bodies.
+  if (!app.hasContentTypeParser('application/x-www-form-urlencoded')) {
+    app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 16 * 1024 }, (_req, body, done) => {
+      done(null, Object.fromEntries(new URLSearchParams(body as string)));
+    });
+  }
+
   /** In-flight logins, keyed by a random id held in a short-lived cookie (single process is fine here). */
   const pending = new Map<string, LoginTransaction & { createdAt: number }>();
   const takeTransaction = (id: string | undefined): LoginTransaction | null => {

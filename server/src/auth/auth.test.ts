@@ -147,4 +147,18 @@ describe.skipIf(!handle)('auth flow', () => {
     expect(out.headers.location).toContain('https://kc.example/logout?post=http%3A%2F%2Flocalhost%3A80%2F&hint=id.player');
     expect((await app.inject({ method: 'GET', url: '/api/auth/me', cookies: { [SESSION_COOKIE]: sid } })).json()).toEqual({ me: null });
   });
+
+  it('logout works from the UI form (empty form-urlencoded body, same origin) instead of a 415', async () => {
+    const sid = cookieOf(await login('player'), SESSION_COOKIE)!;
+    const out = await app.inject({
+      method: 'POST',
+      url: '/api/auth/logout',
+      cookies: { [SESSION_COOKIE]: sid },
+      headers: { 'content-type': 'application/x-www-form-urlencoded', origin: 'http://localhost:80' },
+      payload: ''
+    });
+    expect(out.statusCode).toBe(302);
+    expect(out.headers.location).toContain('https://kc.example/logout?');
+    expect((await app.inject({ method: 'GET', url: '/api/auth/me', cookies: { [SESSION_COOKIE]: sid } })).json()).toEqual({ me: null });
+  });
 });
