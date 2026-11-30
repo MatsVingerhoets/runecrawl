@@ -101,16 +101,16 @@ describe.skipIf(!handle)('auth flow', () => {
     expect((await app.inject({ method: 'GET', url: '/', headers: html, cookies: { [SESSION_COOKIE]: sid } })).statusCode).not.toBe(302);
   });
 
-  it('moves plain http on a public domain to https, and always gives Keycloak the https callback', async () => {
+  it('always gives Keycloak the https callback on a public domain, even when the proxy says http (Cloudflare → proxy)', async () => {
     const host = 'runecrawl-dev.matsv.me';
-    const up = await app.inject({ method: 'GET', url: '/?x=1', headers: { host, 'x-forwarded-proto': 'http', accept: 'text/html' } });
-    expect(up.statusCode).toBe(301);
-    expect(up.headers.location).toBe(`https://${host}/?x=1`);
-    const start = await app.inject({ method: 'GET', url: '/api/auth/login', headers: { host, 'x-forwarded-proto': 'https' } });
+    // never redirect http → https here: behind Cloudflare every https visit arrives as http (redirect loop, 2026-11-30)
+    const page = await app.inject({ method: 'GET', url: '/api/auth/me', headers: { host, 'x-forwarded-proto': 'http' } });
+    expect(page.statusCode).toBe(200);
+    const start = await app.inject({ method: 'GET', url: '/api/auth/login', headers: { host, 'x-forwarded-proto': 'http' } });
     expect(start.headers.location).toContain(`redirect_uri=${encodeURIComponent(`https://${host}/api/auth/callback`)}`);
-    // LAN IPs, localhost and the workspace alias keep their own scheme
     for (const h of ['192.168.0.130:17004', 'localhost:5173', 'workspace:5173']) {
-      expect((await app.inject({ method: 'GET', url: '/api/auth/me', headers: { host: h, 'x-forwarded-proto': 'http' } })).statusCode, h).toBe(200);
+      const lan = await app.inject({ method: 'GET', url: '/api/auth/login', headers: { host: h, 'x-forwarded-proto': 'http' } });
+      expect(lan.headers.location, h).toContain(`redirect_uri=${encodeURIComponent(`http://${h}/api/auth/callback`)}`);
     }
   });
 

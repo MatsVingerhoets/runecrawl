@@ -84,11 +84,6 @@ async function authPluginImpl(app: FastifyInstance, opts: AuthPluginOptions): Pr
 
   // Resolve the session on every request; CSRF-check cookie-authenticated mutations.
   app.addHook('onRequest', async (req, reply) => {
-    // a buddy typing the address lands on plain http: move every page/asset load to https first, so the session
-    // cookie and the Keycloak callback live on the one origin Keycloak knows
-    if (req.protocol === 'http' && isPublicHost(req.host) && (req.method === 'GET' || req.method === 'HEAD') && !process.env.APP_URL) {
-      return reply.redirect(`https://${req.host}${req.url}`, 301);
-    }
     const sid = req.cookies[SESSION_COOKIE];
     req.auth = sid ? await resolveSession(db, sid) : null;
     if (req.auth && UNSAFE_METHODS.has(req.method) && !isSameOrigin(req.headers, publicOrigin(req))) {
